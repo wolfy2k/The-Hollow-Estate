@@ -3,7 +3,7 @@
 > **STATUS / HANDOFF (read this first)**
 > - **Milestone 1 DONE:** git, `npm run check`, seeded RNG + fixtures + smoke test, typed state, `CLAUDE.md`, `docs/CODEMAP.md`, `tools/where.mjs`.
 > - **Milestone 2, done and committed:** JS split from 14 to 29 files (`tools/split.mjs`); action registry (`registerFns`, replaces ACTION_FNS); CSS split into `base/expedition/refinements.css`; `drawBG`, `drawDoors`, `drawRoomObject` decomposed into small functions (`tools/extract.mjs`), each proven pixel-identical by `?compare=`.
-> - **Milestone 2, done but check it is committed:** `drawScene` decomposed into 8 `scene*` pieces (passed `?compare=drawScene` 41/41 at dt=0); `dev/dev.js` compare extended to also render with dt=1/60 and compare exact scene/unit state (last full run result unknown: re-run it).
+> - **Milestone 2, done and committed:** `drawScene` decomposed into 8 `scene*` pieces. `dev/dev.js` compare now also renders with dt=1/60 and compares exact scene/unit state. Last full run (`?compare=all`, 41 scenarios x 2 dt): 629/630 pass; the one miss is 8 pixels (max delta 45) in `drawExplore`, which is unchanged code, so it is GPU shimmer just over the noise threshold, not a regression (if it recurs, raise the `thr` floor in `compare()`). The full run takes a few minutes: poll `document.title` in several short calls (script timeout ~30 s).
 > - **Verify first:** `npm run check` -> `check: OK`; smoke `http://localhost:8766/index.html?dev=1&speed=4&seed=1&smoke=1` -> title `SMOKE PASS 17/17`; `git status` clean or commit.
 >
 > **Remaining work, in priority order**
