@@ -8,10 +8,26 @@ Helpers, dev-speed flag, and the delegated data-act input dispatch.
 Data/consts: UID:13 DEV_PARAMS:18 DEV_SPEED:19 ACTIONS:30 ACTION_REG:45
 Functions: registerFns:47 actArg:48
 
-## js/data.js · 166 lines
+## js/data.js · 53 lines
 Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
-Data/consts: CLASSES:7 ENEMIES:51 NAMES_F:80 NAMES_M:81 SURNAMES:82 QUIRKS_POS:83 QUIRKS_NEG:88 AFFLICTIONS:93 VIRTUES:98 TRINKETS:102 PROVISIONS:113 NARR:120 BARKS:132 MISSIONS:143 CURIOS:149
-Functions: pickNarr:138
+Data/consts: NAMES_F:6 NAMES_M:7 SURNAMES:8 QUIRKS_POS:13 QUIRKS_NEG:18 AFFLICTIONS:23 VIRTUES:30 TRINKETS:34 PROVISIONS:45
+
+## js/data-classes.js · 61 lines
+Hero classes and their combat skills.
+Data/consts: CLASSES:7
+
+## js/data-enemies.js · 36 lines
+Enemy definitions and skill sets.
+Data/consts: ENEMIES:6
+
+## js/data-missions.js · 44 lines
+Mission objectives and room curio outcome tables.
+Data/consts: MISSIONS:6 CURIOS:17
+
+## js/data-narration.js · 91 lines
+Narrator lines, barks and non-repeating line picker.
+Data/consts: NARR:6 BARKS:80
+Functions: pickNarr:86
 
 ## js/data-tuning.js · 41 lines
 Central balance, threshold, chance and combat-timing constants.
@@ -157,4 +173,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 5023 lines in 34 files.
+Total JS: 5142 lines in 38 files.

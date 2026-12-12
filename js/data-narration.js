@@ -1,0 +1,90 @@
+/* The Hollow Estate — Ještěd · js/data-narration.js
+   Narrator lines, barks and non-repeating line picker.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+const NARR={
+ start:[
+  'The manor has kept its table set for thirty winters. Tonight, you are expected.',
+  'Snow, silence, and a house that remembers every footstep.',
+  'Bring light. Bring nerve. Leave neither behind.',
+  'Ještěd’s tower light turns above the ridge. Below it, another house keeps its own counsel.',
+  'The gate closes with the soft finality of a ledger shutting.',
+  'Four lanterns’ worth of courage, spent carefully, may yet buy the morning.'
+ ],
+ crit:[
+  'A telling blow!',
+  'The dark recoils — briefly.',
+  'Precision, in a place that despises it.',
+  'Steel finds the seam in the story.',
+  'Even the portraits approve. Probably.',
+  'A blow the house will remember, and resent.'
+ ],
+ heroCritTaken:[
+  'A grievous wound, and the mind frays with the flesh.',
+  'Pain writes its own ledger.',
+  'The manor’s hospitality, in full.',
+  'Blood on the frost. The house takes note.'
+ ],
+ death:[
+  'Another name for the churchyard ledger.',
+  'The lantern dims. The house does not.',
+  'Gone, as so many before. The snow keeps the secret.',
+  'The village will ring the bell once, and mean it.',
+  'What the manor takes, it keeps in good order.'
+ ],
+ afflict:[
+  'The mind, that frail lantern, gutters.',
+  'Reason abandons its post.',
+  'Something in them now answers to the house.',
+  'The frost gets in through the eyes first.'
+ ],
+ virtue:[
+  'And yet — a spark refuses the dark.',
+  'Resolve, kindled against all evidence.',
+  'Some spines are made of sterner timber.',
+  'The lantern flares. The dark blinks first.'
+ ],
+ victory:[
+  'The house withdraws, for now. It is patient.',
+  'Spoils in hand, souls mostly intact. Mostly.',
+  'A room reclaimed. The manor files the insult away.',
+  'Quiet, of the kind that is merely reloading.'
+ ],
+ retreat:[
+  'Discretion, too, is a kind of courage. The house disagrees.',
+  'You leave by the door you entered. It watches you go.',
+  'Alive, laden, and unbowed enough. That will do.',
+  'The manor keeps the objective. You keep everything else.'
+ ],
+ boss:[
+  'The Steward has kept this house for a century. He does not intend to retire.',
+  'Every key in the manor turns at once.',
+  'He has polished the silver for your arrival. All of it.',
+  'Somewhere below, a bell counts the household. It counts you, too.'
+ ],
+ dd:[
+  'Death’s door — that thin, rattling threshold.',
+  'One more blow may settle the account.',
+  'The churchyard sexton looks up from his work.'
+ ],
+ room:[
+  'The portraits have been rearranged. By whom?',
+  'Frost on the inside of the glass. Breathing, somewhere.',
+  'A place where warmth was once a habit.',
+  'Dust, undisturbed for decades, in the shape of a recent argument.',
+  'A child’s shoe by the skirting board. One shoe.',
+  'The wallpaper pattern repeats. So does something else.'
+ ]
+};
+const BARKS={
+ crit:['“There!”','“For the village!”','“Stay down.”','“The light provides.”'],
+ dd:['“Not… yet…”','“Hold the lantern… hold it…”','“I can hear the bell…”'],
+ saved:['“I’m here. I’m still here.”','“Thank you. Thank you.”','“Not today, then.”'],
+ flee:['“Run! Now!”','“The door — the door!”']};
+/* Narrator lines never repeat within one expedition until the pool runs dry. */
+function pickNarr(key){ const pool=NARR[key]||NARR.room,sc=scene();
+ sc.narrSeen=sc.narrSeen||{}; const seen=sc.narrSeen[key]=sc.narrSeen[key]||new Set();
+ let fresh=pool.filter(l=>!seen.has(l));
+ if(!fresh.length){seen.clear();fresh=pool;}
+ const line=pick(fresh); seen.add(line); return line; }

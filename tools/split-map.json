@@ -1,41 +1,26 @@
 {
-  "js/scene-props.js": {
-    "residual": "Canvas room objects (curios) for the exploration scene.",
+  "js/data.js": {
+    "residual": "Static game data: hero names, quirks, afflictions, virtues, trinkets and provisions.",
     "out": {
-      "js/scene-doors.js": {
-        "purpose": "Canvas doors: doorway layout, frame, leaves, weathering and plaque.",
-        "order": -1,
-        "take": ["doorSpots","doorLayout","drawDoors","doorHalo","doorSurround","doorCarving","doorOpening","doorLeaves","doorWallGrade","doorSill","doorWinter","doorPlaque"]
-      }
-    }
-  },
-  "js/scene-render.js": {
-    "residual": "Canvas frame loop and main scene pass (drawScene, camera and grading).",
-    "out": {
-      "js/scene-passes.js": {
-        "purpose": "Canvas exploration, combat and particle/floater render passes.",
+      "js/data-classes.js": {
+        "purpose": "Hero classes and their combat skills.",
         "order": 1,
-        "take": ["drawExplore","exploreProps","exploreParty","exploreLantern","drawCombat","drawEffects","fxProjectiles","fxFloaters"]
-      }
-    }
-  },
-  "js/scene-bg.js": {
-    "residual": "Canvas backgrounds: painted room, corridors, wall parallax, drawBG.",
-    "out": {
-      "js/scene-bg-fx.js": {
-        "purpose": "Canvas background dressing and atmosphere: corridor trim, seams, fog, vignette, snow.",
-        "order": 1,
-        "take": ["bgCorridorDressing","bgCorridorPortrait","bgCorridorBanner","bgFloorSeams","bgFog","bgEdgeVignette","bgMoonlight","bgSnow"]
-      }
-    }
-  },
-  "js/scene-figures.js": {
-    "residual": "Canvas figures: idle poses, smoothing, nameplate queuing, drawUnit.",
-    "out": {
-      "js/scene-sprites.js": {
-        "purpose": "Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.",
-        "order": -1,
-        "take": ["silhouette","brightSprite","drawSprite","spriteGround","spriteBody","drawDeath","FIGCACHE","figureSprite"]
+        "take": ["CLASSES"]
+      },
+      "js/data-enemies.js": {
+        "purpose": "Enemy definitions and skill sets.",
+        "order": 2,
+        "take": ["ENEMIES"]
+      },
+      "js/data-missions.js": {
+        "purpose": "Mission objectives and room curio outcome tables.",
+        "order": 3,
+        "take": ["MISSIONS","CURIOS"]
+      },
+      "js/data-narration.js": {
+        "purpose": "Narrator lines, barks and non-repeating line picker.",
+        "order": 4,
+        "take": ["NARR","BARKS","pickNarr"]
       }
     }
   }
