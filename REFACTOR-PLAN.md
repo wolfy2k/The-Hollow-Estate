@@ -1,8 +1,21 @@
 # The Hollow Estate — Refactor Plan: AI-maintainable, token-cheap
 
-> **Status: milestone 1 DONE** (git, `npm run check`, seeded RNG + fixtures + 16-step smoke test, typed state, `CLAUDE.md`, generated `docs/CODEMAP.md`, `where` tool).
-> **Next: milestone 2** = Steps 2, 3, 5-8 below (split large files, action registry, decompose giant functions, CSS split, tuning file, data split).
-> Not yet done: `@needs` headers, `tools/split.mjs`, `registerActions`, `data/tuning.js`, tighter `Unit`/`Hero`/`Room` types.
+> **STATUS / HANDOFF (read this first)**
+> - **Milestone 1 DONE:** git, `npm run check`, seeded RNG + fixtures + smoke test, typed state, `CLAUDE.md`, `docs/CODEMAP.md`, `tools/where.mjs`.
+> - **Milestone 2, done and committed:** JS split from 14 to 29 files (`tools/split.mjs`); action registry (`registerFns`, replaces ACTION_FNS); CSS split into `base/expedition/refinements.css`; `drawBG`, `drawDoors`, `drawRoomObject` decomposed into small functions (`tools/extract.mjs`), each proven pixel-identical by `?compare=`.
+> - **Milestone 2, done but check it is committed:** `drawScene` decomposed into 8 `scene*` pieces (passed `?compare=drawScene` 41/41 at dt=0); `dev/dev.js` compare extended to also render with dt=1/60 and compare exact scene/unit state (last full run result unknown: re-run it).
+> - **Verify first:** `npm run check` -> `check: OK`; smoke `http://localhost:8766/index.html?dev=1&speed=4&seed=1&smoke=1` -> title `SMOKE PASS 17/17`; `git status` clean or commit.
+>
+> **Remaining work, in priority order**
+> 1. Decompose the remaining functions over 60 lines (see `node tools/check.mjs --sizes`): `drawExplore`(121) and `drawEffects`(64) in scene-render.js, `drawUnit`(132) and `drawSprite`(68) in scene-figures.js, `drawBars`(61) in scene-plates.js, `setLayout`(66) in scene-layout.js, `executeSkill`(145) in combat-flow.js, `finishExpedition`(63) in expedition-finish.js. Method for canvas functions: (a) `TS_PATH=<typescript.js> node tools/baseline.mjs HEAD <fn...>`, (b) write an extraction spec (line ranges, params) and run `node tools/extract.mjs <spec.json>`, (c) `npm run check` (tsc flags any missed local), (d) open `http://localhost:8766/index.html?dev=1&speed=4&seed=1&compare=<fn>` and read `document.title` / `window.__compare` (must be `COMPARE PASS`). A branch that starts on the same line as its `if` must be reformatted onto its own lines first (see how drawRoomObject was done). For `executeSkill` (game logic, not pixels) rely on smoke + seeded fixture fights; there is no old/new harness for logic yet.
+> 2. Split files still over 350 lines with `tools/split.mjs` + `tools/split-map.json` (scene-props.js 473 -> doors vs objects; scene-render.js 455; scene-bg.js 410; scene-figures.js 350).
+> 3. Step 7: `js/data-tuning.js` collecting magic numbers (crit/mark/flee chance, stress thresholds, torch bands, timings) now buried in combat*.js / expedition*.js.
+> 4. Step 8: split `data.js` (dense, lines up to 434 chars) by entity (classes, enemies, missions, narration).
+> 5. Tighten types: remove the open index signatures from `Unit`, `Hero`, `Room`, `Combat` in `dev/types.d.ts`; then try `noImplicitAny` per file.
+> 6. Wrap lines over 140 chars (about 190 lines, mostly data.js, hub*.js, ui*.js) only where touched.
+> 7. Refresh `docs/CODEMAP.md` (`npm run codemap`), update `CLAUDE.md` status, commit.
+>
+> **Tool notes:** the TypeScript parser is not a project dependency; install it anywhere (`npm i typescript@5 --prefix <dir>`) and set `TS_PATH=<dir>/node_modules/typescript/lib/typescript.js`. `node tools/serve.mjs 8766` is a no-cache static server (needed for `?compare=`, and avoids stale scripts); a stale python server may still run on 8765 (caches scripts; do not use it). `dev/baseline.js` is generated and git-ignored. Selenium Chrome on `file://` works for smoke; canvas compare needs http.
 
 **Goal.** Make the codebase cheap and safe for an AI to change: find the right 50 lines in one lookup,
 edit them without reading 20k tokens of neighbours, and verify the result in one command instead of

@@ -50,6 +50,29 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  const realDt=dt;
  if(s.hitStop>0){ s.hitStop-=realDt; dt=0; }
  const v={w:cv.clientWidth,h:cv.clientHeight};
+ sceneEase(s,dt);
+ sceneBlur(s,dt);
+ const shakeOff=sceneJolt(s,realDt);
+ sceneTimers(s,dt);
+ // reset the clip every frame: the shake-translated clip below would otherwise accumulate
+ if(cv._clipSaved)ctx.restore(); ctx.save(); cv._clipSaved=true;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const bgG=ctx.createLinearGradient(0,0,0,v.h);
+ bgG.addColorStop(0,'#0a1220');bgG.addColorStop(.6,'#060a12');bgG.addColorStop(1,'#03050a');
+ ctx.fillStyle=bgG; ctx.fillRect(0,0,v.w,v.h);
+ if(shakeOff)ctx.translate((s.shakeDX||1)*shakeOff,(s.shakeDY||.32)*shakeOff);
+ ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.clip();
+ const {camZoom,camX,camY}=sceneCamera(s,dt);
+ ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
+ drawBG(ctx,reducedMotion()?0:t,dt);
+ if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
+ drawEffects(ctx,t,dt);
+ sceneLantern(ctx,t,s);
+ sceneOverlays(ctx,t,dt,realDt,s);
+ sceneGrade(ctx,s);
+}
+/* Lock the combat camera, ease zoom/focus toward their targets, snap them at rest. */
+function sceneEase(s,dt){
  // Combat camera is locked: no action lean, no dramatic zoom, no pan —
  // the framing stays exactly as composed and the motion comes from the
  // combatants (idle breathing, lunges, recoils, floaters, banners) plus
@@ -68,6 +91,9 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  if(Math.abs(s.zoomT-s.zoom)<.0004)s.zoom=s.zoomT;
  if(Math.abs(s.focusXT-s.focusX)<.05)s.focusX=s.focusXT;
  if(Math.abs(s.focusYT-s.focusY)<.05)s.focusY=s.focusYT;
+}
+/* Depth of field: the painting blurs only when there is something to decide. */
+function sceneBlur(s,dt){
  // contextual depth of field: the painting stays sharp while travelling
  // and standing in a room; it blurs only when there is something to decide
  // (combat, a curio choice, retreat/map/modal over the scene)
@@ -75,25 +101,27 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  const blurTarget=(EXP.combat||s.curioChoice||s.retreatConfirm||s.mapOpen||modalOpen)?1:0;
  s.bgBlur+=(blurTarget-s.bgBlur)*Math.min(1,dt*(reducedMotion()?10:3.4));
  if(Math.abs(blurTarget-s.bgBlur)<.003)s.bgBlur=blurTarget;
+}
+/* Impact jolt: damped oscillation envelope; returns the current offset. */
+function sceneJolt(s,realDt){
  // impact jolt: damped oscillation, peak ≈0.7×amp within ~35ms, gone
  // by ~250ms; s.shake is the live envelope (dev readout / tests)
  s.shakeT=(s.shakeT||9)+realDt;
  const shakeEnv=(s.shakeAmp||0)*Math.exp(-s.shakeT*11);
  s.shake=shakeEnv<.05?0:shakeEnv;
  const shakeOff=s.shake*Math.sin(s.shakeT*48);
+ return shakeOff;
+}
+/* Count down flash, intro fade, trap, recoil and celebration timers. */
+function sceneTimers(s,dt){
  s.flash=Math.max(0,s.flash-dt*2.4);
  s.enterT=Math.min(1,s.enterT+dt*1.4);
  if(s.trapT>0)s.trapT-=dt;
  if(s.recoilT>0)s.recoilT-=dt;
  if(s.celebrate>0)s.celebrate-=dt;
- // reset the clip every frame: the shake-translated clip below would otherwise accumulate
- if(cv._clipSaved)ctx.restore(); ctx.save(); cv._clipSaved=true;
- ctx.setTransform(dpr,0,0,dpr,0,0);
- const bgG=ctx.createLinearGradient(0,0,0,v.h);
- bgG.addColorStop(0,'#0a1220');bgG.addColorStop(.6,'#060a12');bgG.addColorStop(1,'#03050a');
- ctx.fillStyle=bgG; ctx.fillRect(0,0,v.w,v.h);
- if(shakeOff)ctx.translate((s.shakeDX||1)*shakeOff,(s.shakeDY||.32)*shakeOff);
- ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.clip();
+}
+/* Camera framing: stage-band focus, short-landscape fit, composition shift. Returns the effective zoom and focus. */
+function sceneCamera(s,dt){
  // the camera focus maps to the centre of the STAGING BAND (between top
  // bar and reference dock), not the screen centre: when the two bars
  // differ in height, screen-centre mapping shifted the whole scene down
@@ -145,10 +173,10 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  }
  camY-=s.stageShift/camZoom; // composition shift, in screen pixels
  s._camZoom=camZoom;s._camX=camX;s._camY=camY;
- ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
- drawBG(ctx,reducedMotion()?0:t,dt);
- if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
- drawEffects(ctx,t,dt);
+ return {camZoom,camX,camY};
+}
+/* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
+function sceneLantern(ctx,t,s){
  // lantern darkness: light follows party
  const lp=partyPos(0);
  const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):lp.x-40,ly=(EXP.combat?FLOOR:lp.y)-L.sprite*.55;
@@ -176,6 +204,9 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  lg.addColorStop(1,'rgba(255,140,40,0)');
  ctx.globalCompositeOperation='screen'; ctx.fillStyle=lg;
  ctx.fillRect(lx-glowR,ly-glowR,glowR*2,glowR*2); ctx.globalCompositeOperation='source-over';
+}
+/* Full-stage overlays: Death's Door heartbeat, flash, hit vignette, intro fade, darkness, frost. */
+function sceneOverlays(ctx,t,dt,realDt,s){
  // death's door heartbeat vignette
  const C=EXP.combat;
  if(C&&C.heroes.some(u=>u.dd&&!u.dead)){ const pulse=.5+.5*Math.sin(t*5.2);
@@ -199,6 +230,9 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
    const fg2=ctx.createRadialGradient(fx2,fy2,10,fx2,fy2,Math.min(VW,VH)*.55);
    fg2.addColorStop(0,`rgba(190,225,250,${fa})`);fg2.addColorStop(1,'rgba(190,225,250,0)');
    ctx.fillStyle=fg2;ctx.fillRect(-240,-240,VW+480,VH+480);} }
+}
+/* Warm-centre / cool-edge colour grade over the staging band. */
+function sceneGrade(ctx,s){
  // warm-centre / cool-edge colour grade over the whole staging band
  const grade=ctx.createRadialGradient(VW/2,(L.stageTop+L.stageBot)/2,Math.min(VW,VH)*.2,
   VW/2,(L.stageTop+L.stageBot)/2,Math.max(VW,VH)*.75);

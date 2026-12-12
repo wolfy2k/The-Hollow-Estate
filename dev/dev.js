@@ -162,11 +162,21 @@
      identical state, time and random seed; the canvas pixels must be identical. Needs http:// (file:// taints the canvas).
      Result: document.title "COMPARE PASS n/n" and window.__compare. */
   /** Render one frame from a fixed state/time/seed and return its pixels (needs an untainted canvas: http://). */
-  function snap() {
+  function snap(dt = 0) {
     const s = scene(); if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
-    reseed(12345); /** @type {any} */ (window).drawScene(12.345, 0);
+    reseed(12345); /** @type {any} */ (window).drawScene(12.345, dt);
     const cv = $('#game'); return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
   }
+  /* What drawing is allowed to mutate: scene fields and combat-unit fields (not private `_x` caches, functions or `hero`). */
+  const skip = k => k !== '' && (k[0] === '_' || k === 'hero');
+  const plain = o => JSON.stringify(o, (k, v) => (skip(k) || typeof v === 'function') ? undefined : v);
+  const stateOf = () => { const C = EXP && EXP.combat; return { sc: plain(scene()), un: C ? [...C.heroes, ...C.enemies].map(plain) : [] }; };
+  function restore(snapshot) {
+    const put = (obj, json) => { const src = JSON.parse(json); for (const k of Object.keys(obj)) if (!skip(k) && typeof obj[k] !== 'function' && !(k in src)) delete obj[k]; Object.assign(obj, src); };
+    put(scene(), snapshot.sc); const C = EXP && EXP.combat; if (C) [...C.heroes, ...C.enemies].forEach((u, i) => put(u, snapshot.un[i]));
+  }
+  /** Which top-level fields differ between two serialised scenes (for failure messages). */
+  const diffKeys = (x, y) => { const a = JSON.parse(x), b = JSON.parse(y); return Object.keys({ ...a, ...b }).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).slice(0, 6).join(','); };
   /** Compare two pixel buffers: how many pixels differ by more than `thr` (sum of RGB deltas) and the largest delta. */
   function pixDiff(A, B, thr) {
     let big = 0, max = 0;
@@ -183,12 +193,14 @@
   /** @returns {Array<{name:string, apply:()=>Promise<void>|void}>} */
   function compareScenarios() {
     const room = () => EXP.map.rooms[EXP.room], list = [];
-    const ex = (name, fn) => list.push({ name: 'explore ' + name, apply: () => { EXP.combat = null; const s = scene(); s.mapOpen = false; EXP.torch = 100; fn(); } });
+    const calm = () => { const s = scene(); Object.assign(s, { mapOpen: false, flash: 0, vig: 0, enterT: 1, dark: 0, hitStop: 0, shakeAmp: 0, shakeT: 9, bgDip: 0, trapT: 0, recoilT: 0, celebrate: 0, particles: [] }); };
+    const ex = (name, fn) => list.push({ name: 'explore ' + name, apply: () => { EXP.combat = null; calm(); EXP.torch = 100; fn(); } });
     for (const tier of [1, 2, 3]) for (const type of ['entrance', 'battle', 'treasure', 'rest', 'boss'])
       ex(`tier${tier} ${type}`, () => { EXP.tier = tier; const r = room(); r.type = type; r.cleared = false; r.curio = null; });
     for (const c of CURIOS) ex('curio ' + c.n, () => { EXP.tier = 1; const r = room(); r.type = 'curio'; r.cleared = false; r.curio = c.n; });
     ex('map open', () => { EXP.tier = 2; room().type = 'battle'; scene().mapOpen = true; });
     ex('dark torch', () => { EXP.tier = 1; room().type = 'entrance'; EXP.torch = 8; });
+    ex('effects on', () => { EXP.tier = 2; room().type = 'battle'; EXP.torch = 20; Object.assign(scene(), { flash: .4, vig: .5, enterT: .6, dark: .2, hitStop: .03, shakeAmp: 3, shakeT: .02, bgDip: .3 }); burst(VW * .5, FLOOR - 120, 14, '255,220,160', 130, .7, 3); });
     const sets = [['hound', 'ghoul', 'leech', 'doll'], ['servant', 'widow', 'servant', 'servant'], ['steward', 'servant', 'doll', 'widow']];
     sets.forEach((enemies, k) => {
       const cb = (name, fn) => list.push({ name: `combat set${k} ${name}`, apply: async () => { if (!fn) return; fn(EXP.combat, scene()); } });
@@ -198,6 +210,7 @@
       cb('hero down', C => { C.heroes[1].hp = 0; C.heroes[1].dispHp = 0; C.heroes[1].dd = true; });
       cb('enemy dissolving', C => { C.enemies[1].dead = true; C.enemies[1].deathP = .5; });
       cb('stun + mark', C => { C.enemies[0].stun = true; C.enemies[0].mark = 2; });
+      cb('effects on', () => { Object.assign(scene(), { flash: .4, vig: .5, hitStop: .03, shakeAmp: 3, shakeT: .02 }); burst(VW * .5, FLOOR - 120, 14, '255,220,160', 130, .7, 3); });
     });
     return list;
   }
@@ -209,14 +222,22 @@
     await toExplore();
     for (const sc of compareScenarios()) {
       await sc.apply(); scenarios++;
-      snap();                                        // warm-up (bakes sprite caches)
-      const A = snap().slice(), B = snap();
-      const noise = pixDiff(A, B, 1e9).max, thr = Math.max(12, noise * 3 + 1);   // GPU filters shimmer by a few levels between identical frames
-      for (const n of names) {
-        const cur = g[n]; g[n] = g[n + '_B']; let C; try { C = snap(); } finally { g[n] = cur; } frames++;
-        const r = pixDiff(A, C, thr);
-        if (r.big > 0) fails.push(`${sc.name} :: ${n} (${r.big} px differ, max delta ${r.max})`);
+      const saved = stateOf();
+      for (const dt of [0, 1 / 60]) {                 // dt=0 isolates pixels; dt>0 runs easing, timers, particles and unit animation
+        const once = () => { restore(saved); const px = snap(dt).slice(); return { px, st: stateOf() }; };
+        once();                                        // warm-up (bakes sprite caches)
+        const A = once(), B = once();
+        if (A.st.sc !== B.st.sc || A.st.un.join() !== B.st.un.join()) { flaky.push(`${sc.name} dt=${dt.toFixed(3)}`); continue; }
+        const noise = pixDiff(A.px, B.px, 1e9).max, thr = Math.max(12, noise * 3 + 1);   // GPU filters shimmer by a few levels between identical frames
+        for (const n of names) {
+          const cur = g[n]; g[n] = g[n + '_B']; let C; try { C = once(); } finally { g[n] = cur; } frames++;
+          const r = pixDiff(A.px, C.px, thr), tag = `${sc.name} dt=${dt.toFixed(3)} :: ${n}`;
+          if (r.big > 0) fails.push(`${tag} (${r.big} px differ, max delta ${r.max})`);
+          else if (C.st.sc !== A.st.sc) fails.push(`${tag} (scene state differs: ${diffKeys(A.st.sc, C.st.sc)})`);
+          else if (C.st.un.join() !== A.st.un.join()) fails.push(`${tag} (unit state differs)`);
+        }
       }
+      restore(saved);
     }
     const report = { functions: names, scenarios, frames, nondeterministic: flaky, failures: fails };
     g.__compare = report;
