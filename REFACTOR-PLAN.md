@@ -1,5 +1,9 @@
 # The Hollow Estate — Refactor Plan: AI-maintainable, token-cheap
 
+> **Status: milestone 1 DONE** (git, `npm run check`, seeded RNG + fixtures + 16-step smoke test, typed state, `CLAUDE.md`, generated `docs/CODEMAP.md`, `where` tool).
+> **Next: milestone 2** = Steps 2, 3, 5-8 below (split large files, action registry, decompose giant functions, CSS split, tuning file, data split).
+> Not yet done: `@needs` headers, `tools/split.mjs`, `registerActions`, `data/tuning.js`, tighter `Unit`/`Hero`/`Room` types.
+
 **Goal.** Make the codebase cheap and safe for an AI to change: find the right 50 lines in one lookup,
 edit them without reading 20k tokens of neighbours, and verify the result in one command instead of
 a dozen screenshots. **Not** a rewrite: same game, same behaviour, vanilla JS, no build step,
