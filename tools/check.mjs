@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+/* Dev-only checks for what `tsc` cannot see: strings, markup and wiring.
+   Zero dependencies. Run:  node tools/check.mjs   (or: npm run check, which also runs tsc)
+   Exit code 1 on any ERROR; WARN lines are advisory (size budgets). */
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = p => readFileSync(join(ROOT, p), 'utf8');
+const errors = [], warns = [];
+const err = m => errors.push(m), warn = m => warns.push(m);
+
+const jsFiles = readdirSync(join(ROOT, 'js')).filter(f => f.endsWith('.js')).sort();
+const src = Object.fromEntries(jsFiles.map(f => [f, read('js/' + f)]));
+const html = read('index.html');
+const css = existsSync(join(ROOT, 'css')) ? readdirSync(join(ROOT, 'css')).filter(f => f.endsWith('.css')).map(f => [f, read('css/' + f)]) : [];
+const lineOf = (s, i) => s.slice(0, i).split('\n').length;
+const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a);
+
+/* 1. Script wiring: every js/*.js is loaded by index.html, in the order listed, and nothing missing. */
+const loaded = [...html.matchAll(/<script src="js\/([\w.-]+)"/g)].map(m => m[1]);
+for (const f of jsFiles) if (!loaded.includes(f)) err(`js/${f} is not loaded by index.html`);
+for (const f of loaded) if (!jsFiles.includes(f)) err(`index.html loads js/${f} which does not exist`);
+if (loaded.at(-1) !== 'init.js') err('init.js must be the last script (it boots the game)');
+
+/* 2. Top-level names defined twice across files (one shared global scope: the later silently wins). */
+const defs = new Map();
+for (const f of loaded) {
+  const body = stripComments(src[f] || '');
+  for (const m of body.matchAll(/^(?:async\s+)?function\s+(\w+)|^(?:let|const|var)\s+(\w+)/gm)) {
+    const n = m[1] || m[2];
+    if (defs.has(n) && defs.get(n) !== f) err(`'${n}' is defined in both js/${defs.get(n)} and js/${f}`);
+    else defs.set(n, f);
+  }
+}
+
+/* 3. Actions: every literal data-act="x" must be in ACTIONS (core.js) or ACTION_FNS. */
+const core = src['core.js'] || '';
+const actKeys = new Set([...(core.match(/const ACTIONS=\{([\s\S]*?)\n\};?\s*\n?\/\*/)?.[1] || core.match(/const ACTIONS=\{([\s\S]*?)\}\);?/)?.[1] || '').matchAll(/^\s*(\w+):/gm)].map(m => m[1]));
+const fnList = (core.match(/ACTION_FNS=new Set\(\(([\s\S]*?)\)\.split/)?.[1] || '').replace(/['+\s\n]/g, ' ').split(/\s+/).filter(Boolean);
+const fnSet = new Set(fnList);
+if (!actKeys.size || !fnSet.size) warn('could not parse ACTIONS / ACTION_FNS from core.js (check.mjs needs updating)');
+const allAct = new Set([...actKeys, ...fnSet]);
+for (const f of fnSet) if (!defs.has(f)) err(`ACTION_FNS lists '${f}' but no function/variable of that name is defined`);
+for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, v]), ['index.html', html]]) {
+  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']/g)) {
+    if (!allAct.has(m[1])) err(`${f}:${lineOf(text, m.index)}  data-act="${m[1]}" has no entry in ACTIONS or ACTION_FNS (dead button)`);
+  }
+}
+
+/* 4. Element ids looked up by $('#x') / getElementById must exist in index.html or in a JS template. */
+const ids = new Set([...html.matchAll(/\bid="([\w-]+)"/g)].map(m => m[1]));
+for (const text of Object.values(src)) for (const m of text.matchAll(/\bid=\\?["']([\w-]+)\\?["']/g)) ids.add(m[1]);
+for (const text of Object.values(src)) for (const m of text.matchAll(/\bid=["']?\$\{/g)) { /* dynamic ids: ignore */ }
+for (const [f, text] of Object.entries(src)) {
+  for (const m of text.matchAll(/(?:\$|querySelector)\(\s*['"`]#([\w-]+)['"`]\s*\)|getElementById\(\s*['"]([\w-]+)['"]\s*\)/g)) {
+    const id = m[1] || m[2];
+    if (!ids.has(id)) err(`js/${f}:${lineOf(text, m.index)}  looks up #${id}, which is not in index.html or any template`);
+  }
+}
+
+/* 5. CSS: balanced braces per file. */
+for (const [f, text] of css) {
+  const t = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const o = (t.match(/\{/g) || []).length, c = (t.match(/\}/g) || []).length;
+  if (o !== c) err(`css/${f}: unbalanced braces (${o} open, ${c} close)`);
+}
+
+/* 6. Size budgets (advisory): keep files and functions small enough to read cheaply. */
+const FILE_MAX = 350, FN_MAX = 60, LINE_MAX = 140;
+const sizes = [];
+for (const [f, text] of Object.entries(src)) {
+  const L = text.split('\n');
+  const fns = [...text.matchAll(/^(?:async\s+)?function\s+(\w+)/gm)].map(m => ({ n: m[1], at: lineOf(text, m.index) }));
+  const long = fns.map((fn, i) => ({ n: fn.n, len: ((fns[i + 1]?.at ?? L.length + 1) - fn.at) })).filter(x => x.len > FN_MAX);
+  const wide = L.filter(l => l.length > LINE_MAX).length;
+  sizes.push({ f, lines: L.length, long, wide });
+}
+const over = sizes.filter(s => s.lines > FILE_MAX || s.long.length || s.wide > 0);
+const budget = over.map(s => `js/${s.f}: ${s.lines} lines${s.lines > FILE_MAX ? ' (>' + FILE_MAX + ')' : ''}` +
+  (s.long.length ? `; fns>${FN_MAX}: ` + s.long.sort((a, b) => b.len - a.len).slice(0, 3).map(x => `${x.n}(${x.len})`).join(' ') : '') +
+  (s.wide ? `; ${s.wide} lines>${LINE_MAX}ch` : ''));
+
+for (const m of warns) console.log('WARN  ' + m);
+for (const m of errors) console.log('ERROR ' + m);
+if (process.argv.includes('--sizes') || process.argv.includes('-v')) for (const b of budget) console.log('SIZE  ' + b);
+else if (budget.length) console.log(`SIZE  ${budget.length} file(s) over budget (run with --sizes for details; advisory only)`);
+console.log(errors.length ? `check: ${errors.length} error(s)` : `check: OK (${jsFiles.length} js files, ${allAct.size} actions, ${ids.size} ids)`);
+process.exit(errors.length ? 1 : 0);
