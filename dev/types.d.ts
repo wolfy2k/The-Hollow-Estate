@@ -2,7 +2,7 @@
 // These are the single source of truth for the shape of the game's shared state.
 // A misspelled or undeclared field on Scene / Expedition / Game / UIState now fails `npm run check`.
 // To add state: add the field here (with a one-line comment), then use it.
-// Units keep an open index signature for now; remove it (and add the fields) to tighten further.
+// All shared state interfaces (`Scene`, `Expedition`, `Game`, `UIState`, `Hero`, `Unit`, `Combat`, `Room`) are closed.
 
 type SceneRect = { x: number; y: number; w: number; h: number };
 
@@ -37,29 +37,31 @@ interface Hero {
   id: string; name: string; cls: string; level: number; xp: number; hp: number; stress: number;
   quirks: string[]; affliction: string | null; virtue: string | null;
   weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
-  [extra: string]: any;
 }
 
-/** A fighter during combat (hero or enemy). Open index signature: tighten later. */
+/** A fighter during combat (hero or enemy). */
 interface Unit {
   uid: string; side: string; /* 'hero' | 'enemy' */ name: string; img: string; hero?: Hero; key?: string;
   hp: number; maxHp: number; dispHp: number; buffs: any[]; dots: Record<string, any>; stun: boolean; mark: number; dd: boolean; dead: boolean;
   x: number; y: number; homeX: number; homeY: number; scale: number; alpha: number; phase: number;
   recoil: number; flash: number; lean: number; deathP: number;
-  [extra: string]: any;
+  // optional combat / render bookkeeping
+  big?: boolean; small?: boolean; tint?: number; stunGuard?: boolean; nextSkill?: string | null; phase2?: boolean;
+  crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
+  deathT?: number | null; plateA?: number;
+  _hpPrev?: number; _leanD?: number; _crouchD?: number; _dAcc?: number;
+  _pred?: any; _plate?: any; _intent?: any; _intentKey?: string;
 }
 
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
   provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any;
-  [extra: string]: any;
 }
 
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
-  [extra: string]: any;
 }
 
 interface Expedition {
