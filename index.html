@@ -22,7 +22,7 @@
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke test): only loads with ?seed= ?fixture= ?smoke= in the URL. See dev/dev.js -->
-<script>if(/[?&](seed|fixture|smoke)=/.test(location.search))document.write('<script src="dev/dev.js"><\/script>');</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write('<script src="dev/dev.js"><\/script>');</script>
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
