@@ -5,11 +5,11 @@
 'use strict';
 function addStress(h,amt,why){ const st=heroStats(h);
  const real=Math.round(amt*(1-st.stressRes/100));
- h.stress=clamp(h.stress+real,0,200);
- if(h.stress>=200){ h.stress=170; h.hp=0;
+ h.stress=clamp(h.stress+real,0,TUNE.stress.max);
+ if(h.stress>=TUNE.stress.max){ h.stress=TUNE.stress.heartDrop; h.hp=0;
   expLog(`${esc(h.name)}’s heart gives out!`); SFX.death(); }
  return real; }
-function gainLoot(kind,x){ x=x||objectX(); const t=EXP.tier,dark=EXP.torch<25?1.5:1,s=scene();
+function gainLoot(kind,x){ x=x||objectX(); const t=EXP.tier,dark=EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1,s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30);
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
@@ -20,7 +20,7 @@ function gainLoot(kind,x){ x=x||objectX(); const t=EXP.tier,dark=EXP.torch<25?1.
    floater(x,objTopY(8),'◆ +'+n+' crests','#7fd4c9',28); return '+crests.';}
   const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),'♟ +'+n+' busts','#c9a7e8',28); return '+busts.'; }
  if(kind==='trinket'){ const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
-  if(unowned.length&&EXP.loot.length<8){ const tr=pick(unowned); EXP.loot.push(tr.n);
+  if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.n);
    SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
    burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return `Trinket found: ${tr.n} (${tr.d}).`; }
@@ -127,7 +127,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  await gsleep(600); room.cleared=true;
  let msg=gainLoot('loot'); await gsleep(380);
  msg+=' '+gainLoot('heirloom');
- if(Math.random()<.55){await gsleep(380); msg+=' '+gainLoot('trinket');}
+ if(Math.random()<TUNE.expedition.treasureTrinketChance){await gsleep(380); msg+=' '+gainLoot('trinket');}
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
   msg+=' A family relic recovered.'; }
@@ -137,12 +137,12 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  save(); updateHUD(); checkObjective(); hint('Tap a door to walk on'); }
 async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); room.cleared=true;
- partyHeroes().forEach((h,i)=>{ h.hp=Math.min(maxHp(h),h.hp+RI(4,8));
-  h.stress=Math.max(0,h.stress-12);
+ partyHeroes().forEach((h,i)=>{ h.hp=Math.min(maxHp(h),h.hp+RI(...TUNE.expedition.restHp));
+  h.stress=Math.max(0,h.stress-TUNE.expedition.restStressHeal);
   const pp=partyPos(i);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
-  floater(pp.x,pp.y-L.sprite*pp.scale-42,'+HP −12 stress','#ffe9b8',21); });
- EXP.torch=clamp(EXP.torch+15,0,100);
+  floater(pp.x,pp.y-L.sprite*pp.scale-42,`+HP −${TUNE.expedition.restStressHeal} stress`,'#ffe9b8',21); });
+ EXP.torch=clamp(EXP.torch+TUNE.expedition.restTorchGain,0,100);
  SFX.heal(); narrate('A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint('Tap a door to walk on'); }

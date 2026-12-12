@@ -46,8 +46,8 @@ function combatProv(kind){ const C=EXP.combat,u=activeUnit();
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
  if(kind==='food'){const a=healUnit(u,RI(2,5),u);u.hero.stress=Math.max(0,u.hero.stress-4);
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);}
- if(kind==='oil'){EXP.torch=clamp(EXP.torch+25,0,100);
-  floater(u.x,fy(u,64),'+25 light','#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
+ if(kind==='oil'){EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
+  floater(u.x,fy(u,64),`+${TUNE.torch.oilGain} light`,'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
  if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD(); }
 async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
@@ -58,17 +58,17 @@ async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  await gsleep(620); endTurn(); }
 async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
  clog(esc(u.name)+' holds position, breathing hard.');
- u.hero.stress=Math.max(0,u.hero.stress-3); SFX.click();
- floater(u.x,fy(u,40),'−3 stress','#bfe3ff',22);
+ u.hero.stress=Math.max(0,u.hero.stress-TUNE.combat.passStressHeal); SFX.click();
+ floater(u.x,fy(u,40),`−${TUNE.combat.passStressHeal} stress`,'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player')return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
- if(Math.random()<.72){ showBanner('FLIGHT','The party breaks for the corridor!',false,1400);
-  EXP.combat.heroes.forEach(u=>applyStress(u,6)); SFX.creak(); await flushResolves();
+ if(Math.random()<TUNE.combat.fleeChance){ showBanner('FLIGHT','The party breaks for the corridor!',false,1400);
+  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
-  await tween(900,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
+  await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
   EXP.map.rooms[C.roomId].fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
   s.suppressAuto=EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
@@ -76,7 +76,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
   save(); updateHUD(); hint('Tap a door to leave — or face them again'); }
  else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
-  C.heroes.forEach(u=>applyStress(u,5)); SFX.stress();
-  updateHUD(); await gsleep(950); endTurn(); } }
+  C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
+  updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({combatProv, fleeCombat, moveActive, passTurn, selectSkill});

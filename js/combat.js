@@ -42,7 +42,7 @@ function unitStats(u){ let base;
  const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0};
  u.buffs.forEach(b=>{for(const k in b.mod)if(k in m)m[k]+=b.mod[k];});
  base.acc+=m.acc;base.crit+=m.crit;base.dmgPct+=m.dmg;base.spd+=m.spd;
- base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,85);
+ base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,TUNE.combat.protMax);
  return base; }
 function makeEnemyUnit(key,i){ const e=ENEMIES[key],t=EXP.tier;
  const hp=Math.round(e.hp*(e.boss||e.mini?1:1+(t-1)*.38)*R(.92,1.08)); // boss/mini HP is authored, not tier-scaled

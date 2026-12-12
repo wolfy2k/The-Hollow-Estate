@@ -117,10 +117,10 @@ function checkObjective(){ const m=mission(); if(EXP.objectiveDone)return;
   narrate('The objective is met. The manor, graciously, permits you to leave. Greed, as ever, suggests otherwise.');
   tut('objective','Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or rattled parties should take the win.',5600);
   updateHUD(); } }
-function torchBand(){ const t=EXP.torch; return t>=75?4:t>=50?3:t>=25?2:t>0?1:0; }
+function torchBand(){ const t=EXP.torch,B=TUNE.torch; return t>=B.radiant?4:t>=B.bright?3:t>=B.dim?2:t>0?1:0; }
  // 4 radiant … 0 pitch black
-function torchLabel(){ const t=EXP.torch;
- return t>=75?'Radiant':t>=50?'Bright':t>=25?'Dim':t>0?'Flickering':'Pitch Black'; }
+function torchLabel(){ const t=EXP.torch,B=TUNE.torch;
+ return t>=B.radiant?'Radiant':t>=B.bright?'Bright':t>=B.dim?'Dim':t>0?'Flickering':'Pitch Black'; }
 function roomTitle(r){ return {entrance:'The Entrance Hall',battle:'A Room That Objects',curio:'Something Curious',
  treasure:'The Strongroom',rest:'A Servants’ Rest',boss:'The Steward’s Hall',empty:'An Empty Room'}[r.type]||'A Room'; }
 function roomFlavor(r){ if(r.cleared&&r.type==='battle')return 'The quiet after violence. It never lasts.';

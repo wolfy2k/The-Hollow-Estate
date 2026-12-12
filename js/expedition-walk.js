@@ -4,9 +4,9 @@
    and must load in the order listed in index.html. */
 'use strict';
 function useOil(){ if(EXP.prov.oil<=0||scene().busy)return; EXP.prov.oil--;
- EXP.torch=clamp(EXP.torch+25,0,100); SFX.sparkle();
+ EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100); SFX.sparkle();
  const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,26,'255,190,90');
- floater(fp.x+40,fp.y-L.sprite-44,'+25 light','255,210,120',26);
+ floater(fp.x+40,fp.y-L.sprite-44,`+${TUNE.torch.oilGain} light`,'255,210,120',26);
  narrate('Oil feeds the lantern. Shadows retreat to a respectful distance.',3000);
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<4||scene().busy)return; EXP.prov.food-=4;
@@ -79,7 +79,7 @@ async function walkTravel(dir,dist,dur,onMid,transit){
 /* Walk back to staging after investigating an object: a deliberate leg
    facing the way they walk, world streaming the other way — never a
    silent slide backward. */
-async function returnWalk(dur=850){ const s=scene();
+async function returnWalk(dur=TUNE.expedition.returnWalkDur){ const s=scene();
  if(s.partyOff===0&&s.doorOff===0)return;
  const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,camDelta=s.approachCam||0,wall0=s.wallScroll;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
@@ -100,18 +100,18 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
  if(!off0)return;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  s.walking=1; s.facing=1;
- await tween(780*(reducedMotion()?.55:1),e=>{
+ await tween(TUNE.expedition.walkInDur*(reducedMotion()?.55:1),e=>{
   s.partyOff=off0*(1-e); s.partyOffT=s.partyOff;
   s.walkPhase=ph0+(Math.abs(off0)*(PORTRAIT?.22:1)+150)*e/26;
   stepTick(s,last);
  });
  s.partyOff=0; s.partyOffT=0; s.walking=0; }
 async function corridorEvent(id,wasVisited){ const s=scene();
- EXP.torch=clamp(EXP.torch-RI(6,9),0,100);
+ EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<45)tut('torch','The lantern is fading. Darkness makes horrors crueller — and loot richer. Burn Oil from the action bar (or in combat, free once per turn) to push the light back up.');
- if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,4,'the dark'));
+ if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  const roll=Math.random();
- if(!wasVisited&&roll<.15){ // trap — telegraphed a breath before it springs
+ if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
   const heroes=partyHeroes(),idx=RI(0,heroes.length-1),h=heroes[idx],dmg=RI(3,7);
   const wp=partyPos(idx);
   floater(wp.x,wp.y-L.sprite-30,'⚠ something glints in the frost…','#ffd76a',21);
@@ -123,14 +123,14 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
   narrate(`A frost-rimed snare snaps shut on ${h.name}. The corridor approves of itself.`,3600);
   expLog(`Trap: ${esc(h.name)} takes ${dmg}.`);
- } else if(roll<.25){ // hunger
+ } else if(roll<TUNE.expedition.hungerMax){ // hunger
   if(EXP.prov.food>=4){ EXP.prov.food-=4;
    narrate('Hunger. The party eats in silence, listening to the house listen back.',3400);
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
   } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});
    SFX.stress(); flash('120,90,200',.22);
    narrate('Hunger gnaws. No food remains. Everyone suffers.',3600); }
- } else if(!wasVisited&&roll<.44){ // scout
+ } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
   EXP.map.adj[id].forEach(n=>EXP.map.rooms[n].scouted=true);
   SFX.sparkle(); narrate('Scouted! The way ahead is briefly, mercifully clear.',3200);
  }
@@ -150,7 +150,7 @@ async function moveToRoom(id){ const s=scene();
  // corridor leg: 1860px in 5.1s (was 1240px / 3.4s) — same pace,
  // half again as much corridor; torch/event cost is per transition
  // (corridorEvent, mid-walk), so the longer walk changes no balance
- await walkTravel(dir,1860,5100,()=>{ corridorEvent(id,wasVisited); },
+ await walkTravel(dir,TUNE.expedition.walkDist,TUNE.expedition.walkDur,()=>{ corridorEvent(id,wasVisited); },
   {from:EXP.room,to:id});
  // arrive: destination doors/object have scrolled in from ahead with
  // the room painting and settled at staging (doorOff exactly 0, pan
@@ -161,7 +161,7 @@ async function moveToRoom(id){ const s=scene();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
  if(!wasVisited){ to.visited=true; EXP.explored++;
-  EXP.map.adj[id].forEach(n=>{ if(Math.random()<.4)EXP.map.rooms[n].scouted=true; }); }
+  EXP.map.adj[id].forEach(n=>{ if(Math.random()<TUNE.expedition.roomScoutChance)EXP.map.rooms[n].scouted=true; }); }
  s.busy=false; save(); updateHUD(); checkObjective();
  if(to.type==='boss'&&!to.cleared){ narrate(roomFlavor(to),4200); await gsleep(900); enterRoomCombat(); }
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }

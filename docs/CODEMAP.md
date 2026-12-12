@@ -13,6 +13,10 @@ Static game data: hero classes & skills, enemies, missions, provisions, quirks, 
 Data/consts: CLASSES:7 ENEMIES:51 NAMES_F:80 NAMES_M:81 SURNAMES:82 QUIRKS_POS:83 QUIRKS_NEG:88 AFFLICTIONS:93 VIRTUES:98 TRINKETS:102 PROVISIONS:113 NARR:120 BARKS:132 MISSIONS:143 CURIOS:149
 Functions: pickNarr:138
 
+## js/data-tuning.js · 41 lines
+Central balance, threshold, chance and combat-timing constants.
+Data/consts: TUNE:6
+
 ## js/audio.js · 71 lines
 Procedural WebAudio sound effects and ambience drone (no audio files).
 Data/consts: AC:7 SFX:19
@@ -153,4 +157,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 4982 lines in 33 files.
+Total JS: 5023 lines in 34 files.

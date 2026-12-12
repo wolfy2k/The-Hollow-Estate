@@ -203,10 +203,10 @@ function setPreview(html){ const pv=$('#preview'); if(!pv)return;
  pv.innerHTML=html; syncMid(); }
 function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor);
  if(skill.mult>0&&t.side!==actor.side){ const tst=unitStats(t);
-  const lo=Math.max(1,Math.round(ast.dmg[0]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?1.25:1)*(1-tst.prot/100)));
-  const hi=Math.max(lo,Math.round(ast.dmg[1]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?1.25:1)*(1-tst.prot/100)));
-  return {dmg:[lo,hi],acc:clamp(skill.acc+ast.acc-tst.dodge,5,97),crit:skill.crit+ast.crit,
-   text:`${lo}–${hi} dmg (avg ${Math.round((lo+hi)/2)}) · ${clamp(skill.acc+ast.acc-tst.dodge,5,97)}% hit`}; }
+  const lo=Math.max(1,Math.round(ast.dmg[0]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100)));
+  const hi=Math.max(lo,Math.round(ast.dmg[1]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100)));
+  return {dmg:[lo,hi],acc:clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax),crit:skill.crit+ast.crit,
+   text:`${lo}–${hi} dmg (avg ${Math.round((lo+hi)/2)}) · ${clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax)}% hit`}; }
  if(fx.heal)return {text:`heals ${fx.heal[0]}–${fx.heal[1]} HP`};
  if(fx.stressHeal)return {text:`−${fx.stressHeal} stress`};
  return {text:fxText(skill)||'support'}; }
@@ -215,7 +215,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  pv.classList.toggle('retreat',!!s.retreatConfirm);
  if(s.retreatConfirm){ const loot=`${EXP.gold} gold · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''}`;
   setPreview(`<span class="pv-name">Retreat?</span>
-   <span class="pv-line">Keep <b>${loot}</b> · objective ${EXP.objectiveDone?'<b>complete, but the reward is forfeited — use Return in Triumph</b>':'<b>lost</b>'} · party <b>+10 stress</b></span>
+   <span class="pv-line">Keep <b>${loot}</b> · objective ${EXP.objectiveDone?'<b>complete, but the reward is forfeited — use Return in Triumph</b>':'<b>lost</b>'} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>
    <button class="ghost" data-act="cancelRetreat">Stay</button></span>`); return; }
  if(!C||C.phase!=='player'||!u||C.selSkill==null){setPreview('');return;}

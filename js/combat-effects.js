@@ -18,18 +18,18 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
 function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
  const real=addStress(u.hero,amt,'combat');
  if(u.hero.hp<=0&&!u.dd){u.dd=true;u.hp=0;}
- if(u.hero.stress>=100&&!u.hero.resolved)resolveQueue.push(u);
+ if(u.hero.stress>=TUNE.stress.resolve&&!u.hero.resolved)resolveQueue.push(u);
  return real; }
 /* resolve checks are queued and played one at a time at the next safe point,
    so banners never overwrite each other and every stress source is covered */
 const resolveQueue=[];
 async function flushResolves(){ while(resolveQueue.length){ const u=resolveQueue.shift(); await checkResolve(u); } }
 async function checkResolve(u){ const h=u.hero,s=scene();
- if(h.resolved||h.stress<100||u.dead)return;
+ if(h.resolved||h.stress<TUNE.stress.resolve||u.dead)return;
  h.resolved=true;
- const virtue=Math.random()<.22;
+ const virtue=Math.random()<TUNE.stress.virtueChance;
  const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
- if(virtue){h.virtue=obj.n;h.affliction=null;h.stress=45;}
+ if(virtue){h.virtue=obj.n;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
  else{h.affliction=obj.n;h.virtue=null;}
  clog(`${esc(h.name)} ${virtue?'is':'becomes'} ${obj.n}! ${obj.d}.`);
  // banner and the party's reaction carry it — the camera does not move
@@ -46,7 +46,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
   floater(x.x,fy(x,44),virtue?pick(['“Hold on — hold on!”','“There it is. Courage.”','“We stand, then.”'])
    :pick(['“Stay with us!”','“Oh, no. No no no.”','“Breathe. Breathe!”']),
    virtue?'#9fe8d8':'#ffab9e',19,true); });
-  if(obj.n==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,5);});
+  if(obj.n==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
  updateHUD(); await gsleep(1500); }
 async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  const wasDd=u.dd; u.hp-=amt; u.flash=1;
@@ -55,8 +55,8 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
    showBanner('DEATH’S DOOR',u.name+' teeters on the threshold!',true,1700);
    floater(u.x,fy(u,92),pick(BARKS.dd),'#ffb3a3',21,true);
    narrate(pickNarr('dd'),3400); SFX.death(); flash('160,20,25',.4); shake(2.8);
-   applyStress(u,12); }
-  else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?25:34;
+   applyStress(u,TUNE.stress.ddEntry); }
+  else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
    if(Math.random()*100<deathChance)await killHero(u,opts.cause||'The manor collects.');
    else{u.hp=0;floater(u.x,fy(u,60),'REFUSES TO DIE','#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
@@ -84,7 +84,7 @@ async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
  G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause});
  G.roster=G.roster.filter(x=>x.id!==h.id);
  const C=EXP.combat;
- if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,14);});
+ if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});
  await tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;});
  if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();}
  save(); updateHUD(); }
@@ -112,7 +112,7 @@ async function flyProjectile(actor,target,skill){ const s=scene();
  s.projectiles.push(p);
  const x0=p.x,y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120);
  SFX.shoot();
- await tween(430,(e)=>{ p.x=x0+(x1-x0)*e;
+ await tween(TUNE.ms.proj,(e)=>{ p.x=x0+(x1-x0)*e;
   p.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*arc;
   p.ang=Math.atan2((y1-y0)-Math.cos(e*Math.PI)*arc*Math.PI,x1-x0);
   if(Math.random()<.8)s.particles.push({x:p.x,y:p.y,vx:R(-20,20),vy:R(-10,30),

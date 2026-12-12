@@ -15,7 +15,7 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1;
  if(kind==='support'||kind==='projectile'){ SFX.cast();
   motes(actor.x,cy(actor),20,actor.side==='hero'?'255,215,140':'190,140,255'); }
- await gsleep(300);
+ await gsleep(TUNE.ms.windup);
  actor.lean=PORTRAIT?0:dir*.05; actor.crouch=0;
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
@@ -28,22 +28,22 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  if(!hostile&&!fx.heal)clog(`${esc(actor.name)} uses ${skill.n}.`);
  // return from lunge
  if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
-  await tween(380,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
+  await tween(TUNE.ms.lungeReturn,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
    actor.x=x0+(actor.homeX-x0)*ov;
    actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
  actor.lean=0;
- updateHUD(); await gsleep(240);
+ updateHUD(); await gsleep(TUNE.ms.turnEnd);
  endTurn(); }
 /* Resolve one target hit, miss, damage, stress and status. */
 async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   const tst=unitStats(t);
   await skillSupport(actor,skill,t,fx,s);
-  if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(240); return; }
+  if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(TUNE.ms.turnEnd); return; }
   C.threat=null; // the blow lands: the telegraph has done its job
-  const acc=skill.acc+ast.acc+(EXP.torch<25&&actor.side==='enemy'?5:0);
-  const hitChance=clamp(acc-tst.dodge,5,97);
+  const acc=skill.acc+ast.acc+(EXP.torch<TUNE.torch.dim&&actor.side==='enemy'?TUNE.torch.enemyAccDark:0);
+  const hitChance=clamp(acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
   if(Math.random()*100>hitChance){
-   const dodged=tst.dodge>=12;
+   const dodged=tst.dodge>=TUNE.combat.dodgeThreshold;
    t.recoil=PORTRAIT?(dodged?(Math.random()<.5?-30:30):0):dir*(dodged?52:34);
    t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
    if(dodged)burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
@@ -51,15 +51,15 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    setTimeout(()=>{t.lean=0;},380);
    clog(`${esc(actor.name)}’s ${skill.n} misses ${esc(t.name)}.`);
    updateHUD(); await gsleep(500); return; }
-  const critChance=skill.crit+ast.crit+(EXP.torch<25&&actor.side==='hero'?4:0);
+  const critChance=skill.crit+ast.crit+(EXP.torch<TUNE.torch.dim&&actor.side==='hero'?TUNE.torch.heroCritDark:0);
   const crit=Math.random()*100<critChance;
   let dmg=0;
   if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100);
-   if(t.mark>0)dmg*=1.25;
-   if(actor.side==='enemy'&&EXP.torch<25)dmg*=1.2;
-   if(actor.side==='enemy'&&EXP.torch>=75)dmg*=.9;
+   if(t.mark>0)dmg*=TUNE.combat.markMult;
+   if(actor.side==='enemy'&&EXP.torch<TUNE.torch.dim)dmg*=TUNE.torch.enemyDmgDark;
+   if(actor.side==='enemy'&&EXP.torch>=TUNE.torch.radiant)dmg*=TUNE.torch.enemyDmgRadiant;
    dmg*=1-tst.prot/100;
-   if(crit)dmg*=1.5;
+   if(crit)dmg*=TUNE.combat.critMult;
    dmg=Math.max(1,Math.round(dmg)); }
   // impact: hit-stop, recoil, burst — and a minimal few-px jolt only
   // when the blow earns it (crit, lethal, heavy, or a boss slam);
@@ -73,7 +73,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   skillStatus(skill,t,tst,fx);
   if(fx.healSelf&&dmg>0){ const a=healUnit(actor,fx.healSelf,actor);
    floater(actor.x,fy(actor,55),'+'+a+' HP','#9fe86a',24); }
-  updateHUD(); await gsleep(300);
+  updateHUD(); await gsleep(TUNE.ms.windup);
 }
 /* Lunge, projectile flight, or support bell animation. */
 async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
@@ -82,13 +82,13 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
   const x1=PORTRAIT?t.x+(actor.x<t.x?-52:52):t.x-dir*clamp(L.spacing*.92,64,118);
   const y1=PORTRAIT?(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18):t.y;
   SFX.whoosh();
-  await tween(270,e=>{actor.x=x0+(x1-x0)*e;
+  await tween(TUNE.ms.lunge,e=>{actor.x=x0+(x1-x0)*e;
    actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:10);});
   (s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});
   SFX.slash();
  } else if(kind==='aoe'){ actor.lunging=true; const x0=actor.x,y0=actor.y;
   SFX.whoosh();
-  await tween(250,e=>{actor.x=x0+(PORTRAIT?0:dir*clamp(L.spacing*.8,52,104))*e;
+  await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+(PORTRAIT?0:dir*clamp(L.spacing*.8,52,104))*e;
    actor.y=y0+(PORTRAIT?(actor.side==='hero'?-52:52):0)*e;});
   live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});});
   SFX.slash();
@@ -118,7 +118,7 @@ async function skillSupport(actor,skill,t,fx,s){
 }
 /* Hit feedback, damage application, crit stress and hit-stop. */
 async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
-  if(dmg>0){ const heavy=dmg>=14||dmg>=t.maxHp*.28, lethal=dmg>=t.hp;
+  if(dmg>0){ const heavy=dmg>=TUNE.combat.heavyDmgAbs||dmg>=t.maxHp*TUNE.combat.heavyDmgFrac, lethal=dmg>=t.hp;
    if(crit)shake(3.6,dir,.3);
    else if(lethal)shake(3,dir,.3);
    else if(actor.key==='steward')shake(2.6,dir,.3);
@@ -135,33 +135,33 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
     burst(t.x,t.y-4,10,'205,185,150',90,.5,2.6,150); } // dust at the feet
    if(crit)SFX.crit(); else SFX.hit();
    const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);
-   floater(t.x,fy(t,55),(crit?'CRIT ':'')+dmg,crit?'#ffd76a':dmg>=14?'#ffb37a':'#ffffff',dmgSize);
+   floater(t.x,fy(t,55),(crit?'CRIT ':'')+dmg,crit?'#ffd76a':dmg>=TUNE.combat.heavyDmgAbs?'#ffb37a':'#ffffff',dmgSize);
    if(tst.prot>=30&&!crit)floater(t.x,fy(t,88),'⛨ armour holds','#bfe3ff',19);
    await damageUnit(t,dmg,{cause:'Slain by '+actor.name+'.'});
    if(crit){ narrate(pickNarr(actor.side==='hero'?'crit':'heroCritTaken'),3000);
     if(actor.side==='hero')floater(actor.x,fy(actor,96),pick(BARKS.crit),'#ffe9b8',21,true);
-    if(t.side==='hero'){applyStress(t,7);
-     C.heroes.forEach(x=>{if(x!==t&&!x.dead)applyStress(x,2);});}
-    else C.heroes.forEach(x=>{if(!x.dead)x.hero.stress=Math.max(0,x.hero.stress-2);}); }
+    if(t.side==='hero'){applyStress(t,TUNE.combat.critHeroStress);
+     C.heroes.forEach(x=>{if(x!==t&&!x.dead)applyStress(x,TUNE.combat.critPartyStress);});}
+    else C.heroes.forEach(x=>{if(!x.dead)x.hero.stress=Math.max(0,x.hero.stress-TUNE.combat.critKillStressHeal);}); }
    clog(`${esc(actor.name)}’s ${skill.n} ${crit?'CRITS':'hits'} ${esc(t.name)} for ${dmg}.`);
-   await gsleep(crit?620:470); // hit-stop feel
+   await gsleep(crit?TUNE.ms.hitStopCrit:TUNE.ms.hitStopHit); // hit-stop feel
   } else { burst(t.x,cy(t),20,'190,140,255',150,.7,3.2); await gsleep(380); }
 }
 /* Apply bleed, blight, stun, mark, debuff and pull/push. */
 function skillStatus(skill,t,tst,fx){
   if(!t.dead){
-   if(fx.bleed){ if(Math.random()*100<fx.bleed[2]-tst.bleedRes+30){
+   if(fx.bleed){ if(Math.random()*100<fx.bleed[2]-tst.bleedRes+TUNE.combat.dotBaseChance){
      t.dots.bleed={dmg:fx.bleed[0],rounds:fx.bleed[1]};
      floater(t.x,fy(t,75),'BLEEDING','#ff6a5c',23); }
     else floater(t.x,fy(t,75),'● bleed resisted','#c9d4e4',19); }
-   if(fx.blight){ if(Math.random()*100<fx.blight[2]-tst.blightRes+30){
+   if(fx.blight){ if(Math.random()*100<fx.blight[2]-tst.blightRes+TUNE.combat.dotBaseChance){
      t.dots.blight={dmg:fx.blight[0],rounds:fx.blight[1]};
      floater(t.x,fy(t,75),'BLIGHTED','#9fe86a',23); }
     else floater(t.x,fy(t,75),'☣ blight resisted','#c9d4e4',19); }
    if(fx.stun){ if(!t.stunGuard&&Math.random()*100<fx.stun-((t.side==='enemy'&&ENEMIES[t.key].stunRes)||0)){ t.stun=true;
      floater(t.x,fy(t,75),'STUNNED','#ffe9a8',27); SFX.bell(); }
     else floater(t.x,fy(t,75),'★ stun resisted','#c9d4e4',19); }
-   if(fx.mark){ t.mark=3; floater(t.x,fy(t,75),'◎ MARKED','#ff9ecf',23); }
+   if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),'◎ MARKED','#ff9ecf',23); }
    if(fx.debuff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.debuff,rounds:fx.rounds||2,src:skill.n});
     floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${k.toUpperCase()}`).join(' '),'#c9a7e8',21); }
    if(fx.pull){shiftUnit(t,-fx.pull);floater(t.x,fy(t,75),'DRAGGED','#bfe3ff',22);}
@@ -172,15 +172,15 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
  C.round++;
  allUnits().forEach(u=>{u.buffs=u.buffs.filter(b=>--b.rounds>0);
   if(u.mark>0)u.mark--; u.stunGuard=false;});
- if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,4);});
+ if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate('Pitch black. The dark presses on every mind.',3600);}
- else if(EXP.torch<25)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,2);});
+ else if(EXP.torch<TUNE.torch.dim)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDim);});
  C.order=allUnits().filter(u=>!u.dead)
-  .map(u=>({u,init:unitStats(u).spd+R(0,6)}))
+  .map(u=>({u,init:unitStats(u).spd+R(0,TUNE.combat.initRollMax)}))
   .sort((a,b)=>b.init-a.init).map(x=>x.u.uid);
  C.queue=[...C.order];
  showBanner('ROUND '+C.round,'',false,900);
- updateHUD(); await gsleep(450);
+ updateHUD(); await gsleep(TUNE.ms.roundBanner);
  advanceQueue(); }
 async function advanceQueue(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
@@ -202,20 +202,20 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
    u.flash=1; u.recoil=(u.side==='hero'?-1:1)*12;
    await damageUnit(u,d.dmg,{dot:true,cause:'Claimed by '+kind+'.'});
    d.rounds--; if(d.rounds<=0)delete u.dots[kind];
-   updateHUD(); await gsleep(680);
+   updateHUD(); await gsleep(TUNE.ms.dotTick);
    if(checkCombatEnd())return;
    if(u.dead){died=true;break;} }
   if(died)continue;
   if(u.stun){ u.stun=false;u.stunGuard=true;
    floater(u.x,fy(u,60),'STUNNED','#ffe9a8',30); SFX.bell();
    clog(esc(u.name)+' is stunned and loses the turn.');
-   updateHUD(); await gsleep(780); continue; }
+   updateHUD(); await gsleep(TUNE.ms.stunSkip); continue; }
   if(u.side==='hero'){
    const aff=AFFLICTIONS.find(a=>a.n===u.hero.affliction);
    if(aff&&Math.random()<aff.refuse){
     showBanner(u.name.toUpperCase()+' REFUSES','“'+pick(aff.barks)+'”',true,1500);
     clog(`${esc(u.name)} (${aff.n}) refuses to act!`);
-    if(aff.n==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,4);});
+    if(aff.n==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
     SFX.stress(); updateHUD(); await gsleep(1150); continue; }
    C.phase='player'; save();
    showBanner(u.name.toUpperCase()+'’S TURN',
@@ -244,7 +244,7 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
  let targets=validTargets(u,skill);
  if(skill.to!=='allA'&&skill.to!=='allE'&&targets.length>1){
   targets.sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
-  targets=[Math.random()<.65?targets[0]:pick(targets)]; }
+  targets=[Math.random()<TUNE.combat.enemyFocusChance?targets[0]:pick(targets)]; }
  C.threat=targets.filter(t=>t.side==='hero').map(t=>t.uid);
  if(!PORTRAIT)floater(u.x,fy(u,86),intent.label,intent.col,23); // phones: the plate chip + threat ring carry it
  u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(360); u.lean=0;
@@ -254,26 +254,26 @@ function checkCombatEnd(){ const C=EXP.combat; if(!C)return true;
  if(C.enemies.filter(u=>!u.dead).length===0){combatVictory();return true;}
  if(C.heroes.filter(u=>!u.dead).length===0){combatWipe();return true;}
  return false; }
-async function combatVictory(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
+async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  const room=EXP.map.rooms[C.roomId]; room.cleared=true;
  syncHeroesFromCombat();
  showBanner('VICTORY','The room is yours. For now.',false,2100);
  narrate(pickNarr('victory'),4200); SFX.bell(); s.celebrate=1.8;
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
- partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-2));
+ partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(1150);
  let msg=gainLoot('loot');
- if(Math.random()<.4){await gsleep(420);msg+=' '+gainLoot('heirloom');}
- if(Math.random()<.3){await gsleep(420);msg+=' '+gainLoot('trinket');}
- if(mission().objective==='gather'&&Math.random()<.5){EXP.relics++;
+ if(Math.random()<TUNE.expedition.victoryHeirloomChance){await gsleep(420);msg+=' '+gainLoot('heirloom');}
+ if(Math.random()<TUNE.expedition.victoryTrinketChance){await gsleep(420);msg+=' '+gainLoot('trinket');}
+ if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
   msg+=' A relic pried from cold fingers.';}
  clog('Victory. Spoils: '+msg);
  await gsleep(1050);
  const wasBoss=room.type==='boss';
  EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null; s.corridorA=0;s.bgDip=0;
- save(); s.busy=true; updateHUD(); await walkIn(); s.busy=false; updateHUD();
+ save(); s.busy=true; updateHUD(); await walkIn(); if(EXP!==exp)return; s.busy=false; updateHUD();
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
  checkObjective();
  if(!EXP.objectiveDone)hint('Tap a door to walk on'); }

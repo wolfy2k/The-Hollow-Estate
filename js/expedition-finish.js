@@ -4,7 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 function retreat(){ if(EXP.over||scene().busy||EXP.combat)return;
- partyHeroes().forEach(h=>addStress(h,10,'retreat'));
+ partyHeroes().forEach(h=>addStress(h,TUNE.expedition.retreatStress,'retreat'));
  finishExpedition(false,true); }
 function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint('');
@@ -55,15 +55,15 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
 function finishHeroRows(survivors,success){
  const notes=[]; const heroRows=[];
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
-  const xpGain=success?3:2;
+  const xpGain=success?TUNE.expedition.xpWin:TUNE.expedition.xpLoss;
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row
   h.xp+=xpGain;
   const newLevel=clamp(Math.floor(h.xp/4),0,3);
   if(newLevel>h.level){h.level=newLevel;notes.push(`${esc(h.name)} reaches Resolve ${newLevel}.`);}
   h.hp=maxHp(h);
-  if(Math.random()<.4){ const q=Math.random()<.55?pick(QUIRKS_POS):pick(QUIRKS_NEG);
+  if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
    if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
-  if(h.stress<100&&h.affliction&&Math.random()<.3){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
+  if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
   h.virtue=null;
   // summary row: bust, XP, a small stress bar with the change coloured, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
