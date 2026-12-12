@@ -1,0 +1,80 @@
+/* The Hollow Estate — Ještěd · js/combat-actions.js
+   Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
+ if(!u||C.phase!=='player')return;
+ const sk=skillsOf(u)[i],reason=skillDisabledReason(u,sk);
+ if(reason){ SFX.miss(); hint(reason);
+  setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
+   <button class="ghost" data-act="closePreview">Close</button>`);
+  return; }
+ SFX.click();
+ C.selSkill=C.selSkill===i?null:i; s.hoverUid=null;
+ if(C.selSkill!=null){ const tg=validTargets(u,sk);
+  const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
+  s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
+ hint(C.selSkill==null?'':(sk.to==='self'||sk.to==='allE'||sk.to==='allA'
+  ?'Check the preview, then press Use':'Tap a glowing target'));
+ if(C.selSkill!=null)tut('preview','The preview strip is your ledger before you commit: damage range, hit and crit chances, and whether the blow may kill. Cancel costs nothing.',5600);
+ updateHUD(); }
+function unitInfo(u){ const st=unitStats(u);
+ const sts=[];
+ if(u.dd)sts.push('☠ DEATH’S DOOR — next damage may kill; heal to save');
+ if(u.dots.bleed)sts.push(`● Bleed ${u.dots.bleed.dmg}/round · ${u.dots.bleed.rounds} rounds left`);
+ if(u.dots.blight)sts.push(`☣ Blight ${u.dots.blight.dmg}/round · ${u.dots.blight.rounds} rounds left`);
+ if(u.stun)sts.push('★ Stunned — loses the next turn');
+ if(u.mark>0)sts.push(`◎ Marked ${u.mark} rounds · +25% damage taken`);
+ u.buffs.forEach(b=>sts.push(Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${v>0?'+':''}${v} ${k.toUpperCase()}`).join(' ')+` · ${b.rounds} rounds`));
+ if(u.side==='hero'&&u.hero.affliction){const a=AFFLICTIONS.find(x=>x.n===u.hero.affliction);
+  sts.push('✶ '+u.hero.affliction+(a?' — '+a.d:''));}
+ if(u.side==='hero'&&u.hero.virtue){const a=VIRTUES.find(x=>x.n===u.hero.virtue);
+  sts.push('✦ '+u.hero.virtue+(a?' — '+a.d:''));}
+ setPreview(`<span class="pv-name">${esc(u.name)}</span>
+  <span class="pv-line">${u.side==='hero'?CLASSES[u.hero.cls].name+' · Resolve '+u.hero.level:ENEMIES[u.key].name} · Rank ${rankOf(u)+1}</span>
+  ${u.side==='enemy'?`<span class="pv-line">Intent: <b>${intentOf(u).label}</b></span>`:''}
+  ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
+  <span class="pv-line">HP <b>${Math.max(0,Math.round(u.hp))}/${u.maxHp}</b>${u.side==='hero'?' · Stress <b>'+Math.round(u.hero.stress)+'/200</b>':''} · DMG ${Math.round(st.dmg[0])}–${Math.round(st.dmg[1])} · Dodge ${st.dodge} · PROT ${st.prot}%</span>
+  <button class="ghost" data-act="setPreview" data-a1="">Close</button>`); }
+function combatProv(kind){ const C=EXP.combat,u=activeUnit();
+ if(!u||u.side!=='hero'||C.provUsed||EXP.prov[kind]<=0||C.phase!=='player')return;
+ EXP.prov[kind]--; C.provUsed=true;
+ if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
+  floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
+ if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4),u);
+  floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
+ if(kind==='food'){const a=healUnit(u,RI(2,5),u);u.hero.stress=Math.max(0,u.hero.stress-4);
+  floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);}
+ if(kind==='oil'){EXP.torch=clamp(EXP.torch+25,0,100);
+  floater(u.x,fy(u,64),'+25 light','#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
+ if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD(); }
+async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
+ if(!u||C.phase!=='player')return;
+ const arr=C.heroes,i=arr.indexOf(u),j=i+dir; if(j<0||j>=arr.length)return;
+ [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
+ clog(esc(u.name)+' repositions to rank '+(j+1)+'.');
+ C.phase='anim'; C.selSkill=null; SFX.step(true); updateHUD();
+ await gsleep(620); endTurn(); }
+async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
+ clog(esc(u.name)+' holds position, breathing hard.');
+ u.hero.stress=Math.max(0,u.hero.stress-3); SFX.click();
+ floater(u.x,fy(u,40),'−3 stress','#bfe3ff',22);
+ EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
+ await gsleep(480); endTurn(); }
+async function fleeCombat(){ const C=EXP.combat,s=scene();
+ if(!C||C.phase!=='player')return;
+ C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
+ if(Math.random()<.72){ showBanner('FLIGHT','The party breaks for the corridor!',false,1400);
+  EXP.combat.heroes.forEach(u=>applyStress(u,6)); SFX.creak(); await flushResolves();
+  const heroes=C.heroes;
+  await tween(900,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
+  EXP.map.rooms[C.roomId].fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
+  syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
+  s.suppressAuto=EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
+  narrate('You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
+  s.busy=true; updateHUD(); await walkIn(); s.busy=false;
+  save(); updateHUD(); hint('Tap a door to leave — or face them again'); }
+ else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
+  C.heroes.forEach(u=>applyStress(u,5)); SFX.stress();
+  updateHUD(); await gsleep(950); endTurn(); } }

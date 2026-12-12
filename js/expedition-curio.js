@@ -1,0 +1,148 @@
+/* The Hollow Estate — Ještěd · js/expedition-curio.js
+   Expedition rooms: stress, loot, curios, treasure, resting.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+function addStress(h,amt,why){ const st=heroStats(h);
+ const real=Math.round(amt*(1-st.stressRes/100));
+ h.stress=clamp(h.stress+real,0,200);
+ if(h.stress>=200){ h.stress=170; h.hp=0;
+  expLog(`${esc(h.name)}’s heart gives out!`); SFX.death(); }
+ return real; }
+function gainLoot(kind,x){ x=x||objectX(); const t=EXP.tier,dark=EXP.torch<25?1.5:1,s=scene();
+ s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30);
+ if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark); EXP.gold+=g; SFX.coin();
+  floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
+  return `+${g} gold.`; }
+ if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark); EXP.gold+=g; SFX.coin();
+  floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28); return `+${g} gold.`; }
+ if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
+   floater(x,objTopY(8),'◆ +'+n+' crests','#7fd4c9',28); return '+crests.';}
+  const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),'♟ +'+n+' busts','#c9a7e8',28); return '+busts.'; }
+ if(kind==='trinket'){ const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
+  if(unowned.length&&EXP.loot.length<8){ const tr=pick(unowned); EXP.loot.push(tr.n);
+   SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
+   burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
+   return `Trinket found: ${tr.n} (${tr.d}).`; }
+  const g=RI(60,120); EXP.gold+=g; floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28);
+  return `+${g} gold.`; }
+ return ''; }
+async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ if(s.busy||EXP.combat||s.curioChoice)return;
+ if(!((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))return;
+ s.busy=true; s.facing=1; hint(''); updateHUD();
+ // party steps toward the object while the room streams past: in
+ // portrait the party barely translates (it already spans the width —
+ // shifting it pushed the 4th hero and plate off-screen), the object
+ // and doors come to meet them instead. Doors are in the room wall,
+ // so their shift is exactly the painting's shift (-camDelta*far,
+ // since the standing painting pans at camX*far): doors, object and
+ // painting move as one background, never with the party.
+ const camDelta=PORTRAIT?120:250,doorDelta=-camDelta*PARALLAX.far;
+ // landscape: stop SHORT of the object. The object itself slides left by
+ // doorDelta during the walk, so aim at where it will END, minus its half
+ // width and the front hero's half width (the old fixed 118px ran the
+ // knight into the table). Clamped to the old travel range.
+ const kO=clamp(L.sprite/272,.52,1.18),stopGap=108*kO+L.sprite*.2+28;
+ const offT=PORTRAIT?27:clamp(objectX()+doorDelta-stopGap-VW*.445,60,260);
+ const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,ph0=s.walkPhase,wall0=s.wallScroll;
+ const last={v:Math.floor(ph0/Math.PI)};
+ const dist=camDelta+Math.abs(offT-off0)*(PORTRAIT?.22:1);
+ s.approachCam=camDelta; s.walking=1;
+ await tween(1300*(reducedMotion()?.55:1),e=>{
+  s.partyOff=off0+(offT-off0)*e; s.partyOffT=s.partyOff;
+  s.doorOff=door0+doorDelta*e;
+  s.wallScroll=wall0-(s.doorOff-door0); // keep wall bookkeeping in step
+  s.camX=cam0+camDelta*e;
+  s.walkPhase=ph0+dist*e/26;
+  stepTick(s,last);
+ });
+ s.walking=0; s.busy=false;
+ if(room.type==='curio'){ s.curioChoice=true; updateHUD();
+  const curio=CURIOS.find(c=>c.n===room.curio)||CURIOS[0];
+  narrate(curio.d,5200);
+  hint(G.seenCurio?'Choose how to investigate':'Curios reward the prepared — the right provision makes them safe');
+  if(!G.seenCurio){G.seenCurio=true;save();}
+  tut('curio','Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. Leaving one be is also a choice, and often a wise one.');
+  return; }
+ if(room.type==='treasure')openTreasure();
+ if(room.type==='rest')restRoom(); }
+async function leaveCurio(){ const s=scene(); if(s.busy)return;
+ s.curioChoice=false; s.busy=true; hint(''); updateHUD();
+ await returnWalk();
+ s.busy=false; updateHUD(); hint('Tap a door to walk on'); }
+async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ const curio=CURIOS.find(c=>c.n===room.curio)||CURIOS[0];
+ if(s.busy)return;
+ if(useItem&&curio.item){ if(EXP.prov[curio.item]<=0)return; EXP.prov[curio.item]--; }
+ s.curioChoice=false; s.busy=true; hint(''); updateHUD();
+ // interaction animation: crouch + sparkle / creak
+ SFX.creak(); burst(objectX(),L.objFloor-L.sprite*.5,22,'255,220,160',130,.7,3);
+ await gsleep(650);
+ room.cleared=true;
+ const table=useItem&&curio.withItem?curio.withItem:curio.bare;
+ /** @type {any[][]} */ const outcomes=table; // rows are [kind, weight, ...]
+ let roll=Math.random(),outcome=outcomes[outcomes.length-1];
+ for(const o of outcomes){ if(roll<o[1]){outcome=o;break;} roll-=o[1]; }
+ const [kind,,text]=outcome; let extra='';
+ const heroes=partyHeroes(),hi=RI(0,heroes.length-1),h=heroes[hi];
+ const hpos=partyPos(hi),hx=hpos.x,hy=hpos.y-L.sprite*hpos.scale-42;
+ if(kind==='loot'||kind==='lootSmall'||kind==='heirloom')extra=gainLoot(kind);
+ else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); h.hp=Math.max(1,h.hp-d); addStress(h,8,'a trap');
+  s.trapX=objectX()-56;s.trapY=L.objFloor;s.trapT=.9;s.recoilHero=h.id;s.recoilT=.7;
+  SFX.trap();flash('255,60,40',.3);shake(3.6);
+  floater(hx,hy,'−'+d+' HP','#ff8a7a',32);
+  extra=`${h.name} takes ${d} damage.`; }
+ else if(kind==='stress'){ const real=addStress(h,RI(12,20),'a curio');
+  SFX.stress(); floater(hx,hy,'+'+real+' stress','#d8b8ff',28);
+  burst(hx,hy+96,20,'160,120,220',120,.8,3);
+  extra=`${h.name} is shaken.`; }
+ else if(kind==='stressHeal'){ h.stress=Math.max(0,h.stress-18);
+  SFX.heal(); floater(hx,hy,'−18 stress','#bfe3ff',28);
+  motes(hx,hy+96,22,'160,220,255'); extra=`${h.name} breathes easier.`; }
+ else if(kind==='heal'){ heroes.forEach((x,i)=>{x.hp=Math.min(maxHp(x),x.hp+RI(2,5));
+   const pp=partyPos(i); motes(pp.x,pp.y-L.sprite*.55,12,'140,255,170');});
+  SFX.heal(); const fp0=partyPos(0); floater(fp0.x-40,fp0.y-L.sprite-48,'Party recovers','#8affb0',28);
+  extra='The party recovers a little health.'; }
+ else if(kind==='disease'){ addStress(h,10,'the cold');
+  if(!h.quirks.includes('Frail'))h.quirks.push('Frail');
+  SFX.stress(); floater(hx,hy,'Frail','#ffab9e',30);
+  extra=`${h.name} gains the flaw: Frail.`; }
+ else if(kind==='quirk'){ const q=Math.random()<.5?pick(QUIRKS_POS):pick(QUIRKS_NEG);
+  if(!h.quirks.includes(q.n))h.quirks.push(q.n);
+  SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28);
+  extra=`${h.name} gains: ${q.n} (${q.d}).`; }
+ if(mission().objective==='gather'){ EXP.relics++;
+  floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
+  extra+=` A family relic recovered.`; }
+ narrate(text+(extra?' '+extra:''),5600);
+ expLog(`${curio.n}: ${text} ${extra}`);
+ await gsleep(900);
+ await returnWalk();
+ s.busy=false; save(); updateHUD(); checkObjective();
+ hint('Tap a door to walk on'); }
+async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ s.busy=true; updateHUD(); SFX.creak();
+ burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
+ await gsleep(600); room.cleared=true;
+ let msg=gainLoot('loot'); await gsleep(380);
+ msg+=' '+gainLoot('heirloom');
+ if(Math.random()<.55){await gsleep(380); msg+=' '+gainLoot('trinket');}
+ if(mission().objective==='gather'){ EXP.relics++;
+  floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
+  msg+=' A family relic recovered.'; }
+ narrate('The strongroom yields its hoard. '+msg,5200);
+ expLog('Strongroom: '+msg);
+ await gsleep(800); await returnWalk(); s.busy=false;
+ save(); updateHUD(); checkObjective(); hint('Tap a door to walk on'); }
+async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ s.busy=true; updateHUD(); room.cleared=true;
+ partyHeroes().forEach((h,i)=>{ h.hp=Math.min(maxHp(h),h.hp+RI(4,8));
+  h.stress=Math.max(0,h.stress-12);
+  const pp=partyPos(i);
+  motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
+  floater(pp.x,pp.y-L.sprite*pp.scale-42,'+HP −12 stress','#ffe9b8',21); });
+ EXP.torch=clamp(EXP.torch+15,0,100);
+ SFX.heal(); narrate('A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
+ await gsleep(1100); await returnWalk(); s.busy=false;
+ save(); updateHUD(); hint('Tap a door to walk on'); }

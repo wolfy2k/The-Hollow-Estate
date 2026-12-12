@@ -20,6 +20,7 @@ const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/
 
 /* 1. Script wiring: every js/*.js is loaded by index.html, in the order listed, and nothing missing. */
 const loaded = [...html.matchAll(/<script src="js\/([\w.-]+)"/g)].map(m => m[1]);
+for (const f of new Set(loaded.filter((x, i) => loaded.indexOf(x) !== i))) err(`index.html loads js/${f} more than once`);
 for (const f of jsFiles) if (!loaded.includes(f)) err(`js/${f} is not loaded by index.html`);
 for (const f of loaded) if (!jsFiles.includes(f)) err(`index.html loads js/${f} which does not exist`);
 if (loaded.at(-1) !== 'init.js') err('init.js must be the last script (it boots the game)');

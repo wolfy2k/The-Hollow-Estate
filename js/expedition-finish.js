@@ -1,0 +1,92 @@
+/* The Hollow Estate — Ještěd · js/expedition-finish.js
+   Expedition end: retreat, finish and summary, campaign recap, return to village.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+function retreat(){ if(EXP.over||scene().busy||EXP.combat)return;
+ partyHeroes().forEach(h=>addStress(h,10,'retreat'));
+ finishExpedition(false,true); }
+function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
+ const s=scene(); s.ended=true; s.busy=false; hint('');
+ const m=mission(),survivors=partyHeroes();
+ let reward=0;
+ if(success){ reward=m.reward; G.missionsDone++;
+  if(G.missionsDone>=3)G.bossUnlocked=true;
+  if(m.objective==='boss')G.campaignWon=true; }
+ const totalGold=EXP.gold+reward;
+ G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
+ G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
+ G.stats.expeditions++; G.stats.goldEarned+=totalGold;
+ if(retreated)G.stats.retreats++; if(!success&&!retreated)G.stats.wipes++;
+ EXP.combatState=null;
+ const newTrinkets=[];
+ EXP.loot.forEach(name=>{ const t=TRINKETS.find(x=>x.n===name);
+  if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
+ const notes=[]; const heroRows=[];
+ survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
+  const xpGain=success?3:2;
+  const gained=[]; // quirks earned on this return, shown as chips on the hero's row
+  h.xp+=xpGain;
+  const newLevel=clamp(Math.floor(h.xp/4),0,3);
+  if(newLevel>h.level){h.level=newLevel;notes.push(`${esc(h.name)} reaches Resolve ${newLevel}.`);}
+  h.hp=maxHp(h);
+  if(Math.random()<.4){ const q=Math.random()<.55?pick(QUIRKS_POS):pick(QUIRKS_NEG);
+   if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
+  if(h.stress<100&&h.affliction&&Math.random()<.3){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
+  h.virtue=null;
+  // summary row: bust, XP, a small stress bar with the change coloured, new quirks as chips
+  const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
+  heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'</b>':''}</span></div>
+    <div class="sh-stress"><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
+     <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
+    <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
+ G.roster.forEach(h=>h.resting=false);
+ G.reliefUsed={tavern:0,abbey:0}; G.week++; refreshCoach();
+ const wasBoss=m.objective==='boss'&&success;
+ const lootCrests=EXP.crests,lootBusts=EXP.busts,dead=G.graveyard.length;
+ save();
+ const sum=$('#summary');
+ const title=wasBoss?'THE STEWARD IS DISMISSED':success?'EXPEDITION COMPLETE':retreated?'A PRUDENT RETREAT':'THE PARTY IS LOST';
+ const line=wasBoss?'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on — and for the first time in thirty winters, the manor’s windows answer with honest darkness.'
+  :success?pickNarr('victory'):retreated?pickNarr('retreat')
+  :'No lantern returns from the manor tonight. The village lights another, and the stagecoach — punctual as grief — brings fresh hopefuls. The campaign endures.';
+ if(success)SFX.bell(); else SFX.stress();
+ if(sum){ sum.hidden=false;
+  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
+   <p class="narrator" style="margin:14px 0">“${line}”</p>
+   ${wasBoss?campaignRecapHTML():''}
+   <p><span class="gold">+${totalGold} gold</span> <span class="small">(${EXP.gold} found${reward?' + '+reward+' objective reward':''})</span> · ◆ +${lootCrests} crests · ♟ +${lootBusts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
+   <p class="small" style="margin-top:4px">${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · torch ${Math.round(EXP.torch)}% on return</p>
+   <div class="sum-heroes">${heroRows.join('')}</div>
+   ${newTrinkets.length?`<p style="margin-top:6px">✦ Trinket: ${newTrinkets.join(', ')}</p>`:''}
+   ${dead?`<p class="small" style="margin-top:8px">Graves in the churchyard: ${dead}</p>`:''}
+   ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
+   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
+   <button class="primary" style="font-size:16px;padding:13px 30px" data-act="returnToVillage">${wasBoss?'Rule the Quiet Estate':'Return to the Village'}</button>
+   ${wasBoss?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">Begin a New Campaign</button>`:''}
+   </div>
+   ${wasBoss?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
+   </div>`; }
+ updateHUD(); }
+/* Campaign-complete recap: presentation of data the campaign already keeps. */
+function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
+ const fallen=G.graveyard;
+ return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">The Estate Ledger, Closed</h3>
+  <div class="stat-grid">
+   <div class="stat"><b>${G.missionsDone}</b><span>expeditions completed</span></div>
+   <div class="stat"><b>${Math.max(st.expeditions||0,G.missionsDone)}</b><span>expeditions undertaken</span></div>
+   <div class="stat"><b>${G.week-1}</b><span>weeks of winter</span></div>
+   ${st.goldEarned?`<div class="stat"><b>${st.goldEarned.toLocaleString('en-GB')}</b><span>gold wrested from the manor</span></div>`:''}
+   <div class="stat"><b>${fallen.length}</b><span>heroes lost</span></div>
+   <div class="stat"><b>${G.roster.length}</b><span>heroes standing</span></div>
+  </div>
+  ${fallen.length?`<p class="small" style="margin-top:12px">Remembered in the churchyard:</p>
+   <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">week ${d.week}</span></div>`).join('')}</div>`
+   :'<p class="small" style="margin-top:12px">Not one grave dug. The sexton is furious, and quietly proud.</p>'}`; }
+function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, its heroes and its graves will be forgotten — the manor, however, will remember everything.',()=>{
+ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
+ G=null; EXP=null; closeModal(); newGame(); }); }
+function returnToVillage(){ EXP=null; const s=scene();
+ s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; s.corridorA=0;s.bgDip=0;
+ stopWind(); setDroneIntensity(false); save(); UI.screen='hub'; UI.hubTab='estate'; render(); window.scrollTo(0,0); }

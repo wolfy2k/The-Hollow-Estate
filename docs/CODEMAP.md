@@ -23,46 +23,108 @@ Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 Data/consts: SAVE_KEY:7 UI:11
 Functions: newHero:12 freshGame:22 save:31 normalizeSave:35 load:70 heroById:77 quirkObj:78 modsOf:79 maxHp:86 heroStats:88 rosterCap:93 refreshCoach:94
 
-## js/ui.js · 329 lines
+## js/ui.js · 164 lines
 Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-Data/consts: CLASS_ICON:217
-Functions: fsElement:41 fsSupported:42 fsEmbedded:44 fsClearlyDesktop:49 fsUseMaximize:63 fsOn:66 fsBtn:67 syncFsButtons:72 fsToast:79 fsRelayout:83 setMaximized:89 exitFs:107 fsViewportSane:110 fsBailToMaximize:118 fsHealthCheck:119 toggleFullscreen:126 onFsChange:157 popRes:168 toast:170 needText:177 portraitHTML:179 roleLine:182 topbar:188 applyMute:198 toggleMute:202 bars:203 heroTags:208 levelPips:216 conditionOf:218 heroCard:226 modal:237 closeModal:255 confirmModal:259 narratorModal:264 showSettings:267 setSetting:290 setTutSetting:291 setMutedSetting:294 tut:299 guide:310 guidePump:313 hideGuide:317 guideReset:319 showHelp:320
+Functions: fsElement:40 fsSupported:41 fsEmbedded:43 fsClearlyDesktop:48 fsUseMaximize:62 fsOn:65 fsBtn:66 syncFsButtons:71 fsToast:78 fsRelayout:82 setMaximized:88 exitFs:106 fsViewportSane:109 fsBailToMaximize:117 fsHealthCheck:118 toggleFullscreen:125 onFsChange:156
 
-## js/hub.js · 265 lines
+## js/ui-widgets.js · 74 lines
+Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+Data/consts: CLASS_ICON:58
+Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 applyMute:39 toggleMute:43 bars:44 heroTags:49 levelPips:57 conditionOf:59 heroCard:67
+
+## js/ui-modal.js · 102 lines
+Modals, settings, tutorial guide card, help.
+Functions: modal:10 closeModal:28 confirmModal:32 narratorModal:37 showSettings:40 setSetting:63 setTutSetting:64 setMutedSetting:67 tut:72 guide:83 guidePump:86 hideGuide:90 guideReset:92 showHelp:93
+
+## js/hub.js · 121 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
-Data/consts: UPGRADES:195
-Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(46) resetCampaign:95 marchChecklist:98 hubEstate:110 hubRoster:121 heroDetail:130(41) spentGold:171 upWeapon:172 upArmor:173 upSkill:174 equipTrinket:175 unequipTrinket:176 dismissHero:177 rosterLine:180 hubCoach:185 recruit:193 costStr:201 canAfford:202 hubUpgrades:203 buyUpgrade:212 hubRelief:216 relief:240 treatAffliction:245 treatQuirk:248 hubGraveyard:252
+Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(46) resetCampaign:95 marchChecklist:98 hubEstate:110
+
+## js/hub-roster.js · 80 lines
+Village roster and stagecoach tabs, hero detail and upgrades of a hero.
+Functions: hubRoster:6 heroDetail:15(41) spentGold:56 upWeapon:57 upArmor:58 upSkill:59 equipTrinket:60 unequipTrinket:61 dismissHero:62 rosterLine:65 hubCoach:70 recruit:78
+
+## js/hub-town.js · 76 lines
+Village buildings: upgrades, rest and treatment, graveyard.
+Data/consts: UPGRADES:6
+Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 relief:51 treatAffliction:56 treatQuirk:59 hubGraveyard:63
 
 ## js/embark.js · 89 lines
 Expedition preparation screen: objective, party of four, provisions.
 Functions: lastPartyValid:7 gotoEmbark:10 embarkAgain:17 suggestedProv:18 applySuggestedProv:21 provWarnings:25 provCost:30 renderEmbark:31(51) toggleParty:82 moveParty:86 adjProv:88
 
-## js/scene-layout.js · 332 lines
+## js/scene-layout.js · 189 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
-Data/consts: VW:17 RANK_SCALE:20 PARALLAX:43 IMG:210
-Functions: transitOff:48 roomPan:56 setLayout:63(66) heroPos:129 enemyPos:132 partyPos:135 objectX:140 enemyXs:147 UH:167 fy:180 cy:186 objTopY:187 settings:200 reducedMotion:207 applySettings:208 scene:218 gsleep:237 tween:241 burst:245 motes:249 plateUnitAt:254 dockQuiet:259 floater:260 shake:293 flash:300 vignette:302 showBanner:304 narrate:310 hint:316 syncMid:322
+Data/consts: VW:17 RANK_SCALE:20 PARALLAX:44
+Functions: transitOff:49 roomPan:57 setLayout:64(66) heroPos:130 enemyPos:133 partyPos:136 objectX:141 enemyXs:148 UH:168 fy:181 cy:187 objTopY:188
+
+## js/scene-fx.js · 151 lines
+Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
+Data/consts: IMG:28
+Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 tween:59 burst:63 motes:67 plateUnitAt:72 dockQuiet:77 floater:78 shake:111 flash:118 vignette:120 showBanner:123 narrate:129 hint:135 syncMid:141
 
 ## js/scene-hud.js · 286 lines
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 Functions: renderExpedition:7(44) toggleMuteScene:51 toggleMap:52 retreatClick:53 confirmRetreat:58 cancelRetreat:59 updateHUD:60 curioOdds:98 renderActionBar:103 pips:143 skillDisabledReason:145 renderSkillBar:149 fxText:186 setPreview:202 targetPreview:204 renderPreview:213 cancelTargeting:240 renderMinimap:242(45)
 
-## js/scene-render.js · 1652 lines
+## js/scene-render.js · 421 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-Data/consts: FIGCACHE:674 INTENT_GLYPH:785 IDLE_POSE:889
-Functions: startLoop:7 toVirtual:16 drawScene:21(193) bgBackdrop:214 bgSharp:232 drawCover:248 bgCorridor:269 corridorJunction:289 drawCorridor:298 roomHall:316 paintingSlice:323 drawBG:339(231) silhouette:570 brightSprite:580 drawSprite:587(72) drawDeath:659 figureSprite:675 unitDrawPos:709 plateMetrics:714 drawBars:722(70) intentCached:792 statusChips:800 drawPlate:822(75) idlePulse:897 idlePose:900 drawUnit:932(132) drawExplore:1064(121) doorSpots:1185 doorLayout:1197(50) drawDoors:1247(169) drawRoomObject:1416(144) drawCombat:1560 drawEffects:1589(64)
+Functions: startLoop:7 toVirtual:16 drawScene:21(187) drawExplore:208(121) drawCombat:329 drawEffects:358(64)
+
+## js/scene-bg.js · 366 lines
+Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
+Functions: bgBackdrop:12 bgSharp:30 drawCover:46 bgCorridor:67 corridorJunction:87 drawCorridor:96 roomHall:114 paintingSlice:121 drawBG:137(230)
+
+## js/scene-figures.js · 350 lines
+Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
+Data/consts: FIGCACHE:112 IDLE_POSE:175
+Functions: silhouette:8 brightSprite:18 drawSprite:25(72) drawDeath:97 figureSprite:113 unitDrawPos:147 idlePulse:183 idlePose:186 drawUnit:218(133)
+
+## js/scene-plates.js · 158 lines
+Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
+Data/consts: INTENT_GLYPH:81
+Functions: plateMetrics:10 drawBars:18(70) intentCached:88 statusChips:96 drawPlate:118(41)
+
+## js/scene-props.js · 381 lines
+Canvas doors and room objects (curios) for the exploration scene.
+Functions: doorSpots:6 doorLayout:18(50) drawDoors:68(169) drawRoomObject:237(145)
 
 ## js/expedition-input.js · 89 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
 Data/consts: RETREAT_TIP:17
 Functions: pickUnit:9 onCanvasMove:18 onCanvasTap:29(43) cycleTarget:72 confirmSkill:78 walkDirection:84
 
-## js/expedition.js · 530 lines
+## js/expedition.js · 135 lines
 Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-Functions: genMap:7 startExpedition:35 serializeExp:55 deserializeExp:57 snapshotCombat:64 resumeCombat:77 mission:105 partyHeroes:106 objectiveText:107 checkObjective:112 torchBand:120 torchLabel:121 roomTitle:123 roomFlavor:125 expLog:133 useOil:134 eatFood:140 stepTick:176 walkTravel:178 returnWalk:210 walkIn:227 corridorEvent:237 moveToRoom:266 addStress:300 gainLoot:306 approachObject:324 leaveCurio:364 resolveCurio:368(50) openTreasure:418 restRoom:432 retreat:443 finishExpedition:446(64) campaignRecapHTML:510 confirmNewCampaign:524 returnToVillage:527
+Functions: genMap:7 startExpedition:35 serializeExp:55 deserializeExp:57 snapshotCombat:64 resumeCombat:77 mission:105 partyHeroes:106 objectiveText:107 checkObjective:112 torchBand:120 torchLabel:122 roomTitle:124 roomFlavor:126 expLog:134
 
-## js/combat.js · 597 lines
+## js/expedition-walk.js · 172 lines
+Expedition movement: provisions use, walking between rooms, corridor events.
+Functions: useOil:6 eatFood:12 stepTick:48 walkTravel:50 returnWalk:82 walkIn:99 corridorEvent:109 moveToRoom:138
+
+## js/expedition-curio.js · 149 lines
+Expedition rooms: stress, loot, curios, treasure, resting.
+Functions: addStress:6 gainLoot:12 approachObject:30 leaveCurio:70 resolveCurio:74(50) openTreasure:124 restRoom:138
+
+## js/expedition-finish.js · 93 lines
+Expedition end: retreat, finish and summary, campaign recap, return to village.
+Functions: retreat:6 finishExpedition:9(64) campaignRecapHTML:73 confirmNewCampaign:87 returnToVillage:90
+
+## js/combat.js · 130 lines
 Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 intentOf:22 skillsOf:34 unitStats:35 makeEnemyUnit:47 makeHeroUnit:54 enemyComposition:58 layoutCombat:69 enterRoomCombat:74 clog:114 validTargets:122 selectSkill:130 unitInfo:146 combatProv:164 moveActive:176 passTurn:183 fleeCombat:189 syncHeroesFromCombat:205 healUnit:208 applyStress:217 flushResolves:225 checkResolve:226 damageUnit:250 killEnemy:270 killHero:278 shiftUnit:290 skillKind:295 projKind:302 flyProjectile:307 classFlourish:320 executeSkill:337(145) nextRound:482 advanceQueue:496(44) endTurn:540 enemyAct:545 checkCombatEnd:564 combatVictory:568 combatWipe:591
+Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 intentOf:22 skillsOf:34 unitStats:35 makeEnemyUnit:47 makeHeroUnit:54 enemyComposition:58 layoutCombat:69 enterRoomCombat:74 clog:114 validTargets:122
+
+## js/combat-actions.js · 81 lines
+Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+Functions: selectSkill:6 unitInfo:22 combatProv:40 moveActive:52 passTurn:59 fleeCombat:65
+
+## js/combat-effects.js · 138 lines
+Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
+Functions: syncHeroesFromCombat:6 healUnit:9 applyStress:18 flushResolves:26 checkResolve:27 damageUnit:51 killEnemy:71 killHero:79 shiftUnit:91 skillKind:96 projKind:103 flyProjectile:108 classFlourish:121
+
+## js/combat-flow.js · 266 lines
+Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+Functions: executeSkill:6(145) nextRound:151 advanceQueue:165(44) endTurn:209 enemyAct:214 checkCombatEnd:233 combatVictory:237 combatWipe:260
 
 ## js/init.js · 13 lines
 Boot: clear stale view state and render the title screen. Must load last.
@@ -70,4 +132,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/style.css · 724 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:621 · Phase 5/6: mobile + accessibility, action bar, guide card:648
 
-Total JS: 4590 lines in 14 files.
+Total JS: 4682 lines in 29 files.

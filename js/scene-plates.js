@@ -1,0 +1,157 @@
+/* The Hollow Estate — Ještěd · js/scene-plates.js
+   Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/* Plate metrics follow the Text-size setting through L.name: HP/stress
+   numbers scale with it (bars grow to hold them), chip height likewise.
+   The plate WIDTH is not touched — text shrinks to fit instead. */
+let _pm=null;
+function plateMetrics(){ if(_pm&&_pm.nm===L.name)return _pm; // memoised per Text-size/layout, no per-frame allocation
+ const fs=clamp(L.name*.86,10,15),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.78,10,13.5);
+ return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.4)}; }
+/* Slim bars with the numbers inside them — the whole plate stays compact
+   enough to live above the sprite's head. Returns the height used.
+   o.pred = {lo,hi}: predicted damage drawn on the bar (solid = minimum,
+   hatched pulsing = up to maximum, plus a KILL / DD tag). The pale strip
+   between the live bar and u.trailHp is the damage trail. */
+function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac=clamp(u.dispHp/u.maxHp,0,1);
+ ctx.fillStyle='rgba(0,0,0,.85)'; ctx.fillRect(x-w/2,y,w,H);
+ const bx=x-w/2+1,bw=w-2;
+ ctx.fillStyle='rgba(96,44,50,.62)'; ctx.fillRect(bx,y+1,bw,H-2); // visible empty track, like the stress bar
+ // damage trail: the HP just lost, pale, held then drained (drawUnit moves trailHp)
+ const tf=u.trailHp!=null?clamp(u.trailHp/u.maxHp,0,1):frac;
+ if(tf>frac+.002){ ctx.fillStyle='rgba(246,230,206,.88)'; ctx.fillRect(bx+bw*frac,y+1,bw*(tf-frac),H-2); }
+ // HP thresholds at a glance: steady red, amber when hurt, bright alarm when critical
+ ctx.fillStyle=u.dd?'#ff2e2e':frac>.5?'#c93a3a':frac>.25?'#e07a2e':'#ff4030';
+ ctx.fillRect(bx,y+1,bw*frac,H-2);
+ ctx.fillStyle='rgba(0,0,0,.65)';
+ for(let q=1;q<4;q++)ctx.fillRect(x-w/2+(w*q/4)-.5,y+1,1,H-2); // quarter ticks: read HP without colour
+ if(frac<=.25&&!u.dead){ctx.fillStyle='rgba(255,90,60,.55)';ctx.fillRect(bx,y+1,bw*frac,3);}
+ // predicted damage on the target: solid = least it will do, hatched = up to the most
+ let tag='';
+ const pr=o.pred;
+ if(pr&&u.hp>0){ const f0=clamp(u.hp/u.maxHp,0,1),f1=clamp((u.hp-pr.lo)/u.maxHp,0,1),f2=clamp((u.hp-pr.hi)/u.maxHp,0,1);
+  ctx.fillStyle='#ffe9b0'; ctx.fillRect(bx+bw*f1,y+1,bw*(f0-f1),H-2);
+  const hx=bx+bw*f2,hw=bw*(f1-f2);
+  if(hw>.5){ const pa=o.rm?.75:.6+.3*Math.sin((o.t||0)*5.5);
+   ctx.save();ctx.beginPath();ctx.rect(hx,y+1,hw,H-2);ctx.clip();
+   ctx.fillStyle=`rgba(255,233,176,${pa*.5})`;ctx.fillRect(hx,y+1,hw,H-2);
+   ctx.strokeStyle=`rgba(60,22,10,${pa})`;ctx.lineWidth=1.5;ctx.beginPath();
+   for(let hh=hx-H;hh<hx+hw;hh+=5){ctx.moveTo(hh,y+H);ctx.lineTo(hh+H,y);}ctx.stroke();ctx.restore(); }
+  if(u.side==='hero'){ if(!u.dd&&pr.hi>=u.hp)tag='DD'; }
+  else if(pr.hi>=u.hp)tag=pr.lo>=u.hp?'KILL':'KILL?'; }
+ ctx.strokeStyle=frac<=.25?'rgba(255,120,90,.8)':'rgba(232,207,148,.35)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y+.5,w-1,H-1);
+ // numbers: font from the Text-size setting, shrunk only if the plate is too narrow
+ const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||(w>=84?'Health':'HP');
+ let f=pm.fs; ctx.font=`700 ${f}px "Crimson Pro",serif`;
+ const tw=ctx.measureText(hpTxt).width+ctx.measureText(lt).width+10;
+ if(tw>w-2){ f=Math.max(8.5,f*(w-2)/tw); ctx.font=`700 ${f}px "Crimson Pro",serif`; }
+ const ty=y+H/2+f*.34;
+ ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';ctx.textAlign='left';
+ if(tag){ const tgw=ctx.measureText(tag).width+6;
+  ctx.fillStyle='rgba(164,35,42,.96)';ctx.fillRect(x-w/2+1,y+1,tgw,H-2);ctx.fillStyle='#fff'; }
+ if(tag)ctx.fillText(tag,x-w/2+4,ty); else{ctx.fillStyle='#ffd3cf';ctx.strokeText(lt,x-w/2+3,ty);ctx.fillText(lt,x-w/2+3,ty);ctx.fillStyle='#fff';} // label tinted like its bar, number stays white
+ ctx.textAlign='right';
+ ctx.strokeText(hpTxt,x+w/2-3,ty);ctx.fillText(hpTxt,x+w/2-3,ty);
+ if(u.side!=='hero')return H;
+ const sf=clamp((u.dispStress!=null?u.dispStress:u.hero.stress)/200,0,1),y2=y+H+3,SH=pm.stH;
+ ctx.fillStyle='rgba(0,0,0,.85)'; ctx.fillRect(x-w/2,y2,w,SH);
+ ctx.fillStyle='rgba(58,66,92,.78)'; ctx.fillRect(bx,y2+1,bw,SH-2); // a visible empty track, so 20/200 reads as "a little"
+ ctx.fillStyle=u.hero.stress>=150?'#ff4030':u.hero.stress>=100?'#ff8a3a':u.hero.stress>=60?'#ffd76a':'#9db8ff';
+ ctx.fillRect(bx,y2+1,bw*sf,SH-2);
+ ctx.save();ctx.beginPath();ctx.rect(bx,y2+1,bw*sf,SH-2);ctx.clip();
+ ctx.strokeStyle='rgba(10,14,20,.55)';ctx.lineWidth=1.6;ctx.beginPath();
+ for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore(); // hatched: stress ≠ HP
+ // resolve-test tick at 100/200
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
+ // same layout as the HP row: a word on the left, "value/200" on the right, both at the HP font size
+ const stNum=Math.round(u.hero.stress)+'/200',stLbl=w>=84?'Stress':'Str.'; let f2=f;
+ ctx.font=`700 ${f2}px "Crimson Pro",serif`;
+ const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+10; if(sw2>w-2){ f2=Math.max(8.5,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
+ ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.8)';
+ const sty=y2+SH/2+f2*.34;
+ ctx.textAlign='left';ctx.fillStyle='#c9d6ff';
+ ctx.strokeText(stLbl,x-w/2+3,sty);ctx.fillText(stLbl,x-w/2+3,sty);
+ ctx.textAlign='right';ctx.fillStyle='#fff';
+ ctx.strokeText(stNum,x+w/2-3,sty);ctx.fillText(stNum,x+w/2-3,sty);
+ return H+3+SH; }
+/* the intent chip's own glyph per kind (⚔ attack, ⚔+ heavy, ⚔⚔ all, ↯ dread,
+   ☣ blight/bleed, ⇤ moving); label colours come from intentOf */
+const INTENT_GLYPH={attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'↯',dot:'☣',move:'⇤'};
+/* The enemy's intent for the plate. Outside the anim phase this may call
+   intentOf (it rolls the next skill once and keeps it — exactly what the
+   telegraph always did), memoised so it is not recomputed every frame.
+   DURING anim it NEVER calls intentOf: the acting enemy has already
+   cleared nextSkill, so intentOf would re-roll the next skill. It reads
+   the cache instead (set here, and by enemyAct). */
+function intentCached(u,C){ if(C.phase==='anim')return u._intent||null;
+ const key=C.round+'|'+C.activeUid+'|'+C.heroes.length+'|'+C.enemies.indexOf(u)+'|'+(u.stun?1:0)+'|'+u.nextSkill;
+ if(!u._intent||u._intentKey!==key){ u._intent=intentOf(u); u._intentKey=key; }
+ return u._intent; }
+/* Statuses as small glyph chips on the plate — full names live in the
+   tap-to-inspect preview, never as text stacked over the body. The intent
+   chip (filled, [glyph,col,true]) is always leftmost; at most 3 chips,
+   then "+n". */
+function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
+ if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
+  const it=intentCached(u,C); if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true]); }
+ if(u.dd)chips.push(['☠ DD','#ff5040']);
+ if(u.dots&&u.dots.bleed)chips.push(['●'+u.dots.bleed.rounds,'#ff6a5c']);
+ if(u.dots&&u.dots.blight)chips.push(['☣'+u.dots.blight.rounds,'#9fe86a']);
+ if(u.stun)chips.push(['★','#ffe9a8']);
+ if(u.mark>0)chips.push(['◎'+u.mark,'#ff9ecf']);
+ const buffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v>0));
+ const debuffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v<0));
+ if(debuffR.length)chips.push(['▼'+Math.max(...debuffR.map(b=>b.rounds)),'#c9a7e8']);
+ if(buffR.length)chips.push(['▲'+Math.max(...buffR.map(b=>b.rounds)),'#ffe9b8']);
+ if(u.side==='hero'&&u.hero.affliction)chips.push(['✶','#ffab9e']);
+ if(u.side==='hero'&&u.hero.virtue)chips.push(['✦','#7fd4c9']);
+ if(chips.length>3)return chips.slice(0,3).concat([['+'+(chips.length-3),'#d8e2f0']]);
+ return chips; }
+/* One compact plate — name, bars, status chips — drawn entirely above the
+   sprite's head with clearance, sized to the rank spacing so neighbouring
+   plates never collide. o.headY is the top of the sprite. o.reserve keeps
+   the chip row's height even when empty (combat), so plates hold still as
+   statuses come and go; the plate rect is cached on the unit (u._plate)
+   for plate-aware floaters. */
+function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
+ let ns=L.name; ctx.font=`700 ${ns}px Cinzel,serif`;
+ const tw=ctx.measureText(o.label).width;
+ if(tw>w-12){ns=Math.max(10,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
+ const barsH=o.unit.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
+ const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
+ const hgt=4+ns+3+barsH+chipsH+4, bottom=o.headY-13;
+ const top=Math.max(L.stageTop+3,bottom-hgt); // never slide under the top bar
+ // a plate never leaves the screen, even for an edge-rank figure
+ const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0);
+ ctx.save(); ctx.globalAlpha*=o.alpha!=null?o.alpha:1;
+ ctx.fillStyle='rgba(4,7,12,.80)';
+ ctx.beginPath();ctx.roundRect(px-w/2,top,w,hgt,6);ctx.fill();
+ ctx.strokeStyle=o.accent||'rgba(201,164,92,.38)';ctx.lineWidth=o.accentW||(o.accent?1.8:1);ctx.stroke();
+ ctx.textAlign='center';ctx.fillStyle=o.labelCol||'#f3e5c0';
+ ctx.fillText(o.label,px,top+4+ns*.92);
+ drawBars(ctx,o.unit,px,top+4+ns+3,w-10,o);
+ if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+ns+3+barsH+3,CH=pm.chipH;
+  // chip widths measured from their glyphs (●12 is wider than ★), and
+  // the row shrinks as one if it would outgrow the plate
+  ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
+  let widths=o.chips.map(([glyph])=>Math.max(CH+4,ctx.measureText(glyph).width+8));
+  let total=widths.reduce((a,b)=>a+b,0)+(o.chips.length-1)*gap;
+  if(total>w-8){ cfs=Math.max(8.5,cfs*(w-8)/total);
+   ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
+   widths=o.chips.map(([glyph])=>Math.max(CH,ctx.measureText(glyph).width+7));
+   total=widths.reduce((a,b)=>a+b,0)+(o.chips.length-1)*gap; }
+  let cx=px-total/2;
+  o.chips.forEach(([glyph,col,intent],i)=>{ const cw=widths[i];
+   // the intent chip is FILLED with its colour; status chips stay outlined
+   ctx.fillStyle=intent?'rgba(30,12,12,.92)':'rgba(255,255,255,.07)';
+   ctx.beginPath();ctx.roundRect(cx,cy2,cw,CH,4);ctx.fill();
+   if(intent){ ctx.save();ctx.globalAlpha*=.3;ctx.fillStyle=col;ctx.fill();ctx.restore(); }
+   ctx.strokeStyle=col;ctx.lineWidth=intent?1.6:1;ctx.stroke();
+   ctx.fillStyle=intent?'#fff':col;ctx.fillText(glyph,cx+cw/2,cy2+CH/2+cfs*.34);
+   cx+=cw+gap; }); }
+ ctx.restore();
+ const rect={top,w,x:px,bot:top+hgt};
+ if(o.reserve)o.unit._plate=rect;
+ return rect; }

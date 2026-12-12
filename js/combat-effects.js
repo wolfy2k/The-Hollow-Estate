@@ -1,0 +1,137 @@
+/* The Hollow Estate — Ještěd · js/combat-effects.js
+   Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+function syncHeroesFromCombat(){ const C=EXP.combat; if(!C)return;
+ C.heroes.forEach(u=>{ if(!u.dead)u.hero.hp=Math.max(u.dd?1:0,Math.round(u.hp)); });
+ EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
+function healUnit(u,amt,source){ if(u.dead)return 0;
+ const pct=source?unitStats(source).healPct:0;
+ const real=Math.round(amt*(1+pct/100));
+ u.hp=Math.min(u.maxHp,u.hp+real);
+ if(u.dd&&u.hp>0){u.dd=false;clog(esc(u.name)+' is pulled back from Death’s door!');
+  floater(u.x,fy(u,65),'SAVED','#8affb0',30);
+  floater(u.x,fy(u,96),pick(BARKS.saved),'#c8ffe0',20,true);}
+ if(u.side==='hero')u.hero.hp=Math.round(u.hp);
+ return real; }
+function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
+ const real=addStress(u.hero,amt,'combat');
+ if(u.hero.hp<=0&&!u.dd){u.dd=true;u.hp=0;}
+ if(u.hero.stress>=100&&!u.hero.resolved)resolveQueue.push(u);
+ return real; }
+/* resolve checks are queued and played one at a time at the next safe point,
+   so banners never overwrite each other and every stress source is covered */
+const resolveQueue=[];
+async function flushResolves(){ while(resolveQueue.length){ const u=resolveQueue.shift(); await checkResolve(u); } }
+async function checkResolve(u){ const h=u.hero,s=scene();
+ if(h.resolved||h.stress<100||u.dead)return;
+ h.resolved=true;
+ const virtue=Math.random()<.22;
+ const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
+ if(virtue){h.virtue=obj.n;h.affliction=null;h.stress=45;}
+ else{h.affliction=obj.n;h.virtue=null;}
+ clog(`${esc(h.name)} ${virtue?'is':'becomes'} ${obj.n}! ${obj.d}.`);
+ // banner and the party's reaction carry it — the camera does not move
+ showBanner((virtue?'✦ ':'✕ ')+obj.n.toUpperCase(),
+  h.name+' — '+obj.d, !virtue, 2400);
+ narrate(pickNarr(virtue?'virtue':'afflict')+' “'+pick(obj.barks)+'”',4200);
+ if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
+  (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:'127,212,201'});}
+ else{SFX.sting();SFX.heart();flash('120,20,30',.32);shake(2.4);
+  burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
+ // the party reacts — a flinch, a word, a held breath
+ if(EXP.combat)EXP.combat.heroes.forEach(x=>{ if(x===u||x.dead)return;
+  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900);
+  floater(x.x,fy(x,44),virtue?pick(['“Hold on — hold on!”','“There it is. Courage.”','“We stand, then.”'])
+   :pick(['“Stay with us!”','“Oh, no. No no no.”','“Breathe. Breathe!”']),
+   virtue?'#9fe8d8':'#ffab9e',19,true); });
+  if(obj.n==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,5);});
+ updateHUD(); await gsleep(1500); }
+async function damageUnit(u,amt,opts={}){ if(u.dead)return;
+ const wasDd=u.dd; u.hp-=amt; u.flash=1;
+ if(u.side==='hero'){ u.hero.hp=Math.max(0,Math.round(u.hp));
+  if(u.hp<=0&&!wasDd){ u.hp=0; u.dd=true;
+   showBanner('DEATH’S DOOR',u.name+' teeters on the threshold!',true,1700);
+   floater(u.x,fy(u,92),pick(BARKS.dd),'#ffb3a3',21,true);
+   narrate(pickNarr('dd'),3400); SFX.death(); flash('160,20,25',.4); shake(2.8);
+   applyStress(u,12); }
+  else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?25:34;
+   if(Math.random()*100<deathChance)await killHero(u,opts.cause||'The manor collects.');
+   else{u.hp=0;floater(u.x,fy(u,60),'REFUSES TO DIE','#ff8a7a',24);} } }
+ else if(u.hp<=0)await killEnemy(u);
+ if(u.key==='steward'&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2){ u.phase2=true;
+  const s=scene();
+  showBanner('THE HOUSE RULES CHANGE','“You are, I am afraid, becoming a disturbance.”',true,2300);
+  narrate('The Steward straightens his cuffs. Somewhere above, every key in the manor turns at once.',4400);
+  SFX.bell(); SFX.creak(); shake(2.6); flash('190,150,255',.24);
+  burst(u.x,cy(u),40,'220,180,255',230,.9,3.4);
+  (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:'220,180,255'});
+  await gsleep(1150); } }
+async function killEnemy(u){ u.dead=true;u.hp=0;
+ clog(esc(u.name)+' is destroyed.');
+ if(ENEMIES[u.key].boss)narrate('The Steward’s keys ring once against the stone, then never again.',4600);
+ SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
+ floater(u.x,fy(u,50),'DESTROYED','#e8f1f8',28);
+ await tween(900,(e,p)=>{u.deathP=e;u.deathT=p;});
+ const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
+ updateHUD(); }
+async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
+ clog(h.name+' has died.'); narrate(pickNarr('death'),4600);
+ showBanner(h.name.toUpperCase()+' HAS DIED','Permadeath. The graveyard keeps the name.',true,2400);
+ SFX.death(); flash('120,10,16',.45); shake(3.4);
+ burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
+ G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause});
+ G.roster=G.roster.filter(x=>x.id!==h.id);
+ const C=EXP.combat;
+ if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,14);});
+ await tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;});
+ if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();}
+ save(); updateHUD(); }
+function shiftUnit(u,delta){ const C=EXP.combat;
+ const arr=u.side==='hero'?C.heroes:C.enemies;
+ const i=arr.indexOf(u); if(i<0)return;
+ const j=clamp(i+delta,0,arr.length-1); if(i===j)return;
+ arr.splice(i,1);arr.splice(j,0,u); layoutCombat(); }
+function skillKind(actor,skill){ const fx=skill.fx||{};
+ if(fx.heal||fx.stressHeal||skill.to==='ally'||skill.to==='allA')return 'support';
+ if(skill.to==='self')return 'support';
+ const n=skill.n;
+ if(/Bolt|Shard|Flask|Incendiary|Cloud|Snare|Spit|Stare|Wail|Howl|Gaze|Scream|Bell|Hymn|Dirge|Chastise|Grasp|Whiteout|Heartfreeze|Rules|Service|Chill/.test(n))return 'projectile';
+ if(skill.to==='allE')return 'aoe';
+ return 'melee'; }
+function projKind(skill){ const n=skill.n;
+ if(/Bolt|Snare/.test(n))return 'bolt';
+ if(/Shard|Grasp|Whiteout|Heartfreeze|Chill/.test(n))return 'ice';
+ if(/Flask|Incendiary|Cloud|Spit/.test(n))return 'flask';
+ return 'orb'; }
+async function flyProjectile(actor,target,skill){ const s=scene();
+ const dir=actor.side==='hero'?1:-1;
+ const p={x:actor.x+dir*40,y:cy(actor)-UH(actor)*.18,kind:projKind(skill),
+  col:actor.side==='hero'?'255,215,106':'200,140,255',ang:0,done:false};
+ s.projectiles.push(p);
+ const x0=p.x,y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120);
+ SFX.shoot();
+ await tween(430,(e)=>{ p.x=x0+(x1-x0)*e;
+  p.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*arc;
+  p.ang=Math.atan2((y1-y0)-Math.cos(e*Math.PI)*arc*Math.PI,x1-x0);
+  if(Math.random()<.8)s.particles.push({x:p.x,y:p.y,vx:R(-20,20),vy:R(-10,30),
+   life:.4,max:.4,col:p.col,size:2.6,grav:0}); });
+ p.done=true; }
+function classFlourish(actor,kind){ const s=scene();
+ const cls=actor.side==='hero'?actor.hero.cls:actor.key;
+ const x=actor.x,y=cy(actor);
+ const conf={knight:['255,215,106','ring'],warden:['150,230,170','sweep'],witch:['150,220,255','shards'],
+  alchemist:['160,240,120','bubbles'],hunter:['255,190,120','sparks'],cantor:['190,225,255','notes'],
+  steward:['220,180,255','ring'],widow:['200,180,255','notes'],doll:['255,190,210','sparks'],
+  leech:['170,240,140','bubbles'],hound:['255,170,130','sparks'],ghoul:['170,225,255','shards'],
+  servant:['255,220,170','sparks'],revenant:['200,215,235','sweep']}[cls]||['255,215,106','sparks'];
+ const [col,style]=conf;
+ if(style==='ring')(s.rings=s.rings||[]).push({x,y:actor.y-6,t:0,col});
+ else if(style==='notes'){ for(let i=0;i<5;i++)
+   s.floaters.push({x:x+R(-44,44),y:y-(SHORT?R(-16,14):R(20,80)),text:pick(['♪','♫','♩']),col:'rgb('+col+')',size:RI(17,25),t:-i*.14}); }
+ else if(style==='shards')burst(x,y,20,col,240,.65,2.6,120);
+ else if(style==='bubbles')motes(x,y+30,22,col);
+ else if(style==='sweep')(s.slashes=s.slashes||[]).push({x:x+(actor.side==='hero'?40:-40),y,t:-.25,dir:actor.side==='hero'?1:-1,col});
+ else burst(x,y,16,col,190,.6,3,180);
+ return col; }

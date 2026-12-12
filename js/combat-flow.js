@@ -1,0 +1,265 @@
+/* The Hollow Estate — Ještěd · js/combat-flow.js
+   Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
+ if(!C||actor.dead||C.phase==='anim'&&actor.side==='hero'&&false)return;
+ C.phase='anim'; C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD();
+ const hostile=skill.to!=='ally'&&skill.to!=='self'&&skill.to!=='allA';
+ const kind=skillKind(actor,skill);
+ const dir=actor.side==='hero'?1:-1;
+ floater(actor.x,fy(actor,65),skill.n,actor.side==='hero'?'#ffe9b8':'#ffab9e',25);
+ const flourishCol=classFlourish(actor,kind);
+ // windup: lean back and crouch before striking
+ actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1;
+ if(kind==='support'||kind==='projectile'){ SFX.cast();
+  motes(actor.x,cy(actor),20,actor.side==='hero'?'255,215,140':'190,140,255'); }
+ await gsleep(300);
+ actor.lean=PORTRAIT?0:dir*.05; actor.crouch=0;
+ const ast=unitStats(actor),fx=skill.fx||{};
+ const live=targets.filter(t=>!t.dead);
+ // no camera lean: the lunge, recoil and floaters are the motion
+ if(kind==='melee'&&live.length===1){ const t=live[0];
+  actor.lunging=true; const x0=actor.x,y0=actor.y;
+  const x1=PORTRAIT?t.x+(actor.x<t.x?-52:52):t.x-dir*clamp(L.spacing*.92,64,118);
+  const y1=PORTRAIT?(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18):t.y;
+  SFX.whoosh();
+  await tween(270,e=>{actor.x=x0+(x1-x0)*e;
+   actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:10);});
+  (s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});
+  SFX.slash();
+ } else if(kind==='aoe'){ actor.lunging=true; const x0=actor.x,y0=actor.y;
+  SFX.whoosh();
+  await tween(250,e=>{actor.x=x0+(PORTRAIT?0:dir*clamp(L.spacing*.8,52,104))*e;
+   actor.y=y0+(PORTRAIT?(actor.side==='hero'?-52:52):0)*e;});
+  live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});});
+  SFX.slash();
+ } else if(kind==='projectile'&&live.length){
+  for(const t of live){ if(!t.dead)await flyProjectile(actor,t,skill); }
+ } else if(kind==='support'){
+  (s.rings=s.rings||[]).push({x:actor.x,y:actor.y-6,t:0,col:'255,215,140'});
+  SFX.bell();
+ }
+ for(const t of live){ if(t.dead)continue;
+  const tst=unitStats(t);
+  if(fx.heal){ const amt=healUnit(t,RI(fx.heal[0],fx.heal[1]),actor);
+   floater(t.x,fy(t,50),'+'+amt+' HP','#8affb0',32);
+   t.glowT=1; (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'140,255,170'});
+   motes(t.x,cy(t),30,'140,255,170'); SFX.heal();
+   clog(`${esc(actor.name)} ${skill.n}: ${esc(t.name)} +${amt} HP.`);
+   if(t.hero&&t.hero.affliction==='Paranoid'&&t!==actor)applyStress(t,4);
+   updateHUD(); await gsleep(460); }
+  if(fx.stressHeal&&t.side==='hero'){ t.hero.stress=Math.max(0,t.hero.stress-fx.stressHeal);
+   t.glowT=Math.max(t.glowT||0,.7);
+   floater(t.x,fy(t,50),'−'+fx.stressHeal+' stress','#bfe3ff',26);
+   motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
+  if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.n});
+   floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(' '),'#ffe9b8',22);
+   (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'255,215,140'}); }
+  if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(240); continue; }
+  C.threat=null; // the blow lands: the telegraph has done its job
+  const acc=skill.acc+ast.acc+(EXP.torch<25&&actor.side==='enemy'?5:0);
+  const hitChance=clamp(acc-tst.dodge,5,97);
+  if(Math.random()*100>hitChance){
+   const dodged=tst.dodge>=12;
+   t.recoil=PORTRAIT?(dodged?(Math.random()<.5?-30:30):0):dir*(dodged?52:34);
+   t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
+   if(dodged)burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
+   floater(t.x,fy(t,50),dodged?'DODGED':'MISS','#bfe3ff',dodged?32:28); SFX.miss();
+   setTimeout(()=>{t.lean=0;},380);
+   clog(`${esc(actor.name)}’s ${skill.n} misses ${esc(t.name)}.`);
+   updateHUD(); await gsleep(500); continue; }
+  const critChance=skill.crit+ast.crit+(EXP.torch<25&&actor.side==='hero'?4:0);
+  const crit=Math.random()*100<critChance;
+  let dmg=0;
+  if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100);
+   if(t.mark>0)dmg*=1.25;
+   if(actor.side==='enemy'&&EXP.torch<25)dmg*=1.2;
+   if(actor.side==='enemy'&&EXP.torch>=75)dmg*=.9;
+   dmg*=1-tst.prot/100;
+   if(crit)dmg*=1.5;
+   dmg=Math.max(1,Math.round(dmg)); }
+  // impact: hit-stop, recoil, burst — and a minimal few-px jolt only
+  // when the blow earns it (crit, lethal, heavy, or a boss slam);
+  // ordinary hits move the victim, not the screen
+  if(dmg>0){ const heavy=dmg>=14||dmg>=t.maxHp*.28, lethal=dmg>=t.hp;
+   if(crit)shake(3.6,dir,.3);
+   else if(lethal)shake(3,dir,.3);
+   else if(actor.key==='steward')shake(2.6,dir,.3);
+   else if(heavy)shake(2.2,dir,.25);
+   if((crit||heavy||lethal)&&!reducedMotion())s.hitStop=crit?.085:.065;
+   // a hero taking a hit reddens the screen EDGES; ordinary hits no longer
+   // flash the whole screen (only a crit keeps its brief gold flash)
+   if(t.side==='hero')vignette(crit?.85:(heavy||lethal)?.65:.5);
+   if(crit)flash('255,200,80',t.side==='hero'?.2:.3);
+   t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
+   burst(t.x,cy(t),crit?44:26,crit?'255,215,106':'255,110,80',crit?300:220,.75,3.6);
+   if(crit||heavy){ (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,
+     col:crit?'255,215,106':'255,170,120'});
+    burst(t.x,t.y-4,10,'205,185,150',90,.5,2.6,150); } // dust at the feet
+   if(crit)SFX.crit(); else SFX.hit();
+   const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);
+   floater(t.x,fy(t,55),(crit?'CRIT ':'')+dmg,crit?'#ffd76a':dmg>=14?'#ffb37a':'#ffffff',dmgSize);
+   if(tst.prot>=30&&!crit)floater(t.x,fy(t,88),'⛨ armour holds','#bfe3ff',19);
+   await damageUnit(t,dmg,{cause:'Slain by '+actor.name+'.'});
+   if(crit){ narrate(pickNarr(actor.side==='hero'?'crit':'heroCritTaken'),3000);
+    if(actor.side==='hero')floater(actor.x,fy(actor,96),pick(BARKS.crit),'#ffe9b8',21,true);
+    if(t.side==='hero'){applyStress(t,7);
+     C.heroes.forEach(x=>{if(x!==t&&!x.dead)applyStress(x,2);});}
+    else C.heroes.forEach(x=>{if(!x.dead)x.hero.stress=Math.max(0,x.hero.stress-2);}); }
+   clog(`${esc(actor.name)}’s ${skill.n} ${crit?'CRITS':'hits'} ${esc(t.name)} for ${dmg}.`);
+   await gsleep(crit?620:470); // hit-stop feel
+  } else { burst(t.x,cy(t),20,'190,140,255',150,.7,3.2); await gsleep(380); }
+  if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skill.stress);
+   floater(t.x,fy(t,75),'+'+real+' stress','#d8b8ff',27); SFX.stress();
+   burst(t.x,cy(t),18,'170,130,230',130,.8,3);
+   clog(`${esc(t.name)}’s nerve frays (+${real} stress).`);
+   await gsleep(420); }
+  if(!t.dead){
+   if(fx.bleed){ if(Math.random()*100<fx.bleed[2]-tst.bleedRes+30){
+     t.dots.bleed={dmg:fx.bleed[0],rounds:fx.bleed[1]};
+     floater(t.x,fy(t,75),'BLEEDING','#ff6a5c',23); }
+    else floater(t.x,fy(t,75),'● bleed resisted','#c9d4e4',19); }
+   if(fx.blight){ if(Math.random()*100<fx.blight[2]-tst.blightRes+30){
+     t.dots.blight={dmg:fx.blight[0],rounds:fx.blight[1]};
+     floater(t.x,fy(t,75),'BLIGHTED','#9fe86a',23); }
+    else floater(t.x,fy(t,75),'☣ blight resisted','#c9d4e4',19); }
+   if(fx.stun){ if(!t.stunGuard&&Math.random()*100<fx.stun-((t.side==='enemy'&&ENEMIES[t.key].stunRes)||0)){ t.stun=true;
+     floater(t.x,fy(t,75),'STUNNED','#ffe9a8',27); SFX.bell(); }
+    else floater(t.x,fy(t,75),'★ stun resisted','#c9d4e4',19); }
+   if(fx.mark){ t.mark=3; floater(t.x,fy(t,75),'◎ MARKED','#ff9ecf',23); }
+   if(fx.debuff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.debuff,rounds:fx.rounds||2,src:skill.n});
+    floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${k.toUpperCase()}`).join(' '),'#c9a7e8',21); }
+   if(fx.pull){shiftUnit(t,-fx.pull);floater(t.x,fy(t,75),'DRAGGED','#bfe3ff',22);}
+   if(fx.push){shiftUnit(t,fx.push);floater(t.x,fy(t,75),'SHOVED','#bfe3ff',22);}
+  }
+  if(fx.healSelf&&dmg>0){ const a=healUnit(actor,fx.healSelf,actor);
+   floater(actor.x,fy(actor,55),'+'+a+' HP','#9fe86a',24); }
+  updateHUD(); await gsleep(300);
+ }
+ if(fx.moveSelf)shiftUnit(actor,fx.moveSelf);
+ if(!hostile&&!fx.heal)clog(`${esc(actor.name)} uses ${skill.n}.`);
+ // return from lunge
+ if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
+  await tween(380,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
+   actor.x=x0+(actor.homeX-x0)*ov;
+   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
+ actor.lean=0;
+ updateHUD(); await gsleep(240);
+ endTurn(); }
+async function nextRound(){ const C=EXP.combat; if(!C)return;
+ C.round++;
+ allUnits().forEach(u=>{u.buffs=u.buffs.filter(b=>--b.rounds>0);
+  if(u.mark>0)u.mark--; u.stunGuard=false;});
+ if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,4);});
+  narrate('Pitch black. The dark presses on every mind.',3600);}
+ else if(EXP.torch<25)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,2);});
+ C.order=allUnits().filter(u=>!u.dead)
+  .map(u=>({u,init:unitStats(u).spd+R(0,6)}))
+  .sort((a,b)=>b.init-a.init).map(x=>x.u.uid);
+ C.queue=[...C.order];
+ showBanner('ROUND '+C.round,'',false,900);
+ updateHUD(); await gsleep(450);
+ advanceQueue(); }
+async function advanceQueue(){ const C=EXP.combat; if(!C)return;
+ if(checkCombatEnd())return;
+ while(C.queue.length){ const id=C.queue.shift(),u=unitByUid(id);
+  if(!u||u.dead)continue;
+  C.activeUid=id; C.provUsed=false; C.selSkill=null; scene().selTargetUid=null;
+  // step forward highlight
+  layoutCombat();
+  snapshotCombat([id,...C.queue]); save(); // reload resumes this exact turn
+  updateHUD();
+  // DoT ticks animate
+  let died=false;
+  for(const kind of ['bleed','blight']){ const d=u.dots[kind]; if(!d)continue;
+   clog(`${esc(u.name)} suffers ${d.dmg} ${kind} damage.`);
+   if(kind==='bleed'){SFX.hit();burst(u.x,cy(u),26,'255,70,55',170,.8,3.6);}
+   else{SFX.cast();motes(u.x,cy(u),26,'150,230,100');}
+   floater(u.x,fy(u,55),d.dmg+' '+(kind==='bleed'?'BLEED':'BLIGHT'),
+    kind==='bleed'?'#ff6a5c':'#9fe86a',30);
+   u.flash=1; u.recoil=(u.side==='hero'?-1:1)*12;
+   await damageUnit(u,d.dmg,{dot:true,cause:'Claimed by '+kind+'.'});
+   d.rounds--; if(d.rounds<=0)delete u.dots[kind];
+   updateHUD(); await gsleep(680);
+   if(checkCombatEnd())return;
+   if(u.dead){died=true;break;} }
+  if(died)continue;
+  if(u.stun){ u.stun=false;u.stunGuard=true;
+   floater(u.x,fy(u,60),'STUNNED','#ffe9a8',30); SFX.bell();
+   clog(esc(u.name)+' is stunned and loses the turn.');
+   updateHUD(); await gsleep(780); continue; }
+  if(u.side==='hero'){
+   const aff=AFFLICTIONS.find(a=>a.n===u.hero.affliction);
+   if(aff&&Math.random()<aff.refuse){
+    showBanner(u.name.toUpperCase()+' REFUSES','“'+pick(aff.barks)+'”',true,1500);
+    clog(`${esc(u.name)} (${aff.n}) refuses to act!`);
+    if(aff.n==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,4);});
+    SFX.stress(); updateHUD(); await gsleep(1150); continue; }
+   C.phase='player'; save();
+   showBanner(u.name.toUpperCase()+'’S TURN',
+    CLASSES[u.hero.cls].name+' · rank '+(rankOf(u)+1)+' · HP '+Math.max(0,Math.round(u.hp))+' · stress '+Math.round(u.hero.stress),false,1250);
+   hint(scene().lastAction||'Choose a skill (1–5), then tap a glowing target');
+   updateHUD(); return;
+  } else {
+   C.phase='anim'; updateHUD(); await gsleep(280);
+   enemyAct(u); return; } }
+ nextRound(); }
+async function endTurn(){ const C=EXP.combat; if(!C)return;
+ C.activeUid=null; C.phase='anim'; C.threat=null; updateHUD();
+ await flushResolves(); if(!EXP.combat)return;
+ if(checkCombatEnd())return;
+ advanceQueue(); }
+async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
+ const skill=nextSkillOf(u);
+ if(!skill){ shiftUnit(u,-1);
+  floater(u.x,fy(u,50),'scrabbles forward','#bfe3ff',21);
+  clog(esc(u.name)+' scrabbles forward, out of position.');
+  updateHUD(); setTimeout(endTurn,620/scene().speed); return; }
+ // telegraph: name the kind of threat before it lands
+ const intent=intentOf(u); u._intent=intent; // cached for the render loop (it must not call intentOf mid-action)
+ // the target is chosen BEFORE the lean (same RNG draws, same order) so the
+ // stage can mark who is threatened while the enemy winds up
+ let targets=validTargets(u,skill);
+ if(skill.to!=='allA'&&skill.to!=='allE'&&targets.length>1){
+  targets.sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
+  targets=[Math.random()<.65?targets[0]:pick(targets)]; }
+ C.threat=targets.filter(t=>t.side==='hero').map(t=>t.uid);
+ if(!PORTRAIT)floater(u.x,fy(u,86),intent.label,intent.col,23); // phones: the plate chip + threat ring carry it
+ u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(360); u.lean=0;
+ if(u.dead||!EXP.combat){ C.threat=null; return; }
+ u.nextSkill=null; executeSkill(u,skill,targets); }
+function checkCombatEnd(){ const C=EXP.combat; if(!C)return true;
+ if(C.enemies.filter(u=>!u.dead).length===0){combatVictory();return true;}
+ if(C.heroes.filter(u=>!u.dead).length===0){combatWipe();return true;}
+ return false; }
+async function combatVictory(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
+ if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
+ const room=EXP.map.rooms[C.roomId]; room.cleared=true;
+ syncHeroesFromCombat();
+ showBanner('VICTORY','The room is yours. For now.',false,2100);
+ narrate(pickNarr('victory'),4200); SFX.bell(); s.celebrate=1.8;
+ C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
+ partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-2));
+ updateHUD(); await gsleep(1150);
+ let msg=gainLoot('loot');
+ if(Math.random()<.4){await gsleep(420);msg+=' '+gainLoot('heirloom');}
+ if(Math.random()<.3){await gsleep(420);msg+=' '+gainLoot('trinket');}
+ if(mission().objective==='gather'&&Math.random()<.5){EXP.relics++;
+  floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
+  msg+=' A relic pried from cold fingers.';}
+ clog('Victory. Spoils: '+msg);
+ await gsleep(1050);
+ const wasBoss=room.type==='boss';
+ EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null; s.corridorA=0;s.bgDip=0;
+ save(); s.busy=true; updateHUD(); await walkIn(); s.busy=false; updateHUD();
+ if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
+ checkObjective();
+ if(!EXP.objectiveDone)hint('Tap a door to walk on'); }
+async function combatWipe(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
+ if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
+ showBanner('THE PARTY IS LOST','',true,2600); SFX.death();
+ await tween(1600,e=>{s.dark=e*.88;});
+ EXP.combat=null; EXP.combatState=null; s.dark=0;
+ finishExpedition(false); }
