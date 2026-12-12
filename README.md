@@ -26,8 +26,8 @@ upload the whole folder, keep the relative paths.
 ## Layout
 
 ```
-index.html          page shell; loads css/style.css and the js/ files in order
-css/style.css       all styles (image paths are ../assets/…)
+index.html          page shell; loads css/*.css and the js/ files in order
+css/base.css, expedition.css, refinements.css   styles, loaded in that cascade order (image paths are ../assets/…)
 js/core.js          helpers, dev-speed flag, delegated data-act input dispatch
 js/data.js          hero classes & skills, enemies, missions, provisions, quirks
 js/audio.js         procedural WebAudio SFX + ambience drone
@@ -106,7 +106,7 @@ at 1×):
 - Balance lives in `js/data.js` (classes, skills, enemies, missions,
   prices) — most tweaks need no other file.
 - New art: drop a `.webp` into `assets/` and reference it by relative
-  path (`assets/…` from HTML/JS, `../assets/…` from `css/style.css`).
+  path (`assets/…` from HTML/JS, `../assets/…` from `css/*.css`).
 - After editing, run `npm run check` (Node 18+, dev only; the game itself
   needs nothing). It type-checks the JS through JSDoc/`tsc --noEmit` and
   verifies buttons, element ids and script wiring.

@@ -66,7 +66,10 @@ for (const [f, text] of Object.entries(src)) {
   }
 }
 
-/* 5. CSS: balanced braces per file. */
+/* 5. CSS: every css/*.css is linked by index.html; balanced braces per file. */
+{ const linked = [...html.matchAll(/<link[^>]+href="css\/([\w.-]+)"/g)].map(m => m[1]);
+  for (const [f] of css) if (!linked.includes(f)) err(`css/${f} is not linked by index.html`);
+  for (const f of linked) if (!css.some(([n]) => n === f)) err(`index.html links css/${f} which does not exist`); }
 for (const [f, text] of css) {
   const t = text.replace(/\/\*[\s\S]*?\*\//g, '');
   const o = (t.match(/\{/g) || []).length, c = (t.match(/\}/g) || []).length;

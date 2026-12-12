@@ -1,0 +1,348 @@
+/* The Hollow Estate: expedition styles (canvas game shell, HUD, preview, skill bar, landscape/portrait variants).
+   Cascade order matters: base.css, then this file, then refinements.css. Image paths are relative: ../assets/. */
+/* ===== canvas game shell (dungeon + combat) =====
+   Layout contract: the top bar and the bottom dock are RESERVED rows.
+   The canvas staging area lives strictly between them, so no button,
+   preview, hint or narrator line can ever cover a character, a door
+   threshold or the floor band. JS measures both rows and stages the
+   fight in the space that remains, in real screen pixels. */
+.game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:150px}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
+ padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top,0px));
+ background:linear-gradient(180deg,rgba(7,10,16,.94),rgba(7,10,16,.82));border-bottom:1px solid rgba(201,164,92,.45)}
+.hud-obj{min-width:0;flex:0 1 auto}
+.hud-obj .obj-title{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:14.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-obj .obj-sub{font-size:13.5px;color:#d8e2f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.torch-line{display:flex;align-items:center;gap:6px;font-family:Cinzel,serif;font-size:11.5px;color:var(--gold2);white-space:nowrap}
+.torch-line .torch-bar{width:118px;height:10px;position:relative}
+/* 25/50/75 ticks mark the light bands; the bar colour follows the band (Radiant gold → Flickering ember) */
+.torch-bar:after{content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent 24.3%,rgba(5,7,10,.8) 24.3% 25.7%,transparent 25.7%),
+  linear-gradient(90deg,transparent 49.3%,rgba(5,7,10,.8) 49.3% 50.7%,transparent 50.7%),
+  linear-gradient(90deg,transparent 74.3%,rgba(5,7,10,.8) 74.3% 75.7%,transparent 75.7%)}
+.torch-bar[data-band="4"] i{background:linear-gradient(90deg,#d9a02e,#ffd76a,#fff1c2)}
+.torch-bar[data-band="3"] i{background:linear-gradient(90deg,#c27a22,#f5b24a,#ffd98a)}
+.torch-bar[data-band="2"] i{background:linear-gradient(90deg,#8a4a1c,#c9702a,#e8964a)}
+.torch-bar[data-band="1"] i,.torch-bar[data-band="0"] i{background:linear-gradient(90deg,#5a1f14,#a83a1c,#d4602a);animation:torchFlick 1.2s ease-in-out infinite}
+@keyframes torchFlick{0%,100%{opacity:1}50%{opacity:.55}}
+body.reduce-motion .torch-bar i{animation:none!important}
+.turn-chips{display:flex;gap:4px;align-items:center;margin:0 auto;flex:none}
+.turn-chips:empty{display:none}
+.chip{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);position:relative;flex:none;background:#0c0b0a}
+/* turn-order chips: cropped to the face; heroes are gold-banded circles, enemies crimson-banded rounded squares (shape + colour) */
+.chip::before{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--gold);z-index:1}
+.chip img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;transform:scale(1.7);transform-origin:50% 12%}
+.chip.enemy{border-color:#a8372e;border-radius:9px}.chip.enemy::before{background:#a8372e}
+.chip.active{border-color:var(--amber);box-shadow:0 0 12px rgba(232,163,61,.85);transform:scale(1.14)}
+.chip.next{outline:2px dashed rgba(255,233,184,.85);outline-offset:2px}
+.chip.done{opacity:.38;filter:grayscale(.7)}
+.chip .chip-dd{position:absolute;inset:auto 0 0 0;background:rgba(140,20,25,.92);color:#fff;font-size:10px;text-align:center;font-family:Cinzel,serif;line-height:1.25;z-index:2}
+/* Only ONE auto margin in the bar: when both the loot tray and the
+   buttons carried margin-left:auto, the free space split between them
+   and the buttons floated away from the left edge (the phantom gap).
+   The tray's auto margin pushes tray+buttons to the right as one
+   cluster; in combat the turn chips' auto margins centre them and the
+   tray margin drops out (rule below). */
+#loot-tray{display:flex;gap:5px;align-items:center;flex:none;margin-left:auto}
+.loot-chip{background:rgba(10,14,20,.85);border:1px solid rgba(201,164,92,.55);border-radius:6px;padding:3px 8px;font-size:13px;color:var(--parch);white-space:nowrap}
+.loot-chip.pop{animation:lootPop .55s ease}
+@keyframes lootPop{35%{transform:scale(1.22);border-color:#ffe9a8;box-shadow:0 0 16px rgba(255,200,80,.7)}}
+.hud-btns{display:flex;gap:6px;flex:none;margin-left:0}
+.turn-chips:not(:empty)+#loot-tray{margin-left:0}
+.hud-btns button{padding:7px 11px;min-height:36px;font-size:12.5px;background:rgba(16,14,12,.9)}
+.hud-btns button.arm{background:linear-gradient(180deg,#8c2830,#55171b);border-color:#d98a7a;color:#ffe9d6}
+#banner{position:absolute;top:calc(var(--top-h,52px) + 4px);left:0;right:0;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 12px}
+#banner.show{opacity:1}
+#banner .b-main{font-family:Cinzel,serif;font-weight:900;font-size:clamp(22px,4.6vw,46px);color:#f6ead0;letter-spacing:.1em;text-shadow:0 3px 0 #000,0 0 30px rgba(232,163,61,.65);line-height:1.08}
+#banner .b-sub{font-style:italic;font-size:clamp(14px,2.2vw,19px);color:#e8dcc0;text-shadow:0 2px 10px #000;margin-top:2px}
+#banner.danger .b-main{color:#ffb3a3;text-shadow:0 3px 0 #000,0 0 30px rgba(200,40,40,.8)}
+/* Bottom dock: narrator strip / mid strip (preview|actions|hint) / skill
+   row. Each row is only as tall as its content: empty rows collapse to
+   nothing, so during an enemy turn the dock is one compact status line
+   and the painted stage foreground shows where the tall reserved box
+   used to sit. The ground line does NOT follow the dock: JS anchors the
+   staging band to --dock-ref (the player-turn dock height) regardless of
+   the dock's current height, so the floor never jumps between turns. */
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+ background:linear-gradient(180deg,rgba(7,9,12,.38),rgba(14,13,12,.9) 34%,rgba(6,8,11,.96));border-top:1px solid var(--line-strong)}
+#narrator{height:36px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 18px;overflow:hidden;transition:height .28s ease}
+#narrator:empty{height:0;padding-top:0;padding-bottom:0}
+#narrator .n-text{font-style:italic;font-size:15.5px;line-height:1.18;color:#f0e4c4;text-shadow:0 2px 8px #000;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.36em;opacity:0;transition:opacity .45s}
+#narrator.show .n-text{opacity:1}
+#narrator .n-hint{font-style:italic;font-size:14px;color:#cdbd93;text-shadow:0 2px 8px #000;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96vw}
+#midstrip{position:relative;height:0;margin:0 8px;transition:height .28s ease}
+#midstrip:has(>.on){height:44px}
+#preview,#action-bar,#hintbar{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:6px 12px;text-align:center}
+#preview.on,#action-bar.on,#hintbar.on{display:flex}
+#preview{background:linear-gradient(180deg,rgba(46,36,16,.92),rgba(24,19,9,.94));border:1px solid var(--amber);border-radius:8px;padding:3px 14px;overflow:hidden;position:absolute}
+#preview .pv-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:15px;white-space:nowrap}
+#preview .pv-line{font-size:14.5px;color:#e6dcc2;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#preview .pv-line b{color:#ffd76a}
+#preview .pv-kill{color:#8affb0;font-weight:700}
+#preview button{padding:5px 16px;min-height:34px;flex:none}
+#preview .pv-btns{display:flex;gap:6px;flex:none}
+#action-bar{flex-wrap:nowrap;overflow:hidden}
+#action-bar button{background:rgba(16,14,12,.92);padding:6px 12px;min-height:38px;font-size:12.5px;white-space:nowrap}
+#action-bar .curio-btn .odds{display:block;font-family:'Crimson Pro',serif;font-size:11px;color:#cdbd93;letter-spacing:0;line-height:1.15}
+/* exploration provisions: counts are sub-lines; the room's primary action leads (first, larger, red) */
+#action-bar .prov-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#action-bar .prov-btn .sub{display:block;font-family:'Crimson Pro',serif;font-size:10.5px;font-weight:400;color:#cdbd93;letter-spacing:0;margin-top:1px}
+#action-bar .prov-btn.soft{opacity:.62}
+#action-bar .prov-btn:disabled .sub{color:var(--dim)}
+#action-bar button.primary{flex-grow:1.8;box-shadow:0 0 14px rgba(164,35,42,.4)}
+#action-bar .prov-btn{border-color:var(--line)}
+#hintbar{color:#ffe9b8;font-size:14.5px;font-style:italic;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+#skill-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:6px 8px 8px;height:70px;transition:height .28s ease}
+#skill-bar:empty{display:none}
+#skill-bar:has(.turn-status){height:52px;padding-top:4px;padding-bottom:6px}
+/* retreat confirmation is a decision overlay: narrator and skills step
+   aside so it never stacks up over the party's feet */
+#dock:has(#preview.retreat.on) #narrator{height:0;padding-top:0;padding-bottom:0}
+#dock:has(#preview.retreat.on) #skill-bar{height:0;padding-top:0;padding-bottom:0;overflow:hidden}
+.skill-card{text-align:left;padding:6px 10px;min-height:0;height:100%;background:linear-gradient(180deg,rgba(36,30,22,.96),rgba(10,10,10,.97));border:1px solid var(--line-strong);border-radius:8px;position:relative;overflow:hidden}
+.skill-card .sk-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:13.5px;display:block;line-height:1.14;padding-right:16px}
+.skill-card .sk-pips{font-size:12px;letter-spacing:.13em;color:var(--gold2);display:block;margin-top:3px;white-space:nowrap}
+.skill-card .sk-pips .off{color:rgba(232,207,148,.26)}
+.skill-card.sel{outline:2px solid var(--amber);background:linear-gradient(180deg,rgba(84,62,26,.97),rgba(40,30,14,.98));box-shadow:0 0 16px rgba(232,163,61,.45)}
+.skill-card.dis{opacity:.42}
+.skill-card .sk-key{position:absolute;top:5px;right:8px;font-size:11px;color:var(--dim);font-family:Cinzel,serif}
+#minimap{position:absolute;top:calc(var(--top-h,52px) + 8px);left:10px;z-index:7;width:min(380px,90vw);max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px) - 16px);overflow:auto;background:var(--corners),var(--panel-solid);border:1px solid var(--line-strong);border-radius:10px;padding:12px;box-shadow:0 16px 44px rgba(0,0,0,.7)}
+#minimap[hidden]{display:none}
+#minimap h3{color:var(--gold2);font-size:15px;margin-bottom:4px}
+#summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:14px}
+#summary[hidden]{display:none}
+#summary .sum-box{max-width:620px;width:100%;max-height:94dvh;overflow:auto;text-align:center;background:var(--corners),var(--panel-solid);border:1px solid var(--line-strong);border-radius:12px;padding:24px 26px;box-shadow:0 24px 70px rgba(0,0,0,.8)}
+#summary h2{color:#f6ead0;font-size:clamp(22px,4.4vw,34px);letter-spacing:.08em}
+.sum-heroes{display:grid;gap:8px;margin:12px auto 0;max-width:520px;text-align:left}
+.sum-hero{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(6,7,9,.5)}
+.sum-hero .portrait{width:48px;height:62px}
+.sh-main{flex:1;min-width:0}
+.sh-top{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;align-items:baseline}
+.sh-stress{display:flex;align-items:center;gap:10px}.sh-stress .bar{flex:1;height:7px;margin:5px 0}
+.sh-delta{font-size:var(--fs-meta);color:var(--dim);white-space:nowrap}
+.sh-delta.down{color:#9fe8b0}.sh-delta.up{color:#ffd76a}.sh-delta.up.hi{color:#ff8a7a}
+.ending-art{width:100%;height:min(30dvh,230px);object-fit:cover;object-position:center 62%;border:1px solid var(--gold);border-radius:9px;margin-bottom:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px auto 4px;max-width:540px}
+.stat-grid .stat{border:1px solid rgba(201,164,92,.45);border-radius:8px;padding:9px 6px;background:rgba(6,7,9,.55)}
+.stat-grid .stat b{display:block;font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
+.stat-grid .stat span{font-size:12.5px;color:var(--dim);letter-spacing:.05em}
+.fallen-list{margin:10px auto 0;max-width:480px;text-align:left}
+.fallen-list .row{justify-content:space-between;border-bottom:1px solid rgba(201,164,92,.14);padding:3px 2px}
+/* short landscape phones: one slim top row, one slim dock — the fight gets the rest */
+@media (max-height:540px) and (orientation:landscape){
+ #topbar{gap:7px;padding:4px 8px}
+ .hud-obj{max-width:31vw}
+ .hud-obj .obj-title{font-size:12.5px}
+ .hud-obj .obj-sub{display:none}
+ .obj-prog{display:none}
+ .torch-line{font-size:10.5px}.torch-line .torch-bar{width:72px}
+ .chip{width:27px;height:27px}
+ .loot-chip{font-size:11.5px;padding:2px 6px}
+ .loot-extra{display:none}
+ .hud-btns{gap:5px}
+ .hud-btns button{padding:5px 9px;min-height:32px;font-size:11.5px}
+ #banner .b-main{font-size:clamp(19px,3.6vw,30px)}
+ #banner .b-sub{font-size:13.5px}
+ /* short landscape: the plate row owns the top of the stage, so the
+    banner sits at stage centre over the bodies — never colliding with
+    plates or sliding under the toolbar. Soft radial shade behind the
+    text only, no hard-edged band. */
+ #banner{top:calc((var(--top-h,44px) + 100dvh - var(--dock-ref,112px))/2 + var(--stage-shift,0px));
+  transform:translateY(-50%);padding:14px 12px;
+  background:radial-gradient(ellipse 62% 100% at 50% 50%,rgba(3,5,9,.52),rgba(3,5,9,0) 72%)}
+ .game-shell{--dock-ref:112px}
+ #narrator{height:30px;padding:1px 14px}
+ #narrator:empty{height:0;padding-top:0;padding-bottom:0}
+ #narrator .n-text{font-size:13px;line-height:1.16}
+ #midstrip:has(>.on){height:34px}
+ #preview .pv-name{font-size:13px}
+ #preview .pv-line{font-size:13px}
+ #preview button{min-height:32px;padding:4px 12px}
+ #action-bar button{padding:5px 9px;min-height:33px;font-size:11.5px}
+ #hintbar{font-size:13px;white-space:normal;line-height:1.15}
+ #skill-bar{height:48px;padding:4px 7px 5px;gap:6px}
+ #skill-bar:has(.turn-status){height:46px}
+ .skill-card{padding:5px 8px}
+ .skill-card .sk-name{font-size:12px}
+ .skill-card .sk-pips{font-size:10.5px;margin-top:2px}
+ #minimap{width:min(300px,62vw);padding:9px 12px}
+ #minimap .map-intro{display:none}
+ #minimap .map-wrap{margin:4px 0 16px!important}
+ .map-legend{font-size:11px;gap:3px 10px;margin-top:6px;padding-top:6px}
+}
+/* portrait phones: top bar wraps to two rows; dock stays one reserved block */
+@media (orientation:portrait){
+ /* portrait toolbar: objective row, then buttons flush left (aligned
+    with the title) and resources flush right on one row; combat turn
+    chips get their own centred row below. No auto margins here —
+    space-between does the spreading, so nothing floats off-edge. */
+ #topbar{flex-wrap:wrap;gap:5px 8px;padding:6px 9px;justify-content:space-between}
+ .hud-obj{order:1;flex:1 1 58%;max-width:none}
+ .hud-obj .obj-title{font-size:13.5px}
+ .hud-obj .obj-sub{font-size:12.5px}
+ .torch-line .torch-bar{width:84px}
+ .hud-btns{order:2;margin-left:0}
+ .hud-btns button{padding:6px 9px;min-height:38px;font-size:11.5px}
+ #loot-tray{order:3;margin-left:0}
+ .turn-chips{order:4;flex:1 1 100%;justify-content:center;margin:0}
+ .chip{width:29px;height:29px}
+ .loot-chip{font-size:11.5px;padding:2px 6px}
+ .loot-extra{display:none}
+ .game-shell{--dock-ref:146px}
+ #narrator{height:36px;padding:2px 14px}
+ #narrator:empty{height:0;padding-top:0;padding-bottom:0}
+ #narrator .n-text{font-size:14px}
+ #midstrip:has(>.on){height:50px}
+ #preview{flex-wrap:wrap;gap:0 10px;padding:3px 86px 3px 10px;align-content:center}
+ #preview .pv-line{max-width:100%;flex:0 1 auto;min-width:0}
+ #preview .pv-name{flex:none}
+ #preview .pv-name{font-size:13.5px}
+ #preview .pv-line{font-size:12.5px;max-width:100%}
+ #preview button{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+ #midstrip:has(#preview.retreat){height:88px}
+ #preview.retreat{padding:6px 10px;align-content:center;row-gap:6px}
+ #preview.retreat .pv-line{white-space:normal}
+ #preview.retreat .pv-btns{flex-basis:100%;justify-content:center}
+ #preview.retreat button{position:static;transform:none}
+ #action-bar{flex-wrap:nowrap;gap:3px}
+ #action-bar button{padding:5px 2px;min-height:42px;font-size:10.5px;flex:1 1 auto;min-width:0}
+ #hintbar{font-size:13.5px;white-space:normal}
+ #skill-bar{height:60px;padding:6px 6px 8px;gap:5px}
+ #skill-bar:has(.turn-status){height:48px}
+ .skill-card{padding:5px 4px}
+ .skill-card .sk-name{font-size:calc(9.4px*var(--ts,1));padding-right:14px;word-break:keep-all;overflow-wrap:normal;line-height:1.12}
+ .skill-card .sk-pips{font-size:8.8px;letter-spacing:-.02em}
+ #banner{top:calc(37dvh + var(--stage-shift,0px)*.5)}
+ #banner .b-main{font-size:clamp(20px,6vw,30px)}
+ #midstrip:has(#action-bar .curio-btn){height:88px}
+ #action-bar:has(.curio-btn){flex-wrap:wrap;align-content:center;row-gap:5px}
+ #action-bar .curio-btn{flex:1 1 42%;min-height:42px;line-height:1.15;padding:5px 6px}
+ #action-bar .curio-btn .odds{display:block;font-family:'Crimson Pro',serif;font-size:11.5px;color:#cdbd93;letter-spacing:0}
+ #action-bar .curio-leave{flex:1 1 100%;min-height:34px}
+ #minimap{left:50%;right:auto;transform:translateX(-50%);width:min(340px,94vw)}
+}
+/* title / village / embark in short landscape: fit one screen, no scrolling page */
+@media (max-height:540px) and (orientation:landscape){
+ .title-screen{justify-content:center;padding:10px 16px}
+ .game-title{font-size:clamp(30px,7.5vh,46px)}
+ .game-sub{margin:2px 0;font-size:12px}
+ .title-quote{margin:6px auto 10px;font-size:15.5px}
+ .title-btns button{font-size:14px;padding:10px 22px}
+ .title-screen .small{margin-top:8px!important}
+ .topbar{padding:5px 12px;gap:8px}
+ .topbar button{min-height:32px;padding:5px 11px;font-size:12px}
+ .content{--cpad:14px;padding:10px var(--cpad) 26px}
+ .hub-head{margin-bottom:8px;align-items:center}
+ .hub-head h2{font-size:22px}
+ .hub-head .narrator{font-size:15px}
+ .hub-scene{aspect-ratio:auto;height:min(44dvh,300px)}
+ .place-spot img{width:38px;height:38px}
+ .place-spot .pl-label{font-size:11px;padding:1px 8px}
+ .place-spot .pl-sub{font-size:10px}
+ .tabs{margin:9px calc(-1*var(--cpad))}
+ .tabs button{min-height:34px;padding:6px 12px;font-size:12.5px}
+ .panel{padding:12px}
+ .place-banner{height:84px}
+ .modal{max-height:96dvh}
+}
+@media (orientation:portrait){
+ .title-quote{font-size:17px}
+ .hub-head h2{font-size:26px}
+}
+/* fullscreen: the shell (or the whole page on title/hub) fills the display;
+   layout re-measures from the live size, safe areas keep HUD clear of notches */
+.game-shell:fullscreen,.game-shell:-webkit-full-screen{width:100%;height:100%;background:#05080d}
+:fullscreen .title-screen,:-webkit-full-screen .title-screen{min-height:100dvh}
+:fullscreen body,:-webkit-full-screen body{background:#05080d}
+#topbar{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+#dock{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (orientation:portrait){#topbar{padding-top:max(6px,env(safe-area-inset-top,0px))}}
+@media (max-height:540px) and (orientation:landscape){#topbar{padding-top:max(4px,env(safe-area-inset-top,0px))}}
+.fs-btn[aria-pressed="true"]{border-color:var(--amber);color:#ffe9a8}
+.fs-btn:disabled{opacity:.45;cursor:default}
+::backdrop{background:#05080d}
+/* Maximized (the in-page fallback where true fullscreen cannot present,
+   e.g. inside the Muse app webview): non-essential chrome compacts so
+   the stage gains real height, controls all stay reachable. */
+body.maximized .topbar{padding:4px 10px;gap:6px}
+body.maximized .content{max-width:none;--cpad:10px;padding:10px var(--cpad) 24px}
+body.maximized .title-screen{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body.maximized #topbar{padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px}
+body.maximized .hud-obj .obj-sub,body.maximized .hud-obj .obj-prog{display:none}
+body.maximized .hud-btns button{min-height:34px;padding:5px 9px}
+body.maximized .game-shell{--dock-ref:136px}
+body.maximized #narrator{height:32px;padding:1px 12px}
+body.maximized #narrator:empty{height:0;padding-top:0;padding-bottom:0}
+body.maximized #narrator .n-text{font-size:13.5px}
+body.maximized #midstrip:has(>.on){height:46px}
+body.maximized #midstrip:has(#action-bar .curio-btn){height:80px}
+body.maximized #midstrip:has(#preview.retreat){height:80px}
+body.maximized #skill-bar{height:56px;padding:4px 6px 6px}
+body.maximized #skill-bar:has(.turn-status){height:48px}
+/* turn status is one compact row while an animation/enemy acts; the
+   rows above it collapse and the painted foreground takes the space.
+   The floor stays put because staging anchors to --dock-ref, not to
+   the dock's live height. */
+.turn-status{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;
+ padding:2px 14px;background:var(--panel-bg);border:1px solid var(--line);border-radius:8px;
+ white-space:nowrap;overflow:hidden;text-shadow:0 2px 8px #000}
+/* headline in the acting side's intent colour, last log line below it */
+.turn-status .ts-head{font-family:Cinzel,serif;font-weight:700;font-size:14.5px;letter-spacing:.05em;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.turn-status .ts-log{font-style:italic;font-size:13px;line-height:1.15;color:#cdbd93;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.turn-status .ts-log:empty{display:none}
+/* (the old reserved-height dock kept the floor still by leaving a tall
+   empty black box on enemy turns; anchoring the ground line to
+   --dock-ref keeps it still without the box) */
+/* short landscape: maximized must not re-inflate the dock (its rules above
+   outrank the landscape ones), and the HUD bands feather into the black
+   at the screen edges instead of ending in a hard vertical seam where
+   the app view is letterboxed by the display cutout */
+@media (max-height:540px) and (orientation:landscape){
+ body.maximized .game-shell{--dock-ref:110px}
+ body.maximized #narrator{height:28px}
+ body.maximized #narrator:empty{height:0;padding-top:0;padding-bottom:0}
+ body.maximized #midstrip:has(>.on){height:34px}
+ #midstrip:has(#action-bar .curio-btn),body.maximized #midstrip:has(#action-bar .curio-btn){height:42px}
+ #midstrip:has(#preview.retreat),body.maximized #midstrip:has(#preview.retreat){height:42px}
+ body.maximized #skill-bar{height:48px;padding:4px 7px 5px}
+ body.maximized #skill-bar:has(.turn-status){height:46px}
+ #topbar,#dock{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+}
+/* very short landscape (phone browser chrome eats ~80px: ~915x332):
+   HUD rows slim down for real so the staging band — toolbar, plates,
+   sprites, ground, dock — fits the height instead of overflowing up */
+@media (max-height:400px) and (orientation:landscape){
+ .game-shell,body.maximized .game-shell{--dock-ref:102px}
+ #topbar{padding-top:max(3px,env(safe-area-inset-top,0px));padding-bottom:3px}
+ .hud-obj .obj-title{font-size:12px}
+ .torch-line{font-size:10px}.torch-line .torch-bar{width:60px}
+ .chip{width:25px;height:25px}
+ .hud-btns button{padding:4px 8px;min-height:30px}
+ #narrator,body.maximized #narrator{height:28px}
+ #narrator:empty,body.maximized #narrator:empty{height:0}
+ #midstrip:has(>.on),body.maximized #midstrip:has(>.on){height:30px}
+ #midstrip:has(#action-bar .curio-btn),body.maximized #midstrip:has(#action-bar .curio-btn){height:38px}
+ #midstrip:has(#preview.retreat),body.maximized #midstrip:has(#preview.retreat){height:38px}
+ #preview button{min-height:27px;padding:3px 11px}
+ #action-bar button{padding:4px 8px;min-height:29px}
+ #skill-bar,body.maximized #skill-bar{height:42px;padding:3px 7px 4px}
+ #skill-bar:has(.turn-status),body.maximized #skill-bar:has(.turn-status){height:40px}
+ .skill-card{padding:4px 8px}
+}
+@media (max-height:540px) and (orientation:landscape){
+ #summary{padding:8px}
+ #summary .sum-box{padding:12px 20px;max-height:96dvh}
+ #summary h2{font-size:23px}
+ #summary .narrator{font-size:15px}
+ .sum-actions{position:sticky;bottom:-12px;background:linear-gradient(180deg,rgba(8,9,11,.9),#08090b 35%);padding:10px 0 2px}
+}
+#fs-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(8px);z-index:200;
+ background:rgba(10,14,20,.94);border:1px solid var(--gold);border-radius:8px;color:#f0e4c4;font-style:italic;
+ padding:9px 16px;font-size:14.5px;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#fs-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+

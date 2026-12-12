@@ -36,13 +36,14 @@ expedition-input, expedition, combat, init (init boots the game and must be last
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
 
 ## Rules that bite
+- **CSS cascade**: `css/base.css` -> `expedition.css` -> `refinements.css` load in that order and later rules override earlier ones; put a fix in `refinements.css` only if it must win, otherwise in the owning file.
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
 - **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow.
 - **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
 - **Combat**: rank 1 = front. Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`). Retreat is refused during a fight; use Flee.
 - **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. Sprite cache `FIGCACHE` is LRU. Do not allocate per frame in hot loops.
-- **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/style.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
+- **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists current violations; existing ones are known debt, see `REFACTOR-PLAN.md`).
 
 ## Recipes
