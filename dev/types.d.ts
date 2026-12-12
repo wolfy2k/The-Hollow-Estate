@@ -1,0 +1,86 @@
+// Dev-only type contracts (NOT shipped; read by `tsc --noEmit` via tsconfig.json).
+// These are the single source of truth for the shape of the game's shared state.
+// A misspelled or undeclared field on Scene / Expedition / Game / UIState now fails `npm run check`.
+// To add state: add the field here (with a one-line comment), then use it.
+// Units keep an open index signature for now; remove it (and add the fields) to tighten further.
+
+type SceneRect = { x: number; y: number; w: number; h: number };
+
+/** Canvas scene state returned by scene(); created once in scene-layout.js. */
+interface Scene {
+  // --- camera / framing
+  camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
+  shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string;
+  hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
+  _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
+  // --- effects
+  particles: any[]; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
+  heroAnim: Record<string, any>; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number;
+  // --- flow flags
+  busy: boolean; skip: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
+  mapOpen: boolean; retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
+  lastAction?: string; narrSeen?: Record<string, Set<string>>;
+  // --- exploration walk
+  partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
+  walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number; corridorA: number; bgDip: number;
+  wallScroll: number; heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */
+  // --- hit-testing / hover
+  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; hoverDoor: any; selTargetUid: string | null;
+  doorLabelBottom?: number | null;
+  // --- plates / draw bookkeeping
+  explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;
+  raf: number; lastT: number; frameMs?: number; _drawErrs?: number; _badSizeSince?: number;
+}
+
+/** A hero in the campaign (saved). */
+interface Hero {
+  id: string; name: string; cls: string; level: number; xp: number; hp: number; stress: number;
+  quirks: string[]; affliction: string | null; virtue: string | null;
+  weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
+  [extra: string]: any;
+}
+
+/** A fighter during combat (hero or enemy). Open index signature: tighten later. */
+interface Unit {
+  uid: string; side: string; /* 'hero' | 'enemy' */ name: string; img: string; hero?: Hero; key?: string;
+  hp: number; maxHp: number; dispHp: number; buffs: any[]; dots: Record<string, any>; stun: boolean; mark: number; dd: boolean; dead: boolean;
+  x: number; y: number; homeX: number; homeY: number; scale: number; alpha: number; phase: number;
+  recoil: number; flash: number; lean: number; deathP: number;
+  [extra: string]: any;
+}
+
+interface Combat {
+  heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
+  phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
+  provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any;
+  [extra: string]: any;
+}
+
+interface Room {
+  id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
+  fled?: Array<{ key: string; hp: number }> | null;
+  [extra: string]: any;
+}
+
+interface Expedition {
+  missionId: string; tier: number; party: string[]; prov: Record<string, number>; torch: number; room: number;
+  map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
+  start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
+}
+
+/** The campaign (this is the save file; `v` is the save version). */
+interface Game {
+  v: number; gold: number; crests: number; busts: number; week: number; roster: Hero[]; coach: Hero[]; graveyard: any[];
+  trinkets: string[]; upgrades: Record<string, number>; missionsDone: number; bossUnlocked: boolean; campaignWon: boolean;
+  stats: { expeditions: number; goldEarned: number; retreats: number; wipes: number; [k: string]: number };
+  reliefUsed: Record<string, number>; expedition: any; seenIntro: boolean;
+  // optional, set lazily
+  settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
+}
+
+/** Screen / menu state (not saved). */
+interface UIState {
+  screen: string; hubTab: string; selHero: string | null; party: string[]; mission: string; sort: string;
+  prov: Record<string, number>; place?: string | null; pop?: any;
+}

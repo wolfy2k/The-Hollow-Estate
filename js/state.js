@@ -5,7 +5,10 @@
 'use strict';
 /* ============================== STATE ============================== */
 const SAVE_KEY='hollow-estate-jested-v1';
-let G=null, EXP=null, UI={screen:'title',hubTab:'estate',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1}};
+/** @type {Game} */ let G=null;
+/** @type {Expedition} */ let EXP=null;
+/** @type {UIState} */
+let UI={screen:'title',hubTab:'estate',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1}};
 function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
  let first=female?pick(NAMES_F):pick(NAMES_M);
@@ -16,7 +19,7 @@ function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Ma
  if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).n);
  if(Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
  h.hp=maxHp(h); return h; }
-function freshGame(){ const keep=G; G={roster:[],coach:[]};
+function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); // temporary stub so newHero can avoid duplicate names
  const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);start.push(h);G.roster.push(h);});
  G=keep;
  return {v:1,gold:1200,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:['t2','t6'],

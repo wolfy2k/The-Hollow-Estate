@@ -206,7 +206,7 @@ function settings(){ if(!window._set){ try{window._set=JSON.parse(localStorage.g
  if(G)G.settings=window._set; return window._set; }
 function reducedMotion(){ return !!settings().motion; }
 function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1); document.body.classList.toggle('reduce-motion',!!st.motion); }
-let SC=null;
+/** @type {Scene} */ let SC=null;
 const IMG={};
 ['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp','assets/village.webp','assets/village-scene.webp',
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
@@ -214,12 +214,13 @@ const IMG={};
  ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
  .forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
  if(im.decode)im.decode().catch(()=>{});});
-function scene(){ if(!SC)SC={camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
+/** @returns {Scene} */
+function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
  particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,focusY:null,focusYT:null,
  walking:0,walkPhase:0,doors:[],objectRect:null,hoverUid:null,hoverDoor:null,selTargetUid:null,
  mapOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,corridorA:0,bgDip:0,wallScroll:0,transit:null,heartT:0,stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
- resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0};
+ resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
  return SC; }
 window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().speed;},
  get speed(){return scene().speed;},
