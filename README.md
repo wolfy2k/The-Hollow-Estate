@@ -29,18 +29,15 @@ upload the whole folder, keep the relative paths.
 index.html          page shell; loads css/*.css and the js/ files in order
 css/base.css, expedition.css, refinements.css   styles, loaded in that cascade order (image paths are ../assets/…)
 js/core.js          helpers, dev-speed flag, delegated data-act input dispatch
-js/data.js          hero classes & skills, enemies, missions, provisions, quirks
+js/data*.js         traits/items (data.js), classes, enemies, missions, narration, tuning (data-tuning.js)
 js/audio.js         procedural WebAudio SFX + ambience drone
 js/state.js         campaign state, fresh game, save/load, derived hero stats
-js/ui.js            snow overlay, topbar, hero cards, modals, settings, help
-js/hub.js           title screen + village hub (buildings, relief, upgrades)
+js/ui*.js           snow, fullscreen, topbar, hero cards, modals, settings, help
+js/hub*.js          title screen + village hub (roster, stagecoach, buildings, relief, upgrades)
 js/embark.js        expedition preparation (objective, party, provisions)
-js/scene-layout.js  expedition canvas layout engine, camera, tween helpers
-js/scene-hud.js     expedition HUD DOM around the canvas
-js/scene-render.js  canvas render loop: sprites, idle motion, particles, map
-js/expedition-input.js  pointer/keyboard input in expeditions & combat
-js/expedition.js    map generation, room traversal, curios, loot, retreat
-js/combat.js        turn-based rank combat, status effects, stress, death
+js/scene-*.js       canvas layout, FX, DOM HUD, and split canvas render passes
+js/expedition*.js   map generation, room traversal, curios, loot, retreat, summary
+js/combat*.js       turn-based rank combat, actions, effects, status, stress, AI, turn flow
 js/init.js          boot — must load last
 assets/*.webp       backgrounds, hero/enemy sprites, village places, icon
 ```
@@ -59,13 +56,15 @@ the data tables through imports/exports.
   a DOM HUD around it.
 - **Input**: every control carries `data-act` (+ `data-a1`/`data-a2`
   arguments) and one delegated click listener in `js/core.js` dispatches
-  it against an allowlist. No inline event handlers.
+  it against `ACTIONS` and functions registered via `registerFns(...)`. No
+  inline event handlers.
 - **State**: `G` is the campaign (roster, gold, week, buildings…), `EXP`
   is the running expedition, `UI` is transient screen state.
 - **Combat**: rank-based (1 = front), speed-ordered initiative, skills
-  defined per class in `js/data.js` (`from`/`to` ranks, accuracy, crit,
-  status effects). Stress at 100 risks an affliction (or a virtue);
-  HP 0 is Death's Door, not instant death — usually.
+  defined per class in `js/data-classes.js` (`from`/`to` ranks, accuracy,
+  crit, status effects) with shared tuning in `js/data-tuning.js`. Stress
+  at 100 risks an affliction (or a virtue); HP 0 is Death's Door, not
+  instant death — usually.
 
 ## Saves
 
@@ -103,8 +102,9 @@ at 1×):
 
 ## Editing tips
 
-- Balance lives in `js/data.js` (classes, skills, enemies, missions,
-  prices) — most tweaks need no other file.
+- Balance lives in `js/data-tuning.js` (combat, stress, torch, expedition,
+  timings) and `js/data-classes.js` / `js/data-enemies.js` /
+  `js/data-missions.js` — most tweaks need no other file.
 - New art: drop a `.webp` into `assets/` and reference it by relative
   path (`assets/…` from HTML/JS, `../assets/…` from `css/*.css`).
 - After editing, run `npm run check` (Node 18+, dev only; the game itself

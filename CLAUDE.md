@@ -5,7 +5,7 @@ Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedura
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
 
 ## Token-cheap workflow (read this first)
-1. **Do not read whole files.** `js/scene-render.js` alone is ~26k tokens. Open `docs/CODEMAP.md` (~1.7k tokens): every function with its line number.
+1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2.6k tokens) first: every file, function, and line number.
 2. Find a symbol: `npm run where -- <name>` (definition + callers). Then `Read <file> offset=<line> limit=<n>`.
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
 4. Verify with **`npm run check`** (type check + wiring check, ~5 s) and the **smoke test** (below). Do not hand-drive the browser for routine checks.
@@ -43,7 +43,7 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 - **Combat**: rank 1 = front. Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`). Retreat is refused during a fight; use Flee.
 - **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. Sprite cache `FIGCACHE` is LRU. Do not allocate per frame in hot loops.
 - **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
-- Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists current violations; existing ones are known debt, see `REFACTOR-PLAN.md`).
+- Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 
 ## Recipes
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Change, then fight via a fixture.
@@ -53,6 +53,5 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 - **Add a fixture/smoke step**: `dev/dev.js`.
 
 ## Status
-Done: core bug pass, UI/UX + graphics pass, type check, check script, fixtures + smoke, closed state types (`dev/types.d.ts`), file splits (38 JS files, all <=350 lines), giant-function decomposition (0 functions >60 lines), central `js/data-tuning.js`, entity-split `js/data*.js`.
-Remaining optional debt (see `REFACTOR-PLAN.md`): wrap remaining >140-char lines in untouched files; optional `noImplicitAny` annotations.
-Plans/history: `IMPROVEMENT-PLAN.md`, `UI-UX-GRAPHICS-PLAN.md`.
+Done: core bug pass, UI/UX + graphics pass, type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`17/17`), modular file splits (38 JS files, all <=350 lines), function decomposition (0 functions >60 lines), central `js/data-tuning.js`, entity-split `js/data*.js`.
+Remaining optional debt: wrap remaining >140-char lines in untouched DOM template files (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.
