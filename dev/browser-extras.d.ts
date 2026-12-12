@@ -1,0 +1,7 @@
+// Dev-only type declarations (not shipped). Vendor-prefixed / ad-hoc browser properties the game relies on.
+interface Window { webkitAudioContext: typeof AudioContext; _set: any; HOLLOW_DEV: any }
+interface Document { webkitFullscreenElement?: Element | null; webkitFullscreenEnabled?: boolean; webkitExitFullscreen?: () => any }
+interface HTMLElement { webkitRequestFullscreen?: () => any }
+interface HTMLImageElement { _bad?: boolean }
+// Event targets are Elements in every handler this game registers.
+interface EventTarget { closest?: (s: string) => any; tagName?: string }

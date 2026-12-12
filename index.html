@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Hollow Estate — Ještěd</title>
+<link rel="icon" href="assets/icon.webp">
+<!-- The only external dependency: Google Fonts (Cinzel + Crimson Pro).
+     Without network the game still runs on fallback serif fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="vignette"></div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<!-- Vanilla JS, no build step, no dependencies. Load order matters:
+     classic scripts sharing one global scope; init.js boots the game. -->
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/embark.js"></script>
+<script src="js/scene-layout.js"></script>
+<script src="js/scene-hud.js"></script>
+<script src="js/scene-render.js"></script>
+<script src="js/expedition-input.js"></script>
+<script src="js/expedition.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/init.js"></script>
+</body>
+</html>

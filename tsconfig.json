@@ -1,0 +1,15 @@
+{
+  "//": "Dev-only type check (npm run check:types). The game itself ships no build step: these are classic scripts sharing one global scope, so tsc treats all js/ files as one global program.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "skipLibCheck": true
+  },
+  "include": ["js/**/*.js", "dev/**/*.d.ts"]
+}

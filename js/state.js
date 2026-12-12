@@ -1,0 +1,93 @@
+/* The Hollow Estate — Ještěd · js/state.js
+   Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/* ============================== STATE ============================== */
+const SAVE_KEY='hollow-estate-jested-v1';
+let G=null, EXP=null, UI={screen:'title',hubTab:'estate',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1}};
+function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Math.random()<.4;
+ const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
+ let first=female?pick(NAMES_F):pick(NAMES_M);
+ for(let i=0;i<12&&taken.has(first);i++)first=female?pick(NAMES_F):pick(NAMES_M);
+ const name=first+' '+pick(SURNAMES)[female?1:0];
+ const h={id:uid(),name,cls,level,xp:level*4,hp:0,stress:RI(0,15),quirks:[],affliction:null,virtue:null,
+  weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false};
+ if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).n);
+ if(Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
+ h.hp=maxHp(h); return h; }
+function freshGame(){ const keep=G; G={roster:[],coach:[]};
+ const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);start.push(h);G.roster.push(h);});
+ G=keep;
+ return {v:1,gold:1200,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:['t2','t6'],
+  upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
+  stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},
+  coach:[],reliefUsed:{tavern:0,abbey:0},expedition:null,seenIntro:false}; }
+let saveCorrupt=false;
+let _saveWarned=false; // warn about a failing save only once
+function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
+  const prev=localStorage.getItem(SAVE_KEY);
+  if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
+  localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.',5000); } } }
+function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
+ g.gold=+g.gold||0; g.crests=+g.crests||0; g.busts=+g.busts||0; g.week=Math.max(1,+g.week||1);
+ g.graveyard=Array.isArray(g.graveyard)?g.graveyard:[];
+ g.trinkets=Array.isArray(g.trinkets)?g.trinkets.filter(id=>TRINKETS.some(t=>t.id===id)):[];
+ g.upgrades=Object.assign({smith:0,guild:0,tavern:0,abbey:0,coach:0},g.upgrades||{});
+ g.reliefUsed=Object.assign({tavern:0,abbey:0},g.reliefUsed||{});
+ g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
+ g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
+ g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
+ g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
+  h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,3);
+  h.xp=+h.xp||0; h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
+  h.armor=+h.armor||0; h.skill=+h.skill||0;
+  // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
+  h.hp=(h.hp==null||isNaN(+h.hp))?maxHp(h):clamp(Math.round(+h.hp),0,maxHp(h)); });
+ const ex=g.expedition;
+ if(ex){
+  if(!Array.isArray(ex.party)||!ex.map||!Array.isArray(ex.map.rooms))g.expedition=null;
+  else{ // fallen heroes leave the party list; a party of 1–4 survivors is a valid expedition
+   ex.party=ex.party.filter(id=>g.roster.some(h=>h.id===id));
+   const rooms=ex.map.rooms;
+   if(!MISSIONS.some(m=>m.id===ex.missionId)||!Array.isArray(ex.map.adj)||ex.map.adj.length!==rooms.length
+     ||!Number.isInteger(ex.room)||!rooms[ex.room]||!ex.prov||typeof ex.prov!=='object')g.expedition=null;
+   else{ ex.torch=clamp(+ex.torch||0,0,100); ex.loot=Array.isArray(ex.loot)?ex.loot:[]; }
+   if(!ex.party.length)g.expedition=null;
+   if(g.expedition){
+   // a combat snapshot is only honoured if every hero in it still exists
+   const cs=ex.combatState;
+   if(cs&&(!Array.isArray(cs.heroes)||!Array.isArray(cs.enemies)||!cs.enemies.length
+     ||cs.heroes.some(s2=>!g.roster.some(h=>h.id===s2.id))
+     ||cs.enemies.some(s2=>!ENEMIES[s2.key])))ex.combatState=null;
+   } } }
+ // heroes at 0 HP outside an expedition are healed by the village, as after any return
+ if(!g.expedition)g.roster.forEach(h=>{ if(h.hp<=0)h.hp=maxHp(h); });
+ return g; }
+function load(){ saveCorrupt=false;
+ try{ const raw=localStorage.getItem(SAVE_KEY); if(!raw)return null;
+  const g=normalizeSave(JSON.parse(raw)); if(g)return g; throw new Error('bad save'); }
+ catch(e){ saveCorrupt=true;
+  try{ const bak=localStorage.getItem(SAVE_KEY+'-backup');
+   if(bak)return normalizeSave(JSON.parse(bak)); }catch(e2){}
+  return null; } }
+function heroById(id){ return G.roster.find(h=>h.id===id); }
+function quirkObj(n){ return [...QUIRKS_POS,...QUIRKS_NEG].find(q=>q.n===n); }
+function modsOf(h){ const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0,stressRes:0,bleedRes:0,blightRes:0,hpPct:0,healPct:0};
+ const add=mod=>{ if(mod)for(const k in mod)m[k]=(m[k]||0)+mod[k]; };
+ (h.quirks||[]).forEach(n=>{const q=quirkObj(n); if(q)add(q.mod)});
+ if(h.affliction){const a=AFFLICTIONS.find(x=>x.n===h.affliction); if(a)add(a.mod);}
+ if(h.virtue){const a=VIRTUES.find(x=>x.n===h.virtue); if(a)add(a.mod);}
+ (h.trinkets||[]).forEach(id=>{const t=TRINKETS.find(x=>x.id===id); if(t)add(t.mod);});
+ return m; }
+function maxHp(h){ const c=CLASSES[h.cls],m=modsOf(h);
+ return Math.round((c.hp+h.level*4+h.armor*3)*(1+m.hpPct/100)); }
+function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
+ return {maxHp:maxHp(h),dmg:[c.dmg[0]+h.weapon+h.level, c.dmg[1]+h.weapon*2+h.level*2],
+  spd:c.spd+m.spd,dodge:c.dodge+m.dodge+h.armor*2,prot:clamp(c.prot+m.prot+h.armor*5,0,80),
+  crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*6,stressRes:m.stressRes,
+  bleedRes:20+m.bleedRes,blightRes:20+m.blightRes,healPct:m.healPct}; }
+function rosterCap(){ return 10+G.upgrades.coach*2; }
+function refreshCoach(){ const n=3+G.upgrades.coach; G.coach=[];
+ const classes=Object.keys(CLASSES);
+ for(let i=0;i<n;i++)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }

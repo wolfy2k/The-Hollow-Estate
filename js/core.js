@@ -1,0 +1,73 @@
+/* The Hollow Estate — Ještěd · js/core.js
+   Helpers, dev-speed flag, and the delegated data-act input dispatch.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+// DOM helpers are typed loosely on purpose: the game assumes its own markup exists.
+/** @type {(s:string)=>any} */
+const $=s=>document.querySelector(s);
+/** @type {(s:string)=>any[]} */
+const $$=s=>[...document.querySelectorAll(s)];
+const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let UID=1; const uid=()=>'u'+(UID++)+'_'+Date.now().toString(36);
+/* Animation speed is a testing aid only, not a player control: players
+   always run at 1× (tap-to-skip still hurries walks and animations).
+   Test sessions can opt in with ?dev=1 (2×, or &speed=N), or from the
+   console via HOLLOW_DEV.setSpeed(2). Nothing about it is saved. */
+const DEV_PARAMS=new URLSearchParams(location.search);
+const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
+ ?clamp(parseFloat(DEV_PARAMS.get('speed'))||2,.25,4):1;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ============================== INPUT ==============================
+   Every control carries data-act (+ data-a1/data-a2 arguments) and one
+   delegated listener dispatches it. Never inline handler attributes:
+   some desktop app webviews serve the page under a CSP that lets the
+   script block run (nonce) but blocks inline event handlers — the
+   title rendered, the snow fell, and every button was dead on PC
+   while the same build worked by touch on the phone. Delegation also
+   covers controls re-rendered into innerHTML on every screen. */
+const ACTIONS={
+ modalBackdrop:(a1,a2,el,e)=>{ if(e.target===el)closeModal(); },
+ confirmYes:()=>{ closeModal(); if(_confirmCb)_confirmCb(); },
+ narratorModalBtn:()=>{ if(_narratorCb)_narratorCb(); else closeModal(); },
+ narratorHide:(a1,a2,el)=>el.classList.remove('show'),
+ hideGuide:()=>hideGuide(),
+ closeModalRender:()=>{ closeModal(); render(); },
+ closePreview:()=>{ setPreview(''); updateHUD(); },
+ mapMove:id=>{ toggleMap(); moveToRoom(id); },
+ setSort:k=>{ UI.sort=k; render(); },
+ pickMission:id=>{ UI.mission=id; SFX.click(); render(); },
+ backToVillage:()=>{ UI.screen='hub'; render(); window.scrollTo(0,0); }};
+/* Plain game functions a control may invoke by name. Anything not in
+   ACTIONS or this list is ignored, so markup can never reach an
+   arbitrary global. */
+const ACTION_FNS=new Set(('adjProv applySuggestedProv approachObject buyUpgrade '+
+ 'cancelRetreat cancelTargeting closeModal combatProv confirmNewCampaign '+
+ 'confirmRetreat confirmSkill continueGame dismissHero eatFood embarkAgain '+
+ 'enterRoomCombat equipTrinket finishExpedition fleeCombat gotoEmbark heroDetail '+
+ 'hubTab leaveCurio moveActive moveParty newGame passTurn recruit relief '+
+ 'resetCampaign resolveCurio retreatClick returnToVillage selectSkill '+
+ 'setMutedSetting setPreview setSetting setTutSetting showHelp showSettings '+
+ 'startExpedition toggleFullscreen toggleMap toggleMute toggleMuteScene '+
+ 'toggleParty treatAffliction treatQuirk unequipTrinket upArmor upSkill '+
+ 'upWeapon useOil').split(' '));
+function actArg(v){ if(v==null)return undefined;
+ if(v==='true')return true; if(v==='false')return false;
+ if(/^-?\d+(\.\d+)?$/.test(v))return Number(v); return v; }
+document.addEventListener('click',e=>{
+ const el=e.target.closest&&e.target.closest('[data-act]');
+ if(!el||el.disabled)return;
+ const name=el.dataset.act;
+ const fn=ACTIONS[name]||(ACTION_FNS.has(name)?window[name]:null);
+ if(typeof fn==='function')fn(actArg(el.dataset.a1),actArg(el.dataset.a2),el,e); });
+/* Keyboard activation for the card-style controls (real <button>s get
+   Enter/Space natively, which lands in the click listener above). */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const el=e.target.closest&&e.target.closest('[data-act][role="button"]');
+ if(el){ e.preventDefault(); el.click(); } });
+/* Title parallax (was an inline onpointermove — same CSP trap). */
+document.addEventListener('pointermove',e=>{
+ const el=e.target.closest&&e.target.closest('.title-screen');
+ if(el)titleParallax(e,el); });
