@@ -30,7 +30,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  spriteGround(ctx,w);
  if(o.ring){ ctx.save();ctx.globalAlpha=alpha*(o.ringAlpha!=null?o.ringAlpha:1);
   ctx.strokeStyle=o.ring; ctx.lineWidth=3.5;
-  const rx=Math.min(w*.44,L.spacing*.52),ry=Math.max(9,h*.055);
+  const rx=Math.min(w*.44,L.spacing*.52),ry=Math.max(8,h*.045);
   // shape carries the meaning, not hue alone: valid targets get a dashed
   // ring, the acting combatant a solid double ring
   if(o.ringDash)ctx.setLineDash([8,6]);
@@ -114,8 +114,29 @@ function drawDeath(ctx,fig,img,h,dx,dy,dw,dh,t){
    ctx.drawImage(sil,j*sil.width/N,sy,sil.width/N,sh0-sy,-sw/2+j*cw,top,cw+.6,-top); }
   if(dp>0&&dp<1){ const ey=-h+dp*h*1.08; ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(190,205,225,.35)'; ctx.fillRect(-sw*.4,ey-1,sw*.8,2); }
   ctx.restore(); } }
+/* Edge-clipped inner rim highlight, faded out over the lower ankle/boot band
+   so warm lantern and cool moonlight never bleed as floating halos around feet. */
+function bakeRim(g,spr,x0,y0,FW,FH,o){
+ const rx=clamp((o.rimDX||0)*.58,-4.5,4.5),ry=clamp((o.rimDY||0)*.58,-4.5,4.5);
+ if(!rx&&!ry)return;
+ const tmp=document.createElement('canvas'); tmp.width=FW; tmp.height=FH;
+ const tg=tmp.getContext('2d');
+ const pass=(col,ox,oy,alpha)=>{
+  tg.globalCompositeOperation='source-over'; tg.clearRect(0,0,FW,FH);
+  tg.drawImage(spr,0,0,FW,FH);
+  tg.globalCompositeOperation='source-in'; tg.fillStyle=col; tg.fillRect(0,0,FW,FH);
+  tg.globalCompositeOperation='destination-out'; tg.drawImage(spr,ox,oy,FW,FH);
+  tg.globalCompositeOperation='destination-in';
+  const fade=tg.createLinearGradient(0,FH*.72,0,FH*.94);
+  fade.addColorStop(0,'rgba(0,0,0,1)'); fade.addColorStop(1,'rgba(0,0,0,0)');
+  tg.fillStyle=fade; tg.fillRect(0,0,FW,FH);
+  g.save(); g.globalCompositeOperation='screen'; g.globalAlpha=alpha;
+  g.drawImage(tmp,x0,y0,FW,FH); g.restore(); };
+ pass(o.rimWarm||'rgba(255,196,108,.8)',-rx,-ry,.85);
+ pass(o.rimCool||'rgba(145,210,255,.65)',rx,ry,.68);
+}
 /* Baked figure: brightened sprite + 8-direction ink outline + soft halo
-   + warm/cool rim passes (or target glow), rendered once per variant.
+   + edge-clipped warm/cool rim passes (or target glow), rendered once per variant.
    Per frame a figure is a single drawImage. */
 const FIGCACHE={};
 function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young end
@@ -126,28 +147,34 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
  const FW=Math.round(FH*aspect);
  const c=document.createElement('canvas');c.width=FW+pad*2;c.height=FH+pad*2;
  const g=c.getContext('2d'),x0=pad,y0=pad,sil=silhouette(img);
- g.save();g.globalAlpha=.45;g.shadowColor='rgba(0,0,0,.9)';
- g.shadowBlur=44;g.shadowOffsetY=12;
- g.drawImage(sil,x0-FW*.045,y0-FH*.028+6,FW*1.09,FH*1.056);g.restore();
- g.save();g.globalAlpha=.75; // thinner, softer ink line: the figure sits in the light, not on a sticker
+ g.save();g.beginPath();g.rect(0,0,c.width,y0+FH+6);g.clip();
+ g.globalAlpha=.42;g.shadowColor='rgba(0,0,0,.9)';
+ g.shadowBlur=34;g.shadowOffsetY=10;
+ g.drawImage(sil,x0-FW*.035,y0-FH*.02+4,FW*1.07,FH*1.04);g.restore();
+ g.save();g.globalAlpha=.78; // crisp ink contour so the figure sits in the scene
  for(let i=0;i<8;i++){const a=i*Math.PI/4;
-  g.drawImage(sil,x0+Math.cos(a)*5,y0+Math.sin(a)*5,FW,FH);}
+  g.drawImage(sil,x0+Math.cos(a)*4.5,y0+Math.sin(a)*4.5,FW,FH);}
  g.restore();
  const spr=brightSprite(img);
  if(tintQ)g.filter=`hue-rotate(${tintQ}deg)`;
- if(o.dim){ // non-targets: darkened and drained at FULL alpha (not a faded ghost) — brightness .42, saturate .35
+ if(o.dim){ // non-targets: darkened and drained at FULL alpha (not a faded ghost)
   g.filter=(tintQ?`hue-rotate(${tintQ}deg) `:'')+'brightness(.42) saturate(.35)';
   g.drawImage(spr,x0,y0,FW,FH); }
- else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=84;
+ else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=72;
   g.drawImage(spr,x0,y0,FW,FH);g.drawImage(spr,x0,y0,FW,FH);}
- else{ // warm lantern rim on one edge, cool moonlight on the other:
-  // the second draw covers the first, leaving both rims peeking out
-  const dx=(o.rimDX||0)*2.6,dy=(o.rimDY||0)*2.6;
-  g.shadowBlur=16;
-  g.shadowColor=o.rimWarm||'rgba(255,186,92,.7)';
+ else{
+  // subtle tight outer edge kiss clipped well above boots, then crisp inner rim
+  const dx=clamp((o.rimDX||0)*.48,-3.5,3.5),dy=clamp((o.rimDY||0)*.48,-3.5,3.5);
+  g.save();g.beginPath();g.rect(0,0,c.width,y0+FH*.82);g.clip();
+  g.shadowBlur=7;g.shadowColor=o.rimWarm||'rgba(255,186,92,.55)';
   g.shadowOffsetX=dx;g.shadowOffsetY=dy;g.drawImage(spr,x0,y0,FW,FH);
-  g.shadowColor=o.rimCool||'rgba(140,205,255,.5)';
-  g.shadowOffsetX=-dx;g.shadowOffsetY=-dy;g.drawImage(spr,x0,y0,FW,FH); }
+  g.shadowColor=o.rimCool||'rgba(140,205,255,.42)';
+  g.shadowOffsetX=-dx;g.shadowOffsetY=-dy;g.drawImage(spr,x0,y0,FW,FH);
+  g.restore();
+  g.shadowBlur=0;g.shadowOffsetX=0;g.shadowOffsetY=0;
+  g.drawImage(spr,x0,y0,FW,FH);
+  g.filter='none';
+  bakeRim(g,spr,x0,y0,FW,FH,o); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
  if(keys.length>90)delete FIGCACHE[keys[0]];

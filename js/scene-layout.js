@@ -100,18 +100,21 @@ function setLayout(w,h){
 function layoutStage(w){
  const staging=L.stageBot-L.stageTop;
  if(!PORTRAIT){
-  FLOOR=EFLOOR=L.stageBot-28;
+  FLOOR=EFLOOR=L.stageBot-35;
   L.spacing=clamp((w-180)/8,62,160);
   L.gap=L.spacing*2; // a clear no-man's-land between the lines (was 1.55)
   L.sprite=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
  }else{
-  EFLOOR=L.stageTop+staging*.40;
-  FLOOR=L.stageBot-26;
+  EFLOOR=L.stageTop+staging*.385;
+  FLOOR=L.stageBot-34;
   // narrow enough that all four sprites AND their plates fit the width
   // with margin (412px phone: spacing ~84, edge plates end ~40px inside)
   L.spacing=clamp((w-112)/3.55,64,118);
   L.gap=FLOOR-EFLOOR;
-  L.sprite=clamp(Math.min(EFLOOR-L.stageTop-52,(FLOOR-EFLOOR)-88,L.spacing*2.12),104,252);
+  L.sprite=clamp(Math.min(EFLOOR-L.stageTop-54,(FLOOR-EFLOOR)-102,L.spacing*2.12),96,240);
+  const sh=$('.game-shell');
+  if(sh){ const bTop=EFLOOR+28,bBot=Math.max(bTop+12,FLOOR-L.sprite-68);
+   sh.style.setProperty('--banner-y',Math.round((bTop+bBot)/2)+'px'); }
  }
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;
@@ -131,7 +134,7 @@ function layoutCamera(w,wasPortrait,oldW){
  // camera always centres on the current staging band so nothing drifts
  // under the top bar or dock
  if(PORTRAIT)sc.focusYT=(L.stageTop+L.stageBot)/2;
- if(EXP&&EXP.combat)layoutCombat();
+ if(EXP&&EXP.combat){ layoutCombat(); if(wasPortrait!==PORTRAIT&&typeof updateHUD==='function')updateHUD(); }
 }
 /* One level ground line per side: every rank's feet and shadow sit on the
    same baseline; only horizontal position (and ≤3% scale) separates ranks. */

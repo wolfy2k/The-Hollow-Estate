@@ -20,17 +20,19 @@ function nextSkillOf(u){ const usable=usableSkills(u);
  if(!u.nextSkill||!usable.some(s=>s.n===u.nextSkill))u.nextSkill=pick(usable).n;
  return usable.find(s=>s.n===u.nextSkill); }
 function intentOf(u){
- if(u.stun)return{label:'★ stunned',col:'#ffe9a8',kind:'stun'};
+ if(u.stun)return{label:'★ stunned',short:'Stun',col:'#ffe9a8',kind:'stun'};
  const chosen=nextSkillOf(u);
- if(!chosen)return{label:'⇤ repositioning',col:'#bfe3ff',kind:'move'};
+ if(!chosen)return{label:'⇤ repositioning',short:'Move',col:'#bfe3ff',kind:'move'};
  const usable=[chosen];
  const has=f=>usable.some(f);
- if(has(sk=>(sk.to==='allE'||sk.to==='allA')&&sk.mult>0))return{label:'⚔ strikes all',col:'#ffab9e',kind:'aoe'};
- if(has(sk=>sk.stress>=12))return{label:'↯ dread',col:'#d8b8ff',kind:'stress'};
- if(has(sk=>sk.fx&&(sk.fx.bleed||sk.fx.blight)))return{label:'☣ blight/bleed',col:'#9fe86a',kind:'dot'};
- if(has(sk=>sk.mult>=1.05))return{label:'⚔ heavy blow',col:'#ff8a7a',kind:'heavy'};
- if(has(sk=>sk.stress))return{label:'↯ unnerving',col:'#d8b8ff',kind:'stress'};
- return{label:'⚔ attack',col:'#ffab9e',kind:'attack'}; }
+ if(has(sk=>(sk.to==='allE'||sk.to==='allA')&&sk.mult>0))return{label:'⚔ strikes all',short:'All',col:'#ffab9e',kind:'aoe'};
+ if(has(sk=>sk.stress>=12))return{label:'↯ dread',short:'Dread',col:'#d8b8ff',kind:'stress'};
+ if(has(sk=>sk.fx&&(sk.fx.bleed||sk.fx.blight))){
+  const s=chosen.fx&&chosen.fx.bleed&&!chosen.fx.blight?'Bleed':'Blight';
+  return{label:'☣ blight/bleed',short:s,col:'#9fe86a',kind:'dot'}; }
+ if(has(sk=>sk.mult>=1.05))return{label:'⚔ heavy blow',short:'Heavy',col:'#ff8a7a',kind:'heavy'};
+ if(has(sk=>sk.stress))return{label:'↯ unnerving',short:'Dread',col:'#d8b8ff',kind:'stress'};
+ return{label:'⚔ attack',short:'Attack',col:'#ffab9e',kind:'attack'}; }
 function skillsOf(u){ return u.side==='hero'?CLASSES[u.hero.cls].skills:ENEMIES[u.key].skills; }
 function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);

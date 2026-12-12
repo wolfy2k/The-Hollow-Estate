@@ -178,7 +178,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
  const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
- drawSprite(ctx,u.img,u.x+(u.recoil||0)+(isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0),y+celeb,h,{flip:u.side==='enemy'&&u.key==='hound',
+ drawSprite(ctx,u.img,u.x+(u.recoil||0)+(isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0),y+celeb,h,{
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:isTarget||threatened||(isHover&&!isActive),death,ringDouble:isActive&&!isTarget&&!threatened,
@@ -208,8 +208,11 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
  (s._plateQ=s._plateQ||[]).push(()=>{ if(u.plateA>.02){
   const label=(u.side==='hero'?u.name.split(' ')[0]:({servant:'Servant',ghoul:'Ghoul',hound:'Hound',widow:'Widow',doll:'Doll',revenant:'Revenant',leech:'Leech',steward:'Steward'}[u.key]||u.name))+(u.dd?'  ☠':'');
   const accent=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a':isActive?'#ffd76a':u.dd?'#ff5040':null;
+  const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
+  const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
+  const danger=lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null;
   const plate=drawPlate(ctx,{x:plateX,headY:plateHeadY,label,
-   labelCol:u.dd?'#ff7a6a':'#f3e5c0',unit:u,chips:statusChips(u),accent,
+   labelCol:u.dd?'#ff7a6a':lowHp?'#ff9b8a':null,unit:u,chips:statusChips(u),accent,danger,
    accentW:isActive?2.8:isTarget||threatened?2.2:1.8,alpha:u.plateA,
    reserve:true,pred,t,rm,dx:rm?0:Math.sin(t*70)*(u.flash||0)*3}); // plate shakes with its victim
   const marker=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a'

@@ -65,12 +65,15 @@ function finishHeroRows(survivors,success){
    if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
   if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
   h.virtue=null;
-  // summary row: bust, XP, a small stress bar with the change coloured, new quirks as chips
+  // summary row: bust, Resolve XP track, labeled stress bar with coloured delta, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
+  const maxLvl=h.level>=3,xpIn=maxLvl?4:(h.xp%4),xpPct=Math.round(xpIn/4*100);
   heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
-   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'</b>':''}</span></div>
-    <div class="sh-stress"><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'!</b>':''}</span></div>
+    <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
+    <div class="sh-xp"><span class="sh-lbl">★ Lv ${h.level}</span><div class="bar xpbar" role="img" aria-label="Resolve ${h.level}, ${maxLvl?'max level':xpIn+' of 4 XP to Resolve '+(h.level+1)}"><i style="width:${xpPct}%"></i></div>
+     <span class="sh-delta ${newLevel>st0.level?'gold':''}">${maxLvl?'MAX':`${xpIn}/4 XP`}${newLevel>st0.level?' ↑':''}</span></div>
     <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
  return {notes,heroRows};
 }

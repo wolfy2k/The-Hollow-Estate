@@ -42,17 +42,22 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
   if(u.side==='hero'){ if(!u.dd&&pr.hi>=u.hp)tag='DD'; }
   else if(pr.hi>=u.hp)tag=pr.lo>=u.hp?'KILL':'KILL?'; }
  ctx.strokeStyle=frac<=.25?'rgba(255,120,90,.8)':'rgba(232,207,148,.35)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y+.5,w-1,H-1);
- // numbers: font from the Text-size setting, shrunk only if the plate is too narrow
- const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||(w>=84?'Health':'HP');
+ // numbers: compact glyph prefix + crisp dark backing behind digits so hatches never obscure them
+ const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||'♥';
  let f=pm.fs; ctx.font=`700 ${f}px "Crimson Pro",serif`;
- const tw=ctx.measureText(hpTxt).width+ctx.measureText(lt).width+10;
+ const tw=ctx.measureText(hpTxt).width+ctx.measureText(lt).width+12;
  if(tw>w-2){ f=Math.max(8.5,f*(w-2)/tw); ctx.font=`700 ${f}px "Crimson Pro",serif`; }
- const ty=y+H/2+f*.34;
- ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle='#fff';ctx.textAlign='left';
+ const ty=y+H/2+f*.34,numW=ctx.measureText(hpTxt).width;
+ ctx.fillStyle='rgba(4,7,12,.72)';
+ ctx.fillRect(x+w/2-numW-6,y+1,numW+5,H-2);
+ ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.textAlign='left';
  if(tag){ const tgw=ctx.measureText(tag).width+6;
-  ctx.fillStyle='rgba(164,35,42,.96)';ctx.fillRect(x-w/2+1,y+1,tgw,H-2);ctx.fillStyle='#fff'; }
- if(tag)ctx.fillText(tag,x-w/2+4,ty); else{ctx.fillStyle='#ffd3cf';ctx.strokeText(lt,x-w/2+3,ty);ctx.fillText(lt,x-w/2+3,ty);ctx.fillStyle='#fff';} // label tinted like its bar, number stays white
- ctx.textAlign='right';
+  ctx.fillStyle='rgba(164,35,42,.96)';ctx.fillRect(x-w/2+1,y+1,tgw,H-2);
+  ctx.fillStyle='#fff';ctx.fillText(tag,x-w/2+4,ty); }
+ else{ const lw=ctx.measureText(lt).width;
+  ctx.fillStyle='rgba(4,7,12,.58)';ctx.fillRect(x-w/2+1,y+1,lw+5,H-2);
+  ctx.fillStyle='#ffb8b2';ctx.strokeText(lt,x-w/2+3,ty);ctx.fillText(lt,x-w/2+3,ty); }
+ ctx.textAlign='right';ctx.fillStyle='#fff';
  ctx.strokeText(hpTxt,x+w/2-3,ty);ctx.fillText(hpTxt,x+w/2-3,ty);
  if(u.side!=='hero')return H;
  return drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f);
@@ -61,21 +66,24 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
 function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  const sf=clamp((u.dispStress!=null?u.dispStress:u.hero.stress)/200,0,1),y2=y+H+3,SH=pm.stH;
  ctx.fillStyle='rgba(0,0,0,.85)'; ctx.fillRect(x-w/2,y2,w,SH);
- ctx.fillStyle='rgba(58,66,92,.78)'; ctx.fillRect(bx,y2+1,bw,SH-2); // a visible empty track, so 20/200 reads as "a little"
+ ctx.fillStyle='rgba(58,66,92,.78)'; ctx.fillRect(bx,y2+1,bw,SH-2);
  ctx.fillStyle=u.hero.stress>=150?'#ff4030':u.hero.stress>=100?'#ff8a3a':u.hero.stress>=60?'#ffd76a':'#9db8ff';
  ctx.fillRect(bx,y2+1,bw*sf,SH-2);
  ctx.save();ctx.beginPath();ctx.rect(bx,y2+1,bw*sf,SH-2);ctx.clip();
- ctx.strokeStyle='rgba(10,14,20,.55)';ctx.lineWidth=1.6;ctx.beginPath();
- for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore(); // hatched: stress ≠ HP
- // resolve-test tick at 100/200
- ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
- // same layout as the HP row: a word on the left, "value/200" on the right, both at the HP font size
- const stNum=Math.round(u.hero.stress)+'/200',stLbl=w>=84?'Stress':'Str.'; let f2=f;
+ ctx.strokeStyle='rgba(10,14,20,.52)';ctx.lineWidth=1.5;ctx.beginPath();
+ for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore();
+ // resolve-test tick at 100/200 (drawn before text backing so it never cuts across digits)
+ ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
+ const stNum=Math.round(u.hero.stress)+'/200',stLbl='↯'; let f2=f;
  ctx.font=`700 ${f2}px "Crimson Pro",serif`;
- const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+10; if(sw2>w-2){ f2=Math.max(8.5,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
- ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.8)';
- const sty=y2+SH/2+f2*.34;
- ctx.textAlign='left';ctx.fillStyle='#c9d6ff';
+ const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+12;
+ if(sw2>w-2){ f2=Math.max(8.5,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
+ const sty=y2+SH/2+f2*.34,numW=ctx.measureText(stNum).width,lblW=ctx.measureText(stLbl).width;
+ ctx.fillStyle='rgba(4,7,12,.76)';
+ ctx.fillRect(x-w/2+1,y2+1,lblW+5,SH-2);
+ ctx.fillRect(x+w/2-numW-6,y2+1,numW+5,SH-2);
+ ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.92)';
+ ctx.textAlign='left';ctx.fillStyle=u.hero.stress>=100?'#ffd08a':'#c9d6ff';
  ctx.strokeText(stLbl,x-w/2+3,sty);ctx.fillText(stLbl,x-w/2+3,sty);
  ctx.textAlign='right';ctx.fillStyle='#fff';
  ctx.strokeText(stNum,x+w/2-3,sty);ctx.fillText(stNum,x+w/2-3,sty);
@@ -100,7 +108,8 @@ function intentCached(u,C){ if(C.phase==='anim')return u._intent||null;
    then "+n". */
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
-  const it=intentCached(u,C); if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true]); }
+  const it=intentCached(u,C);
+  if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true,it.short||'']); }
  if(u.dd)chips.push(['☠ DD','#ff5040']);
  if(u.dots&&u.dots.bleed)chips.push(['●'+u.dots.bleed.rounds,'#ff6a5c']);
  if(u.dots&&u.dots.blight)chips.push(['☣'+u.dots.blight.rounds,'#9fe86a']);
@@ -131,30 +140,41 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  // a plate never leaves the screen, even for an edge-rank figure
  const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0);
  ctx.save(); ctx.globalAlpha*=o.alpha!=null?o.alpha:1;
- ctx.fillStyle='rgba(4,7,12,.80)';
+ const u=o.unit,lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
+ const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
+ const danger=o.danger||(lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null);
+ const pulse=o.rm?.92:.58+.38*Math.abs(Math.sin((o.t||0)*3.8));
+ const dCol=danger==='hp'?`rgba(255,74,58,${pulse})`:danger==='panic'?`rgba(255,120,64,${pulse})`:danger==='stress'?`rgba(210,136,255,${pulse})`:null;
+ ctx.fillStyle=danger==='hp'?'rgba(28,6,9,.88)':danger==='panic'?'rgba(26,11,8,.86)':danger==='stress'?'rgba(18,10,26,.86)':'rgba(4,7,12,.82)';
  ctx.beginPath();ctx.roundRect(px-w/2,top,w,hgt,6);ctx.fill();
- ctx.strokeStyle=o.accent||'rgba(201,164,92,.38)';ctx.lineWidth=o.accentW||(o.accent?1.8:1);ctx.stroke();
- ctx.textAlign='center';ctx.fillStyle=o.labelCol||'#f3e5c0';
+ ctx.strokeStyle=o.accent||dCol||'rgba(201,164,92,.38)';
+ ctx.lineWidth=o.accentW||(o.accent||dCol?2:1);ctx.stroke();
+ if(o.accent&&dCol){ ctx.strokeStyle=dCol;ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,4.5);ctx.stroke(); }
+ ctx.textAlign='center';ctx.fillStyle=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
  ctx.fillText(o.label,px,top+4+ns*.92);
  drawBars(ctx,o.unit,px,top+4+ns+3,w-10,o);
  if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+ns+3+barsH+3,CH=pm.chipH;
-  // chip widths measured from their glyphs (●12 is wider than ★), and
-  // the row shrinks as one if it would outgrow the plate
+  // expand intent chip with concise 1-word label when plate width permits
   ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
-  let widths=o.chips.map(([glyph])=>Math.max(CH+4,ctx.measureText(glyph).width+8));
-  let total=widths.reduce((a,b)=>a+b,0)+(o.chips.length-1)*gap;
+  const labels=o.chips.map(([glyph,,intent,short])=>{
+   if(!intent||!short||w<84)return glyph;
+   return `${glyph} ${short}`; });
+  const measure=lbls=>lbls.map(txt=>Math.max(CH+4,ctx.measureText(txt).width+8));
+  let widths=measure(labels),total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap;
+  if(total>w-8&&o.chips[0]&&o.chips[0][2]&&o.chips[0][3]&&o.chips.length>1){
+   labels[0]=o.chips[0][0]; widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   if(total>w-8){ cfs=Math.max(8.5,cfs*(w-8)/total);
    ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
-   widths=o.chips.map(([glyph])=>Math.max(CH,ctx.measureText(glyph).width+7));
-   total=widths.reduce((a,b)=>a+b,0)+(o.chips.length-1)*gap; }
+   widths=labels.map(txt=>Math.max(CH,ctx.measureText(txt).width+7));
+   total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   let cx=px-total/2;
-  o.chips.forEach(([glyph,col,intent],i)=>{ const cw=widths[i];
-   // the intent chip is FILLED with its colour; status chips stay outlined
-   ctx.fillStyle=intent?'rgba(30,12,12,.92)':'rgba(255,255,255,.07)';
+  o.chips.forEach(([,col,intent],i)=>{ const cw=widths[i],txt=labels[i];
+   ctx.fillStyle=intent?'rgba(30,12,12,.94)':'rgba(255,255,255,.07)';
    ctx.beginPath();ctx.roundRect(cx,cy2,cw,CH,4);ctx.fill();
-   if(intent){ ctx.save();ctx.globalAlpha*=.3;ctx.fillStyle=col;ctx.fill();ctx.restore(); }
+   if(intent){ ctx.save();ctx.globalAlpha*=.32;ctx.fillStyle=col;ctx.fill();ctx.restore(); }
    ctx.strokeStyle=col;ctx.lineWidth=intent?1.6:1;ctx.stroke();
-   ctx.fillStyle=intent?'#fff':col;ctx.fillText(glyph,cx+cw/2,cy2+CH/2+cfs*.34);
+   ctx.fillStyle=intent?'#fff':col;ctx.fillText(txt,cx+cw/2,cy2+CH/2+cfs*.34);
    cx+=cw+gap; }); }
  ctx.restore();
  const rect={top,w,x:px,bot:top+hgt};

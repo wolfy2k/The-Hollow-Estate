@@ -54,23 +54,28 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  else if(UI.hubTab==='upgrades')body=hubUpgrades();
  else if(UI.hubTab==='relief')body=hubRelief();
  else if(UI.hubTab==='graveyard')body=hubGraveyard();
- const stressed=G.roster.filter(h=>h.stress>=70).length;
+ const stressed=G.roster.filter(h=>!h.resting&&(h.stress>=70||h.affliction)).length;
+ const upAvail=UPGRADES.filter(u=>G.upgrades[u.id]<3&&canAfford(u.cost(G.upgrades[u.id]))).length;
+ const tabBadge={coach:G.coach.length?{n:G.coach.length}:null,
+  upgrades:upAvail?{n:upAvail}:null,
+  relief:stressed?{n:stressed,warn:true}:null,
+  graveyard:G.graveyard.length?{n:G.graveyard.length,muted:true}:null};
  const places=[
-  {img:'place-coach',n:'Stagecoach',x:11,y:64,act:'hubTab',a1:'coach',tab:'coach',sub:G.coach.length?G.coach.length+' arrivals':''},
-  {img:'place-tavern',n:'Tavern',x:20.5,y:50,act:'hubTab',a1:'relief',a2:'Tavern',tab:'relief',sub:stressed?stressed+' near breaking':''},
-  {img:'place-abbey',n:'Abbey',x:29,y:46,act:'hubTab',a1:'relief',a2:'Abbey',tab:'relief'},
-  {img:'place-sanitarium',n:'Sanitarium',x:41,y:54,act:'hubTab',a1:'relief',a2:'Sanitarium',tab:'relief',sub:G.roster.some(h=>h.affliction)?'affliction!':''},
-  {img:'place-smith',n:'Blacksmith',x:49.5,y:68,act:'hubTab',a1:'upgrades',a2:'Blacksmith',tab:'upgrades'},
-  {img:'place-guild',n:'Guild Hall',x:58,y:52,act:'hubTab',a1:'upgrades',a2:'Guild Hall',tab:'upgrades'},
-  {img:'place-shop',n:'Provisions',x:67,y:62,act:'gotoEmbark'},
-  {img:'place-graveyard',n:'Graveyard',x:79,y:70,act:'hubTab',a1:'graveyard',tab:'graveyard',sub:G.graveyard.length?G.graveyard.length+' fallen':''},
-  {img:'place-gate',n:'Manor Gate',x:91,y:54,act:'gotoEmbark',sub:'Embark'}];
+  {img:'place-coach',n:'Stagecoach',x:10,y:66,act:'hubTab',a1:'coach',tab:'coach',sub:G.coach.length?G.coach.length+' arrivals':''},
+  {img:'place-tavern',n:'Tavern',x:20,y:44,act:'hubTab',a1:'relief',a2:'Tavern',tab:'relief',sub:stressed?stressed+' strained':''},
+  {img:'place-abbey',n:'Abbey',x:30,y:34,act:'hubTab',a1:'relief',a2:'Abbey',tab:'relief'},
+  {img:'place-sanitarium',n:'Sanitarium',x:40,y:50,act:'hubTab',a1:'relief',a2:'Sanitarium',tab:'relief',sub:G.roster.some(h=>h.affliction)?'affliction!':''},
+  {img:'place-smith',n:'Blacksmith',x:49,y:72,act:'hubTab',a1:'upgrades',a2:'Blacksmith',tab:'upgrades'},
+  {img:'place-guild',n:'Guild Hall',x:58,y:42,act:'hubTab',a1:'upgrades',a2:'Guild Hall',tab:'upgrades',sub:upAvail?upAvail+' ready':''},
+  {img:'place-shop',n:'Provisions',x:68,y:60,act:'gotoEmbark'},
+  {img:'place-graveyard',n:'Graveyard',x:79,y:72,act:'hubTab',a1:'graveyard',tab:'graveyard',sub:G.graveyard.length?G.graveyard.length+' fallen':''},
+  {img:'place-gate',n:'Manor Gate',x:90,y:48,act:'gotoEmbark',sub:'Embark'}];
  const full=UI.hubTab==='estate';
  // compact strip: the active place's label only, scene panned to it
  const act=places.find(p=>p.n===UI.place)||places.find(p=>p.tab===UI.hubTab)||places.find(p=>p.n==='Guild Hall');
  const sceneHTML=full?`<div class="hub-scene"><div class="shade"></div><span class="smoke" style="left:16%;top:26%"></span><span class="smoke s2" style="left:47%;top:20%"></span><span class="smoke s3" style="left:74%;top:28%"></span><div class="place-layer">
-   ${places.map(p=>`<button class="place-spot ${p.tab&&UI.hubTab===p.tab?'active':''}" style="left:${p.x}%;top:${p.y}%"
-     data-act="${p.act}"${p.a1?` data-a1="${p.a1}"`:''}${p.a2?` data-a2="${p.a2}"`:''} aria-label="${p.n}"><img src="assets/${p.img}.webp" alt="">
+   ${places.map(p=>`<button class="place-spot ${p.tab&&UI.hubTab===p.tab?'active':''} ${p.sub?'has-sub':''}" style="left:${p.x}%;top:${p.y}%"
+     data-act="${p.act}"${p.a1?` data-a1="${p.a1}"`:''}${p.a2?` data-a2="${p.a2}"`:''} aria-label="${p.n}${p.sub?', '+p.sub:''}"><span class="pl-pin"><img src="assets/${p.img}.webp" alt=""></span>
      <span class="pl-label">${p.n}</span>${p.sub?`<span class="pl-sub">${p.sub}</span>`:''}</button>`).join('')}
   </div></div>`
   :`<div class="hub-strip" aria-hidden="true" style="background-position:${act.x}% 50%"><div class="shade"></div><span class="pl-label">${act.n}</span></div>`;
@@ -84,7 +89,8 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
     <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b>${G.bossUnlocked?'':' · Steward unlocks at 3'}</span>
    </div></div>
   ${sceneHTML}
-  <div class="tabs" role="navigation" aria-label="Village">${tabs.map(([id,n])=>`<button class="${UI.hubTab===id?'sel':''}" ${UI.hubTab===id?'aria-current="page"':''} data-act="hubTab" data-a1="${id}">${n}</button>`).join('')}</div>
+  <div class="tabs" role="navigation" aria-label="Village">${tabs.map(([id,n])=>{const b=tabBadge[id];
+   return `<button class="${UI.hubTab===id?'sel':''}" ${UI.hubTab===id?'aria-current="page"':''} data-act="hubTab" data-a1="${id}">${n}${b?` <span class="tab-badge${b.warn?' warn':b.muted?' muted':''}">${b.n}</span>`:''}</button>`;}).join('')}</div>
   ${body}
   <div class="row" style="margin-top:26px"><span class="spacer"></span>
    <button class="quiet" data-act="resetCampaign">Abandon Campaign</button></div>

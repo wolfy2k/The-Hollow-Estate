@@ -97,7 +97,7 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   doorOpening(ctx,arch,x,y,w,DF,hover);
   doorLeaves(ctx,arch,t,d,x,y,w,h,DF,hover);
   doorWallGrade(ctx,arch,x,y,w,h,DF);
-  doorSill(ctx,x,w,DF);
+  doorSill(ctx,x,w,DF,hover,fresh,gp);
   doorWinter(ctx,d,x,y,w,h,DF);
   doorPlaque(ctx,r,known,x,y,w,hover,rec);
   if(hover&&rec<.5){ctx.fillStyle='#ffd76a';ctx.font='900 20px Cinzel,serif';
@@ -115,14 +115,25 @@ function doorHalo(ctx,x,y,w,h,hover,fresh,gp){
   dg.addColorStop(0,`rgba(255,186,96,${hover?.30:fresh?.13+.08*gp:.10})`);dg.addColorStop(1,'rgba(255,170,80,0)');
   ctx.fillStyle=dg;ctx.beginPath();ctx.arc(x,y+h*.45,Math.max(w,h)*.62,0,6.283);ctx.fill();ctx.restore();
 }
-/* Stone surround: fill and outline (gold when new, bright when hovered). */
+/* Stone surround: recessed wall shadow, stone bevel fill and outline. */
 function doorSurround(ctx,arch,x,y,w,DF,hover,fresh,gp){
+  // recessed ambient shadow integrating the frame into the painted wall
+  ctx.save();
+  arch(w/2+10,y-10);
+  ctx.fillStyle='rgba(2,4,8,.42)';ctx.fill();
+  arch(w/2+7,y-7);
+  ctx.fillStyle='rgba(2,4,8,.52)';ctx.fill();
+  ctx.restore();
   arch(w/2+4,y-5);
-  const sg=ctx.createLinearGradient(x-w/2,0,x+w/2,0);
-  sg.addColorStop(0,'#2b3648');sg.addColorStop(.5,'#46536b');sg.addColorStop(1,'#232d3e');
+  const sg=ctx.createLinearGradient(x-w/2-4,0,x+w/2+4,0);
+  sg.addColorStop(0,'#202836');sg.addColorStop(.28,'#3a465c');
+  sg.addColorStop(.55,'#48566e');sg.addColorStop(.82,'#2c3648');sg.addColorStop(1,'#1a2230');
   ctx.fillStyle=sg;ctx.fill();
-  ctx.strokeStyle=hover?'#ffd76a':fresh?`rgba(232,196,110,${.42+.3*gp})`:'rgba(14,10,6,.9)';
-  ctx.lineWidth=hover?3.5:2.4;ctx.stroke();
+  ctx.strokeStyle=hover?'#ffd76a':fresh?`rgba(232,196,110,${.45+.28*gp})`:'rgba(10,12,16,.92)';
+  ctx.lineWidth=hover?3.2:2.2;ctx.stroke();
+  // inner recessed arch chamfer shadow
+  arch(w/2+1,y-1);
+  ctx.strokeStyle='rgba(4,6,10,.72)';ctx.lineWidth=2.5;ctx.stroke();
 }
 /* Carved stone: voussoir seams, mortar courses and the keystone. */
 function doorCarving(ctx,d,x,y,w,DF){
@@ -186,10 +197,20 @@ function doorLeaves(ctx,arch,t,d,x,y,w,h,DF,hover){
    ctx.strokeStyle=hover?'#d9b36a':'#7d7a6e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(rx,ry+5.5,5,0,6.283);ctx.stroke();
    ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(rx-1.2,ry-1.2,1.2,0,6.283);ctx.fill(); };
   leaf(-1); leaf(1);
-  ctx.fillStyle=`rgba(255,190,90,${.5+.06*Math.sin(t*1.9+d.id)})`;
-  ctx.fillRect(x-2.5,y+26,5,h-30);
+  // recessed jamb and lintel shadow cast by the stone frame onto the timber
+  const topSh=ctx.createLinearGradient(0,y,0,y+26);
+  topSh.addColorStop(0,'rgba(2,4,8,.72)');topSh.addColorStop(1,'rgba(2,4,8,0)');
+  ctx.fillStyle=topSh;ctx.fillRect(x-w/2,y,w,26);
+  const sideL=ctx.createLinearGradient(x-w/2,0,x-w/2+11,0);
+  sideL.addColorStop(0,'rgba(2,4,8,.58)');sideL.addColorStop(1,'rgba(2,4,8,0)');
+  ctx.fillStyle=sideL;ctx.fillRect(x-w/2,y,11,h);
+  const sideR=ctx.createLinearGradient(x+w/2,0,x+w/2-11,0);
+  sideR.addColorStop(0,'rgba(2,4,8,.58)');sideR.addColorStop(1,'rgba(2,4,8,0)');
+  ctx.fillStyle=sideR;ctx.fillRect(x+w/2-11,y,11,h);
+  ctx.fillStyle=`rgba(255,190,90,${.54+.07*Math.sin(t*1.9+d.id)})`;
+  ctx.fillRect(x-2.2,y+24,4.4,h-26);
   const spill=ctx.createRadialGradient(x,DF,4,x,DF,w*.9);
-  spill.addColorStop(0,`rgba(255,180,80,${hover?.30:.16})`);spill.addColorStop(1,'rgba(255,160,60,0)');
+  spill.addColorStop(0,`rgba(255,180,80,${hover?.34:.18})`);spill.addColorStop(1,'rgba(255,160,60,0)');
   ctx.fillStyle=spill;ctx.fillRect(x-w,y,w*2,h);
   ctx.restore();
 }
@@ -211,11 +232,33 @@ function doorWallGrade(ctx,arch,x,y,w,h,DF){
   ctx.fillStyle=el;ctx.fillRect(ex,y-5,ew,h+5);
   ctx.restore();
 }
-/* Threshold step. */
-function doorSill(ctx,x,w,DF){
-  // threshold step, kept inside the frame gap so sills stay separate
-  ctx.fillStyle='#39465a';ctx.fillRect(x-w/2-4,DF,w+8,9);
-  ctx.fillStyle='rgba(220,238,250,.55)';ctx.fillRect(x-w/2-4,DF,w+8,3);
+/* Weathered stone threshold step with grounded floor shadow and warm floor light spill. */
+function doorSill(ctx,x,w,DF,hover,fresh,gp){
+  const sx=x-w/2-5,sw=w+10;
+  // grounded contact shadow under the threshold step
+  ctx.save();
+  ctx.fillStyle='rgba(2,4,8,.68)';
+  ctx.beginPath();ctx.ellipse(x,DF+10,sw*.56,5.5,0,0,6.283);ctx.fill();
+  // carved weathered stone step (muted slate, not bright flat cyan)
+  const sg=ctx.createLinearGradient(sx,DF,sx,DF+9);
+  sg.addColorStop(0,'#465264');sg.addColorStop(.32,'#2c3544');sg.addColorStop(1,'#141922');
+  ctx.fillStyle=sg;ctx.fillRect(sx,DF,sw,9);
+  ctx.strokeStyle='rgba(6,8,12,.88)';ctx.lineWidth=1.4;ctx.strokeRect(sx+.5,DF+.5,sw-1,8);
+  // subtle snow dusting only at corners + hairline stone bevel
+  ctx.fillStyle='rgba(195,214,232,.22)';ctx.fillRect(sx+2,DF+1,sw-4,1.6);
+  ctx.fillStyle='rgba(215,232,248,.26)';
+  ctx.beginPath();ctx.ellipse(sx+11,DF+1.5,9,1.8,0,0,6.283);
+  ctx.ellipse(sx+sw-11,DF+1.5,9,1.8,0,0,6.283);ctx.fill();
+  // warm perspective floor light-spill pool from the ajar crack
+  ctx.globalCompositeOperation='screen';
+  const sa=hover?.34:fresh?.18+.06*(gp||.5):.14;
+  ctx.translate(x,DF+13);ctx.scale(1,.28);
+  const fl=ctx.createRadialGradient(0,0,3,0,0,w*.68);
+  fl.addColorStop(0,`rgba(255,196,108,${sa})`);
+  fl.addColorStop(.5,`rgba(255,168,72,${sa*.45})`);
+  fl.addColorStop(1,'rgba(255,150,50,0)');
+  ctx.fillStyle=fl;ctx.beginPath();ctx.arc(0,0,w*.68,0,6.283);ctx.fill();
+  ctx.restore();
 }
 /* Winter on the door: snow on the arch crown and rime creeping up from the sill. */
 function doorWinter(ctx,d,x,y,w,h,DF){

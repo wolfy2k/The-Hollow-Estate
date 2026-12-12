@@ -141,22 +141,26 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat;
  // with a chevron pointing toward the opposing line
  const targeting=C.phase==='player'&&C.selSkill!=null;
  const tgts=targeting?validTargets(activeUnit(),curSkill()):[];
- const badge=(u,i,hero)=>{ const x=u.homeX,y=Math.min(L.stageBot-12,u.homeY+19);
+ const badge=(u,i,hero)=>{ const x=u.homeX,y=Math.min(L.stageBot-11,u.homeY+24);
   const front=i===0, col=hero?'232,207,148':'255,150,130';
   const isT=tgts.includes(u),isA=C.activeUid===u.uid;
   if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';
-   ctx.lineWidth=2; if(isT)ctx.setLineDash([5,4]);
-   ctx.beginPath();ctx.arc(x,y,13,0,6.283);ctx.stroke();ctx.restore(); }
+   ctx.lineWidth=2; if(isT)ctx.setLineDash([4,3]);
+   ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
-  ctx.fillStyle=front?`rgba(${col},.92)`:`rgba(10,14,20,.78)`;
-  const d=front?14:12; ctx.fillRect(-d/2,-d/2,d,d);
-  ctx.strokeStyle=`rgba(${col},${front?1:.65})`;ctx.lineWidth=1.4;ctx.strokeRect(-d/2,-d/2,d,d);
+  const d=front?13.5:11.5;
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(-d/2-1.5,-d/2-1.5,d+3,d+3);
+  ctx.fillStyle=front?`rgba(${col},.96)`:'rgba(10,14,20,.9)';
+  ctx.fillRect(-d/2,-d/2,d,d);
+  ctx.strokeStyle=`rgba(${col},${front?1:.78})`;ctx.lineWidth=1.5;ctx.strokeRect(-d/2,-d/2,d,d);
   ctx.restore();
   ctx.font='900 12.5px Cinzel,serif';ctx.textAlign='center';
-  ctx.fillStyle=front?'#1a1206':'#f3e5c0';ctx.fillText(String(i+1),x,y+4.3);
-  ctx.font='700 10px Cinzel,serif';ctx.fillStyle=`rgba(${col},.75)`;
+  if(!front){ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(String(i+1),x,y+4.3);}
+  ctx.fillStyle=front?'#140d04':'#fff4d6';ctx.fillText(String(i+1),x,y+4.3);
+  ctx.font='900 10.5px Cinzel,serif';ctx.fillStyle=`rgba(${col},.92)`;
   const dir=PORTRAIT?(hero?'▲':'▼'):(hero?'▶':'◀');
-  if(front)ctx.fillText(dir,x+17,y+3.5); };
+  const cx=PORTRAIT?x+17:(hero?x+17:x-17);
+  if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);} };
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));
  // draw back ranks first

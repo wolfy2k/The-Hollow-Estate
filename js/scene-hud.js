@@ -108,9 +108,10 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    /* two groups with a hairline between: movement/turn, then provisions as the
       embark icon + a count (aria-label carries the name); Flee closes its group */
    const pv=(k,lbl,tip)=>{ const n=EXP.prov[k]; return `<button class="prov-ic" data-act="combatProv" data-a1="${k}" title="${tip} (free, once per turn)" aria-label="${lbl}, ${n} left" ${n<=0||C.provUsed?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg><span class="cnt">${n}</span></button>`; };
+   const backBtn=`<button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)" ${rankOf(u)>=C.heroes.length-1?'disabled':''}>${PORTRAIT?'Back ▶':'◀ Back'}</button>`;
+   const fwdBtn=`<button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)" ${rankOf(u)===0?'disabled':''}>${PORTRAIT?'◀ Fwd':'Fwd ▶'}</button>`;
    bar.innerHTML=`<div class="ab-group ab-move">
-    <button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)" ${rankOf(u)===0?'disabled':''}>◀ Fwd</button>
-    <button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)" ${rankOf(u)>=C.heroes.length-1?'disabled':''}>Back ▶</button>
+    ${PORTRAIT?fwdBtn+backBtn:backBtn+fwdBtn}
     <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
     <button class="flee" data-act="fleeCombat" title="Try to flee the fight">Flee</button></div>
    <span class="ab-div" role="separator"></span>
@@ -140,8 +141,34 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
       <button class="prov-btn ${rested&&!noFood?'soft':''}" data-act="eatFood" ${noFood?'disabled':''} title="${noFood?'Needs 4 food':rested?'Everyone is rested — a meal would be wasted':'Heal a little and steady nerves'}">Eat · −4 food<span class="sub">${noFood?'need 4 food':rested?'party rested · '+EXP.prov.food+' food':EXP.prov.food+' food'}</span></button>`;
  }
  bar.innerHTML=h; syncMid(); }
-function pips(ranks,total=4){ let s=''; for(let i=1;i<=total;i++)
- s+=ranks.includes(i)?'●':`<span class="off">○</span>`; return s; }
+function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
+ for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;
+  const on=ranks.includes(i),cur=i===activeRank;
+  if(on)s+=cur?'<span class="pip-cur">●</span>':'●';
+  else s+=`<span class="off${cur?' pip-cur':''}">○</span>`; }
+ return s; }
+/* Derive compact stat/effect tags and role accent from a skill definition. */
+function skillCardMeta(u,sk){ const fx=sk.fx||{},ast=unitStats(u),tags=[];
+ const isSup=sk.to==='ally'||sk.to==='self'||sk.to==='allA';
+ if(sk.mult>0){ const m=sk.mult*(1+ast.dmgPct/100);
+  const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
+  tags.push((sk.to==='allE'?'All ':'')+`${lo}–${hi}`); }
+ if(fx.heal)tags.push(`Heal ${fx.heal[0]}–${fx.heal[1]}`);
+ if(fx.stressHeal)tags.push(`${sk.to==='allA'?'Party ':''}−${fx.stressHeal} Str`);
+ if(fx.stun)tags.push(`Stun ${fx.stun}%`);
+ if(fx.mark)tags.push('Mark');
+ if(fx.pull)tags.push(`Pull ${fx.pull}`);
+ if(fx.push)tags.push(`Push ${fx.push}`);
+ if(fx.bleed)tags.push('Bleed');
+ if(fx.blight)tags.push('Blight');
+ if(fx.buff){ const ks=Object.keys(fx.buff).map(k=>k.toUpperCase()).slice(0,2).join('/');
+  tags.push(`+${ks}`); }
+ if(fx.debuff){ const ks=Object.keys(fx.debuff).map(k=>k.toUpperCase()).slice(0,2).join('/');
+  tags.push(`−${ks}`); }
+ if(fx.moveSelf)tags.push(fx.moveSelf<0?`Fwd ${-fx.moveSelf}`:`Back ${fx.moveSelf}`);
+ const isCtl=!isSup&&!!(fx.stun||fx.mark||fx.pull||fx.push||fx.debuff||!(sk.mult>0));
+ const role=isSup?'sup':isCtl?'ctl':'atk';
+ return {role,tags:tags.slice(0,2).join(' · ')}; }
 function skillDisabledReason(u,skill){ const rank=rankOf(u)+1;
  if(!skill.from.includes(rank))return `${u.name} is in rank ${rank}; ${skill.n} needs rank ${skill.from.join(' or ')}. Move or pick another skill.`;
  if(!validTargets(u,skill).length)return `No valid target in rank ${Array.isArray(skill.to)?skill.to.join('/'):skill.to} right now.`;
@@ -152,37 +179,35 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  C.hoverSkill=null; // the bar is rebuilt below; hover is re-read from the pointer
  if(C.phase!=='player'||!u||u.side!=='hero'){
   bar.onpointerover=bar.onpointerleave=null;
-  // one compact status row; the rows above collapse and the painted
-  // foreground shows instead of a tall empty box (floor anchored in
-  // setLayout, so it does not move)
-  /* status headline in the acting side's intent colour (the enemy's cached
-     intent — never intentOf here, see intentCached), last log line below */
   const it=u&&u.side==='enemy'&&!u.stun?u._intent:null;
   const head=u?esc(u.name)+(it?' — '+esc(it.label):' acts…'):'The manor stirs…';
   const hc=it?it.col:u&&u.side==='enemy'?'#ffab9e':'#ffe9b8';
   bar.innerHTML=`<div class="turn-status" title="Tap to hurry"><span class="ts-head" style="color:${hc}">${head}</span><span class="ts-log">${scene().lastAction||''}</span></div>`;
   return; }
  const sl=bar.dataset.u===u.uid?bar.scrollLeft:0; bar.dataset.u=u.uid;
+ const myRank=rankOf(u)+1,revFrom=!PORTRAIT;
  bar.innerHTML=skillsOf(u).map((sk,i)=>{ const reason=skillDisabledReason(u,sk);
+  const meta=skillCardMeta(u,sk);
   const toPips=Array.isArray(sk.to)?pips(sk.to):(sk.to==='self'?'SELF':sk.to==='ally'?'ALLY':sk.to==='allE'?'ALL':'PARTY');
-  return `<button class="skill-card ${C.selSkill===i?'sel':''} ${reason?'dis':''}" data-act="selectSkill" data-a1="${i}"
+  return `<button class="skill-card role-${meta.role} ${C.selSkill===i?'sel':''} ${reason?'dis':''}" data-act="selectSkill" data-a1="${i}"
     title="${esc(sk.desc||sk.n)}${reason?' — '+esc(reason):''}">
    <span class="sk-key">${i+1}</span>
    <span class="sk-name">${sk.n}</span>
-   <span class="sk-pips">${pips(sk.from)} › ${toPips}${reason?' ⚠':''}</span>
+   <span class="sk-tags">${meta.tags}</span>
+   <span class="sk-pips">${pips(sk.from,4,revFrom,myRank)} › ${toPips}${reason?' ⚠':''}</span>
   </button>`;}).join('');
- /* portrait: the bar scrolls sideways — keep the scroll position across the
-    rebuild and bring the selected card into view */
  bar.scrollLeft=sl;
  const sel=bar.querySelector('.sel');
  if(sel&&bar.scrollWidth>bar.clientWidth+2){ const l=sel.offsetLeft-bar.offsetLeft,r=l+sel.offsetWidth;
   if(l<bar.scrollLeft+4||r>bar.scrollLeft+bar.clientWidth-4)
    bar.scrollTo({left:clamp(l-(bar.clientWidth-sel.offsetWidth)/2,0,bar.scrollWidth),behavior:reducedMotion()?'auto':'smooth'}); }
- /* hover preview (mouse only): the valid targets of the card under the
-    pointer ring at low alpha before the skill is picked; cleared on leave */
+ /* hover preview (mouse only): highlight valid targets and show a lightweight summary in #preview */
  bar.onpointerover=e=>{ const C2=EXP&&EXP.combat; if(!C2||e.pointerType!=='mouse')return;
-  const b=e.target.closest&&e.target.closest('.skill-card:not(.dis)'); C2.hoverSkill=b?+b.dataset.a1:null; };
- bar.onpointerleave=()=>{ if(EXP&&EXP.combat)EXP.combat.hoverSkill=null; }; }
+  const b=e.target.closest&&e.target.closest('.skill-card:not(.dis)');
+  const next=b?+b.dataset.a1:null;
+  if(C2.hoverSkill!==next){ C2.hoverSkill=next; if(C2.selSkill==null)renderPreview(); } };
+ bar.onpointerleave=()=>{ const C2=EXP&&EXP.combat; if(!C2||C2.hoverSkill==null)return;
+  C2.hoverSkill=null; if(C2.selSkill==null)renderPreview(); }; }
 function fxText(sk,t){ const fx=sk.fx||{},parts=[];
  const tst=t?unitStats(t):null;
  if(fx.bleed)parts.push(`${clamp(fx.bleed[2]-(tst?tst.bleedRes:30)+30,0,100)}% bleed ${fx.bleed[0]}×${fx.bleed[1]}`);
@@ -218,7 +243,17 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
    <span class="pv-line">Keep <b>${loot}</b> · objective ${EXP.objectiveDone?'<b>complete, but the reward is forfeited — use Return in Triumph</b>':'<b>lost</b>'} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>
    <button class="ghost" data-act="cancelRetreat">Stay</button></span>`); return; }
- if(!C||C.phase!=='player'||!u||C.selSkill==null){setPreview('');return;}
+ if(!C||C.phase!=='player'||!u){pv.classList.remove('hover-pv');setPreview('');return;}
+ if(C.selSkill==null){
+  const hsk=C.hoverSkill!=null?skillsOf(u)[C.hoverSkill]:null;
+  if(!hsk){pv.classList.remove('hover-pv');setPreview('');return;}
+  pv.classList.add('hover-pv');
+  const meta=skillCardMeta(u,hsk),fx=fxText(hsk);
+  const stat=meta.tags?`<b>${esc(meta.tags)}</b>${hsk.mult>0?` · ${hsk.acc+unitStats(u).acc} ACC · ${hsk.crit+unitStats(u).crit}% crit`:''}`:'';
+  const desc=esc(hsk.desc||'')+(fx?' · '+fx:'');
+  setPreview(`<span class="pv-name">${hsk.n}</span><span class="pv-line">${stat}${stat&&desc?' · ':''}<span class="pv-desc">${desc}</span></span>`);
+  return; }
+ pv.classList.remove('hover-pv');
  const sk=skillsOf(u)[C.selSkill],targets=validTargets(u,sk);
  const hover=targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0];
  const instant=sk.to==='self'||sk.to==='allE'||sk.to==='allA';

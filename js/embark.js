@@ -28,6 +28,10 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[];
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
  return w; }
 function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+PROVISIONS[k].price*v,0); }
+/* Count how many of a hero's skills can be used from 1-based rank r (1..4). */
+function rankFit(h,rank){ const sks=CLASSES[h.cls].skills;
+ const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
+ return {usable,total,tone:usable>=3?'good':usable>=2?'warn':'bad'}; }
 function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
  const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!UI.party.includes(h.id));
  const cost=provCost(),short=G.gold<cost;
@@ -44,14 +48,15 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
    <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>
    ${locked?'<p class="red small">Locked — complete 3 expeditions first.</p>':''}
    ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>
-  <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; order = ranks, front first)</span></h3>
-  <div class="party-slots">${[0,1,2,3].map(i=>{const h=heroById(UI.party[i]);
-   return `<div class="panel slot ${h?'filled':''}"><span class="rank-label">RANK ${i+1}${i===0?' · FRONT':i===3?' · BACK':''}</span>
+  <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>
+  <div class="party-slots">${[3,2,1,0].map(i=>{const h=heroById(UI.party[i]),fit=h?rankFit(h,i+1):null;
+   return `<div class="panel slot ${h?'filled':''} ${i===0?'front-slot':''}"><span class="rank-label">RANK ${i+1}${i===0?' · FRONT ⚔':i===3?' · BACK':''}</span>
    ${h?`<button class="slot-main" data-act="toggleParty" data-a1="${h.id}" aria-label="Remove ${esc(h.name)} from rank ${i+1}">${portraitHTML(h.cls)}<b style="color:#fff">${esc(h.name)}</b>
-    <span class="small">${CLASSES[h.cls].name} · HP ${h.hp}/${maxHp(h)} · Stress ${Math.round(h.stress)}</span>
+    <span class="small">${CLASSES[h.cls].name} · HP ${h.hp}/${maxHp(h)} · Str ${Math.round(h.stress)}</span>
+    <span class="rank-fit ${fit.tone}" title="Usable skills from Rank ${i+1}">${fit.usable}/${fit.total} skills usable${fit.tone==='bad'?' ⚠':''}</span>
     <span class="slot-x">tap to remove</span></button>
-    <div class="row"><button class="ghost" data-act="moveParty" data-a1="${i}" data-a2="-1" aria-label="Move ${esc(h.name)} toward the front" ${i===0?'disabled':''}>◀</button>
-    <button class="ghost" data-act="moveParty" data-a1="${i}" data-a2="1" aria-label="Move ${esc(h.name)} toward the back" ${i===3?'disabled':''}>▶</button></div>`
+    <div class="row"><button class="ghost" data-act="moveParty" data-a1="${i}" data-a2="1" aria-label="Move ${esc(h.name)} toward the back" ${i>=UI.party.length-1?'disabled':''}>◀</button>
+    <button class="ghost" data-act="moveParty" data-a1="${i}" data-a2="-1" aria-label="Move ${esc(h.name)} toward the front" ${i===0?'disabled':''}>▶</button></div>`
    :'<span class="small">Empty — pick a hero below</span>'}</div>`;}).join('')}</div>
   <div class="grid roster-grid tile-grid" style="margin-top:12px">
   ${free.map(h=>heroCard(h,{cls:'compact',act:'toggleParty',arg:h.id,label:'Add '+h.name+' to the party'})).join('')

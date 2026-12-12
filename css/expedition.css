@@ -6,7 +6,7 @@
    preview, hint or narrator line can ever cover a character, a door
    threshold or the floor band. JS measures both rows and stages the
    fight in the space that remains, in real screen pixels. */
-.game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:150px}
+.game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:154px}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
  padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top,0px));
@@ -82,6 +82,8 @@ body.reduce-motion .torch-bar i{animation:none!important}
 #preview .pv-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:15px;white-space:nowrap}
 #preview .pv-line{font-size:14.5px;color:#e6dcc2;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #preview .pv-line b{color:#ffd76a}
+#preview .pv-desc{color:#b9c4d6}
+#preview.hover-pv{background:linear-gradient(180deg,rgba(24,22,16,.94),rgba(12,11,9,.96));border-color:rgba(201,164,92,.65)}
 #preview .pv-kill{color:#8affb0;font-weight:700}
 #preview button{padding:5px 16px;min-height:34px;flex:none}
 #preview .pv-btns{display:flex;gap:6px;flex:none}
@@ -96,20 +98,28 @@ body.reduce-motion .torch-bar i{animation:none!important}
 #action-bar button.primary{flex-grow:1.8;box-shadow:0 0 14px rgba(164,35,42,.4)}
 #action-bar .prov-btn{border-color:var(--line)}
 #hintbar{color:#ffe9b8;font-size:14.5px;font-style:italic;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
-#skill-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:6px 8px 8px;height:70px;transition:height .28s ease}
+#skill-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:6px 8px 8px;height:74px;transition:height .28s ease}
 #skill-bar:empty{display:none}
 #skill-bar:has(.turn-status){height:52px;padding-top:4px;padding-bottom:6px}
 /* retreat confirmation is a decision overlay: narrator and skills step
    aside so it never stacks up over the party's feet */
 #dock:has(#preview.retreat.on) #narrator{height:0;padding-top:0;padding-bottom:0}
 #dock:has(#preview.retreat.on) #skill-bar{height:0;padding-top:0;padding-bottom:0;overflow:hidden}
-.skill-card{text-align:left;padding:6px 10px;min-height:0;height:100%;background:linear-gradient(180deg,rgba(36,30,22,.96),rgba(10,10,10,.97));border:1px solid var(--line-strong);border-radius:8px;position:relative;overflow:hidden}
-.skill-card .sk-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:13.5px;display:block;line-height:1.14;padding-right:16px}
-.skill-card .sk-pips{font-size:12px;letter-spacing:.13em;color:var(--gold2);display:block;margin-top:3px;white-space:nowrap}
+.skill-card{text-align:left;padding:5px 10px 5px 11px;min-height:0;height:100%;background:linear-gradient(180deg,rgba(36,30,22,.96),rgba(10,10,10,.97));border:1px solid var(--line-strong);border-left:3px solid var(--line-strong);border-radius:8px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.skill-card.role-atk{border-left-color:#c85244}
+.skill-card.role-sup{border-left-color:#5ec48e}
+.skill-card.role-ctl{border-left-color:#72a8dc}
+.skill-card .sk-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:13px;display:block;line-height:1.12;padding-right:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-card .sk-tags{font-family:'Crimson Pro',Georgia,serif;font-size:12px;color:#d6cbb2;display:block;line-height:1.14;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-card.role-sup .sk-tags{color:#a8e8c0}
+.skill-card.role-ctl .sk-tags{color:#b4d4f4}
+.skill-card .sk-pips{font-size:11.5px;letter-spacing:.12em;color:var(--gold2);display:block;margin-top:2px;white-space:nowrap}
 .skill-card .sk-pips .off{color:rgba(232,207,148,.26)}
+.skill-card .sk-pips .pip-cur{color:#fff;text-shadow:0 0 6px rgba(255,215,106,.95);text-decoration:underline;text-underline-offset:2px}
+.skill-card .sk-pips .off.pip-cur{color:rgba(255,154,132,.85);text-shadow:none}
 .skill-card.sel{outline:2px solid var(--amber);background:linear-gradient(180deg,rgba(84,62,26,.97),rgba(40,30,14,.98));box-shadow:0 0 16px rgba(232,163,61,.45)}
 .skill-card.dis{opacity:.42}
-.skill-card .sk-key{position:absolute;top:5px;right:8px;font-size:11px;color:var(--dim);font-family:Cinzel,serif}
+.skill-card .sk-key{position:absolute;top:4px;right:7px;font-size:10.5px;color:var(--dim);font-family:Cinzel,serif}
 #minimap{position:absolute;top:calc(var(--top-h,52px) + 8px);left:10px;z-index:7;width:min(380px,90vw);max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px) - 16px);overflow:auto;background:var(--corners),var(--panel-solid);border:1px solid var(--line-strong);border-radius:10px;padding:12px;box-shadow:0 16px 44px rgba(0,0,0,.7)}
 #minimap[hidden]{display:none}
 #minimap h3{color:var(--gold2);font-size:15px;margin-bottom:4px}
@@ -122,8 +132,11 @@ body.reduce-motion .torch-bar i{animation:none!important}
 .sum-hero .portrait{width:48px;height:62px}
 .sh-main{flex:1;min-width:0}
 .sh-top{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;align-items:baseline}
-.sh-stress{display:flex;align-items:center;gap:10px}.sh-stress .bar{flex:1;height:7px;margin:5px 0}
-.sh-delta{font-size:var(--fs-meta);color:var(--dim);white-space:nowrap}
+.sh-stress,.sh-xp{display:flex;align-items:center;gap:8px}
+.sh-lbl{font-family:Cinzel,serif;font-size:11px;color:var(--dim);min-width:58px;white-space:nowrap}
+.sh-stress .bar,.sh-xp .bar{flex:1;height:7px;margin:4px 0}
+.xpbar i{background:linear-gradient(90deg,#8b6d2e,#e8c66c,#fff0b4)}
+.sh-delta{font-size:var(--fs-meta);color:var(--dim);white-space:nowrap;min-width:74px;text-align:right}
 .sh-delta.down{color:#9fe8b0}.sh-delta.up{color:#ffd76a}.sh-delta.up.hi{color:#ff8a7a}
 .ending-art{width:100%;height:min(30dvh,230px);object-fit:cover;object-position:center 62%;border:1px solid var(--gold);border-radius:9px;margin-bottom:14px}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:14px auto 4px;max-width:540px}
@@ -168,6 +181,7 @@ body.reduce-motion .torch-bar i{animation:none!important}
  #skill-bar:has(.turn-status){height:46px}
  .skill-card{padding:5px 8px}
  .skill-card .sk-name{font-size:12px}
+ .skill-card .sk-tags{display:none}
  .skill-card .sk-pips{font-size:10.5px;margin-top:2px}
  #minimap{width:min(300px,62vw);padding:9px 12px}
  #minimap .map-intro{display:none}
@@ -216,8 +230,8 @@ body.reduce-motion .torch-bar i{animation:none!important}
  .skill-card{padding:5px 4px}
  .skill-card .sk-name{font-size:calc(9.4px*var(--ts,1));padding-right:14px;word-break:keep-all;overflow-wrap:normal;line-height:1.12}
  .skill-card .sk-pips{font-size:8.8px;letter-spacing:-.02em}
- #banner{top:calc(37dvh + var(--stage-shift,0px)*.5)}
- #banner .b-main{font-size:clamp(20px,6vw,30px)}
+ #banner{top:calc(var(--banner-y,44dvh) + var(--stage-shift,0px)*.5);transform:translateY(-50%);padding:6px 14px}
+ #banner .b-main{font-size:clamp(19px,5.4vw,28px)}
  #midstrip:has(#action-bar .curio-btn){height:88px}
  #action-bar:has(.curio-btn){flex-wrap:wrap;align-content:center;row-gap:5px}
  #action-bar .curio-btn{flex:1 1 42%;min-height:42px;line-height:1.15;padding:5px 6px}
@@ -281,7 +295,8 @@ body.maximized #narrator .n-text{font-size:13.5px}
 body.maximized #midstrip:has(>.on){height:46px}
 body.maximized #midstrip:has(#action-bar .curio-btn){height:80px}
 body.maximized #midstrip:has(#preview.retreat){height:80px}
-body.maximized #skill-bar{height:56px;padding:4px 6px 6px}
+body.maximized #skill-bar{height:60px;padding:4px 6px 6px}
+body.maximized .skill-card .sk-tags{font-size:11px}
 body.maximized #skill-bar:has(.turn-status){height:48px}
 /* turn status is one compact row while an animation/enemy acts; the
    rows above it collapse and the painted foreground takes the space.
