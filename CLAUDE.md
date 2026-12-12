@@ -1,0 +1,58 @@
+# The Hollow Estate — guide for AI maintainers
+
+Gothic party RPG (Darkest-Dungeon style). Vanilla HTML/CSS/JS, **no build step, no runtime dependencies**, runs from `file://`.
+Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedural WebAudio.
+Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
+
+## Token-cheap workflow (read this first)
+1. **Do not read whole files.** `js/scene-render.js` alone is ~26k tokens. Open `docs/CODEMAP.md` (~1.7k tokens): every function with its line number.
+2. Find a symbol: `npm run where -- <name>` (definition + callers). Then `Read <file> offset=<line> limit=<n>`.
+3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
+4. Verify with **`npm run check`** (type check + wiring check, ~5 s) and the **smoke test** (below). Do not hand-drive the browser for routine checks.
+5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
+6. Regenerate the map after structural edits: `npm run codemap`. One commit per logical change.
+
+## Commands
+| Command | What it does |
+|---|---|
+| `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets). Must print `check: OK`. |
+| `npm run codemap` | Regenerates `docs/CODEMAP.md`. |
+| `npm run where -- name` | Definition + callers of a symbol. |
+| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 16/16`; details in `window.__smoke`. Covers boot, hub tabs, embark, expedition, fight, flee, retreat, victory, summary, save round-trip and corrupt save. |
+| Fixture URLs | `?dev=1&speed=4&seed=1&fixture=combat&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170` (also `hub[&tab=]`, `embark`, `explore`, `summary`). Jumps to a state in one navigation. See `dev/dev.js`. |
+
+`npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
+Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane caches scripts hard: add `?v=N` and `fetch(url,{cache:'reload'})`.
+
+## Layout
+`index.html` loads, in this order: core, data, audio, state, ui, hub, embark, scene-layout, scene-hud, scene-render,
+expedition-input, expedition, combat, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
+(ES modules would break `file://`). `dev/dev.js` loads only with `?seed=/?fixture=/?smoke=` in the URL.
+- `core.js` helpers + the delegated click/keyboard dispatcher. `data.js` classes, enemies, missions, narration. `state.js` save/load, hero model.
+- `ui.js` snow, topbar, modals, settings, tutorial guide. `hub.js` title + village tabs. `embark.js` party/provisions.
+- `scene-layout.js` layout `L`, scene state, tween/floater/banner fx. `scene-hud.js` HUD, action bar, minimap. `scene-render.js` all canvas drawing.
+- `expedition*.js` map, rooms, curios, finish. `combat.js` combat rules, turn flow, skills.
+- Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).
+- Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
+
+## Rules that bite
+- **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` or listed in `ACTION_FNS` (both in `core.js`); `check` fails on dead ones.
+- **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
+- **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow.
+- **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
+- **Combat**: rank 1 = front. Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`). Retreat is refused during a fight; use Flee.
+- **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. Sprite cache `FIGCACHE` is LRU. Do not allocate per frame in hot loops.
+- **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/style.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
+- Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists current violations; existing ones are known debt, see `REFACTOR-PLAN.md`).
+
+## Recipes
+- **Tune balance**: numbers are in `data.js` (skills, enemies, missions) and `combat.js` (crit/mark/flee/stress constants). Change, then fight via a fixture.
+- **Add an enemy**: `ENEMIES` in `data.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`combat.js`), intent kinds in `intentOf`.
+- **Add a hub tab**: tabs array in `renderHub` (`hub.js`) + a `hubX()` renderer + smoke list in `dev/dev.js`.
+- **Add an action**: write the function, add its name to `ACTION_FNS` (or a key to `ACTIONS`), use `data-act`. `npm run check`.
+- **Add a fixture/smoke step**: `dev/dev.js`.
+
+## Status
+Done: core bug pass, UI/UX + graphics pass, type check, check script, fixtures + smoke, typed state.
+Planned (see `REFACTOR-PLAN.md`): split the large files by concern, decompose the giant functions, split CSS, central tuning file.
+Plans/history: `IMPROVEMENT-PLAN.md`, `UI-UX-GRAPHICS-PLAN.md`.

@@ -107,5 +107,10 @@ at 1×):
   prices) — most tweaks need no other file.
 - New art: drop a `.webp` into `assets/` and reference it by relative
   path (`assets/…` from HTML/JS, `../assets/…` from `css/style.css`).
-- After editing JS, a syntax check catches most accidents:
-  `for f in js/*.js; do node --check "$f"; done`
+- After editing, run `npm run check` (Node 18+, dev only; the game itself
+  needs nothing). It type-checks the JS through JSDoc/`tsc --noEmit` and
+  verifies buttons, element ids and script wiring.
+- Dev harness (only loads with these URL params): `?seed=N` deterministic
+  randomness, `?fixture=combat|hub|embark|explore|summary` jumps straight
+  to a state, `?smoke=1` runs the scripted smoke test (see `CLAUDE.md`).
+- AI maintainers: start with `CLAUDE.md` and `docs/CODEMAP.md`.
