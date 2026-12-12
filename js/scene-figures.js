@@ -27,19 +27,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  const alpha=o.alpha!=null?o.alpha:1;
  ctx.save(); ctx.translate(x,y);
  ctx.globalAlpha=alpha;
- // warm pool of lantern light on the ground under the figure
- ctx.save();ctx.globalCompositeOperation='screen';
- ctx.translate(0,6);ctx.scale(1,.30);
- const poolA=.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1));
- const wp=ctx.createRadialGradient(0,0,4,0,0,w*.52);
- wp.addColorStop(0,`rgba(255,192,102,${poolA})`);wp.addColorStop(1,'rgba(255,170,80,0)');
- ctx.fillStyle=wp;ctx.beginPath();ctx.arc(0,0,w*.52,0,6.283);ctx.fill();ctx.restore();
- // strong soft contact shadow anchoring the feet to the ground line
- ctx.save();ctx.translate(0,5);ctx.scale(1,.30);
- const csh=ctx.createRadialGradient(0,0,4,0,0,w*.48);
- csh.addColorStop(0,'rgba(0,0,0,.86)');csh.addColorStop(.65,'rgba(0,0,0,.52)');
- csh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=csh;ctx.beginPath();ctx.arc(0,0,w*.48,0,6.283);ctx.fill();ctx.restore();
+ spriteGround(ctx,w);
  if(o.ring){ ctx.save();ctx.globalAlpha=alpha*(o.ringAlpha!=null?o.ringAlpha:1);
   ctx.strokeStyle=o.ring; ctx.lineWidth=3.5;
   const rx=Math.min(w*.44,L.spacing*.52),ry=Math.max(9,h*.055);
@@ -71,6 +59,26 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  const dw=fig.c.width*k,dh=fig.c.height*k,dx=-dw/2,dy=-h-fig.pad*k;
  const sway=o.sway||0;
  if(o.death){ ctx.filter='none'; drawDeath(ctx,fig,img,h,dx,dy,dw,dh,o.death.t); ctx.restore(); return; }
+ spriteBody(ctx,fig,h,dx,dy,dw,dh,sway);
+ ctx.restore(); }
+/* Ground lantern light pool and contact shadow under a sprite. */
+function spriteGround(ctx,w){
+ // warm pool of lantern light on the ground under the figure
+ ctx.save();ctx.globalCompositeOperation='screen';
+ ctx.translate(0,6);ctx.scale(1,.30);
+ const poolA=.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1));
+ const wp=ctx.createRadialGradient(0,0,4,0,0,w*.52);
+ wp.addColorStop(0,`rgba(255,192,102,${poolA})`);wp.addColorStop(1,'rgba(255,170,80,0)');
+ ctx.fillStyle=wp;ctx.beginPath();ctx.arc(0,0,w*.52,0,6.283);ctx.fill();ctx.restore();
+ // strong soft contact shadow anchoring the feet to the ground line
+ ctx.save();ctx.translate(0,5);ctx.scale(1,.30);
+ const csh=ctx.createRadialGradient(0,0,4,0,0,w*.48);
+ csh.addColorStop(0,'rgba(0,0,0,.86)');csh.addColorStop(.65,'rgba(0,0,0,.52)');
+ csh.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=csh;ctx.beginPath();ctx.arc(0,0,w*.48,0,6.283);ctx.fill();ctx.restore();
+}
+/* Baked sprite with ankle-pivot upper-body sway. */
+function spriteBody(ctx,fig,h,dx,dy,dw,dh,sway){
  if(!sway){ ctx.drawImage(fig.c,dx,dy,dw,dh); }
  else{ const seamY=-h*.15; // ankle/shin line: below this, nothing moves
   // lower band, static; its top clip edge tilts with the sway so the
@@ -89,7 +97,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
   // the same tilted seam line the lower band was clipped against
   ctx.beginPath();ctx.rect(x0,dy-4,dw+8,seamY-dy+4);ctx.clip();
   ctx.drawImage(fig.c,dx,dy,dw,dh);ctx.restore(); }
- ctx.restore(); }
+}
 /* Death dissolve, drawn in the figure's own (tilted, sunk) frame, feet at y=0.
    t = linear progress. 0–.13 white flash (~120ms) · .13–.40 crossfade to the cached
    ink silhouette · .35–1 the silhouette dissolves from the head down in ragged
@@ -216,25 +224,7 @@ function idlePose(t,ph,kind,st){ st=st||{};
   rot+=Math.sin(t*17+ph)*.002; }
  return{rot,sway:rot,bodyX:0,bodyY:0}; }
 function drawUnit(ctx,u,t,dt){ const s=scene();
- if(u.dispHp==null)u.dispHp=u.hp;
- u.dispHp+=(u.hp-u.dispHp)*Math.min(1,dt*7);
- if(Math.abs(u.hp-u.dispHp)<.05)u.dispHp=u.hp;
- /* damage trail: the lost HP stays as a pale strip for .35s (clock stops in
-    hit-stop with everything else), then drains. Heals and reduced motion
-    just snap it to the live value. */
- if(u.trailHp==null){u.trailHp=u.hp;u._hpPrev=u.hp;}
- if(u.hp<u._hpPrev-.01)u.trailHold=.35;
- u._hpPrev=u.hp;
- if(u.hp>=u.trailHp||reducedMotion())u.trailHp=u.hp;
- else if(u.trailHold>0)u.trailHold-=dt;
- else{ u.trailHp+=(u.hp-u.trailHp)*Math.min(1,dt*3.4); if(u.trailHp-u.hp<.05)u.trailHp=u.hp; }
- if(u.side==='hero'){ if(u.dispStress==null)u.dispStress=u.hero.stress;
-  u.dispStress+=(u.hero.stress-u.dispStress)*Math.min(1,dt*7);
-  if(Math.abs(u.hero.stress-u.dispStress)<.05)u.dispStress=u.hero.stress; }
- u.recoil=(u.recoil||0)*Math.pow(.0001,dt*2.4);
- u.flash=Math.max(0,(u.flash||0)-dt*5);
- if(u.homeX!=null&&!u.lunging){u.x+=(u.homeX-u.x)*Math.min(1,dt*5.5);
-  u.y+=(u.homeY-u.y)*Math.min(1,dt*5.5);}
+ unitSmoothState(u,dt);
  const ph=u.phase||0, rm=reducedMotion();
  const C=EXP.combat;
  const isActive=C&&C.activeUid===u.uid;
@@ -249,18 +239,7 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
     damped while lunging so it never fights the attack motion.
     Windup lean/crouch ease in and out instead of popping — the
     crouch is an upper-body pitch, never a sink into the floor. */
- const pose=u.dead?{rot:0,sway:0,bodyX:0,bodyY:0}
-  :idlePose(t,ph,u.side==='hero'?u.hero.cls:u.key,{
-   stun:!!u.stun,dd:!!u.dd,
-   dot:!!(u.dots&&(u.dots.bleed||u.dots.blight)),
-   afflicted:u.side==='hero'&&!!u.hero.affliction,
-   active:isActive&&!u.lunging,target:isTarget,
-   facing:PORTRAIT?0:(u.side==='hero'?1:-1),
-   damp:u.lunging?.35:1});
- u._leanD=(u._leanD||0)+((u.lean||0)-(u._leanD||0))*Math.min(1,dt*11);
- u._crouchD=(u._crouchD||0)+((u.crouch||0)-(u._crouchD||0))*Math.min(1,dt*11);
- const crouchPitch=(u._crouchD||0)*.04*(Math.sign(u._leanD)||(u.side==='hero'?-1:1));
- const sway=pose.sway+crouchPitch;
+ const sway=unitPoseSway(u,t,dt,isActive,isTarget,ph);
  let alpha=u.alpha!=null?u.alpha:1,rot=u._leanD,y=u.y,dim=false;
  /* while targeting, everyone who cannot be chosen steps back into the
     dark — a cached darkened figure variant at full alpha (not a faded
@@ -287,6 +266,50 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
    if(dt2>.35){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
     u._dAcc=(u._dAcc||0)+dt*36;
     if(u._dAcc>=1){ u._dAcc=0; burst(u.x+R(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40); } } } }
+ unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarget,isHover,threatened,isActive);
+ if(u.dead)return;
+ unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm);
+}
+/* Smooth HP, damage trail, stress, recoil and home position. */
+function unitSmoothState(u,dt){
+ if(u.dispHp==null)u.dispHp=u.hp;
+ u.dispHp+=(u.hp-u.dispHp)*Math.min(1,dt*7);
+ if(Math.abs(u.hp-u.dispHp)<.05)u.dispHp=u.hp;
+ /* damage trail: the lost HP stays as a pale strip for .35s (clock stops in
+    hit-stop with everything else), then drains. Heals and reduced motion
+    just snap it to the live value. */
+ if(u.trailHp==null){u.trailHp=u.hp;u._hpPrev=u.hp;}
+ if(u.hp<u._hpPrev-.01)u.trailHold=.35;
+ u._hpPrev=u.hp;
+ if(u.hp>=u.trailHp||reducedMotion())u.trailHp=u.hp;
+ else if(u.trailHold>0)u.trailHold-=dt;
+ else{ u.trailHp+=(u.hp-u.trailHp)*Math.min(1,dt*3.4); if(u.trailHp-u.hp<.05)u.trailHp=u.hp; }
+ if(u.side==='hero'){ if(u.dispStress==null)u.dispStress=u.hero.stress;
+  u.dispStress+=(u.hero.stress-u.dispStress)*Math.min(1,dt*7);
+  if(Math.abs(u.hero.stress-u.dispStress)<.05)u.dispStress=u.hero.stress; }
+ u.recoil=(u.recoil||0)*Math.pow(.0001,dt*2.4);
+ u.flash=Math.max(0,(u.flash||0)-dt*5);
+ if(u.homeX!=null&&!u.lunging){u.x+=(u.homeX-u.x)*Math.min(1,dt*5.5);
+  u.y+=(u.homeY-u.y)*Math.min(1,dt*5.5);}
+}
+/* Idle and crouch upper-body sway angle. */
+function unitPoseSway(u,t,dt,isActive,isTarget,ph){
+ const pose=u.dead?{rot:0,sway:0,bodyX:0,bodyY:0}
+  :idlePose(t,ph,u.side==='hero'?u.hero.cls:u.key,{
+   stun:!!u.stun,dd:!!u.dd,
+   dot:!!(u.dots&&(u.dots.bleed||u.dots.blight)),
+   afflicted:u.side==='hero'&&!!u.hero.affliction,
+   active:isActive&&!u.lunging,target:isTarget,
+   facing:PORTRAIT?0:(u.side==='hero'?1:-1),
+   damp:u.lunging?.35:1});
+ u._leanD=(u._leanD||0)+((u.lean||0)-(u._leanD||0))*Math.min(1,dt*11);
+ u._crouchD=(u._crouchD||0)+((u.crouch||0)-(u._crouchD||0))*Math.min(1,dt*11);
+ const crouchPitch=(u._crouchD||0)*.04*(Math.sign(u._leanD)||(u.side==='hero'?-1:1));
+ const sway=pose.sway+crouchPitch;
+ return sway;
+}
+/* Ring, aura, heal glow and sprite draw for a combatant. */
+function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarget,isHover,threatened,isActive){
  const ring=isTarget?(u.side==='hero'?'rgba(110,255,190,.95)':'rgba(255,90,60,.95)')
   :isHover&&!isActive?(u.side==='hero'?'rgba(110,255,190,.95)':'rgba(255,90,60,.95)')
   :threatened?'rgba(255,72,56,.95)':isActive?'rgba(255,200,90,.95)':u.dd&&!u.dead?'rgba(255,60,50,.6)':null;
@@ -319,7 +342,9 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
   rimDY:dim?0:PORTRAIT?7:0,
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null});
  ctx.restore();
- if(u.dead)return;
+}
+/* Queue the unit nameplate and target/active marker. */
+function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm){
  // Compact plate entirely above the sprite, anchored to the rank (home)
  // position: it never covers the body, and it stays put — fading back —
  // while the combatant lunges, instead of travelling as an overlay.

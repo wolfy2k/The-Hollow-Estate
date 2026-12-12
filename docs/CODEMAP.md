@@ -75,10 +75,10 @@ Functions: startLoop:7 toVirtual:16 drawScene:21(54) sceneEase:75 sceneBlur:96 s
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
 Functions: bgBackdrop:12 bgSharp:30 drawCover:46 bgCorridor:67 corridorJunction:87 drawCorridor:96 roomHall:114 paintingSlice:121 drawBG:137(51) bgWash:188 bgRoomProps:200 bgFloorLight:230 bgCorridorDressing:262 bgCorridorPortrait:292 bgCorridorBanner:320 bgFloorSeams:339 bgFog:353 bgEdgeVignette:373 bgMoonlight:390 bgSnow:405
 
-## js/scene-figures.js · 350 lines
+## js/scene-figures.js · 375 lines
 Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
-Data/consts: FIGCACHE:112 IDLE_POSE:175
-Functions: silhouette:8 brightSprite:18 drawSprite:25(72) drawDeath:97 figureSprite:113 unitDrawPos:147 idlePulse:183 idlePose:186 drawUnit:218(133)
+Data/consts: FIGCACHE:120 IDLE_POSE:183
+Functions: silhouette:8 brightSprite:18 drawSprite:25 spriteGround:65 spriteBody:81 drawDeath:105 figureSprite:121 unitDrawPos:155 idlePulse:191 idlePose:194 drawUnit:226(48) unitSmoothState:274 unitPoseSway:296 unitDrawFigure:312 unitQueuePlate:347
 
 ## js/scene-plates.js · 158 lines
 Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
@@ -136,4 +136,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 4895 lines in 29 files.
+Total JS: 4920 lines in 29 files.
