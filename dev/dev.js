@@ -199,6 +199,24 @@
       toggleMap();
       return !backBtn || 'back button clickable on minimap';
     });
+    await step('exterior: clicking roadside carriage investigates & resumes road', async () => {
+      await toExterior({ depth: '1', road: 'curio' });
+      const destId = EXP.roadLeg.to;
+      const dest = EXP.map.rooms[destId]; dest.type = 'rest'; dest.cleared = true;
+      await waitFor(() => !!scene().objectRect, 3000);
+      if (scene().curioChoice) return 'started in curioChoice before clicking carriage';
+      const tapObj = () => {
+        const cv = $('#game'), r = cv.getBoundingClientRect(), o = scene().objectRect;
+        const cx = r.left + (o.x + o.w / 2) * (r.width / VW), cy = r.top + (o.y + o.h / 2) * (r.height / VH);
+        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: cx, clientY: cy, bubbles: true }));
+      };
+      tapObj();
+      const opened = await waitFor(() => scene().curioChoice && !scene().busy, 5000);
+      if (!opened) return 'clicking carriage did not open curio choices';
+      tapObj();
+      const arrived = await waitFor(() => !EXP.roadLeg && EXP.room === destId && !scene().busy, 8000);
+      return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
+    });
     await step('exterior: signal flare extraction + depth bonus', async () => {
       await toExterior({ depth: '4' });
       const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;

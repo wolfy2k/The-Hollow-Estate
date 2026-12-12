@@ -91,7 +91,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(!adj.length)return;
  const rm=EXP.map.rooms[roomId];
  const hasObj=rm&&((rm.type==='curio'||rm.type==='treasure'||rm.type==='rest')&&!rm.cleared||rm.type==='milestone');
- const postX=(PORTRAIT?VW*(hasObj?.34:.50):VW*(hasObj?.65:.72))+(off||0);
+ const postX=(PORTRAIT?VW*(hasObj?.32:.50):VW*(hasObj?.62:.72))+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.92:L.sprite*1.08,165,280);
@@ -127,7 +127,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
  const bh=PORTRAIT?46:44,stepY=PORTRAIT?51:54;
- const bw=PORTRAIT?Math.min(VW*(hasObj?.48:.60),hasObj?182:218):(hasObj?clamp(VW*.16,178,208):clamp(VW*.19,205,256));
+ const bw=PORTRAIT?Math.min(VW*(hasObj?.44:.60),hasObj?172:218):(hasObj?clamp(VW*.16,178,204):clamp(VW*.19,205,256));
  const firstY=topY+44;
  kids.forEach((r,idx)=>{
   const dir=(r.branchIdx??1)===0?-1:1;
@@ -160,20 +160,26 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1){
  const y=PORTRAIT?EFLOOR+42:FLOOR;
  if(x<-240||x>VW+240)return;
  const k=clamp(L.sprite/272,.52,1.08);
- if(interactive)s.objectRect={x:x-88*k,y:y-235*k,w:176*k,h:245*k};
+ const lyTop=Math.max(L.stageTop+28,y-250*k);
+ if(interactive){
+  const hw=(roadObj?112:96)*k,rx=Math.max(0,x-hw),ry=Math.min(y-235*k,lyTop-24);
+  const rw=Math.min(VW-rx,hw*2);
+  s.objectRect={x:rx,y:ry,w:rw,h:(y+18)-ry};
+ }
+ const hover=interactive&&!!s.hoverObj;
  ctx.save(); ctx.globalAlpha*=alpha;
  const pulse=.8+.2*Math.sin(t*2.2);
  if(interactive){
   ctx.save(); ctx.globalCompositeOperation='screen';
-  const og=ctx.createRadialGradient(x,y-96*k,8,x,y-96*k,185*k);
+  const og=ctx.createRadialGradient(x,y-96*k,8,x,y-96*k,(hover?210:185)*k);
   const col=kind==='milestone'?'255,218,128':'255,190,100';
-  og.addColorStop(0,`rgba(${col},${.18+.08*pulse})`); og.addColorStop(1,`rgba(${col},0)`);
-  ctx.fillStyle=og; ctx.beginPath(); ctx.arc(x,y-96*k,185*k,0,6.283); ctx.fill(); ctx.restore();
+  og.addColorStop(0,`rgba(${col},${(hover?.34:.18)+.08*pulse})`); og.addColorStop(1,`rgba(${col},0)`);
+  ctx.fillStyle=og; ctx.beginPath(); ctx.arc(x,y-96*k,(hover?210:185)*k,0,6.283); ctx.fill(); ctx.restore();
  }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
  if(interactive){
-  ctx.strokeStyle=kind==='milestone'?`rgba(255,224,132,${.42*pulse+.22})`:`rgba(255,200,90,${.30*pulse+.16})`;
-  ctx.lineWidth=2.4/k; ctx.beginPath(); ctx.ellipse(x,y+6,86,16,0,0,6.283); ctx.stroke();
+  ctx.strokeStyle=hover?'#ffd76a':kind==='milestone'?`rgba(255,224,132,${.42*pulse+.22})`:`rgba(255,200,90,${.30*pulse+.16})`;
+  ctx.lineWidth=(hover?3.4:2.4)/k; ctx.beginPath(); ctx.ellipse(x,y+6,hover?94:86,hover?18:16,0,0,6.283); ctx.stroke();
  }
  ctx.save(); ctx.translate(x,y+8); ctx.scale(1,.18);
  const osh=ctx.createRadialGradient(0,0,8,0,0,115);
@@ -187,7 +193,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1){
  else if(kind==='cairn')extPropCairn(ctx,x,y);
  else { propChest(ctx,x,y); extSnowBase(ctx,x,y,88); }
  ctx.restore();
- if(interactive)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone');
+ if(interactive)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s);
  ctx.restore();
 }
 function extPropKind(name){
@@ -202,18 +208,23 @@ function extSnowBase(ctx,x,y,rx){
  g.addColorStop(0,'#d4e6f6'); g.addColorStop(.55,'#7e9bb8'); g.addColorStop(1,'#293a4f');
  ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y+2,rx,16,0,Math.PI,0); ctx.closePath(); ctx.fill();
 }
-function extObjectLabel(ctx,t,label,x,y,k,isMs){
+function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  ctx.save(); ctx.textAlign='center';
+ let txt=label;
+ if(s&&s.curioChoice){
+  const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
+  if(hover)txt=hasItem?`Click · Use ${PROVISIONS[curio.item].n}`:'Click · Search Bare-handed';
+ }
  let fs=13.5; ctx.font=`700 ${fs}px Cinzel,serif`;
- let tw=ctx.measureText(label).width;
- if(tw>VW-44){ fs=Math.max(10.5,fs*(VW-44)/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(label).width; }
+ let tw=ctx.measureText(txt).width;
+ if(tw>VW-44){ fs=Math.max(10.5,fs*(VW-44)/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
  const ly=Math.max(L.stageTop+28,y-250*k);
  const lx=clamp(x,tw/2+14,Math.max(tw/2+14,VW-tw/2-14));
- ctx.fillStyle=isMs?'rgba(42,32,14,.90)':'rgba(4,7,12,.84)';
+ ctx.fillStyle=hover?'rgba(74,56,24,.95)':isMs?'rgba(42,32,14,.90)':'rgba(4,7,12,.84)';
  ctx.beginPath(); ctx.roundRect(lx-tw/2-9,ly-17,tw+18,24,5); ctx.fill();
- ctx.strokeStyle=isMs?'#ffd76a':'rgba(201,164,92,.65)'; ctx.lineWidth=1.5; ctx.stroke();
- ctx.fillStyle=isMs?'#fff4cf':'#ffe9b8'; ctx.fillText(label,lx,ly);
- ctx.fillStyle='#ffd76a'; ctx.font='900 16px Cinzel,serif';
+ ctx.strokeStyle=hover?'#ffd76a':isMs?'#ffd76a':'rgba(201,164,92,.65)'; ctx.lineWidth=hover?2.2:1.5; ctx.stroke();
+ ctx.fillStyle=hover?'#fffdf2':isMs?'#fff4cf':'#ffe9b8'; ctx.fillText(txt,lx,ly);
+ ctx.fillStyle=hover?'#fff4c2':'#ffd76a'; ctx.font='900 16px Cinzel,serif';
  ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.8)';
  const my=ly+22+Math.sin(t*3)*2.5;
  ctx.strokeText('▼',x,my); ctx.fillText('▼',x,my);

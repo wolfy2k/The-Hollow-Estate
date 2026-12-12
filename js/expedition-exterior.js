@@ -110,7 +110,7 @@ function extStepTorch(){
 }
 /* Perspective walk along the snowbound road with stride locked to 3D extZ travel. */
 async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,fadeOutEnd){
- const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff;
+ const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff,pOff0=s.partyOff||0;
  const span=Math.max(.1,toP-fromP),zSpan=6.2*span,groundDist=1120*span;
  const last={v:Math.floor(ph0/Math.PI)};
  const ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
@@ -119,6 +119,8 @@ async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,fadeOutEnd){
  await tween(dur*(reducedMotion()?.55:1),(e,p)=>{
   const gP=fromP+span*e;
   const travelled=groundDist*e;
+  const settle=1-Math.min(1,e*3);
+  s.partyOff=pOff0*settle; s.partyOffT=s.partyOff; s.doorOff=door0*settle;
   s.extZ=z0+zSpan*e;
   s.walkPhase=ph0+travelled/26;
   s.camX=cam0+travelled;
@@ -131,18 +133,18 @@ async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,fadeOutEnd){
                        fadeOutEnd?Math.sin(Math.PI*clamp((1-gP-.04)/.22,0,1)):0);
   stepTick(s,last);
  });
- s.walking=0; s.bgDip=0;
+ s.walking=0; s.bgDip=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  if(fadeOutEnd){ s.corridorA=0; s.extCurve=0; }
 }
 /* Start a roadside curio encounter mid-leg. */
 function startRoadCurio(leg){
  const s=scene(),curio=findCurio(leg.curioName);
  s.extRoadObj={kind:'curio',name:curio.n,p:leg.splitP};
- s.curioChoice=true; s.busy=false; s.transit=null; s.corridorA=0;
- s.partyOff=0; s.partyOffT=0; s.doorOff=0;
+ s.curioChoice=false; s.busy=false; s.transit=null; s.corridorA=0;
+ s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  showBanner('ROADSIDE FIND',curio.n,false,1800);
  narrate(curio.d,5200);
- hint('A find beside the winter track — investigate or move on');
+ hint(`Tap ${curio.n} to investigate, or continue down the road`);
  save(); updateHUD();
 }
 /* Start a roadside ambush mid-leg at depth-appropriate tier. */

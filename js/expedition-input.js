@@ -17,8 +17,9 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
 const RETREAT_TIP='Retreat (top right) works between fights — you keep the loot. In a fight, use Flee.';
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
- s.hoverDoor=null; s.hoverUid=null;
+ s.hoverDoor=null; s.hoverUid=null; s.hoverObj=false;
  if(!EXP.combat){ const onObj=s.objectRect&&p.x>=s.objectRect.x&&p.x<=s.objectRect.x+s.objectRect.w&&p.y>=s.objectRect.y&&p.y<=s.objectRect.y+s.objectRect.h;
+  s.hoverObj=!!onObj;
   const d=onObj?null:s.doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h);
   if(d){ s.hoverDoor=d.id; if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); } cv.style.cursor=d||onObj?'pointer':'default'; }
  else { const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
@@ -67,7 +68,8 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();walkDirection(e.key==='ArrowRight'?1:-1);}
   if(e.key===' '||e.key==='Enter'){e.preventDefault();
    const room=EXP.map.rooms[EXP.room];
-   if((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared)approachObject();} }
+   const hasRoadObj=isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj;
+   if(s.curioChoice||hasRoadObj||(isExterior()&&room.type==='milestone')||((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))approachObject();} }
 });
 function cycleTarget(dir){ const C=EXP.combat,s=scene();
  if(!C||C.selSkill==null)return;

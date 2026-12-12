@@ -144,15 +144,21 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    ${curio.item?`<button class="curio-btn" data-act="resolveCurio" data-a1="true" ${EXP.prov[curio.item]>0?'':'disabled'} title="${curio.withItem?curioOdds(curio.withItem):''}">${curio.itemLabel} (${EXP.prov[curio.item]} left)${curio.withItem?'<span class="odds">'+curioOdds(curio.withItem)+'</span>':''}</button>`:''}
    <button class="ghost curio-btn curio-leave" data-act="leaveCurio">Leave it be</button>`;
  } else {
-  if(isExterior()&&room.type==='milestone'){
-   const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
-   h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Return to Village (Safe · +${bg}g)</button>`;
+  const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
+  if(isRoadCurio){
+   h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(s.extRoadObj.name)}</button>
+    <button class="ghost" data-act="leaveCurio">Continue Road</button>`;
+  }else{
+   if(isExterior()&&room.type==='milestone'){
+    const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
+    h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Return to Village (Safe · +${bg}g)</button>`;
+   }
+   if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
+   if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
+   if(room.type==='rest'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Rest at Lean-To (once)':'Rest Here (once)'}</button>`;
+   if((room.type==='battle'||room.type==='boss')&&!room.cleared)h+=`<button class="primary" data-act="enterRoomCombat">${room.type==='boss'?'Face the Steward':'Face Them'}</button>`;
+   if(EXP.objectiveDone)h+=`<button class="primary" data-act="finishExpedition" data-a1="true">Return in Triumph</button>`;
   }
-  if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
-  if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
-  if(room.type==='rest'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Rest at Lean-To (once)':'Rest Here (once)'}</button>`;
-  if((room.type==='battle'||room.type==='boss')&&!room.cleared)h+=`<button class="primary" data-act="enterRoomCombat">${room.type==='boss'?'Face the Steward':'Face Them'}</button>`;
-  if(EXP.objectiveDone)h+=`<button class="primary" data-act="finishExpedition" data-a1="true">Return in Triumph</button>`;
   /* provisions: the gain is what the lantern would really take (never past
      100), the count is a sub-line, and a reason shows in text, not only a tooltip */
   const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0;

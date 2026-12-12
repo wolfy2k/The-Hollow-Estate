@@ -28,7 +28,7 @@ interface Scene {
   extZ?: number; extCurve?: number; extTurn?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
-  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; hoverDoor: any; selTargetUid: string | null;
+  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; hoverDoor: any; hoverObj?: boolean; selTargetUid: string | null;
   doorLabelBottom?: number | null;
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;

@@ -149,7 +149,10 @@ function partyPos(i){ const s=scene();
   return{x:p.x+s.partyOff*.22,y:FLOOR,scale:p.scale};}
  return{x:VW*.445-i*L.spacing*.94+s.partyOff,
   y:FLOOR,scale:RANK_SCALE[i]}; }
-function objectX(){ return (PORTRAIT?VW*.5:VW*.765)+scene().doorOff; }
+function objectX(){ const s=scene();
+ if(isExterior()){ const roadObj=!!s.extRoadObj;
+  return (PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+s.doorOff; }
+ return (PORTRAIT?VW*.5:VW*.765)+s.doorOff; }
 /* Enemy ranks spread by each figure's drawn width: adjacent figures overlap
    at most ~15% of the narrower one. Landscape: the front enemy stays at the
    centre gap and the row grows outward; if it would leave the screen it

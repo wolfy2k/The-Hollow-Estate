@@ -14,16 +14,23 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  if(x<-240||x>VW+240)return;
  ctx.save();ctx.globalAlpha*=alpha;
  const k=clamp(L.sprite/272,.52,1.18);
- if(active&&interactive)s.objectRect={x:x-90*k,y:y-250*k,w:180*k,h:260*k};
+ const clickOk=interactive&&(active||(room.type==='boss'&&!room.cleared));
+ if(clickOk){
+  let lyTop=Math.max(L.stageTop+26,y-300*k);
+  if(s.doorLabelBottom!=null)lyTop=Math.max(lyTop,s.doorLabelBottom+26);
+  const ry=Math.min(y-250*k,lyTop-22);
+  s.objectRect={x:x-100*k,y:ry,w:200*k,h:(y+14)-ry};
+ }
+ const hover=clickOk&&!!s.hoverObj;
  const pulse=.8+.2*Math.sin(t*2.2);
  if(active&&interactive){ // interactive object: warm halo so it stays readable
   ctx.save();ctx.globalCompositeOperation='screen';
-  const og=ctx.createRadialGradient(x,y-110*k,8,x,y-110*k,210*k);
-  og.addColorStop(0,`rgba(255,190,100,${.16+.07*pulse})`);og.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=og;ctx.beginPath();ctx.arc(x,y-110*k,210*k,0,6.283);ctx.fill();ctx.restore(); }
+  const og=ctx.createRadialGradient(x,y-110*k,8,x,y-110*k,(hover?230:210)*k);
+  og.addColorStop(0,`rgba(255,190,100,${(hover?.32:.16)+.07*pulse})`);og.addColorStop(1,'rgba(255,170,80,0)');
+  ctx.fillStyle=og;ctx.beginPath();ctx.arc(x,y-110*k,(hover?230:210)*k,0,6.283);ctx.fill();ctx.restore(); }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
- if(active&&interactive){ctx.strokeStyle=`rgba(255,200,90,${.3*pulse+.16})`;ctx.lineWidth=2.4/k; // a quiet "available" ring, not a button outline
-  ctx.beginPath();ctx.ellipse(x,y+6,92,18,0,0,6.283);ctx.stroke();}
+ if(active&&interactive){ctx.strokeStyle=hover?'#ffd76a':`rgba(255,200,90,${.3*pulse+.16})`;ctx.lineWidth=(hover?3.4:2.4)/k; // a quiet "available" ring, not a button outline
+  ctx.beginPath();ctx.ellipse(x,y+6,hover?98:92,hover?20:18,0,0,6.283);ctx.stroke();}
  // soft ground shadow (a gradient, not shadowBlur on every shape)
  ctx.save();ctx.translate(x,y+8);ctx.scale(1,.16);
  const osh=ctx.createRadialGradient(0,0,8,0,0,120);
@@ -306,7 +313,12 @@ function propGrade(ctx,room,x,y){
 /* Name plate above the interactive object, measured to fit and kept clear of the door plaques. */
 function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
  if(active&&interactive){ ctx.textAlign='center';
-  const label=room.type==='treasure'?'The Strongroom':room.type==='rest'?'A Servants’ Rest':room.curio;
+  const hover=!!s.hoverObj;
+  let label=room.type==='treasure'?'The Strongroom':room.type==='rest'?'A Servants’ Rest':room.curio;
+  if(s.curioChoice&&hover){
+   const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
+   label=hasItem?`Click · Use ${PROVISIONS[curio.item].n}`:'Click · Search Bare-handed';
+  }
   // measured to fit the screen, and kept clear of the door plaques above
   let fs=14.5; ctx.font=`700 ${fs}px Cinzel,serif`;
   let tw=ctx.measureText(label).width;
@@ -319,12 +331,12 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
   // hero's stat plate would cover the label — slide it clear to the right
   if(!PORTRAIT){ const frontRight=partyPos(0).x+clamp(L.spacing-8,56,112)/2+6;
    lx2=clamp(Math.max(lx2,frontRight+tw/2+9),tw/2+12,Math.max(tw/2+12,VW-tw/2-12)); }
-  ctx.fillStyle='rgba(4,7,12,.82)';
+  ctx.fillStyle=hover?'rgba(74,56,24,.95)':'rgba(4,7,12,.82)';
   ctx.beginPath();ctx.roundRect(lx2-tw/2-9,ly2-18,tw+18,25,5);ctx.fill();
-  ctx.strokeStyle='rgba(201,164,92,.65)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#ffe9b8';ctx.fillText(label,lx2,ly2);
+  ctx.strokeStyle=hover?'#ffd76a':'rgba(201,164,92,.65)';ctx.lineWidth=hover?2.2:1.5;ctx.stroke();
+  ctx.fillStyle=hover?'#fffdf2':'#ffe9b8';ctx.fillText(label,lx2,ly2);
   // pointer under the plate, aimed at the object itself
-  ctx.fillStyle='#ffd76a';ctx.font='900 17px Cinzel,serif';
+  ctx.fillStyle=hover?'#fff4c2':'#ffd76a';ctx.font='900 17px Cinzel,serif';
   ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
   const markY=ly2+24+Math.sin(t*3)*2.5;
   ctx.strokeText('▼',x,markY);ctx.fillText('▼',x,markY); }

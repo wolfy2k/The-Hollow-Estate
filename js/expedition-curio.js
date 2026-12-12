@@ -34,12 +34,20 @@ function activeCurio(){
  return findCurio(room?room.curio:'');
 }
 async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
- if(s.busy||EXP.combat||s.curioChoice)return;
- if(isExterior()&&room.type==='milestone'){
+ const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
+ if(s.busy||EXP.combat)return;
+ if(s.curioChoice){
+  const curio=activeCurio();
+  const useItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
+  resolveCurio(useItem);
+  return;
+ }
+ if(isExterior()&&!isRoadCurio&&room.type==='milestone'){
   if(typeof extractAtMilestone==='function')extractAtMilestone();
   return;
  }
- if(!((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))return;
+ if(!isRoadCurio&&room.type==='boss'&&!room.cleared){ enterRoomCombat(); return; }
+ if(!isRoadCurio&&!((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))return;
  s.busy=true; s.facing=1; hint(''); updateHUD();
  // party steps toward the object while the room streams past: in
  // portrait the party barely translates (it already spans the width —
@@ -68,10 +76,12 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   stepTick(s,last);
  });
  s.walking=0; s.busy=false;
- if(room.type==='curio'){ s.curioChoice=true; updateHUD();
-  const curio=findCurio(room.curio);
+ if(isRoadCurio||room.type==='curio'){ s.curioChoice=true; updateHUD();
+  const curio=activeCurio();
   narrate(curio.d,5200);
-  hint(G.seenCurio?'Choose how to investigate':'Curios reward the prepared — the right provision makes them safe');
+  const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
+  const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
+  hint(G.seenCurio?`Click ${curio.n} (${actTxt}) or choose below`:'Curios reward the prepared — click the object or choose below');
   if(!G.seenCurio){G.seenCurio=true;save();}
   tut('curio','Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. Leaving one be is also a choice, and often a wise one.');
   return; }
