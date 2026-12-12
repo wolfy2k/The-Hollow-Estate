@@ -65,16 +65,23 @@ async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='play
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player')return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
- if(Math.random()<TUNE.combat.fleeChance){ showBanner('FLIGHT','The party breaks for the corridor!',false,1400);
+ if(Math.random()<TUNE.combat.fleeChance){
+  const wasRoad=!!C.roadAmbush;
+  showBanner('FLIGHT',wasRoad?'You break back toward the crossroads!':'The party breaks for the corridor!',false,1400);
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
-  EXP.map.rooms[C.roomId].fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
+  if(wasRoad){
+   if(EXP.roadLeg)EXP.room=EXP.roadLeg.from;
+   EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
+  }else{
+   EXP.map.rooms[C.roomId].fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
+  }
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
-  s.suppressAuto=EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
-  narrate('You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
+  s.suppressAuto=wasRoad?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
+  narrate(wasRoad?'You break back through the drift to the previous signpost. Catch your breath and choose another track.':'You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
-  save(); updateHUD(); hint('Tap a door to leave — or face them again'); }
+  save(); updateHUD(); hint(wasRoad?'Back at the crossroads — choose a signpost board':'Tap a door to leave — or face them again'); }
  else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }

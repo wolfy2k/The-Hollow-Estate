@@ -66,6 +66,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
  drawBG(ctx,reducedMotion()?0:t,dt);
  if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
+ if(isExterior())drawExteriorForeground(ctx,reducedMotion()?0:t,dt);
  drawEffects(ctx,t,dt);
  sceneLantern(ctx,t,s);
  sceneOverlays(ctx,t,dt,realDt,s);

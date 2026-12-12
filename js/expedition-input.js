@@ -81,7 +81,15 @@ function confirmSkill(){ const C=EXP.combat,s=scene();
  if(sk.to==='self'||sk.to==='allE'||sk.to==='allA'){executeSkill(u,sk,targets);return;}
  const t=targets.find(t=>t.uid===s.selTargetUid)||targets[0];
  if(t)executeSkill(u,sk,[t]); }
-function walkDirection(dir){ const spots=doorSpots();
+function walkDirection(dir){
+ if(isExterior()){
+  const adj=(EXP.map.adj[EXP.room]||[]).map(id=>EXP.map.rooms[id]).filter(Boolean)
+   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
+  if(!adj.length)return;
+  const pickR=dir<0?adj[0]:adj[adj.length-1];
+  moveToRoom(pickR.id); return;
+ }
+ const spots=doorSpots();
  const cand=spots.filter(d=>dir>0?!d.left:d.left);
  if(!cand.length){hint(dir>0?'No door that way — try the map (M).':'No door that way.');return;}
  const unexplored=cand.find(d=>!EXP.map.rooms[d.id].visited);

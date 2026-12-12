@@ -73,23 +73,31 @@ function layoutCombat(){ const C=EXP.combat; if(!C)return;
  C.enemies.forEach((u,i)=>{const p=enemyPos(i);u.homeX=p.x;u.homeY=p.y;u.scale=p.scale;});
  // spread wide figures by drawn width (needs homeY/scale set above)
  const xs=enemyXs(C.enemies); C.enemies.forEach((u,i)=>{u.homeX=xs[i];}); }
-async function enterRoomCombat(){ const s=scene();
+async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
  s.busy=true; s.curioChoice=false; hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // exploration tips are stale once a fight starts
+ const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room];
  const heroes=partyHeroes().map(makeHeroUnit);
  // a room the party fled keeps the same enemies, wounds and all: no free rerolls
- const enemies=(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room)).map(makeEnemyUnit);
- if(room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp); u.dispHp=u.hp; });
- room.fled=null;
+ const comp=roadAmbush?enemyComposition({type:'battle'})
+  :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
+ const enemies=comp.map(makeEnemyUnit);
+ if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp); u.dispHp=u.hp; });
+ if(!roadAmbush)room.fled=null;
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
-  selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false};
+  selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;s.lastAction='';
  SFX.stress(); shake(1.8);
- showBanner(room.type==='boss'?'THE HOLLOW STEWARD':'AMBUSH',
-  room.type==='boss'?'He has kept this house for a century.':'The dark stands up and walks toward you.',true,1900);
- if(room.type==='boss')narrate(pickNarr('boss'),4200);
+ if(roadAmbush){
+  showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);
+  narrate(pickNarr('extAmbush'),3800);
+ }else{
+  showBanner(room.type==='boss'?'THE HOLLOW STEWARD':'AMBUSH',
+   room.type==='boss'?'He has kept this house for a century.':(isExterior()?'Something waits beside the crossroads.':'The dark stands up and walks toward you.'),true,1900);
+  if(room.type==='boss')narrate(pickNarr('boss'),4200);
+ }
  updateHUD();
  // enemies emerge from darkness, heroes take formation
  const starts=enemies.map((u,i)=>{

@@ -36,5 +36,12 @@ const TUNE={
   windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430,
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
+ },
+ exterior:{
+  unchartedChance:.25, milestoneMinDepth:4, milestoneInterval:4, milestoneForce:5,
+  roadAmbushChance:.32, roadCurioChance:.28,
+  retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,
+  depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
+  walkDur:3600, legSplit:[.46,.58]
  }
 };

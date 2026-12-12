@@ -34,8 +34,29 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
   for(let i=0;i<7;i++){const x=s.trapX-60+i*20,hgt=48*p;
    ctx.beginPath();ctx.moveTo(x,ty+7);ctx.lineTo(x+7,ty+7-hgt);ctx.lineTo(x+14,ty+7);ctx.closePath();ctx.fill();} }
 }
-/* Doors and room object in transit or standing. */
+/* Doors/signpost and room/roadside object in transit or standing. */
 function exploreProps(ctx,t,dt,s){
+ if(isExterior()){
+  if(s.transit){
+   const roomA=1-clamp(s.corridorA||0,0,1);
+   s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
+   if(roomA>.01){
+    const roomId=s.transit.p<.5?s.transit.from:s.transit.to;
+    const off=transitOff(s);
+    drawSignpost(ctx,t,roomId,off,false,roomA);
+    drawExteriorObject(ctx,t,roomId,off,false,roomA);
+   }
+  }else if(s.extRoadObj){
+   s.doors=[]; s.doorRec=1;
+   drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
+  }else{
+   const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1));
+   s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
+   drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
+   drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
+  }
+  return;
+ }
  if(s.transit){ // mid-walk: doors are part of their room's wall, so
   // they are world-anchored, never glued to the party. On departure
   // the origin room's doors/object recede opposite the travel

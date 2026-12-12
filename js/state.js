@@ -8,7 +8,7 @@ const SAVE_KEY='hollow-estate-jested-v1';
 /** @type {Game} */ let G=null;
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */
-let UI={screen:'title',hubTab:'estate',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1}};
+let UI={screen:'title',hubTab:'estate',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0}};
 function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
  let first=female?pick(NAMES_F):pick(NAMES_M);
@@ -55,7 +55,18 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
    const rooms=ex.map.rooms;
    if(!MISSIONS.some(m=>m.id===ex.missionId)||!Array.isArray(ex.map.adj)||ex.map.adj.length!==rooms.length
      ||!Number.isInteger(ex.room)||!rooms[ex.room]||!ex.prov||typeof ex.prov!=='object')g.expedition=null;
-   else{ ex.torch=clamp(+ex.torch||0,0,100); ex.loot=Array.isArray(ex.loot)?ex.loot:[]; }
+   else{
+    ex.torch=clamp(+ex.torch||0,0,100); ex.loot=Array.isArray(ex.loot)?ex.loot:[];
+    ex.prov=Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},ex.prov);
+    if(ex.mode==='exterior'){
+     ex.depth=Math.max(0,+ex.depth||rooms[ex.room].depth||0);
+     ex.maxDepth=Math.max(ex.depth,+ex.maxDepth||0);
+     ex.sinceMilestone=Math.max(0,+ex.sinceMilestone||0);
+     const rl=ex.roadLeg;
+     if(rl&&(!Number.isInteger(rl.from)||!Number.isInteger(rl.to)||!rooms[rl.from]||!rooms[rl.to]
+       ||(rl.eventKind!=='ambush'&&rl.eventKind!=='curio')))ex.roadLeg=null;
+    }
+   }
    if(!ex.party.length)g.expedition=null;
    if(g.expedition){
    // a combat snapshot is only honoured if every hero in it still exists

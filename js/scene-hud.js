@@ -43,8 +43,14 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  startLoop(); startWind(); startAmbient(); updateHUD();
  const room=EXP.map.rooms[EXP.room];
  if(!EXP.combat&&EXP.combatState&&resumeCombat())return; // reload mid-fight: resume the turn
+ if(isExterior()&&!EXP.combat&&EXP.roadLeg){
+  const leg=EXP.roadLeg;
+  if(leg.resolved){ setTimeout(()=>{ if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')resumeExteriorLeg(); },250); return; }
+  if(leg.eventKind==='curio'){ startRoadCurio(leg); return; }
+  if(leg.eventKind==='ambush'){ s.busy=true; setTimeout(()=>{ s.busy=false; if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
+ }
  if(!EXP.combat)hint((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared
-  ?'Tap the glowing object to investigate':'Tap a glowing door to walk · M for map · ←/→ to move');
+  ?'Tap the glowing object to investigate':(isExterior()?'Tap a signpost board to march forward · M for map':'Tap a glowing door to walk · M for map · ←/→ to move'));
  if(!EXP.combat&&(room.type==='battle'||room.type==='boss')&&!room.cleared&&s.suppressAuto!==EXP.room&&!s.busy){
   s.busy=true; setTimeout(()=>{s.busy=false; if(EXP&&!EXP.combat&&UI.screen==='expedition')enterRoomCombat();},750); }
 }
@@ -60,13 +66,24 @@ function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD()
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  const t=$('#hud-title'); if(!t)return;
- t.textContent=mission().n+(C?' — Round '+Math.max(1,C.round):' — '+roomTitle(room));
- $('#hud-obj').textContent=objectiveText();
+ t.textContent=mission().n+(C?(C.roadAmbush?' — Roadside Ambush · Round '+Math.max(1,C.round):' — Round '+Math.max(1,C.round)):' — '+roomTitle(room));
+ $('#hud-obj').textContent=isExterior()
+  ?`Depth ${EXP.depth||0} · Tier ${EXP.tier} · Milestone ${room.type==='milestone'?'HERE':Math.max(1,TUNE.exterior.milestoneForce-(EXP.sinceMilestone||0))+' steps'}`
+  :objectiveText();
  const mObj=mission(),prog=$('#hud-prog');
- if(prog){ const cur=mObj.objective==='explore'?EXP.explored:mObj.objective==='gather'?EXP.relics:EXP.objectiveDone?1:0;
-  const need=mObj.objective==='boss'?1:mObj.need;
-  prog.className='obj-prog'+(EXP.objectiveDone?' done':'');
-  $('#hud-prog-fill').style.width=clamp(cur/need*100,0,100)+'%'; }
+ if(prog){
+  if(isExterior()){
+   const atMs=room.type==='milestone';
+   const pct=atMs?100:clamp((EXP.sinceMilestone||0)/TUNE.exterior.milestoneForce*100,0,100);
+   prog.className='obj-prog'+(atMs?' done':'');
+   $('#hud-prog-fill').style.width=pct+'%';
+  }else{
+   const cur=mObj.objective==='explore'?EXP.explored:mObj.objective==='gather'?EXP.relics:EXP.objectiveDone?1:0;
+   const need=mObj.objective==='boss'?1:mObj.need;
+   prog.className='obj-prog'+(EXP.objectiveDone?' done':'');
+   $('#hud-prog-fill').style.width=clamp(cur/need*100,0,100)+'%';
+  }
+ }
  const mb=$('#btn-map'); if(mb)mb.setAttribute('aria-pressed',String(!!s.mapOpen));
  const rb=$('#btn-retreat'); if(rb){ rb.classList.toggle('locked',!!C); rb.title=C?'Not during a fight — use Flee':''; }
  $('#hud-torch').style.width=EXP.torch+'%';
@@ -122,14 +139,18 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  if(s.busy){bar.innerHTML='';syncMid();return;}
  // exploration actions
  let h='';
- if(s.curioChoice){ const curio=CURIOS.find(c=>c.n===room.curio)||CURIOS[0];
+ if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
   h=`<button class="primary curio-btn" data-act="resolveCurio" data-a1="false" title="${curioOdds(curio.bare)}">Bare-handed<span class="odds">${curioOdds(curio.bare)}</span></button>
    ${curio.item?`<button class="curio-btn" data-act="resolveCurio" data-a1="true" ${EXP.prov[curio.item]>0?'':'disabled'} title="${curio.withItem?curioOdds(curio.withItem):''}">${curio.itemLabel} (${EXP.prov[curio.item]} left)${curio.withItem?'<span class="odds">'+curioOdds(curio.withItem)+'</span>':''}</button>`:''}
    <button class="ghost curio-btn curio-leave" data-act="leaveCurio">Leave it be</button>`;
  } else {
+  if(isExterior()&&room.type==='milestone'){
+   const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
+   h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Return to Village (Safe · +${bg}g)</button>`;
+  }
   if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
-  if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Loot the Strongroom</button>`;
-  if(room.type==='rest'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Rest Here (once)</button>`;
+  if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
+  if(room.type==='rest'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Rest at Lean-To (once)':'Rest Here (once)'}</button>`;
   if((room.type==='battle'||room.type==='boss')&&!room.cleared)h+=`<button class="primary" data-act="enterRoomCombat">${room.type==='boss'?'Face the Steward':'Face Them'}</button>`;
   if(EXP.objectiveDone)h+=`<button class="primary" data-act="finishExpedition" data-a1="true">Return in Triumph</button>`;
   /* provisions: the gain is what the lantern would really take (never past
@@ -139,6 +160,11 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<4;
   h+=`<button class="prov-btn" data-act="useOil" ${full||noOil?'disabled':''} title="${full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'}">${oilTxt}<span class="sub">${noOil&&!full?'no oil left':EXP.prov.oil+' oil'}</span></button>
       <button class="prov-btn ${rested&&!noFood?'soft':''}" data-act="eatFood" ${noFood?'disabled':''} title="${noFood?'Needs 4 food':rested?'Everyone is rested — a meal would be wasted':'Heal a little and steady nerves'}">Eat · −4 food<span class="sub">${noFood?'need 4 food':rested?'party rested · '+EXP.prov.food+' food':EXP.prov.food+' food'}</span></button>`;
+  if(isExterior()){
+   const fl=EXP.prov.flare||0,canFl=fl>0&&!EXP.roadLeg&&!(room.type==='battle'&&!room.cleared);
+   const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
+   h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${fl<=0?'No Signal Flares left':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)'}">Signal Flare<span class="sub">${fl<=0?'no flare':fl+' left · +'+bg+'g'}</span></button>`;
+  }
  }
  bar.innerHTML=h; syncMid(); }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
@@ -238,7 +264,15 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);
- if(s.retreatConfirm){ const loot=`${EXP.gold} gold · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''}`;
+ if(s.retreatConfirm){
+  if(isExterior()){
+   const keepG=Math.round(EXP.gold*TUNE.exterior.retreatGoldKeep),dropG=EXP.gold-keepG;
+   setPreview(`<span class="pv-name">Emergency Retreat?</span>
+    <span class="pv-line">Keep <b>${keepG}g</b> (drop <b>${dropG}g · 40%</b> in the snow) · keep ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
+    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>
+    <button class="ghost" data-act="cancelRetreat">Stay</button></span>`); return;
+  }
+  const loot=`${EXP.gold} gold · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''}`;
   setPreview(`<span class="pv-name">Retreat?</span>
    <span class="pv-line">Keep <b>${loot}</b> · objective ${EXP.objectiveDone?'<b>complete, but the reward is forfeited — use Return in Triumph</b>':'<b>lost</b>'} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>
@@ -276,6 +310,7 @@ function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); hint('Choose a skill (1–5)'); updateHUD(); }
 function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
  const s=scene(); mm.hidden=!s.mapOpen; if(!s.mapOpen)return;
+ if(isExterior()){ renderExteriorMinimap(mm,s); return; }
  const rooms=EXP.map.rooms;
  const minX=Math.min(...rooms.map(r=>r.x)),maxX=Math.max(...rooms.map(r=>r.x));
  const minY=Math.min(...rooms.map(r=>r.y)),maxY=Math.max(...rooms.map(r=>r.y));

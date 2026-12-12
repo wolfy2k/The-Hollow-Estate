@@ -9,25 +9,28 @@ function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false
  return ids.length===4; }
 function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; window.scrollTo(0,0);
  if(lastPartyValid()){ UI.party=[...G.last.party];
-  UI.prov={...UI.prov,...G.last.prov};
+  UI.prov={food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov};
   if(G.last.mission!=='boss'||G.bossUnlocked)UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
  if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid())UI.mission='boss';
  render(); }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
-function suggestedProv(m){ const long=m.rooms>=11,med=m.rooms>=9;
+function suggestedProv(m){
+ if(m.mode==='exterior')return {food:10,oil:6,bandage:3,antivenom:3,key:1,shovel:2,flare:1};
+ const long=m.rooms>=11,med=m.rooms>=9;
  return {food:long?16:med?12:8,oil:long?8:med?6:4,bandage:long?4:3,antivenom:long?4:3,
-  key:med?2:1,shovel:med?2:1}; }
+  key:med?2:1,shovel:med?2:1,flare:0}; }
 function applySuggestedProv(){ UI.prov=suggestedProv(MISSIONS.find(x=>x.id===UI.mission));
- const trimOrder=['shovel','key','antivenom','bandage','oil','food'];
+ const trimOrder=['flare','shovel','key','antivenom','bandage','oil','food'];
  while(provCost()>G.gold){ const k=trimOrder.find(k=>UI.prov[k]>0); if(!k)break; UI.prov[k]--; }
  SFX.click(); render(); }
 function provWarnings(m){ const sug=suggestedProv(m),w=[];
  if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');
  if(UI.prov.food<sug.food)w.push('light on food — hunger will find you');
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
+ if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Village Milestones to return safely');
  return w; }
-function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+PROVISIONS[k].price*v,0); }
+function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISIONS[k]?PROVISIONS[k].price*(v||0):0),0); }
 /* Count how many of a hero's skills can be used from 1-based rank r (1..4). */
 function rankFit(h,rank){ const sks=CLASSES[h.cls].skills;
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
@@ -36,16 +39,20 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
  const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!UI.party.includes(h.id));
  const cost=provCost(),short=G.gold<cost;
  const strained=UI.party.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
+ const extMode=m.mode==='exterior';
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content">
-  <div class="row"><h2 class="screen-title">Expedition — The Frozen Manor</h2><span class="spacer"></span>
+  <div class="row"><h2 class="screen-title">${extMode?'Expedition — The Ještěd Road':'Expedition — The Frozen Manor'}</h2><span class="spacer"></span>
   <button class="ghost" data-act="backToVillage">Back to Village</button></div>
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">1 · Choose the Objective</h3>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(215px,1fr))">
-  ${MISSIONS.map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked;
-   return `<div class="panel mission-card ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
-   <h3>${mm.n}</h3><p class="small">${mm.d}</p>
-   <p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
-   <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>
+  ${MISSIONS.map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,isExt=mm.mode==='exterior';
+   return `<div class="panel mission-card ${isExt?'exterior-card':''} ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
+   <h3>${mm.n}${isExt?' <span class="ext-badge">EXTERIOR</span>':''}</h3><p class="small">${mm.d}</p>
+   ${isExt
+    ?`<p style="margin-top:8px"><span class="gold">Depth bonus +${TUNE.exterior.depthBonusGold}g/step</span> · <span class="small">endless road</span></p>
+      <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">Tier 1 → 3</span> · scales with depth</p>`
+    :`<p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
+      <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>`}
    ${locked?'<p class="red small">Locked — complete 3 expeditions first.</p>':''}
    ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>
   <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>
@@ -65,13 +72,14 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
   <div class="row" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">3 · Provisions</h3>
    <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
    ${provWarnings(m).length?`<span class="small" style="color:#ffd76a">⚠ ${provWarnings(m).join(' · ')}</span>`:''}</div>
-  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>`<div class="panel prov">
+  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max||24;
+   return `<div class="panel prov${k==='flare'?' prov-flare':''}">
    <svg viewBox="0 0 24 24"><path d="${p.p}"/></svg>
    <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
-   <p class="small">${p.price} gold each</p>
+   <p class="small">${p.price} gold each${p.max?` · max ${p.max}`:''}</p>
    <div class="row" style="justify-content:center;margin-top:6px">
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1">−</button><span class="cnt">${UI.prov[k]}</span>
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1">+</button></div></div>`).join('')}</div>
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1" ${cnt<=0?'disabled':''}>−</button><span class="cnt">${cnt}</span>
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1" ${cnt>=cap?'disabled':''}>+</button></div></div>`;}).join('')}</div>
   <div class="panel embark-bar">
    ${strained.length||short?`<div class="eb-warn">
     ${strained.length?`<p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — resolve will be tested early. The tavern and abbey exist for a reason.</p>`:''}
@@ -80,7 +88,7 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
    <span class="eb-sum"><span class="eb-long">Provisions: <b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party: <b style="color:#fff">${UI.party.length}/4</b> · <b style="color:#fff">${m.n}</b></span>
    <span class="eb-short"><b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party <b style="color:#fff">${UI.party.length}/4</b></span></span>
    <span class="spacer"></span>
-   <div class="act"><button class="primary big" ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">Enter the Manor</button>
+   <div class="act"><button class="primary big" ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">${extMode?'Take the Road':'Enter the Manor'}</button>
    ${needText(UI.party.length!==4?`Choose ${4-UI.party.length} more hero${4-UI.party.length===1?'':'es'}`:'')}</div></div>
   </div>
  </div></div>`; }
@@ -90,6 +98,6 @@ function toggleParty(id){ const i=UI.party.indexOf(id);
  SFX.click(); render(); }
 function moveParty(i,dir){ const j=i+dir; if(j<0||j>=UI.party.length)return;
  [UI.party[i],UI.party[j]]=[UI.party[j],UI.party[i]]; SFX.click(); render(); }
-function adjProv(k,d){ UI.prov[k]=clamp(UI.prov[k]+d,0,24); SFX.click(); render(); }
+function adjProv(k,d){ const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({adjProv, applySuggestedProv, embarkAgain, gotoEmbark, moveParty, toggleParty});

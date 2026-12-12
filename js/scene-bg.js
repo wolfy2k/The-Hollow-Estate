@@ -135,6 +135,7 @@ function paintingSlice(ctx,roomId,pan,rx,ry,rw,rh){
   ctx.drawImage(src,f0*sw,g0,(f1-f0)*sw,gh,a,ya,b-a,yb-ya); ctx.restore(); }
  return true; }
 function drawBG(ctx,t,dt){ const s=scene();
+ if(isExterior()){ drawExteriorBG(ctx,t,dt); return; }
  /* Two backgrounds, crossfaded by walk progress (corridorA is driven
     from the walk tween, not wall-clock, so tap-to-hurry stays in sync):
     the ROOM painting while standing in a room, in combat or at a

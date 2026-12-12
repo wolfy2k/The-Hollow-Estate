@@ -136,6 +136,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
  }
  updateHUD(); }
 async function moveToRoom(id){ const s=scene();
+ if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint('Walking the corridor… tap to hurry');

@@ -72,8 +72,43 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
+  /** Exterior expedition fixture ("The Ještěd Road"). Optional: &depth=N &milestone=1 &road=curio|ambush */
+  async function toExterior(p) {
+    await toEmbark();
+    UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
+    await waitFor(() => UI.screen === 'expedition' && EXP && EXP.mode === 'exterior' && !scene().busy, 10000);
+    hideGuide(); scene().enterT = 1;
+    const targetDepth = Math.max(0, parseInt(p.depth || '0', 10) || 0);
+    for (let d = 0; d < targetDepth; d++) {
+      const nextId = (EXP.map.adj[EXP.room] || [])[0];
+      if (nextId == null) break;
+      const nxt = EXP.map.rooms[nextId];
+      nxt.visited = true; nxt.uncharted = false; nxt.cleared = true;
+      EXP.prevRoom = EXP.room; EXP.room = nextId; EXP.turns++; EXP.explored++;
+      EXP.depth = nxt.depth || (d + 1); EXP.maxDepth = Math.max(EXP.maxDepth || 0, EXP.depth);
+      EXP.tier = exteriorTier(EXP.depth);
+      EXP.sinceMilestone = nxt.type === 'milestone' ? 0 : (EXP.sinceMilestone || 0) + 1;
+      EXP.gold += 65;
+      expandCrossroads(nextId);
+    }
+    if (p.milestone === '1') {
+      const r = EXP.map.rooms[EXP.room];
+      r.type = 'milestone'; r.cleared = true; r.roadName = 'Old Village Post-Road';
+    }
+    if (p.road === 'curio') {
+      const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
+      EXP.roadLeg = { from: EXP.room, to: nextId, branchIdx: 1, splitP: .52, eventKind: 'curio', curioName: EXT_CURIOS[0].n, resolved: false };
+      startRoadCurio(EXP.roadLeg);
+    } else if (p.road === 'ambush') {
+      const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
+      EXP.roadLeg = { from: EXP.room, to: nextId, branchIdx: 1, splitP: .52, eventKind: 'ambush', resolved: false };
+      enterRoadAmbush(EXP.roadLeg);
+      await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000);
+    }
+    updateHUD(); await sleep(80);
+  }
 
-  const FIXTURES = { hub: toHub, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary };
+  const FIXTURES = { hub: toHub, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
   async function runFixture(name, p) {
     const f = FIXTURES[name];
     if (!f) throw new Error('unknown fixture ' + name + ' (have: ' + Object.keys(FIXTURES).join(', ') + ')');
@@ -139,6 +174,47 @@
       const ended = await autoPlay(60000);
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end'; });
     await step('expedition summary renders', async () => { await toSummary(); return !!document.querySelector('#modal-root, #app') && (UI.screen !== 'expedition' || !!document.querySelector('.summary, #summary, .modal')) ; });
+    await step('exterior: embark + signal flare cap', async () => {
+      await toEmbark();
+      UI.mission = 'short'; applySuggestedProv();
+      if ((UI.prov.flare || 0) !== 0) return 'interior suggested flare=' + UI.prov.flare;
+      UI.mission = 'exterior'; applySuggestedProv();
+      if (UI.prov.flare !== 1) return 'exterior suggested flare=' + UI.prov.flare;
+      adjProv('flare', 5);
+      return Number(UI.prov.flare) === 2 || 'flare cap failed: ' + UI.prov.flare;
+    });
+    await step('exterior: forward-only move + 1-step map', async () => {
+      await toExterior({});
+      const startAdj = EXP.map.adj[0];
+      if (!startAdj || startAdj.length < 2) return 'no branches';
+      // force a quiet target so walk completes without random ambush blocking smoke timing
+      const tgt = EXP.map.rooms[startAdj[0]]; tgt.type = 'rest'; tgt.cleared = true;
+      const oldRoll = TUNE.exterior.roadAmbushChance, oldCurio = TUNE.exterior.roadCurioChance;
+      TUNE.exterior.roadAmbushChance = 0; TUNE.exterior.roadCurioChance = 0;
+      try { await moveToRoom(tgt.id); } finally { TUNE.exterior.roadAmbushChance = oldRoll; TUNE.exterior.roadCurioChance = oldCurio; }
+      if (EXP.depth !== 1 || EXP.room !== tgt.id) return 'depth/room=' + EXP.depth + '/' + EXP.room;
+      if (EXP.map.adj[EXP.room].includes(0)) return 'backtracking edge exists';
+      toggleMap();
+      const backBtn = document.querySelector('#minimap button[data-a1="0"]');
+      toggleMap();
+      return !backBtn || 'back button clickable on minimap';
+    });
+    await step('exterior: signal flare extraction + depth bonus', async () => {
+      await toExterior({ depth: '4' });
+      const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
+      await useFlare();
+      const expected = found + exteriorDepthBonus(4).gold;
+      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
+        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
+    });
+    await step('exterior: emergency retreat drops 40% gold', async () => {
+      await toExterior({ depth: '2' });
+      const goldBefore = G.gold, crestsBefore = G.crests;
+      EXP.gold = 200; EXP.crests = 2;
+      retreat();
+      return (EXP.over && EXP.extractedBy === 'retreat' && G.gold === goldBefore + 120 && G.crests === crestsBefore + 2)
+        || `goldDelta=${G.gold - goldBefore} crestsDelta=${G.crests - crestsBefore}`;
+    });
     await step('save round-trip', async () => { await toHub({}); G.gold = 777; save(); const g = load(); return (g && g.gold === 777 && g.roster.length === G.roster.length) || 'mismatch'; });
     await step('corrupt save recovers from backup', async () => {
       save(); save(); localStorage.setItem(SAVE_KEY, '{not json'); const g = load();

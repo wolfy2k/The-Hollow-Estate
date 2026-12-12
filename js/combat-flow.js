@@ -256,9 +256,11 @@ function checkCombatEnd(){ const C=EXP.combat; if(!C)return true;
  return false; }
 async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
- const room=EXP.map.rooms[C.roomId]; room.cleared=true;
+ const wasRoadAmbush=!!C.roadAmbush;
+ const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush)room.cleared=true;
  syncHeroesFromCombat();
- showBanner('VICTORY','The room is yours. For now.',false,2100);
+ showBanner(wasRoadAmbush?'ROAD CLEARED':'VICTORY',
+  wasRoadAmbush?'The ambush breaks. The track lies open.':(isExterior()?'The crossroads is yours. For now.':'The room is yours. For now.'),false,2100);
  narrate(pickNarr('victory'),4200); SFX.bell(); s.celebrate=1.8;
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
@@ -271,12 +273,13 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
   msg+=' A relic pried from cold fingers.';}
  clog('Victory. Spoils: '+msg);
  await gsleep(1050);
- const wasBoss=room.type==='boss';
+ const wasBoss=!wasRoadAmbush&&room.type==='boss';
  EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null; s.corridorA=0;s.bgDip=0;
  save(); s.busy=true; updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
+ if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
  checkObjective();
- if(!EXP.objectiveDone)hint('Tap a door to walk on'); }
+ if(!EXP.objectiveDone)hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function combatWipe(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  showBanner('THE PARTY IS LOST','',true,2600); SFX.death();

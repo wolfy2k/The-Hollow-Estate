@@ -38,20 +38,24 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(G.gold<provCost()){ if(typeof narratorModal==='function')narratorModal('The provisions cost more than the estate has in its purse. Trim the pack.','Back'); return; }
  G.last={party:[...UI.party],prov:{...UI.prov},mission:UI.mission};
  G.gold-=provCost(); audio(); startDrone();
- EXP={missionId:mission.id,tier:mission.tier,party:[...UI.party],prov:{...UI.prov},
-  torch:100,room:0,map:genMap(mission),loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
+ const isExt=mission.mode==='exterior';
+ EXP={missionId:mission.id,mode:isExt?'exterior':'interior',tier:isExt?1:mission.tier,
+  party:[...UI.party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
+  torch:100,room:0,map:isExt?genExteriorMap():genMap(mission),loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
+  depth:0,maxDepth:0,sinceMilestone:0,roadLeg:null,extractedBy:null,
   start:Object.fromEntries(UI.party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
  const s=scene(); s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;
+ s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  UI.screen='expedition'; save(); render();
  SFX.creak();
  showBanner(mission.n.toUpperCase(),objectiveText(),false,2400);
- narrate(pickNarr(mission.objective==='boss'?'boss':'start'));
- hint('Tap a glowing door to walk · M for map · ←/→ to move');
- tut('doors','Tap a glowing door to walk. M opens the map.'); }
+ narrate(pickNarr(isExt?'extStart':mission.objective==='boss'?'boss':'start'));
+ hint(isExt?'Tap a signpost board to march forward · M for map':'Tap a glowing door to walk · M for map · ←/→ to move');
+ tut(isExt?'exterior':'doors',isExt?'The Ještěd Road runs forward only. Follow signposts, watch for roadside ambushes or finds, and return via Village Milestone or Signal Flare.':'Tap a glowing door to walk. M opens the map.'); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -64,7 +68,7 @@ function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
 function snapshotCombat(queueIds){ const C=EXP&&EXP.combat; if(!C)return;
  const ref=u=>u.side==='hero'?['h',u.hero.id]:['e',C.enemies.indexOf(u)];
  const byUid=id=>unitByUid(id);
- EXP.combatState={v:1,roomId:C.roomId,round:C.round,
+ EXP.combatState={v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,
   heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),dd:!!u.dd,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
    stun:!!u.stun,stunGuard:!!u.stunGuard,mark:u.mark||0})),
@@ -76,7 +80,8 @@ function snapshotCombat(queueIds){ const C=EXP&&EXP.combat; if(!C)return;
  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
 function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  const room=EXP.map.rooms[EXP.room];
- if(!room||room.cleared||cs.roomId!==EXP.room||(room.type!=='battle'&&room.type!=='boss'))return false;
+ const isRoadAmbush=!!(cs.roadAmbush&&isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='ambush');
+ if(!isRoadAmbush&&(!room||room.cleared||cs.roomId!==EXP.room||(room.type!=='battle'&&room.type!=='boss')))return false;
  const heroes=cs.heroes.map((s2,i)=>{ const h=heroById(s2.id); if(!h)return null;
   h.hp=s2.dd?0:clamp(s2.hp,1,maxHp(h));
   const u=makeHeroUnit(h,i); u.hp=s2.dd?0:s2.hp; u.dispHp=u.hp; u.dd=!!s2.dd;
@@ -91,7 +96,7 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  EXP.combat={heroes,enemies,round:cs.round||1,
   queue:(cs.queue||[]).map(resolve).filter(Boolean).map(u=>u.uid),
   order:(cs.order||[]).map(resolve).filter(Boolean).map(u=>u.uid),
-  activeUid:null,phase:'anim',selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false};
+  activeUid:null,phase:'anim',selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush};
  layoutCombat(); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
@@ -105,11 +110,12 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
+ if(isExterior())return `Depth ${EXP.depth||0} · Tier ${EXP.tier} — push deeper, return via Milestone or Signal Flare.`;
  if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
  if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;
  return 'Find and dismiss the Hollow Steward.'; }
-function checkObjective(){ const m=mission(); if(EXP.objectiveDone)return;
+function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
@@ -121,9 +127,11 @@ function torchBand(){ const t=EXP.torch,B=TUNE.torch; return t>=B.radiant?4:t>=B
  // 4 radiant … 0 pitch black
 function torchLabel(){ const t=EXP.torch,B=TUNE.torch;
  return t>=B.radiant?'Radiant':t>=B.bright?'Bright':t>=B.dim?'Dim':t>0?'Flickering':'Pitch Black'; }
-function roomTitle(r){ return {entrance:'The Entrance Hall',battle:'A Room That Objects',curio:'Something Curious',
+function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
+ return {entrance:'The Entrance Hall',battle:'A Room That Objects',curio:'Something Curious',
  treasure:'The Strongroom',rest:'A Servants’ Rest',boss:'The Steward’s Hall',empty:'An Empty Room'}[r.type]||'A Room'; }
-function roomFlavor(r){ if(r.cleared&&r.type==='battle')return 'The quiet after violence. It never lasts.';
+function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);
+ if(r.cleared&&r.type==='battle')return 'The quiet after violence. It never lasts.';
  const fixed={entrance:'Coats still hang by the door. One of them is warm.',
   battle:'Something in here has been waiting with great patience.',
   curio:'The house leaves its curiosities where the curious will find them.',

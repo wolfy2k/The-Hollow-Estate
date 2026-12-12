@@ -75,6 +75,36 @@ const NARR={
   'Dust, undisturbed for decades, in the shape of a recent argument.',
   'A child’s shoe by the skirting board. One shoe.',
   'The wallpaper pattern repeats. So does something else.'
+ ],
+ extStart:[
+  'The village lanterns shrink behind the pines. Ahead, the Ještěd road climbs into white silence.',
+  'Above the ridge, Ještěd’s beacon turns through the snow. Below it, the tracks divide.',
+  'No walls out here — only spruce, wind, and signposts that point away from home.'
+ ],
+ extRoad:[
+  'Wheel ruts vanish under fresh drift. Whatever passed here had no horses.',
+  'The pines lean in as if listening for the lantern’s wick.',
+  'Snow falls sideways across the signpost. The names on the boards are half-scoured.',
+  'Ještěd’s light sweeps the high ridge and leaves the forest twice as dark.',
+  'Fresh tracks cross the track ahead and end cleanly at a bare trunk.',
+  'The cold out here is honest. The things walking in it are not.'
+ ],
+ extAmbush:[
+  'Movement between the spruce trunks — the road closes in.',
+  'Shapes step out of the drift before the lantern reaches them.',
+  'The snowbank shifts. Something has been waiting by the verge.'
+ ],
+ extMilestone:[
+  'An old granite milestone, its village arrow still cut deep. The way home lies open.',
+  'The post-road cuts past this stone. Take it home with your spoils, or press deeper into the ridge.'
+ ],
+ extFlare:[
+  'A crimson star climbs above the pines. Somewhere below, the village bell answers.',
+  'The flare burns bright against Ještěd’s flank — a clean track back to the hearth.'
+ ],
+ extRetreat:[
+  'Packs lightened in the snow, the party breaks back toward the village lights.',
+  'You drop heavy coin into the drift and run for the treeline. Alive will do.'
  ]
 };
 const BARKS={

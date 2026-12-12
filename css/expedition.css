@@ -97,6 +97,11 @@ body.reduce-motion .torch-bar i{animation:none!important}
 #action-bar .prov-btn:disabled .sub{color:var(--dim)}
 #action-bar button.primary{flex-grow:1.8;box-shadow:0 0 14px rgba(164,35,42,.4)}
 #action-bar .prov-btn{border-color:var(--line)}
+#action-bar .ext-flare-btn:not(:disabled){border-color:rgba(248,142,88,.68);background:linear-gradient(180deg,rgba(78,28,18,.86),rgba(34,12,10,.92));color:#ffe2c6}
+#action-bar .ext-flare-btn:not(:disabled):hover{border-color:#ff9e6d;box-shadow:0 0 14px rgba(255,130,78,.36)}
+#action-bar .ext-milestone-btn{border-color:#ffd76a;box-shadow:0 0 14px rgba(255,215,106,.28)}
+.room-btn.ms-node{border-color:#ffd76a;color:#fff2bd;background:rgba(58,42,14,.92)}
+.room-btn.uncharted-node{border-color:#8db6dc;color:#cfe4fa}
 #hintbar{color:#ffe9b8;font-size:14.5px;font-style:italic;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 #skill-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:6px 8px 8px;height:74px;transition:height .28s ease}
 #skill-bar:empty{display:none}
@@ -237,6 +242,10 @@ body.reduce-motion .torch-bar i{animation:none!important}
  #action-bar .curio-btn{flex:1 1 42%;min-height:42px;line-height:1.15;padding:5px 6px}
  #action-bar .curio-btn .odds{display:block;font-family:'Crimson Pro',serif;font-size:11.5px;color:#cdbd93;letter-spacing:0}
  #action-bar .curio-leave{flex:1 1 100%;min-height:34px}
+ #midstrip:has(#action-bar .ext-milestone-btn){height:88px}
+ #action-bar:has(.ext-milestone-btn){flex-wrap:wrap;align-content:center;row-gap:4px}
+ #action-bar .ext-milestone-btn{flex:1 1 100%;min-height:36px;padding:4px 8px}
+ #action-bar:has(.ext-milestone-btn) .prov-btn{flex:1 1 30%;min-height:38px;padding:3px 4px}
  #minimap{left:50%;right:auto;transform:translateX(-50%);width:min(340px,94vw)}
 }
 /* title / village / embark in short landscape: fit one screen, no scrolling page */

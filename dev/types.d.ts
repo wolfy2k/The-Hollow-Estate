@@ -24,6 +24,9 @@ interface Scene {
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
   walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number; corridorA: number; bgDip: number;
   wallScroll: number; heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */
+  // --- exterior 2.5D perspective
+  extZ?: number; extCurve?: number; extTurn?: number;
+  extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
   doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; hoverDoor: any; selTargetUid: string | null;
   doorLabelBottom?: number | null;
@@ -53,15 +56,30 @@ interface Unit {
   _pred?: any; _plate?: any; _intent?: any; _intentKey?: string;
 }
 
+interface Provision {
+  n: string; price: number; d: string; p: string; max?: number;
+}
+
+interface Mission {
+  id: string; n: string; tier: number; rooms: number; objective: string; need: number; reward: number; d: string;
+  mode?: 'interior' | 'exterior';
+}
+
+interface RoadLeg {
+  from: number; to: number; branchIdx: number; splitP: number;
+  eventKind: 'ambush' | 'curio'; curioName?: string; resolved: boolean;
+}
+
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
-  provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any;
+  provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
 }
 
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
+  depth?: number; roadName?: string; uncharted?: boolean; expanded?: boolean; branchIdx?: number; parent?: number;
 }
 
 interface Expedition {
@@ -69,6 +87,8 @@ interface Expedition {
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
+  mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number; sinceMilestone?: number;
+  roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
 }
 
 /** The campaign (this is the save file; `v` is the save version). */

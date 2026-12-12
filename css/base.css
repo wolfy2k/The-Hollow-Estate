@@ -264,6 +264,11 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .prov .cnt{font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
 .prov svg{width:34px;height:34px;stroke:var(--gold2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mission-card{cursor:pointer}.mission-card.picked{outline:2px solid var(--amber)}
+.mission-card.exterior-card{border-color:rgba(127,212,201,.38);background:linear-gradient(180deg,rgba(18,32,44,.9),rgba(10,14,20,.94))}
+.mission-card.exterior-card.picked{border-color:#7fd4c9;outline-color:#7fd4c9;box-shadow:0 0 0 1px #7fd4c9,0 0 22px rgba(127,212,201,.28),0 10px 30px rgba(0,0,0,.5)}
+.ext-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;font-size:10px;letter-spacing:.1em;vertical-align:2px;color:#dff6ff;background:rgba(127,212,201,.18);border:1px solid rgba(127,212,201,.48)}
+.prov.prov-flare{border-color:rgba(240,150,90,.35)}
+.prov.prov-flare svg{stroke:#ff9e6d}
 .party-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .slot{min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
 .slot.front-slot{border-color:rgba(232,207,148,.62)}

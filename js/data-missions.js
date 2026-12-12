@@ -3,6 +3,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** @type {Mission[]} */
 const MISSIONS=[
  {id:'short',n:'A Short Foray',tier:1,rooms:7,objective:'explore',need:5,reward:350,
   d:'Explore 5 rooms of the Frozen Manor. A first taste of the cold.'},
@@ -13,7 +14,9 @@ const MISSIONS=[
  {id:'long',n:'The Deep Winter',tier:3,rooms:13,objective:'explore',need:11,reward:1000,
   d:'Explore 11 rooms. Bring oil. Bring food. Bring spares of both.'},
  {id:'boss',n:'Dismiss the Steward',tier:3,rooms:9,objective:'boss',need:1,reward:2000,
-  d:'Find the Hollow Steward in his hall and end his employment. Forever.'}];
+  d:'Find the Hollow Steward in his hall and end his employment. Forever.'},
+ {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
+  d:'An endless winter road beneath Ještěd. Forward only — return via Village Milestone or Signal Flare.'}];
 const CURIOS=[
  {n:'Locked Strongbox',d:'Iron-bound, frost-sealed. Something shifts inside when tilted.',item:'key',itemLabel:'Use a skeleton key',
   bare:[['loot',.55,'The lock yields. Inside, the family silver — and a smell of old pennies.'],
@@ -41,3 +44,39 @@ const CURIOS=[
    ['lootSmall',.4,'Behind the rubble: a servant’s stash.']],
   withItem:[['loot',.7,'Cleared in minutes. The passage beyond kept its secrets in gold.'],
    ['heirloom',.3,'A bust of the old lord, grinning through the dust.']]}];
+const EXT_CURIOS=[
+ {n:'Overturned Coach',d:'A manor carriage on its flank in the drift. One wheel still ticks in the wind.',
+  item:'shovel',itemLabel:'Dig out the boot with a shovel',
+  bare:[['lootSmall',.5,'Frozen luggage, a cracked flask, and a purse jammed under the bench.'],
+   ['hurt',.5,'Splintered oak and frozen iron bite through the gloves.']],
+  withItem:[['loot',.75,'The boot pries open cleanly. Coin and silver travel-ware inside.'],
+   ['heirloom',.25,'A brass estate crest bolted to the coach door, still intact.']]},
+ {n:'Wayside Shrine',d:'A stone niche by the pine line. Fresh wax drips inside, though no tracks lead away.',
+  item:'oil',itemLabel:'Trim and feed the shrine wick',
+  bare:[['stressHeal',.55,'A quiet minute out of the wind. The mountain seems a step farther off.'],
+   ['stress',.45,'The carved saint has the Steward’s narrow smile. You look away too late.']],
+  withItem:[['stressHeal',1,'The oil catches cleanly. Warmth answers warmth in the snow.']]},
+ {n:'Frozen Well',d:'A timber wellhead choked with blue ice. Something glints below the frost.',
+  item:'shovel',itemLabel:'Break the ice with a shovel',
+  bare:[['lootSmall',.55,'You haul up a frostbitten bucket and a few tarnished coins.'],
+   ['disease',.45,'The well water freezes in the sleeves. The chill settles into the bones.']],
+  withItem:[['loot',.7,'The ice splits cleanly, freeing a leather satchel wedged under the curb.'],
+   ['heal',.3,'Clear meltwater and dried herbs in a tin slung below the frost line.']]},
+ {n:'Snowbound Strongbox',d:'An iron dispatch box half-swallowed by the verge, its clasp furred with rime.',
+  item:'key',itemLabel:'Unlock with a skeleton key',
+  bare:[['loot',.5,'The frozen clasp snaps off. Estate payroll, neatly bundled.'],
+   ['trap',.5,'A spring-wire guard snaps across the knuckles in the frost.']],
+  withItem:[['loot',1,'The tumblers yield without a sound. Silver coin and sealed notes.']]},
+ {n:'Collapsed Cairn',d:'Road-markers tumbled across the ditch. Something dark is wedged beneath the slate.',
+  item:'shovel',itemLabel:'Shift the stones with a shovel',
+  bare:[['hurt',.55,'Wet slate slips and pinches hard against the wrist.'],
+   ['lootSmall',.45,'Beneath the top stones: a peddler’s pouch left for spring.']],
+  withItem:[['loot',.65,'Levered clear in seconds. A traveler’s strong-pouch lay beneath.'],
+   ['heirloom',.35,'A stone crest-plaque from the old estate boundary wall.']]},
+ {n:'Abandoned Supply Cart',d:'A hand-cart slewed into the spruce roots, canvas stiff as board.',
+  item:'key',itemLabel:'Unlock the side chest',
+  bare:[['heal',.5,'Wrapped rations and clean linen beneath the frozen canvas.'],
+   ['trap',.5,'A snare wire hung across the shafts snaps shut on an ankle.']],
+  withItem:[['loot',.7,'The side chest opens to reveal coin and intact road-tolls.'],
+   ['heal',.3,'Sealed cordials and dry bandages, spared by the frost.']]}];
+function findCurio(name){ return CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }

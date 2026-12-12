@@ -27,8 +27,18 @@ function gainLoot(kind,x){ x=x||objectX(); const t=EXP.tier,dark=EXP.torch<TUNE.
   const g=RI(60,120); EXP.gold+=g; floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28);
   return `+${g} gold.`; }
  return ''; }
+function activeCurio(){
+ if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&EXP.roadLeg.curioName)
+  return findCurio(EXP.roadLeg.curioName);
+ const room=EXP.map.rooms[EXP.room];
+ return findCurio(room?room.curio:'');
+}
 async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(s.busy||EXP.combat||s.curioChoice)return;
+ if(isExterior()&&room.type==='milestone'){
+  if(typeof extractAtMilestone==='function')extractAtMilestone();
+  return;
+ }
  if(!((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))return;
  s.busy=true; s.facing=1; hint(''); updateHUD();
  // party steps toward the object while the room streams past: in
@@ -59,7 +69,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  });
  s.walking=0; s.busy=false;
  if(room.type==='curio'){ s.curioChoice=true; updateHUD();
-  const curio=CURIOS.find(c=>c.n===room.curio)||CURIOS[0];
+  const curio=findCurio(room.curio);
   narrate(curio.d,5200);
   hint(G.seenCurio?'Choose how to investigate':'Curios reward the prepared — the right provision makes them safe');
   if(!G.seenCurio){G.seenCurio=true;save();}
@@ -69,17 +79,21 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(room.type==='rest')restRoom(); }
 async function leaveCurio(){ const s=scene(); if(s.busy)return;
  s.curioChoice=false; s.busy=true; hint(''); updateHUD();
+ if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'){
+  s.busy=false; await resumeExteriorLeg(); return;
+ }
  await returnWalk();
- s.busy=false; updateHUD(); hint('Tap a door to walk on'); }
+ s.busy=false; updateHUD(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.room];
- const curio=CURIOS.find(c=>c.n===room.curio)||CURIOS[0];
+ const isRoad=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio');
+ const curio=activeCurio();
  if(s.busy)return;
  if(useItem&&curio.item){ if(EXP.prov[curio.item]<=0)return; EXP.prov[curio.item]--; }
  s.curioChoice=false; s.busy=true; hint(''); updateHUD();
  // interaction animation: crouch + sparkle / creak
  SFX.creak(); burst(objectX(),L.objFloor-L.sprite*.5,22,'255,220,160',130,.7,3);
  await gsleep(650);
- room.cleared=true;
+ if(!isRoad)room.cleared=true;
  const table=useItem&&curio.withItem?curio.withItem:curio.bare;
  /** @type {any[][]} */ const outcomes=table; // rows are [kind, weight, ...]
  let roll=Math.random(),outcome=outcomes[outcomes.length-1];
@@ -118,9 +132,10 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  narrate(text+(extra?' '+extra:''),5600);
  expLog(`${curio.n}: ${text} ${extra}`);
  await gsleep(900);
+ if(isRoad){ s.busy=false; save(); updateHUD(); await resumeExteriorLeg(); return; }
  await returnWalk();
  s.busy=false; save(); updateHUD(); checkObjective();
- hint('Tap a door to walk on'); }
+ hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); SFX.creak();
  burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
@@ -131,10 +146,10 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
   msg+=' A family relic recovered.'; }
- narrate('The strongroom yields its hoard. '+msg,5200);
- expLog('Strongroom: '+msg);
+ narrate((isExterior()?'The snowbound strongbox yields its hoard. ':'The strongroom yields its hoard. ')+msg,5200);
+ expLog((isExterior()?'Roadside stash: ':'Strongroom: ')+msg);
  await gsleep(800); await returnWalk(); s.busy=false;
- save(); updateHUD(); checkObjective(); hint('Tap a door to walk on'); }
+ save(); updateHUD(); checkObjective(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); room.cleared=true;
  partyHeroes().forEach((h,i)=>{ h.hp=Math.min(maxHp(h),h.hp+RI(...TUNE.expedition.restHp));
@@ -143,8 +158,8 @@ async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
   floater(pp.x,pp.y-L.sprite*pp.scale-42,`+HP −${TUNE.expedition.restStressHeal} stress`,'#ffe9b8',21); });
  EXP.torch=clamp(EXP.torch+TUNE.expedition.restTorchGain,0,100);
- SFX.heal(); narrate('A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
+ SFX.heal(); narrate(isExterior()?'A brief shelter out of the ridge wind. Wounds dressed, embers stoked, lantern trimmed.':'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
- save(); updateHUD(); hint('Tap a door to walk on'); }
+ save(); updateHUD(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({approachObject, leaveCurio, resolveCurio});

@@ -42,6 +42,7 @@ const TRINKETS=[
  {id:'t8',n:'Ancestor’s Signet',d:'+15% dmg, +15% stress taken',mod:{dmg:15,stressRes:-15}},
  {id:'t9',n:'Silver Bell',d:'healing done +25%',mod:{healPct:25}},
  {id:'t10',n:'Manor Wine, Unopened',d:'+12% max HP, −1 SPD',mod:{hpPct:12,spd:-1}}];
+/** @type {Record<string, Provision>} */
 const PROVISIONS={
  food:{n:'Food',price:8,d:'Hunger checks & resting',p:'M4 14c0-4 4-7 8-7s8 3 8 7c0 2-1 3-3 3H7c-2 0-3-1-3-3zM8 10l2 3M13 10l2 3'},
  oil:{n:'Lantern Oil',price:12,d:'+25 torchlight',
@@ -49,4 +50,6 @@ const PROVISIONS={
  bandage:{n:'Bandages',price:10,d:'Cure bleed',p:'M4 9l11-5 5 11-11 5zM12 8v6M9 11h6'},
  antivenom:{n:'Antivenom',price:10,d:'Cure blight',p:'M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3M8 15h8'},
  key:{n:'Skeleton Key',price:15,d:'Open locked curios safely',p:'M7 14m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10 11L20 4M17 7l3 3M14 9l2 2'},
- shovel:{n:'Shovel',price:12,d:'Clear rubble, dig graves',p:'M13 4l7 7-3 3-7-7zM10 10L4 16c-1 3 0 5 0 5s2 1 5 0l6-6'}};
+ shovel:{n:'Shovel',price:12,d:'Clear rubble, dig graves',p:'M13 4l7 7-3 3-7-7zM10 10L4 16c-1 3 0 5 0 5s2 1 5 0l6-6'},
+ flare:{n:'Signal Flare',price:100,max:2,d:'Safe return from a quiet crossroads (exterior)',
+  p:'M12 3l1.4 3.6L17 8l-3.6 1.4L12 13l-1.4-3.6L7 8l3.6-1.4zM12 13v8M9 21h6'}};
