@@ -273,7 +273,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  await gsleep(1050);
  const wasBoss=room.type==='boss';
  EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null; s.corridorA=0;s.bgDip=0;
- save(); s.busy=true; updateHUD(); await walkIn(); if(EXP!==exp)return; s.busy=false; updateHUD();
+ save(); s.busy=true; updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
  checkObjective();
  if(!EXP.objectiveDone)hint('Tap a door to walk on'); }

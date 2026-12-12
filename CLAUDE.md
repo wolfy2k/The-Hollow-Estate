@@ -18,20 +18,19 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets). Must print `check: OK`. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md`. |
 | `npm run where -- name` | Definition + callers of a symbol. |
-| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 16/16`; details in `window.__smoke`. Covers boot, hub tabs, embark, expedition, fight, flee, retreat, victory, summary, save round-trip and corrupt save. |
+| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 17/17`; details in `window.__smoke`. Covers boot, hub tabs, embark, expedition, fight, flee, retreat, victory, summary, save round-trip and corrupt save. |
 | Fixture URLs | `?dev=1&speed=4&seed=1&fixture=combat&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170` (also `hub[&tab=]`, `embark`, `explore`, `summary`). Jumps to a state in one navigation. See `dev/dev.js`. |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane caches scripts hard: add `?v=N` and `fetch(url,{cache:'reload'})`.
 
 ## Layout
-`index.html` loads, in this order: core, data, audio, state, ui, hub, embark, scene-layout, scene-hud, scene-render,
-expedition-input, expedition, combat, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
-(ES modules would break `file://`). `dev/dev.js` loads only with `?seed=/?fixture=/?smoke=` in the URL.
-- `core.js` helpers + the delegated click/keyboard dispatcher. `data.js` classes, enemies, missions, narration. `state.js` save/load, hero model.
-- `ui.js` snow, topbar, modals, settings, tutorial guide. `hub.js` title + village tabs. `embark.js` party/provisions.
-- `scene-layout.js` layout `L`, scene state, tween/floater/banner fx. `scene-hud.js` HUD, action bar, minimap. `scene-render.js` all canvas drawing.
-- `expedition*.js` map, rooms, curios, finish. `combat.js` combat rules, turn flow, skills.
+`index.html` loads, in this order: core, data*, audio, state, ui*, hub*, embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
+(ES modules would break `file://`). `dev/dev.js` loads only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
+- `core.js` helpers + the delegated click/keyboard dispatcher. `data*.js` traits/items (`data.js`), classes (`data-classes.js`), enemies (`data-enemies.js`), missions/curios (`data-missions.js`), narration (`data-narration.js`), tuning constants (`data-tuning.js`). `state.js` save/load, hero model.
+- `ui*.js` snow, fullscreen, topbar, modals, settings, tutorial guide. `hub*.js` title + village tabs. `embark.js` party/provisions.
+- `scene*.js` layout `L`, scene state, tween/floater/banner fx, HUD/minimap, canvas passes (`scene-render`, `scene-passes`, `scene-bg`, `scene-bg-fx`, `scene-sprites`, `scene-figures`, `scene-plates`, `scene-doors`, `scene-props`).
+- `expedition*.js` map, rooms, curios, finish. `combat*.js` combat rules, turn flow, skills, effects.
 - Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
 
@@ -47,13 +46,13 @@ expedition-input, expedition, combat, init (init boots the game and must be last
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists current violations; existing ones are known debt, see `REFACTOR-PLAN.md`).
 
 ## Recipes
-- **Tune balance**: numbers are in `data.js` (skills, enemies, missions) and `combat.js` (crit/mark/flee/stress constants). Change, then fight via a fixture.
-- **Add an enemy**: `ENEMIES` in `data.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`combat.js`), intent kinds in `intentOf`.
+- **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Change, then fight via a fixture.
+- **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`.
 - **Add a hub tab**: tabs array in `renderHub` (`hub.js`) + a `hubX()` renderer + smoke list in `dev/dev.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
 - **Add a fixture/smoke step**: `dev/dev.js`.
 
 ## Status
-Done: core bug pass, UI/UX + graphics pass, type check, check script, fixtures + smoke, typed state.
-Planned (see `REFACTOR-PLAN.md`): split the large files by concern, decompose the giant functions, split CSS, central tuning file.
+Done: core bug pass, UI/UX + graphics pass, type check, check script, fixtures + smoke, closed state types (`dev/types.d.ts`), file splits (38 JS files, all <=350 lines), giant-function decomposition (0 functions >60 lines), central `js/data-tuning.js`, entity-split `js/data*.js`.
+Remaining optional debt (see `REFACTOR-PLAN.md`): wrap remaining >140-char lines in untouched files; optional `noImplicitAny` annotations.
 Plans/history: `IMPROVEMENT-PLAN.md`, `UI-UX-GRAPHICS-PLAN.md`.
