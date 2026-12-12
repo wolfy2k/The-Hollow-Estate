@@ -93,6 +93,11 @@ function setLayout(w,h){
   if(ref>0)dockRef=ref+pad; }
  L.dockRef=dockRef;
  L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
+ layoutStage(w);
+ layoutCamera(w,wasPortrait,oldW);
+}
+/* Ground baselines, spacing, sprite height and label scale. */
+function layoutStage(w){
  const staging=L.stageBot-L.stageTop;
  if(!PORTRAIT){
   FLOOR=EFLOOR=L.stageBot-28;
@@ -112,6 +117,9 @@ function setLayout(w,h){
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;
  L.objFloor=PORTRAIT?EFLOOR+38:FLOOR;
  L.name=clamp(L.spacing*.155,11.5,14.5)*clamp((G&&G.settings&&G.settings.text)||1,.9,1.25);
+}
+/* Keep camera centred across orientation or initial resize. */
+function layoutCamera(w,wasPortrait,oldW){
  const sc=scene();
  // a centred camera stays centred across first layout/resize (the scene
  // is born at a default 1280 wide; without this desktop staging sat

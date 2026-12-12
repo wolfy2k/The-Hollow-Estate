@@ -53,10 +53,10 @@ Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 rel
 Expedition preparation screen: objective, party of four, provisions.
 Functions: lastPartyValid:7 gotoEmbark:10 embarkAgain:17 suggestedProv:18 applySuggestedProv:21 provWarnings:25 provCost:30 renderEmbark:31(51) toggleParty:82 moveParty:86 adjProv:88
 
-## js/scene-layout.js · 189 lines
+## js/scene-layout.js · 197 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 Data/consts: VW:17 RANK_SCALE:20 PARALLAX:44
-Functions: transitOff:49 roomPan:57 setLayout:64(66) heroPos:130 enemyPos:133 partyPos:136 objectX:141 enemyXs:148 UH:168 fy:181 cy:187 objTopY:188
+Functions: transitOff:49 roomPan:57 setLayout:64 layoutStage:100 layoutCamera:122 heroPos:138 enemyPos:141 partyPos:144 objectX:149 enemyXs:156 UH:176 fy:189 cy:195 objTopY:196
 
 ## js/scene-fx.js · 151 lines
 Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
@@ -80,10 +80,10 @@ Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissol
 Data/consts: FIGCACHE:120 IDLE_POSE:183
 Functions: silhouette:8 brightSprite:18 drawSprite:25 spriteGround:65 spriteBody:81 drawDeath:105 figureSprite:121 unitDrawPos:155 idlePulse:191 idlePose:194 drawUnit:226(48) unitSmoothState:274 unitPoseSway:296 unitDrawFigure:312 unitQueuePlate:347
 
-## js/scene-plates.js · 158 lines
+## js/scene-plates.js · 163 lines
 Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
-Data/consts: INTENT_GLYPH:81
-Functions: plateMetrics:10 drawBars:18(70) intentCached:88 statusChips:96 drawPlate:118(41)
+Data/consts: INTENT_GLYPH:86
+Functions: plateMetrics:10 drawBars:18(43) drawStressBar:61 intentCached:93 statusChips:101 drawPlate:123(41)
 
 ## js/scene-props.js · 473 lines
 Canvas doors and room objects (curios) for the exploration scene.
@@ -136,4 +136,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 4920 lines in 29 files.
+Total JS: 4933 lines in 29 files.

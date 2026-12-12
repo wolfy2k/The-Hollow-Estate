@@ -55,6 +55,10 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
  ctx.textAlign='right';
  ctx.strokeText(hpTxt,x+w/2-3,ty);ctx.fillText(hpTxt,x+w/2-3,ty);
  if(u.side!=='hero')return H;
+ return drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f);
+}
+/* Stress bar below HP for hero plates. */
+function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  const sf=clamp((u.dispStress!=null?u.dispStress:u.hero.stress)/200,0,1),y2=y+H+3,SH=pm.stH;
  ctx.fillStyle='rgba(0,0,0,.85)'; ctx.fillRect(x-w/2,y2,w,SH);
  ctx.fillStyle='rgba(58,66,92,.78)'; ctx.fillRect(bx,y2+1,bw,SH-2); // a visible empty track, so 20/200 reads as "a little"
@@ -75,7 +79,8 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
  ctx.strokeText(stLbl,x-w/2+3,sty);ctx.fillText(stLbl,x-w/2+3,sty);
  ctx.textAlign='right';ctx.fillStyle='#fff';
  ctx.strokeText(stNum,x+w/2-3,sty);ctx.fillText(stNum,x+w/2-3,sty);
- return H+3+SH; }
+ return H+3+SH;
+}
 /* the intent chip's own glyph per kind (⚔ attack, ⚔+ heavy, ⚔⚔ all, ↯ dread,
    ☣ blight/bleed, ⇤ moving); label colours come from intentOf */
 const INTENT_GLYPH={attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'↯',dot:'☣',move:'⇤'};
