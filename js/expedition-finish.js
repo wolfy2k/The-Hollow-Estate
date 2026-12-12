@@ -22,25 +22,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  const newTrinkets=[];
  EXP.loot.forEach(name=>{ const t=TRINKETS.find(x=>x.n===name);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
- const notes=[]; const heroRows=[];
- survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
-  const xpGain=success?3:2;
-  const gained=[]; // quirks earned on this return, shown as chips on the hero's row
-  h.xp+=xpGain;
-  const newLevel=clamp(Math.floor(h.xp/4),0,3);
-  if(newLevel>h.level){h.level=newLevel;notes.push(`${esc(h.name)} reaches Resolve ${newLevel}.`);}
-  h.hp=maxHp(h);
-  if(Math.random()<.4){ const q=Math.random()<.55?pick(QUIRKS_POS):pick(QUIRKS_NEG);
-   if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
-  if(h.stress<100&&h.affliction&&Math.random()<.3){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
-  h.virtue=null;
-  // summary row: bust, XP, a small stress bar with the change coloured, new quirks as chips
-  const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
-  heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
-   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'</b>':''}</span></div>
-    <div class="sh-stress"><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
-     <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
-    <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
+ const {notes,heroRows}=finishHeroRows(survivors,success);
  G.roster.forEach(h=>h.resting=false);
  G.reliefUsed={tavern:0,abbey:0}; G.week++; refreshCoach();
  const wasBoss=m.objective==='boss'&&success;
@@ -69,6 +51,29 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ${wasBoss?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
    </div>`; }
  updateHUD(); }
+/* Update surviving heroes and build summary rows. */
+function finishHeroRows(survivors,success){
+ const notes=[]; const heroRows=[];
+ survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
+  const xpGain=success?3:2;
+  const gained=[]; // quirks earned on this return, shown as chips on the hero's row
+  h.xp+=xpGain;
+  const newLevel=clamp(Math.floor(h.xp/4),0,3);
+  if(newLevel>h.level){h.level=newLevel;notes.push(`${esc(h.name)} reaches Resolve ${newLevel}.`);}
+  h.hp=maxHp(h);
+  if(Math.random()<.4){ const q=Math.random()<.55?pick(QUIRKS_POS):pick(QUIRKS_NEG);
+   if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
+  if(h.stress<100&&h.affliction&&Math.random()<.3){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
+  h.virtue=null;
+  // summary row: bust, XP, a small stress bar with the change coloured, new quirks as chips
+  const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
+  heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'</b>':''}</span></div>
+    <div class="sh-stress"><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
+     <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
+    <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
+ return {notes,heroRows};
+}
 /* Campaign-complete recap: presentation of data the campaign already keeps. */
 function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
  const fallen=G.graveyard;

@@ -106,9 +106,9 @@ Functions: useOil:6 eatFood:12 stepTick:48 walkTravel:50 returnWalk:82 walkIn:99
 Expedition rooms: stress, loot, curios, treasure, resting.
 Functions: addStress:6 gainLoot:12 approachObject:30 leaveCurio:70 resolveCurio:74(50) openTreasure:124 restRoom:138
 
-## js/expedition-finish.js · 95 lines
+## js/expedition-finish.js · 100 lines
 Expedition end: retreat, finish and summary, campaign recap, return to village.
-Functions: retreat:6 finishExpedition:9(64) campaignRecapHTML:73 confirmNewCampaign:87 returnToVillage:90
+Functions: retreat:6 finishExpedition:9(46) finishHeroRows:55 campaignRecapHTML:78 confirmNewCampaign:92 returnToVillage:95
 
 ## js/combat.js · 132 lines
 Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
@@ -122,9 +122,9 @@ Functions: selectSkill:6 unitInfo:22 combatProv:40 moveActive:52 passTurn:59 fle
 Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 Functions: syncHeroesFromCombat:6 healUnit:9 applyStress:18 flushResolves:26 checkResolve:27 damageUnit:51 killEnemy:71 killHero:79 shiftUnit:91 skillKind:96 projKind:103 flyProjectile:108 classFlourish:121
 
-## js/combat-flow.js · 266 lines
+## js/combat-flow.js · 286 lines
 Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
-Functions: executeSkill:6(145) nextRound:151 advanceQueue:165(44) endTurn:209 enemyAct:214 checkCombatEnd:233 combatVictory:237 combatWipe:260
+Functions: executeSkill:6 skillTarget:38(41) skillApproach:79 skillSupport:103 skillImpact:120 skillStatus:151 nextRound:171 advanceQueue:185(44) endTurn:229 enemyAct:234 checkCombatEnd:253 combatVictory:257 combatWipe:280
 
 ## js/init.js · 13 lines
 Boot: clear stale view state and render the title screen. Must load last.
@@ -136,4 +136,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 4933 lines in 29 files.
+Total JS: 4958 lines in 29 files.

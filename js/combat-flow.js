@@ -20,6 +20,63 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
  // no camera lean: the lunge, recoil and floaters are the motion
+ await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
+ for(const t of live){ if(t.dead)continue;
+  await skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir);
+ }
+ if(fx.moveSelf)shiftUnit(actor,fx.moveSelf);
+ if(!hostile&&!fx.heal)clog(`${esc(actor.name)} uses ${skill.n}.`);
+ // return from lunge
+ if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
+  await tween(380,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
+   actor.x=x0+(actor.homeX-x0)*ov;
+   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
+ actor.lean=0;
+ updateHUD(); await gsleep(240);
+ endTurn(); }
+/* Resolve one target hit, miss, damage, stress and status. */
+async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
+  const tst=unitStats(t);
+  await skillSupport(actor,skill,t,fx,s);
+  if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(240); return; }
+  C.threat=null; // the blow lands: the telegraph has done its job
+  const acc=skill.acc+ast.acc+(EXP.torch<25&&actor.side==='enemy'?5:0);
+  const hitChance=clamp(acc-tst.dodge,5,97);
+  if(Math.random()*100>hitChance){
+   const dodged=tst.dodge>=12;
+   t.recoil=PORTRAIT?(dodged?(Math.random()<.5?-30:30):0):dir*(dodged?52:34);
+   t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
+   if(dodged)burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
+   floater(t.x,fy(t,50),dodged?'DODGED':'MISS','#bfe3ff',dodged?32:28); SFX.miss();
+   setTimeout(()=>{t.lean=0;},380);
+   clog(`${esc(actor.name)}’s ${skill.n} misses ${esc(t.name)}.`);
+   updateHUD(); await gsleep(500); return; }
+  const critChance=skill.crit+ast.crit+(EXP.torch<25&&actor.side==='hero'?4:0);
+  const crit=Math.random()*100<critChance;
+  let dmg=0;
+  if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100);
+   if(t.mark>0)dmg*=1.25;
+   if(actor.side==='enemy'&&EXP.torch<25)dmg*=1.2;
+   if(actor.side==='enemy'&&EXP.torch>=75)dmg*=.9;
+   dmg*=1-tst.prot/100;
+   if(crit)dmg*=1.5;
+   dmg=Math.max(1,Math.round(dmg)); }
+  // impact: hit-stop, recoil, burst — and a minimal few-px jolt only
+  // when the blow earns it (crit, lethal, heavy, or a boss slam);
+  // ordinary hits move the victim, not the screen
+  await skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit);
+  if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skill.stress);
+   floater(t.x,fy(t,75),'+'+real+' stress','#d8b8ff',27); SFX.stress();
+   burst(t.x,cy(t),18,'170,130,230',130,.8,3);
+   clog(`${esc(t.name)}’s nerve frays (+${real} stress).`);
+   await gsleep(420); }
+  skillStatus(skill,t,tst,fx);
+  if(fx.healSelf&&dmg>0){ const a=healUnit(actor,fx.healSelf,actor);
+   floater(actor.x,fy(actor,55),'+'+a+' HP','#9fe86a',24); }
+  updateHUD(); await gsleep(300);
+}
+/* Lunge, projectile flight, or support bell animation. */
+async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
  if(kind==='melee'&&live.length===1){ const t=live[0];
   actor.lunging=true; const x0=actor.x,y0=actor.y;
   const x1=PORTRAIT?t.x+(actor.x<t.x?-52:52):t.x-dir*clamp(L.spacing*.92,64,118);
@@ -41,8 +98,9 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
   (s.rings=s.rings||[]).push({x:actor.x,y:actor.y-6,t:0,col:'255,215,140'});
   SFX.bell();
  }
- for(const t of live){ if(t.dead)continue;
-  const tst=unitStats(t);
+}
+/* Apply heal, stress heal and buff effects to a target. */
+async function skillSupport(actor,skill,t,fx,s){
   if(fx.heal){ const amt=healUnit(t,RI(fx.heal[0],fx.heal[1]),actor);
    floater(t.x,fy(t,50),'+'+amt+' HP','#8affb0',32);
    t.glowT=1; (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'140,255,170'});
@@ -57,32 +115,9 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
   if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.n});
    floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(' '),'#ffe9b8',22);
    (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'255,215,140'}); }
-  if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(240); continue; }
-  C.threat=null; // the blow lands: the telegraph has done its job
-  const acc=skill.acc+ast.acc+(EXP.torch<25&&actor.side==='enemy'?5:0);
-  const hitChance=clamp(acc-tst.dodge,5,97);
-  if(Math.random()*100>hitChance){
-   const dodged=tst.dodge>=12;
-   t.recoil=PORTRAIT?(dodged?(Math.random()<.5?-30:30):0):dir*(dodged?52:34);
-   t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
-   if(dodged)burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
-   floater(t.x,fy(t,50),dodged?'DODGED':'MISS','#bfe3ff',dodged?32:28); SFX.miss();
-   setTimeout(()=>{t.lean=0;},380);
-   clog(`${esc(actor.name)}’s ${skill.n} misses ${esc(t.name)}.`);
-   updateHUD(); await gsleep(500); continue; }
-  const critChance=skill.crit+ast.crit+(EXP.torch<25&&actor.side==='hero'?4:0);
-  const crit=Math.random()*100<critChance;
-  let dmg=0;
-  if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100);
-   if(t.mark>0)dmg*=1.25;
-   if(actor.side==='enemy'&&EXP.torch<25)dmg*=1.2;
-   if(actor.side==='enemy'&&EXP.torch>=75)dmg*=.9;
-   dmg*=1-tst.prot/100;
-   if(crit)dmg*=1.5;
-   dmg=Math.max(1,Math.round(dmg)); }
-  // impact: hit-stop, recoil, burst — and a minimal few-px jolt only
-  // when the blow earns it (crit, lethal, heavy, or a boss slam);
-  // ordinary hits move the victim, not the screen
+}
+/* Hit feedback, damage application, crit stress and hit-stop. */
+async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
   if(dmg>0){ const heavy=dmg>=14||dmg>=t.maxHp*.28, lethal=dmg>=t.hp;
    if(crit)shake(3.6,dir,.3);
    else if(lethal)shake(3,dir,.3);
@@ -111,11 +146,9 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
    clog(`${esc(actor.name)}’s ${skill.n} ${crit?'CRITS':'hits'} ${esc(t.name)} for ${dmg}.`);
    await gsleep(crit?620:470); // hit-stop feel
   } else { burst(t.x,cy(t),20,'190,140,255',150,.7,3.2); await gsleep(380); }
-  if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skill.stress);
-   floater(t.x,fy(t,75),'+'+real+' stress','#d8b8ff',27); SFX.stress();
-   burst(t.x,cy(t),18,'170,130,230',130,.8,3);
-   clog(`${esc(t.name)}’s nerve frays (+${real} stress).`);
-   await gsleep(420); }
+}
+/* Apply bleed, blight, stun, mark, debuff and pull/push. */
+function skillStatus(skill,t,tst,fx){
   if(!t.dead){
    if(fx.bleed){ if(Math.random()*100<fx.bleed[2]-tst.bleedRes+30){
      t.dots.bleed={dmg:fx.bleed[0],rounds:fx.bleed[1]};
@@ -134,20 +167,7 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
    if(fx.pull){shiftUnit(t,-fx.pull);floater(t.x,fy(t,75),'DRAGGED','#bfe3ff',22);}
    if(fx.push){shiftUnit(t,fx.push);floater(t.x,fy(t,75),'SHOVED','#bfe3ff',22);}
   }
-  if(fx.healSelf&&dmg>0){ const a=healUnit(actor,fx.healSelf,actor);
-   floater(actor.x,fy(actor,55),'+'+a+' HP','#9fe86a',24); }
-  updateHUD(); await gsleep(300);
- }
- if(fx.moveSelf)shiftUnit(actor,fx.moveSelf);
- if(!hostile&&!fx.heal)clog(`${esc(actor.name)} uses ${skill.n}.`);
- // return from lunge
- if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
-  await tween(380,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
-   actor.x=x0+(actor.homeX-x0)*ov;
-   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
- actor.lean=0;
- updateHUD(); await gsleep(240);
- endTurn(); }
+}
 async function nextRound(){ const C=EXP.combat; if(!C)return;
  C.round++;
  allUnits().forEach(u=>{u.buffs=u.buffs.filter(b=>--b.rounds>0);
