@@ -73,3 +73,5 @@ function hubGraveyard(){ if(!G.graveyard.length)return `<div class="panel" style
   <div class="hcls"><span class="class-ico">${CLASS_ICON[d.cls]||''}</span>${CLASSES[d.cls].name} · Resolve ${d.level}</div>
   <p class="small">Fell in week ${d.week}. ${esc(d.cause||'The manor keeps its own counsel.')}</p>
   <p class="epitaph">“${epitaphs[i%epitaphs.length]}”</p></div>`).join('')}</div>`; }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({buyUpgrade, relief, treatAffliction, treatQuirk});

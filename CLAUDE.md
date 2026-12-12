@@ -36,7 +36,7 @@ expedition-input, expedition, combat, init (init boots the game and must be last
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
 
 ## Rules that bite
-- **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` or listed in `ACTION_FNS` (both in `core.js`); `check` fails on dead ones.
+- **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
 - **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow.
 - **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
@@ -49,7 +49,7 @@ expedition-input, expedition, combat, init (init boots the game and must be last
 - **Tune balance**: numbers are in `data.js` (skills, enemies, missions) and `combat.js` (crit/mark/flee/stress constants). Change, then fight via a fixture.
 - **Add an enemy**: `ENEMIES` in `data.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`combat.js`), intent kinds in `intentOf`.
 - **Add a hub tab**: tabs array in `renderHub` (`hub.js`) + a `hubX()` renderer + smoke list in `dev/dev.js`.
-- **Add an action**: write the function, add its name to `ACTION_FNS` (or a key to `ACTIONS`), use `data-act`. `npm run check`.
+- **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
 - **Add a fixture/smoke step**: `dev/dev.js`.
 
 ## Status

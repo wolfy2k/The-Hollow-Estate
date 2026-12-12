@@ -3,10 +3,10 @@
 Load order = list order (classic scripts, one shared global scope). `name:line` = top-level function; `name:line(N)` = long function of N lines (>40).
 Read by line range (e.g. `Read js/combat.js offset=130 limit=60`), not whole files. Find a symbol: `npm run where -- <name>`.
 
-## js/core.js · 74 lines
+## js/core.js · 67 lines
 Helpers, dev-speed flag, and the delegated data-act input dispatch.
-Data/consts: UID:13 DEV_PARAMS:18 DEV_SPEED:19 ACTIONS:30 ACTION_FNS:45
-Functions: actArg:55
+Data/consts: UID:13 DEV_PARAMS:18 DEV_SPEED:19 ACTIONS:30 ACTION_REG:45
+Functions: registerFns:47 actArg:48
 
 ## js/data.js · 166 lines
 Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
@@ -23,33 +23,33 @@ Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 Data/consts: SAVE_KEY:7 UI:11
 Functions: newHero:12 freshGame:22 save:31 normalizeSave:35 load:70 heroById:77 quirkObj:78 modsOf:79 maxHp:86 heroStats:88 rosterCap:93 refreshCoach:94
 
-## js/ui.js · 164 lines
+## js/ui.js · 166 lines
 Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 Functions: fsElement:40 fsSupported:41 fsEmbedded:43 fsClearlyDesktop:48 fsUseMaximize:62 fsOn:65 fsBtn:66 syncFsButtons:71 fsToast:78 fsRelayout:82 setMaximized:88 exitFs:106 fsViewportSane:109 fsBailToMaximize:117 fsHealthCheck:118 toggleFullscreen:125 onFsChange:156
 
-## js/ui-widgets.js · 74 lines
+## js/ui-widgets.js · 76 lines
 Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 Data/consts: CLASS_ICON:58
 Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 applyMute:39 toggleMute:43 bars:44 heroTags:49 levelPips:57 conditionOf:59 heroCard:67
 
-## js/ui-modal.js · 102 lines
+## js/ui-modal.js · 104 lines
 Modals, settings, tutorial guide card, help.
 Functions: modal:10 closeModal:28 confirmModal:32 narratorModal:37 showSettings:40 setSetting:63 setTutSetting:64 setMutedSetting:67 tut:72 guide:83 guidePump:86 hideGuide:90 guideReset:92 showHelp:93
 
-## js/hub.js · 121 lines
+## js/hub.js · 123 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
 Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(46) resetCampaign:95 marchChecklist:98 hubEstate:110
 
-## js/hub-roster.js · 80 lines
+## js/hub-roster.js · 82 lines
 Village roster and stagecoach tabs, hero detail and upgrades of a hero.
 Functions: hubRoster:6 heroDetail:15(41) spentGold:56 upWeapon:57 upArmor:58 upSkill:59 equipTrinket:60 unequipTrinket:61 dismissHero:62 rosterLine:65 hubCoach:70 recruit:78
 
-## js/hub-town.js · 76 lines
+## js/hub-town.js · 78 lines
 Village buildings: upgrades, rest and treatment, graveyard.
 Data/consts: UPGRADES:6
 Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 relief:51 treatAffliction:56 treatQuirk:59 hubGraveyard:63
 
-## js/embark.js · 89 lines
+## js/embark.js · 91 lines
 Expedition preparation screen: objective, party of four, provisions.
 Functions: lastPartyValid:7 gotoEmbark:10 embarkAgain:17 suggestedProv:18 applySuggestedProv:21 provWarnings:25 provCost:30 renderEmbark:31(51) toggleParty:82 moveParty:86 adjProv:88
 
@@ -63,9 +63,9 @@ Scene state, settings, image loading, tween/floater/shake/banner/narration/hint 
 Data/consts: IMG:28
 Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 tween:59 burst:63 motes:67 plateUnitAt:72 dockQuiet:77 floater:78 shake:111 flash:118 vignette:120 showBanner:123 narrate:129 hint:135 syncMid:141
 
-## js/scene-hud.js · 286 lines
+## js/scene-hud.js · 288 lines
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-Functions: renderExpedition:7(44) toggleMuteScene:51 toggleMap:52 retreatClick:53 confirmRetreat:58 cancelRetreat:59 updateHUD:60 curioOdds:98 renderActionBar:103 pips:143 skillDisabledReason:145 renderSkillBar:149 fxText:186 setPreview:202 targetPreview:204 renderPreview:213 cancelTargeting:240 renderMinimap:242(45)
+Functions: renderExpedition:7(44) toggleMuteScene:51 toggleMap:52 retreatClick:53 confirmRetreat:58 cancelRetreat:59 updateHUD:60 curioOdds:98 renderActionBar:103 pips:143 skillDisabledReason:145 renderSkillBar:149 fxText:186 setPreview:202 targetPreview:204 renderPreview:213 cancelTargeting:240 renderMinimap:242(47)
 
 ## js/scene-render.js · 421 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
@@ -89,32 +89,32 @@ Functions: plateMetrics:10 drawBars:18(70) intentCached:88 statusChips:96 drawPl
 Canvas doors and room objects (curios) for the exploration scene.
 Functions: doorSpots:6 doorLayout:18(50) drawDoors:68(169) drawRoomObject:237(145)
 
-## js/expedition-input.js · 89 lines
+## js/expedition-input.js · 91 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
 Data/consts: RETREAT_TIP:17
 Functions: pickUnit:9 onCanvasMove:18 onCanvasTap:29(43) cycleTarget:72 confirmSkill:78 walkDirection:84
 
-## js/expedition.js · 135 lines
+## js/expedition.js · 137 lines
 Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 Functions: genMap:7 startExpedition:35 serializeExp:55 deserializeExp:57 snapshotCombat:64 resumeCombat:77 mission:105 partyHeroes:106 objectiveText:107 checkObjective:112 torchBand:120 torchLabel:122 roomTitle:124 roomFlavor:126 expLog:134
 
-## js/expedition-walk.js · 172 lines
+## js/expedition-walk.js · 174 lines
 Expedition movement: provisions use, walking between rooms, corridor events.
 Functions: useOil:6 eatFood:12 stepTick:48 walkTravel:50 returnWalk:82 walkIn:99 corridorEvent:109 moveToRoom:138
 
-## js/expedition-curio.js · 149 lines
+## js/expedition-curio.js · 151 lines
 Expedition rooms: stress, loot, curios, treasure, resting.
 Functions: addStress:6 gainLoot:12 approachObject:30 leaveCurio:70 resolveCurio:74(50) openTreasure:124 restRoom:138
 
-## js/expedition-finish.js · 93 lines
+## js/expedition-finish.js · 95 lines
 Expedition end: retreat, finish and summary, campaign recap, return to village.
 Functions: retreat:6 finishExpedition:9(64) campaignRecapHTML:73 confirmNewCampaign:87 returnToVillage:90
 
-## js/combat.js · 130 lines
+## js/combat.js · 132 lines
 Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 intentOf:22 skillsOf:34 unitStats:35 makeEnemyUnit:47 makeHeroUnit:54 enemyComposition:58 layoutCombat:69 enterRoomCombat:74 clog:114 validTargets:122
 
-## js/combat-actions.js · 81 lines
+## js/combat-actions.js · 83 lines
 Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 Functions: selectSkill:6 unitInfo:22 combatProv:40 moveActive:52 passTurn:59 fleeCombat:65
 
@@ -132,4 +132,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/style.css · 724 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:621 · Phase 5/6: mobile + accessibility, action bar, guide card:648
 
-Total JS: 4682 lines in 29 files.
+Total JS: 4705 lines in 29 files.

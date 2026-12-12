@@ -86,3 +86,5 @@ function toggleParty(id){ const i=UI.party.indexOf(id);
 function moveParty(i,dir){ const j=i+dir; if(j<0||j>=UI.party.length)return;
  [UI.party[i],UI.party[j]]=[UI.party[j],UI.party[i]]; SFX.click(); render(); }
 function adjProv(k,d){ UI.prov[k]=clamp(UI.prov[k]+d,0,24); SFX.click(); render(); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({adjProv, applySuggestedProv, embarkAgain, gotoEmbark, moveParty, toggleParty});

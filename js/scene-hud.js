@@ -283,3 +283,5 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
    <span class="lg"><span class="sw">?</span>Unexplored</span>
    <span class="lg lg-icons">⚔ battle · ✦ curio · ◆ strongroom · ☾ rest · ♜ Steward · ⌂ entrance</span>
   </div>`; }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({cancelRetreat, cancelTargeting, confirmRetreat, retreatClick, setPreview, toggleMap, toggleMuteScene});

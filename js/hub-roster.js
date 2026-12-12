@@ -77,3 +77,5 @@ function hubCoach(){ const full=G.roster.length>=rosterCap();
    ${needText(full?`Roster full (${G.roster.length}/${rosterCap()})`:'')}</div>`})).join('')||'<p class="panel">No arrivals this week.</p>'}</div>`; }
 function recruit(i){ if(G.roster.length>=rosterCap())return; const h=G.coach.splice(i,1)[0];
  G.roster.push(h); SFX.bell(); save(); render(); toast(`${h.name.split(' ')[0]} joins the roster (${G.roster.length}/${rosterCap()})`); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({dismissHero, equipTrinket, heroDetail, recruit, unequipTrinket, upArmor, upSkill, upWeapon});

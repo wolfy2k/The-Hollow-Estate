@@ -36,17 +36,22 @@ for (const f of loaded) {
   }
 }
 
-/* 3. Actions: every literal data-act="x" must be in ACTIONS (core.js) or ACTION_FNS. */
+/* 3. Actions: every literal data-act="x" must be a key of ACTIONS (core.js) or registered via registerFns() in the file that defines it. */
 const core = src['core.js'] || '';
 const actKeys = new Set([...(core.match(/const ACTIONS=\{([\s\S]*?)\n\};?\s*\n?\/\*/)?.[1] || core.match(/const ACTIONS=\{([\s\S]*?)\}\);?/)?.[1] || '').matchAll(/^\s*(\w+):/gm)].map(m => m[1]));
-const fnList = (core.match(/ACTION_FNS=new Set\(\(([\s\S]*?)\)\.split/)?.[1] || '').replace(/['+\s\n]/g, ' ').split(/\s+/).filter(Boolean);
-const fnSet = new Set(fnList);
-if (!actKeys.size || !fnSet.size) warn('could not parse ACTIONS / ACTION_FNS from core.js (check.mjs needs updating)');
+const fnSet = new Set();
+for (const [f, text] of Object.entries(src)) for (const m of stripComments(text).matchAll(/registerFns\(\{([^}]*)\}\)/g)) {
+  for (const n of m[1].split(',').map(x => x.trim()).filter(Boolean)) {
+    if (fnSet.has(n)) err(`js/${f}: '${n}' is registered twice`);
+    fnSet.add(n);
+    if (!new RegExp(`^(?:async\\s+)?function\\s+${n}\\b`, 'm').test(text)) err(`js/${f}: registerFns lists '${n}' but this file does not define it`);
+  }
+}
+if (!actKeys.size || !fnSet.size) warn('could not parse ACTIONS (core.js) or registerFns blocks (check.mjs needs updating)');
 const allAct = new Set([...actKeys, ...fnSet]);
-for (const f of fnSet) if (!defs.has(f)) err(`ACTION_FNS lists '${f}' but no function/variable of that name is defined`);
-for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, v]), ['index.html', html]]) {
+for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ['index.html', html]]) {
   for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']/g)) {
-    if (!allAct.has(m[1])) err(`${f}:${lineOf(text, m.index)}  data-act="${m[1]}" has no entry in ACTIONS or ACTION_FNS (dead button)`);
+    if (!allAct.has(m[1])) err(`${f}:${lineOf(text, m.index)}  data-act="${m[1]}" is not in ACTIONS and not registered by registerFns (dead button)`);
   }
 }
 

@@ -78,3 +78,5 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
  else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
   C.heroes.forEach(u=>applyStress(u,5)); SFX.stress();
   updateHUD(); await gsleep(950); endTurn(); } }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({combatProv, fleeCombat, moveActive, passTurn, selectSkill});

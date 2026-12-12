@@ -127,3 +127,5 @@ function validTargets(actor,skill){ const C=EXP.combat; if(!actor||!skill)return
  if(skill.to==='allE')return foes.filter(u=>!u.dead);
  if(skill.to==='allA')return allies.filter(u=>!u.dead);
  return foes.filter((u,i)=>!u.dead&&skill.to.includes(i+1)); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({enterRoomCombat});

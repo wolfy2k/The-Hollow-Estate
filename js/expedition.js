@@ -132,3 +132,5 @@ function roomFlavor(r){ if(r.cleared&&r.type==='battle')return 'The quiet after 
   boss:'Keys hang in rows, each labelled in a careful hand. One label bears your name.'};
  return fixed[r.type]||pickNarr('room'); }
 function expLog(msg){ EXP.log.push(msg); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({startExpedition});

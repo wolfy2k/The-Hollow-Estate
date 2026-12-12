@@ -118,3 +118,5 @@ function hubEstate(){
     <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
    </div></div>`:''}
   ${marchChecklist()}`; }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({continueGame, hubTab, newGame, resetCampaign});

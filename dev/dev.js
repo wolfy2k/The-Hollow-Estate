@@ -108,6 +108,14 @@
       for (const t of ['estate', 'roster', 'coach', 'upgrades', 'relief', 'graveyard']) {
         hubTab(t); if (!(document.querySelector('#app').innerHTML.length > 300)) return 'empty tab ' + t; }
       return true; });
+    await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
+      await toHub({}); const tab = $('[data-act="hubTab"][data-a1="roster"]');
+      if (!tab) return 'no roster tab button'; tab.click();
+      if (UI.hubTab !== 'roster') return 'registered function not dispatched (hubTab)';
+      gotoEmbark(); await sleep(60);
+      const other = $$('[data-act="pickMission"]').find(b => b.dataset.a1 !== UI.mission);
+      if (!other) return 'no second mission button'; const want = other.dataset.a1; other.click();
+      return UI.mission === want || 'ACTIONS entry not dispatched (pickMission)'; });
     await step('hero detail modal opens', () => { heroDetail(G.roster[0].id); const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]'); closeModal(); return ok || 'no modal'; });
     await step('embark screen', async () => { await toEmbark(); return (UI.screen === 'embark' && UI.party.length > 0) || 'screen=' + UI.screen; });
     await step('start expedition -> first room', async () => { await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen; });

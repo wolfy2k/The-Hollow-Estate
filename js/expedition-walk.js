@@ -169,3 +169,5 @@ async function moveToRoom(id){ const s=scene();
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
    hint('Tap the glowing object to investigate');
   else hint('Tap a door to walk on'); } }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({eatFood, useOil});

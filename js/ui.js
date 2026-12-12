@@ -161,3 +161,5 @@ document.addEventListener('keydown',e=>{
  if((e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
   const t=e.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
   toggleFullscreen(); } });
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({toggleFullscreen});

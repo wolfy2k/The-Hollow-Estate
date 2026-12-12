@@ -39,19 +39,12 @@ const ACTIONS={
  setSort:k=>{ UI.sort=k; render(); },
  pickMission:id=>{ UI.mission=id; SFX.click(); render(); },
  backToVillage:()=>{ UI.screen='hub'; render(); window.scrollTo(0,0); }};
-/* Plain game functions a control may invoke by name. Anything not in
-   ACTIONS or this list is ignored, so markup can never reach an
-   arbitrary global. */
-const ACTION_FNS=new Set(('adjProv applySuggestedProv approachObject buyUpgrade '+
- 'cancelRetreat cancelTargeting closeModal combatProv confirmNewCampaign '+
- 'confirmRetreat confirmSkill continueGame dismissHero eatFood embarkAgain '+
- 'enterRoomCombat equipTrinket finishExpedition fleeCombat gotoEmbark heroDetail '+
- 'hubTab leaveCurio moveActive moveParty newGame passTurn recruit relief '+
- 'resetCampaign resolveCurio retreatClick returnToVillage selectSkill '+
- 'setMutedSetting setPreview setSetting setTutSetting showHelp showSettings '+
- 'startExpedition toggleFullscreen toggleMap toggleMute toggleMuteScene '+
- 'toggleParty treatAffliction treatQuirk unequipTrinket upArmor upSkill '+
- 'upWeapon useOil').split(' '));
+/* Plain game functions a control may invoke by name (data-act="name"). Each file registers the ones it
+   defines at its own bottom with registerFns({...}); anything not registered is ignored, so markup can
+   never reach an arbitrary global. `npm run check` fails on a data-act that nothing registers. */
+const ACTION_REG=new Map();
+/** @param {Record<string,Function>} fns */
+function registerFns(fns){ for(const k of Object.keys(fns))ACTION_REG.set(k,fns[k]); }
 function actArg(v){ if(v==null)return undefined;
  if(v==='true')return true; if(v==='false')return false;
  if(/^-?\d+(\.\d+)?$/.test(v))return Number(v); return v; }
@@ -59,7 +52,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest&&e.target.closest('[data-act]');
  if(!el||el.disabled)return;
  const name=el.dataset.act;
- const fn=ACTIONS[name]||(ACTION_FNS.has(name)?window[name]:null);
+ const fn=ACTIONS[name]||ACTION_REG.get(name);
  if(typeof fn==='function')fn(actArg(el.dataset.a1),actArg(el.dataset.a2),el,e); });
 /* Keyboard activation for the card-style controls (real <button>s get
    Enter/Space natively, which lands in the click listener above). */

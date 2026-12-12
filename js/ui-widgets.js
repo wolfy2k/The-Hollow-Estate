@@ -71,3 +71,5 @@ function heroCard(h,opts={}){ const c=CLASSES[h.cls],cond=opts.cond||conditionOf
   <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · Resolve ${h.level} ${'★'.repeat(h.level)}</div>
   ${bars(h)}<div>${heroTags(h)}</div>
   ${opts.extra||''}</div></div>`; }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({toggleMute});

@@ -146,3 +146,5 @@ async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  SFX.heal(); narrate('A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint('Tap a door to walk on'); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({approachObject, leaveCurio, resolveCurio});

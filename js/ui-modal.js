@@ -99,3 +99,5 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  <p style="margin:8px 0"><b class="gold">Controls:</b> in the manor, tap glowing doors and objects to walk and investigate (←/→ walk, M opens the map). In combat, tap a skill (or press 1–5), then tap a glowing target; the preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along. The ⛶ button (or F) toggles fullscreen where the browser allows it, and maximizes within the app view where it doesn’t.</p>
  <p style="margin:8px 0"><b class="gold">Retreat</b> is allowed whenever you are between fights (in a fight, use <b>Flee</b>): you keep the loot, lose the objective, and everyone’s nerves pay for it. A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">Understood</button></div>`); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({closeModal, setMutedSetting, setSetting, setTutSetting, showHelp, showSettings});

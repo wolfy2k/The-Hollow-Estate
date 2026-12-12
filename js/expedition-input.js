@@ -86,3 +86,5 @@ function walkDirection(dir){ const spots=doorSpots();
  if(!cand.length){hint(dir>0?'No door that way — try the map (M).':'No door that way.');return;}
  const unexplored=cand.find(d=>!EXP.map.rooms[d.id].visited);
  moveToRoom((unexplored||cand[0]).id); }
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({confirmSkill});
