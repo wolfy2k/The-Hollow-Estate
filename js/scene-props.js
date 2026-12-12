@@ -85,24 +85,47 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   // unexplored exits glow softly (a slow pulse; still under reduced motion);
   // visited doors are plain wall with a dark edge, gold is for hover/new
   const fresh=!r.visited,gp=rmo?.5:.5+.5*Math.sin(t*2.1+d.id*1.7);
-  // doors are interactive: a warm halo keeps them sharp and inviting
-  // against the blurred, darkened backdrop (it fades with the door)
-  ctx.save();ctx.globalCompositeOperation='screen';
-  const dg=ctx.createRadialGradient(x,y+h*.45,8,x,y+h*.45,Math.max(w,h)*.62);
-  dg.addColorStop(0,`rgba(255,186,96,${hover?.30:fresh?.13+.08*gp:.10})`);dg.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=dg;ctx.beginPath();ctx.arc(x,y+h*.45,Math.max(w,h)*.62,0,6.283);ctx.fill();ctx.restore();
+  doorHalo(ctx,x,y,w,h,hover,fresh,gp);
   // stone surround
   const arch=(hw,top)=>{ctx.beginPath();
    ctx.moveTo(x-hw,DF);ctx.lineTo(x-hw,top+hw*.92);
    ctx.quadraticCurveTo(x-hw,top,x,top);
    ctx.quadraticCurveTo(x+hw,top,x+hw,top+hw*.92);
    ctx.lineTo(x+hw,DF);ctx.closePath();};
+  doorSurround(ctx,arch,x,y,w,DF,hover,fresh,gp);
+  doorCarving(ctx,d,x,y,w,DF);
+  doorOpening(ctx,arch,x,y,w,DF,hover);
+  doorLeaves(ctx,arch,t,d,x,y,w,h,DF,hover);
+  doorWallGrade(ctx,arch,x,y,w,h,DF);
+  doorSill(ctx,x,w,DF);
+  doorWinter(ctx,d,x,y,w,h,DF);
+  doorPlaque(ctx,r,known,x,y,w,hover,rec);
+  if(hover&&rec<.5){ctx.fillStyle='#ffd76a';ctx.font='900 20px Cinzel,serif';
+   // direction arrow sits in the gap between frames, not on the next door
+   const ao=Math.min(w/2+16,Math.max(w/2+7,d.spacing/2-1));
+   ctx.fillText(d.left?'◀':'▶',x+(d.left?-ao:ao),DF-h*.45+Math.sin(t*3.4)*3);}
+  ctx.restore(); }
+}
+/* Warm halo behind an exit so it stays sharp against the blurred backdrop. */
+function doorHalo(ctx,x,y,w,h,hover,fresh,gp){
+  // doors are interactive: a warm halo keeps them sharp and inviting
+  // against the blurred, darkened backdrop (it fades with the door)
+  ctx.save();ctx.globalCompositeOperation='screen';
+  const dg=ctx.createRadialGradient(x,y+h*.45,8,x,y+h*.45,Math.max(w,h)*.62);
+  dg.addColorStop(0,`rgba(255,186,96,${hover?.30:fresh?.13+.08*gp:.10})`);dg.addColorStop(1,'rgba(255,170,80,0)');
+  ctx.fillStyle=dg;ctx.beginPath();ctx.arc(x,y+h*.45,Math.max(w,h)*.62,0,6.283);ctx.fill();ctx.restore();
+}
+/* Stone surround: fill and outline (gold when new, bright when hovered). */
+function doorSurround(ctx,arch,x,y,w,DF,hover,fresh,gp){
   arch(w/2+4,y-5);
   const sg=ctx.createLinearGradient(x-w/2,0,x+w/2,0);
   sg.addColorStop(0,'#2b3648');sg.addColorStop(.5,'#46536b');sg.addColorStop(1,'#232d3e');
   ctx.fillStyle=sg;ctx.fill();
   ctx.strokeStyle=hover?'#ffd76a':fresh?`rgba(232,196,110,${.42+.3*gp})`:'rgba(14,10,6,.9)';
   ctx.lineWidth=hover?3.5:2.4;ctx.stroke();
+}
+/* Carved stone: voussoir seams, mortar courses and the keystone. */
+function doorCarving(ctx,d,x,y,w,DF){
   // carved stone: voussoir seams radiate round the arch, mortar courses run down the jambs,
   // and a keystone sits proud at the crown (gothic arch, not a flat frame)
   { const hw=w/2+4,top=y-5,ink='rgba(8,10,14,.5)';
@@ -117,11 +140,17 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
    ctx.beginPath();ctx.moveTo(x-kw/2,top-6);ctx.lineTo(x+kw/2,top-6);ctx.lineTo(x+kw*.38,top+9);ctx.lineTo(x-kw*.38,top+9);ctx.closePath();ctx.fill();ctx.stroke();
    ctx.fillStyle='rgba(226,238,250,.28)';ctx.fillRect(x-kw/2+1,top-6,kw-2,2.2); // snow on the keystone
    ctx.restore(); }
+}
+/* The dark opening behind the doors. */
+function doorOpening(ctx,arch,x,y,w,DF,hover){
   // dark opening
   arch(w/2,y);
   const g=ctx.createLinearGradient(0,y,0,DF);
   g.addColorStop(0,hover?'#16233a':'#070d16');g.addColorStop(1,'#02040a');
   ctx.fillStyle=g;ctx.fill();
+}
+/* Twin plank leaves with iron bands, hinges, ring pulls, and the slit of lantern light between them. */
+function doorLeaves(ctx,arch,t,d,x,y,w,h,DF,hover){
   // twin door leaves, ajar, with a slit of lantern light between them
   ctx.save(); arch(w/2,y); ctx.clip();
   const leaf=(dir)=>{ const lx=dir<0?x-w/2:x+3,lw=w/2-3;
@@ -163,6 +192,9 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   spill.addColorStop(0,`rgba(255,180,80,${hover?.30:.16})`);spill.addColorStop(1,'rgba(255,160,60,0)');
   ctx.fillStyle=spill;ctx.fillRect(x-w,y,w*2,h);
   ctx.restore();
+}
+/* Vertical shade and the lantern edge light that grade the door into the wall. */
+function doorWallGrade(ctx,arch,x,y,w,h,DF){
   // grade into the wall: the room painting's own pixels through the arch
   // (soft-light, so the door takes the wall's tone), a vertical shade, and
   // the lantern's edge light on the side the party stands
@@ -178,9 +210,15 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   el.addColorStop(0,'rgba(255,196,120,.26)');el.addColorStop(1,'rgba(255,196,120,0)');
   ctx.fillStyle=el;ctx.fillRect(ex,y-5,ew,h+5);
   ctx.restore();
+}
+/* Threshold step. */
+function doorSill(ctx,x,w,DF){
   // threshold step, kept inside the frame gap so sills stay separate
   ctx.fillStyle='#39465a';ctx.fillRect(x-w/2-4,DF,w+8,9);
   ctx.fillStyle='rgba(220,238,250,.55)';ctx.fillRect(x-w/2-4,DF,w+8,3);
+}
+/* Winter on the door: snow on the arch crown and rime creeping up from the sill. */
+function doorWinter(ctx,d,x,y,w,h,DF){
   // winter on the door: snow settled along the crown of the arch, and rime creeping
   // up the stone from the sill (replaces the evenly spaced "fang" icicles)
   { const hw=w/2+4,top=y-5;
@@ -195,6 +233,9 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
    for(let i=0;i<5;i++){ const sx=(i%2?x+w/2+1:x-w/2-1)+((i*7+d.id*3)%5-2),sy=DF-6-((i*11+d.id*5)%Math.max(8,Math.floor(h*.16)));
     ctx.beginPath();ctx.moveTo(sx-2,sy+1.5);ctx.lineTo(sx+2,sy-1.5);ctx.moveTo(sx-2,sy-1.5);ctx.lineTo(sx+2,sy+1.5);ctx.stroke(); }
    ctx.restore(); }
+}
+/* Plaque above the arch (measured text, never wider than the door) and the cleared badge. */
+function doorPlaque(ctx,r,known,x,y,w,hover,rec){
   // Plaque above the arch: measured text, pill never wider than the door,
   // every plaque on the same baseline. Full name when it fits at a
   // readable size, short form next, then a measured font shrink — the
@@ -228,11 +269,6 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
    ctx.fillStyle='#14240f';ctx.font='900 12px Cinzel,serif';
    ctx.fillText('✓',x+w/2-9,y+21.5);} }
   ctx.restore();
-  if(hover&&rec<.5){ctx.fillStyle='#ffd76a';ctx.font='900 20px Cinzel,serif';
-   // direction arrow sits in the gap between frames, not on the next door
-   const ao=Math.min(w/2+16,Math.max(w/2+7,d.spacing/2-1));
-   ctx.fillText(d.left?'◀':'▶',x+(d.left?-ao:ao),DF-h*.45+Math.sin(t*3.4)*3);}
-  ctx.restore(); }
 }
 function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
@@ -264,7 +300,38 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   /Strongbox/.test(room.curio)?'chest':/Portrait/.test(room.curio)?'portrait':
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
   /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest';
- if(kind==='chest'){ const cg2=ctx.createLinearGradient(x-72,y-150,x+72,y);
+ if(kind==='chest'){
+  propChest(ctx,x,y);
+ }
+ else if(kind==='portrait'){
+  propPortrait(ctx,x,y);
+ }
+ else if(kind==='grave'){
+  propGrave(ctx,x,y);
+ }
+ else if(kind==='table'){
+  propTable(ctx,t,x,y);
+ }
+ else if(kind==='confessional'){
+  propConfessional(ctx,t,x,y);
+ }
+ else if(kind==='rubble'){
+  propRubble(ctx,x,y);
+ }
+ else if(kind==='rest'){
+  propRest(ctx,x,y);
+ }
+ else if(kind==='boss'){
+  propBoss(ctx,t,x,y);
+ }
+ propGrade(ctx,room,x,y);
+ ctx.restore();
+ objectLabel(ctx,t,s,room,x,y,k,active,interactive);
+ ctx.restore();
+}
+/* Strongbox / treasure chest. */
+function propChest(ctx,x,y){
+  const cg2=ctx.createLinearGradient(x-72,y-150,x+72,y);
   cg2.addColorStop(0,'#5a4023');cg2.addColorStop(.5,'#3a2a18');cg2.addColorStop(1,'#20150b');
   ctx.fillStyle=cg2;ctx.fillRect(x-72,y-78,144,78);
   ctx.beginPath();ctx.arc(x,y-78,72,Math.PI,0);ctx.fill();
@@ -274,14 +341,20 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   ctx.fillStyle='#c9a45c';ctx.fillRect(x-72,y-86,144,3);ctx.fillRect(x-9,y-96,18,44);
   ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(x,y-62,8,0,6.283);ctx.fill();
   ctx.fillStyle='rgba(190,220,245,.8)';
-  for(let i=0;i<6;i++)ctx.fillRect(x-66+i*24,y-146+((i*17)%14),4,22); }
- else if(kind==='portrait'){ ctx.fillStyle='#241a10';ctx.fillRect(x-64,y-252,128,178);
+  for(let i=0;i<6;i++)ctx.fillRect(x-66+i*24,y-146+((i*17)%14),4,22);
+}
+/* Ancestor's portrait. */
+function propPortrait(ctx,x,y){
+  ctx.fillStyle='#241a10';ctx.fillRect(x-64,y-252,128,178);
   ctx.strokeStyle='#c9a45c';ctx.lineWidth=7;ctx.strokeRect(x-64,y-252,128,178);
   ctx.fillStyle='#2c3a4a';ctx.fillRect(x-52,y-240,104,154);
   ctx.fillStyle='#cbbfa4';ctx.beginPath();ctx.ellipse(x,y-182,27,36,0,0,6.283);ctx.fill();
   ctx.fillStyle='#10151f';ctx.beginPath();ctx.ellipse(x-10,y-190,5,7,0,0,6.283);ctx.ellipse(x+10,y-190,5,7,0,0,6.283);ctx.fill();
-  ctx.fillStyle='#3a4658';ctx.beginPath();ctx.moveTo(x-38,y-86);ctx.quadraticCurveTo(x,y-140,x+38,y-86);ctx.closePath();ctx.fill(); }
- else if(kind==='grave'){ const mg=ctx.createLinearGradient(0,y-64,0,y);
+  ctx.fillStyle='#3a4658';ctx.beginPath();ctx.moveTo(x-38,y-86);ctx.quadraticCurveTo(x,y-140,x+38,y-86);ctx.closePath();ctx.fill();
+}
+/* Snowdrift grave with a headstone and a candle. */
+function propGrave(ctx,x,y){
+  const mg=ctx.createLinearGradient(0,y-64,0,y);
   mg.addColorStop(0,'#f2f8fc');mg.addColorStop(1,'#9db8cc');
   ctx.fillStyle=mg;
   ctx.beginPath();ctx.ellipse(x,y-4,112,42,0,Math.PI,0);ctx.fill();
@@ -299,8 +372,11 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   ctx.fillStyle='#d8c9a8';ctx.fillRect(x+44,y-78,12,42);
   ctx.beginPath();ctx.arc(x+50,y-86,12,0,6.283);ctx.fill();
   ctx.strokeStyle='#8a7a58';ctx.lineWidth=2;
-  for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+50+i*7,y-94);ctx.lineTo(x+50+i*8,y-108);ctx.stroke();} }
- else if(kind==='table'){ ctx.fillStyle='#2e2114';ctx.fillRect(x-108,y-92,216,14);
+  for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(x+50+i*7,y-94);ctx.lineTo(x+50+i*8,y-108);ctx.stroke();}
+}
+/* Dining table set for twelve, candles flickering. */
+function propTable(ctx,t,x,y){
+  ctx.fillStyle='#2e2114';ctx.fillRect(x-108,y-92,216,14);
   ctx.fillRect(x-96,y-78,12,78);ctx.fillRect(x+84,y-78,12,78);
   ctx.fillStyle='#e6d9b8';ctx.fillRect(x-108,y-104,216,12);
   for(let i=0;i<4;i++){const cx=x-78+i*52;
@@ -310,8 +386,11 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
    cg.addColorStop(0,'rgba(255,210,120,.95)');cg.addColorStop(1,'rgba(255,150,50,0)');
    ctx.globalCompositeOperation='screen';ctx.fillStyle=cg;
    ctx.beginPath();ctx.arc(cx,y-140,42*fl,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
-   ctx.fillStyle='#d8e2f0';ctx.beginPath();ctx.ellipse(cx+16,y-108,13,4,0,0,6.283);ctx.fill();} }
- else if(kind==='confessional'){ ctx.fillStyle='#241708';ctx.fillRect(x-70,y-238,140,238);
+   ctx.fillStyle='#d8e2f0';ctx.beginPath();ctx.ellipse(cx+16,y-108,13,4,0,0,6.283);ctx.fill();}
+}
+/* Confessional with a swaying curtain. */
+function propConfessional(ctx,t,x,y){
+  ctx.fillStyle='#241708';ctx.fillRect(x-70,y-238,140,238);
   ctx.strokeStyle='#6d5326';ctx.lineWidth=5;ctx.strokeRect(x-70,y-238,140,238);
   ctx.beginPath();ctx.moveTo(x-70,y-238);ctx.lineTo(x,y-282);ctx.lineTo(x+70,y-238);ctx.closePath();
   ctx.fillStyle='#2e1f0c';ctx.fill();ctx.stroke();
@@ -320,14 +399,20 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   ctx.moveTo(x-34,y-214);ctx.quadraticCurveTo(x+sway,y-120,x-30+sway,y);
   ctx.lineTo(x+30+sway,y);ctx.quadraticCurveTo(x+sway,y-120,x+34,y-214);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#c9a45c';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(x,y-272);ctx.lineTo(x,y-246);ctx.moveTo(x-9,y-262);ctx.lineTo(x+9,y-262);ctx.stroke(); }
- else if(kind==='rubble'){ ctx.fillStyle='#39465a';
+  ctx.beginPath();ctx.moveTo(x,y-272);ctx.lineTo(x,y-246);ctx.moveTo(x-9,y-262);ctx.lineTo(x+9,y-262);ctx.stroke();
+}
+/* Rubble-choked doorway. */
+function propRubble(ctx,x,y){
+  ctx.fillStyle='#39465a';
   [[-80,0,70,54],[-30,0,84,86],[34,0,72,62],[-6,-70,58,52]].forEach(([dx,dy,w,h])=>{
    ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx+w*.3,y+dy-h);
    ctx.lineTo(x+dx+w,y+dy-h*.55);ctx.lineTo(x+dx+w,y+dy);ctx.closePath();ctx.fill();});
   ctx.fillStyle='rgba(220,238,250,.75)';
-  ctx.beginPath();ctx.ellipse(x,y-88,66,14,0,Math.PI,0);ctx.fill(); }
- else if(kind==='rest'){ ctx.fillStyle='#2e2114';ctx.fillRect(x-104,y-58,208,16);
+  ctx.beginPath();ctx.ellipse(x,y-88,66,14,0,Math.PI,0);ctx.fill();
+}
+/* Servants' rest: a cot by a candle. */
+function propRest(ctx,x,y){
+  ctx.fillStyle='#2e2114';ctx.fillRect(x-104,y-58,208,16);
   ctx.fillRect(x-104,y-104,14,104);ctx.fillRect(x+90,y-84,14,84);
   ctx.fillStyle='#5a6a86';ctx.fillRect(x-96,y-76,192,20);
   ctx.fillStyle='#e6d9b8';ctx.fillRect(x-96,y-92,52,18);
@@ -336,12 +421,18 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   cg.addColorStop(0,'rgba(255,200,110,.8)');cg.addColorStop(1,'rgba(255,150,50,0)');
   ctx.globalCompositeOperation='screen';ctx.fillStyle=cg;
   ctx.beginPath();ctx.arc(x+128,y-120,90,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='#f3e5c0';ctx.fillRect(x+125,y-104,6,34); }
- else if(kind==='boss'){ ctx.strokeStyle='rgba(201,164,92,.9)';ctx.lineWidth=4;
+  ctx.fillStyle='#f3e5c0';ctx.fillRect(x+125,y-104,6,34);
+}
+/* The Steward's ring of keys. */
+function propBoss(ctx,t,x,y){
+  ctx.strokeStyle='rgba(201,164,92,.9)';ctx.lineWidth=4;
   for(let i=0;i<5;i++){const kx=x-70+i*36,ky=y-300+Math.sin(t*2+i)*4;
    ctx.beginPath();ctx.arc(kx,ky,11,0,6.283);ctx.stroke();
    ctx.beginPath();ctx.moveTo(kx,ky+11);ctx.lineTo(kx,ky+44);ctx.lineTo(kx+12,ky+44);
-   ctx.moveTo(kx,ky+32);ctx.lineTo(kx+10,ky+32);ctx.stroke();} }
+   ctx.moveTo(kx,ky+32);ctx.lineTo(kx+10,ky+32);ctx.stroke();}
+}
+/* Grade the prop into the room: dusk vignette and the lantern's warm light. */
+function propGrade(ctx,room,x,y){
  // grade the prop into the room: a soft dusk vignette over its body and the
  // lantern's warm light on the side the party stands (feathered, no edges)
  if(room.type!=='boss'){ const cxp=x,cyp=y-96;
@@ -352,7 +443,9 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   const lx0=x-76,pl=ctx.createRadialGradient(lx0,cyp,6,lx0,cyp,130);
   pl.addColorStop(0,'rgba(255,196,120,.16)');pl.addColorStop(1,'rgba(255,196,120,0)');
   ctx.fillStyle=pl;ctx.fillRect(lx0-130,cyp-130,260,260);ctx.restore(); }
- ctx.restore();
+}
+/* Name plate above the interactive object, measured to fit and kept clear of the door plaques. */
+function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
  if(active&&interactive){ ctx.textAlign='center';
   const label=room.type==='treasure'?'The Strongroom':room.type==='rest'?'A Servants’ Rest':room.curio;
   // measured to fit the screen, and kept clear of the door plaques above
@@ -376,5 +469,4 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';
   const markY=ly2+24+Math.sin(t*3)*2.5;
   ctx.strokeText('▼',x,markY);ctx.fillText('▼',x,markY); }
- ctx.restore();
 }
