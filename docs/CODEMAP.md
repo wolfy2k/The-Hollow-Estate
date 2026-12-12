@@ -67,27 +67,44 @@ Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 twee
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 Functions: renderExpedition:7(44) toggleMuteScene:51 toggleMap:52 retreatClick:53 confirmRetreat:58 cancelRetreat:59 updateHUD:60 curioOdds:98 renderActionBar:103 pips:143 skillDisabledReason:145 renderSkillBar:149 fxText:186 setPreview:202 targetPreview:204 renderPreview:213 cancelTargeting:240 renderMinimap:242(47)
 
-## js/scene-render.js · 475 lines
+## js/scene-render.js · 242 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-Functions: startLoop:7 toVirtual:16 drawScene:21(54) sceneEase:75 sceneBlur:96 sceneJolt:106 sceneTimers:116 sceneCamera:124(55) sceneLantern:179 sceneOverlays:209 sceneGrade:235 drawExplore:242 exploreProps:274 exploreParty:302(46) exploreLantern:348 drawCombat:375 drawEffects:404 fxProjectiles:432 fxFloaters:450
+Functions: startLoop:7 toVirtual:16 drawScene:21(54) sceneEase:75 sceneBlur:96 sceneJolt:106 sceneTimers:116 sceneCamera:124(55) sceneLantern:179 sceneOverlays:209 sceneGrade:235
 
-## js/scene-bg.js · 410 lines
+## js/scene-passes.js · 239 lines
+Canvas exploration, combat and particle/floater render passes.
+Functions: drawExplore:6 exploreProps:38 exploreParty:66(46) exploreLantern:112 drawCombat:139 drawEffects:168 fxProjectiles:196 fxFloaters:214
+
+## js/scene-bg.js · 261 lines
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
-Functions: bgBackdrop:12 bgSharp:30 drawCover:46 bgCorridor:67 corridorJunction:87 drawCorridor:96 roomHall:114 paintingSlice:121 drawBG:137(51) bgWash:188 bgRoomProps:200 bgFloorLight:230 bgCorridorDressing:262 bgCorridorPortrait:292 bgCorridorBanner:320 bgFloorSeams:339 bgFog:353 bgEdgeVignette:373 bgMoonlight:390 bgSnow:405
+Functions: bgBackdrop:12 bgSharp:30 drawCover:46 bgCorridor:67 corridorJunction:87 drawCorridor:96 roomHall:114 paintingSlice:121 drawBG:137(51) bgWash:188 bgRoomProps:200 bgFloorLight:230
 
-## js/scene-figures.js · 375 lines
+## js/scene-bg-fx.js · 155 lines
+Canvas background dressing and atmosphere: corridor trim, seams, fog, vignette, snow.
+Functions: bgCorridorDressing:7 bgCorridorPortrait:37 bgCorridorBanner:65 bgFloorSeams:84 bgFog:98 bgEdgeVignette:118 bgMoonlight:135 bgSnow:150
+
+## js/scene-sprites.js · 155 lines
+Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
+Data/consts: FIGCACHE:120
+Functions: silhouette:8 brightSprite:18 drawSprite:25 spriteGround:65 spriteBody:81 drawDeath:105 figureSprite:121
+
+## js/scene-figures.js · 226 lines
 Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
-Data/consts: FIGCACHE:120 IDLE_POSE:183
-Functions: silhouette:8 brightSprite:18 drawSprite:25 spriteGround:65 spriteBody:81 drawDeath:105 figureSprite:121 unitDrawPos:155 idlePulse:191 idlePose:194 drawUnit:226(48) unitSmoothState:274 unitPoseSway:296 unitDrawFigure:312 unitQueuePlate:347
+Data/consts: IDLE_POSE:34
+Functions: unitDrawPos:6 idlePulse:42 idlePose:45 drawUnit:77(48) unitSmoothState:125 unitPoseSway:147 unitDrawFigure:163 unitQueuePlate:198
 
 ## js/scene-plates.js · 163 lines
 Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 Data/consts: INTENT_GLYPH:86
 Functions: plateMetrics:10 drawBars:18(43) drawStressBar:61 intentCached:93 statusChips:101 drawPlate:123(41)
 
-## js/scene-props.js · 473 lines
+## js/scene-doors.js · 273 lines
+Canvas doors: doorway layout, frame, leaves, weathering and plaque.
+Functions: doorSpots:6 doorLayout:18(50) drawDoors:68(42) doorHalo:110 doorSurround:119 doorCarving:128 doorOpening:145 doorLeaves:153(44) doorWallGrade:197 doorSill:215 doorWinter:221 doorPlaque:238
+
+## js/scene-props.js · 206 lines
 Canvas doors and room objects (curios) for the exploration scene.
-Functions: doorSpots:6 doorLayout:18(50) drawDoors:68(42) doorHalo:110 doorSurround:119 doorCarving:128 doorOpening:145 doorLeaves:153(44) doorWallGrade:197 doorSill:215 doorWinter:221 doorPlaque:238 drawRoomObject:273(60) propChest:333 propPortrait:347 propGrave:356 propTable:378 propConfessional:392 propRubble:405 propRest:414 propBoss:427 propGrade:435 objectLabel:448
+Functions: drawRoomObject:6(60) propChest:66 propPortrait:80 propGrave:89 propTable:111 propConfessional:125 propRubble:138 propRest:147 propBoss:160 propGrade:168 objectLabel:181
 
 ## js/expedition-input.js · 91 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
@@ -136,4 +153,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 4958 lines in 29 files.
+Total JS: 4982 lines in 33 files.

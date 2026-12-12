@@ -1,47 +1,42 @@
 {
+  "js/scene-props.js": {
+    "residual": "Canvas room objects (curios) for the exploration scene.",
+    "out": {
+      "js/scene-doors.js": {
+        "purpose": "Canvas doors: doorway layout, frame, leaves, weathering and plaque.",
+        "order": -1,
+        "take": ["doorSpots","doorLayout","drawDoors","doorHalo","doorSurround","doorCarving","doorOpening","doorLeaves","doorWallGrade","doorSill","doorWinter","doorPlaque"]
+      }
+    }
+  },
   "js/scene-render.js": {
-    "residual": "Canvas frame loop and scene composition (drawScene, drawExplore, drawCombat, effects).",
+    "residual": "Canvas frame loop and main scene pass (drawScene, camera and grading).",
     "out": {
-      "js/scene-bg.js": { "purpose": "Canvas backgrounds: painted room, corridors, wall parallax, drawBG.", "take": ["bgBackdrop","bgSharp","drawCover","bgCorridor","corridorJunction","drawCorridor","roomHall","paintingSlice","drawBG"] },
-      "js/scene-figures.js": { "purpose": "Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.", "take": ["silhouette","brightSprite","drawSprite","drawDeath","FIGCACHE","figureSprite","unitDrawPos","IDLE_POSE","idlePulse","idlePose","drawUnit"] },
-      "js/scene-plates.js": { "purpose": "Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.", "take": ["_pm","plateMetrics","drawBars","INTENT_GLYPH","intentCached","statusChips","drawPlate"] },
-      "js/scene-props.js": { "purpose": "Canvas doors and room objects (curios) for the exploration scene.", "take": ["doorSpots","doorLayout","drawDoors","drawRoomObject"] }
+      "js/scene-passes.js": {
+        "purpose": "Canvas exploration, combat and particle/floater render passes.",
+        "order": 1,
+        "take": ["drawExplore","exploreProps","exploreParty","exploreLantern","drawCombat","drawEffects","fxProjectiles","fxFloaters"]
+      }
     }
   },
-  "js/combat.js": {
-    "residual": "Combat core: unit queries, enemy intent, unit/enemy creation, entering a fight.",
+  "js/scene-bg.js": {
+    "residual": "Canvas backgrounds: painted room, corridors, wall parallax, drawBG.",
     "out": {
-      "js/combat-actions.js": { "purpose": "Combat player actions: select a skill, unit info, provisions, move, pass, flee.", "take": ["selectSkill","unitInfo","combatProv","moveActive","passTurn","fleeCombat"] },
-      "js/combat-effects.js": { "purpose": "Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.", "take": ["syncHeroesFromCombat","healUnit","applyStress","resolveQueue","flushResolves","checkResolve","damageUnit","killEnemy","killHero","shiftUnit","skillKind","projKind","flyProjectile","classFlourish"] },
-      "js/combat-flow.js": { "purpose": "Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.", "take": ["executeSkill","nextRound","advanceQueue","endTurn","enemyAct","checkCombatEnd","combatVictory","combatWipe"] }
+      "js/scene-bg-fx.js": {
+        "purpose": "Canvas background dressing and atmosphere: corridor trim, seams, fog, vignette, snow.",
+        "order": 1,
+        "take": ["bgCorridorDressing","bgCorridorPortrait","bgCorridorBanner","bgFloorSeams","bgFog","bgEdgeVignette","bgMoonlight","bgSnow"]
+      }
     }
   },
-  "js/expedition.js": {
-    "residual": "Expedition setup, persistence, objective and room status.",
+  "js/scene-figures.js": {
+    "residual": "Canvas figures: idle poses, smoothing, nameplate queuing, drawUnit.",
     "out": {
-      "js/expedition-walk.js": { "purpose": "Expedition movement: provisions use, walking between rooms, corridor events.", "take": ["useOil","eatFood","stepTick","walkTravel","returnWalk","walkIn","corridorEvent","moveToRoom"] },
-      "js/expedition-curio.js": { "purpose": "Expedition rooms: stress, loot, curios, treasure, resting.", "take": ["addStress","gainLoot","approachObject","leaveCurio","resolveCurio","openTreasure","restRoom"] },
-      "js/expedition-finish.js": { "purpose": "Expedition end: retreat, finish and summary, campaign recap, return to village.", "take": ["retreat","finishExpedition","campaignRecapHTML","confirmNewCampaign","returnToVillage"] }
-    }
-  },
-  "js/scene-layout.js": {
-    "residual": "Canvas layout: virtual size, formation positions, enemy spread, sprite heights.",
-    "out": {
-      "js/scene-fx.js": { "purpose": "Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.", "take": ["settings","reducedMotion","applySettings","SC","IMG","#23","scene","#25","gsleep","tween","burst","motes","plateUnitAt","dockQuiet","floater","shake","flash","vignette","_bannerT","showBanner","narrTimer","curHint","narrate","hint","syncMid"] }
-    }
-  },
-  "js/ui.js": {
-    "residual": "Snow layer and fullscreen / maximize handling.",
-    "out": {
-      "js/ui-widgets.js": { "purpose": "Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.", "take": ["popRes","_toastT","toast","needText","portraitHTML","roleLine","topbar","applyMute","toggleMute","bars","heroTags","levelPips","CLASS_ICON","conditionOf","heroCard"] },
-      "js/ui-modal.js": { "purpose": "Modals, settings, tutorial guide card, help.", "take": ["_modalOpener","modal","#41","#42","closeModal","_confirmCb","confirmModal","_narratorCb","narratorModal","showSettings","setSetting","setTutSetting","setMutedSetting","tut","_guideQ","guide","guidePump","hideGuide","guideReset","showHelp"] }
-    }
-  },
-  "js/hub.js": {
-    "residual": "Title screen, village shell, estate tab, new/continue campaign.",
-    "out": {
-      "js/hub-roster.js": { "purpose": "Village roster and stagecoach tabs, hero detail and upgrades of a hero.", "take": ["hubRoster","heroDetail","spentGold","upWeapon","upArmor","upSkill","equipTrinket","unequipTrinket","dismissHero","rosterLine","hubCoach","recruit"] },
-      "js/hub-town.js": { "purpose": "Village buildings: upgrades, rest and treatment, graveyard.", "take": ["UPGRADES","costStr","canAfford","hubUpgrades","buyUpgrade","hubRelief","relief","treatAffliction","treatQuirk","hubGraveyard"] }
+      "js/scene-sprites.js": {
+        "purpose": "Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.",
+        "order": -1,
+        "take": ["silhouette","brightSprite","drawSprite","spriteGround","spriteBody","drawDeath","FIGCACHE","figureSprite"]
+      }
     }
   }
 }
