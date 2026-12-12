@@ -11,5 +11,5 @@
     "types": [],
     "skipLibCheck": true
   },
-  "include": ["js/**/*.js", "dev/**/*.d.ts"]
+  "include": ["js/**/*.js", "dev/**/*.d.ts", "dev/**/*.js"]
 }
