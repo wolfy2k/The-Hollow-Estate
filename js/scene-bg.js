@@ -164,6 +164,28 @@ function drawBG(ctx,t,dt){ const s=scene();
  // Every overlay layer feathers to transparent at its edges — no layer may
  // end in a hard-edged rectangle over the painting.
  const room=room0,roomA=1-corrA;
+ bgWash(ctx,room,roomA);
+ bgRoomProps(ctx,room,roomA,rPan);
+ bgFloorLight(ctx);
+ bgCorridorDressing(ctx,s,corrA);
+ bgFloorSeams(ctx,s);
+ /* Lantern dip: while either crossfade runs, the BACKGROUND (only the
+    background — party and lantern light are untouched; doors and room
+    objects scroll and fade with their room painting, drawn after
+    this) sinks
+    briefly into shadow, as if passing through an unlit stretch. It
+    masks the moment both paintings are visible at once, which no
+    amount of luminance matching fully hides. Driven by travelled
+    distance in walkTravel, so tap-to-hurry stays in sync. */
+ if(s.bgDip>0){ ctx.fillStyle=`rgba(2,4,8,${clamp(s.bgDip,0,.4)})`;
+  ctx.fillRect(-VW,-240,VW*3,VH+480); }
+ bgFog(ctx,t,s,corrA);
+ bgEdgeVignette(ctx);
+ bgMoonlight(ctx,s);
+ bgSnow(s,dt);
+}
+/* Colour wash over the room painting, by room type; fades with the room. */
+function bgWash(ctx,room,roomA){
  const wash={entrance:'90,120,170',battle:'150,60,50',curio:'60,150,140',treasure:'200,160,70',
   rest:'220,150,80',boss:'130,90,200',empty:'80,100,140'}[room.type]||'80,100,140';
  const wg=ctx.createLinearGradient(0,0,0,VH);
@@ -173,6 +195,9 @@ function drawBG(ctx,t,dt){ const s=scene();
  wg.addColorStop(clamp(L.stageBot/VH,0,1),`rgba(0,0,0,${.10*roomA})`);
  wg.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=wg;ctx.fillRect(-VW,-240,VW*3,VH+480);
+}
+/* Silhouette props belonging to the room painting (portraits, coats, chains), panned with it. */
+function bgRoomProps(ctx,room,roomA,rPan){
  ctx.save();ctx.globalAlpha*=roomA;ctx.strokeStyle='rgba(5,8,13,.30)';
  const propY=L.stageTop+(L.stageBot-L.stageTop)*.16;
  // room props belong to the room painting: same pan (rPan), wrapped
@@ -200,6 +225,9 @@ function drawBG(ctx,t,dt){ const s=scene();
    ctx.quadraticCurveTo(fx+14,propY+40,fx+4,propY+86);ctx.stroke();
    ctx.beginPath();ctx.arc(fx+4,propY+94,7,0,6.283);ctx.stroke();} }
  ctx.restore();
+}
+/* Floor shading, light pool and stage spotlight for each formation floor. */
+function bgFloorLight(ctx){
  // floor sheen + scrolling stone seams (both formation floors in portrait)
  const floors=PORTRAIT?[EFLOOR+34,FLOOR]:[FLOOR];
  for(const fl of floors){
@@ -229,6 +257,9 @@ function drawBG(ctx,t,dt){ const s=scene();
   back.addColorStop(1,'rgba(255,170,80,0)');
   ctx.fillStyle=back;ctx.beginPath();ctx.arc(0,0,VW*.56,0,6.283);ctx.fill();ctx.restore();
  }
+}
+/* Corridor wall dressing: portraits and banners in the wall plane (scrolls with wallScroll). */
+function bgCorridorDressing(ctx,s,corrA){
  // Corridor wall dressing: portraits and pointed banners hanging on
  // the corridor wall painting (which carries the pilasters, sconces,
  // panelling, wainscot, icicles and cracks itself, so nothing is drawn
@@ -252,6 +283,13 @@ function drawBG(ctx,t,dt){ const s=scene();
   ctx.save();ctx.globalAlpha*=Math.pow(corrA,1.6)*.85;
   const k0=Math.floor((scroll-period)/period),k1=Math.ceil((scroll+VW+period)/period);
   for(let k=k0;k<=k1;k++){ const x=k*period-scroll,odd=((k%2)+2)%2===1;
+   bgCorridorPortrait(ctx,x,u,aTop,odd);
+   bgCorridorBanner(ctx,x,u,aTop,odd);
+  }
+  ctx.restore(); }
+}
+/* A dim ancestral portrait high on the corridor wall (rectangular and oval frames alternate). */
+function bgCorridorPortrait(ctx,x,u,aTop,odd){
    // portrait, high on the wall; rectangular and oval frames alternate
    const cx=x+112*u,cy2=aTop+78*u,pw=(odd?54:62)*u,ph=84*u;
    ctx.save();ctx.translate(cx,cy2);ctx.rotate(odd?.018:-.014);
@@ -277,6 +315,9 @@ function drawBG(ctx,t,dt){ const s=scene();
    ctx.beginPath();ctx.moveTo(-5*u,2*u);ctx.lineTo(5*u,2*u);ctx.lineTo(0,13*u);
    ctx.closePath();ctx.fill();
    ctx.restore();
+}
+/* A banner on a rod with a pointed hem (burgundy and teal alternate by tile). */
+function bgCorridorBanner(ctx,x,u,aTop,odd){
    // banner on a rod, pointed notch at the hem, ending far above
    // the floor; burgundy and teal alternate by tile
    const bx=x+286*u,bTop=aTop+18*u,bw=54*u,bh=112*u;
@@ -293,8 +334,9 @@ function drawBG(ctx,t,dt){ const s=scene();
    ctx.strokeStyle='rgba(232,207,148,.30)';ctx.lineWidth=1.8*u;
    ctx.beginPath();ctx.moveTo(bx,bTop+30*u);ctx.lineTo(bx+13*u,bTop+50*u);
    ctx.lineTo(bx,bTop+70*u);ctx.lineTo(bx-13*u,bTop+50*u);ctx.closePath();ctx.stroke();
-  }
-  ctx.restore(); }
+}
+/* Scrolling stone seams on the floor, feathered at the edges. */
+function bgFloorSeams(ctx,s){
  // stone seams fade out toward the edges instead of ruling lines across the scene
  const seamG=ctx.createLinearGradient(0,0,VW,0);
  seamG.addColorStop(0,'rgba(160,190,220,0)');seamG.addColorStop(.25,'rgba(160,190,220,.07)');
@@ -306,16 +348,9 @@ function drawBG(ctx,t,dt){ const s=scene();
  ctx.moveTo(0,FLOOR-3);ctx.lineTo(VW,FLOOR-3);ctx.moveTo(0,FLOOR+42);ctx.lineTo(VW,FLOOR+42);
  ctx.moveTo(0,FLOOR+108);ctx.lineTo(VW,FLOOR+108);
  ctx.stroke();
- /* Lantern dip: while either crossfade runs, the BACKGROUND (only the
-    background — party and lantern light are untouched; doors and room
-    objects scroll and fade with their room painting, drawn after
-    this) sinks
-    briefly into shadow, as if passing through an unlit stretch. It
-    masks the moment both paintings are visible at once, which no
-    amount of luminance matching fully hides. Driven by travelled
-    distance in walkTravel, so tap-to-hurry stays in sync. */
- if(s.bgDip>0){ ctx.fillStyle=`rgba(2,4,8,${clamp(s.bgDip,0,.4)})`;
-  ctx.fillRect(-VW,-240,VW*3,VH+480); }
+}
+/* Far fog bands and near foreground wisps. */
+function bgFog(ctx,t,s,corrA){
  // drifting fog bands (far plane): slow idle drift, but while walking
  // the scroll term dominates so fog always streams past against travel
  for(let i=0;i<3;i++){ const fy3=L.stageTop+(L.stageBot-L.stageTop)*(.3+i*.24);
@@ -333,6 +368,9 @@ function drawBG(ctx,t,dt){ const s=scene();
   const wisp=ctx.createRadialGradient(0,0,8,0,0,240);
   wisp.addColorStop(0,'rgba(185,210,235,.10)');wisp.addColorStop(1,'rgba(185,210,235,0)');
   ctx.fillStyle=wisp;ctx.beginPath();ctx.arc(0,0,240,0,6.283);ctx.fill();ctx.restore(); } }
+}
+/* Gentle edge falloff (wide, weak, smooth); sprites draw after it. */
+function bgEdgeVignette(ctx){
  // Edge falloff: a gentle vignette only. The old landscape fade was
  // near-opaque black at the edge over a narrow band — in a browser
  // (no letterbox to melt into) it read as a dark rectangle with a hard
@@ -347,6 +385,9 @@ function drawBG(ctx,t,dt){ const s=scene();
    eg.addColorStop(.65,'rgba(2,3,6,.09)');eg.addColorStop(.85,'rgba(2,3,6,.03)');
    eg.addColorStop(1,'rgba(2,3,6,0)'); }
   ctx.fillStyle=eg;ctx.fillRect(ex===0?0:VW-edgeW,-240,edgeW,VH+480); }
+}
+/* Feathered moonlight shafts, scrolling slowly with the far wall. */
+function bgMoonlight(ctx,s){
  // moonlight shafts: feathered radial ellipses (no polygon edges at all),
  // scrolling slowly with the far wall while walking
  ctx.save();ctx.globalCompositeOperation='screen';
@@ -359,6 +400,9 @@ function drawBG(ctx,t,dt){ const s=scene();
   shaft.addColorStop(1,'rgba(170,205,245,0)');
   ctx.fillStyle=shaft;ctx.beginPath();ctx.arc(0,0,105,0,6.283);ctx.fill();ctx.restore(); }
  ctx.restore();
+}
+/* Spawn drifting snow / dust particles. */
+function bgSnow(s,dt){
  // drifting snow / dust
  if(!reducedMotion()&&Math.random()<.3*dt*60&&s.particles.length<420&&(s.frameMs||16)<26)s.particles.push({x:s.focusX+R(-VW/2,VW/2),y:-8,vx:R(-16,6),vy:R(26,64),
   life:R(3,6),max:6,col:'225,238,255',size:R(.8,2.4),grav:0,snow:true});
