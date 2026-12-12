@@ -240,6 +240,38 @@ function sceneGrade(ctx,s){
  ctx.fillStyle=grade;ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480);
 }
 function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ exploreProps(ctx,t,dt,s);
+ if(s.walking!==0&&Math.random()<.5*dt*60){ const pp=partyPos(RI(0,3));
+  s.particles.push({x:pp.x+R(-16,16),y:pp.y-2,vx:R(-24,24)-s.facing*26,vy:R(-34,-12),
+   life:R(.35,.7),max:.7,col:'215,230,245',size:R(2,4.4),grav:60}); }
+ const heroes=partyHeroes();
+ // stat plates belong to standing still: while the party walks they fade
+ // out entirely, so no name/bar overlay travels with the characters
+ const plateTarget=s.walking!==0?0:1;
+ s.explorePlateA=s.explorePlateA==null?plateTarget
+  :s.explorePlateA+(plateTarget-s.explorePlateA)*Math.min(1,dt*(plateTarget?5:11));
+ if(Math.abs(plateTarget-s.explorePlateA)<.01)s.explorePlateA=plateTarget;
+ const rmWalk=reducedMotion();
+ // standing idle ⇄ walking gait cross-blend, so stopping/starting
+ // never pops the pose
+ const standT=s.walking!==0?0:1;
+ s.standBlend=s.standBlend==null?standT
+  :s.standBlend+(standT-s.standBlend)*Math.min(1,dt*4.5);
+ if(Math.abs(standT-s.standBlend)<.01)s.standBlend=standT;
+ exploreParty(ctx,t,s,heroes,rmWalk);
+ // hand lantern in front hero's hand, on the side they face. It hangs
+ // and sways like something carried — a slow, small pendulum (a couple
+ // of px, ~2 degrees) rather than bouncing — and its halo and flame
+ // track torch level with the scene glow. Reduced motion: still.
+ exploreLantern(ctx,t,s);
+ // trap spikes
+ if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,ty=s.trapY||FLOOR;
+  ctx.fillStyle='#c9d6e4';
+  for(let i=0;i<7;i++){const x=s.trapX-60+i*20,hgt=48*p;
+   ctx.beginPath();ctx.moveTo(x,ty+7);ctx.lineTo(x+7,ty+7-hgt);ctx.lineTo(x+14,ty+7);ctx.closePath();ctx.fill();} }
+}
+/* Doors and room object in transit or standing. */
+function exploreProps(ctx,t,dt,s){
  if(s.transit){ // mid-walk: doors are part of their room's wall, so
   // they are world-anchored, never glued to the party. On departure
   // the origin room's doors/object recede opposite the travel
@@ -265,23 +297,9 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
   s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
   drawDoors(ctx,t,EXP.room,s.doorOff,true);
   drawRoomObject(ctx,t,EXP.room,s.doorOff,true); }
- if(s.walking!==0&&Math.random()<.5*dt*60){ const pp=partyPos(RI(0,3));
-  s.particles.push({x:pp.x+R(-16,16),y:pp.y-2,vx:R(-24,24)-s.facing*26,vy:R(-34,-12),
-   life:R(.35,.7),max:.7,col:'215,230,245',size:R(2,4.4),grav:60}); }
- const heroes=partyHeroes();
- // stat plates belong to standing still: while the party walks they fade
- // out entirely, so no name/bar overlay travels with the characters
- const plateTarget=s.walking!==0?0:1;
- s.explorePlateA=s.explorePlateA==null?plateTarget
-  :s.explorePlateA+(plateTarget-s.explorePlateA)*Math.min(1,dt*(plateTarget?5:11));
- if(Math.abs(plateTarget-s.explorePlateA)<.01)s.explorePlateA=plateTarget;
- const rmWalk=reducedMotion();
- // standing idle ⇄ walking gait cross-blend, so stopping/starting
- // never pops the pose
- const standT=s.walking!==0?0:1;
- s.standBlend=s.standBlend==null?standT
-  :s.standBlend+(standT-s.standBlend)*Math.min(1,dt*4.5);
- if(Math.abs(standT-s.standBlend)<.01)s.standBlend=standT;
+}
+/* Party hero figures and exploration nameplates. */
+function exploreParty(ctx,t,s,heroes,rmWalk){
  heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:R(0,6.28)};
   const ph=s.heroAnim[h.id].phase,pos=partyPos(i);
   const walking=s.walking!==0;
@@ -325,10 +343,9 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
    chips:statusChips({side:'hero',hero:h,dots:{},buffs:[],stun:false,mark:0}),
    alpha:s.explorePlateA});
  });
- // hand lantern in front hero's hand, on the side they face. It hangs
- // and sways like something carried — a slow, small pendulum (a couple
- // of px, ~2 degrees) rather than bouncing — and its halo and flame
- // track torch level with the scene glow. Reduced motion: still.
+}
+/* Carried hand lantern halo and swinging lamp. */
+function exploreLantern(ctx,t,s){
  const fp=partyPos(0),rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1);
  const sway=rmL?0:s.walking?Math.sin(s.walkPhase-.7):Math.sin(t*.8+.5);
  const bobL=rmL?0:s.walking?Math.sin(s.walkPhase*2-.7)*1.2:Math.sin(t*1.15)*2.2;
@@ -354,11 +371,6 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  ctx.strokeStyle='rgba(15,10,4,.9)';ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(lx,ly-9);ctx.lineTo(lx,ly+10);ctx.stroke();
  ctx.restore();
- // trap spikes
- if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,ty=s.trapY||FLOOR;
-  ctx.fillStyle='#c9d6e4';
-  for(let i=0;i<7;i++){const x=s.trapX-60+i*20,hgt=48*p;
-   ctx.beginPath();ctx.moveTo(x,ty+7);ctx.lineTo(x+7,ty+7-hgt);ctx.lineTo(x+14,ty+7);ctx.closePath();ctx.fill();} }
 }
 function drawCombat(ctx,t,dt){ const C=EXP.combat;
  // rank badges on the floor: numbered diamonds, front rank brightest,
@@ -390,21 +402,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat;
  const pq=scene()._plateQ||[]; scene()._plateQ=[]; pq.forEach(f=>f());
 }
 function drawEffects(ctx,t,dt){ const s=scene();
- // projectiles
- s.projectiles=s.projectiles.filter(p=>!p.done);
- s.projectiles.forEach(p=>{ const x=p.x,y=p.y;
-  ctx.save();ctx.translate(x,y);ctx.rotate(p.ang||0);
-  if(p.kind==='bolt'){ctx.strokeStyle='#e8dcc0';ctx.lineWidth=3.5;
-   ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(16,0);ctx.stroke();
-   ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.moveTo(16,-5);ctx.lineTo(28,0);ctx.lineTo(16,5);ctx.closePath();ctx.fill();}
-  else if(p.kind==='ice'){ctx.fillStyle='#bfe9ff';ctx.shadowColor='#7fd4ff';ctx.shadowBlur=18;
-   ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(-8,-9);ctx.lineTo(-18,0);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();}
-  else if(p.kind==='flask'){ctx.fillStyle='#9fe86a';ctx.shadowColor='#9fe86a';ctx.shadowBlur=16;
-   ctx.beginPath();ctx.arc(0,0,11,0,6.283);ctx.fill();
-   ctx.fillStyle='#eaffd0';ctx.beginPath();ctx.arc(-3,-3,4,0,6.283);ctx.fill();}
-  else{ctx.fillStyle=p.col||'#ffd76a';ctx.shadowColor=p.col||'#ffd76a';ctx.shadowBlur=18;
-   ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();}
-  ctx.restore(); });
+ fxProjectiles(ctx,s);
  // particles
  s.particles=s.particles.filter(p=>p.life>0);
  s.particles.forEach(p=>{ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=(p.grav||0)*dt;
@@ -428,6 +426,28 @@ function drawEffects(ctx,t,dt){ const s=scene();
   ctx.strokeStyle=`rgba(${r.col},${clamp(1-r.t,0,1)})`;ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(r.x,r.y,30+r.t*130,(30+r.t*130)*.34,0,0,6.283);ctx.stroke(); });
  s.rings=(s.rings||[]).filter(r=>r.t<1);
+ fxFloaters(ctx,dt,s);
+}
+/* Active combat projectiles. */
+function fxProjectiles(ctx,s){
+ // projectiles
+ s.projectiles=s.projectiles.filter(p=>!p.done);
+ s.projectiles.forEach(p=>{ const x=p.x,y=p.y;
+  ctx.save();ctx.translate(x,y);ctx.rotate(p.ang||0);
+  if(p.kind==='bolt'){ctx.strokeStyle='#e8dcc0';ctx.lineWidth=3.5;
+   ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(16,0);ctx.stroke();
+   ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.moveTo(16,-5);ctx.lineTo(28,0);ctx.lineTo(16,5);ctx.closePath();ctx.fill();}
+  else if(p.kind==='ice'){ctx.fillStyle='#bfe9ff';ctx.shadowColor='#7fd4ff';ctx.shadowBlur=18;
+   ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(-8,-9);ctx.lineTo(-18,0);ctx.lineTo(-8,9);ctx.closePath();ctx.fill();}
+  else if(p.kind==='flask'){ctx.fillStyle='#9fe86a';ctx.shadowColor='#9fe86a';ctx.shadowBlur=16;
+   ctx.beginPath();ctx.arc(0,0,11,0,6.283);ctx.fill();
+   ctx.fillStyle='#eaffd0';ctx.beginPath();ctx.arc(-3,-3,4,0,6.283);ctx.fill();}
+  else{ctx.fillStyle=p.col||'#ffd76a';ctx.shadowColor=p.col||'#ffd76a';ctx.shadowBlur=18;
+   ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();}
+  ctx.restore(); });
+}
+/* Damage, heal and bark floating text. */
+function fxFloaters(ctx,dt,s){
  // floaters
  s.floaters=s.floaters.filter(f=>f.t<(f.life||1.35));
  s.floaters.forEach(f=>{ f.t+=dt; if(f.t<0)return; const p=f.t/(f.life||1.35);

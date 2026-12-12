@@ -67,9 +67,9 @@ Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 twee
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 Functions: renderExpedition:7(44) toggleMuteScene:51 toggleMap:52 retreatClick:53 confirmRetreat:58 cancelRetreat:59 updateHUD:60 curioOdds:98 renderActionBar:103 pips:143 skillDisabledReason:145 renderSkillBar:149 fxText:186 setPreview:202 targetPreview:204 renderPreview:213 cancelTargeting:240 renderMinimap:242(47)
 
-## js/scene-render.js · 455 lines
+## js/scene-render.js · 475 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-Functions: startLoop:7 toVirtual:16 drawScene:21(54) sceneEase:75 sceneBlur:96 sceneJolt:106 sceneTimers:116 sceneCamera:124(55) sceneLantern:179 sceneOverlays:209 sceneGrade:235 drawExplore:242(121) drawCombat:363 drawEffects:392(64)
+Functions: startLoop:7 toVirtual:16 drawScene:21(54) sceneEase:75 sceneBlur:96 sceneJolt:106 sceneTimers:116 sceneCamera:124(55) sceneLantern:179 sceneOverlays:209 sceneGrade:235 drawExplore:242 exploreProps:274 exploreParty:302(46) exploreLantern:348 drawCombat:375 drawEffects:404 fxProjectiles:432 fxFloaters:450
 
 ## js/scene-bg.js · 410 lines
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
@@ -136,4 +136,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 106 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 4875 lines in 29 files.
+Total JS: 4895 lines in 29 files.
