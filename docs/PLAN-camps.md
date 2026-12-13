@@ -48,6 +48,18 @@ camp signposts and then become enterable from the village. Quests of a location 
 - Depth bonus based on steps walked this run.
 - Fixtures/smoke: reach camp, retreat, return, best persisted.
 
+#### Phase 1 as built (owner-approved additions beyond the list above)
+- Camp prop is a waiting **village carriage** (the tap target) with tents; the whole scene gets a warm grade at a camp.
+- **Per-camp look**: mood cycles dusk / dawn / aurora by camp number; camp 3+ second tent, 5+ palisade, 10+ watchtower.
+- **Party stands in a half circle** around its own campfire (outer heroes forward, left pair faces right, right pair faces
+  left); a log with the set-down lantern lies beside it; steaming pot, sleeper by the tent, snow stops over the fire.
+- **Camp-only provisions:** Burn Oil, Eat and the new once-per-camp "Rest by the Fire" work only at a camp on the Endless Path
+  (disabled elsewhere, also in combat); roadside lean-tos are no longer generated (old saves still load them).
+- **New best camp** grants `TUNE.exterior.newBestCrests` crests.
+- The junction right before a camp has a single board; all camps of one number are one room.
+- Code: `js/expedition-camp.js` (logic), `js/scene-exterior-camp.js` (art). Smoke is 26/26.
+- Not done / open: short-landscape layout check, old-save load test, post-camp junction where every branch can be a fight.
+
 ### 2. Start-from picker & scaling
 - Embark picker (scratch / camp 1..best, default best). `startExpedition` sets start depth/tier from it.
 - `exteriorTier` replaced by continuous scaling; `makeEnemyUnit`/`enemyComposition` use depth.
