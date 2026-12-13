@@ -17,6 +17,13 @@ const MISSIONS=[
   d:'Find the Hollow Steward in his hall and end his employment. Forever.'},
  {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
   d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a Camp, or fire a Signal Flare.'}];
+/** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
+    `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
+const LOCATIONS=[
+ {id:'manor',n:'The Frozen Manor',tune:'manorCamp',missions:['short','gather','medium','long','boss'],
+  rumour:'Rumours of a manor beyond the road…',
+  d:'The estate house the village once served. Expeditions into its rooms start from the village.',
+  found:'Between the pines a frozen chimney smokes: a manor, its gate ajar. The village coach can take you there.'}];
 const CURIOS=[
  {n:'Locked Strongbox',d:'Iron-bound, frost-sealed. Something shifts inside when tilted.',item:'key',itemLabel:'Use a skeleton key',
   bare:[['loot',.55,'The lock yields. Inside, the family silver — and a smell of old pennies.'],

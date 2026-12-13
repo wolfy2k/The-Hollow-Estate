@@ -69,7 +69,7 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
   {img:'place-guild',n:'Guild Hall',x:58,y:42,act:'hubTab',a1:'upgrades',a2:'Guild Hall',tab:'upgrades',sub:upAvail?upAvail+' ready':''},
   {img:'place-shop',n:'Provisions',x:68,y:60,act:'gotoEmbark'},
   {img:'place-graveyard',n:'Graveyard',x:79,y:72,act:'hubTab',a1:'graveyard',tab:'graveyard',sub:G.graveyard.length?G.graveyard.length+' fallen':''},
-  {img:'place-gate',n:'Manor Gate',x:90,y:48,act:'gotoEmbark',sub:'Embark'}];
+  {img:'place-gate',n:locationDiscovered('manor')?'Manor Gate':'Road Gate',x:90,y:48,act:'gotoEmbark',sub:'Embark'}];
  const full=UI.hubTab==='estate';
  // compact strip: the active place's label only, scene panned to it
  const act=places.find(p=>p.n===UI.place)||places.find(p=>p.tab===UI.hubTab)||places.find(p=>p.n==='Guild Hall');
@@ -82,11 +82,11 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content ${full?'':'hub-compact'}">
   <div class="hub-head"><div style="flex:1;min-width:260px">
    <h2>The Village Beneath Ještěd</h2>
-   <p class="narrator">“${G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.':G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.':'Complete expeditions to learn the manor’s ways. Three successes will open the Steward’s hall.'}”</p></div>
+   <p class="narrator">“${G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.':!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.':G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.':'Complete expeditions to learn the manor’s ways. Three successes will open the Steward’s hall.'}”</p></div>
    <div class="row">
-    <button class="primary big" data-act="gotoEmbark">Embark — The Frozen Manor</button>
+    <button class="primary big" data-act="gotoEmbark">Embark</button>
     ${lastPartyValid()?`<button data-act="embarkAgain" title="Same four heroes, same provisions, same objective as last time">Embark Again — Same Party</button>`:''}
-    <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b>${G.bossUnlocked?'':' · Steward unlocks at 3'}</span>
+    <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b>${G.bossUnlocked||!locationDiscovered('manor')?'':' · Steward unlocks at 3'}</span>
    </div></div>
   ${sceneHTML}
   <div class="tabs" role="navigation" aria-label="Village">${tabs.map(([id,n])=>{const b=tabBadge[id];
@@ -126,6 +126,13 @@ function hubEstate(){
   <div class="panel path-panel" style="margin-bottom:14px;text-align:center"><h3 class="cz" style="color:var(--gold2)">⛺ The Ještěd Road</h3>
    <p style="margin-top:6px">Furthest camp reached: <b class="gold">${G.path&&G.path.best||0}</b></p>
    <p class="small">${G.path&&G.path.best?'Every camp you reach is remembered.':'No camp reached yet — the first lies '+TUNE.exterior.campInterval+' crossroads up the road.'}</p></div>
+  ${locationsPanelHTML()}
   ${marchChecklist()}`; }
+/** Village estate panel: discovered locations, and a spoiler-free rumour for the next undiscovered one. */
+function locationsPanelHTML(){
+ const found=LOCATIONS.filter(l=>locationDiscovered(l.id)),next=nextUndiscovered();
+ return `<div class="panel loc-panel" style="margin-bottom:14px;text-align:center"><h3 class="cz" style="color:var(--gold2)">❄ Places Beyond the Village</h3>
+  ${found.map(l=>`<p style="margin-top:6px"><b class="gold">${l.n}</b> <span class="small">· discovered — ${l.d}</span></p>`).join('')}
+  ${next?`<p class="small loc-rumour" style="margin-top:6px">${next.rumour} <span class="small">Reach further camps to learn more.</span></p>`:''}</div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, hubTab, newGame, resetCampaign});

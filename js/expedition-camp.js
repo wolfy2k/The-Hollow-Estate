@@ -48,7 +48,7 @@ function campRecordArrival(room){
  EXP.camp=Math.max(EXP.camp||0,c);
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
- if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
+ if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; offerLocationAtCamp(room,c); }
  save();
  return isBest;
 }
@@ -57,7 +57,8 @@ function campArrivalFx(room,isBest){
  SFX.bell(); if(isBest)SFX.sparkle();
  showBanner('CAMP '+room.camp,isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.',false,2300);
  narrate(roomFlavor(room),4800);
- hint('Tap the waiting carriage to ride home safely, or follow the signpost onward');
+ hint(locationBoardOf(room)?'A strange new board hangs on the signpost — tap it to see where it leads'
+  :'Tap the waiting carriage to ride home safely, or follow the signpost onward');
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){

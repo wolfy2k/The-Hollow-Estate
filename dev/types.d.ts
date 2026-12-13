@@ -83,6 +83,8 @@ interface Room {
   depth?: number; roadName?: string; uncharted?: boolean; expanded?: boolean; branchIdx?: number; parent?: number;
   /** Camp number on 'milestone' rooms (internal type string kept for save compatibility). */
   camp?: number;
+  /** Location id whose discovery board hangs on this camp's signpost (set on the first arrival beyond best). */
+  loc?: string;
   /** Fight difficulty 1..3 on exterior battle rooms (see TUNE.exterior.threat). */
   threat?: number;
   /** Camp rest taken this visit. */
@@ -110,6 +112,8 @@ interface Game {
   reliefUsed: Record<string, number>; expedition: any; seenIntro: boolean;
   /** Endless Path progress: furthest camp ever reached (never decreases). */
   path: { best: number };
+  /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
+  locations: Record<string, 'hidden' | 'discovered'>;
   // optional, set lazily
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
 }

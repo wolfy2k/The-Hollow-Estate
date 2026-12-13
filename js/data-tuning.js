@@ -53,6 +53,7 @@ const TUNE={
    {from:20,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll']}
   ],
   newBestCrests:1,         // crests for reaching a camp beyond your best
+  manorCamp:3,             // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
   retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,

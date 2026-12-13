@@ -136,6 +136,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
  }
  updateHUD(); }
 async function moveToRoom(id){ const s=scene();
+ if(typeof id==='string'&&id.startsWith('loc:'))return discoverLocation(id.slice(4));
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;

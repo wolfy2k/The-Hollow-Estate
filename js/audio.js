@@ -55,6 +55,7 @@ Object.assign(SFX,{
  virtue:()=>{tone(523,.6,'sine',.09);setTimeout(()=>tone(784,.8,'sine',.09),140);setTimeout(()=>tone(1046,1,'sine',.07),300)},
  heart:()=>{tone(58,.16,'sine',.22,-12);setTimeout(()=>tone(52,.13,'sine',.16,-10),190)},
  trap:()=>{noise(.2,.3,900);tone(1200,.25,'square',.06,-700)},
+ fanfare:()=>{tone(784,.5,'triangle',.08);setTimeout(()=>tone(1047,.5,'triangle',.08),160);setTimeout(()=>tone(1568,1.2,'triangle',.09),330)},
  sparkle:()=>{tone(1568,.18,'sine',.06);setTimeout(()=>tone(2093,.24,'sine',.05),80);setTimeout(()=>tone(2637,.3,'sine',.04),170)}
 });
 let windNodes=null;

@@ -13,6 +13,7 @@ const EXT_SIGN_META={
  empty:{ic:'·',lbl:'Quiet Track',col:'#c6d6e6'}
 };
 function extSignInfo(r){
+ if(r.type==='location')return {ic:'❄',lbl:'New Discovery',col:'#cdb8ff'};
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
  if(r.type==='battle'){ const th=r.threat||2;
   return {ic:'⚔'.repeat(th),lbl:'Foes',col:['#ffe08c','#ffa070','#ff6a5a'][th-1]}; }
@@ -26,7 +27,7 @@ function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure
 
 /* Draw one weathered forward-pointing wooden arrow board nailed to the crossroads signpost. */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
- const tip=17,isMs=r.type==='milestone';
+ const tip=17,isMs=r.type==='milestone'||r.type==='location',isLoc=r.type==='location';
  const bx=postX-14;
  const x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw;
  const y0=by-bh/2,y1=by+bh/2;
@@ -44,6 +45,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  ctx.lineTo(x1-tip,y1); ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4); ctx.lineTo(x0+3,by-2); ctx.closePath();
  const pg=ctx.createLinearGradient(0,y0,0,y1);
  if(hover){ pg.addColorStop(0,'#6a4f2a'); pg.addColorStop(.5,'#483318'); pg.addColorStop(1,'#291b0c'); }
+ else if(isLoc){ pg.addColorStop(0,'#3d3560'); pg.addColorStop(.5,'#272244'); pg.addColorStop(1,'#14112a'); }
  else if(isMs){ pg.addColorStop(0,'#574322'); pg.addColorStop(.5,'#3a2b14'); pg.addColorStop(1,'#21170a'); }
  else{ pg.addColorStop(0,'#453220'); pg.addColorStop(.5,'#2c1f13'); pg.addColorStop(1,'#170f09'); }
  ctx.fillStyle=pg; ctx.fill();
@@ -51,7 +53,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  const lg=ctx.createLinearGradient(x0,by,x0+bw*.55,by);
  lg.addColorStop(0,'rgba(255,204,114,.16)'); lg.addColorStop(1,'rgba(255,204,114,0)');
  ctx.fillStyle=lg; ctx.fill();
- ctx.strokeStyle=hover?'#ffd76a':isMs?'rgba(245,212,126,.85)':'rgba(8,10,14,.94)';
+ ctx.strokeStyle=hover?'#ffd76a':isLoc?'rgba(196,176,255,.95)':isMs?'rgba(245,212,126,.85)':'rgba(8,10,14,.94)';
  ctx.lineWidth=hover?2.5:isMs?2.0:1.8; ctx.stroke();
  // weathered wood grain bevel lines
  ctx.strokeStyle='rgba(255,222,168,.11)'; ctx.lineWidth=1;
@@ -142,9 +144,11 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  // adaptive board sizing so 3 boards ALWAYS fit cleanly above the road even on Short Landscape (900x460)
  const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
+ const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);   // camp: one extra discovery board, on top (the tents cover the lowest board)
  const availH=Math.max(106,(baseY-16)-(topY+24));
  const n=kids.length;
- const bh=PORTRAIT?Math.min(46,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),36,44);
+ let bh=PORTRAIT?Math.min(46,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),36,44);
+ if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));   // 3 forward boards + the discovery board
  const stepY=n>1?Math.min(PORTRAIT?51:53,Math.floor((availH-bh)/(n-1))):0;
  const stackH=bh+(n-1)*stepY;
  const firstY=topY+22+bh/2+Math.max(0,Math.min(20,(availH-stackH)*.38));

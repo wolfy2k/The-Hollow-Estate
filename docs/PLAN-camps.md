@@ -1,6 +1,6 @@
 # PLAN: Camps, persistent path progress, discoverable locations, timed quests
 
-Status: Phases 1-2 done (camps, `G.path.best`, fight budget, steps-walked bonus, start-from picker, endless scaling). Phases 3-5 not started. Decisions below are final unless the owner changes them.
+Status: Phases 1-3 done (camps, `G.path.best`, fight budget, steps-walked bonus, start-from picker, endless scaling, discoverable locations). Phases 4-5 not started. Decisions below are final unless the owner changes them.
 Implement one phase per session/commit. Run `npm run check` + the smoke test after each phase.
 Owner's rule still applies: no new game systems beyond this plan.
 
@@ -94,6 +94,20 @@ camp signposts and then become enterable from the village. Quests of a location 
 - Camp signpost gets an extra board for an undiscovered location when camp > best reaches its threshold;
   taking it = discovery banner/fanfare, then unlocked in village + embark.
 - Hide manor missions in embark until discovered (new games only).
+
+#### Phase 3 as built
+- **Data**: `LOCATIONS` in `js/data-missions.js` (manor: `tune:'manorCamp'` -> `TUNE.exterior.manorCamp = 3`, its mission ids, `rumour`, `d`, `found` text). Runtime in new `js/locations.js`
+  (after state.js): `defaultLocations`, `locationDiscovered`, `missionAvailable`/`availableMissions`, `ensureMission`, `nextUndiscovered`, `offerLocationAtCamp`,
+  `locationBoardOf`, `discoverLocation`. `G.locations = {manor:'hidden'|'discovered'}` (default in `freshGame` and `normalizeSave`; old saves simply get 'hidden', no grandfathering).
+- **Rule**: `campRecordArrival` calls `offerLocationAtCamp` only on a new best camp: the first hidden location with `camp >= its threshold` is stored on the camp room (`room.loc`, saved).
+  If the board is ignored it is offered again at the next new best camp. Replayed camps (<= best) and discovered locations show nothing.
+- **Board**: one extra purple "New Discovery" board drawn on top of the camp signpost (`locationBoardOf` -> pseudo room id `'loc:<id>'`, `drawSignpost`; with 4 boards the board height shrinks). Tapping it
+  (`moveToRoom` routes `loc:` ids to `discoverLocation`) = banner + `SFX.bell` + new `SFX.fanfare` + `SFX.sparkle`, narration, toast, `save()`. The party stays at the camp.
+- **Village/embark**: embark lists `availableMissions()` (Endless Path always; manor missions only once discovered; `ensureMission` in `gotoEmbark`/`renderEmbark`; the last-mission and boss auto-select
+  respect availability). Estate tab has a "Places Beyond the Village" panel (discovered locations, else the rumour line "Rumours of a manor beyond the road…"). Narrator line, "Embark" button, Steward hint and
+  gate label ("Road Gate" until the manor is found) no longer assume the manor. All manor missions show at once when discovered (Phase 4 handles timing).
+- **Dev**: `?fixture=exterior&camp=3` on a new game shows the board; `toExplore` marks the manor discovered. Smoke is 31/31 (3 new location steps).
+- Checked visually: landscape, short landscape (2 forward boards + location), portrait (3 + location, worst case; board on top so the tents do not cover it) and the village teaser.
 
 ### 4. Quests over time
 - `QUEST_SCHEDULE`, `G.quests` state, embark shows only revealed quests, village notice board + "new" marker.

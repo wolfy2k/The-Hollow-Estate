@@ -10,11 +10,11 @@ function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false
 function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; window.scrollTo(0,0);
  if(lastPartyValid()){ UI.party=[...G.last.party];
   UI.prov={food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov};
-  if(G.last.mission!=='boss'||G.bossUnlocked)UI.mission=G.last.mission; }
+  if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission))&&(G.last.mission!=='boss'||G.bossUnlocked))UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
- if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid())UI.mission='boss';
- render(); }
+ if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&locationDiscovered('manor'))UI.mission='boss';
+ ensureMission(); render(); }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
 /** The camp the Endless Path run starts from: the picker's choice (default best), clamped to 0..best. */
@@ -55,7 +55,7 @@ function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISI
 function rankFit(h,rank){ const sks=CLASSES[h.cls].skills;
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
  return {usable,total,tone:usable>=3?'good':usable>=2?'warn':'bad'}; }
-function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
+function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!UI.party.includes(h.id));
  const cost=provCost(),short=G.gold<cost;
  const strained=UI.party.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
@@ -65,7 +65,7 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
   <button class="ghost" data-act="backToVillage">Back to Village</button></div>
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">1 · Choose the Objective</h3>
   <div class="grid mission-grid">
-  ${MISSIONS.map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,isExt=mm.mode==='exterior';
+  ${availableMissions().map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,isExt=mm.mode==='exterior';
    return `<div class="panel mission-card ${isExt?'exterior-card':''} ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
    <h3>${mm.n}${isExt?' <span class="ext-badge">EXTERIOR</span>':''}</h3><p class="small">${mm.d}</p>
    ${isExt

@@ -51,7 +51,7 @@
   }
   async function toEmbark() { await toHub({}); gotoEmbark(); await sleep(60); }
   async function toExplore() {
-    await toEmbark(); startExpedition();
+    await toHub({}); G.locations.manor = 'discovered'; gotoEmbark(); await sleep(60); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
   }
@@ -148,7 +148,7 @@
         hubTab(t); if (!(document.querySelector('#app').innerHTML.length > 300)) return 'empty tab ' + t; }
       return true; });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
-      await toHub({}); const tab = $('[data-act="hubTab"][data-a1="roster"]');
+      await toHub({}); G.locations.manor = 'discovered'; const tab = $('[data-act="hubTab"][data-a1="roster"]');
       if (!tab) return 'no roster tab button'; tab.click();
       if (UI.hubTab !== 'roster') return 'registered function not dispatched (hubTab)';
       gotoEmbark(); await sleep(60);
@@ -309,6 +309,26 @@
       await toExterior({ start: '0' }); // scratch: depth 0, entrance room
       return (Number(EXP.startCamp) === 0 && EXP.depth === 0 && EXP.map.rooms[EXP.room].type === 'entrance') || 'scratch start wrong';
     });
+    await step('locations: new game hides the manor in embark; village shows a rumour', async () => {
+      await toHub({}); if (G.locations.manor !== 'hidden') return 'manor not hidden: ' + JSON.stringify(G.locations);
+      if (!/Rumours of a manor/.test($('#app').innerHTML)) return 'no rumour on the estate tab';
+      gotoEmbark(); await sleep(60);
+      const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join();
+      return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids; });
+    await step('locations: camp 3 shows a board, tapping discovers the manor, embark lists its missions', async () => {
+      await toExterior({ camp: '3' }); await sleep(250); const s = scene(), room = EXP.map.rooms[EXP.room];
+      const d = s.doors.find(x => String(x.id) === 'loc:manor');
+      if (room.loc !== 'manor' || !d) return 'no location board at camp 3: ' + room.loc + ' doors=' + s.doors.map(x => x.id);
+      const n = s.doors.length; await discoverLocation('manor');
+      if (G.locations.manor !== 'discovered' || EXP.room !== room.id) return 'not discovered / party moved';
+      await sleep(250); if (s.doors.some(x => String(x.id) === 'loc:manor') || s.doors.length !== n - 1) return 'board still drawn';
+      if (JSON.parse(localStorage.getItem(SAVE_KEY)).locations.manor !== 'discovered') return 'not saved';
+      finishExpedition(true); await sleep(200); UI.screen = 'hub'; gotoEmbark(); await sleep(60);
+      const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join();
+      return (ids === 'short,gather,medium,long,exterior' && /Dismiss the Steward/.test($('#app').innerHTML)) || 'embark lists ' + ids; });   // boss card is shown locked
+    await step('locations: no board on replayed camps', async () => {
+      await toExterior({ start: '5' }); await sleep(150);
+      return (!EXP.map.rooms[EXP.room].loc && !scene().doors.some(x => String(x.id) === 'loc:manor')) || 'board on a replayed camp'; });
     await step('endless scaling: stronger and larger groups deeper, lower camps easier', async () => {
       await toExterior({}); const hp = d => { EXP.foeDepth = d; return makeEnemyUnit('ghoul', 0, 1).maxHp; };
       const lo = [1, 2, 3, 4, 5].map(() => hp(5)).reduce((a, b) => a + b), hi = [1, 2, 3, 4, 5].map(() => hp(60)).reduce((a, b) => a + b);
