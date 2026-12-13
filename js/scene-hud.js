@@ -143,7 +143,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  // exploration actions
  let h='';
  if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
-  h=`<button class="primary curio-btn" data-act="resolveCurio" data-a1="false" title="${curioOdds(curio.bare)}">Bare-handed<span class="odds">${curioOdds(curio.bare)}</span></button>
+  h=`<button class="curio-btn" data-act="resolveCurio" data-a1="false" title="${curioOdds(curio.bare)}">Bare-handed<span class="odds">${curioOdds(curio.bare)}</span></button>
    ${curio.item?`<button class="curio-btn" data-act="resolveCurio" data-a1="true" ${EXP.prov[curio.item]>0?'':'disabled'} title="${curio.withItem?curioOdds(curio.withItem):''}">${curio.itemLabel} (${EXP.prov[curio.item]} left)${curio.withItem?'<span class="odds">'+curioOdds(curio.withItem)+'</span>':''}</button>`:''}
    <button class="ghost curio-btn curio-leave" data-act="leaveCurio">Leave it be</button>`;
  } else {

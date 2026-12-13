@@ -95,7 +95,7 @@ body.reduce-motion .torch-bar i{animation:none!important}
 #action-bar .prov-btn .sub{display:block;font-family:'Crimson Pro',serif;font-size:10.5px;font-weight:400;color:#cdbd93;letter-spacing:0;margin-top:1px}
 #action-bar .prov-btn.soft{opacity:.62}
 #action-bar .prov-btn:disabled .sub{color:var(--dim)}
-#action-bar button.primary{flex-grow:1.8;box-shadow:0 0 14px rgba(164,35,42,.4)}
+#action-bar button.primary{box-shadow:0 0 14px rgba(164,35,42,.4)}
 #action-bar .prov-btn{border-color:var(--line)}
 #action-bar .ext-flare-btn:not(:disabled){border-color:rgba(248,142,88,.68);background:linear-gradient(180deg,rgba(78,28,18,.86),rgba(34,12,10,.92));color:#ffe2c6}
 #action-bar .ext-flare-btn:not(:disabled):hover{border-color:#ff9e6d;box-shadow:0 0 14px rgba(255,130,78,.36)}
@@ -377,4 +377,5 @@ body.maximized #skill-bar:has(.turn-status){height:48px}
  background:rgba(10,14,20,.94);border:1px solid var(--gold);border-radius:8px;color:#f0e4c4;font-style:italic;
  padding:9px 16px;font-size:14.5px;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 #fs-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
+/* wide screens: action buttons keep a comfortable width instead of one stretching across the bar */
+@media (min-height:541px) and (orientation:landscape){#action-bar button.primary,#action-bar .curio-btn{min-width:200px}}
