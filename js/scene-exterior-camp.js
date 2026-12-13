@@ -112,12 +112,13 @@ function extPropCamp(ctx,t,x,y,camp=1){
  ctx.restore(); extSnowBase(ctx,x-170,y,110,12);
  campCarriage(ctx,t,x,y);
 }
-/** The party's own fire: in front of the seated heroes, an iron tripod and steaming pot over it. Fades in with the camp. */
+/** The party's own fire: in front of the seated heroes, an iron tripod and steaming pot over it. Anchored in the world, so it scrolls in with the camp. */
 function extCampPartyFire(ctx,t,s){
  const {amt}=extCampAmount(s); if(amt<=.02)return;
  const hs=partyHeroes(); if(!hs.length)return;
- const k=clamp(L.sprite/272,.52,1.08),fx=campFireX(),gy=partyPos(0).y+16*k;
- ctx.save(); ctx.globalAlpha=amt;
+ const k=clamp(L.sprite/272,.52,1.08),fx=extCampFireX(s),gy=partyPos(0).y+16*k;
+ if(fx<-200||fx>VW+200)return;
+ ctx.save();
  ctx.fillStyle='rgba(3,6,12,.5)'; ctx.beginPath(); ctx.ellipse(fx,gy+2,46*k,8*k,0,0,6.283); ctx.fill();
  campBench(ctx,fx+62*k,fx+176*k,gy-2*k,18*k,1);
  campLanternProp(ctx,t,fx+138*k,gy-1*k,k,clamp((s.campSit||0)*1.4,0,1));
@@ -182,16 +183,19 @@ function campLanternProp(ctx,t,x,y,k,alpha){
  ctx.fillStyle=`rgba(255,215,130,${.9*gl})`; ctx.fillRect(x-3.4*k,y-20*k,6.8*k,15*k);
  ctx.restore();
 }
-/** Fire x on screen: the middle of the seated party. */
+/** Where the camp fire finally stands: a little ahead (right) of the party's resting row, which walks over to it. */
 function campFireX(){
  const n=partyHeroes().length||1; let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x;
- return sum/n;
+ return sum/n+(PORTRAIT?0:VW*.04);
 }
-/** Seated-hero blend 0..1: the party sits once the camp is reached and walking has stopped. */
+/** The fire belongs to the world: it scrolls in with the camp on arrival and away again on departure. */
+function extCampFireX(s){ return campFireX()+extCampAmount(s).off; }
+/** Gather blend 0..1: once the camp is reached and the world has stopped, the party walks over to the fire and forms the circle. */
 function campSitBlend(s,dt){
  const target=(extCampAmount(s).amt>.98&&!s.walking&&!EXP.combat)?1:0;
- s.campSit=(s.campSit||0)+(target-(s.campSit||0))*Math.min(1,dt*3.2);
+ s.campSit=(s.campSit||0)+(target-(s.campSit||0))*Math.min(1,dt*1.5);
  if(Math.abs(target-s.campSit)<.01)s.campSit=target;
+ if(s.campSit>.02&&s.campSit<.98&&!reducedMotion())s.walkPhase+=dt*8; // the heroes stride while they cross over
  return s.campSit;
 }
 /** Camp signpost extras: a bunting rope from the post and a numbered pennant, so camps read at a glance. */
@@ -248,7 +252,7 @@ function extCampAtmosphere(ctx,t,s,dt){
  const {amt,camp}=extCampAmount(s); if(amt<=.01)return;
  const mood=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length];
  const k=clamp(L.sprite/272,.52,1.08),gy=partyPos(0).y+8*k;
- const fx=campFireX(),rm=reducedMotion();
+ const fx=extCampFireX(s),rm=reducedMotion();
  const fl=rm?1:.9+.1*Math.sin(t*7.4)+.05*Math.sin(t*12.1);
  ctx.save();
  const w=mood.wash,c=(i,m)=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt*m})`;

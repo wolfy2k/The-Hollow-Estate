@@ -124,7 +124,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const idle=idlePose(t,ph+i*1.93,h.cls,{
    afflicted:!!h.affliction,dd:h.hp<=maxHp(h)*.18,
    facing:PORTRAIT?0:s.facing});
-  const b=s.standBlend, mix=(g,v)=>g+(v-g)*b;
+  const b=s.standBlend*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
   const sway=mix(gaitLean,idle.sway);
   let x=pos.x,alpha=1;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;

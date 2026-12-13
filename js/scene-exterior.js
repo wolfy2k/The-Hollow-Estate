@@ -35,7 +35,7 @@ function extSceneLights(s){
    }
   };
   const ca=extCampAmount(s);
-  if(ca.amt>.05)out.push({x:campFireX(),r:130,a:.6*ca.amt,col:'255,150,66'});
+  if(ca.amt>.05)out.push({x:extCampFireX(s),r:130,a:.6*ca.amt,col:'255,150,66'});
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0;
    if(tr.from!=null&&!tr.leaveRoadObj)addProp(tr.from,(tr.door0||0)-trav);
