@@ -149,6 +149,6 @@ function bgMoonlight(ctx,s){
 /* Spawn drifting snow / dust particles. */
 function bgSnow(s,dt){
  // drifting snow / dust
- if(!reducedMotion()&&Math.random()<.3*dt*60&&s.particles.length<420&&(s.frameMs||16)<26)s.particles.push({x:s.focusX+R(-VW/2,VW/2),y:-8,vx:R(-16,6),vy:R(26,64),
-  life:R(3,6),max:6,col:'225,238,255',size:R(.8,2.4),grav:0,snow:true});
+ if(!reducedMotion()&&fxRandom()<.3*dt*60&&s.particles.length<420&&(s.frameMs||16)<26)s.particles.push({x:s.focusX+FR(-VW/2,VW/2),y:-8,vx:FR(-16,6),vy:FR(26,64),
+  life:FR(3,6),max:6,col:'225,238,255',size:FR(.8,2.4),grav:0,snow:true});
 }

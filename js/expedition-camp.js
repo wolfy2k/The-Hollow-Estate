@@ -36,8 +36,8 @@ function assignThreats(rooms){
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Endless enemy/loot scaling by absolute depth (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
-function extScale(depth){ const S=TUNE.exterior.scale,d=Math.max(0,depth||0);
- return {hp:S.hpBase+S.hpPerDepth*d,dmg:S.dmgBase+S.dmgPerDepth*d,loot:1+S.lootPerDepth*d}; }
+function extScale(depth){ const S=TUNE.exterior.scale,d=Math.max(0,depth||0),e=d<=S.knee?d:S.knee+(d-S.knee)*S.kneeRate;
+ return {hp:S.hpBase+S.hpPerDepth*e,dmg:S.dmgBase+S.dmgPerDepth*e,loot:1+S.lootPerDepth*d}; }
 /** Scale of the fight being fought now (road ambushes use the depth ahead, see EXP.foeDepth). */
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
 /** Short danger text for HUD/map/summary, e.g. "Foes ×1.6". */
@@ -57,7 +57,9 @@ function campArrivalFx(room,isBest){
  SFX.bell(); if(isBest)SFX.sparkle();
  showBanner('CAMP '+room.camp,isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.',false,2300);
  narrate(roomFlavor(room),4800);
+ const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  hint(locationBoardOf(room)?'A strange new board hangs on the signpost — tap it to see where it leads'
+  :worn?`${worn} hero${worn===1?' is':'es are'} badly worn — rest by the fire, or ride home before the next stretch`
   :'Tap the waiting carriage to ride home safely, or follow the signpost onward');
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */

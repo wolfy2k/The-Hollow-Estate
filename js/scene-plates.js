@@ -8,7 +8,7 @@
    The plate WIDTH is not touched — text shrinks to fit instead. */
 let _pm=null;
 function plateMetrics(){ if(_pm&&_pm.nm===L.name)return _pm; // memoised per Text-size/layout, no per-frame allocation
- const fs=clamp(L.name*.86,10,15),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.78,10,13.5);
+ const ts=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3),fs=clamp(L.name*.86,10,15*ts),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.78,10,13.5*ts);
  return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.4)}; }
 /* Slim bars with the numbers inside them — the whole plate stays compact
    enough to live above the sprite's head. Returns the height used.
@@ -74,7 +74,7 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore();
  // resolve-test tick at 100/200 (drawn before text backing so it never cuts across digits)
  ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
- const stNum=Math.round(u.hero.stress)+'/200',stLbl='↯'; let f2=f;
+ const stNum=Math.round(u.hero.stress)+'/200',stLbl=u.hero.stress>=100?'⚠':'↯'; let f2=f; // ⚠ past the resolve line: shape, not only colour
  ctx.font=`700 ${f2}px "Crimson Pro",serif`;
  const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+12;
  if(sw2>w-2){ f2=Math.max(8.5,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
@@ -109,7 +109,7 @@ function intentCached(u,C){ if(C.phase==='anim')return u._intent||null;
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
   const it=intentCached(u,C);
-  if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true,it.short||'']); }
+  if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true,it.short||'',it.tgt||'']); }
  if(u.dd)chips.push(['☠ DD','#ff5040']);
  if(u.dots&&u.dots.bleed)chips.push(['●'+u.dots.bleed.rounds,'#ff6a5c']);
  if(u.dots&&u.dots.blight)chips.push(['☣'+u.dots.blight.rounds,'#9fe86a']);
@@ -157,13 +157,16 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+ns+3+barsH+3,CH=pm.chipH;
   // expand intent chip with concise 1-word label when plate width permits
   ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
-  const labels=o.chips.map(([glyph,,intent,short])=>{
-   if(!intent||!short||w<84)return glyph;
-   return `${glyph} ${short}`; });
+  // intent chip: glyph + word + target ranks ("● Bleed ›1–2"), shortened step by step when space is tight
+  const tg=c=>c[4]?(c[4]==='all'?' ›all':' ›'+c[4]):'';
+  const labels=o.chips.map(([glyph,,intent,short,tgt])=>{
+   if(!intent)return glyph;
+   if(!short||w<84)return glyph+tg([0,0,0,0,tgt]);
+   return `${glyph} ${short}${tg([0,0,0,0,tgt])}`; });
   const measure=lbls=>lbls.map(txt=>Math.max(CH+4,ctx.measureText(txt).width+8));
   let widths=measure(labels),total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap;
   if(total>w-8&&o.chips[0]&&o.chips[0][2]&&o.chips[0][3]&&o.chips.length>1){
-   labels[0]=o.chips[0][0]; widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
+   labels[0]=o.chips[0][0]+tg(o.chips[0]); widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   if(total>w-8){ cfs=Math.max(8.5,cfs*(w-8)/total);
    ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
    widths=labels.map(txt=>Math.max(CH,ctx.measureText(txt).width+7));

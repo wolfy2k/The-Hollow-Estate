@@ -116,7 +116,7 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
    death={t:dt2};
    if(dt2>.35){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
     u._dAcc=(u._dAcc||0)+dt*36;
-    if(u._dAcc>=1){ u._dAcc=0; burst(u.x+R(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40); } } } }
+    if(u._dAcc>=1){ u._dAcc=0; burst(u.x+FR(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40); } } } }
  unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarget,isHover,threatened,isActive);
  if(u.dead)return;
  unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm);
@@ -164,7 +164,10 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
  const ring=isTarget?(u.side==='hero'?'rgba(110,255,190,.95)':'rgba(255,90,60,.95)')
   :isHover&&!isActive?(u.side==='hero'?'rgba(110,255,190,.95)':'rgba(255,90,60,.95)')
   :threatened?'rgba(255,72,56,.95)':isActive?'rgba(255,200,90,.95)':u.dd&&!u.dead?'rgba(255,60,50,.6)':null;
- const ringPulse=isTarget?.82+.18*Math.sin(t*3.4):isHover&&!isActive?.4:threatened?(rm?1:.55+.45*Math.abs(Math.sin(t*4.6))):1;
+ // the selected target (the one Enter/Use would hit; every target of an all-target skill) gets a solid double ring
+ const sk=C&&C.selSkill!=null?curSkill():null,aoe=!!sk&&(sk.to==='allE'||sk.to==='allA');
+ const hot=isTarget&&!!sk&&(aoe||s.selTargetUid===u.uid||s.hoverUid===u.uid);
+ const ringPulse=hot?1:isTarget?.82+.18*Math.sin(t*3.4):isHover&&!isActive?.4:threatened?(rm?1:.55+.45*Math.abs(Math.sin(t*4.6))):1;
  if(isActive&&!u.dead){ // spotlight pool so the acting combatant reads instantly
   ctx.save();ctx.globalCompositeOperation='screen';
   const sp=ctx.createRadialGradient(u.x,u.y-h*.45,8,u.x,u.y-h*.45,h*.95);
@@ -181,7 +184,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
  drawSprite(ctx,u.img,u.x+(u.recoil||0)+(isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0),y+celeb,h,{
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
   flash:u.flash,ring,ringAlpha:ringPulse,
-  ringDash:isTarget||threatened||(isHover&&!isActive),death,ringDouble:isActive&&!isTarget&&!threatened,
+  ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
   tint:u.tint||0,down:!!u.dd,dim,
   // heroes: strong warm lantern rim; enemies: stronger cool rim, so the
   // two lines separate from the backdrop and from each other
@@ -211,13 +214,14 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
   const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
   const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
   const danger=lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null;
+  const hotT=isTarget&&C.selSkill!=null&&(s.hoverUid===u.uid||s.selTargetUid===u.uid);
   const plate=drawPlate(ctx,{x:plateX,headY:plateHeadY,label,
    labelCol:u.dd?'#ff7a6a':lowHp?'#ff9b8a':null,unit:u,chips:statusChips(u),accent,danger,
-   accentW:isActive?2.8:isTarget||threatened?2.2:1.8,alpha:u.plateA,
+   accentW:isActive?2.8:hotT?3.2:isTarget||threatened?2.2:1.8,alpha:u.plateA,
    reserve:true,pred,t,rm,dx:rm?0:Math.sin(t*70)*(u.flash||0)*3}); // plate shakes with its victim
   const marker=isTarget?(u.side==='hero'?'#6effbe':'#ff7a5c'):threatened?'#ff5a4a'
    :(isActive&&u.side==='hero'&&C.phase==='player')?'#ffd76a':null;
-  if(marker){ const hot=isTarget&&(s.hoverUid===u.uid||s.selTargetUid===u.uid);
+  if(marker){ const hot=hotT;
    ctx.save();ctx.globalAlpha=u.plateA;ctx.fillStyle=marker;
    ctx.font=`900 ${hot?17:14}px Cinzel,serif`;ctx.textAlign='center';
    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';

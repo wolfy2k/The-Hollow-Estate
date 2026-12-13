@@ -7,14 +7,14 @@
 (function(){ const cv=$('#snow'),ctx=cv.getContext('2d'); let W=0,H=0,flakes=[];
  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;
   // phones: half the flakes
-  flakes=Array.from({length:Math.min(130,W/9)*(W<560?.5:1)},()=>({x:Math.random()*W,y:Math.random()*H,r:R(.8,2.6),s:R(.25,.95),ph:R(0,6.28)}));}
+  flakes=Array.from({length:Math.min(130,W/9)*(W<560?.5:1)},()=>({x:fxRandom()*W,y:fxRandom()*H,r:FR(.8,2.6),s:FR(.25,.95),ph:FR(0,6.28)}));}
  size(); addEventListener('resize',size);
  (function tick(t){ // the game shell covers this canvas in the manor: don't
   // burn GPU on an invisible full-screen layer while the dungeon renders
   if(UI.screen==='expedition'){ if(cv._dirty){ctx.clearRect(0,0,W,H);cv._dirty=false;}
    requestAnimationFrame(tick);return; }
   cv._dirty=true; ctx.clearRect(0,0,W,H); if(document.body.classList.contains('reduce-motion')){requestAnimationFrame(tick);return;} ctx.fillStyle='rgba(230,240,255,.75)';
-  for(const f of flakes){ f.y+=f.s; f.x+=Math.sin(t/1400+f.ph)*.35; if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+  for(const f of flakes){ f.y+=f.s; f.x+=Math.sin(t/1400+f.ph)*.35; if(f.y>H+4){f.y=-4;f.x=fxRandom()*W}
    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill(); }
   requestAnimationFrame(tick); })(0); })();
 /* ============================== SHARED UI ============================== */

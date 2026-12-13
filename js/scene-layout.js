@@ -15,7 +15,7 @@
    enemies on an upper line, heroes on a lower one, open ground
    between. Landscape: heroes left, enemies right, same floor. */
 let VW=1280,VH=720,FLOOR=560,EFLOOR=560,PORTRAIT=false,SHORT=false;
-let L={top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankDy:16,name:14,
+let L={efloor:0,top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankDy:16,name:14,
  doorFloor:560,objFloor:560,stageTop:52,stageBot:570,centerX:640};
 const RANK_SCALE=[1,.99,.98,.97];
  // ≤3% — a depth whisper, feet stay level
@@ -105,13 +105,16 @@ function layoutStage(w){
   L.gap=L.spacing*2; // a clear no-man's-land between the lines (was 1.55)
   L.sprite=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
  }else{
+  // the enemy row gets close to an even share with the party (each side: plate + figure), so
+  // enemies are not squeezed to thumbnails under their plates on a phone-height stage
   EFLOOR=L.stageTop+staging*.385;
   FLOOR=L.stageBot-34;
+  L.efloor=L.stageTop+Math.max(staging*.385,(staging-44)*.455);
   // narrow enough that all four sprites AND their plates fit the width
   // with margin (412px phone: spacing ~84, edge plates end ~40px inside)
   L.spacing=clamp((w-112)/3.55,64,118);
   L.gap=FLOOR-EFLOOR;
-  L.sprite=clamp(Math.min(EFLOOR-L.stageTop-54,(FLOOR-EFLOOR)-102,L.spacing*2.12),96,240);
+  L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-92,L.spacing*2.12),80,240);
   const sh=$('.game-shell');
   if(sh){ const bTop=EFLOOR+28,bBot=Math.max(bTop+12,FLOOR-L.sprite-68);
    sh.style.setProperty('--banner-y',Math.round((bTop+bBot)/2)+'px'); }
@@ -119,7 +122,7 @@ function layoutStage(w){
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;
  L.objFloor=PORTRAIT?EFLOOR+38:FLOOR;
- L.name=clamp(L.spacing*.155,11.5,14.5)*clamp((G&&G.settings&&G.settings.text)||1,.9,1.25);
+ L.name=clamp(L.spacing*.155,11.5,14.5)*clamp((G&&G.settings&&G.settings.text)||1,.9,1.3);
 }
 /* Keep camera centred across orientation or initial resize. */
 function layoutCamera(w,wasPortrait,oldW){
@@ -142,7 +145,7 @@ function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,
    y:FLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX-L.gap/2-i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
 function enemyPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,
-   y:EFLOOR,scale:RANK_SCALE[i]};
+   y:L.efloor||EFLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX+L.gap/2+i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
 function partyPos(i){ const s=scene();
  if(PORTRAIT){const p=heroPos(i);

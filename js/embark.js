@@ -31,6 +31,8 @@ function selectDest(dest){
  const m=ms.find(x=>x.id==='boss'&&G.bossUnlocked&&!G.campaignWon)||ms.find(x=>x.id!=='boss')||ms[0];
  UI.mission=m.id; if(m.mode!=='exterior'&&UI.prov&&UI.prov.flare)UI.prov.flare=0;
 }
+/** Village Provisions shop: the embark screen, scrolled to step 4. */
+function embarkProv(){ gotoEmbark(); const el=$('#prov-step'); if(el)el.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'}); }
 function pickDest(dest){ selectDest(dest); SFX.click(); render(); }
 /** Village: open the embark screen with this destination already chosen. */
 function embarkTo(dest){ gotoEmbark(); selectDest(dest); render(); }
@@ -97,17 +99,22 @@ function applySuggestedProv(){ UI.prov=suggestedProv(MISSIONS.find(x=>x.id===UI.
  const trimOrder=['flare','shovel','key','antivenom','bandage','oil','food'];
  while(provCost()>G.gold){ const k=trimOrder.find(k=>UI.prov[k]>0); if(!k)break; UI.prov[k]--; }
  SFX.click(); render(); }
-function provWarnings(m){ const sug=suggestedProv(m),w=[];
- if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');
- if(UI.prov.food<sug.food)w.push('light on food — hunger will find you');
+function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior';
+ if(ext){ // on the road oil and food only work at camps: warn in camp terms
+  const g=TUNE.torch.oilGain,refills=Math.floor(UI.prov.oil*g/50),meals=Math.floor(UI.prov.food/4);
+  if(UI.prov.oil<sug.oil)w.push(`${UI.prov.oil} oil relights the lantern at ${refills||'no'} camp${refills===1?'':'s'} — the road dims fast`);
+  if(UI.prov.food<sug.food)w.push(`${meals||'no'} camp meal${meals===1?'':'s'} (4 food each)`); }
+ else{
+  if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');
+  if(UI.prov.food<sug.food)w.push('light on food — hunger will find you'); }
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Camps to return safely');
  return w; }
 function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISIONS[k]?PROVISIONS[k].price*(v||0):0),0); }
-/* Count how many of a hero's skills can be used from 1-based rank r (1..4). */
-function rankFit(h,rank){ const sks=CLASSES[h.cls].skills;
+/* Count how many of a hero's equipped skills can be used from 1-based rank r (1..4). */
+function rankFit(h,rank){ const sks=heroSkills(h);
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
- return {usable,total,tone:usable>=3?'good':usable>=2?'warn':'bad'}; }
+ return {usable,total,tone:usable>=Math.min(3,total)?'good':usable>=2?'warn':'bad'}; }
 function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!UI.party.includes(h.id));
  const cost=provCost(),short=G.gold<cost;
@@ -134,7 +141,7 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
   ${free.map(h=>heroCard(h,{cls:'compact',act:'toggleParty',arg:h.id,label:'Add '+h.name+' to the party'})).join('')
     ||`<p class="panel">${avail.length?'Everyone who can march is already in the party.':'No heroes available — recruit at the stagecoach, or wait for resting heroes.'}</p>`}</div>
   ${G.roster.some(h=>h.resting)?`<p class="small" style="margin-top:8px">Resting (unavailable): ${G.roster.filter(h=>h.resting).map(h=>esc(h.name)).join(', ')}</p>`:''}
-  <div class="row" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Provisions</h3>
+  <div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Provisions</h3>
    <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
    ${provWarnings(m).length?`<span class="small" style="color:#ffd76a">⚠ ${provWarnings(m).join(' · ')}</span>`:''}</div>
   <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max||24,extOnly=k==='flare'&&!extMode;
@@ -167,4 +174,4 @@ function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
  if(k==='flare'&&(!m||m.mode!=='exterior'))return;
  const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, embarkAgain, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart, toggleParty});
+registerFns({adjProv, applySuggestedProv, embarkAgain, embarkProv, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart, toggleParty});

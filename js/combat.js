@@ -19,7 +19,14 @@ function nextSkillOf(u){ const usable=usableSkills(u);
  if(!usable.length){ u.nextSkill=null; return null; }
  if(!u.nextSkill||!usable.some(s=>s.n===u.nextSkill))u.nextSkill=pick(usable).n;
  return usable.find(s=>s.n===u.nextSkill); }
-function intentOf(u){
+/** Ranks as a short span: [2,3,4] -> "2–4", [1,3] -> "1,3". */
+function rankSpan(rs){ const a=[...rs].sort((x,y)=>x-y),run=a.every((r,i)=>!i||r===a[i-1]+1);
+ return a.length>1&&run?a[0]+'–'+a[a.length-1]:a.join(','); }
+/* Intent plus whom it aims at (`tgt`: hero ranks, or "all"), from the very skill nextSkillOf keeps. */
+function intentOf(u){ const it=intentBase(u),sk=!u.stun&&u.nextSkill?skillsOf(u).find(s=>s.n===u.nextSkill):null;
+ if(sk&&it.kind!=='move')it.tgt=Array.isArray(sk.to)?rankSpan(sk.to):'all';
+ return it; }
+function intentBase(u){
  if(u.stun)return{label:'★ stunned',short:'Stun',col:'#ffe9a8',kind:'stun'};
  const chosen=nextSkillOf(u);
  if(!chosen)return{label:'⇤ repositioning',short:'Move',col:'#bfe3ff',kind:'move'};
@@ -35,7 +42,7 @@ function intentOf(u){
  if(has(sk=>sk.mult>=1.05))return{label:'⚔ heavy blow',short:'Heavy',col:'#ff8a7a',kind:'heavy'};
  if(has(sk=>sk.stress))return{label:'↯ unnerving',short:'Dread',col:'#d8b8ff',kind:'stress'};
  return{label:'⚔ attack',short:'Attack',col:'#ffab9e',kind:'attack'}; }
-function skillsOf(u){ return u.side==='hero'?CLASSES[u.hero.cls].skills:ENEMIES[u.key].skills; }
+function skillsOf(u){ return u.side==='hero'?heroSkills(u.hero):ENEMIES[u.key].skills; }
 function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);
   base={dmg:st.dmg,spd:st.spd,dodge:st.dodge,prot:st.prot,crit:st.crit,acc:st.acc,
@@ -133,7 +140,7 @@ async function enterRoomCombat(opts){ const s=scene();
    updateHUD(); await gsleep(1050); } } // banner, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
  if(!G.seenCombat){G.seenCombat=true;save();}
- tut('combat','Ranks matter: skills only work from — and against — certain ranks (the pips on each card). Tap a skill, read the preview, then tap a glowing target. Keys 1–5, ←/→ and Enter work too.');
+ tut('combat','Ranks matter: skills only work from — and against — certain ranks (the pips on each card). Tap a skill, read the preview, then tap a glowing target.'+kbd('Keys 1–4, ←/→ and Enter work too.',' '));
  nextRound(); }
 function clog(msg){ if(EXP.combat){ EXP.combat.log.push(msg);
   // one clear sentence of what just happened, readable at phone size:
@@ -141,7 +148,7 @@ function clog(msg){ if(EXP.combat){ EXP.combat.log.push(msg);
   // decision, so the player always knows what the last blow did
   scene().lastAction=msg.replace(/<[^>]*>/g,'');
   const tl=$('.turn-status .ts-log'); if(tl)tl.innerHTML=scene().lastAction; // dock status row follows the log
-  hint(scene().lastAction); }
+  hint(scene().lastAction); srSay(scene().lastAction); }
  expLog(msg); }
 function validTargets(actor,skill){ const C=EXP.combat; if(!actor||!skill)return [];
  const foes=actor.side==='hero'?C.enemies:C.heroes;

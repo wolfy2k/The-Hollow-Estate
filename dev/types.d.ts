@@ -8,6 +8,8 @@ type SceneRect = { x: number; y: number; w: number; h: number };
 
 /** Canvas scene state returned by scene(); created once in scene-layout.js. */
 interface Scene {
+  /** a signpost board / door chosen with ↑/↓ (Enter marches there) */
+  kbDoor?: boolean;
   // --- camera / framing
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
   shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string;
@@ -41,6 +43,8 @@ interface Hero {
   id: string; name: string; cls: string; level: number; xp: number; hp: number; stress: number;
   quirks: string[]; affliction: string | null; virtue: string | null;
   weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
+  /** indices into CLASSES[cls].skills that the hero takes into combat (TUNE.combat.kitSize of them) */
+  kit: number[];
 }
 
 /** A fighter during combat (hero or enemy). */

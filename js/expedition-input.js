@@ -17,7 +17,7 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
 const RETREAT_TIP='Retreat (top right) works between fights — you keep the loot. In a fight, use Flee.';
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
- s.hoverDoor=null; s.hoverUid=null; s.hoverObj=false;
+ s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false;
  if(!EXP.combat){ const onObj=s.objectRect&&p.x>=s.objectRect.x&&p.x<=s.objectRect.x+s.objectRect.w&&p.y>=s.objectRect.y&&p.y<=s.objectRect.y+s.objectRect.h;
   s.hoverObj=!!onObj;
   const d=onObj?null:s.doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h);
@@ -65,12 +65,26 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();cycleTarget(e.key==='ArrowRight'?1:-1);return;}
   return; }
  if(!C&&!s.busy){
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();cycleDoor(e.key==='ArrowDown'?1:-1);return;}
+  if((e.key===' '||e.key==='Enter')&&s.kbDoor&&s.doors.some(d=>d.id===s.hoverDoor)){e.preventDefault();
+   const id=s.hoverDoor; s.kbDoor=false; s.hoverDoor=null; moveToRoom(id); return;}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();walkDirection(e.key==='ArrowRight'?1:-1);}
   if(e.key===' '||e.key==='Enter'){e.preventDefault();
    const room=EXP.map.rooms[EXP.room];
    const hasRoadObj=isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj;
    if(s.curioChoice||hasRoadObj||(isExterior()&&room.type==='milestone')||((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))approachObject();} }
 });
+/** ↑/↓ outside combat: highlight the next signpost board / door (every board is reachable, not only the outer two);
+    Enter then marches there. The choice is announced for screen readers. */
+function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids.length)return;
+ let i=ids.indexOf(s.hoverDoor); i=i<0?(dir>0?0:ids.length-1):(i+dir+ids.length)%ids.length;
+ s.hoverDoor=ids[i]; s.kbDoor=true; SFX.click();
+ const txt=`${doorName(ids[i])} (${i+1} of ${ids.length})`; hint(txt+' · Enter to go'); srSay(txt+'. Press Enter to go.'); }
+/** Spoken/hint name of a signpost board or door. */
+function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'New discovery: '+(l?l.n:'unknown'); }
+ const r=EXP.map.rooms[id]; if(!r)return 'Door';
+ if(isExterior())return `${r.roadName||'Forest Track'} — ${extSignInfo(r).lbl}`;
+ return r.visited?`Door to ${roomTitle(r)}`:'Unexplored door'; }
 function cycleTarget(dir){ const C=EXP.combat,s=scene();
  if(!C||C.selSkill==null)return;
  const targets=validTargets(activeUnit(),curSkill()); if(!targets.length)return;

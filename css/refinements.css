@@ -17,7 +17,7 @@
 .eb-warn p+p{margin-top:2px}.eb-warn .red{color:#ff8a7a}
 .embark-bar .eb-main{width:100%}
 @media(max-width:560px){.embark-bar .act,.embark-bar .act button{width:100%}.embark-bar .eb-main>.spacer{display:none}}
-.title-fs{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;min-width:40px;padding:6px 10px;font-size:18px;background:rgba(5,8,13,.55)}
+.title-fs{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;min-width:40px;padding:6px 10px;font-size:calc(18px*var(--ts,1));background:rgba(5,8,13,.55)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);z-index:150;
  background:var(--panel-solid);border:1px solid var(--gold);border-radius:6px;color:var(--gold2);padding:9px 16px;font-size:var(--fs-meta);
  max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.7)}
@@ -38,7 +38,7 @@ body.reduce-motion .res .pop{animation:none}
  .tb-info .small,.tb-info .res{font-size:calc(12.5px*var(--ts,1))}
  .tb-info .res{gap:4px 10px;margin-left:auto;justify-content:flex-end}
  .tb-btns{display:flex;gap:6px;flex:1 1 100%;justify-content:flex-end}
- .topbar button.tb-ic,.topbar .fs-btn{width:44px;height:44px;min-height:44px;padding:0;font-size:18px;line-height:1}
+ .topbar button.tb-ic,.topbar .fs-btn{width:44px;height:44px;min-height:44px;padding:0;font-size:calc(18px*var(--ts,1));line-height:1}
  .tb-ic .tb-t{display:none}.tb-ic .tb-i{display:inline}
 }
 /* embark footer on phones/tablets: one summary line, full-width 48px primary */
@@ -50,15 +50,17 @@ body.reduce-motion .res .pop{animation:none}
  .embark-bar .eb-main{gap:8px}.embark-bar .eb-main>.spacer{display:none}
  .embark-bar .act{width:100%}.embark-bar .act button{width:100%;min-height:48px}
 }
-/* first-run guide card: docked cleanly beneath #topbar so it never obscures combatants or floor badges */
-.guide{position:absolute;top:calc(var(--top-h,52px) + 10px);right:12px;left:auto;bottom:auto;transform:none;z-index:7;width:min(390px,calc(100% - 24px));
+/* first-run guide card: sits just above the dock, centred, so it never covers nameplates, intents, signposts or camp labels */
+.guide{position:absolute;top:auto;bottom:calc(var(--dock-h,150px) + 8px);left:50%;right:auto;transform:translateX(-50%);z-index:7;width:min(600px,calc(100% - 24px));
  display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;background:rgba(10,12,16,.94);border:1px solid var(--line);border-left:3px solid var(--gold);
  border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.72);transition:opacity .25s}
 #banner.show ~ .guide{opacity:0;pointer-events:none}
+/* in a landscape fight the guide moves over the party's feet, leaving the enemy side (targets, intents) clear */
+@media (orientation:landscape){.game-shell.in-combat .guide{left:12px;transform:none;width:min(460px,46%)}}
 .guide[hidden]{display:none}
 #btn-retreat.locked{opacity:.5;border-style:dashed}
 /* phones: slim bar pinned below #topbar so it stays clear of sprites and dock */
-@media(max-width:560px){.guide{left:10px;right:10px;width:auto;top:calc(var(--top-h,100px) + 6px);padding:6px 8px 6px 10px;gap:8px}.guide p{font-size:calc(12.5px*var(--ts,1));line-height:1.22}.guide-ok{min-height:34px;padding:4px 10px}}
+@media(max-width:560px){.guide{left:10px;right:10px;width:auto;transform:none;bottom:calc(var(--dock-h,160px) + 6px);padding:6px 8px 6px 10px;gap:8px}.guide p{font-size:calc(12.5px*var(--ts,1));line-height:1.22}.guide-ok{min-height:34px;padding:4px 10px}}
 .guide p{flex:1;min-width:0;font-style:normal;font-size:calc(14px*var(--ts,1));line-height:1.28;color:#f0e4c4}
 .guide-ok{flex:none;min-height:38px;padding:6px 12px;font-size:calc(12.5px*var(--ts,1))}
 /* narrator: never ends in an ellipsis — the line anchors to its strip and grows
@@ -75,7 +77,7 @@ body.reduce-motion .res .pop{animation:none}
 #action-bar button.flee:hover:not(:disabled){border-color:#ff9a4a;box-shadow:0 0 12px rgba(224,122,46,.45)}
 #action-bar .prov-ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:5px 8px;border-color:var(--line)}
 #action-bar .prov-ic svg{width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#action-bar .prov-ic .cnt{font-family:Cinzel,serif;font-size:13px;color:#fff;letter-spacing:0}
+#action-bar .prov-ic .cnt{font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#fff;letter-spacing:0}
 #action-bar .prov-ic:disabled svg{stroke:var(--dim)}
 @media (orientation:portrait){
  /* skill bar: scroll-snap cards wide enough for full skill names; 74px bar so reference dock is 36+50+74 */
@@ -87,9 +89,9 @@ body.reduce-motion .res .pop{animation:none}
  .skill-card{scroll-snap-align:start;padding:5px 8px 5px 10px}
  .skill-card .sk-name{font-size:calc(11.8px*var(--ts,1));line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
  .skill-card .sk-tags{font-size:calc(11px*var(--ts,1));line-height:1.14;margin-top:1px}
- .skill-card .sk-pips{font-size:10.5px;letter-spacing:.04em;margin-top:2px}
+ .skill-card .sk-pips{font-size:calc(10.5px*var(--ts,1));letter-spacing:.04em;margin-top:2px}
  #action-bar .ab-group{gap:4px}
- #action-bar .ab-group button{flex:1 1 0;min-height:44px;font-size:12px}
+ #action-bar .ab-group button{flex:1 1 0;min-height:44px;font-size:calc(12px*var(--ts,1))}
  #action-bar .ab-prov button{flex:1 1 0;min-width:44px}
 }
 @media (orientation:portrait) and (max-width:520px){
@@ -103,8 +105,26 @@ body.reduce-motion .res .pop{animation:none}
  #midstrip:has(#action-bar.on .ab-group){height:90px}
 }
 @media (pointer:coarse){ .skill-card .sk-key{display:none}.skill-card .sk-name{padding-right:0} }
+/* phone portrait: the four kit skills sit in a 2x2 grid (no sideways scrolling, nothing off-screen);
+   each card is two lines: name, then tags + rank pips. --dock-ref = narrator 36 + midstrip + skill bar 95 */
+@media (orientation:portrait) and (max-width:600px){
+ .game-shell{--dock-ref:181px}
+ #skill-bar{height:95px;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;grid-auto-rows:1fr;
+  overflow:hidden;scroll-snap-type:none;gap:5px 6px}
+ .skill-card{flex-direction:row;flex-wrap:wrap;align-content:center;align-items:baseline;column-gap:8px;padding:4px 9px}
+ .skill-card .sk-name{flex:1 1 100%}
+ .skill-card .sk-tags{flex:0 1 auto;min-width:0;margin-top:1px}
+ .skill-card .sk-pips{flex:none;margin-top:1px;margin-left:auto}
+}
+@media (orientation:portrait) and (max-width:520px){ .game-shell{--dock-ref:221px} }
+/* portrait fight: the round is in the title; the objective line and its bar step aside for the stage */
+@media (orientation:portrait){ .game-shell.in-combat .hud-obj .obj-sub,.game-shell.in-combat .obj-prog{display:none} }
 body.reduce-motion .guide{transition:none}
 @media (orientation:portrait){ #skill-bar:has(.turn-status) .turn-status{flex:1 1 auto} }
 .modal:focus{outline:none}
 @media (max-height:540px) and (orientation:landscape){ #narrator .n-text,#narrator .n-hint{padding:0 10px;line-height:1.1} }
 @media(max-width:560px){ .tb-info .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} }
+/* one-time "reduce motion?" card when the OS asks for it (never switched on silently) */
+.motion-ask{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:160;width:min(520px,calc(100% - 24px));
+ padding:12px 14px;background:var(--panel-solid);border:1px solid var(--gold);border-radius:8px;box-shadow:0 12px 36px rgba(0,0,0,.75)}
+.motion-ask p{margin-bottom:8px;font-size:var(--fs-meta)}

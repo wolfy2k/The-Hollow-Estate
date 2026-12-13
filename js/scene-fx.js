@@ -62,11 +62,11 @@ function tween(dur,fn){ const s=scene(); return new Promise(r=>{ const t0=perfor
    if(p<1)requestAnimationFrame(step); else r(); })(t0); }); }
 function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();
  if((s.frameMs||16)>30)n=Math.ceil(n/2); if(s.particles.length>460)n=Math.min(n,14);
- for(let i=0;i<n;i++){const a=R(0,6.283),v=R(spd*.25,spd);
-  s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.35,life:R(life*.5,life),max:life,col,size:R(size*.5,size*1.4),grav});} }
+ for(let i=0;i<n;i++){const a=FR(0,6.283),v=FR(spd*.25,spd);
+  s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.35,life:FR(life*.5,life),max:life,col,size:FR(size*.5,size*1.4),grav});} }
 function motes(x,y,n,col){ const s=scene();
- for(let i=0;i<n;i++)s.particles.push({x:x+R(-46,46),y:y+R(-8,14),vx:R(-14,14),vy:R(-95,-45),
-  life:R(.7,1.3),max:1.3,col,size:R(2,4.6),grav:-30}); }
+ for(let i=0;i<n;i++)s.particles.push({x:x+FR(-46,46),y:y+FR(-8,14),vx:FR(-14,14),vy:FR(-95,-45),
+  life:FR(.7,1.3),max:1.3,col,size:FR(2,4.6),grav:-30}); }
 /* the combatant whose cached plate rect sits at (x,y) — floaters use it to
    keep clear of the HP/stress numbers */
 function plateUnitAt(x,y){ const C=EXP&&EXP.combat; if(!C)return null; let best=null,bd=1e9;
@@ -113,20 +113,24 @@ function shake(m,dx,dy){ if(reducedMotion())return; const s=scene();
  const env=(s.shakeAmp||0)*Math.exp(-(s.shakeT||9)*11);
  if(amp<=env*.9)return; // a fresh jolt never stacks on a live one
  s.shakeAmp=amp; s.shakeT=0;
- s.shakeDX=dx!=null?dx:(Math.random()<.5?-1:1);
+ s.shakeDX=dx!=null?dx:(fxRandom()<.5?-1:1);
  s.shakeDY=dy!=null?dy:.32; }
 function flash(col,a=.35){ const s=scene(); s.flashCol=col; s.flash=Math.max(s.flash,a); }
 /* red edge vignette for a hero taking a hit (decays in the render loop) */
 function vignette(a){ const s=scene(); s.vig=Math.max(s.vig||0,a); }
 let _bannerT=0;
  // pending hide-timer of the banner
-function showBanner(main,sub='',danger=false,dur=1700){ const el=$('#banner'); if(!el)return;
+/** Announce a line to screen readers (polite live region in the expedition shell). */
+let _srT=0;
+function srSay(text){ const el=$('#sr-live'); if(!el||!text)return; const t=String(text).replace(/<[^>]*>/g,'');
+ el.textContent=''; clearTimeout(_srT); _srT=setTimeout(()=>{ el.textContent=t; },60); }
+function showBanner(main,sub='',danger=false,dur=1700){ const el=$('#banner'); if(!el)return; srSay(main+(sub?'. '+sub:''));
  el.className='show'+(danger?' danger':'');
  el.innerHTML=`<div class="b-main">${main}</div>${sub?`<div class="b-sub">${sub}</div>`:''}`;
  clearTimeout(_bannerT); _bannerT=setTimeout(()=>{el.className='';},dur/scene().speed); }
 let narrTimer=null;
 let curHint='';
-function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return;
+function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return; srSay(text);
  el.innerHTML=`<div class="n-text">“${text}”</div>`; el.classList.add('show');
  clearTimeout(narrTimer); narrTimer=setTimeout(()=>{el.classList.remove('show');
   el.innerHTML=curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:''; guidePump();},dur); }

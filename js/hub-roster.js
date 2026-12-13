@@ -41,8 +41,7 @@ function heroDetail(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.sel
   <div style="flex:1;min-width:220px"><h2>${esc(h.name)}</h2><div class="hcls">${c.name} · Resolve ${h.level} (XP ${h.xp})</div>
   <p class="small" style="margin:6px 0">${c.desc}</p>${bars(h)}<div>${heroTags(h)}</div>
   <p class="small" style="margin-top:8px">DMG ${st.dmg[0]}–${st.dmg[1]} · SPD ${st.spd} · Dodge ${st.dodge} · PROT ${st.prot}% · Crit ${st.crit}%</p></div></div>
-  <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">Skills</h3>
-  ${c.skills.map(s=>`<div class="small" style="margin:3px 0"><b style="color:#fff">${s.n}</b> <span class="gold">[from ${s.from.join('/')} → ${Array.isArray(s.to)?s.to.join('/'):s.to}]</span> ${s.desc}</div>`).join('')}
+  ${kitHTML(h)}
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">Equipment & Training</h3>
   <div class="grid" style="gap:8px">
    ${upRow('Weapon',h.weapon,maxUp,'upWeapon','weapon')}
@@ -52,6 +51,20 @@ function heroDetail(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.sel
   ${G.trinkets.length?trinketOpts:'<p class="small">None owned. The manor provides, eventually.</p>'}
   <div class="row" style="margin-top:18px"><button data-act="closeModalRender">Close</button><span class="spacer"></span>
   <button class="ghost" data-act="dismissHero" data-a1="${h.id}">Dismiss Hero</button></div>`); }
+/** Hero detail "Skills" block: the class's five skills, TUNE.combat.kitSize of them taken into combat. */
+function kitHTML(h){ const c=CLASSES[h.cls],kit=heroKit(h),full=kit.length>=TUNE.combat.kitSize;
+ const busy=!!(G.expedition&&G.expedition.party.includes(h.id));
+ return `<h3 class="cz" style="color:var(--gold2);margin:16px 0 4px">Skills <span class="small">(${kit.length}/${TUNE.combat.kitSize} taken into combat)</span></h3>
+  <p class="small" style="margin-bottom:6px">${busy?'On an expedition: the kit is locked until the party returns.':'Choose which skills this hero brings. Match them to the rank you march them in.'}</p>
+  ${c.skills.map((s,i)=>{ const on=kit.includes(i),dis=busy||(on?kit.length<=1:full);
+   const why=busy?'':on&&kit.length<=1?'Keep at least one skill':!on&&full?`Kit full — take one out first`:'';
+   return `<div class="row kit-row${on?' on':''}"><div class="act"><button class="${on?'sel':'ghost'}" aria-pressed="${on}" data-act="toggleKit" data-a1="${h.id}" data-a2="${i}"
+    aria-label="${on?'Take out':'Bring'} ${esc(s.n)}" ${dis?'disabled':''}>${on?'✓ In kit':'Bring'}</button>${needText(why)}</div>
+    <span class="small" style="flex:1;min-width:200px"><b style="color:#fff">${s.n}</b> <span class="gold">[from ${s.from.join('/')} → ${Array.isArray(s.to)?s.to.join('/'):s.to}]</span> ${s.desc}</span></div>`; }).join('')}`; }
+function toggleKit(id,i){ const h=heroById(id); if(!h||(G.expedition&&G.expedition.party.includes(id)))return;
+ const kit=heroKit(h),n=+i,on=kit.includes(n);
+ if(on&&kit.length<=1)return; if(!on&&kit.length>=TUNE.combat.kitSize)return;
+ h.kit=on?kit.filter(x=>x!==n):[...kit,n].sort((a,b)=>a-b); SFX.click(); save(); heroDetail(id); }
 /* The topbar sits behind the modal: re-render it too so the gold is current. */
 function spentGold(){ popRes('gold'); render(); }
 function upWeapon(id){const h=heroById(id),cost=150+h.weapon*150;if(G.gold<cost)return;G.gold-=cost;h.weapon++;SFX.coin();save();spentGold();heroDetail(id);toast(`−${cost}g · ${h.name.split(' ')[0]}’s weapon reaches level ${h.weapon}`);}
@@ -78,4 +91,4 @@ function hubCoach(){ const full=G.roster.length>=rosterCap();
 function recruit(i){ if(G.roster.length>=rosterCap())return; const h=G.coach.splice(i,1)[0];
  G.roster.push(h); SFX.bell(); save(); render(); toast(`${h.name.split(' ')[0]} joins the roster (${G.roster.length}/${rosterCap()})`); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({dismissHero, equipTrinket, heroDetail, recruit, unequipTrinket, upArmor, upSkill, upWeapon});
+registerFns({dismissHero, equipTrinket, heroDetail, recruit, toggleKit, unequipTrinket, upArmor, upSkill, upWeapon});

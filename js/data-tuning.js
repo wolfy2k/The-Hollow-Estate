@@ -16,7 +16,8 @@ const TUNE={
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
   fleeChance:.72, fleeStressOk:6, fleeStressFail:5, passStressHeal:3,
   critHeroStress:7, critPartyStress:2, critKillStressHeal:2,
-  dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28
+  dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
+  kitSize:4                // skills a hero takes into combat, chosen from the class's five in the roster
  },
  stress:{
   max:200, resolve:100, heartDrop:170,
@@ -45,9 +46,11 @@ const TUNE={
  exterior:{
   unchartedChance:.25, roadCurioChance:.28,
   // fight difficulty 1/2/3 (Light/Fight/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
-  threat:{hp:[.85,1,1.2],foesAdj:[-1,0,1],bonusLoot:[0,1,2]},
+  threat:{hp:[.85,1,1.2],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // every Foes board pays; a dodged fight forfeits it
   // endless scaling by ABSOLUTE depth (smooth, no cap): enemy HP x, enemy damage x, gold from finds x
-  scale:{hpBase:1,hpPerDepth:.045,dmgBase:.95,dmgPerDepth:.03,lootPerDepth:.035},
+  // knee: beyond this depth hp/dmg grow at kneeRate of their per-depth rate (loot keeps its full rate)
+  scale:{hpBase:1,hpPerDepth:.045,dmgBase:.95,dmgPerDepth:.024,lootPerDepth:.035,knee:40,kneeRate:.5},
+  torchStep:[12,16],       // road torch drain per crossroads: a full lantern ends a 5-step stretch around Dim
   // composition by depth: the last row with from <= depth applies. size = foes per fight (before the Light/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
   foeMin:2, foeMax:4,

@@ -10,3 +10,4 @@
 fsMaximized=false; document.body.classList.remove('maximized');
 if(fsElement())exitFs();
 render();
+maybeAskMotion();

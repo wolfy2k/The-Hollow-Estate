@@ -55,8 +55,8 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  SFX.creak();
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
  narrate(pickNarr(isExt?'extStart':mission.objective==='boss'?'boss':'start'));
- hint(isExt?'Tap a signpost board to march forward · M for map':'Tap a glowing door to walk · M for map · ←/→ to move');
- tut(isExt?'exterior':'doors',isExt?'The Ještěd Road runs forward only. Follow signposts, each board shows how many swords of foes wait and watch for roadside finds, and rest at a Camp (one every 5 crossroads) — oil, food and rest only work there. Or fire a Signal Flare.':'Tap a glowing door to walk. M opens the map.'); }
+ hint(isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
+ tut(isExt?'exterior':'doors',isExt?'The Ještěd Road runs forward only. Follow signposts, each board shows how many swords of foes wait and watch for roadside finds, and rest at a Camp (one every 5 crossroads) — oil, food and rest only work there. Or fire a Signal Flare.':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }

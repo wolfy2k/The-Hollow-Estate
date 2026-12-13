@@ -4,60 +4,19 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** One canvas tent: dark canvas flanks, lit doorway, snow ridge. (x,y) = ground centre, w = half width, h = height. */
-function campTent(ctx,x,y,w,h,col,lit){
- const g=ctx.createLinearGradient(x-w,y-h,x+w,y);
- g.addColorStop(0,col[0]); g.addColorStop(.55,col[1]); g.addColorStop(1,col[2]);
- ctx.fillStyle=g; ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2;
- ctx.beginPath(); ctx.moveTo(x-w,y); ctx.lineTo(x,y-h); ctx.lineTo(x+w,y); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle=lit?'rgba(255,190,96,.78)':'#0a0e16';   // doorway, warm when the fire reaches it
- ctx.beginPath(); ctx.moveTo(x-w*.22,y); ctx.lineTo(x,y-h*.52); ctx.lineTo(x+w*.22,y); ctx.closePath(); ctx.fill();
- ctx.strokeStyle='rgba(8,10,14,.9)'; ctx.lineWidth=1.4; ctx.stroke();
- ctx.fillStyle='rgba(226,240,254,.88)';                 // snow along the ridge and shoulders
- ctx.beginPath(); ctx.moveTo(x-w*.34,y-h*.66); ctx.lineTo(x,y-h-1); ctx.lineTo(x+w*.34,y-h*.66);
- ctx.quadraticCurveTo(x,y-h*.62,x-w*.34,y-h*.66); ctx.fill();
- ctx.strokeStyle='#150e08'; ctx.lineWidth=2.4;           // ridge pole tip
- ctx.beginPath(); ctx.moveTo(x,y-h); ctx.lineTo(x,y-h-12); ctx.stroke();
-}
-/** Stone-ringed campfire with crossed logs, glow and flicker. (x,y) = ground centre, sc = size factor. */
-function campFire(ctx,t,x,y,sc){
- ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc);
- const fl=.86+.16*(reducedMotion()?0:Math.sin(t*7.4)+.5*Math.sin(t*12.1));
- ctx.save(); ctx.globalCompositeOperation='screen';
- const fg=ctx.createRadialGradient(0,-24,4,0,-24,138*fl);
- fg.addColorStop(0,'rgba(255,210,112,.9)'); fg.addColorStop(.45,'rgba(255,128,48,.4)'); fg.addColorStop(1,'rgba(255,100,30,0)');
- ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(0,-24,138*fl,0,6.283); ctx.fill(); ctx.restore();
- for(let i=0;i<7;i++){
-  const a=Math.PI*(.1+i*.133);
-  ctx.fillStyle='#56677c'; ctx.strokeStyle='#070a10'; ctx.lineWidth=1.3;
-  ctx.beginPath(); ctx.ellipse(Math.cos(a)*19,-2+Math.sin(a)*3,6.5,4.2,0,0,6.283); ctx.fill(); ctx.stroke();
- }
- ctx.strokeStyle='#2a1a0e'; ctx.lineWidth=5; ctx.lineCap='round';
- ctx.beginPath(); ctx.moveTo(-14,-3); ctx.lineTo(13,-11); ctx.moveTo(14,-3); ctx.lineTo(-13,-11); ctx.stroke();
- ctx.fillStyle='#ff8a34'; ctx.beginPath(); ctx.moveTo(-17,-8); ctx.quadraticCurveTo(-2,-62*fl,17,-8); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#ffe286'; ctx.beginPath(); ctx.moveTo(-9,-8); ctx.quadraticCurveTo(0,-40*fl,9,-8); ctx.closePath(); ctx.fill();
- ctx.restore();
-}
-/** Upright village carriage waiting to take the party home: lit lantern, crest, spoked wheels, empty shafts. */
+/** One canvas tent (baked art, see campTentArt). (x,y) = ground centre, w = half width, h = height. */
+function campTent(ctx,x,y,w,h,col,lit,t=0){ campTentArt(ctx,t,x,y,w,h,col,lit); }
+/** Campfire (live art, see campFireArt). (x,y) = ground centre, sc = size factor. */
+function campFire(ctx,t,x,y,sc){ campFireArt(ctx,t,x,y,sc); }
+/** Upright village carriage waiting to take the party home: baked body, live lamp and window light, spoked wheels. */
 function campCarriage(ctx,t,x,y){
- ctx.save();
- ctx.fillStyle='#2d1e11'; ctx.strokeStyle='#05070c'; ctx.lineWidth=2;                  // shafts pointing back toward the village
- ctx.beginPath(); ctx.moveTo(x-112,y-22); ctx.lineTo(x-58,y-38); ctx.lineTo(x-58,y-30); ctx.lineTo(x-112,y-16); ctx.closePath(); ctx.fill(); ctx.stroke();
- const cg=ctx.createLinearGradient(x-70,y-150,x+70,y-30);
- cg.addColorStop(0,'#5a3c22'); cg.addColorStop(.5,'#33200f'); cg.addColorStop(1,'#170e07');
- ctx.fillStyle=cg; ctx.lineWidth=2.6;
- ctx.beginPath(); ctx.moveTo(x-66,y-30); ctx.quadraticCurveTo(x-76,y-78,x-70,y-122);
- ctx.quadraticCurveTo(x,y-152,x+70,y-122); ctx.quadraticCurveTo(x+76,y-78,x+66,y-30); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#1d1510'; ctx.beginPath(); ctx.moveTo(x-74,y-118); ctx.quadraticCurveTo(x,y-156,x+74,y-118);
- ctx.lineTo(x+70,y-110); ctx.quadraticCurveTo(x,y-142,x-70,y-110); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle='rgba(226,240,254,.9)'; ctx.beginPath(); ctx.moveTo(x-60,y-126); ctx.quadraticCurveTo(x,y-160,x+60,y-126);
- ctx.quadraticCurveTo(x,y-146,x-60,y-126); ctx.fill();                                   // roof snow
- ctx.strokeStyle='rgba(196,158,84,.7)'; ctx.lineWidth=2; ctx.strokeRect(x-32,y-104,64,66); // door panel
+ const sp=campCarriageSprite(); ctx.drawImage(sp,x-130,y-172,sp.width/CAMP_PX,sp.height/CAMP_PX);
  const wg=.78+.2*(reducedMotion()?0:Math.sin(t*3.1));
- ctx.fillStyle=`rgba(255,200,110,${.55*wg})`; ctx.strokeStyle='#c29d52'; ctx.lineWidth=2.2; // warm lit window
+ ctx.save();
+ ctx.fillStyle=`rgba(255,200,110,${.55*wg})`; ctx.strokeStyle='#c29d52'; ctx.lineWidth=2.2; // warm lit window with drawn curtains
  ctx.beginPath(); ctx.roundRect(x-22,y-98,44,30,4); ctx.fill(); ctx.stroke();
- ctx.fillStyle='#b28d46'; ctx.beginPath(); ctx.moveTo(x,y-62); ctx.lineTo(x+8,y-53); ctx.lineTo(x,y-44); ctx.lineTo(x-8,y-53); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#242a34'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.6; ctx.fillRect(x+54,y-104,12,18); ctx.strokeRect(x+54,y-104,12,18);
+ ctx.fillStyle='rgba(92,26,30,.85)';
+ for(const sg of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+sg*21,y-97); ctx.lineTo(x+sg*9,y-97); ctx.quadraticCurveTo(x+sg*13,y-84,x+sg*21,y-70); ctx.closePath(); ctx.fill(); }
  ctx.save(); ctx.globalCompositeOperation='screen';                                    // coach-lamp glow
  const lg=ctx.createRadialGradient(x+60,y-95,2,x+60,y-95,58*wg); lg.addColorStop(0,'rgba(255,208,118,.7)'); lg.addColorStop(1,'rgba(255,170,70,0)');
  ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(x+60,y-95,58*wg,0,6.283); ctx.fill(); ctx.restore();
@@ -106,8 +65,8 @@ function extPropCamp(ctx,t,x,y,camp=1){
  ctx.save();
  if(camp>=10)campWatchtower(ctx,t,x+104,y-10);
  if(camp>=5)campPalisade(ctx,t,x-166,x+130,y-12);
- if(camp>=3)campTent(ctx,x-262,y-2,40,70,['#4a5668','#2c3644','#141a22'],false);
- campTent(ctx,x-196,y-2,44,78,['#6b5a44','#3d3224','#1b1510'],true);
+ if(camp>=3)campTent(ctx,x-262,y-2,40,70,['#56627a','#2e3848','#141a22'],false,t);
+ campTent(ctx,x-196,y-2,44,78,['#7a6548','#43362a','#1b1510'],true,t);
  campSleeper(ctx,t,x-128,y);
  ctx.restore(); extSnowBase(ctx,x-170,y,110,12);
  campCarriage(ctx,t,x,y);
@@ -186,7 +145,7 @@ function campLanternProp(ctx,t,x,y,k,alpha){
 /** Where the camp fire finally stands: a little ahead (right) of the party's resting row, which walks over to it. */
 function campFireX(){
  const n=partyHeroes().length||1; let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x;
- return sum/n+(PORTRAIT?0:VW*.04);
+ return sum/n+(PORTRAIT?0:VW*.012); // only a little ahead: the outer hero must stay clear of the camp signpost
 }
 /** The fire belongs to the world: it scrolls in with the camp on arrival and away again on departure. */
 function extCampFireX(s){ return campFireX()+extCampAmount(s).off; }

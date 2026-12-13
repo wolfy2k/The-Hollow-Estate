@@ -106,8 +106,8 @@ function exteriorRoomFlavor(r){
 }
 /* Torch drain & winter cold tick once per exterior road segment. */
 function extStepTorch(){
- EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
- if(EXP.torch<45)tut('torch','The lantern is fading. Darkness makes horrors crueller — and loot richer. On the road, oil only burns at a camp — reach the next one to relight the lantern.');
+ EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep),0,100);
+ if(EXP.torch<50)tut('torch','The lantern is fading. Darkness makes horrors crueller — and loot richer. On the road, oil only burns at a camp — reach the next one to relight the lantern.');
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  updateHUD();
 }
@@ -224,7 +224,7 @@ async function arriveExterior(nextId){
  narrate(roomFlavor(to),3800);
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint('Tap the glowing roadside object to investigate, or follow the signpost');
- else hint('Tap a signpost board to march forward · M for map');
+ else hint('Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'));
 }
 /* Safe extraction from a camp (100% loot + depth bonus). Internal names keep 'milestone' for save compatibility. */
 async function extractAtMilestone(){

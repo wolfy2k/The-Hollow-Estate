@@ -15,10 +15,19 @@ function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Ma
  for(let i=0;i<12&&taken.has(first);i++)first=female?pick(NAMES_F):pick(NAMES_M);
  const name=first+' '+pick(SURNAMES)[female?1:0];
  const h={id:uid(),name,cls,level,xp:level*4,hp:0,stress:RI(0,15),quirks:[],affliction:null,virtue:null,
-  weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false};
+  weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false,kit:defaultKit()};
  if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).n);
  if(Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
  h.hp=maxHp(h); return h; }
+/** Default combat kit: the class's first TUNE.combat.kitSize skills. */
+function defaultKit(){ return [...Array(TUNE.combat.kitSize).keys()]; }
+/** Valid, sorted kit for a hero (repairs old saves and bad data; never empty). */
+function heroKit(h){ const n=CLASSES[h.cls].skills.length;
+ const k=[...new Set((Array.isArray(h.kit)?h.kit:[]).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<n))].sort((a,b)=>a-b)
+  .slice(0,TUNE.combat.kitSize);
+ return k.length?k:defaultKit(); }
+/** The skills a hero takes into combat. */
+function heroSkills(h){ return heroKit(h).map(i=>CLASSES[h.cls].skills[i]); }
 function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); // temporary stub so newHero can avoid duplicate names
  const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);h.stress=0;start.push(h);G.roster.push(h);});
  G=keep;
@@ -48,7 +57,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
   h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,3);
   h.xp=+h.xp||0; h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
-  h.armor=+h.armor||0; h.skill=+h.skill||0;
+  h.armor=+h.armor||0; h.skill=+h.skill||0; h.kit=heroKit(h);
   // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
   h.hp=(h.hp==null||isNaN(+h.hp))?maxHp(h):clamp(Math.round(+h.hp),0,maxHp(h)); });
  const ex=g.expedition;

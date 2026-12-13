@@ -16,7 +16,8 @@ function extSignInfo(r){
  if(r.type==='location')return {ic:'❄',lbl:'New Discovery',col:'#cdb8ff'};
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
  if(r.type==='battle'){ const th=r.threat||2;
-  return {ic:'⚔'.repeat(th),lbl:'Foes',col:['#ffe08c','#ffa070','#ff6a5a'][th-1]}; }
+  const bl=TUNE.exterior.threat.bonusLoot[th-1];
+  return {ic:'⚔'.repeat(th),lbl:['Light foes','Foes','Hard foes'][th-1]+(bl?` · +${bl} loot`:''),col:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
  if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:'Camp '+r.camp};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
@@ -88,9 +89,13 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
   }
   ctx.fillStyle=hover?'#fff9e6':'#f2e6cc';
   ctx.fillText(title,cxT,by-bh*.07);
-  ctx.font=`700 ${bh<40?10.5:(PORTRAIT?11:11.5)}px 'Crimson Pro',Georgia,serif`;
+  let sf=bh<40?10.5:(PORTRAIT?11:11.5),sub2=`${info.ic} ${info.lbl}`;
+  ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`;
+  while(ctx.measureText(sub2).width>maxTxt&&sf>8.6){ sf-=.5; ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; }
+  // dark outline under the type line: the graded colours stay legible on the dark wood
+  ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.88)'; ctx.strokeText(sub2,cxT,by+bh*.31);
   ctx.fillStyle=hover?'#ffd76a':info.col;
-  ctx.fillText(`${info.ic} ${info.lbl}`,cxT,by+bh*.31);
+  ctx.fillText(sub2,cxT,by+bh*.31);
  }
  ctx.restore();
 }
@@ -173,7 +178,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(roadObj){
   kind=extPropKind(roadObj.name); label=roadObj.name; active=true;
  }else if(room){
-  if(room.type==='milestone'){ kind='milestone'; label=PORTRAIT?'Carriage Home · Camp '+(room.camp||''):'Camp '+(room.camp||'')+(SHORT?' · Carriage Home':' · Carriage Home (Safe Return)'); active=true; }
+  if(room.type==='milestone'){ kind='milestone'; label='Camp '+(room.camp||'')+(PORTRAIT||SHORT?' · Ride Home':' · Ride Home (safe return)'); active=true; }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared){
    kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
    label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':room.curio;

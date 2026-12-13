@@ -220,7 +220,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
    C.phase='player'; save();
    showBanner(u.name.toUpperCase()+'’S TURN',
     CLASSES[u.hero.cls].name+' · rank '+(rankOf(u)+1)+' · HP '+Math.max(0,Math.round(u.hp))+' · stress '+Math.round(u.hero.stress),false,1250);
-   hint(scene().lastAction||'Choose a skill (1–5), then tap a glowing target');
+   hint(scene().lastAction||'Choose a skill'+kbd('(1–4)',' ')+', then tap a glowing target');
    updateHUD(); return;
   } else {
    C.phase='anim'; updateHUD(); await gsleep(280);

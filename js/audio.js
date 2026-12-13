@@ -12,7 +12,7 @@ function tone(f,dur,type='sine',vol=.12,slide=0){ if(muted||!audio())return; con
 const _noiseCache={}; // reusable noise buffers by length|rate
 function noise(dur=.18,vol=.2,freq=900){ if(muted||!audio())return; const t=AC.currentTime,len=Math.floor(AC.sampleRate*dur),key=len+'|'+AC.sampleRate;
  let buf=_noiseCache[key];
- if(!buf){ buf=AC.createBuffer(1,len,AC.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); _noiseCache[key]=buf; }
+ if(!buf){ buf=AC.createBuffer(1,len,AC.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(fxRandom()*2-1)*(1-i/len); _noiseCache[key]=buf; }
  const s=AC.createBufferSource();s.buffer=buf;
  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq; const g=AC.createGain();g.gain.value=vol;
  s.connect(f).connect(g).connect(AC.destination); s.start(t); }
@@ -35,22 +35,22 @@ function setDroneIntensity(combat){ if(!droneNodes||!AC)return; const t=AC.curre
  if(droneNodes.f)droneNodes.f.frequency.linearRampToValueAtTime(combat?520:320,t+1.2); }
 let ambientTimer=null;
 function startAmbient(){ if(ambientTimer)return;
- const tick=()=>{ ambientTimer=setTimeout(tick,R(26000,52000));
+ const tick=()=>{ ambientTimer=setTimeout(tick,FR(26000,52000));
   if(muted)return;
-  if(UI.screen==='hub'){ if(Math.random()<.7)SFX.bell(); return; }
+  if(UI.screen==='hub'){ if(fxRandom()<.7)SFX.bell(); return; }
   if(UI.screen!=='expedition')return;
-  if(Math.random()<.55){ tone(R(620,880),2.4,'sine',.018); tone(R(930,1320),1.8,'sine',.008); }
+  if(fxRandom()<.55){ tone(FR(620,880),2.4,'sine',.018); tone(FR(930,1320),1.8,'sine',.008); }
   else SFX.creak(); };
- ambientTimer=setTimeout(tick,R(14000,24000)); }
+ ambientTimer=setTimeout(tick,FR(14000,24000)); }
 function stopAmbient(){ if(ambientTimer){clearTimeout(ambientTimer);ambientTimer=null;} }
 
 Object.assign(SFX,{
  step:alt=>{noise(.07,.10,alt?320:260);tone(alt?72:64,.07,'sine',.05,-18)},
  creak:()=>{tone(140,.7,'sawtooth',.035,90);noise(.5,.05,500)},
  whoosh:()=>noise(.16,.14,1800),
- slash:()=>{noise(.13,.22,2600*R(.85,1.2));tone(240*R(.85,1.25),.12,'sawtooth',.06,-140)},
- shoot:()=>{noise(.09,.2,3200*R(.85,1.2));tone(980*R(.9,1.15),.14,'triangle',.07,-620)},
- cast:()=>{const k=R(.92,1.12);tone(660*k,.5,'sine',.06,440*k);tone(990*k,.6,'sine',.04,330*k)},
+ slash:()=>{noise(.13,.22,2600*FR(.85,1.2));tone(240*FR(.85,1.25),.12,'sawtooth',.06,-140)},
+ shoot:()=>{noise(.09,.2,3200*FR(.85,1.2));tone(980*FR(.9,1.15),.14,'triangle',.07,-620)},
+ cast:()=>{const k=FR(.92,1.12);tone(660*k,.5,'sine',.06,440*k);tone(990*k,.6,'sine',.04,330*k)},
  sting:()=>{tone(185,.9,'sawtooth',.09,-30);tone(196,.9,'sawtooth',.09,-30);tone(92,1.1,'triangle',.1,-20)},
  virtue:()=>{tone(523,.6,'sine',.09);setTimeout(()=>tone(784,.8,'sine',.09),140);setTimeout(()=>tone(1046,1,'sine',.07),300)},
  heart:()=>{tone(58,.16,'sine',.22,-12);setTimeout(()=>tone(52,.13,'sine',.16,-10),190)},
@@ -61,7 +61,7 @@ Object.assign(SFX,{
 let windNodes=null;
 function startWind(){ if(windNodes||muted||!audio())return;
  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
- let last=0; for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
+ let last=0; for(let i=0;i<len;i++){const w=fxRandom()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
  const s=AC.createBufferSource();s.buffer=buf;s.loop=true;
  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.6;
  const g=AC.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,AC.currentTime+1.6);

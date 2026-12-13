@@ -5,9 +5,9 @@
 'use strict';
 function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  exploreProps(ctx,t,dt,s);
- if(s.walking!==0&&Math.random()<.5*dt*60){ const pp=partyPos(RI(0,3));
-  s.particles.push({x:pp.x+R(-16,16),y:pp.y-2,vx:R(-24,24)-s.facing*26,vy:R(-34,-12),
-   life:R(.35,.7),max:.7,col:'215,230,245',size:R(2,4.4),grav:60}); }
+ if(s.walking!==0&&fxRandom()<.5*dt*60){ const pp=partyPos(FRI(0,3));
+  s.particles.push({x:pp.x+FR(-16,16),y:pp.y-2,vx:FR(-24,24)-s.facing*26,vy:FR(-34,-12),
+   life:FR(.35,.7),max:.7,col:'215,230,245',size:FR(2,4.4),grav:60}); }
  const heroes=partyHeroes();
  // stat plates belong to standing still: while the party walks they fade
  // out entirely, so no name/bar overlay travels with the characters
@@ -100,7 +100,7 @@ function exploreProps(ctx,t,dt,s){
 }
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
- heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:R(0,6.28)};
+ heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit);
   const walking=s.walking!==0;
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);

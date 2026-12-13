@@ -480,9 +480,9 @@ function drawExteriorBG(ctx,t,dt){
  bgEdgeVignette(ctx);
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);
- if(band>=1&&!reducedMotion()&&Math.random()<(band===2?.85:.35)*dt*60&&s.particles.length<440&&(s.frameMs||16)<26){
-  s.particles.push({x:s.focusX+R(-VW*.4,VW*.65),y:-8,vx:R(band===2?-125:-55,band===2?-55:-18),
-   vy:R(band===2?78:42,band===2?148:88),life:R(2.2,4.6),max:4.6,col:'232,242,255',size:R(1.0,2.8),grav:0,snow:true});
+ if(band>=1&&!reducedMotion()&&fxRandom()<(band===2?.85:.35)*dt*60&&s.particles.length<440&&(s.frameMs||16)<26){
+  s.particles.push({x:s.focusX+FR(-VW*.4,VW*.65),y:-8,vx:FR(band===2?-125:-55,band===2?-55:-18),
+   vy:FR(band===2?78:42,band===2?148:88),life:FR(2.2,4.6),max:4.6,col:'232,242,255',size:FR(1.0,2.8),grav:0,snow:true});
  }
 }
 

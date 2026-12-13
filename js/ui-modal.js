@@ -92,12 +92,25 @@ function hideGuide(){ const g=$('#guide'); clearTimeout(_guideT);
 function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW); const g=$('#guide'); if(g){ g.hidden=true; g.innerHTML=''; } }
 function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</h2>
  <p style="margin:8px 0">You inherit a manor beneath Ještěd and a village that would rather you didn’t. Send parties of <b>four heroes</b> into the Frozen Manor, bring back gold and heirlooms, upgrade the village, and — when ready — dismiss the Hollow Steward.</p>
- <p style="margin:8px 0"><b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, certain ranks. Shuffles and pulls can ruin a formation — or save one.</p>
+ <p style="margin:8px 0"><b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, certain ranks. Shuffles and pulls can ruin a formation — or save one. Each hero brings <b>four of their five skills</b>: choose them on the hero's page in the Roster.</p>
  <p style="margin:8px 0"><b class="gold">Stress</b> is a second health bar. At 100 a hero’s resolve is tested: most gain an <span class="red">affliction</span>, a rare few a <span class="tealc">virtue</span>. At 200, the heart gives out. Rest heroes at the tavern or abbey between expeditions.</p>
  <p style="margin:8px 0"><b class="gold">Torchlight</b> decays as you move. Darkness makes horrors stronger and crueller — but the loot is richer. Lantern oil restores it. On the Ještěd Road, oil, food and rest only work at a camp.</p>
  <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
- <p style="margin:8px 0"><b class="gold">Controls:</b> in the manor, tap glowing doors and objects to walk and investigate (←/→ walk, M opens the map). In combat, tap a skill (or press 1–5), then tap a glowing target; the preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along. The ⛶ button (or F) toggles fullscreen where the browser allows it, and maximizes within the app view where it doesn’t.</p>
+ <p style="margin:8px 0"><b class="gold">Controls:</b> in the manor, tap glowing doors and objects to walk and investigate (←/→ walk, ↑/↓ pick a door or signpost board and Enter goes there, M opens the map). In combat, tap a skill (or press 1–4), then tap a glowing target; the preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along. The ⛶ button (or F) toggles fullscreen where the browser allows it, and maximizes within the app view where it doesn’t.</p>
  <p style="margin:8px 0"><b class="gold">Retreat</b> is allowed whenever you are between fights (in a fight, use <b>Flee</b>): you keep the loot, lose the objective, and everyone’s nerves pay for it. A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">Understood</button></div>`); }
+/* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
+   but ask once with a small card at boot. The answer counts as an explicit choice (motionSet). */
+function maybeAskMotion(){ const st=settings();
+ if(/[?&](fixture|smoke|compare)=/.test(location.search))return; // the dev harness drives its own boot
+ if(st.motionSet||st.motionAsked||!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches||$('.motion-ask'))return;
+ const el=document.createElement('div'); el.className='motion-ask panel'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Reduced motion');
+ el.innerHTML=`<p>Your system asks for less motion. Calm the snow, screen shake and drifting art?</p>
+  <div class="row"><button class="primary" data-act="answerMotion" data-a1="true">Reduce motion</button>
+  <button class="ghost" data-act="answerMotion" data-a1="false">Keep motion</button></div>`;
+ document.body.appendChild(el); }
+function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=true; st.motionAsked=true; applySettings(); save();
+ try{localStorage.setItem('hollow-estate-settings',JSON.stringify(st))}catch(e){}
+ const el=$('.motion-ask'); if(el)el.remove(); toast(on?'Reduced motion is on — change it any time in Settings.':'Motion kept — Settings can calm it any time.'); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({closeModal, setMutedSetting, setSetting, setTutSetting, showHelp, showSettings});
+registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setTutSetting, showHelp, showSettings});

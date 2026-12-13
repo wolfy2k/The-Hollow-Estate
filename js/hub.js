@@ -67,7 +67,7 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
   {img:'place-sanitarium',n:'Sanitarium',x:40,y:50,act:'hubTab',a1:'relief',a2:'Sanitarium',tab:'relief',sub:G.roster.some(h=>h.affliction)?'affliction!':''},
   {img:'place-smith',n:'Blacksmith',x:49,y:72,act:'hubTab',a1:'upgrades',a2:'Blacksmith',tab:'upgrades'},
   {img:'place-guild',n:'Guild Hall',x:58,y:42,act:'hubTab',a1:'upgrades',a2:'Guild Hall',tab:'upgrades',sub:upAvail?upAvail+' ready':''},
-  {img:'place-shop',n:'Provisions',x:68,y:60,act:'gotoEmbark'},
+  {img:'place-shop',n:'Provisions',x:68,y:60,act:'embarkProv',sub:'Pack'},
   {img:'place-graveyard',n:'Graveyard',x:79,y:72,act:'hubTab',a1:'graveyard',tab:'graveyard',sub:G.graveyard.length?G.graveyard.length+' fallen':''},
   {img:'place-gate',n:locationDiscovered('manor')?'Manor Gate':'Road Gate',x:90,y:48,act:'gotoEmbark',sub:'Embark'}];
  const full=UI.hubTab==='estate';
@@ -110,7 +110,7 @@ function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting);
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
  if(spare.length&&wearer)rows.push({t:`<b>${spare.length}</b> trinket${spare.length===1?' is':'s are'} sitting in the strongbox.`,b:'Equip',a:'heroDetail',a1:wearer.id});
  if(unseenQuests().length)rows.push({t:`<b>${unseenQuests().length}</b> new notice${unseenQuests().length===1?'':'s'} pinned to the board.`,b:'See Quests',a:'gotoEmbark'});
- rows.push({t:`Ready: <b>${ready.length}</b> hero${ready.length===1?'':'es'}${ready.length<4?' — four are needed to march':''}.`,b:'Choose an Expedition',a:'gotoEmbark',primary:ready.length>=4});
+ rows.push({t:`Ready: <b>${ready.length}</b> hero${ready.length===1?'':'es'}${ready.length<4?' — four are needed to march':''}.`,b:'Embark',a:'gotoEmbark',primary:ready.length>=4});
  return `<div class="panel checklist"><h3>Before you march</h3>
   ${rows.map(r=>`<div class="chk-row"><span>${r.t}</span><button class="${r.primary?'primary':''}" data-act="${r.a}"${r.a1!=null?` data-a1="${r.a1}"`:''}${r.a2?` data-a2="${r.a2}"`:''}>${r.b}</button></div>`).join('')}</div>`; }
 function hubEstate(){

@@ -22,6 +22,7 @@
   /** Restart the generator from a known state (used by ?compare= to give OLD and NEW the same randomness). */
   const reseed = n => { a = n >>> 0; };
   if (q.has('seed') || q.has('smoke') || q.has('compare')) {
+    /** @type {any} */ (window).__fxRandom = Math.random.bind(Math); // cosmetic randomness stays unseeded (see fxRandom in core.js)
     Math.random = function () {          // mulberry32
       a = (a + 0x6D2B79F5) >>> 0;
       let t = a;

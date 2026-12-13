@@ -5,7 +5,8 @@
 'use strict';
 function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  if(!u||C.phase!=='player')return;
- const sk=skillsOf(u)[i],reason=skillDisabledReason(u,sk);
+ const sk=skillsOf(u)[i]; if(!sk)return;
+ const reason=skillDisabledReason(u,sk);
  if(reason){ SFX.miss(); hint(reason);
   setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
    <button class="ghost" data-act="closePreview">Close</button>`);

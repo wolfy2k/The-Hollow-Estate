@@ -10,6 +10,9 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Cosmetic randomness (particles, snow, sound pitch): never the seeded game RNG, so a seeded run
+   (?seed=) plays out the same whatever the viewport size or frame rate. */
+const fxRandom=/** @type {any} */(window).__fxRandom||Math.random.bind(Math), FR=(a,b)=>a+fxRandom()*(b-a), FRI=(a,b)=>Math.floor(FR(a,b+1));
 let UID=1; const uid=()=>'u'+(UID++)+'_'+Date.now().toString(36);
 /* Animation speed is a testing aid only, not a player control: players
    always run at 1× (tap-to-skip still hurries walks and animations).
@@ -18,6 +21,8 @@ let UID=1; const uid=()=>'u'+(UID++)+'_'+Date.now().toString(36);
 const DEV_PARAMS=new URLSearchParams(location.search);
 const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
  ?clamp(parseFloat(DEV_PARAMS.get('speed'))||2,.25,4):1;
+/** Keyboard-only hint text: empty on touch-first devices (no physical keys to press). */
+const kbd=(t,sep=' · ')=>window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'':sep+t;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ============================== INPUT ==============================
    Every control carries data-act (+ data-a1/data-a2 arguments) and one
