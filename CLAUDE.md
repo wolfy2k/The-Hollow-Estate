@@ -24,6 +24,9 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane caches scripts hard: add `?v=N` and `fetch(url,{cache:'reload'})`.
 
+## Line endings
+All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
+
 ## Layout
 `index.html` loads, in this order: core, data*, audio, state, ui*, hub*, embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
 (ES modules would break `file://`). `dev/dev.js` loads only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
