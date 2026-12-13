@@ -95,7 +95,7 @@ const NARR={
   'The snowbank shifts. Something has been waiting by the verge.'
  ],
  extCamp:[
-  'A camp at last: tents sagging under snow, a fire that someone kept alive. The way home lies open.',
+  'A camp at last: a fire kept alive, and the village carriage waiting with its lamp lit. The way home lies open.',
   'The post-road passes this clearing. Warm yourselves, take your spoils home — or press deeper into the ridge.',
   'Smoke curls from the ring of stones. Nothing hunts here; the road keeps its truce at the camp.'
  ],

@@ -154,7 +154,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   }else{
    if(isExterior()&&room.type==='milestone'){
     const bg=exteriorDepthBonus(extStepsWalked()).gold;
-    h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Break Camp · Return to Village (Safe · +${bg}g)</button>`;
+    h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Board the Carriage · Return to Village (Safe · +${bg}g)</button>`;
    }
    if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
    if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;

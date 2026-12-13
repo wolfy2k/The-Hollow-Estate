@@ -41,7 +41,7 @@ function campArrivalFx(room,isBest){
  SFX.bell(); if(isBest)SFX.sparkle();
  showBanner('CAMP '+room.camp,isBest?'A new furthest camp. Rest safe — or push deeper.':'Safe return with full spoils — or push deeper.',false,2300);
  narrate(roomFlavor(room),4800);
- hint('Tap the campfire to return to the village safely, or follow the signpost onward');
+ hint('Tap the waiting carriage to ride home safely, or follow the signpost onward');
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){
