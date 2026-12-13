@@ -127,7 +127,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   if(C.phase==='player'&&u&&u.side==='hero'){
    /* two groups with a hairline between: movement/turn, then provisions as the
       embark icon + a count (aria-label carries the name); Flee closes its group */
-   const pv=(k,lbl,tip)=>{ const n=EXP.prov[k]; return `<button class="prov-ic" data-act="combatProv" data-a1="${k}" title="${tip} (free, once per turn)" aria-label="${lbl}, ${n} left" ${n<=0||C.provUsed?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg><span class="cnt">${n}</span></button>`; };
+   const pv=(k,lbl,tip)=>{ const n=EXP.prov[k],camp=isExterior()&&(k==='oil'||k==='food'); return `<button class="prov-ic" data-act="combatProv" data-a1="${k}" title="${camp?'Camps only on the road':tip+' (free, once per turn)'}" aria-label="${lbl}, ${n} left" ${n<=0||C.provUsed||camp?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg><span class="cnt">${n}</span></button>`; };
    const backBtn=`<button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)" ${rankOf(u)>=C.heroes.length-1?'disabled':''}>${PORTRAIT?'Back ▶':'◀ Back'}</button>`;
    const fwdBtn=`<button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)" ${rankOf(u)===0?'disabled':''}>${PORTRAIT?'◀ Fwd':'Fwd ▶'}</button>`;
    bar.innerHTML=`<div class="ab-group ab-move">
@@ -154,7 +154,8 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   }else{
    if(isExterior()&&room.type==='milestone'){
     const bg=exteriorDepthBonus(extStepsWalked()).gold;
-    h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Board the Carriage · Return to Village (Safe · +${bg}g)</button>`;
+    h+=`<button class="ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="Heal and calm the party by the fire (once per camp)">${room.rested?'Rested':'Rest by the Fire'}</button>
+     <button class="primary ext-milestone-btn" data-act="extractAtMilestone">${PORTRAIT?'Ride Home':'Board the Carriage · Return to Village'} (Safe · +${bg}g)</button>`;
    }
    if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
    if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
@@ -164,11 +165,11 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   }
   /* provisions: the gain is what the lantern would really take (never past
      100), the count is a sub-line, and a reason shows in text, not only a tooltip */
-  const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0;
+  const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0,lock=isExterior()&&room.type!=='milestone';
   const oilTxt=full?'Lantern full':'Burn Oil · +'+gain+' light';
   const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<4;
-  h+=`<button class="prov-btn" data-act="useOil" ${full||noOil?'disabled':''} title="${full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'}">${oilTxt}<span class="sub">${noOil&&!full?'no oil left':EXP.prov.oil+' oil'}</span></button>
-      <button class="prov-btn ${rested&&!noFood?'soft':''}" data-act="eatFood" ${noFood?'disabled':''} title="${noFood?'Needs 4 food':rested?'Everyone is rested — a meal would be wasted':'Heal a little and steady nerves'}">Eat · −4 food<span class="sub">${noFood?'need 4 food':rested?'party rested · '+EXP.prov.food+' food':EXP.prov.food+' food'}</span></button>`;
+  h+=`<button class="prov-btn" data-act="useOil" ${full||noOil||lock?'disabled':''} title="${lock?'Oil can only be burned at a camp':full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'}">${oilTxt}<span class="sub">${lock?'camps only':noOil&&!full?'no oil left':EXP.prov.oil+' oil'}</span></button>
+      <button class="prov-btn ${rested&&!noFood?'soft':''}" data-act="eatFood" ${noFood||lock?'disabled':''} title="${lock?'Meals can only be eaten at a camp':noFood?'Needs 4 food':rested?'Everyone is rested — a meal would be wasted':'Heal a little and steady nerves'}">Eat · −4 food<span class="sub">${lock?'camps only':noFood?'need 4 food':rested?'party rested · '+EXP.prov.food+' food':EXP.prov.food+' food'}</span></button>`;
   if(isExterior()){
    const fl=EXP.prov.flare||0,atStart=(EXP.depth||0)<=0,atMs=room.type==='milestone';
    const onRoad=!!EXP.roadLeg,atAmbush=room.type==='battle'&&!room.cleared;

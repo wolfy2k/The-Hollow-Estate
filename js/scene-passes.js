@@ -22,12 +22,14 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.standBlend=s.standBlend==null?standT
   :s.standBlend+(standT-s.standBlend)*Math.min(1,dt*4.5);
  if(Math.abs(standT-s.standBlend)<.01)s.standBlend=standT;
- exploreParty(ctx,t,s,heroes,rmWalk);
+ const sit=isExterior()?campSitBlend(s,dt):0;
+ exploreParty(ctx,t,s,heroes,rmWalk,sit);
  // hand lantern in front hero's hand, on the side they face. It hangs
  // and sways like something carried — a slow, small pendulum (a couple
  // of px, ~2 degrees) rather than bouncing — and its halo and flame
  // track torch level with the scene glow. Reduced motion: still.
  exploreLantern(ctx,t,s);
+ if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
  if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,ty=s.trapY||FLOOR;
   ctx.fillStyle='#c9d6e4';
@@ -97,7 +99,7 @@ function exploreProps(ctx,t,dt,s){
   drawRoomObject(ctx,t,EXP.room,s.doorOff,true); }
 }
 /* Party hero figures and exploration nameplates. */
-function exploreParty(ctx,t,s,heroes,rmWalk){
+function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
  heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:R(0,6.28)};
   const ph=s.heroAnim[h.id].phase,pos=partyPos(i);
   const walking=s.walking!==0;
@@ -128,11 +130,14 @@ function exploreParty(ctx,t,s,heroes,rmWalk){
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
   const baseY=pos.y+celeb; // otherwise feet stay on the ground line
-  drawSprite(ctx,CLASSES[h.cls].img,x,baseY,sprH,
-   {flip:s.facing<0&&!PORTRAIT,sway,alpha,
+  const spr=(a2,ring)=>drawSprite(ctx,CLASSES[h.cls].img,x,baseY,sprH,
+   {flip:s.facing<0&&!PORTRAIT,sway,alpha:a2,
     rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',
-    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0,
-    ring:i===0?'rgba(255,190,90,.35)':null});
+    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0,ring});
+  if(sit<.99)spr(alpha*(1-sit),i===0?'rgba(255,190,90,.35)':null);
+  if(sit>.01){ // camp: legs hidden behind a log, so the hero reads as sitting by the fire
+   ctx.save(); ctx.beginPath(); ctx.rect(x-sprH,baseY-sprH*1.5,sprH*2,sprH*1.5-sprH*.17); ctx.clip();
+   spr(alpha*sit,null); ctx.restore(); campLog(ctx,x,baseY+4,sprH,sit); }
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
   if(s.explorePlateA>.02)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,

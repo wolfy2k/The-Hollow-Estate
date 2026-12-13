@@ -39,6 +39,7 @@ function unitInfo(u){ const st=unitStats(u);
   <button class="ghost" data-act="setPreview" data-a1="">Close</button>`); }
 function combatProv(kind){ const C=EXP.combat,u=activeUnit();
  if(!u||u.side!=='hero'||C.provUsed||EXP.prov[kind]<=0||C.phase!=='player')return;
+ if(isExterior()&&(kind==='oil'||kind==='food'))return; // camp-only on the road
  EXP.prov[kind]--; C.provUsed=true;
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}

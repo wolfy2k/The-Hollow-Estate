@@ -65,15 +65,92 @@ function campCarriage(ctx,t,x,y){
  extWheel(ctx,x-44,y-24,30,10); extWheel(ctx,x+46,y-24,30,10);
  ctx.restore(); extSnowBase(ctx,x,y,104,15);
 }
-/** Camp prop: a waiting village carriage (the tap target) beside a campfire and a snow-laden tent. */
-function extPropCamp(ctx,t,x,y){
+/** Sharpened log palisade with two torches (camp 5+). Drawn behind everything else. */
+function campPalisade(ctx,t,x0,x1,y){
+ const n=Math.max(2,Math.round((x1-x0)/26));
+ for(let i=0;i<=n;i++){
+  const px=x0+(x1-x0)*i/n,h=50+((i*37)%5)*4;
+  ctx.fillStyle=i%2?'#2f2113':'#3c2a18'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(px-9,y); ctx.lineTo(px-9,y-h+14); ctx.lineTo(px,y-h); ctx.lineTo(px+9,y-h+14); ctx.lineTo(px+9,y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(226,240,254,.8)'; ctx.fillRect(px-8,y-h+13,16,3);
+ }
+ for(const tx of [x0+14,x1-14]){                                          // torches on the end posts
+  const fl=.8+.2*(reducedMotion()?0:Math.sin(t*9+tx));
+  ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.ellipse(tx,y-72,4.5,8*fl,0,0,6.283); ctx.fill();
+  ctx.strokeStyle='#2a1a0e'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tx,y-64); ctx.lineTo(tx,y-50); ctx.stroke();
+ }
+}
+/** Timber watchtower with a lit lookout (camp 10+). */
+function campWatchtower(ctx,t,x,y){
+ ctx.strokeStyle='#05070c'; ctx.lineWidth=2; ctx.fillStyle='#34240f';
+ for(const lx of [-22,22]){ ctx.beginPath(); ctx.moveTo(x+lx*1.3,y); ctx.lineTo(x+lx*.8,y-150); ctx.lineTo(x+lx*.8+7,y-150); ctx.lineTo(x+lx*1.3+8,y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+ ctx.strokeStyle='#241810'; ctx.lineWidth=3;
+ ctx.beginPath(); ctx.moveTo(x-26,y-30); ctx.lineTo(x+22,y-100); ctx.moveTo(x+26,y-30); ctx.lineTo(x-22,y-100); ctx.stroke();
+ ctx.fillStyle='#2a1c10'; ctx.strokeStyle='#05070c'; ctx.lineWidth=2; ctx.fillRect(x-34,y-190,68,42); ctx.strokeRect(x-34,y-190,68,42);
+ ctx.fillStyle=`rgba(255,200,110,${.7+.2*(reducedMotion()?0:Math.sin(t*3))})`; ctx.fillRect(x-20,y-180,40,20);
+ ctx.fillStyle='#1d1510'; ctx.beginPath(); ctx.moveTo(x-42,y-190); ctx.lineTo(x,y-222); ctx.lineTo(x+42,y-190); ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.fillStyle='rgba(226,240,254,.88)'; ctx.beginPath(); ctx.moveTo(x-38,y-192); ctx.lineTo(x,y-220); ctx.lineTo(x+38,y-192); ctx.lineTo(x,y-204); ctx.fill();
+}
+/** A sleeper under a blanket beside the tent, with drifting "z"s. */
+function campSleeper(ctx,t,x,y){
+ ctx.fillStyle='#3a4a60'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.8;
+ ctx.beginPath(); ctx.ellipse(x,y-7,32,10,0,Math.PI,0); ctx.lineTo(x+32,y); ctx.lineTo(x-32,y); ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.fillStyle='#caa97a'; ctx.beginPath(); ctx.arc(x-30,y-6,6,0,6.283); ctx.fill(); ctx.stroke();
+ if(reducedMotion())return;
+ ctx.fillStyle='rgba(235,225,200,.8)'; ctx.font='700 13px Cinzel,serif'; ctx.textAlign='center';
+ for(let i=0;i<2;i++){ const ph=(t*.35+i*.5)%1; ctx.globalAlpha=(1-ph)*.8; ctx.fillText('z',x-30+ph*16,y-20-ph*30); }
+ ctx.globalAlpha=1;
+}
+/** Camp prop: a waiting village carriage (the tap target) with tents, a sleeper and — by camp number — palisade and watchtower. */
+function extPropCamp(ctx,t,x,y,camp=1){
  ctx.save();
+ if(camp>=10)campWatchtower(ctx,t,x+104,y-10);
+ if(camp>=5)campPalisade(ctx,t,x-166,x+130,y-12);
+ if(camp>=3)campTent(ctx,x-262,y-2,40,70,['#4a5668','#2c3644','#141a22'],false);
  campTent(ctx,x-196,y-2,44,78,['#6b5a44','#3d3224','#1b1510'],true);
- campFire(ctx,t,x-128,y,.78);
- ctx.fillStyle='#5a3f25'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.6;                // log seat
- ctx.beginPath(); ctx.roundRect(x-146,y+2,28,10,5); ctx.fill(); ctx.stroke();
- ctx.restore(); extSnowBase(ctx,x-150,y,70,12);
+ campSleeper(ctx,t,x-128,y);
+ ctx.restore(); extSnowBase(ctx,x-170,y,110,12);
  campCarriage(ctx,t,x,y);
+}
+/** The party's own fire: in front of the seated heroes, an iron tripod and steaming pot over it. Fades in with the camp. */
+function extCampPartyFire(ctx,t,s){
+ const {amt}=extCampAmount(s); if(amt<=.02)return;
+ const hs=partyHeroes(); if(!hs.length)return;
+ const k=clamp(L.sprite/272,.52,1.08),fx=campFireX(),gy=partyPos(0).y+16*k;
+ ctx.save(); ctx.globalAlpha=amt;
+ ctx.fillStyle='rgba(3,6,12,.5)'; ctx.beginPath(); ctx.ellipse(fx,gy+2,46*k,8*k,0,0,6.283); ctx.fill();
+ campFire(ctx,t,fx,gy,1.25*k);
+ ctx.strokeStyle='#161b24'; ctx.lineWidth=3*k; ctx.lineCap='round';          // tripod and pot
+ ctx.beginPath(); ctx.moveTo(fx-30*k,gy); ctx.lineTo(fx,gy-84*k); ctx.lineTo(fx+30*k,gy); ctx.moveTo(fx,gy-84*k); ctx.lineTo(fx,gy-68*k); ctx.stroke();
+ ctx.fillStyle='#1a2029'; ctx.beginPath(); ctx.ellipse(fx,gy-60*k,13*k,10*k,0,0,Math.PI); ctx.lineTo(fx-13*k,gy-66*k); ctx.lineTo(fx+13*k,gy-66*k); ctx.fill();
+ if(!reducedMotion()){
+  ctx.fillStyle='rgba(230,238,248,1)';
+  for(let i=0;i<3;i++){ const ph=(t*.4+i/3)%1;
+   ctx.globalAlpha=amt*(1-ph)*.34; ctx.beginPath(); ctx.arc(fx+Math.sin(t+i*2+ph*4)*7*k,gy-70*k-ph*60*k,(3+ph*7)*k,0,6.283); ctx.fill(); }
+ }
+ ctx.restore();
+}
+/** Wooden log a hero sits on; (x,y) = feet line, sh = drawn sprite height. */
+function campLog(ctx,x,y,sh,alpha){
+ ctx.save(); ctx.globalAlpha*=alpha;
+ const w=sh*.21,h=sh*.15,top=y-4-sh*.17-2;
+ ctx.fillStyle='#4a3220'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.8;
+ ctx.beginPath(); ctx.roundRect(x-w,top,w*2,h,h*.5); ctx.fill(); ctx.stroke();
+ ctx.strokeStyle='rgba(255,190,110,.35)'; ctx.beginPath(); ctx.moveTo(x-w*.8,top+h*.15); ctx.lineTo(x+w*.8,top+h*.15); ctx.stroke();
+ ctx.fillStyle='rgba(226,240,254,.75)'; ctx.fillRect(x-w*.7,top-1,w*1.4,2.5);
+ ctx.restore();
+}
+/** Fire x on screen: the middle of the seated party. */
+function campFireX(){
+ const n=partyHeroes().length||1; let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x;
+ return sum/n;
+}
+/** Seated-hero blend 0..1: the party sits once the camp is reached and walking has stopped. */
+function campSitBlend(s,dt){
+ const target=(extCampAmount(s).amt>.98&&!s.walking&&!EXP.combat)?1:0;
+ s.campSit=(s.campSit||0)+(target-(s.campSit||0))*Math.min(1,dt*3.2);
+ if(Math.abs(target-s.campSit)<.01)s.campSit=target;
+ return s.campSit;
 }
 /** Camp signpost extras: a bunting rope from the post and a numbered pennant, so camps read at a glance. */
 function extCampSignDressing(ctx,t,postX,topY,camp){
@@ -94,38 +171,65 @@ function extCampSignDressing(ctx,t,postX,topY,camp){
 }
 /** How "at camp" the scene is (0..1) and the world-space x offset of the camp prop, incl. the walk in/out of a camp. */
 function extCampAmount(s){
- if(!EXP||!EXP.map||EXP.combat)return {amt:0,off:0};
- const at=id=>{ const r=EXP.map.rooms[id]; return !!(r&&r.type==='milestone'); };
+ const none={amt:0,off:0,camp:0};
+ if(!EXP||!EXP.map||EXP.combat)return none;
+ const camp=id=>{ const r=EXP.map.rooms[id]; return r&&r.type==='milestone'?(r.camp||1):0; };
  const tr=s.transit;
- if(!tr)return at(EXP.room)&&!EXP.roadLeg?{amt:1,off:s.doorOff||0}:{amt:0,off:0};
- const trav=tr.travelled||0,p=clamp(trav/Math.max(1,tr.dist||1),0,1);
- if(tr.enterRoom&&at(tr.to))return {amt:p*p*(3-2*p),off:(tr.dist||0)-trav};
- if(!tr.leaveRoadObj&&at(tr.from))return {amt:1-p*p*(3-2*p),off:(tr.door0||0)-trav};
- return {amt:0,off:0};
+ if(!tr)return camp(EXP.room)&&!EXP.roadLeg?{amt:1,off:s.doorOff||0,camp:camp(EXP.room)}:none;
+ const trav=tr.travelled||0,p=clamp(trav/Math.max(1,tr.dist||1),0,1),e=p*p*(3-2*p);
+ if(tr.enterRoom&&camp(tr.to))return {amt:e,off:(tr.dist||0)-trav,camp:camp(tr.to)};
+ if(!tr.leaveRoadObj&&camp(tr.from))return {amt:1-e,off:(tr.door0||0)-trav,camp:camp(tr.from)};
+ return none;
 }
-/** Camp mood over the whole background: golden-hour wash, firelit snow clearing, rising embers.
-    Replaces the cold blue moonlit look of a plain crossroads while the party is at (or walking into) a camp. */
-function extCampAtmosphere(ctx,t,s){
- const {amt,off}=extCampAmount(s); if(amt<=.01)return;
- const k=clamp(L.sprite/272,.52,1.08),gy=PORTRAIT?EFLOOR+42:FLOOR;
- const fx=(PORTRAIT?VW*.78:VW*.87)+off-128*k,rm=reducedMotion();
+/** Mood per camp number: dusk, dawn, aurora (repeats). Wash stops are [top, middle, horizon] rgb + alpha. */
+const CAMP_MOODS=[
+ {wash:[[92,36,30,.36],[190,92,30,.34],[240,140,50,.26]]},                  // dusk amber
+ {wash:[[150,76,110,.34],[236,134,104,.32],[255,196,130,.28]]},             // dawn rose-gold
+ {wash:[[16,64,70,.34],[60,96,70,.16],[210,124,52,.22]],aurora:true}        // aurora night
+];
+/** Slow green-teal aurora ribbons across the upper sky (aurora camps only). */
+function campAurora(ctx,t,amt){
+ ctx.save(); ctx.globalCompositeOperation='screen';
+ for(let b=0;b<3;b++){
+  const y0=L.stageTop+30+b*34,drift=reducedMotion()?0:t*(.18+b*.07);
+  const g=ctx.createLinearGradient(0,y0-40,0,y0+70);
+  g.addColorStop(0,'rgba(80,255,190,0)'); g.addColorStop(.5,`rgba(${70+b*40},${230-b*30},${170+b*30},${.5*amt})`); g.addColorStop(1,'rgba(60,160,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-40,y0+80);
+  for(let x=-40;x<=VW+40;x+=40)ctx.lineTo(x,y0+Math.sin(x*.006+drift+b*1.7)*26+Math.sin(x*.017+drift*1.6)*8);
+  ctx.lineTo(VW+40,y0+90); ctx.closePath(); ctx.fill();
+ }
+ ctx.restore();
+}
+/** Camp mood over the whole background: tinted grade (dusk / dawn / aurora by camp number), a firelit clearing around the
+    party's fire, rising embers, and a sheltered patch where the snow stops falling. Fades with the walk in/out. */
+function extCampAtmosphere(ctx,t,s,dt){
+ const {amt,camp}=extCampAmount(s); if(amt<=.01)return;
+ const mood=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length];
+ const k=clamp(L.sprite/272,.52,1.08),gy=partyPos(0).y+8*k;
+ const fx=campFireX(),rm=reducedMotion();
  const fl=rm?1:.9+.1*Math.sin(t*7.4)+.05*Math.sin(t*12.1);
  ctx.save();
- const wash=ctx.createLinearGradient(0,L.stageTop,0,gy);                 // dusk-amber grade, strongest at the horizon
- wash.addColorStop(0,`rgba(92,36,30,${.36*amt})`); wash.addColorStop(.7,`rgba(190,92,30,${.34*amt})`); wash.addColorStop(1,`rgba(240,140,50,${.26*amt})`);
+ const w=mood.wash,c=(i,m)=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt*m})`;
+ const wash=ctx.createLinearGradient(0,L.stageTop,0,gy);
+ wash.addColorStop(0,c(0,1)); wash.addColorStop(.7,c(1,1)); wash.addColorStop(1,c(2,1));
  ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ if(mood.aurora)campAurora(ctx,t,amt);
  ctx.globalCompositeOperation='screen';
- ctx.save(); ctx.translate(fx,gy+4); ctx.scale(1,.2);                     // firelit trampled-snow clearing
+ ctx.save(); ctx.translate(fx,gy+4); ctx.scale(1,.2);
  const cl=ctx.createRadialGradient(0,0,10,0,0,330*k);
  cl.addColorStop(0,`rgba(255,196,110,${.7*amt*fl})`); cl.addColorStop(.5,`rgba(255,140,60,${.22*amt})`); cl.addColorStop(1,'rgba(255,120,40,0)');
  ctx.fillStyle=cl; ctx.beginPath(); ctx.arc(0,0,330*k,0,6.283); ctx.fill(); ctx.restore();
- const sky=ctx.createRadialGradient(fx,gy-70*k,10,fx,gy-70*k,360*k);     // warm bloom lifting off the fire into the trees
+ const sky=ctx.createRadialGradient(fx,gy-70*k,10,fx,gy-70*k,360*k);
  sky.addColorStop(0,`rgba(255,160,80,${.42*amt*fl})`); sky.addColorStop(1,'rgba(255,120,50,0)');
  ctx.fillStyle=sky; ctx.fillRect(fx-380*k,gy-440*k,760*k,470*k);
- if(!rm)for(let i=0;i<18;i++){                                             // embers: pure function of time, no allocation
+ if(!rm)for(let i=0;i<18;i++){
   const ph=(t*.28+extHash(i*5.3))%1,ex=fx+(extHash(i*3.1)-.5)*84*k+Math.sin(t*1.6+i*2)*16*ph*k;
   ctx.fillStyle=`rgba(255,${150+extHash(i)*70|0},70,${(1-ph)*.9*amt})`;
   ctx.beginPath(); ctx.arc(ex,gy-34*k-ph*230*k,(1.1+extHash(i*7.7)*1.5)*(1-ph*.5),0,6.283); ctx.fill();
  }
  ctx.restore();
+ if(amt>.3&&dt>0){                                                      // the snow stops at the fire: flakes over it melt away
+  const R2=230*k*amt;
+  for(const p of s.particles)if(p.snow&&Math.abs(p.x-fx)<R2&&p.y<gy+14)p.life-=dt*5;
+ }
 }

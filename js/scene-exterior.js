@@ -32,9 +32,10 @@ function extSceneLights(s){
     const ox=(PORTRAIT?VW*.78:VW*.87)+off;
     if(ox>-140&&ox<VW+140)out.push({x:ox,r:rm.type==='rest'?94:72,a:rm.type==='rest'?.56:.44,
      col:rm.type==='rest'?'255,148,62':'255,214,122'});
-    if(rm.type==='milestone'){ const k=clamp(L.sprite/272,.52,1.08); out.push({x:ox-128*k,r:120,a:.6,col:'255,150,66'}); }
    }
   };
+  const ca=extCampAmount(s);
+  if(ca.amt>.05)out.push({x:campFireX(),r:130,a:.6*ca.amt,col:'255,150,66'});
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0;
    if(tr.from!=null&&!tr.leaveRoadObj)addProp(tr.from,(tr.door0||0)-trav);
@@ -472,7 +473,7 @@ function drawExteriorBG(ctx,t,dt){
  extDrawRoadside(ctx,s,camX);
  extDrawRoad(ctx,s,camX);
  extDrawFrozenStream(ctx,t,s,camX,moon,extSceneLights(s),band);
- extCampAtmosphere(ctx,t,s);
+ extCampAtmosphere(ctx,t,s,dt);
  const blurA=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0));
  if(blurA>0){ ctx.fillStyle=`rgba(6,12,22,${.28*blurA})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
  if(s.bgDip>0){ ctx.fillStyle=`rgba(2,4,8,${clamp(s.bgDip,0,.4)})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }

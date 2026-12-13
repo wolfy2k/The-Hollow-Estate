@@ -267,6 +267,19 @@
       const walked = extStepsWalked(); EXP.startCamp = 0;
       return (bonus === 5 && walked === 0) || `steps walked ${bonus}/${walked}`;
     });
+    await step('camps: oil/food/rest only at camps; new best gives a crest', async () => {
+      await toExterior({ depth: '2' });
+      EXP.torch = 40; const oil0 = EXP.prov.oil; EXP.prov.oil = Math.max(1, oil0); const o1 = EXP.prov.oil; useOil();
+      if (EXP.prov.oil !== o1 || EXP.torch !== 40) return 'oil usable on the road';
+      await toExterior({ camp: '1' });
+      if (EXP.crests < TUNE.exterior.newBestCrests) return 'no new-best crest: ' + EXP.crests;
+      EXP.torch = 40; EXP.prov.oil = Math.max(1, EXP.prov.oil); const o2 = EXP.prov.oil; useOil();
+      if (EXP.prov.oil !== o2 - 1) return 'oil refused at camp';
+      const h = partyHeroes()[0]; h.hp = 1; await restAtCamp();
+      if (h.hp <= 1) return 'camp rest did not heal';
+      const hp = h.hp; await restAtCamp();
+      return h.hp === hp || 'camp rest repeatable';
+    });
     await step('save round-trip', async () => { await toHub({}); G.gold = 777; save(); const g = load(); return (g && g.gold === 777 && g.roster.length === G.roster.length) || 'mismatch'; });
     await step('corrupt save recovers from backup', async () => {
       save(); save(); localStorage.setItem(SAVE_KEY, '{not json'); const g = load();

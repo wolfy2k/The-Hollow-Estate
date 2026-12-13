@@ -3,13 +3,13 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-function useOil(){ if(EXP.prov.oil<=0||scene().busy)return; EXP.prov.oil--;
+function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock())return; EXP.prov.oil--;
  EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100); SFX.sparkle();
  const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,26,'255,190,90');
  floater(fp.x+40,fp.y-L.sprite-44,`+${TUNE.torch.oilGain} light`,'255,210,120',26);
  narrate('Oil feeds the lantern. Shadows retreat to a respectful distance.',3000);
  save(); updateHUD(); }
-function eatFood(){ if(EXP.prov.food<4||scene().busy)return; EXP.prov.food-=4;
+function eatFood(){ if(EXP.prov.food<4||scene().busy||campOnlyBlock())return; EXP.prov.food-=4;
  partyHeroes().forEach((h,i)=>{h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
   const pp=partyPos(i); floater(pp.x,pp.y-L.sprite*pp.scale-40,'+HP −stress','140,255,170',20);});
  SFX.heal(); narrate('A cold meal, eaten quickly. It helps more than it should.',3000);

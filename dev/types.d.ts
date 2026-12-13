@@ -12,6 +12,7 @@ interface Scene {
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
   shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string;
   hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
+  campSit?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
   particles: any[]; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
@@ -82,6 +83,8 @@ interface Room {
   depth?: number; roadName?: string; uncharted?: boolean; expanded?: boolean; branchIdx?: number; parent?: number;
   /** Camp number on 'milestone' rooms (internal type string kept for save compatibility). */
   camp?: number;
+  /** Camp rest taken this visit. */
+  rested?: boolean;
 }
 
 interface Expedition {

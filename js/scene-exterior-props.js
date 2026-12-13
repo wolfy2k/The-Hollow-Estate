@@ -204,7 +204,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  else if(kind==='shrine')extPropShrine(ctx,t,x,y);
  else if(kind==='well')extPropWell(ctx,x,y);
  else if(kind==='shelter')extPropShelter(ctx,t,x,y);
- else if(kind==='milestone')extPropCamp(ctx,t,x,y);
+ else if(kind==='milestone')extPropCamp(ctx,t,x,y,room.camp||1);
  else if(kind==='cairn')extPropCairn(ctx,x,y);
  else { propChest(ctx,x,y); extSnowBase(ctx,x,y,88); }
  ctx.restore();

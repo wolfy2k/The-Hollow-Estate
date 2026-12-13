@@ -18,7 +18,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets). Must print `check: OK`. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md`. |
 | `npm run where -- name` | Definition + callers of a symbol. |
-| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 25/25`; details in `window.__smoke`. Covers boot, hub tabs, embark, interior expedition, fight, flee, retreat, victory, summary, save round-trip, corrupt save, and exterior road (signposts, roadside curio canvas clicks, 1-step minimap, Signal Flare, emergency retreat, camp fight budget, reach camp + best persisted, steps-walked bonus). |
+| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 26/26`; details in `window.__smoke`. Covers boot, hub tabs, embark, interior expedition, fight, flee, retreat, victory, summary, save round-trip, corrupt save, and exterior road (signposts, roadside curio canvas clicks, 1-step minimap, Signal Flare, emergency retreat, camp fight budget, reach camp + best persisted, steps-walked bonus, camp-only oil/food/rest + new-best crest). |
 | Fixture URLs | `?dev=1&speed=4&seed=1&fixture=combat&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170` (also `hub[&tab=]`, `embark`, `explore`, `exterior[&depth=N][&camp=N (milestone=1 = alias for camp=1)][&road=curio|ambush]`, `summary`). Jumps to a state in one navigation. See `dev/dev.js`. |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
@@ -53,6 +53,6 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 - **Add a fixture/smoke step**: `dev/dev.js`.
 
 ## Status
-Done: core bug pass, UI/UX + graphics overhaul (aligned combat spatial cues, enriched skill cards, legible nameplates/intents, grounded sprites/doors/curios, Hub/Embark/Summary polish, portrait-mobile layout), endless exterior mode (*The Ještěd Road* horizontal parallax renderer, signposts, roadside finds/ambushes, numbered Camps with persistent `G.path.best`, Signal Flares), type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`25/25`), 42 JS files, central `js/data-tuning.js`, entity-split `js/data*.js`.
+Done: core bug pass, UI/UX + graphics overhaul (aligned combat spatial cues, enriched skill cards, legible nameplates/intents, grounded sprites/doors/curios, Hub/Embark/Summary polish, portrait-mobile layout), endless exterior mode (*The Ještěd Road* horizontal parallax renderer, signposts, roadside finds/ambushes, numbered Camps with persistent `G.path.best`, Signal Flares), type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`26/26`), 42 JS files, central `js/data-tuning.js`, entity-split `js/data*.js`.
 In progress: `docs/PLAN-camps.md` (camps/progress/locations/quests). Phase 1 done; Phases 2-5 pending. Room type string `'milestone'` is the camp (kept for save compat).
 Remaining optional debt: split oversized exterior/HUD files (>350 lines) and functions >60 lines, wrap remaining >140-char lines (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.

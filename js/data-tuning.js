@@ -39,6 +39,7 @@ const TUNE={
  },
  exterior:{
   unchartedChance:.25, roadCurioChance:.28,
+  newBestCrests:1,         // crests for reaching a camp beyond your best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
   retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,

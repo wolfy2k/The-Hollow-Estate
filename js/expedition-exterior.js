@@ -25,7 +25,7 @@ function exteriorDepthBonus(depth){
 function pickExteriorType(map,depth,used){
  if(campAtDepth(depth))return 'milestone';
  if(isFightDepth(map,depth))return 'battle';
- const pool=['curio','curio','treasure','rest'];
+ const pool=['curio','curio','treasure']; // resting moved to camps
  const fresh=pool.filter(t=>!used.has(t));
  return pick(fresh.length?fresh:pool);
 }

@@ -32,14 +32,14 @@ function campRecordArrival(room){
  EXP.camp=Math.max(EXP.camp||0,c);
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
- if(isBest){ G.path.best=c; EXP.newBest=true; }
+ if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
  save();
  return isBest;
 }
 /** Camp arrival feedback: bell, banner, narration, hint. */
 function campArrivalFx(room,isBest){
  SFX.bell(); if(isBest)SFX.sparkle();
- showBanner('CAMP '+room.camp,isBest?'A new furthest camp. Rest safe — or push deeper.':'Safe return with full spoils — or push deeper.',false,2300);
+ showBanner('CAMP '+room.camp,isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.',false,2300);
  narrate(roomFlavor(room),4800);
  hint('Tap the waiting carriage to ride home safely, or follow the signpost onward');
 }
@@ -56,3 +56,21 @@ function campHudText(room){
  const where=room.type==='milestone'?`Camp ${room.camp||''} · HERE`:`Next camp ${next} in ${left} step${left===1?'':'s'}`;
  return `Depth ${d} · Tier ${EXP.tier} · ${where} · Best ${best}`;
 }
+/** Are we standing at a camp, free to use its fire (no road event, no fight)? */
+function extAtCamp(){
+ if(!isExterior()||EXP.combat||EXP.roadLeg)return false;
+ const r=EXP.map.rooms[EXP.room]; return !!(r&&r.type==='milestone');
+}
+/** Oil and food are camp-only on the road. Returns true (and says why) when the action must be refused. */
+function campOnlyBlock(){
+ if(!isExterior()||extAtCamp())return false;
+ hint('Oil and food can only be used at a camp.'); return true;
+}
+/** One rest per camp visit: the usual rest heal, taken by the fire. */
+async function restAtCamp(){
+ const s=scene();
+ if(!extAtCamp()||s.busy||EXP.over||s.ended)return;
+ const room=EXP.map.rooms[EXP.room]; if(room.rested)return;
+ room.rested=true; await restRoom();
+}
+registerFns({restAtCamp});
