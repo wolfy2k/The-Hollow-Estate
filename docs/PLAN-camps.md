@@ -55,8 +55,7 @@ camp signposts and then become enterable from the village. Quests of a location 
   left); a log with the set-down lantern lies beside it; steaming pot, sleeper by the tent, snow stops over the fire.
 - **Camp-only provisions:** Burn Oil, Eat and the new once-per-camp "Rest by the Fire" work only at a camp on the Endless Path
   (disabled elsewhere, also in combat); roadside lean-tos are no longer generated (old saves still load them).
-- **Fight difficulty:** "Ambush" is renamed Fight. Sibling fight boards get different levels (Light / Fight / Hard =
-  1-3 swords): enemy HP x.85/1/1.2, 3/default/4 foes, +0/1/2 small gold drops (`TUNE.exterior.threat`). Fights can still hide
+- **Fight difficulty:** "Ambush" is renamed Foes. Sibling boards get different levels (1-3 swords, graded colour): enemy HP x.85/1/1.2, 3/default/4 foes, +0/1/2 small gold drops (`TUNE.exterior.threat`). Fights can still hide
   behind Uncharted boards.
 - **New best camp** grants `TUNE.exterior.newBestCrests` crests.
 - The junction right before a camp has a single board; all camps of one number are one room.

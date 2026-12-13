@@ -5,7 +5,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 const EXT_SIGN_META={
- battle:{ic:'⚔',lbl:'Fight',col:'#ff9d8c'},
+ battle:{ic:'⚔',lbl:'Foes',col:'#ff9d8c'},
  curio:{ic:'✦',lbl:'Discovery',col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:'Stash',col:'#ffd76a'},
  rest:{ic:'☾',lbl:'Shelter',col:'#ffc98c'},
@@ -15,7 +15,7 @@ const EXT_SIGN_META={
 function extSignInfo(r){
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
  if(r.type==='battle'){ const th=r.threat||2;
-  return {ic:'⚔'.repeat(th),lbl:['Light Fight','Fight','Hard Fight'][th-1],col:['#ffe08c','#ffa070','#ff6a5a'][th-1]}; }
+  return {ic:'⚔'.repeat(th),lbl:'Foes',col:['#ffe08c','#ffa070','#ff6a5a'][th-1]}; }
  if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:'Camp '+r.camp};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }

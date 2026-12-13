@@ -175,8 +175,8 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    const onRoad=!!EXP.roadLeg,atAmbush=room.type==='battle'&&!room.cleared;
    const canFl=fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush;
    const bg=exteriorDepthBonus(extStepsWalked()).gold;
-   const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'fight here':atStart?'at village edge':atMs?'camp here':fl+' left · +'+bg+'g';
-   const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Win the fight before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'The camp offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
+   const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'foes here':atStart?'at village edge':atMs?'camp here':fl+' left · +'+bg+'g';
+   const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Defeat the foes before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'The camp offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
    h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${flTip}">Signal Flare<span class="sub">${flSub}</span></button>`;
   }
  }

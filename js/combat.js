@@ -98,7 +98,7 @@ async function enterRoomCombat(opts){ const s=scene();
   showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);
   narrate(pickNarr('extAmbush'),3800);
  }else{
-  showBanner(room.type==='boss'?'THE HOLLOW STEWARD':isExterior()?'FIGHT':'AMBUSH',
+  showBanner(room.type==='boss'?'THE HOLLOW STEWARD':isExterior()?'FOES AHEAD':'AMBUSH',
    room.type==='boss'?'He has kept this house for a century.':(isExterior()?['A light skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
   if(room.type==='boss')narrate(pickNarr('boss'),4200);
  }

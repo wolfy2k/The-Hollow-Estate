@@ -280,7 +280,7 @@ function renderExteriorMinimap(mm,s){
   edge(curPos,pos[r.id],activeLeg?'stroke="#ffae5c" stroke-width="6" stroke-dasharray="8 6"'
    :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
- const typeName={entrance:'Village Edge',battle:'Fight',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Camp',empty:'Road'};
+ const typeName={entrance:'Village Edge',battle:'Foes',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Camp',empty:'Road'};
  const allShown=shownTrail.concat(kids);
  const btns=allShown.map(r=>{
   const [x,y]=pos[r.id],here=r.id===EXP.room,reach=!onRoad&&adj.includes(r.id);
