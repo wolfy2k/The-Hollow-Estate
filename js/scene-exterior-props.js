@@ -144,7 +144,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const firstY=topY+22+bh/2+Math.max(0,Math.min(20,(availH-stackH)*.38));
  const bw=PORTRAIT?Math.min(VW*(hasObj?.45:.58),hasObj?172:216):(hasObj?clamp(VW*.165,182,208):clamp(VW*.195,214,258));
  kids.forEach((r,idx)=>{
-  const tilt=n===2?(idx===0?-.65:.65):(idx-1);
+  const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1);
   const by=firstY+idx*stepY;
   const hover=interactive&&s.hoverDoor===r.id;
   drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s);

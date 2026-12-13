@@ -157,10 +157,10 @@ Functions: genMap:7 startExpedition:35 serializeExp:59 deserializeExp:61 snapsho
 Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
 Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 isFightDepth:21 campRecordArrival:30 campArrivalFx:40 campSummaryLine:47 campHudText:53
 
-## js/expedition-exterior.js · 311 lines
+## js/expedition-exterior.js · 312 lines
 Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 Data/consts: EXT_ROAD_NAMES:7
-Functions: isExterior:13 exteriorTier:14 exteriorDepthBonus:15 pickExteriorType:25 expandCrossroadsOn:32 expandCrossroads:67 genExteriorMap:71 exteriorRoomTitle:81 exteriorRoomFlavor:89 extStepTorch:101 extPrepareDest:108 walkExteriorLeg:114 startRoadCurio:138 enterRoadAmbush:149 moveExteriorTo:156 resumeExteriorLeg:187 arriveExterior:201 extractAtMilestone:223 useFlare:236 renderExteriorMinimap:250(62)
+Functions: isExterior:13 exteriorTier:14 exteriorDepthBonus:15 pickExteriorType:25 expandCrossroadsOn:32 expandCrossroads:68 genExteriorMap:72 exteriorRoomTitle:82 exteriorRoomFlavor:90 extStepTorch:102 extPrepareDest:109 walkExteriorLeg:115 startRoadCurio:139 enterRoadAmbush:150 moveExteriorTo:157 resumeExteriorLeg:188 arriveExterior:202 extractAtMilestone:224 useFlare:237 renderExteriorMinimap:251(62)
 
 ## js/expedition-walk.js · 175 lines
 Expedition movement: provisions use, walking between rooms, corridor events.
@@ -200,4 +200,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 7726 lines in 44 files.
+Total JS: 7727 lines in 44 files.

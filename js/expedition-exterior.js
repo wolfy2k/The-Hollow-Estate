@@ -34,9 +34,10 @@ function expandCrossroadsOn(map,roomId){
  if(!cur||cur.expanded)return;
  cur.expanded=true;
  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
- const count=nextDepth===1?3:(Math.random()<.55?3:2);
- const branches=count===2?[0,2]:[0,1,2];
  const camp=campAtDepth(nextDepth);
+ // the junction right before a camp has one road only: every branch would end at the same camp
+ const count=camp?1:nextDepth===1?3:(Math.random()<.55?3:2);
+ const branches=count===1?[1]:count===2?[0,2]:[0,1,2];
  const usedNames=new Set([cur.roadName||'']);
  const usedTypes=new Set();
  let unchartedUsed=false;
