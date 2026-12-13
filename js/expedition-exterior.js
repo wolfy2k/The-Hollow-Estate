@@ -11,7 +11,6 @@ const EXT_ROAD_NAMES=[
  'Ravine Cut','Snowdrift Bend','Wolf Run','Quarry Road'
 ];
 function isExterior(){ return !!(EXP&&EXP.mode==='exterior'); }
-function exteriorTier(depth){ return depth<=3?1:depth<=7?2:3; }
 function exteriorDepthBonus(depth){
  const d=Math.max(0,depth||0),T=TUNE.exterior;
  return {
@@ -73,13 +72,16 @@ function expandCrossroads(roomId){
  if(!EXP||!EXP.map)return;
  expandCrossroadsOn(EXP.map,roomId);
 }
-function genExteriorMap(){
+/** Map of a run starting at the village edge (startCamp 0) or at camp N (depth N*campInterval, a camp room with its number). */
+function genExteriorMap(startCamp=0){
+ const d0=startCamp*TUNE.exterior.campInterval;
  const start={
-  id:0,x:0,y:0,type:'entrance',depth:0,roadName:'Village Edge',
+  id:0,x:d0,y:0,type:startCamp>0?'milestone':'entrance',depth:d0,roadName:startCamp>0?'Old Village Post-Road':'Village Edge',
   uncharted:false,expanded:false,branchIdx:1,parent:-1,
   visited:true,scouted:true,cleared:true,curio:null
  };
- const map={rooms:[start],edges:[],adj:[[]],depth:[0]};
+ if(startCamp>0)start.camp=startCamp;
+ const map={rooms:[start],edges:[],adj:[[]],depth:[d0]};
  expandCrossroadsOn(map,0);
  return map;
 }
@@ -154,7 +156,7 @@ function startRoadCurio(leg){
 function enterRoadAmbush(leg){
  const s=scene();
  s.extRoadObj=null; s.curioChoice=false; s.transit=null; s.corridorA=0;
- EXP.tier=exteriorTier(Math.max(1,(EXP.depth||0)+1));
+ EXP.foeDepth=(EXP.depth||0)+1;
  enterRoomCombat({roadAmbush:true});
 }
 /* Forward-only exterior travel with at most 1 hidden roadside find per leg. */
@@ -209,7 +211,7 @@ async function arriveExterior(nextId){
  to.visited=true; to.uncharted=false; EXP.explored++;
  EXP.depth=to.depth!=null?to.depth:(EXP.depth||0)+1;
  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
- EXP.tier=exteriorTier(EXP.depth);
+ EXP.foeDepth=EXP.depth;
  if(!to.expanded){
   expandCrossroads(nextId);
  }
@@ -310,6 +312,6 @@ function renderExteriorMinimap(mm,s){
    <span class="lg"><i class="sw">⌂</i>Camp</span>
    <span class="lg"><i class="sw">?</i>Uncharted</span>
   </div>
-  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">Tier ${EXP.tier} · ${EXP.explored} crossroads</span><button class="ghost" data-act="toggleMap">Close (M)</button></div>`;
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${extDangerText(EXP.depth)} · ${EXP.explored} crossroads</span><button class="ghost" data-act="toggleMap">Close (M)</button></div>`;
 }
 registerFns({extractAtMilestone, useFlare});

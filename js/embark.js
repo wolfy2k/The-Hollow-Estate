@@ -12,8 +12,28 @@ function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refresh
   UI.prov={food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov};
   if(G.last.mission!=='boss'||G.bossUnlocked)UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
+ UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid())UI.mission='boss';
  render(); }
+/** Furthest camp ever reached (G.path.best). */
+function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
+/** The camp the Endless Path run starts from: the picker's choice (default best), clamped to 0..best. */
+function startCampChoice(){ return clamp(UI.startCamp==null?pathBest():UI.startCamp,0,pathBest()); }
+function pickStart(n){ UI.startCamp=clamp(+n||0,0,pathBest()); SFX.click(); render(); }
+function stepStart(d){ pickStart(startCampChoice()+(+d||0)); }
+/** "Start from" picker of the Endless Path card: Continue from best (primary), Scratch, or any lower camp via the stepper. */
+function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.exterior;
+ if(best<=0)return `<div class="panel start-picker"><span class="sp-label">Start from</span>
+  <p class="small">The road begins at the village edge. Reach a camp and it becomes a place to continue from.</p></div>`;
+ const sel=n=>cur===n?'primary':'ghost';
+ const where=cur>0?`Camp ${cur} · depth ${cur*T.campInterval}`:'the village edge · depth 0';
+ return `<div class="panel start-picker"><span class="sp-label">Start from</span><div class="row sp-row">
+  <button class="${sel(best)} sp-continue" data-act="pickStart" data-a1="${best}" aria-pressed="${cur===best}">Continue from Camp ${best}</button>
+  <button class="${sel(0)}" data-act="pickStart" data-a1="0" aria-pressed="${cur===0}">Scratch · village edge</button>
+  ${best>=2?`<span class="sp-step"><button class="ghost" data-act="stepStart" data-a1="-1" aria-label="Start from an earlier camp" ${cur<=0?'disabled':''}>◀</button>
+   <b class="sp-cur">${cur>0?'Camp '+cur:'Village edge'}</b>
+   <button class="ghost" data-act="stepStart" data-a1="1" aria-label="Start from a later camp" ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
+  <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerText(cur*T.campInterval)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
  if(m.mode==='exterior')return {food:10,oil:6,bandage:3,antivenom:3,key:1,shovel:2,flare:1};
@@ -50,13 +70,14 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
    <h3>${mm.n}${isExt?' <span class="ext-badge">EXTERIOR</span>':''}</h3><p class="small">${mm.d}</p>
    ${isExt
     ?`<p style="margin-top:8px"><span class="gold">Depth bonus +${TUNE.exterior.depthBonusGold}g/step</span> · <span class="small">endless road</span></p>
-      <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">Tier 1 → 3</span> · scales with depth</p>
+      <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">grows without end</span> · scales with depth</p>
       <p style="margin-top:4px"><span class="gold">⛺ Best camp: ${G.path&&G.path.best||0}</span> <span class="small">· a camp every ${TUNE.exterior.campInterval} crossroads</span></p>
       <p class="small" style="margin-top:2px">Oil, food and rest only work at camps — pack for the stretch.</p>`
     :`<p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
       <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>`}
    ${locked?'<p class="red small">Locked — complete 3 expeditions first.</p>':''}
    ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>
+  ${extMode?startPickerHTML():''}
   <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>
   <div class="party-slots">${[3,2,1,0].map(i=>{const h=heroById(UI.party[i]),fit=h?rankFit(h,i+1):null;
    return `<div class="panel slot ${h?'filled':''} ${i===0?'front-slot':''}"><span class="rank-label">RANK ${i+1}${i===0?' · FRONT ⚔':i===3?' · BACK':''}</span>
@@ -90,7 +111,7 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
    <span class="eb-sum"><span class="eb-long">Provisions: <b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party: <b style="color:#fff">${UI.party.length}/4</b> · <b style="color:#fff">${m.n}</b></span>
    <span class="eb-short"><b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party <b style="color:#fff">${UI.party.length}/4</b></span></span>
    <span class="spacer"></span>
-   <div class="act"><button class="primary big" ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">${extMode?'Take the Road':'Enter the Manor'}</button>
+   <div class="act"><button class="primary big" ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">${extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter the Manor'}</button>
    ${needText(UI.party.length!==4?`Choose ${4-UI.party.length} more hero${4-UI.party.length===1?'':'es'}`:'')}</div></div>
   </div>
  </div></div>`; }
@@ -104,4 +125,4 @@ function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
  if(k==='flare'&&(!m||m.mode!=='exterior'))return;
  const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, embarkAgain, gotoEmbark, moveParty, toggleParty});
+registerFns({adjProv, applySuggestedProv, embarkAgain, gotoEmbark, moveParty, pickStart, stepStart, toggleParty});

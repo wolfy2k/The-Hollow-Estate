@@ -23,7 +23,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
     const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
     if(unowned.length)EXP.loot.push(pick(unowned).n);
    }
-   if((EXP.maxDepth||0)>=1){ G.missionsDone++; if(G.missionsDone>=3)G.bossUnlocked=true; }
+   if(extStepsWalked()>=1){ G.missionsDone++; if(G.missionsDone>=3)G.bossUnlocked=true; }
   }else{
    reward=m.reward; G.missionsDone++;
    if(G.missionsDone>=3)G.bossUnlocked=true;
@@ -63,7 +63,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ?`(${EXP.gold} kept${reward?' + '+reward+' depth bonus':''}${retreated?' · 40% gold dropped in snow':''})`
    :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
   const metaLine=ext
-   ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} (Tier ${EXP.tier}) · ${EXP.explored} crossroads · torch ${Math.round(EXP.torch)}% on return`
+   ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} · ${EXP.explored} crossroads · torch ${Math.round(EXP.torch)}% on return`
    :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · torch ${Math.round(EXP.torch)}% on return`;
   sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>

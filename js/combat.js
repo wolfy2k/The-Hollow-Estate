@@ -40,16 +40,18 @@ function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);
   base={dmg:st.dmg,spd:st.spd,dodge:st.dodge,prot:st.prot,crit:st.crit,acc:st.acc,
    dmgPct:st.dmgPct,bleedRes:st.bleedRes,blightRes:st.blightRes,healPct:st.healPct}; }
- else { const e=ENEMIES[u.key],t=EXP.tier;
-  base={dmg:[(e.dmg[0]+(t-1)*1.5)*(t===1?.95:1),(e.dmg[1]+(t-1)*2)*(t===1?.95:1)],spd:e.spd,dodge:e.dodge,prot:e.prot,
+ else { const e=ENEMIES[u.key],t=EXP.tier,dm=isExterior()?extFoeScale().dmg:0;
+  base={dmg:dm?[e.dmg[0]*dm,e.dmg[1]*dm]:[(e.dmg[0]+(t-1)*1.5)*(t===1?.95:1),(e.dmg[1]+(t-1)*2)*(t===1?.95:1)],spd:e.spd,dodge:e.dodge,prot:e.prot,
    crit:e.crit,acc:0,dmgPct:0,bleedRes:30,blightRes:30,healPct:0}; }
  const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0};
  u.buffs.forEach(b=>{for(const k in b.mod)if(k in m)m[k]+=b.mod[k];});
  base.acc+=m.acc;base.crit+=m.crit;base.dmgPct+=m.dmg;base.spd+=m.spd;
  base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,TUNE.combat.protMax);
  return base; }
-function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier;
- const hp=Math.round(e.hp*(e.boss||e.mini?1:(1+(t-1)*.38)*mul)*R(.92,1.08)); // boss/mini HP is authored, not tier-scaled
+function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,ext=isExterior();
+ // boss HP is authored; interior minis too; on the Endless Path everything but a boss scales with absolute depth
+ const sc=e.boss?1:ext?extFoeScale().hp*mul:e.mini?1:(1+(t-1)*.38)*mul;
+ const hp=Math.round(e.hp*sc*R(.92,1.08));
  const pos=enemyPos(i);
  return {uid:uid(),side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,
   buffs:[],dots:{},stun:false,mark:0,dd:false,dead:false,big:!!e.big,small:!!e.small,
@@ -59,13 +61,21 @@ function makeHeroUnit(h,i){ const pos=heroPos(i),pp=partyPos(i);
  return {uid:uid(),side:'hero',hero:h,name:h.name,img:CLASSES[h.cls].img,
  hp:h.hp,maxHp:maxHp(h),dispHp:h.hp,buffs:[],dots:{},stun:false,mark:0,dd:h.hp<=0,dead:false,
  x:pp.x,y:pp.y,homeX:pos.x,homeY:pos.y,scale:pos.scale,alpha:1,phase:R(0,6.28),recoil:0,flash:0,lean:0,deathP:0}; }
+/** Endless Path fight: row of TUNE.exterior.comp for the fight's absolute depth; Light/Hard shift the group size by one. */
+function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.foeDepth:(EXP.depth||0);
+ const row=T.comp.filter(r=>r.from<=d).pop()||T.comp[0],threat=room.threat||2;
+ const n=clamp(RI(row.size[0],row.size[1])+T.threat.foesAdj[threat-1],T.foeMin,T.foeMax);
+ const comp=threat!==1&&n>=3&&Math.random()<row.revenant?['revenant',pick(row.pool),pick(['widow','doll','servant'])]
+  :Array.from({length:n},()=>pick(row.pool));
+ const backness={widow:3,doll:2,servant:1,leech:1,ghoul:0,hound:0,revenant:0};
+ return comp.sort((a,b)=>backness[a]-backness[b]); }
 function enemyComposition(room){ const t=EXP.tier;
  if(room.type==='boss')return ['servant','steward','doll','widow'];
+ if(isExterior())return extComposition(room);
  const pool=t===1?['servant','ghoul','hound','doll','servant','leech']
   :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul']
   :['ghoul','hound','widow','doll','leech','servant','widow'];
- const foes=isExterior()&&room.threat?TUNE.exterior.threat.foes[room.threat-1]:0;
- const n=foes||(t===1?(Math.random()<.45?4:3):RI(3,4));
+ const n=t===1?(Math.random()<.45?4:3):RI(3,4);
  let comp=Array.from({length:n},()=>pick(pool));
  if(t>=2&&Math.random()<.3)comp=['revenant',pick(pool),pick(['widow','doll','servant'])];
  const backness={widow:3,doll:2,servant:1,leech:1,ghoul:0,hound:0,revenant:0,steward:1};

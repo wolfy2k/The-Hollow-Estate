@@ -9,12 +9,12 @@ function addStress(h,amt,why){ const st=heroStats(h);
  if(h.stress>=TUNE.stress.max){ h.stress=TUNE.stress.heartDrop; h.hp=0;
   expLog(`${esc(h.name)}’s heart gives out!`); SFX.death(); }
  return real; }
-function gainLoot(kind,x){ x=x||objectX(); const t=EXP.tier,dark=EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1,s=scene();
+function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.depth).loot:1,t=isExterior()?lm:EXP.tier,dark=EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1,s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30);
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
   return `+${g} gold.`; }
- if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark); EXP.gold+=g; SFX.coin();
+ if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark*lm); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28); return `+${g} gold.`; }
  if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
    floater(x,objTopY(8),'◆ +'+n+' crests','#7fd4c9',28); return '+crests.';}

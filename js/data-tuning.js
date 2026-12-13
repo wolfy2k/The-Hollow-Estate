@@ -39,8 +39,19 @@ const TUNE={
  },
  exterior:{
   unchartedChance:.25, roadCurioChance:.28,
-  // fight difficulty 1/2/3 (Light/Fight/Hard): enemy HP multiplier, enemy count (0 = tier default), extra small loot drops
-  threat:{hp:[.85,1,1.2],foes:[3,0,4],bonusLoot:[0,1,2]},
+  // fight difficulty 1/2/3 (Light/Fight/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
+  threat:{hp:[.85,1,1.2],foesAdj:[-1,0,1],bonusLoot:[0,1,2]},
+  // endless scaling by ABSOLUTE depth (smooth, no cap): enemy HP x, enemy damage x, gold from finds x
+  scale:{hpBase:1,hpPerDepth:.045,dmgBase:.95,dmgPerDepth:.03,lootPerDepth:.035},
+  // composition by depth: the last row with from <= depth applies. size = foes per fight (before the Light/Hard adjustment,
+  // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
+  foeMin:2, foeMax:4,
+  comp:[
+   {from:0, size:[2,3], revenant:0,   pool:['servant','ghoul','hound','doll','servant','leech']},
+   {from:4, size:[3,3], revenant:.15, pool:['servant','ghoul','hound','widow','doll','leech','ghoul']},
+   {from:10,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow']},
+   {from:20,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll']}
+  ],
   newBestCrests:1,         // crests for reaching a camp beyond your best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

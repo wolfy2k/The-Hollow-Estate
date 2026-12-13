@@ -30,7 +30,7 @@ Narrator lines, barks and non-repeating line picker.
 Data/consts: NARR:6 BARKS:111
 Functions: pickNarr:117
 
-## js/data-tuning.js · 52 lines
+## js/data-tuning.js · 63 lines
 Central balance, threshold, chance and combat-timing constants.
 Data/consts: TUNE:6
 
@@ -70,9 +70,9 @@ Village buildings: upgrades, rest and treatment, graveyard.
 Data/consts: UPGRADES:6
 Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 relief:51 treatAffliction:56 treatQuirk:59 hubGraveyard:63
 
-## js/embark.js · 108 lines
+## js/embark.js · 129 lines
 Expedition preparation screen: objective, party of four, provisions.
-Functions: lastPartyValid:7 gotoEmbark:10 embarkAgain:17 suggestedProv:18 applySuggestedProv:23 provWarnings:27 provCost:33 rankFit:35 renderEmbark:38(59) toggleParty:97 moveParty:101 adjProv:103
+Functions: lastPartyValid:7 gotoEmbark:10 pathBest:19 startCampChoice:21 pickStart:22 stepStart:23 startPickerHTML:25 embarkAgain:37 suggestedProv:38 applySuggestedProv:43 provWarnings:47 provCost:53 rankFit:55 renderEmbark:58(60) toggleParty:118 moveParty:122 adjProv:124
 
 ## js/scene-layout.js · 203 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
@@ -150,18 +150,18 @@ Pointer/keyboard input inside expeditions and combat target cycling.
 Data/consts: RETREAT_TIP:17
 Functions: pickUnit:9 onCanvasMove:18 onCanvasTap:30(44) cycleTarget:74 confirmSkill:80 walkDirection:86
 
-## js/expedition.js · 145 lines
+## js/expedition.js · 146 lines
 Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-Functions: genMap:7 startExpedition:35 serializeExp:59 deserializeExp:61 snapshotCombat:68 resumeCombat:81 mission:110 partyHeroes:111 objectiveText:112 checkObjective:118 torchBand:126 torchLabel:128 roomTitle:130 roomFlavor:133 expLog:142
+Functions: genMap:7 startExpedition:35 serializeExp:60 deserializeExp:62 snapshotCombat:69 resumeCombat:82 mission:111 partyHeroes:112 objectiveText:113 checkObjective:119 torchBand:127 torchLabel:129 roomTitle:131 roomFlavor:134 expLog:143
 
-## js/expedition-camp.js · 86 lines
+## js/expedition-camp.js · 94 lines
 Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
-Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 isFightDepth:21 assignThreats:30 threatHpMul:37 campRecordArrival:39 campArrivalFx:49 campSummaryLine:56 campHudText:62 extAtCamp:69 campOnlyBlock:74 restAtCamp:79
+Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 isFightDepth:21 assignThreats:30 threatHpMul:37 extScale:39 extFoeScale:42 extDangerText:44 campRecordArrival:46 campArrivalFx:56 campSummaryLine:63 campHudText:70 extAtCamp:77 campOnlyBlock:82 restAtCamp:87
 
-## js/expedition-exterior.js · 316 lines
+## js/expedition-exterior.js · 318 lines
 Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 Data/consts: EXT_ROAD_NAMES:7
-Functions: isExterior:13 exteriorTier:14 exteriorDepthBonus:15 pickExteriorType:25 expandCrossroadsOn:32 expandCrossroads:72 genExteriorMap:76 exteriorRoomTitle:86 exteriorRoomFlavor:94 extStepTorch:106 extPrepareDest:113 walkExteriorLeg:119 startRoadCurio:143 enterRoadAmbush:154 moveExteriorTo:161 resumeExteriorLeg:192 arriveExterior:206 extractAtMilestone:228 useFlare:241 renderExteriorMinimap:255(62)
+Functions: isExterior:13 exteriorDepthBonus:14 pickExteriorType:24 expandCrossroadsOn:31 expandCrossroads:71 genExteriorMap:76 exteriorRoomTitle:88 exteriorRoomFlavor:96 extStepTorch:108 extPrepareDest:115 walkExteriorLeg:121 startRoadCurio:145 enterRoadAmbush:156 moveExteriorTo:163 resumeExteriorLeg:194 arriveExterior:208 extractAtMilestone:230 useFlare:243 renderExteriorMinimap:257(62)
 
 ## js/expedition-walk.js · 175 lines
 Expedition movement: provisions use, walking between rooms, corridor events.
@@ -175,9 +175,9 @@ Functions: addStress:6 gainLoot:12 activeCurio:30 approachObject:36(54) leaveCur
 Expedition end: retreat, finish and summary, campaign recap, return to village.
 Functions: retreat:6 finishExpedition:13(72) finishHeroRows:85 campaignRecapHTML:111 confirmNewCampaign:125 returnToVillage:128
 
-## js/combat.js · 146 lines
+## js/combat.js · 156 lines
 Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 intentOf:22 skillsOf:38 unitStats:39 makeEnemyUnit:51 makeHeroUnit:58 enemyComposition:62 layoutCombat:74 enterRoomCombat:79(49) clog:128 validTargets:136
+Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 intentOf:22 skillsOf:38 unitStats:39 makeEnemyUnit:51 makeHeroUnit:60 extComposition:65 enemyComposition:72 layoutCombat:84 enterRoomCombat:89(49) clog:138 validTargets:146
 
 ## js/combat-actions.js · 91 lines
 Combat player actions: select a skill, unit info, provisions, move, pass, flee.
@@ -194,11 +194,11 @@ Functions: executeSkill:6 skillTarget:38(41) skillApproach:79 skillSupport:103 s
 ## js/init.js · 13 lines
 Boot: clear stale view state and render the title screen. Must load last.
 
-## css/base.css · 299 lines
+## css/base.css · 303 lines
 
-## css/expedition.css · 381 lines
+## css/expedition.css · 382 lines
 
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 7927 lines in 44 files.
+Total JS: 7980 lines in 44 files.

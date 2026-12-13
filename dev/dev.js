@@ -72,28 +72,30 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
-  /** Exterior expedition fixture ("The Ještěd Road"). Optional: &depth=N &camp=N (alias milestone=1 = camp 1) &road=curio|ambush */
+  /** Exterior expedition fixture ("The Ještěd Road"). Optional: &depth=N &camp=N (alias milestone=1 = camp 1) &start=N (start the run from camp N; default scratch) &road=curio|ambush */
   async function toExterior(p) {
     await toEmbark();
-    UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
+    const startN = Math.max(0, parseInt(p.start || '0', 10) || 0);
+    if (G.path.best < startN) G.path.best = startN;
+    UI.startCamp = startN; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && EXP.mode === 'exterior' && !scene().busy, 10000);
     hideGuide(); scene().enterT = 1;
     const campN = parseInt(p.camp || (p.milestone === '1' ? '1' : '0'), 10) || 0;
     const targetDepth = campN > 0 ? campN * TUNE.exterior.campInterval : Math.max(0, parseInt(p.depth || '0', 10) || 0);
-    for (let d = 0; d < targetDepth; d++) {
+    for (let d = EXP.depth || 0; d < targetDepth; d++) {
       const nextId = (EXP.map.adj[EXP.room] || [])[0];
       if (nextId == null) break;
       const nxt = EXP.map.rooms[nextId];
       nxt.visited = true; nxt.uncharted = false; nxt.cleared = true;
       EXP.prevRoom = EXP.room; EXP.room = nextId; EXP.turns++; EXP.explored++;
       EXP.depth = nxt.depth || (d + 1); EXP.maxDepth = Math.max(EXP.maxDepth || 0, EXP.depth);
-      EXP.tier = exteriorTier(EXP.depth);
+      EXP.foeDepth = EXP.depth;
       EXP.gold += 65;
       expandCrossroads(nextId);
     }
     { const r = EXP.map.rooms[EXP.room]; if (r.type === 'milestone') campRecordArrival(r); }
     if ((EXP.depth || 0) > 0 && !p.road) {
-      showBanner('THE JEŠTĚD ROAD', `Depth ${EXP.depth} · Tier ${EXP.tier} — push deeper, return via a Camp or Signal Flare.`, false, 2200);
+      showBanner('THE JEŠTĚD ROAD', `Depth ${EXP.depth} · ${extDangerText(EXP.depth)} — push deeper, return via a Camp or Signal Flare.`, false, 2200);
     }
     if (p.road === 'curio') {
       const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
@@ -292,6 +294,30 @@
       if (h.hp <= 1) return 'camp rest did not heal';
       const hp = h.hp; await restAtCamp();
       return h.hp === hp || 'camp rest repeatable';
+    });
+    await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
+      await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
+      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#app').innerHTML)) return 'default not best: ' + UI.startCamp;
+      pickStart(2); stepStart(-1); if (Number(UI.startCamp) !== 1) return 'stepper: ' + UI.startCamp;
+      pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
+      pickStart(2); startExpedition(); await sleep(60);
+      const r = EXP.map.rooms[EXP.room], step5 = TUNE.exterior.campInterval;
+      if (Number(EXP.startCamp) !== 2 || EXP.depth !== 2 * step5 || r.type !== 'milestone' || r.camp !== 2) return 'bad start room ' + JSON.stringify([EXP.startCamp, EXP.depth, r.type, r.camp]);
+      if (Number(G.path.best) !== 3 || EXP.newBest || extStepsWalked() !== 0) return 'best/newBest/steps off: ' + G.path.best + EXP.newBest;
+      if (campRecordArrival({ camp: 3, depth: 3 * step5 }) || Number(G.path.best) !== 3 || EXP.newBest) return 'camp 3 (= best) counted as new';
+      if (!campRecordArrival({ camp: 4, depth: 4 * step5 }) || G.path.best !== 4) return 'camp beyond best not recorded';
+      await toExterior({ start: '0' }); // scratch: depth 0, entrance room
+      return (Number(EXP.startCamp) === 0 && EXP.depth === 0 && EXP.map.rooms[EXP.room].type === 'entrance') || 'scratch start wrong';
+    });
+    await step('endless scaling: stronger and larger groups deeper, lower camps easier', async () => {
+      await toExterior({}); const hp = d => { EXP.foeDepth = d; return makeEnemyUnit('ghoul', 0, 1).maxHp; };
+      const lo = [1, 2, 3, 4, 5].map(() => hp(5)).reduce((a, b) => a + b), hi = [1, 2, 3, 4, 5].map(() => hp(60)).reduce((a, b) => a + b);
+      if (!(hi > lo * 2.5)) return 'hp does not scale: ' + lo + ' vs ' + hi;
+      if (!(extScale(80).dmg > extScale(10).dmg && extScale(10).dmg > extScale(1).dmg)) return 'dmg not monotonic';
+      const sz = (d, th) => { EXP.foeDepth = d; return Math.max(...Array.from({ length: 30 }, () => enemyComposition({ type: 'battle', threat: th }).length)); };
+      if (sz(1, 1) > 2 || sz(1, 2) > 3 || sz(25, 2) < 4) return 'group sizes: ' + [sz(1, 1), sz(1, 2), sz(25, 2)];
+      EXP.foeDepth = 25; const all = new Set(); for (let i = 0; i < 80; i++) enemyComposition({ type: 'battle', threat: 3 }).forEach(k => all.add(k));
+      return (all.has('widow') && !all.has('steward')) || 'deep pool lacks widows: ' + [...all];
     });
     await step('save round-trip', async () => { await toHub({}); G.gold = 777; save(); const g = load(); return (g && g.gold === 777 && g.roster.length === G.roster.length) || 'mismatch'; });
     await step('corrupt save recovers from backup', async () => {

@@ -1,6 +1,6 @@
 # PLAN: Camps, persistent path progress, discoverable locations, timed quests
 
-Status: Phase 1 done (camps, `G.path.best`, fight budget, steps-walked bonus). Phases 2-5 not started. Decisions below are final unless the owner changes them.
+Status: Phases 1-2 done (camps, `G.path.best`, fight budget, steps-walked bonus, start-from picker, endless scaling). Phases 3-5 not started. Decisions below are final unless the owner changes them.
 Implement one phase per session/commit. Run `npm run check` + the smoke test after each phase.
 Owner's rule still applies: no new game systems beyond this plan.
 
@@ -73,6 +73,21 @@ camp signposts and then become enterable from the village. Quests of a location 
 - Embark picker (scratch / camp 1..best, default best). `startExpedition` sets start depth/tier from it.
 - `exteriorTier` replaced by continuous scaling; `makeEnemyUnit`/`enemyComposition` use depth.
 - Check combat balance via `fixture=combat` at several depths.
+
+#### Phase 2 as built
+- **Picker** (`startPickerHTML` in `js/embark.js`, shown on the Endless Path card): "Continue from Camp N" (primary, default = `G.path.best`,
+  `UI.startCamp` reset to best in `gotoEmbark`), "Scratch · village edge", and a ◀ Camp k ▶ stepper for lower camps (best >= 2).
+  `startCampChoice()` clamps to 0..best. With best = 0 only a note is shown. Mission list, last-party and boss auto-select are untouched.
+- **Start**: `genExteriorMap(startCamp)` starts at depth camp*5 on a camp room (`room.camp`); `EXP.startCamp = EXP.camp = N`, depth/maxDepth = N*5.
+  Fight stretches are planned lazily by absolute depth, so no counter needs resetting. Summary says "Started at Camp N" if no further camp was reached;
+  the mission counter (`missionsDone`) now needs at least one step walked.
+- **Scaling** (`TUNE.exterior.scale`, `.comp`, `.foeMin/foeMax`, `threat.foesAdj`): HP x = 1 + .045*depth, damage x = .95 + .03*depth, find gold x = 1 + .035*depth,
+  all by absolute depth, no cap (helpers `extScale`, `extFoeScale`, `extDangerText` in `expedition-camp.js`; fight depth in `EXP.foeDepth`, road ambush = depth+1).
+  `extComposition` (`combat.js`) picks the last `comp` row with `from <= depth` (pools, group size 2-4, Revenant chance); Light/Hard shift group size by -1/+1.
+  `EXP.tier` is unused on the road now (labels read "Foes ×N.N"); `exteriorTier` is gone. Boss/interior combat is unchanged.
+- `best` bumps only for `camp > best` (`campRecordArrival`), so replaying lower camps changes nothing.
+- Dev: `?fixture=exterior&start=N` starts the run from camp N (with `camp=`/`depth=` walking on from there). Smoke is 28/28.
+- Open: numbers are first guesses; play from camps 1, 5, 10 and 20 via `start=`. Not checked visually: the picker at PORTRAIT width (flex-wrap CSS only).
 
 ### 3. Discoverable locations
 - `LOCATIONS` data (Frozen Manor first, `discoverAtCamp: 3`), `G.locations`.

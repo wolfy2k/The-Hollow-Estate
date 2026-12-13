@@ -35,6 +35,13 @@ function assignThreats(rooms){
 }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
+/** Endless enemy/loot scaling by absolute depth (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
+function extScale(depth){ const S=TUNE.exterior.scale,d=Math.max(0,depth||0);
+ return {hp:S.hpBase+S.hpPerDepth*d,dmg:S.dmgBase+S.dmgPerDepth*d,loot:1+S.lootPerDepth*d}; }
+/** Scale of the fight being fought now (road ambushes use the depth ahead, see EXP.foeDepth). */
+function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
+/** Short danger text for HUD/map/summary, e.g. "Foes ×1.6". */
+function extDangerText(depth){ return 'Foes ×'+extScale(depth).hp.toFixed(1); }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
@@ -54,16 +61,17 @@ function campArrivalFx(room,isBest){
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){
- const c=EXP.camp||0,best=(G.path&&G.path.best)||0;
+ const c=EXP.camp||0,best=(G.path&&G.path.best)||0,from=EXP.startCamp||0;
+ if(c>0&&c===from&&!EXP.newBest)return `<b>Started at Camp ${from}</b> · no further camp reached · best camp ${best}<br>`;
  if(c<=0)return `<b>No camp reached</b> · best camp ${best}<br>`;
  return `<b>Camp ${c} reached</b>${EXP.newBest?' · <b class="gold">new best!</b>':` · best camp ${best}`}<br>`;
 }
-/** HUD objective line on the road: depth, tier, camp progress and the persistent best. */
+/** HUD objective line on the road: depth, danger, camp progress and the persistent best. */
 function campHudText(room){
  const n=TUNE.exterior.campInterval,d=EXP.depth||0,best=(G.path&&G.path.best)||0;
  const next=Math.floor(d/n)+1,left=next*n-d;
  const where=room.type==='milestone'?`Camp ${room.camp||''} · HERE`:`Next camp ${next} in ${left} step${left===1?'':'s'}`;
- return `Depth ${d} · Tier ${EXP.tier} · ${where} · Best ${best}`;
+ return `Depth ${d} · ${extDangerText(d)} · ${where} · Best ${best}`;
 }
 /** Are we standing at a camp, free to use its fire (no road event, no fight)? */
 function extAtCamp(){

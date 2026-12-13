@@ -97,6 +97,8 @@ interface Expedition {
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
   startCamp?: number; camp?: number; newBest?: boolean;
+  /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
+  foeDepth?: number;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
 }
 
@@ -116,4 +118,6 @@ interface Game {
 interface UIState {
   screen: string; hubTab: string; selHero: string | null; party: string[]; mission: string; sort: string;
   prov: Record<string, number>; place?: string | null; pop?: any;
+  /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
+  startCamp?: number;
 }
