@@ -49,7 +49,7 @@ function expandCrossroadsOn(map,roomId){
   for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);
   usedNames.add(roadName);
   const bIdx=branches[i];
-  const uncharted=!camp&&type!=='battle'&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance; // fights are never hidden
+  const uncharted=!camp&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance;
   if(uncharted)unchartedUsed=true;
   const room={
    id,x:nextDepth,y:(cur.y||0)+(bIdx-1)*.95,type,
