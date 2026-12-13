@@ -83,6 +83,8 @@ interface Room {
   depth?: number; roadName?: string; uncharted?: boolean; expanded?: boolean; branchIdx?: number; parent?: number;
   /** Camp number on 'milestone' rooms (internal type string kept for save compatibility). */
   camp?: number;
+  /** Fight difficulty 1..3 on exterior battle rooms (see TUNE.exterior.threat). */
+  threat?: number;
   /** Camp rest taken this visit. */
   rested?: boolean;
 }

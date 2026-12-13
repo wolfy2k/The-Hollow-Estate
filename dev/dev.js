@@ -244,6 +244,10 @@
         if (f.some(d => d <= base || d >= base + n - 1)) return 'fight at forbidden depth ' + f;
         if (f.length === 2 && Math.abs(f[0] - f[1]) < 2) return 'back-to-back ' + f;
       }
+      for (let i = 0; i < 200; i++) {
+        const n = 2 + (i % 2), rs = /** @type {any[]} */ (Array.from({ length: n }, () => ({ type: 'battle' }))); assignThreats(rs);
+        if (new Set(rs.map(r => r.threat)).size !== n || rs.some(r => !(r.threat >= 1 && r.threat <= 3))) return 'threats not distinct: ' + rs.map(r => r.threat);
+      }
       await toExterior({ depth: '1' });
       return (campAtDepth(5) === 1 && campAtDepth(10) === 2 && campAtDepth(4) === 0 && !isFightDepth(EXP.map, 5)) || 'camp depth maths';
     });

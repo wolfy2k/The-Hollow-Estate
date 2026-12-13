@@ -39,6 +39,8 @@ const TUNE={
  },
  exterior:{
   unchartedChance:.25, roadCurioChance:.28,
+  // fight difficulty 1/2/3 (Light/Fight/Hard): enemy HP multiplier, enemy count (0 = tier default), extra small loot drops
+  threat:{hp:[.85,1,1.2],foes:[3,0,4],bonusLoot:[0,1,2]},
   newBestCrests:1,         // crests for reaching a camp beyond your best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

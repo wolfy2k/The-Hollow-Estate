@@ -49,7 +49,7 @@ function expandCrossroadsOn(map,roomId){
   for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);
   usedNames.add(roadName);
   const bIdx=branches[i];
-  const uncharted=!camp&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance;
+  const uncharted=!camp&&type!=='battle'&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance; // fights are never hidden
   if(uncharted)unchartedUsed=true;
   const room={
    id,x:nextDepth,y:(cur.y||0)+(bIdx-1)*.95,type,
@@ -64,6 +64,7 @@ function expandCrossroadsOn(map,roomId){
   map.edges.push([roomId,id]);
   map.depth.push(nextDepth);
  }
+ assignThreats(map.rooms.slice(-count));
 }
 function expandCrossroads(roomId){
  if(!EXP||!EXP.map)return;
@@ -84,7 +85,7 @@ function exteriorRoomTitle(r){
  if(r.type==='entrance')return 'Village Edge';
  if(r.type==='milestone')return 'Camp '+(r.camp||'');
  if(r.roadName)return r.roadName;
- return {battle:'Snowbound Ambush',curio:'Wayside Find',treasure:'Roadside Stash',
+ return {battle:'Contested Crossroads',curio:'Wayside Find',treasure:'Roadside Stash',
   rest:'Hunter’s Lean-To'}[r.type]||'Forest Crossroads';
 }
 function exteriorRoomFlavor(r){
@@ -279,7 +280,7 @@ function renderExteriorMinimap(mm,s){
   edge(curPos,pos[r.id],activeLeg?'stroke="#ffae5c" stroke-width="6" stroke-dasharray="8 6"'
    :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
- const typeName={entrance:'Village Edge',battle:'Ambush',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Camp',empty:'Road'};
+ const typeName={entrance:'Village Edge',battle:'Fight',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Camp',empty:'Road'};
  const allShown=shownTrail.concat(kids);
  const btns=allShown.map(r=>{
   const [x,y]=pos[r.id],here=r.id===EXP.room,reach=!onRoad&&adj.includes(r.id);

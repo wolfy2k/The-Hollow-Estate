@@ -48,8 +48,8 @@ function unitStats(u){ let base;
  base.acc+=m.acc;base.crit+=m.crit;base.dmgPct+=m.dmg;base.spd+=m.spd;
  base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,TUNE.combat.protMax);
  return base; }
-function makeEnemyUnit(key,i){ const e=ENEMIES[key],t=EXP.tier;
- const hp=Math.round(e.hp*(e.boss||e.mini?1:1+(t-1)*.38)*R(.92,1.08)); // boss/mini HP is authored, not tier-scaled
+function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier;
+ const hp=Math.round(e.hp*(e.boss||e.mini?1:(1+(t-1)*.38)*mul)*R(.92,1.08)); // boss/mini HP is authored, not tier-scaled
  const pos=enemyPos(i);
  return {uid:uid(),side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,
   buffs:[],dots:{},stun:false,mark:0,dd:false,dead:false,big:!!e.big,small:!!e.small,
@@ -64,7 +64,8 @@ function enemyComposition(room){ const t=EXP.tier;
  const pool=t===1?['servant','ghoul','hound','doll','servant','leech']
   :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul']
   :['ghoul','hound','widow','doll','leech','servant','widow'];
- const n=t===1?(Math.random()<.45?4:3):RI(3,4);
+ const foes=isExterior()&&room.threat?TUNE.exterior.threat.foes[room.threat-1]:0;
+ const n=foes||(t===1?(Math.random()<.45?4:3):RI(3,4));
  let comp=Array.from({length:n},()=>pick(pool));
  if(t>=2&&Math.random()<.3)comp=['revenant',pick(pool),pick(['widow','doll','servant'])];
  const backness={widow:3,doll:2,servant:1,leech:1,ghoul:0,hound:0,revenant:0,steward:1};
@@ -84,7 +85,8 @@ async function enterRoomCombat(opts){ const s=scene();
  // a room the party fled keeps the same enemies, wounds and all: no free rerolls
  const comp=roadAmbush?enemyComposition({type:'battle'})
   :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
- const enemies=comp.map(makeEnemyUnit);
+ const hpMul=roadAmbush?1:threatHpMul(room);
+ const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
  if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp); u.dispHp=u.hp; });
  if(!roadAmbush)room.fled=null;
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
@@ -96,8 +98,8 @@ async function enterRoomCombat(opts){ const s=scene();
   showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);
   narrate(pickNarr('extAmbush'),3800);
  }else{
-  showBanner(room.type==='boss'?'THE HOLLOW STEWARD':'AMBUSH',
-   room.type==='boss'?'He has kept this house for a century.':(isExterior()?'Something waits beside the crossroads.':'The dark stands up and walks toward you.'),true,1900);
+  showBanner(room.type==='boss'?'THE HOLLOW STEWARD':isExterior()?'FIGHT':'AMBUSH',
+   room.type==='boss'?'He has kept this house for a century.':(isExterior()?['A light skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
   if(room.type==='boss')narrate(pickNarr('boss'),4200);
  }
  updateHUD();

@@ -26,6 +26,15 @@ function isFightDepth(map,depth){
  if(!map.fights[st])map.fights[st]=planStretchFights(st);
  return map.fights[st].includes(depth);
 }
+/** Give the sibling fight rooms of one junction different difficulties (1 Light, 2 Fight, 3 Hard), so the choice means something. */
+function assignThreats(rooms){
+ const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
+ const lv=f.length===1?[2]:f.length===2?[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]:[1,2,3];
+ const sh=lv.slice().sort(()=>Math.random()-.5);
+ f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; });
+}
+/** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
+function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
