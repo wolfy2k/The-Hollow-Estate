@@ -123,34 +123,40 @@ function extDrawSky(ctx,t,camX,band,horY){
  return {mx,my,mr};
 }
 
-/* Layer 1: Prominent Bohemian mountain chain & iconic Ještěd tower rising clear above the treeline. */
+/* Layer 1: Prominent Bohemian mountain chain & single iconic Ještěd tower rising clear above the treeline. */
 function extDrawMountains(ctx,t,camX,band,horY){
  const mTop=Math.round(L.stageTop+(FLOOR-L.stageTop)*(PORTRAIT?.04:SHORT?.02:.07));
  const mH=Math.max(185,Math.round(FLOOR-mTop+14));
  const mtn=extMountainCache(mH,band),tw=mtn.tileW;
- // frame Ještěd cleanly in the open sky between party & signpost at camX=0
- const initOff=mtn.peakX-VW*(PORTRAIT?.64:.54);
- const scroll=camX*.055+initOff;
- const k0=Math.floor((scroll-tw)/tw),k1=Math.ceil((scroll+VW)/tw);
- const ang=reducedMotion()?.20:Math.sin(t*.34)*.46;
- const reach=Math.max(VW,VH)*.58;
- for(let k=k0;k<=k1;k++){
-  const dx=k*tw-scroll;
-  ctx.drawImage(mtn.canvas,dx,mTop,tw,mH);
-  const tipX=dx+mtn.peakX,tipY=mTop+mtn.tipY;
-  if(tipX>-reach&&tipX<VW+reach){
-   ctx.save(); ctx.globalCompositeOperation='screen';
-   ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
-   const bg=ctx.createLinearGradient(0,0,-reach,0);
-   bg.addColorStop(0,`rgba(255,234,178,${band===2?.46:.38})`);
-   bg.addColorStop(.28,'rgba(190,222,250,.13)'); bg.addColorStop(1,'rgba(150,196,245,0)');
-   ctx.fillStyle=bg;
-   ctx.beginPath(); ctx.moveTo(0,-1.6); ctx.lineTo(-reach,-reach*.085); ctx.lineTo(-reach,reach*.085); ctx.lineTo(0,1.6); ctx.closePath(); ctx.fill();
-   const dot=ctx.createRadialGradient(0,0,0,0,0,14);
-   dot.addColorStop(0,'rgba(255,246,216,.95)'); dot.addColorStop(1,'rgba(255,212,132,0)');
-   ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,14,0,6.283); ctx.fill();
-   ctx.restore();
-  }
+ // distant pale mountain range (tiled seamlessly behind Ještěd)
+ const farScroll=camX*.020;
+ for(let k=Math.floor((farScroll-tw)/tw);k<=Math.ceil((farScroll+VW)/tw);k++)
+  ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
+ // single unique Ještěd peak & tower framed cleanly at camX=0, wrapping only off-screen
+ const startX=VW*(PORTRAIT?.64:.54),margin=mtn.peakX,span=VW+mtn.peakW;
+ const jx=extWrap(startX-camX*.032+margin,span)-margin;
+ ctx.drawImage(mtn.jested,jx-mtn.peakX,mTop,mtn.peakW,mH);
+ // closer dark Bohemian foothill ridge + valley mist (tiled in front of Ještěd's lower flanks)
+ const ridgeScroll=camX*.055;
+ for(let k=Math.floor((ridgeScroll-tw)/tw);k<=Math.ceil((ridgeScroll+VW)/tw);k++)
+  ctx.drawImage(mtn.ridge,k*tw-ridgeScroll,mTop,tw,mH);
+ // sweeping beacon from Ještěd's single tower mast (fades smoothly near wrap edges)
+ const tipX=jx,tipY=mTop+mtn.tipY,reach=Math.max(VW,VH)*.58;
+ const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1);
+ if(beamA>0&&tipX>-reach&&tipX<VW+reach){
+  const ang=reducedMotion()?.20:Math.sin(t*.34)*.46;
+  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=beamA;
+  ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
+  const bg=ctx.createLinearGradient(0,0,-reach,0);
+  bg.addColorStop(0,`rgba(255,234,178,${band===2?.46:.38})`);
+  bg.addColorStop(.28,'rgba(190,222,250,.13)'); bg.addColorStop(1,'rgba(150,196,245,0)');
+  ctx.fillStyle=bg;
+  ctx.beginPath(); ctx.moveTo(0,-1.6); ctx.lineTo(-reach,-reach*.085);
+  ctx.lineTo(-reach,reach*.085); ctx.lineTo(0,1.6); ctx.closePath(); ctx.fill();
+  const dot=ctx.createRadialGradient(0,0,0,0,0,14);
+  dot.addColorStop(0,'rgba(255,246,216,.95)'); dot.addColorStop(1,'rgba(255,212,132,0)');
+  ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,14,0,6.283); ctx.fill();
+  ctx.restore();
  }
 }
 

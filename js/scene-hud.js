@@ -143,7 +143,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    bar.innerHTML=`<div class="ab-group ab-move">
     ${PORTRAIT?fwdBtn+backBtn:backBtn+fwdBtn}
     <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
-    <button class="flee" data-act="fleeCombat" title="Try to flee the fight">Flee</button></div>
+    <button class="flee" data-act="fleeCombat" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button></div>
    <span class="ab-div" role="separator"></span>
    <div class="ab-group ab-prov">${pv('bandage','Bandage','Stop bleeding, heal a little')}${pv('antivenom','Antivenom','Cure blight, heal a little')}${pv('food','Eat food','Eat: heal and steady nerves')}${pv('oil','Burn oil','Burn oil: +25 torchlight')}</div>`;
   } else bar.innerHTML='';

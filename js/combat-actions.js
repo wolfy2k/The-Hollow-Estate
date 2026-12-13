@@ -64,12 +64,23 @@ async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='play
  floater(u.x,fy(u,40),`−${TUNE.combat.passStressHeal} stress`,'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
+/** Road flee cost (TUNE.exterior.fleeGoldDrop / fleeTorch): applied now; returns the banner suffix. */
+function roadFleeCost(){ const T=TUNE.exterior,g=Math.round(EXP.gold*T.fleeGoldDrop),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
+ EXP.gold-=g; EXP.torch=clamp(EXP.torch-l,0,100);
+ return g||l?` Dropped${g?' '+g+'g':''}${g&&l?' and':''}${l?' '+l+' light':''} in the snow.`:''; }
+/** Flee button tooltip: chance and what a flight costs here. */
+function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
+ const road=isExterior()?` · drop ${Math.round(T.fleeGoldDrop*100)}% of carried gold and ${T.fleeTorch} light`:'';
+ return `Try to flee: ${pct}% chance · +${TUNE.combat.fleeStressOk} stress each${road}`
+  +` · a failed try costs the turn and +${TUNE.combat.fleeStressFail} stress`; }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player')return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
  if(Math.random()<TUNE.combat.fleeChance){
-  const wasRoad=!!C.roadAmbush;
-  showBanner('FLIGHT',wasRoad?'You break back toward the crossroads!':'The party breaks for the corridor!',false,1400);
+  const wasRoad=!!C.roadAmbush,ext=isExterior(); // ext && !wasRoad: a Foes crossroads on the road (the foes keep holding it)
+  const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
+  const head=wasRoad?'You break back toward the crossroads!':ext?'You fall back from the foes!':'The party breaks for the corridor!';
+  showBanner('FLIGHT',head+lost,false,1600);
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
@@ -81,9 +92,13 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   }
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
   s.suppressAuto=wasRoad?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
-  narrate(wasRoad?'You break back through the drift to the previous signpost. Catch your breath and choose another track.':'You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
+  narrate(wasRoad?'You break back through the drift to the previous signpost. Catch your breath and choose another track.'
+   :ext?'You fall back along the track. The foes hold the crossroads, watching you go.'
+   :'You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
-  save(); updateHUD(); hint(wasRoad?'Back at the crossroads — choose a signpost board':'Tap a door to leave — or face them again'); }
+  save(); updateHUD(); hint(wasRoad?'Back at the crossroads — choose a signpost board'
+   :ext?'The foes still hold this crossroads — face them again, or take a signpost board onward'
+   :'Tap a door to leave — or face them again'); }
  else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }

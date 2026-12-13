@@ -167,7 +167,7 @@ function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
  const ws=list.map(u=>{ const im=IMG[u.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;
   return UH(u)*asp*.86; });
  const d=[]; for(let i=0;i<n-1;i++){ const a=ws[i],b=ws[i+1];
-  d.push(Math.max(L.spacing,(a+b)/2-.15*Math.min(a,b))); }
+  d.push(Math.max(L.spacing,(a+b)/2-.08*Math.min(a,b))); }
  const m=6,tot=d.reduce((a,b)=>a+b,0);
  const mid=(base[0]+base[n-1])/2; let x0=PORTRAIT?mid-tot/2:base[0];
  if(!PORTRAIT){ // a wide front enemy (the Hound) must not reach into the front hero: keep a visible gap between their edges
@@ -187,6 +187,9 @@ function UH(u){ const base=L.sprite*(u.key==='steward'?1.36:u.big?1.16:u.small?.
  // plate sits clear of the body instead of stacking down over head and torso
  const refY=u.homeY!=null?u.homeY:(u.y!=null?u.y:FLOOR);
  let cap=refY-L.stageTop-(u.side==='hero'?82:72);
+ // enemies: keep the drawn width (height x aspect) under maxW sprite-heights (data-enemies.js, default .7), so wide art is shrunk
+ const en=u.side==='enemy'?ENEMIES[u.key]:null,iw=en?IMG[u.img]:null;
+ if(en&&iw&&iw.naturalWidth)cap=Math.min(cap,(en.maxW||.7)*L.sprite*(u.scale||1)*iw.naturalHeight/iw.naturalWidth);
  // wide sprites (the Hound) must not clip at the portrait edge ranks
  if(PORTRAIT){ const im=IMG[u.img];
   if(im&&im.naturalWidth&&im.naturalHeight)

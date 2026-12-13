@@ -45,7 +45,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Randomness**: game rules use `R`/`RI`/`pick` (seeded by `?seed=`); cosmetic code (particles, snow, sound) uses `FR`/`FRI`/`fxRandom` (core.js) so seeded runs do not depend on viewport or frame rate. All `scene-*.js`, `ui.js`, `audio.js` are cosmetic.
 - **Text size**: every CSS `font-size` is `calc(Npx*var(--ts,1))` (or a token); canvas plates scale through `L.name`. Keyboard-only hint text goes through `kbd()` (hidden on touch-only devices).
 - **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
-- **Combat**: rank 1 = front. Heroes fight with their kit (`heroSkills(h)`: `TUNE.combat.kitSize` = 4 of the class's 5 skills, chosen in the hero page); enemies use all their skills (`skillsOf`). Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`). Retreat is refused during a fight; use Flee.
+- **Combat**: rank 1 = front. Heroes fight with their kit (`heroSkills(h)`: `TUNE.combat.kitSize` = 4 of the class's 5 skills, chosen in the hero page); enemies use all their skills (`skillsOf`). Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`). Retreat is refused during a fight; use Flee (on the road a successful flight also drops `TUNE.exterior.fleeGoldDrop` of carried gold and `fleeTorch` light).
 - **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. Sprite cache `FIGCACHE` is LRU. Do not allocate per frame in hot loops.
 - **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
@@ -57,7 +57,27 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
 - **Add a fixture/smoke step**: `dev/dev.js`.
 
+## Design rules: the Ještěd Road (owner decisions, keep them)
+- The road is the core level and the only one on a new game. Forward only; progress is counted in **camps**, one every
+  `TUNE.exterior.campInterval` (5) crossroads; village edge = camp 0. Camps never hold enemies; room type `'milestone'` is the camp (save compat).
+- `G.path.best` = furthest camp ever reached, the player's score; it never drops (wipe, flare, retreat all keep it). Runs continue from
+  `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
+  grants `newBestCrests` and can offer a discovery board.
+- Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), emergency retreat (drops 40% gold), or a wipe.
+- Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per 5-crossroads stretch + `fightSecondChance` of a 2nd,
+  never adjacent, never right before a camp; Foes boards show level (Light/Foes/Hard) and bonus gold. Fleeing on the road costs
+  stress + `fleeGoldDrop` gold + `fleeTorch` light. Enemy strength scales with absolute depth (`TUNE.exterior.scale`, knee past 60);
+  the payout bonus counts steps walked this run (`exteriorDepthBonus`), so high camps are not free money.
+- Locations (`LOCATIONS`, `G.locations`): the Frozen Manor is hidden until its board appears at the first new-best camp >= `manorCamp` (3).
+  Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
+  and 3 manor missions are done. Future locations are framework only: no new content without the owner.
+- Balance numbers (scaling, threat levels, torch drain, flee cost) are first guesses: tune by playing from camps 1, 5, 10, 20 via
+  `?fixture=exterior&start=N`.
+
 ## Status
-Done: core bug pass, UI/UX + graphics overhaul (aligned combat spatial cues, enriched skill cards, legible nameplates/intents, grounded sprites/doors/curios, Hub/Embark/Summary polish, portrait-mobile layout), endless exterior mode (*The Ještěd Road* horizontal parallax renderer, signposts, roadside finds/ambushes, numbered Camps with persistent `G.path.best`, Signal Flares), type check (`dev/types.d.ts` closed interfaces), check script, start-from picker and endless depth scaling (Phase 2), discoverable locations (Phase 3: `LOCATIONS`, `G.locations`, signpost discovery board, `js/locations.js`), quests over time (Phase 4: `QUEST_SCHEDULE`, `G.quests`, village notice board, `TUNE.quests`; logic in `js/locations.js`), whole-game review fixes (`docs/REVIEW-2026-12.md`: text size everywhere, 2x2 portrait skill grid, keyboard signpost choice, live regions, road torch/warnings/foes-reward/scaling knee, intent targets, camp art, 4-of-5 skill kit), fixtures + smoke (`34/34`), 46 JS files, central `js/data-tuning.js`, entity-split `js/data*.js`.
-In progress: `docs/PLAN-camps.md` (camps/progress/locations/quests). Phases 1-4 done (see "as built" sections there); Phase 5 (verification) ran inside each phase. Room type string `'milestone'` is the camp (kept for save compat).
+Done: core bug pass, UI/UX + graphics overhaul (combat spatial cues, skill cards, nameplates/intents with target ranks, Hub/Embark/Summary,
+portrait-mobile layout, 2x2 portrait skill grid), the endless *Ještěd Road* (parallax renderer, signposts, roadside finds/ambushes, camps with
+`G.path.best`, start-from picker, depth scaling, Signal Flares, baked camp art), discoverable locations + quests over time (`js/locations.js`),
+4-of-5 skill kit per hero, accessibility (Text size everywhere, keyboard door/board choice, live regions, canvas label, reduced-motion prompt),
+type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`34/34`), 46 JS files, central `js/data-tuning.js`.
 Remaining optional debt: split oversized exterior/HUD files (>350 lines) and functions >60 lines, wrap remaining >140-char lines (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.

@@ -69,24 +69,25 @@ function makeHeroUnit(h,i){ const pos=heroPos(i),pp=partyPos(i);
  hp:h.hp,maxHp:maxHp(h),dispHp:h.hp,buffs:[],dots:{},stun:false,mark:0,dd:h.hp<=0,dead:false,
  x:pp.x,y:pp.y,homeX:pos.x,homeY:pos.y,scale:pos.scale,alpha:1,phase:R(0,6.28),recoil:0,flash:0,lean:0,deathP:0}; }
 /** Endless Path fight: row of TUNE.exterior.comp for the fight's absolute depth; Light/Hard shift the group size by one. */
+const BACKNESS={widow:3,doll:2,servant:1,leech:1,steward:1};
+/** Sort rank of an enemy kind: 0 = front line. Variants carry their own `back`. */
+function backOf(k){ const e=ENEMIES[k]; return e.back!=null?e.back:(BACKNESS[k]||0); }
 function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.foeDepth:(EXP.depth||0);
  const row=T.comp.filter(r=>r.from<=d).pop()||T.comp[0],threat=room.threat||2;
  const n=clamp(RI(row.size[0],row.size[1])+T.threat.foesAdj[threat-1],T.foeMin,T.foeMax);
- const comp=threat!==1&&n>=3&&Math.random()<row.revenant?['revenant',pick(row.pool),pick(['widow','doll','servant'])]
+ const comp=threat!==1&&n>=3&&Math.random()<row.revenant?[Math.random()<.35?'knight':'revenant',pick(row.pool),pick(['widow','doll','servant'])]
   :Array.from({length:n},()=>pick(row.pool));
- const backness={widow:3,doll:2,servant:1,leech:1,ghoul:0,hound:0,revenant:0};
- return comp.sort((a,b)=>backness[a]-backness[b]); }
+ return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 function enemyComposition(room){ const t=EXP.tier;
  if(room.type==='boss')return ['servant','steward','doll','widow'];
  if(isExterior())return extComposition(room);
- const pool=t===1?['servant','ghoul','hound','doll','servant','leech']
-  :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul']
-  :['ghoul','hound','widow','doll','leech','servant','widow'];
+ const pool=t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']
+  :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul','footman','gnawer','marionette','bride','mold','peddler','ratcatcher','miner','vodnik','hulk']
+  :['ghoul','hound','widow','doll','leech','servant','widow','wolf','gnawer','bride','shade','dancer','footman','mold','polednice','warden','spinner','cert','hulk','ratcatcher'];
  const n=t===1?(Math.random()<.45?4:3):RI(3,4);
  let comp=Array.from({length:n},()=>pick(pool));
- if(t>=2&&Math.random()<.3)comp=['revenant',pick(pool),pick(['widow','doll','servant'])];
- const backness={widow:3,doll:2,servant:1,leech:1,ghoul:0,hound:0,revenant:0,steward:1};
- comp.sort((a,b)=>backness[a]-backness[b]);
+ if(t>=2&&Math.random()<.3)comp=[Math.random()<.35?'knight':'revenant',pick(pool),pick(['widow','doll','servant'])];
+ comp.sort((a,b)=>backOf(a)-backOf(b));
  return comp; }
 function layoutCombat(){ const C=EXP.combat; if(!C)return;
  C.heroes.forEach((u,i)=>{const p=heroPos(i);u.homeX=p.x;u.homeY=p.y;u.scale=p.scale;});

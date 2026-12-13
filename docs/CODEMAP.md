@@ -16,7 +16,7 @@ Data/consts: NAMES_F:6 NAMES_M:7 SURNAMES:8 QUIRKS_POS:13 QUIRKS_NEG:18 AFFLICTI
 Hero classes and their combat skills.
 Data/consts: CLASSES:7
 
-## js/data-enemies.js · 36 lines
+## js/data-enemies.js · 108 lines
 Enemy definitions and skill sets.
 Data/consts: ENEMIES:6
 
@@ -30,7 +30,7 @@ Narrator lines, barks and non-repeating line picker.
 Data/consts: NARR:6 BARKS:111
 Functions: pickNarr:117
 
-## js/data-tuning.js · 72 lines
+## js/data-tuning.js · 73 lines
 Central balance, threshold, chance and combat-timing constants.
 Data/consts: TUNE:6
 
@@ -78,10 +78,10 @@ Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 rel
 Expedition preparation screen: objective, party of four, provisions.
 Functions: lastPartyValid:7 gotoEmbark:10 destOf:20 curDest:21 destinations:23 destMissions:25 selectDest:28 embarkProv:35 pickDest:36 embarkTo:38 destInfo:40 destCardHTML:49 destRumourHTML:55 destGridHTML:59 questGridHTML:61 roadStepHTML:70 pathBest:74 startCampChoice:76 pickStart:77 stepStart:78 startPickerHTML:80 embarkAgain:92 suggestedProv:93 applySuggestedProv:98 provWarnings:102 provCost:113 rankFit:115 renderEmbark:118(49) toggleParty:167 moveParty:171 adjProv:173
 
-## js/scene-layout.js · 206 lines
+## js/scene-layout.js · 209 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 Data/consts: VW:17 RANK_SCALE:20 PARALLAX:44
-Functions: transitOff:49 roomPan:57 setLayout:64 layoutStage:100 layoutCamera:128 heroPos:144 enemyPos:147 partyPos:150 objectX:155 enemyXs:165 UH:185 fy:198 cy:204 objTopY:205
+Functions: transitOff:49 roomPan:57 setLayout:64 layoutStage:100 layoutCamera:128 heroPos:144 enemyPos:147 partyPos:150 objectX:155 enemyXs:165 UH:185 fy:201 cy:207 objTopY:208
 
 ## js/scene-fx.js · 155 lines
 Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
@@ -100,13 +100,13 @@ Functions: startLoop:7 toVirtual:16 drawScene:21(55) sceneEase:76 sceneBlur:97 s
 Canvas exploration, combat and particle/floater render passes.
 Functions: drawExplore:6 exploreProps:40(62) exploreParty:102(46) exploreLantern:148 drawCombat:179 drawEffects:212 fxProjectiles:240 fxFloaters:258
 
-## js/scene-exterior-sprites.js · 444 lines
+## js/scene-exterior-sprites.js · 472 lines
 Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
-Functions: extHash:11 extSkyCache:16(59) extMountainCache:75(129) extRidgeTile:204(49) extPineCache:253(72) extBirchCache:325(48) extRoadWallCache:373(57) extBoughSprite:430
+Functions: extHash:11 extSkyCache:16(59) extMtnGrad:75 extJestedTower:84 extJestedSprite:122(60) extMountainCache:182(50) extRidgeTile:232(49) extPineCache:281(72) extBirchCache:353(48) extRoadWallCache:401(57) extBoughSprite:458
 
-## js/scene-exterior.js · 571 lines
+## js/scene-exterior.js · 577 lines
 Kingdom Two Crowns-inspired horizontal winter side-scroller for
-Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:53(74) extDrawMountains:127 extDrawRidgesAndShafts:158 extDrawMidForest:182(52) extDrawRoadside:234 extDrawRoad:263(97) extDrawFrozenStream:360(106) drawExteriorBG:466 drawExteriorForeground:490(67) extDrawFlare:557
+Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:53(74) extDrawMountains:127 extDrawRidgesAndShafts:164 extDrawMidForest:188(52) extDrawRoadside:240 extDrawRoad:269(97) extDrawFrozenStream:366(106) drawExteriorBG:472 drawExteriorForeground:496(67) extDrawFlare:563
 
 ## js/scene-bg.js · 262 lines
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
@@ -139,10 +139,10 @@ Functions: doorSpots:6 doorLayout:18(50) drawDoors:68(42) doorHalo:110 doorSurro
 Canvas doors and room objects (curios) for the exploration scene.
 Functions: drawRoomObject:6(67) propChest:73 propPortrait:113 propGrave:146 propTable:181 propConfessional:212 propRubble:240 propRest:263 propBoss:293 propGrade:301 objectLabel:314
 
-## js/scene-exterior-props.js · 504 lines
+## js/scene-exterior-props.js · 505 lines
 Central weathered wooden crossroads signpost with adaptive forward boards
 Data/consts: EXT_SIGN_META:7
-Functions: extSignInfo:15 extRoomHasObj:27 drawSignBoard:30(74) drawSignpost:104(67) drawExteriorObject:171(58) extPropKind:229 extSnowBase:238 extObjectLabel:257 extWheel:281 extPropCoach:297(57) extPropShrine:354(45) extPropWell:399(44) extPropShelter:443 extPropCairn:478
+Functions: extSignInfo:15 extRoomHasObj:28 drawSignBoard:31(74) drawSignpost:105(67) drawExteriorObject:172(58) extPropKind:230 extSnowBase:239 extObjectLabel:258 extWheel:282 extPropCoach:298(57) extPropShrine:355(45) extPropWell:400(44) extPropShelter:444 extPropCairn:479
 
 ## js/scene-camp-art.js · 125 lines
 Camp props with painted depth: textured canvas tents and the carriage body are baked once into
@@ -184,13 +184,14 @@ Functions: addStress:6 gainLoot:12 activeCurio:30 approachObject:36(56) leaveCur
 Expedition end: retreat, finish and summary, campaign recap, return to village.
 Functions: retreat:6 finishExpedition:13(72) finishHeroRows:85 campaignRecapHTML:111 confirmNewCampaign:125 returnToVillage:128
 
-## js/combat.js · 163 lines
+## js/combat.js · 164 lines
 Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 rankSpan:23 intentOf:26 intentBase:29 skillsOf:45 unitStats:46 makeEnemyUnit:58 makeHeroUnit:67 extComposition:72 enemyComposition:79 layoutCombat:91 enterRoomCombat:96(49) clog:145 validTargets:153
+Data/consts: BACKNESS:72
+Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 rankSpan:23 intentOf:26 intentBase:29 skillsOf:45 unitStats:46 makeEnemyUnit:58 makeHeroUnit:67 backOf:74 extComposition:75 enemyComposition:81 layoutCombat:92 enterRoomCombat:97(49) clog:146 validTargets:154
 
-## js/combat-actions.js · 92 lines
+## js/combat-actions.js · 107 lines
 Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-Functions: selectSkill:6 unitInfo:23 combatProv:41 moveActive:54 passTurn:61 fleeCombat:67
+Functions: selectSkill:6 unitInfo:23 combatProv:41 moveActive:54 passTurn:61 roadFleeCost:68 fleeTip:72 fleeCombat:76
 
 ## js/combat-effects.js · 138 lines
 Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
@@ -210,4 +211,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 131 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 8348 lines in 46 files.
+Total JS: 8475 lines in 46 files.

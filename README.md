@@ -4,7 +4,8 @@ A gothic horror party RPG in the spirit of Darkest Dungeon, set in a cursed
 estate beneath Ještěd mountain: roster management, expeditions into a frozen
 manor and out along the endless **Ještěd Road** (forward-only crossroads,
 signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
-rank-based turn combat, stress, afflictions and permadeath.
+places discovered on the road (the Frozen Manor) with quests posted over time,
+rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No TypeScript, no framework, no bundler,
 no npm dependencies, no build step. The only external request is Google
@@ -33,11 +34,12 @@ css/base.css, expedition.css, refinements.css   styles, loaded in that cascade o
 js/core.js          helpers, dev-speed flag, delegated data-act input dispatch
 js/data*.js         traits/items (data.js), classes, enemies, missions, narration, tuning (data-tuning.js)
 js/audio.js         procedural WebAudio SFX + ambience drone
-js/state.js         campaign state, fresh game, save/load, derived hero stats
+js/state.js         campaign state, fresh game, save/load, derived hero stats, skill kits
+js/locations.js     discoverable locations and quests posted over time
 js/ui*.js           snow, fullscreen, topbar, hero cards, modals, settings, help
 js/hub*.js          title screen + village hub (roster, stagecoach, buildings, relief, upgrades)
 js/embark.js        expedition preparation (objective, party, provisions)
-js/scene-*.js       canvas layout, FX, DOM HUD, split interior/exterior parallax render passes and props
+js/scene-*.js       canvas layout, FX, DOM HUD, split interior/exterior parallax render passes and props, camp art
 js/expedition*.js   map generation, room/road traversal (including endless Ještěd Road), curios, loot, extraction/retreat, summary
 js/combat*.js       turn-based rank combat, actions, effects, status, stress, AI, turn flow
 js/init.js          boot — must load last
@@ -64,7 +66,9 @@ the data tables through imports/exports.
   is the running expedition, `UI` is transient screen state.
 - **Combat**: rank-based (1 = front), speed-ordered initiative, skills
   defined per class in `js/data-classes.js` (`from`/`to` ranks, accuracy,
-  crit, status effects) with shared tuning in `js/data-tuning.js`. Stress
+  crit, status effects) with shared tuning in `js/data-tuning.js`. Each
+  hero takes four of their class's five skills into combat (chosen on the
+  hero page in the Roster). Stress
   at 100 risks an affliction (or a virtue); HP 0 is Death's Door, not
   instant death — usually.
 
@@ -87,9 +91,14 @@ the key between origins via the browser devtools console
 
 - Mouse / touch for everything.
 - `F` — fullscreen toggle · `M` — expedition map · `Esc` — close / cancel.
-- In combat: `1`–`5` select a skill, `←`/`→` cycle targets,
+- In combat: `1`–`4` select a skill, `←`/`→` cycle targets,
   `Space`/`Enter` confirm.
-- Exploring: `←`/`→` walk to a door or signpost branch, `Space`/`Enter` or click curios/roadside finds directly on the canvas to interact.
+- Exploring: `↑`/`↓` highlight any door or signpost board and `Enter` goes there;
+  `←`/`→` walk to the first/last door or branch; `Space`/`Enter` or a click on the
+  canvas interacts with curios and roadside finds.
+- Accessibility: Settings has Text size (it scales every screen, including the
+  canvas nameplates) and Reduced motion; screen readers get the narration,
+  combat log and a description of the scene.
 - Tap/click during a walk or animation to hurry it along.
 
 ## Dev / testing flags

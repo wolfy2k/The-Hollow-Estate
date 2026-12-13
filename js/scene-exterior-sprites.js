@@ -71,94 +71,19 @@ function extSkyCache(w,h,band){
  _extSky=c; _extSkyKey=key; return c;
 }
 
-/* Seamless tiling Bohemian mountain range with a prominent, unmistakable Ještěd peak & tower. */
-function extMountainCache(h,band){
- const tileW=1680,key=tileW+'x'+h+'|'+band;
- if(_extMtn&&_extMtnKey===key)return _extMtn;
- const c=document.createElement('canvas'); c.width=tileW; c.height=h;
- const g=c.getContext('2d');
- const baseY=h,peakX=tileW*.66;
- const mtnY=x=>{
-  const ph=x/tileW*Math.PI*2;
-  const ridge=h*.17+Math.sin(ph+.2)*h*.08+Math.sin(ph*2+1.1)*h*.048+Math.sin(ph*5+.4)*h*.018+Math.sin(ph*11-.8)*h*.008;
-  const d=Math.min(Math.abs(x-peakX),tileW-Math.abs(x-peakX));
-  const u=d/255,cone=Math.exp(-Math.pow(u,1.65)*1.55)*h*.46;
-  const crag=(Math.sin(d*.052)*.012+Math.cos(d*.11)*.006)*h*Math.exp(-u*u*.9);
-  const shL=Math.exp(-Math.pow((x-(peakX-215))/105,2))*h*.11;
-  const shR=Math.exp(-Math.pow((x-(peakX+195))/95,2))*h*.09;
-  return Math.max(h*.25,baseY-ridge-cone-shL-shR-crag);
- };
- const summitY=mtnY(peakX);
- // distant pale mountain range behind the main Ještěd ridge
- g.beginPath(); g.moveTo(0,baseY);
- for(let x=0;x<=tileW;x+=12){
-  const ph=x/tileW*Math.PI*2;
-  const y=baseY-(h*.31+Math.sin(ph*2-.9)*h*.12+Math.sin(ph*3+2.0)*h*.055+Math.sin(ph*7+.5)*h*.015);
-  g.lineTo(x,y);
- }
- g.lineTo(tileW,baseY); g.closePath();
- g.fillStyle=band===0?'rgba(54,66,92,.54)':band===1?'rgba(26,56,80,.52)':'rgba(24,37,56,.62)';
- g.fill();
- // main Ještěd mountain mass
- g.beginPath(); g.moveTo(0,baseY);
- for(let x=0;x<=tileW;x+=5)g.lineTo(x,mtnY(x));
- g.lineTo(tileW,baseY); g.closePath();
- const mg=g.createLinearGradient(0,summitY,0,baseY);
+/* Mountain mass vertical gradient shared by the rolling ridge and Ještěd massif. */
+function extMtnGrad(g,y0,y1,band){
+ const mg=g.createLinearGradient(0,y0,0,y1);
  if(band===0){ mg.addColorStop(0,'#2f4463'); mg.addColorStop(.42,'#1b2e48'); mg.addColorStop(1,'#0c1626'); }
  else if(band===1){ mg.addColorStop(0,'#21425d'); mg.addColorStop(.45,'#122940'); mg.addColorStop(1,'#091525'); }
  else{ mg.addColorStop(0,'#1e2e44'); mg.addColorStop(.48,'#111e30'); mg.addColorStop(1,'#09111d'); }
- g.fillStyle=mg; g.fill();
- // painterly moonlit snowfields, rocky gullies & forested flank shadows
- g.save(); g.clip();
- // soft moonlit western snow slope with organic undulating edge
- const snG=g.createLinearGradient(peakX-240,summitY,peakX+10,baseY);
- snG.addColorStop(0,'rgba(220,238,255,.28)'); snG.addColorStop(.55,'rgba(182,212,244,.12)'); snG.addColorStop(1,'rgba(140,176,216,0)');
- g.fillStyle=snG;
- g.beginPath(); g.moveTo(peakX-2,summitY);
- for(let step=0;step<=10;step++){
-  const f=step/10,gy=summitY+(baseY-summitY)*f;
-  const gx=peakX-28*f-Math.sin(f*8.5)*18-f*f*34;
-  g.lineTo(gx,gy);
- }
- g.lineTo(peakX-320,baseY); g.closePath(); g.fill();
- // secondary craggy snow streaks tucked into gullies
- g.fillStyle='rgba(206,228,250,.15)';
- for(const [ox,wTop,wBot] of [[-125,18,62],[-58,12,42],[44,10,36]]){
-  g.beginPath();
-  g.moveTo(peakX+ox,mtnY(peakX+ox)+6);
-  g.quadraticCurveTo(peakX+ox-wTop,summitY+(baseY-summitY)*.48,peakX+ox-wBot,baseY);
-  g.lineTo(peakX+ox-wBot*.35,baseY);
-  g.quadraticCurveTo(peakX+ox+wTop*.4,summitY+(baseY-summitY)*.46,peakX+ox+8,mtnY(peakX+ox)+12);
-  g.closePath(); g.fill();
- }
- // deep eastern ridge shadow
- const shG=g.createLinearGradient(peakX,summitY,peakX+240,baseY);
- shG.addColorStop(0,'rgba(6,11,22,.38)'); shG.addColorStop(1,'rgba(6,11,22,.08)');
- g.fillStyle=shG;
- g.beginPath(); g.moveTo(peakX+2,summitY);
- for(let step=0;step<=8;step++){
-  const f=step/8;
-  g.lineTo(peakX+20*f+Math.sin(f*7.2)*14,summitY+(baseY-summitY)*f);
- }
- g.lineTo(peakX+310,baseY); g.closePath(); g.fill();
- // faint conifer texture along lower mountain flank
- g.fillStyle='rgba(8,15,28,.34)';
- for(let x=0;x<tileW;x+=28){
-  const hTree=14+extHash(x*.37)*22,my=mtnY(x);
-  if(my<baseY-42){
-   const ty=baseY-24-extHash(x*.73)*Math.min(54,(baseY-my)*.42);
-   g.beginPath(); g.moveTo(x,ty-hTree); g.lineTo(x-9,ty); g.lineTo(x+9,ty); g.closePath(); g.fill();
-  }
- }
- g.restore();
- // moonlit crisp left crest highlight
- g.strokeStyle='rgba(220,238,255,.32)'; g.lineWidth=1.5;
- g.beginPath();
- for(let x=peakX-290;x<=peakX;x+=6)x===peakX-290?g.moveTo(x,mtnY(x)):g.lineTo(x,mtnY(x));
- g.stroke();
- // iconic Ještěd hyperbolic hotel-transmitter seamlessly continuing the summit slope (zero overhang)
+ return mg;
+}
+
+/* Iconic Ještěd hyperbolic hotel-transmitter seamlessly continuing the summit slope. */
+function extJestedTower(g,peakX,peakY,h,band){
  const tw=Math.min(34,Math.max(15,h*.058)),th=Math.min(96,Math.max(42,h*.185));
- const baseL=mtnY(peakX-tw*1.08),baseR=mtnY(peakX+tw*1.08),ty=Math.max(baseL,baseR)+6;
+ const baseL=peakY(peakX-tw*1.08),baseR=peakY(peakX+tw*1.08),ty=Math.max(baseL,baseR)+6;
  const tGrad=g.createLinearGradient(peakX-tw,ty-th,peakX+tw,ty);
  tGrad.addColorStop(0,'#2e4664'); tGrad.addColorStop(.45,'#16263c'); tGrad.addColorStop(1,'#09111e');
  g.fillStyle=tGrad;
@@ -175,9 +100,9 @@ function extMountainCache(h,band){
  colG.addColorStop(1,'rgba(18,32,52,0)');
  g.fillStyle=colG;
  g.beginPath();
- g.moveTo(peakX-tw*1.45,mtnY(peakX-tw*1.45)+10);
- g.quadraticCurveTo(peakX,ty-3,peakX+tw*1.45,mtnY(peakX+tw*1.45)+10);
- g.quadraticCurveTo(peakX,ty+24,peakX-tw*1.45,mtnY(peakX-tw*1.45)+10);
+ g.moveTo(peakX-tw*1.45,peakY(peakX-tw*1.45)+10);
+ g.quadraticCurveTo(peakX,ty-3,peakX+tw*1.45,peakY(peakX+tw*1.45)+10);
+ g.quadraticCurveTo(peakX,ty+24,peakX-tw*1.45,peakY(peakX-tw*1.45)+10);
  g.closePath(); g.fill();
  // silver moonlight rim on left curve of the hyperboloid
  g.strokeStyle='rgba(220,238,255,.46)'; g.lineWidth=1.5;
@@ -190,13 +115,116 @@ function extMountainCache(h,band){
  g.fillRect(peakX-tw*.46,ty-th*.22,tw*.92,2.8);
  g.fillStyle='rgba(255,236,184,.74)';
  g.fillRect(peakX-tw*.30,ty-th*.36,tw*.60,2.0);
- // valley mist pooling at mountain base
- const mist=g.createLinearGradient(0,h*.62,0,h);
+ return ty-th*1.10;
+}
+
+/* Standalone unique Ještěd peak & tower sprite (drawn once, never tiled across wide screens). */
+function extJestedSprite(h,band){
+ const peakW=920,peakX=peakW/2,baseY=h;
+ const c=document.createElement('canvas'); c.width=peakW; c.height=h;
+ const g=c.getContext('2d');
+ const peakY=x=>{
+  const d=Math.abs(x-peakX),u=d/255;
+  const ped=Math.exp(-Math.pow(d/320,2))*h*.12;
+  const cone=Math.exp(-Math.pow(u,1.65)*1.55)*h*.46;
+  const crag=(Math.sin(d*.052)*.012+Math.cos(d*.11)*.006)*h*Math.exp(-u*u*.9);
+  const shL=Math.exp(-Math.pow((x-(peakX-215))/105,2))*h*.11;
+  const shR=Math.exp(-Math.pow((x-(peakX+195))/95,2))*h*.09;
+  const edge=d<340?1:Math.max(0,Math.cos((d-340)/(peakX-340)*Math.PI*.5));
+  return Math.max(h*.25,baseY-(ped+cone+shL+shR+crag)*edge);
+ };
+ const summitY=peakY(peakX);
+ g.beginPath(); g.moveTo(0,baseY);
+ for(let x=0;x<=peakW;x+=5)g.lineTo(x,peakY(x));
+ g.lineTo(peakW,baseY); g.closePath();
+ g.fillStyle=extMtnGrad(g,summitY,baseY,band); g.fill();
+ // painterly moonlit snowfields, rocky gullies & eastern flank shadow
+ g.save(); g.clip();
+ const snG=g.createLinearGradient(peakX-240,summitY,peakX+10,baseY);
+ snG.addColorStop(0,'rgba(220,238,255,.28)'); snG.addColorStop(.55,'rgba(182,212,244,.12)');
+ snG.addColorStop(1,'rgba(140,176,216,0)');
+ g.fillStyle=snG;
+ g.beginPath(); g.moveTo(peakX-2,summitY);
+ for(let step=0;step<=10;step++){
+  const f=step/10,gy=summitY+(baseY-summitY)*f;
+  g.lineTo(peakX-28*f-Math.sin(f*8.5)*18-f*f*34,gy);
+ }
+ g.lineTo(peakX-320,baseY); g.closePath(); g.fill();
+ g.fillStyle='rgba(206,228,250,.15)';
+ for(const [ox,wTop,wBot] of [[-125,18,62],[-58,12,42],[44,10,36]]){
+  g.beginPath();
+  g.moveTo(peakX+ox,peakY(peakX+ox)+6);
+  g.quadraticCurveTo(peakX+ox-wTop,summitY+(baseY-summitY)*.48,peakX+ox-wBot,baseY);
+  g.lineTo(peakX+ox-wBot*.35,baseY);
+  g.quadraticCurveTo(peakX+ox+wTop*.4,summitY+(baseY-summitY)*.46,peakX+ox+8,peakY(peakX+ox)+12);
+  g.closePath(); g.fill();
+ }
+ const shG=g.createLinearGradient(peakX,summitY,peakX+240,baseY);
+ shG.addColorStop(0,'rgba(6,11,22,.38)'); shG.addColorStop(1,'rgba(6,11,22,.08)');
+ g.fillStyle=shG;
+ g.beginPath(); g.moveTo(peakX+2,summitY);
+ for(let step=0;step<=8;step++){
+  const f=step/8;
+  g.lineTo(peakX+20*f+Math.sin(f*7.2)*14,summitY+(baseY-summitY)*f);
+ }
+ g.lineTo(peakX+310,baseY); g.closePath(); g.fill();
+ g.restore();
+ // moonlit crisp left crest highlight
+ g.strokeStyle='rgba(220,238,255,.32)'; g.lineWidth=1.5;
+ g.beginPath();
+ for(let x=peakX-290;x<=peakX;x+=6)x===peakX-290?g.moveTo(x,peakY(x)):g.lineTo(x,peakY(x));
+ g.stroke();
+ const tipY=extJestedTower(g,peakX,peakY,h,band);
+ return {canvas:c,peakW,peakX,tipY};
+}
+
+/* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique Ještěd sprite. */
+function extMountainCache(h,band){
+ const tileW=1680,key=tileW+'x'+h+'|'+band;
+ if(_extMtn&&_extMtnKey===key)return _extMtn;
+ const baseY=h;
+ // distant pale mountain range behind Ještěd
+ const far=document.createElement('canvas'); far.width=tileW; far.height=h;
+ const fg=far.getContext('2d');
+ fg.beginPath(); fg.moveTo(0,baseY);
+ for(let x=0;x<=tileW;x+=12){
+  const ph=x/tileW*Math.PI*2;
+  const y=baseY-(h*.31+Math.sin(ph*2-.9)*h*.12+Math.sin(ph*3+2.0)*h*.055+Math.sin(ph*7+.5)*h*.015);
+  fg.lineTo(x,y);
+ }
+ fg.lineTo(tileW,baseY); fg.closePath();
+ fg.fillStyle=band===0?'rgba(54,66,92,.54)':band===1?'rgba(26,56,80,.52)':'rgba(24,37,56,.62)';
+ fg.fill();
+ // closer dark Bohemian foothill ridge + valley mist (tiled in front of Ještěd's lower flanks)
+ const ridge=document.createElement('canvas'); ridge.width=tileW; ridge.height=h;
+ const rg=ridge.getContext('2d');
+ const ridgeY=x=>{
+  const ph=x/tileW*Math.PI*2;
+  const r=h*.17+Math.sin(ph+.2)*h*.08+Math.sin(ph*2+1.1)*h*.048
+   +Math.sin(ph*5+.4)*h*.018+Math.sin(ph*11-.8)*h*.008;
+  return Math.max(h*.25,baseY-r);
+ };
+ rg.beginPath(); rg.moveTo(0,baseY);
+ for(let x=0;x<=tileW;x+=5)rg.lineTo(x,ridgeY(x));
+ rg.lineTo(tileW,baseY); rg.closePath();
+ rg.fillStyle=extMtnGrad(rg,h*.42,baseY,band); rg.fill();
+ rg.save(); rg.clip();
+ rg.fillStyle='rgba(8,15,28,.34)';
+ for(let x=0;x<tileW;x+=28){
+  const hTree=14+extHash(x*.37)*22,my=ridgeY(x);
+  if(my<baseY-42){
+   const ty=baseY-24-extHash(x*.73)*Math.min(54,(baseY-my)*.42);
+   rg.beginPath(); rg.moveTo(x,ty-hTree); rg.lineTo(x-9,ty); rg.lineTo(x+9,ty); rg.closePath(); rg.fill();
+  }
+ }
+ rg.restore();
+ const mist=rg.createLinearGradient(0,h*.62,0,h);
  mist.addColorStop(0,'rgba(148,186,224,0)');
  mist.addColorStop(.68,`rgba(142,182,222,${band===2?.24:.20})`);
  mist.addColorStop(1,'rgba(14,24,40,.42)');
- g.fillStyle=mist; g.fillRect(0,h*.62,tileW,h*.38);
- const out={canvas:c,tileW,peakX,tipY:ty-th*1.10};
+ rg.fillStyle=mist; rg.fillRect(0,h*.62,tileW,h*.38);
+ const jp=extJestedSprite(h,band);
+ const out={far,ridge,tileW,jested:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
  _extMtn=out; _extMtnKey=key; return out;
 }
 
