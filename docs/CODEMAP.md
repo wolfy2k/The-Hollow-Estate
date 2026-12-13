@@ -84,9 +84,9 @@ Scene state, settings, image loading, tween/floater/shake/banner/narration/hint 
 Data/consts: IMG:28
 Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 tween:59 burst:63 motes:67 plateUnitAt:72 dockQuiet:77 floater:78 shake:111 flash:118 vignette:120 showBanner:123 narrate:129 hint:135 syncMid:141
 
-## js/scene-hud.js · 372 lines
+## js/scene-hud.js · 373 lines
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-Functions: renderExpedition:7(50) toggleMuteScene:57 toggleMap:58 retreatClick:59 confirmRetreat:64 cancelRetreat:65 updateHUD:66(52) curioOdds:118 renderActionBar:123(61) pips:184 skillCardMeta:191 skillDisabledReason:212 renderSkillBar:216 fxText:251 setPreview:267 targetPreview:269 renderPreview:278(45) cancelTargeting:323 renderMinimap:325(48)
+Functions: renderExpedition:7(50) toggleMuteScene:57 toggleMap:58 retreatClick:59 confirmRetreat:64 cancelRetreat:65 updateHUD:66(52) curioOdds:118 renderActionBar:123(62) pips:185 skillCardMeta:192 skillDisabledReason:213 renderSkillBar:217 fxText:252 setPreview:268 targetPreview:270 renderPreview:279(45) cancelTargeting:324 renderMinimap:326(48)
 
 ## js/scene-render.js · 243 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
@@ -140,10 +140,10 @@ Central weathered wooden crossroads signpost with adaptive forward boards
 Data/consts: EXT_SIGN_META:7
 Functions: extSignInfo:15 drawSignBoard:24(69) drawSignpost:93(65) drawExteriorObject:158(58) extPropKind:216 extSnowBase:225 extObjectLabel:244 extWheel:268 extPropCoach:284(57) extPropShrine:341(45) extPropWell:386(44) extPropShelter:430 extPropCairn:465
 
-## js/scene-exterior-camp.js · 278 lines
+## js/scene-exterior-camp.js · 282 lines
 Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
-Data/consts: CAMP_MOODS:227
-Functions: campTent:8 campFire:23 campCarriage:42 campPalisade:69 campWatchtower:84 campSleeper:95 extPropCamp:105 extCampPartyFire:116 campBench:137 campHeroPos:162 campLanternProp:173 campFireX:186 campSitBlend:191 extCampSignDressing:198 extCampAmount:215 campAurora:233 extCampAtmosphere:247
+Data/consts: CAMP_MOODS:231
+Functions: campTent:8 campFire:23 campCarriage:42 campPalisade:69 campWatchtower:84 campSleeper:95 extPropCamp:105 extCampPartyFire:116 campBench:138 campHeroPos:163 campLanternProp:174 campFireX:187 extCampFireX:192 campSitBlend:194 extCampSignDressing:202 extCampAmount:219 campAurora:237 extCampAtmosphere:251
 
 ## js/expedition-input.js · 101 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
@@ -158,10 +158,10 @@ Functions: genMap:7 startExpedition:35 serializeExp:59 deserializeExp:61 snapsho
 Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
 Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 isFightDepth:21 assignThreats:30 threatHpMul:37 campRecordArrival:39 campArrivalFx:49 campSummaryLine:56 campHudText:62 extAtCamp:69 campOnlyBlock:74 restAtCamp:79
 
-## js/expedition-exterior.js · 313 lines
+## js/expedition-exterior.js · 316 lines
 Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 Data/consts: EXT_ROAD_NAMES:7
-Functions: isExterior:13 exteriorTier:14 exteriorDepthBonus:15 pickExteriorType:25 expandCrossroadsOn:32 expandCrossroads:69 genExteriorMap:73 exteriorRoomTitle:83 exteriorRoomFlavor:91 extStepTorch:103 extPrepareDest:110 walkExteriorLeg:116 startRoadCurio:140 enterRoadAmbush:151 moveExteriorTo:158 resumeExteriorLeg:189 arriveExterior:203 extractAtMilestone:225 useFlare:238 renderExteriorMinimap:252(62)
+Functions: isExterior:13 exteriorTier:14 exteriorDepthBonus:15 pickExteriorType:25 expandCrossroadsOn:32 expandCrossroads:72 genExteriorMap:76 exteriorRoomTitle:86 exteriorRoomFlavor:94 extStepTorch:106 extPrepareDest:113 walkExteriorLeg:119 startRoadCurio:143 enterRoadAmbush:154 moveExteriorTo:161 resumeExteriorLeg:192 arriveExterior:206 extractAtMilestone:228 useFlare:241 renderExteriorMinimap:255(62)
 
 ## js/expedition-walk.js · 175 lines
 Expedition movement: provisions use, walking between rooms, corridor events.
@@ -196,9 +196,9 @@ Boot: clear stale view state and render the title screen. Must load last.
 
 ## css/base.css · 299 lines
 
-## css/expedition.css · 382 lines
+## css/expedition.css · 381 lines
 
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 7919 lines in 44 files.
+Total JS: 7927 lines in 44 files.

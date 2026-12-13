@@ -154,8 +154,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   }else{
    if(isExterior()&&room.type==='milestone'){
     const bg=exteriorDepthBonus(extStepsWalked()).gold;
-    h+=`<button class="ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="Heal and calm the party by the fire (once per camp)">${room.rested?'Rested':'Rest by the Fire'}</button>
-     <button class="primary ext-milestone-btn" data-act="extractAtMilestone">${PORTRAIT?'Ride Home':'Board the Carriage · Return to Village'} (Safe · +${bg}g)</button>`;
+    h+=`<button class="prov-btn ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="Heal and calm the party by the fire (once per camp)">${room.rested?'Rested':'Rest by the Fire'}<span class="sub">${room.rested?'already rested':'heal · calm · once'}</span></button>`;
    }
    if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
    if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
@@ -177,7 +176,9 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    const bg=exteriorDepthBonus(extStepsWalked()).gold;
    const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'foes here':atStart?'at village edge':atMs?'camp here':fl+' left · +'+bg+'g';
    const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Defeat the foes before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'The camp offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
-   h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${flTip}">Signal Flare<span class="sub">${flSub}</span></button>`;
+   // at a camp the carriage is the way home (a flare would be pointless there), kept apart from the camp-fire actions
+   if(atMs)h+=`<button class="prov-btn ext-milestone-btn" data-act="extractAtMilestone" title="Return to the village with all your spoils">${PORTRAIT?'Ride Home':'Board the Carriage'}<span class="sub">return to village · safe · +${bg}g</span></button>`;
+   else h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${flTip}">Signal Flare<span class="sub">${flSub}</span></button>`;
   }
  }
  bar.innerHTML=h; syncMid(); }

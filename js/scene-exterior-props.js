@@ -165,7 +165,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(roadObj){
   kind=extPropKind(roadObj.name); label=roadObj.name; active=true;
  }else if(room){
-  if(room.type==='milestone'){ kind='milestone'; label=PORTRAIT?'Carriage Home · Camp '+(room.camp||''):'Camp '+(room.camp||'')+' · Carriage Home (Safe Return)'; active=true; }
+  if(room.type==='milestone'){ kind='milestone'; label=PORTRAIT?'Carriage Home · Camp '+(room.camp||''):'Camp '+(room.camp||'')+(SHORT?' · Carriage Home':' · Carriage Home (Safe Return)'); active=true; }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared){
    kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
    label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':room.curio;
