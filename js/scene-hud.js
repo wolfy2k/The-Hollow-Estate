@@ -66,7 +66,10 @@ function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD()
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  const t=$('#hud-title'); if(!t)return;
- t.textContent=mission().n+(C?(C.roadAmbush?' — Roadside Ambush · Round '+Math.max(1,C.round):' — Round '+Math.max(1,C.round)):' — '+roomTitle(room));
+ const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
+ const locSub=C?(C.roadAmbush?' — Roadside Ambush · Round '+Math.max(1,C.round):' — Round '+Math.max(1,C.round))
+  :(legDest?' — En route · '+(legDest.roadName||roomTitle(legDest)):' — '+roomTitle(room));
+ t.textContent=(SHORT&&isExterior()?`${mission().n} · D${EXP.depth||0}`:mission().n)+locSub;
  $('#hud-obj').textContent=isExterior()
   ?`Depth ${EXP.depth||0} · Tier ${EXP.tier} · Milestone ${room.type==='milestone'?'HERE':Math.max(1,TUNE.exterior.milestoneForce-(EXP.sinceMilestone||0))+' steps'}`
   :objectiveText();
@@ -167,9 +170,13 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   h+=`<button class="prov-btn" data-act="useOil" ${full||noOil?'disabled':''} title="${full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'}">${oilTxt}<span class="sub">${noOil&&!full?'no oil left':EXP.prov.oil+' oil'}</span></button>
       <button class="prov-btn ${rested&&!noFood?'soft':''}" data-act="eatFood" ${noFood?'disabled':''} title="${noFood?'Needs 4 food':rested?'Everyone is rested — a meal would be wasted':'Heal a little and steady nerves'}">Eat · −4 food<span class="sub">${noFood?'need 4 food':rested?'party rested · '+EXP.prov.food+' food':EXP.prov.food+' food'}</span></button>`;
   if(isExterior()){
-   const fl=EXP.prov.flare||0,canFl=fl>0&&!EXP.roadLeg&&!(room.type==='battle'&&!room.cleared);
+   const fl=EXP.prov.flare||0,atStart=(EXP.depth||0)<=0,atMs=room.type==='milestone';
+   const onRoad=!!EXP.roadLeg,atAmbush=room.type==='battle'&&!room.cleared;
+   const canFl=fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush;
    const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
-   h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${fl<=0?'No Signal Flares left':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)'}">Signal Flare<span class="sub">${fl<=0?'no flare':fl+' left · +'+bg+'g'}</span></button>`;
+   const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'ambush here':atStart?'at village edge':atMs?'milestone here':fl+' left · +'+bg+'g';
+   const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Clear the ambush before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'Village Milestone offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
+   h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${flTip}">Signal Flare<span class="sub">${flSub}</span></button>`;
   }
  }
  bar.innerHTML=h; syncMid(); }

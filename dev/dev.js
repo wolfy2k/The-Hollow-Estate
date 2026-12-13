@@ -95,6 +95,9 @@
       const r = EXP.map.rooms[EXP.room];
       r.type = 'milestone'; r.cleared = true; r.roadName = 'Old Village Post-Road';
     }
+    if ((EXP.depth || 0) > 0 && !p.road) {
+      showBanner('THE JEŠTĚD ROAD', `Depth ${EXP.depth} · Tier ${EXP.tier} — push deeper, return via Milestone or Signal Flare.`, false, 2200);
+    }
     if (p.road === 'curio') {
       const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
       EXP.roadLeg = { from: EXP.room, to: nextId, branchIdx: 1, splitP: .52, eventKind: 'curio', curioName: EXT_CURIOS[0].n, resolved: false };
@@ -218,7 +221,11 @@
       return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
     });
     await step('exterior: signal flare extraction + depth bonus', async () => {
+      await toExterior({ depth: '0' });
+      const f0 = EXP.prov.flare; await useFlare();
+      if (EXP.over || EXP.prov.flare !== f0) return 'flare allowed at depth 0';
       await toExterior({ depth: '4' });
+      const curR = EXP.map.rooms[EXP.room]; curR.type = 'rest'; curR.cleared = true;
       const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
       await useFlare();
       const expected = found + exteriorDepthBonus(4).gold;

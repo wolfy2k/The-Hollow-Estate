@@ -22,8 +22,9 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 - [ ] Přidat vybraným třídám (`Frost Witch`, `Wolf Hunter`) schopnosti, které jsou **silnější ze stínu a mrazu**, aby mělo smysl nechávat je mimo Lucernu na hraně chladu.
 - [ ] Navrhnout **tepelná komba** napříč třídami (`Frost Witch`, `Plague Alchemist` / `Incendiary`, `Lantern Knight`, `Wolf Hunter`): např. *Prochladlý* nepřítel se při fyzickém zásahu tříští za bonusový kritický zásah, *Zahřátý* hrdina shazuje Stres a odolává omrzlinám.
 
-## 4. Napojení na průzkum panství
+## 4. Napojení na průzkum panství a exteriéru
 - [ ] Provázat současnou `EXP.torch` / olej (`oil`) v `js/expedition.js` s palivem a dosahem Lucerny mimo souboj (udržování tepla při průchodu chodbami zamrzlého panství).
+- [ ] Promítnout mechaniku Tepla/Mrazu a Putující Lucerny i do nekonečného exteriéru *The Ještěd Road* (`js/expedition-exterior.js`, `js/scene-exterior.js` — např. zrychlené prochladnutí v hlubších pásmech/vánici a zahřívání v přístřešcích *Hunter’s Lean-To*).
 
 ## Dotčené soubory (orientační přehled)
 - `js/data-classes.js` — úprava definic dovedností (bez `from` rank-locku, teplé/mrazivé efekty a komba)
@@ -33,4 +34,5 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 - `js/scene-passes.js` & `js/scene-figures.js` — odstranění rank diamantů, vykreslení světelného/teplého kuželu Lucerny
 - `js/scene-plates.js` — ukazatel Tepla / Mrazu a označení nositele Lucerny
 - `js/embark.js` — sestavení družiny podle sousedství kolem Lucerny
-- `js/expedition.js` — provázání paliva Lucerny a chladu při průzkumu
+- `js/expedition.js` & `js/expedition-exterior.js` — provázání paliva Lucerny a chladu při průzkumu panství i na cestě pod Ještědem
+- `js/scene-exterior.js` — vizuální světlo a teplo Lucerny v exteriéru (včetně odrazu ve zmrzlém potoce)

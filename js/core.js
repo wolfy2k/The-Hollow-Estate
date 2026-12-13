@@ -37,7 +37,9 @@ const ACTIONS={
  closePreview:()=>{ setPreview(''); updateHUD(); },
  mapMove:id=>{ toggleMap(); moveToRoom(id); },
  setSort:k=>{ UI.sort=k; render(); },
- pickMission:id=>{ UI.mission=id; SFX.click(); render(); },
+ pickMission:id=>{ UI.mission=id; const mm=MISSIONS.find(x=>x.id===id);
+  if(mm&&mm.mode!=='exterior'&&UI.prov&&UI.prov.flare)UI.prov.flare=0;
+  SFX.click(); render(); },
  backToVillage:()=>{ UI.screen='hub'; render(); window.scrollTo(0,0); }};
 /* Plain game functions a control may invoke by name (data-act="name"). Each file registers the ones it
    defines at its own bottom with registerFns({...}); anything not registered is ignored, so markup can

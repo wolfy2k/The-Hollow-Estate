@@ -28,8 +28,10 @@ function intentOf(u){
  if(has(sk=>(sk.to==='allE'||sk.to==='allA')&&sk.mult>0))return{label:'⚔ strikes all',short:'All',col:'#ffab9e',kind:'aoe'};
  if(has(sk=>sk.stress>=12))return{label:'↯ dread',short:'Dread',col:'#d8b8ff',kind:'stress'};
  if(has(sk=>sk.fx&&(sk.fx.bleed||sk.fx.blight))){
-  const s=chosen.fx&&chosen.fx.bleed&&!chosen.fx.blight?'Bleed':'Blight';
-  return{label:'☣ blight/bleed',short:s,col:'#9fe86a',kind:'dot'}; }
+  const isBleed=!!(chosen.fx&&chosen.fx.bleed&&!chosen.fx.blight);
+  return isBleed
+   ?{label:'● bleed',short:'Bleed',col:'#ff6a5c',kind:'bleed'}
+   :{label:'☣ blight',short:'Blight',col:'#9fe86a',kind:'blight'}; }
  if(has(sk=>sk.mult>=1.05))return{label:'⚔ heavy blow',short:'Heavy',col:'#ff8a7a',kind:'heavy'};
  if(has(sk=>sk.stress))return{label:'↯ unnerving',short:'Dread',col:'#d8b8ff',kind:'stress'};
  return{label:'⚔ attack',short:'Attack',col:'#ffab9e',kind:'attack'}; }

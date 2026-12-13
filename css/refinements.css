@@ -53,7 +53,8 @@ body.reduce-motion .res .pop{animation:none}
 /* first-run guide card: docked cleanly beneath #topbar so it never obscures combatants or floor badges */
 .guide{position:absolute;top:calc(var(--top-h,52px) + 10px);right:12px;left:auto;bottom:auto;transform:none;z-index:7;width:min(390px,calc(100% - 24px));
  display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;background:rgba(10,12,16,.94);border:1px solid var(--line);border-left:3px solid var(--gold);
- border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.72)}
+ border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.72);transition:opacity .25s}
+#banner.show ~ .guide{opacity:0;pointer-events:none}
 .guide[hidden]{display:none}
 #btn-retreat.locked{opacity:.5;border-style:dashed}
 /* phones: slim bar pinned below #topbar so it stays clear of sprites and dock */

@@ -259,8 +259,13 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  background:repeating-linear-gradient(45deg,#3b2e1a 0 4px,#251c0f 4px 8px)}
 .map-legend .sw.reach{border:2px solid #cdb27a;background:#2a2114;color:#f3e5c0;outline:2px dashed #ffd76a;outline-offset:2px}
 .map-legend .sw.here{width:19px;height:19px;border:3px solid #fff4d6;background:#f0c75a;color:#1a1206;box-shadow:0 0 0 2px #080706}
+.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.mission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.mission-grid{grid-template-columns:1fr}}
 .prov-grid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))}
-.prov{text-align:center}
+.prov{text-align:center;display:flex;flex-direction:column;align-items:center}
+.prov .prov-ctl{justify-content:center;margin-top:auto;padding-top:8px}
+.prov.prov-na{opacity:.52}
 .prov .cnt{font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
 .prov svg{width:34px;height:34px;stroke:var(--gold2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mission-card{cursor:pointer}.mission-card.picked{outline:2px solid var(--amber)}

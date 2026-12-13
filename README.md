@@ -2,7 +2,9 @@
 
 A gothic horror party RPG in the spirit of Darkest Dungeon, set in a cursed
 estate beneath Ještěd mountain: roster management, expeditions into a frozen
-manor, rank-based turn combat, stress, afflictions and permadeath.
+manor and out along the endless **Ještěd Road** (forward-only crossroads,
+signposts, roadside finds and ambushes, Village Milestones, and Signal Flares),
+rank-based turn combat, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No TypeScript, no framework, no bundler,
 no npm dependencies, no build step. The only external request is Google
@@ -35,8 +37,8 @@ js/state.js         campaign state, fresh game, save/load, derived hero stats
 js/ui*.js           snow, fullscreen, topbar, hero cards, modals, settings, help
 js/hub*.js          title screen + village hub (roster, stagecoach, buildings, relief, upgrades)
 js/embark.js        expedition preparation (objective, party, provisions)
-js/scene-*.js       canvas layout, FX, DOM HUD, and split canvas render passes
-js/expedition*.js   map generation, room traversal, curios, loot, retreat, summary
+js/scene-*.js       canvas layout, FX, DOM HUD, split interior/exterior parallax render passes and props
+js/expedition*.js   map generation, room/road traversal (including endless Ještěd Road), curios, loot, extraction/retreat, summary
 js/combat*.js       turn-based rank combat, actions, effects, status, stress, AI, turn flow
 js/init.js          boot — must load last
 assets/*.webp       backgrounds, hero/enemy sprites, village places, icon
@@ -87,7 +89,7 @@ the key between origins via the browser devtools console
 - `F` — fullscreen toggle · `M` — expedition map · `Esc` — close / cancel.
 - In combat: `1`–`5` select a skill, `←`/`→` cycle targets,
   `Space`/`Enter` confirm.
-- Exploring: `←`/`→` walk to a door that way, `Space`/`Enter` interact.
+- Exploring: `←`/`→` walk to a door or signpost branch, `Space`/`Enter` or click curios/roadside finds directly on the canvas to interact.
 - Tap/click during a walk or animation to hurry it along.
 
 ## Dev / testing flags
@@ -111,6 +113,6 @@ at 1×):
   needs nothing). It type-checks the JS through JSDoc/`tsc --noEmit` and
   verifies buttons, element ids and script wiring.
 - Dev harness (only loads with these URL params): `?seed=N` deterministic
-  randomness, `?fixture=combat|hub|embark|explore|summary` jumps straight
+  randomness, `?fixture=combat|hub|embark|explore|exterior|summary` jumps straight
   to a state, `?smoke=1` runs the scripted smoke test (see `CLAUDE.md`).
 - AI maintainers: start with `CLAUDE.md` and `docs/CODEMAP.md`.

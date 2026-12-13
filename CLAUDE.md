@@ -5,9 +5,9 @@ Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedura
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
 
 ## Token-cheap workflow (read this first)
-1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2.6k tokens) first: every file, function, and line number.
+1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~3.1k tokens) first: every file, function, and line number.
 2. Find a symbol: `npm run where -- <name>` (definition + callers). Then `Read <file> offset=<line> limit=<n>`.
-3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
+3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
 4. Verify with **`npm run check`** (type check + wiring check, ~5 s) and the **smoke test** (below). Do not hand-drive the browser for routine checks.
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
 6. Regenerate the map after structural edits: `npm run codemap`. One commit per logical change.
@@ -18,8 +18,8 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets). Must print `check: OK`. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md`. |
 | `npm run where -- name` | Definition + callers of a symbol. |
-| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 17/17`; details in `window.__smoke`. Covers boot, hub tabs, embark, expedition, fight, flee, retreat, victory, summary, save round-trip and corrupt save. |
-| Fixture URLs | `?dev=1&speed=4&seed=1&fixture=combat&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170` (also `hub[&tab=]`, `embark`, `explore`, `summary`). Jumps to a state in one navigation. See `dev/dev.js`. |
+| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 22/22`; details in `window.__smoke`. Covers boot, hub tabs, embark, interior expedition, fight, flee, retreat, victory, summary, save round-trip, corrupt save, and exterior road (signposts, roadside curio canvas clicks, 1-step minimap, Signal Flare, emergency retreat). |
+| Fixture URLs | `?dev=1&speed=4&seed=1&fixture=combat&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170` (also `hub[&tab=]`, `embark`, `explore`, `exterior[&depth=N][&milestone=1][&road=curio|ambush]`, `summary`). Jumps to a state in one navigation. See `dev/dev.js`. |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane caches scripts hard: add `?v=N` and `fetch(url,{cache:'reload'})`.
@@ -29,8 +29,8 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 (ES modules would break `file://`). `dev/dev.js` loads only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - `core.js` helpers + the delegated click/keyboard dispatcher. `data*.js` traits/items (`data.js`), classes (`data-classes.js`), enemies (`data-enemies.js`), missions/curios (`data-missions.js`), narration (`data-narration.js`), tuning constants (`data-tuning.js`). `state.js` save/load, hero model.
 - `ui*.js` snow, fullscreen, topbar, modals, settings, tutorial guide. `hub*.js` title + village tabs. `embark.js` party/provisions.
-- `scene*.js` layout `L`, scene state, tween/floater/banner fx, HUD/minimap, canvas passes (`scene-render`, `scene-passes`, `scene-bg`, `scene-bg-fx`, `scene-sprites`, `scene-figures`, `scene-plates`, `scene-doors`, `scene-props`).
-- `expedition*.js` map, rooms, curios, finish. `combat*.js` combat rules, turn flow, skills, effects.
+- `scene*.js` layout `L`, scene state, tween/floater/banner fx, HUD/minimap, canvas passes (`scene-render`, `scene-passes`, `scene-bg`, `scene-bg-fx`, `scene-sprites`, `scene-figures`, `scene-plates`, `scene-doors`, `scene-props`, plus the horizontal exterior parallax renderer & outdoor props in `scene-exterior-sprites`, `scene-exterior`, `scene-exterior-props`).
+- `expedition*.js` map, rooms, curios, finish, and endless *The Ještěd Road* exterior (`expedition-exterior.js`: forward-only crossroads, two-phase `roadLeg`, milestone/flare extraction, 1-step minimap). `combat*.js` combat rules, turn flow, skills, effects.
 - Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
 
@@ -53,5 +53,5 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 - **Add a fixture/smoke step**: `dev/dev.js`.
 
 ## Status
-Done: core bug pass, UI/UX + graphics pass, type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`17/17`), modular file splits (38 JS files, all <=350 lines), function decomposition (0 functions >60 lines), central `js/data-tuning.js`, entity-split `js/data*.js`.
-Remaining optional debt: wrap remaining >140-char lines in untouched DOM template files (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.
+Done: core bug pass, UI/UX + graphics overhaul (aligned combat spatial cues, enriched skill cards, legible nameplates/intents, grounded sprites/doors/curios, Hub/Embark/Summary polish, portrait-mobile layout), endless exterior mode (*The Ještěd Road* horizontal parallax renderer, signposts, roadside finds/ambushes, Village Milestones, Signal Flares), type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`22/22`), 42 JS files, central `js/data-tuning.js`, entity-split `js/data*.js`.
+Remaining optional debt: split oversized exterior/HUD files (>350 lines) and functions >60 lines, wrap remaining >140-char lines (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.

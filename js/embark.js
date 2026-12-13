@@ -44,7 +44,7 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
   <div class="row"><h2 class="screen-title">${extMode?'Expedition — The Ještěd Road':'Expedition — The Frozen Manor'}</h2><span class="spacer"></span>
   <button class="ghost" data-act="backToVillage">Back to Village</button></div>
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">1 · Choose the Objective</h3>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(215px,1fr))">
+  <div class="grid mission-grid">
   ${MISSIONS.map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,isExt=mm.mode==='exterior';
    return `<div class="panel mission-card ${isExt?'exterior-card':''} ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
    <h3>${mm.n}${isExt?' <span class="ext-badge">EXTERIOR</span>':''}</h3><p class="small">${mm.d}</p>
@@ -72,14 +72,14 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
   <div class="row" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">3 · Provisions</h3>
    <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
    ${provWarnings(m).length?`<span class="small" style="color:#ffd76a">⚠ ${provWarnings(m).join(' · ')}</span>`:''}</div>
-  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max||24;
-   return `<div class="panel prov${k==='flare'?' prov-flare':''}">
+  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max||24,extOnly=k==='flare'&&!extMode;
+   return `<div class="panel prov${k==='flare'?' prov-flare':''}${extOnly?' prov-na':''}">
    <svg viewBox="0 0 24 24"><path d="${p.p}"/></svg>
    <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
-   <p class="small">${p.price} gold each${p.max?` · max ${p.max}`:''}</p>
-   <div class="row" style="justify-content:center;margin-top:6px">
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1" ${cnt<=0?'disabled':''}>−</button><span class="cnt">${cnt}</span>
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1" ${cnt>=cap?'disabled':''}>+</button></div></div>`;}).join('')}</div>
+   <p class="small">${extOnly?'<span style="color:#7fd4c9">The Ještěd Road only</span>':`${p.price} gold each${p.max?` · max ${p.max}`:''}`}</p>
+   <div class="row prov-ctl">
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1" ${cnt<=0||extOnly?'disabled':''}>−</button><span class="cnt">${cnt}</span>
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1" ${cnt>=cap||extOnly?'disabled':''}>+</button></div></div>`;}).join('')}</div>
   <div class="panel embark-bar">
    ${strained.length||short?`<div class="eb-warn">
     ${strained.length?`<p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — resolve will be tested early. The tavern and abbey exist for a reason.</p>`:''}
@@ -98,6 +98,8 @@ function toggleParty(id){ const i=UI.party.indexOf(id);
  SFX.click(); render(); }
 function moveParty(i,dir){ const j=i+dir; if(j<0||j>=UI.party.length)return;
  [UI.party[i],UI.party[j]]=[UI.party[j],UI.party[i]]; SFX.click(); render(); }
-function adjProv(k,d){ const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
+function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
+ if(k==='flare'&&(!m||m.mode!=='exterior'))return;
+ const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({adjProv, applySuggestedProv, embarkAgain, gotoEmbark, moveParty, toggleParty});

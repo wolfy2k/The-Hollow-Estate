@@ -42,7 +42,7 @@ function expandCrossroadsOn(map,roomId,sinceMilestone){
  const msSlot=wantMilestone?RI(0,count-1):-1;
  const usedNames=new Set([cur.roadName||'']);
  const usedTypes=new Set();
- let newSince=sinceMilestone;
+ let newSince=sinceMilestone,unchartedUsed=false;
  for(let i=0;i<count;i++){
   const id=map.rooms.length;
   const isMs=i===msSlot;
@@ -52,7 +52,8 @@ function expandCrossroadsOn(map,roomId,sinceMilestone){
   for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);
   usedNames.add(roadName);
   const bIdx=branches[i];
-  const uncharted=!isMs&&nextDepth>=1&&Math.random()<T.unchartedChance;
+  const uncharted=!isMs&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance;
+  if(uncharted)unchartedUsed=true;
   const room={
    id,x:nextDepth,y:(cur.y||0)+(bIdx-1)*.95,type,
    depth:nextDepth,roadName,uncharted,expanded:false,branchIdx:bIdx,parent:roomId,
@@ -108,14 +109,22 @@ function extStepTorch(){
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  updateHUD();
 }
-/* Perspective walk along the snowbound road with stride locked to 3D extZ travel. */
-async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,fadeOutEnd){
+/* Pre-expand destination crossroads once committed to arriving so its signpost scrolls in cleanly. */
+function extPrepareDest(nextId){
+ const to=EXP&&EXP.map&&EXP.map.rooms&&EXP.map.rooms[nextId];
+ if(!to||to.expanded)return;
+ const nextSince=to.type==='milestone'?0:(EXP.sinceMilestone||0)+1;
+ EXP.sinceMilestone=expandCrossroadsOn(EXP.map,nextId,nextSince);
+}
+/* Horizontal Kingdom-style road walk: stride locked 1:1 to camX with seamless world-space landmark scrolling. */
+async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,opts={}){
  const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff,pOff0=s.partyOff||0;
- const span=Math.max(.1,toP-fromP),zSpan=6.2*span,groundDist=1120*span;
+ const span=Math.max(.1,toP-fromP),zSpan=6.2*span,groundDist=Math.round(Math.max(VW*1.38,1660)*span);
  const last={v:Math.floor(ph0/Math.PI)};
- const ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
- s.walking=1; s.facing=1;
- s.transit={from:fromId,to:toId,dir:1,dist:1120,p:fromP,travelled:0,cam0,door0};
+ if(opts.enterRoom)extPrepareDest(toId);
+ s.walking=1; s.facing=1; s.corridorA=0; s.bgDip=0;
+ s.transit={from:fromId,to:toId,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
+  leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
  await tween(dur*(reducedMotion()?.55:1),(e,p)=>{
   const gP=fromP+span*e;
   const travelled=groundDist*e;
@@ -125,16 +134,11 @@ async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,fadeOutEnd){
   s.walkPhase=ph0+travelled/26;
   s.camX=cam0+travelled;
   s.extCurve=curveDir*Math.sin(Math.PI*clamp(gP,0,1));
-  if(s.transit){ s.transit.p=gP; s.transit.travelled=1120*gP; }
-  const fadeIn=fromP<.05?ss((gP-.04)/.22):1;
-  const fadeOut=fadeOutEnd?ss((1-gP-.04)/.22):1;
-  s.corridorA=Math.min(fadeIn,fadeOut);
-  s.bgDip=.18*Math.max(Math.sin(Math.PI*clamp((gP-.04)/.22,0,1))*(fromP<.05?1:0),
-                       fadeOutEnd?Math.sin(Math.PI*clamp((1-gP-.04)/.22,0,1)):0);
+  if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
   stepTick(s,last);
  });
- s.walking=0; s.bgDip=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
- if(fadeOutEnd){ s.corridorA=0; s.extCurve=0; }
+ s.walking=0; s.bgDip=0; s.corridorA=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
+ if(opts.enterRoom)s.extCurve=0;
 }
 /* Start a roadside curio encounter mid-leg. */
 function startRoadCurio(leg){
@@ -176,7 +180,7 @@ async function moveExteriorTo(nextId){
  }
  extStepTorch();
  if(!eventKind){
-  await walkExteriorLeg(0,1,dir,T.walkDur,EXP.room,nextId,true);
+  await walkExteriorLeg(0,1,dir,T.walkDur,EXP.room,nextId,{enterRoom:true});
   await arriveExterior(nextId);
   return;
  }
@@ -184,7 +188,8 @@ async function moveExteriorTo(nextId){
  EXP.roadLeg={from:EXP.room,to:nextId,branchIdx:to.branchIdx!=null?to.branchIdx:1,
   splitP,eventKind,curioName:curioName||undefined,resolved:false};
  save();
- await walkExteriorLeg(0,splitP,dir,T.walkDur*splitP,EXP.room,nextId,false);
+ await walkExteriorLeg(0,splitP,dir,T.walkDur*splitP,EXP.room,nextId,
+  eventKind==='curio'?{enterRoadObj:curioName}:{});
  s.transit=null; s.corridorA=0; s.bgDip=0; s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.busy=false;
  if(eventKind==='curio')startRoadCurio(EXP.roadLeg);
  else enterRoadAmbush(EXP.roadLeg);
@@ -193,11 +198,13 @@ async function moveExteriorTo(nextId){
 async function resumeExteriorLeg(){
  const s=scene(),leg=EXP.roadLeg;
  if(!leg||!EXP||EXP.over||s.ended)return;
+ const leaving=leg.eventKind==='curio'?(leg.curioName||null):null;
  leg.resolved=true; s.extRoadObj=null; s.curioChoice=false; s.busy=true;
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);
  hint('Continuing toward the crossroads… tap to hurry'); save(); updateHUD();
- await walkExteriorLeg(fromP,1,dir,TUNE.exterior.walkDur*rem,leg.from,leg.to,true);
+ await walkExteriorLeg(fromP,1,dir,TUNE.exterior.walkDur*rem,leg.from,leg.to,
+  {leaveRoadObj:leaving,enterRoom:true});
  const dest=leg.to; EXP.roadLeg=null;
  await arriveExterior(dest);
 }
@@ -209,8 +216,10 @@ async function arriveExterior(nextId){
  EXP.depth=to.depth!=null?to.depth:(EXP.depth||0)+1;
  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
  EXP.tier=exteriorTier(EXP.depth);
- EXP.sinceMilestone=to.type==='milestone'?0:(EXP.sinceMilestone||0)+1;
- expandCrossroads(nextId);
+ if(!to.expanded){
+  EXP.sinceMilestone=to.type==='milestone'?0:(EXP.sinceMilestone||0)+1;
+  expandCrossroads(nextId);
+ }
  s.transit=null; s.corridorA=0; s.bgDip=0; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
  s.zoomT=1; s.focusXT=VW/2; s.busy=false;
@@ -241,12 +250,12 @@ async function extractAtMilestone(){
  await gsleep(750);
  finishExpedition(true);
 }
-/* Safe extraction from any quiet crossroads using a Signal Flare provision. */
+/* Safe extraction from any quiet crossroads at depth >= 1 using a Signal Flare provision. */
 async function useFlare(){
  const s=scene();
  if(!isExterior()||s.busy||EXP.combat||EXP.roadLeg||EXP.over||s.ended||s.curioChoice)return;
  const room=EXP.map.rooms[EXP.room];
- if(!room||(room.type==='battle'&&!room.cleared))return;
+ if(!room||(room.type==='battle'&&!room.cleared)||room.type==='milestone'||(EXP.depth||0)<=0)return;
  if(!(EXP.prov.flare>0))return;
  EXP.prov.flare--; EXP.extractedBy='flare'; s.busy=true; s.flareT=1.35;
  SFX.sparkle(); SFX.bell(); updateHUD();
@@ -279,25 +288,33 @@ function renderExteriorMinimap(mm,s){
  const edge=(p1,p2,attrs)=>{
   lines+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke-linecap="round" ${attrs}/>`;
  };
+ const leg=EXP.roadLeg,onRoad=!!(leg&&!leg.resolved);
  for(let i=1;i<shownTrail.length;i++)edge(pos[shownTrail[i-1].id],pos[shownTrail[i].id],'stroke="#8a7a56" stroke-width="4.5"');
  kids.forEach(r=>{
+  const activeLeg=onRoad&&leg.to===r.id;
   edge(curPos,pos[r.id],'stroke="#080706" stroke-width="11"');
-  edge(curPos,pos[r.id],'stroke="#e8c36a" stroke-width="6"');
+  edge(curPos,pos[r.id],activeLeg?'stroke="#ffae5c" stroke-width="6" stroke-dasharray="8 6"'
+   :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
  const typeName={entrance:'Village Edge',battle:'Ambush',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Village Milestone',empty:'Road'};
  const allShown=shownTrail.concat(kids);
  const btns=allShown.map(r=>{
-  const [x,y]=pos[r.id],here=r.id===EXP.room,reach=adj.includes(r.id);
+  const [x,y]=pos[r.id],here=r.id===EXP.room,reach=!onRoad&&adj.includes(r.id);
+  const activeDest=onRoad&&leg.to===r.id;
   const unk=!!r.uncharted&&!r.visited;
   const icon=unk?'?':r.type==='milestone'||r.type==='entrance'?'⌂':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':'·';
   const cls=[here?'here':r.visited?'visited':'scouted',r.cleared&&r.visited&&!here?'cleared':'',
    reach?'reachable':'',r.type==='milestone'?'ms-node':'',unk?'uncharted-node':''].join(' ');
   const lbl=unk?'Uncharted track':(r.roadName||typeName[r.type]||'Crossroads');
+  const tag=here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${onRoad?'EN ROUTE':'DEPTH '+(EXP.depth||0)}</span>`:'';
   return `<button class="room-btn ${cls}" style="left:${x/W*100}%;top:${y/H*100}%"
-   aria-label="${here?'Current crossroads':reach?'March to':'Visited'}: ${esc(lbl)}"
-   ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited&&!here?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">DEPTH ${EXP.depth||0}</span>`:''}</button>`;
+   aria-label="${here?'Current crossroads':activeDest?'Destination en route':reach?'March to':'Visited'}: ${esc(lbl)}"
+   ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited&&!here?'<span class="room-check">✓</span>':''}${tag}</button>`;
  }).join('');
- mm.innerHTML=`<h3>The Ještěd Road · Depth ${EXP.depth||0}</h3><p class="small map-intro">Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.</p>
+ const intro=onRoad
+  ?'Stopped mid-road — finish this encounter to reach the next crossroads.'
+  :'Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.';
+ mm.innerHTML=`<h3>The Ještěd Road · Depth ${EXP.depth||0}</h3><p class="small map-intro">${intro}</p>
   <div class="map-wrap" style="position:relative;width:100%;aspect-ratio:${W}/${H};margin:8px 0 22px">
    <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%">${lines}</svg>${btns}</div>
   <div class="map-legend">

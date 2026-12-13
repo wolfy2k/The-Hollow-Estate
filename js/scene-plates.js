@@ -90,8 +90,8 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  return H+3+SH;
 }
 /* the intent chip's own glyph per kind (⚔ attack, ⚔+ heavy, ⚔⚔ all, ↯ dread,
-   ☣ blight/bleed, ⇤ moving); label colours come from intentOf */
-const INTENT_GLYPH={attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'↯',dot:'☣',move:'⇤'};
+   ● bleed, ☣ blight, ⇤ moving); label colours come from intentOf */
+const INTENT_GLYPH={attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'↯',bleed:'●',blight:'☣',dot:'☣',move:'⇤'};
 /* The enemy's intent for the plate. Outside the anim phase this may call
    intentOf (it rolls the next skill once and keeps it — exactly what the
    telegraph always did), memoised so it is not recomputed every frame.

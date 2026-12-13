@@ -38,13 +38,26 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
 function exploreProps(ctx,t,dt,s){
  if(isExterior()){
   if(s.transit){
-   const roomA=1-clamp(s.corridorA||0,0,1);
+   const tr=s.transit,trav=tr.travelled||0,rem=(tr.dist||0)-trav;
    s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
-   if(roomA>.01){
-    const roomId=s.transit.p<.5?s.transit.from:s.transit.to;
-    const off=transitOff(s);
-    drawSignpost(ctx,t,roomId,off,false,roomA);
-    drawExteriorObject(ctx,t,roomId,off,false,roomA);
+   // departing landmark scrolls cleanly off-screen to the left at exact 1.0x road speed
+   const depOff=(tr.door0||0)-trav;
+   if(depOff>-VW-240){
+    if(tr.leaveRoadObj){
+     drawExteriorObject(ctx,t,tr.from,depOff,false,1,tr.leaveRoadObj);
+    }else if(tr.from!=null){
+     drawSignpost(ctx,t,tr.from,depOff,false,1);
+     drawExteriorObject(ctx,t,tr.from,depOff,false,1);
+    }
+   }
+   // approaching roadside find or destination crossroads scrolls cleanly in from the right
+   if(rem<VW+240){
+    if(tr.enterRoadObj){
+     drawExteriorObject(ctx,t,tr.from,rem,false,1,tr.enterRoadObj);
+    }else if(tr.enterRoom&&tr.to!=null){
+     drawSignpost(ctx,t,tr.to,rem,false,1);
+     drawExteriorObject(ctx,t,tr.to,rem,false,1);
+    }
    }
   }else if(s.extRoadObj){
    s.doors=[]; s.doorRec=1;
@@ -134,7 +147,7 @@ function exploreLantern(ctx,t,s){
  const fp=partyPos(0),rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1);
  const sway=rmL?0:s.walking?Math.sin(s.walkPhase-.7):Math.sin(t*.8+.5);
  const bobL=rmL?0:s.walking?Math.sin(s.walkPhase*2-.7)*1.2:Math.sin(t*1.15)*2.2;
- const lx=fp.x+s.facing*(PORTRAIT?34:52)+sway*(s.walking?2:2.2),
+ const lx=fp.x+(PORTRAIT?-36:s.facing*52)+sway*(s.walking?2:2.2),
        ly=fp.y-L.sprite*.48+bobL;
  const haloR=62+26*torchL,haloA=.36*(.16+.84*torchL);
  const lg=ctx.createRadialGradient(lx,ly,4,lx,ly,haloR);
@@ -170,8 +183,8 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat;
    ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
   const d=front?13.5:11.5;
-  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(-d/2-1.5,-d/2-1.5,d+3,d+3);
-  ctx.fillStyle=front?`rgba(${col},.96)`:'rgba(10,14,20,.9)';
+  ctx.fillStyle='rgba(4,7,12,.86)';ctx.fillRect(-d/2-2.2,-d/2-2.2,d+4.4,d+4.4);
+  ctx.fillStyle=front?`rgba(${col},.96)`:'rgba(10,14,20,.94)';
   ctx.fillRect(-d/2,-d/2,d,d);
   ctx.strokeStyle=`rgba(${col},${front?1:.78})`;ctx.lineWidth=1.5;ctx.strokeRect(-d/2,-d/2,d,d);
   ctx.restore();
