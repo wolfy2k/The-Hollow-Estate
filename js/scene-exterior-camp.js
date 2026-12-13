@@ -92,3 +92,40 @@ function extCampSignDressing(ctx,t,postX,topY,camp){
  ctx.fillText(String(camp||''),px+14,py+15);
  ctx.restore();
 }
+/** How "at camp" the scene is (0..1) and the world-space x offset of the camp prop, incl. the walk in/out of a camp. */
+function extCampAmount(s){
+ if(!EXP||!EXP.map||EXP.combat)return {amt:0,off:0};
+ const at=id=>{ const r=EXP.map.rooms[id]; return !!(r&&r.type==='milestone'); };
+ const tr=s.transit;
+ if(!tr)return at(EXP.room)&&!EXP.roadLeg?{amt:1,off:s.doorOff||0}:{amt:0,off:0};
+ const trav=tr.travelled||0,p=clamp(trav/Math.max(1,tr.dist||1),0,1);
+ if(tr.enterRoom&&at(tr.to))return {amt:p*p*(3-2*p),off:(tr.dist||0)-trav};
+ if(!tr.leaveRoadObj&&at(tr.from))return {amt:1-p*p*(3-2*p),off:(tr.door0||0)-trav};
+ return {amt:0,off:0};
+}
+/** Camp mood over the whole background: golden-hour wash, firelit snow clearing, rising embers.
+    Replaces the cold blue moonlit look of a plain crossroads while the party is at (or walking into) a camp. */
+function extCampAtmosphere(ctx,t,s){
+ const {amt,off}=extCampAmount(s); if(amt<=.01)return;
+ const k=clamp(L.sprite/272,.52,1.08),gy=PORTRAIT?EFLOOR+42:FLOOR;
+ const fx=(PORTRAIT?VW*.78:VW*.87)+off-128*k,rm=reducedMotion();
+ const fl=rm?1:.9+.1*Math.sin(t*7.4)+.05*Math.sin(t*12.1);
+ ctx.save();
+ const wash=ctx.createLinearGradient(0,L.stageTop,0,gy);                 // dusk-amber grade, strongest at the horizon
+ wash.addColorStop(0,`rgba(92,36,30,${.36*amt})`); wash.addColorStop(.7,`rgba(190,92,30,${.34*amt})`); wash.addColorStop(1,`rgba(240,140,50,${.26*amt})`);
+ ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ ctx.globalCompositeOperation='screen';
+ ctx.save(); ctx.translate(fx,gy+4); ctx.scale(1,.2);                     // firelit trampled-snow clearing
+ const cl=ctx.createRadialGradient(0,0,10,0,0,330*k);
+ cl.addColorStop(0,`rgba(255,196,110,${.7*amt*fl})`); cl.addColorStop(.5,`rgba(255,140,60,${.22*amt})`); cl.addColorStop(1,'rgba(255,120,40,0)');
+ ctx.fillStyle=cl; ctx.beginPath(); ctx.arc(0,0,330*k,0,6.283); ctx.fill(); ctx.restore();
+ const sky=ctx.createRadialGradient(fx,gy-70*k,10,fx,gy-70*k,360*k);     // warm bloom lifting off the fire into the trees
+ sky.addColorStop(0,`rgba(255,160,80,${.42*amt*fl})`); sky.addColorStop(1,'rgba(255,120,50,0)');
+ ctx.fillStyle=sky; ctx.fillRect(fx-380*k,gy-440*k,760*k,470*k);
+ if(!rm)for(let i=0;i<18;i++){                                             // embers: pure function of time, no allocation
+  const ph=(t*.28+extHash(i*5.3))%1,ex=fx+(extHash(i*3.1)-.5)*84*k+Math.sin(t*1.6+i*2)*16*ph*k;
+  ctx.fillStyle=`rgba(255,${150+extHash(i)*70|0},70,${(1-ph)*.9*amt})`;
+  ctx.beginPath(); ctx.arc(ex,gy-34*k-ph*230*k,(1.1+extHash(i*7.7)*1.5)*(1-ph*.5),0,6.283); ctx.fill();
+ }
+ ctx.restore();
+}

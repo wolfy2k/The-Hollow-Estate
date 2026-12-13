@@ -100,9 +100,9 @@ Functions: drawExplore:6 exploreProps:38(62) exploreParty:100(46) exploreLantern
 Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 Functions: extHash:11 extSkyCache:16(59) extMountainCache:75(129) extRidgeTile:204(49) extPineCache:253(72) extBirchCache:325(48) extRoadWallCache:373(57) extBoughSprite:430
 
-## js/scene-exterior.js · 567 lines
+## js/scene-exterior.js · 569 lines
 Kingdom Two Crowns-inspired horizontal winter side-scroller for
-Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:51(74) extDrawMountains:125 extDrawRidgesAndShafts:156 extDrawMidForest:180(52) extDrawRoadside:232 extDrawRoad:261(97) extDrawFrozenStream:358(106) drawExteriorBG:464 drawExteriorForeground:487(66) extDrawFlare:553
+Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:52(74) extDrawMountains:126 extDrawRidgesAndShafts:157 extDrawMidForest:181(52) extDrawRoadside:233 extDrawRoad:262(97) extDrawFrozenStream:359(106) drawExteriorBG:465 drawExteriorForeground:489(66) extDrawFlare:555
 
 ## js/scene-bg.js · 262 lines
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
@@ -140,9 +140,9 @@ Central weathered wooden crossroads signpost with adaptive forward boards
 Data/consts: EXT_SIGN_META:7
 Functions: extSignInfo:15 drawSignBoard:22(69) drawSignpost:91(65) drawExteriorObject:156(58) extPropKind:214 extSnowBase:223 extObjectLabel:242 extWheel:266 extPropCoach:282(57) extPropShrine:339(45) extPropWell:384(44) extPropShelter:428 extPropCairn:463
 
-## js/scene-exterior-camp.js · 95 lines
+## js/scene-exterior-camp.js · 132 lines
 Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
-Functions: campTent:8 campFire:23 campCarriage:42 extPropCamp:69 extCampSignDressing:79
+Functions: campTent:8 campFire:23 campCarriage:42 extPropCamp:69 extCampSignDressing:79 extCampAmount:96 extCampAtmosphere:108
 
 ## js/expedition-input.js · 101 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
@@ -200,4 +200,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 7687 lines in 44 files.
+Total JS: 7726 lines in 44 files.
