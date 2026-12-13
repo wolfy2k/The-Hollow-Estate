@@ -113,6 +113,14 @@ camp signposts and then become enterable from the village. Quests of a location 
 - `QUEST_SCHEDULE`, `G.quests` state, embark shows only revealed quests, village notice board + "new" marker.
 - Boss gate change as described above.
 
+#### Destinations UI (after Phase 4, owner feedback: one mixed objective list made no sense)
+- **Embark** is destination-first: `1 · Choose the Destination` (cards from `destGridHTML`: The Ještěd Road, each discovered location with posted quests,
+  and a veiled "? ? ?" rumour card for the next undiscovered one), then step 2 depends on it: road = `Where to Start` (camp picker + road rules),
+  location = `Choose the Quest` (only that location's posted quests). Heroes and provisions are steps 3 and 4. `selectDest`/`pickDest`/`curDest`/`destOf` in `js/embark.js`.
+- **Village** estate tab: "Beyond the Village" shows the same cards; tapping one (`embarkTo`) opens embark with that destination chosen (manor card shows NEW quest count).
+  Replaces the old "⛺ The Ještěd Road" and "Places Beyond the Village" text panels. Location art comes from `LOCATIONS[].art` (manor: `title.webp`).
+- Smoke helper `embarkOffer()` lists what embark offers (quests per location card, then `exterior`). Checked at desktop, 900x460 and 390x800.
+
 #### Phase 4 as built
 - **Data**: `QUEST_SCHEDULE` in `js/data-missions.js` (`start` x2: short, gather; `timed`: medium, long; `boss`). Numbers in `TUNE.quests` (`initial:2`, `perReveal:2`, `bossManorDone:3`).
 - **State**: `G.quests={revealed,sinceReveal,manorDone,seen}` (`dev/types.d.ts`; `defaultQuests` in `js/locations.js` drops unknown ids; `normalizeSave` posts the initial two for a save whose manor is already discovered and sets `bossUnlocked` from "boss posted").

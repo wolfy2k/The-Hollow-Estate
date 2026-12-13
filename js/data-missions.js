@@ -20,9 +20,9 @@ const MISSIONS=[
 /** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
 const LOCATIONS=[
- {id:'manor',n:'The Frozen Manor',tune:'manorCamp',missions:['short','gather','medium','long','boss'],
+ {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','boss'],
   rumour:'Rumours of a manor beyond the road…',
-  d:'The estate house the village once served. Expeditions into its rooms start from the village.',
+  d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines a frozen chimney smokes: a manor, its gate ajar. The village coach can take you there.'}];
 /** Manor quest reveal order. `start` = visible the moment the manor is discovered (count: TUNE.quests.initial);
     `timed` = one posted every TUNE.quests.perReveal finished expeditions, in this order; `boss` = opens once every other

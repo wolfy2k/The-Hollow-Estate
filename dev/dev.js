@@ -140,6 +140,12 @@
     return !(EXP && EXP.combat);
   }
 
+  /** Embark offer as one list: the quests of each listed location (shown via its destination card), then 'exterior' for the road card. */
+  function embarkOffer() {
+    const dests = $$('[data-act="pickDest"]').map(b => b.dataset.a1), q = [];
+    dests.filter(d => d !== 'road').forEach(d => { pickDest(d); q.push(...$$('[data-act="pickMission"]').map(b => b.dataset.a1)); });
+    return [...q, ...(dests.includes('road') ? ['exterior'] : [])].join();
+  }
   async function smoke() {
     /** @type {[string, boolean, string][]} */ const R = [];
     const step = async (name, fn) => {
@@ -161,7 +167,9 @@
       gotoEmbark(); await sleep(60);
       const other = $$('[data-act="pickMission"]').find(b => b.dataset.a1 !== UI.mission);
       if (!other) return 'no second mission button'; const want = other.dataset.a1; other.click();
-      return UI.mission === want || 'ACTIONS entry not dispatched (pickMission)'; });
+      if (UI.mission !== want) return 'ACTIONS entry not dispatched (pickMission)';
+      $('[data-act="pickDest"][data-a1="road"]').click(); if (UI.mission !== 'exterior' || !$('.start-picker')) return 'road destination not picked';
+      $('[data-act="pickDest"][data-a1="manor"]').click(); return (curDest() === 'manor' && UI.mission !== 'exterior') || 'manor destination not picked'; });
     await step('hero detail modal opens', () => { heroDetail(G.roster[0].id); const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]'); closeModal(); return ok || 'no modal'; });
     await step('embark screen', async () => { await toEmbark(); return (UI.screen === 'embark' && UI.party.length > 0) || 'screen=' + UI.screen; });
     await step('start expedition -> first room', async () => { await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen; });
@@ -318,9 +326,10 @@
     });
     await step('locations: new game hides the manor in embark; village shows a rumour', async () => {
       await toHub({}); if (G.locations.manor !== 'hidden') return 'manor not hidden: ' + JSON.stringify(G.locations);
-      if (!/Rumours of a manor/.test($('#app').innerHTML)) return 'no rumour on the estate tab';
-      gotoEmbark(); await sleep(60);
-      const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join();
+      if (!/Rumours of a manor/.test($('#app').innerHTML) || !$('.dest-unknown')) return 'no rumour card on the estate tab';
+      const road = $('[data-act="embarkTo"][data-a1="road"]'); if (!road || $('[data-act="embarkTo"][data-a1="manor"]')) return 'village destinations wrong';
+      road.click(); await sleep(40); if (UI.screen !== 'embark') return 'village road card did not open embark';
+      const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids; });
     await step('locations: camp 3 shows a board, tapping discovers the manor, embark lists its missions', async () => {
       await toExterior({ camp: '3' }); await sleep(250); const s = scene(), room = EXP.map.rooms[EXP.room];
@@ -331,7 +340,7 @@
       await sleep(250); if (s.doors.some(x => String(x.id) === 'loc:manor') || s.doors.length !== n - 1) return 'board still drawn';
       if (JSON.parse(localStorage.getItem(SAVE_KEY)).locations.manor !== 'discovered') return 'not saved';
       finishExpedition(true); await sleep(200); UI.screen = 'hub'; gotoEmbark(); await sleep(60);
-      const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join();
+      const ids = embarkOffer();
       return (ids === 'short,gather,exterior' && G.quests.revealed.join() === 'short,gather') || 'embark lists ' + ids + ' / ' + G.quests.revealed; });
     await step('quests: discovery posts exactly 2; the board marks them NEW until embark is viewed', async () => {
       await toHub({ manor: 1 }); hubTab('estate'); const h = () => $('#app').innerHTML;
@@ -345,7 +354,7 @@
       questExpeditionDone(false); if (rev() !== 'short,gather') return 'revealed after 1: ' + rev();
       questExpeditionDone(false); if (rev() !== 'short,gather,medium') return 'after 2: ' + rev();
       gotoEmbark(); await sleep(40);
-      const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join(); if (ids !== 'short,gather,medium,exterior') return 'embark lists ' + ids;
+      const ids = embarkOffer(); if (ids !== 'short,gather,medium,exterior') return 'embark lists ' + ids;
       questExpeditionDone(false); questExpeditionDone(false); if (rev() !== 'short,gather,medium,long') return 'after 4: ' + rev();
       if (G.bossUnlocked || G.quests.manorDone !== 0) return 'boss open without manor missions';
       questExpeditionDone(true); questExpeditionDone(true); if (G.bossUnlocked) return 'boss open at 2 manor missions';

@@ -124,18 +124,10 @@ function hubEstate(){
     <button data-act="gotoEmbark">Expeditions, For Old Times’ Sake</button>
     <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
    </div></div>`:''}
-  <div class="panel path-panel" style="margin-bottom:14px;text-align:center"><h3 class="cz" style="color:var(--gold2)">⛺ The Ještěd Road</h3>
-   <p style="margin-top:6px">Furthest camp reached: <b class="gold">${G.path&&G.path.best||0}</b></p>
-   <p class="small">${G.path&&G.path.best?'Every camp you reach is remembered.':'No camp reached yet — the first lies '+TUNE.exterior.campInterval+' crossroads up the road.'}</p></div>
-  ${locationsPanelHTML()}
+  <div class="panel dest-panel"><h3 class="cz" style="color:var(--gold2);text-align:center">Beyond the Village</h3>
+   ${destGridHTML('village')}</div>
   ${noticeBoardHTML()}
   ${marchChecklist()}`; }
-/** Village estate panel: discovered locations, and a spoiler-free rumour for the next undiscovered one. */
-function locationsPanelHTML(){
- const found=LOCATIONS.filter(l=>locationDiscovered(l.id)),next=nextUndiscovered();
- return `<div class="panel loc-panel" style="margin-bottom:14px;text-align:center"><h3 class="cz" style="color:var(--gold2)">❄ Places Beyond the Village</h3>
-  ${found.map(l=>`<p style="margin-top:6px"><b class="gold">${l.n}</b> <span class="small">· discovered — ${l.d}</span></p>`).join('')}
-  ${next?`<p class="small loc-rumour" style="margin-top:6px">${next.rumour} <span class="small">Reach further camps to learn more.</span></p>`:''}</div>`; }
 /** Village estate panel: manor quests posted so far (new ones marked), plus a spoiler-free line about the notices to come. */
 function noticeBoardHTML(){
  if(!locationDiscovered('manor'))return '';

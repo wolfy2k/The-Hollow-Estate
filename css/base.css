@@ -269,18 +269,40 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .prov .cnt{font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
 .prov svg{width:34px;height:34px;stroke:var(--gold2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mission-card{cursor:pointer}.mission-card.picked{outline:2px solid var(--amber)}
-.mission-card.exterior-card{border-color:rgba(127,212,201,.38);background:linear-gradient(180deg,rgba(18,32,44,.9),rgba(10,14,20,.94))}
-.mission-card.exterior-card.picked{border-color:#7fd4c9;outline-color:#7fd4c9;box-shadow:0 0 0 1px #7fd4c9,0 0 22px rgba(127,212,201,.28),0 10px 30px rgba(0,0,0,.5)}
-.start-picker{margin-top:12px;border-color:rgba(127,212,201,.38)}.start-picker .sp-label{font-family:Cinzel,serif;color:var(--gold2);font-size:var(--fs-h3,16px)}
-.sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.sp-step{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.start-picker{margin-top:0;border-color:rgba(127,212,201,.38)}
+.sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sp-step{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 .sp-cur{min-width:92px;text-align:center;color:#fff}.sp-note{margin-top:8px}
 @media(max-width:560px){.sp-row button.primary,.sp-row>button{flex:1 1 100%}.sp-step{margin-left:0;width:100%;justify-content:space-between}}
+/* destinations: the road, discovered places and a veiled rumour (embark step 1, village estate tab) */
+.dest-panel{margin-bottom:14px}.dest-panel .dest-grid{margin-top:10px}
+.dest-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.dest-card{position:relative;cursor:pointer;min-height:156px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden;isolation:isolate}
+.dest-card .dest-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;z-index:-2;opacity:.85;transition:opacity .2s}
+.dest-card:has(.dest-art)::before{content:'';position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(180deg,rgba(8,10,14,.05) 0%,rgba(8,10,14,.55) 34%,rgba(8,10,14,.93) 62%,rgba(8,10,14,.97) 100%)}
+.dest-card:hover .dest-art{opacity:1}
+.dest-card h3{color:#fff;text-shadow:0 2px 6px #000}.dest-card .small{text-shadow:0 1px 4px #000}
+.dest-card .dest-stats{margin-top:2px}
+.dest-card:hover{border-color:var(--line-strong)}
+.dest-card.picked{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold),0 0 20px rgba(232,163,61,.28),0 10px 30px rgba(0,0,0,.5)}
+.dest-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.dest-tag{position:absolute;top:10px;right:10px;padding:1px 7px;border-radius:3px;font-size:10px;letter-spacing:.12em;font-weight:700;
+ color:#f6e6c4;background:rgba(10,12,18,.72);border:1px solid var(--line-strong)}
+.dest-go{align-self:flex-end;margin-top:4px;font-family:Cinzel,serif;font-size:13px;color:var(--gold2)}
+.dest-card.dest-road{border-color:rgba(127,212,201,.42);
+ background:radial-gradient(ellipse 60% 40% at 72% 18%,rgba(214,240,255,.22),transparent 70%),
+  linear-gradient(170deg,transparent 52%,rgba(226,240,252,.10) 53%,rgba(226,240,252,.04) 70%,transparent 71%),
+  linear-gradient(180deg,#1c3446 0%,#12202d 45%,#0a0f16 100%)}
+.dest-card.dest-road .dest-tag{color:#dff6ff;border-color:rgba(127,212,201,.55);background:rgba(18,40,48,.8)}
+.dest-card.dest-road.picked{border-color:#7fd4c9;box-shadow:0 0 0 1px #7fd4c9,0 0 22px rgba(127,212,201,.28),0 10px 30px rgba(0,0,0,.5)}
+.dest-card.dest-unknown{cursor:default;border-style:dashed;border-color:var(--line);background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px),#0b0d12}
+.dest-card.dest-unknown h3{color:#8b8f99;letter-spacing:.3em}.dest-card.dest-unknown .small{color:#9aa0aa}
+.dest-card.dest-unknown .dest-tag{color:#9aa0aa;border-color:var(--line)}
 .notice-board{margin-bottom:14px}
 .notice-board .nb-row{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:7px 2px;border-bottom:1px solid var(--line)}
 .notice-board .nb-row:last-of-type{border-bottom:none}
 .notice-board .nb-row .small{flex:1 1 220px}
 .nb-new{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;letter-spacing:.1em;color:#1a1208;background:var(--gold2);font-weight:700}
-.ext-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;font-size:10px;letter-spacing:.1em;vertical-align:2px;color:#dff6ff;background:rgba(127,212,201,.18);border:1px solid rgba(127,212,201,.48)}
 .prov.prov-flare{border-color:rgba(240,150,90,.35)}
 .prov.prov-flare svg{stroke:#ff9e6d}
 .party-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}

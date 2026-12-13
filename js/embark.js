@@ -15,19 +15,72 @@ function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refresh
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&questRevealed('boss'))UI.mission='boss';
  ensureMission(); render(); }
+/* ---- destinations: the Endless Path (always) plus every discovered location ---- */
+/** Destination of a mission: a location id, or 'road' for the Endless Path. */
+function destOf(m){ const l=missionLocation(m); return l?l.id:'road'; }
+function curDest(){ return destOf(MISSIONS.find(x=>x.id===UI.mission)); }
+/** Destinations offered now, in order: the road, then discovered locations with at least one posted quest. */
+function destinations(){ return ['road',...LOCATIONS.filter(l=>locationDiscovered(l.id)&&destMissions(l.id).length).map(l=>l.id)]; }
+/** Missions offered at a destination (road = the Endless Path itself). */
+function destMissions(dest){ return availableMissions().filter(m=>destOf(m)===dest); }
+/** Select a destination without rendering: the road picks the Endless Path; a location keeps its quest,
+    else the open boss fight, else its first posted quest. */
+function selectDest(dest){
+ if(curDest()===dest)return;
+ const ms=destMissions(dest); if(!ms.length)return;
+ const m=ms.find(x=>x.id==='boss'&&G.bossUnlocked&&!G.campaignWon)||ms.find(x=>x.id!=='boss')||ms[0];
+ UI.mission=m.id; if(m.mode!=='exterior'&&UI.prov&&UI.prov.flare)UI.prov.flare=0;
+}
+function pickDest(dest){ selectDest(dest); SFX.click(); render(); }
+/** Village: open the embark screen with this destination already chosen. */
+function embarkTo(dest){ gotoEmbark(); selectDest(dest); render(); }
+/** Card facts of a destination: name, tag, art, blurb and a stats line. */
+function destInfo(dest,where){
+ if(dest==='road')return {n:'The Ještěd Road',tag:'ENDLESS',cls:'dest-road',art:'',
+  d:'A winter road beneath Ještěd, forward only. Danger grows with every camp.',
+  stats:`⛺ Furthest camp reached: <b class="gold">${pathBest()}</b> · a camp every ${TUNE.exterior.campInterval} crossroads`};
+ const l=locationById(dest),ms=destMissions(dest),fresh=where==='village'?unseenQuests().filter(id=>ms.some(m=>m.id===id)):[];
+ return {n:l.n,tag:'DISCOVERED',cls:'dest-loc',art:l.art,d:l.d,
+  stats:`📜 ${ms.length} quest${ms.length===1?'':'s'} posted${fresh.length?` <span class="nb-new">${fresh.length} NEW</span>`:''}`};
+}
+/** One destination card. where = 'embark' (select it) or 'village' (go to embark with it). */
+function destCardHTML(dest,where){ const i=destInfo(dest,where),emb=where==='embark',sel=emb&&curDest()===dest;
+ return `<div class="panel dest-card ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
+  data-act="${emb?'pickDest':'embarkTo'}" data-a1="${dest}" aria-label="${emb?'Choose':'Embark to'} ${i.n}">
+  ${i.art?`<img class="dest-art" src="assets/${i.art}.webp" alt="">`:''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p>
+  ${emb?'':'<span class="dest-go">Embark →</span>'}</div>`; }
+/** Veiled card for the next undiscovered location: a rumour, no name, no spoilers. */
+function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
+ return `<div class="panel dest-card dest-unknown" aria-disabled="true"><span class="dest-tag">UNKNOWN</span><h3>? ? ?</h3>
+  <p class="small">${l.rumour}</p><p class="dest-stats small">Reach further camps on the road to learn more.</p></div>`; }
+/** The destination row (embark step 1, village estate tab). */
+function destGridHTML(where){ return `<div class="grid dest-grid">${destinations().map(d=>destCardHTML(d,where)).join('')}${destRumourHTML()}</div>`; }
+/** Embark step 2 for a location: its posted quests (a locked boss shows as such). */
+function questGridHTML(dest){
+ return `<div class="grid mission-grid">${destMissions(dest).map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
+  return `<div class="panel mission-card ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
+  <h3>${mm.n}</h3><p class="small">${mm.d}</p>
+  <p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
+  <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>
+  ${locked?'<p class="red small">Locked.</p>':''}
+  ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>`; }
+/** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
+function roadStepHTML(){ const T=TUNE.exterior;
+ return `${startPickerHTML()}<p class="small" style="margin-top:6px">Depth bonus <span class="gold">+${T.depthBonusGold}g per step walked</span> ·
+  oil, food and rest only work at camps — pack for the stretch.</p>`; }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
 /** The camp the Endless Path run starts from: the picker's choice (default best), clamped to 0..best. */
 function startCampChoice(){ return clamp(UI.startCamp==null?pathBest():UI.startCamp,0,pathBest()); }
 function pickStart(n){ UI.startCamp=clamp(+n||0,0,pathBest()); SFX.click(); render(); }
 function stepStart(d){ pickStart(startCampChoice()+(+d||0)); }
-/** "Start from" picker of the Endless Path card: Continue from best (primary), Scratch, or any lower camp via the stepper. */
+/** "Where to Start" picker of the road (embark step 2): Continue from best (primary), Scratch, or any lower camp via the stepper. */
 function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.exterior;
- if(best<=0)return `<div class="panel start-picker"><span class="sp-label">Start from</span>
+ if(best<=0)return `<div class="panel start-picker">
   <p class="small">The road begins at the village edge. Reach a camp and it becomes a place to continue from.</p></div>`;
  const sel=n=>cur===n?'primary':'ghost';
  const where=cur>0?`Camp ${cur} · depth ${cur*T.campInterval}`:'the village edge · depth 0';
- return `<div class="panel start-picker"><span class="sp-label">Start from</span><div class="row sp-row">
+ return `<div class="panel start-picker"><div class="row sp-row">
   <button class="${sel(best)} sp-continue" data-act="pickStart" data-a1="${best}" aria-pressed="${cur===best}">Continue from Camp ${best}</button>
   <button class="${sel(0)}" data-act="pickStart" data-a1="0" aria-pressed="${cur===0}">Scratch · village edge</button>
   ${best>=2?`<span class="sp-step"><button class="ghost" data-act="stepStart" data-a1="-1" aria-label="Start from an earlier camp" ${cur<=0?'disabled':''}>◀</button>
@@ -61,24 +114,13 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
  const strained=UI.party.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
  const extMode=m.mode==='exterior';
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content">
-  <div class="row"><h2 class="screen-title">${extMode?'Expedition — The Ještěd Road':'Expedition — The Frozen Manor'}</h2><span class="spacer"></span>
+  <div class="row"><h2 class="screen-title">Expedition — ${destInfo(curDest(),'embark').n}</h2><span class="spacer"></span>
   <button class="ghost" data-act="backToVillage">Back to Village</button></div>
-  <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">1 · Choose the Objective</h3>
-  <div class="grid mission-grid">
-  ${availableMissions().map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,isExt=mm.mode==='exterior';
-   return `<div class="panel mission-card ${isExt?'exterior-card':''} ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
-   <h3>${mm.n}${isExt?' <span class="ext-badge">EXTERIOR</span>':''}</h3><p class="small">${mm.d}</p>
-   ${isExt
-    ?`<p style="margin-top:8px"><span class="gold">Depth bonus +${TUNE.exterior.depthBonusGold}g/step</span> · <span class="small">endless road</span></p>
-      <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">grows without end</span> · scales with depth</p>
-      <p style="margin-top:4px"><span class="gold">⛺ Best camp: ${G.path&&G.path.best||0}</span> <span class="small">· a camp every ${TUNE.exterior.campInterval} crossroads</span></p>
-      <p class="small" style="margin-top:2px">Oil, food and rest only work at camps — pack for the stretch.</p>`
-    :`<p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
-      <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>`}
-   ${locked?'<p class="red small">Locked.</p>':''}
-   ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>
-  ${extMode?startPickerHTML():''}
-  <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>
+  <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">1 · Choose the Destination</h3>
+  ${destGridHTML('embark')}
+  <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · ${extMode?'Where to Start':'Choose the Quest'}</h3>
+  ${extMode?roadStepHTML():questGridHTML(curDest())}
+  <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">3 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>
   <div class="party-slots">${[3,2,1,0].map(i=>{const h=heroById(UI.party[i]),fit=h?rankFit(h,i+1):null;
    return `<div class="panel slot ${h?'filled':''} ${i===0?'front-slot':''}"><span class="rank-label">RANK ${i+1}${i===0?' · FRONT ⚔':i===3?' · BACK':''}</span>
    ${h?`<button class="slot-main" data-act="toggleParty" data-a1="${h.id}" aria-label="Remove ${esc(h.name)} from rank ${i+1}">${portraitHTML(h.cls)}<b style="color:#fff">${esc(h.name)}</b>
@@ -92,7 +134,7 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
   ${free.map(h=>heroCard(h,{cls:'compact',act:'toggleParty',arg:h.id,label:'Add '+h.name+' to the party'})).join('')
     ||`<p class="panel">${avail.length?'Everyone who can march is already in the party.':'No heroes available — recruit at the stagecoach, or wait for resting heroes.'}</p>`}</div>
   ${G.roster.some(h=>h.resting)?`<p class="small" style="margin-top:8px">Resting (unavailable): ${G.roster.filter(h=>h.resting).map(h=>esc(h.name)).join(', ')}</p>`:''}
-  <div class="row" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">3 · Provisions</h3>
+  <div class="row" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Provisions</h3>
    <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
    ${provWarnings(m).length?`<span class="small" style="color:#ffd76a">⚠ ${provWarnings(m).join(' · ')}</span>`:''}</div>
   <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max||24,extOnly=k==='flare'&&!extMode;
@@ -125,4 +167,4 @@ function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
  if(k==='flare'&&(!m||m.mode!=='exterior'))return;
  const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, embarkAgain, gotoEmbark, moveParty, pickStart, stepStart, toggleParty});
+registerFns({adjProv, applySuggestedProv, embarkAgain, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart, toggleParty});

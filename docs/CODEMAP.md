@@ -61,9 +61,9 @@ Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 a
 Modals, settings, tutorial guide card, help.
 Functions: modal:10 closeModal:28 confirmModal:32 narratorModal:37 showSettings:40 setSetting:63 setTutSetting:64 setMutedSetting:67 tut:72 guide:83 guidePump:86 hideGuide:90 guideReset:92 showHelp:93
 
-## js/hub.js · 150 lines
+## js/hub.js · 142 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
-Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(52) resetCampaign:101 marchChecklist:104 hubEstate:117 locationsPanelHTML:134 noticeBoardHTML:140
+Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(52) resetCampaign:101 marchChecklist:104 hubEstate:117 noticeBoardHTML:132
 
 ## js/hub-roster.js · 82 lines
 Village roster and stagecoach tabs, hero detail and upgrades of a hero.
@@ -74,9 +74,9 @@ Village buildings: upgrades, rest and treatment, graveyard.
 Data/consts: UPGRADES:6
 Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 relief:51 treatAffliction:56 treatQuirk:59 hubGraveyard:63
 
-## js/embark.js · 129 lines
+## js/embark.js · 171 lines
 Expedition preparation screen: objective, party of four, provisions.
-Functions: lastPartyValid:7 gotoEmbark:10 pathBest:19 startCampChoice:21 pickStart:22 stepStart:23 startPickerHTML:25 embarkAgain:37 suggestedProv:38 applySuggestedProv:43 provWarnings:47 provCost:53 rankFit:55 renderEmbark:58(60) toggleParty:118 moveParty:122 adjProv:124
+Functions: lastPartyValid:7 gotoEmbark:10 destOf:20 curDest:21 destinations:23 destMissions:25 selectDest:28 pickDest:34 embarkTo:36 destInfo:38 destCardHTML:47 destRumourHTML:53 destGridHTML:57 questGridHTML:59 roadStepHTML:68 pathBest:72 startCampChoice:74 pickStart:75 stepStart:76 startPickerHTML:78 embarkAgain:90 suggestedProv:91 applySuggestedProv:96 provWarnings:100 provCost:106 rankFit:108 renderEmbark:111(49) toggleParty:160 moveParty:164 adjProv:166
 
 ## js/scene-layout.js · 203 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
@@ -198,11 +198,11 @@ Functions: executeSkill:6 skillTarget:38(41) skillApproach:79 skillSupport:103 s
 ## js/init.js · 13 lines
 Boot: clear stale view state and render the title screen. Must load last.
 
-## css/base.css · 308 lines
+## css/base.css · 330 lines
 
 ## css/expedition.css · 383 lines
 
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 8123 lines in 45 files.
+Total JS: 8157 lines in 45 files.
