@@ -501,7 +501,8 @@ function drawExteriorForeground(ctx,t,dt){
  ctx.save(); ctx.translate(VW+6-sway,topY+4); ctx.scale(-1,1);
  ctx.drawImage(bough,0,0,bough.width*bs,bough.height*bs); ctx.restore();
  // fast horizontal organic foreground pine trunk silhouettes (1.38x camX) while marching
- if(walkA>.02){
+ // only while the world really scrolls (a road leg, or the portrait curio approach), not when just the heroes walk up to a curio
+ if(walkA>.02&&(s.transit||s.approachCam)){
   const fScroll=camX*1.38,period=PORTRAIT?740:960;
   const k0=Math.floor((fScroll-140)/period),k1=Math.ceil((fScroll+VW+140)/period);
   for(let k=k0;k<=k1;k++){
