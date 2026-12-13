@@ -101,7 +101,7 @@ function exteriorRoomFlavor(r){
 /* Torch drain & winter cold tick once per exterior road segment. */
 function extStepTorch(){
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
- if(EXP.torch<45)tut('torch','The lantern is fading. Darkness makes horrors crueller — and loot richer. Burn Oil from the action bar (or in combat, free once per turn) to push the light back up.');
+ if(EXP.torch<45)tut('torch','The lantern is fading. Darkness makes horrors crueller — and loot richer. On the road, oil only burns at a camp — reach the next one to relight the lantern.');
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  updateHUD();
 }

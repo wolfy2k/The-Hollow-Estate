@@ -51,7 +51,8 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
    ${isExt
     ?`<p style="margin-top:8px"><span class="gold">Depth bonus +${TUNE.exterior.depthBonusGold}g/step</span> · <span class="small">endless road</span></p>
       <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">Tier 1 → 3</span> · scales with depth</p>
-      <p style="margin-top:4px"><span class="gold">⛺ Best camp: ${G.path&&G.path.best||0}</span> <span class="small">· a camp every ${TUNE.exterior.campInterval} crossroads</span></p>`
+      <p style="margin-top:4px"><span class="gold">⛺ Best camp: ${G.path&&G.path.best||0}</span> <span class="small">· a camp every ${TUNE.exterior.campInterval} crossroads</span></p>
+      <p class="small" style="margin-top:2px">Oil, food and rest only work at camps — pack for the stretch.</p>`
     :`<p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
       <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>`}
    ${locked?'<p class="red small">Locked — complete 3 expeditions first.</p>':''}
