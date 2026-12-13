@@ -92,9 +92,9 @@ Functions: renderExpedition:7(50) toggleMuteScene:57 toggleMap:58 retreatClick:5
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 Functions: startLoop:7 toVirtual:16 drawScene:21(55) sceneEase:76 sceneBlur:97 sceneJolt:107 sceneTimers:117 sceneCamera:125(55) sceneLantern:180 sceneOverlays:210 sceneGrade:236
 
-## js/scene-passes.js · 282 lines
+## js/scene-passes.js · 283 lines
 Canvas exploration, combat and particle/floater render passes.
-Functions: drawExplore:6 exploreProps:40(62) exploreParty:102(49) exploreLantern:151 drawCombat:178 drawEffects:211 fxProjectiles:239 fxFloaters:257
+Functions: drawExplore:6 exploreProps:40(62) exploreParty:102(46) exploreLantern:148 drawCombat:179 drawEffects:212 fxProjectiles:240 fxFloaters:258
 
 ## js/scene-exterior-sprites.js · 444 lines
 Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
@@ -140,10 +140,10 @@ Central weathered wooden crossroads signpost with adaptive forward boards
 Data/consts: EXT_SIGN_META:7
 Functions: extSignInfo:15 drawSignBoard:22(69) drawSignpost:91(65) drawExteriorObject:156(58) extPropKind:214 extSnowBase:223 extObjectLabel:242 extWheel:266 extPropCoach:282(57) extPropShrine:339(45) extPropWell:384(44) extPropShelter:428 extPropCairn:463
 
-## js/scene-exterior-camp.js · 236 lines
+## js/scene-exterior-camp.js · 278 lines
 Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
-Data/consts: CAMP_MOODS:185
-Functions: campTent:8 campFire:23 campCarriage:42 campPalisade:69 campWatchtower:84 campSleeper:95 extPropCamp:105 extCampPartyFire:116 campLog:134 campFireX:144 campSitBlend:149 extCampSignDressing:156 extCampAmount:173 campAurora:191 extCampAtmosphere:205
+Data/consts: CAMP_MOODS:227
+Functions: campTent:8 campFire:23 campCarriage:42 campPalisade:69 campWatchtower:84 campSleeper:95 extPropCamp:105 extCampPartyFire:116 campBench:137 campHeroPos:162 campLanternProp:173 campFireX:186 campSitBlend:191 extCampSignDressing:198 extCampAmount:215 campAurora:233 extCampAtmosphere:247
 
 ## js/expedition-input.js · 101 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
@@ -201,4 +201,4 @@ Boot: clear stale view state and render the title screen. Must load last.
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 7858 lines in 44 files.
+Total JS: 7901 lines in 44 files.

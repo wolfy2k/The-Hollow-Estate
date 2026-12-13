@@ -119,6 +119,8 @@ function extCampPartyFire(ctx,t,s){
  const k=clamp(L.sprite/272,.52,1.08),fx=campFireX(),gy=partyPos(0).y+16*k;
  ctx.save(); ctx.globalAlpha=amt;
  ctx.fillStyle='rgba(3,6,12,.5)'; ctx.beginPath(); ctx.ellipse(fx,gy+2,46*k,8*k,0,0,6.283); ctx.fill();
+ campBench(ctx,fx+62*k,fx+176*k,gy-2*k,18*k,1);
+ campLanternProp(ctx,t,fx+138*k,gy-1*k,k,clamp((s.campSit||0)*1.4,0,1));
  campFire(ctx,t,fx,gy,1.25*k);
  ctx.strokeStyle='#161b24'; ctx.lineWidth=3*k; ctx.lineCap='round';          // tripod and pot
  ctx.beginPath(); ctx.moveTo(fx-30*k,gy); ctx.lineTo(fx,gy-84*k); ctx.lineTo(fx+30*k,gy); ctx.moveTo(fx,gy-84*k); ctx.lineTo(fx,gy-68*k); ctx.stroke();
@@ -130,14 +132,54 @@ function extCampPartyFire(ctx,t,s){
  }
  ctx.restore();
 }
-/** Wooden log a hero sits on; (x,y) = feet line, sh = drawn sprite height. */
-function campLog(ctx,x,y,sh,alpha){
+/** One long felled log the whole party sits on: round cut ends with growth rings, bark furrows, a knot and a snow cap.
+    x0..x1 = left/right extent, top = y of its upper edge, h = trunk diameter. */
+function campBench(ctx,x0,x1,top,h,alpha){
  ctx.save(); ctx.globalAlpha*=alpha;
- const w=sh*.21,h=sh*.15,top=y-4-sh*.17-2;
- ctx.fillStyle='#4a3220'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.8;
- ctx.beginPath(); ctx.roundRect(x-w,top,w*2,h,h*.5); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(255,190,110,.35)'; ctx.beginPath(); ctx.moveTo(x-w*.8,top+h*.15); ctx.lineTo(x+w*.8,top+h*.15); ctx.stroke();
- ctx.fillStyle='rgba(226,240,254,.75)'; ctx.fillRect(x-w*.7,top-1,w*1.4,2.5);
+ const r=h/2,cy=top+r;
+ ctx.fillStyle='rgba(3,6,12,.5)'; ctx.beginPath(); ctx.ellipse((x0+x1)/2,top+h+2,(x1-x0)/2+r,h*.2,0,0,6.283); ctx.fill();
+ const g=ctx.createLinearGradient(0,top,0,top+h);                       // round trunk shading: lit top, dark underside
+ g.addColorStop(0,'#8a6038'); g.addColorStop(.3,'#5e4026'); g.addColorStop(.75,'#3a2716'); g.addColorStop(1,'#1c120a');
+ ctx.fillStyle=g; ctx.strokeStyle='#05070c'; ctx.lineWidth=2;
+ ctx.beginPath(); ctx.moveTo(x0,top); ctx.lineTo(x1,top); ctx.ellipse(x1,cy,r*.42,r,0,-Math.PI/2,Math.PI/2);
+ ctx.lineTo(x0,top+h); ctx.ellipse(x0,cy,r*.42,r,0,Math.PI/2,Math.PI*1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.strokeStyle='rgba(12,7,3,.55)'; ctx.lineWidth=1.3;                 // bark furrows
+ for(let x=x0+14;x<x1-10;x+=17+((x*13)%9)){ const y=top+r*.35+((x*7)%11)*r*.1;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+9+((x*3)%7),y+r*.1); ctx.stroke(); }
+ ctx.fillStyle='#2a1a0e'; ctx.beginPath(); ctx.ellipse(x0+(x1-x0)*.37,cy+r*.12,r*.2,r*.13,0,0,6.283); ctx.fill();   // knot
+ for(const ex of [x0,x1]){                                              // cut ends: pale wood with rings
+  ctx.fillStyle='#b78a55'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.ellipse(ex,cy,r*.42,r,0,0,6.283); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='rgba(92,58,28,.8)'; ctx.lineWidth=1.1;
+  for(let k=.7;k>.2;k-=.25){ ctx.beginPath(); ctx.ellipse(ex,cy,r*.42*k,r*k,0,0,6.283); ctx.stroke(); }
+ }
+ ctx.fillStyle='rgba(226,240,254,.82)'; ctx.beginPath(); ctx.moveTo(x0+r*.3,top+1);   // snow along the top
+ ctx.quadraticCurveTo((x0+x1)/2,top-5,x1-r*.3,top+1); ctx.lineTo(x1-r*.3,top+5); ctx.quadraticCurveTo((x0+x1)/2,top+1,x0+r*.3,top+5); ctx.fill();
+ ctx.restore();
+}
+/** Hero i of n: its normal party spot, blended (sit = 0..1) toward a half circle around the camp fire.
+    The two left heroes face right, the two right heroes face left; inner heroes stand a touch further back. */
+function campHeroPos(i,n,sit){
+ const p=partyPos(i),out={x:p.x,y:p.y,scale:p.scale,flip:false};
+ if(!(sit>0)||n<1)return out;
+ const sp=n>1?Math.abs(partyPos(0).x-partyPos(1).x):L.spacing*.94;
+ const j=n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t);
+ const tx=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,inner=1-Math.abs(t)/m;
+ out.x=p.x+(tx-p.x)*sit; out.y=p.y-6*inner*sit; out.scale=p.scale*(1-.04*inner*sit);
+ out.flip=sit>.5&&t>0;
+ return out;
+}
+/** Standing hand lantern put down on the log beside the fire (the heroes' own lantern fades out as they gather). */
+function campLanternProp(ctx,t,x,y,k,alpha){
+ const gl=.8+.2*(reducedMotion()?0:Math.sin(t*3.3));
+ ctx.save(); ctx.globalAlpha*=alpha;
+ ctx.globalCompositeOperation='screen';
+ const g=ctx.createRadialGradient(x,y-12*k,2,x,y-12*k,48*k); g.addColorStop(0,`rgba(255,200,100,${.5*gl})`); g.addColorStop(1,'rgba(255,150,50,0)');
+ ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y-12*k,48*k,0,6.283); ctx.fill();
+ ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle='rgba(36,23,8,.95)'; ctx.strokeStyle='rgba(201,164,92,.9)'; ctx.lineWidth=1.4;
+ ctx.beginPath(); ctx.moveTo(x-7*k,y-24*k); ctx.lineTo(x+7*k,y-24*k); ctx.lineTo(x+5*k,y); ctx.lineTo(x-5*k,y); ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.fillStyle=`rgba(255,215,130,${.9*gl})`; ctx.fillRect(x-3.4*k,y-20*k,6.8*k,15*k);
  ctx.restore();
 }
 /** Fire x on screen: the middle of the seated party. */

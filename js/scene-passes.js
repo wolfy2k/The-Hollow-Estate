@@ -28,7 +28,7 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  // and sways like something carried — a slow, small pendulum (a couple
  // of px, ~2 degrees) rather than bouncing — and its halo and flame
  // track torch level with the scene glow. Reduced motion: still.
- exploreLantern(ctx,t,s);
+ exploreLantern(ctx,t,s,sit);
  if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
  if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,ty=s.trapY||FLOOR;
@@ -101,7 +101,7 @@ function exploreProps(ctx,t,dt,s){
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
  heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:R(0,6.28)};
-  const ph=s.heroAnim[h.id].phase,pos=partyPos(i);
+  const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit);
   const walking=s.walking!==0;
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   /* Walking, not hopping — and not stretching or levitating either.
@@ -130,14 +130,11 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
   const baseY=pos.y+celeb; // otherwise feet stay on the ground line
-  const spr=(a2,ring)=>drawSprite(ctx,CLASSES[h.cls].img,x,baseY,sprH,
-   {flip:s.facing<0&&!PORTRAIT,sway,alpha:a2,
+  drawSprite(ctx,CLASSES[h.cls].img,x,baseY,sprH,
+   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,
     rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',
-    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0,ring});
-  if(sit<.99)spr(alpha*(1-sit),i===0?'rgba(255,190,90,.35)':null);
-  if(sit>.01){ // camp: legs hidden behind a log, so the hero reads as sitting by the fire
-   ctx.save(); ctx.beginPath(); ctx.rect(x-sprH,baseY-sprH*1.5,sprH*2,sprH*1.5-sprH*.17); ctx.clip();
-   spr(alpha*sit,null); ctx.restore(); campLog(ctx,x,baseY+4,sprH,sit); }
+    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0,
+    ring:i===0&&sit<.5?'rgba(255,190,90,.35)':null});
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
   if(s.explorePlateA>.02)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,
@@ -148,11 +145,14 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
  });
 }
 /* Carried hand lantern halo and swinging lamp. */
-function exploreLantern(ctx,t,s){
- const fp=partyPos(0),rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1);
+function exploreLantern(ctx,t,s,sit=0){
+ if(sit>.98)return; // at camp the lantern stands by the fire instead
+ const fp=campHeroPos(0,partyHeroes().length,sit),face=fp.flip?-1:s.facing;
+ ctx.save(); ctx.globalAlpha*=1-sit;
+ const rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1);
  const sway=rmL?0:s.walking?Math.sin(s.walkPhase-.7):Math.sin(t*.8+.5);
  const bobL=rmL?0:s.walking?Math.sin(s.walkPhase*2-.7)*1.2:Math.sin(t*1.15)*2.2;
- const lx=fp.x+(PORTRAIT?-36:s.facing*52)+sway*(s.walking?2:2.2),
+ const lx=fp.x+(PORTRAIT?(fp.flip?36:-36):face*52)+sway*(s.walking?2:2.2),
        ly=fp.y-L.sprite*.48+bobL;
  const haloR=62+26*torchL,haloA=.36*(.16+.84*torchL);
  const lg=ctx.createRadialGradient(lx,ly,4,lx,ly,haloR);
@@ -173,6 +173,7 @@ function exploreLantern(ctx,t,s){
  ctx.fillRect(lx-4.5,ly-9,9,19);
  ctx.strokeStyle='rgba(15,10,4,.9)';ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(lx,ly-9);ctx.lineTo(lx,ly+10);ctx.stroke();
+ ctx.restore();
  ctx.restore();
 }
 function drawCombat(ctx,t,dt){ const C=EXP.combat;
