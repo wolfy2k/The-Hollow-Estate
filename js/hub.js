@@ -85,7 +85,6 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
    <p class="narrator">“${G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.':!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.':G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.':'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'}”</p></div>
    <div class="row">
     <button class="primary big" data-act="gotoEmbark">Embark</button>
-    ${lastPartyValid()?`<button data-act="embarkAgain" title="Same four heroes, same provisions, same objective as last time">Embark Again — Same Party</button>`:''}
     <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b></span>
    </div></div>
   ${sceneHTML}

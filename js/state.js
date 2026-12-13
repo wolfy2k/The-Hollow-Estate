@@ -20,7 +20,7 @@ function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Ma
  if(Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
  h.hp=maxHp(h); return h; }
 function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); // temporary stub so newHero can avoid duplicate names
- const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);start.push(h);G.roster.push(h);});
+ const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);h.stress=0;start.push(h);G.roster.push(h);});
  G=keep;
  return {v:1,gold:1200,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:['t2','t6'],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
