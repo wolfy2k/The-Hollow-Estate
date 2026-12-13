@@ -21,38 +21,34 @@ function exteriorDepthBonus(depth){
   trinketChance:d>=T.depthBonusTrinketAt?T.depthBonusTrinketChance:0
  };
 }
-function pickExteriorType(nextDepth,used,forceMilestone){
- if(forceMilestone)return 'milestone';
- const pool=nextDepth<=1
-  ?['battle','curio','curio','treasure','rest']
-  :['battle','battle','battle','curio','curio','treasure','rest'];
+/** Room type for a junction: camp at camp depths, scheduled fights (see isFightDepth), otherwise a quiet find. */
+function pickExteriorType(map,depth,used){
+ if(campAtDepth(depth))return 'milestone';
+ if(isFightDepth(map,depth))return 'battle';
+ const pool=['curio','curio','treasure','rest'];
  const fresh=pool.filter(t=>!used.has(t));
  return pick(fresh.length?fresh:pool);
 }
-function expandCrossroadsOn(map,roomId,sinceMilestone){
+function expandCrossroadsOn(map,roomId){
  const cur=map.rooms[roomId];
- if(!cur||cur.expanded)return sinceMilestone;
+ if(!cur||cur.expanded)return;
  cur.expanded=true;
  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
  const count=nextDepth===1?3:(Math.random()<.55?3:2);
  const branches=count===2?[0,2]:[0,1,2];
- const stepsAhead=sinceMilestone+1;
- const wantMilestone=nextDepth>=T.milestoneMinDepth
-  &&(stepsAhead>=T.milestoneForce||(stepsAhead>=T.milestoneInterval&&Math.random()<.55));
- const msSlot=wantMilestone?RI(0,count-1):-1;
+ const camp=campAtDepth(nextDepth);
  const usedNames=new Set([cur.roadName||'']);
  const usedTypes=new Set();
- let newSince=sinceMilestone,unchartedUsed=false;
+ let unchartedUsed=false;
  for(let i=0;i<count;i++){
   const id=map.rooms.length;
-  const isMs=i===msSlot;
-  const type=pickExteriorType(nextDepth,usedTypes,isMs);
+  const type=pickExteriorType(map,nextDepth,usedTypes);
   usedTypes.add(type);
-  let roadName=isMs?'Old Village Post-Road':pick(EXT_ROAD_NAMES);
+  let roadName=camp?'Old Village Post-Road':pick(EXT_ROAD_NAMES);
   for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);
   usedNames.add(roadName);
   const bIdx=branches[i];
-  const uncharted=!isMs&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance;
+  const uncharted=!camp&&!unchartedUsed&&nextDepth>=1&&Math.random()<T.unchartedChance;
   if(uncharted)unchartedUsed=true;
   const room={
    id,x:nextDepth,y:(cur.y||0)+(bIdx-1)*.95,type,
@@ -60,18 +56,17 @@ function expandCrossroadsOn(map,roomId,sinceMilestone){
    visited:false,scouted:true,cleared:type==='milestone',
    curio:type==='curio'?pick(EXT_CURIOS).n:null
   };
+  if(camp)room.camp=camp;
   map.rooms.push(room);
   map.adj.push([]);
   map.adj[roomId].push(id);
   map.edges.push([roomId,id]);
   map.depth.push(nextDepth);
-  if(isMs)newSince=0;
  }
- return newSince;
 }
 function expandCrossroads(roomId){
  if(!EXP||!EXP.map)return;
- EXP.sinceMilestone=expandCrossroadsOn(EXP.map,roomId,EXP.sinceMilestone||0);
+ expandCrossroadsOn(EXP.map,roomId);
 }
 function genExteriorMap(){
  const start={
@@ -80,13 +75,13 @@ function genExteriorMap(){
   visited:true,scouted:true,cleared:true,curio:null
  };
  const map={rooms:[start],edges:[],adj:[[]],depth:[0]};
- expandCrossroadsOn(map,0,0);
+ expandCrossroadsOn(map,0);
  return map;
 }
 function exteriorRoomTitle(r){
  if(!r)return 'Winter Road';
  if(r.type==='entrance')return 'Village Edge';
- if(r.type==='milestone')return 'Village Milestone';
+ if(r.type==='milestone')return 'Camp '+(r.camp||'');
  if(r.roadName)return r.roadName;
  return {battle:'Snowbound Ambush',curio:'Wayside Find',treasure:'Roadside Stash',
   rest:'Hunter’s Lean-To'}[r.type]||'Forest Crossroads';
@@ -95,7 +90,7 @@ function exteriorRoomFlavor(r){
  if(!r)return pickNarr('extRoad');
  if(r.cleared&&r.type==='battle')return 'Tracks churned into red slush. The pines keep their silence.';
  if(r.type==='entrance')return 'The village gate lies behind you. Three tracks lead up toward Ještěd.';
- if(r.type==='milestone')return pickNarr('extMilestone');
+ if(r.type==='milestone')return pickNarr('extCamp');
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return 'Half-buried beside the road, waiting for whoever passes with a lantern.';
  if(r.type==='treasure')return 'An estate strongbox wedged under the snowdrift — left by a coach that never arrived.';
@@ -113,8 +108,7 @@ function extStepTorch(){
 function extPrepareDest(nextId){
  const to=EXP&&EXP.map&&EXP.map.rooms&&EXP.map.rooms[nextId];
  if(!to||to.expanded)return;
- const nextSince=to.type==='milestone'?0:(EXP.sinceMilestone||0)+1;
- EXP.sinceMilestone=expandCrossroadsOn(EXP.map,nextId,nextSince);
+ expandCrossroadsOn(EXP.map,nextId);
 }
 /* Horizontal Kingdom-style road walk: stride locked 1:1 to camX with seamless world-space landmark scrolling. */
 async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,opts={}){
@@ -158,7 +152,7 @@ function enterRoadAmbush(leg){
  EXP.tier=exteriorTier(Math.max(1,(EXP.depth||0)+1));
  enterRoomCombat({roadAmbush:true});
 }
-/* Forward-only exterior travel with up to 1 hidden roadside event (never 2 fights in a row). */
+/* Forward-only exterior travel with at most 1 hidden roadside find per leg. */
 async function moveExteriorTo(nextId){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
@@ -169,15 +163,10 @@ async function moveExteriorTo(nextId){
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.creak(); updateHUD();
- // roll optional hidden roadside event (safeguard: never ambush before a battle crossroads)
- const allowAmbush=to.type!=='battle'&&to.type!=='boss';
- const roll=Math.random();
- /** @type {'ambush'|'curio'|null} */ let eventKind=null;
+ // optional hidden roadside find (fights come from the per-stretch fight budget, not from the road)
+ /** @type {'curio'|null} */ let eventKind=null;
  let curioName='';
- if(allowAmbush&&roll<T.roadAmbushChance)eventKind='ambush';
- else if(roll<(allowAmbush?T.roadAmbushChance:0)+T.roadCurioChance){
-  eventKind='curio'; curioName=pick(EXT_CURIOS).n;
- }
+ if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).n; }
  extStepTorch();
  if(!eventKind){
   await walkExteriorLeg(0,1,dir,T.walkDur,EXP.room,nextId,{enterRoom:true});
@@ -217,7 +206,6 @@ async function arriveExterior(nextId){
  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
  EXP.tier=exteriorTier(EXP.depth);
  if(!to.expanded){
-  EXP.sinceMilestone=to.type==='milestone'?0:(EXP.sinceMilestone||0)+1;
   expandCrossroads(nextId);
  }
  s.transit=null; s.corridorA=0; s.bgDip=0; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
@@ -225,19 +213,13 @@ async function arriveExterior(nextId){
  s.zoomT=1; s.focusXT=VW/2; s.busy=false;
  save(); updateHUD();
  if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); return; }
- if(to.type==='milestone'){
-  SFX.bell();
-  showBanner('VILLAGE MILESTONE','Safe return with full spoils — or push deeper.',false,2300);
-  narrate(roomFlavor(to),4800);
-  hint('Tap the Milestone to return safely, or follow the signpost onward');
-  return;
- }
+ if(to.type==='milestone'){ campArrivalFx(to,campRecordArrival(to)); return; }
  narrate(roomFlavor(to),3800);
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint('Tap the glowing roadside object to investigate, or follow the signpost');
  else hint('Tap a signpost board to march forward · M for map');
 }
-/* Safe extraction from a Village Milestone crossroads (100% loot + depth bonus). */
+/* Safe extraction from a camp (100% loot + depth bonus). Internal names keep 'milestone' for save compatibility. */
 async function extractAtMilestone(){
  const s=scene();
  if(!isExterior()||s.busy||EXP.combat||EXP.roadLeg||EXP.over||s.ended)return;
@@ -245,8 +227,8 @@ async function extractAtMilestone(){
  if(!room||room.type!=='milestone')return;
  s.busy=true; EXP.extractedBy='milestone'; updateHUD();
  SFX.bell();
- showBanner('THE VILLAGE ROAD','Safe return with full spoils.',false,1600);
- narrate(pickNarr('extMilestone'),3400);
+ showBanner('BACK TO THE VILLAGE','Safe return with full spoils.',false,1600);
+ narrate(pickNarr('extCamp'),3400);
  await gsleep(750);
  finishExpedition(true);
 }
@@ -296,7 +278,7 @@ function renderExteriorMinimap(mm,s){
   edge(curPos,pos[r.id],activeLeg?'stroke="#ffae5c" stroke-width="6" stroke-dasharray="8 6"'
    :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
- const typeName={entrance:'Village Edge',battle:'Ambush',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Village Milestone',empty:'Road'};
+ const typeName={entrance:'Village Edge',battle:'Ambush',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Camp',empty:'Road'};
  const allShown=shownTrail.concat(kids);
  const btns=allShown.map(r=>{
   const [x,y]=pos[r.id],here=r.id===EXP.room,reach=!onRoad&&adj.includes(r.id);
@@ -305,7 +287,7 @@ function renderExteriorMinimap(mm,s){
   const icon=unk?'?':r.type==='milestone'||r.type==='entrance'?'⌂':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':'·';
   const cls=[here?'here':r.visited?'visited':'scouted',r.cleared&&r.visited&&!here?'cleared':'',
    reach?'reachable':'',r.type==='milestone'?'ms-node':'',unk?'uncharted-node':''].join(' ');
-  const lbl=unk?'Uncharted track':(r.roadName||typeName[r.type]||'Crossroads');
+  const lbl=unk?'Uncharted track':r.type==='milestone'?'Camp '+(r.camp||''):(r.roadName||typeName[r.type]||'Crossroads');
   const tag=here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${onRoad?'EN ROUTE':'DEPTH '+(EXP.depth||0)}</span>`:'';
   return `<button class="room-btn ${cls}" style="left:${x/W*100}%;top:${y/H*100}%"
    aria-label="${here?'Current crossroads':activeDest?'Destination en route':reach?'March to':'Visited'}: ${esc(lbl)}"
@@ -320,7 +302,7 @@ function renderExteriorMinimap(mm,s){
   <div class="map-legend">
    <span class="lg"><i class="sw here"></i>You</span>
    <span class="lg"><i class="sw reach"></i>Next step</span>
-   <span class="lg"><i class="sw">⌂</i>Milestone</span>
+   <span class="lg"><i class="sw">⌂</i>Camp</span>
    <span class="lg"><i class="sw">?</i>Uncharted</span>
   </div>
   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">Tier ${EXP.tier} · ${EXP.explored} crossroads</span><button class="ghost" data-act="toggleMap">Close (M)</button></div>`;

@@ -94,9 +94,10 @@ const NARR={
   'Shapes step out of the drift before the lantern reaches them.',
   'The snowbank shifts. Something has been waiting by the verge.'
  ],
- extMilestone:[
-  'An old granite milestone, its village arrow still cut deep. The way home lies open.',
-  'The post-road cuts past this stone. Take it home with your spoils, or press deeper into the ridge.'
+ extCamp:[
+  'A camp at last: tents sagging under snow, a fire that someone kept alive. The way home lies open.',
+  'The post-road passes this clearing. Warm yourselves, take your spoils home — or press deeper into the ridge.',
+  'Smoke curls from the ring of stones. Nothing hunts here; the road keeps its truce at the camp.'
  ],
  extFlare:[
   'A crimson star climbs above the pines. Somewhere below, the village bell answers.',

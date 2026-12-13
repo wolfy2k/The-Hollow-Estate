@@ -25,7 +25,7 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
  return {v:1,gold:1200,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:['t2','t6'],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
   stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},
-  coach:[],reliefUsed:{tavern:0,abbey:0},expedition:null,seenIntro:false}; }
+  coach:[],reliefUsed:{tavern:0,abbey:0},expedition:null,seenIntro:false,path:{best:0}}; }
 let saveCorrupt=false;
 let _saveWarned=false; // warn about a failing save only once
 function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
@@ -39,6 +39,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.upgrades=Object.assign({smith:0,guild:0,tavern:0,abbey:0,coach:0},g.upgrades||{});
  g.reliefUsed=Object.assign({tavern:0,abbey:0},g.reliefUsed||{});
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
+ g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0))};
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
@@ -61,7 +62,8 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
     if(ex.mode==='exterior'){
      ex.depth=Math.max(0,+ex.depth||rooms[ex.room].depth||0);
      ex.maxDepth=Math.max(ex.depth,+ex.maxDepth||0);
-     ex.sinceMilestone=Math.max(0,+ex.sinceMilestone||0);
+     ex.startCamp=Math.max(0,Math.floor(+ex.startCamp||0)); ex.camp=Math.max(0,Math.floor(+ex.camp||0));
+     rooms.forEach(r=>{ if(r.type==='milestone'&&!(r.camp>0))r.camp=Math.max(1,Math.floor((r.depth||0)/TUNE.exterior.campInterval)); });
      const rl=ex.roadLeg;
      if(rl&&(!Number.isInteger(rl.from)||!Number.isInteger(rl.to)||!rooms[rl.from]||!rooms[rl.to]
        ||(rl.eventKind!=='ambush'&&rl.eventKind!=='curio')))ex.roadLeg=null;

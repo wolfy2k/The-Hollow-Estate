@@ -38,8 +38,9 @@ const TUNE={
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
  },
  exterior:{
-  unchartedChance:.25, milestoneMinDepth:4, milestoneInterval:4, milestoneForce:5,
-  roadAmbushChance:.32, roadCurioChance:.28,
+  unchartedChance:.25, roadCurioChance:.28,
+  campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
+  fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
   retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkDur:3600, legSplit:[.46,.58]

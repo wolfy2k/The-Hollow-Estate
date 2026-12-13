@@ -71,13 +71,13 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
   :(legDest?' — En route · '+(legDest.roadName||roomTitle(legDest)):' — '+roomTitle(room));
  t.textContent=(SHORT&&isExterior()?`${mission().n} · D${EXP.depth||0}`:mission().n)+locSub;
  $('#hud-obj').textContent=isExterior()
-  ?`Depth ${EXP.depth||0} · Tier ${EXP.tier} · Milestone ${room.type==='milestone'?'HERE':Math.max(1,TUNE.exterior.milestoneForce-(EXP.sinceMilestone||0))+' steps'}`
+  ?campHudText(room)
   :objectiveText();
  const mObj=mission(),prog=$('#hud-prog');
  if(prog){
   if(isExterior()){
    const atMs=room.type==='milestone';
-   const pct=atMs?100:clamp((EXP.sinceMilestone||0)/TUNE.exterior.milestoneForce*100,0,100);
+   const pct=atMs?100:clamp(((EXP.depth||0)%TUNE.exterior.campInterval)/TUNE.exterior.campInterval*100,0,100);
    prog.className='obj-prog'+(atMs?' done':'');
    $('#hud-prog-fill').style.width=pct+'%';
   }else{
@@ -149,12 +149,12 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  } else {
   const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
   if(isRoadCurio){
-   h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(s.extRoadObj.name)}</button>
-    <button class="ghost" data-act="leaveCurio">Continue Road</button>`;
+   h+=`<button class="primary ext-road-btn" data-act="approachObject">Investigate: ${esc(s.extRoadObj.name)}</button>
+    <button class="ghost ext-road-btn" data-act="leaveCurio">Continue Road</button>`;
   }else{
    if(isExterior()&&room.type==='milestone'){
-    const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
-    h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Return to Village (Safe · +${bg}g)</button>`;
+    const bg=exteriorDepthBonus(extStepsWalked()).gold;
+    h+=`<button class="primary ext-milestone-btn" data-act="extractAtMilestone">Break Camp · Return to Village (Safe · +${bg}g)</button>`;
    }
    if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
    if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
@@ -173,9 +173,9 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    const fl=EXP.prov.flare||0,atStart=(EXP.depth||0)<=0,atMs=room.type==='milestone';
    const onRoad=!!EXP.roadLeg,atAmbush=room.type==='battle'&&!room.cleared;
    const canFl=fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush;
-   const bg=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0).gold;
-   const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'ambush here':atStart?'at village edge':atMs?'milestone here':fl+' left · +'+bg+'g';
-   const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Clear the ambush before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'Village Milestone offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
+   const bg=exteriorDepthBonus(extStepsWalked()).gold;
+   const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'ambush here':atStart?'at village edge':atMs?'camp here':fl+' left · +'+bg+'g';
+   const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Clear the ambush before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'The camp offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
    h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${flTip}">Signal Flare<span class="sub">${flSub}</span></button>`;
   }
  }

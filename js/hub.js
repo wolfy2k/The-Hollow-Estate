@@ -123,6 +123,9 @@ function hubEstate(){
     <button data-act="gotoEmbark">Expeditions, For Old Times’ Sake</button>
     <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
    </div></div>`:''}
+  <div class="panel path-panel" style="margin-bottom:14px;text-align:center"><h3 class="cz" style="color:var(--gold2)">⛺ The Ještěd Road</h3>
+   <p style="margin-top:6px">Furthest camp reached: <b class="gold">${G.path&&G.path.best||0}</b></p>
+   <p class="small">${G.path&&G.path.best?'Every camp you reach is remembered.':'No camp reached yet — the first lies '+TUNE.exterior.campInterval+' crossroads up the road.'}</p></div>
   ${marchChecklist()}`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, hubTab, newGame, resetCampaign});

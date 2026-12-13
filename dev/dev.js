@@ -72,13 +72,14 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
-  /** Exterior expedition fixture ("The Ještěd Road"). Optional: &depth=N &milestone=1 &road=curio|ambush */
+  /** Exterior expedition fixture ("The Ještěd Road"). Optional: &depth=N &camp=N (alias milestone=1 = camp 1) &road=curio|ambush */
   async function toExterior(p) {
     await toEmbark();
     UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && EXP.mode === 'exterior' && !scene().busy, 10000);
     hideGuide(); scene().enterT = 1;
-    const targetDepth = Math.max(0, parseInt(p.depth || '0', 10) || 0);
+    const campN = parseInt(p.camp || (p.milestone === '1' ? '1' : '0'), 10) || 0;
+    const targetDepth = campN > 0 ? campN * TUNE.exterior.campInterval : Math.max(0, parseInt(p.depth || '0', 10) || 0);
     for (let d = 0; d < targetDepth; d++) {
       const nextId = (EXP.map.adj[EXP.room] || [])[0];
       if (nextId == null) break;
@@ -87,16 +88,12 @@
       EXP.prevRoom = EXP.room; EXP.room = nextId; EXP.turns++; EXP.explored++;
       EXP.depth = nxt.depth || (d + 1); EXP.maxDepth = Math.max(EXP.maxDepth || 0, EXP.depth);
       EXP.tier = exteriorTier(EXP.depth);
-      EXP.sinceMilestone = nxt.type === 'milestone' ? 0 : (EXP.sinceMilestone || 0) + 1;
       EXP.gold += 65;
       expandCrossroads(nextId);
     }
-    if (p.milestone === '1') {
-      const r = EXP.map.rooms[EXP.room];
-      r.type = 'milestone'; r.cleared = true; r.roadName = 'Old Village Post-Road';
-    }
+    { const r = EXP.map.rooms[EXP.room]; if (r.type === 'milestone') campRecordArrival(r); }
     if ((EXP.depth || 0) > 0 && !p.road) {
-      showBanner('THE JEŠTĚD ROAD', `Depth ${EXP.depth} · Tier ${EXP.tier} — push deeper, return via Milestone or Signal Flare.`, false, 2200);
+      showBanner('THE JEŠTĚD ROAD', `Depth ${EXP.depth} · Tier ${EXP.tier} — push deeper, return via a Camp or Signal Flare.`, false, 2200);
     }
     if (p.road === 'curio') {
       const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
@@ -192,9 +189,9 @@
       if (!startAdj || startAdj.length < 2) return 'no branches';
       // force a quiet target so walk completes without random ambush blocking smoke timing
       const tgt = EXP.map.rooms[startAdj[0]]; tgt.type = 'rest'; tgt.cleared = true;
-      const oldRoll = TUNE.exterior.roadAmbushChance, oldCurio = TUNE.exterior.roadCurioChance;
-      TUNE.exterior.roadAmbushChance = 0; TUNE.exterior.roadCurioChance = 0;
-      try { await moveToRoom(tgt.id); } finally { TUNE.exterior.roadAmbushChance = oldRoll; TUNE.exterior.roadCurioChance = oldCurio; }
+      const oldCurio = TUNE.exterior.roadCurioChance;
+      TUNE.exterior.roadCurioChance = 0;
+      try { await moveToRoom(tgt.id); } finally { TUNE.exterior.roadCurioChance = oldCurio; }
       if (EXP.depth !== 1 || EXP.room !== tgt.id) return 'depth/room=' + EXP.depth + '/' + EXP.room;
       if (EXP.map.adj[EXP.room].includes(0)) return 'backtracking edge exists';
       toggleMap();
@@ -239,6 +236,36 @@
       retreat();
       return (EXP.over && EXP.extractedBy === 'retreat' && G.gold === goldBefore + 120 && G.crests === crestsBefore + 2)
         || `goldDelta=${G.gold - goldBefore} crestsDelta=${G.crests - crestsBefore}`;
+    });
+    await step('camps: fight budget per stretch (1-2 fights, never adjacent, never before a camp)', async () => {
+      for (let i = 0; i < 300; i++) {
+        const f = planStretchFights(i % 7), n = TUNE.exterior.campInterval, base = (i % 7) * n;
+        if (f.length < 1 || f.length > 2) return 'fights=' + f.length;
+        if (f.some(d => d <= base || d >= base + n - 1)) return 'fight at forbidden depth ' + f;
+        if (f.length === 2 && Math.abs(f[0] - f[1]) < 2) return 'back-to-back ' + f;
+      }
+      await toExterior({ depth: '1' });
+      return (campAtDepth(5) === 1 && campAtDepth(10) === 2 && campAtDepth(4) === 0 && !isFightDepth(EXP.map, 5)) || 'camp depth maths';
+    });
+    await step('camps: reach camp 1, best persists, summary + return', async () => {
+      G.path.best = 0; save(); await toExterior({ camp: '1' });
+      const r = EXP.map.rooms[EXP.room];
+      if (r.type !== 'milestone' || r.camp !== 1 || EXP.depth !== 5) return 'not at camp 1: ' + r.type + '/' + r.camp + '/' + EXP.depth;
+      if (G.path.best !== 1 || !EXP.newBest) return 'best=' + G.path.best + ' newBest=' + EXP.newBest;
+      if (!r.cleared) return 'camp room holds a fight';
+      await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
+      if (!/Camp 1 reached/.test($('#summary').innerHTML)) return 'summary lacks "Camp 1 reached"';
+      returnToVillage(); await sleep(150);
+      const g = load();
+      return (g && g.path && g.path.best === 1 && UI.screen === 'hub' && /Furthest camp reached: <b[^>]*>1</.test($('#app').innerHTML.replace(/\s+/g, ' ')))
+        || 'best not persisted/shown: ' + JSON.stringify(g && g.path);
+    });
+    await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
+      await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
+      if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;
+      const bonus = extStepsWalked(); EXP.startCamp = 1;
+      const walked = extStepsWalked(); EXP.startCamp = 0;
+      return (bonus === 5 && walked === 0) || `steps walked ${bonus}/${walked}`;
     });
     await step('save round-trip', async () => { await toHub({}); G.gold = 777; save(); const g = load(); return (g && g.gold === 777 && g.roster.length === G.roster.length) || 'mismatch'; });
     await step('corrupt save recovers from backup', async () => {

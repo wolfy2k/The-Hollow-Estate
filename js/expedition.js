@@ -43,7 +43,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   party:[...UI.party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
   torch:100,room:0,map:isExt?genExteriorMap():genMap(mission),loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
-  depth:0,maxDepth:0,sinceMilestone:0,roadLeg:null,extractedBy:null,
+  depth:0,maxDepth:0,startCamp:0,camp:0,newBest:false,roadLeg:null,extractedBy:null,
   start:Object.fromEntries(UI.party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
@@ -55,7 +55,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  showBanner(mission.n.toUpperCase(),objectiveText(),false,2400);
  narrate(pickNarr(isExt?'extStart':mission.objective==='boss'?'boss':'start'));
  hint(isExt?'Tap a signpost board to march forward · M for map':'Tap a glowing door to walk · M for map · ←/→ to move');
- tut(isExt?'exterior':'doors',isExt?'The Ještěd Road runs forward only. Follow signposts, watch for roadside ambushes or finds, and return via Village Milestone or Signal Flare.':'Tap a glowing door to walk. M opens the map.'); }
+ tut(isExt?'exterior':'doors',isExt?'The Ještěd Road runs forward only. Follow signposts, watch for ambushes and roadside finds, and rest safely at a Camp (one every 5 crossroads) or fire a Signal Flare.':'Tap a glowing door to walk. M opens the map.'); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -110,7 +110,7 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
- if(isExterior())return `Depth ${EXP.depth||0} · Tier ${EXP.tier} — push deeper, return via Milestone or Signal Flare.`;
+ if(isExterior())return `Depth ${EXP.depth||0} · Tier ${EXP.tier} — push deeper, return via a Camp or Signal Flare.`;
  if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
  if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;

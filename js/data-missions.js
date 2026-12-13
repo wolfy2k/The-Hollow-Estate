@@ -16,7 +16,7 @@ const MISSIONS=[
  {id:'boss',n:'Dismiss the Steward',tier:3,rooms:9,objective:'boss',need:1,reward:2000,
   d:'Find the Hollow Steward in his hall and end his employment. Forever.'},
  {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
-  d:'An endless winter road beneath Ještěd. Forward only — return via Village Milestone or Signal Flare.'}];
+  d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a Camp, or fire a Signal Flare.'}];
 const CURIOS=[
  {n:'Locked Strongbox',d:'Iron-bound, frost-sealed. Something shifts inside when tilted.',item:'key',itemLabel:'Use a skeleton key',
   bare:[['loot',.55,'The lock yields. Inside, the family silver — and a smell of old pennies.'],

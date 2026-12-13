@@ -28,7 +28,7 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[];
  if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');
  if(UI.prov.food<sug.food)w.push('light on food — hunger will find you');
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
- if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Village Milestones to return safely');
+ if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Camps to return safely');
  return w; }
 function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISIONS[k]?PROVISIONS[k].price*(v||0):0),0); }
 /* Count how many of a hero's skills can be used from 1-based rank r (1..4). */
@@ -50,7 +50,8 @@ function renderEmbark(){ const m=MISSIONS.find(x=>x.id===UI.mission);
    <h3>${mm.n}${isExt?' <span class="ext-badge">EXTERIOR</span>':''}</h3><p class="small">${mm.d}</p>
    ${isExt
     ?`<p style="margin-top:8px"><span class="gold">Depth bonus +${TUNE.exterior.depthBonusGold}g/step</span> · <span class="small">endless road</span></p>
-      <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">Tier 1 → 3</span> · scales with depth</p>`
+      <p class="small" style="margin-top:2px">Danger <span style="color:#7fd4c9">Tier 1 → 3</span> · scales with depth</p>
+      <p style="margin-top:4px"><span class="gold">⛺ Best camp: ${G.path&&G.path.best||0}</span> <span class="small">· a camp every ${TUNE.exterior.campInterval} crossroads</span></p>`
     :`<p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
       <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>`}
    ${locked?'<p class="red small">Locked — complete 3 expeditions first.</p>':''}

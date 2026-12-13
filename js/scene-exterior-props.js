@@ -9,11 +9,12 @@ const EXT_SIGN_META={
  curio:{ic:'✦',lbl:'Discovery',col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:'Stash',col:'#ffd76a'},
  rest:{ic:'☾',lbl:'Shelter',col:'#ffc98c'},
- milestone:{ic:'⌂',lbl:'Village Milestone',col:'#fff1bc'},
+ milestone:{ic:'⛺',lbl:'Camp',col:'#fff1bc'},
  empty:{ic:'·',lbl:'Quiet Track',col:'#c6d6e6'}
 };
 function extSignInfo(r){
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
+ if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:'Camp '+r.camp};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
 
@@ -114,6 +115,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  ctx.fillStyle='#191f2a'; ctx.fillRect(postX-pw/2-1,topY+14,pw+2,5);
  ctx.fillStyle='rgba(224,240,255,.86)';
  ctx.beginPath(); ctx.ellipse(postX,topY,pw*.76,5,0,Math.PI,0); ctx.closePath(); ctx.fill();
+ if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);
  // scrolled wrought-iron bracket & peaked crossroads lantern on party-facing side
  const lx=postX-25,ly=topY+22,glow=.74+.18*(reducedMotion()?0:Math.sin(t*2.1));
  ctx.strokeStyle='#141922'; ctx.lineWidth=2.6; ctx.lineCap='round';
@@ -161,7 +163,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(roadObj){
   kind=extPropKind(roadObj.name); label=roadObj.name; active=true;
  }else if(room){
-  if(room.type==='milestone'){ kind='milestone'; label=PORTRAIT?'Milestone':'Village Milestone (Safe Return)'; active=true; }
+  if(room.type==='milestone'){ kind='milestone'; label=PORTRAIT?'Camp '+(room.camp||''):'Camp '+(room.camp||'')+' (Safe Return)'; active=true; }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared){
    kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
    label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':room.curio;
@@ -202,7 +204,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  else if(kind==='shrine')extPropShrine(ctx,t,x,y);
  else if(kind==='well')extPropWell(ctx,x,y);
  else if(kind==='shelter')extPropShelter(ctx,t,x,y);
- else if(kind==='milestone')extPropMilestone(ctx,t,x,y);
+ else if(kind==='milestone')extPropCamp(ctx,t,x,y);
  else if(kind==='cairn')extPropCairn(ctx,x,y);
  else { propChest(ctx,x,y); extSnowBase(ctx,x,y,88); }
  ctx.restore();
@@ -455,61 +457,6 @@ function extPropShelter(ctx,t,x,y){
  ctx.fillStyle='#ff8a34'; ctx.beginPath(); ctx.moveTo(x-24,y-6); ctx.quadraticCurveTo(x-12,y-50*fl,x,y-6); ctx.closePath(); ctx.fill();
  ctx.fillStyle='#ffe286'; ctx.beginPath(); ctx.moveTo(x-18,y-6); ctx.quadraticCurveTo(x-12,y-34*fl,x-6,y-6); ctx.closePath(); ctx.fill();
  ctx.restore(); extSnowBase(ctx,x,y,106,16);
-}
-
-/* 5. Village Milestone: carved Bohemian granite obelisk with bevelled cap, gilded village crest & scrolled lantern. */
-function extPropMilestone(ctx,t,x,y){
- ctx.save();
- // two-tier stepped weathered granite plinth
- const bg=ctx.createLinearGradient(x-52,0,x+52,0);
- bg.addColorStop(0,'#7489a0'); bg.addColorStop(.5,'#47596e'); bg.addColorStop(1,'#1e2938');
- ctx.fillStyle=bg; ctx.strokeStyle='#05070c'; ctx.lineWidth=2.3;
- ctx.fillRect(x-50,y-18,100,18); ctx.strokeRect(x-50,y-18,100,18);
- ctx.fillRect(x-40,y-32,80,15); ctx.strokeRect(x-40,y-32,80,15);
- // bevelled gothic stone pillar with pitched carved cap
- const sg=ctx.createLinearGradient(x-34,0,x+34,0);
- sg.addColorStop(0,'#8fa4bc'); sg.addColorStop(.45,'#576c84'); sg.addColorStop(1,'#263446');
- ctx.fillStyle=sg;
- ctx.beginPath();
- ctx.moveTo(x-32,y-32); ctx.lineTo(x-26,y-158); ctx.lineTo(x-31,y-164);
- ctx.lineTo(x,y-192); ctx.lineTo(x+31,y-164); ctx.lineTo(x+26,y-158); ctx.lineTo(x+32,y-32);
- ctx.closePath(); ctx.fill(); ctx.stroke();
- // bevelled light facet on left edge + recessed gothic tablet + stone cracks
- ctx.fillStyle='rgba(218,236,255,.16)';
- ctx.beginPath(); ctx.moveTo(x-30,y-34); ctx.lineTo(x-25,y-158); ctx.lineTo(x-10,y-158); ctx.lineTo(x-14,y-34); ctx.closePath(); ctx.fill();
- ctx.fillStyle='rgba(12,20,32,.36)'; ctx.strokeStyle='rgba(206,226,246,.22)'; ctx.lineWidth=1.3;
- ctx.beginPath(); ctx.moveTo(x-19,y-52); ctx.lineTo(x-17,y-140); ctx.arc(x,y-140,17,Math.PI,0); ctx.lineTo(x+19,y-52); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(10,16,26,.55)'; ctx.lineWidth=1.4;
- ctx.beginPath(); ctx.moveTo(x-27,y-72); ctx.lineTo(x-14,y-64); ctx.lineTo(x-19,y-52);
- ctx.moveTo(x+24,y-102); ctx.lineTo(x+14,y-94); ctx.stroke();
- // gilded village house/bell crest + carved homeward arrow
- ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.lineJoin='round';
- ctx.beginPath(); ctx.moveTo(x-10,y-134); ctx.lineTo(x,y-146); ctx.lineTo(x+10,y-134);
- ctx.moveTo(x-7,y-134); ctx.lineTo(x-7,y-124); ctx.lineTo(x+7,y-124); ctx.lineTo(x+7,y-134); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(x+11,y-106); ctx.lineTo(x-11,y-106);
- ctx.moveTo(x-4,y-113); ctx.lineTo(x-12,y-106); ctx.lineTo(x-4,y-99); ctx.stroke();
- ctx.fillStyle='rgba(255,226,144,.90)'; ctx.font='700 9.5px Cinzel,serif'; ctx.textAlign='center';
- ctx.fillText('VILLAGE',x,y-78);
- // snow cap on pitched granite crown
- ctx.fillStyle='rgba(226,242,255,.88)';
- ctx.beginPath(); ctx.moveTo(x-32,y-164); ctx.lineTo(x,y-194); ctx.lineTo(x+32,y-164);
- ctx.lineTo(x+20,y-164); ctx.lineTo(x,y-182); ctx.lineTo(x-20,y-164); ctx.closePath(); ctx.fill();
- // scrolled wrought-iron lantern arm + peaked glass lantern casting golden glow onto stone
- const lx=x+44,ly=y-134,fl=.85+.15*(reducedMotion()?0:Math.sin(t*2.4));
- ctx.strokeStyle='#141a24'; ctx.lineWidth=3; ctx.lineCap='round';
- ctx.beginPath(); ctx.moveTo(x+27,y-150); ctx.lineTo(lx+3,y-150); ctx.lineTo(lx,ly-10);
- ctx.moveTo(x+27,y-132); ctx.quadraticCurveTo(x+38,y-142,lx-4,y-150); ctx.stroke();
- ctx.save(); ctx.globalCompositeOperation='screen';
- const lg=ctx.createRadialGradient(lx,ly+3,3,lx,ly+3,84*fl);
- lg.addColorStop(0,`rgba(255,220,126,${.72*fl})`); lg.addColorStop(.5,'rgba(255,176,72,.26)'); lg.addColorStop(1,'rgba(255,170,64,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly+3,84*fl,0,6.283); ctx.fill(); ctx.restore();
- ctx.fillStyle='#191f28';
- ctx.beginPath(); ctx.moveTo(lx-10,ly-7); ctx.lineTo(lx,ly-15); ctx.lineTo(lx+10,ly-7); ctx.closePath(); ctx.fill();
- ctx.fillRect(lx-8,ly-7,16,21);
- ctx.fillStyle='#ffe496'; ctx.fillRect(lx-5,ly-4,10,14);
- ctx.strokeStyle='#151b24'; ctx.lineWidth=1.3;
- ctx.beginPath(); ctx.moveTo(lx,ly-5); ctx.lineTo(lx,ly+11); ctx.stroke();
- ctx.restore(); extSnowBase(ctx,x,y,74,15);
 }
 
 /* 6. Collapsed Cairn / Abandoned Supply Cart: weathered slate monoliths, broken spoked wheel & estate crate. */

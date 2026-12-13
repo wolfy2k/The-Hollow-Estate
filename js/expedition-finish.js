@@ -16,7 +16,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  let reward=0,bonusCrests=0,bonusBusts=0;
  if(success){
   if(ext){
-   const b=exteriorDepthBonus(EXP.maxDepth||EXP.depth||0);
+   const b=exteriorDepthBonus(extStepsWalked());
    reward=b.gold; bonusCrests=b.crests; bonusBusts=b.busts;
    EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
    if(b.trinketChance>0&&Math.random()<b.trinketChance){
@@ -48,12 +48,12 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  const sum=$('#summary');
  const title=wasBoss?'THE STEWARD IS DISMISSED'
   :ext&&EXP.extractedBy==='flare'?'SIGNAL FLARE EXTRACTION'
-  :ext&&EXP.extractedBy==='milestone'?'SAFE RETURN FROM THE ROAD'
+  :ext&&EXP.extractedBy==='milestone'?'SAFE RETURN FROM CAMP'
   :ext&&retreated?'EMERGENCY RETREAT'
   :success?'EXPEDITION COMPLETE':retreated?'A PRUDENT RETREAT':'THE PARTY IS LOST';
  const line=wasBoss?'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on — and for the first time in thirty winters, the manor’s windows answer with honest darkness.'
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlare')
-  :ext&&EXP.extractedBy==='milestone'?pickNarr('extMilestone')
+  :ext&&EXP.extractedBy==='milestone'?pickNarr('extCamp')
   :ext&&retreated?pickNarr('extRetreat')
   :success?pickNarr('victory'):retreated?pickNarr('retreat')
   :'No lantern returns from the manor tonight. The village lights another, and the stagecoach — punctual as grief — brings fresh hopefuls. The campaign endures.';
@@ -63,7 +63,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ?`(${EXP.gold} kept${reward?' + '+reward+' depth bonus':''}${retreated?' · 40% gold dropped in snow':''})`
    :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
   const metaLine=ext
-   ?`Max depth ${EXP.maxDepth||0} (Tier ${EXP.tier}) · ${EXP.explored} crossroads · torch ${Math.round(EXP.torch)}% on return`
+   ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} (Tier ${EXP.tier}) · ${EXP.explored} crossroads · torch ${Math.round(EXP.torch)}% on return`
    :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · torch ${Math.round(EXP.torch)}% on return`;
   sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>

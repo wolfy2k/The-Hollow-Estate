@@ -3,7 +3,7 @@
 A gothic horror party RPG in the spirit of Darkest Dungeon, set in a cursed
 estate beneath Ještěd mountain: roster management, expeditions into a frozen
 manor and out along the endless **Ještěd Road** (forward-only crossroads,
-signposts, roadside finds and ambushes, Village Milestones, and Signal Flares),
+signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
 rank-based turn combat, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No TypeScript, no framework, no bundler,

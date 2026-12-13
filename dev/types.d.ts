@@ -80,6 +80,8 @@ interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
   depth?: number; roadName?: string; uncharted?: boolean; expanded?: boolean; branchIdx?: number; parent?: number;
+  /** Camp number on 'milestone' rooms (internal type string kept for save compatibility). */
+  camp?: number;
 }
 
 interface Expedition {
@@ -87,7 +89,9 @@ interface Expedition {
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
-  mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number; sinceMilestone?: number;
+  mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
+  /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
+  startCamp?: number; camp?: number; newBest?: boolean;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
 }
 
@@ -97,6 +101,8 @@ interface Game {
   trinkets: string[]; upgrades: Record<string, number>; missionsDone: number; bossUnlocked: boolean; campaignWon: boolean;
   stats: { expeditions: number; goldEarned: number; retreats: number; wipes: number; [k: string]: number };
   reliefUsed: Record<string, number>; expedition: any; seenIntro: boolean;
+  /** Endless Path progress: furthest camp ever reached (never decreases). */
+  path: { best: number };
   // optional, set lazily
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
 }
