@@ -82,11 +82,11 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content ${full?'':'hub-compact'}">
   <div class="hub-head"><div style="flex:1;min-width:260px">
    <h2>The Village Beneath Ještěd</h2>
-   <p class="narrator">“${G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.':!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.':G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.':'Complete expeditions to learn the manor’s ways. Three successes will open the Steward’s hall.'}”</p></div>
+   <p class="narrator">“${G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.':!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.':G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.':'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'}”</p></div>
    <div class="row">
     <button class="primary big" data-act="gotoEmbark">Embark</button>
     ${lastPartyValid()?`<button data-act="embarkAgain" title="Same four heroes, same provisions, same objective as last time">Embark Again — Same Party</button>`:''}
-    <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b>${G.bossUnlocked||!locationDiscovered('manor')?'':' · Steward unlocks at 3'}</span>
+    <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b></span>
    </div></div>
   ${sceneHTML}
   <div class="tabs" role="navigation" aria-label="Village">${tabs.map(([id,n])=>{const b=tabBadge[id];
@@ -110,6 +110,7 @@ function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting);
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
  if(spare.length&&wearer)rows.push({t:`<b>${spare.length}</b> trinket${spare.length===1?' is':'s are'} sitting in the strongbox.`,b:'Equip',a:'heroDetail',a1:wearer.id});
+ if(unseenQuests().length)rows.push({t:`<b>${unseenQuests().length}</b> new notice${unseenQuests().length===1?'':'s'} pinned to the board.`,b:'See Quests',a:'gotoEmbark'});
  rows.push({t:`Ready: <b>${ready.length}</b> hero${ready.length===1?'':'es'}${ready.length<4?' — four are needed to march':''}.`,b:'Choose an Expedition',a:'gotoEmbark',primary:ready.length>=4});
  return `<div class="panel checklist"><h3>Before you march</h3>
   ${rows.map(r=>`<div class="chk-row"><span>${r.t}</span><button class="${r.primary?'primary':''}" data-act="${r.a}"${r.a1!=null?` data-a1="${r.a1}"`:''}${r.a2?` data-a2="${r.a2}"`:''}>${r.b}</button></div>`).join('')}</div>`; }
@@ -127,6 +128,7 @@ function hubEstate(){
    <p style="margin-top:6px">Furthest camp reached: <b class="gold">${G.path&&G.path.best||0}</b></p>
    <p class="small">${G.path&&G.path.best?'Every camp you reach is remembered.':'No camp reached yet — the first lies '+TUNE.exterior.campInterval+' crossroads up the road.'}</p></div>
   ${locationsPanelHTML()}
+  ${noticeBoardHTML()}
   ${marchChecklist()}`; }
 /** Village estate panel: discovered locations, and a spoiler-free rumour for the next undiscovered one. */
 function locationsPanelHTML(){
@@ -134,5 +136,14 @@ function locationsPanelHTML(){
  return `<div class="panel loc-panel" style="margin-bottom:14px;text-align:center"><h3 class="cz" style="color:var(--gold2)">❄ Places Beyond the Village</h3>
   ${found.map(l=>`<p style="margin-top:6px"><b class="gold">${l.n}</b> <span class="small">· discovered — ${l.d}</span></p>`).join('')}
   ${next?`<p class="small loc-rumour" style="margin-top:6px">${next.rumour} <span class="small">Reach further camps to learn more.</span></p>`:''}</div>`; }
+/** Village estate panel: manor quests posted so far (new ones marked), plus a spoiler-free line about the notices to come. */
+function noticeBoardHTML(){
+ if(!locationDiscovered('manor'))return '';
+ const fresh=unseenQuests(),posted=QUEST_SCHEDULE.map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id));
+ const more=posted.length<QUEST_SCHEDULE.length;
+ return `<div class="panel notice-board"><h3 class="cz" style="color:var(--gold2);text-align:center">📜 Notice Board</h3>
+  ${posted.map(m=>`<div class="nb-row"><b>${m.n}</b>${fresh.includes(m.id)?' <span class="nb-new">NEW</span>':''}
+   <span class="small">${m.d} · <span class="gold">${m.reward}g</span></span></div>`).join('')}
+  ${more?'<p class="small nb-more" style="margin-top:8px;text-align:center">More notices will be pinned as the winter drags on.</p>':''}</div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, hubTab, newGame, resetCampaign});

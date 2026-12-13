@@ -113,7 +113,16 @@ camp signposts and then become enterable from the village. Quests of a location 
 - `QUEST_SCHEDULE`, `G.quests` state, embark shows only revealed quests, village notice board + "new" marker.
 - Boss gate change as described above.
 
+#### Phase 4 as built
+- **Data**: `QUEST_SCHEDULE` in `js/data-missions.js` (`start` x2: short, gather; `timed`: medium, long; `boss`). Numbers in `TUNE.quests` (`initial:2`, `perReveal:2`, `bossManorDone:3`).
+- **State**: `G.quests={revealed,sinceReveal,manorDone,seen}` (`dev/types.d.ts`; `defaultQuests` in `js/locations.js` drops unknown ids; `normalizeSave` posts the initial two for a save whose manor is already discovered and sets `bossUnlocked` from "boss posted").
+- **Rules** (`js/locations.js`): `revealInitialQuests` on discovery; `questExpeditionDone(manor, foundHere)` from `finishExpedition` (same "counts as a mission" rule as `missionsDone`; the run in which the manor was discovered does not count towards the next post, `EXP.foundHere`); the boss is posted (and `bossUnlocked` set) when all others are posted and `manorDone >= 3`. The boss card is hidden until then. `missionAvailable` = location discovered AND quest posted, so embark/`ensureMission`/last-party logic follow automatically.
+- **UI**: summary "New quest posted: ..."; estate tab "Notice Board" (`noticeBoardHTML`, NEW tags until the embark screen is opened, teaser "More notices will be pinned as the winter drags on"); "Before you march" row for new notices; Steward hint texts no longer promise "3 expeditions".
+- **Dev**: `?fixture=hub&manor=1&done=N`; smoke 34/34 (3 new quest steps). Checked in a short landscape viewport; portrait relies on flex-wrap rows (not looked at on a phone-width screen).
+
 ### 5. Verification (inside each phase)
+Phases 1-4 are complete; the verification below ran inside each phase.
+
 `npm run check`, smoke test `22/22` + new steps, `npm run codemap`, one commit per phase.
 
 ## Gaps found in review (must be handled in the named phase)

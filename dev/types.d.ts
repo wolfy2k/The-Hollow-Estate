@@ -99,6 +99,8 @@ interface Expedition {
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
   startCamp?: number; camp?: number; newBest?: boolean;
+  /** The manor was discovered during this run (it does not count towards the next quest post). */
+  foundHere?: boolean;
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
   foeDepth?: number;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
@@ -114,6 +116,8 @@ interface Game {
   path: { best: number };
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
+  /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
+  quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[] };
   // optional, set lazily
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
 }

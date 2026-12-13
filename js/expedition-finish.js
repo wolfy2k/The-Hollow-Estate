@@ -13,7 +13,7 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat)return;
 function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint('');
  const m=mission(),survivors=partyHeroes(),ext=isExterior();
- let reward=0,bonusCrests=0,bonusBusts=0;
+ let reward=0,bonusCrests=0,bonusBusts=0,posted=[];
  if(success){
   if(ext){
    const b=exteriorDepthBonus(extStepsWalked());
@@ -23,10 +23,9 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
     const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
     if(unowned.length)EXP.loot.push(pick(unowned).n);
    }
-   if(extStepsWalked()>=1){ G.missionsDone++; if(G.missionsDone>=3)G.bossUnlocked=true; }
+   if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
-   reward=m.reward; G.missionsDone++;
-   if(G.missionsDone>=3)G.bossUnlocked=true;
+   reward=m.reward; G.missionsDone++; posted=questExpeditionDone(true);
    if(m.objective==='boss')G.campaignWon=true;
   }
  }
@@ -71,6 +70,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${lootCrests} crests · ♟ +${lootBusts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
    <p class="small" style="margin-top:4px">${metaLine}</p>
    <div class="sum-heroes">${heroRows.join('')}</div>
+   ${posted.length?`<p class="gold quest-posted" style="margin-top:8px">New quest posted: ${posted.join(", ")}</p>`:""}
    ${newTrinkets.length?`<p style="margin-top:6px">✦ Trinket: ${newTrinkets.join(', ')}</p>`:''}
    ${dead?`<p class="small" style="margin-top:8px">Graves in the churchyard: ${dead}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}

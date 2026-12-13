@@ -37,6 +37,11 @@ const TUNE={
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
  },
+ quests:{
+  initial:2,               // manor quests posted the moment the manor is discovered
+  perReveal:2,             // finished expeditions (any kind) per newly posted quest
+  bossManorDone:3          // completed manor missions needed (besides all quests posted) to open the Steward
+ },
  exterior:{
   unchartedChance:.25, roadCurioChance:.28,
   // fight difficulty 1/2/3 (Light/Fight/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops

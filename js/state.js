@@ -25,7 +25,7 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
  return {v:1,gold:1200,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:['t2','t6'],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
   stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},
-  coach:[],reliefUsed:{tavern:0,abbey:0},expedition:null,seenIntro:false,path:{best:0},locations:defaultLocations()}; }
+  coach:[],reliefUsed:{tavern:0,abbey:0},expedition:null,seenIntro:false,path:{best:0},locations:defaultLocations(),quests:defaultQuests()}; }
 let saveCorrupt=false;
 let _saveWarned=false; // warn about a failing save only once
 function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
@@ -41,6 +41,8 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0))};
  g.locations=defaultLocations(g.locations);
+ g.quests=defaultQuests(g.quests); if(g.locations.manor==='discovered')revealInitialQuests(g);
+ g.bossUnlocked=g.quests.revealed.includes('boss');
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];

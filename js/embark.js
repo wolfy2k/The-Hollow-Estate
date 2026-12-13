@@ -7,13 +7,13 @@
 function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
  const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&!h.resting;});
  return ids.length===4; }
-function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; window.scrollTo(0,0);
+function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; markQuestsSeen(); window.scrollTo(0,0);
  if(lastPartyValid()){ UI.party=[...G.last.party];
   UI.prov={food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov};
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission))&&(G.last.mission!=='boss'||G.bossUnlocked))UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
- if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&locationDiscovered('manor'))UI.mission='boss';
+ if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&questRevealed('boss'))UI.mission='boss';
  ensureMission(); render(); }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
@@ -75,7 +75,7 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
       <p class="small" style="margin-top:2px">Oil, food and rest only work at camps — pack for the stretch.</p>`
     :`<p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
       <p class="small" style="margin-top:2px">Danger <span style="color:${mm.tier===1?'#9fe8b0':mm.tier===2?'#ffd76a':'#ff8a7a'}">${levelPips(mm.tier,3,'Danger')}</span> ${mm.tier===1?'gentle':mm.tier===2?'serious':'severe'} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>`}
-   ${locked?'<p class="red small">Locked — complete 3 expeditions first.</p>':''}
+   ${locked?'<p class="red small">Locked.</p>':''}
    ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>
   ${extMode?startPickerHTML():''}
   <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>

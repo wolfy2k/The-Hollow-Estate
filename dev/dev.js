@@ -5,6 +5,7 @@
 
    URLs (open index.html with these query strings, e.g. file:///.../index.html?dev=1&speed=4&seed=1&fixture=combat):
      ?seed=N                         deterministic Math.random (mulberry32)
+     ?fixture=hub[&tab=roster][&manor=1][&done=N]  (manor discovered, N manor expeditions counted: quests posted as in play)
      ?fixture=hub[&tab=roster]       new campaign, village, optional tab (estate|roster|coach|upgrades|relief|graveyard)
      ?fixture=embark                 embark screen
      ?fixture=explore                inside a fresh expedition, first room
@@ -47,11 +48,17 @@
   /* ---- fixtures ---- */
   async function toHub(p) {
     localStorage.clear(); newGame(); await sleep(60); closeModal();
+    if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
     if (p.tab) hubTab(p.tab);
+  }
+  /** Manor discovered with the initial quests posted, then `done` counted manor expeditions (reveals quests as in play). */
+  function manorState(done) {
+    G.locations.manor = 'discovered'; G.quests = defaultQuests(); revealInitialQuests();
+    for (let i = 0; i < done; i++) questExpeditionDone(true);
   }
   async function toEmbark() { await toHub({}); gotoEmbark(); await sleep(60); }
   async function toExplore() {
-    await toHub({}); G.locations.manor = 'discovered'; gotoEmbark(); await sleep(60); startExpedition();
+    await toHub({ manor: 1 }); gotoEmbark(); await sleep(60); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
   }
@@ -148,7 +155,7 @@
         hubTab(t); if (!(document.querySelector('#app').innerHTML.length > 300)) return 'empty tab ' + t; }
       return true; });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
-      await toHub({}); G.locations.manor = 'discovered'; const tab = $('[data-act="hubTab"][data-a1="roster"]');
+      await toHub({ manor: 1 }); const tab = $('[data-act="hubTab"][data-a1="roster"]');
       if (!tab) return 'no roster tab button'; tab.click();
       if (UI.hubTab !== 'roster') return 'registered function not dispatched (hubTab)';
       gotoEmbark(); await sleep(60);
@@ -325,7 +332,35 @@
       if (JSON.parse(localStorage.getItem(SAVE_KEY)).locations.manor !== 'discovered') return 'not saved';
       finishExpedition(true); await sleep(200); UI.screen = 'hub'; gotoEmbark(); await sleep(60);
       const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join();
-      return (ids === 'short,gather,medium,long,exterior' && /Dismiss the Steward/.test($('#app').innerHTML)) || 'embark lists ' + ids; });   // boss card is shown locked
+      return (ids === 'short,gather,exterior' && G.quests.revealed.join() === 'short,gather') || 'embark lists ' + ids + ' / ' + G.quests.revealed; });
+    await step('quests: discovery posts exactly 2; the board marks them NEW until embark is viewed', async () => {
+      await toHub({ manor: 1 }); hubTab('estate'); const h = () => $('#app').innerHTML;
+      if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
+      if ((h().match(/nb-new/g) || []).length < 2 || !/More notices will be pinned/.test(h())) return 'board lacks NEW markers / teaser';
+      gotoEmbark(); await sleep(40); hubTab('estate'); if (/class="nb-new"/.test(h())) return 'NEW not cleared after viewing embark';
+      return unseenQuests().length === 0 || 'unseen left';
+    });
+    await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 manor missions', async () => {
+      await toHub({ manor: 1 }); const rev = () => G.quests.revealed.join();
+      questExpeditionDone(false); if (rev() !== 'short,gather') return 'revealed after 1: ' + rev();
+      questExpeditionDone(false); if (rev() !== 'short,gather,medium') return 'after 2: ' + rev();
+      gotoEmbark(); await sleep(40);
+      const ids = $$('[data-act="pickMission"]').map(b => b.dataset.a1).join(); if (ids !== 'short,gather,medium,exterior') return 'embark lists ' + ids;
+      questExpeditionDone(false); questExpeditionDone(false); if (rev() !== 'short,gather,medium,long') return 'after 4: ' + rev();
+      if (G.bossUnlocked || G.quests.manorDone !== 0) return 'boss open without manor missions';
+      questExpeditionDone(true); questExpeditionDone(true); if (G.bossUnlocked) return 'boss open at 2 manor missions';
+      const out = questExpeditionDone(true); if (!G.bossUnlocked || !out.includes('Dismiss the Steward')) return 'boss not opened at 3: ' + out;
+      return questRevealed('boss') || 'boss not posted';
+    });
+    await step('quests: summary announces a newly posted quest; old saves load; unknown ids dropped', async () => {
+      await toHub({ manor: 1 }); G.quests.sinceReveal = 1; gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      finishExpedition(true); await sleep(200);
+      if (!/New quest posted: The Servants/.test($('#summary').innerHTML)) return 'no announcement';
+      const old = JSON.parse(JSON.stringify(G)); old.quests = undefined; old.bossUnlocked = true;
+      const g = normalizeSave(old); if (g.quests.revealed.join() !== 'short,gather' || g.bossUnlocked) return 'old save: ' + JSON.stringify(g.quests);
+      return defaultQuests({ revealed: ['x', 'long'], sinceReveal: -3 }).revealed.join() === 'long' || 'unknown id kept';
+    });
     await step('locations: no board on replayed camps', async () => {
       await toExterior({ start: '5' }); await sleep(150);
       return (!EXP.map.rooms[EXP.room].loc && !scene().doors.some(x => String(x.id) === 'loc:manor')) || 'board on a replayed camp'; });

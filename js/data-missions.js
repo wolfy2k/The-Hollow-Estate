@@ -24,6 +24,11 @@ const LOCATIONS=[
   rumour:'Rumours of a manor beyond the road…',
   d:'The estate house the village once served. Expeditions into its rooms start from the village.',
   found:'Between the pines a frozen chimney smokes: a manor, its gate ajar. The village coach can take you there.'}];
+/** Manor quest reveal order. `start` = visible the moment the manor is discovered (count: TUNE.quests.initial);
+    `timed` = one posted every TUNE.quests.perReveal finished expeditions, in this order; `boss` = opens once every other
+    quest is posted and TUNE.quests.bossManorDone manor missions are done. */
+const QUEST_SCHEDULE=[
+ {id:'short',how:'start'},{id:'gather',how:'start'},{id:'medium',how:'timed'},{id:'long',how:'timed'},{id:'boss',how:'boss'}];
 const CURIOS=[
  {n:'Locked Strongbox',d:'Iron-bound, frost-sealed. Something shifts inside when tilted.',item:'key',itemLabel:'Use a skeleton key',
   bare:[['loot',.55,'The lock yields. Inside, the family silver — and a smell of old pennies.'],

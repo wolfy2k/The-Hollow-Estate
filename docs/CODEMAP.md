@@ -20,17 +20,17 @@ Data/consts: CLASSES:7
 Enemy definitions and skill sets.
 Data/consts: ENEMIES:6
 
-## js/data-missions.js · 90 lines
+## js/data-missions.js · 95 lines
 Mission objectives and room curio outcome tables.
-Data/consts: MISSIONS:7 LOCATIONS:22 CURIOS:27 EXT_CURIOS:54
-Functions: findCurio:89
+Data/consts: MISSIONS:7 LOCATIONS:22 QUEST_SCHEDULE:30 CURIOS:32 EXT_CURIOS:59
+Functions: findCurio:94
 
 ## js/data-narration.js · 122 lines
 Narrator lines, barks and non-repeating line picker.
 Data/consts: NARR:6 BARKS:111
 Functions: pickNarr:117
 
-## js/data-tuning.js · 64 lines
+## js/data-tuning.js · 69 lines
 Central balance, threshold, chance and combat-timing constants.
 Data/consts: TUNE:6
 
@@ -39,14 +39,14 @@ Procedural WebAudio sound effects and ambience drone (no audio files).
 Data/consts: AC:7 SFX:19
 Functions: audio:8 tone:9 noise:13 startDrone:27 stopDrone:32 setDroneIntensity:33 startAmbient:37 stopAmbient:45 startWind:62 stopWind:71
 
-## js/state.js · 111 lines
+## js/state.js · 113 lines
 Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 Data/consts: SAVE_KEY:7 UI:11
-Functions: newHero:12 freshGame:22 save:31 normalizeSave:35(49) load:84 heroById:91 quirkObj:92 modsOf:93 maxHp:100 heroStats:102 rosterCap:107 refreshCoach:108
+Functions: newHero:12 freshGame:22 save:31 normalizeSave:35(51) load:86 heroById:93 quirkObj:94 modsOf:95 maxHp:102 heroStats:104 rosterCap:109 refreshCoach:110
 
-## js/locations.js · 52 lines
+## js/locations.js · 90 lines
 Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
-Functions: defaultLocations:9 locationById:14 locationDiscovered:15 locationCamp:17 missionLocation:19 missionAvailable:21 availableMissions:22 ensureMission:24 nextUndiscovered:29 offerLocationAtCamp:31 locationBoardOf:36 discoverLocation:42
+Functions: defaultLocations:9 locationById:14 locationDiscovered:15 locationCamp:17 missionLocation:19 missionAvailable:21 availableMissions:22 ensureMission:24 nextUndiscovered:29 offerLocationAtCamp:31 locationBoardOf:36 discoverLocation:42 defaultQuests:54 questRevealed:60 unseenQuests:62 markQuestsSeen:63 revealInitialQuests:65 maybeOpenBoss:72 questExpeditionDone:80
 
 ## js/ui.js · 166 lines
 Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
@@ -61,9 +61,9 @@ Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 a
 Modals, settings, tutorial guide card, help.
 Functions: modal:10 closeModal:28 confirmModal:32 narratorModal:37 showSettings:40 setSetting:63 setTutSetting:64 setMutedSetting:67 tut:72 guide:83 guidePump:86 hideGuide:90 guideReset:92 showHelp:93
 
-## js/hub.js · 139 lines
+## js/hub.js · 150 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
-Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(52) resetCampaign:101 marchChecklist:104 hubEstate:116 locationsPanelHTML:132
+Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:41 hubTab:48 renderHub:49(52) resetCampaign:101 marchChecklist:104 hubEstate:117 locationsPanelHTML:134 noticeBoardHTML:140
 
 ## js/hub-roster.js · 82 lines
 Village roster and stagecoach tabs, hero detail and upgrades of a hero.
@@ -104,9 +104,9 @@ Functions: drawExplore:6 exploreProps:40(62) exploreParty:102(46) exploreLantern
 Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 Functions: extHash:11 extSkyCache:16(59) extMountainCache:75(129) extRidgeTile:204(49) extPineCache:253(72) extBirchCache:325(48) extRoadWallCache:373(57) extBoughSprite:430
 
-## js/scene-exterior.js · 570 lines
+## js/scene-exterior.js · 571 lines
 Kingdom Two Crowns-inspired horizontal winter side-scroller for
-Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:53(74) extDrawMountains:127 extDrawRidgesAndShafts:158 extDrawMidForest:182(52) extDrawRoadside:234 extDrawRoad:263(97) extDrawFrozenStream:360(106) drawExteriorBG:466 drawExteriorForeground:490(66) extDrawFlare:556
+Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:53(74) extDrawMountains:127 extDrawRidgesAndShafts:158 extDrawMidForest:182(52) extDrawRoadside:234 extDrawRoad:263(97) extDrawFrozenStream:360(106) drawExteriorBG:466 drawExteriorForeground:490(67) extDrawFlare:557
 
 ## js/scene-bg.js · 262 lines
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
@@ -198,11 +198,11 @@ Functions: executeSkill:6 skillTarget:38(41) skillApproach:79 skillSupport:103 s
 ## js/init.js · 13 lines
 Boot: clear stale view state and render the title screen. Must load last.
 
-## css/base.css · 303 lines
+## css/base.css · 308 lines
 
 ## css/expedition.css · 383 lines
 
 ## css/refinements.css · 111 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 8061 lines in 45 files.
+Total JS: 8123 lines in 45 files.
