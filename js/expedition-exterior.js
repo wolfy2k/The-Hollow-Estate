@@ -22,9 +22,9 @@ function exteriorDepthBonus(depth){
  };
 }
 /** Room type for a junction: camp at camp depths, scheduled fights (see isFightDepth), otherwise a quiet find. */
-function pickExteriorType(map,depth,used){
+function pickExteriorType(depth,used,wantFoes){
  if(campAtDepth(depth))return 'milestone';
- if(isFightDepth(map,depth))return 'battle';
+ if(wantFoes)return 'battle';
  const pool=['curio','curio','treasure']; // resting moved to camps
  const fresh=pool.filter(t=>!used.has(t));
  return pick(fresh.length?fresh:pool);
@@ -41,9 +41,12 @@ function expandCrossroadsOn(map,roomId){
  const usedNames=new Set([cur.roadName||'']);
  const usedTypes=new Set();
  let unchartedUsed=false;
+ // a scheduled-fight junction mixes boards: at most 2 foes boards, the rest are ordinary finds (so the fight can be dodged)
+ const foeCount=isFightDepth(map,nextDepth)?(count===2?RI(1,2):2):0;
+ const foeSlots=new Set([...Array(count).keys()].sort(()=>Math.random()-.5).slice(0,foeCount));
  for(let i=0;i<count;i++){
   const id=map.rooms.length;
-  const type=pickExteriorType(map,nextDepth,usedTypes);
+  const type=pickExteriorType(nextDepth,usedTypes,foeSlots.has(i));
   usedTypes.add(type);
   let roadName=camp?'Old Village Post-Road':pick(EXT_ROAD_NAMES);
   for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);

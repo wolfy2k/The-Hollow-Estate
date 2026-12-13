@@ -245,8 +245,17 @@
         if (f.length === 2 && Math.abs(f[0] - f[1]) < 2) return 'back-to-back ' + f;
       }
       for (let i = 0; i < 200; i++) {
-        const n = 2 + (i % 2), rs = /** @type {any[]} */ (Array.from({ length: n }, () => ({ type: 'battle' }))); assignThreats(rs);
+        const n = 2, rs = /** @type {any[]} */ (Array.from({ length: n }, () => ({ type: 'battle' }))); assignThreats(rs);
         if (new Set(rs.map(r => r.threat)).size !== n || rs.some(r => !(r.threat >= 1 && r.threat <= 3))) return 'threats not distinct: ' + rs.map(r => r.threat);
+      }
+      const fm = { fights: {} };
+      for (let d = 1; d < 60; d++) {
+        for (let rep = 0; rep < 20; rep++) {
+          const m = { rooms: [{ depth: d - 1, y: 0, expanded: false, roadName: '' }], edges: [], adj: [[]], depth: [0], fights: fm.fights };
+          expandCrossroadsOn(m, 0);
+          const foes = m.rooms.filter((r, i) => i && r.type === 'battle').length, fightDay = isFightDepth(fm, d);
+          if (fightDay ? (foes < 1 || foes > 2) : foes !== 0) return `depth ${d}: ${foes} foes boards (fight depth ${fightDay})`;
+        }
       }
       await toExterior({ depth: '1' });
       return (campAtDepth(5) === 1 && campAtDepth(10) === 2 && campAtDepth(4) === 0 && !isFightDepth(EXP.map, 5)) || 'camp depth maths';

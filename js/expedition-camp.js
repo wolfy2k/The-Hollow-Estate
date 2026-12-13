@@ -29,7 +29,7 @@ function isFightDepth(map,depth){
 /** Give the sibling fight rooms of one junction different difficulties (1 Light, 2 Fight, 3 Hard), so the choice means something. */
 function assignThreats(rooms){
  const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
- const lv=f.length===1?[2]:f.length===2?[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]:[1,2,3];
+ const lv=f.length===1?[RI(1,3)]:[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]; // two foes boards, two distinct levels
  const sh=lv.slice().sort(()=>Math.random()-.5);
  f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; });
 }

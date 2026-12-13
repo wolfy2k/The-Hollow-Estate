@@ -56,7 +56,8 @@ camp signposts and then become enterable from the village. Quests of a location 
 - **Camp-only provisions:** Burn Oil, Eat and the new once-per-camp "Rest by the Fire" work only at a camp on the Endless Path
   (disabled elsewhere, also in combat); roadside lean-tos are no longer generated (old saves still load them).
 - **Fight difficulty:** "Ambush" is renamed Foes. Sibling boards get different levels (1-3 swords, graded colour): enemy HP x.85/1/1.2, 3/default/4 foes, +0/1/2 small gold drops (`TUNE.exterior.threat`). Fights can still hide
-  behind Uncharted boards.
+  behind Uncharted boards. A scheduled-fight junction mixes boards: at most 2 Foes boards (distinct levels when 2) plus ordinary
+  finds, so the fight can be dodged when the junction has a spare board (budget is soft).
 - **New best camp** grants `TUNE.exterior.newBestCrests` crests.
 - The junction right before a camp has a single board; all camps of one number are one room.
 - Code: `js/expedition-camp.js` (logic), `js/scene-exterior-camp.js` (art). Smoke is 26/26.
