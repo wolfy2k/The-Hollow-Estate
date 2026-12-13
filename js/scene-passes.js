@@ -65,7 +65,7 @@ function exploreProps(ctx,t,dt,s){
    s.doors=[]; s.doorRec=1;
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
   }else{
-   const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1));
+   const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1),!PORTRAIT&&s.partyOff>0?clamp(s.partyOff/70,0,1):0); // party at a curio: signpost recedes
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
    drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);

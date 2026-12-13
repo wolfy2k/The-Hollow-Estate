@@ -56,13 +56,15 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  // so their shift is exactly the painting's shift (-camDelta*far,
  // since the standing painting pans at camX*far): doors, object and
  // painting move as one background, never with the party.
- const camDelta=PORTRAIT?120:250,doorDelta=-camDelta*PARALLAX.far;
+ // exterior landscape: the world holds still and only the heroes walk up to the object (the signpost just recedes)
+ const still=isExterior()&&!PORTRAIT;
+ const camDelta=still?0:PORTRAIT?120:250,doorDelta=-camDelta*PARALLAX.far;
  // landscape: stop SHORT of the object. The object itself slides left by
  // doorDelta during the walk, so aim at where it will END, minus its half
  // width and the front hero's half width (the old fixed 118px ran the
  // knight into the table). Clamped to the old travel range.
  const kO=clamp(L.sprite/272,.52,1.18),stopGap=108*kO+L.sprite*.2+28;
- const offT=PORTRAIT?27:clamp(objectX()+doorDelta-stopGap-VW*.445,60,260);
+ const offT=PORTRAIT?27:clamp(objectX()+doorDelta-stopGap-VW*.445,60,still?340:260);
  const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,ph0=s.walkPhase,wall0=s.wallScroll;
  const last={v:Math.floor(ph0/Math.PI)};
  const dist=camDelta+Math.abs(offT-off0)*(PORTRAIT?.22:1);
