@@ -23,7 +23,7 @@ function extSceneLights(s){
   const addProp=(roomId,off)=>{
    const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[roomId];
    if(!rm)return;
-   const hasObj=(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest')&&!rm.cleared||rm.type==='milestone';
+   const hasObj=extRoomHasObj(rm);
    if((EXP.map.adj[roomId]||[]).length){
     const px=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+off;
     if(px>-120&&px<VW+120)out.push({x:px-22,r:60,a:.42,col:'255,204,114'});
@@ -248,7 +248,7 @@ function extDrawRoadside(ctx,s,camX){
  // warm path preview shimmer when hovering a crossroads signpost board
  if(EXP&&!EXP.combat&&!EXP.roadLeg&&!s.transit&&s.walking<.3&&s.hoverDoor!=null){
   const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[EXP.room];
-  const hasObj=rm&&((rm.type==='curio'||rm.type==='treasure'||rm.type==='rest')&&!rm.cleared||rm.type==='milestone');
+  const hasObj=extRoomHasObj(rm);
   const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(s.doorOff||0);
   const by=PORTRAIT?L.doorFloor+8:FLOOR+4;
   ctx.save(); ctx.globalCompositeOperation='screen';

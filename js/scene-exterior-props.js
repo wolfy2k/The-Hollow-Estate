@@ -20,6 +20,10 @@ function extSignInfo(r){
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
 
+/** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
+    the signpost must not shift sideways when the party finishes with the object. */
+function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest'||rm.type==='milestone'); }
+
 /* Draw one weathered forward-pointing wooden arrow board nailed to the crossroads signpost. */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  const tip=17,isMs=r.type==='milestone';
@@ -97,7 +101,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[];
  if(!adj.length)return;
  const rm=EXP.map.rooms[roomId];
- const hasObj=rm&&((rm.type==='curio'||rm.type==='treasure'||rm.type==='rest')&&!rm.cleared||rm.type==='milestone');
+ const hasObj=extRoomHasObj(rm);
  const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
