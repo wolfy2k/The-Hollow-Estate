@@ -158,14 +158,14 @@ function campBench(ctx,x0,x1,top,h,alpha){
  ctx.restore();
 }
 /** Hero i of n: its normal party spot, blended (sit = 0..1) toward a half circle around the camp fire.
-    The two left heroes face right, the two right heroes face left; inner heroes stand a touch further back. */
+    The two left heroes face right, the two right heroes face left; inner heroes stand further back, outer ones step forward. */
 function campHeroPos(i,n,sit){
  const p=partyPos(i),out={x:p.x,y:p.y,scale:p.scale,flip:false};
  if(!(sit>0)||n<1)return out;
  const sp=n>1?Math.abs(partyPos(0).x-partyPos(1).x):L.spacing*.94;
  const j=n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t);
  const tx=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,inner=1-Math.abs(t)/m;
- out.x=p.x+(tx-p.x)*sit; out.y=p.y-6*inner*sit; out.scale=p.scale*(1-.04*inner*sit);
+ out.x=p.x+(tx-p.x)*sit; out.y=p.y+(14*(1-inner)-9*inner)*sit; out.scale=p.scale*(1+(.05*(1-inner)-.04*inner)*sit);
  out.flip=sit>.5&&t>0;
  return out;
 }
