@@ -50,9 +50,13 @@ camp signposts and then become enterable from the village. Quests of a location 
 
 #### Phase 1 as built (owner-approved additions beyond the list above)
 - Camp prop is a waiting **village carriage** (the tap target) with tents; the whole scene gets a warm grade at a camp.
+- **Camp action bar:** Rest by the Fire, Burn Oil, Eat as equal fire actions; "Board the Carriage" is a separate gold-outlined
+  exit at the end (replaces the Signal Flare button at a camp). Portrait puts the carriage on its own row.
 - **Per-camp look**: mood cycles dusk / dawn / aurora by camp number; camp 3+ second tent, 5+ palisade, 10+ watchtower.
 - **Party stands in a half circle** around its own campfire (outer heroes forward, left pair faces right, right pair faces
   left); a log with the set-down lantern lies beside it; steaming pot, sleeper by the tent, snow stops over the fire.
+  The fire is **world-anchored**: it scrolls in with the camp, ahead of the party, and the heroes walk over to it once the
+  world stops (`campSitBlend`, `campHeroPos`, `extCampFireX` in `scene-exterior-camp.js`).
 - **Camp-only provisions:** Burn Oil, Eat and the new once-per-camp "Rest by the Fire" work only at a camp on the Endless Path
   (disabled elsewhere, also in combat); roadside lean-tos are no longer generated (old saves still load them).
 - **Fight difficulty:** "Ambush" is renamed Foes. Sibling boards get different levels (1-3 swords, graded colour): enemy HP x.85/1/1.2, 3/default/4 foes, +0/1/2 small gold drops (`TUNE.exterior.threat`). Fights can still hide
@@ -61,7 +65,9 @@ camp signposts and then become enterable from the village. Quests of a location 
 - **New best camp** grants `TUNE.exterior.newBestCrests` crests.
 - The junction right before a camp has a single board; all camps of one number are one room.
 - Code: `js/expedition-camp.js` (logic), `js/scene-exterior-camp.js` (art). Smoke is 26/26.
-- Not done / open: short-landscape layout check, old-save load test, post-camp junction where every branch can be a fight.
+- Open: old-save load test (a save with `'milestone'` rooms lacking `camp`); balance of Light/Fight/Hard (HP/foe-count/bonus-gold
+  numbers are first guesses, play each once); whether dodging a fight should cost something (bonus gold only on Foes boards today).
+- Checked visually in landscape, short landscape and portrait (camp scene, action bar). Dev note: `?fixture=exterior&camp=N` jumps to camp N.
 
 ### 2. Start-from picker & scaling
 - Embark picker (scratch / camp 1..best, default best). `startExpedition` sets start depth/tier from it.

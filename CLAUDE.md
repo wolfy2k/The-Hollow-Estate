@@ -54,5 +54,5 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 
 ## Status
 Done: core bug pass, UI/UX + graphics overhaul (aligned combat spatial cues, enriched skill cards, legible nameplates/intents, grounded sprites/doors/curios, Hub/Embark/Summary polish, portrait-mobile layout), endless exterior mode (*The Ještěd Road* horizontal parallax renderer, signposts, roadside finds/ambushes, numbered Camps with persistent `G.path.best`, Signal Flares), type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`26/26`), 42 JS files, central `js/data-tuning.js`, entity-split `js/data*.js`.
-In progress: `docs/PLAN-camps.md` (camps/progress/locations/quests). Phase 1 done; Phases 2-5 pending. Room type string `'milestone'` is the camp (kept for save compat).
+In progress: `docs/PLAN-camps.md` (camps/progress/locations/quests). Phase 1 done (see "Phase 1 as built" there); Phases 2-5 pending. Room type string `'milestone'` is the camp (kept for save compat).
 Remaining optional debt: split oversized exterior/HUD files (>350 lines) and functions >60 lines, wrap remaining >140-char lines (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.
