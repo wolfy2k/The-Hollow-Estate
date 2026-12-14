@@ -39,7 +39,7 @@ js/locations.js     discoverable locations and quests posted over time
 js/ui*.js           snow, fullscreen, topbar, hero cards, modals, settings, help
 js/hub*.js          title screen + village hub (roster, stagecoach, buildings, relief, upgrades)
 js/embark.js        expedition preparation (objective, party, provisions)
-js/scene-*.js       canvas layout, FX, DOM HUD, split interior/exterior parallax render passes and props, camp art
+js/scene-*.js       canvas layout, FX, DOM HUD (lantern light gauge, provisions), split interior/exterior parallax render passes and props, camp art
 js/expedition*.js   map generation, room/road traversal (including endless Ještěd Road), curios, loot, extraction/retreat, summary
 js/combat*.js       turn-based rank combat, actions, effects, status, stress, AI, turn flow
 js/init.js          boot — must load last
@@ -90,7 +90,8 @@ the key between origins via the browser devtools console
 ## Controls
 
 - Mouse / touch for everything.
-- `F` — fullscreen toggle · `M` — expedition map · `Esc` — close / cancel.
+- `F` — fullscreen toggle · `M` — expedition map · `L` — lantern (light) panel ·
+  `Esc` — close / cancel.
 - In combat: `1`–`4` select a skill, `←`/`→` cycle targets,
   `Space`/`Enter` confirm.
 - Exploring: `↑`/`↓` highlight any door or signpost board and `Enter` goes there;
@@ -107,14 +108,15 @@ Animation speed is a testing aid, not a player setting (players always run
 at 1×):
 
 - `index.html?dev=1` — 2× animation speed; `?dev=1&speed=N` for N×
-  (clamped to 0.25–4).
+  (clamped to 0.25–4). Dev sessions are silent (no AudioContext); add
+  `&sound=1` to hear sound and music.
 - From the console: `HOLLOW_DEV.setSpeed(2)`, `HOLLOW_DEV.speed`.
 - Nothing about speed is saved.
 
 ## Editing tips
 
-- Balance lives in `js/data-tuning.js` (combat, stress, torch, expedition,
-  timings) and `js/data-classes.js` / `js/data-enemies.js` /
+- Balance lives in `js/data-tuning.js` (combat, stress, torch, relief,
+  expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` /
   `js/data-missions.js` — most tweaks need no other file.
 - New art: drop a `.webp` into `assets/` and reference it by relative
   path (`assets/…` from HTML/JS, `../assets/…` from `css/*.css`).

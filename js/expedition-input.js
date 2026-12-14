@@ -58,7 +58,8 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(/INPUT|TEXTAREA|SELECT/.test(tag||''))return;
  if(EXP.over)return;
  if(e.key==='m'||e.key==='M'){toggleMap();return;}
- if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;}
+ if(e.key==='l'||e.key==='L'){toggleLight();return;}
+ if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;}
   if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();} return; }
  if(C&&C.phase==='player'){
   if(['1','2','3','4','5'].includes(e.key)){selectSkill(+e.key-1);return;}
@@ -73,7 +74,9 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
   if(e.key===' '||e.key==='Enter'){e.preventDefault();
    const room=EXP.map.rooms[EXP.room];
    const hasRoadObj=isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj;
-   if(s.curioChoice||hasRoadObj||(isExterior()&&room.type==='milestone')||((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))approachObject();} }
+   // at a camp Enter never rides home (that ends the run): it highlights a board, a second Enter marches there
+   if(extAtCamp()&&!s.curioChoice&&!hasRoadObj){ cycleDoor(1); return; }
+   if(s.curioChoice||hasRoadObj||((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))approachObject();} }
 });
 /** ↑/↓ outside combat: highlight the next signpost board / door (every board is reachable, not only the outer two);
     Enter then marches there. The choice is announced for screen readers. */

@@ -107,7 +107,7 @@ function exteriorRoomFlavor(r){
 /* Torch drain & winter cold tick once per exterior road segment. */
 function extStepTorch(){
  EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep),0,100);
- if(EXP.torch<50)tut('torch','The lantern is fading. Darkness makes horrors crueller — and loot richer. On the road, oil only burns at a camp — reach the next one to relight the lantern.');
+ if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. On the road, oil only burns at a camp — reach the next one to relight the lantern.');
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  updateHUD();
 }
@@ -156,7 +156,7 @@ function startRoadCurio(leg){
 function enterRoadAmbush(leg){
  const s=scene();
  s.extRoadObj=null; s.curioChoice=false; s.transit=null; s.corridorA=0;
- EXP.foeDepth=(EXP.depth||0)+1;
+ EXP.foeDepth=EXP.depth||0; // the stretch this leg walks (a leg into a camp still belongs to the stretch before it)
  enterRoomCombat({roadAmbush:true});
 }
 /* Forward-only exterior travel with at most 1 hidden roadside find per leg. */
@@ -164,8 +164,9 @@ async function moveExteriorTo(nextId){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return;
- s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.hoverDoor=null;
+ s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.hoverDoor=null;
  hint('Marching up the Ještěd road… tap to hurry');
+ narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
@@ -226,7 +227,20 @@ async function arriveExterior(nextId){
   hint('Tap the glowing roadside object to investigate, or follow the signpost');
  else hint('Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'));
 }
+/** After a flight from a Foes crossroads: back to the signpost before it (the foes keep the road ahead). */
+function fallBackToSignpost(parentId){
+ const s=scene(),to=EXP.map.rooms[parentId];
+ if(!to)return;
+ EXP.prevRoom=EXP.room; EXP.room=parentId;
+ EXP.depth=to.depth!=null?to.depth:Math.max(0,(EXP.depth||0)-1); EXP.foeDepth=EXP.depth;
+ s.extRoadObj=null; s.extCurve=0; s.curioChoice=false; s.approachCam=0;
+}
 /* Safe extraction from a camp (100% loot + depth bonus). Internal names keep 'milestone' for save compatibility. */
+/** Ride Home ends the expedition, so the button and a tap on the carriage ask first (like Retreat). */
+function askRideHome(){ if(!extAtCamp()||scene().busy||EXP.over)return;
+ const bg=exteriorDepthBonus(extStepsWalked()).gold; SFX.click();
+ confirmModal(`Ride home to the village? The expedition ends here: you keep everything you carry, plus ${bg}g for the road walked.`,
+  extractAtMilestone); }
 async function extractAtMilestone(){
  const s=scene();
  if(!isExterior()||s.busy||EXP.combat||EXP.roadLeg||EXP.over||s.ended)return;
@@ -314,4 +328,4 @@ function renderExteriorMinimap(mm,s){
   </div>
   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${extDangerText(EXP.depth)} · ${EXP.explored} crossroads</span><button class="ghost" data-act="toggleMap">Close (M)</button></div>`;
 }
-registerFns({extractAtMilestone, useFlare});
+registerFns({askRideHome, extractAtMilestone, useFlare});

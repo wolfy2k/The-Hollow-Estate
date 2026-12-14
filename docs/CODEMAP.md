@@ -16,28 +16,29 @@ Data/consts: NAMES_F:6 NAMES_M:7 SURNAMES:8 QUIRKS_POS:13 QUIRKS_NEG:18 AFFLICTI
 Hero classes and their combat skills.
 Data/consts: CLASSES:7
 
-## js/data-enemies.js · 108 lines
+## js/data-enemies.js · 110 lines
 Enemy definitions and skill sets.
 Data/consts: ENEMIES:6
+Functions: skillStress:109
 
-## js/data-missions.js · 95 lines
+## js/data-missions.js · 119 lines
 Mission objectives and room curio outcome tables.
 Data/consts: MISSIONS:7 LOCATIONS:22 QUEST_SCHEDULE:30 CURIOS:32 EXT_CURIOS:59
-Functions: findCurio:94
+Functions: findCurio:118
 
 ## js/data-narration.js · 122 lines
 Narrator lines, barks and non-repeating line picker.
 Data/consts: NARR:6 BARKS:111
 Functions: pickNarr:117
 
-## js/data-tuning.js · 73 lines
+## js/data-tuning.js · 80 lines
 Central balance, threshold, chance and combat-timing constants.
 Data/consts: TUNE:6
 
-## js/audio.js · 72 lines
+## js/audio.js · 74 lines
 Procedural WebAudio sound effects and ambience drone (no audio files).
-Data/consts: AC:7 SFX:19
-Functions: audio:8 tone:9 noise:13 startDrone:27 stopDrone:32 setDroneIntensity:33 startAmbient:37 stopAmbient:45 startWind:62 stopWind:71
+Data/consts: AC:7 DEV_SILENT:9 SFX:21
+Functions: audio:10 tone:11 noise:15 startDrone:29 stopDrone:34 setDroneIntensity:35 startAmbient:39 stopAmbient:47 startWind:64 stopWind:73
 
 ## js/state.js · 122 lines
 Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
@@ -48,65 +49,73 @@ Functions: newHero:12 defaultKit:23 heroKit:25 heroSkills:30 freshGame:31 save:4
 Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 Functions: defaultLocations:9 locationById:14 locationDiscovered:15 locationCamp:17 missionLocation:19 missionAvailable:21 availableMissions:22 ensureMission:24 nextUndiscovered:29 offerLocationAtCamp:31 locationBoardOf:36 discoverLocation:42 defaultQuests:54 questRevealed:60 unseenQuests:62 markQuestsSeen:63 revealInitialQuests:65 maybeOpenBoss:72 questExpeditionDone:80
 
-## js/ui.js · 166 lines
+## js/ui.js · 117 lines
 Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-Functions: fsElement:40 fsSupported:41 fsEmbedded:43 fsClearlyDesktop:48 fsUseMaximize:62 fsOn:65 fsBtn:66 syncFsButtons:71 fsToast:78 fsRelayout:82 setMaximized:88 exitFs:106 fsViewportSane:109 fsBailToMaximize:117 fsHealthCheck:118 toggleFullscreen:125 onFsChange:156
+Functions: fsElement:35 fsSupported:36 fsWebview:38 fsAvailable:39 fsOn:40 fsLabel:41 fsBtn:42 syncFsButtons:46 fsToast:50 fsRelayout:54 exitFs:59 fsViewportSane:62 fsBail:71 fsHealthCheck:72 toggleFullscreen:78 onFsChange:107
 
-## js/ui-widgets.js · 76 lines
+## js/ui-widgets.js · 72 lines
 Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-Data/consts: CLASS_ICON:58
-Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 applyMute:39 toggleMute:43 bars:44 heroTags:49 levelPips:57 conditionOf:59 heroCard:67
+Data/consts: CLASS_ICON:56
+Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 applyMute:38 bars:42 heroTags:47 levelPips:55 conditionOf:57 heroCard:65
 
-## js/ui-modal.js · 145 lines
+## js/ui-modal.js · 154 lines
 Modals, settings, tutorial guide card, help.
-Functions: modal:10 closeModal:29 confirmModal:33 narratorModal:38 showExpeditionMenu:41 showSettings:49 setSetting:72 setTutSetting:73 setMutedSetting:76 tut:81 guide:92 guidePump:95 hideGuide:99 guideReset:101 showHelp:102 maybeAskMotion:132 answerMotion:140
+Functions: modal:10 closeModal:29 confirmModal:33 narratorModal:38 showExpeditionMenu:41 showSettings:50 setSetting:73 setTutSetting:74 setMutedSetting:77 tut:81 guide:92 guidePump:95 hideGuide:99 guideReset:101 showHelp:102 maybeAskMotion:141 answerMotion:149
 
-## js/hub.js · 143 lines
+## js/hub.js · 146 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
-Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:43 hubTab:50 renderHub:51(51) resetCampaign:102 marchChecklist:105 hubEstate:118 noticeBoardHTML:133
+Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:43 hubTab:50 renderHub:51(54) resetCampaign:105 marchChecklist:108 hubEstate:121 noticeBoardHTML:136
 
 ## js/hub-roster.js · 95 lines
 Village roster and stagecoach tabs, hero detail and upgrades of a hero.
 Functions: hubRoster:6 heroDetail:15 kitHTML:55 toggleKit:64 spentGold:69 upWeapon:70 upArmor:71 upSkill:72 equipTrinket:73 unequipTrinket:74 dismissHero:75 rosterLine:78 hubCoach:83 recruit:91
 
-## js/hub-town.js · 78 lines
+## js/hub-town.js · 81 lines
 Village buildings: upgrades, rest and treatment, graveyard.
 Data/consts: UPGRADES:6
-Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 relief:51 treatAffliction:56 treatQuirk:59 hubGraveyard:63
+Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 reliefCost:28 hubRelief:30 relief:54 treatAffliction:59 treatQuirk:62 hubGraveyard:66
 
 ## js/embark.js · 180 lines
 Expedition preparation screen: objective, party of four, provisions.
 Functions: lastPartyValid:7 gotoEmbark:10 destOf:20 curDest:21 destinations:23 destMissions:25 selectDest:28 embarkProv:35 pickDest:36 embarkTo:38 destInfo:40 destCardHTML:49 destRumourHTML:55 destGridHTML:59 questGridHTML:61 roadStepHTML:70 pathBest:74 startCampChoice:76 pickStart:77 stepStart:78 startPickerHTML:80 embarkAgain:92 suggestedProv:93 applySuggestedProv:98 provWarnings:102 provCost:113 rankFit:115 renderEmbark:118(51) toggleParty:169 moveParty:173 adjProv:175
 
-## js/scene-layout.js · 232 lines
+## js/scene-layout.js · 234 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 Data/consts: VW:17 RANK_SCALE:20 PARALLAX:44
-Functions: transitOff:49 roomPan:57 setLayout:64(42) layoutStage:106 layoutPortraitCombat:136 compactCombatRanks:147 combatBadgeY:148 layoutCamera:150 heroPos:166 enemyPos:169 partyPos:172 objectX:177 enemyXs:187 UH:207 fy:224 cy:230 objTopY:231
+Functions: transitOff:49 roomPan:57 setLayout:64(43) layoutStage:107 layoutPortraitCombat:137 compactCombatRanks:148 combatBadgeY:149 layoutCamera:151 heroPos:167 enemyPos:170 partyPos:173 objectX:178 enemyXs:188 UH:209 fy:226 cy:232 objTopY:233
 
-## js/scene-fx.js · 155 lines
+## js/scene-fx.js · 165 lines
 Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
-Data/consts: IMG:28
-Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 tween:59 burst:63 motes:67 plateUnitAt:72 dockQuiet:77 floater:78 shake:111 flash:118 vignette:120 srSay:125 showBanner:127 narrate:133 hint:139 syncMid:145
+Data/consts: IMG:29
+Functions: settings:18 reducedMotion:25 applySettings:26 scene:37 gsleep:56 tween:60 burst:64 motes:68 plateUnitAt:73 dockQuiet:78 floater:79 shake:112 flash:119 vignette:121 srSay:126 showBanner:129 narrate:137 narrRelease:141 setDockHTML:144 hint:147 syncMid:155
 
-## js/scene-hud.js · 391 lines
+## js/scene-hud.js · 383 lines
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-Functions: renderExpedition:7(53) toggleMuteScene:60 toggleMap:61 retreatClick:62 confirmRetreat:67 cancelRetreat:68 updateHUD:69(56) sceneLabel:125 curioOdds:132 renderActionBar:137(58) combatProvBtn:195 pips:199 skillCardMeta:206 skillDisabledReason:227 renderSkillBar:231 fxText:267 setPreview:283 targetPreview:285 previewTarget:295 renderPreview:297(45) cancelTargeting:342 renderMinimap:344(48)
+Functions: renderExpedition:7(55) objectiveShort:62 toggleMuteScene:67 toggleMap:68 retreatClick:69 confirmRetreat:74 cancelRetreat:75 hudTitle:77 hudTrack:84 hudLoot:98 updateHUD:104 sceneLabel:125 curioOdds:132 setActionBar:139 renderActionBar:140(46) combatProvBtn:186 pips:190 skillCardMeta:197 skillDisabledReason:218 renderSkillBar:222 fxText:258 setPreview:274 targetPreview:276 previewTarget:286 renderPreview:288(45) cancelTargeting:333 renderMinimap:335(49)
 
-## js/scene-render.js · 243 lines
+## js/scene-lantern.js · 57 lines
+The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
+Functions: lightGauge:9 lightFxHTML:12 hudLight:15 lightDropBanner:32 lightNextText:38 renderLanternPanel:44 toggleLight:55
+
+## js/scene-supplies.js · 58 lines
+Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
+Functions: provState:8 flareState:22 provisionButtons:33 showSupplies:45 useSupply:54
+
+## js/scene-render.js · 271 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-Functions: startLoop:7 toVirtual:16 drawScene:21(55) sceneEase:76 sceneBlur:97 sceneJolt:107 sceneTimers:117 sceneCamera:125(55) sceneLantern:180 sceneOverlays:210 sceneGrade:236
+Functions: startLoop:7 toVirtual:16 drawScene:21(53) sceneEase:74 sceneBlur:95 sceneJolt:105 sceneTimers:115 sceneCamera:123(57) sceneLight:180 sceneFigureLight:183 figurePools:186 lightHole:190 sceneDarkness:199 sceneLantern:217 sceneOverlays:238 sceneGrade:264
 
-## js/scene-passes.js · 283 lines
+## js/scene-passes.js · 301 lines
 Canvas exploration, combat and particle/floater render passes.
-Functions: drawExplore:6 exploreProps:40(62) exploreParty:102(46) exploreLantern:148 drawCombat:179 drawEffects:212 fxProjectiles:240 fxFloaters:258
+Functions: drawExplore:6 exploreProps:40(62) exploreParty:102(46) exploreLantern:148 lanternBody:171 lanternGlass:182 drawCombat:197 drawEffects:230 fxProjectiles:258 fxFloaters:276
 
-## js/scene-exterior-sprites.js · 472 lines
+## js/scene-exterior-sprites.js · 485 lines
 Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
-Functions: extHash:11 extSkyCache:16(59) extMtnGrad:75 extJestedTower:84 extJestedSprite:122(60) extMountainCache:182(50) extRidgeTile:232(49) extPineCache:281(72) extBirchCache:353(48) extRoadWallCache:401(57) extBoughSprite:458
+Functions: extHash:11 extSkyCache:16(59) extMtnGrad:75 extJestedTower:85 extJestedProfile:118 extJestedRibs:133 extJestedTexture:152 extJestedSprite:164 extMountainCache:195(50) extRidgeTile:245(49) extPineCache:294(72) extBirchCache:366(48) extRoadWallCache:414(57) extBoughSprite:471
 
-## js/scene-exterior.js · 577 lines
+## js/scene-exterior.js · 588 lines
 Kingdom Two Crowns-inspired horizontal winter side-scroller for
-Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:53(74) extDrawMountains:127 extDrawRidgesAndShafts:164 extDrawMidForest:188(52) extDrawRoadside:240 extDrawRoad:269(97) extDrawFrozenStream:366(106) drawExteriorBG:472 drawExteriorForeground:496(67) extDrawFlare:563
+Functions: extHorY:10 extWrap:14 extSceneLights:17 extDrawSky:56(74) extDrawMountains:130(41) extDrawRidgesAndShafts:171 extDrawMidForest:195(52) extDrawRoadside:247 extDrawRoad:276(97) extDrawFrozenStream:373(106) drawExteriorBG:479 drawExteriorForeground:503(71) extDrawFlare:574
 
 ## js/scene-bg.js · 262 lines
 Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
@@ -121,64 +130,72 @@ Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death disso
 Data/consts: FIGCACHE:141
 Functions: silhouette:8 brightSprite:18 drawSprite:25 spriteGround:65 spriteBody:81 drawDeath:105 bakeRim:119 figureSprite:142(41)
 
-## js/scene-figures.js · 234 lines
+## js/scene-figures.js · 235 lines
 Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 Data/consts: IDLE_POSE:34
-Functions: unitDrawPos:6 idlePulse:42 idlePose:45 drawUnit:77(48) unitSmoothState:125 unitPoseSway:147 unitDrawFigure:163 unitQueuePlate:201
+Functions: unitDrawPos:6 idlePulse:42 idlePose:45 drawUnit:77(49) unitSmoothState:126 unitPoseSway:148 unitDrawFigure:164 unitQueuePlate:202
 
 ## js/scene-plates.js · 191 lines
 Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 Data/consts: INTENT_GLYPH:97
 Functions: plateMetrics:10 combatPlateHeight:14 drawBars:21(48) drawStressBar:69 intentCached:104 statusChips:112 drawPlate:135(57)
 
-## js/scene-doors.js · 316 lines
+## js/scene-doors.js · 332 lines
 Canvas doors: doorway layout, frame, leaves, weathering and plaque.
-Functions: doorSpots:6 doorLayout:18(50) drawDoors:68(42) doorHalo:110 doorSurround:119 doorCarving:139 doorOpening:156 doorLeaves:164(54) doorWallGrade:218 doorSill:236 doorWinter:264 doorPlaque:281
+Data/consts: DOOR_ART:109 DOOR_WOOD:193
+Functions: doorSpots:6 doorLayout:18(50) drawDoors:68 doorArch:103 doorHash:110 doorArt:112 doorHalo:128 doorStones:135 doorStoneWear:167 doorKeystone:185 doorPlanks:195 doorGrain:216 doorIron:231 doorStud:249 doorShade:253 doorSillArt:264 doorLive:275 doorPlaque:296
 
-## js/scene-props.js · 344 lines
+## js/scene-props.js · 433 lines
 Canvas doors and room objects (curios) for the exploration scene.
-Functions: drawRoomObject:6(67) propChest:73 propPortrait:113 propGrave:146 propTable:181 propConfessional:212 propRubble:240 propRest:263 propBoss:293 propGrade:301 objectLabel:314
+Data/consts: CHEST_WOOD:81
+Functions: drawRoomObject:6(68) propChest:74 chestVault:79 chestBody:83 chestLid:102 chestIron:123 chestRivet:148 chestRime:151 propPortrait:166 portraitSitter:190 portraitDamage:220 propGrave:235 propTable:270 propConfessional:301 propRubble:329 propRest:352 propBoss:382 propGrade:390 objectLabel:403
 
-## js/scene-exterior-props.js · 505 lines
+## js/scene-exterior-props.js · 370 lines
 Central weathered wooden crossroads signpost with adaptive forward boards
 Data/consts: EXT_SIGN_META:7
-Functions: extSignInfo:15 extRoomHasObj:28 drawSignBoard:31(74) drawSignpost:105(67) drawExteriorObject:172(58) extPropKind:230 extSnowBase:239 extObjectLabel:258 extWheel:282 extPropCoach:298(57) extPropShrine:355(45) extPropWell:400(44) extPropShelter:444 extPropCairn:479
+Functions: extSignInfo:15 extRoomHasObj:28 drawSignBoard:31(75) drawSignpost:106(68) drawExteriorObject:174(64) extPropKind:238 extSnowBase:252 extObjectLabel:271 extWheel:295 extPropCoach:312 extBrokenWheel:339 extCoachTrunk:354
 
-## js/scene-camp-art.js · 125 lines
+## js/scene-camp-art.js · 142 lines
 Camp props with painted depth: textured canvas tents and the carriage body are baked once into
-Data/consts: CAMP_BAKE:8
-Functions: campBake:10 campGrain:15 campTentSprite:20 campTentArt:60 campCarriageSprite:67 campFireArt:98
+Data/consts: CAMP_BAKE:8 CAMP_TONGUES:99
+Functions: campBake:10 campGrain:15 campTentSprite:20 campTentArt:60 campCarriageSprite:67 campFlames:100 campFireArt:118
 
-## js/scene-exterior-camp.js · 241 lines
+## js/scene-exterior-finds.js · 450 lines
+Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
+Data/consts: EXT_KILN_VENTS:155
+Functions: findBeam:9 findSnow:17 extPropCart:23 extCartArt:25 extCartBed:42 extCartBarrel:68 extPropGibbet:83 extGibbetPost:90 extGibbetCrow:112 extGibbetCage:121 extPropKiln:140 extKilnArt:156 extPropWoodpile:192 extWoodpileArt:194 extPropHighSeat:226 extHighSeatArt:228 extHighSeatAntlers:252 findStone:263 findIncise:284 extPropCairn:290 extCairnArt:292 extPropShrine:312 extShrineArt:324 extShrineRoof:349 extPropWell:366 extWellArt:368 extWellRoof:393 extPropShelter:409 extLeanToArt:416 extLeanToBoughs:434
+
+## js/scene-exterior-camp.js · 261 lines
 Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
-Data/consts: CAMP_MOODS:190
-Functions: campTent:8 campFire:10 campCarriage:12 campPalisade:28 campWatchtower:43 campSleeper:54 extPropCamp:64 extCampPartyFire:75 campBench:97 campHeroPos:122 campLanternProp:133 campFireX:146 extCampFireX:151 campSitBlend:153 extCampSignDressing:161 extCampAmount:178 campAurora:196 extCampAtmosphere:210
+Data/consts: CAMP_MOODS:210
+Functions: campTent:8 campFire:10 campCarriage:12 campPalisade:28 campWatchtower:43 campSleeper:54 extPropCamp:64 extCampPartyFire:75 campTripod:95 campBench:114 campHeroPos:139 campLanternProp:152 campFireX:166 extCampFireX:171 campSitBlend:173 extCampSignDressing:181 extCampAmount:198 campAurora:216 extCampAtmosphere:230
 
-## js/expedition-input.js · 118 lines
+## js/expedition-input.js · 121 lines
 Pointer/keyboard input inside expeditions and combat target cycling.
 Data/consts: RETREAT_TIP:17
-Functions: pickUnit:9 onCanvasMove:19 onCanvasTap:31(49) cycleDoor:80 doorName:85 cycleTarget:89 confirmSkill:95 walkDirection:103
+Functions: pickUnit:9 onCanvasMove:19 onCanvasTap:31(52) cycleDoor:83 doorName:88 cycleTarget:92 confirmSkill:98 walkDirection:106
 
-## js/expedition.js · 146 lines
+## js/expedition.js · 159 lines
 Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-Functions: genMap:7 startExpedition:35 serializeExp:60 deserializeExp:62 snapshotCombat:69 resumeCombat:82 mission:111 partyHeroes:112 objectiveText:113 checkObjective:119 torchBand:127 torchLabel:129 roomTitle:131 roomFlavor:134 expLog:143
+Data/consts: LIGHT_BANDS:129
+Functions: genMap:7 startExpedition:35 serializeExp:60 deserializeExp:62 snapshotCombat:69 resumeCombat:82 mission:111 partyHeroes:112 objectiveText:113 checkObjective:119 torchBand:128 torchBandFloor:131 torchLabel:132 torchEffects:134 roomTitle:144 roomFlavor:147 expLog:156
 
-## js/expedition-camp.js · 97 lines
+## js/expedition-camp.js · 130 lines
 Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
-Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 isFightDepth:21 assignThreats:30 threatHpMul:37 extScale:39 extFoeScale:42 extDangerText:44 campRecordArrival:46 campArrivalFx:56 campSummaryLine:66 campHudText:73 extAtCamp:80 campOnlyBlock:85 restAtCamp:90
+Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 isFightDepth:21 assignThreats:30 threatHpMul:37 extLevel:39 extScale:41 extFoeScale:44 extDangerText:46 extCompRow:48 extNewFoes:50 campDangerLine:54 campRecordArrival:57 campArrivalFx:67 campSummaryLine:79 campHudText:86 campTrackHTML:94 campProgressLabel:106 campHere:111 extAtCamp:113 campOnlyBlock:118 restAtCamp:123
 
-## js/expedition-exterior.js · 318 lines
+## js/expedition-exterior.js · 332 lines
 Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 Data/consts: EXT_ROAD_NAMES:7
-Functions: isExterior:13 exteriorDepthBonus:14 pickExteriorType:24 expandCrossroadsOn:31 expandCrossroads:71 genExteriorMap:76 exteriorRoomTitle:88 exteriorRoomFlavor:96 extStepTorch:108 extPrepareDest:115 walkExteriorLeg:121 startRoadCurio:145 enterRoadAmbush:156 moveExteriorTo:163 resumeExteriorLeg:194 arriveExterior:208 extractAtMilestone:230 useFlare:243 renderExteriorMinimap:257(62)
+Functions: isExterior:13 exteriorDepthBonus:14 pickExteriorType:24 expandCrossroadsOn:31 expandCrossroads:71 genExteriorMap:76 exteriorRoomTitle:88 exteriorRoomFlavor:96 extStepTorch:108 extPrepareDest:115 walkExteriorLeg:121 startRoadCurio:145 enterRoadAmbush:156 moveExteriorTo:163 resumeExteriorLeg:195 arriveExterior:209 fallBackToSignpost:231 askRideHome:240 extractAtMilestone:244 useFlare:257 renderExteriorMinimap:271(62)
 
 ## js/expedition-walk.js · 176 lines
 Expedition movement: provisions use, walking between rooms, corridor events.
 Functions: useOil:6 eatFood:12 stepTick:48 walkTravel:50 returnWalk:82 walkIn:99 corridorEvent:109 moveToRoom:138
 
-## js/expedition-curio.js · 178 lines
+## js/expedition-curio.js · 188 lines
 Expedition rooms: stress, loot, curios, treasure, resting.
-Functions: addStress:6 gainLoot:12 activeCurio:30 approachObject:36(56) leaveCurio:92 resolveCurio:99(52) openTreasure:151 restRoom:165
+Functions: addStress:6 heartAttack:13 gainLoot:22 activeCurio:40 approachObject:46(56) leaveCurio:102 resolveCurio:109(52) openTreasure:161 restRoom:175
 
 ## js/expedition-finish.js · 133 lines
 Expedition end: retreat, finish and summary, campaign recap, return to village.
@@ -189,26 +206,26 @@ Turn-based rank combat: initiative, skills, status effects, stress, death, victo
 Data/consts: BACKNESS:72
 Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 rankSpan:23 intentOf:26 intentBase:29 skillsOf:45 unitStats:46 makeEnemyUnit:58 makeHeroUnit:67 backOf:74 extComposition:75 enemyComposition:81 layoutCombat:92 enterRoomCombat:97(49) clog:146 validTargets:154
 
-## js/combat-actions.js · 122 lines
+## js/combat-actions.js · 127 lines
 Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-Functions: selectSkill:6 unitInfo:24 showCombatItems:42 useCombatItem:52 combatProv:56 moveActive:69 passTurn:76 roadFleeCost:83 fleeTip:87 fleeCombat:91
+Functions: selectSkill:6 unitInfo:24 showCombatItems:42 useCombatItem:52 combatProv:56 moveActive:69 passTurn:76 roadFleeCost:83 fleeTip:87 fleeCombat:92
 
 ## js/combat-effects.js · 138 lines
 Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 Functions: syncHeroesFromCombat:6 healUnit:9 applyStress:18 flushResolves:26 checkResolve:27 damageUnit:51 killEnemy:71 killHero:79 shiftUnit:91 skillKind:96 projKind:103 flyProjectile:108 classFlourish:121
 
-## js/combat-flow.js · 290 lines
+## js/combat-flow.js · 291 lines
 Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
-Functions: executeSkill:6 skillTarget:38(41) skillApproach:79 skillSupport:103 skillImpact:120 skillStatus:151 nextRound:171 advanceQueue:185(44) endTurn:229 enemyAct:234 checkCombatEnd:253 combatVictory:257 combatWipe:284
+Functions: executeSkill:6 skillTarget:38(41) skillApproach:79 skillSupport:103 skillImpact:120 skillStatus:151 nextRound:171 advanceQueue:186(44) endTurn:230 enemyAct:235 checkCombatEnd:254 combatVictory:258 combatWipe:285
 
-## js/init.js · 14 lines
+## js/init.js · 12 lines
 Boot: clear stale view state and render the title screen. Must load last.
 
-## css/base.css · 338 lines
+## css/base.css · 342 lines
 
-## css/expedition.css · 387 lines
+## css/expedition.css · 504 lines
 
-## css/refinements.css · 138 lines
+## css/refinements.css · 139 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 8558 lines in 46 files.
+Total JS: 9279 lines in 49 files.

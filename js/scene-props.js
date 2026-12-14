@@ -14,6 +14,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  if(x<-240||x>VW+240)return;
  ctx.save();ctx.globalAlpha*=alpha;
  const k=clamp(L.sprite/272,.52,1.18);
+ sceneLight(x,y-140*k,150*k,190*k,ctx.globalAlpha);
  const clickOk=interactive&&(active||(room.type==='boss'&&!room.cleared));
  if(clickOk){
   let lyTop=Math.max(L.stageTop+26,y-300*k);
@@ -69,77 +70,165 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  objectLabel(ctx,t,s,room,x,y,k,active,interactive);
  ctx.restore();
 }
-/* Strongbox / treasure chest. */
+/* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
 function propChest(ctx,x,y){
-  ctx.save();
-  // domed lid + body with layered wood shading and ink contour
-  const cg2=ctx.createLinearGradient(x-72,y-148,x+72,y);
-  cg2.addColorStop(0,'#634627');cg2.addColorStop(.45,'#3d2a16');cg2.addColorStop(1,'#1a1007');
-  ctx.fillStyle=cg2;
-  ctx.beginPath();ctx.moveTo(x-72,y);ctx.lineTo(x-72,y-78);
-  ctx.arc(x,y-78,72,Math.PI,0);ctx.lineTo(x+72,y);ctx.closePath();ctx.fill();
-  // vertical plank seams + subtle lid curvature shade
-  ctx.strokeStyle='rgba(8,6,4,.65)';ctx.lineWidth=2;
-  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x+i*28,y-144+Math.abs(i)*10);ctx.lineTo(x+i*28,y);ctx.stroke();}
-  const lidSh=ctx.createLinearGradient(0,y-150,0,y-78);
-  lidSh.addColorStop(0,'rgba(255,220,160,.16)');lidSh.addColorStop(.6,'rgba(0,0,0,0)');lidSh.addColorStop(1,'rgba(0,0,0,.38)');
-  ctx.fillStyle=lidSh;ctx.beginPath();ctx.arc(x,y-78,72,Math.PI,0);ctx.fill();
-  // wrought-iron straps with beveled metallic highlight + rivets
-  const ig=ctx.createLinearGradient(x-72,0,x+72,0);
-  ig.addColorStop(0,'#2b323e');ig.addColorStop(.5,'#191e27');ig.addColorStop(1,'#10141c');
-  ctx.fillStyle=ig;ctx.fillRect(x-72,y-84,144,12);
-  ctx.fillRect(x-58,y-142,13,142);ctx.fillRect(x+45,y-142,13,142);
-  ctx.fillStyle='rgba(190,205,225,.2)';ctx.fillRect(x-71,y-84,142,2);
-  ctx.fillStyle='#556074';
-  for(const rx of [x-51.5,x+51.5])for(const ry of [y-120,y-96,y-58,y-22]){
-   ctx.beginPath();ctx.arc(rx,ry,2,0,6.283);ctx.fill();}
-  // brass lockplate and keyhole
-  const bg=ctx.createLinearGradient(x-12,y-98,x+12,y-50);
-  bg.addColorStop(0,'#e8c878');bg.addColorStop(.5,'#b58d42');bg.addColorStop(1,'#6d501d');
-  ctx.fillStyle=bg;ctx.strokeStyle='rgba(8,6,4,.9)';ctx.lineWidth=1.8;
-  ctx.beginPath();ctx.roundRect(x-11,y-96,22,42,4);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#100c08';ctx.beginPath();ctx.arc(x,y-76,3.5,0,6.283);ctx.fill();
-  ctx.fillRect(x-1.8,y-75,3.6,10);
-  // outer ink contour + organic frost clusters along crown
-  ctx.strokeStyle='rgba(6,8,12,.92)';ctx.lineWidth=2.6;
-  ctx.beginPath();ctx.moveTo(x-72,y);ctx.lineTo(x-72,y-78);
-  ctx.arc(x,y-78,72,Math.PI,0);ctx.lineTo(x+72,y);ctx.closePath();ctx.stroke();
-  ctx.fillStyle='rgba(205,228,246,.42)';
-  ctx.beginPath();ctx.ellipse(x-30,y-142,20,4.5,-.22,0,6.283);
-  ctx.ellipse(x+26,y-143,18,4,.2,0,6.283);ctx.fill();
-  ctx.restore();
+  const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestBody(g); chestLid(g); chestIron(g); chestRime(g); });
+  const k=1.15; // drawn a little larger: fills the old chest's footprint under its label
+  ctx.drawImage(sp,x-92*k,y-160*k,sp.width/CAMP_PX*k,sp.height/CAMP_PX*k); }
+/** Point on the lid's crown curve at t (0 = left end, 1 = right end). */
+function chestVault(t){ const W=73,y0=-84,yc=-128,u=1-t;
+  return [u*u*u*-W+3*u*u*t*-W+3*u*t*t*W+t*t*t*W,u*u*u*y0+3*u*u*t*yc+3*u*t*t*yc+t*t*t*y0]; }
+const CHEST_WOOD=['#4a321d','#3f2a18','#52391f','#38261a','#45301b'];
+/* Body: five horizontal boards, each its own tone, grain and streaks; damp and dark at the foot. Origin = ground centre. */
+function chestBody(g){ const W=70,T=-74;
+  g.fillStyle='rgba(2,4,8,.55)'; g.beginPath(); g.ellipse(4,2,86,7,0,0,6.283); g.fill();
+  g.save(); g.beginPath(); g.rect(-W,T,W*2,-T); g.clip();
+  for(let i=0;i<5;i++){ const by=T+i*(-T/5),bh=-T/5;
+   g.fillStyle=CHEST_WOOD[i]; g.fillRect(-W,by,W*2,bh);
+   for(let j=0;j<16;j++){ const sx=-W+extHash(i*31+j)*W*2,sl=10+extHash(i*17+j)*34;
+    g.fillStyle=`rgba(10,6,2,${.14+.2*extHash(i*7+j)})`; g.fillRect(sx,by+1+extHash(i*13+j)*(bh-3),sl,1); }
+   g.fillStyle='rgba(0,0,0,.6)'; g.fillRect(-W,by+bh-1.2,W*2,1.4);
+   g.fillStyle='rgba(214,170,120,.12)'; g.fillRect(-W,by,W*2,1); }
+  campGrain(g,-W,T,W*2,-T,7,.26,.07);
+  const sh=g.createLinearGradient(-W,0,W,0); // lit from the lantern side (left), falling off to the right
+  sh.addColorStop(0,'rgba(255,200,140,.1)'); sh.addColorStop(.5,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.42)');
+  g.fillStyle=sh; g.fillRect(-W,T,W*2,-T);
+  const ft=g.createLinearGradient(0,T,0,0); ft.addColorStop(0,'rgba(0,0,0,0)'); ft.addColorStop(1,'rgba(4,3,2,.5)');
+  g.fillStyle=ft; g.fillRect(-W,T,W*2,-T);
+  g.restore();
+  g.strokeStyle='rgba(6,8,12,.92)'; g.lineWidth=2.4; g.strokeRect(-W,T,W*2,-T);
 }
-/* Ancestor's portrait. */
+/* Lid: a barrel vault of curved slats with a highlight along the crown, closing on an overhanging lip. */
+function chestLid(g){ const W=73,base=-74,top=-132;
+  const vault=()=>{ g.beginPath(); g.moveTo(-W,base); g.lineTo(-W,base-10);
+   g.bezierCurveTo(-W,top+4,W,top+4,W,base-10); g.lineTo(W,base); g.closePath(); };
+  vault(); g.fillStyle='#3a2716'; g.fill();
+  g.save(); vault(); g.clip();
+  for(let i=0;i<7;i++){ const sx=-W+i*(W*2/7); g.fillStyle=CHEST_WOOD[(i*3)%5]; g.fillRect(sx+.6,top,W*2/7-1.2,base-top);
+   g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(sx+W*2/7-1,top,1.4,base-top); }
+  campGrain(g,-W,top,W*2,base-top,19,.24,.08);
+  const cv=g.createLinearGradient(0,top+8,0,base); // vault curvature: crown catches the light, flanks fall away
+  cv.addColorStop(0,'rgba(255,224,170,.2)'); cv.addColorStop(.35,'rgba(255,224,170,0)'); cv.addColorStop(1,'rgba(0,0,0,.4)');
+  g.fillStyle=cv; g.fillRect(-W,top,W*2,base-top);
+  const sd=g.createLinearGradient(-W,0,W,0); sd.addColorStop(0,'rgba(0,0,0,0)'); sd.addColorStop(1,'rgba(0,0,0,.4)');
+  g.fillStyle=sd; g.fillRect(-W,top,W*2,base-top);
+  g.restore();
+  vault(); g.strokeStyle='rgba(6,8,12,.92)'; g.lineWidth=2.4; g.stroke();
+  const lg=g.createLinearGradient(0,base-7,0,base+1); lg.addColorStop(0,'#2a3040'); lg.addColorStop(1,'#0e1118'); // iron lip
+  g.fillStyle=lg; g.fillRect(-W-2,base-7,W*2+4,8);
+  g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=1.4; g.strokeRect(-W-2,base-7,W*2+4,8);
+  g.fillStyle='rgba(190,205,225,.25)'; g.fillRect(-W-1,base-6.5,W*2+2,1.2);
+}
+/* Iron: straps over the vault and down the body, corner brackets, rivets, ring handles, hasp and a hanging padlock. */
+function chestIron(g){ const iron='#181c24',hi='rgba(190,205,225,.22)';
+  g.lineCap='butt';
+  for(const sx of [-46,46]){ g.strokeStyle=iron; g.lineWidth=11;
+   let t=.5+sx/146; for(let k=0;k<20;k++){ const d=chestVault(t)[0]-sx; t-=d/300; } // strap meets the crown at x = sx
+   const [,vy]=chestVault(t); g.beginPath(); g.moveTo(sx,0); g.lineTo(sx,vy+3); g.stroke();
+   g.strokeStyle=hi; g.lineWidth=1.2; g.beginPath(); g.moveTo(sx-5,-2); g.lineTo(sx-5,-84); g.stroke();
+   for(const ry of [-10,-30,-52,-92,vy+8])chestRivet(g,sx,ry); }
+  for(const [cx,cy,dx,dy] of [[-70,0,1,-1],[70,0,-1,-1],[-70,-74,1,1],[70,-74,-1,1]]){ // corner brackets
+   g.fillStyle=iron; g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx+dx*16,cy); g.lineTo(cx+dx*16,cy+dy*4);
+   g.lineTo(cx+dx*4,cy+dy*4); g.lineTo(cx+dx*4,cy+dy*16); g.lineTo(cx,cy+dy*16); g.closePath(); g.fill();
+   chestRivet(g,cx+dx*8,cy+dy*8); }
+  for(const sx of [-1,1]){ g.strokeStyle='#0c0e12'; g.lineWidth=3; g.beginPath(); g.arc(sx*74,-42,7,-Math.PI/2,Math.PI/2,sx<0); g.stroke();
+   g.strokeStyle='rgba(170,175,185,.35)'; g.lineWidth=1; g.beginPath(); g.arc(sx*74,-42,7,-Math.PI/2,0,sx<0); g.stroke(); }
+  const pg=g.createLinearGradient(-14,-90,14,-46);
+  pg.addColorStop(0,'#cfae62'); pg.addColorStop(.5,'#9a7634'); pg.addColorStop(1,'#4f3a16');
+  g.fillStyle=pg; g.strokeStyle='rgba(8,6,4,.92)'; g.lineWidth=1.6; // shield lockplate on the body
+  g.beginPath(); g.moveTo(-14,-72); g.lineTo(14,-72); g.lineTo(14,-52); g.quadraticCurveTo(0,-40,-14,-52); g.closePath();
+  g.fill(); g.stroke();
+  g.fillStyle='rgba(40,60,48,.35)'; g.beginPath(); g.ellipse(6,-50,6,3,0,0,6.283); g.fill(); // verdigris
+  g.fillStyle=iron; g.fillRect(-5,-86,10,26); g.strokeStyle='rgba(6,8,12,.9)'; g.strokeRect(-5,-86,10,26); // hasp from the lid
+  g.strokeStyle='#0c0e12'; g.lineWidth=3; g.beginPath(); g.arc(0,-58,6,Math.PI,0); g.stroke();         // padlock shackle
+  const lk=g.createLinearGradient(-9,-58,9,-40); lk.addColorStop(0,'#5b6272'); lk.addColorStop(1,'#1a1e26');
+  g.fillStyle=lk; g.beginPath(); g.roundRect(-9,-58,18,17,3); g.fill(); g.strokeStyle='rgba(6,8,12,.95)'; g.lineWidth=1.4; g.stroke();
+  g.fillStyle='#07080b'; g.beginPath(); g.arc(0,-51,2.2,0,6.283); g.fill(); g.fillRect(-1,-50,2,5);
+}
+function chestRivet(g,rx,ry){ g.fillStyle='#0b0d11'; g.beginPath(); g.arc(rx,ry,2.1,0,6.283); g.fill();
+  g.fillStyle='rgba(200,208,220,.45)'; g.beginPath(); g.arc(rx-.7,ry-.7,.8,0,6.283); g.fill(); }
+/* Rime: a lumpy snow cap along the crown, small icicles under the lip, hoarfrost rising from the ground. */
+function chestRime(g){
+  const cap=[]; for(let i=0;i<=24;i++){ const t=.12+.76*i/24,[px,py]=chestVault(t);
+   cap.push([px,py,Math.sin(Math.PI*i/24)*(4.5+2.2*extHash(i*3.3))]); }
+  g.fillStyle='rgba(228,240,252,.92)'; g.beginPath();
+  cap.forEach(([px,py,th],i)=>i?g.lineTo(px,py-th):g.moveTo(px,py-th));
+  for(let i=cap.length-1;i>=0;i--)g.lineTo(cap[i][0],cap[i][1]+(i%5===2?3.5:1.2)); g.closePath(); g.fill();
+  g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=1; g.beginPath();
+  cap.slice(4,13).forEach(([px,py,th],i)=>i?g.lineTo(px,py-th+.8):g.moveTo(px,py-th+.8)); g.stroke();
+  g.fillStyle='rgba(214,234,252,.55)';
+  for(const [ix,il] of [[-31,4],[22,5],[52,3.5]]){ g.beginPath(); g.moveTo(ix-1.4,-67); g.lineTo(ix+1.4,-67);
+   g.lineTo(ix,-67+il); g.closePath(); g.fill(); }
+  const fr=g.createLinearGradient(0,-26,0,0); fr.addColorStop(0,'rgba(205,228,248,0)'); fr.addColorStop(1,'rgba(205,228,248,.3)');
+  g.fillStyle=fr; g.fillRect(-70,-26,140,26);
+}
+/* Ancestor's portrait: carved, tarnished gilt frame around a dark oil painting, slashed across the canvas. */
 function propPortrait(ctx,x,y){
   ctx.save();
-  // wall shadow + ornate stepped gilt frame
-  ctx.fillStyle='rgba(2,4,8,.55)';ctx.fillRect(x-60,y-248,132,184);
+  ctx.fillStyle='rgba(2,4,8,.55)';ctx.fillRect(x-60,y-248,132,184);           // wall shadow
   const fg=ctx.createLinearGradient(x-68,y-256,x+68,y-70);
-  fg.addColorStop(0,'#9c7a3c');fg.addColorStop(.35,'#d4b064');fg.addColorStop(.7,'#7d5e28');fg.addColorStop(1,'#4d3714');
+  fg.addColorStop(0,'#8a6c36');fg.addColorStop(.3,'#c09c58');fg.addColorStop(.62,'#6e5326');fg.addColorStop(1,'#3e2c10');
   ctx.fillStyle=fg;ctx.fillRect(x-68,y-256,136,186);
   ctx.strokeStyle='rgba(6,8,12,.92)';ctx.lineWidth=2.6;ctx.strokeRect(x-68,y-256,136,186);
-  ctx.strokeStyle='rgba(255,232,170,.35)';ctx.lineWidth=1.5;ctx.strokeRect(x-63,y-251,126,176);
-  // recessed dark oil-painting canvas
-  const cv=ctx.createRadialGradient(x,y-178,12,x,y-164,86);
-  cv.addColorStop(0,'#2c3848');cv.addColorStop(.7,'#171f2b');cv.addColorStop(1,'#0b0f16');
+  ctx.strokeStyle='rgba(30,20,8,.55)';ctx.lineWidth=3;ctx.strokeRect(x-60,y-248,120,170);    // moulding groove
+  ctx.strokeStyle='rgba(255,232,170,.3)';ctx.lineWidth=1.2;ctx.strokeRect(x-64,y-252,128,178);
+  for(const [cx,cy] of [[x-62,y-250],[x+62,y-250],[x-62,y-76],[x+62,y-76]]){              // carved corner rosettes
+   ctx.fillStyle='#d6b468';ctx.beginPath();ctx.arc(cx,cy,6.5,0,6.283);ctx.fill();
+   ctx.strokeStyle='rgba(40,26,8,.8)';ctx.lineWidth=1.2;ctx.stroke();
+   ctx.fillStyle='#5a4118';ctx.beginPath();ctx.arc(cx,cy,2.4,0,6.283);ctx.fill(); }
+  const tn=ctx.createLinearGradient(0,y-110,0,y-70);tn.addColorStop(0,'rgba(20,26,22,0)');tn.addColorStop(1,'rgba(20,26,22,.45)');
+  ctx.fillStyle=tn;ctx.fillRect(x-68,y-110,136,40);                                         // tarnish creeping up
+  const cv=ctx.createRadialGradient(x-14,y-196,10,x,y-164,96);                               // the oil ground
+  cv.addColorStop(0,'#3a3426');cv.addColorStop(.55,'#1d1b15');cv.addColorStop(1,'#0a0a08');
   ctx.fillStyle=cv;ctx.fillRect(x-52,y-240,104,154);
+  portraitSitter(ctx,x,y);
+  portraitDamage(ctx,x,y);
   ctx.strokeStyle='rgba(6,8,12,.9)';ctx.lineWidth=2.5;ctx.strokeRect(x-52,y-240,104,154);
-  // painted coat, collar, and gaunt face
-  const coat=ctx.createLinearGradient(x-42,y-140,x+42,y-86);
-  coat.addColorStop(0,'#2e3748');coat.addColorStop(.5,'#1d2430');coat.addColorStop(1,'#10141c');
-  ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(x-42,y-86);ctx.quadraticCurveTo(x,y-146,x+42,y-86);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#c4b9a0';ctx.beginPath();ctx.moveTo(x-12,y-146);ctx.lineTo(x,y-126);ctx.lineTo(x+12,y-146);ctx.closePath();ctx.fill();
-  const face=ctx.createRadialGradient(x-6,y-190,4,x,y-182,34);
-  face.addColorStop(0,'#dfd3b8');face.addColorStop(.7,'#b0a284');face.addColorStop(1,'#6d624d');
-  ctx.fillStyle=face;ctx.beginPath();ctx.ellipse(x,y-182,25,34,0,0,6.283);ctx.fill();
-  ctx.strokeStyle='rgba(10,12,16,.7)';ctx.lineWidth=1.6;ctx.stroke();
-  // hollow shadowed eye sockets + gaunt mouth
-  ctx.fillStyle='#0d1118';
-  ctx.beginPath();ctx.ellipse(x-9.5,y-189,5.2,6.5,0,0,6.283);ctx.ellipse(x+9.5,y-189,5.2,6.5,0,0,6.283);ctx.fill();
-  ctx.fillStyle='rgba(220,235,255,.35)';
-  ctx.beginPath();ctx.arc(x-9,y-190,1.2,0,6.283);ctx.arc(x+10,y-190,1.2,0,6.283);ctx.fill();
-  ctx.strokeStyle='rgba(20,16,12,.7)';ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.moveTo(x-8,y-164);ctx.quadraticCurveTo(x,y-167,x+8,y-164);ctx.stroke();
+  ctx.restore();
+}
+/* The painted sitter: dark coat with a chain of office, white stock, a gaunt head lit from the upper left. */
+function portraitSitter(ctx,x,y){
+  ctx.save();ctx.beginPath();ctx.rect(x-52,y-240,104,154);ctx.clip();
+  const coat=ctx.createLinearGradient(x-48,y-150,x+48,y-86);
+  coat.addColorStop(0,'#2b2a26');coat.addColorStop(.5,'#16150f');coat.addColorStop(1,'#0a0a08');
+  ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(x-50,y-86);ctx.bezierCurveTo(x-46,y-130,x-26,y-146,x,y-148);
+  ctx.bezierCurveTo(x+26,y-146,x+46,y-130,x+50,y-86);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(190,150,70,.55)';ctx.lineWidth=1.4;ctx.setLineDash([2,1.6]);          // chain of office
+  ctx.beginPath();ctx.moveTo(x-22,y-140);ctx.quadraticCurveTo(x,y-112,x+22,y-140);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(200,160,80,.7)';ctx.beginPath();ctx.arc(x,y-118,3.4,0,6.283);ctx.fill();
+  ctx.fillStyle='#b9b09a';ctx.beginPath();ctx.moveTo(x-11,y-150);ctx.quadraticCurveTo(x,y-140,x+11,y-150);  // white stock
+  ctx.lineTo(x+6,y-132);ctx.quadraticCurveTo(x,y-128,x-6,y-132);ctx.closePath();ctx.fill();
+  const hx=x-2,hy=y-180;
+  ctx.fillStyle='#4a3f2e';ctx.beginPath();ctx.moveTo(hx-8,hy+16);ctx.lineTo(hx+8,hy+16);ctx.lineTo(hx+9,y-146);   // neck
+  ctx.lineTo(hx-7,y-146);ctx.closePath();ctx.fill();
+  const face=ctx.createRadialGradient(hx-8,hy-8,3,hx,hy,30);
+  face.addColorStop(0,'#d6c7a4');face.addColorStop(.55,'#9e8d6c');face.addColorStop(1,'#3e3526');
+  ctx.fillStyle=face;ctx.beginPath();ctx.ellipse(hx,hy,19.5,26,-.06,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(16,13,8,.55)';ctx.beginPath();ctx.ellipse(hx+11,hy+2,10,24,-.06,0,6.283);ctx.fill();   // shadow side
+  ctx.fillStyle='#14110c';ctx.beginPath();ctx.moveTo(hx-20,hy+2);ctx.bezierCurveTo(hx-23,hy-30,hx+18,hy-36,hx+21,hy-2); // hair
+  ctx.bezierCurveTo(hx+16,hy-14,hx+8,hy-22,hx-2,hy-21);ctx.bezierCurveTo(hx-12,hy-20,hx-16,hy-12,hx-20,hy+2);ctx.fill();
+  for(const ex of [-7,7]){ const eg=ctx.createRadialGradient(hx+ex,hy-3,.5,hx+ex,hy-3,6);           // sunken eyes
+   eg.addColorStop(0,'rgba(8,6,4,.95)');eg.addColorStop(1,'rgba(8,6,4,0)');
+   ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(hx+ex,hy-3,6,4.6,0,0,6.283);ctx.fill();
+   ctx.fillStyle='rgba(230,236,220,.75)';ctx.beginPath();ctx.arc(hx+ex+.6,hy-3.4,.9,0,6.283);ctx.fill(); }
+  ctx.strokeStyle='rgba(230,214,180,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(hx-1,hy);ctx.lineTo(hx-2,hy+9);ctx.stroke(); // nose
+  ctx.strokeStyle='rgba(20,14,8,.6)';ctx.beginPath();ctx.moveTo(hx-2,hy+10);ctx.lineTo(hx+3,hy+10);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(hx-6,hy+16);ctx.quadraticCurveTo(hx,hy+14.5,hx+6,hy+16);ctx.stroke();             // thin mouth
+  ctx.restore();
+}
+/* Craquelure, a varnish sheen and a knife slash through the canvas with curled edges. */
+function portraitDamage(ctx,x,y){
+  ctx.save();ctx.beginPath();ctx.rect(x-52,y-240,104,154);ctx.clip();
+  ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=.6;
+  for(let i=0;i<9;i++){ const sx=x-48+((i*37)%96),sy=y-236+((i*53)%146);
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+6,sy+4);ctx.lineTo(sx+5,sy+11);
+   ctx.moveTo(sx+6,sy+4);ctx.lineTo(sx+13,sy+3);ctx.stroke(); }
+  const sh=ctx.createLinearGradient(x-52,y-240,x+10,y-150);
+  sh.addColorStop(0,'rgba(255,240,210,.1)');sh.addColorStop(1,'rgba(255,240,210,0)');ctx.fillStyle=sh;ctx.fillRect(x-52,y-240,104,154);
+  ctx.fillStyle='#030303';ctx.beginPath();ctx.moveTo(x+36,y-232);ctx.quadraticCurveTo(x+12,y-196,x-30,y-150);
+  ctx.lineTo(x-26,y-152);ctx.quadraticCurveTo(x+16,y-194,x+40,y-228);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(150,130,96,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+40,y-228);
+  ctx.quadraticCurveTo(x+16,y-194,x-26,y-152);ctx.stroke();
   ctx.restore();
 }
 /* Snowdrift grave with a weathered headstone and memorial taper. */

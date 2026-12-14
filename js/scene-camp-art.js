@@ -94,6 +94,26 @@ function campCarriageSprite(){ return campBake('carriage',260,190,g=>{ g.transla
  g.fillStyle='#b8934a'; g.strokeStyle='#3a2a12'; g.lineWidth=1.2;
  g.beginPath(); g.moveTo(0,-62); g.lineTo(9,-53); g.lineTo(0,-43); g.lineTo(-9,-53); g.closePath(); g.fill(); g.stroke();
  g.fillStyle='#242a34'; g.strokeStyle='#05070c'; g.lineWidth=1.6; g.fillRect(54,-104,12,18); g.strokeRect(54,-104,12,18); }); }
+/** Flame tongues of the campfire in three layers (ember red, orange, white-hot core), each tongue licking on its own
+    phase and fading to nothing at the tip; a soft additive bloom at the base. Origin = fire centre on the ground. */
+const CAMP_TONGUES=[[0,1,0,1],[-9,.72,1.3,.8],[9,.78,2.6,.85],[-15,.5,3.7,.6],[15,.46,4.9,.62],[-4,.86,5.8,.7],[5,.9,.7,.66]];
+function campFlames(ctx,t,fl,rm){
+ // teardrop: a round bulb on the embers drawn up into a curling tip
+ const tongue=(cx,wd,ht,sway)=>{ ctx.beginPath(); ctx.moveTo(cx,-3);
+  ctx.bezierCurveTo(cx-wd*1.5,-3-ht*.08,cx-wd*.9+sway*.2,-ht*.55,cx+sway,-ht);
+  ctx.bezierCurveTo(cx+wd*.6+sway*.5,-ht*.6,cx+wd*1.5,-3-ht*.1,cx,-3); ctx.closePath(); ctx.fill(); };
+ for(const {ht,wd,c0,c1,n} of [{ht:62,wd:17,c0:'rgba(196,52,20,.95)',c1:'rgba(120,24,10,0)',n:7},
+  {ht:48,wd:13,c0:'rgba(255,128,40,.95)',c1:'rgba(230,80,26,0)',n:5},{ht:30,wd:9,c0:'rgba(255,246,206,1)',c1:'rgba(255,200,100,0)',n:3}]){
+  const gr=ctx.createLinearGradient(0,-4,0,-ht*1.05); gr.addColorStop(0,c0); gr.addColorStop(.3,c0); gr.addColorStop(1,c1);
+  ctx.fillStyle=gr;
+  for(let i=0;i<n;i++){ const [ox,hk,ph,wk]=CAMP_TONGUES[i],lick=rm?1:.82+.22*Math.sin(t*(7.3+i*.9)+ph);
+   const sway=rm?0:Math.sin(t*5.2+ph*1.7)*5*hk;
+   tongue(ox*(wd/14),wd*wk,ht*hk*lick*fl,sway); } }
+ ctx.save(); ctx.globalCompositeOperation='lighter';
+ const bl=ctx.createRadialGradient(0,-12,1,0,-12,26);
+ bl.addColorStop(0,`rgba(255,220,150,${.55*fl})`); bl.addColorStop(1,'rgba(255,140,50,0)');
+ ctx.fillStyle=bl; ctx.beginPath(); ctx.ellipse(0,-12,26,20,0,0,6.283); ctx.fill(); ctx.restore();
+}
 /** Live campfire: charred bed, firelit stones, crossed logs with glowing ends, three flame layers and rising embers. */
 function campFireArt(ctx,t,x,y,sc){
  const rm=reducedMotion(),fl=.86+.16*(rm?0:Math.sin(t*7.4)+.5*Math.sin(t*12.1));
@@ -103,20 +123,17 @@ function campFireArt(ctx,t,x,y,sc){
  fg.addColorStop(0,'rgba(255,210,112,.9)'); fg.addColorStop(.45,'rgba(255,128,48,.4)'); fg.addColorStop(1,'rgba(255,100,30,0)');
  ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(0,-24,138*fl,0,6.283); ctx.fill(); ctx.restore();
  ctx.fillStyle='rgba(18,12,10,.85)'; ctx.beginPath(); ctx.ellipse(0,-1,24,5,0,0,6.283); ctx.fill();
- const sg=ctx.createLinearGradient(0,-8,0,3); sg.addColorStop(0,'#a07a58'); sg.addColorStop(1,'#2c3644');
- for(let i=0;i<8;i++){ const a=Math.PI*(.06+i*.125);
-  ctx.fillStyle=sg; ctx.strokeStyle='#070a10'; ctx.lineWidth=1.2;
-  ctx.beginPath(); ctx.ellipse(Math.cos(a)*21,-2+Math.sin(a)*3.4,6.4+(i%3),4.2,0,0,6.283); ctx.fill(); ctx.stroke(); }
+ for(let i=0;i<9;i++){ const a=Math.PI*(.02+i*.12),sx=Math.cos(a)*22,sy=-2+Math.sin(a)*3.6,rx=4.6+extHash(i*3.1)*3.4,ry=3.2+extHash(i*5.7)*1.6;
+  const sg=ctx.createLinearGradient(0,sy-ry,0,sy+ry); sg.addColorStop(0,i%3?'#8a6a50':'#a2774f'); sg.addColorStop(.45,'#3a3d46');
+  sg.addColorStop(1,'#12151b');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.ellipse(sx,sy,rx,ry,(extHash(i*7.7)-.5)*.5,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(5,7,10,.6)'; ctx.lineWidth=.8; ctx.stroke(); }
  ctx.lineCap='round';
  for(const [x0,y0,x1,y1] of [[-16,-3,14,-12],[16,-3,-14,-12],[-6,-2,8,-16]]){
   ctx.strokeStyle='#1c120a'; ctx.lineWidth=6.5; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
   ctx.strokeStyle='#4a3220'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(x0,y0-1.5); ctx.lineTo(x1,y1-1.5); ctx.stroke();
   ctx.fillStyle=`rgba(255,120,40,${.75*fl})`; ctx.beginPath(); ctx.arc(x0,y0,2.6,0,6.283); ctx.fill(); }
- const flame=(wd,ht,ph,col)=>{ const sw=rm?0:Math.sin(t*6.1+ph)*4;
-  ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-wd,-7);
-  ctx.bezierCurveTo(-wd*.9,-ht*.45*fl,-wd*.2+sw,-ht*.7*fl,sw*1.4,-ht*fl);
-  ctx.bezierCurveTo(wd*.25+sw,-ht*.66*fl,wd*.95,-ht*.42*fl,wd,-7); ctx.closePath(); ctx.fill(); };
- flame(19,64,0,'#c9401e'); flame(14,50,1.7,'#ff8a34'); flame(8,34,3.1,'#ffe286');
+ campFlames(ctx,t,fl,rm);
  if(!rm){ ctx.fillStyle='#ffc46a';
   for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;
    ctx.globalAlpha=(1-ph)*.9; ctx.beginPath(); ctx.arc(Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5),0,6.283); ctx.fill(); }

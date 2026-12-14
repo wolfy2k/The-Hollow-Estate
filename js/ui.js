@@ -22,59 +22,31 @@
    Real fullscreen is requested on the whole page (documentElement),
    never on the game shell alone: a shell-only top layer also hides the
    modal root and toast that live outside it.
-   In the Muse app on Android, element fullscreen engages in the DOM
-   yet presents as a solid black rectangle — host chrome stays visible,
-   the game viewport goes black, and no JS-visible size looks wrong, so
-   health cannot be verified from inside. The previous gate trusted
-   "top-level" (window.self===window.top) as proof of a regular
-   browser; the app webview presents top-level too, so the gate let
-   real fullscreen through on the phone and black-screened it. Twice.
-   So the default is now the SAFE path: the button maximizes within
-   the view (body.maximized compacts the chrome, the stage gains the
-   height) unless the context is CLEARLY a desktop browser — top-level,
-   fine pointer with hover, no touch at all, desktop user agent. Any
-   doubt (touch, Android/iOS UA, embed, standalone webview) means
-   maximize and the Fullscreen API is never called. A black screen is
-   worse than no fullscreen. */
-let fsMaximized=false,fsPending=false,fsRealFailed=false,_fsToastT=0,_fsHealthT=[];
+   The button appears wherever the browser offers the Fullscreen API
+   (desktop browsers, Chrome/Firefox on Android, iPad Safari) and is
+   hidden where it does not (iPhone Safari, iframes without permission).
+   Android in-app WebViews (UA "; wv)") are excluded too: one of them
+   (the Muse app) engaged fullscreen yet presented a solid black
+   rectangle that no JS-visible size revealed. If fullscreen is refused
+   or collapses the stage anyway, the game leaves it, says so once, and
+   hides the button for the rest of the session. A black screen is worse
+   than no fullscreen. */
+let fsPending=false,fsRealFailed=false,_fsToastT=0,_fsHealthT=[];
 function fsElement(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
 function fsSupported(){ const el=document.documentElement;
  return !!((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&(el.requestFullscreen||el.webkitRequestFullscreen)); }
-function fsEmbedded(){ try{ return window.self!==window.top; }catch(e){ return true; } }
-/* Real fullscreen is opt-in for clearly-desktop contexts only. Every
-   signal that smells of a phone, tablet, touch laptop or in-app
-   webview routes to maximize, where the Fullscreen API is never
-   touched and therefore cannot black-screen anything. */
-function fsClearlyDesktop(){
- try{
-  if(fsEmbedded())return false;                       // any embed: host may not present it
-  const ua=navigator.userAgent||'';
-  if(/Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua))return false;
-  if(matchMedia('(pointer:coarse)').matches)return false;
-  if(!matchMedia('(pointer:fine)').matches)return false;
-  if(!matchMedia('(hover:hover)').matches)return false;
-  if('ontouchstart' in window)return false;
-  if((navigator.maxTouchPoints||0)>0)return false;
-  if(matchMedia('(display-mode: standalone)').matches||
-     matchMedia('(display-mode: fullscreen)').matches)return false; // installed/webview shell
-  return true;
- }catch(e){ return false; } }
-function fsUseMaximize(){
- if(fsRealFailed||!fsSupported())return true;
- return !fsClearlyDesktop(); }
-function fsOn(){ return !!fsElement()||fsMaximized; }
-function fsBtn(cls,text){ const on=fsOn(),max=fsUseMaximize()&&!fsElement();
- const label=max?(on?'Exit maximize':'Maximize'):(on?'Exit fullscreen':'Enter fullscreen');
- const title=max?(on?'Exit maximize (F)':'Maximize within this view (F) — true fullscreen needs a regular browser')
-  :(on?'Exit fullscreen (F)':'Fullscreen (F)');
- return `<button class="${cls} fs-btn" data-fs-text="${text?1:0}" data-act="toggleFullscreen" aria-pressed="${on}" aria-label="${label}" title="${title}">${text?(max?(on?'Exit Maximize':'Maximize'):(on?'Exit Fullscreen':'Fullscreen')):'⛶'}</button>`; }
-function syncFsButtons(){ const on=fsOn(),max=fsUseMaximize()&&!fsElement();
- $$('.fs-btn').forEach(b=>{ b.setAttribute('aria-pressed',String(on));
-  b.setAttribute('aria-label',max?(on?'Exit maximize':'Maximize'):(on?'Exit fullscreen':'Enter fullscreen'));
-  b.title=max?(on?'Exit maximize (F)':'Maximize within this view (F) — true fullscreen needs a regular browser')
-   :(on?'Exit fullscreen (F)':'Fullscreen (F)');
-  b.disabled=false;
-  b.textContent=b.dataset.fsText==='1'?(max?(on?'Exit Maximize':'Maximize'):(on?'Exit Fullscreen':'Fullscreen')):'⛶'; }); }
+function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
+function fsAvailable(){ return !!fsElement()||(!fsRealFailed&&fsSupported()&&!fsWebview()); }
+function fsOn(){ return !!fsElement(); }
+function fsLabel(on){ return on?'Exit fullscreen':'Fullscreen'; }
+function fsBtn(cls,text){ if(!fsAvailable())return '';
+ const on=fsOn();
+ return `<button class="${cls} fs-btn" data-fs-text="${text?1:0}" data-act="toggleFullscreen" aria-pressed="${on}"`
+  +` aria-label="${fsLabel(on)}" title="${fsLabel(on)} (F)">${text?fsLabel(on):'⛶'}</button>`; }
+function syncFsButtons(){ const on=fsOn(),avail=fsAvailable();
+ $$('.fs-btn').forEach(b=>{ b.hidden=!avail; b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-label',fsLabel(on)); b.title=fsLabel(on)+' (F)';
+  b.textContent=b.dataset.fsText==='1'?fsLabel(on):'⛶'; }); }
 function fsToast(msg){ let el=$('#fs-toast');
  if(!el){ el=document.createElement('div'); el.id='fs-toast'; document.body.appendChild(el); }
  el.textContent=msg; el.classList.add('show');
@@ -84,25 +56,6 @@ function fsRelayout(){ try{ _layoutKey=''; }catch(e){}
 /* No orientation locking anywhere: the game plays in both orientations
    and forcing landscape from inside a webview is another way to end up
    staring at a black rectangle. */
-let _maxWatchT=[];
-function setMaximized(on,quiet){ fsMaximized=on;
- document.body.classList.toggle('maximized',on);
- syncFsButtons(); fsRelayout();
- if(on&&!quiet)fsToast('Maximized within this view — true fullscreen needs a regular browser.');
- // watchdog: maximize is pure CSS + re-layout, but if the stage or the
- // canvas backing size is somehow invalid after the toggle, revert
- // rather than sit on a collapsed/black stage
- _maxWatchT.forEach(clearTimeout); _maxWatchT=[];
- if(on)[160,520].forEach((ms,i)=>_maxWatchT.push(setTimeout(()=>{
-  if(!fsMaximized)return;
-  const cv=$('#game');
-  const backingBad=cv&&(cv.width<120||cv.height<120);
-  if(fsViewportSane()&&!backingBad){ fsRelayout(); return; }
-  if(i===0)return; // give a slow webview one more beat to settle
-  fsMaximized=false; document.body.classList.remove('maximized');
-  syncFsButtons(); fsRelayout();
-  fsToast('Maximize did not take here, so the game stayed as it was.');
- },ms))); }
 function exitFs(){ try{ const p=document.exitFullscreen?document.exitFullscreen()
    :(document.webkitExitFullscreen&&document.webkitExitFullscreen());
   if(p&&p.catch)p.catch(()=>{}); }catch(e){} }
@@ -114,30 +67,28 @@ function fsViewportSane(){ const w=innerWidth,h=innerHeight;
  const cv=document.querySelector('#game');
  if(cv&&!(cv.clientWidth>=200&&cv.clientHeight>=200))return false;
  return true; }
-function fsBailToMaximize(msg){ fsRealFailed=true; exitFs(); setMaximized(true,true); fsToast(msg); }
+/* fullscreen misbehaved here: leave it, say why, stop offering it */
+function fsBail(msg){ fsRealFailed=true; exitFs(); syncFsButtons(); fsRelayout(); fsToast(msg); }
 function fsHealthCheck(){ _fsHealthT.forEach(clearTimeout); _fsHealthT=[];
  [350,900].forEach(ms=>_fsHealthT.push(setTimeout(()=>{
   if(!fsElement())return;
   if(fsViewportSane()){ fsRelayout(); return; }
-  // fullscreen engaged but the stage collapsed: recover, never black
-  fsBailToMaximize('Fullscreen collapsed the stage here, so the game maximized within this view instead.');
+  fsBail('Fullscreen collapsed the stage here, so the game left it.');
  },ms))); }
 function toggleFullscreen(){
  if(fsPending)return; // rapid double-tap mid-transition: ignore
- if(fsMaximized){ SFX.click(); setMaximized(false);
-  if(fsElement())exitFs(); return; }
  if(fsElement()){ SFX.click(); exitFs(); return; }
- if(fsUseMaximize()){ SFX.click(); setMaximized(true); return; }
- // Real fullscreen, requested synchronously inside the tap handler so
- // the user-gesture requirement is met; the click sound follows.
+ if(!fsAvailable())return;
+ // requested synchronously inside the tap handler so the user-gesture
+ // requirement is met; the click sound follows
  fsPending=true;
  const target=document.documentElement;
  let settled=false;
  const ok=()=>{ if(settled)return; settled=true; fsPending=false;
   SFX.click(); syncFsButtons(); fsHealthCheck(); };
  const fail=()=>{ if(settled)return; settled=true; fsPending=false;
-  fsBailToMaximize('Fullscreen was declined here, so the game maximized within this view instead.'); };
- // a webview that never settles the request must not wedge the button
+  fsBail('This browser did not allow fullscreen here.'); };
+ // a browser that never settles the request must not wedge the button
  setTimeout(()=>{ if(fsPending&&!settled){ if(fsElement())ok(); else fail(); } },1600);
  try{
   let req;
@@ -147,7 +98,7 @@ function toggleFullscreen(){
   }else if(target.webkitRequestFullscreen){ target.webkitRequestFullscreen(); }
   else{ fail(); return; }
   if(req&&req.then)req.then(ok,()=>{
-   // some webviews reject the options bag but accept a plain request,
+   // some browsers reject the options bag but accept a plain request,
    // still inside the transient-activation window
    let r2; try{ r2=target.requestFullscreen(); }catch(e){ fail(); return; }
    if(r2&&r2.then)r2.then(ok,fail); else ok(); });
@@ -160,6 +111,6 @@ document.addEventListener('webkitfullscreenchange',onFsChange);
 document.addEventListener('keydown',e=>{
  if((e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
   const t=e.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
-  toggleFullscreen(); } });
+  if(fsAvailable())toggleFullscreen(); } });
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen});

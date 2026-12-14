@@ -21,12 +21,12 @@ interface Scene {
   heroAnim: Record<string, any>; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number;
   // --- flow flags
   busy: boolean; skip: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
-  mapOpen: boolean; retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
+  mapOpen: boolean; lightOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
   lastAction?: string; narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
   walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number; corridorA: number; bgDip: number;
-  wallScroll: number; heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */
+  wallScroll: number; heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */ levelPulse?: boolean; /* camp track flashes a new camp level once */
   // --- exterior 2.5D perspective
   extZ?: number; extCurve?: number; extTurn?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
@@ -35,6 +35,10 @@ interface Scene {
   doorLabelBottom?: number | null;
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;
+  /** light holes queued this frame for the darkness mask, flat [x,y,rx,ry,alpha,...]; offscreen mask canvas */
+  _lightQ?: number[]; _darkCv?: HTMLCanvasElement;
+  /** per side (0 heroes, 1 enemies) figure bounds this frame: [minX,maxX,top,bottom] ×2, NaN = none */
+  _figB?: number[];
   raf: number; lastT: number; frameMs?: number; _drawErrs?: number; _badSizeSince?: number;
 }
 

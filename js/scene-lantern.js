@@ -1,0 +1,56 @@
+/* The Hollow Estate — Ještěd · js/scene-lantern.js
+   The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
+   the lantern panel it opens (every light level and its effects, when the next one comes, oil), and the banner when
+   a light level is lost. The panel shares the map's floating panel (#minimap) and state pattern, so only one is open.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/** Four panes, lit up to the band (4 Radiant … 0 Pitch Black): the lantern glass on the canvas, in small. */
+function lightGauge(band){
+ return `<span class="lg-g" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="lg-p${i<=band?' on':''}"></i>`).join('')}</span>`; }
+/** One effect as a coloured word (the lantern panel lists them all). */
+function lightFxHTML(e){ return `<b class="${e[1]}">${esc(e[0])}</b>`; }
+/** Light button: its background is the meter (filled to the light, coloured by band) under the band's name.
+ *  Light just lost lingers as a pale chip that burns off; a band change pulses the button (the banner says what it means). */
+function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.torch),0,100);
+ const tl=$('#btn-light'),fill=tl&&tl.querySelector('.lb-fill'),ghost=tl&&tl.querySelector('.lb-ghost'),lab=$('#hud-torch-label');
+ if(!tl||!fill||!ghost||!lab)return;
+ const was=tl.dataset.t==null?t:+tl.dataset.t,wasBand=tl.dataset.band==null?band:+tl.dataset.band;
+ if(t!==was||!fill.style.width){
+  if(t<was&&!reducedMotion()){ // the lost light jumps to a chip at the old width, then burns off after a beat
+   ghost.style.transition='none'; ghost.style.width=was+'%'; void ghost.offsetWidth; ghost.style.transition=''; }
+  fill.style.width=t+'%'; ghost.style.width=t+'%'; tl.dataset.t=String(t); }
+ if(band!==wasBand&&!reducedMotion()){ const k=band<wasBand?'pulse-down':'pulse-up';
+  tl.classList.remove('pulse-down','pulse-up'); void tl.offsetWidth; tl.classList.add(k);
+  tl.addEventListener('animationend',()=>tl.classList.remove(k),{once:true}); }
+ lab.textContent=torchLabel(band);
+ tl.dataset.band=String(band); tl.classList.toggle('low',band<=1); tl.setAttribute('aria-pressed',String(!!s.lightOpen));
+ tl.setAttribute('aria-label',`The lantern (L): light ${t} of 100, ${torchLabel(band)}, ${torchEffects(band).map(e=>e[0]).join(', ')}`);
+ if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended)lightDropBanner(band);
+ s.torchBand=band; }
+/** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
+function lightDropBanner(band){ const bn=$('#banner'); if(!bn||bn.classList.contains('show'))return; // never over another banner
+ const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
+ const what=band===3?'Foes are no longer weakened':fx.join(' · ');
+ const tail=band===0?(isExterior()?' · relight at the next camp':' · burn oil'):'';
+ showBanner(torchLabel(band).toUpperCase(),esc(what+tail),band<=1,4200,true); }
+/** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
+function lightNextText(){ const band=torchBand(); if(band===0)return 'The lantern is out.';
+ const ext=isExterior(),[lo,hi]=ext?TUNE.exterior.torchStep:TUNE.torch.walkStep,lose=EXP.torch-torchBandFloor(band)+1;
+ const a=Math.max(1,Math.ceil(lose/hi)),b=Math.max(1,Math.ceil(lose/lo));
+ const unit=ext?'crossroads':b===1?'room':'rooms';
+ return `${torchLabel(band-1)} in about ${a===b?a:a+'–'+b} ${unit} (−${lo} to −${hi} light each)`; }
+/** The lantern panel: every light level with its effects (the current one marked), the next level, oil. */
+function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.torch;
+ const rows=[4,3,2,1,0].map(b=>`<div class="lt-row${b===band?' cur':''}" data-band="${b}">
+  <b class="lt-n">${lightGauge(b)}${torchLabel(b)}</b>
+  <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span></div>`).join('');
+ const oil=`Lantern Oil +${T.oilGain} light${ext?' · burn it at a camp':''} · ${EXP.prov.oil} in supplies`;
+ mm.innerHTML=`<h3>The Lantern · Light ${Math.round(EXP.torch)}/100</h3>
+  <p class="small map-intro">Lower light makes fights harder and wears the party down, but darkness pays better.</p>
+  <div class="lt-ladder">${rows}</div>
+  <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-act="toggleLight">Close (L)</button></div>`; }
+/** Open/close the lantern panel; it shares the map's panel, so opening one closes the other. */
+function toggleLight(){ const s=scene(); s.lightOpen=!s.lightOpen; if(s.lightOpen)s.mapOpen=false; SFX.click(); updateHUD(); }
+registerFns({toggleLight});

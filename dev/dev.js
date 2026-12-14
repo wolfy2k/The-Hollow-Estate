@@ -124,6 +124,8 @@
     if (!f) throw new Error('unknown fixture ' + name + ' (have: ' + Object.keys(FIXTURES).join(', ') + ')');
     return f(p || Object.fromEntries(q.entries()));
   }
+  /* console/automation hook: jump between fixtures in one page, e.g. __dev.runFixture('exterior', {road: 'curio'}) */
+  /** @type {any} */ (window).__dev = { runFixture };
 
   /* ---- smoke test ---- */
   /** Play the current fight until it ends: first usable skill on the first valid target each turn. */
@@ -217,6 +219,20 @@
       toggleMap();
       return !backBtn || 'back button clickable on minimap';
     });
+    await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
+      await toExterior({});
+      const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
+      const oldCurio = TUNE.exterior.roadCurioChance, oldFlee = TUNE.combat.fleeChance;
+      TUNE.exterior.roadCurioChance = 0; TUNE.combat.fleeChance = 1;
+      try {
+        await moveToRoom(tgt.id);
+        if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return 'no fight at the Foes crossroads';
+        fleeCombat();
+        if (!await waitFor(() => !EXP.combat && !scene().busy, 10000)) return 'flight did not finish';
+      } finally { TUNE.exterior.roadCurioChance = oldCurio; TUNE.combat.fleeChance = oldFlee; }
+      if (EXP.room !== 0 || EXP.depth !== 0) return 'stayed past the foes: room/depth=' + EXP.room + '/' + EXP.depth;
+      return (tgt.fled && tgt.fled.length > 0 && !tgt.cleared && EXP.map.adj[0].includes(tgt.id)) || 'foes did not keep the crossroads';
+    });
     await step('exterior: clicking roadside carriage investigates & resumes road', async () => {
       await toExterior({ depth: '1', road: 'curio' });
       const destId = EXP.roadLeg.to;
@@ -247,7 +263,7 @@
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
     });
-    await step('exterior: emergency retreat drops 40% gold', async () => {
+    await step('exterior: retreat drops 40% gold', async () => {
       await toExterior({ depth: '2' });
       const goldBefore = G.gold, crestsBefore = G.crests;
       EXP.gold = 200; EXP.crests = 2;
@@ -374,11 +390,12 @@
     await step('locations: no board on replayed camps', async () => {
       await toExterior({ start: '5' }); await sleep(150);
       return (!EXP.map.rooms[EXP.room].loc && !scene().doors.some(x => String(x.id) === 'loc:manor')) || 'board on a replayed camp'; });
-    await step('endless scaling: stronger and larger groups deeper, lower camps easier', async () => {
+    await step('endless scaling: one step per camp, larger groups deeper, lower camps easier', async () => {
       await toExterior({}); const hp = d => { EXP.foeDepth = d; return makeEnemyUnit('ghoul', 0, 1).maxHp; };
       const lo = [1, 2, 3, 4, 5].map(() => hp(5)).reduce((a, b) => a + b), hi = [1, 2, 3, 4, 5].map(() => hp(60)).reduce((a, b) => a + b);
       if (!(hi > lo * 2.5)) return 'hp does not scale: ' + lo + ' vs ' + hi;
       if (!(extScale(80).dmg > extScale(10).dmg && extScale(10).dmg > extScale(1).dmg)) return 'dmg not monotonic';
+      if (extScale(16).hp !== extScale(19).hp || !(extScale(20).hp > extScale(19).hp)) return 'strength must step once per camp';
       const sz = (d, th) => { EXP.foeDepth = d; return Math.max(...Array.from({ length: 30 }, () => enemyComposition({ type: 'battle', threat: th }).length)); };
       if (sz(1, 1) > 2 || sz(1, 2) > 3 || sz(25, 2) < 4) return 'group sizes: ' + [sz(1, 1), sz(1, 2), sz(25, 2)];
       EXP.foeDepth = 25; const all = new Set(); for (let i = 0; i < 80; i++) enemyComposition({ type: 'battle', threat: 3 }).forEach(k => all.add(k));
@@ -507,7 +524,9 @@
     }
     menu.focus(); menu.click();
     try {
-      for (const act of ['showHelp', 'showSettings', 'toggleMuteScene', 'toggleFullscreen', 'closeModal']) {
+      const acts = ['showHelp', 'showSettings', 'toggleMuteScene', 'closeModal'];
+      if (fsAvailable()) acts.push('toggleFullscreen');
+      for (const act of acts) {
         if (!visible($('#modal-root [data-act="' + act + '"]'))) return 'menu missing ' + act;
       }
       const sound = $('#modal-root [data-act="toggleMuteScene"]'), oldMuted = muted;
@@ -523,8 +542,10 @@
     try {
       for (const text of [1, 1.28]) {
         st.text = text; applySettings(); updateHUD(); await sleep(400);
-        const foreground = VH - L.dock - FLOOR;
+        // walking staging anchors to the fixed reference dock (never the live one), and the live dock never reaches the feet
+        const foreground = VH - L.dockRef - FLOOR;
         if (foreground > 60 || foreground < 20) return 'unused foreground=' + foreground + ', text=' + text;
+        if (VH - L.dock < FLOOR) return 'the dock covers the party\'s feet: text=' + text;
         if (L.top > 140 * text) return 'toolbar is too tall: ' + L.top;
         if (FLOOR - L.sprite - 68 < EFLOOR + 54) return 'party plates crowd the upper row';
       }
@@ -535,53 +556,49 @@
   async function portraitControlsCheck() {
     if (!matchMedia('(orientation:portrait)').matches) return true;
     const C = EXP.combat, st = settings(), oldText = st.text, oldActive = C.activeUid;
-    const wasMaximized = document.body.classList.contains('maximized');
     try {
-      for (const maximized of [false, true]) {
-        document.body.classList.toggle('maximized', maximized);
-        for (const text of [.92, 1, 1.14, 1.28]) {
-          st.text = text; applySettings();
-          for (const u of C.heroes) {
-            C.activeUid = u.uid; updateHUD(); await sleep(350);
-            if ($$('.skill-card').length !== 4) return 'not all four skills are available';
-            for (const card of $$('.skill-card')) {
-              const r = card.getBoundingClientRect();
-              if (r.height < 44 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight)
-                return 'skill touch target clipped or under 44px at text size ' + text;
-              for (const child of card.querySelectorAll('.sk-name,.sk-tags,.sk-pips')) {
-                const c = child.getBoundingClientRect();
-                if (c.top < r.top || c.bottom > r.bottom) return 'clipped ' + child.textContent + ' at text size ' + text;
-              }
-            }
-            const enemyBottom = Math.max(...C.enemies.map(e => combatBadgeY(e) + 14));
-            if (C.heroes.some(h => !h._plate || h._plate.top - enemyBottom < 32))
-              return `formation gap under 32px: text=${text}, maximized=${maximized}, top=${L.top}`;
-            const tops = C.heroes.map(h => h._plate.top);
-            if (Math.max(...tops) - Math.min(...tops) > 1) return 'hero nameplates are not aligned';
-            if (C.enemies.some(e => !e._plate || e._plate.bot + (compactCombatRanks() ? 7 : 10) > e.homeY - UH(e)))
-              return 'enemy nameplate covers its figure';
-            if (C.heroes.some(h => combatBadgeY(h) + 14 > VH - L.dock + 2)) return 'hero rank badges overlap the dock';
-            for (const id of ['btn-map', 'btn-retreat', 'loot-tray'])
-              if ($('#' + id).getClientRects().length) return id + ' still occupies the combat header';
-            const actions = $$('#action-bar button'), row = actions[0].getBoundingClientRect().top;
-            if (actions.length !== 5) return 'combat needs movement, Pass, Flee and Items';
-            for (const b of actions) {
-              const r = b.getBoundingClientRect();
-              if (Math.abs(r.top - row) > 1 || r.width < 44 || r.height < 44 || r.right > innerWidth)
-                return 'combat actions do not fit one accessible row';
+      for (const text of [.92, 1, 1.14, 1.28]) {
+        st.text = text; applySettings();
+        for (const u of C.heroes) {
+          C.activeUid = u.uid; updateHUD(); await sleep(350);
+          if ($$('.skill-card').length !== 4) return 'not all four skills are available';
+          for (const card of $$('.skill-card')) {
+            const r = card.getBoundingClientRect();
+            if (r.height < 44 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight)
+              return 'skill touch target clipped or under 44px at text size ' + text;
+            for (const child of card.querySelectorAll('.sk-name,.sk-tags,.sk-pips')) {
+              const c = child.getBoundingClientRect();
+              if (c.top < r.top || c.bottom > r.bottom) return 'clipped ' + child.textContent + ' at text size ' + text;
             }
           }
-          const floor = FLOOR, enemyFloor = L.efloor;
-          C.phase = 'anim'; updateHUD(); await sleep(350);
-          const stable = Math.abs(FLOOR - floor) < 1 && Math.abs(L.efloor - enemyFloor) < 1;
-          C.phase = 'player'; updateHUD();
-          if (!stable) return 'floor moves when the skill bar collapses';
+          const enemyBottom = Math.max(...C.enemies.map(e => combatBadgeY(e) + 14));
+          if (C.heroes.some(h => !h._plate || h._plate.top - enemyBottom < 32))
+            return `formation gap under 32px: text=${text}, top=${L.top}`;
+          const tops = C.heroes.map(h => h._plate.top);
+          if (Math.max(...tops) - Math.min(...tops) > 1) return 'hero nameplates are not aligned';
+          if (C.enemies.some(e => !e._plate || e._plate.bot + (compactCombatRanks() ? 7 : 10) > e.homeY - UH(e)))
+            return 'enemy nameplate covers its figure';
+          if (C.heroes.some(h => combatBadgeY(h) + 14 > VH - L.dock + 2)) return 'hero rank badges overlap the dock';
+          for (const id of ['btn-map', 'btn-retreat', 'loot-tray'])
+            if ($('#' + id).getClientRects().length) return id + ' still occupies the combat header';
+          const actions = $$('#action-bar button'), row = actions[0].getBoundingClientRect().top;
+          if (actions.length !== 5) return 'combat needs movement, Pass, Flee and Items';
+          for (const b of actions) {
+            const r = b.getBoundingClientRect();
+            if (Math.abs(r.top - row) > 1 || r.width < 44 || r.height < 44 || r.right > innerWidth)
+              return 'combat actions do not fit one accessible row';
+          }
         }
+        const floor = FLOOR, enemyFloor = L.efloor;
+        C.phase = 'anim'; updateHUD(); await sleep(350);
+        const stable = Math.abs(FLOOR - floor) < 1 && Math.abs(L.efloor - enemyFloor) < 1;
+        C.phase = 'player'; updateHUD();
+        if (!stable) return 'floor moves when the skill bar collapses';
       }
       return true;
     } finally {
       st.text = oldText; C.activeUid = oldActive; C.phase = 'player';
-      document.body.classList.toggle('maximized', wasMaximized); applySettings(); updateHUD();
+      applySettings(); updateHUD();
     }
   }
 

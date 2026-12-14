@@ -36,6 +36,9 @@ function extSceneLights(s){
   };
   const ca=extCampAmount(s);
   if(ca.amt>.05)out.push({x:extCampFireX(s),r:130,a:.6*ca.amt,col:'255,150,66'});
+  // phone: signpost, shrine, lean-to and carriage stand in the UPPER row; the stream lies under the party,
+  // so it only mirrors what stands down here (the party's lantern and the camp fire) plus the moon
+  if(PORTRAIT)return out;
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0;
    if(tr.from!=null&&!tr.leaveRoadObj)addProp(tr.from,(tr.door0||0)-trav);
@@ -125,15 +128,18 @@ function extDrawSky(ctx,t,camX,band,horY){
 
 /* Layer 1: Prominent Bohemian mountain chain & single iconic Ještěd tower rising clear above the treeline. */
 function extDrawMountains(ctx,t,camX,band,horY){
- const mTop=Math.round(L.stageTop+(FLOOR-L.stageTop)*(PORTRAIT?.04:SHORT?.02:.07));
- const mH=Math.max(185,Math.round(FLOOR-mTop+14));
+ // portrait stacks two rows (road object above, party below): the range and tower belong to the party row only
+ const mTop=PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
+ const mH=Math.max(PORTRAIT?150:185,Math.round(FLOOR-mTop+14));
+ if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(0,mTop-2,VW,FLOOR-mTop+16); ctx.clip(); }
  const mtn=extMountainCache(mH,band),tw=mtn.tileW;
  // distant pale mountain range (tiled seamlessly behind Ještěd)
  const farScroll=camX*.020;
  for(let k=Math.floor((farScroll-tw)/tw);k<=Math.ceil((farScroll+VW)/tw);k++)
   ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
  // single unique Ještěd peak & tower framed cleanly at camX=0, wrapping only off-screen
- const startX=VW*(PORTRAIT?.64:.54),margin=mtn.peakX,span=VW+mtn.peakW;
+ // portrait: the spire stands in the right margin beside the plates, so it is not hidden behind a nameplate
+ const startX=VW*(PORTRAIT?.93:.54),margin=mtn.peakX,span=VW+mtn.peakW;
  const jx=extWrap(startX-camX*.032+margin,span)-margin;
  ctx.drawImage(mtn.jested,jx-mtn.peakX,mTop,mtn.peakW,mH);
  // closer dark Bohemian foothill ridge + valley mist (tiled in front of Ještěd's lower flanks)
@@ -158,6 +164,7 @@ function extDrawMountains(ctx,t,camX,band,horY){
   ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,14,0,6.283); ctx.fill();
   ctx.restore();
  }
+ if(PORTRAIT)ctx.restore();
 }
 
 /* Layers 2 & 3: Seamless tiling distant conifer ridges + diagonal volumetric moonlight shafts. */
@@ -507,13 +514,17 @@ function drawExteriorForeground(ctx,t,dt){
  ctx.save(); ctx.translate(VW+6-sway,topY+4); ctx.scale(-1,1);
  ctx.drawImage(bough,0,0,bough.width*bs,bough.height*bs); ctx.restore();
  // fast horizontal organic foreground pine trunk silhouettes (1.38x camX) while marching
- // only while the world really scrolls (a road leg, or the portrait curio approach), not when just the heroes walk up to a curio
- if(walkA>.02&&(s.transit||s.approachCam)){
+ // only on a real road leg: walking up to a roadside find or a crossroads object is a short step, not a march past the trees
+ // Only trunks that stand BETWEEN the two places: off-screen right when the leg starts, off-screen left when it ends,
+ // so they slide in from ahead and out behind, and never pop in on departure or vanish on arrival.
+ const tr=s.transit;
+ if(walkA>.02&&tr&&tr.cam0!=null){
   const fScroll=camX*1.38,period=PORTRAIT?740:960;
+  const wMin=tr.cam0*1.38+VW+130,wMax=(tr.cam0+(tr.dist||0))*1.38-130;
   const k0=Math.floor((fScroll-140)/period),k1=Math.ceil((fScroll+VW+140)/period);
   for(let k=k0;k<=k1;k++){
-   const tx=k*period-fScroll+extHash(k*13.7)*220;
-   if(tx<-120||tx>VW+120)continue;
+   const wx=k*period+extHash(k*13.7)*220,tx=wx-fScroll;
+   if(wx<wMin||wx>wMax||tx<-120||tx>VW+120)continue;
    const tw=clamp((PORTRAIT?24:40)+extHash(k*7.3)*22,22,62);
    const lean=(extHash(k*5.1)-.5)*28;
    ctx.globalAlpha=walkA*.56;

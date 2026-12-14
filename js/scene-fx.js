@@ -23,7 +23,8 @@ function settings(){ if(!window._set){ try{window._set=JSON.parse(localStorage.g
    if(window._set.motion&&!window._set.motionSet)window._set.motion=false; }
  if(G)G.settings=window._set; return window._set; }
 function reducedMotion(){ return !!settings().motion; }
-function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1); document.body.classList.toggle('reduce-motion',!!st.motion); }
+function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1); document.body.classList.toggle('reduce-motion',!!st.motion);
+ document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
 ['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp','assets/village.webp','assets/village-scene.webp',
@@ -36,7 +37,7 @@ const IMG={};
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
  particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,focusY:null,focusYT:null,
  walking:0,walkPhase:0,doors:[],objectRect:null,hoverUid:null,hoverDoor:null,selTargetUid:null,
- mapOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,corridorA:0,bgDip:0,wallScroll:0,transit:null,heartT:0,stepAlt:false,
+ mapOpen:false,lightOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,corridorA:0,bgDip:0,wallScroll:0,transit:null,heartT:0,stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
  resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
  return SC; }
@@ -124,23 +125,32 @@ let _bannerT=0;
 let _srT=0;
 function srSay(text){ const el=$('#sr-live'); if(!el||!text)return; const t=String(text).replace(/<[^>]*>/g,'');
  el.textContent=''; clearTimeout(_srT); _srT=setTimeout(()=>{ el.textContent=t; },60); }
-function showBanner(main,sub='',danger=false,dur=1700){ const el=$('#banner'); if(!el)return; srSay(main+(sub?'. '+sub:''));
+/** A big centred banner. dur is game time (shortened by game speed) unless real: text that must be read keeps real time. */
+function showBanner(main,sub='',danger=false,dur=1700,real=false){ const el=$('#banner'); if(!el)return; srSay(main+(sub?'. '+sub:''));
  el.className='show'+(danger?' danger':'');
  el.innerHTML=`<div class="b-main">${main}</div>${sub?`<div class="b-sub">${sub}</div>`:''}`;
- clearTimeout(_bannerT); _bannerT=setTimeout(()=>{el.className='';},dur/scene().speed); }
+ clearTimeout(_bannerT); _bannerT=setTimeout(()=>{el.className='';},real?dur:dur/scene().speed); }
 let narrTimer=null;
 let curHint='';
+/* On a phone, outside a fight, a line stays until the party moves on (narrRelease): it is not read in 4s, and its strip
+   keeps its height, so the stage never jumps when it hides. Wider screens and fights keep the timed line. */
 function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return; srSay(text);
  el.innerHTML=`<div class="n-text">“${text}”</div>`; el.classList.add('show');
- clearTimeout(narrTimer); narrTimer=setTimeout(()=>{el.classList.remove('show');
-  el.innerHTML=curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:''; guidePump();},dur); }
+ clearTimeout(narrTimer); if(PORTRAIT&&EXP&&!EXP.combat)return;
+ narrTimer=setTimeout(narrRelease,dur); }
+function narrRelease(){ const el=$('#narrator'); if(!el)return; clearTimeout(narrTimer); el.classList.remove('show');
+ setDockHTML(el,curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:''); guidePump(); }
+/** Dock text is only replaced when it changes, so its rise-in (CSS dockIn) plays once per new line, not on every HUD update. */
+function setDockHTML(el,html){ if(el.innerHTML!==html)el.innerHTML=html; }
 /* during combat animations the dock's status row carries the last log
    line itself, so the hint strip and narrator hint stay quiet then */
 function hint(text){ curHint=text||'';
- const el=$('#hintbar'); if(el)el.textContent=curHint;
+ const el=$('#hintbar');
+ if(el&&el.textContent!==curHint){ el.textContent=curHint; // a new hint in a visible strip rises in like the buttons
+  if(el.classList.contains('on')&&curHint&&!reducedMotion())el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'}); }
  const nar=$('#narrator');
  if(nar&&!nar.classList.contains('show'))
-  nar.innerHTML=curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:'';
+  setDockHTML(nar,curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:'');
  syncMid(); }
 function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'),hb=$('#hintbar'); if(!pv)return;
  const show=pv.innerHTML?'preview':ab.innerHTML?'action':hb.textContent&&!dockQuiet()?'hint':'';
@@ -151,4 +161,4 @@ function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'),hb=$('#hintbar');
  // narrator strip stays clear instead of repeating the same line
  const nar=$('#narrator');
  if(nar&&!nar.classList.contains('show'))
-  nar.innerHTML=(show!=='hint'&&curHint&&!dockQuiet())?`<div class="n-hint">${curHint}</div>`:''; }
+  setDockHTML(nar,(show!=='hint'&&curHint&&!dockQuiet())?`<div class="n-hint">${curHint}</div>`:''); }

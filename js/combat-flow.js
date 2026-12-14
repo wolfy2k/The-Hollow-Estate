@@ -65,7 +65,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   // when the blow earns it (crit, lethal, heavy, or a boss slam);
   // ordinary hits move the victim, not the screen
   await skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit);
-  if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skill.stress);
+  if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skillStress(skill));
    floater(t.x,fy(t,75),'+'+real+' stress','#d8b8ff',27); SFX.stress();
    burst(t.x,cy(t),18,'170,130,230',130,.8,3);
    clog(`${esc(t.name)}’s nerve frays (+${real} stress).`);
@@ -175,6 +175,7 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate('Pitch black. The dark presses on every mind.',3600);}
  else if(EXP.torch<TUNE.torch.dim)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDim);});
+ else if(EXP.torch<TUNE.torch.bright)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressLow);});
  C.order=allUnits().filter(u=>!u.dead)
   .map(u=>({u,init:unitStats(u).spd+R(0,TUNE.combat.initRollMax)}))
   .sort((a,b)=>b.init-a.init).map(x=>x.u.uid);

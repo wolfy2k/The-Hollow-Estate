@@ -77,7 +77,7 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  for(let sx=x-w/2-SH;sx<x+w/2;sx+=6){ctx.moveTo(sx,y2+SH);ctx.lineTo(sx+SH-1,y2);}ctx.stroke();ctx.restore();
  // resolve-test tick at 100/200 (drawn before text backing so it never cuts across digits)
  ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x-.75,y2-.5,1.5,SH+1);
- const stNum=Math.round(u.hero.stress)+'/200',stLbl=u.hero.stress>=100?'⚠':'↯'; let f2=f; // ⚠ past the resolve line: shape, not only colour
+ const stNum=Math.round(u.hero.stress)+'/200',stLbl=u.hero.stress>=100?'⚠':'↯'; let f2=f; // ⚠ past the breaking point: shape, not only colour
  ctx.font=`700 ${f2}px "Crimson Pro",serif`;
  const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+12;
  if(sw2>w-2){ f2=Math.max(8.5,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }

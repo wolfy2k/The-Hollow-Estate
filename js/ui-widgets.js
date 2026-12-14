@@ -32,15 +32,13 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={};
  <div class="res"><span class="coin${pp.gold?' pop':''}">● <b>${G.gold}</b><span class="rl"> gold</span></span>
  <span class="crest${pp.crests?' pop':''}">◆ <b>${G.crests}</b><span class="rl"> crests</span></span><span class="bust${pp.busts?' pop':''}">♟ <b>${G.busts}</b><span class="rl"> busts</span></span>
  <span class="small">Roster ${G.roster.length}/${rosterCap()}</span></div></div>
- <div class="tb-btns"><button class="ghost tb-mute" data-act="toggleMute" aria-pressed="${muted}" aria-label="Mute sound">${muted?'Sound: off':'Sound: on'}</button>
- <button class="ghost tb-ic" data-act="showHelp" aria-label="How to play" title="How to play"><span class="tb-t">How to play</span><span class="tb-i" aria-hidden="true">?</span></button>
+ <div class="tb-btns"><button class="ghost tb-ic" data-act="showHelp" aria-label="How to play" title="How to play"><span class="tb-t">How to play</span><span class="tb-i" aria-hidden="true">?</span></button>
  <button class="ghost tb-ic" data-act="showSettings" aria-label="Settings" title="Settings"><span class="tb-t">Settings</span><span class="tb-i" aria-hidden="true">⚙︎</span></button>
  ${fsBtn('ghost',false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}
  const b=$('#btn-mute'); if(b)b.textContent=muted?'♪̸':'♪';
- $$('[data-act="toggleMute"],[data-act="toggleMuteScene"]').forEach(x=>x.setAttribute('aria-pressed',String(muted))); }
-function toggleMute(){ applyMute(!muted); render(); }
+ $$('[data-act="toggleMuteScene"]').forEach(x=>x.setAttribute('aria-pressed',String(muted))); }
 function bars(h){ const mh=maxHp(h);
  return `<div class="bar-label"><span>♥ HP</span><span>${Math.max(0,h.hp)}/${mh}</span></div>
  <div class="bar hpbar"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></div>
@@ -71,5 +69,3 @@ function heroCard(h,opts={}){ const c=CLASSES[h.cls],cond=opts.cond||conditionOf
   <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · Resolve ${h.level} ${'★'.repeat(h.level)}</div>
   ${bars(h)}<div>${heroTags(h)}</div>
   ${opts.extra||''}</div></div>`; }
-/* controls reachable via data-act (see core.js registerFns) */
-registerFns({toggleMute});

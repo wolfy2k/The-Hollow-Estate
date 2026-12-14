@@ -6,8 +6,8 @@
 const UPGRADES=[
  {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level).',cost:l=>({crests:3+l*3})},
  {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level).',cost:l=>({busts:3+l*3})},
- {id:'tavern',img:'place-tavern',n:'Tavern',d:'+1 stress-relief slot per week, cheaper drinks.',cost:l=>({crests:2+l*2})},
- {id:'abbey',img:'place-abbey',n:'Abbey',d:'+1 meditation slot per week, deeper calm.',cost:l=>({busts:2+l*2})},
+ {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 stress-relief slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:2+l*2})},
+ {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:2+l*2})},
  {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week.',cost:l=>({crests:2+l*2,busts:1+l})}];
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
@@ -24,8 +24,11 @@ function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
  const cost=u.cost(lvl); if(!canAfford(cost))return;
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); save();
  popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${u.n} reaches level ${G.upgrades[id]}`); }
+/** Tavern/Abbey price: grows with the furthest camp reached (deeper runs pay more), cut by that building's upgrades. */
+function reliefCost(kind){ const r=TUNE.relief[kind],best=(G.path&&G.path.best)||0;
+ return Math.max(20,Math.round(r.base+r.perCamp*best-r.discount*G.upgrades[kind])); }
 function hubRelief(){ const tavSlots=2+G.upgrades.tavern, abbSlots=2+G.upgrades.abbey;
- const tavCost=50-G.upgrades.tavern*8, abbCost=70-G.upgrades.abbey*10;
+ const tavCost=reliefCost('tavern'), abbCost=reliefCost('abbey');
  const SITS='sits out next expedition';
  // one button + its visible reason (or the rest note when it is available)
  const btn=(label,act,h,a2,why)=>`<div class="act"><button class="${a2==='quirk'?'ghost':''}" data-act="${act}" data-a1="${h.id}"${a2&&a2!=='quirk'?` data-a2="${a2}"`:''} ${why?'disabled':''}>${label}</button>${needText(why||SITS,why?'':'note')}</div>`;
@@ -34,8 +37,8 @@ function hubRelief(){ const tavSlots=2+G.upgrades.tavern, abbSlots=2+G.upgrades.
   <div style="flex:1"><div class="hname">${esc(h.name)}</div><div class="hcls">${CLASSES[h.cls].name}</div>${bars(h)}
   <div>${heroTags(h)}</div><div class="row relief-btns" style="margin-top:8px;align-items:flex-start">
    ${h.resting?'<span class="small">Resting — sits out the next expedition.</span>':`
-   ${btn(`Tavern −40 stress · ${tavCost}g`,'relief',h,'tavern',spend(G.reliefUsed.tavern,tavSlots,tavCost,h))}
-   ${btn(`Abbey −60 stress · ${abbCost}g`,'relief',h,'abbey',spend(G.reliefUsed.abbey,abbSlots,abbCost,h))}
+   ${btn(`Tavern −${TUNE.relief.tavern.heal} stress · ${tavCost}g`,'relief',h,'tavern',spend(G.reliefUsed.tavern,tavSlots,tavCost,h))}
+   ${btn(`Abbey −${TUNE.relief.abbey.heal} stress · ${abbCost}g`,'relief',h,'abbey',spend(G.reliefUsed.abbey,abbSlots,abbCost,h))}
    ${h.affliction?btn(`Sanitarium: cure ${h.affliction} · 200g`,'treatAffliction',h,null,G.gold<200?'Need 200g':''):''}
    ${h.quirks.some(n=>QUIRKS_NEG.some(q=>q.n===n))?btn('Remove a flaw · 150g','treatQuirk',h,'quirk',G.gold<150?'Need 150g':''):''}`}
   </div></div></div>`;
@@ -49,9 +52,9 @@ function hubRelief(){ const tavSlots=2+G.upgrades.tavern, abbSlots=2+G.upgrades.
   Resting heroes sit out the next expedition. Wounds heal fully between expeditions; stress does not. Most stressed first.</p></div></div></div>
   <div class="grid roster-grid">${sorted.map(row).join('')||'<p class="panel">No heroes.</p>'}</div>`; }
 function relief(id,kind){ const h=heroById(id);
- const cost=kind==='tavern'?50-G.upgrades.tavern*8:70-G.upgrades.abbey*10;
+ const cost=reliefCost(kind);
  if(G.gold<cost)return; const was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
- h.stress=Math.max(0,h.stress-(kind==='tavern'?40:60)); h.resting=true; SFX.heal(); save(); popRes('gold'); render();
+ h.stress=Math.max(0,h.stress-TUNE.relief[kind].heal); h.resting=true; SFX.heal(); save(); popRes('gold'); render();
  toast(`−${cost}g · ${h.name.split(' ')[0]} eases at the ${kind==='tavern'?'Tavern':'Abbey'} (stress ${was} → ${Math.round(h.stress)})`); }
 function treatAffliction(id){ const h=heroById(id); if(G.gold<200)return; G.gold-=200; const aff=h.affliction;
  h.affliction=null; h.stress=Math.min(h.stress,40); h.resting=true; SFX.bell(); save(); popRes('gold'); render();

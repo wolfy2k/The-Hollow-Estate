@@ -26,7 +26,7 @@ function isFightDepth(map,depth){
  if(!map.fights[st])map.fights[st]=planStretchFights(st);
  return map.fights[st].includes(depth);
 }
-/** Give the sibling fight rooms of one junction different difficulties (1 Light, 2 Fight, 3 Hard), so the choice means something. */
+/** Give the sibling fight rooms of one junction different difficulties (1 Weak, 2 Foes, 3 Hard), so the choice means something. */
 function assignThreats(rooms){
  const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
  const lv=f.length===1?[RI(1,3)]:[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]; // two foes boards, two distinct levels
@@ -35,13 +35,24 @@ function assignThreats(rooms){
 }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
-/** Endless enemy/loot scaling by absolute depth (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
-function extScale(depth){ const S=TUNE.exterior.scale,d=Math.max(0,depth||0),e=d<=S.knee?d:S.knee+(d-S.knee)*S.kneeRate;
- return {hp:S.hpBase+S.hpPerDepth*e,dmg:S.dmgBase+S.dmgPerDepth*e,loot:1+S.lootPerDepth*d}; }
-/** Scale of the fight being fought now (road ambushes use the depth ahead, see EXP.foeDepth). */
+/** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */
+function extLevel(depth){ return Math.floor(Math.max(0,depth||0)/TUNE.exterior.campInterval); }
+/** Endless enemy/loot scaling by camp level (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
+function extScale(depth){ const S=TUNE.exterior.scale,c=extLevel(depth),e=c<=S.knee?c:S.knee+(c-S.knee)*S.kneeRate;
+ return {hp:S.hpBase+S.hpPerCamp*e,dmg:S.dmgBase+S.dmgPerCamp*e,loot:1+S.lootPerCamp*c}; }
+/** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
 /** Short danger text for HUD/map/summary, e.g. "Foes ×1.6". */
 function extDangerText(depth){ return 'Foes ×'+extScale(depth).hp.toFixed(1); }
+/** Row of TUNE.exterior.comp for a camp level. */
+function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
+/** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
+function extNewFoes(level){ if(level<=0)return [];
+ const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
+ const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
+/** Banner line for a camp: what the stretch beyond it holds. */
+function campDangerLine(c){ const nf=extNewFoes(c),sc=extScale(c*TUNE.exterior.campInterval);
+ return `The road beyond grows crueler · foes ×${sc.hp.toFixed(1)}`+(nf.length?` · new: ${nf.slice(0,3).join(', ')}${nf.length>3?'…':''}`:''); }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
@@ -55,7 +66,9 @@ function campRecordArrival(room){
 /** Camp arrival feedback: bell, banner, narration, hint. */
 function campArrivalFx(room,isBest){
  SFX.bell(); if(isBest)SFX.sparkle();
- showBanner('CAMP '+room.camp,isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.',false,2300);
+ const lead=isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.';
+ showBanner('CAMP '+room.camp,`${lead}<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
+ scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  narrate(roomFlavor(room),4800);
  const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  hint(locationBoardOf(room)?'A strange new board hangs on the signpost — tap it to see where it leads'
@@ -73,9 +86,29 @@ function campSummaryLine(){
 function campHudText(room){
  const n=TUNE.exterior.campInterval,d=EXP.depth||0,best=(G.path&&G.path.best)||0;
  const next=Math.floor(d/n)+1,left=next*n-d;
- const where=room.type==='milestone'?`Camp ${room.camp||''} · HERE`:`Next camp ${next} in ${left} step${left===1?'':'s'}`;
+ const where=campHere(room)?`Camp ${room.camp||''} · HERE`:`Next camp ${next} in ${left} step${left===1?'':'s'}`;
  return `Depth ${d} · ${extDangerText(d)} · ${where} · Best ${best}`;
 }
+/** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads plus that stretch's enemy
+ *  strength, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best). */
+function campTrackHTML(){
+ const n=TUNE.exterior.campInterval,d=EXP.depth||0,c=extLevel(d),k=d%n,best=(G.path&&G.path.best)||0;
+ const nb=c+1>best,hp=x=>"×"+extScale(x).hp.toFixed(1),dz=hp(d),nx=hp((c+1)*n);
+ const pips=Array.from({length:n-1},(_,i)=>`<i class="pp${i<k?" on":""}${i+1===k?" me":""}"></i>`).join("");
+ const star='<span class="nb-star" aria-hidden="true">★</span>';
+ const lbl=(x,cls)=>`<b class="cp ${cls}"><span class="cl">Camp </span>${x}${nb&&cls!=="from"?star:""}</b>`;
+ const tip=`Foes on this stretch: ${dz} HP · beyond Camp ${c+1}: ${nx}`;
+ return `<span class="trk">${c>0?lbl(c,"from"):"<b class=\"cp from\"><span class=\"cl\">Village </span>Edge</b>"}`
+  +`<span class="seg" title="${tip}"><b class="seg-dz">foes ${dz}</b><span class="pips">${pips}</span></span>`
+  +`${lbl(c+1,"to"+(nb?" nb":""))}</span>`;
+}
+/** Screen-reader sentence for the camp progress bar. */
+function campProgressLabel(room){
+ const n=TUNE.exterior.campInterval,d=EXP.depth||0,next=Math.floor(d/n)+1;
+ return campHere(room)?`At Camp ${room.camp||''}`:`Road to Camp ${next}: step ${d%n} of ${n}`;
+}
+/** Is the party standing in this camp (not already on the road leg that leaves it)? */
+function campHere(room){ return room.type==='milestone'&&!EXP.roadLeg; }
 /** Are we standing at a camp, free to use its fire (no road event, no fight)? */
 function extAtCamp(){
  if(!isExterior()||EXP.combat||EXP.roadLeg)return false;

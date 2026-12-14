@@ -73,8 +73,7 @@ function setLayout(w,h){
  // called every frame: bail out when nothing changed, so we never write
  // CSS vars or force layout mid-frame (a flicker/jank source on phones)
  const combat=!!(EXP&&EXP.combat);
- const key=w+'x'+h+'|'+top+'|'+dock+'|'+combat+'|'+document.body.classList.contains('maximized')
-  +'|'+((G&&G.settings&&G.settings.text)||1);
+ const key=w+'x'+h+'|'+top+'|'+dock+'|'+combat+'|'+((G&&G.settings&&G.settings.text)||1);
  if(key===_layoutKey)return; _layoutKey=key;
  const wasPortrait=PORTRAIT,oldW=VW;
  VW=w;VH=h;PORTRAIT=portrait;SHORT=short;
@@ -90,13 +89,15 @@ function setLayout(w,h){
     while the ground line stays exactly where the player turn put it. */
  let dockRef=portrait?150:short?112:150;
  if(shell&&dk){ const cs=getComputedStyle(shell);
-  const ref=parseFloat(cs.getPropertyValue('--dock-ref'));
-  const scaled=parseFloat(cs.getPropertyValue('--dock-text'))||0;
+  /* Portrait exploration has no skill grid, so it has its own, smaller reference (--dock-ref-explore: the
+     narration line + two button rows). Like combat it is FIXED: a shorter dock shows painted road under
+     the feet, a taller one overlays the foreground, and the heroes never jump between dock states. */
+  const ex=portrait&&!combat,v=n=>cs.getPropertyValue(n);
+  const ref=parseFloat(v(ex?'--dock-ref-explore':'--dock-ref'));
+  const scaled=parseFloat(v(ex?'--dock-text-explore':'--dock-text'))||0;
   const text=(G&&G.settings&&G.settings.text)||1;
   const pad=parseFloat(getComputedStyle(dk).paddingBottom)||0;
   if(ref>0)dockRef=ref+scaled*(text-1)+pad; }
- // Portrait exploration has no skill grid: give its unused reservation back to the two scene rows.
- if(portrait&&!combat)dockRef=dock;
  L.dockRef=dockRef;
  L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
  layoutStage(w);
@@ -185,13 +186,14 @@ function objectX(){ const s=scene();
    the row is centred and compressed to fit. Never below the plain rank
    spacing, never off-screen. Pure layout — no rules, no RNG. */
 function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
- if(n<2)return base;
+ // portrait: a short line (1-3 foes, or after a kill) is centred on the screen, not left-packed in the 4-rank slots
+ if(n<2)return PORTRAIT&&n?[L.centerX]:base;
  const ws=list.map(u=>{ const im=IMG[u.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;
   return UH(u)*asp*.86; });
  const d=[]; for(let i=0;i<n-1;i++){ const a=ws[i],b=ws[i+1];
   d.push(Math.max(L.spacing,(a+b)/2-.08*Math.min(a,b))); }
  const m=6,tot=d.reduce((a,b)=>a+b,0);
- const mid=(base[0]+base[n-1])/2; let x0=PORTRAIT?mid-tot/2:base[0];
+ const mid=PORTRAIT?L.centerX:(base[0]+base[n-1])/2; let x0=PORTRAIT?mid-tot/2:base[0];
  if(!PORTRAIT){ // a wide front enemy (the Hound) must not reach into the front hero: keep a visible gap between their edges
   const C=EXP&&EXP.combat,hf=C&&C.heroes[0];
   if(hf){ const im=IMG[hf.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;

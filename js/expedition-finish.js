@@ -62,8 +62,8 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ?`(${EXP.gold} kept${reward?' + '+reward+' depth bonus':''}${retreated?' · 40% gold dropped in snow':''})`
    :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
   const metaLine=ext
-   ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} · ${EXP.explored} crossroads · torch ${Math.round(EXP.torch)}% on return`
-   :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · torch ${Math.round(EXP.torch)}% on return`;
+   ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} · ${EXP.explored} crossroads · light ${Math.round(EXP.torch)}/100 on return`
+   :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · light ${Math.round(EXP.torch)}/100 on return`;
   sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wasBoss?campaignRecapHTML():''}
@@ -102,7 +102,7 @@ function finishHeroRows(survivors,success){
    <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'!</b>':''}</span></div>
     <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
-    <div class="sh-xp"><span class="sh-lbl">★ Lv ${h.level}</span><div class="bar xpbar" role="img" aria-label="Resolve ${h.level}, ${maxLvl?'max level':xpIn+' of 4 XP to Resolve '+(h.level+1)}"><i style="width:${xpPct}%"></i></div>
+    <div class="sh-xp"><span class="sh-lbl">★ Resolve ${h.level}</span><div class="bar xpbar" role="img" aria-label="Resolve ${h.level}, ${maxLvl?'max level':xpIn+' of 4 XP to Resolve '+(h.level+1)}"><i style="width:${xpPct}%"></i></div>
      <span class="sh-delta ${newLevel>st0.level?'gold':''}">${maxLvl?'MAX':`${xpIn}/4 XP`}${newLevel>st0.level?' ↑':''}</span></div>
     <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
  return {notes,heroRows};

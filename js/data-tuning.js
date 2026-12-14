@@ -8,26 +8,33 @@ const TUNE={
   radiant:75, bright:50, dim:25,
   darkLootMult:1.5, enemyAccDark:5, heroCritDark:4,
   enemyDmgDark:1.2, enemyDmgRadiant:.9,
-  roundStressDark:4, roundStressDim:2,
+  roundStressDark:4, roundStressDim:2, // per fight round: Pitch Black / Flickering (below dim)
+  roundStressLow:1,                     // per fight round in Dim light (dim..bright): the light costs nerve before it is critical
   walkStep:[6,9], walkDarkStress:4, oilGain:25
  },
  combat:{
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
   fleeChance:.72, fleeStressOk:6, fleeStressFail:5, passStressHeal:3,
-  critHeroStress:7, critPartyStress:2, critKillStressHeal:2,
+  critHeroStress:10, critPartyStress:2, critKillStressHeal:2,
   dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
   kitSize:4                // skills a hero takes into combat, chosen from the class's five in the roster
  },
  stress:{
   max:200, resolve:100, heartDrop:170,
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
-  ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14
+  ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
+  enemyMult:1.3            // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
+ },
+ // village relief between expeditions: cost = base + perCamp × best camp reached − discount × upgrade level
+ relief:{
+  tavern:{base:120,perCamp:6,discount:20,heal:40},
+  abbey:{base:180,perCamp:9,discount:25,heal:60}
  },
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.3, victoryRelicChance:.5,
   treasureTrinketChance:.55, trinketCarryCap:8,
-  restHp:[4,8], restStressHeal:12, restTorchGain:15,
+  restHp:[4,8], restStressHeal:8, restTorchGain:15,
   walkDist:1860, walkDur:5100, returnWalkDur:850, walkInDur:780,
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   xpWin:3, xpLoss:2, returnQuirkChance:.4, returnPosQuirkChance:.55,
@@ -45,20 +52,20 @@ const TUNE={
  },
  exterior:{
   unchartedChance:.25, roadCurioChance:.28,
-  // fight difficulty 1/2/3 (Light/Fight/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
+  // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
-  // endless scaling by ABSOLUTE depth (smooth, no cap): enemy HP x, enemy damage x, gold from finds x
-  // knee: beyond this depth hp/dmg grow at kneeRate of their per-depth rate (loot keeps its full rate)
-  scale:{hpBase:1,hpPerDepth:.04,dmgBase:.95,dmgPerDepth:.022,lootPerDepth:.035,knee:60,kneeRate:.8},
+  // endless scaling by CAMP LEVEL (the stretch walked: floor(depth/campInterval)), one step per camp, no cap:
+  // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg grow at kneeRate (loot keeps its rate)
+  scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.175,knee:12,kneeRate:.8},
   torchStep:[12,16],       // road torch drain per crossroads: a full lantern ends a 5-step stretch around Dim
-  // composition by depth: the last row with from <= depth applies. size = foes per fight (before the Light/Hard adjustment,
+  // composition by camp level: the last row with camp <= level applies. size = foes per fight (before the Weak/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
   foeMin:2, foeMax:4,
   comp:[
-   {from:0, size:[2,3], revenant:0,   pool:['servant','ghoul','hound','doll','servant','leech']},
-   {from:5, size:[3,3], revenant:.15, pool:['servant','ghoul','hound','widow','doll','leech','ghoul','footman','cook','gnawer','marionette','herbwife','miner','vodnik','ratcatcher']},
-   {from:14,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow','wolf','bride','shade','gnawer','mold','footman','peddler','polednice','cert','spinner','hulk']},
-   {from:28,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
+   {camp:0,size:[2,3], revenant:0,   pool:['servant','ghoul','hound','doll','servant','leech']},
+   {camp:1,size:[3,3], revenant:.15, pool:['servant','ghoul','hound','widow','doll','leech','ghoul','footman','cook','gnawer','marionette','herbwife','miner','vodnik','ratcatcher']},
+   {camp:3,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow','wolf','bride','shade','gnawer','mold','footman','peddler','polednice','cert','spinner','hulk']},
+   {camp:6,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
   ],
   newBestCrests:1,         // crests for reaching a camp beyond your best
   manorCamp:3,             // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best

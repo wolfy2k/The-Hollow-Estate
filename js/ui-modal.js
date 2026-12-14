@@ -39,11 +39,12 @@ function narratorModal(line,btn='Continue',cb=null){ _narratorCb=cb; modal(`<div
  <div class="narrator" style="font-size:22px">“${line}”</div>
  <div style="margin-top:20px"><button class="primary" data-act="narratorModalBtn">${btn}</button></div></div>`); }
 function showExpeditionMenu(){ SFX.click();
- modal(`<h2>Expedition Menu</h2><div class="expedition-menu">
+ // the phone top bar keeps only the place and the camp pips: the rest of the road status lives here
+ const status=EXP&&isExterior()?`<p class="small">${esc(mission().n)} · ${esc(campHudText(EXP.map.rooms[EXP.room]))}</p>`:'';
+ modal(`<h2>Expedition Menu</h2>${status}<div class="expedition-menu">
   <button class="primary" data-act="closeModal">Back to expedition</button>
   <button data-act="showHelp">How to play</button>
   <button data-act="showSettings">Settings</button>
-  <button data-act="toggleMuteScene" aria-pressed="${muted}">Mute sound</button>
   ${fsBtn('',true)}
  </div>`); }
 function showSettings(){ SFX.click(); const st=settings();
@@ -63,9 +64,9 @@ function showSettings(){ SFX.click(); const st=settings();
   <div class="row"><span style="min-width:170px">Sound</span>
    <button class="ghost ${!muted?'sel':''}" aria-pressed="${!muted}" data-act="setMutedSetting" data-a1="false">On</button>
    <button class="ghost ${muted?'sel':''}" aria-pressed="${muted}" data-act="setMutedSetting" data-a1="true">Off</button></div>
-  <div class="row"><span style="min-width:170px">${fsUseMaximize()?'Maximize':'Fullscreen'}</span>
+  ${fsAvailable()?`<div class="row"><span style="min-width:170px">Fullscreen</span>
    ${fsBtn('ghost',true)}
-   <span class="small">${fsUseMaximize()?'True fullscreen is not available inside this app view, so this maximizes the game within it. Or press F.':'Or press F. The layout adapts to the display.'}</span></div>
+   <span class="small">${kbd('Or press F. ','')}Hides the browser bars. The layout adapts to the display.</span></div>`:''}
  </div>
  <div class="row" style="margin-top:18px"><button class="primary" data-act="closeModal">Done</button>
  <button class="ghost" data-act="showHelp">How to play</button></div>`); }
@@ -73,8 +74,7 @@ function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(G){G.tutDone=!on; if(on)G.tut={}; save();} if(!on)guideReset(); showSettings(); }
-function setMutedSetting(v){ applyMute(v);
- const tb=$('.topbar button[data-act="toggleMute"]'); if(tb)tb.textContent=muted?'Sound: off':'Sound: on'; showSettings(); }
+function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
    count as already taught. Turn it off any time in Settings. */
@@ -107,23 +107,32 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  Rest by the fire, use oil and food, then ride home safely or press on. Your furthest camp is saved even if the run ends badly;
  the next expedition can start there, at a lower camp, or from the village edge.</p>
  <p style="margin:8px 0"><b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, certain ranks. Shuffles and pulls can ruin a formation — or save one. Each hero brings <b>four of their five skills</b>: choose them on the hero's page in the Roster.</p>
- <p style="margin:8px 0"><b class="gold">Stress</b> is a second health bar. At 100 a hero’s resolve is tested: most gain an <span class="red">affliction</span>, a rare few a <span class="tealc">virtue</span>. At 200, the heart gives out. Rest heroes at the tavern or abbey between expeditions.</p>
- <p style="margin:8px 0"><b class="gold">Torchlight</b> decays as you move. Darkness makes horrors stronger and crueller — but the loot is richer. Lantern oil restores it. On the Ještěd Road, oil, food and rest only work at a camp.</p>
- <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
+ <p style="margin:8px 0"><b class="gold">Stress</b> is a second health bar (0–${TUNE.stress.max}). Dread skills, crits, dark fights and grim finds
+ raise it; support skills, Pass, victories and the camp fire ease it. At ${TUNE.stress.resolve} a hero reaches their breaking point (once per expedition):
+ most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span class="tealc">virtue</span>.
+ At ${TUNE.stress.max} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions; the tavern and abbey ease it,
+ at prices that rise with your furthest camp.</p>
+ <p style="margin:8px 0"><b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what
+ is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now.
+ Radiant: foes deal ${Math.round((1-TUNE.torch.enemyDmgRadiant)*100)}% less damage. Dim: +${TUNE.torch.roundStressLow} stress
+ to each hero every fight round. Below ${TUNE.torch.dim}: foes hit harder and surer and nerves fray faster, but loot is
+ ×${TUNE.torch.darkLootMult}. Lantern oil restores ${TUNE.torch.oilGain}. On the Ještěd Road, oil, food and rest only work at a camp.</p>
+ <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
  <p style="margin:8px 0"><b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate.
  ${kbd('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.','')}
  In combat, choose a skill${kbd('(1–4)',' ')}, then tap a glowing target.
  ${kbd('←/→ change the target, Enter confirms the preview, and Esc cancels.','')}
  The preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along.
- The ⛶ button${kbd('(F)',' ')} toggles fullscreen, or maximizes within the app view when unavailable.</p>
+ The ⛶ button${kbd('(F)',' ')} toggles fullscreen where the browser allows it.</p>
  <p style="margin:8px 0"><b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and
  earns the steps-walked bonus. A <b>Signal Flare</b> does the same at a quiet crossroads away from the village edge,
- once any roadside encounter is finished. <b>Emergency Retreat</b> between fights drops
+ once any roadside encounter is finished. <b>Retreat</b> between fights drops
  <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits that bonus and adds
  ${TUNE.expedition.retreatStress} stress. In the manor, retreat keeps loot but forfeits the quest reward.</p>
  <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
  +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
- +${TUNE.combat.fleeStressFail} stress. On the road, a successful flight also drops
+ +${TUNE.combat.fleeStressFail} stress. On the road, a successful flight falls back to the last signpost
+ (the foes keep their crossroads) and drops
  ${Math.round(TUNE.exterior.fleeGoldDrop*100)}% of carried gold and ${TUNE.exterior.fleeTorch} light.
  A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">Understood</button></div>`); }

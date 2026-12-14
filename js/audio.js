@@ -5,7 +5,9 @@
 'use strict';
 /* ============================== AUDIO ============================== */
 let AC=null,muted=false,droneNodes=null;
-function audio(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended'){ const p=AC.resume(); if(p&&p.catch)p.catch(()=>{}); } return AC; }
+/** Test sessions (?dev=1) are silent: no AudioContext is ever made. Add &sound=1 to hear them. */
+const DEV_SILENT=DEV_PARAMS.get('dev')==='1'&&DEV_PARAMS.get('sound')!=='1';
+function audio(){ if(DEV_SILENT)return null; if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){} } if(AC&&AC.state==='suspended'){ const p=AC.resume(); if(p&&p.catch)p.catch(()=>{}); } return AC; }
 function tone(f,dur,type='sine',vol=.12,slide=0){ if(muted||!audio())return; const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
  o.type=type;o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+dur);
  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(AC.destination); o.start(t);o.stop(t+dur+.02); }

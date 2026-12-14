@@ -11,7 +11,7 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
   try{ drawScene(now/1000,dt); s._drawErrs=0; }
   catch(e){ s._drawErrs=(s._drawErrs||0)+1;
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();
-    if(fsElement())fsBailToMaximize('Fullscreen broke the stage here, so the game maximized within this view instead.'); } } };
+    if(fsElement())fsBail('Fullscreen broke the stage here, so the game left it.'); } } };
  s.raf=requestAnimationFrame(step); }
 function toVirtual(cv,clientX,clientY){ const r=cv.getBoundingClientRect(),s=scene();
  const cz=s._camZoom||s.zoom,cx=s._camX!=null?s._camX:s.focusX;
@@ -23,14 +23,12 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  if(!(cw>=120&&ch>=120&&cw<=12000&&ch<=12000)){
   // Stage collapsed (fullscreen transition / webview quirk): keep the
   // last good frame untouched; if it stays collapsed past ~500ms,
-  // recover — exit a broken fullscreen into maximize, else re-layout.
+  // recover — leave a broken fullscreen, else re-layout.
   // The game must never sit on a black screen.
   const nowMs=performance.now();
   if(!s._badSizeSince)s._badSizeSince=nowMs;
   else if(nowMs-s._badSizeSince>500){ s._badSizeSince=0;
-   if(fsElement())fsBailToMaximize('Fullscreen collapsed the stage here, so the game maximized within this view instead.');
-   else if(fsMaximized){ fsMaximized=false; document.body.classList.remove('maximized');
-    syncFsButtons(); fsRelayout(); }
+   if(fsElement())fsBail('Fullscreen collapsed the stage here, so the game left it.');
    else fsRelayout(); }
   return; }
  s._badSizeSince=0;
@@ -67,8 +65,8 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  drawBG(ctx,reducedMotion()?0:t,dt);
  if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
  if(isExterior())drawExteriorForeground(ctx,reducedMotion()?0:t,dt);
+ sceneLantern(ctx,t,s); // before the effects: damage numbers and sparks are never dimmed by the dark
  drawEffects(ctx,t,dt);
- sceneLantern(ctx,t,s);
  sceneOverlays(ctx,t,dt,realDt,s);
  sceneGrade(ctx,s);
 }
@@ -99,7 +97,7 @@ function sceneBlur(s,dt){
  // and standing in a room; it blurs only when there is something to decide
  // (combat, a curio choice, retreat/map/modal over the scene)
  const modalOpen=!!document.querySelector('#modal-root .modal-wrap');
- const blurTarget=(EXP.combat||s.curioChoice||s.retreatConfirm||s.mapOpen||modalOpen)?1:0;
+ const blurTarget=(EXP.combat||s.curioChoice||s.retreatConfirm||s.mapOpen||s.lightOpen||modalOpen)?1:0;
  s.bgBlur+=(blurTarget-s.bgBlur)*Math.min(1,dt*(reducedMotion()?10:3.4));
  if(Math.abs(blurTarget-s.bgBlur)<.003)s.bgBlur=blurTarget;
 }
@@ -145,7 +143,8 @@ function sceneCamera(s,dt){
     In combat the shift instead settles to the reference framing during
     the ambush and then holds still for the whole fight: the dock may
     compact and expand, the scene does not ride with it. */
- const shiftTarget=EXP.combat?0:clamp((VH-L.dock)-FLOOR-40,0,54);
+ // phone exploration: the dock overlays a fixed stage (--dock-ref-explore), so the scene never eases with its height either
+ const shiftTarget=EXP.combat||PORTRAIT?0:clamp((VH-L.dock)-FLOOR-40,0,54);
  const shiftRate=EXP.combat?2.2:(shiftTarget<(s.stageShift||0)?1.35:.95);
  s.stageShift=(s.stageShift||0)+(shiftTarget-(s.stageShift||0))
   *Math.min(1,dt*shiftRate); // slow layout ease only — never an action whip
@@ -176,26 +175,55 @@ function sceneCamera(s,dt){
  s._camZoom=camZoom;s._camX=camX;s._camY=camY;
  return {camZoom,camX,camY};
 }
+/** Queue a light hole for this frame's darkness mask (world coords, ellipse rx×ry). Props with their own lamp,
+ *  clickable boards/doors and the figures call this while drawing, so they stay readable however dark it gets. */
+function sceneLight(x,y,rx,ry,a=1){ if(a<=.02||rx<=0||ry<=0)return;
+ const s=scene(),q=s._lightQ||(s._lightQ=[]); q.push(x,y,rx,ry,Math.min(1,a)); }
+/** Grow this frame's figure bounds for a side; each side becomes one soft pool of light, not a spotlight per figure. */
+function sceneFigureLight(side,x,footY,h){ const s=scene(),b=s._figB||(s._figB=[NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN]),o=side*4;
+ if(Number.isNaN(b[o])){ b[o]=x; b[o+1]=x; b[o+2]=footY-h; b[o+3]=footY; return; }
+ b[o]=Math.min(b[o],x); b[o+1]=Math.max(b[o+1],x); b[o+2]=Math.min(b[o+2],footY-h); b[o+3]=Math.max(b[o+3],footY); }
+function figurePools(mc,s){ const b=s._figB; if(!b)return;
+ for(let o=0;o<8;o+=4){ if(Number.isNaN(b[o]))continue;
+  const H=b[o+3]-b[o+2]; lightHole(mc,(b[o]+b[o+1])/2,b[o+3]-H*.62,(b[o+1]-b[o])/2+H*.8,H,1,.68); }
+ b.fill(NaN); }
+function lightHole(mc,x,y,rx,ry,a,inner){
+ mc.save(); mc.translate(x,y); mc.scale(1,ry/rx);
+ const g=mc.createRadialGradient(0,0,0,0,0,rx);
+ g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(inner,`rgba(0,0,0,${a*.92})`); g.addColorStop(1,'rgba(0,0,0,0)');
+ mc.fillStyle=g; mc.beginPath(); mc.arc(0,0,rx,0,6.283); mc.fill(); mc.restore();
+}
+/* The dark closes in as the torch burns: an offscreen veil with holes for the lantern (its reach shrinks
+   with the light), the figures and every queued light. Radiant ≈ open night; Pitch Black = only the party,
+   lamps and the boards you can pick stay lit. A fight keeps it lighter so both sides stay readable. */
+function sceneDarkness(ctx,s,lx,ly,torchF){
+ const q=s._lightQ||(s._lightQ=[]),combat=!!EXP.combat;
+ const darkA=(combat?.6:.86)*Math.pow(1-torchF,.85);
+ if(darkA<.01){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
+ const cv=ctx.canvas,m=s._darkCv||(s._darkCv=document.createElement('canvas'));
+ if(m.width!==cv.width||m.height!==cv.height){ m.width=cv.width; m.height=cv.height; }
+ const mc=m.getContext('2d'); if(!mc){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
+ mc.setTransform(1,0,0,1,0,0); mc.globalCompositeOperation='source-over'; mc.clearRect(0,0,m.width,m.height);
+ mc.fillStyle=`rgba(2,4,9,${darkA})`; mc.fillRect(0,0,m.width,m.height);
+ mc.setTransform(ctx.getTransform()); mc.globalCompositeOperation='destination-out';
+ const r=L.sprite*(combat?1.1:.8)+Math.max(VW,VH)*.8*Math.pow(torchF,1.25);
+ lightHole(mc,lx,ly,r,r*.78,1,.3);
+ figurePools(mc,s);
+ for(let i=0;i<q.length;i+=5)lightHole(mc,q[i],q[i+1],q[i+2],q[i+3],q[i+4],.62);
+ q.length=0;
+ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(m,0,0); ctx.restore();
+}
 /* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
 function sceneLantern(ctx,t,s){
- // lantern darkness: light follows party
  const lp=partyPos(0);
  const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):lp.x-40,ly=(EXP.combat?FLOOR:lp.y)-L.sprite*.55;
- // capped so silhouettes stay traceable even as the torch dies
- // eases in continuously from a full lantern (was zero above ~85, so the first drop did nothing, then a kink)
- const darkA=.80*Math.pow(clamp(1-EXP.torch/100,0,1),1.1);
- const darkR=Math.max(VW,VH)*.78;
- if(darkA>0){ const g=ctx.createRadialGradient(lx,ly,60,lx,ly,darkR);
-  g.addColorStop(0,'rgba(2,4,8,0)'); g.addColorStop(.35,`rgba(2,4,8,${darkA*.22})`);
-  g.addColorStop(.65,`rgba(2,4,8,${darkA*.58})`); g.addColorStop(.88,`rgba(2,4,8,${darkA*.88})`);
-  g.addColorStop(1,`rgba(2,4,8,${darkA})`);
-  ctx.fillStyle=g; ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480); }
+ const torchF=clamp(EXP.torch/100,0,1);
+ sceneDarkness(ctx,s,lx,ly,torchF);
  // lantern glow: a warm pool, not a spotlight. Centre alpha and halo
  // radius both track torch level (RADIANT soft, DIM clearly smaller and
  // fainter, near-darkness a faint ember) so the meaning reads by size
  // and intensity, never hue alone. Breathing is slow and smooth — no
  // flicker — and stills entirely under reduced motion.
- const torchF=clamp(EXP.torch/100,0,1);
  const breathe=reducedMotion()?1:1+Math.sin(t*.9)*.012+Math.sin(t*1.7+1.7)*.006;
  const glowR=Math.max(130,L.sprite*1.05)*(.55+.45*torchF)*breathe;
  const glowA=.13*(.18+.82*torchF)*breathe;
@@ -226,7 +254,7 @@ function sceneOverlays(ctx,t,dt,realDt,s){
   ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480);}
  if(s.dark>0){ctx.fillStyle=`rgba(2,4,8,${s.dark})`;
   ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480);}
- if(EXP.torch<30){ const fa=(30-EXP.torch)/30*.5;
+ if(EXP.torch<30){ const fa=(30-EXP.torch)/30*.14; // faint rime only: a bright frost used to wash out the dark
   for(const [fx2,fy2] of [[0,0],[VW,0],[0,VH],[VW,VH]]){
    const fg2=ctx.createRadialGradient(fx2,fy2,10,fx2,fy2,Math.min(VW,VH)*.55);
    fg2.addColorStop(0,`rgba(190,225,250,${fa})`);fg2.addColorStop(1,'rgba(190,225,250,0)');

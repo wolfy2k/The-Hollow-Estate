@@ -6,9 +6,19 @@
 function addStress(h,amt,why){ const st=heroStats(h);
  const real=Math.round(amt*(1-st.stressRes/100));
  h.stress=clamp(h.stress+real,0,TUNE.stress.max);
- if(h.stress>=TUNE.stress.max){ h.stress=TUNE.stress.heartDrop; h.hp=0;
-  expLog(`${esc(h.name)}’s heart gives out!`); SFX.death(); }
+ if(h.stress>=TUNE.stress.max)heartAttack(h);
  return real; }
+/* At max stress the heart gives out: HP 0 (Death's Door in a fight, and the next fight starts there), stress drops
+   to heartDrop. Said loudly, like Death's Door from a blow, so the player sees why a hero is suddenly at 0. */
+function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
+ expLog(`${esc(h.name)}’s heart gives out!`); SFX.death(); SFX.heart();
+ if(typeof UI==='undefined'||UI.screen!=='expedition')return;
+ const first=h.name.split(' ')[0];
+ const sub=EXP&&EXP.combat?`${first}’s heart gives out — Death’s Door!`
+  :`${first}’s heart gives out — 0 HP, the next fight starts at Death’s Door`;
+ showBanner('HEART ATTACK',sub,true,2200);
+ narrate(`${first} clutches at the chest and folds into the snow. The dread was too much to carry.`,4200);
+ flash('160,20,25',.4); shake(2.6); updateHUD(); }
 function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.depth).loot:1,t=isExterior()?lm:EXP.tier,dark=EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1,s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30);
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark); EXP.gold+=g; SFX.coin();
@@ -43,7 +53,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   return;
  }
  if(isExterior()&&!isRoadCurio&&room.type==='milestone'){
-  if(typeof extractAtMilestone==='function')extractAtMilestone();
+  askRideHome(); // tapping the carriage asks first: riding home ends the run
   return;
  }
  if(!isRoadCurio&&room.type==='boss'&&!room.cleared){ enterRoomCombat(); return; }

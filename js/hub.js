@@ -69,7 +69,7 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
   {img:'place-sanitarium',n:'Sanitarium',x:40,y:50,act:'hubTab',a1:'relief',a2:'Sanitarium',tab:'relief',sub:G.roster.some(h=>h.affliction)?'affliction!':''},
   {img:'place-smith',n:'Blacksmith',x:49,y:72,act:'hubTab',a1:'upgrades',a2:'Blacksmith',tab:'upgrades'},
   {img:'place-guild',n:'Guild Hall',x:58,y:42,act:'hubTab',a1:'upgrades',a2:'Guild Hall',tab:'upgrades',sub:upAvail?upAvail+' ready':''},
-  {img:'place-shop',n:'Provisions',x:68,y:60,act:'embarkProv',sub:'Pack'},
+  {img:'place-shop',n:'Supplies',x:68,y:60,act:'embarkProv',sub:'Pack'},
   {img:'place-graveyard',n:'Graveyard',x:79,y:72,act:'hubTab',a1:'graveyard',tab:'graveyard',sub:G.graveyard.length?G.graveyard.length+' fallen':''},
   {img:'place-gate',n:locationDiscovered('manor')?'Manor Gate':'Road Gate',x:90,y:48,act:'gotoEmbark',sub:'Embark'}];
  const full=UI.hubTab==='estate';
@@ -98,7 +98,10 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  </div></div>`;
  // phones: the tab strip scrolls sideways, so keep the active tab in view
  const tb=$('.tabs'),on=tb&&tb.querySelector('.sel');
- if(on)tb.scrollLeft=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2); }
+ if(on)tb.scrollLeft=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2);
+ // ...and fade whichever edge still has tabs behind it, so the hidden ones are discoverable
+ const edges=()=>{ tb.classList.toggle('more-l',tb.scrollLeft>2); tb.classList.toggle('more-r',tb.scrollLeft+tb.clientWidth<tb.scrollWidth-2); };
+ if(tb){ edges(); tb.addEventListener('scroll',edges,{passive:true}); } }
 function resetCampaign(){ confirmModal('Abandon this campaign entirely? Heroes, graves and gold will be forgotten.',()=>{
   localStorage.removeItem(SAVE_KEY); G=null; EXP=null; UI.screen='title'; render(); }); }
 /* "Before you march": jump buttons built from data the hub already keeps. */

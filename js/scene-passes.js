@@ -104,6 +104,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit);
   const walking=s.walking!==0;
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
+  sceneFigureLight(0,pos.x,pos.y,sprH); // the lantern lights its own party, plates included
   /* Walking, not hopping — and not stretching or levitating either.
      The figure is rigid and never translates vertically or fore-aft:
      baseY stays on the ground line (shadow and ring planted with it)
@@ -133,8 +134,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   drawSprite(ctx,CLASSES[h.cls].img,x,baseY,sprH,
    {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,
     rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',
-    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0,
-    ring:i===0&&sit<.5?'rgba(255,190,90,.35)':null});
+    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0}); // no floor ring while walking: in a fight a ring means "acting / targetable"
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
   if(s.explorePlateA>.02)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,
@@ -161,20 +161,38 @@ function exploreLantern(ctx,t,s,sit=0){
  lg.addColorStop(1,'rgba(255,140,40,0)');
  ctx.globalCompositeOperation='screen';ctx.fillStyle=lg;
  ctx.beginPath();ctx.arc(lx,ly,haloR,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
- ctx.save();ctx.translate(lx,ly-26);ctx.rotate(sway*(s.walking?.035:.03));ctx.translate(-lx,-(ly-26));
+ ctx.save();ctx.translate(lx,ly-26);ctx.rotate(sway*(s.walking?.035:.03));ctx.scale(1.25,1.25);ctx.translate(-lx,-(ly-26));
+ lanternBody(ctx,lx,ly,torchL,t,rmL);
+ ctx.restore();
+ ctx.restore();
+}
+/** The party's lantern itself (handle, frame, gauge glass), centred on the glass at (lx,ly); its base is at ly+15.
+ *  Shared by the carried lantern and the one set down by the camp fire, so both show the light left. */
+function lanternBody(ctx,lx,ly,torchL,t,rmL){
  ctx.strokeStyle='rgba(232,207,148,.85)';ctx.lineWidth=2;
  ctx.beginPath();ctx.arc(lx,ly-20,6,Math.PI,0);ctx.stroke();
  ctx.beginPath();ctx.moveTo(lx,ly-26);ctx.lineTo(lx,ly-14);ctx.stroke();
  ctx.fillStyle='rgba(36,23,8,.92)';ctx.beginPath();
  ctx.moveTo(lx-9,ly-14);ctx.lineTo(lx+9,ly-14);ctx.lineTo(lx+6.5,ly+15);ctx.lineTo(lx-6.5,ly+15);ctx.closePath();ctx.fill();
  ctx.strokeStyle='rgba(201,164,92,.9)';ctx.lineWidth=1.6;ctx.stroke();
- // flame: bright and pale at RADIANT, deep ember-orange as torch dies
- ctx.fillStyle=`rgba(255,${Math.round(150+57*torchL)},${Math.round(60+62*torchL)},${.5+.5*torchL})`;
- ctx.fillRect(lx-4.5,ly-9,9,19);
- ctx.strokeStyle='rgba(15,10,4,.9)';ctx.lineWidth=1;
- ctx.beginPath();ctx.moveTo(lx,ly-9);ctx.lineTo(lx,ly+10);ctx.stroke();
- ctx.restore();
- ctx.restore();
+ lanternGlass(ctx,lx,ly,torchL,t,rmL);
+}
+/* The lantern's glass is the light gauge: four panes, one per light band (Radiant/Bright/Dim/Flickering).
+   The lit column drains from the top as the torch burns down; at zero only a faint ember is left. */
+function lanternGlass(ctx,lx,ly,torchL,t,rmL){
+ const gx=lx-5,gw=10,top=ly-10,gh=20,bot=top+gh,h=gh*torchL;
+ ctx.fillStyle='rgba(18,12,6,.95)';ctx.fillRect(gx,top,gw,gh); // dark, empty glass
+ if(h>0){ const pulse=torchL<.25&&!rmL?.78+.22*Math.sin(t*4.2):1; // a failing light wavers (never under reduced motion)
+  const lg=ctx.createLinearGradient(0,bot,0,bot-h);
+  lg.addColorStop(0,`rgba(255,${Math.round(120+70*torchL)},${Math.round(40+50*torchL)},${(.6+.4*torchL)*pulse})`);
+  lg.addColorStop(1,`rgba(255,${Math.round(170+70*torchL)},${Math.round(80+80*torchL)},${(.7+.3*torchL)*pulse})`);
+  ctx.fillStyle=lg;ctx.fillRect(gx,bot-h,gw,h); }
+ else { ctx.fillStyle='rgba(190,70,30,.55)';ctx.beginPath();ctx.arc(lx,bot-2,1.6,0,6.283);ctx.fill(); }
+ // muntins: the centre bar and the 25/50/75 band lines split the glass into panes
+ ctx.strokeStyle='rgba(15,10,4,.9)';ctx.lineWidth=1;ctx.beginPath();
+ ctx.moveTo(lx,top);ctx.lineTo(lx,bot);
+ for(const f of [.25,.5,.75]){ const y=bot-gh*f; ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y); }
+ ctx.stroke();
 }
 function drawCombat(ctx,t,dt){ const C=EXP.combat;
  // rank badges on the floor: numbered diamonds, front rank brightest,

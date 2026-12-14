@@ -86,6 +86,7 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
  const hovSk=hovAct&&hovAct.side==='hero'?skillsOf(hovAct)[C.hoverSkill]:null;
  const isHover=!!hovSk&&!isTarget&&validTargets(hovAct,hovSk).includes(u);
  const h=UH(u);
+ if(!u.dead)sceneFigureLight(u.side==='hero'?0:1,u.x,u.y,h); // combatants (and their plates/intents) stay readable in the dark
  /* idle sway rotates the upper body over planted feet (pose.sway);
     damped while lunging so it never fights the attack motion.
     Windup lean/crouch ease in and out instead of popping — the

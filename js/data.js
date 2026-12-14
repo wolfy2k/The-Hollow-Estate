@@ -21,11 +21,11 @@ const QUIRKS_NEG=[
  {n:'Thin Blood',d:'−25% bleed resist',mod:{bleedRes:-25}},{n:'Somnambulant',d:'+10% stress taken',mod:{stressRes:-10}},
  {n:'Clumsy',d:'−5 dodge',mod:{dodge:-5}},{n:'Frail',d:'−10% max HP',mod:{hpPct:-10}}];
 const AFFLICTIONS=[
- {n:'Fearful',d:'−8 ACC, may refuse to act',mod:{acc:-8},refuse:.12,
+ {n:'Fearful',d:'−8 ACC, may refuse to act',mod:{acc:-8},refuse:.2,
   barks:['No — no, not again!','It knows my name…','I can’t. I can’t!']},
- {n:'Hopeless',d:'−20% damage',mod:{dmg:-20},refuse:.08,barks:['We are already buried.','Why swing at winter?']},
- {n:'Paranoid',d:'−2 SPD, healing unsettles them',mod:{spd:-2},refuse:.08,barks:['Don’t touch me!','You’re one of them, aren’t you?']},
- {n:'Abusive',d:'+4 crit, barks stress the party',mod:{crit:4},refuse:.06,
+ {n:'Hopeless',d:'−20% damage',mod:{dmg:-20},refuse:.15,barks:['We are already buried.','Why swing at winter?']},
+ {n:'Paranoid',d:'−2 SPD, healing unsettles them',mod:{spd:-2},refuse:.15,barks:['Don’t touch me!','You’re one of them, aren’t you?']},
+ {n:'Abusive',d:'+2 crit, barks stress the party',mod:{crit:2},refuse:.15,
   barks:['Cowards, all of you!','Move, or I’ll move you!']}];
 const VIRTUES=[
  {n:'Courageous',d:'+15% damage, +4 crit',mod:{dmg:15,crit:4},barks:['Then let winter come!','Stand with me!']},
@@ -45,7 +45,7 @@ const TRINKETS=[
 /** @type {Record<string, Provision>} */
 const PROVISIONS={
  food:{n:'Food',price:8,d:'Hunger checks & resting',p:'M4 14c0-4 4-7 8-7s8 3 8 7c0 2-1 3-3 3H7c-2 0-3-1-3-3zM8 10l2 3M13 10l2 3'},
- oil:{n:'Lantern Oil',price:12,d:'+25 torchlight',
+ oil:{n:'Lantern Oil',price:12,d:'+25 light',
   p:'M9 3h6M10 3v3h4V3M8 21l1-12h6l1 12zM12 11c1.6 2.2 1.6 4.4 0 5.6-1.6-1.2-1.6-3.4 0-5.6'},
  bandage:{n:'Bandages',price:10,d:'Cure bleed',p:'M4 9l11-5 5 11-11 5zM12 8v6M9 11h6'},
  antivenom:{n:'Antivenom',price:10,d:'Cure blight',p:'M10 3h4M11 3v6l-5 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-9V3M8 15h8'},

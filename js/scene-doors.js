@@ -70,7 +70,7 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  if(alpha<=.01)return; // corridor established: no door silhouettes at all
  const layout=doorLayout(roomId);
  // doors recede (dimmer, no plaques) while the curio moment or the map owns the stage
- const rec=interactive?clamp(s.doorRec||0,0,1):0,rmo=reducedMotion(),pan=roomPan(s);
+ const rec=interactive?clamp(s.doorRec||0,0,1):0,rmo=reducedMotion();
  if(interactive&&layout.length)s.doorLabelBottom=L.doorFloor-layout[0].h-11;
  for(const d of layout){
   const r=EXP.map.rooms[d.id],known=r.visited||r.scouted;
@@ -81,24 +81,16 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   // can't steal each other's taps
   if(interactive){ const tapW=Math.min(d.spacing-4,w+22);
    s.doors.push({id:d.id,x:x-tapW/2,y:y-38,w:tapW,h:h+44}); }
+  sceneLight(x,y+h*.42,w*.95,h*.9,ctx.globalAlpha*alpha);
   ctx.save();ctx.globalAlpha*=alpha*(1-.65*rec); // whole door fades with its room
   // unexplored exits glow softly (a slow pulse; still under reduced motion);
   // visited doors are plain wall with a dark edge, gold is for hover/new
   const fresh=!r.visited,gp=rmo?.5:.5+.5*Math.sin(t*2.1+d.id*1.7);
   doorHalo(ctx,x,y,w,h,hover,fresh,gp);
-  // stone surround
-  const arch=(hw,top)=>{ctx.beginPath();
-   ctx.moveTo(x-hw,DF);ctx.lineTo(x-hw,top+hw*.92);
-   ctx.quadraticCurveTo(x-hw,top,x,top);
-   ctx.quadraticCurveTo(x+hw,top,x+hw,top+hw*.92);
-   ctx.lineTo(x+hw,DF);ctx.closePath();};
-  doorSurround(ctx,arch,x,y,w,DF,hover,fresh,gp);
-  doorCarving(ctx,d,x,y,w,DF);
-  doorOpening(ctx,arch,x,y,w,DF,hover);
-  doorLeaves(ctx,arch,t,d,x,y,w,h,DF,hover);
-  doorWallGrade(ctx,arch,x,y,w,h,DF);
-  doorSill(ctx,x,w,DF,hover,fresh,gp);
-  doorWinter(ctx,d,x,y,w,h,DF);
+  const rim=Math.round(clamp(Math.min(w*.1,(d.spacing-w)/2-3),5,13));
+  const art=doorArt(w,h,d.id,rim); // baked stone, timber and iron (static)
+  ctx.drawImage(art.c,x-art.ox,y-art.oy,art.c.width/DOOR_ART_S,art.c.height/DOOR_ART_S);
+  doorLive(ctx,t,d,x,y,w,h,DF,hover,fresh,gp,rim);
   doorPlaque(ctx,r,known,x,y,w,hover,rec);
   if(hover&&rec<.5){ctx.fillStyle='#ffd76a';ctx.font='900 20px Cinzel,serif';
    // direction arrow sits in the gap between frames, not on the next door
@@ -106,176 +98,199 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
    ctx.fillText(d.left?'◀':'▶',x+(d.left?-ao:ao),DF-h*.45+Math.sin(t*3.4)*3);}
   ctx.restore(); }
 }
+/* Pointed (lancet) arch: straight jambs to the springing line, two curves meeting at the apex.
+   Appends to the current path unless `fresh`. */
+function doorArch(ctx,x,hw,top,DF,fresh=true){ const sp=top+hw*1.08;
+ if(fresh)ctx.beginPath();
+ ctx.moveTo(x-hw,DF);ctx.lineTo(x-hw,sp);
+ ctx.bezierCurveTo(x-hw,sp-hw*.58,x-hw*.4,top+hw*.12,x,top);
+ ctx.bezierCurveTo(x+hw*.4,top+hw*.12,x+hw,sp-hw*.58,x+hw,sp);
+ ctx.lineTo(x+hw,DF);ctx.closePath(); }
+const DOOR_ART=new Map(),DOOR_ART_S=1.5;
+function doorHash(n){ const v=Math.sin(n*91.7+17.3)*43758.5453; return v-Math.floor(v); }
+/* Baked door: everything that never changes per frame, at 1.5x for crisp edges. LRU of 24. */
+function doorArt(w,h,id,R){ const seed=id%6,key=Math.round(w)+'x'+Math.round(h)+':'+seed+':'+R;
+ let a=DOOR_ART.get(key);
+ if(a){ DOOR_ART.delete(key); DOOR_ART.set(key,a); return a; }
+ const P=R+12,T=R*1.15+18,S=DOOR_ART_S,c=document.createElement('canvas');
+ c.width=Math.ceil((w+P*2)*S); c.height=Math.ceil((h+T+16)*S);
+ const g=c.getContext('2d'); g.scale(S,S);
+ const x=P+w/2,y=T,DF=T+h;
+ doorStones(g,x,y,w,h,DF,seed,R);
+ doorPlanks(g,x,y,w,h,DF,seed);
+ doorIron(g,x,y,w,h,DF,seed);
+ doorShade(g,x,y,w,h,DF);
+ doorSillArt(g,x,w,DF,seed,R);
+ a={c,ox:P+w/2,oy:T}; DOOR_ART.set(key,a);
+ if(DOOR_ART.size>24)DOOR_ART.delete(DOOR_ART.keys().next().value);
+ return a; }
 /* Warm halo behind an exit so it stays sharp against the blurred backdrop. */
 function doorHalo(ctx,x,y,w,h,hover,fresh,gp){
-  // doors are interactive: a warm halo keeps them sharp and inviting
-  // against the blurred, darkened backdrop (it fades with the door)
   ctx.save();ctx.globalCompositeOperation='screen';
   const dg=ctx.createRadialGradient(x,y+h*.45,8,x,y+h*.45,Math.max(w,h)*.62);
   dg.addColorStop(0,`rgba(255,186,96,${hover?.30:fresh?.13+.08*gp:.10})`);dg.addColorStop(1,'rgba(255,170,80,0)');
   ctx.fillStyle=dg;ctx.beginPath();ctx.arc(x,y+h*.45,Math.max(w,h)*.62,0,6.283);ctx.fill();ctx.restore();
 }
-/* Stone surround: recessed wall shadow, stone bevel fill and outline. */
-function doorSurround(ctx,arch,x,y,w,DF,hover,fresh,gp){
-  // recessed ambient shadow integrating the frame into the painted wall
-  ctx.save();
-  arch(w/2+10,y-10);
-  ctx.fillStyle='rgba(2,4,8,.42)';ctx.fill();
-  arch(w/2+7,y-7);
-  ctx.fillStyle='rgba(2,4,8,.52)';ctx.fill();
-  ctx.restore();
-  arch(w/2+4,y-5);
-  const sg=ctx.createLinearGradient(x-w/2-4,0,x+w/2+4,0);
-  sg.addColorStop(0,'#202836');sg.addColorStop(.28,'#3a465c');
-  sg.addColorStop(.55,'#48566e');sg.addColorStop(.82,'#2c3648');sg.addColorStop(1,'#1a2230');
-  ctx.fillStyle=sg;ctx.fill();
-  ctx.strokeStyle=hover?'#ffd76a':fresh?`rgba(232,196,110,${.45+.28*gp})`:'rgba(10,12,16,.92)';
-  ctx.lineWidth=hover?3.2:2.2;ctx.stroke();
-  // inner recessed arch chamfer shadow
-  arch(w/2+1,y-1);
-  ctx.strokeStyle='rgba(4,6,10,.72)';ctx.lineWidth=2.5;ctx.stroke();
+/* Stone surround: dressed blocks (voussoirs round the arch, quoins down the jambs), mortar, chips, snow on the crown. */
+function doorStones(g,x,y,w,h,DF,seed,R){ const hw=w/2,top=y-R*1.15,sp=y+hw*1.08;
+ g.save(); // recess shadow pressing the frame into the painted wall
+ doorArch(g,x,hw+R+5,top-5,DF+2); g.fillStyle='rgba(2,4,8,.34)'; g.fill();
+ doorArch(g,x,hw+R+2,top-2,DF+1); g.fillStyle='rgba(2,4,8,.42)'; g.fill();
+ doorArch(g,x,hw+R,top,DF); doorArch(g,x,hw,y,DF,false); g.clip('evenodd');
+ const sg=g.createLinearGradient(x-hw-R,0,x+hw+R,0);
+ sg.addColorStop(0,'#2b323f'); sg.addColorStop(.3,'#4a5366'); sg.addColorStop(.7,'#3a4253'); sg.addColorStop(1,'#1f2530');
+ g.fillStyle=sg; g.fillRect(x-hw-R,top,w+R*2,DF-top);
+ g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=1.6;
+ // jamb quoins: alternating block heights, each block its own tone
+ let k=0;
+ for(let by=DF;by>sp-4;k++){ const bh=14+((seed*5+k*7)%3)*5,ty=Math.max(sp-4,by-bh);
+  for(const side of [-1,1]){ const v=doorHash(seed*13+k*3+side)-.5,bx=side<0?x-hw-R:x+hw;
+   g.fillStyle=v>0?`rgba(190,205,225,${v*.34})`:`rgba(0,0,0,${-v*.6})`; g.fillRect(bx,ty,R,by-ty);
+   g.fillStyle='rgba(205,215,232,.14)'; g.fillRect(bx,ty+1.2,R,1);
+   g.beginPath(); g.moveTo(bx,ty); g.lineTo(bx+R,ty); g.stroke(); }
+  by=ty; }
+ // voussoirs: wedges radiating from a centre below the springing line
+ const cy=sp+hw*.35,n=7+(w>90?2:0);
+ for(let i=0;i<=n;i++){ const a=Math.PI*(.06+.88*i/n),ca=Math.cos(a),sa=Math.sin(a),L2=hw*3;
+  const a2=Math.PI*(.06+.88*(i+1)/n),v=doorHash(seed*7+i)-.5;
+  if(i<n){ g.fillStyle=v>0?`rgba(190,205,225,${v*.34})`:`rgba(0,0,0,${-v*.6})`; g.beginPath(); g.moveTo(x,cy);
+   g.lineTo(x-ca*L2,cy-sa*L2); g.lineTo(x-Math.cos(a2)*L2,cy-Math.sin(a2)*L2); g.closePath(); g.fill(); }
+  g.beginPath(); g.moveTo(x-ca*hw*.6,cy-sa*hw*.6); g.lineTo(x-ca*L2,cy-sa*L2); g.stroke(); }
+ g.beginPath(); g.moveTo(x-hw-R,sp); g.lineTo(x-hw,sp); g.moveTo(x+hw,sp); g.lineTo(x+hw+R,sp); g.stroke();
+ doorStoneWear(g,x,y,w,h,DF,seed,top,sp,R);
+ g.restore();
+ doorArch(g,x,hw+R,top,DF); g.strokeStyle='rgba(6,8,12,.92)'; g.lineWidth=2; g.stroke();
+ doorArch(g,x,hw+.5,y,DF); g.strokeStyle='rgba(4,6,10,.85)'; g.lineWidth=2.2; g.stroke();
+ doorKeystone(g,x,top,hw,R);
 }
-/* Carved stone: voussoir seams, mortar courses and the keystone. */
-function doorCarving(ctx,d,x,y,w,DF){
-  // carved stone: voussoir seams radiate round the arch, mortar courses run down the jambs,
-  // and a keystone sits proud at the crown (gothic arch, not a flat frame)
-  { const hw=w/2+4,top=y-5,ink='rgba(8,10,14,.5)';
-   ctx.save(); ctx.strokeStyle=ink; ctx.lineWidth=1.2;
-   for(let k=1;k<6;k++){ const a=Math.PI*(k/6),cx0=x-Math.cos(a)*hw,cy0=top+hw*.92-Math.sin(a)*hw*.92;
-    const ix=x-Math.cos(a)*(hw-4),iy=top+hw*.92-Math.sin(a)*(hw-4)*.92;
-    ctx.beginPath();ctx.moveTo(cx0,cy0);ctx.lineTo(ix,iy);ctx.stroke(); }
-   for(let cy1=DF-18;cy1>top+hw*.92;cy1-=24+((d.id*5)%7)){ ctx.beginPath();
-    ctx.moveTo(x-hw,cy1);ctx.lineTo(x-hw+4,cy1);ctx.moveTo(x+hw-4,cy1);ctx.lineTo(x+hw,cy1);ctx.stroke(); }
-   const kw=Math.max(9,w*.16);
-   ctx.fillStyle='#55627a';ctx.strokeStyle='rgba(8,10,14,.75)';ctx.lineWidth=1.3;
-   ctx.beginPath();ctx.moveTo(x-kw/2,top-6);ctx.lineTo(x+kw/2,top-6);ctx.lineTo(x+kw*.38,top+9);ctx.lineTo(x-kw*.38,top+9);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.fillStyle='rgba(226,238,250,.28)';ctx.fillRect(x-kw/2+1,top-6,kw-2,2.2); // snow on the keystone
-   ctx.restore(); }
+/* Chips, hairline cracks and the lantern-lit bevel on the stone ring (drawn inside its clip). */
+function doorStoneWear(g,x,y,w,h,DF,seed,top,sp,R){ const hw=w/2;
+ g.strokeStyle='rgba(6,8,12,.55)'; g.lineWidth=.9;
+ for(let i=0;i<7;i++){ const side=i%2?1:-1,cy0=sp+(DF-sp)*doorHash(seed*31+i),cx0=x+side*(hw+R*doorHash(seed*17+i));
+  g.beginPath(); g.moveTo(cx0,cy0); g.lineTo(cx0+side*3,cy0+4); g.lineTo(cx0+side*1.5,cy0+8); g.stroke(); }
+ // bevel: a pale edge where the stone turns into the opening (lantern side brighter)
+ doorArch(g,x,hw+2,y-2,DF); g.strokeStyle='rgba(205,215,232,.16)'; g.lineWidth=1.6; g.stroke();
+ const lg=g.createLinearGradient(x-hw-R,0,x-hw+4,0);
+ lg.addColorStop(0,'rgba(255,200,130,0)'); lg.addColorStop(1,'rgba(255,200,130,.16)');
+ g.fillStyle=lg; g.fillRect(x-hw-R,sp,R+4,DF-sp);
+ // snow settled on the upper curve of the ring, thickest at the crown
+ g.lineCap='round';
+ for(const [lw,col] of [[R*.9,'rgba(150,172,196,.4)'],[R*.6,'rgba(226,238,250,.72)'],[R*.22,'rgba(255,255,255,.6)']]){
+  g.strokeStyle=col; g.lineWidth=lw; g.beginPath();
+  const hr=hw+R-1.5,t0=top+1.2,s0=t0+hr*1.08;
+  g.moveTo(x-hr*.86,s0-hr*.5); g.bezierCurveTo(x-hr*.66,t0+hr*.32,x-hr*.4,t0+hr*.12,x,t0);
+  g.bezierCurveTo(x+hr*.4,t0+hr*.12,x+hr*.62,t0+hr*.3,x+hr*.8,s0-hr*.55); g.stroke(); }
 }
-/* The dark opening behind the doors. */
-function doorOpening(ctx,arch,x,y,w,DF,hover){
-  // dark opening
-  arch(w/2,y);
-  const g=ctx.createLinearGradient(0,y,0,DF);
-  g.addColorStop(0,hover?'#16233a':'#070d16');g.addColorStop(1,'#02040a');
-  ctx.fillStyle=g;ctx.fill();
+/* Keystone proud at the apex with a cap of snow. */
+function doorKeystone(g,x,top,hw,R){ const kw=Math.max(10,hw*.3);
+ g.fillStyle='#525d72'; g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=1.4;
+ g.beginPath(); g.moveTo(x-kw/2,top-5); g.lineTo(x+kw/2,top-5); g.lineTo(x+kw*.3,top+R+7);
+ g.lineTo(x-kw*.3,top+R+7); g.closePath(); g.fill(); g.stroke();
+ g.fillStyle='rgba(0,0,0,.28)'; g.fillRect(x+kw*.05,top-4,kw*.4,R+10);
+ g.fillStyle='rgba(232,242,252,.85)'; g.beginPath(); g.moveTo(x-kw/2-1.5,top-4.5);
+ g.quadraticCurveTo(x,top-10,x+kw/2+1.5,top-4.5); g.quadraticCurveTo(x,top-2.5,x-kw/2-1.5,top-4.5); g.fill();
 }
-/* Twin plank leaves with iron bands, hinges, ring pulls, and the slit of lantern light between them. */
-function doorLeaves(ctx,arch,t,d,x,y,w,h,DF,hover){
-  // twin door leaves, ajar, with a slit of lantern light between them
-  ctx.save(); arch(w/2,y); ctx.clip();
-  const leaf=(dir)=>{ const lx=dir<0?x-w/2:x+3,lw=w/2-3;
-   const lg=ctx.createLinearGradient(lx,0,lx+lw,0);
-   lg.addColorStop(0,dir<0?'#3a2a18':'#2c1f12');lg.addColorStop(1,dir<0?'#241708':'#1a1106');
-   ctx.fillStyle=lg;ctx.fillRect(lx,y+6,lw,h);
-   // planks: each board its own tone, dark seams between
-   for(let i=0;i<4;i++){ const sh=((d.id*7+i*13+(dir<0?0:5))%5);
-    ctx.fillStyle=sh<2?'rgba(0,0,0,.16)':sh>3?'rgba(210,160,100,.07)':'rgba(0,0,0,.03)';
-    ctx.fillRect(lx+lw*i/4,y+6,lw/4,h); }
-   ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=2;
-   for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(lx+lw*i/4,y+10);ctx.lineTo(lx+lw*i/4,DF);ctx.stroke();}
-   ctx.strokeStyle='rgba(190,150,100,.20)';ctx.lineWidth=1.2;
-   for(let i=0;i<5;i++){const gx=lx+lw*(.14+i*.18)+((d.id*17+i*29)%7);
-    ctx.beginPath();ctx.moveTo(gx,y+18);
-    ctx.bezierCurveTo(gx+3,y+h*.35,gx-3,y+h*.65,gx+2,DF-8);ctx.stroke();}
-   const frost=ctx.createLinearGradient(0,DF-h*.34,0,DF);
-   frost.addColorStop(0,'rgba(200,228,250,0)');frost.addColorStop(1,'rgba(200,228,250,.30)');
-   ctx.fillStyle=frost;ctx.fillRect(lx,DF-h*.34,lw,h*.34);
-   ctx.fillStyle='rgba(255,220,170,.10)';ctx.fillRect(dir<0?lx+lw-7:lx,y+14,5,h-24);
-   // wrought-iron bands with rivets and tapered strap hinges, not flat bars
-   const hx=dir<0?lx:lx+lw; // hinge side (outer edge)
-   for(const by of [y+h*.26,y+h*.72]){
-    ctx.fillStyle='#161a22';ctx.fillRect(lx+1,by,lw-2,8);
-    ctx.fillStyle='rgba(170,180,200,.16)';ctx.fillRect(lx+1,by,lw-2,1.4);
-    ctx.fillStyle='#3a4050';
-    for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(lx+lw*(.18+i*.32),by+4.2,1.5,0,6.283);ctx.fill();}
-    ctx.fillStyle='#161a22';ctx.beginPath(); // strap hinge: wide at the pin, tapering inward
-    ctx.moveTo(hx,by-3);ctx.lineTo(hx+(dir<0?1:-1)*lw*.78,by+2.5);ctx.lineTo(hx+(dir<0?1:-1)*lw*.78,by+5.5);ctx.lineTo(hx,by+11);ctx.closePath();ctx.fill(); }
-   // iron ring pull on a boss plate (cold iron, warming under the cursor)
-   const rx=dir<0?x-12:x+12,ry=DF-h*.42;
-   ctx.fillStyle='#262a32';ctx.beginPath();ctx.arc(rx,ry,4.2,0,6.283);ctx.fill();
-   ctx.strokeStyle=hover?'#d9b36a':'#7d7a6e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(rx,ry+5.5,5,0,6.283);ctx.stroke();
-   ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(rx-1.2,ry-1.2,1.2,0,6.283);ctx.fill(); };
-  leaf(-1); leaf(1);
-  // recessed jamb and lintel shadow cast by the stone frame onto the timber
-  const topSh=ctx.createLinearGradient(0,y,0,y+26);
-  topSh.addColorStop(0,'rgba(2,4,8,.72)');topSh.addColorStop(1,'rgba(2,4,8,0)');
-  ctx.fillStyle=topSh;ctx.fillRect(x-w/2,y,w,26);
-  const sideL=ctx.createLinearGradient(x-w/2,0,x-w/2+11,0);
-  sideL.addColorStop(0,'rgba(2,4,8,.58)');sideL.addColorStop(1,'rgba(2,4,8,0)');
-  ctx.fillStyle=sideL;ctx.fillRect(x-w/2,y,11,h);
-  const sideR=ctx.createLinearGradient(x+w/2,0,x+w/2-11,0);
-  sideR.addColorStop(0,'rgba(2,4,8,.58)');sideR.addColorStop(1,'rgba(2,4,8,0)');
-  ctx.fillStyle=sideR;ctx.fillRect(x+w/2-11,y,11,h);
-  ctx.fillStyle=`rgba(255,190,90,${.54+.07*Math.sin(t*1.9+d.id)})`;
-  ctx.fillRect(x-2.2,y+24,4.4,h-26);
-  const spill=ctx.createRadialGradient(x,DF,4,x,DF,w*.9);
-  spill.addColorStop(0,`rgba(255,180,80,${hover?.34:.18})`);spill.addColorStop(1,'rgba(255,160,60,0)');
-  ctx.fillStyle=spill;ctx.fillRect(x-w,y,w*2,h);
-  ctx.restore();
+const DOOR_WOOD=['#3f2b1a','#352517','#47321e','#2e2014','#3c2916'];
+/* Twin leaves of weathered planks: per-board tone, wavy grain, knots, seams, rot at the foot. */
+function doorPlanks(g,x,y,w,h,DF,seed){ const hw=w/2;
+ g.save(); doorArch(g,x,hw,y,DF); g.clip();
+ g.fillStyle='#120c07'; g.fillRect(x-hw,y,w,h);
+ const per=w>96?4:3,pw=(hw-1.5)/per;
+ for(let side=0;side<2;side++) for(let i=0;i<per;i++){
+  const n=seed*11+side*5+i,px=side?x+1.5+i*pw:x-hw+i*pw;
+  g.fillStyle=DOOR_WOOD[(n*3)%DOOR_WOOD.length]; g.fillRect(px+.6,y,pw-1.2,h);
+  doorGrain(g,px+.6,y,pw-1.2,h,n);
+  g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(px+pw-1.1,y,1.4,h); // seam
+  g.fillStyle='rgba(214,170,120,.10)'; g.fillRect(px+.6,y,1,h); }   // lit board edge
+ const vg=g.createLinearGradient(0,y,0,DF); // damp, darker timber at the foot; shadow at the crown
+ vg.addColorStop(0,'rgba(4,3,2,.55)'); vg.addColorStop(.25,'rgba(4,3,2,.08)');
+ vg.addColorStop(.78,'rgba(4,3,2,.12)'); vg.addColorStop(1,'rgba(4,3,2,.6)');
+ g.fillStyle=vg; g.fillRect(x-hw,y,w,h);
+ const fr=g.createLinearGradient(0,DF-h*.3,0,DF); // hoarfrost creeping up the boards
+ fr.addColorStop(0,'rgba(200,225,248,0)'); fr.addColorStop(1,'rgba(200,225,248,.26)');
+ g.fillStyle=fr; g.fillRect(x-hw,DF-h*.3,w,h*.3);
+ g.fillStyle='#050302'; g.fillRect(x-1.6,y,3.2,h); // the gap between the leaves
+ g.restore();
 }
-/* Vertical shade and the lantern edge light that grade the door into the wall. */
-function doorWallGrade(ctx,arch,x,y,w,h,DF){
-  // grade into the wall: the room painting's own pixels through the arch
-  // (soft-light, so the door takes the wall's tone), a vertical shade, and
-  // the lantern's edge light on the side the party stands
-  ctx.save(); arch(w/2+4,y-5); ctx.clip();
-  const ga=ctx.globalAlpha;
-  // (no painting overlay on the leaves: blending the wall's pixels in made the wood look see-through)
-  ctx.globalAlpha=ga;
-  const vs=ctx.createLinearGradient(0,y-5,0,DF);
-  vs.addColorStop(0,'rgba(3,6,10,.36)');vs.addColorStop(.55,'rgba(3,6,10,.04)');vs.addColorStop(1,'rgba(3,6,10,.16)');
-  ctx.fillStyle=vs;ctx.fillRect(x-w/2-4,y-5,w+8,h+5);
-  ctx.globalCompositeOperation='screen';
-  const ex=x-w/2-4,ew=Math.max(14,w*.3),el=ctx.createLinearGradient(ex,0,ex+ew,0);
-  el.addColorStop(0,'rgba(255,196,120,.26)');el.addColorStop(1,'rgba(255,196,120,0)');
-  ctx.fillStyle=el;ctx.fillRect(ex,y-5,ew,h+5);
-  ctx.restore();
+/* Grain lines and an occasional knot on one board. */
+function doorGrain(g,px,y,pw,h,n){
+ g.lineWidth=.8;
+ for(let j=0;j<4;j++){ const gx=px+pw*(.15+.23*j)+(doorHash(n*7+j)-.5)*2,wob=1+doorHash(n*3+j)*1.6;
+  g.strokeStyle=j%2?'rgba(18,10,4,.42)':'rgba(205,160,110,.10)';
+  g.beginPath(); g.moveTo(gx,y);
+  for(let k=1;k<=6;k++)g.lineTo(gx+Math.sin(k*1.9+n+j)*wob,y+h*k/6);
+  g.stroke(); }
+ for(let j=0;j<14;j++){ const sx=px+pw*doorHash(n*41+j),sy=y+h*doorHash(n*43+j),sl=8+30*doorHash(n*47+j);
+  g.fillStyle=`rgba(10,6,2,${.12+.22*doorHash(n*53+j)})`; g.fillRect(sx,sy,.9+doorHash(n*59+j)*1.2,sl); }
+ if(doorHash(n*19)>.45){ const ky=y+h*(.3+doorHash(n*23)*.5),kx=px+pw*(.3+doorHash(n*29)*.4);
+  g.fillStyle='rgba(14,8,3,.55)'; g.beginPath(); g.ellipse(kx,ky,2.2,3.6,0,0,6.283); g.fill();
+  g.strokeStyle='rgba(18,10,4,.4)'; g.lineWidth=.8;
+  g.beginPath(); g.ellipse(kx,ky,3.8,6.5,0,0,6.283); g.stroke(); }
 }
-/* Weathered stone threshold step with grounded floor shadow and warm floor light spill. */
-function doorSill(ctx,x,w,DF,hover,fresh,gp){
-  const sx=x-w/2-5,sw=w+10;
-  // grounded contact shadow under the threshold step
-  ctx.save();
-  ctx.fillStyle='rgba(2,4,8,.68)';
-  ctx.beginPath();ctx.ellipse(x,DF+10,sw*.56,5.5,0,0,6.283);ctx.fill();
-  // carved weathered stone step (muted slate, not bright flat cyan)
-  const sg=ctx.createLinearGradient(sx,DF,sx,DF+9);
-  sg.addColorStop(0,'#465264');sg.addColorStop(.32,'#2c3544');sg.addColorStop(1,'#141922');
-  ctx.fillStyle=sg;ctx.fillRect(sx,DF,sw,9);
-  ctx.strokeStyle='rgba(6,8,12,.88)';ctx.lineWidth=1.4;ctx.strokeRect(sx+.5,DF+.5,sw-1,8);
-  // subtle snow dusting only at corners + hairline stone bevel
-  ctx.fillStyle='rgba(195,214,232,.22)';ctx.fillRect(sx+2,DF+1,sw-4,1.6);
-  ctx.fillStyle='rgba(215,232,248,.26)';
-  ctx.beginPath();ctx.ellipse(sx+11,DF+1.5,9,1.8,0,0,6.283);
-  ctx.ellipse(sx+sw-11,DF+1.5,9,1.8,0,0,6.283);ctx.fill();
-  // warm perspective floor light-spill pool from the ajar crack
-  ctx.globalCompositeOperation='screen';
-  const sa=hover?.34:fresh?.18+.06*(gp||.5):.14;
-  ctx.translate(x,DF+13);ctx.scale(1,.28);
-  const fl=ctx.createRadialGradient(0,0,3,0,0,w*.68);
-  fl.addColorStop(0,`rgba(255,196,108,${sa})`);
-  fl.addColorStop(.5,`rgba(255,168,72,${sa*.45})`);
-  fl.addColorStop(1,'rgba(255,150,50,0)');
-  ctx.fillStyle=fl;ctx.beginPath();ctx.arc(0,0,w*.68,0,6.283);ctx.fill();
-  ctx.restore();
+/* Wrought iron: tapered strap hinges ending in a spear-head, nail studs, ring pulls on quatrefoil plates. */
+function doorIron(g,x,y,w,h,DF,seed){ const hw=w/2;
+ g.save(); doorArch(g,x,hw,y,DF); g.clip();
+ for(const side of [-1,1]) for(const fy of [.3,.74]){ const by=y+h*fy,ex=x-side*hw,len=hw*.84,tip=x-side*(hw-len);
+  g.fillStyle='#14171d'; g.beginPath(); g.moveTo(ex,by-4.5); g.lineTo(tip+side*6,by-2.2);
+  g.lineTo(tip,by); g.lineTo(tip+side*6,by+2.2); g.lineTo(ex,by+4.5); g.closePath(); g.fill();
+  g.fillStyle='rgba(170,182,204,.22)'; g.fillRect(Math.min(ex,tip+side*6),by-4.2,Math.abs(tip+side*6-ex),1);
+  for(let i=0;i<4;i++)doorStud(g,ex-side*(5+i*len*.24),by);
+  g.fillStyle='rgba(120,52,24,.22)'; g.beginPath(); g.ellipse(ex-side*len*.5,by+6,3,4.5,0,0,6.283); g.fill(); } // rust weep
+ for(let i=0;i<5;i++)for(const side of [-1,1])doorStud(g,x+side*(5+((i+seed)%2)*3),y+h*(.42+i*.06));
+ for(const side of [-1,1]){ const rx=x+side*10,ry=y+h*.55;
+  g.fillStyle='#1a1d24'; g.beginPath();
+  for(let q=0;q<4;q++)g.arc(rx+Math.cos(q*1.571)*3,ry+Math.sin(q*1.571)*3,3.6,0,6.283); g.fill();
+  doorStud(g,rx,ry);
+  g.strokeStyle='#0b0d11'; g.lineWidth=3.2; g.beginPath(); g.arc(rx,ry+6.5,5.6,0,6.283); g.stroke();
+  g.strokeStyle='#6d6c66'; g.lineWidth=1.6; g.beginPath(); g.arc(rx,ry+6.5,5.6,0,6.283); g.stroke();
+  g.strokeStyle='rgba(235,230,215,.45)'; g.lineWidth=1; g.beginPath(); g.arc(rx,ry+6.5,5.6,3.6,4.8); g.stroke(); }
+ g.restore();
 }
-/* Winter on the door: snow on the arch crown and rime creeping up from the sill. */
-function doorWinter(ctx,d,x,y,w,h,DF){
-  // winter on the door: snow settled along the crown of the arch, and rime creeping
-  // up the stone from the sill (replaces the evenly spaced "fang" icicles)
-  { const hw=w/2+4,top=y-5;
-   ctx.save();ctx.lineCap='round';
-   ctx.strokeStyle='rgba(232,243,252,.5)';ctx.lineWidth=3.2;
-   ctx.beginPath();ctx.moveTo(x-hw*.72,top+hw*.5);ctx.quadraticCurveTo(x-hw*.5,top-2.5,x,top-2.5);
-   ctx.quadraticCurveTo(x+hw*.5,top-2.5,x+hw*.72,top+hw*.5);ctx.stroke();
-   const rg=ctx.createLinearGradient(0,DF-h*.2,0,DF);
-   rg.addColorStop(0,'rgba(215,236,252,0)');rg.addColorStop(1,'rgba(215,236,252,.34)');
-   ctx.fillStyle=rg;ctx.fillRect(x-hw,DF-h*.2,hw-w/2+3,h*.2);ctx.fillRect(x+w/2-3,DF-h*.2,hw-w/2+3,h*.2);
-   ctx.strokeStyle='rgba(225,240,255,.42)';ctx.lineWidth=1.1;
-   for(let i=0;i<5;i++){ const sx=(i%2?x+w/2+1:x-w/2-1)+((i*7+d.id*3)%5-2),sy=DF-6-((i*11+d.id*5)%Math.max(8,Math.floor(h*.16)));
-    ctx.beginPath();ctx.moveTo(sx-2,sy+1.5);ctx.lineTo(sx+2,sy-1.5);ctx.moveTo(sx-2,sy-1.5);ctx.lineTo(sx+2,sy+1.5);ctx.stroke(); }
-   ctx.restore(); }
+function doorStud(g,sx,sy){
+ g.fillStyle='#0c0e12'; g.beginPath(); g.arc(sx,sy,1.9,0,6.283); g.fill();
+ g.fillStyle='rgba(200,205,215,.4)'; g.beginPath(); g.arc(sx-.6,sy-.6,.8,0,6.283); g.fill(); }
+/* Lintel and jamb shadow cast by the stone onto the timber, plus a vertical grade into the wall. */
+function doorShade(g,x,y,w,h,DF){ const hw=w/2;
+ g.save(); doorArch(g,x,hw,y,DF); g.clip();
+ const top=g.createLinearGradient(0,y,0,y+hw*1.3);
+ top.addColorStop(0,'rgba(2,3,6,.75)'); top.addColorStop(1,'rgba(2,3,6,0)');
+ g.fillStyle=top; g.fillRect(x-hw,y,w,hw*1.3);
+ for(const side of [-1,1]){ const sx=x+side*hw,sg=g.createLinearGradient(sx,0,sx-side*12,0);
+  sg.addColorStop(0,'rgba(2,3,6,.6)'); sg.addColorStop(1,'rgba(2,3,6,0)');
+  g.fillStyle=sg; g.fillRect(Math.min(sx,sx-side*12),y,12,h); }
+ g.restore();
+}
+/* Worn threshold step with a contact shadow and rime at the corners. */
+function doorSillArt(g,x,w,DF,seed,R){ const sx=x-w/2-R-2,sw=w+R*2+4;
+ g.fillStyle='rgba(2,4,8,.6)'; g.beginPath(); g.ellipse(x,DF+10,sw*.56,5.5,0,0,6.283); g.fill();
+ const sg=g.createLinearGradient(0,DF,0,DF+9);
+ sg.addColorStop(0,'#4a5568'); sg.addColorStop(.35,'#2c3544'); sg.addColorStop(1,'#12171f');
+ g.fillStyle=sg; g.beginPath(); g.moveTo(sx,DF); g.lineTo(sx+sw,DF); g.lineTo(sx+sw-2,DF+9); g.lineTo(sx+2,DF+9); g.closePath(); g.fill();
+ g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=1.3; g.stroke();
+ g.fillStyle='rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x+(doorHash(seed)-.5)*w*.3,DF+1.2,w*.22,1.5,0,0,6.283); g.fill(); // worn dip
+ g.fillStyle='rgba(222,236,250,.55)';
+ g.beginPath(); g.ellipse(sx+8,DF+.8,8,2,0,0,6.283); g.ellipse(sx+sw-8,DF+.8,8,2,0,0,6.283); g.fill();
+}
+/* Per-frame parts: hover/new outline, the flickering slit of lantern light and its spill on the floor. */
+function doorLive(ctx,t,d,x,y,w,h,DF,hover,fresh,gp,R){ const hw=w/2;
+ if(hover||fresh){ doorArch(ctx,x,hw+R,y-R*1.15,DF);
+  ctx.strokeStyle=hover?'#ffd76a':`rgba(232,196,110,${.22+.22*gp})`; ctx.lineWidth=hover?2.6:1.3; ctx.stroke(); }
+ ctx.save(); doorArch(ctx,x,hw,y,DF); ctx.clip();
+ ctx.fillStyle=`rgba(255,190,90,${(hover?.55:.34)+.08*Math.sin(t*1.9+d.id)})`;
+ for(let i=0,y0=y+hw*.8,seg=(h-hw*.8)/5;i<5;i++)ctx.fillRect(x-.9,y0+seg*i+(i===2?seg*.35:0),1.8,seg*(i===2?.65:1));
+ ctx.globalCompositeOperation='screen';
+ const ga=hover?.32:.16,gy=y+hw*.7,glow=ctx.createRadialGradient(x,DF-(DF-gy)*.3,2,x,DF-(DF-gy)*.3,(DF-gy)*.75);
+ glow.addColorStop(0,`rgba(255,170,70,${ga})`); glow.addColorStop(1,'rgba(255,170,70,0)');
+ ctx.translate(x,0); ctx.scale(.16,1); ctx.translate(-x,0);
+ ctx.fillStyle=glow; ctx.fillRect(x-w*3,gy,w*6,DF-gy);
+ ctx.restore();
+ ctx.save(); ctx.globalCompositeOperation='screen';
+ const sa=hover?.34:fresh?.18+.06*gp:.14;
+ ctx.translate(x,DF+13); ctx.scale(1,.28);
+ const fl=ctx.createRadialGradient(0,0,3,0,0,w*.68);
+ fl.addColorStop(0,`rgba(255,196,108,${sa})`); fl.addColorStop(.5,`rgba(255,168,72,${sa*.45})`); fl.addColorStop(1,'rgba(255,150,50,0)');
+ ctx.fillStyle=fl; ctx.beginPath(); ctx.arc(0,0,w*.68,0,6.283); ctx.fill();
+ ctx.restore();
 }
 /* Plaque above the arch (measured text, never wider than the door) and the cleared badge. */
 function doorPlaque(ctx,r,known,x,y,w,hover,rec){
@@ -307,9 +322,10 @@ function doorPlaque(ctx,r,known,x,y,w,hover,rec){
   ctx.fillStyle=hover?'#fff':'#e8dcc0';ctx.fillText(plaque.txt,x,py+16);
   if(r.cleared&&r.visited){ // cleared badge: a pale disc with a dark tick,
    // readable by shape and brightness alone, never by hue
-   ctx.fillStyle='#eef4e8';ctx.beginPath();ctx.arc(x+w/2-9,y+17,9,0,6.283);ctx.fill();
+   const by=y+w*.54+14; // below the springing line: inside the pointed arch, not out on the wall
+   ctx.fillStyle='#eef4e8';ctx.beginPath();ctx.arc(x+w/2-11,by,9,0,6.283);ctx.fill();
    ctx.strokeStyle='rgba(10,14,20,.85)';ctx.lineWidth=1.5;ctx.stroke();
    ctx.fillStyle='#14240f';ctx.font='900 12px Cinzel,serif';
-   ctx.fillText('✓',x+w/2-9,y+21.5);} }
+   ctx.fillText('✓',x+w/2-11,by+4.5);} }
   ctx.restore();
 }

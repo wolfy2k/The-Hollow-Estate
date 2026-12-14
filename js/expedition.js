@@ -35,7 +35,7 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
  if(UI.party.length!==4)return;
- if(G.gold<provCost()){ if(typeof narratorModal==='function')narratorModal('The provisions cost more than the estate has in its purse. Trim the pack.','Back'); return; }
+ if(G.gold<provCost()){ if(typeof narratorModal==='function')narratorModal('The supplies cost more than the estate has in its purse. Trim the pack.','Back'); return; }
  G.last={party:[...UI.party],prov:{...UI.prov},mission:UI.mission};
  G.gold-=provCost(); audio(); startDrone();
  const isExt=mission.mode==='exterior';
@@ -50,13 +50,13 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
  const s=scene(); s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
- s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
+ s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  UI.screen='expedition'; save(); render();
  SFX.creak();
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
  narrate(pickNarr(isExt?'extStart':mission.objective==='boss'?'boss':'start'));
  hint(isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
- tut(isExt?'exterior':'doors',isExt?'The Ještěd Road runs forward only. Follow signposts, each board shows how many swords of foes wait and watch for roadside finds, and rest at a Camp (one every 5 crossroads) — oil, food and rest only work there. Or fire a Signal Flare.':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
+ tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5 crossroads, and oil, food and rest work only there (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -124,10 +124,23 @@ function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior()
   narrate('The objective is met. The manor, graciously, permits you to leave. Greed, as ever, suggests otherwise.');
   tut('objective','Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or rattled parties should take the win.',5600);
   updateHUD(); } }
-function torchBand(){ const t=EXP.torch,B=TUNE.torch; return t>=B.radiant?4:t>=B.bright?3:t>=B.dim?2:t>0?1:0; }
- // 4 radiant … 0 pitch black
-function torchLabel(){ const t=EXP.torch,B=TUNE.torch;
- return t>=B.radiant?'Radiant':t>=B.bright?'Bright':t>=B.dim?'Dim':t>0?'Flickering':'Pitch Black'; }
+/** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */
+function torchBand(t=EXP.torch){ const B=TUNE.torch; return t>=B.radiant?4:t>=B.bright?3:t>=B.dim?2:t>0?1:0; }
+const LIGHT_BANDS=['Pitch Black','Flickering','Dim','Bright','Radiant'];
+/** Lowest light value of each band (index = band). */
+function torchBandFloor(band){ const B=TUNE.torch; return [0,1,B.dim,B.bright,B.radiant][band]; }
+function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
+/** What a light band does, most important first: [text, 'good'|'bad'|'none', short text for narrow bars] (read from TUNE). */
+function torchEffects(band=torchBand()){ const B=TUNE.torch,pc=x=>Math.round(Math.abs(x)*100);
+ /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
+ if(band===4)return [e(`Foes −${pc(1-B.enemyDmgRadiant)}% dmg`,'good',`Foes −${pc(1-B.enemyDmgRadiant)}%`)];
+ if(band===3)return [e('No effect','none')];
+ if(band===2)return [e(`+${B.roundStressLow} stress per fight round`,'bad',`+${B.roundStressLow} stress`)];
+ const st=band===0?B.roundStressDark:B.roundStressDim;
+ return [e(`Foes +${pc(B.enemyDmgDark-1)}% dmg`,'bad',`Foes +${pc(B.enemyDmgDark-1)}%`),
+  e(`+${st} stress per fight round`,'bad',`+${st} stress`),
+  ...(band===0?[e(`+${B.walkDarkStress} stress per step`,'bad')]:[]),
+  e(`Finds ×${B.darkLootMult}`,'good'),e(`Crit +${B.heroCritDark}`,'good'),e(`Foe acc +${B.enemyAccDark}`,'bad')]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return {entrance:'The Entrance Hall',battle:'A Room That Objects',curio:'Something Curious',
  treasure:'The Strongroom',rest:'A Servants’ Rest',boss:'The Steward’s Hall',empty:'An Empty Room'}[r.type]||'A Room'; }

@@ -9,15 +9,16 @@ function renderExpedition(){ const s=scene(); s.ended=false;
   <canvas id="game" role="img" aria-label="The expedition scene"></canvas>
   <div id="sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="topbar">
-   <div class="hud-obj"><div class="obj-title" id="hud-title"></div>
-    <div class="obj-sub" id="hud-obj"></div>
-    <div class="obj-prog" id="hud-prog"><i id="hud-prog-fill"></i></div>
-    <div class="torch-line"><span id="hud-torch-label"></span>
-     <div class="torch-bar"><i id="hud-torch"></i></div><span id="hud-torch-num"></span></div></div>
+   <div class="hud-obj"><div class="obj-title" id="hud-title"></div></div>
+   <div class="hud-track"><div class="obj-sub" id="hud-obj"></div>
+    <div class="obj-prog" id="hud-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="hud-prog-fill"></i></div></div>
    <div class="turn-chips" id="turn-chips"></div>
    <div id="loot-tray"></div>
    <div class="hud-btns">
     <button id="btn-help" class="hud-utility" data-act="showHelp" title="How to play" aria-label="How to play">?</button>
+    <button id="btn-light" class="torch-line" data-act="toggleLight" title="The lantern (L)" aria-haspopup="dialog" aria-pressed="false">
+     <span class="lb-ghost"></span><span class="lb-fill"></span><span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>
+     <span class="lb-lbl"><span class="tl-i" aria-hidden="true">🔥</span><span class="tl-w" id="hud-torch-label"></span></span></button>
     <button id="btn-map" data-act="toggleMap" title="Map (M)" aria-label="Map (M)" aria-pressed="false">Map</button>
     <button id="btn-mute" class="hud-utility" data-act="toggleMuteScene" title="Sound on/off"
      aria-label="Mute sound" aria-pressed="${muted}">${muted?'♪̸':'♪'}</button>
@@ -57,8 +58,14 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  if(!EXP.combat&&(room.type==='battle'||room.type==='boss')&&!room.cleared&&s.suppressAuto!==EXP.room&&!s.busy){
   s.busy=true; setTimeout(()=>{s.busy=false; if(EXP&&!EXP.combat&&UI.screen==='expedition')enterRoomCombat();},750); }
 }
+/** Short objective for a phone's status row (the long line stays for wider screens). */
+function objectiveShort(){ const m=mission();
+ if(EXP.objectiveDone)return 'Objective done';
+ if(m.objective==='explore')return `Rooms ${EXP.explored}/${m.need}`;
+ if(m.objective==='gather')return `Relics ${EXP.relics}/${m.need}`;
+ return 'Find the Steward'; }
 function toggleMuteScene(){ applyMute(!muted); }
-function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; SFX.click(); updateHUD(); }
+function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; if(s.mapOpen)s.lightOpen=false; SFX.click(); updateHUD(); }
 function retreatClick(){ const s=scene(); if(EXP.over)return;
  // mid-fight the way out is Flee (it costs stress and can fail); Retreat is for between rooms
  if(EXP.combat){ SFX.miss(); showBanner('NOT IN A FIGHT','Retreat is for between rooms — use Flee.',false,1600); return; }
@@ -66,43 +73,43 @@ function retreatClick(){ const s=scene(); if(EXP.over)return;
  s.retreatConfirm=!s.retreatConfirm; SFX.click(); updateHUD(); }
 function confirmRetreat(){ scene().retreatConfirm=false; retreat(); }
 function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD(); }
+/** Title: a small eyebrow (mission, or the fight kind) over the place or the round. textContent reads both. */
+function hudTitle(room,C){ const t=$('#hud-title'); if(!t)return;
+ const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
+ const eye=C?(C.roadAmbush?'Roadside ambush':mission().n):mission().n;
+ const main=C?'Round '+Math.max(1,C.round):legDest?(legDest.roadName||roomTitle(legDest)):roomTitle(room);
+ t.innerHTML=`<span class="ot-m">${esc(eye)}</span><span class="ot-sep"> — </span>`
+  +`<span class="ot-l">${legDest?'<span class="ot-pre">En route · </span>':''}${esc(main)}</span>`; }
+/** Centre of the bar: the camp track on the road, the objective line and its bar indoors. */
+function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),fill=$('#hud-prog-fill'); if(!obj||!prog||!fill)return;
+ const tr=$('.hud-track'); if(tr)tr.classList.toggle('road',isExterior());
+ if(isExterior()){ obj.innerHTML=campTrackHTML();
+  const lbl=campProgressLabel(room); obj.title=lbl; prog.setAttribute('aria-label',lbl);
+  prog.setAttribute('aria-valuenow',String(Math.round((EXP.depth||0)%TUNE.exterior.campInterval/TUNE.exterior.campInterval*100)));
+  if(s.levelPulse&&tr){ s.levelPulse=false; tr.classList.remove('pulse'); void tr.offsetWidth; tr.classList.add('pulse');
+   tr.addEventListener('animationend',()=>tr.classList.remove('pulse'),{once:true}); } // the container persists, so re-renders never restart it
+  return; }
+ const m=mission(),cur=m.objective==='explore'?EXP.explored:m.objective==='gather'?EXP.relics:EXP.objectiveDone?1:0;
+ const need=m.objective==='boss'?1:m.need,pct=clamp(cur/need*100,0,100);
+ obj.innerHTML=`<span class="os-long">${esc(objectiveText())}</span><span class="os-short">${esc(objectiveShort())}</span>`;
+ obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':''); fill.style.width=pct+'%';
+ prog.setAttribute('aria-label','Objective progress'); prog.setAttribute('aria-valuenow',String(Math.round(pct))); }
+/** Carried spoils: gold always (it is what a flight or retreat costs), the rarer finds only once there are some. */
+function hudLoot(){ const s=scene(),tray=$('#loot-tray'); if(!tray)return; const pop=s.lootPop?' pop':'';
+ const chip=(n,ic,tip,cls='')=>`<span class="loot-chip${cls}${pop}" title="${tip}"><i class="lc-i" aria-hidden="true">${ic}</i>${n}</span>`;
+ tray.innerHTML=chip(EXP.gold,'●','Gold carried',' gold')+(EXP.crests?chip(EXP.crests,'◆','Crests'):'')
+  +(EXP.busts?chip(EXP.busts,'♟','Busts'):'')+(EXP.relics?chip(EXP.relics,'✦','Relics'):'')
+  +EXP.loot.map(l=>`<span class="loot-chip loot-extra">✦ ${esc(l)}</span>`).join('');
+ s.lootPop=false; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
- const t=$('#hud-title'); if(!t)return;
- const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
- const locSub=C?(C.roadAmbush?' — Roadside Ambush · Round '+Math.max(1,C.round):' — Round '+Math.max(1,C.round))
-  :(legDest?' — En route · '+(legDest.roadName||roomTitle(legDest)):' — '+roomTitle(room));
- t.textContent=(SHORT&&isExterior()?`${mission().n} · D${EXP.depth||0}`:mission().n)+locSub;
- $('#hud-obj').textContent=isExterior()
-  ?campHudText(room)
-  :objectiveText();
- const mObj=mission(),prog=$('#hud-prog');
- if(prog){
-  if(isExterior()){
-   const atMs=room.type==='milestone';
-   const pct=atMs?100:clamp(((EXP.depth||0)%TUNE.exterior.campInterval)/TUNE.exterior.campInterval*100,0,100);
-   prog.className='obj-prog'+(atMs?' done':'');
-   $('#hud-prog-fill').style.width=pct+'%';
-  }else{
-   const cur=mObj.objective==='explore'?EXP.explored:mObj.objective==='gather'?EXP.relics:EXP.objectiveDone?1:0;
-   const need=mObj.objective==='boss'?1:mObj.need;
-   prog.className='obj-prog'+(EXP.objectiveDone?' done':'');
-   $('#hud-prog-fill').style.width=clamp(cur/need*100,0,100)+'%';
-  }
- }
+ if(!$('#hud-title'))return;
+ hudTitle(room,C); hudTrack(room);
  const mb=$('#btn-map'); if(mb)mb.setAttribute('aria-pressed',String(!!s.mapOpen));
  const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
  const rb=$('#btn-retreat'); if(rb){ rb.classList.toggle('locked',!!C); rb.title=C?'Not during a fight — use Flee':''; }
- $('#hud-torch').style.width=EXP.torch+'%';
- $('#hud-torch-num').textContent=Math.round(EXP.torch);
- $('#hud-torch-label').textContent='🔥 '+torchLabel();
- // colour per light band (the label and 25/50/75 ticks carry it too, never hue alone)
- const band=torchBand(); $('#hud-torch').parentNode.dataset.band=band;
- if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended){ const bn=$('#banner'); // a band was lost: one short label flash, never over another banner
-  const warning=band===0?(isExterior()?'The lantern gutters. Relight at the next camp.':'The lantern gutters. Burn oil.')
-   :'The light is falling.';
-  if(bn&&!bn.classList.contains('show'))showBanner(torchLabel().toUpperCase(),warning,band<=1,1400); }
- s.torchBand=band;
+ // the lantern itself shows how much light is left; the top bar says what that light does right now
+ hudLight(C);
  // turn chips
  const chips=$('#turn-chips');
  if(C&&C.order){ const nextUid=C.queue&&C.queue.find(id=>id!==C.activeUid&&unitByUid(id)&&!unitByUid(id).dead);
@@ -112,14 +119,7 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
    return `<div class="chip ${u.side} ${C.activeUid===uid2?'active':''} ${uid2===nextUid?'next':''} ${done?'done':''}" title="${esc(u.name)}${role}">
     <img src="${u.img}" alt="">${u.dd?'<div class="chip-dd">☠</div>':''}</div>`;}).join(''); }
  else chips.innerHTML='';
- // loot tray
- const tray=$('#loot-tray');
- tray.innerHTML=`<span class="loot-chip ${s.lootPop?'pop':''}" title="Gold">● ${EXP.gold}</span>
-  <span class="loot-chip ${s.lootPop?'pop':''}" title="Crests">◆ ${EXP.crests}</span>
-  <span class="loot-chip ${s.lootPop?'pop':''}" title="Busts">♟ ${EXP.busts}</span>
-  ${EXP.relics?`<span class="loot-chip" title="Relics">✦ ${EXP.relics}</span>`:''}
-  ${EXP.loot.map(l=>`<span class="loot-chip loot-extra">✦ ${esc(l)}</span>`).join('')}`;
- s.lootPop=false;
+ hudLoot();
  renderActionBar(); renderSkillBar(); renderPreview(); renderMinimap(); syncMid(); sceneLabel(); }
 /** Screen-reader text for the canvas: where the party is, the party's state, and in a fight each foe with its intent. */
 function sceneLabel(){ const cv=$('#game'),t=$('#hud-title'); if(!cv||!EXP)return; const C=EXP.combat;
@@ -134,26 +134,31 @@ function curioOdds(table){ const good=['loot','lootSmall','heirloom','trinket','
  const bp=table.filter(o=>['trap','hurt','stress','disease'].includes(o[0])).reduce((a,o)=>a+o[1],0);
  const word=p=>p>=.95?'certain':p>=.7?'likely':p>=.45?'even odds':p>=.2?'possible':'unlikely';
  return `reward ${word(gp)} · harm ${word(bp)}`; }
+const _abLast=new WeakMap();
+/** Replace the action bar only when its buttons really change: their rise-in then plays once per new set, never on a HUD tick. */
+function setActionBar(bar,html){ if(_abLast.get(bar)===html)return; _abLast.set(bar,html); bar.innerHTML=html; }
 function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
- if(s.ended){bar.innerHTML='';return;}
+ if(s.ended){setActionBar(bar,'');return;}
  if(C){ const u=activeUnit();
   if(C.phase==='player'&&u&&u.side==='hero'){
    const backBtn=`<button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)" ${rankOf(u)>=C.heroes.length-1?'disabled':''}>${PORTRAIT?'Back ▶':'◀ Back'}</button>`;
    const fwdBtn=`<button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)" ${rankOf(u)===0?'disabled':''}>${PORTRAIT?'◀ Fwd':'Fwd ▶'}</button>`;
-   bar.innerHTML=`<div class="ab-group ab-move">
+   setActionBar(bar,`<div class="ab-group ab-move">
     ${PORTRAIT?fwdBtn+backBtn:backBtn+fwdBtn}
     <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
     <button class="flee" data-act="fleeCombat" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button>
-    <button data-act="showCombatItems" aria-haspopup="dialog" title="Combat items — free, once per turn">Items</button></div>`;
-  } else bar.innerHTML='';
+    <button data-act="showCombatItems" aria-haspopup="dialog" title="Supplies — free, once per turn">Supplies</button></div>`);
+  } else setActionBar(bar,'');
   syncMid(); return; }
- if(s.busy){bar.innerHTML='';syncMid();return;} // walking/animating: no stale room actions linger
+ if(s.busy){setActionBar(bar,'');syncMid();return;} // walking/animating: no stale room actions linger
  // exploration actions
  let h='';
  if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
-  h=`<button class="curio-btn" data-act="resolveCurio" data-a1="false" title="${curioOdds(curio.bare)}">Bare-handed<span class="odds">${curioOdds(curio.bare)}</span></button>
-   ${curio.item?`<button class="curio-btn" data-act="resolveCurio" data-a1="true" ${EXP.prov[curio.item]>0?'':'disabled'} title="${curio.withItem?curioOdds(curio.withItem):''}">${curio.itemLabel} (${EXP.prov[curio.item]} left)${curio.withItem?'<span class="odds">'+curioOdds(curio.withItem)+'</span>':''}</button>`:''}
+  // label (at most two lines) + odds line; the item count rides on the odds line so both choices keep the same shape
+  const n=curio.item?EXP.prov[curio.item]:0;
+  h=`<button class="curio-btn${curio.item?'':' curio-wide'}" data-act="resolveCurio" data-a1="false" title="${curioOdds(curio.bare)}"><span class="cl">Bare-handed</span><span class="odds">${curioOdds(curio.bare)}</span></button>
+   ${curio.item?`<button class="curio-btn" data-act="resolveCurio" data-a1="true" ${n>0?'':'disabled'} title="${curio.withItem?curioOdds(curio.withItem):''}"><span class="cl">${curio.itemLabel}</span><span class="odds">${n} left${curio.withItem?' · '+curioOdds(curio.withItem):''}</span></button>`:''}
    <button class="ghost curio-btn curio-leave" data-act="leaveCurio">Leave it be</button>`;
  } else {
   const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
@@ -161,7 +166,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    h+=`<button class="primary ext-road-btn" data-act="approachObject">Investigate: ${esc(s.extRoadObj.name)}</button>
     <button class="ghost ext-road-btn" data-act="leaveCurio">Continue Road</button>`;
   }else{
-   if(isExterior()&&room.type==='milestone'){
+   if(extAtCamp()){
     const bg=exteriorDepthBonus(extStepsWalked()).gold;
     h+=`<button class="prov-btn ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="Heal and calm the party by the fire (once per camp)">${room.rested?'Rested ✓':'Rest by the Fire'}<span class="sub">${room.rested?'done at this camp':'heal · calm · once per camp'}</span></button>`;
    }
@@ -171,26 +176,12 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    if((room.type==='battle'||room.type==='boss')&&!room.cleared)h+=`<button class="primary" data-act="enterRoomCombat">${room.type==='boss'?'Face the Steward':'Face Them'}</button>`;
    if(EXP.objectiveDone)h+=`<button class="primary" data-act="finishExpedition" data-a1="true">Return in Triumph</button>`;
   }
-  /* provisions: the gain is what the lantern would really take (never past
-     100), the count is a sub-line, and a reason shows in text, not only a tooltip */
-  const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0,lock=isExterior()&&room.type!=='milestone';
-  const oilTxt=full?'Lantern full':'Burn Oil · +'+gain+' light';
-  const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<4;
-  h+=`<button class="prov-btn" data-act="useOil" ${full||noOil||lock?'disabled':''} title="${lock?'Oil can only be burned at a camp':full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'}">${oilTxt}<span class="sub">${lock?'camps only':noOil&&!full?'no oil left':EXP.prov.oil+' oil'}</span></button>
-      <button class="prov-btn ${rested&&!noFood?'soft':''}" data-act="eatFood" ${noFood||lock?'disabled':''} title="${lock?'Meals can only be eaten at a camp':noFood?'Needs 4 food':rested?'Everyone is at full health and calm — a meal would be wasted':'Heal a little and steady nerves'}">Eat · −4 food<span class="sub">${lock?'camps only':noFood?'need 4 food':rested?'all at full · '+EXP.prov.food+' food':EXP.prov.food+' food'}</span></button>`;
-  if(isExterior()){
-   const fl=EXP.prov.flare||0,atStart=(EXP.depth||0)<=0,atMs=room.type==='milestone';
-   const onRoad=!!EXP.roadLeg,atAmbush=room.type==='battle'&&!room.cleared;
-   const canFl=fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush;
-   const bg=exteriorDepthBonus(extStepsWalked()).gold;
-   const flSub=fl<=0?'no flare':onRoad?'mid-road':atAmbush?'foes here':atStart?'at village edge':atMs?'camp here':fl+' left · +'+bg+'g';
-   const flTip=fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare':atAmbush?'Defeat the foes before firing a Signal Flare':atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'The camp offers free safe extraction here':'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)';
-   // at a camp the carriage is the way home (a flare would be pointless there), kept apart from the camp-fire actions
-   if(atMs)h+=`<button class="prov-btn ext-milestone-btn" data-act="extractAtMilestone" title="Return to the village with all your spoils">Ride Home<span class="sub">return to village · safe · +${bg}g</span></button>`;
-   else h+=`<button class="prov-btn ext-flare-btn" data-act="useFlare" ${canFl?'':'disabled'} title="${flTip}">Signal Flare<span class="sub">${flSub}</span></button>`;
-  }
+  /* provisions: one state for the dock buttons (wide screens) and the Items dialog (phones), see scene-supplies.js */
+  const solo=!h; // nothing else to do here: Items gets the whole row on a phone
+  h+=provisionButtons(room);
+  h+=`<button class="items-btn${solo?' items-solo':''}" data-act="showSupplies" aria-haspopup="dialog" title="Oil, food and flares">Supplies</button>`;
  }
- bar.innerHTML=h; syncMid(); }
+ setActionBar(bar,h); syncMid(); }
 /** Combat items show their name, count and effect, or the reason they cannot be used. */
 function combatProvBtn(C,k,lbl,tip){ const n=EXP.prov[k],camp=isExterior()&&(k==='oil'||k==='food');
  const why=camp?'camps only on the road':n<=0?'none left':C.provUsed?'one provision per turn, already used':'';
@@ -276,7 +267,7 @@ function fxText(sk,t){ const fx=sk.fx||{},parts=[];
  if(fx.stressHeal)parts.push(`−${fx.stressHeal} stress`);
  if(fx.buff)parts.push('buffs '+Object.entries(fx.buff).map(([k,v])=>`+${v} ${k}`).join(', '));
  if(fx.debuff)parts.push('debuffs '+Object.entries(fx.debuff).map(([k,v])=>`${v} ${k}`).join(', '));
- if(sk.stress)parts.push(`+${sk.stress} stress to target`);
+ if(sk.stress)parts.push(`+${skillStress(sk)} stress to target`);
  return parts.join(' · '); }
 /* The preview strip docks above the skill bar and never covers combatants;
    while it is up, the action bar, hint and narrator step aside. */
@@ -300,7 +291,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  if(s.retreatConfirm){
   if(isExterior()){
    const keepG=Math.round(EXP.gold*TUNE.exterior.retreatGoldKeep),dropG=EXP.gold-keepG;
-   setPreview(`<span class="pv-name">Emergency Retreat?</span>
+   setPreview(`<span class="pv-name">Retreat?</span>
     <span class="pv-line">Keep <b>${keepG}g</b> (drop <b>${dropG}g · 40%</b> in the snow) · keep ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
     <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>
     <button class="ghost" data-act="cancelRetreat">Stay</button></span>`); return;
@@ -342,7 +333,8 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); hint('Choose a skill'+kbd('(1–4)',' ')); updateHUD(); }
 function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
- const s=scene(); mm.hidden=!s.mapOpen; if(!s.mapOpen)return;
+ const s=scene(); mm.hidden=!(s.mapOpen||s.lightOpen); mm.classList.toggle('lantern',!!s.lightOpen); if(mm.hidden)return;
+ if(s.lightOpen){ renderLanternPanel(mm); return; } // the lantern shares the map's panel
  if(isExterior()){ renderExteriorMinimap(mm,s); return; }
  const rooms=EXP.map.rooms;
  const minX=Math.min(...rooms.map(r=>r.x)),maxX=Math.max(...rooms.map(r=>r.x));

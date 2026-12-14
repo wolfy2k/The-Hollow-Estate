@@ -68,12 +68,12 @@ function makeHeroUnit(h,i){ const pos=heroPos(i),pp=partyPos(i);
  return {uid:uid(),side:'hero',hero:h,name:h.name,img:CLASSES[h.cls].img,
  hp:h.hp,maxHp:maxHp(h),dispHp:h.hp,buffs:[],dots:{},stun:false,mark:0,dd:h.hp<=0,dead:false,
  x:pp.x,y:pp.y,homeX:pos.x,homeY:pos.y,scale:pos.scale,alpha:1,phase:R(0,6.28),recoil:0,flash:0,lean:0,deathP:0}; }
-/** Endless Path fight: row of TUNE.exterior.comp for the fight's absolute depth; Light/Hard shift the group size by one. */
+/** Endless Path fight: row of TUNE.exterior.comp for the fight's camp level; Weak/Hard shift the group size by one. */
 const BACKNESS={widow:3,doll:2,servant:1,leech:1,steward:1};
 /** Sort rank of an enemy kind: 0 = front line. Variants carry their own `back`. */
 function backOf(k){ const e=ENEMIES[k]; return e.back!=null?e.back:(BACKNESS[k]||0); }
 function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.foeDepth:(EXP.depth||0);
- const row=T.comp.filter(r=>r.from<=d).pop()||T.comp[0],threat=room.threat||2;
+ const row=extCompRow(extLevel(d)),threat=room.threat||2;
  const n=clamp(RI(row.size[0],row.size[1])+T.threat.foesAdj[threat-1],T.foeMin,T.foeMax);
  const comp=threat!==1&&n>=3&&Math.random()<row.revenant?[Math.random()<.35?'knight':'revenant',pick(row.pool),pick(['widow','doll','servant'])]
   :Array.from({length:n},()=>pick(row.pool));
@@ -96,7 +96,7 @@ function layoutCombat(){ const C=EXP.combat; if(!C)return;
  const xs=enemyXs(C.enemies); C.enemies.forEach((u,i)=>{u.homeX=xs[i];}); }
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
- s.busy=true; s.curioChoice=false; hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // exploration tips are stale once a fight starts
+ s.busy=true; s.curioChoice=false; narrRelease(); hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // exploration tips are stale once a fight starts
  const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room];
  const heroes=partyHeroes().map(makeHeroUnit);
@@ -117,7 +117,7 @@ async function enterRoomCombat(opts){ const s=scene();
   narrate(pickNarr('extAmbush'),3800);
  }else{
   showBanner(room.type==='boss'?'THE HOLLOW STEWARD':isExterior()?'FOES AHEAD':'AMBUSH',
-   room.type==='boss'?'He has kept this house for a century.':(isExterior()?['A light skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
+   room.type==='boss'?'He has kept this house for a century.':(isExterior()?['A small skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
   if(room.type==='boss')narrate(pickNarr('boss'),4200);
  }
  updateHUD();

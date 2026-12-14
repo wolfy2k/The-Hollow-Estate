@@ -42,11 +42,11 @@ function unitInfo(u){ const st=unitStats(u);
 function showCombatItems(){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player')return;
  SFX.click();
- modal(`<h2>Combat Items</h2><p>For ${esc(u.name)} · Free, once per turn.</p><div class="combat-items">
+ modal(`<h2>Supplies</h2><p>For ${esc(u.name)} · Free, once per turn.</p><div class="combat-items">
   ${combatProvBtn(C,'bandage','Bandage','Stop bleeding and heal a little')}
   ${combatProvBtn(C,'antivenom','Antivenom','Cure blight and heal a little')}
   ${combatProvBtn(C,'food','Food','Heal and steady nerves')}
-  ${combatProvBtn(C,'oil','Lantern oil','Restore '+TUNE.torch.oilGain+' torchlight')}
+  ${combatProvBtn(C,'oil','Lantern oil','Restore '+TUNE.torch.oilGain+' light')}
   <button class="ghost" data-act="closeModal">Back to combat</button></div>`);
  const b=$('.combat-items button:not(:disabled)'); if(b)b.focus({preventScroll:true}); }
 function useCombatItem(kind){
@@ -85,7 +85,8 @@ function roadFleeCost(){ const T=TUNE.exterior,g=Math.round(EXP.gold*T.fleeGoldD
  return g||l?` Dropped${g?' '+g+'g':''}${g&&l?' and':''}${l?' '+l+' light':''} in the snow.`:''; }
 /** Flee button tooltip: chance and what a flight costs here. */
 function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
- const road=isExterior()?` · drop ${Math.round(T.fleeGoldDrop*100)}% of carried gold and ${T.fleeTorch} light`:'';
+ const road=isExterior()?` · fall back to the last signpost, dropping ${Math.round(T.fleeGoldDrop*100)}% of carried gold`
+  +` and ${T.fleeTorch} light`:'';
  return `Try to flee: ${pct}% chance · +${TUNE.combat.fleeStressOk} stress each${road}`
   +` · a failed try costs the turn and +${TUNE.combat.fleeStressFail} stress`; }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
@@ -103,16 +104,20 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
    if(EXP.roadLeg)EXP.room=EXP.roadLeg.from;
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
   }else{
-   EXP.map.rooms[C.roomId].fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
+   const room=EXP.map.rooms[C.roomId];
+   room.fled=C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.max(1,Math.round(u.hp))}));
+   // the road: the foes keep their crossroads, so a flight falls back to the previous signpost (never past them)
+   if(ext&&room.parent>=0)fallBackToSignpost(room.parent);
   }
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
-  s.suppressAuto=wasRoad?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
+  s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
+  s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
   narrate(wasRoad?'You break back through the drift to the previous signpost. Catch your breath and choose another track.'
-   :ext?'You fall back along the track. The foes hold the crossroads, watching you go.'
+   :ext?'You fall back down the track to the last signpost. The foes hold the crossroads ahead, watching you go.'
    :'You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
   save(); updateHUD(); hint(wasRoad?'Back at the crossroads — choose a signpost board'
-   :ext?'The foes still hold this crossroads — face them again, or take a signpost board onward'
+   :ext?'Back at the last signpost — face the foes again, or take another board'
    :'Tap a door to leave — or face them again'); }
  else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
