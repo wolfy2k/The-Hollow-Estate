@@ -125,9 +125,3 @@ at 1×):
   randomness, `?fixture=combat|hub|embark|explore|exterior|summary` jumps straight
   to a state, `?smoke=1` runs the scripted smoke test (see `CLAUDE.md`).
 - AI maintainers: start with `CLAUDE.md` and `docs/CODEMAP.md`.
-
-## Playtest notes
-
-See [the playtest and polish report](docs/PLAYTEST.md) for findings, implemented
-improvements, verification and follow-up recommendations. The smoke suite has 38 cases;
-run it in a disposable browser profile/origin because fixtures clear local storage.
