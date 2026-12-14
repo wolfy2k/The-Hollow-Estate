@@ -14,7 +14,8 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
   const d=(dx/(L.spacing*.6))**2+(dy/(h*.55))**2;
   if(d<bd){bd=d;best=u;} }
  return best; }
-const RETREAT_TIP='Retreat (top right) works between fights — you keep the loot. In a fight, use Flee.';
+const RETREAT_TIP='Retreat (top right) works between fights. On the road, it drops '
+ +Math.round((1-TUNE.exterior.retreatGoldKeep)*100)+'% of carried gold — camps and Signal Flares are safer. In a fight, use Flee.';
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
  s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false;
@@ -88,14 +89,16 @@ function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=
 function cycleTarget(dir){ const C=EXP.combat,s=scene();
  if(!C||C.selSkill==null)return;
  const targets=validTargets(activeUnit(),curSkill()); if(!targets.length)return;
- let i=targets.findIndex(t=>t.uid===s.selTargetUid);
+ let i=targets.indexOf(previewTarget(targets));
  i=(i+dir+targets.length)%targets.length;
  s.selTargetUid=targets[i].uid; s.hoverUid=targets[i].uid; renderPreview(); SFX.click(); }
-function confirmSkill(){ const C=EXP.combat,s=scene();
+function confirmSkill(){ const C=EXP.combat;
  if(!C||C.phase!=='player'||C.selSkill==null)return;
- const u=activeUnit(),sk=curSkill(),targets=validTargets(u,sk);
+ const u=activeUnit(),sk=curSkill();
+ if(!u||!sk||skillDisabledReason(u,sk))return;
+ const targets=validTargets(u,sk);
  if(sk.to==='self'||sk.to==='allE'||sk.to==='allA'){executeSkill(u,sk,targets);return;}
- const t=targets.find(t=>t.uid===s.selTargetUid)||targets[0];
+ const t=previewTarget(targets);
  if(t)executeSkill(u,sk,[t]); }
 function walkDirection(dir){
  if(isExterior()){

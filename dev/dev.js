@@ -11,7 +11,7 @@
      ?fixture=explore                inside a fresh expedition, first room
      ?fixture=combat                 in a fight. Optional: &enemies=hound,servant,doll  &hp=1,.6,.3,1  &stress=20,75,120,170
      ?fixture=summary                expedition summary after a successful return
-     ?smoke=1                        runs every scenario; result in document.title ("SMOKE PASS 14/14") and window.__smoke
+     ?smoke=1                        runs every scenario; result in document.title ("SMOKE PASS 38/38") and window.__smoke
    Recommended extras for tests: &dev=1&speed=4 (faster animations, see core.js). */
 'use strict';
 (function () {
@@ -384,6 +384,7 @@
       EXP.foeDepth = 25; const all = new Set(); for (let i = 0; i < 80; i++) enemyComposition({ type: 'battle', threat: 3 }).forEach(k => all.add(k));
       return (all.has('widow') && !all.has('steward')) || 'deep pool lacks widows: ' + [...all];
     });
+    await controlChecks(step);
     await step('save round-trip', async () => { await toHub({}); G.gold = 777; save(); const g = load(); return (g && g.gold === 777 && g.roster.length === G.roster.length) || 'mismatch'; });
     await step('corrupt save recovers from backup', async () => {
       save(); save(); localStorage.setItem(SAVE_KEY, '{not json'); const g = load();
@@ -399,6 +400,91 @@
     document.title = (passed === R.length ? 'SMOKE PASS ' : 'SMOKE FAIL ') + passed + '/' + R.length;
     console.log('SMOKE ' + JSON.stringify(report));
     return report;
+  }
+
+  /* Playtest regressions: these run at the browser's real viewport, including phone text scaling. */
+  async function controlChecks(step) {
+    await step('combat: Enter confirms the previewed target', async () => {
+      const C = await toCombat({ enemies: 'servant', hp: '.6,.3,1,1' });
+      const cantor = C.heroes.find(u => u.hero.cls === 'cantor');
+      if (!cantor) return 'no cantor';
+      C.activeUid = cantor.uid; updateHUD();
+      const i = skillsOf(cantor).findIndex(sk => sk.to === 'ally' && sk.fx && sk.fx.heal);
+      selectSkill(i);
+      const target = C.heroes[0], hp = target.hp, s = scene();
+      if (s.selTargetUid === target.uid) return 'fixture needs two different targets';
+      s.hoverUid = target.uid; renderPreview();
+      if (!$('#preview').textContent.includes(target.name.split(' ')[0])) return 'hover absent from preview';
+      cycleTarget(-1);
+      const targets = validTargets(cantor, curSkill());
+      if (s.selTargetUid !== targets[targets.length - 1].uid) return 'cycling ignored the hovered target';
+      cycleTarget(1);
+      if (s.selTargetUid !== target.uid) return 'target cycling did not wrap';
+      // Re-create the mismatch after cycling, so confirmation is independently covered.
+      s.selTargetUid = targets[1].uid; s.hoverUid = target.uid; renderPreview();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      await waitFor(() => target.hp > hp || C.phase === 'player');
+      const healed = target.hp > hp;
+      await waitFor(() => C.phase === 'player');
+      return healed || 'Enter healed a different hero from the preview';
+    });
+    await step('combat: unavailable skill cancels the previous selection', async () => {
+      const C = await toCombat({ enemies: 'servant' });
+      const u = C.heroes.find(h => h.hero.cls === 'cantor'); C.activeUid = u.uid;
+      const sks = skillsOf(u), good = sks.findIndex(sk => !skillDisabledReason(u, sk));
+      const bad = sks.findIndex(sk => !!skillDisabledReason(u, sk));
+      if (good < 0 || bad < 0) return 'fixture needs usable and unavailable skills';
+      selectSkill(good); selectSkill(bad);
+      const clear = C.selSkill == null && scene().selTargetUid == null;
+      confirmSkill();
+      await waitFor(() => C.phase === 'player');
+      return (clear && C.activeUid === u.uid) || 'unavailable preview leaves a hidden actionable skill';
+    });
+    await step('modal: Escape closes help without cancelling the combat choice', () => {
+      const C = EXP.combat, u = activeUnit(), i = skillsOf(u).findIndex(sk => !skillDisabledReason(u, sk));
+      selectSkill(i); showHelp();
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      const ok = !$('#modal-root').innerHTML && C.selSkill === i;
+      closeModal(); cancelTargeting();
+      return ok || 'Escape leaked through the modal to combat';
+    });
+    await step('combat: portrait controls and rows fit every text size', portraitControlsCheck);
+  }
+
+  async function portraitControlsCheck() {
+    if (!matchMedia('(orientation:portrait) and (max-width:600px)').matches) return true;
+    const C = EXP.combat, st = settings(), oldText = st.text, oldActive = C.activeUid;
+    const wasMaximized = document.body.classList.contains('maximized');
+    try {
+      for (const maximized of [false, true]) {
+        document.body.classList.toggle('maximized', maximized);
+        for (const text of [.92, 1, 1.14, 1.28]) {
+          st.text = text; applySettings();
+          for (const u of C.heroes) {
+            C.activeUid = u.uid; updateHUD(); await sleep(350);
+            for (const card of $$('.skill-card')) {
+              const r = card.getBoundingClientRect();
+              if (r.height < 44) return 'touch target under 44px at text size ' + text;
+              for (const child of card.querySelectorAll('.sk-name,.sk-tags,.sk-pips')) {
+                const c = child.getBoundingClientRect();
+                if (c.top < r.top || c.bottom > r.bottom) return 'clipped ' + child.textContent + ' at text size ' + text;
+              }
+            }
+            if (C.heroes.some(h => !h._plate || C.enemies.some(e => h._plate.top < e.y + 12)))
+              return `hero plates overlap the enemy row: text=${text}, maximized=${maximized}, top=${L.top}`;
+          }
+          const floor = FLOOR, enemyFloor = L.efloor;
+          C.phase = 'anim'; updateHUD(); await sleep(350);
+          const stable = Math.abs(FLOOR - floor) < 1 && Math.abs(L.efloor - enemyFloor) < 1;
+          C.phase = 'player'; updateHUD();
+          if (!stable) return 'floor moves when the skill bar collapses';
+        }
+      }
+      return true;
+    } finally {
+      st.text = oldText; C.activeUid = oldActive; C.phase = 'player';
+      document.body.classList.toggle('maximized', wasMaximized); applySettings(); updateHUD();
+    }
   }
 
   /* ---- differential render test (?compare=drawBG,drawDoors | all) ----

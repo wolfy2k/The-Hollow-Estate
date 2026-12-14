@@ -7,7 +7,8 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  if(!u||C.phase!=='player')return;
  const sk=skillsOf(u)[i]; if(!sk)return;
  const reason=skillDisabledReason(u,sk);
- if(reason){ SFX.miss(); hint(reason);
+ if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null;
+  SFX.miss(); updateHUD(); hint(reason);
   setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
    <button class="ghost" data-act="closePreview">Close</button>`);
   return; }
@@ -17,7 +18,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
   const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
   s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
  hint(C.selSkill==null?'':(sk.to==='self'||sk.to==='allE'||sk.to==='allA'
-  ?'Check the preview, then press Use':'Tap a glowing target'));
+  ?'Check the preview, then press Use':'Tap a glowing target'+kbd('←/→ target · Enter confirms · Esc cancels')));
  if(C.selSkill!=null)tut('preview','The preview strip is your ledger before you commit: damage range, hit and crit chances, and whether the blow may kill. Cancel costs nothing.',5600);
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);

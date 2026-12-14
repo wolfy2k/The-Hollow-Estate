@@ -97,7 +97,9 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  // colour per light band (the label and 25/50/75 ticks carry it too, never hue alone)
  const band=torchBand(); $('#hud-torch').parentNode.dataset.band=band;
  if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended){ const bn=$('#banner'); // a band was lost: one short label flash, never over another banner
-  if(bn&&!bn.classList.contains('show'))showBanner(torchLabel().toUpperCase(),band===0?'The lantern gutters. Burn oil.':'The light is falling.',band<=1,1400); }
+  const warning=band===0?(isExterior()?'The lantern gutters. Relight at the next camp.':'The lantern gutters. Burn oil.')
+   :'The light is falling.';
+  if(bn&&!bn.classList.contains('show'))showBanner(torchLabel().toUpperCase(),warning,band<=1,1400); }
  s.torchBand=band;
  // turn chips
  const chips=$('#turn-chips');
@@ -290,6 +292,9 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
  if(fx.heal)return {text:`heals ${fx.heal[0]}–${fx.heal[1]} HP`};
  if(fx.stressHeal)return {text:`−${fx.stressHeal} stress`};
  return {text:fxText(skill)||'support'}; }
+/** Mouse hover, keyboard selection and confirmation share the same visible target. */
+function previewTarget(targets){ const s=scene();
+ return targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0]; }
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);
@@ -318,7 +323,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   return; }
  pv.classList.remove('hover-pv');
  const sk=skillsOf(u)[C.selSkill],targets=validTargets(u,sk);
- const hover=targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0];
+ const hover=previewTarget(targets);
  const instant=sk.to==='self'||sk.to==='allE'||sk.to==='allA';
  let line='';
  if(hover){ const tp=targetPreview(u,sk,hover);

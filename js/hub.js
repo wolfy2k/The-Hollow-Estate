@@ -37,7 +37,9 @@ function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); newGame(); }); return; }
  G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; UI.hubTab='estate'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
-  narratorModal('You have inherited a house, a village, and a problem with excellent posture. Raise a party, provision them well, and send them into the Frozen Manor. The Steward is waiting to be dismissed.','To the Village'); } }
+  narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
+   +'Raise a party, provision them well, and take the Ještěd Road. Reach a camp to rest and return safely. '
+   +'Somewhere beyond the snow, the way to your inheritance waits to be discovered.','To the Village'); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }

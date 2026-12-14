@@ -150,8 +150,10 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
    <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
    <p class="small">${extOnly?'<span style="color:#7fd4c9">The Ještěd Road only</span>':`${p.price} gold each${p.max?` · max ${p.max}`:''}`}</p>
    <div class="row prov-ctl">
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1" ${cnt<=0||extOnly?'disabled':''}>−</button><span class="cnt">${cnt}</span>
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1" ${cnt>=cap||extOnly?'disabled':''}>+</button></div></div>`;}).join('')}</div>
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1"
+     aria-label="Remove ${p.n}" ${cnt<=0||extOnly?'disabled':''}>−</button><span class="cnt">${cnt}</span>
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1"
+     aria-label="Add ${p.n}" ${cnt>=cap||extOnly?'disabled':''}>+</button></div></div>`;}).join('')}</div>
   <div class="panel embark-bar">
    ${strained.length||short?`<div class="eb-warn">
     ${strained.length?`<p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — resolve will be tested early. The tavern and abbey exist for a reason.</p>`:''}

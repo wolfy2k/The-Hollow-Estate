@@ -89,8 +89,10 @@ function setLayout(w,h){
  let dockRef=portrait?150:short?112:150;
  if(shell&&dk){ const cs=getComputedStyle(shell);
   const ref=parseFloat(cs.getPropertyValue('--dock-ref'));
+  const scaled=parseFloat(cs.getPropertyValue('--dock-text'))||0;
+  const text=(G&&G.settings&&G.settings.text)||1;
   const pad=parseFloat(getComputedStyle(dk).paddingBottom)||0;
-  if(ref>0)dockRef=ref+pad; }
+  if(ref>0)dockRef=ref+scaled*(text-1)+pad; }
  L.dockRef=dockRef;
  L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
  layoutStage(w);
@@ -114,7 +116,9 @@ function layoutStage(w){
   // with margin (412px phone: spacing ~84, edge plates end ~40px inside)
   L.spacing=clamp((w-112)/3.55,64,118);
   L.gap=FLOOR-EFLOOR;
-  L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-92,L.spacing*2.12),80,240);
+  // Short portrait stages must shrink figures rather than stack both sides' plates over one another.
+  const plateRoom=92+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1);
+  L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
   const sh=$('.game-shell');
   if(sh){ const bTop=EFLOOR+28,bBot=Math.max(bTop+12,FLOOR-L.sprite-68);
    sh.style.setProperty('--banner-y',Math.round((bTop+bBot)/2)+'px'); }

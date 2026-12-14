@@ -17,7 +17,8 @@ function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0
    if(!t&&inM)t=m.querySelector('button:not(.modal-x)');
    if(t)t.focus({preventScroll:true}); }
   else{ const b=m.querySelector('button:not(.modal-x)'); if(b)b.focus({preventScroll:true}); } } }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#modal-root').innerHTML)closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!$('#modal-root').innerHTML)return;
+ e.preventDefault(); e.stopImmediatePropagation(); closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#modal-root .modal'); if(!m)return;
  const f=[...m.querySelectorAll('button,[href],input,select,textarea,[tabindex]')].filter(el=>!el.disabled&&el!==m&&el.tabIndex>=0&&el.getClientRects().length);
  const a=document.activeElement;
@@ -91,13 +92,32 @@ function hideGuide(){ const g=$('#guide'); clearTimeout(_guideT);
  if(g){ g.hidden=true; g.innerHTML=''; } if(_guideQ.length)setTimeout(guidePump,350,true); }
 function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW); const g=$('#guide'); if(g){ g.hidden=true; g.innerHTML=''; } }
 function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</h2>
- <p style="margin:8px 0">You inherit a manor beneath Ještěd and a village that would rather you didn’t. Send parties of <b>four heroes</b> into the Frozen Manor, bring back gold and heirlooms, upgrade the village, and — when ready — dismiss the Hollow Steward.</p>
+ <p style="margin:8px 0">You inherit a manor beneath Ještěd and a village that would rather you didn’t.
+ Start with <b>four heroes</b> on <b>The Ještěd Road</b>. Follow signposts, bring back gold and heirlooms, and upgrade the village.
+ Reach new camps to discover destinations and their quests — the Frozen Manor must be found before you can enter it.</p>
+ <p style="margin:8px 0"><b class="gold">Camps are your checkpoints.</b> One waits every ${TUNE.exterior.campInterval} crossroads.
+ Rest by the fire, use oil and food, then ride home safely or press on. Your furthest camp is saved even if the run ends badly;
+ the next expedition can start there, at a lower camp, or from the village edge.</p>
  <p style="margin:8px 0"><b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, certain ranks. Shuffles and pulls can ruin a formation — or save one. Each hero brings <b>four of their five skills</b>: choose them on the hero's page in the Roster.</p>
  <p style="margin:8px 0"><b class="gold">Stress</b> is a second health bar. At 100 a hero’s resolve is tested: most gain an <span class="red">affliction</span>, a rare few a <span class="tealc">virtue</span>. At 200, the heart gives out. Rest heroes at the tavern or abbey between expeditions.</p>
  <p style="margin:8px 0"><b class="gold">Torchlight</b> decays as you move. Darkness makes horrors stronger and crueller — but the loot is richer. Lantern oil restores it. On the Ještěd Road, oil, food and rest only work at a camp.</p>
  <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
- <p style="margin:8px 0"><b class="gold">Controls:</b> in the manor, tap glowing doors and objects to walk and investigate (←/→ walk, ↑/↓ pick a door or signpost board and Enter goes there, M opens the map). In combat, tap a skill (or press 1–4), then tap a glowing target; the preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along. The ⛶ button (or F) toggles fullscreen where the browser allows it, and maximizes within the app view where it doesn’t.</p>
- <p style="margin:8px 0"><b class="gold">Retreat</b> is allowed whenever you are between fights (in a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape, +stress; on the Ještěd Road a flight also drops some carried gold and lantern light in the snow): you keep the loot, lose the objective, and everyone’s nerves pay for it. A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
+ <p style="margin:8px 0"><b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate.
+ ${kbd('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.','')}
+ In combat, choose a skill${kbd('(1–4)',' ')}, then tap a glowing target.
+ ${kbd('←/→ change the target, Enter confirms the preview, and Esc cancels.','')}
+ The preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along.
+ The ⛶ button${kbd('(F)',' ')} toggles fullscreen, or maximizes within the app view when unavailable.</p>
+ <p style="margin:8px 0"><b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and
+ earns the steps-walked bonus. A <b>Signal Flare</b> does the same at a quiet crossroads away from the village edge,
+ once any roadside encounter is finished. <b>Emergency Retreat</b> between fights drops
+ <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits that bonus and adds
+ ${TUNE.expedition.retreatStress} stress. In the manor, retreat keeps loot but forfeits the quest reward.</p>
+ <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
+ +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
+ +${TUNE.combat.fleeStressFail} stress. On the road, a successful flight also drops
+ ${Math.round(TUNE.exterior.fleeGoldDrop*100)}% of carried gold and ${TUNE.exterior.fleeTorch} light.
+ A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">Understood</button></div>`); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
    but ask once with a small card at boot. The answer counts as an explicit choice (motionSet). */

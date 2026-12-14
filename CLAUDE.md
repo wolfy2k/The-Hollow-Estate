@@ -79,5 +79,5 @@ Done: core bug pass, UI/UX + graphics overhaul (combat spatial cues, skill cards
 portrait-mobile layout, 2x2 portrait skill grid), the endless *Ještěd Road* (parallax renderer, signposts, roadside finds/ambushes, camps with
 `G.path.best`, start-from picker, depth scaling, Signal Flares, baked camp art), discoverable locations + quests over time (`js/locations.js`),
 4-of-5 skill kit per hero, accessibility (Text size everywhere, keyboard door/board choice, live regions, canvas label, reduced-motion prompt),
-type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`34/34`), 46 JS files, central `js/data-tuning.js`.
+type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`38/38`), 46 JS files, central `js/data-tuning.js`.
 Remaining optional debt: split oversized exterior/HUD files (>350 lines) and functions >60 lines, wrap remaining >140-char lines (`node tools/check.mjs --sizes`); optional `noImplicitAny` annotations.
