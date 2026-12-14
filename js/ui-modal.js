@@ -38,6 +38,14 @@ let _narratorCb=null;
 function narratorModal(line,btn='Continue',cb=null){ _narratorCb=cb; modal(`<div style="text-align:center;padding:14px 6px">
  <div class="narrator" style="font-size:22px">“${line}”</div>
  <div style="margin-top:20px"><button class="primary" data-act="narratorModalBtn">${btn}</button></div></div>`); }
+function showExpeditionMenu(){ SFX.click();
+ modal(`<h2>Expedition Menu</h2><div class="expedition-menu">
+  <button class="primary" data-act="closeModal">Back to expedition</button>
+  <button data-act="showHelp">How to play</button>
+  <button data-act="showSettings">Settings</button>
+  <button data-act="toggleMuteScene" aria-pressed="${muted}">Mute sound</button>
+  ${fsBtn('',true)}
+ </div>`); }
 function showSettings(){ SFX.click(); const st=settings();
  modal(`<h2>Settings</h2>
  <p class="small" style="margin:8px 0">Saved with your campaign in this browser.</p>
@@ -133,4 +141,4 @@ function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=tru
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(st))}catch(e){}
  const el=$('.motion-ask'); if(el)el.remove(); toast(on?'Reduced motion is on — change it any time in Settings.':'Motion kept — Settings can calm it any time.'); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setTutSetting, showHelp, showSettings});
+registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setTutSetting, showExpeditionMenu, showHelp, showSettings});

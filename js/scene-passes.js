@@ -181,7 +181,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat;
  // with a chevron pointing toward the opposing line
  const targeting=C.phase==='player'&&C.selSkill!=null;
  const tgts=targeting?validTargets(activeUnit(),curSkill()):[];
- const badge=(u,i,hero)=>{ const x=u.homeX,y=Math.min(L.stageBot-11,u.homeY+24);
+ const badge=(u,i,hero)=>{ const x=u.homeX+(compactCombatRanks()?L.spacing*.4:0),y=combatBadgeY(u);
   const front=i===0, col=hero?'232,207,148':'255,150,130';
   const isT=tgts.includes(u),isA=C.activeUid===u.uid;
   if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';

@@ -449,10 +449,91 @@
       return ok || 'Escape leaked through the modal to combat';
     });
     await step('combat: portrait controls and rows fit every text size', portraitControlsCheck);
+    await step('combat: Items dialog preserves provision rules and focus', combatItemsCheck);
+    await step('expedition: menu at every screen size and portrait staging', expeditionLayoutCheck);
+  }
+
+  async function combatItemsCheck() {
+    const C = await toCombat({ enemies: 'servant', hp: '.5,.5,.5,.5' }), u = activeUnit(), mode = EXP.mode;
+    const button = k => $('#modal-root [data-act="useCombatItem"][data-a1="' + k + '"]');
+    Object.assign(EXP.prov, { bandage: 2, antivenom: 0, food: 2, oil: 2 }); C.provUsed = false;
+    updateHUD();
+    const opener = $('#action-bar [data-act="showCombatItems"]');
+    if (!opener) return 'no Items button';
+    opener.focus(); opener.click();
+    try {
+      if ($$('#modal-root [data-act="useCombatItem"]').length !== 4) return 'missing combat items';
+      if (!button('antivenom').disabled || !button('antivenom').textContent.includes('none left'))
+        return 'empty item has no visible disabled reason';
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if ($('#modal-root').innerHTML || document.activeElement !== opener) return 'Items did not restore focus';
+      opener.click();
+      const hp = u.hp, uid = C.activeUid;
+      u.dots.bleed = { dmg: 2, rounds: 3 };
+      button('bandage').click();
+      if (EXP.prov.bandage !== 1 || !C.provUsed || u.hp <= hp || u.dots.bleed) return 'bandage did not apply once';
+      if (C.phase !== 'player' || C.activeUid !== uid) return 'item consumed the combat turn';
+      if ($('#modal-root').innerHTML || document.activeElement !== $('#action-bar [data-act="showCombatItems"]'))
+        return 'using an item did not return focus to Items';
+      showCombatItems();
+      if ($$('#modal-root [data-act="useCombatItem"]').some(b => !b.disabled)) return 'second provision still available';
+      if (!button('bandage').textContent.includes('already used')) return 'missing once-per-turn explanation';
+      if (document.activeElement !== $('.combat-items [data-act="closeModal"]')) return 'empty Items has no keyboard focus';
+      useCombatItem('bandage');
+      if (EXP.prov.bandage !== 1) return 'second provision consumed';
+      C.provUsed = false; EXP.mode = 'exterior'; showCombatItems();
+      for (const k of ['food', 'oil']) {
+        if (!button(k).disabled || !button(k).textContent.includes('camps only')) return k + ' not camp-only';
+      }
+      useCombatItem('food');
+      if (EXP.prov.food !== 2 || C.provUsed) return 'road combat allowed food';
+      showCombatItems(); C.phase = 'anim'; useCombatItem('bandage');
+      if (EXP.prov.bandage !== 1) return 'stale dialog consumed an item outside the player turn';
+      showCombatItems();
+      return !$('#modal-root').innerHTML || 'Items opened outside the player turn';
+    } finally { closeModal(); C.phase = 'player'; EXP.mode = mode; updateHUD(); }
+  }
+
+  async function expeditionLayoutCheck() {
+    await toExterior({}); await sleep(400);
+    const visible = el => el && el.getClientRects().length > 0;
+    const menu = $('#btn-menu');
+    if (!visible(menu)) return 'no expedition menu';
+    if ($$('.hud-utility').some(visible)) return 'utility buttons still occupy the toolbar';
+    for (const id of ['btn-menu', 'btn-map', 'btn-retreat']) {
+      const b = $('#' + id), r = b.getBoundingClientRect();
+      if (!visible(b) || r.left < 0 || r.right > innerWidth) return id + ' is off-screen';
+      if (PORTRAIT && (r.width < 44 || r.height < 44)) return id + ' has a small touch target';
+    }
+    menu.focus(); menu.click();
+    try {
+      for (const act of ['showHelp', 'showSettings', 'toggleMuteScene', 'toggleFullscreen', 'closeModal']) {
+        if (!visible($('#modal-root [data-act="' + act + '"]'))) return 'menu missing ' + act;
+      }
+      const sound = $('#modal-root [data-act="toggleMuteScene"]'), oldMuted = muted;
+      sound.click();
+      const toggled = muted !== oldMuted && sound.getAttribute('aria-pressed') === String(muted);
+      sound.click();
+      if (!toggled) return 'menu sound toggle does not stay in sync';
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if ($('#modal-root').innerHTML || document.activeElement !== menu) return 'menu did not restore focus';
+    } finally { closeModal(); }
+    if (!PORTRAIT) return true;
+    const st = settings(), oldText = st.text;
+    try {
+      for (const text of [1, 1.28]) {
+        st.text = text; applySettings(); updateHUD(); await sleep(400);
+        const foreground = VH - L.dock - FLOOR;
+        if (foreground > 60 || foreground < 20) return 'unused foreground=' + foreground + ', text=' + text;
+        if (L.top > 140 * text) return 'toolbar is too tall: ' + L.top;
+        if (FLOOR - L.sprite - 68 < EFLOOR + 54) return 'party plates crowd the upper row';
+      }
+      return true;
+    } finally { st.text = oldText; applySettings(); updateHUD(); }
   }
 
   async function portraitControlsCheck() {
-    if (!matchMedia('(orientation:portrait) and (max-width:600px)').matches) return true;
+    if (!matchMedia('(orientation:portrait)').matches) return true;
     const C = EXP.combat, st = settings(), oldText = st.text, oldActive = C.activeUid;
     const wasMaximized = document.body.classList.contains('maximized');
     try {
@@ -462,16 +543,33 @@
           st.text = text; applySettings();
           for (const u of C.heroes) {
             C.activeUid = u.uid; updateHUD(); await sleep(350);
+            if ($$('.skill-card').length !== 4) return 'not all four skills are available';
             for (const card of $$('.skill-card')) {
               const r = card.getBoundingClientRect();
-              if (r.height < 44) return 'touch target under 44px at text size ' + text;
+              if (r.height < 44 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight)
+                return 'skill touch target clipped or under 44px at text size ' + text;
               for (const child of card.querySelectorAll('.sk-name,.sk-tags,.sk-pips')) {
                 const c = child.getBoundingClientRect();
                 if (c.top < r.top || c.bottom > r.bottom) return 'clipped ' + child.textContent + ' at text size ' + text;
               }
             }
-            if (C.heroes.some(h => !h._plate || C.enemies.some(e => h._plate.top < e.y + 12)))
-              return `hero plates overlap the enemy row: text=${text}, maximized=${maximized}, top=${L.top}`;
+            const enemyBottom = Math.max(...C.enemies.map(e => combatBadgeY(e) + 14));
+            if (C.heroes.some(h => !h._plate || h._plate.top - enemyBottom < 32))
+              return `formation gap under 32px: text=${text}, maximized=${maximized}, top=${L.top}`;
+            const tops = C.heroes.map(h => h._plate.top);
+            if (Math.max(...tops) - Math.min(...tops) > 1) return 'hero nameplates are not aligned';
+            if (C.enemies.some(e => !e._plate || e._plate.bot + (compactCombatRanks() ? 7 : 10) > e.homeY - UH(e)))
+              return 'enemy nameplate covers its figure';
+            if (C.heroes.some(h => combatBadgeY(h) + 14 > VH - L.dock + 2)) return 'hero rank badges overlap the dock';
+            for (const id of ['btn-map', 'btn-retreat', 'loot-tray'])
+              if ($('#' + id).getClientRects().length) return id + ' still occupies the combat header';
+            const actions = $$('#action-bar button'), row = actions[0].getBoundingClientRect().top;
+            if (actions.length !== 5) return 'combat needs movement, Pass, Flee and Items';
+            for (const b of actions) {
+              const r = b.getBoundingClientRect();
+              if (Math.abs(r.top - row) > 1 || r.width < 44 || r.height < 44 || r.right > innerWidth)
+                return 'combat actions do not fit one accessible row';
+            }
           }
           const floor = FLOOR, enemyFloor = L.efloor;
           C.phase = 'anim'; updateHUD(); await sleep(350);
@@ -577,7 +675,10 @@
     return report;
   }
 
-  /** @type {any} */ (window).DEV = { runFixture, smoke, waitFor, autoPlay, pageErrors, compare, snap, reseed };
+  /** @type {any} */ (window).DEV = {
+    runFixture, smoke, waitFor, autoPlay, pageErrors, compare, snap, reseed,
+    expeditionLayoutCheck, portraitControlsCheck, combatItemsCheck
+  };
   window.addEventListener('load', () => {
     if (q.has('compare')) compare(q.get('compare') || 'all').catch(e => { document.title = 'COMPARE ERROR'; console.error(e); });
     else if (q.has('smoke')) smoke();

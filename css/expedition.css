@@ -52,6 +52,11 @@ body.reduce-motion .torch-bar i{animation:none!important}
 .turn-chips:not(:empty)+#loot-tray{margin-left:0}
 .hud-btns button{padding:7px 11px;min-height:40px;min-width:40px;font-size:calc(12.5px*var(--ts,1));background:rgba(16,14,12,.9)}
 .hud-btns button.arm{background:linear-gradient(180deg,#8c2830,#55171b);border-color:#d98a7a;color:#ffe9d6}
+.hud-btns .hud-utility{display:none}
+.hud-menu{display:block;flex:none;min-width:44px;min-height:44px;padding:6px 9px;font-size:calc(11.5px*var(--ts,1))}
+.expedition-menu{display:grid;gap:10px;margin-top:16px}
+.expedition-menu button{min-height:44px}
+.expedition-menu button[aria-pressed="true"]{border-color:var(--amber);color:#ffe9a8;background:rgba(78,56,20,.6)}
 #banner{position:absolute;top:calc(var(--top-h,52px) + 4px);left:0;right:0;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 12px}
 #banner.show{opacity:1}
 #banner .b-main{font-family:Cinzel,serif;font-weight:900;font-size:clamp(22px,4.6vw,46px);color:#f6ead0;letter-spacing:.1em;text-shadow:0 3px 0 #000,0 0 30px rgba(232,163,61,.65);line-height:1.08}
@@ -61,7 +66,7 @@ body.reduce-motion .torch-bar i{animation:none!important}
    row. Each row is only as tall as its content: empty rows collapse to
    nothing, so during an enemy turn the dock is one compact status line
    and the painted stage foreground shows where the tall reserved box
-   used to sit. The ground line does NOT follow the dock: JS anchors the
+   used to sit. In combat the ground line does NOT follow the dock: JS anchors the
    staging band to --dock-ref (the player-turn dock height) regardless of
    the dock's current height, so the floor never jumps between turns. */
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;
@@ -195,21 +200,18 @@ body.reduce-motion .torch-bar i{animation:none!important}
  #minimap .map-wrap{margin:4px 0 16px!important}
  .map-legend{font-size:calc(11px*var(--ts,1));gap:3px 10px;margin-top:6px;padding-top:6px}
 }
-/* portrait phones: top bar wraps to two rows; dock stays one reserved block */
+/* portrait phones: compact utilities; gameplay controls and loot share the second row */
 @media (orientation:portrait){
- /* portrait toolbar: objective row, then buttons flush left (aligned
-    with the title) and resources flush right on one row; combat turn
-    chips get their own centred row below. No auto margins here —
-    space-between does the spreading, so nothing floats off-edge. */
- #topbar{flex-wrap:wrap;gap:5px 8px;padding:6px 9px;justify-content:space-between}
- .hud-obj{order:1;flex:1 1 58%;max-width:none}
+ #topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:6px 9px}
+ .hud-obj{grid-column:1;grid-row:1;max-width:none}
  .hud-obj .obj-title{font-size:calc(13.5px*var(--ts,1))}
  .hud-obj .obj-sub{font-size:calc(12.5px*var(--ts,1))}
  .torch-line .torch-bar{width:84px}
- .hud-btns{order:2;margin-left:0}
+ .hud-menu{grid-column:2;grid-row:1;justify-self:end}
+ .hud-btns{grid-column:1;grid-row:2;margin-left:0}
  .hud-btns button{padding:6px 9px;min-height:44px;min-width:44px;font-size:calc(11.5px*var(--ts,1))}
- #loot-tray{order:3;margin-left:0}
- .turn-chips{order:4;flex:1 1 100%;justify-content:center;margin:0}
+ #loot-tray{grid-column:2;grid-row:2;margin-left:0;justify-self:end}
+ .turn-chips{grid-column:1/-1;grid-row:3;justify-content:center;margin:0}
  .chip{width:29px;height:29px}
  .loot-chip{font-size:calc(11.5px*var(--ts,1));padding:2px 6px}
  .loot-extra{display:none}

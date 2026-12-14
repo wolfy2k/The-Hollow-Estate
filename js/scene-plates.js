@@ -10,6 +10,9 @@ let _pm=null;
 function plateMetrics(){ if(_pm&&_pm.nm===L.name)return _pm; // memoised per Text-size/layout, no per-frame allocation
  const ts=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3),fs=clamp(L.name*.86,10,15*ts),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.78,10,13.5*ts);
  return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.4)}; }
+/* Portrait combat plates share a full-size name row even when a long name needs smaller type. */
+function combatPlateHeight(side){ const pm=plateMetrics();
+ return 14+L.name+pm.hpH+(side==='hero'?3+pm.stH:0)+pm.chipH; }
 /* Slim bars with the numbers inside them — the whole plate stays compact
    enough to live above the sprite's head. Returns the height used.
    o.pred = {lo,hi}: predicted damage drawn on the bar (solid = minimum,
@@ -135,7 +138,9 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  if(tw>w-12){ns=Math.max(10,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
  const barsH=o.unit.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
  const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
- const hgt=4+ns+3+barsH+chipsH+4, bottom=o.headY-13;
+ const nameH=o.reserve&&PORTRAIT?L.name:ns;
+ const hgt=o.reserve&&PORTRAIT?combatPlateHeight(o.unit.side):4+nameH+3+barsH+chipsH+4;
+ const bottom=o.headY-(o.reserve&&compactCombatRanks()?8:13);
  const top=Math.max(L.stageTop+3,bottom-hgt); // never slide under the top bar
  // a plate never leaves the screen, even for an edge-rank figure
  const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0);
@@ -153,8 +158,8 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
   ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,4.5);ctx.stroke(); }
  ctx.textAlign='center';ctx.fillStyle=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
  ctx.fillText(o.label,px,top+4+ns*.92);
- drawBars(ctx,o.unit,px,top+4+ns+3,w-10,o);
- if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+ns+3+barsH+3,CH=pm.chipH;
+ drawBars(ctx,o.unit,px,top+4+nameH+3,w-10,o);
+ if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+nameH+3+barsH+3,CH=pm.chipH;
   // expand intent chip with concise 1-word label when plate width permits
   ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
   // intent chip: glyph + word + target ranks ("● Bleed ›1–2"), shortened step by step when space is tight

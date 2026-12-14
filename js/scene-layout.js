@@ -72,7 +72,9 @@ function setLayout(w,h){
  const dock=dk?dk.offsetHeight:(portrait?160:short?122:150);
  // called every frame: bail out when nothing changed, so we never write
  // CSS vars or force layout mid-frame (a flicker/jank source on phones)
- const key=w+'x'+h+'|'+top+'|'+dock+'|'+(document.body.classList.contains('maximized')?1:0)+'|'+((G&&G.settings&&G.settings.text)||1);
+ const combat=!!(EXP&&EXP.combat);
+ const key=w+'x'+h+'|'+top+'|'+dock+'|'+combat+'|'+document.body.classList.contains('maximized')
+  +'|'+((G&&G.settings&&G.settings.text)||1);
  if(key===_layoutKey)return; _layoutKey=key;
  const wasPortrait=PORTRAIT,oldW=VW;
  VW=w;VH=h;PORTRAIT=portrait;SHORT=short;
@@ -80,7 +82,7 @@ function setLayout(w,h){
  const shell=$('.game-shell');
  if(shell){shell.style.setProperty('--top-h',L.top+'px');
   shell.style.setProperty('--dock-h',L.dock+'px');}
- /* The staging band anchors to the REFERENCE dock (--dock-ref: the
+ /* Combat staging anchors to the REFERENCE dock (--dock-ref: the
     player-turn dock height for this orientation, plus the safe-area
     padding the live dock carries), never to the dock's live height.
     The dock itself is content-sized — one compact status row on enemy
@@ -93,6 +95,8 @@ function setLayout(w,h){
   const text=(G&&G.settings&&G.settings.text)||1;
   const pad=parseFloat(getComputedStyle(dk).paddingBottom)||0;
   if(ref>0)dockRef=ref+scaled*(text-1)+pad; }
+ // Portrait exploration has no skill grid: give its unused reservation back to the two scene rows.
+ if(portrait&&!combat)dockRef=dock;
  L.dockRef=dockRef;
  L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
  layoutStage(w);
@@ -101,9 +105,10 @@ function setLayout(w,h){
 /* Ground baselines, spacing, sprite height and label scale. */
 function layoutStage(w){
  const staging=L.stageBot-L.stageTop;
+ L.spacing=PORTRAIT?clamp((w-112)/3.55,64,118):clamp((w-180)/8,62,160);
+ L.name=clamp(L.spacing*.155,11.5,14.5)*clamp((G&&G.settings&&G.settings.text)||1,.9,1.3);
  if(!PORTRAIT){
   FLOOR=EFLOOR=L.stageBot-35;
-  L.spacing=clamp((w-180)/8,62,160);
   L.gap=L.spacing*2; // a clear no-man's-land between the lines (was 1.55)
   L.sprite=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
  }else{
@@ -114,11 +119,11 @@ function layoutStage(w){
   L.efloor=L.stageTop+Math.max(staging*.385,(staging-44)*.455);
   // narrow enough that all four sprites AND their plates fit the width
   // with margin (412px phone: spacing ~84, edge plates end ~40px inside)
-  L.spacing=clamp((w-112)/3.55,64,118);
   L.gap=FLOOR-EFLOOR;
   // Short portrait stages must shrink figures rather than stack both sides' plates over one another.
-  const plateRoom=92+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1);
+  const plateRoom=124+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1);
   L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
+  if(EXP&&EXP.combat)layoutPortraitCombat(staging);
   const sh=$('.game-shell');
   if(sh){ const bTop=EFLOOR+28,bBot=Math.max(bTop+12,FLOOR-L.sprite-68);
    sh.style.setProperty('--banner-y',Math.round((bTop+bBot)/2)+'px'); }
@@ -126,8 +131,21 @@ function layoutStage(w){
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;
  L.objFloor=PORTRAIT?EFLOOR+38:FLOOR;
- L.name=clamp(L.spacing*.155,11.5,14.5)*clamp((G&&G.settings&&G.settings.text)||1,.9,1.3);
 }
+/* Budget both complete rows: plate + head clearance + figure + rank badge, then an empty central gap. */
+function layoutPortraitCombat(staging){
+ const headGap=compactCombatRanks()?8:13;
+ const heroHead=combatPlateHeight('hero')+headGap,enemyHead=combatPlateHeight('enemy')+headGap;
+ const gap=clamp(staging*.065,32,48),badge=compactCombatRanks()?10:38,bottom=compactCombatRanks()?14:42;
+ const room=(staging-3-bottom-heroHead-enemyHead-badge-gap)/2;
+ FLOOR=L.stageBot-bottom;
+ EFLOOR=L.efloor=L.stageTop+3+enemyHead+Math.max(24,room);
+ L.sprite=clamp(Math.min(room,L.spacing*2.12),24,240);
+ L.gap=FLOOR-EFLOOR;
+}
+/* On very short stages badges sit beside the feet, not in two extra strips beneath them. */
+function compactCombatRanks(){ return PORTRAIT&&!!(EXP&&EXP.combat)&&L.stageBot-L.stageTop<400; }
+function combatBadgeY(u){ return compactCombatRanks()?u.homeY-4:Math.min(L.stageBot-11,u.homeY+24); }
 /* Keep camera centred across orientation or initial resize. */
 function layoutCamera(w,wasPortrait,oldW){
  const sc=scene();
@@ -191,6 +209,7 @@ function UH(u){ const base=L.sprite*(u.key==='steward'?1.36:u.big?1.16:u.small?.
  // plate sits clear of the body instead of stacking down over head and torso
  const refY=u.homeY!=null?u.homeY:(u.y!=null?u.y:FLOOR);
  let cap=refY-L.stageTop-(u.side==='hero'?82:72);
+ if(PORTRAIT&&EXP&&EXP.combat)cap=refY-L.stageTop-combatPlateHeight(u.side)-(compactCombatRanks()?11:16);
  // enemies: keep the drawn width (height x aspect) under maxW sprite-heights (data-enemies.js, default .7), so wide art is shrunk
  const en=u.side==='enemy'?ENEMIES[u.key]:null,iw=en?IMG[u.img]:null;
  if(en&&iw&&iw.naturalWidth)cap=Math.min(cap,(en.maxW||.7)*L.sprite*(u.scale||1)*iw.naturalHeight/iw.naturalWidth);
@@ -201,7 +220,7 @@ function UH(u){ const base=L.sprite*(u.key==='steward'?1.36:u.big?1.16:u.small?.
  /* the floor is low on purpose: in very short landscape (browser chrome
     present) the sprite must shrink to the headroom cap, not overflow
     upward and push its plate under the toolbar */
- return Math.max(44,Math.min(base,cap)); }
+ return Math.max(PORTRAIT&&EXP&&EXP.combat?24:44,Math.min(base,cap)); }
 function fy(u,off=30){
  /* short landscape has no headroom above the plates, so floaters live
     over the torso — clear of the plate row — instead of being clamped

@@ -39,8 +39,22 @@ function unitInfo(u){ const st=unitStats(u);
   ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
   <span class="pv-line">HP <b>${Math.max(0,Math.round(u.hp))}/${u.maxHp}</b>${u.side==='hero'?' · Stress <b>'+Math.round(u.hero.stress)+'/200</b>':''} · DMG ${Math.round(st.dmg[0])}–${Math.round(st.dmg[1])} · Dodge ${st.dodge} · PROT ${st.prot}%</span>
   <button class="ghost" data-act="setPreview" data-a1="">Close</button>`); }
-function combatProv(kind){ const C=EXP.combat,u=activeUnit();
- if(!u||u.side!=='hero'||C.provUsed||EXP.prov[kind]<=0||C.phase!=='player')return;
+function showCombatItems(){ const C=EXP&&EXP.combat,u=C&&activeUnit();
+ if(!u||u.side!=='hero'||C.phase!=='player')return;
+ SFX.click();
+ modal(`<h2>Combat Items</h2><p>For ${esc(u.name)} · Free, once per turn.</p><div class="combat-items">
+  ${combatProvBtn(C,'bandage','Bandage','Stop bleeding and heal a little')}
+  ${combatProvBtn(C,'antivenom','Antivenom','Cure blight and heal a little')}
+  ${combatProvBtn(C,'food','Food','Heal and steady nerves')}
+  ${combatProvBtn(C,'oil','Lantern oil','Restore '+TUNE.torch.oilGain+' torchlight')}
+  <button class="ghost" data-act="closeModal">Back to combat</button></div>`);
+ const b=$('.combat-items button:not(:disabled)'); if(b)b.focus({preventScroll:true}); }
+function useCombatItem(kind){
+ if(!['bandage','antivenom','food','oil'].includes(kind))return;
+ closeModal(); combatProv(kind);
+ const b=$('#action-bar [data-act="showCombatItems"]'); if(b)b.focus({preventScroll:true}); }
+function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
+ if(!u||u.side!=='hero'||C.provUsed||!(EXP.prov[kind]>0)||C.phase!=='player')return;
  if(isExterior()&&(kind==='oil'||kind==='food'))return; // camp-only on the road
  EXP.prov[kind]--; C.provUsed=true;
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
@@ -104,4 +118,4 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({combatProv, fleeCombat, moveActive, passTurn, selectSkill});
+registerFns({combatProv, fleeCombat, moveActive, passTurn, selectSkill, showCombatItems, useCombatItem});

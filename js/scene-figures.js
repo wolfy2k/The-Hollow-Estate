@@ -203,7 +203,8 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
  // position: it never covers the body, and it stays put — fading back —
  // while the combatant lunges, instead of travelling as an overlay.
  const plateX=u.homeX!=null?u.homeX:u.x;
- const plateHeadY=(u.homeY!=null?u.homeY:u.y)-(u.side==='enemy'?Math.max(h,L.sprite*.9):h);
+ const plateHeadY=(u.homeY!=null?u.homeY:u.y)
+  -(u.side==='enemy'?Math.max(h,L.sprite*.9):PORTRAIT?L.sprite:h);
  const distHome=Math.hypot(u.x-plateX,u.y-(u.homeY!=null?u.homeY:u.y));
  const plateTarget=clamp(alpha*(dim?.72:1),0,1)*(u.lunging?.15:1)*clamp(1.2-distHome/300,0,1);
  u.plateA=u.plateA==null?plateTarget:u.plateA+(plateTarget-u.plateA)*Math.min(1,dt*9);

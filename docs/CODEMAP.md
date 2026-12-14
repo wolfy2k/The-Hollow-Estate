@@ -57,9 +57,9 @@ Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 Data/consts: CLASS_ICON:58
 Functions: popRes:9 toast:11 needText:18 portraitHTML:20 roleLine:23 topbar:29 applyMute:39 toggleMute:43 bars:44 heroTags:49 levelPips:57 conditionOf:59 heroCard:67
 
-## js/ui-modal.js · 137 lines
+## js/ui-modal.js · 145 lines
 Modals, settings, tutorial guide card, help.
-Functions: modal:10 closeModal:29 confirmModal:33 narratorModal:38 showSettings:41 setSetting:64 setTutSetting:65 setMutedSetting:68 tut:73 guide:84 guidePump:87 hideGuide:91 guideReset:93 showHelp:94 maybeAskMotion:124 answerMotion:132
+Functions: modal:10 closeModal:29 confirmModal:33 narratorModal:38 showExpeditionMenu:41 showSettings:49 setSetting:72 setTutSetting:73 setMutedSetting:76 tut:81 guide:92 guidePump:95 hideGuide:99 guideReset:101 showHelp:102 maybeAskMotion:132 answerMotion:140
 
 ## js/hub.js · 143 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
@@ -78,19 +78,19 @@ Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 hubRelief:27 rel
 Expedition preparation screen: objective, party of four, provisions.
 Functions: lastPartyValid:7 gotoEmbark:10 destOf:20 curDest:21 destinations:23 destMissions:25 selectDest:28 embarkProv:35 pickDest:36 embarkTo:38 destInfo:40 destCardHTML:49 destRumourHTML:55 destGridHTML:59 questGridHTML:61 roadStepHTML:70 pathBest:74 startCampChoice:76 pickStart:77 stepStart:78 startPickerHTML:80 embarkAgain:92 suggestedProv:93 applySuggestedProv:98 provWarnings:102 provCost:113 rankFit:115 renderEmbark:118(51) toggleParty:169 moveParty:173 adjProv:175
 
-## js/scene-layout.js · 213 lines
+## js/scene-layout.js · 232 lines
 Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 Data/consts: VW:17 RANK_SCALE:20 PARALLAX:44
-Functions: transitOff:49 roomPan:57 setLayout:64 layoutStage:102 layoutCamera:132 heroPos:148 enemyPos:151 partyPos:154 objectX:159 enemyXs:169 UH:189 fy:205 cy:211 objTopY:212
+Functions: transitOff:49 roomPan:57 setLayout:64(42) layoutStage:106 layoutPortraitCombat:136 compactCombatRanks:147 combatBadgeY:148 layoutCamera:150 heroPos:166 enemyPos:169 partyPos:172 objectX:177 enemyXs:187 UH:207 fy:224 cy:230 objTopY:231
 
 ## js/scene-fx.js · 155 lines
 Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 Data/consts: IMG:28
 Functions: settings:18 reducedMotion:25 applySettings:26 scene:36 gsleep:55 tween:59 burst:63 motes:67 plateUnitAt:72 dockQuiet:77 floater:78 shake:111 flash:118 vignette:120 srSay:125 showBanner:127 narrate:133 hint:139 syncMid:145
 
-## js/scene-hud.js · 392 lines
+## js/scene-hud.js · 391 lines
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-Functions: renderExpedition:7(51) toggleMuteScene:58 toggleMap:59 retreatClick:60 confirmRetreat:65 cancelRetreat:66 updateHUD:67(56) sceneLabel:123 curioOdds:130 renderActionBar:135(62) combatProvBtn:197 pips:200 skillCardMeta:207 skillDisabledReason:228 renderSkillBar:232 fxText:268 setPreview:284 targetPreview:286 previewTarget:296 renderPreview:298(45) cancelTargeting:343 renderMinimap:345(48)
+Functions: renderExpedition:7(53) toggleMuteScene:60 toggleMap:61 retreatClick:62 confirmRetreat:67 cancelRetreat:68 updateHUD:69(56) sceneLabel:125 curioOdds:132 renderActionBar:137(58) combatProvBtn:195 pips:199 skillCardMeta:206 skillDisabledReason:227 renderSkillBar:231 fxText:267 setPreview:283 targetPreview:285 previewTarget:295 renderPreview:297(45) cancelTargeting:342 renderMinimap:344(48)
 
 ## js/scene-render.js · 243 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
@@ -121,15 +121,15 @@ Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death disso
 Data/consts: FIGCACHE:141
 Functions: silhouette:8 brightSprite:18 drawSprite:25 spriteGround:65 spriteBody:81 drawDeath:105 bakeRim:119 figureSprite:142(41)
 
-## js/scene-figures.js · 233 lines
+## js/scene-figures.js · 234 lines
 Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 Data/consts: IDLE_POSE:34
 Functions: unitDrawPos:6 idlePulse:42 idlePose:45 drawUnit:77(48) unitSmoothState:125 unitPoseSway:147 unitDrawFigure:163 unitQueuePlate:201
 
-## js/scene-plates.js · 186 lines
+## js/scene-plates.js · 191 lines
 Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
-Data/consts: INTENT_GLYPH:94
-Functions: plateMetrics:10 drawBars:18(48) drawStressBar:66 intentCached:101 statusChips:109 drawPlate:132(55)
+Data/consts: INTENT_GLYPH:97
+Functions: plateMetrics:10 combatPlateHeight:14 drawBars:21(48) drawStressBar:69 intentCached:104 statusChips:112 drawPlate:135(57)
 
 ## js/scene-doors.js · 316 lines
 Canvas doors: doorway layout, frame, leaves, weathering and plaque.
@@ -189,9 +189,9 @@ Turn-based rank combat: initiative, skills, status effects, stress, death, victo
 Data/consts: BACKNESS:72
 Functions: rankOf:8 allUnits:10 unitByUid:11 activeUnit:12 curSkill:13 usableSkills:15 nextSkillOf:18 rankSpan:23 intentOf:26 intentBase:29 skillsOf:45 unitStats:46 makeEnemyUnit:58 makeHeroUnit:67 backOf:74 extComposition:75 enemyComposition:81 layoutCombat:92 enterRoomCombat:97(49) clog:146 validTargets:154
 
-## js/combat-actions.js · 108 lines
+## js/combat-actions.js · 122 lines
 Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-Functions: selectSkill:6 unitInfo:24 combatProv:42 moveActive:55 passTurn:62 roadFleeCost:69 fleeTip:73 fleeCombat:77
+Functions: selectSkill:6 unitInfo:24 showCombatItems:42 useCombatItem:52 combatProv:56 moveActive:69 passTurn:76 roadFleeCost:83 fleeTip:87 fleeCombat:91
 
 ## js/combat-effects.js · 138 lines
 Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
@@ -206,9 +206,9 @@ Boot: clear stale view state and render the title screen. Must load last.
 
 ## css/base.css · 338 lines
 
-## css/expedition.css · 385 lines
+## css/expedition.css · 387 lines
 
-## css/refinements.css · 148 lines
+## css/refinements.css · 138 lines
 Sections: Phase 4: reasons, checklist, toast, spend feedback:3 · Phase 5/6: mobile + accessibility, action bar, guide card:30
 
-Total JS: 8512 lines in 46 files.
+Total JS: 8558 lines in 46 files.

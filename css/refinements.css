@@ -69,16 +69,14 @@ body.reduce-motion .res .pop{animation:none}
 #narrator .n-text,#narrator .n-hint{position:absolute;left:6px;right:6px;bottom:0;min-height:100%;display:flex;align-items:center;justify-content:center;
  white-space:normal;text-overflow:clip;-webkit-line-clamp:unset;-webkit-box-orient:unset;max-width:none;max-height:min(132px,24dvh);overflow-y:auto;scrollbar-width:thin;padding:2px 10px;line-height:1.18}
 #narrator .n-text{background:rgba(6,8,11,.55);border-radius:6px}
-/* combat action bar: movement/turn group | provisions as icon + count */
+/* Combat actions stay in one row; named provisions live in the Items dialog. */
 .ab-group{display:flex;gap:6px;align-items:stretch;flex:1 1 auto;min-width:0}
-.ab-prov{flex:0 1 auto}
-.ab-div{flex:none;width:1px;align-self:stretch;margin:4px 6px;background:var(--line-strong)}
 #action-bar button.flee{border-color:#e07a2e;color:#ffd9b0}
 #action-bar button.flee:hover:not(:disabled){border-color:#ff9a4a;box-shadow:0 0 12px rgba(224,122,46,.45)}
-#action-bar .prov-ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;padding:5px 8px;border-color:var(--line)}
-#action-bar .prov-ic svg{width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#action-bar .prov-ic .cnt{font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#fff;letter-spacing:0}
-#action-bar .prov-ic:disabled svg{stroke:var(--dim)}
+.combat-items{display:grid;gap:10px;margin-top:16px}
+.combat-items button{display:flex;flex-direction:column;gap:4px;min-height:44px;text-align:left;white-space:normal}
+.combat-items button .small{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0}
+.combat-items button:disabled{opacity:.7}
 @media (orientation:portrait){
  /* skill bar: scroll-snap cards wide enough for full skill names; 74px bar so reference dock is 36+50+74 */
  .game-shell{--dock-ref:160px}
@@ -92,17 +90,10 @@ body.reduce-motion .res .pop{animation:none}
  .skill-card .sk-pips{font-size:calc(10.5px*var(--ts,1));letter-spacing:.04em;margin-top:2px}
  #action-bar .ab-group{gap:4px}
  #action-bar .ab-group button{flex:1 1 0;min-height:44px;font-size:calc(12px*var(--ts,1))}
- #action-bar .ab-prov button{flex:1 1 0;min-width:44px}
 }
 @media (orientation:portrait) and (max-width:520px){
- /* two rows (movement, then provisions) with a hairline between; --dock-ref matches 36+90+74=200px so hero rank badges stay above #dock */
- .game-shell{--dock-ref:200px}
  .skill-card .sk-key{display:none}
  .skill-card .sk-name{padding-right:0}
- #action-bar:has(.ab-group){flex-wrap:wrap;align-content:center;gap:0}
- #action-bar .ab-group{flex:1 1 100%}
- .ab-div{flex:1 1 100%;width:auto;height:1px;margin:0 6px}
- #midstrip:has(#action-bar.on .ab-group){height:90px}
 }
 @media (pointer:coarse){ .skill-card .sk-key{display:none}.skill-card .sk-name{padding-right:0} }
 /* Phone skills keep three readable lines, including enlarged text, and at least 44px touch targets.
@@ -118,21 +109,20 @@ body.reduce-motion .res .pop{animation:none}
  .skill-card .sk-pips{flex:none;margin-top:1px;margin-left:0;line-height:1.15}
  body.maximized #skill-bar:has(.turn-status){height:48px}
 }
-@media (orientation:portrait) and (max-width:520px){
- .game-shell,body.maximized .game-shell{--dock-ref:258px}
- body.maximized #midstrip:has(#action-bar.on .ab-group){height:90px}
-}
-/* Short phones prioritize combatants. Loot and the map return after combat; Flee remains in the dock.
+/* Portrait fights prioritize combatants. Loot and the map return after combat; Flee remains in the dock.
    Turn-status already carries the latest narration, so a second narrator row is unnecessary here. */
-@media (orientation:portrait) and (max-width:520px) and (max-height:740px){
- .game-shell.in-combat,body.maximized .game-shell.in-combat{--dock-ref:222px}
+@media (orientation:portrait){
+ .game-shell.in-combat,body.maximized .game-shell.in-combat{--dock-ref:125px}
+ .in-combat #midstrip:has(>.on),body.maximized .in-combat #midstrip:has(>.on){height:50px}
  .in-combat #topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 4px;
   padding-top:max(2px,env(safe-area-inset-top,0px));padding-bottom:2px}
  .in-combat .hud-obj{grid-column:1;grid-row:1}
- .in-combat .hud-btns{grid-column:2;grid-row:1;gap:4px}
- .in-combat .hud-btns button{min-width:40px;padding-left:6px;padding-right:6px}
+ .in-combat .hud-btns{display:none}
  .in-combat .turn-chips{grid-column:1/-1;grid-row:2;margin:0 auto}
  .in-combat #loot-tray,.in-combat #btn-retreat,.in-combat [data-act="toggleMap"],.in-combat #narrator{display:none}
+}
+@media (orientation:portrait) and (max-width:600px){
+ .game-shell.in-combat,body.maximized .game-shell.in-combat{--dock-ref:183px}
 }
 /* portrait fight: the round is in the title; the objective line and its bar step aside for the stage */
 @media (orientation:portrait){ .game-shell.in-combat .hud-obj .obj-sub,.game-shell.in-combat .obj-prog{display:none} }

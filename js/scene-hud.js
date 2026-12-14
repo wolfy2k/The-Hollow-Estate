@@ -17,11 +17,13 @@ function renderExpedition(){ const s=scene(); s.ended=false;
    <div class="turn-chips" id="turn-chips"></div>
    <div id="loot-tray"></div>
    <div class="hud-btns">
-    <button id="btn-help" data-act="showHelp" title="How to play" aria-label="How to play">?</button>
+    <button id="btn-help" class="hud-utility" data-act="showHelp" title="How to play" aria-label="How to play">?</button>
     <button id="btn-map" data-act="toggleMap" title="Map (M)" aria-label="Map (M)" aria-pressed="false">Map</button>
-    <button id="btn-mute" data-act="toggleMuteScene" title="Sound on/off" aria-label="Mute sound" aria-pressed="${muted}">${muted?'♪̸':'♪'}</button>
-    ${fsBtn('',false)}
+    <button id="btn-mute" class="hud-utility" data-act="toggleMuteScene" title="Sound on/off"
+     aria-label="Mute sound" aria-pressed="${muted}">${muted?'♪̸':'♪'}</button>
+    ${fsBtn('hud-utility',false)}
     <button id="btn-retreat" data-act="retreatClick">Retreat</button></div>
+   <button id="btn-menu" class="hud-menu" data-act="showExpeditionMenu" aria-haspopup="dialog">Menu</button>
   </div>
   <div id="banner"></div>
   <div id="guide" class="guide" role="status" hidden></div>
@@ -137,17 +139,13 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  if(s.ended){bar.innerHTML='';return;}
  if(C){ const u=activeUnit();
   if(C.phase==='player'&&u&&u.side==='hero'){
-   /* two groups with a hairline between: movement/turn, then provisions as the
-      embark icon + a count (aria-label carries the name); Flee closes its group */
-   const pv=(k,lbl,tip)=>combatProvBtn(C,k,lbl,tip);
    const backBtn=`<button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)" ${rankOf(u)>=C.heroes.length-1?'disabled':''}>${PORTRAIT?'Back ▶':'◀ Back'}</button>`;
    const fwdBtn=`<button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)" ${rankOf(u)===0?'disabled':''}>${PORTRAIT?'◀ Fwd':'Fwd ▶'}</button>`;
    bar.innerHTML=`<div class="ab-group ab-move">
     ${PORTRAIT?fwdBtn+backBtn:backBtn+fwdBtn}
     <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
-    <button class="flee" data-act="fleeCombat" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button></div>
-   <span class="ab-div" role="separator"></span>
-   <div class="ab-group ab-prov">${pv('bandage','Bandage','Stop bleeding, heal a little')}${pv('antivenom','Antivenom','Cure blight, heal a little')}${pv('food','Eat food','Eat: heal and steady nerves')}${pv('oil','Burn oil','Burn oil: +25 torchlight')}</div>`;
+    <button class="flee" data-act="fleeCombat" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button>
+    <button data-act="showCombatItems" aria-haspopup="dialog" title="Combat items — free, once per turn">Items</button></div>`;
   } else bar.innerHTML='';
   syncMid(); return; }
  if(s.busy){bar.innerHTML='';syncMid();return;} // walking/animating: no stale room actions linger
@@ -193,10 +191,11 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   }
  }
  bar.innerHTML=h; syncMid(); }
-/** Combat provision button: embark icon + count; a disabled one says why in its title and accessible name. */
+/** Combat items show their name, count and effect, or the reason they cannot be used. */
 function combatProvBtn(C,k,lbl,tip){ const n=EXP.prov[k],camp=isExterior()&&(k==='oil'||k==='food');
  const why=camp?'camps only on the road':n<=0?'none left':C.provUsed?'one provision per turn, already used':'';
- return `<button class="prov-ic" data-act="combatProv" data-a1="${k}" title="${why?why[0].toUpperCase()+why.slice(1):tip+' (free, once per turn)'}" aria-label="${lbl}, ${n} left${why?' — '+why:''}" ${n<=0||C.provUsed||camp?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg><span class="cnt">${n}</span></button>`; }
+ return `<button data-act="useCombatItem" data-a1="${k}" ${why?'disabled':''}>
+  <span>${lbl} · ${n} left</span><span class="small">${why||tip}</span></button>`; }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
  for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;
   const on=ranks.includes(i),cur=i===activeRank;
