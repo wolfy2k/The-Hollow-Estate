@@ -52,6 +52,7 @@ function showSupplies(){ if(!EXP||EXP.combat)return; SFX.click();
   <button class="ghost" data-act="closeModal">Close</button></div>`);
  const b=$('.combat-items button:not(:disabled)'); if(b)b.focus({preventScroll:true}); }
 function useSupply(kind){ closeModal();
- if(kind==='oil')useOil(); else if(kind==='food')eatFood(); else if(kind==='flare')useFlare(); }
+ if(kind==='oil')useOil(); else if(kind==='food')eatFood(); else if(kind==='flare')confirmModal('Fire the Signal Flare? The carriage comes and the expedition ends here: you keep what you carry, '
+  +'but you lose the camp bonus for the road walked since the last camp.',useFlare); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({showSupplies, useSupply});

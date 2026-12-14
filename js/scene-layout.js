@@ -60,7 +60,7 @@ function roomPan(s){ const tr=s.transit;
  return tr.p<.5?tr.cam0*PARALLAX.far+tr.dir*travelled*PARALLAX.wall
                :(tr.cam0+tr.dir*tr.dist)*PARALLAX.far
                 -tr.dir*(tr.dist-travelled)*PARALLAX.wall; }
-let _layoutKey='';
+let _layoutKey='',_layoutWH='';
 function setLayout(w,h){
  // transient zero/huge sizes during a fullscreen or rotate transition
  // must never collapse the staging: keep the last good layout until a
@@ -74,7 +74,10 @@ function setLayout(w,h){
  // CSS vars or force layout mid-frame (a flicker/jank source on phones)
  const combat=!!(EXP&&EXP.combat);
  const key=w+'x'+h+'|'+top+'|'+dock+'|'+combat+'|'+((G&&G.settings&&G.settings.text)||1);
- if(key===_layoutKey)return; _layoutKey=key;
+ if(key===_layoutKey)return;
+ // a window resize or rotation never re-stages mid-animation: it waits for the next turn (text size and dock changes do apply)
+ if(_layoutKey&&EXP&&EXP.combat&&EXP.combat.phase==='anim'&&_layoutWH!==w+'x'+h)return;
+ _layoutKey=key; _layoutWH=w+'x'+h;
  const wasPortrait=PORTRAIT,oldW=VW;
  VW=w;VH=h;PORTRAIT=portrait;SHORT=short;
  L.top=top; L.dock=dock;
@@ -126,8 +129,11 @@ function layoutStage(w){
   L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
   if(EXP&&EXP.combat)layoutPortraitCombat(staging);
   const sh=$('.game-shell');
-  if(sh){ const bTop=EFLOOR+28,bBot=Math.max(bTop+12,FLOOR-L.sprite-68);
-   sh.style.setProperty('--banner-y',Math.round((bTop+bBot)/2)+'px'); }
+  if(sh){ // the band: below the signpost/enemy feet, above the party plates (their top is the hard limit, never covered)
+   const bTop=EFLOOR+28,plateTop=FLOOR-L.sprite-84,zone=plateTop-bTop;
+   const bh=clamp(Math.round(zone+16),48,72); // up to 16px of foot/shadow zone may sit under the panel's top edge
+   sh.style.setProperty('--banner-y',Math.round(plateTop-2-bh/2)+'px');
+   sh.style.setProperty('--banner-h',bh+'px'); sh.style.setProperty('--banner-lines',bh>=60?'2':'1'); }
  }
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;

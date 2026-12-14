@@ -5,9 +5,6 @@
 'use strict';
 function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  exploreProps(ctx,t,dt,s);
- if(s.walking!==0&&fxRandom()<.5*dt*60){ const pp=partyPos(FRI(0,3));
-  s.particles.push({x:pp.x+FR(-16,16),y:pp.y-2,vx:FR(-24,24)-s.facing*26,vy:FR(-34,-12),
-   life:FR(.35,.7),max:.7,col:'215,230,245',size:FR(2,4.4),grav:60}); }
  const heroes=partyHeroes();
  // stat plates belong to standing still: while the party walks they fade
  // out entirely, so no name/bar overlay travels with the characters
@@ -67,8 +64,8 @@ function exploreProps(ctx,t,dt,s){
   }else{
    const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1),!PORTRAIT&&s.partyOff>0?clamp(s.partyOff/70,0,1):0); // party at a curio: signpost recedes
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
+   drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
    drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
-   drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
   }
   return;
  }
@@ -98,6 +95,10 @@ function exploreProps(ctx,t,dt,s){
   drawDoors(ctx,t,EXP.room,s.doorOff,true);
   drawRoomObject(ctx,t,EXP.room,s.doorOff,true); }
 }
+/** A few small snow puffs kicked up where a hero's foot lands. */
+function footPuff(s,x,y){ for(let k=FRI(2,3);k>0;k--)
+ s.particles.push({x:x+FR(-9,9),y:y-2,vx:FR(-14,14)-s.facing*22,vy:FR(-26,-8),
+  life:FR(.3,.55),max:.55,col:'215,230,245',size:FR(1.6,3.2),grav:60}); }
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
  heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
@@ -117,6 +118,9 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
      the four never move in unison. Reduced motion: near-static. */
   const gait=s.walkPhase+ph*.2+i*1.93;
   const lift=.5-.5*Math.cos(gait*2); // 0 at footfall, 1 mid-stance
+  const stride=Math.floor(gait/Math.PI),an=s.heroAnim[h.id]; // a snow puff at each hero's own footfall, never for the fallen or an empty slot
+  if(walking&&!rmWalk&&an.stride!==undefined&&an.stride!==stride)footPuff(s,pos.x,pos.y);
+  an.stride=stride;
   const gaitLean=(PORTRAIT?.012:.032)*s.facing*(rmWalk?.3:1)
    +(rmWalk?0:Math.sin(gait)*.013+(1-lift)*.005*s.facing);
   /* standing: the same breathing/sway idle as combat (feet planted,
@@ -294,6 +298,8 @@ function fxFloaters(ctx,dt,s){
   ctx.save();ctx.translate(fx,fy2);ctx.scale(scale,scale);
   ctx.textAlign='center';
   ctx.globalAlpha=(p>.72?1-(p-.72)/.28:1)*(f.quiet?.78:1); // barks are quieter
+  if(f.size<22){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags and barks sit on a dark pill so they read over any art
+   ctx.fillStyle='rgba(8,10,16,.66)'; ctx.beginPath(); ctx.roundRect(-tw/2-7,-ph*.82,tw+14,ph,ph/2); ctx.fill(); }
   ctx.lineWidth=f.quiet?4:5;ctx.strokeStyle='rgba(0,0,0,.85)';
   ctx.strokeText(f.text,0,0);ctx.fillStyle=f.col;ctx.fillText(f.text,0,0);
   ctx.restore(); });

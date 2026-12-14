@@ -97,7 +97,7 @@ function sceneBlur(s,dt){
  // and standing in a room; it blurs only when there is something to decide
  // (combat, a curio choice, retreat/map/modal over the scene)
  const modalOpen=!!document.querySelector('#modal-root .modal-wrap');
- const blurTarget=(EXP.combat||s.curioChoice||s.retreatConfirm||s.mapOpen||s.lightOpen||modalOpen)?1:0;
+ const blurTarget=(EXP.combat||s.curioChoice||s.retreatConfirm||s.mapOpen||s.lightOpen||s.lootOpen||modalOpen)?1:0;
  s.bgBlur+=(blurTarget-s.bgBlur)*Math.min(1,dt*(reducedMotion()?10:3.4));
  if(Math.abs(blurTarget-s.bgBlur)<.003)s.bgBlur=blurTarget;
 }

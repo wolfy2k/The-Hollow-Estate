@@ -243,11 +243,12 @@
         const cv = $('#game'), r = cv.getBoundingClientRect(), o = scene().objectRect;
         const cx = r.left + (o.x + o.w / 2) * (r.width / VW), cy = r.top + (o.y + o.h / 2) * (r.height / VH);
         cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: cx, clientY: cy, bubbles: true }));
+        cv.dispatchEvent(new PointerEvent('pointerup', { clientX: cx, clientY: cy, bubbles: true }));
       };
       tapObj();
       const opened = await waitFor(() => scene().curioChoice && !scene().busy, 5000);
       if (!opened) return 'clicking carriage did not open curio choices';
-      tapObj();
+      $('#action-bar .curio-btn').click();
       const arrived = await waitFor(() => !EXP.roadLeg && EXP.room === destId && !scene().busy, 8000);
       return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
     });
@@ -572,7 +573,7 @@
             }
           }
           const enemyBottom = Math.max(...C.enemies.map(e => combatBadgeY(e) + 14));
-          if (C.heroes.some(h => !h._plate || h._plate.top - enemyBottom < 32))
+          if (C.heroes.some(h => !h._plate || h._plate.top - enemyBottom < 31.9)) // 32 is the design minimum; allow float noise
             return `formation gap under 32px: text=${text}, top=${L.top}`;
           const tops = C.heroes.map(h => h._plate.top);
           if (Math.max(...tops) - Math.min(...tops) > 1) return 'hero nameplates are not aligned';

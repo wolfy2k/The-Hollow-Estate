@@ -7,5 +7,16 @@
 /* Never boot into a black stage: fullscreen is view state only, never
    persisted, and a lingering fullscreen element is cleared on load. */
 if(fsElement())exitFs();
+muted=!!settings().muted; // the Sound choice survives the title screen (no save is loaded yet)
 render();
 maybeAskMotion();
+/* Back button / swipe: close the open modal or map/lantern panel first; only then ask before leaving the page. */
+try{ history.pushState({he:1},''); }catch(e){}
+function onBackButton(){
+ const s=UI.screen==='expedition'?scene():null;
+ try{ history.pushState({he:1},''); }catch(e){}
+ if($('#modal-root').innerHTML){ closeModal(); return; }
+ if(s&&(s.mapOpen||s.lightOpen||s.lootOpen)){ s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; updateHUD(); return; }
+ confirmModal('Leave the game? Progress is saved at every step; you can continue from the title screen.',
+  ()=>{ window.removeEventListener('popstate',onBackButton); history.go(-2); }); }
+window.addEventListener('popstate',onBackButton);

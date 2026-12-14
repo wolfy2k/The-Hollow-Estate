@@ -164,7 +164,7 @@ async function moveExteriorTo(nextId){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return;
- s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.hoverDoor=null;
+ s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  hint('Marching up the Ještěd road… tap to hurry');
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();

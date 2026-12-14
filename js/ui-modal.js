@@ -45,6 +45,7 @@ function showExpeditionMenu(){ SFX.click();
   <button class="primary" data-act="closeModal">Back to expedition</button>
   <button data-act="showHelp">How to play</button>
   <button data-act="showSettings">Settings</button>
+  <button data-act="toggleMuteScene" aria-pressed="${muted}">Sound: ${muted?'off':'on'}</button>
   ${fsBtn('',true)}
  </div>`); }
 function showSettings(){ SFX.click(); const st=settings();

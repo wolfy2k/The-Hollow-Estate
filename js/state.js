@@ -42,7 +42,7 @@ function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
   if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
   localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.',5000); } } }
 function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
- g.gold=+g.gold||0; g.crests=+g.crests||0; g.busts=+g.busts||0; g.week=Math.max(1,+g.week||1);
+ g.gold=Math.max(0,+g.gold||0); g.crests=Math.max(0,+g.crests||0); g.busts=Math.max(0,+g.busts||0); g.week=Math.max(1,+g.week||1);
  g.graveyard=Array.isArray(g.graveyard)?g.graveyard:[];
  g.trinkets=Array.isArray(g.trinkets)?g.trinkets.filter(id=>TRINKETS.some(t=>t.id===id)):[];
  g.upgrades=Object.assign({smith:0,guild:0,tavern:0,abbey:0,coach:0},g.upgrades||{});

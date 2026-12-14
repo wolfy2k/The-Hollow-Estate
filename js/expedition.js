@@ -50,7 +50,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
  const s=scene(); s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
- s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
+ s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.lootSeen=0;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  UI.screen='expedition'; save(); render();
  SFX.creak();
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);

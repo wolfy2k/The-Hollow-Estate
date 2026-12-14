@@ -89,6 +89,12 @@ function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*
   +` and ${T.fleeTorch} light`:'';
  return `Try to flee: ${pct}% chance · +${TUNE.combat.fleeStressOk} stress each${road}`
   +` · a failed try costs the turn and +${TUNE.combat.fleeStressFail} stress`; }
+/** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
+function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
+ if(!isExterior()){ fleeCombat(); return; }
+ const T=TUNE.exterior; SFX.click();
+ confirmModal(`Flee? ${Math.round(TUNE.combat.fleeChance*100)}% chance. On success you fall back to the last signpost and drop `
+  +`${Math.round(T.fleeGoldDrop*100)}% of carried gold and ${T.fleeTorch} light. A failed try costs the turn.`,fleeCombat); }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player')return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
@@ -123,4 +129,4 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({combatProv, fleeCombat, moveActive, passTurn, selectSkill, showCombatItems, useCombatItem});
+registerFns({askFlee, combatProv, fleeCombat, moveActive, passTurn, selectSkill, showCombatItems, useCombatItem});

@@ -4,6 +4,9 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- shell + HUD ---------- */
+/** Stroke icons for the bar (they take the button's colour). Map = a folded map; back = an arrow that doubles back. */
+const ICON_MAP='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></svg>';
+const ICON_HOME='<svg class="bi bi-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M0.5 20.5h23M1.5 12.5l3.5-3.5 3.5 3.5M2.5 12v8.5M7.5 12v8.5M9.5 10l4-5 4 5M10.5 9.5v11M16.5 9.5v11M16 8V5.5M18 13.5l3-3 3 3M19 13v7.5M23 13v7.5"/></svg>';
 function renderExpedition(){ const s=scene(); s.ended=false;
  $('#app').innerHTML=`<div class="game-shell">
   <canvas id="game" role="img" aria-label="The expedition scene"></canvas>
@@ -19,14 +22,14 @@ function renderExpedition(){ const s=scene(); s.ended=false;
     <button id="btn-light" class="torch-line" data-act="toggleLight" title="The lantern (L)" aria-haspopup="dialog" aria-pressed="false">
      <span class="lb-ghost"></span><span class="lb-fill"></span><span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>
      <span class="lb-lbl"><span class="tl-i" aria-hidden="true">🔥</span><span class="tl-w" id="hud-torch-label"></span></span></button>
-    <button id="btn-map" data-act="toggleMap" title="Map (M)" aria-label="Map (M)" aria-pressed="false">Map</button>
+    <button id="btn-map" class="ic-btn" data-act="toggleMap" title="Map (M)" aria-label="Map (M)" aria-pressed="false">${ICON_MAP}<span>Map</span></button>
     <button id="btn-mute" class="hud-utility" data-act="toggleMuteScene" title="Sound on/off"
-     aria-label="Mute sound" aria-pressed="${muted}">${muted?'♪̸':'♪'}</button>
+     aria-label="${muted?'Sound is off. Turn sound on':'Sound is on. Mute sound'}" aria-pressed="${muted}">${muted?'♪̸':'♪'}</button>
     ${fsBtn('hud-utility',false)}
-    <button id="btn-retreat" data-act="retreatClick">Retreat</button></div>
+    <button id="btn-retreat" data-act="retreatClick" aria-label="Retreat to the village">${ICON_HOME}<span>Retreat</span></button></div>
    <button id="btn-menu" class="hud-menu" data-act="showExpeditionMenu" aria-haspopup="dialog">Menu</button>
   </div>
-  <div id="banner"></div>
+  <div id="banner" data-act="dismissBanner"></div>
   <div id="guide" class="guide" role="status" hidden></div>
   <div id="dock">
    <div id="narrator" data-act="narratorHide"></div>
@@ -40,6 +43,8 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  const cv=$('#game');
  cv.addEventListener('pointerdown',()=>{ if($('#guide')&&!$('#guide').hidden)hideGuide(); }); // before the tap handler, so a tip it raises survives
  cv.addEventListener('pointerdown',onCanvasTap);
+ cv.addEventListener('pointerup',onCanvasRelease);
+ cv.addEventListener('pointercancel',()=>{ scene().press=null; });
  guideReset();
  cv.addEventListener('pointermove',onCanvasMove);
  cv.addEventListener('contextlost',e=>{e.preventDefault();});
@@ -65,7 +70,7 @@ function objectiveShort(){ const m=mission();
  if(m.objective==='gather')return `Relics ${EXP.relics}/${m.need}`;
  return 'Find the Steward'; }
 function toggleMuteScene(){ applyMute(!muted); }
-function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; if(s.mapOpen)s.lightOpen=false; SFX.click(); updateHUD(); }
+function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; if(s.mapOpen){ s.lightOpen=false; s.lootOpen=false; } SFX.click(); updateHUD(); }
 function retreatClick(){ const s=scene(); if(EXP.over)return;
  // mid-fight the way out is Flee (it costs stress and can fail); Retreat is for between rooms
  if(EXP.combat){ SFX.miss(); showBanner('NOT IN A FIGHT','Retreat is for between rooms — use Flee.',false,1600); return; }
@@ -95,12 +100,53 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
  obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':''); fill.style.width=pct+'%';
  prog.setAttribute('aria-label','Objective progress'); prog.setAttribute('aria-valuenow',String(Math.round(pct))); }
 /** Carried spoils: gold always (it is what a flight or retreat costs), the rarer finds only once there are some. */
-function hudLoot(){ const s=scene(),tray=$('#loot-tray'); if(!tray)return; const pop=s.lootPop?' pop':'';
- const chip=(n,ic,tip,cls='')=>`<span class="loot-chip${cls}${pop}" title="${tip}"><i class="lc-i" aria-hidden="true">${ic}</i>${n}</span>`;
- tray.innerHTML=chip(EXP.gold,'●','Gold carried',' gold')+(EXP.crests?chip(EXP.crests,'◆','Crests'):'')
-  +(EXP.busts?chip(EXP.busts,'♟','Busts'):'')+(EXP.relics?chip(EXP.relics,'✦','Relics'):'')
-  +EXP.loot.map(l=>`<span class="loot-chip loot-extra">✦ ${esc(l)}</span>`).join('');
+/** Spoils button: gold and the count of everything else. The button persists between updates, so the numbers can count up. */
+function hudLoot(){ const s=scene(),tray=$('#loot-tray'); if(!tray)return;
+ let btn=tray.querySelector('.loot-btn');
+ if(!btn){ tray.innerHTML=`<button class="loot-btn" data-act="toggleLoot" aria-haspopup="dialog" title="Spoils: gold, crests, busts, relics and named finds (I)">
+  <span class="loot-chip gold"><i class="lc-i" aria-hidden="true">●</i><span class="lv-g"></span></span><span class="lb-sep" aria-hidden="true"></span>
+  <span class="loot-n"><i aria-hidden="true">✦</i> <span class="lv-n"></span></span></button>`;
+  btn=/** @type {HTMLElement} */(tray.querySelector('.loot-btn')); }
+ const n=lootCount();
+ btn.setAttribute('aria-pressed',String(!!s.lootOpen));
+ btn.setAttribute('aria-label',`Spoils (I): ${EXP.gold} gold, ${n} items`);
+ countTo(/** @type {HTMLElement} */(btn.querySelector('.lv-g')),EXP.gold,fmtGold);
+ countTo(/** @type {HTMLElement} */(btn.querySelector('.lv-n')),n,String);
+ if(s.lootOpen)s.lootSeen=n;
  s.lootPop=false; }
+/** @type {Map<Element,number>} */ const COUNTERS=new Map();
+/** Show a number rolling up (or down) to its new value, one step at a time: 1 → 2 → 3 → 4 → 5. Slow enough to read, never long;
+ *  It is a readout, so it keeps its own pace whatever the game speed; Reduce motion just sets it. */
+function countTo(el,to,fmt){ if(!el)return;
+ if(el.dataset.t===String(to)&&COUNTERS.has(el))return; // already on its way there
+ const from=el.dataset.v===undefined?to:+el.dataset.v;
+ cancelAnimationFrame(COUNTERS.get(el)||0); COUNTERS.delete(el); el.dataset.t=String(to);
+ const set=v=>{ el.dataset.v=String(v); el.textContent=fmt(v); };
+ if(from===to||reducedMotion()||document.hidden){ set(to); return; }
+ const dur=Math.min(1400,Math.max(500,Math.abs(to-from)*110)),t0=performance.now();
+ const tick=now=>{ const k=Math.min(1,(now-t0)/dur);
+  if(k>=1){ set(to); COUNTERS.delete(el); return; }
+  set(Math.round(from+(to-from)*k)); COUNTERS.set(el,requestAnimationFrame(tick)); };
+ COUNTERS.set(el,requestAnimationFrame(tick)); }
+/** Everything carried except gold: crests, busts, relics and named finds. */
+function lootCount(){ return (EXP.crests||0)+(EXP.busts||0)+(EXP.relics||0)+EXP.loot.length; }
+/** Gold in the bar stays short: 12.3k from 10000. */
+function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); }
+function toggleLoot(){ const s=scene(); s.lootOpen=!s.lootOpen; if(s.lootOpen){ s.mapOpen=false; s.lightOpen=false; s.lootSeen=lootCount(); }
+ SFX.click(); updateHUD(); }
+/** Spoils panel: the map dialog's frame (title, intro, picture, footer with the cost of leaving and Close). */
+function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
+ const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
+ const risk=ext?`Retreat drops <b>${EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)}g</b> · Flee <b>${Math.round(EXP.gold*T.fleeGoldDrop)}g</b>`
+  :'Retreat keeps what you carry';
+ const finds=EXP.loot.length?`<div class="lt-head">Named finds</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(l)}</div>`).join('')
+  :'<p class="small lt-empty">No named finds yet. Curios, strongboxes and the road pay them out.</p>';
+ mm.innerHTML=`<h3>Spoils carried</h3>
+  <p class="small map-intro">What you would take home. A flight or a retreat leaves part of the gold in the snow.</p>
+  <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>gold</small></div>
+  <div class="lt-meds">${med('◆',EXP.crests||0,'Crests')}${med('♟',EXP.busts||0,'Busts')}${med('✦',EXP.relics||0,'Relics')}</div>
+  ${finds}
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small lt-risk">${risk}</span><button class="ghost" data-act="toggleLoot">Close (I)</button></div>`; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(!$('#hud-title'))return;
@@ -147,7 +193,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    setActionBar(bar,`<div class="ab-group ab-move">
     ${PORTRAIT?fwdBtn+backBtn:backBtn+fwdBtn}
     <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
-    <button class="flee" data-act="fleeCombat" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button>
+    <button class="flee" data-act="askFlee" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button>
     <button data-act="showCombatItems" aria-haspopup="dialog" title="Supplies — free, once per turn">Supplies</button></div>`);
   } else setActionBar(bar,'');
   syncMid(); return; }
@@ -333,7 +379,8 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); hint('Choose a skill'+kbd('(1–4)',' ')); updateHUD(); }
 function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
- const s=scene(); mm.hidden=!(s.mapOpen||s.lightOpen); mm.classList.toggle('lantern',!!s.lightOpen); if(mm.hidden)return;
+ const s=scene(); mm.hidden=!(s.mapOpen||s.lightOpen||s.lootOpen); mm.classList.toggle('lantern',!!s.lightOpen); if(mm.hidden)return;
+ if(s.lootOpen){ renderLootPanel(mm); return; }
  if(s.lightOpen){ renderLanternPanel(mm); return; } // the lantern shares the map's panel
  if(isExterior()){ renderExteriorMinimap(mm,s); return; }
  const rooms=EXP.map.rooms;
@@ -379,4 +426,4 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
    <span class="lg lg-icons">⚔ battle · ✦ curio · ◆ strongroom · ☾ rest · ♜ Steward · ⌂ entrance</span>
   </div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({cancelRetreat, cancelTargeting, confirmRetreat, retreatClick, setPreview, toggleMap, toggleMuteScene});
+registerFns({toggleLoot, cancelRetreat, cancelTargeting, confirmRetreat, retreatClick, setPreview, toggleMap, toggleMuteScene});

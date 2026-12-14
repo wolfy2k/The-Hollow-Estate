@@ -36,9 +36,12 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={};
  <button class="ghost tb-ic" data-act="showSettings" aria-label="Settings" title="Settings"><span class="tb-t">Settings</span><span class="tb-i" aria-hidden="true">⚙︎</span></button>
  ${fsBtn('ghost',false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
+ settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}
  const b=$('#btn-mute'); if(b)b.textContent=muted?'♪̸':'♪';
- $$('[data-act="toggleMuteScene"]').forEach(x=>x.setAttribute('aria-pressed',String(muted))); }
+ $$('[data-act="toggleMuteScene"]').forEach(x=>{ x.setAttribute('aria-pressed',String(muted));
+  if(x.closest('.expedition-menu'))x.textContent='Sound: '+(muted?'off':'on');
+  else x.setAttribute('aria-label',muted?'Sound is off. Turn sound on':'Sound is on. Mute sound'); }); }
 function bars(h){ const mh=maxHp(h);
  return `<div class="bar-label"><span>♥ HP</span><span>${Math.max(0,h.hp)}/${mh}</span></div>
  <div class="bar hpbar"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></div>

@@ -49,7 +49,7 @@ function destInfo(dest,where){
 function destCardHTML(dest,where){ const i=destInfo(dest,where),emb=where==='embark',sel=emb&&curDest()===dest;
  return `<div class="panel dest-card ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
   data-act="${emb?'pickDest':'embarkTo'}" data-a1="${dest}" aria-label="${emb?'Choose':'Embark to'} ${i.n}">
-  ${i.art?`<img class="dest-art" src="assets/${i.art}.webp" alt="">`:''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p>
+  ${i.art?`<img class="dest-art" src="assets/${i.art}.webp" alt="">`:''}${sel?'<span class="sel-mark">✓ Selected</span>':''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p>
   ${emb?'':'<span class="dest-go">Embark →</span>'}</div>`; }
 /** Veiled card for the next undiscovered location: a rumour, no name, no spoilers. */
 function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
@@ -61,7 +61,7 @@ function destGridHTML(where){ return `<div class="grid dest-grid">${destinations
 function questGridHTML(dest){
  return `<div class="grid mission-grid">${destMissions(dest).map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
   return `<div class="panel mission-card ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
-  <h3>${mm.n}</h3><p class="small">${mm.d}</p>
+  ${UI.mission===mm.id?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small">${mm.d}</p>
   <p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
   <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>
   ${locked?'<p class="red small">Locked.</p>':''}

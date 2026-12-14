@@ -37,7 +37,7 @@ const IMG={};
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
  particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,focusY:null,focusYT:null,
  walking:0,walkPhase:0,doors:[],objectRect:null,hoverUid:null,hoverDoor:null,selTargetUid:null,
- mapOpen:false,lightOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,corridorA:0,bgDip:0,wallScroll:0,transit:null,heartT:0,stepAlt:false,
+ mapOpen:false,lightOpen:false,lootOpen:false,lootSeen:0,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,corridorA:0,bgDip:0,wallScroll:0,transit:null,heartT:0,stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
  resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
  return SC; }
@@ -123,13 +123,28 @@ let _bannerT=0;
  // pending hide-timer of the banner
 /** Announce a line to screen readers (polite live region in the expedition shell). */
 let _srT=0;
+/* Announcements are queued, never overwritten: each line is read for a moment before the next replaces it. */
+const _srQ=[]; let _srBusy=false;
 function srSay(text){ const el=$('#sr-live'); if(!el||!text)return; const t=String(text).replace(/<[^>]*>/g,'');
- el.textContent=''; clearTimeout(_srT); _srT=setTimeout(()=>{ el.textContent=t; },60); }
+ if(_srQ[_srQ.length-1]===t)return; _srQ.push(t); if(_srQ.length>4)_srQ.shift(); if(!_srBusy)srPump(); }
+function srPump(){ const el=$('#sr-live'); const t=_srQ.shift(); if(!el||t==null){ _srBusy=false; return; }
+ _srBusy=true; el.textContent=''; clearTimeout(_srT);
+ _srT=setTimeout(()=>{ el.textContent=t; setTimeout(srPump,Math.min(3500,900+t.length*35)); },60); }
+/** Tap on a banner dismisses it. */
+function dismissBanner(){ const el=$('#banner'); if(!el)return; clearTimeout(_bannerT); el.className=''; }
 /** A big centred banner. dur is game time (shortened by game speed) unless real: text that must be read keeps real time. */
+/** How long a banner stays, in real time. Round and turn announcements in a fight are routine and keep their short, game-speed
+ *  scaled time. Everything else has to be read: time grows with the text (about 55 ms a character), longer on the road, where
+ *  a message can mean something. The passed duration is the floor. Tapping the banner dismisses it. */
+function bannerMs(main,sub,dur,real){ const inFight=!!(EXP&&EXP.combat);
+ if(inFight&&/^ROUND |’S TURN$/.test(main))return real?dur:dur/scene().speed;
+ const n=(main+' '+sub).replace(/<[^>]*>/g,'').length;
+ const read=inFight?clamp(1800+n*50,3000,6000):clamp(2200+n*60,4000,9000);
+ return Math.max(dur,read); }
 function showBanner(main,sub='',danger=false,dur=1700,real=false){ const el=$('#banner'); if(!el)return; srSay(main+(sub?'. '+sub:''));
  el.className='show'+(danger?' danger':'');
  el.innerHTML=`<div class="b-main">${main}</div>${sub?`<div class="b-sub">${sub}</div>`:''}`;
- clearTimeout(_bannerT); _bannerT=setTimeout(()=>{el.className='';},real?dur:dur/scene().speed); }
+ clearTimeout(_bannerT); _bannerT=setTimeout(()=>{el.className='';},bannerMs(main,sub,dur,real)); }
 let narrTimer=null;
 let curHint='';
 /* On a phone, outside a fight, a line stays until the party moves on (narrRelease): it is not read in 4s, and its strip
@@ -162,3 +177,5 @@ function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'),hb=$('#hintbar');
  const nar=$('#narrator');
  if(nar&&!nar.classList.contains('show'))
   setDockHTML(nar,(show!=='hint'&&curHint&&!dockQuiet())?`<div class="n-hint">${curHint}</div>`:''); }
+
+registerFns({dismissBanner});

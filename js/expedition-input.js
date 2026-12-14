@@ -9,7 +9,7 @@
 function pickUnit(p,cands){ let best=null,bd=1e9;
  for(const u of cands){ if(u.dead)continue;
   const h=UH(u),dx=p.x-u.x,dy=p.y-(u.y-h*.5);
-  if(Math.abs(dx)>Math.max(46,L.spacing*.62))continue;
+  if(Math.abs(dx)>Math.max(30,L.spacing*.5))continue; // a unit owns exactly its own spacing
   if(p.y<u.y-h-34||p.y>u.y+34)continue;
   const d=(dx/(L.spacing*.6))**2+(dy/(h*.55))**2;
   if(d<bd){bd=d;best=u;} }
@@ -28,27 +28,39 @@ function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
   if(u)s.hoverUid=u.uid;
   cv.style.cursor=u&&(targeting||C.phase==='player')?'pointer':'default';
   if(targeting)renderPreview(); } }
+/** Press: skipping animations acts at once; every other tap only records what was pressed (and previews it).
+    Release commits it, so sliding a finger off a target cancels. */
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
- audio();
+ audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){ s.skip=true;
   setTimeout(()=>s.skip=false,420); return; }
- if(EXP.combat){ const C=EXP.combat;
+ try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
+ let unit=null;
+ if(EXP.combat){ const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
+  unit=pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
+  if(targeting&&unit){ s.hoverUid=unit.uid; s.selTargetUid=unit.uid; renderPreview(); } } // show the hit/crit preview while held
+ s.press={x:p.x,y:p.y,uid:unit?unit.uid:null,door:hitDoor(p),obj:hitObject(p)}; }
+function hitObject(p){ const o=scene().objectRect; return !!o&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h; }
+function hitDoor(p){ const d=scene().doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h); return d?d.id:null; }
+function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=null;
+ if(!pr||!cv||!EXP||s.ended||s.busy)return;
+ const p=toVirtual(cv,e.clientX,e.clientY);
+ if(EXP.combat){ const C=EXP.combat; if(C.phase==='anim')return;
   if(C.phase==='player'&&C.selSkill!=null){
    const u=pickUnit(p,validTargets(activeUnit(),curSkill()));
    if(u){ executeSkill(activeUnit(),curSkill(),[u]); return; }
+   if(pr.uid){ s.hoverUid=null; s.selTargetUid=null; renderPreview(); return; } // slid off the target: cancel, keep the skill
    C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD(); return; }
   const u=pickUnit(p,allUnits());
-  if(u)unitInfo(u);
+  if(u&&u.uid===pr.uid)unitInfo(u);
   return; }
- // exploration taps: the curio object stands in front of the door row,
- // so a tap on the object itself wins over the door behind it; the
- // door's plaque and visible leaves remain tappable around it
- if(s.objectRect&&p.x>=s.objectRect.x&&p.x<=s.objectRect.x+s.objectRect.w&&p.y>=s.objectRect.y&&p.y<=s.objectRect.y+s.objectRect.h){
+ // exploration: the curio object stands in front of the door row, so the object wins; press and release must agree
+ if(pr.obj&&hitObject(p)){ // a second tap on a curio never spends the item: the choice buttons decide
+  if(s.curioChoice){ hint('Choose below: bare-handed or with the item'); SFX.click(); return; }
   approachObject(); return; }
- const d=s.doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h);
- if(d){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(d.id); return; }
-}
+ const id=hitDoor(p);
+ if(id!=null&&!pr.obj&&id===pr.door){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(id); } }
 document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),C=EXP.combat;
  // a modal owns the keyboard; a focused button keeps its own Enter/Space
@@ -59,7 +71,8 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(EXP.over)return;
  if(e.key==='m'||e.key==='M'){toggleMap();return;}
  if(e.key==='l'||e.key==='L'){toggleLight();return;}
- if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;}
+ if(e.key==='i'||e.key==='I'){toggleLoot();return;}
+ if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;} if(s.lootOpen){toggleLoot();return;}
   if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();} return; }
  if(C&&C.phase==='player'){
   if(['1','2','3','4','5'].includes(e.key)){selectSkill(+e.key-1);return;}

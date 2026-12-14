@@ -50,7 +50,7 @@ function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.cam
 function extNewFoes(level){ if(level<=0)return [];
  const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
  const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
-/** Banner line for a camp: what the stretch beyond it holds. */
+/** Banner line for a camp: what the stretch beyond it holds (wide screens; a phone's banner is two lines, see campArrivalFx). */
 function campDangerLine(c){ const nf=extNewFoes(c),sc=extScale(c*TUNE.exterior.campInterval);
  return `The road beyond grows crueler · foes ×${sc.hp.toFixed(1)}`+(nf.length?` · new: ${nf.slice(0,3).join(', ')}${nf.length>3?'…':''}`:''); }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
@@ -67,7 +67,10 @@ function campRecordArrival(room){
 function campArrivalFx(room,isBest){
  SFX.bell(); if(isBest)SFX.sparkle();
  const lead=isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.';
- showBanner('CAMP '+room.camp,`${lead}<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
+ if(PORTRAIT){ // two lines: the foes multiplier is already on the top bar's camp track, so the banner only says what is new
+  const nf=extNewFoes(room.camp||0).length;
+  showBanner('CAMP '+room.camp,(isBest?`New best camp · +${TUNE.exterior.newBestCrests} ◆`:'Ride home safe, or press on')+(nf?' · new foes ahead':''),false,6500,true); }
+ else showBanner('CAMP '+room.camp,`${lead}<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  narrate(roomFlavor(room),4800);
  const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;

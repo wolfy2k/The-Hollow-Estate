@@ -21,7 +21,7 @@ interface Scene {
   heroAnim: Record<string, any>; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number;
   // --- flow flags
   busy: boolean; skip: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
-  mapOpen: boolean; lightOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
+  mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; lootSeen?: number; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
   lastAction?: string; narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
@@ -31,7 +31,7 @@ interface Scene {
   extZ?: number; extCurve?: number; extTurn?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
-  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; hoverDoor: any; hoverObj?: boolean; selTargetUid: string | null;
+  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; hoverObj?: boolean; selTargetUid: string | null;
   doorLabelBottom?: number | null;
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;

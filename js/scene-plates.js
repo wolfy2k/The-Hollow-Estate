@@ -49,7 +49,7 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
  const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||'♥';
  let f=pm.fs; ctx.font=`700 ${f}px "Crimson Pro",serif`;
  const tw=ctx.measureText(hpTxt).width+ctx.measureText(lt).width+12;
- if(tw>w-2){ f=Math.max(8.5,f*(w-2)/tw); ctx.font=`700 ${f}px "Crimson Pro",serif`; }
+ if(tw>w-2){ f=Math.max(10,f*(w-2)/tw); ctx.font=`700 ${f}px "Crimson Pro",serif`; }
  const ty=y+H/2+f*.34,numW=ctx.measureText(hpTxt).width;
  ctx.fillStyle='rgba(4,7,12,.72)';
  ctx.fillRect(x+w/2-numW-6,y+1,numW+5,H-2);
@@ -80,7 +80,7 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
  const stNum=Math.round(u.hero.stress)+'/200',stLbl=u.hero.stress>=100?'⚠':'↯'; let f2=f; // ⚠ past the breaking point: shape, not only colour
  ctx.font=`700 ${f2}px "Crimson Pro",serif`;
  const sw2=ctx.measureText(stNum).width+ctx.measureText(stLbl).width+12;
- if(sw2>w-2){ f2=Math.max(8.5,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
+ if(sw2>w-2){ f2=Math.max(10,f2*(w-2)/sw2); ctx.font=`700 ${f2}px "Crimson Pro",serif`; }
  const sty=y2+SH/2+f2*.34,numW=ctx.measureText(stNum).width,lblW=ctx.measureText(stLbl).width;
  ctx.fillStyle='rgba(4,7,12,.76)';
  ctx.fillRect(x-w/2+1,y2+1,lblW+5,SH-2);
@@ -135,7 +135,7 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
 function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  let ns=L.name; ctx.font=`700 ${ns}px Cinzel,serif`;
  const tw=ctx.measureText(o.label).width;
- if(tw>w-12){ns=Math.max(10,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
+ if(tw>w-12){ns=Math.max(10.5,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
  const barsH=o.unit.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
  const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
  const nameH=o.reserve&&PORTRAIT?L.name:ns;
@@ -166,13 +166,13 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
   const tg=c=>c[4]?(c[4]==='all'?' ›all':' ›'+c[4]):'';
   const labels=o.chips.map(([glyph,,intent,short,tgt])=>{
    if(!intent)return glyph;
-   if(!short||w<84)return glyph+tg([0,0,0,0,tgt]);
+   if(!short)return glyph+tg([0,0,0,0,tgt]);
    return `${glyph} ${short}${tg([0,0,0,0,tgt])}`; });
   const measure=lbls=>lbls.map(txt=>Math.max(CH+4,ctx.measureText(txt).width+8));
   let widths=measure(labels),total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap;
   if(total>w-8&&o.chips[0]&&o.chips[0][2]&&o.chips[0][3]&&o.chips.length>1){
    labels[0]=o.chips[0][0]+tg(o.chips[0]); widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
-  if(total>w-8){ cfs=Math.max(8.5,cfs*(w-8)/total);
+  if(total>w-8){ cfs=Math.max(10,cfs*(w-8)/total);
    ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
    widths=labels.map(txt=>Math.max(CH,ctx.measureText(txt).width+7));
    total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
