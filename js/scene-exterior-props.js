@@ -33,7 +33,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  const bx=postX-14;
  const x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw;
  const y0=by-bh/2,y1=by+bh/2;
- if(interactive){ const hh=Math.max(bh+6,44); s.doors.push({id:r.id,x:x0-4,y:by-hh/2,w:bw+8,h:hh}); } // >= 44px tall hit area
+ if(interactive)s.doors.push({id:r.id,x:x0-4,y:y0-3,w:bw+8,h:bh+6});
  sceneLight(x0+bw/2,by,bw*.78,bh*1.6,ctx.globalAlpha); // a board you can pick never sinks into the dark
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
@@ -82,19 +82,18 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
   const info=extSignInfo(r),padL=18,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
   let title=r.roadName||'Forest Track';
-  const tsx=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3);
-  let fs=(bh<40?11:(PORTRAIT?12:12.5))*Math.min(tsx,1.15);
+  let fs=bh<40?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
-  while(ctx.measureText(title).width>maxTxt&&fs>11){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
+  while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
   if(ctx.measureText(title).width>maxTxt){
    while(title.length>5&&ctx.measureText(title+'…').width>maxTxt)title=title.slice(0,-1);
    title+='…';
   }
   ctx.fillStyle=hover?'#fff9e6':'#f2e6cc';
   ctx.fillText(title,cxT,by-bh*.07);
-  let sf=(bh<40?11:(PORTRAIT?11.5:11.5))*Math.min(tsx,1.15),sub2=`${info.ic} ${info.lbl}`;
+  let sf=bh<40?10.5:(PORTRAIT?11:11.5),sub2=`${info.ic} ${info.lbl}`;
   ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`;
-  while(ctx.measureText(sub2).width>maxTxt&&sf>10.5){ sf-=.5; ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; }
+  while(ctx.measureText(sub2).width>maxTxt&&sf>8.6){ sf-=.5; ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; }
   // dark outline under the type line: the graded colours stay legible on the dark wood
   ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.88)'; ctx.strokeText(sub2,cxT,by+bh*.31);
   ctx.fillStyle=hover?'#ffd76a':info.col;
@@ -283,6 +282,9 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  const lx=clamp(x,tw/2+14,Math.max(tw/2+14,VW-tw/2-14));
  ctx.fillStyle=hover?'rgba(74,56,24,.95)':isMs?'rgba(42,32,14,.90)':'rgba(4,7,12,.84)';
  ctx.beginPath(); ctx.roundRect(lx-tw/2-9,ly-17,tw+18,24,5); ctx.fill();
+ if(s&&s.objectRect){ // the plate is wider than the object: tapping the label itself must work too
+  const r=s.objectRect,x0=Math.min(r.x,lx-tw/2-9),y0=Math.min(r.y,ly-17);
+  r.w=Math.max(r.x+r.w,lx+tw/2+9)-x0; r.h=Math.max(r.y+r.h,ly+7)-y0; r.x=x0; r.y=y0; }
  ctx.strokeStyle=hover?'#ffd76a':isMs?'#ffd76a':'rgba(201,164,92,.65)'; ctx.lineWidth=hover?2.2:1.5; ctx.stroke();
  ctx.fillStyle=hover?'#fffdf2':isMs?'#fff4cf':'#ffe9b8'; ctx.fillText(txt,lx,ly);
  ctx.fillStyle=hover?'#fff4c2':'#ffd76a'; ctx.font='900 16px Cinzel,serif';

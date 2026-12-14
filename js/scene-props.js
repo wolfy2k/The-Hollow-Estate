@@ -422,6 +422,9 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
    lx2=clamp(Math.max(lx2,frontRight+tw/2+9),tw/2+12,Math.max(tw/2+12,VW-tw/2-12)); }
   ctx.fillStyle=hover?'rgba(74,56,24,.95)':'rgba(4,7,12,.82)';
   ctx.beginPath();ctx.roundRect(lx2-tw/2-9,ly2-18,tw+18,25,5);ctx.fill();
+  if(s.objectRect){ // the plate is wider than the object: tapping the label itself must work too
+   const r=s.objectRect,x0=Math.min(r.x,lx2-tw/2-9),y0=Math.min(r.y,ly2-18);
+   r.w=Math.max(r.x+r.w,lx2+tw/2+9)-x0;r.h=Math.max(r.y+r.h,ly2+7)-y0;r.x=x0;r.y=y0; }
   ctx.strokeStyle=hover?'#ffd76a':'rgba(201,164,92,.65)';ctx.lineWidth=hover?2.2:1.5;ctx.stroke();
   ctx.fillStyle=hover?'#fffdf2':'#ffe9b8';ctx.fillText(label,lx2,ly2);
   // pointer under the plate, aimed at the object itself
