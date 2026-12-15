@@ -34,7 +34,7 @@ function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.de
    SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
    burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return `Trinket found: ${tr.n} (${tr.d}).`; }
-  const g=RI(60,120); EXP.gold+=g; floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28);
+  const g=RI(...TUNE.expedition.trinketDupGold); EXP.gold+=g; floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28);
   return `+${g} gold.`; }
  return ''; }
 function activeCurio(){
@@ -68,17 +68,19 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  // painting move as one background, never with the party.
  // exterior landscape: the world holds still and only the heroes walk up to the object (the signpost just recedes)
  const still=isExterior()&&!PORTRAIT;
- const camDelta=still?0:PORTRAIT?120:250,doorDelta=-camDelta*PARALLAX.far;
+ const T=TUNE.errand,camDelta=still?0:T.camDelta[PORTRAIT?'port':'land'],doorDelta=-camDelta*PARALLAX.far;
  // landscape: stop SHORT of the object. The object itself slides left by
  // doorDelta during the walk, so aim at where it will END, minus its half
  // width and the front hero's half width (the old fixed 118px ran the
  // knight into the table). Clamped to the old travel range.
  const kO=clamp(L.sprite/272,.52,1.18),stopGap=108*kO+L.sprite*.2+28;
- const offT=PORTRAIT?27:clamp(objectX()+doorDelta-stopGap-VW*.445,60,still?340:260);
+ const offT=PORTRAIT?T.partyStep.port
+  :clamp((objectX()+doorDelta-stopGap-VW*.445)*.35,T.partyStep.minLand,still?T.partyStep.maxStill:T.partyStep.maxLand);
  const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,ph0=s.walkPhase,wall0=s.wallScroll;
  const last={v:Math.floor(ph0/Math.PI)};
  const dist=camDelta+Math.abs(offT-off0)*(PORTRAIT?.22:1);
  s.approachCam=camDelta; s.walking=1;
+ const errand=(isRoadCurio||room.type==='curio'||room.type==='treasure')?errandOut():Promise.resolve(); // starts now, with the step
  await tween(1300*(reducedMotion()?.55:1),e=>{
   s.partyOff=off0+(offT-off0)*e; s.partyOffT=s.partyOff;
   s.doorOff=door0+doorDelta*e;
@@ -87,7 +89,9 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   s.walkPhase=ph0+dist*e/26;
   stepTick(s,last);
  });
- s.walking=0; s.busy=false;
+ s.walking=0;
+ await errand;
+ s.busy=false;
  if(isRoadCurio||room.type==='curio'){ s.curioChoice=true; updateHUD();
   const curio=activeCurio();
   narrate(curio.d,5200);
@@ -102,9 +106,9 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
 async function leaveCurio(){ const s=scene(); if(s.busy)return;
  s.curioChoice=false; s.busy=true; hint(''); updateHUD();
  if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'){
-  s.busy=false; await resumeExteriorLeg(); return;
+  await errandReturn(); s.busy=false; await resumeExteriorLeg(); return;
  }
- await returnWalk();
+ await Promise.all([errandReturn(),returnWalk()]); // he walks home as the party steps back
  s.busy=false; updateHUD(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const isRoad=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio');
@@ -112,7 +116,9 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  if(s.busy)return;
  if(useItem&&curio.item){ if(EXP.prov[curio.item]<=0)return; EXP.prov[curio.item]--; }
  s.curioChoice=false; s.busy=true; hint(''); updateHUD();
- // interaction animation: crouch + sparkle / creak
+ if(!errandHero())await errandOut(); // normally he is already at the object since the approach
+ const heroes=partyHeroes(),eh=errandHero()||{h:heroes[0],i:0},h=eh.h,hi=eh.i;
+ // interaction animation: sparkle / creak
  SFX.creak(); burst(objectX(),L.objFloor-L.sprite*.5,22,'255,220,160',130,.7,3);
  await gsleep(650);
  if(!isRoad)room.cleared=true;
@@ -121,11 +127,11 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  let roll=Math.random(),outcome=outcomes[outcomes.length-1];
  for(const o of outcomes){ if(roll<o[1]){outcome=o;break;} roll-=o[1]; }
  const [kind,,text]=outcome; let extra='';
- const heroes=partyHeroes(),hi=RI(0,heroes.length-1),h=heroes[hi];
- const hpos=partyPos(hi),hx=hpos.x,hy=hpos.y-L.sprite*hpos.scale-42;
+ const sp=errandSpot(hi),hx=sp.x,hy=sp.y-L.sprite*sp.sc-42;
  if(kind==='loot'||kind==='lootSmall'||kind==='heirloom')extra=gainLoot(kind);
  else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); h.hp=Math.max(1,h.hp-d); addStress(h,8,'a trap');
-  s.trapX=objectX()-56;s.trapY=L.objFloor;s.trapT=.9;s.recoilHero=h.id;s.recoilT=.7;
+  s.trapOnErrand=true;s.trapT=.9; // the spikes rise under the hero who triggered them
+  s.recoilHero=h.id;s.recoilT=.7;
   SFX.trap();flash('255,60,40',.3);shake(3.6);
   floater(hx,hy,'−'+d+' HP','#ff8a7a',32);
   extra=`${h.name} takes ${d} damage.`; }
@@ -154,24 +160,30 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  narrate(text+(extra?' '+extra:''),5600);
  expLog(`${curio.n}: ${text} ${extra}`);
  await gsleep(900);
- if(isRoad){ s.busy=false; save(); updateHUD(); await resumeExteriorLeg(); return; }
- await returnWalk();
+ if(isRoad){ await errandReturn(); s.busy=false; save(); updateHUD(); await resumeExteriorLeg(); return; }
+ await Promise.all([errandReturn(),returnWalk()]);
  s.busy=false; save(); updateHUD(); checkObjective();
  hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
- s.busy=true; updateHUD(); SFX.creak();
+ s.busy=true; updateHUD();
+ SFX.creak(); // the hero is already at the chest since the approach
  burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
  await gsleep(600); room.cleared=true;
  let msg=gainLoot('loot'); await gsleep(380);
- msg+=' '+gainLoot('heirloom');
+ if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
  if(Math.random()<TUNE.expedition.treasureTrinketChance){await gsleep(380); msg+=' '+gainLoot('trinket');}
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
   msg+=' A family relic recovered.'; }
  narrate((isExterior()?'The snowbound strongbox yields its hoard. ':'The strongroom yields its hoard. ')+msg,5200);
  expLog((isExterior()?'Roadside stash: ':'Strongroom: ')+msg);
- await gsleep(800); await returnWalk(); s.busy=false;
+ await gsleep(800); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
  save(); updateHUD(); checkObjective(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
+/** Light after a rest: the road's camp fire relights the lantern to a floor, an indoor rest only trims it. */
+function restLightAfter(t=EXP.torch){ const X=TUNE.exterior;
+ return clamp(isExterior()?Math.max(t+X.restTorchGain,X.restTorchFloor):t+TUNE.expedition.restTorchGain,0,100); }
+/** Light a rest would add right now (shown on the Rest by the Fire button). */
+function restLightGain(){ return Math.max(0,Math.round(restLightAfter()-EXP.torch)); }
 async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); room.cleared=true;
  partyHeroes().forEach((h,i)=>{ h.hp=Math.min(maxHp(h),h.hp+RI(...TUNE.expedition.restHp));
@@ -179,8 +191,12 @@ async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   const pp=partyPos(i);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
   floater(pp.x,pp.y-L.sprite*pp.scale-42,`+HP −${TUNE.expedition.restStressHeal} stress`,'#ffe9b8',21); });
- EXP.torch=clamp(EXP.torch+TUNE.expedition.restTorchGain,0,100);
- SFX.heal(); narrate(isExterior()?'A brief shelter out of the ridge wind. Wounds dressed, embers stoked, lantern trimmed.':'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
+ const lit=restLightGain(); EXP.torch=restLightAfter();
+ if(lit>0){ const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,22,'255,190,90');
+  floater(fp.x+40,fp.y-L.sprite-76,`+${lit} light`,'#ffd278',24); }
+ SFX.heal(); narrate(isExterior()
+  ?'A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.'
+  :'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 /* controls reachable via data-act (see core.js registerFns) */

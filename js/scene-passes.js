@@ -4,6 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ errandHeal(s,dt);
  exploreProps(ctx,t,dt,s);
  const heroes=partyHeroes();
  // stat plates belong to standing still: while the party walks they fade
@@ -28,10 +29,31 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
  exploreLantern(ctx,t,s,sit);
  if(isExterior())extCampPartyFire(ctx,t,s);
  // trap spikes
- if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,ty=s.trapY||FLOOR;
-  ctx.fillStyle='#c9d6e4';
-  for(let i=0;i<7;i++){const x=s.trapX-60+i*20,hgt=48*p;
-   ctx.beginPath();ctx.moveTo(x,ty+7);ctx.lineTo(x+7,ty+7-hgt);ctx.lineTo(x+14,ty+7);ctx.closePath();ctx.fill();} }
+ if(s.trapT>0){ const p=1-Math.abs(s.trapT-.45)/.45,at=s.trapOnErrand?errandFootNow(s):null;
+  drawTrapSpikes(ctx,at?at.x:s.trapX,at?at.y:(s.trapY||FLOOR),p,s.trapT); }
+}
+/** Iron spikes bursting through the snow: a dark split in the ground, staggered shaded spikes, flung ice and a red flash ring. */
+function drawTrapSpikes(ctx,tx,ty,p,left){
+ const q=clamp(p,0,1); if(q<=.01)return;
+ ctx.save();
+ ctx.fillStyle='rgba(6,4,6,'+(.7*q)+')'; ctx.beginPath(); ctx.ellipse(tx,ty+8,74*q,11*q,0,0,6.283); ctx.fill();   // split ground
+ ctx.strokeStyle='rgba(255,70,50,'+(.5*q)+')'; ctx.lineWidth=2.4;
+ ctx.beginPath(); ctx.ellipse(tx,ty+8,40+60*(1-q),8+10*(1-q),0,0,6.283); ctx.stroke();
+ const n=9;
+ for(let i=0;i<n;i++){ const f=i/(n-1)-.5,x=tx+f*132,ph=clamp(q*1.5-Math.abs(f)*.5,0,1);
+  const hgt=(20+extHash(i*3.7)*12)*ph,w=6+extHash(i)*2.5;
+  if(hgt<2)continue; const y0=ty+8-Math.abs(f)*6,lean=(extHash(i*5.1)-.5)*6;
+  const g=ctx.createLinearGradient(x-w,0,x+w,0); g.addColorStop(0,'#e8f0f8'); g.addColorStop(.45,'#9aa8b8'); g.addColorStop(1,'#323a46');
+  ctx.fillStyle=g; ctx.strokeStyle='#07080b'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(x-w,y0); ctx.lineTo(x+lean,y0-hgt); ctx.lineTo(x+w,y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(150,20,20,'+(.55*ph)+')'; ctx.beginPath(); ctx.moveTo(x+lean*.8-1.6,y0-hgt*.8);
+  ctx.lineTo(x+lean,y0-hgt); ctx.lineTo(x+lean*.8+1.8,y0-hgt*.8); ctx.fill();
+  // snow heaped round each base
+  ctx.fillStyle='rgba(228,240,252,.92)'; ctx.beginPath(); ctx.ellipse(x,y0+1,w+4,3.2,0,Math.PI,0); ctx.fill(); }
+ for(let i=0;i<10;i++){ const a=extHash(i*2.3)*6.283,r=(18+extHash(i*4.1)*60)*q,h2=Math.sin(Math.min(1,q)*Math.PI)*(8+extHash(i)*12);
+  ctx.fillStyle='rgba(214,234,250,'+(.8*Math.min(1,left*2))+')'; ctx.beginPath();
+  ctx.ellipse(tx+Math.cos(a)*r,ty+4-h2*Math.abs(Math.sin(a))-4,2.4,1.6,a,0,6.283); ctx.fill(); }            // flung ice
+ ctx.restore();
 }
 /* Doors/signpost and room/roadside object in transit or standing. */
 function exploreProps(ctx,t,dt,s){
@@ -54,13 +76,13 @@ function exploreProps(ctx,t,dt,s){
   // and roomA is 0, so it is invisible. Mid-corridor frames therefore
   // contain zero door silhouettes.
   const roomA=1-clamp(s.corridorA||0,0,1);
-  s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
+  s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.doorRec=0;
   if(roomA>.01){ const roomId=s.transit.p<.5?s.transit.from:s.transit.to;
    const off=transitOff(s);
    drawDoors(ctx,t,roomId,off,false,roomA);
    drawRoomObject(ctx,t,roomId,off,false,roomA); }
  }else{ // doors recede while the party stands at a curio, or the map is open
-  const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1));
+  const recT=Math.max(s.mapOpen?1:0,approachRecede(s));
   s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
   drawDoors(ctx,t,EXP.room,s.doorOff,true);
   drawRoomObject(ctx,t,EXP.room,s.doorOff,true); }
@@ -69,7 +91,7 @@ function exploreProps(ctx,t,dt,s){
 function exploreExteriorProps(ctx,t,dt,s){
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0,rem=(tr.dist||0)-trav;
-   s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
+   s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.doorRec=0;
    // departing landmark scrolls cleanly off-screen to the left at exact 1.0x road speed
    const depOff=(tr.door0||0)-trav;
    if(depOff>-VW-240){
@@ -93,7 +115,7 @@ function exploreExteriorProps(ctx,t,dt,s){
    s.doors=[]; s.doorRec=1;
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
   }else{
-   const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1),!PORTRAIT&&s.partyOff>0?clamp(s.partyOff/70,0,1):0); // party at a curio: signpost recedes
+   const recT=Math.max(s.mapOpen?1:0,approachRecede(s)); // party at a curio: signpost recedes
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
    drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
@@ -105,9 +127,18 @@ function footPuff(s,x,y){ for(let k=FRI(2,3);k>0;k--)
   life:FR(.3,.55),max:.55,col:'215,230,245',size:FR(1.6,3.2),grav:60}); }
 /* Party hero figures and exploration nameplates. */
 function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
- heroes.forEach((h,i)=>{ if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
-  const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit);
-  const walking=s.walking!==0;
+ /* The errand hero (one hero walking up to a curio) is drawn from errandPose(); in portrait he can have two parts while
+    he straddles the screen edge. Upper-row parts draw first (behind the party), front-row parts last (in front). */
+ const er=s.errand,items=[];
+ heroes.forEach((h,i)=>{
+  if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
+  else items.push({h,i,p:null,moving:false}); });
+ const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
+ items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
+  if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
+  const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
+  if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
+  const walking=s.walking!==0||moving;
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   sceneFigureLight(0,pos.x,pos.y,sprH); // the lantern lights its own party, plates included
   /* Walking, not hopping — and not stretching or levitating either.
@@ -133,7 +164,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const idle=idlePose(t,ph+i*1.93,h.cls,{
    afflicted:!!h.affliction,dd:h.hp<=maxHp(h)*.18,
    facing:PORTRAIT?0:s.facing});
-  const b=s.standBlend*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
+  const b=(mine?(moving?0:1):s.standBlend)*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
   const sway=mix(gaitLean,idle.sway);
   let x=pos.x,alpha=1;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
@@ -145,7 +176,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
     rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0}); // no floor ring while walking: in a fight a ring means "acting / targetable"
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
-  if(s.explorePlateA>.02)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,
+  if(s.explorePlateA>.02&&!moving)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,
    label:h.name.split(' ')[0],
    unit:{side:'hero',hero:h,hp:h.hp,dispHp:h.hp,maxHp:maxHp(h)},
    chips:statusChips({side:'hero',hero:h,dots:{},buffs:[],stun:false,mark:0}),
@@ -155,13 +186,15 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
 /* Carried hand lantern halo and swinging lamp. */
 function exploreLantern(ctx,t,s,sit=0){
  if(sit>.98)return; // at camp the lantern stands by the fire instead
- const fp=campHeroPos(0,partyHeroes().length,sit),face=fp.flip?-1:s.facing;
+ const hs=partyHeroes(),fp=campHeroPos(0,hs.length,sit),er=s.errand,lead=!!(er&&hs[0]&&er.id===hs[0].id);
+ if(lead){ const m=errandMainPart(errandPose(0,er.u,er.dir)); fp.x=m.x; fp.y=m.y; fp.scale=m.sc; fp.flip=m.flip; } // the light goes with its bearer
+ const face=fp.flip?-1:s.facing;
  ctx.save(); ctx.globalAlpha*=1-sit;
  const rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1);
  const sway=rmL?0:s.walking?Math.sin(s.walkPhase-.7):Math.sin(t*.8+.5);
  const bobL=rmL?0:s.walking?Math.sin(s.walkPhase*2-.7)*1.2:Math.sin(t*1.15)*2.2;
  const lx=fp.x+(PORTRAIT?(fp.flip?36:-36):face*52)+sway*(s.walking?2:2.2),
-       ly=fp.y-L.sprite*.48+bobL;
+       ly=fp.y-L.sprite*(lead?fp.scale:1)*.48+bobL;
  const haloR=62+26*torchL,haloA=.36*(.16+.84*torchL);
  const lg=ctx.createRadialGradient(lx,ly,4,lx,ly,haloR);
  lg.addColorStop(0,`rgba(255,200,100,${haloA})`);
@@ -171,6 +204,7 @@ function exploreLantern(ctx,t,s,sit=0){
  ctx.beginPath();ctx.arc(lx,ly,haloR,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
  ctx.save();ctx.translate(lx,ly-26);ctx.rotate(sway*(s.walking?.035:.03));ctx.scale(1.25,1.25);ctx.translate(-lx,-(ly-26));
  lanternBody(ctx,lx,ly,torchL,t,rmL);
+ s.lanternAt={x:lx,y:ly-26}; // oil animation anchor
  ctx.restore();
  ctx.restore();
 }

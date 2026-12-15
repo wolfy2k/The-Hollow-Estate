@@ -40,7 +40,7 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
-  /** Exterior expedition fixture ("The Ještěd Road"): &start=N &depth=N &camp=N &road=curio|ambush */
+  /** Exterior expedition fixture ("The Ještěd Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
   async function toExterior(p) {
     await toEmbark();
     const startN = Math.max(0, parseInt(p.start || '0', 10) || 0);
@@ -67,7 +67,7 @@
     }
     if (p.road === 'curio') {
       const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
-      EXP.roadLeg = { from: EXP.room, to: nextId, branchIdx: 1, splitP: .52, eventKind: 'curio', curioName: EXT_CURIOS[0].n, resolved: false };
+      EXP.roadLeg = { from: EXP.room, to: nextId, branchIdx: 1, splitP: .52, eventKind: 'curio', curioName: (EXT_CURIOS.find(c => c.n === p.curio) || EXT_CURIOS[0]).n, resolved: false };
       startRoadCurio(EXP.roadLeg);
     } else if (p.road === 'ambush') {
       const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;
@@ -78,7 +78,21 @@
     updateHUD(); await sleep(80);
   }
 
-  const FIXTURES = { hub: toHub, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
+  /** ?fixture=curio[&hero=N&curio=N]: an interior curio, approached (the choices are showing, hero N is out). */
+  async function toCurio(p) {
+    await toExplore(); const r = EXP.map.rooms[EXP.room];
+    r.type = 'curio'; r.cleared = false; r.curio = CURIOS[parseInt(p.curio || '0', 10) % CURIOS.length].n;
+    if (p.hero != null) DEV.errandHero = parseInt(p.hero, 10);
+    scene().busy = false; await approachObject(); await sleep(150);
+  }
+  /** ?fixture=stash[&hero=N]: an interior stash, not yet approached (tap it: the hero loots in one click). */
+  async function toStash(p) {
+    await toExplore(); const r = EXP.map.rooms[EXP.room];
+    r.type = 'treasure'; r.cleared = false; if (p.hero != null) DEV.errandHero = parseInt(p.hero, 10);
+    scene().busy = false; updateHUD(); await sleep(150);
+  }
+
+  const FIXTURES = { curio: toCurio, stash: toStash, hub: toHub, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
   async function runFixture(name, p) {
     const f = FIXTURES[name];
     if (!f) throw new Error('unknown fixture ' + name + ' (have: ' + Object.keys(FIXTURES).join(', ') + ')');

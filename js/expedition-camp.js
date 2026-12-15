@@ -26,6 +26,19 @@ function isFightDepth(map,depth){
  if(!map.fights[st])map.fights[st]=planStretchFights(st);
  return map.fights[st].includes(depth);
 }
+/** Is the road leg that ARRIVES at this depth the stretch's one roadside ambush? Planned lazily per stretch and saved on the map.
+    Eligible legs: not into a camp, not into a scheduled-fight crossroads, not leaving one (no back-to-back fights). */
+function isAmbushLeg(map,depth){
+ const n=TUNE.exterior.campInterval;
+ if(depth<=0||depth%n===0)return false;
+ const st=Math.floor(depth/n),base=st*n;
+ map.ambush=map.ambush||{};
+ if(map.ambush[st]===undefined){
+  const ok=[]; for(let d=base+1;d<base+n;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
+  map.ambush[st]=ok.length&&Math.random()<TUNE.exterior.ambushChance?ok[Math.floor(Math.random()*ok.length)]:0;
+ }
+ return map.ambush[st]===depth;
+}
 /** Give the sibling fight rooms of one junction different difficulties (1 Weak, 2 Foes, 3 Hard), so the choice means something. */
 function assignThreats(rooms){
  const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
@@ -73,10 +86,14 @@ function campArrivalFx(room,isBest){
  else showBanner('CAMP '+room.camp,`${lead}<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  narrate(roomFlavor(room),4800);
- const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
+ const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length,low=EXP.torch<TUNE.torch.bright;
  hint(locationBoardOf(room)?'A strange new board hangs on the signpost — tap it to see where it leads'
-  :worn?`${worn} hero${worn===1?' is':'es are'} badly worn — rest by the fire, or ride home before the next stretch`
+  :worn?`${worn} hero${worn===1?' is':'es are'} badly worn — rest by the fire${low?' (it relights the lantern too)':''},`
+   +' or ride home before the next stretch'
+  :low?'The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'
   :'Tap the waiting carriage to ride home safely, or follow the signpost onward');
+ tut('camp','A camp. Rest by the Fire (once per camp) heals the party, eases stress and relights the lantern; oil and food work here too. '
+  +'Then ride the carriage home with your spoils, or follow the signpost onward.');
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){

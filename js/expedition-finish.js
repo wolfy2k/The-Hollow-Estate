@@ -3,7 +3,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-function retreat(){ if(EXP.over||scene().busy||EXP.combat)return;
+function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; // at a camp the carriage is the way home
  if(isExterior()){
   EXP.extractedBy='retreat';
   EXP.gold=Math.round(EXP.gold*TUNE.exterior.retreatGoldKeep);
@@ -134,7 +134,7 @@ function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, 
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); }); }
 function returnToVillage(){ EXP=null; const s=scene();
- s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; s.corridorA=0;s.bgDip=0;
+ s.errand=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; s.corridorA=0;s.bgDip=0;
  stopWind(); setDroneIntensity(false); save(); UI.screen='hub'; UI.hubTab='estate'; render(); window.scrollTo(0,0); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({confirmNewCampaign, finishExpedition, returnToVillage});

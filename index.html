@@ -21,7 +21,7 @@
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','errand','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/data-classes.js"></script>
@@ -64,13 +64,16 @@
 <script src="js/scene-exterior-coach.js"></script>
 <script src="js/scene-camp-art.js"></script>
 <script src="js/scene-exterior-finds.js"></script>
+<script src="js/scene-exterior-gambles.js"></script>
 <script src="js/scene-exterior-shrines.js"></script>
 <script src="js/scene-exterior-camp.js"></script>
+<script src="js/scene-errand.js"></script>
 <script src="js/expedition-input.js"></script>
 <script src="js/expedition.js"></script>
 <script src="js/expedition-camp.js"></script>
 <script src="js/expedition-exterior.js"></script>
 <script src="js/expedition-walk.js"></script>
+<script src="js/expedition-errand.js"></script>
 <script src="js/expedition-curio.js"></script>
 <script src="js/expedition-finish.js"></script>
 <script src="js/combat.js"></script>

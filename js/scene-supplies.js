@@ -13,7 +13,7 @@ function provState(room){
  const oil={off:full||noOil||lock,n:EXP.prov.oil+' oil',label:full?'Lantern full':'Burn Oil · +'+gain+' light',
   sub:lock?'camps only':noOil&&!full?'no oil left':EXP.prov.oil+' oil',
   tip:lock?'Oil can only be burned at a camp':full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'};
- const food={off:noFood||lock,soft:rested&&!noFood,n:EXP.prov.food+' food',label:'Eat · −4 food',
+ const food={off:noFood||lock,n:EXP.prov.food+' food',label:'Eat · −4 food',
   sub:lock?'camps only':noFood?'need 4 food':rested?'all at full · '+EXP.prov.food+' food':EXP.prov.food+' food',
   tip:lock?'Meals can only be eaten at a camp':noFood?'Needs 4 food'
    :rested?'Everyone is at full health and calm — a meal would be wasted':'Heal a little and steady nerves'};
@@ -33,7 +33,7 @@ function flareState(room,bg){
 function provisionButtons(room){ const P=provState(room);
  const btn=(p,act,cls)=>`<button class="prov-btn prov-ex ${cls}" data-act="${act}" ${p.off?'disabled':''} title="${p.tip}">`
   +`${p.label}<span class="sub">${p.sub}</span></button>`;
- let h=btn(P.oil,'useOil','')+btn(P.food,'eatFood',P.food.soft?'soft':'');
+ let h=btn(P.oil,'useOil','')+btn(P.food,'eatFood','');
  if(!P.flare)return h;
  // at a camp the carriage is the way home (a flare would be pointless there), kept apart from the camp-fire actions
  if(P.flare.atMs)return h+'<button class="prov-btn ext-milestone-btn" data-act="askRideHome"'

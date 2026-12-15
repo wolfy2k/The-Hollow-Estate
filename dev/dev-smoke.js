@@ -44,6 +44,7 @@
     await smokeRoadAndCamps(step);
     await DEV.smokeLocationsAndQuests(step, embarkOffer);
     await DEV.controlChecks(step);
+    await DEV.smokeErrand(step);
     await DEV.smokeSaves(step);
 
     const passed = res.filter(r => r[1]).length;

@@ -45,8 +45,10 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   }else{
    if(extAtCamp()){
     const bg=exteriorDepthBonus(extStepsWalked()).gold;
-    h+=`<button class="prov-btn ext-camp-rest" data-act="restAtCamp"
-     ${room.rested?'disabled':''} title="Heal and calm the party by the fire (once per camp)">${room.rested?'Rested ✓':'Rest by the Fire'}<span class="sub">${room.rested?'done at this camp':'heal · calm · once per camp'}</span></button>`;
+    const gl=restLightGain(),tip=`Once per camp: heal and calm the party, and relight the lantern (at least ${TUNE.exterior.restTorchFloor} light)`;
+    h+=`<button class="prov-btn ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="${tip}">`
+     +`${room.rested?'Rested ✓':'Rest by the Fire'}<span class="sub">`
+     +`${room.rested?'done at this camp':'heal · calm · '+(gl>0?'+'+gl+' light':'lantern full')}</span></button>`;
    }
    if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
    if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary"

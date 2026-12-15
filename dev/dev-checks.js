@@ -14,10 +14,10 @@
       const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids;
     });
-    await step('locations: camp 3 shows a board, tapping discovers the manor, embark lists its missions', async () => {
-      await toExterior({ camp: '3' }); await sleep(250); const s = scene(), room = EXP.map.rooms[EXP.room];
+    await step('locations: the manor camp shows a board, tapping discovers the manor, embark lists its missions', async () => {
+      await toExterior({ camp: String(TUNE.exterior.manorCamp) }); await sleep(250); const s = scene(), room = EXP.map.rooms[EXP.room];
       const d = s.doors.find(x => String(x.id) === 'loc:manor');
-      if (room.loc !== 'manor' || !d) return 'no location board at camp 3: ' + room.loc + ' doors=' + s.doors.map(x => x.id);
+      if (room.loc !== 'manor' || !d) return 'no location board at the manor camp: ' + room.loc + ' doors=' + s.doors.map(x => x.id);
       const n = s.doors.length; await discoverLocation('manor');
       if (G.locations.manor !== 'discovered' || EXP.room !== room.id) return 'not discovered / party moved';
       await sleep(250); if (s.doors.some(x => String(x.id) === 'loc:manor') || s.doors.length !== n - 1) return 'board still drawn';

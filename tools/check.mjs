@@ -98,6 +98,20 @@ try { execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs'), '--check'
 catch { /* generated files: only AI edits this repo, so refresh instead of failing */
   execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs')], { stdio: 'pipe' }); console.log('NOTE  code map was stale: regenerated docs/CODEMAP.md + docs/codemap/'); }
 
+/* 5b. Errand footprints: every outdoor / room object kind that can be drawn must have a left-edge entry in FOOT_EXT /
+   FOOT_ROOM (scene-errand.js), or the errand hero would not know where to stand beside it. */
+{
+  const foot = name => new Set([...(((src['scene-errand.js'] || '').match(new RegExp('const ' + name + '=\\{([^}]*)\\}')) || [])[1] || '').matchAll(/(\w+):-?\d+/g)].map(m => m[1]));
+  const fnBody = (file, name) => { const t = stripComments(src[file] || ''), i = t.indexOf('function ' + name); return i < 0 ? '' : t.slice(i, t.indexOf('\n}', i) + 2); };
+  const ext = new Set([...fnBody('scene-exterior-props.js', 'drawExteriorPropByKind').matchAll(/kind==='(\w+)'/g)].map(m => m[1]).filter(k => k !== 'milestone'));
+  ext.add('chest');
+  const room = new Set([...fnBody('scene-props.js', 'roomPropKind').matchAll(/[?:]'(\w+)'/g)].map(m => m[1]).filter(k => k !== 'boss'));
+  const fe = foot('FOOT_EXT'), fr = foot('FOOT_ROOM');
+  if (!fe.size || !fr.size || ext.size < 5 || room.size < 5) warn('could not parse object kinds / FOOT tables (check.mjs needs updating)');
+  for (const k of ext) if (!fe.has(k)) err('FOOT_EXT (js/scene-errand.js) has no entry for outdoor object kind ' + k);
+  for (const k of room) if (!fr.has(k)) err('FOOT_ROOM (js/scene-errand.js) has no entry for room object kind ' + k);
+}
+
 /* 6. Size budgets (advisory): keep files and functions small enough to read cheaply. */
 const FILE_MAX = 350, FN_MAX = 60, LINE_MAX = 140;
 const sizes = [];

@@ -73,9 +73,8 @@ function objectiveShort(){ const m=mission();
 function toggleMuteScene(){ applyMute(!muted); }
 function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; if(s.mapOpen){ s.lightOpen=false; s.lootOpen=false; } SFX.click(); updateHUD(); }
 function retreatClick(){ const s=scene(); if(EXP.over)return;
- // mid-fight the way out is Flee (it costs stress and can fail); Retreat is for between rooms
- if(EXP.combat){ SFX.miss(); showBanner('NOT IN A FIGHT','Retreat is for between rooms — use Flee.',false,1600); return; }
- if(s.busy)return;
+ // the button is disabled mid-fight (the way out is Flee) and at a camp (ride the carriage home); this guards other callers
+ if(EXP.combat||extAtCamp()||s.busy)return;
  s.retreatConfirm=!s.retreatConfirm; SFX.click(); updateHUD(); }
 function confirmRetreat(){ scene().retreatConfirm=false; retreat(); }
 function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD(); }
@@ -157,7 +156,9 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  hudTitle(room,C); hudTrack(room);
  const mb=$('#btn-map'); if(mb)mb.setAttribute('aria-pressed',String(!!s.mapOpen));
  const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
- const rb=$('#btn-retreat'); if(rb){ rb.classList.toggle('locked',!!C); rb.title=C?'Not during a fight — use Flee':''; }
+ const rb=$('#btn-retreat'),atCamp=extAtCamp();
+ if(rb){ rb.disabled=!!C||atCamp;
+  rb.title=C?'Not during a fight — use Flee':atCamp?'Not at a camp — ride the carriage home (safe, full spoils)':''; }
  // the lantern itself shows how much light is left; the top bar says what that light does right now
  hudLight(C);
  // turn chips

@@ -71,7 +71,7 @@ function questGridHTML(dest){
 function roadStepHTML(){ const T=TUNE.exterior;
  return `${startPickerHTML()}<p class="small"
   style="margin-top:6px">Depth bonus <span class="gold">+${T.depthBonusGold}g per step walked</span> ·
-  oil, food and rest only work at camps — pack for the stretch.</p>`; }
+  oil, food and rest only work at camps: the fire relights the lantern, oil keeps it bright — pack for the stretch.</p>`; }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
 /** The camp the Endless Path run starts from: the picker's choice (default best), clamped to 0..best. */
@@ -105,8 +105,10 @@ function applySuggestedProv(){ UI.prov=suggestedProv(MISSIONS.find(x=>x.id===UI.
  SFX.click(); render(); }
 function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior';
  if(ext){ // on the road oil and food only work at camps: warn in camp terms
-  const g=TUNE.torch.oilGain,refills=Math.floor(UI.prov.oil*g/50),meals=Math.floor(UI.prov.food/4);
-  if(UI.prov.oil<sug.oil)w.push(`${UI.prov.oil} oil relights the lantern at ${refills||'no'} camp${refills===1?'':'s'} — the road dims fast`);
+  const X=TUNE.exterior,g=TUNE.torch.oilGain,meals=Math.floor(UI.prov.food/4);
+  // light a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
+  const net=Math.max(1,X.campInterval*(X.torchStep[0]+X.torchStep[1])/2-X.restTorchGain),camps=Math.floor(UI.prov.oil*g/net);
+  if(UI.prov.oil<sug.oil)w.push(`${UI.prov.oil} oil keeps the lantern bright for ~${camps||'no'} camp${camps===1?'':'s'}; after that the camp fire only relights it to Dim`);
   if(UI.prov.food<sug.food)w.push(`${meals||'no'} camp meal${meals===1?'':'s'} (4 food each)`); }
  else{
   if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');

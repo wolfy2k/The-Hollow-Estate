@@ -33,12 +33,20 @@ const TUNE={
  },
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.3, victoryRelicChance:.5,
-  treasureTrinketChance:.55, trinketCarryCap:8,
+  treasureTrinketChance:.55, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   walkDist:1860, walkDur:5100, returnWalkDur:850, walkInDur:780,
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   xpWin:3, xpLoss:2, returnQuirkChance:.4, returnPosQuirkChance:.55,
   returnAfflictShakeChance:.3, retreatStress:10
+ },
+ /* The errand: one random hero walks up to a curio / stash while the party takes a short step (scene-errand.js,
+    expedition-errand.js). Distances are px; speed px/s; ramps are the share of the walk spent speeding up / settling. */
+ errand:{
+  speed:430, minDur:420, maxDur:1500, rampIn:.1, rampOut:.2,
+  gap:8, groundDy:2, topScale:.9,
+  camDelta:{land:90,port:50}, partyStep:{port:14,minLand:24,maxLand:90,maxStill:110},
+  recede:.85, recedeStep:24
  },
  ms:{
   windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430,
@@ -51,13 +59,18 @@ const TUNE={
   bossManorDone:3          // completed manor missions needed (besides all quests posted) to open the Steward
  },
  exterior:{
-  unchartedChance:.25, roadCurioChance:.28,
+  // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
+  // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
+  unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.5,curio:.3,stash:.2}, roadCurioChance:.28,
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: floor(depth/campInterval)), one step per camp, no cap:
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg grow at kneeRate (loot keeps its rate)
   scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.175,knee:12,kneeRate:.8},
-  torchStep:[12,16],       // road torch drain per crossroads: a full lantern ends a 5-step stretch around Dim
+  torchStep:[8,11],        // road torch drain per crossroads: a full lantern reaches the next camp around Bright (~53)
+  // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor), so the road is never a dead lantern
+  // even with no oil left (a stretch costs ~47; oil on top keeps the party Bright/Radiant)
+  restTorchGain:30, restTorchFloor:60,
   // composition by camp level: the last row with camp <= level applies. size = foes per fight (before the Weak/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
   foeMin:2, foeMax:4,
@@ -68,10 +81,11 @@ const TUNE={
    {camp:6,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
   ],
   newBestCrests:1,         // crests for reaching a camp beyond your best
-  manorCamp:3,             // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
+  manorCamp:5,            // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
-  fleeGoldDrop:.15, fleeTorch:15, // a successful flee on the road drops this share of carried gold and this much light
+  ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
+  fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
   retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkDur:3600, legSplit:[.46,.58]

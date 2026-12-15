@@ -106,7 +106,8 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  Start with <b>four heroes</b> on <b>The Ještěd Road</b>. Follow signposts, bring back gold and heirlooms, and upgrade the village.
  Reach new camps to discover destinations and their quests — the Frozen Manor must be found before you can enter it.</p>
  <p style="margin:8px 0"><b class="gold">Camps are your checkpoints.</b> One waits every ${TUNE.exterior.campInterval} crossroads.
- Rest by the fire, use oil and food, then ride home safely or press on. Your furthest camp is saved even if the run ends badly;
+ Rest by the fire once (it heals, eases stress and relights the lantern), use oil and food, then ride home safely or press on.
+ Your furthest camp is saved even if the run ends badly;
  the next expedition can start there, at a lower camp, or from the village edge.</p>
  <p style="margin:8px 0"><b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, certain ranks. Shuffles and pulls can ruin a formation — or save one. Each hero brings <b>four of their five skills</b>: choose them on the hero's page in the Roster.</p>
  <p style="margin:8px 0"><b class="gold">Stress</b> is a second health bar (0–${TUNE.stress.max}). Dread skills, crits, dark fights and grim finds
@@ -118,7 +119,8 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now.
  Radiant: foes deal ${Math.round((1-TUNE.torch.enemyDmgRadiant)*100)}% less damage. Dim: +${TUNE.torch.roundStressLow} stress
  to each hero every fight round. Below ${TUNE.torch.dim}: foes hit harder and surer and nerves fray faster, but loot is
- ×${TUNE.torch.darkLootMult}. Lantern oil restores ${TUNE.torch.oilGain}. On the Ještěd Road, oil, food and rest only work at a camp.</p>
+ ×${TUNE.torch.darkLootMult}. Lantern oil restores ${TUNE.torch.oilGain}. On the Ještěd Road, oil, food and rest only work at a camp,
+ and resting by its fire relights the lantern to at least ${TUNE.exterior.restTorchFloor}.</p>
  <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
  <p style="margin:8px 0"><b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate.
  ${kbd('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.','')}

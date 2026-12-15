@@ -160,6 +160,7 @@ function campLanternProp(ctx,t,x,y,k,alpha){
  ctx.globalCompositeOperation='source-over';
  ctx.translate(x,y); ctx.scale(S,S); ctx.translate(-x,-y);
  lanternBody(ctx,x,y-15,torchL,t,rm);
+ scene().lanternAt={x,y:gy};
  ctx.restore();
 }
 /** Where the camp fire finally stands: a little ahead (right) of the party's resting row, which walks over to it. */

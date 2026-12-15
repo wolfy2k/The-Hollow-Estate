@@ -177,7 +177,7 @@ function drawSignpostLantern(ctx,t,postX,topY,pw){
 /* Outdoor curio / shelter / milestone / roadside-find renderer. */
 function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=null){
  const s=scene();
- if(interactive)s.objectRect=null;
+ if(interactive){ s.objectRect=null; s.objFoot=null; }
  if(alpha<=.01)return;
  const roadObj=roadObjName?{name:roadObjName}:(interactive?s.extRoadObj:null);
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
@@ -203,6 +203,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
   const hw=(roadObj?114:98)*k,rx=Math.max(0,x-hw),ry=Math.min(y-235*k,lyTop-24);
   const rw=Math.min(VW-rx,hw*2);
   s.objectRect={x:rx,y:ry,w:rw,h:(y+18)-ry};
+  if(FOOT_EXT[kind]!=null)setObjFoot(x,y,k,FOOT_EXT[kind]);
  }
  const hover=interactive&&!!s.hoverObj;
  ctx.save(); ctx.globalAlpha*=alpha;
@@ -241,6 +242,9 @@ function drawExteriorPropByKind(ctx,t,kind,x,y,k,room){
  else if(kind==='kiln')extPropKiln(ctx,t,x,y);
  else if(kind==='woodpile')extPropWoodpile(ctx,x,y);
  else if(kind==='highseat')extPropHighSeat(ctx,x,y);
+ else if(kind==='bell')extPropBell(ctx,x,y);
+ else if(kind==='scarecrow')extPropScarecrow(ctx,x,y);
+ else if(kind==='icehole')extPropIceHole(ctx,x,y);
  else { propChest(ctx,x,y); extSnowBase(ctx,x,y,88); }
 }
 function extPropKind(name){
@@ -253,5 +257,8 @@ function extPropKind(name){
  if(/Kiln/.test(name))return 'kiln';
  if(/Woodcutter/.test(name))return 'woodpile';
  if(/High Seat/.test(name))return 'highseat';
+ if(/Bell/.test(name))return 'bell';
+ if(/Scarecrow/.test(name))return 'scarecrow';
+ if(/Ice-Fisher/.test(name))return 'icehole';
  return 'chest';
 }

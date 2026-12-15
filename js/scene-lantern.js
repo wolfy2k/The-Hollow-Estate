@@ -34,7 +34,7 @@ function lightDropBanner(band,tries=0){ const bn=$('#banner'); if(!bn)return;
  if(bn.classList.contains('show')){ if(tries<24)setTimeout(()=>{ if(EXP&&!EXP.combat&&torchBand()===band)lightDropBanner(band,tries+1); },500); return; }
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
  const what=band===3?'Foes are no longer weakened':fx.join(' · ');
- const tail=band===0?(isExterior()?' · relight at the next camp':' · burn oil'):'';
+ const tail=band===0?(isExterior()?' · rest by the next camp fire to relight':' · burn oil'):'';
  showBanner(torchLabel(band).toUpperCase(),esc(what+tail),band<=1,4200,true); }
 /** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
 function lightNextText(){ const band=torchBand(); if(band===0)return 'The lantern is out.';
@@ -48,10 +48,13 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
   <b class="lt-n">${lightGauge(b)}${torchLabel(b)}</b>
   <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span></div>`).join('');
  const oil=`Lantern Oil +${T.oilGain} light${ext?' · burn it at a camp':''} · ${EXP.prov.oil} in supplies`;
+ const X=TUNE.exterior,fire=ext?`Rest by a camp fire (once per camp): +${X.restTorchGain} light, and never below ${X.restTorchFloor}. `
+  +'Oil on top keeps the lantern bright.':`Resting in a servants’ room trims the lantern: +${TUNE.expedition.restTorchGain} light.`;
  mm.innerHTML=`<h3>The Lantern · Light ${Math.round(EXP.torch)}/100</h3>
   <p class="small map-intro">Lower light makes fights harder and wears the party down, but darkness pays better.</p>
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
+  <p class="small lt-oil">${esc(fire)}</p>
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-act="toggleLight">Close (L)</button></div>`; }
 /** Open/close the lantern panel; it shares the map's panel, so opening one closes the other. */
 function toggleLight(){ const s=scene(); s.lightOpen=!s.lightOpen; if(s.lightOpen){ s.mapOpen=false; s.lootOpen=false; } SFX.click(); updateHUD(); }

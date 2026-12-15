@@ -5,13 +5,17 @@
 'use strict';
 function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock())return; EXP.prov.oil--;
  EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100); SFX.sparkle();
- const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,26,'255,190,90');
- floater(fp.x+40,fp.y-L.sprite-44,`+${TUNE.torch.oilGain} light`,'255,210,120',26);
+ const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
+ motes(la.x,la.y,26,'255,190,90');
+ scene().floaters=scene().floaters.filter(f=>!/ light$/.test(f.text)); // a quick re-press replaces the old text
+ floater(la.x,la.y-10,`+${TUNE.torch.oilGain} light`,'#ffd278',26);
  narrate('Oil feeds the lantern. Shadows retreat to a respectful distance.',3000);
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<4||scene().busy||campOnlyBlock())return; EXP.prov.food-=4;
- partyHeroes().forEach((h,i)=>{h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
-  const pp=partyPos(i); floater(pp.x,pp.y-L.sprite*pp.scale-40,'+HP −stress','140,255,170',20);});
+ partyHeroes().forEach((h,i)=>{ const before=h.hp; h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
+  const pp=partyPos(i),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
+  motes(pp.x,pp.y-L.sprite*pp.scale*.45,10,'150,255,170');
+  if(gain>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'+'+gain,'#9dffb0',26);});
  SFX.heal(); narrate('A cold meal, eaten quickly. It helps more than it should.',3000);
  save(); updateHUD(); }
 /* ---- traversal motion model -------------------------------------------
@@ -116,7 +120,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   const wp=partyPos(idx);
   floater(wp.x,wp.y-L.sprite-30,'⚠ something glints in the frost…','#ffd76a',21);
   SFX.creak(); await gsleep(620);
-  const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
+  const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
   SFX.trap(); flash('255,60,40',.3); shake(3.6);
   h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
   floater(s.trapX,s.trapY-L.sprite-42,'TRAP! −'+dmg+' HP','#ff8a7a',30);

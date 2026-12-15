@@ -33,7 +33,7 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  let tw=ctx.measureText(txt).width;
  if(tw>VW-44){ fs=Math.max(10.5,fs*(VW-44)/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
  const ly=Math.max(L.stageTop+28,y-250*k);
- const lx=clamp(x,tw/2+14,Math.max(tw/2+14,VW-tw/2-14));
+ const lx=clamp(Math.max(x,errandPlateRight()+tw/2+9),tw/2+14,Math.max(tw/2+14,VW-tw/2-14)); // clear of the errand hero's plate
  ctx.fillStyle=hover?'rgba(74,56,24,.95)':isMs?'rgba(42,32,14,.90)':'rgba(4,7,12,.84)';
  ctx.beginPath(); ctx.roundRect(lx-tw/2-9,ly-17,tw+18,24,5); ctx.fill();
  if(s&&s.objectRect){ // the plate is wider than the object: tapping the label itself must work too

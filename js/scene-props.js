@@ -5,7 +5,7 @@
 'use strict';
 function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
- if(interactive)s.objectRect=null;
+ if(interactive){ s.objectRect=null; s.objFoot=null; }
  const active=(room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared;
  if(!active&&room.type!=='boss')return;
  if(alpha<=.01)return; // furniture scrolls/fades with its room only
@@ -21,6 +21,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   if(s.doorLabelBottom!=null)lyTop=Math.max(lyTop,s.doorLabelBottom+26);
   const ry=Math.min(y-250*k,lyTop-22);
   s.objectRect={x:x-100*k,y:ry,w:200*k,h:(y+14)-ry};
+  if(FOOT_ROOM[roomPropKind(room)]!=null)setObjFoot(x,y,k,FOOT_ROOM[roomPropKind(room)]);
  }
  const hover=clickOk&&!!s.hoverObj;
  const pulse=.8+.2*Math.sin(t*2.2);
@@ -44,11 +45,13 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  ctx.restore();
 }
 /* Select and draw the room object prop for this room or curio. */
-function drawRoomPropKind(ctx,t,room,x,y){
- const kind=room.type==='treasure'?'chest':room.type==='rest'?'rest':room.type==='boss'?'boss':
+function roomPropKind(room){
+ return room.type==='treasure'?'chest':room.type==='rest'?'rest':room.type==='boss'?'boss':
   /Strongbox/.test(room.curio)?'chest':/Portrait/.test(room.curio)?'portrait':
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
-  /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest';
+  /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest'; }
+function drawRoomPropKind(ctx,t,room,x,y){
+ const kind=roomPropKind(room);
  if(kind==='chest'){
   propChest(ctx,x,y);
  }
@@ -269,6 +272,7 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
   // hero's stat plate would cover the label — slide it clear to the right
   if(!PORTRAIT){ const frontRight=partyPos(0).x+clamp(L.spacing-8,56,112)/2+6;
    lx2=clamp(Math.max(lx2,frontRight+tw/2+9),tw/2+12,Math.max(tw/2+12,VW-tw/2-12)); }
+  lx2=clamp(Math.max(lx2,errandPlateRight()+tw/2+9),tw/2+12,Math.max(tw/2+12,VW-tw/2-12)); // clear of the errand hero's plate
   ctx.fillStyle=hover?'rgba(74,56,24,.95)':'rgba(4,7,12,.82)';
   ctx.beginPath();ctx.roundRect(lx2-tw/2-9,ly2-18,tw+18,25,5);ctx.fill();
   if(s.objectRect){ // the plate is wider than the object: tapping the label itself must work too

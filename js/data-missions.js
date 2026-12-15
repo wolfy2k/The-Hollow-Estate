@@ -114,5 +114,20 @@ const EXT_CURIOS=[
   bare:[['lootSmall',.45,'A hunter’s purse hung from a nail inside the hide.'],
    ['trap',.55,'Another rung snaps. The fall is short and hard.']],
   withItem:[['loot',.65,'Up top: a game-warden’s box, and its key taped under the seat.'],
-   ['heal',.35,'Dried venison and a flask of slivovice, hidden from the wolves.']]}];
+   ['heal',.35,'Dried venison and a flask of slivovice, hidden from the wolves.']]},
+ /* Pure gambles: nothing in the pack makes these safe (no item, bare outcome only). */
+ {n:'Toll Bell',d:'A bronze bell on a timber yoke, rope frayed to a hand’s length. It has not rung since the thaw that never came.',
+  bare:[['lootSmall',.25,'Wedged in the yoke: a collection purse, rusted shut, still heavy.'],
+   ['stressHeal',.4,'One clean note rolls down the valley. For a breath, the road feels less alone.'],
+   ['stress',.35,'It rings once, though no one touched it. Something far up the mountain rings back.']]},
+ {n:'Field Scarecrow',d:'A coat on a cross-post, a sack for a face. The crow on its arm does not fly off as you come near.',
+  bare:[['lootSmall',.35,'Sewn into the lining, the farmer’s winter coins.'],
+   ['heirloom',.15,'Tied around its neck: a silver crest on a bootlace.'],
+   ['trinket',.2,'A charm of knotted straw and bone. It feels warm in the palm.'],
+   ['disease',.3,'The straw is damp with something black. By dusk the fever has settled in.']]},
+ {n:'Ice-Fisher’s Hole',d:'A black hole chopped in the ice, a rod propped beside it. The line is moving, and nobody is holding it.',
+  bare:[['loot',.3,'The line comes up heavy with a sealed fish-tin full of coin.'],
+   ['lootSmall',.2,'A few good fish, and a pouch the fisher left under the stool.'],
+   ['heal',.15,'A flask of hot broth wrapped in a hide, still warm.'],
+   ['hurt',.35,'The ice groans, gives, and drops a leg into the black water.']]}];
 function findCurio(name){ return CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }

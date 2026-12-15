@@ -110,7 +110,7 @@ async function enterRoomCombat(opts){ const s=scene();
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in
- s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;s.lastAction='';
+ s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;s.lastAction='';
  SFX.stress(); shake(1.8);
  if(roadAmbush){
   showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);

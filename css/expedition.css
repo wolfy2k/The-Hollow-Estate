@@ -148,7 +148,8 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #narrator.show .n-text{opacity:1}
 /* dock content rises in from below whenever a NEW set appears (buttons, hint, narration line), the same gesture as the
    combat dock growing from the bottom; JS only replaces dock content when it changes, so this never replays on a HUD tick */
-@keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* no opacity in `to`: it would hold at 1 (fill-mode both) and undo a disabled/soft button's own dimming */
+@keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{transform:none}}
 #action-bar.on>*,#hintbar.on,#narrator.show .n-text,#narrator .n-hint{animation:dockIn .28s cubic-bezier(.2,.7,.2,1) both}
 #action-bar.on>:nth-child(2){animation-delay:.04s}#action-bar.on>:nth-child(3){animation-delay:.08s}
 #action-bar.on>:nth-child(n+4){animation-delay:.12s}
@@ -185,7 +186,6 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 /* exploration provisions: what they do, with the count or the reason on a quiet sub-line */
 #action-bar .prov-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 12px}
 #action-bar .prov-btn .sub{display:block;font-family:'Crimson Pro',serif;font-size:calc(11px*var(--ts,1));font-weight:400;color:#b9a888;letter-spacing:0;margin-top:1px}
-#action-bar .prov-btn.soft{opacity:.62}
 #action-bar .prov-btn:disabled .sub{color:var(--dim)}
 #action-bar .ext-flare-btn:not(:disabled){border-color:rgba(248,142,88,.7);color:#ffe2c6}
 #action-bar .ext-flare-btn:not(:disabled):hover{border-color:#ff9e6d;box-shadow:0 0 14px rgba(255,130,78,.36)}
@@ -520,7 +520,6 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
 #banner.show ~ .guide{opacity:0;pointer-events:none}
 @media (orientation:landscape){.game-shell.in-combat .guide{left:12px;transform:none;width:min(460px,46%)}}
 .guide[hidden]{display:none}
-#btn-retreat.locked{opacity:.42;border-style:dashed;filter:saturate(.4)}
 @media(max-width:560px){
  .guide{left:10px;right:10px;width:auto;transform:none;bottom:calc(var(--dock-h,160px) + 6px);padding:6px 8px 6px 10px;gap:8px}
  .guide p{font-size:calc(12.5px*var(--ts,1));line-height:1.22}
@@ -541,7 +540,6 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
 .combat-items{display:grid;gap:10px;margin-top:16px}
 .combat-items button{display:flex;flex-direction:column;gap:4px;min-height:44px;text-align:left;white-space:normal}
 .combat-items button .small{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0}
-.combat-items button:disabled{opacity:.7}
 
 /* ===== Portrait Combat & 2x2 Skill Grid ===== */
 @media (orientation:portrait){

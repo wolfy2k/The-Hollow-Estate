@@ -48,7 +48,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   start:Object.fromEntries(UI.party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
- const s=scene(); s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;
+ const s=scene(); s.errand=null; s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.lootSeen=0;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  UI.screen='expedition'; save(); render();
@@ -56,7 +56,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
  narrate(pickNarr(isExt?'extStart':mission.objective==='boss'?'boss':'start'));
  hint(isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
- tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5 crossroads, and oil, food and rest work only there (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
+ tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5 crossroads, and oil, food and rest work only there: Rest by the Fire heals, calms and relights the lantern (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -102,7 +102,8 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  EXP.party=heroes.map(u=>u.hero.id);
- const s=scene(); s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;
+ const s=scene(); s.errand=null;
+ s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
  showBanner('THE FIGHT RESUMES','Round '+EXP.combat.round+' — exactly where the lantern left it.',true,1900);

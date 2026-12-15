@@ -39,6 +39,8 @@ button{
  border:1px solid var(--line-strong);border-radius:4px;padding:10px 16px;font-size:var(--fs-meta);
  letter-spacing:.06em;min-height:40px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
 button:hover:not(:disabled){background:var(--ink-btn-hi);border-color:var(--gold);color:#fff;box-shadow:0 0 14px rgba(201,164,92,.3)}
+/* THE disabled look: one rule for every button. Turn a button off with the `disabled` attribute and nothing else; never add a
+   per-button faded/dashed variant or an opacity override (and no animation may end on opacity:1). */
 button:disabled{opacity:.42;cursor:not-allowed;border-style:dashed;filter:saturate(.4)}
 button.primary{background:linear-gradient(180deg,#6d1f24,#431114);border-color:#d98a7a;color:#ffe9d6}
 button.primary:hover:not(:disabled){background:linear-gradient(180deg,#8c2830,#55171b);border-color:#d98a7a;box-shadow:0 0 18px rgba(164,35,42,.6)}
