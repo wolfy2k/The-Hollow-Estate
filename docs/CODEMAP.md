@@ -10,7 +10,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (134) Mission objectives and room curio outcome tables.
 - js/data-narration.js (122) Narrator lines, barks and non-repeating line picker.
-- js/data-tuning.js (94) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (97) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (122) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -54,7 +54,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (160) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (154) Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
-- js/expedition-exterior.js (344) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
+- js/expedition-exterior.js (345) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (180) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (38) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (207) Expedition rooms: stress, loot, curios, treasure, resting.
@@ -78,4 +78,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/base.css (459) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:33 · Backdrops & Title Screen:69 · Shell, Topbar, Tabs & Hero Cards:111 · Village Hub & Places:180 · Modals & Map Nodes:228 · Embark, Destinations & Party Slots:294 · Short Landscape & Portrait Hub Overrides:371 · Checklist, Toast, Spend Feedback & Mobile Topbar:400
 - css/expedition.css (607) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:124 · Skill Cards, Minimap, Lantern & Spoils Panels:197 · Expedition Summary Overlay:257 · Short Landscape Variant:280 · Portrait Variant:328 · Fullscreen, Turn Status & Very Short Landscape:442 · Guide Card, Upward Narrator & Combat Supplies:521 · Portrait Combat & 2x2 Skill Grid:552
 
-Total JS: 10131 lines in 60 files.
+Total JS: 10135 lines in 60 files.

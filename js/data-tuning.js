@@ -61,7 +61,10 @@ const TUNE={
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
-  unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.5,curio:.3,stash:.2}, roadCurioChance:.28,
+  unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
+  // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
+  // findGoldMult tops up the gold of the finds that remain (road only)
+  quietShare:.65, findGoldMult:2.2,
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: floor(depth/campInterval)), one step per camp, no cap:

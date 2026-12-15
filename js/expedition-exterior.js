@@ -20,10 +20,11 @@ function exteriorDepthBonus(depth){
   trinketChance:d>=T.depthBonusTrinketAt?T.depthBonusTrinketChance:0
  };
 }
-/** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a curio or a stash (stash is not guaranteed). */
+/** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a quiet track, a curio or a stash. */
 function pickExteriorType(depth,used,wantFoes){
  if(campAtDepth(depth))return 'milestone';
  if(wantFoes)return 'battle';
+ if(Math.random()<TUNE.exterior.quietShare)return 'empty'; // labelled Quiet Track: a known, safe, empty stretch
  return Math.random()<TUNE.exterior.stashShare?'treasure':'curio';
 }
 /** What an Uncharted board hides: a quiet track (nothing), a curio or a stash. Never two quiet tracks in a row. */

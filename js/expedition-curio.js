@@ -19,7 +19,7 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
  showBanner('HEART ATTACK',sub,true,2200);
  narrate(`${first} clutches at the chest and folds into the snow. The dread was too much to carry.`,4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
-function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.depth).loot:1,t=isExterior()?lm:EXP.tier,dark=EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1,s=scene();
+function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.depth).loot:1,t=isExterior()?lm:EXP.tier,dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?TUNE.exterior.findGoldMult:1),s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
