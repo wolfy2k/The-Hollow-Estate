@@ -8,7 +8,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2k tokens: file index) first, then only the per-file list you need: `docs/codemap/<file>.md` (functions + line numbers).
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
-4. Verify with **`npm run check`** (type check + wiring, house rules, codemap freshness, size ratchet) and the **smoke test** (below). Do not hand-drive the browser for routine checks.
+4. Verify with **`npm run check`** (type check + wiring, house rules, codemap freshness, size ratchet) and **`npm run smoke`** (one line of output). Never hand-drive the browser for routine checks.
    **Styling-only changes** (CSS alignment, spacing, sizes, colours): do not run check or the smoke test; just double-check the
    specific view that changed (open its fixture, look at it). Keep check + smoke for JS, logic and layout-engine changes.
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
@@ -21,7 +21,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
 | `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. |
-| Smoke test | Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 41/41` (details in `window.__smoke`). Scenario list and fixture URLs (`&fixture=combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
+| `npm run smoke` | Headless Chrome/Edge, ~30 s, prints one line `SMOKE PASS 41/41` (or `SMOKE FAIL` + the failed steps; `-- --steps` lists all; `-- --show` opens a visible window, `--speed=N` slows it). Same as opening `index.html?dev=1&speed=4&seed=1&smoke=1`. Needs Node 22+. Scenario list and fixture URLs (`&fixture=combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 `?dev=1` is silent (no AudioContext is created); add `&sound=1` to hear sound and music in a dev session.

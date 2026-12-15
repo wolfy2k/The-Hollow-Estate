@@ -7,7 +7,8 @@
     "types": "tsc -p tsconfig.json",
     "codemap": "node tools/codemap.mjs",
     "where": "node tools/where.mjs",
-    "css": "node tools/css-where.mjs"
+    "css": "node tools/css-where.mjs",
+    "smoke": "node tools/smoke.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

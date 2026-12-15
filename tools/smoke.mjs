@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+/* One-command smoke test: runs index.html?dev=1&speed=4&seed=1&smoke=1 in headless Chrome/Edge and prints ONE line.
+   PASS:  SMOKE PASS 41/41
+   FAIL:  SMOKE FAIL 40/41 followed by one line per failed step.
+   Usage: npm run smoke [-- --steps] [--show] [--speed=N]
+   --steps lists every step; --show opens a visible window (kept open 5 s after the result); --speed=N overrides speed=4. Needs Node 22+ (global WebSocket) and Chrome or Edge;
+   set CHROME=<path> to override. No dependencies. Replaces driving the browser by hand. */
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TIMEOUT_MS = 120000;
+const candidates = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+const exe = candidates.find(p => p && existsSync(p));
+if (!exe) { console.log('SMOKE ERROR no Chrome/Edge found (set CHROME=<path>)'); process.exit(2); }
+if (typeof WebSocket === 'undefined') { console.log('SMOKE ERROR needs Node 22+ (global WebSocket)'); process.exit(2); }
+
+const show = process.argv.includes('--show');
+const speed = (process.argv.find(a => a.startsWith('--speed=')) || '--speed=4').slice(8);
+const url = pathToFileURL(join(ROOT, 'index.html')).href + `?dev=1&speed=${speed}&seed=1&smoke=1`;
+const prof = mkdtempSync(join(tmpdir(), 'hollow-smoke-'));
+const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', '--disable-gpu']), '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${prof}`, url], { stdio: 'ignore' });
+const done = (code, msg) => { if (msg) console.log(msg); setTimeout(() => { try { chrome.kill(); } catch {}
+  setTimeout(() => { try { rmSync(prof, { recursive: true, force: true }); } catch {} process.exit(code); }, 300); }, show && code < 2 ? 5000 : 0); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  let port; const t0 = Date.now();
+  while (!port && Date.now() - t0 < 15000) { await sleep(150); try { port = readFileSync(join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+  if (!port) return done(2, 'SMOKE ERROR browser did not start');
+  let target;
+  while (!target && Date.now() - t0 < 20000) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch {} if (!target) await sleep(150); }
+  if (!target) return done(2, 'SMOKE ERROR no page target');
+  const ws = new WebSocket(target.webSocketDebuggerUrl); let id = 0; const pend = new Map();
+  ws.onmessage = e => { const m = JSON.parse(e.data); pend.get(m.id)?.(m); pend.delete(m.id); };
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  const evalJs = expr => new Promise(res => { const i = ++id; pend.set(i, res); ws.send(JSON.stringify({ id: i, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); });
+  const start = Date.now();
+  while (Date.now() - start < TIMEOUT_MS) {
+    const r = (await evalJs('document.title + "\\u0001" + JSON.stringify(window.__smoke||null)')).result?.result?.value || '';
+    const [title, json] = r.split('\u0001');
+    if (/^SMOKE (PASS|FAIL)/.test(title)) {
+      const rep = JSON.parse(json || 'null') || { failures: [], steps: [] };
+      const lines = [title, ...(rep.failures || []).map(f => '  FAIL ' + f)];
+      if (process.argv.includes('--steps')) lines.push(...(rep.steps || []).map(s => '  ' + s));
+      return done(/PASS/.test(title) ? 0 : 1, lines.join('\n'));
+    }
+    await sleep(400);
+  }
+  done(1, `SMOKE TIMEOUT after ${TIMEOUT_MS / 1000}s (title: ${(await evalJs('document.title')).result?.result?.value})`);
+})().catch(e => done(2, 'SMOKE ERROR ' + e.message));
