@@ -6,7 +6,8 @@
     "check": "tsc -p tsconfig.json && node tools/check.mjs",
     "types": "tsc -p tsconfig.json",
     "codemap": "node tools/codemap.mjs",
-    "where": "node tools/where.mjs"
+    "where": "node tools/where.mjs",
+    "css": "node tools/css-where.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

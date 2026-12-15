@@ -5,3 +5,7 @@
 *.mp3 binary
 *.ogg binary
 *.woff2 binary
+
+# generated code map: keep tracked, but hide from diffs so reviews do not spend tokens on it
+docs/CODEMAP.md -diff linguist-generated
+docs/codemap/** -diff linguist-generated
