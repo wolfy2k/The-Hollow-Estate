@@ -246,6 +246,14 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 .lt-find i{font-style:normal;color:var(--gold2)}
 .lt-empty{margin:0 0 4px}.lt-risk b{color:#f0a08a;font-weight:600}
 .lt-next{color:#ffcf7a;margin-top:6px}.lt-oil{color:#cdbb92}
+.lt-foot{justify-content:space-between;align-items:center;margin-top:8px}
+.lt-switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;color:#cdbb92;cursor:pointer;font:inherit;font-size:calc(13px*var(--ts,1))}
+.lt-knob{position:relative;width:34px;height:18px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid var(--line-strong);transition:background .15s}
+.lt-knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#8d8266;transition:left .15s,background .15s}
+.lt-switch[aria-checked="true"] .lt-knob{background:rgba(201,164,92,.35)}
+.lt-switch[aria-checked="true"] .lt-knob::after{left:18px;background:#ffd76a}
+.lt-switch:hover:not(:disabled),.lt-switch:active:not(:disabled){background:none;box-shadow:none;border:0;color:#fff}
+.lt-switch:focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
 /* ===== Expedition Summary Overlay ===== */
 #summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:14px}
 #summary[hidden]{display:none}

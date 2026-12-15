@@ -89,6 +89,7 @@ function exploreProps(ctx,t,dt,s){
 }
 /* Exterior signpost and roadside object pass during transit or standing. */
 function exploreExteriorProps(ctx,t,dt,s){
+  s.onwardRect=null;
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0,rem=(tr.dist||0)-trav;
    s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.doorRec=0;
@@ -114,6 +115,7 @@ function exploreExteriorProps(ctx,t,dt,s){
   }else if(s.extRoadObj){
    s.doors=[]; s.doorRec=1;
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1);
+   if(!s.busy&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio')extOnwardMarker(ctx,t,s); // a way past the find, drawn on the road itself
   }else{
    const recT=Math.max(s.mapOpen?1:0,approachRecede(s)); // party at a curio: signpost recedes
    s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
@@ -140,7 +142,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
   const walking=s.walking!==0||moving;
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
-  sceneFigureLight(0,pos.x,pos.y,sprH); // the lantern lights its own party, plates included
+  sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
   /* Walking, not hopping — and not stretching or levitating either.
      The figure is rigid and never translates vertically or fore-aft:
      baseY stays on the ground line (shadow and ring planted with it)

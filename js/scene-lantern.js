@@ -26,7 +26,7 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
  lab.textContent=torchLabel(band);
  tl.dataset.band=String(band); tl.classList.toggle('low',band<=1); tl.setAttribute('aria-pressed',String(!!s.lightOpen));
  tl.setAttribute('aria-label',`The lantern (L): light ${t} of 100, ${torchLabel(band)}, ${torchEffects(band).map(e=>e[0]).join(', ')}`);
- if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended)lightDropBanner(band);
+ if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended&&lightAlertsOn())lightDropBanner(band);
  s.torchBand=band; }
 /** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
 function lightDropBanner(band,tries=0){ const bn=$('#banner'); if(!bn)return;
@@ -55,7 +55,14 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>
-  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="ghost" data-act="toggleLight">Close (L)</button></div>`; }
+  <div class="row lt-foot"><button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
+   <i class="lt-knob"></i><span>Light alerts</span></button>
+   <button class="ghost" data-act="toggleLight">Close (L)</button></div>`; }
+/** Notifications (the banner) when the lantern drops a level; on unless the player switched them off. */
+function lightAlertsOn(){ return settings().lightAlerts!==false; }
+function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();
+ try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){}
+ save(); updateHUD(); }
 /** Open/close the lantern panel; it shares the map's panel, so opening one closes the other. */
 function toggleLight(){ const s=scene(); s.lightOpen=!s.lightOpen; if(s.lightOpen){ s.mapOpen=false; s.lootOpen=false; } SFX.click(); updateHUD(); }
-registerFns({toggleLight});
+registerFns({toggleLight,toggleLightAlerts});

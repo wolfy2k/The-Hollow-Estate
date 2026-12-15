@@ -18,11 +18,12 @@ const RETREAT_TIP='Retreat (top right) works between fights. On the road, it dro
  +Math.round((1-TUNE.exterior.retreatGoldKeep)*100)+'% of carried gold — camps and Signal Flares are safer. In a fight, use Flee.';
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
- s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false;
+ s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
  if(!EXP.combat){ const onObj=s.objectRect&&p.x>=s.objectRect.x&&p.x<=s.objectRect.x+s.objectRect.w&&p.y>=s.objectRect.y&&p.y<=s.objectRect.y+s.objectRect.h;
-  s.hoverObj=!!onObj;
+  s.hoverObj=!!onObj&&!s.hoverOnward;
   const d=onObj?null:s.doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h);
-  if(d){ s.hoverDoor=d.id; if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); } cv.style.cursor=d||onObj?'pointer':'default'; }
+  if(d){ s.hoverDoor=d.id; if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); }
+  cv.style.cursor=d||onObj||s.hoverOnward?'pointer':'default'; }
  else { const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
   const u=pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
   if(u)s.hoverUid=u.uid;
@@ -40,7 +41,10 @@ function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)re
  if(EXP.combat){ const C=EXP.combat,targeting=C.phase==='player'&&C.selSkill!=null;
   unit=pickUnit(p,targeting?validTargets(activeUnit(),curSkill()):allUnits());
   if(targeting&&unit){ s.hoverUid=unit.uid; s.selTargetUid=unit.uid; renderPreview(); } } // show the hit/crit preview while held
- s.press={x:p.x,y:p.y,uid:unit?unit.uid:null,door:hitDoor(p),obj:hitObject(p)}; }
+ if(s.curioChoice&&!hitObject(p))s.hoverObj=false; // tapping elsewhere disarms the object
+ s.press={x:p.x,y:p.y,uid:unit?unit.uid:null,door:hitDoor(p),obj:hitObject(p),onward:hitOnward(p)}; }
+/** The "Continue road" marker beside a roadside find (drawn whenever the find stands on the road and the party is idle). */
+function hitOnward(p){ const s=scene(),o=s.busy?null:s.onwardRect; return !!o&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h; }
 function hitObject(p){ const o=scene().objectRect; return !!o&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h; }
 function hitDoor(p){ const d=scene().doors.find(d=>p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h); return d?d.id:null; }
 function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=null;
@@ -55,9 +59,12 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
   const u=pickUnit(p,allUnits());
   if(u&&u.uid===pr.uid)unitInfo(u);
   return; }
+ if(pr.onward&&hitOnward(p)){ SFX.click(); leaveCurio(); return; }
  // exploration: the curio object stands in front of the door row, so the object wins; press and release must agree
- if(pr.obj&&hitObject(p)){ // a second tap on a curio never spends the item: the choice buttons decide
-  if(s.curioChoice){ hint('Choose below: bare-handed or with the item'); SFX.click(); return; }
+ if(pr.obj&&hitObject(p)){ // the first touch tap only arms the object (label shows the action), the second confirms
+  if(s.curioChoice){
+   if(s.hoverObj){ const c=activeCurio(); resolveCurio(!!(c&&c.item&&(EXP.prov[c.item]||0)>0)); return; } // mouse: label said "Click · Use"
+   s.hoverObj=true; hint('Tap the object again to confirm, or choose below'); SFX.click(); return; } // touch: first tap arms it
   approachObject(); return; }
  const id=hitDoor(p);
  if(id!=null&&!pr.obj&&id===pr.door){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(id); } }

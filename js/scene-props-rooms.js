@@ -4,7 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* Snowdrift grave with a weathered headstone and memorial taper. */
-function propGrave(ctx,x,y){
+function propGrave(ctx,t,x,y){
   ctx.save();
   // weathered stone headstone with bevel, crack, and ink contour
   const sg2=ctx.createLinearGradient(x-26,0,x+26,0);
@@ -31,11 +31,12 @@ function propGrave(ctx,x,y){
   // memorial lantern/candle beside the grave
   ctx.fillStyle='#cfc09e';ctx.strokeStyle='rgba(8,10,14,.8)';ctx.lineWidth=1.5;
   ctx.fillRect(x+44,y-76,11,42);ctx.strokeRect(x+44,y-76,11,42);
-  const fl=ctx.createRadialGradient(x+49.5,y-86,2,x+49.5,y-86,32);
-  fl.addColorStop(0,'rgba(255,215,120,.88)');fl.addColorStop(1,'rgba(255,150,50,0)');
+  const ff=flameFlicker(t,.4),fl=ctx.createRadialGradient(x+49.5,y-86,2,x+49.5,y-86,32*ff);
+  fl.addColorStop(0,`rgba(255,215,120,${.88*Math.min(1,ff)})`);fl.addColorStop(1,'rgba(255,150,50,0)');
   ctx.globalCompositeOperation='screen';ctx.fillStyle=fl;
-  ctx.beginPath();ctx.arc(x+49.5,y-86,32,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='#ffe89c';ctx.beginPath();ctx.ellipse(x+49.5,y-84,3.5,6.5,0,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.arc(x+49.5,y-86,32*ff,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#ffe89c';ctx.beginPath();ctx.ellipse(x+49.5+Math.sin(t*3.1)*.5,y-84,3.5,6.5*ff,0,0,6.283);ctx.fill();
+  propGroundMist(ctx,t,x,y,100,7);
   ctx.restore();
 }
 /* Dining table set for twelve, draped linen and flickering candles. */
@@ -98,7 +99,7 @@ function propConfessional(ctx,t,x,y){
   ctx.restore();
 }
 /* Rubble-choked doorway with faceted masonry, broken beam, and snow cap. */
-function propRubble(ctx,x,y){
+function propRubble(ctx,t,x,y){
   ctx.save();
   // jutting splintered timber beam behind the masonry
   ctx.fillStyle='#352414';ctx.strokeStyle='rgba(6,8,12,.9)';ctx.lineWidth=2.2;
@@ -118,10 +119,11 @@ function propRubble(ctx,x,y){
   ctx.fillStyle='rgba(212,232,248,.58)';
   ctx.beginPath();ctx.ellipse(x+18,y-114,22,5.5,.15,Math.PI,0);ctx.fill();
   ctx.beginPath();ctx.ellipse(x+10,y-86,28,5,-.08,Math.PI,0);ctx.fill();
+  propDust(ctx,t,x,y-40,90,110,3);
   ctx.restore();
 }
 /* Servants' rest: a carved wooden cot, rumpled blanket, and bedside candle. */
-function propRest(ctx,x,y){
+function propRest(ctx,t,x,y){
   ctx.save();
   const oak=ctx.createLinearGradient(x-106,y-106,x+106,y);
   oak.addColorStop(0,'#4b341e');oak.addColorStop(.5,'#2f2012');oak.addColorStop(1,'#181008');
@@ -143,11 +145,11 @@ function propRest(ctx,x,y){
   // bedside crate + flickering candle
   ctx.fillStyle='#2a1d11';ctx.fillRect(x+112,y-68,32,68);ctx.strokeRect(x+112,y-68,32,68);
   ctx.fillStyle='#efe2be';ctx.fillRect(x+125,y-102,6,34);ctx.strokeRect(x+125,y-102,6,34);
-  const cg=ctx.createRadialGradient(x+128,y-114,2,x+128,y-114,86);
-  cg.addColorStop(0,'rgba(255,204,114,.85)');cg.addColorStop(1,'rgba(255,150,50,0)');
+  const ff=flameFlicker(t,2.2),cg=ctx.createRadialGradient(x+128,y-114,2,x+128,y-114,86*ff);
+  cg.addColorStop(0,`rgba(255,204,114,${.85*Math.min(1,ff)})`);cg.addColorStop(1,'rgba(255,150,50,0)');
   ctx.globalCompositeOperation='screen';ctx.fillStyle=cg;
-  ctx.beginPath();ctx.arc(x+128,y-114,86,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='#fff0b8';ctx.beginPath();ctx.ellipse(x+128,y-108,3,6,0,0,6.283);ctx.fill();
+  ctx.beginPath();ctx.arc(x+128,y-114,86*ff,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#fff0b8';ctx.beginPath();ctx.ellipse(x+128+Math.sin(t*3.4)*.6,y-108,3,6*ff,0,0,6.283);ctx.fill();
   ctx.restore();
 }
 /* The Steward's ring of keys. */

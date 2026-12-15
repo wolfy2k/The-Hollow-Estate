@@ -53,13 +53,13 @@ function roomPropKind(room){
 function drawRoomPropKind(ctx,t,room,x,y){
  const kind=roomPropKind(room);
  if(kind==='chest'){
-  propChest(ctx,x,y);
+  propChest(ctx,x,y,t);
  }
  else if(kind==='portrait'){
-  propPortrait(ctx,x,y);
+  propPortrait(ctx,t,x,y);
  }
  else if(kind==='grave'){
-  propGrave(ctx,x,y);
+  propGrave(ctx,t,x,y);
  }
  else if(kind==='table'){
   propTable(ctx,t,x,y);
@@ -68,20 +68,20 @@ function drawRoomPropKind(ctx,t,room,x,y){
   propConfessional(ctx,t,x,y);
  }
  else if(kind==='rubble'){
-  propRubble(ctx,x,y);
+  propRubble(ctx,t,x,y);
  }
  else if(kind==='rest'){
-  propRest(ctx,x,y);
+  propRest(ctx,t,x,y);
  }
  else if(kind==='boss'){
   propBoss(ctx,t,x,y);
  }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
-function propChest(ctx,x,y){
+function propChest(ctx,x,y,t=0){
   const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestBody(g); chestLid(g); chestIron(g); chestRime(g); });
   const k=1.15; // drawn a little larger: fills the old chest's footprint under its label
-  ctx.drawImage(sp,x-92*k,y-160*k,sp.width/CAMP_PX*k,sp.height/CAMP_PX*k); }
+  ctx.drawImage(sp,x-92*k,y-160*k,sp.width/CAMP_PX*k,sp.height/CAMP_PX*k); chestGlint(ctx,t,x,y,k); }
 /** Point on the lid's crown curve at t (0 = left end, 1 = right end). */
 function chestVault(t){ const W=73,y0=-84,yc=-128,u=1-t;
   return [u*u*u*-W+3*u*u*t*-W+3*u*t*t*W+t*t*t*W,u*u*u*y0+3*u*u*t*yc+3*u*t*t*yc+t*t*t*y0]; }
@@ -170,7 +170,7 @@ function chestRime(g){
   g.fillStyle=fr; g.fillRect(-70,-26,140,26);
 }
 /* Ancestor's portrait: carved, tarnished gilt frame around a dark oil painting, slashed across the canvas. */
-function propPortrait(ctx,x,y){
+function propPortrait(ctx,t,x,y){
   ctx.save();
   ctx.fillStyle='rgba(2,4,8,.55)';ctx.fillRect(x-60,y-248,132,184);           // wall shadow
   const fg=ctx.createLinearGradient(x-68,y-256,x+68,y-70);
@@ -188,13 +188,15 @@ function propPortrait(ctx,x,y){
   const cv=ctx.createRadialGradient(x-14,y-196,10,x,y-164,96);                               // the oil ground
   cv.addColorStop(0,'#3a3426');cv.addColorStop(.55,'#1d1b15');cv.addColorStop(1,'#0a0a08');
   ctx.fillStyle=cv;ctx.fillRect(x-52,y-240,104,154);
-  portraitSitter(ctx,x,y);
+  portraitSitter(ctx,t,x,y);
   portraitDamage(ctx,x,y);
   ctx.strokeStyle='rgba(6,8,12,.9)';ctx.lineWidth=2.5;ctx.strokeRect(x-52,y-240,104,154);
   ctx.restore();
 }
+/** True for ~0.18 s every ~9 s: the sitter's lids close. Never while motion is reduced. */
+function portraitBlink(t){ return !reducedMotion()&&((t+3.1)%9)<.18; }
 /* The painted sitter: dark coat with a chain of office, white stock, a gaunt head lit from the upper left. */
-function portraitSitter(ctx,x,y){
+function portraitSitter(ctx,t,x,y){
   ctx.save();ctx.beginPath();ctx.rect(x-52,y-240,104,154);ctx.clip();
   const coat=ctx.createLinearGradient(x-48,y-150,x+48,y-86);
   coat.addColorStop(0,'#2b2a26');coat.addColorStop(.5,'#16150f');coat.addColorStop(1,'#0a0a08');
@@ -217,7 +219,9 @@ function portraitSitter(ctx,x,y){
   for(const ex of [-7,7]){ const eg=ctx.createRadialGradient(hx+ex,hy-3,.5,hx+ex,hy-3,6);           // sunken eyes
    eg.addColorStop(0,'rgba(8,6,4,.95)');eg.addColorStop(1,'rgba(8,6,4,0)');
    ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(hx+ex,hy-3,6,4.6,0,0,6.283);ctx.fill();
-   ctx.fillStyle='rgba(230,236,220,.75)';ctx.beginPath();ctx.arc(hx+ex+.6,hy-3.4,.9,0,6.283);ctx.fill(); }
+   const gz=reducedMotion()?0:Math.sin(t*.45)*.9; // the gaze drifts
+   ctx.fillStyle='rgba(230,236,220,.75)';ctx.beginPath();ctx.arc(hx+ex+.6+gz,hy-3.4,.9,0,6.283);ctx.fill();
+   if(portraitBlink(t)){ ctx.fillStyle='#8f7f5e';ctx.beginPath();ctx.ellipse(hx+ex,hy-3,6.4,3.6,0,0,6.283);ctx.fill(); } }
   ctx.strokeStyle='rgba(230,214,180,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(hx-1,hy);ctx.lineTo(hx-2,hy+9);ctx.stroke(); // nose
   ctx.strokeStyle='rgba(20,14,8,.6)';ctx.beginPath();ctx.moveTo(hx-2,hy+10);ctx.lineTo(hx+3,hy+10);ctx.stroke();
   ctx.beginPath();ctx.moveTo(hx-6,hy+16);ctx.quadraticCurveTo(hx,hy+14.5,hx+6,hy+16);ctx.stroke();             // thin mouth

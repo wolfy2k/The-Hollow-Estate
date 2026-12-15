@@ -1,3 +1,3 @@
-# js/scene-props-rooms.js · 161 lines
+# js/scene-props-rooms.js · 163 lines
 Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
-Functions: propGrave:7 propTable:42 propConfessional:73 propRubble:101 propRest:124 propBoss:154
+Functions: propGrave:7 propTable:43 propConfessional:74 propRubble:102 propRest:126 propBoss:156

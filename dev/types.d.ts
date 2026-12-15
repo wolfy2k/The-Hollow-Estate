@@ -19,7 +19,7 @@ interface Scene {
   // --- effects
   particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
-  errand?: {id: string, u: number, dir: number, stuck?: number} | null;
+  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}} | null;
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
   heroAnim: Record<string, any>; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
@@ -34,7 +34,7 @@ interface Scene {
   extZ?: number; extCurve?: number; extTurn?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
-  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; hoverObj?: boolean; selTargetUid: string | null;
+  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
   doorLabelBottom?: number | null;
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;
@@ -124,7 +124,7 @@ interface Game {
   stats: { expeditions: number; goldEarned: number; retreats: number; wipes: number; [k: string]: number };
   reliefUsed: Record<string, number>; expedition: any; seenIntro: boolean;
   /** Endless Path progress: furthest camp ever reached (never decreases). */
-  path: { best: number };
+  path: { best: number; fights?: Record<number, number[]>; ambush?: Record<number, number> };
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */

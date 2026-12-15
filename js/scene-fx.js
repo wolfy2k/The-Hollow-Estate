@@ -150,6 +150,7 @@ let curHint='';
 /* On a phone, outside a fight, a line stays until the party moves on (narrRelease): it is not read in 4s, and its strip
    keeps its height, so the stage never jumps when it hides. Wider screens and fights keep the timed line. */
 function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return; srSay(text);
+ if(settings().narration===false){ narrRelease(); return; } // switched off in Settings: the hint line still shows
  el.innerHTML=`<div class="n-text">“${text}”</div>`; el.classList.add('show');
  clearTimeout(narrTimer); if(PORTRAIT&&EXP&&!EXP.combat)return;
  narrTimer=setTimeout(narrRelease,dur); }

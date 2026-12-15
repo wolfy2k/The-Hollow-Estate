@@ -180,11 +180,11 @@ function sceneCamera(s,dt){
 function sceneLight(x,y,rx,ry,a=1){ if(a<=.02||rx<=0||ry<=0)return;
  const s=scene(),q=s._lightQ||(s._lightQ=[]); q.push(x,y,rx,ry,Math.min(1,a)); }
 /** Grow this frame's figure bounds for a side; each side becomes one soft pool of light, not a spotlight per figure. */
-function sceneFigureLight(side,x,footY,h){ const s=scene(),b=s._figB||(s._figB=[NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN]),o=side*4;
+function sceneFigureLight(side,x,footY,h){ const s=scene(),b=s._figB||(s._figB=[NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN]),o=side*4;
  if(Number.isNaN(b[o])){ b[o]=x; b[o+1]=x; b[o+2]=footY-h; b[o+3]=footY; return; }
  b[o]=Math.min(b[o],x); b[o+1]=Math.max(b[o+1],x); b[o+2]=Math.min(b[o+2],footY-h); b[o+3]=Math.max(b[o+3],footY); }
 function figurePools(mc,s){ const b=s._figB; if(!b)return;
- for(let o=0;o<8;o+=4){ if(Number.isNaN(b[o]))continue;
+ for(let o=0;o<12;o+=4){ if(Number.isNaN(b[o]))continue;
   const H=b[o+3]-b[o+2]; lightHole(mc,(b[o]+b[o+1])/2,b[o+3]-H*.62,(b[o+1]-b[o])/2+H*.8,H,1,.68); }
  b.fill(NaN); }
 function lightHole(mc,x,y,rx,ry,a,inner){

@@ -19,8 +19,9 @@ function findSnow(g,x0,y0,x1,y1,th){
  for(let i=1;i<=8;i++){ const f=i/8; g.lineTo(x0+(x1-x0)*f,y0+(y1-y0)*f-th*Math.sin(Math.PI*f)*(.75+.5*extHash(x0+i*3.1))); }
  g.lineTo(x1,y1+1.2); g.lineTo(x0,y0+1.2); g.closePath(); g.fill(); }
 /* ---- Abandoned Supply Cart: a hand-cart slewed into spruce roots, canvas stiff with frost, side chest, spilled barrel ---- */
-function extPropCart(ctx,x,y){ const sp=campBake('cart',300,200,g=>{ g.translate(150,184); extCartArt(g); });
- ctx.drawImage(sp,x-150,y-184,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x-6,y,112,15); }
+function extPropCart(ctx,t,x,y){ const sp=campBake('cart',300,200,g=>{ g.translate(150,184); extCartArt(g); });
+ ctx.drawImage(sp,x-150,y-184,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x-6,y,112,15);
+ extSpindrift(ctx,t,x,y,100,41); extGlints(ctx,t,x,y,[[-30,-126,.15],[10,-122,.5],[44,-114,.75],[-2,-62,.95]]); }
 function extCartArt(g){
  g.strokeStyle='#120e0b'; g.lineCap='round';                             // the spruce roots it slewed into
  for(const [x0,y0,cx,cy,x1,y1,w] of [[58,0,92,-16,128,-5,5],[68,-1,94,7,122,8,3.5],[50,0,38,-13,16,-7,3]]){
@@ -134,8 +135,9 @@ function extGibbetCage(ctx){
  ctx.fillStyle='rgba(228,240,252,.85)'; ctx.beginPath(); ctx.ellipse(0,top+6,7,2.4,0,Math.PI,0); ctx.fill();
 }
 /* ---- Woodcutter's Stack: a pyramid of split logs under snow, an axe bitten into the chopping block ---- */
-function extPropWoodpile(ctx,x,y){ const sp=campBake('woodpile',280,180,g=>{ g.translate(140,168); extWoodpileArt(g); });
- ctx.drawImage(sp,x-140,y-168,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x-14,y,108,13); }
+function extPropWoodpile(ctx,t,x,y){ const sp=campBake('woodpile',280,180,g=>{ g.translate(140,168); extWoodpileArt(g); });
+ ctx.drawImage(sp,x-140,y-168,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x-14,y,108,13);
+ extSpindrift(ctx,t,x,y,100,53); extGlints(ctx,t,x,y,[[-80,-70,.3],[-30,-88,.7],[90,-40,.1],[-136,-52,.55]]); }
 function extWoodpileArt(g){
  findBeam(g,-112,-2,-112,-104,6,'#33230f'); findBeam(g,40,-2,40,-104,6,'#33230f');   // stakes holding the stack
  g.strokeStyle='#4a331d'; g.lineWidth=3; g.lineCap='round';                                // bow saw hung on the left stake
@@ -167,8 +169,9 @@ function extWoodpileArt(g){
  g.fillStyle='#c49a64'; for(let i=0;i<6;i++)g.fillRect(52+extHash(i*4.3)*80,-3+extHash(i*5.9)*4,4,1.6); // chips in the snow
 }
 /* ---- Hunter's High Seat: a raised hide on braced stilts, a ladder with a missing rung, antlers on the rail ---- */
-function extPropHighSeat(ctx,x,y){ const sp=campBake('highseat',260,210,g=>{ g.translate(130,198); extHighSeatArt(g); });
- ctx.drawImage(sp,x-130,y-198,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x-10,y,92,13); }
+function extPropHighSeat(ctx,t,x,y){ const sp=campBake('highseat',260,210,g=>{ g.translate(130,198); extHighSeatArt(g); });
+ ctx.drawImage(sp,x-130,y-198,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x-10,y,92,13);
+ extSpindrift(ctx,t,x,y,80,67); extGlints(ctx,t,x,y,[[-30,-170,.2],[20,-172,.6],[54,-168,.9],[4,-152,.4]]); }
 function extHighSeatArt(g){
  for(const [x0,x1] of [[-26,-18],[44,34]])findBeam(g,x0,-2,x1,-118,6,'#2a1c0e');          // back legs, in shadow
  for(const [x0,x1] of [[-44,-30],[52,38]])findBeam(g,x0,0,x1,-118,7);                    // front legs

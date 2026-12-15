@@ -12,10 +12,11 @@ const FOOT_ROOM={chest:-95,portrait:-69,grave:-110,table:-111,confessional:-77,r
 /** Drawers call this next to `s.objectRect=...`: the object's left edge and ground line, for the errand hero. */
 function setObjFoot(x,y,k,edge){ scene().objFoot={x:x+edge*k,y:y+TUNE.errand.groundDy*k}; }
 /** Where the object's footprint is right now; falls back to its tap rectangle, then to its nominal position. */
-function errandFoot(){ const s=scene(),f=s.objFoot,r=s.objectRect;
- if(f)return f;
- if(r)return{x:r.x+r.w*.08,y:r.y+r.h-14};
- return{x:objectX()-100,y:L.objFloor}; }
+function errandFoot(){ const s=scene(),f=s.objFoot,r=s.objectRect,e=s.errand;
+ const o=f||(r?{x:r.x+r.w*.08,y:r.y+r.h-14}:null);
+ if(o){ if(e)e.foot=o; return o; }
+ // the object is gone (a curio opened and removed): he stays where he stood, then walks home from there
+ return(e&&e.foot)||{x:objectX()-100,y:L.objFloor}; }
 /** Home slot, and the spot beside the object where hero `i` stands (feet on the object's ground line). Half widths come from
  *  the hero's real sprite (a knight with cape and shield is twice as wide as a hunter): hf in his slot, ht on the upper row. */
 function errandGeom(i){ const T=TUNE.errand,pp=partyPos(i),f=errandFoot(),hero=partyHeroes()[i];

@@ -149,14 +149,15 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1);
   const by=firstY+idx*stepY;
   const hover=interactive&&s.hoverDoor===r.id;
-  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s);
+  drawSignBoard(ctx,r,postX,by,tilt+extSway(t,idx*1.9+postX)*.3,bh,bw,hover,rec,interactive,s); // boards creak in the wind
  });
  ctx.restore();
 }
 /* Scrolled wrought-iron bracket and peaked crossroads lantern. */
 function drawSignpostLantern(ctx,t,postX,topY,pw){
  // scrolled wrought-iron bracket & peaked crossroads lantern on party-facing side
- const lx=postX-25,ly=topY+22,glow=.74+.18*(reducedMotion()?0:Math.sin(t*2.1));
+ const lx=postX-25,ly=topY+22,glow=.74+.18*(reducedMotion()?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9),
+  swing=extSway(t,postX*.01)*.05;
  ctx.strokeStyle='#141922'; ctx.lineWidth=2.6; ctx.lineCap='round';
  ctx.beginPath();
  ctx.moveTo(postX-pw/2+1,topY+9); ctx.lineTo(lx-3,topY+9); ctx.lineTo(lx,ly-9);
@@ -166,13 +167,14 @@ function drawSignpostLantern(ctx,t,postX,topY,pw){
  const lg=ctx.createRadialGradient(lx,ly+3,2,lx,ly+3,64);
  lg.addColorStop(0,`rgba(255,208,118,${.52*glow})`); lg.addColorStop(1,'rgba(255,170,70,0)');
  ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly+3,64,0,6.283); ctx.fill(); ctx.restore();
- // lantern cap, glass cage & warm flame
+ // lantern cap, glass cage & warm flame; it swings a little on its bracket
+ ctx.save(); ctx.translate(lx,ly-9); ctx.rotate(swing); ctx.translate(-lx,-(ly-9));
  ctx.fillStyle='#191f28';
  ctx.beginPath(); ctx.moveTo(lx-9,ly-6); ctx.lineTo(lx,ly-13); ctx.lineTo(lx+9,ly-6); ctx.closePath(); ctx.fill();
  ctx.fillRect(lx-7,ly-6,14,19);
  ctx.fillStyle=`rgba(255,220,134,${.90*glow})`; ctx.fillRect(lx-4.2,ly-3.5,8.4,13);
  ctx.strokeStyle='#151a22'; ctx.lineWidth=1.2;
- ctx.beginPath(); ctx.moveTo(lx,ly-4); ctx.lineTo(lx,ly+10); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(lx,ly-4); ctx.lineTo(lx,ly+10); ctx.stroke(); ctx.restore();
 }
 /* Outdoor curio / shelter / milestone / roadside-find renderer. */
 function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=null){
@@ -231,21 +233,21 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
 }
 /* Dispatch to the specific outdoor curio, shelter or camp art renderer. */
 function drawExteriorPropByKind(ctx,t,kind,x,y,k,room){
- if(kind==='coach')extPropCoach(ctx,x,y);
+ if(kind==='coach')extPropCoach(ctx,t,x,y);
  else if(kind==='shrine')extPropShrine(ctx,t,x,y);
- else if(kind==='well')extPropWell(ctx,x,y);
+ else if(kind==='well')extPropWell(ctx,t,x,y);
  else if(kind==='shelter')extPropShelter(ctx,t,x,y);
  else if(kind==='milestone'){ sceneLight(x-160*k,y-50*k,240*k,125*k,ctx.globalAlpha); extPropCamp(ctx,t,x,y,room.camp||1); } // camp fires light the tents
- else if(kind==='cairn')extPropCairn(ctx,x,y);
- else if(kind==='cart')extPropCart(ctx,x,y);
+ else if(kind==='cairn')extPropCairn(ctx,t,x,y);
+ else if(kind==='cart')extPropCart(ctx,t,x,y);
  else if(kind==='gibbet')extPropGibbet(ctx,t,x,y);
  else if(kind==='kiln')extPropKiln(ctx,t,x,y);
- else if(kind==='woodpile')extPropWoodpile(ctx,x,y);
- else if(kind==='highseat')extPropHighSeat(ctx,x,y);
- else if(kind==='bell')extPropBell(ctx,x,y);
- else if(kind==='scarecrow')extPropScarecrow(ctx,x,y);
- else if(kind==='icehole')extPropIceHole(ctx,x,y);
- else { propChest(ctx,x,y); extSnowBase(ctx,x,y,88); }
+ else if(kind==='woodpile')extPropWoodpile(ctx,t,x,y);
+ else if(kind==='highseat')extPropHighSeat(ctx,t,x,y);
+ else if(kind==='bell')extPropBell(ctx,t,x,y);
+ else if(kind==='scarecrow')extPropScarecrow(ctx,t,x,y);
+ else if(kind==='icehole')extPropIceHole(ctx,t,x,y);
+ else { propChest(ctx,x,y,t); extSnowBase(ctx,x,y,88); }
 }
 function extPropKind(name){
  if(/Coach/.test(name))return 'coach';

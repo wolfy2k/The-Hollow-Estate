@@ -22,9 +22,15 @@ function findIcicles(g,x0,x1,y,n,seed){
   g.fillStyle='rgba(206,230,248,.85)'; g.beginPath(); g.moveTo(ix-1.8,y); g.lineTo(ix+1.8,y); g.lineTo(ix+.3,y+len); g.closePath();
   g.fill(); } }
 /* ---- Toll Bell: a bronze bell on a timber yoke between two posts, a frayed rope hanging to the snow ---- */
-function extPropBell(ctx,x,y){ const sp=campBake('bell2',260,210,g=>{ g.translate(130,198); extBellArt(g); });
- ctx.drawImage(sp,x-130,y-198,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x,y,92,12); }
+function extPropBell(ctx,t,x,y){
+ const fr=campBake('bellframe',260,210,g=>{ g.translate(130,198); extBellFrame(g); }),
+  bl=campBake('bellbody',260,210,g=>{ g.translate(130,198); extBellBody(g); extBellRope(g); });
+ ctx.drawImage(fr,x-130,y-198,fr.width/CAMP_PX,fr.height/CAMP_PX);
+ ctx.save(); ctx.translate(x,y-148); ctx.rotate(extSway(t,.7)*.055); // the bell and its rope creak on the yoke, wider in a gust
+ ctx.drawImage(bl,-130,-50,bl.width/CAMP_PX,bl.height/CAMP_PX); ctx.restore();
+ extSnowBase(ctx,x,y,92,12); extSpindrift(ctx,t,x,y,70,11); extGlints(ctx,t,x,y,[[-8,-100,.2],[-56,-160,.6],[56,-158,.9]]); }
 function extBellFrame(g){
+ g.fillStyle='rgba(3,6,12,.4)'; g.beginPath(); g.ellipse(6,2,84,6,0,0,6.283); g.fill();
  g.strokeStyle='#07080b'; g.lineWidth=1.6;
  for(const px of [-56,56]){ const sg=g.createLinearGradient(px-16,0,px+16,0); sg.addColorStop(0,'#4a4f58'); sg.addColorStop(1,'#1c1f26');
   g.fillStyle=sg; g.beginPath(); g.moveTo(px-17,0); g.lineTo(px-12,-16); g.lineTo(px+12,-16); g.lineTo(px+17,0); g.closePath();
@@ -59,9 +65,7 @@ function extBellBody(g){
  g.fillStyle='#3a3d44'; g.strokeStyle='#07080b'; g.lineWidth=1.2; g.beginPath(); g.arc(0,-71,5.4,0,6.283); g.fill(); g.stroke();
  findIcicles(g,-26,26,-74,7,29); findSnow(g,-9,-131,9,-131,3);
 }
-function extBellArt(g){
- g.fillStyle='rgba(3,6,12,.4)'; g.beginPath(); g.ellipse(6,2,84,6,0,0,6.283); g.fill();
- extBellFrame(g); extBellBody(g);
+function extBellRope(g){
  g.strokeStyle='#07080b'; g.lineWidth=4.6; g.lineCap='round'; g.beginPath(); g.moveTo(16,-136); g.quadraticCurveTo(54,-92,36,-34);
  g.quadraticCurveTo(32,-22,40,-12); g.stroke(); g.strokeStyle='#8a7048'; g.lineWidth=3; g.stroke();
  g.strokeStyle='rgba(30,20,8,.7)'; g.lineWidth=.9; g.setLineDash([2,2.4]); g.stroke(); g.setLineDash([]);
@@ -70,8 +74,13 @@ function extBellArt(g){
  g.fillStyle='#5a4a30'; g.beginPath(); g.arc(35,-46,3.2,0,6.283); g.fill();
 }
 /* ---- Field Scarecrow: a ragged coat on a cross-post, sack head with a stitched face, a crow on the arm ---- */
-function extPropScarecrow(ctx,x,y){ const sp=campBake('scarecrow2',260,220,g=>{ g.translate(130,208); extScarecrowArt(g); });
- ctx.drawImage(sp,x-130,y-208,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x,y,76,11); }
+function extPropScarecrow(ctx,t,x,y){ const sp=campBake('scarecrow3',260,220,g=>{ g.translate(130,208); extScarecrowArt(g); }),
+ cr=campBake('scarecrowcrow',46,28,g=>{ g.translate(-18,141); extScarecrowCrow(g); });
+ ctx.save(); ctx.translate(x,y); ctx.transform(1,0,extSway(t,2.1)*.022,1,0,0); ctx.translate(-x,-y); // the whole figure leans with the wind
+ ctx.drawImage(sp,x-130,y-208,sp.width/CAMP_PX,sp.height/CAMP_PX);
+ ctx.save(); ctx.translate(x+42,y-118); ctx.rotate(crowPeck(t,extGust(t))); ctx.drawImage(cr,-24,-23,cr.width/CAMP_PX,cr.height/CAMP_PX);
+ ctx.restore(); ctx.restore();
+ extSnowBase(ctx,x,y,76,11); extSpindrift(ctx,t,x,y,60,23); extGlints(ctx,t,x,y,[[-30,-159,.3],[-62,-124,.65],[10,-188,.9]]); }
 function extScarecrowCoat(g){
  findPost(g,0,0,-176,8,'#46301b',5); findBeam(g,-64,-118,64,-118,6.4,'#3a2815');
  g.save(); g.beginPath(); g.rect(-64,-121,128,6); g.clip(); campGrain(g,-64,-121,128,6,23,.4,.1); g.restore();
@@ -111,9 +120,7 @@ function extScarecrowHead(g){
  g.fillStyle='#5a2a2a'; g.fillRect(-15,-166,31,4); g.strokeRect(-15,-166,31,4);                                              // hat band
  g.fillStyle='rgba(255,236,200,.12)'; g.fillRect(-14,-184,4,22); findSnow(g,-9,-188,11,-186,5); findSnow(g,-30,-159,-6,-161,2.6);
 }
-function extScarecrowArt(g){
- g.fillStyle='rgba(3,6,12,.4)'; g.beginPath(); g.ellipse(4,2,60,5,0,0,6.283); g.fill();
- extScarecrowCoat(g); extScarecrowHead(g);
+function extScarecrowCrow(g){
  g.fillStyle='#0b0c10'; g.beginPath(); g.ellipse(42,-126,10,6.4,-.2,0,6.283); g.fill();                                     // crow
  g.fillStyle='#1a1d26'; g.beginPath(); g.ellipse(41,-127,6,3.6,-.3,0,6.283); g.fill();
  g.fillStyle='#0b0c10'; g.beginPath(); g.moveTo(32,-124); g.lineTo(22,-120); g.lineTo(33,-121); g.fill();
@@ -121,11 +128,15 @@ function extScarecrowArt(g){
   g.lineTo(53,-130); g.fill();
  g.fillStyle='#e0d8c4'; g.fillRect(49,-134.4,1.5,1.5); g.strokeStyle='#4a3a28'; g.lineWidth=1.2; g.beginPath(); g.moveTo(42,-120);
   g.lineTo(42,-117); g.stroke();
+}
+function extScarecrowArt(g){
+ g.fillStyle='rgba(3,6,12,.4)'; g.beginPath(); g.ellipse(4,2,60,5,0,0,6.283); g.fill();
+ extScarecrowCoat(g); extScarecrowHead(g);
  findSnow(g,-2,-118,10,-118,0);
 }
 /* ---- Ice-Fisher's Hole: a patch of black ice with a hacked hole, a stool, a rod, a bucket and a hide windbreak ---- */
-function extPropIceHole(ctx,x,y){ const sp=campBake('icehole2',300,180,g=>{ g.translate(150,160); extIceHoleArt(g); });
- ctx.drawImage(sp,x-150,y-160,sp.width/CAMP_PX,sp.height/CAMP_PX); }
+function extPropIceHole(ctx,t,x,y){ const sp=campBake('icehole2',300,180,g=>{ g.translate(150,160); extIceHoleArt(g); });
+ ctx.drawImage(sp,x-150,y-160,sp.width/CAMP_PX,sp.height/CAMP_PX); extIceLife(ctx,t,x,y); }
 function extIceSheet(g){
  /* slab edge */
  g.fillStyle='#16283c'; g.strokeStyle='#07101a'; g.lineWidth=2; g.beginPath(); g.ellipse(0,3,118,19,0,0,6.283); g.fill(); g.stroke();

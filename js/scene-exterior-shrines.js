@@ -55,8 +55,9 @@ function extKilnArt(g){
  findSnow(g,96,-40,128,-34,3);
 }
 /* ---- Collapsed Cairn: a road-marker still standing, slabs tumbled against it, and something dark wedged beneath ---- */
-function extPropCairn(ctx,x,y){ const sp=campBake('cairn',240,150,g=>{ g.translate(120,138); extCairnArt(g); });
- ctx.drawImage(sp,x-120,y-138,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x,y,104,13); }
+function extPropCairn(ctx,t,x,y){ const sp=campBake('cairn',240,150,g=>{ g.translate(120,138); extCairnArt(g); });
+ ctx.drawImage(sp,x-120,y-138,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x,y,104,13);
+ extSpindrift(ctx,t,x,y,90,31); extGlints(ctx,t,x,y,[[-27,-118,.2],[30,-80,.55],[-60,-36,.8],[84,-44,.05]]); }
 function extCairnArt(g){
  g.fillStyle='rgba(2,4,8,.55)'; g.beginPath(); g.ellipse(4,0,104,8,0,0,6.283); g.fill();
  g.fillStyle='#050608'; g.beginPath(); g.moveTo(30,-4); g.lineTo(80,-44); g.lineTo(88,-16); g.lineTo(62,-8); g.closePath(); g.fill();
@@ -128,8 +129,12 @@ function extShrineRoof(g){
  g.lineWidth=1.4; for(const s of [-1,1]){ g.beginPath(); g.arc(s*10,-211,3,Math.PI*.5,Math.PI*1.5,s>0); g.stroke(); }
 }
 /* ---- Frozen Well: a drum of irregular coursed stones, slab coping, timber frame and windlass, iced bucket, shingled roof ---- */
-function extPropWell(ctx,x,y){ const sp=campBake('well',170,230,g=>{ g.translate(85,218); extWellArt(g); });
- ctx.drawImage(sp,x-85,y-218,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x,y,78,14); }
+function extPropWell(ctx,t,x,y){ const sp=campBake('well2',170,230,g=>{ g.translate(85,218); extWellArt(g); }),
+ bk=campBake('wellbucket',32,56,g=>{ g.translate(16,126); extWellBucket(g); });
+ ctx.drawImage(sp,x-85,y-218,sp.width/CAMP_PX,sp.height/CAMP_PX);
+ ctx.save(); ctx.translate(x,y-122); ctx.rotate(extSway(t,.4)*.05); // the iced bucket creaks on its rope
+ ctx.drawImage(bk,-16,-4,bk.width/CAMP_PX,bk.height/CAMP_PX); ctx.restore();
+ extSnowBase(ctx,x,y,78,14); extGlints(ctx,t,x,y,[[-41,-168,.1],[41,-168,.5],[-20,-83,.8],[33,-84,.3],[-38,-184,.65],[30,-188,.95]]); }
 function extWellArt(g){
  g.fillStyle='#1a2230'; g.fillRect(-52,-74,104,74);
  for(let r=0;r<4;r++){ let cx=-52-(r%2)*12;                                              // coursed stones, each its own
@@ -145,6 +150,11 @@ function extWellArt(g){
   g.lineTo(i*5+2,-123); g.stroke(); }
  g.strokeStyle='#191f28'; g.lineWidth=3; g.lineCap='round';
  g.beginPath(); g.moveTo(46,-128); g.lineTo(58,-128); g.lineTo(58,-114); g.lineTo(64,-114); g.stroke();   // crank
+ extWellRoof(g);
+}
+/** The frozen rope, the iced bucket and its handle: a separate sprite, so it can sway on its pivot (0,-122). */
+function extWellBucket(g){
+ g.lineCap='round';
  g.strokeStyle='#a9bdd0'; g.lineWidth=2.2; g.beginPath(); g.moveTo(0,-122); g.lineTo(0,-98); g.stroke();  // frozen rope
  g.fillStyle='rgba(225,240,252,.8)'; for(const ry of [-116,-108,-101])g.fillRect(-1.6,ry,3.2,2);
  g.fillStyle='#3d2918'; g.strokeStyle='#07080b'; g.lineWidth=1.6;                         // iced bucket
@@ -153,7 +163,6 @@ function extWellArt(g){
  g.strokeStyle='#15181e'; g.lineWidth=1.3; g.beginPath(); g.arc(0,-98,10,Math.PI,0); g.stroke();
  g.fillStyle='rgba(206,230,252,.75)'; g.beginPath(); g.moveTo(-7,-80); g.lineTo(-5,-74); g.lineTo(-3,-80); g.moveTo(4,-80);
   g.lineTo(5.5,-76); g.lineTo(7,-80); g.fill();
- extWellRoof(g);
 }
 function extWellRoof(g){
  const roof=()=>{ g.beginPath(); g.moveTo(-68,-160); g.lineTo(0,-210); g.lineTo(68,-160); g.lineTo(60,-158); g.lineTo(0,-200);

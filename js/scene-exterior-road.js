@@ -60,6 +60,7 @@ function extDrawRoad(ctx,s,camX){
  rdG.addColorStop(.78,'#121f31'); rdG.addColorStop(1,'#0b1320');
  ctx.fillStyle=rdG; ctx.fillRect(-VW,FLOOR-6,VW*3,30);
  extDrawRoadTracks(ctx,camX);
+ extPartyTrail(ctx,camX);
  // warm lantern light bounce pooled onto the snow around the party's boots
  const lp=partyPos(0),torchF=clamp((EXP?EXP.torch:100)/100,0,1);
  ctx.save(); ctx.globalCompositeOperation='screen';
@@ -95,6 +96,20 @@ function extDrawRoadTerrace(ctx,camX){
   ctx.stroke();
  }
 }
+/** Boot prints the party left behind: every hero has his own line of alternating prints, locked to the ground (so they
+    scroll with the road), starting at his feet and fading with distance. Behind the lead hero there is one line, behind the
+    next two, and so on: the trail gets denser the more heroes have passed. Cosmetic: jitter is `extHash`, never RNG. */
+function extPartyTrail(ctx,camX){
+ const n=Math.max(1,(EXP&&EXP.party?EXP.party.length:4)),stride=52,reach=Math.max(240,VW*.5);
+ for(let i=n-1;i>=0;i--){ // rear heroes first so the front ones' prints sit on top
+  const start=(EXP&&EXP.combat?heroPos(i):partyPos(i)).x-L.spacing*.3;
+  const k0=Math.floor((camX+start-reach)/stride),k1=Math.ceil((camX+start)/stride);
+  for(let k=k0;k<=k1;k++){
+   const x=k*stride+i*9+(extHash(k*3.7+i)-.5)*8-camX,d=start-x;
+   if(d<0||d>reach)continue;
+   const a=.8*(1-d/reach),y=FLOOR+1+i*2.6+((k+i)%2?2.2:-2.2)+(extHash(k*5.1+i)-.5)*2;
+   extPrint(ctx,x,y,1.3,`rgba(205,225,247,${a*.2})`,`rgba(4,8,16,${a*.4})`); } }
+}
 /* Packed snow patches, boot footprints, stones and wheel ruts along the road. */
 function extDrawRoadTracks(ctx,camX){
  // ground-locked packed snow patches, boot tracks, pebbles & frost glints (exact 1.0x camX)
@@ -105,12 +120,6 @@ function extDrawRoadTracks(ctx,camX){
   ctx.beginPath(); ctx.ellipse(x+40+h1*46,FLOOR+3+(h2-.5)*9,26+h1*22,3.4,0,0,6.283); ctx.fill();
   ctx.fillStyle='rgba(5,9,16,.38)';
   ctx.beginPath(); ctx.ellipse(x+16+h2*70,FLOOR+11,18+h1*18,2.5,0,0,6.283); ctx.fill();
-  // boot footprints along the road behind the lead hero
-  for(let f=0;f<3;f++){
-   const fx=x+14+f*42+h1*8,fy=FLOOR+4+(f%2===0?-2.5:3.5);
-   ctx.fillStyle='rgba(6,11,20,.30)';
-   ctx.beginPath(); ctx.ellipse(fx,fy,4.2,1.6,0,0,6.283); ctx.fill();
-  }
   if(h1>.46){
    const sx=x+h2*tile,sy=FLOOR-9;
    ctx.fillStyle='#3b4f67'; ctx.beginPath(); ctx.ellipse(sx,sy,7+h1*5,4.2,0,Math.PI,0); ctx.fill();

@@ -92,7 +92,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.walking=0;
  await errand;
  s.busy=false;
- if(isRoadCurio||room.type==='curio'){ s.curioChoice=true; updateHUD();
+ if(isRoadCurio||room.type==="curio"){ s.curioChoice=true; s.hoverObj=true; updateHUD(); // armed on arrival: one tap on the object acts
   const curio=activeCurio();
   narrate(curio.d,5200);
   const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);

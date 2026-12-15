@@ -47,9 +47,44 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  ctx.strokeText('▼',x,my); ctx.fillText('▼',x,my);
  ctx.restore();
 }
+/** One boot print pressed into the snow, toes pointing right (the way the party walks): a single sole outline (toe, ball,
+    narrow waist, rounded heel) seen at a low angle, with tread bars and a shadow offset under it. `sc` scales it. */
+function extPrint(ctx,x,y,sc,fill,shadow){
+ const sole=(ox,oy,col,tread)=>{ ctx.save(); ctx.translate(x+ox,y+oy); ctx.rotate(-.06); ctx.scale(sc*.66,sc*.56); ctx.fillStyle=col;
+  ctx.beginPath(); ctx.moveTo(-10.5,-1.6);
+  ctx.bezierCurveTo(-10.5,-3.6,-6.5,-3.8,-5,-3.2); ctx.bezierCurveTo(-3,-2.8,-1.5,-2.6,0,-3.3);   // heel and arch (top edge)
+  ctx.bezierCurveTo(2.5,-4.6,8,-4.6,10,-1.8); ctx.bezierCurveTo(11.2,-.2,10.4,2.2,7.8,3.8);       // ball and toe
+  ctx.bezierCurveTo(5,4.8,2,4.4,0,3.1); ctx.bezierCurveTo(-1.5,2,-3,2.2,-5,3);                    // inner arch
+  ctx.bezierCurveTo(-7,3.8,-10.5,3.2,-10.5,-1.6); ctx.closePath(); ctx.fill();
+  if(tread){ ctx.globalAlpha=.55; ctx.strokeStyle=tread; ctx.lineWidth=.9; ctx.beginPath(); // lugs across the forefoot
+   for(const lx of [2.6,5.4,8]){ ctx.moveTo(lx,-3.2); ctx.lineTo(lx,3.2); } ctx.stroke(); }
+  ctx.restore(); };
+ sole(.9,1.5,shadow); sole(0,0,fill,shadow);
+}
+/** Roadside find: a trail of footprints in the snow leading on down the road into a pool of warm light, with a small
+    "Continue road" tag above it. Stores its tap area in `s.onwardRect`; tapping runs `leaveCurio` (as the bottom-bar button). */
+function extOnwardMarker(ctx,t,s){
+ const k=clamp(L.sprite/272,.52,1.08),half=clamp(VW*.09,60,96),x=Math.min(VW*(PORTRAIT?.86:.935),VW-half-14);
+ const gy=(PORTRAIT?EFLOOR+42:FLOOR)+8,hov=!!s.hoverOnward,ex=x+half;
+ ctx.save(); ctx.textAlign='center';
+ sceneLight(x+half*.3,gy,half*2+30,70*k+30,ctx.globalAlpha*(hov?1:.85)); // a pool of light out of the darkness
+ const gl=ctx.createRadialGradient(ex,gy,3,ex,gy,half*1.5);
+ gl.addColorStop(0,`rgba(255,200,100,${hov?.34:.24})`); gl.addColorStop(1,'rgba(255,200,100,0)');
+ ctx.fillStyle=gl; ctx.beginPath(); ctx.ellipse(x+half*.4,gy,half*1.9,40,0,0,6.283); ctx.fill();
+ for(let i=0;i<8;i++){ const f=1-i*.075,px=x-half+i*half*2/7,py=gy+(i%2?-5:5)*f;
+  const w=reducedMotion()?.6:Math.max(0,Math.sin(t*3-i*.8)),a=(hov?.5:.32)+.4*w; // a soft wave runs down the trail
+  extPrint(ctx,px,py,f*1.25,`rgba(${hov?'255,236,190':'214,230,246'},${a})`,'rgba(8,12,20,.55)'); }
+ ctx.font='700 12px Cinzel,serif'; const txt='Continue road',tw=ctx.measureText(txt).width,ly=gy-26;
+ ctx.fillStyle=hov?'rgba(74,56,24,.95)':'rgba(4,7,12,.6)'; ctx.beginPath(); ctx.roundRect(x-tw/2-8,ly-14,tw+16,21,5); ctx.fill();
+ ctx.strokeStyle=hov?'#ffd76a':'rgba(201,164,92,.4)'; ctx.lineWidth=hov?2:1; ctx.stroke();
+ ctx.fillStyle=hov?'#fffdf2':'rgba(255,233,184,.8)'; ctx.fillText(txt,x,ly);
+ const x0=Math.max(0,Math.min(x-half-12,x-tw/2-8)),x1=Math.min(VW,Math.max(ex+14,x+tw/2+8));
+ s.onwardRect={x:x0,y:ly-18,w:x1-x0,h:gy+16-(ly-18)};
+ ctx.restore();
+}
 /* Helper: draw a detailed spoked iron-rimmed carriage wheel. */
-function extWheel(ctx,cx,cy,r,spokes=10){
- ctx.save(); ctx.translate(cx,cy);
+function extWheel(ctx,cx,cy,r,spokes=10,rot=0){
+ ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
  ctx.strokeStyle='#12161d'; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.stroke();
  ctx.strokeStyle='#4e351c'; ctx.lineWidth=4.6; ctx.beginPath(); ctx.arc(0,0,r-1,0,6.283); ctx.stroke();
  ctx.strokeStyle='rgba(205,228,248,.32)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(0,0,r+2.5,-Math.PI*.85,-Math.PI*.15); ctx.stroke();
@@ -64,7 +99,7 @@ function extWheel(ctx,cx,cy,r,spokes=10){
 }
 /* 1. Overturned Manor Coach: the village carriage body (baked, campCarriageSprite) pitched into the drift on a
    broken front wheel, rear wheel in the air, a dark cracked window, the spilled trunk and the snapped shaft. */
-function extPropCoach(ctx,x,y){
+function extPropCoach(ctx,t,x,y){
  extCoachTrunk(ctx,x-108,y-9);
  ctx.save(); ctx.lineCap='round'; // snapped shaft lying in front of the coach
  ctx.strokeStyle='#120c07'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(x-148,y+2); ctx.lineTo(x-74,y-18); ctx.stroke();
@@ -81,14 +116,16 @@ function extPropCoach(ctx,x,y){
  ctx.strokeStyle='rgba(176,214,244,.42)'; ctx.lineWidth=1; ctx.beginPath();
  for(const [ex,ey] of [[-20,-95],[4,-97],[-14,-70],[19,-77]]){ ctx.moveTo(-8,-84); ctx.lineTo(ex,ey); }
  ctx.stroke();
- ctx.fillStyle='rgba(92,26,30,.82)'; ctx.beginPath(); ctx.moveTo(10,-97); ctx.lineTo(21,-97); ctx.lineTo(21,-62);
- ctx.lineTo(17,-68); ctx.lineTo(13,-60); ctx.quadraticCurveTo(12,-80,10,-97); ctx.fill();   // torn curtain
+ const cw=extSway(t,.9)*3; // the torn curtain stirs in the draught
+ ctx.fillStyle='rgba(92,26,30,.82)'; ctx.beginPath(); ctx.moveTo(10,-97); ctx.lineTo(21,-97); ctx.lineTo(21+cw,-62);
+ ctx.lineTo(17+cw*1.3,-68); ctx.lineTo(13+cw,-60); ctx.quadraticCurveTo(12+cw*.5,-80,10,-97); ctx.fill();   // torn curtain
  ctx.fillStyle='#242a34'; ctx.fillRect(55,-102,10,14);                     // the coach lamp, long dark
  ctx.fillStyle='rgba(120,140,160,.3)'; ctx.fillRect(57,-99,6,9);
- extWheel(ctx,46,-24,30,10);
+ extWheel(ctx,46,-24,30,10,extSway(t,1.4)*.6); // the wheel in the air rocks on its axle when the wind takes it
  extBrokenWheel(ctx,-44,-24,30);
  ctx.restore();
- extSnowBase(ctx,x,y,118,18);
+ extSnowBase(ctx,x,y,118,18); extSpindrift(ctx,t,x,y,110,5);
+ extGlints(ctx,t,x,y,[[-96,-24,.2],[40,-140,.6],[-104,-24,.85]]);
 }
 /** A wheel with a smashed arc: rim and spokes missing on one side, splinters at the break. */
 function extBrokenWheel(ctx,cx,cy,r){

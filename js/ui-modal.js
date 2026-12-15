@@ -63,6 +63,12 @@ function showSettings(){ SFX.click(); const st=settings();
    <button class="ghost ${!(settings().tutOff||(G&&G.tutDone))?'sel':''}" aria-pressed="${!(settings().tutOff||(G&&G.tutDone))}" data-act="setTutSetting" data-a1="true">On</button>
    <button class="ghost ${settings().tutOff||(G&&G.tutDone)?'sel':''}" aria-pressed="${!!(settings().tutOff||(G&&G.tutDone))}" data-act="setTutSetting" data-a1="false">Off</button>
    <span class="small">Contextual prompts on your first expedition. Never blocks play.</span></div>
+  <div class="row"><span style="min-width:170px">Narration</span>
+   <button class="ghost ${st.narration!==false?'sel':''}" aria-pressed="${st.narration!==false}"
+    data-act="setSetting" data-a1="narration" data-a2="true">On</button>
+   <button class="ghost ${st.narration===false?'sel':''}" aria-pressed="${st.narration===false}"
+    data-act="setSetting" data-a1="narration" data-a2="false">Off</button>
+   <span class="small">The italic story lines. Screen readers still hear them.</span></div>
   <div class="row"><span style="min-width:170px">Sound</span>
    <button class="ghost ${!muted?'sel':''}" aria-pressed="${!muted}" data-act="setMutedSetting" data-a1="false">On</button>
    <button class="ghost ${muted?'sel':''}" aria-pressed="${muted}" data-act="setMutedSetting" data-a1="true">Off</button></div>

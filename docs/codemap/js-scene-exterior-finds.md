@@ -1,3 +1,3 @@
-# js/scene-exterior-finds.js · 231 lines
+# js/scene-exterior-finds.js · 234 lines
 Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
-Functions: findBeam:9 findSnow:17 extPropCart:22 extCartArt:24 extCartBed:41 extCartBarrel:67 extPropGibbet:81 extGibbetPost:88 extGibbetCrow:110 extGibbetCage:119 extPropWoodpile:137 extWoodpileArt:139 extPropHighSeat:170 extHighSeatArt:172 extHighSeatAntlers:196 findStone:206 findIncise:227
+Functions: findBeam:9 findSnow:17 extPropCart:22 extCartArt:25 extCartBed:42 extCartBarrel:68 extPropGibbet:82 extGibbetPost:89 extGibbetCrow:111 extGibbetCage:120 extPropWoodpile:138 extWoodpileArt:141 extPropHighSeat:172 extHighSeatArt:175 extHighSeatAntlers:199 findStone:209 findIncise:230

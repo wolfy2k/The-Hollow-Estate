@@ -17,11 +17,14 @@ function planStretchFights(stretch,roll=Math.random){
  const first=slots[Math.floor(roll()*slots.length)%slots.length];
  return [first];
 }
+/** Fight/ambush plans live on the campaign (G.path), so leaving for the village and coming back shows the same road.
+    A stretch's plan is dropped when its camp is reached (campRecordArrival), so the next walk rolls anew. */
+function stretchPlan(kind){ G.path=G.path||{best:0}; const p=G.path; return p[kind]=p[kind]||{}; }
 /** Is the junction at this depth a scheduled fight? Plans each stretch lazily and keeps it on the map (saved). */
 function isFightDepth(map,depth){
  const n=TUNE.exterior.campInterval;
  if(depth<=0||depth%n===0)return false;
- map.fights=map.fights||{};
+ map.fights=map.fights||stretchPlan('fights');
  const st=Math.floor(depth/n);
  if(!map.fights[st])map.fights[st]=planStretchFights(st);
  return map.fights[st].includes(depth);
@@ -32,7 +35,7 @@ function isAmbushLeg(map,depth){
  const n=TUNE.exterior.campInterval;
  if(depth<=0||depth%n===0)return false;
  const st=Math.floor(depth/n),base=st*n;
- map.ambush=map.ambush||{};
+ map.ambush=map.ambush||stretchPlan('ambush');
  if(map.ambush[st]===undefined){
   const ok=[]; for(let d=base+1;d<base+n;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
   map.ambush[st]=ok.length&&Math.random()<TUNE.exterior.ambushChance?ok[Math.floor(Math.random()*ok.length)]:0;
@@ -71,6 +74,7 @@ function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
  EXP.camp=Math.max(EXP.camp||0,c);
  G.path=G.path||{best:0};
+ delete stretchPlan('fights')[c-1]; delete stretchPlan('ambush')[c-1];
  const isBest=c>G.path.best;
  if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; offerLocationAtCamp(room,c); }
  save();
