@@ -42,7 +42,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
   burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
  // the party reacts — a flinch, a word, a held breath
  if(EXP.combat)EXP.combat.heroes.forEach(x=>{ if(x===u||x.dead)return;
-  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900);
+  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900/scene().speed); // check-ok: speed-scaled
   floater(x.x,fy(x,44),virtue?pick(['“Hold on — hold on!”','“There it is. Courage.”','“We stand, then.”'])
    :pick(['“Stay with us!”','“Oh, no. No no no.”','“Breathe. Breathe!”']),
    virtue?'#9fe8d8':'#ffab9e',19,true); });

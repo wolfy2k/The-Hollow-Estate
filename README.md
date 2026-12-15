@@ -30,7 +30,7 @@ upload the whole folder, keep the relative paths.
 
 ```
 index.html          page shell; loads css/*.css and the js/ files in order
-css/base.css, expedition.css, refinements.css   styles, loaded in that cascade order (image paths are ../assets/…)
+css/base.css, expedition.css                   styles, loaded in that cascade order (image paths are ../assets/…)
 js/core.js          helpers, dev-speed flag, delegated data-act input dispatch
 js/data*.js         traits/items (data.js), classes, enemies, missions, narration, tuning (data-tuning.js)
 js/audio.js         procedural WebAudio SFX + ambience drone

@@ -1,0 +1,27 @@
+# Design rules: the Ještěd Road (owner decisions, keep them)
+
+- The road is the core level and the only one on a new game. Forward only; progress is counted in **camps**, one every
+  `TUNE.exterior.campInterval` (5) crossroads; village edge = camp 0. Camps never hold enemies; room type `'milestone'` is the camp (save compat).
+- `G.path.best` = furthest camp ever reached, the player's score; it never drops (wipe, flare, retreat all keep it). Runs continue from
+  `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
+  grants `newBestCrests` and can offer a discovery board.
+- Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), Retreat (drops 40% gold), or a wipe.
+- Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per 5-crossroads stretch + `fightSecondChance` of a 2nd,
+  never adjacent, never right before a camp; Foes boards show level (Weak/Foes/Hard) and bonus gold. Fleeing on the road falls back to the previous signpost (the foes keep their crossroads, wounds and all; never a skip past them) and costs
+  stress + `fleeGoldDrop` gold + `fleeTorch` light. Enemy strength steps up once per camp level
+  (`extLevel` = the stretch walked, floor(depth/5); `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
+  camp banner announces the new strength and foes); ambushes use the stretch they are on;
+  the payout bonus counts steps walked this run (`exteriorDepthBonus`), so high camps are not free money.
+- Locations (`LOCATIONS`, `G.locations`): the Frozen Manor is hidden until its board appears at the first new-best camp >= `manorCamp` (3).
+  Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
+  and 3 manor missions are done. Future locations are framework only: no new content without the owner.
+- Balance numbers (scaling, threat levels, torch drain, flee cost, stress pace: `enemyMult`, Dim `roundStressLow`, relief prices) are first guesses: tune by playing from camps 1, 5, 10, 20 via
+  `?fixture=exterior&start=N`.
+
+## Status
+Done: core bug pass, UI/UX + graphics overhaul (combat spatial cues, skill cards, nameplates/intents with target ranks, Hub/Embark/Summary,
+portrait-mobile layout, 2x2 portrait skill grid), the endless *Ještěd Road* (parallax renderer, signposts, roadside finds/ambushes, camps with
+`G.path.best`, start-from picker, depth scaling, Signal Flares, baked camp art), discoverable locations + quests over time (`js/locations.js`),
+4-of-5 skill kit per hero, accessibility (Text size everywhere, keyboard door/board choice, live regions, canvas label, reduced-motion prompt),
+type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`41/41`), 49 JS files, central `js/data-tuning.js`.
+Size budgets are a ratchet (`tools/size-baseline.json`): all files are <350 lines and all functions <=60; only ~290 legacy >140-char lines remain (`node tools/check.mjs --sizes`, worst: embark, hub, scene-skillbar, ui-modal). They may shrink but never grow; after wrapping some run `node tools/check.mjs --update-baseline`. `check` also fails if `docs/CODEMAP.md` is stale.

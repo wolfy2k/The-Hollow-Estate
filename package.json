@@ -3,9 +3,12 @@
   "private": true,
   "description": "Dev-only scripts. The game itself has no build step and no dependencies: open index.html. Needs Node 18+ for the checks.",
   "scripts": {
-    "check": "npx --yes -p typescript@5 tsc -p tsconfig.json && node tools/check.mjs",
-    "types": "npx --yes -p typescript@5 tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json && node tools/check.mjs",
+    "types": "tsc -p tsconfig.json",
     "codemap": "node tools/codemap.mjs",
     "where": "node tools/where.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
   }
 }

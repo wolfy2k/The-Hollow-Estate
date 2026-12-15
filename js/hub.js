@@ -75,12 +75,15 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  const full=UI.hubTab==='estate';
  // compact strip: the active place's label only, scene panned to it
  const act=places.find(p=>p.n===UI.place)||places.find(p=>p.tab===UI.hubTab)||places.find(p=>p.n==='Guild Hall');
- const sceneHTML=full?`<div class="hub-scene"><div class="shade"></div><span class="smoke" style="left:16%;top:26%"></span><span class="smoke s2" style="left:47%;top:20%"></span><span class="smoke s3" style="left:74%;top:28%"></span><div class="place-layer">
+ const sceneHTML=full?`<div class="hub-scene"><div class="shade"></div><span class="smoke"
+  style="left:16%;top:26%"></span><span class="smoke s2" style="left:47%;top:20%"></span><span class="smoke s3"
+   style="left:74%;top:28%"></span><div class="place-layer">
    ${places.map(p=>`<button class="place-spot ${p.tab&&UI.hubTab===p.tab?'active':''} ${p.sub?'has-sub':''}" style="left:${p.x}%;top:${p.y}%"
      data-act="${p.act}"${p.a1?` data-a1="${p.a1}"`:''}${p.a2?` data-a2="${p.a2}"`:''} aria-label="${p.n}${p.sub?', '+p.sub:''}"><span class="pl-pin"><img src="assets/${p.img}.webp" alt=""></span>
      <span class="pl-label">${p.n}</span>${p.sub?`<span class="pl-sub">${p.sub}</span>`:''}</button>`).join('')}
   </div></div>`
-  :`<div class="hub-strip" aria-hidden="true" style="background-position:${act.x}% 50%"><div class="shade"></div><span class="pl-label">${act.n}</span></div>`;
+  :`<div class="hub-strip" aria-hidden="true"
+   style="background-position:${act.x}% 50%"><div class="shade"></div><span class="pl-label">${act.n}</span></div>`;
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content ${full?'':'hub-compact'}">
   <div class="hub-head"><div style="flex:1;min-width:260px">
    <h2>The Village Beneath Ještěd</h2>

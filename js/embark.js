@@ -49,7 +49,8 @@ function destInfo(dest,where){
 function destCardHTML(dest,where){ const i=destInfo(dest,where),emb=where==='embark',sel=emb&&curDest()===dest;
  return `<div class="panel dest-card ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
   data-act="${emb?'pickDest':'embarkTo'}" data-a1="${dest}" aria-label="${emb?'Choose':'Embark to'} ${i.n}">
-  ${i.art?`<img class="dest-art" src="assets/${i.art}.webp" alt="">`:''}${sel?'<span class="sel-mark">✓ Selected</span>':''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p>
+  ${i.art?`<img class="dest-art"
+   src="assets/${i.art}.webp" alt="">`:''}${sel?'<span class="sel-mark">✓ Selected</span>':''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p>
   ${emb?'':'<span class="dest-go">Embark →</span>'}</div>`; }
 /** Veiled card for the next undiscovered location: a rumour, no name, no spoilers. */
 function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
@@ -68,7 +69,8 @@ function questGridHTML(dest){
   ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
- return `${startPickerHTML()}<p class="small" style="margin-top:6px">Depth bonus <span class="gold">+${T.depthBonusGold}g per step walked</span> ·
+ return `${startPickerHTML()}<p class="small"
+  style="margin-top:6px">Depth bonus <span class="gold">+${T.depthBonusGold}g per step walked</span> ·
   oil, food and rest only work at camps — pack for the stretch.</p>`; }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
@@ -85,9 +87,11 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
  return `<div class="panel start-picker"><div class="row sp-row">
   <button class="${sel(best)} sp-continue" data-act="pickStart" data-a1="${best}" aria-pressed="${cur===best}">Continue from Camp ${best}</button>
   <button class="${sel(0)}" data-act="pickStart" data-a1="0" aria-pressed="${cur===0}">Scratch · village edge</button>
-  ${best>=2?`<span class="sp-step"><button class="ghost" data-act="stepStart" data-a1="-1" aria-label="Start from an earlier camp" ${cur<=0?'disabled':''}>◀</button>
+  ${best>=2?`<span class="sp-step"><button class="ghost" data-act="stepStart" data-a1="-1" aria-label="Start from an earlier camp"
+   ${cur<=0?'disabled':''}>◀</button>
    <b class="sp-cur">${cur>0?'Camp '+cur:'Village edge'}</b>
-   <button class="ghost" data-act="stepStart" data-a1="1" aria-label="Start from a later camp" ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
+   <button class="ghost" data-act="stepStart" data-a1="1" aria-label="Start from a later camp"
+    ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
   <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerText(cur*T.campInterval)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
@@ -130,17 +134,21 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
   <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">3 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>
   <div class="party-slots">${[3,2,1,0].map(i=>{const h=heroById(UI.party[i]),fit=h?rankFit(h,i+1):null;
    return `<div class="panel slot ${h?'filled':''} ${i===0?'front-slot':''}"><span class="rank-label">RANK ${i+1}${i===0?' · FRONT ⚔':i===3?' · BACK':''}</span>
-   ${h?`<button class="slot-main" data-act="toggleParty" data-a1="${h.id}" aria-label="Remove ${esc(h.name)} from rank ${i+1}">${portraitHTML(h.cls)}<b style="color:#fff">${esc(h.name)}</b>
+   ${h?`<button class="slot-main" data-act="toggleParty"
+    data-a1="${h.id}" aria-label="Remove ${esc(h.name)} from rank ${i+1}">${portraitHTML(h.cls)}<b style="color:#fff">${esc(h.name)}</b>
     <span class="small">${CLASSES[h.cls].name} · HP ${h.hp}/${maxHp(h)} · Str ${Math.round(h.stress)}</span>
     <span class="rank-fit ${fit.tone}" title="Usable skills from Rank ${i+1}">${fit.usable}/${fit.total} skills usable${fit.tone==='bad'?' ⚠':''}</span>
     <span class="slot-x">tap to remove</span></button>
-    <div class="row"><button class="ghost" data-act="moveParty" data-a1="${i}" data-a2="1" aria-label="Move ${esc(h.name)} toward the back" ${i>=UI.party.length-1?'disabled':''}>◀</button>
-    <button class="ghost" data-act="moveParty" data-a1="${i}" data-a2="-1" aria-label="Move ${esc(h.name)} toward the front" ${i===0?'disabled':''}>▶</button></div>`
+    <div class="row"><button class="ghost" data-act="moveParty"
+     data-a1="${i}" data-a2="1" aria-label="Move ${esc(h.name)} toward the back" ${i>=UI.party.length-1?'disabled':''}>◀</button>
+    <button class="ghost" data-act="moveParty"
+     data-a1="${i}" data-a2="-1" aria-label="Move ${esc(h.name)} toward the front" ${i===0?'disabled':''}>▶</button></div>`
    :'<span class="small">Empty — pick a hero below</span>'}</div>`;}).join('')}</div>
   <div class="grid roster-grid tile-grid" style="margin-top:12px">
   ${free.map(h=>heroCard(h,{cls:'compact',act:'toggleParty',arg:h.id,label:'Add '+h.name+' to the party'})).join('')
     ||`<p class="panel">${avail.length?'Everyone who can march is already in the party.':'No heroes available — recruit at the stagecoach, or wait for resting heroes.'}</p>`}</div>
-  ${G.roster.some(h=>h.resting)?`<p class="small" style="margin-top:8px">Resting (unavailable): ${G.roster.filter(h=>h.resting).map(h=>esc(h.name)).join(', ')}</p>`:''}
+  ${G.roster.some(h=>h.resting)?`<p class="small"
+   style="margin-top:8px">Resting (unavailable): ${G.roster.filter(h=>h.resting).map(h=>esc(h.name)).join(', ')}</p>`:''}
   <div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Supplies</h3>
    <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
    ${provWarnings(m).length?`<span class="small" style="color:#ffd76a">⚠ ${provWarnings(m).join(' · ')}</span>`:''}</div>
@@ -162,7 +170,8 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
    <span class="eb-sum"><span class="eb-long">Supplies: <b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party: <b style="color:#fff">${UI.party.length}/4</b> · <b style="color:#fff">${m.n}</b></span>
    <span class="eb-short"><b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party <b style="color:#fff">${UI.party.length}/4</b></span></span>
    <span class="spacer"></span>
-   <div class="act"><button class="primary big" ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">${extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter the Manor'}</button>
+   <div class="act"><button class="primary big"
+    ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">${extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter the Manor'}</button>
    ${needText(UI.party.length!==4?`Choose ${4-UI.party.length} more hero${4-UI.party.length===1?'':'es'}`:'')}</div></div>
   </div>
  </div></div>`; }
@@ -176,4 +185,5 @@ function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
  if(k==='flare'&&(!m||m.mode!=='exterior'))return;
  const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, embarkAgain, embarkProv, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart, toggleParty});
+registerFns({adjProv, applySuggestedProv, embarkAgain, embarkProv, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart,
+ toggleParty});

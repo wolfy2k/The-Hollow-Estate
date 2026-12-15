@@ -299,6 +299,23 @@ function renderExteriorMinimap(mm,s){
   edge(curPos,pos[r.id],activeLeg?'stroke="#ffae5c" stroke-width="6" stroke-dasharray="8 6"'
    :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
+ const btns=extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H);
+ const intro=onRoad
+  ?'Stopped mid-road — finish this encounter to reach the next crossroads.'
+  :'Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.';
+ mm.innerHTML=`<h3>The Ještěd Road · Depth ${EXP.depth||0}</h3><p class="small map-intro">${intro}</p>
+  <div class="map-wrap" style="position:relative;width:100%;aspect-ratio:${W}/${H};margin:8px 0 22px">
+   <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%">${lines}</svg>${btns}</div>
+  <div class="map-legend">
+   <span class="lg"><i class="sw here"></i>You</span>
+   <span class="lg"><i class="sw reach"></i>Next step</span>
+   <span class="lg"><i class="sw">⌂</i>Camp</span>
+   <span class="lg"><i class="sw">?</i>Uncharted</span>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${extDangerText(EXP.depth)} · ${EXP.explored} crossroads</span><button class="ghost" data-act="toggleMap">Close (M)</button></div>`;
+}
+/* Build minimap node buttons for the visited trail and immediate branches. */
+function extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H){
  const typeName={entrance:'Village Edge',battle:'Foes',curio:'Discovery',treasure:'Stash',rest:'Shelter',milestone:'Camp',empty:'Road'};
  const allShown=shownTrail.concat(kids);
  const btns=allShown.map(r=>{
@@ -314,18 +331,6 @@ function renderExteriorMinimap(mm,s){
    aria-label="${here?'Current crossroads':activeDest?'Destination en route':reach?'March to':'Visited'}: ${esc(lbl)}"
    ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited&&!here?'<span class="room-check">✓</span>':''}${tag}</button>`;
  }).join('');
- const intro=onRoad
-  ?'Stopped mid-road — finish this encounter to reach the next crossroads.'
-  :'Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.';
- mm.innerHTML=`<h3>The Ještěd Road · Depth ${EXP.depth||0}</h3><p class="small map-intro">${intro}</p>
-  <div class="map-wrap" style="position:relative;width:100%;aspect-ratio:${W}/${H};margin:8px 0 22px">
-   <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%">${lines}</svg>${btns}</div>
-  <div class="map-legend">
-   <span class="lg"><i class="sw here"></i>You</span>
-   <span class="lg"><i class="sw reach"></i>Next step</span>
-   <span class="lg"><i class="sw">⌂</i>Camp</span>
-   <span class="lg"><i class="sw">?</i>Uncharted</span>
-  </div>
-  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${extDangerText(EXP.depth)} · ${EXP.explored} crossroads</span><button class="ghost" data-act="toggleMap">Close (M)</button></div>`;
+ return btns;
 }
 registerFns({askRideHome, extractAtMilestone, useFlare});

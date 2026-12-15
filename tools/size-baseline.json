@@ -1,0 +1,197 @@
+{
+ "audio.js": {
+  "lines": 74,
+  "wide": 9,
+  "long": {}
+ },
+ "combat-actions.js": {
+  "lines": 133,
+  "wide": 5,
+  "long": {}
+ },
+ "combat-effects.js": {
+  "lines": 138,
+  "wide": 1,
+  "long": {}
+ },
+ "combat-flow.js": {
+  "lines": 291,
+  "wide": 4,
+  "long": {}
+ },
+ "combat.js": {
+  "lines": 164,
+  "wide": 8,
+  "long": {}
+ },
+ "core.js": {
+  "lines": 74,
+  "wide": 1,
+  "long": {}
+ },
+ "data-enemies.js": {
+  "lines": 110,
+  "wide": 1,
+  "long": {}
+ },
+ "data-tuning.js": {
+  "lines": 80,
+  "wide": 4,
+  "long": {}
+ },
+ "embark.js": {
+  "lines": 190,
+  "wide": 21,
+  "long": {}
+ },
+ "expedition-camp.js": {
+  "lines": 133,
+  "wide": 2,
+  "long": {}
+ },
+ "expedition-curio.js": {
+  "lines": 188,
+  "wide": 3,
+  "long": {}
+ },
+ "expedition-exterior.js": {
+  "lines": 337,
+  "wide": 4,
+  "long": {}
+ },
+ "expedition-finish.js": {
+  "lines": 141,
+  "wide": 13,
+  "long": {}
+ },
+ "expedition-input.js": {
+  "lines": 134,
+  "wide": 2,
+  "long": {}
+ },
+ "expedition-walk.js": {
+  "lines": 176,
+  "wide": 1,
+  "long": {}
+ },
+ "expedition.js": {
+  "lines": 159,
+  "wide": 6,
+  "long": {}
+ },
+ "hub-roster.js": {
+  "lines": 98,
+  "wide": 16,
+  "long": {}
+ },
+ "hub-town.js": {
+  "lines": 81,
+  "wide": 13,
+  "long": {}
+ },
+ "hub.js": {
+  "lines": 149,
+  "wide": 22,
+  "long": {}
+ },
+ "scene-bg-fx.js": {
+  "lines": 155,
+  "wide": 1,
+  "long": {}
+ },
+ "scene-camp-art.js": {
+  "lines": 142,
+  "wide": 1,
+  "long": {}
+ },
+ "scene-doors.js": {
+  "lines": 332,
+  "wide": 3,
+  "long": {}
+ },
+ "scene-exterior-camp.js": {
+  "lines": 261,
+  "wide": 11,
+  "long": {}
+ },
+ "scene-exterior-props.js": {
+  "lines": 258,
+  "wide": 3,
+  "long": {}
+ },
+ "scene-exterior-road.js": {
+  "lines": 247,
+  "wide": 1,
+  "long": {}
+ },
+ "scene-figures.js": {
+  "lines": 235,
+  "wide": 2,
+  "long": {}
+ },
+ "scene-fx.js": {
+  "lines": 182,
+  "wide": 6,
+  "long": {}
+ },
+ "scene-hud.js": {
+  "lines": 230,
+  "wide": 13,
+  "long": {}
+ },
+ "scene-lantern.js": {
+  "lines": 59,
+  "wide": 2,
+  "long": {}
+ },
+ "scene-passes.js": {
+  "lines": 311,
+  "wide": 2,
+  "long": {}
+ },
+ "scene-plates.js": {
+  "lines": 191,
+  "wide": 4,
+  "long": {}
+ },
+ "scene-props.js": {
+  "lines": 285,
+  "wide": 1,
+  "long": {}
+ },
+ "scene-skillbar.js": {
+  "lines": 219,
+  "wide": 13,
+  "long": {}
+ },
+ "scene-sprites.js": {
+  "lines": 182,
+  "wide": 1,
+  "long": {}
+ },
+ "scene-supplies.js": {
+  "lines": 59,
+  "wide": 1,
+  "long": {}
+ },
+ "state.js": {
+  "lines": 122,
+  "wide": 3,
+  "long": {}
+ },
+ "ui-modal.js": {
+  "lines": 156,
+  "wide": 17,
+  "long": {}
+ },
+ "ui-widgets.js": {
+  "lines": 75,
+  "wide": 5,
+  "long": {}
+ },
+ "ui.js": {
+  "lines": 117,
+  "wide": 2,
+  "long": {}
+ }
+}

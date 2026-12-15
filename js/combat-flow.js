@@ -48,7 +48,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    t.lean=dodged?(PORTRAIT?.07:-dir*.08):0;
    if(dodged)burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
    floater(t.x,fy(t,50),dodged?'DODGED':'MISS','#bfe3ff',dodged?32:28); SFX.miss();
-   setTimeout(()=>{t.lean=0;},380);
+   setTimeout(()=>{t.lean=0;},380/scene().speed); // check-ok: speed-scaled
    clog(`${esc(actor.name)}’s ${skill.n} misses ${esc(t.name)}.`);
    updateHUD(); await gsleep(500); return; }
   const critChance=skill.crit+ast.crit+(EXP.torch<TUNE.torch.dim&&actor.side==='hero'?TUNE.torch.heroCritDark:0);
@@ -237,7 +237,7 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
  if(!skill){ shiftUnit(u,-1);
   floater(u.x,fy(u,50),'scrabbles forward','#bfe3ff',21);
   clog(esc(u.name)+' scrabbles forward, out of position.');
-  updateHUD(); setTimeout(endTurn,620/scene().speed); return; }
+  updateHUD(); setTimeout(endTurn,620/scene().speed); return; } // check-ok: already speed-scaled
  // telegraph: name the kind of threat before it lands
  const intent=intentOf(u); u._intent=intent; // cached for the render loop (it must not call intentOf mid-action)
  // the target is chosen BEFORE the lean (same RNG draws, same order) so the

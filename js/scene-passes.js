@@ -36,6 +36,37 @@ function drawExplore(ctx,t,dt){ const s=scene(),room=EXP.map.rooms[EXP.room];
 /* Doors/signpost and room/roadside object in transit or standing. */
 function exploreProps(ctx,t,dt,s){
  if(isExterior()){
+  exploreExteriorProps(ctx,t,dt,s);
+  return;
+ }
+ if(s.transit){ // mid-walk: doors are part of their room's wall, so
+  // they are world-anchored, never glued to the party. On departure
+  // the origin room's doors/object recede opposite the travel
+  // direction at wall-plane velocity (transitOff), locked to their
+  // painting (roomPan), fading as the corridor takes over — the party
+  // leaves them behind. The corridor itself is pure travel: no doors
+  // or objects at all while it is established. On arrival the
+  // destination room's doors/object approach from ahead at the same
+  // wall velocity and come to rest at staging (offset 0) exactly as
+  // the party stops. Alpha is exactly the room painting's visibility
+  // (1-corridorA), so there is no pop at either fade boundary; the
+  // origin/destination swap happens at p=.5, where corridorA is 1
+  // and roomA is 0, so it is invisible. Mid-corridor frames therefore
+  // contain zero door silhouettes.
+  const roomA=1-clamp(s.corridorA||0,0,1);
+  s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
+  if(roomA>.01){ const roomId=s.transit.p<.5?s.transit.from:s.transit.to;
+   const off=transitOff(s);
+   drawDoors(ctx,t,roomId,off,false,roomA);
+   drawRoomObject(ctx,t,roomId,off,false,roomA); }
+ }else{ // doors recede while the party stands at a curio, or the map is open
+  const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1));
+  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
+  drawDoors(ctx,t,EXP.room,s.doorOff,true);
+  drawRoomObject(ctx,t,EXP.room,s.doorOff,true); }
+}
+/* Exterior signpost and roadside object pass during transit or standing. */
+function exploreExteriorProps(ctx,t,dt,s){
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0,rem=(tr.dist||0)-trav;
    s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
@@ -67,33 +98,6 @@ function exploreProps(ctx,t,dt,s){
    drawExteriorObject(ctx,t,EXP.room,s.doorOff,true,1); // camp art first: the boards must stay readable on top of tents
    drawSignpost(ctx,t,EXP.room,s.doorOff,true,1);
   }
-  return;
- }
- if(s.transit){ // mid-walk: doors are part of their room's wall, so
-  // they are world-anchored, never glued to the party. On departure
-  // the origin room's doors/object recede opposite the travel
-  // direction at wall-plane velocity (transitOff), locked to their
-  // painting (roomPan), fading as the corridor takes over — the party
-  // leaves them behind. The corridor itself is pure travel: no doors
-  // or objects at all while it is established. On arrival the
-  // destination room's doors/object approach from ahead at the same
-  // wall velocity and come to rest at staging (offset 0) exactly as
-  // the party stops. Alpha is exactly the room painting's visibility
-  // (1-corridorA), so there is no pop at either fade boundary; the
-  // origin/destination swap happens at p=.5, where corridorA is 1
-  // and roomA is 0, so it is invisible. Mid-corridor frames therefore
-  // contain zero door silhouettes.
-  const roomA=1-clamp(s.corridorA||0,0,1);
-  s.doors=[]; s.objectRect=null; s.doorLabelBottom=null; s.doorRec=0;
-  if(roomA>.01){ const roomId=s.transit.p<.5?s.transit.from:s.transit.to;
-   const off=transitOff(s);
-   drawDoors(ctx,t,roomId,off,false,roomA);
-   drawRoomObject(ctx,t,roomId,off,false,roomA); }
- }else{ // doors recede while the party stands at a curio, or the map is open
-  const recT=Math.max(s.mapOpen?1:0,clamp(-s.doorOff/(PORTRAIT?36:75),0,1));
-  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,dt*8);
-  drawDoors(ctx,t,EXP.room,s.doorOff,true);
-  drawRoomObject(ctx,t,EXP.room,s.doorOff,true); }
 }
 /** A few small snow puffs kicked up where a hero's foot lands. */
 function footPuff(s,x,y){ for(let k=FRI(2,3);k>0;k--)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Dev-only: copy named top-level functions from an older git ref into dev/baseline.js as NAME_B,
-   so a refactor can be checked by running OLD and NEW side by side in the same page (see dev/dev.js `?compare=`).
+   so a refactor can be checked by running OLD and NEW side by side in the same page (see dev/dev-compare.js `?compare=`).
    Usage: TS_PATH=<typescript.js> node tools/baseline.mjs <git-ref> fnA fnB ...
    The copies keep calling the CURRENT globals for everything else, so only the named functions are "old".
    dev/baseline.js is git-ignored scratch output. */

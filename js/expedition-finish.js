@@ -13,22 +13,7 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat)return;
 function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint('');
  const m=mission(),survivors=partyHeroes(),ext=isExterior();
- let reward=0,bonusCrests=0,bonusBusts=0,posted=[];
- if(success){
-  if(ext){
-   const b=exteriorDepthBonus(extStepsWalked());
-   reward=b.gold; bonusCrests=b.crests; bonusBusts=b.busts;
-   EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
-   if(b.trinketChance>0&&Math.random()<b.trinketChance){
-    const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
-    if(unowned.length)EXP.loot.push(pick(unowned).n);
-   }
-   if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
-  }else{
-   reward=m.reward; G.missionsDone++; posted=questExpeditionDone(true);
-   if(m.objective==='boss')G.campaignWon=true;
-  }
- }
+ const {reward,posted}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
  G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
@@ -64,7 +49,8 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
   const metaLine=ext
    ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} · ${EXP.explored} crossroads · light ${Math.round(EXP.torch)}/100 on return`
    :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · light ${Math.round(EXP.torch)}/100 on return`;
-  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
+  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp"
+   alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wasBoss?campaignRecapHTML():''}
    <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${lootCrests} crests · ♟ +${lootBusts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
@@ -75,12 +61,33 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ${dead?`<p class="small" style="margin-top:8px">Graves in the churchyard: ${dead}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
    <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-   <button class="primary" style="font-size:16px;padding:13px 30px" data-act="returnToVillage">${wasBoss?'Rule the Quiet Estate':'Return to the Village'}</button>
+   <button class="primary" style="font-size:16px;padding:13px 30px"
+    data-act="returnToVillage">${wasBoss?'Rule the Quiet Estate':'Return to the Village'}</button>
    ${wasBoss?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">Begin a New Campaign</button>`:''}
    </div>
    ${wasBoss?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
    </div>`; }
  updateHUD(); }
+/* Apply victory rewards, exterior depth bonuses and quest progression. */
+function finishRewards(m,ext,success){
+ let reward=0,bonusCrests=0,bonusBusts=0,posted=[];
+ if(success){
+  if(ext){
+   const b=exteriorDepthBonus(extStepsWalked());
+   reward=b.gold; bonusCrests=b.crests; bonusBusts=b.busts;
+   EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
+   if(b.trinketChance>0&&Math.random()<b.trinketChance){
+    const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
+    if(unowned.length)EXP.loot.push(pick(unowned).n);
+   }
+   if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
+  }else{
+   reward=m.reward; G.missionsDone++; posted=questExpeditionDone(true);
+   if(m.objective==='boss')G.campaignWon=true;
+  }
+ }
+ return {reward,posted};
+}
 /* Update surviving heroes and build summary rows. */
 function finishHeroRows(survivors,success){
  const notes=[]; const heroRows=[];
@@ -102,7 +109,8 @@ function finishHeroRows(survivors,success){
    <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'!</b>':''}</span></div>
     <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
-    <div class="sh-xp"><span class="sh-lbl">★ Resolve ${h.level}</span><div class="bar xpbar" role="img" aria-label="Resolve ${h.level}, ${maxLvl?'max level':xpIn+' of 4 XP to Resolve '+(h.level+1)}"><i style="width:${xpPct}%"></i></div>
+    <div class="sh-xp"><span class="sh-lbl">★ Resolve ${h.level}</span><div class="bar xpbar" role="img"
+     aria-label="Resolve ${h.level}, ${maxLvl?'max level':xpIn+' of 4 XP to Resolve '+(h.level+1)}"><i style="width:${xpPct}%"></i></div>
      <span class="sh-delta ${newLevel>st0.level?'gold':''}">${maxLvl?'MAX':`${xpIn}/4 XP`}${newLevel>st0.level?' ↑':''}</span></div>
     <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
  return {notes,heroRows};

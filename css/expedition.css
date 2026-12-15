@@ -1,7 +1,7 @@
 /* The Hollow Estate: expedition styles (canvas game shell, HUD, preview, skill bar, landscape/portrait variants).
-   Cascade order matters: base.css, then this file, then refinements.css. Image paths are relative: ../assets/. */
-/* ===== canvas game shell (dungeon + combat) =====
-   Layout contract: the top bar and the bottom dock are RESERVED rows.
+   Cascade order matters: base.css, then this file. Image paths are relative: ../assets/. */
+/* ===== Canvas Shell & Top Bar ===== */
+/* Layout contract: the top bar and the bottom dock are RESERVED rows.
    The canvas staging area lives strictly between them, so no button,
    preview, hint or narrator line can ever cover a character, a door
    threshold or the floor band. JS measures both rows and stages the
@@ -47,6 +47,7 @@
 .hud-track.pulse{animation:levelPulse 1.8s ease}
 @keyframes levelPulse{0%,100%{background:transparent;box-shadow:none}30%{background:rgba(255,150,80,.16);box-shadow:0 0 18px rgba(255,140,70,.45)}}
 body.reduce-motion .hud-track.pulse{animation:none}
+/* ===== Lantern Meter & Turn Chips ===== */
 /* light button, beside Map: a toolbar button like Map and Retreat (.hud-btns button gives height and frame). Its background
    is the meter: filled to the light (0..100), coloured by band, faint ticks at the band edges (25/50/75); on top only the
    flame and the band's name. Light just lost lingers as a pale chip that burns off; a band change pulses once. */
@@ -120,6 +121,7 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #btn-retreat:hover:not(:disabled){border-color:#e8786a;color:#ffd0c6}
 .expedition-menu{display:grid;gap:10px;margin-top:16px}
 .expedition-menu button{min-height:44px}
+/* ===== Banner, Bottom Dock & Action Bar ===== */
 #banner{position:absolute;top:calc(var(--top-h,52px) + 4px);left:0;right:0;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 12px}
 #banner.show{opacity:1}
 #banner .b-main{font-family:Cinzel,serif;font-weight:900;font-size:clamp(22px,4.6vw,46px);color:#f6ead0;letter-spacing:.1em;text-shadow:0 3px 0 #000,0 0 30px rgba(232,163,61,.65);line-height:1.08}
@@ -192,6 +194,7 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 .room-btn.ms-node{border-color:#ffd76a;color:#fff2bd;background:rgba(58,42,14,.92)}
 .room-btn.uncharted-node{border-color:#8db6dc;color:#cfe4fa}
 #hintbar{color:#ffe9b8;font-size:calc(14.5px*var(--ts,1));font-style:italic;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+/* ===== Skill Cards, Minimap, Lantern & Spoils Panels ===== */
 #skill-bar{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:7px;padding:6px 8px 8px;height:74px;transition:height .28s ease}
 #skill-bar:empty{display:none}
 #skill-bar:has(.turn-status){height:52px;padding-top:4px;padding-bottom:6px}
@@ -243,6 +246,7 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 .lt-find i{font-style:normal;color:var(--gold2)}
 .lt-empty{margin:0 0 4px}.lt-risk b{color:#f0a08a;font-weight:600}
 .lt-next{color:#ffcf7a;margin-top:6px}.lt-oil{color:#cdbb92}
+/* ===== Expedition Summary Overlay ===== */
 #summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:14px}
 #summary[hidden]{display:none}
 #summary .sum-box{max-width:620px;width:100%;max-height:94dvh;overflow:auto;text-align:center;background:var(--corners),var(--panel-solid);border:1px solid var(--line-strong);border-radius:12px;padding:24px 26px;box-shadow:0 24px 70px rgba(0,0,0,.8)}
@@ -265,6 +269,7 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 .stat-grid .stat span{font-size:calc(12.5px*var(--ts,1));color:var(--dim);letter-spacing:.05em}
 .fallen-list{margin:10px auto 0;max-width:480px;text-align:left}
 .fallen-list .row{justify-content:space-between;border-bottom:1px solid rgba(201,164,92,.14);padding:3px 2px}
+/* ===== Short Landscape Variant ===== */
 /* short landscape phones: one slim top row, one slim dock — the fight gets the rest */
 @media (max-height:540px) and (orientation:landscape){
  #topbar{gap:7px;padding:4px 8px}
@@ -312,6 +317,7 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
  #minimap .map-wrap{margin:4px 0 16px!important}
  .map-legend{font-size:calc(11px*var(--ts,1));gap:3px 10px;margin-top:6px;padding-top:6px}
 }
+/* ===== Portrait Variant ===== */
 /* portrait phones: compact utilities; gameplay controls and loot share the second row */
 @media (orientation:portrait){
  #topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:6px 9px}
@@ -425,34 +431,7 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
  .game-shell:not(.in-combat) #dock:has(#action-bar .primary) #narrator .n-hint:only-child{display:none}
  #minimap{left:50%;right:auto;transform:translateX(-50%);width:min(340px,94vw)}
 }
-/* title / village / embark in short landscape: fit one screen, no scrolling page */
-@media (max-height:540px) and (orientation:landscape){
- .title-screen{justify-content:center;padding:10px 16px}
- .game-title{font-size:clamp(30px,7.5vh,46px)}
- .game-sub{margin:2px 0;font-size:calc(12px*var(--ts,1))}
- .title-quote{margin:6px auto 10px;font-size:calc(15.5px*var(--ts,1))}
- .title-btns button{font-size:calc(14px*var(--ts,1));padding:10px 22px}
- .title-screen .small{margin-top:8px!important}
- .topbar{padding:5px 12px;gap:8px}
- .topbar button{min-height:32px;padding:5px 11px;font-size:calc(12px*var(--ts,1))}
- .content{--cpad:14px;padding:10px var(--cpad) 26px}
- .hub-head{margin-bottom:8px;align-items:center}
- .hub-head h2{font-size:calc(22px*var(--ts,1))}
- .hub-head .narrator{font-size:calc(15px*var(--ts,1))}
- .hub-scene{aspect-ratio:auto;height:min(44dvh,300px)}
- .place-spot img{width:38px;height:38px}
- .place-spot .pl-label{font-size:calc(11px*var(--ts,1));padding:1px 8px}
- .place-spot .pl-sub{font-size:calc(11px*var(--ts,1))}
- .tabs{margin:9px calc(-1*var(--cpad))}
- .tabs button{min-height:34px;padding:6px 12px;font-size:calc(12.5px*var(--ts,1))}
- .panel{padding:12px}
- .place-banner{height:84px}
- .modal{max-height:96dvh}
-}
-@media (orientation:portrait){
- .title-quote{font-size:calc(17px*var(--ts,1))}
- .hub-head h2{font-size:calc(26px*var(--ts,1))}
-}
+/* ===== Fullscreen, Turn Status & Very Short Landscape ===== */
 /* fullscreen: the shell (or the whole page on title/hub) fills the display;
    layout re-measures from the live size, safe areas keep HUD clear of notches */
 .game-shell:fullscreen,.game-shell:-webkit-full-screen{width:100%;height:100%;background:#05080d}
@@ -530,3 +509,92 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 #fs-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 /* wide screens: action buttons keep a comfortable width instead of one stretching across the bar */
 @media (min-height:541px) and (orientation:landscape){#action-bar button.primary,#action-bar .curio-btn{min-width:200px}}
+
+/* ===== Guide Card, Upward Narrator & Combat Supplies ===== */
+.guide{
+ position:absolute;top:auto;bottom:calc(var(--dock-h,150px) + 8px);left:50%;right:auto;transform:translateX(-50%);z-index:7;
+ width:min(600px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;
+ background:rgba(10,12,16,.94);border:1px solid var(--line);border-left:3px solid var(--gold);
+ border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.72);transition:opacity .25s}
+body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
+#banner.show ~ .guide{opacity:0;pointer-events:none}
+@media (orientation:landscape){.game-shell.in-combat .guide{left:12px;transform:none;width:min(460px,46%)}}
+.guide[hidden]{display:none}
+#btn-retreat.locked{opacity:.42;border-style:dashed;filter:saturate(.4)}
+@media(max-width:560px){
+ .guide{left:10px;right:10px;width:auto;transform:none;bottom:calc(var(--dock-h,160px) + 6px);padding:6px 8px 6px 10px;gap:8px}
+ .guide p{font-size:calc(12.5px*var(--ts,1));line-height:1.22}
+ .guide-ok{min-height:34px;padding:4px 10px}
+}
+.guide p{flex:1;min-width:0;font-style:normal;font-size:calc(14px*var(--ts,1));line-height:1.28;color:#f0e4c4}
+.guide-ok{flex:none;min-height:38px;padding:6px 12px;font-size:calc(12.5px*var(--ts,1))}
+#narrator{position:relative;overflow:visible}
+#narrator .n-text,#narrator .n-hint{
+ position:absolute;left:6px;right:6px;bottom:0;min-height:100%;display:flex;align-items:center;justify-content:center;
+ white-space:normal;text-overflow:clip;-webkit-line-clamp:unset;-webkit-box-orient:unset;
+ max-width:none;max-height:min(132px,24dvh);overflow-y:auto;scrollbar-width:thin;padding:2px 10px;line-height:1.18}
+#narrator .n-text{background:rgba(6,8,11,.55);border-radius:6px}
+@media (max-height:540px) and (orientation:landscape){#narrator .n-text,#narrator .n-hint{padding:0 10px;line-height:1.1}}
+.ab-group{display:flex;gap:6px;align-items:stretch;flex:1 1 auto;min-width:0}
+#action-bar button.flee{border-color:#e07a2e;color:#ffd9b0}
+#action-bar button.flee:hover:not(:disabled){border-color:#ff9a4a;box-shadow:0 0 12px rgba(224,122,46,.45)}
+.combat-items{display:grid;gap:10px;margin-top:16px}
+.combat-items button{display:flex;flex-direction:column;gap:4px;min-height:44px;text-align:left;white-space:normal}
+.combat-items button .small{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0}
+.combat-items button:disabled{opacity:.7}
+
+/* ===== Portrait Combat & 2x2 Skill Grid ===== */
+@media (orientation:portrait){
+ .game-shell{--dock-ref:160px}
+ #skill-bar{
+  height:74px;padding:6px 8px 8px;gap:6px;grid-template-columns:none;grid-auto-flow:column;
+  grid-auto-columns:minmax(132px,1fr);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+  scroll-padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+ #skill-bar::-webkit-scrollbar{display:none}
+ #skill-bar:has(.turn-status){height:48px;display:flex;overflow:hidden;padding-top:4px;padding-bottom:6px}
+ #skill-bar:has(.turn-status) .turn-status{flex:1 1 auto}
+ .skill-card{scroll-snap-align:start;padding:5px 8px 5px 10px}
+ .skill-card .sk-name{font-size:calc(11.8px*var(--ts,1));line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
+ .skill-card .sk-tags{font-size:calc(11px*var(--ts,1));line-height:1.14;margin-top:1px}
+ .skill-card .sk-pips{font-size:calc(10.5px*var(--ts,1));letter-spacing:.04em;margin-top:2px}
+ #action-bar .ab-group{gap:4px}
+ #action-bar .ab-group button{flex:1 1 0;min-height:44px;font-size:calc(12px*var(--ts,1))}
+ #action-bar .ab-group [data-act="showCombatItems"]{flex-grow:1.35}
+ .ts-big #action-bar .ab-group button{letter-spacing:0}
+ .torch-line .lb-lbl{gap:4px}.torch-line .tl-w{font-size:calc(11px*var(--ts,1));letter-spacing:.01em}
+ .game-shell.in-combat .hud-track{display:none}
+}
+@media (orientation:portrait) and (max-width:520px){
+ .skill-card .sk-key{display:none}
+ .skill-card .sk-name{padding-right:0}
+}
+@media (pointer:coarse){.skill-card .sk-key{display:none}.skill-card .sk-name{padding-right:0}}
+@media (orientation:portrait) and (max-width:600px){
+ .game-shell{--dock-ref:218px;--dock-text:132}
+ #skill-bar{
+  height:calc(132px*var(--ts,1));padding:6px 8px 8px;
+  grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;grid-auto-rows:1fr;
+  overflow:hidden;scroll-snap-type:none;gap:5px 6px}
+ .skill-card{min-height:44px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:4px 9px}
+ .skill-card .sk-name{flex:none}
+ .skill-card .sk-tags{flex:none;min-width:0;margin-top:1px}
+ .skill-card .sk-pips{flex:none;margin-top:1px;margin-left:0;line-height:1.15}
+}
+@media (orientation:portrait){
+ .game-shell.in-combat{--dock-ref:125px}
+ .in-combat #midstrip:has(>.on){height:50px}
+ .in-combat #topbar{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 6px;
+  padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:8px;row-gap:6px}
+ .in-combat .hud-obj{grid-column:1;grid-row:1}
+ .in-combat .hud-btns{display:flex;grid-column:2;grid-row:1;justify-self:end;max-width:100%}
+ .in-combat .hud-btns .torch-line{width:calc(112px*var(--ts,1));min-height:44px;padding:0 6px}
+ .in-combat .hud-menu{grid-column:3;min-height:44px;min-width:calc(64px*var(--ts,1))}
+ .in-combat .turn-chips{grid-column:1/-1;grid-row:2;margin:2px 0 0;justify-content:flex-start;gap:8px;padding-left:2px}
+ .in-combat .chip{width:32px;height:32px}
+ .in-combat .chip.active{transform:none;box-shadow:0 0 0 2px var(--amber),0 0 12px rgba(232,163,61,.85)}
+ .in-combat #loot-tray,.in-combat #btn-retreat,.in-combat #btn-map,.in-combat [data-act="toggleMap"],.in-combat #narrator{display:none}
+}
+@media (orientation:portrait) and (max-width:600px){
+ .game-shell.in-combat{--dock-ref:183px}
+}

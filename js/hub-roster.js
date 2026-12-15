@@ -36,7 +36,8 @@ function heroDetail(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.sel
   return `<div class="row"><span style="flex:1"><b style="color:#fff">${t.n}</b> <span class="small">${t.d}</span></span>${cmp}
    ${h.trinkets.includes(tid)?`<button data-act="unequipTrinket" data-a1="${h.id}" data-a2="${tid}">Unequip</button>`
     :worn?'<span class="small">worn by another</span>'
-    :`<div class="act"><button data-act="equipTrinket" data-a1="${h.id}" data-a2="${tid}" ${h.trinkets.length>=2?'disabled':''}>Equip</button>${needText(h.trinkets.length>=2?'Both slots full — unequip one first':'')}</div>`}</div>`;}).join('');
+    :`<div class="act"><button data-act="equipTrinket"
+     data-a1="${h.id}" data-a2="${tid}" ${h.trinkets.length>=2?'disabled':''}>Equip</button>${needText(h.trinkets.length>=2?'Both slots full — unequip one first':'')}</div>`}</div>`;}).join('');
  modal(`<div class="row" style="align-items:flex-start">${portraitHTML(h.cls,'big')}
   <div style="flex:1;min-width:220px"><h2>${esc(h.name)}</h2><div class="hcls">${c.name} · Resolve ${h.level} (XP ${h.xp})</div>
   <p class="small" style="margin:6px 0">${c.desc}</p>${bars(h)}<div>${heroTags(h)}</div>
@@ -81,12 +82,14 @@ function rosterLine(){ const names={};
  const missing=Object.values(CLASSES).map(c=>c.name).filter(n=>!names[n]);
  return `Roster ${G.roster.length}/${rosterCap()}${have?': '+have:''}.${missing.length?' No '+missing.join(' or ')+' yet.':' Every class is represented.'}`; }
 function hubCoach(){ const full=G.roster.length>=rosterCap();
- return `<div class="panel place-head" style="margin-bottom:14px"><img src="assets/place-coach.webp" alt="The stagecoach"><div><h3>Stagecoach Arrivals</h3>
+ return `<div class="panel place-head" style="margin-bottom:14px"><img src="assets/place-coach.webp"
+  alt="The stagecoach"><div><h3>Stagecoach Arrivals</h3>
   <p class="small">Recruiting is free. Keeping them alive is the expensive part.</p>
   <p class="small" style="margin-top:4px">${rosterLine()}</p></div></div>
   <div class="grid roster-grid">${G.coach.map((h,i)=>heroCard(h,{cond:['arrival','Arrival'],extra:`<p class="role-line">${roleLine(h.cls)}</p>
    <p class="small" style="margin-top:4px">${CLASSES[h.cls].desc}</p>
-   <div class="act block" style="margin-top:10px"><button class="btn-block" data-act="recruit" data-a1="${i}" aria-label="Recruit ${esc(h.name)}, ${CLASSES[h.cls].name}" ${full?'disabled':''}>Recruit ${esc(h.name.split(' ')[0])}</button>
+   <div class="act block" style="margin-top:10px"><button class="btn-block" data-act="recruit"
+    data-a1="${i}" aria-label="Recruit ${esc(h.name)}, ${CLASSES[h.cls].name}" ${full?'disabled':''}>Recruit ${esc(h.name.split(' ')[0])}</button>
    ${needText(full?`Roster full (${G.roster.length}/${rosterCap()})`:'')}</div>`})).join('')||'<p class="panel">No arrivals this week.</p>'}</div>`; }
 function recruit(i){ if(G.roster.length>=rosterCap())return; const h=G.coach.splice(i,1)[0];
  G.roster.push(h); SFX.bell(); save(); render(); toast(`${h.name.split(' ')[0]} joins the roster (${G.roster.length}/${rosterCap()})`); }

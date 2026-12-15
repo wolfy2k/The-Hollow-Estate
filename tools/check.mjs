@@ -2,7 +2,8 @@
 /* Dev-only checks for what `tsc` cannot see: strings, markup and wiring.
    Zero dependencies. Run:  node tools/check.mjs   (or: npm run check, which also runs tsc)
    Exit code 1 on any ERROR; WARN lines are advisory (size budgets). */
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -76,6 +77,27 @@ for (const [f, text] of css) {
   if (o !== c) err(`css/${f}: unbalanced braces (${o} open, ${c} close)`);
 }
 
+/* 5b. House rules that used to live in prose (CLAUDE.md): cheaper to enforce here than to re-read.
+   Annotate a deliberate exception with `// check-ok` on the same line. */
+const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);
+const cosmetic = f => /^(scene-.*|ui.*|audio)\.js$/.test(f);
+const gameFlow = f => /^(combat|expedition).*\.js$/.test(f);
+for (const [f, text] of Object.entries(src)) {
+  for (const [n, l, raw] of codeLines(text)) {
+    if (/check-ok/.test(raw)) continue;
+    if (cosmetic(f) && /(?<![\w.$])(?:R|RI|pick)\(|Math\.random\(/.test(l)) err(`js/${f}:${n}  cosmetic code must use FR/FRI/fxRandom, not the seeded game RNG`);
+    if (gameFlow(f) && /\bsetTimeout\(/.test(l)) err(`js/${f}:${n}  raw setTimeout in game flow: use gsleep/tween (or mark // check-ok)`);
+  }
+}
+for (const [f, text] of css) {
+  const t = text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+  for (const m of t.matchAll(/font-size:\s*(?!calc|var|clamp|inherit|min|max)[^;}]*\d(?:px|rem)\b/g))
+    err(`css/${f}:${lineOf(t, m.index)}  font-size must be calc(Npx*var(--ts,1)) or a token: ${m[0].trim()}`);
+}
+{ const fresh = execFileSync(process.execPath, [join(ROOT, 'tools/codemap.mjs'), '--stdout'], { encoding: 'utf8' });
+  const have = existsSync(join(ROOT, 'docs/CODEMAP.md')) ? read('docs/CODEMAP.md') : '';
+  if (fresh !== have) err('docs/CODEMAP.md is stale: run `npm run codemap`'); }
+
 /* 6. Size budgets (advisory): keep files and functions small enough to read cheaply. */
 const FILE_MAX = 350, FN_MAX = 60, LINE_MAX = 140;
 const sizes = [];
@@ -87,6 +109,17 @@ for (const [f, text] of Object.entries(src)) {
   sizes.push({ f, lines: L.length, long, wide });
 }
 const over = sizes.filter(s => s.lines > FILE_MAX || s.long.length || s.wide > 0);
+const BASE_PATH = join(ROOT, 'tools/size-baseline.json');
+const snapshot = Object.fromEntries(over.map(s => [s.f, { lines: s.lines, wide: s.wide, long: Object.fromEntries(s.long.map(x => [x.n, x.len])) }]));
+if (process.argv.includes('--update-baseline')) { writeFileSync(BASE_PATH, JSON.stringify(snapshot, null, 1) + '\n'); console.log('size baseline written'); }
+const base = existsSync(BASE_PATH) ? JSON.parse(read('tools/size-baseline.json')) : {};
+/* Ratchet: legacy overruns are allowed but may only shrink; anything new or worse is an error. */
+for (const [f, c] of Object.entries(snapshot)) {
+  const b = base[f] || { lines: FILE_MAX, wide: 0, long: {} };
+  if (c.lines > Math.max(b.lines, FILE_MAX)) err(`js/${f}: grew to ${c.lines} lines (budget ${Math.max(b.lines, FILE_MAX)})`);
+  if (c.wide > b.wide) err(`js/${f}: ${c.wide} lines >${LINE_MAX}ch (was ${b.wide})`);
+  for (const [n, len] of Object.entries(c.long)) if (len > (b.long[n] ?? FN_MAX)) err(`js/${f}: ${n}() is ${len} lines (budget ${b.long[n] ?? FN_MAX})`);
+}
 const budget = over.map(s => `js/${s.f}: ${s.lines} lines${s.lines > FILE_MAX ? ' (>' + FILE_MAX + ')' : ''}` +
   (s.long.length ? `; fns>${FN_MAX}: ` + s.long.sort((a, b) => b.len - a.len).slice(0, 3).map(x => `${x.n}(${x.len})`).join(' ') : '') +
   (s.wide ? `; ${s.wide} lines>${LINE_MAX}ch` : ''));

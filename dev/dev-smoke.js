@@ -1,0 +1,276 @@
+/* The Hollow Estate: scripted smoke suite (?smoke=1).
+   Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+   sets document.title to "SMOKE PASS N/N" and window.__smoke. */
+'use strict';
+(function (DEV) {
+  const { sleep, waitFor, pageErrors, toHub, toEmbark, toExplore, toCombat, toSummary, toExterior } = DEV;
+
+  /** Play the current fight until it ends: first usable skill on the first valid target each turn. */
+  async function autoPlay(maxMs = 40000) {
+    const t0 = Date.now();
+    while (EXP && EXP.combat && Date.now() - t0 < maxMs) {
+      const C = EXP.combat;
+      if (C.phase === 'player') {
+        const u = activeUnit();
+        const i = skillsOf(u).findIndex(sk => !skillDisabledReason(u, sk));
+        if (i >= 0) { selectSkill(i); confirmSkill(); } else passTurn();
+      }
+      await sleep(80);
+    }
+    return !(EXP && EXP.combat);
+  }
+
+  /** Embark offer as one list: quests of each listed location, then 'exterior' for the road card. */
+  function embarkOffer() {
+    const dests = $$('[data-act="pickDest"]').map(b => b.dataset.a1), q = [];
+    dests.filter(d => d !== 'road').forEach(d => {
+      pickDest(d); q.push(...$$('[data-act="pickMission"]').map(b => b.dataset.a1));
+    });
+    return [...q, ...(dests.includes('road') ? ['exterior'] : [])].join();
+  }
+
+  async function smoke() {
+    /** @type {[string, boolean, string][]} */ const res = [];
+    const step = async (name, fn) => {
+      const before = pageErrors.length;
+      try {
+        const r = await fn();
+        const bad = pageErrors.length > before ? ' | page error: ' + pageErrors[pageErrors.length - 1] : '';
+        res.push([name, r === true && !bad, (r === true ? '' : String(r)) + bad]);
+      } catch (e) { res.push([name, false, 'threw: ' + ((e && e.message) || e)]); }
+    };
+
+    await smokeCampaign(step);
+    await smokeRoadAndCamps(step);
+    await DEV.smokeLocationsAndQuests(step, embarkOffer);
+    await DEV.controlChecks(step);
+    await DEV.smokeSaves(step);
+
+    const passed = res.filter(r => r[1]).length;
+    const report = {
+      passed, total: res.length,
+      failures: res.filter(r => !r[1]).map(r => r[0] + ': ' + r[2]),
+      steps: res.map(r => (r[1] ? 'ok   ' : 'FAIL ') + r[0])
+    };
+    window.__smoke = report;
+    document.title = (passed === res.length ? 'SMOKE PASS ' : 'SMOKE FAIL ') + passed + '/' + res.length;
+    console.log('SMOKE ' + JSON.stringify(report));
+    return report;
+  }
+
+  async function smokeCampaign(step) {
+    await step('boot: title screen', () => UI.screen === 'title' || 'screen=' + UI.screen);
+    await step('new campaign -> village', async () => {
+      await toHub({}); return (UI.screen === 'hub' && G && G.roster.length >= 4) || 'screen=' + UI.screen;
+    });
+    await step('every hub tab renders', async () => {
+      for (const t of ['estate', 'roster', 'coach', 'upgrades', 'relief', 'graveyard']) {
+        hubTab(t); if (!(document.querySelector('#app').innerHTML.length > 300)) return 'empty tab ' + t;
+      }
+      return true;
+    });
+    await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
+      await toHub({ manor: 1 }); const tab = $('[data-act="hubTab"][data-a1="roster"]');
+      if (!tab) return 'no roster tab button'; tab.click();
+      if (UI.hubTab !== 'roster') return 'registered function not dispatched (hubTab)';
+      gotoEmbark(); await sleep(60);
+      const other = $$('[data-act="pickMission"]').find(b => b.dataset.a1 !== UI.mission);
+      if (!other) return 'no second mission button'; const want = other.dataset.a1; other.click();
+      if (UI.mission !== want) return 'ACTIONS entry not dispatched (pickMission)';
+      $('[data-act="pickDest"][data-a1="road"]').click();
+      if (UI.mission !== 'exterior' || !$('.start-picker')) return 'road destination not picked';
+      $('[data-act="pickDest"][data-a1="manor"]').click();
+      return (curDest() === 'manor' && UI.mission !== 'exterior') || 'manor destination not picked';
+    });
+    await step('hero detail modal opens', () => {
+      heroDetail(G.roster[0].id);
+      const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]');
+      closeModal(); return ok || 'no modal';
+    });
+    await step('embark screen', async () => {
+      await toEmbark(); return (UI.screen === 'embark' && UI.party.length > 0) || 'screen=' + UI.screen;
+    });
+    await step('start expedition -> first room', async () => {
+      await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
+    });
+    await step('retreat while exploring ends the run', async () => {
+      retreatClick(); await sleep(150); confirmRetreat(); await waitFor(() => EXP && EXP.over, 6000);
+      const ok = EXP && EXP.over; return ok || 'EXP.over=' + (EXP && EXP.over);
+    });
+    await step('forced fight starts (hound,servant,doll)', async () => {
+      const C = await toCombat({ enemies: 'hound,servant,doll' });
+      return (C && C.enemies.length === 3 && C.enemies[0].key === 'hound') || 'combat not as requested';
+    });
+    await step('retreat is refused in combat', async () => {
+      retreatClick(); await sleep(150); return (!!EXP.combat && !EXP.over) || 'retreat ended the fight';
+    });
+    await step('flee keeps the same enemies', async () => {
+      const room = EXP.map.rooms[EXP.room], keys = EXP.combat.enemies.map(u => u.key).join();
+      for (let i = 0; i < 12 && EXP.combat; i++) {
+        if (EXP.combat.phase === 'player') fleeCombat();
+        await waitFor(() => !EXP.combat || EXP.combat.phase === 'player', 8000);
+      }
+      if (EXP.combat) return 'could not flee in 12 tries';
+      return (room.fled && room.fled.map(f => f.key).join() === keys) || 'fled=' + JSON.stringify(room.fled);
+    });
+    await step('fight to victory (auto-play)', async () => {
+      await toCombat({ enemies: 'servant,doll' });
+      const ended = await autoPlay(60000);
+      return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
+    });
+    await step('expedition summary renders', async () => {
+      await toSummary();
+      return !!document.querySelector('#modal-root, #app')
+        && (UI.screen !== 'expedition' || !!document.querySelector('.summary, #summary, .modal'));
+    });
+  }
+
+  async function smokeRoadAndCamps(step) {
+    await step('exterior: embark + signal flare cap', async () => {
+      await toEmbark(); UI.mission = 'short'; applySuggestedProv();
+      if ((UI.prov.flare || 0) !== 0) return 'interior suggested flare=' + UI.prov.flare;
+      UI.mission = 'exterior'; applySuggestedProv();
+      if (UI.prov.flare !== 1) return 'exterior suggested flare=' + UI.prov.flare;
+      adjProv('flare', 5);
+      return Number(UI.prov.flare) === 2 || 'flare cap failed: ' + UI.prov.flare;
+    });
+    await step('exterior: forward-only move + 1-step map', async () => {
+      await toExterior({});
+      const startAdj = EXP.map.adj[0];
+      if (!startAdj || startAdj.length < 2) return 'no branches';
+      const tgt = EXP.map.rooms[startAdj[0]]; tgt.type = 'rest'; tgt.cleared = true;
+      const oldCurio = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0;
+      try { await moveToRoom(tgt.id); } finally { TUNE.exterior.roadCurioChance = oldCurio; }
+      if (EXP.depth !== 1 || EXP.room !== tgt.id) return 'depth/room=' + EXP.depth + '/' + EXP.room;
+      if (EXP.map.adj[EXP.room].includes(0)) return 'backtracking edge exists';
+      toggleMap(); const backBtn = document.querySelector('#minimap button[data-a1="0"]'); toggleMap();
+      return !backBtn || 'back button clickable on minimap';
+    });
+    await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
+      await toExterior({});
+      const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
+      const oldCurio = TUNE.exterior.roadCurioChance, oldFlee = TUNE.combat.fleeChance;
+      TUNE.exterior.roadCurioChance = 0; TUNE.combat.fleeChance = 1;
+      try {
+        await moveToRoom(tgt.id);
+        if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return 'no fight at the Foes crossroads';
+        fleeCombat();
+        if (!await waitFor(() => !EXP.combat && !scene().busy, 10000)) return 'flight did not finish';
+      } finally { TUNE.exterior.roadCurioChance = oldCurio; TUNE.combat.fleeChance = oldFlee; }
+      if (EXP.room !== 0 || EXP.depth !== 0) return 'stayed past the foes: room/depth=' + EXP.room + '/' + EXP.depth;
+      return (tgt.fled && tgt.fled.length > 0 && !tgt.cleared && EXP.map.adj[0].includes(tgt.id)) || 'foes did not keep the crossroads';
+    });
+    await step('exterior: clicking roadside carriage investigates & resumes road', async () => {
+      await toExterior({ depth: '1', road: 'curio' });
+      const destId = EXP.roadLeg.to, dest = EXP.map.rooms[destId]; dest.type = 'rest'; dest.cleared = true;
+      await waitFor(() => !!scene().objectRect, 3000);
+      if (scene().curioChoice) return 'started in curioChoice before clicking carriage';
+      const cv = $('#game'), r = cv.getBoundingClientRect(), o = scene().objectRect;
+      const cx = r.left + (o.x + o.w / 2) * (r.width / VW), cy = r.top + (o.y + o.h / 2) * (r.height / VH);
+      cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: cx, clientY: cy, bubbles: true }));
+      cv.dispatchEvent(new PointerEvent('pointerup', { clientX: cx, clientY: cy, bubbles: true }));
+      if (!await waitFor(() => scene().curioChoice && !scene().busy, 5000)) return 'clicking carriage did not open curio choices';
+      $('#action-bar .curio-btn').click();
+      const arrived = await waitFor(() => !EXP.roadLeg && EXP.room === destId && !scene().busy, 8000);
+      return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
+    });
+    await step('exterior: signal flare extraction + depth bonus', async () => {
+      await toExterior({ depth: '0' });
+      const f0 = EXP.prov.flare; await useFlare();
+      if (EXP.over || EXP.prov.flare !== f0) return 'flare allowed at depth 0';
+      await toExterior({ depth: '4' });
+      const curR = EXP.map.rooms[EXP.room]; curR.type = 'rest'; curR.cleared = true;
+      const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
+      await useFlare();
+      const expected = found + exteriorDepthBonus(4).gold;
+      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
+        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
+    });
+    await step('exterior: retreat drops 40% gold', async () => {
+      await toExterior({ depth: '2' });
+      const goldBefore = G.gold, crestsBefore = G.crests;
+      EXP.gold = 200; EXP.crests = 2; retreat();
+      return (EXP.over && EXP.extractedBy === 'retreat' && G.gold === goldBefore + 120 && G.crests === crestsBefore + 2)
+        || `goldDelta=${G.gold - goldBefore} crestsDelta=${G.crests - crestsBefore}`;
+    });
+    await smokeCamps(step);
+  }
+
+  async function smokeCamps(step) {
+    await step('camps: fight budget per stretch (1-2 fights, never adjacent, never before a camp)', async () => {
+      for (let i = 0; i < 300; i++) {
+        const f = planStretchFights(i % 7), n = TUNE.exterior.campInterval, base = (i % 7) * n;
+        if (f.length < 1 || f.length > 2) return 'fights=' + f.length;
+        if (f.some(d => d <= base || d >= base + n - 1)) return 'fight at forbidden depth ' + f;
+        if (f.length === 2 && Math.abs(f[0] - f[1]) < 2) return 'back-to-back ' + f;
+      }
+      for (let i = 0; i < 200; i++) {
+        const n = 2, rs = /** @type {any[]} */ (Array.from({ length: n }, () => ({ type: 'battle' })));
+        assignThreats(rs);
+        if (new Set(rs.map(r => r.threat)).size !== n || rs.some(r => !(r.threat >= 1 && r.threat <= 3)))
+          return 'threats not distinct: ' + rs.map(r => r.threat);
+      }
+      const fm = { fights: {} };
+      for (let d = 1; d < 60; d++) {
+        for (let rep = 0; rep < 20; rep++) {
+          const m = { rooms: [{ depth: d - 1, y: 0, expanded: false, roadName: '' }], edges: [], adj: [[]], depth: [0], fights: fm.fights };
+          expandCrossroadsOn(m, 0);
+          const foes = m.rooms.filter((r, i) => i && r.type === 'battle').length, fightDay = isFightDepth(fm, d);
+          if (fightDay ? (foes < 1 || foes > 2) : foes !== 0) return `depth ${d}: ${foes} foes boards (fight depth ${fightDay})`;
+        }
+      }
+      await toExterior({ depth: '1' });
+      return (campAtDepth(5) === 1 && campAtDepth(10) === 2 && campAtDepth(4) === 0 && !isFightDepth(EXP.map, 5)) || 'camp depth maths';
+    });
+    await step('camps: reach camp 1, best persists, summary + return', async () => {
+      G.path.best = 0; save(); await toExterior({ camp: '1' });
+      const r = EXP.map.rooms[EXP.room];
+      if (r.type !== 'milestone' || r.camp !== 1 || EXP.depth !== 5) return 'not at camp 1: ' + r.type + '/' + r.camp + '/' + EXP.depth;
+      if (G.path.best !== 1 || !EXP.newBest) return 'best=' + G.path.best + ' newBest=' + EXP.newBest;
+      if (!r.cleared) return 'camp room holds a fight';
+      await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
+      if (!/Camp 1 reached/.test($('#summary').innerHTML)) return 'summary lacks "Camp 1 reached"';
+      returnToVillage(); await sleep(150);
+      const g = load();
+      const shown = /Furthest camp reached: <b[^>]*>1</.test($('#app').innerHTML.replace(/\s+/g, ' '));
+      return (g && g.path && g.path.best === 1 && UI.screen === 'hub' && shown) || 'best not persisted/shown: ' + JSON.stringify(g && g.path);
+    });
+    await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
+      await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
+      if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;
+      const bonus = extStepsWalked(); EXP.startCamp = 1;
+      const walked = extStepsWalked(); EXP.startCamp = 0;
+      return (bonus === 5 && walked === 0) || `steps walked ${bonus}/${walked}`;
+    });
+    await step('camps: oil/food/rest only at camps; new best gives a crest', async () => {
+      await toExterior({ depth: '2' });
+      EXP.torch = 40; const oil0 = EXP.prov.oil; EXP.prov.oil = Math.max(1, oil0); const o1 = EXP.prov.oil; useOil();
+      if (EXP.prov.oil !== o1 || EXP.torch !== 40) return 'oil usable on the road';
+      await toExterior({ camp: '1' });
+      if (EXP.crests < TUNE.exterior.newBestCrests) return 'no new-best crest: ' + EXP.crests;
+      EXP.torch = 40; EXP.prov.oil = Math.max(1, EXP.prov.oil); const o2 = EXP.prov.oil; useOil();
+      if (EXP.prov.oil !== o2 - 1) return 'oil refused at camp';
+      const h = partyHeroes()[0]; h.hp = 1; await restAtCamp();
+      if (h.hp <= 1) return 'camp rest did not heal';
+      const hp = h.hp; await restAtCamp();
+      return h.hp === hp || 'camp rest repeatable';
+    });
+    await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
+      await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
+      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#app').innerHTML)) return 'default not best: ' + UI.startCamp;
+      pickStart(2); stepStart(-1); if (Number(UI.startCamp) !== 1) return 'stepper: ' + UI.startCamp;
+      pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
+      pickStart(2); startExpedition(); await sleep(60);
+      const r = EXP.map.rooms[EXP.room], step5 = TUNE.exterior.campInterval;
+      if (Number(EXP.startCamp) !== 2 || EXP.depth !== 2 * step5 || r.type !== 'milestone' || r.camp !== 2)
+        return 'bad start room ' + JSON.stringify([EXP.startCamp, EXP.depth, r.type, r.camp]);
+      if (Number(G.path.best) !== 3 || EXP.newBest || extStepsWalked() !== 0) return 'best/newBest/steps off: ' + G.path.best + EXP.newBest;
+      if (campRecordArrival({ camp: 3, depth: 3 * step5 }) || Number(G.path.best) !== 3 || EXP.newBest) return 'camp 3 (= best) counted as new';
+      if (!campRecordArrival({ camp: 4, depth: 4 * step5 }) || G.path.best !== 4) return 'camp beyond best not recorded';
+      await toExterior({ start: '0' });
+      return (Number(EXP.startCamp) === 0 && EXP.depth === 0 && EXP.map.rooms[EXP.room].type === 'entrance') || 'scratch start wrong';
+    });
+  }
+
+  Object.assign(DEV, { autoPlay, smoke });
+})(window.DEV);

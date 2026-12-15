@@ -1,5 +1,16 @@
 // Dev-only type declarations (not shipped). Vendor-prefixed / ad-hoc browser properties the game relies on.
-interface Window { webkitAudioContext: typeof AudioContext; _set: any; HOLLOW_DEV: any }
+interface Window {
+  webkitAudioContext: typeof AudioContext;
+  _set: any;
+  HOLLOW_DEV: any;
+  DEV?: any;
+  __dev?: any;
+  __smoke?: any;
+  __compare?: any;
+  __baseline?: string[];
+  __fxRandom?: () => number;
+  drawScene?: (now: number, dt: number) => void;
+}
 interface Document { webkitFullscreenElement?: Element | null; webkitFullscreenEnabled?: boolean; webkitExitFullscreen?: () => any }
 interface HTMLElement { webkitRequestFullscreen?: () => any }
 interface HTMLImageElement { _bad?: boolean }

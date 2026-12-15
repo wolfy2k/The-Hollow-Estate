@@ -10,7 +10,8 @@ let _modalOpener=null;
 function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
- $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="panel modal" role="dialog" aria-modal="true" tabindex="-1"><button class="ghost modal-x" aria-label="Close" data-act="closeModal">✕</button>${html}</div></div>`;
+ $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="panel modal" role="dialog" aria-modal="true"
+  tabindex="-1"><button class="ghost modal-x" aria-label="Close" data-act="closeModal">✕</button>${html}</div></div>`;
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);

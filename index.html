@@ -12,7 +12,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/expedition.css">
-<link rel="stylesheet" href="css/refinements.css">
 </head>
 <body>
 <canvas id="snow"></canvas>
@@ -21,8 +20,8 @@
 <div id="modal-root"></div>
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
-<!-- Dev harness (seeded RNG, fixtures, smoke test): only loads with ?seed= ?fixture= ?smoke= in the URL. See dev/dev.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write('<script src="dev/dev.js"><\/script>');</script>
+<!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/data-classes.js"></script>
@@ -43,11 +42,15 @@
 <script src="js/scene-layout.js"></script>
 <script src="js/scene-fx.js"></script>
 <script src="js/scene-hud.js"></script>
+<script src="js/scene-skillbar.js"></script>
 <script src="js/scene-lantern.js"></script>
 <script src="js/scene-supplies.js"></script>
 <script src="js/scene-render.js"></script>
 <script src="js/scene-passes.js"></script>
 <script src="js/scene-exterior-sprites.js"></script>
+<script src="js/scene-exterior-trees.js"></script>
+<script src="js/scene-exterior-sky.js"></script>
+<script src="js/scene-exterior-road.js"></script>
 <script src="js/scene-exterior.js"></script>
 <script src="js/scene-bg.js"></script>
 <script src="js/scene-bg-fx.js"></script>
@@ -56,9 +59,12 @@
 <script src="js/scene-plates.js"></script>
 <script src="js/scene-doors.js"></script>
 <script src="js/scene-props.js"></script>
+<script src="js/scene-props-rooms.js"></script>
 <script src="js/scene-exterior-props.js"></script>
+<script src="js/scene-exterior-coach.js"></script>
 <script src="js/scene-camp-art.js"></script>
 <script src="js/scene-exterior-finds.js"></script>
+<script src="js/scene-exterior-shrines.js"></script>
 <script src="js/scene-exterior-camp.js"></script>
 <script src="js/expedition-input.js"></script>
 <script src="js/expedition.js"></script>
