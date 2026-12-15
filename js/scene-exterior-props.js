@@ -149,7 +149,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1);
   const by=firstY+idx*stepY;
   const hover=interactive&&s.hoverDoor===r.id;
-  drawSignBoard(ctx,r,postX,by,tilt+extSway(t,idx*1.9+postX)*.3,bh,bw,hover,rec,interactive,s); // boards creak in the wind
+  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s);
  });
  ctx.restore();
 }
@@ -183,34 +183,34 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(alpha<=.01)return;
  const roadObj=roadObjName?{name:roadObjName}:(interactive?s.extRoadObj:null);
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
- let kind='',label='',active=false;
+ let kind='',label='',active=false,spent=false;
  if(roadObj){
   kind=extPropKind(roadObj.name); label=roadObj.name; active=true;
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; label='Camp '+(room.camp||'')+(PORTRAIT||SHORT?' · Ride Home':' · Ride Home (safe return)'); active=true; }
-  else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared){
-   kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
+  else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
+   spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
    label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':room.curio;
-   active=true;
+   active=!spent;
   }
  }
- if(!active)return;
+ if(!active&&!spent)return; // a finished object stays, spent: no halo, label or tap
  const x=(PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+(off||0);
  const y=PORTRAIT?EFLOOR+42:FLOOR;
  if(x<-240||x>VW+240)return;
  const k=clamp(L.sprite/272,.52,1.08);
  const lyTop=Math.max(L.stageTop+28,y-250*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);
- if(interactive){
+ if(interactive&&!spent){
   const hw=(roadObj?114:98)*k,rx=Math.max(0,x-hw),ry=Math.min(y-235*k,lyTop-24);
   const rw=Math.min(VW-rx,hw*2);
   s.objectRect={x:rx,y:ry,w:rw,h:(y+18)-ry};
   if(FOOT_EXT[kind]!=null)setObjFoot(x,y,k,FOOT_EXT[kind]);
  }
- const hover=interactive&&!!s.hoverObj;
+ const hover=interactive&&!spent&&!!s.hoverObj;
  ctx.save(); ctx.globalAlpha*=alpha;
  const pulse=.8+.2*Math.sin(t*2.2);
- if(interactive){
+ if(interactive&&!spent){
   ctx.save(); ctx.globalCompositeOperation='screen';
   const og=ctx.createRadialGradient(x,y-96*k,8,x,y-96*k,(hover?215:185)*k);
   const col=kind==='milestone'?'255,218,128':'255,190,100';
@@ -218,7 +218,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
   ctx.fillStyle=og; ctx.beginPath(); ctx.arc(x,y-96*k,(hover?215:185)*k,0,6.283); ctx.fill(); ctx.restore();
  }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
- if(interactive){
+ if(interactive&&!spent){
   ctx.strokeStyle=hover?'#ffd76a':kind==='milestone'?`rgba(255,224,132,${.42*pulse+.22})`:`rgba(255,200,90,${.30*pulse+.16})`;
   ctx.lineWidth=(hover?3.4:2.4)/k; ctx.beginPath(); ctx.ellipse(x,y+6,hover?94:86,hover?18:16,0,0,6.283); ctx.stroke();
  }
@@ -226,13 +226,13 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const osh=ctx.createRadialGradient(0,0,8,0,0,118);
  osh.addColorStop(0,'rgba(0,0,0,.74)'); osh.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=osh; ctx.beginPath(); ctx.arc(0,0,118,0,6.283); ctx.fill(); ctx.restore();
- drawExteriorPropByKind(ctx,t,kind,x,y,k,room);
+ drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent);
  ctx.restore();
- if(interactive)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s);
+ if(interactive&&!spent)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s);
  ctx.restore();
 }
 /* Dispatch to the specific outdoor curio, shelter or camp art renderer. */
-function drawExteriorPropByKind(ctx,t,kind,x,y,k,room){
+function drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent=false){
  if(kind==='coach')extPropCoach(ctx,t,x,y);
  else if(kind==='shrine')extPropShrine(ctx,t,x,y);
  else if(kind==='well')extPropWell(ctx,t,x,y);
@@ -247,7 +247,7 @@ function drawExteriorPropByKind(ctx,t,kind,x,y,k,room){
  else if(kind==='bell')extPropBell(ctx,t,x,y);
  else if(kind==='scarecrow')extPropScarecrow(ctx,t,x,y);
  else if(kind==='icehole')extPropIceHole(ctx,t,x,y);
- else { propChest(ctx,x,y,t); extSnowBase(ctx,x,y,88); }
+ else { propChest(ctx,x,y,t,spent); extSnowBase(ctx,x,y,88); }
 }
 function extPropKind(name){
  if(/Coach/.test(name))return 'coach';

@@ -26,9 +26,10 @@ function extPropBell(ctx,t,x,y){
  const fr=campBake('bellframe',260,210,g=>{ g.translate(130,198); extBellFrame(g); }),
   bl=campBake('bellbody',260,210,g=>{ g.translate(130,198); extBellBody(g); extBellRope(g); });
  ctx.drawImage(fr,x-130,y-198,fr.width/CAMP_PX,fr.height/CAMP_PX);
- ctx.save(); ctx.translate(x,y-148); ctx.rotate(extSway(t,.7)*.055); // the bell and its rope creak on the yoke, wider in a gust
+ ctx.save(); ctx.translate(x,y-148); ctx.rotate(extSway(t,.7)*.055+extKick(t)*.22); // creaks on the yoke; rings out when touched
  ctx.drawImage(bl,-130,-50,bl.width/CAMP_PX,bl.height/CAMP_PX); ctx.restore();
- extSnowBase(ctx,x,y,92,12); extSpindrift(ctx,t,x,y,70,11); extGlints(ctx,t,x,y,[[-8,-100,.2],[-56,-160,.6],[56,-158,.9]]); }
+ extSnowBase(ctx,x,y,92,12); extSpindrift(ctx,t,x,y,70,11);
+ extGlints(ctx,t,x,y,[[-8,-100,.2],[-56,-160,.6],[56,-158,.9]]); }
 function extBellFrame(g){
  g.fillStyle='rgba(3,6,12,.4)'; g.beginPath(); g.ellipse(6,2,84,6,0,0,6.283); g.fill();
  g.strokeStyle='#07080b'; g.lineWidth=1.6;
@@ -76,9 +77,10 @@ function extBellRope(g){
 /* ---- Field Scarecrow: a ragged coat on a cross-post, sack head with a stitched face, a crow on the arm ---- */
 function extPropScarecrow(ctx,t,x,y){ const sp=campBake('scarecrow3',260,220,g=>{ g.translate(130,208); extScarecrowArt(g); }),
  cr=campBake('scarecrowcrow',46,28,g=>{ g.translate(-18,141); extScarecrowCrow(g); });
- ctx.save(); ctx.translate(x,y); ctx.transform(1,0,extSway(t,2.1)*.022,1,0,0); ctx.translate(-x,-y); // the whole figure leans with the wind
+ ctx.save(); ctx.translate(x,y); ctx.transform(1,0,extSway(t,2.1)*.022+extKick(t)*.05,1,0,0); ctx.translate(-x,-y); // leans with the wind
  ctx.drawImage(sp,x-130,y-208,sp.width/CAMP_PX,sp.height/CAMP_PX);
- ctx.save(); ctx.translate(x+42,y-118); ctx.rotate(crowPeck(t,extGust(t))); ctx.drawImage(cr,-24,-23,cr.width/CAMP_PX,cr.height/CAMP_PX);
+ ctx.save(); ctx.translate(x+42,y-118); ctx.rotate(crowPeck(t,extGust(t))+extKick(t)*.4);
+ ctx.drawImage(cr,-24,-23,cr.width/CAMP_PX,cr.height/CAMP_PX);
  ctx.restore(); ctx.restore();
  extSnowBase(ctx,x,y,76,11); extSpindrift(ctx,t,x,y,60,23); extGlints(ctx,t,x,y,[[-30,-159,.3],[-62,-124,.65],[10,-188,.9]]); }
 function extScarecrowCoat(g){

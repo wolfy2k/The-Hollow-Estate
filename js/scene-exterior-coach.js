@@ -116,15 +116,15 @@ function extPropCoach(ctx,t,x,y){
  ctx.strokeStyle='rgba(176,214,244,.42)'; ctx.lineWidth=1; ctx.beginPath();
  for(const [ex,ey] of [[-20,-95],[4,-97],[-14,-70],[19,-77]]){ ctx.moveTo(-8,-84); ctx.lineTo(ex,ey); }
  ctx.stroke();
- const cw=extSway(t,.9)*3; // the torn curtain stirs in the draught
+ const cw=extSway(t,.9)*3+extKick(t)*5; // the torn curtain stirs in the draught
  ctx.fillStyle='rgba(92,26,30,.82)'; ctx.beginPath(); ctx.moveTo(10,-97); ctx.lineTo(21,-97); ctx.lineTo(21+cw,-62);
  ctx.lineTo(17+cw*1.3,-68); ctx.lineTo(13+cw,-60); ctx.quadraticCurveTo(12+cw*.5,-80,10,-97); ctx.fill();   // torn curtain
  ctx.fillStyle='#242a34'; ctx.fillRect(55,-102,10,14);                     // the coach lamp, long dark
  ctx.fillStyle='rgba(120,140,160,.3)'; ctx.fillRect(57,-99,6,9);
- extWheel(ctx,46,-24,30,10,extSway(t,1.4)*.6); // the wheel in the air rocks on its axle when the wind takes it
+ extWheel(ctx,46,-24,30,10,extSway(t,1.4)*.6+extSpin(t)); // the wheel in the air rocks on its axle when the wind takes it
  extBrokenWheel(ctx,-44,-24,30);
  ctx.restore();
- extSnowBase(ctx,x,y,118,18); extSpindrift(ctx,t,x,y,110,5);
+ extSnowBase(ctx,x,y,118,18); extSpindrift(ctx,t,x,y,110,5); extPuff(ctx,t,x,y,110);
  extGlints(ctx,t,x,y,[[-96,-24,.2],[40,-140,.6],[-104,-24,.85]]);
 }
 /** A wheel with a smashed arc: rim and spokes missing on one side, splinters at the break. */

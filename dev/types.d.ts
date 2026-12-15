@@ -20,6 +20,7 @@ interface Scene {
   particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}} | null;
+  pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
   heroAnim: Record<string, any>; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags

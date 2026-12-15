@@ -40,15 +40,15 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-figures.js (235) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (191) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-doors.js (332) Canvas doors: doorway layout, frame, leaves, weathering and plaque.
-- js/scene-props.js (293) Canvas doors and room objects (curios) for the exploration scene.
+- js/scene-props.js (312) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (163) Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
 - js/scene-exterior-props.js (267) Central weathered wooden crossroads signpost with adaptive forward boards
 - js/scene-exterior-coach.js (161) Outdoor object snow base, floating nameplates, spoked wheels and overturned manor coach.
 - js/scene-camp-art.js (142) Camp props with painted depth: textured canvas tents and the carriage body are baked once into
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
-- js/scene-exterior-gambles.js (203) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
+- js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (222) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
-- js/scene-exterior-life.js (66) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
+- js/scene-exterior-life.js (88) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
 - js/scene-exterior-camp.js (262) Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
 - js/scene-errand.js (69) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
@@ -57,7 +57,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-exterior.js (344) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (180) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (38) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
-- js/expedition-curio.js (204) Expedition rooms: stress, loot, curios, treasure, resting.
+- js/expedition-curio.js (207) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-finish.js (141) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (164) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (133) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
@@ -72,10 +72,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (105) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-smoke.js (278) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/types.d.ts (143) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:49 Unit:58 Provision:71 Mission:75 RoadLeg:80 Combat:85 Room:91 Expedition:105 Game:121 UIState:137
+- dev/types.d.ts (144) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:138
 
 ## css/
 - css/base.css (459) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:33 · Backdrops & Title Screen:69 · Shell, Topbar, Tabs & Hero Cards:111 · Village Hub & Places:180 · Modals & Map Nodes:228 · Embark, Destinations & Party Slots:294 · Short Landscape & Portrait Hub Overrides:371 · Checklist, Toast, Spend Feedback & Mobile Topbar:400
 - css/expedition.css (607) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:124 · Skill Cards, Minimap, Lantern & Spoils Panels:197 · Expedition Summary Overlay:257 · Short Landscape Variant:280 · Portrait Variant:328 · Fullscreen, Turn Status & Very Short Landscape:442 · Guide Card, Upward Narrator & Combat Supplies:521 · Portrait Combat & 2x2 Skill Grid:552
 
-Total JS: 10085 lines in 60 files.
+Total JS: 10131 lines in 60 files.

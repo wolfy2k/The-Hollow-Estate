@@ -119,7 +119,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  if(!errandHero())await errandOut(); // normally he is already at the object since the approach
  const heroes=partyHeroes(),eh=errandHero()||{h:heroes[0],i:0},h=eh.h,hi=eh.i;
  // interaction animation: sparkle / creak
- SFX.creak(); burst(objectX(),L.objFloor-L.sprite*.5,22,'255,220,160',130,.7,3);
+ errandWorkStart(); SFX.creak(); burst(objectX(),L.objFloor-L.sprite*.5,22,'255,220,160',130,.7,3);
  await gsleep(650);
  if(!isRoad)room.cleared=true;
  const table=useItem&&curio.withItem?curio.withItem:curio.bare;
@@ -166,12 +166,15 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD();
- SFX.creak(); // the hero is already at the chest since the approach
+ errandWorkStart(); SFX.creak(); // the hero is already at the chest since the approach
  burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
- await gsleep(600); room.cleared=true;
+ await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
+ await gsleep(300);
  let msg=gainLoot('loot'); await gsleep(380);
  if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
  if(Math.random()<TUNE.expedition.treasureTrinketChance){await gsleep(380); msg+=' '+gainLoot('trinket');}
+ room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
+ tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
   msg+=' A family relic recovered.'; }

@@ -6,8 +6,8 @@
 function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
  if(interactive){ s.objectRect=null; s.objFoot=null; }
- const active=(room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared;
- if(!active&&room.type!=='boss')return;
+ const isObj=room.type==='curio'||room.type==='treasure'||room.type==='rest',active=isObj&&!room.cleared,spent=isObj&&!!room.cleared;
+ if(!active&&!spent&&room.type!=='boss')return; // a finished object stays, spent: no halo, label or tap
  if(alpha<=.01)return; // furniture scrolls/fades with its room only
  if(off==null)off=s.doorOff;
  const x=(room.type==='boss'?(PORTRAIT?VW*.5:VW*.8):(PORTRAIT?VW*.5:VW*.765))+off,y=L.objFloor;
@@ -38,7 +38,7 @@ function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
  const osh=ctx.createRadialGradient(0,0,8,0,0,120);
  osh.addColorStop(0,'rgba(0,0,0,.7)');osh.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=osh;ctx.beginPath();ctx.arc(0,0,120,0,6.283);ctx.fill();ctx.restore();
- drawRoomPropKind(ctx,t,room,x,y);
+ drawRoomPropKind(ctx,t,room,x,y,spent);
  propGrade(ctx,room,x,y);
  ctx.restore();
  objectLabel(ctx,t,s,room,x,y,k,active,interactive);
@@ -50,10 +50,10 @@ function roomPropKind(room){
   /Strongbox/.test(room.curio)?'chest':/Portrait/.test(room.curio)?'portrait':
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
   /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest'; }
-function drawRoomPropKind(ctx,t,room,x,y){
+function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  const kind=roomPropKind(room);
  if(kind==='chest'){
-  propChest(ctx,x,y,t);
+  propChest(ctx,x,y,t,spent);
  }
  else if(kind==='portrait'){
   propPortrait(ctx,t,x,y);
@@ -78,10 +78,29 @@ function drawRoomPropKind(ctx,t,room,x,y){
  }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
-function propChest(ctx,x,y,t=0){
-  const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestBody(g); chestLid(g); chestIron(g); chestRime(g); });
-  const k=1.15; // drawn a little larger: fills the old chest's footprint under its label
+function propChest(ctx,x,y,t=0,spent=false){
+  const k=1.15,u=spent?1:scene().lidU||0; // drawn a little larger: fills the old chest's footprint under its label
+  if(u>0){ chestOpen(ctx,x,y,k,u,spent?scene().lidGlow||0:1); return; } // spent: open and empty, the light fading out
+  const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestArt(g); });
   ctx.drawImage(sp,x-92*k,y-160*k,sp.width/CAMP_PX*k,sp.height/CAMP_PX*k); chestGlint(ctx,t,x,y,k); }
+function chestArt(g){ chestBody(g); chestLid(g); chestIron(g); chestRime(g); }
+/** The strongbox mid-opening (u 0..1): the same art cut at the lip into body and lid; the lid lifts and foreshortens while
+    the dark inside fills the gap and gold light spills out over the rim. */
+function chestOpen(ctx,x,y,k,u,gl=1){
+  const half=(yMin,yMax)=>campBake('chest'+yMin,184,172,g=>{ g.translate(92,160); g.beginPath(); g.rect(-100,yMin,200,yMax-yMin);
+   g.clip(); chestArt(g); });
+  const lo=half(-74,30),up=half(-170,-74),w=lo.width/CAMP_PX*k,h=lo.height/CAMP_PX*k,ox=x-92*k,oy=y-160*k;
+  const e=sstep(u),lift=e*(u<1?30:28)*k,hy=y-74*k;
+  ctx.drawImage(lo,ox,oy,w,h);
+  ctx.fillStyle='#090604'; ctx.beginPath(); ctx.moveTo(x-66*k,hy); ctx.lineTo(x+66*k,hy); ctx.lineTo(x+60*k,hy-lift);
+  ctx.lineTo(x-60*k,hy-lift);
+  ctx.closePath(); ctx.fill();
+  const glow=(a,r)=>{ ctx.save(); ctx.globalCompositeOperation='screen'; const gg=ctx.createRadialGradient(x,hy-lift*.3,2,x,hy-lift*.3,r*k);
+   gg.addColorStop(0,`rgba(255,214,120,${a*e*gl})`); gg.addColorStop(1,'rgba(255,170,60,0)'); ctx.fillStyle=gg;
+   ctx.beginPath(); ctx.arc(x,hy-lift*.3,r*k,0,6.283); ctx.fill(); ctx.restore(); };
+  glow(.85,110);
+  ctx.save(); ctx.translate(x,hy-lift); ctx.scale(1,1-.22*e); ctx.translate(-x,-hy); ctx.drawImage(up,ox,oy,w,h); ctx.restore();
+  glow(.3,70); }
 /** Point on the lid's crown curve at t (0 = left end, 1 = right end). */
 function chestVault(t){ const W=73,y0=-84,yc=-128,u=1-t;
   return [u*u*u*-W+3*u*u*t*-W+3*u*t*t*W+t*t*t*W,u*u*u*y0+3*u*u*t*yc+3*u*t*t*yc+t*t*t*y0]; }

@@ -57,7 +57,7 @@ function extKilnArt(g){
 /* ---- Collapsed Cairn: a road-marker still standing, slabs tumbled against it, and something dark wedged beneath ---- */
 function extPropCairn(ctx,t,x,y){ const sp=campBake('cairn',240,150,g=>{ g.translate(120,138); extCairnArt(g); });
  ctx.drawImage(sp,x-120,y-138,sp.width/CAMP_PX,sp.height/CAMP_PX); extSnowBase(ctx,x,y,104,13);
- extSpindrift(ctx,t,x,y,90,31); extGlints(ctx,t,x,y,[[-27,-118,.2],[30,-80,.55],[-60,-36,.8],[84,-44,.05]]); }
+ extSpindrift(ctx,t,x,y,90,31); extPuff(ctx,t,x,y,90); extGlints(ctx,t,x,y,[[-27,-118,.2],[30,-80,.55],[-60,-36,.8],[84,-44,.05]]); }
 function extCairnArt(g){
  g.fillStyle='rgba(2,4,8,.55)'; g.beginPath(); g.ellipse(4,0,104,8,0,0,6.283); g.fill();
  g.fillStyle='#050608'; g.beginPath(); g.moveTo(30,-4); g.lineTo(80,-44); g.lineTo(88,-16); g.lineTo(62,-8); g.closePath(); g.fill();
@@ -132,7 +132,7 @@ function extShrineRoof(g){
 function extPropWell(ctx,t,x,y){ const sp=campBake('well2',170,230,g=>{ g.translate(85,218); extWellArt(g); }),
  bk=campBake('wellbucket',32,56,g=>{ g.translate(16,126); extWellBucket(g); });
  ctx.drawImage(sp,x-85,y-218,sp.width/CAMP_PX,sp.height/CAMP_PX);
- ctx.save(); ctx.translate(x,y-122); ctx.rotate(extSway(t,.4)*.05); // the iced bucket creaks on its rope
+ ctx.save(); ctx.translate(x,y-122); ctx.rotate(extSway(t,.4)*.05+extKick(t)*.16); // the iced bucket creaks on its rope
  ctx.drawImage(bk,-16,-4,bk.width/CAMP_PX,bk.height/CAMP_PX); ctx.restore();
  extSnowBase(ctx,x,y,78,14); extGlints(ctx,t,x,y,[[-41,-168,.1],[41,-168,.5],[-20,-83,.8],[33,-84,.3],[-38,-184,.65],[30,-188,.95]]); }
 function extWellArt(g){

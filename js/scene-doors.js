@@ -33,7 +33,7 @@ function doorLayout(roomId){ const spots=doorSpots(roomId);
     (phones): the old behind-the-object layout, with doors receding anyway. */
  const rm=EXP.map.rooms[roomId==null?EXP.room:roomId];
  let slots=null;
- if((rm.type==='curio'||rm.type==='treasure'||rm.type==='rest')&&!rm.cleared){
+ if(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest'){ // cleared too: the spent object stays, doors never shift
   const ox=PORTRAIT?VW*.5:VW*.765,kO=clamp(L.sprite/272,.52,1.18),minOK=PORTRAIT?88:110;
   for(const f of [1,.6]){ const gw=(224*kO+16)*f,wL=ox-gw/2-z0,wR=z1-(ox+gw/2); if(wL<=0||wR<=0)continue;
    const nL=n<2?(wL>=wR?1:0):clamp(Math.round(n*wL/(wL+wR)),1,n-1),nR=n-nL;

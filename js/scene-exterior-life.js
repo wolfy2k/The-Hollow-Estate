@@ -33,6 +33,9 @@ function extIceLife(ctx,t,x,y){ if(reducedMotion())return;
  ctx.save(); ctx.translate(x,y); ctx.beginPath(); ctx.ellipse(-10,-.5,21,6.2,0,0,6.283); ctx.save(); ctx.clip();
  for(let i=0;i<2;i++){ const f=(t*.28+i*.5)%1,r=3+f*19; ctx.strokeStyle=`rgba(150,200,236,${(1-f)*.4})`; ctx.lineWidth=1;
   ctx.beginPath(); ctx.ellipse(-10+Math.sin(i*2.4)*4,-.5,r,r*.3,0,0,6.283); ctx.stroke(); }
+ const sp=scene(),d0=sp.pokeT==null?9:t-sp.pokeT; // a hand in the water: three quick rings
+ for(let i=0;i<3;i++){ const f=(d0-i*.22)/1.5; if(f<0||f>1)continue; ctx.strokeStyle=`rgba(170,215,245,${(1-f)*.8})`; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.ellipse(-10,-.5,3+f*26,(3+f*26)*.3,0,0,6.283); ctx.stroke(); }
  ctx.restore(); ctx.globalCompositeOperation='screen';
  for(let i=0;i<3;i++){ const f=(t*.14+i/3)%1,px=-10+Math.sin(t*.6+i*2.1)*5+f*8*(.4+extGust(t)),py=-6-f*46,r=5+f*11;
   const mg=ctx.createRadialGradient(px,py,0,px,py,r); mg.addColorStop(0,`rgba(205,226,244,${Math.sin(f*Math.PI)*.16})`);
@@ -63,3 +66,22 @@ function chestGlint(ctx,t,x,y,k){ if(reducedMotion())return;
  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.lineCap='round'; ctx.strokeStyle=`rgba(255,240,206,${f*.85})`; ctx.lineWidth=1.2;
  const r=3+f*6; ctx.beginPath(); ctx.moveTo(px-r,py); ctx.lineTo(px+r,py); ctx.moveTo(px,py-r); ctx.lineTo(px,py+r); ctx.stroke();
  ctx.fillStyle=`rgba(255,248,226,${f*.7})`; ctx.beginPath(); ctx.arc(px,py,1.5,0,6.283); ctx.fill(); ctx.restore(); }
+/* ---- Interaction: what the object and the errand hero do while a hero works at it (resolveCurio / openTreasure) ---- */
+function extNow(){ return performance.now()/1000; }
+function sstep(x){ const c=clamp(x,0,1); return c*c*(3-2*c); }
+/** The hero's hands are on the object now: it reacts (rings, shakes, spins, puffs). */
+function errandWorkStart(){ const s=scene(),now=extNow();
+ s.spinA=(s.spinA||0)+extSpinAt(s,now); s.pokeT=now; }
+/** A decaying shudder (-1..1) since the hero touched the object; 0 when nothing happened lately or motion is reduced. */
+function extKick(t){ const s=scene(); if(reducedMotion()||s.pokeT==null)return 0; const d=t-s.pokeT;
+ return d<0||d>3?0:Math.exp(-d*1.7)*Math.sin(d*10); }
+/** Radians a free wheel has been spun by touches so far: each touch adds a spin that eases out and is then kept. */
+function extSpinAt(s,t){ return reducedMotion()||s.pokeT==null?0:5*(1-Math.exp(-Math.max(0,t-s.pokeT)*1.1)); }
+function extSpin(t){ const s=scene(); return (s.spinA||0)+extSpinAt(s,t); }
+/** Powder knocked off the ground and the object at (x,y) when it is touched. */
+function extPuff(ctx,t,x,y,w){ const s=scene(),d=s.pokeT==null?9:t-s.pokeT; if(reducedMotion()||d<0||d>1.3)return;
+ const f=d/1.3; ctx.save();
+ for(let i=0;i<9;i++){ const h=extHash(i*3.7+11),px=x+(h-.5)*w*1.6*(.4+f),py=y-4-f*(14+h*34),r=4+f*(9+h*7);
+  const g=ctx.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0,`rgba(232,243,252,${(1-f)*.5})`);
+  g.addColorStop(1,'rgba(232,243,252,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); }
+ ctx.restore(); }
