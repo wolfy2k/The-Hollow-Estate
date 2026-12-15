@@ -1,3 +1,3 @@
-# js/expedition-camp.js · 154 lines
+# js/expedition-camp.js · 163 lines
 Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
-Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 stretchPlan:22 isFightDepth:24 isAmbushLeg:34 assignThreats:46 threatHpMul:53 extLevel:55 extScale:57 extFoeScale:60 extDangerText:62 extCompRow:64 extNewFoes:66 campDangerLine:70 campRecordArrival:73 campArrivalFx:84 campSummaryLine:103 campHudText:110 campTrackHTML:118 campProgressLabel:130 campHere:135 extAtCamp:137 campOnlyBlock:142 restAtCamp:147
+Functions: campAtDepth:8 extStepsWalked:11 planStretchFights:13 stretchPlan:22 isFightDepth:24 isAmbushLeg:34 planAmbush:43 rerollAmbush:50 assignThreats:55 threatHpMul:62 extLevel:64 extScale:66 extFoeScale:69 extDangerText:71 extCompRow:73 extNewFoes:75 campDangerLine:79 campRecordArrival:82 campArrivalFx:93 campSummaryLine:112 campHudText:119 campTrackHTML:127 campProgressLabel:139 campHere:144 extAtCamp:146 campOnlyBlock:151 restAtCamp:156

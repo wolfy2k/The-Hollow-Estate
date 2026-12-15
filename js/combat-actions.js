@@ -107,7 +107,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
   if(wasRoad){
-   if(EXP.roadLeg)EXP.room=EXP.roadLeg.from;
+   if(EXP.roadLeg){ EXP.room=EXP.roadLeg.from; rerollAmbush(EXP.map,EXP.map.rooms[EXP.roadLeg.to].depth||0); }
    EXP.roadLeg=null; s.extRoadObj=null; s.extCurve=0;
   }else{
    const room=EXP.map.rooms[C.roomId];

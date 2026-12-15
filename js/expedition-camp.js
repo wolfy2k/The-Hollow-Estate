@@ -34,13 +34,22 @@ function isFightDepth(map,depth){
 function isAmbushLeg(map,depth){
  const n=TUNE.exterior.campInterval;
  if(depth<=0||depth%n===0)return false;
- const st=Math.floor(depth/n),base=st*n;
+ const st=Math.floor(depth/n);
  map.ambush=map.ambush||stretchPlan('ambush');
- if(map.ambush[st]===undefined){
-  const ok=[]; for(let d=base+1;d<base+n;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
-  map.ambush[st]=ok.length&&Math.random()<TUNE.exterior.ambushChance?ok[Math.floor(Math.random()*ok.length)]:0;
- }
+ if(map.ambush[st]===undefined)planAmbush(map,st,st*n+1);
  return map.ambush[st]===depth;
+}
+/** Roll the stretch's ambush (0 = none) over the eligible legs arriving at depth >= fromDepth, with ambushChance. */
+function planAmbush(map,st,fromDepth){
+ const n=TUNE.exterior.campInterval,base=st*n,ok=[];
+ for(let d=Math.max(fromDepth,base+1);d<base+n;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
+ map.ambush[st]=ok.length&&Math.random()<TUNE.exterior.ambushChance?ok[Math.floor(Math.random()*ok.length)]:0;
+}
+/** After fleeing a roadside ambush: it was a random event, not a board promise, so it is rolled anew from this leg on
+    (it can strike again, at the normal odds). Foes on a signpost board are never re-rolled: they keep their crossroads. */
+function rerollAmbush(map,depth){
+ const n=TUNE.exterior.campInterval; if(depth<=0||depth%n===0)return;
+ map.ambush=map.ambush||stretchPlan('ambush'); planAmbush(map,Math.floor(depth/n),depth);
 }
 /** Give the sibling fight rooms of one junction different difficulties (1 Weak, 2 Foes, 3 Hard), so the choice means something. */
 function assignThreats(rooms){
