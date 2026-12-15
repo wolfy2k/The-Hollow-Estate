@@ -91,6 +91,6 @@ const TUNE={
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
   retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
-  walkDur:3600, legSplit:[.46,.58]
+  walkDur:4800, legSplit:[.46,.58]
  }
 };
