@@ -27,6 +27,9 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 `?dev=1` is silent (no AudioContext is created); add `&sound=1` to hear sound and music in a dev session.
 Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane caches scripts hard: add `?v=N` and `fetch(url,{cache:'reload'})`.
 
+## Git
+Work directly on `main` in this project (no feature branches unless asked). Still push only when the owner says so.
+
 ## Line endings
 All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
 
