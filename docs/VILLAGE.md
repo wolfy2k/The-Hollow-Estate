@@ -34,6 +34,10 @@ graveyard, stagecoach and embark are reused.
   monk, woodcutter, watchman; each its own size and pace), now and then with a child or a dog in tow; the route follows the lane tree, so it always
   lies on a drawn path; houses nearer the viewer hide it; at most `VWALK_MAX` (5) at a time, two soon after opening, then one every 6-14 s, none in Build mode), a "road continues" fade at the
   end of the scroll. All of it respects Reduced motion.
+- **Figures** (`js/village-figures.js`): every villager, hero and dog is an inline SVG built from the same parts: legs that step and
+  a near arm that swings in time with the walk (`.vlg`, `.varm`, paced by `--bob`), a cloak with a shadowed back, folds, a ragged hem
+  and snow on the shoulders, a head in profile (hood, scarf, hat or helm over a face with one of four skin tones), things held in
+  the hand (lantern, basket, candle, spear, cane, staff, flask, book) and breath steaming in the cold. Standing figures keep still.
 - **Your campaign in the village** (`js/village-folk.js`): about 4 in 10 walkers are your own heroes (`villageHeroSVG`, one look per
   class in `VHERO_ART`, a warm ring at the feet; tap = hero page via `villageHero`). Resting heroes stand by the Tavern or Abbey,
   afflicted ones by the Sanitarium (`villageWaitingHTML`, at most 3 a house, hidden in Build mode). The graveyard shows a cross per
@@ -89,6 +93,7 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 | `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves), place/demolish, plans, richness, signature, house subtitles |
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
+| `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
 | `js/village-sound.js` | house sounds in view, the new-week bell |

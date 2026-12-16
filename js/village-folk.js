@@ -3,38 +3,6 @@
    in the graveyard (the newest with a candle), and waiting recruits stand by the hitched coach at the Stagecoach.
    Purely cosmetic (no game RNG). Classic script (not a module): loaded after village-life.js, whose figure parts it reuses. */
 'use strict';
-/** One look per hero class (side view, faces right, 34x54 box like the villagers): drawn behind the cloak, the cloak colour,
- *  and drawn in front of it (head gear, what the hero carries). */
-const VHERO_ART={
- knight:{back:'',c:'#5b6574',front:vwkHead('#9aa4b0')+'<path d="M16.5 10h6" stroke="#05080e" stroke-width="1.6"/>'
-  +'<path d="M15 4.4V1" stroke="#a8423a" stroke-width="2.4" stroke-linecap="round"/>'+vwkLamp(28,35)},
- warden:{back:'<path d="M5 34L21 4" stroke="#4a3622" stroke-width="1.8"/>'
-  +'<path d="M2 32l4-4 3.4 3.6-4 4Z" fill="#8d96a2" stroke="#05080e" stroke-width="1"/>',c:'#2f4a3a',
-  front:vwkHead('#2f4a3a')+'<ellipse cx="15" cy="6.6" rx="10.5" ry="2.2" fill="#1d1a16" stroke="#05080e" stroke-width="1.1"/>'
-  +'<rect x="10" y="0.6" width="10" height="6" rx="1.6" fill="#1d1a16" stroke="#05080e" stroke-width="1.1"/>'},
- witch:{back:'',c:'#4f7299',front:vwkHead('#4f7299')+'<path d="M8 9L12.5-5L22 9Z" fill="#26344f" stroke="#05080e" stroke-width="1.1"/>'
-  +'<path d="M28 10V51" stroke="#6b4a2c" stroke-width="1.8"/><circle cx="28" cy="7" r="5.4" fill="rgba(170,220,255,.38)"/>'
-  +'<path d="M28 2.6l2.6 4.4-2.6 4.4-2.6-4.4Z" fill="#cdeeff" stroke="#05080e" stroke-width="1"/>'},
- alchemist:{back:'',c:'#4e4232',front:vwkHead('#4e4232')
-  +'<path d="M20 9.6l9.5 3.4-9.5 3.4Z" fill="#c9b48a" stroke="#05080e" stroke-width="1"/>'
-  +'<ellipse cx="15" cy="5.8" rx="8.6" ry="2" fill="#1d1a16" stroke="#05080e" stroke-width="1"/>'
-  +'<circle cx="27" cy="34" r="6" fill="rgba(140,230,110,.3)"/>'
-  +'<circle cx="27" cy="34.6" r="3.4" fill="#7fd46a" stroke="#05080e" stroke-width="1"/>'
-   +'<rect x="25.9" y="29" width="2.2" height="3" fill="#cfc6b0"/>'},
- hunter:{back:'<path d="M5 15Q-3 30 5 45" fill="none" stroke="#6b4a2c" stroke-width="1.7"/>'
-  +'<path d="M5 15V45" stroke="#cfc6b0" stroke-width=".6"/>',
-  c:'#5e5446',front:'<path d="M9 8.6l1-6.6 3.6 4.6ZM17 6l3.4-4.6 1 6.8Z" fill="#5e5446" stroke="#05080e" stroke-width="1"/>'
-   +vwkHead('#5e5446')
-  +'<path d="M9 20q6 4 12 0" fill="none" stroke="#a39c90" stroke-width="2.4"/>'},
- cantor:{back:'',c:'#7a2a30',front:vwkHead('#7a2a30')+'<path d="M10 18.4h10" stroke="#e8dcc0" stroke-width="2"/>'
-  +'<rect x="20.5" y="25.5" width="8.5" height="6.5" rx="1" fill="#3a2418" stroke="#05080e" stroke-width="1"/>'
-  +'<path d="M24.7 25.5v6.5" stroke="#c9a45c" stroke-width="1"/>'}};
-/** One of your heroes as a small figure: the class look, plus a faint warm ring at the feet that tells heroes from villagers. */
-function villageHeroSVG(cls){ const a=VHERO_ART[cls]||VHERO_ART.knight;
- const robe=cls==='witch'||cls==='cantor'?`<path d="M15 15C9 17 6 31 3 48h24C24 31 21 17 15 15Z" fill="${a.c}" ${VWK_INK}/>`:vwkCloak(a.c);
- return `<svg viewBox="0 0 34 54" aria-hidden="true"><ellipse cx="15" cy="51" rx="11" ry="2.8" fill="rgba(255,206,120,.42)"/>`
-  +`${a.back}${robe}${a.front}${vwkFeet}</svg>`; }
-
 /** Heroes on a walk right now (ids), so the same hero is never in two places. */
 const _vHeroOut=new Set();
 /** A hero free to stroll: not resting, not afflicted (those wait by a house), not already out. */

@@ -175,3 +175,16 @@ body.reduce-motion .vidle .vwk-fig{animation:none}
  mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,226,160,.8),rgba(255,170,70,.25) 40%,transparent 70%);
  animation:vlamp 2.8s linear infinite}
 body.reduce-motion .vgrave.fresh::after,body.reduce-motion .vcoach-lamp{animation:none}
+/* figure parts (js/village-figures.js): legs step and the near arm swings in time with the walk (--bob = half a stride),
+   breath steams now and then; standing figures (waiting heroes, recruits) keep still */
+.vwk .vlg,.vwk .varm{transform-box:fill-box;transform-origin:50% 0;animation:vleg calc(var(--bob,.66s)*2) ease-in-out infinite}
+.vwk .vlg-b{animation-delay:calc(var(--bob,.66s)*-1)}
+.vwk .varm{transform-origin:30% 0;animation-name:varm}
+@keyframes vleg{0%,100%{transform:rotate(17deg)}50%{transform:rotate(-17deg)}}
+@keyframes varm{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(14deg)}}
+.vbreath{transform-box:fill-box;transform-origin:0 50%;opacity:0;animation:vbreath 3.6s ease-out infinite}
+.vwk:nth-child(odd) .vbreath{animation-delay:-1.7s}
+@keyframes vbreath{0%,60%{opacity:0;transform:translate(0,0) scale(.4)}70%{opacity:.7}100%{opacity:0;transform:translate(3px,-2px) scale(1.7)}}
+.vidle .vlg,.vidle .varm{animation:none}
+.vrecruit .vlg,.vrecruit .varm{animation:none}
+body.reduce-motion .vlg,body.reduce-motion .varm,body.reduce-motion .vbreath{animation:none}
