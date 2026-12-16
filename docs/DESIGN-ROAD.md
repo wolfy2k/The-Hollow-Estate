@@ -1,7 +1,9 @@
 # Design rules: the Ještěd Road (owner decisions, keep them)
 
 - The road is the core level and the only one on a new game. Forward only; progress is counted in **camps**, one every
-  `TUNE.exterior.campInterval` (5) crossroads; village edge = camp 0. Camps never hold enemies; room type `'milestone'` is the camp (save compat).
+  `TUNE.exterior.campGap` (5–8) crossroads, rolled anew for every run (`map.campSeed`, `campGap`/`campDepthOf`/`stretchOf`
+  in expedition-camp.js; saves from before keep `campInterval` 5). The camp stays hidden until the junction before it shows
+  its board; the top bar shows faint "maybe" pips and "in 2–5 steps" until then. Village edge = camp 0. Camps never hold enemies; room type `'milestone'` is the camp (save compat).
 - `G.path.best` = furthest camp ever reached, the player's score; it never drops (wipe, flare, retreat all keep it). Runs continue from
   `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
@@ -14,12 +16,12 @@
   lantern, worn heroes". A WIPE on the road loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
-- Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per 5-crossroads stretch + `fightSecondChance` of a 2nd,
+- Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (30%) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's
   curio roll; plain foes, no bonus gold) so a stretch cannot always be walked without fighting; Foes boards show level (Weak/Foes/Hard) and bonus gold. Fleeing on the road falls back to the previous signpost (the foes keep their crossroads, wounds and all; never a skip past them); fleeing a roadside AMBUSH is different: it was a random event, so the stretch's ambush is re-rolled from that leg on (`rerollAmbush`) and costs
   stress + `fleeGoldDrop` gold + `fleeTorch` light. Enemy strength steps up once per camp level
-  (`extLevel` = the stretch walked, floor(depth/5); `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
+  (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
   camp banner announces the new strength and foes); ambushes use the stretch they are on;
   the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
 - Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board

@@ -93,7 +93,7 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
  const tr=$('.hud-track'); if(tr)tr.classList.toggle('road',isExterior());
  if(isExterior()){ obj.innerHTML=campTrackHTML();
   const lbl=campProgressLabel(room); obj.title=lbl; prog.setAttribute('aria-label',lbl);
-  prog.setAttribute('aria-valuenow',String(Math.round((EXP.depth||0)%TUNE.exterior.campInterval/TUNE.exterior.campInterval*100)));
+  prog.setAttribute('aria-valuenow',String(Math.round(campStretchProgress()*100)));
   if(s.levelPulse&&tr){ s.levelPulse=false; tr.classList.remove('pulse'); void tr.offsetWidth; tr.classList.add('pulse');
    tr.addEventListener('animationend',()=>tr.classList.remove('pulse'),{once:true}); } // the container persists, so re-renders never restart it
   return; }

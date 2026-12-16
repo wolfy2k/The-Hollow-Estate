@@ -67,7 +67,8 @@
       const hi = [1, 2, 3, 4, 5].map(() => hp(60)).reduce((a, b) => a + b);
       if (!(hi > lo * 2.5)) return 'hp does not scale: ' + lo + ' vs ' + hi;
       if (!(extScale(80).dmg > extScale(10).dmg && extScale(10).dmg > extScale(1).dmg)) return 'dmg not monotonic';
-      if (extScale(16).hp !== extScale(19).hp || !(extScale(20).hp > extScale(19).hp)) return 'strength must step once per camp';
+      const c3 = campDepthOf(3), c4 = campDepthOf(4);
+      if (extScale(c3).hp !== extScale(c4 - 1).hp || !(extScale(c4).hp > extScale(c4 - 1).hp)) return 'strength must step once per camp';
       const sz = (d, th) => {
         EXP.foeDepth = d;
         return Math.max(...Array.from({ length: 30 }, () => enemyComposition({ type: 'battle', threat: th }).length));

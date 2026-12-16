@@ -90,7 +90,7 @@
     await waitFor(() => UI.screen === 'expedition' && EXP && EXP.mode === 'exterior' && !scene().busy, 10000);
     hideGuide(); scene().enterT = 1;
     const campN = parseInt(p.camp || (p.milestone === '1' ? '1' : '0'), 10) || 0;
-    const targetDepth = campN > 0 ? campN * TUNE.exterior.campInterval : Math.max(0, parseInt(p.depth || '0', 10) || 0);
+    const targetDepth = campN > 0 ? campDepthOf(campN) : Math.max(0, parseInt(p.depth || '0', 10) || 0);
     for (let d = EXP.depth || 0; d < targetDepth; d++) {
       const nextId = (EXP.map.adj[EXP.room] || [])[0];
       if (nextId == null) break;

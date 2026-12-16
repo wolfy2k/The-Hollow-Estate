@@ -39,10 +39,11 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  G.last={party:[...UI.party],prov:{...UI.prov},mission:UI.mission};
  G.gold-=provCost(); audio(); startDrone();
  const isExt=mission.mode==='exterior';
- const sc=isExt?startCampChoice():0,d0=sc*TUNE.exterior.campInterval; // Endless Path: chosen start camp (0 = village edge)
+ const sc=isExt?startCampChoice():0; // Endless Path: chosen start camp (0 = village edge)
+ const map=isExt?genExteriorMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;
  EXP={missionId:mission.id,mode:isExt?'exterior':'interior',tier:isExt?1:mission.tier,
   party:[...UI.party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
-  torch:100,room:0,map:isExt?genExteriorMap(sc):genMap(mission),loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
+  torch:100,room:0,map,loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
   depth:d0,maxDepth:d0,foeDepth:d0,startCamp:sc,camp:sc,newBest:false,roadLeg:null,extractedBy:null,
   start:Object.fromEntries(UI.party.map(id=>{const h=heroById(id);

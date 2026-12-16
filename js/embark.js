@@ -40,7 +40,7 @@ function embarkTo(dest){ gotoEmbark(); selectDest(dest); render(); }
 function destInfo(dest,where){
  if(dest==='road')return {n:'The Ještěd Road',tag:'ENDLESS',cls:'dest-road',art:'',
   d:'A winter road beneath Ještěd, forward only. Danger grows with every camp.',
-  stats:`⛺ Furthest camp reached: <b class="gold">${pathBest()}</b> · a camp every ${TUNE.exterior.campInterval} crossroads`};
+  stats:`⛺ Furthest camp reached: <b class="gold">${pathBest()}</b> · a camp every ${TUNE.exterior.campGap.join('–')} crossroads`};
  const l=locationById(dest),ms=destMissions(dest),fresh=where==='village'?unseenQuests().filter(id=>ms.some(m=>m.id===id)):[];
  return {n:l.n,tag:'DISCOVERED',cls:'dest-loc',art:l.art,d:l.d,
   stats:`📜 ${ms.length} quest${ms.length===1?'':'s'} posted${fresh.length?` <span class="nb-new">${fresh.length} NEW</span>`:''}`};
@@ -84,7 +84,7 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
  if(best<=0)return `<div class="panel start-picker">
   <p class="small">The road begins at the village edge. Reach a camp and it becomes a place to continue from.</p></div>`;
  const sel=n=>cur===n?'primary':'ghost';
- const where=cur>0?`Camp ${cur} · depth ${cur*T.campInterval}`:'the village edge · depth 0';
+ const where=cur>0?`Camp ${cur}`:'the village edge';
  return `<div class="panel start-picker"><div class="row sp-row">
   <button class="${sel(best)} sp-continue" data-act="pickStart" data-a1="${best}" aria-pressed="${cur===best}">Continue from Camp ${best}</button>
   <button class="${sel(0)}" data-act="pickStart" data-a1="0" aria-pressed="${cur===0}">Scratch · village edge</button>
@@ -93,7 +93,7 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
    <b class="sp-cur">${cur>0?'Camp '+cur:'Village edge'}</b>
    <button class="ghost" data-act="stepStart" data-a1="1" aria-label="Start from a later camp"
     ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
-  <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerText(cur*T.campInterval)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
+  <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerAt(cur)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
  if(m.mode==='exterior')return {food:10,oil:6,bandage:3,antivenom:3,key:1,shovel:2,flare:1};
@@ -108,7 +108,8 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
  if(ext){ // on the road oil and food only work at camps: warn in camp terms
   const X=TUNE.exterior,g=TUNE.torch.oilGain,meals=Math.floor(UI.prov.food/4);
   // light a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
-  const net=Math.max(1,X.campInterval*(X.torchStep[0]+X.torchStep[1])/2-X.restTorchGain),camps=Math.floor(UI.prov.oil*g/net);
+  const gap=(X.campGap[0]+X.campGap[1])/2;
+  const net=Math.max(1,gap*(X.torchStep[0]+X.torchStep[1])/2-X.restTorchGain),camps=Math.floor(UI.prov.oil*g/net);
   if(UI.prov.oil<sug.oil)w.push(`${UI.prov.oil} oil keeps the lantern bright for ~${camps||'no'} camp${camps===1?'':'s'}; after that the camp fire only relights it to Dim`);
   if(UI.prov.food<sug.food)w.push(`${meals||'no'} camp meal${meals===1?'':'s'} (4 food each)`); }
  else{

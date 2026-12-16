@@ -37,6 +37,7 @@
 .trk .pp{width:26px;height:6px;border-radius:2px;background:#1b1a17;border:1px solid #4d4130;flex:none}
 .trk .pp.on{background:#b9802c;border-color:#d9a441}
 .trk .pp.me{height:10px;background:#ffe3a0;border-color:#fff1c8;box-shadow:0 0 8px rgba(255,205,120,.75)}
+.trk .pp.maybe{width:12px;background:transparent;border-style:dashed;border-color:#4d4130;opacity:.7}
 /* the road between the two camps: its enemy strength sits right above its pips ("this road: foes ×1.6");
    the camp boxes line up with the pip row, not with the label */
 .trk{align-items:flex-end}.trk .cp{line-height:14px}

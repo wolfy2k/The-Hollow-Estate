@@ -4,52 +4,70 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Camp number of a depth (0 when the depth is not a camp junction). Camp 1 = depth campInterval. */
-function campAtDepth(depth){ const n=TUNE.exterior.campInterval;
- return depth>0&&depth%n===0?depth/n:0; }
-/** Steps walked this run (depth gained since the run's starting camp) — basis of the payout bonus. */
-function extStepsWalked(){ return Math.max(0,(EXP.maxDepth||EXP.depth||0)-(EXP.startCamp||0)*TUNE.exterior.campInterval); }
-/** Fight depths of one stretch (camp k..k+1): 1 guaranteed, 50% a 2nd; never adjacent, never right before the camp. */
-function planStretchFights(stretch,roll=Math.random){
- const n=TUNE.exterior.campInterval,base=stretch*n;
- const slots=[]; for(let d=base+1;d<=base+n-2;d++)slots.push(d);   // base+n-1 is the junction before the camp
- if(slots.length>=3&&roll()<TUNE.exterior.fightSecondChance)return [slots[0],slots[slots.length-1]];
- const first=slots[Math.floor(roll()*slots.length)%slots.length];
- return [first];
+/** Gap (crossroads) between camp k-1 and camp k on this run's road. A run rolls its own layout (map.campSeed): every gap
+    is campGap[0]..campGap[1], pure per seed so drawing never consumes randomness. Old saves (no seed) keep campInterval. */
+function campGap(map,k){
+ const T=TUNE.exterior; if(!map||!map.campSeed)return T.campInterval;
+ const h=Math.imul((map.campSeed^Math.imul(k,0x9e3779b1))>>>0,0x85ebca6b)>>>0,span=T.campGap[1]-T.campGap[0]+1;
+ return T.campGap[0]+((h^(h>>>13))>>>0)%span;
 }
-/** Fight/ambush plans live on the campaign (G.path), so leaving for the village and coming back shows the same road.
-    A stretch's plan is dropped when its camp is reached (campRecordArrival), so the next walk rolls anew. */
-function stretchPlan(kind){ G.path=G.path||{best:0}; const p=G.path; return p[kind]=p[kind]||{}; }
-/** Is the junction at this depth a scheduled fight? Plans each stretch lazily and keeps it on the map (saved). */
+/** Depth of camp k on this run's road (camp 0 = village edge, depth 0). */
+function campDepthOf(k,map=EXP&&EXP.map){
+ if(!map)return k*TUNE.exterior.campInterval;
+ const c=map.campDepths=map.campDepths||[0];
+ while(c.length<=k)c.push(c[c.length-1]+campGap(map,c.length));
+ return c[k];
+}
+/** Stretch (camp level) a depth lies on: the last camp at or before it (0 = village edge to Camp 1). */
+function stretchOf(depth,map=EXP&&EXP.map){ let k=0; while(campDepthOf(k+1,map)<=depth)k++; return k; }
+/** Camp number of a depth (0 when the depth is not a camp junction). */
+function campAtDepth(depth,map=EXP&&EXP.map){ const k=stretchOf(depth,map); return depth>0&&campDepthOf(k,map)===depth?k:0; }
+/** Steps walked this run (depth gained since the run's starting camp) — basis of the road bonus. */
+function extStepsWalked(){ return Math.max(0,(EXP.maxDepth||EXP.depth||0)-campDepthOf(EXP.startCamp||0)); }
+/** Fight depths of one stretch: 1 guaranteed, fightSecondChance a 2nd, and on a long stretch fightLongChance a 3rd;
+    never adjacent, never at the junction right before the camp. */
+function planStretchFights(stretch,map=EXP&&EXP.map,roll=Math.random){
+ const T=TUNE.exterior,base=campDepthOf(stretch,map),end=campDepthOf(stretch+1,map);
+ const slots=[]; for(let d=base+1;d<=end-2;d++)slots.push(d);   // end-1 is the junction before the camp
+ const last=slots[slots.length-1];
+ if(slots.length>=5&&roll()<T.fightLongChance)return [slots[0],slots[1+Math.floor(roll()*(slots.length-4))+1],last];
+ if(slots.length>=3&&roll()<T.fightSecondChance)return [slots[0],last];
+ return [slots[Math.floor(roll()*slots.length)%slots.length]];
+}
+/** Is the junction at this depth a scheduled fight? Each run plans its own stretches lazily (kept on the saved map). */
 function isFightDepth(map,depth){
- const n=TUNE.exterior.campInterval;
- if(depth<=0||depth%n===0)return false;
- map.fights=map.fights||stretchPlan('fights');
- const st=Math.floor(depth/n);
- if(!map.fights[st])map.fights[st]=planStretchFights(st);
+ if(depth<=0||campAtDepth(depth,map))return false;
+ map.fights=map.fights||{};
+ const st=stretchOf(depth,map);
+ if(!map.fights[st])map.fights[st]=planStretchFights(st,map);
  return map.fights[st].includes(depth);
 }
 /** Is the road leg that ARRIVES at this depth the stretch's one roadside ambush? Planned lazily per stretch and saved on the map.
     Eligible legs: not into a camp, not into a scheduled-fight crossroads, not leaving one (no back-to-back fights). */
 function isAmbushLeg(map,depth){
- const n=TUNE.exterior.campInterval;
- if(depth<=0||depth%n===0)return false;
- const st=Math.floor(depth/n);
- map.ambush=map.ambush||stretchPlan('ambush');
- if(map.ambush[st]===undefined)planAmbush(map,st,st*n+1);
+ if(depth<=0||campAtDepth(depth,map))return false;
+ const st=stretchOf(depth,map);
+ map.ambush=map.ambush||{};
+ if(map.ambush[st]===undefined)planAmbush(map,st,campDepthOf(st,map)+1);
  return map.ambush[st]===depth;
 }
 /** Roll the stretch's ambush (0 = none) over the eligible legs arriving at depth >= fromDepth, with ambushChance. */
 function planAmbush(map,st,fromDepth){
- const n=TUNE.exterior.campInterval,base=st*n,ok=[];
- for(let d=Math.max(fromDepth,base+1);d<base+n;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
+ const base=campDepthOf(st,map),end=campDepthOf(st+1,map),ok=[];
+ for(let d=Math.max(fromDepth,base+1);d<end;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
  map.ambush[st]=ok.length&&Math.random()<TUNE.exterior.ambushChance?ok[Math.floor(Math.random()*ok.length)]:0;
 }
 /** After fleeing a roadside ambush: it was a random event, not a board promise, so it is rolled anew from this leg on
     (it can strike again, at the normal odds). Foes on a signpost board are never re-rolled: they keep their crossroads. */
 function rerollAmbush(map,depth){
- const n=TUNE.exterior.campInterval; if(depth<=0||depth%n===0)return;
- map.ambush=map.ambush||stretchPlan('ambush'); planAmbush(map,Math.floor(depth/n),depth);
+ if(depth<=0||campAtDepth(depth,map))return;
+ map.ambush=map.ambush||{}; planAmbush(map,stretchOf(depth,map),depth);
+}
+/** Where the party is on the stretch to the next camp: steps taken, and the stretch's length once its camp is in sight
+    (the junction before it shows the camp board), else null — the camp lies somewhere campGap ahead. */
+function stretchPos(d=EXP.depth||0){
+ const st=stretchOf(d),base=campDepthOf(st),end=campDepthOf(st+1);
+ return {st,k:d-base,len:d>=end-1?end-base:null};
 }
 /** Give the sibling fight rooms of one junction different difficulties (1 Weak, 2 Foes, 3 Hard), so the choice means something. */
 function assignThreats(rooms){
@@ -61,14 +79,18 @@ function assignThreats(rooms){
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */
-function extLevel(depth){ return Math.floor(Math.max(0,depth||0)/TUNE.exterior.campInterval); }
+function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }
 /** Endless enemy/loot scaling by camp level (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
-function extScale(depth){ const S=TUNE.exterior.scale,c=extLevel(depth),e=c<=S.knee?c:S.knee+(c-S.knee)*S.kneeRate;
+function extScaleAt(c){ const S=TUNE.exterior.scale,e=c<=S.knee?c:S.knee+(c-S.knee)*S.kneeRate;
  return {hp:S.hpBase+S.hpPerCamp*e,dmg:S.dmgBase+S.dmgPerCamp*e,loot:1+S.lootPerCamp*c}; }
+/** Scaling at a depth of this run's road. */
+function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
 /** Short danger text for HUD/map/summary, e.g. "Foes ×1.6". */
 function extDangerText(depth){ return 'Foes ×'+extScale(depth).hp.toFixed(1); }
+/** The same for a camp level (no run needed: embark). */
+function extDangerAt(c){ return 'Foes ×'+extScaleAt(c).hp.toFixed(1); }
 /** Row of TUNE.exterior.comp for a camp level. */
 function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
 /** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
@@ -76,14 +98,13 @@ function extNewFoes(level){ if(level<=0)return [];
  const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
  const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
 /** Banner line for a camp: what the stretch beyond it holds (wide screens; a phone's banner is two lines, see campArrivalFx). */
-function campDangerLine(c){ const nf=extNewFoes(c),sc=extScale(c*TUNE.exterior.campInterval);
+function campDangerLine(c){ const nf=extNewFoes(c),sc=extScaleAt(c);
  return `The road beyond grows crueler · foes ×${sc.hp.toFixed(1)}`+(nf.length?` · new: ${nf.slice(0,3).join(', ')}${nf.length>3?'…':''}`:''); }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
  EXP.camp=Math.max(EXP.camp||0,c);
  G.path=G.path||{best:0};
- delete stretchPlan('fights')[c-1]; delete stretchPlan('ambush')[c-1];
  const isBest=c>G.path.best;
  if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; offerLocationAtCamp(room,c); }
  save();
@@ -99,12 +120,14 @@ function roadBonus(how='camp',steps=extStepsWalked(),n=campStreak()){
  const T=TUNE.exterior,share=how==='flare'?T.flareBonusShare:1;
  return Math.round(steps*T.depthBonusGold*roadBonusMul(n)*share);
 }
-/** Road bonus a Ride Home would pay on reaching camp c (steps and camps counted from this run's start). */
-function roadBonusAtCamp(c){ const n=Math.max(0,c-(EXP.startCamp||0)); return roadBonus('camp',n*TUNE.exterior.campInterval,n); }
+/** Road bonus a Ride Home would pay on reaching camp c at the earliest (steps and camps counted from this run's start). */
+function roadBonusAtCamp(c){ // the shortest road there: camps lie campGap apart, so the true bonus is this or more
+ const n=Math.max(0,c-(EXP.startCamp||0)),ahead=Math.max(0,c-(EXP.camp||0))*TUNE.exterior.campGap[0];
+ return roadBonus('camp',extStepsWalked()+ahead,n); }
 /** One line weighing the camp's choice: what riding home pays now, what the next camp would pay. */
 function campStakesLine(c){
  const next=c+1>((G.path&&G.path.best)||0)?' and a new-best ◆':'';
- return `Ride home now: +${roadBonus()}g road bonus · Camp ${c+1}: +${roadBonusAtCamp(c+1)}g${next}`;
+ return `Ride home now: +${roadBonus()}g road bonus · Camp ${c+1}: +${roadBonusAtCamp(c+1)}g or more${next}`;
 }
 /** Camp arrival feedback: bell, banner, narration, hint. */
 function campArrivalFx(room,isBest){
@@ -123,7 +146,7 @@ function campArrivalFx(room,isBest){
    +' or ride home before the next stretch'
   :low?'The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'
   :`Ride the carriage home (+${roadBonus()}g road bonus), or press on: Camp ${(room.camp||0)+1} pays `
-   +`+${roadBonusAtCamp((room.camp||0)+1)}g`);
+   +`+${roadBonusAtCamp((room.camp||0)+1)}g or more`);
  gsleep(1800).then(()=>{ if(UI.screen==='expedition'&&!$('#modal-root .modal'))showCampDecision(); });
  tut('camp','A camp. Rest by the Fire (once per camp) heals the party, eases stress and relights the lantern; oil and food work here too. '
   +'Then ride the carriage home with your spoils, or follow the signpost onward. The road bonus grows with every step, '
@@ -137,30 +160,38 @@ function campSummaryLine(){
  if(c<=0)return `<b>No camp reached</b> · best camp ${best}<br>`;
  return `<b>Camp ${c} reached</b>${EXP.newBest?' · <b class="gold">new best!</b>':` · best camp ${best}`}<br>`;
 }
+/** "in 3 steps" once the camp is in sight, else "in 2–5 steps" (camps lie campGap apart). */
+function campLeftText(P=stretchPos()){
+ const G2=TUNE.exterior.campGap,lo=P.len?P.len-P.k:Math.max(1,G2[0]-P.k),hi=P.len?lo:G2[1]-P.k;
+ return `in ${lo===hi?lo:lo+'–'+hi} step${hi===1?'':'s'}`;
+}
 /** HUD objective line on the road: depth, danger, camp progress and the persistent best. */
 function campHudText(room){
- const n=TUNE.exterior.campInterval,d=EXP.depth||0,best=(G.path&&G.path.best)||0;
- const next=Math.floor(d/n)+1,left=next*n-d;
- const where=campHere(room)?`Camp ${room.camp||''} · HERE`:`Next camp ${next} in ${left} step${left===1?'':'s'}`;
+ const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
+ const where=campHere(room)?`Camp ${room.camp||''} · HERE`:`Next camp ${P.st+1} ${campLeftText(P)}`;
  return `Depth ${d} · ${extDangerText(d)} · ${where} · Best ${best}`;
 }
 /** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads plus that stretch's enemy
- *  strength, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best). */
+ *  strength, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best).
+ *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
 function campTrackHTML(){
- const n=TUNE.exterior.campInterval,d=EXP.depth||0,c=extLevel(d),k=d%n,best=(G.path&&G.path.best)||0;
- const nb=c+1>best,hp=x=>"×"+extScale(x).hp.toFixed(1),dz=hp(d),nx=hp((c+1)*n);
- const pips=Array.from({length:n-1},(_,i)=>`<i class="pp${i<k?" on":""}${i+1===k?" me":""}"></i>`).join("");
+ const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap;
+ const nb=c+1>best,dz='×'+extScaleAt(c).hp.toFixed(1),nx='×'+extScaleAt(c+1).hp.toFixed(1);
+ const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
+ const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
  const star='<span class="nb-star" aria-hidden="true">★</span>';
  const lbl=(x,cls)=>`<b class="cp ${cls}"><span class="cl">Camp </span>${x}${nb&&cls!=="from"?star:""}</b>`;
- const tip=`Foes on this stretch: ${dz} HP · beyond Camp ${c+1}: ${nx}`;
+ const tip=`Foes on this stretch: ${dz} HP · beyond Camp ${c+1}: ${nx} · next camp ${campLeftText(P)}`;
  return `<span class="trk">${c>0?lbl(c,"from"):"<b class=\"cp from\"><span class=\"cl\">Village </span>Edge</b>"}`
   +`<span class="seg" title="${tip}"><b class="seg-dz">foes ${dz}</b><span class="pips">${pips}</span></span>`
   +`${lbl(c+1,"to"+(nb?" nb":""))}</span>`;
 }
+/** Progress along the stretch for the progress bar (0..1; an unseen camp counts against the longest gap). */
+function campStretchProgress(){ const P=stretchPos(); return P.k/(P.len||TUNE.exterior.campGap[1]); }
 /** Screen-reader sentence for the camp progress bar. */
 function campProgressLabel(room){
- const n=TUNE.exterior.campInterval,d=EXP.depth||0,next=Math.floor(d/n)+1;
- return campHere(room)?`At Camp ${room.camp||''}`:`Road to Camp ${next}: step ${d%n} of ${n}`;
+ const P=stretchPos();
+ return campHere(room)?`At Camp ${room.camp||''}`:`Road to Camp ${P.st+1}: step ${P.k}, camp ${campLeftText(P)}`;
 }
 /** Is the party standing in this camp (not already on the road leg that leaves it)? */
 function campHere(room){ return room.type==='milestone'&&!EXP.roadLeg; }
@@ -183,8 +214,8 @@ async function restAtCamp(){
 }
 /** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a quiet track, a curio or a stash.
     `used` holds the board labels already on this signpost: a non-fight board never repeats one of them. */
-function pickExteriorType(depth,used,wantFoes){
- if(campAtDepth(depth))return 'milestone';
+function pickExteriorType(depth,used,wantFoes,map=EXP&&EXP.map){
+ if(campAtDepth(depth,map))return 'milestone';
  if(wantFoes)return 'battle';
  const rolled=Math.random()<TUNE.exterior.quietShare?'empty' // labelled Quiet Track: a known, safe, empty stretch
   :Math.random()<TUNE.exterior.stashShare?'treasure':'curio';

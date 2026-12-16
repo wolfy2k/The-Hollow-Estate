@@ -217,13 +217,19 @@
   }
 
   async function smokeCamps(step) {
-    await step('camps: fight budget per stretch (1-2 fights, never adjacent, never before a camp)', async () => {
+    await step('camps: 5-8 apart per run; fight budget per stretch (1-3, never adjacent, never before a camp)', async () => {
+      const G2 = TUNE.exterior.campGap, gaps = new Set();
       for (let i = 0; i < 300; i++) {
-        const f = planStretchFights(i % 7), n = TUNE.exterior.campInterval, base = (i % 7) * n;
-        if (f.length < 1 || f.length > 2) return 'fights=' + f.length;
-        if (f.some(d => d <= base || d >= base + n - 1)) return 'fight at forbidden depth ' + f;
-        if (f.length === 2 && Math.abs(f[0] - f[1]) < 2) return 'back-to-back ' + f;
+        const m = /** @type {any} */ ({ campSeed: 1 + i * 7919 }), st = i % 7, base = campDepthOf(st, m), end = campDepthOf(st + 1, m);
+        gaps.add(end - base);
+        if (end - base < G2[0] || end - base > G2[1]) return 'gap ' + (end - base);
+        if (campAtDepth(end, m) !== st + 1 || stretchOf(end - 1, m) !== st) return 'camp maths at ' + end;
+        const f = planStretchFights(st, m);
+        if (f.length < 1 || f.length > 3 || (f.length === 3 && end - base < 7)) return 'fights=' + f.length + ' gap=' + (end - base);
+        if (f.some(d => d <= base || d >= end - 1)) return 'fight at forbidden depth ' + f;
+        if (f.some((d, j) => j && d - f[j - 1] < 2)) return 'back-to-back ' + f;
       }
+      if (gaps.size < 4) return 'camp gaps do not vary: ' + [...gaps];
       for (let i = 0; i < 200; i++) {
         const n = 2, rs = /** @type {any[]} */ (Array.from({ length: n }, () => ({ type: 'battle' })));
         assignThreats(rs);
@@ -240,12 +246,14 @@
         }
       }
       await toExterior({ depth: '1' });
-      return (campAtDepth(5) === 1 && campAtDepth(10) === 2 && campAtDepth(4) === 0 && !isFightDepth(EXP.map, 5)) || 'camp depth maths';
+      const old = /** @type {any} */ ({}); // a run saved before campGap keeps a camp every campInterval
+      return (campAtDepth(5, old) === 1 && campAtDepth(10, old) === 2 && campAtDepth(4, old) === 0
+        && !isFightDepth(EXP.map, campDepthOf(1))) || 'camp depth maths';
     });
     await step('camps: reach camp 1, best persists, summary + return', async () => {
       G.path.best = 0; save(); await toExterior({ camp: '1' });
       const r = EXP.map.rooms[EXP.room];
-      if (r.type !== 'milestone' || r.camp !== 1 || EXP.depth !== 5) return 'not at camp 1: ' + r.type + '/' + r.camp + '/' + EXP.depth;
+      if (r.type !== 'milestone' || r.camp !== 1 || EXP.depth !== campDepthOf(1)) return 'not at camp 1: ' + r.type + '/' + r.camp + '/' + EXP.depth;
       if (G.path.best !== 1 || !EXP.newBest) return 'best=' + G.path.best + ' newBest=' + EXP.newBest;
       if (!r.cleared) return 'camp room holds a fight';
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
@@ -260,7 +268,7 @@
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;
       const bonus = extStepsWalked(); EXP.startCamp = 1;
       const walked = extStepsWalked(); EXP.startCamp = 0;
-      return (bonus === 5 && walked === 0) || `steps walked ${bonus}/${walked}`;
+      return (bonus === campDepthOf(1) && walked === 0) || `steps walked ${bonus}/${walked}`;
     });
     await step('camps: oil/food/rest only at camps; new best gives a crest', async () => {
       await toExterior({ depth: '2' });
@@ -282,7 +290,7 @@
       pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
       pickStart(2); startExpedition(); await sleep(60);
       const r = EXP.map.rooms[EXP.room], step5 = TUNE.exterior.campInterval;
-      if (Number(EXP.startCamp) !== 2 || EXP.depth !== 2 * step5 || r.type !== 'milestone' || r.camp !== 2)
+      if (Number(EXP.startCamp) !== 2 || EXP.depth !== campDepthOf(2) || r.type !== 'milestone' || r.camp !== 2)
         return 'bad start room ' + JSON.stringify([EXP.startCamp, EXP.depth, r.type, r.camp]);
       if (Number(G.path.best) !== 3 || EXP.newBest || extStepsWalked() !== 0) return 'best/newBest/steps off: ' + G.path.best + EXP.newBest;
       if (campRecordArrival({ camp: 3, depth: 3 * step5 }) || Number(G.path.best) !== 3 || EXP.newBest) return 'camp 3 (= best) counted as new';

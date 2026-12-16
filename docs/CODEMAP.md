@@ -10,13 +10,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (143) Mission objectives and room curio outcome tables.
 - js/data-narration.js (122) Narrator lines, barks and non-repeating line picker.
-- js/data-tuning.js (103) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (105) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (122) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (104) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-- js/ui-modal.js (176) Modals, settings, tutorial guide card, help.
+- js/ui-modal.js (177) Modals, settings, tutorial guide card, help.
 - js/hub.js (160) Title screen and village hub (roster, buildings, relief, upgrades, ending).
 - js/hub-roster.js (98) Village roster and stagecoach tabs, hero detail and upgrades of a hero.
 - js/hub-town.js (83) Village buildings: upgrades, rest and treatment, graveyard.
@@ -26,7 +26,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-life.js (76) walking between the houses.
 - js/village.js (158) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-build.js (85) Map village Build mode: add a building from a plan, drag & drop to move (tap-select is the fallback), demolish (plan stays).
-- js/embark.js (193) Expedition preparation screen: objective, party of four, provisions.
+- js/embark.js (194) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-fx.js (183) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
@@ -58,9 +58,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-camp.js (262) Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
 - js/scene-errand.js (69) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (160) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-- js/expedition-camp.js (247) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
-- js/expedition-exterior.js (334) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
+- js/expedition.js (161) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition-camp.js (278) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
+- js/expedition-exterior.js (336) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (180) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (38) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (207) Expedition rooms: stress, loot, curios, treasure, resting.
@@ -72,17 +72,17 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (283) Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (284) Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (149) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-smoke.js (369) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (377) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/types.d.ts (148) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:140
 
 ## css/
 - css/base.css (475) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:131 · Village Hub & Places:200 · Modals & Map Nodes:248 · Embark, Destinations & Party Slots:314 · Short Landscape & Portrait Hub Overrides:391 · Checklist, Toast, Spend Feedback & Mobile Topbar:419
-- css/expedition.css (617) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:193 · Expedition Summary Overlay:253 · Short Landscape Variant:276 · Portrait Variant:324 · Fullscreen, Turn Status & Very Short Landscape:437 · Guide Card, Upward Narrator & Combat Supplies:516 · Portrait Combat & 2x2 Skill Grid:547
+- css/expedition.css (618) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:277 · Portrait Variant:325 · Fullscreen, Turn Status & Very Short Landscape:438 · Guide Card, Upward Narrator & Combat Supplies:517 · Portrait Combat & 2x2 Skill Grid:548
 - css/village.css (153) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:56 · Corner HUD:76 · Pages in modals:95 · Life:101
 
-Total JS: 11163 lines in 66 files.
+Total JS: 11201 lines in 66 files.

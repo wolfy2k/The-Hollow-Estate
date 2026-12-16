@@ -25,7 +25,7 @@ function expandCrossroadsOn(map,roomId){
  if(!cur||cur.expanded)return;
  cur.expanded=true;
  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
- const camp=campAtDepth(nextDepth);
+ const camp=campAtDepth(nextDepth,map);
  // the junction right before a camp has one road only: every branch would end at the same camp
  const count=camp?1:nextDepth===1?3:(Math.random()<.55?3:2);
  const branches=count===1?[1]:count===2?[0,2]:[0,1,2];
@@ -38,7 +38,7 @@ function expandCrossroadsOn(map,roomId){
  const foeSlots=new Set([...Array(count).keys()].sort(()=>Math.random()-.5).slice(0,foeCount));
  for(let i=0;i<count;i++){
   const id=map.rooms.length;
-  let type=pickExteriorType(nextDepth,usedTypes,foeSlots.has(i));
+  let type=pickExteriorType(nextDepth,usedTypes,foeSlots.has(i),map);
   const uncharted=!camp&&type!=='battle'&&unchartedUsed<unchartedMax&&Math.random()<T.unchartedChance;
   if(uncharted){ unchartedUsed++; type=pickUnchartedType(cur.type==='empty'); }
   else usedTypes.add(type); // an Uncharted board's hidden find does not block a labelled one
@@ -65,16 +65,18 @@ function expandCrossroads(roomId){
  if(!EXP||!EXP.map)return;
  expandCrossroadsOn(EXP.map,roomId);
 }
-/** Map of a run starting at the village edge (startCamp 0) or at camp N (depth N*campInterval, a camp room with its number). */
+/** Map of a run starting at the village edge (startCamp 0) or at camp N (a camp room with its number). Each run rolls its
+    own camp layout (campSeed: camps lie campGap apart), so camp N sits at a different depth every run. */
 function genExteriorMap(startCamp=0){
- const d0=startCamp*TUNE.exterior.campInterval;
+ const map={rooms:[],edges:[],adj:[[]],depth:[],campSeed:RI(1,2e9)};
+ const d0=campDepthOf(startCamp,map);
  const start={
   id:0,x:d0,y:0,type:startCamp>0?'milestone':'entrance',depth:d0,roadName:startCamp>0?'Old Village Post-Road':'Village Edge',
   uncharted:false,expanded:false,branchIdx:1,parent:-1,
   visited:true,scouted:true,cleared:true,curio:null
  };
  if(startCamp>0)start.camp=startCamp;
- const map={rooms:[start],edges:[],adj:[[]],depth:[d0]};
+ map.rooms.push(start); map.depth.push(d0);
  expandCrossroadsOn(map,0);
  return map;
 }

@@ -70,7 +70,7 @@ const TUNE={
   quiet:{lenMul:2, torchMul:.35, calm:[5,9]},
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
-  // endless scaling by CAMP LEVEL (the stretch walked: floor(depth/campInterval)), one step per camp, no cap:
+  // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg grow at kneeRate (loot keeps its rate)
   scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.175,knee:12,kneeRate:.8},
   torchStep:[8,11],        // road torch drain per crossroads: a full lantern reaches the next camp around Bright (~53)
@@ -91,8 +91,10 @@ const TUNE={
   campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
   manorCamp:5,            // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
-  campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
+  campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
+  campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
+  fightLongChance:.35,     // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
   retreatGoldKeep:.6, depthBonusGold:30, depthBonusHeirloomAt:5,
