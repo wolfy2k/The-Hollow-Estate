@@ -2,6 +2,11 @@
    One world (canvas terrain + DOM houses) inside a scroller; corner HUD; Build mode. Houses never scale; hover = glow + label. */
 /* ===== Map & world ===== */
 body.bg-village{overflow:hidden;background:#060b13}
+/* the page vignette (z 29) sits above the whole village (z 2) and darkened the top bar's buttons at the screen edge; here it
+   darkens only the map: drawn inside the stage, under the corner HUD (z 100), so every bar button has the same plate as on the road */
+body.bg-village .vignette{display:none}
+.vstage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;
+ background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .village{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#060b13;touch-action:manipulation}
 .village .topbar{flex:0 0 auto;position:relative}
 .vstage{position:relative;flex:1;min-height:0}

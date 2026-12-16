@@ -82,6 +82,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## css/
 - css/base.css (474) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:130 · Village Hub & Places:199 · Modals & Map Nodes:247 · Embark, Destinations & Party Slots:313 · Short Landscape & Portrait Hub Overrides:390 · Checklist, Toast, Spend Feedback & Mobile Topbar:418
 - css/expedition.css (600) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:191 · Expedition Summary Overlay:251 · Short Landscape Variant:274 · Portrait Variant:322 · Fullscreen, Turn Status & Very Short Landscape:435 · Guide Card, Upward Narrator & Combat Supplies:514 · Portrait Combat & 2x2 Skill Grid:545
-- css/village.css (118) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:57 · Corner HUD:77 · Pages in modals:96 · Life:102
+- css/village.css (123) sections: Map & world:3 · Houses, gate, camps, locations:21 · Build mode:62 · Corner HUD:82 · Pages in modals:101 · Life:107
 
 Total JS: 10928 lines in 65 files.
