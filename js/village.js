@@ -69,7 +69,7 @@ function villageTerrain(geo,houses){ const sig=villageSig(),key=[sig,geo.portrai
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
  villageDrawTerrain(cv,geo,{houses,deco});
- _vTer={key,cv,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN])}; return cv; }
+ _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN])}; return cv; }
 /** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
 function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y],i)=>`<i class="vlamp-glow" style="left:${x*cs}px;`
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }

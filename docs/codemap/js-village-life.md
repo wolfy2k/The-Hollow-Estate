@@ -1,3 +1,3 @@
-# js/village-life.js · 60 lines
-Purely cosmetic (no game state, no game RNG). Layers sit above the baked terrain and below houses, HUD and labels.
-Functions: villageMistHTML:7 villageWalkerSVG:19 villageWalkFrames:32 villageSpawnWalker:42 villageWalkers:54
+# js/village-life.js · 76 lines
+walking between the houses.
+Functions: villageMistHTML:8 villageWalkerSVG:20 villageArc:32 villageLaneRoute:37 villageWalkFrames:46 villageSpawnWalker:57 villageWalkers:70

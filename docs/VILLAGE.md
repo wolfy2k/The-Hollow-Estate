@@ -30,8 +30,8 @@ graveyard, stagecoach and embark are reused.
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
 - **Quick jumps:** ⌂ scrolls to the village, ★ centres the furthest camp.
 - **Life:** chimney smoke on a few houses, pulsing camp fires, flickering street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
-  drifting mist and a cold haze towards the far end (`villageMistHTML`), and the odd hooded traveller walking out from the gate to a
-  reached camp and back, or a short stroll before any camp is reached (`villageWalkers`, `js/village-life.js`: at most two at a time, one every 22-45 s, none in Build mode), a "road continues" fade at the
+  drifting mist and a cold haze towards the far end (`villageMistHTML`), and the odd hooded villager walking from one house door to another along the footpaths (`villageWalkers`, `js/village-life.js`:
+  the route follows the lane tree, so it always lies on a drawn path; houses nearer the viewer hide it; at most two at a time, one every 22-45 s, none in Build mode), a "road continues" fade at the
   end of the scroll. All of it respects Reduced motion.
 
 ## Build mode
