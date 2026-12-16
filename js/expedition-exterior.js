@@ -238,9 +238,12 @@ function fallBackToSignpost(parentId){
 /* Safe extraction from a camp (100% loot + depth bonus). Internal names keep 'milestone' for save compatibility. */
 /** Ride Home ends the expedition, so the button and a tap on the carriage ask first (like Retreat). */
 function askRideHome(){ if(!extAtCamp()||scene().busy||EXP.over)return;
- const bg=exteriorDepthBonus(extStepsWalked()).gold; SFX.click();
- confirmModal(`Ride home to the village? The expedition ends here: you keep everything you carry, plus ${bg}g for the road walked.`,
-  extractAtMilestone); }
+ const bg=exteriorDepthBonus(extStepsWalked()).gold,n=campStreak(),sg=streakGold(),c=EXP.camp||0; SFX.click();
+ const now=`you keep your ${EXP.gold}g, plus ${bg}g for the road walked`
+  +(sg?` and <b class="gold">${sg}g camp streak</b> (${streakPct(n)} for ${n} camp${n===1?'':'s'} this run)`:'');
+ const on=`Press on instead and Camp ${c+1} pays ${streakPct(n+1)} of your spoils`
+  +(c+1>((G.path&&G.path.best)||0)?' plus a new-best ◆ crest':'')+` — but ${esc(campDangerLine(c).replace(/^T/,'t'))}.`;
+ confirmModal(`Ride home to the village? The expedition ends here: ${now}.<br><br>${on}`,extractAtMilestone); }
 async function extractAtMilestone(){
  const s=scene();
  if(!isExterior()||s.busy||EXP.combat||EXP.roadLeg||EXP.over||s.ended)return;

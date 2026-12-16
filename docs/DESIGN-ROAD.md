@@ -6,6 +6,11 @@
   `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
 - Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), Retreat (drops 40% gold), or a wipe.
+  Camp streak: only the carriage pays `streakGold` (10%) of carried gold per camp reached THIS run (`campStreak`, capped at
+  `streakCap`); flares, retreats and wipes pay none. The camp banner, hint and Ride Home confirm weigh "ride home now" against
+  the next camp's streak, new-best crest and danger.
+- Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
+  ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per 5-crossroads stretch + `fightSecondChance` of a 2nd,
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (30%) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's

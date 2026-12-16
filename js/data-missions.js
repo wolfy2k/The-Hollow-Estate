@@ -130,4 +130,13 @@ const EXT_CURIOS=[
    ['lootSmall',.2,'A few good fish, and a pouch the fisher left under the stool.'],
    ['heal',.15,'A flask of hot broth wrapped in a hide, still warm.'],
    ['hurt',.35,'The ice groans, gives, and drops a leg into the black water.']]}];
+/** Signpost hints: a Discovery or Stash board says what the road shows from afar, never what is there (risky curios sound it). */
+const EXT_SIGN_HINTS={
+ 'Overturned Coach':'a wheel still ticks','Wayside Shrine':'candlelight ahead','Frozen Well':'a glint under ice',
+ 'Snowbound Strongbox':'iron in the verge','Collapsed Cairn':'tumbled stones','Abandoned Supply Cart':'the ruts end',
+ 'Roadside Gibbet':'chains creaking','Charcoal Burner’s Kiln':'smoke over the trees','Woodcutter’s Stack':'fresh-split wood',
+ 'Hunter’s High Seat':'antlers on a post','Toll Bell':'a bell, unrung','Field Scarecrow':'crows circling',
+ 'Ice-Fisher’s Hole':'the ice groans'
+};
+const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
 function findCurio(name){ return CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }

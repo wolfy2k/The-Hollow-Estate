@@ -20,7 +20,13 @@ function extSignInfo(r){
   const bl=TUNE.exterior.threat.bonusLoot[th-1],lm=extScale(r.depth||0).loot,r10=v=>Math.max(10,Math.round(v/10)*10);
   return {ic:'⚔'.repeat(th),lbl:['Weak foes','Foes','Hard foes'][th-1]+(bl?` · +${r10(bl*25*lm)}–${r10(bl*60*lm)}g`:''),col:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
  if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:'Camp '+r.camp};
+ const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
+}
+/** A labelled Discovery / Stash board's hint (stable per crossroads), or '' for any other board. */
+function extSignHint(r){
+ if(r.type==='curio')return EXT_SIGN_HINTS[r.curio||'']||'';
+ return r.type==='treasure'?EXT_STASH_HINTS[(r.id||0)%EXT_STASH_HINTS.length]:'';
 }
 /** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
     the signpost must not shift sideways when the party finishes with the object. */

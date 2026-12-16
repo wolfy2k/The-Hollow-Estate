@@ -122,6 +122,8 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #banner .b-sub{font-style:italic;font-size:clamp(14px,2.2vw,19px);color:#e8dcc0;text-shadow:0 2px 10px #000;margin-top:2px}
 #banner .b-danger{display:block;margin-top:4px;font-style:normal;font-family:Cinzel,serif;font-weight:700;letter-spacing:.05em;
  font-size:calc(15px*var(--ts,1));color:#ffbfa3;text-shadow:0 2px 0 #000,0 0 12px #000,0 0 22px rgba(0,0,0,.9)}
+#banner .b-stakes{display:block;margin-top:6px;font-style:normal;font-family:Cinzel,serif;font-weight:700;letter-spacing:.05em;
+ font-size:calc(15px*var(--ts,1));color:#ffe08c;text-shadow:0 2px 0 #000,0 0 12px #000,0 0 22px rgba(0,0,0,.9)}
 #banner.danger .b-main{color:#ffb3a3;text-shadow:0 3px 0 #000,0 0 30px rgba(200,40,40,.8)}
 /* Bottom dock: narrator strip / mid strip (preview|actions|hint) / skill
    row. Each row is only as tall as its content: empty rows collapse to

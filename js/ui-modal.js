@@ -143,9 +143,10 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  The preview shows damage, hit and crit chances before you commit. Tap during an animation or a walk to hurry it along.
  The ⛶ button${kbd('(F)',' ')} toggles fullscreen where the browser allows it.</p>
  <p style="margin:8px 0"><b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and
- earns the steps-walked bonus. A <b>Signal Flare</b> does the same at a quiet crossroads away from the village edge,
- once any roadside encounter is finished. <b>Retreat</b> between fights drops
- <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits that bonus and adds
+ earns the steps-walked bonus, plus a <b>camp streak</b>: ${Math.round(TUNE.exterior.streakGold*100)}% of carried gold for
+ every camp reached on that run. A <b>Signal Flare</b> does the same at a quiet crossroads away from the village edge,
+ once any roadside encounter is finished, but pays no streak. <b>Retreat</b> between fights drops
+ <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits both bonuses and adds
  ${TUNE.expedition.retreatStress} stress. In the manor, retreat keeps loot but forfeits the quest reward.</p>
  <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
  +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
