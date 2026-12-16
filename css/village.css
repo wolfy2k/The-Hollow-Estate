@@ -137,11 +137,11 @@ body.reduce-motion .vwins i{animation:none;opacity:.7}
  animation:vhaze 16s ease-in-out infinite alternate}
 .village.vport .vhaze{background:linear-gradient(180deg,rgba(150,176,212,0),rgba(150,176,212,.2))}
 @keyframes vhaze{0%{opacity:.6}100%{opacity:1}}
-/* travellers: walk along the road (position animated from script), bob a little, never clickable */
-.vwk{position:absolute;left:0;top:0;z-index:13;pointer-events:none;width:calc(var(--cs)*.56);height:calc(var(--cs)*.88);
- margin:calc(var(--cs)*-.84) 0 0 calc(var(--cs)*-.28);opacity:0}
+/* villagers (several kinds, scaled by --wk, bob pace --bob): walk along the footpaths (position animated from script), bob a little, never clickable */
+.vwk{--wk:1;position:absolute;left:0;top:0;z-index:13;pointer-events:none;width:calc(var(--cs)*.36*var(--wk));
+ height:calc(var(--cs)*.57*var(--wk));margin:calc(var(--cs)*-.54*var(--wk)) 0 0 calc(var(--cs)*-.18*var(--wk));opacity:0}
 .vwk i,.vwk-flip,.vwk-fig{display:block;width:100%;height:100%}
-.vwk-fig{animation:vwkbob .66s ease-in-out infinite}
+.vwk-fig{animation:vwkbob var(--bob,.66s) ease-in-out infinite}
 .vwk svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(var(--cs)*.04) calc(var(--cs)*.05) rgba(2,5,11,.6))}
 @keyframes vwkbob{50%{transform:translateY(calc(var(--cs)*-.025))}}
 body.reduce-motion .vmist{animation:none;opacity:.8}

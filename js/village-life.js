@@ -1,8 +1,59 @@
-/* The Hollow Estate — Map village life: slow mist and haze drifting over the road and the forest, and the odd villager
-   walking between the houses.
+/* The Hollow Estate — Map village life: slow mist and haze drifting over the road and the forest, and villagers (folk of
+   several kinds, the odd child or dog in tow) walking between the houses.
    Purely cosmetic (no game state, no game RNG). Layers sit above the baked terrain and below houses, HUD and labels.
    Classic script (not a module): shares the global scope; loaded after village-art.js. */
 'use strict';
+/** Who walks the village lanes. sz: figure scale (1 = adult), sp: pace in cells/s, w: how often (weight), f: may bring a follower. */
+const VWALK_KINDS=[
+ {k:'traveller',sz:1,sp:.5,w:3,f:1},{k:'wife',sz:.94,sp:.44,w:3,f:1},{k:'child',sz:.66,sp:.62,w:2},
+ {k:'elder',sz:.9,sp:.3,w:2},{k:'monk',sz:1,sp:.36,w:1},{k:'woodman',sz:1.04,sp:.42,w:2,f:1},{k:'watch',sz:1.06,sp:.46,w:1}];
+const VWALK_CLOAKS=['#2b3a52','#3a2f3f','#33443a','#4a3b2e','#4b2e2e','#3d4450'];
+const VWK_INK='stroke="#05080e" stroke-width="1.4"';
+/** Shared parts of a villager (side view, faces right, feet at y 51 of a 34x54 box). */
+const vwkHead=(c,x=15,y=11)=>`<circle cx="${x}" cy="${y}" r="6.6" fill="${c}" ${VWK_INK}/>`
+ +`<ellipse cx="${x+2.5}" cy="${y+.5}" rx="3" ry="3.4" fill="#0c121c"/>`;
+const vwkFeet='<rect x="8" y="45" width="5" height="6" rx="1.5" fill="#05080e"/>'
+ +'<rect x="17" y="45" width="5" height="6" rx="1.5" fill="#05080e"/>';
+const vwkCloak=c=>`<path d="M15 15C8 17 5 30 4 46h22C25 30 22 17 15 15Z" fill="${c}" ${VWK_INK}/>`;
+const vwkLamp=(x,y)=>`<path d="M${x-7} ${y-7}l5 4" stroke="#05080e" stroke-width="1.6"/>`
+ +`<circle cx="${x}" cy="${y}" r="8" fill="rgba(255,190,100,.28)"/>`
+ +`<rect x="${x-2.6}" y="${y-3.4}" width="5.2" height="7" rx="1.4" fill="#ffb347" stroke="#05080e" stroke-width="1.1"/>`;
+/** The art of each kind; `c` is the cloak colour, `v` a small variant number. */
+const VWALK_ART={
+ traveller:(c,v)=>(v%3===1?'<rect x="1" y="20" width="9" height="13" rx="3" fill="#5b4a38" stroke="#05080e" stroke-width="1.2"/>':'')
+  +vwkCloak(c)+vwkHead(c)+(v%2===0?vwkLamp(28,35):''),
+ wife:(c,v)=>`<path d="M15 16C9 18 6 32 3 47h24C24 32 21 18 15 16Z" fill="${c}" ${VWK_INK}/>`
+  +`<path d="M8 20Q15 27 22 20L21 26Q15 31 9 26Z" fill="${['#8a6f55','#6f7f92','#8d5a4f'][v%3]}" stroke="#05080e" stroke-width="1.1"/>`
+  +vwkHead(['#a89a84','#7d6a73','#8f8270'][v%3])
+  +(v%2?vwkLamp(28,33):'<path d="M21 29q4-7 8 0" fill="none" stroke="#3b2a1a" stroke-width="1.4"/>'
+   +'<rect x="20" y="29" width="11" height="7" rx="2.2" fill="#7a5a36" stroke="#05080e" stroke-width="1.1"/>'),
+ child:(c,v)=>vwkCloak(c)+`<path d="M9 17h12l-1 3.4H10ZM10 18.5l-6 5 2.6 1.2Z" fill="${['#a8423a','#c08a32','#3f6f8a'][v%3]}"`
+  +' stroke="#05080e" stroke-width="1"/>'+vwkHead(c),
+ elder:c=>'<path d="M24 27L29 51" stroke="#3b2a1a" stroke-width="2.2" stroke-linecap="round"/>'
+  +`<path d="M18 17C10 18 6 31 5 46h20C24 33 23 22 18 17Z" fill="${c}" ${VWK_INK}/>`+vwkHead('#9a9aa0',19,14)
+  +'<path d="M21 26l4 2" stroke="#05080e" stroke-width="1.6"/>',
+ monk:(c,v)=>`<path d="M15 14C8 17 5 31 3 49h24C25 31 22 17 15 14Z" fill="#3e2f24" ${VWK_INK}/>`
+  +'<path d="M6 31h18" stroke="#b49a62" stroke-width="1.6"/><path d="M10 31l-2 9" stroke="#b49a62" stroke-width="1.2"/>'
+  +'<path d="M9 8L14.5 1.5L21 9Z" fill="#3e2f24" stroke="#05080e" stroke-width="1.2"/>'+vwkHead('#3e2f24')
+  +(v%2?'<circle cx="26" cy="28" r="6" fill="rgba(255,200,120,.3)"/>'
+   +'<rect x="25" y="25" width="2.4" height="6" fill="#efe2c4"/>'
+   +'<ellipse cx="26.2" cy="23.8" rx="1.1" ry="1.8" fill="#ffc25e"/>':''),
+ woodman:(c,v)=>vwkCloak(c)+vwkHead(c)+'<path d="M8.4 9.5Q15 2 21.6 9.5Z" fill="#6b5640" stroke="#05080e" stroke-width="1.1"/>'
+  +(v%2?'<g transform="rotate(-14 15 16)">'
+   +'<rect x="1" y="13" width="27" height="4.4" rx="2.2" fill="#6b4a2c" stroke="#05080e" stroke-width="1.1"/>'
+   +'<rect x="3" y="17" width="24" height="4.4" rx="2.2" fill="#7d5834" stroke="#05080e" stroke-width="1.1"/></g>'
+   :'<path d="M22 22L29 40" stroke="#3b2a1a" stroke-width="2"/>'
+   +'<path d="M27 37l5-1 0 6-4 0Z" fill="#9aa4b0" stroke="#05080e" stroke-width="1"/>'),
+ watch:c=>'<path d="M25 5V50" stroke="#3a2c1c" stroke-width="1.9"/>'
+  +'<path d="M25 0l2.6 6h-5.2Z" fill="#b9c3cf" stroke="#05080e" stroke-width="1"/>'
+  +vwkCloak(c)+'<path d="M9 22h12v9H9Z" fill="#59626e" stroke="#05080e" stroke-width="1.1"/>'+vwkHead(c)
+  +'<path d="M7.6 8.6h14.8l-2 -3.6h-10.8Z" fill="#1d2430" stroke="#05080e" stroke-width="1"/>',
+ dog:(c,v)=>{ const f=['#6b5640','#3a3530','#a39c90'][v%3];
+  return `<path d="M5 37q-4-6 0-9" fill="none" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/>`
+  +`<ellipse cx="15" cy="40" rx="11" ry="5.4" fill="${f}" ${VWK_INK}/><path d="M23 38l3-8h6l1 5-5 4Z" fill="${f}" ${VWK_INK}/>`
+  +'<path d="M26 31l1-3 2 3Z" fill="#05080e"/>'
+  +'<rect x="7" y="43" width="3" height="8" rx="1.2" fill="#05080e"/>'
+  +'<rect x="20" y="43" width="3" height="8" rx="1.2" fill="#05080e"/>'; }};
 /** Mist along the road and in the forest, haze at the far end of the world.
  *  Blob i depends only on i, so the world growing never moves them. */
 function villageMistHTML(geo){
@@ -16,17 +67,9 @@ function villageMistHTML(geo){
  const hz=geo.portrait?`left:0;width:100%;top:${(L-6)*cs}px;height:${6*cs}px`:`top:0;height:100%;left:${(L-6)*cs}px;width:${6*cs}px`;
  return out.join('')+`<i class="vhaze" style="${hz}"></i>`; }
 
-/** Little cloaked traveller (side view, faces right). `v` picks cloak colour, lantern and bundle. */
-function villageWalkerSVG(v){
- const cloak=['#2b3a52','#3a2f3f','#33443a','#4a3b2e'][v%4],lamp=v%2===0,pack=v%3===1;
- const ink='stroke="#05080e" stroke-width="1.4"';
- return `<svg viewBox="0 0 34 54" aria-hidden="true"><path d="M15 15C8 17 5 30 4 46h22C25 30 22 17 15 15Z" fill="${cloak}" ${ink}/>`
-  +`<circle cx="15" cy="11" r="6.6" fill="${cloak}" ${ink}/><ellipse cx="17.5" cy="11.5" rx="3" ry="3.4" fill="#0c121c"/>`
-  +(pack?'<rect x="1" y="20" width="9" height="13" rx="3" fill="#5b4a38" stroke="#05080e" stroke-width="1.2"/>':'')
-  +(lamp?'<path d="M21 28l5 4" stroke="#05080e" stroke-width="1.6"/><circle cx="28" cy="35" r="8" fill="rgba(255,190,100,.28)"/>'
-   +'<rect x="25.4" y="31.6" width="5.2" height="7" rx="1.4" fill="#ffb347" stroke="#05080e" stroke-width="1.1"/>':'')
-  +'<rect x="8" y="45" width="5" height="6" rx="1.5" fill="#05080e"/>'
-  +'<rect x="17" y="45" width="5" height="6" rx="1.5" fill="#05080e"/></svg>'; }
+/** One villager as SVG markup. Feet (not drawn for the dog, which has its own legs) under every kind. */
+function villageWalkerSVG(kind,c,v){
+ return `<svg viewBox="0 0 34 54" aria-hidden="true">${VWALK_ART[kind](c,v)}${kind==='dog'?'':vwkFeet}</svg>`; }
 
 /** Cumulative arc length along a polyline (cells). */
 function villageArc(pts){ const a=[0];
@@ -53,23 +96,34 @@ function villageWalkFrames(geo,pts,speed){
   if(Math.abs(x-lastX)>.12){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
  return {frames,dur:L/speed*1000,flips,face0:pts[1][0]>=pts[0][0]?1:-1}; }
 
-/** Send one villager from one house door to another along the footpaths. */
-function villageSpawnWalker(geo,gen){
- const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
- if(!w||UI.vBuild||_vWalkN>=2||!pts)return;
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,.5),v=FRI(0,5);
- w.insertAdjacentHTML('beforeend',`<i class="vwk"><i class="vwk-flip"><i class="vwk-fig">${villageWalkerSVG(v)}</i></i></i>`);
+/** Weighted pick of a walker kind (cosmetic RNG). */
+function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
+ for(const k of VWALK_KINDS){ if((r-=k.w)<0)return k; } return VWALK_KINDS[0]; }
+/** Put one figure on a route: `kind` art at scale `sz`, walking at `sp` cells/s, starting `delay` ms late. */
+function villageWalkOne(w,geo,pts,kind,sz,sp,delay,gen){
+ const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,sp),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)];
+ w.insertAdjacentHTML('beforeend',`<i class="vwk" style="--wk:${sz};--bob:${(.33/sp).toFixed(2)}s">`
+  +`<i class="vwk-flip"><i class="vwk-fig">${villageWalkerSVG(kind,c,FRI(0,5))}</i></i></i>`);
  const el=w.lastElementChild; _vWalkN++;
  const last=flips.length?flips[flips.length-1][1]:face0;
  el.firstElementChild.animate([{transform:`scaleX(${face0})`,offset:0},...flips.map(([o,f])=>({transform:`scaleX(${f})`,offset:o})),
-  {transform:`scaleX(${last})`,offset:1}],{duration:dur});
- el.animate(frames,{duration:dur,easing:'linear'}).onfinish=()=>{ el.remove(); if(gen===_vWalkGen)_vWalkN--; }; }
+  {transform:`scaleX(${last})`,offset:1}],{duration:dur,delay});
+ el.animate(frames,{duration:dur,delay,easing:'linear'}).onfinish=()=>{ el.remove(); if(gen===_vWalkGen)_vWalkN--; }; }
+/** Send one villager from one house door to another along the footpaths; now and then a child or a dog tags along behind. */
+function villageSpawnWalker(geo,gen){
+ const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
+ if(!w||UI.vBuild||_vWalkN>=VWALK_MAX||!pts)return;
+ const k=villagePickWalker(); villageWalkOne(w,geo,pts,k.k,k.sz,k.sp,0,gen);
+ if(k.f&&FR(0,1)<.3){ const dog=FR(0,1)<.5;
+  villageWalkOne(w,geo,pts,dog?'dog':'child',dog?.62:.66,k.sp,1.1/k.sp*1000*FR(.5,.8),gen); } }
 
+const VWALK_MAX=5;
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
-/** (Re)start the villager schedule for the village that was just drawn: the first one soon, then one every half minute or so. */
+/** (Re)start the villager schedule for the village that was just drawn: two set out soon, then one every 6-14 s (at most VWALK_MAX). */
 function villageWalkers(geo){
  clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0;
  if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen);
-  _vWalkT=setTimeout(tick,FR(22000,45000)); }; // check-ok: real-time ambience, not game flow
- _vWalkT=setTimeout(tick,FR(2000,4000)); } // check-ok: real-time ambience, not game flow
+  _vWalkT=setTimeout(tick,FR(6000,14000)); }; // check-ok: real-time ambience, not game flow
+ _vWalkT=setTimeout(()=>{ if(gen===_vWalkGen&&$('#vworld'))villageSpawnWalker(geo,gen);
+  _vWalkT=setTimeout(tick,FR(1500,3000)); },FR(600,1500)); } // check-ok: real-time ambience, not game flow
