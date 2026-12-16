@@ -125,8 +125,8 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vwins{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none;z-index:1}
 .vwins-loc{left:0;bottom:0;width:100%;height:100%;transform:none}
 .vwins i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;animation:vwin 4.4s ease-in-out infinite;
- background:radial-gradient(circle,rgba(255,226,160,.62),rgba(255,170,76,.26) 38%,rgba(255,150,60,0) 70%)}
-@keyframes vwin{0%,100%{opacity:.42}22%{opacity:.88}41%{opacity:.58}63%{opacity:1}82%{opacity:.5}}
+ background:radial-gradient(circle,rgba(255,228,165,.78),rgba(255,172,78,.34) 38%,rgba(255,150,60,0) 70%)}
+@keyframes vwin{0%,100%{opacity:.3}22%{opacity:.9}41%{opacity:.5}63%{opacity:1}82%{opacity:.38}}
 body.reduce-motion .vwins i{animation:none;opacity:.7}
 /* mist and haze: soft cold blobs drifting slowly along the world, thicker towards the far end; under houses, labels and HUD */
 .vmist{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;will-change:transform,opacity;

@@ -185,6 +185,6 @@ const VWIN={
 /** Candle-lit window glows laid over a house picture (positions in % of the picture, so they follow any size). */
 function villageWindowsHTML(id,loc){ const o=VWIN[id]; if(!o||!o.w)return '';
  const items=o.w.split(' ').filter(Boolean).map((t,i)=>{ const [x,y,r]=t.split(',').map(Number);
-  return `<i style="left:${x}%;top:${y}%;width:${(r*3.4).toFixed(1)}%;animation-duration:${(3.2+(i*.83)%3.4).toFixed(1)}s;"
+  return `<i style="left:${x}%;top:${y}%;width:max(${(r*4.2).toFixed(1)}%,9px);animation-duration:${(3.2+(i*.83)%3.4).toFixed(1)}s;"
    +"animation-delay:-${((i*1.37)%4).toFixed(1)}s"></i>`; }).join('');
  return `<span class="vwins${loc?' vwins-loc':''}" style="aspect-ratio:${o.ar}">${items}</span>`; }

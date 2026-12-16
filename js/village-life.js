@@ -27,9 +27,10 @@ function villageWalkerSVG(v){
   +'<rect x="8" y="45" width="5" height="6" rx="1.5" fill="#05080e"/>'
   +'<rect x="17" y="45" width="5" height="6" rx="1.5" fill="#05080e"/></svg>'; }
 
-/** Where a traveller walks: the road centre line from the gate to just before camp k (out and back, a little apart), in px. */
+/** Where a traveller walks: the road centre line from the gate to just before camp k (out and back, a little apart), in px.
+ *  k=0 (no camp reached yet): a short stroll out of the gate and back. */
 function villageWalkFrames(geo,k,speed,linger){
- const cs=geo.cs,u0=geo.portrait?VE+.85:VE+.55,u1=vCampU(k)-.8,n=Math.max(4,Math.round((u1-u0)/.3)),side=FR(-.1,.12);
+ const cs=geo.cs,u0=geo.portrait?VE+.85:VE+.55,u1=k>0?vCampU(k)-.8:u0+1.8,n=Math.max(4,Math.round((u1-u0)/.3)),side=FR(-.1,.12);
  const pt=(u,s)=>{ const [x,y]=vPt(geo,u,VMID+vRoadWave(u)+s); return `translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`; };
  const leg=(t0,t1,a,b,s)=>Array.from({length:n+1},(_,i)=>({transform:pt(a+(b-a)*i/n,s),offset:t0+(t1-t0)*i/n,opacity:1}));
  const tw=(u1-u0)/speed,dur=2*tw+linger,a=tw/dur,b=(tw+linger)/dur;
@@ -40,8 +41,8 @@ function villageWalkFrames(geo,k,speed,linger){
 /** Send one traveller out along the road to a reached camp and back. */
 function villageSpawnWalker(geo,gen){
  const w=$('#vworld'),top=Math.min(geo.best,geo.K);
- if(!w||UI.vBuild||_vWalkN>=2||top<1)return;
- const {frames,dur,turn}=villageWalkFrames(geo,FRI(1,top),.55,FR(3,6)),v=FRI(0,5);
+ if(!w||UI.vBuild||_vWalkN>=2)return;
+ const {frames,dur,turn}=villageWalkFrames(geo,top<1?0:FRI(1,top),.55,FR(3,6)),v=FRI(0,5);
  w.insertAdjacentHTML('beforeend',`<i class="vwk"><i class="vwk-flip"><i class="vwk-fig">${villageWalkerSVG(v)}</i></i></i>`);
  const el=w.lastElementChild; _vWalkN++;
  if(!geo.portrait)el.firstElementChild.animate([{transform:'scaleX(1)',offset:0},{transform:'scaleX(1)',offset:turn},
