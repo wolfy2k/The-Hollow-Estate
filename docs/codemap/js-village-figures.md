@@ -1,4 +1,4 @@
-# js/village-figures.js · 189 lines
-Side view, facing right, in a 34x54 box with the feet at y 51. Every figure is built from the same parts: legs that step
-Consts: VF_INK:8 VF_SKIN:9 VF_KIND:11 VHERO_ART:71 VHERO_SKIN:113
-Functions: vfInk:114 vfShade:116 vfLegs:119 vfCloak:125 vfArm:138 vfHood:144 vfHead:151 vfLamp:158 vfBreath:162 vfFig:164 vfSmallHead:169 villageFigureDefs:172 villageWalkerSVG:183 villageHeroSVG:186
+# js/village-figures.js · 275 lines
+3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
+Consts: VF_INK:7 VF_SKIN:8 VHERO_LIGHT:11 VHERO_SKIN:12 VF_KIND:15 VHERO_ART:105
+Functions: vfInk:9 vfBreath:10 vfShade:178 villageWalkerLight:181 villageHeroLight:186 vfLegs:188 vfBackArm:196 vfArm:201 vfCoat:209 vfHood:229 vfHead:240 vfLamp:248 vfFig:255 villageFigureDefs:260 villageWalkerSVG:269 villageHeroSVG:272

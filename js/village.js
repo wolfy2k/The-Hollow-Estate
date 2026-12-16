@@ -31,10 +31,11 @@ function villageGeo(){
 /** Chimney spots (% across the house) that breathe a little smoke. */
 const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:50,shop:40};
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id);
- const smoke=VSMOKE[id]?`<i class="vsmoke" style="left:${VSMOKE[id]}%"></i>`:'';
+ const sm=VSMOKE[id]?`<i class="vsmoke" style="left:${VSMOKE[id]}%"></i><i class="vsmoke vs2" style="left:${VSMOKE[id]}%"></i>`:'';
+ const fg=id==='smith'?'<i class="vforge"></i>':'';
  return `<button class="vh${UI.vSel===id?' sel':''}" data-act="villageHouse" data-a1="${id}" data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]}" aria-label="${b.n}${sub?', '+sub:''}">
-  <img src="assets/${b.img}.webp" alt="" draggable="false">${villageWindowsHTML(id)}${smoke}${villageHouseFolkHTML(id)}
+  <img src="assets/${b.img}.webp" alt="" draggable="false">${villageWindowsHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}
   <span class="vl">${b.n}${sub?`<small>${sub}</small>`:''}</span></button>`; }
 function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait;
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="Road Gate, embark"
@@ -86,7 +87,7 @@ function renderVillage(){
   ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageHudHTML()}`;
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }

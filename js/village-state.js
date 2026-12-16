@@ -19,16 +19,18 @@ const VBUILD=[
  {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard'}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor'};
+/** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
+const VDOOR_X={abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4, locSide:3.1,
  campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
- laneHW:.235, spurHW:.24, roadHW:.34,
- snowBase:'#9eb0c3', roadBed:'#687688', roadInner:'#5c697a', cobbles:['#8696a8','#748497','#98a8b9'],
- houseGlow:['255,176,78',.24,1.65], lampGlow:['255,182,84',.28,1.35], gateGlow:['255,182,92',.25,2.45],
- forestStep:.58, maxLamps:7, maxFences:10, maxProps:6,
+ laneHW:.245, spurHW:.245, roadHW:.345,
+ snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
+ houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
+ forestStep:.56, maxLamps:7, maxFences:3, maxProps:8,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
- dusk:{edge:.34, edgePx:150, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
+ dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
 const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],

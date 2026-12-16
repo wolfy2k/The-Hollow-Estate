@@ -1,4 +1,4 @@
-# js/village-life.js · 88 lines
-several kinds, the odd child or dog in tow) walking between the houses.
-Consts: VWALK_KINDS:7 VWALK_CLOAKS:10 VWALK_MAX:78
-Functions: villageMistHTML:13 villageArc:26 villageLaneRoute:31 villageWalkFrames:40 villagePickWalker:51 villageWalkOne:55 villageSpawnWalker:69 villageWalkers:81
+# js/village-life.js · 108 lines
+child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+Consts: VWALK_KINDS:7 VWALK_CLOAKS:10 VWALK_MAX:98
+Functions: villageMistHTML:14 villageSnowHTML:26 villageArc:35 villageLaneRoute:40 villageWalkFrames:54 villagePickWalker:66 villageWalkOne:70 villageSpawnWalker:87 villageWalkers:101
