@@ -26,7 +26,8 @@ const VSTYLE={
  laneHW:.235, spurHW:.24, roadHW:.34,
  snowBase:'#9eb0c3', roadBed:'#687688', roadInner:'#5c697a', cobbles:['#8696a8','#748497','#98a8b9'],
  houseGlow:['255,176,78',.24,1.65], lampGlow:['255,182,84',.28,1.35], gateGlow:['255,182,92',.25,2.45],
- forestStep:.58, maxLamps:7, maxFences:10, maxProps:6
+ forestStep:.58, maxLamps:7, maxFences:10, maxProps:6,
+ dusk:{edge:.34, edgePx:150, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
 const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],

@@ -230,6 +230,18 @@ function vPaintForestMask(c,geo){
   d[k+3]=Math.round(246*Math.pow(sh,1.2)); }
  mg.putImageData(id,0,0);
  c.drawImage(mc,0,0,geo.WC,geo.HC); }
+/** Dusk baked into the terrain (under houses and HUD): dark world edges across the scroll axis and the start edge,
+ *  plus a slow fall of light along the road away from the village. Colours match the road-end fade. */
+function vPaintDusk(c,geo){
+ const D=VSTYLE.dusk,b=D.edgePx/geo.cs,W=geo.WC,H=geo.HC,col=a=>`rgba(6,10,17,${a})`;
+ const band=(x0,y0,x1,y1)=>{ const g=c.createLinearGradient(x0,y0,x1,y1);
+  g.addColorStop(0,col(D.edge)); g.addColorStop(.45,col(D.edge*.35)); g.addColorStop(1,col(0)); return g; };
+ const sides=geo.portrait?[[0,0,b,0],[W,0,W-b,0],[0,0,0,b]]:[[0,0,0,b],[0,H,0,H-b],[0,0,b,0]];
+ for(const s of sides){ c.fillStyle=band(s[0],s[1],s[2],s[3]); c.fillRect(0,0,W,H); }
+ const r0=VGRID*.55,L=geo.portrait?H:W,g=geo.portrait?c.createLinearGradient(0,VMID,0,L):c.createLinearGradient(VMID,0,L,0);
+ const f=Math.min(1,D.farCells/Math.max(1,L-VMID-r0)),o=r0/Math.max(1,L-VMID);
+ g.addColorStop(0,col(0)); g.addColorStop(Math.min(.99,o),col(0)); g.addColorStop(Math.min(1,o+f*(1-o)),col(D.far));
+ g.addColorStop(1,col(D.far)); c.fillStyle=g; c.fillRect(0,0,W,H); }
 /** Everything painted once: watercolor snow, carved cobble roads, smooth forest shadow, warm light, Y-sorted forest & props. */
 function villageDrawTerrain(cv,geo,V){
  const sc=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(2.4e7/(geo.W*geo.H)));
@@ -248,5 +260,6 @@ function villageDrawTerrain(cv,geo,V){
  [...trees,...vRoadSideItems(geo),...items].sort((a,b)=>a.sortY-b.sortY).forEach(d=>{
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')vLamp(c,d.x,d.y);
   else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else vProp(c,d.x,d.y,d.s,d.k); });
+ vPaintDusk(c,geo);
  const fg=geo.portrait?c.createLinearGradient(0,geo.HC-4.2,0,geo.HC):c.createLinearGradient(geo.WC-4.2,0,geo.WC,0);
  fg.addColorStop(0,'rgba(6,10,17,0)'); fg.addColorStop(1,'rgba(6,10,17,.96)'); c.fillStyle=fg; c.fillRect(0,0,geo.WC,geo.HC); }

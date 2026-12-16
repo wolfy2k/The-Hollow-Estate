@@ -58,6 +58,8 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 - **Decoration** (lamps, horizontal fences, small spruces, snow mounds) is **deterministic**: seeded by `villageSig()` (layout +
   richness), never placed on a house or a path, and recomputed when a house moves. **Richness** = houses standing + all upgrade levels,
   so a bigger, better village is livelier (more lamps, fences, trees).
+- **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
+  edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
 - Not done yet: seasons / melting snow by week (planned as a later layer).
 

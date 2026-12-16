@@ -1,4 +1,4 @@
-# js/village-state.js · 75 lines
+# js/village-state.js · 76 lines
 Map village (alternative to the classic hub, Settings → Village): which house stands where on the build grid,
 Consts: VGRID:8 VMARGIN:8 VSIDE:9 VMID:9 VE:9 VBUILD:11 VLOC_ART:21 VSTYLE:23
-Functions: VDEFAULT:32 villageOn:37 vBuildOf:38 vFits:40 villageData:45 villageHouses:51 villagePlans:53 villagePlace:54 villageDemolish:56 vFirstSpot:58 villageRichness:63 villageSig:65 villageSub:68
+Functions: VDEFAULT:33 villageOn:38 vBuildOf:39 vFits:41 villageData:46 villageHouses:52 villagePlans:54 villagePlace:55 villageDemolish:57 vFirstSpot:59 villageRichness:64 villageSig:66 villageSub:69
