@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/village-state.js
-   Map village (alternative to the classic hub, Settings → Village): which house stands where on the build grid,
+   Map village (the village screen): which house stands where on the build grid,
    plans, build/demolish rules, subtitles on the houses. Pure state, no DOM.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -36,7 +36,6 @@ const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],taver
  for(const k in b)b[k]=[b[k][0]+o,b[k][1]+o];
  return b; })();
 /** Is the map village the chosen one (Settings)? */
-function villageOn(){ return settings().village!=='classic'; }
 function vBuildOf(id){ return VBUILD.find(b=>b.id===id)||null; }
 /** Free to place at (x,y) (2x2, inside the grid, not touching another house; `skip` = the house being moved)? */
 function vFits(houses,x,y,skip){

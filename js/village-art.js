@@ -8,7 +8,7 @@
 let _vTrees=null;
 const _vSnow=new Image();
 _vSnow.onload=()=>{ if(typeof _vTer!=='undefined')_vTer=null;
- if(typeof UI!=='undefined'&&UI.screen==='hub'&&villageOn()&&$('#vworld'))renderVillage(); };
+ if(typeof UI!=='undefined'&&UI.screen==='hub'&&$('#vworld'))renderVillage(); };
 _vSnow.src='assets/v-snow.webp';
 function vSnowReady(){ return _vSnow.complete&&_vSnow.naturalWidth>0?_vSnow:null; }
 function villageGateArt(portrait){

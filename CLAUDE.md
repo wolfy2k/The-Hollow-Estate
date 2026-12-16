@@ -57,7 +57,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Change, then fight via a fixture.
 - **Edit map village** (`js/village-*.js`, `css/village.css`): read `docs/VILLAGE.md` first; palette, road/lane widths, clearings, glows and density budgets live in `VSTYLE` / `VGRID` (`js/village-state.js` — check with `npm run where -- -b VSTYLE`). Verify layout/overlap invariants with `npm run smoke -- village` (0 image tokens), visuals with `npm run shot -- village` (`.tmp/shot-village.webp`), and sprite cutouts with `npm run shot -- sprites` (or `python tools/cutout.py --sheet`).
 - **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`.
-- **Add a hub tab**: tabs array in `renderHub` (`hub.js`) + a `hubX()` renderer + smoke list in `dev/dev-smoke.js`.
+- **Add a village page**: a house in `VBUILD` (`js/village-state.js`) + its page in `villagePage` (`js/village.js`), or a corner HUD button; smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
 - **Add a fixture/smoke step**: `dev/dev-fixtures.js` / `dev/dev-smoke.js`.
 

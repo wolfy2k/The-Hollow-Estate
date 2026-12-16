@@ -27,9 +27,9 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
-['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp','assets/village.webp','assets/village-scene.webp',
+['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp',
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
- 'assets/place-smith.webp','assets/place-guild.webp','assets/place-shop.webp','assets/place-graveyard.webp','assets/place-gate.webp',
+ 'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
  ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
  .forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
  if(im.decode)im.decode().catch(()=>{});});

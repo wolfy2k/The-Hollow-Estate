@@ -1,8 +1,7 @@
 # Map village
 
-The map village is the default village screen. It replaces the classic hub (a painted scene with place buttons and tabs) with one
-continuous world: the village, the Road Gate and the Ještěd Road. The classic hub still exists and can be chosen in
-**Settings → Village → Classic | Map** (`settings().village`, anything but `'classic'` means map; see `villageOn()`).
+The map village is THE village screen (the old classic hub, a painted scene with place buttons and tabs, was removed). It is one
+continuous world: the village, the Road Gate and the Ještěd Road. `render()` draws it for `UI.screen==='hub'`.
 `renderHub()` hands over to `renderVillage()` when the map is on. Nothing else in the game changed: roster, upgrades, relief,
 graveyard, stagecoach and embark are reused.
 
@@ -82,17 +81,17 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 | `css/village.css` | all map styling (loads after `expedition.css`) |
 | `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) and `v-manor` |
 
-Changes to existing files: `hub.js` (`renderHub` hand-over, `hubTab` routing, `hubNarratorLine`), `hub-town.js` (`upgradeCard` split out of
-`hubUpgrades`), `ui-modal.js` (Settings row), `index.html` (scripts, css), `dev/types.d.ts`, `dev/dev-smoke.js`.
+Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
+`hub-town.js` (`upgradeCard`, `hubRelief`, `hubGraveyard`), `hub-roster.js` (`hubRoster`, `hubCoach`, hero page).
 
 ## State and saving
 
 - `G.village = { houses: { id: [x, y] } }` is the only saved village data (top-left cell of each standing house). A save without it gets
   `VDEFAULT` (all eight houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
 - UI-only (not saved): `UI.vBuild`, `UI.vSel`, `UI.vPlace`, `UI.vScroll`. Declared in `dev/types.d.ts`.
-- The village choice and the first-visit tip live in the settings (`localStorage` `hollow-estate-settings`).
+- The first-visit tip lives in the settings (`localStorage` `hollow-estate-settings`).
 
-## How the old hub maps onto houses
+## Which house opens which page
 
 | House | Page in the modal |
 |---|---|
@@ -103,7 +102,7 @@ Changes to existing files: `hub.js` (`renderHub` hand-over, `hubTab` routing, `h
 | Supplies | button to the provisions step of embark |
 | Graveyard | the fallen (`hubGraveyard`) |
 
-Classic `hubTab()` calls (for instance the Journal checklist) are routed to the owning house by `villageTab`; if that house is
+`hubTab(t, place)` calls (old tab names, for instance from the Journal checklist or Recruit) are routed to the owning house by `villageTab`; if that house is
 demolished a toast says to rebuild it. An open village page is redrawn after every action (`villageRefreshModal`) and closed when the
 player leaves for embark.
 

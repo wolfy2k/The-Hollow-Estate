@@ -75,7 +75,7 @@ function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y],i)=>`<i 
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
 function renderVillage(){
  if(G.roster.length+G.coach.length<4){ refreshCoach(); save(); } startAmbient();
- document.body.classList.remove('bg-hub'); document.body.classList.add('bg-village');
+ document.body.classList.add('bg-village');
  const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight,p0=bw<bh*.95;
  const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';
  $('#app').innerHTML=`<div class="village${p0?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
@@ -104,7 +104,7 @@ function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; 
  if(k==='journal')villageJournal(true); else if(k==='roster')villageRoster(true);
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
 function villageNotBuilt(id){ const b=vBuildOf(id); toast(`The ${b?b.n:'house'} is not built. Open Build and raise it from its plan.`); }
-/** Classic hub tab (checklist buttons, other screens) mapped onto the house that owns that page. */
+/** A village page by its old tab name (checklist buttons, Recruit) mapped onto the house that owns that page. */
 function villageTab(t,place){ SFX.click();
  const id={coach:'coach',graveyard:'graveyard',relief:{Abbey:'abbey',Sanitarium:'sanitarium'}[place]||'tavern',
   upgrades:{'Guild Hall':'guild',Tavern:'tavern',Abbey:'abbey','Stagecoach Network':'coach'}[place]||'smith'}[t];
@@ -123,7 +123,9 @@ function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[i
 function villageRoster(again){ if(!again)SFX.click(); modal(`<div class="vmodal" data-vh="roster"><h2>Roster</h2>${hubRoster()}</div>`); }
 function villageJournal(again){ if(!again)SFX.click();
  const won=G.campaignWon?`<div class="panel" style="margin:10px 0;text-align:center">
-  <h3 style="color:var(--gold2)">The Steward Is Dismissed</h3>${campaignRecapHTML()}
+  <img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, quiet at last">
+  <h3 style="color:var(--gold2)">The Steward Is Dismissed</h3><p class="narrator" style="margin:8px 0">“The village, for the first time
+  in thirty winters, sleeps with both eyes shut.”</p>${campaignRecapHTML()}
   <div class="row" style="justify-content:center;margin-top:12px">
    <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button></div></div>`:'';
  modal(`<div class="vmodal" data-vh="journal"><h2>Journal</h2>
@@ -152,6 +154,6 @@ document.addEventListener('pointermove',e=>{ if(!_vPan)return; const dx=e.client
  if(_vPan.on){ if(_vPan.port)_vPan.m.scrollTop=_vPan.t-dy; else _vPan.m.scrollLeft=_vPan.l-dx; } });
 document.addEventListener('pointerup',()=>{ if(_vPan){ _vPan.m.classList.remove('panning'); _vPan=null; } });
 document.addEventListener('click',e=>{ if(_vSwallow){ _vSwallow=false; e.stopPropagation(); e.preventDefault(); } },true);
-window.addEventListener('resize',()=>{ if(UI.screen!=='hub'||!villageOn()||!$('#vmap'))return; cancelAnimationFrame(_vRz);
+window.addEventListener('resize',()=>{ if(UI.screen!=='hub'||!$('#vmap'))return; cancelAnimationFrame(_vRz);
  _vRz=requestAnimationFrame(renderVillage); });
 registerFns({villageHouse,villageCamp,villageLoc,villageRumour,villageRoster,villageJournal,villageJump});

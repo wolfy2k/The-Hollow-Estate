@@ -94,12 +94,10 @@ body.reduce-motion .smoke{display:none}
    under the snow (z 0 < snow z 1 < .screen z 2). A pseudo-element with
    position:fixed, not background-attachment:fixed (broken on iOS).
    Graded like the canvas bgBackdrop: dark gradient, blur, desaturate. */
-body.bg-hub::before,body.bg-embark::before{content:'';position:fixed;inset:-14px;z-index:0;pointer-events:none;
- background:linear-gradient(180deg,rgba(5,7,10,.5),rgba(5,7,10,.72) 40%,rgba(5,7,10,.9)),url(../assets/village.webp) center 30%/cover no-repeat;
- filter:blur(3px) saturate(.62) brightness(.82)}
-body.bg-embark::before{background:linear-gradient(180deg,rgba(5,7,10,.55),rgba(5,7,10,.75) 40%,rgba(5,7,10,.9)),url(../assets/hall.webp) center/cover no-repeat}
-body.bg-hub #snow,body.bg-embark #snow{z-index:1}
-body.bg-hub .screen,body.bg-embark .screen{position:relative;z-index:2}
+body.bg-embark::before{content:'';position:fixed;inset:-14px;z-index:0;pointer-events:none;
+ filter:blur(3px) saturate(.62) brightness(.82);background:linear-gradient(180deg,rgba(5,7,10,.55),rgba(5,7,10,.75) 40%,rgba(5,7,10,.9)),url(../assets/hall.webp) center/cover no-repeat}
+body.bg-embark #snow{z-index:1}
+body.bg-embark .screen{position:relative;z-index:2}
 /* edge darkening: the title painting only (first child, so the buttons and the box sit above it, never darkened) */
 .title-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .title-screen{
@@ -141,26 +139,10 @@ button[data-act]:disabled{cursor:not-allowed}
 .content{flex:1;padding:18px var(--cpad) 44px;max-width:1240px;width:100%;margin:0 auto}
 .panel{background:var(--panel-bg);border:1px solid var(--line);border-radius:6px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(232,207,148,.06)}
 .panel h3{color:var(--gold2);margin-bottom:10px;font-size:var(--fs-h3)}
-/* Tabs are a ledger strip: Cinzel labels on a hairline, the active tab
-   carries a 2px gold underline (no ◆ — that glyph means crests). */
 .content{--cpad:16px}
-body.bg-hub .topbar{position:static}
-.tabs{display:flex;gap:2px 4px;flex-wrap:wrap;margin:14px calc(-1*var(--cpad)) 14px;padding:4px var(--cpad) 0;border-bottom:1px solid var(--line-strong);
- position:sticky;top:0;z-index:35;background:linear-gradient(180deg,rgba(5,7,10,.96),rgba(5,7,10,.9));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-@media(max-width:820px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;white-space:nowrap}
- /* an edge with more tabs behind it fades out (classes set by renderHub on scroll) */
- .tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
- .tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
- .tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}}
-.tabs button{background:none;border:none;border-radius:0;padding:10px 14px 9px;color:var(--dim);box-shadow:inset 0 -2px 0 transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:6px}
-.tabs button:hover:not(:disabled){background:rgba(201,164,92,.07);color:var(--parch);box-shadow:inset 0 -2px 0 var(--line-strong)}
-.tabs button.sel,.tabs button.sel:hover:not(:disabled){background:linear-gradient(0deg,rgba(201,164,92,.14),transparent 70%);color:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
 .tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
  font-family:'Crimson Pro',Georgia,serif;font-size:calc(11.5px*var(--ts,1));font-weight:700;line-height:1;letter-spacing:0;
  background:rgba(201,164,92,.22);color:#ffe9b8;border:1px solid rgba(201,164,92,.55)}
-.tab-badge.warn{background:rgba(164,35,42,.82);color:#fff;border-color:#ff8a7a}
-.tab-badge.muted{background:rgba(120,132,152,.18);color:var(--dim);border-color:rgba(120,132,152,.35)}
 .grid{display:grid;gap:14px}
 .roster-grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
 .hero-card{display:flex;gap:12px;align-items:flex-start;cursor:pointer;position:relative}
@@ -186,7 +168,7 @@ body.bg-hub .topbar{position:static}
 .small{font-size:var(--fs-meta);color:var(--dim)}
 .content button,.modal button{font-size:var(--fs-meta)}
 .content button.big{font-size:calc(16px*var(--ts,1))}
-body.reduce-motion .title-screen,body.reduce-motion .place-spot .pl-sub,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
+body.reduce-motion .title-screen,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
 body.reduce-motion #narrator,body.reduce-motion #midstrip,body.reduce-motion #skill-bar{transition:none}
 .obj-prog{height:5px;background:rgba(0,0,0,.7);border:1px solid rgba(201,164,92,.5);border-radius:3px;overflow:hidden;margin-top:3px;max-width:230px}
 .obj-prog i{display:block;height:100%;background:linear-gradient(90deg,#b3541e,#ffd76a);transition:width .5s}
@@ -197,52 +179,11 @@ body.reduce-motion #narrator,body.reduce-motion #midstrip,body.reduce-motion #sk
 body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{color:#ff8a7a}.tealc{color:#7fd4c9}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
-/* ===== Village Hub & Places ===== */
-.hub-head{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
-.hub-head h2{font-size:var(--fs-display);color:#f6ead0;text-shadow:0 3px 14px #000}
-/* nowrap only where it fits: on phones the title must wrap */
-@media(min-width:1000px){.hub-head h2{white-space:nowrap}}
-.hub-scene{border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--gold);aspect-ratio:3/1;background:#0a1420 url(../assets/village-scene.webp) center/cover no-repeat;box-shadow:0 14px 40px rgba(0,0,0,.6)}
-.hub-scene .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,13,.18),transparent 40%,transparent 78%,rgba(5,8,13,.45));pointer-events:none}
-.place-layer{position:absolute;inset:0}
-.place-spot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:3px;min-height:0;letter-spacing:0}
-.place-spot .pl-pin{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
- background:rgba(5,8,13,.88);border:1.5px solid rgba(232,207,148,.82);box-shadow:0 3px 12px rgba(0,0,0,.85);transition:transform .16s,box-shadow .16s,border-color .16s}
-.place-spot.has-sub .pl-pin{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.24),0 3px 12px rgba(0,0,0,.85)}
-.place-spot img{width:30px;height:30px;object-fit:cover;border-radius:50%;display:block}
-.place-spot .pl-label{font-family:Cinzel,serif;font-size:calc(11px*var(--ts,1));font-weight:700;color:#f6ead0;background:rgba(5,8,13,.82);border:1px solid rgba(201,164,92,.48);border-radius:10px;padding:1px 8px;white-space:nowrap;text-shadow:0 1px 4px #000}
-.place-spot .pl-sub{font-size:calc(11px*var(--ts,1));color:#ffe9b8;background:rgba(118,32,38,.9);border:1px solid rgba(255,150,130,.35);border-radius:8px;padding:0 6px;white-space:nowrap}
-.place-spot:hover,.place-spot:focus-visible{background:none;box-shadow:none;z-index:4}
-.place-spot:hover .pl-pin,.place-spot:focus-visible .pl-pin{transform:scale(1.22);border-color:#fff;box-shadow:0 0 0 3px rgba(255,215,106,.85),0 0 22px rgba(255,190,80,.9)}
-.place-spot:hover .pl-label,.place-spot:focus-visible .pl-label{background:rgba(74,58,30,.96);color:#fff;border-color:#ffd76a}
-.place-spot.active .pl-pin{box-shadow:0 0 0 3px var(--amber),0 0 18px rgba(232,163,61,.8)}
-.hub-scene{box-shadow:0 14px 40px rgba(0,0,0,.6),inset 0 0 90px rgba(10,20,40,.55)}
-.hub-scene:after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
- background:radial-gradient(circle at 22% 68%,rgba(255,190,90,.20),transparent 12%),
- radial-gradient(circle at 52% 72%,rgba(255,170,70,.16),transparent 14%),
- radial-gradient(circle at 82% 62%,rgba(255,200,110,.14),transparent 11%);
- animation:windowFlicker 3.8s ease-in-out infinite}
-@keyframes windowFlicker{0%,100%{opacity:.72}34%{opacity:1}57%{opacity:.82}76%{opacity:.95}}
-body.reduce-motion .hub-scene:after{animation:none}
-.place-spot .pl-sub{animation:subPulse 2.2s ease-in-out infinite}
-@keyframes subPulse{50%{filter:brightness(1.35)}}
-/* compact village strip on the non-village tabs: ~140px, panned to the active place, label only */
-.hub-strip{position:relative;height:140px;border-radius:10px;overflow:hidden;border:1px solid var(--gold);background:#0a1420 url(../assets/village-scene.webp) no-repeat;background-size:120% auto;box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 70px rgba(10,20,40,.5)}
-.hub-strip .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,13,.1),transparent 45%,rgba(5,8,13,.62));pointer-events:none}
-.hub-strip .pl-label{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-family:Cinzel,serif;font-size:var(--fs-meta);font-weight:700;color:#f6ead0;background:rgba(5,8,13,.78);border:1px solid rgba(201,164,92,.55);border-radius:11px;padding:2px 14px;white-space:nowrap;text-shadow:0 1px 4px #000}
-.hub-compact .hub-head .narrator{display:none}
-.hub-compact .hub-head{margin-bottom:10px;align-items:center}
+/* ===== Place Banners ===== */
 .place-banner{width:100%;height:128px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;margin-bottom:10px}
 .place-head{display:flex;gap:14px;align-items:center}
 .place-head img{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--gold);flex:none}
 @media(max-width:820px){
- .hub-strip{height:120px;background-size:auto 210%}
- .hub-scene{aspect-ratio:auto;background-size:100% auto;background-position:top center}
- .place-layer{position:relative;padding-top:34%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:linear-gradient(180deg,transparent 0,rgba(7,8,10,.88) 30%,#08090b 55%);padding-left:8px;padding-right:8px;padding-bottom:10px}
- .place-spot{position:static;transform:none;padding:8px 2px;border:1px solid rgba(201,164,92,.35);border-radius:9px;background:rgba(16,14,12,.72);min-height:96px;justify-content:center}
- .place-spot .pl-pin{width:50px;height:50px}
- .place-spot img{width:44px;height:44px}
- .place-spot .pl-label{font-size:calc(11.5px*var(--ts,1));padding:2px 7px}
  .place-head img{width:68px;height:68px}
 }
 /* ===== Modals & Map Nodes ===== */
@@ -342,7 +283,6 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .dest-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 .dest-tag{position:absolute;top:10px;right:10px;padding:1px 7px;border-radius:3px;font-size:calc(11px*var(--ts,1));letter-spacing:.12em;font-weight:700;
  color:#f6e6c4;background:rgba(10,12,18,.72);border:1px solid var(--line-strong)}
-.dest-go{align-self:flex-end;margin-top:4px;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:var(--gold2)}
 .dest-card.dest-road{border-color:rgba(127,212,201,.42);
  background:linear-gradient(180deg,rgba(6,10,16,0) 38%,rgba(6,10,16,.78) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='none'%3E%3Cg fill='%23060d14'%3E%3Cpath d='M18 96 L32 160 L4 160Z'/%3E%3Cpath d='M40 112 L51 160 L29 160Z'/%3E%3Cpath d='M330 102 L343 160 L317 160Z'/%3E%3Cpath d='M352 88 L367 160 L337 160Z'/%3E%3Cpath d='M378 110 L389 160 L367 160Z'/%3E%3Cpath d='M300 120 L309 160 L291 160Z'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 100% no-repeat,
@@ -388,7 +328,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .kit-row:not(.on)>.small{opacity:.72}
 @media(max-width:560px){.kit-row{flex-wrap:wrap}}
 
-/* ===== Short Landscape & Portrait Hub Overrides ===== */
+/* ===== Short Landscape & Portrait Overrides ===== */
 @media (max-height:540px) and (orientation:landscape){
  .title-screen{justify-content:center;padding:10px 16px}
  .game-title{font-size:clamp(30px,7.5vh,46px)}
@@ -398,22 +338,12 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  .title-screen .small{margin-top:8px!important}
  .topbar{padding:5px 12px;gap:8px}
  .content{--cpad:14px;padding:10px var(--cpad) 26px}
- .hub-head{margin-bottom:8px;align-items:center}
- .hub-head h2{font-size:calc(22px*var(--ts,1))}
- .hub-head .narrator{font-size:calc(15px*var(--ts,1))}
- .hub-scene{aspect-ratio:auto;height:min(44dvh,300px)}
- .place-spot img{width:38px;height:38px}
- .place-spot .pl-label{font-size:calc(11px*var(--ts,1));padding:1px 8px}
- .place-spot .pl-sub{font-size:calc(11px*var(--ts,1))}
- .tabs{margin:9px calc(-1*var(--cpad))}
- .tabs button{min-height:34px;padding:6px 12px;font-size:calc(12.5px*var(--ts,1))}
  .panel{padding:12px}
  .place-banner{height:84px}
  .modal{max-height:96dvh}
 }
 @media (orientation:portrait){
  .title-quote{font-size:calc(17px*var(--ts,1))}
- .hub-head h2{font-size:calc(26px*var(--ts,1))}
 }
 
 /* ===== Checklist, Toast, Spend Feedback & Mobile Topbar ===== */

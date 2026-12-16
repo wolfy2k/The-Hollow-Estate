@@ -5,12 +5,13 @@
   const { sleep, waitFor, pageErrors, toHub, toCombat, toExterior } = DEV;
 
   async function smokeLocationsAndQuests(step, embarkOffer) {
-    await step('locations: new game hides the manor in embark; village shows a rumour', async () => {
+    await step('locations: new game hides the manor in embark and on the map; embark shows a rumour', async () => {
       await toHub({}); if (G.locations.manor !== 'hidden') return 'manor not hidden: ' + JSON.stringify(G.locations);
-      if (!/Rumours of a manor/.test($('#app').innerHTML) || !$('.dest-unknown')) return 'no rumour card on the estate tab';
-      const road = $('[data-act="embarkTo"][data-a1="road"]');
-      if (!road || $('[data-act="embarkTo"][data-a1="manor"]')) return 'village destinations wrong';
-      road.click(); await sleep(40); if (UI.screen !== 'embark') return 'village road card did not open embark';
+      if ($('.vloc')) return 'a location shows on the map before it is in reach';
+      const gate = $('.vgate'); if (!gate) return 'no Road Gate'; gate.click(); await sleep(40);
+      if (UI.screen !== 'embark') return 'Road Gate did not open embark';
+      if (!/Rumours of a manor/.test($('#app').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
+      if ($('[data-act="pickDest"][data-a1="manor"]')) return 'manor offered before discovery';
       const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids;
     });
@@ -28,10 +29,10 @@
         || 'embark lists ' + ids + ' / ' + G.quests.revealed;
     });
     await step('quests: discovery posts exactly 2; the board marks them NEW until embark is viewed', async () => {
-      await toHub({ manor: 1 }); hubTab('estate'); const h = () => $('#app').innerHTML;
+      await toHub({ manor: 1 }); villageJournal(true); const h = () => $('#modal-root').innerHTML;
       if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
       if ((h().match(/nb-new/g) || []).length < 2 || !/More notices will be pinned/.test(h())) return 'board lacks NEW markers / teaser';
-      gotoEmbark(); await sleep(40); hubTab('estate'); if (/class="nb-new"/.test(h())) return 'NEW not cleared after viewing embark';
+      gotoEmbark(); await sleep(40); UI.screen = 'hub'; render(); villageJournal(true); if (/class="nb-new"/.test(h())) return 'NEW not cleared after viewing embark';
       return unseenQuests().length === 0 || 'unseen left';
     });
     await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 manor missions', async () => {

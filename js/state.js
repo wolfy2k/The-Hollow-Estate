@@ -8,7 +8,7 @@ const SAVE_KEY='hollow-estate-jested-v1';
 /** @type {Game} */ let G=null;
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */
-let UI={screen:'title',hubTab:'estate',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0}};
+let UI={screen:'title',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0}};
 function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
  let first=female?pick(NAMES_F):pick(NAMES_M);

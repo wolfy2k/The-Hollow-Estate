@@ -135,6 +135,6 @@ function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, 
  G=null; EXP=null; closeModal(); newGame(); }); }
 function returnToVillage(){ EXP=null; const s=scene();
  s.errand=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; s.corridorA=0;s.bgDip=0;
- stopWind(); setDroneIntensity(false); save(); UI.screen='hub'; UI.hubTab='estate'; render(); window.scrollTo(0,0); }
+ stopWind(); setDroneIntensity(false); save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({confirmNewCampaign, finishExpedition, returnToVillage});
