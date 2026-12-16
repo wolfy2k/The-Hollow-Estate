@@ -100,7 +100,8 @@ body.bg-hub::before,body.bg-embark::before{content:'';position:fixed;inset:-14px
 body.bg-embark::before{background:linear-gradient(180deg,rgba(5,7,10,.55),rgba(5,7,10,.75) 40%,rgba(5,7,10,.9)),url(../assets/hall.webp) center/cover no-repeat}
 body.bg-hub #snow,body.bg-embark #snow{z-index:1}
 body.bg-hub .screen,body.bg-embark .screen{position:relative;z-index:2}
-.vignette{position:fixed;inset:0;pointer-events:none;z-index:29;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
+/* edge darkening: the title painting only (first child, so the buttons and the box sit above it, never darkened) */
+.title-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .title-screen{
  overflow:hidden;min-height:100dvh;background:url(../assets/title.webp) center/cover no-repeat;
  animation:titleDrift 26s ease-in-out infinite alternate;

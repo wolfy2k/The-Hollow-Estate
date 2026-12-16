@@ -17,7 +17,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (104) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (172) Modals, settings, tutorial guide card, help.
-- js/hub.js (159) Title screen and village hub (roster, buildings, relief, upgrades, ending).
+- js/hub.js (160) Title screen and village hub (roster, buildings, relief, upgrades, ending).
 - js/hub-roster.js (98) Village roster and stagecoach tabs, hero detail and upgrades of a hero.
 - js/hub-town.js (83) Village buildings: upgrades, rest and treatment, graveyard.
 - js/village-state.js (75) Map village (alternative to the classic hub, Settings → Village): which house stands where on the build grid,
@@ -80,8 +80,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (148) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:140
 
 ## css/
-- css/base.css (474) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:130 · Village Hub & Places:199 · Modals & Map Nodes:247 · Embark, Destinations & Party Slots:313 · Short Landscape & Portrait Hub Overrides:390 · Checklist, Toast, Spend Feedback & Mobile Topbar:418
+- css/base.css (475) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:131 · Village Hub & Places:200 · Modals & Map Nodes:248 · Embark, Destinations & Party Slots:314 · Short Landscape & Portrait Hub Overrides:391 · Checklist, Toast, Spend Feedback & Mobile Topbar:419
 - css/expedition.css (600) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:191 · Expedition Summary Overlay:251 · Short Landscape Variant:274 · Portrait Variant:322 · Fullscreen, Turn Status & Very Short Landscape:435 · Guide Card, Upward Narrator & Combat Supplies:514 · Portrait Combat & 2x2 Skill Grid:545
-- css/village.css (123) sections: Map & world:3 · Houses, gate, camps, locations:21 · Build mode:62 · Corner HUD:82 · Pages in modals:101 · Life:107
+- css/village.css (118) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:57 · Corner HUD:77 · Pages in modals:96 · Life:102
 
-Total JS: 10928 lines in 65 files.
+Total JS: 10929 lines in 65 files.

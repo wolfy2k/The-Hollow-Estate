@@ -18,7 +18,8 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
- $('#app').innerHTML=`<div class="title-screen">${fsBtn('ghost title-fs',false)}<div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
+ $('#app').innerHTML=`<div class="title-screen"><div class="title-vignette"></div>${fsBtn('ghost title-fs',false)}
+  <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">BENEATH JEŠTĚD · EST. NEVER</div>
   <h1 class="game-title">THE HOLLOW<br>ESTATE</h1>
   <p class="title-quote">“The manor has kept its table set for thirty winters. Tonight, you are expected.”</p>
