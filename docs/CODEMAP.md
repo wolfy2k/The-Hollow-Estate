@@ -22,7 +22,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/hub-town.js (83) Village buildings: upgrades, rest and treatment, graveyard.
 - js/village-state.js (76) Map village (alternative to the classic hub, Settings → Village): which house stands where on the build grid,
 - js/village-deco.js (266) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
-- js/village-art.js (189) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
+- js/village-art.js (191) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
 - js/village-life.js (59) Purely cosmetic (no game state, no game RNG). Layers sit above the baked terrain and below houses, HUD and labels.
 - js/village.js (157) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-build.js (85) Map village Build mode: add a building from a plan, drag & drop to move (tap-select is the fallback), demolish (plan stays).
@@ -85,4 +85,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (600) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:191 · Expedition Summary Overlay:251 · Short Landscape Variant:274 · Portrait Variant:322 · Fullscreen, Turn Status & Very Short Landscape:435 · Guide Card, Upward Narrator & Combat Supplies:514 · Portrait Combat & 2x2 Skill Grid:545
 - css/village.css (154) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:57 · Corner HUD:77 · Pages in modals:96 · Life:102
 
-Total JS: 11030 lines in 66 files.
+Total JS: 11032 lines in 66 files.

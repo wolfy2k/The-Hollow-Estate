@@ -134,6 +134,28 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   for (const p of lfFiles) if (read(p).includes('\r')) err(`${p}: contains CRLF line endings (must be LF)`);
 }
 
+/* 5d. VWIN (lit-window glows, js/village-art.js) was measured on the house art: warn when a picture changed shape or has no entry. */
+{
+  const webpSize = file => {
+    const b = readFileSync(join(ROOT, 'assets', file)), t = b.toString('latin1', 12, 16);
+    if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (t === 'VP8L') return [1 + (b[21] | (b[22] & 0x3f) << 8), 1 + ((b[22] >> 6) | b[23] << 2 | (b[24] & 0xf) << 10)];
+    if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    return null;
+  };
+  const art = stripComments(src['village-art.js'] || ''), vs2 = stripComments(src['village-state.js'] || '');
+  const win = Object.fromEntries([...((art.match(/const VWIN=\{([\s\S]*?)\n\};/) || [])[1] || '').matchAll(/(\w+):\{ar:([\d.]+)/g)].map(m => [m[1], +m[2]]));
+  const pics = [...vs2.matchAll(/\{id:'(\w+)',img:'([\w-]+)'/g)].map(m => [m[1], m[2]]);
+  for (const m of vs2.matchAll(/VLOC_ART\s*=\s*\{([^}]*)\}/g)) for (const v of m[1].matchAll(/(\w+):\s*'([\w-]+)'/g)) pics.push([v[1], v[2]]);
+  if (!Object.keys(win).length || !pics.length) warn('could not parse VWIN / house pictures (check.mjs needs updating)');
+  else for (const [id, img] of pics) {
+    const file = img + '.webp', dim = existsSync(join(ROOT, 'assets', file)) ? webpSize(file) : null;
+    if (!(id in win)) warn(`js/village-art.js VWIN has no entry for '${id}' (assets/${file}): add its lit windows, or an empty one {ar:..,w:''}`);
+    else if (dim && Math.abs(dim[0] / dim[1] / win[id] - 1) > .01)
+      warn(`js/village-art.js VWIN['${id}'] is stale: assets/${file} is now ${dim[0]}x${dim[1]} (aspect ${(dim[0] / dim[1]).toFixed(3)}), entry says ${win[id]}`);
+  }
+}
+
 /* 6. Size budgets (advisory): keep files and functions small enough to read cheaply. */
 const FILE_MAX = 350, FN_MAX = 60, LINE_MAX = 140;
 const sizes = [];
