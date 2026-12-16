@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/village-state.js
-   Map village (alternative to the classic hub, Settings → Village): which house stands where on the build grid,
+   Map village (the village screen): which house stands where on the build grid,
    plans, build/demolish rules, subtitles on the houses. Pure state, no DOM.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -7,7 +7,7 @@
 /** Build grid in cells (houses are 2x2; keep it EVEN). Everything else (gate, road, clearings) derives from it. */
 const VGRID=10, VMARGIN=1;
 const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road centre line, east/south edge of the grid
-/** Buildings of the map village. `tab` = the classic hub page the house opens; `up` = its UPGRADES id. */
+/** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id. */
 const VBUILD=[
  {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach'},
  {id:'tavern',img:'v-tavern',n:'Tavern',tab:'relief',up:'tavern'},
@@ -19,16 +19,18 @@ const VBUILD=[
  {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard'}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor'};
+/** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
+const VDOOR_X={abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4, locSide:3.1,
  campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
- laneHW:.235, spurHW:.24, roadHW:.34,
- snowBase:'#9eb0c3', roadBed:'#687688', roadInner:'#5c697a', cobbles:['#8696a8','#748497','#98a8b9'],
- houseGlow:['255,176,78',.24,1.65], lampGlow:['255,182,84',.28,1.35], gateGlow:['255,182,92',.25,2.45],
- forestStep:.58, maxLamps:7, maxFences:10, maxProps:6,
+ laneHW:.245, spurHW:.245, roadHW:.345,
+ snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
+ houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
+ forestStep:.56, maxLamps:7, maxFences:3, maxProps:8,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
- dusk:{edge:.34, edgePx:150, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
+ dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
 const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],
@@ -36,7 +38,6 @@ const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],taver
  for(const k in b)b[k]=[b[k][0]+o,b[k][1]+o];
  return b; })();
 /** Is the map village the chosen one (Settings)? */
-function villageOn(){ return settings().village!=='classic'; }
 function vBuildOf(id){ return VBUILD.find(b=>b.id===id)||null; }
 /** Free to place at (x,y) (2x2, inside the grid, not touching another house; `skip` = the house being moved)? */
 function vFits(houses,x,y,skip){

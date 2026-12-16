@@ -37,27 +37,26 @@ function pickDest(dest){ selectDest(dest); SFX.click(); render(); }
 /** Village: open the embark screen with this destination already chosen. */
 function embarkTo(dest){ gotoEmbark(); selectDest(dest); render(); }
 /** Card facts of a destination: name, tag, art, blurb and a stats line. */
-function destInfo(dest,where){
+function destInfo(dest){
  if(dest==='road')return {n:'The Ještěd Road',tag:'ENDLESS',cls:'dest-road',art:'',
   d:'A winter road beneath Ještěd, forward only. Danger grows with every camp.',
   stats:`⛺ Furthest camp reached: <b class="gold">${pathBest()}</b> · a camp every ${TUNE.exterior.campGap.join('–')} crossroads`};
- const l=locationById(dest),ms=destMissions(dest),fresh=where==='village'?unseenQuests().filter(id=>ms.some(m=>m.id===id)):[];
+ const l=locationById(dest),ms=destMissions(dest);
  return {n:l.n,tag:'DISCOVERED',cls:'dest-loc',art:l.art,d:l.d,
-  stats:`📜 ${ms.length} quest${ms.length===1?'':'s'} posted${fresh.length?` <span class="nb-new">${fresh.length} NEW</span>`:''}`};
+  stats:`📜 ${ms.length} quest${ms.length===1?'':'s'} posted`};
 }
-/** One destination card. where = 'embark' (select it) or 'village' (go to embark with it). */
-function destCardHTML(dest,where){ const i=destInfo(dest,where),emb=where==='embark',sel=emb&&curDest()===dest;
+/** One destination card on the embark screen (click = select it). */
+function destCardHTML(dest){ const i=destInfo(dest),sel=curDest()===dest;
  return `<div class="panel dest-card ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
-  data-act="${emb?'pickDest':'embarkTo'}" data-a1="${dest}" aria-label="${emb?'Choose':'Embark to'} ${i.n}">
+  data-act="pickDest" data-a1="${dest}" aria-label="Choose ${i.n}">
   ${i.art?`<img class="dest-art"
-   src="assets/${i.art}.webp" alt="">`:''}${sel?'<span class="sel-mark">✓ Selected</span>':''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p>
-  ${emb?'':'<span class="dest-go">Embark →</span>'}</div>`; }
+   src="assets/${i.art}.webp" alt="">`:''}${sel?'<span class="sel-mark">✓ Selected</span>':''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p></div>`; }
 /** Veiled card for the next undiscovered location: a rumour, no name, no spoilers. */
 function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
  return `<div class="panel dest-card dest-unknown" aria-disabled="true"><span class="dest-tag">UNKNOWN</span><h3>? ? ?</h3>
   <p class="small">${l.rumour}</p><p class="dest-stats small">Reach further camps on the road to learn more.</p></div>`; }
-/** The destination row (embark step 1, village estate tab). */
-function destGridHTML(where){ return `<div class="grid dest-grid">${destinations().map(d=>destCardHTML(d,where)).join('')}${destRumourHTML()}</div>`; }
+/** The destination row (embark step 1). */
+function destGridHTML(){ return `<div class="grid dest-grid">${destinations().map(d=>destCardHTML(d)).join('')}${destRumourHTML()}</div>`; }
 /** Embark step 2 for a location: its posted quests (a locked boss shows as such). */
 function questGridHTML(dest){
  return `<div class="grid mission-grid">${destMissions(dest).map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
@@ -129,10 +128,10 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
  const strained=UI.party.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
  const extMode=m.mode==='exterior';
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content">
-  <div class="row"><h2 class="screen-title">Expedition — ${destInfo(curDest(),'embark').n}</h2><span class="spacer"></span>
+  <div class="row"><h2 class="screen-title">Expedition — ${destInfo(curDest()).n}</h2><span class="spacer"></span>
   <button class="ghost" data-act="backToVillage">Back to Village</button></div>
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">1 · Choose the Destination</h3>
-  ${destGridHTML('embark')}
+  ${destGridHTML()}
   <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">2 · ${extMode?'Where to Start':'Choose the Quest'}</h3>
   ${extMode?roadStepHTML():questGridHTML(curDest())}
   <h3 class="cz" style="color:var(--gold2);margin:20px 0 8px">3 · Choose Four Heroes <span class="small">(tap a hero to add, tap a rank to remove; back on left → front on right, matching combat)</span></h3>

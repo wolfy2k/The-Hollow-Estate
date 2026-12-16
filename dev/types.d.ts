@@ -138,7 +138,7 @@ interface Game {
 
 /** Screen / menu state (not saved). */
 interface UIState {
-  screen: string; hubTab: string; selHero: string | null; party: string[]; mission: string; sort: string;
+  screen: string; selHero: string | null; party: string[]; mission: string; sort: string;
   prov: Record<string, number>; place?: string | null; pop?: any;
   /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
   startCamp?: number;

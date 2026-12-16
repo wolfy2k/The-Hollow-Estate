@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/hub.js
-   Title screen and village hub (roster, buildings, relief, upgrades, ending).
+   Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -7,12 +7,11 @@
 function render(){ // a re-render rebuilds the DOM: put keyboard focus back on the same control
  const f=/** @type {any} */(document.activeElement),fa=f&&f.dataset&&f.dataset.act?[f.dataset.act,f.dataset.a1,f.dataset.a2]:null,scr=UI.screen;
  // painted backdrop layer (body::before) + snow between painting and cards
- const vil=scr==='hub'&&villageOn();
- document.body.classList.toggle('bg-hub',scr==='hub'&&!vil); document.body.classList.toggle('bg-village',vil);
+ document.body.classList.toggle('bg-village',scr==='hub');
  document.body.classList.toggle('bg-embark',scr==='embark');
  if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player into embark
  if(UI.screen==='title')renderTitle();
- else if(UI.screen==='hub')renderHub();
+ else if(UI.screen==='hub')renderVillage();
  else if(UI.screen==='embark')renderEmbark();
  else if(UI.screen==='expedition')renderExpedition();
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
@@ -39,7 +38,7 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); newGame(); }); return; }
- G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; UI.hubTab='estate'; render();
+ G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
   narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
    +'Raise a party, provision them well, and take the Ještěd Road. Reach a camp to rest and return safely. '
@@ -49,69 +48,9 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
  else UI.screen='hub';
  render(); }
-/* Only "The Village" carries the full painted scene; every other tab gets a
-   ~140px strip, so its content starts near the top without any scrolling. */
-function hubTab(t,place){ if(villageOn()&&UI.screen==='hub'){ villageTab(t,place); return; }
- UI.hubTab=t; UI.place=place||null; SFX.click(); render(); }
-function renderHub(){ if(villageOn()){ renderVillage(); return; }
- if(G.roster.length+G.coach.length<4){refreshCoach();save();} startAmbient(); const tabs=[['estate','The Village'],['roster','Roster'],['coach','Stagecoach'],['upgrades','Upgrades'],['relief','Rest & Treatment'],['graveyard','Graveyard']];
- let body='';
- if(UI.hubTab==='estate')body=hubEstate();
- else if(UI.hubTab==='roster')body=hubRoster();
- else if(UI.hubTab==='coach')body=hubCoach();
- else if(UI.hubTab==='upgrades')body=hubUpgrades();
- else if(UI.hubTab==='relief')body=hubRelief();
- else if(UI.hubTab==='graveyard')body=hubGraveyard();
- const stressed=G.roster.filter(h=>!h.resting&&(h.stress>=70||h.affliction)).length;
- const upAvail=UPGRADES.filter(u=>G.upgrades[u.id]<3&&canAfford(u.cost(G.upgrades[u.id]))).length;
- const tabBadge={coach:G.coach.length?{n:G.coach.length}:null,
-  upgrades:upAvail?{n:upAvail}:null,
-  relief:stressed?{n:stressed,warn:true}:null,
-  graveyard:G.graveyard.length?{n:G.graveyard.length,muted:true}:null};
- const places=[
-  {img:'place-coach',n:'Stagecoach',x:10,y:66,act:'hubTab',a1:'coach',tab:'coach',sub:G.coach.length?G.coach.length+' arrivals':''},
-  {img:'place-tavern',n:'Tavern',x:20,y:44,act:'hubTab',a1:'relief',a2:'Tavern',tab:'relief',sub:stressed?stressed+' strained':''},
-  {img:'place-abbey',n:'Abbey',x:30,y:34,act:'hubTab',a1:'relief',a2:'Abbey',tab:'relief'},
-  {img:'place-sanitarium',n:'Sanitarium',x:40,y:50,act:'hubTab',a1:'relief',a2:'Sanitarium',tab:'relief',sub:G.roster.some(h=>h.affliction)?'affliction!':''},
-  {img:'place-smith',n:'Blacksmith',x:49,y:72,act:'hubTab',a1:'upgrades',a2:'Blacksmith',tab:'upgrades'},
-  {img:'place-guild',n:'Guild Hall',x:58,y:42,act:'hubTab',a1:'upgrades',a2:'Guild Hall',tab:'upgrades',sub:upAvail?upAvail+' ready':''},
-  {img:'place-shop',n:'Supplies',x:68,y:60,act:'embarkProv',sub:'Pack'},
-  {img:'place-graveyard',n:'Graveyard',x:79,y:72,act:'hubTab',a1:'graveyard',tab:'graveyard',sub:G.graveyard.length?G.graveyard.length+' fallen':''},
-  {img:'place-gate',n:locationDiscovered('manor')?'Manor Gate':'Road Gate',x:90,y:48,act:'gotoEmbark',sub:'Embark'}];
- const full=UI.hubTab==='estate';
- // compact strip: the active place's label only, scene panned to it
- const act=places.find(p=>p.n===UI.place)||places.find(p=>p.tab===UI.hubTab)||places.find(p=>p.n==='Guild Hall');
- const sceneHTML=full?`<div class="hub-scene"><div class="shade"></div><span class="smoke"
-  style="left:16%;top:26%"></span><span class="smoke s2" style="left:47%;top:20%"></span><span class="smoke s3"
-   style="left:74%;top:28%"></span><div class="place-layer">
-   ${places.map(p=>`<button class="place-spot ${p.tab&&UI.hubTab===p.tab?'active':''} ${p.sub?'has-sub':''}" style="left:${p.x}%;top:${p.y}%"
-     data-act="${p.act}"${p.a1?` data-a1="${p.a1}"`:''}${p.a2?` data-a2="${p.a2}"`:''} aria-label="${p.n}${p.sub?', '+p.sub:''}"><span class="pl-pin"><img src="assets/${p.img}.webp" alt=""></span>
-     <span class="pl-label">${p.n}</span>${p.sub?`<span class="pl-sub">${p.sub}</span>`:''}</button>`).join('')}
-  </div></div>`
-  :`<div class="hub-strip" aria-hidden="true"
-   style="background-position:${act.x}% 50%"><div class="shade"></div><span class="pl-label">${act.n}</span></div>`;
- $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content ${full?'':'hub-compact'}">
-  <div class="hub-head"><div style="flex:1;min-width:260px">
-   <h2>The Village Beneath Ještěd</h2>
-   <p class="narrator">“${hubNarratorLine()}”</p></div>
-   <div class="row">
-    <button class="primary big" data-act="gotoEmbark">Embark</button>
-    <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b></span>
-   </div></div>
-  ${sceneHTML}
-  <div class="tabs" role="navigation" aria-label="Village">${tabs.map(([id,n])=>{const b=tabBadge[id];
-   return `<button class="${UI.hubTab===id?'sel':''}" ${UI.hubTab===id?'aria-current="page"':''} data-act="hubTab" data-a1="${id}">${n}${b?` <span class="tab-badge${b.warn?' warn':b.muted?' muted':''}">${b.n}</span>`:''}</button>`;}).join('')}</div>
-  ${body}
-  <div class="row" style="margin-top:26px"><span class="spacer"></span>
-   <button class="quiet" data-act="resetCampaign">Abandon Campaign</button></div>
- </div></div>`;
- // phones: the tab strip scrolls sideways, so keep the active tab in view
- const tb=$('.tabs'),on=tb&&tb.querySelector('.sel');
- if(on)tb.scrollLeft=Math.max(0,on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2);
- // ...and fade whichever edge still has tabs behind it, so the hidden ones are discoverable
- const edges=()=>{ tb.classList.toggle('more-l',tb.scrollLeft>2); tb.classList.toggle('more-r',tb.scrollLeft+tb.clientWidth<tb.scrollWidth-2); };
- if(tb){ edges(); tb.addEventListener('scroll',edges,{passive:true}); } }
-/** The narrator's line under the village title (classic hub header, map-village Journal). */
+/** Village action used by buttons outside the map (Journal checklist, Recruit): opens the house that owns that page. */
+function hubTab(t,place){ villageTab(t,place); }
+/** The narrator's line in the village Journal. */
 function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.'
  :!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.'
  :G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.'
@@ -132,21 +71,7 @@ function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting);
  rows.push({t:`Ready: <b>${ready.length}</b> hero${ready.length===1?'':'es'}${ready.length<4?' — four are needed to march':''}.`,b:'Embark',a:'gotoEmbark',primary:ready.length>=4});
  return `<div class="panel checklist"><h3>Before you march</h3>
   ${rows.map(r=>`<div class="chk-row"><span>${r.t}</span><button class="${r.primary?'primary':''}" data-act="${r.a}"${r.a1!=null?` data-a1="${r.a1}"`:''}${r.a2?` data-a2="${r.a2}"`:''}>${r.b}</button></div>`).join('')}</div>`; }
-function hubEstate(){
- return `${G.campaignWon?`<div class="panel" style="margin-bottom:14px;text-align:center">
-   <img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, quiet at last">
-   <h3 style="color:var(--gold2)">The Steward Is Dismissed</h3>
-   <p class="narrator" style="margin:8px 0">“The house sleeps — one eye open. The village, for the first time in thirty winters, sleeps with both shut.”</p>
-   ${campaignRecapHTML()}
-   <div class="row" style="justify-content:center;margin-top:14px">
-    <button data-act="gotoEmbark">Expeditions, For Old Times’ Sake</button>
-    <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
-   </div></div>`:''}
-  <div class="panel dest-panel"><h3 class="cz" style="color:var(--gold2);text-align:center">Beyond the Village</h3>
-   ${destGridHTML('village')}</div>
-  ${noticeBoardHTML()}
-  ${marchChecklist()}`; }
-/** Village estate panel: manor quests posted so far (new ones marked), plus a spoiler-free line about the notices to come. */
+/** Journal panel: manor quests posted so far (new ones marked), plus a spoiler-free line about the notices to come. */
 function noticeBoardHTML(){
  if(!locationDiscovered('manor'))return '';
  const fresh=unseenQuests(),posted=QUEST_SCHEDULE.map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id));

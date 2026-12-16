@@ -30,7 +30,6 @@
   }
 
   async function smoke() {
-    settings().village = 'classic'; // the older steps drive the classic hub; the map village has its own suite
     const raw = (DEV.q.get('smoke') || '1').trim().toLowerCase();
     const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
     /** @type {[string, boolean, string][]} */ const res = [];
@@ -83,17 +82,18 @@
     await step('new campaign -> village', async () => {
       await toHub({}); return (UI.screen === 'hub' && G && G.roster.length >= 4) || 'screen=' + UI.screen;
     });
-    await step('every hub tab renders', async () => {
-      for (const t of ['estate', 'roster', 'coach', 'upgrades', 'relief', 'graveyard']) {
-        hubTab(t); if (!(document.querySelector('#app').innerHTML.length > 300)) return 'empty tab ' + t;
-      }
-      return true;
+    await step('every village page renders (houses, roster, journal)', async () => {
+      const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
+      for (const id of Object.keys(villageHouses())) { villageModal(id); if (!(page() > 300)) return 'empty house page ' + id; }
+      villageRoster(true); if (!(page() > 300)) return 'empty roster';
+      villageJournal(true); if (!(page() > 300)) return 'empty journal';
+      closeModal(); return true;
     });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
-      await toHub({ manor: 1 }); const tab = $('[data-act="hubTab"][data-a1="roster"]');
-      if (!tab) return 'no roster tab button'; tab.click();
-      if (UI.hubTab !== 'roster') return 'registered function not dispatched (hubTab)';
-      gotoEmbark(); await sleep(60);
+      await toHub({ manor: 1 }); const tab = $('[data-act="villageRoster"]');
+      if (!tab) return 'no roster button'; tab.click();
+      const m = $('#modal-root .vmodal'); if (!m || m.dataset.vh !== 'roster') return 'registered function not dispatched (villageRoster)';
+      closeModal(); gotoEmbark(); await sleep(60);
       const other = $$('[data-act="pickMission"]').find(b => b.dataset.a1 !== UI.mission);
       if (!other) return 'no second mission button'; const want = other.dataset.a1; other.click();
       if (UI.mission !== want) return 'ACTIONS entry not dispatched (pickMission)';
@@ -260,7 +260,7 @@
       if (!/Camp 1 reached/.test($('#summary').innerHTML)) return 'summary lacks "Camp 1 reached"';
       returnToVillage(); await sleep(150);
       const g = load();
-      const shown = /Furthest camp reached: <b[^>]*>1</.test($('#app').innerHTML.replace(/\s+/g, ' '));
+      const shown = !!$('.vcamp[data-a1="1"]:not(.dim)') && !!$('.vcamp[data-a1="2"].dim');
       return (g && g.path && g.path.best === 1 && UI.screen === 'hub' && shown) || 'best not persisted/shown: ' + JSON.stringify(g && g.path);
     });
     await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
@@ -328,7 +328,18 @@
       if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
       villageBuild(); $('.vcamp[data-a1="2"]').click();
       if (UI.screen !== 'embark' || Number(UI.startCamp) !== 2) return 'camp embark: ' + UI.screen + UI.startCamp;
-      settings().village = 'classic'; UI.screen = 'hub'; render(); return !!$('.hub-scene') || 'classic hub not restored';
+      UI.screen = 'hub'; render(); return !!$('#vworld') || 'village not restored';
+    });
+    await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
+      await DEV.toVillage({ freeze: '1' });
+      G.roster[0].resting = true; G.roster[1].affliction = 'Paranoid';
+      G.graveyard.push({ name: 'Test Grave', cls: 'knight', level: 1, week: G.week, cause: '' }); render();
+      if ($$('.vidle').length !== 2) return 'waiting heroes: ' + $$('.vidle').length;
+      if ($$('.vgrave').length !== 1 || !$('.vgrave.fresh')) return 'graveyard crosses wrong';
+      if (G.coach.length && !$('.vrecruit')) return 'no recruits at the stagecoach';
+      if (Object.keys(CLASSES).some(c => !VHERO_ART[c])) return 'a class has no village figure';
+      /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
+      return ok || 'tapping a hero figure did not open the hero page';
     });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
       await DEV.toVillage({ best: '5', manor: '1', up: '2', freeze: '1' });
@@ -367,7 +378,7 @@
         const err = checkBoxes(String(tag));
         if (err) { UI.vBox = null; UI.vBuild = false; return err; }
       }
-      UI.vBox = null; UI.vBuild = false; settings().village = 'classic'; render();
+      UI.vBox = null; UI.vBuild = false; render();
       return true;
     });
   }

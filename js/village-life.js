@@ -1,8 +1,14 @@
-/* The Hollow Estate — Map village life: slow mist and haze drifting over the road and the forest, and the odd villager
-   walking between the houses.
-   Purely cosmetic (no game state, no game RNG). Layers sit above the baked terrain and below houses, HUD and labels.
+/* The Hollow Estate — Map village life: drifting mist, gentle nocturnal snowfall, and villagers & heroes (with the odd
+   child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+   Purely cosmetic (no game state, no game RNG). Layers sit above the baked terrain and below HUD.
    Classic script (not a module): shares the global scope; loaded after village-art.js. */
 'use strict';
+/** Who walks the village lanes. sz: figure scale (1 = adult), sp: pace in cells/s, w: weight, f: may bring a follower. */
+const VWALK_KINDS=[
+ {k:'traveller',sz:1,sp:.48,w:3,f:1},{k:'wife',sz:.95,sp:.43,w:3,f:1},{k:'child',sz:.68,sp:.62,w:2},
+ {k:'elder',sz:.92,sp:.31,w:2},{k:'monk',sz:1,sp:.36,w:2},{k:'woodman',sz:1.04,sp:.42,w:2,f:1},{k:'watch',sz:1.05,sp:.45,w:2}];
+const VWALK_CLOAKS=['#2a4d5c','#2c3c58','#682c32','#543e2c','#3c4858','#384d3a','#4c3952'];
+
 /** Mist along the road and in the forest, haze at the far end of the world.
  *  Blob i depends only on i, so the world growing never moves them. */
 function villageMistHTML(geo){
@@ -16,60 +22,86 @@ function villageMistHTML(geo){
  const hz=geo.portrait?`left:0;width:100%;top:${(L-6)*cs}px;height:${6*cs}px`:`top:0;height:100%;left:${(L-6)*cs}px;width:${6*cs}px`;
  return out.join('')+`<i class="vhaze" style="${hz}"></i>`; }
 
-/** Little cloaked traveller (side view, faces right). `v` picks cloak colour, lantern and bundle. */
-function villageWalkerSVG(v){
- const cloak=['#2b3a52','#3a2f3f','#33443a','#4a3b2e'][v%4],lamp=v%2===0,pack=v%3===1;
- const ink='stroke="#05080e" stroke-width="1.4"';
- return `<svg viewBox="0 0 34 54" aria-hidden="true"><path d="M15 15C8 17 5 30 4 46h22C25 30 22 17 15 15Z" fill="${cloak}" ${ink}/>`
-  +`<circle cx="15" cy="11" r="6.6" fill="${cloak}" ${ink}/><ellipse cx="17.5" cy="11.5" rx="3" ry="3.4" fill="#0c121c"/>`
-  +(pack?'<rect x="1" y="20" width="9" height="13" rx="3" fill="#5b4a38" stroke="#05080e" stroke-width="1.2"/>':'')
-  +(lamp?'<path d="M21 28l5 4" stroke="#05080e" stroke-width="1.6"/><circle cx="28" cy="35" r="8" fill="rgba(255,190,100,.28)"/>'
-   +'<rect x="25.4" y="31.6" width="5.2" height="7" rx="1.4" fill="#ffb347" stroke="#05080e" stroke-width="1.1"/>':'')
-  +'<rect x="8" y="45" width="5" height="6" rx="1.5" fill="#05080e"/>'
-  +'<rect x="17" y="45" width="5" height="6" rx="1.5" fill="#05080e"/></svg>'; }
+/** Gentle drifting nocturnal snowflakes across the map viewport (deterministic, hidden in reduced-motion). */
+function villageSnowHTML(){
+ const r=villageRng(villageHash('vsnowflakes')),out=[];
+ for(let i=0;i<26;i++){ const x=(r()*100).toFixed(1),sz=(2.2+r()*3.4).toFixed(1),dur=(9+r()*9).toFixed(1);
+  const del=-(r()*18).toFixed(1),dx=((r()-.32)*90).toFixed(0),op=(.24+r()*.42).toFixed(2);
+  out.push(`<i style="left:${x}%;width:${sz}px;height:${sz}px;--sx:${dx}px;--so:${op};`
+   +`animation-duration:${dur}s;animation-delay:${del}s"></i>`); }
+ return `<div class="vsnow" aria-hidden="true">${out.join('')}</div>`; }
 
 /** Cumulative arc length along a polyline (cells). */
 function villageArc(pts){ const a=[0];
  for(let i=1;i<pts.length;i++)a.push(a[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
  return a; }
-/** A route between the doors of two different houses along the drawn footpaths (the lane tree), in world cells.
- *  Null if there is none long enough. */
+
+/** A route between two house doorways (or a doorway and the Road Gate threshold) along the drawn footpaths, in world cells. */
 function villageLaneRoute(P){
- const ch=P&&P.chains; if(!ch||ch.length<2)return null;
- for(let t=0;t<5;t++){ const a=FRI(0,ch.length-1); let b=FRI(0,ch.length-2); if(b>=a)b++;
+ const ch=P&&P.chains; if(!ch||!ch.length)return null;
+ const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
+ for(let t=0;t<6;t++){
+  if(ch.length<2||FR(0,1)<.22){ const c=ch[FRI(0,ch.length-1)],keys=FR(0,1)<.5?c:[...c].reverse();
+   const pts=vSmoothLine(keys.map(pt)); if(villageArc(pts).pop()>=2.6)return pts; continue; }
+  const a=FRI(0,ch.length-1); let b=FRI(0,ch.length-2); if(b>=a)b++;
   const A=ch[a],B=ch[b],inB=new Set(B.slice(1)),i=A.findIndex((k,n)=>n>0&&inB.has(k));
   const keys=i>=0?[...A.slice(0,i+1),...B.slice(0,B.indexOf(A[i])).reverse()]:[...A,...B.slice().reverse()];
-  const pts=vSmoothLine(keys.map(k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; }));
-  if(villageArc(pts).pop()>=3)return pts; }
+  const pts=vSmoothLine(keys.map(pt));
+  if(villageArc(pts).pop()>=2.8)return pts; }
  return null; }
-/** Keyframes that walk a route at `speed` cells/s: position, depth (houses in front hide the walker), fade at both doors, facing. */
+
+/** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing. */
 function villageWalkFrames(geo,pts,speed){
- const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(6,Math.round(L/.25)),frames=[],flips=[];
+ const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[];
  let seg=1,face=1,lastX=pts[0][0];
  for(let i=0;i<=n;i++){ const d=L*i/n; while(seg<arc.length-1&&arc[seg]<d)seg++;
-  const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]],x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k;
-  frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:i===0||i===n?0:1,
-   zIndex:String(10+Math.max(0,Math.floor(y-VMARGIN-1.5)))});
-  if(Math.abs(x-lastX)>.12){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
+  const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]];
+  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(d,L-d)/.36,0,1);
+  frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2),
+   zIndex:String(10+Math.max(0,Math.floor(y-VMARGIN-1.45)))});
+  if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
  return {frames,dur:L/speed*1000,flips,face0:pts[1][0]>=pts[0][0]?1:-1}; }
 
-/** Send one villager from one house door to another along the footpaths. */
-function villageSpawnWalker(geo,gen){
- const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
- if(!w||UI.vBuild||_vWalkN>=2||!pts)return;
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,.5),v=FRI(0,5);
- w.insertAdjacentHTML('beforeend',`<i class="vwk"><i class="vwk-flip"><i class="vwk-fig">${villageWalkerSVG(v)}</i></i></i>`);
- const el=w.lastElementChild; _vWalkN++;
- const last=flips.length?flips[flips.length-1][1]:face0;
- el.firstElementChild.animate([{transform:`scaleX(${face0})`,offset:0},...flips.map(([o,f])=>({transform:`scaleX(${f})`,offset:o})),
-  {transform:`scaleX(${last})`,offset:1}],{duration:dur});
- el.animate(frames,{duration:dur,easing:'linear'}).onfinish=()=>{ el.remove(); if(gen===_vWalkGen)_vWalkN--; }; }
+/** Weighted pick of a walker kind (cosmetic RNG). */
+function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
+ for(const k of VWALK_KINDS){ if((r-=k.w)<0)return k; } return VWALK_KINDS[0]; }
 
+/** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
+function villageWalkOne(w,geo,pts,o,delay,gen){
+ const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
+ const v=FRI(0,5),art=h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v);
+ const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
+ const d=delay<0?Math.max(-dur*.82,delay):delay;
+ w.insertAdjacentHTML('beforeend',`<i class="vwk${h?' vhero':''}" style="--wk:${o.sz};--bob:${(.32/o.sp).toFixed(2)}s"`
+  +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
+  +`>${glow}<i class="vwk-flip"><i class="vwk-fig">${art}</i></i></i>`);
+ const el=w.lastElementChild; _vWalkN++; if(h)_vHeroOut.add(h.id);
+ const last=flips.length?flips[flips.length-1][1]:face0;
+ el.querySelector('.vwk-flip').animate([{transform:`scaleX(${face0})`,offset:0},
+  ...flips.map(([o2,f])=>({transform:`scaleX(${f})`,offset:o2})),{transform:`scaleX(${last})`,offset:1}],{duration:dur,delay:d});
+ el.animate(frames,{duration:dur,delay:d,easing:'linear'}).onfinish=()=>{ el.remove(); if(h)_vHeroOut.delete(h.id);
+  if(gen===_vWalkGen)_vWalkN--; };
+ return dur; }
+
+/** Spawn one walker (hero or villager, sometimes with a child or dog following); `mid` places them already mid-walk. */
+function villageSpawnWalker(geo,gen,mid){
+ const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
+ if(!w||UI.vBuild||_vWalkN>=VWALK_MAX||!pts)return;
+ const frac=mid?-FR(.16,.74):0,hero=FR(0,1)<.4?villagePickHeroWalker():null;
+ if(hero){ const arc=villageArc(pts).pop(),d0=frac*(arc/.48*1000);
+  villageWalkOne(w,geo,pts,{hero,sz:1.03,sp:.48},d0,gen); return; }
+ const k=villagePickWalker(),arc=villageArc(pts).pop(),d0=frac*(arc/k.sp*1000);
+ villageWalkOne(w,geo,pts,{kind:k.k,sz:k.sz,sp:k.sp},d0,gen);
+ if(k.f&&FR(0,1)<.34&&_vWalkN<VWALK_MAX){ const dog=FR(0,1)<.52;
+  villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.68:.68,sp:k.sp},d0+1.05/k.sp*1000*FR(.52,.78),gen); } }
+
+const VWALK_MAX=8;
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
-/** (Re)start the villager schedule for the village that was just drawn: the first one soon, then one every half minute or so. */
+/** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to VWALK_MAX). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0;
- if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
- const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen);
-  _vWalkT=setTimeout(tick,FR(22000,45000)); }; // check-ok: real-time ambience, not game flow
- _vWalkT=setTimeout(tick,FR(2000,4000)); } // check-ok: real-time ambience, not game flow
+ clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
+ if(reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild)return;
+ for(let i=0;i<4;i++)villageSpawnWalker(geo,gen,true);
+ const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
+  _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
+ _vWalkT=setTimeout(tick,FR(2200,4500)); } // check-ok: real-time ambience, not game flow

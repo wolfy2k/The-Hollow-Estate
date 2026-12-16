@@ -13,7 +13,7 @@
   async function toVillage(p) {
     window.__fixtureReady = false;
     localStorage.clear();
-    const st = settings(); st.village = p.classic ? 'classic' : 'map';
+    const st = settings();
     if (!p.hint) st.vHint = true;
     try { localStorage.setItem('hollow-estate-settings', JSON.stringify(st)); } catch (e) {}
     newGame(); await sleep(40); closeModal(); const toastEl = $('#toast'); if (toastEl && !p.hint) toastEl.className = 'toast';

@@ -1,8 +1,7 @@
 # Map village
 
-The map village is the default village screen. It replaces the classic hub (a painted scene with place buttons and tabs) with one
-continuous world: the village, the Road Gate and the Ještěd Road. The classic hub still exists and can be chosen in
-**Settings → Village → Classic | Map** (`settings().village`, anything but `'classic'` means map; see `villageOn()`).
+The map village is THE village screen (the old classic hub, a painted scene with place buttons and tabs, was removed). It is one
+continuous world: the village, the Road Gate and the Ještěd Road. `render()` draws it for `UI.screen==='hub'`.
 `renderHub()` hands over to `renderVillage()` when the map is on. Nothing else in the game changed: roster, upgrades, relief,
 graveyard, stagecoach and embark are reused.
 
@@ -29,10 +28,15 @@ graveyard, stagecoach and embark are reused.
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
 - **Quick jumps:** ⌂ scrolls to the village, ★ centres the furthest camp.
-- **Life:** chimney smoke on a few houses, pulsing camp fires, flickering street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
-  drifting mist and a cold haze towards the far end (`villageMistHTML`), and the odd hooded villager walking from one house door to another along the footpaths (`villageWalkers`, `js/village-life.js`:
-  the route follows the lane tree, so it always lies on a drawn path; houses nearer the viewer hide it; at most two at a time, one every 22-45 s, none in Build mode), a "road continues" fade at the
-  end of the scroll. All of it respects Reduced motion.
+- **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
+  gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
+  figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; four walkers begin mid-stroll immediately on open, up to `VWALK_MAX` (8) at once, none in Build mode), plus a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
+- **Figures** (`js/village-figures.js`): every villager, hero and dog is a 38x56 inline SVG built from articulated parts: counter-swinging far and near arms (`.varm-b`, `.varm`), two-piece booted legs (`.vlg-b`, `.vlg-f`, paced by `--bob`), tailored winter coats, robes and dresses with belts, capes, fur trim and shoulder snow, expressive profile heads/hoods/helms across four skin tones, carried items and cold breath steam. Hero classes (`VHERO_ART`) match their `assets/h-*.webp` portraits (Lantern Knight with shield & lantern, Grave Warden with witch-hunter hat, crimson cape & spectral lantern, Frost Witch with silver hair, fur-trimmed indigo gown & crystal staff, Plague Alchemist with goggled beak mask, vial bandolier & emerald flask, Wolf Hunter with wolf-pelt hood, quiver & crossbow, Cantor with 3-candle iron crown, gold stole, tome & bell). Shared gradients (`#vshade`, `#vwarm`, `#vsteel` in `villageFigureDefs`) provide top-left moonlight, warm snow bounce and burnished steel.
+- **Your campaign in the village** (`js/village-folk.js`): about 4 in 10 walkers are your own heroes (`villageHeroSVG`, warm ring + class light at the feet; tap = hero page via `villageHero`). Resting heroes wait outside the Tavern or Abbey, afflicted ones outside the Sanitarium (`villageWaitingHTML`, flanking the courtyard clear of the nameplate, at most 3 a house, hidden in Build mode). The graveyard shows a carved cross per fallen hero (latest 8, `VGRAVE_SLOTS`, named on hover, a votive candle for recent fallen). While recruits wait, the Stagecoach shows a harnessed bay draft horse by the stable fence, waiting travellers on the front apron and lit coach & stable lamps (`villageCoachHTML`).
+- **Sounds** (`js/village-sound.js`): every few seconds one house in view makes its sound (`VSOUND`: anvil, tavern chatter and fiddle,
+  Abbey chant, crows over the graveyard, a restless horse while recruits wait, a moan from the Sanitarium while someone is afflicted),
+  louder the nearer it is to the middle of the view. A new week opens with the Abbey bell, or three slow tolls if someone fell.
+  Procedural (`tone`/`noise`), so Mute and silent `?dev=1` sessions apply.
 
 ## Build mode
 
@@ -56,13 +60,18 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 
 - **Static world:** the forest (`vForestTrees`), the road, camp/location clearings, roadside walls/props (`vRoadSideItems`) and snow
   drifts are hashed from their lattice cell / index and the static clearing `vClear` (position only, never houses, progress or
-  discovery). Building, moving or demolishing houses and reaching new camps never move, add or remove any of them; the world only
-  grows along the road. Only village things change: lanes, lamps, fences and props around the houses (`villageDecor`).
-- **Paths:** breadth-first search from the cells at the gate; every house sends one curved cobble-and-mud lane carved between crisp
-  scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
-- **Decoration** (lamps, horizontal fences, small spruces, snow mounds) is **deterministic**: seeded by `villageSig()` (layout +
-  richness), never placed on a house or a path, and recomputed when a house moves. **Richness** = houses standing + all upgrade levels,
-  so a bigger, better village is livelier (more lamps, fences, trees).
+  discovery). Spruces and winter birches frame all four corners and borders of the rounded village valley and flare open around the Road
+  Gate. Building, moving or demolishing houses and reaching new camps never move, add or remove any of them; the world only grows along
+  the road. Only village things change: lanes, lamps, yard walls, yard trees and set-piece props around the houses (`villageDecor`).
+- **Paths** (`villagePaths`, `vLaneTo`): one lane tree rooted at the gate. Houses nearest the gate are joined first; each lane leaves
+  from the house's painted doorway (`VDOOR_X`, over a stone courtyard apron; a side or the back only when the front is blocked) and runs
+  to the nearest point of the lanes already laid, so far houses branch off shared trunks instead of running parallel lanes. The route is a
+  Dijkstra search with 8-way steps (never cutting a house corner), a cost per turn and a small cost for hugging a house wall. Each
+  branch is drawn once (`branches`, +1 cell into the trunk so junctions blend); `chains` (door to gate) serve the walkers. Lanes are
+  curved beveled-cobble and slate-mud ribbons carved between crisp scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
+- **Decoration** (swan-neck lamps, stone village well, yard birches/spruces, shrubbed yard walls, woodyards, carts, crates & wayside
+  shrines) is **deterministic**: seeded by `villageSig()` (layout + richness), never placed on a house or a path, and recomputed when a
+  house moves. **Richness** = houses standing + all upgrade levels, so a bigger, better village is livelier.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
@@ -72,25 +81,29 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 
 | File | Role |
 |---|---|
-| `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageOn`, `villageData` (repairs saves), place/demolish, plans, richness, signature, house subtitles |
+| `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves), place/demolish, plans, richness, signature, house subtitles |
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
+| `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
+| `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
+| `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
+| `js/village-sound.js` | house sounds in view, the new-week bell |
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
 | `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) and `v-manor` |
 
-Changes to existing files: `hub.js` (`renderHub` hand-over, `hubTab` routing, `hubNarratorLine`), `hub-town.js` (`upgradeCard` split out of
-`hubUpgrades`), `ui-modal.js` (Settings row), `index.html` (scripts, css), `dev/types.d.ts`, `dev/dev-smoke.js`.
+Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
+`hub-town.js` (`upgradeCard`, `hubRelief`, `hubGraveyard`), `hub-roster.js` (`hubRoster`, `hubCoach`, hero page).
 
 ## State and saving
 
 - `G.village = { houses: { id: [x, y] } }` is the only saved village data (top-left cell of each standing house). A save without it gets
   `VDEFAULT` (all eight houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
 - UI-only (not saved): `UI.vBuild`, `UI.vSel`, `UI.vPlace`, `UI.vScroll`. Declared in `dev/types.d.ts`.
-- The village choice and the first-visit tip live in the settings (`localStorage` `hollow-estate-settings`).
+- The first-visit tip lives in the settings (`localStorage` `hollow-estate-settings`).
 
-## How the old hub maps onto houses
+## Which house opens which page
 
 | House | Page in the modal |
 |---|---|
@@ -101,7 +114,7 @@ Changes to existing files: `hub.js` (`renderHub` hand-over, `hubTab` routing, `h
 | Supplies | button to the provisions step of embark |
 | Graveyard | the fallen (`hubGraveyard`) |
 
-Classic `hubTab()` calls (for instance the Journal checklist) are routed to the owning house by `villageTab`; if that house is
+`hubTab(t, place)` calls (old tab names, for instance from the Journal checklist or Recruit) are routed to the owning house by `villageTab`; if that house is
 demolished a toast says to rebuild it. An open village page is redrawn after every action (`villageRefreshModal`) and closed when the
 player leaves for embark.
 
