@@ -54,19 +54,18 @@ body.reduce-motion .hud-track.pulse{animation:none}
 .hud-btns .torch-line{position:relative;overflow:hidden;width:calc(128px*var(--ts,1));padding:0 10px;display:inline-flex;
  align-items:center;justify-content:center;white-space:nowrap}
 .lb-fill,.lb-ghost,.lb-ticks{position:absolute;left:0;top:0;bottom:0;pointer-events:none}
-.lb-ghost{background:rgba(255,230,170,.28);transition:width .5s ease .45s}
-/* quiet fill: a translucent wash of the band colour, with a thin solid line along the bottom that carries the meter */
-.lb-fill{width:0;transition:width .55s ease,background-color .4s;--lc:#c98a2e;background-color:rgba(154,100,24,.28);
+.lb-ghost{width:0;background:rgba(255,230,170,.28);transition:width .5s ease .45s}
+/* quiet fill (same plate tone as every other bar button): a faint wash of the band colour, with a thin solid line along the bottom that carries the meter */
+.lb-fill{width:0;transition:width .55s ease,background-color .4s;--lc:#c98a2e;background-color:rgba(154,100,24,.12);
  box-shadow:inset 0 -2px 0 var(--lc)}
-[data-band="4"] .lb-fill{background-color:rgba(184,146,58,.24);--lc:#d9b25a}
-[data-band="3"] .lb-fill{background-color:rgba(150,134,80,.22);--lc:#a8975c}
-[data-band="2"] .lb-fill{background-color:rgba(154,100,24,.28);--lc:#c98a2e}
-[data-band="1"] .lb-fill{background-color:rgba(143,46,30,.32);--lc:#c4553a}
-[data-band="0"] .lb-fill{background-color:rgba(60,20,16,.4);--lc:#7a2e22}
+[data-band="4"] .lb-fill{background-color:rgba(184,146,58,.1);--lc:#d9b25a}
+[data-band="3"] .lb-fill{background-color:rgba(150,134,80,.1);--lc:#a8975c}
+[data-band="2"] .lb-fill{background-color:rgba(154,100,24,.12);--lc:#c98a2e}
+[data-band="1"] .lb-fill{background-color:rgba(143,46,30,.2);--lc:#c4553a}
+[data-band="0"] .lb-fill{background-color:rgba(60,20,16,.3);--lc:#7a2e22}
 .lb-ticks{right:0}.lb-ticks i{position:absolute;top:22%;bottom:22%;width:1px;background:rgba(0,0,0,.55)}
 .lb-ticks i:nth-child(1){left:25%}.lb-ticks i:nth-child(2){left:50%}.lb-ticks i:nth-child(3){left:75%}
-.lb-lbl{position:relative;display:inline-flex;align-items:center;gap:6px;color:var(--gold2);text-shadow:0 1px 2px #000}
-.torch-line .tl-w{font-weight:700;letter-spacing:.05em}
+.lb-lbl{position:relative;display:inline-flex;align-items:center;gap:6px}
 .torch-line[data-band="1"],.torch-line[data-band="0"]{border-color:rgba(220,110,80,.75)}
 .torch-line.pulse-down{animation:lightDown 1.1s ease}
 .torch-line.pulse-up{animation:lightUp 1.1s ease}
@@ -100,7 +99,7 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #loot-tray,.hud-btns{display:contents}
 .loot-chip{display:inline-flex;align-items:center;gap:5px;font-size:calc(15px*var(--ts,1));color:var(--parch);white-space:nowrap;border-radius:4px}
 .loot-chip .lc-i{font-style:normal;font-size:.8em;color:#c9a45c}
-.loot-chip.gold{color:#f6e3b0;font-weight:600;font-family:Cinzel,serif}
+.loot-chip.gold{font-family:Cinzel,serif}
 .loot-btn .lv-g,.loot-btn .lv-n{font-variant-numeric:tabular-nums}.loot-chip.gold .lc-i{color:#e8b54d}
 .turn-chips:not(:empty)~.hud-btns #btn-light{margin-left:0}
 .loot-btn{display:inline-flex;align-items:center;gap:9px}

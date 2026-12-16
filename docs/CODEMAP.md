@@ -30,7 +30,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx.js (183) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 - js/scene-skillbar.js (221) Expedition dock: action bar, combat skill cards and target/retreat preview.
-- js/scene-lantern.js (69) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
+- js/scene-lantern.js (70) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (59) Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
 - js/scene-render.js (271) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-passes.js (347) Canvas exploration, combat and particle/floater render passes.
@@ -81,7 +81,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## css/
 - css/base.css (474) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:130 · Village Hub & Places:199 · Modals & Map Nodes:247 · Embark, Destinations & Party Slots:313 · Short Landscape & Portrait Hub Overrides:390 · Checklist, Toast, Spend Feedback & Mobile Topbar:418
-- css/expedition.css (601) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:192 · Expedition Summary Overlay:252 · Short Landscape Variant:275 · Portrait Variant:323 · Fullscreen, Turn Status & Very Short Landscape:436 · Guide Card, Upward Narrator & Combat Supplies:515 · Portrait Combat & 2x2 Skill Grid:546
+- css/expedition.css (600) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:191 · Expedition Summary Overlay:251 · Short Landscape Variant:274 · Portrait Variant:322 · Fullscreen, Turn Status & Very Short Landscape:435 · Guide Card, Upward Narrator & Combat Supplies:514 · Portrait Combat & 2x2 Skill Grid:545
 - css/village.css (118) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:57 · Corner HUD:77 · Pages in modals:96 · Life:102
 
-Total JS: 10927 lines in 65 files.
+Total JS: 10928 lines in 65 files.

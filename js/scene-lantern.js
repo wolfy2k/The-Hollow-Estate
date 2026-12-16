@@ -17,9 +17,10 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
  if(!tl||!fill||!ghost||!lab)return;
  const was=tl.dataset.t==null?t:+tl.dataset.t,wasBand=tl.dataset.band==null?band:+tl.dataset.band;
  if(t!==was||!fill.style.width){
-  if(t<was&&!reducedMotion()){ // the lost light jumps to a chip at the old width, then burns off after a beat
-   ghost.style.transition='none'; ghost.style.width=was+'%'; void ghost.offsetWidth; ghost.style.transition=''; }
-  fill.style.width=t+'%'; ghost.style.width=t+'%'; tl.dataset.t=String(t); }
+  ghost.style.transition='none'; ghost.style.left=t+'%'; // the ghost covers only the light just lost, never the fill
+  if(t<was&&!reducedMotion()){ // the lost light jumps to a chip from the new to the old level, then burns off after a beat
+   ghost.style.width=(was-t)+'%'; void ghost.offsetWidth; ghost.style.transition=''; }
+  fill.style.width=t+'%'; ghost.style.width='0%'; tl.dataset.t=String(t); }
  if(band!==wasBand&&!reducedMotion()){ const k=band<wasBand?'pulse-down':'pulse-up';
   tl.classList.remove('pulse-down','pulse-up'); void tl.offsetWidth; tl.classList.add(k);
   tl.addEventListener('animationend',()=>tl.classList.remove(k),{once:true}); }
