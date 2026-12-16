@@ -16,7 +16,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (104) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-- js/ui-modal.js (175) Modals, settings, tutorial guide card, help.
+- js/ui-modal.js (176) Modals, settings, tutorial guide card, help.
 - js/hub.js (160) Title screen and village hub (roster, buildings, relief, upgrades, ending).
 - js/hub-roster.js (98) Village roster and stagecoach tabs, hero detail and upgrades of a hero.
 - js/hub-town.js (83) Village buildings: upgrades, rest and treatment, graveyard.
@@ -59,12 +59,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-errand.js (69) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (160) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-- js/expedition-camp.js (215) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
-- js/expedition-exterior.js (340) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
+- js/expedition-camp.js (247) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
+- js/expedition-exterior.js (334) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (180) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (38) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (207) Expedition rooms: stress, loot, curios, treasure, resting.
-- js/expedition-finish.js (142) Expedition end: retreat, finish and summary, campaign recap, return to village.
+- js/expedition-finish.js (155) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (164) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (133) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (138) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
@@ -82,7 +82,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## css/
 - css/base.css (475) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:131 · Village Hub & Places:200 · Modals & Map Nodes:248 · Embark, Destinations & Party Slots:314 · Short Landscape & Portrait Hub Overrides:391 · Checklist, Toast, Spend Feedback & Mobile Topbar:419
-- css/expedition.css (602) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:193 · Expedition Summary Overlay:253 · Short Landscape Variant:276 · Portrait Variant:324 · Fullscreen, Turn Status & Very Short Landscape:437 · Guide Card, Upward Narrator & Combat Supplies:516 · Portrait Combat & 2x2 Skill Grid:547
+- css/expedition.css (617) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:193 · Expedition Summary Overlay:253 · Short Landscape Variant:276 · Portrait Variant:324 · Fullscreen, Turn Status & Very Short Landscape:437 · Guide Card, Upward Narrator & Combat Supplies:516 · Portrait Combat & 2x2 Skill Grid:547
 - css/village.css (153) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:56 · Corner HUD:76 · Pages in modals:95 · Life:101
 
-Total JS: 11123 lines in 66 files.
+Total JS: 11163 lines in 66 files.

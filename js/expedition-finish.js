@@ -13,6 +13,7 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; /
 function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint('');
  const m=mission(),survivors=partyHeroes(),ext=isExterior();
+ const lostLine=ext&&!success&&!retreated?forfeitSpoils():''; // a wipe on the road leaves every carried spoil in the snow
  const {reward,posted}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
@@ -43,9 +44,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
   :'No lantern returns from the manor tonight. The village lights another, and the stagecoach — punctual as grief — brings fresh hopefuls. The campaign endures.';
  if(success)SFX.bell(); else SFX.stress();
  if(sum){ sum.hidden=false;
-  const goldSub=ext
-   ?`(${EXP.gold} kept${reward?' + '+reward+' road bonus':''}${retreated?' · 40% gold dropped in snow':''})`
-   :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
+  const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
   const metaLine=ext
    ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} · ${EXP.explored} crossroads · light ${Math.round(EXP.torch)}/100 on return`
    :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · light ${Math.round(EXP.torch)}/100 on return`;
@@ -68,6 +67,20 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ${wasBoss?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
    </div>`; }
  updateHUD(); }
+/** Summary note under the gold total: kept + road bonus, the retreat's drop, or what a wipe lost. */
+function summaryGoldSub(ext,reward,retreated,lostLine){
+ return ext
+   ?(lostLine?`(${lostLine})`:`(${EXP.gold} kept${reward?' + '+reward+' road bonus':''}`
+    +`${retreated?` · ${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% gold dropped in snow`:''})`)
+   :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
+}
+/** A wipe on the road: carried gold, crests, busts and named finds are all lost. Returns the summary note. */
+function forfeitSpoils(){
+ const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(EXP.crests+' crests'); if(EXP.busts)p.push(EXP.busts+' busts');
+ if(EXP.loot.length)p.push(EXP.loot.length+' find'+(EXP.loot.length===1?'':'s'));
+ EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[];
+ return p.length?'lost with the party: '+p.join(', '):'nothing was carried';
+}
 /* Apply victory rewards, exterior depth bonuses and quest progression. */
 function finishRewards(m,ext,success){
  let reward=0,bonusCrests=0,bonusBusts=0,posted=[];

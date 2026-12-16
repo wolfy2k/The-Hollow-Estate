@@ -149,7 +149,8 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  once any roadside encounter is finished, with ${Math.round(TUNE.exterior.flareBonusShare*100)}% of that bonus.
  <b>Retreat</b> between fights drops
  <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits the bonus and adds
- ${TUNE.expedition.retreatStress} stress. In the manor, retreat keeps loot but forfeits the quest reward.</p>
+ ${TUNE.expedition.retreatStress} stress.
+ If the party falls on the road, <b>everything carried is lost</b>. In the manor, retreat keeps loot but forfeits the quest reward.</p>
  <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
  +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
  +${TUNE.combat.fleeStressFail} stress. On the road, a successful flight falls back to the last signpost

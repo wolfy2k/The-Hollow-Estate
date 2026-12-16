@@ -599,3 +599,18 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
 @media (orientation:portrait) and (max-width:600px){
  .game-shell.in-combat{--dock-ref:183px}
 }
+
+/* Camp decision (showCampDecision): the safe sum now against the bigger bonus ahead and what it puts at stake */
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.cc-side{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-bg)}
+.cc-safe{border-color:rgba(255,215,106,.45)}
+.cc-risk{border-color:rgba(232,120,106,.5)}
+.cc-side h3{margin:0;font-family:Cinzel,serif;font-size:calc(16px*var(--ts,1));letter-spacing:.05em}
+.cc-total{font-family:Cinzel,serif;font-weight:700;font-size:calc(30px*var(--ts,1));color:#ffd76a}
+.cc-risk .cc-total{color:#ffb07a}
+.cc-total small{font-size:calc(13px*var(--ts,1));font-weight:400;opacity:.8}
+.cc-sum,.cc-note{margin:0;font-size:calc(14px*var(--ts,1));opacity:.9}
+.cc-risks{margin:2px 0 6px;padding-left:18px;font-size:calc(14px*var(--ts,1));line-height:1.4}
+.cc-risks b{color:#ffbfa3}
+.cc-side .btn{margin-top:auto}
+@media (max-width:620px){ .cc-grid{grid-template-columns:1fr} .cc-total{font-size:calc(24px*var(--ts,1))} }

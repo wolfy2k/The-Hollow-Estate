@@ -142,7 +142,7 @@ function toggleLoot(){ const s=scene(); s.lootOpen=!s.lootOpen; if(s.lootOpen){ 
 /** Spoils panel: the map dialog's frame (title, intro, picture, footer with the cost of leaving and Close). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
- const risk=ext?`Retreat drops <b>${EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)}g</b> · Flee <b>${Math.round(EXP.gold*T.fleeGoldDrop)}g</b>`
+ const risk=ext?`Retreat drops <b>${EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)}g</b> · Flee <b>${Math.round(EXP.gold*T.fleeGoldDrop)}g</b> · a wipe loses all`
   :'Retreat keeps what you carry';
  const finds=EXP.loot.length?`<div class="lt-head">Named finds</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(l)}</div>`).join('')
   :'<p class="small lt-empty">No named finds yet. Curios, strongboxes and the road pay them out.</p>';

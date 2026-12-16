@@ -9,6 +9,9 @@
   Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 10% per camp reached
   THIS run, max +`campBonusCap`). Ride Home pays all of it, a Signal Flare `flareBonusShare` (half), retreat or wipe nothing.
   The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
+- The camp's choice is shown as a panel (`showCampDecision`, on arrival and from Ride Home / the carriage): "Ride home now:
+  +X (carried + road bonus), safe" against "Press on: next camp's bonus, new best; at stake X and all finds, danger,
+  lantern, worn heroes". A WIPE on the road loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per 5-crossroads stretch + `fightSecondChance` of a 2nd,
