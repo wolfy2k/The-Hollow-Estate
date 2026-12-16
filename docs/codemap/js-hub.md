@@ -1,3 +1,3 @@
-# js/hub.js · 149 lines
+# js/hub.js · 159 lines
 Title screen and village hub (roster, buildings, relief, upgrades, ending).
-Functions: render:7 renderTitle:17 titleParallax:31 newGame:36 continueGame:43 hubTab:50 renderHub:51-107 resetCampaign:108 marchChecklist:111 hubEstate:124 noticeBoardHTML:139
+Functions: render:7 renderTitle:20 titleParallax:34 newGame:39 continueGame:46 hubTab:53 renderHub:55-113 hubNarratorLine:114 resetCampaign:118 marchChecklist:121 hubEstate:134 noticeBoardHTML:149

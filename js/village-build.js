@@ -1,0 +1,76 @@
+/* The Hollow Estate — Ještěd · js/village-build.js
+   Map village Build mode: add a building from a plan, drag & drop to move (tap-select is the fallback), demolish (plan stays).
+   Outside Build mode a click on empty ground does nothing. The Road Gate can be neither moved nor demolished.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+let _vd=null,_vTap=null,_vArm='';
+function villageBarHTML(){ const sel=UI.vSel,b=UI.vPlace&&vBuildOf(UI.vPlace);
+ if(b)return `<span class="vhint">Tap a free spot for the ${b.n}${kbd('Esc cancels')}</span><button class="vbtn"
+ data-act="villageCancelPlace">Cancel</button>`;
+ return `<button class="vbtn" data-act="villagePlanList">＋ Add building</button>${sel
+  ?`<span class="vhint">${vBuildOf(sel).n}: drag to move, or tap a free spot</span><button class="vbtn danger"
+ data-act="villageDemolishAsk">Demolish</button>`
+  :'<span class="vhint">Drag a house to move it</span>'}`; }
+function villageBarRefresh(){ const b=$('#vbar'); if(b)b.innerHTML=villageBarHTML();
+ $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); }
+function villageBuild(){ SFX.click(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; render();
+ if(UI.vBuild)toast('Build: drag a house to move it, or tap one to select it.'); }
+function villagePlanList(){ SFX.click(); const pl=villagePlans();
+ modal(`<h2>Plans</h2><p class="small" style="margin:8px 0">Plans are found along the road. A plan stays yours when its house is pulled
+ down.</p>
+  ${pl.length?`<div class="vplans">${pl.map(b=>`<button class="vplan" data-act="villagePick" data-a1="${b.id}"><img
+ src="assets/${b.img}.webp" alt="">
+   <b>${b.n}</b><span class="small">Place on the map</span></button>`).join('')}</div>`
+  :'<p class="narrator">“Every plan you own already stands.”</p>'}`); }
+function villagePick(id){ closeModal(); const s=vFirstSpot(); if(!s){ toast('There is no room left on the grid. Demolish a house first.');
+ return; }
+ UI.vPlace=id; UI.vSel=null; _vArm=''; renderVillage(); vGhost(s[0],s[1],true,vBuildOf(id).img); }
+function villageCancelPlace(){ SFX.click(); UI.vPlace=null; _vArm=''; renderVillage(); }
+function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id); if(!b)return; SFX.click();
+ confirmModal(`Demolish the ${b.n}? Its plan stays with you, so it can be raised again.`,()=>{
+  if(villageDemolish(id)){ UI.vSel=null; SFX.bell(); renderVillage(); toast(`The ${b.n} is pulled down. Its plan is kept.`); } }); }
+function villageGateLock(){ toast('The Road Gate is part of the road. It cannot be moved or demolished.'); }
+/** Pointer position as grid cells (0,0 = top-left cell of the 8x8 grid). */
+function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
+ return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
+function vGhost(gx,gy,ok,img){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
+ g.hidden=false; g.className='vghost '+(ok?'ok':'bad'); g.style.left=(VMARGIN+gx)*cs+'px'; g.style.top=(VMARGIN+gy)*cs+'px';
+ if(img&&g.dataset.img!==img){ g.dataset.img=img; g.innerHTML=`<img src="assets/${img}.webp" alt="">`; } }
+function vHideGhost(){ const g=$('#vghost'); if(g)g.hidden=true; }
+/** Top-left cell of a 2x2 house centred under the pointer. */
+const vCentred=c=>[clamp(Math.round(c[0]-1),0,VGRID-2),clamp(Math.round(c[1]-1),0,VGRID-2)];
+function vPlaceGhost(c,skip){ const [gx,gy]=vCentred(c),id=skip||UI.vPlace;
+ vGhost(gx,gy,vFits(villageHouses(),gx,gy,skip),vBuildOf(id).img); return [gx,gy]; }
+const inWorld=e=>!!(UI.vBuild&&UI.screen==='hub'&&e.target.closest&&e.target.closest('#vworld'));
+document.addEventListener('pointerdown',e=>{ if(!inWorld(e))return; const h=e.target.closest('.vh'),c=vCell(e);
+ if(h&&!UI.vPlace){ const id=h.dataset.house,p=villageHouses()[id];
+  _vd={id,ox:c[0]-p[0],oy:c[1]-p[1],sx:e.clientX,sy:e.clientY,on:false,was:UI.vSel===id,gx:p[0],gy:p[1]}; UI.vSel=id; villageBarRefresh(); }
+ else{ _vTap={x:e.clientX,y:e.clientY}; if(UI.vPlace)vPlaceGhost(c); } });
+document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')return; const c=vCell(e); if(!c)return;
+ if(_vd){ if(!_vd.on&&Math.hypot(e.clientX-_vd.sx,e.clientY-_vd.sy)>7){ _vd.on=true; const el=$(`.vh[data-house="${_vd.id}"]`);
+ if(el)el.classList.add('dragging'); }
+  if(_vd.on){ _vd.gx=clamp(Math.round(c[0]-_vd.ox),0,VGRID-2); _vd.gy=clamp(Math.round(c[1]-_vd.oy),0,VGRID-2);
+   vGhost(_vd.gx,_vd.gy,vFits(villageHouses(),_vd.gx,_vd.gy,_vd.id),vBuildOf(_vd.id).img); } }
+ else if(UI.vPlace&&e.target.closest&&e.target.closest('#vworld'))vPlaceGhost(c); });
+function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.remove('dragging'); vHideGhost();
+ if(d.on){ _vSwallow=true; const p=villageHouses()[d.id];
+  if(d.gx===p[0]&&d.gy===p[1])return;
+  if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else toast('No room there.');
+ } else if(d.was){ UI.vSel=null; villageBarRefresh(); } }
+/** A tap on empty ground: place the plan being placed (touch: second tap on the same spot), or move the selected house there. */
+function vTapGround(e,c){ const [gx,gy]=vCentred(c),h=villageHouses(),key=gx+','+gy;
+ if(UI.vPlace){ if(e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; toast('Tap again to build here.'); return; }
+  if(!vFits(h,gx,gy)){ toast('No room there.'); return; }
+  const id=UI.vPlace; villagePlace(id,gx,gy); UI.vPlace=null; _vArm=''; SFX.bell(); renderVillage(); toast(`The ${vBuildOf(id).n} is
+ raised.`); return; }
+ if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
+ } }
+document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;
+ if(_vd){ const d=_vd; _vd=null; vDrop(d); return; }
+ const t=_vTap; _vTap=null; if(!t||Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||!inWorld(e))return;
+ if(e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(c)vTapGround(e,c); });
+document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;
+ if(UI.vPlace)villageCancelPlace(); else if(UI.vSel){ UI.vSel=null; villageBarRefresh(); } else villageBuild(); });
+registerFns({villageBuild,villagePlanList,villagePick,villageCancelPlace,villageDemolishAsk,villageGateLock});

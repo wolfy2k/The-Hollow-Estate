@@ -16,10 +16,15 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (75) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-- js/ui-modal.js (164) Modals, settings, tutorial guide card, help.
-- js/hub.js (149) Title screen and village hub (roster, buildings, relief, upgrades, ending).
+- js/ui-modal.js (172) Modals, settings, tutorial guide card, help.
+- js/hub.js (159) Title screen and village hub (roster, buildings, relief, upgrades, ending).
 - js/hub-roster.js (98) Village roster and stagecoach tabs, hero detail and upgrades of a hero.
-- js/hub-town.js (81) Village buildings: upgrades, rest and treatment, graveyard.
+- js/hub-town.js (83) Village buildings: upgrades, rest and treatment, graveyard.
+- js/village-state.js (58) Map village (alternative to the classic hub, Settings → Village): which house stands where on the 8x8 grid,
+- js/village-deco.js (119) Map village terrain: trampled paths (BFS from the gate), deterministic decoration (same layout = same decoration,
+- js/village-art.js (44) Hand-drawn SVG for the map village pieces that have no painted asset: the Road Gate (high angle, like the houses:
+- js/village.js (142) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village-build.js (77) Map village Build mode: add a building from a plan, drag & drop to move (tap-select is the fallback), demolish (plan stays).
 - js/embark.js (192) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-fx.js (183) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
@@ -71,11 +76,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (105) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-smoke.js (278) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/types.d.ts (144) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:138
+- dev/dev-smoke.js (296) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/types.d.ts (148) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:140
 
 ## css/
 - css/base.css (459) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:33 · Backdrops & Title Screen:69 · Shell, Topbar, Tabs & Hero Cards:111 · Village Hub & Places:180 · Modals & Map Nodes:228 · Embark, Destinations & Party Slots:294 · Short Landscape & Portrait Hub Overrides:371 · Checklist, Toast, Spend Feedback & Mobile Topbar:400
 - css/expedition.css (607) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:124 · Skill Cards, Minimap, Lantern & Spoils Panels:197 · Expedition Summary Overlay:257 · Short Landscape Variant:280 · Portrait Variant:328 · Fullscreen, Turn Status & Very Short Landscape:442 · Guide Card, Upward Narrator & Combat Supplies:521 · Portrait Combat & 2x2 Skill Grid:552
+- css/village.css (99) sections: Map & world:3 · Houses, gate, camps, locations:14 · Build mode:35 · Corner HUD:52 · Pages in modals:76 · Life:87
 
-Total JS: 10144 lines in 60 files.
+Total JS: 10591 lines in 65 files.

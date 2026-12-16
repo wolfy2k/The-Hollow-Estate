@@ -30,6 +30,7 @@
   }
 
   async function smoke() {
+    settings().village = 'classic'; // the older steps drive the classic hub; the map village has its own step
     /** @type {[string, boolean, string][]} */ const res = [];
     const step = async (name, fn) => {
       const before = pageErrors.length;
@@ -270,6 +271,23 @@
       if (!campRecordArrival({ camp: 4, depth: 4 * step5 }) || G.path.best !== 4) return 'camp beyond best not recorded';
       await toExterior({ start: '0' });
       return (Number(EXP.startCamp) === 0 && EXP.depth === 0 && EXP.map.rooms[EXP.room].type === 'entrance') || 'scratch start wrong';
+    });
+    await step('map village: world renders, house page, build/move/demolish/plan, deterministic decor, camp embark', async () => {
+      await toHub({}); G.path.best = 3; settings().village = 'map'; render();
+      if (!$('#vworld') || $$('.vh').length !== 8 || !$('.vgate') || $$('.vcamp').length < 3) return 'map did not render';
+      $('.vh[data-house="smith"]').click(); if (!$('#modal-root .vmodal')) return 'house page did not open'; closeModal();
+      villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
+      $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
+      if (villagePlace('smith', 1, 0) || !villagePlace('smith', 5, 2)) return 'move rules wrong';
+      const h = villageHouses(), P = villagePaths(h, false), a = JSON.stringify(villageDecor(h, false, 6, 'k'));
+      if (a !== JSON.stringify(villageDecor(h, false, 6, 'k'))) return 'decor not deterministic';
+      const cell = d => Math.floor(d.x) + ',' + Math.floor(d.y);
+      if (villageDecor(h, false, 6, 'k').items.some(d => P.occ.has(cell(d)) || P.cells.has(cell(d)))) return 'decor on a house or path';
+      if (!villageDemolish('smith') || villagePlans().length !== 8 - Object.keys(villageHouses()).length) return 'demolish/plan';
+      if (!villagePlace('smith', 4, 3)) return 'plan could not be placed again';
+      villageBuild(); $('.vcamp[data-a1="2"]').click();
+      if (UI.screen !== 'embark' || Number(UI.startCamp) !== 2) return 'camp embark: ' + UI.screen + UI.startCamp;
+      settings().village = 'classic'; UI.screen = 'hub'; render(); return !!$('.hub-scene') || 'classic hub not restored';
     });
   }
 

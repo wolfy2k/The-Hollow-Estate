@@ -1,4 +1,4 @@
-# js/hub-town.js · 81 lines
+# js/hub-town.js · 83 lines
 Village buildings: upgrades, rest and treatment, graveyard.
 Consts: UPGRADES:6
-Functions: costStr:12 canAfford:13 hubUpgrades:14 buyUpgrade:23 reliefCost:28 hubRelief:30 relief:54 treatAffliction:59 treatQuirk:62 hubGraveyard:66
+Functions: costStr:12 canAfford:13 upgradeCard:15 hubUpgrades:22 buyUpgrade:25 reliefCost:30 hubRelief:32 relief:56 treatAffliction:61 treatQuirk:64 hubGraveyard:68

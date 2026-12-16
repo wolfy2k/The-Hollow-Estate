@@ -131,6 +131,8 @@ interface Game {
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
   quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[] };
   // optional, set lazily
+  /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent; its plan stays). */
+  village?: { houses: Record<string, number[]> };
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
 }
 
@@ -140,4 +142,6 @@ interface UIState {
   prov: Record<string, number>; place?: string | null; pop?: any;
   /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
   startCamp?: number;
+  /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top]. */
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vScroll?: number[];
 }

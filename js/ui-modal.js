@@ -55,6 +55,12 @@ function showSettings(){ SFX.click(); const st=settings();
  <div class="grid" style="gap:10px;margin-top:12px">
   <div class="row"><span style="flex-basis:100%">Text size</span>
    ${/** @type {[number,string][]} */([[0.92,'Small'],[1,'Normal'],[1.14,'Large'],[1.28,'Largest']]).map(([v,n])=>`<button class="ghost ${Math.abs((st.text||1)-v)<.01?'sel':''}" aria-pressed="${Math.abs((st.text||1)-v)<.01}" style="flex:1;padding:10px 4px" data-act="setSetting" data-a1="text" data-a2="${v}">${n}</button>`).join('')}</div>
+  <div class="row"><span style="min-width:170px">Village</span>
+   <button class="ghost ${st.village==='classic'?'sel':''}" aria-pressed="${st.village==='classic'}"
+    data-act="setSetting" data-a1="village" data-a2="classic">Classic</button>
+   <button class="ghost ${st.village!=='classic'?'sel':''}" aria-pressed="${st.village!=='classic'}"
+    data-act="setSetting" data-a1="village" data-a2="map">Map</button>
+   <span class="small">Map: one world of houses and road. Build your own village.</span></div>
   <div class="row"><span style="min-width:170px">Reduced motion</span>
    <button class="ghost ${st.motion?'sel':''}" aria-pressed="${!!st.motion}" data-act="setSetting" data-a1="motion" data-a2="true">On</button>
    <button class="ghost ${!st.motion?'sel':''}" aria-pressed="${!st.motion}" data-act="setSetting" data-a1="motion" data-a2="false">Off</button>
@@ -78,7 +84,9 @@ function showSettings(){ SFX.click(); const st=settings();
  </div>
  <div class="row" style="margin-top:18px"><button class="primary" data-act="closeModal">Done</button>
  <button class="ghost" data-act="showHelp">How to play</button></div>`); }
-function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){} showSettings(); }
+function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
+ if(k==='village'&&UI.screen==='hub')render();
+ showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(G){G.tutDone=!on; if(on)G.tut={}; save();} if(!on)guideReset(); showSettings(); }

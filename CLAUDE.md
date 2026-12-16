@@ -31,7 +31,7 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
 
 ## Layout
-`index.html` loads, in this order: core, data*, audio, state, ui*, hub*, embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
+`index.html` loads, in this order: core, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
 (ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - File roles (what each `core/data/ui/hub/scene/expedition/combat` file does): `docs/SUBSYSTEMS.md`, or the purpose lines in `docs/CODEMAP.md`.
 - Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).

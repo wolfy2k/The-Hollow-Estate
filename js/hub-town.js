@@ -11,14 +11,16 @@ const UPGRADES=[
  {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week.',cost:l=>({crests:2+l*2,busts:1+l})}];
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
-function hubUpgrades(){ return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
- ${UPGRADES.map(u=>{const lvl=G.upgrades[u.id],cost=lvl>=3?null:u.cost(lvl);
-  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{const n=v-G[k];return `${n} more ${k==='crests'?'crest':'bust'}${n===1?'':'s'}`;}):[];
-  return `<div class="panel" ${UI.place===u.n?'style="outline:2px solid var(--amber)"':''}><img class="place-banner" src="assets/${u.img}.webp" alt="${u.n}"><h3>${u.n} <span class="gold">${levelPips(lvl,3)}</span></h3>
+/** One upgrade card (the classic Upgrades tab lists all; the map village shows the one its house owns). */
+function upgradeCard(u){ const lvl=G.upgrades[u.id],cost=lvl>=3?null:u.cost(lvl);
+ const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{const n=v-G[k];return `${n} more ${k==='crests'?'crest':'bust'}${n===1?'':'s'}`;}):[];
+ return `<div class="panel" ${UI.place===u.n?'style="outline:2px solid var(--amber)"':''}><img class="place-banner" src="assets/${u.img}.webp" alt="${u.n}"><h3>${u.n} <span class="gold">${levelPips(lvl,3)}</span></h3>
   <p class="small">${u.d}</p><div class="act block" style="margin-top:10px">
   ${cost?`<button data-act="buyUpgrade" data-a1="${u.id}" ${canAfford(cost)?'':'disabled'}>Upgrade · ${costStr(cost)}</button>${needText(miss.length?'Need '+miss.join(' and '):'')}`
    :`<button disabled>Fully restored</button>${needText('Max level')}`}
-  </div></div>`;}).join('')}</div>
+  </div></div>`; }
+function hubUpgrades(){ return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+ ${UPGRADES.map(upgradeCard).join('')}</div>
  <p class="small" style="margin-top:12px">Crests and busts are heirlooms recovered from the manor’s curios and strongboxes.</p>`; }
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=3)return;
  const cost=u.cost(lvl); if(!canAfford(cost))return;

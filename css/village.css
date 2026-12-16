@@ -1,0 +1,101 @@
+/* The Hollow Estate — Ještěd: map village (Settings → Village → Map). Loads after expedition.css.
+   One world (canvas terrain + DOM houses) inside a scroller; corner HUD; Build mode. Houses never scale; hover = glow + label. */
+/* ===== Map & world ===== */
+body.bg-village{overflow:hidden;background:#0a1019}
+.village{position:fixed;inset:0;z-index:2;background:#0f1824;touch-action:manipulation}
+.vmap{position:absolute;inset:0;overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none;
+ scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.45) transparent;overscroll-behavior:contain}
+.village:not(.vport) .vmap{overflow-y:hidden}
+.village.vport .vmap{overflow-x:hidden}
+.vmap.panning{cursor:grabbing}
+.vworld{position:relative}
+.village.vport .vworld{margin-top:44px}
+.vterrain{position:absolute;left:0;top:0;display:block;pointer-events:none}
+/* ===== Houses, gate, camps, locations ===== */
+.vh,.vgate,.vcamp,.vloc{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.vh{width:calc(var(--cs)*2);height:calc(var(--cs)*2)}
+.vh img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.4);height:auto;
+ max-width:none;user-select:none;-webkit-user-drag:none;transition:filter .18s}
+/* the global button:hover plate (dark gradient, border, shadow) must never paint behind a map piece */
+button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled)
+ {background:none;border:0;box-shadow:none;color:inherit}
+.vh:hover img,.vh:focus-visible img,.vloc:hover img,.vloc:focus-visible img{filter:drop-shadow(0 0 calc(var(--cs)*.12) rgba(255,208,140,.85)) brightness(1.08)}
+.vgate:hover .vgate-art,.vgate:focus-visible .vgate-art,.vcamp:hover .vcamp-art,.vcamp:focus-visible .vcamp-art,.vrumour-art:hover
+ {filter:drop-shadow(0 0 calc(var(--cs)*.12) rgba(255,208,140,.85)) brightness(1.1)}
+.vh:focus-visible,.vgate:focus-visible,.vcamp:focus-visible,.vloc:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
+.vgate-art,.vcamp-art,.vrumour-art{display:block;width:100%;height:100%;overflow:visible;transition:filter .18s}
+.vloc img{width:100%;height:100%;object-fit:contain;transition:filter .18s;-webkit-user-drag:none}
+.vcamp.dim{opacity:.4;filter:grayscale(.55);cursor:default}
+.vl{position:absolute;left:50%;bottom:calc(var(--cs)*.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;
+ white-space:nowrap;pointer-events:none;font-family:Cinzel,serif;font-weight:700;font-size:calc(clamp(9px,var(--cs)*.17,13px)*var(--ts,1));letter-spacing:.05em;line-height:1.15;
+ color:#f6ead0;background:rgba(5,8,13,.74);border:1px solid rgba(201,164,92,.42);border-radius:10px;padding:2px 9px;text-shadow:0 1px 3px #000;
+ transition:background .15s,border-color .15s,color .15s}
+.vl small{font-family:'Crimson Pro',Georgia,serif;font-size:calc(clamp(8px,var(--cs)*.14,11px)*var(--ts,1));letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.vh:hover .vl,.vh:focus-visible .vl,.vgate:hover .vl,.vcamp:hover .vl,.vloc:hover .vl{background:rgba(24,18,10,.9);border-color:var(--gold2);color:#fff}
+.vcamp .vl{bottom:auto;top:100%}
+.vgate .vl{bottom:auto;top:calc(100% + 2px)}
+.vloc .vl{bottom:calc(var(--cs)*.1)}
+/* ===== Build mode ===== */
+.vgrid{position:absolute;pointer-events:none;z-index:2;border:1px solid rgba(232,207,148,.4);border-radius:4px;background-color:rgba(232,207,148,.05);
+ background-image:linear-gradient(rgba(232,207,148,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(232,207,148,.2) 1px,transparent 1px);
+ background-size:var(--cs) var(--cs)}
+.vbuild .vh{touch-action:none;cursor:grab}
+.vbuild .vcamp,.vbuild .vloc{pointer-events:none;opacity:.55}
+.vbuild .vh:hover img{filter:none}
+.vh.sel::before{content:'';position:absolute;inset:0;z-index:2;border:2px dashed var(--amber);border-radius:6px;background:rgba(232,163,61,.14);pointer-events:none}
+.vh.dragging{opacity:.4}
+.vplacing .vmap{cursor:crosshair}
+.vghost{position:absolute;width:calc(var(--cs)*2);height:calc(var(--cs)*2);pointer-events:none;z-index:60;border:2px solid;border-radius:6px}
+.vghost.ok{border-color:#7fd4a0;background:rgba(80,200,130,.18)}
+.vghost.bad{border-color:#e0605c;background:rgba(200,60,60,.22)}
+.vghost img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.4);max-width:none;opacity:.78}
+.vplans{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.vplan{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;height:auto}
+.vplan img{width:100%;height:96px;object-fit:contain}
+/* ===== Corner HUD ===== */
+.vhud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.vhud>*{pointer-events:auto}
+.vbtn{min-height:38px;padding:6px 14px;border-radius:19px;background:rgba(10,12,16,.82);font-size:calc(13px*var(--ts,1));
+ box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.vbtn .vsub{color:var(--dim);margin-left:4px}
+.vbtn.on{background:linear-gradient(180deg,#c98a2c,#8a5a16);border-color:var(--gold2);color:#1a1208}
+.vbtn.danger{border-color:var(--blood);color:#ffb0aa}
+.vtl,.vtr,.vbl,.vbr,.vres{position:absolute}
+.vtl{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
+.vtr{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top))}
+.vbl{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
+.vbr{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
+.vbr .vbtn{min-width:40px;padding:6px 10px}
+.vres{left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:12px;padding:7px 14px;border-radius:19px;
+ background:rgba(5,8,13,.74);border:1px solid var(--line);font-size:calc(14px*var(--ts,1));white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.vres b{color:#fff}
+.vres .coin{color:var(--gold2)}.vres .crest{color:#7fd4c9}.vres .bust{color:#d9a8ff}
+.vbar{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:10px;align-items:center;
+ justify-content:center;flex-wrap:nowrap;white-space:nowrap;padding:5px 8px;border-radius:19px;background:rgba(5,8,13,.84);border:1px solid var(--line-strong)}
+.vbuild .vres{display:none}
+.village.vport .vbar{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 2px);left:calc(50% + 28px)}
+.village.vport.vbuild .vbr{display:none}
+.vhint{font-size:calc(14px*var(--ts,1));color:var(--parch);max-width:30ch;white-space:normal;line-height:1.15}
+/* ===== Pages in modals ===== */
+.modal:has(.vmodal){max-width:min(980px,94vw)}
+.vm-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.vm-art{width:88px;height:64px;object-fit:contain}
+.vm-head h2{margin:0}
+@media(max-width:720px){
+ .vres{gap:8px;padding:5px 10px}
+ .vhint{display:none}
+ .vbtn{padding:5px 11px}
+}
+body.reduce-motion .vh img,body.reduce-motion .vl{transition:none}
+/* ===== Life ===== */
+.vsmoke{position:absolute;top:8%;width:calc(var(--cs)*.2);height:calc(var(--cs)*.2);margin-left:calc(var(--cs)*-.1);border-radius:50%;
+ background:rgba(214,222,236,.5);filter:blur(3px);pointer-events:none;z-index:1;animation:vsmoke 5s ease-out infinite}
+.vh:nth-child(odd) .vsmoke{animation-delay:-2.4s}
+@keyframes vsmoke{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.7}100%{transform:translate(calc(var(--cs)*.3),calc(var(--cs)*-.9)) scale(2.4);opacity:0}}
+.vcamp:not(.dim) .vcamp-art{animation:vfire 2.6s ease-in-out infinite}
+@keyframes vfire{0%,100%{filter:brightness(1)}45%{filter:brightness(1.14)}70%{filter:brightness(.96)}}
+.vfade{position:absolute;pointer-events:none;z-index:4;transition:opacity .3s;background:linear-gradient(90deg,transparent,rgba(8,12,18,.7));right:0;top:0;bottom:0;width:70px}
+.village.vport .vfade{left:0;right:0;top:auto;bottom:0;width:auto;height:70px;background:linear-gradient(180deg,transparent,rgba(8,12,18,.7))}
+.village.vend .vfade{opacity:0}
+body.reduce-motion .vsmoke{display:none}
+body.reduce-motion .vcamp .vcamp-art{animation:none}

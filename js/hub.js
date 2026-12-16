@@ -7,7 +7,10 @@
 function render(){ // a re-render rebuilds the DOM: put keyboard focus back on the same control
  const f=/** @type {any} */(document.activeElement),fa=f&&f.dataset&&f.dataset.act?[f.dataset.act,f.dataset.a1,f.dataset.a2]:null,scr=UI.screen;
  // painted backdrop layer (body::before) + snow between painting and cards
- document.body.classList.toggle('bg-hub',scr==='hub'); document.body.classList.toggle('bg-embark',scr==='embark');
+ const vil=scr==='hub'&&villageOn();
+ document.body.classList.toggle('bg-hub',scr==='hub'&&!vil); document.body.classList.toggle('bg-village',vil);
+ document.body.classList.toggle('bg-embark',scr==='embark');
+ if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player into embark
  if(UI.screen==='title')renderTitle();
  else if(UI.screen==='hub')renderHub();
  else if(UI.screen==='embark')renderEmbark();
@@ -47,8 +50,10 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
  render(); }
 /* Only "The Village" carries the full painted scene; every other tab gets a
    ~140px strip, so its content starts near the top without any scrolling. */
-function hubTab(t,place){ UI.hubTab=t; UI.place=place||null; SFX.click(); render(); }
-function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save();} startAmbient(); const tabs=[['estate','The Village'],['roster','Roster'],['coach','Stagecoach'],['upgrades','Upgrades'],['relief','Rest & Treatment'],['graveyard','Graveyard']];
+function hubTab(t,place){ if(villageOn()&&UI.screen==='hub'){ villageTab(t,place); return; }
+ UI.hubTab=t; UI.place=place||null; SFX.click(); render(); }
+function renderHub(){ if(villageOn()){ renderVillage(); return; }
+ if(G.roster.length+G.coach.length<4){refreshCoach();save();} startAmbient(); const tabs=[['estate','The Village'],['roster','Roster'],['coach','Stagecoach'],['upgrades','Upgrades'],['relief','Rest & Treatment'],['graveyard','Graveyard']];
  let body='';
  if(UI.hubTab==='estate')body=hubEstate();
  else if(UI.hubTab==='roster')body=hubRoster();
@@ -87,7 +92,7 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content ${full?'':'hub-compact'}">
   <div class="hub-head"><div style="flex:1;min-width:260px">
    <h2>The Village Beneath Ještěd</h2>
-   <p class="narrator">“${G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.':!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.':G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.':'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'}”</p></div>
+   <p class="narrator">“${hubNarratorLine()}”</p></div>
    <div class="row">
     <button class="primary big" data-act="gotoEmbark">Embark</button>
     <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b></span>
@@ -105,6 +110,11 @@ function renderHub(){ if(G.roster.length+G.coach.length<4){refreshCoach();save()
  // ...and fade whichever edge still has tabs behind it, so the hidden ones are discoverable
  const edges=()=>{ tb.classList.toggle('more-l',tb.scrollLeft>2); tb.classList.toggle('more-r',tb.scrollLeft+tb.clientWidth<tb.scrollWidth-2); };
  if(tb){ edges(); tb.addEventListener('scroll',edges,{passive:true}); } }
+/** The narrator's line under the village title (classic hub header, map-village Journal). */
+function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.'
+ :!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.'
+ :G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.'
+ :'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'; }
 function resetCampaign(){ confirmModal('Abandon this campaign entirely? Heroes, graves and gold will be forgotten.',()=>{
   localStorage.removeItem(SAVE_KEY); G=null; EXP=null; UI.screen='title'; render(); }); }
 /* "Before you march": jump buttons built from data the hub already keeps. */
