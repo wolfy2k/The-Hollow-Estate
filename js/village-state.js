@@ -7,7 +7,7 @@
 /** Build grid in cells (houses are 2x2; keep it EVEN). Everything else (gate, road, clearings) derives from it. */
 const VGRID=10, VMARGIN=1;
 const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road centre line, east/south edge of the grid
-/** Buildings of the map village. `tab` = the classic hub page the house opens; `up` = its UPGRADES id. */
+/** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id. */
 const VBUILD=[
  {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach'},
  {id:'tavern',img:'v-tavern',n:'Tavern',tab:'relief',up:'tavern'},
