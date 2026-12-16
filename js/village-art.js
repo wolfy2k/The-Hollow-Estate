@@ -164,7 +164,7 @@ function vProp(c,x,y,s,kind){
  c.restore(); }
 
 /** Lit windows per painted house, found in the art: x,y (% of the picture) and size (% of its width). Lets them flicker.
- *  If a house picture is repainted or re-cropped, redo its entry (`npm run check` warns when the aspect ratio changes). */
+ *  If a house picture is repainted or re-cropped, redo its entry (`npm run check` fails when the aspect ratio changes). */
 const VWIN={
  coach:{ar:1.892,w:''}, graveyard:{ar:1.774,w:''}, // no lit windows to speak of (listed so `npm run check` knows they were looked at)
  abbey:{ar:1.204,w:'35.4,37.8,0.75 35.4,40.1,1.13 34.8,59.5,0.95 33.5,61,0.97 35.6,61.6,0.97'+

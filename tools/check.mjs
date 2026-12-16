@@ -134,7 +134,7 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   for (const p of lfFiles) if (read(p).includes('\r')) err(`${p}: contains CRLF line endings (must be LF)`);
 }
 
-/* 5d. VWIN (lit-window glows, js/village-art.js) was measured on the house art: warn when a picture changed shape or has no entry. */
+/* 5d. VWIN (lit-window glows, js/village-art.js) was measured on the house art: error when a picture changed shape or has no entry. */
 {
   const webpSize = file => {
     const b = readFileSync(join(ROOT, 'assets', file)), t = b.toString('latin1', 12, 16);
@@ -150,9 +150,9 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   if (!Object.keys(win).length || !pics.length) warn('could not parse VWIN / house pictures (check.mjs needs updating)');
   else for (const [id, img] of pics) {
     const file = img + '.webp', dim = existsSync(join(ROOT, 'assets', file)) ? webpSize(file) : null;
-    if (!(id in win)) warn(`js/village-art.js VWIN has no entry for '${id}' (assets/${file}): add its lit windows, or an empty one {ar:..,w:''}`);
+    if (!(id in win)) err(`js/village-art.js VWIN has no entry for '${id}' (assets/${file}): add its lit windows, or an empty one {ar:..,w:''}`);
     else if (dim && Math.abs(dim[0] / dim[1] / win[id] - 1) > .01)
-      warn(`js/village-art.js VWIN['${id}'] is stale: assets/${file} is now ${dim[0]}x${dim[1]} (aspect ${(dim[0] / dim[1]).toFixed(3)}), entry says ${win[id]}`);
+      err(`js/village-art.js VWIN['${id}'] is stale: assets/${file} is now ${dim[0]}x${dim[1]} (aspect ${(dim[0] / dim[1]).toFixed(3)}), entry says ${win[id]}`);
   }
 }
 
