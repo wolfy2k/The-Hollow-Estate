@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/expedition-camp.js
-   Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
+   Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
    A camp is the old "Village Milestone" (internal room type string 'milestone' kept for save compatibility).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -158,5 +158,37 @@ async function restAtCamp(){
  if(!extAtCamp()||s.busy||EXP.over||s.ended)return;
  const room=EXP.map.rooms[EXP.room]; if(room.rested)return;
  room.rested=true; await restRoom();
+}
+/** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a quiet track, a curio or a stash.
+    `used` holds the board labels already on this signpost: a non-fight board never repeats one of them. */
+function pickExteriorType(depth,used,wantFoes){
+ if(campAtDepth(depth))return 'milestone';
+ if(wantFoes)return 'battle';
+ const rolled=Math.random()<TUNE.exterior.quietShare?'empty' // labelled Quiet Track: a known, safe, empty stretch
+  :Math.random()<TUNE.exterior.stashShare?'treasure':'curio';
+ if(!used.has(rolled))return rolled;
+ const free=['empty','curio','treasure'].filter(t=>!used.has(t));
+ return free.length?pick(free):rolled;
+}
+/** What an Uncharted board hides: a quiet track (nothing), a curio or a stash. Never two quiet tracks in a row. */
+function pickUnchartedType(afterQuiet){
+ const m=TUNE.exterior.unchartedMix,r=Math.random();
+ if(r<m.empty&&!afterQuiet)return 'empty';
+ return r<m.empty+m.curio?'curio':r<m.empty+m.curio+m.stash?'treasure':'curio';
+}
+/** A Quiet Track (labelled, or an Uncharted board that hid nothing): the long, calm way round. */
+function isQuietTrack(r){ return !!r&&r.type==='empty'; }
+/** Road length multiplier of the leg into this crossroads: a quiet track is a longer road at the same pace. */
+function extLegLen(r){ return isQuietTrack(r)?TUNE.exterior.quiet.lenMul:1; }
+/** Arriving at a quiet track for the first time: the long calm road eases every hero's stress. */
+function quietTrackCalm(to){
+ if(!isQuietTrack(to)||to.cleared)return;
+ to.cleared=true;
+ partyHeroes().forEach((h,i)=>{
+  const before=h.stress; h.stress=Math.max(0,h.stress-RI(...TUNE.exterior.quiet.calm));
+  const pp=partyPos(i),eased=before-h.stress;
+  if(eased>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'−'+eased+' stress','#bcd8ff',24);
+ });
+ narrate('A long, quiet road. Nothing stirs between the spruce; the lantern barely burns and nerves unclench.',3800);
 }
 registerFns({restAtCamp});

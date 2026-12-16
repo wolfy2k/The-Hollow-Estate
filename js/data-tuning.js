@@ -65,6 +65,9 @@ const TUNE={
   // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
   // findGoldMult tops up the gold of the finds that remain (road only)
   quietShare:.65, findGoldMult:2.2,
+  // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
+  // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
+  quiet:{lenMul:2, torchMul:.35, calm:[5,9]},
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: floor(depth/campInterval)), one step per camp, no cap:

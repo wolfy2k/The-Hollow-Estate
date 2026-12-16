@@ -20,19 +20,6 @@ function exteriorDepthBonus(depth){
   trinketChance:d>=T.depthBonusTrinketAt?T.depthBonusTrinketChance:0
  };
 }
-/** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a quiet track, a curio or a stash. */
-function pickExteriorType(depth,used,wantFoes){
- if(campAtDepth(depth))return 'milestone';
- if(wantFoes)return 'battle';
- if(Math.random()<TUNE.exterior.quietShare)return 'empty'; // labelled Quiet Track: a known, safe, empty stretch
- return Math.random()<TUNE.exterior.stashShare?'treasure':'curio';
-}
-/** What an Uncharted board hides: a quiet track (nothing), a curio or a stash. Never two quiet tracks in a row. */
-function pickUnchartedType(afterQuiet){
- const m=TUNE.exterior.unchartedMix,r=Math.random();
- if(r<m.empty&&!afterQuiet)return 'empty';
- return r<m.empty+m.curio?'curio':r<m.empty+m.curio+m.stash?'treasure':'curio';
-}
 function expandCrossroadsOn(map,roomId){
  const cur=map.rooms[roomId];
  if(!cur||cur.expanded)return;
@@ -43,9 +30,9 @@ function expandCrossroadsOn(map,roomId){
  const count=camp?1:nextDepth===1?3:(Math.random()<.55?3:2);
  const branches=count===1?[1]:count===2?[0,2]:[0,1,2];
  const usedNames=new Set([cur.roadName||'']);
- const usedTypes=new Set();
+ const usedTypes=new Set(); // labels already on this signpost (foes boards differ by threat, see assignThreats)
  let unchartedUsed=0;
- const unchartedMax=Math.min(count-1,count>=3?2:1); // at least one board stays labelled
+ const unchartedMax=Math.min(count-1,1); // one Uncharted board at most, and at least one board stays labelled
  // a scheduled-fight junction mixes boards: at most 2 foes boards, the rest are ordinary finds (so the fight can be dodged)
  const foeCount=isFightDepth(map,nextDepth)?(count===2?RI(1,2):2):0;
  const foeSlots=new Set([...Array(count).keys()].sort(()=>Math.random()-.5).slice(0,foeCount));
@@ -54,7 +41,7 @@ function expandCrossroadsOn(map,roomId){
   let type=pickExteriorType(nextDepth,usedTypes,foeSlots.has(i));
   const uncharted=!camp&&type!=='battle'&&unchartedUsed<unchartedMax&&Math.random()<T.unchartedChance;
   if(uncharted){ unchartedUsed++; type=pickUnchartedType(cur.type==='empty'); }
-  usedTypes.add(type);
+  else usedTypes.add(type); // an Uncharted board's hidden find does not block a labelled one
   let roadName=camp?'Old Village Post-Road':pick(EXT_ROAD_NAMES);
   for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);
   usedNames.add(roadName);
@@ -112,8 +99,9 @@ function exteriorRoomFlavor(r){
  return pickNarr('extRoad');
 }
 /* Torch drain & winter cold tick once per exterior road segment. */
-function extStepTorch(){
- EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep),0,100);
+function extStepTorch(to){
+ const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
+ EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. On the road, oil only burns at a camp, and resting by its fire relights the lantern — reach the next one.');
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  updateHUD();
@@ -127,7 +115,10 @@ function extPrepareDest(nextId){
 /* Horizontal Kingdom-style road walk: stride locked 1:1 to camX with seamless world-space landmark scrolling. */
 async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,opts={}){
  const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff,pOff0=s.partyOff||0;
- const span=Math.max(.1,toP-fromP),zSpan=6.2*span,groundDist=Math.round(Math.max(VW*1.38,1660)*span);
+ // a longer road (lenMul) covers more ground in proportionally more time, so the stride pace stays the same
+ const len=extLegLen(EXP.map.rooms[toId]),span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
+ const groundDist=Math.round(Math.max(VW*1.38,1660)*span*len);
+ dur*=len;
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
  s.walking=1; s.facing=1; s.corridorA=0; s.bgDip=0;
@@ -183,7 +174,7 @@ async function moveExteriorTo(nextId){
  let curioName='';
  if(isAmbushLeg(EXP.map,to.depth||0))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg, expedition-camp.js)
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).n; }
- extStepTorch();
+ extStepTorch(to);
  if(!eventKind){
   await walkExteriorLeg(0,1,dir,T.walkDur,EXP.room,nextId,{enterRoom:true});
   await arriveExterior(nextId);
@@ -230,7 +221,8 @@ async function arriveExterior(nextId){
  save(); updateHUD();
  if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); return; }
  if(to.type==='milestone'){ campArrivalFx(to,campRecordArrival(to)); return; }
- narrate(roomFlavor(to),3800);
+ if(isQuietTrack(to)&&!to.cleared)quietTrackCalm(to);
+ else narrate(roomFlavor(to),3800);
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint('Tap the glowing roadside object to investigate, or follow the signpost');
  else hint('Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'));

@@ -10,7 +10,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (134) Mission objectives and room curio outcome tables.
 - js/data-narration.js (122) Narrator lines, barks and non-repeating line picker.
-- js/data-tuning.js (97) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (100) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (122) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -59,8 +59,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-errand.js (69) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (160) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-- js/expedition-camp.js (163) Endless Path camps: numbering, per-stretch fight budget, camp arrival (best progress) and steps walked.
-- js/expedition-exterior.js (345) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
+- js/expedition-camp.js (195) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
+- js/expedition-exterior.js (337) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (180) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (38) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (207) Expedition rooms: stress, loot, curios, treasure, resting.
@@ -85,4 +85,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (600) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:118 · Skill Cards, Minimap, Lantern & Spoils Panels:191 · Expedition Summary Overlay:251 · Short Landscape Variant:274 · Portrait Variant:322 · Fullscreen, Turn Status & Very Short Landscape:435 · Guide Card, Upward Narrator & Combat Supplies:514 · Portrait Combat & 2x2 Skill Grid:545
 - css/village.css (153) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:56 · Corner HUD:76 · Pages in modals:95 · Life:101
 
-Total JS: 11051 lines in 66 files.
+Total JS: 11078 lines in 66 files.

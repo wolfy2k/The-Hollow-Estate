@@ -14,6 +14,9 @@
   (`extLevel` = the stretch walked, floor(depth/5); `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
   camp banner announces the new strength and foes); ambushes use the stretch they are on;
   the payout bonus counts steps walked this run (`exteriorDepthBonus`), so high camps are not free money.
+- Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board
+  (foes boards differ by threat). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
+  at the same walking pace, burns only `torchMul` of a leg's light and eases `calm` stress from every hero on arrival.
 - Light on the road: a stretch drains `torchStep` (~47); resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
   so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, camp-only) is what keeps the party
   Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.

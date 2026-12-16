@@ -10,7 +10,7 @@ const EXT_SIGN_META={
  treasure:{ic:'◆',lbl:'Stash',col:'#ffd76a'},
  rest:{ic:'☾',lbl:'Shelter',col:'#ffc98c'},
  milestone:{ic:'⛺',lbl:'Camp',col:'#fff1bc'},
- empty:{ic:'·',lbl:'Quiet Track',col:'#c6d6e6'}
+ empty:{ic:'·',lbl:'Quiet Track · long, calm',col:'#c6d6e6'}
 };
 function extSignInfo(r){
  if(r.type==='location')return {ic:'❄',lbl:'New Discovery',col:'#cdb8ff'};
