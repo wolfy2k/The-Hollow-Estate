@@ -121,6 +121,13 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
  background:radial-gradient(closest-side,rgba(255,170,72,.3),rgba(255,150,60,.1) 55%,transparent)}
 @keyframes vlamp{0%{opacity:.75}9%{opacity:1}17%{opacity:.58}24%{opacity:.9}41%{opacity:.8}48%{opacity:.5}53%{opacity:.95}
  70%{opacity:.84}78%{opacity:1}88%{opacity:.66}100%{opacity:.75}}
+/* candle-lit windows: small warm glows on the painted panes, each on its own slow flicker */
+.vwins{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none;z-index:1}
+.vwins-loc{left:0;bottom:0;width:100%;height:100%;transform:none}
+.vwins i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;animation:vwin 4.4s ease-in-out infinite;
+ background:radial-gradient(circle,rgba(255,226,160,.62),rgba(255,170,76,.26) 38%,rgba(255,150,60,0) 70%)}
+@keyframes vwin{0%,100%{opacity:.42}22%{opacity:.88}41%{opacity:.58}63%{opacity:1}82%{opacity:.5}}
+body.reduce-motion .vwins i{animation:none;opacity:.7}
 body.reduce-motion .vsmoke{display:none}
 body.reduce-motion .vlamp-glow{animation:none;opacity:.85}
 body.reduce-motion .vcamp-glow{animation:none;opacity:.75}

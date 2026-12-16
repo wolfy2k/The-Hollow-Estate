@@ -33,7 +33,7 @@ function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id);
  const smoke=VSMOKE[id]?`<i class="vsmoke" style="left:${VSMOKE[id]}%"></i>`:'';
  return `<button class="vh${UI.vSel===id?' sel':''}" data-act="villageHouse" data-a1="${id}" data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]}" aria-label="${b.n}${sub?', '+sub:''}">
-  <img src="assets/${b.img}.webp" alt="" draggable="false">${smoke}
+  <img src="assets/${b.img}.webp" alt="" draggable="false">${villageWindowsHTML(id)}${smoke}
   <span class="vl">${b.n}${sub?`<small>${sub}</small>`:''}</span></button>`; }
 function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait;
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="Road Gate, embark"
@@ -47,7 +47,7 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
  return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
   style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${disc?esc(l.n)+', embark':'Rumour of a place beyond the road'}">
-  ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">`:villageRumourArt()}
+  ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,1)}`:villageRumourArt()}
   <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${disc?n+' quest'+(n===1?'':'s'):'rumour'}</small></span></button>`; }
 function villageHudHTML(){ const up=unseenQuests().length;
  const pop=UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:'';
