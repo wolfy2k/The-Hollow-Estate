@@ -38,6 +38,9 @@ graveyard, stagecoach and embark are reused.
   a near arm that swings in time with the walk (`.vlg`, `.varm`, paced by `--bob`), a cloak with a shadowed back, folds, a ragged hem
   and snow on the shoulders, a head in profile (hood, scarf, hat or helm over a face with one of four skin tones), things held in
   the hand (lantern, basket, candle, spear, cane, staff, flask, book) and breath steaming in the cold. Standing figures keep still.
+  Styled after the painted `.webp` art: navy ink with thinner lines, smaller heads and slimmer bodies (`vfSmallHead`, a .9 width
+  scale), torn hems, a moonlit-to-shadow wash (`#vshade`), a cool rim light, ink hatching in the shadows, a soft blue shadow on the
+  snow and one shared watercolour filter (`#vpaint`: wobbly ink edges and paper grain; `villageFigureDefs`, put once in the map).
 - **Your campaign in the village** (`js/village-folk.js`): about 4 in 10 walkers are your own heroes (`villageHeroSVG`, one look per
   class in `VHERO_ART`, a warm ring at the feet; tap = hero page via `villageHero`). Resting heroes stand by the Tavern or Abbey,
   afflicted ones by the Sanitarium (`villageWaitingHTML`, at most 3 a house, hidden in Build mode). The graveyard shows a cross per

@@ -5,7 +5,7 @@
    Villager kinds (VF_KIND) and hero classes (VHERO_ART) only pick parts and colours.
    Purely cosmetic. Classic script (not a module): loaded before village-life.js. */
 'use strict';
-const VF_INK='#05080e';
+const VF_INK='#161d29';
 const VF_SKIN=['#d9b49a','#c89a7c','#e3c2a8','#a8775c'];
 /** Villager kinds: (cloak colour c, variant v, skin s) -> the figure's SVG body. */
 const VF_KIND={
@@ -25,8 +25,8 @@ const VF_KIND={
   return vfFig({cloak:vfCloak(c),head:vfHood(c,s),arm:vfArm(c,s),
    mid:`<path d="M10 16.6h11.4l-.8 3.6H10.6ZM10.8 18.4l-6 4.6 2.8 1.4Z" fill="${sf}" ${vfInk(1)}/>`}); },
  elder:(c,v,s)=>vfFig({legs:vfLegs('#2a2420'),
-  cloak:`<g transform="rotate(8 15 46)">${vfCloak(c)}${vfHead(s,'#d8dde4','#e8ecf0')}${vfArm(c,s,[25,29])}</g>`,
-  front:'<path d="M27.3 30.6L30 51" stroke="#3b2a1a" stroke-width="2.2" stroke-linecap="round"/>',bx:28.4,by:15.4}),
+  cloak:`<g transform="rotate(8 15 46)">${vfCloak(c)}${vfSmallHead(vfHead(s,'#d8dde4','#e8ecf0'))}${vfArm(c,s,[25,29])}</g>`,
+  front:'<path d="M27.3 30.6L30 51" stroke="#3b2a1a" stroke-width="2.2" stroke-linecap="round"/>',bx:26.8,by:16.4}),
  monk:(c,v,s)=>{ const r='#3e2f24';
   const candle='<circle cx="23.6" cy="23.4" r="5.6" fill="rgba(255,200,120,.3)"/>'
    +`<rect x="22.6" y="22.4" width="2.2" height="5" fill="#efe2c4" ${vfInk(.6)}/>`
@@ -56,7 +56,8 @@ const VF_KIND={
  dog:(c,v)=>{ const f=['#6b5640','#3a3530','#a39c90'][v%3],d=vfShade(f,.7);
   const leg=(x,cls)=>`<g class="vlg ${cls}"><path d="M${x} 40.6v9.4" stroke="${VF_INK}" stroke-width="3.6" stroke-linecap="round"/>`
    +`<path d="M${x} 40.6v9.4" stroke="${d}" stroke-width="2.2" stroke-linecap="round"/></g>`;
-  return '<path d="M6.4 37.6Q1.4 34 3.6 27.8" fill="none" stroke="'+VF_INK+'" stroke-width="3.4" stroke-linecap="round"/>'
+  return '<ellipse cx="17" cy="50.6" rx="12" ry="1.8" fill="rgba(52,74,104,.38)"/><g filter="url(#vpaint)">'
+   +'<path d="M6.4 37.6Q1.4 34 3.6 27.8" fill="none" stroke="'+VF_INK+'" stroke-width="3.4" stroke-linecap="round"/>'
    +`<path d="M6.4 37.6Q1.4 34 3.6 27.8" fill="none" stroke="${f}" stroke-width="2" stroke-linecap="round"/>`
    +leg(10.4,'vlg-b')+leg(21.6,'vlg-b')+leg(8,'vlg-f')+leg(24,'vlg-f')
    +`<path d="M5 37C5 33 9 31.6 15 31.8C20 32 23 32.4 24 34.4L25.6 31L28.6 30.2L31.4 33L31 35.6L27.4 36.6`
@@ -64,7 +65,7 @@ const VF_KIND={
    +'<path d="M6 39C10 42.6 20 42.8 25 40.4C20 41 12 41 6 39Z" fill="rgba(0,0,0,.3)"/>'
    +`<path d="M25.6 31l.4-3.6 2.6 2.8Z" fill="${d}" ${vfInk(.8)}/><circle cx="28.4" cy="32.4" r=".6" fill="${VF_INK}"/>`
    +`<circle cx="31.2" cy="34.4" r=".8" fill="${VF_INK}"/><path d="M23.6 33.6L25.2 38.2" stroke="#a8423a" stroke-width="1.4"/>`
-   +'<path d="M9 32.6q6-1.8 12-.4" fill="none" stroke="#eef4fb" stroke-width="1" opacity=".7"/>'+vfBreath(33,34); }};
+   +'<path d="M9 32.6q6-1.8 12-.4" fill="none" stroke="#eef4fb" stroke-width="1" opacity=".7"/>'+vfBreath(33,34)+'</g>'; }};
 
 /** Hero classes: skin s -> the figure's SVG body, in class colours with the class's head gear and what they carry. */
 const VHERO_ART={
@@ -110,21 +111,25 @@ const VHERO_ART={
    arm:vfArm(c,s,[23.4,28.2]),front:`<rect x="20.4" y="25.6" width="8.6" height="6.4" rx="1" fill="#3a2418" ${vfInk(1)}/>`
     +'<path d="M24.7 25.6v6.4" stroke="#c9a45c" stroke-width="1"/>'}); }};
 const VHERO_SKIN={knight:'#d9b49a',warden:'#c89a7c',witch:'#e3c2a8',alchemist:'#d9b49a',hunter:'#a8775c',cantor:'#e3c2a8'};
-const vfInk=(w=1.3)=>`stroke="${VF_INK}" stroke-width="${w}" stroke-linejoin="round"`;
+const vfInk=(w=1)=>`stroke="${VF_INK}" stroke-width="${w}" stroke-linejoin="round"`;
 /** #rrggbb times k (k < 1 darker, k > 1 lighter). */
 function vfShade(hex,k){ const n=parseInt(hex.slice(1),16);
  return '#'+[n>>16,n>>8&255,n&255].map(c=>clamp(Math.round(c*k),0,255).toString(16).padStart(2,'0')).join(''); }
 /** Two booted legs under the hem; they step while walking (back leg half a stride behind). */
 function vfLegs(col='#1d1712'){ const leg=(x,cls)=>`<g class="vlg ${cls}"><path d="M${x} 39.5v8.4" stroke="${VF_INK}"`
-  +` stroke-width="4.6" stroke-linecap="round"/><path d="M${x} 39.5v8.4" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`
-  +`<path d="M${x-1.7} 47.4h4.6q1.8 0 1.8 1.7v1.2H${x-1.7}Z" fill="${VF_INK}"/></g>`;
+  +` stroke-width="3.8" stroke-linecap="round"/><path d="M${x} 39.5v8.4" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`
+  +`<path d="M${x-1.5} 47.4h4.2q1.7 0 1.7 1.6v1.2H${x-1.5}Z" fill="#241c16" ${vfInk(.8)}/>`
+  +`<path d="M${x-.6} 48.2h2.4" stroke="#8a7a68" stroke-width=".6" opacity=".7"/></g>`;
  return leg(11.4,'vlg-b')+leg(17.4,'vlg-f'); }
 /** Cloak or robe: shadow on the back, fold lines, a light front edge, a ragged hem (lower for a long robe), snow on the shoulders. */
 function vfCloak(c,o={}){ const h=o.long?48.6:45.2,w=o.wide?2.2:0;
  const back=`M15 14.6C9.6 16 7.2 24 6.2 31C5.4 37 ${4.8-w} ${h-4} ${4.2-w} ${h}L${7-w*.5} ${h-.9}L10 ${h+.3}`;
- const d=`${back}L13.5 ${h-.7}L17 ${h+.4}L20.5 ${h-.6}L${23.5+w*.5} ${h+.2}L${26+w} ${h-1.1}C${25+w} 37 24.4 30 23 24`
-  +'C21.8 18.6 19 15 15 14.6Z';
- return `<path d="${d}" fill="${c}" ${vfInk()}/><path d="${back}C9.6 36 10.6 24 15 14.6Z" fill="rgba(0,0,0,.3)"/>`
+ const d=`${back}L11.4 ${h-1.8}L12.6 ${h+.7}L14.4 ${h-1.3}L16 ${h+1}L17.8 ${h-.9}L19.2 ${h+.5}L20.8 ${h-1.6}`
+  +`L22.2 ${h+.3}L${23.6+w*.5} ${h-.8}L${24.6+w*.7} ${h+.6}L${26+w} ${h-1.1}C${25+w} 37 24.4 30 23 24C21.8 18.6 19 15 15 14.6Z`;
+ return `<path d="${d}" fill="${c}" ${vfInk()}/><path d="${d}" fill="url(#vshade)"/>`
+  +`<path d="${back}C9.6 36 10.6 24 15 14.6Z" fill="rgba(4,8,18,.26)"/>`
+  +`<path d="M7.4 ${h-9}l3.2-3M6.8 ${h-6}l3.6-3.4M6.4 ${h-3}l3.8-3.6" stroke="${VF_INK}" stroke-width=".5" opacity=".55"/>`
+  +'<path d="M14 15.2C9.8 16.8 7.8 23 7 30" fill="none" stroke="#bcd0ea" stroke-width=".8" opacity=".55"/>'
   +`<path d="M12.6 26Q11.8 36 12.4 ${h-1}M18.4 27Q19.6 36 19.8 ${h-.8}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".9"/>`
   +'<path d="M18.6 16.6C21.4 19 22.8 23.4 23.6 28.6" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.3"'
   +' stroke-linecap="round"/><path d="M9.4 18.4q3-1.8 7.2-1.5" fill="none" stroke="#eef4fb" stroke-width="1.1"'
@@ -132,8 +137,8 @@ function vfCloak(c,o={}){ const h=o.long?48.6:45.2,w=o.wide?2.2:0;
 /** The near arm: swings while walking, or (hold = [x, y]) reaches forward with the hand at x,y to carry something. */
 function vfArm(c,skin,hold){ const [hx,hy]=hold||[20.2,32];
  const d=hold?`M17.6 19.4C19.6 21.6 ${(17.6+hx)/2+1.6} ${(19.4+hy)/2} ${hx-.6} ${hy-.8}`:'M17.6 19.4C19.8 23 20.6 27 20.2 31.2';
- return `<g${hold?'':' class="varm"'}><path d="${d}" fill="none" stroke="${VF_INK}" stroke-width="5.2" stroke-linecap="round"/>`
-  +`<path d="${d}" fill="none" stroke="${vfShade(c,.8)}" stroke-width="3.4" stroke-linecap="round"/>`
+ return `<g${hold?'':' class="varm"'}><path d="${d}" fill="none" stroke="${VF_INK}" stroke-width="4.4" stroke-linecap="round"/>`
+  +`<path d="${d}" fill="none" stroke="${vfShade(c,.8)}" stroke-width="2.8" stroke-linecap="round"/>`
   +`<circle cx="${hx}" cy="${hy}" r="1.7" fill="${skin}" ${vfInk(.9)}/></g>`; }
 /** Hood with the face in profile in its opening (nose to the right) and snow on the crown. */
 function vfHood(c,skin){
@@ -154,10 +159,25 @@ const vfLamp=(x,y)=>`<circle cx="${x}" cy="${y+6}" r="8" fill="rgba(255,190,100,
  +` stroke-width="1"/><path d="M${x-2.4} ${y+2.6}h4.8l-.6 6.4h-3.6Z" fill="#ffb347" ${vfInk(1)}/>`
  +`<path d="M${x-2.8} ${y+2.6}h5.6M${x-2.2} ${y+9}h4.4" stroke="${VF_INK}" stroke-width="1.3"/>`;
 /** Breath steam in front of the face (fades in and out, css). */
-const vfBreath=(x=23.4,y=13.2)=>`<circle class="vbreath" cx="${x}" cy="${y}" r="1.9" fill="#e6eef8"/>`;
+const vfBreath=(x=21.8,y=14.2)=>`<circle class="vbreath" cx="${x}" cy="${y}" r="1.9" fill="#e6eef8"/>`;
 /** Put the parts together in drawing order. */
-function vfFig(p){ return (p.back||'')+(p.legs??vfLegs())+(p.cloak||'')+(p.mid||'')+(p.head||'')+(p.arm||'')+(p.front||'')
- +(p.breath===false?'':vfBreath(p.bx,p.by)); }
+function vfFig(p){ return '<ellipse cx="15.4" cy="50.8" rx="9.4" ry="1.9" fill="rgba(52,74,104,.38)"/>'
+ +'<g filter="url(#vpaint)" transform="translate(15 0) scale(.9 1) translate(-15 0)">'
+ +(p.back||'')+(p.legs??vfLegs())+(p.cloak||'')+(p.mid||'')+(p.head?vfSmallHead(p.head):'')+(p.arm||'')+(p.front||'')
+ +(p.breath===false?'':vfBreath(p.bx,p.by))+'</g>'; }
+/** Heads are drawn at the old, larger size; this sets them on the shoulders at the slimmer proportions of the painted art. */
+const vfSmallHead=h=>`<g transform="translate(15 12.4) scale(.8) translate(-15 -11)">${h}</g>`;
+/** Shared paint for every figure (put once in the page): the moonlit-to-shadow wash over cloaks (#vshade) and the
+ *  watercolour treatment (#vpaint: slightly wobbly ink edges and paper grain), so the figures sit with the painted houses. */
+function villageFigureDefs(){ return '<svg class="vfdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+ +'<linearGradient id="vshade" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#d6e4fa" stop-opacity=".34"/>'
+ +'<stop offset=".45" stop-color="#d6e4fa" stop-opacity="0"/><stop offset="1" stop-color="#03070f" stop-opacity=".5"/>'
+ +'</linearGradient><filter id="vpaint" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">'
+ +'<feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="4" result="w"/>'
+ +'<feDisplacementMap in="SourceGraphic" in2="w" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+ +'<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="9" result="n"/>'
+ +'<feColorMatrix in="n" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1" result="g"/>'
+ +'<feComposite in="d" in2="g" operator="arithmetic" k1=".62" k2=".6" k3="0" k4="0"/></filter></defs></svg>'; }
 
 /** One villager as SVG markup: kind (VF_KIND), cloak colour, variant number (also picks the skin tone). */
 function villageWalkerSVG(kind,c,v){ const f=VF_KIND[kind]||VF_KIND.traveller;

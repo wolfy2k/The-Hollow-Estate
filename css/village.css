@@ -188,3 +188,4 @@ body.reduce-motion .vgrave.fresh::after,body.reduce-motion .vcoach-lamp{animatio
 .vidle .vlg,.vidle .varm{animation:none}
 .vrecruit .vlg,.vrecruit .varm{animation:none}
 body.reduce-motion .vlg,body.reduce-motion .varm,body.reduce-motion .vbreath{animation:none}
+.vfdefs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}

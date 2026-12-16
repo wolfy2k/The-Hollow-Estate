@@ -7,7 +7,7 @@
 const VWALK_KINDS=[
  {k:'traveller',sz:1,sp:.5,w:3,f:1},{k:'wife',sz:.94,sp:.44,w:3,f:1},{k:'child',sz:.66,sp:.62,w:2},
  {k:'elder',sz:.9,sp:.3,w:2},{k:'monk',sz:1,sp:.36,w:1},{k:'woodman',sz:1.04,sp:.42,w:2,f:1},{k:'watch',sz:1.06,sp:.46,w:1}];
-const VWALK_CLOAKS=['#2b3a52','#3a2f3f','#33443a','#4a3b2e','#4b2e2e','#3d4450'];
+const VWALK_CLOAKS=['#2e4a52','#2c3850','#5a2f30','#4a3a2c','#3d4450','#3a4636'];
 /** Mist along the road and in the forest, haze at the far end of the world.
  *  Blob i depends only on i, so the world growing never moves them. */
 function villageMistHTML(geo){
