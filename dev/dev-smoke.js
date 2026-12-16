@@ -322,6 +322,17 @@
       if (UI.screen !== 'embark' || Number(UI.startCamp) !== 2) return 'camp embark: ' + UI.screen + UI.startCamp;
       UI.screen = 'hub'; render(); return !!$('#vworld') || 'village not restored';
     });
+    await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
+      await DEV.toVillage({ freeze: '1' });
+      G.roster[0].resting = true; G.roster[1].affliction = 'Paranoid';
+      G.graveyard.push({ name: 'Test Grave', cls: 'knight', level: 1, week: G.week, cause: '' }); render();
+      if ($$('.vidle').length !== 2) return 'waiting heroes: ' + $$('.vidle').length;
+      if ($$('.vgrave').length !== 1 || !$('.vgrave.fresh')) return 'graveyard crosses wrong';
+      if (G.coach.length && !$('.vrecruit')) return 'no recruits at the stagecoach';
+      if (Object.keys(CLASSES).some(c => !VHERO_ART[c])) return 'a class has no village figure';
+      /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
+      return ok || 'tapping a hero figure did not open the hero page';
+    });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
       await DEV.toVillage({ best: '5', manor: '1', up: '2', freeze: '1' });
       const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);

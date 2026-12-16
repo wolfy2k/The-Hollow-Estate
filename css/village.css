@@ -150,3 +150,28 @@ body.reduce-motion .vwk{display:none}
 body.reduce-motion .vsmoke{display:none}
 body.reduce-motion .vlamp-glow{animation:none;opacity:.85}
 body.reduce-motion .vcamp-glow{animation:none;opacity:.75}
+/* your heroes among the villagers: tappable (hero page); the waiting ones stand by their house and only sway */
+.vwk.vhero{pointer-events:auto;cursor:pointer}
+.vwk.vhero:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.08) rgba(255,214,140,.95))}
+.vidle .vwk-fig{animation:vidle 3.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes vidle{50%{transform:rotate(2.5deg)}}
+.vbuild .vidle{display:none}
+body.reduce-motion .vwk.vidle{display:block}
+body.reduce-motion .vidle .vwk-fig{animation:none}
+/* graveyard crosses and the waiting coach: overlays on the house art, same box as the art */
+.vgraves,.vcoachx{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);
+ pointer-events:none;z-index:1}
+.vgraves{aspect-ratio:566/319}
+.vcoachx{aspect-ratio:545/288}
+.vgrave{position:absolute;width:6.4%;aspect-ratio:12/18;transform:translate(-50%,-100%);pointer-events:auto;
+ filter:drop-shadow(0 1px 1px rgba(2,5,11,.7))}
+.vgrave svg{display:block;width:100%;height:100%}
+.vgrave.fresh::after{content:'';position:absolute;left:110%;bottom:-6%;width:60%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#fff3c4 0 18%,rgba(255,180,80,.7) 30%,rgba(255,150,60,0) 72%);animation:vlamp 2.2s linear infinite}
+.vhorse{position:absolute;left:-30%;top:44%;width:25%;transform:scaleX(-1);filter:drop-shadow(0 1px 2px rgba(2,5,11,.7))}
+.vrecruit{position:absolute;top:96%;width:calc(var(--cs)*.36*var(--wk));aspect-ratio:34/54;transform:translate(-50%,-100%)}
+.vrecruit svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 2px rgba(2,5,11,.6))}
+.vcoach-lamp{position:absolute;left:15%;top:42%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,226,160,.8),rgba(255,170,70,.25) 40%,transparent 70%);
+ animation:vlamp 2.8s linear infinite}
+body.reduce-motion .vgrave.fresh::after,body.reduce-motion .vcoach-lamp{animation:none}

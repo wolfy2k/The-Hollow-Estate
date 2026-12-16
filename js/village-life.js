@@ -99,29 +99,36 @@ function villageWalkFrames(geo,pts,speed){
 /** Weighted pick of a walker kind (cosmetic RNG). */
 function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
  for(const k of VWALK_KINDS){ if((r-=k.w)<0)return k; } return VWALK_KINDS[0]; }
-/** Put one figure on a route: `kind` art at scale `sz`, walking at `sp` cells/s, starting `delay` ms late. */
-function villageWalkOne(w,geo,pts,kind,sz,sp,delay,gen){
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,sp),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)];
- w.insertAdjacentHTML('beforeend',`<i class="vwk" style="--wk:${sz};--bob:${(.33/sp).toFixed(2)}s">`
-  +`<i class="vwk-flip"><i class="vwk-fig">${villageWalkerSVG(kind,c,FRI(0,5))}</i></i></i>`);
- const el=w.lastElementChild; _vWalkN++;
+/** Put one figure on a route, starting `delay` ms late. o = {kind, sz, sp} for a villager, or {hero, sz, sp} for one of your heroes
+ *  (class art, tap = hero page; while out it is in _vHeroOut so the same hero never walks twice at once). */
+function villageWalkOne(w,geo,pts,o,delay,gen){
+ const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
+ const art=h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,FRI(0,5));
+ w.insertAdjacentHTML('beforeend',`<i class="vwk${h?' vhero':''}" style="--wk:${o.sz};--bob:${(.33/o.sp).toFixed(2)}s"`
+  +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
+  +`><i class="vwk-flip"><i class="vwk-fig">${art}</i></i></i>`);
+ const el=w.lastElementChild; _vWalkN++; if(h)_vHeroOut.add(h.id);
  const last=flips.length?flips[flips.length-1][1]:face0;
  el.firstElementChild.animate([{transform:`scaleX(${face0})`,offset:0},...flips.map(([o,f])=>({transform:`scaleX(${f})`,offset:o})),
   {transform:`scaleX(${last})`,offset:1}],{duration:dur,delay});
- el.animate(frames,{duration:dur,delay,easing:'linear'}).onfinish=()=>{ el.remove(); if(gen===_vWalkGen)_vWalkN--; }; }
-/** Send one villager from one house door to another along the footpaths; now and then a child or a dog tags along behind. */
+ el.animate(frames,{duration:dur,delay,easing:'linear'}).onfinish=()=>{ el.remove(); if(h)_vHeroOut.delete(h.id);
+  if(gen===_vWalkGen)_vWalkN--; }; }
+/** Send one walker from one house door to another along the footpaths: often one of your own heroes, otherwise a villager,
+ *  who now and then has a child or a dog tagging along behind. */
 function villageSpawnWalker(geo,gen){
  const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
  if(!w||UI.vBuild||_vWalkN>=VWALK_MAX||!pts)return;
- const k=villagePickWalker(); villageWalkOne(w,geo,pts,k.k,k.sz,k.sp,0,gen);
+ const hero=FR(0,1)<.4?villagePickHeroWalker():null;
+ if(hero){ villageWalkOne(w,geo,pts,{hero,sz:1.02,sp:.48},0,gen); return; }
+ const k=villagePickWalker(); villageWalkOne(w,geo,pts,{kind:k.k,sz:k.sz,sp:k.sp},0,gen);
  if(k.f&&FR(0,1)<.3){ const dog=FR(0,1)<.5;
-  villageWalkOne(w,geo,pts,dog?'dog':'child',dog?.62:.66,k.sp,1.1/k.sp*1000*FR(.5,.8),gen); } }
+  villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.62:.66,sp:k.sp},1.1/k.sp*1000*FR(.5,.8),gen); } }
 
 const VWALK_MAX=5;
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 /** (Re)start the villager schedule for the village that was just drawn: two set out soon, then one every 6-14 s (at most VWALK_MAX). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0;
+ clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
  if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen);
   _vWalkT=setTimeout(tick,FR(6000,14000)); }; // check-ok: real-time ambience, not game flow
