@@ -13,6 +13,9 @@ graveyard, stagecoach and embark are reused.
 - **Build grid** (`VGRID` in `village-state.js`; keep it even), houses are 2x2 cells. Everything else (Road Gate strip,
   road centre line `VMID`, clearings, default layout) derives from `VGRID` and `VSTYLE` (`village-state.js`), so changing those constants resizes/retunes the village without hunting through canvas math. A save
   made on another grid size is re-centred on load (`G.village.grid`). Lanes between houses stay open for paths.
+- **Phones** (shorter side < `VSTYLE.compactBelow`, 560 px): the snow margin round the grid is cropped from `VMARGIN` to `VSTYLE.compactMargin` cells,
+  so the cells (and the grid) are bigger. Only the view changes: the world and its coordinates stay the same, `#vworld` is shifted by
+  `--vcrop` (`geo.crop`) and the outer edge is clipped. Portrait cells are fractional so the world fills the width exactly.
 - **Road Gate** is not a building. It has its own strip beside the grid (1x2 on desktop, east; 2x1 in portrait, below), with its own
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest

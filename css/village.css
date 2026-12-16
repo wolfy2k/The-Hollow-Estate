@@ -7,11 +7,10 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vstage{position:relative;flex:1;min-height:0}
 .vmap{position:absolute;inset:0;overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none;
  scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.45) transparent;overscroll-behavior:contain}
-.village:not(.vport) .vmap{overflow-y:hidden}
-.village.vport .vmap{overflow-x:hidden}
+.village:not(.vport) .vmap{overflow-y:hidden;overflow-y:clip}
+.village.vport .vmap{overflow-x:hidden;overflow-x:clip}
 .vmap.panning{cursor:grabbing}
-.vworld{position:relative;overflow:hidden}
-.village.vport .vworld{margin-top:34px}
+.vworld{position:relative;overflow:hidden;margin:calc(var(--vcrop,0px)*-1) 0 0 calc(var(--vcrop,0px)*-1)} /* phones: crop the outer snow margin */
 .vterrain{position:absolute;left:0;top:0;display:block;pointer-events:none}
 /* ===== Houses, gate, camps, locations ===== */
 .vh,.vgate,.vcamp,.vloc{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}

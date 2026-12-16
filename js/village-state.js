@@ -27,6 +27,7 @@ const VSTYLE={
  snowBase:'#9eb0c3', roadBed:'#687688', roadInner:'#5c697a', cobbles:['#8696a8','#748497','#98a8b9'],
  houseGlow:['255,176,78',.24,1.65], lampGlow:['255,182,84',.28,1.35], gateGlow:['255,182,92',.25,2.45],
  forestStep:.58, maxLamps:7, maxFences:10, maxProps:6,
+ compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  dusk:{edge:.34, edgePx:150, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
