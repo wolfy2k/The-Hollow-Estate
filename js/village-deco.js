@@ -18,10 +18,9 @@ function villageHash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.cha
 function villageRng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=Math.imul(a^a>>>15,1|a);
  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const V_NB=[[1,0],[-1,0],[0,1],[0,-1]];
-/** Trampled paths: breadth-first from the gate-side border cells; every house sends one curved lane from its door. */
-function villagePaths(houses,portrait){
- const occ=new Set(),free=(x,y)=>x>=0&&y>=0&&x<VGRID&&y<VGRID&&!occ.has(x+','+y);
- for(const id in houses)for(let i=0;i<4;i++)occ.add((houses[id][0]+i%2)+','+(houses[id][1]+(i>>1)));
+const V_NB8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+/** Gate-side border cells where the lanes leave the grid for the Road Gate (the root of the lane network). */
+function vPathSrc(free,portrait){
  const hh=VGRID/2; let src=(portrait?[[hh-1,VGRID-1],[hh,VGRID-1]]:[[VGRID-1,hh-1],[VGRID-1,hh]]).filter(p=>free(p[0],p[1]));
  if(!src.length){ const edge=[];
   for(let i=0;i<VGRID;i++){ const p=portrait?[i,VGRID-1]:[VGRID-1,i]; if(free(p[0],p[1]))edge.push(p); }
@@ -30,23 +29,47 @@ function villagePaths(houses,portrait){
  if(!src.length){ let best=null,bv=-1;
   for(let y=0;y<VGRID;y++)for(let x=0;x<VGRID;x++)if(free(x,y)){ const v=portrait?y:x; if(v>bv){bv=v;best=[x,y];} }
   if(best)src=[best]; }
- const par=new Map(),dist=new Map(),q=src.slice();
- src.forEach(p=>{ par.set(p+'',null); dist.set(p+'',0); });
- for(let i=0;i<q.length;i++){ const [x,y]=q[i],d=dist.get(x+','+y);
-  for(const [dx,dy] of V_NB){ const k=(x+dx)+','+(y+dy);
-   if(free(x+dx,y+dy)&&!par.has(k)){ par.set(k,x+','+y); dist.set(k,d+1); q.push([x+dx,y+dy]); } } }
- const cells=new Set(src.map(p=>p[0]+','+p[1])),edges=[],doors=[],chains=[];
- for(const id of Object.keys(houses).sort()){ const [x,y]=houses[id];
-  const ring=[[x,y+2],[x+1,y+2],[x-1,y],[x-1,y+1],[x+2,y],[x+2,y+1],[x,y-1],[x+1,y-1]]
-   .map(p=>p[0]+','+p[1]).filter(k=>dist.has(k));
-  if(!ring.length)continue;
-  let k=ring.reduce((a,b)=>dist.get(b)<dist.get(a)?b:a); doors.push(k);
-  const [dx,dy]=k.split(',').map(Number),step=[clamp(dx,x,x+1)+(dx-clamp(dx,x,x+1))*.18,clamp(dy,y,y+1)+(dy-clamp(dy,y,y+1))*.22];
-  const ch=[step[0]+','+step[1],k];
-  while(k){ const p=par.get(k); if(!cells.has(k)){ cells.add(k); if(p)edges.push([k,p]); } if(p)ch.push(p); k=p; }
-  chains.push(ch); }
+ return src; }
+/** Cheapest lane from a house's door cells (`starts`, each with its own start cost) to the lane network `net`: Dijkstra over
+ *  free cells with 8-way steps (a diagonal never cuts a house corner), a cost for every turn (straight lanes, no zigzags) and a
+ *  little for hugging a house wall. Returns cell keys door..junction (the junction is already on the network), or null. */
+function vLaneTo(starts,net,free,occ){
+ const hug=(x,y)=>V_NB8.some(([dx,dy])=>occ.has((x+dx)+','+(y+dy)))?.3:0,best=new Map(),prev=new Map(),open=[];
+ for(const st of starts){ const k=st.k+'|8';
+  if(st.c<(best.get(k)??1e9)){ best.set(k,st.c); prev.set(k,null); open.push([st.c,st.x,st.y,8,k]); } }
+ while(open.length){ let mi=0; for(let i=1;i<open.length;i++)if(open[i][0]<open[mi][0])mi=i;
+  const [c,x,y,d,sk]=open.splice(mi,1)[0]; if(c>(best.get(sk)??1e9))continue;
+  if(net.has(x+','+y)){ const path=[]; for(let k=sk;k;k=prev.get(k))path.push(k.split('|')[0]); return path.reverse(); }
+  for(let nd=0;nd<8;nd++){ const [dx,dy]=V_NB8[nd],nx=x+dx,ny=y+dy; if(!free(nx,ny)||(dx&&dy&&(!free(x+dx,y)||!free(x,y+dy))))continue;
+   let turn=0; if(d<8){ const [px,py]=V_NB8[d],dot=(px*dx+py*dy)/(Math.hypot(px,py)*Math.hypot(dx,dy));
+    turn=dot>.9?0:dot>.6?.35:dot>-.1?1:3; }
+   const nc=c+(dx&&dy?1.42:1)+turn+hug(nx,ny),nk=nx+','+ny+'|'+nd;
+   if(nc<(best.get(nk)??1e9)){ best.set(nk,nc); prev.set(nk,sk); open.push([nc,nx,ny,nd,nk]); } } }
+ return null; }
+/** Trampled lanes as one tree rooted at the gate: houses nearest the gate first, each lane leaves from the front door (sides or
+ *  back only when blocked) and runs to the nearest point of the lanes already laid, so far houses branch off shared trunks.
+ *  net: cell -> next cell towards the gate. chains: per house, every point from the door step to the gate (walker routes).
+ *  branches: per house, only its own new stretch (+1 cell into the trunk) for drawing; root = it reaches the gate itself. */
+function villagePaths(houses,portrait){
+ const occ=new Set(),free=(x,y)=>x>=0&&y>=0&&x<VGRID&&y<VGRID&&!occ.has(x+','+y);
+ for(const id in houses)for(let i=0;i<4;i++)occ.add((houses[id][0]+i%2)+','+(houses[id][1]+(i>>1)));
+ const src=vPathSrc(free,portrait),net=new Map(src.map(p=>[p+'',null])),cells=new Set(net.keys()),doors=[],chains=[],branches=[];
+ if(!src.length)return {occ,cells,doors,src,chains,branches};
+ const g=src[0],gd=id=>Math.hypot(houses[id][0]+.5-g[0],houses[id][1]+.5-g[1]);
+ for(const id of Object.keys(houses).sort((a,b)=>gd(a)-gd(b)||(a<b?-1:1))){ const [x,y]=houses[id];
+  const starts=[[x,y+2,0],[x+1,y+2,0],[x-1,y+1,2.5],[x+2,y+1,2.5],[x-1,y,3],[x+2,y,3],[x,y-1,6],[x+1,y-1,6]]
+   .filter(([a,b])=>free(a,b)).map(([a,b,c])=>({x:a,y:b,c,k:a+','+b}));
+  const path=starts.length?vLaneTo(starts,net,free,occ):null; if(!path)continue;
+  for(let i=0;i<path.length-1;i++){ net.set(path[i],path[i+1]); cells.add(path[i]); }
+  const door=path[0],[dx,dy]=door.split(',').map(Number); doors.push(door);
+  // the lane meets the house at its door: front middle, or for a side door the front corner (doors face the viewer)
+  const side=dx<x||dx>x+1,step=side?(dx<x?x-.36:x+1.36)+','+(y+1.38)
+   :(clamp(dx,x,x+1)+(dx-clamp(dx,x,x+1))*.18)+','+(clamp(dy,y,y+1)+(dy-clamp(dy,y,y+1))*.22);
+  const j=path[path.length-1],up=net.get(j);
+  branches.push({keys:[step,...path,...(up?[up]:[])],root:!up});
+  const ch=[step,...path]; for(let k=up;k;k=net.get(k))ch.push(k); chains.push(ch); }
  doors.forEach(k=>cells.add(k));
- return {occ,cells,edges,doors,src,chains}; }
+ return {occ,cells,doors,src,chains,branches}; }
 /** Decoration items {t,x,y,...} in cell units (grid-local), by richness; fixed for a given layout. */
 function villageDecor(houses,portrait,rich,seed){
  const P=villagePaths(houses,portrait),rnd=villageRng(villageHash(seed)),out=[],used=new Set(),lamps=[],cand=[];
@@ -143,7 +166,7 @@ function vDrawPaths(c,geo,P,rnd){
  const tail=last=>{ const [u,v]=vUV(geo,last[0],last[1]);
   return Math.abs(v-VMID)>.7?[vPt(geo,VE+.12,v),vPt(geo,VE+.32,clamp(v,VMID-.45,VMID+.45)),vPt(geo,VSIDE+.05,VMID)]
    :[vPt(geo,VE+.3,clamp(v,VMID-.4,VMID+.4)),vPt(geo,VSIDE+.05,VMID)]; };
- const lanes=(P.chains||[]).map(ch=>{ const pts=ch.map(pt); return vSmoothLine([...pts,...tail(pts[pts.length-1])]); });
+ const lanes=(P.branches||[]).map(b=>{ const pts=b.keys.map(pt); return vSmoothLine(b.root?[...pts,...tail(pts[pts.length-1])]:pts); });
  if(!lanes.length)P.src.forEach(s=>{ const p=pt(s+''); lanes.push(vSmoothLine([p,...tail(p)])); });
  const road=[]; for(let u=VE+.4;u<=geo.uEnd;u+=.3)road.push(vPt(geo,u,VMID+vRoadWave(u)));
  const spurs=geo.locs.map(o=>{ const [ux,uy]=vUV(geo,o.x,o.y),u0=Math.max(V_U0+.5,ux-.9),v0=VMID+vRoadWave(u0);

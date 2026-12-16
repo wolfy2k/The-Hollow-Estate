@@ -68,8 +68,12 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
   drifts are hashed from their lattice cell / index and the static clearing `vClear` (position only, never houses, progress or
   discovery). Building, moving or demolishing houses and reaching new camps never move, add or remove any of them; the world only
   grows along the road. Only village things change: lanes, lamps, fences and props around the houses (`villageDecor`).
-- **Paths:** breadth-first search from the cells at the gate; every house sends one curved cobble-and-mud lane carved between crisp
-  scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
+- **Paths** (`villagePaths`, `vLaneTo`): one lane tree rooted at the gate. Houses nearest the gate are joined first; each lane leaves
+  from the house's front door (below it; a side, drawn from the front corner, or the back only when the front is blocked) and runs to
+  the nearest point of the lanes already laid, so far houses branch off shared trunks instead of running parallel lanes. The route is a
+  Dijkstra search with 8-way steps (never cutting a house corner), a cost per turn and a small cost for hugging a house wall. Each
+  branch is drawn once (`branches`, +1 cell into the trunk so junctions blend); `chains` (door to gate) serve the walkers. Lanes are
+  curved cobble-and-mud ribbons carved between crisp scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
 - **Decoration** (lamps, horizontal fences, small spruces, snow mounds) is **deterministic**: seeded by `villageSig()` (layout +
   richness), never placed on a house or a path, and recomputed when a house moves. **Richness** = houses standing + all upgrade levels,
   so a bigger, better village is livelier (more lamps, fences, trees).

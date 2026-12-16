@@ -1,4 +1,4 @@
-# js/village-deco.js · 266 lines
+# js/village-deco.js · 289 lines
 Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
-Consts: V_U0:9 V_CAMPGAP:10 V_NB:20
-Functions: vCampU:11 vRoadWave:13 vPt:15 vUV:16 villageHash:17 villageRng:18 villagePaths:22 villageDecor:51 vLocSpots:67 vClear:74 vBrush:83 vGlow:87 vSmoothLine:91 vRibbon:99 vTraceRibbons:112 vStrokePoly:124 vCobbles:130 vDrawPaths:141 vRoadSideItems:177 vNearSpot:189 vForestTrees:195 vPaintSnow:203 vPaintForestMask:221 vPaintDusk:235 villageDrawTerrain:246
+Consts: V_U0:9 V_CAMPGAP:10 V_NB:20 V_NB8:21
+Functions: vCampU:11 vRoadWave:13 vPt:15 vUV:16 villageHash:17 villageRng:18 vPathSrc:23 vLaneTo:36 villagePaths:53 villageDecor:74 vLocSpots:90 vClear:97 vBrush:106 vGlow:110 vSmoothLine:114 vRibbon:122 vTraceRibbons:135 vStrokePoly:147 vCobbles:153 vDrawPaths:164 vRoadSideItems:200 vNearSpot:212 vForestTrees:218 vPaintSnow:226 vPaintForestMask:244 vPaintDusk:258 villageDrawTerrain:269
