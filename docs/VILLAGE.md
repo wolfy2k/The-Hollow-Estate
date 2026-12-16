@@ -26,7 +26,7 @@ graveyard, stagecoach and embark are reused.
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
 - **Quick jumps:** ⌂ scrolls to the village, ★ centres the furthest camp.
-- **Life:** chimney smoke on a few houses, pulsing camp fires, warm light pools under houses and lamps, a "road continues" fade at the
+- **Life:** chimney smoke on a few houses, pulsing camp fires, flickering street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, a "road continues" fade at the
   end of the scroll. All of it respects Reduced motion.
 
 ## Build mode

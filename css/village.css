@@ -113,5 +113,14 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vfade{position:absolute;pointer-events:none;z-index:4;transition:opacity .3s;background:linear-gradient(90deg,transparent,rgba(6,10,17,.82));right:0;top:0;bottom:0;width:84px}
 .village.vport .vfade{left:0;right:0;top:auto;bottom:0;width:auto;height:84px;background:linear-gradient(180deg,transparent,rgba(6,10,17,.82))}
 .village.vend .vfade{opacity:0}
+.vlamp-glow{position:absolute;width:calc(var(--cs)*.9);height:calc(var(--cs)*.9);transform:translate(-50%,-50%);border-radius:50%;
+ pointer-events:none;mix-blend-mode:screen;animation:vlamp 2.6s linear infinite;
+ background:radial-gradient(circle,rgba(255,236,180,.55),rgba(255,184,92,.22) 22%,rgba(255,160,70,.08) 48%,transparent 70%)}
+/* the warm pool on the snow under the lamp flickers with it (opacity is inherited from the glow) */
+.vlamp-glow::after{content:'';position:absolute;left:50%;top:128%;width:150%;height:60%;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(closest-side,rgba(255,170,72,.3),rgba(255,150,60,.1) 55%,transparent)}
+@keyframes vlamp{0%{opacity:.75}9%{opacity:1}17%{opacity:.58}24%{opacity:.9}41%{opacity:.8}48%{opacity:.5}53%{opacity:.95}
+ 70%{opacity:.84}78%{opacity:1}88%{opacity:.66}100%{opacity:.75}}
 body.reduce-motion .vsmoke{display:none}
+body.reduce-motion .vlamp-glow{animation:none;opacity:.85}
 body.reduce-motion .vcamp-glow{animation:none;opacity:.75}

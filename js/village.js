@@ -66,8 +66,12 @@ function villageBtn(o){ return uiBtn({size:'bar',round:true,...o}); }
 function villageTerrain(geo,houses){ const sig=villageSig(),key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady()].join('|');
  if(_vTer&&_vTer.key===key)return _vTer.cv;
  const cv=document.createElement('canvas'); cv.className='vterrain';
- villageDrawTerrain(cv,geo,{houses,deco:villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait)});
- _vTer={key,cv}; return cv; }
+ const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
+ villageDrawTerrain(cv,geo,{houses,deco});
+ _vTer={key,cv,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN])}; return cv; }
+/** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
+function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y],i)=>`<i class="vlamp-glow" style="left:${x*cs}px;`
+ +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
 function renderVillage(){
  if(G.roster.length+G.coach.length<4){ refreshCoach(); save(); } startAmbient();
  document.body.classList.remove('bg-hub'); document.body.classList.add('bg-village');
@@ -82,7 +86,7 @@ function renderVillage(){
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageHudHTML()}`;
- $('#vworld').prepend(villageTerrain(geo,houses));
+ $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',villageLampGlows(cs));
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
  const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait?m.scrollTop:0];
   const end=geo.portrait?m.scrollTop+m.clientHeight>=m.scrollHeight-8:m.scrollLeft+m.clientWidth>=m.scrollWidth-8;
