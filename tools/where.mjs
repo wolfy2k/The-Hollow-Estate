@@ -17,7 +17,7 @@ if (!names.length) { console.log('usage: node tools/where.mjs <symbol> [symbol..
 for (const name of names) {
   const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const word = new RegExp(`(?<![\\w$])${esc}(?![\\w$])`);
-  const def = new RegExp(`^\\s*(?:async\\s+)?(?:function\\s+${esc}\\b|(?:const|let|var|interface|type)\\s+${esc}\\b)|^\\s*${esc}\\s*:\\s*(?:async\\s*)?(?:\\(|function|[\\w$]+\\s*=>)`);
+  const def = new RegExp(`^\\s*(?:async\\s+)?(?:function\\s+${esc}\\b|(?:const|let|var|interface|type)\\b[^;]*?(?:^|[\\s,])${esc}\\s*(?:=|[:(]))|^\\s*${esc}\\s*:\\s*(?:async\\s*)?(?:\\(|function|[\\w$]+\\s*=>)`);
   const defs = [], uses = {};
   for (const f of files) {
     const lines = readFileSync(join(ROOT, f), 'utf8').split('\n');
@@ -31,10 +31,9 @@ for (const name of names) {
   if (body) for (const d of defs) {
     const [f, at] = d.split('  ')[0].split(':'); const L = readFileSync(join(ROOT, f), 'utf8').split('\n');
     let end = +at; const start = +at - 1;
-    if (/^\s*(?:async\s+)?function\b/.test(L[start])) { /* top-level function: runs to the next top-level declaration */
-      end = L.findIndex((l, i) => i > start && /^(?:async\s+)?function\b|^(?:const|let|var|\/\*)/.test(l)); end = end < 0 ? L.length : end;
-      while (end > start + 1 && !L[end - 1].trim()) end--;
-    } else end = Math.min(L.length, start + 40);
+    end = L.findIndex((l, i) => i > start && /^(?:async\s+)?function\b|^(?:const|let|var|interface|type|registerFns)\b|^\/\*/.test(l));
+    end = end < 0 ? Math.min(L.length, start + 65) : Math.min(end, start + 65);
+    while (end > start + 1 && !L[end - 1].trim()) end--;
     console.log(`--- ${f}:${at}-${end}\n` + L.slice(start, end).map((l, i) => `${start + i + 1}\t${l}`).join('\n'));
   }
   console.log(defs.length ? 'defined:\n  ' + defs.join('\n  ') : 'defined: (no top-level definition found; maybe a property, CSS class or data key)');

@@ -1,9 +1,20 @@
-# Dev harness: smoke test and fixtures
+# Dev harness: smoke test, fixtures and headless screenshots
 
-Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`.
+Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`.
 
-## Smoke test
-Open `index.html?dev=1&speed=4&seed=1&smoke=1`; wait for `document.title` = `SMOKE PASS 41/41`; details in `window.__smoke`. Covers boot, hub tabs, embark, interior expedition, fight, flee, retreat, victory, summary, save round-trip, corrupt save, and start-from picker + endless scaling, exterior road (signposts, flee from a Foes crossroads falls back, roadside curio canvas clicks, 1-step minimap, Signal Flare, retreat, camp fight budget, reach camp + best persisted, steps-walked bonus, camp-only oil/food/rest + new-best crest), and locations (manor hidden in embark on a new game, camp-3 board + discovery, no board on replayed camps), and quests over time (2 posted at discovery, +1 per 2 expeditions, boss gate, NEW markers, summary announcement, old-save load).
+## Smoke test (`npm run smoke`)
+- Full suite: `npm run smoke` (opens `index.html?dev=1&speed=4&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
+- Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
+- Flags: `npm run smoke -- --steps` lists every step; `--show` keeps a visible window open; `--speed=N` overrides `speed=4`.
 
-## Fixture URLs
-`?dev=1&speed=4&seed=1&fixture=combat&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170` (also `hub[&tab=][&manor=1][&done=N]` (manor discovered, N manor expeditions counted), `embark`, `explore`, `exterior[&start=N][&depth=N][&camp=N (milestone=1 = alias for camp=1; `camp=3` on a new game shows the Frozen Manor board)][&road=curio
+## Headless screenshots (`npm run shot`)
+- 4-panel Village contact sheet (~2 s, `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.
+- Village sprite cutout contact sheet (`.tmp/shot-sprites.webp`, over `#060b13` + dark checker): `npm run shot -- sprites`.
+- Single fixture view: `npm run shot -- "?fixture=village&best=5&manor=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
+
+## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
+- `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|<house>`, `&classic=1`, `&freeze=1` (reduce-motion for deterministic shots).
+- `hub`: `&tab=roster|coach|upgrades|relief|graveyard`, `&manor=1&done=N`.
+- `embark`, `explore`, `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
+- `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`.
+- `exterior`: `&start=N&depth=N&camp=N` (`camp=3` on a new game shows the Frozen Manor board), `&road=curio|ambush&curio=<name>`.

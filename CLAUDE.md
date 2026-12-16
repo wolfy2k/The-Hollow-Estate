@@ -5,12 +5,11 @@ Canvas 2D expedition scene + DOM HUD. Art in `assets/*.webp`, audio is procedura
 Owner's rule: **polish the core, graphics and UX; do not add game systems or levels** unless asked.
 
 ## Token-cheap workflow (read this first)
-1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2k tokens: file index) first, then only the per-file list you need: `docs/codemap/<file>.md` (functions + line numbers).
-2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's body too (one call, no extra Read).
+1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2k tokens: file index) first, then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
+2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
-4. Verify with **`npm run check`** (type check + wiring, house rules, codemap freshness, size ratchet) and **`npm run smoke`** (one line of output). Never hand-drive the browser for routine checks.
-   **Styling-only changes** (CSS alignment, spacing, sizes, colours): do not run check or the smoke test; just double-check the
-   specific view that changed (open its fixture, look at it). Keep check + smoke for JS, logic and layout-engine changes.
+4. Verify with **`npm run check`** (type check + wiring, house rules, assets, LF, codemap freshness, size ratchet) and **`npm run smoke -- <suite>`** (~1.5 s targeted check, e.g. `npm run smoke -- village`) during iteration, plus **`npm run smoke`** (full suite, one line of output) when done. Never hand-drive an interactive browser subagent for routine checks (~150k tokens):
+   **Visual / styling-only changes** (CSS, terrain, art): capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
 6. The code map regenerates itself inside `npm run check` (no manual step). One commit per logical change.
 
@@ -21,7 +20,8 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
 | `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. |
-| `npm run smoke` | Headless Chrome/Edge, ~30 s, prints one line `SMOKE PASS 41/41` (or `SMOKE FAIL` + the failed steps; `-- --steps` lists all; `-- --show` opens a visible window, `--speed=N` slows it). Same as opening `index.html?dev=1&speed=4&seed=1&smoke=1`. Needs Node 22+. Scenario list and fixture URLs (`&fixture=combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
+| `npm run smoke` | Headless Chrome/Edge, prints one line `SMOKE PASS N/N` (or `SMOKE FAIL` + failed steps; pass a filter like `npm run smoke -- village` to run one suite in ~1.5 s; `-- --steps` lists all; `-- --show` opens a visible window). Scenario list and fixture URLs (`&fixture=village|combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
+| `npm run shot` | Headless Chrome/Edge screenshot / contact sheet in ~2 s (`npm run shot -- village` writes a 4-panel `.tmp/shot-village.webp`; `npm run shot -- sprites` builds a dark-backdrop sprite sheet of `assets/v-*.webp`; or pass `"?fixture=..."`). Use instead of interactive browser sessions. |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 `?dev=1` is silent (no AudioContext is created); add `&sound=1` to hear sound and music in a dev session.
@@ -39,6 +39,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 
 ## Rules that bite
 - **CSS cascade**: `css/base.css` -> `expedition.css` load in that order and later rules override earlier ones; put each fix in its owning section (the old `refinements.css` is folded in).
+- **Buttons are ONE component**: build new buttons with `uiBtn({label,act,a1,size,tone,round,pressed,...})` (`js/ui-widgets.js`, look in the `.btn*` block of `css/base.css`). Never restyle a button per screen; add a prop instead. Pills (`round`) are only for HUD buttons floating over the village map (`villageBtn`).
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
 - **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow (`check` fails on it; real-time exceptions get `// check-ok`).
@@ -51,6 +52,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 
 ## Recipes
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Change, then fight via a fixture.
+- **Edit map village** (`js/village-*.js`, `css/village.css`): read `docs/VILLAGE.md` first; palette, road/lane widths, clearings, glows and density budgets live in `VSTYLE` / `VGRID` (`js/village-state.js` — check with `npm run where -- -b VSTYLE`). Verify layout/overlap invariants with `npm run smoke -- village` (0 image tokens), visuals with `npm run shot -- village` (`.tmp/shot-village.webp`), and sprite cutouts with `npm run shot -- sprites` (or `python tools/cutout.py --sheet`).
 - **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`.
 - **Add a hub tab**: tabs array in `renderHub` (`hub.js`) + a `hubX()` renderer + smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.

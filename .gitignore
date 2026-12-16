@@ -3,5 +3,6 @@ node_modules/
 .claude/settings.local.json
 Thumbs.db
 dev/baseline.js
+.tmp/
 .idea
 The Hollow Estate.iml

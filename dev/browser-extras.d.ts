@@ -5,6 +5,7 @@ interface Window {
   HOLLOW_DEV: any;
   DEV?: any;
   __dev?: any;
+  __fixtureReady?: boolean;
   __smoke?: any;
   __compare?: any;
   __baseline?: string[];

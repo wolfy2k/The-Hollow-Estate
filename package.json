@@ -8,7 +8,8 @@
     "codemap": "node tools/codemap.mjs",
     "where": "node tools/where.mjs",
     "css": "node tools/css-where.mjs",
-    "smoke": "node tools/smoke.mjs"
+    "smoke": "node tools/smoke.mjs",
+    "shot": "node tools/shot.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

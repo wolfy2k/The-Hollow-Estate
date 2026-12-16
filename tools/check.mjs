@@ -51,7 +51,8 @@ for (const [f, text] of Object.entries(src)) for (const m of stripComments(text)
 if (!actKeys.size || !fnSet.size) warn('could not parse ACTIONS (core.js) or registerFns blocks (check.mjs needs updating)');
 const allAct = new Set([...actKeys, ...fnSet]);
 for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ['index.html', html]]) {
-  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']/g)) {
+  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']|\b(?:uiBtn|villageBtn)\(\{[^}]*?\bact:\s*["']([A-Za-z_]\w*)["']/g)) {
+    m[1] = m[1] || m[2];
     if (!allAct.has(m[1])) err(`${f}:${lineOf(text, m.index)}  data-act="${m[1]}" is not in ACTIONS and not registered by registerFns (dead button)`);
   }
 }
@@ -59,6 +60,7 @@ for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stri
 /* 4. Element ids looked up by $('#x') / getElementById must exist in index.html or in a JS template. */
 const ids = new Set([...html.matchAll(/\bid="([\w-]+)"/g)].map(m => m[1]));
 for (const text of Object.values(src)) for (const m of text.matchAll(/\bid=\\?["']([\w-]+)\\?["']/g)) ids.add(m[1]);
+for (const text of Object.values(src)) for (const m of text.matchAll(/\buiBtn\(\{[^}]*?\bid:\s*'([\w-]+)'/g)) ids.add(m[1]); /* ids given to the button component */
 for (const text of Object.values(src)) for (const m of text.matchAll(/\bid=["']?\$\{/g)) { /* dynamic ids: ignore */ }
 for (const [f, text] of Object.entries(src)) {
   for (const m of text.matchAll(/(?:\$|querySelector)\(\s*['"`]#([\w-]+)['"`]\s*\)|getElementById\(\s*['"]([\w-]+)['"]\s*\)/g)) {
@@ -80,7 +82,7 @@ for (const [f, text] of css) {
 /* 5b. House rules that used to live in prose (CLAUDE.md): cheaper to enforce here than to re-read.
    Annotate a deliberate exception with `// check-ok` on the same line. */
 const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);
-const cosmetic = f => /^(scene-.*|ui.*|audio)\.js$/.test(f);
+const cosmetic = f => /^(scene-.*|ui.*|audio|village-deco|village-art)\.js$/.test(f);
 const gameFlow = f => /^(combat|expedition).*\.js$/.test(f);
 for (const [f, text] of Object.entries(src)) {
   for (const [n, l, raw] of codeLines(text)) {
@@ -110,6 +112,26 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   if (!fe.size || !fr.size || ext.size < 5 || room.size < 5) warn('could not parse object kinds / FOOT tables (check.mjs needs updating)');
   for (const k of ext) if (!fe.has(k)) err('FOOT_EXT (js/scene-errand.js) has no entry for outdoor object kind ' + k);
   for (const k of room) if (!fr.has(k)) err('FOOT_ROOM (js/scene-errand.js) has no entry for room object kind ' + k);
+}
+
+/* 5c. Referenced assets exist on disk, and no text file has CRLF line endings. */
+{
+  const assetSet = new Set(existsSync(join(ROOT, 'assets')) ? readdirSync(join(ROOT, 'assets')) : []);
+  const checkAsset = (where, file) => { if (!assetSet.has(file)) err(`${where}  references missing assets/${file}`); };
+  for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ...css.map(([k, v]) => ['css/' + k, v]), ['index.html', html]]) {
+    for (const m of text.matchAll(/assets\/([\w.-]+\.(?:webp|png|jpg|svg))/g)) checkAsset(`${f}:${lineOf(text, m.index)}`, m[1]);
+  }
+  const vs = stripComments(src['village-state.js'] || '');
+  for (const m of vs.matchAll(/\bimg:\s*['"]([\w-]+)['"]/g)) checkAsset(`js/village-state.js:${lineOf(vs, m.index)}`, m[1] + '.webp');
+  for (const m of vs.matchAll(/VLOC_ART\s*=\s*\{([^}]*)\}/g))
+    for (const v of m[1].matchAll(/:\s*['"]([\w-]+)['"]/g)) checkAsset('js/village-state.js:VLOC_ART', v[1] + '.webp');
+  if (src['village-art.js']?.includes('v-gate')) { checkAsset('js/village-art.js', 'v-gate.webp'); checkAsset('js/village-art.js', 'v-gate-port.webp'); }
+  const lfFiles = [...jsFiles.map(f => 'js/' + f), ...css.map(([f]) => 'css/' + f),
+    ...readdirSync(join(ROOT, 'dev')).filter(f => /\.(js|ts)$/.test(f)).map(f => 'dev/' + f),
+    ...readdirSync(join(ROOT, 'tools')).filter(f => /\.(mjs|py|json)$/.test(f)).map(f => 'tools/' + f),
+    ...readdirSync(join(ROOT, 'docs')).filter(f => f.endsWith('.md')).map(f => 'docs/' + f),
+    'index.html', 'CLAUDE.md', 'package.json'];
+  for (const p of lfFiles) if (read(p).includes('\r')) err(`${p}: contains CRLF line endings (must be LF)`);
 }
 
 /* 6. Size budgets (advisory): keep files and functions small enough to read cheaply. */

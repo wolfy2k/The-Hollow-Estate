@@ -1,3 +1,3 @@
-# js/village-build.js · 77 lines
+# js/village-build.js · 85 lines
 Map village Build mode: add a building from a plan, drag & drop to move (tap-select is the fallback), demolish (plan stays).
-Functions: villageBarHTML:8 villageBarRefresh:15 villageBuild:17 villagePlanList:19 villagePick:26 villageCancelPlace:29 villageDemolishAsk:30 villageGateLock:33 vCell:35 vGhost:37 vHideGhost:40 vPlaceGhost:43 vDrop:56 vTapGround:62
+Functions: villageBarHTML:9 villagePopHTML:14 villageTrayHTML:20 villageBarRefresh:25 villageBuild:27 villagePlanList:29 villagePick:30 villageCancelPlace:34 villageDemolishAsk:35 villageGateLock:38 vCell:40 vGhost:42 vHideGhost:46 vCentred:48 vPlaceGhost:49 inWorld:51 vDrop:63 vTapGround:69

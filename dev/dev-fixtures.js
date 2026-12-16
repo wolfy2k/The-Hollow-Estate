@@ -1,4 +1,4 @@
-/* The Hollow Estate: dev URL fixtures (?fixture=hub|embark|explore|combat|exterior|summary).
+/* The Hollow Estate: dev URL fixtures (?fixture=hub|village|embark|explore|combat|exterior|summary|curio|stash).
    Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js. */
 'use strict';
 (function (DEV) {
@@ -8,6 +8,47 @@
     localStorage.clear(); newGame(); await sleep(60); closeModal();
     if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
     if (p.tab) hubTab(p.tab);
+  }
+  /** ?fixture=village[&best=N&manor=1&done=N&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  async function toVillage(p) {
+    window.__fixtureReady = false;
+    localStorage.clear();
+    const st = settings(); st.village = p.classic ? 'classic' : 'map';
+    if (!p.hint) st.vHint = true;
+    try { localStorage.setItem('hollow-estate-settings', JSON.stringify(st)); } catch (e) {}
+    newGame(); await sleep(40); closeModal(); const toastEl = $('#toast'); if (toastEl && !p.hint) toastEl.className = 'toast';
+    if (p.freeze || p.reduce) document.body.classList.add('reduce-motion');
+    if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
+    if (p.manor || p.done != null) manorState(parseInt(p.done || '0', 10) || 0);
+    if (p.up != null) {
+      const lv = clamp(parseInt(p.up, 10) || 0, 0, 3);
+      for (const k of Object.keys(G.upgrades)) G.upgrades[k] = lv;
+    }
+    if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
+    UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
+    UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
+    await waitFor(() => !!vSnowReady(), 2000);
+    render();
+    if (p.place && vBuildOf(p.place)) { const s = vFirstSpot(); if (s) vGhost(s[0], s[1], true, vBuildOf(p.place).img); }
+    const m = $('#vmap');
+    if (m && p.scroll) {
+      const geo = villageGeo(), cs = geo.cs, sc = String(p.scroll);
+      let u = 0;
+      if (sc === 'far' && geo.best > 0) u = vCampU(geo.best);
+      else if (sc === 'gate') u = VE + 0.5;
+      else if (/^camp\d+$/i.test(sc)) u = vCampU(parseInt(sc.slice(4), 10) || 1);
+      else if (!Number.isNaN(parseFloat(sc))) u = parseFloat(sc);
+      if (geo.portrait) m.scrollTop = sc === 'home' ? 0 : Math.max(0, u * cs - m.clientHeight * 0.45);
+      else m.scrollLeft = sc === 'home' ? 0 : Math.max(0, u * cs - m.clientWidth * 0.45);
+      m.dispatchEvent(new Event('scroll'));
+    }
+    if (p.modal) {
+      if (p.modal === 'roster') villageRoster(true);
+      else if (p.modal === 'journal') villageJournal(true);
+      else if (vBuildOf(p.modal)) villageModal(p.modal);
+    }
+    await waitFor(() => $$('img').every(im => im.complete), 2500);
+    await sleep(40);
   }
   /** Manor discovered with initial quests posted, then `done` counted manor expeditions. */
   function manorState(done) {
@@ -92,13 +133,16 @@
     scene().busy = false; updateHUD(); await sleep(150);
   }
 
-  const FIXTURES = { curio: toCurio, stash: toStash, hub: toHub, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
+  const FIXTURES = { curio: toCurio, stash: toStash, hub: toHub, village: toVillage, embark: toEmbark, explore: toExplore, combat: toCombat, summary: toSummary, exterior: toExterior };
   async function runFixture(name, p) {
+    window.__fixtureReady = false;
     const f = FIXTURES[name];
     if (!f) throw new Error('unknown fixture ' + name + ' (have: ' + Object.keys(FIXTURES).join(', ') + ')');
-    return f(p || Object.fromEntries(q.entries()));
+    const r = await f(p || Object.fromEntries(q.entries()));
+    window.__fixtureReady = true;
+    return r;
   }
 
-  Object.assign(DEV, { toHub, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
+  Object.assign(DEV, { toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
   window.__dev = { runFixture };
 })(window.DEV);

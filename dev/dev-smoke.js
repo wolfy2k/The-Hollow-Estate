@@ -30,9 +30,14 @@
   }
 
   async function smoke() {
-    settings().village = 'classic'; // the older steps drive the classic hub; the map village has its own step
+    settings().village = 'classic'; // the older steps drive the classic hub; the map village has its own suite
+    const raw = (DEV.q.get('smoke') || '1').trim().toLowerCase();
+    const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
     /** @type {[string, boolean, string][]} */ const res = [];
+    let forceSuite = false;
     const step = async (name, fn) => {
+      if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
+      if (flt && !forceSuite && !G) await toHub({});
       const before = pageErrors.length;
       try {
         const r = await fn();
@@ -40,14 +45,27 @@
         res.push([name, r === true && !bad, (r === true ? '' : String(r)) + bad]);
       } catch (e) { res.push([name, false, 'threw: ' + ((e && e.message) || e)]); }
     };
+    const suites = [
+      [['campaign', 'combat', 'hub'], () => smokeCampaign(step)],
+      [['road', 'camp', 'exterior'], () => smokeRoadAndCamps(step)],
+      [['village', 'vworld'], () => smokeVillage(step)],
+      [['location', 'quest', 'manor'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
+      [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
+      [['errand'], () => DEV.smokeErrand(step)],
+      [['save'], () => DEV.smokeSaves(step)]
+    ];
+    const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
+    const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
+    for (const [tags, run] of /** @type {[string[], () => Promise<any>][]} */ (suites)) {
+      if (!flt) { await run(); continue; }
+      if (anySuiteHit) {
+        if (tagMatch(tags)) { forceSuite = true; await run(); forceSuite = false; }
+      } else {
+        await run();
+      }
+    }
 
-    await smokeCampaign(step);
-    await smokeRoadAndCamps(step);
-    await DEV.smokeLocationsAndQuests(step, embarkOffer);
-    await DEV.controlChecks(step);
-    await DEV.smokeErrand(step);
-    await DEV.smokeSaves(step);
-
+    if (!res.length) res.push([`filter "${flt}"`, false, 'matched 0 smoke steps']);
     const passed = res.filter(r => r[1]).length;
     const report = {
       passed, total: res.length,
@@ -272,22 +290,77 @@
       await toExterior({ start: '0' });
       return (Number(EXP.startCamp) === 0 && EXP.depth === 0 && EXP.map.rooms[EXP.room].type === 'entrance') || 'scratch start wrong';
     });
+  }
+
+  async function smokeVillage(step) {
     await step('map village: world renders, house page, build/move/demolish/plan, deterministic decor, camp embark', async () => {
       await toHub({}); G.path.best = 3; settings().village = 'map'; render();
       if (!$('#vworld') || $$('.vh').length !== 8 || !$('.vgate') || $$('.vcamp').length < 3) return 'map did not render';
+      const key = t => [t.t, t.x.toFixed(3), t.y.toFixed(3), t.k].join();
+      const g3 = villageGeo(), f3 = [...vForestTrees(g3), ...vRoadSideItems(g3)].map(key); G.path.best = 6;
+      const g6 = villageGeo(), f6 = new Set([...vForestTrees(g6), ...vRoadSideItems(g6)].map(key)); G.path.best = 3;
+      if (f3.some(k => !f6.has(k))) return 'forest / roadside items changed as the road grew';
       $('.vh[data-house="smith"]').click(); if (!$('#modal-root .vmodal')) return 'house page did not open'; closeModal();
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
-      if (villagePlace('smith', 1, 0) || !villagePlace('smith', 5, 2)) return 'move rules wrong';
+      if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
+      villagePlanList(); const pl = $$('.vtray .vplan');
+      if (pl.length !== VBUILD.length || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
+      villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
+      const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;
+      if (mig[0] !== (VGRID - 8) >> 1 || mig[1] !== (VGRID - 8) >> 1) return 'old-grid save was not re-centred';
+      const sm0 = villageHouses().smith, ab = villageHouses().abbey; let spot = null;
+      for (let y = 0; y <= VGRID - 2 && !spot; y++) for (let x = 0; x <= VGRID - 2 && !spot; x++) if (vFits(villageHouses(), x, y, 'smith') && (x !== sm0[0] || y !== sm0[1])) spot = [x, y];
+      if (!spot || villagePlace('smith', ab[0], ab[1]) || !villagePlace('smith', spot[0], spot[1])) return 'move rules wrong';
       const h = villageHouses(), P = villagePaths(h, false), a = JSON.stringify(villageDecor(h, false, 6, 'k'));
       if (a !== JSON.stringify(villageDecor(h, false, 6, 'k'))) return 'decor not deterministic';
       const cell = d => Math.floor(d.x) + ',' + Math.floor(d.y);
       if (villageDecor(h, false, 6, 'k').items.some(d => P.occ.has(cell(d)) || P.cells.has(cell(d)))) return 'decor on a house or path';
       if (!villageDemolish('smith') || villagePlans().length !== 8 - Object.keys(villageHouses()).length) return 'demolish/plan';
-      if (!villagePlace('smith', 4, 3)) return 'plan could not be placed again';
+      if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
       villageBuild(); $('.vcamp[data-a1="2"]').click();
       if (UI.screen !== 'embark' || Number(UI.startCamp) !== 2) return 'camp embark: ' + UI.screen + UI.startCamp;
       settings().village = 'classic'; UI.screen = 'hub'; render(); return !!$('.hub-scene') || 'classic hub not restored';
+    });
+    await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
+      await DEV.toVillage({ best: '5', manor: '1', up: '2', freeze: '1' });
+      const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);
+      if (badImg) return 'broken village sprite: ' + badImg.getAttribute('src');
+      const hit = (a, b, pad = 0) => a.left + pad < b.right - pad && a.right - pad > b.left + pad && a.top + pad < b.bottom - pad && a.bottom - pad > b.top + pad;
+      const checkBoxes = (tag) => {
+        const w = $('#vworld').getBoundingClientRect(), pieces = $$('#vworld .vh, #vworld .vgate, #vworld .vcamp, #vworld .vloc');
+        for (const el of pieces) {
+          const r = el.getBoundingClientRect();
+          if (r.width < 16 || r.height < 16) return `${tag}: tiny piece ${el.className}`;
+          if (r.left < w.left - 2 || r.top < w.top - 2 || r.right > w.right + 2 || r.bottom > w.bottom + 2)
+            return `${tag}: piece outside #vworld (${el.className})`;
+        }
+        const labels = pieces.map(el => el.querySelector('.vl')).filter(Boolean);
+        for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+          if (hit(labels[i].getBoundingClientRect(), labels[j].getBoundingClientRect(), 1))
+            return `${tag}: overlapping labels "${labels[i].textContent}" & "${labels[j].textContent}"`;
+        }
+        const st = $('#vstage').getBoundingClientRect();
+        const hud = $$('.vhud > *').filter(el => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0);
+        for (const el of hud) {
+          const r = el.getBoundingClientRect();
+          if (r.left < st.left - 2 || r.top < st.top - 2 || r.right > st.right + 2 || r.bottom > st.bottom + 4)
+            return `${tag}: HUD clipped (${el.className})`;
+        }
+        for (let i = 0; i < hud.length; i++) for (let j = i + 1; j < hud.length; j++) {
+          if (hit(hud[i].getBoundingClientRect(), hud[j].getBoundingClientRect(), 1))
+            return `${tag}: HUD overlap (${hud[i].className} vs ${hud[j].className})`;
+        }
+        return '';
+      };
+      for (const [tag, w, h, build] of [['desktop', 1280, 800, false], ['desktop-build', 1280, 800, true], ['portrait', 390, 844, false], ['portrait-build', 390, 844, true], ['short-wide', 800, 370, false]]) {
+        UI.vBuild = /** @type {boolean} */ (build); UI.vTray = false;
+        UI.vBox = /** @type {number[]} */ ([w, h]); renderVillage();
+        const err = checkBoxes(String(tag));
+        if (err) { UI.vBox = null; UI.vBuild = false; return err; }
+      }
+      UI.vBox = null; UI.vBuild = false; settings().village = 'classic'; render();
+      return true;
     });
   }
 

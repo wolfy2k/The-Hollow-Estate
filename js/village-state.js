@@ -1,10 +1,12 @@
 /* The Hollow Estate — Ještěd · js/village-state.js
-   Map village (alternative to the classic hub, Settings → Village): which house stands where on the 8x8 grid,
+   Map village (alternative to the classic hub, Settings → Village): which house stands where on the build grid,
    plans, build/demolish rules, subtitles on the houses. Pure state, no DOM.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const VGRID=8, VMARGIN=1;
+/** Build grid in cells (houses are 2x2; keep it EVEN). Everything else (gate, road, clearings) derives from it. */
+const VGRID=10, VMARGIN=1;
+const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road centre line, east/south edge of the grid
 /** Buildings of the map village. `tab` = the classic hub page the house opens; `up` = its UPGRADES id. */
 const VBUILD=[
  {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach'},
@@ -17,8 +19,20 @@ const VBUILD=[
  {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard'}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor'};
-/** Starting layout [x,y] of the top-left cell of each 2x2 house. */
-const VDEFAULT={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],coach:[0,6],shop:[3,6],graveyard:[6,6]};
+/** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
+const VSTYLE={
+ campStart:2.9, campGap:3.4, locSide:3.1,
+ campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
+ laneHW:.235, spurHW:.24, roadHW:.34,
+ snowBase:'#9eb0c3', roadBed:'#687688', roadInner:'#5c697a', cobbles:['#8696a8','#748497','#98a8b9'],
+ houseGlow:['255,176,78',.24,1.65], lampGlow:['255,182,84',.28,1.35], gateGlow:['255,182,92',.25,2.45],
+ forestStep:.58, maxLamps:7, maxFences:10, maxProps:6
+};
+/** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
+const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],
+  coach:[0,6],shop:[3,6],graveyard:[6,6]};
+ for(const k in b)b[k]=[b[k][0]+o,b[k][1]+o];
+ return b; })();
 /** Is the map village the chosen one (Settings)? */
 function villageOn(){ return settings().village!=='classic'; }
 function vBuildOf(id){ return VBUILD.find(b=>b.id===id)||null; }
@@ -26,12 +40,14 @@ function vBuildOf(id){ return VBUILD.find(b=>b.id===id)||null; }
 function vFits(houses,x,y,skip){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>VGRID-2||y>VGRID-2)return false;
  return Object.keys(houses).every(id=>id===skip||Math.abs(houses[id][0]-x)>=2||Math.abs(houses[id][1]-y)>=2); }
-/** G.village, repaired (old saves, hand-edited data): valid ids, whole cells, no overlaps. A fresh save gets the default layout. */
+/** G.village, repaired (old saves, hand-edited data): valid ids, whole cells, no overlaps. A save made on a smaller grid is
+    re-centred on the current one; a fresh save gets the default layout. */
 function villageData(){
- const raw=G.village&&G.village.houses?G.village.houses:VDEFAULT, houses=/** @type {Record<string,number[]>} */({});
- for(const b of VBUILD){ const p=raw[b.id]; if(!p)continue; const x=Math.floor(+p[0]),y=Math.floor(+p[1]);
+ const gv=G.village,has=!!(gv&&gv.houses),raw=has?gv.houses:VDEFAULT,sh=has?(VGRID-(gv.grid||8))>>1:0;
+ const houses=/** @type {Record<string,number[]>} */({});
+ for(const b of VBUILD){ const p=raw[b.id]; if(!p)continue; const x=Math.floor(+p[0])+sh,y=Math.floor(+p[1])+sh;
   if(vFits(houses,x,y))houses[b.id]=[x,y]; }
- G.village={houses}; return G.village; }
+ G.village={houses,grid:VGRID}; return G.village; }
 function villageHouses(){ return villageData().houses; }
 /** Plans: every building that is not standing. TEMP (owner): all plans unlocked for testing, until plan drops on the road exist. */
 function villagePlans(){ const h=villageHouses(); return VBUILD.filter(b=>!h[b.id]); }
@@ -40,7 +56,8 @@ function villagePlace(id,x,y){ const h=villageHouses(); if(!vBuildOf(id)||!vFits
 function villageDemolish(id){ const h=villageHouses(); if(!h[id])return false; delete h[id]; save(); return true; }
 /** First free spot for a new house, nearest the middle (so "add" always has somewhere to start). */
 function vFirstSpot(){ const h=villageHouses(); let best=null,bd=1e9;
- for(let y=0;y<=VGRID-2;y++)for(let x=0;x<=VGRID-2;x++)if(vFits(h,x,y)){ const d=Math.hypot(x-3,y-3); if(d<bd){bd=d;best=[x,y];} }
+ for(let y=0;y<=VGRID-2;y++)for(let x=0;x<=VGRID-2;x++)if(vFits(h,x,y)){
+  const d=Math.hypot(x-(VGRID/2-1),y-(VGRID/2-1)); if(d<bd){bd=d;best=[x,y];} }
  return best; }
 /** How lively the village is: houses standing plus every upgrade level. Drives the decoration. */
 function villageRichness(){ return Object.keys(villageHouses()).length+Object.values(G.upgrades).reduce((a,b)=>a+b,0); }

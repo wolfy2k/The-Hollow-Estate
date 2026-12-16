@@ -1,43 +1,164 @@
 /* The Hollow Estate — Ještěd · js/village-art.js
-   Hand-drawn SVG for the map village pieces that have no painted asset: the Road Gate (high angle, like the houses:
-   1x2 strip east of the grid on desktop, 2x1 below it in portrait), the camp markers and the veiled rumour.
+   Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
+   pre-baked nocturnal Bohemian spruces & winter birches, and hand-inked high-angle village props
+   (wrought-iron street lanterns, 3/4 horizontal & vertical fences/walls, rock outcrops, woodpiles, barrels, mileposts).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** The Road Gate seen from above: two slate-roofed stone towers joined by a timbered, snow-roofed gatehouse, doors flung open,
-    lanterns lit, the road passing through. Drawn 200x100 (passage runs top = village to bottom = road); the desktop strip
-    rotates it a quarter turn. */
-function villageGateSVG(portrait){
- const tower=x=>`<g transform="translate(${x} 0)"><rect x="0" y="26" width="50" height="52" rx="4" fill="#2c3547"/>
-  <rect x="0" y="26" width="50" height="38" rx="4" fill="#4a566f"/><path d="M6 44h14M26 36h16M10 54h18M32 52h12" stroke="#38435a"
- stroke-width="2" stroke-linecap="round"/>
-  <rect x="3" y="8" width="44" height="42" rx="3" fill="#3d4962"/><path d="M3 8l44 42M47 8L3 50" stroke="#2a3347" stroke-width="2"/>
-  <path d="M3 10h44v9q-8-3-14 1t-14-1-16 2z" fill="#dfe8f4"/><path d="M3 38q12 6 22 2t22 2v8H3z" fill="#cfdae9" opacity=".9"/>
-  <circle cx="25" cy="68" r="16" fill="url(#vg-glow)"/><rect x="21" y="63" width="8" height="10" rx="2" fill="#ffd48a"/></g>`;
- return `<svg class="vgate-art" viewBox="${portrait?'0 0 200 100':'0 0 100 200'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
- focusable="false"><defs><radialGradient id="vg-glow"><stop offset="0" stop-color="#ffc476" stop-opacity=".8"/>
- <stop offset="1" stop-color="#ffc476" stop-opacity="0"/></radialGradient></defs>
- <g${portrait?'':' transform="translate(0 200) rotate(-90)"'}>
-  <ellipse cx="100" cy="58" rx="99" ry="42" fill="#a9b9d0" opacity=".55"/>
-  <rect x="76" y="0" width="48" height="100" fill="#5e6c86" opacity=".5"/>
-  ${tower(0)}${tower(150)}
-  <path d="M46 26h108v34H46z" fill="#5a4129"/><path d="M46 36h108M46 47h108" stroke="#3e2c1b" stroke-width="2"/>
-  <path d="M46 26h108v9q-12-4-22 0t-22-1-22 2-22-2-20 1z" fill="#dfe8f4"/><rect x="46" y="42" width="108" height="4" fill="#3a2815"/>
-  <rect x="80" y="60" width="40" height="14" rx="9" fill="#11151c"/>
-  <path d="M82 62l-18 8 3 9 17-8z" fill="#6b4a2c"/><path d="M118 62l18 8-3 9-17-8z" fill="#6b4a2c"/>
-  <path d="M68 71l11-5M132 71l-11-5" stroke="#3a2815" stroke-width="1.6"/><path d="M96 26h8v10l-4 4-4-4z" fill="#b8892f"/>
- </g></svg>`; }
-/** A camp on the road: a tent, a crackling fire, a lit snow pool. */
-function villageCampSVG(){
- return `<svg class="vcamp-art" viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
- <defs><radialGradient id="vc-fire"><stop offset="0" stop-color="#ffb55c" stop-opacity=".8"/><stop offset="1" stop-color="#ffb55c"
- stop-opacity="0"/></radialGradient></defs>
- <ellipse cx="60" cy="62" rx="58" ry="26" fill="#aebdd3" opacity=".5"/><circle cx="76" cy="58" r="30" fill="url(#vc-fire)"/>
- <path d="M14 66L40 22l26 44z" fill="#6a5a45"/><path d="M40 22l26 44H40z" fill="#4e4130"/><path d="M33 66l7-24 7 24z" fill="#1b1510"/>
- <path d="M40 22l7 14-4-2-3 4-3-4-4 2z" fill="#dfe8f4"/><path d="M40 16v8" stroke="#33281c" stroke-width="2"/>
- <path d="M68 66l16-6M84 66l-16-6" stroke="#3a2815" stroke-width="4" stroke-linecap="round"/>
- <path d="M76 60q-8-8-2-16 2 6 6 4 4 4 0 12z" fill="#ff9a3c"/><path d="M76 58q-4-4-1-8 2 3 3 2 2 3-2 6z" fill="#ffe08a"/></svg>`; }
-function villageRumourSVG(){
- return `<svg class="vrumour-art" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
- <circle cx="50" cy="50" r="36" fill="rgba(10,16,26,.55)" stroke="#c9a45c" stroke-width="2" stroke-dasharray="4 6"/>
- <text x="50" y="64" text-anchor="middle" font-family="Cinzel,serif" font-size="42" fill="#e8cf94">?</text></svg>`; }
+let _vTrees=null;
+const _vSnow=new Image();
+_vSnow.onload=()=>{ if(typeof _vTer!=='undefined')_vTer=null;
+ if(typeof UI!=='undefined'&&UI.screen==='hub'&&villageOn()&&$('#vworld'))renderVillage(); };
+_vSnow.src='assets/v-snow.webp';
+function vSnowReady(){ return _vSnow.complete&&_vSnow.naturalWidth>0?_vSnow:null; }
+function villageGateArt(portrait){
+ return `<img class="vgate-art" src="assets/v-gate${portrait?'-port':''}.webp" alt="" draggable="false">`; }
+function villageCampArt(){
+ return '<img class="vcamp-art" src="assets/v-camp.webp" alt="" draggable="false"><i class="vcamp-glow"></i><i class="vsmoke vcs"></i>'; }
+function villageRumourArt(){
+ return '<img class="vrumour-art" src="assets/v-rumour.webp" alt="" draggable="false">'; }
+/** Bake one high-angle snow-laden Bohemian spruce onto an offscreen canvas (inked dark boughs + moonlit snow pillows). */
+function vBakePine(v){
+ const W=156,H=210,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+ const g=cv.getContext('2d'),rnd=villageRng(villageHash('vpine'+v)),cx=78,by=188,lean=(rnd()-.5)*9;
+ g.fillStyle='rgba(3,7,14,.46)'; g.beginPath(); g.ellipse(cx+9,by+3,47,15,0,0,6.283); g.fill();
+ const tg=g.createLinearGradient(cx-6,0,cx+6,0); tg.addColorStop(0,'#2a201b'); tg.addColorStop(1,'#090c14');
+ g.fillStyle=tg; g.beginPath(); g.moveTo(cx-6,by+2); g.lineTo(cx-1.5+lean,30); g.lineTo(cx+1.5+lean,30); g.lineTo(cx+6,by+2); g.fill();
+ const rows=9+(v%2),asL=.85+rnd()*.3,asR=.85+rnd()*.3;
+ for(let i=0;i<rows;i++){
+  const f=i/(rows-1),ty=by-8-f*148+(rnd()-.5)*4,bx=cx+lean*f;
+  const sL=(56-f*44)*asL*(.82+rnd()*.28),sR=(56-f*44)*asR*(.82+rnd()*.28),dr=17+(1-f)*18;
+  const fg=g.createLinearGradient(bx-sL,ty-dr*.6,bx+sR,ty+dr*.8);
+  fg.addColorStop(0,'#1f3c54'); fg.addColorStop(.48,'#0e2235'); fg.addColorStop(1,'#040a14');
+  g.fillStyle=fg; g.strokeStyle='rgba(4,8,15,.82)'; g.lineWidth=1.5; g.lineJoin='round';
+  g.beginPath(); g.moveTo(bx,ty-dr*.78);
+  for(let j=1;j<=4;j++){ const k=j/4,px=bx-sL*k,py=ty-dr*.45+dr*1.05*Math.pow(k,1.2)+(rnd()-.5)*4;
+   g.lineTo(px+4*(1-k),py-3.5); g.lineTo(px,py); }
+  for(let j=3;j>=-3;j--){ const k=j/4,px=bx-k*(k>0?sL:sR)*.9,py=ty+dr*(.48+.24*Math.cos(k*1.5))+(rnd()-.5)*4;
+   g.lineTo(px,py+3); g.lineTo(px+2.5,py-2); }
+  for(let j=4;j>=1;j--){ const k=j/4,px=bx+sR*k,py=ty-dr*.45+dr*1.05*Math.pow(k,1.2)+(rnd()-.5)*4;
+   g.lineTo(px,py); g.lineTo(px-4*(1-k),py-3.5); }
+  g.closePath(); g.fill(); g.stroke();
+  if(i===0&&rnd()<.35)continue;
+  const pL=sL*(.55+rnd()*.28),pR=sR*(.34+rnd()*.3),sg=g.createLinearGradient(bx-pL,ty-dr*.7,bx+pR,ty+dr*.3);
+  sg.addColorStop(0,'rgba(222,238,254,.86)'); sg.addColorStop(.55,'rgba(148,180,214,.58)'); sg.addColorStop(1,'rgba(82,112,148,0)');
+  g.fillStyle=sg; g.beginPath(); g.moveTo(bx-1,ty-dr*.74);
+  g.quadraticCurveTo(bx-pL*.58,ty-dr*.3,bx-pL,ty+dr*.22); g.quadraticCurveTo(bx-pL*.42,ty+dr*.05,bx-2,ty+dr*.12);
+  g.quadraticCurveTo(bx+pR*.42,ty+dr*.04,bx+pR,ty+dr*.16); g.quadraticCurveTo(bx+pR*.45,ty-dr*.32,bx-1,ty-dr*.74);
+  g.closePath(); g.fill();
+ }
+ return cv; }
+/** Bake a gnarled bare winter birch sprite for clearing fringes and village corners. */
+function vBakeBirch(v){
+ const W=128,H=176,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+ const g=cv.getContext('2d'),rnd=villageRng(villageHash('vbirch'+v)),cx=64,by=160,bend=(v%2?-1:1)*(9+v*3);
+ g.fillStyle='rgba(3,7,14,.36)'; g.beginPath(); g.ellipse(cx+7,by+2,26,9,0,0,6.283); g.fill();
+ const tx=f=>cx+bend*Math.pow(f,1.35)+Math.sin(f*4+v)*3.5;
+ const tg=g.createLinearGradient(cx-8,0,cx+8,0);
+ tg.addColorStop(0,'#c6d8ea'); tg.addColorStop(.48,'#6c85a0'); tg.addColorStop(1,'#182436');
+ g.fillStyle=tg; g.strokeStyle='rgba(5,9,16,.82)'; g.lineWidth=1.3; g.beginPath(); g.moveTo(cx-5.5,by);
+ for(let s=1;s<=12;s++){ const f=s/12,r=5*(1-f*.75); g.lineTo(tx(f)-r,by-f*126); }
+ for(let s=12;s>=0;s--){ const f=s/12,r=5*(1-f*.75); g.lineTo(tx(f)+r,by-f*126); }
+ g.closePath(); g.fill(); g.stroke();
+ g.fillStyle='rgba(8,14,24,.7)';
+ for(let s=1;s<18;s++){ const f=s/21,bw=2.2+rnd()*3.2; g.fillRect(tx(f)-bw*.5,by-f*126,bw,1.3); }
+ const br=(x0,y0,a,l,lw,d)=>{ if(!d||l<7)return;
+  const mx=x0+Math.cos(a)*l*.5,my=y0+Math.sin(a)*l*.5-2.5,x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l;
+  g.strokeStyle=d>1?'rgba(18,28,42,.88)':'rgba(44,62,86,.72)'; g.lineWidth=lw; g.lineCap='round';
+  g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo(mx,my,x1,y1); g.stroke();
+  if(d>2){ g.strokeStyle='rgba(214,232,250,.55)'; g.lineWidth=lw*.45;
+   g.beginPath(); g.moveTo(x0,y0-1); g.quadraticCurveTo(mx,my-1,x1,y1-1); g.stroke(); }
+  br(x1,y1,a-.44-(rnd()-.5)*.2,l*.7,lw*.66,d-1); br(x1,y1,a+.42+(rnd()-.5)*.2,l*.66,lw*.64,d-1); };
+ for(const [f,a,l] of [[.45,-2.35,28],[.58,-.75,30],[.74,-2.15,26],[.88,-1.05,24],[.98,-1.6,20]])
+  br(tx(f),by-f*126,a,l,2.4,4);
+ return cv; }
+function vTreeCache(){
+ if(_vTrees)return _vTrees;
+ _vTrees={pines:[0,1,2,3,4,5].map(vBakePine),birch:[0,1,2].map(vBakeBirch)};
+ return _vTrees; }
+function vDrawTree(c,x,y,s,k){
+ const T=vTreeCache(),bir=k>=6,sp=bir?T.birch[k%3]:T.pines[k%6],h=1.36*s,w=h*(sp.width/sp.height);
+ c.drawImage(sp,x-w*.5,y-h*.9,w,h); }
+/** Wrought-iron gothic street lantern on a snow-dusted stone plinth (ground glow is painted before trees). */
+function vLamp(c,x,y){
+ c.fillStyle='rgba(3,7,14,.45)'; c.beginPath(); c.ellipse(x+.09,y+.02,.2,.07,0,0,6.283); c.fill();
+ c.fillStyle='#485c74'; c.strokeStyle='#060a12'; c.lineWidth=.02;
+ c.beginPath(); c.roundRect(x-.075,y-.13,.15,.14,.025); c.fill(); c.stroke();
+ c.fillStyle='rgba(218,234,250,.85)'; c.beginPath(); c.ellipse(x,y-.13,.08,.03,0,0,6.283); c.fill();
+ c.strokeStyle='#121822'; c.lineWidth=.048; c.lineCap='round';
+ c.beginPath(); c.moveTo(x,y-.13); c.lineTo(x,y-.62); c.stroke();
+ c.lineWidth=.024; c.beginPath(); c.moveTo(x-.08,y-.57); c.lineTo(x+.08,y-.57); c.stroke();
+ vGlow(c,x,y-.71,.58,'255,194,102',.36);
+ const lg=c.createRadialGradient(x,y-.7,0,x,y-.7,.11);
+ lg.addColorStop(0,'#fff6cf'); lg.addColorStop(.6,'#ffb347'); lg.addColorStop(1,'#c86a1c');
+ c.fillStyle=lg; c.strokeStyle='#0a0f17'; c.lineWidth=.02;
+ c.beginPath(); c.moveTo(x-.065,y-.61); c.lineTo(x-.085,y-.77); c.lineTo(x+.085,y-.77); c.lineTo(x+.065,y-.61);
+ c.closePath(); c.fill(); c.stroke();
+ c.beginPath(); c.moveTo(x,y-.61); c.lineTo(x,y-.77); c.stroke();
+ c.fillStyle='#161e2b'; c.beginPath(); c.moveTo(x-.105,y-.77); c.lineTo(x,y-.88); c.lineTo(x+.105,y-.77); c.closePath();
+ c.fill(); c.stroke();
+ c.fillStyle='rgba(222,238,254,.9)'; c.beginPath(); c.moveTo(x-.09,y-.77); c.quadraticCurveTo(x-.03,y-.86,x+.02,y-.85);
+ c.lineTo(x+.05,y-.77); c.closePath(); c.fill(); }
+/** Bohemian village 3/4 broadside fence/wall: 0 = dry-stone wall, 1 = wrought-iron gothic pickets, 2 = split-rail timber. */
+function vFence(c,x,y,kind){
+ c.save(); c.translate(x,y); const k=(kind|0)%3;
+ c.fillStyle='rgba(3,7,14,.34)'; c.beginPath(); c.ellipse(.52,.61,.46,.065,0,0,6.283); c.fill();
+ c.strokeStyle='#060a12'; c.lineJoin='round';
+ if(k===0){
+  c.lineWidth=.017;
+  for(let r=0;r<2;r++)for(let u=.07;u<.88;){ const sw=.14+((u*17+r*7)%5)*.024,sy=.49-r*.082;
+   const sg=c.createLinearGradient(0,sy,0,sy+.09); sg.addColorStop(0,'#566d87'); sg.addColorStop(1,'#202d3f');
+   c.fillStyle=sg; c.beginPath(); c.roundRect(u,sy,Math.min(sw,.93-u),.085,.02); c.fill(); c.stroke(); u+=sw+.012; }
+  c.fillStyle='rgba(212,230,248,.82)'; c.beginPath(); c.moveTo(.06,.42);
+  for(let u=.06;u<.92;u+=.18)c.quadraticCurveTo(u+.09,.365,Math.min(.94,u+.18),.42);
+  c.lineTo(.94,.45); c.lineTo(.06,.45); c.closePath(); c.fill();
+ } else if(k===1){
+  c.strokeStyle='#111722'; c.lineWidth=.02;
+  for(const ry of [.41,.54]){ c.beginPath(); c.moveTo(.09,ry); c.lineTo(.91,ry); c.stroke(); }
+  c.lineWidth=.016;
+  for(let i=1;i<7;i++){ const px=.08+i*.12; c.beginPath(); c.moveTo(px,.59); c.lineTo(px,.34); c.stroke();
+   c.fillStyle='#182230'; c.beginPath(); c.moveTo(px,.29); c.lineTo(px-.02,.34); c.lineTo(px+.02,.34); c.closePath(); c.fill(); }
+  for(const px of [.09,.91]){ c.fillStyle='#50667f'; c.strokeStyle='#060a12'; c.lineWidth=.017;
+   c.beginPath(); c.roundRect(px-.048,.36,.096,.24,.018); c.fill(); c.stroke();
+   c.fillStyle='rgba(216,232,250,.85)'; c.beginPath(); c.ellipse(px,.36,.052,.022,0,0,6.283); c.fill(); }
+ } else {
+  c.lineWidth=.017;
+  for(const ry of [.42,.52]){ c.fillStyle='#443020'; c.beginPath(); c.roundRect(.07,ry,.86,.042,.012); c.fill(); c.stroke();
+   c.fillStyle='rgba(212,230,248,.68)'; c.fillRect(.09,ry-.01,.82,.016); }
+  for(const px of [.11,.5,.89]){ c.fillStyle='#2e2015'; c.beginPath(); c.roundRect(px-.03,.35,.06,.25,.014); c.fill(); c.stroke();
+   c.fillStyle='rgba(216,232,250,.82)'; c.beginPath(); c.ellipse(px,.35,.035,.017,0,0,6.283); c.fill(); }
+ }
+ c.restore(); }
+/** Small gothic map prop: 0 = multi-rock outcrop, 1 = split firewood stack, 2 = oak barrels, 3 = carved stone milepost. */
+function vProp(c,x,y,s,kind){
+ const sc=(s||.2)*2.8,k=(kind|0)%4; c.save(); c.translate(x,y); c.scale(sc,sc);
+ c.fillStyle='rgba(116,146,178,.28)'; c.beginPath(); c.ellipse(0,.02,.36,.14,0,0,6.283); c.fill();
+ c.fillStyle='rgba(3,7,14,.4)'; c.beginPath(); c.ellipse(.03,.03,.28,.1,0,0,6.283); c.fill();
+ c.strokeStyle='rgba(5,9,16,.8)'; c.lineWidth=.02; c.lineJoin='round';
+ if(k===0){
+  for(const [ox,oy,w,h] of [[-.11,-.01,.18,.16],[.1,0,.16,.13],[-.01,.02,.15,.12]]){
+   const bg=c.createLinearGradient(ox-w,oy-h,ox+w,oy+h); bg.addColorStop(0,'#5a728c'); bg.addColorStop(1,'#192536');
+   c.fillStyle=bg; c.beginPath(); c.moveTo(ox-w,oy+.03); c.lineTo(ox-w*.7,oy-h*.8); c.lineTo(ox+w*.1,oy-h);
+   c.lineTo(ox+w*.8,oy-h*.55); c.lineTo(ox+w,oy+.03); c.closePath(); c.fill(); c.stroke();
+   c.fillStyle='rgba(214,232,250,.8)'; c.beginPath(); c.moveTo(ox-w*.68,oy-h*.78); c.lineTo(ox+w*.1,oy-h*1.02);
+   c.lineTo(ox+w*.74,oy-h*.56); c.quadraticCurveTo(ox,oy-h*.45,ox-w*.68,oy-h*.78); c.closePath(); c.fill(); }
+ } else if(k===1){
+  for(const [lx,ly] of [[-.13,-.01],[0,-.01],[.13,-.01],[-.065,-.09],[.065,-.09],[0,-.16]]){
+   c.fillStyle='#382516'; c.beginPath(); c.roundRect(lx-.09,ly-.045,.18,.082,.03); c.fill(); c.stroke();
+   c.fillStyle='#9e7146'; c.beginPath(); c.arc(lx+.072,ly-.004,.038,0,6.283); c.fill(); c.stroke(); }
+  c.fillStyle='rgba(216,232,250,.84)'; c.beginPath(); c.moveTo(-.18,-.11); c.quadraticCurveTo(0,-.25,.18,-.1);
+  c.quadraticCurveTo(0,-.14,-.18,-.11); c.closePath(); c.fill();
+ } else if(k===2){
+  for(const [bx,by,r] of [[-.1,-.01,.092],[.085,.01,.088],[-.01,-.095,.082]]){
+   const og=c.createLinearGradient(bx-r,by-r,bx+r,by+r); og.addColorStop(0,'#68472c'); og.addColorStop(1,'#26190f');
+   c.fillStyle=og; c.beginPath(); c.roundRect(bx-r*.85,by-r*1.2,r*1.7,r*1.45,r*.35); c.fill(); c.stroke();
+   c.fillStyle='rgba(216,232,250,.82)'; c.beginPath(); c.ellipse(bx,by-r*1.2,r*.72,r*.26,0,0,6.283); c.fill(); }
+ } else {
+  const mg=c.createLinearGradient(-.08,-.32,.09,.04); mg.addColorStop(0,'#637b96'); mg.addColorStop(1,'#1e2c3e');
+  c.fillStyle=mg; c.beginPath(); c.moveTo(-.075,.03); c.lineTo(-.068,-.23);
+  c.quadraticCurveTo(0,-.32,.068,-.23); c.lineTo(.075,.03); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='rgba(12,18,28,.65)'; c.beginPath(); c.roundRect(-.035,-.2,.07,.09,.02); c.fill();
+  c.fillStyle='rgba(218,234,250,.86)'; c.beginPath(); c.moveTo(-.072,-.22);
+  c.quadraticCurveTo(0,-.33,.072,-.22); c.quadraticCurveTo(0,-.25,-.072,-.22); c.closePath(); c.fill();
+ }
+ c.restore(); }

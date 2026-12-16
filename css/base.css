@@ -8,6 +8,8 @@
  --line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.6);
  --panel-bg:linear-gradient(180deg,rgba(14,13,12,.86),rgba(6,8,11,.92));
  --panel-solid:linear-gradient(180deg,rgba(14,13,12,.97),rgba(6,8,11,.98));
+/* one top-bar plate for village and road */
+ --bar-bg:linear-gradient(180deg,rgba(7,10,16,.94),rgba(7,10,16,.82));--bar-line:rgba(201,164,92,.45);
  --ink-btn:linear-gradient(180deg,rgba(40,33,24,.94),rgba(15,13,11,.96));
  --ink-btn-hi:linear-gradient(180deg,rgba(62,50,32,.96),rgba(24,20,14,.97));
  --corner:linear-gradient(var(--gold2),var(--gold2));
@@ -48,6 +50,19 @@ button.big{font-size:calc(16px*var(--ts,1));padding:13px 28px}
 button.ghost,button.quiet{border-color:var(--line);background:transparent}
 button.ghost:hover:not(:disabled),button.quiet:hover:not(:disabled){background:rgba(201,164,92,.08);border-color:var(--line-strong);box-shadow:none}
 button.sel,button.sel:hover:not(:disabled){background:rgba(201,164,92,.16);border-color:var(--gold);color:#fff;box-shadow:inset 0 -2px 0 var(--gold)}
+/* ===== Button component: build every button with uiBtn() (js/ui-widgets.js); never restyle one per screen. =====
+   The plate is the global `button` rule above. Props map to classes: size (btn-bar = toolbar size, btn-big),
+   tone (btn-primary, btn-quiet, btn-danger), shape (btn-round = pill, for pieces floating on the map), pressed (aria-pressed). */
+/* toolbar size: ONE set of tokens, tiered by viewport in the media queries (here and expedition.css). Never size a bar button elsewhere. */
+:root{--bb-pad:7px 11px;--bb-h:40px;--bb-w:40px;--bb-fs:calc(12.5px*var(--ts,1))}
+.btn-bar,.loot-btn{padding:var(--bb-pad);min-height:var(--bb-h);min-width:var(--bb-w);font-size:var(--bb-fs)}
+.btn-round{border-radius:999px}
+.btn-danger{border-color:rgba(200,90,80,.6);color:#f0a597}
+.btn-danger:hover:not(:disabled){border-color:#e8786a;color:#ffd0c6}
+.btn[aria-pressed="true"],.btn.btn-on{background:linear-gradient(180deg,rgba(92,66,24,.92),rgba(46,32,12,.95));
+ border-color:var(--amber);color:#ffe9a8;box-shadow:none}
+.btn[aria-pressed="true"]:hover:not(:disabled),.btn.btn-on:hover:not(:disabled){background:linear-gradient(180deg,rgba(116,84,30,.95),rgba(58,40,14,.97));
+ border-color:#ffcf7a;color:#fff;box-shadow:0 0 14px rgba(232,163,61,.4)}
 button:focus-visible,.hero-card:focus-visible,.mission-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 .cond{display:inline-block;padding:1px 8px;border-radius:10px;font-size:var(--fs-micro);border:1px solid var(--line);margin-left:6px;vertical-align:2px}
 .cond.ready{color:#9fe8b0;border-color:#2f6b3a}.cond.warn{color:#ffd76a;border-color:#8a6a2a}
@@ -112,8 +127,8 @@ button[data-act]:disabled{cursor:not-allowed}
 .screen{min-height:100dvh;display:flex;flex-direction:column}
 .topbar{
  display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;
- background:linear-gradient(180deg,rgba(7,8,10,.96),rgba(7,8,10,.88));
- border-bottom:1px solid var(--line-strong);position:sticky;top:0;z-index:40}
+ background:var(--bar-bg);
+ border-bottom:1px solid var(--bar-line);position:sticky;top:0;z-index:40}
 .topbar .brand{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:var(--fs-body)}
 .res{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-family:Cinzel,serif;font-size:var(--fs-meta)}
 .res b{color:#fff;font-family:'Crimson Pro',Georgia,serif;font-size:1.1em}
@@ -231,7 +246,7 @@ body.reduce-motion .hub-scene:after{animation:none}
 .modal{max-width:660px;width:100%;max-height:92dvh;overflow:auto;background:var(--corners),var(--panel-solid);border-color:var(--line-strong)}
 .modal-x{position:sticky;top:0;float:right;z-index:2;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:calc(16px*var(--ts,1));line-height:1;margin:-4px -4px 6px 10px}
 @media(max-width:560px){.topbar .brand{display:none}}
-@media(max-width:820px){.topbar{gap:6px;padding:8px 10px}.topbar .brand{font-size:calc(14px*var(--ts,1))}.topbar button{padding:7px 10px;min-height:36px;font-size:calc(12px*var(--ts,1))}.res{gap:9px;font-size:calc(13px*var(--ts,1))}}
+@media(max-width:820px){.topbar{gap:6px;padding:8px 10px}.topbar .brand{font-size:calc(14px*var(--ts,1))}.res{gap:9px;font-size:calc(13px*var(--ts,1))}}
 .modal h2{color:var(--gold2);margin-bottom:8px}
 .modal>.row:last-child{position:sticky;bottom:-16px;background:linear-gradient(180deg,rgba(8,9,11,.92),#08090b 30%);padding:10px 0 4px;margin-top:14px}
 @keyframes flick{0%,100%{opacity:.94}50%{opacity:1}}
@@ -377,7 +392,6 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  .title-btns button{font-size:calc(14px*var(--ts,1));padding:10px 22px}
  .title-screen .small{margin-top:8px!important}
  .topbar{padding:5px 12px;gap:8px}
- .topbar button{min-height:32px;padding:5px 11px;font-size:calc(12px*var(--ts,1))}
  .content{--cpad:14px;padding:10px var(--cpad) 26px}
  .hub-head{margin-bottom:8px;align-items:center}
  .hub-head h2{font-size:calc(22px*var(--ts,1))}

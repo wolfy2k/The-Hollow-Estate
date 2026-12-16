@@ -26,15 +26,30 @@ function roleLine(cls){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
  const lo=best[0],hi=best[best.length-1];
  const where=hi<=2?'Front line':lo>=3?'Back line':'Middle ranks';
  return `${where} · skills work best from rank${lo===hi?' '+lo:'s '+lo+'–'+hi}`; }
+/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'bar'|'big'|'', tone 'primary'|'quiet'|'danger'|'',
+ *  round (pill), pressed (true/false -> aria-pressed), on (looks pressed, no aria), disabled, id, cls (extra classes), title,
+ *  aria (aria-label), attrs (raw extra attributes). Look lives in css/base.css (.btn*); this only maps props to classes. */
+function uiBtn(o){ const c=['btn'];
+ if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
+ if(o.round)c.push('btn-round'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
+ const a=[`class="${c.join(' ')}"`];
+ if(o.id)a.push(`id="${o.id}"`); if(o.act)a.push(`data-act="${o.act}"`);
+ if(o.a1!=null)a.push(`data-a1="${o.a1}"`); if(o.a2!=null)a.push(`data-a2="${o.a2}"`);
+ if(o.pressed!=null)a.push(`aria-pressed="${!!o.pressed}"`);
+ if(o.aria)a.push(`aria-label="${o.aria}"`); if(o.title)a.push(`title="${o.title}"`);
+ if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
+ return `<button ${a.join(' ')}>${o.label}</button>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
  return `<div class="topbar"><span class="brand">THE HOLLOW ESTATE</span>
  <div class="tb-info"><span class="small">Week ${G.week}</span>
  <div class="res"><span class="coin${pp.gold?' pop':''}">● <b>${G.gold}</b><span class="rl"> gold</span></span>
  <span class="crest${pp.crests?' pop':''}">◆ <b>${G.crests}</b><span class="rl"> crests</span></span><span class="bust${pp.busts?' pop':''}">♟ <b>${G.busts}</b><span class="rl"> busts</span></span>
  <span class="small">Roster ${G.roster.length}/${rosterCap()}</span></div></div>
- <div class="tb-btns"><button class="ghost tb-ic" data-act="showHelp" aria-label="How to play" title="How to play"><span class="tb-t">How to play</span><span class="tb-i" aria-hidden="true">?</span></button>
- <button class="ghost tb-ic" data-act="showSettings" aria-label="Settings" title="Settings"><span class="tb-t">Settings</span><span class="tb-i" aria-hidden="true">⚙︎</span></button>
- ${fsBtn('ghost',false)}</div></div>`; }
+ <div class="tb-btns">${uiBtn({size:'bar',cls:'tb-ic',act:'showHelp',aria:'How to play',title:'How to play',
+  label:'<span class="tb-t">How to play</span><span class="tb-i" aria-hidden="true">?</span>'})}
+ ${uiBtn({size:'bar',cls:'tb-ic',act:'showSettings',aria:'Settings',title:'Settings',
+  label:'<span class="tb-t">Settings</span><span class="tb-i" aria-hidden="true">⚙︎</span>'})}
+ ${fsBtn('btn btn-bar',false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}
