@@ -56,4 +56,4 @@ function villageWalkers(geo){
  if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen);
   _vWalkT=setTimeout(tick,FR(22000,45000)); }; // check-ok: real-time ambience, not game flow
- _vWalkT=setTimeout(tick,FR(4000,8000)); } // check-ok: real-time ambience, not game flow
+ _vWalkT=setTimeout(tick,FR(2000,4000)); } // check-ok: real-time ambience, not game flow

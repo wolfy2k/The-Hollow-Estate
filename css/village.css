@@ -124,8 +124,8 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vwins{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none;z-index:1}
 .vwins-loc{left:0;bottom:0;width:100%;height:100%;transform:none}
 .vwins i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;animation:vwin 4.4s ease-in-out infinite;
- background:radial-gradient(circle,rgba(255,228,165,.78),rgba(255,172,78,.34) 38%,rgba(255,150,60,0) 70%)}
-@keyframes vwin{0%,100%{opacity:.3}22%{opacity:.9}41%{opacity:.5}63%{opacity:1}82%{opacity:.38}}
+ background:radial-gradient(circle,rgba(255,232,170,.95),rgba(255,176,80,.45) 40%,rgba(255,150,60,0) 72%)}
+@keyframes vwin{0%,100%{opacity:.15}22%{opacity:1}41%{opacity:.4}63%{opacity:1}82%{opacity:.25}}
 body.reduce-motion .vwins i{animation:none;opacity:.7}
 /* mist and haze: soft cold blobs drifting slowly along the world, thicker towards the far end; under houses, labels and HUD */
 .vmist{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;will-change:transform,opacity;
@@ -138,8 +138,8 @@ body.reduce-motion .vwins i{animation:none;opacity:.7}
 .village.vport .vhaze{background:linear-gradient(180deg,rgba(150,176,212,0),rgba(150,176,212,.2))}
 @keyframes vhaze{0%{opacity:.6}100%{opacity:1}}
 /* travellers: walk along the road (position animated from script), bob a little, never clickable */
-.vwk{position:absolute;left:0;top:0;z-index:13;pointer-events:none;width:calc(var(--cs)*.4);height:calc(var(--cs)*.63);
- margin:calc(var(--cs)*-.6) 0 0 calc(var(--cs)*-.2);opacity:0}
+.vwk{position:absolute;left:0;top:0;z-index:13;pointer-events:none;width:calc(var(--cs)*.56);height:calc(var(--cs)*.88);
+ margin:calc(var(--cs)*-.84) 0 0 calc(var(--cs)*-.28);opacity:0}
 .vwk i,.vwk-flip,.vwk-fig{display:block;width:100%;height:100%}
 .vwk-fig{animation:vwkbob .66s ease-in-out infinite}
 .vwk svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(var(--cs)*.04) calc(var(--cs)*.05) rgba(2,5,11,.6))}
