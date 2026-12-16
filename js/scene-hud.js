@@ -4,9 +4,6 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- shell + HUD ---------- */
-/** Stroke icons for the bar (they take the button's colour). Map = a folded map; back = an arrow that doubles back. */
-const ICON_MAP='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></svg>';
-const ICON_HOME='<svg class="bi bi-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M0.5 20.5h23M1.5 12.5l3.5-3.5 3.5 3.5M2.5 12v8.5M7.5 12v8.5M9.5 10l4-5 4 5M10.5 9.5v11M16.5 9.5v11M16 8V5.5M18 13.5l3-3 3 3M19 13v7.5M23 13v7.5"/></svg>';
 /** The top-bar toolbar: every button is the shared uiBtn component. */
 function hudButtonsHTML(){ return `
     ${uiBtn({size:'bar',id:'btn-help',cls:'hud-utility',act:'showHelp',title:'How to play',aria:'How to play',label:'?'})}
@@ -15,13 +12,12 @@ function hudButtonsHTML(){ return `
      label:'<span class="lb-ghost"></span><span class="lb-fill"></span>'
       +'<span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>'
       +'<span class="lb-lbl"><span class="tl-i" aria-hidden="true">🔥</span><span class="tl-w" id="hud-torch-label"></span></span>'})}
-    ${uiBtn({size:'bar',id:'btn-map',cls:'ic-btn',act:'toggleMap',title:'Map (M)',aria:'Map (M)',pressed:false,
-     label:ICON_MAP+'<span>Map</span>'})}
+    ${uiBtn({size:'bar',id:'btn-map',icon:'map',act:'toggleMap',title:'Map (M)',aria:'Map (M)',pressed:false,label:'Map'})}
     ${uiBtn({size:'bar',id:'btn-mute',cls:'hud-utility',act:'toggleMuteScene',title:'Sound on/off',pressed:muted,
      aria:muted?'Sound is off. Turn sound on':'Sound is on. Mute sound',label:muted?'♪̸':'♪'})}
     ${fsBtn('btn btn-bar hud-utility',false)}
-    ${uiBtn({size:'bar',tone:'danger',id:'btn-retreat',act:'retreatClick',aria:'Retreat to the village',
-     label:ICON_HOME+'<span>Retreat</span>'})}`; }
+    ${uiBtn({size:'bar',tone:'danger',id:'btn-retreat',icon:'home',act:'retreatClick',aria:'Retreat to the village',
+     label:'Retreat'})}`; }
 function renderExpedition(){ const s=scene(); s.ended=false;
  $('#app').innerHTML=`<div class="game-shell">
   <canvas id="game" role="img" aria-label="The expedition scene"></canvas>
@@ -34,7 +30,8 @@ function renderExpedition(){ const s=scene(); s.ended=false;
    <div id="loot-tray"></div>
    <div class="hud-btns">
     ${hudButtonsHTML()}</div>
-   ${uiBtn({size:'bar',id:'btn-menu',cls:'hud-menu',act:'showExpeditionMenu',attrs:'aria-haspopup="dialog"',label:'Menu'})}
+   ${uiBtn({size:'bar',id:'btn-menu',cls:'hud-menu',icon:'menu',act:'showExpeditionMenu',aria:'Menu',
+    attrs:'aria-haspopup="dialog"',label:'Menu'})}
   </div>
   <div id="banner" data-act="dismissBanner"></div>
   <div id="guide" class="guide" role="status" hidden></div>

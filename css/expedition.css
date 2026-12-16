@@ -110,14 +110,10 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .hud-btns{gap:6px}
 .hud-btns button.arm{background:linear-gradient(180deg,#8c2830,#55171b);border-color:#d98a7a;color:#ffe9d6}
 .hud-btns .hud-utility{display:none}
-.hud-menu{display:block;flex:none}
+.hud-menu{flex:none}
 /* bar order (desktop and landscape): place, camp track, [turns], gold, light, loot, map, retreat, menu */
 .hud-obj{order:0}.hud-track{order:1}.turn-chips{order:2}.loot-btn{order:4}#btn-light{order:3;margin-left:auto}
 #btn-map{order:6}#btn-retreat{order:7}.hud-menu{order:8}
-.bi{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#btn-map{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-#btn-retreat{display:inline-flex;align-items:center;gap:6px;border-color:rgba(200,90,80,.6);color:#f0a597}
-#btn-retreat:hover:not(:disabled){border-color:#e8786a;color:#ffd0c6}
 .expedition-menu{display:grid;gap:10px;margin-top:16px}
 .expedition-menu button{min-height:44px}
 /* ===== Banner, Bottom Dock & Action Bar ===== */
@@ -348,7 +344,6 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
  .game-shell:not(.in-combat) .loot-btn{grid-column:5/8;grid-row:1;min-height:44px;min-width:0;padding:0 4px;gap:6px;justify-content:center}
  .game-shell:not(.in-combat) #btn-map{grid-column:2/4;grid-row:2;width:auto;min-width:0;min-height:44px}
  .game-shell:not(.in-combat) #btn-retreat{grid-column:4/6;grid-row:2;width:auto;min-width:0;min-height:44px;padding:0;justify-content:center}
- #btn-retreat span,#btn-map span{display:none}
  .game-shell:not(.in-combat) .hud-menu{grid-column:6/8;grid-row:2;justify-self:stretch;min-height:44px;padding:0;min-width:0}
  .game-shell:not(.in-combat) #btn-light .tl-i{font-size:.9em}
  .game-shell:not(.in-combat) .loot-btn .loot-chip{font-size:calc(14px*var(--ts,1))}

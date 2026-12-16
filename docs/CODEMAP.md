@@ -15,7 +15,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/state.js (122) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-- js/ui-widgets.js (90) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+- js/ui-widgets.js (104) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (172) Modals, settings, tutorial guide card, help.
 - js/hub.js (159) Title screen and village hub (roster, buildings, relief, upgrades, ending).
 - js/hub-roster.js (98) Village roster and stagecoach tabs, hero detail and upgrades of a hero.
@@ -28,7 +28,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark.js (192) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-fx.js (183) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
-- js/scene-hud.js (237) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
+- js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 - js/scene-skillbar.js (221) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (69) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (59) Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
@@ -80,8 +80,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (148) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:140
 
 ## css/
-- css/base.css (473) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:84 · Shell, Topbar, Tabs & Hero Cards:126 · Village Hub & Places:195 · Modals & Map Nodes:243 · Embark, Destinations & Party Slots:309 · Short Landscape & Portrait Hub Overrides:386 · Checklist, Toast, Spend Feedback & Mobile Topbar:414
-- css/expedition.css (606) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:123 · Skill Cards, Minimap, Lantern & Spoils Panels:196 · Expedition Summary Overlay:256 · Short Landscape Variant:279 · Portrait Variant:327 · Fullscreen, Turn Status & Very Short Landscape:441 · Guide Card, Upward Narrator & Combat Supplies:520 · Portrait Combat & 2x2 Skill Grid:551
+- css/base.css (474) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:88 · Shell, Topbar, Tabs & Hero Cards:130 · Village Hub & Places:199 · Modals & Map Nodes:247 · Embark, Destinations & Party Slots:313 · Short Landscape & Portrait Hub Overrides:390 · Checklist, Toast, Spend Feedback & Mobile Topbar:418
+- css/expedition.css (601) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:50 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:192 · Expedition Summary Overlay:252 · Short Landscape Variant:275 · Portrait Variant:323 · Fullscreen, Turn Status & Very Short Landscape:436 · Guide Card, Upward Narrator & Combat Supplies:515 · Portrait Combat & 2x2 Skill Grid:546
 - css/village.css (118) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:57 · Corner HUD:77 · Pages in modals:96 · Life:102
 
-Total JS: 10916 lines in 65 files.
+Total JS: 10927 lines in 65 files.

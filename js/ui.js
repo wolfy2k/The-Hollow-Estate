@@ -42,11 +42,11 @@ function fsLabel(on){ return on?'Exit fullscreen':'Fullscreen'; }
 function fsBtn(cls,text){ if(!fsAvailable())return '';
  const on=fsOn();
  return `<button class="${cls} fs-btn" data-fs-text="${text?1:0}" data-act="toggleFullscreen" aria-pressed="${on}"`
-  +` aria-label="${fsLabel(on)}" title="${fsLabel(on)} (F)">${text?fsLabel(on):'⛶'}</button>`; }
+  +` aria-label="${fsLabel(on)}" title="${fsLabel(on)} (F)">${text?fsLabel(on):barIcon('fullscreen')}</button>`; }
 function syncFsButtons(){ const on=fsOn(),avail=fsAvailable();
  $$('.fs-btn').forEach(b=>{ b.hidden=!avail; b.setAttribute('aria-pressed',String(on));
   b.setAttribute('aria-label',fsLabel(on)); b.title=fsLabel(on)+' (F)';
-  b.textContent=b.dataset.fsText==='1'?fsLabel(on):'⛶'; }); }
+  if(b.dataset.fsText==='1')b.textContent=fsLabel(on); }); }
 function fsToast(msg){ let el=$('#fs-toast');
  if(!el){ el=document.createElement('div'); el.id='fs-toast'; document.body.appendChild(el); }
  el.textContent=msg; el.classList.add('show');

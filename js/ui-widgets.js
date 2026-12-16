@@ -29,26 +29,40 @@ function roleLine(cls){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
 /** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'bar'|'big'|'', tone 'primary'|'quiet'|'danger'|'',
  *  round (pill), pressed (true/false -> aria-pressed), on (looks pressed, no aria), disabled, id, cls (extra classes), title,
  *  aria (aria-label), attrs (raw extra attributes). Look lives in css/base.css (.btn*); this only maps props to classes. */
+/** Stroke icons for bar buttons (they take the button's colour). ONE set for the village and the road bars. */
+const BAR_ICONS={
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.3"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M21.3 9.9L21.3 14.1L18.6 14.5L18.4 14.9L20.0 17.1'
+  +'L17.1 20.0L14.9 18.4L14.5 18.6L14.1 21.3L9.9 21.3L9.5 18.6L9.1 18.4'
+  +'L6.9 20.0L4.0 17.1L5.6 14.9L5.4 14.5L2.7 14.1L2.7 9.9L5.4 9.5L5.6 9.1'
+  +'L4.0 6.9L6.9 4.0L9.1 5.6L9.5 5.4L9.9 2.7L14.1 2.7L14.5 5.4L14.9 5.6L17.1 4.0L20.0 6.9L18.4 9.1L18.6 9.5z"/>',
+ fullscreen:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+ map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/>',
+ home:'<path d="M0.5 20.5h23M1.5 12.5l3.5-3.5 3.5 3.5M2.5 12v8.5M7.5 12v8.5M9.5 10l4-5 4 5M10.5 9.5v11M16.5 9.5v11M16 8V5.5'
+  +'M18 13.5l3-3 3 3M19 13v7.5M23 13v7.5"/>',
+ menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'};
+/** @param {string} k */
+function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }
+/** A button: `icon` puts a BAR_ICONS icon before the label; compact screens show the icon alone (base.css .btn-ic). */
 function uiBtn(o){ const c=['btn'];
  if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
- if(o.round)c.push('btn-round'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
+ if(o.round)c.push('btn-round'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
  const a=[`class="${c.join(' ')}"`];
  if(o.id)a.push(`id="${o.id}"`); if(o.act)a.push(`data-act="${o.act}"`);
  if(o.a1!=null)a.push(`data-a1="${o.a1}"`); if(o.a2!=null)a.push(`data-a2="${o.a2}"`);
  if(o.pressed!=null)a.push(`aria-pressed="${!!o.pressed}"`);
  if(o.aria)a.push(`aria-label="${o.aria}"`); if(o.title)a.push(`title="${o.title}"`);
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
- return `<button ${a.join(' ')}>${o.label}</button>`; }
+ const lbl=o.icon?barIcon(o.icon)+`<span class="btn-lbl">${o.label}</span>`:o.label;
+ return `<button ${a.join(' ')}>${lbl}</button>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
  return `<div class="topbar"><span class="brand">THE HOLLOW ESTATE</span>
  <div class="tb-info"><span class="small">Week ${G.week}</span>
  <div class="res"><span class="coin${pp.gold?' pop':''}">● <b>${G.gold}</b><span class="rl"> gold</span></span>
  <span class="crest${pp.crests?' pop':''}">◆ <b>${G.crests}</b><span class="rl"> crests</span></span><span class="bust${pp.busts?' pop':''}">♟ <b>${G.busts}</b><span class="rl"> busts</span></span>
  <span class="small">Roster ${G.roster.length}/${rosterCap()}</span></div></div>
- <div class="tb-btns">${uiBtn({size:'bar',cls:'tb-ic',act:'showHelp',aria:'How to play',title:'How to play',
-  label:'<span class="tb-t">How to play</span><span class="tb-i" aria-hidden="true">?</span>'})}
- ${uiBtn({size:'bar',cls:'tb-ic',act:'showSettings',aria:'Settings',title:'Settings',
-  label:'<span class="tb-t">Settings</span><span class="tb-i" aria-hidden="true">⚙︎</span>'})}
+ <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:'How to play',title:'How to play',label:'How to play'})}
+ ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:'Settings',title:'Settings',label:'Settings'})}
  ${fsBtn('btn btn-bar',false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
