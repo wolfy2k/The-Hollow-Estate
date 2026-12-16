@@ -6,7 +6,7 @@
   `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
 - Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), Retreat (drops 40% gold), or a wipe.
-  Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 20% per camp reached
+  Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 10% per camp reached
   THIS run, max +`campBonusCap`). Ride Home pays all of it, a Signal Flare `flareBonusShare` (half), retreat or wipe nothing.
   The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound

@@ -88,14 +88,14 @@ const TUNE={
   ],
   // ROAD BONUS (one number): depthBonusGold per step walked this run, x(1 + campBonus per camp reached this run, max
   // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
-  campBonus:.2, campBonusCap:1, flareBonusShare:.5,
+  campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
   manorCamp:5,            // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
-  retreatGoldKeep:.6, depthBonusGold:45, depthBonusHeirloomAt:5,
+  retreatGoldKeep:.6, depthBonusGold:30, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkDur:4800, legSplit:[.46,.58]
  }
