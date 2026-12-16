@@ -44,7 +44,6 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
     <button class="ghost ext-road-btn" data-act="leaveCurio">Continue Road</button>`;
   }else{
    if(extAtCamp()){
-    const bg=exteriorDepthBonus(extStepsWalked()).gold;
     const gl=restLightGain(),tip=`Once per camp: heal and calm the party, and relight the lantern (at least ${TUNE.exterior.restTorchFloor} light)`;
     h+=`<button class="prov-btn ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="${tip}">`
      +`${room.rested?'Rested ✓':'Rest by the Fire'}<span class="sub">`

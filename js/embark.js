@@ -70,7 +70,8 @@ function questGridHTML(dest){
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
  return `${startPickerHTML()}<p class="small"
-  style="margin-top:6px">Depth bonus <span class="gold">+${T.depthBonusGold}g per step walked</span> ·
+  style="margin-top:6px">Road bonus <span class="gold">+${T.depthBonusGold}g per step walked</span>,
+  +${Math.round(T.campBonus*100)}% per camp reached ·
   oil, food and rest only work at camps: the fire relights the lantern, oil keeps it bright — pack for the stretch.</p>`; }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }

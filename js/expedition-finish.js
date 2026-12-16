@@ -13,7 +13,7 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; /
 function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint('');
  const m=mission(),survivors=partyHeroes(),ext=isExterior();
- const {reward,posted,streak}=finishRewards(m,ext,success);
+ const {reward,posted}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
  G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
@@ -44,8 +44,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  if(success)SFX.bell(); else SFX.stress();
  if(sum){ sum.hidden=false;
   const goldSub=ext
-   ?`(${EXP.gold} kept${reward-streak?' + '+(reward-streak)+' depth bonus':''}`
-    +`${streak?' + '+streak+' camp streak':''}${retreated?' · 40% gold dropped in snow':''})`
+   ?`(${EXP.gold} kept${reward?' + '+reward+' road bonus':''}${retreated?' · 40% gold dropped in snow':''})`
    :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
   const metaLine=ext
    ?`${campSummaryLine()}Max depth ${EXP.maxDepth||0} · ${EXP.explored} crossroads · light ${Math.round(EXP.torch)}/100 on return`
@@ -71,12 +70,12 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  updateHUD(); }
 /* Apply victory rewards, exterior depth bonuses and quest progression. */
 function finishRewards(m,ext,success){
- let reward=0,bonusCrests=0,bonusBusts=0,posted=[],streak=0;
+ let reward=0,bonusCrests=0,bonusBusts=0,posted=[];
  if(success){
   if(ext){
    const b=exteriorDepthBonus(extStepsWalked());
-   streak=EXP.extractedBy==='milestone'?streakGold():0; // only the carriage from a camp pays the streak
-   reward=b.gold+streak; bonusCrests=b.crests; bonusBusts=b.busts;
+   reward=roadBonus(EXP.extractedBy==='flare'?'flare':'camp'); // a flare pays part, the carriage all of it
+   bonusCrests=b.crests; bonusBusts=b.busts;
    EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
    if(b.trinketChance>0&&Math.random()<b.trinketChance){
     const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
@@ -88,7 +87,7 @@ function finishRewards(m,ext,success){
    if(m.objective==='boss')G.campaignWon=true;
   }
  }
- return {reward,posted,streak};
+ return {reward,posted};
 }
 /* Update surviving heroes and build summary rows. */
 function finishHeroRows(survivors,success){

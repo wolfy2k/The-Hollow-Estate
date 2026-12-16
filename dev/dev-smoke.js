@@ -194,7 +194,7 @@
       const arrived = await waitFor(() => !EXP.roadLeg && EXP.room === destId && !scene().busy, 8000);
       return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
     });
-    await step('exterior: signal flare extraction + depth bonus', async () => {
+    await step('exterior: signal flare extraction + road bonus', async () => {
       await toExterior({ depth: '0' });
       const f0 = EXP.prov.flare; await useFlare();
       if (EXP.over || EXP.prov.flare !== f0) return 'flare allowed at depth 0';
@@ -202,7 +202,7 @@
       const curR = EXP.map.rooms[EXP.room]; curR.type = 'rest'; curR.cleared = true;
       const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
       await useFlare();
-      const expected = found + exteriorDepthBonus(4).gold;
+      const expected = found + roadBonus('flare');
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
     });

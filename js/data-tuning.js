@@ -86,9 +86,9 @@ const TUNE={
    {camp:3,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow','wolf','bride','shade','gnawer','mold','footman','peddler','polednice','cert','spinner','hulk']},
    {camp:6,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
   ],
-  // Ride Home from a camp pays streakGold of the carried gold per camp reached this run (capped at streakCap);
-  // a flare, a retreat or a wipe pays no streak, so each camp asks: cash in now, or press on for more
-  streakGold:.1, streakCap:.8,
+  // ROAD BONUS (one number): depthBonusGold per step walked this run, x(1 + campBonus per camp reached this run, max
+  // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
+  campBonus:.2, campBonusCap:1, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
   manorCamp:5,            // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
   campInterval:5,          // a camp every N junctions (camp 1 = depth N); camps never hold enemies

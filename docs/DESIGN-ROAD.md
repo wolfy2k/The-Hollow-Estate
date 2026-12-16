@@ -6,9 +6,9 @@
   `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
 - Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), Retreat (drops 40% gold), or a wipe.
-  Camp streak: only the carriage pays `streakGold` (10%) of carried gold per camp reached THIS run (`campStreak`, capped at
-  `streakCap`); flares, retreats and wipes pay none. The camp banner, hint and Ride Home confirm weigh "ride home now" against
-  the next camp's streak, new-best crest and danger.
+  Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 20% per camp reached
+  THIS run, max +`campBonusCap`). Ride Home pays all of it, a Signal Flare `flareBonusShare` (half), retreat or wipe nothing.
+  The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per 5-crossroads stretch + `fightSecondChance` of a 2nd,
@@ -18,7 +18,7 @@
   stress + `fleeGoldDrop` gold + `fleeTorch` light. Enemy strength steps up once per camp level
   (`extLevel` = the stretch walked, floor(depth/5); `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
   camp banner announces the new strength and foes); ambushes use the stretch they are on;
-  the payout bonus counts steps walked this run (`exteriorDepthBonus`), so high camps are not free money.
+  the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
 - Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board
   (foes boards differ by threat). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
   at the same walking pace, burns only `torchMul` of a leg's light and eases `calm` stress from every hero on arrival.

@@ -91,17 +91,20 @@ function campRecordArrival(room){
 }
 /** Camps reached this run beyond the starting camp: the Ride Home streak. */
 function campStreak(){ return Math.max(0,(EXP.camp||0)-(EXP.startCamp||0)); }
-/** Share of carried gold a Ride Home pays after n camps this run. */
-function streakShare(n){ const T=TUNE.exterior; return Math.min(T.streakCap,Math.max(0,n)*T.streakGold); }
-/** Streak gold a Ride Home would pay right now (or after n camps). */
-function streakGold(n=campStreak()){ return Math.round((EXP.gold||0)*streakShare(n)); }
-/** "+20% spoils" for n camps this run. */
-function streakPct(n){ return '+'+Math.round(streakShare(n)*100)+'%'; }
+/** Road bonus multiplier after n camps reached this run: each camp makes every step walked worth more. */
+function roadBonusMul(n){ const T=TUNE.exterior; return 1+Math.min(T.campBonusCap,Math.max(0,n)*T.campBonus); }
+/** The one Road bonus: gold for steps walked this run, grown by camps reached this run.
+    how 'camp' = Ride Home (all of it), 'flare' = a Signal Flare (flareBonusShare of it). */
+function roadBonus(how='camp',steps=extStepsWalked(),n=campStreak()){
+ const T=TUNE.exterior,share=how==='flare'?T.flareBonusShare:1;
+ return Math.round(steps*T.depthBonusGold*roadBonusMul(n)*share);
+}
+/** Road bonus a Ride Home would pay on reaching camp c (steps and camps counted from this run's start). */
+function roadBonusAtCamp(c){ const n=Math.max(0,c-(EXP.startCamp||0)); return roadBonus('camp',n*TUNE.exterior.campInterval,n); }
 /** One line weighing the camp's choice: what riding home pays now, what the next camp would pay. */
 function campStakesLine(c){
- const n=campStreak(),next=c+1>((G.path&&G.path.best)||0)?` and a new-best ◆`:'';
- return (n?`Ride home now: ${streakPct(n)} spoils`:'Ride home now: no streak yet')
-  +` · Camp ${c+1}: ${streakPct(n+1)} spoils${next}`;
+ const next=c+1>((G.path&&G.path.best)||0)?' and a new-best ◆':'';
+ return `Ride home now: +${roadBonus()}g road bonus · Camp ${c+1}: +${roadBonusAtCamp(c+1)}g${next}`;
 }
 /** Camp arrival feedback: bell, banner, narration, hint. */
 function campArrivalFx(room,isBest){
@@ -109,7 +112,7 @@ function campArrivalFx(room,isBest){
  const lead=isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.';
  if(PORTRAIT){ // two lines: the foes multiplier is already on the top bar's camp track, so the banner only says what is new
   const nf=extNewFoes(room.camp||0).length;
-  showBanner('CAMP '+room.camp,(isBest?`New best camp · +${TUNE.exterior.newBestCrests} ◆`:`Ride home ${streakPct(campStreak())} spoils, or press on`)+(nf?' · new foes ahead':''),false,6500,true); }
+  showBanner('CAMP '+room.camp,(isBest?`New best camp · +${TUNE.exterior.newBestCrests} ◆`:`Ride home +${roadBonus()}g, or press on`)+(nf?' · new foes ahead':''),false,6500,true); }
  else showBanner('CAMP '+room.camp,`${lead}<span class="b-stakes">${esc(campStakesLine(room.camp||0))}</span>`
   +`<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
@@ -119,11 +122,11 @@ function campArrivalFx(room,isBest){
   :worn?`${worn} hero${worn===1?' is':'es are'} badly worn — rest by the fire${low?' (it relights the lantern too)':''},`
    +' or ride home before the next stretch'
   :low?'The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'
-  :`Ride the carriage home (${streakPct(campStreak())} spoils), or press on: Camp ${(room.camp||0)+1} pays `
-   +`${streakPct(campStreak()+1)}`);
+  :`Ride the carriage home (+${roadBonus()}g road bonus), or press on: Camp ${(room.camp||0)+1} pays `
+   +`+${roadBonusAtCamp((room.camp||0)+1)}g`);
  tut('camp','A camp. Rest by the Fire (once per camp) heals the party, eases stress and relights the lantern; oil and food work here too. '
-  +'Then ride the carriage home with your spoils, or follow the signpost onward. Every camp you reach on one run '
-  +`adds ${Math.round(TUNE.exterior.streakGold*100)}% to the gold a Ride Home pays — a flare or retreat pays no streak.`);
+  +'Then ride the carriage home with your spoils, or follow the signpost onward. The road bonus grows with every step, '
+  +`and each camp reached on one run makes every step worth ${Math.round(TUNE.exterior.campBonus*100)}% more.`);
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){

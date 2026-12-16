@@ -9,7 +9,7 @@ function provState(room){
  const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0;
  const lock=isExterior()&&!extAtCamp(); // oil and food work only AT a camp: not on the road leg that leaves it
  const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<4;
- const bg=isExterior()?exteriorDepthBonus(extStepsWalked()).gold:0,sg=extAtCamp()?streakGold():0;
+ const bg=isExterior()?roadBonus(extAtCamp()?'camp':'flare'):0; // the road bonus this way home would pay
  const oil={off:full||noOil||lock,n:EXP.prov.oil+' oil',label:full?'Lantern full':'Burn Oil · +'+gain+' light',
   sub:lock?'camps only':noOil&&!full?'no oil left':EXP.prov.oil+' oil',
   tip:lock?'Oil can only be burned at a camp':full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'};
@@ -17,7 +17,7 @@ function provState(room){
   sub:lock?'camps only':noFood?'need 4 food':rested?'all at full · '+EXP.prov.food+' food':EXP.prov.food+' food',
   tip:lock?'Meals can only be eaten at a camp':noFood?'Needs 4 food'
    :rested?'Everyone is at full health and calm — a meal would be wasted':'Heal a little and steady nerves'};
- return {oil,food,flare:isExterior()?flareState(room,bg):null,bg,sg};
+ return {oil,food,flare:isExterior()?flareState(room,bg):null,bg};
 }
 function flareState(room,bg){
  const fl=EXP.prov.flare||0,atStart=(EXP.depth||0)<=0,atMs=extAtCamp(); // left the camp: a flare, not the carriage
@@ -27,7 +27,7 @@ function flareState(room,bg){
   tip:fl<=0?'No Signal Flares left':onRoad?'Finish the roadside encounter before firing a Signal Flare'
    :atAmbush?'Defeat the foes before firing a Signal Flare'
    :atStart?'Already at Village Edge — march deeper before firing a flare':atMs?'The camp offers free safe extraction here'
-   :'Fire a Signal Flare for safe extraction (+'+bg+'g depth bonus)'};
+   :'Fire a Signal Flare for safe extraction (+'+bg+'g: half the road bonus a camp would pay)'};
 }
 /** Dock buttons for oil, food and the flare (or, at a camp, the carriage home). Phones hide the first three: see Items. */
 function provisionButtons(room){ const P=provState(room);
@@ -37,8 +37,8 @@ function provisionButtons(room){ const P=provState(room);
  if(!P.flare)return h;
  // at a camp the carriage is the way home (a flare would be pointless there), kept apart from the camp-fire actions
  if(P.flare.atMs)return h+'<button class="prov-btn ext-milestone-btn" data-act="askRideHome"'
-  +` title="Return to the village with all your spoils: +${P.bg}g road${P.sg?' +'+P.sg+'g camp streak':''}">`
-  +`Ride Home<span class="sub">return to village · safe · +${P.bg+P.sg}g${P.sg?' · streak':''}</span></button>`;
+  +` title="Return to the village with all your spoils and the full road bonus (+${P.bg}g)">`
+  +`Ride Home<span class="sub">return to village · safe · +${P.bg}g</span></button>`;
  return h+btn(P.flare,'useFlare','ext-flare-btn');
 }
 /** The Items dialog out of combat: every provision with what it does now, or why it cannot be used. */

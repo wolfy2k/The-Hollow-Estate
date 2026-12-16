@@ -235,13 +235,13 @@ function fallBackToSignpost(parentId){
  EXP.depth=to.depth!=null?to.depth:Math.max(0,(EXP.depth||0)-1); EXP.foeDepth=EXP.depth;
  s.extRoadObj=null; s.extCurve=0; s.curioChoice=false; s.approachCam=0;
 }
-/* Safe extraction from a camp (100% loot + depth bonus). Internal names keep 'milestone' for save compatibility. */
+/* Safe extraction from a camp (100% loot + the full road bonus). Internal names keep 'milestone' for save compatibility. */
 /** Ride Home ends the expedition, so the button and a tap on the carriage ask first (like Retreat). */
 function askRideHome(){ if(!extAtCamp()||scene().busy||EXP.over)return;
- const bg=exteriorDepthBonus(extStepsWalked()).gold,n=campStreak(),sg=streakGold(),c=EXP.camp||0; SFX.click();
- const now=`you keep your ${EXP.gold}g, plus ${bg}g for the road walked`
-  +(sg?` and <b class="gold">${sg}g camp streak</b> (${streakPct(n)} for ${n} camp${n===1?'':'s'} this run)`:'');
- const on=`Press on instead and Camp ${c+1} pays ${streakPct(n+1)} of your spoils`
+ const n=campStreak(),c=EXP.camp||0; SFX.click();
+ const now=`you keep your ${EXP.gold}g, plus a <b class="gold">${roadBonus()}g road bonus</b>`
+  +(n?` (${extStepsWalked()} steps, ×${roadBonusMul(n).toFixed(1)} for ${n} camp${n===1?'':'s'} this run)`:'');
+ const on=`Press on instead and Camp ${c+1} pays a ${roadBonusAtCamp(c+1)}g road bonus`
   +(c+1>((G.path&&G.path.best)||0)?' plus a new-best ◆ crest':'')+` — but ${esc(campDangerLine(c).replace(/^T/,'t'))}.`;
  confirmModal(`Ride home to the village? The expedition ends here: ${now}.<br><br>${on}`,extractAtMilestone); }
 async function extractAtMilestone(){
