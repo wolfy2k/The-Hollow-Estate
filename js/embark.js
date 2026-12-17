@@ -7,7 +7,8 @@
 function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
  const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&!h.resting;});
  return ids.length===4; }
-function gotoEmbark(){ SFX.click(); if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; markQuestsSeen(); window.scrollTo(0,0);
+function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
+ if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; markQuestsSeen(); window.scrollTo(0,0);
  if(lastPartyValid()){ UI.party=[...G.last.party];
   UI.prov={food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov};
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission))&&(G.last.mission!=='boss'||G.bossUnlocked))UI.mission=G.last.mission; }

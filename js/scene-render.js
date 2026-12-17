@@ -197,17 +197,18 @@ function lightHole(mc,x,y,rx,ry,a,inner){
    with the light), the figures and every queued light. Radiant ≈ open night; Pitch Black = only the party,
    lamps and the boards you can pick stay lit. A fight keeps it lighter so both sides stay readable. */
 function sceneDarkness(ctx,s,lx,ly,torchF){
- const q=s._lightQ||(s._lightQ=[]),combat=!!EXP.combat;
- const darkA=(combat?.6:.86)*Math.pow(1-torchF,.85);
+ const q=s._lightQ||(s._lightQ=[]),combat=!!EXP.combat,ext=isExterior();
+ const base=ext?(combat?.11:.19):0;
+ const darkA=base+(combat?.54:.74)*Math.pow(1-torchF,.85);
  if(darkA<.01){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
  const cv=ctx.canvas,m=s._darkCv||(s._darkCv=document.createElement('canvas'));
  if(m.width!==cv.width||m.height!==cv.height){ m.width=cv.width; m.height=cv.height; }
  const mc=m.getContext('2d'); if(!mc){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
  mc.setTransform(1,0,0,1,0,0); mc.globalCompositeOperation='source-over'; mc.clearRect(0,0,m.width,m.height);
- mc.fillStyle=`rgba(2,4,9,${darkA})`; mc.fillRect(0,0,m.width,m.height);
+ mc.fillStyle=ext?`rgba(3,6,14,${darkA})`:`rgba(2,4,9,${darkA})`; mc.fillRect(0,0,m.width,m.height);
  mc.setTransform(ctx.getTransform()); mc.globalCompositeOperation='destination-out';
- const r=L.sprite*(combat?1.1:.8)+Math.max(VW,VH)*.8*Math.pow(torchF,1.25);
- lightHole(mc,lx,ly,r,r*.78,1,.3);
+ const r=L.sprite*(combat?1.1:.85)+Math.max(VW,VH)*(ext?.62:.8)*Math.pow(torchF,1.2);
+ lightHole(mc,lx,ly,r,r*.78,1,.32);
  figurePools(mc,s);
  for(let i=0;i<q.length;i+=5)lightHole(mc,q[i],q[i+1],q[i+2],q[i+3],q[i+4],.62);
  q.length=0;
@@ -215,21 +216,17 @@ function sceneDarkness(ctx,s,lx,ly,torchF){
 }
 /* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
 function sceneLantern(ctx,t,s){
- const lp=partyPos(0);
- const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):lp.x-40,ly=(EXP.combat?FLOOR:lp.y)-L.sprite*.55;
+ const lp=partyPos(0),ext=isExterior();
+ const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):ext&&s.lanternAt?s.lanternAt.x:lp.x+(ext?(PORTRAIT?16:28):-40);
+ const ly=(EXP.combat?FLOOR:lp.y)-L.sprite*(ext?.48:.55);
  const torchF=clamp(EXP.torch/100,0,1);
  sceneDarkness(ctx,s,lx,ly,torchF);
- // lantern glow: a warm pool, not a spotlight. Centre alpha and halo
- // radius both track torch level (RADIANT soft, DIM clearly smaller and
- // fainter, near-darkness a faint ember) so the meaning reads by size
- // and intensity, never hue alone. Breathing is slow and smooth — no
- // flicker — and stills entirely under reduced motion.
  const breathe=reducedMotion()?1:1+Math.sin(t*.9)*.012+Math.sin(t*1.7+1.7)*.006;
- const glowR=Math.max(130,L.sprite*1.05)*(.55+.45*torchF)*breathe;
- const glowA=.13*(.18+.82*torchF)*breathe;
+ const glowR=Math.max(130,L.sprite*(ext?1.18:1.05))*(.55+.45*torchF)*breathe;
+ const glowA=(ext?.19:.13)*(.18+.82*torchF)*breathe;
  const lg=ctx.createRadialGradient(lx,ly,10,lx,ly,glowR);
- lg.addColorStop(0,`rgba(255,176,66,${glowA})`);
- lg.addColorStop(.45,`rgba(255,160,60,${glowA*.42})`);
+ lg.addColorStop(0,`rgba(255,184,76,${glowA})`);
+ lg.addColorStop(.45,`rgba(255,160,60,${glowA*.44})`);
  lg.addColorStop(1,'rgba(255,140,40,0)');
  ctx.globalCompositeOperation='screen'; ctx.fillStyle=lg;
  ctx.fillRect(lx-glowR,ly-glowR,glowR*2,glowR*2); ctx.globalCompositeOperation='source-over';

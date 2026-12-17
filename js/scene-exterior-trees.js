@@ -86,18 +86,16 @@ function extPineBoughs(g,v,w,h,cx,lean,asymL,asymR){
    const spanL=w*(.42-f*.34)*asymL*(.72+extHash(v*17+i*5)*.44);
    const spanR=w*(.42-f*.34)*asymR*(.72+extHash(v*23+i*9)*.44);
    const drop=24+(1-f)*34;
-   // dark feathered underside foliage
+   // dark feathered underside foliage with gothic ink contour
    const fg=g.createLinearGradient(bx-spanL,ty-drop*.4,bx+spanR,ty+drop*.7);
-   fg.addColorStop(0,'#1a3249'); fg.addColorStop(.42,'#0d1e30'); fg.addColorStop(1,'#040a14');
-   g.fillStyle=fg;
+   fg.addColorStop(0,'#1d3852'); fg.addColorStop(.44,'#0d1e30'); fg.addColorStop(1,'#040913');
+   g.fillStyle=fg; g.strokeStyle='rgba(4,7,14,.86)'; g.lineWidth=1.7; g.lineJoin='round';
    g.beginPath(); g.moveTo(bx,ty-drop*.65);
-   // ragged left drooping bough edge
    const segs=5;
    for(let j=1;j<=segs;j++){
     const jf=j/segs,px=bx-spanL*jf,py=ty-drop*.48+drop*(1.05*Math.pow(jf,1.25))+(extHash(v*11+i*3+j)-.5)*9;
     g.lineTo(px+8*(1-jf),py-7); g.lineTo(px,py);
    }
-   // hanging needle tufts along bottom edge
    for(let j=segs-1;j>=0;j--){
     const jf=j/segs,px=bx-spanL*jf*.86,py=ty+drop*(.36+.26*Math.sin(jf*3.14))+(extHash(v*29+i*5+j)-.5)*8;
     g.lineTo(px-3,py+5); g.lineTo(px+4,py-3);
@@ -110,12 +108,11 @@ function extPineBoughs(g,v,w,h,cx,lean,asymL,asymR){
     const jf=j/segs,px=bx+spanR*jf,py=ty-drop*.48+drop*(1.05*Math.pow(jf,1.25))+(extHash(v*41+i*9+j)-.5)*9;
     g.lineTo(px,py); g.lineTo(px-8*(1-jf),py-7);
    }
-   g.closePath(); g.fill();
-   // sculpted moonlit snow pillows perched on upper boughs (irregular, painterly)
-   if(i>0&&extHash(v*53+i*13)>.22){
-    const sL=spanL*(.44+extHash(v*7+i)*.36),sR=spanR*(.22+extHash(v*13+i)*.30);
-    const sg=g.createLinearGradient(bx-sL,ty-drop*.6,bx+sR,ty+drop*.15);
-    sg.addColorStop(0,'rgba(212,234,254,.54)'); sg.addColorStop(.52,'rgba(146,184,218,.26)');
+   g.closePath(); g.fill(); g.stroke();
+   if(i>0&&extHash(v*53+i*13)>.2){
+    const sL=spanL*(.46+extHash(v*7+i)*.36),sR=spanR*(.24+extHash(v*13+i)*.30);
+    const sg=g.createLinearGradient(bx-sL,ty-drop*.6,bx+sR,ty+drop*.16);
+    sg.addColorStop(0,'rgba(224,240,255,.68)'); sg.addColorStop(.54,'rgba(148,186,220,.34)');
     sg.addColorStop(1,'rgba(72,106,144,0)');
     g.fillStyle=sg;
     g.beginPath(); g.moveTo(bx-2,ty-drop*.58);
@@ -127,7 +124,7 @@ function extPineBoughs(g,v,w,h,cx,lean,asymL,asymR){
    }
   }
 }
-/* Gnarled Bohemian winter birch sprites: curved silver trunks, split crowns, frost-dusted twigs. */
+/* Gnarled Bohemian winter birch sprites: inked silver trunks, split crowns, frost-dusted twigs. */
 function extBirchCache(){
  if(_extBirches)return _extBirches;
  _extBirches=[];
@@ -135,31 +132,28 @@ function extBirchCache(){
   const w=210,h=390,c=document.createElement('canvas'); c.width=w; c.height=h;
   const g=c.getContext('2d'),cx=w/2,bend=(v%2===0?-1:1)*(16+v*5);
   const txAt=f=>cx+bend*Math.pow(f,1.4)+Math.sin(f*4.2+v)*7;
-  // curved silver-barked trunk (wider root flare, tapering into split crown)
   const tg=g.createLinearGradient(cx-12,0,cx+12,0);
-  tg.addColorStop(0,'rgba(182,208,230,.86)'); tg.addColorStop(.42,'rgba(104,130,156,.86)');
-  tg.addColorStop(1,'rgba(28,40,58,.92)');
-  g.fillStyle=tg;
+  tg.addColorStop(0,'rgba(196,220,240,.9)'); tg.addColorStop(.44,'rgba(106,132,158,.9)');
+  tg.addColorStop(1,'rgba(22,32,48,.95)');
+  g.fillStyle=tg; g.strokeStyle='rgba(4,8,15,.88)'; g.lineWidth=1.7;
   g.beginPath(); g.moveTo(cx-10,h);
   for(let s=1;s<=14;s++){ const f=s/14,r=9*(1-f*.76); g.lineTo(txAt(f)-r,h*(1-f*.86)); }
   for(let s=14;s>=0;s--){ const f=s/14,r=9*(1-f*.76); g.lineTo(txAt(f)+r,h*(1-f*.86)); }
-  g.closePath(); g.fill();
-  // horizontal dark birch lenticels & bark scars
-  g.fillStyle='rgba(10,16,28,.68)';
+  g.closePath(); g.fill(); g.stroke();
+  g.fillStyle='rgba(8,14,24,.74)';
   for(let s=1;s<28;s++){
    const f=s/32,y=h*(1-f*.86),tx=txAt(f),bw=4+extHash(s*7+v*11)*6;
-   g.fillRect(tx-bw*.55,y,bw,1.8+extHash(s*3+v)*1.2);
+   g.fillRect(tx-bw*.55,y,bw,1.9+extHash(s*3+v)*1.2);
   }
-  // forked winter boughs & delicate frost-rimmed canopy twigs
   const drawBranch=(x0,y0,ang,len,lw,depth)=>{
    if(depth<=0||len<10)return;
    const mx=x0+Math.cos(ang)*len*.52,my=y0+Math.sin(ang)*len*.52-4;
    const x1=x0+Math.cos(ang)*len,y1=y0+Math.sin(ang)*len;
-   g.strokeStyle=depth>1?'rgba(32,48,68,.84)':'rgba(46,66,90,.66)';
+   g.strokeStyle=depth>1?'rgba(18,28,42,.9)':'rgba(44,64,88,.72)';
    g.lineWidth=lw; g.lineCap='round';
    g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo(mx,my,x1,y1); g.stroke();
    if(depth>1){
-    g.strokeStyle='rgba(202,226,248,.22)'; g.lineWidth=Math.max(.7,lw*.45);
+    g.strokeStyle='rgba(214,234,252,.32)'; g.lineWidth=Math.max(.7,lw*.45);
     g.beginPath(); g.moveTo(x0,y0-1); g.quadraticCurveTo(mx,my-1,x1,y1-1); g.stroke();
    }
    drawBranch(x1,y1,ang-.42-(extHash(x1+depth)*.2),len*.66,lw*.64,depth-1);
@@ -167,67 +161,58 @@ function extBirchCache(){
   };
   for(let b=0;b<7;b++){
    const f=.32+b*.085,bx=txAt(f),by=h*(1-f*.86),dir=(b+v)%2===0?-1:1;
-   drawBranch(bx,by,-Math.PI/2+dir*(.55+extHash(b*9+v)*.55),38+extHash(b*5+v)*32,2.6-b*.18,3);
+   drawBranch(bx,by,-Math.PI/2+dir*(.55+extHash(b*9+v)*.55),38+extHash(b*5+v)*32,2.8-b*.18,3);
   }
-  drawBranch(txAt(1),h*.14,-Math.PI/2+(bend>0?.18:-.18),44,2.4,3);
+  drawBranch(txAt(1),h*.14,-Math.PI/2+(bend>0?.18:-.18),44,2.5,3);
   _extBirches.push(c);
  }
  return _extBirches;
 }
-/* Pre-baked weathered roadside props: stone estate wall, timber rail fence, snow-drifted granite. */
+/* Pre-baked weathered roadside props: 0 stone wall, 1 timber fence, 2 granite crag, 3 estate iron railing. */
 function extRoadWallCache(){
  if(_extWalls)return _extWalls;
  _extWalls=[];
- { // 0: low mossy snow-capped estate stone wall
-  const c=document.createElement('canvas'); c.width=190; c.height=66;
-  const g=c.getContext('2d');
-  for(let row=0;row<2;row++){
-   for(let x=6;x<176;){
-    const sw=20+Math.floor(extHash(x*3.1+row*19)*20),sh=16,y=row===0?40:24;
-    const sg=g.createLinearGradient(x,y,x,y+sh);
-    sg.addColorStop(0,'#4f657e'); sg.addColorStop(1,'#1c2738');
-    g.fillStyle=sg; g.strokeStyle='rgba(5,9,16,.84)'; g.lineWidth=1.5;
-    g.beginPath(); g.roundRect(x,y,sw,sh,3); g.fill(); g.stroke();
-    x+=sw+2;
-   }
-  }
-  g.fillStyle='rgba(206,228,248,.76)';
-  g.beginPath(); g.moveTo(5,25);
-  for(let x=5;x<=182;x+=16)g.quadraticCurveTo(x+8,16-extHash(x)*5,Math.min(182,x+16),25);
-  g.lineTo(182,30); g.lineTo(5,30); g.closePath(); g.fill();
-  _extWalls.push(c);
- }
- { // 1: weathered split-rail timber fence with tilted posts
-  const c=document.createElement('canvas'); c.width=196; c.height=74;
-  const g=c.getContext('2d');
-  g.strokeStyle='rgba(6,10,16,.84)'; g.lineWidth=1.5;
-  for(const [rx,ang] of [[18,-.04],[98,.03],[176,-.05]]){
+ { const c=document.createElement('canvas'); c.width=190; c.height=68; const g=c.getContext('2d');
+  for(let row=0;row<2;row++)for(let x=6;x<176;){
+   const sw=20+Math.floor(extHash(x*3.1+row*19)*20),sh=16,y=row===0?42:26;
+   const sg=g.createLinearGradient(x,y,x,y+sh); sg.addColorStop(0,'#536a84'); sg.addColorStop(1,'#182232');
+   g.fillStyle=sg; g.strokeStyle='#050811'; g.lineWidth=2;
+   g.beginPath(); g.roundRect(x,y,sw,sh,3); g.fill(); g.stroke(); x+=sw+2; }
+  g.fillStyle='rgba(216,236,254,.84)'; g.beginPath(); g.moveTo(5,27);
+  for(let x=5;x<=182;x+=16)g.quadraticCurveTo(x+8,17-extHash(x)*5,Math.min(182,x+16),27);
+  g.lineTo(182,32); g.lineTo(5,32); g.closePath(); g.fill(); _extWalls.push(c); }
+ { const c=document.createElement('canvas'); c.width=196; c.height=74; const g=c.getContext('2d');
+  g.strokeStyle='#050811'; g.lineWidth=2;
+  for(const [rx,ang] of [[18,-.05],[98,.04],[176,-.06]]){
    g.save(); g.translate(rx,66); g.rotate(ang);
-   g.fillStyle='#2a1d13'; g.beginPath(); g.roundRect(-4.5,-50,9,50,2); g.fill(); g.stroke();
-   g.fillStyle='rgba(208,230,250,.72)'; g.beginPath(); g.ellipse(0,-50,5.5,2.5,0,Math.PI,0); g.fill();
-   g.restore();
-  }
+   g.fillStyle='#2b1d12'; g.beginPath(); g.roundRect(-5,-50,10,50,2); g.fill(); g.stroke();
+   g.fillStyle='rgba(216,236,254,.8)'; g.beginPath(); g.ellipse(0,-50,6,2.8,0,Math.PI,0); g.fill(); g.restore(); }
   for(const ry of [27,45]){
-   g.fillStyle='#3a291b'; g.fillRect(10,ry,174,6); g.strokeRect(10,ry,174,6);
-   g.fillStyle='rgba(206,228,250,.64)'; g.fillRect(12,ry-1.5,170,2.6);
-  }
-  _extWalls.push(c);
- }
- { // 2: craggy snow-capped granite boulder cluster
-  const c=document.createElement('canvas'); c.width=126; c.height=66;
-  const g=c.getContext('2d');
-  const bg=g.createLinearGradient(14,18,108,60);
-  bg.addColorStop(0,'#5b728b'); bg.addColorStop(.52,'#2f4056'); bg.addColorStop(1,'#141e2c');
-  g.fillStyle=bg; g.strokeStyle='rgba(5,9,16,.84)'; g.lineWidth=1.6;
-  g.beginPath(); g.moveTo(10,58); g.lineTo(20,28); g.lineTo(52,15); g.lineTo(76,22);
-  g.lineTo(94,32); g.lineTo(112,58); g.closePath(); g.fill(); g.stroke();
-  g.strokeStyle='rgba(12,18,28,.5)'; g.lineWidth=1.2;
-  g.beginPath(); g.moveTo(52,16); g.lineTo(60,42); g.lineTo(44,54); g.stroke();
-  g.fillStyle='rgba(212,232,252,.78)';
-  g.beginPath(); g.moveTo(20,28); g.lineTo(52,13); g.lineTo(78,22);
-  g.quadraticCurveTo(50,33,20,28); g.closePath(); g.fill();
-  _extWalls.push(c);
- }
+   g.fillStyle='#3d2a1b'; g.fillRect(10,ry,174,6.5); g.strokeRect(10,ry,174,6.5);
+   g.fillStyle='rgba(216,236,254,.7)'; g.fillRect(12,ry-1.6,170,2.8); }
+  _extWalls.push(c); }
+ { const c=document.createElement('canvas'); c.width=132; c.height=68; const g=c.getContext('2d');
+  const bg=g.createLinearGradient(14,16,112,60);
+  bg.addColorStop(0,'#607892'); bg.addColorStop(.5,'#2e4056'); bg.addColorStop(1,'#111a28');
+  g.fillStyle=bg; g.strokeStyle='#050811'; g.lineWidth=2.1;
+  g.beginPath(); g.moveTo(8,60); g.lineTo(20,28); g.lineTo(52,13); g.lineTo(80,21);
+  g.lineTo(100,32); g.lineTo(118,60); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle='rgba(8,14,24,.65)'; g.lineWidth=1.5;
+  g.beginPath(); g.moveTo(52,14); g.lineTo(61,42); g.lineTo(44,56); g.stroke();
+  g.fillStyle='rgba(220,238,255,.84)'; g.beginPath(); g.moveTo(20,28); g.lineTo(52,12); g.lineTo(80,21);
+  g.quadraticCurveTo(50,33,20,28); g.closePath(); g.fill(); _extWalls.push(c); }
+ { const c=document.createElement('canvas'); c.width=176; c.height=82; const g=c.getContext('2d');
+  g.strokeStyle='#050811'; g.lineWidth=2;
+  for(const ry of [38,60]){ g.beginPath(); g.moveTo(22,ry); g.lineTo(154,ry); g.stroke(); }
+  for(let i=0;i<7;i++){ const px=34+i*18,lean=(i===3?.11:0);
+   g.save(); g.translate(px,68); g.rotate(lean); g.strokeStyle='#121924'; g.lineWidth=2.4;
+   g.beginPath(); g.moveTo(0,0); g.lineTo(0,-42); g.stroke();
+   g.fillStyle='#1d2736'; g.beginPath(); g.moveTo(0,-49); g.lineTo(-3,-41); g.lineTo(3,-41); g.closePath(); g.fill(); g.restore(); }
+  for(const px of [18,158]){ const pg=g.createLinearGradient(px-10,18,px+10,72);
+   pg.addColorStop(0,'#5a718b'); pg.addColorStop(1,'#1a2536'); g.fillStyle=pg; g.strokeStyle='#050811'; g.lineWidth=2;
+   g.beginPath(); g.roundRect(px-10,20,20,52,3); g.fill(); g.stroke();
+   g.fillStyle='rgba(220,238,255,.86)'; g.beginPath(); g.ellipse(px,20,11.5,4,0,Math.PI,0); g.fill(); }
+  _extWalls.push(c); }
  return _extWalls;
 }
 /* Pre-baked organic overhanging snow-spruce bough for subtle corner edge framing. */

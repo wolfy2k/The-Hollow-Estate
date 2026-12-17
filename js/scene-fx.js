@@ -83,25 +83,24 @@ function floater(x,y,text,col='#fff',size=30,bark){ const k=clamp(L.sprite/262,.
  /* lane queue: effects landing together on one combatant stack in
     offset lanes with a slight delay instead of printing over each
     other (damage + bleed + stress used to collide into mush) */
- const s=scene();
- const near=s.floaters.filter(f=>Math.abs(f.x-x)<90&&f.t<.7&&(bark||!f.quiet));
+ const s=scene(),rise=SHORT?18:56;
+ const near=s.floaters.filter(f=>Math.abs(f.x-x)<96&&f.t<(f.life||1.35)*.84&&(bark||!f.quiet));
  const lane=Math.min(4,near.length);
  const sz=Math.round(size*k*(bark?.86:1));
- // step each lane by the height of what is already there, so big numbers never overprint small tags
- const gap=near.reduce((a,f)=>a+f.size*.95+4,0);
+ const gap=near.reduce((a,f)=>a+f.size*.95+5,0);
  let floorOff=0,torso=false;
  if(SHORT)y+=27*lane;
  else{ const up=Math.min(gap,150);
-  /* plate-aware: a floater whose spawn box lands in its owner's plate band
-     (or follows one that did) goes on the torso, and later tags stack
-     DOWN from it — damage first, status tags below, never over HP/stress */
   const pu=plateUnitAt(x,y),P=pu&&pu._plate;
   if(P&&(near.some(f=>f.torso)||(y-sz<P.bot&&y>P.top-2))){ torso=true;
    const hy=pu.homeY!=null?pu.homeY:pu.y,ty=hy-UH(pu)*.55+sz*.4;
    y=Math.min(ty+up,hy-8); floorOff=up; }
-  // no headroom (tall heroes, plates at the top): stack downward over the torso instead
-  // (a floater also rises ~56px while it lives, hence the allowance)
-  else if(y-up-56<L.stageTop+96){ y+=up; floorOff=up; } else y-=up; }
+  else if(y-up-56<L.stageTop+96){ y+=up; floorOff=up; } else y-=up;
+  for(const f of near){
+   const fy2=f.y-clamp(f.t/(f.life||1.35),0,1)*rise,minG=(sz+f.size)*.54+7;
+   if(Math.abs(y-fy2)<minG)y=torso||fy2<L.stageTop+150?fy2+minG:fy2-minG;
+  }
+ }
  s.floaters.push({x,y,text,col,size:sz,t:-lane*.13,floorOff,torso,quiet:!!bark,life:bark?.95:1.35}); }
 /* Minimal impact shake: a few px, damped out in ~200ms, only on
    meaningful impacts (crits, heavy/lethal blows, death's door, boss

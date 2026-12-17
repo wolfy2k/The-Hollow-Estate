@@ -81,42 +81,43 @@ function extDrawMoon(ctx,camX,band,horY){
  ctx.restore();
  return {mx,my,mr};
 }
-/* Layer 1: Prominent Bohemian mountain chain & single iconic Ještěd tower rising clear above the treeline. */
+/* Layer 1: Prominent Bohemian mountain chain & iconic Ještěd tower looming larger as the party climbs higher. */
 function extDrawMountains(ctx,t,camX,band,horY){
- // portrait stacks two rows (road object above, party below): the range and tower belong to the party row only
+ const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
  const mTop=PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
  const mH=Math.max(PORTRAIT?150:185,Math.round(FLOOR-mTop+14));
  if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(0,mTop-2,VW,FLOOR-mTop+16); ctx.clip(); }
+ if(depth<5&&!PORTRAIT){
+  const vg=ctx.createRadialGradient(VW*.06,FLOOR-24,6,VW*.06,FLOOR-24,VW*.26);
+  vg.addColorStop(0,`rgba(255,168,84,${(.16*(1-depth/5)).toFixed(3)})`); vg.addColorStop(1,'rgba(255,140,60,0)');
+  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle=vg;
+  ctx.fillRect(0,mTop,VW*.35,mH); ctx.restore();
+ }
  const mtn=extMountainCache(mH,band),tw=mtn.tileW;
- // distant pale mountain range (tiled seamlessly behind Ještěd)
  const farScroll=camX*.020;
  for(let k=Math.floor((farScroll-tw)/tw);k<=Math.ceil((farScroll+VW)/tw);k++)
   ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
- // single unique Ještěd peak & tower framed cleanly at camX=0, wrapping only off-screen
- // portrait: the spire stands in the right margin beside the plates, so it is not hidden behind a nameplate
- const startX=VW*(PORTRAIT?.93:.54),margin=mtn.peakX,span=VW+mtn.peakW;
- const jx=extWrap(startX-camX*.032+margin,span)-margin;
- ctx.drawImage(mtn.jested,jx-mtn.peakX,mTop,mtn.peakW,mH);
- // closer dark Bohemian foothill ridge + valley mist (tiled in front of Ještěd's lower flanks)
+ const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
+ const jx=extWrap(startX-camX*.026+margin,span)-margin,jW=mtn.peakW*jSc,jH=mH*jSc,jTop=mTop+mH-jH+climb*34;
+ ctx.drawImage(mtn.jested,jx-mtn.peakX*jSc,jTop,jW,jH);
  const ridgeScroll=camX*.055;
  for(let k=Math.floor((ridgeScroll-tw)/tw);k<=Math.ceil((ridgeScroll+VW)/tw);k++)
   ctx.drawImage(mtn.ridge,k*tw-ridgeScroll,mTop,tw,mH);
- // sweeping beacon from Ještěd's single tower mast (fades smoothly near wrap edges)
- const tipX=jx,tipY=mTop+mtn.tipY,reach=Math.max(VW,VH)*.58;
+ const tipX=jx,tipY=jTop+mtn.tipY*jSc,reach=Math.max(VW,VH)*(.56+climb*.14);
  const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1);
  if(beamA>0&&tipX>-reach&&tipX<VW+reach){
   const ang=reducedMotion()?.20:Math.sin(t*.34)*.46;
   ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=beamA;
   ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
   const bg=ctx.createLinearGradient(0,0,-reach,0);
-  bg.addColorStop(0,`rgba(255,234,178,${band===2?.46:.38})`);
-  bg.addColorStop(.28,'rgba(190,222,250,.13)'); bg.addColorStop(1,'rgba(150,196,245,0)');
+  bg.addColorStop(0,`rgba(255,234,178,${band===2?.5:.38+climb*.1})`);
+  bg.addColorStop(.28,'rgba(190,222,250,.14)'); bg.addColorStop(1,'rgba(150,196,245,0)');
   ctx.fillStyle=bg;
-  ctx.beginPath(); ctx.moveTo(0,-1.6); ctx.lineTo(-reach,-reach*.085);
-  ctx.lineTo(-reach,reach*.085); ctx.lineTo(0,1.6); ctx.closePath(); ctx.fill();
-  const dot=ctx.createRadialGradient(0,0,0,0,0,14);
-  dot.addColorStop(0,'rgba(255,246,216,.95)'); dot.addColorStop(1,'rgba(255,212,132,0)');
-  ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,14,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0,-1.8); ctx.lineTo(-reach,-reach*.09);
+  ctx.lineTo(-reach,reach*.09); ctx.lineTo(0,1.8); ctx.closePath(); ctx.fill();
+  const dot=ctx.createRadialGradient(0,0,0,0,0,15*jSc);
+  dot.addColorStop(0,'rgba(255,246,216,.96)'); dot.addColorStop(1,'rgba(255,212,132,0)');
+  ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,15*jSc,0,6.283); ctx.fill();
   ctx.restore();
  }
  if(PORTRAIT)ctx.restore();
@@ -131,7 +132,6 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
  const r1=extRidgeTile(1,rH1,band),s1=camX*.30;
  for(let k=Math.floor(s1/r1.width)-1;k*r1.width-s1<VW;k++)
   ctx.drawImage(r1,k*r1.width-s1,FLOOR-rH1-8,r1.width,rH1);
- // diagonal volumetric moonlight shafts slanting through the woodland haze
  ctx.save(); ctx.globalCompositeOperation='screen';
  const span=VW+520;
  for(let i=0;i<4;i++){
@@ -144,18 +144,18 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
  }
  ctx.restore();
 }
-/* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland with fixed world-space groves and clearings. */
+/* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland thinning toward alpine timberline with depth. */
 function extDrawMidForest(ctx,camX,band){
  const pines=extPineCache(),birches=extBirchCache();
- const baseY=FLOOR-12,scaleRef=PORTRAIT?.62:(SHORT?.66:.88);
+ const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
+ const baseY=FLOOR-12,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
  const inCombat=!!(EXP&&EXP.combat);
- // deep inner woodland tier (0.42x parallax — fixed per world index i so trees never resize while scrolling)
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
  for(let i=Math.floor((dScroll-220)/dStep);i<=Math.ceil((dScroll+VW+220)/dStep);i++){
   const h1=extHash(i*29.3+7.1),h2=extHash(i*13.7+5.3);
-  if(h1<.22)continue;
+  if(h1<skipCut)continue;
   const grove=.84-.16*Math.cos((i-7)*.45);
-  if(grove<.74&&h1<.54)continue; // world-locked forest clearing
+  if(grove<.74&&h1<.56)continue;
   const x=i*dStep-dScroll+(h2-.5)*dStep*.62;
   if(x<-220||x>VW+220)continue;
   const spr=pines[Math.floor(extHash(i*11.9)*pines.length)];
@@ -164,31 +164,28 @@ function extDrawMidForest(ctx,camX,band){
   ctx.drawImage(spr,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
   ctx.restore();
  }
- // layered forest mist separating deep & near woodland
  const midMist=ctx.createLinearGradient(0,baseY-150,0,baseY+12);
  midMist.addColorStop(0,'rgba(122,164,206,0)');
  midMist.addColorStop(.60,`rgba(104,146,192,${band===2?.22:band===1?.18:.15})`);
  midMist.addColorStop(1,'rgba(12,22,36,0)');
  ctx.fillStyle=midMist; ctx.fillRect(-VW,baseY-150,VW*3,162);
- // closer asymmetric spruces & gnarled winter birches (0.60x parallax)
- const scroll=camX*.60,step=PORTRAIT?106:118;
+ const scroll=camX*.60,step=PORTRAIT?106:118,birchCut=band===1?.66:.78;
  const i0=Math.floor((scroll-220)/step),i1=Math.ceil((scroll+VW+220)/step);
  for(let i=i0;i<=i1;i++){
   const h1=extHash(i*17.3+3.1),h2=extHash(i*9.7+11.9);
-  if(h1<.20)continue;
+  if(h1<skipCut-.02)continue;
   const grove=.84-.16*Math.cos((i-6)*.48);
-  if(grove<.74&&h1<.58)continue; // world-locked clearing between groves
+  if(grove<.74&&h1<.58)continue;
   const x=i*step-scroll+(h2-.5)*step*.64;
   if(x<-220||x>VW+220)continue;
-  const isBirch=h1>.80;
+  const isBirch=h1>birchCut;
   const spr=isBirch?birches[Math.floor(h2*birches.length)]:pines[Math.floor(extHash(i*23.1)*pines.length)];
   const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
   const treeW=treeH*spr.width/spr.height;
-  ctx.save(); ctx.globalAlpha=inCombat?.74:.92;
+  ctx.save(); ctx.globalAlpha=inCombat?.74:.94;
   ctx.drawImage(spr,x-treeW/2,baseY-treeH*.95,treeW,treeH);
   ctx.restore();
  }
- // low ground mist pooling behind the snowy road verge
  const mist=ctx.createLinearGradient(0,baseY-94,0,baseY+18);
  mist.addColorStop(0,'rgba(128,172,214,0)');
  mist.addColorStop(.56,`rgba(114,158,202,${band===2?.24:.18})`);

@@ -29,19 +29,19 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-sound.js (36) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village.js (162) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-build.js (85) Map village Build mode: add a building from a plan, drag & drop to move (tap-select is the fallback), demolish (plan stays).
-- js/embark.js (193) Expedition preparation screen: objective, party of four, provisions.
+- js/embark.js (194) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
-- js/scene-fx.js (183) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
+- js/scene-fx.js (182) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 - js/scene-skillbar.js (220) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (70) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (59) Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
-- js/scene-render.js (271) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
+- js/scene-render.js (268) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-passes.js (347) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (234) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
-- js/scene-exterior-trees.js (248) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
-- js/scene-exterior-sky.js (198) Exterior sky, aurora, moon, Ještěd mountain pass, distant ridges and mid-ground forest.
-- js/scene-exterior-road.js (256) Exterior roadside walls, packed winter road, tracks and mirror-water stream reflections.
+- js/scene-exterior-trees.js (233) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
+- js/scene-exterior-sky.js (195) Exterior sky, aurora, moon, Ještěd mountain pass, distant ridges and mid-ground forest.
+- js/scene-exterior-road.js (286) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
 - js/scene-exterior.js (165) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (262) Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
 - js/scene-bg-fx.js (155) Canvas background dressing and atmosphere: corridor trim, seams, fog, vignette, snow.
@@ -51,17 +51,17 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-doors.js (332) Canvas doors: doorway layout, frame, leaves, weathering and plaque.
 - js/scene-props.js (312) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (163) Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
-- js/scene-exterior-props.js (273) Central weathered wooden crossroads signpost with adaptive forward boards
-- js/scene-exterior-coach.js (161) Outdoor object snow base, floating nameplates, spoked wheels and overturned manor coach.
-- js/scene-camp-art.js (142) Camp props with painted depth: textured canvas tents and the carriage body are baked once into
+- js/scene-exterior-props.js (295) Central weathered wooden crossroads signpost with adaptive forward boards
+- js/scene-exterior-coach.js (172) Outdoor object snow base, floating nameplates, spoked wheels and overturned manor coach.
+- js/scene-camp-art.js (155) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (222) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
 - js/scene-exterior-life.js (88) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
-- js/scene-exterior-camp.js (262) Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
+- js/scene-exterior-camp.js (345) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (69) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (161) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition.js (162) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (302) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
 - js/expedition-exterior.js (337) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (180) Expedition movement: provisions use, walking between rooms, corridor events.
@@ -88,4 +88,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (621) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:277 · Portrait Variant:325 · Fullscreen, Turn Status & Very Short Landscape:438 · Guide Card, Upward Narrator & Combat Supplies:517 · Portrait Combat & 2x2 Skill Grid:548
 - css/village.css (207) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:56 · Corner HUD:76 · Pages in modals:95 · Life:101
 
-Total JS: 11659 lines in 69 files.
+Total JS: 11798 lines in 69 files.

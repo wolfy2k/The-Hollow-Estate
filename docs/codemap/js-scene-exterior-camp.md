@@ -1,4 +1,4 @@
-# js/scene-exterior-camp.js · 262 lines
-Canvas art for Endless Path camps: a snow-bound tent camp with a crackling campfire (the tap target),
-Consts: CAMP_MOODS:211
-Functions: campTent:8 campFire:10 campCarriage:12 campPalisade:28 campWatchtower:43 campSleeper:54 extPropCamp:64 extCampPartyFire:75 campTripod:95 campBench:114 campHeroPos:139 campLanternProp:152 campFireX:167 extCampFireX:172 campSitBlend:174 extCampSignDressing:182 extCampAmount:199 campAurora:217 extCampAtmosphere:231
+# js/scene-exterior-camp.js · 345 lines
+Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
+Consts: CAMP_MOODS:295
+Functions: campTent:7 campFire:8 campHorse:11-56 campCarriage:57 campPalisade:83 campWatchtower:100 campGearPile:116 extPropCamp:135 extCampPartyFire:147 campTripod:169 campBench:188 campHeroPos:211 campLanternProp:225 campFireX:241 extCampFireX:246 campSitBlend:248 extCampSignDressing:257 extCampAmount:283 campAurora:300 extCampAtmosphere:314

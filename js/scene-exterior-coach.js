@@ -82,79 +82,90 @@ function extOnwardMarker(ctx,t,s){
  s.onwardRect={x:x0,y:ly-18,w:x1-x0,h:gy+16-(ly-18)};
  ctx.restore();
 }
-/* Helper: draw a detailed spoked iron-rimmed carriage wheel. */
+/* Helper: draw a detailed spoked iron-rimmed gothic carriage wheel. */
 function extWheel(ctx,cx,cy,r,spokes=10,rot=0){
  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
- ctx.strokeStyle='#12161d'; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.stroke();
- ctx.strokeStyle='#4e351c'; ctx.lineWidth=4.6; ctx.beginPath(); ctx.arc(0,0,r-1,0,6.283); ctx.stroke();
- ctx.strokeStyle='rgba(205,228,248,.32)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(0,0,r+2.5,-Math.PI*.85,-Math.PI*.15); ctx.stroke();
- ctx.strokeStyle='#2f1f10'; ctx.lineWidth=2.3;
- for(let i=0;i<spokes;i++){
-  const a=i*Math.PI*2/spokes;
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke();
- }
- ctx.fillStyle='#24180c'; ctx.strokeStyle='#b4904a'; ctx.lineWidth=1.8;
- ctx.beginPath(); ctx.arc(0,0,r*.22,0,6.283); ctx.fill(); ctx.stroke();
+ ctx.strokeStyle='#05080f'; ctx.lineWidth=9.2; ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.stroke();
+ ctx.strokeStyle='#333b46'; ctx.lineWidth=6.2; ctx.beginPath(); ctx.arc(0,0,r+.4,0,6.283); ctx.stroke();
+ ctx.strokeStyle='#54381d'; ctx.lineWidth=4.2; ctx.beginPath(); ctx.arc(0,0,r-1.6,0,6.283); ctx.stroke();
+ ctx.strokeStyle='rgba(214,234,252,.38)'; ctx.lineWidth=1.4;
+ ctx.beginPath(); ctx.arc(0,0,r+2.8,-Math.PI*.85,-Math.PI*.15); ctx.stroke();
+ ctx.strokeStyle='#080b12'; ctx.lineWidth=3.6;
+ for(let i=0;i<spokes;i++){ const a=i*Math.PI*2/spokes;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke(); }
+ ctx.strokeStyle='#3d2815'; ctx.lineWidth=2;
+ for(let i=0;i<spokes;i++){ const a=i*Math.PI*2/spokes;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke(); }
+ ctx.fillStyle='#1f150b'; ctx.strokeStyle='#05080f'; ctx.lineWidth=2.2;
+ ctx.beginPath(); ctx.arc(0,0,r*.25,0,6.283); ctx.fill(); ctx.stroke();
+ ctx.strokeStyle='#b4904a'; ctx.lineWidth=1.3;
+ ctx.beginPath(); ctx.arc(0,0,r*.16,0,6.283); ctx.stroke();
  ctx.restore();
 }
-/* 1. Overturned Manor Coach: the village carriage body (baked, campCarriageSprite) pitched into the drift on a
-   broken front wheel, rear wheel in the air, a dark cracked window, the spilled trunk and the snapped shaft. */
+/* 1. Overturned Manor Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk. */
 function extPropCoach(ctx,t,x,y){
- extCoachTrunk(ctx,x-108,y-9);
- ctx.save(); ctx.lineCap='round'; // snapped shaft lying in front of the coach
- ctx.strokeStyle='#120c07'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(x-148,y+2); ctx.lineTo(x-74,y-18); ctx.stroke();
- ctx.strokeStyle='#4a321d'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(x-147,y); ctx.lineTo(x-75,y-20); ctx.stroke();
+ extCoachTrunk(ctx,x-112,y-8);
+ ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+ // snapped iron-shod shafts & jagged wood splinters in the snow
+ ctx.strokeStyle='#05080f'; ctx.lineWidth=7.2;
+ ctx.beginPath(); ctx.moveTo(x-154,y+3); ctx.lineTo(x-76,y-19); ctx.stroke();
+ ctx.strokeStyle='#4e341e'; ctx.lineWidth=3.2;
+ ctx.beginPath(); ctx.moveTo(x-153,y+2); ctx.lineTo(x-77,y-20); ctx.stroke();
+ ctx.fillStyle='#8c643c'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.4;
+ ctx.beginPath(); ctx.moveTo(x-80,y-19); ctx.lineTo(x-64,y-27); ctx.lineTo(x-70,y-18);
+ ctx.lineTo(x-61,y-19); ctx.lineTo(x-75,y-14); ctx.closePath(); ctx.fill(); ctx.stroke();
  ctx.restore();
- ctx.save(); ctx.translate(x+8,y-4); ctx.rotate(-.3);
- ctx.strokeStyle='#100c08'; ctx.lineWidth=5; ctx.lineCap='round';          // undercarriage: perch and leaf springs
- ctx.beginPath(); ctx.moveTo(-58,-26); ctx.lineTo(60,-26); ctx.stroke();
- ctx.strokeStyle='#2a2b2e'; ctx.lineWidth=2.4;
- for(const sx of [-44,46]){ ctx.beginPath(); ctx.moveTo(sx-20,-31); ctx.quadraticCurveTo(sx,-21,sx+20,-31); ctx.stroke(); }
- const sp=campCarriageSprite(); ctx.drawImage(sp,-130,-172,sp.width/CAMP_PX,sp.height/CAMP_PX);
- ctx.fillStyle='#0a1019'; ctx.strokeStyle='#8a7040'; ctx.lineWidth=2;      // dark, cracked window
- ctx.beginPath(); ctx.roundRect(-22,-98,44,30,4); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(176,214,244,.42)'; ctx.lineWidth=1; ctx.beginPath();
- for(const [ex,ey] of [[-20,-95],[4,-97],[-14,-70],[19,-77]]){ ctx.moveTo(-8,-84); ctx.lineTo(ex,ey); }
+ ctx.save(); ctx.translate(x+10,y-3); ctx.rotate(-.29);
+ const sp=campCarriageSprite(); ctx.drawImage(sp,-140,-174,sp.width/CAMP_PX,sp.height/CAMP_PX);
+ ctx.fillStyle='#070c14'; ctx.strokeStyle='#05080f'; ctx.lineWidth=2.2;
+ ctx.beginPath(); ctx.roundRect(-19,-101,38,27,3); ctx.fill(); ctx.stroke();
+ ctx.strokeStyle='rgba(182,218,248,.52)'; ctx.lineWidth=1.2; ctx.beginPath();
+ for(const [ex,ey] of [[-17,-98],[5,-99],[-12,-76],[16,-80]]){ ctx.moveTo(-5,-87); ctx.lineTo(ex,ey); }
  ctx.stroke();
- const cw=extSway(t,.9)*3+extKick(t)*5; // the torn curtain stirs in the draught
- ctx.fillStyle='rgba(92,26,30,.82)'; ctx.beginPath(); ctx.moveTo(10,-97); ctx.lineTo(21,-97); ctx.lineTo(21+cw,-62);
- ctx.lineTo(17+cw*1.3,-68); ctx.lineTo(13+cw,-60); ctx.quadraticCurveTo(12+cw*.5,-80,10,-97); ctx.fill();   // torn curtain
- ctx.fillStyle='#242a34'; ctx.fillRect(55,-102,10,14);                     // the coach lamp, long dark
- ctx.fillStyle='rgba(120,140,160,.3)'; ctx.fillRect(57,-99,6,9);
- extWheel(ctx,46,-24,30,10,extSway(t,1.4)*.6+extSpin(t)); // the wheel in the air rocks on its axle when the wind takes it
- extBrokenWheel(ctx,-44,-24,30);
+ const cw=extSway(t,.9)*3+extKick(t)*5;
+ ctx.fillStyle='rgba(96,24,28,.86)'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.2;
+ ctx.beginPath(); ctx.moveTo(7,-100); ctx.lineTo(18,-100); ctx.lineTo(18+cw,-62);
+ ctx.lineTo(14+cw*1.3,-68); ctx.lineTo(10+cw,-60); ctx.quadraticCurveTo(9+cw*.5,-80,7,-100);
+ ctx.closePath(); ctx.fill(); ctx.stroke();
+ // extinguished cracked brass coach lamp
+ ctx.fillStyle='#19202a'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.8;
+ ctx.fillRect(-63,-104,11,15); ctx.strokeRect(-63,-104,11,15);
+ ctx.fillStyle='rgba(126,152,178,.32)'; ctx.fillRect(-61,-101,7,10);
+ extWheel(ctx,46,-31,32,12,extSway(t,1.4)*.6+extSpin(t));
+ extBrokenWheel(ctx,-50,-24,25);
  ctx.restore();
- extSnowBase(ctx,x,y,118,18); extSpindrift(ctx,t,x,y,110,5); extPuff(ctx,t,x,y,110);
- extGlints(ctx,t,x,y,[[-96,-24,.2],[40,-140,.6],[-104,-24,.85]]);
+ extSnowBase(ctx,x,y,124,19); extSpindrift(ctx,t,x,y,112,5); extPuff(ctx,t,x,y,112);
+ extGlints(ctx,t,x,y,[[-98,-24,.2],[42,-142,.6],[-108,-24,.85]]);
 }
-/** A wheel with a smashed arc: rim and spokes missing on one side, splinters at the break. */
+/** A wheel with a smashed arc: iron rim and spokes missing on one side, jagged splinters at the break. */
 function extBrokenWheel(ctx,cx,cy,r){
  ctx.save(); ctx.translate(cx,cy); ctx.lineCap='round';
  const a0=Math.PI*.35,a1=Math.PI*1.75;
- ctx.strokeStyle='#12161d'; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(0,0,r,a0,a1); ctx.stroke();
- ctx.strokeStyle='#4e351c'; ctx.lineWidth=4.6; ctx.beginPath(); ctx.arc(0,0,r-1,a0,a1); ctx.stroke();
- ctx.strokeStyle='#2f1f10'; ctx.lineWidth=2.3;
- for(let i=0;i<10;i++){ const a=i*Math.PI/5; if(a<a0-.1||a>a1+.1)continue;
+ ctx.strokeStyle='#05080f'; ctx.lineWidth=9; ctx.beginPath(); ctx.arc(0,0,r,a0,a1); ctx.stroke();
+ ctx.strokeStyle='#4e351c'; ctx.lineWidth=4.4; ctx.beginPath(); ctx.arc(0,0,r-1.2,a0,a1); ctx.stroke();
+ ctx.strokeStyle='#080b12'; ctx.lineWidth=3.4;
+ for(let i=0;i<8;i++){ const a=i*Math.PI/4; if(a<a0-.1||a>a1+.1)continue;
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*(r-3),Math.sin(a)*(r-3)); ctx.stroke(); }
- ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(.2)*r*.55,Math.sin(.2)*r*.55);
- ctx.lineTo(Math.cos(.28)*r*.62,Math.sin(.28)*r*.5); ctx.stroke();                           // snapped spoke
- ctx.fillStyle='#24180c'; ctx.strokeStyle='#8a7040'; ctx.lineWidth=1.6;
- ctx.beginPath(); ctx.arc(0,0,r*.22,0,6.283); ctx.fill(); ctx.stroke();
+ ctx.strokeStyle='#7a5430'; ctx.lineWidth=2;
+ ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(.18)*r*.62,Math.sin(.18)*r*.62);
+ ctx.moveTo(0,0); ctx.lineTo(Math.cos(5.8)*r*.54,Math.sin(5.8)*r*.54); ctx.stroke();
+ ctx.fillStyle='#1f150b'; ctx.strokeStyle='#05080f'; ctx.lineWidth=2;
+ ctx.beginPath(); ctx.arc(0,0,r*.24,0,6.283); ctx.fill(); ctx.stroke();
  ctx.restore();
 }
-/** The spilled luggage trunk: iron-bound lid, brass corners, grain and a cap of snow. */
+/** The spilled luggage trunk: heavy inked iron-bound lid, brass corners, wood grain and a cap of snow. */
 function extCoachTrunk(ctx,x,y){
  ctx.save(); ctx.translate(x,y); ctx.rotate(.14);
- const tk=ctx.createLinearGradient(-24,-18,24,12); tk.addColorStop(0,'#4d331e'); tk.addColorStop(1,'#1a1009');
- ctx.fillStyle=tk; ctx.strokeStyle='#05070c'; ctx.lineWidth=2;
+ const tk=ctx.createLinearGradient(-24,-18,24,12); tk.addColorStop(0,'#523720'); tk.addColorStop(1,'#180f08');
+ ctx.fillStyle=tk; ctx.strokeStyle='#05070c'; ctx.lineWidth=2.3;
  ctx.beginPath(); ctx.roundRect(-24,-17,48,29,3); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(12,7,3,.5)'; ctx.lineWidth=.9;
+ ctx.strokeStyle='rgba(10,6,3,.55)'; ctx.lineWidth=1;
  for(const gy of [-10,-2,6]){ ctx.beginPath(); ctx.moveTo(-22,gy); ctx.quadraticCurveTo(0,gy+1.5,22,gy-.5); ctx.stroke(); }
- ctx.strokeStyle='#14171d'; ctx.lineWidth=2.6; ctx.beginPath(); ctx.moveTo(-24,-7); ctx.lineTo(24,-7);
+ ctx.strokeStyle='#11151c'; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(-24,-7); ctx.lineTo(24,-7);
  ctx.moveTo(-13,-17); ctx.lineTo(-13,12); ctx.moveTo(13,-17); ctx.lineTo(13,12); ctx.stroke();
- ctx.fillStyle='#8a7040'; for(const [cx0,cy0] of [[-24,-17],[20,-17],[-24,8],[20,8]])ctx.fillRect(cx0,cy0,4,4);
+ ctx.fillStyle='#9e7e46'; for(const [cx0,cy0] of [[-24,-17],[20,-17],[-24,8],[20,8]])ctx.fillRect(cx0,cy0,4,4);
  ctx.fillStyle='#1a1d24'; ctx.fillRect(-3,-9,6,5);
- ctx.fillStyle='rgba(226,238,252,.85)'; ctx.beginPath(); ctx.moveTo(-25,-16);
+ ctx.fillStyle='rgba(226,238,252,.88)'; ctx.beginPath(); ctx.moveTo(-25,-16);
  ctx.quadraticCurveTo(-6,-23,25,-17); ctx.quadraticCurveTo(4,-14,-25,-16); ctx.fill();
  ctx.restore();
 }

@@ -1,3 +1,4 @@
-# js/scene-exterior-road.js · 256 lines
-Exterior roadside walls, packed winter road, tracks and mirror-water stream reflections.
-Functions: extDrawRoadside:7 extDrawRoad:35-75 extDrawRoadTerrace:76 extPartyTrail:102 extDrawRoadTracks:114 extDrawFrozenStream:148-198 extDrawStreamReflections:199-256
+# js/scene-exterior-road.js · 286 lines
+Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
+Consts: EXT_ROMAN:7
+Functions: extDrawMilepost:9 extDrawRoadside:26 extDrawRoad:54-96 extDrawRoadTerrace:97 extPartyTrail:118 extDrawRoadTracks:130 extShoreY:169 extDrawFrozenStream:171 extDrawShoreBank:208 extDrawStreamReflections:235-286
