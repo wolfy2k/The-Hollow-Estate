@@ -58,7 +58,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (222) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
 - js/scene-exterior-life.js (88) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
-- js/scene-exterior-camp.js (345) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
+- js/scene-exterior-camp.js (344) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (69) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (141) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (162) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
@@ -88,4 +88,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (619) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:277 · Portrait Variant:325 · Fullscreen, Turn Status & Very Short Landscape:438 · Guide Card, Upward Narrator & Combat Supplies:517 · Portrait Combat & 2x2 Skill Grid:548
 - css/village.css (207) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:56 · Corner HUD:76 · Pages in modals:95 · Life:101
 
-Total JS: 11786 lines in 69 files.
+Total JS: 11785 lines in 69 files.

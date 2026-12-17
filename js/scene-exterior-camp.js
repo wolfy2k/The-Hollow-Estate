@@ -207,17 +207,17 @@ function campBench(ctx,x0,x1,top,h,alpha){
  ctx.restore();
 }
 
-/** Hero i of n: blends from marching spot toward a natural semi-circle flanking the hearth without overlapping fire or signpost. */
+/** Hero i of n: its normal party spot, blended (sit = 0..1) toward a half circle around the camp fire.
+    The two left heroes face right, the two right heroes face left; inner heroes stand further back, outer ones step forward. */
 function campHeroPos(i,n,sit){
  const p=partyPos(i),out={x:p.x,y:p.y,scale:p.scale,flip:false};
  if(!(sit>0)||n<1)return out;
  const sp=n>1?Math.abs(partyPos(0).x-partyPos(1).x):L.spacing*.94;
- const j=PORTRAIT?i:n-1-i,fx=campFireX();
- const slots=PORTRAIT?[-1.45,-.58,.58,1.45]:[-2.15,-1.35,-.62,.72];
- const slot=slots[clamp(j,0,3)]??(j-1.5),inner=Math.abs(slot)<1?1:0;
- const tx=fx+slot*sp*(PORTRAIT?.96:.84);
- out.x=p.x+(tx-p.x)*sit; out.y=p.y+(inner?-8:10)*sit; out.scale=p.scale*(1+(inner?-.03:.04)*sit);
- out.flip=sit>.5&&slot>0;
+ // keep the road's left-to-right order around the fire: landscape puts rank 1 on the right, portrait on the left
+ const j=PORTRAIT?i:n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t);
+ const tx=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,inner=1-Math.abs(t)/m;
+ out.x=p.x+(tx-p.x)*sit; out.y=p.y+(14*(1-inner)-9*inner)*sit; out.scale=p.scale*(1+(.05*(1-inner)-.04*inner)*sit);
+ out.flip=sit>.5&&t>0;
  return out;
 }
 
@@ -237,11 +237,10 @@ function campLanternProp(ctx,t,x,y,k,alpha){
  ctx.restore();
 }
 
-/** Where the camp hearth stands: in its own clearing ahead of Rank 1 (clear of hero boots at sit=0 and clear of the signpost). */
+/** Where the camp fire finally stands: a little ahead (right) of the party's resting row, which walks over to it. */
 function campFireX(){
- const n=partyHeroes().length||1;
- if(PORTRAIT){ let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x; return sum/n; }
- return partyPos(0).x+clamp(L.spacing*.84,66,96);
+ const n=partyHeroes().length||1; let sum=0; for(let i=0;i<n;i++)sum+=partyPos(i).x;
+ return sum/n+(PORTRAIT?0:VW*.012); // only a little ahead: the outer hero must stay clear of the camp signpost
 }
 function extCampFireX(s){ return campFireX()+extCampAmount(s).off; }
 
