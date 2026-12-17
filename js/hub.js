@@ -8,11 +8,9 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  const f=/** @type {any} */(document.activeElement),fa=f&&f.dataset&&f.dataset.act?[f.dataset.act,f.dataset.a1,f.dataset.a2]:null,scr=UI.screen;
  // painted backdrop layer (body::before) + snow between painting and cards
  document.body.classList.toggle('bg-village',scr==='hub');
- document.body.classList.toggle('bg-embark',scr==='embark');
- if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player into embark
+ if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player out of the village
  if(UI.screen==='title')renderTitle();
  else if(UI.screen==='hub')renderVillage();
- else if(UI.screen==='embark')renderEmbark();
  else if(UI.screen==='expedition')renderExpedition();
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }

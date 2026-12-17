@@ -151,8 +151,8 @@
       const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]');
       closeModal(); return ok || 'no modal';
     });
-    await step('embark screen', async () => {
-      await toEmbark(); return (UI.screen === 'embark' && UI.party.length > 0) || 'screen=' + UI.screen;
+    await step('embark modal', async () => {
+      await toEmbark(); return (!!$('#modal-root .vembark') && UI.party.length > 0) || 'no embark modal';
     });
     await step('start expedition -> first room', async () => {
       await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
@@ -360,7 +360,7 @@
     });
     await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
       await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
-      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#app').innerHTML)) return 'default not best: ' + UI.startCamp;
+      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
       pickStart(2); stepStart(-1); if (Number(UI.startCamp) !== 1) return 'stepper: ' + UI.startCamp;
       pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
       pickStart(2); startExpedition(); await sleep(60);
@@ -402,8 +402,8 @@
       if (!villageDemolish('smith') || villagePlans().length !== VBUILD.length - Object.keys(villageHouses()).length) return 'demolish/plan';
       if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
       villageBuild(); $('.vcamp[data-a1="2"]').click();
-      if (UI.screen !== 'embark' || Number(UI.startCamp) !== 2) return 'camp embark: ' + UI.screen + UI.startCamp;
-      UI.screen = 'hub'; render(); return !!$('#vworld') || 'village not restored';
+      if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
+      closeModal(); return !!$('#vworld') || 'village not restored';
     });
     await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
       await DEV.toVillage({ freeze: '1' });

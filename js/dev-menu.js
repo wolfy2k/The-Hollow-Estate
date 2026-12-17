@@ -16,8 +16,7 @@ const DEVM={open:false,on:false,scr:'',tick:0};
 /** Which dev page fits right now: title, village, embark, road, manor, combat or summary. */
 function devScreen(){
  if(UI.screen==='title'||!G)return 'title';
- if(UI.screen==='hub')return 'village';
- if(UI.screen==='embark')return 'embark';
+ if(UI.screen==='hub')return $('#modal-root .vembark')?'embark':'village';
  if(UI.screen==='expedition'&&EXP){ if(EXP.over)return 'summary'; if(EXP.combat)return 'combat';
   return isExterior()?'road':'manor'; }
  return UI.screen; }
@@ -202,8 +201,7 @@ function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)retur
  const br=UI.screen==='hub'&&$('.vbr'),b=br&&br.offsetParent?br.getBoundingClientRect():null;
  let x=10,y=20;
  if(b){ x=innerWidth-b.left+8; y=innerHeight-(b.top+b.bottom)/2-fab.offsetHeight/2; }
- else { const dk=UI.screen==='expedition'&&$('#dock'),bar=UI.screen==='embark'&&$('.embark-bar');
-  if(dk)y=innerHeight-dk.getBoundingClientRect().top+10; else if(bar)y=bar.getBoundingClientRect().height+22; }
+ else { const dk=UI.screen==='expedition'&&$('#dock'); if(dk)y=innerHeight-dk.getBoundingClientRect().top+10; }
  r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
 DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400); // check-ok (real-time UI poll)
 devMenuMount();

@@ -9,8 +9,8 @@
       await toHub({}); if (G.locations.manor !== 'hidden') return 'manor not hidden: ' + JSON.stringify(G.locations);
       if ($('.vloc')) return 'a location shows on the map before it is in reach';
       const gate = $('.vgate'); if (!gate) return 'no Road Gate'; gate.click(); await sleep(40);
-      if (UI.screen !== 'embark') return 'Road Gate did not open embark';
-      if (!/Rumours of a manor/.test($('#app').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
+      if (!$('#modal-root .vembark')) return 'Road Gate did not open embark';
+      if (!/Rumours of a manor/.test($('#modal-root').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
       if ($('[data-act="pickDest"][data-a1="manor"]')) return 'manor offered before discovery';
       const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids;
@@ -36,7 +36,7 @@
       if ((h().match(/data-act="embarkQuest"/g) || []).length !== 2) return 'no Embark button per notice';
       villageToggleBoard(); villageToggleBoard(); if (/class="nb-new"/.test(h())) return 'NEW still shown on reopening';
       embarkQuest('gather'); await sleep(40);
-      return (UI.screen === 'embark' && UI.mission === 'gather' && !UI.vBoardOpen) || 'Embark picked ' + UI.mission;
+      return (!!$('#modal-root .vembark') && UI.mission === 'gather' && !UI.vBoardOpen) || 'Embark picked ' + UI.mission;
     });
     await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 manor missions', async () => {
       await toHub({ manor: 1 }); const rev = () => G.quests.revealed.join();
