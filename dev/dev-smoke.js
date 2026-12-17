@@ -94,6 +94,10 @@
       G.store.food = 0; const low = sub('shop'); G.store = was; if (!(low.t === 'low stock' && low.warn)) return 'no low stock warning';
       G.gold = 0; const poor = sub('smith').t + sub('guild').t; G.gold = gold; if (poor) return 'forge counts with no gold: ' + poor;
       if (!/can (forge|train)/.test(sub('smith').t + sub('guild').t)) return 'no forge count with gold';
+      if (!/^\d+ action/.test(sub('board').t)) return 'board lacks action summary: ' + sub('board').t;
+      G.locations.manor = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = [];
+      const bNew = sub('board').t;
+      if (!/^1 new!/.test(bNew) || !/action/.test(bNew)) return 'board lacks new! and actions: ' + bNew;
       return !/ready/.test(sub('guild').t) || 'Guild Hall still counts building upgrades';
     });
     await step('every village page renders (houses, roster, notice board)', async () => {

@@ -17,10 +17,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (105) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (171) Modals, settings, tutorial guide card, help.
-- js/hub.js (156) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
+- js/hub.js (159) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (64) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (105) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
-- js/village-state.js (110) Map village (the village screen): which house stands where on the build grid,
+- js/village-state.js (114) Map village (the village screen): which house stands where on the build grid,
 - js/village-deco.js (310) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (244) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
 - js/village-figures.js (275) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
@@ -82,7 +82,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (166) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-smoke.js (459) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (463) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/types.d.ts (161) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:61 Provision:74 Mission:78 RoadLeg:83 Combat:88 Room:94 Expedition:108 Game:126 UIState:151
 
 ## css/
@@ -90,4 +90,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (461) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:83 · Pages in modals:103 · Supplies page: storehouse list, curios beside the heirloom broker:158 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:189 · Life:234
 
-Total JS: 12510 lines in 71 files.
+Total JS: 12517 lines in 71 files.

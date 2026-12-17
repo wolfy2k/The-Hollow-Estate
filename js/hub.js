@@ -118,11 +118,14 @@ function needUpsHTML(ups){ if(!ups.length)return '';
  return `<div class="need need-ups"><span class="need-ic"><img class="need-art" src="assets/${ups[0].img}.webp" alt=""></span>
   <span class="need-txt"><b>Upgrades you can afford</b><span class="need-chips">${ups.map(u=>`<span class="need-chip" role="button"
    tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
-/** "What you can do" under the notices: urgent tiles first, then each house's offer, gold to spend; the march stays at the foot. */
-function villageNeedsHTML(){ const ready=G.roster.filter(h=>!h.resting),hs=villageHouses(),groups=new Map();
+/** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */
+function villageNeeds(){ const ready=G.roster.filter(h=>!h.resting),hs=villageHouses(),groups=new Map();
  for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
- const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp),go=ready.length>=4;
+ const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
+ return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }
+/** "What you can do" under the notices: urgent tiles first, then each house's offer, gold to spend; the march stays at the foot. */
+function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.length>=4;
  return `<h4 class="vb-sec">What you can do</h4><div class="vb-needs">${tiles.map(needTileHTML).join('')}${needUpsHTML(ups)}
   ${tiles.length||ups.length?'':'<p class="small vb-quiet">Nothing waits in the village. The road does.</p>'}</div>
   <div class="vb-march"><span>Ready: ${nHeroes(ready.length)}${go?'':' <span class="small">— four are needed to march</span>'}</span>

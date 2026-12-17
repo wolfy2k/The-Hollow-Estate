@@ -101,7 +101,11 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),pl=(n,w)=>n+' '+w+(n
   case 'abbey': return f(reliefCan('abbey').length,'weary');
   case 'sanitarium': return aff?S(aff+' afflicted',true):f(quirkCan().length,'to treat');
   case 'graveyard': return S(fell?pl(fell,'new grave'):'');
-  case 'board': return f(unseenQuests().length,'new');
+  case 'board': {
+   const news=unseenQuests().length,needs=villageNeeds(),acts=needs.tiles.length+needs.ups.length;
+   const parts=[]; if(news)parts.push(news+' new!'); if(acts)parts.push(pl(acts,'action'));
+   return S(parts.join(' · '),needs.hot);
+  }
   case 'gate': return ready.length<4?S(ready.length+'/4 ready',true):S('Embark');
  }
  return S(''); }

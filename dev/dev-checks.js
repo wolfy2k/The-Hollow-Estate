@@ -32,7 +32,7 @@
       await toHub({ manor: 1 }); UI.vBoardOpen = false; villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
       if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
       if ((h().match(/class="nb-new"/g) || []).length !== 2 || !/Next notice after 2 more/.test(h())) return 'board lacks NEW markers / countdown';
-      if (unseenQuests().length || villageSub('board').t) return 'opening the board did not mark notices read';
+      if (unseenQuests().length || /new|!/.test(villageSub('board').t)) return 'opening the board did not mark notices read';
       if ((h().match(/data-act="embarkQuest"/g) || []).length !== 2) return 'no Embark button per notice';
       villageToggleBoard(); villageToggleBoard(); if (/class="nb-new"/.test(h())) return 'NEW still shown on reopening';
       embarkQuest('gather'); await sleep(40);
