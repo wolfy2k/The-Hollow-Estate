@@ -11,10 +11,10 @@
   Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 10% per camp reached
   THIS run, max +`campBonusCap`). Ride Home pays all of it, a Signal Flare `flareBonusShare` (half), retreat or wipe nothing.
   The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
-- The camp's choice is asked when it is MADE, never on arrival: Ride Home / the carriage opens "Ride home?" (+X banked,
-  what pressing on would offer underneath); a signpost board at a camp opens "Leave camp by <road>?" (that board's sign,
-  at stake X and all finds, next camp in 5–8 steps, danger, and only the warnings that apply: no rest yet, worn heroes,
-  low lantern) with Take / Ride home instead / Stay. Ordinary crossroads never ask. A WIPE, on the road or in the manor, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
+- The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (+X banked, what pressing on risks and
+  offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at
+  stake ("Ride home: +860g safe · Press on: risk 860g and all finds for +585g more at Camp 3"). With nothing carried (a fresh start from
+  a camp) Ride Home says so and offers Stay / "Ride home anyway". A WIPE, on the road or in the manor, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),

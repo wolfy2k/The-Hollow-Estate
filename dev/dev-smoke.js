@@ -272,16 +272,15 @@
       const shown = !!$('.vcamp[data-a1="1"]:not(.dim)') && !!$('.vcamp[data-a1="2"].dim');
       return (g && g.path && g.path.best === 1 && UI.screen === 'hub' && shown) || 'best not persisted/shown: ' + JSON.stringify(g && g.path);
     });
-    await step('camps: a board at a camp asks first (Take walks), Ride Home asks, a normal crossroads just walks', async () => {
+    await step('camps: Ride Home asks (Stay is the main button); a board at a camp or crossroads just walks', async () => {
       await toExterior({ camp: '1' }); const room0 = EXP.room, id = EXP.map.adj[room0][0];
+      EXP.gold = 120; askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
+      if (!/Ride home\?/.test(html) || !/primary[^>]*>Stay at camp/.test(html)) return 'ride-home panel missing or Stay not primary';
       await moveExteriorTo(id);
-      const asked = /Leave camp by/.test($('#modal-root').innerHTML) && EXP.room === room0;
-      closeModal(); if (!asked) return 'no leave-camp panel';
-      askRideHome(); const rh = /Ride home\?/.test($('#modal-root').innerHTML); closeModal();
-      if (!rh) return 'no ride-home panel';
-      await campGo(id); await waitFor(() => EXP.room === id, 8000);
-      if (EXP.room !== id) return 'Take did not walk';
-      await toExterior({ depth: '1' }); const r1 = EXP.room, id2 = EXP.map.adj[r1][0];
+      if ($('#modal-root .modal')) return 'a board at a camp asked';
+      await waitFor(() => EXP.room === id, 8000);
+      if (EXP.room !== id) return 'board at a camp did not walk';
+      await toExterior({ depth: '1' }); const id2 = EXP.map.adj[EXP.room][0];
       await moveExteriorTo(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });

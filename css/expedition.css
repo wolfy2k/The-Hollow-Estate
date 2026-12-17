@@ -601,7 +601,7 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
  .game-shell.in-combat{--dock-ref:183px}
 }
 
-/* Camp choice panels (showRideHome / campLeaveAsk): what a Ride Home banks, or the road chosen and what it puts at stake */
+/* Camp Ride Home panel (showRideHome): what a Ride Home banks and what pressing on risks */
 .cc-side{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-bg)}
 .cc-safe{border-color:rgba(255,215,106,.45)}
 .cc-risk{border-color:rgba(232,120,106,.5)}
@@ -613,8 +613,6 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
 .cc-risks{margin:2px 0 6px;padding-left:18px;font-size:calc(14px*var(--ts,1));line-height:1.4}
 .cc-risks b{color:#ffbfa3}
 @media (max-width:620px){ .cc-total{font-size:calc(24px*var(--ts,1))} }
-.cc-road{font-family:Cinzel,serif;font-weight:700;font-size:calc(18px*var(--ts,1))}
-.cc-warn{color:#ffbfa3}
 .cc-alt{margin:10px 2px 0;font-size:calc(14px*var(--ts,1));opacity:.85}
 .cc-btns{margin-top:14px;gap:10px;flex-wrap:wrap}
 .modal .cc-side{margin-top:12px}
