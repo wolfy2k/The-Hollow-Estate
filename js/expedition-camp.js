@@ -147,7 +147,6 @@ function campArrivalFx(room,isBest){
   :low?'The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'
   :`Ride the carriage home (+${roadBonus()}g road bonus), or press on: Camp ${(room.camp||0)+1} pays `
    +`+${roadBonusAtCamp((room.camp||0)+1)}g or more`);
- gsleep(1800).then(()=>{ if(UI.screen==='expedition'&&!$('#modal-root .modal'))showCampDecision(); });
  tut('camp','A camp. Rest by the Fire (once per camp) heals the party, eases stress and relights the lantern; oil and food work here too. '
   +'Then ride the carriage home with your spoils, or follow the signpost onward. The road bonus grows with every step, '
   +`and each camp reached on one run makes every step worth ${Math.round(TUNE.exterior.campBonus*100)}% more. `
@@ -252,26 +251,51 @@ function campStakes(){
  const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  return {c,carried,bonus,total:carried+bonus,next:roadBonusAtCamp(c+1),newBest:c+1>best,worn,other:o.join(' · ')};
 }
-/** The camp's choice as two cards: the safe sum now against the bigger bonus ahead and everything it puts at stake. */
-function campDecisionHTML(){
- const k=campStakes(),g=v=>v.toLocaleString('en-US')+'g',more=k.next-k.bonus;
- const safe=`<section class="cc-side cc-safe"><h3>Ride home now</h3><div class="cc-total">+${g(k.total)}</div>
-  <p class="cc-sum">${g(k.carried)} carried + ${g(k.bonus)} road bonus${k.other?'<br>'+k.other:''}</p>
-  <p class="cc-note">Safe. Everything comes home.</p>${uiBtn({label:'Ride Home',act:'campRideHome',tone:'primary'})}</section>`;
- const risk=`<section class="cc-side cc-risk"><h3>Press on to Camp ${k.c+1}</h3>
-  <div class="cc-total">+${g(k.carried+k.next)}<small> or more</small></div>
-  <p class="cc-sum">${g(k.carried)} carried + ${g(k.next)} road bonus there${more>0?` (+${g(more)})`:''}`
-  +`${k.newBest?'<br>a new best camp ◆':''}</p>
-  <ul class="cc-risks"><li><b>At stake: ${g(k.total)}${k.other?' and all finds':''}</b> — if the party falls, nothing comes home</li>
-  <li>${esc(campDangerLine(k.c))}</li>
-  <li>Lantern ${torchLabel()} · ${EXP.prov.oil?EXP.prov.oil+' oil':'no oil'}</li>
-  <li>${k.worn?`${k.worn} hero${k.worn===1?' is':'es are'} badly worn`:'The party is in fair shape'}</li></ul>
-  ${uiBtn({label:'Press On',act:'campPressOn',tone:'danger'})}</section>`;
- return `<h2>Camp ${k.c} · Ride home or press on?</h2><div class="cc-grid">${safe}${risk}</div>`;
+/** Gold as "1,085g". */
+function gFmt(v){ return v.toLocaleString('en-US')+'g'; }
+/** The risks that apply right now: an unused camp fire, worn heroes, a low lantern without oil. */
+function campWarnings(k){
+ const r=EXP.map.rooms[EXP.room],w=[];
+ if(r&&!r.rested)w.push('You have not rested by the fire yet — it is free, once per camp');
+ if(k.worn)w.push(`${k.worn} hero${k.worn===1?' is':'es are'} badly worn`);
+ if(torchBand()<=2)w.push(`Lantern ${torchLabel()} · ${EXP.prov.oil?EXP.prov.oil+' oil left':'no oil'}`);
+ return w;
 }
-/** Open the camp's choice (on arrival, from the Ride Home button and from a tap on the carriage). */
-function showCampDecision(){ if(!extAtCamp()||EXP.over||scene().busy)return; SFX.click(); modal(campDecisionHTML()); }
+/** "Next camp in 5–8 steps · +585g or more there · a new best ◆" */
+function campNextLine(k){
+ return `Next camp ${campLeftText()} · +${gFmt(k.next)} road bonus there or more${k.newBest?' · a new best ◆':''}`;
+}
+/** Ride Home / the carriage: what you bank now, with what pressing on would offer underneath. */
+function campRideHomeHTML(){
+ const k=campStakes();
+ return `<h2>Camp ${k.c} · Ride home?</h2><div class="cc-side cc-safe">
+  <div class="cc-total">+${gFmt(k.total)}</div>
+  <p class="cc-sum">${gFmt(k.carried)} carried + ${gFmt(k.bonus)} road bonus${k.other?'<br>'+k.other:''}</p>
+  <p class="cc-note">Safe. Everything comes home.</p></div>
+  <p class="cc-alt">Press on instead: ${campNextLine(k).replace(/^Next camp/,'the next camp')}.</p>
+  <div class="row cc-btns">${uiBtn({label:'Ride Home · +'+gFmt(k.total),act:'campRideHome',tone:'primary'})}
+  ${uiBtn({label:'Stay at camp',act:'closeModal',tone:'quiet'})}</div>`;
+}
+/** A signpost board at a camp: the road chosen, everything it puts at stake, and the way home instead. */
+function campLeaveHTML(id){
+ const k=campStakes(),r=EXP.map.rooms[id],info=extSignInfo(r),name=esc(r.roadName||'the road');
+ const warn=campWarnings(k).map(x=>`<li class="cc-warn">${esc(x)}</li>`).join('');
+ return `<h2>Leave camp by ${name}?</h2><div class="cc-side cc-risk">
+  <div class="cc-road" style="color:${info.col}">${info.ic} ${esc(info.lbl)}</div>
+  <ul class="cc-risks"><li><b>At stake: ${gFmt(k.total)}${k.other?' and all finds':''}</b> — if the party falls, nothing comes home</li>
+  <li>${campNextLine(k)}</li><li>${esc(campDangerLine(k.c))}</li>${warn}</ul></div>
+  <div class="row cc-btns">${uiBtn({label:'Take '+name,act:'campGo',a1:id,tone:'primary'})}
+  ${uiBtn({label:'Ride home instead · +'+gFmt(k.total),act:'campRideHome'})}
+  ${uiBtn({label:'Stay',act:'closeModal',tone:'quiet'})}</div>`;
+}
+/** Ride Home button and the carriage: ask with what riding home banks. */
+function showRideHome(){ if(!extAtCamp()||EXP.over||scene().busy)return; SFX.click(); modal(campRideHomeHTML()); }
+/** A board tapped at a camp asks first (moveExteriorTo). Returns true when it opened the panel instead of walking. */
+function campLeaveAsk(id){
+ if(!extAtCamp()||EXP.over||scene().busy)return false;
+ SFX.click(); modal(campLeaveHTML(id)); return true;
+}
 function campRideHome(){ closeModal(); extractAtMilestone(); }
-function campPressOn(){ closeModal(); const r=EXP&&EXP.map.rooms[EXP.room];
- hint(r&&!r.rested?'Rest by the fire before the next stretch, then follow the signpost':'Follow the signpost onward'); }
-registerFns({restAtCamp,campRideHome,campPressOn});
+/** Confirmed in the leave-camp panel: walk the chosen road. */
+function campGo(id){ closeModal(); moveExteriorTo(Number(id),true); }
+registerFns({restAtCamp,campRideHome,campGo});

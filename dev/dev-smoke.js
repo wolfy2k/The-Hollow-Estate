@@ -263,6 +263,19 @@
       const shown = !!$('.vcamp[data-a1="1"]:not(.dim)') && !!$('.vcamp[data-a1="2"].dim');
       return (g && g.path && g.path.best === 1 && UI.screen === 'hub' && shown) || 'best not persisted/shown: ' + JSON.stringify(g && g.path);
     });
+    await step('camps: a board at a camp asks first (Take walks), Ride Home asks, a normal crossroads just walks', async () => {
+      await toExterior({ camp: '1' }); const room0 = EXP.room, id = EXP.map.adj[room0][0];
+      await moveExteriorTo(id);
+      const asked = /Leave camp by/.test($('#modal-root').innerHTML) && EXP.room === room0;
+      closeModal(); if (!asked) return 'no leave-camp panel';
+      askRideHome(); const rh = /Ride home\?/.test($('#modal-root').innerHTML); closeModal();
+      if (!rh) return 'no ride-home panel';
+      await campGo(id); await waitFor(() => EXP.room === id, 8000);
+      if (EXP.room !== id) return 'Take did not walk';
+      await toExterior({ depth: '1' }); const r1 = EXP.room, id2 = EXP.map.adj[r1][0];
+      await moveExteriorTo(id2);
+      return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
+    });
     await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;

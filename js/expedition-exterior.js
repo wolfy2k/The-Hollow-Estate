@@ -160,10 +160,11 @@ function enterRoadAmbush(leg){
  enterRoomCombat({roadAmbush:true});
 }
 /* Forward-only exterior travel with at most 1 roadside event per leg (a curio, or the stretch's one ambush). */
-async function moveExteriorTo(nextId){
+async function moveExteriorTo(nextId,confirmed=false){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return;
+ if(!confirmed&&campLeaveAsk(nextId))return; // leaving a camp asks first: everything carried is at stake beyond it
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  hint('Marching up the Ještěd road… tap to hurry');
  narrRelease(); // the previous place's line is done
@@ -239,7 +240,7 @@ function fallBackToSignpost(parentId){
 }
 /* Safe extraction from a camp (100% loot + the full road bonus). Internal names keep 'milestone' for save compatibility. */
 /** Ride Home ends the expedition, so the button and a tap on the carriage ask first (like Retreat). */
-function askRideHome(){ showCampDecision(); }
+function askRideHome(){ showRideHome(); }
 async function extractAtMilestone(){
  const s=scene();
  if(!isExterior()||s.busy||EXP.combat||EXP.roadLeg||EXP.over||s.ended)return;
