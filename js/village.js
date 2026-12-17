@@ -14,7 +14,9 @@ function villageGeo(){
  const avW=UI.vBox?bw:(st?st.clientWidth:bw),avH=UI.vBox?bh-68:(st?st.clientHeight-10:bh-68);
  const m=Math.min(bw,bh)<VSTYLE.compactBelow?VSTYLE.compactMargin:VMARGIN,side=VGRID+2*m;
  const cs=portrait?clamp(avW/side,26,90):clamp(Math.floor(Math.max(240,avH)/side),24,110);
- const uEnd=vCampU(K)+2.5,len=uEnd+3,WC=portrait?VSIDE:len,HC=portrait?len:VSIDE;
+ // landscape: cs is floored, so stretch the world down to the stage's full height (no bare band under the forest)
+ const fillH=UI.vBox?bh-58:(st?st.clientHeight:bh-58),uEnd=vCampU(K)+2.5,len=uEnd+3;
+ const WC=portrait?VSIDE:len,HC=portrait?len:Math.max(VSIDE,Math.ceil(fillH)/cs+VMARGIN-m);
  const geo={portrait,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);

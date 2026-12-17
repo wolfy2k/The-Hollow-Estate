@@ -1,4 +1,4 @@
-# js/village.js · 162 lines
+# js/village.js · 164 lines
 Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
-Consts: VSMOKE:32
-Functions: villageGeo:11 villageHouseHTML:33 villageGateHTML:40 villageCampHTML:44 villageLocHTML:48 villageHudHTML:54 villageBtn:66 villageTerrain:68 villageLampGlows:75 renderVillage:77 villageFirstHint:101 villageRefreshModal:105 villageNotBuilt:108 villageTab:111 villagePage:116 villageModal:120 villageHouse:123 villageRoster:125 villageJournal:126 villageCamp:139 villageLoc:141 villageRumour:142 villageJump:144
+Consts: VSMOKE:34
+Functions: villageGeo:11 villageHouseHTML:35 villageGateHTML:42 villageCampHTML:46 villageLocHTML:50 villageHudHTML:56 villageBtn:68 villageTerrain:70 villageLampGlows:77 renderVillage:79 villageFirstHint:103 villageRefreshModal:107 villageNotBuilt:110 villageTab:113 villagePage:118 villageModal:122 villageHouse:125 villageRoster:127 villageJournal:128 villageCamp:141 villageLoc:143 villageRumour:144 villageJump:146
