@@ -17,7 +17,7 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
  const sub=EXP&&EXP.combat?`${first}’s heart gives out — Death’s Door!`
   :`${first}’s heart gives out — 0 HP, the next fight starts at Death’s Door`;
  showBanner('HEART ATTACK',sub,true,2200);
- narrate(`${first} clutches at the chest and folds into the snow. The dread was too much to carry.`,4200);
+ narrate(`${first} clutches their chest and folds ${isExterior()?'into the snow':'to the floorboards'}. The dread was too much to carry.`,4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
 function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.depth).loot:1,t=isExterior()?lm:EXP.tier,dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?TUNE.exterior.findGoldMult:1),s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
@@ -97,7 +97,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   narrate(curio.d,5200);
   const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
   const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
-  hint(G.seenCurio?`Click ${curio.n} (${actTxt}) or choose below`:'Curios reward the prepared — click the object or choose below');
+  hint(G.seenCurio?`Tap ${curio.n} (${actTxt}) or choose below`:'Curios reward the prepared — tap the object or choose below');
   if(!G.seenCurio){G.seenCurio=true;save();}
   tut('curio','Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. Leaving one be is also a choice, and often a wise one.');
   return; }

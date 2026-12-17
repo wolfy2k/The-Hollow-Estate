@@ -17,14 +17,14 @@ const NARR={
   'The dark recoils — briefly.',
   'Precision, in a place that despises it.',
   'Steel finds the seam in the story.',
-  'Even the portraits approve. Probably.',
+  'Even the portraits seem to approve.',
   'A blow the house will remember, and resent.'
  ],
  heroCritTaken:[
   'A grievous wound, and the mind frays with the flesh.',
   'Pain writes its own ledger.',
   'The manor’s hospitality, in full.',
-  'Blood on the frost. The house takes note.'
+  'Blood on the floorboards. The house takes note.'
  ],
  death:[
   'Another name for the churchyard ledger.',
@@ -47,15 +47,15 @@ const NARR={
  ],
  victory:[
   'The house withdraws, for now. It is patient.',
-  'Spoils in hand, souls mostly intact. Mostly.',
-  'A room reclaimed. The manor files the insult away.',
-  'Quiet, of the kind that is merely reloading.'
+  'Spoils in hand, souls intact enough to walk home.',
+  'A room reclaimed. The manor will remember the insult.',
+  'Quiet, of the kind that does not last.'
  ],
  retreat:[
   'Discretion, too, is a kind of courage. The house disagrees.',
   'You leave by the door you entered. It watches you go.',
   'Alive, laden, and unbowed enough. That will do.',
-  'The manor keeps the objective. You keep everything else.'
+  'The manor keeps its secrets. You keep your lives.'
  ],
  boss:[
   'The Steward has kept this house for a century. He does not intend to retire.',
@@ -64,7 +64,7 @@ const NARR={
   'Somewhere below, a bell counts the household. It counts you, too.'
  ],
  dd:[
-  'Death’s door — that thin, rattling threshold.',
+  'Death’s Door — that thin, rattling threshold.',
   'One more blow may settle the account.',
   'The churchyard sexton looks up from his work.'
  ],
@@ -77,7 +77,7 @@ const NARR={
   'The wallpaper pattern repeats. So does something else.'
  ],
  extStart:[
-  'The village lanterns shrink behind the pines. Ahead, the Ještěd road climbs into white silence.',
+  'The village lanterns shrink behind the pines. Ahead, the Ještěd Road climbs into white silence.',
   'Above the ridge, Ještěd’s beacon turns through the snow. Below it, the tracks divide.',
   'No walls out here — only spruce, wind, and signposts that point away from home.'
  ],
@@ -96,12 +96,57 @@ const NARR={
  ],
  extCamp:[
   'A camp at last: a fire kept alive, and the village carriage waiting with its lamp lit. The way home lies open.',
-  'The post-road passes this clearing. Warm yourselves, take your spoils home — or press deeper into the ridge.',
+  'The post-road passes this clearing. Warm yourselves, take your spoils home — or press on up the ridge.',
   'Smoke curls from the ring of stones. Nothing hunts here; the road keeps its truce at the camp.'
  ],
  extFlare:[
   'A crimson star climbs above the pines. Somewhere below, the village bell answers.',
   'The flare burns bright against Ještěd’s flank — a clean track back to the hearth.'
+ ],
+ extCrit:[
+  'A telling blow!',
+  'The dark recoils — briefly.',
+  'Precision, in a place that despises it.',
+  'Even the pines seem to approve.',
+  'A blow the road will remember, and resent.'
+ ],
+ extHeroCritTaken:[
+  'A grievous wound, and the mind frays with the flesh.',
+  'Pain writes its own ledger.',
+  'Blood on the frost. The road takes note.',
+  'The ridge’s hospitality, in full.'
+ ],
+ extDeath:[
+  'Another name for the churchyard ledger.',
+  'Gone, as so many before. The snow keeps the secret.',
+  'The village will ring the bell once, and mean it.',
+  'What the road takes, the drift keeps in good order.'
+ ],
+ extAfflict:[
+  'The mind, that frail lantern, gutters.',
+  'Reason abandons its post.',
+  'Something in them now answers to the mountain.',
+  'The frost gets in through the eyes first.'
+ ],
+ extVictory:[
+  'The road is quiet again. It is patient.',
+  'Spoils in hand, souls intact enough to walk home.',
+  'The crossroads yields. The ridge will remember the insult.',
+  'Quiet, of the kind that does not last.'
+ ],
+ extStartCamp:[
+  'The carriage lamp shrinks behind the pines. The road climbs on from here.',
+  'Camp smoke behind you, white silence ahead. The ridge keeps its own counsel.',
+  'From here the signposts point away from every home you know.'
+ ],
+ extCampHome:[
+  'The carriage rolls home through the pines, spoils and souls aboard.',
+  'Village lanterns ahead. The road lets you go — this time.',
+  'Home by lamplight, with the ridge shrinking behind you.'
+ ],
+ extFlareHome:[
+  'The flare’s crimson star fades; the village bell has already answered.',
+  'A clean track back to the hearth, bought with fire.'
  ],
  extRetreat:[
   'Packs lightened in the snow, the party breaks back toward the village lights.',
@@ -112,7 +157,7 @@ const BARKS={
  crit:['“There!”','“For the village!”','“Stay down.”','“The light provides.”'],
  dd:['“Not… yet…”','“Hold the lantern… hold it…”','“I can hear the bell…”'],
  saved:['“I’m here. I’m still here.”','“Thank you. Thank you.”','“Not today, then.”'],
- flee:['“Run! Now!”','“The door — the door!”']};
+ flee:['“Run! Now!”','“Back — back!”']};
 /* Narrator lines never repeat within one expedition until the pool runs dry. */
 function pickNarr(key){ const pool=NARR[key]||NARR.room,sc=scene();
  sc.narrSeen=sc.narrSeen||{}; const seen=sc.narrSeen[key]=sc.narrSeen[key]||new Set();

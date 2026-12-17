@@ -136,7 +136,9 @@ function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a
 function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
- el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3><span class="small vb-week">Week ${G.week} · ${G.missionsDone} expeditions</span>
+ const done=G.missionsDone;
+ el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3><span class="small vb-week">`
+  +`Week ${G.week} · ${done} expedition${done===1?'':'s'} completed</span>
   ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:'Close'})}</div>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
@@ -153,7 +155,8 @@ function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-
   <div class="row" style="justify-content:center;gap:10px;margin-top:12px">
    <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
    <button class="ghost" data-act="closeModal">Continue in Village</button></div></div></div>`); }
-function villageCamp(k){ if(_vSwallow)return; if(k>pathBest()){ toast(`Camp ${k} is not reached yet. Walk the road to find it.`); return; }
+function villageCamp(k){ if(_vSwallow)return;
+ if(k>pathBest()){ toast(`You have not reached Camp ${k} yet — walk the road to find it.`); return; }
  embarkTo('road'); UI.startCamp=k; render(); }
 function villageLoc(id){ if(!_vSwallow)embarkTo(id); }
 function villageRumour(id){ if(_vSwallow)return; const l=locationById(id); if(l)toast(l.rumour); }

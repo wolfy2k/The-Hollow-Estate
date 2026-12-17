@@ -11,7 +11,7 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
  {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach',cost:0,d:'Recruits arrive each week'},
- {id:'shop',img:'v-shop',n:'Supplies',tab:'shop',cost:0,d:'Provisions, trinkets, heirlooms'},
+ {id:'shop',img:'v-shop',n:'Supplies',tab:'shop',cost:0,d:'Provisions, trinkets, crests & busts'},
  {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard',cost:150,d:'Recruits come calm, unflawed'},
  {id:'board',img:'v-board',n:'Notice Board',tab:'board',cost:150,sz:[1,1],d:'Advice & manor quests'},
  {id:'tavern',img:'v-tavern',n:'Tavern',tab:'tavern',up:'tavern',cost:300,d:'Cheap −25 stress, no rest'},

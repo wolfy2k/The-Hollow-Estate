@@ -138,7 +138,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    floater(t.x,fy(t,55),(crit?'CRIT ':'')+dmg,crit?'#ffd76a':dmg>=TUNE.combat.heavyDmgAbs?'#ffb37a':'#ffffff',dmgSize);
    if(tst.prot>=30&&!crit)floater(t.x,fy(t,88),'⛨ armour holds','#bfe3ff',19);
    await damageUnit(t,dmg,{cause:'Slain by '+actor.name+'.'});
-   if(crit){ narrate(pickNarr(actor.side==='hero'?'crit':'heroCritTaken'),3000);
+   if(crit){ narrate(pickNarr(actor.side==='hero'?(isExterior()?'extCrit':'crit'):(isExterior()?'extHeroCritTaken':'heroCritTaken')),3000);
     if(actor.side==='hero')floater(actor.x,fy(actor,96),pick(BARKS.crit),'#ffe9b8',21,true);
     if(t.side==='hero'){applyStress(t,TUNE.combat.critHeroStress);
      C.heroes.forEach(x=>{if(x!==t&&!x.dead)applyStress(x,TUNE.combat.critPartyStress);});}
@@ -263,7 +263,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  syncHeroesFromCombat();
  showBanner(wasRoadAmbush?'ROAD CLEARED':'VICTORY',
   wasRoadAmbush?'The ambush breaks. The track lies open.':(isExterior()?'The crossroads is yours. For now.':'The room is yours. For now.'),false,2100);
- narrate(pickNarr('victory'),4200); SFX.bell(); s.celebrate=1.8;
+ narrate(pickNarr(isExterior()?'extVictory':'victory'),4200); SFX.bell(); s.celebrate=1.8;
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(1150);

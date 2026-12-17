@@ -10,7 +10,7 @@ const UPGRADES=[
  {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:2+l*2})},
  {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week.',cost:l=>({crests:2+l*2,busts:1+l})},
  {id:'sanitarium',img:'place-sanitarium',n:'Sanitarium',
-  d:`+1 bed per week, cures −${TUNE.relief.sanitarium.affDiscount}g, flaws −${TUNE.relief.sanitarium.quirkDiscount}g.`,
+  d:`+1 bed per week, cures −${TUNE.relief.sanitarium.affDiscount}g, quirks −${TUNE.relief.sanitarium.quirkDiscount}g.`,
   cost:l=>({crests:1+l,busts:1+l})}];
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }

@@ -66,7 +66,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  setActionBar(bar,h); syncMid(); }
 /** Combat items show their name, count and effect, or the reason they cannot be used. */
 function combatProvBtn(C,k,lbl,tip){ const n=EXP.prov[k],camp=isExterior()&&k==='oil';
- const why=camp?'camps only on the road':n<=0?'none left':C.provUsed?'one provision per turn, already used':'';
+ const why=camp?'not usable on the road':n<=0?'none left':C.provUsed?'one provision per turn, already used':'';
  return `<button data-act="useCombatItem" data-a1="${k}" ${why?'disabled':''}>
   <span>${lbl} · ${n} left</span><span class="small">${why||tip}</span></button>`; }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
@@ -108,7 +108,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  if(C.phase!=='player'||!u||u.side!=='hero'){
   bar.onpointerover=bar.onpointerleave=null;
   const it=u&&u.side==='enemy'&&!u.stun?u._intent:null;
-  const head=u?esc(u.name)+(it?' — '+esc(it.label)+(it.tgt?(it.tgt==='all'?' · all ranks':' → rank '+it.tgt):''):' acts…'):'The manor stirs…';
+  const head=u?esc(u.name)+(it?' — '+esc(it.label)+(it.tgt?(it.tgt==='all'?' · all ranks':' → rank '+it.tgt):''):' acts…'):isExterior()?'The road holds its breath…':'The manor stirs…';
   const hc=it?it.col:u&&u.side==='enemy'?'#ffab9e':'#ffe9b8';
   bar.innerHTML=`<div class="turn-status" title="Tap to hurry"><span class="ts-head"
    style="color:${hc}">${head}</span><span class="ts-log">${scene().lastAction||''}</span></div>`;

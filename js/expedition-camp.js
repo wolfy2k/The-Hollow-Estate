@@ -166,11 +166,11 @@ function campLeftText(P=stretchPos()){
  const G2=TUNE.exterior.campGap,lo=P.len?P.len-P.k:Math.max(1,G2[0]-P.k),hi=P.len?lo:G2[1]-P.k;
  return `in ${lo===hi?lo:lo+'–'+hi} step${hi===1?'':'s'}`;
 }
-/** HUD objective line on the road: depth, danger, camp progress and the persistent best. */
+/** HUD objective line on the road: crossroads, danger, camp progress and the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
  const where=campHere(room)?`Camp ${room.camp||''} · HERE`:`Next camp ${P.st+1} ${campLeftText(P)}`;
- return `Depth ${d} · ${extDangerText(d)} · ${where} · Best ${best}`;
+ return `Crossroads ${d} · ${extDangerText(d)} · ${where} · Best camp ${best}`;
 }
 /** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads plus that stretch's enemy
  *  strength, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best).

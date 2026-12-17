@@ -35,6 +35,7 @@ function unitInfo(u){ const st=unitStats(u);
   sts.push('✦ '+u.hero.virtue+(a?' — '+a.d:''));}
  setPreview(`<span class="pv-name">${esc(u.name)}</span>
   <span class="pv-line">${u.side==='hero'?CLASSES[u.hero.cls].name+' · Level '+shownLevel(u.hero):ENEMIES[u.key].name} · Rank ${rankOf(u)+1}</span>
+  ${u.side==='enemy'&&ENEMIES[u.key].gloss?`<span class="pv-line"><i>${ENEMIES[u.key].gloss}</i></span>`:''}
   ${u.side==='enemy'?`<span class="pv-line">Intent: <b>${intentOf(u).label}</b></span>`:''}
   ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
   <span class="pv-line">HP <b>${Math.max(0,Math.round(u.hp))}/${u.maxHp}</b>${u.side==='hero'?' · Stress <b>'+Math.round(u.hero.stress)+'/200</b>':''} · DMG ${Math.round(st.dmg[0])}–${Math.round(st.dmg[1])} · Dodge ${st.dodge} · PROT ${st.prot}%</span>
@@ -43,8 +44,8 @@ function showCombatItems(){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player')return;
  SFX.click();
  modal(`<h2>Supplies</h2><p>For ${esc(u.name)} · Free, once per turn.</p><div class="combat-items">
-  ${combatProvBtn(C,'bandage','Bandage','Stop bleeding and heal a little')}
-  ${combatProvBtn(C,'antivenom','Antivenom','Cure blight and heal a little')}
+  ${combatProvBtn(C,'bandage','Bandage','Heal a little; cures bleeding')}
+  ${combatProvBtn(C,'antivenom','Antivenom','Heal a little; cures blight')}
   ${combatProvBtn(C,'oil','Lantern oil','Restore '+TUNE.torch.oilGain+' light')}
   <button class="ghost" data-act="closeModal">Back to combat</button></div>`);
  const b=$('.combat-items button:not(:disabled)'); if(b)b.focus({preventScroll:true}); }

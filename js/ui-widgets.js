@@ -59,7 +59,7 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={};
  return `<div class="topbar"><span class="brand">THE HOLLOW ESTATE</span>
  <div class="tb-info"><span class="small">Week ${G.week}</span>
  <div class="res"><span class="coin${pp.gold?' pop':''}">● <b>${G.gold}</b><span class="rl"> gold</span></span>
- <span class="crest${pp.crests?' pop':''}">◆ <b>${G.crests}</b><span class="rl"> crests</span></span><span class="bust${pp.busts?' pop':''}">♟ <b>${G.busts}</b><span class="rl"> busts</span></span></div></div>
+ <span class="crest${pp.crests?' pop':''}">◆ <b>${G.crests}</b><span class="rl"> crest${G.crests===1?'':'s'}</span></span><span class="bust${pp.busts?' pop':''}">♟ <b>${G.busts}</b><span class="rl"> bust${G.busts===1?'':'s'}</span></span></div></div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:'How to play',title:'How to play',label:'How to play'})}
  ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:'Settings',title:'Settings',label:'Settings'})}
  ${uiBtn({size:'bar',act:'exitToTitle',aria:'Exit to title',title:'Exit to title',label:'Exit'})}

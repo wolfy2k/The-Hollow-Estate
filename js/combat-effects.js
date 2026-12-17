@@ -10,7 +10,7 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
  const real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
- if(u.dd&&u.hp>0){u.dd=false;clog(esc(u.name)+' is pulled back from Death’s door!');
+ if(u.dd&&u.hp>0){u.dd=false;clog(esc(u.name)+' is pulled back from Death’s Door!');
   floater(u.x,fy(u,65),'SAVED','#8affb0',30);
   floater(u.x,fy(u,96),pick(BARKS.saved),'#c8ffe0',20,true);}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
@@ -35,7 +35,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  // banner and the party's reaction carry it — the camera does not move
  showBanner((virtue?'✦ ':'✕ ')+obj.n.toUpperCase(),
   h.name+' — '+obj.d, !virtue, 2400);
- narrate(pickNarr(virtue?'virtue':'afflict')+' “'+pick(obj.barks)+'”',4200);
+ narrate(pickNarr(virtue?'virtue':isExterior()?'extAfflict':'afflict')+' “'+pick(obj.barks)+'”',4200);
  if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
   (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:'127,212,201'});}
  else{SFX.sting();SFX.heart();flash('120,20,30',.32);shake(2.4);
@@ -57,7 +57,7 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
    narrate(pickNarr('dd'),3400); SFX.death(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); }
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
-   if(Math.random()*100<deathChance)await killHero(u,opts.cause||'The manor collects.');
+   if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?'The winter collects.':'The manor collects.'));
    else{u.hp=0;floater(u.x,fy(u,60),'REFUSES TO DIE','#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
  if(u.key==='steward'&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2){ u.phase2=true;
@@ -77,8 +77,8 @@ async function killEnemy(u){ u.dead=true;u.hp=0;
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
- clog(h.name+' has died.'); narrate(pickNarr('death'),4600);
- showBanner(h.name.toUpperCase()+' HAS DIED','Permadeath. The graveyard keeps the name.',true,2400);
+ clog(h.name+' has died.'); narrate(pickNarr(isExterior()?'extDeath':'death'),4600);
+ showBanner(h.name.toUpperCase()+' HAS DIED','The graveyard keeps the name.',true,2400);
  SFX.death(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
  G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause});

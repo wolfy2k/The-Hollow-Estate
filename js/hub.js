@@ -27,7 +27,7 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
    <button data-act="showSettings">Settings</button>
   </div>
   ${saveCorrupt&&!saved?'<p class="red" style="margin-top:14px;text-shadow:0 2px 8px #000">The old ledger was damaged beyond reading. A fresh inheritance awaits.</p>':''}
-  <p class="small" style="margin-top:16px;text-shadow:0 2px 8px #000">A gothic party RPG of lantern-light, stress and permadeath · progress saves in this browser</p>
+  <p class="small" style="margin-top:16px;text-shadow:0 2px 8px #000">A gothic party RPG of lantern-light, stress and permadeath · progress is saved in this browser</p>
  </div></div>`; }
 function titleParallax(e,el){ if(reducedMotion())return;
  const r=el.getBoundingClientRect();
@@ -51,9 +51,9 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
 function hubTab(t,place){ villageTab(t,place); }
 /** The narrator's line in the village Journal. */
 function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.'
- :!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.'
+ :!locationDiscovered('manor')?'The Ještěd Road is the only way out of the village. See how far it carries you.'
  :G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.'
- :'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'; }
+ :'Read the Notice Board, finish what is posted, and the manor’s ways will open up to you.'; }
 function exitToTitle(){ SFX.click(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
 function hubBuild(){ closeModal(); SFX.click(); UI.vBuild=true; UI.vSel=null; UI.vPlace=null; UI.vTray=true; render(); }
@@ -67,7 +67,7 @@ const resStr=c=>Object.entries(c).map(([k,v])=>`${v} ${k==='crests'?'◆':'♟'}
 /** Urgent, and only what can be acted on now: raising a free house, restocking low provisions, easing a hero
     near breaking, curing an affliction. (The house labels still warn about what cannot be fixed yet.) */
 function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
- if(!hs.coach)r.push(need('coach','Stagecoach','In ruins — raise it (free) so recruits can arrive','hubBuild',null,{img:'v-coach',hot:1}));
+ if(!hs.coach)r.push(need('coach','Stagecoach','Not raised — build it (free) so recruits can arrive','hubBuild',null,{img:'v-coach',hot:1}));
  if(!hs.shop)r.push(need('shop','Supplies','Not raised — build it (free) to buy provisions','hubBuild',null,{img:'v-shop',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
  if(low.length)r.push(houseNeed('shop',`The storehouse is nearly out of ${low.join(' and ')}`,{hot:1}));

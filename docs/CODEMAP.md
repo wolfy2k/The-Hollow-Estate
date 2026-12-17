@@ -8,8 +8,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data.js (58) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (61) Hero classes and their combat skills.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
-- js/data-missions.js (143) Mission objectives and room curio outcome tables.
-- js/data-narration.js (122) Narrator lines, barks and non-repeating line picker.
+- js/data-missions.js (146) Mission objectives and room curio outcome tables.
+- js/data-narration.js (167) Narrator lines, barks and non-repeating line picker.
 - js/data-tuning.js (118) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (154) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
@@ -27,7 +27,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-life.js (108) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-folk.js (76) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-sound.js (36) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
-- js/village.js (181) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village.js (184) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (302) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-build.js (101) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/embark.js (295) Expedition preparation screen: objective, party of four, provisions.
@@ -70,7 +70,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-curio.js (207) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-finish.js (173) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (164) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-- js/combat-actions.js (130) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+- js/combat-actions.js (131) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (138) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-flow.js (292) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/dev-menu.js (210) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
@@ -90,4 +90,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (524) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:83 · Pages in modals:103 · Supplies page: storehouse list, curios beside the heirloom broker:221 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:252 · Life:297
 
-Total JS: 12600 lines in 71 files.
+Total JS: 12652 lines in 71 files.

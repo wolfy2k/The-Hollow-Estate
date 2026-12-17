@@ -60,7 +60,7 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
  const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They come back after the next expedition.'
   :G.gold<cheap?`The cheapest treatment costs ${cheap}g; you have ${G.gold}g.`:'';
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),off=!s.left||h.resting;
-  const probs=(h.affliction?pgProblem(h.affliction,'aff',`affliction · stress down to ${cap}`,
+  const probs=(h.affliction?pgProblem(h.affliction,'aff',`affliction · stress capped at ${cap}`,
    uiBtn({label:`Cure · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})):'')
    +neg(h).map(n=>pgProblem(n,'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q}))).join('');
@@ -143,11 +143,11 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
    aria:`Buy one ${n}, ${S.heirloomPrice} gold`})}</div>`;
  return `<p class="narrator shop-quote">“Lamp oil, rope and tinned meat. Whatever the road needs, we have counted it twice.”</p>
   ${storehouseHTML()}
-  <div class="shop-split"><section><h3 class="cz">Curios under the counter</h3>
+  <div class="shop-split"><section><h3 class="cz">Trinkets under the counter</h3>
    ${offer.length?offer.map(curio).join('')
     :`<p class="small">${G.trinkets.length>=TRINKETS.length?'Nothing new — you own every trinket already.'
     :'Nothing new this week. New stock comes after the next expedition.'}</p>`}</section>
-   <section><h3 class="cz">Heirloom broker</h3>${ex('crests','◆ crest')}${ex('busts','♟ bust')}</section></div>`; }
+   <section><h3 class="cz">Crest &amp; bust broker</h3>${ex('crests','◆ crest')}${ex('busts','♟ bust')}</section></div>`; }
 /* ---- Roster dialog: the hero list on the left, the selected hero's page on the right (phones: one at a time).
    Opened by the Roster corner button or by tapping a hero on the map; picking a hero never opens a second dialog. ---- */
 /** A small HP bar with the numbers. */

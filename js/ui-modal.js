@@ -109,7 +109,7 @@ function hideGuide(){ const g=$('#guide'); clearTimeout(_guideT);
 function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW); const g=$('#guide'); if(g){ g.hidden=true; g.innerHTML=''; } }
 function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</h2>
  <p style="margin:8px 0">You inherit a manor beneath Ještěd and a village that would rather you didn’t.
- Start with <b>four heroes</b> on <b>The Ještěd Road</b>. Follow signposts, bring back gold and heirlooms, and upgrade the village.
+ Start with <b>four heroes</b> on <b>The Ještěd Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the village.
  Reach new camps to discover destinations and their quests — the Frozen Manor must be found before you can enter it.</p>
  <p style="margin:8px 0"><b class="gold">Camps are your checkpoints.</b> One waits every ${TUNE.exterior.campGap.join('–')} crossroads,
  a little further or nearer each run; you only see it on the signpost just before it.

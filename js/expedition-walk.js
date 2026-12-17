@@ -125,7 +125,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
   floater(s.trapX,s.trapY-L.sprite-42,'TRAP! −'+dmg+' HP','#ff8a7a',30);
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
-  narrate(`A frost-rimed snare snaps shut on ${h.name}. The corridor approves of itself.`,3600);
+  narrate(`A frost-rimed snare snaps shut on ${h.name}. The corridor settles back into silence.`,3600);
   expLog(`Trap: ${esc(h.name)} takes ${dmg}.`);
  } else if(roll<TUNE.expedition.hungerMax){ // hunger
   if(EXP.prov.food>=1){ EXP.prov.food--;

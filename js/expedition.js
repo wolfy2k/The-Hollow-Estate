@@ -57,9 +57,9 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  UI.screen='expedition'; save(); render();
  SFX.creak();
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
- narrate(pickNarr(isExt?'extStart':mission.objective==='boss'?'boss':'start'));
+ narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  hint(isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
- tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5 crossroads, and oil, food and rest work only there: Rest by the Fire heals, calms and relights the lantern (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
+ tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5–8 crossroads, and oil, food and rest work only there: Rest by the Fire heals, calms and relights the lantern (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -110,12 +110,12 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
  showBanner('THE FIGHT RESUMES','Round '+EXP.combat.round+' — exactly where the lantern left it.',true,1900);
- narrate('The house kept your place. It is courteous that way.',3800);
+ narrate(isExterior()?'The road kept your place, exactly where you left it.':'The house kept your place, exactly where you left it.',3800);
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
- if(isExterior())return `Depth ${EXP.depth||0} · ${extDangerText(EXP.depth)} — push deeper, return via a Camp or Signal Flare.`;
+ if(isExterior())return `Crossroads ${EXP.depth||0} · ${extDangerText(EXP.depth)} — press on, return via a Camp or Signal Flare.`;
  if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
  if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;
@@ -126,7 +126,7 @@ function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior()
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
   showBanner('OBJECTIVE COMPLETE','Return in triumph — or let greed decide.',false,2600);
   narrate('The objective is met. The manor, graciously, permits you to leave. Greed, as ever, suggests otherwise.');
-  tut('objective','Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or rattled parties should take the win.',5600);
+  tut('objective','Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or rattled parties should return while they can.',5600);
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */
 function torchBand(t=EXP.torch){ const B=TUNE.torch; return t>=B.radiant?4:t>=B.bright?3:t>=B.dim?2:t>0?1:0; }

@@ -248,7 +248,7 @@ async function extractAtMilestone(){
  s.busy=true; EXP.extractedBy='milestone'; updateHUD();
  SFX.bell();
  showBanner('BACK TO THE VILLAGE','Safe return with full spoils.',false,1600);
- narrate(pickNarr('extCamp'),3400);
+ narrate(pickNarr('extCampHome'),3400);
  await gsleep(750);
  finishExpedition(true);
 }
@@ -302,7 +302,7 @@ function renderExteriorMinimap(mm,s){
  const intro=onRoad
   ?'Stopped mid-road — finish this encounter to reach the next crossroads.'
   :'Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.';
- mm.innerHTML=`<h3>The Ještěd Road · Depth ${EXP.depth||0}</h3><p class="small map-intro">${intro}</p>
+ mm.innerHTML=`<h3>The Ještěd Road · Crossroads ${EXP.depth||0}</h3><p class="small map-intro">${intro}</p>
   <div class="map-wrap" style="position:relative;width:100%;aspect-ratio:${W}/${H};margin:8px 0 22px">
    <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%">${lines}</svg>${btns}</div>
   <div class="map-legend">

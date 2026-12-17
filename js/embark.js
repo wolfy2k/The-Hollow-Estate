@@ -76,7 +76,7 @@ function questGridHTML(dest){
   ${UI.mission===mm.id?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small">${mm.d}</p>
   <p style="margin-top:8px"><span class="gold">Reward ${mm.reward} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
   <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition</p>
-  ${locked?'<p class="red small">Locked.</p>':''}
+  ${locked?'<p class="red small">Locked — finish the posted manor quests.</p>':''}
   ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
@@ -133,7 +133,7 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · Pack</h3><span class="spacer"></span>
   ${empty?'':`${uiBtn({label:'Full pack',act:'packFull',tone:'quiet',size:'bar'})}
   ${uiBtn({label:'Suggested pack',act:'applySuggestedProv',tone:'quiet',size:'bar',
-   title:'A sensible pack for this expedition\'s length'})}`}</div>${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
+   title:'A sensible pack for the road ahead'})}`}</div>${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
  if(empty)return head+`<div class="panel"><p>The storehouse is empty. Provisions are bought at the Supplies house;
   you may still march without a pack.</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
  return head+`<div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>{
@@ -183,7 +183,7 @@ function embarkRosterHTML(){ const avail=G.roster.filter(h=>!h.resting),free=ava
  const rest=G.roster.filter(h=>h.resting),list=[...free,...rest],nextRank=UI.party.length<4?UI.party.length+1:0;
  const head=`<div class="emb-sub"><span class="cz">Not in Party</span>
   <span class="small">${free.length} ready${rest.length?` · ${rest.length} resting`:''}</span></div>`;
- if(!avail.length&&!rest.length)return head+'<p class="small pg-empty">No heroes available — recruit at the stagecoach.</p>';
+ if(!avail.length&&!rest.length)return head+'<p class="small pg-empty">No heroes available — recruit at the Stagecoach.</p>';
  if(!list.length)return '<div class="emb-drop-empty small">Drop here to remove from party</div>';
  const rows=list.map(h=>{ const off=!!h.resting,tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
   const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div>
