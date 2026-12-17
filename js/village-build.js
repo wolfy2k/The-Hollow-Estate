@@ -14,8 +14,11 @@ function villageBarHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=!b&&UI.vSe
  ${villageBtn({tone:'danger',act:'villageDemolishAsk',disabled:!sel,label:'Demolish'})}`; }
 /** Popover above the dock: the plan tray (every plan; standing ones are greyed) and the one-line status. */
 function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&vBuildOf(UI.vSel),h=villageHouses();
+ const any=Object.keys(h).length>0;
  const st=b?`Tap a free spot for the ${b.n}${kbd('Esc cancels')}`
-  :sel?`${sel.n} selected: drag it, or tap a free spot`:'Drag a house to move it';
+  :sel?`${sel.n} selected: drag it, or tap a free spot`
+  :UI.vTray?'Pick a building to raise'
+  :any?'Drag a house to move it':'Tap ＋ Add building to raise one';
  const tray=UI.vTray&&!b?`<div class="vtray">${villageTrayHTML()}</div>`:'';
  return `${tray}<div class="vstatus">${st}</div>`; }
 /** Plan tray floating over the map (above the houses): every plan with its price and what it gives; standing ones greyed,
@@ -30,7 +33,9 @@ function villageTrayHTML(){ const h=villageHouses();
 function villageBarRefresh(){ const b=$('#vbar'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
  $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); }
 function villageBuild(){ SFX.click(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; UI.vTray=false; render();
- if(UI.vBuild)toast('Build: drag a house to move it, or tap one to select it.'); }
+ if(UI.vBuild)toast(Object.keys(villageHouses()).length
+  ?'Build: drag a house to move it, or tap one to select it.'
+  :'Build: tap ＋ Add building to raise your first building.'); }
 function villagePlanList(){ SFX.click(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }
 function villagePick(id){ if(villageHouses()[id])return; const c=villageCost(id);
  if(G.gold<c){ toast(`The ${vBuildOf(id).n} costs ${c}g.`); return; }

@@ -43,7 +43,7 @@ graveyard, stagecoach and embark are reused.
 Toggled by the corner button (label becomes "Done"). Outside it, clicking empty ground does nothing, and clicking a house opens its page.
 
 - **Build dock** (bottom-left, where the Build button was): `[Done] [＋ Add building] [Demolish]` in one row, with a one-line status
-  above it ("Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
+  above it ("Tap ＋ Add building to raise one" when empty, "Pick a building to raise" with tray open, "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
 - **Add:** `＋ Add building` opens a floating plan tray above the dock (opaque, drawn over the houses; a wrapping grid with no scrollbar, so 2 rows on a phone) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives; ones already standing are greyed ("Built"), ones the purse cannot cover are locked ("Need Ng"). Prices and roles: `docs/DESIGN-ECONOMY.md`.
   Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`). While placing, the button reads Cancel. Esc closes the tray first.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
