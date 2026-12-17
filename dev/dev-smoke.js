@@ -88,12 +88,18 @@
     await step('new campaign -> village', async () => {
       await toHub({}); return (UI.screen === 'hub' && G && G.roster.length >= 4) || 'screen=' + UI.screen;
     });
-    await step('every village page renders (houses, roster, journal)', async () => {
+    await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
       if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
-      for (const id of Object.keys(villageHouses())) { villageModal(id); if (!(page() > 300)) return 'empty house page ' + id; }
+      for (const id of Object.keys(villageHouses())) {
+        if (id === 'board') {
+          UI.vBoardOpen = false; villageToggleBoard();
+          const bp = $('#vboard-panel'); if (!bp || bp.hidden || !(bp.innerHTML.length > 200)) return 'empty notice board';
+          UI.vBoardOpen = false; villageBoardRender(); continue;
+        }
+        villageModal(id); if (!(page() > 300)) return 'empty house page ' + id;
+      }
       villageRoster(true); if (!(page() > 300)) return 'empty roster';
-      villageJournal(true); if (!(page() > 300)) return 'empty journal';
       closeModal(); return true;
     });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
@@ -159,7 +165,7 @@
       UI.mission = 'exterior'; applySuggestedProv();
       if (UI.prov.flare !== 1) return 'exterior suggested flare=' + UI.prov.flare;
       adjProv('flare', 5);
-      return Number(UI.prov.flare) === 2 || 'flare cap failed: ' + UI.prov.flare;
+      return Number(UI.prov.flare) === PROVISIONS.flare.max || 'flare cap failed: ' + UI.prov.flare;
     });
     await step('exterior: forward-only move + 1-step map', async () => {
       await toExterior({});
@@ -341,7 +347,7 @@
   async function smokeVillage(step) {
     await step('map village: world renders, house page, build/move/demolish/plan, deterministic decor, camp embark', async () => {
       await toHub({}); G.path.best = 3; settings().village = 'map'; render();
-      if (!$('#vworld') || $$('.vh').length !== 8 || !$('.vgate') || $$('.vcamp').length < 3) return 'map did not render';
+      if (!$('#vworld') || $$('.vh').length !== VBUILD.length || !$('.vgate') || $$('.vcamp').length < 3) return 'map did not render';
       const key = t => [t.t, t.x.toFixed(3), t.y.toFixed(3), t.k].join();
       const g3 = villageGeo(), f3 = [...vForestTrees(g3), ...vRoadSideItems(g3)].map(key); G.path.best = 6;
       const g6 = villageGeo(), f6 = new Set([...vForestTrees(g6), ...vRoadSideItems(g6)].map(key)); G.path.best = 3;
@@ -362,7 +368,7 @@
       if (a !== JSON.stringify(villageDecor(h, false, 6, 'k'))) return 'decor not deterministic';
       const cell = d => Math.floor(d.x) + ',' + Math.floor(d.y);
       if (villageDecor(h, false, 6, 'k').items.some(d => P.occ.has(cell(d)) || P.cells.has(cell(d)))) return 'decor on a house or path';
-      if (!villageDemolish('smith') || villagePlans().length !== 8 - Object.keys(villageHouses()).length) return 'demolish/plan';
+      if (!villageDemolish('smith') || villagePlans().length !== VBUILD.length - Object.keys(villageHouses()).length) return 'demolish/plan';
       if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
       villageBuild(); $('.vcamp[data-a1="2"]').click();
       if (UI.screen !== 'embark' || Number(UI.startCamp) !== 2) return 'camp embark: ' + UI.screen + UI.startCamp;

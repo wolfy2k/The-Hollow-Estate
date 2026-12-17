@@ -13,6 +13,7 @@ const VBUILD=[
  {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach',cost:0,d:'Recruits arrive each week'},
  {id:'shop',img:'v-shop',n:'Supplies',tab:'shop',cost:0,d:'Provisions, trinkets, heirlooms'},
  {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard',cost:150,d:'Recruits come calm, unflawed'},
+ {id:'board',img:'v-board',n:'Notice Board',tab:'board',cost:150,sz:[1,1],d:'Advice & manor quests'},
  {id:'tavern',img:'v-tavern',n:'Tavern',tab:'tavern',up:'tavern',cost:300,d:'Cheap −25 stress, no rest'},
  {id:'smith',img:'v-smith',n:'Blacksmith',tab:'smith',up:'smith',cost:500,d:'Weapon & armour upgrades'},
  {id:'guild',img:'v-guild',n:'Guild Hall',tab:'guild',up:'guild',cost:600,d:'Skill training'},
@@ -21,7 +22,7 @@ const VBUILD=[
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor'};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
-const VDOOR_X={abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36};
+const VDOOR_X={abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4, locSide:3.1,
@@ -34,16 +35,19 @@ const VSTYLE={
  dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
-const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],
+const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],board:[7,3],
   coach:[0,6],shop:[3,6],graveyard:[6,6]};
  for(const k in b)b[k]=[b[k][0]+o,b[k][1]+o];
  return b; })();
 /** Is the map village the chosen one (Settings)? */
 function vBuildOf(id){ return VBUILD.find(b=>b.id===id)||null; }
-/** Free to place at (x,y) (2x2, inside the grid, not touching another house; `skip` = the house being moved)? */
+function vSize(id){ const b=vBuildOf(id); return (b&&b.sz)||[2,2]; }
+/** Free to place at (x,y) (inside the grid, not touching another house; `skip` = the house being moved or plan being placed)? */
 function vFits(houses,x,y,skip){
- if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>VGRID-2||y>VGRID-2)return false;
- return Object.keys(houses).every(id=>id===skip||Math.abs(houses[id][0]-x)>=2||Math.abs(houses[id][1]-y)>=2); }
+ const [sw,sh]=skip?vSize(skip):[2,2];
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>VGRID-sw||y>VGRID-sh)return false;
+ return Object.keys(houses).every(id=>{ if(id===skip)return true;
+  const [ow,oh]=vSize(id); return houses[id][0]+ow<=x||x+sw<=houses[id][0]||houses[id][1]+oh<=y||y+sh<=houses[id][1]; }); }
 /** G.village, repaired (old saves, hand-edited data): valid ids, whole cells, no overlaps. A save made on a smaller grid is
     re-centred on the current one; a save without a village gets the default layout. Charters (`owned`) are carried over;
     a save without them owns every house that stands. */
@@ -51,7 +55,7 @@ function villageData(){
  const gv=G.village,has=!!(gv&&gv.houses),raw=has?gv.houses:VDEFAULT,sh=has?(VGRID-(gv.grid||8))>>1:0;
  const houses=/** @type {Record<string,number[]>} */({});
  for(const b of VBUILD){ const p=raw[b.id]; if(!p)continue; const x=Math.floor(+p[0])+sh,y=Math.floor(+p[1])+sh;
-  if(vFits(houses,x,y))houses[b.id]=[x,y]; }
+  if(vFits(houses,x,y,b.id))houses[b.id]=[x,y]; }
  const own=gv&&Array.isArray(gv.owned)?gv.owned.filter(id=>vBuildOf(id)):[];
  for(const id in houses)if(!own.includes(id))own.push(id);
  G.village={houses,grid:VGRID,owned:own}; return G.village; }
@@ -73,9 +77,9 @@ function villagePlace(id,x,y){ const h=villageHouses(); if(!vBuildOf(id)||!vFits
  h[id]=[x,y]; save(); return true; }
 function villageDemolish(id){ const h=villageHouses(); if(!h[id])return false; delete h[id]; save(); return true; }
 /** First free spot for a new house, nearest the middle (so "add" always has somewhere to start). */
-function vFirstSpot(){ const h=villageHouses(); let best=null,bd=1e9;
- for(let y=0;y<=VGRID-2;y++)for(let x=0;x<=VGRID-2;x++)if(vFits(h,x,y)){
-  const d=Math.hypot(x-(VGRID/2-1),y-(VGRID/2-1)); if(d<bd){bd=d;best=[x,y];} }
+function vFirstSpot(id){ const h=villageHouses(),[sw,sh]=id?vSize(id):[2,2]; let best=null,bd=1e9;
+ for(let y=0;y<=VGRID-sh;y++)for(let x=0;x<=VGRID-sw;x++)if(vFits(h,x,y,id)){
+  const d=Math.hypot(x-(VGRID/2-sw/2),y-(VGRID/2-sh/2)); if(d<bd){bd=d;best=[x,y];} }
  return best; }
 /** How lively the village is: houses standing plus every upgrade level. Drives the decoration. */
 function villageRichness(){ return Object.keys(villageHouses()).length+Object.values(G.upgrades).reduce((a,b)=>a+b,0); }
@@ -88,5 +92,6 @@ function villageSub(id){ const ready=!G.roster.length?[]:G.roster.filter(h=>!h.r
  const up=upgradesReady().length,stock=shopOffer().length;
  const s={coach:G.coach.length?G.coach.length+' arrivals':'',tavern:strained?strained+' strained':'',abbey:weary?weary+' weary':'',
   sanitarium:G.roster.some(h=>h.affliction)?'affliction!':'',guild:up?up+' ready':'',
-  shop:stock?stock+' trinket'+(stock===1?'':'s'):'pack',graveyard:G.graveyard.length?G.graveyard.length+' fallen':''};
+  shop:stock?stock+' trinket'+(stock===1?'':'s'):'pack',graveyard:G.graveyard.length?G.graveyard.length+' fallen':'',
+  board:unseenQuests().length?unseenQuests().length+' new':''};
  return s[id]||''; }

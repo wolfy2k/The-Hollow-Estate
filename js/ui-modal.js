@@ -76,8 +76,7 @@ function showSettings(){ SFX.click(); const st=settings();
    ${fsBtn('ghost',true)}
    <span class="small">${kbd('Or press F. ','')}Hides the browser bars. The layout adapts to the display.</span></div>`:''}
  </div>
- <div class="row" style="margin-top:18px"><button class="primary" data-act="closeModal">Done</button>
- <button class="ghost" data-act="showHelp">How to play</button></div>`); }
+ <div class="row" style="margin-top:18px"><button class="primary" data-act="closeModal">Done</button></div>`); }
 function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;

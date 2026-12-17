@@ -15,9 +15,11 @@ body.bg-village{overflow:hidden;background:#060b13}
 /* ===== Houses, gate, camps, locations ===== */
 .vh,.vgate,.vcamp,.vloc{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .vh{width:calc(var(--cs)*2);height:calc(var(--cs)*2)}
+.vh.v1{width:var(--cs);height:var(--cs)}
 .vh img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);height:auto;
  max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;
  filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74));transition:filter .18s}
+.vh.v1 img{width:calc(var(--cs)*1.24)}
 /* the global button:hover plate (dark gradient, border, shadow) must never paint behind a map piece */
 button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled)
  {background:none;border:0;box-shadow:none;color:inherit}
@@ -66,9 +68,11 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .vbuild.vdragging .vmap,.vbuild.vdragging .vh{cursor:move}
 .village.vbad .vmap,.village.vbad .vh{cursor:not-allowed}
 .vghost{position:absolute;width:calc(var(--cs)*2);height:calc(var(--cs)*2);pointer-events:none;z-index:60;border:2px solid;border-radius:6px}
+.vghost.v1{width:var(--cs);height:var(--cs)}
 .vghost.ok{border-color:#7fd4a0;background:rgba(80,200,130,.18)}
 .vghost.bad{border-color:#e0605c;background:rgba(200,60,60,.22)}
 .vghost img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);max-width:none;opacity:.78}
+.vghost.v1 img{width:calc(var(--cs)*1.24)}
 .vplan{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;height:auto;min-width:0}
 .vplan img{width:100%;height:44px;object-fit:contain}
 .vplan b{font-size:calc(12px*var(--ts,1));text-align:center}
@@ -94,6 +98,12 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
  border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8)}
 .village.vport.vbuild .vbr{display:none}
 /* ===== Pages in modals ===== */
+.vboard-panel{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));z-index:101;width:min(430px,92vw);max-height:calc(100% - 20px);overflow:auto;background:var(--corners),var(--panel-solid);border:1px solid var(--line-strong);border-radius:10px;padding:12px 14px;box-shadow:0 16px 44px rgba(0,0,0,.7)}
+.vboard-panel[hidden]{display:none}
+.vb-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vb-head h3{color:var(--gold2);margin:0;font-size:calc(17px*var(--ts,1))}
+.vb-x{padding:2px 8px;min-height:0;line-height:1.2}
+.vb-foot{margin-top:10px;align-items:center}
 .modal:has(.vmodal){max-width:min(980px,94vw)}
 .vm-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .vm-art{width:88px;height:64px;object-fit:contain}

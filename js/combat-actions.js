@@ -45,7 +45,7 @@ function showCombatItems(){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  modal(`<h2>Supplies</h2><p>For ${esc(u.name)} · Free, once per turn.</p><div class="combat-items">
   ${combatProvBtn(C,'bandage','Bandage','Stop bleeding and heal a little')}
   ${combatProvBtn(C,'antivenom','Antivenom','Cure blight and heal a little')}
-  ${combatProvBtn(C,'food','Food','Heal and steady nerves')}
+  ${combatProvBtn(C,'food','Ration','Heal and steady nerves')}
   ${combatProvBtn(C,'oil','Lantern oil','Restore '+TUNE.torch.oilGain+' light')}
   <button class="ghost" data-act="closeModal">Back to combat</button></div>`);
  const b=$('.combat-items button:not(:disabled)'); if(b)b.focus({preventScroll:true}); }
@@ -61,7 +61,7 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
  if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4),u);
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
- if(kind==='food'){const a=healUnit(u,RI(2,5),u);u.hero.stress=Math.max(0,u.hero.stress-4);
+ if(kind==='food'){const a=healUnit(u,RI(4,8),u);u.hero.stress=Math.max(0,u.hero.stress-6); // a whole ration on one hero
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);}
  if(kind==='oil'){EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
   floater(u.x,fy(u,64),`+${TUNE.torch.oilGain} light`,'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}

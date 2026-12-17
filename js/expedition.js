@@ -35,10 +35,10 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
  if(UI.party.length!==4)return;
- UI.prov=fitProv(UI.prov); // no Supplies shed = an empty pack; never more than each provision's max
- if(G.gold<provCost()){ if(typeof narratorModal==='function')narratorModal('The supplies cost more than the estate has in its purse. Trim the pack.','Back'); return; }
+ UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds
  G.last={party:[...UI.party],prov:{...UI.prov},mission:UI.mission};
- G.gold-=provCost(); audio(); startDrone();
+ for(const k in UI.prov)G.store[k]=Math.max(0,(G.store[k]||0)-(UI.prov[k]||0)); // the pack leaves the storehouse
+ audio(); startDrone();
  const isExt=mission.mode==='exterior';
  const sc=isExt?startCampChoice():0; // Endless Path: chosen start camp (0 = village edge)
  const map=isExt?genExteriorMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;

@@ -219,6 +219,7 @@ function vProp(c,x,y,s,kind){
 function vWinTable(){ return VWIN; }
 const VWIN={
  coach:{ar:1.892,w:''}, graveyard:{ar:1.774,w:''}, // no lit windows to speak of (listed so `npm run check` knows they were looked at)
+ board:{ar:1.062,w:''},
  abbey:{ar:1.204,w:'35.4,37.8,0.75 35.4,40.1,1.13 34.8,59.5,0.95 33.5,61,0.97 35.6,61.6,0.97'+
   ' 65.4,64,1.6 58,67.5,1.79 50.4,70.7,1.94 17.5,76.4,0.81 52.1,84.9,1.04'},
  guild:{ar:1.471,w:'41.3,49.1,1.99 19.2,62.8,2.85 25.2,65.1,1.93 33.7,66.7,3.86 81.9,68.5,2.44'+

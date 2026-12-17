@@ -38,7 +38,7 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
 2. **Žádný ekonomický posun proti `450g`:** Oba startovní domy jsou zdarma, rozpočet na první výbavu zůstává celý a první placený dům (`Graveyard 150g` nebo `Tavern 300g`) si hráč musí vydělat na cestě.
 3. **Hraniční stavy (povinná pravidla pro kód):**
    - **První spuštění (`newGame`):** Úvodní okno (`narratorModal`) a checklist v `Journal` navedou hráče: *„Vesnice leží v troskách. Otevři Build a postav zdarma Dostavník (`Stagecoach`) a Zásoby (`Supplies`), než vyrazíš na cestu.“*
-   - **Embark bez `Supplies`:** Balíček se **vynuluje** (`UI.prov` i převzatý `G.last.prov` = 0 všech položek), krok `4 · Supplies` místo mřížky ukáže *„Zásobovací bouda ještě nestojí — postav ji zdarma v Build módu“* s tlačítkem zpět do vesnice. **Vyrazit lze i tak, bez zásob** (`provCost() = 0`). Platí i pro `embarkAgain` ze shrnutí výpravy, který Embark obchází.
+   - **Embark s prázdným skladištěm:** Krok `4 · Pack` místo mřížky ukáže výzvu s tlačítkem do `Supplies`. **Vyrazit lze i tak, bez zásob.** Platí i pro `embarkAgain` (balí plný balík z toho, co skladiště má). Dřívější pravidlo „bez domu Supplies prázdný balík“ nahradilo skladiště (5.1).
    - **Bez `Stagecoach` nepřijíždějí rekruti:** `refreshCoach()` (týdenní obměna ve `finishExpedition` i doplnění v `gotoEmbark`) nechá `G.coach` prázdné, dokud Dostavník nestojí. Hráč může vyrazit se 4 startovními hrdiny; checklist upozorní, že Dostavník je potřeba postavit (`0g`).
    - **Pojistka proti zaseknutí:** Když se Dostavník postaví a `G.roster.length + G.coach.length < 4`, rekruti se vygenerují hned (`refreshCoach()`), jinak by hráč bez hrdinů nemohl posunout týden. Stejná podmínka jako v `gotoEmbark`, takže bourání a znovustavění nedává nekonečné rekruty.
    - **Zbourání (`Demolish`):** Protože `Stagecoach` i `Supplies` stojí `0g`, jejich zbourání a přestavba nikdy nic nestojí.
@@ -65,7 +65,7 @@ Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dost
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
 | **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `2◆+1♟`, `4◆+2♟`, `6◆+3♟` (+2 kapacita, +1 rekrut) |
-| **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Nákup zásob na Embarku + **2 rotující Trinkety za `300g`** + **směna `300g → ◆/♟`** | Žádné |
+| **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `300g`** + **směna `300g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `2◆`, `4◆`, `6◆` (+1 slot, −10g) |
 | **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `3◆`, `6◆`, `9◆` (max úroveň výbavy 3–5) |
@@ -76,7 +76,7 @@ Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dost
 ### Přesná mechanická pravidla jednotlivých budov
 
 1. **`Supplies` (`shop`) — Zásoby, Trinkety a směna dědictví:**
-   - **Zásoby:** Podmínka pro nákup proviantu v kroku `4 · Supplies` na Embarku (viz kap. 2).
+   - **Zásoby:** Nákup proviantu do skladiště `G.store` (viz 5.1); Embark jen balí ze skladiště. Bez domu se nedá nakupovat, uložené zásoby lze dál balit.
    - **Rotující Trinkety (`G.shopStock`):**
      - Na startu kampaně a po každém návratu (`finishExpedition`) se vylosují **2 trinkety, které hráč ještě nevlastní** (`!G.trinkets.includes(id)`; nasazené trinkety jsou v `G.trinkets` také).
      - Cena **`300g` pevně** (zhruba jako 2. úroveň zbraně; síla trinketu ≈ jedna úroveň zbraně či tréninku). Po koupi se trinket přidá do `G.trinkets` a zmizí z nabídky.
@@ -125,31 +125,29 @@ Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dost
 
 ## 5. Zásoby, trinkety a pozdní ekonomika
 
-### 5.1 Nový ceník a stropy na položku (`PROVISIONS` v `js/data.js`)
-Individuální stropy `max` na položku (bez sdílené váhy batohu):
+### 5.1 Skladiště, ceník a stropy (`PROVISIONS` v `js/data.js`, `TUNE.shop`) — změna 2026-12-17
+Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku se z něj jen **balí**. Nevyužité zásoby se po návratu vracejí do skladiště.
 
-| Položka | Základní cena | Původní cena | Limit (`max`) | Poznámka |
+| Položka | Cena | Balík (`max`) | Skladiště (`2 × max`) | Poznámka |
 |---|---:|---:|---:|---|
-| **Food** (`food`) | **8g** | 8g | **16** | Základní přežití zůstává dostupné |
-| **Lantern Oil** (`oil`) | **12g** | 12g | **10** | Základní světlo zůstává dostupné |
-| **Bandages** (`bandage`) | **15g** | 10g | **4** | Taktická léčba krvácení |
-| **Antivenom** (`antivenom`) | **15g** | 10g | **4** | Taktická léčba nákazy |
-| **Shovel** (`shovel`) | **20g** | 12g | **3** | Curio nástroj s vysokou návratností |
-| **Skeleton Key** (`key`) | **25g** | 15g | **3** | Curio nástroj s nejvyšší návratností |
-| **Signal Flare** (`flare`) | **160g** | 100g | **2** | Pojistka kořisti na Cestě |
+| **Rations** (`food`) | **32g** | **4** | 8 | 1 příděl = 1 jídlo (večeře v táboře, hlad v Panství, 1 hrdina v boji). Dříve 4 food za jídlo, `16` max. |
+| **Lantern Oil** (`oil`) | 12g | **8** (dř. 10) | 16 | 10 oleje = trvale Radiant; 8 drží Bright, světlo zůstává volbou |
+| **Bandages** (`bandage`) | 15g | 4 | 8 | |
+| **Antivenom** (`antivenom`) | 15g | 4 | 8 | |
+| **Skeleton Key** (`key`) | 25g | **2** (dř. 3) | 4 | klíčových kurií je méně (4 druhy) než lopatových (7) |
+| **Shovel** (`shovel`) | 20g | 3 | 6 | |
+| **Signal Flare** (`flare`) | 160g | **1** (dř. 2) | 2 | světlice výpravu ukončí, druhá se nedá použít; jen Cesta |
 
-- **Suggested load-out pro Cestu (`suggestedProv`)** se mění na `10 food, 6 oil, 2 bandage, 2 antivenom, 1 key, 2 shovel, 1 flare`:
-  - bez světlice **`277g`** (ze startovních `450g` zbyde `173g`),
-  - se světlicí **`437g`** (zbyde `13g`).
-- Doporučené balíčky pro Panství (`suggestedProv` interiér) se do nových limitů vejdou (max `16 food, 8 oil, 4 bandage, 4 antivenom, 2 key, 2 shovel`).
-- **Převzatý balíček z minulé výpravy** (`G.last.prov`) se v `gotoEmbark` ořízne na nové limity.
+- **Skladiště:** `G.store` (uložené), limit `storeCap(k) = max × TUNE.shop.storeMult (2)`. Nová kampaň začíná **prázdná** (450g beze změny). Staré savy dostanou prázdné skladiště; nesené `food` probíhající výpravy se převede na příděly (`ceil(food / 4)`).
+- **Nákup (stránka Supplies):** `+1`, `Fill` (do limitu skladiště, kolik zlato dovolí) a **„Restock for the road“** = doplnění na obvyklý balík `TUNE.shop.restock` `{food 3, oil 6, bandage 2, antivenom 2, shovel 2, key 1, flare 1}` v tomto pořadí, dokud stačí zlato (z prázdna `293g` bez světlice, `453g` se světlicí; na startu se světlice nevejde).
+- **Embark (krok `4 · Pack`):** balík se předvyplní **plný** (`max` každé položky, kolik skladiště má; světlice jen na Cestu). Tlačítka *Full pack* a *Suggested pack* (`suggestedProv`, Cesta `3 food, 6 oil, 2/2, 1 key, 2 shovel, 1 flare`). Žádná cena ani kontrola zlata. Prázdné skladiště: výzva s tlačítkem do Supplies, vyrazit lze i bez balíku. Odjezdem balík opouští skladiště.
+- **Návrat:** úspěch, ústup, Ride Home i světlice vrátí nevyužitý balík do skladiště (nad limit se neukládá) a shrnutí ukáže *„Returned to the storehouse: …“*. **Wipe balík ztratí** spolu s ostatní kořistí (`forfeitSpoils`); skladiště doma se nikdy nedotkne.
+- **Boj:** příděl v boji (Panství) léčí `4–8 HP` a `−6` stresu jednoho hrdiny (dříve `2–5` a `−4` za 1 food).
 
-### 5.2 Škálování cen zásob podle náročnosti startu (`provPrice`)
-- **The Ještěd Road:** `Math.round(basePrice * (1 + 0.10 * startCamp))`
-  - Camp `0` = `1.00×`, Camp `5` = `1.50×`, Camp `10` = `2.00×`.
-  - Škáluje se podle **`startCamp`** (odkud teď vyrážíš), nikoli podle `G.path.best`. Po wipe lze vždy levně vyrazit z okraje vesnice (`Camp 0`, `1.00×`).
-- **The Frozen Manor:** podle `tier` mise — Tier 1 (`short`, `gather`) = `1.00×`, Tier 2 (`medium`) = `1.25×`, Tier 3 (`long`, `boss`) = `1.50×`.
-- **UI:** V kroku `4 · Supplies` krátká poznámka při násobiteli `> 1` (např. *„Camp 5 freight: ×1.5 supply prices“*).
+### 5.2 Ceny podle nejdále dosaženého tábora (`provPrice`, `TUNE.supplyScale`)
+- `price = round(base × min(1.5, 1 + 0.05 × G.path.best))` — stejný princip jako Taverna a Opatství. Camp `0` = `1.00×`, Camp `6` = `1.30×`, Camp `10+` = strop `1.50×`.
+- Nahrazuje dřívější škálování podle startovního tábora (`1 + 0.10 × startCamp`) a tieru mise Panství; při nákupu ve vesnici ještě není cíl známý.
+- Pojistka po wipe: nižší sazba (5 % místo 10 %), strop a skladiště, o které wipe nepřijde. Stránka Supplies při násobiteli `> 1` ukáže *„Road freight from camp N: ×1.3 prices“*.
 
 ### 5.3 Vzácnější trinkety (`TUNE.expedition`)
 - `victoryTrinketChance`: `0.30` → **`0.12`**
@@ -186,7 +184,7 @@ Individuální stropy `max` na položku (bez sdílené váhy batohu):
    - `TUNE.relief.tavern`: `{base: 60, perCamp: 3, discount: 10, min: 30, heal: 25}`.
    - `TUNE.relief.abbey`: `{base: 220, perCamp: 11, discount: 30, min: 110, heal: 100}`.
    - `TUNE.relief.sanitarium`: `{affBase: 220, affPerLevel: 60, affDiscount: 25, affMin: 80, affStressCap: 60, quirkBase: 140, quirkPerLevel: 50, quirkDiscount: 20, quirkMin: 50}`.
-   - `TUNE.supplyScale`: `{perCamp: 0.10, tierMult: [1, 1.25, 1.5]}`.
+   - `TUNE.supplyScale`: `{perCamp: 0.10, tierMult: [1, 1.25, 1.5]}` (nahrazeno skladištěm, viz 5.1–5.2).
    - `TUNE.shop`: `{trinketPrice: 300, trinketSlots: 2, heirloomPrice: 300}`.
    - `TUNE.expedition.victoryTrinketChance`: `0.3 → 0.12`; `treasureTrinketChance`: `0.55 → 0.3`.
    - `TUNE.exterior.scale.lootPerCamp`: `0.175 → 0.13`.

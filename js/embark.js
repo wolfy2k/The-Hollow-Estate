@@ -10,22 +10,22 @@ function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false
 function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
  if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; markQuestsSeen(); window.scrollTo(0,0);
  if(lastPartyValid()){ UI.party=[...G.last.party];
-  UI.prov=fitProv({food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov});
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission))&&(G.last.mission!=='boss'||G.bossUnlocked))UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&questRevealed('boss'))UI.mission='boss';
- UI.prov=fitProv(UI.prov); ensureMission(); render(); }
-/** Is the Supplies shed standing (no shed = nothing to buy, the party marches with an empty pack)? */
-function hasSupplies(){ return !!villageHouses().shop; }
-/** A pack clipped to each provision's max; all zero while the Supplies shed is not standing. */
-function fitProv(p){ const out={},ok=hasSupplies();
- for(const k in PROVISIONS)out[k]=ok?clamp(Math.floor(+(p&&p[k])||0),0,PROVISIONS[k].max):0;
+ ensureMission(); UI.prov=fullPack(); render(); }
+/** Most of a provision the party may pack now: its pack limit, what the storehouse holds, no flare off the road. */
+function packCap(k){ const m=MISSIONS.find(x=>x.id===UI.mission);
+ return k==='flare'&&(!m||m.mode!=='exterior')?0:Math.min(PROVISIONS[k].max,(G.store&&G.store[k])||0); }
+/** A pack clipped to what may be packed now (packCap). */
+function fitProv(p){ const out={};
+ for(const k in PROVISIONS)out[k]=clamp(Math.floor(+(p&&p[k])||0),0,packCap(k));
  return /** @type {Record<string,number>} */(out); }
-/** Supply price multiplier: the road by the start camp, the manor by the mission tier (TUNE.supplyScale). */
-function provMult(){ const m=MISSIONS.find(x=>x.id===UI.mission),S=TUNE.supplyScale; if(!m)return 1;
- return m.mode==='exterior'?1+S.perCamp*startCampChoice():S.tierMult[clamp(m.tier-1,0,S.tierMult.length-1)]; }
-function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()); }
+/** The default pack: every provision up to its limit, from what the storehouse holds. */
+function fullPack(){ return fitProv(Object.fromEntries(Object.entries(PROVISIONS).map(([k,p])=>[k,p.max]))); }
+/** Embark → Supplies: back to the village with the Supplies page open (or a toast if it is not built). */
+function embarkToSupplies(){ ACTIONS.backToVillage(); villageTab('shop'); }
 /* ---- destinations: the Endless Path (always) plus every discovered location ---- */
 /** Destination of a mission: a location id, or 'road' for the Endless Path. */
 function destOf(m){ const l=missionLocation(m); return l?l.id:'road'; }
@@ -40,10 +40,8 @@ function selectDest(dest){
  if(curDest()===dest)return;
  const ms=destMissions(dest); if(!ms.length)return;
  const m=ms.find(x=>x.id==='boss'&&G.bossUnlocked&&!G.campaignWon)||ms.find(x=>x.id!=='boss')||ms[0];
- UI.mission=m.id; if(m.mode!=='exterior'&&UI.prov&&UI.prov.flare)UI.prov.flare=0;
+ UI.mission=m.id; if(UI.prov)UI.prov.flare=packCap('flare'); // the flare is a road item: packed on the road, left home elsewhere
 }
-/** Village Provisions shop: the embark screen, scrolled to step 4. */
-function embarkProv(){ gotoEmbark(); const el=$('#prov-step'); if(el)el.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'}); }
 function pickDest(dest){ selectDest(dest); SFX.click(); render(); }
 /** Village: open the embark screen with this destination already chosen. */
 function embarkTo(dest){ gotoEmbark(); selectDest(dest); render(); }
@@ -106,56 +104,57 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
   <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerAt(cur)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
- if(m.mode==='exterior')return {food:10,oil:6,bandage:2,antivenom:2,key:1,shovel:2,flare:1};
+ if(m.mode==='exterior')return {food:3,oil:6,bandage:2,antivenom:2,key:1,shovel:2,flare:1};
  const long=m.rooms>=11,med=m.rooms>=9;
- return {food:long?16:med?12:8,oil:long?8:med?6:4,bandage:long?4:3,antivenom:long?4:3,
+ return {food:long?4:med?3:2,oil:long?8:med?6:4,bandage:long?4:3,antivenom:long?4:3,
   key:med?2:1,shovel:med?2:1,flare:0}; }
-function applySuggestedProv(){ UI.prov=fitProv(suggestedProv(MISSIONS.find(x=>x.id===UI.mission)));
- const trimOrder=['flare','shovel','key','antivenom','bandage','oil','food'];
- while(provCost()>G.gold){ const k=trimOrder.find(k=>UI.prov[k]>0); if(!k)break; UI.prov[k]--; }
- SFX.click(); render(); }
+/** Pack the suggested amounts for this expedition (as far as the storehouse holds them). */
+function applySuggestedProv(){ UI.prov=fitProv(suggestedProv(MISSIONS.find(x=>x.id===UI.mission))); SFX.click(); render(); }
+function packFull(){ UI.prov=fullPack(); SFX.click(); render(); }
 function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior';
- if(ext){ // on the road oil and food only work at camps: warn in camp terms
-  const X=TUNE.exterior,g=TUNE.torch.oilGain,meals=Math.floor(UI.prov.food/4);
+ if(ext){ // on the road oil and rations only work at camps: warn in camp terms
+  const X=TUNE.exterior,g=TUNE.torch.oilGain,meals=UI.prov.food;
   // light a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
   const gap=(X.campGap[0]+X.campGap[1])/2;
   const net=Math.max(1,gap*(X.torchStep[0]+X.torchStep[1])/2-X.restTorchGain),camps=Math.floor(UI.prov.oil*g/net);
   if(UI.prov.oil<sug.oil)w.push(`${UI.prov.oil} oil keeps the lantern bright for ~${camps||'no'} camp${camps===1?'':'s'}; after that the camp fire only relights it to Dim`);
-  if(UI.prov.food<sug.food)w.push(`${meals||'no'} camp meal${meals===1?'':'s'} (4 food each)`); }
+  if(UI.prov.food<sug.food)w.push(`${meals||'no'} camp meal${meals===1?'':'s'} (1 ration each)`); }
  else{
   if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');
-  if(UI.prov.food<sug.food)w.push('light on food — hunger will find you'); }
+  if(UI.prov.food<sug.food)w.push('light on rations — hunger will find you'); }
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Camps to return safely');
  return w; }
-function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISIONS[k]?provPrice(k)*(v||0):0),0); }
-/** Embark step 4: the provision grid, or (no Supplies shed yet) a note that the party marches without a pack. */
-function provStepHTML(m,extMode){
- if(!hasSupplies())return `<div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Supplies</h3></div>
-  <div class="panel"><p>The Supplies shed is not raised yet — build it for free in Build mode. You may still march, without provisions.</p>
-  <div class="row" style="margin-top:10px">${uiBtn({label:'Back to Village',act:'backToVillage'})}</div></div>`;
- const mult=provMult(),warn=provWarnings(m),sc=startCampChoice();
- const freight=mult>1?`<span class="small" style="color:#7fd4c9">${extMode?`Camp ${sc}`:`Tier ${m.tier}`} freight: ×${+mult.toFixed(2)} supply prices</span>`:'';
- return `<div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Supplies</h3>
-   <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
-   ${freight}${warn.length?`<span class="small" style="color:#ffd76a">⚠ ${warn.join(' · ')}</span>`:''}</div>
-  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max,extOnly=k==='flare'&&!extMode;
-   return `<div class="panel prov${k==='flare'?' prov-flare':''}${extOnly?' prov-na':''}">
+/** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
+function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
+ const short=keys.filter(k=>!(k==='flare'&&!extMode)&&(G.store[k]||0)<PROVISIONS[k].max).map(k=>PROVISIONS[k].n);
+ const warn=empty?[]:provWarnings(m),toShop=uiBtn({label:'Go to Supplies',act:'embarkToSupplies',tone:empty?'':'quiet'});
+ const head=`<div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Pack</h3>
+  ${empty?'':`<button class="ghost" data-act="packFull">Full pack</button>
+  <button class="ghost" data-act="applySuggestedProv" title="A sensible pack for this expedition's length">Suggested pack</button>`}
+  ${warn.length?`<span class="small" style="color:#ffd76a">⚠ ${warn.join(' · ')}</span>`:''}</div>`;
+ if(empty)return head+`<div class="panel"><p>The storehouse is empty. Provisions are bought at the Supplies house;
+  you may still march without a pack.</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
+ return head+`<div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{
+   const cnt=UI.prov[k]||0,cap=packCap(k),have=G.store[k]||0,extOnly=k==='flare'&&!extMode;
+   return `<div class="panel prov${k==='flare'?' prov-flare':''}${extOnly||!have?' prov-na':''}">
    <svg viewBox="0 0 24 24"><path d="${p.p}"/></svg>
    <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
-   <p class="small">${extOnly?'<span style="color:#7fd4c9">The Ještěd Road only</span>':`${provPrice(k)} gold each · max ${cap}`}</p>
+   <p class="small">${extOnly?'<span style="color:#7fd4c9">The Ještěd Road only</span>':`${have} in store · pack up to ${p.max}`}</p>
    <div class="row prov-ctl">
     <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1"
-     aria-label="Remove ${p.n}" ${cnt<=0||extOnly?'disabled':''}>−</button><span class="cnt">${cnt}</span>
+     aria-label="Leave one ${p.n} at home" ${cnt<=0?'disabled':''}>−</button><span class="cnt">${cnt}</span>
     <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1"
-     aria-label="Add ${p.n}" ${cnt>=cap||extOnly?'disabled':''}>+</button></div></div>`;}).join('')}</div>`; }
+     aria-label="Pack one more ${p.n}" ${cnt>=cap?'disabled':''}>+</button></div></div>`;}).join('')}</div>
+  ${short.length?`<div class="row" style="margin-top:8px"><span class="small">Not a full pack in the storehouse:
+   ${short.join(', ')}.</span>${toShop}</div>`:''}`; }
 /* Count how many of a hero's equipped skills can be used from 1-based rank r (1..4). */
 function rankFit(h,rank){ const sks=heroSkills(h);
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
  return {usable,total,tone:usable>=Math.min(3,total)?'good':usable>=2?'warn':'bad'}; }
 function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!UI.party.includes(h.id));
- const cost=provCost(),short=G.gold<cost;
+ const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=UI.party.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
  const extMode=m.mode==='exterior';
  $('#app').innerHTML=`<div class="screen">${topbar()}<div class="content">
@@ -185,15 +184,15 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
    style="margin-top:8px">Resting (unavailable): ${G.roster.filter(h=>h.resting).map(h=>esc(h.name)).join(', ')}</p>`:''}
   ${provStepHTML(m,extMode)}
   <div class="panel embark-bar">
-   ${strained.length||short?`<div class="eb-warn">
-    ${strained.length?`<p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — they will reach their breaking point early. The tavern and abbey exist for a reason.</p>`:''}
-    ${short?'<p class="red">⚠ Not enough gold for these supplies. The manor accepts no credit.</p>':''}</div>`:''}
+   ${strained.length?`<div class="eb-warn">
+    <p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — they will reach their breaking point early. The tavern and abbey exist for a reason.</p>
+    </div>`:''}
    <div class="row eb-main">
-   <span class="eb-sum"><span class="eb-long">Supplies: <b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party: <b style="color:#fff">${UI.party.length}/4</b> · <b style="color:#fff">${m.n}</b></span>
-   <span class="eb-short"><b class="gold">${cost}g</b> · <span class="${short?'red':''}">${G.gold}g → ${G.gold-cost}g</span> · Party <b style="color:#fff">${UI.party.length}/4</b></span></span>
+   <span class="eb-sum"><span class="eb-long">Pack: <b class="gold">${packed} item${packed===1?'':'s'}</b> · Party: <b style="color:#fff">${UI.party.length}/4</b> · <b style="color:#fff">${m.n}</b></span>
+   <span class="eb-short">Pack <b class="gold">${packed}</b> · Party <b style="color:#fff">${UI.party.length}/4</b></span></span>
    <span class="spacer"></span>
    <div class="act"><button class="primary big"
-    ${UI.party.length!==4||short?'disabled':''} data-act="startExpedition">${extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter the Manor'}</button>
+    ${UI.party.length!==4?'disabled':''} data-act="startExpedition">${extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter the Manor'}</button>
    ${needText(UI.party.length!==4?`Choose ${4-UI.party.length} more hero${4-UI.party.length===1?'':'es'}`:'')}</div></div>
   </div>
  </div></div>`; }
@@ -203,9 +202,9 @@ function toggleParty(id){ const i=UI.party.indexOf(id);
  SFX.click(); render(); }
 function moveParty(i,dir){ const j=i+dir; if(j<0||j>=UI.party.length)return;
  [UI.party[i],UI.party[j]]=[UI.party[j],UI.party[i]]; SFX.click(); render(); }
-function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
- if(!PROVISIONS[k]||!hasSupplies()||(k==='flare'&&(!m||m.mode!=='exterior')))return;
- const cap=PROVISIONS[k].max; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
+function adjProv(k,d){
+ if(!PROVISIONS[k])return;
+ UI.prov[k]=clamp((UI.prov[k]||0)+d,0,packCap(k)); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, embarkAgain, embarkProv, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart,
- toggleParty});
+registerFns({adjProv, applySuggestedProv, embarkAgain, embarkTo, embarkToSupplies, gotoEmbark, moveParty, packFull, pickDest,
+ pickStart, stepStart, toggleParty});

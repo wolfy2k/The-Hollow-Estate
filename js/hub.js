@@ -40,10 +40,10 @@ function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); newGame(); }); return; }
  G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
-  narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
-   +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free) before you take the road. '
-   +'Then provision your party and walk the Ještěd Road. Reach a camp to rest and return safely. '
-   +'Somewhere beyond the snow, the way to your inheritance waits to be discovered.','To the Village'); } }
+   narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
+    +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free), then tap any building to use it. '
+    +'Stock the storehouse at Supplies, pack at the Road Gate and walk the Ještěd Road to reach a camp and return safely. '
+    +'Later, a Notice Board can be raised for advice and manor notices.','To the Village'); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
@@ -56,14 +56,15 @@ function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The 
  :!locationDiscovered('manor')?'The Ještěd road is the only way out of the village. See how far it carries you.'
  :G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.'
  :'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'; }
-function resetCampaign(){ confirmModal('Abandon this campaign entirely? Heroes, graves and gold will be forgotten.',()=>{
-  localStorage.removeItem(SAVE_KEY); G=null; EXP=null; UI.screen='title'; render(); }); }
+function exitToTitle(){ SFX.click(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
 function hubBuild(){ closeModal(); SFX.click(); UI.vBuild=true; UI.vSel=null; UI.vPlace=null; UI.vTray=true; render(); }
 /* "Before you march": jump buttons built from data the hub already keeps. */
 function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting),hs=villageHouses();
  if(!hs.coach)rows.push({t:'The <b>Stagecoach</b> lies in ruins — raise it (free) so recruits can arrive.',b:'Build',a:'hubBuild'});
  if(!hs.shop)rows.push({t:'The <b>Supplies</b> shed is not raised — build it (free) to buy provisions.',b:'Build',a:'hubBuild'});
+ else if(['food','oil'].some(k=>(G.store[k]||0)<TUNE.shop.restock[k]))rows.push({t:'The storehouse is low on rations or oil.',
+  b:'Supplies',a:'hubTab',a1:'shop'});
  const st=[...ready].sort((a,b)=>b.stress-a.stress)[0],to=st&&st.stress>=60&&hs.abbey?'abbey':hs.tavern?'tavern':hs.abbey?'abbey':'';
  const near=st&&st.stress>=70?' <span class="red">— near breaking</span>':'';
  if(st&&st.stress>=15&&to)rows.push({t:`<b>${esc(st.name.split(' ')[0])}</b> carries ${Math.round(st.stress)} stress${near}.`,
@@ -88,4 +89,4 @@ function noticeBoardHTML(){
    <span class="small">${m.d} · <span class="gold">${m.reward}g</span></span></div>`).join('')}
   ${more?'<p class="small nb-more" style="margin-top:8px;text-align:center">More notices will be pinned as the winter drags on.</p>':''}</div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({continueGame, hubBuild, hubTab, newGame, resetCampaign});
+registerFns({continueGame, exitToTitle, hubBuild, hubTab, newGame});

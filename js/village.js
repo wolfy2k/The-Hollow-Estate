@@ -35,7 +35,7 @@ const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:50,shop:40};
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id);
  const sm=VSMOKE[id]?`<i class="vsmoke" style="left:${VSMOKE[id]}%"></i><i class="vsmoke vs2" style="left:${VSMOKE[id]}%"></i>`:'';
  const fg=id==='smith'?'<i class="vforge"></i>':'';
- return `<button class="vh${UI.vSel===id?' sel':''}" data-act="villageHouse" data-a1="${id}" data-house="${id}"
+ return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}" data-act="villageHouse" data-a1="${id}" data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]}" aria-label="${b.n}${sub?', '+sub:''}">
   <img src="assets/${b.img}.webp" alt="" draggable="false">${villageWindowsHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}
   <span class="vl">${b.n}${sub?`<small>${sub}</small>`:''}</span></button>`; }
@@ -53,12 +53,11 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
   aria-label="${disc?esc(l.n)+', embark':'Rumour of a place beyond the road'}">
   ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,1)}`:villageRumourArt()}
   <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${disc?n+' quest'+(n===1?'':'s'):'rumour'}</small></span></button>`; }
-function villageHudHTML(){ const up=unseenQuests().length;
+function villageHudHTML(){
  const pop=UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:'';
  const tools=UI.vBuild?`<span class="vtools" id="vbar">${villageBarHTML()}</span>`:'';
  return `<div class="vhud">
   ${villageBtn({cls:'vtl',act:'villageRoster',label:`Roster <span class="vsub">${G.roster.length}/${rosterCap()}</span>`})}
-  ${villageBtn({cls:'vtr',act:'villageJournal',label:`Journal${up?` <span class="tab-badge">${up}</span>`:''}`})}
   <div class="vbl vdock">${pop}<div class="vrow">
    ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?'Done':'Build'})}${tools}
   </div></div>
@@ -89,7 +88,8 @@ function renderVillage(){
   ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}`;
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
+  <div class="vboard-panel panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
@@ -98,14 +98,14 @@ function renderVillage(){
   vil.classList.toggle('vend',end); };
  m.addEventListener('scroll',edge,{passive:true}); edge();
  m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return; e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false});
- villageRefreshModal(); villageFirstHint(); villageWalkers(geo); villageSounds(); }
+ villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageFirstHint(); villageWalkers(geo); villageSounds(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
  toast('Tap a house to open it. Drag the map to travel along the road.'); }
 /** A re-render rebuilds the map, so an open village page (house, roster, journal) is redrawn to match the new state. */
 function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; const k=m.dataset.vh;
- if(k==='journal')villageJournal(true); else if(k==='roster')villageRoster(true);
+ if(k==='roster')villageRoster(true);
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
 function villageNotBuilt(id){ const b=vBuildOf(id),c=b?villageCost(id):0;
  toast(`The ${b?b.n:'house'} is not built. Open Build and raise it${c?` (${c}g)`:' (free)'}.`); }
@@ -114,7 +114,9 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  const named=place&&(VBUILD.find(b=>b.n===place)||UPGRADES.find(u=>u.n===place));
  const id=vBuildOf(t)?t:t==='relief'||t==='upgrades'?(named?named.id:t==='relief'?'tavern':'smith'):null;
  if(!id){ closeModal(); return; }
- if(!villageHouses()[id])return villageNotBuilt(id); UI.place=place||vBuildOf(id).n; villageModal(id); }
+ if(!villageHouses()[id])return villageNotBuilt(id); UI.place=place||vBuildOf(id).n;
+ if(id==='board'){ UI.vBoardOpen=true; villageBoardRender(); return; }
+ villageModal(id); }
 function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null,up=u?upgradeCard(u):'';
  const pages={coach:()=>hubCoach()+up,tavern:()=>hubTavern()+up,abbey:()=>hubAbbey()+up,sanitarium:()=>hubSanitarium()+up,
   smith:()=>up+hubSmithy(['weapon','armor']),guild:()=>up+hubSmithy(['skill']),graveyard:hubGraveyard,shop:hubShop};
@@ -123,21 +125,29 @@ function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
   <img class="vm-art" src="assets/${b.img}.webp" alt=""><h2>${b.n}</h2></div>${villagePage(id)}</div>`); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
+ if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
 function villageRoster(again){ if(!again)SFX.click(); modal(`<div class="vmodal" data-vh="roster"><h2>Roster</h2>${hubRoster()}</div>`); }
-function villageJournal(again){ if(!again)SFX.click();
- const won=G.campaignWon?`<div class="panel" style="margin:10px 0;text-align:center">
+/** Floating Notice Board panel (styled like the road's Map/Lantern window). */
+function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
+ if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
+ el.hidden=false;
+ el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3>
+  <button class="ghost vb-x" aria-label="Close" data-act="villageToggleBoard">✕</button></div>
+  <p class="narrator" style="margin:6px 0">“${hubNarratorLine()}”</p>${noticeBoardHTML()}${marchChecklist()}
+  <div class="row vb-foot"><span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b> · Week ${G.week}</span>
+   <span class="spacer"></span><button class="ghost" data-act="villageToggleBoard">Close</button></div>`; }
+function villageToggleBoard(){ SFX.click(); UI.vBoardOpen=!UI.vBoardOpen; villageBoardRender(); }
+function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
+ G.seenVictory=true; save();
+ modal(`<div class="vmodal" data-vh="victory"><div class="panel" style="margin:4px 0;text-align:center">
   <img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, quiet at last">
-  <h3 style="color:var(--gold2)">The Steward Is Dismissed</h3><p class="narrator" style="margin:8px 0">“The village, for the first time
+  <h2 style="color:var(--gold2);margin-top:8px">The Steward Is Dismissed</h2>
+  <p class="narrator" style="margin:8px 0">“The village, for the first time
   in thirty winters, sleeps with both eyes shut.”</p>${campaignRecapHTML()}
-  <div class="row" style="justify-content:center;margin-top:12px">
-   <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button></div></div>`:'';
- modal(`<div class="vmodal" data-vh="journal"><h2>Journal</h2>
-  <p class="narrator" style="margin:8px 0">“${hubNarratorLine()}”</p>${won}${noticeBoardHTML()}${marchChecklist()}
-  <div class="row" style="margin-top:14px">
-   <span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b> · Week ${G.week}</span>
-   <span class="spacer"></span>
-   <button class="quiet" data-act="resetCampaign">Abandon Campaign</button></div></div>`); }
+  <div class="row" style="justify-content:center;gap:10px;margin-top:12px">
+   <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
+   <button class="ghost" data-act="closeModal">Continue in Village</button></div></div></div>`); }
 function villageCamp(k){ if(_vSwallow)return; if(k>pathBest()){ toast(`Camp ${k} is not reached yet. Walk the road to find it.`); return; }
  embarkTo('road'); UI.startCamp=k; render(); }
 function villageLoc(id){ if(!_vSwallow)embarkTo(id); }
@@ -160,4 +170,6 @@ document.addEventListener('pointerup',()=>{ if(_vPan){ _vPan.m.classList.remove(
 document.addEventListener('click',e=>{ if(_vSwallow){ _vSwallow=false; e.stopPropagation(); e.preventDefault(); } },true);
 window.addEventListener('resize',()=>{ if(UI.screen!=='hub'||!$('#vmap'))return; cancelAnimationFrame(_vRz);
  _vRz=requestAnimationFrame(renderVillage); });
-registerFns({villageHouse,villageCamp,villageLoc,villageRumour,villageRoster,villageJournal,villageJump});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&UI.screen==='hub'&&!UI.vBuild&&!$('#modal-root').innerHTML&&UI.vBoardOpen){
+ e.preventDefault(); UI.vBoardOpen=false; villageBoardRender(); } });
+registerFns({villageHouse,villageCamp,villageLoc,villageRumour,villageRoster,villageToggleBoard,villageJump});

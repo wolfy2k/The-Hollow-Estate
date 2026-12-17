@@ -63,6 +63,7 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={};
  <span class="small">Roster ${G.roster.length}/${rosterCap()}</span></div></div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:'How to play',title:'How to play',label:'How to play'})}
  ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:'Settings',title:'Settings',label:'Settings'})}
+ ${uiBtn({size:'bar',act:'exitToTitle',aria:'Exit to title',title:'Exit to title',label:'Exit'})}
  ${fsBtn('btn btn-bar',false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}

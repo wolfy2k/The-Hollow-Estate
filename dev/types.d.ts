@@ -136,9 +136,11 @@ interface Game {
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
       owned = buildings paid for once (the charter is kept on demolish, so raising it again is free). */
   village?: { houses: Record<string, number[]>; grid?: number; owned?: string[] };
+  /** Supplies storehouse: provisions bought and waiting at home, by PROVISIONS key (each up to storeCap). */
+  store: Record<string, number>;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
   shopStock?: string[];
-  settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
+  settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean;
 }
 
 /** Screen / menu state (not saved). */
@@ -148,5 +150,5 @@ interface UIState {
   /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
   startCamp?: number;
   /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top], optional test box [w, h]. */
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null;
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean;
 }

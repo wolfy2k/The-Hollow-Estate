@@ -51,7 +51,7 @@ Toggled by the corner button (label becomes "Done"). Outside it, clicking empty 
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned`, so raising it again is free.
 - Esc cancels placing, then deselects, then leaves Build mode.
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
-  (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; without Supplies the party marches with an empty pack.
+  (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
 
 ## Terrain and decoration
 
@@ -111,7 +111,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Tavern, Abbey | Rest & Treatment (`hubRelief`) + their upgrade |
 | Sanitarium | Rest & Treatment (affliction cure) |
 | Blacksmith, Guild Hall | their upgrade card (`upgradeCard`) |
-| Supplies | button to the provisions step of embark |
+| Supplies | storehouse (buy provisions, Restock for the road), trinkets, heirloom broker (`hubShop`) |
 | Graveyard | the fallen (`hubGraveyard`) |
 
 `hubTab(t, place)` calls (old tab names, for instance from the Journal checklist or Recruit) are routed to the owning house by `villageTab`; if that house is

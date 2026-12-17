@@ -11,7 +11,7 @@ function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock())return; EXP
  floater(la.x,la.y-10,`+${TUNE.torch.oilGain} light`,'#ffd278',26);
  narrate('Oil feeds the lantern. Shadows retreat to a respectful distance.',3000);
  save(); updateHUD(); }
-function eatFood(){ if(EXP.prov.food<4||scene().busy||campOnlyBlock())return; EXP.prov.food-=4;
+function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EXP.prov.food--;
  partyHeroes().forEach((h,i)=>{ const before=h.hp; h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
   const pp=partyPos(i),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
   motes(pp.x,pp.y-L.sprite*pp.scale*.45,10,'150,255,170');
@@ -128,7 +128,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   narrate(`A frost-rimed snare snaps shut on ${h.name}. The corridor approves of itself.`,3600);
   expLog(`Trap: ${esc(h.name)} takes ${dmg}.`);
  } else if(roll<TUNE.expedition.hungerMax){ // hunger
-  if(EXP.prov.food>=4){ EXP.prov.food-=4;
+  if(EXP.prov.food>=1){ EXP.prov.food--;
    narrate('Hunger. The party eats in silence, listening to the house listen back.',3400);
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
   } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});

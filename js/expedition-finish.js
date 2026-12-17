@@ -14,6 +14,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  const s=scene(); s.ended=true; s.busy=false; hint('');
  const m=mission(),survivors=partyHeroes(),ext=isExterior();
  const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or manor) leaves every carried spoil behind
+ const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
  const {reward,posted}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
@@ -54,6 +55,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
    ${wasBoss?campaignRecapHTML():''}
    <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${lootCrests} crests · ♟ +${lootBusts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
    <p class="small" style="margin-top:4px">${metaLine}</p>
+   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>
    ${posted.length?`<p class="gold quest-posted" style="margin-top:8px">New quest posted: ${posted.join(", ")}</p>`:""}
    ${newTrinkets.length?`<p style="margin-top:6px">✦ Trinket: ${newTrinkets.join(', ')}</p>`:''}
@@ -74,13 +76,19 @@ function summaryGoldSub(ext,reward,retreated,lostLine){
     +`${retreated?` · ${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% gold dropped in snow`:''})`)
    :lostLine?`(${lostLine})`:`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
 }
-/** A wipe (on the road or in the manor): carried gold, crests, busts and named finds are all lost. Returns the summary note. */
+/** A wipe (on the road or in the manor): carried gold, crests, busts, named finds and the pack are all lost. Returns the summary note. */
 function forfeitSpoils(){
  const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(EXP.crests+' crests'); if(EXP.busts)p.push(EXP.busts+' busts');
  if(EXP.loot.length)p.push(EXP.loot.length+' find'+(EXP.loot.length===1?'':'s'));
- EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[];
+ if(Object.values(EXP.prov).some(v=>v>0))p.push('the pack');
+ EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[]; for(const k in EXP.prov)EXP.prov[k]=0;
  return p.length?'lost with the party: '+p.join(', '):'nothing was carried';
 }
+/** The unused pack goes back to the storehouse (never above its limit). Returns the summary note ('' = nothing came back). */
+function returnPack(){ const p=[];
+ for(const k in PROVISIONS){ const n=Math.max(0,Math.floor(+EXP.prov[k]||0)); if(!n)continue;
+  G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+n); EXP.prov[k]=0; p.push(n+' '+PROVISIONS[k].n); }
+ return p.length?'Returned to the storehouse: '+p.join(', '):''; }
 /* Apply victory rewards, exterior depth bonuses and quest progression. */
 function finishRewards(m,ext,success){
  let reward=0,bonusCrests=0,bonusBusts=0,posted=[];

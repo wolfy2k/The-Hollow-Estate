@@ -29,10 +29,10 @@
         || 'embark lists ' + ids + ' / ' + G.quests.revealed;
     });
     await step('quests: discovery posts exactly 2; the board marks them NEW until embark is viewed', async () => {
-      await toHub({ manor: 1 }); villageJournal(true); const h = () => $('#modal-root').innerHTML;
+      await toHub({ manor: 1 }); if (!UI.vBoardOpen) villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
       if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
       if ((h().match(/nb-new/g) || []).length < 2 || !/More notices will be pinned/.test(h())) return 'board lacks NEW markers / teaser';
-      gotoEmbark(); await sleep(40); UI.screen = 'hub'; render(); villageJournal(true); if (/class="nb-new"/.test(h())) return 'NEW not cleared after viewing embark';
+      gotoEmbark(); await sleep(40); UI.screen = 'hub'; UI.vBoardOpen = true; render(); if (/class="nb-new"/.test(h())) return 'NEW not cleared after viewing embark';
       return unseenQuests().length === 0 || 'unseen left';
     });
     await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 manor missions', async () => {
@@ -118,17 +118,43 @@
       await toHub({ empty: 1 }); refreshCoach(); if (G.coach.length) return 'recruits without a Stagecoach';
       G.roster.length = 2; villageRaise('coach', 0, 0); return G.coach.length > 0 || 'no recruits after raising it';
     });
-    await step('economy: embark without Supplies marches with an empty pack', async () => {
-      await toHub({ empty: 1 }); G.last = { party: G.roster.map(h => h.id), prov: { food: 9 }, mission: 'exterior' };
+    await step('economy: an empty storehouse marches with an empty pack', async () => {
+      await toHub({ empty: 1 }); G.last = { party: G.roster.map(h => h.id), prov: { food: 3 }, mission: 'exterior' };
       gotoEmbark(); await sleep(40);
-      if (Object.values(UI.prov).some(v => v) || provCost() !== 0) return 'pack not empty';
+      if (Object.values(UI.prov).some(v => v)) return 'pack not empty';
+      if (!$('#prov-step + .panel [data-act="embarkToSupplies"]')) return 'no way to Supplies';
       startExpedition(); await sleep(60); return (UI.screen === 'expedition' && !!EXP) || 'could not march';
     });
-    await step('economy: supplies prices scale with the start camp; caps hold', async () => {
-      await toHub({}); G.path.best = 5; gotoEmbark(); UI.mission = 'exterior'; UI.startCamp = 5;
-      if (provPrice('food') !== 12 || provPrice('flare') !== 240) return 'camp 5 prices ' + provPrice('food');
-      UI.startCamp = 0; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
-      return (provPrice('food') === 8 && UI.prov.bandage === PROVISIONS.bandage.max) || 'cap/price ' + UI.prov.bandage;
+    await step('economy: storehouse prices follow the furthest camp (capped); store and pack limits hold', async () => {
+      await toHub({}); G.path.best = 5;
+      if (provPrice('food') !== 40 || provPrice('flare') !== 200) return 'camp 5 prices ' + provPrice('food');
+      G.path.best = 30; if (provPrice('food') !== 48) return 'cap ' + provPrice('food');
+      G.path.best = 0; G.gold = 5000; G.store = normalizeStore({}); buyProv('bandage', 'fill'); buyProv('bandage', 1);
+      if (G.store.bandage !== storeCap('bandage') || G.gold !== 5000 - 15 * storeCap('bandage')) return 'store ' + G.store.bandage;
+      gotoEmbark(); UI.mission = 'exterior'; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
+      return (UI.prov.bandage === PROVISIONS.bandage.max && UI.prov.food === 0) || 'pack ' + UI.prov.bandage + '/' + UI.prov.food;
+    });
+    await step('economy: restock buys the road pack; leftovers come home; a wipe loses the pack', async () => {
+      await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); restockProv();
+      const R = TUNE.shop.restock;
+      if (Object.keys(R).some(k => k !== 'flare' && G.store[k] !== R[k])) return 'restock ' + JSON.stringify(G.store);
+      gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); const packed = UI.prov.oil; startExpedition();
+      if (G.store.oil !== R.oil - packed) return 'pack did not leave the store';
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      EXP.prov.oil = 2; finishExpedition(false, true); await sleep(120);
+      if (G.store.oil !== R.oil - packed + 2) return 'leftovers not returned: ' + G.store.oil;
+      if (!/Returned to the storehouse/.test($('#summary').innerHTML)) return 'no summary line';
+      const before = G.store.oil; gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      finishExpedition(false, false); await sleep(120);
+      return (G.store.oil === before - 2 && /the pack/.test($('#summary').innerHTML)) || 'wipe kept the pack: ' + G.store.oil;
+    });
+    await step('economy: old saves get an empty storehouse and carried food becomes rations', async () => {
+      await toHub({}); gotoEmbark(); UI.mission = 'exterior'; startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide(); save();
+      const old = JSON.parse(localStorage.getItem(SAVE_KEY)); delete old.store; old.expedition.prov.food = 10;
+      const g = normalizeSave(old);
+      return (g && g.store.food === 0 && g.expedition && g.expedition.prov.food === 3) || 'migration ' + JSON.stringify(g && g.store);
     });
     await step('economy: Tavern keeps the hero ready, once a week; Abbey rests', async () => {
       await toHub({}); const h = G.roster[0]; h.stress = 80; relief(h.id, 'tavern'); relief(h.id, 'tavern');

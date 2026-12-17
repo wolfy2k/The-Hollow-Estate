@@ -36,9 +36,15 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
  // an empty village: only the Road Gate stands; Stagecoach and Supplies are free to raise in Build mode
  return {v:1,gold:450,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:[],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
-  stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),
+  stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),store:{},
   coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},
   locations:defaultLocations(),quests:defaultQuests()}; }
+/** Storehouse limit of a provision: TUNE.shop.storeMult × its pack limit. */
+function storeCap(k){ return PROVISIONS[k].max*TUNE.shop.storeMult; }
+/** A clean storehouse: every provision a whole number between 0 and its storehouse limit. */
+function normalizeStore(s){ const out={};
+ for(const k in PROVISIONS)out[k]=clamp(Math.floor(+(s&&s[k])||0),0,storeCap(k));
+ return /** @type {Record<string,number>} */(out); }
 /** Supplies: TUNE.shop.trinketSlots random trinkets not owned yet (worn ones are in G.trinkets too). */
 function rollShopStock(owned){ const pool=TRINKETS.map(t=>t.id).filter(id=>!owned.includes(id)),out=[];
  while(out.length<TUNE.shop.trinketSlots&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);
@@ -56,6 +62,8 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.upgrades=Object.assign({smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},g.upgrades||{});
  g.reliefUsed=Object.assign({tavern:0,abbey:0,sanitarium:0},g.reliefUsed||{});
  g.shopStock=Array.isArray(g.shopStock)?g.shopStock.filter(id=>TRINKETS.some(t=>t.id===id)):[];
+ const preStore=!g.store||typeof g.store!=='object'; // saved before the storehouse: carried food was counted 4 to a meal
+ g.store=normalizeStore(g.store);
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0))};
  g.locations=defaultLocations(g.locations);
@@ -80,6 +88,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
    else{
     ex.torch=clamp(+ex.torch||0,0,100); ex.loot=Array.isArray(ex.loot)?ex.loot:[];
     ex.prov=Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},ex.prov);
+    if(preStore)ex.prov.food=Math.ceil((+ex.prov.food||0)/4); // old food units → rations
     if(ex.mode==='exterior'){
      ex.depth=Math.max(0,+ex.depth||rooms[ex.room].depth||0);
      ex.maxDepth=Math.max(ex.depth,+ex.maxDepth||0);

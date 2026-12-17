@@ -52,13 +52,15 @@ function vLaneTo(starts,net,free,occ){
  *  branches: per house, only its own new stretch (+1 cell into the trunk) for drawing; root = it reaches the gate itself. */
 function villagePaths(houses,portrait){
  const occ=new Set(),free=(x,y)=>x>=0&&y>=0&&x<VGRID&&y<VGRID&&!occ.has(x+','+y);
- for(const id in houses)for(let i=0;i<4;i++)occ.add((houses[id][0]+i%2)+','+(houses[id][1]+(i>>1)));
+ for(const id in houses){ const [sw,sh]=vSize(id);
+  for(let dy=0;dy<sh;dy++)for(let dx=0;dx<sw;dx++)occ.add((houses[id][0]+dx)+','+(houses[id][1]+dy)); }
  const src=vPathSrc(free,portrait),net=new Map(src.map(p=>[p+'',null])),cells=new Set(net.keys());
  const doors=[],chains=[],branches=[],aprons=[];
  if(!src.length)return {occ,cells,doors,src,chains,branches,aprons};
- const g=src[0],gd=id=>Math.hypot(houses[id][0]+.5-g[0],houses[id][1]+.5-g[1]);
- for(const id of Object.keys(houses).sort((a,b)=>gd(a)-gd(b)||(a<b?-1:1))){ const [x,y]=houses[id],fx=VDOOR_X[id]??.5;
-  const starts=[[x,y+2,fx<=.5?0:.24],[x+1,y+2,fx>=.5?0:.24],[x-1,y+1,2.5],[x+2,y+1,2.5],[x-1,y,3],[x+2,y,3],[x,y-1,6],[x+1,y-1,6]]
+ const g=src[0],gd=id=>Math.hypot(houses[id][0]+vSize(id)[0]/2-g[0],houses[id][1]+vSize(id)[1]/2-g[1]);
+ for(const id of Object.keys(houses).sort((a,b)=>gd(a)-gd(b)||(a<b?-1:1))){ const [x,y]=houses[id],fx=VDOOR_X[id]??.5,[sw]=vSize(id);
+  const starts=(sw===1?[[x,y+1,0],[x-1,y,2.5],[x+1,y,2.5],[x,y-1,6]]
+   :[[x,y+2,fx<=.5?0:.24],[x+1,y+2,fx>=.5?0:.24],[x-1,y+1,2.5],[x+2,y+1,2.5],[x-1,y,3],[x+2,y,3],[x,y-1,6],[x+1,y-1,6]])
    .filter(([a,b])=>free(a,b)).map(([a,b,c])=>({x:a,y:b,c,k:a+','+b}));
   const path=starts.length?vLaneTo(starts,net,free,occ):null; if(!path)continue;
   for(let i=0;i<path.length-1;i++){ net.set(path[i],path[i+1]); cells.add(path[i]); }
@@ -253,9 +255,10 @@ function vPaintSnow(c,geo,houses){
   c.quadraticCurveTo(x-w*.2,y-h,x+w,y+.04); c.quadraticCurveTo(x+w*.1,y+h*.65,x-w,y); c.fill();
   c.strokeStyle='rgba(230,242,254,.58)'; c.lineWidth=.024; c.beginPath();
   c.moveTo(x-w*.88,y-.01); c.quadraticCurveTo(x-w*.18,y-h*.95,x+w*.85,y+.02); c.stroke(); }
- for(const id in houses){ const hx=VMARGIN+houses[id][0]+1,hy=VMARGIN+houses[id][1]+1.28;
-  c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(hx,hy+.26,1.18,.56,0,0,6.283); c.fill();
-  c.fillStyle='rgba(22,36,54,.34)'; c.beginPath(); c.ellipse(hx+.04,hy+.24,.98,.46,0,0,6.283); c.fill(); } }
+ for(const id in houses){ const [sw,sh]=vSize(id),sx=sw/2,sy=sh/2;
+  const hx=VMARGIN+houses[id][0]+sx,hy=VMARGIN+houses[id][1]+sy*1.28;
+  c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(hx,hy+.26*sx,1.18*sx,.56*sx,0,0,6.283); c.fill();
+  c.fillStyle='rgba(22,36,54,.34)'; c.beginPath(); c.ellipse(hx+.04*sx,hy+.24*sx,.98*sx,.46*sx,0,0,6.283); c.fill(); } }
 /** Smooth bilinear forest-canopy shadow mask: darkens strictly beneath the perimeter spruce woods (zero halo on open snow). */
 function vPaintForestMask(c,geo){
  const res=8,mw=Math.max(16,Math.round(geo.WC*res)),mh=Math.max(16,Math.round(geo.HC*res));
@@ -293,7 +296,9 @@ function villageDrawTerrain(cv,geo,V){
  const items=V.deco.items.map(d=>({...d,x:d.x+VMARGIN,y:d.y+VMARGIN,sortY:d.t==='fence'?d.y+VMARGIN+.55:d.y+VMARGIN}));
  for(const s of geo.glows)vGlow(c,s[0],s[1],s[2],s[3],s[4]);
  const hg=VSTYLE.houseGlow,lg=VSTYLE.lampGlow;
- for(const id in V.houses)vGlow(c,VMARGIN+V.houses[id][0]+1,VMARGIN+V.houses[id][1]+1.52,hg[2],String(hg[0]),+hg[1]);
+ for(const id in V.houses){ const [sw,sh]=vSize(id),sx=sw/2,sy=sh/2;
+  vGlow(c,VMARGIN+V.houses[id][0]+sx,VMARGIN+V.houses[id][1]+sy*1.52,
+   +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
  const trees=vForestTrees(geo);
  [...trees,...vRoadSideItems(geo),...items].sort((a,b)=>a.sortY-b.sortY).forEach(d=>{

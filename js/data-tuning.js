@@ -34,10 +34,12 @@ const TUNE={
   sanitarium:{affBase:220,affPerLevel:60,affDiscount:25,affMin:80,affStressCap:60,
    quirkBase:140,quirkPerLevel:50,quirkDiscount:20,quirkMin:50}
  },
- // supply prices: the road ×(1 + perCamp × start camp); the manor by mission tier
- supplyScale:{perCamp:.10,tierMult:[1,1.25,1.5]},
+ // supply prices at the Supplies house: ×(1 + perCamp × furthest camp reached), never above cap
+ supplyScale:{perCamp:.05,cap:1.5},
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
- shop:{trinketPrice:300,trinketSlots:2,heirloomPrice:300},
+ // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
+ shop:{trinketPrice:300,trinketSlots:2,heirloomPrice:300,storeMult:2,
+  restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1}},
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.12, victoryRelicChance:.5,
   treasureTrinketChance:.3, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,

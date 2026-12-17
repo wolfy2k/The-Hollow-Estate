@@ -4,12 +4,15 @@
 (function (DEV) {
   const { q, sleep, waitFor, nums } = DEV;
 
-  /** Old-style rich start for fixtures: every house raised and owned (default layout), 1200g, two trinkets, recruits waiting.
+  /** Old-style rich start for fixtures: every house raised and owned (default layout), 1200g, a full storehouse, two trinkets, recruits waiting.
       Pass `empty=1` to a fixture to keep the real fresh start (empty village, 450g, no trinkets). */
   function buildAll(p) {
     if (p.empty) return;
     G.village = { houses: JSON.parse(JSON.stringify(VDEFAULT)), grid: VGRID, owned: VBUILD.map(b => b.id) };
     G.gold = Math.max(G.gold, 1200); if (!G.trinkets.length) G.trinkets = ['t2', 't6'];
+    // a full storehouse, or &store=0..1 fills each shelf to that share of its limit
+    const fill = p.store != null ? Math.max(0, Math.min(1, +p.store || 0)) : 1;
+    G.store = normalizeStore(Object.fromEntries(Object.keys(PROVISIONS).map(k => [k, Math.floor(storeCap(k) * fill)])));
     refreshCoach(); save();
   }
   async function toHub(p) {
@@ -52,7 +55,7 @@
     }
     if (p.modal) {
       if (p.modal === 'roster') villageRoster(true);
-      else if (p.modal === 'journal') villageJournal(true);
+      else if (p.modal === 'board' || p.modal === 'journal') { UI.vBoardOpen = true; villageBoardRender(); }
       else if (vBuildOf(p.modal)) villageModal(p.modal);
     }
     await waitFor(() => $$('img').every(im => im.complete), 2500);

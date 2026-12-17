@@ -103,7 +103,44 @@ function treatQuirk(id,quirk){ const h=heroById(id);
  toast(`−${cost}g · ${h.name.split(' ')[0]} is rid of ${quirk}`); }
 /** Trinkets on sale this week that are still not owned (one found on the road drops out). */
 function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(id)&&TRINKETS.some(t=>t.id===id)); }
-/** Supplies page: provisions (on the embark screen), this week's trinkets, and gold → heirloom exchange. */
+/* ---- Storehouse: provisions are bought here and packed from G.store on the embark screen ---- */
+/** Supply price multiplier: the further the road is known, the dearer the village (TUNE.supplyScale), never above its cap. */
+function provMult(){ const S=TUNE.supplyScale; return Math.min(S.cap,1+S.perCamp*((G.path&&G.path.best)||0)); }
+function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()); }
+/** How many of a provision can be bought now, up to n: limited by storehouse room and gold. */
+function provBuyable(k,n){ const room=storeCap(k)-(G.store[k]||0);
+ return Math.max(0,Math.min(n,room,Math.floor(G.gold/provPrice(k)))); }
+/** What "Restock" would buy: the usual road pack (TUNE.shop.restock) topped up in order, essentials first, while gold lasts. */
+function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.shop.restock);
+ for(const [k,w] of want){ const p=provPrice(k),c=Math.max(0,Math.min(w-(G.store[k]||0),Math.floor(gold/p)));
+  if(c){ plan[k]=c; gold-=c*p; } }
+ return {plan,cost:G.gold-gold,full:want.every(([k,w])=>(G.store[k]||0)>=w)}; }
+function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
+ if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · +${c} ${PROVISIONS[k].n} in the storehouse`); }
+function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
+ Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${r.cost}g · the storehouse is stocked for the road`); }
+/** Storehouse block of the Supplies page: restock, freight note and one card per provision. */
+function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G.path.best)||0;
+ const why=r.full?'Already holds the usual road pack':!r.cost?'Not enough gold':'';
+ const card=([k,p])=>{ const have=G.store[k]||0,cap=storeCap(k),pr=provPrice(k),fill=provBuyable(k,Infinity);
+  const note=have>=cap?'Storehouse full':G.gold<pr?`Need ${pr}g`:fill>1?`Fill: ${fill} for ${fill*pr}g`:'';
+  return `<div class="panel prov${k==='flare'?' prov-flare':''}"><svg viewBox="0 0 24 24"><path d="${p.p}"/></svg>
+   <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
+   <p class="small"><span class="cnt">${have}</span> / ${cap} in store · ${pr}g each</p>
+   <div class="act prov-ctl"><div class="row" style="justify-content:center;flex-wrap:nowrap">
+    ${uiBtn({label:'+1',act:'buyProv',a1:k,a2:'1',disabled:!fill,aria:`Buy one ${p.n}, ${pr} gold`})}
+    ${uiBtn({label:'Fill',act:'buyProv',a1:k,a2:'fill',disabled:fill<2,aria:`Buy ${fill} ${p.n} for ${fill*pr} gold`})}</div>
+    ${needText(note,have<cap&&G.gold>=pr?'note':'')}</div></div>`; };
+ return `<div class="row" style="margin:12px 0 8px"><h3 class="cz" style="color:var(--gold2)">Storehouse</h3>
+   <div class="act">${uiBtn({label:r.cost&&!r.full?`Restock for the road · ${r.cost}g`:'Restock for the road',
+    act:'restockProv',tone:'primary',disabled:!!why})}${needText(why)}</div>
+   ${mult>1?`<span class="small" style="color:#7fd4c9">Road freight from camp ${best}: ×${+mult.toFixed(2)} prices</span>`:''}</div>
+  <p class="small" style="margin-bottom:8px">Bought here, packed at the Road Gate. What the party brings home comes back to
+   the shelves; a party that falls loses its pack.</p>
+  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(card).join('')}</div>`; }
+/** Supplies page: the storehouse (provisions), this week's trinkets, and gold → heirloom exchange. */
 function hubShop(){ const S=TUNE.shop,offer=shopOffer(),poor=c=>G.gold<c?`Need ${c}g`:'';
  const card=id=>{ const t=TRINKETS.find(x=>x.id===id);
   return `<div class="panel"><b style="color:#fff">${t.n}</b><p class="small">${t.d}</p><div class="act block" style="margin-top:8px">
@@ -112,8 +149,8 @@ function hubShop(){ const S=TUNE.shop,offer=shopOffer(),poor=c=>G.gold<c?`Need $
  const ex=(k,n)=>`<div class="act">${uiBtn({label:`${S.heirloomPrice}g → +1 ${n}`,act:'buyHeirloom',a1:k,
   disabled:G.gold<S.heirloomPrice})}${needText(poor(S.heirloomPrice))}</div>`;
  return `<p class="narrator">“Lamp oil, rope and tinned meat. Whatever the road needs, we have counted it twice.”</p>
-  <div class="row" style="margin:12px 0 16px">${uiBtn({label:'Pack provisions',act:'embarkProv',tone:'primary'})}</div>
-  <h3 class="cz" style="color:var(--gold2);margin:8px 0">Curios under the counter</h3>
+  ${storehouseHTML()}
+  <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">Curios under the counter</h3>
   ${offer.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${offer.map(card).join('')}</div>`
    :`<p class="small">${G.trinkets.length>=TRINKETS.length?'Nothing new — you own every trinket already.'
     :'Nothing new this week. New stock comes after the next expedition.'}</p>`}
@@ -141,4 +178,4 @@ function hubGraveyard(){ if(!G.graveyard.length)return `<div class="panel" style
   <p class="small">Fell in week ${d.week}. ${esc(d.cause||'The manor keeps its own counsel.')}</p>
   <p class="epitaph">“${epitaphs[i%epitaphs.length]}”</p></div>`).join('')}</div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({buyHeirloom, buyShopTrinket, buyUpgrade, relief, treatAffliction, treatQuirk});
+registerFns({buyHeirloom, buyProv, buyShopTrinket, buyUpgrade, relief, restockProv, treatAffliction, treatQuirk});

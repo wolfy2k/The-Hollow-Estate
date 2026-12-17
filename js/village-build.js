@@ -45,15 +45,15 @@ function villageGateLock(){ toast('The Road Gate is part of the road. It cannot 
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
  return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
-function vGhost(gx,gy,ok,img){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
- g.hidden=false; g.className='vghost '+(ok?'ok':'bad'); $('.village')?.classList.toggle('vbad',!ok);
+function vGhost(gx,gy,ok,img,sz=[2,2]){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
+ g.hidden=false; g.className='vghost '+(ok?'ok':'bad')+(sz[0]===1?' v1':''); $('.village')?.classList.toggle('vbad',!ok);
  g.style.left=(VMARGIN+gx)*cs+'px'; g.style.top=(VMARGIN+gy)*cs+'px';
  if(img&&g.dataset.img!==img){ g.dataset.img=img; g.innerHTML=`<img src="assets/${img}.webp" alt="">`; } }
 function vHideGhost(){ const g=$('#vghost'); if(g)g.hidden=true; $('.village')?.classList.remove('vbad','vdragging'); }
-/** Top-left cell of a 2x2 house centred under the pointer. */
-const vCentred=c=>[clamp(Math.round(c[0]-1),0,VGRID-2),clamp(Math.round(c[1]-1),0,VGRID-2)];
-function vPlaceGhost(c,skip){ const [gx,gy]=vCentred(c),id=skip||UI.vPlace;
- vGhost(gx,gy,vFits(villageHouses(),gx,gy,skip),vBuildOf(id).img); return [gx,gy]; }
+/** Top-left cell of a house centred under the pointer. */
+const vCentred=(c,sz=[2,2])=>[clamp(Math.round(c[0]-sz[0]/2),0,VGRID-sz[0]),clamp(Math.round(c[1]-sz[1]/2),0,VGRID-sz[1])];
+function vPlaceGhost(c,skip){ const id=skip||UI.vPlace,sz=vSize(id),[gx,gy]=vCentred(c,sz);
+ vGhost(gx,gy,vFits(villageHouses(),gx,gy,id),vBuildOf(id).img,sz); return [gx,gy]; }
 const inWorld=e=>!!(UI.vBuild&&UI.screen==='hub'&&e.target.closest&&e.target.closest('#vworld'));
 document.addEventListener('pointerdown',e=>{ if(!inWorld(e))return; const h=e.target.closest('.vh'),c=vCell(e);
  if(h&&!UI.vPlace){ const id=h.dataset.house,p=villageHouses()[id];
@@ -63,8 +63,9 @@ document.addEventListener('pointerdown',e=>{ if(!inWorld(e))return; const h=e.ta
 document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')return; const c=vCell(e); if(!c)return;
  if(_vd){ if(!_vd.on&&Math.hypot(e.clientX-_vd.sx,e.clientY-_vd.sy)>7){ _vd.on=true; const el=$(`.vh[data-house="${_vd.id}"]`);
  if(el)el.classList.add('dragging'); $('.village')?.classList.add('vdragging'); }
-  if(_vd.on){ _vd.gx=clamp(Math.round(c[0]-_vd.ox),0,VGRID-2); _vd.gy=clamp(Math.round(c[1]-_vd.oy),0,VGRID-2);
-   vGhost(_vd.gx,_vd.gy,vFits(villageHouses(),_vd.gx,_vd.gy,_vd.id),vBuildOf(_vd.id).img); } }
+  if(_vd.on){ const sz=vSize(_vd.id);
+   _vd.gx=clamp(Math.round(c[0]-_vd.ox),0,VGRID-sz[0]); _vd.gy=clamp(Math.round(c[1]-_vd.oy),0,VGRID-sz[1]);
+   vGhost(_vd.gx,_vd.gy,vFits(villageHouses(),_vd.gx,_vd.gy,_vd.id),vBuildOf(_vd.id).img,sz); } }
  else if(UI.vPlace&&e.target.closest&&e.target.closest('#vworld'))vPlaceGhost(c); });
 function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.remove('dragging'); vHideGhost();
  if(d.on){ _vSwallow=true; const p=villageHouses()[d.id];
@@ -72,9 +73,9 @@ function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.r
   if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else toast('No room there.');
  } else if(d.was){ UI.vSel=null; villageBarRefresh(); } }
 /** A tap on empty ground: place the plan being placed (touch: second tap on the same spot), or move the selected house there. */
-function vTapGround(e,c){ const [gx,gy]=vCentred(c),h=villageHouses(),key=gx+','+gy;
+function vTapGround(e,c){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageHouses(),key=gx+','+gy;
  if(UI.vPlace){ if(e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; toast('Tap again to build here.'); return; }
-  if(!vFits(h,gx,gy)){ toast('No room there.'); return; }
+  if(!vFits(h,gx,gy,UI.vPlace)){ toast('No room there.'); return; }
   const id=UI.vPlace,cost=villageCost(id); if(!villageRaise(id,gx,gy)){ toast(`Need ${cost}g.`); return; }
   UI.vPlace=null; _vArm=''; SFX.bell(); if(cost){ SFX.coin(); popRes('gold'); } render();
   toast(`The ${vBuildOf(id).n} is raised${cost?` · −${cost}g`:''}.`); return; }
