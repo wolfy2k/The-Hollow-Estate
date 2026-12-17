@@ -206,6 +206,15 @@
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
     });
+    await step('a wipe loses everything carried, on the road and in the manor', async () => {
+      for (const go of [() => toExterior({ depth: '2' }), () => toExplore()]) {
+        await go(); EXP.gold = 300; EXP.crests = 2; EXP.loot = ['Bone Charm'];
+        const g0 = G.gold, c0 = G.crests; finishExpedition(false); await sleep(60);
+        if (G.gold !== g0 || G.crests !== c0) return `${EXP.mode}: kept ${G.gold - g0}g ${G.crests - c0} crests`;
+        if (!/lost with the party: 300g, 2 crests, 1 find/.test($('#summary').innerHTML)) return EXP.mode + ': summary lacks the loss';
+      }
+      return true;
+    });
     await step('exterior: retreat drops 40% gold', async () => {
       await toExterior({ depth: '2' });
       const goldBefore = G.gold, crestsBefore = G.crests;

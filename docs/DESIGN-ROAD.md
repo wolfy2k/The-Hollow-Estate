@@ -14,7 +14,7 @@
 - The camp's choice is asked when it is MADE, never on arrival: Ride Home / the carriage opens "Ride home?" (+X banked,
   what pressing on would offer underneath); a signpost board at a camp opens "Leave camp by <road>?" (that board's sign,
   at stake X and all finds, next camp in 5–8 steps, danger, and only the warnings that apply: no rest yet, worn heroes,
-  low lantern) with Take / Ride home instead / Stay. Ordinary crossroads never ask. A WIPE on the road loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
+  low lantern) with Take / Ride home instead / Stay. Ordinary crossroads never ask. A WIPE, on the road or in the manor, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),

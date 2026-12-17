@@ -16,7 +16,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (104) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-- js/ui-modal.js (170) Modals, settings, tutorial guide card, help.
+- js/ui-modal.js (171) Modals, settings, tutorial guide card, help.
 - js/hub.js (85) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (98) Village roster and stagecoach tabs, hero detail and upgrades of a hero.
 - js/hub-town.js (83) Village buildings: upgrades, rest and treatment, graveyard.
@@ -80,7 +80,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (149) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-smoke.js (401) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (410) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/types.d.ts (148) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:59 Provision:72 Mission:76 RoadLeg:81 Combat:86 Room:92 Expedition:106 Game:122 UIState:140
 
 ## css/
@@ -88,4 +88,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (621) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:277 · Portrait Variant:325 · Fullscreen, Turn Status & Very Short Landscape:438 · Guide Card, Upward Narrator & Combat Supplies:517 · Portrait Combat & 2x2 Skill Grid:548
 - css/village.css (207) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:56 · Corner HUD:76 · Pages in modals:95 · Life:101
 
-Total JS: 11658 lines in 69 files.
+Total JS: 11659 lines in 69 files.

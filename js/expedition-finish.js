@@ -13,7 +13,7 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; /
 function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over=true;
  const s=scene(); s.ended=true; s.busy=false; hint('');
  const m=mission(),survivors=partyHeroes(),ext=isExterior();
- const lostLine=ext&&!success&&!retreated?forfeitSpoils():''; // a wipe on the road leaves every carried spoil in the snow
+ const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or manor) leaves every carried spoil behind
  const {reward,posted}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
@@ -72,9 +72,9 @@ function summaryGoldSub(ext,reward,retreated,lostLine){
  return ext
    ?(lostLine?`(${lostLine})`:`(${EXP.gold} kept${reward?' + '+reward+' road bonus':''}`
     +`${retreated?` · ${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% gold dropped in snow`:''})`)
-   :`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
+   :lostLine?`(${lostLine})`:`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
 }
-/** A wipe on the road: carried gold, crests, busts and named finds are all lost. Returns the summary note. */
+/** A wipe (on the road or in the manor): carried gold, crests, busts and named finds are all lost. Returns the summary note. */
 function forfeitSpoils(){
  const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(EXP.crests+' crests'); if(EXP.busts)p.push(EXP.busts+' busts');
  if(EXP.loot.length)p.push(EXP.loot.length+' find'+(EXP.loot.length===1?'':'s'));
