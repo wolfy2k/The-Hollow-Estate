@@ -44,14 +44,14 @@ Toggled by the corner button (label becomes "Done"). Outside it, clicking empty 
 
 - **Build dock** (bottom-left, where the Build button was): `[Done] [＋ Add building] [Demolish]` in one row, with a one-line status
   above it ("Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
-- **Add:** `＋ Add building` opens a floating plan tray above the dock (opaque, drawn over the houses; a wrapping grid with no scrollbar, so 2 rows on a phone) listing every building; ones already standing are greyed ("Built").
-  Pick one, then click (mouse) or tap twice (touch) a free spot. While placing, the button reads Cancel. Esc closes the tray first.
+- **Add:** `＋ Add building` opens a floating plan tray above the dock (opaque, drawn over the houses; a wrapping grid with no scrollbar, so 2 rows on a phone) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives; ones already standing are greyed ("Built"), ones the purse cannot cover are locked ("Need Ng"). Prices and roles: `docs/DESIGN-ECONOMY.md`.
+  Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`). While placing, the button reads Cancel. Esc closes the tray first.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
-- **Demolish:** select a house, `Demolish`, confirm. The plan stays and can be placed again.
+- **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned`, so raising it again is free.
 - Esc cancels placing, then deselects, then leaves Build mode.
-- **TEMP (owner):** all plans are unlocked for testing. Remove `villagePlans()` unlock logic when plan drops on the road exist
-  (plans are meant to be found on the road).
+- **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
+  (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; without Supplies the party marches with an empty pack.
 
 ## Terrain and decoration
 
@@ -81,7 +81,7 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 
 | File | Role |
 |---|---|
-| `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves), place/demolish, plans, richness, signature, house subtitles |
+| `js/village-state.js` | `VGRID`, `VBUILD` (houses), `VSTYLE` (visual/layout tuning), `VDEFAULT` layout, `villageData` (repairs saves, keeps charters), place/raise (paid)/demolish, plans, richness, signature, house subtitles |
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
@@ -135,5 +135,5 @@ player leaves for embark.
 
 ## Ideas not done
 
-- Seasons and melting snow by week; plans found on the road; more locations (data only).
+- Seasons and melting snow by week; more locations (data only).
 - Real-device touch testing (tap-select, two-tap placing) and keyboard play of Build mode.

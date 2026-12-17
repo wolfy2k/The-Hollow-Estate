@@ -97,6 +97,62 @@
     await step('no page errors overall', () => pageErrors.length === 0 || pageErrors.join(' / ').slice(0, 300));
   }
 
+  /** DESIGN-ECONOMY.md: empty start, paid building, charters, Supplies/Stagecoach rules, Tavern, Graveyard, smithy locks, shop. */
+  async function smokeEconomy(step) {
+    await step('economy: empty start (no houses, 450g, no trinkets, no recruits)', async () => {
+      await toHub({ empty: 1 });
+      return (!Object.keys(villageHouses()).length && G.gold === 450 && !G.trinkets.length && !G.coach.length
+        && G.shopStock.length === TUNE.shop.trinketSlots) || `houses=${Object.keys(villageHouses())} gold=${G.gold}`;
+    });
+    await step('economy: building charges once; demolish + rebuild is free; poor = locked', async () => {
+      await toHub({ empty: 1 }); G.gold = 400;
+      if (villageRaise('smith', 0, 0)) return 'raised the Blacksmith with 400g';
+      if (!villageRaise('graveyard', 0, 0) || G.gold !== 250) return 'graveyard cost wrong: ' + G.gold;
+      villageDemolish('graveyard'); if (!villageOwned('graveyard') || villageCost('graveyard') !== 0) return 'charter lost';
+      if (!villageRaise('graveyard', 4, 4) || G.gold !== 250) return 'rebuild was not free';
+      UI.vBuild = true; UI.vTray = true; render(); const sm = $('.vplan[disabled]:not([data-act])');
+      UI.vBuild = false; UI.vTray = false; render(); return !!sm || 'no locked plan in the tray';
+    });
+    await step('economy: no Stagecoach = no recruits; raising it calls them', async () => {
+      await toHub({ empty: 1 }); refreshCoach(); if (G.coach.length) return 'recruits without a Stagecoach';
+      G.roster.length = 2; villageRaise('coach', 0, 0); return G.coach.length > 0 || 'no recruits after raising it';
+    });
+    await step('economy: embark without Supplies marches with an empty pack', async () => {
+      await toHub({ empty: 1 }); G.last = { party: G.roster.map(h => h.id), prov: { food: 9 }, mission: 'exterior' };
+      gotoEmbark(); await sleep(40);
+      if (Object.values(UI.prov).some(v => v) || provCost() !== 0) return 'pack not empty';
+      startExpedition(); await sleep(60); return (UI.screen === 'expedition' && !!EXP) || 'could not march';
+    });
+    await step('economy: supplies prices scale with the start camp; caps hold', async () => {
+      await toHub({}); G.path.best = 5; gotoEmbark(); UI.mission = 'exterior'; UI.startCamp = 5;
+      if (provPrice('food') !== 12 || provPrice('flare') !== 240) return 'camp 5 prices ' + provPrice('food');
+      UI.startCamp = 0; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
+      return (provPrice('food') === 8 && UI.prov.bandage === PROVISIONS.bandage.max) || 'cap/price ' + UI.prov.bandage;
+    });
+    await step('economy: Tavern keeps the hero ready, once a week; Abbey rests', async () => {
+      await toHub({}); const h = G.roster[0]; h.stress = 80; relief(h.id, 'tavern'); relief(h.id, 'tavern');
+      if (h.resting || h.stress !== 55 || G.reliefUsed.tavern !== 1) return `tavern: rest=${h.resting} stress=${h.stress}`;
+      relief(h.id, 'abbey'); return (h.resting && Math.round(h.stress) === 0) || 'abbey: ' + h.stress;
+    });
+    await step('economy: Graveyard recruits come calm and unflawed', async () => {
+      await toHub({});
+      for (let i = 0; i < 20; i++) { const r = newHero('knight'); if (r.stress || r.quirks.some(n => QUIRKS_NEG.some(q => q.n === n))) return 'flawed'; }
+      return true;
+    });
+    await step('economy: Blacksmith / Guild Hall lock hero upgrades', async () => {
+      await toHub({}); villageDemolish('smith'); const h = G.roster[0], g = G.gold; upWeapon(h.id);
+      if (h.weapon || G.gold !== g) return 'upgraded without a Blacksmith';
+      heroDetail(h.id); const locked = $('#modal-root [data-act="upWeapon"]').disabled && !$('#modal-root [data-act="upSkill"]').disabled;
+      closeModal(); upSkill(h.id); return (locked && h.skill === 1) || 'locks wrong';
+    });
+    await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
+      await toHub({}); G.gold = 2000; G.trinkets = []; G.shopStock = ['t1', 't3']; buyShopTrinket('t1'); buyHeirloom('crests');
+      if (!G.trinkets.includes('t1') || G.gold !== 1400) return 'shop: ' + G.gold;
+      const h = G.roster[0]; h.quirks = [QUIRKS_NEG[0].n, QUIRKS_NEG[1].n]; treatQuirk(h.id, QUIRKS_NEG[1].n);
+      return (h.quirks.join() === QUIRKS_NEG[0].n && h.resting && G.reliefUsed.sanitarium === 1) || 'quirk: ' + h.quirks;
+    });
+  }
+
   async function controlChecks(step) {
     await step('combat: Enter confirms the previewed target', async () => {
       const C = await toCombat({ enemies: 'servant', hp: '.6,.3,1,1' });
@@ -278,7 +334,7 @@
   }
 
   Object.assign(DEV, {
-    smokeLocationsAndQuests, smokeSaves,
+    smokeLocationsAndQuests, smokeSaves, smokeEconomy,
     controlChecks, combatItemsCheck, expeditionLayoutCheck, portraitControlsCheck
   });
 })(window.DEV);

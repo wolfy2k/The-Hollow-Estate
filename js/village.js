@@ -105,18 +105,18 @@ function villageFirstHint(){ const st=settings(); if(st.vHint||$('#modal-root .m
 function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; const k=m.dataset.vh;
  if(k==='journal')villageJournal(true); else if(k==='roster')villageRoster(true);
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
-function villageNotBuilt(id){ const b=vBuildOf(id); toast(`The ${b?b.n:'house'} is not built. Open Build and raise it from its plan.`); }
+function villageNotBuilt(id){ const b=vBuildOf(id),c=b?villageCost(id):0;
+ toast(`The ${b?b.n:'house'} is not built. Open Build and raise it${c?` (${c}g)`:' (free)'}.`); }
 /** A village page by its old tab name (checklist buttons, Recruit) mapped onto the house that owns that page. */
-function villageTab(t,place){ SFX.click();
- const id={coach:'coach',graveyard:'graveyard',relief:{Abbey:'abbey',Sanitarium:'sanitarium'}[place]||'tavern',
-  upgrades:{'Guild Hall':'guild',Tavern:'tavern',Abbey:'abbey','Stagecoach Network':'coach'}[place]||'smith'}[t];
- if(t==='roster')return villageRoster(); if(!id){ closeModal(); return; }
+function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster();
+ const named=place&&(VBUILD.find(b=>b.n===place)||UPGRADES.find(u=>u.n===place));
+ const id=vBuildOf(t)?t:t==='relief'||t==='upgrades'?(named?named.id:t==='relief'?'tavern':'smith'):null;
+ if(!id){ closeModal(); return; }
  if(!villageHouses()[id])return villageNotBuilt(id); UI.place=place||vBuildOf(id).n; villageModal(id); }
 function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null,up=u?upgradeCard(u):'';
- if(b.tab==='coach')return hubCoach()+up; if(b.tab==='relief')return hubRelief()+up; if(b.tab==='upgrades')return up;
- if(b.tab==='graveyard')return hubGraveyard();
- return `<p class="narrator">“Lamp oil, rope and tinned meat. Whatever the road needs, we have counted it twice.”</p>
-  <div class="row" style="margin-top:14px"><button class="primary" data-act="embarkProv">Pack provisions</button></div>`; }
+ const pages={coach:()=>hubCoach()+up,tavern:()=>hubTavern()+up,abbey:()=>hubAbbey()+up,sanitarium:()=>hubSanitarium()+up,
+  smith:()=>up+hubSmithy(['weapon','armor']),guild:()=>up+hubSmithy(['skill']),graveyard:hubGraveyard,shop:hubShop};
+ return (pages[b.tab]||hubShop)(); }
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
   <img class="vm-art" src="assets/${b.img}.webp" alt=""><h2>${b.n}</h2></div>${villagePage(id)}</div>`); }

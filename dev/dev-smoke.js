@@ -51,7 +51,8 @@
       [['location', 'quest', 'manor'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
-      [['save'], () => DEV.smokeSaves(step)]
+      [['save'], () => DEV.smokeSaves(step)],
+      [['economy', 'build', 'shop'], () => DEV.smokeEconomy(step)]
     ];
     const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
@@ -77,6 +78,11 @@
     return report;
   }
 
+  /** These steps test walking, not fighting: cancel the stretch's planned roadside ambush on the way to room `id`. */
+  function noAmbush(id) {
+    const m = EXP.map; m.ambush = m.ambush || {}; m.ambush[stretchOf(m.rooms[id].depth || 0, m)] = -1;
+  }
+
   async function smokeCampaign(step) {
     await step('boot: title screen', () => UI.screen === 'title' || 'screen=' + UI.screen);
     await step('new campaign -> village', async () => {
@@ -84,6 +90,7 @@
     });
     await step('every village page renders (houses, roster, journal)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
+      if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
       for (const id of Object.keys(villageHouses())) { villageModal(id); if (!(page() > 300)) return 'empty house page ' + id; }
       villageRoster(true); if (!(page() > 300)) return 'empty roster';
       villageJournal(true); if (!(page() > 300)) return 'empty journal';
@@ -276,12 +283,12 @@
       await toExterior({ camp: '1' }); const room0 = EXP.room, id = EXP.map.adj[room0][0];
       EXP.gold = 120; askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/Ride home\?/.test(html) || !/primary[^>]*>Stay at camp/.test(html)) return 'ride-home panel missing or Stay not primary';
-      await moveExteriorTo(id);
+      noAmbush(id); await moveExteriorTo(id);
       if ($('#modal-root .modal')) return 'a board at a camp asked';
       await waitFor(() => EXP.room === id, 8000);
       if (EXP.room !== id) return 'board at a camp did not walk';
       await toExterior({ depth: '1' }); const id2 = EXP.map.adj[EXP.room][0];
-      await moveExteriorTo(id2);
+      noAmbush(id2); await moveExteriorTo(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });
     await step('camps: a fresh start from a camp has nothing at stake (boards walk, Ride Home says so)', async () => {
@@ -289,7 +296,7 @@
       if (EXP.gold || extStepsWalked()) return 'not a fresh start';
       askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/carry nothing/.test(html) || /\+0g/.test(html)) return 'ride home panel not adapted';
-      await moveExteriorTo(id);
+      noAmbush(id); await moveExteriorTo(id);
       if ($('#modal-root .modal')) return 'board asked with nothing at stake';
       await waitFor(() => EXP.room === id, 8000);
       return EXP.room === id || 'board did not walk';

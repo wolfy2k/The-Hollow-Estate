@@ -25,8 +25,8 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return; EXP.over
  EXP.loot.forEach(name=>{ const t=TRINKETS.find(x=>x.n===name);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const {notes,heroRows}=finishHeroRows(survivors,success);
- G.roster.forEach(h=>h.resting=false);
- G.reliefUsed={tavern:0,abbey:0}; G.week++; refreshCoach();
+ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
+ G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
  const wasBoss=m.objective==='boss'&&success;
  const lootCrests=EXP.crests,lootBusts=EXP.busts,dead=G.graveyard.length;
  save();

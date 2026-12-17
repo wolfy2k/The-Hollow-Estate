@@ -53,6 +53,8 @@ interface Hero {
   weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
   /** indices into CLASSES[cls].skills that the hero takes into combat (TUNE.combat.kitSize of them) */
   kit: number[];
+  /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
+  tavernUsed?: boolean;
 }
 
 /** A fighter during combat (hero or enemy). */
@@ -131,8 +133,11 @@ interface Game {
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
   quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[] };
   // optional, set lazily
-  /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent; its plan stays). */
-  village?: { houses: Record<string, number[]>; grid?: number };
+  /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
+      owned = buildings paid for once (the charter is kept on demolish, so raising it again is free). */
+  village?: { houses: Record<string, number[]>; grid?: number; owned?: string[] };
+  /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
+  shopStock?: string[];
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean;
 }
 

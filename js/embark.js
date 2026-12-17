@@ -10,12 +10,22 @@ function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false
 function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
  if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='embark'; markQuestsSeen(); window.scrollTo(0,0);
  if(lastPartyValid()){ UI.party=[...G.last.party];
-  UI.prov={food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov};
+  UI.prov=fitProv({food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0,...G.last.prov});
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission))&&(G.last.mission!=='boss'||G.bossUnlocked))UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&questRevealed('boss'))UI.mission='boss';
- ensureMission(); render(); }
+ UI.prov=fitProv(UI.prov); ensureMission(); render(); }
+/** Is the Supplies shed standing (no shed = nothing to buy, the party marches with an empty pack)? */
+function hasSupplies(){ return !!villageHouses().shop; }
+/** A pack clipped to each provision's max; all zero while the Supplies shed is not standing. */
+function fitProv(p){ const out={},ok=hasSupplies();
+ for(const k in PROVISIONS)out[k]=ok?clamp(Math.floor(+(p&&p[k])||0),0,PROVISIONS[k].max):0;
+ return /** @type {Record<string,number>} */(out); }
+/** Supply price multiplier: the road by the start camp, the manor by the mission tier (TUNE.supplyScale). */
+function provMult(){ const m=MISSIONS.find(x=>x.id===UI.mission),S=TUNE.supplyScale; if(!m)return 1;
+ return m.mode==='exterior'?1+S.perCamp*startCampChoice():S.tierMult[clamp(m.tier-1,0,S.tierMult.length-1)]; }
+function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()); }
 /* ---- destinations: the Endless Path (always) plus every discovered location ---- */
 /** Destination of a mission: a location id, or 'road' for the Endless Path. */
 function destOf(m){ const l=missionLocation(m); return l?l.id:'road'; }
@@ -96,11 +106,11 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
   <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerAt(cur)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
- if(m.mode==='exterior')return {food:10,oil:6,bandage:3,antivenom:3,key:1,shovel:2,flare:1};
+ if(m.mode==='exterior')return {food:10,oil:6,bandage:2,antivenom:2,key:1,shovel:2,flare:1};
  const long=m.rooms>=11,med=m.rooms>=9;
  return {food:long?16:med?12:8,oil:long?8:med?6:4,bandage:long?4:3,antivenom:long?4:3,
   key:med?2:1,shovel:med?2:1,flare:0}; }
-function applySuggestedProv(){ UI.prov=suggestedProv(MISSIONS.find(x=>x.id===UI.mission));
+function applySuggestedProv(){ UI.prov=fitProv(suggestedProv(MISSIONS.find(x=>x.id===UI.mission)));
  const trimOrder=['flare','shovel','key','antivenom','bandage','oil','food'];
  while(provCost()>G.gold){ const k=trimOrder.find(k=>UI.prov[k]>0); if(!k)break; UI.prov[k]--; }
  SFX.click(); render(); }
@@ -118,7 +128,27 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Camps to return safely');
  return w; }
-function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISIONS[k]?PROVISIONS[k].price*(v||0):0),0); }
+function provCost(){ return Object.entries(UI.prov).reduce((s,[k,v])=>s+(PROVISIONS[k]?provPrice(k)*(v||0):0),0); }
+/** Embark step 4: the provision grid, or (no Supplies shed yet) a note that the party marches without a pack. */
+function provStepHTML(m,extMode){
+ if(!hasSupplies())return `<div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Supplies</h3></div>
+  <div class="panel"><p>The Supplies shed is not raised yet — build it for free in Build mode. You may still march, without provisions.</p>
+  <div class="row" style="margin-top:10px">${uiBtn({label:'Back to Village',act:'backToVillage'})}</div></div>`;
+ const mult=provMult(),warn=provWarnings(m),sc=startCampChoice();
+ const freight=mult>1?`<span class="small" style="color:#7fd4c9">${extMode?`Camp ${sc}`:`Tier ${m.tier}`} freight: ×${+mult.toFixed(2)} supply prices</span>`:'';
+ return `<div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Supplies</h3>
+   <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
+   ${freight}${warn.length?`<span class="small" style="color:#ffd76a">⚠ ${warn.join(' · ')}</span>`:''}</div>
+  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max,extOnly=k==='flare'&&!extMode;
+   return `<div class="panel prov${k==='flare'?' prov-flare':''}${extOnly?' prov-na':''}">
+   <svg viewBox="0 0 24 24"><path d="${p.p}"/></svg>
+   <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
+   <p class="small">${extOnly?'<span style="color:#7fd4c9">The Ještěd Road only</span>':`${provPrice(k)} gold each · max ${cap}`}</p>
+   <div class="row prov-ctl">
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1"
+     aria-label="Remove ${p.n}" ${cnt<=0||extOnly?'disabled':''}>−</button><span class="cnt">${cnt}</span>
+    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1"
+     aria-label="Add ${p.n}" ${cnt>=cap||extOnly?'disabled':''}>+</button></div></div>`;}).join('')}</div>`; }
 /* Count how many of a hero's equipped skills can be used from 1-based rank r (1..4). */
 function rankFit(h,rank){ const sks=heroSkills(h);
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
@@ -153,19 +183,7 @@ function renderEmbark(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mis
     ||`<p class="panel">${avail.length?'Everyone who can march is already in the party.':'No heroes available — recruit at the stagecoach, or wait for resting heroes.'}</p>`}</div>
   ${G.roster.some(h=>h.resting)?`<p class="small"
    style="margin-top:8px">Resting (unavailable): ${G.roster.filter(h=>h.resting).map(h=>esc(h.name)).join(', ')}</p>`:''}
-  <div class="row" id="prov-step" style="margin:20px 0 8px"><h3 class="cz" style="color:var(--gold2)">4 · Supplies</h3>
-   <button class="ghost" data-act="applySuggestedProv" title="A sensible load-out for this expedition's length">Suggested load-out</button>
-   ${provWarnings(m).length?`<span class="small" style="color:#ffd76a">⚠ ${provWarnings(m).join(' · ')}</span>`:''}</div>
-  <div class="grid prov-grid">${Object.entries(PROVISIONS).map(([k,p])=>{const cnt=UI.prov[k]||0,cap=p.max||24,extOnly=k==='flare'&&!extMode;
-   return `<div class="panel prov${k==='flare'?' prov-flare':''}${extOnly?' prov-na':''}">
-   <svg viewBox="0 0 24 24"><path d="${p.p}"/></svg>
-   <div class="cz" style="color:#fff">${p.n}</div><p class="small">${p.d}</p>
-   <p class="small">${extOnly?'<span style="color:#7fd4c9">The Ještěd Road only</span>':`${p.price} gold each${p.max?` · max ${p.max}`:''}`}</p>
-   <div class="row prov-ctl">
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="-1"
-     aria-label="Remove ${p.n}" ${cnt<=0||extOnly?'disabled':''}>−</button><span class="cnt">${cnt}</span>
-    <button class="ghost" data-act="adjProv" data-a1="${k}" data-a2="1"
-     aria-label="Add ${p.n}" ${cnt>=cap||extOnly?'disabled':''}>+</button></div></div>`;}).join('')}</div>
+  ${provStepHTML(m,extMode)}
   <div class="panel embark-bar">
    ${strained.length||short?`<div class="eb-warn">
     ${strained.length?`<p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — they will reach their breaking point early. The tavern and abbey exist for a reason.</p>`:''}
@@ -186,8 +204,8 @@ function toggleParty(id){ const i=UI.party.indexOf(id);
 function moveParty(i,dir){ const j=i+dir; if(j<0||j>=UI.party.length)return;
  [UI.party[i],UI.party[j]]=[UI.party[j],UI.party[i]]; SFX.click(); render(); }
 function adjProv(k,d){ const m=MISSIONS.find(x=>x.id===UI.mission);
- if(k==='flare'&&(!m||m.mode!=='exterior'))return;
- const cap=(PROVISIONS[k]&&PROVISIONS[k].max)||24; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
+ if(!PROVISIONS[k]||!hasSupplies()||(k==='flare'&&(!m||m.mode!=='exterior')))return;
+ const cap=PROVISIONS[k].max; UI.prov[k]=clamp((UI.prov[k]||0)+d,0,cap); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({adjProv, applySuggestedProv, embarkAgain, embarkProv, embarkTo, gotoEmbark, moveParty, pickDest, pickStart, stepStart,
  toggleParty});

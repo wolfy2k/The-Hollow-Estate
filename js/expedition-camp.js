@@ -82,7 +82,7 @@ function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior
 function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }
 /** Endless enemy/loot scaling by camp level (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
 function extScaleAt(c){ const S=TUNE.exterior.scale,e=c<=S.knee?c:S.knee+(c-S.knee)*S.kneeRate;
- return {hp:S.hpBase+S.hpPerCamp*e,dmg:S.dmgBase+S.dmgPerCamp*e,loot:1+S.lootPerCamp*c}; }
+ return {hp:S.hpBase+S.hpPerCamp*e,dmg:S.dmgBase+S.dmgPerCamp*e,loot:1+S.lootPerCamp*e}; }
 /** Scaling at a depth of this run's road. */
 function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */

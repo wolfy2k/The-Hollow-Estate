@@ -14,16 +14,6 @@ function hubRoster(){ if(!G.roster.length)return `<div class="panel"><p>No heroe
   <p class="small" style="margin-top:10px">Tap a hero to upgrade equipment, equip trinkets, or dismiss them.</p>`; }
 function heroDetail(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.selHero=id;
  const c=CLASSES[h.cls],st=heroStats(h);
- const upCost=l=>150+l*150, maxUp=2+G.upgrades.smith, maxSkill=2+G.upgrades.guild;
- // next-level preview: the same heroStats the game uses, on a copy one level higher
- const nx=(k)=>heroStats({...h,[k]:h[k]+1});
- const prev={weapon:()=>{const n=nx('weapon');return `DMG ${st.dmg[0]}–${st.dmg[1]} → ${n.dmg[0]}–${n.dmg[1]}`;},
-  armor:()=>{const n=nx('armor');return `HP ${st.maxHp} → ${n.maxHp} · Dodge ${st.dodge} → ${n.dodge} · PROT ${st.prot}% → ${n.prot}%`;},
-  skill:()=>{const n=nx('skill');return `Skill damage ${st.dmgPct>=0?'+':''}${st.dmgPct}% → ${n.dmgPct>=0?'+':''}${n.dmgPct}%`;}};
- const upRow=(label,lvl,max,fn,key)=>{ const cost=upCost(lvl),poor=G.gold<cost;
-  return `<div class="up-row"><div class="row"><span style="min-width:150px">${label} <b style="color:#fff">${levelPips(lvl,max)}</b></span>
-  ${lvl<max?`<div class="act"><button data-act="${fn}" data-a1="${h.id}" ${poor?'disabled':''}>Upgrade · ${cost} gold</button>${needText(poor?`Need ${cost}g`:'')}</div>`:`<div class="act"><button disabled>Maxed</button>${needText('Max level — upgrade the village to go further')}</div>`}</div>
-  ${lvl<max?`<div class="small up-prev">Next: ${prev[key]()}</div>`:''}</div>`; };
  const trinketOpts=G.trinkets.map(tid=>{const t=TRINKETS.find(x=>x.id===tid);
   const worn=G.roster.some(x=>x.trinkets.includes(tid));
   let cmp='';
@@ -45,13 +35,42 @@ function heroDetail(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.sel
   ${kitHTML(h)}
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">Equipment & Training</h3>
   <div class="grid" style="gap:8px">
-   ${upRow('Weapon',h.weapon,maxUp,'upWeapon','weapon')}
-   ${upRow('Armour',h.armor,maxUp,'upArmor','armor')}
-   ${upRow('Skill training',h.skill,maxSkill,'upSkill','skill')}</div>
+   ${heroUpRow(h,'weapon')}${heroUpRow(h,'armor')}${heroUpRow(h,'skill')}</div>
   <h3 class="cz" style="color:var(--gold2);margin:16px 0 8px">Trinkets (${h.trinkets.length}/2)</h3>
   ${G.trinkets.length?trinketOpts:'<p class="small">None owned. The manor provides, eventually.</p>'}
   <div class="row" style="margin-top:18px"><button data-act="closeModalRender">Close</button><span class="spacer"></span>
   <button class="ghost" data-act="dismissHero" data-a1="${h.id}">Dismiss Hero</button></div>`); }
+/** Equipment & training rows: which building unlocks each, its limit, the action and the label. */
+const HERO_UP={weapon:{b:'smith',label:'Weapon',act:'upWeapon'},armor:{b:'smith',label:'Armour',act:'upArmor'},
+ skill:{b:'guild',label:'Skill training',act:'upSkill'}};
+const heroUpCost=lvl=>150+lvl*150;
+/** Level limit of an upgrade kind (2 + the building's upgrade level). */
+function heroUpMax(key){ return 2+G.upgrades[HERO_UP[key].b]; }
+/** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
+function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h[key]);
+ return !villageHouses()[U.b]?`Build the ${b.n} (${villageCost(U.b)}g)`:h[key]>=heroUpMax(key)?'Max level'
+  :G.gold<cost?`Need ${cost}g`:''; }
+/** One equipment/training row (hero detail and the Blacksmith/Guild Hall pages share it). */
+function heroUpRow(h,key){ const U=HERO_UP[key],lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),st=heroStats(h);
+ const n=heroStats({...h,[key]:lvl+1}),pc=v=>(v>=0?'+':'')+v; // next-level preview: same heroStats, one level higher
+ const prev={weapon:`DMG ${st.dmg[0]}–${st.dmg[1]} → ${n.dmg[0]}–${n.dmg[1]}`,
+  armor:`HP ${st.maxHp} → ${n.maxHp} · Dodge ${st.dodge} → ${n.dodge} · PROT ${st.prot}% → ${n.prot}%`,
+  skill:`Skill damage ${pc(st.dmgPct)}% → ${pc(n.dmgPct)}%`}[key];
+ const maxed=lvl>=max,label=maxed?'Maxed':`Upgrade · ${heroUpCost(lvl)} gold`;
+ const note=maxed?'Max level — upgrade the village to go further':why;
+ return `<div class="up-row"><div class="row"><span style="min-width:150px">${U.label} <b style="color:#fff">${levelPips(lvl,max)}</b></span>
+  <div class="act">${uiBtn({label,act:U.act,a1:h.id,disabled:!!why})}${needText(note)}</div></div>
+  ${maxed?'':`<div class="small up-prev">Next: ${prev}</div>`}</div>`; }
+/** Blacksmith / Guild Hall page: every hero with the rows that building unlocks. */
+function hubSmithy(keys){ const row=h=>`<div class="panel"><div class="row">${portraitHTML(h.cls)}<div><div class="hname">${esc(h.name)}</div>
+  <div class="hcls">${CLASSES[h.cls].name} · Resolve ${h.level}</div></div></div>
+  <div class="grid" style="gap:8px;margin-top:8px">${keys.map(k=>heroUpRow(h,k)).join('')}</div></div>`;
+ return `<div class="grid roster-grid" style="margin-top:14px">${G.roster.map(row).join('')||'<p class="panel">No heroes.</p>'}</div>`; }
+/** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
+function heroUp(id,key,verb){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h[key]);
+ G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();
+ const page=!!$('#modal-root .vmodal'); spentGold(); if(!page)heroDetail(id);
+ toast(`−${cost}g · ${h.name.split(' ')[0]}${verb} ${h[key]}`); }
 /** Hero detail "Skills" block: the class's five skills, TUNE.combat.kitSize of them taken into combat. */
 function kitHTML(h){ const c=CLASSES[h.cls],kit=heroKit(h),full=kit.length>=TUNE.combat.kitSize;
  const busy=!!(G.expedition&&G.expedition.party.includes(h.id));
@@ -68,9 +87,9 @@ function toggleKit(id,i){ const h=heroById(id); if(!h||(G.expedition&&G.expediti
  h.kit=on?kit.filter(x=>x!==n):[...kit,n].sort((a,b)=>a-b); SFX.click(); save(); heroDetail(id); }
 /* The topbar sits behind the modal: re-render it too so the gold is current. */
 function spentGold(){ popRes('gold'); render(); }
-function upWeapon(id){const h=heroById(id),cost=150+h.weapon*150;if(G.gold<cost)return;G.gold-=cost;h.weapon++;SFX.coin();save();spentGold();heroDetail(id);toast(`−${cost}g · ${h.name.split(' ')[0]}’s weapon reaches level ${h.weapon}`);}
-function upArmor(id){const h=heroById(id),cost=150+h.armor*150;if(G.gold<cost)return;G.gold-=cost;h.armor++;h.hp=Math.min(maxHp(h),h.hp+3);SFX.coin();save();spentGold();heroDetail(id);toast(`−${cost}g · ${h.name.split(' ')[0]}’s armour reaches level ${h.armor}`);}
-function upSkill(id){const h=heroById(id),cost=150+h.skill*150;if(G.gold<cost)return;G.gold-=cost;h.skill++;SFX.coin();save();spentGold();heroDetail(id);toast(`−${cost}g · ${h.name.split(' ')[0]} trains to level ${h.skill}`);}
+function upWeapon(id){ heroUp(id,'weapon','’s weapon reaches level'); }
+function upArmor(id){ heroUp(id,'armor','’s armour reaches level'); }
+function upSkill(id){ heroUp(id,'skill',' trains to level'); }
 function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();h.trinkets.push(tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id);const t=TRINKETS.find(x=>x.id===tid);toast(`${h.name.split(' ')[0]} equips ${t?t.n:'a trinket'}`);}
 function unequipTrinket(id,tid){const h=heroById(id);SFX.click();h.trinkets=h.trinkets.filter(x=>x!==tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id);}
 function dismissHero(id){const h=heroById(id);

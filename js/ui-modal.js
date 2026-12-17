@@ -121,8 +121,9 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  <p style="margin:8px 0"><b class="gold">Stress</b> is a second health bar (0–${TUNE.stress.max}). Dread skills, crits, dark fights and grim finds
  raise it; support skills, Pass, victories and the camp fire ease it. At ${TUNE.stress.resolve} a hero reaches their breaking point (once per expedition):
  most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span class="tealc">virtue</span>.
- At ${TUNE.stress.max} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions; the tavern and abbey ease it,
- at prices that rise with your furthest camp.</p>
+ At ${TUNE.stress.max} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the tavern takes a little off
+ and keeps the hero ready (once a week), the abbey takes a lot but the hero sits out the next expedition. Their prices rise with
+ your furthest camp.</p>
  <p style="margin:8px 0"><b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what
  is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now.
  Radiant: foes deal ${Math.round((1-TUNE.torch.enemyDmgRadiant)*100)}% less damage. Dim: +${TUNE.torch.roundStressLow} stress

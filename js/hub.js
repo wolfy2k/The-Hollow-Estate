@@ -41,7 +41,8 @@ function newGame(){ audio(); startDrone(); SFX.bell();
  G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
   narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
-   +'Raise a party, provision them well, and take the Ještěd Road. Reach a camp to rest and return safely. '
+   +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free) before you take the road. '
+   +'Then provision your party and walk the Ještěd Road. Reach a camp to rest and return safely. '
    +'Somewhere beyond the snow, the way to your inheritance waits to be discovered.','To the Village'); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
@@ -57,12 +58,18 @@ function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The 
  :'Read the notice board, finish what is posted, and the manor’s ways will open up to you.'; }
 function resetCampaign(){ confirmModal('Abandon this campaign entirely? Heroes, graves and gold will be forgotten.',()=>{
   localStorage.removeItem(SAVE_KEY); G=null; EXP=null; UI.screen='title'; render(); }); }
+/** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
+function hubBuild(){ closeModal(); SFX.click(); UI.vBuild=true; UI.vSel=null; UI.vPlace=null; UI.vTray=true; render(); }
 /* "Before you march": jump buttons built from data the hub already keeps. */
-function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting);
- const st=[...ready].sort((a,b)=>b.stress-a.stress)[0];
- if(st&&st.stress>=15)rows.push({t:`<b>${esc(st.name.split(' ')[0])}</b> carries ${Math.round(st.stress)} stress${st.stress>=70?' <span class="red">— near breaking</span>':''}.`,b:'Relief',a:'hubTab',a1:'relief',a2:st.stress>=60?'Abbey':'Tavern'});
+function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting),hs=villageHouses();
+ if(!hs.coach)rows.push({t:'The <b>Stagecoach</b> lies in ruins — raise it (free) so recruits can arrive.',b:'Build',a:'hubBuild'});
+ if(!hs.shop)rows.push({t:'The <b>Supplies</b> shed is not raised — build it (free) to buy provisions.',b:'Build',a:'hubBuild'});
+ const st=[...ready].sort((a,b)=>b.stress-a.stress)[0],to=st&&st.stress>=60&&hs.abbey?'abbey':hs.tavern?'tavern':hs.abbey?'abbey':'';
+ const near=st&&st.stress>=70?' <span class="red">— near breaking</span>':'';
+ if(st&&st.stress>=15&&to)rows.push({t:`<b>${esc(st.name.split(' ')[0])}</b> carries ${Math.round(st.stress)} stress${near}.`,
+  b:to==='abbey'?'Abbey':'Tavern',a:'hubTab',a1:to});
  if(G.coach.length)rows.push({t:`<b>${G.coach.length}</b> new arrival${G.coach.length===1?'':'s'} at the stagecoach${G.roster.length>=rosterCap()?' (roster full)':''}.`,b:'Meet them',a:'hubTab',a1:'coach'});
- const up=UPGRADES.find(u=>G.upgrades[u.id]<3&&canAfford(u.cost(G.upgrades[u.id])));
+ const up=upgradesReady()[0];
  if(up)rows.push({t:`You can afford a <b>${up.n}</b> upgrade.`,b:'Upgrades',a:'hubTab',a1:'upgrades',a2:up.n});
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
@@ -81,4 +88,4 @@ function noticeBoardHTML(){
    <span class="small">${m.d} · <span class="gold">${m.reward}g</span></span></div>`).join('')}
   ${more?'<p class="small nb-more" style="margin-top:8px;text-align:center">More notices will be pinned as the winter drags on.</p>':''}</div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({continueGame, hubTab, newGame, resetCampaign});
+registerFns({continueGame, hubBuild, hubTab, newGame, resetCampaign});

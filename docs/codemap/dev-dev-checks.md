@@ -1,2 +1,2 @@
-# dev/dev-checks.js · 285 lines
+# dev/dev-checks.js · 341 lines
 Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.

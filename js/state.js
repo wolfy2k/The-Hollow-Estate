@@ -14,10 +14,12 @@ function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Ma
  let first=female?pick(NAMES_F):pick(NAMES_M);
  for(let i=0;i<12&&taken.has(first);i++)first=female?pick(NAMES_F):pick(NAMES_M);
  const name=first+' '+pick(SURNAMES)[female?1:0];
- const h={id:uid(),name,cls,level,xp:level*4,hp:0,stress:RI(0,15),quirks:[],affliction:null,virtue:null,
+ // a standing Graveyard (read straight from G: state.js sits below village-state.js) sends recruits in calm and unflawed
+ const graves=!!(G&&G.village&&G.village.houses&&G.village.houses.graveyard);
+ const h={id:uid(),name,cls,level,xp:level*4,hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,
   weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false,kit:defaultKit()};
  if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).n);
- if(Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
+ if(!graves&&Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
  h.hp=maxHp(h); return h; }
 /** Default combat kit: the class's first TUNE.combat.kitSize skills. */
 function defaultKit(){ return [...Array(TUNE.combat.kitSize).keys()]; }
@@ -31,10 +33,16 @@ function heroSkills(h){ return heroKit(h).map(i=>CLASSES[h.cls].skills[i]); }
 function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); // temporary stub so newHero can avoid duplicate names
  const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);h.stress=0;start.push(h);G.roster.push(h);});
  G=keep;
- return {v:1,gold:1200,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:['t2','t6'],
-  upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
-  stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},
-  coach:[],reliefUsed:{tavern:0,abbey:0},expedition:null,seenIntro:false,path:{best:0},locations:defaultLocations(),quests:defaultQuests()}; }
+ // an empty village: only the Road Gate stands; Stagecoach and Supplies are free to raise in Build mode
+ return {v:1,gold:450,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:[],
+  upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
+  stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),
+  coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},
+  locations:defaultLocations(),quests:defaultQuests()}; }
+/** Supplies: TUNE.shop.trinketSlots random trinkets not owned yet (worn ones are in G.trinkets too). */
+function rollShopStock(owned){ const pool=TRINKETS.map(t=>t.id).filter(id=>!owned.includes(id)),out=[];
+ while(out.length<TUNE.shop.trinketSlots&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);
+ return out; }
 let saveCorrupt=false;
 let _saveWarned=false; // warn about a failing save only once
 function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
@@ -45,8 +53,9 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.gold=Math.max(0,+g.gold||0); g.crests=Math.max(0,+g.crests||0); g.busts=Math.max(0,+g.busts||0); g.week=Math.max(1,+g.week||1);
  g.graveyard=Array.isArray(g.graveyard)?g.graveyard:[];
  g.trinkets=Array.isArray(g.trinkets)?g.trinkets.filter(id=>TRINKETS.some(t=>t.id===id)):[];
- g.upgrades=Object.assign({smith:0,guild:0,tavern:0,abbey:0,coach:0},g.upgrades||{});
- g.reliefUsed=Object.assign({tavern:0,abbey:0},g.reliefUsed||{});
+ g.upgrades=Object.assign({smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},g.upgrades||{});
+ g.reliefUsed=Object.assign({tavern:0,abbey:0,sanitarium:0},g.reliefUsed||{});
+ g.shopStock=Array.isArray(g.shopStock)?g.shopStock.filter(id=>TRINKETS.some(t=>t.id===id)):[];
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0))};
  g.locations=defaultLocations(g.locations);
@@ -116,6 +125,8 @@ function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
   crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*6,stressRes:m.stressRes,
   bleedRes:20+m.bleedRes,blightRes:20+m.blightRes,healPct:m.healPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
+/** Weekly arrivals at the Stagecoach; without a standing Stagecoach nobody comes. */
 function refreshCoach(){ const n=3+G.upgrades.coach; G.coach=[];
+ if(!(G.village&&G.village.houses&&G.village.houses.coach))return;
  const classes=Object.keys(CLASSES);
  for(let i=0;i<n;i++)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }

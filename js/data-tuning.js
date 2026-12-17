@@ -28,12 +28,19 @@ const TUNE={
  },
  // village relief between expeditions: cost = base + perCamp × best camp reached − discount × upgrade level
  relief:{
-  tavern:{base:120,perCamp:6,discount:20,heal:40},
-  abbey:{base:180,perCamp:9,discount:25,heal:60}
+  tavern:{base:60,perCamp:3,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week
+  abbey:{base:220,perCamp:11,discount:30,min:110,heal:100}, // deep relief, hero sits out the next expedition
+  // Sanitarium: price = base + perLevel × hero level − discount × upgrade level (never below min); 1 + upgrade beds a week
+  sanitarium:{affBase:220,affPerLevel:60,affDiscount:25,affMin:80,affStressCap:60,
+   quirkBase:140,quirkPerLevel:50,quirkDiscount:20,quirkMin:50}
  },
+ // supply prices: the road ×(1 + perCamp × start camp); the manor by mission tier
+ supplyScale:{perCamp:.10,tierMult:[1,1.25,1.5]},
+ // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
+ shop:{trinketPrice:300,trinketSlots:2,heirloomPrice:300},
  expedition:{
-  victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.3, victoryRelicChance:.5,
-  treasureTrinketChance:.55, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,
+  victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.12, victoryRelicChance:.5,
+  treasureTrinketChance:.3, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   walkDist:1860, walkDur:5100, returnWalkDur:850, walkInDur:780,
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
@@ -71,8 +78,8 @@ const TUNE={
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
-  // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg grow at kneeRate (loot keeps its rate)
-  scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.175,knee:12,kneeRate:.8},
+  // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg/loot grow at kneeRate
+  scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.13,knee:12,kneeRate:.8},
   torchStep:[8,11],        // road torch drain per crossroads: a full lantern reaches the next camp around Bright (~53)
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor), so the road is never a dead lantern
   // even with no oil left (a stretch costs ~47; oil on top keeps the party Bright/Radiant)

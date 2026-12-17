@@ -7,16 +7,17 @@
 /** Build grid in cells (houses are 2x2; keep it EVEN). Everything else (gate, road, clearings) derives from it. */
 const VGRID=10, VMARGIN=1;
 const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road centre line, east/south edge of the grid
-/** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id. */
+/** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id;
+    `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
- {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach'},
- {id:'tavern',img:'v-tavern',n:'Tavern',tab:'relief',up:'tavern'},
- {id:'abbey',img:'v-abbey',n:'Abbey',tab:'relief',up:'abbey'},
- {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'relief'},
- {id:'smith',img:'v-smith',n:'Blacksmith',tab:'upgrades',up:'smith'},
- {id:'guild',img:'v-guild',n:'Guild Hall',tab:'upgrades',up:'guild'},
- {id:'shop',img:'v-shop',n:'Supplies',tab:'shop'},
- {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard'}];
+ {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach',cost:0,d:'Recruits arrive each week'},
+ {id:'shop',img:'v-shop',n:'Supplies',tab:'shop',cost:0,d:'Provisions, trinkets, heirlooms'},
+ {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard',cost:150,d:'Recruits come calm, unflawed'},
+ {id:'tavern',img:'v-tavern',n:'Tavern',tab:'tavern',up:'tavern',cost:300,d:'Cheap −25 stress, no rest'},
+ {id:'smith',img:'v-smith',n:'Blacksmith',tab:'smith',up:'smith',cost:500,d:'Weapon & armour upgrades'},
+ {id:'guild',img:'v-guild',n:'Guild Hall',tab:'guild',up:'guild',cost:600,d:'Skill training'},
+ {id:'abbey',img:'v-abbey',n:'Abbey',tab:'abbey',up:'abbey',cost:750,d:'Deep −100 stress, sits out'},
+ {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks'}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor'};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
@@ -44,15 +45,29 @@ function vFits(houses,x,y,skip){
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>VGRID-2||y>VGRID-2)return false;
  return Object.keys(houses).every(id=>id===skip||Math.abs(houses[id][0]-x)>=2||Math.abs(houses[id][1]-y)>=2); }
 /** G.village, repaired (old saves, hand-edited data): valid ids, whole cells, no overlaps. A save made on a smaller grid is
-    re-centred on the current one; a fresh save gets the default layout. */
+    re-centred on the current one; a save without a village gets the default layout. Charters (`owned`) are carried over;
+    a save without them owns every house that stands. */
 function villageData(){
  const gv=G.village,has=!!(gv&&gv.houses),raw=has?gv.houses:VDEFAULT,sh=has?(VGRID-(gv.grid||8))>>1:0;
  const houses=/** @type {Record<string,number[]>} */({});
  for(const b of VBUILD){ const p=raw[b.id]; if(!p)continue; const x=Math.floor(+p[0])+sh,y=Math.floor(+p[1])+sh;
   if(vFits(houses,x,y))houses[b.id]=[x,y]; }
- G.village={houses,grid:VGRID}; return G.village; }
+ const own=gv&&Array.isArray(gv.owned)?gv.owned.filter(id=>vBuildOf(id)):[];
+ for(const id in houses)if(!own.includes(id))own.push(id);
+ G.village={houses,grid:VGRID,owned:own}; return G.village; }
+/** Has this building been paid for once (its charter survives demolition)? */
+function villageOwned(id){ return villageData().owned.includes(id); }
+/** Gold to raise a building now: free once owned, else its VBUILD cost. */
+function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:b.cost; }
+/** Raise a building from its plan at (x,y): pays the gold the first time, keeps the charter. False if no room or too poor.
+    A new Stagecoach with fewer than four heroes around calls recruits at once (else the week could never advance). */
+function villageRaise(id,x,y){ const cost=villageCost(id); if(villageHouses()[id]||G.gold<cost)return false;
+ if(!villagePlace(id,x,y))return false;
+ G.gold-=cost; const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);
+ if(id==='coach'&&G.roster.length+G.coach.length<4)refreshCoach();
+ save(); return true; }
 function villageHouses(){ return villageData().houses; }
-/** Plans: every building that is not standing. TEMP (owner): all plans unlocked for testing, until plan drops on the road exist. */
+/** Plans: every building that is not standing (each can be raised for gold, DESIGN-ECONOMY.md). */
 function villagePlans(){ const h=villageHouses(); return VBUILD.filter(b=>!h[b.id]); }
 function villagePlace(id,x,y){ const h=villageHouses(); if(!vBuildOf(id)||!vFits(h,x,y,id))return false;
  h[id]=[x,y]; save(); return true; }
@@ -68,10 +83,10 @@ function villageRichness(){ return Object.keys(villageHouses()).length+Object.va
 function villageSig(){ const h=villageHouses();
  return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness(); }
 /** Small text on a house ("3 ARRIVALS"): what needs attention there, or ''. */
-function villageSub(id){
- const stressed=G.roster.filter(h=>!h.resting&&(h.stress>=70||h.affliction)).length;
- const ready=UPGRADES.filter(u=>G.upgrades[u.id]<3&&canAfford(u.cost(G.upgrades[u.id]))).length;
- const s={coach:G.coach.length?G.coach.length+' arrivals':'',tavern:stressed?stressed+' strained':'',
-  sanitarium:G.roster.some(h=>h.affliction)?'affliction!':'',guild:ready?ready+' ready':'',
-  shop:'pack',graveyard:G.graveyard.length?G.graveyard.length+' fallen':''};
+function villageSub(id){ const ready=!G.roster.length?[]:G.roster.filter(h=>!h.resting);
+ const strained=ready.filter(h=>h.stress>=40&&!h.tavernUsed).length,weary=ready.filter(h=>h.stress>=60).length;
+ const up=upgradesReady().length,stock=shopOffer().length;
+ const s={coach:G.coach.length?G.coach.length+' arrivals':'',tavern:strained?strained+' strained':'',abbey:weary?weary+' weary':'',
+  sanitarium:G.roster.some(h=>h.affliction)?'affliction!':'',guild:up?up+' ready':'',
+  shop:stock?stock+' trinket'+(stock===1?'':'s'):'pack',graveyard:G.graveyard.length?G.graveyard.length+' fallen':''};
  return s[id]||''; }

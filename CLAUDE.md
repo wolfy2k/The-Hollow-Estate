@@ -63,4 +63,6 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 
 ## Design rules & status
 Owner decisions for the Ještěd Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
+The village economy (empty start, building prices and charters, the 8 houses' roles, relief, Supplies shop, provision prices/caps,
+trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.

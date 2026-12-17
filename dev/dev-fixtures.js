@@ -4,8 +4,16 @@
 (function (DEV) {
   const { q, sleep, waitFor, nums } = DEV;
 
+  /** Old-style rich start for fixtures: every house raised and owned (default layout), 1200g, two trinkets, recruits waiting.
+      Pass `empty=1` to a fixture to keep the real fresh start (empty village, 450g, no trinkets). */
+  function buildAll(p) {
+    if (p.empty) return;
+    G.village = { houses: JSON.parse(JSON.stringify(VDEFAULT)), grid: VGRID, owned: VBUILD.map(b => b.id) };
+    G.gold = Math.max(G.gold, 1200); if (!G.trinkets.length) G.trinkets = ['t2', 't6'];
+    refreshCoach(); save();
+  }
   async function toHub(p) {
-    localStorage.clear(); newGame(); await sleep(60); closeModal();
+    localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
     if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
@@ -16,7 +24,7 @@
     const st = settings();
     if (!p.hint) st.vHint = true;
     try { localStorage.setItem('hollow-estate-settings', JSON.stringify(st)); } catch (e) {}
-    newGame(); await sleep(40); closeModal(); const toastEl = $('#toast'); if (toastEl && !p.hint) toastEl.className = 'toast';
+    newGame(); await sleep(40); closeModal(); buildAll(p); const toastEl = $('#toast'); if (toastEl && !p.hint) toastEl.className = 'toast';
     if (p.freeze || p.reduce) document.body.classList.add('reduce-motion');
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
     if (p.manor || p.done != null) manorState(parseInt(p.done || '0', 10) || 0);
@@ -143,6 +151,6 @@
     return r;
   }
 
-  Object.assign(DEV, { toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
+  Object.assign(DEV, { buildAll, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
   window.__dev = { runFixture };
 })(window.DEV);

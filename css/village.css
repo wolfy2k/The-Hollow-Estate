@@ -73,6 +73,7 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .vplan img{width:100%;height:44px;object-fit:contain}
 .vplan b{font-size:calc(12px*var(--ts,1));text-align:center}
 .vplan:disabled{opacity:.5;cursor:not-allowed}
+.vplan .vplan-d{font-size:calc(10px*var(--ts,1));line-height:1.2;text-align:center;opacity:.8}
 /* ===== Corner HUD ===== */
 .vhud{position:absolute;inset:0;pointer-events:none;z-index:100}
 .vhud>*{pointer-events:auto}
