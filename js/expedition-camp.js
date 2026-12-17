@@ -251,6 +251,13 @@ function campStakes(){
  const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  return {c,carried,bonus,total:carried+bonus,next:roadBonusAtCamp(c+1),newBest:c+1>best,worn,other:o.join(' · ')};
 }
+/** Nothing carried, no bonus earned and no finds: a fresh start (e.g. continuing from a camp), so nothing to bank or risk. */
+function campEmptyHanded(k){ return k.total<=0&&!k.other; }
+/** What a Ride Home banks or a wipe would lose, in words: only the parts that exist ("500g carried + 360g road bonus"). */
+function campSumParts(k){ const p=[]; if(k.carried)p.push(gFmt(k.carried)+' carried'); if(k.bonus)p.push(gFmt(k.bonus)+' road bonus');
+ return p.join(' + '); }
+/** "860g and all finds", "860g", "your finds". */
+function campStakeText(k){ return k.total>0?gFmt(k.total)+(k.other?' and all finds':''):'your finds'; }
 /** Gold as "1,085g". */
 function gFmt(v){ return v.toLocaleString('en-US')+'g'; }
 /** The risks that apply right now: an unused camp fire, worn heroes, a low lantern without oil. */
@@ -268,9 +275,15 @@ function campNextLine(k){
 /** Ride Home / the carriage: what you bank now, with what pressing on would offer underneath. */
 function campRideHomeHTML(){
  const k=campStakes();
+ if(campEmptyHanded(k))return `<h2>Camp ${k.c} · Ride home?</h2><div class="cc-side cc-safe">
+  <p class="cc-sum">You carry nothing and have walked no road from this camp yet:
+  riding home now ends the expedition empty-handed.</p></div>
+  <p class="cc-alt">${campNextLine(k)}.</p>
+  <div class="row cc-btns">${uiBtn({label:'Stay at camp',act:'closeModal',tone:'primary'})}
+  ${uiBtn({label:'Ride home anyway',act:'campRideHome'})}</div>`;
  return `<h2>Camp ${k.c} · Ride home?</h2><div class="cc-side cc-safe">
   <div class="cc-total">+${gFmt(k.total)}</div>
-  <p class="cc-sum">${gFmt(k.carried)} carried + ${gFmt(k.bonus)} road bonus${k.other?'<br>'+k.other:''}</p>
+  <p class="cc-sum">${campSumParts(k)}${k.other?(k.total?'<br>':'')+k.other:''}</p>
   <p class="cc-note">Safe. Everything comes home.</p></div>
   <p class="cc-alt">Press on instead: ${campNextLine(k).replace(/^Next camp/,'the next camp')}.</p>
   <div class="row cc-btns">${uiBtn({label:'Ride Home · +'+gFmt(k.total),act:'campRideHome',tone:'primary'})}
@@ -282,7 +295,7 @@ function campLeaveHTML(id){
  const warn=campWarnings(k).map(x=>`<li class="cc-warn">${esc(x)}</li>`).join('');
  return `<h2>Leave camp by ${name}?</h2><div class="cc-side cc-risk">
   <div class="cc-road" style="color:${info.col}">${info.ic} ${esc(info.lbl)}</div>
-  <ul class="cc-risks"><li><b>At stake: ${gFmt(k.total)}${k.other?' and all finds':''}</b> — if the party falls, nothing comes home</li>
+  <ul class="cc-risks"><li><b>At stake: ${campStakeText(k)}</b> — if the party falls, nothing comes home</li>
   <li>${campNextLine(k)}</li><li>${esc(campDangerLine(k.c))}</li>${warn}</ul></div>
   <div class="row cc-btns">${uiBtn({label:'Take '+name,act:'campGo',a1:id,tone:'primary'})}
   ${uiBtn({label:'Ride home instead · +'+gFmt(k.total),act:'campRideHome'})}
@@ -293,6 +306,7 @@ function showRideHome(){ if(!extAtCamp()||EXP.over||scene().busy)return; SFX.cli
 /** A board tapped at a camp asks first (moveExteriorTo). Returns true when it opened the panel instead of walking. */
 function campLeaveAsk(id){
  if(!extAtCamp()||EXP.over||scene().busy)return false;
+ if(campEmptyHanded(campStakes()))return false; // nothing to bank or lose yet (a fresh start): just walk
  SFX.click(); modal(campLeaveHTML(id)); return true;
 }
 function campRideHome(){ closeModal(); extractAtMilestone(); }

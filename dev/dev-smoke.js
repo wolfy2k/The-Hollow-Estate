@@ -285,6 +285,16 @@
       await moveExteriorTo(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });
+    await step('camps: a fresh start from a camp has nothing at stake (boards walk, Ride Home says so)', async () => {
+      await toExterior({ start: '1' }); const r0 = EXP.room, id = EXP.map.adj[r0][0];
+      if (EXP.gold || extStepsWalked()) return 'not a fresh start';
+      askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
+      if (!/carry nothing/.test(html) || /\+0g/.test(html)) return 'ride home panel not adapted';
+      await moveExteriorTo(id);
+      if ($('#modal-root .modal')) return 'board asked with nothing at stake';
+      await waitFor(() => EXP.room === id, 8000);
+      return EXP.room === id || 'board did not walk';
+    });
     await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;

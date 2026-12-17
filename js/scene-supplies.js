@@ -37,8 +37,8 @@ function provisionButtons(room){ const P=provState(room);
  if(!P.flare)return h;
  // at a camp the carriage is the way home (a flare would be pointless there), kept apart from the camp-fire actions
  if(P.flare.atMs)return h+'<button class="prov-btn ext-milestone-btn" data-act="askRideHome"'
-  +` title="Return to the village with all your spoils and the full road bonus (+${P.bg}g)">`
-  +`Ride Home<span class="sub">return to village · safe · +${P.bg}g</span></button>`;
+  +` title="Return to the village with all your spoils and the full road bonus${P.bg?' (+'+P.bg+'g)':''}">`
+  +`Ride Home<span class="sub">return to village · ${P.bg||EXP.gold?'safe · +'+P.bg+'g':'nothing gathered yet'}</span></button>`;
  return h+btn(P.flare,'useFlare','ext-flare-btn');
 }
 /** The Items dialog out of combat: every provision with what it does now, or why it cannot be used. */
