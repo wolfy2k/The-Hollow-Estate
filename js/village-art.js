@@ -215,7 +215,7 @@ function vProp(c,x,y,s,kind){
  }
  c.restore(); }
 
-/** Lit windows per painted house, found in the art: x,y (% of the picture) and size (% of its width). Lets them flicker. */
+/** Lit windows per painted house, found in the art: x,y (% of the picture) and size (% of its width). Lets them glow. */
 function vWinTable(){ return VWIN; }
 const VWIN={
  coach:{ar:1.892,w:''}, graveyard:{ar:1.774,w:''}, // no lit windows to speak of (listed so `npm run check` knows they were looked at)
@@ -238,6 +238,6 @@ const VWIN={
 /** Candle-lit window glows laid over a house picture (positions in % of the picture, so they follow any size). */
 function villageWindowsHTML(id,loc){ const o=vWinTable()[id]; if(!o||!o.w)return '';
  const items=o.w.split(' ').filter(Boolean).map((t,i)=>{ const [x,y,r]=t.split(',').map(Number);
-  return `<i style="left:${x}%;top:${y}%;width:max(${(r*5.4).toFixed(1)}%,12px);animation-duration:${(2.2+(i*.83)%2.4).toFixed(1)}s;"
-   +"animation-delay:-${((i*1.37)%4).toFixed(1)}s"></i>`; }).join('');
+  const anim=`animation-duration:${(6+(i*1.31)%4).toFixed(1)}s;animation-delay:-${((i*1.37)%8).toFixed(1)}s`;
+  return `<i style="left:${x}%;top:${y}%;width:max(${(r*5.4).toFixed(1)}%,12px);${anim}"></i>`; }).join('');
  return `<span class="vwins${loc?' vwins-loc':''}" style="aspect-ratio:${o.ar}">${items}</span>`; }

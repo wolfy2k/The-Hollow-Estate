@@ -32,17 +32,20 @@ function villageGeo(){
  return geo; }
 /** Chimney spots (% across the house) that breathe a little smoke. */
 const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:50,shop:40};
-function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id);
+function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id),up=villageUpMark(id);
  const sm=VSMOKE[id]?`<i class="vsmoke" style="left:${VSMOKE[id]}%"></i><i class="vsmoke vs2" style="left:${VSMOKE[id]}%"></i>`:'';
  const fg=id==='smith'?'<i class="vforge"></i>':'';
  return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}" data-act="villageHouse" data-a1="${id}" data-house="${id}"
-  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]}" aria-label="${b.n}${sub?', '+sub:''}">
+  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]}"
+  aria-label="${b.n}${sub.t?', '+sub.t:''}${up?', upgrade ready':''}">
   <img src="assets/${b.img}.webp" alt="" draggable="false">${villageWindowsHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}
-  <span class="vl">${b.n}${sub?`<small>${sub}</small>`:''}</span></button>`; }
-function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait;
- return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="Road Gate, embark"
+  <span class="vl">${villageLabelHTML(up+b.n,sub)}</span></button>`; }
+/** A map label: the name, then its subtitle (red when urgent). */
+function villageLabelHTML(name,sub){ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:''); }
+function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('gate');
+ return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="Road Gate, ${sub.t.toLowerCase()}"
   style="left:${(p?VMID-1:VE)*cs}px;top:${(p?VE+.35:VMID-1)*cs}px;width:${(p?2:1)*cs}px;height:${(p?1.15:2)*cs}px;z-index:${p?20:15}">
-  ${villageGateArt(p)}<span class="vl">Road Gate<small>Embark</small></span></button>`; }
+  ${villageGateArt(p)}<span class="vl">${villageLabelHTML('Road Gate',sub)}</span></button>`; }
 function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.2*cs;
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
@@ -57,12 +60,15 @@ function villageHudHTML(){
  const pop=UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:'';
  const tools=UI.vBuild?`<span class="vtools" id="vbar">${villageBarHTML()}</span>`:'';
  return `<div class="vhud">
-  ${villageBtn({cls:'vtl',act:'villageRoster',label:`Roster <span class="vsub">${G.roster.length}/${rosterCap()}</span>`})}
+  ${villageBtn({cls:'vtl',act:'villageRoster',label:`Roster <span class="vsub">${G.roster.length}/${rosterCap()}</span>${vLevelsBadge()}`})}
   <div class="vbl vdock">${pop}<div class="vrow">
    ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?'Done':'Build'})}${tools}
   </div></div>
   <div class="vbr">${villageBtn({act:'villageJump',a1:'home',aria:'Village',title:'Village',label:'⌂'})}
    ${villageBtn({act:'villageJump',a1:'far',aria:'Furthest camp',title:'Furthest camp',label:'★'})}</div></div>`; }
+/** Gold ↑N on the Roster button while N heroes can level up. */
+function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
+ return n?`<span class="vlvl" title="${n} hero${n===1?'':'es'} ready to level up">↑${n}</span>`:''; }
 /** A HUD button floating over the map: the shared button, as a pill (the only place buttons are round). */
 function villageBtn(o){ return uiBtn({size:'bar',round:true,...o}); }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
@@ -115,29 +121,27 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  const id=vBuildOf(t)?t:t==='relief'||t==='upgrades'?(named?named.id:t==='relief'?'tavern':'smith'):null;
  if(!id){ closeModal(); return; }
  if(!villageHouses()[id])return villageNotBuilt(id); UI.place=place||vBuildOf(id).n;
- if(id==='board'){ UI.vBoardOpen=true; villageBoardRender(); return; }
+ if(id==='board'){ villageOpenBoard(); return; }
  villageModal(id); }
-function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null,up=u?upgradeCard(u):'';
- const pages={coach:()=>hubCoach()+up,tavern:()=>hubTavern()+up,abbey:()=>hubAbbey()+up,sanitarium:()=>hubSanitarium()+up,
-  smith:()=>up+hubSmithy(['weapon','armor']),guild:()=>up+hubSmithy(['skill']),graveyard:hubGraveyard,shop:hubShop};
- return (pages[b.tab]||hubShop)(); }
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
   <img class="vm-art" src="assets/${b.img}.webp" alt=""><h2>${b.n}</h2></div>${villagePage(id)}</div>`); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
-function villageRoster(again){ if(!again)SFX.click(); modal(`<div class="vmodal" data-vh="roster"><h2>Roster</h2>${hubRoster()}</div>`); }
-/** Floating Notice Board panel (styled like the road's Map/Lantern window). */
+function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a redraw keeps the phone on the hero page
+ rosterDialog(); }
+/** Floating Notice Board panel (styled like the road's Map/Lantern window): notices first, then what the village needs. */
 function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
- el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3>
-  <button class="ghost vb-x" aria-label="Close" data-act="villageToggleBoard">✕</button></div>
-  <p class="narrator" style="margin:6px 0">“${hubNarratorLine()}”</p>${noticeBoardHTML()}${marchChecklist()}
-  <div class="row vb-foot"><span class="small">Expeditions completed: <b style="color:#fff">${G.missionsDone}</b> · Week ${G.week}</span>
-   <span class="spacer"></span><button class="ghost" data-act="villageToggleBoard">Close</button></div>`; }
-function villageToggleBoard(){ SFX.click(); UI.vBoardOpen=!UI.vBoardOpen; villageBoardRender(); }
+ el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3><span class="small vb-week">Week ${G.week} · ${G.missionsDone} expeditions</span>
+  ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:'Close'})}</div>
+  <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
+/** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
+    (a full render, so the house label drops its NEW count too). */
+function villageOpenBoard(){ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }
+function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
  modal(`<div class="vmodal" data-vh="victory"><div class="panel" style="margin:4px 0;text-align:center">

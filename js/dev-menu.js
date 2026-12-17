@@ -1,0 +1,211 @@
+/* The Hollow Estate — Ještěd · js/dev-menu.js
+   Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
+   (village: gold, houses, heroes, weeks · road: next camp, ambush · manor: reveal map · combat: win / lose · …).
+   Off for players. Turn it on once with ?devmenu=1 (remembered in localStorage), off with ?devmenu=0,
+   the drawer's "Hide Dev" button, or Ctrl+Shift+D. Never shown inside ?fixture= / ?smoke= runs unless asked.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+const DEVM_KEY='hollow-dev-menu';
+const DEVM={open:false,on:false,scr:'',tick:0};
+(function devMenuBoot(){
+ const q=new URLSearchParams(location.search),v=q.get('devmenu');
+ try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
+  DEVM.on=v==='1'||(localStorage.getItem(DEVM_KEY)==='1'&&!/[?&](fixture|smoke|compare)=/.test(location.search)); }catch(e){}
+})();
+/** Which dev page fits right now: title, village, embark, road, manor, combat or summary. */
+function devScreen(){
+ if(UI.screen==='title'||!G)return 'title';
+ if(UI.screen==='hub')return 'village';
+ if(UI.screen==='embark')return 'embark';
+ if(UI.screen==='expedition'&&EXP){ if(EXP.over)return 'summary'; if(EXP.combat)return 'combat';
+  return isExterior()?'road':'manor'; }
+ return UI.screen; }
+/* ---------- the actions, by key (one dispatcher: data-act="devDo" data-a1="<key>") ---------- */
+/** After a change: save, redraw whatever screen is up, refresh the drawer. */
+function devDone(msg){
+ if(G)save();
+ if(UI.screen==='expedition')updateHUD(); else { render(); villageRefreshModal(); }
+ if(msg)toast('DEV · '+msg); devMenuRender(); }
+function devGold(n){ G.gold=n==null?0:Math.max(0,G.gold+n); popRes('gold'); devDone(n==null?'gold set to 0':`+${n} gold`); }
+function devRes(k,n){ G[k]=Math.max(0,G[k]+n); popRes(k); devDone(`+${n} ${k}`); }
+function devRaiseAll(){
+ G.village={houses:JSON.parse(JSON.stringify(VDEFAULT)),grid:VGRID,owned:VBUILD.map(b=>b.id)};
+ refreshCoach(); devDone('every house raised (default layout)'); }
+function devOwnAll(){ const v=G.village=G.village||{houses:{}}; v.owned=VBUILD.map(b=>b.id);
+ devDone('every charter owned: raising a house is free'); }
+function devMaxUpgrades(){ UPGRADES.forEach(u=>G.upgrades[u.id]=3); devDone('house upgrades at level 3'); }
+function devFillStore(){
+ G.store=normalizeStore(Object.fromEntries(Object.keys(PROVISIONS).map(k=>[k,storeCap(k)])));
+ devDone('storehouse full'); }
+function devHealAll(){
+ G.roster.forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false;
+  h.resting=false; h.tavernUsed=false; });
+ devDone('roster healed, calm and rested'); }
+function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(3,h.level+1); h.xp=Math.max(h.xp,xpForLevel(h.level)); h.hp=maxHp(h); });
+ devDone('roster +1 level (max 4)'); }
+function devXp(n){ G.roster.forEach(h=>{ h.xp+=n; }); devDone(`roster +${n} XP`); }
+function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=>t.id)])]; devDone('every trinket in the chest'); }
+function devNextWeek(){
+ G.week++; G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
+ refreshCoach(); G.shopStock=rollShopStock(G.trinkets); devDone('week '+G.week+': relief, recruits and shop rolled'); }
+function devRecruits(){ G.coachWeek=-1; refreshCoach();
+ devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
+function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
+function devManor(){
+ if(G.locations.manor!=='discovered'){ G.locations.manor='discovered'; G.quests=defaultQuests(); revealInitialQuests(); }
+ devDone('the manor is discovered, quests posted'); }
+/** Title screen: a fresh campaign with the old rich test village (every house, 1200g, full storehouse). */
+function devQuickStart(){
+ const go=()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); closeModal();
+  G.gold=1200; G.trinkets=['t2','t6']; devRaiseAll(); devFillStore(); };
+ if(load())confirmModal('DEV: replace the saved campaign with a fresh, fully built village?',go); else go(); }
+/* ---------- expedition (road + manor) ---------- */
+function devLight(){ EXP.torch=100; devDone('lantern full'); }
+function devPartyHeal(){
+ partyHeroes().forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.resolved=false; });
+ const C=EXP.combat;
+ if(C)C.heroes.forEach(u=>{ if(u.dead)return; u.hp=u.maxHp; u.dispHp=u.hp; u.trailHp=u.hp; u.dd=false; u.dispStress=0; });
+ devDone('party healed and calm'); }
+function devPack(){ Object.keys(PROVISIONS).forEach(k=>EXP.prov[k]=(EXP.prov[k]||0)+2); devDone('+2 of every provision in the pack'); }
+function devPackGold(){ EXP.gold+=250; devDone('+250 gold carried'); }
+function devReveal(){ EXP.map.rooms.forEach(r=>{ r.scouted=true; }); devDone('map revealed'); }
+function devObjective(){ EXP.objectiveDone=true; checkObjective(); devDone('objective marked done'); }
+function devEnd(ok){ if(EXP.combat){ EXP.combat=null; EXP.combatState=null; }
+ finishExpedition(ok); devMenuRender(); toast('DEV · expedition ended '+(ok?'(success)':'(failed: spoils lost)')); }
+/** Exterior: hop into the next crossroads without walking (marked cleared: no fight, no find). */
+function devHop(nextId){
+ const nxt=EXP.map.rooms[nextId];
+ nxt.visited=true; nxt.uncharted=false; nxt.cleared=true;
+ EXP.prevRoom=EXP.room; EXP.room=nextId; EXP.turns++; EXP.explored++;
+ EXP.depth=nxt.depth||(EXP.depth||0)+1; EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth); EXP.foeDepth=EXP.depth;
+ if(!nxt.expanded)expandCrossroads(nextId); }
+function devRoadReady(){ const s=scene();
+ if(s.busy||EXP.combat||EXP.roadLeg||EXP.over){ toast('DEV · wait until the party stands at a crossroads'); return false; }
+ return true; }
+/** Exterior: jump to the next camp (every crossroads between is skipped), then arrive there for real. */
+async function devNextCamp(){ if(!devRoadReady())return;
+ const target=campDepthOf(stretchOf(EXP.depth||0)+1);
+ for(let g=0;g<400&&(EXP.depth||0)<target-1;g++){ const n=(EXP.map.adj[EXP.room]||[])[0]; if(n==null)break; devHop(n); }
+ const last=(EXP.map.adj[EXP.room]||[])[0]; if(last==null)return;
+ devMenuClose(); await arriveExterior(last); devMenuRender(); }
+/** Exterior: arrive at the next crossroads now (its fight or find still happens). */
+async function devStep(){ if(!devRoadReady())return;
+ const n=(EXP.map.adj[EXP.room]||[])[0]; if(n==null)return;
+ devMenuClose(); await arriveExterior(n); devMenuRender(); }
+/** Exterior: an ambush on the road ahead, right now. */
+function devAmbush(){ if(!devRoadReady())return;
+ const to=(EXP.map.adj[EXP.room]||[])[0]; if(to==null)return;
+ EXP.roadLeg={from:EXP.room,to,branchIdx:1,splitP:.52,eventKind:'ambush',resolved:false};
+ devMenuClose(); enterRoadAmbush(EXP.roadLeg); }
+/** Manor: the room you stand in turns into a fight (the enemies a fled room would keep). */
+function devFightHere(){ const s=scene();
+ if(s.busy||EXP.combat){ toast('DEV · wait until the party stands still'); return; }
+ const room=EXP.map.rooms[EXP.room]; room.type='battle'; room.cleared=false;
+ room.fled=enemyComposition(room).map(key=>({key,hp:9999}));
+ devMenuClose(); enterRoomCombat(); }
+/* ---------- combat ---------- */
+function devCombatReady(){ const C=EXP.combat;
+ if(!C||C.ending){ toast('DEV · no fight to change'); return null; }
+ if(C.phase!=='player'){ toast('DEV · wait for your turn'); return null; }
+ return C; }
+async function devWin(){ const C=devCombatReady(); if(!C)return;
+ devMenuClose(); await Promise.all(C.enemies.filter(u=>!u.dead).map(killEnemy)); checkCombatEnd(); }
+async function devKillOne(){ const C=devCombatReady(); if(!C)return;
+ const u=C.enemies.find(x=>!x.dead); if(!u)return; await killEnemy(u); if(!checkCombatEnd())devMenuRender(); }
+/** The party falls for real (graveyard, as a wipe would leave it). */
+function devLose(){ const C=devCombatReady(); if(!C)return;
+ confirmModal('DEV: the whole party dies (they go to the graveyard). Lose the fight?',()=>{
+  C.heroes.filter(u=>!u.dead).forEach(u=>{ const h=u.hero; u.dead=true; u.hp=0;
+   G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause:'Struck down by the developer.'});
+   G.roster=G.roster.filter(x=>x.id!==h.id); });
+  EXP.party=[]; devMenuClose(); combatWipe(); }); }
+function devFoes1(){ const C=devCombatReady(); if(!C)return;
+ C.enemies.forEach(u=>{ if(!u.dead){ u.hp=1; u.dispHp=1; u.trailHp=1; } }); devDone('every foe at 1 HP'); }
+async function devStress(){ const C=devCombatReady(); if(!C)return;
+ C.heroes.forEach(u=>applyStress(u,40)); devMenuClose(); updateHUD(); await flushResolves(); }
+/* ---------- general ---------- */
+function devSpeed(v){ scene().speed=v; devDone('animation speed ×'+v); }
+function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back to the title screen?',()=>{
+ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
+ G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); }); }
+function devHide(){ try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
+ toast('Dev menu hidden · bring it back with ?devmenu=1 or Ctrl+Shift+D'); }
+const DEV_ACTS={
+ quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
+ cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
+ store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
+ trink:devTrinkets, week:devNextWeek, coach:devRecruits,
+ camp1:()=>devCamps(1), camp5:()=>devCamps(5), manor:devManor,
+ light:devLight, phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal, obj:devObjective,
+ endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
+ win:devWin, kill1:devKillOne, lose:devLose, foes1:devFoes1, stress:devStress,
+ sp1:()=>devSpeed(1), sp2:()=>devSpeed(2), sp4:()=>devSpeed(4), wipe:devWipeSave, hide:devHide};
+/* ---------- the drawer ---------- */
+const DEV_CAMPAIGN=[
+ ['Treasury',[['+100 gold','g100'],['+1000 gold','g1000'],['Gold 0','g0'],['+10 crests','cr10'],['+10 busts','bu10']]],
+ ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
+  ['All trinkets','trink']]],
+ ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach']]],
+ ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the manor','manor']]]];
+const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['Full lantern','light'],['+2 of each provision','pack'],
+ ['+250 gold carried','pgold']]];
+const DEV_END=['End the expedition',[['Success','endOk'],['Failure (spoils lost)','endBad']]];
+/** Sections of the dev drawer for a screen: [title, [[label, key], ...]] each. */
+function devSections(scr){
+ if(scr==='title')return [['Start',[['Quick start: built village','quick']]]];
+ if(scr==='village'||scr==='embark')return DEV_CAMPAIGN;
+ if(scr==='combat')return [['Fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],['Lose (party dies)','lose']]],
+  ['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress'],['Full lantern','light']]]];
+ if(scr==='road')return [['Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush']]],
+  DEV_PARTY,DEV_END];
+ if(scr==='manor')return [['Manor',[['Reveal map','reveal'],['Fight in this room','fight'],['Objective done','obj']]],DEV_PARTY,DEV_END];
+ return [];
+}
+const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Ještěd Road',manor:'Manor',combat:'Combat',summary:'Summary'};
+function devMenuHTML(scr){
+ const sec=(t,items)=>`<section class="dev-sec"><h3>${t}</h3><div class="dev-row">${
+  items.map(([label,key])=>uiBtn({label,act:'devDo',a1:key,size:'bar',tone:key==='lose'||key==='endBad'?'danger':''})).join('')
+  }</div></section>`;
+ const general=[];
+ if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
+ if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
+ const page=devSections(scr);
+ const x=uiBtn({label:'✕',act:'devToggle',size:'bar',aria:'Close dev menu'});
+ return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||scr}</b>${x}</div>
+  ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${
+   EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
+  ${page.length?page.map(([t,it])=>sec(t,it)).join(''):'<p class="dev-info">Nothing to cheat on this screen.</p>'}
+  ${sec('General',general)}`; }
+function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return;
+ DEVM.scr=devScreen(); p.innerHTML=devMenuHTML(DEVM.scr); }
+/** Build (or remove) the floating pill + drawer; they live on <body>, outside #app, so screen renders never wipe them. */
+function devMenuMount(){
+ let root=$('#dev-root');
+ if(!DEVM.on){ if(root)root.remove(); return; }
+ if(!root){ root=document.createElement('div'); root.id='dev-root'; document.body.appendChild(root); }
+ root.innerHTML=uiBtn({label:'Dev',act:'devToggle',size:'bar',round:true,id:'dev-fab',pressed:DEVM.open,
+  aria:'Developer menu',title:'Developer menu (Ctrl+Shift+D)'})
+  +`<aside id="dev-panel" class="dev-panel" aria-label="Developer menu"${DEVM.open?'':' hidden'}></aside>`;
+ devPlace(); devMenuRender(); }
+function devToggle(){ DEVM.open=!DEVM.open; devMenuMount(); }
+function devMenuClose(){ if(DEVM.open){ DEVM.open=false; devMenuMount(); } }
+function devDo(key){ const f=DEV_ACTS[key]; if(f)f(); }
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey&&e.shiftKey&&(e.key==='D'||e.key==='d')))return;
+ e.preventDefault(); if(!DEVM.on){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(err){} }
+ devToggle(); });
+/* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
+/** Place the pill bottom right: in the village it joins the ⌂ ★ corner row (just left of it); elsewhere it sits
+    above whatever owns the bottom edge (the expedition dock, the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */
+function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)return;
+ const br=UI.screen==='hub'&&$('.vbr'),b=br&&br.offsetParent?br.getBoundingClientRect():null;
+ let x=10,y=20;
+ if(b){ x=innerWidth-b.left+8; y=innerHeight-(b.top+b.bottom)/2-fab.offsetHeight/2; }
+ else { const dk=UI.screen==='expedition'&&$('#dock'),bar=UI.screen==='embark'&&$('.embark-bar');
+  if(dk)y=innerHeight-dk.getBoundingClientRect().top+10; else if(bar)y=bar.getBoundingClientRect().height+22; }
+ r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
+DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400); // check-ok (real-time UI poll)
+devMenuMount();
+/* controls reachable via data-act (see core.js registerFns) */
+registerFns({devDo, devToggle});

@@ -118,6 +118,8 @@ interface Expedition {
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
   foeDepth?: number;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
+  /** Battles won this run (road ambushes included); a flare or a retreat pays XP for these only. */
+  wins?: number;
 }
 
 /** The campaign (this is the save file; `v` is the save version). */
@@ -138,6 +140,8 @@ interface Game {
   village?: { houses: Record<string, number[]>; grid?: number; owned?: string[] };
   /** Supplies storehouse: provisions bought and waiting at home, by PROVISIONS key (each up to storeCap). */
   store: Record<string, number>;
+  /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
+  coachWeek?: number;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
   shopStock?: string[];
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean;
@@ -150,5 +154,7 @@ interface UIState {
   /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
   startCamp?: number;
   /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top], optional test box [w, h]. */
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean;
+  /** Roster dialog: on a phone, true = the hero page shows instead of the list; the hero id asked to be dismissed. */
+  rosOpen?: boolean; heroAsk?: string | null;
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
 }

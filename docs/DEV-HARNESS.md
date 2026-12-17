@@ -13,8 +13,21 @@ Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.j
 - Single fixture view: `npm run shot -- "?fixture=village&best=5&manor=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
-- `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full).
+- `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
 - `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&manor=1&done=N`.
 - `embark`, `explore`, `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
 - `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`.
 - `exterior`: `&start=N&depth=N&camp=N` (`camp=3` on a new game shows the Frozen Manor board), `&road=curio|ambush&curio=<name>`.
+
+## In-game Dev menu (`js/dev-menu.js`)
+A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a small scrolling drawer of cheats for the screen you are on. Off for players:
+turn it on once with `?devmenu=1` (remembered in localStorage) or **Ctrl+Shift+D**; off with `?devmenu=0` or the drawer's *Hide Dev*.
+It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`.
+- Title: quick start into a fully built village.
+- Village / Road Gate: gold, crests, busts; raise all houses, own all charters, max upgrades, fill storehouse, all trinkets;
+  heal & calm / level up heroes, new recruits; next week, unlock camps, discover the manor.
+- Ještěd Road: travel to the next camp, next crossroads, ambush now. Manor: reveal map, fight in this room, objective done.
+  Both: heal party, full lantern, provisions, carried gold, end the expedition (success / failure).
+- Combat (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), +40 stress (resolve test).
+- General: animation speed ×1/×2/×4 on expeditions, delete save, hide.
+Add an action: a function in `js/dev-menu.js`, a key in `DEV_ACTS`, a `[label, key]` entry in `devSections`.

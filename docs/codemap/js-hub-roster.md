@@ -1,4 +1,4 @@
-# js/hub-roster.js · 117 lines
-Village roster and stagecoach tabs, hero detail and upgrades of a hero.
-Consts: HERO_UP:44
-Functions: hubRoster:6 heroDetail:15 heroUpCost:46 heroUpMax:48 heroUpWhy:50 heroUpRow:54 hubSmithy:65 heroUp:70 kitHTML:75 toggleKit:84 spentGold:89 upWeapon:90 upArmor:91 upSkill:92 equipTrinket:93 unequipTrinket:94 dismissHero:95 rosterLine:98 hubCoach:103 recruit:113
+# js/hub-roster.js · 64 lines
+Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
+Consts: HERO_UP:7
+Functions: heroUpCost:9 heroUpMax:11 heroUpWhy:13 heroUpPreview:17 heroUp:22 levelUpWhy:27 levelUpPreview:30 levelUpHero:34 toggleKit:39 spentGold:44 upWeapon:45 upArmor:46 upSkill:47 equipTrinket:48 unequipTrinket:49 dismissHero:51 dismissNo:52 dismissYes:53 rosterLine:55 recruit:60

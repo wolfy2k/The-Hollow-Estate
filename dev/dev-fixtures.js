@@ -53,10 +53,16 @@
       else m.scrollLeft = sc === 'home' ? 0 : Math.max(0, u * cs - m.clientWidth * 0.45);
       m.dispatchEvent(new Event('scroll'));
     }
+    if (p.gold != null) G.gold = Math.max(0, parseInt(p.gold, 10) || 0);
+    if (p.stress) String(p.stress).split(",").forEach((v, i) => { if (G.roster[i]) G.roster[i].stress = +v || 0; });
+    if (p.dead) for (let i = 0; i < (parseInt(p.dead, 10) || 0); i++) { const h = newHero(["knight", "hunter", "cantor"][i % 3]);
+      G.graveyard.push({ name: h.name, cls: h.cls, level: i % 3, week: i + 1, cause: "Fell to the Hollow Steward." }); }
     if (p.modal) {
       if (p.modal === 'roster') villageRoster(true);
-      else if (p.modal === 'board' || p.modal === 'journal') { UI.vBoardOpen = true; villageBoardRender(); }
+      else if (p.modal === 'hero') { heroDetail(G.roster[0].id, 'roster'); if (p.ask) dismissHero(G.roster[0].id); }
+      else if (p.modal === 'board' || p.modal === 'journal') villageOpenBoard();
       else if (vBuildOf(p.modal)) villageModal(p.modal);
+      const mm = $("#modal-root .modal"); if (mm && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
     }
     await waitFor(() => $$('img').every(im => im.complete), 2500);
     await sleep(40);

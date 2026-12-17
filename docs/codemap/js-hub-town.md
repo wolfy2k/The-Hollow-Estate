@@ -1,4 +1,4 @@
-# js/hub-town.js · 182 lines
-Village buildings: upgrades, Tavern, Abbey, Sanitarium, Supplies (trinkets, heirlooms), graveyard.
-Consts: UPGRADES:6 RESTING_NOTE:57
-Functions: costStr:15 canAfford:16 upgradeCard:18 hubUpgrades:25 buyUpgrade:28 upgradesReady:33 reliefCost:36 sanCost:39 reliefSlots:43 reliefHead:46 reliefRow:51 reliefBtn:55 byStress:58 reliefWhy:60 hubTavern:63 hubAbbey:68 hubSanitarium:74 relief:85 sanPay:93 treatAffliction:95 treatQuirk:99 shopOffer:105 provMult:108 provPrice:109 provBuyable:111 restockPlan:114 buyProv:118 restockProv:121 storehouseHTML:125 hubShop:144 buyShopTrinket:160 buyHeirloom:164 hubGraveyard:167
+# js/hub-town.js · 105 lines
+Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
+Consts: UPGRADES:6 FORGE_KEYS:32
+Functions: costStr:15 canAfford:16 buyUpgrade:17 upgradesReady:22 reliefCan:25 quirkCan:28 forgeCan:34 cureCan:36 storeRestockable:39 storeLow:42 reliefCost:44 sanCost:47 reliefSlots:51 reliefWhy:54 relief:57 sanPay:65 treatAffliction:67 treatQuirk:71 shopOffer:77 provMult:80 provPrice:81 provBuyable:83 restockPlan:86 buyProv:90 restockProv:93 buyShopTrinket:96 buyHeirloom:100

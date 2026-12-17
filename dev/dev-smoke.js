@@ -88,6 +88,14 @@
     await step('new campaign -> village', async () => {
       await toHub({}); return (UI.screen === 'hub' && G && G.roster.length >= 4) || 'screen=' + UI.screen;
     });
+    await step('house subtitles: one honest count per house, urgent ones flagged', async () => {
+      const sub = id => villageSub(id), was = { ...G.store }, gold = G.gold;
+      if (sub('gate').t !== 'Embark') return 'gate with 4 ready: ' + sub('gate').t;
+      G.store.food = 0; const low = sub('shop'); G.store = was; if (!(low.t === 'low stock' && low.warn)) return 'no low stock warning';
+      G.gold = 0; const poor = sub('smith').t + sub('guild').t; G.gold = gold; if (poor) return 'forge counts with no gold: ' + poor;
+      if (!/can (forge|train)/.test(sub('smith').t + sub('guild').t)) return 'no forge count with gold';
+      return !/ready/.test(sub('guild').t) || 'Guild Hall still counts building upgrades';
+    });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
       if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
@@ -95,6 +103,7 @@
         if (id === 'board') {
           UI.vBoardOpen = false; villageToggleBoard();
           const bp = $('#vboard-panel'); if (!bp || bp.hidden || !(bp.innerHTML.length > 200)) return 'empty notice board';
+          if (G.coach.length && !/data-act="hubTab" data-a1="coach"/.test(bp.innerHTML)) return 'board does not offer the arrivals';
           UI.vBoardOpen = false; villageBoardRender(); continue;
         }
         villageModal(id); if (!(page() > 300)) return 'empty house page ' + id;
@@ -114,6 +123,24 @@
       if (UI.mission !== 'exterior' || !$('.start-picker')) return 'road destination not picked';
       $('[data-act="pickDest"][data-a1="manor"]').click();
       return (curDest() === 'manor' && UI.mission !== 'exterior') || 'manor destination not picked';
+    });
+    await step('roster: list beside the hero page; pick, step, keep scroll, dismiss in place', async () => {
+      await toHub({}); villageRoster(); const one = () => $('#modal-root .ros');
+      if (!one() || !$('#modal-root .ros-list') || !$('#modal-root .ros-detail')) return 'no list + page';
+      const b = rosterSorted()[1]; $(`#modal-root .ros-row[data-a1="${b.id}"]`).click();
+      if (one().dataset.hero !== b.id || !$('#modal-root .ros-row.sel[data-a1="' + b.id + '"]')) return 'pick did not select';
+      if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
+      if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
+      $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
+      toggleKit(b.id, 0); toggleKit(b.id, 0); if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
+      heroStep(1); const c = rosterSorted()[2]; if (one().dataset.hero !== c.id) return 'next did not step';
+      if ($('#modal-root .ros-detail').scrollTop !== 0) return 'a new hero did not open at the top';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); if (one().dataset.hero !== b.id) return 'arrow key';
+      if ($$('#modal-root .modal').length > 1) return 'dialog over dialog';
+      dismissHero(b.id); if (!$('#modal-root [data-act="dismissYes"]')) return 'no in-place confirm';
+      dismissNo(b.id); if ($('#modal-root [data-act="dismissYes"]')) return 'Keep did not cancel';
+      dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
+      return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
     });
     await step('hero detail modal opens', () => {
       heroDetail(G.roster[0].id);

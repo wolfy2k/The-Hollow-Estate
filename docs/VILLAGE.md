@@ -51,7 +51,7 @@ Toggled by the corner button (label becomes "Done"). Outside it, clicking empty 
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned`, so raising it again is free.
 - Esc cancels placing, then deselects, then leaves Build mode.
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
-  (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
+  (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
 
 ## Terrain and decoration
 
@@ -89,12 +89,13 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
 | `js/village-sound.js` | house sounds in view, the new-week bell |
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
+| `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
 | `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) and `v-manor` |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
-`hub-town.js` (`upgradeCard`, `hubRelief`, `hubGraveyard`), `hub-roster.js` (`hubRoster`, `hubCoach`, hero page).
+`hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (`hubRoster`, hero page, hero upgrades, `recruit`).
 
 ## State and saving
 
@@ -105,14 +106,23 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 
 ## Which house opens which page
 
-| House | Page in the modal |
+| House | Page in the modal (`js/village-pages.js`) |
 |---|---|
-| Stagecoach | arrivals (`hubCoach`) + Stagecoach Network upgrade |
-| Tavern, Abbey | Rest & Treatment (`hubRelief`) + their upgrade |
-| Sanitarium | Rest & Treatment (affliction cure) |
-| Blacksmith, Guild Hall | their upgrade card (`upgradeCard`) |
-| Supplies | storehouse (buy provisions, Restock for the road), trinkets, heirloom broker (`hubShop`) |
-| Graveyard | the fallen (`hubGraveyard`) |
+| Stagecoach | arrival cards with Recruit (`pageCoach`); chips: roster size, arrivals a week, missing classes |
+| Tavern, Abbey | every hero, stress now → after, one button each (`pageRelief`); calm, resting or already-served heroes dimmed with the reason |
+| Sanitarium | every hero; one line per affliction or bad quirk with what it does (`pageSanitarium`); healthy or resting heroes dimmed |
+| Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |
+| Supplies | storehouse list, Restock for the road, curios beside the heirloom broker (`pageShop`) |
+| Graveyard | its effect as a chip, the fallen as a list with epitaphs (`pageGraveyard`) |
+
+Every page: the house picture and name stay fixed at the top, fact chips under it, compact rows, the reason buttons are
+off said once (`pgWhy`), and the house's own upgrade on one bar at the bottom (`pgUpgrade`). Rules stay in `hub-town.js` / `hub-roster.js`.
+The Roster dialog (`rosterDialog`, opened by the Roster corner button or a hero tapped on the map) has a fixed height: the hero
+list on the left, the selected hero's page on the right (`heroDetail`), each pane scrolling on its own. ‹ › and the arrow keys step
+through the list's order (`heroStep`); a new hero opens at the top, a redraw keeps both scroll positions. Phones (≤760px) show one pane
+at a time (`UI.rosOpen`): the hero page slides in, "‹ Roster" goes back. Dismissing is confirmed on the page itself (`UI.heroAsk`);
+there is never a dialog over a dialog. The hero page only shows gear
+(level pips, what each level adds, stat tiles); weapon, armour and skill upgrades are bought only at the Blacksmith and Guild Hall.
 
 `hubTab(t, place)` calls (old tab names, for instance from the Journal checklist or Recruit) are routed to the owning house by `villageTab`; if that house is
 demolished a toast says to rebuild it. An open village page is redrawn after every action (`villageRefreshModal`) and closed when the

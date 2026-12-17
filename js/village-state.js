@@ -68,7 +68,8 @@ function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:b.
 function villageRaise(id,x,y){ const cost=villageCost(id); if(villageHouses()[id]||G.gold<cost)return false;
  if(!villagePlace(id,x,y))return false;
  G.gold-=cost; const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);
- if(id==='coach'&&G.roster.length+G.coach.length<4)refreshCoach();
+ // raising the Stagecoach brings this week's arrivals at once (once a week: a rebuild does not reroll them)
+ if(id==='coach'&&(G.coachWeek!==G.week||G.roster.length+G.coach.length<4))refreshCoach();
  save(); return true; }
 function villageHouses(){ return villageData().houses; }
 /** Plans: every building that is not standing (each can be raised for gold, DESIGN-ECONOMY.md). */
@@ -86,12 +87,23 @@ function villageRichness(){ return Object.keys(villageHouses()).length+Object.va
 /** Layout signature: the decoration seed (same layout and richness = same decoration). */
 function villageSig(){ const h=villageHouses();
  return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness(); }
-/** Small text on a house ("3 ARRIVALS"): what needs attention there, or ''. */
-function villageSub(id){ const ready=!G.roster.length?[]:G.roster.filter(h=>!h.resting);
- const strained=ready.filter(h=>h.stress>=40&&!h.tavernUsed).length,weary=ready.filter(h=>h.stress>=60).length;
- const up=upgradesReady().length,stock=shopOffer().length;
- const s={coach:G.coach.length?G.coach.length+' arrivals':'',tavern:strained?strained+' strained':'',abbey:weary?weary+' weary':'',
-  sanitarium:G.roster.some(h=>h.affliction)?'affliction!':'',guild:up?up+' ready':'',
-  shop:stock?stock+' trinket'+(stock===1?'':'s'):'pack',graveyard:G.graveyard.length?G.graveyard.length+' fallen':'',
-  board:unseenQuests().length?unseenQuests().length+' new':''};
- return s[id]||''; }
+/** Small text on a map label: one count of what can be done in THAT house now (t '' = nothing); `warn` = urgent (red).
+    The Road Gate uses id 'gate'. Affordable house upgrades are a separate ◆ mark (villageUpMark). */
+function villageSub(id){ const S=(t,warn=false)=>({t,warn}),pl=(n,w)=>n+' '+w+(n===1?'':'s'),f=(n,t)=>S(n?n+' '+t:'');
+ const ready=G.roster.filter(h=>!h.resting),fell=G.graveyard.filter(d=>d.week===G.week-1).length;
+ const aff=ready.filter(h=>h.affliction).length;
+ switch(id){
+  case 'coach': return !G.coach.length?S(''):G.roster.length>=rosterCap()?S('roster full',true):S(pl(G.coach.length,'arrival'));
+  case 'shop': return storeLow()?S('low stock',true):S('');
+  case 'smith': return f(forgeCan('smith').length,'can forge');
+  case 'guild': return f(forgeCan('guild').length,'can train');
+  case 'tavern': return f(reliefCan('tavern').length,'strained');
+  case 'abbey': return f(reliefCan('abbey').length,'weary');
+  case 'sanitarium': return aff?S(aff+' afflicted',true):f(quirkCan().length,'to treat');
+  case 'graveyard': return S(fell?pl(fell,'new grave'):'');
+  case 'board': return f(unseenQuests().length,'new');
+  case 'gate': return ready.length<4?S(ready.length+'/4 ready',true):S('Embark');
+ }
+ return S(''); }
+/** ◆ before a house name when its own upgrade (crests/busts) can be bought now. */
+function villageUpMark(id){ return upgradesReady().some(u=>u.id===id)?'<i class="vup" aria-hidden="true">◆</i>':''; }

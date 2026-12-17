@@ -16,7 +16,7 @@ function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Ma
  const name=first+' '+pick(SURNAMES)[female?1:0];
  // a standing Graveyard (read straight from G: state.js sits below village-state.js) sends recruits in calm and unflawed
  const graves=!!(G&&G.village&&G.village.houses&&G.village.houses.graveyard);
- const h={id:uid(),name,cls,level,xp:level*4,hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,
+ const h={id:uid(),name,cls,level,xp:xpForLevel(level),hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,
   weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false,kit:defaultKit()};
  if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).n);
  if(!graves&&Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
@@ -73,7 +73,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
   h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,3);
-  h.xp=+h.xp||0; h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
+  h.xp=Math.max(+h.xp||0,xpForLevel(h.level)); h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
   h.armor=+h.armor||0; h.skill=+h.skill||0; h.kit=heroKit(h);
   // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
   h.hp=(h.hp==null||isNaN(+h.hp))?maxHp(h):clamp(Math.round(+h.hp),0,maxHp(h)); });
@@ -126,16 +126,28 @@ function modsOf(h){ const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0,stressRes:0
  if(h.virtue){const a=VIRTUES.find(x=>x.n===h.virtue); if(a)add(a.mod);}
  (h.trinkets||[]).forEach(id=>{const t=TRINKETS.find(x=>x.id===id); if(t)add(t.mod);});
  return m; }
+/** Level as players see it: 1-4 (h.level is 0-3 in the save and stat formulas). */
+function shownLevel(h){ return h.level+1; }
+/** Total XP a hero needs for `level` (0-3); the curve is TUNE.expedition.xpLevels. */
+function xpForLevel(level){ const L=TUNE.expedition.xpLevels; return L[clamp(level,0,L.length-1)]; }
+/** Level a total of `xp` reaches (0-3). */
+function levelForXp(xp){ const L=TUNE.expedition.xpLevels; let l=0; while(l<L.length-1&&xp>=L[l+1])l++; return l; }
+/** Enough XP for the next level: the player raises it with the Level up button on the hero page (levelUpHero). */
+function levelReady(h){ return levelForXp(h.xp)>h.level; }
+/** XP inside the current level: `have` of `need` towards the next one, or null at max level. */
+function xpProgress(h){ if(h.level>=TUNE.expedition.xpLevels.length-1)return null;
+ const a=xpForLevel(h.level),b=xpForLevel(h.level+1); return {have:clamp(h.xp-a,0,b-a),need:b-a}; }
 function maxHp(h){ const c=CLASSES[h.cls],m=modsOf(h);
  return Math.round((c.hp+h.level*4+h.armor*3)*(1+m.hpPct/100)); }
 function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
  return {maxHp:maxHp(h),dmg:[c.dmg[0]+h.weapon+h.level, c.dmg[1]+h.weapon*2+h.level*2],
   spd:c.spd+m.spd,dodge:c.dodge+m.dodge+h.armor*2,prot:clamp(c.prot+m.prot+h.armor*5,0,80),
-  crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*6,stressRes:m.stressRes,
+  crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*6,stressRes:m.stressRes+h.level*TUNE.stress.levelRes,
   bleedRes:20+m.bleedRes,blightRes:20+m.blightRes,healPct:m.healPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
 /** Weekly arrivals at the Stagecoach; without a standing Stagecoach nobody comes. */
 function refreshCoach(){ const n=3+G.upgrades.coach; G.coach=[];
  if(!(G.village&&G.village.houses&&G.village.houses.coach))return;
+ G.coachWeek=G.week; // this week's arrivals are rolled: rebuilding the Stagecoach does not roll them again
  const classes=Object.keys(CLASSES);
  for(let i=0;i<n;i++)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }

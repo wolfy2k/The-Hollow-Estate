@@ -110,30 +110,40 @@ function finishRewards(m,ext,success){
  }
  return {reward,posted};
 }
+/** XP each survivor earns: a camp, objective or boss pays in full; a flare or a retreat pays only for battles won. */
+function expeditionXp(success){ const T=TUNE.expedition,wins=EXP.wins||0;
+ if(success&&EXP.extractedBy!=='flare')return T.xpWin;
+ return Math.min(success?T.xpFlare:T.xpLoss,wins); }
+/** The summary row's level strip: the bar fills from the XP the hero left with (`xp0`) to now; full = a level is ready. */
+function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.round(p.have/p.need*100):100;
+ const from=p?Math.round(clamp(xp0-xpForLevel(h.level),0,p.need)/p.need*100):100;
+ const next=`Level ${h.level+2}`;
+ const aria=`Level ${shownLevel(h)}, ${!p?'max level':ready?`ready for ${next}`:`${p.have} of ${p.need} XP to ${next}`}`;
+ return `<div class="sh-xp${ready?' ready':''}"><span class="sh-lbl">★ Level ${shownLevel(h)}</span><div class="bar xpbar" role="img"
+  aria-label="${aria}"><i style="--from:${from}%;width:${pct}%"></i></div>
+  <span class="sh-delta${ready?' gold':''}">${!p?'MAX':ready?'Level up ↑':`${p.have}/${p.need} XP`}</span></div>`; }
 /* Update surviving heroes and build summary rows. */
 function finishHeroRows(survivors,success){
- const notes=[]; const heroRows=[];
+ const notes=[]; const heroRows=[],xpGain=expeditionXp(success);
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
-  const xpGain=success?TUNE.expedition.xpWin:TUNE.expedition.xpLoss;
+  const wasMax=h.level>=TUNE.expedition.xpLevels.length-1;
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row
   h.xp+=xpGain;
-  const newLevel=clamp(Math.floor(h.xp/4),0,3);
-  if(newLevel>h.level){h.level=newLevel;notes.push(`${esc(h.name)} reaches Resolve ${newLevel}.`);}
+  const up=levelReady(h)&&!(levelForXp(st0.xp)>h.level); // newly ready: the player raises the level in the Roster
+  if(up)notes.push(`${esc(h.name)} is ready for Level ${h.level+2}: raise it on their page in the Roster.`);
   h.hp=maxHp(h);
   if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
    if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
   if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
   h.virtue=null;
-  // summary row: bust, Resolve XP track, labeled stress bar with coloured delta, new quirks as chips
+  // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
-  const maxLvl=h.level>=3,xpIn=maxLvl?4:(h.xp%4),xpPct=Math.round(xpIn/4*100);
+  const xpLine=wasMax?'':xpGain?` · +${xpGain} XP`:' · No XP: no battle won';
   heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
-   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · +${xpGain} XP${newLevel>st0.level?' · <b class="gold">Resolve '+newLevel+'!</b>':''}</span></div>
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}${up?` · <b class="gold">Level ${h.level+2} ready!</b>`:''}</span></div>
     <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
-    <div class="sh-xp"><span class="sh-lbl">★ Resolve ${h.level}</span><div class="bar xpbar" role="img"
-     aria-label="Resolve ${h.level}, ${maxLvl?'max level':xpIn+' of 4 XP to Resolve '+(h.level+1)}"><i style="width:${xpPct}%"></i></div>
-     <span class="sh-delta ${newLevel>st0.level?'gold':''}">${maxLvl?'MAX':`${xpIn}/4 XP`}${newLevel>st0.level?' ↑':''}</span></div>
+    ${sumXpHTML(h,st0.xp)}
     <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
  return {notes,heroRows};
 }

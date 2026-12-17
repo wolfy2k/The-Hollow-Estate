@@ -1,0 +1,4 @@
+# js/dev-menu.js · 212 lines
+Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
+Consts: DEVM_KEY:9 DEVM:10 DEV_ACTS:134 DEV_CAMPAIGN:145 DEV_PARTY:151 DEV_END:153 DEV_TITLES:165
+Functions: devScreen:17 devDone:26 devGold:30 devRes:31 devRaiseAll:32 devOwnAll:35 devMaxUpgrades:37 devFillStore:38 devHealAll:41 devLevelAll:45 devXp:47 devTrinkets:48 devNextWeek:49 devRecruits:52 devCamps:54 devManor:55 devQuickStart:59 devLight:64 devPartyHeal:65 devPack:70 devPackGold:71 devReveal:72 devObjective:73 devEnd:74 devHop:77 devRoadReady:83 devNextCamp:87 devStep:93 devAmbush:97 devFightHere:102 devCombatReady:108 devWin:112 devKillOne:114 devLose:117 devFoes1:123 devStress:125 devSpeed:128 devWipeSave:129 devHide:132 devSections:155 devMenuHTML:166 devMenuRender:180 devMenuMount:183 devToggle:191 devMenuClose:192 devDo:193 devPlace:201

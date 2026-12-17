@@ -265,6 +265,11 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 .sh-lbl{font-family:Cinzel,serif;font-size:calc(11px*var(--ts,1));color:var(--dim);min-width:calc(72px*var(--ts,1));white-space:nowrap}
 .sh-stress .bar,.sh-xp .bar{flex:1;height:7px;margin:4px 0}
 .xpbar i{background:linear-gradient(90deg,#8b6d2e,#e8c66c,#fff0b4)}
+/* the summary's XP bar fills from what the hero left with; full and glowing once a level is ready */
+.sh-xp .xpbar i{animation:xpfill 1.1s .35s cubic-bezier(.3,.7,.3,1) backwards}
+@keyframes xpfill{from{width:var(--from,0%)}}
+.sh-xp.ready .xpbar{box-shadow:0 0 8px rgba(232,198,108,.55)}
+body.reduce-motion .sh-xp .xpbar i{animation:none}
 .sh-delta{font-size:var(--fs-meta);color:var(--dim);white-space:nowrap;min-width:74px;text-align:right}
 .sh-delta.down{color:#9fe8b0}.sh-delta.up{color:#ffd76a}.sh-delta.up.hi{color:#ff8a7a}
 .ending-art{width:100%;height:min(30dvh,230px);object-fit:cover;object-position:center 62%;border:1px solid var(--gold);border-radius:9px;margin-bottom:14px}

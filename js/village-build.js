@@ -1,7 +1,8 @@
 /* The Hollow Estate — Ještěd · js/village-build.js
    Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
    demolish (the charter stays, so raising it again is free).
-   Outside Build mode a click on empty ground does nothing. The Road Gate can be neither moved nor demolished.
+   Outside Build mode a click on empty ground does nothing.
+   In Build mode a click off the grid (the forest) leaves Build mode. The Road Gate can be neither moved nor demolished.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -84,7 +85,9 @@ function vTapGround(e,c){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,
 document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;
  if(_vd){ const d=_vd; _vd=null; vDrop(d); return; }
  const t=_vTap; _vTap=null; if(!t||Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||!inWorld(e))return;
- if(e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(c)vTapGround(e,c); });
+ if(e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(!c)return;
+ if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ villageBuild(); return; } // a tap off the grid (forest) leaves Build mode
+ vTapGround(e,c); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;
  if(UI.vPlace)villageCancelPlace(); else if(UI.vTray){ UI.vTray=false; villageBarRefresh(); }

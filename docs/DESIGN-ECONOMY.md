@@ -40,7 +40,7 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
    - **První spuštění (`newGame`):** Úvodní okno (`narratorModal`) a checklist v `Journal` navedou hráče: *„Vesnice leží v troskách. Otevři Build a postav zdarma Dostavník (`Stagecoach`) a Zásoby (`Supplies`), než vyrazíš na cestu.“*
    - **Embark s prázdným skladištěm:** Krok `4 · Pack` místo mřížky ukáže výzvu s tlačítkem do `Supplies`. **Vyrazit lze i tak, bez zásob.** Platí i pro `embarkAgain` (balí plný balík z toho, co skladiště má). Dřívější pravidlo „bez domu Supplies prázdný balík“ nahradilo skladiště (5.1).
    - **Bez `Stagecoach` nepřijíždějí rekruti:** `refreshCoach()` (týdenní obměna ve `finishExpedition` i doplnění v `gotoEmbark`) nechá `G.coach` prázdné, dokud Dostavník nestojí. Hráč může vyrazit se 4 startovními hrdiny; checklist upozorní, že Dostavník je potřeba postavit (`0g`).
-   - **Pojistka proti zaseknutí:** Když se Dostavník postaví a `G.roster.length + G.coach.length < 4`, rekruti se vygenerují hned (`refreshCoach()`), jinak by hráč bez hrdinů nemohl posunout týden. Stejná podmínka jako v `gotoEmbark`, takže bourání a znovustavění nedává nekonečné rekruty.
+   - **Příjezd hned po stavbě (změna 2026-12-17):** Postavení Dostavníku přivolá rekruty tohoto týdne okamžitě (`refreshCoach()`), jednou za týden: `G.coachWeek` si pamatuje týden posledního losu, takže zbourání a znovupostavení ve stejném týdnu rekruty nepřelosuje. Pojistka proti zaseknutí zůstává: když `G.roster.length + G.coach.length < 4`, rekruti se vygenerují i při znovupostavení.
    - **Zbourání (`Demolish`):** Protože `Stagecoach` i `Supplies` stojí `0g`, jejich zbourání a přestavba nikdy nic nestojí.
 
 ---
@@ -142,7 +142,8 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - **Nákup (stránka Supplies):** `+1`, `Fill` (do limitu skladiště, kolik zlato dovolí) a **„Restock for the road“** = doplnění na obvyklý balík `TUNE.shop.restock` `{food 3, oil 6, bandage 2, antivenom 2, shovel 2, key 1, flare 1}` v tomto pořadí, dokud stačí zlato (z prázdna `293g` bez světlice, `453g` se světlicí; na startu se světlice nevejde).
 - **Embark (krok `4 · Pack`):** balík se předvyplní **plný** (`max` každé položky, kolik skladiště má; světlice jen na Cestu). Tlačítka *Full pack* a *Suggested pack* (`suggestedProv`, Cesta `3 food, 6 oil, 2/2, 1 key, 2 shovel, 1 flare`). Žádná cena ani kontrola zlata. Prázdné skladiště: výzva s tlačítkem do Supplies, vyrazit lze i bez balíku. Odjezdem balík opouští skladiště.
 - **Návrat:** úspěch, ústup, Ride Home i světlice vrátí nevyužitý balík do skladiště (nad limit se neukládá) a shrnutí ukáže *„Returned to the storehouse: …“*. **Wipe balík ztratí** spolu s ostatní kořistí (`forfeitSpoils`); skladiště doma se nikdy nedotkne.
-- **Boj:** příděl v boji (Panství) léčí `4–8 HP` a `−6` stresu jednoho hrdiny (dříve `2–5` a `−4` za 1 food).
+- **Boj:** příděly se v boji nepoužívají (jsou to jídla: v Panství kdykoli mimo boj, na Cestě v táboře). V nabídce předmětů v boji zůstávají obvazy, protijed a olej.
+- **Upozornění:** checklist Nástěnky ukáže *„The storehouse is nearly out of rations or oil“*, když ve skladišti zbývá méně než `TUNE.shop.low` (`2` příděly nebo `3` oleje).
 
 ### 5.2 Ceny podle nejdále dosaženého tábora (`provPrice`, `TUNE.supplyScale`)
 - `price = round(base × min(1.5, 1 + 0.05 × G.path.best))` — stejný princip jako Taverna a Opatství. Camp `0` = `1.00×`, Camp `6` = `1.30×`, Camp `10+` = strop `1.50×`.

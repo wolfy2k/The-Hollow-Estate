@@ -59,34 +59,97 @@ function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The 
 function exitToTitle(){ SFX.click(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
 function hubBuild(){ closeModal(); SFX.click(); UI.vBuild=true; UI.vSel=null; UI.vPlace=null; UI.vTray=true; render(); }
-/* "Before you march": jump buttons built from data the hub already keeps. */
-function marchChecklist(){ const rows=[],ready=G.roster.filter(h=>!h.resting),hs=villageHouses();
- if(!hs.coach)rows.push({t:'The <b>Stagecoach</b> lies in ruins — raise it (free) so recruits can arrive.',b:'Build',a:'hubBuild'});
- if(!hs.shop)rows.push({t:'The <b>Supplies</b> shed is not raised — build it (free) to buy provisions.',b:'Build',a:'hubBuild'});
- else if(['food','oil'].some(k=>(G.store[k]||0)<TUNE.shop.restock[k]))rows.push({t:'The storehouse is low on rations or oil.',
-  b:'Supplies',a:'hubTab',a1:'shop'});
- const st=[...ready].sort((a,b)=>b.stress-a.stress)[0],to=st&&st.stress>=60&&hs.abbey?'abbey':hs.tavern?'tavern':hs.abbey?'abbey':'';
- const near=st&&st.stress>=70?' <span class="red">— near breaking</span>':'';
- if(st&&st.stress>=15&&to)rows.push({t:`<b>${esc(st.name.split(' ')[0])}</b> carries ${Math.round(st.stress)} stress${near}.`,
-  b:to==='abbey'?'Abbey':'Tavern',a:'hubTab',a1:to});
- if(G.coach.length)rows.push({t:`<b>${G.coach.length}</b> new arrival${G.coach.length===1?'':'s'} at the stagecoach${G.roster.length>=rosterCap()?' (roster full)':''}.`,b:'Meet them',a:'hubTab',a1:'coach'});
- const up=upgradesReady()[0];
- if(up)rows.push({t:`You can afford a <b>${up.n}</b> upgrade.`,b:'Upgrades',a:'hubTab',a1:'upgrades',a2:up.n});
+/** One line for the board's "What you can do" tiles. `k` groups lines into one tile (a house id, or 'h'+hero id);
+    the first line of a group gives its title `t`, art (`img` asset, or `hero` for a portrait), action and `a1`.
+    `up` = a house upgrade (houses with nothing else to offer share one "Upgrades" tile); `hot` = urgent. */
+const need=(k,t,s,a,a1,o={})=>({k,t,s,a,a1,img:'',hero:null,hot:false,up:false,lvl:false,...o});
+const nHeroes=n=>`<b>${n}</b> hero${n===1?'':'es'}`;
+const houseNeed=(id,s,o={})=>need(id,vBuildOf(id).n,s,'hubTab',id,{img:vBuildOf(id).img,...o});
+const resStr=c=>Object.entries(c).map(([k,v])=>`${v} ${k==='crests'?'◆':'♟'}`).join(' + ');
+/** Urgent, and only what can be acted on now: raising a free house, restocking low provisions, easing a hero
+    near breaking, curing an affliction. (The house labels still warn about what cannot be fixed yet.) */
+function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
+ if(!hs.coach)r.push(need('coach','Stagecoach','In ruins — raise it (free) so recruits can arrive','hubBuild',null,{img:'v-coach',hot:1}));
+ if(!hs.shop)r.push(need('shop','Supplies','Not raised — build it (free) to buy provisions','hubBuild',null,{img:'v-shop',hot:1}));
+ const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
+ if(low.length)r.push(houseNeed('shop',`The storehouse is nearly out of ${low.join(' and ')}`,{hot:1}));
+ for(const h of ready.filter(x=>x.stress>=70)){ const at=['abbey','tavern'].find(k=>reliefCan(k).includes(h));
+  if(at)r.push(need('h'+h.id,first(h),`${Math.round(h.stress)} stress — near breaking · ease it at the ${vBuildOf(at).n}`,
+   'hubTab',at,{hero:h,hot:1})); }
+ for(const h of cureCan())r.push(need('h'+h.id,first(h),`${esc(h.affliction)} · cure at the Sanitarium (${sanCost('aff',h)}g)`,
+  'hubTab','sanitarium',{hero:h,hot:1}));
+ return r; }
+/** Heroes with enough XP for the next level: the tile opens their page, where the Level up button waits. */
+function needsLevels(){ return G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).map(h=>need('h'+h.id,esc(h.name.split(' ')[0]),
+ `Ready for <b>Level ${h.level+2}</b> · level up on their page`,'heroDetail',h.id,{hero:h,lvl:1})); }
+/** What the houses can do for you now: recruits, relief, treatment, gear and training, house upgrades. */
+function needsHouses(hs){ const r=[];
+ if(hs.coach&&G.coach.length&&G.roster.length<rosterCap()){ const n=G.coach.length;
+  r.push(houseNeed('coach',`<b>${n}</b> recruit${n===1?'':'s'} waiting · recruiting is free`)); }
+ for(const k of ['tavern','abbey']){ const n=reliefCan(k).length;
+  if(n)r.push(houseNeed(k,`${nHeroes(n)} can ${k==='tavern'?'drink':'pray'} off stress · ${reliefCost(k)}g`)); }
+ const q=quirkCan().length; if(q)r.push(houseNeed('sanitarium',`${nHeroes(q)} can shed a bad quirk`));
+ for(const [b,what] of [['smith','upgrade weapon or armour'],['guild','train a skill']]){ const can=forgeCan(b);
+  if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>h[k]));
+  r.push(houseNeed(b,`${nHeroes(can.length)} can ${what} · from ${heroUpCost(Math.min(...open))}g`)); }
+ for(const u of upgradesReady())r.push(houseNeed(u.id,`Upgrade to level ${G.upgrades[u.id]+1} · ${resStr(u.cost(G.upgrades[u.id]))}`,
+  {up:1,cost:resStr(u.cost(G.upgrades[u.id]))}));
+ return r; }
+/** Gold to spend elsewhere: buildings you can afford, spare trinkets someone can wear, curios you can pay for. */
+function needsSpend(hs,ready){ const r=[];
+ const plans=villagePlans().filter(b=>villageCost(b.id)>0&&villageCost(b.id)<=G.gold);
+ if(plans.length)r.push(need('build','Build',plans.map(b=>`${b.n} <span class="gold">${villageCost(b.id)}g</span>`).join(' · '),
+  'hubBuild',null,{img:plans[0].img}));
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
- if(spare.length&&wearer)rows.push({t:`<b>${spare.length}</b> trinket${spare.length===1?' is':'s are'} sitting in the strongbox.`,b:'Equip',a:'heroDetail',a1:wearer.id});
- if(unseenQuests().length)rows.push({t:`<b>${unseenQuests().length}</b> new notice${unseenQuests().length===1?'':'s'} pinned to the board.`,b:'See Quests',a:'gotoEmbark'});
- rows.push({t:`Ready: <b>${ready.length}</b> hero${ready.length===1?'':'es'}${ready.length<4?' — four are needed to march':''}.`,b:'Embark',a:'gotoEmbark',primary:ready.length>=4});
- return `<div class="panel checklist"><h3>Before you march</h3>
-  ${rows.map(r=>`<div class="chk-row"><span>${r.t}</span><button class="${r.primary?'primary':''}" data-act="${r.a}"${r.a1!=null?` data-a1="${r.a1}"`:''}${r.a2?` data-a2="${r.a2}"`:''}>${r.b}</button></div>`).join('')}</div>`; }
-/** Journal panel: manor quests posted so far (new ones marked), plus a spoiler-free line about the notices to come. */
-function noticeBoardHTML(){
- if(!locationDiscovered('manor'))return '';
- const fresh=unseenQuests(),posted=QUEST_SCHEDULE.map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id));
- const more=posted.length<QUEST_SCHEDULE.length;
- return `<div class="panel notice-board"><h3 class="cz" style="color:var(--gold2);text-align:center">📜 Notice Board</h3>
-  ${posted.map(m=>`<div class="nb-row"><b>${m.n}</b>${fresh.includes(m.id)?' <span class="nb-new">NEW</span>':''}
-   <span class="small">${m.d} · <span class="gold">${m.reward}g</span></span></div>`).join('')}
-  ${more?'<p class="small nb-more" style="margin-top:8px;text-align:center">More notices will be pinned as the winter drags on.</p>':''}</div>`; }
+ if(spare.length&&wearer)r.push(need('trinkets','Strongbox',`<b>${spare.length}</b> trinket${spare.length===1?'':'s'} nobody wears`,
+  'heroDetail',wearer.id,{hero:wearer}));
+ const price=TUNE.shop.trinketPrice,sale=hs.shop&&G.gold>=price?shopOffer().length:0;
+ if(sale)r.push(houseNeed('shop',`<b>${sale}</b> trinket${sale===1?'':'s'} for sale this week · ${price}g each`));
+ return r; }
+/** One tile: art, title, its lines, a chevron; the whole tile is the button. */
+function needTileHTML(g){ const ic=g.hero?portraitHTML(g.hero.cls):`<img class="need-art" src="assets/${g.img}.webp" alt="">`;
+ const aria=esc((g.t+': '+g.lines.join('; ')).replace(/<[^>]+>/g,''));
+ return `<div class="need${g.hot?' hot':g.lvl?' lvl':''}" role="button" tabindex="0" data-act="${g.a}"${g.a1!=null?` data-a1="${g.a1}"`:''}
+  aria-label="${aria}"><span class="need-ic">${ic}</span><span class="need-txt"><b>${g.t}</b>
+  ${g.lines.map(l=>`<span class="small">${l}</span>`).join('')}</span><span class="need-go" aria-hidden="true">›</span></div>`; }
+/** Houses whose only offer is an upgrade share one tile of chips (one per house). */
+function needUpsHTML(ups){ if(!ups.length)return '';
+ return `<div class="need need-ups"><span class="need-ic"><img class="need-art" src="assets/${ups[0].img}.webp" alt=""></span>
+  <span class="need-txt"><b>Upgrades you can afford</b><span class="need-chips">${ups.map(u=>`<span class="need-chip" role="button"
+   tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
+/** "What you can do" under the notices: urgent tiles first, then each house's offer, gold to spend; the march stays at the foot. */
+function villageNeedsHTML(){ const ready=G.roster.filter(h=>!h.resting),hs=villageHouses(),groups=new Map();
+ for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
+  if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
+ const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp),go=ready.length>=4;
+ return `<h4 class="vb-sec">What you can do</h4><div class="vb-needs">${tiles.map(needTileHTML).join('')}${needUpsHTML(ups)}
+  ${tiles.length||ups.length?'':'<p class="small vb-quiet">Nothing waits in the village. The road does.</p>'}</div>
+  <div class="vb-march"><span>Ready: ${nHeroes(ready.length)}${go?'':' <span class="small">— four are needed to march</span>'}</span>
+  ${uiBtn({label:'Embark',act:'gotoEmbark',tone:go?'primary':''})}</div>`; }
+/** A quest's goal in a few words (the line under its card). */
+function questGoal(m){ return m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='boss'?'Find and dismiss the Steward'
+ :`Explore ${m.need} of ${m.rooms} rooms`; }
+/** When the next notice is pinned, spoiler-free ('' when every notice is up). */
+function questNextLine(){ const q=G.quests,T=TUNE.quests,s=n=>n===1?'':'s';
+ if(QUEST_SCHEDULE.some(e=>e.how==='timed'&&!q.revealed.includes(e.id))){ const n=Math.max(1,T.perReveal-q.sinceReveal);
+  return `Next notice after ${n} more expedition${s(n)}.`; }
+ const n=Math.max(0,T.bossManorDone-q.manorDone);
+ return questRevealed('boss')?'':n?`One last notice waits: ${n} more manor mission${s(n)}.`:'One last notice will be pinned soon.'; }
+/** One pinned quest: name, NEW, danger pips, text, goal and reward, Embark (opens the Road Gate with it chosen). */
+function questCardHTML(m,fresh){
+ return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
+   ${fresh?'<span class="nb-new">NEW</span>':''}<span class="spacer"></span>${levelPips(m.tier,3,'Danger')}</div>
+  <p class="small nb-d">${m.d}</p>
+  <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${m.reward}g</span></span>
+   ${uiBtn({label:'Embark',act:'embarkQuest',a1:m.id,aria:`Embark on ${esc(m.n)}`})}</div></div>`; }
+/** The notices: the manor's posted quests (`fresh` = ids to mark NEW), or a rumour before the manor is found. */
+function noticeBoardHTML(fresh){
+ if(!locationDiscovered('manor')){ const l=nextUndiscovered();
+  return l?`<div class="nb-card nb-rumour"><b class="nb-n">A rumour</b><p class="small nb-d">${l.rumour}</p>
+   <p class="small">Reach further camps on the Ještěd Road to learn more.</p></div>`:''; }
+ const posted=QUEST_SCHEDULE.map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id)),more=questNextLine();
+ return `<div class="nb-list">${posted.map(m=>questCardHTML(m,fresh.includes(m.id))).join('')}</div>
+  ${more?`<p class="small nb-more">${more}</p>`:''}`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, exitToTitle, hubBuild, hubTab, newGame});

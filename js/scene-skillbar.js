@@ -65,7 +65,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  }
  setActionBar(bar,h); syncMid(); }
 /** Combat items show their name, count and effect, or the reason they cannot be used. */
-function combatProvBtn(C,k,lbl,tip){ const n=EXP.prov[k],camp=isExterior()&&(k==='oil'||k==='food');
+function combatProvBtn(C,k,lbl,tip){ const n=EXP.prov[k],camp=isExterior()&&k==='oil';
  const why=camp?'camps only on the road':n<=0?'none left':C.provUsed?'one provision per turn, already used':'';
  return `<button data-act="useCombatItem" data-a1="${k}" ${why?'disabled':''}>
   <span>${lbl} · ${n} left</span><span class="small">${why||tip}</span></button>`; }

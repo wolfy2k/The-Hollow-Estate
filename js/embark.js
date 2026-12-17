@@ -45,6 +45,9 @@ function selectDest(dest){
 function pickDest(dest){ selectDest(dest); SFX.click(); render(); }
 /** Village: open the embark screen with this destination already chosen. */
 function embarkTo(dest){ gotoEmbark(); selectDest(dest); render(); }
+/** Notice Board: open the embark screen with this quest already chosen (if it can be entered now). */
+function embarkQuest(id){ const m=MISSIONS.find(x=>x.id===id); UI.vBoardOpen=false; gotoEmbark();
+ if(missionAvailable(m)){ UI.mission=id; if(UI.prov)UI.prov.flare=packCap('flare'); } render(); }
 /** Card facts of a destination: name, tag, art, blurb and a stats line. */
 function destInfo(dest){
  if(dest==='road')return {n:'The Ještěd Road',tag:'ENDLESS',cls:'dest-road',art:'',
@@ -206,5 +209,5 @@ function adjProv(k,d){
  if(!PROVISIONS[k])return;
  UI.prov[k]=clamp((UI.prov[k]||0)+d,0,packCap(k)); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, embarkAgain, embarkTo, embarkToSupplies, gotoEmbark, moveParty, packFull, pickDest,
+registerFns({adjProv, applySuggestedProv, embarkAgain, embarkQuest, embarkTo, embarkToSupplies, gotoEmbark, moveParty, packFull, pickDest,
  pickStart, stepStart, toggleParty});

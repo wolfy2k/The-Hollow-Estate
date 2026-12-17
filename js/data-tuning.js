@@ -24,7 +24,8 @@ const TUNE={
   max:200, resolve:100, heartDrop:170,
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
-  enemyMult:1.3            // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
+  enemyMult:1.3,           // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
+  levelRes:5               // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
  },
  // village relief between expeditions: cost = base + perCamp × best camp reached − discount × upgrade level
  relief:{
@@ -39,14 +40,17 @@ const TUNE={
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
  // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
  shop:{trinketPrice:300,trinketSlots:2,heirloomPrice:300,storeMult:2,
-  restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1}},
+  restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
+  low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.12, victoryRelicChance:.5,
   treasureTrinketChance:.3, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   walkDist:1860, walkDur:5100, returnWalkDur:850, walkInDur:780,
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
-  xpWin:3, xpLoss:2, returnQuirkChance:.4, returnPosQuirkChance:.55,
+  // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
+  // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
+  xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,4,10,18], returnQuirkChance:.4, returnPosQuirkChance:.55,
   returnAfflictShakeChance:.3, retreatStress:10
  },
  /* The errand: one random hero walks up to a curio / stash while the party takes a short step (scene-errand.js,

@@ -259,6 +259,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  const wasRoadAmbush=!!C.roadAmbush;
  const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush)room.cleared=true;
+ EXP.wins=(EXP.wins||0)+1; // XP on a flare or retreat counts these
  syncHeroesFromCombat();
  showBanner(wasRoadAmbush?'ROAD CLEARED':'VICTORY',
   wasRoadAmbush?'The ambush breaks. The track lies open.':(isExterior()?'The crossroads is yours. For now.':'The room is yours. For now.'),false,2100);

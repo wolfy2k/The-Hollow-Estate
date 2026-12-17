@@ -28,12 +28,15 @@
       return (ids === 'short,gather,exterior' && G.quests.revealed.join() === 'short,gather')
         || 'embark lists ' + ids + ' / ' + G.quests.revealed;
     });
-    await step('quests: discovery posts exactly 2; the board marks them NEW until embark is viewed', async () => {
-      await toHub({ manor: 1 }); if (!UI.vBoardOpen) villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
+    await step('quests: discovery posts exactly 2; the board shows them NEW once, then they count as read', async () => {
+      await toHub({ manor: 1 }); UI.vBoardOpen = false; villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
       if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
-      if ((h().match(/nb-new/g) || []).length < 2 || !/More notices will be pinned/.test(h())) return 'board lacks NEW markers / teaser';
-      gotoEmbark(); await sleep(40); UI.screen = 'hub'; UI.vBoardOpen = true; render(); if (/class="nb-new"/.test(h())) return 'NEW not cleared after viewing embark';
-      return unseenQuests().length === 0 || 'unseen left';
+      if ((h().match(/class="nb-new"/g) || []).length !== 2 || !/Next notice after 2 more/.test(h())) return 'board lacks NEW markers / countdown';
+      if (unseenQuests().length || villageSub('board').t) return 'opening the board did not mark notices read';
+      if ((h().match(/data-act="embarkQuest"/g) || []).length !== 2) return 'no Embark button per notice';
+      villageToggleBoard(); villageToggleBoard(); if (/class="nb-new"/.test(h())) return 'NEW still shown on reopening';
+      embarkQuest('gather'); await sleep(40);
+      return (UI.screen === 'embark' && UI.mission === 'gather' && !UI.vBoardOpen) || 'Embark picked ' + UI.mission;
     });
     await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 manor missions', async () => {
       await toHub({ manor: 1 }); const rev = () => G.quests.revealed.join();
@@ -114,9 +117,12 @@
       UI.vBuild = true; UI.vTray = true; render(); const sm = $('.vplan[disabled]:not([data-act])');
       UI.vBuild = false; UI.vTray = false; render(); return !!sm || 'no locked plan in the tray';
     });
-    await step('economy: no Stagecoach = no recruits; raising it calls them', async () => {
+    await step('economy: no Stagecoach = no recruits; raising it calls them at once, once a week', async () => {
       await toHub({ empty: 1 }); refreshCoach(); if (G.coach.length) return 'recruits without a Stagecoach';
-      G.roster.length = 2; villageRaise('coach', 0, 0); return G.coach.length > 0 || 'no recruits after raising it';
+      if (G.roster.length < 4) return 'fixture roster ' + G.roster.length;
+      villageRaise('coach', 0, 0); if (G.coach.length !== 3 + G.upgrades.coach) return 'no arrivals after raising it';
+      const names = G.coach.map(h => h.name).join(); villageDemolish('coach'); villageRaise('coach', 0, 0);
+      return G.coach.map(h => h.name).join() === names || 'rebuilding the Stagecoach rerolled the arrivals';
     });
     await step('economy: an empty storehouse marches with an empty pack', async () => {
       await toHub({ empty: 1 }); G.last = { party: G.roster.map(h => h.id), prov: { food: 3 }, mission: 'exterior' };
@@ -169,7 +175,7 @@
     await step('economy: Blacksmith / Guild Hall lock hero upgrades', async () => {
       await toHub({}); villageDemolish('smith'); const h = G.roster[0], g = G.gold; upWeapon(h.id);
       if (h.weapon || G.gold !== g) return 'upgraded without a Blacksmith';
-      heroDetail(h.id); const locked = $('#modal-root [data-act="upWeapon"]').disabled && !$('#modal-root [data-act="upSkill"]').disabled;
+      villageModal('guild'); const locked = /^Build the Blacksmith/.test(heroUpWhy(h, 'weapon')) && !$('#modal-root [data-act="upSkill"]').disabled;
       closeModal(); upSkill(h.id); return (locked && h.skill === 1) || 'locks wrong';
     });
     await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
@@ -238,7 +244,7 @@
     if (!opener) return 'no Items button';
     opener.focus(); opener.click();
     try {
-      if ($$('#modal-root [data-act="useCombatItem"]').length !== 4) return 'missing combat items';
+      if ($$('#modal-root [data-act="useCombatItem"]').length !== 3 || button('food')) return 'combat items: bandage, antivenom, oil';
       if (!button('antivenom').disabled || !button('antivenom').textContent.includes('none left'))
         return 'empty item has no visible disabled reason';
       document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -258,11 +264,11 @@
       useCombatItem('bandage');
       if (EXP.prov.bandage !== 1) return 'second provision consumed';
       C.provUsed = false; EXP.mode = 'exterior'; showCombatItems();
-      for (const k of ['food', 'oil']) {
+      for (const k of ['oil']) {
         if (!button(k).disabled || !button(k).textContent.includes('camps only')) return k + ' not camp-only';
       }
       useCombatItem('food');
-      if (EXP.prov.food !== 2 || C.provUsed) return 'road combat allowed food';
+      if (EXP.prov.food !== 2 || C.provUsed) return 'combat ate a ration';
       showCombatItems(); C.phase = 'anim'; useCombatItem('bandage');
       if (EXP.prov.bandage !== 1) return 'stale dialog consumed an item outside the player turn';
       showCombatItems();
