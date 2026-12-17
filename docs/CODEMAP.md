@@ -75,7 +75,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (341) Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (342) Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).

@@ -64,8 +64,9 @@
     });
     await step('endless scaling: one step per camp, larger groups deeper, lower camps easier', async () => {
       await toExterior({}); const hp = d => { EXP.foeDepth = d; return makeEnemyUnit('ghoul', 0, 1).maxHp; };
-      const lo = [1, 2, 3, 4, 5].map(() => hp(5)).reduce((a, b) => a + b);
-      const hi = [1, 2, 3, 4, 5].map(() => hp(60)).reduce((a, b) => a + b);
+      // camp gaps are rolled per run (5-8), so compare camp levels, not fixed depths: level 0 (x1.0) vs Camp 10 (x3.0)
+      const lo = [1, 2, 3, 4, 5].map(() => hp(1)).reduce((a, b) => a + b);
+      const hi = [1, 2, 3, 4, 5].map(() => hp(campDepthOf(10))).reduce((a, b) => a + b);
       if (!(hi > lo * 2.5)) return 'hp does not scale: ' + lo + ' vs ' + hi;
       if (!(extScale(80).dmg > extScale(10).dmg && extScale(10).dmg > extScale(1).dmg)) return 'dmg not monotonic';
       const c3 = campDepthOf(3), c4 = campDepthOf(4);
