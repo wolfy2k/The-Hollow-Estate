@@ -17,9 +17,15 @@ function pkRegister(src,w,h,draw,arg){ PAINTERS[src]={w,h,draw,arg}; }
 function pkImage(src){ const p=PAINTERS[src],c=document.createElement('canvas'); c.width=p.w; c.height=p.h;
  p.draw(c.getContext('2d'),p.arg);
  return Object.assign(/** @type {any} */(c),{complete:true,naturalWidth:p.w,naturalHeight:p.h,src:'paint:'+src}); }
-/** Install every registered figure into the image table: drawn on first read, then kept. */
+/** Install every registered figure into the image table: drawn on first read, then kept. Then draws them all ahead
+ *  of need, one per idle moment (standing sprites and enemies first, walk frames after), so no fight or walk ever
+ *  waits for a first drawing (~50-120 ms each). */
 function pkInstall(table){ Object.keys(PAINTERS).forEach(src=>{ let c=null;
- Object.defineProperty(table,src,{configurable:true,enumerable:true,get(){ return c||(c=pkImage(src)); }}); }); }
+ Object.defineProperty(table,src,{configurable:true,enumerable:true,get(){ return c||(c=pkImage(src)); }}); });
+ const todo=Object.keys(PAINTERS).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0)),w=/** @type {any} */(window);
+ const next=()=>{ const src=todo.shift(); if(!src)return; void table[src]; later(); };
+ const later=()=>w.requestIdleCallback?w.requestIdleCallback(next,{timeout:4000}):setTimeout(next,60); // check-ok
+ later(); }
 
 const pkLerp=(a,b,t)=>a+(b-a)*t;
 const pkSmooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
