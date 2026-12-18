@@ -10,11 +10,11 @@
 'use strict';
 pkHeroRig('knight',{pad:30,
  R:{x:250,gy:631,hy:318,hx:38,thigh:137,shin:139,ank:40,toe:40,heel:22,standX:[-32,12],lean:.03},
- parts:[{n:'cape',k:'cloth',top:140,span:300,trail:22,flap:6,lift:6,edge:190,soft:110},
+ parts:[{n:'under',k:'rigid'},{n:'cape',k:'cloth',top:140,span:300,trail:22,flap:6,lift:6,edge:190,soft:110},
   {n:'legF0',k:'leg',side:'far',stand:true},{n:'legF',k:'leg',side:'far',stand:false},
   {n:'tabard',k:'pelvis',top:292,span:240,follow:.7},
   {n:'legN',k:'leg',side:'near'},
-  {n:'pelvis',k:'pelvis',top:296,span:124},
+  {n:'pelvis',k:'pelvis',top:362,span:62},
   {n:'body',k:'rigid'},
   {n:'arm',k:'rigid'},
   {n:'lantern',k:'pend',piv:[95,336]}]});

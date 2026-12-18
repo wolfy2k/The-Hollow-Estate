@@ -51,7 +51,7 @@ def part_masks(spec, opaque):
     taken = np.zeros((h, w), bool)
     masks = []
     for p in spec['parts']:
-        if 'copy' in p:  # a second version of another part (built from its pixels in build)
+        if 'copy' in p or 'under' in p:  # built from other parts' pixels in build
             masks.append(np.zeros((h, w), bool))
             continue
         if 'poly' in p or 'polys' in p:
@@ -198,6 +198,13 @@ def build(name, spec):
     draw = spec.get('draw', names[::-1])  # draw order, first = bottom
     parts, npts, done = {}, 0, {}
     for p, mask in zip(spec['parts'], masks):
+        if 'under' in p:  # a dark silhouette of those parts beneath everything: a gap opened by motion shows shadow
+            u = np.zeros_like(mask)
+            for q in p['under']:
+                u |= masks[names.index(q)]
+            u = cv2.erode(u.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+            parts[p['name']] = [[p.get('color', '#121316')], [[0, trace(u, 1.5, 3)]]]
+            continue
         if 'copy' in p:
             mask = masks[names.index(p['copy'])]
         z = draw.index(p['name'])
