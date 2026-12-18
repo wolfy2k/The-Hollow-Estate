@@ -33,8 +33,9 @@ const IMG={};
  ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img),
  ...Object.keys(WALK_ANIM).flatMap(k=>{ const A=WALK_ANIM[k]; return [...Array(A.start+A.loop.length+A.stop)]
   .map((_,i)=>`assets/h-${k}-w${i}.webp`); })] // walk animations
- .forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
+ .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
  if(im.decode)im.decode().catch(()=>{});});
+pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old asset keys
 /** @returns {Scene} */
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
  particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,focusY:null,focusYT:null,
