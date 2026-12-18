@@ -1,6 +1,8 @@
 """Turn a hero's parts sheet (separate painted body parts on white, docs/PARTS-SHEET.md) into the layers the tracer
 reads (dev only).
 usage:
+  python dev/parts_sheet.py ref <cls> [...]        the reference for a brief: assets/h-<cls>.webp at 2x on white,
+        dev/parts/<cls>-reference-white.png (attach it to dev/parts/<cls>-brief.md)
   python dev/parts_sheet.py cut <sheet.png> <cls>   cut the sheet into parts by its white gaps:
         dev/parts/<cls>/part-NN.png (transparent), dev/parts/<cls>/cut.json, .tmp/parts-<cls>-contact.png (numbered)
   python dev/parts_sheet.py fit <cls> [name ...]    place every named part on the painting: scale, turn and move it to
@@ -368,6 +370,18 @@ def build(cls):
     print('joints (figure px): %s' % json.dumps(J))
 
 
+def ref(classes):
+    """assets/h-<cls>.webp scaled 2x (Lanczos) and flattened on white: the picture Muse sees beside the brief."""
+    for cls in classes:
+        im = rd(os.path.join(ROOT, 'assets', 'h-%s.webp' % cls))
+        im = cv2.resize(im, (im.shape[1] * 2, im.shape[0] * 2), interpolation=cv2.INTER_LANCZOS4)
+        a = np.clip(im[:, :, 3:4].astype(np.float32) / 255, 0, 1)
+        out = im[:, :, :3].astype(np.float32) * a + 255 * (1 - a)
+        dst = os.path.join(ROOT, 'dev', 'parts', '%s-reference-white.png' % cls)
+        cv2.imwrite(dst, np.clip(out, 0, 255).astype(np.uint8))
+        print(dst, out.shape[1], 'x', out.shape[0])
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -377,6 +391,8 @@ def main():
         cut(a[1], a[2])
     elif a[0] == 'fit':
         fit(a[1], a[2:])
+    elif a[0] == 'ref':
+        ref(a[1:])
     elif a[0] == 'build':
         build(a[1])
 

@@ -8,13 +8,17 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 
 - **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
   the painting). Owner: "not bad, tune later".
-- Every other hero: painted sprite + old painted walk frames until it has a sheet. Ask the owner before starting one.
+- Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
+  for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
+  are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
+  reaver, harpooner) is one piece with both forearms. Waiting for the owner's sheets.
 
 ## Steps for a hero
 
 1. **Brief**: copy `dev/parts/knight-brief.md` to `<class>-brief.md` and change the part table (e.g. the warden: hat
    with head, red cape, halberd arm, lantern and spade on the belt; the cantor: robe in front/back halves, censer on
-   its chain). Reference: `assets/h-<class>.webp` exported as PNG on white at 2x (`dev/parts/knight-reference-white.png`).
+   its chain). Reference: `python dev/parts_sheet.py ref <class>` writes `assets/h-<class>.webp` at 2x on white as
+   `dev/parts/<class>-reference-white.png`.
 2. **Owner: make the sheet** in Muse (or Gemini) from the brief and the reference: "Create the image described in the
    brief." Try 2-3 times, keep the best, upload it. A bad part is redone alone: "Redraw only part N (<name>) from the
    brief, complete, on white." Parts of two sheets can be mixed.
