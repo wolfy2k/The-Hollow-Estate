@@ -19,3 +19,11 @@ pkHeroRig('knight',{pad:24,
   {n:'lantern',k:'pend',piv:[95,336]}]});
 /* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
 ['servant','ghoul','hound','doll','leech'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));
+pkHeroRig('warden',{pad:24,
+ R:{x:160,gy:635,hipH:270,standUp:15,hx:28,thigh:136,shin:112,ank:38,toe:55,heel:25,stride:200,lift:26,bob:5,
+  standX:[-20,-2],lean:.03},
+ parts:[{n:'cape',k:'cloth',top:150,span:240,trail:24,flap:7,lift:6},
+  {n:'legF',k:'leg',side:'far'},{n:'legN',k:'leg',side:'near'},
+  {n:'body',k:'rigid'},
+  {n:'spade',k:'pend',piv:[128,322],hang:.6,lag:.08},
+  {n:'lantern',k:'pend',piv:[253,338]}]});
