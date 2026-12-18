@@ -203,6 +203,12 @@ def build(name, spec):
             for q in p['under']:
                 u |= masks[names.index(q)]
             u = cv2.erode(u.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+            for q in p.get('under_top', []):  # upper legs too, down to under_y: shadow between the thighs
+                m = masks[names.index(q)].copy()
+                m[p.get('under_y', 500):] = False
+                u |= m
+            if 'under_fill' in p:  # and the crotch between them
+                u |= poly_mask(u.shape, p['under_fill']) & ~np.zeros_like(u)
             parts[p['name']] = [[p.get('color', '#121316')], [[0, trace(u, 1.5, 3)]]]
             continue
         if 'copy' in p:
@@ -216,7 +222,7 @@ def build(name, spec):
             elif draw.index(q['name']) > z:
                 above |= m
         img, own = underpaint(im, mask, above, p, done)
-        done[p['name']] = (img, own)
+        done[p['name']] = (img, mask)  # a template is the painted part only, never its invented paint
         k = p.get('k', spec.get('k', 40))  # every part has its own palette, so a small warm lantern keeps its oranges
         rmax = p.get('reach', 3)
         reach = [grown(own, own | below, r) for r in range(1, rmax + 1)]

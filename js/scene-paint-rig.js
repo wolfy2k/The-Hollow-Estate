@@ -95,7 +95,12 @@ function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
    T=pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)-(part.lag||.06)*P.swing*P.walk),A); }
   g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0); g.restore(); return; }
  if(part.k==='leg'){ if(part.stand!=null&&(P.walk>0)!==!part.stand)return; // stand-only / walk-only versions
-  pkDrawPart(g,F,n,pkLegXf(Z[part.side],P[part.side],part.kb,part.fb)); return; }
+  const L=P[part.side]; g.save();
+  if(part.below!=null){ const d=Math.hypot(L.k[0]-L.h[0],L.k[1]-L.h[1])||1,ux=(L.k[0]-L.h[0])/d,uy=(L.k[1]-L.h[1])/d;
+   const cx=L.k[0]-ux*part.below,cy=L.k[1]-uy*part.below,B=1e4; // knee and shin only: cut across the thigh
+   g.beginPath(); g.moveTo(cx-uy*B,cy+ux*B); g.lineTo(cx+uy*B,cy-ux*B); g.lineTo(cx+uy*B+ux*B,cy-ux*B+uy*B);
+   g.lineTo(cx-uy*B+ux*B,cy+ux*B+uy*B); g.clip(); }
+  pkDrawPart(g,F,n,pkLegXf(Z[part.side],L,part.kb,part.fb)); g.restore(); return; }
  if(part.k==='pelvis'){ pkDrawPart(g,F,n,pkPelvisXf(part,P,Z,B)); return; }
  const fl=Math.sin(P.p*Math.PI*4)*P.walk;
  const dk=((P.near.k[0]+P.far.k[0])-(Z.near.k[0]+Z.far.k[0]))/2-(P.hip[0]-Z.hip[0]);
