@@ -48,29 +48,37 @@ function pkLegAt(q,L,k=1){ return {ax:pkG('ax',q)*L*k,ay:pkG('ay',q)*L,fa:pkG('p
 /** Blend two leg states; arc lifts the foot through the middle of the blend (a step taken, not a slide). */
 function pkLegMix(A,B,w,arc,L){
  return {ax:pkLerp(A.ax,B.ax,w),ay:pkLerp(A.ay,B.ay,w)-arc*.09*L*Math.sin(Math.PI*w),fa:pkLerp(A.fa,B.fa,w)}; }
+/** Both legs and the hip height at loop phase p, steps shortened to K of the capture's: the planted leg keeps the
+ *  capture's extension (the hips rise as the feet come in, so short steps never crouch) and the swinging foot keeps
+ *  its height above the ground. */
+function pkCycle(p,L,K){ const a=pkLegAt(p,L),b=pkLegAt(p+.5,L),h=pkG('hj',p)*L; if(K===1)return {near:a,far:b,hip:h};
+ const sn=a.ay>=b.ay,S=sn?a:b,W=sn?b:a,ext=(x,y)=>Math.sqrt(Math.max(0,x*x+y*y-(K*x)**2));
+ const d=ext(S.ax,S.ay)-S.ay,S2={ax:S.ax*K,ay:S.ay+d,fa:S.fa},W2={ax:W.ax*K,ay:W.ay+d,fa:W.fa};
+ return {near:sn?S2:W2,far:sn?W2:S2,hip:h+d}; }
 /** Gait state of walk frame f: legs (near, far), hip height above the planted ankle, torso pitch, walk amount. Start
  *  frames step from the painting's stance into the cycle's heel strike, stop frames step back into it. */
-function pkGait(f,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy,N=PK_WALK,hj=p=>pkG('hj',p)*L;
+function pkGait(f,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy,N=PK_WALK;
  const st={ax:R.standX[0],ay:V0,fa:0},sf={ax:R.standX[1],ay:V0,fa:0};
  if(f<=0)return {near:st,far:sf,hip:V0,torso:0,walk:0,p:0};
  if(f<N.start){ const e=pkSmooth(f/N.start);
-  return {near:pkLegMix(st,pkLegAt(0,L,K),e,1,L),far:pkLegMix(sf,pkLegAt(.5,L,K),e,0,L),hip:pkLerp(V0,hj(0),e),
-   torso:0,walk:e,p:0}; }
+  const c=pkCycle(0,L,K);
+  return {near:pkLegMix(st,c.near,e,1,L),far:pkLegMix(sf,c.far,e,0,L),hip:pkLerp(V0,c.hip,e),torso:0,walk:e,p:0}; }
  if(f<N.start+N.loop){ const p=(f-N.start)/N.loop;
-  return {near:pkLegAt(p,L,K),far:pkLegAt(p+.5,L,K),hip:hj(p),torso:pkG('torso',p),walk:1,p}; }
+  const c=pkCycle(p,L,K); return {near:c.near,far:c.far,hip:c.hip,torso:pkG('torso',p),walk:1,p}; }
  const e=pkSmooth(Math.min(1,(f-N.start-N.loop+1)/N.stop));
- return {near:pkLegMix(pkLegAt(0,L,K),st,e,0,L),far:pkLegMix(pkLegAt(.5,L,K),sf,e,1,L),hip:pkLerp(hj(0),V0,e),
-  torso:0,walk:1-e,p:0}; }
+ const c=pkCycle(0,L,K);
+ return {near:pkLegMix(c.near,st,e,0,L),far:pkLegMix(c.far,sf,e,1,L),hip:pkLerp(c.hip,V0,e),torso:0,walk:1-e,p:0}; }
 /** Full pose of walk frame f for rig R (image pixels). R: x hips' centre, gy ground, hy the hips' height in the
  *  painting, hx half the hip spread, thigh, shin, ank (ankle above the sole), standX (ankles from their hips at rest:
  *  near, far), lean. Returns {hip, lean, walk, p, near:{h,k,a,fa}, far:{...}}. */
 function pkPose(f,R){ const G=pkGait(f,R),gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy],L=R.thigh+R.shin;
+ const hx=pkLerp(R.hx,R.hxWalk??R.hx,G.walk); // the painting's 3/4 hip spread narrows to a side view when walking
  const leg=(s,off)=>{ const h=[R.x+off,hy],want=[h[0]+s.ax,Math.min(gA,hy+s.ay)],ik=pkIK(h,want,R.thigh,R.shin,1);
   return {h,k:ik.j,a:ik.t,fa:s.fa}; };
  return {hip,lean:(R.lean||.03)*G.walk+G.torso*Math.PI/180,walk:G.walk,p:G.p,f,
   swing:pkG('arm',G.p+.5)*Math.PI/180*G.walk, // the near arm, opposite the near leg
   chest:(pkG('hj',G.p)-pkG('hj',G.p-.06))*L*G.walk, // the chest follows the hips' rise and fall a moment late
-  near:leg(G.near,-R.hx),far:leg(G.far,R.hx)}; }
+  near:leg(G.near,-hx),far:leg(G.far,hx)}; }
 
 /** Rigid map: rotate by r about o0, then move o0 onto o1. */
 function pkXf(o0,o1,r){ return {c:Math.cos(r),s:Math.sin(r),ox:o0[0],oy:o0[1],tx:o1[0],ty:o1[1]}; }
