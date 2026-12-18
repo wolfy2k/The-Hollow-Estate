@@ -9,7 +9,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* Heroes drawn from their rig; every other class uses its painted sprite and walk frames (assets/h-<cls>-w*.webp). */
-const PK_RIGGED=new Set(['knight','alchemist']);
+const PK_RIGGED=new Set(['knight','alchemist','harpooner']);
 const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,
    so the legs move as whole painted plates (bone) and nothing is invented. */
@@ -37,5 +37,17 @@ pkHero('alchemist',{pad:30,arm:{piv:[86,150],amp:.3},chest:.5,
   {n:'shin_n',k:'bone',side:'near',b:'shin'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
   {n:'coat_f',k:'pelvis',top:312,span:220,follow:.4},{n:'backing',k:'rigid',chest:1},
   {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'}]});
+/* The harpooner (dev/parts/harpooner-parts.json): both hands hold the harpoon, so arms and harpoon are one rigid piece
+   cut from the painting (the sheet's forearms are posed differently); the lantern swings from the low hand, the coat
+   hangs in front and back halves with a short skirt over the hips, and the knee guards are drawn over the thighs. */
+pkHero('harpooner',{pad:30,chest:.5,
+ R:{x:250,gy:629,hy:325,hx:30,hxWalk:10,thigh:130,shin:135,ank:39,toe:45,heel:18,standX:[-44,2],lean:.03,reach:.7,sway:2.5},
+ parts:[{n:'coat_b',k:'pelvis',top:300,span:250,follow:.35},
+  {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'thigh_f',k:'bone',side:'far',b:'thigh'},
+  {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_n',k:'bone',side:'near',b:'foot'},
+  {n:'thigh_n',k:'bone',side:'near',b:'thigh'},{n:'shin_n',k:'bone',side:'near',b:'shin'},
+  {n:'tasset',k:'pelvis',top:300,span:90,follow:.5},{n:'coat_f',k:'pelvis',top:300,span:250,follow:.4},
+  {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arms',k:'rigid',chest:1},
+  {n:'lantern',k:'pend',piv:[210,313],pend:.1}]});
 /* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
 ['servant','ghoul','hound','doll','leech'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));

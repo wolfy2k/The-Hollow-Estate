@@ -5,7 +5,7 @@ traced from paintings. Enemies stand in their painted pose; heroes walk on a **r
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
 
-Done: heroes **knight, alchemist**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
+Done: heroes **knight, alchemist, harpooner**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
 old painted walk frames (`assets/h-<cls>-w*.webp`, timing in `WALK_ANIM`, `js/data-classes.js`) until it has a parts sheet.
 
 ## Pipeline (a hero)
