@@ -6,7 +6,8 @@ This is **not security**, only a speed bump against casually shared links: anyon
 
 - Gate: the inline script in `index.html` right before the game scripts. It stores only the SHA-256 of each accepted secret (`HASHES`, newest first).
   The secret is never committed. The key is kept in `sessionStorage` (`he-k`) and stripped from the address bar.
-- `file://`, `localhost` and `127.0.0.1` skip the gate, so smoke tests and local dev work. `?dev=`/`?seed=` do **not** bypass it online.
+- Only hosts ending in `github.io` are gated. Everything else (`file://`, `localhost`, LAN IPs, other domains) skips it, so smoke tests
+  and local dev work. `?dev=`/`?seed=` do **not** bypass it on github.io. A different domain later needs the regex in `index.html` updated.
 - Rotate the secret: `S=$(openssl rand -hex 24); echo $S; printf %s "$S" | sha256sum`, **add** the hash at the top of `HASHES`,
   ship the Android update with the new key, and delete the old hash only once that update is live on Play.
   Use long random keys: a short or human-style key can be cracked offline from its hash.
