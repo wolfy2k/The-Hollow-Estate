@@ -27,7 +27,7 @@ function pkLegLoop(q,R){ q=((q%1)+1)%1; const S=R.stride;
  if(q<.5){ const u=q/.5,fa=u<.12?-.22*(1-u/.12):u>.66?.55*Math.pow((u-.66)/.34,1.5):0;
   return {ax:S/2-S*u,fa,lift:pkFootDrop(fa,R),down:1}; }
  const v=(q-.5)/.5,fa=v<.6?pkLerp(.55,.08,v/.6):pkLerp(.08,-.22,(v-.6)/.4);
- return {ax:-S/2+S*pkSmooth(v),fa,lift:pkFootDrop(fa,R)+R.lift*Math.sin(Math.PI*v),down:0}; }
+ return {ax:-S/2+S*pkSmooth(v),fa,lift:pkFootDrop(fa,R)+R.lift*Math.sin(Math.PI*Math.pow(v,.75)),down:0}; } // lift peaks early
 /** Blend two leg states; arc lifts the foot through the middle of the blend (a step taken, not a slide). */
 function pkLegBlend(A,B,w,arc,R){ const fa=pkLerp(A.fa,B.fa,w);
  return {ax:pkLerp(A.ax,B.ax,w),fa,lift:pkFootDrop(fa,R)+arc*R.lift*Math.sin(Math.PI*w),down:arc?0:1}; }
@@ -44,6 +44,13 @@ function pkGait(f,R){ const st={ax:R.standX[0],fa:0,lift:0,down:1},sf={ax:R.stan
  const w=Math.min(1,(f-N.start-N.loop+1)/N.stop),e=pkSmooth(w);
  return {near:pkLegBlend(pkLegLoop(0,R),st,e,0,R),far:pkLegBlend(pkLegLoop(.5,R),sf,e,1,R),
   bob:pkLerp(lb(0),up,e),swing:-(1-e),walk:1-e,p:0}; }
+/** Fit a rig's hips to its legs (R.hy: the hips' height in the painting): the stance leg is all but straight at
+ *  mid-stance and the hips drop only as far as the stride needs at double support, so the walk bobs like a person's
+ *  instead of crouching on bent knees. Sets hipH, standUp, bob and (unless given) lift. */
+function pkRigFit(R){ if(R.hy==null)return R; const L=R.thigh+R.shin,S=R.stride;
+ const Vp=.985*L,Vc=Math.sqrt(Math.max(1,(.995*L)**2-(S/2)**2)),mean=(Vp+Vc)/2;
+ R.bob=(Vp-Vc)/2; R.hipH=R.ank+mean; R.standUp=(R.gy-R.ank-R.hy)-mean; if(R.lift==null)R.lift=.13*L;
+ return R; }
 /** Full pose of walk frame f for rig R: joints in image pixels. R: {x, gy, hipH, hx, thigh, shin, ank, toe, heel,
  *  stride, lift, bob, standX:[near,far], lean}. Returns {hip, lean, walk, swing, p, near:{h,k,a,fa}, far:{...}}. */
 function pkPose(f,R){ const G=pkGait(f,R),hy=R.gy-R.hipH+G.bob,hip=[R.x,hy];
@@ -64,7 +71,7 @@ function pkApply(T,x,y,out){ const dx=x-T.ox,dy=y-T.oy; out[0]=T.tx+dx*T.c-dy*T.
 /** Set a canvas transform to a rigid map. */
 function pkSetXf(g,T){ g.translate(T.tx,T.ty); g.rotate(Math.atan2(T.s,T.c)); g.translate(-T.ox,-T.oy); }
 /** Skinning of one leg: rest leg r ({h,k,a}) onto posed leg L; blends over kb px about the knee, fb px about the ankle. */
-function pkLegXf(r,L,kb=16,fb=7){ const T1=pkBoneXf(r.h,r.k,L.h,L.k),T2=pkBoneXf(r.k,r.a,L.k,L.a),T3=pkXf(r.a,L.a,L.fa);
+function pkLegXf(r,L,kb=26,fb=8){ const T1=pkBoneXf(r.h,r.k,L.h,L.k),T2=pkBoneXf(r.k,r.a,L.k,L.a),T3=pkXf(r.a,L.a,L.fa);
  const a=[0,0],b=[0,0],c=[0,0];
  return (x,y,o)=>{ const wk=pkSmooth((y-r.k[1]+kb)/(2*kb)),wf=pkSmooth((y-r.a[1]+fb)/(2*fb));
   pkApply(T1,x,y,a); pkApply(T2,x,y,b); pkApply(T3,x,y,c);
@@ -79,13 +86,24 @@ function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
   if(part.k==='pend'){ const sw=Math.atan2(A.s,A.c)-Math.atan2(B.s,B.c);
    T=pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)-(part.lag||.06)*P.swing*P.walk),A); }
   g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0); g.restore(); return; }
- if(part.k==='leg'){ pkDrawPart(g,F,n,pkLegXf(Z[part.side],P[part.side],part.kb,part.fb)); return; }
+ if(part.k==='leg'){ if(part.stand!=null&&(P.walk>0)!==!part.stand)return; // stand-only / walk-only versions
+  pkDrawPart(g,F,n,pkLegXf(Z[part.side],P[part.side],part.kb,part.fb)); return; }
+ if(part.k==='pelvis'){ pkDrawPart(g,F,n,pkPelvisXf(part,P,Z,B)); return; }
  const fl=Math.sin(P.p*Math.PI*4)*P.walk;
  const dk=((P.near.k[0]+P.far.k[0])-(Z.near.k[0]+Z.far.k[0]))/2-(P.hip[0]-Z.hip[0]);
  pkDrawPart(g,F,n,(x,y,out)=>{ const s=pkClamp((y-part.top)/part.span,0,1);
-  if(part.k==='cloth'){ const e=Math.pow(s,1.4); x-=(P.walk*part.trail+fl*(part.flap||6))*e; y-=P.walk*(part.lift||0)*e; }
+  if(part.k==='cloth'){ const e=Math.pow(s,1.4)*(part.edge==null?1:pkSmooth((part.edge-x)/(part.soft||70)));
+   x-=(P.walk*part.trail+fl*(part.flap||6))*e; y-=P.walk*(part.lift||0)*e; } // the edge against the body stays put
   else x+=(dk*(part.follow??.4)+fl*(part.flap||3))*s;
   pkApply(B,x,y,out); }); }
+/** Skin of the band between the belt and the legs (a mail skirt, trousers, a coat or robe): at its top a point moves
+ *  with the hips (B), lower down more and more with the thigh under it, near or far by its x between the two hips, up
+ *  to part.follow at part.top + part.span. So clothing stretches with the stride instead of the legs sliding out. */
+function pkPelvisXf(part,P,Z,B){ const Tn=pkBoneXf(Z.near.h,Z.near.k,P.near.h,P.near.k),Tf=pkBoneXf(Z.far.h,Z.far.k,P.far.h,P.far.k);
+ const xn=Z.near.h[0],xf=Z.far.h[0],fo=part.follow??1,a=[0,0],b=[0,0],c=[0,0];
+ return (x,y,o)=>{ const wy=pkSmooth((y-part.top)/part.span)*fo,wf=pkSmooth((x-xn)/(xf-xn));
+  pkApply(B,x,y,a); pkApply(Tn,x,y,b); pkApply(Tf,x,y,c);
+  const mx=pkLerp(b[0],c[0],wf),my=pkLerp(b[1],c[1],wf); o[0]=pkLerp(a[0],mx,wy); o[1]=pkLerp(a[1],my,wy); }; }
 /** Walk frame f of a rigged hero spec S on a canvas (S.pad px of room on both sides for the stride and the cloth). */
 function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,S.R));
  g.translate(S.pad||0,0);
@@ -94,7 +112,7 @@ function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,
  S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,B,A)); }
 /** Register a rigged hero: the standing sprite (assets/h-<cls>.webp) and every walk frame (assets/h-<cls>-w<f>.webp),
  *  and set the class's WALK_ANIM to the rig's frames and stride. Without its traced figure nothing changes. */
-function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
+function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return; pkRigFit(S.R);
  const w=F.w+2*(S.pad||0),h=F.h,n=PK_WALK.start+PK_WALK.loop+PK_WALK.stop,draw=(g,f)=>pkHeroFrame(g,F,S,f);
  pkRegister(`assets/h-${cls}.webp`,w,h,draw,0);
  for(let f=0;f<n;f++)pkRegister(`assets/h-${cls}-w${f}.webp`,w,h,draw,f);

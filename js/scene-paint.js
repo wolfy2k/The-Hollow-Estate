@@ -52,8 +52,8 @@ function pkDrawPart(g,F,name,xf){ const q=[0,0];
    for(let i=0;i<n;i++){ if(xf){ xf(p[i*2],p[i*2+1],q); X[i*2]=q[0]; X[i*2+1]=q[1]; }
     else{ X[i*2]=p[i*2]; X[i*2+1]=p[i*2+1]; } }
    g.moveTo(X[0],X[1]); for(let i=1;i<n;i++)g.lineTo(X[i*2],X[i*2+1]); g.closePath(); }
-  g.fillStyle=L.c; g.fill('evenodd'); } }
-/** Draw every part of a traced figure as it was painted (no motion). */
-function pkDrawStill(g,F){ Object.keys(F.parts).forEach(n=>pkDrawPart(g,F,n,null)); }
+  g.fillStyle=L.c; g.fill('nonzero'); } }
+/** Draw every part of a traced figure as it was painted (no motion), bottom part first. */
+function pkDrawStill(g,F){ (F.draw||Object.keys(F.parts)).forEach(n=>pkDrawPart(g,F,n,null)); }
 /** Register a still figure under an asset key (enemies; heroes until their rig is set). */
 function pkStill(src,name){ const F=pkFig(name); if(F)pkRegister(src,F.w,F.h,g=>pkDrawStill(g,F),0); }
