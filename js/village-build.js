@@ -78,9 +78,10 @@ function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.r
   if(d.gx===p[0]&&d.gy===p[1])return;
   if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else toast('No room there.');
  } else if(d.was){ UI.vSel=null; villageBarRefresh(); } }
-/** A tap on empty ground: place the plan being placed (touch: second tap on the same spot), or move the selected house there. */
-function vTapGround(e,c){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageHouses(),key=gx+','+gy;
- if(UI.vPlace){ if(e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; toast('Tap again to build here.'); return; }
+/** A tap on empty ground: place the plan being placed (touch: second tap on the same spot), or move the selected house there.
+    `drop`: the plan was dragged here and released, which builds at once (touch included). */
+function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageHouses(),key=gx+','+gy;
+ if(UI.vPlace){ if(!drop&&e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; toast('Tap again to build here.'); return; }
   if(!vFits(h,gx,gy,UI.vPlace)){ toast('No room there.'); return; }
   const id=UI.vPlace,cost=villageCost(id); if(!villageRaise(id,gx,gy)){ toast(`Need ${cost}g.`); return; }
   UI.vPlace=null; _vArm=''; SFX.bell(); if(cost){ SFX.coin(); popRes('gold'); } render();
@@ -89,8 +90,10 @@ function vTapGround(e,c){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,
  } }
 document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;
  if(_vd){ const d=_vd; _vd=null; vDrop(d); return; }
- const t=_vTap; _vTap=null; if(!t||Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||!inWorld(e))return;
- if(e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(!c)return;
+ const t=_vTap; _vTap=null; if(!t||!inWorld(e))return;
+ const moved=Math.hypot(e.clientX-t.x,e.clientY-t.y)>8;
+ if(moved&&UI.vPlace){ _vSwallow=true; const c=vCell(e); if(c)vTapGround(e,c,true); return; } // drag & drop a new plan
+ if(moved||e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(!c)return;
  if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ villageBuild(); return; } // a tap off the grid (forest) leaves Build mode
  vTapGround(e,c); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });

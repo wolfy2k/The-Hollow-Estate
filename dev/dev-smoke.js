@@ -446,6 +446,26 @@
       if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
       closeModal(); return !!$('#vworld') || 'village not restored';
     });
+    await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
+      await toHub({}); settings().village = 'map'; render();
+      const sm0 = villageHouses().smith; if (!sm0) return 'no smith to rebuild';
+      for (const pt of ['mouse', 'touch']) {
+        villageBuild(); villageDemolish('smith'); renderVillage(); villagePick('smith'); if (UI.vPlace !== 'smith') return 'plan not picked';
+        const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs, h = villageHouses();
+        let spot = null;
+        for (let y = 0; y <= VGRID - 2 && !spot; y++) for (let x = 0; x <= VGRID - 2 && !spot; x++) if (vFits(h, x, y, 'smith')) spot = [x, y];
+        if (!spot) return 'no free spot';
+        const px = (gx, gy) => ({ clientX: r.left + (VMARGIN + gx + 1) * cs, clientY: r.top + (VMARGIN + gy + 1) * cs });
+        const ev = (t, o) => w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: pt, button: 0, ...o }));
+        const from = px(sm0[0] === 0 ? 4 : 0, 0);
+        ev('pointerdown', from); ev('pointermove', { clientX: from.clientX + 30, clientY: from.clientY });
+        ev('pointermove', px(spot[0], spot[1])); ev('pointerup', px(spot[0], spot[1]));
+        const got = villageHouses().smith;
+        if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: drop did not build (${got})`;
+        villageDemolish('smith'); villageBuild(); villageRaise('smith', sm0[0], sm0[1]);
+      }
+      _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
+    });
     await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
       await DEV.toVillage({ freeze: '1' });
       G.roster[0].resting = true; G.roster[1].affliction = 'Paranoid';
