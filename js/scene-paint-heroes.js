@@ -1,6 +1,7 @@
 /* The Hollow Estate — Ještěd · js/scene-paint-heroes.js
    Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
-   (scene-paint-rig.js): joints measured in each painting's pixels and the parts of its traced figure (dev/figures.json names them) in draw order. R: x = hips' centre, gy = ground, hipH =
+   (scene-paint-rig.js): joints measured in each painting's pixels and the parts of its traced figure
+   (dev/figures.json names them) in draw order. R: x = hips' centre, gy = ground, hipH =
    hip height while walking, standUp = how much higher the hips stand at rest, hx = half the hip spread, thigh, shin,
    ank (ankle above the sole), toe/heel (foot length either side of the ankle), stride (px per step), lift (swing foot),
    bob (hip bob), standX (ankles from their hips at rest: near, far), lean (into the walk, radians).
