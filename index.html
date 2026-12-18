@@ -18,10 +18,12 @@
 <canvas id="snow"></canvas>
 <div id="app"></div>
 <div id="modal-root"></div>
-<!-- Soft paywall (NOT security): on the public web the game only boots with ?k=<secret> (only its SHA-256 is stored here).
+<!-- Soft paywall (NOT security): on the public web the game only boots with ?k=<secret> (only the SHA-256 of up to a few accepted keys is stored here).
      The Android shell opens the URL with the key. file:// and localhost skip it. Details: docs/GATE.md -->
 <script>(function(){
-var HASH='a48331e9deca07a17cf4630337661a68c50785bfa21a4a6a002f074c3e9d08d2',h=location.hostname;
+var HASHES=[ // accepted keys (SHA-256), newest first; keep the old one until the new app is live on Play
+'36518443b1b577dbbeeec337c4c600c2853b0414c4ec8a0200918189813f20fe',
+'a48331e9deca07a17cf4630337661a68c50785bfa21a4a6a002f074c3e9d08d2'],h=location.hostname;
 if(location.protocol==='file:'||h==='localhost'||h==='127.0.0.1')return;
 function sha(s){var K=[],H=[],i,j,p,c=0,W=[],l;
 function R(x,n){return x>>>n|x<<32-n}
@@ -39,7 +41,7 @@ for(j=0;j<8;j++)H[j]=H[j]+a[j]|0}
 return H.map(function(v){return('0000000'+(v>>>0).toString(16)).slice(-8)}).join('')}
 var q=new URLSearchParams(location.search),k=q.get('k');
 try{if(k)sessionStorage.setItem('he-k',k);else k=sessionStorage.getItem('he-k')}catch(e){}
-if(k&&sha(k)===HASH){if(q.has('k')&&history.replaceState){q.delete('k');var s=q.toString();
+if(k&&HASHES.indexOf(sha(k))>=0){if(q.has('k')&&history.replaceState){q.delete('k');var s=q.toString();
 history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}return}
 document.body.innerHTML='<p style="margin:30vh 1em 0;text-align:center;font:20px Georgia,serif;color:#b9a98a">'+
 'The Hollow Estate<br><small>Available on Google Play.</small></p>';
