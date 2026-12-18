@@ -91,20 +91,119 @@ def trace(mask, eps, blur, sub=2):
     return ' '.join(subs)
 
 
+def poly_mask(shape, polys):
+    m = np.zeros(shape, np.uint8)
+    for q in polys:
+        cv2.fillPoly(m, [np.array(q, np.int32)], 1)
+    return m.astype(bool)
+
+
+def sim(a0, b0, a1, b1):
+    """2x3 map (rotation, scale, move) carrying segment a0->b0 onto a1->b1."""
+    a0, b0, a1, b1 = (np.array(v, float) for v in (a0, b0, a1, b1))
+    u, v = b0 - a0, b1 - a1
+    k = np.hypot(*v) / max(1e-6, np.hypot(*u))
+    r = np.arctan2(v[1], v[0]) - np.arctan2(u[1], u[0])
+    c, s = k * np.cos(r), k * np.sin(r)
+    M = np.array([[c, -s, 0], [s, c, 0]], float)
+    M[:, 2] = a1 - M[:, :2] @ a0
+    return M
+
+
+def warp_leg(img, mask, src, dst):
+    """A leg (image + mask) moved bone by bone from joints src {h,k,a} onto joints dst: the thigh band above the knee,
+    the shin down to the ankle, the foot below it."""
+    h, w = mask.shape
+    ys = np.arange(h)[:, None].repeat(w, 1)
+    out, om = np.zeros_like(img), np.zeros((h, w), bool)
+    foot = lambda j: [j['a'][0] + 40, j['a'][1]]
+    bands = [(sim(src['h'], src['k'], dst['h'], dst['k']), ys < dst['k'][1]),
+             (sim(src['k'], src['a'], dst['k'], dst['a']), (ys >= dst['k'][1]) & (ys < dst['a'][1] - 4)),
+             (sim(src['a'], foot(src), dst['a'], foot(dst)), ys >= dst['a'][1] - 4)]
+    for M, band in bands:
+        wi = cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_LINEAR)
+        wm = cv2.warpAffine(mask.astype(np.uint8), M, (w, h), flags=cv2.INTER_NEAREST).astype(bool)
+        out[band] = wi[band]
+        om |= wm & band
+    return out, om
+
+
+def extend(img, own, hidden, d=(0, 1), reach=90):
+    """Fill hidden pixels with the first own pixel found in direction d (0,1: straight below, a plate continued up
+    under a cover; -1,0: to the left, a cape continued in under the body)."""
+    out = img.copy()
+    got = np.zeros_like(own)
+    h, w = own.shape
+    for y, x in zip(*np.nonzero(hidden)):
+        for i in range(1, reach):
+            yy, xx = y + d[1] * i, x + d[0] * i
+            if not (0 <= yy < h and 0 <= xx < w):
+                break
+            if own[yy, xx]:
+                out[y, x] = img[yy, xx]
+                got[y, x] = True
+                break
+    return out, got
+
+
+def underpaint(im, own, above, p, done):
+    """The part's own painting with its hidden area (under parts drawn over it) filled, so a limb that moves out from
+    under a tabard or a sword is whole: from a template part warped onto this one's joints (p['template']), else by
+    continuing its own paint upward, then inpainting what is left. Returns (image, part mask incl. the hidden)."""
+    out = im.copy()
+    have = own.copy()
+    hidden = poly_mask(own.shape, p.get('fill', [])) & above  # only what parts drawn over it cover: the rest pose holds
+    t = p.get('template')
+    if t:
+        timg, tm = warp_leg(done[t['from']][0], done[t['from']][1], t['src'], t['dst'])
+        tone = np.array(t.get('tone', [1, 1, 1]), float)[::-1]
+        take = tm & ~own & above
+        out[..., :3][take] = np.clip(timg[..., :3][take] * tone, 0, 255).astype(np.uint8)
+        have |= take
+        hidden = hidden & ~have
+    if hidden.any():
+        ext, got = extend(out, have, hidden, p.get('ext', (0, 1)))
+        out[got] = ext[got]
+        have |= got
+        rest = hidden & ~got
+        if rest.any():
+            src = out[..., :3].copy()
+            src[~have] = 0
+            out[..., :3] = np.where(rest[..., None], cv2.inpaint(src, (~have).astype(np.uint8), 9, cv2.INPAINT_TELEA),
+                                    out[..., :3])
+            have |= rest
+    out[..., 3] = np.where(have, 255, out[..., 3])
+    return out, have
+
+
 def build(name, spec):
     im = cv2.imread(os.path.join(ROOT, 'assets', spec['src']), cv2.IMREAD_UNCHANGED)
     h, w = im.shape[:2]
     opaque = im[..., 3] > 110
-    parts, npts = {}, 0
-    for p, mask in zip(spec['parts'], part_masks(spec, opaque)):
+    masks = part_masks(spec, opaque)
+    names = [p['name'] for p in spec['parts']]
+    draw = spec.get('draw', names[::-1])  # draw order, first = bottom
+    parts, npts, done = {}, 0, {}
+    for p, mask in zip(spec['parts'], masks):
+        z = draw.index(p['name'])
+        below = np.zeros_like(mask)  # parts drawn under this one: the only ones its cut may reach into
+        above = np.zeros_like(mask)
+        for q, m in zip(spec['parts'], masks):
+            if draw.index(q['name']) < z:
+                below |= m
+            elif draw.index(q['name']) > z:
+                above |= m
+        img, own = underpaint(im, mask, above, p, done)
+        done[p['name']] = (img, own)
         k = p.get('k', spec.get('k', 40))  # every part has its own palette, so a small warm lantern keeps its oranges
-        reach = [grown(mask, opaque, r) for r in range(1, 6)]
-        idx, pal = palette(im, reach[-1], k, spec.get('chroma', 1.4))
+        rmax = p.get('reach', 3)
+        reach = [grown(own, own | below, r) for r in range(1, rmax + 1)]
+        idx, pal = palette(img, reach[-1], k, spec.get('chroma', 1.4))
         layers = []
         for i in range(k):
-            # lighter layers reach further past the part's cut (1 -> 5 px), so where parts meet every pixel's own colour
-            # is the outermost one and the anti-aliased cut blends into the same paint beneath, never a dark seam
-            s = trace(reach[round(i * 4 / max(1, k - 1))] & (idx >= i), spec.get('eps', 1.0), spec.get('blur', 1))
+            # lighter layers reach further past the part's cut (1 -> rmax px) into the parts beneath, so where parts meet
+            # every pixel's own colour is the outermost one and the cut blends into the same paint, never a dark seam
+            s = trace(reach[round(i * (rmax - 1) / max(1, k - 1))] & (idx >= i), spec.get('eps', 1.0), spec.get('blur', 1))
             if s:
                 layers.append([i, s])
                 npts += len(s) // 2

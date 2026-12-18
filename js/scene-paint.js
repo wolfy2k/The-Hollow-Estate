@@ -51,4 +51,3 @@ function pkDrawPart(g,F,name,xf){ const q=[0,0];
 function pkDrawStill(g,F){ Object.keys(F.parts).forEach(n=>pkDrawPart(g,F,n,null)); }
 /** Register a still figure under an asset key (enemies; heroes until their rig is set). */
 function pkStill(src,name){ const F=pkFig(name); if(F)pkRegister(src,F.w,F.h,g=>pkDrawStill(g,F),0); }
-pkStill('assets/h-knight.webp','knight');
