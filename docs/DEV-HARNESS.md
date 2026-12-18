@@ -2,6 +2,10 @@
 
 Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.js`, `dev/dev-checks.js`, `dev/dev-compare.js`, `tools/smoke.mjs`, `tools/shot.mjs`.
 
+## Verify (`npm run verify`): the default after an edit
+Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
+`--dry` prints the plan, `--full` runs all 8 suites in parallel (~36 s vs ~70 s sequential), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
+
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=4&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
 - Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).

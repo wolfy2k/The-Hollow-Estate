@@ -13,6 +13,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 const PK_WALK={start:4,loop:24,stop:4}; // 12 frames a step: smooth at walking pace
+const PK_PACE=.225; // ground per step as a share of the image height (all heroes are drawn ~the same height)
 const pkClamp=(v,a,b)=>v<a?a:v>b?b:v;
 /** Two-bone IK from root r to target t: {j: middle joint, t: reached end}. dir 1 bends the joint forward (+x). */
 function pkIK(r,t,l1,l2,dir=1){ const dx=t[0]-r[0],dy=t[1]-r[1]; let d=Math.hypot(dx,dy)||1,e=t;
@@ -137,7 +138,9 @@ function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,
  *  and set the class's WALK_ANIM to the rig's frames and stride. Without its traced figure nothing changes. */
 function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
  const R=S.R,L=R.thigh+R.shin,back=-Math.min(...PK_GAIT.ax)*L+(R.heel||25)+12,fwd=Math.max(...PK_GAIT.ax)*L+(R.toe||50)+12;
- R.stride=PK_GAIT.stride*L*(R.reach||1); // reach (shorter steps, a man in plate) scales the stride too
+ // every hero steps the same ground per step (PK_PACE of the image height), so legs move at one speed; reach caps it
+ // (shorter steps: a man in plate, a long robe) and a capped hero takes quicker, smaller steps
+ R.stride=Math.min(PK_GAIT.stride*L*(R.reach||1),PK_PACE*F.h);
  // room on both sides for the farthest the feet reach, so no frame ever clips a foot
  S.pad=Math.ceil(Math.max(S.pad||0,back-(R.x-R.hx),R.x+R.hx+fwd-F.w));
  const w=F.w+2*(S.pad||0),h=F.h,n=PK_WALK.start+PK_WALK.loop+PK_WALK.stop,draw=(g,f)=>pkHeroFrame(g,F,S,f);

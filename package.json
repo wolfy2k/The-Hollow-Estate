@@ -8,6 +8,7 @@
     "codemap": "node tools/codemap.mjs",
     "where": "node tools/where.mjs",
     "css": "node tools/css-where.mjs",
+    "verify": "node tools/verify.mjs",
     "smoke": "node tools/smoke.mjs",
     "shot": "node tools/shot.mjs"
   },

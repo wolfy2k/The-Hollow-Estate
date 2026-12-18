@@ -93,7 +93,7 @@ pkHero('pilgrim',{pad:30,arm:{piv:[138,170],amp:.3},chest:.5,
    behind everything, both halves of the long robe hang in front of the legs and follow the leading thigh (lead), so
    only the shoes step out under the hem; the censer swings from the lowered hand. */
 pkHero('nun',{pad:30,arm:{piv:[88,190],amp:.3},chest:.5,
- R:{x:150,gy:639,hy:318,hx:10,hxWalk:4,thigh:150,shin:131,ank:40,toe:60,heel:22,standX:[-6,6],lean:.03,reach:.35,sway:2.5},
+ R:{x:150,gy:639,hy:318,hx:10,hxWalk:4,thigh:150,shin:131,ank:40,toe:60,heel:22,standX:[-6,6],lean:.03,reach:.7,sway:2.5},
  parts:[{n:'veil',k:'cloth',top:110,span:300,trail:16,flap:5,lift:5,edge:150,soft:80},{n:'arm_b',k:'rigid',chest:1},
   {n:'robe_b',k:'pelvis',top:320,span:300,follow:.3,lead:1,band:[100,200]},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_f',k:'bone',side:'far',b:'foot'},
@@ -116,7 +116,7 @@ pkHero('reaver',{pad:30,chest:.5,
 /* The frost witch (dev/parts/witch-parts.json): both halves of the long robe hang in front of the legs and follow the
    leading thigh (lead), so only the shoes step out under the hem; the staff arm rides the chest, the lowered arm swings. */
 pkHero('witch',{pad:30,arm:{piv:[209,160],amp:.3},chest:.5,
- R:{x:272,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-20,20],lean:.03,reach:.35,sway:2.5},
+ R:{x:272,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-20,20],lean:.03,reach:.7,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1},
   {n:'robe_b',k:'pelvis',top:320,span:300,follow:.3,lead:1,band:[220,330]},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_f',k:'bone',side:'far',b:'foot'},
@@ -140,7 +140,7 @@ pkHero('warden',{pad:30,chest:.5,
    the flail's chain swings from the handle's end, the gambeson skirt hangs over the hips and follows the thighs, the
    keg sits at the belt. */
 pkHero('hussite',{pad:30,chest:.5,
- R:{x:207,gy:636,hy:335,hx:38,hxWalk:10,thigh:135,shin:122,ank:44,toe:60,heel:30,standX:[-24,2],lean:.03,reach:.6,sway:2.5},
+ R:{x:207,gy:636,hy:335,hx:38,hxWalk:10,thigh:135,shin:122,ank:44,toe:60,heel:30,standX:[-24,2],lean:.03,reach:.75,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1},
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
   {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'foot_n',k:'bone',side:'near',b:'foot'},
@@ -154,7 +154,7 @@ pkHero('hussite',{pad:30,chest:.5,
    the long robe hang in front of the legs and follow the leading thigh (lead), so only the shoes step out under the hem;
    the lowered arm swings. */
 pkHero('zealot',{pad:30,arm:{piv:[70,180],amp:.3},chest:.5,
- R:{x:152,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-6,6],lean:.03,reach:.35,sway:2.5},
+ R:{x:152,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-6,6],lean:.03,reach:.7,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1},
   {n:'robe_b',k:'pelvis',top:320,span:300,follow:.3,lead:1,band:[100,200]},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_f',k:'bone',side:'far',b:'foot'},

@@ -8,8 +8,9 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 1. **Do not read whole files unnecessarily.** Open `docs/CODEMAP.md` (~2k tokens: file index) first, then only the per-file list you need: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`, functions + line numbers).
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
-4. Verify with **`npm run check`** (type check + wiring, house rules, assets, LF, codemap freshness, size ratchet) and **`npm run smoke -- <suite>`** (~1.5 s targeted check, e.g. `npm run smoke -- village`) during iteration, plus **`npm run smoke`** (full suite, one line of output) when done. Never hand-drive an interactive browser subagent for routine checks (~150k tokens):
-   **Visual / styling-only changes** (CSS, terrain, art): capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
+4. Verify with **`npm run verify`** once per logical change (not after every edit). It reads `git diff`, runs `check` (+ `tsc` if code changed) and only the smoke suites that cover the changed files, in parallel (~2-15 s; docs/art/audio-only changes run `check` alone). `npm run verify -- --dry` shows the plan; `-- --full` runs every suite (~36 s) and is for cross-cutting changes (core/state/data/ui) or a final pre-push pass. The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
+   Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-35 s; suites: campaign road village location control errand save economy). Never run the unfiltered `npm run smoke` (70 s) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
+   **Visual / styling-only changes** (CSS, terrain, art): skip smoke; capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
 6. The code map regenerates itself inside `npm run check` (no manual step). One commit per logical change.
 
@@ -20,6 +21,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
 | `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. |
+| `npm run verify` | Change-aware: check (+tsc) + only the smoke suites matching `git diff`, in parallel. `--dry`, `--full`, `--base=<ref>`, or name suites. See `tools/verify.mjs`. |
 | `npm run smoke` | Headless Chrome/Edge, prints one line `SMOKE PASS N/N` (or `SMOKE FAIL` + failed steps; pass a filter like `npm run smoke -- village` to run one suite in ~1.5 s; `-- --steps` lists all; `-- --show` opens a visible window). Scenario list and fixture URLs (`&fixture=village|combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
 | `npm run shot` | Headless Chrome/Edge screenshot / contact sheet in ~2 s (`npm run shot -- village` writes a 4-panel `.tmp/shot-village.webp`; `npm run shot -- sprites` builds a dark-backdrop sprite sheet of `assets/v-*.webp`; or pass `"?fixture=..."`). Use instead of interactive browser sessions. |
 
