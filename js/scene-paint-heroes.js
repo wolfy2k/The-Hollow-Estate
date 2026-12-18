@@ -33,3 +33,10 @@ pkHeroRig('hunter',{pad:44,
  parts:[{n:'legF',k:'leg',side:'far'},{n:'legN',k:'leg',side:'near'},
   {n:'coat',k:'hang',top:382,span:90,follow:.4,flap:3},
   {n:'body',k:'rigid'},{n:'xbow',k:'rigid'}]});
+pkHeroRig('cantor',{pad:36,
+ R:{x:200,gy:644,hipH:286,standUp:8,hx:25,thigh:140,shin:122,ank:32,toe:40,heel:25,stride:150,lift:18,bob:3,
+  standX:[-25,10],lean:.025},
+ parts:[{n:'legF',k:'leg',side:'far'},{n:'legN',k:'leg',side:'near'},
+  {n:'robe',k:'hang',top:380,span:220,follow:.75,flap:4},
+  {n:'body',k:'rigid'},
+  {n:'censer',k:'pend',piv:[172,402],hang:.8,lag:.1}]});
