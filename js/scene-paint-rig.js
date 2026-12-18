@@ -75,7 +75,7 @@ function pkPose(f,R){ const G=pkGait(f,R),gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy]
  const hx=pkLerp(R.hx,R.hxWalk??R.hx,G.walk); // the painting's 3/4 hip spread narrows to a side view when walking
  const leg=(s,off)=>{ const h=[R.x+off,hy],want=[h[0]+s.ax,Math.min(gA,hy+s.ay)],ik=pkIK(h,want,R.thigh,R.shin,1);
   return {h,k:ik.j,a:ik.t,fa:s.fa}; };
- return {hip,lean:(R.lean||.03)*G.walk+G.torso*Math.PI/180,walk:G.walk,p:G.p,f,
+ return {hip,lean:(R.lean||.03)*G.walk+G.torso*(R.sway||1)*Math.PI/180, // sway: torso rocking x the capture'swalk:G.walk,p:G.p,f,
   swing:pkG('arm',G.p+.5)*Math.PI/180*G.walk, // the near arm, opposite the near leg
   chest:(pkG('hj',G.p)-pkG('hj',G.p-.06))*L*G.walk, // the chest follows the hips' rise and fall a moment late
   near:leg(G.near,-hx),far:leg(G.far,hx)}; }
