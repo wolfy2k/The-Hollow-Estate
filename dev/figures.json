@@ -294,5 +294,195 @@
    "uarm_n",
    "bow"
   ]
+ },
+ "pilgrim": {
+  "layers": "parts/pilgrim",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "k_part": {
+   "censer": 40
+  },
+  "draw": [
+   "cape",
+   "staff",
+   "skirt_b",
+   "shin_f",
+   "foot_f",
+   "thigh_f",
+   "shin_n",
+   "foot_n",
+   "thigh_n",
+   "skirt_f",
+   "apron",
+   "torso",
+   "censer",
+   "arm_n",
+   "capelet",
+   "head"
+  ]
+ },
+ "reaver": {
+  "layers": "parts/reaver",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "draw": [
+   "cape",
+   "uarm_b",
+   "foot_f",
+   "thigh_f",
+   "shin_f",
+   "foot_n",
+   "thigh_n",
+   "shin_n",
+   "skirt",
+   "torso",
+   "head",
+   "uarm_n",
+   "axe",
+   "trophy"
+  ]
+ },
+ "nun": {
+  "layers": "parts/nun",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "k_part": {
+   "censer": 40
+  },
+  "draw": [
+   "veil",
+   "arm_b",
+   "robe_b",
+   "shin_f",
+   "foot_f",
+   "thigh_f",
+   "shin_n",
+   "foot_n",
+   "thigh_n",
+   "robe_f",
+   "torso",
+   "head",
+   "arm_n",
+   "censer"
+  ]
+ },
+ "warden": {
+  "layers": "parts/warden",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "draw": [
+   "cape",
+   "foot_f",
+   "shin_f",
+   "thigh_f",
+   "foot_n",
+   "shin_n",
+   "thigh_n",
+   "skirt",
+   "spade",
+   "torso",
+   "head",
+   "uarm_n",
+   "halberd",
+   "lantern"
+  ]
+ },
+ "witch": {
+  "layers": "parts/witch",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "draw": [
+   "arm_b",
+   "robe_b",
+   "shin_f",
+   "foot_f",
+   "thigh_f",
+   "shin_n",
+   "foot_n",
+   "thigh_n",
+   "torso",
+   "robe_f",
+   "head",
+   "arm_n"
+  ]
+ },
+ "zealot": {
+  "layers": "parts/zealot",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "draw": [
+   "arm_b",
+   "robe_b",
+   "shin_f",
+   "foot_f",
+   "thigh_f",
+   "shin_n",
+   "foot_n",
+   "thigh_n",
+   "robe_f",
+   "backing",
+   "torso",
+   "cowl",
+   "head",
+   "arm_n"
+  ],
+  "solid": {
+   "backing": {
+    "color": "#1a1420",
+    "poly": [
+     [
+      80,
+      262
+     ],
+     [
+      106,
+      262
+     ],
+     [
+      106,
+      350
+     ],
+     [
+      80,
+      350
+     ]
+    ]
+   }
+  }
+ },
+ "hussite": {
+  "layers": "parts/hussite",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "draw": [
+   "arm_b",
+   "foot_f",
+   "shin_f",
+   "thigh_f",
+   "foot_n",
+   "shin_n",
+   "thigh_n",
+   "skirt",
+   "chain",
+   "keg",
+   "torso",
+   "head",
+   "arm_u",
+   "arm_f"
+  ]
  }
 }

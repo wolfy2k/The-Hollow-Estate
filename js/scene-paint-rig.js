@@ -116,9 +116,12 @@ function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n;
 /** Skin of the band between the belt and the legs (a mail skirt, trousers, a coat or robe): at its top a point moves
  *  with the hips (B), lower down more and more with the thigh under it, near or far by its x between the two hips, up
  *  to part.follow at part.top + part.span. So clothing stretches with the stride instead of the legs sliding out.
- *  part.lead (a long robe): its front follows whichever thigh leads and its back the trailing one, not near and far. */
-function pkPelvisXf(part,P,Z,B){ const Tn=pkBoneXf(Z.near.h,Z.near.k,P.near.h,P.near.k),Tf=pkBoneXf(Z.far.h,Z.far.k,P.far.h,P.far.k);
- const xn=Z.near.h[0],xf=Z.far.h[0],fo=part.follow??1,a=[0,0],b=[0,0],c=[0,0];
+ *  part.lead (a long robe): its front follows whichever thigh leads and its back the trailing one, not near and far;
+ *  part.band [x0, x1] (hips closer together than the robe is wide): the x range over which back turns into front;
+ *  walking, both halves are then measured from a thigh hanging straight down, so both steps spread the robe alike. */
+function pkPelvisXf(part,P,Z,B){ const w=part.band?P.walk:0,bone=s=>{ const r=Z[s],L=P[s],k=[pkLerp(r.k[0],r.h[0],w),r.k[1]];
+  return pkBoneXf(r.h,k,L.h,L.k); },Tn=bone('near'),Tf=bone('far');
+ const [xn,xf]=part.band||[Z.near.h[0],Z.far.h[0]],fo=part.follow??1,a=[0,0],b=[0,0],c=[0,0];
  const sw=part.lead?pkSmooth((P.near.k[0]-P.far.k[0])/20+.5):0; // 1: the near thigh leads
  return (x,y,o)=>{ const wy=pkSmooth((y-part.top)/part.span)*fo,w0=pkSmooth((x-xn)/(xf-xn)),wf=w0+(1-2*w0)*sw;
   pkApply(B,x,y,a); pkApply(Tn,x,y,b); pkApply(Tf,x,y,c);

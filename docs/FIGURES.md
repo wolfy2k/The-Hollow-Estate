@@ -5,8 +5,9 @@ traced from paintings. Enemies stand in their painted pose; heroes walk on a **r
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
 
-Done: heroes **knight, alchemist, hunter, cantor, harpooner**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
-old painted walk frames (`assets/h-<cls>-w*.webp`, timing in `WALK_ANIM`, `js/data-classes.js`) until it has a parts sheet.
+Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
+enemies **servant, ghoul, hound, doll, leech**. A new hero without a parts sheet would fall back to its painted sprite and walk frames
+(`assets/h-<cls>-w*.webp`, timing in `WALK_ANIM`, `js/data-classes.js`).
 
 ## Pipeline (a hero)
 
@@ -40,6 +41,8 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
      foreshortened in the painting, drawn long on the sheet; fine for a rigid part that never moves).
    - `"erase": [[x, y], ...]` clears that polygon (figure px) from a placed part (an elbow the painting hides).
    - `s` of a one-pin part is part px to **layer** px (2 x figure): a part that comes out half size wants double `s`.
+   - `trim: n` (a part, or the whole file) shaves n part px off the edge: the pale hairline of a sheet saved as JPG.
+     `nowhite: [x0, y0, x1, y1]` (part px) clears white only in that box: a pale cloth's torn hem, not its highlights.
    - `draw`: bottom part first. `python dev/parts_sheet.py fit <cls>` can guess placements by matching colours, but
      only for big visible parts; pins are what holds.
 4. **Build**: `python dev/parts_sheet.py build <cls>` writes `dev/parts/<cls>/layer-<part>.png` and
@@ -80,7 +83,8 @@ late (`delay`), lantern a pendulum, a small arm swing (`arm.amp`). Hip joints go
 
 Part kinds: `rigid` (with the hips; `chest: 1` with the chest, which follows the hips' bob a moment late), `bone`
 (`side`, `b`: thigh / shin / foot, each whole on its bone), `pelvis` (`top`, `span`, `follow`: a skirt or tabard
-stretched between the hips and the thighs; `lead`: a long robe whose front follows the leading thigh), `cloth` (`top`,
+stretched between the hips and the thighs; `lead`: a long robe whose front follows the leading thigh;
+`band: [x0, x1]`: where its back turns into front, and both steps then spread it alike), `cloth` (`top`,
 `span`, `trail`, `flap`, `lift`, `edge`, `soft`: trails back), `arm` (swings about
 `S.arm.piv`; with `far: 1` about `S.arm2`, opposite the near arm), `pend` (`piv`, `pend`, `hang`: hangs from the arm, e.g. a lantern).
 Draw order: far leg (thigh, foot, shin), then the near leg, so the knee plate covers the thigh and the greave the foot.

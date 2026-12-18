@@ -343,9 +343,19 @@ def build(cls):
         if p.get('nowhite'):  # cloth and lanterns have no white: white in them is the sheet between tatters or links
             c = img[..., :3].astype(int)
             w = (c.min(2) >= 200) & (c.max(2) - c.min(2) < 24)
+            if isinstance(p['nowhite'], list):  # only inside [x0, y0, x1, y1] (part px): a pale cloth's torn hem
+                x0, y0, x1, y1 = p['nowhite']
+                box = np.zeros_like(w)
+                box[y0:y1, x0:x1] = True
+                w &= box
             w = cv2.dilate(w.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & (c.min(2) >= 150)
             img = img.copy()
             img[..., 3][w] = 0
+        trim = p.get('trim', spec.get('trim', 0))
+        if trim:  # a sheet saved as JPG leaves a pale hairline outside the ink: shave that many part px off the edge
+            a = cv2.copyMakeBorder(img[..., 3], 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+            img = img.copy()
+            img[..., 3] = cv2.erode(a, np.ones((3, 3), np.uint8), iterations=trim)[1:-1, 1:-1]
         if 'tone' in p:
             img = tone(img, p['tone'])
         if 'pin' in p:

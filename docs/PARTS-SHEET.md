@@ -10,7 +10,10 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
   the painting). Owner: "not bad, tune later".
 - **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting; head, torso,
   hanging arm and coat flap placed by `parts_auto.py pins`, legs by `legs`).
-- **Hunter: rigged** (from `hunter-muse-1.png`; the pack cut from the painting, the crossbow piece's own elbow erased
+- **Hunter: re-rigged from `hunter-muse-2.png`** (JPG on white, `trim: 1`; same 15 pieces as sheet 1 in another order,
+  head/torso/coat/quiver/sleeve/crossbow placed by `pins`, legs by `legs --force`, rig `ank` 49, `standX` [-18, -5]; the
+  dark upper sleeve, part 7, is unused). Walk frames and gaps check clean; waiting for the owner's review. Sheet 1 notes:
+  (from `hunter-muse-1.png`; the pack cut from the painting, the crossbow piece's own elbow erased
   behind the full sleeve; Muse gave one forearm on the crossbow and the other apart, which suits arms riding the chest). Waiting for the
   owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
   "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
@@ -21,6 +24,33 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
   `legs`). Both arms and the harpoon are one rigid piece cut from the painting: the sheet's forearm piece holds the
   shaft in another pose. The sheet's extra short skirt (not in the brief) covers the hip joints between the coat
   halves. Waiting for the owner's review of the walk.
+- **Pilgrim: rigged** (from `pilgrim-muse-1.png`, a JPG on white; everything above the legs placed by `pins`, legs by
+  hand). The cross staff and its arm are cut from the painting (the sheet's staff is a fifth shorter and its cross
+  smaller). The sheet drew each shin with its own front-facing foot (erased under the side-view boot), a cuff on both
+  shin and boot, and two nearly equal whole skirts; the darker one matches the painting and is used for both halves.
+  Waiting for the owner's review of the walk.
+- **Nun: rigged** (from `nun-muse-1.png`, a JPG; head, torso, front arm, censer and front robe placed by `pins`, the veil
+  and back robe by hand, legs by `legs`). The staff arm is the sheet's one-piece back arm, pinned by the cross and the spear
+  tip. The robe hides the legs, so only the shoes show: stride short (`reach .35`, `standX [-6, 6]`), because a longer one
+  swung the trailing shoe out past the back of the hem. Waiting for the owner's review of the walk.
+- **Reaver: rigged** (from `reaver-muse-1.jpg`, a JPG on white, `trim: 1`; head, torso, skirt, cape and the near upper arm
+  placed by `pins`, legs by `legs`, the back upper arm and skull trophy by hand). Both forearms and the axe are one rigid
+  piece (the sheet's own). The sheet's feet came out at two scales: both are set to `s` .92 by hand. The skirt is drawn
+  over the thighs (the trousers are wider than the painting's hip). First pass: waiting for the owner's review of the walk.
+- **Witch: rigged** (from `witch-muse-1.jpg`, a JPG on white; head, torso, both robe halves and both arms placed by
+  `pins`, legs by `legs`, feet by hand `s` 1.38 since the shoes hide under the robe). Part 7 (near thigh) came out as a
+  whole leg with a shoe: cropped to its top 215 px in `witch-s1/part-07.png` (re-crop after a re-cut). The staff arm
+  is one rigid piece with the chest; both robes go in front of the legs (`lead`) and **no `nowhite`** (it ate the
+  white fur strips and left holes). The torso is drawn under the front robe, whose dark waist hides the torso's
+  lower end. Waiting for the owner's review of the walk (`.tmp/fig/witch/walk.mp4`).
+- **Zealot: rigged** (from `zealot-muse-1.jpg`, a JPG on white, `trim: 1`; head, cowl, torso, both robe halves and both arms
+  placed by `pins`, the back robe by hand, legs by hand to the rig's joints). The staff arm is the sheet's one-piece
+  back arm. Both robe halves hang in front of the legs like the nun's; a flat `backing` solid fills the gap that opens
+  between the swinging arm and the torso. First pass: waiting for the owner's review of the walk.
+- **Hussite: rigged** (from `hussite-muse-1.jpg`, a JPG on white, `trim: 1`; all 14 parts cut cleanly in the brief's order;
+  head, torso, skirt, both arms, chain, keg placed by `pins`, legs by `legs` with the foot pin moved down to the real ankle
+  since the sheet's boots are tall: rig `ank` 44, `hy` 335, `hx` 38). Arms ride the chest, the chain swings from the
+  handle's end. First pass: waiting for the owner's review of the walk (`.tmp/fig/hussite/walk.mp4`).
 - Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
   for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
   are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
@@ -106,3 +136,14 @@ from the painting.
   torso. A dark `solid` backing hides the robe behind the swinging arm.
 - Legs that only fill a robe can be narrowed (`sx` .5 thigh, .75 shin) so no knee pushes out of its front, and `band` lets
   both steps spread the robe alike (with it, `follow .5` suits the second sheet's narrower robe).
+
+## Lessons from the pilgrim
+
+- A mantle drawn as one piece (shoulder cape + long cape) is used twice: whole behind everything as trailing `cloth`,
+  and again over the arms with all but the shoulder cape erased. The erase polygon must cover the **whole** canvas below
+  it, or a still copy of the cape's tail stays behind the moving one.
+- A skirt with `lead` pulsed wide on one step and narrow on the next: the hips narrow from the painting's spread while
+  walking. Give the rig the walking hip spread at rest too (`hx: 10`, the feet set apart by `standX`) and the skirt a
+  `band` as wide as the robe's middle.
+- JPG sheets: `"trim": 1` removes the pale hairline. Do not use plain `nowhite` on cream cloth (it bites holes in the
+  highlights); give it a box around the torn hem.
