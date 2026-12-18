@@ -34,20 +34,21 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
- if(UI.party.length!==4)return;
+ const party=/** @type {string[]} */(UI.party.filter(Boolean));
+ if(party.length!==4)return;
  UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds
- G.last={party:[...UI.party],prov:{...UI.prov},mission:UI.mission};
+ G.last={party:[...party],prov:{...UI.prov},mission:UI.mission};
  for(const k in UI.prov)G.store[k]=Math.max(0,(G.store[k]||0)-(UI.prov[k]||0)); // the pack leaves the storehouse
  audio(); startDrone();
  const isExt=mission.mode==='exterior';
  const sc=isExt?startCampChoice():0; // Endless Path: chosen start camp (0 = village edge)
- const map=isExt?genExteriorMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;
+ const map=isExt?departureMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;
  EXP={missionId:mission.id,mode:isExt?'exterior':'interior',tier:isExt?1:mission.tier,
-  party:[...UI.party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
+  party:[...party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
   torch:100,room:0,map,loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
   depth:d0,maxDepth:d0,foeDepth:d0,startCamp:sc,camp:sc,newBest:false,roadLeg:null,extractedBy:null,
-  start:Object.fromEntries(UI.party.map(id=>{const h=heroById(id);
+  start:Object.fromEntries(party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
  const s=scene(); s.errand=null; s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;

@@ -10,15 +10,24 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
 /** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id;
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
- {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach',cost:0,d:'Recruits arrive each week'},
- {id:'shop',img:'v-shop',n:'Supplies',tab:'shop',cost:0,d:'Provisions, trinkets, crests & busts'},
- {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard',cost:150,d:'Recruits come calm, unflawed'},
- {id:'board',img:'v-board',n:'Notice Board',tab:'board',cost:150,sz:[1,1],d:'Advice & manor quests'},
- {id:'tavern',img:'v-tavern',n:'Tavern',tab:'tavern',up:'tavern',cost:300,d:'Cheap −25 stress, no rest'},
- {id:'smith',img:'v-smith',n:'Blacksmith',tab:'smith',up:'smith',cost:500,d:'Weapon & armour upgrades'},
- {id:'guild',img:'v-guild',n:'Guild Hall',tab:'guild',up:'guild',cost:600,d:'Skill training'},
- {id:'abbey',img:'v-abbey',n:'Abbey',tab:'abbey',up:'abbey',cost:750,d:'Deep −100 stress, sits out'},
- {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks'}];
+ {id:'coach',img:'v-coach',n:'Stagecoach',tab:'coach',up:'coach',cost:0,d:'Recruits arrive each week',
+  about:"Heroes for hire arrive here by coach. Recruit them to fill your roster; upgrades add roster room and more arrivals each week."},
+ {id:'shop',img:'v-shop',n:'Supplies',tab:'shop',cost:0,d:'Provisions, trinkets, crests & busts',
+  about:"Buy provisions for the road (food, torches, supplies) and trade loot, crests and busts for trinkets."},
+ {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard',cost:150,d:'Recruits come calm, unflawed',
+  about:"Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks."},
+ {id:'board',img:'v-board',n:'Notice Board',tab:'board',cost:150,sz:[1,1],d:'Advice & manor quests',
+  about:"Advice from the narrator, manor quests and notices, plus what the village still needs to grow."},
+ {id:'tavern',img:'v-tavern',n:'Tavern',tab:'tavern',up:'tavern',cost:300,d:'Cheap −25 stress, no rest',
+  about:"Cheap, quick relief: a hero sheds some stress, but the spot costs gold and they cannot rest elsewhere that week."},
+ {id:'smith',img:'v-smith',n:'Blacksmith',tab:'smith',up:'smith',cost:500,d:'Weapon & armour upgrades',
+  about:"Pay gold to improve a hero's weapon and armour so they hit harder and survive longer."},
+ {id:'guild',img:'v-guild',n:'Guild Hall',tab:'guild',up:'guild',cost:600,d:'Skill training',
+  about:"Train heroes in new skills and raise the ones they know."},
+ {id:'abbey',img:'v-abbey',n:'Abbey',tab:'abbey',up:'abbey',cost:750,d:'Deep −100 stress, sits out',
+  about:"Deep, costly relief: a hero is cleansed of most of their stress, but sits out the coming expeditions."},
+ {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks',
+  about:"Treats a hero's lasting afflictions and bad quirks, so they can take the road again."}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor'};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */

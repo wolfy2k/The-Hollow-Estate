@@ -265,7 +265,7 @@
       if (EXP.prov.bandage !== 1) return 'second provision consumed';
       C.provUsed = false; EXP.mode = 'exterior'; showCombatItems();
       for (const k of ['oil']) {
-        if (!button(k).disabled || !button(k).textContent.includes('camps only')) return k + ' not camp-only';
+        if (!button(k).disabled || !button(k).textContent.includes('not usable on the road')) return k + ' not camp-only';
       }
       useCombatItem('food');
       if (EXP.prov.food !== 2 || C.provUsed) return 'combat ate a ration';

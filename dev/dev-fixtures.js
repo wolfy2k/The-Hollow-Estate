@@ -72,7 +72,19 @@
     G.locations.manor = 'discovered'; G.quests = defaultQuests(); revealInitialQuests();
     for (let i = 0; i < done; i++) questExpeditionDone(true);
   }
-  async function toEmbark() { await toHub({}); gotoEmbark(); await sleep(60); }
+  async function toEmbark(p) {
+    await toHub(p || {});
+    if (p && p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
+    if (p && p.bench) for (let i = 0; i < (parseInt(p.bench, 10) || 0); i++) {
+      G.roster.push(newHero(['witch', 'alchemist', 'knight', 'hunter'][i % 4]));
+    }
+    if (p && p.rest) String(p.rest).split(',').forEach(i => { if (G.roster[+i]) G.roster[+i].resting = true; });
+    if (p && p.stress) String(p.stress).split(',').forEach((v, i) => { if (G.roster[i]) G.roster[i].stress = +v || 0; });
+    gotoEmbark();
+    if (p && p.clear) clearParty();
+    const mm = $('#modal-root .modal'); if (mm && p && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
+    await sleep(60);
+  }
   async function toExplore() {
     await toHub({ manor: 1 }); gotoEmbark(); await sleep(60); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);

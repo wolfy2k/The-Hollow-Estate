@@ -46,7 +46,11 @@ const TUNE={
   victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.12, victoryRelicChance:.5,
   treasureTrinketChance:.3, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
-  walkDist:1860, walkDur:5100, returnWalkDur:850, walkInDur:780,
+  // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
+  // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
+  // cadence: steps per second at cruise (a wary, loaded walk; brisk street pace is ~2); walkRamp: ms to reach cruise
+  // at the start of a walk and to settle at its end. walkSteps: length of a corridor leg in steps (~4.9 s).
+  stepLen:.42, cadence:2, walkRamp:380, walkSteps:9,
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
   // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
@@ -56,7 +60,7 @@ const TUNE={
  /* The errand: one random hero walks up to a curio / stash while the party takes a short step (scene-errand.js,
     expedition-errand.js). Distances are px; speed px/s; ramps are the share of the walk spent speeding up / settling. */
  errand:{
-  speed:430, minDur:420, maxDur:1500, rampIn:.1, rampOut:.2,
+  minDur:420, maxDur:3600, rampIn:.1, rampOut:.2, // he walks at the party's gait pace (gaitSpeed)
   gap:8, groundDy:2, topScale:.9,
   camDelta:{land:90,port:50}, partyStep:{port:14,minLand:24,maxLand:90,maxStill:110},
   recede:.85, recedeStep:24
@@ -112,6 +116,6 @@ const TUNE={
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
   retreatGoldKeep:.6, depthBonusGold:30, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
-  walkDur:4800, legSplit:[.46,.58]
+  walkSteps:9, legSplit:[.46,.58] // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
  }
 };

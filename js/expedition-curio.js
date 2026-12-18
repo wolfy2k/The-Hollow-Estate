@@ -59,7 +59,25 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(!isRoadCurio&&room.type==='boss'&&!room.cleared){ enterRoomCombat(); return; }
  if(!isRoadCurio&&!((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))return;
  s.busy=true; s.facing=1; hint(''); updateHUD();
- // party steps toward the object while the room streams past: in
+ // a curio or stash: the party stays where it stands and only the errand hero walks up to it (the short step the
+ // whole party used to take read as a twitch); a rest spot: the whole party steps toward it
+ if(isRoadCurio||room.type==='curio'||room.type==='treasure'){ s.approachCam=0; await errandOut(); }
+ else await partyStepToObject(s);
+ s.busy=false;
+ if(isRoadCurio||room.type==="curio"){ s.curioChoice=true; s.hoverObj=true; updateHUD(); // armed on arrival: one tap on the object acts
+  const curio=activeCurio();
+  narrate(curio.d,5200);
+  const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
+  const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
+  hint(G.seenCurio?`Tap ${curio.n} (${actTxt}) or choose below`:'Curios reward the prepared — tap the object or choose below');
+  if(!G.seenCurio){G.seenCurio=true;save();}
+  tut('curio','Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. Leaving one be is also a choice, and often a wise one.');
+  return; }
+ if(room.type==='treasure')openTreasure();
+ if(room.type==='rest')restRoom(); }
+/** A rest spot: the whole party steps toward the object (curios and stashes send only the errand hero). */
+async function partyStepToObject(s){
+ // the party steps toward the object while the room streams past: in
  // portrait the party barely translates (it already spans the width —
  // shifting it pushed the 4th hero and plate off-screen), the object
  // and doors come to meet them instead. Doors are in the room wall,
@@ -80,29 +98,15 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const last={v:Math.floor(ph0/Math.PI)};
  const dist=camDelta+Math.abs(offT-off0)*(PORTRAIT?.22:1);
  s.approachCam=camDelta; s.walking=1;
- const errand=(isRoadCurio||room.type==='curio'||room.type==='treasure')?errandOut():Promise.resolve(); // starts now, with the step
- await tween(1300*(reducedMotion()?.55:1),e=>{
+ await gaitTween(dist,e=>{
   s.partyOff=off0+(offT-off0)*e; s.partyOffT=s.partyOff;
   s.doorOff=door0+doorDelta*e;
   s.wallScroll=wall0-(s.doorOff-door0); // keep wall bookkeeping in step
   s.camX=cam0+camDelta*e;
-  s.walkPhase=ph0+dist*e/26;
+  s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);
  });
- s.walking=0;
- await errand;
- s.busy=false;
- if(isRoadCurio||room.type==="curio"){ s.curioChoice=true; s.hoverObj=true; updateHUD(); // armed on arrival: one tap on the object acts
-  const curio=activeCurio();
-  narrate(curio.d,5200);
-  const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
-  const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
-  hint(G.seenCurio?`Tap ${curio.n} (${actTxt}) or choose below`:'Curios reward the prepared — tap the object or choose below');
-  if(!G.seenCurio){G.seenCurio=true;save();}
-  tut('curio','Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. Leaving one be is also a choice, and often a wise one.');
-  return; }
- if(room.type==='treasure')openTreasure();
- if(room.type==='rest')restRoom(); }
+ s.walking=0; }
 async function leaveCurio(){ const s=scene(); if(s.busy)return;
  s.curioChoice=false; s.busy=true; hint(''); updateHUD();
  if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'){

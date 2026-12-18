@@ -16,14 +16,21 @@ function errandHero(){ const i=errandIndex(); return i<0?null:{h:partyHeroes()[i
 async function errandMove(dir){ const s=scene(),e=s.errand; if(!e)return;
  const i=errandIndex(); if(i<0){ s.errand=null; return; }
  const T=TUNE.errand,len=errandLength(i),u0=e.u,target=dir>0?1:0;
- const dur=clamp(len*Math.abs(target-u0)/T.speed*1000,T.minDur,T.maxDur)*(reducedMotion()?.55:1);
+ // his cruise is the party's walking pace (errandProfile's middle runs 1/(1-(rampIn+rampOut)/2) above the average)
+ const vMax=1/(1-(T.rampIn+T.rampOut)/2);
+ const dur=clamp(len*Math.abs(target-u0)*vMax/gaitSpeed()*1000,T.minDur,T.maxDur)*(reducedMotion()?.55:1);
  const last={v:Math.floor(s.walkPhase/Math.PI)}; let pu=u0; e.dir=dir;
+ // the ground under him: his own route plus the floor the camera pans over meanwhile (the party's step out pans it
+ // by approachCam one way, the step back the other way; both add to the ground his feet cover)
+ const cam0=s.camX,pan=Math.abs(s.approachCam||0);
  await tween(dur,(_e,p)=>{ if(s.errand!==e)return;
   e.u=u0+(target-u0)*errandProfile(p);
-  if(s.walking===0){ s.walkPhase+=Math.abs(e.u-pu)*len/26; stepTick(s,last); } // the party's gait clock while it walks, else his own
+  e.gait={d:Math.abs(e.u-u0)*len+Math.min(pan,Math.abs(s.camX-cam0)),D:Math.abs(target-u0)*len+pan}; // walk frames
+  // the party's gait clock while it walks, else his own
+  if(s.walking===0){ s.walkPhase+=gaitPhase(Math.abs(e.u-pu)*len); stepTick(s,last); }
   pu=e.u; });
  if(s.errand!==e)return;
- e.u=target; e.dir=0; if(dir<0)s.errand=null; }
+ e.u=target; e.dir=0; e.gait=null; if(dir<0)s.errand=null; }
 /** Pick a random hero and start him walking to the object NOW (call it together with the party's step, so he never halts
  *  and restarts). Resolves when he stands beside the object. */
 function errandOut(){ const hs=partyHeroes(); if(!hs.length)return Promise.resolve();

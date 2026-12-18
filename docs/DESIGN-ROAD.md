@@ -14,7 +14,11 @@
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (+X banked, what pressing on risks and
   offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at
   stake ("Ride home: +860g safe · Press on: risk 860g and all finds for +585g more at Camp 3"). With nothing carried (a fresh start from
-  a camp) Ride Home says so and offers Stay / "Ride home anyway". A WIPE, on the road or in the manor, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
+  a camp) Ride Home says so and offers Stay / "Ride home anyway".
+- No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle
+  (`tripWasIdle` / `finishIdleTrip`): "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
+  shop, return heal and quirk rolls all untouched). The start map of each departure camp is kept in `G.path.depart[N]`
+  (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the manor, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),

@@ -123,6 +123,8 @@ function classFlourish(actor,kind){ const s=scene();
  const x=actor.x,y=cy(actor);
  const conf={knight:['255,215,106','ring'],warden:['150,230,170','sweep'],witch:['150,220,255','shards'],
   alchemist:['160,240,120','bubbles'],hunter:['255,190,120','sparks'],cantor:['190,225,255','notes'],
+  reaver:['190,230,220','sweep'],hussite:['230,90,70','ring'],pilgrim:['235,225,200','bubbles'],nun:['255,70,80','shards'],
+  zealot:['255,130,60','sparks'],harpooner:['255,190,110','sweep'],
   steward:['220,180,255','ring'],widow:['200,180,255','notes'],doll:['255,190,210','sparks'],
   leech:['170,240,140','bubbles'],hound:['255,170,130','sparks'],ghoul:['170,225,255','shards'],
   servant:['255,220,170','sparks'],revenant:['200,215,235','sweep']}[cls]||['255,215,106','sparks'];

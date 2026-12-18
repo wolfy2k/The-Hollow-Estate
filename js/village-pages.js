@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village-pages.js
+﻿/* The Hollow Estate — Ještěd · js/village-pages.js
    The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
    The rules they call (relief, treatments, hero upgrades, recruiting, the storehouse) stay in hub-town.js / hub-roster.js.
    Classic script (not a module): all js/ files share one global scope
@@ -141,8 +141,7 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
  const ex=(k,n)=>`<div class="shop-item"><div><b>+1 ${n}</b><span class="small">for building upgrades</span></div>
   ${uiBtn({label:`${S.heirloomPrice}g`,act:'buyHeirloom',a1:k,disabled:G.gold<S.heirloomPrice,
    aria:`Buy one ${n}, ${S.heirloomPrice} gold`})}</div>`;
- return `<p class="narrator shop-quote">“Lamp oil, rope and tinned meat. Whatever the road needs, we have counted it twice.”</p>
-  ${storehouseHTML()}
+ return `${storehouseHTML()}
   <div class="shop-split"><section><h3 class="cz">Trinkets under the counter</h3>
    ${offer.length?offer.map(curio).join('')
     :`<p class="small">${G.trinkets.length>=TRINKETS.length?'Nothing new — you own every trinket already.'

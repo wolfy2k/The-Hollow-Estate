@@ -14,15 +14,15 @@ interface Scene {
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
   shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string;
   hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
-  campSit?: number;
+  campSit?: number; campLin?: number; campSitT?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
   particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
-  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}} | null;
+  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
-  heroAnim: Record<string, any>; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
+  heroAnim: Record<string, any>; gait?: {d: number, D: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
   busy: boolean; skip: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; lootSeen?: number; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
@@ -113,6 +113,8 @@ interface Expedition {
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
   startCamp?: number; camp?: number; newBest?: boolean;
+  /** The party marched out of its starting place (a trip without it is idle: finishIdleTrip). */
+  departed?: boolean;
   /** The manor was discovered during this run (it does not count towards the next quest post). */
   foundHere?: boolean;
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
@@ -129,7 +131,9 @@ interface Game {
   stats: { expeditions: number; goldEarned: number; retreats: number; wipes: number; [k: string]: number };
   reliefUsed: Record<string, number>; expedition: any; seenIntro: boolean;
   /** Endless Path progress: furthest camp ever reached (never decreases). */
-  path: { best: number; fights?: Record<number, number[]>; ambush?: Record<number, number> };
+  path: { best: number; fights?: Record<number, number[]>; ambush?: Record<number, number>;
+    /** Kept start map per departure camp (0 = village edge) until a party marches out of it (departureMap). */
+    depart?: Record<number, any> };
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
@@ -149,7 +153,7 @@ interface Game {
 
 /** Screen / menu state (not saved). */
 interface UIState {
-  screen: string; selHero: string | null; party: string[]; mission: string; sort: string;
+  screen: string; selHero: string | null; party: Array<string | null>; mission: string; sort: string;
   prov: Record<string, number>; place?: string | null; pop?: any;
   /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
   startCamp?: number;

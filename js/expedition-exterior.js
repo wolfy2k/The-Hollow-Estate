@@ -67,6 +67,16 @@ function expandCrossroads(roomId){
 }
 /** Map of a run starting at the village edge (startCamp 0) or at camp N (a camp room with its number). Each run rolls its
     own camp layout (campSeed: camps lie campGap apart), so camp N sits at a different depth every run. */
+/** Map for a run from camp N (0 = village edge). The first one rolled is kept in the save (G.path.depart[N]) until a party
+    marches out of that place, so turning back and setting out again shows the same signpost: no free reroll. */
+function departureMap(startCamp=0){
+ const dep=G.path.depart=G.path.depart||{},kept=dep[startCamp],copy=m=>JSON.parse(JSON.stringify(m));
+ if(kept&&Array.isArray(kept.rooms))return copy(kept);
+ const map=genExteriorMap(startCamp); dep[startCamp]=copy(map); return map;
+}
+/** The party marches out of its starting place: the trip counts from now, and that place's kept signpost is spent. */
+function leaveDeparture(){ if(EXP.departed)return; EXP.departed=true;
+ if(G.path.depart)delete G.path.depart[EXP.startCamp||0]; }
 function genExteriorMap(startCamp=0){
  const map={rooms:[],edges:[],adj:[[]],depth:[],campSeed:RI(1,2e9)};
  const d0=campDepthOf(startCamp,map);
@@ -75,7 +85,7 @@ function genExteriorMap(startCamp=0){
   uncharted:false,expanded:false,branchIdx:1,parent:-1,
   visited:true,scouted:true,cleared:true,curio:null
  };
- if(startCamp>0)start.camp=startCamp;
+ if(startCamp>0){ start.camp=startCamp; start.rested=true; } // the party set out rested: no second rest at the departure camp
  map.rooms.push(start); map.depth.push(d0);
  expandCrossroadsOn(map,0);
  return map;
@@ -115,24 +125,24 @@ function extPrepareDest(nextId){
  expandCrossroadsOn(EXP.map,nextId);
 }
 /* Horizontal Kingdom-style road walk: stride locked 1:1 to camX with seamless world-space landmark scrolling. */
-async function walkExteriorLeg(fromP,toP,curveDir,dur,fromId,toId,opts={}){
+async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff,pOff0=s.partyOff||0;
- // a longer road (lenMul) covers more ground in proportionally more time, so the stride pace stays the same
+ // a leg is walkSteps of the heroes' own steps (a longer road, lenMul, proportionally more), but never so short that
+ // the crossroads left behind is still on screen when the next one arrives (half a screen plus a signpost)
  const len=extLegLen(EXP.map.rooms[toId]),span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
- const groundDist=Math.round(Math.max(VW*1.38,1660)*span*len);
- dur*=len;
+ const groundDist=Math.round(Math.max(TUNE.exterior.walkSteps*gaitStepPx(),VW*.5+180)*span*len);
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
  s.walking=1; s.facing=1; s.corridorA=0; s.bgDip=0;
  s.transit={from:fromId,to:toId,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
- await tween(dur*(reducedMotion()?.55:1),(e,p)=>{
+ await gaitTween(groundDist,e=>{
   const gP=fromP+span*e;
   const travelled=groundDist*e;
   const settle=1-Math.min(1,e*3);
   s.partyOff=pOff0*settle; s.partyOffT=s.partyOff; s.doorOff=door0*settle;
   s.extZ=z0+zSpan*e;
-  s.walkPhase=ph0+travelled/26;
+  s.walkPhase=ph0+gaitPhase(travelled);
   s.camX=cam0+travelled;
   s.extCurve=curveDir*Math.sin(Math.PI*clamp(gP,0,1));
   if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
@@ -165,6 +175,7 @@ async function moveExteriorTo(nextId){
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return;
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
+ leaveDeparture();
  hint('Marching up the Ještěd road… tap to hurry');
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
@@ -178,7 +189,7 @@ async function moveExteriorTo(nextId){
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).n; }
  extStepTorch(to);
  if(!eventKind){
-  await walkExteriorLeg(0,1,dir,T.walkDur,EXP.room,nextId,{enterRoom:true});
+  await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true});
   await arriveExterior(nextId);
   return;
  }
@@ -186,7 +197,7 @@ async function moveExteriorTo(nextId){
  EXP.roadLeg={from:EXP.room,to:nextId,branchIdx:to.branchIdx!=null?to.branchIdx:1,
   splitP,eventKind,curioName:curioName||undefined,resolved:false};
  save();
- await walkExteriorLeg(0,splitP,dir,T.walkDur*splitP,EXP.room,nextId,
+ await walkExteriorLeg(0,splitP,dir,EXP.room,nextId,
   eventKind==='curio'?{enterRoadObj:curioName}:{});
  s.transit=null; s.corridorA=0; s.bgDip=0; s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.busy=false;
  if(eventKind==='curio')startRoadCurio(EXP.roadLeg);
@@ -201,7 +212,7 @@ async function resumeExteriorLeg(){
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);
  hint('Continuing toward the crossroads… tap to hurry'); save(); updateHUD();
- await walkExteriorLeg(fromP,1,dir,TUNE.exterior.walkDur*rem,leg.from,leg.to,
+ await walkExteriorLeg(fromP,1,dir,leg.from,leg.to,
   {leaveRoadObj:leaving,enterRoom:true});
  const dest=leg.to; EXP.roadLeg=null;
  await arriveExterior(dest);

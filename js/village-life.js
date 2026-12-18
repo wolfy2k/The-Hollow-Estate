@@ -51,12 +51,12 @@ function villageLaneRoute(P){
  return null; }
 
 /** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing. */
-function villageWalkFrames(geo,pts,speed){
+function villageWalkFrames(geo,pts,speed,fade){
  const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[];
  let seg=1,face=1,lastX=pts[0][0];
  for(let i=0;i<=n;i++){ const d=L*i/n; while(seg<arc.length-1&&arc[seg]<d)seg++;
   const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]];
-  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(d,L-d)/.36,0,1);
+  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d,fade&&fade[1]?1e9:L-d)/.36,0,1);
   frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2),
    zIndex:String(10+Math.max(0,Math.floor(y-VMARGIN-1.45)))});
   if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
@@ -68,7 +68,7 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
+ const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp,o.fade),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
  const v=FRI(0,5),art=h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v);
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
@@ -79,7 +79,8 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
  const last=flips.length?flips[flips.length-1][1]:face0;
  el.querySelector('.vwk-flip').animate([{transform:`scaleX(${face0})`,offset:0},
   ...flips.map(([o2,f])=>({transform:`scaleX(${f})`,offset:o2})),{transform:`scaleX(${last})`,offset:1}],{duration:dur,delay:d});
- el.animate(frames,{duration:dur,delay:d,easing:'linear'}).onfinish=()=>{ el.remove(); if(h)_vHeroOut.delete(h.id);
+ el.animate(frames,{duration:dur,delay:d,easing:'linear',fill:o.stay?'forwards':'none'}).onfinish=()=>{
+  if(!o.stay)el.remove(); if(o.done)o.done(el); if(h&&!o.stay)_vHeroOut.delete(h.id);
   if(gen===_vWalkGen)_vWalkN--; };
  return dur; }
 
@@ -100,8 +101,56 @@ let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 /** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to VWALK_MAX). */
 function villageWalkers(geo){
  clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
+ const ch=_vTer&&_vTer.paths&&_vTer.paths.chains;
+ if(!ch||!ch.length){ villageGateHeroes(geo,gen); return; }
+ const left=villageDepart(geo,gen,ch); // villagers wait until the heroes have gone, then a few seconds more
  if(reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild)return;
- for(let i=0;i<4;i++)villageSpawnWalker(geo,gen,true);
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
   _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
- _vWalkT=setTimeout(tick,FR(2200,4500)); } // check-ok: real-time ambience, not game flow
+ const begin=mid=>{ if(gen!==_vWalkGen)return; if(mid)for(let i=0;i<4;i++)villageSpawnWalker(geo,gen,true);
+  _vWalkT=setTimeout(tick,FR(2200,4500)); }; // check-ok: real-time ambience, not game flow
+ if(left)_vAfterLeft=()=>{ _vWalkT=setTimeout(()=>begin(false),3000); }; // check-ok: real-time ambience, not game flow
+ else begin(true); }
+
+
+/* --- Empty village: the heroes arrive out of the forest, walk to the Road Gate and lean there until a house is raised --- */
+/** Hero ids already standing at the gate (kept between renders so they do not arrive again). */
+const _vAtGate=new Set();
+let _vAfterLeft=null;
+/** Where hero i leans at the gate (village side, world cells) and from which forest spot it comes. */
+function villageGatePost(geo,i){ const u=VE-.5-(i%2)*.22,v=VMID+((i%4)-1.5)*.64;
+ return {to:vPt(geo,u,v),from:vPt(geo,VE-6.4-i*.45-(i%2)*.3,VMARGIN+.5+(i%2)*.4),mid:vPt(geo,u-2.4-i*.3,VMID-1.6+i*.35)}; }
+function villageGateEl(w,geo,h,i,pos,face,opacity){
+ const gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'',cs=geo.cs;
+ w.insertAdjacentHTML('beforeend',`<i class="vwk vhero${opacity?' vidle':''}" data-act="villageHero" data-a1="${h.id}"`
+  +` title="${esc(h.name)}, ${CLASSES[h.cls].name}" style="--wk:1.03;--bob:.67s;opacity:${opacity};`
+  +`transform:translate(${(pos[0]*cs).toFixed(1)}px,${(pos[1]*cs).toFixed(1)}px);z-index:${12+Math.floor(pos[1]-VMARGIN)};`
+  +`animation-delay:-${(i*1.3).toFixed(1)}s">`
+  +`${glow}<i class="vwk-flip" style="transform:scaleX(${face})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`);
+ return w.lastElementChild; }
+/** Place the heroes: those who already arrived lean at once, the others walk in together as a group out of the forest. */
+function villageGateHeroes(geo,gen){
+ const w=$('#vworld'); if(!w)return; const still=reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild;
+ const face=1;
+ G.roster.slice(0,4).forEach((h,i)=>{ const P=villageGatePost(geo,i);
+  if(still||_vAtGate.has(h.id)){ _vAtGate.add(h.id); villageGateEl(w,geo,h,i,P.to,face,1); return; }
+  const pts=[P.from,P.mid,P.to],sp=.5,d0=700+i*480+FR(0,120);
+  _vHeroOut.add(h.id);
+  villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp,fade:[0,1],stay:1,done:e=>{ if(gen!==_vWalkGen)return;
+   _vAtGate.add(h.id); _vHeroOut.delete(h.id); e.classList.add('vidle'); e.style.animationDelay=`-${(i*1.3).toFixed(1)}s`; }},d0,gen); }); }
+/** First house raised: the heroes wait at the gate, then set off one after another for random houses and vanish at the door. */
+function villageDepart(geo,gen,ch){
+ if(!_vAtGate.size||UI.vBuild)return 0; // while building they stay (hidden) and set off when build mode ends
+ const w=$('#vworld'),still=reducedMotion()||document.body.classList.contains('reduce-motion');
+ const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
+ if(!w)return 0;
+ let n=0;
+ [..._vAtGate].forEach((id,i)=>{ const h=G.roster.find(x=>x.id===id); if(!h){ _vAtGate.delete(id); return; }
+  const P=villageGatePost(geo,i),el=still?null:villageGateEl(w,geo,h,i,P.to,1,1);
+  if(still){ _vAtGate.delete(id); return; }
+  const go=()=>{ if(gen!==_vWalkGen)return; el.remove(); _vAtGate.delete(id);
+   const pts=vSmoothLine([P.to,...[...ch[FRI(0,ch.length-1)]].reverse().map(pt)]);
+   _vHeroOut.add(id); villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp:.48,fade:[1,0],
+    done:()=>{ if(--n===0&&gen===_vWalkGen&&_vAfterLeft)_vAfterLeft(); }},0,gen); };
+  n++; setTimeout(go,i?FR(1100,1700)*i:600); });
+ return n; } // check-ok: real-time ambience, not game flow

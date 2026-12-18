@@ -1,4 +1,4 @@
-# js/expedition-exterior.js · 336 lines
+# js/expedition-exterior.js · 347 lines
 Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 Consts: EXT_ROAD_NAMES:7
-Functions: isExterior:13 exteriorDepthBonus:14 expandCrossroadsOn:23-63 expandCrossroads:64 genExteriorMap:70 exteriorRoomTitle:83 exteriorRoomFlavor:91 extStepTorch:104 extPrepareDest:112 walkExteriorLeg:118 startRoadCurio:145 enterRoadAmbush:156 moveExteriorTo:163 resumeExteriorLeg:196 arriveExterior:210 fallBackToSignpost:233 askRideHome:242 extractAtMilestone:243 useFlare:256 renderExteriorMinimap:270-316 extMinimapButtons:317
+Functions: isExterior:13 exteriorDepthBonus:14 expandCrossroadsOn:23-63 expandCrossroads:64 departureMap:72 leaveDeparture:78 genExteriorMap:80 exteriorRoomTitle:93 exteriorRoomFlavor:101 extStepTorch:114 extPrepareDest:122 walkExteriorLeg:128 startRoadCurio:155 enterRoadAmbush:166 moveExteriorTo:173 resumeExteriorLeg:207 arriveExterior:221 fallBackToSignpost:244 askRideHome:253 extractAtMilestone:254 useFlare:267 renderExteriorMinimap:281-327 extMinimapButtons:328

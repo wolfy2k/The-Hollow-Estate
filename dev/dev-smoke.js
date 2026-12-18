@@ -151,8 +151,24 @@
       const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]');
       closeModal(); return ok || 'no modal';
     });
-    await step('embark modal', async () => {
-      await toEmbark(); return (!!$('#modal-root .vembark') && UI.party.length > 0) || 'no embark modal';
+    await step('embark modal & rank drag-and-drop', async () => {
+      await toEmbark(); if (!$('#modal-root .vembark') || partyIds().length !== 4) return 'no embark modal';
+      clearParty(); if (partyIds().length !== 0) return 'clearParty left ' + partyIds().length;
+      const m = $('#modal-root .modal'), row = $('#modal-root .emb-roster .pg-row[data-hero]'), s4 = $('#modal-root .slot[data-rank="3"]');
+      if (!m || !row || !s4) return 'missing bench row or rank 4 slot';
+      s4.scrollIntoView({ block: 'center' });
+      const hid = row.dataset.hero, rr = row.getBoundingClientRect(), sr = s4.getBoundingClientRect();
+      const sx = (rr.left + rr.right) / 2, sy = (rr.top + rr.bottom) / 2, tx = (sr.left + sr.right) / 2, ty = (sr.top + sr.bottom) / 2;
+      row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', button: 0, clientX: sx, clientY: sy }));
+      document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: sx + 20, clientY: sy }));
+      if (!$('#modal-root .vembark.emb-dragging') || !$('#modal-root .slot[data-drop-fit]')) { embDragStop(); return 'no live drag-fit preview'; }
+      document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: tx, clientY: ty }));
+      document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', button: 0, clientX: tx, clientY: ty }));
+      if (UI.party[3] !== hid || UI.party[0] || UI.party[1] || UI.party[2]) return 'drop on rank 4 landed at ' + JSON.stringify(UI.party);
+      toggleParty(G.roster.find(h => h.id !== hid).id);
+      if (!UI.party[0] || UI.party[3] !== hid) return '+ Add shifted rank 4: ' + JSON.stringify(UI.party);
+      toggleParty(UI.party[0]);
+      return (!UI.party[0] && UI.party[3] === hid) || 'removing rank 1 shifted rank 4: ' + JSON.stringify(UI.party);
     });
     await step('start expedition -> first room', async () => {
       await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
@@ -337,6 +353,21 @@
       if ($('#modal-root .modal')) return 'board asked with nothing at stake';
       await waitFor(() => EXP.room === id, 8000);
       return EXP.room === id || 'board did not walk';
+    });
+    await step('camps: turning back at the start camp is idle (no week, same signpost) until the party marches out', async () => {
+      await toExterior({ start: '1' }); const boards = () => EXP.map.rooms.slice(1).map(r => r.type + '/' + r.roadName + '/' + (r.threat || 0)).join();
+      const first = boards(), week = G.week, h = heroById(EXP.party[0]); h.resting = true;
+      $('#action-bar').innerHTML = ''; syncMid(); narrate('test line', 30); await sleep(120); // a timed-out line: the hint lives in ONE strip, never hintbar and narrator both
+      if ($('#hintbar').classList.contains('on') && $('#narrator .n-hint')) return 'hint shown twice (hintbar and narrator)';
+      await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
+      if (!/TURNED BACK/.test($('#summary').innerHTML)) return 'idle trip did not end as Turned Back';
+      if (G.week !== week || !h.resting) return 'idle trip passed a week (' + week + ' -> ' + G.week + ', resting ' + h.resting + ')';
+      returnToVillage(); await sleep(100); h.resting = false;
+      gotoEmbark(); await sleep(60); UI.startCamp = 1; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide(); scene().enterT = 1;
+      if (boards() !== first) return 'signpost rerolled: ' + first + ' vs ' + boards();
+      const id = EXP.map.adj[EXP.room][0]; noAmbush(id); await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000);
+      return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
     await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;

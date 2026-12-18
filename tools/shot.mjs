@@ -5,7 +5,9 @@
      npm run shot                              -> 2x2 Village contact sheet (.tmp/shot-village.webp)
      npm run shot -- village                   -> same 2x2 Village contact sheet
      npm run shot -- sprites                   -> dark-backdrop cutout sheet of all assets/v-*.webp (.tmp/shot-sprites.webp)
-     npm run shot -- "?fixture=village&best=5&scroll=far" [--size=1280x800] [--max=1024] [--out=.tmp/shot.webp] */
+     npm run shot -- "?fixture=village&best=5&scroll=far" [--size=1280x800] [--max=1024] [--out=.tmp/shot.webp]
+     [--eval="<js>"]: an expression run (and awaited) in the page once the fixture is ready, just before the capture,
+     e.g. start a walk and wait: --eval="(async()=>{scene().speed=1;moveToRoom(EXP.map.adj[EXP.room][0]);await gsleep(2500)})()" */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -77,6 +79,11 @@ const done = (code, msg) => {
       await sleep(80);
     }
     await sleep(60);
+    const evalJs = opt('eval', '');
+    if (evalJs) {
+      const r = await cdp('Runtime.evaluate', { expression: evalJs, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) console.log('SHOT eval error:', r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    }
     const cap = await cdp('Page.captureScreenshot', { format: 'png' });
     shots.push({ ...p, b64: cap.data });
   }

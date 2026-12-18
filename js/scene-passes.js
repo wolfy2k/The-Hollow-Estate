@@ -136,6 +136,8 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
+ const rim={rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0};
+ if(s.walking===0&&!er)warmFigures(heroes.flatMap(h=>walkFrames(h.cls)),{...rim,fh:480}); // bake the walk cycles while idle
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
@@ -143,22 +145,16 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const walking=s.walking!==0||moving;
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
-  /* Walking, not hopping — and not stretching or levitating either.
-     The figure is rigid and never translates vertically or fore-aft:
-     baseY stays on the ground line (shadow and ring planted with it)
-     and the feet band is drawn pixel-identical, standing or walking.
-     The life is upper-body rotation over the ankles: a slight forward
-     lean, a once-per-stride side-to-side weight roll, and a small
-     pitch settle at each footfall (walkPhase multiple of pi, where
-     stepTick sounds) recovering mid-stance. Phases are spread
-     deterministically by rank (plus a little per-hero variation) so
-     the four never move in unison. Reduced motion: near-static. */
-  const gait=s.walkPhase+ph*.2+i*1.93;
-  const lift=.5-.5*Math.cos(gait*2); // 0 at footfall, 1 mid-stance
+  /* Walking: the hand-drawn walk animation (heroWalk / walkFrame: start, loop, stop, all locked to the ground
+     walked), so a planted foot never slides. A class without frames keeps the old rigid gait: upper-body lean and a
+     weight roll over the ankles. */
+  const gait=s.walkPhase+ph*.2+i*1.93,anim=!!WALK_ANIM[h.cls];
   const stride=Math.floor(gait/Math.PI),an=s.heroAnim[h.id]; // a snow puff at each hero's own footfall, never for the fallen or an empty slot
-  if(walking&&!rmWalk&&an.stride!==undefined&&an.stride!==stride)footPuff(s,pos.x,pos.y);
+  const step=anim?an.puff:an.stride!==undefined&&an.stride!==stride; an.puff=false;
+  if(walking&&!rmWalk&&step)footPuff(s,pos.x,pos.y);
   an.stride=stride;
-  const gaitLean=(PORTRAIT?.012:.032)*s.facing*(rmWalk?.3:1)
+  const lift=.5-.5*Math.cos(gait*2); // lift: 0 at footfall, 1 mid-stance (the rigid gait of a class without frames)
+  const gaitLean=anim?0:(PORTRAIT?.012:.032)*s.facing*(rmWalk?.3:1)
    +(rmWalk?0:Math.sin(gait)*.013+(1-lift)*.005*s.facing);
   /* standing: the same breathing/sway idle as combat (feet planted,
      phases spread by rank so nobody breathes in unison), cross-blended
@@ -168,14 +164,17 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
    facing:PORTRAIT?0:s.facing});
   const b=(mine?(moving?0:1):s.standBlend)*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
   const sway=mix(gaitLean,idle.sway);
+  const cw=campWalk(i,heroes.length,pos,sit); // his own way to / from the camp fire
+  const g=mine?(er&&er.gait)||null:s.walking!==0?s.gait||null:cw; // the walk he is on: {d, D} px
+  const layers=heroWalk(an,h,g,mine||cw?0:i);
+  if(cw)pos.flip=cw.flip;
   let x=pos.x,alpha=1;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
   const baseY=pos.y+celeb; // otherwise feet stay on the ground line
   drawSprite(ctx,CLASSES[h.cls].img,x,baseY,sprH,
-   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,
-    rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',
-    rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0}); // no floor ring while walking: in a fight a ring means "acting / targetable"
+   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,layers,slot:'hero'+h.id});
+  // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
   if(s.explorePlateA>.02&&!moving)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,

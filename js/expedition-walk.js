@@ -35,13 +35,10 @@ function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EX
    staging as the party stops (see transitOff/roomPan). Doors never
    stick to the party and never move against their painting.
    Room->corridor->room crossfades are driven by TRAVELLED DISTANCE,
-   not time: each runs over a 200px stretch of ground starting 70px
-   into the leg (and ending 70px before arrival), which the eased
-   stride covers in ~670ms. The corridor leg itself is 1860px over
-   5.1s (lengthened from 1240px / 3.4s at the same party pace —
-   distance and duration scaled together, so stride speed is
-   unchanged and the extra length is pure corridor middle between
-   the two fades). The old time-based
+   not time: each runs over 20% of the leg's ground starting 7% in
+   (and ending 7% before arrival), ~1.1 s at cruise. The corridor leg
+   is TUNE.expedition.walkSteps of the heroes' own steps, so it takes
+   the same ~4.9 s on a phone and a desktop. The old time-based
    fade (first/last 16% of the clock) ran while the ease-in/out had
    the party barely moving — both paintings ghosted through each
    other almost stationary, the single weirdest part of the old
@@ -49,16 +46,37 @@ function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EX
    peaking mid-fade, the blend reads as passing through shadow.
    No camera lean that later eases back, no mid-corridor stop: the
    corridor event fires while the party keeps walking. */
+/* Gait: every walk is measured in the heroes' own steps (TUNE.expedition.stepLen of the sprite height per footfall,
+   matched to the walk frames), so the drawn feet stay planted on the floor that scrolls under them. A walk speeds
+   up over walkRamp ms, holds a human cadence, and settles over walkRamp ms: never the old ease-in-out that crept
+   off, sprinted at twice the average mid-leg and crept in again. */
+/** Pixels of ground per step at the current layout. */
+function gaitStepPx(){ return Math.max(8,TUNE.expedition.stepLen*L.sprite); }
+/** Gait phase (radians, one footfall per pi) for px of ground walked. */
+function gaitPhase(px){ return px*Math.PI/gaitStepPx(); }
+/** Cruise walking speed, px per second. */
+function gaitSpeed(){ return gaitStepPx()*TUNE.expedition.cadence; }
+/** Duration (ms) of a walk over px of ground: cruise time plus one ramp (the two half-speed ramps add up to one). */
+function gaitDur(px){ return TUNE.expedition.walkRamp+Math.abs(px)/gaitSpeed()*1000; }
+/** Time share p (0..1) of a walk lasting dur ms -> share of its ground covered: ramp up, cruise, settle. */
+function gaitEase(p,dur){ const a=Math.min(.45,TUNE.expedition.walkRamp/Math.max(1,dur)),v=1/(1-a);
+ if(p<a)return v*p*p/(2*a);
+ if(p<1-a)return v*(p-a/2);
+ return 1-v*(1-p)*(1-p)/(2*a); }
+/** Tween a walk over px of ground: fn(share covered, time share). Reduced motion walks it in .55 of the time. */
+function gaitTween(px,fn,dur=gaitDur(px)){ const s=scene(),D=Math.abs(px);
+ return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur); s.gait={d:D*e,D}; fn(e,p); }) // walk frames
+  .then(()=>{ s.gait=null; }); }
 function stepTick(s,last){ const si=Math.floor(s.walkPhase/Math.PI);
  if(si!==last.v){last.v=si;s.stepAlt=!s.stepAlt;SFX.step(s.stepAlt);} }
-async function walkTravel(dir,dist,dur,onMid,transit){
+async function walkTravel(dir,dist,onMid,transit){
  const s=scene(),cam0=s.camX,ph0=s.walkPhase,door0=s.doorOff,wall0=s.wallScroll;
  s.walking=dir; s.facing=dir;
  s.transit=transit?{...transit,dir,dist,p:0,travelled:0,cam0,door0}:null;
  const ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
  const last={v:Math.floor(ph0/Math.PI)}; let mid=false;
- await tween(dur*(reducedMotion()?.55:1),(e,p)=>{
-  const travelled=dist*e; // eased distance: gentle start/stop, never reverse
+ await gaitTween(dist,(e,p)=>{
+  const travelled=dist*e; // gait-eased distance: short ramps, steady cadence, never reverse
   s.camX=cam0+dir*travelled;
   if(s.transit){ s.transit.p=p; s.transit.travelled=travelled; }
   // wall plane: corridor painting, dressing, room painting and doors
@@ -67,12 +85,12 @@ async function walkTravel(dir,dist,dur,onMid,transit){
   // always means "where the doors are", landing on exactly 0.
   s.doorOff=s.transit?transitOff(s):door0-dir*travelled*PARALLAX.wall;
   s.wallScroll=wall0+dir*travelled*PARALLAX.wall;
-  s.walkPhase=ph0+travelled/26;
-  // departure fade over travelled 70..270, arrival over the mirrored
-  // stretch (~670ms each at corridor pace, whatever the leg length);
+  s.walkPhase=ph0+gaitPhase(travelled);
+  // departure fade over the first 7..27% of the ground, arrival over the
+  // mirrored stretch (~1.1 s each at corridor pace, at any sprite size);
   // the dip peaks at each fade's midpoint (background only, applied
   // in drawBG — the party's light never flickers)
-  const fadeIn=(travelled-70)/200,fadeOut=(dist-travelled-70)/200;
+  const fadeIn=(travelled-dist*.07)/(dist*.2),fadeOut=(dist-travelled-dist*.07)/(dist*.2);
   s.corridorA=Math.min(ss(fadeIn),ss(fadeOut));
   s.bgDip=.26*Math.max(Math.sin(Math.PI*clamp(fadeIn,0,1)),
                        Math.sin(Math.PI*clamp(fadeOut,0,1)));
@@ -83,18 +101,18 @@ async function walkTravel(dir,dist,dur,onMid,transit){
 /* Walk back to staging after investigating an object: a deliberate leg
    facing the way they walk, world streaming the other way — never a
    silent slide backward. */
-async function returnWalk(dur=TUNE.expedition.returnWalkDur){ const s=scene();
+async function returnWalk(){ const s=scene();
  if(s.partyOff===0&&s.doorOff===0)return;
  const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,camDelta=s.approachCam||0,wall0=s.wallScroll;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
- const dist=Math.abs(off0)*(PORTRAIT?.22:1)+Math.abs(camDelta)+110;
+ const dist=Math.abs(off0)*(PORTRAIT?.22:1)+Math.abs(camDelta)+gaitStepPx()*.5; // the ground walked, plus the turn
  s.walking=-1; s.facing=-1;
- await tween(dur*(reducedMotion()?.55:1),e=>{
+ await gaitTween(dist,e=>{
   s.partyOff=off0*(1-e); s.partyOffT=s.partyOff;
   s.doorOff=door0*(1-e);
   s.wallScroll=wall0-(s.doorOff-door0); // wall plane stays in lockstep
   s.camX=cam0-camDelta*e;
-  s.walkPhase=ph0+dist*e/26;
+  s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);
  });
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; }
@@ -103,10 +121,11 @@ async function returnWalk(dur=TUNE.expedition.returnWalkDur){ const s=scene();
 async function walkIn(){ const s=scene(),off0=s.partyOff;
  if(!off0)return;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
+ const dist=Math.abs(off0)*(PORTRAIT?.22:1);
  s.walking=1; s.facing=1;
- await tween(TUNE.expedition.walkInDur*(reducedMotion()?.55:1),e=>{
+ await gaitTween(dist,e=>{
   s.partyOff=off0*(1-e); s.partyOffT=s.partyOff;
-  s.walkPhase=ph0+(Math.abs(off0)*(PORTRAIT?.22:1)+150)*e/26;
+  s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);
  });
  s.partyOff=0; s.partyOffT=0; s.walking=0; }
@@ -153,10 +172,9 @@ async function moveToRoom(id){ const s=scene();
  const wasVisited=to.visited;
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
  SFX.creak(); updateHUD();
- // corridor leg: 1860px in 5.1s (was 1240px / 3.4s) — same pace,
- // half again as much corridor; torch/event cost is per transition
- // (corridorEvent, mid-walk), so the longer walk changes no balance
- await walkTravel(dir,TUNE.expedition.walkDist,TUNE.expedition.walkDur,()=>{ corridorEvent(id,wasVisited); },
+ // corridor leg: walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per
+ // transition (corridorEvent, mid-walk), so the walk's length changes no balance
+ await walkTravel(dir,TUNE.expedition.walkSteps*gaitStepPx(),()=>{ corridorEvent(id,wasVisited); },
   {from:EXP.room,to:id});
  // arrive: destination doors/object have scrolled in from ahead with
  // the room painting and settled at staging (doorOff exactly 0, pan

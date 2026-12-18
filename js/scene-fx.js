@@ -30,7 +30,9 @@ const IMG={};
 ['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp',
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
  'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
- ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]
+ ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img),
+ ...Object.keys(WALK_ANIM).flatMap(k=>{ const A=WALK_ANIM[k]; return [...Array(A.start+A.loop.length+A.stop)]
+  .map((_,i)=>`assets/h-${k}-w${i}.webp`); })] // walk animations
  .forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
  if(im.decode)im.decode().catch(()=>{});});
 /** @returns {Scene} */
@@ -154,7 +156,7 @@ function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return; srSay(t
  clearTimeout(narrTimer); if(PORTRAIT&&EXP&&!EXP.combat)return;
  narrTimer=setTimeout(narrRelease,dur); }
 function narrRelease(){ const el=$('#narrator'); if(!el)return; clearTimeout(narrTimer); el.classList.remove('show');
- setDockHTML(el,curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:''); guidePump(); }
+ syncMid(); guidePump(); } // syncMid keeps the hint in one strip only (never hintbar AND narrator)
 /** Dock text is only replaced when it changes, so its rise-in (CSS dockIn) plays once per new line, not on every HUD update. */
 function setDockHTML(el,html){ if(el.innerHTML!==html)el.innerHTML=html; }
 /* during combat animations the dock's status row carries the last log

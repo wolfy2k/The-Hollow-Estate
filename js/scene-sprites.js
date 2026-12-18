@@ -53,7 +53,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  // one baked figure (ink outline + halo + rim light pre-rendered):
  // the old path stamped 11 shadowBlur draws per figure per frame,
  // which is what made phone GPUs flicker and show raster-tile blocks
- const fig=figureSprite(img,o),k=h/fig.FH;
+ const fig=o.layers?mixFigures(o.layers,o):figureSprite(img,o),k=h/fig.FH;
  if(o.flash>0)ctx.filter=`brightness(${1+o.flash*1.6}) saturate(${1-o.flash*.5})`;
  else if(o.down)ctx.filter='saturate(.3) brightness(.78)'; // Death's Door: drained of colour
  const dw=fig.c.width*k,dh=fig.c.height*k,dx=-dw/2,dy=-h-fig.pad*k;
@@ -139,11 +139,14 @@ function bakeRim(g,spr,x0,y0,FW,FH,o){
    + edge-clipped warm/cool rim passes (or target glow), rendered once per variant.
    Per frame a figure is a single drawImage. */
 const FIGCACHE={};
+/** FIGCACHE key of a baked figure: the image plus every option that changes the bake. */
+function figKey(img,o){ const tintQ=o.tint?Math.round(o.tint/7)*7:0;
+ return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.fh||600].join('|'); }
 function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young end
  const tintQ=o.tint?Math.round(o.tint/7)*7:0;
- const key=[img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':''].join('|');
+ const key=figKey(img,o);
  if(FIGCACHE[key]){ const hit=FIGCACHE[key]; delete FIGCACHE[key]; FIGCACHE[key]=hit; return hit; }
- const FH=600,pad=o.glow?104:56,aspect=img.naturalWidth/img.naturalHeight;
+ const FH=o.fh||600,pad=o.glow?104:56,aspect=img.naturalWidth/img.naturalHeight; // o.fh: bake height (walk frames: 480)
  const FW=Math.round(FH*aspect);
  const c=document.createElement('canvas');c.width=FW+pad*2;c.height=FH+pad*2;
  const g=c.getContext('2d'),x0=pad,y0=pad,sil=silhouette(img);
@@ -177,5 +180,63 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
   bakeRim(g,spr,x0,y0,FW,FH,o); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
- if(keys.length>90)delete FIGCACHE[keys[0]];
+ if(keys.length>240)delete FIGCACHE[keys[0]]; // a party's 4 x 16 walk frames stay cached beside the combat figures
  return fig; }
+/* Hero walk animation (WALK_ANIM, data-classes.js), driven by the ground walked, never by the clock. Every walk knows
+   its length D and how far along it is (d): the party's walks (s.gait, set by gaitTween), the errand hero's
+   (s.errand.gait), each hero's own way to and from the camp fire (campWalk). The start frames cover the first ~0.6
+   step of ground, the loop the middle (phase locked to the ground, so a planted foot never slides, whether the world
+   scrolls past or the hero crosses a still screen), the stop frames the last ~0.6 step, ending exactly as the ground
+   stops. A walk too short for both squeezes them. Standing shows frame 0. Frames share the standing sprite's canvas. */
+/** All walk-frame paths of a hero class ([] without an animation). */
+function walkFrames(cls){ const A=WALK_ANIM[cls];
+ return A?[...Array(A.start+A.loop.length+A.stop)].map((_,i)=>`assets/h-${cls}-w${i}.webp`):[]; }
+/** Walk frame at d px of a walk D px long. rank: ranks step off a little later (0.15 step each), so the four never
+ *  step in unison; all of them stop together. Sets an.puff on each footfall of the loop. */
+function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.loop.length,off=rank*.15*step;
+ const len=D-off,x=d-off;
+ if(len<=1||x<=0||x>=len){ an.lastStep=null; return 0; }
+ let ls=step*.6,le=step*.6; if(ls+le>len){ const k=len/(ls+le); ls*=k; le*=k; }
+ if(x<ls)return Math.min(A.start-1,Math.floor(x/ls*A.start));
+ if(x>len-le)return A.start+n+Math.min(A.stop-1,Math.floor((x-(len-le))/le*A.stop));
+ const lp=(x-ls)/step,st=Math.floor(lp);
+ if(an.lastStep!=null&&st!==an.lastStep)an.puff=true; an.lastStep=st;
+ const u=(lp/(/** @type {any} */(A).steps||2))%1; let i=n-1; while(i>0&&A.loop[i]>u)i--;
+ return A.start+i; }
+/** drawSprite layers for a hero (undefined: a class without walk frames, drawn on its standing sprite). g: the walk
+ *  he is on ({d, D}) or null while standing. Standing shows walk frame 0, so standing and walking are one drawing. */
+function heroWalk(an,h,g,rank){ const A=WALK_ANIM[h.cls]; if(!A)return undefined;
+ const f=g?walkFrame(an,A,g.d,g.D,rank):0;
+ return [{src:`assets/h-${h.cls}-w${f}.webp`,w:1,fh:480}]; }
+/** One hero's own walk to or from the camp fire ({d, D, flip}), null when he is not walking there. */
+function campWalk(i,n,pos,sit){ const s=scene(); if(!(sit>.002&&sit<.998)||s.walking)return null;
+ const tgt=s.campSitT==null?1:s.campSitT,a=campHeroPos(i,n,1-tgt).x,b=campHeroPos(i,n,tgt).x,D=Math.abs(b-a);
+ return {d:clamp(Math.abs(pos.x-a),0,D),D,flip:b<a}; }
+/** Cross-dissolve of several baked figures, weights summing to 1, on one reused canvas per slot (o.slot). Added with
+ *  'lighter', so where every figure is opaque the result stays opaque (no see-through body mid-fade); bottoms and
+ *  centres are aligned like drawSprite aligns them. layers: [{src,w,fh}]. A layer at full weight is used as is. */
+const MIXCV={};
+function mixFigures(layers,o){
+ const live=layers.map(l=>({l,img:IMG[l.src]})).filter(x=>x.img&&x.img.complete&&x.img.naturalWidth&&x.l.w>.002);
+ const tot=live.reduce((a,x)=>a+x.l.w,0)||1;
+ const figs=live.map(x=>({fig:figureSprite(x.img,{...o,layers:undefined,fh:x.l.fh}),w:x.l.w/tot}));
+ if(!figs.length)return figureSprite(IMG[layers[0].src],{...o,layers:undefined});
+ if(figs.length===1||figs.some(f=>f.w>.995))return figs.reduce((a,f)=>f.w>a.w?f:a).fig;
+ const FH=Math.max(...figs.map(f=>f.fig.FH));
+ const pad=Math.max(...figs.map(f=>f.fig.pad*FH/f.fig.FH)),W=Math.ceil(Math.max(...figs.map(f=>f.fig.c.width*FH/f.fig.FH)));
+ const H=Math.ceil(FH+pad*2),slot=o.slot||'mix';
+ const m=MIXCV[slot]||(MIXCV[slot]={c:document.createElement('canvas'),sig:''});
+ const sig=figs.map(f=>f.fig.c.width+':'+f.fig.FH+':'+f.w.toFixed(3)).join('|')+live.map(x=>x.l.src).join('|');
+ if(m.sig!==sig){ m.sig=sig;
+  if(m.c.width!==W||m.c.height!==H){ m.c.width=W; m.c.height=H; }
+  const g=m.c.getContext('2d'); g.clearRect(0,0,W,H); g.globalCompositeOperation='lighter';
+  figs.forEach(({fig,w})=>{ const k=FH/fig.FH,dw=fig.c.width*k;
+   g.globalAlpha=w; g.drawImage(fig.c,(W-dw)/2,pad+FH-(fig.pad+fig.FH)*k,dw,fig.c.height*k); });
+  g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
+ return {c:m.c,FH,pad}; }
+/** Bake missing figures of srcs within ~5 ms per call (call every frame while standing), so no walk ever bakes
+ *  frames mid-stride: a bake costs ~5-10 ms (outline, shadow and rim passes), four heroes switching frames would
+ *  bake several per frame and stutter. Images not decoded yet are skipped until they are. */
+function warmFigures(srcs,o){ const t0=performance.now();
+ for(const src of srcs){ const img=IMG[src];
+  if(img&&img.complete&&img.naturalWidth&&!FIGCACHE[figKey(img,o)]){ figureSprite(img,o); if(performance.now()-t0>5)return; } } }

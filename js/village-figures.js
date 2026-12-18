@@ -8,8 +8,10 @@ const VF_INK='#121824';
 const VF_SKIN=['#ddb89e','#ca9c7e','#e6c6ae','#ad7c60'];
 const vfInk=(w=1.05)=>`stroke="${VF_INK}" stroke-width="${w}" stroke-linejoin="round"`;
 const vfBreath=(x=25.2,y=14.4)=>`<circle class="vbreath" cx="${x}" cy="${y}" r="1.9" fill="#e8f1fb"/>`;
-const VHERO_LIGHT={knight:'255,188,92',warden:'92,224,198',witch:'136,210,255',alchemist:'126,226,104',hunter:'',cantor:'255,194,104'};
-const VHERO_SKIN={knight:'#ddb89e',warden:'#d4ab8e',witch:'#dce4f0',alchemist:'#ddb89e',hunter:'#b8876a',cantor:'#c8cac0'};
+const VHERO_LIGHT={knight:'255,188,92',warden:'92,224,198',witch:'136,210,255',alchemist:'126,226,104',hunter:'',cantor:'255,194,104',
+ reaver:'',hussite:'',pilgrim:'255,214,150',nun:'255,70,80',zealot:'255,130,60',harpooner:'255,188,92'};
+const VHERO_SKIN={knight:'#ddb89e',warden:'#d4ab8e',witch:'#dce4f0',alchemist:'#ddb89e',hunter:'#b8876a',cantor:'#c8cac0',
+ reaver:'#c89a7c',hussite:'#d4a88a',pilgrim:'#e0c0a4',nun:'#f2eee6',zealot:'#b8b0ac',harpooner:'#c8a890'};
 
 /** Villager kinds: (cloak colour c, variant v, skin s) -> rich layered SVG body. */
 const VF_KIND={
@@ -101,7 +103,8 @@ const VF_KIND={
    +'<path d="M25.6 31.8L28.2 36.8" stroke="#9c3830" stroke-width="1.6" stroke-linecap="round"/>'
    +'<path d="M11 32.8q6.4-1.4 12.6-.2" fill="none" stroke="#eef5fd" stroke-width="1" opacity=".72"/>'+vfBreath(36.2,32.4)+'</g>'; }};
 
-/** Hero classes matched to assets/h-*.webp: Lantern Knight, Grave Warden, Frost Witch, Plague Alchemist, Wolf Hunter, Cantor. */
+/** Hero classes matched to assets/h-*.webp: Lantern Knight, Grave Warden, Frost Witch, Plague Alchemist, Wolf Hunter, Cantor,
+    Antler Reaver, Hussite Flailman, Censer Pilgrim, Hourglass Nun, Ember Zealot, Chain Harpooner. */
 const VHERO_ART={
  knight:s=>{ const c='#294c5e';
   const shield=`<path d="M10.4 21.4h8.6v8.2c0 4.6-4.3 7.2-4.3 7.2s-4.3-2.6-4.3-7.2Z" fill="url(#vsteel)" ${vfInk(1.1)}/>`
@@ -172,7 +175,72 @@ const VHERO_ART={
   return vfFig({backArm:vfBackArm(robe,s),legs:vfLegs('#16141c','#111015'),
    cloak:vfCoat(robe,{long:1,wide:1.2,cape:stole,belt:gold})
     +`<path d="M17.4 17.6l-1.2 29h2.6l.6-29ZM20.2 17.6l.8 28.6h2.2l-1.2-28.6Z" fill="${stole}" stroke="${gold}" stroke-width=".7"/>`,
-   mid:tome,head:vfHead('#c8cac0','#1e1c22')+crown,arm:vfArm(robe,'#c8cac0',[27.6,23.2]),front:bell}); }};
+   mid:tome,head:vfHead('#c8cac0','#1e1c22')+crown,arm:vfArm(robe,'#c8cac0',[27.6,23.2]),front:bell}); },
+ reaver:s=>{ const c='#2c3640',fur='#5d6e7c',bone='#e6dcc4';
+  const antlers=`<path d="M14.6 6.4L12.4 1.6L10.2 .4M12.4 1.6L13.6-.8M19.4 5.8L21.2.8L23.8-.4M21.2.8L20.4-1.4"`
+   +' fill="none" stroke="#5a4a38" stroke-width="1.3" stroke-linecap="round"/>';
+  const skull=`<path d="M14.2 5.6C17.4 4.6 20.6 5.2 22 7.4L27 12.2L24.6 14L20.4 13.6C17 13.4 14.2 11.4 14.2 8.4Z" fill="${bone}"`
+   +` ${vfInk(1)}/><circle cx="19.6" cy="9" r="1.1" fill="#7ff0e4"/><circle cx="19.6" cy="9" r="2.6" fill="rgba(127,240,228,.3)"/>`;
+  const axe='<path d="M18.4 36.4L31.4 22.4" stroke="#4a3626" stroke-width="2" stroke-linecap="round"/>'
+   +`<path d="M29.4 21.2C31.6 18.2 35.6 18.8 36.6 21.2C35.2 21.6 34.6 24.8 35.6 27.2C33 27.4 31 25.4 30.6 23.6Z"`
+   +` fill="url(#vsteel)" ${vfInk(.95)}/>`;
+  return vfFig({backArm:vfBackArm(c,s),legs:vfLegs('#3a3530','#1d1814'),
+   cloak:vfCoat(c,{cape:1,fur,furTrim:fur}),head:vfHood('#1a1f26',s)+antlers+skull,
+   arm:vfArm('#4a3a2c',s,[27.4,28.6]),front:axe,breath:false}); },
+ hussite:s=>{ const c='#8a7a5c',wood='#6e4a2c';
+  const pavise=`<path d="M8.6 18.6h9.6l.6 20.6-5.4 3-5.4-3Z" fill="${wood}" ${vfInk(1.1)}/>`
+   +'<path d="M11 21.6h5M11 36.4h5" stroke="#3a2a1c" stroke-width="1"/>'
+   +'<path d="M11.6 25.2h4.4l-1.4 3.6v4.2h1.6M13.4 25.2v7.8" fill="none" stroke="#a8322a" stroke-width="1.4"/>';
+  const helm=`<path d="M11.6 9.8C11.6 5.6 14.4 3.6 17.6 3.6S23.6 5.6 23.6 9.8Z" fill="url(#vsteel)" ${vfInk(1)}/>`
+   +`<path d="M9.8 10.2h15.8" stroke="${VF_INK}" stroke-width="2.6" stroke-linecap="round"/>`
+   +'<path d="M9.8 10.2h15.8" stroke="#8c98a8" stroke-width="1.4" stroke-linecap="round"/>'
+   +'<path d="M14.4 4.6Q11.2.2 7.8 1.2" fill="none" stroke="#d8cdb4" stroke-width="1.4" stroke-linecap="round"/>';
+  const flail='<path d="M26.6 29.4L31.6 33.6" stroke="#5a3e26" stroke-width="2" stroke-linecap="round"/>'
+   +'<path d="M31.6 33.6Q33.4 37.4 31.8 40.2" fill="none" stroke="#6c7684" stroke-width="1" stroke-dasharray="1 .8"/>'
+   +`<circle cx="31.6" cy="41.6" r="2.2" fill="#4c4a4a" ${vfInk(.9)}/>`;
+  return vfFig({backArm:vfBackArm(c,s),legs:vfLegs('#4a4030','#4a3020'),
+   cloak:vfCoat(c,{fur:'#b8a888'})+`<path d="M14.4 17.6h7.6l.6 10.6h-8.8Z" fill="url(#vsteel)" ${vfInk(.9)}/>`,
+   mid:pavise,head:vfHead(s,'#4a3420','#4a3420')+helm,arm:vfArm(c,s,[26.4,29.4]),front:flail}); },
+ pilgrim:s=>{ const c='#b8ab92',tab='#8a3430',brass='#c8a050';
+  const staff='<path d="M29.4 8v44" stroke="#5a3e26" stroke-width="1.6" stroke-linecap="round"/>'
+   +`<path d="M29.4 1.6v7.4M26.6 4.4h5.6" stroke="${brass}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const censer=`<path d="M12.6 30.4v4.6" stroke="#8f98a6" stroke-width=".8"/>`
+   +`<path d="M10.4 35.2h4.4l-.6 3.6h-3.2Z" fill="${brass}" ${vfInk(.9)}/>`
+   +'<circle class="vbreath" cx="9.6" cy="33.2" r="2" fill="#e8e2d4"/>';
+  return vfFig({back:censer,backArm:vfBackArm(c,s),legs:vfLegs('#3a3430','#2a2018'),
+   cloak:vfCoat(c,{long:1,wide:1.2,belt:'#4a3020'})+`<path d="M16.4 18l-.8 30h4.6l-.4-30Z" fill="${tab}" ${vfInk(.8)}/>`,
+   head:vfHood('#d4c8b0',s,'#e4dac6'),arm:vfArm(c,s,[28.6,27.4]),front:staff}); },
+ nun:s=>{ const robe='#e0d6c4',blood='#7a1e22';
+  const veil=`<path d="M17.2 4.4C12.4 4.4 9.6 8 9.8 12.4C10 18 8.6 22.4 7 26.4L13.6 24.2C15 21.4 15.8 18.6 16 17.4L21.8 17`
+   +`C23.8 15.6 24.4 13 24 10.2C23.4 6.6 20.8 4.4 17.2 4.4Z" fill="#16141a" ${vfInk(1.05)}/>`
+   +'<path d="M19.6 8.4C21.8 8.6 23.4 10.4 23.6 12.8C23.6 14.6 22.8 15.8 21.2 16.3L19 15.8C18.2 13.6 18.4 10.6 19.6 8.4Z"'
+   +' fill="#f2eee6" stroke="#121824" stroke-width=".6"/><path d="M20.8 11.2h1.6" stroke="#121824" stroke-width=".7"/>';
+  const staff='<path d="M28.4 9v43" stroke="#3a3440" stroke-width="1.5" stroke-linecap="round"/>'
+   +vfLamp(28.4,1.6,'#e0303c','rgba(255,60,70,.3)');
+  return vfFig({backArm:vfBackArm(robe,'#f2eee6'),legs:vfLegs('#2a1e1e','#1c1414'),
+   cloak:vfCoat(robe,{long:1,wide:1.4,belt:'#4a2a20'})+`<path d="M15.6 30Q19 38 17.4 49.6L24.6 49C23.4 42 22 35 21 29.6Z"`
+    +` fill="${blood}" opacity=".7"/>`,
+   head:veil,arm:vfArm(robe,'#f2eee6',[27.8,26.6]),front:staff,breath:false}); },
+ zealot:s=>{ const c='#2e2236',ember='#ff7a3a';
+  const thorns='<path d="M12.6 7.6l-1.4-2.4M15 6.2l-.6-2.8M17.8 5.8l.4-2.8M20.6 6.4l1.2-2.6M22.6 8l2-1.8"'
+   +' stroke="#2a2420" stroke-width="1" stroke-linecap="round"/>';
+  const blind='<path d="M12.2 11.2Q17.6 9.6 23.4 11.4L23.4 13.2Q17.6 11.6 12.2 13.2Z" fill="#8a2a24" stroke="#121824" stroke-width=".6"/>';
+  const torch='<path d="M28.4 13v39" stroke="#3a2a22" stroke-width="1.8" stroke-linecap="round"/>'
+   +'<circle cx="28.4" cy="8.2" r="6.4" fill="rgba(255,120,50,.3)"/>'
+   +`<path d="M28.4 1.2C31.8 4.6 31.6 9 30.4 11.6h-4C25 9 25.6 5.6 28.4 1.2Z" fill="${ember}" ${vfInk(.9)}/>`
+   +'<path d="M28.4 5.6c1.2 1.6 1.2 3.4.6 5h-1.4c-.6-1.6-.4-3.4.8-5Z" fill="#ffd27a"/>';
+  return vfFig({backArm:vfBackArm(c,'#a8a0a0'),legs:vfLegs('#241c26','#1a1418'),
+   cloak:vfCoat(c,{long:1,wide:1.2,cape:'#4a2a24',furTrim:'#8a3a20'}),
+   head:vfHead('#b8b0ac','#2a2428')+blind+thorns,arm:vfArm(c,'#b8b0ac',[27.6,26.4]),front:torch,breath:false}); },
+ harpooner:s=>{ const c='#1e2228';
+  const pole='<path d="M6.8 40.6L33.6 18.2" stroke="#4a3626" stroke-width="1.8" stroke-linecap="round"/>'
+   +`<path d="M33.6 18.2l3.4-3.6-1.2 4.8ZM32 17.4l1.8-2.4.8 1.6Z" fill="url(#vsteel)" ${vfInk(.8)}/>`
+   +'<path d="M25.4 25.6Q28.6 31 26.4 34.2" fill="none" stroke="#7c8490" stroke-width="1" stroke-dasharray="1.2 .8"/>';
+  const mask='<path d="M19.6 8.6C21.6 8.8 23.2 10.4 23.4 12.6C23.4 14.4 22.6 15.6 21 16L19.2 15.6C18.4 13.4 18.6 10.6 19.6 8.6Z"'
+   +' fill="#a8b4c0" stroke="#121824" stroke-width=".6"/><path d="M20.6 11.4h1.8" stroke="#121824" stroke-width=".8"/>';
+  return vfFig({back:pole,backArm:vfBackArm(c,s),legs:vfLegs('#2a2420','#1c1612'),
+   cloak:vfCoat(c,{long:1,cape:1,belt:'#3a2a1c'}),head:vfHood('#14181e',s)+mask,
+   arm:vfArm(c,'#2e2620',[24.4,29.4]),front:vfLamp(24.4,30.4),breath:false}); }};
 
 /** #rrggbb times k (k < 1 darker, k > 1 lighter). */
 function vfShade(hex,k){ const n=parseInt(hex.slice(1),16);

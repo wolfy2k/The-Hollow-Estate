@@ -244,11 +244,16 @@ function campFireX(){
 }
 function extCampFireX(s){ return campFireX()+extCampAmount(s).off; }
 
+/** Party gathering round the fire (1) or lined up on the road (0). They walk there at the party's walking pace:
+ *  linear progress (s.campLin) eased at both ends, so the one with the longest way walks at cruise and nobody creeps
+ *  the last steps in slow motion. Each hero's legs follow his own ground (campWalk). */
 function campSitBlend(s,dt){
- const target=(extCampAmount(s).amt>.98&&!s.walking&&!EXP.combat)?1:0;
- s.campSit=(s.campSit||0)+(target-(s.campSit||0))*Math.min(1,dt*1.5);
- if(Math.abs(target-s.campSit)<.01)s.campSit=target;
- if(s.campSit>.02&&s.campSit<.98&&!reducedMotion())s.walkPhase+=dt*8;
+ const target=(extCampAmount(s).amt>.98&&!s.walking&&!EXP.combat)?1:0,n=partyHeroes().length;
+ let far=40; for(let i=0;i<n;i++)far=Math.max(far,Math.abs(campHeroPos(i,n,1).x-partyPos(i).x));
+ const T=TUNE.expedition,rate=T.stepLen*L.sprite*T.cadence/far/1.5; // smoothstep peaks at 1.5x the mean speed
+ const lin=s.campLin==null?(s.campSit||0):s.campLin;
+ s.campLin=target>lin?Math.min(target,lin+rate*dt):Math.max(target,lin-rate*dt);
+ s.campSitT=target; s.campSit=s.campLin*s.campLin*(3-2*s.campLin);
  return s.campSit;
 }
 

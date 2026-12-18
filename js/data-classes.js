@@ -56,5 +56,81 @@ const CLASSES={
    {n:'Chastise',from:[2,3],to:[1,2,3],acc:90,crit:8,mult:.85,fx:{mark:1},desc:'A rebuke that marks its target.'},
    {n:'Dirge of Frost',from:[3,4],to:[2,3,4],acc:88,crit:5,mult:.6,fx:{debuff:{dmg:-25},rounds:2},desc:'−25% damage to a foe.'},
    {n:'Sanctuary',from:[3,4],to:'self',acc:100,
-    fx:{buff:{prot:25,dodge:12},rounds:2,stressHeal:10},desc:'Guarded by song. +PROT/dodge.'}]}
+    fx:{buff:{prot:25,dodge:12},rounds:2,stressHeal:10},desc:'Guarded by song. +PROT/dodge.'}]},
+ reaver:{name:'Antler Reaver',img:'assets/h-reaver.webp',hp:36,dmg:[8,14],spd:5,dodge:4,prot:15,crit:9,
+  desc:'He wears the stag’s skull so the forest will not know him. It knows him anyway, and lets him pass.',
+  skills:[
+   {n:'Splitting Chop',from:[1,2],to:[1,2],acc:85,crit:10,mult:1.15,desc:'Heavy, honest, and a little late.'},
+   {n:'Antler Gore',from:[1],to:[1],acc:85,crit:6,mult:.7,fx:{stun:55,push:1},desc:'Front rank only. Stun chance, shove back 1.'},
+   {n:'Bearded Hook',from:[1,2],to:[1,2,3],acc:88,crit:8,mult:.6,fx:{bleed:[3,3,85]},desc:'The axe’s beard bites. Bleed 3×3.'},
+   {n:'Rut Call',from:[1,2,3],to:'self',acc:100,fx:{buff:{dmg:25,crit:8},rounds:3,moveSelf:-1},
+    desc:'Advance 1, +25% damage & crit, 3 rounds.'},
+   {n:'Hart’s Hunger',from:[1,2],to:[1,2],acc:88,crit:8,mult:.85,fx:{healSelf:4},desc:'Feeds on the blow. Heal self 4 on a hit.'}]},
+ hussite:{name:'Hussite Flailman',img:'assets/h-hussite.webp',hp:40,dmg:[5,10],spd:3,dodge:3,prot:30,crit:5,
+  desc:'He held a wagon-fort against horsemen once. The manor’s dead are slower, and he is not impressed.',
+  skills:[
+   {n:'Flail Blow',from:[1,2],to:[1,2],acc:88,crit:6,mult:.95,desc:'Chain and iron. The shield never moves.'},
+   {n:'Ringing Skull',from:[1,2],to:[1],acc:85,crit:4,mult:.5,fx:{stun:75},desc:'High stun chance on the front foe.'},
+   {n:'Over the Shield',from:[1,2],to:[1,2,3],acc:82,crit:8,mult:.75,fx:{debuff:{prot:-15},rounds:2},
+    desc:'The flail reaches past guards. −15 PROT.'},
+   {n:'Pavise Wall',from:[1,2],to:'allA',acc:100,fx:{buff:{prot:10},rounds:2},desc:'All allies +10 PROT, 2 rounds.'},
+   {n:'Chalice Oath',from:[1,2,3],to:'allA',acc:100,fx:{stressHeal:5},desc:'A war hymn under the chalice. All allies −5 stress.'}]},
+ pilgrim:{name:'Censer Pilgrim',img:'assets/h-pilgrim.webp',hp:26,dmg:[4,9],spd:5,dodge:8,prot:5,crit:5,
+  desc:'She walked to every shrine on the Ještěd road. The censer has not gone out since, and neither has her patience.',
+  skills:[
+   {n:'Censer Smoke',from:[2,3,4],to:'allA',acc:100,fx:{heal:[2,4]},desc:'Sweet smoke for everyone. All allies heal 2–4.'},
+   {n:'Wayside Blessing',from:[3,4],to:'ally',acc:100,fx:{heal:[5,8],stressHeal:4},desc:'Heal 5–8 and −4 stress.'},
+   {n:'Cross-Staff',from:[1,2,3],to:[1,2],acc:88,crit:5,mult:.7,fx:{stun:40},desc:'Blessed and blunt. Stun chance.'},
+   {n:'Relic Ward',from:[2,3,4],to:'ally',acc:100,fx:{buff:{dodge:10,prot:8},rounds:3},desc:'+10 dodge, +8 PROT to an ally.'},
+   {n:'Incense in the Eyes',from:[2,3,4],to:[1,2,3],acc:92,crit:3,mult:.45,fx:{debuff:{dodge:-10,acc:-6},rounds:2},
+    desc:'Stinging smoke: −dodge, −ACC.'}]},
+ nun:{name:'Hourglass Nun',img:'assets/h-nun.webp',hp:27,dmg:[5,10],spd:6,dodge:8,prot:5,crit:9,
+  desc:'Her hourglass runs with something redder than sand. She turns it for the living, mostly.',
+  skills:[
+   {n:'Bloodglass',from:[3,4],to:[2,3,4],acc:90,crit:8,mult:.6,fx:{bleed:[3,3,85]},desc:'The red sand runs. Bleed 3×3.'},
+   {n:'Stolen Minute',from:[2,3],to:[1,2,3],acc:88,crit:8,mult:.7,fx:{healSelf:5},desc:'Takes time from a foe. Heal self 5.'},
+   {n:'Turn the Glass',from:[2,3,4],to:'ally',acc:100,fx:{heal:[6,10]},desc:'Heal an ally 6–10.'},
+   {n:'Stopped Clock',from:[2,3,4],to:[1,2,3],acc:85,crit:3,mult:.3,fx:{stun:60,debuff:{spd:-3},rounds:2},
+    desc:'Stun chance, slows the target.'},
+   {n:'The Last Hour',from:[3,4],to:'allE',acc:80,crit:4,mult:.35,fx:{bleed:[2,2,70]},desc:'All enemies bleed 2×2.'}]},
+ zealot:{name:'Ember Zealot',img:'assets/h-zealot.webp',hp:25,dmg:[7,13],spd:5,dodge:6,prot:0,crit:10,
+  desc:'He bound his eyes so the fire would be the only thing he sees. It is enough, he says.',
+  skills:[
+   {n:'Blind Fire',from:[3,4],to:[1,2,3],acc:90,crit:10,mult:.9,desc:'He does not need to see it burn.'},
+   {n:'Pyre Psalm',from:[3,4],to:'allE',acc:82,crit:4,mult:.45,fx:{debuff:{prot:-10},rounds:2},
+    desc:'Fire on every foe. −10 PROT, 2 rounds.'},
+   {n:'Brand of Thorns',from:[2,3,4],to:[1,2,3,4],acc:95,crit:4,mult:.4,fx:{mark:1},desc:'A burning brand. Marks the target.'},
+   {n:'Crown of Thorns',from:[2,3,4],to:'self',acc:100,fx:{buff:{dmg:30,crit:8},rounds:2},
+    desc:'Pain sharpens faith. +30% damage & crit.'},
+   {n:'Cinder Rain',from:[4],to:[3,4],acc:88,crit:10,mult:.85,fx:{bleed:[3,2,75]},desc:'Back rank only. Burns the rear: bleed 3×2.'}]},
+ harpooner:{name:'Chain Harpooner',img:'assets/h-harpooner.webp',hp:30,dmg:[6,12],spd:5,dodge:9,prot:10,crit:9,
+  desc:'He fished the black ponds below the manor until the ponds began fishing back. He kept the chain.',
+  skills:[
+   {n:'Harpoon Throw',from:[2,3,4],to:[2,3,4],acc:88,crit:8,mult:.8,fx:{bleed:[3,2,80]},desc:'Barbed iron. Bleed 3×2.'},
+   {n:'Reel In',from:[2,3],to:[3,4],acc:85,crit:4,mult:.45,fx:{pull:2},desc:'Drag a back-rank foe 2 ranks forward.'},
+   {n:'Lantern Glare',from:[2,3,4],to:[1,2,3,4],acc:100,crit:0,mult:0,fx:{debuff:{acc:-15,dodge:-8},rounds:2},
+    desc:'Light in the eyes: −15 ACC, −8 dodge.'},
+   {n:'Chain Bind',from:[2,3],to:[1,2],acc:85,crit:3,mult:.4,fx:{stun:55},desc:'Wrapped in chain. Stun chance.'},
+   {n:'Gaff Spike',from:[1,2],to:[1,2],acc:90,crit:12,mult:.9,desc:'The butt-spike, for when they come close.'}]}
+};
+/* Hero walk animation (assets/h-<cls>-w0..wN.webp, cut by dev/make_walk_frames.py from 4 x 4 sheets): `start` frames
+   from the standing pose into the first stride, a `loop` of one gait cycle (two steps; loop frame 0 and the frame
+   near .5 are footfalls), `stop` frames from a stride back to standing. loop: where each loop frame starts in the
+   cycle, in proportion to how much the legs change before the next one (the AI sheets come in near-duplicate pairs:
+   even timing reads as jump-hold-jump); printed by `python dev/make_walk_frames.py --timing`. step: one step as a
+   share of the standing sprite height, measured on the sheet (how fast the legs turn over for the party's pace).
+   steps: steps in one loop (default 2; the cantor's loop happens to hold 3). */
+const WALK_ANIM={
+ alchemist:{start:4,stop:4,step:.42,loop:[0,.128,.182,.257,.378,.44,.491,.581,.686,.752,.881,.939]},
+ cantor:{start:4,stop:4,step:.38,steps:3,loop:[0,.085,.15,.247,.331,.417,.479,.606,.65,.774,.833,.926]},
+ hunter:{start:4,stop:4,step:.43,loop:[0,.198,.259,.431,.488,.655,.707,.863]},
+ knight:{start:4,stop:4,step:.40,loop:[0,.094,.171,.272,.354,.466,.532,.621,.676,.783,.875,.971]},
+ warden:{start:4,stop:4,step:.44,loop:[0,.121,.265,.383,.515,.627,.764,.868]},
+ witch:{start:4,stop:4,step:.40,loop:[0,.157,.247,.377,.48,.619,.726,.841]},
+ reaver:{start:4,stop:4,step:.42,loop:[0,.119,.287,.376,.55,.696,.793,.948]},
+ hussite:{start:4,stop:4,step:.42,loop:[0,.114,.292,.423,.519,.685,.73,.858]},
+ pilgrim:{start:4,stop:4,step:.40,loop:[0,.097,.238,.363,.515,.64,.748,.899]},
+ nun:{start:4,stop:4,step:.40,loop:[0,.105,.226,.383,.52,.613,.757,.893]},
+ zealot:{start:4,stop:4,step:.41,loop:[0,.134,.248,.381,.5,.666,.728,.854]},
+ harpooner:{start:4,stop:4,step:.43,loop:[0,.123,.201,.264,.373,.473,.551,.665,.723,.765,.857,.932]}
 };

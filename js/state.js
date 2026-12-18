@@ -9,7 +9,7 @@ const SAVE_KEY='hollow-estate-jested-v1';
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */
 let UI={screen:'title',selHero:null,party:[],mission:'short',sort:'stress',prov:{food:8,oil:4,bandage:2,antivenom:2,key:1,shovel:1,flare:0}};
-function newHero(cls,level=0){ const female=['warden','witch'].includes(cls)||Math.random()<.4;
+function newHero(cls,level=0){ const female=['warden','witch','pilgrim','nun'].includes(cls)||Math.random()<.4;
  const taken=new Set(G?G.roster.concat(G.coach||[]).map(h=>h.name.split(' ')[0]):[]);
  let first=female?pick(NAMES_F):pick(NAMES_M);
  for(let i=0;i<12&&taken.has(first);i++)first=female?pick(NAMES_F):pick(NAMES_M);
@@ -42,6 +42,10 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
 /** Storehouse limit of a provision: TUNE.shop.storeMult × its pack limit. */
 function storeCap(k){ return PROVISIONS[k].max*TUNE.shop.storeMult; }
 /** A clean storehouse: every provision a whole number between 0 and its storehouse limit. */
+/** Kept departure maps (G.path.depart): only camp numbers with a map that has rooms. */
+function normalizeDepart(d){ const out={}; if(!d||typeof d!=='object')return out;
+ for(const k in d){ const n=Math.floor(+k); if(n>=0&&d[k]&&Array.isArray(d[k].rooms))out[n]=d[k]; }
+ return out; }
 function normalizeStore(s){ const out={};
  for(const k in PROVISIONS)out[k]=clamp(Math.floor(+(s&&s[k])||0),0,storeCap(k));
  return /** @type {Record<string,number>} */(out); }
@@ -65,7 +69,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  const preStore=!g.store||typeof g.store!=='object'; // saved before the storehouse: carried food was counted 4 to a meal
  g.store=normalizeStore(g.store);
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
- g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0))};
+ g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
  g.locations=defaultLocations(g.locations);
  g.quests=defaultQuests(g.quests); if(g.locations.manor==='discovered')revealInitialQuests(g);
  g.bossUnlocked=g.quests.revealed.includes('boss');

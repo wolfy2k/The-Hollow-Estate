@@ -126,7 +126,8 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  villageModal(id); }
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
-  <img class="vm-art" src="assets/${b.img}.webp" alt=""><h2>${b.n}</h2></div>${villagePage(id)}</div>`); }
+  <img class="vm-art" src="assets/${b.img}.webp" alt=""><h2>${b.n}</h2></div>
+  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
@@ -140,6 +141,7 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3><span class="small vb-week">`
   +`Week ${G.week} · ${done} expedition${done===1?'':'s'} completed</span>
   ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:'Close'})}</div>
+  <p class="vm-about">${vBuildOf('board').about}</p>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */

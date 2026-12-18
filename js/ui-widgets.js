@@ -85,7 +85,8 @@ function heroTags(h){ let s='';
  return s; }
 /* Level / danger pips. Glyph hygiene: ◆ means crests only, so levels use ●○. */
 function levelPips(lvl,max,label='Level'){ return `<span class="lvl-pips" role="img" aria-label="${label} ${lvl} of ${max}">${'●'.repeat(lvl)}<span class="off">${'○'.repeat(Math.max(0,max-lvl))}</span></span>`; }
-const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'➶',cantor:'♪'};
+const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'➶',cantor:'♪',
+ reaver:'⚒',hussite:'⛨',pilgrim:'☩',nun:'⧗',zealot:'✹',harpooner:'⇞'};
 function conditionOf(h){
  if(h.affliction)return['bad','✶ '+h.affliction];
  if(h.resting)return['rest','☾ Resting'];
