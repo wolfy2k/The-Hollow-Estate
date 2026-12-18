@@ -359,5 +359,85 @@
    "arm",
    "lantern"
   ]
+ },
+ "e-servant": {
+  "src": "e-servant.webp",
+  "k": 40,
+  "eps": 1.0,
+  "parts": [
+   {
+    "name": "body"
+   }
+  ]
+ },
+ "e-ghoul": {
+  "src": "e-ghoul.webp",
+  "k": 40,
+  "eps": 1.0,
+  "parts": [
+   {
+    "name": "body"
+   }
+  ]
+ },
+ "e-hound": {
+  "src": "e-hound.webp",
+  "k": 40,
+  "eps": 1.0,
+  "parts": [
+   {
+    "name": "eye",
+    "poly": [
+     [
+      62,
+      73
+     ],
+     [
+      69,
+      67
+     ],
+     [
+      80,
+      67
+     ],
+     [
+      84,
+      74
+     ],
+     [
+      77,
+      82
+     ],
+     [
+      65,
+      81
+     ]
+    ],
+    "k": 12
+   },
+   {
+    "name": "body"
+   }
+  ]
+ },
+ "e-doll": {
+  "src": "e-doll.webp",
+  "k": 40,
+  "eps": 1.0,
+  "parts": [
+   {
+    "name": "body"
+   }
+  ]
+ },
+ "e-leech": {
+  "src": "e-leech.webp",
+  "k": 40,
+  "eps": 1.0,
+  "parts": [
+   {
+    "name": "body"
+   }
+  ]
  }
 }

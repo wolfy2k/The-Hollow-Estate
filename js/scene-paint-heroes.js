@@ -1,6 +1,6 @@
 /* The Hollow Estate — Ještěd · js/scene-paint-heroes.js
-   Rig specs of the runtime-drawn heroes (scene-paint-rig.js): joints measured in each painting's pixels and the
-   parts of its traced figure (dev/figures.json names them) in draw order. R: x = hips' centre, gy = ground, hipH =
+   Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
+   (scene-paint-rig.js): joints measured in each painting's pixels and the parts of its traced figure (dev/figures.json names them) in draw order. R: x = hips' centre, gy = ground, hipH =
    hip height while walking, standUp = how much higher the hips stand at rest, hx = half the hip spread, thigh, shin,
    ank (ankle above the sole), toe/heel (foot length either side of the ankle), stride (px per step), lift (swing foot),
    bob (hip bob), standX (ankles from their hips at rest: near, far), lean (into the walk, radians).
@@ -16,3 +16,5 @@ pkHeroRig('knight',{pad:24,
   {n:'tabard',k:'hang',top:300,span:230,follow:.45,flap:3},
   {n:'arm',k:'rigid'},
   {n:'lantern',k:'pend',piv:[95,336]}]});
+/* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
+['servant','ghoul','hound','doll','leech'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));

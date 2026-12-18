@@ -1,2 +1,2 @@
-# js/scene-paint-heroes.js · 19 lines
-Rig specs of the runtime-drawn heroes (scene-paint-rig.js): joints measured in each painting's pixels and the
+# js/scene-paint-heroes.js · 21 lines
+Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
