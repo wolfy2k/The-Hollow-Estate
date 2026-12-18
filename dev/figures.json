@@ -225,6 +225,7 @@
    "book": 40
   },
   "draw": [
+   "chest_r",
    "arm_r",
    "shin_f",
    "foot_f",

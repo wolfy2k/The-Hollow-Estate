@@ -6,7 +6,7 @@
    passes (R.stride px per step = WALK_ANIM step x image height), so feet never skate; the near leg leads at phase 0.
    Part kinds (each a separately painted part of the hero's parts sheet): rigid (moves with the hips, or the chest),
    bone (a thigh, shin or foot on its bone), pelvis (a skirt or tabard stretched between the hips and the thighs),
-   cloth (trails back and flutters while walking), arm (swings about the shoulder), pend (hangs from a pivot on the
+   cloth (trails back and flutters while walking), arm (swings about the shoulder; far: 1 about S.arm2's), pend (hangs from a pivot on the
    arm, e.g. a lantern).
    Rigid parts are drawn once into a cache and only moved; the others are drawn from their vectors every frame.
    Classic script (not a module): all js/ files share one global scope
@@ -128,7 +128,8 @@ function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,
  g.translate(S.pad||0,0);
  const B=pkXf(Z.hip,P.hip,P.lean),C=pkXf(Z.hip,[P.hip[0],P.hip[1]+P.chest*(S.chest??.5)],P.lean),a=S.arm;
  const A=a?pkThen(pkXf(a.piv,a.piv,P.swing*a.amp),C):C; // the arm hangs from the chest
- S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,part.chest?C:B,A)); }
+ const b=S.arm2,A2=b?pkThen(pkXf(b.piv,b.piv,-P.swing*b.amp),C):A; // the far arm (parts with far: 1) swings opposite
+ S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,part.chest?C:B,part.far?A2:A)); }
 /** Register a rigged hero: the standing sprite (assets/h-<cls>.webp) and every walk frame (assets/h-<cls>-w<f>.webp),
  *  and set the class's WALK_ANIM to the rig's frames and stride. Without its traced figure nothing changes. */
 function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;

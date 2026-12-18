@@ -39,11 +39,11 @@ pkHero('alchemist',{pad:30,arm:{piv:[86,150],amp:.3},chest:.5,
   {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'}]});
 /* The cantor (dev/parts/cantor-parts.json): the first robed hero. Both halves of the floor-length robe (dark back,
    maroon front) hang in front of the legs and follow the leading thigh at the front and the trailing one at the back
-   (lead), so only the shoes step out under the hem. The bell arm with the far chest and the stole are cut from the
-   painting (rigid with the chest); the chained book hangs from the lowered hand. */
-pkHero('cantor',{pad:30,arm:{piv:[150,200],amp:.3},chest:.5,
+   (lead), so only the shoes step out under the hem. The far chest, the stole and the bell arm are cut from the
+   painting; the bell arm swings a little about its shoulder (arm2), against the lowered arm, which carries the book. */
+pkHero('cantor',{pad:30,arm:{piv:[150,200],amp:.3},arm2:{piv:[268,215],amp:.2},chest:.5,
  R:{x:194,gy:642,hy:320,hx:40,hxWalk:10,thigh:153,shin:137,ank:30,toe:63,heel:26,standX:[-11,-12],lean:.03,reach:.7,sway:2.5},
- parts:[{n:'arm_r',k:'rigid',chest:1},
+ parts:[{n:'chest_r',k:'rigid',chest:1},{n:'arm_r',k:'arm',far:1},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_f',k:'bone',side:'far',b:'foot'},
   {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'shin_n',k:'bone',side:'near',b:'shin'},
   {n:'foot_n',k:'bone',side:'near',b:'foot'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
