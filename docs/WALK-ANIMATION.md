@@ -1,5 +1,8 @@
 # Animace chůze hrdinů
 
+> **Pozor:** knight, warden, hunter a cantor se už kreslí za běhu z vektorů a chodí na rigu (`docs/FIGURES.md`);
+> jejich snímky `h-<třída>-w*.webp` hra nepoužívá. Tento postup platí jen pro ostatní třídy.
+
 Každý hrdina má **jeden zdrojový soubor** `dev/walk/<třída>.webp`, ze kterého vzniká všechno: stojící a bojová postava
 i všech 20 snímků chůze. Do Gemini se nahrává buď celý tenhle soubor, nebo jen jeho smyčka (řady 2–4).
 
