@@ -24,7 +24,7 @@ interface Scene {
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
   heroAnim: Record<string, any>; gait?: {d: number, D: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
-  busy: boolean; skip: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
+  busy: boolean; skip: boolean; noSkip?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; lootSeen?: number; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
   lastAction?: string; narrSeen?: Record<string, Set<string>>;
   // --- exploration walk

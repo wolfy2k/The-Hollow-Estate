@@ -34,7 +34,7 @@ function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
- if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){ s.skip=true;
+ if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){ if(s.noSkip)return; s.skip=true; // a Quiet Track cannot be hurried
   setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
  let unit=null;

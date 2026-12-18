@@ -57,13 +57,13 @@ window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().
    doorOff:s.doorOff,roomPan:roomPan(s),wallScroll:s.wallScroll,
    corridorA:s.corridorA}:null;}};
 function gsleep(ms){ const s=scene(); return new Promise(r=>{
- const t0=performance.now();
- (function chk(){ const eff=ms/s.speed*(s.skip?.12:1);
-   if(performance.now()-t0>=eff)r(); else setTimeout(chk,16); })(); }); }
-function tween(dur,fn){ const s=scene(); return new Promise(r=>{ const t0=performance.now();
- (function step(now){ let p=(now-t0)/(dur/s.speed*(s.skip?.15:1)); if(p>1)p=1;
+ let t=performance.now(),p=0; // progress is integrated, so a hurry tap changes the rate, never jumps the position
+ (function chk(){ const n=performance.now(); p+=(n-t)*s.speed/(s.skip?.12:1)/ms; t=n;
+   if(p>=1)r(); else setTimeout(chk,16); })(); }); }
+function tween(dur,fn){ const s=scene(); return new Promise(r=>{ let t=performance.now(),p=0;
+ (function step(now){ p=Math.min(1,p+(now-t)*s.speed/(s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
-   if(p<1)requestAnimationFrame(step); else r(); })(t0); }); }
+   if(p<1)requestAnimationFrame(step); else r(); })(t); }); }
 function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();
  if((s.frameMs||16)>30)n=Math.ceil(n/2); if(s.particles.length>460)n=Math.min(n,14);
  for(let i=0;i<n;i++){const a=FR(0,6.283),v=FR(spd*.25,spd);

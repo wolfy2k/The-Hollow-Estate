@@ -134,6 +134,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
  s.walking=1; s.facing=1; s.corridorA=0; s.bgDip=0;
+ s.noSkip=isLabelledQuiet(EXP.map.rooms[toId]); s.skip=false; // the long calm road cannot be fast-forwarded
  s.transit={from:fromId,to:toId,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
  await gaitTween(groundDist,e=>{
@@ -148,7 +149,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
   if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
   stepTick(s,last);
  });
- s.walking=0; s.bgDip=0; s.corridorA=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
+ s.noSkip=false; s.walking=0; s.bgDip=0; s.corridorA=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  if(opts.enterRoom)s.extCurve=0;
 }
 /* Start a roadside curio encounter mid-leg. */
@@ -169,6 +170,8 @@ function enterRoadAmbush(leg){
  EXP.foeDepth=EXP.depth||0; // the stretch this leg walks (a leg into a camp still belongs to the stretch before it)
  enterRoomCombat({roadAmbush:true});
 }
+/** A Quiet Track the board announced (not an Uncharted board that happened to hide nothing): that walk cannot be hurried. */
+function isLabelledQuiet(r){ return isQuietTrack(r)&&!r.uncharted; }
 /* Forward-only exterior travel with at most 1 roadside event per leg (a curio, or the stretch's one ambush). */
 async function moveExteriorTo(nextId){
  const s=scene();
@@ -176,7 +179,7 @@ async function moveExteriorTo(nextId){
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return;
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
- hint('Marching up the Ještěd road… tap to hurry');
+ hint(isLabelledQuiet(EXP.map.rooms[nextId])?'A long, quiet road… there is no hurrying it':'Marching up the Ještěd road… tap to hurry');
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
