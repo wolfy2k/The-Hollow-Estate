@@ -160,5 +160,7 @@ interface UIState {
   /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top], optional test box [w, h]. */
   /** Roster dialog: on a phone, true = the hero page shows instead of the list; the hero id asked to be dismissed. */
   rosOpen?: boolean; heroAsk?: string | null;
+  /** Map village: ids of the party just back from the road (walk home once through the gate, then cleared). */
+  vReturn?: string[] | null;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
 }

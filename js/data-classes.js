@@ -113,24 +113,25 @@ const CLASSES={
    {n:'Chain Bind',from:[2,3],to:[1,2],acc:85,crit:3,mult:.4,fx:{stun:55},desc:'Wrapped in chain. Stun chance.'},
    {n:'Gaff Spike',from:[1,2],to:[1,2],acc:90,crit:12,mult:.9,desc:'The butt-spike, for when they come close.'}]}
 };
-/* Hero walk animation (assets/h-<cls>-w0..wN.webp, cut by dev/make_walk_frames.py from 4 x 4 sheets): `start` frames
+/* Hero walk animation (assets/h-<cls>-w0..wN.webp, cut from dev/walk/<cls>.webp, a 4 x 5 grid, by
+   dev/make_walk_frames.py, which also writes these lines; see docs/WALK-ANIMATION.md): `start` frames
    from the standing pose into the first stride, a `loop` of one gait cycle (two steps; loop frame 0 and the frame
    near .5 are footfalls), `stop` frames from a stride back to standing. loop: where each loop frame starts in the
    cycle, in proportion to how much the legs change before the next one (the AI sheets come in near-duplicate pairs:
-   even timing reads as jump-hold-jump); printed by `python dev/make_walk_frames.py --timing`. step: one step as a
-   share of the standing sprite height, measured on the sheet (how fast the legs turn over for the party's pace).
-   steps: steps in one loop (default 2; the cantor's loop happens to hold 3). */
+   even timing reads as jump-hold-jump); rewritten by `python dev/make_walk_frames.py --timing`. step: one step as a
+   share of the standing sprite height, set in HEROES in the script (how fast the legs turn over for the party's pace).
+   steps: steps in one loop (default 2). */
 const WALK_ANIM={
- alchemist:{start:4,stop:4,step:.42,loop:[0,.128,.182,.257,.378,.44,.491,.581,.686,.752,.881,.939]},
- cantor:{start:4,stop:4,step:.38,steps:3,loop:[0,.085,.15,.247,.331,.417,.479,.606,.65,.774,.833,.926]},
- hunter:{start:4,stop:4,step:.43,loop:[0,.198,.259,.431,.488,.655,.707,.863]},
- knight:{start:4,stop:4,step:.40,loop:[0,.094,.171,.272,.354,.466,.532,.621,.676,.783,.875,.971]},
- warden:{start:4,stop:4,step:.44,loop:[0,.121,.265,.383,.515,.627,.764,.868]},
- witch:{start:4,stop:4,step:.40,loop:[0,.157,.247,.377,.48,.619,.726,.841]},
- reaver:{start:4,stop:4,step:.42,loop:[0,.119,.287,.376,.55,.696,.793,.948]},
- hussite:{start:4,stop:4,step:.42,loop:[0,.114,.292,.423,.519,.685,.73,.858]},
- pilgrim:{start:4,stop:4,step:.40,loop:[0,.097,.238,.363,.515,.64,.748,.899]},
- nun:{start:4,stop:4,step:.40,loop:[0,.105,.226,.383,.52,.613,.757,.893]},
- zealot:{start:4,stop:4,step:.41,loop:[0,.134,.248,.381,.5,.666,.728,.854]},
- harpooner:{start:4,stop:4,step:.43,loop:[0,.123,.201,.264,.373,.473,.551,.665,.723,.765,.857,.932]}
+ alchemist:{start:4,stop:4,step:.42,loop:[0,.077,.162,.252,.315,.389,.496,.572,.673,.763,.836,.935]},
+ cantor:{start:4,stop:4,step:.38,loop:[0,.078,.161,.24,.313,.394,.504,.588,.681,.759,.822,.891]},
+ hunter:{start:4,stop:4,step:.43,loop:[0,.079,.149,.245,.303,.393,.486,.571,.632,.739,.815,.917]},
+ knight:{start:4,stop:4,step:.40,loop:[0,.069,.154,.238,.325,.409,.506,.566,.672,.781,.845,.902]},
+ warden:{start:4,stop:4,step:.44,loop:[0,.069,.155,.244,.316,.397,.499,.569,.65,.746,.821,.906]},
+ witch:{start:4,stop:4,step:.40,loop:[0,.088,.175,.255,.347,.426,.485,.559,.651,.748,.84,.942]},
+ reaver:{start:4,stop:4,step:.42,loop:[0,.083,.17,.273,.336,.406,.517,.596,.673,.764,.83,.933]},
+ hussite:{start:4,stop:4,step:.42,loop:[0,.076,.165,.253,.318,.409,.518,.592,.675,.76,.82,.891]},
+ pilgrim:{start:4,stop:4,step:.40,loop:[0,.064,.143,.243,.312,.396,.507,.575,.661,.746,.811,.888]},
+ nun:{start:4,stop:4,step:.40,loop:[0,.079,.162,.237,.298,.385,.488,.552,.647,.748,.807,.873]},
+ zealot:{start:4,stop:4,step:.41,loop:[0,.088,.156,.249,.306,.386,.501,.569,.646,.738,.801,.916]},
+ harpooner:{start:4,stop:4,step:.43,loop:[0,.063,.153,.245,.3,.366,.481,.555,.641,.732,.806,.894]}
 };

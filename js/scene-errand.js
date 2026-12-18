@@ -55,9 +55,12 @@ function errandMainPart(pose){ const vis=p=>Math.min(p.x,VW-p.x);
 /** How far the approach step has gone, 0..1, from the live offsets: the signpost / doors fade with it. Derived from
  *  the offsets themselves (not a stored flag), so it can never be left stale, and from the same tuning the step uses. */
 function approachRecede(s){ const T=TUNE.errand;
+ if(s.errand)return 1; // a hero is out at the object: the signpost / doors step back (and take no taps, see doorsLive)
  const full=Math.abs(T.camDelta[PORTRAIT?'port':'land']*PARALLAX.far)*T.recede;
  const a=full>0?clamp(-s.doorOff/full,0,1):0,b=!PORTRAIT&&s.partyOff>0?clamp(s.partyOff/T.recedeStep,0,1):0;
  return Math.max(a,b); }
+/** May the doors / signpost boards take taps? Not while a hero is out at an object: leaving would strand him there. */
+function doorsLive(s){ return !s.errand; }
 /** Self-heal, once per frame while exploring: an errand that cannot belong to anything is dropped (the hero is simply
  *  back in his slot). Never expected; it only guarantees a stuck state ends instead of lasting. */
 function errandHeal(s,dt){ const e=s.errand; if(!e)return;

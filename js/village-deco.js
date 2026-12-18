@@ -8,6 +8,8 @@
 'use strict';
 const V_U0=VSIDE+.3; // road coordinate where the gate strip ends
 const V_CAMPGAP=VSTYLE.campGap; // cells between two camps
+/** The campfire beside the Road Gate [u, v]: on the snow by the road (north of it; west in portrait), short of Camp 1. */
+const V_FIRE=[V_U0+1.2,VMID-1.15];
 const vCampU=k=>V_U0+VSTYLE.campStart+V_CAMPGAP*(k-1);
 /** Gentle mountain-road meander past the gate (0 at the gate threshold so it meets the arch flush). */
 const vRoadWave=u=>u<=V_U0+.1?0:Math.min(1,(u-V_U0-.1)/1.8)*(Math.sin((u-V_U0)*.58)*.22+Math.sin((u-V_U0)*1.29)*.07);
@@ -48,15 +50,16 @@ function vLaneTo(starts,net,free,occ){
  return null; }
 /** Trampled lanes as one tree rooted at the gate: houses nearest the gate first, each lane leaves from the front door (sides or
  *  back only when blocked) and runs to the nearest point of the lanes already laid, so far houses branch off shared trunks.
- *  net: cell -> next cell towards the gate. chains: per house, every point from the door step to the gate (walker routes).
+ *  net: cell -> next cell towards the gate. chains: per house, every point from the door step to the gate (walker routes);
+ *  owners[i]: the house id of chains[i] (a hero coming home heads for the house it waits by).
  *  branches: per house, only its own new stretch (+1 cell into the trunk) for drawing; root = it reaches the gate itself. */
 function villagePaths(houses,portrait){
  const occ=new Set(),free=(x,y)=>x>=0&&y>=0&&x<VGRID&&y<VGRID&&!occ.has(x+','+y);
  for(const id in houses){ const [sw,sh]=vSize(id);
   for(let dy=0;dy<sh;dy++)for(let dx=0;dx<sw;dx++)occ.add((houses[id][0]+dx)+','+(houses[id][1]+dy)); }
  const src=vPathSrc(free,portrait),net=new Map(src.map(p=>[p+'',null])),cells=new Set(net.keys());
- const doors=[],chains=[],branches=[],aprons=[];
- if(!src.length)return {occ,cells,doors,src,chains,branches,aprons};
+ const doors=[],chains=[],owners=[],branches=[],aprons=[];
+ if(!src.length)return {occ,cells,doors,src,chains,owners,branches,aprons};
  const g=src[0],gd=id=>Math.hypot(houses[id][0]+vSize(id)[0]/2-g[0],houses[id][1]+vSize(id)[1]/2-g[1]);
  for(const id of Object.keys(houses).sort((a,b)=>gd(a)-gd(b)||(a<b?-1:1))){ const [x,y]=houses[id],fx=VDOOR_X[id]??.5,[sw]=vSize(id);
   const starts=(sw===1?[[x,y+1,0],[x-1,y,2.5],[x+1,y,2.5],[x,y-1,6]]
@@ -71,9 +74,9 @@ function villagePaths(houses,portrait){
   if(!back&&!side)aprons.push([VMARGIN+x+2*fx,VMARGIN+y+1.78]);
   const j=path[path.length-1],up=net.get(j);
   branches.push({keys:[step,...path,...(up?[up]:[])],root:!up});
-  const ch=[step,...path]; for(let k=up;k;k=net.get(k))ch.push(k); chains.push(ch); }
+  const ch=[step,...path]; for(let k=up;k;k=net.get(k))ch.push(k); chains.push(ch); owners.push(id); }
  doors.forEach(k=>cells.add(k));
- return {occ,cells,doors,src,chains,branches,aprons}; }
+ return {occ,cells,doors,src,chains,owners,branches,aprons}; }
 /** Decoration items {t,x,y,...} in cell units (grid-local), by richness; fixed for a given layout. */
 function villageDecor(houses,portrait,rich,seed){
  const P=villagePaths(houses,portrait),rnd=villageRng(villageHash(seed)),out=[],used=new Set(),lamps=[],cand=[];
@@ -110,6 +113,7 @@ function vClear(geo,x,y){ const [u,v]=vUV(geo,x,y),rw=VMID+vRoadWave(u);
  const blob=(sx,sy,r)=>{ const ang=Math.atan2(y-sy,x-sx),rad=r+Math.sin(ang*5+sx)*.22+Math.cos(ang*3-sy)*.18;
   c=Math.max(c,1-Math.max(0,Math.hypot(x-sx,y-sy)-rad)/.95); };
  const gp=vPt(geo,VE+.5,VMID); blob(gp[0],gp[1],2.05);
+ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); blob(fp[0],fp[1],1.35);
  const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
  for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu)); blob(p[0],p[1],VSTYLE.campClearR); }
  for(const p of vLocSpots(geo.portrait))blob(p[0],p[1],VSTYLE.locClearR);
@@ -226,7 +230,8 @@ function vRoadSideItems(geo){
   else out.push({t:'tree',x,y,s:.42+b*.22,k:a<.28?6+((k*3)|0):(k*6)|0,sortY:y}); }
  return out; }
 /** Is a point inside a camp or location clearing (static, independent of progress and discovery)? */
-function vNearSpot(geo,x,y,u){ const kc=Math.round((u-(V_U0+2.9))/V_CAMPGAP)+1;
+function vNearSpot(geo,x,y,u){ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); if(Math.hypot(x-fp[0],y-fp[1])<1.3)return true;
+ const kc=Math.round((u-(V_U0+2.9))/V_CAMPGAP)+1;
  for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu));
   if(Math.hypot(x-p[0],y-p[1])<1.5)return true; }
  return vLocSpots(geo.portrait).some(p=>Math.hypot(x-p[0],y-p[1])<2.5); }

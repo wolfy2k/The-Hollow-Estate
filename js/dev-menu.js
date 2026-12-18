@@ -7,7 +7,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 const DEVM_KEY='hollow-dev-menu';
-const DEVM={open:false,on:false,scr:'',tick:0};
+const DEVM={open:false,on:false,scr:'',tick:0,slot:0};
 (function devMenuBoot(){
  const q=new URLSearchParams(location.search),v=q.get('devmenu');
  try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
@@ -103,6 +103,25 @@ function devFightHere(){ const s=scene();
  const room=EXP.map.rooms[EXP.room]; room.type='battle'; room.cleared=false;
  room.fled=enemyComposition(room).map(key=>({key,hp:9999}));
  devMenuClose(); enterRoomCombat(); }
+/* ---------- party lineup (road + manor): pick any 4 of the 12 classes ---------- */
+function devSlot(i){ DEVM.slot=Number(i)||0; devMenuRender(); }
+/** Put class `cls` into the picked rank. Already in the party: the two ranks swap. Otherwise the hero in that rank
+    is replaced (in the roster too) by a fresh hero of that class at the same level, XP and stress. */
+function devSetClass(cls){ const s=scene();
+ if(s.busy||EXP.combat||EXP.roadLeg||EXP.over){ toast('DEV · wait until the party stands still'); return; }
+ const hs=partyHeroes(),i=Math.min(DEVM.slot,hs.length-1),old=hs[i]; if(!old||!CLASSES[cls])return;
+ const j=hs.findIndex(h=>h.cls===cls);
+ if(j===i)return;
+ if(j>=0){ [EXP.party[i],EXP.party[j]]=[EXP.party[j],EXP.party[i]]; devDone(`ranks ${i+1} and ${j+1} swapped`); return; }
+ const nh=newHero(cls,old.level); nh.xp=old.xp; nh.stress=old.stress; nh.hp=maxHp(nh);
+ const k=G.roster.findIndex(h=>h.id===old.id); if(k>=0)G.roster[k]=nh; else G.roster.push(nh);
+ EXP.party[i]=nh.id; devDone(`rank ${i+1}: ${CLASSES[cls].name}`); }
+function devLineupHTML(){ const hs=partyHeroes(),slot=Math.min(DEVM.slot,hs.length-1),inParty=new Set(hs.map(h=>h.cls));
+ const ranks=hs.map((h,i)=>uiBtn({label:`${i+1} · ${CLASSES[h.cls].name}`,act:'devSlot',a1:i,size:'bar',pressed:i===slot}));
+ const classes=Object.keys(CLASSES).map(c=>uiBtn({label:CLASSES[c].name,act:'devSetClass',a1:c,size:'bar',
+  pressed:inParty.has(c)}));
+ return `<section class="dev-sec"><h3>Lineup · pick a rank, then a class</h3><div class="dev-row">${ranks.join('')}</div>
+  <div class="dev-row dev-classes">${classes.join('')}</div></section>`; }
 /* ---------- combat ---------- */
 function devCombatReady(){ const C=EXP.combat;
  if(!C||C.ending){ toast('DEV · no fight to change'); return null; }
@@ -169,12 +188,13 @@ function devMenuHTML(scr){
  const general=[];
  if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
  if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
- const page=devSections(scr);
+ const page=devSections(scr),lineup=(scr==='road'||scr==='manor')&&EXP&&EXP.party.length>0;
  const x=uiBtn({label:'✕',act:'devToggle',size:'bar',aria:'Close dev menu'});
  return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||scr}</b>${x}</div>
   ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${
    EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
-  ${page.length?page.map(([t,it])=>sec(t,it)).join(''):'<p class="dev-info">Nothing to cheat on this screen.</p>'}
+  ${page.length?page.map(([t,it],i)=>sec(t,it)+(i===0&&lineup?devLineupHTML():'')).join('')
+   :'<p class="dev-info">Nothing to cheat on this screen.</p>'}
   ${sec('General',general)}`; }
 function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return;
  DEVM.scr=devScreen(); p.innerHTML=devMenuHTML(DEVM.scr); }
@@ -206,4 +226,4 @@ function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)retur
 DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400); // check-ok (real-time UI poll)
 devMenuMount();
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({devDo, devToggle});
+registerFns({devDo, devToggle, devSlot, devSetClass});

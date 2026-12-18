@@ -29,6 +29,7 @@ function villageGeo(){
   geo.glows.push([x,y+.8,disc?2.35:1.5,disc?'255,186,102':'255,196,120',disc?.22:.11]); });
  const g=vPt(geo,geo.portrait?VE+.85:VE+.55,VMID),gg=VSTYLE.gateGlow;
  geo.glows.push([g[0],g[1],+gg[2],String(gg[0]),+gg[1]]);
+ const f=vPt(geo,V_FIRE[0],V_FIRE[1]); geo.glows.push([f[0],f[1]+.05,1.55,'255,160,70',.34]); // the gate campfire
  return geo; }
 /** Chimney spots (% across the house) that breathe a little smoke. */
 const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:50,shop:40};
@@ -97,7 +98,7 @@ function renderVillage(){
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
   <div class="vboard-panel panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
-  villageLampGlows(cs)+villageMistHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
+  villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
  const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait?m.scrollTop:0];
   const end=geo.portrait?m.scrollTop+m.clientHeight>=m.scrollHeight-8:m.scrollLeft+m.clientWidth>=m.scrollWidth-8;

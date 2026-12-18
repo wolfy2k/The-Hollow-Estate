@@ -50,17 +50,21 @@ function villageLaneRoute(P){
   if(villageArc(pts).pop()>=2.8)return pts; }
  return null; }
 
-/** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing. */
-function villageWalkFrames(geo,pts,speed,fade){
+/** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing.
+ *  `fin`: how many cells the fade-in takes (a long one = emerging out of the night haze rather than popping in). */
+function villageWalkFrames(geo,pts,speed,fade,fin=.36){
  const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[];
- let seg=1,face=1,lastX=pts[0][0];
+ // start facing the way the route first really heads sideways; every turn after that is an instant mirror (two keyframes
+ // at the same offset), never a scaleX tween through 0 that would turn the figure over like a sheet of paper
+ const p1=pts.find(p=>Math.abs(p[0]-pts[0][0])>.05),face0=p1&&p1[0]<pts[0][0]?-1:1;
+ let seg=1,face=face0,lastX=pts[0][0];
  for(let i=0;i<=n;i++){ const d=L*i/n; while(seg<arc.length-1&&arc[seg]<d)seg++;
   const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]];
-  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d,fade&&fade[1]?1e9:L-d)/.36,0,1);
+  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d/fin,fade&&fade[1]?1e9:(L-d)/.36),0,1);
   frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2),
    zIndex:String(10+Math.max(0,Math.floor(y-VMARGIN-1.45)))});
   if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
- return {frames,dur:L/speed*1000,flips,face0:pts[1][0]>=pts[0][0]?1:-1}; }
+ return {frames,dur:L/speed*1000,flips,face0}; }
 
 /** Weighted pick of a walker kind (cosmetic RNG). */
 function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
@@ -68,7 +72,7 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp,o.fade),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
+ const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
  const v=FRI(0,5),art=h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v);
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
@@ -101,9 +105,10 @@ let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 /** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to VWALK_MAX). */
 function villageWalkers(geo){
  clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
- const ch=_vTer&&_vTer.paths&&_vTer.paths.chains;
- if(!ch||!ch.length){ villageGateHeroes(geo,gen); return; }
- const left=villageDepart(geo,gen,ch); // villagers wait until the heroes have gone, then a few seconds more
+ const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
+ if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
+ // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
+ const left=villageFireThenDepart(geo,gen,P,back);
  if(reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild)return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
   _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
@@ -113,44 +118,100 @@ function villageWalkers(geo){
  else begin(true); }
 
 
-/* --- Empty village: the heroes arrive out of the forest, walk to the Road Gate and lean there until a house is raised --- */
-/** Hero ids already standing at the gate (kept between renders so they do not arrive again). */
-const _vAtGate=new Set();
+/* --- The gate campfire: on a new campaign the heroes step out of the forest to it, back from an expedition they come up the
+   road to it. With no house yet they stay by the fire; once houses stand they warm up a while, then go through the gate. --- */
+/** Hero ids at the fire, or already on their way there (kept between renders so they do not arrive again). */
+const _vAtFire=new Set();
 let _vAfterLeft=null;
-/** Where hero i leans at the gate (village side, world cells) and from which forest spot it comes. */
-function villageGatePost(geo,i){ const u=VE-.5-(i%2)*.22,v=VMID+((i%4)-1.5)*.64;
- return {to:vPt(geo,u,v),from:vPt(geo,VE-6.4-i*.45-(i%2)*.3,VMARGIN+.5+(i%2)*.4),mid:vPt(geo,u-2.4-i*.3,VMID-1.6+i*.35)}; }
-function villageGateEl(w,geo,h,i,pos,face,opacity){
- const gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'',cs=geo.cs;
- w.insertAdjacentHTML('beforeend',`<i class="vwk vhero${opacity?' vidle':''}" data-act="villageHero" data-a1="${h.id}"`
-  +` title="${esc(h.name)}, ${CLASSES[h.cls].name}" style="--wk:1.03;--bob:.67s;opacity:${opacity};`
-  +`transform:translate(${(pos[0]*cs).toFixed(1)}px,${(pos[1]*cs).toFixed(1)}px);z-index:${12+Math.floor(pos[1]-VMARGIN)};`
-  +`animation-delay:-${(i*1.3).toFixed(1)}s">`
-  +`${glow}<i class="vwk-flip" style="transform:scaleX(${face})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`);
- return w.lastElementChild; }
-/** Place the heroes: those who already arrived lean at once, the others walk in together as a group out of the forest. */
-function villageGateHeroes(geo,gen){
- const w=$('#vworld'); if(!w)return; const still=reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild;
- const face=1;
- G.roster.slice(0,4).forEach((h,i)=>{ const P=villageGatePost(geo,i);
-  if(still||_vAtGate.has(h.id)){ _vAtGate.add(h.id); villageGateEl(w,geo,h,i,P.to,face,1); return; }
-  const pts=[P.from,P.mid,P.to],sp=.5,d0=700+i*480+FR(0,120);
-  _vHeroOut.add(h.id);
-  villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp,fade:[0,1],stay:1,done:e=>{ if(gen!==_vWalkGen)return;
-   _vAtGate.add(h.id); _vHeroOut.delete(h.id); e.classList.add('vidle'); e.style.animationDelay=`-${(i*1.3).toFixed(1)}s`; }},d0,gen); }); }
-/** First house raised: the heroes wait at the gate, then set off one after another for random houses and vanish at the door. */
-function villageDepart(geo,gen,ch){
- if(!_vAtGate.size||UI.vBuild)return 0; // while building they stay (hidden) and set off when build mode ends
- const w=$('#vworld'),still=reducedMotion()||document.body.classList.contains('reduce-motion');
+/** The fire's picture: stone ring, crossed logs, two flickering flames, embers, a warm pool of light and a thread of smoke. */
+function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]);
+ return `<i class="vgfire" aria-hidden="true" style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px;`
+  +`z-index:${11+Math.floor(y-VMARGIN)}"><i class="vgfire-glow"></i><svg viewBox="0 0 40 30">`
+  +'<ellipse cx="20" cy="24.5" rx="13" ry="4.2" fill="rgba(8,12,20,.42)"/>'
+  +'<path d="M9 22.5l22 3.4M10.5 26.4l20-4.6" stroke="#2a1a10" stroke-width="3.4" stroke-linecap="round"/>'
+  +'<path d="M9 22.5l22 3.4M10.5 26.4l20-4.6" stroke="#6b4426" stroke-width="2" stroke-linecap="round"/>'
+  +'<g class="vgf-fl"><path d="M20 25C13 24 13.5 17 17 13.5C17 17 19 17.5 19.4 15C19 11 21 7.5 23.6 5.5C22.4 10 27.6 13 27 19'
+  +'C26.6 23 24 25 20 25Z" fill="#ff8a2a"/></g><g class="vgf-fl vgf-fl2"><path d="M20.2 24.6C16.6 24 16.8 19.6 18.8 17.4'
+  +'C19 19.4 20.4 19.6 20.8 18C20.6 15.4 22 13.4 23.2 12.6C22.8 15.4 25 17.6 24.4 20.6C24 23.2 22.4 24.6 20.2 24.6Z"'
+  +' fill="#ffd36a"/></g><circle class="vgf-em" cx="15" cy="12" r=".7" fill="#ffb347"/>'
+  +'<circle class="vgf-em vgf-em2" cx="24" cy="9" r=".6" fill="#ffc861"/>'
+  +[[7.6,24],[10.6,27.6],[15.8,28.8],[22,29],[27.6,28],[31.6,25.2],[30.4,21.2],[9.4,20.6]]
+   .map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="${2.3-(i%3)*.3}" ry="1.6" fill="${i%2?'#6f7886':'#8a93a1'}"`
+    +' stroke="#0b1019" stroke-width=".7"/>').join('')
+  +'</svg><i class="vsmoke vgf-smoke"></i></i>'; }
+/** Where hero i stands at the fire (world cells; the two at the sides, two nearer the viewer), which way it faces,
+ *  and the forest spots it steps out of on the first visit. */
+function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47]][i%4];
+ const s=vPt(geo,V_FIRE[0]+(i-1.5)*.45,V_FIRE[1]-2.7-(i%2)*.35),m=vPt(geo,V_FIRE[0]+(i-1.5)*.3,V_FIRE[1]-1.15);
+ return {to:[fx+o[0],fy+o[1]],face:o[0]<0?1:-1,from:s,mid:[(m[0]+fx+o[0])/2,(m[1]+fy+o[1])/2]}; }
+function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHeroLight(h.cls),cs=geo.cs;
+ w.insertAdjacentHTML('beforeend',`<i class="vwk vhero vidle vfire-hero" data-act="villageHero" data-a1="${h.id}"`
+  +` title="${esc(h.name)}, ${CLASSES[h.cls].name}" style="--wk:1.03;--bob:.67s;opacity:1;`
+  +`transform:translate(${(S.to[0]*cs).toFixed(1)}px,${(S.to[1]*cs).toFixed(1)}px);z-index:${12+Math.floor(S.to[1]-VMARGIN)};`
+  +`animation-delay:-${(i*1.3).toFixed(1)}s">${gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:''}`
+  +`<i class="vwk-flip" style="transform:scaleX(${S.face})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`);
+ return /** @type {HTMLElement} */(w.lastElementChild); }
+/** Where a returning hero starts on the road: a figure's width past the visible end of the map (right edge on desktop,
+ *  bottom in portrait), so it walks into view. Kept between a few steps past the fire and 10 cells out (a wide screen
+ *  or a map scrolled far along the road is no endless walk); `hid` = the start is out of sight. */
+function villageRoadEdge(geo){ const m=$('#vmap'); if(!m)return {u:V_U0+3,hid:false};
+ const px=geo.portrait?m.scrollTop+m.clientHeight:m.scrollLeft+m.clientWidth,e=(px+geo.crop)/geo.cs+.9;
+ const u=clamp(e,V_FIRE[0]+1.6,Math.min(V_U0+10,vCampU(geo.K)+.8)); return {u,hid:u>=e-.01}; } // never past the road's misty end
+/** Route from the road to hero i's place at the fire. `fin`: walking in from out of sight needs no fade; a start in view
+ *  fades in slowly, as if out of the night haze (no popping into being). */
+function villageRoadIn(geo,i){ const E=villageRoadEdge(geo),off=((i%4)-1.5)*.2+FR(-.06,.06),u0=E.u+FR(0,.35),S=villageFireSeat(geo,i);
+ const u1=V_FIRE[0]+.75+(i%2)*.2;
+ return {fin:E.hid?.05:1.6,pts:[vPt(geo,u0,VMID+vRoadWave(u0)+off),vPt(geo,u1,VMID+vRoadWave(u1)+off*.5),S.to]}; }
+/** Who is at the fire: the party just back, else whoever already sits there, else the first four heroes. */
+function villageFireGroup(back){ const by=id=>G.roster.find(h=>h.id===id);
+ const g=(back.length?back:[..._vAtFire]).map(by).filter(h=>!!h);
+ return /** @type {Hero[]} */(g.length?g:G.roster).slice(0,4); }
+/** Gather the heroes at the fire: those already there stand at once; the others walk in as a group, out of the forest on the
+ *  first visit of a campaign or up the road when back from an expedition (a re-render mid-walk puts them at the fire).
+ *  Returns ms until the last one has arrived. */
+function villageFireHeroes(geo,gen,back){
+ const w=$('#vworld'); if(!w)return 0; const still=villageStill()||UI.vBuild,home=back.length>0;
+ if(home)_vAtFire.clear();
+ const group=villageFireGroup(back),walk=home||!G.stats.expeditions; let last=0;
+ group.forEach((h,i)=>{ const S=villageFireSeat(geo,i);
+  if(still||_vAtFire.has(h.id)||!walk){ _vAtFire.add(h.id); villageFireEl(w,geo,h,i); return; }
+  const R=home?villageRoadIn(geo,i):{pts:[S.from,S.mid,S.to],fin:.36};
+  const sp=home?.6:.5,d0=home?200+i*900+FR(0,150):700+i*480+FR(0,120);
+  _vAtFire.add(h.id); _vHeroOut.add(h.id);
+  last=Math.max(last,d0+villageWalkOne(w,geo,R.pts,{hero:h,sz:1.03,sp,fade:[0,1],fin:R.fin,stay:1,done:e=>{
+   if(gen!==_vWalkGen)return; _vHeroOut.delete(h.id); e.classList.add('vidle','vfire-hero');
+   e.style.animationDelay=`-${(i*1.3).toFixed(1)}s`;
+   /** @type {HTMLElement} */(e.querySelector('.vwk-flip')).style.transform=`scaleX(${S.face})`; // face the fire
+  }},d0,gen)); });
+ return last; }
+/** Houses standing: the party back from the road warms up by the fire for a while, then sets off (heroes still at the fire
+ *  after a re-render set off at once). Returns how many will leave (the villagers wait until they have gone). */
+function villageFireThenDepart(geo,gen,P,back){
+ if(UI.vBuild)return 0;
+ if(!back.length)return villageDepart(geo,gen,P);
+ if(villageStill()){ _vAtFire.clear(); return 0; }
+ villageHideWaiting(back); const t=villageFireHeroes(geo,gen,back)+FR(6000,9000);
+ setTimeout(()=>{ if(gen===_vWalkGen&&!villageDepart(geo,gen,P)&&_vAfterLeft)_vAfterLeft(); },t); // check-ok: real-time ambience
+ return back.length; }
+/** Resting / afflicted heroes about to walk to their house: their waiting figure there shows once they arrive. */
+function villageHideWaiting(ids){ ids.forEach(id=>{ const e=/** @type {HTMLElement|null} */($(`.vidle:not(.vfire-hero)[data-a1="${id}"]`));
+ if(e)e.style.opacity='0'; }); }
+/** Houses standing: the heroes at the fire set off one after another through the gate, each to its own house if it waits
+ *  by one (resting, afflicted), else to a random door, and vanish there. */
+function villageDepart(geo,gen,P){
+ if(!_vAtFire.size||UI.vBuild)return 0; // while building they stay (hidden) and set off when build mode ends
+ const w=$('#vworld'),ch=P.chains; if(!w)return 0;
+ if(villageStill()){ _vAtFire.clear(); return 0; }
  const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };
- if(!w)return 0;
- let n=0;
- [..._vAtGate].forEach((id,i)=>{ const h=G.roster.find(x=>x.id===id); if(!h){ _vAtGate.delete(id); return; }
-  const P=villageGatePost(geo,i),el=still?null:villageGateEl(w,geo,h,i,P.to,1,1);
-  if(still){ _vAtGate.delete(id); return; }
-  const go=()=>{ if(gen!==_vWalkGen)return; el.remove(); _vAtGate.delete(id);
-   const pts=vSmoothLine([P.to,...[...ch[FRI(0,ch.length-1)]].reverse().map(pt)]);
-   _vHeroOut.add(id); villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp:.48,fade:[1,0],
-    done:()=>{ if(--n===0&&gen===_vWalkGen&&_vAfterLeft)_vAfterLeft(); }},0,gen); };
-  n++; setTimeout(go,i?FR(1100,1700)*i:600); });
- return n; } // check-ok: real-time ambience, not game flow
+ const at=villageWaiting(villageHouses()),own=id=>Object.keys(at).find(k=>at[k].some(h=>h.id===id));
+ const ids=[..._vAtFire]; villageHideWaiting(ids); let n=0;
+ ids.forEach((id,i)=>{ const h=G.roster.find(x=>x.id===id); if(!h){ _vAtFire.delete(id); return; }
+  const S=villageFireSeat(geo,i),el=$(`.vfire-hero[data-a1="${id}"]`)||villageFireEl(w,geo,h,i);
+  const j=P.owners?P.owners.indexOf(own(id)):-1,c=ch[j>=0?j:FRI(0,ch.length-1)];
+  const go=()=>{ if(gen!==_vWalkGen)return; el.remove(); _vAtFire.delete(id);
+   const pts=vSmoothLine([S.to,vPt(geo,V_FIRE[0]-.3,VMID),vPt(geo,V_U0+.2,VMID),vPt(geo,VE-.1,VMID),...[...c].reverse().map(pt)]);
+   _vHeroOut.add(id); villageWalkOne(w,geo,pts,{hero:h,sz:1.03,sp:.5,fade:[1,0],done:()=>{
+    const e=/** @type {HTMLElement|null} */($(`.vidle:not(.vfire-hero)[data-a1="${id}"]`)); if(e)e.style.opacity='1';
+    if(--n===0&&gen===_vWalkGen&&_vAfterLeft)_vAfterLeft(); }},0,gen); };
+  n++; setTimeout(go,i?FR(1100,1700)*i:600); }); // check-ok: real-time ambience, not game flow
+ return n; }

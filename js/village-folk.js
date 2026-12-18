@@ -25,6 +25,10 @@ function villageWaitingHTML(houses,cs){ const at=villageWaiting(houses),offs=[-.
    +`${(y*cs).toFixed(1)}px);z-index:${12+hy};animation-delay:-${(j*1.3).toFixed(1)}s">`
    +`${glow}<i class="vwk-flip" style="transform:scaleX(${off<0?1:-1})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`); });
  return out.join(''); }
+/** No walking figures: reduced motion from the OS or the game's own setting. */
+function villageStill(){ return reducedMotion()||document.body.classList.contains('reduce-motion'); }
+/** The party just back from the road (hero ids still on the roster), handed over once. */
+function villageTakeReturn(){ const ids=(UI.vReturn||[]).filter(id=>G.roster.some(h=>h.id===id)); UI.vReturn=null; return ids; }
 /** Tap on a hero figure: their page (not after a drag of the map, which also ends in a click). */
 function villageHero(id){ if(_vSwallow||UI.vBuild)return; heroDetail(id); }
 

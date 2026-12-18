@@ -35,7 +35,7 @@ function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  const tip=18,isMs=r.type==='milestone'||r.type==='location',isLoc=r.type==='location',hard=r.type==='battle'&&(r.threat||2)>=3;
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
- if(interactive)s.doors.push({id:r.id,x:x0-4,y:y0-3,w:bw+8,h:bh+6});
+ if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-3,w:bw+8,h:bh+6});
  sceneLight(x0+bw/2,by,bw*.78,bh*1.6,ctx.globalAlpha);
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);

@@ -333,6 +333,21 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
  border-radius:50%;pointer-events:none;mix-blend-mode:screen;
  background:radial-gradient(circle,rgba(255,190,92,.48),rgba(255,124,42,.18) 52%,transparent 76%);animation:vfire 2.4s ease-in-out infinite}
 @keyframes vfire{0%,100%{opacity:.78;transform:translate(-50%,-50%) scale(.96)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}72%{opacity:.68;transform:translate(-50%,-50%) scale(.93)}}
+/* the campfire beside the Road Gate (js/village-life.js villageFireHTML): anchored at its ground centre */
+.vgfire{position:absolute;width:0;height:0;pointer-events:none}
+.vgfire svg{position:absolute;left:0;top:0;width:calc(var(--cs)*.62);height:calc(var(--cs)*.465);transform:translate(-50%,-82%);overflow:visible;
+ filter:drop-shadow(0 0 calc(var(--cs)*.05) rgba(255,150,60,.55))}
+.vgfire-glow{position:absolute;left:0;top:calc(var(--cs)*-.12);width:calc(var(--cs)*1.5);height:calc(var(--cs)*.95);transform:translate(-50%,-50%);
+ border-radius:50%;mix-blend-mode:screen;
+ background:radial-gradient(circle,rgba(255,186,90,.55),rgba(255,120,40,.2) 50%,transparent 74%);animation:vfire 2.3s ease-in-out infinite}
+.vgf-fl{transform-box:fill-box;transform-origin:50% 100%;animation:vgflick .82s ease-in-out infinite alternate}
+.vgf-fl2{animation-duration:.61s;animation-delay:-.27s}
+@keyframes vgflick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.9,1.13) skewX(-4deg)}100%{transform:scale(1.07,.9) skewX(3deg)}}
+.vgf-em{animation:vgember 2.6s ease-out infinite}
+.vgf-em2{animation-delay:-1.3s;animation-duration:3.1s}
+@keyframes vgember{0%{transform:translate(0,6px);opacity:0}25%{opacity:1}100%{transform:translate(2px,-7px);opacity:0}}
+.vgfire .vsmoke.vgf-smoke{left:0;top:calc(var(--cs)*-.62);z-index:0}
+body.reduce-motion .vgfire *{animation:none}
 .vfade{position:absolute;pointer-events:none;z-index:4;transition:opacity .3s;background:linear-gradient(90deg,transparent,rgba(6,10,17,.82));right:0;top:0;bottom:0;width:84px}
 .village.vport .vfade{left:0;right:0;top:auto;bottom:0;width:auto;height:84px;background:linear-gradient(180deg,transparent,rgba(6,10,17,.82))}
 .village.vend .vfade{opacity:0}

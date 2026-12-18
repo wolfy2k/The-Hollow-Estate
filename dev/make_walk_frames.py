@@ -1,32 +1,84 @@
-"""Cut the walk sheets dev/walk/<class>-sheet.webp (transparent grids, read left to right, top to bottom) into
-assets/h-<class>-w0..wN.webp and print the WALK_ANIM entries for js/data-classes.js.
-usage: python dev/make_walk_frames.py [class ...]   (no class: every sheet; --timing: only re-print the WALK_ANIM entries)
-A class without a standing sprite assets/h-<class>.webp gets one made from the sheet's first frame (the standing pose).
-Optional dev/walk/<class>-loop.webp (4 x 3 = 12 frames, one seamless walk loop drawn like the sheet) replaces the
-sheet's 8-frame loop; the sheet's start and stop frames stay (frames: start, the 12 loop frames, stop).
-Two sheet layouts (SHEETS below):
-  4 x 4 = walk start (4 frames, from the standing pose into the first stride), walk loop (8 frames = one gait cycle of
-          two steps, footfalls at loop frames 0 and 4), walk stop (4 frames, from a stride back to standing);
-  4 x 3 = an older 12-frame loop only (no start/stop; the game cross-fades standing <-> walking instead).
-Every frame of a hero shares one canvas with the standing sprite assets/h-<class>.webp: the same height and scale,
-feet on the bottom edge, and the torso at the same x offset from the centre as on the standing sprite (drawSprite
-centres and bottom-aligns images). Scale: the first start frame (the standing pose) matches the standing sprite's ink
-height; a loop-only sheet matches its median frame. Frames are bottom-aligned one by one (the planted foot is on the
-ground line) and torso-aligned horizontally. Colours are matched to the standing sprite."""
+"""Cut each hero's walk source dev/walk/<class>.webp into assets/h-<class>-w0..w19.webp and assets/h-<class>.webp,
+and write the class's WALK_ANIM line in js/data-classes.js (see docs/WALK-ANIMATION.md).
+usage: python dev/make_walk_frames.py [class ...]   (no class: every hero; --timing: only re-time the frames already cut)
+The source is one transparent grid, 4 columns x 5 rows, read left to right, top to bottom:
+  row 1     walk start (4 frames): frame 1 is the standing pose, frames 2-4 step off into the stride;
+  rows 2-4  walk loop (12 frames, one seamless gait cycle);
+  row 5     walk stop (4 frames): from a stride back to the standing pose.
+Frame 1 also becomes the standing / combat sprite assets/h-<class>.webp (STAND_H px of figure), so standing and walking
+are one drawing. Every frame shares that sprite's canvas (drawSprite centres and bottom-aligns images, and sizes them by
+image height): the same scale, feet on the bottom edge, torso at the same x offset from the centre. A frame drawn taller
+than the standing pose gets empty rows on top of every image instead of losing its head."""
 import os
+import re
 import sys
 
 import numpy as np
 import scipy.ndimage as nd
 from PIL import Image, ImageFilter
 
-# class: (cols, rows, start frames, stop frames, step = one step as a share of the standing sprite height, measured)
-SHEETS = {'alchemist': (4, 4, 4, 4, .42), 'cantor': (4, 4, 4, 4, .38),
-          'hunter': (4, 4, 4, 4, .43), 'knight': (4, 4, 4, 4, .40), 'warden': (4, 4, 4, 4, .44), 'witch': (4, 4, 4, 4, .40),
-          'reaver': (4, 4, 4, 4, .42), 'hussite': (4, 4, 4, 4, .42), 'pilgrim': (4, 4, 4, 4, .40),
-          'nun': (4, 4, 4, 4, .40), 'zealot': (4, 4, 4, 4, .41), 'harpooner': (4, 4, 4, 4, .43)}
-STAND_H = 630   # height of a standing sprite made from a sheet (the painted ones are 596-640 px, cropped to the ink)
+# class: (step = one step as a share of the standing sprite height, steps = steps in the 12-frame loop)
+HEROES = {'alchemist': (.42, 2), 'cantor': (.38, 2), 'hunter': (.43, 2), 'knight': (.40, 2), 'warden': (.44, 2),
+          'witch': (.40, 2), 'reaver': (.42, 2), 'hussite': (.42, 2), 'pilgrim': (.40, 2), 'nun': (.40, 2),
+          'zealot': (.41, 2), 'harpooner': (.43, 2)}
+COLS, ROWS, N_START, N_LOOP, N_STOP = 4, 5, 4, 12, 4
+STAND_H = 630   # figure height of the standing sprite (the painted ones were 596-640 px, cropped to the ink)
 INK = 40
+BOB = .02         # the loop's head bob is damped to this share of the figure height (the witch walks with ~2 %) ...
+BOB_SQUASH = .05  # ... by shortening the legs of its taller frames by at most this share of the figure height
+HIP = .55         # the legs: the rows below this share of the figure height
+
+
+def upper_body(f, m, k):
+    """The upper 45 % of a frame (head, torso, held items: the same in every frame of a walk) scaled by k, top-centred
+    on the torso, as a premultiplied float array of a fixed size."""
+    top, cut = m[0], m[0] + int((m[1] - m[0]) * .45)
+    im = Image.fromarray(f[top:cut], 'RGBA')
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BILINEAR)
+    a = np.asarray(im).astype(float)
+    a = np.concatenate([a[..., :3] * a[..., 3:] / 255, a[..., 3:]], 2)
+    out = np.zeros((260, 360, 4))
+    x0 = 180 - int(m[4] * k)
+    sx, dx = max(0, -x0), max(0, x0)
+    w, h = min(a.shape[1] - sx, 360 - dx), min(260, a.shape[0])
+    out[:h, dx:dx + w] = a[:h, sx:sx + w]
+    return out
+
+
+def sizes(frames, metas):
+    """The scale that brings each frame to the middle loop frame's size (AI frames differ by 1-3 %): the scale that
+    best matches its upper body, searched over .90-1.10. Measured on the upper body, not the height, so the legs
+    (and the bob) do not count."""
+    ref = N_START + N_LOOP // 2
+    R = upper_body(frames[ref], metas[ref], .5)
+    out = []
+    for f, m in zip(frames, metas):
+        d = [(np.abs(upper_body(f, m, .5 * s) - R).mean(), s) for s in np.arange(.90, 1.1001, .005)]
+        out.append(min(d)[1])   # a frame drawn bigger needs a smaller scale
+    return out
+
+
+def squashes(hs):
+    """Rows to take off the legs of each loop frame so the head rises at most BOB of the figure height (AI sheets bob
+    3-6 %; Gemini will not draw it level). Shortening the legs keeps the figure's size and its feet on the ground."""
+    loop = hs[N_START:N_START + N_LOOP]
+    lo, rng = min(loop), max(loop) - min(loop)
+    f = min(1, BOB * np.median(loop) / rng) if rng else 1
+    out = [0] * len(hs)
+    for i, h in enumerate(loop):
+        out[N_START + i] = int(round(min((h - lo) * (1 - f), BOB_SQUASH * h)))
+    return out
+
+
+def squash(im, d):
+    """Shorten an ink-cropped frame by d rows, all taken from the legs (below HIP)."""
+    if d <= 0:
+        return im
+    hip = round(im.height * HIP)
+    out = Image.new('RGBA', (im.width, im.height - d), (0, 0, 0, 0))
+    out.paste(im.crop((0, 0, im.width, hip)), (0, 0))
+    out.paste(im.crop((0, hip, im.width, im.height)).resize((im.width, im.height - hip - d), Image.LANCZOS), (0, hip))
+    return out
 
 
 def torso_x(a):
@@ -37,14 +89,15 @@ def torso_x(a):
     return float(np.nonzero(band)[1].mean())
 
 
-def cells(sheet, COLS, ROWS):
-    """The 12 frames as RGBA arrays, each cleaned to its biggest connected figure (plus pieces touching it)."""
+def cells(sheet, cols=COLS, rows=ROWS):
+    """The frames of a cols x rows grid (default: the 20 of a walk source) as RGBA arrays, each cleaned to its
+    biggest connected figure (plus pieces touching it)."""
     arr = np.asarray(sheet)
     h, w = arr.shape[:2]
-    cw, ch = w / COLS, h / ROWS
+    cw, ch = w / cols, h / rows
     out = []
-    for r in range(ROWS):
-        for c in range(COLS):
+    for r in range(rows):
+        for c in range(cols):
             cell = arr[int(r * ch):int((r + 1) * ch), int(c * cw):int((c + 1) * cw)].copy()
             ink = cell[..., 3] > 8
             lab, n = nd.label(ink, structure=np.ones((3, 3)))
@@ -57,96 +110,6 @@ def cells(sheet, COLS, ROWS):
     return out
 
 
-def color_match(frames, stand):
-    """Shift every frame's ink colours to the standing sprite's per-channel mean and spread (one shared transform per
-    hero, so the frames stay consistent with each other and the swap to standing does not change the palette)."""
-    sa = stand[..., 3] > 200
-    s_rgb = stand[..., :3][sa].astype(float)
-    allp = np.concatenate([f[..., :3][f[..., 3] > 200] for f in frames]).astype(float)
-    sm, ss = s_rgb.mean(0), s_rgb.std(0) + 1e-3
-    wm, ws = allp.mean(0), allp.std(0) + 1e-3
-    out = []
-    for f in frames:
-        g = f.astype(float)
-        g[..., :3] = np.clip((g[..., :3] - wm) / ws * ss + sm, 0, 255)
-        out.append(g.astype(np.uint8))
-    return out
-
-
-def leg_change(frames, metas):
-    """How much the lower body changes from each frame to the next (cyclic), on torso/bottom-registered crops."""
-    crops = []
-    for f, m in zip(frames, metas):
-        h = m[1] - m[0]
-        x0 = int(m[4] - h * .3)
-        c = Image.fromarray(f, 'RGBA').crop((x0, m[1] - int(h * .45), x0 + int(h * .6), m[1] + 1)).resize((96, 72))
-        a = np.asarray(c).astype(float)
-        crops.append(np.concatenate([a[..., :3] * a[..., 3:] / 255, a[..., 3:]], 2))
-    return [float(np.abs(crops[i] - crops[(i + 1) % len(crops)]).mean()) for i in range(len(crops))]
-
-
-def make_stand(cls, cols, rows):
-    """assets/h-<cls>.webp from the sheet's first frame: cropped to its ink, scaled to STAND_H, sharpened."""
-    f = cells(Image.open(f'dev/walk/{cls}-sheet.webp').convert('RGBA'), cols, rows)[0]
-    ys, xs = np.nonzero(f[..., 3] > 8)
-    im = Image.fromarray(f, 'RGBA').crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-    im = im.resize((round(im.width * STAND_H / im.height), STAND_H), Image.LANCZOS)
-    im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=70, threshold=2))
-    im.save(f'assets/h-{cls}.webp', quality=92, method=6)
-    print(f'{cls:10s} standing sprite made from the first frame: {im.width}x{im.height}')
-
-
-def main(only):
-    out = {}
-    for cls, (cols, rows, n_start, n_stop, step) in SHEETS.items():
-        if only and cls not in only:
-            continue
-        if not os.path.exists(f'assets/h-{cls}.webp'):
-            make_stand(cls, cols, rows)
-        stand = np.asarray(Image.open(f'assets/h-{cls}.webp').convert('RGBA'))
-        sa = stand[..., 3] > INK
-        sys_, _ = np.nonzero(sa)
-        s_inkh = sys_.max() - sys_.min() + 1
-        s_bottom = stand.shape[0] - 1 - sys_.max()        # empty rows under the feet on the standing sprite
-        s_off = torso_x(sa) - stand.shape[1] / 2           # torso offset from the image centre
-        frames = color_match(cells(Image.open(f'dev/walk/{cls}-sheet.webp').convert('RGBA'), cols, rows), stand)
-        metas = [meta(f) for f in frames]
-        inkh = float(metas[0][1] - metas[0][0] + 1) if n_start else float(np.median([m[1] - m[0] + 1 for m in metas]))
-        k = s_inkh / inkh
-        ks = [k] * len(frames)
-        loop_path = f'dev/walk/{cls}-loop.webp'
-        if n_start and os.path.exists(loop_path):
-            # a separate, finer walk loop (4 x 3 = 12 frames) replaces the sheet's 8-frame loop; start and stop stay.
-            # Its scale: its median ink height matches the replaced loop's (the same figure mid-stride).
-            lo, hi = n_start, len(frames) - n_stop
-            lf = color_match(cells(Image.open(loop_path).convert('RGBA'), 4, 3), stand)
-            lm = [meta(f) for f in lf]
-            kl = k * np.median([m[1] - m[0] + 1 for m in metas[lo:hi]]) / np.median([m[1] - m[0] + 1 for m in lm])
-            frames, metas = frames[:lo] + lf + frames[hi:], metas[:lo] + lm + metas[hi:]
-            ks = [k] * lo + [kl] * len(lf) + [k] * n_stop
-        H = stand.shape[0]   # exactly the standing sprite's height: drawSprite sizes by image height (a taller frame clips)
-        # canvas width: wide enough for every frame's ink on both sides of the torso line
-        left = max((m[4] - m[2]) * kk for m, kk in zip(metas, ks))
-        right = max((m[3] - m[4]) * kk for m, kk in zip(metas, ks))
-        half_l, half_r = left - s_off, right + s_off       # torso sits at centre + s_off
-        W = int(np.ceil(2 * max(half_l, half_r))) + 4
-        for old in os.listdir('assets'):   # a loop of another length may leave stale frames behind
-            if old.startswith(f'h-{cls}-w') and old.endswith('.webp'):
-                os.remove(f'assets/{old}')
-        for i, (f, m, k) in enumerate(zip(frames, metas, ks)):
-            im = Image.fromarray(f, 'RGBA')
-            im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-            im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=70, threshold=2))  # it was upscaled ~1.3x
-            canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-            px = round(W / 2 + s_off - m[4] * k)
-            py = round(H - 1 - s_bottom - m[1] * k)
-            canvas.paste(im, (px, py), im)
-            canvas.save(f'assets/h-{cls}-w{i}.webp', quality=92, method=6)
-        print(f'{cls:10s} stand {stand.shape[1]}x{H}  walk {W}x{H}  scale {ks[0]:.2f}  frames {len(frames)}')
-        out[cls] = (n_start, n_stop, step, hi_lo(len(frames), n_start, n_stop))
-    print_anim(out)
-
-
 def meta(f):
     """(top, bottom, left, right, torso x) of a frame's ink."""
     a = f[..., 3] > INK
@@ -154,32 +117,95 @@ def meta(f):
     return (ys.min(), ys.max(), xs.min(), xs.max(), torso_x(a))
 
 
-def hi_lo(n, n_start, n_stop):
-    return n - n_start - n_stop
+def scaled(f, k):
+    im = Image.fromarray(f, 'RGBA')
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    return im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=70, threshold=2))
 
 
-def loop_timing(cls, n_start, n_loop):
+def make_stand(cls, f, k, H):
+    """assets/h-<cls>.webp from frame 1: cropped to its ink, scaled by k, bottom-aligned on a canvas at least H px
+    high. Returns (width, height, torso offset from the centre)."""
+    ys, xs = np.nonzero(f[..., 3] > 8)
+    im = scaled(f[ys.min():ys.max() + 1, xs.min():xs.max() + 1], k)
+    H = max(H, im.height)
+    canvas = Image.new('RGBA', (im.width, H), (0, 0, 0, 0))
+    canvas.paste(im, (0, H - im.height), im)
+    canvas.save(f'assets/h-{cls}.webp', quality=92, method=6)
+    a = np.asarray(canvas)[..., 3] > INK
+    return canvas.width, H, torso_x(a) - canvas.width / 2
+
+
+def cut(cls):
+    frames = cells(Image.open(f'dev/walk/{cls}.webp').convert('RGBA'))
+    metas = [meta(f) for f in frames]
+    k = STAND_H / (metas[0][1] - metas[0][0] + 1)
+    sz = sizes(frames, metas)
+    ks = [k * s / sz[0] for s in sz]                     # every frame at the standing frame's size
+    hs = [(m[1] - m[0] + 1) * kk for m, kk in zip(metas, ks)]
+    ds = squashes(hs)
+    over = max(h - d for h, d in zip(hs, ds)) - STAND_H
+    pad = int(np.ceil(over)) + 2 if over > -2 else 0
+    sw, H, s_off = make_stand(cls, frames[0], k, STAND_H + pad)
+    # canvas width: wide enough for every frame's ink on both sides of the torso line (torso at centre + s_off)
+    left = max((m[4] - m[2]) * kk for m, kk in zip(metas, ks)) - s_off
+    right = max((m[3] - m[4]) * kk for m, kk in zip(metas, ks)) + s_off
+    W = int(np.ceil(2 * max(left, right))) + 4
+    for old in os.listdir('assets'):
+        if old.startswith(f'h-{cls}-w') and old.endswith('.webp'):
+            os.remove(f'assets/{old}')
+    for i, (f, m, kk, d) in enumerate(zip(frames, metas, ks, ds)):
+        im = squash(scaled(f[m[0]:m[1] + 1], kk), d)    # ink rows only: the bottom edge is the feet
+        canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        canvas.paste(im, (round(W / 2 + s_off - m[4] * kk), H - im.height), im)
+        canvas.save(f'assets/h-{cls}-w{i}.webp', quality=92, method=6)
+    print(f'{cls:10s} stand {sw}x{H}  walk {W}x{H}  scale {k:.2f}  sizes {min(sz) / sz[0]:.3f}-{max(sz) / sz[0]:.3f}'
+          f'  legs shortened up to {max(ds)} px' + (f'  ({pad} empty rows on top)' if pad else ''))
+
+
+def loop_timing(cls):
     """Where each loop frame starts in the cycle (0..1): in proportion to how much the lower body changes before the
     next frame, measured on the cut frames. AI sheets come in near-duplicate pairs (a pose jump, then a hold); even
     timing shows that as jump-hold-jump, this timing as an even stride."""
     F = []
-    for i in range(n_start, n_start + n_loop):
+    for i in range(N_START, N_START + N_LOOP):
         a = np.asarray(Image.open(f'assets/h-{cls}-w{i}.webp').convert('RGBA').resize((160, 400))).astype(float)
         F.append(np.concatenate([a[..., :3] * a[..., 3:] / 255, a[..., 3:]], 2)[200:])
-    ch = np.array([np.abs(F[i] - F[(i + 1) % n_loop]).mean() for i in range(n_loop)])
+    ch = np.array([np.abs(F[i] - F[(i + 1) % N_LOOP]).mean() for i in range(N_LOOP)])
     ch = np.maximum(ch, ch.mean() * .35)
     return np.concatenate([[0], np.cumsum(ch)[:-1]]) / ch.sum()
 
 
-def print_anim(out):
-    print('\n// WALK_ANIM entries for js/data-classes.js')
-    for cls, (n_start, n_stop, step, n_loop) in out.items():
-        t = loop_timing(cls, n_start, n_loop)
-        print(f" {cls}:{{start:{n_start},stop:{n_stop},step:{step},loop:[{','.join(f'{x:.3f}'.rstrip('0').rstrip('.') or '0' for x in t)}]}},")
+def num(x, digits):
+    s = f'{x:.{digits}f}'.rstrip('0').rstrip('.')
+    return '0' if s in ('', '0') else s.lstrip('0') if s.startswith('0.') else s
+
+
+def write_anim(cls):
+    """Replace the class's line in WALK_ANIM (js/data-classes.js) with the new timing."""
+    step, steps = HEROES[cls]
+    loop = ','.join(num(x, 3) for x in loop_timing(cls))
+    line = (f' {cls}:{{start:{N_START},stop:{N_STOP},step:{f"{step:.2f}".lstrip("0")}'
+            + (f',steps:{steps}' if steps != 2 else '') + f',loop:[{loop}]}}')
+    path = 'js/data-classes.js'
+    src = open(path, encoding='utf8', newline='').read()
+    src, n = re.subn(r'^ ' + cls + r':\{start:[^\n]*?\}(,?)$', lambda m: line + m.group(1), src, flags=re.M)
+    if not n:
+        print(f'{cls:10s} NOT in WALK_ANIM: add this line by hand:\n{line},')
+        return
+    open(path, 'w', encoding='utf8', newline='').write(src)
+
+
+def main(args):
+    only = [a for a in args if not a.startswith('-')]
+    for cls in HEROES:
+        if only and cls not in only or not os.path.exists(f'dev/walk/{cls}.webp'):
+            continue
+        if '--timing' not in args:
+            cut(cls)
+        write_anim(cls)
+    print('WALK_ANIM updated in js/data-classes.js')
+
 
 if __name__ == '__main__':
-    if '--timing' in sys.argv:   # only re-print WALK_ANIM from the frames already in assets/ (no re-cut)
-        n = {c: len([f for f in os.listdir('assets') if f.startswith(f'h-{c}-w')]) for c in SHEETS}
-        print_anim({c: (v[2], v[3], v[4], n[c] - v[2] - v[3]) for c, v in SHEETS.items() if n[c]})
-    else:
-        main([a for a in sys.argv[1:] if not a.startswith('-')])
+    main(sys.argv[1:])

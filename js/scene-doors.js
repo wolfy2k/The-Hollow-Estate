@@ -79,7 +79,7 @@ function drawDoors(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
   // tap target is the door plus its plaque, widened into the gap but
   // never across the midpoint to the next door, so neighbouring exits
   // can't steal each other's taps
-  if(interactive){ const tapW=Math.min(d.spacing-4,w+22);
+  if(interactive&&doorsLive(s)){ const tapW=Math.min(d.spacing-4,w+22);
    s.doors.push({id:d.id,x:x-tapW/2,y:y-38,w:tapW,h:h+44}); }
   sceneLight(x,y+h*.42,w*.95,h*.9,ctx.globalAlpha*alpha);
   ctx.save();ctx.globalAlpha*=alpha*(1-.65*rec); // whole door fades with its room

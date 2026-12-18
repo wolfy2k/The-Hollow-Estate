@@ -226,6 +226,16 @@
       toggleMap(); const backBtn = document.querySelector('#minimap button[data-a1="0"]'); toggleMap();
       return !backBtn || 'back button clickable on minimap';
     });
+    await step('dev menu: lineup swaps ranks or replaces a hero with any class', async () => {
+      await toExterior({});
+      const before = partyHeroes().map(h => h.cls), n = G.roster.length;
+      if (!/devSetClass/.test(devMenuHTML('road'))) return 'no lineup section on the road';
+      const fresh = Object.keys(CLASSES).find(c => !before.includes(c));
+      devSlot(1); devSetClass(fresh);
+      if (partyHeroes()[1].cls !== fresh || G.roster.length !== n) return 'replace failed: ' + partyHeroes().map(h => h.cls);
+      devSetClass(before[0]); const now = partyHeroes().map(h => h.cls);
+      return (now[0] === fresh && now[1] === before[0]) || 'swap failed: ' + now;
+    });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
@@ -446,6 +456,31 @@
       if (Object.keys(CLASSES).some(c => !VHERO_ART[c])) return 'a class has no village figure';
       /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
       return ok || 'tapping a hero figure did not open the hero page';
+    });
+    await step('map village: heroes come home up the road to the gate campfire (stay when empty, then doors; no forest replay)', async () => {
+      await DEV.toVillage({ empty: '1' }); const ids = G.roster.slice(0, 2).map(h => h.id);
+      if (!$('.vgfire')) return 'no campfire by the Road Gate';
+      for (const pts of [[[8, 5], [3, 5]], [[3, 5], [8, 5]], [[6, 2], [3, 4], [7, 6], [2, 8]], [[5, 2], [5.03, 6], [3, 7]]]) {
+        const F = villageWalkFrames(villageGeo(), pts, .5, [0, 0]), last = F.flips.length ? F.flips[F.flips.length - 1][1] : F.face0;
+        const kf = [[0, F.face0], ...F.flips, [1, last]]; // as villageWalkOne animates .vwk-flip
+        if (kf.some((k, i) => i && k[1] !== kf[i - 1][1] && k[0] !== kf[i - 1][0])) return 'walker turns over like paper: ' + JSON.stringify(kf);
+      }
+      const walking = () => $$('.vwk.vhero:not(.vidle)').length, idle = () => $$('.vwk.vhero.vidle').length;
+      G.stats.expeditions = 1; _vAtFire.clear(); UI.vReturn = ids; render();
+      if (UI.vReturn || walking() !== 2 || idle()) return `empty village return: ${walking()} walking, ${idle()} at the gate`;
+      const kf = /** @type {any} */ ($('.vwk.vhero').getAnimations()[0].effect).getKeyframes()[0].transform;
+      const x0 = +kf.match(/translate\(([-\d.]+)px/)[1] / villageGeo().cs;
+      if (!villageGeo().portrait && !(x0 > V_U0)) return 'returning heroes did not start on the road: ' + x0.toFixed(2);
+      render(); if (walking() || idle() !== 2) return `re-render mid-walk replayed the walk: ${walking()} walking, ${idle()} idle`;
+      _vAtFire.clear(); render(); // reload with no houses after an expedition: they simply stand at the fire
+      if (walking() || idle() !== Math.min(4, G.roster.length)) return 'after reload heroes did not wait at the fire';
+      await DEV.toVillage({}); G.roster[0].resting = true; render(); UI.vReturn = [G.roster[0].id, G.roster[1].id]; render();
+      const hid = /** @type {HTMLElement|null} */ ($(`.vidle[data-a1="${G.roster[0].id}"]`));
+      if (walking() !== 2 || !$('.vgfire')) return 'built village return: ' + walking() + ' walking to the fire';
+      const end = /** @type {any} */ ($('.vwk.vhero:not(.vidle)').getAnimations()[0].effect).getKeyframes().pop().transform;
+      const fx = vPt(villageGeo(), V_FIRE[0], V_FIRE[1])[0], ex = +end.match(/translate\(([-\d.]+)px/)[1] / villageGeo().cs;
+      if (Math.abs(ex - fx) > .8) return 'returning hero does not stop at the fire: ' + ex.toFixed(2) + ' vs ' + fx.toFixed(2);
+      return (!!hid && hid.style.opacity === '0') || 'resting hero shown at the house before walking there';
     });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
       await DEV.toVillage({ best: '5', manor: '1', up: '2', freeze: '1' });
