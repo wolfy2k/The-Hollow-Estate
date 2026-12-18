@@ -33,7 +33,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark.js (346) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (60) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (138) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-rig.js (144) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
 - js/scene-paint-heroes.js (43) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (185) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
@@ -93,4 +93,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (562) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:83 · Pages in modals:103 · Supplies page: storehouse list, curios beside the heirloom broker:243 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:274 · Life:320
 
-Total JS: 13382 lines in 74 files.
+Total JS: 13388 lines in 74 files.

@@ -8,7 +8,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-pkHeroRig('knight',{pad:30,
+pkHeroRig('knight',{pad:30,arm:{piv:[158,212],amp:0},chest:0,
  R:{x:250,gy:631,hy:296,hx:34,thigh:159,shin:139,ank:40,toe:40,heel:22,standX:[-32,12],lean:.03,reach:.7},
  parts:[{n:'under',k:'rigid'},{n:'cape',k:'cloth',top:140,span:300,trail:22,flap:6,lift:6,edge:190,soft:110},
   {n:'legF0',k:'leg',side:'far',stand:true},{n:'legF',k:'leg',side:'far',stand:false},
@@ -16,9 +16,9 @@ pkHeroRig('knight',{pad:30,
   {n:'tabard',k:'pelvis',top:292,span:240,follow:.35},
   {n:'legN',k:'leg',side:'near',below:22}, // the knee and shin again, in front of the tabard
   {n:'pelvis',k:'pelvis',top:292,span:132},
-  {n:'body',k:'rigid'},
-  {n:'arm',k:'rigid'},
-  {n:'lantern',k:'pend',piv:[95,336]}]});
+  {n:'body',k:'rigid',chest:1},
+  {n:'arm',k:'arm'},
+  {n:'lantern',k:'pend',piv:[95,336],pend:.1}]});
 pkHeroRig('warden',{pad:30,
  R:{x:160,gy:635,hy:350,hx:28,thigh:134,shin:114,ank:38,toe:55,heel:25,standX:[-20,-2],lean:.03},
  parts:[{n:'cape',k:'cloth',top:150,span:240,trail:24,flap:7,lift:6,edge:150,soft:90},

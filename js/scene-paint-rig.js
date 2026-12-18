@@ -11,7 +11,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const PK_WALK={start:4,loop:16,stop:4};
+const PK_WALK={start:4,loop:24,stop:4}; // 12 frames a step: smooth at walking pace
 const pkClamp=(v,a,b)=>v<a?a:v>b?b:v;
 /** Two-bone IK from root r to target t: {j: middle joint, t: reached end}. dir 1 bends the joint forward (+x). */
 function pkIK(r,t,l1,l2,dir=1){ const dx=t[0]-r[0],dy=t[1]-r[1]; let d=Math.hypot(dx,dy)||1,e=t;
@@ -24,7 +24,8 @@ function pkIK(r,t,l1,l2,dir=1){ const dx=t[0]-r[0],dy=t[1]-r[1]; let d=Math.hypo
    leg's heel strike (baked once from the capture; the capture itself is not shipped). Lengths are in leg lengths
    (hip joint to ankle): ax ankle ahead of its hip, ay ankle below its hip, hj hip joint above the planted ankle (the
    bob, with the knee giving a little as weight lands); pitch foot roll in degrees (toe down +: heel strike, roll, toe
-   off); torso pitch in degrees (forward +). stride: ground covered per step, measured on the planted ankle, so with
+   off); torso pitch in degrees (forward +); arm: the far arm's swing in degrees (forward +), the near arm
+   swings it half a cycle later. stride: ground covered per step, measured on the planted ankle, so with
    WALK_ANIM.step = stride x leg length / image height the planted foot never skates. */
 const PK_GAIT={
  ax:[0.281,0.225,0.168,0.113,0.063,0.016,-0.032,-0.073,-0.117,-0.159,-0.203,-0.248,-0.297,-0.346,-0.398,-0.446,-0.49,-0.515,-0.521,
@@ -37,6 +38,8 @@ const PK_GAIT={
   69.991,70.696,66.289,56.806,44.546,33.503,21.025,7.44,-6.627,-19.105,-27.967,-29.837,-25.798],
  torso:[-0.161,-0.201,-0.012,0.166,0.21,0.148,-0.152,-0.034,0.191,0.521,0.697,0.785,0.512,0.319,0.082,0.146,0.019,-0.092,-0.161,-0.052,
   0.088,-0.15,-0.28,-0.43,-0.417,-0.17,-0.101,0.23,-0.088,-0.209,-0.34,-0.587],
+ arm:[19.64,16.9,14.04,11.43,9.25,6.62,3.7,0.35,-3.49,-7.47,-11.17,-14.8,-17.5,-19.7,-21.1,-21.56,
+  -20.78,-19.09,-17.05,-14.33,-11.26,-7.71,-4.22,0.15,4.4,8.38,12.51,16.29,19.5,21.82,23.19,23.08],
  stride:0.728};
 /** Gait curve k at loop phase p (wraps), linearly interpolated. */
 function pkG(k,p){ const a=PK_GAIT[k],n=a.length,x=(((p%1)+1)%1)*n,i=Math.floor(x),t=x-i; return a[i]+(a[(i+1)%n]-a[i])*t; }
@@ -61,10 +64,12 @@ function pkGait(f,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy,N=P
 /** Full pose of walk frame f for rig R (image pixels). R: x hips' centre, gy ground, hy the hips' height in the
  *  painting, hx half the hip spread, thigh, shin, ank (ankle above the sole), standX (ankles from their hips at rest:
  *  near, far), lean. Returns {hip, lean, walk, p, near:{h,k,a,fa}, far:{...}}. */
-function pkPose(f,R){ const G=pkGait(f,R),gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy];
+function pkPose(f,R){ const G=pkGait(f,R),gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy],L=R.thigh+R.shin;
  const leg=(s,off)=>{ const h=[R.x+off,hy],want=[h[0]+s.ax,Math.min(gA,hy+s.ay)],ik=pkIK(h,want,R.thigh,R.shin,1);
   return {h,k:ik.j,a:ik.t,fa:s.fa}; };
- return {hip,lean:(R.lean||.03)*G.walk+G.torso*Math.PI/180,walk:G.walk,swing:0,p:G.p,f,
+ return {hip,lean:(R.lean||.03)*G.walk+G.torso*Math.PI/180,walk:G.walk,p:G.p,f,
+  swing:pkG('arm',G.p+.5)*Math.PI/180*G.walk, // the near arm, opposite the near leg
+  chest:(pkG('hj',G.p)-pkG('hj',G.p-.06))*L*G.walk, // the chest follows the hips' rise and fall a moment late
   near:leg(G.near,-R.hx),far:leg(G.far,R.hx)}; }
 
 /** Rigid map: rotate by r about o0, then move o0 onto o1. */
@@ -92,7 +97,8 @@ function pkRaster(F,name){ const C=F._ras||(F._ras={}); if(C[name])return C[name
 function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
  if(part.k==='rigid'||part.k==='arm'||part.k==='pend'){ let T=part.k==='rigid'?B:A;
   if(part.k==='pend'){ const sw=Math.atan2(A.s,A.c)-Math.atan2(B.s,B.c);
-   T=pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)-(part.lag||.06)*P.swing*P.walk),A); }
+   const swing=(part.pend||.06)*Math.sin((P.p-.18)*Math.PI*4)*P.walk; // swings a step behind the stride
+   T=pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)+swing),A); }
   g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0); g.restore(); return; }
  if(part.k==='leg'){ if(part.stand!=null&&(P.walk>0)!==!part.stand)return; // stand-only / walk-only versions
   const L=P[part.side]; g.save();
@@ -102,7 +108,7 @@ function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
    g.lineTo(cx-uy*B+ux*B,cy+ux*B+uy*B); g.clip(); }
   pkDrawPart(g,F,n,pkLegXf(Z[part.side],L,part.kb,part.fb)); g.restore(); return; }
  if(part.k==='pelvis'){ pkDrawPart(g,F,n,pkPelvisXf(part,P,Z,B)); return; }
- const fl=Math.sin(P.p*Math.PI*4)*P.walk;
+ const fl=Math.sin((P.p-(part.delay??.1))*Math.PI*4)*P.walk; // cloth answers each step a moment late
  const dk=((P.near.k[0]+P.far.k[0])-(Z.near.k[0]+Z.far.k[0]))/2-(P.hip[0]-Z.hip[0]);
  pkDrawPart(g,F,n,(x,y,out)=>{ const s=pkClamp((y-part.top)/part.span,0,1);
   if(part.k==='cloth'){ const e=Math.pow(s,1.4)*(part.edge==null?1:pkSmooth((part.edge-x)/(part.soft||70)));
@@ -120,9 +126,9 @@ function pkPelvisXf(part,P,Z,B){ const Tn=pkBoneXf(Z.near.h,Z.near.k,P.near.h,P.
 /** Walk frame f of a rigged hero spec S on a canvas (S.pad px of room on both sides for the stride and the cloth). */
 function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,S.R));
  g.translate(S.pad||0,0);
- const B=pkXf(Z.hip,P.hip,P.lean),a=S.arm;
- const A=a?pkThen(pkXf(a.piv,a.piv,P.swing*a.amp*P.walk),B):B;
- S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,B,A)); }
+ const B=pkXf(Z.hip,P.hip,P.lean),C=pkXf(Z.hip,[P.hip[0],P.hip[1]+P.chest*(S.chest??.5)],P.lean),a=S.arm;
+ const A=a?pkThen(pkXf(a.piv,a.piv,P.swing*a.amp),C):C; // the arm hangs from the chest
+ S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,part.chest?C:B,A)); }
 /** Register a rigged hero: the standing sprite (assets/h-<cls>.webp) and every walk frame (assets/h-<cls>-w<f>.webp),
  *  and set the class's WALK_ANIM to the rig's frames and stride. Without its traced figure nothing changes. */
 function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
