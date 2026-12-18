@@ -15,8 +15,9 @@ function silhouette(img){ if(img._sil)return img._sil;
  img._sil=c; return c; }
 /* Brightened/saturated sprite baked once — applying ctx.filter to every
    figure every frame was a frame-cost (and thus flicker) source on phones. */
-function brightSprite(img){ if(img._bright)return img._bright;
- const sh=Math.min(img.naturalHeight,720),sw=Math.max(2,Math.round(sh*img.naturalWidth/img.naturalHeight));
+function brightSprite(img,fh){ const sh=Math.min(img.naturalHeight,fh||720); // no taller than the figure is baked
+ if(img._bright&&img._bright.height===sh)return img._bright;
+ const sw=Math.max(2,Math.round(sh*img.naturalWidth/img.naturalHeight));
  const c=document.createElement('canvas'); c.width=sw; c.height=sh;
  const g=c.getContext('2d');
  g.filter='brightness(1.08) saturate(1.1) contrast(1.05)';
@@ -116,8 +117,8 @@ function drawDeath(ctx,fig,img,h,dx,dy,dw,dh,t){
   ctx.restore(); } }
 /* Edge-clipped inner rim highlight, faded out over the lower ankle/boot band
    so warm lantern and cool moonlight never bleed as floating halos around feet. */
-function bakeRim(g,spr,x0,y0,FW,FH,o){
- const rx=clamp((o.rimDX||0)*.58,-4.5,4.5),ry=clamp((o.rimDY||0)*.58,-4.5,4.5);
+function bakeRim(g,spr,x0,y0,FW,FH,o,S=1){
+ const rx=clamp((o.rimDX||0)*.58*S,-4.5*S,4.5*S),ry=clamp((o.rimDY||0)*.58*S,-4.5*S,4.5*S);
  if(!rx&&!ry)return;
  const tmp=document.createElement('canvas'); tmp.width=FW; tmp.height=FH;
  const tg=tmp.getContext('2d');
@@ -135,41 +136,49 @@ function bakeRim(g,spr,x0,y0,FW,FH,o){
  pass(o.rimWarm||'rgba(255,196,108,.8)',-rx,-ry,.85);
  pass(o.rimCool||'rgba(145,210,255,.65)',rx,ry,.68);
 }
+/** How the rigged heroes (walk and pose frames, drawn at HERO_FR px tall) are baked: at the height they are shown at,
+ *  in device pixels (L.sprite, canvas scale 1.5 at most), in steps of 20 so a resize does not rebake everything. At
+ *  1280x800 that is ~260 px, a third of the memory of the 480 they used to be baked at. fr: see figureSprite. */
+const HERO_FR=480;
+function heroBake(){ const dpr=Math.min(1.5,devicePixelRatio||1);
+ return {fh:clamp(Math.ceil(L.sprite*dpr*1.05/20)*20,240,HERO_FR),fr:HERO_FR}; }
 /* Baked figure: brightened sprite + 8-direction ink outline + soft halo
    + edge-clipped warm/cool rim passes (or target glow), rendered once per variant.
    Per frame a figure is a single drawImage. */
 const FIGCACHE={};
 /** FIGCACHE key of a baked figure: the image plus every option that changes the bake. */
 function figKey(img,o){ const tintQ=o.tint?Math.round(o.tint/7)*7:0;
- return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.fh||600].join('|'); }
+ return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.fh||600,o.fr||0].join('|'); }
 function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young end
  const tintQ=o.tint?Math.round(o.tint/7)*7:0;
  const key=figKey(img,o);
  if(FIGCACHE[key]){ const hit=FIGCACHE[key]; delete FIGCACHE[key]; FIGCACHE[key]=hit; return hit; }
- const FH=o.fh||600,pad=o.glow?104:56,aspect=img.naturalWidth/img.naturalHeight; // o.fh: bake height (walk frames: 480)
+ /* o.fh: bake height; o.fr: the height the look below (outline, blur, padding in px) is set for — at a smaller
+    fh every one of those px values scales with it, so the figure looks the same, from a smaller canvas (heroBake) */
+ const FH=o.fh||600,S=o.fr?FH/o.fr:1,pad=Math.round((o.glow?104:56)*S),aspect=img.naturalWidth/img.naturalHeight;
  const FW=Math.round(FH*aspect);
  const c=document.createElement('canvas');c.width=FW+pad*2;c.height=FH+pad*2;
  const g=c.getContext('2d'),x0=pad,y0=pad,sil=silhouette(img);
- g.save();g.beginPath();g.rect(0,0,c.width,y0+FH+6);g.clip();
+ g.save();g.beginPath();g.rect(0,0,c.width,y0+FH+6*S);g.clip();
  g.globalAlpha=.42;g.shadowColor='rgba(0,0,0,.9)';
- g.shadowBlur=34;g.shadowOffsetY=10;
- g.drawImage(sil,x0-FW*.035,y0-FH*.02+4,FW*1.07,FH*1.04);g.restore();
+ g.shadowBlur=34*S;g.shadowOffsetY=10*S;
+ g.drawImage(sil,x0-FW*.035,y0-FH*.02+4*S,FW*1.07,FH*1.04);g.restore();
  g.save();g.globalAlpha=.78; // crisp ink contour so the figure sits in the scene
  for(let i=0;i<8;i++){const a=i*Math.PI/4;
-  g.drawImage(sil,x0+Math.cos(a)*4.5,y0+Math.sin(a)*4.5,FW,FH);}
+  g.drawImage(sil,x0+Math.cos(a)*4.5*S,y0+Math.sin(a)*4.5*S,FW,FH);}
  g.restore();
- const spr=brightSprite(img);
+ const spr=brightSprite(img,FH);
  if(tintQ)g.filter=`hue-rotate(${tintQ}deg)`;
  if(o.dim){ // non-targets: darkened and drained at FULL alpha (not a faded ghost)
   g.filter=(tintQ?`hue-rotate(${tintQ}deg) `:'')+'brightness(.42) saturate(.35)';
   g.drawImage(spr,x0,y0,FW,FH); }
- else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=72;
+ else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=72*S;
   g.drawImage(spr,x0,y0,FW,FH);g.drawImage(spr,x0,y0,FW,FH);}
  else{
   // subtle tight outer edge kiss clipped well above boots, then crisp inner rim
-  const dx=clamp((o.rimDX||0)*.48,-3.5,3.5),dy=clamp((o.rimDY||0)*.48,-3.5,3.5);
+  const dx=clamp((o.rimDX||0)*.48*S,-3.5*S,3.5*S),dy=clamp((o.rimDY||0)*.48*S,-3.5*S,3.5*S);
   g.save();g.beginPath();g.rect(0,0,c.width,y0+FH*.82);g.clip();
-  g.shadowBlur=7;g.shadowColor=o.rimWarm||'rgba(255,186,92,.55)';
+  g.shadowBlur=7*S;g.shadowColor=o.rimWarm||'rgba(255,186,92,.55)';
   g.shadowOffsetX=dx;g.shadowOffsetY=dy;g.drawImage(spr,x0,y0,FW,FH);
   g.shadowColor=o.rimCool||'rgba(140,205,255,.42)';
   g.shadowOffsetX=-dx;g.shadowOffsetY=-dy;g.drawImage(spr,x0,y0,FW,FH);
@@ -177,7 +186,7 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
   g.shadowBlur=0;g.shadowOffsetX=0;g.shadowOffsetY=0;
   g.drawImage(spr,x0,y0,FW,FH);
   g.filter='none';
-  bakeRim(g,spr,x0,y0,FW,FH,o); }
+  bakeRim(g,spr,x0,y0,FW,FH,o,S); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
  if(keys.length>240)delete FIGCACHE[keys[0]]; // a party's 4 x 16 walk frames stay cached beside the combat figures
@@ -207,7 +216,7 @@ function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.lo
  *  he is on ({d, D}) or null while standing. Standing shows walk frame 0, so standing and walking are one drawing. */
 function heroWalk(an,h,g,rank){ const A=WALK_ANIM[h.cls]; if(!A)return undefined;
  const f=g?walkFrame(an,A,g.d,g.D,rank):0;
- return [{src:`assets/h-${h.cls}-w${f}.webp`,w:1,fh:480}]; }
+ return [{src:`assets/h-${h.cls}-w${f}.webp`,w:1,...heroBake()}]; }
 /** One hero's own walk to or from the camp fire ({d, D, flip}), null when he is not walking there. */
 function campWalk(i,n,pos,sit){ const s=scene(); if(!(sit>.002&&sit<.998)||s.walking)return null;
  const tgt=s.campSitT==null?1:s.campSitT,a=campHeroPos(i,n,1-tgt).x,b=campHeroPos(i,n,tgt).x,D=Math.abs(b-a);
@@ -219,7 +228,7 @@ const MIXCV={};
 function mixFigures(layers,o){
  const live=layers.map(l=>({l,img:IMG[l.src]})).filter(x=>x.img&&x.img.complete&&x.img.naturalWidth&&x.l.w>.002);
  const tot=live.reduce((a,x)=>a+x.l.w,0)||1;
- const figs=live.map(x=>({fig:figureSprite(x.img,{...o,layers:undefined,fh:x.l.fh}),w:x.l.w/tot}));
+ const figs=live.map(x=>({fig:figureSprite(x.img,{...o,layers:undefined,fh:x.l.fh,fr:x.l.fr}),w:x.l.w/tot}));
  if(!figs.length)return figureSprite(IMG[layers[0].src],{...o,layers:undefined});
  if(figs.length===1||figs.some(f=>f.w>.995))return figs.reduce((a,f)=>f.w>a.w?f:a).fig;
  const FH=Math.max(...figs.map(f=>f.fig.FH));

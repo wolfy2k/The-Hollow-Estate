@@ -140,7 +140,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
  const rim={rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0};
- if(s.walking===0&&!er)warmFigures(heroes.flatMap(h=>walkFrames(h.cls)),{...rim,fh:480}); // bake the walk cycles while idle
+ if(s.walking===0&&!er)warmFigures(heroes.flatMap(h=>walkFrames(h.cls)),{...rim,...heroBake()}); // bake the walk cycles while idle
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;

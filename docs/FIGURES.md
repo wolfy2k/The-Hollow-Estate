@@ -75,11 +75,17 @@ at idle, so `drawSprite`, the bake cache, outline, rim light and death dissolve 
 A standing hero shows pose frames drawn by the same rig: `idle` (one breath, 12 frames blended into each other,
 or it ticks: chest, then head and arms, then whatever hangs) and `hit` (a flinch, 10 frames, half a second after `damageUnit`, a trap or a curio's sting). The motion is
 `pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` picks the frame. Keys:
-`assets/h-<cls>-idle<i>.webp`, `-hit<i>.webp`, 480 px tall, drawn at idle moments for the party only. A frame costs
+`assets/h-<cls>-idle<i>.webp`, `-hit<i>.webp`, drawn 480 px tall at idle moments for the party only (baked smaller: see below). A frame costs
 ~50-80 ms to draw and ~30 ms to bake (software rendering), so sets are baked one frame at a time and the hero keeps his
 still figure until a set is complete (also when dimmed, targeted or dead, and with reduced motion). A new pose: a branch in
 `pkAct`, a count in `PK_POSE`, a `reg` line in `pkHeroRig`, its choice in `heroPose`. Nothing may move above the painted
 height or past the side pad (`pad` in the spec), or it is cut off.
+
+**Bake size** (`heroBake`, `scene-sprites.js`): the rig draws every frame 480 px tall (`HERO_FR`), but the baked copy in
+`FIGCACHE` is only as tall as the hero is shown (`L.sprite` x canvas scale, steps of 20, 240-480; ~260 at 1280x800), and
+the outline, blur and padding px values scale with it (`o.fr` in `figureSprite`), so the look is unchanged. Measured in a
+walking scene at 1280x800: ~477 MB of canvases before, ~280 MB after (figure cache 137 -> 43 MB, `_bright` copies
+148 -> 27 MB). Still large: the 480 px source canvases of drawn frames (~160 MB) and the 320 px silhouettes (~40 MB).
 
 ## The walk rig (`js/scene-paint-rig.js`)
 
