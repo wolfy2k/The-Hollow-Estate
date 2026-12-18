@@ -9,6 +9,7 @@ Writes into the frame dir:
                  same at half speed."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -136,6 +137,13 @@ def video(meta, fr, d, height=1080, fps=20):
                 big[i].save(os.path.join(tmp, '%05d.png' % j))
                 j += 1
     out = os.path.join(d, 'walk.mp4')
+    if not shutil.which('ffmpeg'):  # no ffmpeg: OpenCV's MPEG-4 writer (larger file, plays everywhere)
+        vw = cv2.VideoWriter(out, cv2.VideoWriter_fourcc(*'mp4v'), fps, size)
+        for i in range(j):
+            vw.write(cv2.imread(os.path.join(tmp, '%05d.png' % i)))
+        vw.release()
+        print('video: %s (%d frames, %.1f s, OpenCV)' % (os.path.relpath(out, ROOT), j, j / fps))
+        return
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps), '-i', os.path.join(tmp, '%05d.png'),
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', out], check=True)
     print('video: %s (%d frames, %.1f s)' % (os.path.relpath(out, ROOT), j, j / fps))

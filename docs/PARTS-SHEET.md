@@ -8,6 +8,8 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 
 - **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
   the painting). Owner: "not bad, tune later".
+- **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting). Waiting for the
+  owner's review of the walk.
 - Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
   for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
   are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
@@ -44,3 +46,7 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 - A narrow crevice that opens while walking (between hip and shield) gets a flat dark `solid` shadow behind it rather
   than parts moved around, which only moves the gap.
 - Thighs: owner wants them full width as painted (narrowing them to 75 % read as too thin).
+- Cloth legs (alchemist): draw the trouser thigh **over** the shin (foot, shin, thigh) and pin its bottom a little below
+  the knee, so the trouser bunches over the shin's cuff instead of the cuff reading as a boot top.
+- A coat open at the front: the flap that covers the near leg in the painting goes in front of the legs, the other half
+  behind them. A swinging arm opens a gap to the coat behind it: a flat dark `solid` backing fills it.

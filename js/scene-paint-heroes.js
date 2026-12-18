@@ -9,7 +9,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* Heroes drawn from their rig; every other class uses its painted sprite and walk frames (assets/h-<cls>-w*.webp). */
-const PK_RIGGED=new Set(['knight']);
+const PK_RIGGED=new Set(['knight','alchemist']);
 const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,
    so the legs move as whole painted plates (bone) and nothing is invented. */
@@ -26,5 +26,16 @@ pkHero('knight',{pad:30,arm:{piv:[205,118],amp:.35},chest:.5,
   {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
   {n:'lantern',k:'pend',piv:[104,352],pend:.1},
   {n:'arm_n',k:'arm'},{n:'forearm',k:'arm'}]});
+/* The alchemist (dev/parts/alchemist-parts.json): the coat flap with the patch hangs over the near leg, the open coat
+   behind the far leg; the raised arm with the flask is cut from the painting (foreshortened, it never moves). The
+   trouser thighs are drawn over the wrapped shins, and a flat backing fills the coat behind the swinging arm. */
+pkHero('alchemist',{pad:30,arm:{piv:[88,172],amp:.3},chest:.5,
+ R:{x:135,gy:638,hy:330,hx:35,hxWalk:10,thigh:146,shin:131,ank:33,toe:80,heel:24,standX:[-10,10],lean:.03,reach:.7,sway:2.5},
+ parts:[{n:'arm_r',k:'rigid',chest:1},{n:'coat_b',k:'pelvis',top:312,span:230,follow:.35},
+  {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
+  {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'foot_n',k:'bone',side:'near',b:'foot'},
+  {n:'shin_n',k:'bone',side:'near',b:'shin'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
+  {n:'coat_f',k:'pelvis',top:312,span:220,follow:.4},{n:'backing',k:'rigid',chest:1},
+  {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'}]});
 /* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
 ['servant','ghoul','hound','doll','leech'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));

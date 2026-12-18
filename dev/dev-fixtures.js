@@ -85,8 +85,14 @@
     const mm = $('#modal-root .modal'); if (mm && p && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
     await sleep(60);
   }
-  async function toExplore() {
-    await toHub({ manor: 1 }); gotoEmbark(); await sleep(60); startExpedition();
+  /** `party=alchemist,knight`: the first starting heroes become these classes (to see a hero in the scene). */
+  function swapParty(p) {
+    if (p && p.party) String(p.party).split(',').forEach((c, i) => {
+      if (!CLASSES[c] || !G.roster[i]) return; const h = newHero(c); h.stress = 0; G.roster[i] = h;
+    });
+  }
+  async function toExplore(p) {
+    await toHub({ manor: 1 }); swapParty(p); gotoEmbark(); await sleep(60); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
   }

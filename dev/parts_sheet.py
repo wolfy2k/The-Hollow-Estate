@@ -12,7 +12,7 @@ usage:
         measured from the leg parts (.tmp/parts-<cls>-*.png)
 dev/parts/<cls>-parts.json: {"ref": "h-knight.webp", "res": 2, "draw": [names bottom first],
   "parts": {"<name>": {"id": N, "fit": {"s":, "r":, "x":, "y":}}}} (r degrees; x, y where the part's centre lands in
-  figure pixels). Write "id" by reading the contact sheet; "fit" is filled by the fit step."""
+  figure pixels). A part {"paint": [[x, y], ...]} is cut from the painting by that polygon (figure px), in place. Write "id" by reading the contact sheet; "fit" is filled by the fit step."""
 import json
 import os
 import sys
@@ -331,6 +331,13 @@ def build(cls):
     L = {}
     J = rest_joints(spec['rig']) if 'rig' in spec else {}
     for n, p in spec['parts'].items():
+        if 'paint' in p:  # a part cut from the painting itself, in place: a rigid part the sheet drew in another pose
+            m = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(m, [np.round(np.array(p['paint'], float) * res).astype(np.int32)], 255)
+            L[n] = ref.copy()
+            L[n][..., 3] = np.minimum(L[n][..., 3], m)
+            cv2.imwrite(os.path.join(out, 'layer-%s.png' % n), L[n])
+            continue
         img = part_img(cls, p)
         if p.get('nowhite'):  # cloth and lanterns have no white: white in them is the sheet between tatters or links
             c = img[..., :3].astype(int)

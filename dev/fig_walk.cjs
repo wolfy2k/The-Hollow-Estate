@@ -16,7 +16,10 @@ for (const f of fs.readdirSync(out)) if (/^f\d+\.png$/.test(f)) fs.unlinkSync(pa
 const js = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const heroes = js('js/scene-paint-heroes.js').replace('const PK_RIGGED=new Set();', `const PK_RIGGED=new Set(${JSON.stringify([cls])});`);
 (async () => {
-  const browser = await chromium.launch(), page = await browser.newPage();
+  // Playwright's own Chromium, else the installed Edge or Chrome (its bundled browser may be another version)
+  const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }))
+    .catch(() => chromium.launch({ channel: 'chrome' }));
+  const page = await browser.newPage();
   page.on('pageerror', e => { console.log('PAGE ERROR', e.message); process.exitCode = 1; });
   await page.setContent('<!doctype html><body></body>');
   await page.addScriptTag({ content: 'window.WALK_ANIM={};' });

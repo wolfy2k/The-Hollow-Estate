@@ -5,12 +5,14 @@ traced from paintings. Enemies stand in their painted pose; heroes walk on a **r
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
 
-Done: hero **knight**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
+Done: heroes **knight, alchemist**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
 old painted walk frames (`assets/h-<cls>-w*.webp`, timing in `WALK_ANIM`, `js/data-classes.js`) until it has a parts sheet.
 
 ## Pipeline (a hero)
 
-All dev only (Python: `pip install numpy scipy pillow opencv-python-headless`; Node + the preinstalled Playwright).
+All dev only (Python: `pip install numpy scipy pillow opencv-python-headless`, on the old Python 3.8 pin
+`opencv-python-headless==4.5.4.60`; Node + Playwright: if `require('playwright')` fails, point `NODE_PATH` at an npx
+cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `fig_review --video` to OpenCV without ffmpeg).
 
 1. **Sheet** in `dev/parts/sheets/<cls>-*.png` (made from `dev/parts/<cls>-brief.md`; checklist in PARTS-SHEET.md).
 2. **Cut**: `python dev/parts_sheet.py cut dev/parts/sheets/<sheet>.png <cls>-s1` cuts the sheet by its white gaps
@@ -25,6 +27,9 @@ All dev only (Python: `pip install numpy scipy pillow opencv-python-headless`; N
      in the same file, which must equal the hero's `R` in `js/scene-paint-heroes.js`.
    - `tone: {"mul": [r, g, b], "sat": s}` recolours (the far leg darker); `nowhite: true` clears white left in cloth
      and lanterns (the sheet seen between tatters or links).
+   - `"paint": [[x, y], ...]`: the part is cut from the painting by that polygon, in place (the alchemist's raised arm:
+     foreshortened in the painting, drawn long on the sheet; fine for a rigid part that never moves).
+   - `s` of a one-pin part is part px to **layer** px (2 x figure): a part that comes out half size wants double `s`.
    - `draw`: bottom part first. `python dev/parts_sheet.py fit <cls>` can guess placements by matching colours, but
      only for big visible parts; pins are what holds.
 4. **Build**: `python dev/parts_sheet.py build <cls>` writes `dev/parts/<cls>/layer-<part>.png` and
