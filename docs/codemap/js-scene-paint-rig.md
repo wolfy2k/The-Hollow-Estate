@@ -1,4 +1,4 @@
-# js/scene-paint-rig.js · 152 lines
+# js/scene-paint-rig.js · 157 lines
 The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
-Consts: PK_WALK:14 PK_GAIT:30
-Functions: pkClamp:15 pkIK:17 pkG:45 pkLegAt:47 pkLegMix:49 pkCycle:54 pkGait:60 pkPose:74 pkXf:84 pkBoneXf:86 pkThen:89 pkApply:91 pkSetXf:93 pkLegXf:95 pkRaster:101 pkHeroPart:105 pkPelvisXf:129 pkHeroFrame:135 pkHeroRig:142
+Consts: PK_WALK:15 PK_GAIT:31
+Functions: pkClamp:16 pkIK:18 pkG:46 pkLegAt:48 pkLegMix:50 pkCycle:55 pkGait:61 pkPose:75 pkXf:86 pkBoneXf:88 pkThen:91 pkApply:93 pkSetXf:95 pkLegXf:97 pkRaster:103 pkHeroPart:107 pkPelvisXf:134 pkHeroFrame:140 pkHeroRig:147

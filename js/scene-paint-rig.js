@@ -4,7 +4,8 @@
    scene-sprites.js): 4 start frames (frame 0 = standing, also the combat sprite), a 16-frame loop of two steps and
    4 stop frames ending on the standing pose. In the loop a planted foot slides back at exactly the speed the ground
    passes (R.stride px per step = WALK_ANIM step x image height), so feet never skate; the near leg leads at phase 0.
-   Part kinds: rigid (moves with the hips and lean), leg (every outline point skinned to thigh, shin and foot, blended
+   Part kinds: rigid (moves with the hips and lean), bone (a separately painted thigh, shin or foot on its
+   bone), leg (every outline point skinned to thigh, shin and foot, blended
    over the knee and ankle so the leg bends without a seam), cloth (trails back and flutters while walking), hang
    (a hem that follows the knees), arm (swings about a pivot), pend (hangs from a pivot on its parent, e.g. a lantern).
    Rigid parts are drawn once into a cache and only moved; the others are drawn from their vectors every frame.
@@ -75,7 +76,8 @@ function pkPose(f,R){ const G=pkGait(f,R),gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy]
  const hx=pkLerp(R.hx,R.hxWalk??R.hx,G.walk); // the painting's 3/4 hip spread narrows to a side view when walking
  const leg=(s,off)=>{ const h=[R.x+off,hy],want=[h[0]+s.ax,Math.min(gA,hy+s.ay)],ik=pkIK(h,want,R.thigh,R.shin,1);
   return {h,k:ik.j,a:ik.t,fa:s.fa}; };
- return {hip,lean:(R.lean||.03)*G.walk+G.torso*(R.sway||1)*Math.PI/180, // sway: torso rocking x the capture'swalk:G.walk,p:G.p,f,
+ return {hip,lean:(R.lean||.03)*G.walk+G.torso*(R.sway||1)*Math.PI/180, // sway: torso rocking x the capture's
+ walk:G.walk,p:G.p,f,
   swing:pkG('arm',G.p+.5)*Math.PI/180*G.walk, // the near arm, opposite the near leg
   chest:(pkG('hj',G.p)-pkG('hj',G.p-.06))*L*G.walk, // the chest follows the hips' rise and fall a moment late
   near:leg(G.near,-hx),far:leg(G.far,hx)}; }
@@ -107,7 +109,10 @@ function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
   if(part.k==='pend'){ const sw=Math.atan2(A.s,A.c)-Math.atan2(B.s,B.c);
    const swing=(part.pend||.06)*Math.sin((P.p-.18)*Math.PI*4)*P.walk; // swings a step behind the stride
    T=pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)+swing),A); }
-  g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0); g.restore(); return; }
+  g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0,F.w,F.h); g.restore(); return; }
+ if(part.k==='bone'){ const r=Z[part.side],L=P[part.side],b=part.b; // a separately painted thigh, shin or foot
+  const T=b==='thigh'?pkBoneXf(r.h,r.k,L.h,L.k):b==='shin'?pkBoneXf(r.k,r.a,L.k,L.a):pkXf(r.a,L.a,L.fa);
+  g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0,F.w,F.h); g.restore(); return; }
  if(part.k==='leg'){ if(part.stand!=null&&(P.walk>0)!==!part.stand)return; // stand-only / walk-only versions
   const L=P[part.side]; g.save();
   if(part.below!=null){ const d=Math.hypot(L.k[0]-L.h[0],L.k[1]-L.h[1])||1,ux=(L.k[0]-L.h[0])/d,uy=(L.k[1]-L.h[1])/d;
