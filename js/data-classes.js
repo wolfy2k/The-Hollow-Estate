@@ -113,11 +113,10 @@ const CLASSES={
    {n:'Chain Bind',from:[2,3],to:[1,2],acc:85,crit:3,mult:.4,fx:{stun:55},desc:'Wrapped in chain. Stun chance.'},
    {n:'Gaff Spike',from:[1,2],to:[1,2],acc:90,crit:12,mult:.9,desc:'The butt-spike, for when they come close.'}]}
 };
-/* Hero walk animation of the painted walk frames (assets/h-<cls>-w0..wN.webp, made from AI sheets, kept until a class
-   is drawn from its parts sheet): `start` frames from the standing pose into the first stride, a `loop` of one gait
-   cycle (two steps), `stop` frames back to standing. loop: where each loop frame starts in the cycle; step: one step
-   as a share of the standing sprite height; steps: steps in one loop (default 2). A rigged hero (scene-paint-heroes.js)
-   replaces its entry with the rig's frames. */
+/* Hero walk animation: every hero is rigged (scene-paint-heroes.js), which overwrites its entry with the rig's frames and
+   stride; the values below are only the defaults used until the rig registers. `start` frames from the standing pose into
+   the first stride, a `loop` of one gait cycle (two steps), `stop` frames back to standing. loop: where each loop frame
+   starts in the cycle; step: one step as a share of the standing sprite height; steps: steps in one loop (default 2). */
 const WALK_ANIM={
  alchemist:{start:4,stop:4,step:.42,loop:[0,.077,.162,.252,.315,.389,.496,.572,.673,.763,.836,.935]},
  cantor:{start:4,stop:4,step:.38,loop:[0,.078,.161,.24,.313,.394,.504,.588,.681,.759,.822,.891]},

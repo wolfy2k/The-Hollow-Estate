@@ -6,7 +6,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## js/ (load order)
 - js/core.js (74) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/data.js (58) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
-- js/data-classes.js (135) Hero classes and their combat skills.
+- js/data-classes.js (134) Hero classes and their combat skills.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (146) Mission objectives and room curio outcome tables.
 - js/data-narration.js (167) Narrator lines, barks and non-repeating line picker.
@@ -93,4 +93,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (562) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:83 · Pages in modals:103 · Supplies page: storehouse list, curios beside the heirloom broker:243 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:274 · Life:320
 
-Total JS: 13512 lines in 74 files.
+Total JS: 13511 lines in 74 files.

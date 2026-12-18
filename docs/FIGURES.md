@@ -6,8 +6,8 @@ hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every 
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
-enemies **servant, ghoul, hound, doll, leech**. A new hero without a parts sheet would fall back to its painted sprite and walk frames
-(`assets/h-<cls>-w*.webp`, timing in `WALK_ANIM`, `js/data-classes.js`).
+enemies **servant, ghoul, hound, doll, leech**. The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
+the rig draws every walk. New characters (enemies next): `docs/PARTS-SHEET.md`.
 
 ## Pipeline (a hero)
 

@@ -8,7 +8,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Heroes drawn from their rig; every other class uses its painted sprite and walk frames (assets/h-<cls>-w*.webp). */
+/* Heroes drawn from their rig (all 12); their walk frames are registered under the old asset keys. */
 const PK_RIGGED=new Set(['knight','alchemist','cantor','hunter','harpooner','pilgrim','nun','reaver','witch','warden','zealot','hussite']);
 const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,

@@ -51,10 +51,9 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
   head, torso, skirt, both arms, chain, keg placed by `pins`, legs by `legs` with the foot pin moved down to the real ankle
   since the sheet's boots are tall: rig `ank` 44, `hy` 335, `hx` 38). Arms ride the chest, the chain swings from the
   handle's end. First pass: waiting for the owner's review of the walk (`.tmp/fig/hussite/walk.mp4`).
-- Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
-  for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
-  are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
-  reaver, harpooner) is one piece with both forearms. Waiting for the owner's sheets.
+- All 12 heroes are rigged. A new character (hero or enemy) follows the steps below; the old briefs
+  (`dev/parts/<class>-brief.md` + `-reference-white.png`) are templates, e.g. long robes are split into front and back
+  halves with plain legs under them, and a weapon held in both hands is one piece with both forearms.
 
 ## Steps for a hero
 
