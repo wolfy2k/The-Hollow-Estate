@@ -67,6 +67,7 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .vh.sel::before{content:'';position:absolute;inset:0;z-index:2;border:2px dashed var(--amber);border-radius:6px;background:rgba(232,163,61,.14);pointer-events:none}
 .vh.dragging{opacity:.4}
 .vplacing .vmap,.vplacing .vh{cursor:crosshair}
+.vplacing #vworld{touch-action:none}
 .vbuild.vdragging .vmap,.vbuild.vdragging .vh{cursor:move}
 .village.vbad .vmap,.village.vbad .vh{cursor:not-allowed}
 .vghost{position:absolute;width:calc(var(--cs)*2);height:calc(var(--cs)*2);pointer-events:none;z-index:60;border:2px solid;border-radius:6px}
