@@ -50,7 +50,7 @@ const TUNE={
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
   // cadence: steps per second at cruise (a wary, loaded walk; brisk street pace is ~2); walkRamp: ms to reach cruise
   // at the start of a walk and to settle at its end. walkSteps: length of a corridor leg in steps (~4.9 s).
-  stepLen:.42, cadence:2, walkRamp:380, walkSteps:9,
+  stepLen:.34, cadence:2.8, walkRamp:300, walkSteps:8,
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
   // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
@@ -84,6 +84,7 @@ const TUNE={
   quietShare:.65, findGoldMult:2.2,
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
+  plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
   quiet:{lenMul:2, torchMul:.35, calm:[5,9]},
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it

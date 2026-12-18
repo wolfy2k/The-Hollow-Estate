@@ -129,7 +129,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff,pOff0=s.partyOff||0;
  // a leg is walkSteps of the heroes' own steps (a longer road, lenMul, proportionally more), but never so short that
  // the crossroads left behind is still on screen when the next one arrives (half a screen plus a signpost)
- const len=extLegLen(EXP.map.rooms[toId]),span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
+ const len=extLegLen(EXP.map.rooms[toId])*(opts.plain?TUNE.exterior.plainLenMul:1),span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
  const groundDist=Math.round(Math.max(TUNE.exterior.walkSteps*gaitStepPx(),VW*.5+180)*span*len);
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
@@ -189,7 +189,7 @@ async function moveExteriorTo(nextId){
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).n; }
  extStepTorch(to);
  if(!eventKind){
-  await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true});
+  await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:!isQuietTrack(to)});
   await arriveExterior(nextId);
   return;
  }

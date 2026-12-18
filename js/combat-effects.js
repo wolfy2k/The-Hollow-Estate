@@ -49,7 +49,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
   if(obj.n==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
  updateHUD(); await gsleep(1500); }
 async function damageUnit(u,amt,opts={}){ if(u.dead)return;
- const wasDd=u.dd; u.hp-=amt; u.flash=1;
+ const wasDd=u.dd; u.hp-=amt; u.flash=1; u.hurt=1;
  if(u.side==='hero'){ u.hero.hp=Math.max(0,Math.round(u.hp));
   if(u.hp<=0&&!wasDd){ u.hp=0; u.dd=true;
    showBanner('DEATH’S DOOR',u.name+' teeters on the threshold!',true,1700);

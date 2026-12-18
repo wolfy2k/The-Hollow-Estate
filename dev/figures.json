@@ -120,6 +120,7 @@
   "eps": 2.0,
   "chroma": 1.4,
   "draw": [
+   "uarm_b",
    "coat_b",
    "foot_f",
    "thigh_f",
@@ -130,9 +131,10 @@
    "tasset",
    "coat_f",
    "torso",
+   "uarm_n",
    "head",
-   "arms",
-   "lantern"
+   "lantern",
+   "harpoon"
   ]
  },
  "e-servant": {
@@ -367,9 +369,10 @@
    "thigh_n",
    "robe_f",
    "torso",
-   "head",
+   "censer",
    "arm_n",
-   "censer"
+   "head",
+   "mantle"
   ]
  },
  "warden": {

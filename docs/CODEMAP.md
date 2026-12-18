@@ -10,7 +10,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (146) Mission objectives and room curio outcome tables.
 - js/data-narration.js (167) Narrator lines, barks and non-repeating line picker.
-- js/data-tuning.js (122) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (123) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (158) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -32,16 +32,16 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-build.js (101) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/embark.js (346) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
-- js/scene-paint.js (60) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (151) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
-- js/scene-paint-heroes.js (166) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
+- js/scene-paint.js (66) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
+- js/scene-paint-rig.js (199) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-heroes.js (173) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (185) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
 - js/scene-skillbar.js (220) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (70) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (59) Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
 - js/scene-render.js (268) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-- js/scene-passes.js (346) Canvas exploration, combat and particle/floater render passes.
+- js/scene-passes.js (349) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (234) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (233) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
 - js/scene-exterior-sky.js (195) Exterior sky, aurora, moon, Ještěd mountain pass, distant ridges and mid-ground forest.
@@ -50,7 +50,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-bg.js (262) Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
 - js/scene-bg-fx.js (155) Canvas background dressing and atmosphere: corridor trim, seams, fog, vignette, snow.
 - js/scene-sprites.js (243) Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
-- js/scene-figures.js (238) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
+- js/scene-poses.js (36) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
+- js/scene-figures.js (244) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (191) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-doors.js (332) Canvas doors: doorway layout, frame, leaves, weathering and plaque.
 - js/scene-props.js (312) Canvas doors and room objects (curios) for the exploration scene.
@@ -86,11 +87,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (184) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-smoke.js (529) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/types.d.ts (167) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:61 Provision:74 Mission:78 RoadLeg:83 Combat:88 Room:94 Expedition:108 Game:128 UIState:155
+- dev/types.d.ts (169) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:61 Provision:76 Mission:80 RoadLeg:85 Combat:90 Room:96 Expedition:110 Game:130 UIState:157
 
 ## css/
 - css/base.css (431) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:183 · Modals & Map Nodes:184 · Embark, Destinations & Party Slots:256 · Short Landscape & Portrait Overrides:331 · Checklist, Toast, Spend Feedback & Mobile Topbar:348
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (562) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:83 · Pages in modals:103 · Supplies page: storehouse list, curios beside the heirloom broker:243 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:274 · Life:320
 
-Total JS: 13514 lines in 74 files.
+Total JS: 13621 lines in 75 files.

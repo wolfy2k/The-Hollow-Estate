@@ -26,6 +26,17 @@ for (const f of jsFiles) if (!loaded.includes(f)) err(`js/${f} is not loaded by 
 for (const f of loaded) if (!jsFiles.includes(f)) err(`index.html loads js/${f} which does not exist`);
 if (loaded.at(-1) !== 'init.js') err('init.js must be the last script (it boots the game)');
 
+/* Walking pace: the party moves at one ground speed, so a hero with a shorter step than the others moves his legs faster.
+   Every rig's step (share of his height, as pkHeroRig works it out) must stay near the party's median. */
+{ const rig = read('js/scene-paint-rig.js'), num = (s, k, d) => +(new RegExp(`\\b${k}:(-?[\\d.]+)`).exec(s)?.[1] ?? d);
+  const stride = num(rig, 'stride', NaN), cap = +(/PK_PACE=([\d.]+)/.exec(rig)?.[1] ?? NaN);
+  const steps = [...read('js/scene-paint-heroes.js').matchAll(/pkHero\('(\w+)'[\s\S]*?\bR:\{([\s\S]*?)\},\s*parts:/g)].map(([, cls, R]) =>
+    [cls, Math.min(stride * (num(R, 'thigh', NaN) + num(R, 'shin', NaN)) * num(R, 'reach', 1) / num(R, 'gy', NaN), cap)]);
+  const mid = steps.map(s => s[1]).sort((a, b) => a - b)[steps.length >> 1];
+  if (!steps.length || steps.some(s => !(s[1] > 0))) err('walking pace: cannot read the hero rigs in js/scene-paint-heroes.js');
+  for (const [cls, v] of steps) if (v < mid * .9 || v > mid * 1.2)
+    err(`js/scene-paint-heroes.js: ${cls} steps ${v.toFixed(3)} of his height, the party ${mid.toFixed(3)}: his legs will move at another speed (reach)`); }
+
 /* 2. Top-level names defined twice across files (one shared global scope: the later silently wins). */
 const defs = new Map();
 for (const f of loaded) {

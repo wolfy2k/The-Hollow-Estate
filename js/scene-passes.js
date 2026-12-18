@@ -95,12 +95,15 @@ function exploreExteriorProps(ctx,t,dt,s){
    s.doors=[]; s.objectRect=null; s.objFoot=null; s.doorLabelBottom=null; s.doorRec=0;
    // departing landmark scrolls cleanly off-screen to the left at exact 1.0x road speed
    const depOff=(tr.door0||0)-trav;
-   if(depOff>-VW-240){
+   // once the party has walked past it, the old post dissolves (a short leg must not leave it hanging at the screen edge
+   // while the next crossroads arrives): full strength until it is level with the party, gone by the screen's left edge
+   const depA=PORTRAIT?1:clamp((VW*.68+depOff-VW*.1)/(VW*.3),0,1);
+   if(depOff>-VW-240&&depA>0){
     if(tr.leaveRoadObj){
-     drawExteriorObject(ctx,t,tr.from,depOff,false,1,tr.leaveRoadObj);
+     drawExteriorObject(ctx,t,tr.from,depOff,false,depA,tr.leaveRoadObj);
     }else if(tr.from!=null){
-     drawSignpost(ctx,t,tr.from,depOff,false,1);
-     drawExteriorObject(ctx,t,tr.from,depOff,false,1);
+     drawSignpost(ctx,t,tr.from,depOff,false,depA);
+     drawExteriorObject(ctx,t,tr.from,depOff,false,depA);
     }
    }
    // approaching roadside find or destination crossroads scrolls cleanly in from the right
@@ -166,7 +169,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const sway=mix(gaitLean,idle.sway);
   const cw=campWalk(i,heroes.length,pos,sit); // his own way to / from the camp fire
   const g=mine?(er&&er.gait)||null:s.walking!==0?s.gait||null:cw; // the walk he is on: {d, D} px
-  const layers=heroWalk(an,h,g,mine||cw?0:i);
+  const layers=standPose(an,h,t,s,g,rim)||heroWalk(an,h,g,mine||cw?0:i);
   if(cw)pos.flip=cw.flip;
   let x=pos.x,alpha=1;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;

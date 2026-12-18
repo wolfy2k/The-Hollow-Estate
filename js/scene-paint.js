@@ -9,23 +9,29 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** @type {Record<string,{w:number,h:number,draw:(g:CanvasRenderingContext2D,arg:any)=>void,arg:any}>} */
+/** @type {Record<string,{w:number,h:number,draw:(g:CanvasRenderingContext2D,arg:any)=>void,arg:any,done?:boolean}>} */
 const PAINTERS={};
 /** Register a drawn image under an asset key. */
 function pkRegister(src,w,h,draw,arg){ PAINTERS[src]={w,h,draw,arg}; }
 /** Draw a registered figure into a canvas that stands in for a loaded image. */
 function pkImage(src){ const p=PAINTERS[src],c=document.createElement('canvas'); c.width=p.w; c.height=p.h;
- p.draw(c.getContext('2d'),p.arg);
+ p.draw(c.getContext('2d'),p.arg); p.done=true;
  return Object.assign(/** @type {any} */(c),{complete:true,naturalWidth:p.w,naturalHeight:p.h,src:'paint:'+src}); }
 /** Install every registered figure into the image table: drawn on first read, then kept. Then draws them all ahead
  *  of need, one per idle moment (standing sprites and enemies first, walk frames after), so no fight or walk ever
- *  waits for a first drawing (~50-120 ms each). */
+ *  waits for a first drawing (~50-120 ms each). Pose frames are drawn only for the party (pkDrawSoon). */
 function pkInstall(table){ Object.keys(PAINTERS).forEach(src=>{ let c=null;
  Object.defineProperty(table,src,{configurable:true,enumerable:true,get(){ return c||(c=pkImage(src)); }}); });
- const todo=Object.keys(PAINTERS).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0)),w=/** @type {any} */(window);
+ const todo=Object.keys(PAINTERS).filter(k=>!/-(idle|hit)\d+\./.test(k)).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0));
+ const w=/** @type {any} */(window);
  const next=()=>{ const src=todo.shift(); if(!src)return; void table[src]; later(); };
  const later=()=>w.requestIdleCallback?w.requestIdleCallback(next,{timeout:4000}):setTimeout(next,60); // check-ok
  later(); }
+let pkSoon=false; // a drawing is already waiting for an idle moment
+/** Draw one registered figure of an image table at the next idle moment, one at a time (asked again until it is done). */
+function pkDrawSoon(table,src){ if(pkSoon)return; pkSoon=true; const w=/** @type {any} */(window);
+ const go=()=>{ pkSoon=false; void table[src]; };
+ if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:2000}); else setTimeout(go,60); } // check-ok
 
 const pkLerp=(a,b,t)=>a+(b-a)*t;
 const pkSmooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);

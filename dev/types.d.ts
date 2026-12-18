@@ -63,6 +63,8 @@ interface Unit {
   hp: number; maxHp: number; dispHp: number; buffs: any[]; dots: Record<string, any>; stun: boolean; mark: number; dd: boolean; dead: boolean;
   x: number; y: number; homeX: number; homeY: number; scale: number; alpha: number; phase: number;
   recoil: number; flash: number; lean: number; deathP: number;
+  /** 1..0 after a blow: the flinch pose. poseQ / poseT: breath 0..1 and its last scene time (scene-poses.js). */
+  hurt?: number; poseQ?: number; poseT?: number;
   // optional combat / render bookkeeping
   big?: boolean; small?: boolean; tint?: number; stunGuard?: boolean; nextSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;

@@ -70,6 +70,17 @@ registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.
 `pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read and pre-drawn
 at idle, so `drawSprite`, the bake cache, outline, rim light and death dissolve work on it unchanged.
 
+## Standing poses (`js/scene-poses.js`)
+
+A standing hero shows pose frames drawn by the same rig: `idle` (one breath, 12 frames blended into each other,
+or it ticks: chest, then head and arms, then whatever hangs) and `hit` (a flinch, 10 frames, half a second after `damageUnit`, a trap or a curio's sting). The motion is
+`pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` picks the frame. Keys:
+`assets/h-<cls>-idle<i>.webp`, `-hit<i>.webp`, 480 px tall, drawn at idle moments for the party only. A frame costs
+~50-80 ms to draw and ~30 ms to bake (software rendering), so sets are baked one frame at a time and the hero keeps his
+still figure until a set is complete (also when dimmed, targeted or dead, and with reduced motion). A new pose: a branch in
+`pkAct`, a count in `PK_POSE`, a `reg` line in `pkHeroRig`, its choice in `heroPose`. Nothing may move above the painted
+height or past the side pad (`pad` in the spec), or it is cut off.
+
 ## The walk rig (`js/scene-paint-rig.js`)
 
 The gait is a **real human walk**: `PK_GAIT`, one cycle from the CMU Graphics Lab Motion Capture Database (subject 07
@@ -79,7 +90,7 @@ Frames: 4 start (frame 0 = standing = the combat sprite), a 24-frame loop of two
 
 Settings kept for the knight (owner's feedback): short steps `reach .7` with a straight planted leg (`pkCycle` raises
 the hips), hips narrowing to a side view while walking (`hxWalk`), torso rocking (`sway 2.5`), cloth answering each step
-late (`delay`), lantern a pendulum, a small arm swing (`arm.amp`). Hip joints go under the belt, never at a skirt's hem.
+late (`delay`), lantern a pendulum, a small arm swing (`arm.amp` .35; larger looked worse), opposite the near leg. Hip joints go under the belt, never at a skirt's hem.
 
 Part kinds: `rigid` (with the hips; `chest: 1` with the chest, which follows the hips' bob a moment late), `bone`
 (`side`, `b`: thigh / shin / foot, each whole on its bone), `pelvis` (`top`, `span`, `follow`: a skirt or tabard
@@ -87,4 +98,13 @@ stretched between the hips and the thighs; `lead`: a long robe whose front follo
 `band: [x0, x1]`: where its back turns into front, and both steps then spread it alike), `cloth` (`top`,
 `span`, `trail`, `flap`, `lift`, `edge`, `soft`: trails back), `arm` (swings about
 `S.arm.piv`; with `far: 1` about `S.arm2`, opposite the near arm), `pend` (`piv`, `pend`, `hang`: hangs from the arm, e.g. a lantern).
+`R.back` moves the legs back under the body while walking (the warden: painted feet far behind the hips).
+**Never shorten `reach` to hide a foot or a gap.** The party shares one ground speed, so a shorter step makes that hero's legs
+move faster than the others' (owner's complaint about the nun); `npm run check` fails when a step leaves the party's range.
+If `thigh` / `shin` change, rescale `reach` so the step stays the same. Hide the foot with `glide`, `back` or the robe instead.
+`R.glide` (0..1) keeps only that share of the foot's lift and roll: a floor-length robe (the nun), where a full step kicks the
+trailing shoe out behind the hem.
+Joints on top of these: the head turns about its neck (`R.stab`, `R.nod`), `rock: {amp}` rocks a carried arm about the
+shoulder, `flex` + `elbow: [x, y]` bends a forearm. Give everything that arm holds (a `pend` too) the same values.
+`dx` nudges a part ahead of where it was traced (the knight's lower arm, sword and lantern).
 Draw order: far leg (thigh, foot, shin), then the near leg, so the knee plate covers the thigh and the greave the foot.

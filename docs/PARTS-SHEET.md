@@ -20,19 +20,25 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 - **Cantor: rigged** (from `cantor-muse-2.png`, the first robed hero; every part placed by `pins`, legs by `legs`). Only the
   belt and the cloth under the far sleeve, which the sheet lacks, are cut from the painting. Waiting for the owner's
   review of the walk. (`cantor-muse-1.png` split the bell arm in two and drew a plainer stole; no longer used.)
-- **Harpooner: rigged** (from `harpooner-muse-1.png`; head, torso, coat halves and lantern placed by `pins`, legs by
-  `legs`). Both arms and the harpoon are one rigid piece cut from the painting: the sheet's forearm piece holds the
-  shaft in another pose. The sheet's extra short skirt (not in the brief) covers the hip joints between the coat
-  halves. Waiting for the owner's review of the walk.
+- **Harpooner: re-rigged from `harpooner-muse-2.jpg`** (JPG on white, `trim: 1`; all 14 parts at one scale, ~.75 figure px
+  per sheet px; head, torso, front coat, near upper arm, harpoon and lantern placed by `pins`, the rest by hand). Nothing
+  is cut from the painting any more: both forearms and the harpoon are the sheet's one piece. The front coat's dark
+  opening is erased so the legs show through it, with the back half darkened behind them. The ankle balls under the boot
+  cuffs are erased (they showed as circles over the shoes). Only the short skirt over the hips (`tasset`) still comes
+  from `harpooner-muse-1.png`, so cut both sheets (`-s1`, `-s2`). Waiting for the owner's review of the walk.
 - **Pilgrim: rigged** (from `pilgrim-muse-1.png`, a JPG on white; everything above the legs placed by `pins`, legs by
   hand). The cross staff and its arm are cut from the painting (the sheet's staff is a fifth shorter and its cross
   smaller). The sheet drew each shin with its own front-facing foot (erased under the side-view boot), a cuff on both
   shin and boot, and two nearly equal whole skirts; the darker one matches the painting and is used for both halves.
   Waiting for the owner's review of the walk.
-- **Nun: rigged** (from `nun-muse-1.png`, a JPG; head, torso, front arm, censer and front robe placed by `pins`, the veil
-  and back robe by hand, legs by `legs`). The staff arm is the sheet's one-piece back arm, pinned by the cross and the spear
-  tip. The robe hides the legs, so only the shoes show: stride short (`reach .35`, `standX [-6, 6]`), because a longer one
-  swung the trailing shoe out past the back of the hem. Waiting for the owner's review of the walk.
+- **Nun: re-rigged from `nun-muse-2.jpg`** (JPG on white, `trim: 1`; 14 parts in the brief's order; head, torso, front robe,
+  both arms and censer placed by `pins`, the veil and back robe by hand, legs by `legs`, feet by hand `s` 1.15). The sheet's
+  head wears only the wimple, so the hood and its shoulder drape (`mantle`) are cut from the painting and turn with the head,
+  over the front arm; the sheet's veil, narrowed and tilted back, trails behind. The sheet painted shoes into the front
+  robe's hem: erased, so only the rig's shoes show. Hidden legs are narrowed (`sx` .45 / .75) and `R.glide` .3 keeps the feet
+  low and flat, or the trailing shoe kicks out behind the hem. The chains run up inside the fist (censer drawn before the
+  arm). Waiting for the owner's review of the walk. (`nun-muse-1.png` had the veil on both head and back part, which showed
+  as a double hood; no longer used.)
 - **Reaver: rigged** (from `reaver-muse-1.jpg`, a JPG on white, `trim: 1`; head, torso, skirt, cape and the near upper arm
   placed by `pins`, legs by `legs`, the back upper arm and skull trophy by hand). Both forearms and the axe are one rigid
   piece (the sheet's own). The sheet's feet came out at two scales: both are set to `s` .92 by hand. The skirt is drawn

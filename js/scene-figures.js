@@ -144,6 +144,7 @@ function unitSmoothState(u,dt){
   if(Math.abs(u.hero.stress-u.dispStress)<.05)u.dispStress=u.hero.stress; }
  u.recoil=(u.recoil||0)*Math.pow(.0001,dt*2.4);
  u.flash=Math.max(0,(u.flash||0)-dt*5);
+ u.hurt=Math.max(0,(u.hurt||0)-dt*2); // the flinch: half a second
  if(u.homeX!=null&&!u.lunging){u.x+=(u.homeX-u.x)*Math.min(1,dt*5.5);
   u.y+=(u.homeY-u.y)*Math.min(1,dt*5.5);}
 }
@@ -185,7 +186,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
  const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
- drawSprite(ctx,u.img,u.x+(u.recoil||0)+(isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0),y+celeb,h,{
+ const o={
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
@@ -198,7 +199,12 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   // warm edge faces the lantern between the lines (portrait: from below)
   rimDX:dim?0:PORTRAIT?0:(u.side==='hero'?7:-7),
   rimDY:dim?0:PORTRAIT?7:0,
-  glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null});
+  glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
+ // a hero breathes and flinches part by part; dimmed, targeted or falling he keeps the still figure
+ const still=u.dead||dim||isTarget||u.side!=='hero';
+ const layers=still?null:heroPose(u,u.hero.cls,t,{...o,fh:480},{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
+ const step=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0;
+ drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,layers?{...o,layers,slot:'hero'+u.uid}:o);
  ctx.restore();
 }
 /* Queue the unit nameplate and target/active marker. */
