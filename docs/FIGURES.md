@@ -5,7 +5,7 @@ traced from paintings. Enemies stand in their painted pose; heroes walk on a **r
 hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
 has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
 
-Done: heroes **knight, alchemist**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
+Done: heroes **knight, alchemist, hunter**; enemies **servant, ghoul, hound, doll, leech**. Every other hero uses its painted sprite and its
 old painted walk frames (`assets/h-<cls>-w*.webp`, timing in `WALK_ANIM`, `js/data-classes.js`) until it has a parts sheet.
 
 ## Pipeline (a hero)
@@ -38,6 +38,7 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
      and lanterns (the sheet seen between tatters or links).
    - `"paint": [[x, y], ...]`: the part is cut from the painting by that polygon, in place (the alchemist's raised arm:
      foreshortened in the painting, drawn long on the sheet; fine for a rigid part that never moves).
+   - `"erase": [[x, y], ...]` clears that polygon (figure px) from a placed part (an elbow the painting hides).
    - `s` of a one-pin part is part px to **layer** px (2 x figure): a part that comes out half size wants double `s`.
    - `draw`: bottom part first. `python dev/parts_sheet.py fit <cls>` can guess placements by matching colours, but
      only for big visible parts; pins are what holds.

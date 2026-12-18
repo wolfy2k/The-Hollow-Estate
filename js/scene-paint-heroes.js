@@ -9,7 +9,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* Heroes drawn from their rig; every other class uses its painted sprite and walk frames (assets/h-<cls>-w*.webp). */
-const PK_RIGGED=new Set(['knight','alchemist']);
+const PK_RIGGED=new Set(['knight','alchemist','hunter']);
 const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,
    so the legs move as whole painted plates (bone) and nothing is invented. */
@@ -37,5 +37,16 @@ pkHero('alchemist',{pad:30,arm:{piv:[86,150],amp:.3},chest:.5,
   {n:'shin_n',k:'bone',side:'near',b:'shin'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
   {n:'coat_f',k:'pelvis',top:312,span:220,follow:.4},{n:'backing',k:'rigid',chest:1},
   {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'}]});
+/* The hunter (dev/parts/hunter-parts.json): both hands on the crossbow, so the arms ride the chest; the pack is cut
+   from the painting (not on the sheet) and the long quiver tucks behind it. */
+pkHero('hunter',{pad:30,chest:.5,
+ R:{x:141,gy:636,hy:316,hx:40,hxWalk:10,thigh:148,shin:133,ank:41,toe:80,heel:30,standX:[-27,-10],lean:.03,reach:.75,sway:2.5},
+ parts:[{n:'quiver',k:'rigid',chest:1},{n:'pack',k:'rigid',chest:1},
+  {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
+  {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'foot_n',k:'bone',side:'near',b:'foot'},
+  {n:'shin_n',k:'bone',side:'near',b:'shin'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
+  {n:'coat_b',k:'cloth',top:300,span:165,trail:22,flap:5,lift:4,edge:160,soft:80},{n:'coat_a',k:'pelvis',top:300,span:160,follow:.4},
+  {n:'farm',k:'rigid',chest:1},{n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
+  {n:'uarm_n',k:'rigid',chest:1},{n:'bow',k:'rigid',chest:1}]});
 /* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
 ['servant','ghoul','hound','doll','leech'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));

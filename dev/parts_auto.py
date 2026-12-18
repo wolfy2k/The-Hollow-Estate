@@ -208,7 +208,7 @@ def pins(cls, names, write):
             continue
         img = part_img(cls, p)
         M, inl = sift_place(ref, img, sift)
-        if M is None or inl < 8:
+        if M is None or inl < 8 or not .05 < np.hypot(*M[:, 0]) / res < 3:  # too few, or collapsed onto one spot
             print('pins %-8s no reliable match (%d inliers): pin it from the grid' % (n, inl))
             continue
         ys, xs = np.nonzero(img[..., 3] > 128)

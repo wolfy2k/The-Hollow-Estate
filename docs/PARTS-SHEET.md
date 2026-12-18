@@ -9,7 +9,9 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 - **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
   the painting). Owner: "not bad, tune later".
 - **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting; head, torso,
-  hanging arm and coat flap placed by `parts_auto.py pins`, legs by `legs`). Waiting for the
+  hanging arm and coat flap placed by `parts_auto.py pins`, legs by `legs`).
+- **Hunter: rigged** (from `hunter-muse-1.png`; the pack cut from the painting, the crossbow piece's own elbow erased
+  behind the full sleeve; Muse gave one forearm on the crossbow and the other apart, which suits arms riding the chest). Waiting for the
   owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
   "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
 - Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
@@ -74,3 +76,7 @@ from the painting.
   the knee, so the trouser bunches over the shin's cuff instead of the cuff reading as a boot top.
 - A coat open at the front: the flap that covers the near leg in the painting goes in front of the legs, the other half
   behind them. A swinging arm opens a gap to the coat behind it: a flat dark `solid` backing fills it.
+- A closed knee-length coat (hunter): a thigh swinging back pokes out past the coat's back edge (slivers between the
+  ragged hem's tatters). Make the back half `cloth` that trails (`trail` ~20, `edge` at the body's middle), not a
+  `pelvis` that only follows the thighs.
+- A part Muse drew with an extra bit the painting hides (the crossbow piece's elbow): `"erase": [[x, y], ...]`.

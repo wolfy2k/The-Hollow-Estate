@@ -12,7 +12,8 @@ usage:
         measured from the leg parts (.tmp/parts-<cls>-*.png)
 dev/parts/<cls>-parts.json: {"ref": "h-knight.webp", "res": 2, "draw": [names bottom first],
   "parts": {"<name>": {"id": N, "fit": {"s":, "r":, "x":, "y":}}}} (r degrees; x, y where the part's centre lands in
-  figure pixels). A part {"paint": [[x, y], ...]} is cut from the painting by that polygon (figure px), in place. Write "id" by reading the contact sheet; "fit" is filled by the fit step."""
+  figure pixels). A part {"paint": [[x, y], ...]} is cut from the painting by that polygon (figure px), in place;
+  "erase": [[x, y], ...] clears that polygon (figure px) from a placed part. Write "id" by reading the contact sheet; "fit" is filled by the fit step."""
 import json
 import os
 import sys
@@ -356,6 +357,10 @@ def build(cls):
         else:
             print('build: %s has no pins and no fit' % n)
             continue
+        if 'erase' in p:  # figure-px polygon cleared from the placed part (a bit the painting hides, like an elbow)
+            m = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(m, [np.round(np.array(p['erase'], float) * res).astype(np.int32)], 255)
+            L[n][..., 3][m > 0] = 0
         cv2.imwrite(os.path.join(out, 'layer-%s.png' % n), L[n])
     comp = np.zeros((H, W, 4), np.float32)
     for n in spec.get('draw', list(L)):
