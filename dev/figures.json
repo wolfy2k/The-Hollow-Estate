@@ -193,6 +193,32 @@
    }
   ]
  },
+ "cantor": {
+  "layers": "parts/cantor",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "k_part": {
+   "book": 40
+  },
+  "draw": [
+   "arm_r",
+   "shin_f",
+   "foot_f",
+   "thigh_f",
+   "shin_n",
+   "foot_n",
+   "thigh_n",
+   "robe_b",
+   "robe_f",
+   "torso",
+   "stole",
+   "head",
+   "arm_n",
+   "book"
+  ]
+ },
  "hunter": {
   "layers": "parts/hunter",
   "res": 2,

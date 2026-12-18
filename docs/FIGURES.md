@@ -80,6 +80,6 @@ late (`delay`), lantern a pendulum, a small arm swing (`arm.amp`). Hip joints go
 
 Part kinds: `rigid` (with the hips; `chest: 1` with the chest, which follows the hips' bob a moment late), `bone`
 (`side`, `b`: thigh / shin / foot, each whole on its bone), `pelvis` (`top`, `span`, `follow`: a skirt or tabard
-stretched between the hips and the thighs), `cloth` (`top`, `span`, `trail`, `flap`, `lift`, `edge`, `soft`: trails
-back), `arm` (swings about `S.arm.piv`), `pend` (`piv`, `pend`, `hang`: hangs from the arm, e.g. a lantern).
+stretched between the hips and the thighs; `lead`: a long robe whose front follows the leading thigh), `cloth` (`top`,
+`span`, `trail`, `flap`, `lift`, `edge`, `soft`: trails back), `arm` (swings about `S.arm.piv`), `pend` (`piv`, `pend`, `hang`: hangs from the arm, e.g. a lantern).
 Draw order: far leg (thigh, foot, shin), then the near leg, so the knee plate covers the thigh and the greave the foot.

@@ -14,6 +14,11 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
   behind the full sleeve; Muse gave one forearm on the crossbow and the other apart, which suits arms riding the chest). Waiting for the
   owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
   "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
+- **Cantor: rigged** (from `cantor-muse-1.png`, the first robed hero; the bell arm with the far chest and the stole with
+  the chest between its bands are cut from the painting; head, torso, lowered arm, book and the robe's back half placed
+  by `pins`, legs by `legs`). Waiting for the owner's review of the walk. The sheet split the bell arm in two (a
+  horizontal upper sleeve and the forearm with its drape, 15 pieces instead of 14), drew the torso with the near upper
+  sleeve that the lowered arm repeats, and made the stole longer and plainer than painted (no embroidered top).
 - Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
   for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
   are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
@@ -80,3 +85,14 @@ from the painting.
   ragged hem's tatters). Make the back half `cloth` that trails (`trail` ~20, `edge` at the body's middle), not a
   `pelvis` that only follows the thighs.
 - A part Muse drew with an extra bit the painting hides (the crossbow piece's elbow): `"erase": [[x, y], ...]`.
+
+## Lessons from the cantor (robes)
+
+- Muse reads "front and back half" of a robe as **forward and rear** (maroon front, dark trailing back), not near and
+  far. Both halves then go **in front of the legs** (`pelvis` with `lead`: the robe's front follows the leading thigh,
+  its back the trailing one), so only the shoes step out under the hem. `follow .3` keeps a heavy robe calm; `.4` flared
+  the hem up like a bell.
+- Slippers under a robe: draw the shin **before** the shoe (shin, foot, thigh), so the shoe covers the stocking's cut end.
+- A painting cut rigid with the chest (stole, far chest) meets a sheet part with a seam: end the cut on an ink line (the
+  collar), cover the torso part's hem with it, and `tone` the sheet part to the painting's colours (the sheet's maroon
+  robe was twice as bright).
