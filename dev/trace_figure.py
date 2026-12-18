@@ -160,6 +160,10 @@ def underpaint(im, own, above, p, done):
     t = p.get('template')
     if t:
         timg, tm = warp_leg(done[t['from']][0], done[t['from']][1], t['src'], t['dst'])
+        if t.get('noblue'):  # cloth of another part seen between the template's plates: shadow instead
+            b, g, r = (timg[..., i].astype(int) for i in range(3))
+            blue = tm & (b > r + 18) & (b >= g)
+            timg[..., :3][blue] = (timg[..., :3][blue] * .35).astype(np.uint8)
         tone = np.array(t.get('tone', [1, 1, 1]), float)[::-1]
         if t.get('replace'):  # the whole limb is the template: its main body only, never stray strips around it
             n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(tm.astype(np.uint8), cv2.MORPH_OPEN,
