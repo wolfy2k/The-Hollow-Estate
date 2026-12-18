@@ -19,6 +19,10 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
   by `pins`, legs by `legs`). Waiting for the owner's review of the walk. The sheet split the bell arm in two (a
   horizontal upper sleeve and the forearm with its drape, 15 pieces instead of 14), drew the torso with the near upper
   sleeve that the lowered arm repeats, and made the stole longer and plainer than painted (no embroidered top).
+- **Harpooner: rigged** (from `harpooner-muse-1.png`; head, torso, coat halves and lantern placed by `pins`, legs by
+  `legs`). Both arms and the harpoon are one rigid piece cut from the painting: the sheet's forearm piece holds the
+  shaft in another pose. The sheet's extra short skirt (not in the brief) covers the hip joints between the coat
+  halves. Waiting for the owner's review of the walk.
 - Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
   for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
   are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
@@ -79,6 +83,10 @@ from the painting.
 - Thighs: owner wants them full width as painted (narrowing them to 75 % read as too thin).
 - Cloth legs (alchemist): draw the trouser thigh **over** the shin (foot, shin, thigh) and pin its bottom a little below
   the knee, so the trouser bunches over the shin's cuff instead of the cuff reading as a boot top.
+- Arms and weapon all rigid with the chest (harpooner): nothing moves against the torso, so a `paint` cut keeps the
+  painted pose exactly. Keep the polygon tight to the glove where it lies over the coat: painted coat inside it stays
+  put while the coat moves and shows as a straight edge.
+- Boots with knee guards (harpooner): draw the shin **over** the thigh (knight order) and pin it at the guard's centre.
 - A coat open at the front: the flap that covers the near leg in the painting goes in front of the legs, the other half
   behind them. A swinging arm opens a gap to the coat behind it: a flat dark `solid` backing fills it.
 - A closed knee-length coat (hunter): a thigh swinging back pokes out past the coat's back edge (slivers between the

@@ -113,6 +113,28 @@
    }
   }
  },
+ "harpooner": {
+  "layers": "parts/harpooner",
+  "res": 2,
+  "k": 24,
+  "eps": 2.0,
+  "chroma": 1.4,
+  "draw": [
+   "coat_b",
+   "foot_f",
+   "thigh_f",
+   "shin_f",
+   "foot_n",
+   "thigh_n",
+   "shin_n",
+   "tasset",
+   "coat_f",
+   "torso",
+   "head",
+   "arms",
+   "lantern"
+  ]
+ },
  "e-servant": {
   "src": "e-servant.webp",
   "k": 40,
