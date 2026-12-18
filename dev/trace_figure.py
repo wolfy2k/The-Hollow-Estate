@@ -51,10 +51,8 @@ def part_masks(spec, opaque):
     taken = np.zeros((h, w), bool)
     masks = []
     for p in spec['parts']:
-        if 'poly' in p:
-            m = np.zeros((h, w), np.uint8)
-            cv2.fillPoly(m, [np.array(p['poly'], np.int32)], 1)
-            m = m.astype(bool) & opaque & ~taken
+        if 'poly' in p or 'polys' in p:
+            m = poly_mask((h, w), p.get('polys', [p.get('poly')])) & opaque & ~taken
         else:
             m = opaque & ~taken
         taken |= m

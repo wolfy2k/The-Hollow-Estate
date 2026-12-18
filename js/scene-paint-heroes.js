@@ -27,3 +27,9 @@ pkHeroRig('warden',{pad:24,
   {n:'body',k:'rigid'},
   {n:'spade',k:'pend',piv:[128,322],hang:.6,lag:.08},
   {n:'lantern',k:'pend',piv:[253,338]}]});
+pkHeroRig('hunter',{pad:44,
+ R:{x:132,gy:635,hipH:269,standUp:16,hx:32,thigh:145,shin:100,ank:40,toe:60,heel:25,stride:200,lift:26,bob:5,
+  standX:[-10,11],lean:.03},
+ parts:[{n:'legF',k:'leg',side:'far'},{n:'legN',k:'leg',side:'near'},
+  {n:'coat',k:'hang',top:382,span:90,follow:.4,flap:3},
+  {n:'body',k:'rigid'},{n:'xbow',k:'rigid'}]});
