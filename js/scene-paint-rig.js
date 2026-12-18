@@ -1,13 +1,13 @@
 /* The Hollow Estate — Ještěd · js/scene-paint-rig.js
    The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
    and the parts of a traced figure (scene-paint.js) moved by it. Frames follow WALK_ANIM (walkFrame in
-   scene-sprites.js): 4 start frames (frame 0 = standing, also the combat sprite), a 16-frame loop of two steps and
+   scene-sprites.js): 4 start frames (frame 0 = standing, also the combat sprite), a 24-frame loop of two steps and
    4 stop frames ending on the standing pose. In the loop a planted foot slides back at exactly the speed the ground
    passes (R.stride px per step = WALK_ANIM step x image height), so feet never skate; the near leg leads at phase 0.
-   Part kinds: rigid (moves with the hips and lean), bone (a separately painted thigh, shin or foot on its
-   bone), leg (every outline point skinned to thigh, shin and foot, blended
-   over the knee and ankle so the leg bends without a seam), cloth (trails back and flutters while walking), hang
-   (a hem that follows the knees), arm (swings about a pivot), pend (hangs from a pivot on its parent, e.g. a lantern).
+   Part kinds (each a separately painted part of the hero's parts sheet): rigid (moves with the hips, or the chest),
+   bone (a thigh, shin or foot on its bone), pelvis (a skirt or tabard stretched between the hips and the thighs),
+   cloth (trails back and flutters while walking), arm (swings about the shoulder), pend (hangs from a pivot on the
+   arm, e.g. a lantern).
    Rigid parts are drawn once into a cache and only moved; the others are drawn from their vectors every frame.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -93,18 +93,12 @@ function pkThen(A,B){ const r=Math.atan2(A.s,A.c)+Math.atan2(B.s,B.c),o=[0,0]; p
 function pkApply(T,x,y,out){ const dx=x-T.ox,dy=y-T.oy; out[0]=T.tx+dx*T.c-dy*T.s; out[1]=T.ty+dx*T.s+dy*T.c; }
 /** Set a canvas transform to a rigid map. */
 function pkSetXf(g,T){ g.translate(T.tx,T.ty); g.rotate(Math.atan2(T.s,T.c)); g.translate(-T.ox,-T.oy); }
-/** Skinning of one leg: rest leg r ({h,k,a}) onto posed leg L; blends over kb px about the knee, fb px about the ankle. */
-function pkLegXf(r,L,kb=26,fb=8){ const T1=pkBoneXf(r.h,r.k,L.h,L.k),T2=pkBoneXf(r.k,r.a,L.k,L.a),T3=pkXf(r.a,L.a,L.fa);
- const a=[0,0],b=[0,0],c=[0,0];
- return (x,y,o)=>{ const wk=pkSmooth((y-r.k[1]+kb)/(2*kb)),wf=pkSmooth((y-r.a[1]+fb)/(2*fb));
-  pkApply(T1,x,y,a); pkApply(T2,x,y,b); pkApply(T3,x,y,c);
-  const mx=pkLerp(a[0],b[0],wk),my=pkLerp(a[1],b[1],wk); o[0]=pkLerp(mx,c[0],wf); o[1]=pkLerp(my,c[1],wf); }; }
 /** A rigid part's raster, drawn once from its vectors (figure pixels, F.w x F.h). */
 function pkRaster(F,name){ const C=F._ras||(F._ras={}); if(C[name])return C[name];
  const c=document.createElement('canvas'); c.width=F.w; c.height=F.h; pkDrawPart(c.getContext('2d'),F,name,null);
  return (C[name]=c); }
 /** One part of a hero in pose P (Z: the standing pose, B: the hips' map, A: the swinging arm's map). */
-function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
+function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n;
  if(part.k==='rigid'||part.k==='arm'||part.k==='pend'){ let T=part.k==='rigid'?B:A;
   if(part.k==='pend'){ const sw=Math.atan2(A.s,A.c)-Math.atan2(B.s,B.c);
    const swing=(part.pend||.06)*Math.sin((P.p-.18)*Math.PI*4)*P.walk; // swings a step behind the stride
@@ -113,20 +107,11 @@ function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n,o=[0,0];
  if(part.k==='bone'){ const r=Z[part.side],L=P[part.side],b=part.b; // a separately painted thigh, shin or foot
   const T=b==='thigh'?pkBoneXf(r.h,r.k,L.h,L.k):b==='shin'?pkBoneXf(r.k,r.a,L.k,L.a):pkXf(r.a,L.a,L.fa);
   g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0,F.w,F.h); g.restore(); return; }
- if(part.k==='leg'){ if(part.stand!=null&&(P.walk>0)!==!part.stand)return; // stand-only / walk-only versions
-  const L=P[part.side]; g.save();
-  if(part.below!=null){ const d=Math.hypot(L.k[0]-L.h[0],L.k[1]-L.h[1])||1,ux=(L.k[0]-L.h[0])/d,uy=(L.k[1]-L.h[1])/d;
-   const cx=L.k[0]-ux*part.below,cy=L.k[1]-uy*part.below,B=1e4; // knee and shin only: cut across the thigh
-   g.beginPath(); g.moveTo(cx-uy*B,cy+ux*B); g.lineTo(cx+uy*B,cy-ux*B); g.lineTo(cx+uy*B+ux*B,cy-ux*B+uy*B);
-   g.lineTo(cx-uy*B+ux*B,cy+ux*B+uy*B); g.clip(); }
-  pkDrawPart(g,F,n,pkLegXf(Z[part.side],L,part.kb,part.fb)); g.restore(); return; }
  if(part.k==='pelvis'){ pkDrawPart(g,F,n,pkPelvisXf(part,P,Z,B)); return; }
  const fl=Math.sin((P.p-(part.delay??.1))*Math.PI*4)*P.walk; // cloth answers each step a moment late
- const dk=((P.near.k[0]+P.far.k[0])-(Z.near.k[0]+Z.far.k[0]))/2-(P.hip[0]-Z.hip[0]);
  pkDrawPart(g,F,n,(x,y,out)=>{ const s=pkClamp((y-part.top)/part.span,0,1);
-  if(part.k==='cloth'){ const e=Math.pow(s,1.4)*(part.edge==null?1:pkSmooth((part.edge-x)/(part.soft||70)));
-   x-=(P.walk*part.trail+fl*(part.flap||6))*e; y-=P.walk*(part.lift||0)*e; } // the edge against the body stays put
-  else x+=(dk*(part.follow??.4)+fl*(part.flap||3))*s;
+  const e=Math.pow(s,1.4)*(part.edge==null?1:pkSmooth((part.edge-x)/(part.soft||70))); // the edge at the body stays put
+  x-=(P.walk*part.trail+fl*(part.flap||6))*e; y-=P.walk*(part.lift||0)*e;
   pkApply(B,x,y,out); }); }
 /** Skin of the band between the belt and the legs (a mail skirt, trousers, a coat or robe): at its top a point moves
  *  with the hips (B), lower down more and more with the thigh under it, near or far by its x between the two hips, up

@@ -51,9 +51,6 @@ def part_masks(spec, opaque):
     taken = np.zeros((h, w), bool)
     masks = []
     for p in spec['parts']:
-        if 'copy' in p or 'under' in p:  # built from other parts' pixels in build
-            masks.append(np.zeros((h, w), bool))
-            continue
         if 'poly' in p or 'polys' in p:
             m = poly_mask((h, w), p.get('polys', [p.get('poly')])) & opaque & ~taken
         else:
@@ -97,102 +94,6 @@ def poly_mask(shape, polys):
     for q in polys:
         cv2.fillPoly(m, [np.array(q, np.int32)], 1)
     return m.astype(bool)
-
-
-def sim(a0, b0, a1, b1):
-    """2x3 map (rotation, scale, move) carrying segment a0->b0 onto a1->b1."""
-    a0, b0, a1, b1 = (np.array(v, float) for v in (a0, b0, a1, b1))
-    u, v = b0 - a0, b1 - a1
-    k = np.hypot(*v) / max(1e-6, np.hypot(*u))
-    r = np.arctan2(v[1], v[0]) - np.arctan2(u[1], u[0])
-    c, s = k * np.cos(r), k * np.sin(r)
-    M = np.array([[c, -s, 0], [s, c, 0]], float)
-    M[:, 2] = a1 - M[:, :2] @ a0
-    return M
-
-
-def warp_leg(img, mask, src, dst):
-    """A leg (image + mask) moved bone by bone from joints src {h,k,a} onto joints dst: the thigh band above the knee,
-    the shin down to the ankle, the foot below it."""
-    h, w = mask.shape
-    ys = np.arange(h)[:, None].repeat(w, 1)
-    out, om = np.zeros_like(img), np.zeros((h, w), bool)
-    foot = lambda j: [j['a'][0] + 40, j['a'][1]]
-    bands = [(sim(src['h'], src['k'], dst['h'], dst['k']), ys < dst['k'][1]),
-             (sim(src['k'], src['a'], dst['k'], dst['a']), (ys >= dst['k'][1]) & (ys < dst['a'][1] - 4)),
-             (sim(src['a'], foot(src), dst['a'], foot(dst)), ys >= dst['a'][1] - 4)]
-    for M, band in bands:
-        wi = cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_LINEAR)
-        wm = cv2.warpAffine(mask.astype(np.uint8), M, (w, h), flags=cv2.INTER_NEAREST).astype(bool)
-        out[band] = wi[band]
-        om |= wm & band
-    return out, om
-
-
-def extend(img, own, hidden, d=(0, 1), reach=90, mirror=False):
-    """Fill hidden pixels with the first own pixel found in direction d (0,1: straight below, a plate continued up
-    under a cover; -1,0: to the left, a cape continued in under the body)."""
-    out = img.copy()
-    got = np.zeros_like(own)
-    h, w = own.shape
-    for y, x in zip(*np.nonzero(hidden)):
-        for i in range(1, reach):
-            yy, xx = y + d[1] * i, x + d[0] * i
-            if not (0 <= yy < h and 0 <= xx < w):
-                break
-            if own[yy, xx]:
-                my, mx = y + d[1] * 2 * i, x + d[0] * 2 * i  # mirror: the shading continues across the edge
-                if mirror and 0 <= my < h and 0 <= mx < w and own[my, mx]:
-                    yy, xx = my, mx
-                out[y, x] = img[yy, xx]
-                got[y, x] = True
-                break
-    return out, got
-
-
-def underpaint(im, own, above, p, done):
-    """The part's own painting with its hidden area (under parts drawn over it) filled, so a limb that moves out from
-    under a tabard or a sword is whole: from a template part warped onto this one's joints (p['template']), else by
-    continuing its own paint upward, then inpainting what is left. Returns (image, part mask incl. the hidden)."""
-    out = im.copy()
-    have = own.copy()
-    hidden = poly_mask(own.shape, p.get('fill', [])) & above  # only what parts drawn over it cover: the rest pose holds
-    t = p.get('template')
-    if t:
-        timg, tm = warp_leg(done[t['from']][0], done[t['from']][1], t['src'], t['dst'])
-        if t.get('noblue'):  # cloth of another part seen between the template's plates: shadow instead
-            b, g, r = (timg[..., i].astype(int) for i in range(3))
-            blue = tm & (b > r + 18) & (b >= g)
-            timg[..., :3][blue] = (timg[..., :3][blue] * .35).astype(np.uint8)
-        tone = np.array(t.get('tone', [1, 1, 1]), float)[::-1]
-        if t.get('replace'):  # the whole limb is the template: its main body only, never stray strips around it
-            n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(tm.astype(np.uint8), cv2.MORPH_OPEN,
-                                                                               np.ones((5, 5), np.uint8)))
-            take = lab == (1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))) if n > 1 else tm
-            own = np.zeros_like(own)  # none of the painted limb's own scraps: they would fly loose
-            have = take.copy()
-        else:
-            take = tm & ~own & above
-        out[..., :3][take] = np.clip(timg[..., :3][take] * tone, 0, 255).astype(np.uint8)
-        have |= take
-        hidden = hidden & ~have
-    if hidden.any():
-        ext, got = extend(out, have, hidden, p.get('ext', (0, 1)), mirror=p.get('mirror', False))
-        out[got] = ext[got]
-        if p.get('shade'):  # invented paint under a cover sits in its shadow, darker the further from painted paint
-            dist = cv2.distanceTransform((~have).astype(np.uint8), cv2.DIST_L2, 5)
-            k = np.clip(1 - dist / p.get('fade', 40), 0, 1) * (1 - p['shade']) + p['shade'] * .45
-            out[..., :3][got] = (out[..., :3][got] * k[got][:, None]).astype(np.uint8)
-        have |= got
-        rest = hidden & ~got
-        if rest.any():
-            src = out[..., :3].copy()
-            src[~have] = 0
-            out[..., :3] = np.where(rest[..., None], cv2.inpaint(src, (~have).astype(np.uint8), 9, cv2.INPAINT_TELEA),
-                                    out[..., :3])
-            have |= rest
-    out[..., 3] = np.where(have, 255, out[..., 3])
-    return out, have
 
 
 def build_layers(name, spec):
@@ -247,31 +148,13 @@ def build(name, spec):
     draw = spec.get('draw', names[::-1])  # draw order, first = bottom
     parts, npts, done = {}, 0, {}
     for p, mask in zip(spec['parts'], masks):
-        if 'under' in p:  # a dark silhouette of those parts beneath everything: a gap opened by motion shows shadow
-            u = np.zeros_like(mask)
-            for q in p['under']:
-                u |= masks[names.index(q)]
-            u = cv2.erode(u.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
-            for q in p.get('under_top', []):  # upper legs too, down to under_y: shadow between the thighs
-                m = masks[names.index(q)].copy()
-                m[p.get('under_y', 500):] = False
-                u |= m
-            if 'under_fill' in p:  # and the crotch between them
-                u |= poly_mask(u.shape, p['under_fill']) & ~np.zeros_like(u)
-            parts[p['name']] = [[p.get('color', '#121316')], [[0, trace(u, 1.5, 3)]]]
-            continue
-        if 'copy' in p:
-            mask = masks[names.index(p['copy'])]
         z = draw.index(p['name'])
         below = np.zeros_like(mask)  # parts drawn under this one: the only ones its cut may reach into
-        above = np.zeros_like(mask)
         for q, m in zip(spec['parts'], masks):
             if draw.index(q['name']) < z:
                 below |= m
-            elif draw.index(q['name']) > z:
-                above |= m
-        img, own = underpaint(im, mask, above, p, done)
-        done[p['name']] = (img, mask)  # a template is the painted part only, never its invented paint
+        img, own = im.copy(), mask
+        img[..., 3][own] = 255
         k = p.get('k', spec.get('k', 40))  # every part has its own palette, so a small warm lantern keeps its oranges
         rmax = p.get('reach', 3)
         reach = [grown(own, own | below, r) for r in range(1, rmax + 1)]

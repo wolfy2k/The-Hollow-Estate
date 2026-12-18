@@ -1,4 +1,4 @@
-# js/scene-paint-heroes.js · 52 lines
+# js/scene-paint-heroes.js · 31 lines
 Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
-Consts: PK_RIGGED:14
-Functions: pkHero:15
+Consts: PK_RIGGED:12
+Functions: pkHero:13

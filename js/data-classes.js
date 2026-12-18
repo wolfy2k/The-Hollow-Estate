@@ -113,14 +113,11 @@ const CLASSES={
    {n:'Chain Bind',from:[2,3],to:[1,2],acc:85,crit:3,mult:.4,fx:{stun:55},desc:'Wrapped in chain. Stun chance.'},
    {n:'Gaff Spike',from:[1,2],to:[1,2],acc:90,crit:12,mult:.9,desc:'The butt-spike, for when they come close.'}]}
 };
-/* Hero walk animation (assets/h-<cls>-w0..wN.webp, cut from dev/walk/<cls>.webp, a 4 x 5 grid, by
-   dev/make_walk_frames.py, which also writes these lines; see docs/WALK-ANIMATION.md): `start` frames
-   from the standing pose into the first stride, a `loop` of one gait cycle (two steps; loop frame 0 and the frame
-   near .5 are footfalls), `stop` frames from a stride back to standing. loop: where each loop frame starts in the
-   cycle, in proportion to how much the legs change before the next one (the AI sheets come in near-duplicate pairs:
-   even timing reads as jump-hold-jump); rewritten by `python dev/make_walk_frames.py --timing`. step: one step as a
-   share of the standing sprite height, set in HEROES in the script (how fast the legs turn over for the party's pace).
-   steps: steps in one loop (default 2). */
+/* Hero walk animation of the painted walk frames (assets/h-<cls>-w0..wN.webp, made from AI sheets, kept until a class
+   is drawn from its parts sheet): `start` frames from the standing pose into the first stride, a `loop` of one gait
+   cycle (two steps), `stop` frames back to standing. loop: where each loop frame starts in the cycle; step: one step
+   as a share of the standing sprite height; steps: steps in one loop (default 2). A rigged hero (scene-paint-heroes.js)
+   replaces its entry with the rig's frames. */
 const WALK_ANIM={
  alchemist:{start:4,stop:4,step:.42,loop:[0,.077,.162,.252,.315,.389,.496,.572,.673,.763,.836,.935]},
  cantor:{start:4,stop:4,step:.38,loop:[0,.078,.161,.24,.313,.394,.504,.588,.681,.759,.822,.891]},

@@ -1,33 +1,42 @@
 # Parts sheets: animated heroes from separate painted parts
 
-Why: a walk cut from one standing painting has to invent the paint hidden behind every moving part (inner thighs, the
-space under a skirt), and that always shows. A **parts sheet** gives every body part complete, so nothing is invented.
-Until a hero has one, he uses his painted sprite and old walk frames (`PK_RIGGED` in `js/scene-paint-heroes.js` is empty).
+A walk cut from one standing painting has to invent the paint hidden behind every moving part (inner thighs, the space
+under a skirt), and that always shows as holes, blocks or dangling pieces. A **parts sheet** gives every body part
+complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`.
 
-## Plan (knight first, then the others the same way)
+## Status
 
-1. **Owner: make the sheet.** In Muse (or Gemini), upload `dev/parts/<class>-brief.md` and
-   `dev/parts/<class>-reference-white.png` and ask: "Create the image described in the brief." Try 2-3 times, keep the
-   best. Upload it in the chat.
-2. **Check the sheet** against the list below before anything else. A bad part is redone on its own:
-   "Redraw only part N (<name>) from the brief, complete, on white."
-3. **Claude: cut and assemble.** Parts are cut out by their white gaps, matched to their names, scaled to the hero's
-   game height and placed on the painting's joints (`dev/figures.json` gets `sheet` parts instead of cut polygons).
-4. **Trace** (`python dev/trace_figure.py <class>`) and **rig**: the walk rig as it is (motion-capture gait, `reach`,
-   `sway`, cloth lag, lantern pendulum) moves whole parts, so no `fill`/`template`/`under` patches are needed.
-5. **Review:** all walk frames on magenta (the gap checker) and the white-background video. Legs and hips first.
-6. **Switch on:** add the class to `PK_RIGGED`; the standing/combat sprite is the assembled sheet.
+- **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
+  the painting). Owner: "not bad, tune later".
+- Every other hero: painted sprite + old painted walk frames until it has a sheet. Ask the owner before starting one.
+
+## Steps for a hero
+
+1. **Brief**: copy `dev/parts/knight-brief.md` to `<class>-brief.md` and change the part table (e.g. the warden: hat
+   with head, red cape, halberd arm, lantern and spade on the belt; the cantor: robe in front/back halves, censer on
+   its chain). Reference: `assets/h-<class>.webp` exported as PNG on white at 2x (`dev/parts/knight-reference-white.png`).
+2. **Owner: make the sheet** in Muse (or Gemini) from the brief and the reference: "Create the image described in the
+   brief." Try 2-3 times, keep the best, upload it. A bad part is redone alone: "Redraw only part N (<name>) from the
+   brief, complete, on white." Parts of two sheets can be mixed.
+3. **Check the sheet** against the list below, then cut, place, build, trace, rig (FIGURES.md).
+4. **Review every frame on magenta yourself**, legs, hips and neck first, then show the owner the white-background
+   video. The owner spots every flaw; find them first.
 
 ## Sheet checklist
 
-- [ ] All parts present (knight: 15, see the brief), none touching another, plain white or transparent background.
-- [ ] Every part complete: no cut-off edges, nothing missing where it was hidden in the reference.
-- [ ] Same style, colours and lighting as the reference; no new armour pieces or emblem changes.
-- [ ] Legs drawn straight; thigh, shin and foot separate; the thigh starts at the hip joint, not at the skirt's hem.
-- [ ] Consistent scale (the near and far leg parts the same size).
+- [ ] All parts present, none touching another, plain white or transparent background, nothing cut off at the edge.
+- [ ] Every part complete: nothing missing where it was hidden in the reference.
+- [ ] Same style, colours and lighting as the reference; no new armour pieces or design changes (the knight's second
+      sheet redrew the mail skirt as square scales: that part was taken from the first sheet).
+- [ ] Legs straight; thigh, shin and foot separate; the thigh starts at the hip joint and is not wider than the
+      painting's (the first knight thighs were round buckets).
+- [ ] Far-side parts may come out tinted (the knight's far leg was blue): fixed with `tone`, no redo needed.
 
-## Other heroes
+## Lessons from the knight
 
-Copy `dev/parts/knight-brief.md` to `<class>-brief.md`, change the part table (e.g. the warden: hat with head, red
-cape, halberd arm, lantern and spade on the belt; the cantor: robe in front/back halves, censer on its chain) and
-export the reference with the snippet in the git history of this file (`assets/h-<class>.webp` -> PNG on white, 2x).
+- The cutter must keep white highlights (bright steel, a rim's bevel) as paint; only white ringed by ink and thick
+  enough to be an opening (a ring's eye) is background. Cloth and lanterns get `nowhite`.
+- Parts of an AI sheet are not to one scale: place each by pins on the painting, legs on the rig's joints.
+- A narrow crevice that opens while walking (between hip and shield) gets a flat dark `solid` shadow behind it rather
+  than parts moved around, which only moves the gap.
+- Thighs: owner wants them full width as painted (narrowing them to 75 % read as too thin).
