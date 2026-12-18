@@ -175,8 +175,10 @@ def underpaint(im, own, above, p, done):
     if hidden.any():
         ext, got = extend(out, have, hidden, p.get('ext', (0, 1)), mirror=p.get('mirror', False))
         out[got] = ext[got]
-        if p.get('shade'):  # invented paint under a cover sits in its shadow
-            out[..., :3][got] = (out[..., :3][got] * p['shade']).astype(np.uint8)
+        if p.get('shade'):  # invented paint under a cover sits in its shadow, darker the further from painted paint
+            dist = cv2.distanceTransform((~have).astype(np.uint8), cv2.DIST_L2, 5)
+            k = np.clip(1 - dist / p.get('fade', 40), 0, 1) * (1 - p['shade']) + p['shade'] * .45
+            out[..., :3][got] = (out[..., :3][got] * k[got][:, None]).astype(np.uint8)
         have |= got
         rest = hidden & ~got
         if rest.any():
