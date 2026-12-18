@@ -175,6 +175,8 @@ def underpaint(im, own, above, p, done):
     if hidden.any():
         ext, got = extend(out, have, hidden, p.get('ext', (0, 1)), mirror=p.get('mirror', False))
         out[got] = ext[got]
+        if p.get('shade'):  # invented paint under a cover sits in its shadow
+            out[..., :3][got] = (out[..., :3][got] * p['shade']).astype(np.uint8)
         have |= got
         rest = hidden & ~got
         if rest.any():

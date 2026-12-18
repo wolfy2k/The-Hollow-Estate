@@ -19,44 +19,52 @@ function pkIK(r,t,l1,l2,dir=1){ const dx=t[0]-r[0],dy=t[1]-r[1]; let d=Math.hypo
  const base=Math.atan2(dy,dx),c=Math.acos(pkClamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));
  const j1=[r[0]+Math.cos(base-c)*l1,r[1]+Math.sin(base-c)*l1],j2=[r[0]+Math.cos(base+c)*l1,r[1]+Math.sin(base+c)*l1];
  return {j:(j1[0]>j2[0])===(dir>0)?j1:j2,t:e}; }
-/** How far a foot rolled by fa (toe down > 0) must rise so its lowest sole point stays on the ground. */
-function pkFootDrop(fa,R){ const c=Math.cos(fa),s=Math.sin(fa);
- return Math.max(0,R.toe*s+R.ank*c-R.ank,-R.heel*s+R.ank*c-R.ank); }
-/** Leg state at loop phase q (0: heel strike in front, .5: toe-off behind): ankle x from the hip, lift, foot roll. */
-function pkLegLoop(q,R){ q=((q%1)+1)%1; const S=R.stride;
- if(q<.5){ const u=q/.5,fa=u<.12?-.22*(1-u/.12):u>.66?.55*Math.pow((u-.66)/.34,1.5):0;
-  return {ax:S/2-S*u,fa,lift:pkFootDrop(fa,R),down:1}; }
- const v=(q-.5)/.5,fa=v<.6?pkLerp(.55,.08,v/.6):pkLerp(.08,-.22,(v-.6)/.4);
- return {ax:-S/2+S*pkSmooth(v),fa,lift:pkFootDrop(fa,R)+R.lift*Math.sin(Math.PI*Math.pow(v,.75)),down:0}; } // lift peaks early
+/* One real human walk cycle, the template every hero walks by: CMU Graphics Lab Motion Capture Database
+   (mocap.cs.cmu.edu, free for any use), subject 07 trial 01 "walk", both legs averaged, 32 samples from the near
+   leg's heel strike (baked once from the capture; the capture itself is not shipped). Lengths are in leg lengths
+   (hip joint to ankle): ax ankle ahead of its hip, ay ankle below its hip, hj hip joint above the planted ankle (the
+   bob, with the knee giving a little as weight lands); pitch foot roll in degrees (toe down +: heel strike, roll, toe
+   off); torso pitch in degrees (forward +). stride: ground covered per step, measured on the planted ankle, so with
+   WALK_ANIM.step = stride x leg length / image height the planted foot never skates. */
+const PK_GAIT={
+ ax:[0.281,0.225,0.168,0.113,0.063,0.016,-0.032,-0.073,-0.117,-0.159,-0.203,-0.248,-0.297,-0.346,-0.398,-0.446,-0.49,-0.515,-0.521,
+  -0.495,-0.446,-0.384,-0.315,-0.236,-0.147,-0.048,0.057,0.174,0.276,0.355,0.386,0.374],
+ ay:[0.92,0.929,0.944,0.961,0.971,0.978,0.981,0.978,0.973,0.968,0.964,0.958,0.948,0.932,0.912,0.89,0.867,0.84,0.807,0.772,0.752,0.75,
+  0.766,0.794,0.827,0.863,0.897,0.918,0.921,0.91,0.901,0.902],
+ hj:[0.927,0.933,0.942,0.954,0.966,0.975,0.979,0.977,0.973,0.969,0.966,0.961,0.958,0.953,0.947,0.944,0.943,0.946,0.952,0.964,0.975,
+  0.986,0.994,0.997,0.994,0.99,0.987,0.984,0.98,0.974,0.969,0.963],
+ pitch:[-3.556,-1.098,-0.877,-0.848,-0.537,-0.44,-0.109,0.278,1.291,2.27,3.611,5.194,7.439,10.756,15.452,21.96,31.478,44.911,59.801,
+  69.991,70.696,66.289,56.806,44.546,33.503,21.025,7.44,-6.627,-19.105,-27.967,-29.837,-25.798],
+ torso:[-0.161,-0.201,-0.012,0.166,0.21,0.148,-0.152,-0.034,0.191,0.521,0.697,0.785,0.512,0.319,0.082,0.146,0.019,-0.092,-0.161,-0.052,
+  0.088,-0.15,-0.28,-0.43,-0.417,-0.17,-0.101,0.23,-0.088,-0.209,-0.34,-0.587],
+ stride:0.728};
+/** Gait curve k at loop phase p (wraps), linearly interpolated. */
+function pkG(k,p){ const a=PK_GAIT[k],n=a.length,x=(((p%1)+1)%1)*n,i=Math.floor(x),t=x-i; return a[i]+(a[(i+1)%n]-a[i])*t; }
+/** Leg state at loop phase q for legs L px long: ankle ahead of / below its hip, foot roll (radians). */
+function pkLegAt(q,L){ return {ax:pkG('ax',q)*L,ay:pkG('ay',q)*L,fa:pkG('pitch',q)*Math.PI/180}; }
 /** Blend two leg states; arc lifts the foot through the middle of the blend (a step taken, not a slide). */
-function pkLegBlend(A,B,w,arc,R){ const fa=pkLerp(A.fa,B.fa,w);
- return {ax:pkLerp(A.ax,B.ax,w),fa,lift:pkFootDrop(fa,R)+arc*R.lift*Math.sin(Math.PI*w),down:arc?0:1}; }
-/** Gait state of walk frame f: legs (near, far), hip height offset, arm swing, walk amount (0 stand .. 1 stride). */
-function pkGait(f,R){ const st={ax:R.standX[0],fa:0,lift:0,down:1},sf={ax:R.standX[1],fa:0,lift:0,down:1};
- const N=PK_WALK,lb=(p)=>R.bob*Math.cos(4*Math.PI*p);
- const up=-(R.standUp||0);
- if(f<=0)return {near:st,far:sf,bob:up,swing:0,walk:0,p:0};
- if(f<N.start){ const w=f/N.start,e=pkSmooth(w);
-  return {near:pkLegBlend(st,pkLegLoop(0,R),e,1,R),far:pkLegBlend(sf,pkLegLoop(.5,R),e,0,R),
-   bob:pkLerp(up,lb(0),e),swing:-e,walk:e,p:0}; }
+function pkLegMix(A,B,w,arc,L){
+ return {ax:pkLerp(A.ax,B.ax,w),ay:pkLerp(A.ay,B.ay,w)-arc*.09*L*Math.sin(Math.PI*w),fa:pkLerp(A.fa,B.fa,w)}; }
+/** Gait state of walk frame f: legs (near, far), hip height above the planted ankle, torso pitch, walk amount. Start
+ *  frames step from the painting's stance into the cycle's heel strike, stop frames step back into it. */
+function pkGait(f,R){ const L=R.thigh+R.shin,V0=R.gy-R.ank-R.hy,N=PK_WALK,hj=p=>pkG('hj',p)*L;
+ const st={ax:R.standX[0],ay:V0,fa:0},sf={ax:R.standX[1],ay:V0,fa:0};
+ if(f<=0)return {near:st,far:sf,hip:V0,torso:0,walk:0,p:0};
+ if(f<N.start){ const e=pkSmooth(f/N.start);
+  return {near:pkLegMix(st,pkLegAt(0,L),e,1,L),far:pkLegMix(sf,pkLegAt(.5,L),e,0,L),hip:pkLerp(V0,hj(0),e),
+   torso:0,walk:e,p:0}; }
  if(f<N.start+N.loop){ const p=(f-N.start)/N.loop;
-  return {near:pkLegLoop(p,R),far:pkLegLoop(p+.5,R),bob:lb(p),swing:-Math.cos(2*Math.PI*p),walk:1,p}; }
- const w=Math.min(1,(f-N.start-N.loop+1)/N.stop),e=pkSmooth(w);
- return {near:pkLegBlend(pkLegLoop(0,R),st,e,0,R),far:pkLegBlend(pkLegLoop(.5,R),sf,e,1,R),
-  bob:pkLerp(lb(0),up,e),swing:-(1-e),walk:1-e,p:0}; }
-/** Fit a rig's hips to its legs (R.hy: the hips' height in the painting): the stance leg is all but straight at
- *  mid-stance and the hips drop only as far as the stride needs at double support, so the walk bobs like a person's
- *  instead of crouching on bent knees. Sets hipH, standUp, bob and (unless given) lift. */
-function pkRigFit(R){ if(R.hy==null)return R; const L=R.thigh+R.shin,S=R.stride;
- const Vp=.985*L,Vc=Math.sqrt(Math.max(1,(.995*L)**2-(S/2)**2)),mean=(Vp+Vc)/2;
- R.bob=(Vp-Vc)/2; R.hipH=R.ank+mean; R.standUp=(R.gy-R.ank-R.hy)-mean; if(R.lift==null)R.lift=.13*L;
- return R; }
-/** Full pose of walk frame f for rig R: joints in image pixels. R: {x, gy, hipH, hx, thigh, shin, ank, toe, heel,
- *  stride, lift, bob, standX:[near,far], lean}. Returns {hip, lean, walk, swing, p, near:{h,k,a,fa}, far:{...}}. */
-function pkPose(f,R){ const G=pkGait(f,R),hy=R.gy-R.hipH+G.bob,hip=[R.x,hy];
- const leg=(s,off)=>{ const h=[R.x+off,hy],want=[h[0]+s.ax,R.gy-R.ank-s.lift],ik=pkIK(h,want,R.thigh,R.shin,1);
-  return {h,k:ik.j,a:ik.t,fa:s.fa,down:s.down}; };
- return {hip,lean:(R.lean||.035)*G.walk,walk:G.walk,swing:G.swing,p:G.p,f,
+  return {near:pkLegAt(p,L),far:pkLegAt(p+.5,L),hip:hj(p),torso:pkG('torso',p),walk:1,p}; }
+ const e=pkSmooth(Math.min(1,(f-N.start-N.loop+1)/N.stop));
+ return {near:pkLegMix(pkLegAt(0,L),st,e,0,L),far:pkLegMix(pkLegAt(.5,L),sf,e,1,L),hip:pkLerp(hj(0),V0,e),
+  torso:0,walk:1-e,p:0}; }
+/** Full pose of walk frame f for rig R (image pixels). R: x hips' centre, gy ground, hy the hips' height in the
+ *  painting, hx half the hip spread, thigh, shin, ank (ankle above the sole), standX (ankles from their hips at rest:
+ *  near, far), lean. Returns {hip, lean, walk, p, near:{h,k,a,fa}, far:{...}}. */
+function pkPose(f,R){ const G=pkGait(f,R),gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy];
+ const leg=(s,off)=>{ const h=[R.x+off,hy],want=[h[0]+s.ax,Math.min(gA,hy+s.ay)],ik=pkIK(h,want,R.thigh,R.shin,1);
+  return {h,k:ik.j,a:ik.t,fa:s.fa}; };
+ return {hip,lean:(R.lean||.03)*G.walk+G.torso*Math.PI/180,walk:G.walk,swing:0,p:G.p,f,
   near:leg(G.near,-R.hx),far:leg(G.far,R.hx)}; }
 
 /** Rigid map: rotate by r about o0, then move o0 onto o1. */
@@ -112,7 +120,10 @@ function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,
  S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,B,A)); }
 /** Register a rigged hero: the standing sprite (assets/h-<cls>.webp) and every walk frame (assets/h-<cls>-w<f>.webp),
  *  and set the class's WALK_ANIM to the rig's frames and stride. Without its traced figure nothing changes. */
-function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return; pkRigFit(S.R);
+function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
+ const R=S.R,L=R.thigh+R.shin,back=-Math.min(...PK_GAIT.ax)*L+(R.heel||25)+12,fwd=Math.max(...PK_GAIT.ax)*L+(R.toe||50)+12;
+ R.stride=PK_GAIT.stride*L; // room on both sides for the farthest the feet reach, so no frame ever clips a foot
+ S.pad=Math.ceil(Math.max(S.pad||0,back-(R.x-R.hx),R.x+R.hx+fwd-F.w));
  const w=F.w+2*(S.pad||0),h=F.h,n=PK_WALK.start+PK_WALK.loop+PK_WALK.stop,draw=(g,f)=>pkHeroFrame(g,F,S,f);
  pkRegister(`assets/h-${cls}.webp`,w,h,draw,0);
  for(let f=0;f<n;f++)pkRegister(`assets/h-${cls}-w${f}.webp`,w,h,draw,f);

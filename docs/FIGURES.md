@@ -21,7 +21,9 @@ class/enemy still uses its webp (and the old painted walk frames, `docs/WALK-ANI
      (only where a part drawn above covers it, so the standing pose stays the painting); `ext` is the direction to
      continue the part's own paint from (`[0,1]` from below, `[-1,0]` from the left, `[1,0]` from the right);
      `template` copies another part warped bone by bone onto this one's joints (the far leg from the near one:
-     `{from, src:{h,k,a}, dst:{h,k,a}, tone:[r,g,b]}`).
+     `{from, src:{h,k,a}, dst:{h,k,a}, tone:[r,g,b], replace}`; `replace` draws the whole limb from the template, e.g.
+   a far leg almost hidden in the painting, while a `copy` part keeps the painted one for the standing pose);
+   `shade` darkens invented paint (it lies in the shadow of what covered it).
 2. **Load**: `index.html` loads `assets/fig/*.js` (they fill `window.FIG`), then `js/scene-paint.js` (decoder and
    renderer), `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, and the rig specs).
 3. **Draw**: each figure is registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`,
@@ -31,16 +33,25 @@ class/enemy still uses its webp (and the old painted walk frames, `docs/WALK-ANI
 
 ## The walk rig (`js/scene-paint-rig.js`)
 
+The gait is a **real human walk**: `PK_GAIT` is one cycle from the CMU Graphics Lab Motion Capture Database
+(mocap.cs.cmu.edu, free for any use; subject 07 trial 01 "walk", both legs averaged, 32 samples). It holds the ankle path
+relative to its hip, the hip-joint height (bob and the knee giving as weight lands), the foot roll (heel strike, toe off)
+and the torso pitch, all in leg lengths/degrees, so every hero walks by it scaled to his own legs. The stride is measured
+on the planted ankle, so feet stay locked to the ground. To re-bake from another capture: parse the BVH, cut cycles at
+heel strikes (ankle forward speed falls below a quarter of the walking speed), average, resample to 32.
+
 `WALK_ANIM[cls]` is set by `pkHeroRig`: 4 start frames (frame 0 = standing = the combat sprite), a 16-frame loop of two
 steps, 4 stop frames. `walkFrame` (scene-sprites.js) picks the frame from the ground walked, and the rig's stance foot
 moves back exactly one `stride` per step, so feet never skate.
 
-Rig spec `R` (painting pixels): `x` hips' centre, `gy` ground, `hipH` hip height while walking, `standUp` how much
-higher the hips stand at rest, `hx` half the hip spread, `thigh`, `shin`, `ank` (ankle above the sole), `toe`/`heel`,
-`stride` (px per step), `lift`, `bob`, `standX` (ankles from their hips at rest: near, far), `lean`.
+Rig spec `R` (painting pixels): `x` hips' centre, `gy` ground, `hy` the hips' height in the painting, `hx` half the hip
+spread, `thigh`, `shin`, `ank` (ankle above the sole), `toe`/`heel`, `standX` (ankles from their hips at rest: near,
+far), `lean`. Put the hips at the real hip joints (thigh about as long as the shin), not at a skirt's hem. The canvas
+padding is computed from how far the feet reach.
 Measure joints on a gridded crop of the painting; keep `thigh+shin` about the standing hip-to-ankle distance.
 
-Part kinds: `rigid` (moves with the hips), `leg` (each outline point skinned to thigh/shin/foot, blended over knee and
+Part kinds: `pelvis` (`top`, `span`, `follow`: the band from belt to legs, skinned to the thighs below so skirts,
+trousers, coats and robes stretch with the stride), `rigid` (moves with the hips), `leg` (each outline point skinned to thigh/shin/foot, blended over knee and
 ankle), `cloth` (`top`, `span`, `trail`, `flap`, `lift`: trails back while walking), `hang` (`top`, `span`, `follow`,
 `flap`: a hem that follows the knees), `pend` (`piv`, `hang`, `lag`: a lantern/censer hanging from a pivot).
 

@@ -273,7 +273,8 @@
     "ext": [
      0,
      1
-    ]
+    ],
+    "shade": 0.5
    },
    {
     "name": "legF",
@@ -418,10 +419,10 @@
    "cape",
    "legF0",
    "legF",
+   "tabard",
    "legN",
    "pelvis",
    "body",
-   "tabard",
    "arm",
    "lantern"
   ]
