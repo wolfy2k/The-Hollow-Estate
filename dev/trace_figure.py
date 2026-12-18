@@ -201,8 +201,15 @@ def build_layers(name, spec):
     traced on its own, at the layers' resolution."""
     res = spec.get('res', 2)
     d = os.path.join(ROOT, 'dev', spec['layers'])
-    parts, npts, w, h = {}, 0, 0, 0
+    parts, npts = {}, 0
+    h, w = cv2.imread(os.path.join(d, 'layer-%s.png' % next(n for n in spec['draw'] if n not in spec.get('solid', {}))),
+                      cv2.IMREAD_UNCHANGED).shape[:2]
     for n in spec['draw']:
+        if n in spec.get('solid', {}):  # a flat shadow (e.g. the crevice behind a shield), figure-pixel polygon
+            q = spec['solid'][n]
+            m = poly_mask((h, w), [np.array(q['poly'], float) * res])
+            parts[n] = [[q['color']], [[0, trace(m, spec.get('eps', 1.0), 1)]]]
+            continue
         im = cv2.imread(os.path.join(d, 'layer-%s.png' % n), cv2.IMREAD_UNCHANGED)
         h, w = im.shape[:2]
         own = im[..., 3] > 110

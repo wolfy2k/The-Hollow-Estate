@@ -11,6 +11,7 @@
   "draw": [
    "cape",
    "shoulder",
+   "crevice",
    "arm_f",
    "shield",
    "thigh_f",
@@ -26,7 +27,38 @@
    "lantern",
    "arm_n",
    "forearm"
-  ]
+  ],
+  "solid": {
+   "crevice": {
+    "color": "#141519",
+    "poly": [
+     [
+      292,
+      278
+     ],
+     [
+      332,
+      280
+     ],
+     [
+      350,
+      300
+     ],
+     [
+      352,
+      398
+     ],
+     [
+      318,
+      404
+     ],
+     [
+      298,
+      360
+     ]
+    ]
+   }
+  }
  },
  "e-servant": {
   "src": "e-servant.webp",
