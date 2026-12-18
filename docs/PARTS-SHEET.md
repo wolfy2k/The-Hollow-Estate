@@ -8,8 +8,10 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 
 - **Knight: done** (from `dev/parts/sheets/knight-muse-2.png`, mail skirt from `knight-muse-1.png`, whose skirt matches
   the painting). Owner: "not bad, tune later".
-- **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting). Waiting for the
-  owner's review of the walk.
+- **Alchemist: rigged** (from `alchemist-muse-1.png`; raised arm with the flask cut from the painting; head, torso,
+  hanging arm and coat flap placed by `parts_auto.py pins`, legs by `legs`). Waiting for the
+  owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
+  "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
 - Every other hero: painted sprite + old painted walk frames until it has a sheet. **Briefs and references are ready
   for all 11** (`dev/parts/<class>-brief.md` + `<class>-reference-white.png`): long robes (witch, cantor, nun, zealot)
   are split into front and back halves with plain legs drawn under them; a weapon held in both hands (warden, hunter,
@@ -20,13 +22,35 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
 1. **Brief**: copy `dev/parts/knight-brief.md` to `<class>-brief.md` and change the part table (e.g. the warden: hat
    with head, red cape, halberd arm, lantern and spade on the belt; the cantor: robe in front/back halves, censer on
    its chain). Reference: `python dev/parts_sheet.py ref <class>` writes `assets/h-<class>.webp` at 2x on white as
-   `dev/parts/<class>-reference-white.png`.
+   `dev/parts/<class>-reference-white.png`. Write the table from the painting, not from memory (see "Writing the
+   brief" below).
 2. **Owner: make the sheet** in Muse (or Gemini) from the brief and the reference: "Create the image described in the
    brief." Try 2-3 times, keep the best, upload it. A bad part is redone alone: "Redraw only part N (<name>) from the
    brief, complete, on white." Parts of two sheets can be mixed.
 3. **Check the sheet** against the list below, then cut, place, build, trace, rig (FIGURES.md).
 4. **Review every frame on magenta yourself**, legs, hips and neck first, then show the owner the white-background
    video. The owner spots every flaw; find them first.
+
+## Writing the brief
+
+Muse follows the table literally and cannot judge what the rig needs. The first alchemist sheet failed on exactly
+this: its raised upper sleeve came out as a shapeless blob lying on its side, and the whole flask arm had to be cut
+from the painting.
+
+- **Front and back arm, read from the painting.** The front arm is the one drawn over the body; the back arm comes
+  from the far shoulder. In most robed heroes the *lowered* arm is the front one and the arm holding a prop up is the
+  back one. Never write "slightly darker" on an arm: that tells Muse to paint it as the hidden one.
+- **The back arm is where sheets go wrong.** It is half hidden in the painting, so say which shoulder it starts at,
+  where the elbow sits and which way the forearm points, and ask for its **shoulder end complete and rounded**. A back
+  arm holding a prop up (flask, bell, staff) is **one piece**, bent as painted: that is how the rig uses it anyway.
+- **Two-piece arms** (upper arm + forearm with a weapon): give each piece's direction and ask for the rounded elbow on
+  both, so they overlap at the joint.
+- **Belt gear**: list everything that hangs from the belt with the torso, and write "no coat below the belt" rather
+  than "nothing below the belt" (that contradicts the hanging tubes and pouches).
+- **Lengths of skirts and robes** as painted (mid-thigh, knee, mid-shin, ground), and where props hang (the harpooner's
+  lantern hangs from the hand, not the belt).
+- Each brief states the exact piece count, a row layout (legs in the bottom row) and a size rule (a foot no longer
+  than the head, a shin as wide as its thigh's bottom), and forbids laying a part on its side.
 
 ## Sheet checklist
 

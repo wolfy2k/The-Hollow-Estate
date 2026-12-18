@@ -138,7 +138,8 @@ def legs(cls, force):
     path, spec = spec_of(cls)
     res = spec.get('res', 2)
     paint = cv2.imread(os.path.join(ROOT, 'assets', spec['ref']), cv2.IMREAD_UNCHANGED)
-    _, *shoes = feet(paint[..., 3])
+    gy, *shoes = feet(paint[..., 3])
+    ank = {}
     for kind in ('thigh', 'shin', 'foot'):
         for n, p in spec['parts'].items():
             if leg_kind(p) != kind or ('pin' in p and not force):
@@ -154,12 +155,20 @@ def legs(cls, force):
                 f = shoes[0 if side == 'near' else 1]  # the shoe's length on the painting (sheets mix scales)
                 p['s'] = round((f[1] - f[0]) * res / float(xs.max() - xs.min()), 3)
                 p.setdefault('r', 0)
+                # where this shoe's pin puts the ankle so the shoe covers the painting's: rig standX and ank
+                ax = f[0] + (px - xs.min()) / (xs.max() - xs.min()) * (f[1] - f[0])
+                ank[side] = (round(float(ax)), round(float((ys.max() - p['pin'][0][1]) * p['s'] / res)))
             else:
                 c, d, l = axis(a)
                 over = p.get('over', .08 if kind == 'thigh' else 0)
                 top, bot = c - d * l * .98, c + d * l * (.98 - 2 * over)
                 p['pin'] = [[round(float(top[0])), round(float(top[1]))], [round(float(bot[0])), round(float(bot[1]))]]
             print('legs %-8s %-5s pin %s%s' % (n, kind, p['pin'], ' s %.3f' % p['s'] if kind == 'foot' else ''))
+    if len(ank) == 2 and 'rig' in spec:
+        R = spec['rig']
+        sx = [ank['near'][0] - (R['x'] - R['hx']), ank['far'][0] - (R['x'] + R['hx'])]
+        print('rig to match the painting\'s shoes: "gy": %d, "ank": %d, "standX": %s (file: %d, %d, %s)' % (
+            gy, max(ank['near'][1], ank['far'][1]), sx, R['gy'], R['ank'], R['standX']))
     save_spec(path, spec)
 
 
