@@ -37,19 +37,20 @@ pkHero('alchemist',{pad:30,arm:{piv:[86,150],amp:.3},chest:.5,
   {n:'shin_n',k:'bone',side:'near',b:'shin'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
   {n:'coat_f',k:'pelvis',top:312,span:220,follow:.4},{n:'backing',k:'rigid',chest:1},
   {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'}]});
-/* The cantor (dev/parts/cantor-parts.json): the first robed hero. Both halves of the floor-length robe (dark back,
-   maroon front) hang in front of the legs and follow the leading thigh at the front and the trailing one at the back
-   (lead), so only the shoes step out under the hem. The far chest, the stole and the bell arm are cut from the
-   painting; the bell arm swings a little about its shoulder (arm2), against the lowered arm, which carries the book. */
-pkHero('cantor',{pad:30,arm:{piv:[150,200],amp:.3},arm2:{piv:[268,215],amp:.2},chest:.5,
- R:{x:194,gy:642,hy:320,hx:40,hxWalk:10,thigh:153,shin:137,ank:30,toe:63,heel:26,standX:[-11,-12],lean:.03,reach:.7,sway:2.5},
- parts:[{n:'chest_r',k:'rigid',chest:1},{n:'arm_r',k:'arm',far:1},
+/* The cantor (dev/parts/cantor-parts.json): the first robed hero. Both halves of the floor-length robe hang in front of
+   the legs and follow the leading thigh at the front and the trailing one at the back (lead), so only the shoes step
+   out under the hem. The belt and the cloth under the far sleeve are cut from the painting (not on the sheet); the bell
+   arm swings a little about its shoulder (arm2), against the lowered arm, which carries the chained book. */
+pkHero('cantor',{pad:30,arm:{piv:[150,200],amp:.3},arm2:{piv:[245,200],amp:.2},chest:.5,
+ R:{x:194,gy:642,hy:320,hx:40,hxWalk:4,thigh:153,shin:137,ank:32,toe:70,heel:26,standX:[-9,-15],lean:.03,reach:.7,sway:2.5},
+ parts:[{n:'drape',k:'rigid',chest:1},{n:'arm_r',k:'arm',far:1},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_f',k:'bone',side:'far',b:'foot'},
   {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'shin_n',k:'bone',side:'near',b:'shin'},
   {n:'foot_n',k:'bone',side:'near',b:'foot'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
-  {n:'robe_b',k:'pelvis',top:330,span:280,follow:.3,lead:1},{n:'robe_f',k:'pelvis',top:330,span:280,follow:.3,lead:1},
-  {n:'torso',k:'rigid',chest:1},{n:'stole',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
-  {n:'arm_n',k:'arm'},{n:'book',k:'pend',piv:[165,400],pend:.1}]});
+  {n:'robe_b',k:'pelvis',top:330,span:280,follow:.5,lead:1,band:[140,240]},
+  {n:'robe_f',k:'pelvis',top:330,span:280,follow:.5,lead:1,band:[140,240]},
+  {n:'backing',k:'rigid',chest:1},{n:'torso',k:'rigid',chest:1},{n:'waist',k:'rigid',chest:1},
+  {n:'stole',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'},{n:'book',k:'pend',piv:[165,400],pend:.1}]});
 /* The hunter (dev/parts/hunter-parts.json): both hands on the crossbow, so the arms ride the chest; the pack is cut
    from the painting (not on the sheet) and the long quiver tucks behind it. */
 pkHero('hunter',{pad:30,chest:.5,

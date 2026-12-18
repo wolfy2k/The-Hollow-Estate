@@ -225,7 +225,7 @@
    "book": 40
   },
   "draw": [
-   "chest_r",
+   "drape",
    "arm_r",
    "shin_f",
    "foot_f",
@@ -235,12 +235,41 @@
    "thigh_n",
    "robe_b",
    "robe_f",
+   "backing",
    "torso",
+   "waist",
    "stole",
    "head",
    "arm_n",
    "book"
-  ]
+  ],
+  "solid": {
+   "backing": {
+    "color": "#0c1012",
+    "poly": [
+     [
+      146,
+      280
+     ],
+     [
+      186,
+      280
+     ],
+     [
+      190,
+      418
+     ],
+     [
+      176,
+      405
+     ],
+     [
+      152,
+      385
+     ]
+    ]
+   }
+  }
  },
  "hunter": {
   "layers": "parts/hunter",

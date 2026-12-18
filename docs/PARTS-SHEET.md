@@ -14,11 +14,9 @@ complete, so nothing is invented. The technical pipeline is in `docs/FIGURES.md`
   behind the full sleeve; Muse gave one forearm on the crossbow and the other apart, which suits arms riding the chest). Waiting for the
   owner's review of the walk. The brief is rewritten (front/back arms, back arm as one piece): a new sheet, or only
   "Redraw only part 5 (Back arm with flask)", can replace the arm cut from the painting.
-- **Cantor: rigged** (from `cantor-muse-1.png`, the first robed hero; the bell arm with the far chest and the stole with
-  the chest between its bands are cut from the painting; head, torso, lowered arm, book and the robe's back half placed
-  by `pins`, legs by `legs`). Waiting for the owner's review of the walk. The sheet split the bell arm in two (a
-  horizontal upper sleeve and the forearm with its drape, 15 pieces instead of 14), drew the torso with the near upper
-  sleeve that the lowered arm repeats, and made the stole longer and plainer than painted (no embroidered top).
+- **Cantor: rigged** (from `cantor-muse-2.png`, the first robed hero; every part placed by `pins`, legs by `legs`). Only the
+  belt and the cloth under the far sleeve, which the sheet lacks, are cut from the painting. Waiting for the owner's
+  review of the walk. (`cantor-muse-1.png` split the bell arm in two and drew a plainer stole; no longer used.)
 - **Harpooner: rigged** (from `harpooner-muse-1.png`; head, torso, coat halves and lantern placed by `pins`, legs by
   `legs`). Both arms and the harpoon are one rigid piece cut from the painting: the sheet's forearm piece holds the
   shaft in another pose. The sheet's extra short skirt (not in the brief) covers the hip joints between the coat
@@ -104,3 +102,7 @@ from the painting.
 - A painting cut rigid with the chest (stole, far chest) meets a sheet part with a seam: end the cut on an ink line (the
   collar), cover the torso part's hem with it, and `tone` the sheet part to the painting's colours (the sheet's maroon
   robe was twice as bright).
+- The sheet's torso may end above the robe's waist: narrow the robe (`sx`) and pin it taller, so its top runs under the
+  torso. A dark `solid` backing hides the robe behind the swinging arm.
+- Legs that only fill a robe can be narrowed (`sx` .5 thigh, .75 shin) so no knee pushes out of its front, and `band` lets
+  both steps spread the robe alike (with it, `follow .5` suits the second sheet's narrower robe).
