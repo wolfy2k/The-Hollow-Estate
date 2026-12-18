@@ -20,7 +20,16 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
    links and loose bits join the nearest part; a part touching the sheet's edge is reported (cut off?). White inside a
    part stays paint unless ink rings it and it is thick (a ring's eye).
 3. **Place**: `dev/parts/<cls>-parts.json` names each part (`src`: `<dir>/part-NN.png`, parts of several sheets can
-   mix) and puts it on the painting (`assets/h-<cls>.webp`, figure pixels):
+   mix) and puts it on the painting (`assets/h-<cls>.webp`, figure pixels). `dev/parts_auto.py` does most of it:
+   - `measure <cls>`: ground, ankles and a first `"rig"` from the painting's outline (hips and leg lengths are guesses
+     under clothes; the alchemist's came within ~10 px).
+   - `pins <cls> --write`: the visible rigid parts (head, torso, coat panels, a hanging arm) placed by SIFT feature
+     matching; it reports inliers (under 8: pin by hand). On the alchemist it beat the hand pins (head, mask, flasks
+     and coat patch sit exactly; the hand pins were up to 50 px off). Parts the painting hides or draws in another
+     pose (a coat half behind the legs, a foreshortened arm) get no match.
+   - `legs <cls>`: thigh, shin and foot pins from each part's own shape (feet scaled to the painting's shoes).
+   - `grid <cls> [--crop x0,y0,x1,y1]`: the painting and every part with labelled grids, to read the remaining pins.
+   Then build and read the onion skin. The fields:
    - `pin` (points on the part) + `to` (points in the figure): two pins give scale and turn; one pin takes `s` (part px
      to layer px, the layers are `res` = 2 x the figure) and `r` (degrees, clockwise). `sx` narrows a part first.
    - Legs pin to the rig's rest joints by name: `"to": ["near.h", "near.k"]` (hip, knee, ankle `a`), from `"rig"`
@@ -39,7 +48,8 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
    `"solid": {"<name>": {"color", "poly"}}` adds a flat shadow part (the knight's crevice behind the shield).
 6. **Rig**: a `pkHero('<cls>', {...})` spec in `js/scene-paint-heroes.js`, the class in `PK_RIGGED`, the script tag
    in `index.html` beside the others.
-7. **Review** (before anyone sees it): `node dev/fig_walk.cjs <cls>` renders every walk frame (2x) into
+7. **Review** (before anyone sees it; `fig_review <cls> --crop x0,y0,x1,y1 --frames 0,4,15` zooms one region of the
+   frames given, figure px): `node dev/fig_walk.cjs <cls>` renders every walk frame (2x) into
    `.tmp/fig/<cls>/`; `python dev/fig_review.py <cls> [--video]` writes `sheet.png` (all frames on magenta),
    `legs-NN.png` (hips and legs zoomed), `gaps.txt` (see-through holes and loose pieces the standing frame lacks)
    and `walk.mp4` (alone on white, ~1080 px, walking pace then half speed). Also look at the neck and every joint:

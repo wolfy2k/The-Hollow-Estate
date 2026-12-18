@@ -1,10 +1,12 @@
 """Dev only: review a hero's walk frames rendered by `node dev/fig_walk.cjs <cls>` (outside the game).
-usage: python dev/fig_review.py <cls> [--video] [--dir .tmp/fig/<cls>]
+usage: python dev/fig_review.py <cls> [--video] [--dir .tmp/fig/<cls>] [--crop x0,y0,x1,y1 [--frames 0,4,15]]
 Writes into the frame dir:
   sheet.png      every frame on magenta (any see-through hole or loose sliver shows hot pink)
   legs-<a>.png   zoomed crops of hips and legs, 8 frames a sheet, on magenta
   gaps.txt       the gap check: see-through pockets enclosed by the figure and loose pieces, per frame, that the standing
                  frame (f00) does not have; prints a one-line summary
+  crop.png       (--crop, figure px) that region of the frames given (default every 4th), side by side on magenta,
+                 zoomed to ~600 px tall: a joint or a gap looked at closely; only this is written
   walk.mp4       (--video) the knight alone on white, ~1080 px tall: start, three loops, stop at walking pace, then the
                  same at half speed."""
 import json
@@ -149,11 +151,38 @@ def video(meta, fr, d, height=1080, fps=20):
     print('video: %s (%d frames, %.1f s)' % (os.path.relpath(out, ROOT), j, j / fps))
 
 
+def crop(meta, fr, d, box, frames):
+    """One region of several frames side by side (figure px; the frames carry the rig's padding on both sides)."""
+    s = meta['scale']
+    fw = Image.open(os.path.join(ROOT, 'assets', 'h-%s.webp' % meta['cls'])).width
+    pad = (meta['w'] - fw) / 2
+    x0, y0, x1, y1 = box
+    k = max(1.0, 600 / ((y1 - y0) * s))
+    tiles = []
+    for i in frames:
+        c = fr[i].crop((int((x0 + pad) * s), int(y0 * s), int((x1 + pad) * s), int(y1 * s)))
+        c = on(MAG, c).resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
+        tiles.append(label(c, 'f%02d' % i))
+    out = Image.new('RGB', (sum(t.width + 6 for t in tiles), tiles[0].height), (40, 40, 40))
+    x = 0
+    for t in tiles:
+        out.paste(t, (x, 0))
+        x += t.width + 6
+    dst = os.path.join(d, 'crop.png')
+    out.save(dst)
+    print('crop: %s (%d frames)' % (os.path.relpath(dst, ROOT), len(tiles)))
+
+
 def main():
     a = sys.argv[1:]
     cls = next((x for x in a if not x.startswith('-')), 'knight')
     d = a[a.index('--dir') + 1] if '--dir' in a else os.path.join(ROOT, '.tmp', 'fig', cls)
     meta, fr = load(d)
+    if '--crop' in a:
+        box = [float(v) for v in a[a.index('--crop') + 1].split(',')]
+        fs = a[a.index('--frames') + 1] if '--frames' in a else ','.join(str(i) for i in range(0, meta['n'], 4))
+        crop(meta, fr, d, box, [int(v) for v in fs.split(',')])
+        return
     review(meta, fr, d)
     gap_check(meta, fr, d)
     if '--video' in a:
