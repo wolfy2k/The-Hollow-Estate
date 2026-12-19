@@ -186,6 +186,16 @@
       if (restLeavesShort(G.roster[0])) return 'a waiting recruit should fill the gap';
       return true;
     });
+    await step('economy: shuffling arrivals and dismissing heroes cost gold (shuffle price rises within a week)', async () => {
+      await toHub({}); G.gold = 1000; refreshCoach(); const was = G.coach.map(h => h.id).join();
+      shuffleCoach(); const one = G.gold; shuffleCoach();
+      if (one !== 900 || G.gold !== 700 || G.coach.map(h => h.id).join() === was) return 'shuffle price/roll: ' + one + ',' + G.gold;
+      G.week++; refreshCoach(); if (shuffleCost() !== TUNE.shop.shuffleStep) return 'shuffle price did not reset with the week';
+      const h = G.roster[0], g = G.gold; UI.heroAsk = h.id; dismissYes(h.id);
+      if (heroById(h.id) || g - G.gold !== dismissCost(h)) return 'dismissal was free or wrongly priced';
+      G.gold = 0; const b = G.roster[0]; UI.heroAsk = b.id; dismissYes(b.id);
+      return !!heroById(b.id) || 'a penniless player dismissed a hero';
+    });
     await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
       await toHub({}); G.gold = 2000; G.trinkets = []; G.shopStock = ['t1', 't3']; buyShopTrinket('t1'); buyHeirloom('crests');
       if (!G.trinkets.includes('t1') || G.gold !== 2000 - TUNE.shop.trinketPrice - TUNE.shop.heirloomPrice) return 'shop: ' + G.gold;

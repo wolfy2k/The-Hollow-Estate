@@ -93,7 +93,7 @@ function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>
   +pgWhy(why)+pgList(G.roster.map(h=>`<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    'No heroes. The stagecoach brings more.'); }
 /* ---- Stagecoach: arrivals ---- */
-function pageCoach(){ const full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
+function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
  const missing=Object.keys(CLASSES).filter(c=>!names.has(c)).map(c=>CLASSES[c].name);
  const card=(h,i)=>`<div class="pg-card">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p>
   <div>${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small">${CLASSES[h.cls].desc}</p>
@@ -102,6 +102,10 @@ function pageCoach(){ const full=G.roster.length>=rosterCap(),names=new Set(G.ro
  return pgChips([`Roster ${G.roster.length}/${rosterCap()}`,`${3+G.upgrades.coach} arrivals a week`,'Recruiting is free',
    missing.length?`No ${missing.join(' or ')} yet`:'Every class on the roster'])
   +pgWhy(full?'The roster is full. Dismiss a hero (Roster) or upgrade the Stagecoach to make room.':'')
+  +`<div class="pg-up"><div class="pg-up-txt"><b>Shuffle the arrivals</b>
+   <span class="small">Send this week's coach away and meet a fresh set.
+   Each shuffle in a week costs ${TUNE.shop.shuffleStep}g more.</span></div>
+   <div class="act">${uiBtn({label:`Shuffle · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${pgPoor(false,sh)}</div></div>`
   +(G.coach.length?`<div class="pg-cards">${G.coach.map(card).join('')}</div>`
    :'<p class="small pg-empty">No arrivals this week. The coach comes again after the next expedition.</p>'); }
 /* ---- Graveyard: the fallen ---- */
@@ -294,8 +298,10 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
   ${pgWhy(worn.length>=2&&free?'Both slots are full: unequip one to equip another.':'')}
   ${pgList(ids.map(row).filter(Boolean),'None owned. The manor provides, eventually.')}`; }
 /** Dismiss, confirmed in place (no second dialog). */
-function heroDismissHTML(h){ return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>Dismiss ${esc(h.name)}? They leave the village
-  for good.</span><span class="spacer"></span>${uiBtn({label:'Yes, dismiss',act:'dismissYes',a1:h.id,tone:'danger'})}
+function heroDismissHTML(h){ const c=dismissCost(h);
+ return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>Dismiss ${esc(h.name)}? They leave the
+  village for good, with ${c}g of severance.${G.gold<c?` You need ${c-G.gold}g more.`:''}</span><span class="spacer"></span>
+  ${uiBtn({label:`Yes, dismiss · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c})}
   ${uiBtn({label:'Keep',act:'dismissNo',a1:h.id})}</div>`
   :`<div class="hp-foot">${uiBtn({label:'Dismiss hero',act:'dismissHero',a1:h.id,tone:'quiet'})}</div>`; }
 /* ---- which house shows which page ---- */

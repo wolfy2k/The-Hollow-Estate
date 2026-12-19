@@ -48,10 +48,19 @@ function upSkill(id){ heroUp(id,'skill',' trains to level'); }
 function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();h.trinkets.push(tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(`${h.name.split(' ')[0]} equips ${t?t.n:'a trinket'}`);}
 function unequipTrinket(id,tid){const h=heroById(id);SFX.click();h.trinkets=h.trinkets.filter(x=>x!==tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');}
 /** Dismiss is confirmed on the hero page itself (no dialog over the dialog): ask, then Yes or Keep. */
-function dismissHero(id){ if(!heroById(id))return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again'); }
+function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again'); }
 function dismissNo(id){ UI.heroAsk=null; heroDetail(id,'again'); }
-function dismissYes(id){ const h=heroById(id); if(!h||UI.heroAsk!==id)return; UI.heroAsk=null;
- G.roster=G.roster.filter(x=>x.id!==id); SFX.creak(); save(); render(); toast(`${h.name.split(' ')[0]} leaves the village`); }
+/** Gold a hero is owed severance on dismissal: more for a veteran, so rolling fresh recruits is never free. */
+const dismissCost=h=>TUNE.shop.dismissPerLevel*(h.level+1);
+function dismissYes(id){ const h=heroById(id); if(!h||UI.heroAsk!==id||G.gold<dismissCost(h))return; UI.heroAsk=null;
+ const cost=dismissCost(h); G.gold-=cost; G.roster=G.roster.filter(x=>x.id!==id); SFX.creak(); save(); popRes('gold'); render();
+ toast(`−${cost}g · ${h.name.split(' ')[0]} leaves the village`); }
+/** Price of shuffling this week's arrivals: rises with every shuffle in the week, resets with the week. */
+const shuffleCost=()=>TUNE.shop.shuffleStep*((G.coachRolls||0)+1);
+/** Pay to send the coach away and have a fresh set of arrivals roll at once. */
+function shuffleCoach(){ const cost=shuffleCost(); if(!(G.village&&G.village.houses&&G.village.houses.coach)||G.gold<cost)return;
+ G.gold-=cost; G.coachRolls=(G.coachRolls||0)+1; G.coach=[]; refreshCoach(); SFX.bell(); save(); popRes('gold'); render();
+ toast(`−${cost}g · new arrivals step off the coach`); }
 function rosterLine(){ const names={};
  G.roster.forEach(h=>{ const n=CLASSES[h.cls].name; names[n]=(names[n]||0)+1; });
  const have=Object.entries(names).map(([n,c])=>n+(c>1?' ×'+c:'')).join(', ');
@@ -60,4 +69,4 @@ function rosterLine(){ const names={};
 function recruit(i){ if(G.roster.length>=rosterCap())return; const h=G.coach.splice(i,1)[0];
  G.roster.push(h); SFX.bell(); save(); render(); toast(`${h.name.split(' ')[0]} joins the roster (${G.roster.length}/${rosterCap()})`); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, toggleKit, unequipTrinket, upArmor, upSkill, upWeapon});
+registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, shuffleCoach, toggleKit, unequipTrinket, upArmor, upSkill, upWeapon});

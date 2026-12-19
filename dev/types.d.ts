@@ -148,6 +148,8 @@ interface Game {
   store: Record<string, number>;
   /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
   coachWeek?: number;
+  /** Paid arrival shuffles bought this week (the price rises with each). */
+  coachRolls?: number;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
   shopStock?: string[];
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean;
