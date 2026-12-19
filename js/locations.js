@@ -61,13 +61,18 @@ function defaultQuests(saved){
 function questCleared(id){ return !!(G&&G.quests&&G.quests.cleared.includes(id)); }
 /** What the FIRST clear of a location mission pays ({crests,busts}), or null (repeat, or not a location mission). */
 function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))return null;
- const t=(l.firstClear||TUNE.quests.firstClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0}:null; }
+ const t=(l.firstClear||TUNE.quests.firstClear)[m.id],tr=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
+ return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:''}:null; }
 /** "+1 ◆ +2 ♟" for a first-clear reward. */
-function firstClearText(f){ return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':''].filter(Boolean).join(' '); }
+function firstClearText(f){
+ return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':'',f.trinket?'✦ '+f.trinket:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
-function claimFirstClear(m){ const f=firstClearOf(m); if(!missionLocation(m))return null;
+function claimFirstClear(m){ const f=firstClearOf(m),l=missionLocation(m); if(!l)return null;
  if(!questCleared(m.id))G.quests.cleared.push(m.id);
- if(f){ EXP.crests+=f.crests; EXP.busts+=f.busts; }
+ if(!f)return null;
+ EXP.crests+=f.crests; EXP.busts+=f.busts;
+ const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
+ if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.n)){ EXP.loot.push(t.n); f.trinket=t.n; }
  return f; }
 function questRevealed(id){ return !!(G&&G.quests&&G.quests.revealed.includes(id)); }
 /** Quests posted but not yet looked at (the "new" marker on the notice board). */

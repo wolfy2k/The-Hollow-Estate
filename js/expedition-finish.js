@@ -122,7 +122,7 @@ function finishRewards(m,ext,success){
    bonusCrests=b.crests; bonusBusts=b.busts;
    EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
    if(b.trinketChance>0&&Math.random()<b.trinketChance){
-    const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
+    const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
     if(unowned.length)EXP.loot.push(pick(unowned).n);
    }
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }

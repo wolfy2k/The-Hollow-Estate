@@ -50,7 +50,9 @@ function normalizeStore(s){ const out={};
  for(const k in PROVISIONS)out[k]=clamp(Math.floor(+(s&&s[k])||0),0,storeCap(k));
  return /** @type {Record<string,number>} */(out); }
 /** Supplies: TUNE.shop.trinketSlots random trinkets not owned yet (worn ones are in G.trinkets too). */
-function rollShopStock(owned){ const pool=TRINKETS.map(t=>t.id).filter(id=>!owned.includes(id)),out=[];
+/** Trinkets that may drop or be sold (the unique ones are quest rewards only). */
+function commonTrinkets(){ return TRINKETS.filter(t=>!t.unique); }
+function rollShopStock(owned){ const pool=commonTrinkets().map(t=>t.id).filter(id=>!owned.includes(id)),out=[];
  while(out.length<TUNE.shop.trinketSlots&&pool.length)out.push(pool.splice(RI(0,pool.length-1),1)[0]);
  return out; }
 let saveCorrupt=false;

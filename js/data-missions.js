@@ -22,6 +22,7 @@ const MISSIONS=[
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
 const LOCATIONS=[
  {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','boss'],
+  bossTrinket:'t11',
   rumour:'Rumours of a manor beyond the road…',
   d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines, chimney smoke: a manor, its gate ajar.'

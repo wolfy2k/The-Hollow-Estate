@@ -33,7 +33,7 @@ function gainLoot(kind,x){ x=x||objectX(); const lm=lootScale(),t=isExterior()?l
  if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
    floater(x,objTopY(8),'◆ +'+n+' crest'+(n===1?'':'s'),'#7fd4c9',28); return '+crests.';}
   const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),'♟ +'+n+' busts','#c9a7e8',28); return '+busts.'; }
- if(kind==='trinket'){ const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
+ if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
   if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.n);
    SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
    burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);

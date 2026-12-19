@@ -41,7 +41,9 @@ const TRINKETS=[
  {id:'t7',n:'Cracked Hunting Horn',d:'+2 SPD, −6 ACC',mod:{spd:2,acc:-6}},
  {id:'t8',n:'Ancestor’s Signet',d:'+15% dmg, +15% stress taken',mod:{dmg:15,stressRes:-15}},
  {id:'t9',n:'Silver Bell',d:'healing done +25%',mod:{healPct:25}},
- {id:'t10',n:'Manor Wine, Unopened',d:'+12% max HP, −1 SPD',mod:{hpPct:12,spd:-1}}];
+ {id:'t10',n:'Manor Wine, Unopened',d:'+12% max HP, −1 SPD',mod:{hpPct:12,spd:-1}},
+ // unique: never a random drop or shop item; a location boss's first clear grants it (LOCATIONS[].bossTrinket)
+ {id:'t11',n:'The Steward’s Dismissal Letter',d:'+8 PROT, −20% stress taken',mod:{prot:8,stressRes:20},unique:true}];
 /** @type {Record<string, Provision>} */
 const PROVISIONS={
  food:{n:'Rations',price:32,max:4,d:'One meal: a camp supper or a hunger check',

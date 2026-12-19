@@ -156,7 +156,7 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
  return `${storehouseHTML()}
   <div class="shop-split"><section><h3 class="cz">Trinkets under the counter</h3>
    ${offer.length?offer.map(curio).join('')
-    :`<p class="small">${G.trinkets.length>=TRINKETS.length?'Nothing new — you own every trinket already.'
+    :`<p class="small">${commonTrinkets().every(t=>G.trinkets.includes(t.id))?'Nothing new — you own every trinket already.'
     :'Nothing new this week. New stock comes after the next expedition.'}</p>`}</section>
    <section><h3 class="cz">Crest &amp; bust broker</h3>${ex('crests','◆ crest')}${ex('busts','♟ bust')}</section></div>`; }
 /* ---- Roster dialog: the hero list on the left, the selected hero's page on the right (phones: one at a time).
