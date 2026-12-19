@@ -17,11 +17,11 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  if(C){ const u=activeUnit();
   if(C.phase==='player'&&u&&u.side==='hero'){
    const backBtn=`<button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)"
-    ${rankOf(u)>=C.heroes.length-1?'disabled':''}>${PORTRAIT?'Back ▶':'◀ Back'}</button>`;
+    ${rankOf(u)>=C.heroes.length-1?'disabled':''}>◀ Back</button>`;
    const fwdBtn=`<button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)"
-    ${rankOf(u)===0?'disabled':''}>${PORTRAIT?'◀ Fwd':'Fwd ▶'}</button>`;
+    ${rankOf(u)===0?'disabled':''}>Fwd ▶</button>`;
    setActionBar(bar,`<div class="ab-group ab-move">
-    ${PORTRAIT?fwdBtn+backBtn:backBtn+fwdBtn}
+    ${backBtn+fwdBtn}
     <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
     <button class="flee" data-act="askFlee" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button>
     <button data-act="showCombatItems" aria-haspopup="dialog" title="Supplies — free, once per turn">Supplies</button></div>`);
@@ -116,7 +116,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
    style="color:${hc}">${head}</span><span class="ts-log">${scene().lastAction||''}</span></div>`;
   return; }
  const sl=bar.dataset.u===u.uid?bar.scrollLeft:0; bar.dataset.u=u.uid;
- const myRank=rankOf(u)+1,revFrom=!PORTRAIT,sks=skillsOf(u);
+ const myRank=rankOf(u)+1,revFrom=true,sks=skillsOf(u);
  bar.style.setProperty('--n',String(sks.length));
  bar.innerHTML=sks.map((sk,i)=>{ const reason=skillDisabledReason(u,sk);
   const meta=skillCardMeta(u,sk);

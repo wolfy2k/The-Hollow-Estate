@@ -222,7 +222,7 @@ function sceneDarkness(ctx,s,lx,ly,torchF){
 /* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
 function sceneLantern(ctx,t,s){
  const lp=partyPos(0),ext=isExterior();
- const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):ext&&s.lanternAt?s.lanternAt.x:lp.x+(ext?(PORTRAIT?16:28):-40);
+ const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):ext&&s.lanternAt?s.lanternAt.x:lp.x+(ext?(PORTRAIT?-16:28):(PORTRAIT?40:-40));
  const ly=(EXP.combat?FLOOR:lp.y)-L.sprite*(ext?.48:.55);
  const torchF=clamp(EXP.torch/100,0,1);
  sceneDarkness(ctx,s,lx,ly,torchF);

@@ -170,7 +170,7 @@ function layoutCamera(w,wasPortrait,oldW){
 }
 /* One level ground line per side: every rank's feet and shadow sit on the
    same baseline; only horizontal position (and ≤3% scale) separates ranks. */
-function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,
+function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(1.5-i)*L.spacing, // rank 1 stands rightmost, as in landscape (reads 4·3·2·1)
    y:FLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX-L.gap/2-i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
 function enemyPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,

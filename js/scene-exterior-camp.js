@@ -213,8 +213,8 @@ function campHeroPos(i,n,sit){
  const p=partyPos(i),out={x:p.x,y:p.y,scale:p.scale,flip:false};
  if(!(sit>0)||n<1)return out;
  const sp=n>1?Math.abs(partyPos(0).x-partyPos(1).x):L.spacing*.94;
- // keep the road's left-to-right order around the fire: landscape puts rank 1 on the right, portrait on the left
- const j=PORTRAIT?i:n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t);
+ // keep the road's left-to-right order around the fire (rank 1 on the right in both layouts)
+ const j=n-1-i,t=j-(n-1)/2,m=Math.max(1,(n-1)/2),sg=Math.sign(t);
  const tx=campFireX()+(t*(PORTRAIT?1:1.05)+sg*(PORTRAIT?.12:.2))*sp,inner=1-Math.abs(t)/m;
  out.x=p.x+(tx-p.x)*sit; out.y=p.y+(14*(1-inner)-9*inner)*sit; out.scale=p.scale*(1+(.05*(1-inner)-.04*inner)*sit);
  out.flip=sit>.5&&t>0;

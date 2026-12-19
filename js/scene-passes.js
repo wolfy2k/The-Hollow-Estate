@@ -197,7 +197,7 @@ function exploreLantern(ctx,t,s,sit=0){
  const rmL=reducedMotion(),torchL=clamp(EXP.torch/100,0,1);
  const sway=rmL?0:s.walking?Math.sin(s.walkPhase-.7):Math.sin(t*.8+.5);
  const bobL=rmL?0:s.walking?Math.sin(s.walkPhase*2-.7)*1.2:Math.sin(t*1.15)*2.2;
- const lx=fp.x+(PORTRAIT?(fp.flip?36:-36):face*52)+sway*(s.walking?2:2.2),
+ const lx=fp.x+(PORTRAIT?(fp.flip?-36:36):face*52)+sway*(s.walking?2:2.2),
        ly=fp.y-L.sprite*(lead?fp.scale:1)*.48+bobL;
  const haloR=62+26*torchL,haloA=.36*(.16+.84*torchL);
  const lg=ctx.createRadialGradient(lx,ly,4,lx,ly,haloR);

@@ -16,7 +16,7 @@ function extWrap(v,p){ return ((v%p)+p)%p; }
 function extSceneLights(s){
  const out=[],torchF=clamp((EXP?EXP.torch:100)/100,0,1);
  const lp=partyPos(0);
- out.push({x:EXP&&EXP.combat?(PORTRAIT?VW*.5:VW*.32):lp.x+s.facing*(PORTRAIT?26:46),
+ out.push({x:EXP&&EXP.combat?(PORTRAIT?VW*.5:VW*.32):lp.x+s.facing*(PORTRAIT?-26:46),
   r:76+42*torchF,a:.46*(.25+.75*torchF),col:'255,194,102'});
  if(EXP&&!EXP.combat){
   const addProp=(roomId,off)=>{
