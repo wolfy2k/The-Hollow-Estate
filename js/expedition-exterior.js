@@ -16,8 +16,7 @@ function exteriorDepthBonus(depth){ // heirlooms trickle: 1â—† from 5 steps, 1â™
  return {
   gold:d*T.depthBonusGold,
   crests:d>=T.depthBonusHeirloomAt?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt)/6)):0,
-  busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0,
-  trinketChance:d>=T.depthBonusTrinketAt?T.depthBonusTrinketChance:0
+  busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0
  };
 }
 function expandCrossroadsOn(map,roomId){

@@ -121,10 +121,6 @@ function finishRewards(m,ext,success){
    reward=roadBonus(EXP.extractedBy==='flare'?'flare':'camp'); // a flare pays part, the carriage all of it
    bonusCrests=b.crests; bonusBusts=b.busts;
    EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
-   if(b.trinketChance>0&&Math.random()<b.trinketChance){
-    const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
-    if(unowned.length)EXP.loot.push(pick(unowned).n);
-   }
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
    reward=missionReward(m,EXP.locScale||null); first=claimFirstClear(m); G.missionsDone++; posted=questExpeditionDone(true);

@@ -138,7 +138,6 @@ const TUNE={
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
   retreatGoldKeep:.6, depthBonusGold:18, depthBonusHeirloomAt:5,
-  depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkSteps:9, legSplit:[.46,.58] // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
  }
 };
