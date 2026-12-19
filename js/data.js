@@ -20,8 +20,6 @@ const QUIRKS_NEG=[
  {n:'Glass Jaw',d:'−6 PROT',mod:{prot:-6}},{n:'Shaky Aim',d:'−5 ACC',mod:{acc:-5}},
  {n:'Thin Blood',d:'−25% bleed resist',mod:{bleedRes:-25}},{n:'Somnambulant',d:'+10% stress taken',mod:{stressRes:-10}},
  {n:'Clumsy',d:'−5 dodge',mod:{dodge:-5}},{n:'Frail',d:'−10% max HP',mod:{hpPct:-10}}];
-/** Old quirk names in saves → current names (a quirk is stored by name; normalizeSave migrates it). */
-const QUIRK_RENAMES={'Fear of Dolls':'Nervous'};
 const AFFLICTIONS=[
  {n:'Fearful',d:'−8 ACC, may refuse to act',mod:{acc:-8},refuse:.2,
   barks:['No — no, not again!','It knows my name…','I can’t. I can’t!']},
