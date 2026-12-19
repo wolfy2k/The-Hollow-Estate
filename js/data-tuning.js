@@ -26,7 +26,8 @@ const TUNE={
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
   enemyMult:1.3,           // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
-  levelRes:5               // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
+  levelRes:5,              // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
+  maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
  // village relief between expeditions: cost = base + perLevel × hero level (0–3) − discount × upgrade level
  relief:{
@@ -60,6 +61,8 @@ const TUNE={
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
   // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
   xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,6,16,30], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  quirkCap:3,              // most positive and most negative quirks one hero can carry (each side)
+ 
   returnAfflictShakeChance:.3, retreatStress:10
  },
  /* The errand: one random hero walks up to a curio / stash while the party takes a short step (scene-errand.js,

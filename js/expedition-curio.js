@@ -155,13 +155,12 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   SFX.heal(); const fp0=partyPos(0); floater(fp0.x-40,fp0.y-L.sprite-48,'Party recovers','#8affb0',28);
   extra='The party recovers a little health.'; }
  else if(kind==='disease'){ addStress(h,10,'the cold');
-  if(!h.quirks.includes('Frail'))h.quirks.push('Frail');
-  SFX.stress(); floater(hx,hy,'Frail','#ffab9e',30);
-  extra=`${h.name} gains the flaw: Frail.`; }
+  const frail=addQuirk(h,quirkObj('Frail')); SFX.stress(); if(frail)floater(hx,hy,'Frail','#ffab9e',30);
+  extra=frail?`${h.name} gains the flaw: Frail.`:`${h.name} shivers, but no new flaw takes hold.`; }
  else if(kind==='quirk'){ const q=Math.random()<.5?pick(QUIRKS_POS):pick(QUIRKS_NEG);
-  if(!h.quirks.includes(q.n))h.quirks.push(q.n);
-  SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28);
-  extra=`${h.name} gains: ${q.n} (${q.d}).`; }
+  const got=addQuirk(h,q);
+  if(got){ SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28); }
+  extra=got?`${h.name} gains: ${q.n} (${q.d}).`:`${h.name} is set in their ways; nothing changes.`; }
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
   extra+=` A family relic recovered.`; }

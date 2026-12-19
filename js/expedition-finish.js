@@ -152,7 +152,7 @@ function finishHeroRows(survivors,success){
   if(up)notes.push(`${esc(h.name)} is ready for Level ${h.level+2}: raise it on their page in the Roster.`);
   h.hp=maxHp(h);
   if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
-   if(!h.quirks.includes(q.n)){h.quirks.push(q.n);gained.push(q.n);} }
+   if(addQuirk(h,q))gained.push(q.n); }
   if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
   h.virtue=null;
   // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips

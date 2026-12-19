@@ -124,6 +124,10 @@ function load(){ saveCorrupt=false;
    if(bak)return normalizeSave(JSON.parse(bak)); }catch(e2){}
   return null; } }
 function heroById(id){ return G.roster.find(h=>h.id===id); }
+/** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
+function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;
+ if(h.quirks.includes(q.n)||h.quirks.filter(n=>side.some(x=>x.n===n)).length>=TUNE.expedition.quirkCap)return false;
+ h.quirks.push(q.n); return true; }
 function quirkObj(n){ return [...QUIRKS_POS,...QUIRKS_NEG].find(q=>q.n===n); }
 function modsOf(h){ const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0,stressRes:0,bleedRes:0,blightRes:0,hpPct:0,healPct:0};
  const add=mod=>{ if(mod)for(const k in mod)m[k]=(m[k]||0)+mod[k]; };
@@ -148,7 +152,7 @@ function maxHp(h){ const c=CLASSES[h.cls],m=modsOf(h);
 function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
  return {maxHp:maxHp(h),dmg:[c.dmg[0]+h.weapon+h.level, c.dmg[1]+h.weapon*2+h.level*2],
   spd:c.spd+m.spd,dodge:c.dodge+m.dodge+h.armor*2,prot:clamp(c.prot+m.prot+h.armor*5,0,80),
-  crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*TUNE.combat.skillPct,stressRes:m.stressRes+h.level*TUNE.stress.levelRes,
+  crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*TUNE.combat.skillPct,stressRes:Math.min(TUNE.stress.maxRes,m.stressRes+h.level*TUNE.stress.levelRes),
   bleedRes:20+m.bleedRes,blightRes:20+m.blightRes,healPct:m.healPct+h.skill*TUNE.combat.skillPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
 /** Weekly arrivals at the Stagecoach; without a standing Stagecoach nobody comes. */
