@@ -51,11 +51,13 @@ function storeRestockable(){ return villageHouses().shop
 function storeLow(){ return Object.entries(TUNE.shop.low).some(([k,n])=>(G.store[k]||0)<n); }
 /** Tavern/Abbey price for a hero: grows with the hero's level (a fresh recruit is cheap, a veteran dear), cut by upgrades. */
 function reliefCost(kind,h){ const r=TUNE.relief[kind];
- return Math.max(r.min,Math.round(r.base+r.perLevel*h.level-r.discount*G.upgrades[kind])); }
+ return Math.round(Math.max(r.min,r.base+r.perLevel*h.level-r.discount*G.upgrades[kind])*reliefMult()); }
+/** Relief price multiplier: like provMult, the further the road is known the dearer the village's care (TUNE.reliefScale). */
+function reliefMult(){ const S=TUNE.reliefScale; return Math.min(S.cap,1+S.perCamp*((G.path&&G.path.best)||0)); }
 /** Sanitarium price for a hero: 'aff' (cure an affliction) or 'quirk' (remove one negative quirk). */
 function sanCost(kind,h){ const S=TUNE.relief.sanitarium,u=G.upgrades.sanitarium||0;
- return kind==='aff'?Math.max(S.affMin,S.affBase+S.affPerLevel*h.level-S.affDiscount*u)
-  :Math.max(S.quirkMin,S.quirkBase+S.quirkPerLevel*h.level-S.quirkDiscount*u); }
+ return Math.round((kind==='aff'?Math.max(S.affMin,S.affBase+S.affPerLevel*h.level-S.affDiscount*u)
+  :Math.max(S.quirkMin,S.quirkBase+S.quirkPerLevel*h.level-S.quirkDiscount*u))*reliefMult()); }
 /** Weekly slots (beds) of a relief building and how many are left. */
 function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]||0);
  return {n,left:Math.max(0,n-(G.reliefUsed[kind]||0))}; }

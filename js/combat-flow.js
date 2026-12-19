@@ -271,7 +271,8 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  updateHUD(); await gsleep(1150);
  let msg=gainLoot('loot');
  if(!wasRoadAmbush&&isExterior())for(let k=0;k<TUNE.exterior.threat.bonusLoot[(room.threat||2)-1];k++){await gsleep(420);msg+=' '+gainLoot('lootSmall');}
- if(Math.random()<TUNE.expedition.victoryHeirloomChance){await gsleep(420);msg+=' '+gainLoot('heirloom');}
+ const heirloomP=TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1);
+ if(Math.random()<heirloomP){await gsleep(420);msg+=' '+gainLoot('heirloom');}
  if(Math.random()<TUNE.expedition.victoryTrinketChance){await gsleep(420);msg+=' '+gainLoot('trinket');}
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);

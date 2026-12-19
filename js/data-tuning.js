@@ -13,7 +13,7 @@ const TUNE={
   walkStep:[6,9], walkDarkStress:4, oilGain:25
  },
  combat:{
-  skillPct:6, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
+  skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
   fleeChance:.72, fleeStressOk:6, fleeStressFail:5, passStressHeal:3,
@@ -38,6 +38,8 @@ const TUNE={
  },
  // supply prices at the Supplies house: ×(1 + perCamp × furthest camp reached), never above cap
  supplyScale:{perCamp:.05,cap:1.5},
+ // Tavern/Abbey/Sanitarium prices grow with the furthest camp reached the same way (late gold has somewhere to go)
+ reliefScale:{perCamp:.05,cap:2},
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
  // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
  shop:{shuffleStep:100,dismissPerLevel:50,recruitPerLevel:100,
@@ -89,6 +91,7 @@ const TUNE={
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
  locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
+  heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark: a location's foe HP multiplier against what the party can take = base + perGear x average gear level
   // ((weapon + armour) / 2 per hero) + perLevel x (average shown level - 1); a set piece (boss, captors) counts setPiece harder.
   // bands = ratio limits for Comfortable / Fair / Hard (above: Brutal).

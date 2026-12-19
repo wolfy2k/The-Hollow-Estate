@@ -17,6 +17,7 @@ Example, manor at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), lo
 
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only, except the two biggest missions: `TUNE.quests.repeatClear` (medium 1 ◆, long 1 ♟).
+- Won fights inside a location drop an heirloom with `TUNE.expedition.victoryHeirloomChance` x `TUNE.locations.heirloomMult` (1.5); the road has no such multiplier but gets a per-step heirloom trickle.
 - A prisoner (captive) mission pays its first clear every time: each freed hero is a new first clear (`claimFirstClear` never records it as cleared), so over the six prisoners it pays 6 ◆ + 6 ♟ in total.
 - `LOCATIONS[].bossTrinket` (a trinket id marked `unique:true` in `TRINKETS`: never a random drop or shop item) is granted with the boss's first clear.
 - `LOCATIONS[].rec[missionId] = [lo,hi]` advised hero level as shown to the player. The embark screen warns when the party's average is below `lo`;
