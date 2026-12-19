@@ -28,6 +28,8 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
 /** @type {Scene} */ let SC=null;
 const IMG={};
 ['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp',
+ // the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
+ ...[...VBUILD.map(b=>b.img),...Object.values(VLOC_ART),'v-gate','v-gate-port','v-camp','v-rumour'].map(n=>`assets/${n}.webp`),
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
  'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
  ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img),
@@ -60,10 +62,19 @@ function gsleep(ms){ const s=scene(); return new Promise(r=>{
  let t=performance.now(),p=0; // progress is integrated, so a hurry tap changes the rate, never jumps the position
  (function chk(){ const n=performance.now(); p+=(n-t)*s.speed/(s.skip?.12:1)/ms; t=n;
    if(p>=1)r(); else setTimeout(chk,16); })(); }); }
+/* Running tweens. The render loop steps them just BEFORE it draws: stepped by their own frame callbacks they ran after the
+   draw, so the world on screen was a frame old and scrolled unevenly whenever frame times varied (a phone). The pump's
+   own callback keeps them going while no loop runs; whichever comes first in a frame steps them, once. */
+/** @type {((now:number)=>void)[]} */ let TWEENS=[];
+let tweenAt=-1,tweenRaf=0;
+function tweenPump(now){ if(now===tweenAt)return; tweenAt=now;
+ const run=TWEENS; TWEENS=[]; // each step puts itself back while unfinished
+ for(const f of run)try{ f(now); }catch(e){ console.error(e); } }
+function tweenTick(now){ tweenRaf=0; tweenPump(now); if(TWEENS.length&&!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); }
 function tween(dur,fn){ const s=scene(); return new Promise(r=>{ let t=performance.now(),p=0;
- (function step(now){ p=Math.min(1,p+(now-t)*s.speed/(s.skip?.15:1)/dur); t=now;
+ (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
-   if(p<1)requestAnimationFrame(step); else r(); })(t); }); }
+   if(p<1){ TWEENS.push(step); if(!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); } else r(); })(t); }); }
 function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();
  if((s.frameMs||16)>30)n=Math.ceil(n/2); if(s.particles.length>460)n=Math.min(n,14);
  for(let i=0;i<n;i++){const a=FR(0,6.283),v=FR(spd*.25,spd);

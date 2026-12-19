@@ -8,6 +8,7 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;return;}
   const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now;
+  tweenPump(now); // move first, then draw
   try{ drawScene(now/1000,dt); s._drawErrs=0; }
   catch(e){ s._drawErrs=(s._drawErrs||0)+1;
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();
