@@ -238,10 +238,12 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
   tile('Speed',st.spd,'Acts earlier in a round'),tile('Dodge',st.dodge,'Chance to avoid a hit'),
   tile('Protection',`${st.prot}%`,'Damage taken is cut by this much'),tile('Crit',`${st.crit}%`,'Chance of a critical hit'),
   tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to skill damage, bleed and blight (Guild Hall training, trinkets)'),
-  tile('Bleed res',`${st.bleedRes}%`,'Chance to shrug off bleeding'),tile('Blight res',`${st.blightRes}%`,'Chance to shrug off blight')];
+  tile('Bleed res',`${st.bleedRes}%`,`Chance to shrug off bleeding (max ${TUNE.combat.dotResMax}%)`),
+  tile('Blight res',`${st.blightRes}%`,`Chance to shrug off blight (max ${TUNE.combat.dotResMax}%)`)];
  if(st.acc)t.push(tile('Accuracy',sg(st.acc),'Added to every attack'));
  if(st.stressRes)t.push(tile('Stress taken',`${sg(-st.stressRes)}%`,
-  `Stress from every source: −${TUNE.stress.levelRes}% per level above the first; quirks and trinkets add or remove more`));
+  `Stress from every source: −${TUNE.stress.levelRes}% per level above the first; quirks and trinkets add or remove more `
+  +`(never cut by more than ${TUNE.stress.maxRes}%)`));
  if(st.healPct)t.push(tile('Healing',`${sg(st.healPct)}%`,'Healing this hero gives (Guild Hall training, trinkets)'));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level pips and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */

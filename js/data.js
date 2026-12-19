@@ -14,23 +14,37 @@ const QUIRKS_POS=[
  {n:'Steady Hands',d:'+5 ACC',mod:{acc:5}},{n:'Iron Stomach',d:'+25% blight resist',mod:{blightRes:25}},
  {n:'Thick Skin',d:'+8 PROT',mod:{prot:8}},{n:'Keen Eye',d:'+4% crit',mod:{crit:4}},
  {n:'Unshakeable',d:'−20% stress taken',mod:{stressRes:20}},{n:'Brawler',d:'+10% damage',mod:{dmg:10}},
- {n:'Light Footed',d:'+6 dodge',mod:{dodge:6}},{n:'Early Riser',d:'+1 SPD',mod:{spd:1}}];
+ {n:'Light Footed',d:'+6 dodge',mod:{dodge:6}},{n:'Early Riser',d:'+1 SPD',mod:{spd:1}},
+ {n:'Stout',d:'+10% max HP',mod:{hpPct:10}},{n:'Scar Tissue',d:'+25% bleed resist',mod:{bleedRes:25}},
+ {n:'Light Sleeper',d:'−10% stress taken',mod:{stressRes:10}},{n:'Deadeye',d:'+8 ACC',mod:{acc:8}}];
 const QUIRKS_NEG=[
- {n:'Fear of Dolls',d:'+15% stress taken',mod:{stressRes:-15}},{n:'Bad Back',d:'−1 SPD',mod:{spd:-1}},
+ {n:'Nervous',d:'+15% stress taken',mod:{stressRes:-15}},{n:'Bad Back',d:'−1 SPD',mod:{spd:-1}},
  {n:'Glass Jaw',d:'−6 PROT',mod:{prot:-6}},{n:'Shaky Aim',d:'−5 ACC',mod:{acc:-5}},
  {n:'Thin Blood',d:'−25% bleed resist',mod:{bleedRes:-25}},{n:'Somnambulant',d:'+10% stress taken',mod:{stressRes:-10}},
- {n:'Clumsy',d:'−5 dodge',mod:{dodge:-5}},{n:'Frail',d:'−10% max HP',mod:{hpPct:-10}}];
+ {n:'Clumsy',d:'−5 dodge',mod:{dodge:-5}},{n:'Frail',d:'−10% max HP',mod:{hpPct:-10}},
+ {n:'Queasy',d:'−25% blight resist',mod:{blightRes:-25}},{n:'Weak Grip',d:'−10% damage',mod:{dmg:-10}},
+ {n:'Dull Instinct',d:'−4% crit',mod:{crit:-4}}];
 const AFFLICTIONS=[
  {n:'Fearful',d:'−8 ACC, may refuse to act',mod:{acc:-8},refuse:.2,
   barks:['No — no, not again!','It knows my name…','I can’t. I can’t!']},
  {n:'Hopeless',d:'−20% damage',mod:{dmg:-20},refuse:.15,barks:['We are already buried.','Why swing at winter?']},
  {n:'Paranoid',d:'−2 SPD, healing unsettles them',mod:{spd:-2},refuse:.15,barks:['Don’t touch me!','You’re one of them, aren’t you?']},
  {n:'Abusive',d:'+2 crit, barks stress the party',mod:{crit:2},refuse:.15,
-  barks:['Cowards, all of you!','Move, or I’ll move you!']}];
+  barks:['Cowards, all of you!','Move, or I’ll move you!']},
+ {n:'Irrational',d:'−10 dodge, −4% crit, may refuse to act',mod:{dodge:-10,crit:-4},refuse:.2,
+  barks:['The snow is whispering again.','Left is right. Up is down.','Why does nobody else hear it?']},
+ {n:'Masochistic',d:'−10 PROT, +10% damage, may refuse to act',mod:{prot:-10,dmg:10},refuse:.2,
+  barks:['Harder. Do it harder.','Let it hurt — it is proof.','Come, bite me.']},
+ {n:'Selfish',d:'−10% damage, −1 SPD, may refuse to act',mod:{dmg:-10,spd:-1},refuse:.15,
+  barks:['Every man for himself.','Why should I bleed for you?','Take the lantern, I am leaving.']}];
 const VIRTUES=[
  {n:'Courageous',d:'+15% damage, +4 crit',mod:{dmg:15,crit:4},barks:['Then let winter come!','Stand with me!']},
  {n:'Focused',d:'+10 ACC, +2 SPD',mod:{acc:10,spd:2},barks:['I see the pattern now.','One breath. One strike.']},
- {n:'Stalwart',d:'+15 PROT, −30% stress',mod:{prot:15,stressRes:30},barks:['Not one step back.','The lantern holds.']}];
+ {n:'Stalwart',d:'+15 PROT, −30% stress',mod:{prot:15,stressRes:30},barks:['Not one step back.','The lantern holds.']},
+ {n:'Vigorous',d:'+15% max HP, +15% bleed & blight resist',mod:{hpPct:15,bleedRes:15,blightRes:15},
+  barks:['Cold? I hardly feel it.','Is that all it has?']},
+ {n:'Nimble',d:'+12 dodge, +1 SPD',mod:{dodge:12,spd:1},barks:['Too slow!','Catch me, then.']},
+ {n:'Lucid',d:'+6% crit, +8 ACC',mod:{crit:6,acc:8},barks:['Everything is quiet now.','There — the gap in its guard.']}];
 const TRINKETS=[
  {id:'t1',n:'Lantern of the First Keeper',d:'+10% dmg, −4 dodge',mod:{dmg:10,dodge:-4}},
  {id:'t2',n:'Widow’s Locket',d:'−25% stress taken, −8% dmg',mod:{stressRes:25,dmg:-8}},
@@ -42,6 +56,11 @@ const TRINKETS=[
  {id:'t8',n:'Ancestor’s Signet',d:'+15% dmg, +15% stress taken',mod:{dmg:15,stressRes:-15}},
  {id:'t9',n:'Silver Bell',d:'healing done +25%',mod:{healPct:25}},
  {id:'t10',n:'Manor Wine, Unopened',d:'+12% max HP, −1 SPD',mod:{hpPct:12,spd:-1}},
+ {id:'t12',n:'Hare’s Foot',d:'+10 dodge, −10% max HP',mod:{dodge:10,hpPct:-10}},
+ {id:'t13',n:'Bone Dice',d:'+8% crit, −8 PROT',mod:{crit:8,prot:-8}},
+ {id:'t14',n:'Apothecary’s Sigil',d:'healing done +30%, −1 SPD',mod:{healPct:30,spd:-1}},
+ {id:'t15',n:'Bear Pelt Clasp',d:'+15% max HP, −5 dodge',mod:{hpPct:15,dodge:-5}},
+ {id:'t16',n:'Hound’s Collar',d:'+20% bleed resist, −4% crit',mod:{bleedRes:20,crit:-4}},
  // unique: never a random drop or shop item; a location boss's first clear grants it (LOCATIONS[].bossTrinket)
  {id:'t11',n:'The Steward’s Dismissal Letter',d:'+8 PROT, −20% stress taken',mod:{prot:8,stressRes:20},unique:true}];
 /** @type {Record<string, Provision>} */

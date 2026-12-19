@@ -14,7 +14,7 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
   - Úleva: Taverna `120g / −40` (`3g/bod`), Opatství `180g / −60` (`3g/bod`), obojí hrdinu vyřadí na 1 výpravu. Sanatorium `200g` (Affliction, stres max 40) / `150g` (první negativní quirk).
   - Vylepšení zbraní, zbroje a tréninku jde v detailu hrdiny i bez Kovárny a Cechu.
   - `extScale.loot` rostl lineárně o `+17.5 %` za kemp bez stropu.
-  - Trinkety padají ~1 za výpravu na Cestě (30 % po vyhraném boji, 55 % z truhly, 20 % z jednoho curia, 45 % za Ride Home od hloubky 8). Všech 10 je sesbíraných kolem 8.–10. týdne.
+  - Trinkety padají ~1 za výpravu na Cestě (30 % po vyhraném boji, 55 % z truhly, 20 % z jednoho curia). Všech 10 je sesbíraných kolem 8.–10. týdne.
 - **Orientační příjem za 1 kempový úsek na Ještěd Road (`Ride Home`)** — odhad, neověřeno playtestem:
   - Camp `0 → 1`: **~850 – 1,050g**
   - Camp `2 → 3`: **~1,050 – 1,350g**
@@ -163,7 +163,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 ### 5.3 Vzácnější trinkety (`TUNE.expedition`)
 - `victoryTrinketChance`: `0.12` → **`0.06`**
 - `treasureTrinketChance`: `0.30` → **`0.15`**
-- Beze změny: curio výsledek `trinket` (20 %, `data-missions.js`), `depthBonusTrinketChance` (45 % za Ride Home od hloubky 8), duplikát → `30–50g`.
+- Beze změny: curio výsledek `trinket` (20 %, `data-missions.js`), když už není co najít (všechny trinkety vlastněné), výsledek vyplatí jako běžná hromádka zlata (`gainLoot('loot')`).
 - **Záměr:** Se startem bez trinketů a zhruba polovičním dropem vystačí sbírka 10 trinketů na ~20–25 výprav (odhad z tuningu, neověřeno playtestem) a nabídka v Zásobách dává hráči volbu místo náhody.
 
 ### 5.4 Zpomalení pozdní inflace kořisti (`TUNE.exterior.scale`)

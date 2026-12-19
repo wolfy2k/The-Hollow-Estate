@@ -15,6 +15,7 @@ const TUNE={
  combat:{
   skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
+  dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
   fleeChance:.72, fleeStressOk:6, fleeStressFail:5, passStressHeal:3,
   critHeroStress:10, critPartyStress:2, critKillStressHeal:2,
@@ -26,7 +27,8 @@ const TUNE={
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
   enemyMult:1.3,           // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
-  levelRes:5               // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
+  levelRes:5,              // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
+  maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
  // village relief between expeditions: cost = base + perLevel × hero level (0–3) − discount × upgrade level
  relief:{
@@ -49,7 +51,7 @@ const TUNE={
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.2, victoryTrinketChance:.06, victoryRelicChance:.5,
-  treasureTrinketChance:.15, treasureHeirloomChance:.35, trinketDupGold:[30,50], trinketCarryCap:8,
+  treasureTrinketChance:.15, treasureHeirloomChance:.35, trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
@@ -60,6 +62,8 @@ const TUNE={
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
   // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
   xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,6,16,30], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  quirkCap:3,              // most positive and most negative quirks one hero can carry (each side)
+ 
   returnAfflictShakeChance:.3, retreatStress:10
  },
  /* The errand: one random hero walks up to a curio / stash while the party takes a short step (scene-errand.js,
@@ -138,7 +142,6 @@ const TUNE={
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
   retreatGoldKeep:.6, depthBonusGold:18, depthBonusHeirloomAt:5,
-  depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkSteps:9, legSplit:[.46,.58] // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
  }
 };
