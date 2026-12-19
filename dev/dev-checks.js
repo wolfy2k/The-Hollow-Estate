@@ -180,7 +180,7 @@
     });
     await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
       await toHub({}); G.gold = 2000; G.trinkets = []; G.shopStock = ['t1', 't3']; buyShopTrinket('t1'); buyHeirloom('crests');
-      if (!G.trinkets.includes('t1') || G.gold !== 1400) return 'shop: ' + G.gold;
+      if (!G.trinkets.includes('t1') || G.gold !== 2000 - TUNE.shop.trinketPrice - TUNE.shop.heirloomPrice) return 'shop: ' + G.gold;
       const h = G.roster[0]; h.quirks = [QUIRKS_NEG[0].n, QUIRKS_NEG[1].n]; treatQuirk(h.id, QUIRKS_NEG[1].n);
       return (h.quirks.join() === QUIRKS_NEG[0].n && h.resting && G.reliefUsed.sanitarium === 1) || 'quirk: ' + h.quirks;
     });
