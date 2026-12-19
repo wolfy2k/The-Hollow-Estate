@@ -74,7 +74,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
  g.locations=defaultLocations(g.locations);
  g.quests=defaultQuests(g.quests); if(LOCATIONS.some(l=>g.locations[l.id]==='discovered'))revealInitialQuests(g);
- g.bossUnlocked=g.quests.revealed.includes('boss');
+ migrateFreed(g); g.bossUnlocked=g.quests.revealed.includes('boss');
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];

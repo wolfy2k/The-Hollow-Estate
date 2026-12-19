@@ -88,7 +88,7 @@ const TUNE={
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
- locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:4,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5},
+ locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)

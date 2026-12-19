@@ -140,23 +140,29 @@
       return gain === TUNE.expedition.xpWin + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
     });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
-      await toHub({ manor: 1 }); const cls = locationById('manor').hero;
+      await toHub({ manor: 1 }); const cls = 'harpooner';
       if (classAvailable(cls)) return 'class available before the quest';
+      if (!HERO_QUEST_CLASSES.every(c => !classAvailable(c)) || Object.keys(CLASSES).filter(classAvailable).length !== 6) return 'not 6 starting classes';
+      G.quests.revealed.push('captive'); if (questRevealed('captive')) return 'captive posted without a hero quest';
+      G.quests.heroQuest = { cls, mission: 'captive' }; if (!questRevealed('captive')) return 'hero quest not posted';
+      if (postHeroQuest()) return 'a second hero quest was posted';
       for (let i = 0; i < 40; i++) { G.coachWeek = -1; G.coach = []; refreshCoach(); if (G.coach.some(h => h.cls === cls)) return 'stagecoach brought the locked hero'; }
       const run = async () => {
         gotoEmbark(); UI.mission = 'captive'; applySuggestedProv(); startExpedition();
         await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       };
-      G.quests.revealed.push('captive'); await run();
-      if (enemyComposition({ type: 'boss' }).join() !== 'knight,revenant,widow') return 'wrong captors';
+      await run();
+      const mixes = new Set(); for (let i = 0; i < 30; i++) { const c = enemyComposition({ type: 'boss' });
+        if (c.length !== 3 || new Set(c).size !== 3 || !c.every(k => ENEMIES[k])) return 'bad captors ' + c; mixes.add(c.join()); }
+      if (mixes.size < 3) return 'captors are not random';
       if (!EXP.map.rooms.some(r => r.type === 'boss')) return 'no set-piece room';
       const n0 = G.roster.length; finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== cls || !classAvailable(cls)) return 'the hero did not join';
       if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/joins the roster/.test($('#summary').innerHTML)) return 'summary lacks the rescue';
-      UI.screen = 'hub'; await run(); finishExpedition(true); await sleep(150);
-      if (G.roster.length !== n0 + 1 || G.campaignWon) return 'a repeat freed another hero (or ended the campaign)';
+      if (G.quests.heroQuest || questRevealed('captive')) return 'the hero quest stayed open';
+      G.quests.sinceHero = 99; const nq = postHeroQuest(); if (!nq || !G.quests.heroQuest || G.quests.heroQuest.cls === cls) return 'no next hero quest';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
-      return (EXP.locScale.camp === 24 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 3) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
+      return (EXP.locScale.camp === 22 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 1.5) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
     });
     await step('locations: contracts need the Notice Board (greyed, with the reason); the road stays open; old saves still load', async () => {
       await toHub({ manor: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);

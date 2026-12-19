@@ -81,7 +81,7 @@ interface Mission {
   id: string; n: string; tier: number; rooms: number; objective: string; need: number; reward: number; d: string;
   mode?: 'interior' | 'exterior';
   /** Set-piece fight of the mission's last room: enemy keys, banner title, banner line, button label (default: the Steward). */
-  foes?: string[]; foeName?: string; foeLine?: string; foeShort?: string;
+  foes?: string[]; foeMix?: string[][]; foeName?: string; foeLine?: string; foeShort?: string;
 }
 
 interface RoadLeg {
@@ -148,7 +148,8 @@ interface Game {
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
-  quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[]; cleared: string[] };
+  quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[]; cleared: string[];
+    freed: string[]; sinceHero: number; heroQuest: { cls: string; mission: string } | null };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
       owned = buildings paid for once (the charter is kept on demolish, so raising it again is free). */

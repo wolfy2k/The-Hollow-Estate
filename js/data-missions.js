@@ -16,17 +16,22 @@ const MISSIONS=[
  {id:'boss',n:'Dismiss the Steward',tier:3,rooms:9,objective:'boss',need:1,reward:2000,
   d:'Find the Hollow Steward in his hall and end his employment. Forever.'},
  {id:'captive',n:'The Chained Guest',tier:2,rooms:9,objective:'captive',need:1,reward:900,
-  foes:['knight','revenant','widow'],foeName:'THE CELLAR WARDENS',
+  foes:['knight','revenant','widow'], // the default group; each run draws one from foeMix: two distinct heavies + one light
+  foeMix:[['knight','revenant','warden','hulk'],['knight','revenant','warden','hulk'],['widow','doll','shade','bride','spinner','cert']],
+  foeName:'THE CELLAR WARDENS',
   foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
-  d:'Someone is kept in the cellars, and his jailers will not give him up. Defeat them and the stagecoach will carry a new hero.'},
+  d:'Someone is kept in the cellars, and his jailers will not give him up.'
+  +' Defeat them and he joins the party, and the stagecoach will carry his kind.'},
  {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
   d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
   +' Retreat is always possible, at a price.'}];
+/** Hero classes the stagecoach does NOT bring at the start: each is freed by a 'captive' quest (max one posted at a time, in a
+    random discovered location that has one; see postHeroQuest). The other six classes are available from the beginning. */
+const HERO_QUEST_CLASSES=['reaver','hussite','pilgrim','nun','zealot','harpooner'];
 /** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
 const LOCATIONS=[
  {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
-  hero:'harpooner',heroQuest:'captive', // a class the stagecoach never brings until its quest is cleared; that quest frees one
   bossTrinket:'t11',
   rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],captive:[3,4],boss:[3,4]},
   // ^ recommended hero level (as shown) per mission: advice, never a lock

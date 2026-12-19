@@ -60,7 +60,8 @@ function unitStats(u){ let base;
 function foeScaleFor(e){
  if(isExterior())return e.boss?null:extFoeScale();
  const s=EXP.locScale; if(!s)return null;
- const b=e.boss?TUNE.locations.bossShare:1; return {hp:1+(s.hp-1)*b,dmg:1+(s.dmg-1)*b}; }
+ const b=e.boss||mission().objective==='captive'?TUNE.locations.bossShare:1; // the captors are a set piece too
+ return {hp:1+(s.hp-1)*b,dmg:1+(s.dmg-1)*b}; }
 function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScaleFor(e);
  // boss HP is authored (a location boss scales by a share); interior minis too; road and location foes scale with their camp
  const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;
@@ -84,8 +85,12 @@ function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.fo
  const comp=threat!==1&&n>=3&&Math.random()<row.revenant?[Math.random()<.35?'knight':'revenant',pick(row.pool),pick(['widow','doll','servant'])]
   :Array.from({length:n},()=>pick(row.pool));
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
+/** The set-piece group of a boss room: a mission's `foeMix` draws one foe per slot (no repeats), else its fixed `foes`. */
+function bossComposition(m){ if(!m.foeMix)return m.foes||['servant','steward','doll','widow'];
+ const out=[]; m.foeMix.forEach(pool=>out.push(pick(pool.filter(k=>!out.includes(k)))));
+ return out.sort((a,b)=>backOf(a)-backOf(b)); }
 function enemyComposition(room){ const t=EXP.tier;
- if(room.type==='boss')return mission().foes||['servant','steward','doll','widow'];
+ if(room.type==='boss')return bossComposition(mission());
  if(isExterior())return extComposition(room);
  const pool=t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']
   :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul','footman','gnawer','marionette','bride','mold','peddler','ratcatcher','miner','vodnik','hulk']

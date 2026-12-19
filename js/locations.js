@@ -63,39 +63,50 @@ function defaultQuests(saved){
   arr=a=>Array.isArray(a)?a.filter(id=>ids.includes(id)):[];
  const n=v=>Math.max(0,Math.floor(+v||0));
  return {revealed:arr(saved&&saved.revealed),sinceReveal:n(saved&&saved.sinceReveal),manorDone:n(saved&&saved.manorDone),
-  seen:arr(saved&&saved.seen),cleared:arr(saved&&saved.cleared)};
+  seen:arr(saved&&saved.seen),cleared:arr(saved&&saved.cleared),
+  freed:Array.isArray(saved&&saved.freed)?saved.freed.filter(c=>HERO_QUEST_CLASSES.includes(c)):[],
+  sinceHero:n(saved&&saved.sinceHero),
+  heroQuest:saved&&saved.heroQuest&&HERO_QUEST_CLASSES.includes(saved.heroQuest.cls)&&MISSIONS.some(m=>m.id===saved.heroQuest.mission)
+   ?{cls:saved.heroQuest.cls,mission:saved.heroQuest.mission}:null};
 }
 /** Has this location mission been completed before (first-clear rewards are paid once)? */
+/** Saves from before hero quests: a locked class already on the roster or in the graveyard counts as freed. */
+function migrateFreed(g){ [...g.roster,...(g.graveyard||[])].forEach(h=>{
+ if(h&&HERO_QUEST_CLASSES.includes(h.cls)&&!g.quests.freed.includes(h.cls))g.quests.freed.push(h.cls); }); }
 function questCleared(id){ return !!(G&&G.quests&&G.quests.cleared.includes(id)); }
 /** What the FIRST clear of a location mission pays ({crests,busts}), or null (repeat, or not a location mission). */
 function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))return null;
  const t=(l.firstClear||TUNE.quests.firstClear)[m.id],tr=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:'',
-  hero:heroOf(m,l)?'a new hero, '+CLASSES[l.hero].name:''}:null; }
+  hero:heroOf(m,l)?'a new hero':''}:null; }
 /** What a REPEAT clear pays ({crests,busts,repeat}): the bigger missions give one heirloom again (TUNE.quests.repeatClear), else null. */
 function repeatClearOf(m){ const l=missionLocation(m); if(!l||!questCleared(m.id))return null;
  const t=(l.repeatClear||TUNE.quests.repeatClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0,repeat:true}:null; }
-/** The class a captive mission frees (null for any other mission). */
-function heroOf(m,l){ return m.objective==='captive'&&l.hero&&CLASSES[l.hero]?l.hero:null; }
+/** The class a captive mission frees now (the posted hero quest), null for any other mission. */
+function heroOf(m,l){ const hq=G.quests.heroQuest; return m.objective==='captive'&&hq&&hq.mission===m.id&&CLASSES[hq.cls]?hq.cls:null; }
 /** "+1 ◆ +2 ♟" for a first-clear reward. */
 function firstClearText(f){
  return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':'',f.trinket?'✦ '+f.trinket:'',
   f.hero?'✦ '+f.hero:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
 function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missionLocation(m); if(!l)return null;
- if(!questCleared(m.id))G.quests.cleared.push(m.id);
+ if(m.objective!=='captive'&&!questCleared(m.id))G.quests.cleared.push(m.id); // every prisoner pays a first clear
  if(r){ EXP.crests+=r.crests; EXP.busts+=r.busts; return r; }
  if(!f)return null;
  EXP.crests+=f.crests; EXP.busts+=f.busts;
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.n)){ EXP.loot.push(t.n); f.trinket=t.n; }
  const cls=heroOf(m,l);
- if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=h.name+' joins the roster'; }
+ if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=h.name+' joins the roster';
+  G.quests.freed.push(cls); G.quests.heroQuest=null; G.quests.sinceHero=0; }
  return f; }
-function questRevealed(id){ return !!(G&&G.quests&&G.quests.revealed.includes(id)); }
+function questRevealed(id){ if(!(G&&G.quests))return false;
+ const m=MISSIONS.find(x=>x.id===id);
+ if(m&&m.objective==='captive')return !!G.quests.heroQuest&&G.quests.heroQuest.mission===id; // posted only while open
+ return G.quests.revealed.includes(id); }
 /** Quests posted but not yet looked at (the "new" marker on the notice board). */
-function unseenQuests(){ return G&&G.quests?G.quests.revealed.filter(id=>!G.quests.seen.includes(id)):[]; }
-function markQuestsSeen(){ if(G&&G.quests)G.quests.seen=[...G.quests.revealed]; }
+function unseenQuests(){ return G&&G.quests?G.quests.revealed.filter(id=>questRevealed(id)&&!G.quests.seen.includes(id)):[]; }
+function markQuestsSeen(){ if(G&&G.quests)G.quests.seen=G.quests.revealed.filter(questRevealed); }
 /** Post the initial quests of a discovered manor (once: only while nothing is posted). Returns the posted mission names. */
 function revealInitialQuests(g=G){
  const q=g.quests; if(q.revealed.length)return [];
@@ -103,6 +114,16 @@ function revealInitialQuests(g=G){
  q.revealed.push(...ids); q.sinceReveal=0;
  return ids.map(id=>MISSIONS.find(m=>m.id===id).n);
 }
+/** Ids of the missions that free a hero (objective 'captive'). */
+function captiveIds(){ return MISSIONS.filter(m=>m.objective==='captive').map(m=>m.id); }
+/** Post the next hero quest: a random still-locked class, freed by a captive mission of a random discovered location.
+    At most one is open at a time. Returns the mission's name, or null (one is open, nobody is left, no such mission). */
+function postHeroQuest(){ const q=G.quests; if(q.heroQuest)return null;
+ const locked=HERO_QUEST_CLASSES.filter(c=>!q.freed.includes(c)),
+  ids=LOCATIONS.filter(l=>locationDiscovered(l.id)).flatMap(l=>l.missions.filter(id=>captiveIds().includes(id)));
+ if(!locked.length||!ids.length)return null;
+ q.heroQuest={cls:pick(locked),mission:pick(ids)}; q.sinceHero=0; q.seen=q.seen.filter(id=>id!==q.heroQuest.mission);
+ return MISSIONS.find(m=>m.id===q.heroQuest.mission).n; }
 /** Open the Steward when every other quest is posted and enough manor missions are done. Returns true if just opened. */
 function maybeOpenBoss(){
  const q=G.quests,boss=questSchedule().find(e=>e.how==='boss');
@@ -118,7 +139,10 @@ function questExpeditionDone(manor,foundHere=false){
  if(!q.revealed.length)out.push(...revealInitialQuests());
  if(!foundHere)q.sinceReveal++;
  const next=questSchedule().find(e=>e.how==='timed'&&!q.revealed.includes(e.id));
- if(next&&q.sinceReveal>=questTune().perReveal){ q.revealed.push(next.id); q.sinceReveal=0; out.push(MISSIONS.find(m=>m.id===next.id).n); }
+ if(next&&q.sinceReveal>=questTune().perReveal){ q.revealed.push(next.id); q.sinceReveal=0;
+  if(captiveIds().includes(next.id))postHeroQuest(); out.push(MISSIONS.find(m=>m.id===next.id).n); }
+ if(!q.heroQuest&&q.revealed.some(id=>captiveIds().includes(id))&&++q.sinceHero>=questTune().perReveal){ // the next hero, elsewhere
+  const n=postHeroQuest(); if(n)out.push(n); }
  if(maybeOpenBoss())out.push(MISSIONS.find(m=>m.id===questSchedule().find(e=>e.how==='boss').id).n);
  return out;
 }
@@ -132,8 +156,8 @@ function boardWhy(){ const b=vBuildOf('board');
  return villageHouses().board?'':`Raise the Notice Board (${b?b.cost:150}g) to take contracts`; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
 function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
-/** Can the stagecoach bring this class? Not while a location's quest frees it (`hero` + `heroQuest`) and is still uncleared. */
-function classAvailable(c){ return !LOCATIONS.some(l=>l.hero===c&&!questCleared(l.heroQuest)); }
+/** Can the stagecoach bring this class? The six HERO_QUEST_CLASSES only after their captive quest freed them. */
+function classAvailable(c){ return !HERO_QUEST_CLASSES.includes(c)||!!(G&&G.quests&&G.quests.freed.includes(c)); }
 /** Recommended hero level [lo,hi] (as shown to the player) of a location mission, or null. */
 function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; return r||null; }
 /** Embark warning when the party's average shown level is below the mission's recommended minimum ('' = fine). */

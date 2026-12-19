@@ -41,7 +41,7 @@
   and 3 manor missions are done. Future locations are framework only: no new content without the owner.
   The framework (difficulty from the best camp, first-clear heirlooms, boss trinket, advised levels, Notice Board gate) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission scales like the road at its *effective camp* = `max(unlock camp, best) + offset`
-  (offsets short +1, gather +1, medium +3, long +5, captive +4, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` 1.1). Each location also has one "free the prisoner" quest (`captive`): its captors must be beaten to recruit a hero the stagecoach does not bring before.
+  (offsets short +1, gather +1, medium +3, long +5, captive +4, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` 1.1). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
 - Balance numbers (scaling, threat levels, torch drain, flee cost, stress pace: `enemyMult`, Dim `roundStressLow`, relief prices) are first guesses: tune by playing from camps 1, 5, 10, 20 via
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-17): XP is paid on return only. A camp, objective or boss pays `xpWin` (3); a Signal Flare or a
