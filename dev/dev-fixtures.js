@@ -17,6 +17,7 @@
   }
   async function toHub(p) {
     localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
+    if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
     if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
@@ -92,13 +93,15 @@
     });
   }
   async function toExplore(p) {
-    await toHub({ manor: 1 }); swapParty(p); gotoEmbark(); await sleep(60); startExpedition();
+    await toHub({ manor: 1, best: p && p.best }); swapParty(p); gotoEmbark(); await sleep(60);
+    if (p && p.mission) UI.mission = p.mission; // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
+    startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
   }
   /** Enter a fight with chosen enemies; hp/stress are per hero (fractions of max / absolute). */
   async function toCombat(p) {
-    await toExplore();
+    await toExplore(p);
     const keys = (p.enemies || 'hound,servant,servant,doll').split(',');
     const room = EXP.map.rooms[EXP.room];
     room.type = 'battle'; room.cleared = false;

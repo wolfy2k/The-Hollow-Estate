@@ -178,6 +178,16 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - `xpLevels` [0,4,10,18] → **[0,6,16,30]**.
 - Očekávání ze simulace: upgrady hotové ~týden 29 (místo 9–10), broker se používá, early game nehladoví.
 
+### 5.6 Lokace: škálování Zámku, první dokončení, Nástěnka (2026-12-19)
+- Mise Zámku škálují jako Cesta v „efektivním táboře“ = `max(odemykací tábor 5, round(G.path.best × 0.6)) + offset` (short 0, gather 0, medium +1, long +2, boss +3):
+  HP a poškození nepřátel i zlato z odměny a ze zásob po cestě rostou s nejdál dosaženým táborem (`TUNE.locations`, `missionScale`). Boss bere polovinu škály (`bossShare` 0.5).
+  Na obrazovce výpravy je vidět „Foes ×N“ a doporučená úroveň. Endless Path se nemění.
+- První dokončení každé zámecké mise dá jednou erby: short ◆1, gather ♟1, medium ◆1, long ♟1, boss ◆2 + ♟2 + unikátní trinket (Dismissal Letter). Opakování platí jen zlato.
+  Tím Zámek přestává být bez erbů (před tím stavba budov stála ~týden 30 oproti ~16 na Cestě). Čísla: `TUNE.quests.firstClear`.
+- Hrdina pod doporučenou úrovní dostane po dokončené misi bonus `catchUpXp` (1 XP); varování před výpravou je jen rada, nikdy zámek.
+- Zámecké mise se berou na Nástěnce (150g). Bez ní jsou šedé s důvodem „Raise the Notice Board (150g) to take contracts“ a vesnický seznam „What you can do“ na ni ukáže.
+  Endless Path Nástěnku nepotřebuje. Podrobnosti a návod na novou lokaci: `docs/DESIGN-LOCATIONS.md`.
+
 ---
 
 ## 6. Průběh kampaně a pojistka proti spirále smrti

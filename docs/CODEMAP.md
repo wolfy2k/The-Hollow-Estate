@@ -81,11 +81,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (406) Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (464) Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
-- dev/dev-fixtures.js (184) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
+- dev/dev-fixtures.js (187) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-smoke.js (557) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/types.d.ts (178) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:61 Provision:76 Mission:80 RoadLeg:85 Combat:90 Room:96 Expedition:110 Game:137 UIState:166
 

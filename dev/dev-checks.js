@@ -83,6 +83,64 @@
       for (let i = 0; i < 80; i++) enemyComposition({ type: 'battle', threat: 3 }).forEach(k => all.add(k));
       return (all.has('widow') && !all.has('steward')) || 'deep pool lacks widows: ' + [...all];
     });
+
+    await step('locations: foe and reward scale follow the best camp; the Endless Path keeps its own scale', async () => {
+      await toHub({ manor: 1 }); const M = id => MISSIONS.find(m => m.id === id), at = (b, id) => { G.path.best = b; return missionScale(M(id)); };
+      const lo = at(0, 'short'), hi = at(20, 'short');
+      if (lo.camp !== TUNE.exterior.manorCamp || hi.camp !== 12) return 'effective camps ' + lo.camp + '/' + hi.camp;
+      if (at(5, 'medium').camp !== 6 || at(5, 'long').camp !== 7 || at(5, 'boss').camp !== 8) return 'offsets are off';
+      if (!(hi.hp > lo.hp * 1.5 && hi.dmg > lo.dmg && hi.loot > lo.loot)) return 'scale does not grow with the best camp';
+      G.path.best = 0; const r0 = missionReward(M('short')); G.path.best = 20;
+      if (!(missionReward(M('short')) > r0 * 1.4)) return 'reward does not follow the scale';
+      if (missionScale(M('exterior'))) return 'the Endless Path got a location scale';
+      gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
+      return /Foes ×\d/.test($('#modal-root').innerHTML) || 'no foe strength on the mission card';
+    });
+    await step('locations: a scaled manor fight and the Steward at a high best camp', async () => {
+      await toCombat({ enemies: 'ghoul,ghoul,ghoul', best: '20', mission: 'short' }); const hp = EXP.combat.enemies[0].maxHp;
+      if (!(EXP.locScale && EXP.locScale.camp === 12) || hp < ENEMIES.ghoul.hp * 2.5) return 'ghoul hp ' + hp + ' scale ' + JSON.stringify(EXP.locScale);
+      const dmg = unitStats(EXP.combat.enemies[0]).dmg[0]; if (dmg < ENEMIES.ghoul.dmg[0] * 1.8) return 'ghoul dmg not scaled ' + dmg;
+      await toCombat({ enemies: 'steward,servant,doll,widow', best: '20', mission: 'boss' });
+      const st = EXP.combat.enemies[0], base = ENEMIES.steward.hp;
+      return (st.maxHp > base * 1.4 && st.maxHp < base * 3 && room_ok()) || 'steward hp ' + st.maxHp + ' vs ' + base;
+      function room_ok() { return EXP.locScale.camp === 15; }
+    });
+    await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
+      await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      if (!/First clear: \+1 ◆/.test(questClearHTML(MISSIONS[0]))) return 'no first-clear line';
+      const c0 = G.crests; finishExpedition(true); await sleep(150);
+      if (G.crests !== c0 + 1 || !G.quests.cleared.includes('short') || !/First clear: \+1 ◆/.test($('#summary').innerHTML)) return 'first clear missing';
+      gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      const c1 = G.crests; finishExpedition(true); await sleep(150);
+      if (G.crests !== c1 || /First clear/.test($('#summary').innerHTML)) return 'repeat paid heirlooms again';
+      const b0 = G.busts, c2 = G.crests; await toHub({ manor: 1 }); G.bossUnlocked = true; questRevealed('boss') || G.quests.revealed.push('boss');
+      gotoEmbark(); UI.mission = 'boss'; applySuggestedProv(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      const cb = G.crests, bb = G.busts; finishExpedition(true); await sleep(150);
+      return (G.crests === cb + 2 && G.busts === bb + 2 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [G.crests - cb, G.busts - bb, G.trinkets];
+    });
+    await step('locations: heroes below the advised level earn catch-up XP on a completed quest', async () => {
+      await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'long'; G.quests.revealed.push('long'); applySuggestedProv(); startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      if (!/below the advised Level 3/.test(levelWarnText(mission(), UI.party.filter(Boolean)) || '')) return 'no embark level warning';
+      const id = EXP.party[0], x0 = heroById(id).xp; finishExpedition(true); await sleep(150);
+      const gain = heroById(id).xp - x0;
+      return gain === TUNE.expedition.xpWin + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
+    });
+    await step('locations: contracts need the Notice Board (greyed, with the reason); the road stays open; old saves still load', async () => {
+      await toHub({ manor: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
+      const why = boardWhy(), html = $('#modal-root').innerHTML;
+      if (!/Raise the Notice Board \(150g\)/.test(why) || !html.includes(why)) return 'no reason shown: ' + why;
+      if ($('[data-act="pickMission"][data-a1="short"]')) return 'a greyed contract is still selectable';
+      if (!$('.eb-main .big[disabled]')) return 'Enter is not disabled';
+      startExpedition(); if (UI.screen === 'expedition') return 'started a contract without the Board';
+      if (contractsWhy(MISSIONS.find(x => x.id === 'exterior'))) return 'the road was gated';
+      if (!villageNeeds().tiles.some(t => t.k === 'board')) return 'the village needs list does not point at the Board';
+      const old = JSON.parse(JSON.stringify(G)); delete old.quests.cleared; const g = normalizeSave(old);
+      return (Array.isArray(g.quests.cleared) && !g.quests.cleared.length) || 'old save: ' + JSON.stringify(g.quests);
+    });
   }
 
   async function smokeSaves(step) {
