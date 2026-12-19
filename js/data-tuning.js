@@ -39,12 +39,12 @@ const TUNE={
  supplyScale:{perCamp:.05,cap:1.5},
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
  // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
- shop:{trinketPrice:300,trinketSlots:2,heirloomPrice:300,storeMult:2,
+ shop:{trinketPrice:450,trinketSlots:2,heirloomPrice:170,storeMult:2,
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
-  victoryStressHeal:2, victoryHeirloomChance:.4, victoryTrinketChance:.12, victoryRelicChance:.5,
-  treasureTrinketChance:.3, treasureHeirloomChance:.6, trinketDupGold:[30,50], trinketCarryCap:8,
+  victoryStressHeal:2, victoryHeirloomChance:.2, victoryTrinketChance:.06, victoryRelicChance:.5,
+  treasureTrinketChance:.15, treasureHeirloomChance:.35, trinketDupGold:[30,50], trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
@@ -54,7 +54,7 @@ const TUNE={
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
   // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
-  xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,4,10,18], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,6,16,30], returnQuirkChance:.4, returnPosQuirkChance:.55,
   returnAfflictShakeChance:.3, retreatStress:10
  },
  /* The errand: one random hero walks up to a curio / stash while the party takes a short step (scene-errand.js,
@@ -81,7 +81,7 @@ const TUNE={
   unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
   // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
   // findGoldMult tops up the gold of the finds that remain (road only)
-  quietShare:.65, findGoldMult:2.2,
+  quietShare:.65, findGoldMult:1.3,
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
   plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
@@ -90,7 +90,7 @@ const TUNE={
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg/loot grow at kneeRate
-  scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.13,knee:12,kneeRate:.8},
+  scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.09,knee:12,kneeRate:.8},
   torchStep:[8,11],        // road torch drain per crossroads: a full lantern reaches the next camp around Bright (~53)
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor), so the road is never a dead lantern
   // even with no oil left (a stretch costs ~47; oil on top keeps the party Bright/Radiant)
@@ -115,7 +115,7 @@ const TUNE={
   fightLongChance:.35,     // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
-  retreatGoldKeep:.6, depthBonusGold:30, depthBonusHeirloomAt:5,
+  retreatGoldKeep:.6, depthBonusGold:22, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkSteps:9, legSplit:[.46,.58] // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
  }

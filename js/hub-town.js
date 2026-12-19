@@ -4,14 +4,14 @@
    and must load in the order listed in index.html. */
 'use strict';
 const UPGRADES=[
- {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level).',cost:l=>({crests:3+l*3})},
- {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level).',cost:l=>({busts:3+l*3})},
- {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:2+l*2})},
- {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:2+l*2})},
- {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week.',cost:l=>({crests:2+l*2,busts:1+l})},
+ {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level).',cost:l=>({crests:[4,8,13][l]})},
+ {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level).',cost:l=>({busts:[4,9,13][l]})},
+ {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:[3,6,8][l]})},
+ {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:[3,6,8][l]})},
+ {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week.',cost:l=>({crests:[3,6,8][l],busts:[1,3,4][l]})},
  {id:'sanitarium',img:'place-sanitarium',n:'Sanitarium',
   d:`+1 bed per week, cures −${TUNE.relief.sanitarium.affDiscount}g, quirks −${TUNE.relief.sanitarium.quirkDiscount}g.`,
-  cost:l=>({crests:1+l,busts:1+l})}];
+  cost:l=>({crests:[1,3,4][l],busts:[1,3,4][l]})}];
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=3)return;

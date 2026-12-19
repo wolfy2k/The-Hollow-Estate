@@ -43,7 +43,7 @@
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-17): XP is paid on return only. A camp, objective or boss pays `xpWin` (3); a Signal Flare or a
   retreat pays 1 per battle won this run (`EXP.wins`), at most `xpFlare` / `xpLoss` (2), so leaving without a fight earns nothing.
-  Levels follow `TUNE.expedition.xpLevels` [0,4,10,18] (Level 4 after ~6 wins). Each level above the first: +4 HP, +1/+2 damage,
+  Levels follow `TUNE.expedition.xpLevels` [0,6,16,30] (Level 4 after ~10 wins). Each level above the first: +4 HP, +1/+2 damage,
   −`TUNE.stress.levelRes`% (5) stress taken.
 
 ## Status

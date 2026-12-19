@@ -11,12 +11,12 @@ const EXT_ROAD_NAMES=[
  'Ravine Cut','Snowdrift Bend','Wolf Run','Quarry Road'
 ];
 function isExterior(){ return !!(EXP&&EXP.mode==='exterior'); }
-function exteriorDepthBonus(depth){
+function exteriorDepthBonus(depth){ // heirlooms trickle: 1◆ from 5 steps, 1♟ from 8, +1/6 steps, cap 2+2
  const d=Math.max(0,depth||0),T=TUNE.exterior;
  return {
   gold:d*T.depthBonusGold,
-  crests:d>=T.depthBonusHeirloomAt?Math.max(1,Math.floor((d-3)/2)):0,
-  busts:d>=T.depthBonusHeirloomAt+1?Math.max(1,Math.floor((d-4)/2)):0,
+  crests:d>=T.depthBonusHeirloomAt?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt)/6)):0,
+  busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0,
   trinketChance:d>=T.depthBonusTrinketAt?T.depthBonusTrinketChance:0
  };
 }
