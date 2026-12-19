@@ -163,7 +163,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 ### 5.3 Vzácnější trinkety (`TUNE.expedition`)
 - `victoryTrinketChance`: `0.12` → **`0.06`**
 - `treasureTrinketChance`: `0.30` → **`0.15`**
-- Beze změny: curio výsledek `trinket` (20 %, `data-missions.js`), duplikát → `30–50g`.
+- Beze změny: curio výsledek `trinket` (20 %, `data-missions.js`), když už není co najít (všechny trinkety vlastněné), výsledek vyplatí jako běžná hromádka zlata (`gainLoot('loot')`).
 - **Záměr:** Se startem bez trinketů a zhruba polovičním dropem vystačí sbírka 10 trinketů na ~20–25 výprav (odhad z tuningu, neověřeno playtestem) a nabídka v Zásobách dává hráči volbu místo náhody.
 
 ### 5.4 Zpomalení pozdní inflace kořisti (`TUNE.exterior.scale`)

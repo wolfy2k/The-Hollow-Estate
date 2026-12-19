@@ -51,7 +51,7 @@ const TUNE={
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.2, victoryTrinketChance:.06, victoryRelicChance:.5,
-  treasureTrinketChance:.15, treasureHeirloomChance:.35, trinketDupGold:[30,50], trinketCarryCap:8,
+  treasureTrinketChance:.15, treasureHeirloomChance:.35, trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;

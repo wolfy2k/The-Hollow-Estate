@@ -38,8 +38,7 @@ function gainLoot(kind,x){ x=x||objectX(); const lm=lootScale(),t=isExterior()?l
    SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
    burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return `Trinket found: ${tr.n} (${tr.d}).`; }
-  const g=RI(...TUNE.expedition.trinketDupGold); EXP.gold+=g; floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28);
-  return `+${g} gold.`; }
+  return gainLoot('loot',x); } // nothing new to find (every trinket owned or carried): the roll pays as an ordinary gold stash
  return ''; }
 function activeCurio(){
  if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&EXP.roadLeg.curioName)
