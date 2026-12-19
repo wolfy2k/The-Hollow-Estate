@@ -139,6 +139,14 @@
       const gain = heroById(id).xp - x0;
       return gain === TUNE.expedition.xpWin + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
     });
+    await step('locations: the embark Fit line follows the party gear and the best camp', async () => {
+      await toHub({ manor: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');
+      G.roster.forEach(h => { h.weapon = 0; h.armor = 0; }); const a = partyFit(m, ids);
+      G.roster.forEach(h => { h.weapon = 4; h.armor = 4; }); const b = partyFit(m, ids);
+      G.path.best = 20; const c = partyFit(m, ids);
+      return (a && b && c && b.ratio < a.ratio && c.ratio > b.ratio && /Foes ×/.test(partyFitHTML(m, ids))
+        && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
+    });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
       await toHub({ manor: 1 }); const cls = 'harpooner';
       if (classAvailable(cls)) return 'class available before the quest';

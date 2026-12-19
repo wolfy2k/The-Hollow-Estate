@@ -244,6 +244,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
   <div class="panel embark-bar">
+   ${partyFitHTML(m,ids)}
    ${levelWarnText(m,ids)?`<div class="eb-warn"><p>${levelWarnText(m,ids)}</p></div>`:''}
    ${strained.length?`<div class="eb-warn">
     <p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — they will reach their breaking point early. The tavern and abbey exist for a reason.</p>

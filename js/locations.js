@@ -164,6 +164,19 @@ function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; retu
 function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return '';
  const avg=hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length;
  return avg<r[0]?`⚠ Party level ${avg.toFixed(1)} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`:''; }
+/** How a party stands against a location mission: {ratio, label, hp}.
+    ratio = foe HP multiplier / what the party's gear and levels can take. */
+function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
+ const F=TUNE.locations.fit,avg=f=>hs.reduce((a,h)=>a+f(h),0)/hs.length,set=bossObjective(m),
+  hp=set?1+(s.hp-1)*TUNE.locations.bossShare:s.hp, // set pieces take only a share of the scale (foeScaleFor)
+  cap=F.base+F.perGear*avg(h=>(h.weapon+h.armor)/2)+F.perLevel*(avg(shownLevel)-1),
+  ratio=hp/cap+(set?F.setPiece:0),i=F.bands.findIndex(b=>ratio<b);
+ return {ratio,hp,label:['Comfortable','Fair','Hard','Brutal'][i<0?3:i]}; }
+/** One embark line: foe strength against this party ('' = not a location mission). Hard and Brutal are a warning. */
+function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
+ const warn=f.label==='Hard'||f.label==='Brutal';
+ return `<div class="${warn?'eb-warn':'small'} eb-fit"><p>${warn?'⚠ ':''}Foes ×${f.hp.toFixed(1)} against this party: <b>${f.label}</b>`
+  +`${warn?' — better gear and levels, or a smaller step, first':''}.</p></div>`; }
 /** XP a hero (who started at `level0`, 0-based) gains on completing a location mission below its advised level. */
 function catchUpXp(m,level0){ const r=missionRec(m); return r&&level0+1<r[0]?TUNE.quests.catchUpXp:0; }
 /** The card line about the first clear: what it pays, or that it is done (repeats pay gold only). */

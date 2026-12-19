@@ -88,7 +88,12 @@ const TUNE={
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
- locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5},
+ locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
+  // "Fit" shown at embark: a location's foe HP multiplier against what the party can take = base + perGear x average gear level
+  // ((weapon + armour) / 2 per hero) + perLevel x (average shown level - 1); a set piece (boss, captors) counts setPiece harder.
+  // bands = ratio limits for Comfortable / Fair / Hard (above: Brutal).
+  // STARTING VALUES from the 2026-12 balance check: tune them with `npm run balance`
+  fit:{base:1.8, perGear:.35, perLevel:.2, setPiece:.3, bands:[.85,1.15,1.5]}},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
