@@ -107,6 +107,11 @@ function questExpeditionDone(manor,foundHere=false){
 /** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
 function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
  return s?extDangerAt(s.camp)+(r?' · advised Lv '+r.join('–'):''):''; }
+/** Location contracts are taken at the Notice Board: why a mission cannot be started yet ('' = it can; the road never needs the board). */
+function contractsWhy(m){ return missionLocation(m)?boardWhy():''; }
+/** The Notice Board's missing-house reason ('' when it stands). */
+function boardWhy(){ const b=vBuildOf('board');
+ return villageHouses().board?'':`Raise the Notice Board (${b?b.cost:150}g) to take contracts`; }
 /** Recommended hero level [lo,hi] (as shown to the player) of a location mission, or null. */
 function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; return r||null; }
 /** Embark warning when the party's average shown level is below the mission's recommended minimum ('' = fine). */

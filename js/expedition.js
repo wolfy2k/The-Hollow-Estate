@@ -34,6 +34,7 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
+ if(contractsWhy(mission)){ toast(contractsWhy(mission)); return; }
  const party=/** @type {string[]} */(UI.party.filter(Boolean));
  if(party.length!==4)return;
  UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds

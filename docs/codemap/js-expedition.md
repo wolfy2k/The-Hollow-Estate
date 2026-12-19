@@ -1,4 +1,4 @@
-# js/expedition.js · 164 lines
+# js/expedition.js · 165 lines
 Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-Consts: LIGHT_BANDS:134
-Functions: genMap:7 startExpedition:35 serializeExp:64 deserializeExp:66 snapshotCombat:73 resumeCombat:86 mission:116 partyHeroes:117 objectiveText:118 checkObjective:124 torchBand:133 torchBandFloor:136 torchLabel:137 torchEffects:139 roomTitle:149 roomFlavor:152 expLog:161
+Consts: LIGHT_BANDS:135
+Functions: genMap:7 startExpedition:35 serializeExp:65 deserializeExp:67 snapshotCombat:74 resumeCombat:87 mission:117 partyHeroes:118 objectiveText:119 checkObjective:125 torchBand:134 torchBandFloor:137 torchLabel:138 torchEffects:140 roomTitle:150 roomFlavor:153 expLog:162
