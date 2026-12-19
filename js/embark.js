@@ -225,7 +225,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
  const extMode=m.mode==='exterior';
  const opt=!cnt||bestPartyOrder(slots).map(x=>x||'').join()===slots.map(x=>x||'').join();
- const goLbl=extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter the Manor';
+ const goLbl=extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter '+(missionLocation(m)||{n:'the Manor'}).n.replace(/^The /,'the ');
  modal(`<div class="vmodal vembark" data-vh="embark">
   <div class="vm-head"><img class="vm-art" src="assets/v-gate.webp" alt=""><h2>Road Gate — ${destInfo(curDest()).n}</h2></div>
   <h3 class="cz emb-sec" style="margin-top:4px">1 · Choose the Destination</h3>

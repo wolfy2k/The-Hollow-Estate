@@ -49,10 +49,18 @@ async function discoverLocation(id){
  hint('The party stays at the camp — '+loc.n+' is now open for expeditions from the village');
  await gsleep(260); SFX.sparkle(); updateHUD();
 }
-/* ---- Quests over time (manor missions are posted on the village notice board, see QUEST_SCHEDULE) ---- */
+/* ---- Quests over time (location missions are posted on the village notice board, see QUEST_SCHEDULE) ---- */
+/** The location whose quests are being posted: the first discovered one (G.quests holds one shared reveal list). */
+function questLocation(){ return LOCATIONS.find(l=>locationDiscovered(l.id))||null; }
+function anyLocationDiscovered(){ return !!questLocation(); }
+/** Reveal order of the active location's quests: its own `schedule`, else the shared QUEST_SCHEDULE. */
+function questSchedule(){ const l=questLocation(); return l&&l.schedule?l.schedule:QUEST_SCHEDULE; }
+/** TUNE.quests with the active location's `quests` overrides (initial, perReveal, bossManorDone, ...). */
+function questTune(){ const l=questLocation(); return l&&l.quests?{...TUNE.quests,...l.quests}:TUNE.quests; }
 /** Default `G.quests`: only known quest ids survive; counters are clamped. */
 function defaultQuests(saved){
- const ids=QUEST_SCHEDULE.map(q=>q.id),arr=a=>Array.isArray(a)?a.filter(id=>ids.includes(id)):[];
+ const all=[...QUEST_SCHEDULE,...LOCATIONS.flatMap(l=>l.schedule||[])],ids=all.map(q=>q.id),
+  arr=a=>Array.isArray(a)?a.filter(id=>ids.includes(id)):[];
  const n=v=>Math.max(0,Math.floor(+v||0));
  return {revealed:arr(saved&&saved.revealed),sinceReveal:n(saved&&saved.sinceReveal),manorDone:n(saved&&saved.manorDone),
   seen:arr(saved&&saved.seen),cleared:arr(saved&&saved.cleared)};
@@ -81,27 +89,27 @@ function markQuestsSeen(){ if(G&&G.quests)G.quests.seen=[...G.quests.revealed]; 
 /** Post the initial quests of a discovered manor (once: only while nothing is posted). Returns the posted mission names. */
 function revealInitialQuests(g=G){
  const q=g.quests; if(q.revealed.length)return [];
- const ids=QUEST_SCHEDULE.filter(e=>e.how==='start').slice(0,TUNE.quests.initial).map(e=>e.id);
+ const ids=questSchedule().filter(e=>e.how==='start').slice(0,questTune().initial).map(e=>e.id);
  q.revealed.push(...ids); q.sinceReveal=0;
  return ids.map(id=>MISSIONS.find(m=>m.id===id).n);
 }
 /** Open the Steward when every other quest is posted and enough manor missions are done. Returns true if just opened. */
 function maybeOpenBoss(){
- const q=G.quests,boss=QUEST_SCHEDULE.find(e=>e.how==='boss');
- if(!boss||q.revealed.includes(boss.id)||q.manorDone<TUNE.quests.bossManorDone)return false;
- if(!QUEST_SCHEDULE.every(e=>e===boss||q.revealed.includes(e.id)))return false;
+ const q=G.quests,boss=questSchedule().find(e=>e.how==='boss');
+ if(!boss||q.revealed.includes(boss.id)||q.manorDone<questTune().bossManorDone)return false;
+ if(!questSchedule().every(e=>e===boss||q.revealed.includes(e.id)))return false;
  q.revealed.push(boss.id); G.bossUnlocked=true; return true;
 }
 /** One finished expedition that counts as a mission (`manor` = a manor mission was completed; `foundHere` = the manor was
     discovered during this very run, which does not count towards the next quest). Posts due quests; returns their names. */
 function questExpeditionDone(manor,foundHere=false){
- if(!locationDiscovered('manor'))return [];
+ if(!anyLocationDiscovered())return [];
  const q=G.quests,out=[]; if(manor)q.manorDone++;
  if(!q.revealed.length)out.push(...revealInitialQuests());
  if(!foundHere)q.sinceReveal++;
- const next=QUEST_SCHEDULE.find(e=>e.how==='timed'&&!q.revealed.includes(e.id));
- if(next&&q.sinceReveal>=TUNE.quests.perReveal){ q.revealed.push(next.id); q.sinceReveal=0; out.push(MISSIONS.find(m=>m.id===next.id).n); }
- if(maybeOpenBoss())out.push(MISSIONS.find(m=>m.id==='boss').n);
+ const next=questSchedule().find(e=>e.how==='timed'&&!q.revealed.includes(e.id));
+ if(next&&q.sinceReveal>=questTune().perReveal){ q.revealed.push(next.id); q.sinceReveal=0; out.push(MISSIONS.find(m=>m.id===next.id).n); }
+ if(maybeOpenBoss())out.push(MISSIONS.find(m=>m.id===questSchedule().find(e=>e.how==='boss').id).n);
  return out;
 }
 /** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
