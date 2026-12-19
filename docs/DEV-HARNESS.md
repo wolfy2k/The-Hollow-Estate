@@ -16,6 +16,12 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - Village sprite cutout contact sheet (`.tmp/shot-sprites.webp`, over `#060b13` + dark checker): `npm run shot -- sprites`.
 - Single fixture view: `npm run shot -- "?fixture=village&best=5&manor=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
 
+## Frame benchmark on the real GPU
+`npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
+smoke are headless with `--disable-gpu`, i.e. software raster, which is 10-20x slower and says nothing about a GPU), wraps the canvas passes from
+outside and prints the frame interval, long frames and JS ms per pass. An interval equal to the monitor's vsync means the GPU keeps up; `--thr=4..6`
+throttles the CPU to approximate a phone. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
+
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
 - `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
 - `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&manor=1&done=N`.
