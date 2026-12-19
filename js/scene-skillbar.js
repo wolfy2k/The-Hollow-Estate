@@ -55,7 +55,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
    if(room.type==='rest'&&!room.cleared)h+=`<button class="primary"
     data-act="approachObject">${isExterior()?'Rest at Lean-To (once)':'Rest Here (once)'}</button>`;
    if((room.type==='battle'||room.type==='boss')&&!room.cleared)h+=`<button class="primary"
-    data-act="enterRoomCombat">${room.type==='boss'?'Face the Steward':'Face Them'}</button>`;
+    data-act="enterRoomCombat">${room.type==='boss'?'Face '+(mission().foeShort||'the Steward'):'Face Them'}</button>`;
    if(EXP.objectiveDone)h+=`<button class="primary" data-act="finishExpedition" data-a1="true">Return in Triumph</button>`;
   }
   /* provisions: one state for the dock buttons (wide screens) and the Items dialog (phones), see scene-supplies.js */

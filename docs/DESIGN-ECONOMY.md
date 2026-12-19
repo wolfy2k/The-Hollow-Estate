@@ -179,14 +179,14 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - Očekávání ze simulace: upgrady hotové ~týden 29 (místo 9–10), broker se používá, early game nehladoví.
 
 ### 5.6 Lokace: škálování Zámku, první dokončení, Nástěnka (2026-12-19)
-- Mise Zámku škálují jako Cesta v „efektivním táboře“ = `max(odemykací tábor 5, round(G.path.best × 0.6)) + offset` (short 0, gather 0, medium +1, long +2, boss +3):
-  HP a poškození nepřátel i zlato z odměny a ze zásob po cestě rostou s nejdál dosaženým táborem (`TUNE.locations`, `missionScale`). Boss bere polovinu škály (`bossShare` 0.5).
+- Mise Zámku škálují jako Cesta v „efektivním táboře“ = `max(odemykací tábor 5, round(G.path.best × 0.6)) + offset` (short 0, gather 0, medium +2, long +4, captive +3, boss +4):
+  HP a poškození nepřátel i zlato z odměny a ze zásob po cestě rostou s nejdál dosaženým táborem (`TUNE.locations`, `missionScale`). Odměna je vztažená k odemykacímu táboru: při prvním vstupu platí psané částky (350 / 450 / 650 / 1000 / 2000) a rostou jen s postupem. Boss bere polovinu škály (`bossShare` 0.5) v HP, poškození i zlatě, aby opakovaný rematch nepřebil běžné mise.
   Na obrazovce výpravy je vidět „Foes ×N“ a doporučená úroveň. Endless Path se nemění.
-- První dokončení každé zámecké mise dá jednou erby: short ◆1, gather ♟1, medium ◆1, long ♟1, boss ◆2 + ♟2 + unikátní trinket (Dismissal Letter). Opakování platí jen zlato.
+- První dokončení každé zámecké mise dá jednou erby: short ◆2, gather ♟2, medium ◆2, long ♟2, captive ◆1 + ♟1 + nový hrdina, boss ◆3 + ♟3 + unikátní trinket (Dismissal Letter). Opakování platí jen zlato.
   Tím Zámek přestává být bez erbů (před tím stavba budov stála ~týden 30 oproti ~16 na Cestě). Čísla: `TUNE.quests.firstClear`.
 - Hrdina pod doporučenou úrovní dostane po dokončené misi bonus `catchUpXp` (1 XP); varování před výpravou je jen rada, nikdy zámek.
 - Zámecké mise se berou na Nástěnce (150g). Bez ní jsou šedé s důvodem „Raise the Notice Board (150g) to take contracts“ a vesnický seznam „What you can do“ na ni ukáže.
-  Endless Path Nástěnku nepotřebuje. Podrobnosti a návod na novou lokaci: `docs/DESIGN-LOCATIONS.md`.
+  Endless Path Nástěnku nepotřebuje. Každá lokace má jednu misi „osvoboď vězně“ (Zámek: `captive`, Chain Harpooner): hrdina, kterého dostavník do jejího splnění nevozí (`classAvailable`), po první výhře vstoupí rovnou do party. Podrobnosti a návod na novou lokaci: `docs/DESIGN-LOCATIONS.md`.
 
 ---
 

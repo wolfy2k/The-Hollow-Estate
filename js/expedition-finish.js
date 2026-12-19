@@ -3,6 +3,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+const FREED_LINE='The wardens fall. A chain slides to the cellar floor, and someone who owes this house nothing walks out beside you.';
 function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; // at a camp the carriage is the way home
  if(isExterior()){
   EXP.extractedBy='retreat';
@@ -46,16 +47,15 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const {notes,heroRows}=finishHeroRows(survivors,success);
  G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
  G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
- const wasBoss=m.objective==='boss'&&success;
- const lootCrests=EXP.crests,lootBusts=EXP.busts,dead=G.graveyard.length;
- save();
+ const wasBoss=m.objective==='boss'&&success,dead=G.graveyard.length; save();
  const sum=$('#summary');
- const title=wasBoss?'THE STEWARD IS DISMISSED'
+ const title=wasBoss?'THE STEWARD IS DISMISSED':m.objective==='captive'&&success?'THE PRISONER IS FREE'
   :ext&&EXP.extractedBy==='flare'?'SIGNAL FLARE EXTRACTION'
   :ext&&EXP.extractedBy==='milestone'?'SAFE RETURN FROM CAMP'
   :ext&&retreated?'EMERGENCY RETREAT'
   :success?'EXPEDITION COMPLETE':retreated?'A PRUDENT RETREAT':'THE PARTY IS LOST';
- const line=wasBoss?'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on — and for the first time in thirty winters, the manor’s windows answer with honest darkness.'
+ const line=m.objective==='captive'&&success?FREED_LINE
+  :wasBoss?'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on — and for the first time in thirty winters, the manor’s windows answer with honest darkness.'
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
   :ext&&EXP.extractedBy==='milestone'?pickNarr('extCampHome')
   :ext&&retreated?pickNarr('extRetreat')
@@ -72,7 +72,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wasBoss?campaignRecapHTML():''}
-   <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${lootCrests} crests · ♟ +${lootBusts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
+   <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${EXP.crests} crests · ♟ +${EXP.busts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
    <p class="small" style="margin-top:4px">${metaLine}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>

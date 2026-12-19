@@ -10,16 +10,22 @@ A *location* is a side destination reached from the village (today only the Froz
     effective camp = max(unlock camp, round(G.path.best * share)) + offset[mission id]
     {hp,dmg,loot}  = extScaleAt(effective camp)        // the same curve as the road (TUNE.exterior.scale, with its knee)
 
-Defaults: `TUNE.locations.share` 0.6, offsets short 0 / gather 0 / medium +1 / long +2 / boss +3. A location may override `share` and `offset`.
+Defaults: `TUNE.locations.share` 0.6, offsets short 0 / gather 0 / medium +2 / long +4 / captive +3 / boss +4. A location may override `share` and `offset`.
 The scale is fixed at departure into `EXP.locScale`. Interior foes use hp and dmg (`foeScaleFor` in `combat.js`); a boss takes only
-`TUNE.locations.bossShare` (0.5) of it. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
-Example, manor at best camp 5: short foes x2.0 HP, long (camp 7) x2.4; at best camp 20 (effective camp 12) short is x3.4, the Steward (camp 15) about x2.4 HP.
+`TUNE.locations.bossShare` (0.5) of it. `loot` is divided by the loot factor of the unlock camp, so the authored rewards hold on the first visit and grow with progress; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
+Example, manor at best camp 5: short foes x2.0 HP, long (camp 9) x2.8; at best camp 20 (effective camp 12) short is x3.4 and the Steward (camp 16) about 380 HP.
 
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only.
 - `LOCATIONS[].bossTrinket` (a trinket id marked `unique:true` in `TRINKETS`: never a random drop or shop item) is granted with the boss's first clear.
 - `LOCATIONS[].rec[missionId] = [lo,hi]` advised hero level as shown to the player. The embark screen warns when the party's average is below `lo`;
   heroes below `lo` get `TUNE.quests.catchUpXp` extra XP on a completed mission. Advice only, never a lock.
+
+## The prisoner quest (one per location)
+A location with `hero` (a `CLASSES` key) and `heroQuest` (a mission id with `objective:'captive'`) keeps that class out of the stagecoach
+(`classAvailable`, used by `refreshCoach`) until the quest is cleared. The first clear recruits a Level 2 hero of that class straight into the roster
+(`claimFirstClear`), plus the normal first-clear heirlooms. Its last room is a set-piece fight: the mission's `foes` (enemy keys), `foeName`, `foeLine`, `foeShort`.
+Without those fields the boss room is the Steward (`objective:'boss'`). The manor's captors are the Blanik Knight, a Headless Revenant and a Widow.
 
 ## Notice Board
 Location missions can only be started while the Notice Board stands (`contractsWhy`, `boardWhy`). Otherwise the cards are greyed with
@@ -32,5 +38,4 @@ The Endless Path never needs the Board.
    `rec`, `share`, `offset`, `firstClear`, `bossTrinket`, `schedule` (reveal order, default `QUEST_SCHEDULE`), `quests` (overrides of `TUNE.quests`).
 3. The unlock camp in `TUNE.exterior`.
 Known limits of the current state: `G.quests` is one shared reveal list and one `manorDone` counter (the first discovered location drives posting);
-the boss room's foes (`enemyComposition`) and the Steward-only special cases in `combat.js` are still authored for the manor. Per-location quest
-state and a per-mission `foes` list are the next steps for a real second location.
+the Steward-only intro burst in `combat.js` is still manor-specific. Per-location quest state is the next step for a real second location.

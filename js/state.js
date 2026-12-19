@@ -156,5 +156,5 @@ function refreshCoach(){ const n=3+G.upgrades.coach;
  if(!(G.village&&G.village.houses&&G.village.houses.coach)){G.coach=[];return;}
  if(G.coachWeek!==G.week){ G.coach=[]; G.coachRolls=0; } // a new week rolls fresh arrivals and resets the shuffle price
  G.coachWeek=G.week; // this week's arrivals are rolled: rebuilding the Stagecoach does not roll them again
- const classes=Object.keys(CLASSES);
+ const classes=Object.keys(CLASSES).filter(classAvailable);
  while(G.coach.length<n)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }

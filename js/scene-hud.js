@@ -98,7 +98,7 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
    tr.addEventListener('animationend',()=>tr.classList.remove('pulse'),{once:true}); } // the container persists, so re-renders never restart it
   return; }
  const m=mission(),cur=m.objective==='explore'?EXP.explored:m.objective==='gather'?EXP.relics:EXP.objectiveDone?1:0;
- const need=m.objective==='boss'?1:m.need,pct=clamp(cur/need*100,0,100);
+ const need=bossObjective(m)?1:m.need,pct=clamp(cur/need*100,0,100);
  obj.innerHTML=`<span class="os-long">${esc(objectiveText())}</span><span class="os-short">${esc(objectiveShort())}</span>`;
  obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':''); fill.style.width=pct+'%';
  prog.setAttribute('aria-label','Objective progress'); prog.setAttribute('aria-valuenow',String(Math.round(pct))); }

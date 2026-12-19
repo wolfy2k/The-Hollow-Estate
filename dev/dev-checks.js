@@ -129,6 +129,25 @@
       const gain = heroById(id).xp - x0;
       return gain === TUNE.expedition.xpWin + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
     });
+    await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
+      await toHub({ manor: 1 }); const cls = locationById('manor').hero;
+      if (classAvailable(cls)) return 'class available before the quest';
+      for (let i = 0; i < 40; i++) { G.coachWeek = -1; G.coach = []; refreshCoach(); if (G.coach.some(h => h.cls === cls)) return 'stagecoach brought the locked hero'; }
+      const run = async () => {
+        gotoEmbark(); UI.mission = 'captive'; applySuggestedProv(); startExpedition();
+        await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
+      };
+      G.quests.revealed.push('captive'); await run();
+      if (enemyComposition({ type: 'boss' }).join() !== 'knight,revenant,widow') return 'wrong captors';
+      if (!EXP.map.rooms.some(r => r.type === 'boss')) return 'no set-piece room';
+      const n0 = G.roster.length; finishExpedition(true); await sleep(150);
+      if (G.roster.length !== n0 + 1 || G.roster[n0].cls !== cls || !classAvailable(cls)) return 'the hero did not join';
+      if (!/THE PRISONER IS FREE/.test($('#summary').innerHTML) || !/joins the roster/.test($('#summary').innerHTML)) return 'summary lacks the rescue';
+      UI.screen = 'hub'; await run(); finishExpedition(true); await sleep(150);
+      if (G.roster.length !== n0 + 1 || G.campaignWon) return 'a repeat freed another hero (or ended the campaign)';
+      await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
+      return (EXP.locScale.camp === 15 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 3) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
+    });
     await step('locations: contracts need the Notice Board (greyed, with the reason); the road stays open; old saves still load', async () => {
       await toHub({ manor: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
       const why = boardWhy(), html = $('#modal-root').innerHTML;

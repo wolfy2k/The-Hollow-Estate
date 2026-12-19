@@ -22,7 +22,7 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
  while(q.length){const a=q.shift(); for(const b of adj[a])if(depth[b]<0){depth[b]=depth[a]+1;q.push(b);}}
  const far=depth.indexOf(Math.max(...depth));
  rooms[0].type='entrance'; rooms[0].visited=true; rooms[0].cleared=true;
- if(mission.objective==='boss')rooms[far].type='boss';
+ if(bossObjective(mission))rooms[far].type='boss';
  const rest=rooms.filter(r=>r.type==='empty').sort(()=>Math.random()-.5);
  const battleCount=Math.max(2,Math.round(n*.45));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
@@ -121,7 +121,7 @@ function objectiveText(){ const m=mission();
  if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
  if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;
- return 'Find and dismiss the Hollow Steward.'; }
+ return m.objective==='captive'?'Find the cellar wardens and free the prisoner.':'Find and dismiss the Hollow Steward.'; }
 function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;

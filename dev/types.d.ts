@@ -80,6 +80,8 @@ interface Provision {
 interface Mission {
   id: string; n: string; tier: number; rooms: number; objective: string; need: number; reward: number; d: string;
   mode?: 'interior' | 'exterior';
+  /** Set-piece fight of the mission's last room: enemy keys, banner title, banner line, button label (default: the Steward). */
+  foes?: string[]; foeName?: string; foeLine?: string; foeShort?: string;
 }
 
 interface RoadLeg {

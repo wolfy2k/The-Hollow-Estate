@@ -70,10 +70,14 @@ function questCleared(id){ return !!(G&&G.quests&&G.quests.cleared.includes(id))
 /** What the FIRST clear of a location mission pays ({crests,busts}), or null (repeat, or not a location mission). */
 function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))return null;
  const t=(l.firstClear||TUNE.quests.firstClear)[m.id],tr=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
- return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:''}:null; }
+ return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:'',
+  hero:heroOf(m,l)?'a new hero, '+CLASSES[l.hero].name:''}:null; }
+/** The class a captive mission frees (null for any other mission). */
+function heroOf(m,l){ return m.objective==='captive'&&l.hero&&CLASSES[l.hero]?l.hero:null; }
 /** "+1 ◆ +2 ♟" for a first-clear reward. */
 function firstClearText(f){
- return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':'',f.trinket?'✦ '+f.trinket:''].filter(Boolean).join(' '); }
+ return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':'',f.trinket?'✦ '+f.trinket:'',
+  f.hero?'✦ '+f.hero:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
 function claimFirstClear(m){ const f=firstClearOf(m),l=missionLocation(m); if(!l)return null;
  if(!questCleared(m.id))G.quests.cleared.push(m.id);
@@ -81,6 +85,8 @@ function claimFirstClear(m){ const f=firstClearOf(m),l=missionLocation(m); if(!l
  EXP.crests+=f.crests; EXP.busts+=f.busts;
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.n)){ EXP.loot.push(t.n); f.trinket=t.n; }
+ const cls=heroOf(m,l);
+ if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=h.name+' joins the roster'; }
  return f; }
 function questRevealed(id){ return !!(G&&G.quests&&G.quests.revealed.includes(id)); }
 /** Quests posted but not yet looked at (the "new" marker on the notice board). */
@@ -120,6 +126,10 @@ function contractsWhy(m){ return missionLocation(m)?boardWhy():''; }
 /** The Notice Board's missing-house reason ('' when it stands). */
 function boardWhy(){ const b=vBuildOf('board');
  return villageHouses().board?'':`Raise the Notice Board (${b?b.cost:150}g) to take contracts`; }
+/** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
+function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
+/** Can the stagecoach bring this class? Not while a location's quest frees it (`hero` + `heroQuest`) and is still uncleared. */
+function classAvailable(c){ return !LOCATIONS.some(l=>l.hero===c&&!questCleared(l.heroQuest)); }
 /** Recommended hero level [lo,hi] (as shown to the player) of a location mission, or null. */
 function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; return r||null; }
 /** Embark warning when the party's average shown level is below the mission's recommended minimum ('' = fine). */

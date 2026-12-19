@@ -41,7 +41,7 @@
   and 3 manor missions are done. Future locations are framework only: no new content without the owner.
   The framework (difficulty from the best camp, first-clear heirlooms, boss trinket, advised levels, Notice Board gate) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission scales like the road at its *effective camp* = `max(unlock camp, round(best x 0.6)) + offset`
-  (offsets short 0, gather 0, medium +1, long +2, boss +3), so the manor never trails the road.
+  (offsets short 0, gather 0, medium +2, long +4, captive +3, boss +4), so the manor never trails the road. Each location also has one "free the prisoner" quest (`captive`): its captors must be beaten to recruit a hero the stagecoach does not bring before.
 - Balance numbers (scaling, threat levels, torch drain, flee cost, stress pace: `enemyMult`, Dim `roundStressLow`, relief prices) are first guesses: tune by playing from camps 1, 5, 10, 20 via
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-17): XP is paid on return only. A camp, objective or boss pays `xpWin` (3); a Signal Flare or a

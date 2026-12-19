@@ -15,15 +15,21 @@ const MISSIONS=[
   d:'Explore 11 rooms. Bring oil. Bring food. Bring spares of both.'},
  {id:'boss',n:'Dismiss the Steward',tier:3,rooms:9,objective:'boss',need:1,reward:2000,
   d:'Find the Hollow Steward in his hall and end his employment. Forever.'},
+ {id:'captive',n:'The Chained Guest',tier:2,rooms:9,objective:'captive',need:1,reward:900,
+  foes:['knight','revenant','widow'],foeName:'THE CELLAR WARDENS',
+  foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
+  d:'Someone is kept in the cellars, and his jailers will not give him up. Defeat them and the stagecoach will carry a new hero.'},
  {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
   d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
   +' Retreat is always possible, at a price.'}];
 /** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
 const LOCATIONS=[
- {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','boss'],
+ {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
+  hero:'harpooner',heroQuest:'captive', // a class the stagecoach never brings until its quest is cleared; that quest frees one
   bossTrinket:'t11',
-  rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],boss:[3,4]}, // recommended hero level (as shown) per mission: advice, never a lock
+  rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],captive:[3,4],boss:[3,4]},
+  // ^ recommended hero level (as shown) per mission: advice, never a lock
   rumour:'Rumours of a manor beyond the road…',
   d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines, chimney smoke: a manor, its gate ajar.'
@@ -32,7 +38,8 @@ const LOCATIONS=[
     `timed` = one posted every TUNE.quests.perReveal finished expeditions, in this order; `boss` = opens once every other
     quest is posted and TUNE.quests.bossManorDone manor missions are done. */
 const QUEST_SCHEDULE=[
- {id:'short',how:'start'},{id:'gather',how:'start'},{id:'medium',how:'timed'},{id:'long',how:'timed'},{id:'boss',how:'boss'}];
+ {id:'short',how:'start'},{id:'gather',how:'start'},{id:'medium',how:'timed'},{id:'long',how:'timed'},
+ {id:'captive',how:'timed'},{id:'boss',how:'boss'}];
 const CURIOS=[
  {n:'Locked Strongbox',d:'Iron-bound, frost-sealed. Something shifts inside when tilted.',item:'key',itemLabel:'Use a skeleton key',
   bare:[['loot',.55,'The lock yields. Inside, the family silver — and a smell of old pennies.'],

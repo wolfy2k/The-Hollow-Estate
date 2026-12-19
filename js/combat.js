@@ -85,7 +85,7 @@ function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.fo
   :Array.from({length:n},()=>pick(row.pool));
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 function enemyComposition(room){ const t=EXP.tier;
- if(room.type==='boss')return ['servant','steward','doll','widow'];
+ if(room.type==='boss')return mission().foes||['servant','steward','doll','widow'];
  if(isExterior())return extComposition(room);
  const pool=t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']
   :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul','footman','gnawer','marionette','bride','mold','peddler','ratcatcher','miner','vodnik','hulk']
@@ -123,9 +123,9 @@ async function enterRoomCombat(opts){ const s=scene();
   showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);
   narrate(pickNarr('extAmbush'),3800);
  }else{
-  showBanner(room.type==='boss'?'THE HOLLOW STEWARD':isExterior()?'FOES AHEAD':'AMBUSH',
-   room.type==='boss'?'He has kept this house for a century.':(isExterior()?['A small skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
-  if(room.type==='boss')narrate(pickNarr('boss'),4200);
+  showBanner(room.type==='boss'?(mission().foeName||'THE HOLLOW STEWARD'):isExterior()?'FOES AHEAD':'AMBUSH',
+   room.type==='boss'?(mission().foeLine||'He has kept this house for a century.'):(isExterior()?['A small skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
+  if(room.type==='boss'&&!mission().foeName)narrate(pickNarr('boss'),4200);
  }
  updateHUD();
  // enemies emerge from darkness, heroes take formation
