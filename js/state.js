@@ -153,7 +153,8 @@ function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
  return {maxHp:maxHp(h),dmg:[c.dmg[0]+h.weapon+h.level, c.dmg[1]+h.weapon*2+h.level*2],
   spd:c.spd+m.spd,dodge:c.dodge+m.dodge+h.armor*2,prot:clamp(c.prot+m.prot+h.armor*5,0,80),
   crit:c.crit+m.crit,acc:m.acc,dmgPct:m.dmg+h.skill*TUNE.combat.skillPct,stressRes:Math.min(TUNE.stress.maxRes,m.stressRes+h.level*TUNE.stress.levelRes),
-  bleedRes:20+m.bleedRes,blightRes:20+m.blightRes,healPct:m.healPct+h.skill*TUNE.combat.skillPct}; }
+  bleedRes:Math.min(TUNE.combat.dotResMax,20+m.bleedRes),
+  blightRes:Math.min(TUNE.combat.dotResMax,20+m.blightRes),healPct:m.healPct+h.skill*TUNE.combat.skillPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
 /** Weekly arrivals at the Stagecoach; without a standing Stagecoach nobody comes. */
 function refreshCoach(){ const n=3+G.upgrades.coach;

@@ -33,7 +33,7 @@ const AFFLICTIONS=[
   barks:['Cowards, all of you!','Move, or I’ll move you!']},
  {n:'Irrational',d:'−10 dodge, −4% crit, may refuse to act',mod:{dodge:-10,crit:-4},refuse:.2,
   barks:['The snow is whispering again.','Left is right. Up is down.','Why does nobody else hear it?']},
- {n:'Masochistic',d:'−10 PROT, +10% damage, may refuse to act',mod:{prot:-10,dmg:10},refuse:.1,
+ {n:'Masochistic',d:'−10 PROT, +10% damage, may refuse to act',mod:{prot:-10,dmg:10},refuse:.2,
   barks:['Harder. Do it harder.','Let it hurt — it is proof.','Come, bite me.']},
  {n:'Selfish',d:'−10% damage, −1 SPD, may refuse to act',mod:{dmg:-10,spd:-1},refuse:.15,
   barks:['Every man for himself.','Why should I bleed for you?','Take the lantern, I am leaving.']}];
