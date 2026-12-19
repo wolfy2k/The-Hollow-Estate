@@ -17,7 +17,7 @@ function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(
 function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),pc=v=>(v>=0?'+':'')+v;
  return {weapon:`DMG ${st.dmg[0]}–${st.dmg[1]} → ${n.dmg[0]}–${n.dmg[1]}`,
   armor:`HP ${st.maxHp} → ${n.maxHp} · Dodge ${st.dodge} → ${n.dodge} · PROT ${st.prot}% → ${n.prot}%`,
-  skill:`Skill damage ${pc(st.dmgPct)}% → ${pc(n.dmgPct)}%`}[key]; }
+  skill:`Damage, healing and DoTs ${pc(st.dmgPct)}% → ${pc(n.dmgPct)}%`}[key]; }
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
 function heroUp(id,key,verb){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h[key]);
  G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();

@@ -70,7 +70,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    burst(t.x,cy(t),18,'170,130,230',130,.8,3);
    clog(`${esc(t.name)}’s nerve frays (+${real} stress).`);
    await gsleep(420); }
-  skillStatus(skill,t,tst,fx);
+  skillStatus(skill,t,tst,fx,ast);
   if(fx.healSelf&&dmg>0){ const a=healUnit(actor,fx.healSelf,actor);
    floater(actor.x,fy(actor,55),'+'+a+' HP','#9fe86a',24); }
   updateHUD(); await gsleep(TUNE.ms.windup);
@@ -148,14 +148,14 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
   } else { burst(t.x,cy(t),20,'190,140,255',150,.7,3.2); await gsleep(380); }
 }
 /* Apply bleed, blight, stun, mark, debuff and pull/push. */
-function skillStatus(skill,t,tst,fx){
+function skillStatus(skill,t,tst,fx,ast){ const pw=d=>Math.max(1,Math.round(d*(1+ast.dmgPct/100))); // training strengthens DoTs
   if(!t.dead){
    if(fx.bleed){ if(Math.random()*100<fx.bleed[2]-tst.bleedRes+TUNE.combat.dotBaseChance){
-     t.dots.bleed={dmg:fx.bleed[0],rounds:fx.bleed[1]};
+     t.dots.bleed={dmg:pw(fx.bleed[0]),rounds:fx.bleed[1]};
      floater(t.x,fy(t,75),'BLEEDING','#ff6a5c',23); }
     else floater(t.x,fy(t,75),'● bleed resisted','#c9d4e4',19); }
    if(fx.blight){ if(Math.random()*100<fx.blight[2]-tst.blightRes+TUNE.combat.dotBaseChance){
-     t.dots.blight={dmg:fx.blight[0],rounds:fx.blight[1]};
+     t.dots.blight={dmg:pw(fx.blight[0]),rounds:fx.blight[1]};
      floater(t.x,fy(t,75),'BLIGHTED','#9fe86a',23); }
     else floater(t.x,fy(t,75),'☣ blight resisted','#c9d4e4',19); }
    if(fx.stun){ if(!t.stunGuard&&Math.random()*100<fx.stun-((t.side==='enemy'&&ENEMIES[t.key].stunRes)||0)){ t.stun=true;

@@ -235,18 +235,18 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
  const t=[tile('HP',st.maxHp,'Maximum health'),tile('Damage',`${st.dmg[0]}–${st.dmg[1]}`,'Damage of a basic hit'),
   tile('Speed',st.spd,'Acts earlier in a round'),tile('Dodge',st.dodge,'Chance to avoid a hit'),
   tile('Protection',`${st.prot}%`,'Damage taken is cut by this much'),tile('Crit',`${st.crit}%`,'Chance of a critical hit'),
-  tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to every skill (Guild Hall training, trinkets)'),
+  tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to skill damage, bleed and blight (Guild Hall training, trinkets)'),
   tile('Bleed res',`${st.bleedRes}%`,'Chance to shrug off bleeding'),tile('Blight res',`${st.blightRes}%`,'Chance to shrug off blight')];
  if(st.acc)t.push(tile('Accuracy',sg(st.acc),'Added to every attack'));
  if(st.stressRes)t.push(tile('Stress taken',`${sg(-st.stressRes)}%`,
   `Stress from every source: −${TUNE.stress.levelRes}% per level above the first; quirks and trinkets add or remove more`));
- if(st.healPct)t.push(tile('Healing',`${sg(st.healPct)}%`,'Healing this hero gives'));
+ if(st.healPct)t.push(tile('Healing',`${sg(st.healPct)}%`,'Healing this hero gives (Guild Hall training, trinkets)'));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level pips and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>`+${st.dmg[0]-z.dmg[0]}–${st.dmg[1]-z.dmg[1]} damage`,
   armor:z=>`+${st.maxHp-z.maxHp} HP · +${st.dodge-z.dodge} dodge · +${st.prot-z.prot}% protection`,
-  skill:z=>`+${st.dmgPct-z.dmgPct}% skill damage`};
+  skill:z=>`+${st.dmgPct-z.dmgPct}% damage, healing and DoTs`};
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
   return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelPips(lvl,max)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):'Not upgraded yet'}</span></div>`; };

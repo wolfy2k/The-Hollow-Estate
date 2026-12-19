@@ -10,7 +10,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (146) Mission objectives and room curio outcome tables.
 - js/data-narration.js (167) Narrator lines, barks and non-repeating line picker.
-- js/data-tuning.js (123) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (124) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (159) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -37,7 +37,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-paint-heroes.js (173) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (185) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (234) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-- js/scene-skillbar.js (220) Expedition dock: action bar, combat skill cards and target/retreat preview.
+- js/scene-skillbar.js (222) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (70) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (59) Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
 - js/scene-render.js (273) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
@@ -94,4 +94,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (566) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:87 · Pages in modals:107 · Supplies page: storehouse list, curios beside the heirloom broker:247 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:278 · Life:324
 
-Total JS: 13700 lines in 75 files.
+Total JS: 13703 lines in 75 files.

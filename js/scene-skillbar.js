@@ -75,13 +75,15 @@ function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
   if(on)s+=cur?'<span class="pip-cur">●</span>':'●';
   else s+=`<span class="off${cur?' pip-cur':''}">○</span>`; }
  return s; }
+/** A heal roll as the healer will really give it (training and trinkets raise it, see healUnit). */
+const healShown=(v,ast)=>Math.round(v*(1+ast.healPct/100));
 /* Derive compact stat/effect tags and role accent from a skill definition. */
 function skillCardMeta(u,sk){ const fx=sk.fx||{},ast=unitStats(u),tags=[];
  const isSup=sk.to==='ally'||sk.to==='self'||sk.to==='allA';
  if(sk.mult>0){ const m=sk.mult*(1+ast.dmgPct/100);
   const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
   tags.push((sk.to==='allE'?'All ':'')+`${lo}–${hi}`); }
- if(fx.heal)tags.push(`Heal ${fx.heal[0]}–${fx.heal[1]}`);
+ if(fx.heal)tags.push(`Heal ${healShown(fx.heal[0],ast)}–${healShown(fx.heal[1],ast)}`);
  if(fx.stressHeal)tags.push(`${sk.to==='allA'?'Party ':''}−${fx.stressHeal} Str`);
  if(fx.stun)tags.push(`Stun ${fx.stun}%`);
  if(fx.mark)tags.push('Mark');
@@ -162,7 +164,7 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
   const hi=Math.max(lo,Math.round(ast.dmg[1]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100)));
   return {dmg:[lo,hi],acc:clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax),crit:skill.crit+ast.crit,
    text:`${lo}–${hi} dmg (avg ${Math.round((lo+hi)/2)}) · ${clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax)}% hit`}; }
- if(fx.heal)return {text:`heals ${fx.heal[0]}–${fx.heal[1]} HP`};
+ if(fx.heal)return {text:`heals ${healShown(fx.heal[0],ast)}–${healShown(fx.heal[1],ast)} HP`};
  if(fx.stressHeal)return {text:`−${fx.stressHeal} stress`};
  return {text:fxText(skill)||'support'}; }
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */

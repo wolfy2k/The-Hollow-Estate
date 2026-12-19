@@ -13,6 +13,7 @@ const TUNE={
   walkStep:[6,9], walkDarkStress:4, oilGain:25
  },
  combat:{
+  skillPct:6, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
   fleeChance:.72, fleeStressOk:6, fleeStressFail:5, passStressHeal:3,
