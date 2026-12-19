@@ -150,8 +150,9 @@ function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
   bleedRes:20+m.bleedRes,blightRes:20+m.blightRes,healPct:m.healPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
 /** Weekly arrivals at the Stagecoach; without a standing Stagecoach nobody comes. */
-function refreshCoach(){ const n=3+G.upgrades.coach; G.coach=[];
- if(!(G.village&&G.village.houses&&G.village.houses.coach))return;
+function refreshCoach(){ const n=3+G.upgrades.coach;
+ if(!(G.village&&G.village.houses&&G.village.houses.coach)){G.coach=[];return;}
+ if(G.coachWeek!==G.week)G.coach=[]; // a new week rolls fresh arrivals; within a week only top up, never reroll
  G.coachWeek=G.week; // this week's arrivals are rolled: rebuilding the Stagecoach does not roll them again
  const classes=Object.keys(CLASSES);
- for(let i=0;i<n;i++)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }
+ while(G.coach.length<n)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }

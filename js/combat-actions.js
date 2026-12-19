@@ -73,8 +73,8 @@ async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  await gsleep(620); endTurn(); }
 async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
  clog(esc(u.name)+' holds position, breathing hard.');
- u.hero.stress=Math.max(0,u.hero.stress-TUNE.combat.passStressHeal); SFX.click();
- floater(u.x,fy(u,40),`−${TUNE.combat.passStressHeal} stress`,'#bfe3ff',22);
+ const sh=Math.min(u.hero.stress,TUNE.combat.passStressHeal); u.hero.stress-=sh; SFX.click();
+ if(sh)floater(u.x,fy(u,40),`−${sh} stress`,'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
 /** Road flee cost (TUNE.exterior.fleeGoldDrop / fleeTorch): applied now; returns the banner suffix. */

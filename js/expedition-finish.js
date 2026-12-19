@@ -129,7 +129,7 @@ function finishRewards(m,ext,success){
 }
 /** XP each survivor earns: a camp, objective or boss pays in full; a flare or a retreat pays only for battles won. */
 function expeditionXp(success){ const T=TUNE.expedition,wins=EXP.wins||0;
- if(success&&EXP.extractedBy!=='flare')return T.xpWin;
+ if(success&&EXP.extractedBy!=='flare'&&(!isExterior()||extStepsWalked()>=1))return T.xpWin;
  return Math.min(success?T.xpFlare:T.xpLoss,wins); }
 /** The summary row's level strip: the bar fills from the XP the hero left with (`xp0`) to now; full = a level is ready. */
 function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.round(p.have/p.need*100):100;
