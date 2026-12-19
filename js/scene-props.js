@@ -3,16 +3,15 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-function drawRoomObject(ctx,t,roomId,off,interactive,alpha=1){ const s=scene();
+function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
  if(interactive){ s.objectRect=null; s.objFoot=null; }
  const isObj=room.type==='curio'||room.type==='treasure'||room.type==='rest',active=isObj&&!room.cleared,spent=isObj&&!!room.cleared;
  if(!active&&!spent&&room.type!=='boss')return; // a finished object stays, spent: no halo, label or tap
- if(alpha<=.01)return; // furniture scrolls/fades with its room only
  if(off==null)off=s.doorOff;
- const x=(room.type==='boss'?(PORTRAIT?VW*.5:VW*.8):(PORTRAIT?VW*.5:VW*.765))+off,y=L.objFloor;
+ const x=roomObjX(room.type)+off,y=L.objFloor;
  if(x<-240||x>VW+240)return;
- ctx.save();ctx.globalAlpha*=alpha;
+ ctx.save();
  const k=clamp(L.sprite/272,.52,1.18);
  sceneLight(x,y-140*k,150*k,190*k,ctx.globalAlpha);
  const clickOk=interactive&&(active||(room.type==='boss'&&!room.cleared));

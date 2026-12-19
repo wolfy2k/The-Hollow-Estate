@@ -186,8 +186,8 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - První dokončení každé zámecké mise dá jednou erby: short ◆2, gather ♟2, medium ◆2, long ♟2, captive ◆1 + ♟1 + nový hrdina, boss ◆3 + ♟3 + unikátní trinket (Dismissal Letter). Opakování platí zlato; střední mise navíc ◆1 a dlouhá ♟1 (`TUNE.quests.repeatClear`), ostatní a boss jen zlato.
   Tím Zámek přestává být bez erbů (před tím stavba budov stála ~týden 30 oproti ~16 na Cestě). Čísla: `TUNE.quests.firstClear`.
 - Hrdina pod doporučenou úrovní dostane po dokončené misi bonus `catchUpXp` (1 XP); varování před výpravou je jen rada, nikdy zámek.
-- Zámecké mise se berou na Nástěnce (150g). Bez ní jsou šedé s důvodem „Raise the Notice Board (150g) to take contracts“ a vesnický seznam „What you can do“ na ni ukáže.
-  Endless Path Nástěnku nepotřebuje. Každá lokace má jednu misi „osvoboď vězně“ (Zámek: `captive`, Chain Harpooner): hrdina, kterého dostavník do jejího splnění nevozí (`classAvailable`), po první výhře vstoupí rovnou do party. Podrobnosti a návod na novou lokaci: `docs/DESIGN-LOCATIONS.md`.
+- Zámecké mise se berou bez Nástěnky (brána byla odstraněna); Nástěnka je jen rady, oznámení a seznam potřeb vesnice.
+  Každá lokace má jednu misi „osvoboď vězně“ (Zámek: `captive`, Chain Harpooner): hrdina, kterého dostavník do jejího splnění nevozí (`classAvailable`), po první výhře vstoupí rovnou do party. Podrobnosti a návod na novou lokaci: `docs/DESIGN-LOCATIONS.md`.
 
 ---
 

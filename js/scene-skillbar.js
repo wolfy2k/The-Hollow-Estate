@@ -3,72 +3,79 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** Odds of a curio choice in words: [reward, harm]. */
 function curioOdds(table){ const good=['loot','lootSmall','heirloom','trinket','heal','stressHeal'];
  const gp=table.filter(o=>good.includes(o[0])).reduce((a,o)=>a+o[1],0);
  const bp=table.filter(o=>['trap','hurt','stress','disease'].includes(o[0])).reduce((a,o)=>a+o[1],0);
  const word=p=>p>=.95?'certain':p>=.7?'likely':p>=.45?'even odds':p>=.2?'possible':'unlikely';
- return `reward ${word(gp)} · harm ${word(bp)}`; }
+ return [word(gp),word(bp)]; }
+/** One curio choice as a card: the medallion shows what you reach in with, the two lines what it may bring. */
+function curioCard(o){ const [gp,bp]=curioOdds(o.table);
+ return actCard({...o,cls:'curio-btn '+(o.cls||''),title:`reward ${gp} · harm ${bp}`,
+  sub:`<span class="od-good">Reward ${gp}</span><span class="od-bad">Harm ${bp}</span>`}); }
 const _abLast=new WeakMap();
 /** Replace the action bar only when its buttons really change: their rise-in then plays once per new set, never on a HUD tick. */
 function setActionBar(bar,html){ if(_abLast.get(bar)===html)return; _abLast.set(bar,html); bar.innerHTML=html; }
+/** Fight actions as pouches on the belt (the same belt as the walking dock). At the end of the line Back / Fwd is dim and says why. */
+function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
+ const p=(icon,act,name,title,o={})=>uiBtn({act,a1:o.a1,title,aria:`${name}${o.n?`, ${o.n} left`:''}. ${title}`,cls:'pouch '+(o.cls||''),
+  attrs:o.attrs||'',label:`${icon}<span class="pouch-l">${name}</span>`});
+ const move=(k,dir,name,end,tip,why)=>p(barIcon(k),'moveActive',name,end?why:tip,{a1:dir,cls:end?'off':'',attrs:end?'aria-disabled="true"':''});
+ return `<div class="belt fight-belt" data-items="${items.length}" role="group" aria-label="Actions">${
+  move('back',1,'Back',rank>=C.heroes.length-1,'Move one rank back (uses the turn)','Already at the back of the line')}${
+  move('fwd',-1,'Fwd',rank===0,'Move one rank forward (uses the turn)','Already at the front of the line')}${
+  p(barIcon('pass'),'passTurn','Pass','Hold position, −3 stress')}${
+  p(barIcon('flee'),'askFlee','Flee',fleeTip(),isBossFight()?{cls:'flee off',attrs:'aria-disabled="true"'}:{cls:'flee'})}${
+  items.map(([k,name,tip])=>p(`${provIcon(k)}<b class="dock-n">${EXP.prov[k]}</b>`,'combatProv',name,
+   `${tip}. Does not end the turn; one item per turn`,{a1:k,cls:'prov',n:EXP.prov[k]})).join('')}</div>`; }
+/** What the party can do in this room or at this camp, as choice cards. */
+function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
+ const go=(art,label,sub)=>out.push(actCard({art,main:true,act:'approachObject',label,sub}));
+ if(extAtCamp()){ const gl=restLightGain();
+  out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,label:room.rested?'Rested':'Rest by the Fire',
+   sub:room.rested?'done at this camp':'heal · calm · '+(gl>0?'+'+gl+' light':'lantern full'),
+   title:`Once per camp: heal and calm the party, and relight the lantern (at least ${TUNE.exterior.restTorchFloor} light)`})); }
+ if(open&&room.type==='curio')go('search','Investigate',esc(room.curio));
+ if(open&&room.type==='treasure')go('chest',ext?'Loot the Strongbox':'Loot the Strongroom',ext?'snowbound':'spoils of the house');
+ if(open&&room.type==='rest')go('fire',ext?'Rest at Lean-To':'Rest Here','once');
+ if(open&&(room.type==='battle'||room.type==='boss'))out.push(actCard({art:'swords',main:true,act:'enterRoomCombat',
+  label:room.type==='boss'?'Face '+(mission().foeShort||'the Steward'):'Face Them'}));
+ if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:'Return in Triumph',sub:'objective done'}));
+ const home=rideHomeCard(room); if(home)out.push(home);
+ return out; }
 function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(s.ended){setActionBar(bar,'');return;}
  if(C){ const u=activeUnit();
   if(C.phase==='player'&&u&&u.side==='hero'){
-   const backBtn=`<button data-act="moveActive" data-a1="1" title="Move one rank back (uses the turn)"
-    ${rankOf(u)>=C.heroes.length-1?'disabled':''}>◀ Back</button>`;
-   const fwdBtn=`<button data-act="moveActive" data-a1="-1" title="Move one rank forward (uses the turn)"
-    ${rankOf(u)===0?'disabled':''}>Fwd ▶</button>`;
-   setActionBar(bar,`<div class="ab-group ab-move">
-    ${backBtn+fwdBtn}
-    <button data-act="passTurn" title="Hold position, −3 stress">Pass</button>
-    <button class="flee" data-act="askFlee" title="${fleeTip()}" aria-label="Flee. ${fleeTip()}">Flee</button>
-    <button data-act="showCombatItems" aria-haspopup="dialog" title="Supplies — free, once per turn">Supplies</button></div>`);
+   setActionBar(bar,combatBelt(u,C));
   } else setActionBar(bar,'');
   syncMid(); return; }
  if(s.busy){setActionBar(bar,'');syncMid();return;} // walking/animating: no stale room actions linger
  // exploration actions
  let h='';
  if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
-  // label (at most two lines) + odds line; the item count rides on the odds line so both choices keep the same shape
-  const n=curio.item?EXP.prov[curio.item]:0;
-  h=`<button class="curio-btn${curio.item?'':' curio-wide'}" data-act="resolveCurio" data-a1="false" title="${curioOdds(curio.bare)}"><span class="cl">Bare-handed</span><span class="odds">${curioOdds(curio.bare)}</span></button>
-   ${curio.item?`<button class="curio-btn" data-act="resolveCurio" data-a1="true"
-    ${n>0?'':'disabled'} title="${curio.withItem?curioOdds(curio.withItem):''}"><span class="cl">${curio.itemLabel}</span><span class="odds">${n} left${curio.withItem?' · '+curioOdds(curio.withItem):''}</span></button>`:''}
-   <button class="ghost curio-btn curio-leave" data-act="leaveCurio">Leave it be</button>`;
- } else {
-  const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
-  if(isRoadCurio){
-   h+=`<button class="primary ext-road-btn" data-act="approachObject">Investigate: ${esc(s.extRoadObj.name)}</button>
-    <button class="ghost ext-road-btn" data-act="leaveCurio">Continue Road</button>`;
-  }else{
-   if(extAtCamp()){
-    const gl=restLightGain(),tip=`Once per camp: heal and calm the party, and relight the lantern (at least ${TUNE.exterior.restTorchFloor} light)`;
-    h+=`<button class="prov-btn ext-camp-rest" data-act="restAtCamp" ${room.rested?'disabled':''} title="${tip}">`
-     +`${room.rested?'Rested ✓':'Rest by the Fire'}<span class="sub">`
-     +`${room.rested?'done at this camp':'heal · calm · '+(gl>0?'+'+gl+' light':'lantern full')}</span></button>`;
-   }
-   if(room.type==='curio'&&!room.cleared)h+=`<button class="primary" data-act="approachObject">Investigate: ${esc(room.curio)}</button>`;
-   if(room.type==='treasure'&&!room.cleared)h+=`<button class="primary"
-    data-act="approachObject">${isExterior()?'Loot Snowbound Strongbox':'Loot the Strongroom'}</button>`;
-   if(room.type==='rest'&&!room.cleared)h+=`<button class="primary"
-    data-act="approachObject">${isExterior()?'Rest at Lean-To (once)':'Rest Here (once)'}</button>`;
-   if((room.type==='battle'||room.type==='boss')&&!room.cleared)h+=`<button class="primary"
-    data-act="enterRoomCombat">${room.type==='boss'?'Face '+(mission().foeShort||'the Steward'):'Face Them'}</button>`;
-   if(EXP.objectiveDone)h+=`<button class="primary" data-act="finishExpedition" data-a1="true">Return in Triumph</button>`;
-  }
-  /* provisions: one state for the dock buttons (wide screens) and the Items dialog (phones), see scene-supplies.js */
-  const solo=!h; // nothing else to do here: Items gets the whole row on a phone
-  h+=provisionButtons(room);
-  h+=`<button class="items-btn${solo?' items-solo':''}" data-act="showSupplies" aria-haspopup="dialog" title="Oil, food and flares">Supplies</button>`;
+  const n=curio.item?EXP.prov[curio.item]||0:0;
+  h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:'Bare-handed',table:curio.bare,cls:curio.item?'':'curio-wide'})
+   +(curio.item?curioCard({art:curio.item,act:'resolveCurio',a1:'true',label:curio.itemLabel,n,disabled:n<=0,
+    table:curio.withItem||curio.bare}):'')
+   +uiBtn({act:'leaveCurio',tone:'quiet',cls:'dock-leave',label:'Leave it be'});
+ } else if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj){ // mid-road no supply works: no belt
+  h=actCard({art:'search',main:true,act:'approachObject',label:'Investigate',sub:esc(s.extRoadObj.name)})
+   +actCard({art:'sign',act:'leaveCurio',label:'Continue',sub:'pass it by'});
+ } else { const cards=roomCards(room);
+  h=supplyBelt(room)+cards.join('');
+  bar.dataset.cards=String(cards.length); // two cards on a phone: they take the upper row, the belt the lower
  }
  setActionBar(bar,h); syncMid(); }
-/** Combat items show their name, count and effect, or the reason they cannot be used. */
-function combatProvBtn(C,k,lbl,tip){ const n=EXP.prov[k],camp=isExterior()&&k==='oil';
- const why=camp?'not usable on the road':n<=0?'none left':C.provUsed?'one provision per turn, already used':'';
- return `<button data-act="useCombatItem" data-a1="${k}" ${why?'disabled':''}>
-  <span>${lbl} · ${n} left</span><span class="small">${why||tip}</span></button>`; }
+/** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
+ *  Antivenom also heals a little, so it stands in for a bandage when none is left. Oil burns at camps only on the road. */
+function combatProvs(u,C){ if(C.provUsed)return [];
+ const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
+ if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage','Bandage','Heals a little and cures bleeding']);
+ if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom','Antivenom','Heals a little and cures blight']);
+ if(P.oil>0&&!isExterior()&&EXP.torch<100)out.push(['oil','Oil','Restores '+Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))+' light']);
+ return out; }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
  for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;
   const on=ranks.includes(i),cur=i===activeRank;
@@ -123,7 +130,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
   const toPips=Array.isArray(sk.to)?pips(sk.to):(sk.to==='self'?'SELF':sk.to==='ally'?'ALLY':sk.to==='allE'?'ALL':'PARTY');
   return `<button class="skill-card role-${meta.role} ${C.selSkill===i?'sel':''} ${reason?'dis':''}" data-act="selectSkill" data-a1="${i}"
     title="${esc(sk.desc||sk.n)}${reason?' — '+esc(reason):''}">
-   <span class="sk-key">${i+1}</span>
+   <span class="sk-med">${barIcon(meta.role)}</span><span class="sk-key">${i+1}</span>
    <span class="sk-name">${sk.n}</span>
    <span class="sk-tags">${meta.tags}</span>
    <span class="sk-pips">${pips(sk.from,4,revFrom,myRank)} › ${toPips}${reason?' ⚠':''}</span>

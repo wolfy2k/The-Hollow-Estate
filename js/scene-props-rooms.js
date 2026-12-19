@@ -153,10 +153,18 @@ function propRest(ctx,t,x,y){
   ctx.restore();
 }
 /* The Steward's ring of keys. */
-function propBoss(ctx,t,x,y){
-  ctx.strokeStyle='rgba(201,164,92,.9)';ctx.lineWidth=4;
-  for(let i=0;i<5;i++){const kx=x-70+i*36,ky=y-300+Math.sin(t*2+i)*4;
-   ctx.beginPath();ctx.arc(kx,ky,11,0,6.283);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(kx,ky+11);ctx.lineTo(kx,ky+44);ctx.lineTo(kx+12,ky+44);
-   ctx.moveTo(kx,ky+32);ctx.lineTo(kx+10,ky+32);ctx.stroke();}
+/** The jailer's / Steward's keys on a standing rack: each swings a little on its hook. */
+function propBoss(ctx,t,x,y){ const top=y-176,rm=reducedMotion();
+  const bar=(lw,c)=>{ ctx.strokeStyle=c; ctx.lineWidth=lw; ctx.beginPath();
+   for(const s of [-1,1]){ ctx.moveTo(x+s*92,y+4); ctx.lineTo(x+s*88,top-12); 
+    ctx.moveTo(x+s*112,y+6); ctx.lineTo(x+s*91,y-26); ctx.lineTo(x+s*74,y+6); }
+   ctx.moveTo(x-102,top); ctx.lineTo(x+102,top); ctx.moveTo(x-91,y-52); ctx.lineTo(x+91,y-52); ctx.stroke(); };
+  ctx.lineCap='round'; ctx.lineJoin='round'; bar(14,'#07090d'); bar(10,'#4a3425');
+  ctx.save(); ctx.translate(-1.5,-2); bar(1.4,'rgba(214,170,118,.35)');
+  ctx.restore();
+  for(let i=0;i<5;i++){ ctx.save(); ctx.translate(x-70+i*35,top+6); ctx.rotate(rm?0:Math.sin(t*1.3+i*1.7)*.05);
+   for(const [lw,c] of [[7,'#07090d'],[4,'#b8924a']]){ ctx.strokeStyle=String(c); ctx.lineWidth=Number(lw); ctx.beginPath();
+    ctx.moveTo(0,-4); ctx.lineTo(0,6); ctx.moveTo(11,17); ctx.arc(0,17,11,0,6.283); ctx.moveTo(0,28); ctx.lineTo(0,66); ctx.lineTo(12,66);
+    ctx.moveTo(0,54); ctx.lineTo(10,54); ctx.stroke(); }
+   ctx.restore(); }
 }

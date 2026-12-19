@@ -148,9 +148,12 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  In the manor, retreat keeps loot but forfeits the quest reward.</p>
  <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
  +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
- +${TUNE.combat.fleeStressFail} stress. On the road, a successful flight falls back to the last signpost
+ +${TUNE.combat.fleeStressFail} stress. The foes keep their wounds but heal ${Math.round(TUNE.combat.fledHeal*100)}% of their health
+ before you meet them again. On the road, a successful flight falls back to the last signpost
  (the foes keep their crossroads) and drops
- ${Math.round(TUNE.exterior.fleeGoldDrop*100)}% of carried gold and ${TUNE.exterior.fleeTorch} light.
+ ${Math.round(TUNE.exterior.fleeGoldDrop*100)}% of carried gold (at least ${TUNE.exterior.fleeGoldMin}g)
+ and ${TUNE.exterior.fleeTorch} light.
+ There is <b>no fleeing from a boss</b>.
  A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">Understood</button></div>`); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),

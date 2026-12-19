@@ -25,7 +25,9 @@
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (30%) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's
   curio roll; plain foes, no bonus gold) so a stretch cannot always be walked without fighting; Foes boards show level (Weak/Foes/Hard) and bonus gold. Fleeing on the road falls back to the previous signpost (the foes keep their crossroads, wounds and all; never a skip past them); fleeing a roadside AMBUSH is different: it was a random event, so the stretch's ambush is re-rolled from that leg on (`rerollAmbush`) and costs
-  stress + `fleeGoldDrop` gold + `fleeTorch` light. Enemy strength steps up once per camp level
+  stress + `fleeGoldDrop` gold (min `fleeGoldMin`) + `fleeTorch` light.
+  Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
+  (never more than carried), 10 light; the foes you fled heal `TUNE.combat.fledHeal` (25%) of max HP before the rematch (kills stay). **Bosses cannot be fled** (`isBossFight`). Enemy strength steps up once per camp level
   (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
   camp banner announces the new strength and foes); ambushes use the stretch they are on;
   the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
@@ -39,7 +41,7 @@
 - Locations (`LOCATIONS`, `G.locations`): the Frozen Manor is hidden until its board appears at the first new-best camp >= `manorCamp` (5).
   Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
   and 3 manor missions are done. Future locations are framework only: no new content without the owner.
-  The framework (difficulty from the best camp, first-clear heirlooms, boss trinket, advised levels, Notice Board gate) is in
+  The framework (difficulty from the best camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission scales like the road at its *effective camp* = `max(unlock camp, best) + offset`
   (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` 1.1). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
 - Balance numbers (scaling, threat levels, torch drain, flee cost, stress pace: `enemyMult`, Dim `roundStressLow`, relief prices) are first guesses: tune by playing from camps 1, 5, 10, 20 via
@@ -50,9 +52,8 @@
   −`TUNE.stress.levelRes`% (5) stress taken.
 
 ## Status
-Done: core bug pass, UI/UX + graphics overhaul (combat spatial cues, skill cards, nameplates/intents with target ranks, Hub/Embark/Summary,
-portrait-mobile layout, 2x2 portrait skill grid), the endless *Ještěd Road* (parallax renderer, signposts, roadside finds/ambushes, camps with
-`G.path.best`, start-from picker, depth scaling, Signal Flares, baked camp art), discoverable locations + quests over time (`js/locations.js`),
-4-of-5 skill kit per hero, accessibility (Text size everywhere, keyboard door/board choice, live regions, canvas label, reduced-motion prompt),
-type check (`dev/types.d.ts` closed interfaces), check script, fixtures + smoke (`41/41`), 49 JS files, central `js/data-tuning.js`.
-Size budgets are a ratchet (`tools/size-baseline.json`): all files are <350 lines and all functions <=60; only ~290 legacy >140-char lines remain (`node tools/check.mjs --sizes`, worst: embark, hub, scene-skillbar, ui-modal). They may shrink but never grow; after wrapping some run `node tools/check.mjs --update-baseline`. `check` also fails if `docs/CODEMAP.md` is stale.
+The game is feature-complete for the owner's scope (the Road, locations and quests, camps, village economy, 12 heroes); the work now is polish
+(graphics, UX, balance). What was done when lives in `git log`, not here.
+
+Size budgets are a ratchet (`tools/size-baseline.json`): they may shrink but never grow (`node tools/check.mjs --sizes` lists the files over budget;
+after wrapping some run `node tools/check.mjs --update-baseline`). `check` also fails if `docs/CODEMAP.md` is stale.

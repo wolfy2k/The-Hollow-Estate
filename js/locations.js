@@ -149,11 +149,6 @@ function questExpeditionDone(manor,foundHere=false){
 /** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
 function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
  return s?extDangerAt(s.camp)+(r?' · advised Lv '+(r[0]===r[1]?r[0]:r.join('–')):''):''; }
-/** Location contracts are taken at the Notice Board: why a mission cannot be started yet ('' = it can; the road never needs the board). */
-function contractsWhy(m){ return missionLocation(m)?boardWhy():''; }
-/** The Notice Board's missing-house reason ('' when it stands). */
-function boardWhy(){ const b=vBuildOf('board');
- return villageHouses().board?'':`Raise the Notice Board (${b?b.cost:150}g) to take contracts`; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
 function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
 /** Can the stagecoach bring this class? The six HERO_QUEST_CLASSES only after their captive quest freed them. */

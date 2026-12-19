@@ -70,7 +70,7 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
  if(!hs.coach)r.push(need('coach','Stagecoach','Not raised — build it (free) so recruits can arrive','hubBuild',null,{img:'v-coach',hot:1}));
  if(!hs.shop)r.push(need('shop','Supplies','Not raised — build it (free) to buy provisions','hubBuild',null,{img:'v-shop',hot:1}));
 
- if(anyLocationDiscovered()&&!hs.board)r.push(need('board','Notice Board',boardWhy(),'hubBuild',null,{img:'v-board',hot:1}));
+ if(anyLocationDiscovered()&&!hs.board)r.push(need('board','Notice Board','Not raised — advice, manor notices and what the village still needs','hubBuild',null,{img:'v-board',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
  if(low.length)r.push(houseNeed('shop',`The storehouse is nearly out of ${low.join(' and ')}`,{hot:1}));
  for(const h of ready.filter(x=>x.stress>=70)){ const at=['abbey','tavern'].find(k=>reliefCan(k).includes(h));

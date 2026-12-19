@@ -19,7 +19,7 @@ function poseReady(cls,kind,o){
  *  an keeps his breath (poseQ, poseT); t: scene seconds; o: the drawSprite options the frames are baked with (fh: heroFH());
  *  st.hurt 1..0: a blow just taken, wearing off. */
 function heroPose(an,cls,t,o,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return null;
- const dt=clamp(t-(an.poseT??t),0,.1),rate=(IDLE_POSE[cls]||{rate:1.95}).rate; an.poseT=t;
+ const dt=clamp(t-(an.poseT??t),0,.1),rate=(IDLE_POSE[cls.replace(PK_NL_SUF,'')]||{rate:1.95}).rate; an.poseT=t;
  an.poseQ=((an.poseQ??(an.phase||0)/6.283)+dt*rate*(st.stun?0:st.dd?1.55:st.afflicted?1.25:1)/6.283)%1;
  const idle=poseReady(cls,'idle',o),hit=!o.glow&&idle&&poseReady(cls,'hit',o); // glow (acting): only breathing is baked
  const layer=(kind,i,w)=>({src:poseFrame(cls,kind,i),w,fh:o.fh});
@@ -28,6 +28,6 @@ function heroPose(an,cls,t,o,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return
  const q=Math.round(an.poseQ*PK_POSE.idle*8)/8,i=Math.floor(q),w=q-i,n=PK_POSE.idle;
  return w?[layer('idle',i%n,1-w),layer('idle',(i+1)%n,w)]:[layer('idle',i%n,1)]; }
 /** drawSprite layers of an exploring hero who stands (g: the walk he is on, or null), null when he has no pose to show. */
-function standPose(an,h,t,s,g,rim){ if(g){ an.poseQ=0; return null; } // he comes to rest at the start of a breath
+function standPose(an,h,t,s,g,rim,cls=h.cls){ if(g){ an.poseQ=0; return null; } // he comes to rest at the start of a breath
  const hurt=s.recoilHero===h.id?clamp(s.recoilT/.7,0,1):0; // a trap or a curio's sting
- return heroPose(an,h.cls,t,{...rim,fh:heroFH()},{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction}); }
+ return heroPose(an,cls,t,{...rim,fh:heroFH()},{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction}); }

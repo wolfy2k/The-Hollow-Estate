@@ -18,34 +18,6 @@ function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EX
   if(gain>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'+'+gain,'#9dffb0',26);});
  SFX.heal(); narrate('A cold meal, eaten quickly. It helps more than it should.',3000);
  save(); updateHUD(); }
-/* ---- traversal motion model -------------------------------------------
-   One coherent forward journey: the party holds its staging position
-   (screen x never moves backward) and the world streams past against
-   the travel direction in physical planes (see PARALLAX): far hall
-   slowest, then the wall plane — corridor painting and dressing
-   together at one identical velocity — then floor seams at full
-   travel, foreground wisps fastest. Every layer monotonic, no layer
-   changes speed mid-transition, and the stride phase is locked to
-   ground distance so feet never slide against the floor. Doors and
-   room objects are part of their room's wall plane: the origin room
-   (painting, props, doors, object) scrolls away behind the party at
-   wall velocity on departure, the corridor between the beats is
-   doorless pure travel, and the destination room scrolls in from
-   ahead at the same wall velocity on arrival, its doors settling at
-   staging as the party stops (see transitOff/roomPan). Doors never
-   stick to the party and never move against their painting.
-   Room->corridor->room crossfades are driven by TRAVELLED DISTANCE,
-   not time: each runs over 20% of the leg's ground starting 7% in
-   (and ending 7% before arrival), ~1.1 s at cruise. The corridor leg
-   is TUNE.expedition.walkSteps of the heroes' own steps, so it takes
-   the same ~4.9 s on a phone and a desktop. The old time-based
-   fade (first/last 16% of the clock) ran while the ease-in/out had
-   the party barely moving — both paintings ghosted through each
-   other almost stationary, the single weirdest part of the old
-   transition. At full stride, with the background-only lantern dip
-   peaking mid-fade, the blend reads as passing through shadow.
-   No camera lean that later eases back, no mid-corridor stop: the
-   corridor event fires while the party keeps walking. */
 /* Gait: every walk is measured in the heroes' own steps (TUNE.expedition.stepLen of the sprite height per footfall,
    matched to the walk frames), so the drawn feet stay planted on the floor that scrolls under them. A walk speeds
    up over walkRamp ms, holds a human cadence, and settles over walkRamp ms: never the old ease-in-out that crept
@@ -65,52 +37,29 @@ function gaitEase(p,dur){ const a=Math.min(.45,TUNE.expedition.walkRamp/Math.max
  return 1-v*(1-p)*(1-p)/(2*a); }
 /** Tween a walk over px of ground: fn(share covered, time share). Reduced motion walks it in .55 of the time. */
 function gaitTween(px,fn,dur=gaitDur(px)){ const s=scene(),D=Math.abs(px);
- return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur); s.gait={d:D*e,D}; fn(e,p); }) // walk frames
-  .then(()=>{ s.gait=null; }); }
+ return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur); s.gait={d:D*e,D,run:s.run}; fn(e,p); }) // frames
+  .then(()=>{ s.gait=null; endRun(s); }); }
+/** True when some hero of the party has a run (scene-paint-run.js): then a hurry tap makes the party run (a hero without one
+ *  walks his frames at the faster pace, until every hero has a run); else the walk is just fast-forwarded. */
+function partyRuns(){ const can=h=>!!/** @type {any} */(WALK_ANIM[h.cls]||{}).run; return partyHeroes().some(can); }
+/** A hurry tap during a walk: the party that can run, runs until that walk ends. */
+function startRun(s){ if(s.gait||(s.errand&&s.errand.gait))s.run=partyRuns(); }
+/** A walk ended: the run ends with it unless another walk (the errand hero's, the party's) is still on. */
+function endRun(s){ if(!s.gait&&!(s.errand&&s.errand.gait))s.run=false; }
 function stepTick(s,last){ const si=Math.floor(s.walkPhase/Math.PI);
  if(si!==last.v){last.v=si;s.stepAlt=!s.stepAlt;SFX.step(s.stepAlt);} }
-async function walkTravel(dir,dist,onMid,transit){
- const s=scene(),cam0=s.camX,ph0=s.walkPhase,door0=s.doorOff,wall0=s.wallScroll;
- s.walking=dir; s.facing=dir;
- s.transit=transit?{...transit,dir,dist,p:0,travelled:0,cam0,door0}:null;
- const ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
- const last={v:Math.floor(ph0/Math.PI)}; let mid=false;
- await gaitTween(dist,(e,p)=>{
-  const travelled=dist*e; // gait-eased distance: short ramps, steady cadence, never reverse
-  s.camX=cam0+dir*travelled;
-  if(s.transit){ s.transit.p=p; s.transit.travelled=travelled; }
-  // wall plane: corridor painting, dressing, room painting and doors
-  // all share this one velocity — doors recede with the origin room,
-  // approach with the destination room, absent in between. doorOff
-  // always means "where the doors are", landing on exactly 0.
-  s.doorOff=s.transit?transitOff(s):door0-dir*travelled*PARALLAX.wall;
-  s.wallScroll=wall0+dir*travelled*PARALLAX.wall;
-  s.walkPhase=ph0+gaitPhase(travelled);
-  // departure fade over the first 7..27% of the ground, arrival over the
-  // mirrored stretch (~1.1 s each at corridor pace, at any sprite size);
-  // the dip peaks at each fade's midpoint (background only, applied
-  // in drawBG — the party's light never flickers)
-  const fadeIn=(travelled-dist*.07)/(dist*.2),fadeOut=(dist-travelled-dist*.07)/(dist*.2);
-  s.corridorA=Math.min(ss(fadeIn),ss(fadeOut));
-  s.bgDip=.26*Math.max(Math.sin(Math.PI*clamp(fadeIn,0,1)),
-                       Math.sin(Math.PI*clamp(fadeOut,0,1)));
-  stepTick(s,last);
-  if(!mid&&p>=.5){mid=true; if(onMid)onMid();}
- });
- s.walking=0; s.corridorA=0;s.bgDip=0; }
 /* Walk back to staging after investigating an object: a deliberate leg
    facing the way they walk, world streaming the other way — never a
    silent slide backward. */
 async function returnWalk(){ const s=scene();
  if(s.partyOff===0&&s.doorOff===0)return;
- const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,camDelta=s.approachCam||0,wall0=s.wallScroll;
+ const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,camDelta=s.approachCam||0;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  const dist=Math.abs(off0)*(PORTRAIT?.22:1)+Math.abs(camDelta)+gaitStepPx()*.5; // the ground walked, plus the turn
  s.walking=-1; s.facing=-1;
  await gaitTween(dist,e=>{
   s.partyOff=off0*(1-e); s.partyOffT=s.partyOff;
   s.doorOff=door0*(1-e);
-  s.wallScroll=wall0-(s.doorOff-door0); // wall plane stays in lockstep
   s.camX=cam0-camDelta*e;
   s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);
@@ -158,30 +107,39 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   SFX.sparkle(); narrate('Scouted! The way ahead is briefly, mercifully clear.',3200);
  }
  updateHUD(); }
+/* The manor's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
+   over the same ground as the old corridor; the room changes while it is dark. The camera follows a little (pan), so every
+   layer slides by its own depth. Going back they turn and leave by the door behind them, then enter the other room from its
+   own left-hand door: the way they came is always behind them. */
+async function walkRooms(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),outD=D*.56,inD=D-outD,dir=back?-1:1;
+ const door=intDoors(EXP.room,intBackId(EXP.room)).find(d=>d.id===id)||{id,kind:'right'},panMax=Math.min(150,VW*(PORTRAIT?.16:.11));
+ const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)},ss=x=>{ x=clamp(x,0,1); return x*x*(3-2*x); };
+ s.facing=dir; s.walking=dir;
+ const tr=s.transit={from:EXP.room,to:id,back,dir,door,arrived:false,p:0,travelled:0,dist:D,pan:0,partyX:0,dark:0,swing:0};
+ await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
+  if(d>=outD&&!tr.arrived){ tr.arrived=true; s.facing=1; s.walking=1; if(onMid)onMid(); }
+  if(!tr.arrived){ const u=d/outD; tr.pan=dir*panMax*ss(u); tr.partyX=dir*d-tr.pan; tr.swing=ss(u*2.4); tr.dark=ss((u-.6)/.38); }
+  else{ const u=(d-outD)/inD; tr.pan=-panMax*(1-ss(u)); tr.partyX=-(inD*(1-u))-tr.pan; tr.dark=1-ss((u-.04)/.5); }
+  s.camX=cam0+dir*Math.min(d,outD)+Math.max(0,d-outD); s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
+ s.walking=0; }
 async function moveToRoom(id){ const s=scene();
  if(typeof id==='string'&&id.startsWith('loc:'))return discoverLocation(id.slice(4));
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
- s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint('Walking the corridor… tap to hurry'); narrRelease();
+ s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint('Walking on… tap to hurry'); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
- const from=EXP.map.rooms[EXP.room],to=EXP.map.rooms[id];
- const dir=to.x<from.x-.35?-1:1;
+ const to=EXP.map.rooms[id];
  const wasVisited=to.visited;
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
  SFX.creak(); updateHUD();
- // corridor leg: walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per
- // transition (corridorEvent, mid-walk), so the walk's length changes no balance
- await walkTravel(dir,TUNE.expedition.walkSteps*gaitStepPx(),()=>{ corridorEvent(id,wasVisited); },
-  {from:EXP.room,to:id});
- // arrive: destination doors/object have scrolled in from ahead with
- // the room painting and settled at staging (doorOff exactly 0, pan
- // exactly camX*far), so switching the room here (and making those
- // doors interactive) is invisible — no pop, no residual motion
+ // walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per transition (corridorEvent, in the
+ // dark of the doorway), so the walk's length changes no balance
+ await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });
  EXP.prevRoom=EXP.room; EXP.room=id; EXP.turns++;
- s.transit=null; s.corridorA=0;s.bgDip=0;
+ s.transit=null;
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
  if(!wasVisited){ to.visited=true; EXP.explored++;

@@ -280,7 +280,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  clog('Victory. Spoils: '+msg);
  await gsleep(1050);
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
- EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null; s.corridorA=0;s.bgDip=0;
+ EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null;
  save(); s.busy=true; updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}

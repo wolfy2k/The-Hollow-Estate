@@ -66,9 +66,9 @@ function idlePose(t,ph,kind,st){ st=st||{};
   rot+=tw*.020; }
  else if(kind==='leech'){ // rolling undulation: bend-like rock, base planted
   rot+=Math.sin(t*rate*1.35+ph)*.007*damp; }
- if(st.dot){ const sh=idlePulse(t,ph,3.7,.09);    // pain shudder
-  rot+=sh*Math.sin(t*34+ph)*.012; }
- if(st.dd)rot+=Math.sin(t*13+ph)*.0015;           // tremble
+ /* hurt: a slow sag forward (no buzzing: a fast rotation of a thin halberd or staff reads as a render glitch) */
+ if(st.dot)rot+=.010*damp;                        // bleeding / blighted
+ if(st.dd)rot+=.018*damp;                         // Death's Door: slumps further, breathes harder (above)
  if(st.afflicted)rot+=(Math.sin(t*2.3+ph*2)*.007+Math.sin(t*1.9+ph)*.004)*damp;
  if(st.stun)rot+=.06;                             // rigid slump: tilt only, no sink
  const facing=st.facing||0;

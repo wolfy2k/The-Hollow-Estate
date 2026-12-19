@@ -172,15 +172,9 @@
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
       return (EXP.locScale.camp === 22 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 1.5) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
     });
-    await step('locations: contracts need the Notice Board (greyed, with the reason); the road stays open; old saves still load', async () => {
+    await step('locations: contracts do not need the Notice Board; old saves still load', async () => {
       await toHub({ manor: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
-      const why = boardWhy(), html = $('#modal-root').innerHTML;
-      if (!/Raise the Notice Board \(150g\)/.test(why) || !html.includes(why)) return 'no reason shown: ' + why;
-      if ($('[data-act="pickMission"][data-a1="short"]')) return 'a greyed contract is still selectable';
-      if (!$('.eb-main .big[disabled]')) return 'Enter is not disabled';
-      startExpedition(); if (UI.screen === 'expedition') return 'started a contract without the Board';
-      if (contractsWhy(MISSIONS.find(x => x.id === 'exterior'))) return 'the road was gated';
-      if (!villageNeeds().tiles.some(t => t.k === 'board')) return 'the village needs list does not point at the Board';
+      if (!$('[data-act="pickMission"][data-a1="short"]')) return 'a contract is not selectable without the Board';
       const old = JSON.parse(JSON.stringify(G)); delete old.quests.cleared; const g = normalizeSave(old);
       return (Array.isArray(g.quests.cleared) && !g.quests.cleared.length) || 'old save: ' + JSON.stringify(g.quests);
     });
@@ -364,49 +358,35 @@
       return ok || 'Escape leaked through the modal to combat';
     });
     await step('combat: portrait controls and rows fit every text size', portraitControlsCheck);
-    await step('combat: Items dialog preserves provision rules and focus', combatItemsCheck);
+    await step('combat: the belt offers only items that help now, once per turn', combatItemsCheck);
     await step('expedition: menu at every screen size and portrait staging', expeditionLayoutCheck);
   }
 
   async function combatItemsCheck() {
-    const C = await toCombat({ enemies: 'servant', hp: '.5,.5,.5,.5' }), u = activeUnit(), mode = EXP.mode;
-    const button = k => $('#modal-root [data-act="useCombatItem"][data-a1="' + k + '"]');
-    Object.assign(EXP.prov, { bandage: 2, antivenom: 0, food: 2, oil: 2 }); C.provUsed = false;
-    updateHUD();
-    const opener = $('#action-bar [data-act="showCombatItems"]');
-    if (!opener) return 'no Items button';
-    opener.focus(); opener.click();
+    const C = await toCombat({ enemies: 'servant', hp: '.5,.5,.5,.5' }), u = activeUnit(), mode = EXP.mode, torch = EXP.torch;
+    const shown = () => { updateHUD(); return $$('#action-bar .prov').map(b => b.dataset.a1).join(); };
+    const set = (hp, dots, prov) => { u.hp = hp; u.dots = dots; C.provUsed = false; Object.assign(EXP.prov, prov); };
+    const bleed = { dmg: 2, rounds: 3 }, all = { bandage: 2, antivenom: 2, food: 2, oil: 2 };
     try {
-      if ($$('#modal-root [data-act="useCombatItem"]').length !== 3 || button('food')) return 'combat items: bandage, antivenom, oil';
-      if (!button('antivenom').disabled || !button('antivenom').textContent.includes('none left'))
-        return 'empty item has no visible disabled reason';
-      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      if ($('#modal-root').innerHTML || document.activeElement !== opener) return 'Items did not restore focus';
-      opener.click();
-      const hp = u.hp, uid = C.activeUid;
-      u.dots.bleed = { dmg: 2, rounds: 3 };
-      button('bandage').click();
-      if (EXP.prov.bandage !== 1 || !C.provUsed || u.hp <= hp || u.dots.bleed) return 'bandage did not apply once';
+      EXP.mode = 'exterior'; EXP.torch = 50;
+      set(u.maxHp, {}, all); if (shown()) return 'a healthy hero is offered items on the road: ' + shown();
+      set(u.maxHp, { blight: { ...bleed } }, all); if (shown() !== 'antivenom') return 'blight: ' + shown();
+      set(5, {}, all); if (shown() !== 'bandage') return 'hurt: ' + shown();
+      set(5, {}, { ...all, bandage: 0 }); if (shown() !== 'antivenom') return 'hurt without bandages: ' + shown();
+      EXP.mode = 'interior'; set(u.maxHp, {}, all); if (shown() !== 'oil') return 'manor: ' + shown();
+      EXP.torch = 100; if (shown()) return 'oil offered to a full lantern';
+      EXP.torch = 50; set(5, { bleed: { ...bleed }, blight: { ...bleed } }, all);
+      if (shown() !== 'bandage,antivenom,oil') return 'all three: ' + shown();
+      combatProv('food'); if (EXP.prov.food !== 2 || C.provUsed) return 'combat ate a ration';
+      const uid = C.activeUid, b = $('#action-bar [data-a1="bandage"]'); b.focus(); b.click();
+      if (EXP.prov.bandage !== 1 || !C.provUsed || u.hp <= 5 || u.dots.bleed) return 'bandage did not apply once';
       if (C.phase !== 'player' || C.activeUid !== uid) return 'item consumed the combat turn';
-      if ($('#modal-root').innerHTML || document.activeElement !== $('#action-bar [data-act="showCombatItems"]'))
-        return 'using an item did not return focus to Items';
-      showCombatItems();
-      if ($$('#modal-root [data-act="useCombatItem"]').some(b => !b.disabled)) return 'second provision still available';
-      if (!button('bandage').textContent.includes('already used')) return 'missing once-per-turn explanation';
-      if (document.activeElement !== $('.combat-items [data-act="closeModal"]')) return 'empty Items has no keyboard focus';
-      useCombatItem('bandage');
-      if (EXP.prov.bandage !== 1) return 'second provision consumed';
-      C.provUsed = false; EXP.mode = 'exterior'; showCombatItems();
-      for (const k of ['oil']) {
-        if (!button(k).disabled || !button(k).textContent.includes('not usable on the road')) return k + ' not camp-only';
-      }
-      useCombatItem('food');
-      if (EXP.prov.food !== 2 || C.provUsed) return 'combat ate a ration';
-      showCombatItems(); C.phase = 'anim'; useCombatItem('bandage');
-      if (EXP.prov.bandage !== 1) return 'stale dialog consumed an item outside the player turn';
-      showCombatItems();
-      return !$('#modal-root').innerHTML || 'Items opened outside the player turn';
-    } finally { closeModal(); C.phase = 'player'; EXP.mode = mode; updateHUD(); }
+      if (!document.activeElement.matches('.skill-card')) return 'using an item lost the keyboard focus';
+      if (shown()) return 'a second item is offered in the same turn';
+      combatProv('bandage'); if (EXP.prov.bandage !== 1) return 'second item consumed';
+      C.provUsed = false; C.phase = 'anim'; combatProv('bandage');
+      return EXP.prov.bandage === 1 || 'item used outside the player turn';
+    } finally { C.phase = 'player'; EXP.mode = mode; EXP.torch = torch; updateHUD(); }
   }
 
   async function expeditionLayoutCheck() {
@@ -479,7 +459,14 @@
           for (const id of ['btn-map', 'btn-retreat', 'loot-tray'])
             if ($('#' + id).getClientRects().length) return id + ' still occupies the combat header';
           const actions = $$('#action-bar button'), row = actions[0].getBoundingClientRect().top;
-          if (actions.length !== 5) return 'combat needs movement, Pass, Flee and Items';
+          for (const [dir, end] of /** @type {[string, boolean][]} */ ([['-1', rankOf(u) === 0], ['1', rankOf(u) === C.heroes.length - 1]])) {
+            const b = $(`#action-bar [data-act="moveActive"][data-a1="${dir}"]`);
+            if (b.classList.contains('off') !== end) return 'Back / Fwd dim at the wrong rank';
+            if (!end) continue;
+            b.click(); if (C.phase !== 'player' || !/Already at/.test($('#toast').textContent)) return 'a move past the end used the turn or gave no reason';
+          }
+          if (actions.length !== 4 + combatProvs(u, C).length) return 'combat needs movement, Pass, Flee and the usable items';
+          if (!$('#btn-bag').getClientRects().length) return 'no way to check supplies in combat';
           for (const b of actions) {
             const r = b.getBoundingClientRect();
             if (Math.abs(r.top - row) > 1 || r.width < 44 || r.height < 44 || r.right > innerWidth)

@@ -64,7 +64,6 @@ function drawExteriorBG(ctx,t,dt){
  extCampAtmosphere(ctx,t,s,dt);
  const blurA=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0));
  if(blurA>0){ ctx.fillStyle=`rgba(6,12,22,${.28*blurA})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
- if(s.bgDip>0){ ctx.fillStyle=`rgba(2,4,8,${clamp(s.bgDip,0,.4)})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
  bgEdgeVignette(ctx);
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);

@@ -181,7 +181,7 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
   bakeRim(g,spr,x0,y0,FW,FH,o); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
- if(keys.length>240)delete FIGCACHE[keys[0]]; // a party's 4 x 16 walk frames stay cached beside the combat figures
+ if(keys.length>340)delete FIGCACHE[keys[0]]; // a party's 4 x 70 frames (walk 32, run 16, idle 12, hit 10) stay cached
  return fig; }
 /* Hero walk animation (WALK_ANIM, data-classes.js), driven by the ground walked, never by the clock. Every walk knows
    its length D and how far along it is (d): the party's walks (s.gait, set by gaitTween), the errand hero's
@@ -195,6 +195,14 @@ function walkFrames(cls){ const A=WALK_ANIM[cls];
 /** Bake height of a hero's walk and pose frames: the height he is drawn at in device pixels (+30%), rounded up to 40 px.
  *  A phone bakes about half the pixels of a 480 px frame, and a small layout change leaves the cache keys alone. */
 function heroFH(){ return clamp(Math.ceil(L.sprite*Math.min(1.5,devicePixelRatio||1)*1.3/40)*40,240,480); }
+/** drawSprite layers of the run frame at g.d of a run g.D px long (frames locked to the ground, like the walk; the walk
+ *  frames still cover the start and the stop), or null while none of his run frames is baked (he walks on, they bake). */
+function runLayer(an,h,g,rank,cls,o){ const R=/** @type {any} */(h).run,step=Math.max(8,R.step*L.sprite),x=g.d-rank*.15*step;
+ const lp=Math.max(0,x)/step,st=Math.floor(lp),src=i=>`assets/h-${cls}-r${i}.webp`,want=Math.floor((lp/2)%1*R.n);
+ if(an.lastStep!=null&&st!==an.lastStep)an.puff=true; an.lastStep=st;
+ for(let d=0;d<R.n;d++){ const i=[want-d,want+d].map(j=>(j+R.n)%R.n).find(j=>figBaked(src(j),o)); // the nearest baked frame
+  if(i!=null){ if(d)bakeSoon(src(want),o); return [{src:src(i),w:1,fh:o.fh}]; } }
+ bakeSoon(src(want),o); return null; }
 /** Walk frame at d px of a walk D px long. rank: ranks step off a little later (0.15 step each), so the four never
  *  step in unison; all of them stop together. Sets an.puff on each footfall of the loop. */
 function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.loop.length,off=rank*.15*step;
@@ -211,8 +219,10 @@ function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.lo
  *  he is on ({d, D}) or null while standing; rim: the drawSprite rim options. Standing shows walk frame 0, so standing
  *  and walking are one drawing. A frame that is not baked yet is never baked here (that costs a whole frame, four
  *  heroes at once): the nearest baked frame stays on screen, and the wanted one is baked at the next quiet moment. */
-function heroWalk(an,h,g,rank,rim){ const A=WALK_ANIM[h.cls]; if(!A)return undefined;
- const f=g?walkFrame(an,A,g.d,g.D,rank):0,o={...rim,fh:heroFH()},src=i=>`assets/h-${h.cls}-w${i}.webp`;
+function heroWalk(an,h,g,rank,rim,cls=h.cls){ const A=WALK_ANIM[cls]; if(!A)return undefined;
+ const f=g?walkFrame(an,A,g.d,g.D,rank):0,o={...rim,fh:heroFH()},src=i=>`assets/h-${cls}-w${i}.webp`;
+ const run=g&&g.run&&f>=A.start&&f<A.start+A.loop.length?runLayer(an,A,g,rank,cls,o):null; // hurrying: his run, mid-walk only
+ if(run)return run;
  let use=f;
  if(!figBaked(src(f),o)){ const n=A.start+A.loop.length+A.stop; bakeSoon(src(f),o);
   use=0; for(let d=1;d<n;d++){ const i=[f-d,f+d].find(j=>j>=0&&j<n&&figBaked(src(j),o)); if(i!=null){ use=i; break; } } }
@@ -264,7 +274,8 @@ let warmSig='',warmLeft=[]; // the frames still to bake for the party that stand
 function warmFigures(classes,o){ const sig=classes.join()+'|'+figKey({src:''},o);
  if(sig!==warmSig){ warmSig=sig; warmLeft=[];
   for(const c of classes){ const A=WALK_ANIM[c],all=walkFrames(c); if(!A)continue;
-   warmLeft.push(all[0],...all.slice(A.start,A.start+A.loop.length),...all.slice(1,A.start),...all.slice(A.start+A.loop.length)); }
+   warmLeft.push(all[0],...all.slice(A.start,A.start+A.loop.length),...all.slice(1,A.start),...all.slice(A.start+A.loop.length));
+   const run=/** @type {any} */(A).run; if(run)warmLeft.push(...[...Array(run.n)].map((_,i)=>`assets/h-${c}-r${i}.webp`)); } // then his run
   pkPrefer(warmLeft); }
  while(warmLeft.length&&figBaked(warmLeft[0],o))warmLeft.shift();
  if(warmLeft.length)bakeSoon(warmLeft[0],o); }
