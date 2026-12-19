@@ -45,9 +45,9 @@ function storeRestockable(){ return villageHouses().shop
  ?Object.entries(TUNE.shop.low).filter(([k,n])=>(G.store[k]||0)<n&&provBuyable(k,1)>0).map(([k])=>k):[]; }
 /** Is the storehouse below its warning level (TUNE.shop.low)? */
 function storeLow(){ return Object.entries(TUNE.shop.low).some(([k,n])=>(G.store[k]||0)<n); }
-/** Tavern/Abbey price: grows with the furthest camp reached (deeper runs pay more), cut by that building's upgrades. */
-function reliefCost(kind){ const r=TUNE.relief[kind],best=(G.path&&G.path.best)||0;
- return Math.max(r.min,Math.round(r.base+r.perCamp*best-r.discount*G.upgrades[kind])); }
+/** Tavern/Abbey price for a hero: grows with the hero's level (a fresh recruit is cheap, a veteran dear), cut by upgrades. */
+function reliefCost(kind,h){ const r=TUNE.relief[kind];
+ return Math.max(r.min,Math.round(r.base+r.perLevel*h.level-r.discount*G.upgrades[kind])); }
 /** Sanitarium price for a hero: 'aff' (cure an affliction) or 'quirk' (remove one negative quirk). */
 function sanCost(kind,h){ const S=TUNE.relief.sanitarium,u=G.upgrades.sanitarium||0;
  return kind==='aff'?Math.max(S.affMin,S.affBase+S.affPerLevel*h.level-S.affDiscount*u)
@@ -56,11 +56,11 @@ function sanCost(kind,h){ const S=TUNE.relief.sanitarium,u=G.upgrades.sanitarium
 function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]||0);
  return {n,left:Math.max(0,n-(G.reliefUsed[kind]||0))}; }
 /** Why a Tavern/Abbey visit is refused now ('' = allowed). */
-function reliefWhy(kind,h){ const cost=reliefCost(kind);
+function reliefWhy(kind,h){ const cost=reliefCost(kind,h);
  return h.resting?'Resting':h.stress<15?'Stress too low (<15)':kind==='tavern'&&h.tavernUsed?'Already drank this week'
   :!reliefSlots(kind).left?'No slots this week':kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:G.gold<cost?`Need ${cost}g`:''; }
 function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!=='abbey')||reliefWhy(kind,h))return;
- const cost=reliefCost(kind),was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
+ const cost=reliefCost(kind,h),was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
  h.stress=Math.max(0,h.stress-TUNE.relief[kind].heal);
  if(kind==='tavern')h.tavernUsed=true; else h.resting=true;
  SFX.heal(); save(); popRes('gold'); render();

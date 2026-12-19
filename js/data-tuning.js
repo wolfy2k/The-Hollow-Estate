@@ -27,10 +27,10 @@ const TUNE={
   enemyMult:1.3,           // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
   levelRes:5               // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
  },
- // village relief between expeditions: cost = base + perCamp × best camp reached − discount × upgrade level
+ // village relief between expeditions: cost = base + perLevel × hero level (0–3) − discount × upgrade level
  relief:{
-  tavern:{base:60,perCamp:3,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week
-  abbey:{base:220,perCamp:11,discount:30,min:110,heal:100}, // deep relief, hero sits out the next expedition
+  tavern:{base:60,perLevel:20,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week
+  abbey:{base:220,perLevel:80,discount:30,min:110,heal:100}, // deep relief, hero sits out the next expedition
   // Sanitarium: price = base + perLevel × hero level − discount × upgrade level (never below min); 1 + upgrade beds a week
   sanitarium:{affBase:220,affPerLevel:60,affDiscount:25,affMin:80,affStressCap:60,
    quirkBase:140,quirkPerLevel:50,quirkDiscount:20,quirkMin:50}

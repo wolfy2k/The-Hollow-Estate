@@ -39,15 +39,15 @@ const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.s
 function pgReliefWhy(kind,h){ return h.resting?'Resting':h.stress<15?'Under 15 stress':kind==='tavern'&&h.tavernUsed?'Drank this week'
   :kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:''; }
 /** Tavern or Abbey page: every hero, stress now → after; those it cannot help are dimmed with the reason. */
-function pageRelief(kind){ const R=TUNE.relief[kind],cost=reliefCost(kind),s=reliefSlots(kind),tav=kind==='tavern';
- const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),label=`${tav?'Drink':'Meditate'} · ${cost}g`;
- const why=!need.length?'Nobody needs it now.':!s.left?'No slots left this week. They come back after the next expedition.'
-  :G.gold<cost?`A ${tav?'drink':'retreat'} costs ${cost}g; you have ${G.gold}g.`:'';
- const row=h=>{ const no=pgReliefWhy(kind,h);
+function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
+ const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?'Drink':'Meditate',prices=G.roster.map(price);
+ const why=!need.length?'Nobody needs it now.':!s.left?'No slots left this week. They come back after the next expedition.':'';
+ const row=h=>{ const no=pgReliefWhy(kind,h),cost=price(h),label=`${verb} · ${cost}g`,poor=!why&&G.gold<cost;
   return pgRow(h,pgStress(h,no?null:Math.max(0,h.stress-R.heal)),no?pgOffBtn(label,no)
-   :uiBtn({label,act:'relief',a1:h.id,a2:kind,disabled:!!why,
-    aria:`${tav?'A drink':'Meditation'} for ${esc(h.name)}, ${cost} gold`}),!!no); };
- return pgChips([`${s.left}/${s.n} slots this week`,`${cost}g each`,`−${R.heal} stress`,
+   :uiBtn({label,act:'relief',a1:h.id,a2:kind,disabled:!!why||poor,
+    aria:`${tav?'A drink':'Meditation'} for ${esc(h.name)}, ${cost} gold`})+pgPoor(!!why,cost),!!no); };
+ const lo=Math.min(...prices),hi=Math.max(...prices),range=!prices.length?'':lo===hi?`${lo}g each`:`${lo}–${hi}g, by level`;
+ return pgChips([`${s.left}/${s.n} slots this week`,range,`−${R.heal} stress`,
    tav?'Hero stays ready to march':{t:'Hero sits out the next expedition',warn:1},tav?'Once a week per hero':''])
   +pgWhy(why)+pgList(pgOrder(G.roster,h=>!pgReliefWhy(kind,h)).map(row),'No heroes. The stagecoach brings more.'); }
 /* ---- Sanitarium: afflictions and flaws ---- */
