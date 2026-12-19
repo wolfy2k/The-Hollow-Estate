@@ -82,7 +82,7 @@ function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>
  const cheap=open.length?heroUpCost(Math.min(...open)):0;
  const why=G.roster.length&&!open.length?'Everyone is at the limit. Upgrade the house to raise it.'
   :open.length&&G.gold<cheap?`The cheapest upgrade costs ${cheap}g; you have ${G.gold}g.`:'';
- return pgChips([`${keys.map(k=>HERO_UP[k].label).join(' & ')} up to level ${max}`,`${heroUpCost(0)}g, then +150g a level`])
+ return pgChips([`${keys.map(k=>HERO_UP[k].label).join(' & ')} up to level ${max}`,`${heroUpCost(0)}g, then +225g a level`])
   +pgWhy(why)+pgList(G.roster.map(h=>`<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    'No heroes. The stagecoach brings more.'); }
 /* ---- Stagecoach: arrivals ---- */

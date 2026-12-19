@@ -64,14 +64,14 @@ Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dost
 
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
-| **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `2◆+1♟`, `4◆+2♟`, `6◆+3♟` (+2 kapacita, +1 rekrut) |
-| **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `300g`** + **směna `300g → ◆/♟`** | Žádné |
+| **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `8◆+4♟` (+2 kapacita, +1 rekrut) |
+| **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `450g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
-| **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `2◆`, `4◆`, `6◆` (+1 slot, −10g) |
-| **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `3◆`, `6◆`, `9◆` (max úroveň výbavy 3–5) |
-| **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `3♟`, `6♟`, `9♟` (max úroveň tréninku 3–5) |
-| **2. vlna** | **Abbey** (`abbey`) | **750g** | Vlastní stránka: **hluboký klid `−100`**, hrdina **vynechá 1 výpravu** | `2♟`, `4♟`, `6♟` (+1 slot, −30g) |
-| **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `2◆+2♟`, `3◆+3♟` (+1 lůžko, sleva) |
+| **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `8◆` (+1 slot, −10g) |
+| **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆` (max úroveň výbavy 3–5) |
+| **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟` (max úroveň tréninku 3–5) |
+| **2. vlna** | **Abbey** (`abbey`) | **750g** | Vlastní stránka: **hluboký klid `−100`**, hrdina **vynechá 1 výpravu** | `3♟`, `6♟`, `8♟` (+1 slot, −30g) |
+| **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `3◆+3♟`, `4◆+4♟` (+1 lůžko, sleva) |
 
 ### Přesná mechanická pravidla jednotlivých budov
 
@@ -79,12 +79,12 @@ Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dost
    - **Zásoby:** Nákup proviantu do skladiště `G.store` (viz 5.1); Embark jen balí ze skladiště. Bez domu se nedá nakupovat, uložené zásoby lze dál balit.
    - **Rotující Trinkety (`G.shopStock`):**
      - Na startu kampaně a po každém návratu (`finishExpedition`) se vylosují **2 trinkety, které hráč ještě nevlastní** (`!G.trinkets.includes(id)`; nasazené trinkety jsou v `G.trinkets` také).
-     - Cena **`300g` pevně** (zhruba jako 2. úroveň zbraně; síla trinketu ≈ jedna úroveň zbraně či tréninku). Po koupi se trinket přidá do `G.trinkets` a zmizí z nabídky.
+     - Cena **`450g` pevně** (zhruba jako 2. úroveň zbraně; síla trinketu ≈ jedna úroveň zbraně či tréninku). Po koupi se trinket přidá do `G.trinkets` a zmizí z nabídky.
      - Trinket, který mezitím padl na cestě, se z nabídky při vykreslení vyřadí. Když zbývá méně než 2 nevlastněné, nabídka ukáže jen zbytek; při 0 ukáže *„Nic nového — všechny trinkety už máš“*.
    - **Směna `Zlato → Dědictví`:** Stálá nabídka v okně `Supplies`:
-     - **`300g → +1 ◆ Crest`**
-     - **`300g → +1 ♟ Bust`**
-     - *Rovnováha:* Nález dědictví na cestě dává 1–2 kusy, takže `300g` za kus je férová až mírně dražší cena. Nedovolí levně vykoupit upgrady na začátku hry, ale zužitkuje přebytečné zlato ve střední a pozdní hře (všechny upgrady budov dohromady stojí 48 ◆ + 42 ♟).
+     - **`170g → +1 ◆ Crest`**
+     - **`170g → +1 ♟ Bust`**
+     - *Rovnováha:* Nález dědictví na cestě dává 1–2 kusy, takže `170g` za kus je cena, za kterou se broker skutečně vyplatí použít při deficitu. Všechny upgrady budov dohromady stojí 67 ◆ + 59 ♟.
 
 2. **`Graveyard` (`graveyard`) — `150g`:**
    - Dokud nestojí, noví rekruti z `newHero()` mají stres `RI(0, 15)` a 45% šanci na negativní quirk.
@@ -151,25 +151,33 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - Pojistka po wipe: nižší sazba (5 % místo 10 %), strop a skladiště, o které wipe nepřijde. Stránka Supplies při násobiteli `> 1` ukáže *„Road freight from camp N: ×1.3 prices“*.
 
 ### 5.3 Vzácnější trinkety (`TUNE.expedition`)
-- `victoryTrinketChance`: `0.30` → **`0.12`**
-- `treasureTrinketChance`: `0.55` → **`0.30`**
+- `victoryTrinketChance`: `0.12` → **`0.06`**
+- `treasureTrinketChance`: `0.30` → **`0.15`**
 - Beze změny: curio výsledek `trinket` (20 %, `data-missions.js`), `depthBonusTrinketChance` (45 % za Ride Home od hloubky 8), duplikát → `30–50g`.
 - **Záměr:** Se startem bez trinketů a zhruba polovičním dropem vystačí sbírka 10 trinketů na ~20–25 výprav (odhad z tuningu, neověřeno playtestem) a nabídka v Zásobách dává hráči volbu místo náhody.
 
 ### 5.4 Zpomalení pozdní inflace kořisti (`TUNE.exterior.scale`)
-- `lootPerCamp`: `0.175` → **`0.13`**.
+- `lootPerCamp`: `0.13` → **`0.09`**.
 - Od `camp > 12` aplikovat na `loot` stejný **`kneeRate` (`0.8`)** jako na HP a poškození nepřátel (`loot: 1 + S.lootPerCamp * e`, kde `e` už v `extScaleAt` existuje).
 - Příjem ze Cesty tak roste zhruba v kroku s cenami zásob a služeb i za Campem 12.
+
+### 5.5 Balanc měn (2026-12-19, simulace 24 kampaní × 70 týdnů)
+- Depth heirloom bonus (`exteriorDepthBonus`): 1◆ od 5 kroků, 1♟ od 8, +1 za každých 6 dalších, strop 2+2 (13krokový run ≈ 3 kusy místo 9).
+- `victoryHeirloomChance` 0.40 → **0.20**, `treasureHeirloomChance` 0.60 → **0.35**.
+- `findGoldMult` 2.2 → **1.3**, `depthBonusGold` 30 → **22**.
+- Upgrady budov ×1.4 (celkem 67◆+59♟), `heroUpCost` 150+lvl×150 → **225+lvl×225**.
+- `xpLevels` [0,4,10,18] → **[0,6,16,30]**.
+- Očekávání ze simulace: upgrady hotové ~týden 29 (místo 9–10), broker se používá, early game nehladoví.
 
 ---
 
 ## 6. Průběh kampaně a pojistka proti spirále smrti
 
 1. **Týden 1:** Prázdná vesnice. Hráč zdarma postaví `Stagecoach` a `Supplies`, za `277g` nakoupí zásoby (zbyde `173g`; se světlicí `437g`, zbyde `13g`) a vyrazí na Cestu.
-2. **Po 1. výpravě (`~850g` zisk, celkem `~1,020g`):** Postaví `Tavern (300g)` a srazí stres tahounům (`60g` za hrdinu), nebo postaví `Graveyard (150g)`. Případně první trinket (`300g`).
-3. **Týdny 2–4:** `Blacksmith (500g)` a `Guild Hall (600g)` — teprve teď jde vylepšovat zbraně, zbroj a trénink (`150g`/`300g`). První upgrady budov za `crests`/`busts`.
+2. **Po 1. výpravě (`~850g` zisk, celkem `~1,020g`):** Postaví `Tavern (300g)` a srazí stres tahounům (`60g` za hrdinu), nebo postaví `Graveyard (150g)`. Případně první trinket (`450g`).
+3. **Týdny 2–4:** `Blacksmith (500g)` a `Guild Hall (600g)` — teprve teď jde vylepšovat zbraně, zbroj a trénink (`225g`/`450g`). První upgrady budov za `crests`/`busts`.
 4. **Týdny 5–8 (Manor):** `Abbey (750g)` pro hluboký klid (`−100`) a `Sanitarium (850g)` pro léčbu cenných veteránů. Do té doby se vysoký stres řeší rotací hrdinů a Tavernou.
-5. **Týdny 8–15+ (Steward & hluboká Cesta):** Výbava Lv 3–5, zbývající trinkety (`300g`) a směna přebytečného zlata za `crests`/`busts` (`300g`), zatímco dražší zásoby (`1.5×–2.0×`) udržují hodnotu zlata.
+5. **Týdny 8–15+ (Steward & hluboká Cesta):** Výbava Lv 3–5, zbývající trinkety (`450g`) a směna přebytečného zlata za `crests`/`busts` (`170g`), zatímco dražší zásoby (`1.5×–2.0×`) udržují hodnotu zlata.
 6. **Pojistka proti bankrotu po wipe:** Z `Camp 0` stojí zásoby `1.00×` (nouzové `4 Food + 2 Oil` = `56g`), případně lze vyrazit úplně bez zásob. Úleva stresu se po wipe nezlevňuje (roste s `G.path.best`). Nábor je zdarma, jen musí stát Dostavník.
 
 ---
@@ -186,9 +194,9 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
    - `TUNE.relief.abbey`: `{base: 220, perCamp: 11, discount: 30, min: 110, heal: 100}`.
    - `TUNE.relief.sanitarium`: `{affBase: 220, affPerLevel: 60, affDiscount: 25, affMin: 80, affStressCap: 60, quirkBase: 140, quirkPerLevel: 50, quirkDiscount: 20, quirkMin: 50}`.
    - `TUNE.supplyScale`: `{perCamp: 0.10, tierMult: [1, 1.25, 1.5]}` (nahrazeno skladištěm, viz 5.1–5.2).
-   - `TUNE.shop`: `{trinketPrice: 300, trinketSlots: 2, heirloomPrice: 300}`.
-   - `TUNE.expedition.victoryTrinketChance`: `0.3 → 0.12`; `treasureTrinketChance`: `0.55 → 0.3`.
-   - `TUNE.exterior.scale.lootPerCamp`: `0.175 → 0.13`.
+   - `TUNE.shop`: `{trinketPrice: 450, trinketSlots: 2, heirloomPrice: 170}`.
+   - `TUNE.expedition.victoryTrinketChance`: `0.12 → 0.06`; `treasureTrinketChance`: `0.3 → 0.15`.
+   - `TUNE.exterior.scale.lootPerCamp`: `0.13 → 0.09`.
 3. **`js/expedition-camp.js` (`extScaleAt`):** `loot: 1 + S.lootPerCamp * e` (místo `* c`).
 4. **`js/data.js` (`PROVISIONS`):** Ceny a `max` limity podle tabulky 5.1.
 5. **`js/state.js`:**

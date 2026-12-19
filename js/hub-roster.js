@@ -6,7 +6,7 @@
 /** Equipment & training rows: which building unlocks each, its limit, the action and the label. */
 const HERO_UP={weapon:{b:'smith',label:'Weapon',act:'upWeapon'},armor:{b:'smith',label:'Armour',act:'upArmor'},
  skill:{b:'guild',label:'Skill training',act:'upSkill'}};
-const heroUpCost=lvl=>150+lvl*150;
+const heroUpCost=lvl=>225+lvl*225;
 /** Level limit of an upgrade kind (2 + the building's upgrade level). */
 function heroUpMax(key){ return 2+G.upgrades[HERO_UP[key].b]; }
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
