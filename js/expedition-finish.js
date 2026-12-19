@@ -34,7 +34,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const s=scene(),m=mission(),survivors=partyHeroes(),ext=isExterior(); s.ended=true; s.busy=false; hint('');
  const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or manor) leaves every carried spoil behind
  const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
- const {reward,posted}=finishRewards(m,ext,success);
+ const {reward,posted,first}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
  G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
@@ -76,7 +76,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    <p class="small" style="margin-top:4px">${metaLine}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>
-   ${posted.length?`<p class="gold quest-posted" style="margin-top:8px">New quest posted: ${posted.join(", ")}</p>`:""}
+   ${questNotesHTML(posted,first)}
    ${newTrinkets.length?`<p style="margin-top:6px">✦ Trinket: ${newTrinkets.join(', ')}</p>`:''}
    ${dead?`<p class="small" style="margin-top:8px">Graves in the churchyard: ${dead}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
@@ -88,6 +88,10 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${wasBoss?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
    </div>`; }
  updateHUD(); }
+/** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
+function questNotesHTML(posted,first){
+ return (first?`<p class="gold" style="margin-top:6px">First clear: ${firstClearText(first)}</p>`:'')
+  +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">New quest posted: ${posted.join(', ')}</p>`:''); }
 /** Summary note under the gold total: kept + road bonus, the retreat's drop, or what a wipe lost. */
 function summaryGoldSub(ext,reward,retreated,lostLine){
  return ext
@@ -110,7 +114,7 @@ function returnPack(){ const p=[];
  return p.length?'Returned to the storehouse: '+p.join(', '):''; }
 /* Apply victory rewards, exterior depth bonuses and quest progression. */
 function finishRewards(m,ext,success){
- let reward=0,bonusCrests=0,bonusBusts=0,posted=[];
+ let reward=0,bonusCrests=0,bonusBusts=0,posted=[],first=null;
  if(success){
   if(ext){
    const b=exteriorDepthBonus(extStepsWalked());
@@ -123,11 +127,11 @@ function finishRewards(m,ext,success){
    }
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
-   reward=missionReward(m,EXP.locScale||null); G.missionsDone++; posted=questExpeditionDone(true);
+   reward=missionReward(m,EXP.locScale||null); first=claimFirstClear(m); G.missionsDone++; posted=questExpeditionDone(true);
    if(m.objective==='boss')G.campaignWon=true;
   }
  }
- return {reward,posted};
+ return {reward,posted,first};
 }
 /** XP each survivor earns: a camp, objective or boss pays in full; a flare or a retreat pays only for battles won. */
 function expeditionXp(success){ const T=TUNE.expedition,wins=EXP.wins||0;

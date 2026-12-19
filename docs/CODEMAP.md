@@ -10,10 +10,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-enemies.js (110) Enemy definitions and skill sets.
 - js/data-missions.js (146) Mission objectives and room curio outcome tables.
 - js/data-narration.js (167) Narrator lines, barks and non-repeating line picker.
-- js/data-tuning.js (130) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (132) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (74) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (159) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
-- js/locations.js (90) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
+- js/locations.js (107) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (106) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (171) Modals, settings, tutorial guide card, help.
@@ -30,7 +30,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village.js (187) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (315) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-build.js (106) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
-- js/embark.js (348) Expedition preparation screen: objective, party of four, provisions.
+- js/embark.js (347) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
 - js/scene-paint-rig.js (199) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
@@ -72,7 +72,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-walk.js (198) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (215) Expedition rooms: stress, loot, curios, treasure, resting.
-- js/expedition-finish.js (192) Expedition end: retreat, finish and summary, campaign recap, return to village.
+- js/expedition-finish.js (196) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (171) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (131) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (140) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
@@ -94,4 +94,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (566) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:87 · Pages in modals:107 · Supplies page: storehouse list, curios beside the heirloom broker:247 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:278 · Life:324
 
-Total JS: 13737 lines in 75 files.
+Total JS: 13759 lines in 75 files.

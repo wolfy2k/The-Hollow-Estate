@@ -55,8 +55,20 @@ function defaultQuests(saved){
  const ids=QUEST_SCHEDULE.map(q=>q.id),arr=a=>Array.isArray(a)?a.filter(id=>ids.includes(id)):[];
  const n=v=>Math.max(0,Math.floor(+v||0));
  return {revealed:arr(saved&&saved.revealed),sinceReveal:n(saved&&saved.sinceReveal),manorDone:n(saved&&saved.manorDone),
-  seen:arr(saved&&saved.seen)};
+  seen:arr(saved&&saved.seen),cleared:arr(saved&&saved.cleared)};
 }
+/** Has this location mission been completed before (first-clear rewards are paid once)? */
+function questCleared(id){ return !!(G&&G.quests&&G.quests.cleared.includes(id)); }
+/** What the FIRST clear of a location mission pays ({crests,busts}), or null (repeat, or not a location mission). */
+function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))return null;
+ const t=(l.firstClear||TUNE.quests.firstClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0}:null; }
+/** "+1 ◆ +2 ♟" for a first-clear reward. */
+function firstClearText(f){ return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':''].filter(Boolean).join(' '); }
+/** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
+function claimFirstClear(m){ const f=firstClearOf(m); if(!missionLocation(m))return null;
+ if(!questCleared(m.id))G.quests.cleared.push(m.id);
+ if(f){ EXP.crests+=f.crests; EXP.busts+=f.busts; }
+ return f; }
 function questRevealed(id){ return !!(G&&G.quests&&G.quests.revealed.includes(id)); }
 /** Quests posted but not yet looked at (the "new" marker on the notice board). */
 function unseenQuests(){ return G&&G.quests?G.quests.revealed.filter(id=>!G.quests.seen.includes(id)):[]; }
@@ -87,3 +99,8 @@ function questExpeditionDone(manor,foundHere=false){
  if(maybeOpenBoss())out.push(MISSIONS.find(m=>m.id==='boss').n);
  return out;
 }
+/** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
+function missionFoeText(m){ const s=missionScale(m); return s?extDangerAt(s.camp):''; }
+/** The card line about the first clear: what it pays, or that it is done (repeats pay gold only). */
+function questClearHTML(m){ const f=firstClearOf(m),l=missionLocation(m);
+ return f?`<p class="small gold">First clear: ${firstClearText(f)}</p>`:l?'<p class="small tealc">✓ Cleared — repeats pay gold</p>':''; }

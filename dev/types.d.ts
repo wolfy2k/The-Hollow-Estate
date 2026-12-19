@@ -146,7 +146,7 @@ interface Game {
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
-  quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[] };
+  quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[]; cleared: string[] };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
       owned = buildings paid for once (the charter is kept on demolish, so raising it again is free). */
