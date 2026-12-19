@@ -83,6 +83,13 @@ function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }
 /** Endless enemy/loot scaling by camp level (numbers: TUNE.exterior.scale). hp and dmg are multipliers, loot scales find gold. */
 function extScaleAt(c){ const S=TUNE.exterior.scale,e=c<=S.knee?c:S.knee+(c-S.knee)*S.kneeRate;
  return {hp:S.hpBase+S.hpPerCamp*e,dmg:S.dmgBase+S.dmgPerCamp*e,loot:1+S.lootPerCamp*e}; }
+/** Effective camp of a location mission: its unlock camp or a share of the best camp reached, plus the mission's offset. */
+function locationCampFor(loc,mid){ const T=TUNE.locations,best=Math.max(0,Math.floor((G.path&&G.path.best)||0));
+ const share=loc.share!=null?loc.share:T.share,off=(loc.offset||T.offset)[mid]||0;
+ return Math.max(locationCamp(loc),Math.round(best*share))+off; }
+/** Foe/loot scale of a location mission ({camp,hp,dmg,loot}), or null for anything else (the Endless Path keeps its own). */
+function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
+ const camp=locationCampFor(loc,m.id); return {camp,...extScaleAt(camp)}; }
 /** Scaling at a depth of this run's road. */
 function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */

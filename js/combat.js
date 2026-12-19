@@ -47,7 +47,7 @@ function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);
   base={dmg:st.dmg,spd:st.spd,dodge:st.dodge,prot:st.prot,crit:st.crit,acc:st.acc,
    dmgPct:st.dmgPct,bleedRes:st.bleedRes,blightRes:st.blightRes,healPct:st.healPct}; }
- else { const e=ENEMIES[u.key],t=EXP.tier,dm=isExterior()?extFoeScale().dmg:0;
+ else { const e=ENEMIES[u.key],t=EXP.tier,fs=foeScaleFor(e),dm=fs?fs.dmg:0;
   base={dmg:dm?[e.dmg[0]*dm,e.dmg[1]*dm]:[(e.dmg[0]+(t-1)*1.5)*(t===1?.95:1),(e.dmg[1]+(t-1)*2)*(t===1?.95:1)],spd:e.spd,dodge:e.dodge,prot:e.prot,
    crit:e.crit,acc:0,dmgPct:0,bleedRes:30,blightRes:30,healPct:0}; }
  const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0};
@@ -55,9 +55,15 @@ function unitStats(u){ let base;
  base.acc+=m.acc;base.crit+=m.crit;base.dmgPct+=m.dmg;base.spd+=m.spd;
  base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,TUNE.combat.protMax);
  return base; }
-function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,ext=isExterior();
- // boss HP is authored; interior minis too; on the Endless Path everything but a boss scales with absolute depth
- const sc=e.boss?1:ext?extFoeScale().hp*mul:e.mini?1:(1+(t-1)*.38)*mul;
+/** Foe scale ({hp,dmg}) for one enemy kind: the road's depth scale, a location mission's scale (EXP.locScale, a boss takes
+    TUNE.locations.bossShare of it), or null = the mission-tier rules. */
+function foeScaleFor(e){
+ if(isExterior())return e.boss?null:extFoeScale();
+ const s=EXP.locScale; if(!s)return null;
+ const b=e.boss?TUNE.locations.bossShare:1; return {hp:1+(s.hp-1)*b,dmg:1+(s.dmg-1)*b}; }
+function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScaleFor(e);
+ // boss HP is authored (a location boss scales by a share); interior minis too; road and location foes scale with their camp
+ const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;
  const hp=Math.round(e.hp*sc*R(.92,1.08));
  const pos=enemyPos(i);
  return {uid:uid(),side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,

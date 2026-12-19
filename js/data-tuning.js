@@ -78,6 +78,10 @@ const TUNE={
   perReveal:2,             // finished expeditions (any kind) per newly posted quest
   bossManorDone:3          // completed manor missions needed (besides all quests posted) to open the Steward
  },
+ // location missions scale like the road at an EFFECTIVE CAMP = max(unlock camp, round(best camp x share)) + offset[mission id]
+ // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
+ // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
+ locations:{share:.6, offset:{short:0,gather:0,medium:1,long:2,boss:3}, bossShare:.5, tierLoot:.5},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)

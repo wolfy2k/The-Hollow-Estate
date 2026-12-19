@@ -108,7 +108,10 @@ interface Room {
 }
 
 interface Expedition {
-  missionId: string; tier: number; party: string[]; prov: Record<string, number>; torch: number; room: number;
+  missionId: string; tier: number;
+  /** Foe/loot scale of a location mission fixed at departure (see missionScale); null/absent = mission-tier rules. */
+  locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
+  party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
