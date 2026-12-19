@@ -123,7 +123,7 @@ function finishRewards(m,ext,success){
    }
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
-   reward=m.reward; G.missionsDone++; posted=questExpeditionDone(true);
+   reward=missionReward(m,EXP.locScale||null); G.missionsDone++; posted=questExpeditionDone(true);
    if(m.objective==='boss')G.campaignWon=true;
   }
  }

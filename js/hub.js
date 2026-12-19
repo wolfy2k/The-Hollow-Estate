@@ -142,7 +142,7 @@ function questCardHTML(m,fresh){
  return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
    ${fresh?'<span class="nb-new">NEW</span>':''}<span class="spacer"></span>${levelPips(m.tier,3,'Danger')}</div>
   <p class="small nb-d">${m.d}</p>
-  <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${m.reward}g</span></span>
+  <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
    ${uiBtn({label:'Embark',act:'embarkQuest',a1:m.id,aria:`Embark on ${esc(m.n)}`})}</div></div>`; }
 /** The notices: the manor's posted quests (`fresh` = ids to mark NEW), or a rumour before the manor is found. */
 function noticeBoardHTML(fresh){
