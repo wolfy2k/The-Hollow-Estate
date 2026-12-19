@@ -108,9 +108,9 @@ async function skillSupport(actor,skill,t,fx,s){
    clog(`${esc(actor.name)} ${skill.n}: ${esc(t.name)} +${amt} HP.`);
    if(t.hero&&t.hero.affliction==='Paranoid'&&t!==actor)applyStress(t,4);
    updateHUD(); await gsleep(460); }
-  if(fx.stressHeal&&t.side==='hero'){ t.hero.stress=Math.max(0,t.hero.stress-fx.stressHeal);
-   t.glowT=Math.max(t.glowT||0,.7);
-   floater(t.x,fy(t,50),'−'+fx.stressHeal+' stress','#bfe3ff',26);
+  if(fx.stressHeal&&t.side==='hero'){ const sh=Math.min(t.hero.stress,fx.stressHeal);
+   t.hero.stress-=sh; t.glowT=Math.max(t.glowT||0,.7);
+   if(sh)floater(t.x,fy(t,50),'−'+sh+' stress','#bfe3ff',26);
    motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
   if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.n});
    floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(' '),'#ffe9b8',22);
@@ -164,8 +164,8 @@ function skillStatus(skill,t,tst,fx){
    if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),'◎ MARKED','#ff9ecf',23); }
    if(fx.debuff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.debuff,rounds:fx.rounds||2,src:skill.n});
     floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${k.toUpperCase()}`).join(' '),'#c9a7e8',21); }
-   if(fx.pull){shiftUnit(t,-fx.pull);floater(t.x,fy(t,75),'DRAGGED','#bfe3ff',22);}
-   if(fx.push){shiftUnit(t,fx.push);floater(t.x,fy(t,75),'SHOVED','#bfe3ff',22);}
+   if(fx.pull){const r0=rankOf(t);shiftUnit(t,-fx.pull);if(rankOf(t)!==r0)floater(t.x,fy(t,75),'DRAGGED','#bfe3ff',22);}
+   if(fx.push){const r0=rankOf(t);shiftUnit(t,fx.push);if(rankOf(t)!==r0)floater(t.x,fy(t,75),'SHOVED','#bfe3ff',22);}
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
@@ -234,9 +234,10 @@ async function endTurn(){ const C=EXP.combat; if(!C)return;
  advanceQueue(); }
 async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
  const skill=nextSkillOf(u);
- if(!skill){ shiftUnit(u,-1);
-  floater(u.x,fy(u,50),'scrabbles forward','#bfe3ff',21);
-  clog(esc(u.name)+' scrabbles forward, out of position.');
+ if(!skill){ const rank=rankOf(u)+1,froms=skillsOf(u).flatMap(sk=>sk.from);
+  shiftUnit(u,froms.length&&rank<Math.min(...froms)?1:-1);
+  floater(u.x,fy(u,50),'scrabbles into position','#bfe3ff',21);
+  clog(esc(u.name)+' scrabbles into position, out of place.');
   updateHUD(); setTimeout(endTurn,620/scene().speed); return; } // check-ok: already speed-scaled
  // telegraph: name the kind of threat before it lands
  const intent=intentOf(u); u._intent=intent; // cached for the render loop (it must not call intentOf mid-action)
@@ -272,7 +273,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  if(Math.random()<TUNE.expedition.victoryHeirloomChance){await gsleep(420);msg+=' '+gainLoot('heirloom');}
  if(Math.random()<TUNE.expedition.victoryTrinketChance){await gsleep(420);msg+=' '+gainLoot('trinket');}
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){EXP.relics++;
-  floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
+  floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
   msg+=' A relic pried from cold fingers.';}
  clog('Victory. Spoils: '+msg);
  await gsleep(1050);

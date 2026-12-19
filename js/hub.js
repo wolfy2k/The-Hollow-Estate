@@ -35,7 +35,7 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--px',(dx*-16).toFixed(1)+'px');
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); startDrone(); SFX.bell();
- if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); newGame(); }); return; }
+ if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); }); return; }
  G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
@@ -45,7 +45,7 @@ function newGame(){ audio(); startDrone(); SFX.bell();
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
- else UI.screen='hub';
+ else { if(G.expedition&&G.expedition.over){G.expedition=null;save();} UI.screen='hub'; }
  render(); }
 /** Village action used by buttons outside the map (Journal checklist, Recruit): opens the house that owns that page. */
 function hubTab(t,place){ villageTab(t,place); }

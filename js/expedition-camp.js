@@ -129,7 +129,8 @@ function roadBonusAtCamp(c){ // the shortest road there: camps lie campGap apart
 function campStakesLine(c){
  const k=campStakes(),next=k.newBest?' and a new-best ◆':'';
  if(campEmptyHanded(k))return `Nothing gathered yet · Camp ${c+1}: +${roadBonusAtCamp(c+1)}g road bonus or more${next}`;
- return `Ride home: +${k.total}g safe · Press on: risk ${campStakeText(k)} for +${roadBonusAtCamp(c+1)}g more at Camp ${c+1}${next}`;
+ const more=Math.max(0,roadBonusAtCamp(c+1)-k.bonus);
+ return `Ride home: +${k.total}g safe · Press on: risk ${campStakeText(k)} for +${more}g more bonus at Camp ${c+1}${next}`;
 }
 /** Camp arrival feedback: bell, banner, narration, hint. */
 function campArrivalFx(room,isBest){

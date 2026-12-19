@@ -114,7 +114,7 @@ body.bg-embark .screen,body.bg-village .screen{position:relative;z-index:2}
  background:radial-gradient(ellipse 42% 62% at 28% 60%,rgba(190,215,240,.16),transparent 70%),
   radial-gradient(ellipse 46% 58% at 72% 46%,rgba(170,200,235,.13),transparent 70%);
  animation:titleFog 17s ease-in-out infinite alternate}
-@keyframes titleFog{from{transform:translateX(-4%)}to{transform:transformX(4%)}}
+@keyframes titleFog{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
 body.reduce-motion .title-fog{animation:none}
 .title-box{transform:translate(calc(var(--px,0px)*-.35),calc(var(--py,0px)*-.35));transition:transform .35s ease-out}
 .title-screen:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,13,.25),transparent 35%,transparent 55%,rgba(5,8,13,.9))}

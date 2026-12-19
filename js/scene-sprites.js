@@ -234,7 +234,9 @@ function mixFigures(layers,o){
  const FH=Math.max(...figs.map(f=>f.fig.FH));
  const pad=Math.max(...figs.map(f=>f.fig.pad*FH/f.fig.FH)),W=Math.ceil(Math.max(...figs.map(f=>f.fig.c.width*FH/f.fig.FH)));
  const H=Math.ceil(FH+pad*2),slot=o.slot||'mix';
- const m=MIXCV[slot]||(MIXCV[slot]={c:document.createElement('canvas'),sig:''});
+ if(!MIXCV[slot]){ const ks=Object.keys(MIXCV); // slots are per-unit ids: cap the cache or it grows all session
+  while(ks.length>=16)delete MIXCV[ks.shift()]; MIXCV[slot]={c:document.createElement('canvas'),sig:''}; }
+ const m=MIXCV[slot];
  const sig=figs.map(f=>f.fig.c.width+':'+f.fig.FH+':'+f.w.toFixed(3)).join('|')+live.map(x=>x.l.src).join('|');
  if(m.sig!==sig){ m.sig=sig;
   if(m.c.width!==W||m.c.height!==H){ m.c.width=W; m.c.height=H; }

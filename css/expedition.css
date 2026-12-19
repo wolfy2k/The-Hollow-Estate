@@ -154,7 +154,7 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 #narrator .n-hint{font-style:italic;font-size:calc(14px*var(--ts,1));color:#cdbd93;text-shadow:0 2px 8px #000;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96vw}
 #midstrip{position:relative;height:0;margin:0 8px;transition:height .28s ease}
-#midstrip:has(>.on){height:44px}
+#midstrip:has(>.on){height:calc(44px*var(--ts,1))}
 #preview,#action-bar,#hintbar{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:6px 12px;text-align:center}
 #preview.on,#action-bar.on,#hintbar.on{display:flex}
 #preview{background:linear-gradient(180deg,rgba(46,36,16,.92),rgba(24,19,9,.94));border:1px solid var(--amber);border-radius:8px;padding:3px 14px;overflow:hidden;position:absolute}
@@ -309,7 +309,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #narrator{height:30px;padding:1px 14px}
  #narrator:empty{height:0;padding-top:0;padding-bottom:0}
  #narrator .n-text{font-size:calc(13px*var(--ts,1));line-height:1.16}
- #midstrip:has(>.on){height:34px}
+ #midstrip:has(>.on){height:calc(38px*var(--ts,1))}
  #preview .pv-name{font-size:calc(13px*var(--ts,1))}
  #preview .pv-line{font-size:calc(13px*var(--ts,1))}
  #preview button{min-height:32px;padding:4px 12px}
@@ -371,7 +371,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #narrator{height:36px;padding:2px 14px}
  #narrator:empty{height:0;padding-top:0;padding-bottom:0}
  #narrator .n-text{font-size:calc(14px*var(--ts,1))}
- #midstrip:has(>.on){height:50px}
+ #midstrip:has(>.on){height:calc(56px*var(--ts,1))}
  #preview{flex-wrap:wrap;gap:0 10px;padding:3px 86px 3px 10px;align-content:center}
  #preview .pv-line{max-width:100%;flex:0 1 auto;min-width:0}
  #preview .pv-name{flex:none}

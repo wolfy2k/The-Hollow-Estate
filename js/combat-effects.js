@@ -4,17 +4,17 @@
    and must load in the order listed in index.html. */
 'use strict';
 function syncHeroesFromCombat(){ const C=EXP.combat; if(!C)return;
- C.heroes.forEach(u=>{ if(!u.dead)u.hero.hp=Math.max(u.dd?1:0,Math.round(u.hp)); });
+ C.heroes.forEach(u=>{ if(!u.dead)u.hero.hp=Math.max(0,Math.round(u.hp)); });
  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
 function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
- const real=Math.round(amt*(1+pct/100));
+ const before=u.hp,real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
  if(u.dd&&u.hp>0){u.dd=false;clog(esc(u.name)+' is pulled back from Death’s Door!');
   floater(u.x,fy(u,65),'SAVED','#8affb0',30);
   floater(u.x,fy(u,96),pick(BARKS.saved),'#c8ffe0',20,true);}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
- return real; }
+ return Math.round(u.hp-before); }
 function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
  const real=addStress(u.hero,amt,'combat');
  if(u.hero.hp<=0&&!u.dd){u.dd=true;u.hp=0;}

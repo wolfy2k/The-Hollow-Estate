@@ -27,7 +27,7 @@ function gainLoot(kind,x){ x=x||objectX(); const lm=isExterior()?extScale(EXP.de
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark*lm); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28); return `+${g} gold.`; }
  if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
-   floater(x,objTopY(8),'◆ +'+n+' crests','#7fd4c9',28); return '+crests.';}
+   floater(x,objTopY(8),'◆ +'+n+' crest'+(n===1?'':'s'),'#7fd4c9',28); return '+crests.';}
   const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),'♟ +'+n+' busts','#c9a7e8',28); return '+busts.'; }
  if(kind==='trinket'){ const unowned=TRINKETS.filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
   if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.n);
@@ -159,7 +159,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28);
   extra=`${h.name} gains: ${q.n} (${q.d}).`; }
  if(mission().objective==='gather'){ EXP.relics++;
-  floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
+  floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
   extra+=` A family relic recovered.`; }
  narrate(text+(extra?' '+extra:''),5600);
  expLog(`${curio.n}: ${text} ${extra}`);
@@ -180,7 +180,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ EXP.relics++;
-  floater(objectX(),objTopY(16),'Relic '+EXP.relics+'/'+mission().need,'#7fd4c9',28);
+  floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
   msg+=' A family relic recovered.'; }
  narrate((isExterior()?'The snowbound strongbox yields its hoard. ':'The strongroom yields its hoard. ')+msg,5200);
  expLog((isExterior()?'Roadside stash: ':'Strongroom: ')+msg);

@@ -39,7 +39,7 @@ function villageBuild(){ SFX.click(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPl
 function villagePlanList(){ SFX.click(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }
 function villagePick(id){ if(villageHouses()[id])return; const c=villageCost(id);
  if(G.gold<c){ toast(`The ${vBuildOf(id).n} costs ${c}g.`); return; }
- const s=vFirstSpot();
+ const s=vFirstSpot(id);
  if(!s){ toast('There is no room left on the grid. Demolish a house first.');
  return; }
  UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; renderVillage(); vGhost(s[0],s[1],true,vBuildOf(id).img); }
@@ -89,10 +89,12 @@ function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2]
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
  } }
 document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;
- if(_vd){ const d=_vd; _vd=null; vDrop(d); return; }
+ if(_vd){ const d=_vd; _vd=null; if(!inWorld(e)){ d.on=false; d.was=false; } vDrop(d); return; } // release outside the map cancels the move
  const t=_vTap; _vTap=null; if(!t||!inWorld(e))return;
  const moved=Math.hypot(e.clientX-t.x,e.clientY-t.y)>8;
- if(moved&&UI.vPlace){ _vSwallow=true; const c=vCell(e); if(c)vTapGround(e,c,true); return; } // drag & drop a new plan
+ if(moved&&UI.vPlace){ _vSwallow=true; const c=vCell(e);
+  if(c&&!e.target.closest('.vgate,.vcamp,.vloc')&&c[0]>=0&&c[1]>=0&&c[0]<VGRID&&c[1]<VGRID)vTapGround(e,c,true);
+  else vHideGhost(); return; } // drag & drop a new plan; dropping on gate/camp/forest cancels
  if(moved||e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(!c)return;
  if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ villageBuild(); return; } // a tap off the grid (forest) leaves Build mode
  vTapGround(e,c); });
