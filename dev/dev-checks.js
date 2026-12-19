@@ -196,6 +196,12 @@
       G.gold = 0; const b = G.roster[0]; UI.heroAsk = b.id; dismissYes(b.id);
       return !!heroById(b.id) || 'a penniless player dismissed a hero';
     });
+    await step('economy: Blacksmith and Guild Hall upgrades never end (18, 24, 31 crests); other houses stop at 3', async () => {
+      await toHub({}); G.crests = G.busts = 500; G.upgrades.smith = 3; G.upgrades.tavern = 3; const c0 = G.crests;
+      buyUpgrade('smith'); buyUpgrade('smith'); buyUpgrade('tavern');
+      return (G.upgrades.smith === 5 && c0 - G.crests === 18 + 24 && G.upgrades.tavern === 3 && heroUpMax('weapon') === 7)
+        || `smith ${G.upgrades.smith}, spent ${c0 - G.crests}, tavern ${G.upgrades.tavern}`;
+    });
     await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
       await toHub({}); G.gold = 2000; G.trinkets = []; G.shopStock = ['t1', 't3']; buyShopTrinket('t1'); buyHeirloom('crests');
       if (!G.trinkets.includes('t1') || G.gold !== 2000 - TUNE.shop.trinketPrice - TUNE.shop.heirloomPrice) return 'shop: ' + G.gold;

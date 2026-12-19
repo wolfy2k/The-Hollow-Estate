@@ -25,10 +25,10 @@ function pgStress(h,after){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
   <span class="small">Stress <b>${s}</b>${after!=null?` → ${Math.round(after)}`:''}</span></div>`; }
 /** The house's own upgrade on one bar at the bottom of its page. */
-function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=3?null:u.cost(lvl);
+function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost(lvl);
  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{ const n=v-G[k];
   return `${n} more ${k==='crests'?'crest':'bust'}${n===1?'':'s'}`; }):[];
- return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelPips(lvl,3)}</b>
+ return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelPips(lvl,Math.max(3,lvl))}</b>
    <span class="small">${cost?'Next level: ':'Fully restored. '}${u.d}</span></div>
   <div class="act">${cost?uiBtn({label:`Upgrade · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!canAfford(cost)})
    +needText(miss.length?'Need '+miss.join(' and '):''):uiBtn({label:'Max level',disabled:true})}</div></div>`; }
@@ -85,8 +85,7 @@ function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,ke
 /** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells. */
 function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>h[k]));
  const cheap=open.length?heroUpCost(Math.min(...open)):0;
- const house=keys[0]==='skill'?'guild':'smith',
-  why=G.roster.length&&!open.length?`Everyone is at the limit.${G.upgrades[house]<3?' Upgrade the house to raise it.':''}`
+ const why=G.roster.length&&!open.length?'Everyone is at the limit. Upgrade the house to raise it.'
   :open.length&&G.gold<cheap?`The cheapest upgrade costs ${cheap}g; you have ${G.gold}g.`:'';
  const names=keys.map(k=>HERO_UP[k].label).join(' & '),step=heroUpCost(1)-heroUpCost(0);
  return pgChips([`${names} up to level ${max}`,`${heroUpCost(0)}g, then +${step}g a level`])

@@ -3,9 +3,13 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** Price of level l+1 of an open-ended upgrade: the table for the first three, then +5, +6, +7... on the last step. */
+const openCost=(l,t)=>l<3?t[l]:t[2]+4*(l-2)+(l-2)*(l-1)/2;
+/** Highest level of a house upgrade: the Blacksmith and Guild Hall (`open`) never end, the others stop at 3. */
+const upMax=u=>u.open?Infinity:3;
 const UPGRADES=[
- {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level).',cost:l=>({crests:[4,8,13][l]})},
- {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level).',cost:l=>({busts:[4,9,13][l]})},
+ {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level, no end; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13])})},
+ {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level, no end; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13])})},
  {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:[3,6,8][l]})},
  {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:[3,6,8][l]})},
  {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week.',cost:l=>({crests:[3,6,8][l],busts:[1,3,4][l]})},
@@ -14,13 +18,13 @@ const UPGRADES=[
   cost:l=>({crests:[1,3,4][l],busts:[1,3,4][l]})}];
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
-function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=3)return;
+function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=upMax(u))return;
  const cost=u.cost(lvl); if(!canAfford(cost))return;
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); save();
  popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${u.n} reaches level ${G.upgrades[id]}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label). */
 function upgradesReady(){ const h=villageHouses();
- return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<3&&canAfford(u.cost(G.upgrades[u.id]))); }
+ return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(u.cost(G.upgrades[u.id]))); }
 /** Would sending `h` to rest leave too few ready heroes for a party of four (counting arrivals the coach can still fill)? */
 function restLeavesShort(h){ if(h.resting)return false;
  const ready=G.roster.filter(x=>!x.resting).length-1,room=Math.max(0,rosterCap()-G.roster.length);
