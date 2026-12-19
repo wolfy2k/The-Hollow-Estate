@@ -1,3 +1,3 @@
-# js/scene-poses.js · 36 lines
+# js/scene-poses.js · 34 lines
 Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
-Functions: poseFrame:9 poseReady:11 heroPose:23 standPose:33
+Functions: poseFrame:8 poseReady:10 heroPose:21 standPose:31

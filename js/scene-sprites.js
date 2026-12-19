@@ -116,8 +116,8 @@ function drawDeath(ctx,fig,img,h,dx,dy,dw,dh,t){
   ctx.restore(); } }
 /* Edge-clipped inner rim highlight, faded out over the lower ankle/boot band
    so warm lantern and cool moonlight never bleed as floating halos around feet. */
-function bakeRim(g,spr,x0,y0,FW,FH,o){
- const rx=clamp((o.rimDX||0)*.58,-4.5,4.5),ry=clamp((o.rimDY||0)*.58,-4.5,4.5);
+function bakeRim(g,spr,x0,y0,FW,FH,o){ const u=o.fh?o.fh/480:1; // u: hero frames baked below 480 keep the same line weights
+ const rx=clamp((o.rimDX||0)*.58*u,-4.5*u,4.5*u),ry=clamp((o.rimDY||0)*.58*u,-4.5*u,4.5*u);
  if(!rx&&!ry)return;
  const tmp=document.createElement('canvas'); tmp.width=FW; tmp.height=FH;
  const tg=tmp.getContext('2d');
@@ -146,30 +146,31 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
  const tintQ=o.tint?Math.round(o.tint/7)*7:0;
  const key=figKey(img,o);
  if(FIGCACHE[key]){ const hit=FIGCACHE[key]; delete FIGCACHE[key]; FIGCACHE[key]=hit; return hit; }
- const FH=o.fh||600,pad=o.glow?104:56,aspect=img.naturalWidth/img.naturalHeight; // o.fh: bake height (walk frames: 480)
+ const FH=o.fh||600,u=o.fh?o.fh/480:1,pad=Math.round((o.glow?104:56)*u),aspect=img.naturalWidth/img.naturalHeight;
+ // o.fh: bake height (hero walk / pose frames: heroFH()); u scales the blur, outline and rim widths with it
  const FW=Math.round(FH*aspect);
  const c=document.createElement('canvas');c.width=FW+pad*2;c.height=FH+pad*2;
  const g=c.getContext('2d'),x0=pad,y0=pad,sil=silhouette(img);
  g.save();g.beginPath();g.rect(0,0,c.width,y0+FH+6);g.clip();
  g.globalAlpha=.42;g.shadowColor='rgba(0,0,0,.9)';
- g.shadowBlur=34;g.shadowOffsetY=10;
- g.drawImage(sil,x0-FW*.035,y0-FH*.02+4,FW*1.07,FH*1.04);g.restore();
+ g.shadowBlur=34*u;g.shadowOffsetY=10*u;
+ g.drawImage(sil,x0-FW*.035,y0-FH*.02+4*u,FW*1.07,FH*1.04);g.restore();
  g.save();g.globalAlpha=.78; // crisp ink contour so the figure sits in the scene
  for(let i=0;i<8;i++){const a=i*Math.PI/4;
-  g.drawImage(sil,x0+Math.cos(a)*4.5,y0+Math.sin(a)*4.5,FW,FH);}
+  g.drawImage(sil,x0+Math.cos(a)*4.5*u,y0+Math.sin(a)*4.5*u,FW,FH);}
  g.restore();
  const spr=brightSprite(img);
  if(tintQ)g.filter=`hue-rotate(${tintQ}deg)`;
  if(o.dim){ // non-targets: darkened and drained at FULL alpha (not a faded ghost)
   g.filter=(tintQ?`hue-rotate(${tintQ}deg) `:'')+'brightness(.42) saturate(.35)';
   g.drawImage(spr,x0,y0,FW,FH); }
- else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=72;
+ else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=72*u;
   g.drawImage(spr,x0,y0,FW,FH);g.drawImage(spr,x0,y0,FW,FH);}
  else{
   // subtle tight outer edge kiss clipped well above boots, then crisp inner rim
-  const dx=clamp((o.rimDX||0)*.48,-3.5,3.5),dy=clamp((o.rimDY||0)*.48,-3.5,3.5);
+  const dx=clamp((o.rimDX||0)*.48*u,-3.5*u,3.5*u),dy=clamp((o.rimDY||0)*.48*u,-3.5*u,3.5*u);
   g.save();g.beginPath();g.rect(0,0,c.width,y0+FH*.82);g.clip();
-  g.shadowBlur=7;g.shadowColor=o.rimWarm||'rgba(255,186,92,.55)';
+  g.shadowBlur=7*u;g.shadowColor=o.rimWarm||'rgba(255,186,92,.55)';
   g.shadowOffsetX=dx;g.shadowOffsetY=dy;g.drawImage(spr,x0,y0,FW,FH);
   g.shadowColor=o.rimCool||'rgba(140,205,255,.42)';
   g.shadowOffsetX=-dx;g.shadowOffsetY=-dy;g.drawImage(spr,x0,y0,FW,FH);
@@ -191,6 +192,9 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
 /** All walk-frame paths of a hero class ([] without an animation). */
 function walkFrames(cls){ const A=WALK_ANIM[cls];
  return A?[...Array(A.start+A.loop.length+A.stop)].map((_,i)=>`assets/h-${cls}-w${i}.webp`):[]; }
+/** Bake height of a hero's walk and pose frames: the height he is drawn at in device pixels (+30%), rounded up to 40 px.
+ *  A phone bakes about half the pixels of a 480 px frame, and a small layout change leaves the cache keys alone. */
+function heroFH(){ return clamp(Math.ceil(L.sprite*Math.min(1.5,devicePixelRatio||1)*1.3/40)*40,240,480); }
 /** Walk frame at d px of a walk D px long. rank: ranks step off a little later (0.15 step each), so the four never
  *  step in unison; all of them stop together. Sets an.puff on each footfall of the loop. */
 function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.loop.length,off=rank*.15*step;
@@ -204,10 +208,15 @@ function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.lo
  const u=(lp/(/** @type {any} */(A).steps||2))%1; let i=n-1; while(i>0&&A.loop[i]>u)i--;
  return A.start+i; }
 /** drawSprite layers for a hero (undefined: a class without walk frames, drawn on its standing sprite). g: the walk
- *  he is on ({d, D}) or null while standing. Standing shows walk frame 0, so standing and walking are one drawing. */
-function heroWalk(an,h,g,rank){ const A=WALK_ANIM[h.cls]; if(!A)return undefined;
- const f=g?walkFrame(an,A,g.d,g.D,rank):0;
- return [{src:`assets/h-${h.cls}-w${f}.webp`,w:1,fh:480}]; }
+ *  he is on ({d, D}) or null while standing; rim: the drawSprite rim options. Standing shows walk frame 0, so standing
+ *  and walking are one drawing. A frame that is not baked yet is never baked here (that costs a whole frame, four
+ *  heroes at once): the nearest baked frame stays on screen, and the wanted one is baked at the next quiet moment. */
+function heroWalk(an,h,g,rank,rim){ const A=WALK_ANIM[h.cls]; if(!A)return undefined;
+ const f=g?walkFrame(an,A,g.d,g.D,rank):0,o={...rim,fh:heroFH()},src=i=>`assets/h-${h.cls}-w${i}.webp`;
+ let use=f;
+ if(!figBaked(src(f),o)){ const n=A.start+A.loop.length+A.stop; bakeSoon(src(f),o);
+  use=0; for(let d=1;d<n;d++){ const i=[f-d,f+d].find(j=>j>=0&&j<n&&figBaked(src(j),o)); if(i!=null){ use=i; break; } } }
+ return [{src:src(use),w:1,fh:o.fh}]; }
 /** One hero's own walk to or from the camp fire ({d, D, flip}), null when he is not walking there. */
 function campWalk(i,n,pos,sit){ const s=scene(); if(!(sit>.002&&sit<.998)||s.walking)return null;
  const tgt=s.campSitT==null?1:s.campSitT,a=campHeroPos(i,n,1-tgt).x,b=campHeroPos(i,n,tgt).x,D=Math.abs(b-a);
@@ -234,9 +243,26 @@ function mixFigures(layers,o){
    g.globalAlpha=w; g.drawImage(fig.c,(W-dw)/2,pad+FH-(fig.pad+fig.FH)*k,dw,fig.c.height*k); });
   g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
  return {c:m.c,FH,pad}; }
-/** Bake missing figures of srcs within ~5 ms per call (call every frame while standing), so no walk ever bakes
- *  frames mid-stride: a bake costs ~5-10 ms (outline, shadow and rim passes), four heroes switching frames would
- *  bake several per frame and stutter. Images not decoded yet are skipped until they are. */
-function warmFigures(srcs,o){ const t0=performance.now();
- for(const src of srcs){ const img=IMG[src];
-  if(img&&img.complete&&img.naturalWidth&&!FIGCACHE[figKey(img,o)]){ figureSprite(img,o); if(performance.now()-t0>5)return; } } }
+/** Is the figure of asset src baked for drawSprite options o? Never draws or bakes anything. */
+function figBaked(src,o){ const P=PAINTERS[src]; if(P&&!P.done)return false; const img=IMG[src];
+ return !!(img&&img.complete&&img.naturalWidth&&FIGCACHE[figKey(img,o)]); }
+let bakeAt=0; // earliest time (ms) the next figure may be baked
+/** Bake a figure unless one was baked a moment ago: a bake takes a whole frame on a phone, so they are spaced out to a
+ *  third of the time at most (the wait is twice the last bake). A figure not drawn yet is only asked for. */
+function bakeSoon(src,o){ const P=PAINTERS[src],now=performance.now();
+ if(P&&!P.done){ pkDrawSoon(IMG,src); return false; }
+ if(now<bakeAt)return false;
+ const img=IMG[src]; if(!img||!img.complete||!img.naturalWidth)return false;
+ if(!FIGCACHE[figKey(img,o)])figureSprite(img,o);
+ bakeAt=performance.now()+Math.max(16,(performance.now()-now)*2); return true; }
+let warmSig='',warmLeft=[]; // the frames still to bake for the party that stands
+/** Bake the walk cycles of these hero classes while the party stands (call every frame), one frame per quiet moment: a
+ *  walk then never meets an unbaked frame. Order: standing frame, the loop, the start, the stop. Draws of the
+ *  vector frames are asked for in the same order (pkPrefer). */
+function warmFigures(classes,o){ const sig=classes.join()+'|'+figKey({src:''},o);
+ if(sig!==warmSig){ warmSig=sig; warmLeft=[];
+  for(const c of classes){ const A=WALK_ANIM[c],all=walkFrames(c); if(!A)continue;
+   warmLeft.push(all[0],...all.slice(A.start,A.start+A.loop.length),...all.slice(1,A.start),...all.slice(A.start+A.loop.length)); }
+  pkPrefer(warmLeft); }
+ while(warmLeft.length&&figBaked(warmLeft[0],o))warmLeft.shift();
+ if(warmLeft.length)bakeSoon(warmLeft[0],o); }

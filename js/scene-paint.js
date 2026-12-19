@@ -17,14 +17,17 @@ function pkRegister(src,w,h,draw,arg){ PAINTERS[src]={w,h,draw,arg}; }
 function pkImage(src){ const p=PAINTERS[src],c=document.createElement('canvas'); c.width=p.w; c.height=p.h;
  p.draw(c.getContext('2d'),p.arg); p.done=true;
  return Object.assign(/** @type {any} */(c),{complete:true,naturalWidth:p.w,naturalHeight:p.h,src:'paint:'+src}); }
+let pkTodo=/** @type {string[]} */([]); // the figures still to draw ahead of need, in order
+/** Draw these first (in this order), before the rest of the queue: the party's walk frames. */
+function pkPrefer(srcs){ const set=new Set(srcs); pkTodo=[...srcs,...pkTodo.filter(k=>!set.has(k))]; }
 /** Install every registered figure into the image table: drawn on first read, then kept. Then draws them all ahead
  *  of need, one per idle moment (standing sprites and enemies first, walk frames after), so no fight or walk ever
  *  waits for a first drawing (~50-120 ms each). Pose frames are drawn only for the party (pkDrawSoon). */
 function pkInstall(table){ Object.keys(PAINTERS).forEach(src=>{ let c=null;
  Object.defineProperty(table,src,{configurable:true,enumerable:true,get(){ return c||(c=pkImage(src)); }}); });
- const todo=Object.keys(PAINTERS).filter(k=>!/-(idle|hit)\d+\./.test(k)).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0));
+ pkTodo=Object.keys(PAINTERS).filter(k=>!/-(idle|hit)\d+\./.test(k)).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0));
  const w=/** @type {any} */(window);
- const next=()=>{ const src=todo.shift(); if(!src)return; void table[src]; later(); };
+ const next=()=>{ const src=pkTodo.shift(); if(!src)return; void table[src]; later(); };
  const later=()=>w.requestIdleCallback?w.requestIdleCallback(next,{timeout:4000}):setTimeout(next,60); // check-ok
  later(); }
 let pkSoon=false; // a drawing is already waiting for an idle moment

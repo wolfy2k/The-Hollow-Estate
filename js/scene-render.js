@@ -201,18 +201,23 @@ function sceneDarkness(ctx,s,lx,ly,torchF){
  const base=ext?(combat?.11:.19):0;
  const darkA=base+(combat?.54:.74)*Math.pow(1-torchF,.85);
  if(darkA<.01){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
- const cv=ctx.canvas,m=s._darkCv||(s._darkCv=document.createElement('canvas'));
- if(m.width!==cv.width||m.height!==cv.height){ m.width=cv.width; m.height=cv.height; }
+ // the veil is only a flat tint with soft gradient holes: it is made at half size (a quarter of the pixels to fill
+ // and blend every frame, which a phone feels) and smoothed back up when it is laid over the scene
+ const cv=ctx.canvas,m=s._darkCv||(s._darkCv=document.createElement('canvas')),ds=.5;
+ const mw=Math.ceil(cv.width*ds),mh=Math.ceil(cv.height*ds);
+ if(m.width!==mw||m.height!==mh){ m.width=mw; m.height=mh; }
  const mc=m.getContext('2d'); if(!mc){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
- mc.setTransform(1,0,0,1,0,0); mc.globalCompositeOperation='source-over'; mc.clearRect(0,0,m.width,m.height);
- mc.fillStyle=ext?`rgba(3,6,14,${darkA})`:`rgba(2,4,9,${darkA})`; mc.fillRect(0,0,m.width,m.height);
- mc.setTransform(ctx.getTransform()); mc.globalCompositeOperation='destination-out';
+ mc.setTransform(1,0,0,1,0,0); mc.globalCompositeOperation='source-over'; mc.clearRect(0,0,mw,mh);
+ mc.fillStyle=ext?`rgba(3,6,14,${darkA})`:`rgba(2,4,9,${darkA})`; mc.fillRect(0,0,mw,mh);
+ const T=ctx.getTransform(); mc.setTransform(T.a*ds,T.b*ds,T.c*ds,T.d*ds,T.e*ds,T.f*ds);
+ mc.globalCompositeOperation='destination-out';
  const r=L.sprite*(combat?1.1:.85)+Math.max(VW,VH)*(ext?.62:.8)*Math.pow(torchF,1.2);
  lightHole(mc,lx,ly,r,r*.78,1,.32);
  figurePools(mc,s);
  for(let i=0;i<q.length;i+=5)lightHole(mc,q[i],q[i+1],q[i+2],q[i+3],q[i+4],.62);
  q.length=0;
- ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(m,0,0); ctx.restore();
+ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='low';
+ ctx.drawImage(m,0,0,cv.width,cv.height); ctx.restore();
 }
 /* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
 function sceneLantern(ctx,t,s){

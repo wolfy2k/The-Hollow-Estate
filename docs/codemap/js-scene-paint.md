@@ -1,4 +1,4 @@
-# js/scene-paint.js · 66 lines
+# js/scene-paint.js · 69 lines
 Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-Consts: PAINTERS:13 PK_B64:40
-Functions: pkRegister:15 pkImage:17 pkInstall:23 pkDrawSoon:32 pkLerp:36 pkSmooth:37 pkFig:39 pkDecode:42 pkPart:49 pkDrawPart:55 pkDrawStill:63 pkStill:65
+Consts: PAINTERS:13 PK_B64:43
+Functions: pkRegister:15 pkImage:17 pkPrefer:22 pkInstall:26 pkDrawSoon:35 pkLerp:39 pkSmooth:40 pkFig:42 pkDecode:45 pkPart:52 pkDrawPart:58 pkDrawStill:66 pkStill:68

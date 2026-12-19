@@ -32,7 +32,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-build.js (104) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/embark.js (346) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (240) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
-- js/scene-paint.js (66) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
+- js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
 - js/scene-paint-rig.js (199) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
 - js/scene-paint-heroes.js (173) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (185) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
@@ -40,7 +40,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-skillbar.js (220) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (70) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (59) Exploration provisions (oil, food, Signal Flare): one state feeds the dock buttons on wide
-- js/scene-render.js (268) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
+- js/scene-render.js (273) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-passes.js (349) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (234) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (233) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
@@ -49,8 +49,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior.js (165) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (262) Canvas backgrounds: painted room, corridors, wall parallax, drawBG.
 - js/scene-bg-fx.js (155) Canvas background dressing and atmosphere: corridor trim, seams, fog, vignette, snow.
-- js/scene-sprites.js (243) Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
-- js/scene-poses.js (36) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
+- js/scene-sprites.js (269) Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
+- js/scene-poses.js (34) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
 - js/scene-figures.js (244) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (191) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-doors.js (332) Canvas doors: doorway layout, frame, leaves, weathering and plaque.
@@ -94,4 +94,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (563) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:84 · Pages in modals:104 · Supplies page: storehouse list, curios beside the heirloom broker:244 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:275 · Life:321
 
-Total JS: 13627 lines in 75 files.
+Total JS: 13659 lines in 75 files.
