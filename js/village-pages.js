@@ -36,7 +36,8 @@ function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=3?null:u.cost(lvl);
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
 /* ---- Tavern & Abbey: stress relief ---- */
 /** Why a hero is not served here ('' = can be): resting, calm, or (Tavern) already drank this week. */
-function pgReliefWhy(kind,h){ return h.resting?'Resting':h.stress<15?'Under 15 stress':kind==='tavern'&&h.tavernUsed?'Drank this week':''; }
+function pgReliefWhy(kind,h){ return h.resting?'Resting':h.stress<15?'Under 15 stress':kind==='tavern'&&h.tavernUsed?'Drank this week'
+  :kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:''; }
 /** Tavern or Abbey page: every hero, stress now → after; those it cannot help are dimmed with the reason. */
 function pageRelief(kind){ const R=TUNE.relief[kind],cost=reliefCost(kind),s=reliefSlots(kind),tav=kind==='tavern';
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),label=`${tav?'Drink':'Meditate'} · ${cost}g`;
@@ -50,6 +51,8 @@ function pageRelief(kind){ const R=TUNE.relief[kind],cost=reliefCost(kind),s=rel
    tav?'Hero stays ready to march':{t:'Hero sits out the next expedition',warn:1},tav?'Once a week per hero':''])
   +pgWhy(why)+pgList(pgOrder(G.roster,h=>!pgReliefWhy(kind,h)).map(row),'No heroes. The stagecoach brings more.'); }
 /* ---- Sanitarium: afflictions and flaws ---- */
+/** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
+const pgPoor=(off,price)=>!off&&G.gold<price?needText(`Need ${price-G.gold}g more`):'';
 /** One treatable problem: its tag, what it does, and the button. */
 function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
  <span class="small">${what}</span>${btn}</div>`; }
@@ -59,13 +62,15 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
  const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They come back after the next expedition.'
   :G.gold<cheap?`The cheapest treatment costs ${cheap}g; you have ${G.gold}g.`:'';
- const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),off=!s.left||h.resting;
+ const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),off=!s.left||h.resting||short;
   const probs=(h.affliction?pgProblem(h.affliction,'aff',`affliction · stress capped at ${cap}`,
-   uiBtn({label:`Cure · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})):'')
+   uiBtn({label:`Cure · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
    +neg(h).map(n=>pgProblem(n,'neg',(quirkObj(n)||{d:''}).d,
-    uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q}))).join('');
+    uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.resting?'<span class="small">Resting: back after the next expedition.</span>'
-   :!sick(h)?'<span class="small">No affliction or bad quirk to treat.</span>':'';
+   :!sick(h)?'<span class="small">No affliction or bad quirk to treat.</span>'
+   :short?`<span class="small">${SHORT_WHY}: treatment would leave the party short.</span>`
+   :!s.left?'<span class="small">No beds left this week.</span>':'';
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  return pgChips([`${s.left}/${s.n} beds this week`,`Cures leave stress at ${cap} at most`,'Higher-level heroes cost more to treat',
    {t:'Every treatment: sits out the next expedition',warn:1}])
@@ -75,14 +80,16 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
  return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelPips(lvl,max)}
   ${maxed?'<span class="small">Max</span>':uiBtn({label:`${heroUpCost(lvl)}g`,act:HERO_UP[key].act,a1:h.id,disabled:!!why,
-   aria:`Upgrade ${esc(h.name)}'s ${HERO_UP[key].label.toLowerCase()}, ${heroUpCost(lvl)} gold`})}
+   aria:`Upgrade ${esc(h.name)}'s ${HERO_UP[key].label.toLowerCase()}, ${heroUpCost(lvl)} gold`})+needText(why)}
   ${maxed?'':`<span class="small pg-prev">${heroUpPreview(h,key)}</span>`}</div>`; }
 /** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells. */
 function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>h[k]));
  const cheap=open.length?heroUpCost(Math.min(...open)):0;
- const why=G.roster.length&&!open.length?'Everyone is at the limit. Upgrade the house to raise it.'
+ const house=keys[0]==='skill'?'guild':'smith',
+  why=G.roster.length&&!open.length?`Everyone is at the limit.${G.upgrades[house]<3?' Upgrade the house to raise it.':''}`
   :open.length&&G.gold<cheap?`The cheapest upgrade costs ${cheap}g; you have ${G.gold}g.`:'';
- return pgChips([`${keys.map(k=>HERO_UP[k].label).join(' & ')} up to level ${max}`,`${heroUpCost(0)}g, then +225g a level`])
+ const names=keys.map(k=>HERO_UP[k].label).join(' & '),step=heroUpCost(1)-heroUpCost(0);
+ return pgChips([`${names} up to level ${max}`,`${heroUpCost(0)}g, then +${step}g a level`])
   +pgWhy(why)+pgList(G.roster.map(h=>`<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    'No heroes. The stagecoach brings more.'); }
 /* ---- Stagecoach: arrivals ---- */

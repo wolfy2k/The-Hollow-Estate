@@ -22,10 +22,10 @@ function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&v
  const tray=UI.vTray&&!b?`<div class="vtray">${villageTrayHTML()}</div>`:'';
  return `${tray}<div class="vstatus">${st}</div>`; }
 /** Plan tray floating over the map (above the houses): every plan with its price and what it gives; standing ones greyed,
-    ones the purse cannot cover locked with "Need Ng". */
+    ones the purse cannot cover locked with the shortfall ("Need Ng more"). */
 function villageTrayHTML(){ const h=villageHouses();
  return VBUILD.map(p=>{ const c=villageCost(p.id),poor=!h[p.id]&&G.gold<c;
-  const tag=h[p.id]?'Built':poor?`Need ${c}g`:c?`${c}g`:'Free';
+  const tag=h[p.id]?'Built':poor?`Need ${c-G.gold}g more`:c?`${c}g`:'Free';
   return `<button class="vplan" ${h[p.id]||poor?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
    +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="small">${tag}</span>`
    +`<span class="small vplan-d">${p.d}</span></button>`; })
@@ -38,7 +38,7 @@ function villageBuild(){ SFX.click(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPl
   :'Build: tap ＋ Add building to raise your first building.'); }
 function villagePlanList(){ SFX.click(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }
 function villagePick(id){ if(villageHouses()[id])return; const c=villageCost(id);
- if(G.gold<c){ toast(`The ${vBuildOf(id).n} costs ${c}g.`); return; }
+ if(G.gold<c){ toast(`The ${vBuildOf(id).n} costs ${c}g; you need ${c-G.gold}g more.`); return; }
  const s=vFirstSpot(id);
  if(!s){ toast('There is no room left on the grid. Demolish a house first.');
  return; }
@@ -83,7 +83,7 @@ function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.r
 function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageHouses(),key=gx+','+gy;
  if(UI.vPlace){ if(!drop&&e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; toast('Tap again to build here.'); return; }
   if(!vFits(h,gx,gy,UI.vPlace)){ toast('No room there.'); return; }
-  const id=UI.vPlace,cost=villageCost(id); if(!villageRaise(id,gx,gy)){ toast(`Need ${cost}g.`); return; }
+  const id=UI.vPlace,cost=villageCost(id); if(!villageRaise(id,gx,gy)){ toast(`Need ${cost-G.gold}g more (${cost}g).`); return; }
   UI.vPlace=null; _vArm=''; SFX.bell(); if(cost){ SFX.coin(); popRes('gold'); } render();
   toast(`The ${vBuildOf(id).n} is raised${cost?` · −${cost}g`:''}.`); return; }
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();

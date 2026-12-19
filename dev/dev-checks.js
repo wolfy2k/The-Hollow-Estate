@@ -178,9 +178,17 @@
       villageModal('guild'); const locked = /^Build the Blacksmith/.test(heroUpWhy(h, 'weapon')) && !$('#modal-root [data-act="upSkill"]').disabled;
       closeModal(); upSkill(h.id); return (locked && h.skill === 1) || 'locks wrong';
     });
+    await step('economy: resting cannot leave fewer than four ready heroes (coach arrivals count)', async () => {
+      await toHub({}); G.gold = 5000; G.coach = []; G.roster = G.roster.slice(0, 4); G.roster.forEach(h => { h.resting = false; h.stress = 80; });
+      if (!restLeavesShort(G.roster[0]) || !reliefWhy('abbey', G.roster[0])) return 'a party of four was allowed to rest one';
+      G.roster[0].affliction = 'Fearful'; if (sanPay(G.roster[0], 1) || G.roster[0].resting) return 'sanitarium bed sold to the last four';
+      G.coach = [newHero('knight', 0)];
+      if (restLeavesShort(G.roster[0])) return 'a waiting recruit should fill the gap';
+      return true;
+    });
     await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
       await toHub({}); G.gold = 2000; G.trinkets = []; G.shopStock = ['t1', 't3']; buyShopTrinket('t1'); buyHeirloom('crests');
-      if (!G.trinkets.includes('t1') || G.gold !== 1400) return 'shop: ' + G.gold;
+      if (!G.trinkets.includes('t1') || G.gold !== 2000 - TUNE.shop.trinketPrice - TUNE.shop.heirloomPrice) return 'shop: ' + G.gold;
       const h = G.roster[0]; h.quirks = [QUIRKS_NEG[0].n, QUIRKS_NEG[1].n]; treatQuirk(h.id, QUIRKS_NEG[1].n);
       return (h.quirks.join() === QUIRKS_NEG[0].n && h.resting && G.reliefUsed.sanitarium === 1) || 'quirk: ' + h.quirks;
     });

@@ -58,15 +58,16 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
 
 ---
 
-## 4. Kompletní přehled všech 8 budov, rolí a cen
+## 4. Kompletní přehled všech 9 budov, rolí a cen
 
-Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dostává čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,150g`**.
+Nové budovy se v této fázi nepřidávají. Všech 9 stávajících domů dostává čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,300g`** (včetně Notice Boardu za `150g`).
 
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
 | **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `8◆+4♟` (+2 kapacita, +1 rekrut) |
 | **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `450g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
+| **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, manor questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `8◆` (+1 slot, −10g) |
 | **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆` (max úroveň výbavy 3–5) |
 | **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟` (max úroveň tréninku 3–5) |
@@ -74,6 +75,8 @@ Nové budovy se v této fázi nepřidávají. Všech 8 stávajících domů dost
 | **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `3◆+3♟`, `4◆+4♟` (+1 lůžko, sleva) |
 
 ### Přesná mechanická pravidla jednotlivých budov
+
+0. **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i příchozí z Dostavníku, kteří se ještě vejdou do kapacity (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
 
 1. **`Supplies` (`shop`) — Zásoby, Trinkety a směna dědictví:**
    - **Zásoby:** Nákup proviantu do skladiště `G.store` (viz 5.1); Embark jen balí ze skladiště. Bez domu se nedá nakupovat, uložené zásoby lze dál balit.
