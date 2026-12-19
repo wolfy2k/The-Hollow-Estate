@@ -77,7 +77,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  migrateFreed(g); g.bossUnlocked=g.quests.revealed.includes('boss');
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
- g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
+ g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks.map(q=>QUIRK_RENAMES[q]||q):[];
   h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,3);
   h.xp=Math.max(+h.xp||0,xpForLevel(h.level)); h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
   h.armor=+h.armor||0; h.skill=+h.skill||0; h.kit=heroKit(h);
