@@ -114,12 +114,22 @@
       gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const c1 = G.crests; finishExpedition(true); await sleep(150);
-      if (G.crests !== c1 || /First clear/.test($('#summary').innerHTML)) return 'repeat paid heirlooms again';
+      if (G.crests !== c1 || /First clear|Repeat bonus/.test($('#summary').innerHTML)) return 'a repeat of the short mission paid heirlooms again';
       const b0 = G.busts, c2 = G.crests; await toHub({ manor: 1 }); G.bossUnlocked = true; questRevealed('boss') || G.quests.revealed.push('boss');
       gotoEmbark(); UI.mission = 'boss'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const cb = G.crests, bb = G.busts; finishExpedition(true); await sleep(150);
       return (G.crests === cb + 3 && G.busts === bb + 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [G.crests - cb, G.busts - bb, G.trinkets];
+    });
+    await step('locations: repeating the medium and long missions pays one heirloom, the first clear pays its own', async () => {
+      await toHub({ manor: 1 }); G.quests.revealed.push('medium', 'long'); const run = async id => {
+        gotoEmbark(); UI.mission = id; applySuggestedProv(); startExpedition();
+        await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide(); UI.screen = 'expedition';
+        const c = G.crests, b = G.busts; finishExpedition(true); await sleep(150); UI.screen = 'hub'; return [G.crests - c, G.busts - b];
+      };
+      const a = await run('medium'), b = await run('medium'), c = await run('long'), d = await run('long');
+      return (a[0] === 2 && b[0] === 1 && b[1] === 0 && c[1] === 2 && d[1] === 1 && d[0] === 0 && /Repeat bonus/.test($('#summary').innerHTML))
+        || 'heirlooms ' + JSON.stringify([a, b, c, d]);
     });
     await step('locations: heroes below the advised level earn catch-up XP on a completed quest', async () => {
       await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'long'; G.quests.revealed.push('long'); applySuggestedProv(); startExpedition();

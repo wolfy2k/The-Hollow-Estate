@@ -16,7 +16,7 @@ The scale is fixed at departure into `EXP.locScale`. Interior foes use hp and dm
 Example, manor at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), long (camp 10) x3.0; at best camp 20 short is x4.8 (road x4.7) and the Steward (camp 24) about 470 HP.
 
 ## First clear, boss trinket, advised level
-- `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only.
+- `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only, except the two biggest missions: `TUNE.quests.repeatClear` (medium 1 ◆, long 1 ♟).
 - `LOCATIONS[].bossTrinket` (a trinket id marked `unique:true` in `TRINKETS`: never a random drop or shop item) is granted with the boss's first clear.
 - `LOCATIONS[].rec[missionId] = [lo,hi]` advised hero level as shown to the player. The embark screen warns when the party's average is below `lo`;
   heroes below `lo` get `TUNE.quests.catchUpXp` extra XP on a completed mission. Advice only, never a lock.

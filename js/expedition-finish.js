@@ -90,7 +90,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  updateHUD(); }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
 function questNotesHTML(posted,first){
- return (first?`<p class="gold" style="margin-top:6px">First clear: ${firstClearText(first)}</p>`:'')
+ return (first?`<p class="gold" style="margin-top:6px">${first.repeat?'Repeat bonus':'First clear'}: ${firstClearText(first)}</p>`:'')
   +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">New quest posted: ${posted.join(', ')}</p>`:''); }
 /** Summary note under the gold total: kept + road bonus, the retreat's drop, or what a wipe lost. */
 function summaryGoldSub(ext,reward,retreated,lostLine){

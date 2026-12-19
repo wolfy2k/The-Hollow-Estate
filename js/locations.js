@@ -72,6 +72,9 @@ function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))
  const t=(l.firstClear||TUNE.quests.firstClear)[m.id],tr=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:'',
   hero:heroOf(m,l)?'a new hero, '+CLASSES[l.hero].name:''}:null; }
+/** What a REPEAT clear pays ({crests,busts,repeat}): the bigger missions give one heirloom again (TUNE.quests.repeatClear), else null. */
+function repeatClearOf(m){ const l=missionLocation(m); if(!l||!questCleared(m.id))return null;
+ const t=(l.repeatClear||TUNE.quests.repeatClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0,repeat:true}:null; }
 /** The class a captive mission frees (null for any other mission). */
 function heroOf(m,l){ return m.objective==='captive'&&l.hero&&CLASSES[l.hero]?l.hero:null; }
 /** "+1 ◆ +2 ♟" for a first-clear reward. */
@@ -79,8 +82,9 @@ function firstClearText(f){
  return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':'',f.trinket?'✦ '+f.trinket:'',
   f.hero?'✦ '+f.hero:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
-function claimFirstClear(m){ const f=firstClearOf(m),l=missionLocation(m); if(!l)return null;
+function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missionLocation(m); if(!l)return null;
  if(!questCleared(m.id))G.quests.cleared.push(m.id);
+ if(r){ EXP.crests+=r.crests; EXP.busts+=r.busts; return r; }
  if(!f)return null;
  EXP.crests+=f.crests; EXP.busts+=f.busts;
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
@@ -141,4 +145,4 @@ function catchUpXp(m,level0){ const r=missionRec(m); return r&&level0+1<r[0]?TUN
 /** The card line about the first clear: what it pays, or that it is done (repeats pay gold only). */
 function questClearHTML(m){ const f=firstClearOf(m),l=missionLocation(m);
  return f?`<p class="small gold">First clear: ${firstClearText(f)}</p>`
-  :l?'<p class="small tealc">✓ Cleared — repeats pay gold</p>':''; }
+  :l?`<p class="small tealc">✓ Cleared — repeats pay gold${repeatClearOf(m)?' '+firstClearText(repeatClearOf(m)):''}</p>`:''; }
