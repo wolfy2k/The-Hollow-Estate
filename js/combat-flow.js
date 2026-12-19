@@ -234,10 +234,11 @@ async function endTurn(){ const C=EXP.combat; if(!C)return;
  advanceQueue(); }
 async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
  const skill=nextSkillOf(u);
- if(!skill){ const rank=rankOf(u)+1,froms=skillsOf(u).flatMap(sk=>sk.from);
+ if(!skill){ const r0=rankOf(u),rank=r0+1,froms=skillsOf(u).flatMap(sk=>sk.from);
   shiftUnit(u,froms.length&&rank<Math.min(...froms)?1:-1);
-  floater(u.x,fy(u,50),'scrabbles into position','#bfe3ff',21);
-  clog(esc(u.name)+' scrabbles into position, out of place.');
+  const moved=rankOf(u)!==r0; // a lone foe or one at the end of its row cannot shift
+  floater(u.x,fy(u,50),moved?'scrabbles into position':'finds no opening','#bfe3ff',21);
+  clog(esc(u.name)+(moved?' scrabbles into position, out of place.':' finds no opening and falls back on its guard.'));
   updateHUD(); setTimeout(endTurn,620/scene().speed); return; } // check-ok: already speed-scaled
  // telegraph: name the kind of threat before it lands
  const intent=intentOf(u); u._intent=intent; // cached for the render loop (it must not call intentOf mid-action)
