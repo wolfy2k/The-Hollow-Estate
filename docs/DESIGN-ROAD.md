@@ -40,8 +40,8 @@
   Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
   and 3 manor missions are done. Future locations are framework only: no new content without the owner.
   The framework (difficulty from the best camp, first-clear heirlooms, boss trinket, advised levels, Notice Board gate) is in
-  `docs/DESIGN-LOCATIONS.md`: a location mission scales like the road at its *effective camp* = `max(unlock camp, round(best x 0.6)) + offset`
-  (offsets short 0, gather 0, medium +2, long +4, captive +3, boss +4), so the manor never trails the road. Each location also has one "free the prisoner" quest (`captive`): its captors must be beaten to recruit a hero the stagecoach does not bring before.
+  `docs/DESIGN-LOCATIONS.md`: a location mission scales like the road at its *effective camp* = `max(unlock camp, best) + offset`
+  (offsets short +1, gather +1, medium +3, long +5, captive +4, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` 1.1). Each location also has one "free the prisoner" quest (`captive`): its captors must be beaten to recruit a hero the stagecoach does not bring before.
 - Balance numbers (scaling, threat levels, torch drain, flee cost, stress pace: `enemyMult`, Dim `roundStressLow`, relief prices) are first guesses: tune by playing from camps 1, 5, 10, 20 via
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-17): XP is paid on return only. A camp, objective or boss pays `xpWin` (3); a Signal Flare or a

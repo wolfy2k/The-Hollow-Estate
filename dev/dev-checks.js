@@ -87,8 +87,8 @@
     await step('locations: foe and reward scale follow the best camp; the Endless Path keeps its own scale', async () => {
       await toHub({ manor: 1 }); const M = id => MISSIONS.find(m => m.id === id), at = (b, id) => { G.path.best = b; return missionScale(M(id)); };
       const lo = at(0, 'short'), hi = at(20, 'short');
-      if (lo.camp !== TUNE.exterior.manorCamp || hi.camp !== 12) return 'effective camps ' + lo.camp + '/' + hi.camp;
-      if (at(5, 'medium').camp !== 7 || at(5, 'long').camp !== 9 || at(5, 'boss').camp !== 9) return 'offsets are off';
+      if (lo.camp !== TUNE.exterior.manorCamp + 1 || hi.camp !== 21) return 'effective camps ' + lo.camp + '/' + hi.camp;
+      if (at(5, 'medium').camp !== 8 || at(5, 'long').camp !== 10 || at(5, 'boss').camp !== 9) return 'offsets are off';
       if (!(hi.hp > lo.hp * 1.5 && hi.dmg > lo.dmg && hi.loot > lo.loot)) return 'scale does not grow with the best camp';
       G.path.best = 0; const r0 = missionReward(M('short')); G.path.best = 20;
       if (!(missionReward(M('short')) > r0 * 1.4)) return 'reward does not follow the scale';
@@ -98,12 +98,12 @@
     });
     await step('locations: a scaled manor fight and the Steward at a high best camp', async () => {
       await toCombat({ enemies: 'ghoul,ghoul,ghoul', best: '20', mission: 'short' }); const hp = EXP.combat.enemies[0].maxHp;
-      if (!(EXP.locScale && EXP.locScale.camp === 12) || hp < ENEMIES.ghoul.hp * 2.5) return 'ghoul hp ' + hp + ' scale ' + JSON.stringify(EXP.locScale);
+      if (!(EXP.locScale && EXP.locScale.camp === 21) || hp < ENEMIES.ghoul.hp * 2.5) return 'ghoul hp ' + hp + ' scale ' + JSON.stringify(EXP.locScale);
       const dmg = unitStats(EXP.combat.enemies[0]).dmg[0]; if (dmg < ENEMIES.ghoul.dmg[0] * 1.8) return 'ghoul dmg not scaled ' + dmg;
       await toCombat({ enemies: 'steward,servant,doll,widow', best: '20', mission: 'boss' });
       const st = EXP.combat.enemies[0], base = ENEMIES.steward.hp;
-      return (st.maxHp > base * 1.4 && st.maxHp < base * 3 && room_ok()) || 'steward hp ' + st.maxHp + ' vs ' + base;
-      function room_ok() { return EXP.locScale.camp === 16; }
+      return (st.maxHp > base * 1.4 && st.maxHp < base * 4 && room_ok()) || 'steward hp ' + st.maxHp + ' vs ' + base;
+      function room_ok() { return EXP.locScale.camp === 24; }
     });
     await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
       await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
@@ -146,7 +146,7 @@
       UI.screen = 'hub'; await run(); finishExpedition(true); await sleep(150);
       if (G.roster.length !== n0 + 1 || G.campaignWon) return 'a repeat freed another hero (or ended the campaign)';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
-      return (EXP.locScale.camp === 15 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 3) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
+      return (EXP.locScale.camp === 24 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 3) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
     });
     await step('locations: contracts need the Notice Board (greyed, with the reason); the road stays open; old saves still load', async () => {
       await toHub({ manor: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);

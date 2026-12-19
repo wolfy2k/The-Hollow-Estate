@@ -10,10 +10,10 @@ A *location* is a side destination reached from the village (today only the Froz
     effective camp = max(unlock camp, round(G.path.best * share)) + offset[mission id]
     {hp,dmg,loot}  = extScaleAt(effective camp)        // the same curve as the road (TUNE.exterior.scale, with its knee)
 
-Defaults: `TUNE.locations.share` 0.6, offsets short 0 / gather 0 / medium +2 / long +4 / captive +3 / boss +4. A location may override `share` and `offset`.
+Owner rule: locations are more dangerous AND better paid than the road, and the road earns less. Defaults: `TUNE.locations.share` 1 (never softer than the road you have reached), offsets short +1 / gather +1 / medium +3 / long +5 / captive +4 / boss +4; `roomLoot` 1.5 multiplies the gold of a location's rooms. A location may override `share` and `offset`.
 The scale is fixed at departure into `EXP.locScale`. Interior foes use hp and dmg (`foeScaleFor` in `combat.js`); a boss takes only
 `TUNE.locations.bossShare` (0.5) of it. `loot` is divided by the loot factor of the unlock camp, so the authored rewards hold on the first visit and grow with progress; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
-Example, manor at best camp 5: short foes x2.0 HP, long (camp 9) x2.8; at best camp 20 (effective camp 12) short is x3.4 and the Steward (camp 16) about 380 HP.
+Example, manor at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), long (camp 10) x3.0; at best camp 20 short is x4.8 (road x4.7) and the Steward (camp 24) about 470 HP.
 
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only.

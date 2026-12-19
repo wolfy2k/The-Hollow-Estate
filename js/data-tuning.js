@@ -81,17 +81,19 @@ const TUNE={
   catchUpXp:1,             // XP a hero BELOW a mission's recommended level gains on a completed location mission (first clear or repeat)
   firstClear:{short:{crests:2},gather:{busts:2},medium:{crests:2},long:{busts:2},captive:{crests:1,busts:1},boss:{crests:3,busts:3}}
  },
- // location missions scale like the road at an EFFECTIVE CAMP = max(unlock camp, round(best camp x share)) + offset[mission id]
+ // location missions are HARDER than the road and pay MORE: they scale like the road at an EFFECTIVE CAMP =
+ // max(unlock camp, round(best camp x share)) + offset[mission id] (share 1 = never softer than the road you have reached);
+ // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
- locations:{share:.6, offset:{short:0,gather:0,medium:2,long:4,captive:3,boss:4}, bossShare:.5, tierLoot:.5},
+ locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:4,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
   unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
   // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
   // findGoldMult tops up the gold of the finds that remain (road only)
-  quietShare:.65, findGoldMult:1.3,
+  quietShare:.65, findGoldMult:1.1,
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
   plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
@@ -125,7 +127,7 @@ const TUNE={
   fightLongChance:.35,     // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
-  retreatGoldKeep:.6, depthBonusGold:22, depthBonusHeirloomAt:5,
+  retreatGoldKeep:.6, depthBonusGold:18, depthBonusHeirloomAt:5,
   depthBonusTrinketAt:8, depthBonusTrinketChance:.45,
   walkSteps:9, legSplit:[.46,.58] // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
  }

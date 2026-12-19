@@ -20,7 +20,7 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
  narrate(`${first} clutches their chest and folds ${isExterior()?'into the snow':'to the floorboards'}. The dread was too much to carry.`,4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
 /** Gold scale of finds: the road's depth scale, a location mission's scale, or 1 (other interior missions). */
-function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot:1; }
+function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot*TUNE.locations.roomLoot:1; }
 /** Room-loot multiplier inside: the mission tier, or for a location mission its scale plus a share per tier above 1. */
 function locLootTier(lm){ return EXP.locScale?lm*(1+(EXP.tier-1)*TUNE.locations.tierLoot):EXP.tier; }
 function gainLoot(kind,x){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?TUNE.exterior.findGoldMult:1),s=scene();
