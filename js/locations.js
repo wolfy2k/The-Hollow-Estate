@@ -114,7 +114,7 @@ function questExpeditionDone(manor,foundHere=false){
 }
 /** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
 function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
- return s?extDangerAt(s.camp)+(r?' · advised Lv '+r.join('–'):''):''; }
+ return s?extDangerAt(s.camp)+(r?' · advised Lv '+(r[0]===r[1]?r[0]:r.join('–')):''):''; }
 /** Location contracts are taken at the Notice Board: why a mission cannot be started yet ('' = it can; the road never needs the board). */
 function contractsWhy(m){ return missionLocation(m)?boardWhy():''; }
 /** The Notice Board's missing-house reason ('' when it stands). */

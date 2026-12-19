@@ -88,7 +88,7 @@
       await toHub({ manor: 1 }); const M = id => MISSIONS.find(m => m.id === id), at = (b, id) => { G.path.best = b; return missionScale(M(id)); };
       const lo = at(0, 'short'), hi = at(20, 'short');
       if (lo.camp !== TUNE.exterior.manorCamp || hi.camp !== 12) return 'effective camps ' + lo.camp + '/' + hi.camp;
-      if (at(5, 'medium').camp !== 6 || at(5, 'long').camp !== 7 || at(5, 'boss').camp !== 8) return 'offsets are off';
+      if (at(5, 'medium').camp !== 7 || at(5, 'long').camp !== 9 || at(5, 'boss').camp !== 9) return 'offsets are off';
       if (!(hi.hp > lo.hp * 1.5 && hi.dmg > lo.dmg && hi.loot > lo.loot)) return 'scale does not grow with the best camp';
       G.path.best = 0; const r0 = missionReward(M('short')); G.path.best = 20;
       if (!(missionReward(M('short')) > r0 * 1.4)) return 'reward does not follow the scale';
@@ -103,14 +103,14 @@
       await toCombat({ enemies: 'steward,servant,doll,widow', best: '20', mission: 'boss' });
       const st = EXP.combat.enemies[0], base = ENEMIES.steward.hp;
       return (st.maxHp > base * 1.4 && st.maxHp < base * 3 && room_ok()) || 'steward hp ' + st.maxHp + ' vs ' + base;
-      function room_ok() { return EXP.locScale.camp === 15; }
+      function room_ok() { return EXP.locScale.camp === 16; }
     });
     await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
       await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
-      if (!/First clear: \+1 ◆/.test(questClearHTML(MISSIONS[0]))) return 'no first-clear line';
+      if (!/First clear: \+2 ◆/.test(questClearHTML(MISSIONS[0]))) return 'no first-clear line';
       const c0 = G.crests; finishExpedition(true); await sleep(150);
-      if (G.crests !== c0 + 1 || !G.quests.cleared.includes('short') || !/First clear: \+1 ◆/.test($('#summary').innerHTML)) return 'first clear missing';
+      if (G.crests !== c0 + 2 || !G.quests.cleared.includes('short') || !/First clear: \+2 ◆/.test($('#summary').innerHTML)) return 'first clear missing';
       gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const c1 = G.crests; finishExpedition(true); await sleep(150);
@@ -119,7 +119,7 @@
       gotoEmbark(); UI.mission = 'boss'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const cb = G.crests, bb = G.busts; finishExpedition(true); await sleep(150);
-      return (G.crests === cb + 2 && G.busts === bb + 2 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [G.crests - cb, G.busts - bb, G.trinkets];
+      return (G.crests === cb + 3 && G.busts === bb + 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [G.crests - cb, G.busts - bb, G.trinkets];
     });
     await step('locations: heroes below the advised level earn catch-up XP on a completed quest', async () => {
       await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'long'; G.quests.revealed.push('long'); applySuggestedProv(); startExpedition();

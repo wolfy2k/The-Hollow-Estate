@@ -23,7 +23,7 @@ const MISSIONS=[
 const LOCATIONS=[
  {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','boss'],
   bossTrinket:'t11',
-  rec:{short:[1,2],gather:[1,2],medium:[2,3],long:[3,4],boss:[3,4]}, // recommended hero level (as shown) per mission: advice, never a lock
+  rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],boss:[3,4]}, // recommended hero level (as shown) per mission: advice, never a lock
   rumour:'Rumours of a manor beyond the road…',
   d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines, chimney smoke: a manor, its gate ajar.'

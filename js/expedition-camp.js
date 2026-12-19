@@ -87,9 +87,12 @@ function extScaleAt(c){ const S=TUNE.exterior.scale,e=c<=S.knee?c:S.knee+(c-S.kn
 function locationCampFor(loc,mid){ const T=TUNE.locations,best=Math.max(0,Math.floor((G.path&&G.path.best)||0));
  const share=loc.share!=null?loc.share:T.share,off=(loc.offset||T.offset)[mid]||0;
  return Math.max(locationCamp(loc),Math.round(best*share))+off; }
-/** Foe/loot scale of a location mission ({camp,hp,dmg,loot}), or null for anything else (the Endless Path keeps its own). */
+/** Foe/loot scale of a location mission ({camp,hp,dmg,loot}), or null for anything else (the Endless Path keeps its own).
+    `loot` is relative to the unlock camp (the authored rewards hold on the first visit and grow with progress); a boss
+    takes only TUNE.locations.bossShare of that growth, like its HP, so a repeatable rematch cannot out-earn the missions. */
 function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
- const camp=locationCampFor(loc,m.id); return {camp,...extScaleAt(camp)}; }
+ const camp=locationCampFor(loc,m.id),s=extScaleAt(camp),base=extScaleAt(locationCamp(loc)).loot;
+ const loot=s.loot/base; return {camp,...s,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }
 /** Gold reward of a mission: the authored amount x the location scale's loot factor (`sc` = the run's fixed scale, null = none). */
 function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.loot:1)); }
 /** Scaling at a depth of this run's road. */
