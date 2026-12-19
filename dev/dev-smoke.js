@@ -379,6 +379,14 @@
       const id = EXP.map.adj[EXP.room][0]; noAmbush(id); await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000);
       return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
+    await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
+      await toExterior({ start: '1' }); const week = G.week, key = JSON.stringify(EXP.map.rooms.map(r => r.type + r.roadName));
+      const id = EXP.map.adj[EXP.room][0]; noAmbush(id); await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000);
+      retreat(); await waitFor(() => EXP.over, 6000);
+      if (!/TURNED BACK/.test($('#summary').innerHTML) || G.week !== week) return 'one-step retreat passed a week ' + week + ' -> ' + G.week;
+      const back = (G.path.depart || {})[1];
+      return (back && JSON.stringify(back.rooms.map(r => r.type + r.roadName)) === key) || 'the spent signpost was not handed back';
+    });
     await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;

@@ -72,8 +72,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-walk.js (198) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (211) Expedition rooms: stress, loot, curios, treasure, resting.
-- js/expedition-finish.js (190) Expedition end: retreat, finish and summary, campaign recap, return to village.
-- js/combat.js (164) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
+- js/expedition-finish.js (192) Expedition end: retreat, finish and summary, campaign recap, return to village.
+- js/combat.js (165) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (131) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (140) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-flow.js (293) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
@@ -86,12 +86,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (149) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (184) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-smoke.js (549) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/types.d.ts (171) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:61 Provision:76 Mission:80 RoadLeg:85 Combat:90 Room:96 Expedition:110 Game:130 UIState:159
+- dev/dev-smoke.js (557) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/types.d.ts (175) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 Unit:61 Provision:76 Mission:80 RoadLeg:85 Combat:90 Room:96 Expedition:110 Game:134 UIState:163
 
 ## css/
 - css/base.css (431) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:183 · Modals & Map Nodes:184 · Embark, Destinations & Party Slots:256 · Short Landscape & Portrait Overrides:331 · Checklist, Toast, Spend Feedback & Mobile Topbar:348
 - css/expedition.css (624) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:119 · Skill Cards, Minimap, Lantern & Spoils Panels:194 · Expedition Summary Overlay:254 · Short Landscape Variant:282 · Portrait Variant:330 · Fullscreen, Turn Status & Very Short Landscape:443 · Guide Card, Upward Narrator & Combat Supplies:522 · Portrait Combat & 2x2 Skill Grid:553
 - css/village.css (566) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:60 · Corner HUD:87 · Pages in modals:107 · Supplies page: storehouse list, curios beside the heirloom broker:247 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:278 · Life:324
 
-Total JS: 13694 lines in 75 files.
+Total JS: 13697 lines in 75 files.

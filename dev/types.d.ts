@@ -115,7 +115,7 @@ interface Expedition {
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
   startCamp?: number; camp?: number; newBest?: boolean;
-  /** The party marched out of its starting place (a trip without it is idle: finishIdleTrip). */
+  /** The party marched out of its starting place. */
   departed?: boolean;
   /** The manor was discovered during this run (it does not count towards the next quest post). */
   foundHere?: boolean;
@@ -124,6 +124,10 @@ interface Expedition {
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
   /** Battles won this run (road ambushes included); a flare or a retreat pays XP for these only. */
   wins?: number;
+  /** A battle was started this run (won, lost or fled): the trip counts, so the week passes on the way home. */
+  fought?: boolean;
+  /** The kept departure signpost spent when the party marched out; an idle trip (no fight, no spoils) gives it back. */
+  keptMap?: any;
 }
 
 /** The campaign (this is the save file; `v` is the save version). */

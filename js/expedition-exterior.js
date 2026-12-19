@@ -76,7 +76,7 @@ function departureMap(startCamp=0){
 }
 /** The party marches out of its starting place: the trip counts from now, and that place's kept signpost is spent. */
 function leaveDeparture(){ if(EXP.departed)return; EXP.departed=true;
- if(G.path.depart)delete G.path.depart[EXP.startCamp||0]; }
+ const dep=G.path.depart,sc=EXP.startCamp||0; if(dep){ EXP.keptMap=dep[sc]; delete dep[sc]; } } // an idle trip hands it back
 function genExteriorMap(startCamp=0){
  const map={rooms:[],edges:[],adj:[[]],depth:[],campSeed:RI(1,2e9)};
  const d0=campDepthOf(startCamp,map);

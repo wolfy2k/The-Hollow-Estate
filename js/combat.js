@@ -107,6 +107,7 @@ async function enterRoomCombat(opts){ const s=scene();
  const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
  if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp); u.dispHp=u.hp; });
  if(!roadAmbush)room.fled=null;
+ EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in

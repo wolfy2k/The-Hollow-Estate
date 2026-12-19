@@ -10,18 +10,20 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; /
  }
  partyHeroes().forEach(h=>addStress(h,TUNE.expedition.retreatStress,'retreat'));
  finishExpedition(false,true); }
-/** A trip that never left its starting place (no leg marched, no room walked, nothing found): it does not count. */
-function tripWasIdle(){ return !EXP.departed&&!(EXP.turns>0)&&!EXP.combat&&!EXP.roadLeg&&!EXP.gold&&!EXP.crests&&!EXP.busts&&!EXP.loot.length; }
+/** A trip with no battle (won, lost or fled) and nothing brought home does not count, however far it walked: turning
+    back from it passes no week, so a one-step march cannot farm the coach, the shop and the relief beds. */
+function tripWasIdle(){ return !EXP.fought&&!EXP.combat&&!EXP.gold&&!EXP.crests&&!EXP.busts&&!EXP.loot.length; }
 /** Turned back before setting out: the pack goes back to the storehouse and the campaign is untouched (no week passes,
     resting heroes stay resting, no return heal or quirk rolls, no new coach or shop stock). Stops ride-home rerolls. */
 function finishIdleTrip(){ EXP.over=true;
+ if(EXP.departed&&EXP.keptMap){ G.path.depart=G.path.depart||{}; G.path.depart[EXP.startCamp||0]=EXP.keptMap; }
  const s=scene(); s.ended=true; s.busy=false; hint(''); EXP.combatState=null; EXP.roadLeg=null;
  const backHome=returnPack(),from=isExterior()?(EXP.startCamp>0?'Camp '+EXP.startCamp:'the village edge'):'the manor gate';
  save(); SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
  sum.innerHTML=`<div class="sum-box"><h2>TURNED BACK</h2>
-  <p class="narrator" style="margin:14px 0">“The party never left ${from}. The village barely noticed they were gone.”</p>
+  <p class="narrator" style="margin:14px 0">“The party found neither a fight nor a farthing beyond ${from}. The village barely noticed they were gone.”</p>
   <p class="small">No week passes: resting heroes still rest, and the coach and shop keep their stock.</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
