@@ -6,11 +6,13 @@
 /** Equipment & training rows: which building unlocks each, its limit, the action and the label. */
 const HERO_UP={weapon:{b:'smith',label:'Weapon',act:'upWeapon'},armor:{b:'smith',label:'Armour',act:'upArmor'},
  skill:{b:'guild',label:'Skill training',act:'upSkill'}};
-const heroUpCost=lvl=>225+lvl*225;
+/** Gold for the next level of `key`: 225 + 225 per level already bought, times a share set by the hero's own level, to 5g. */
+const heroUpBase=lvl=>225+lvl*225;
+const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[clamp(h.level,0,3)]/5)*5;
 /** Level limit of an upgrade kind (2 + the building's upgrade level). */
 function heroUpMax(key){ return 2+G.upgrades[HERO_UP[key].b]; }
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
-function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h[key]);
+function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h,key);
  return !villageHouses()[U.b]?`Build the ${b.n} (${villageCost(U.b)}g)`:h[key]>=heroUpMax(key)?'Max level'
   :G.gold<cost?`Need ${cost}g`:''; }
 /** What the next level of `key` gives a hero: the same heroStats, one level higher. */
@@ -19,7 +21,7 @@ function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[k
   armor:`HP ${st.maxHp} → ${n.maxHp} · Dodge ${st.dodge} → ${n.dodge} · PROT ${st.prot}% → ${n.prot}%`,
   skill:`Damage, healing and DoTs ${pc(st.dmgPct)}% → ${pc(n.dmgPct)}%`}[key]; }
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
-function heroUp(id,key,verb){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h[key]);
+function heroUp(id,key,verb){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h,key);
  G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();
  const page=!!$('#modal-root .vmodal'); spentGold(); if(!page)heroDetail(id);
  toast(`−${cost}g · ${h.name.split(' ')[0]}${verb} ${h[key]}`); }
@@ -66,7 +68,10 @@ function rosterLine(){ const names={};
  const have=Object.entries(names).map(([n,c])=>n+(c>1?' ×'+c:'')).join(', ');
  const missing=Object.values(CLASSES).map(c=>c.name).filter(n=>!names[n]);
  return `Roster ${G.roster.length}/${rosterCap()}${have?': '+have:''}.${missing.length?' No '+missing.join(' or ')+' yet.':' Every class is represented.'}`; }
-function recruit(i){ if(G.roster.length>=rosterCap())return; const h=G.coach.splice(i,1)[0];
- G.roster.push(h); SFX.bell(); save(); render(); toast(`${h.name.split(' ')[0]} joins the roster (${G.roster.length}/${rosterCap()})`); }
+/** Gold to hire an arrival: a Level 1 recruit is free (so a wipe is never a dead end), a veteran costs per level above it. */
+const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
+function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
+ G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); SFX.bell(); save(); if(cost)popRes('gold'); render();
+ toast(`${cost?`−${cost}g · `:''}${h.name.split(' ')[0]} joins the roster (${G.roster.length}/${rosterCap()})`); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, shuffleCoach, toggleKit, unequipTrinket, upArmor, upSkill, upWeapon});

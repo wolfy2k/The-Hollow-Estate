@@ -83,13 +83,13 @@ function needsLevels(){ return G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h))
 /** What the houses can do for you now: recruits, relief, treatment, gear and training, house upgrades. */
 function needsHouses(hs){ const r=[];
  if(hs.coach&&G.coach.length&&G.roster.length<rosterCap()){ const n=G.coach.length;
-  r.push(houseNeed('coach',`<b>${n}</b> recruit${n===1?'':'s'} waiting · recruiting is free`)); }
+  r.push(houseNeed('coach',`<b>${n}</b> recruit${n===1?'':'s'} waiting · Level 1 recruits are free`)); }
  for(const k of ['tavern','abbey']){ const who=reliefCan(k),n=who.length;
   if(n)r.push(houseNeed(k,`${nHeroes(n)} can ${k==='tavern'?'drink':'pray'} off stress · from ${Math.min(...who.map(h=>reliefCost(k,h)))}g`)); }
  const q=quirkCan().length; if(q)r.push(houseNeed('sanitarium',`${nHeroes(q)} can shed a bad quirk`));
  for(const [b,what] of [['smith','upgrade weapon or armour'],['guild','train a skill']]){ const can=forgeCan(b);
-  if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>h[k]));
-  r.push(houseNeed(b,`${nHeroes(can.length)} can ${what} · from ${heroUpCost(Math.min(...open))}g`)); }
+  if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>heroUpCost(h,k)));
+  r.push(houseNeed(b,`${nHeroes(can.length)} can ${what} · from ${Math.min(...open)}g`)); }
  for(const u of upgradesReady())r.push(houseNeed(u.id,`Upgrade to level ${G.upgrades[u.id]+1} · ${resStr(u.cost(G.upgrades[u.id]))}`,
   {up:1,cost:resStr(u.cost(G.upgrades[u.id]))}));
  return r; }

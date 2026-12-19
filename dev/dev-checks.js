@@ -202,6 +202,14 @@
       return (G.upgrades.smith === 5 && c0 - G.crests === 18 + 24 && G.upgrades.tavern === 3 && heroUpMax('weapon') === 7)
         || `smith ${G.upgrades.smith}, spent ${c0 - G.crests}, tavern ${G.upgrades.tavern}`;
     });
+    await step('economy: veteran arrivals cost gold per level; hero upgrades are cheaper for low-level heroes', async () => {
+      await toHub({}); G.gold = 1000; G.coach = [newHero('knight', 0), newHero('cantor', 1)]; G.roster = G.roster.slice(0, 4);
+      const n = () => G.roster.length; recruit(0); if (G.gold !== 1000 || n() !== 5) return 'a Level 1 recruit should be free';
+      G.gold = 50; recruit(0); if (n() !== 5) return 'recruited a Level 2 hero without the gold';
+      G.gold = 500; recruit(0); if (n() !== 6 || G.gold !== 500 - TUNE.shop.recruitPerLevel) return 'veteran price ' + G.gold;
+      const a = newHero('knight', 0), b = newHero('knight', 1); a.weapon = b.weapon = 1;
+      return (heroUpCost(a, 'weapon') < heroUpCost(b, 'weapon') && heroUpCost(b, 'weapon') < heroUpBase(1)) || 'gear prices ignore hero level';
+    });
     await step('economy: Supplies sells trinkets and heirlooms; Sanitarium removes the chosen quirk', async () => {
       await toHub({}); G.gold = 2000; G.trinkets = []; G.shopStock = ['t1', 't3']; buyShopTrinket('t1'); buyHeirloom('crests');
       if (!G.trinkets.includes('t1') || G.gold !== 2000 - TUNE.shop.trinketPrice - TUNE.shop.heirloomPrice) return 'shop: ' + G.gold;

@@ -79,16 +79,16 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
 /** One upgrade cell: level pips, the button (price), and what the next level gives. */
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
  return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelPips(lvl,max)}
-  ${maxed?'<span class="small">Max</span>':uiBtn({label:`${heroUpCost(lvl)}g`,act:HERO_UP[key].act,a1:h.id,disabled:!!why,
-   aria:`Upgrade ${esc(h.name)}'s ${HERO_UP[key].label.toLowerCase()}, ${heroUpCost(lvl)} gold`})+needText(why)}
+  ${maxed?'<span class="small">Max</span>':uiBtn({label:`${heroUpCost(h,key)}g`,act:HERO_UP[key].act,a1:h.id,disabled:!!why,
+   aria:`Upgrade ${esc(h.name)}'s ${HERO_UP[key].label.toLowerCase()}, ${heroUpCost(h,key)} gold`})+needText(why)}
   ${maxed?'':`<span class="small pg-prev">${heroUpPreview(h,key)}</span>`}</div>`; }
 /** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells. */
-function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>h[k]));
- const cheap=open.length?heroUpCost(Math.min(...open)):0;
+function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>heroUpCost(h,k)));
+ const cheap=open.length?Math.min(...open):0;
  const why=G.roster.length&&!open.length?'Everyone is at the limit. Upgrade the house to raise it.'
   :open.length&&G.gold<cheap?`The cheapest upgrade costs ${cheap}g; you have ${G.gold}g.`:'';
- const names=keys.map(k=>HERO_UP[k].label).join(' & '),step=heroUpCost(1)-heroUpCost(0);
- return pgChips([`${names} up to level ${max}`,`${heroUpCost(0)}g, then +${step}g a level`])
+ const names=keys.map(k=>HERO_UP[k].label).join(' & '),step=heroUpBase(1)-heroUpBase(0);
+ return pgChips([`${names} up to level ${max}`,`${heroUpBase(0)}g, then +${step}g a level`,'Cheaper for lower-level heroes'])
   +pgWhy(why)+pgList(G.roster.map(h=>`<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    'No heroes. The stagecoach brings more.'); }
 /* ---- Stagecoach: arrivals ---- */
@@ -96,9 +96,11 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
  const missing=Object.keys(CLASSES).filter(c=>!names.has(c)).map(c=>CLASSES[c].name);
  const card=(h,i)=>`<div class="pg-card">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p>
   <div>${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small">${CLASSES[h.cls].desc}</p>
-  ${uiBtn({label:`Recruit ${esc(h.name.split(' ')[0])}`,act:'recruit',a1:i,disabled:full,cls:'btn-block',
-   aria:`Recruit ${esc(h.name)}, ${CLASSES[h.cls].name}`})}</div>`;
- return pgChips([`Roster ${G.roster.length}/${rosterCap()}`,`${3+G.upgrades.coach} arrivals a week`,'Recruiting is free',
+  ${uiBtn({label:`Recruit ${esc(h.name.split(' ')[0])}${recruitCost(h)?` · ${recruitCost(h)}g`:''}`,act:'recruit',a1:i,
+   disabled:full||G.gold<recruitCost(h),cls:'btn-block',aria:`Recruit ${esc(h.name)}, ${CLASSES[h.cls].name}, ${recruitCost(h)} gold`})}
+  ${full?'':pgPoor(false,recruitCost(h))}</div>`;
+ return pgChips([`Roster ${G.roster.length}/${rosterCap()}`,`${3+G.upgrades.coach} arrivals a week`,
+   `Level 1 is free, +${TUNE.shop.recruitPerLevel}g per level above`,
    missing.length?`No ${missing.join(' or ')} yet`:'Every class on the roster'])
   +pgWhy(full?'The roster is full. Dismiss a hero (Roster) or upgrade the Stagecoach to make room.':'')
   +`<div class="pg-up"><div class="pg-up-txt"><b>Shuffle the arrivals</b>

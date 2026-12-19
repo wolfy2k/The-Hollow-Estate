@@ -77,6 +77,7 @@ Nové budovy se v této fázi nepřidávají. Všech 9 stávajících domů dost
 ### Přesná mechanická pravidla jednotlivých budov
 
 0. **Přelosování rekrutů stojí zlato:** `shuffleCoach()` (stránka Dostavníku) zahodí tohle týdenní příchozí a vylosuje nové; cena `100g × (počet shuffle tento týden + 1)`, s novým týdnem zpět na `100g` (`TUNE.shop.shuffleStep`). Propuštění hrdiny stojí `50g × (úroveň + 1)` (`TUNE.shop.dismissPerLevel`, `dismissCost`).
+0. **Nábor veteránů a výbava podle úrovně hrdiny:** příchozí Level 1 je zdarma (po wipe se vždy dá obnovit), vyšší úroveň stojí `100g × úroveň` (`TUNE.shop.recruitPerLevel`, `recruitCost`). Upgrad výbavy stojí `225 + 225 × již koupená úroveň`, krát podíl podle úrovně hrdiny `[0.6, 0.75, 0.9, 1]` (`TUNE.shop.gearLevelMult`, `heroUpCost`), zaokrouhleno na 5g.
 0. **Týden prochází jen výpravě s bojem nebo kořistí:** návrat bez jediného boje (vyhraného, prohraného či uprchlého, `EXP.fought`) a bez zlata, ◆, ♟ či trofeje je „Turned back“ (`tripWasIdle`): týden se neposune, Dostavník, obchod i lůžka se nepřelosují a utracená vývěsní cedule se vrací (`EXP.keptMap`).
 0. **Blacksmith a Guild Hall nemají poslední úroveň:** ceny `4, 8, 13` (Guild `4, 9, 13`) a dál `18, 24, 31, 39…` (`openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
 0. **Skill trénink** (`+6 %` na úroveň, `TUNE.combat.skillPct`) zvyšuje přímé poškození, léčení i poškození bleed a blight.

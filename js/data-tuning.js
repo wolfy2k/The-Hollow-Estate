@@ -40,7 +40,9 @@ const TUNE={
  supplyScale:{perCamp:.05,cap:1.5},
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
  // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
- shop:{shuffleStep:100,dismissPerLevel:50,trinketPrice:450,trinketSlots:2,heirloomPrice:170,storeMult:2,
+ shop:{shuffleStep:100,dismissPerLevel:50,recruitPerLevel:100,
+  gearLevelMult:[.6,.75,.9,1], // hero upgrade price × this, by the hero's level (a fresh recruit is cheap to equip)
+  trinketPrice:450,trinketSlots:2,heirloomPrice:170,storeMult:2,
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
