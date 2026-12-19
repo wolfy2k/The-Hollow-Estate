@@ -10,7 +10,8 @@
     "css": "node tools/css-where.mjs",
     "verify": "node tools/verify.mjs",
     "smoke": "node tools/smoke.mjs",
-    "shot": "node tools/shot.mjs"
+    "shot": "node tools/shot.mjs",
+    "bench": "node tools/bench.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

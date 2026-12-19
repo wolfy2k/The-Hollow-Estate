@@ -40,8 +40,8 @@ a=[t+(R(A,2)^R(A,13)^R(A,22))+(A&a[1]^A&a[2]^a[1]&a[2])|0,A,a[1],a[2],a[3]+t|0,e
 for(j=0;j<8;j++)H[j]=H[j]+a[j]|0}
 return H.map(function(v){return('0000000'+(v>>>0).toString(16)).slice(-8)}).join('')}
 var q=new URLSearchParams(location.search),k=q.get('k');
-try{if(!k)k=sessionStorage.getItem('he-k')}catch(e){}
 var ok=k&&HASHES.indexOf(sha(k))>=0;
+if(!ok){try{k=sessionStorage.getItem('he-k');ok=k&&HASHES.indexOf(sha(k))>=0}catch(e){}} // a wrong ?k= falls back to the stored key
 if(q.has('k')){q.delete('k');var s=q.toString();
 try{history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}}
 if(ok){try{sessionStorage.setItem('he-k',k)}catch(e){}return}

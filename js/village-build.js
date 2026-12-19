@@ -61,6 +61,9 @@ const vCentred=(c,sz=[2,2])=>[clamp(Math.round(c[0]-sz[0]/2),0,VGRID-sz[0]),clam
 function vPlaceGhost(c,skip){ const id=skip||UI.vPlace,sz=vSize(id),[gx,gy]=vCentred(c,sz);
  vGhost(gx,gy,vFits(villageHouses(),gx,gy,id),vBuildOf(id).img,sz); return [gx,gy]; }
 const inWorld=e=>!!(UI.vBuild&&UI.screen==='hub'&&e.target.closest&&e.target.closest('#vworld'));
+/** The element under the pointer's position. On touch e.target stays the element the finger went down on (implicit capture). */
+const vUnder=e=>document.elementFromPoint(e.clientX,e.clientY)||e.target;
+const inWorldAt=e=>!!(UI.vBuild&&UI.screen==='hub'&&vUnder(e).closest('#vworld'));
 document.addEventListener('pointerdown',e=>{ if(!inWorld(e))return; const h=e.target.closest('.vh'),c=vCell(e);
  if(h&&!UI.vPlace){ const id=h.dataset.house,p=villageHouses()[id];
   _vd={id,ox:c[0]-p[0],oy:c[1]-p[1],sx:e.clientX,sy:e.clientY,on:false,was:UI.vSel===id,gx:p[0],gy:p[1]};
@@ -89,11 +92,13 @@ function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2]
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
  } }
 document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;
- if(_vd){ const d=_vd; _vd=null; if(!inWorld(e)){ d.on=false; d.was=false; } vDrop(d); return; } // release outside the map cancels the move
+ if(_vd){ const d=_vd; _vd=null; // releasing outside the map cancels the move
+  if(!inWorldAt(e)){ d.on=false; d.was=false; } vDrop(d); return; }
  const t=_vTap; _vTap=null; if(!t||!inWorld(e))return;
  const moved=Math.hypot(e.clientX-t.x,e.clientY-t.y)>8;
  if(moved&&UI.vPlace){ _vSwallow=true; const c=vCell(e);
-  if(c&&!e.target.closest('.vgate,.vcamp,.vloc')&&c[0]>=0&&c[1]>=0&&c[0]<VGRID&&c[1]<VGRID)vTapGround(e,c,true);
+  if(c&&inWorldAt(e)&&!vUnder(e).closest('.vgate,.vcamp,.vloc')
+   &&c[0]>=0&&c[1]>=0&&c[0]<VGRID&&c[1]<VGRID)vTapGround(e,c,true);
   else vHideGhost(); return; } // drag & drop a new plan; dropping on gate/camp/forest cancels
  if(moved||e.target.closest('.vgate,.vcamp,.vloc'))return; const c=vCell(e); if(!c)return;
  if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ villageBuild(); return; } // a tap off the grid (forest) leaves Build mode

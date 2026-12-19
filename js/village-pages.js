@@ -129,7 +129,7 @@ function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPric
    <span class="small"><b>${have}</b>/${cap}</span></div>
   <span class="sr-price gold">${pr}g</span>
   <div class="sr-btns">${uiBtn({label:'+1',act:'buyProv',a1:k,a2:'1',disabled:!fill,aria:`Buy 1 × ${p.n}, ${pr} gold`})}
-   ${uiBtn({label:'Fill',act:'buyProv',a1:k,a2:'fill',disabled:fill<1,
+   ${uiBtn({label:'Fill',act:'buyProv',a1:k,a2:'fill',disabled:fill<2,
     title:fill>1?`Buy ${fill} for ${fill*pr}g`:'',aria:`Fill the ${p.n} shelf: ${fill} for ${fill*pr} gold`})}</div></div>`; }
 /** Storehouse block of the Supplies page: restock, freight, one row per provision and (once) why nothing can be bought. */
 function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G.path.best)||0,keys=Object.keys(PROVISIONS);
