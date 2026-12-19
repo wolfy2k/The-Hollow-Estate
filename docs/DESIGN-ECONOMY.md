@@ -76,6 +76,11 @@ Nové budovy se v této fázi nepřidávají. Všech 9 stávajících domů dost
 
 ### Přesná mechanická pravidla jednotlivých budov
 
+0. **Přelosování rekrutů stojí zlato:** `shuffleCoach()` (stránka Dostavníku) zahodí tohle týdenní příchozí a vylosuje nové; cena `100g × (počet shuffle tento týden + 1)`, s novým týdnem zpět na `100g` (`TUNE.shop.shuffleStep`). Propuštění hrdiny stojí `50g × (úroveň + 1)` (`TUNE.shop.dismissPerLevel`, `dismissCost`).
+0. **Týden prochází jen výpravě s bojem nebo kořistí:** návrat bez jediného boje (vyhraného, prohraného či uprchlého, `EXP.fought`) a bez zlata, ◆, ♟ či trofeje je „Turned back“ (`tripWasIdle`): týden se neposune, Dostavník, obchod i lůžka se nepřelosují a utracená vývěsní cedule se vrací (`EXP.keptMap`).
+0. **Blacksmith a Guild Hall nemají poslední úroveň:** ceny `4, 8, 13` (Guild `4, 9, 13`) a dál `18, 24, 31, 39…` (`openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
+0. **Skill trénink** (`+6 %` na úroveň, `TUNE.combat.skillPct`) zvyšuje přímé poškození, léčení i poškození bleed a blight.
+
 0. **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i příchozí z Dostavníku, kteří se ještě vejdou do kapacity (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
 
 1. **`Supplies` (`shop`) — Zásoby, Trinkety a směna dědictví:**
@@ -99,11 +104,11 @@ Nové budovy se v této fázi nepřidávají. Všech 9 stávajících domů dost
    - Obě ceny rostou s nejlepším kempem (`G.path.best`, +5 % základu za kemp) a klesají s upgradem budovy; nikdy nejdou pod `min`.
    - **Tavern — malá úleva za málo peněz, bez pauzy:**
      - Účinek: **`−25` stresu okamžitě**, **NEVYŘADÍ hrdinu** (`h.resting` zůstává `false`).
-     - Cena: `base 60`, `perCamp 3`, `discount 10`, `min 30` → na začátku **`60g` (`2.4g/bod`)**.
+     - Cena: `base 60`, `perLevel 20` (× úroveň hrdiny 0–3), `discount 10`, `min 30` → Lv 1 **`60g` (`2.4g/bod`)**, Lv 4 `120g`. Cena nezávisí na kempu: po wipe jsou noví rekruti zase levní.
      - Omezení: `2 + G.upgrades.tavern` slotů za týden **a max 1 návštěva za týden na hrdinu** (`h.tavernUsed`, reset po návratu z výpravy). Hrdina musí mít stres ≥ 15 (stávající pravidlo).
    - **Abbey — hluboká úleva, hrdina vynechá výpravu:**
      - Účinek: **`−100` stresu** (hrdinu ze zlomu vrátí na 0), **vyřadí hrdinu na příští výpravu** (`h.resting = true`).
-     - Cena: `base 220`, `perCamp 11`, `discount 30`, `min 110` → na začátku **`220g` (`2.2g/bod`)**. Celkově výrazně dražší než Taverna, za bod o něco levnější, protože hrdina vynechá výpravu.
+     - Cena: `base 220`, `perLevel 80` (× úroveň hrdiny 0–3), `discount 30`, `min 110` → Lv 1 **`220g` (`2.2g/bod`)**, Lv 4 `460g`. Cena nezávisí na kempu. Celkově výrazně dražší než Taverna, za bod o něco levnější, protože hrdina vynechá výpravu.
      - Omezení: `2 + G.upgrades.abbey` slotů za týden, stres ≥ 15.
    - **Kombinace:** Jeden hrdina smí v jednom týdnu nejdřív do Taverny a pak do Opatství (`280g` za `−125`). Opačně to nejde, protože odpočívající hrdina už další služby nevidí.
 
@@ -193,8 +198,8 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
    - `Hero`: přidat `tavernUsed?: boolean`.
    - `upgrades` a `reliefUsed` jsou `Record<string, number>` a `VBUILD` nemá typ — klíč `sanitarium` ani pole `cost` nevyžadují změnu typů.
 2. **`js/data-tuning.js`:**
-   - `TUNE.relief.tavern`: `{base: 60, perCamp: 3, discount: 10, min: 30, heal: 25}`.
-   - `TUNE.relief.abbey`: `{base: 220, perCamp: 11, discount: 30, min: 110, heal: 100}`.
+   - `TUNE.relief.tavern`: `{base: 60, perLevel: 20, discount: 10, min: 30, heal: 25}`.
+   - `TUNE.relief.abbey`: `{base: 220, perLevel: 80, discount: 30, min: 110, heal: 100}`.
    - `TUNE.relief.sanitarium`: `{affBase: 220, affPerLevel: 60, affDiscount: 25, affMin: 80, affStressCap: 60, quirkBase: 140, quirkPerLevel: 50, quirkDiscount: 20, quirkMin: 50}`.
    - `TUNE.supplyScale`: `{perCamp: 0.10, tierMult: [1, 1.25, 1.5]}` (nahrazeno skladištěm, viz 5.1–5.2).
    - `TUNE.shop`: `{trinketPrice: 450, trinketSlots: 2, heirloomPrice: 170}`.
