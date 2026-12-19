@@ -179,7 +179,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - Očekávání ze simulace: upgrady hotové ~týden 29 (místo 9–10), broker se používá, early game nehladoví.
 
 ### 5.6 Lokace: škálování Zámku, první dokončení, Nástěnka (2026-12-19)
-- Mise Zámku škálují jako Cesta v „efektivním táboře“ = `max(odemykací tábor 5, G.path.best) + offset` (short +1, gather +1, medium +3, long +5, captive +4, boss +4):
+- Mise Zámku škálují jako Cesta v „efektivním táboře“ = `max(odemykací tábor 5, G.path.best) + offset` (short +1, gather +1, medium +3, long +5, captive +2, boss +4):
   HP a poškození nepřátel i zlato z odměny a ze zásob po cestě rostou s nejdál dosaženým táborem (`TUNE.locations`, `missionScale`). Odměna je vztažená k odemykacímu táboru: při prvním vstupu platí psané částky (350 / 450 / 650 / 1000 / 2000) a rostou jen s postupem. Zlato z místností v lokaci je ×1,5 (`roomLoot`) a Cesta vydělává o ~20 % míň (`depthBonusGold` 22 → 18, `findGoldMult` 1,3 → 1,1): lokace jsou nebezpečnější i výdělečnější než Cesta. Boss bere polovinu škály (`bossShare` 0.5) v HP, poškození i zlatě, aby opakovaný rematch nepřebil běžné mise.
   Na obrazovce výpravy je vidět „Foes ×N“ a doporučená úroveň. Endless Path se nemění.
 - První dokončení každé zámecké mise dá jednou erby: short ◆2, gather ♟2, medium ◆2, long ♟2, captive ◆1 + ♟1 + nový hrdina, boss ◆3 + ♟3 + unikátní trinket (Dismissal Letter). Opakování platí zlato; střední mise navíc ◆1 a dlouhá ♟1 (`TUNE.quests.repeatClear`), ostatní a boss jen zlato.
