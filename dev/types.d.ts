@@ -19,18 +19,18 @@ interface Scene {
   // --- effects
   particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
-  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number}|null} | null;
+  errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
-  heroAnim: Record<string, any>; gait?: {d: number, D: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
+  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
-  busy: boolean; skip: boolean; noSkip?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
-  mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; lootSeen?: number; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
+  busy: boolean; skip: boolean; run?: boolean; noSkip?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
+  mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
   lastAction?: string; narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
-  walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number; corridorA: number; bgDip: number;
-  wallScroll: number; heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */ levelPulse?: boolean; /* camp track flashes a new camp level once */
+  walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number;
+  heartT: number; torchBand?: number | null; /* light band 0..3, see torchBand() */ levelPulse?: boolean; /* camp track flashes a new camp level once */
   // --- exterior 2.5D perspective
   extZ?: number; extCurve?: number; extTurn?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
@@ -43,6 +43,7 @@ interface Scene {
   _lightQ?: number[]; _darkCv?: HTMLCanvasElement;
   /** per side (0 heroes, 1 enemies) figure bounds this frame: [minX,maxX,top,bottom] ×2, NaN = none */
   _figB?: number[];
+  _intWarm?: number; /* frames idle in a manor room: paces intWarm */
   raf: number; lastT: number; frameMs?: number; _drawErrs?: number; _badSizeSince?: number;
 }
 
@@ -115,6 +116,8 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  /** picks the manor rooms' decoration for this run (cosmetic; absent on older saves) */
+  lookSeed?: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;

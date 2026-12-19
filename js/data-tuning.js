@@ -17,7 +17,8 @@ const TUNE={
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
-  fleeChance:.72, fleeStressOk:6, fleeStressFail:5, passStressHeal:3,
+  fleeChance:.65, fleeStressOk:10, fleeStressFail:5, passStressHeal:3,
+  fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
   critHeroStress:10, critPartyStress:2, critKillStressHeal:2,
   dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
   kitSize:4                // skills a hero takes into combat, chosen from the class's five in the roster
@@ -58,6 +59,7 @@ const TUNE={
   // cadence: steps per second at cruise (a wary, loaded walk; brisk street pace is ~2); walkRamp: ms to reach cruise
   // at the start of a walk and to settle at its end. walkSteps: length of a corridor leg in steps (~4.9 s).
   stepLen:.34, cadence:2.8, walkRamp:300, walkSteps:8,
+  runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
   // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
@@ -70,6 +72,7 @@ const TUNE={
     expedition-errand.js). Distances are px; speed px/s; ramps are the share of the walk spent speeding up / settling. */
  errand:{
   minDur:420, maxDur:3600, rampIn:.1, rampOut:.2, // he walks at the party's gait pace (gaitSpeed)
+  runHurry:.65, // a hurried errand (he crosses the stage, so he runs less fast than the party does: expedition.runHurry)
   gap:8, groundDy:2, topScale:.9,
   camDelta:{land:90,port:50}, partyStep:{port:14,minLand:24,maxLand:90,maxStill:110},
   recede:.85, recedeStep:24
@@ -140,7 +143,8 @@ const TUNE={
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
   fightLongChance:.35,     // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
   ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
-  fleeGoldDrop:.15, fleeTorch:10, // a successful flee on the road drops this share of carried gold and this much light
+  fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
+  // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
   retreatGoldKeep:.6, depthBonusGold:18, depthBonusHeirloomAt:5,
   walkSteps:9, legSplit:[.46,.58] // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
  }

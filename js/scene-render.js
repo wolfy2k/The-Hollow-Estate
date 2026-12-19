@@ -65,7 +65,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
  drawBG(ctx,reducedMotion()?0:t,dt);
  if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
- if(isExterior())drawExteriorForeground(ctx,reducedMotion()?0:t,dt);
+ if(isExterior())drawExteriorForeground(ctx,reducedMotion()?0:t,dt); else if(intOn())drawInteriorFront(ctx);
  sceneLantern(ctx,t,s); // before the effects: damage numbers and sparks are never dimmed by the dark
  drawEffects(ctx,t,dt);
  sceneOverlays(ctx,t,dt,realDt,s);
@@ -223,8 +223,9 @@ function sceneDarkness(ctx,s,lx,ly,torchF){
 /* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
 function sceneLantern(ctx,t,s){
  const lp=partyPos(0),ext=isExterior();
- const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):ext&&s.lanternAt?s.lanternAt.x:lp.x+(ext?(PORTRAIT?-16:28):(PORTRAIT?40:-40));
- const ly=(EXP.combat?FLOOR:lp.y)-L.sprite*(ext?.48:.55);
+ const la=!EXP.combat&&s.lanternAt; // the light is the lantern's own glass, wherever the bearer carries it
+ const lx=EXP.combat?(PORTRAIT?VW*.5:VW*.3):la?la.x:lp.x+(ext?(PORTRAIT?-16:28):(PORTRAIT?40:-40));
+ const ly=la?la.y:(EXP.combat?FLOOR:lp.y)-L.sprite*(ext?.48:.55);
  const torchF=clamp(EXP.torch/100,0,1);
  sceneDarkness(ctx,s,lx,ly,torchF);
  const breathe=reducedMotion()?1:1+Math.sin(t*.9)*.012+Math.sin(t*1.7+1.7)*.006;

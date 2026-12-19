@@ -84,9 +84,7 @@ async function partyStepToObject(s){
  // portrait the party barely translates (it already spans the width —
  // shifting it pushed the 4th hero and plate off-screen), the object
  // and doors come to meet them instead. Doors are in the room wall,
- // so their shift is exactly the painting's shift (-camDelta*far,
- // since the standing painting pans at camX*far): doors, object and
- // painting move as one background, never with the party.
+ // so doors, object and wall move as one background, never with the party.
  // exterior landscape: the world holds still and only the heroes walk up to the object (the signpost just recedes)
  const still=isExterior()&&!PORTRAIT;
  const T=TUNE.errand,camDelta=still?0:T.camDelta[PORTRAIT?'port':'land'],doorDelta=-camDelta*PARALLAX.far;
@@ -97,14 +95,13 @@ async function partyStepToObject(s){
  const kO=clamp(L.sprite/272,.52,1.18),stopGap=108*kO+L.sprite*.2+28;
  const offT=PORTRAIT?T.partyStep.port
   :clamp((objectX()+doorDelta-stopGap-VW*.445)*.35,T.partyStep.minLand,still?T.partyStep.maxStill:T.partyStep.maxLand);
- const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,ph0=s.walkPhase,wall0=s.wallScroll;
+ const off0=s.partyOff,door0=s.doorOff,cam0=s.camX,ph0=s.walkPhase;
  const last={v:Math.floor(ph0/Math.PI)};
  const dist=camDelta+Math.abs(offT-off0)*(PORTRAIT?.22:1);
  s.approachCam=camDelta; s.walking=1;
  await gaitTween(dist,e=>{
   s.partyOff=off0+(offT-off0)*e; s.partyOffT=s.partyOff;
   s.doorOff=door0+doorDelta*e;
-  s.wallScroll=wall0-(s.doorOff-door0); // keep wall bookkeeping in step
   s.camX=cam0+camDelta*e;
   s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);

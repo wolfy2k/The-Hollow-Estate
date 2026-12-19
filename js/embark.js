@@ -77,13 +77,13 @@ function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
 function destGridHTML(){ return `<div class="grid dest-grid">${destinations().map(d=>destCardHTML(d)).join('')}${destRumourHTML()}</div>`; }
 /** Embark step 2 for a location: its posted quests (a locked boss shows as such). */
 function questGridHTML(dest){
- return `<div class="grid mission-grid">${destMissions(dest).map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked||!!contractsWhy(mm),tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
+ return `<div class="grid mission-grid">${destMissions(dest).map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
   return `<div class="panel mission-card ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
   ${UI.mission===mm.id?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small">${mm.d}</p>
   <p style="margin-top:8px"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
   <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition · <span style="color:#7fd4c9">${missionFoeText(mm)}</span></p>
   ${questClearHTML(mm)}
-  ${contractsWhy(mm)?`<p class="red small">${contractsWhy(mm)}</p>`:locked?'<p class="red small">Locked — finish the posted manor quests.</p>':''}
+  ${locked?'<p class="red small">Locked — finish the posted manor quests.</p>':''}
   ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
@@ -155,7 +155,7 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
    const cnt=UI.prov[k]||0,cap=packCap(k),have=G.store[k]||0,extOnly=k==='flare'&&!extMode;
    const pct=p.max?Math.round(cnt/p.max*100):0;
    return `<div class="store-row pack-row${k==='flare'?' sr-flare':''}${extOnly||!have?' sr-na':''}">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.p}"/></svg>
+    ${provIcon(k)}
     <div class="sr-name"><b>${p.n}</b><span class="small">${p.d}</span></div>
     <div class="sr-stock" title="${extOnly?'The Ještěd Road only':`${have} in storehouse · carry limit ${p.max}`}">
      <span class="sr-bar"><i style="width:${pct}%"></i></span>
@@ -253,8 +253,8 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
    <span class="eb-sum"><span class="eb-long">Pack: <b class="gold">${packed} item${packed===1?'':'s'}</b> · Party: <b style="color:#fff">${cnt}/4</b> · <b style="color:#fff">${m.n}</b></span>
    <span class="eb-short">Pack <b class="gold">${packed}</b> · Party <b style="color:#fff">${cnt}/4</b></span></span>
    <span class="spacer"></span>
-   <div class="act"><button class="primary big" ${cnt!==4||contractsWhy(m)?'disabled':''} data-act="startExpedition">${goLbl}</button>
-   ${needText(contractsWhy(m)||(cnt!==4?`Choose ${4-cnt} more hero${4-cnt===1?'':'es'}`:''))}</div></div>
+   <div class="act"><button class="primary big" ${cnt!==4?'disabled':''} data-act="startExpedition">${goLbl}</button>
+   ${needText(cnt!==4?`Choose ${4-cnt} more hero${4-cnt===1?'':'es'}`:'')}</div></div>
   </div>
  </div>`); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);

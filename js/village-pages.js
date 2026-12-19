@@ -122,7 +122,7 @@ function pageGraveyard(){ const n=G.graveyard.length;
 /* ---- Supplies: the storehouse, curios and the heirloom broker ---- */
 /** One storehouse row: icon, name + use, fill bar with stock, unit price, +1 and Fill. */
 function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPrice(k),fill=provBuyable(k,Infinity);
- return `<div class="store-row${k==='flare'?' sr-flare':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.p}"/></svg>
+ return `<div class="store-row${k==='flare'?' sr-flare':''}">${provIcon(k)}
   <div class="sr-name"><b>${p.n}</b><span class="small">${p.d}</span></div>
   <div class="sr-stock" title="${have} of ${cap} on the shelf">
    <span class="sr-bar"><i style="width:${Math.round(have/cap*100)}%"></i></span>

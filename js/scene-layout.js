@@ -19,47 +19,9 @@ let L={efloor:0,top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankD
  doorFloor:560,objFloor:560,stageTop:52,stageBot:570,centerX:640};
 const RANK_SCALE=[1,.99,.98,.97];
  // ≤3% — a depth whisper, feet stay level
-/* Parallax planes, as fractions of ground travel (camX). Things in the
-   same physical plane share one speed, exactly: the far hall (fog,
-   light shafts) is slowest; the WALL plane — corridor wall painting
-   and its dressing (portraits, banners; the painting itself carries
-   pilasters, sconces, panelling, wainscot) — moves as one; floor
-   seams at the party's feet move at full travel so strides never
-   slide; near foreground wisps/debris are fastest.
-   Doors, plaques and room furniture are part of their room's wall,
-   never of the party and never of the corridor: on departure the
-   whole origin room — painting, props, doors, object — scrolls away
-   opposite the travel direction at wall-plane velocity while the
-   party leaves it behind, fading as the corridor takes over; the
-   corridor itself shows no doors at all (pure travel, nothing to do
-   there); on arrival the destination room scrolls in from ahead at
-   the same wall velocity, its doors approaching with its painting
-   and coming to rest at staging exactly as the party stops. Door
-   velocity therefore equals room-painting and corridor-wall velocity
-   at every frame of both beats — no door motion relative to its
-   painting, and none glued to the party. Standing in a room the
-   painting rests at the far-plane pan (camX*far) and doors rest at
-   doorOff; the transit anchors below start and end exactly on those
-   resting values, so neither beat pops. */
-const PARALLAX={far:.30,wall:.72,floor:1,fore:1.15};
-/* World-anchored room offset during corridor travel: departure doors
-   recede from their staging position, arrival doors approach it from
-   ahead; both move at -dir*wall per pixel travelled, monotonically,
-   and arrival lands on exactly 0. */
-function transitOff(s){ const tr=s.transit; if(!tr)return s.doorOff;
- const travelled=tr.travelled||0;
- return tr.p<.5?(tr.door0||0)-tr.dir*travelled*PARALLAX.wall
-               :tr.dir*(tr.dist-travelled)*PARALLAX.wall; }
-/* Room-painting pan, anchored so the painting shares the doors' wall
-   velocity through both transition beats and rests at camX*far when
-   standing (drawCover places the painting at base-pan, so its screen
-   velocity is -d(pan) = the doors' velocity, exactly). */
-function roomPan(s){ const tr=s.transit;
- if(!tr)return s.camX*PARALLAX.far;
- const travelled=tr.travelled||0;
- return tr.p<.5?tr.cam0*PARALLAX.far+tr.dir*travelled*PARALLAX.wall
-               :(tr.cam0+tr.dir*tr.dist)*PARALLAX.far
-                -tr.dir*(tr.dist-travelled)*PARALLAX.wall; }
+/* How far a room's object slides (per px of camera) when the party steps up to it. In the manor every other layer follows from
+   that slide through the perspective model (intPan, scene-interior.js). */
+const PARALLAX={far:.30};
 let _layoutKey='',_layoutWH='';
 function setLayout(w,h){
  // transient zero/huge sizes during a fullscreen or rotate transition
@@ -176,15 +138,15 @@ function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(1.5-i)*L.spacing, // rank 1
 function enemyPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,
    y:L.efloor||EFLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX+L.gap/2+i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
-function partyPos(i){ const s=scene();
+function partyPos(i){ const s=scene(),rx=s.transit&&s.transit.partyX||0; // rx: the walk across a manor room
  if(PORTRAIT){const p=heroPos(i);
-  return{x:p.x+s.partyOff*.22,y:FLOOR,scale:p.scale};}
- return{x:VW*.445-i*L.spacing*.94+s.partyOff,
+  return{x:p.x+s.partyOff*.22+rx,y:FLOOR,scale:p.scale};}
+ return{x:VW*.445-i*L.spacing*.94+s.partyOff+rx,
   y:FLOOR,scale:RANK_SCALE[i]}; }
 function objectX(){ const s=scene();
  if(isExterior()){ const roadObj=!!s.extRoadObj;
   return (PORTRAIT?VW*(roadObj?.50:.78):VW*(roadObj?.74:.87))+s.doorOff; }
- return (PORTRAIT?VW*.5:VW*.765)+s.doorOff; }
+ return roomObjX(EXP?EXP.map.rooms[EXP.room].type:'curio')+s.doorOff; }
 /* Enemy ranks spread by each figure's drawn width: adjacent figures overlap
    at most ~15% of the narrower one. Landscape: the front enemy stays at the
    centre gap and the row grows outward; if it would leave the screen it

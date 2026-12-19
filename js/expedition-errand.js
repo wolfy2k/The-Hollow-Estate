@@ -25,12 +25,12 @@ async function errandMove(dir){ const s=scene(),e=s.errand; if(!e)return;
  const cam0=s.camX,pan=Math.abs(s.approachCam||0);
  await tween(dur,(_e,p)=>{ if(s.errand!==e)return;
   e.u=u0+(target-u0)*errandProfile(p);
-  e.gait={d:Math.abs(e.u-u0)*len+Math.min(pan,Math.abs(s.camX-cam0)),D:Math.abs(target-u0)*len+pan}; // walk frames
+  e.gait={d:Math.abs(e.u-u0)*len+Math.min(pan,Math.abs(s.camX-cam0)),D:Math.abs(target-u0)*len+pan,run:s.run}; // walk frames
   // the party's gait clock while it walks, else his own
   if(s.walking===0){ s.walkPhase+=gaitPhase(Math.abs(e.u-pu)*len); stepTick(s,last); }
-  pu=e.u; });
+  pu=e.u; },T.runHurry);
  if(s.errand!==e)return;
- e.u=target; e.dir=0; e.gait=null; if(dir<0)s.errand=null; }
+ e.u=target; e.dir=0; e.gait=null; if(dir<0)s.errand=null; endRun(s); }
 /** Pick a random hero and start him walking to the object NOW (call it together with the party's step, so he never halts
  *  and restarts). Resolves when he stands beside the object. */
 function errandOut(){ const hs=partyHeroes(); if(!hs.length)return Promise.resolve();

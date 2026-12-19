@@ -31,9 +31,8 @@ A location with `hero` (a `CLASSES` key) and `heroQuest` (a mission id with `obj
 Without those fields the boss room is the Steward (`objective:'boss'`). The manor's captors are the Blanik Knight, a Headless Revenant and a Widow.
 
 ## Notice Board
-Location missions can only be started while the Notice Board stands (`contractsWhy`, `boardWhy`). Otherwise the cards are greyed with
-"Raise the Notice Board (150g) to take contracts", Enter is disabled, `startExpedition` refuses, and the village "What you can do" list shows a Board tile.
-The Endless Path never needs the Board.
+Optional: it gives advice, manor notices and the village needs list. Location missions never require it (the gate was removed).
+The Endless Path never needs it either.
 
 ## Adding a location as data
 1. Missions in `MISSIONS` (ids unique across locations) with `tier`, `rooms`, `objective`, `reward`.

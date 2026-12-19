@@ -12,6 +12,8 @@ function hudButtonsHTML(){ return `
      label:'<span class="lb-ghost"></span><span class="lb-fill"></span>'
       +'<span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>'
       +'<span class="lb-lbl"><span class="tl-i" aria-hidden="true">🔥</span><span class="tl-w" id="hud-torch-label"></span></span>'})}
+    ${uiBtn({size:'bar',id:'btn-bag',icon:'bag',act:'toggleLoot',title:'What you carry (I)',aria:'What you carry (I)',pressed:false,
+     attrs:'aria-haspopup="dialog"',label:'Bag'})}
     ${uiBtn({size:'bar',id:'btn-map',icon:'map',act:'toggleMap',title:'Map (M)',aria:'Map (M)',pressed:false,label:'Map'})}
     ${uiBtn({size:'bar',id:'btn-mute',cls:'hud-utility',act:'toggleMuteScene',title:'Sound on/off',pressed:muted,
      aria:muted?'Sound is off. Turn sound on':'Sound is on. Mute sound',label:muted?'♪̸':'♪'})}
@@ -27,7 +29,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
    <div class="hud-track"><div class="obj-sub" id="hud-obj"></div>
     <div class="obj-prog" id="hud-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="hud-prog-fill"></i></div></div>
    <div class="turn-chips" id="turn-chips"></div>
-   <div id="loot-tray"></div>
+   <div id="loot-tray" role="group" aria-label="Wealth carried"></div>
    <div class="hud-btns">
     ${hudButtonsHTML()}</div>
    ${uiBtn({size:'bar',id:'btn-menu',cls:'hud-menu',icon:'menu',act:'showExpeditionMenu',aria:'Menu',
@@ -102,22 +104,16 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
  obj.innerHTML=`<span class="os-long">${esc(objectiveText())}</span><span class="os-short">${esc(objectiveShort())}</span>`;
  obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':''); fill.style.width=pct+'%';
  prog.setAttribute('aria-label','Objective progress'); prog.setAttribute('aria-valuenow',String(Math.round(pct))); }
-/** Carried spoils: gold always (it is what a flight or retreat costs), the rarer finds only once there are some. */
-/** Spoils button: gold and the count of everything else. The button persists between updates, so the numbers can count up. */
+/** Wealth carried, as plain text with the village's symbols: gold always, crests and busts once there are some. Not a button: the
+ *  Bag beside it opens the full list. The chips persist between updates, so the numbers can count up. */
 function hudLoot(){ const s=scene(),tray=$('#loot-tray'); if(!tray)return;
- let btn=tray.querySelector('.loot-btn');
- if(!btn){ tray.innerHTML=`<button class="loot-btn" data-act="toggleLoot" aria-haspopup="dialog"
-  title="Spoils: gold, crests, busts, relics and named finds (I)">
-  <span class="loot-chip gold"><i class="lc-i" aria-hidden="true">●</i><span class="lv-g"></span></span><span class="lb-sep"
-   aria-hidden="true"></span>
-  <span class="loot-n"><i aria-hidden="true">✦</i> <span class="lv-n"></span></span></button>`;
-  btn=/** @type {HTMLElement} */(tray.querySelector('.loot-btn')); }
- const n=lootCount();
- btn.setAttribute('aria-pressed',String(!!s.lootOpen));
- btn.setAttribute('aria-label',`Spoils (I): ${EXP.gold} gold, ${n} items`);
- countTo(/** @type {HTMLElement} */(btn.querySelector('.lv-g')),EXP.gold,fmtGold);
- countTo(/** @type {HTMLElement} */(btn.querySelector('.lv-n')),n,String);
- if(s.lootOpen)s.lootSeen=n;
+ if(!tray.firstChild){ const chip=(k,ic,name)=>`<span class="loot-chip ${k}" title="${name}"><i class="lc-i" aria-hidden="true">${ic}</i>`
+   +`<span class="lc-n"></span><span class="sr-only"> ${name}</span></span>`;
+  tray.innerHTML=chip('gold','●','gold')+`<span class="lc-heir">${chip('crest','◆','crests')}${chip('bust','♟','busts')}</span>`; }
+ const set=(k,n,fmt)=>{ const c=/** @type {HTMLElement} */(tray.querySelector('.'+k));
+  c.hidden=k!=='gold'&&!n; countTo(/** @type {HTMLElement} */(c.querySelector('.lc-n')),n,fmt); };
+ set('gold',EXP.gold,fmtGold); set('crest',EXP.crests||0,String); set('bust',EXP.busts||0,String);
+ const bag=$('#btn-bag'); if(bag)bag.setAttribute('aria-pressed',String(!!s.lootOpen));
  s.lootPop=false; }
 /** @type {Map<Element,number>} */ const COUNTERS=new Map();
 /** Show a number rolling up (or down) to its new value, one step at a time: 1 → 2 → 3 → 4 → 5. Slow enough to read, never long;
@@ -133,23 +129,22 @@ function countTo(el,to,fmt){ if(!el)return;
   if(k>=1){ set(to); COUNTERS.delete(el); return; }
   set(Math.round(from+(to-from)*k)); COUNTERS.set(el,requestAnimationFrame(tick)); };
  COUNTERS.set(el,requestAnimationFrame(tick)); }
-/** Everything carried except gold: crests, busts, relics and named finds. */
-function lootCount(){ return (EXP.crests||0)+(EXP.busts||0)+(EXP.relics||0)+EXP.loot.length; }
 /** Gold in the bar stays short: 12.3k from 10000. */
 function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); }
-function toggleLoot(){ const s=scene(); s.lootOpen=!s.lootOpen; if(s.lootOpen){ s.mapOpen=false; s.lightOpen=false; s.lootSeen=lootCount(); }
+function toggleLoot(){ const s=scene(); s.lootOpen=!s.lootOpen; if(s.lootOpen){ s.mapOpen=false; s.lightOpen=false; }
  SFX.click(); updateHUD(); }
 /** Spoils panel: the map dialog's frame (title, intro, picture, footer with the cost of leaving and Close). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
- const risk=ext?`Retreat drops <b>${EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)}g</b> · Flee <b>${Math.round(EXP.gold*T.fleeGoldDrop)}g</b> · a wipe loses all`
+ const risk=ext?`Retreat drops <b>${EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)}g</b> · Flee <b>${fleeGoldLoss(EXP.gold)}g</b> · a wipe loses all`
   :'Retreat keeps what you carry · a wipe loses all';
  const finds=EXP.loot.length?`<div class="lt-head">Named finds</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(l)}</div>`).join('')
   :'<p class="small lt-empty">No named finds yet. Curios, strongboxes and the road pay them out.</p>';
- mm.innerHTML=`<h3>Spoils carried</h3>
-  <p class="small map-intro">What you would take home. A flight or a retreat leaves part of the gold in the snow.</p>
+ mm.innerHTML=`<h3>What you carry</h3>
+  <p class="small map-intro">Your spoils and what is left of your supplies.</p>
   <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>gold</small></div>
   <div class="lt-meds">${med('◆',EXP.crests||0,'Crests')}${med('♟',EXP.busts||0,'Busts')}${med('✦',EXP.relics||0,'Relics')}</div>
+  ${packListHTML()}
   ${finds}
   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small lt-risk">${risk}</span><button class="ghost"
    data-act="toggleLoot">Close (I)</button></div>`; }
@@ -161,7 +156,7 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
  const rb=$('#btn-retreat'),atCamp=extAtCamp();
  if(rb){ rb.disabled=!!C||atCamp;
-  rb.title=C?'Not during a fight — use Flee':atCamp?'Not at a camp — ride the carriage home (safe, full spoils)':''; }
+  rb.title=C?(isBossFight()?'Not during a fight — there is no fleeing from a boss':'Not during a fight — use Flee'):atCamp?'Not at a camp — ride the carriage home (safe, full spoils)':''; }
  // the lantern itself shows how much light is left; the top bar says what that light does right now
  hudLight(C);
  // turn chips
