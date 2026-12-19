@@ -1,4 +1,4 @@
-# js/data-missions.js · 147 lines
+# js/data-missions.js · 148 lines
 Mission objectives and room curio outcome tables.
-Consts: MISSIONS:7 LOCATIONS:23 QUEST_SCHEDULE:33 CURIOS:35 EXT_CURIOS:63 EXT_SIGN_HINTS:138 EXT_STASH_HINTS:145
-Functions: findCurio:146
+Consts: MISSIONS:7 LOCATIONS:23 QUEST_SCHEDULE:34 CURIOS:36 EXT_CURIOS:64 EXT_SIGN_HINTS:139 EXT_STASH_HINTS:146
+Functions: findCurio:147

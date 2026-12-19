@@ -1,3 +1,3 @@
-# js/locations.js · 112 lines
+# js/locations.js · 122 lines
 Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
-Functions: defaultLocations:9 locationById:14 locationDiscovered:15 locationCamp:17 missionLocation:19 missionAvailable:21 availableMissions:22 ensureMission:24 nextUndiscovered:29 offerLocationAtCamp:31 locationBoardOf:36 discoverLocation:42 defaultQuests:54 questCleared:61 firstClearOf:63 firstClearText:67 claimFirstClear:70 questRevealed:77 unseenQuests:79 markQuestsSeen:80 revealInitialQuests:82 maybeOpenBoss:89 questExpeditionDone:97 missionFoeText:108 questClearHTML:110
+Functions: defaultLocations:9 locationById:14 locationDiscovered:15 locationCamp:17 missionLocation:19 missionAvailable:21 availableMissions:22 ensureMission:24 nextUndiscovered:29 offerLocationAtCamp:31 locationBoardOf:36 discoverLocation:42 defaultQuests:54 questCleared:61 firstClearOf:63 firstClearText:67 claimFirstClear:70 questRevealed:77 unseenQuests:79 markQuestsSeen:80 revealInitialQuests:82 maybeOpenBoss:89 questExpeditionDone:97 missionFoeText:108 missionRec:111 levelWarnText:113 catchUpXp:117 questClearHTML:119

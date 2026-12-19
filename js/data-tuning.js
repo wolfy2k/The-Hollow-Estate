@@ -78,6 +78,7 @@ const TUNE={
   perReveal:2,             // finished expeditions (any kind) per newly posted quest
   bossManorDone:3,         // completed manor missions needed (besides all quests posted) to open the Steward
   // heirlooms for the FIRST clear of each location mission (repeats pay gold only); a location may override with `firstClear`
+  catchUpXp:1,             // XP a hero BELOW a mission's recommended level gains on a completed location mission (first clear or repeat)
   firstClear:{short:{crests:1},gather:{busts:1},medium:{crests:1},long:{busts:1},boss:{crests:2,busts:2}}
  },
  // location missions scale like the road at an EFFECTIVE CAMP = max(unlock camp, round(best camp x share)) + offset[mission id]

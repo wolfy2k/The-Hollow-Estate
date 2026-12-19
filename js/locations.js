@@ -105,7 +105,17 @@ function questExpeditionDone(manor,foundHere=false){
  return out;
 }
 /** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
-function missionFoeText(m){ const s=missionScale(m); return s?extDangerAt(s.camp):''; }
+function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
+ return s?extDangerAt(s.camp)+(r?' · advised Lv '+r.join('–'):''):''; }
+/** Recommended hero level [lo,hi] (as shown to the player) of a location mission, or null. */
+function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; return r||null; }
+/** Embark warning when the party's average shown level is below the mission's recommended minimum ('' = fine). */
+function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return '';
+ const avg=hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length;
+ return avg<r[0]?`⚠ Party level ${avg.toFixed(1)} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`:''; }
+/** XP a hero (who started at `level0`, 0-based) gains on completing a location mission below its advised level. */
+function catchUpXp(m,level0){ const r=missionRec(m); return r&&level0+1<r[0]?TUNE.quests.catchUpXp:0; }
 /** The card line about the first clear: what it pays, or that it is done (repeats pay gold only). */
 function questClearHTML(m){ const f=firstClearOf(m),l=missionLocation(m);
- return f?`<p class="small gold">First clear: ${firstClearText(f)}</p>`:l?'<p class="small tealc">✓ Cleared — repeats pay gold</p>':''; }
+ return f?`<p class="small gold">First clear: ${firstClearText(f)}</p>`
+  :l?'<p class="small tealc">✓ Cleared — repeats pay gold</p>':''; }
