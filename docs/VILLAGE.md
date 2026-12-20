@@ -77,6 +77,23 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
 - Not done yet: seasons / melting snow by week (planned as a later layer).
 
+## Stages and house levels
+Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
+`TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
+`villageGrowthCheck()` (`js/village-growth.js`) toasts a new stage once (`G.stageSeen`; old saves take their stage silently).
+- `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail), lane surface (mud / cobble / paved).
+  The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
+  Stage 1 is the look the village had before stages. Dev: `?fixture=village&stage=0|1|2` forces a stage (all houses stay standing).
+- House pictures per level: `VLEVEL_ART` (`js/village-state.js`) lists delivered levels, e.g. `{tavern:[1,2]}`, files `assets/v-<id>-<n>.webp`.
+  `vPicKey(id)` / `vHouseImg(id)` give the highest delivered level at or below the house's upgrade level (else level 0). Frame rule: a level picture keeps
+  the level-0 canvas size, footprint, door and chimney, so `VDOOR_X`, `VSMOKE` and the forge/horse/waiting spots stay per house (`<id>-<n>` keys may override
+  door/smoke). Each needs a `VWIN` entry keyed `'<id>-<n>'`: run `python tools/winfind.py assets/v-<id>-<n>.webp` and paste its line (`npm run check` enforces it).
+  All 18 are delivered. Guild Hall, Abbey and Sanitarium: today's old art is **level 2** (`v-<id>-2.webp`); their level 0, 1 and 3 are new. Pictures are cut with
+  `python tools/cutout.py --canvas in.png out.webp W H` (keeps the canvas margin, so a small building stays small). `VSMOKE`/`VDOOR_X` take `'<id>-<n>'` overrides (0 = no smoke).
+  **Construction** (`js/village-construct.js`, CSS "Construction" in `css/village.css`, 5.4 s): raising a house or upgrading it to a level with a new picture closes the
+  page, scrolls to the house and plays scaffolding, dust, sparks and a hammer (`SFX.hammer`) while the new picture rises out of the old one (or out of bare ground)
+  and the scaffold drops away. `UI.vGrow={id,from,start,until}` is the state; `--vce` (elapsed ms) lets a re-render carry on. Not played with Reduced motion.
+
 ## Files
 
 | File | Role |
@@ -87,6 +104,9 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
+| `js/village-growth.js` | village stage names, `vTorch`, `villageGrowthCheck()` stage toast, per-picture lookups |
+| `js/village-scaffold.js` | scaffolding and builder drawn over a house under construction |
+| `js/village-construct.js` | the 5.4 s construction sequence when a house is raised or upgraded to a new picture |
 | `js/village-sound.js` | house sounds in view, the new-week bell |
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |

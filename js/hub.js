@@ -36,7 +36,7 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); }); return; }
- G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
+ G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
     +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free), then tap any building to use it. '

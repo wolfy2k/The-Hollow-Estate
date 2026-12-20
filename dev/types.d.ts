@@ -164,6 +164,8 @@ interface Game {
   store: Record<string, number>;
   /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
   coachWeek?: number;
+  /** Highest village stage already announced (0 Hamlet, 1 Village, 2 Town); absent on old saves (taken silently). */
+  stageSeen?: number;
   /** Paid arrival shuffles bought this week (the price rises with each). */
   coachRolls?: number;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
@@ -186,5 +188,7 @@ interface UIState {
   rosOpen?: boolean; heroAsk?: string | null;
   /** Map village: ids of the party just back from the road (walk home once through the gate, then cleared). */
   vReturn?: string[] | null;
+  /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
+  vGrow?: { id: string; from: string; start: number; until: number } | null;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
 }

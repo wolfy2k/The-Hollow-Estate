@@ -16,14 +16,15 @@
     refreshCoach(); save();
   }
   async function toHub(p) {
-    localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
+    villageConstructStop(); localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
     if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
     if (p.mine) { mineState(parseInt(p.mine, 10) - 1 || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
-  /** ?fixture=village[&best=N&manor=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&stage=0|1|2&best=N&manor=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
+    villageConstructStop();
     window.__fixtureReady = false;
     localStorage.clear();
     const st = settings();
@@ -38,6 +39,7 @@
       const lv = clamp(parseInt(p.up, 10) || 0, 0, 3);
       for (const k of Object.keys(G.upgrades)) G.upgrades[k] = lv;
     }
+    _vStageForce = p.stage != null ? clamp(parseInt(p.stage, 10) || 0, 0, 2) : null;
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];

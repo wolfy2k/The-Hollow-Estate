@@ -163,6 +163,10 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .vembark .embark-bar{position:sticky;bottom:-16px;z-index:1;margin:18px -16px -16px;padding:12px 16px;
  border-width:1px 0 0;border-radius:0 0 8px 8px;box-shadow:0 -10px 28px rgba(0,0,0,.75)}
 .vembark .embark-bar .act{align-items:flex-end}
+/* embark quests: the blurb is two lines on every card, whole on the chosen one */
+.vembark .mission-card .mc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vembark .mission-card.picked .mc-desc{display:block;overflow:visible}
+.vembark .mission-card{padding:12px 14px}
 .vembark .emb-sec{color:var(--gold2);margin:18px 0 8px}
 .vembark .start-picker+.pg-chips{margin:8px 0 0}
 .vembark .emb-party{padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;
@@ -310,8 +314,18 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .pg-cell .pg-prev{grid-column:1/-1;color:#b9ad94}
 .pg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .pg-card{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.22)}
+.pg-card{gap:8px;padding:12px;transition:border-color .15s,background .15s}
+.pg-card:hover{border-color:var(--line-strong);background:rgba(40,30,14,.28)}
+.pg-card-head{display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(201,164,92,.16)}
+.pg-card .portrait.pg-pt{width:56px;height:72px}
+.pg-card .pg-who{gap:12px}
 .pg-card .role-line{margin:0}
+.pg-card-tags{display:flex;flex-wrap:wrap;gap:4px}
+.pg-card-tags:empty{display:none}
+.pg-card .pg-desc{color:#cdbd93;font-style:italic;line-height:1.4}
 .pg-card .btn-block{margin-top:auto}
+.pg-tool{margin:0 0 10px;padding:8px 12px;border-color:var(--line);background:rgba(0,0,0,.22)}
+.pg-tool .pg-up-txt b{font-size:var(--fs-meta)}
 .pg-up{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding:10px 12px;border:1px solid var(--line-strong);
  border-radius:6px;background:linear-gradient(180deg,rgba(40,30,14,.35),rgba(0,0,0,.25))}
 .pg-up-txt{display:flex;flex-direction:column;flex:1;min-width:200px}
@@ -400,6 +414,51 @@ body.reduce-motion .vwins i{animation:none;opacity:.85}
 body.reduce-motion .vmist{animation:none;opacity:.8}
 body.reduce-motion .vhaze,body.reduce-motion .vwk{animation:none}
 body.reduce-motion .vwk,body.reduce-motion .vsmoke{display:none}
+/* a Hamlet torch burns warmer and rougher than a lamp */
+.vlamp-glow.torch{filter:saturate(1.2) brightness(1.12)}
+/* Construction: an upgrade or a new building. 5.4 s: scaffold up (0-1 s), the new picture rises out of the old one with a soft dusty edge (1-4.3 s),
+   scaffold and builders away (4.3-5.1 s), a burst and a warm glow (4.2 s). `--vce` = ms already elapsed, so a re-render carries on instead of restarting. */
+@property --vcp{syntax:'<percentage>';inherits:false;initial-value:0%}
+.vh.vc .vc-old,.vh.vc .vc-new{position:absolute}
+.vh.vc .vc-new{--vcp:-16%;-webkit-mask-image:linear-gradient(to top,#000 var(--vcp),transparent calc(var(--vcp) + 16%));
+ mask-image:linear-gradient(to top,#000 var(--vcp),transparent calc(var(--vcp) + 16%));
+ animation:vcRise 3.3s linear both,vcGlow 1.2s ease-out both;animation-delay:calc(1s - var(--vce)),calc(4.2s - var(--vce))}
+.vh.vc .vc-old{animation:vcOld .5s ease-in both;animation-delay:calc(4.2s - var(--vce))}
+.vh.vc .vwins{opacity:0;animation:vcShow .6s ease-out both;animation-delay:calc(4.4s - var(--vce))}
+.vc-fx,.vc-box{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none}
+.vc-fx{animation:vcAway .8s ease-in both;animation-delay:calc(4.3s - var(--vce))}
+.vscaf{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;
+ filter:drop-shadow(0 2px 0 rgba(6,10,18,.65));animation:vcScaf 1s ease-out both;animation-delay:calc(0s - var(--vce))}
+.vscaf .pole{stroke:#5a3d22;stroke-width:3.6}.vscaf .pl{stroke:#a47a48;stroke-width:3}.vscaf .br{stroke:#7a552e;stroke-width:1.8}
+.vscaf .bk{stroke:#3d2a18;stroke-width:2.2;opacity:.75}
+.vscaf .lad{stroke:#8a6238;stroke-width:2}.vscaf .rung{stroke:#8a6238;stroke-width:1.5}
+.vscaf .tarp{fill:rgba(116,132,150,.72);stroke:#3c4858;stroke-width:1}
+.vscaf .mat{stroke:#9a6e3c;stroke-width:3.4}.vscaf .rock{fill:#778394;stroke:#2a3342;stroke-width:1.4}
+.vc-man{position:absolute;bottom:17%;width:calc(var(--cs)*.4);aspect-ratio:38/56}
+.vc-man svg{display:block;width:100%;height:100%;overflow:visible}
+.vc-man.m0{left:22%}.vc-man.m1{right:22%;transform:scaleX(-1)}
+.vc-arm{transform-origin:16.4px 19.8px;animation:vcHit .56s cubic-bezier(.5,0,.8,.4) infinite;animation-delay:calc(0s - var(--vce))}
+.vc-spark{position:absolute;width:calc(var(--cs)*.16);height:calc(var(--cs)*.16);transform:translate(-50%,-50%);border-radius:50%;opacity:0;
+ background:radial-gradient(circle,#fff6d0,rgba(255,196,96,.7) 35%,transparent 70%);mix-blend-mode:screen;animation:vcSpark 1.12s steps(1,end) infinite}
+.vc-dust{position:absolute;bottom:0;width:calc(var(--cs)*.5);height:calc(var(--cs)*.34);transform:translateX(-50%);border-radius:50%;opacity:0;
+ background:radial-gradient(circle,rgba(214,226,240,.75),rgba(176,192,212,.35) 55%,transparent 72%);animation:vcDust 1.5s ease-out infinite}
+.vc-edge{position:absolute;left:4%;right:4%;height:16%;transform:translateY(-50%);border-radius:50%;mix-blend-mode:screen;opacity:.8;
+ background:radial-gradient(ellipse at 50% 50%,rgba(255,224,160,.55),rgba(255,190,110,.2) 45%,transparent 70%);
+ animation:vcEdge 3.3s linear both;animation-delay:calc(1s - var(--vce))}
+.vc-burst{position:absolute;left:50%;bottom:6%;width:80%;aspect-ratio:2.4;transform:translateX(-50%);border-radius:50%;opacity:0;
+ background:radial-gradient(ellipse,rgba(255,236,190,.65),rgba(214,226,240,.3) 45%,transparent 70%);
+ animation:vcBurst 1s ease-out both;animation-delay:calc(4.2s - var(--vce))}
+@keyframes vcRise{from{--vcp:-16%}to{--vcp:100%}}
+@keyframes vcEdge{from{top:100%}to{top:-6%}}
+@keyframes vcHit{0%{transform:rotate(-48deg)}62%{transform:rotate(26deg)}72%{transform:rotate(30deg)}100%{transform:rotate(-48deg)}}
+@keyframes vcBurst{0%{opacity:.9;transform:translateX(-50%) scale(.4)}100%{opacity:0;transform:translateX(-50%) scale(1.5)}}
+@keyframes vcOld{from{opacity:1}to{opacity:0}}
+@keyframes vcShow{from{opacity:0}to{opacity:1}}
+@keyframes vcGlow{0%{filter:brightness(1)}35%{filter:brightness(1.5) saturate(1.2) drop-shadow(0 0 18px rgba(255,190,100,.8))}100%{filter:brightness(1)}}
+@keyframes vcScaf{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes vcAway{from{opacity:1;transform:translateX(-50%)}to{opacity:0;transform:translateX(-50%) translateY(10%)}}
+@keyframes vcSpark{0%,100%{opacity:0}8%{opacity:1}30%{opacity:0}62%{opacity:.85}78%{opacity:0}}
+@keyframes vcDust{0%{opacity:.8;transform:translateX(-50%) scale(.3)}100%{opacity:0;transform:translateX(-50%) translateY(-30%) scale(1.5)}}
 body.reduce-motion .vlamp-glow,body.reduce-motion .vwk-glow{animation:none;opacity:.85}
 body.reduce-motion .vcamp-glow,body.reduce-motion .vforge{animation:none;opacity:.75}
 /* your heroes among the villagers: tappable (hero page); the waiting ones stand by their house and gently breathe/sway */

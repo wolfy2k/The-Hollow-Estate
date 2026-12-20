@@ -17,11 +17,13 @@ function openLocationGate(id){ const s=scene(),l=locationById(id);
  SFX.click(); modal(gateHTML(l)); }
 function gateHTML(l){ const qs=gateQuests(l),k=campStakes(),four=partyHeroes().length===4;
  const m=qs.find(x=>x.id===UI.gateMission)||qs[0],fit=four?partyFit(m,EXP.party):null,spoils=k.total>0||!!k.other;
- return `<h2>${l.n}</h2><p class="small">${l.d}</p>
- <div class="grid mission-grid gate-grid">${qs.map(q=>missionCardHTML(q,q.id===m.id,'pickGate')).join('')}</div>
- <p class="cc-alt">${spoils?`The carriage takes your road spoils home first: <b class="gold">+${gFmt(k.total)}</b>`
-  +`${k.other?' · '+k.other:''}. `:''}The party goes in as it stands, with the pack it carries${fit?` · Fit: <b>${fit.label}</b>`:''}.</p>
- ${four?'':'<p class="cc-alt warn">Only a party of four can go in. Ride home for fresh heroes.</p>'}
+ const fi=fit?['Comfortable','Fair','Hard','Brutal'].indexOf(fit.label):-1;
+ return `<h2>${l.n}</h2><p class="small gate-sub">${l.d}</p>
+ <div class="grid mission-grid gate-grid">${qs.map(q=>missionCardHTML(q,q.id===m.id,'pickGate',four?EXP.party:null)).join('')}</div>
+ <div class="gate-foot"><p>${spoils?`The carriage takes your road spoils home first: <b class="gold">+${gFmt(k.total)}</b>`
+  +`${k.other?' · '+k.other:''}. `:''}The party goes in as it stands, with the pack it carries.</p>
+ ${fit?`<p class="gate-fit">Fit for <b>${m.n}</b>: <b class="fit-${fi}">${fit.label}</b></p>`:''}
+ ${four?'':'<p class="warn">Only a party of four can go in. Ride home for fresh heroes.</p>'}</div>
  <div class="row cc-btns">${uiBtn({label:'Stay at camp',act:'closeModal'})}
  ${uiBtn({label:'Enter '+l.n.replace(/^The /,'the '),act:'enterGate',tone:'primary',disabled:!four})}</div>`; }
 function pickGate(id){ const l=gateLocation(); if(!l)return; UI.gateMission=id; SFX.click(); modal(gateHTML(l)); }

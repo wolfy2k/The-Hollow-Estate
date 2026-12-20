@@ -19,8 +19,8 @@ const UPGRADES=[
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=upMax(u))return;
- const cost=u.cost(lvl); if(!canAfford(cost))return;
- Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); save();
+ const cost=u.cost(lvl); if(!canAfford(cost))return; const was=vHouseImg(id);
+ Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); villageGrowthCheck(); villageGrowMark(id,was); save();
  popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${u.n} reaches level ${G.upgrades[id]}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label). */
 function upgradesReady(){ const h=villageHouses();

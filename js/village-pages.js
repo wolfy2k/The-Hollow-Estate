@@ -7,7 +7,8 @@
 /* ---- shared pieces ---- */
 /** A row of fact chips under the page header; a chip is a string or {t, warn}. */
 function pgChips(list){ return `<div class="pg-chips">${list.filter(Boolean).map(c=>typeof c==='string'
- ?`<span class="pg-chip">${c}</span>`:`<span class="pg-chip${c.warn?' warn':''}">${c.t}</span>`).join('')}</div>`; }
+ ?`<span class="pg-chip">${c}</span>`
+ :`<span class="pg-chip${c.warn?' warn':''}"${c.tip?` title="${c.tip}"`:''}>${c.t}</span>`).join('')}</div>`; }
 /** One line that says, once for the whole page, why its buttons are off ('' = nothing). */
 function pgWhy(text){ return text?`<p class="small pg-why">${text}</p>`:''; }
 /** The page's list of rows, or a quiet line when it is empty. */
@@ -94,16 +95,17 @@ function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>
 /* ---- Stagecoach: arrivals ---- */
 function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
  const missing=Object.keys(CLASSES).filter(c=>!names.has(c)).map(c=>CLASSES[c].name);
- const card=(h,i)=>`<div class="pg-card">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p>
-  <div>${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small">${CLASSES[h.cls].desc}</p>
+ const card=(h,i)=>`<div class="pg-card"><div class="pg-card-head">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p></div>
+  <div class="pg-card-tags">${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small pg-desc">${CLASSES[h.cls].desc}</p>
   ${uiBtn({label:`Recruit ${esc(h.name.split(' ')[0])}${recruitCost(h)?` · ${recruitCost(h)}g`:''}`,act:'recruit',a1:i,
    disabled:full||G.gold<recruitCost(h),cls:'btn-block',aria:`Recruit ${esc(h.name)}, ${CLASSES[h.cls].name}, ${recruitCost(h)} gold`})}
   ${full?'':pgPoor(false,recruitCost(h))}</div>`;
  return pgChips([`Roster ${G.roster.length}/${rosterCap()}`,`${3+G.upgrades.coach} arrivals a week`,
    `Level 1 is free, +${TUNE.shop.recruitPerLevel}g per level above`,
-   missing.length?`No ${missing.join(' or ')} yet`:'Every class on the roster'])
+   missing.length?{t:`${missing.length} class${missing.length===1?'':'es'} not on the roster yet`,
+    tip:missing.join(', ')}:'Every class on the roster'])
   +pgWhy(full?'The roster is full. Dismiss a hero (Roster) or upgrade the Stagecoach to make room.':'')
-  +`<div class="pg-up"><div class="pg-up-txt"><b>Shuffle the arrivals</b>
+  +`<div class="pg-up pg-tool"><div class="pg-up-txt"><b>Shuffle the arrivals</b>
    <span class="small">Send this week's coach away and meet a fresh set.
    Each shuffle in a week costs ${TUNE.shop.shuffleStep}g more.</span></div>
    <div class="act">${uiBtn({label:`Shuffle · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${pgPoor(false,sh)}</div></div>`
@@ -237,7 +239,7 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
  const t=[tile('HP',st.maxHp,'Maximum health'),tile('Damage',`${st.dmg[0]}–${st.dmg[1]}`,'Damage of a basic hit'),
   tile('Speed',st.spd,'Acts earlier in a round'),tile('Dodge',st.dodge,'Chance to avoid a hit'),
   tile('Protection',`${st.prot}%`,'Damage taken is cut by this much'),tile('Crit',`${st.crit}%`,'Chance of a critical hit'),
-  tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to skill damage, bleed and blight (Guild Hall training, trinkets)'),
+  tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to skill damage, healing, bleed and blight (Guild Hall training, trinkets)'),
   tile('Bleed res',`${st.bleedRes}%`,`Chance to shrug off bleeding (max ${TUNE.combat.dotResMax}%)`),
   tile('Blight res',`${st.blightRes}%`,`Chance to shrug off blight (max ${TUNE.combat.dotResMax}%)`)];
  if(st.acc)t.push(tile('Accuracy',sg(st.acc),'Added to every attack'));
@@ -250,7 +252,7 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>`+${st.dmg[0]-z.dmg[0]}–${st.dmg[1]-z.dmg[1]} damage`,
   armor:z=>`+${st.maxHp-z.maxHp} HP · +${st.dodge-z.dodge} dodge · +${st.prot-z.prot}% protection`,
-  skill:z=>`+${st.dmgPct-z.dmgPct}% damage, healing and DoTs`};
+  skill:z=>`+${st.dmgPct-z.dmgPct}% damage, healing, bleed and blight`};
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
   return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelPips(lvl,max)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):'Not upgraded yet'}</span></div>`; };

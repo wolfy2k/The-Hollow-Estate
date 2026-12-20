@@ -83,6 +83,7 @@ const done = (code, msg) => {
     if (evalJs) {
       const r = await cdp('Runtime.evaluate', { expression: evalJs, awaitPromise: true, returnByValue: true });
       if (r.exceptionDetails) console.log('SHOT eval error:', r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+      else if (r.result?.value !== undefined) console.log('SHOT eval =', typeof r.result.value === 'string' ? r.result.value : JSON.stringify(r.result.value));
     }
     const cap = await cdp('Page.captureScreenshot', { format: 'png' });
     shots.push({ ...p, b64: cap.data });

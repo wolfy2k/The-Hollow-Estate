@@ -32,14 +32,18 @@ function villageGeo(){
  const f=vPt(geo,V_FIRE[0],V_FIRE[1]); geo.glows.push([f[0],f[1]+.05,1.55,'255,160,70',.34]); // the gate campfire
  return geo; }
 /** Chimney spots (% across the house) that breathe a little smoke. */
-const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:50,shop:40};
+// a level picture may override (key '<id>-<n>'); 0 = none: guild levels 0, 1, 3 draw no chimney,
+// sanitarium-3 has painted smoke
+const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id),up=villageUpMark(id);
- const sm=VSMOKE[id]?`<i class="vsmoke" style="left:${VSMOKE[id]}%"></i><i class="vsmoke vs2" style="left:${VSMOKE[id]}%"></i>`:'';
+ const sx=vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
+ const vc=villageConstructing(id)?' vc':'';
  const fg=id==='smith'?'<i class="vforge"></i>':'';
- return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}" data-act="villageHouse" data-a1="${id}" data-house="${id}"
-  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]}"
+ return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}${vc}" data-act="villageHouse" data-a1="${id}"
+  data-house="${id}"
+  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]};--vce:${villageConstructMs(id)}ms"
   aria-label="${b.n}${sub.t?', '+sub.t:''}${up?', upgrade ready':''}">
-  <img src="assets/${b.img}.webp" alt="" draggable="false">${villageWindowsHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}
+  ${villageHouseArtHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}
   <span class="vl">${villageLabelHTML(up+b.n,sub)}</span></button>`; }
 /** A map label: the name, then its subtitle (red when urgent). */
 function villageLabelHTML(name,sub){ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:''); }
@@ -78,9 +82,9 @@ function villageTerrain(geo,houses){ const sig=villageSig(),key=[sig,geo.portrai
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
  villageDrawTerrain(cv,geo,{houses,deco});
- _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN])}; return cv; }
+ _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; return cv; }
 /** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
-function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y],i)=>`<i class="vlamp-glow" style="left:${x*cs}px;`
+function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<i class="vlamp-glow${t?' torch':''}" style="left:${x*cs}px;`
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
 function renderVillage(){
  if(G.roster.length+G.coach.length<4){ refreshCoach(); save(); } startAmbient();
@@ -127,7 +131,7 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  villageModal(id); }
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
-  <img class="vm-art" src="assets/${b.img}.webp" alt=""><h2>${b.n}</h2></div>
+  <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2></div>
   ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
@@ -140,7 +144,7 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  el.hidden=false;
  const done=G.missionsDone;
  el.innerHTML=`<div class="vb-head"><h3>Notice Board</h3><span class="small vb-week">`
-  +`Week ${G.week} · ${done} expedition${done===1?'':'s'} completed</span>
+  +`${VSTAGE_LABEL[villageStage()]} · Week ${G.week} · ${done} expedition${done===1?'':'s'} completed</span>
   ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:'Close'})}</div>
   <p class="vm-about">${vBuildOf('board').about}</p>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }

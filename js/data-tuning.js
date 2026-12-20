@@ -31,6 +31,8 @@ const TUNE={
   levelRes:5,              // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
   maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
+ // village growth (visual only): a stage needs this many charters (G.village.owned) and upgrade levels (each house counts <= 3)
+ growth:{ stages:[{charters:0,levels:0},{charters:6,levels:4},{charters:9,levels:12}] },   // Hamlet, Village, Town
  // village relief between expeditions: cost = base + perLevel × hero level (0–3) − discount × upgrade level
  relief:{
   tavern:{base:60,perLevel:20,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week

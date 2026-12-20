@@ -91,18 +91,19 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
 /** Spawn one walker (hero or villager, sometimes with a child or dog following); `mid` places them already mid-walk. */
 function villageSpawnWalker(geo,gen,mid){
  const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
- if(!w||UI.vBuild||_vWalkN>=VWALK_MAX||!pts)return;
+ if(!w||UI.vBuild||_vWalkN>=villageWalkMax()||!pts)return;
  const frac=mid?-FR(.16,.74):0,hero=FR(0,1)<.4?villagePickHeroWalker():null;
  if(hero){ const arc=villageArc(pts).pop(),d0=frac*(arc/.48*1000);
   villageWalkOne(w,geo,pts,{hero,sz:1.03,sp:.48},d0,gen); return; }
  const k=villagePickWalker(),arc=villageArc(pts).pop(),d0=frac*(arc/k.sp*1000);
  villageWalkOne(w,geo,pts,{kind:k.k,sz:k.sz,sp:k.sp},d0,gen);
- if(k.f&&FR(0,1)<.34&&_vWalkN<VWALK_MAX){ const dog=FR(0,1)<.52;
+ if(k.f&&FR(0,1)<.34&&_vWalkN<villageWalkMax()){ const dog=FR(0,1)<.52;
   villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.68:.68,sp:k.sp},d0+1.05/k.sp*1000*FR(.52,.78),gen); } }
 
-const VWALK_MAX=8;
+/** Most walkers at once: grows with the village stage. */
+function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
-/** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to VWALK_MAX). */
+/** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
  clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();

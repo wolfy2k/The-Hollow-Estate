@@ -52,10 +52,8 @@ function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
 function devManor(){ G.locations.manor='discovered'; revealInitialQuests(); devDone('the manor is discovered, quests posted'); }
-/** Discover the Drowned Mine and post every one of its notices (the hero quest only if none is open). */
-function devMine(){ G.locations.mine='discovered'; revealInitialQuests();
- LOCATIONS.find(l=>l.id==='mine').missions.forEach(id=>{ if(!G.quests.revealed.includes(id))G.quests.revealed.push(id); });
- postHeroQuest('lastshift'); devDone('the drowned mine is discovered, all its quests posted'); }
+/** Discover the Drowned Mine as a real discovery would: its first two notices are posted. */
+function devMine(){ G.locations.mine='discovered'; revealInitialQuests(); devDone('the drowned mine is discovered, quests posted'); }
 /** Title screen: a fresh campaign with the old rich test village (every house, 1200g, full storehouse). */
 function devQuickStart(){
  const go=()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); closeModal();

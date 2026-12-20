@@ -23,15 +23,17 @@ const VBUILD=[
  {id:'smith',img:'v-smith',n:'Blacksmith',tab:'smith',up:'smith',cost:500,d:'Weapon & armour upgrades',
   about:"Pay gold to improve a hero's weapon and armour so they hit harder and survive longer."},
  {id:'guild',img:'v-guild',n:'Guild Hall',tab:'guild',up:'guild',cost:600,d:'Skill training',
-  about:"Train heroes so their attack skills hit harder (direct damage only; heals and buffs are unchanged)."},
+  about:"Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged)."},
  {id:'abbey',img:'v-abbey',n:'Abbey',tab:'abbey',up:'abbey',cost:750,d:'Deep −100 stress, sits out',
   about:"Deep, costly relief: a hero is cleansed of most of their stress, but sits out the coming expeditions."},
  {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks',
   about:"Treats a hero's lasting afflictions and bad quirks, so they can take the road again."}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={manor:'v-manor',mine:'v-mine'};
+/** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
+const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
-const VDOOR_X={abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
+const VDOOR_X={'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4, locSide:3.1,
@@ -39,7 +41,10 @@ const VSTYLE={
  laneHW:.245, spurHW:.245, roadHW:.345,
  snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
- forestStep:.56, maxLamps:7, maxFences:3, maxProps:8,
+ forestStep:.56, maxFences:3, torchGlow:.4,
+ // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
+ stage:[{lamps:4,props:5,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:8,walkers:8,fences:[0,1,2],lane:'cobble'},
+  {lamps:10,props:10,walkers:10,fences:[0,1],lane:'paved'}],
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
@@ -68,6 +73,12 @@ function villageData(){
  const own=gv&&Array.isArray(gv.owned)?gv.owned.filter(id=>vBuildOf(id)):[];
  for(const id in houses)if(!own.includes(id))own.push(id);
  G.village={houses,grid:VGRID,owned:own}; return G.village; }
+/** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached. Never goes back. */
+/** Dev fixtures only (?fixture=village&stage=N): show a stage whatever the campaign has built. */
+let _vStageForce=null;
+function villageStage(){ if(_vStageForce!==null)return _vStageForce;
+ const own=villageData().owned.length,lv=Object.values(G.upgrades).reduce((a,n)=>a+Math.min(n,3),0);
+ let s=0; TUNE.growth.stages.forEach((st,i)=>{ if(own>=st.charters&&lv>=st.levels)s=i; }); return s; }
 /** Has this building been paid for once (its charter survives demolition)? */
 function villageOwned(id){ return villageData().owned.includes(id); }
 /** Gold to raise a building now: free once owned, else its VBUILD cost. */
@@ -95,7 +106,7 @@ function vFirstSpot(id){ const h=villageHouses(),[sw,sh]=id?vSize(id):[2,2]; let
 function villageRichness(){ return Object.keys(villageHouses()).length+Object.values(G.upgrades).reduce((a,b)=>a+b,0); }
 /** Layout signature: the decoration seed (same layout and richness = same decoration). */
 function villageSig(){ const h=villageHouses();
- return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness(); }
+ return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness()+'#g'+villageStage(); }
 /** Small text on a map label: one count of what can be done in THAT house now (t '' = nothing); `warn` = urgent (red).
     The Road Gate uses id 'gate'. Affordable house upgrades are a separate ◆ mark (villageUpMark). */
 function villageSub(id){ const S=(t,warn=false)=>({t,warn}),pl=(n,w)=>n+' '+w+(n===1?'':'s'),f=(n,t)=>S(n?n+' '+t:'');

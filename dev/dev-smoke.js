@@ -550,6 +550,35 @@
       if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
       closeModal(); return !!$('#vworld') || 'village not restored';
     });
+    await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
+      await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
+      G.stageSeen = 0; if (villageStage() !== 0) return 'a fresh campaign is not stage 0';
+      const ids = VBUILD.map(b => b.id), set = n => { G.village.owned = ids.slice(0, n); };
+      set(6); if (villageStage() !== 0) return 'six charters alone make a village';
+      G.upgrades.tavern = 3; G.upgrades.abbey = 1; if (villageStage() !== 1) return 'six charters + 4 levels is not a village: ' + villageStage();
+      const tt = () => ($('#toast') || {}).textContent || ''; $('#toast') && ($('#toast').textContent = '');
+      villageGrowthCheck(); villageGrowthCheck(); let t = tt();
+      if (!/grown into a village/.test(t) || G.stageSeen !== 1) return 'no village toast: ' + t;
+      $('#toast').textContent = ''; villageGrowthCheck(); if (tt()) return 'toast repeated';
+      G.village.owned = []; if (villageStage() !== 0) return 'stage should follow the charters';
+      G.village.owned = ids.slice(0, 9); G.upgrades.smith = 99; if (villageStage() !== 1) return 'smith levels above 3 counted: ' + villageStage();
+      G.upgrades.guild = 3; G.upgrades.coach = 3; G.upgrades.sanitarium = 2; if (villageStage() !== 2) return 'town not reached: ' + villageStage();
+      delete G.stageSeen; villageGrowthCheck(); if (G.stageSeen !== 2) return 'an old save did not take its stage'; return true;
+    });
+    await step('village house levels: a missing level picture falls back to the highest delivered one below it', async () => {
+      await toHub({}); settings().village = 'map'; render(); const up0 = G.upgrades.tavern, art0 = VLEVEL_ART.tavern;
+      try {
+        delete VLEVEL_ART.tavern; G.upgrades.tavern = 3; if (vHouseImg('tavern') !== 'v-tavern' || vPicKey('tavern') !== 'tavern') return 'empty VLEVEL_ART changes the picture';
+        VLEVEL_ART.tavern = [1]; G.upgrades.tavern = 0; if (vPicKey('tavern') !== 'tavern') return 'level 0 shows a level picture';
+        G.upgrades.tavern = 2; if (vPicKey('tavern') !== 'tavern-1' || vHouseImg('tavern') !== 'v-tavern-1') return 'level 2 did not fall back to 1: ' + vPicKey('tavern');
+        VLEVEL_ART.tavern = [1, 3]; G.upgrades.tavern = 5; if (vPicKey('tavern') !== 'tavern-3') return 'level 3 picture not used';
+        if (villageWindowsHTML('tavern-9') !== '') return 'a level picture without VWIN should have no glows';
+        G.upgrades.tavern = 3; if (!villageGrowMark('tavern', 'v-tavern') || !UI.vGrow || UI.vGrow.from !== 'v-tavern') return 'no construction started';
+        render(); if (!$('.vh.vc .vc-old') || !$('.vh.vc .vc-new') || !$('.vh.vc .vscaf')) return 'construction markup missing';
+        if (villageGrowMark('tavern', vHouseImg('tavern'))) return 'same picture should not build';
+      } finally { villageConstructStop(); if (art0) VLEVEL_ART.tavern = art0; else delete VLEVEL_ART.tavern; G.upgrades.tavern = up0; UI.vGrow = null; }
+      return true;
+    });
     await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
       const sm0 = villageHouses().smith; if (!sm0) return 'no smith to rebuild';
@@ -568,7 +597,7 @@
         if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: drop did not build (${got})`;
         villageDemolish('smith'); villageBuild(); villageRaise('smith', sm0[0], sm0[1]);
       }
-      _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
+      villageConstructStop(); _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
     });
     await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
       await DEV.toVillage({ freeze: '1' });

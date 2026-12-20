@@ -87,8 +87,8 @@ function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2]
  if(UI.vPlace){ if(!drop&&e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; toast('Tap again to build here.'); return; }
   if(!vFits(h,gx,gy,UI.vPlace)){ toast('No room there.'); return; }
   const id=UI.vPlace,cost=villageCost(id); if(!villageRaise(id,gx,gy)){ toast(`Need ${cost-G.gold}g more (${cost}g).`); return; }
-  UI.vPlace=null; _vArm=''; SFX.bell(); if(cost){ SFX.coin(); popRes('gold'); } render();
-  toast(`The ${vBuildOf(id).n} is raised${cost?` · −${cost}g`:''}.`); return; }
+  UI.vPlace=null; _vArm=''; if(!villageGrowMark(id,''))SFX.bell(); if(cost){ SFX.coin(); popRes('gold'); } render();
+  toast(`The ${vBuildOf(id).n} is raised${cost?` · −${cost}g`:''}.`); villageGrowthCheck(); return; }
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
  } }
 document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;

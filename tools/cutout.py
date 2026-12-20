@@ -2,6 +2,7 @@
 or build a low-token dark-backdrop contact sheet to inspect cutouts in one image read.
 Usage:
   python tools/cutout.py in.jpg out.webp maxW maxH [ghost]
+  python tools/cutout.py --canvas in.png out.webp W H   (keep the canvas and its margin, resize to exactly W x H: house level pictures)
   python tools/cutout.py --sheet [.tmp/cutouts.webp] [assets/v-*.webp ...]   (needs pillow; numpy+scipy for cutting)"""
 import glob, math, os, sys
 from PIL import Image, ImageDraw
@@ -58,6 +59,8 @@ if len(sys.argv) > 1 and sys.argv[1] == '--sheet':
 import numpy as np
 from scipy import ndimage as ndi
 
+canvas = '--canvas' in sys.argv   # keep the whole canvas (transparent margin) and resize it to exactly maxW x maxH
+sys.argv = [x for x in sys.argv if x != '--canvas']
 src, dst, mw, mh = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 ghost = len(sys.argv) > 5
 a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
@@ -89,7 +92,10 @@ al = np.maximum(alpha, .02)[..., None]
 rgb = np.clip((a - 255 * (1 - al)) / al, 0, 255)
 rgb = np.where(alpha[..., None] < 1, rgb, a)
 out = Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
-out = out.crop(out.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
-out.thumbnail((mw, mh), Image.LANCZOS)
+if canvas:
+    out = out.resize((mw, mh), Image.LANCZOS)
+else:
+    out = out.crop(out.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
+    out.thumbnail((mw, mh), Image.LANCZOS)
 out.save(dst, 'WEBP', quality=88, method=6)
 print(dst, out.size)
