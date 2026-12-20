@@ -1,6 +1,6 @@
 # Plan: worksites beside the road (first step)
 
-Status: **ready to implement, nothing built yet.** Idea and history: `TODO.md`, section "Pracoviště u cesty".
+Status: **steps 1–4 and 6 are built (see `git log`); step 5 (the two paintings) waits for the owner.** Until then the camp picture stands in. Idea and history: `TODO.md`, section "Pracoviště u cesty".
 The village's own growth (Hamlet / Village / Town) and the pictures for each house level are a **separate plan**: `docs/PLAN-VILLAGE-GROWTH.md`.
 The two plans do not depend on each other and can be built in either order.
 Every owner decision is written here; an implementing agent should not need to ask anything. All numbers are a first draft and live in
@@ -35,7 +35,7 @@ reports what happened; the site's page keeps a ledger.
 | 2 | There is **no separate "clear the forest" step**: building a worksite clears its plot; the clearing is in the price. |
 | 3 | **Two plots**, clearings beside the road just past the Road Gate (like the Manor's clearing). The house grid `VGRID` does not change. More plots later come from further down the road. |
 | 4 | The player **picks the plot** when building, like placing a house (pick in the tray, then tap a marked plot). |
-| 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-mine.webp`). **The owner provides the paintings**; the camp picture stands in until then. |
+| 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-goldmine.webp`: **not** `v-mine`, that is the Drowned Mine location's art). **The owner provides the paintings**; the camp picture stands in until then. |
 | 6 | Worksites keep **no charter**: demolishing and building again pays the full price. |
 | 7 | The player picks a **work plan**: *Work* (what), *For* (how long), *Stop if* (stress line). Output is **delivered automatically** (no Collect button). |
 | 8 | Both worksites cost **stress only**, never HP. A worker can never reach stress 100 at a worksite. |
@@ -263,9 +263,9 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 
 - Two paintings in the style of the houses and `v-manor` (high 3/4 angle, snowy, warm windows, painted on white): a **hunter's lodge**
   (log cabin, antlers over the door, pelts on a rack, chimney smoke) and a **gold mine** (timber-framed adit in a rock face, ore cart on rails, lantern).
-- Cut with `python tools/cutout.py <render> assets/v-lodge.webp 640 722` (and the same for `v-mine`), check with `npm run shot -- sprites`.
+- Cut with `python tools/cutout.py <render> assets/v-lodge.webp 640 722` (and the same for `v-goldmine`; `assets/v-mine.webp` is the Drowned Mine and must not be overwritten), check with `npm run shot -- sprites`.
   If the growth plan's window tool (`tools/winfind.py`) exists by then, use it for their window glows; otherwise give them no glows (`w:''`).
-- Until the files exist, `WORKSITES[id].img` is `v-camp` (placeholder). Swapping the art is a one-line change per site.
+- Until the files exist, `WORKSITES[id].img` is `v-camp` (placeholder; `worksSiteHTML` shrinks the art of `v-camp` with the `.ph` class). Swapping the art is a one-line change per site: set `img` in `WORKSITES` (`js/hub-works.js`), and the `.ph` class falls away by itself.
 
 ## Files
 
@@ -290,7 +290,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/ui-widgets.js` | worker tag in `heroTags`, `conditionOf` entry |
 | `js/village-pages.js` | `rosListRow` tag, hero page work row, `heroDismissHTML` disabled for workers, Sanitarium row `off` |
 | `js/embark.js` | `heroReady` (no added lines) |
-| `js/scene-fx.js` | add `v-lodge`, `v-mine` to the preload list (line ~32) once the files exist |
+| `js/scene-fx.js` | add `v-lodge`, `v-goldmine` to the preload list (line ~32) once the files exist |
 | `css/village.css` | `.vws`, `.vplot`, stake button (next to `.vloc` in "Houses, gate, camps, locations"), worksite page rows (in "House pages") |
 | `index.html` | the two `<script>` tags (`check` verifies the wiring) |
 | `dev/dev-fixtures.js` | `village` fixture param `works=1` (best camp 5, lodge on plot 0 with a Level 2 worker, mine on plot 1 idle); `place=lodge` works for worksites; `modal=ws:<id>` calls `villageWorksite` |

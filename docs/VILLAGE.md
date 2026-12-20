@@ -77,6 +77,22 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
 - Not done yet: seasons / melting snow by week (planned as a later layer).
 
+## Worksites
+Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, numbers and owner decisions: `docs/PLAN-WORKSITES.md`; rules code
+`js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`). The Road, not the village's growth, unlocks them.
+- **Plots.** Two plots, in road coordinates `VSTYLE.plots` (plot 0 south/right of the road between camps 1 and 2, plot 1 north/left between camps 2 and 3;
+  `vPlotSpots(geo)`). They show on the map once `pathBest() >= TUNE.works.plotsCamp` (3): an uncleared plot is a stake with a red ribbon and stumps
+  (`.vstake`, tap = Build mode with the tray). The house grid `VGRID` does not change.
+- **Forest exception.** The static world never changes, with one exception: `vClear` opens a blob at every plot, small (`VSTYLE.plotGladeR`, always there)
+  and wide (`VSTYLE.locClearR`) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
+  Nothing else in the forest moves. `villageTerrain`'s cache key includes `G.works.cleared`. A cleared plot also gets a palisade
+  (`vPalisadePosts`, drawn as Y-sorted `post` items with `vPost`).
+- **Build mode.** The tray lists the worksites after the houses (once the plots show). Picking one (`UI.vPlace = 'lodge'`) lights the free plots
+  (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): the other plot lights
+  if it is cleared and empty ("Move here", free; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged.
+- **On the map** a site is a button `.vws` with art and a plate showing only its name. Its worker stands beside it (tap = hero page; hidden in Build
+  mode). Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
+
 ## Stages and house levels
 Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
 `TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
@@ -111,8 +127,9 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
+| `js/village-works.js` | worksites: the two plots (stake, palisade), the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-manor` and `v-mine` (`dev/make_mine_art.py`) |
+| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-manor` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites use `v-camp` as a stand-in until `v-lodge` and `v-goldmine` are painted |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (`hubRoster`, hero page, hero upgrades, `recruit`).
