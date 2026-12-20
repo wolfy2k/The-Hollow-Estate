@@ -236,7 +236,7 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
    <span class="spacer"></span>${nav}</div>
   <div class="hp-top"><div class="hp-sum"><p class="small">${c.desc}</p><div>${heroTags(h)}</div></div>
    <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div>
-  ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroDismissHTML(h)}`; }
+  ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them. */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}"><b>${v}</b><span>${k}</span></div>`;

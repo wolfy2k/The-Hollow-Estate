@@ -165,8 +165,8 @@ function villageRoadIn(geo,i){ const E=villageRoadEdge(geo),off=((i%4)-1.5)*.2+F
  return {fin:E.hid?.05:1.6,pts:[vPt(geo,u0,VMID+vRoadWave(u0)+off),vPt(geo,u1,VMID+vRoadWave(u1)+off*.5),S.to]}; }
 /** Who is at the fire: the party just back, else whoever already sits there, else the first four heroes. */
 function villageFireGroup(back){ const by=id=>G.roster.find(h=>h.id===id);
- const g=(back.length?back:[..._vAtFire]).map(by).filter(h=>!!h);
- return /** @type {Hero[]} */(g.length?g:G.roster).slice(0,4); }
+ const g=(back.length?back:[..._vAtFire]).map(by).filter(h=>!!h&&!h.work); // a worker is not at the fire
+ return /** @type {Hero[]} */(g.length?g:G.roster.filter(h=>!h.work)).slice(0,4); }
 /** Gather the heroes at the fire: those already there stand at once; the others walk in as a group, out of the forest on the
  *  first visit of a campaign or up the road when back from an expedition (a re-render mid-walk puts them at the fire).
  *  Returns ms until the last one has arrived. */
@@ -200,6 +200,7 @@ function villageHideWaiting(ids){ ids.forEach(id=>{ const e=/** @type {HTMLEleme
 /** Houses standing: the heroes at the fire set off one after another through the gate, each to its own house if it waits
  *  by one (resting, afflicted), else to a random door, and vanish there. */
 function villageDepart(geo,gen,P){
+ _vAtFire.forEach(id=>{ const h=G.roster.find(x=>x.id===id); if(!h||h.work)_vAtFire.delete(id); }); // sent to work since
  if(!_vAtFire.size||UI.vBuild)return 0; // while building they stay (hidden) and set off when build mode ends
  const w=$('#vworld'),ch=P.chains; if(!w)return 0;
  if(villageStill()){ _vAtFire.clear(); return 0; }

@@ -196,6 +196,51 @@
     });
   }
 
-  async function smokeWorks(step) { await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); }
+  async function smokeWorksPages(step) {
+    await step('works pages: both site pages render (worker, idle, empty), nothing reads undefined or NaN', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1' });
+      for (const id of ['lodge', 'mine']) {
+        for (const mode of ['worker', 'idle', 'nobody']) {
+          const w = workerAt(id); if (w) w.work = null;
+          if (mode === 'worker') { const h = G.roster[1]; h.level = 2; h.work = id; worksData().sites[id].left = 2; }
+          if (mode === 'nobody') G.roster.forEach(h => { h.resting = true; });
+          worksModal(id); const m = $('#modal-root .vmodal'), t = m ? m.textContent : '';
+          if (!m || m.dataset.vh !== 'ws:' + id || /undefined|NaN|null/.test(t)) return `${id}/${mode}: ${m ? t.slice(0, 160) : 'no page'}`;
+          if (mode === 'worker' && (!$('#modal-root [data-act="workRecall"]') || !/week/.test(t))) return `${id}: worker row missing`;
+          if (mode !== 'worker' && !$('#modal-root [data-act="workAssign"], #modal-root .pg-row .btn[disabled]')) return `${id}/${mode}: no hero list`;
+          closeModal(); G.roster.forEach(h => { h.resting = false; h.work = null; });
+        }
+      }
+      return true;
+    });
+    await step('works pages: the buttons set Work / For / Stop if, Assign puts a hero to work, Call home on the page frees them', async () => {
+      await DEV.toVillage({ works: 'lodge', freeze: '1' }); const s = worksData().sites.lodge; G.roster.forEach(h => { h.stress = 0; });
+      worksModal('lodge'); tap('#modal-root [data-a2="pelts"]'); tap('#modal-root [data-act="workSetWeeks"][data-a2="2"]');
+      tap('#modal-root [data-act="workSetStop"][data-a2="steady"]');
+      if (s.plan !== 'pelts' || s.weeks !== 2 || s.stop !== 'steady') return `settings: ${s.plan} ${s.weeks} ${s.stop}`;
+      if (!$('#modal-root [data-a2="pelts"][aria-pressed="true"]')) return 'the chosen plan is not shown pressed';
+      const h = G.roster[0]; workRecall(h.id); worksModal('lodge'); if (!tap(`#modal-root [data-act="workAssign"][data-a1="${h.id}"]`) || h.work !== 'lodge' || s.left !== 2) return 'assign failed: ' + workWhy(h, 'lodge');
+      if (!$('#modal-root [data-act="workRecall"]')) return 'no Call home after assigning';
+      heroDetail(h.id); if (!$('#modal-root .hp-work') || !/Hunter's lodge/.test($('#modal-root .hp-work').textContent)) return 'no work row on the hero page';
+      if (!$('#modal-root [data-act="dismissHero"]').disabled) return 'a worker can be dismissed';
+      tap('#modal-root .hp-work [data-act="workRecall"]');
+      return (!h.work && heroReady(h) && !$('#modal-root .hp-work')) || 'Call home did not free the hero or redraw the page';
+    });
+    await step('works pages: the worker shows on the map, in the roster and embark list; the Notice Board reports a week', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1' }); const h = G.roster[0];
+      if (!$('.vwk[title*="working"]')) return 'no worker figure beside the site';
+      if (!/At the Hunter's lodge/.test(conditionOf(h)[1]) || !/Hunter's lodge/.test(heroTags(h))) return 'condition / tag missing';
+      gotoEmbark(); await DEV.sleep(40); if (!/1 away/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
+      await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store.food = 0; G.week++; worksWeek(); render();
+      const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
+      if (!tile || !/Brought <b>3 rations/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
+      if (G.gold !== g0 || worksData().sites.lodge.total.food !== 3) return 'ledger';
+      villageOpenBoard(); return (/Brought/.test($('#vboard-panel').textContent) && /Idle: assign a hero/.test($('#vboard-panel').textContent)) || 'board panel text';
+    });
+  }
+
+  async function smokeWorks(step) {
+    await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); await smokeWorksPages(step);
+  }
   Object.assign(DEV, { smokeWorks });
 })(window.DEV);

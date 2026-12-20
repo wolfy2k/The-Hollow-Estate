@@ -121,7 +121,7 @@ function needUpsHTML(ups){ if(!ups.length)return '';
    tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
 /** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */
 function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),groups=new Map();
- for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
+ for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...worksNeeds(),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }

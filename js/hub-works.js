@@ -87,4 +87,7 @@ function worksSiteWeek(id,s){ const h=workerAt(id);
  if(y.food&&give<y.food)worksEnd(s,h,'full'); else if(s.left!=null&&--s.left<=0)worksEnd(s,h,'weeks'); }
 /** A week advances (a return from an expedition, or the dev menu): every site delivers by itself. Not on "Turned back". */
 function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSiteWeek(id,W.sites[id])); }
-registerFns({workAssign,workRecall,workSet});
+function workSetPlan(id,k){ workSet(id,'plan',k); }
+function workSetWeeks(id,n){ workSet(id,'weeks',n); }
+function workSetStop(id,k){ workSet(id,'stop',k); }
+registerFns({workAssign,workRecall,workSetPlan,workSetWeeks,workSetStop});
