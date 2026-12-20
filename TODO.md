@@ -84,3 +84,21 @@ První návrh (čísla a účinky určí až ladění):
 - **Osada → Vesnice → Městečko** podle toho, co ve vesnici stojí: listiny domů a úrovně upgradů (Vesnice ≈ 6 domů a 4 úrovně, Městečko = všech 9 domů a 12 úrovní). Mění se samo, nikdy nespadne zpět; při změně toast.
 - **Vzhled:** Osada = louče, plaňkové ploty, blátivé cesty, méně lidí; Vesnice = dnešní vzhled; Městečko = víc lamp, dlážděné cesty, víc lidí.
 - **Obrázky úrovní:** 6 domů s upgrady (Stagecoach, Tavern, Blacksmith, Guild Hall, Abbey, Sanitarium) × úrovně 1–3 = 18 maleb (úroveň 0 je dnešní obrázek). Malby dodá autor; stejný rám, dveře a komín na stejném místě. Chybějící úroveň použije nejbližší nižší.
+
+---
+
+# TODO — Konec hry: finální boss na konci Cesty
+
+**Proč:** Cesta dnes nemá konec a po campu 10 nepřináší nic nového (nové druhy nepřátel přicházejí na campech 1/3/6, Panství na 5, Důl na 10), jen větší čísla. Hrdinové končí na Level 4 a výbava na Lv 5, ale nepřátelé rostou dál. Hra tedy nekončí cílem, ale zdí. Dnešní „výhra“ (Steward, `G.campaignWon`, modal *The Steward Is Dismissed* v `js/village.js`) přichází v půlce hry: Steward jde už od campu 5, Důl, jeho boss, většina vězňů a upgrady budov (~týden 29) přicházejí až po něm.
+
+**Rozhodnuto (owner, 2026-12-20):** na konci Cesty bude **finální boss**. Jak daleko (který camp), zatím nevíme.
+
+- [ ] Rozhodnout, na kterém campu Cesta končí (návrh ~15: podle `npm run balance` tam je plně vybavená parta ještě „Fair“, na 20 už „Brutal“).
+- [ ] Rozhodnout rozsah: jen souboj s bossem na posledním campu / krátká závěrečná lokace (3–4 místnosti + boss) / navíc ještě jedna lokace mezi Dolem a koncem.
+- [ ] Rozhodnout, zda se boss otevře až po poražení Stewarda a Perkmistra (jejich unikátní trinkety jako „pečetě“).
+- [ ] Přesunout výhru kampaně ze Stewarda na finálního bosse; Steward = konec 1. dějství.
+- [ ] Po výhře: závěrečná obrazovka a rekapitulace; volba Nová kampaň / hrát dál (Cesta za koncem jako nekonečný režim na skóre?).
+- [ ] Příběh: kdo je finální boss (pán, kterému Steward sloužil?).
+- [ ] Změřit skutečnou délku jedné výpravy a celé kampaně (odhad: poslední nová věc ~výprava 25–35).
+
+**Souvisí s balancem (owner není spokojen):** mise lokací škálují podle nejdál dosaženého campu (`missionScale`, `TUNE.locations.share` 1: `max(odemykací camp, G.path.best) + offset`). Čím dál hráč dojde po Cestě, tím těžší jsou i Panství a Důl, zatímco síla hrdinů má strop. Projít s balancem dřív, než se určí camp finálního bosse.
