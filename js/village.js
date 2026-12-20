@@ -120,6 +120,7 @@ function villageFirstHint(){ const st=settings(); if(st.vHint||$('#modal-root .m
 function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; const k=m.dataset.vh;
  if(k==='roster')villageRoster(true);
  else if(k==='embark')embarkModal();
+ else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
 function villageNotBuilt(id){ const b=vBuildOf(id),c=b?villageCost(id):0;
  toast(`The ${b?b.n:'house'} is not built. Open Build and raise it${c?` (${c}g)`:' (free)'}.`); }

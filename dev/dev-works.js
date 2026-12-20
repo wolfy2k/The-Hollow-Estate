@@ -157,6 +157,45 @@
     });
   }
 
-  async function smokeWorks(step) { await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); }
+  /** Click an element by its selector (the delegated data-act input, as a finger would). */
+  const tap = sel => { const el = /** @type {HTMLElement | null} */ ($(sel)); if (!el || /** @type {any} */ (el).disabled) return false; el.click(); return true; };
+
+  async function smokeWorksBuild(step) {
+    await step('works build: tray rows lock before their camp; picking lights the plots; Cancel pays nothing; a tap on a plot pays once', async () => {
+      await DEV.toVillage({ best: '3', tray: '1', freeze: '1' }); G.gold = 1000; renderVillage();
+      if (!$('.vplan[data-a1="lodge"]') || !$('.vplan[disabled] img[src*="v-camp"]')) return 'tray rows: lodge open, mine locked';
+      if (!/Reach camp 5/.test($$('.vplan[disabled]').map(e => e.textContent).join())) return 'mine does not say Reach camp 5';
+      if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 1000 || $$('.vplot').length !== 2) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
+      if (!/Pick a plot/.test($('#vpop').textContent)) return 'status line: ' + $('#vpop').textContent;
+      tap('[data-act="villageCancelPlace"]'); if (UI.vPlace || Number(G.gold) !== 1000 || worksData().sites.lodge || $$('.vplot').length) return 'Cancel left something behind';
+      villagePick('lodge'); if (!tap('.vplot[data-a1="1"]')) return 'no lit plot 1';
+      const s = worksData().sites.lodge;
+      if (!s || s.plot !== 1 || Number(G.gold) !== 600 || !worksData().cleared.includes(1) || UI.vPlace) return 'built: ' + JSON.stringify(s) + ' gold ' + G.gold;
+      return ($$('.vws').length === 1 && $$('.vstake').length === 1 && !$$('.vplot').length) || 'map after building';
+    });
+    await step('works build: select a site, the other cleared empty plot lights, a tap moves it; Demolish has no charter', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1', build: '1' }); G.gold = 3000; const a = worksData().sites;
+      if (Number(a.lodge.plot) !== 0 || Number(a.mine.plot) !== 1) return 'fixture plots';
+      tap('.vws[data-a1="mine"]'); if (UI.vSel !== 'mine' || $$('.vplot').length) return 'selected mine: no free plot to move to';
+      worksDemolish('lodge'); render();
+      if (UI.vSel !== 'mine' || $$('.vplot').length !== 1) return 'lit plots after demolishing the lodge: ' + $$('.vplot').length;
+      if (!/Tap the other plot/.test($('#vpop').textContent)) return 'move status: ' + $('#vpop').textContent;
+      tap('.vplot'); if (Number(a.mine.plot) !== 0 || UI.vSel !== 'mine') return 'did not move: ' + a.mine.plot;
+      if (!tap('[data-act="villageDemolishAsk"]') || !/building it again costs 550g/.test($('#modal-root').textContent)) return 'confirm text';
+      tap('[data-act="confirmYes"]'); if (a.mine || UI.vSel || $$('.vws').length) return 'not demolished';
+      G.gold = 3000; renderVillage(); tap('[data-act="villagePlanList"]'); tap('.vplan[data-a1="mine"]'); tap('.vplot');
+      return (Number(G.gold) === 2450 && worksData().cleared.length === 2) || 'rebuild price ' + G.gold;
+    });
+    await step('works build: "place=lodge" lights the plots; a tap on the forest while placing keeps Build mode and the pick', async () => {
+      await DEV.toVillage({ works: 'stakes', place: 'lodge', freeze: '1' });
+      if ($$('.vplot').length !== 2 || !UI.vBuild) return 'lit plots ' + $$('.vplot').length;
+      const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
+      const ev = (t, x, y) => w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0, clientX: r.left + x * cs, clientY: r.top + y * cs }));
+      ev('pointerdown', 1, 1); ev('pointerup', 1, 1);
+      return (UI.vBuild && UI.vPlace === 'lodge') || 'a forest tap left Build mode or cancelled the pick';
+    });
+  }
+
+  async function smokeWorks(step) { await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); }
   Object.assign(DEV, { smokeWorks });
 })(window.DEV);

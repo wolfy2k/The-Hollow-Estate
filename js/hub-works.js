@@ -5,10 +5,10 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
-const WORKSITES=/** @type {Record<string,{n:string,img:string,about:string,plans:Record<string,string>}>} */({
- lodge:{n:"Hunter's lodge",img:'v-camp',plans:{game:'Hunt game',pelts:'Trap for pelts'},
+const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
+ lodge:{n:"Hunter's lodge",img:'v-camp',d:'Rations and pelts from the woods',plans:{game:'Hunt game',pelts:'Trap for pelts'},
   about:'A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold.'},
- mine:{n:'Gold mine',img:'v-camp',plans:{seam:'Work the seam',deep:'Dig deep'},
+ mine:{n:'Gold mine',img:'v-camp',d:'Gold from the hill, week by week',plans:{seam:'Work the seam',deep:'Dig deep'},
   about:'A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.'}});
 /** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
 const WORKSTOPS=/** @type {Record<string,string>} */({careful:'Careful',steady:'Steady',hard:'Hard'});

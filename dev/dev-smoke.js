@@ -532,7 +532,7 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
-      villagePlanList(); const pl = $$('.vtray .vplan');
+      villagePlanList(); const pl = $$('.vtray .vplan').slice(0, VBUILD.length); // the worksite rows follow the houses (dev-works.js)
       if (pl.length !== VBUILD.length || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
       const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;

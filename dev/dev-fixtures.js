@@ -67,6 +67,7 @@
       if (p.modal === 'roster') villageRoster(true);
       else if (p.modal === 'hero') { heroDetail(G.roster[0].id, 'roster'); if (p.ask) dismissHero(G.roster[0].id); }
       else if (p.modal === 'board' || p.modal === 'journal') villageOpenBoard();
+      else if (/^ws:/.test(p.modal)) worksModal(p.modal.slice(3));
       else if (vBuildOf(p.modal)) villageModal(p.modal);
       const mm = $("#modal-root .modal"); if (mm && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
     }
