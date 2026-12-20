@@ -13,7 +13,8 @@ const EXT_SIGN_META={
  empty:{ic:'·',lbl:'Quiet Track · long, calm',col:'#c6d6e6'}
 };
 function extSignInfo(r){
- if(r.type==='location')return {ic:'❄',lbl:'New Discovery',col:'#cdb8ff'};
+ if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
+  return {ic:'✦',lbl:`Go in · ${n} quest${n===1?'':'s'}`,col:'#cdb8ff'}; }
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
  if(r.type==='battle'){ const th=r.threat||2;
   // bonus gold for winning: bl extra purses of 25–60g each, scaled by this crossroads' depth (darkness can add more)

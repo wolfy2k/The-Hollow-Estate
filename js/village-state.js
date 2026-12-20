@@ -16,8 +16,8 @@ const VBUILD=[
   about:"Buy provisions for the road, trinkets from this week's stock, and crests or busts from the broker."},
  {id:'graveyard',img:'v-graveyard',n:'Graveyard',tab:'graveyard',cost:150,d:'Recruits come calm, unflawed',
   about:"Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks."},
- {id:'board',img:'v-board',n:'Notice Board',tab:'board',cost:150,sz:[1,1],d:'Advice & manor quests',
-  about:"Advice from the narrator, manor quests and notices, plus what the village still needs to grow."},
+ {id:'board',img:'v-board',n:'Notice Board',tab:'board',cost:150,sz:[1,1],d:'Advice & quests',
+  about:"Advice from the narrator, quests and notices, plus what the village still needs to grow."},
  {id:'tavern',img:'v-tavern',n:'Tavern',tab:'tavern',up:'tavern',cost:300,d:'Cheap −25 stress, no rest',
   about:"Cheap, quick relief: a hero sheds some stress and stays ready to march. The spot costs gold; once a week per hero."},
  {id:'smith',img:'v-smith',n:'Blacksmith',tab:'smith',up:'smith',cost:500,d:'Weapon & armour upgrades',
@@ -29,7 +29,7 @@ const VBUILD=[
  {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks',
   about:"Treats a hero's lasting afflictions and bad quirks, so they can take the road again."}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
-const VLOC_ART={manor:'v-manor'};
+const VLOC_ART={manor:'v-manor',mine:'v-mine'};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
 const VDOOR_X={abbey:.36,sanitarium:.41,tavern:.39,guild:.48,smith:.5,coach:.52,shop:.48,graveyard:.36,board:.48};
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */

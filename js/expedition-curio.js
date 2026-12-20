@@ -17,7 +17,7 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
  const sub=EXP&&EXP.combat?`${first}’s heart gives out — Death’s Door!`
   :`${first}’s heart gives out — 0 HP, the next fight starts at Death’s Door`;
  showBanner('HEART ATTACK',sub,true,2200);
- narrate(`${first} clutches their chest and folds ${isExterior()?'into the snow':'to the floorboards'}. The dread was too much to carry.`,4200);
+ narrate(`${first} clutches their chest and folds ${isExterior()?'into the snow':place().fall}. The dread was too much to carry.`,4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
 /** Gold scale of finds: the road's depth scale, a location mission's scale, or 1 (other interior missions). */
 function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot*TUNE.locations.roomLoot:1; }
@@ -159,7 +159,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   extra=got?`${h.name} gains: ${q.n} (${q.d}).`:`${h.name} is set in their ways; nothing changes.`; }
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
-  extra+=` A family relic recovered.`; }
+  extra+=' '+place().relic; }
  narrate(text+(extra?' '+extra:''),5600);
  expLog(`${curio.n}: ${text} ${extra}`);
  await gsleep(900);
@@ -180,9 +180,9 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ EXP.relics++;
   floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
-  msg+=' A family relic recovered.'; }
- narrate((isExterior()?'The snowbound strongbox yields its hoard. ':'The strongroom yields its hoard. ')+msg,5200);
- expLog((isExterior()?'Roadside stash: ':'Strongroom: ')+msg);
+  msg+=' '+place().relic; }
+ narrate((isExterior()?'The snowbound strongbox yields its hoard. ':place().hoard)+msg,5200);
+ expLog((isExterior()?'Roadside stash: ':place().strong+': ')+msg);
  await gsleep(800); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
  save(); updateHUD(); checkObjective(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
 /** Light after a rest: the road's camp fire relights the lantern to a floor, an indoor rest only trims it. */

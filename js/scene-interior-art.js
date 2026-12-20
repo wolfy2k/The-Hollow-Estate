@@ -36,12 +36,13 @@ function intRoomArt(roomId,back){ const g=intGeo(),r=EXP.map.rooms[roomId],look=
  const doors=intDoors(roomId,back),onWall=doors.filter(d=>d.kind==='wall'),ahead=doors.some(d=>d.kind!=='back');
  const key=[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'); let a=_intArt.get(key);
  if(a){ _intArt.delete(key); _intArt.set(key,a); return a; }
- const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S),out={wins:[],flames:[]};
+ const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S),/** @type {any} */ out={wins:[],flames:[],glints:[],wheel:null};
  const plan=intPlan(g,look,seed,onWall,!ahead);
  intWallBase(wall.q,W,g,look,seed); plan.forEach(it=>intItem(wall.q,g,look,it,out));
  intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice);
  const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames);
- a={wall:wall.c,wins:out.wins,flames:out.flames,near,
+ a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,near,
+  pool:INT_PAL[look].rock?minePool(g,look,seed,wall.c,S):null,
   floor:intShared('floor',g,look),left:intShared('left',g,look),right:intShared('right',g,look)};
  _intArt.set(key,a); if(_intArt.size>7)_intArt.delete(_intArt.keys().next().value);
  return a; }
@@ -83,7 +84,8 @@ function intFade(q,x,y,w,h,x0,y0,x1,y1,stops){ const f=q.createLinearGradient(x0
 
 /* ---- walls ---- */
 /** Plain wall, full width: plaster with a faded pattern, beams above, panelling below (wall px: y 0 = g.T). */
-function intWallBase(q,W,g,look,seed){ const p=INT_PAL[look],H=g.J-g.T,top=g.top-g.T,rail=H-g.U*.27;
+function intWallBase(q,W,g,look,seed){ const p=INT_PAL[look]; if(p.rock){ mineWall(q,W,g,p,seed); return; }
+ const H=g.J-g.T,top=g.top-g.T,rail=H-g.U*.27;
  if(p.stone)intStoneWall(q,W,0,H+2,p.stone,g.U,seed); else{
   intFade(q,0,0,W,H+2,0,top,0,H,[[0,p.w[0]],[.42,p.w[1]],[1,p.w[2]]]);
   if(p.pat)intPattern(q,W,top,rail,p.pat,g.U); }
@@ -163,7 +165,8 @@ function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5); intW
 
 /* ---- floor ---- */
 /** Worn tiles or boards in perspective, with grime, frost and the wall's contact shadow. */
-function intFloorArt(g,look,S){ const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=g.J-1,h=VH+64-y,{c,q}=intCanvas(w,h,S);
+function intFloorArt(g,look,S){ if(INT_PAL[look].rock)return mineFloor(g,look,S);
+ const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=g.J-1,h=VH+64-y,{c,q}=intCanvas(w,h,S);
  q.translate(-x,-y); q.fillStyle=p.tile[1]; q.fillRect(x,y,w,h); intTiles(q,g,p,!!p.board);
  if(p.rug)intRunner(q,g,p.rug);
  for(let i=0;i<26;i++)intCrack(q,x+extHash(i*5.3)*w,y+12+extHash(i*2.9)*h*.8,30+extHash(i)*80,extHash(i*7)*3,i*13);

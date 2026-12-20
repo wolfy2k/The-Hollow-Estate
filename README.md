@@ -4,13 +4,13 @@ A gothic horror party RPG in the spirit of Darkest Dungeon, set in a cursed
 estate beneath Ještěd mountain: roster management, expeditions into a frozen
 manor and out along the endless **Ještěd Road** (forward-only crossroads,
 signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
-places discovered on the road (the Frozen Manor) with quests posted over time,
+places discovered on the road (the Frozen Manor, the Drowned Mine) with quests posted over time,
 rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,
 no build step. The only external request is Google Fonts (Cinzel + Crimson Pro);
 offline it falls back to serif fonts and plays identically. Art is in `assets/`
-as `.webp` files (the manor rooms are drawn in code), and sound is procedural
+as `.webp` files (the manor rooms and the mine are drawn in code), and sound is procedural
 WebAudio, so there are no audio files.
 
 ## Run it

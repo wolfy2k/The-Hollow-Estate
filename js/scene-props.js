@@ -45,9 +45,11 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
 }
 /* Select and draw the room object prop for this room or curio. */
 function roomPropKind(room){
- return room.type==='treasure'?'chest':room.type==='rest'?'rest':room.type==='boss'?'boss':
+ return room.type==='treasure'?'chest':room.type==='rest'?(mineOn()?'brazier':'rest'):room.type==='boss'?'boss':
   /Strongbox/.test(room.curio)?'chest':/Portrait/.test(room.curio)?'portrait':
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
+  /Ore Cart/.test(room.curio)?'orecart':/Barbara/.test(room.curio)?'barbara':/Canary/.test(room.curio)?'canary':
+  /Winch/.test(room.curio)?'winch':/Powder/.test(room.curio)?'powder':/Vein/.test(room.curio)?'silvervein':
   /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest'; }
 function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  const kind=roomPropKind(room);
@@ -73,8 +75,10 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
   propRest(ctx,t,x,y);
  }
  else if(kind==='boss'){
-  propBoss(ctx,t,x,y);
+  if(mineOn())propShiftBell(ctx,t,x,y); else propBoss(ctx,t,x,y);
  }
+ else{ const f={orecart:propOreCart,barbara:propBarbara,canary:propCanary,winch:propWinch,powder:propPowder,silvervein:propSilverVein,
+   brazier:propBrazier}[kind]; if(f)f(ctx,t,x,y,spent); }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
 function propChest(ctx,x,y,t=0,spent=false){
@@ -277,7 +281,7 @@ function propGrade(ctx,room,x,y){
 function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
  if(active&&interactive){ ctx.textAlign='center';
   const hover=!!s.hoverObj;
-  let label=room.type==='treasure'?'The Strongroom':room.type==='rest'?'A Servants’ Rest':room.curio;
+  let label=room.type==='curio'?room.curio:place().rooms[room.type];
   if(s.curioChoice&&hover){
    const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
    label=hasItem?`Click · Use ${PROVISIONS[curio.item].n}`:'Click · Search Bare-handed';

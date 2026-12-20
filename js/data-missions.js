@@ -22,14 +22,70 @@ const MISSIONS=[
   foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
   d:'Someone is kept in the cellars, and his jailers will not give him up.'
   +' Defeat them and he joins the party, and the stagecoach will carry his kind.'},
+ {id:'adit',n:'Below the Frost Line',tier:1,rooms:8,objective:'explore',need:6,reward:350,
+  d:'Explore 6 chambers of the drowned mine. The lamps went out in one night. Find out how far down.'},
+ {id:'votive',n:'Saint Barbara’s Silver',tier:1,rooms:9,objective:'gather',need:3,reward:450,
+  d:'Recover 3 silver votives the miners left for their saint, from what the last shift left behind and from the ore vault.'},
+ {id:'pumps',n:'The Dead Pumps',tier:2,rooms:11,objective:'explore',need:9,reward:650,
+  d:'Explore 9 chambers. The pumps stopped years ago. Something below still works the levers.'},
+ {id:'level13',n:'The Thirteenth Level',tier:3,rooms:13,objective:'explore',need:11,reward:1000,
+  d:'Explore 11 chambers. No plan of the mine shows a thirteenth level. The knocking comes from there.'},
+ {id:'lastshift',n:'The Last Shift',tier:2,rooms:9,objective:'captive',need:1,reward:900,
+  foes:['miner','vodnik','permonik'], // the default group; each run draws from foeMix like The Chained Guest
+  foeMix:[['miner','hulk','warden'],['miner','vodnik','ratcatcher'],['permonik','spinner','leech']],
+  foeName:'THE LAST SHIFT',
+  foeLine:'They never clocked out. They will not let you, either.',foeShort:'the Last Shift',
+  d:'Someone is still alive behind the cave-in, and the dead are still on shift.'
+  +' Break them and the survivor joins the party, and the stagecoach will carry their kind.'},
+ {id:'perkmistr',n:'Stop the Great Wheel',tier:3,rooms:10,objective:'boss',need:1,reward:2000,
+  foes:['miner','perkmistr','permonik','permonik'],
+  d:'Find the Perkmistr, master of the mine, in his wheel chamber. Let the mountain rest.'},
  {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
   d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
   +' Retreat is always possible, at a price.'}];
 /** Hero classes the stagecoach does NOT bring at the start: each is freed by a 'captive' quest (max one posted at a time, in a
     random discovered location that has one; see postHeroQuest). The other six classes are available from the beginning. */
 const HERO_QUEST_CLASSES=['reaver','hussite','pilgrim','nun','zealot','harpooner'];
+/** Curios of the Drowned Mine (props: js/scene-props-mine.js). */
+const MINE_CURIOS=[
+ {n:'Derailed Ore Cart',d:'A cart on its side across the rails, its load spilled and frozen to the sleepers.',item:'shovel',
+  itemLabel:'Dig through the spoil with a shovel',
+  bare:[['lootSmall',.5,'Mostly slate. Mostly. A handful of it shines.'],
+   ['hurt',.5,'The cart settles another inch, onto a hand.']],
+  withItem:[['loot',.75,'Under the slate: native silver, curled like wood shavings.'],
+   ['heirloom',.25,'The owner’s crest, cast in the cart’s own name-plate.']]},
+ {n:'Saint Barbara’s Niche',d:'The miners’ saint in a hewn niche, tower in hand. Her lamp is dry.',item:'oil',
+  itemLabel:'Fill the saint’s lamp with oil',
+  bare:[['stressHeal',.5,'A short prayer. The drips fall slower for a while.'],
+   ['stress',.5,'Her face is worn smooth by thumbs. There are fresh thumbprints.']],
+  withItem:[['stressHeal',.7,'The lamp catches. Somewhere deep, the knocking stops to listen.'],
+   ['heal',.3,'Warm light, steady hands. Wounds are bound properly for once.']]},
+ {n:'Canary Cage',d:'A brass cage on a hook. The bird inside sings, and has not eaten in eleven years.',
+  bare:[['stressHeal',.35,'It sings a hymn you knew as a child. All of the verses.'],
+   ['quirk',.35,'You whistle back. Something in the song stays with you.'],
+   ['stress',.3,'It stops singing. Every miner knows what that means.']]},
+ {n:'Winch over the Flooded Shaft',d:'A padlocked winch above a square of black water. The rope is taut, and it twitches.',item:'key',
+  itemLabel:'Unlock the winch with a key',
+  bare:[['lootSmall',.4,'Hand over hand, up comes a lunch tin full of somebody’s wages.'],
+   ['trap',.6,'The ratchet slips. The handle comes round, hard.']],
+  withItem:[['loot',.8,'The winch runs sweetly. A whole kibble of ore breaks the surface.'],
+   ['trinket',.2,'Tied to the rope’s end, with a neat bow: a gift. Best not to ask.']]},
+ {n:'Powder Store',d:'Kegs under a tarpaulin, a fuse cut to length, a wall somebody meant to open.',item:'oil',
+  itemLabel:'Lay a fuse soaked in oil',
+  bare:[['lootSmall',.45,'The powder is paste. The paymaster’s tin beneath it is not.'],
+   ['hurt',.55,'Not all of the powder is paste.']],
+  withItem:[['loot',.7,'A dull thump, a slow curtain of dust, and a pocket of silver nobody had signed for.'],
+   ['heirloom',.3,'Behind the wall: an older wall, and the family’s arms carved in it.']]},
+ {n:'Vein of Native Silver',d:'A seam as thick as a wrist, branching like a root. It is warm. It has a pulse, if you wait.',item:'shovel',
+  itemLabel:'Work the seam with a shovel',
+  bare:[['lootSmall',.55,'Fingernails and a belt buckle: enough for a small, dishonest handful.'],
+   ['disease',.45,'The dust gets in the lungs. The old men called it the mountain’s share.']],
+  withItem:[['loot',.85,'It comes away in sheets. The mountain sighs, and lets you.'],
+   ['stress',.15,'It comes away in sheets, and underneath it is still growing.']]}];
 /** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
+/* Location fields: `curios` / `foes` = its own curio table and foe pools by mission tier (absent = the manor's, js/combat.js);
+   `heavy` = [chance, front-line heavies, light escorts] of a heavy group. Its words are in PLACES (js/data-places.js). */
 const LOCATIONS=[
  {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
   bossTrinket:'t11',
@@ -38,7 +94,25 @@ const LOCATIONS=[
   rumour:'Rumours of a manor beyond the road…',
   d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines, chimney smoke: a manor, its gate ajar.'
-   +' The village carriage can take you there — from home, when you are ready.'}];
+   +' Its sign stands at this camp, and the village carriage can take you there too.'},
+ {id:'mine',n:'The Drowned Mine',tune:'mineCamp',art:'loc-mine',
+  missions:['adit','votive','pumps','level13','lastshift','perkmistr'],bossTrinket:'t17',
+  rec:{adit:[3,4],votive:[3,4],pumps:[4,4],level13:[4,4],lastshift:[4,4],perkmistr:[4,4]},
+  offset:{adit:1,votive:1,pumps:3,level13:5,lastshift:2,perkmistr:4},
+  // tier, reward, offset and heirlooms of each quest = its manor counterpart's (dev/dev-mine.js compares them): only the camp differs
+  firstClear:{adit:{crests:2},votive:{busts:2},pumps:{crests:2},level13:{busts:2},lastshift:{crests:1,busts:1},
+   perkmistr:{crests:3,busts:3}},
+  repeatClear:{pumps:{crests:1},level13:{busts:1}},
+  schedule:[{id:'adit',how:'start'},{id:'votive',how:'start'},{id:'pumps',how:'timed'},{id:'level13',how:'timed'},
+   {id:'lastshift',how:'timed'},{id:'perkmistr',how:'boss'}],
+  curios:MINE_CURIOS,
+  foes:{2:['permonik','permonik','miner','miner','leech','vodnik','ratcatcher','mold','gnawer'],
+   3:['permonik','permonik','miner','miner','vodnik','leech','spinner','cert','ratcatcher','mold','shade']},
+  heavy:[.3,['hulk','vodnik'],['permonik','spinner','leech']],
+  rumour:'Higher up the road, they say, something still knocks inside the mountain…',
+  d:'A silver mine sealed the night it flooded. The lamps below were never put out.',
+  found:'A timber tower above the snow, its wheel turning with no wind: Saint Barbara’s mine, and the gate is up.'
+   +' Its sign stands at this camp, and the village carriage can take you there too.'}];
 /** Manor quest reveal order. `start` = visible the moment the manor is discovered (count: TUNE.quests.initial);
     `timed` = one posted every TUNE.quests.perReveal finished expeditions, in this order; `boss` = opens once every other
     quest is posted and TUNE.quests.bossManorDone manor missions are done. */
@@ -156,4 +230,4 @@ const EXT_SIGN_HINTS={
  'Ice-Fisher’s Hole':'the ice groans'
 };
 const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
-function findCurio(name){ return CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }
+function findCurio(name){ return CURIOS.find(c=>c.n===name)||MINE_CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }

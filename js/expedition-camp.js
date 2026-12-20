@@ -91,7 +91,7 @@ function locationCampFor(loc,mid){ const T=TUNE.locations,best=Math.max(0,Math.f
     `loot` is relative to the unlock camp (the authored rewards hold on the first visit and grow with progress); a boss
     takes only TUNE.locations.bossShare of that growth, like its HP, so a repeatable rematch cannot out-earn the missions. */
 function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
- const camp=locationCampFor(loc,m.id),s=extScaleAt(camp),base=extScaleAt(locationCamp(loc)).loot;
+ const camp=locationCampFor(loc,m.id),s=extScaleAt(camp),base=extScaleAt(TUNE.exterior.manorCamp).loot; // one pay scale for every location
  const loot=s.loot/base; return {camp,...s,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }
 /** Gold reward of a mission: the authored amount x the location scale's loot factor (`sc` = the run's fixed scale, null = none). */
 function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.loot:1)); }
@@ -118,7 +118,8 @@ function campRecordArrival(room){
  EXP.camp=Math.max(EXP.camp||0,c);
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
- if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; offerLocationAtCamp(room,c); }
+ if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
+ const found=discoverAtCamp(c); if(found)room.loc=found.id; // the fanfare (campArrivalFx) clears the mark
  save();
  return isBest;
 }
@@ -146,6 +147,7 @@ function campStakesLine(c){
 }
 /** Camp arrival feedback: bell, banner, narration, hint. */
 function campArrivalFx(room,isBest){
+ const found=room.loc&&locationById(room.loc); delete room.loc;
  SFX.bell(); if(isBest)SFX.sparkle();
  const lead=isBest?`A new furthest camp · +${TUNE.exterior.newBestCrests} ◆ crest`:'Safe return with full spoils — or push deeper.';
  if(PORTRAIT){ // two lines: the foes multiplier is already on the top bar's camp track, so the banner only says what is new
@@ -153,10 +155,11 @@ function campArrivalFx(room,isBest){
   showBanner('CAMP '+room.camp,(isBest?`New best camp · +${TUNE.exterior.newBestCrests} ◆`:`Ride home +${campStakes().total}g, or press on and risk it`)+(nf?' · new foes ahead':''),false,6500,true); }
  else showBanner('CAMP '+room.camp,`${lead}<span class="b-stakes">${esc(campStakesLine(room.camp||0))}</span>`
   +`<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
+ if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
- narrate(roomFlavor(room),4800);
+ if(!found)narrate(roomFlavor(room),4800);
  const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length,low=EXP.torch<TUNE.torch.bright;
- hint(locationBoardOf(room)?'A strange new board hangs on the signpost — tap it to see where it leads'
+ hint(boardHint(room)?boardHint(room)
   :worn?`${worn} hero${worn===1?' is':'es are'} badly worn — rest by the fire${low?' (it relights the lantern too)':''},`
    +' or ride home before the next stretch'
   :low?'The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'

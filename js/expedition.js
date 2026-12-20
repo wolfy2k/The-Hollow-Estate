@@ -4,6 +4,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- expedition logic ---------- */
+/** The curio table of a mission's location. */
+function curioTable(m){ const l=missionLocation(m); return l&&l.curios||CURIOS; }
 function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
  const cols=Math.ceil(Math.sqrt(n*1.7));
  for(let i=0;i<n;i++)rooms.push({id:i,x:(i%cols)+R(-.22,.22),y:Math.floor(i/cols)+R(-.22,.22),
@@ -29,7 +31,7 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';
   else if(i===battleCount+3)r.type='rest'; });
- rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(CURIOS).n; });
+ rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission)).n; });
  adj[0].forEach(id=>rooms[id].scouted=true);
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
@@ -51,6 +53,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   lookSeed:Math.floor(fxRandom()*997),
   start:Object.fromEntries(party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
+ const found=sc>0?discoverAtCamp(sc):null; // setting out from a camp is standing there too
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
  const s=scene(); s.errand=null; s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
@@ -60,7 +63,8 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  SFX.creak();
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
- hint(isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
+ if(found)discoveryFx(found);
+ hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
  tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5–8 crossroads, and oil, food and rest work only there: Rest by the Fire heals, calms and relights the lantern (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
@@ -112,7 +116,7 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
  showBanner('THE FIGHT RESUMES','Round '+EXP.combat.round+' — exactly where the lantern left it.',true,1900);
- narrate(isExterior()?'The road kept your place, exactly where you left it.':'The house kept your place, exactly where you left it.',3800);
+ narrate(isExterior()?'The road kept your place, exactly where you left it.':place().resume,3800);
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
@@ -121,13 +125,13 @@ function objectiveText(){ const m=mission();
  if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
  if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;
- return m.objective==='captive'?'Find the cellar wardens and free the prisoner.':'Find and dismiss the Hollow Steward.'; }
+ return m.objective==='captive'?place().captiveTask:place().bossTask; }
 function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
   showBanner('OBJECTIVE COMPLETE','Return in triumph — or let greed decide.',false,2600);
-  narrate('The objective is met. The manor, graciously, permits you to leave. Greed, as ever, suggests otherwise.');
+  narrate(place().doneLine);
   tut('objective','Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or rattled parties should return while they can.',5600);
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */
@@ -148,17 +152,10 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,pc=x=>Math.round(Mat
   ...(band===0?[e(`+${B.walkDarkStress} stress per step`,'bad')]:[]),
   e(`Finds ×${B.darkLootMult}`,'good'),e(`Crit +${B.heroCritDark}`,'good'),e(`Foe acc +${B.enemyAccDark}`,'bad')]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
- return {entrance:'The Entrance Hall',battle:'A Room That Objects',curio:'Something Curious',
- treasure:'The Strongroom',rest:'A Servants’ Rest',boss:'The Steward’s Hall',empty:'An Empty Room'}[r.type]||'A Room'; }
+ return place().rooms[r.type]||'A Room'; }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);
  if(r.cleared&&r.type==='battle')return 'The quiet after violence. It never lasts.';
- const fixed={entrance:'Coats still hang by the door. One of them is warm.',
-  battle:'Something in here has been waiting with great patience.',
-  curio:'The house leaves its curiosities where the curious will find them.',
-  treasure:'Locks upon locks, and the smell of old money.',
-  rest:'Beds made with hospital corners. Someone still makes them.',
-  boss:'Keys hang in rows, each labelled in a careful hand. One label bears your name.'};
- return fixed[r.type]||pickNarr('room'); }
+ return place().flavor[r.type]||pickNarr('room'); }
 function expLog(msg){ EXP.log.push(msg); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({startExpedition});

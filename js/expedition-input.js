@@ -106,7 +106,7 @@ function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids
  s.hoverDoor=ids[i]; s.kbDoor=true; SFX.click();
  const txt=`${doorName(ids[i])} (${i+1} of ${ids.length})`; hint(txt+' · Enter to go'); srSay(txt+'. Press Enter to go.'); }
 /** Spoken/hint name of a signpost board or door. */
-function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'New discovery: '+(l?l.n:'unknown'); }
+function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'Enter '+(l?l.n:'unknown'); }
  const r=EXP.map.rooms[id]; if(!r)return 'Door';
  if(isExterior())return `${r.roadName||'Forest Track'} — ${extSignInfo(r).lbl}`;
  if(intOn()&&id===intBackId(EXP.room))return `Back to ${roomTitle(r)}`;

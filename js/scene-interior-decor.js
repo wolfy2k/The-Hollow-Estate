@@ -5,12 +5,13 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** Fill the wall between the doors: [{kind,x,w,seed}] in wall px (0 = left corner). */
-function intPlan(g,look,seed,doors,deadEnd){ const W=g.xR-g.xL,Q=INT_ROOMS[look],out=[];
+function intPlan(g,look,seed,doors,deadEnd){ const W=g.xR-g.xL,Q=INT_ROOMS[look],rock=!!INT_PAL[look].rock,pier=rock?'post':'pier',out=[];
  const busy=doors.map(d=>[d.x-g.xL-d.w/2-16,d.x-g.xL+d.w/2+16]);
- if(deadEnd){ const w=PORTRAIT?W*.4:clamp(VW*.16,90,240),x=W*(PORTRAIT?.72:.76); out.push({kind:'ruin',x,w});
+ if(deadEnd){ const w=PORTRAIT?W*.4:clamp(VW*.16,90,240),x=W*(PORTRAIT?.72:.76); out.push({kind:rock?'cavein':'ruin',x,w});
   busy.push([x-w*.66,x+w*.66]); }
  if(look==='hall'&&!PORTRAIT)out.push({kind:'stairs',x:W*.26,w:W*.4,last:1});
- busy.sort((a,b)=>a[0]-b[0]); const free=[]; let c=8;
+ if(look==='wheel'){ const r=Math.min(g.U*.4,W*.3),x=r*1.5; out.push({kind:'wheelslot',x,w:r*2}); busy.push([x-r*1.4,x+r*1.4]); }
+ busy.sort((a,b)=>a[0]-b[0]); /** @type {number[][]} */ const free=[]; let c=8;
  busy.forEach(([a,b])=>{ if(a>c)free.push([c,a]); c=Math.max(c,b); }); if(W-8>c)free.push([c,W-8]);
  const big=clamp(g.U*.36,54,170); let n=0;
  for(const [a,b] of free){ const cells=Math.max(1,Math.round((b-a)/(big*1.25))),cw=(b-a)/cells;
@@ -18,14 +19,14 @@ function intPlan(g,look,seed,doors,deadEnd){ const W=g.xR-g.xL,Q=INT_ROOMS[look]
    if(cw<big*.85){ out.push({kind:Q.small[cw>big*.6?n%Q.small.length:0],x,w:Math.min(cw*.7,big*.5),n}); continue; }
    const kind=Q.wall[n%Q.wall.length]; // a phone's hearth would hide behind the object
    out.push({kind:PORTRAIT&&kind==='hearth'?'portrait':kind,big:1,x,w:Math.min(big,cw*.78),n});
-   if(i<cells-1&&Q.lit)out.push({kind:'sconce',x:a+cw*(i+1),w:20,n}); } }
- busy.forEach(([a,b],i)=>{ if(a>30&&(!i||a-busy[i-1][1]>20))out.push({kind:'pier',x:a-2,w:20});
-  if(b<W-30)out.push({kind:'pier',x:b+2,w:20}); });
+   if(i<cells-1&&Q.lit)out.push({kind:rock?'lamp':'sconce',x:a+cw*(i+1),w:20,n}); } }
+ busy.forEach(([a,b],i)=>{ if(a>30&&(!i||a-busy[i-1][1]>20))out.push({kind:pier,x:a-2,w:20});
+  if(b<W-30)out.push({kind:pier,x:b+2,w:20}); });
  out.sort((a,b)=>(a.last||0)-(b.last||0)); // the stair stands in front of what hangs on the wall
  return out.map(it=>({...it,seed:seed+(it.n||0)*13})); }
 function intItem(q,g,look,it,out){
  const f={window:intWindow,portrait:intPortrait,sconce:intSconce,hearth:intHearth,stairs:intStairs,ruin:intRuin,pier:intPier,
-  ...INT_PIECES()}[it.kind];
+  ...INT_PIECES(),...MINE_PIECES()}[it.kind];
  q.save(); f(q,g,it,out,INT_PAL[look]); q.restore(); }
 /** Fill and ink the current path. */
 function intInk(q,fill,lw=1.6){ q.fillStyle=fill; q.fill(); q.strokeStyle=INT_INK; q.lineWidth=lw; q.stroke(); }
@@ -182,7 +183,7 @@ function intRuin(q,g,it){ const H=g.J-g.T,w=it.w,h=g.U*.66,x=it.x,y=H-h,sd=it.se
 /** Wreckage between the wall and the party, only where no door needs to be reached. */
 function intNearArt(g,look,seed,plan,S){ const s=1+(g.sF-1)*(PORTRAIT?.12:.4),y=g.yAt(s),h=g.U*.5,f=g.spr(s)*g.wf;
  const {c,q}=intCanvas(VW,h+16,S),Y=h+2,k=clamp(g.U/390,.55,1.2); let n=0;
- const kit=INT_ROOMS[look].near,make=INT_FLOOR_PIECES(),flames=[];
+ const kit=INT_ROOMS[look].near,make={...INT_FLOOR_PIECES(),...MINE_FLOOR_PIECES()},flames=[];
  for(const it of plan){ if(!it.big)continue; const x=g.C+(g.xL+it.x-g.C)*g.spr(s); n++;
   if(look==='hall'&&!PORTRAIT&&x<=VW*.5)continue; // the stairs stand there
   const fl=make[kit[(n+seed)%kit.length]](q,x,Y,k,it.seed); if(fl)fl.forEach(a=>flames.push({...a,y:a.y+y-Y,pf:f})); }
@@ -228,7 +229,9 @@ function intOutsideArt(g){ return intPart('out|'+g.key,12,()=>{ const w=Math.rou
  const m=extMountainCache(Math.max(150,Math.round(g.U*.62)),0),y=sill-m.far.height*.92;
  q.drawImage(m.far,0,y); q.drawImage(m.jested,w*(PORTRAIT?.4:.83)-m.peakX,y+6); q.drawImage(m.ridge,0,y+m.far.height*.1); return c; }); }
 /** A clustered stone pillar, almost black: the layer nearest the camera. */
-function intFrontArt(g){ return intPart('front|'+g.key,12,()=>{ const w=PORTRAIT?70:clamp(VW*.12,80,190),y=-70,h=VH+140;
+function intFrontArt(g){ const rock=mineOn();
+ return intPart((rock?'mfront|':'front|')+g.key,12,()=>{ const w=PORTRAIT?70:clamp(VW*.12,80,190),y=-70,h=VH+140;
+ if(rock)return{c:mineFrontArt(w,h),y,w,h};
  const {c,q}=intCanvas(w,h,1);
  intFade(q,0,0,w*.82,h,0,0,w,0,[[0,'#030406'],[.62,'#0a0d13'],[.8,'#141a23'],[1,'#05070a']]);
  q.fillStyle='rgba(0,0,0,.6)'; for(const f of [.3,.55,.72])q.fillRect(w*f,0,3,h);

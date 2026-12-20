@@ -9,7 +9,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 2. Find a symbol: `npm run where -- <name>` (definition + callers); add `-b` to print a function's or constant's body too (one call, no extra Read).
 3. Shared state shapes are typed in `dev/types.d.ts` (Scene, Expedition, RoadLeg, Game, UIState, Hero, Unit, Combat, Room). Read that instead of guessing fields.
 4. Verify with **`npm run verify`** once per logical change (not after every edit). It reads `git diff`, runs `check` (+ `tsc` if code changed) and only the smoke suites that cover the changed files, in parallel (~2-15 s; docs/art/audio-only changes run `check` alone). `npm run verify -- --dry` shows the plan; `-- --full` runs every suite (~36 s) and is for cross-cutting changes (core/state/data/ui) or a final pre-push pass. The file-to-suite map is `RULES` in `tools/verify.mjs`: add new `js/` files there.
-   Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-35 s; suites: campaign road village location control errand save economy). Never run the unfiltered `npm run smoke` (70 s) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
+   Underlying tools, for targeted use: `npm run check` (~5 s), `npm run smoke -- <suite>` (~2-35 s; suites: campaign road village location control errand mine save economy). Never run the unfiltered `npm run smoke` (70 s) during iteration, and never hand-drive an interactive browser subagent for routine checks (~150k tokens).
    **Visual / styling-only changes** (CSS, terrain, art): skip smoke; capture a single downscaled screenshot or contact sheet via **`npm run shot`** (`npm run shot -- village` or `npm run shot -- "?fixture=..."`) and read that one image (~1.5k tokens).
 5. Do **not** spawn multi-agent workflows or review swarms for small changes; they cost 100k–800k tokens each. Edit directly.
 6. The code map regenerates itself inside `npm run check` (no manual step). One commit per logical change.
@@ -37,7 +37,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 
 ## Layout
 `index.html` loads, in this order: core, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
-(ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
+(ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, errand, mine, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - File roles (what each `core/data/ui/hub/scene/expedition/combat` file does): `docs/SUBSYSTEMS.md`, or the purpose lines in `docs/CODEMAP.md`.
 - Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
@@ -53,7 +53,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 
-- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Manor rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door), Light & dark (`sceneLight`, lantern).
+- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Manor rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`), Light & dark (`sceneLight`, lantern).
 
 ## Recipes
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Change, then fight via a fixture.
@@ -61,6 +61,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`.
 - **Add a village page**: a house in `VBUILD` (`js/village-state.js`) + its page in `villagePage` (`js/village.js`), or a corner HUD button; smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
+- **Add a location** (missions, words, rooms, boss, art): the checklist in `docs/DESIGN-LOCATIONS.md`.
 - **Add a fixture/smoke step**: `dev/dev-fixtures.js` / `dev/dev-smoke.js`.
 
 ## Runtime-drawn figures

@@ -23,11 +23,11 @@ outside and prints the frame interval, long frames and JS ms per pass. An interv
 throttles the CPU to approximate a phone. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
-- `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
+- `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
 - `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&manor=1&done=N`.
-- `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
+- `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
 - `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`.
-- `exterior`: `&start=N&depth=N&camp=N` (`camp=3` on a new game shows the Frozen Manor board), `&road=curio|ambush&curio=<name>`.
+- `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Frozen Manor and shows its sign; `manor=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`.
 
 ## In-game Dev menu (`js/dev-menu.js`)
 A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a small scrolling drawer of cheats for the screen you are on. Off for players:

@@ -15,11 +15,11 @@ function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false
 function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
  if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='hub'; markQuestsSeen();
  if(lastPartyValid()){ UI.party=[...G.last.party];
-  if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission))&&(G.last.mission!=='boss'||G.bossUnlocked))UI.mission=G.last.mission; }
+  if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
  normParty();
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
- if(G.bossUnlocked&&!G.campaignWon&&!lastPartyValid()&&questRevealed('boss'))UI.mission='boss';
+ if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
  ensureMission(); UI.prov=fullPack(); embarkModal(); render(); }
 /** Most of a provision the party may pack now: its pack limit, what the storehouse holds, no flare off the road. */
 function packCap(k){ const m=MISSIONS.find(x=>x.id===UI.mission);
@@ -45,7 +45,7 @@ function destMissions(dest){ return availableMissions().filter(m=>destOf(m)===de
 function selectDest(dest){
  if(curDest()===dest)return;
  const ms=destMissions(dest); if(!ms.length)return;
- const m=ms.find(x=>x.id==='boss'&&G.bossUnlocked&&!G.campaignWon)||ms.find(x=>x.id!=='boss')||ms[0];
+ const m=ms.find(x=>x.objective==='boss'&&!bossWon(x))||ms.find(x=>x.objective!=='boss')||ms[0];
  UI.mission=m.id; if(UI.prov)UI.prov.flare=packCap('flare'); // the flare is a road item: packed on the road, left home elsewhere
 }
 function pickDest(dest){ selectDest(dest); SFX.click(); render(); }
@@ -75,16 +75,17 @@ function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
   <p class="small">${l.rumour}</p><p class="dest-stats small">Reach further camps on the road to learn more.</p></div>`; }
 /** The destination row (embark step 1). */
 function destGridHTML(){ return `<div class="grid dest-grid">${destinations().map(d=>destCardHTML(d)).join('')}${destRumourHTML()}</div>`; }
-/** Embark step 2 for a location: its posted quests (a locked boss shows as such). */
-function questGridHTML(dest){
- return `<div class="grid mission-grid">${destMissions(dest).map(mm=>{const locked=mm.id==='boss'&&!G.bossUnlocked,tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
-  return `<div class="panel mission-card ${UI.mission===mm.id?'picked':''}" ${locked?'style="opacity:.55"':`tabindex="0" role="button" aria-pressed="${UI.mission===mm.id}" data-act="pickMission" data-a1="${mm.id}"`}>
-  ${UI.mission===mm.id?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small">${mm.d}</p>
+/** Embark step 2 for a location: its posted quests. */
+function questGridHTML(dest){ const c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission');
+ return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }
+/** One quest card (embark, and the chooser at a place's sign: act = what tapping it calls with its id). */
+function missionCardHTML(mm,picked,act){ const tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
+ return `<div class="panel mission-card ${picked?'picked':''}" tabindex="0" role="button"
+   aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">${picked?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small">${mm.d}</p>
   <p style="margin-top:8px"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
-  <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]} · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition · <span style="color:#7fd4c9">${missionFoeText(mm)}</span></p>
-  ${questClearHTML(mm)}
-  ${locked?'<p class="red small">Locked — finish the posted manor quests.</p>':''}
-  ${mm.id==='boss'&&G.campaignWon?'<p class="tealc small">The Steward is dismissed. Rematch, if you insist.</p>':''}</div>`;}).join('')}</div>`; }
+  <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]}`
+  +` · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition · <span style="color:#7fd4c9">${missionFoeText(mm)}</span></p>
+  ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
  return `${startPickerHTML()}${pgChips([`+${T.depthBonusGold}g per step walked`,

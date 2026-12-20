@@ -174,7 +174,7 @@ function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
    if(right>VW-m){ const k=Math.max(.55,(VW-m-ws[n-1]/2-x0)/tot); for(let i=0;i<d.length;i++)d[i]=Math.max(d[i]*k,L.spacing*.7); } } }
  const out=[x0]; for(let i=0;i<d.length;i++)out.push(out[i]+d[i]);
  return out; }
-function UH(u){ const base=L.sprite*(u.key==='steward'?1.36:u.big?1.16:u.small?.74:1)*(u.scale||1);
+function UH(u){ const base=L.sprite*(u.side==='enemy'&&ENEMIES[u.key].tall?ENEMIES[u.key].tall:u.big?1.16:u.small?.74:1)*(u.scale||1);
  // reserve real headroom above the sprite for the whole stat plate, so the
  // plate sits clear of the body instead of stacking down over head and torso
  const refY=u.homeY!=null?u.homeY:(u.y!=null?u.y:FLOOR);

@@ -15,14 +15,11 @@
       const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids;
     });
-    await step('locations: the manor camp shows a board, tapping discovers the manor, embark lists its missions', async () => {
-      await toExterior({ camp: String(TUNE.exterior.manorCamp) }); await sleep(250); const s = scene(), room = EXP.map.rooms[EXP.room];
-      const d = s.doors.find(x => String(x.id) === 'loc:manor');
-      if (room.loc !== 'manor' || !d) return 'no location board at the manor camp: ' + room.loc + ' doors=' + s.doors.map(x => x.id);
-      const n = s.doors.length; await discoverLocation('manor');
-      if (G.locations.manor !== 'discovered' || EXP.room !== room.id) return 'not discovered / party moved';
-      await sleep(250); if (s.doors.some(x => String(x.id) === 'loc:manor') || s.doors.length !== n - 1) return 'board still drawn';
+    await step('locations: reaching the manor camp discovers the manor, its sign stays there, embark lists its missions', async () => {
+      await toExterior({ camp: String(TUNE.exterior.manorCamp) }); await sleep(250); const s = scene();
+      if (G.locations.manor !== 'discovered') return 'not discovered on arrival';
       if (JSON.parse(localStorage.getItem(SAVE_KEY)).locations.manor !== 'discovered') return 'not saved';
+      if (!s.doors.some(x => String(x.id) === 'loc:manor')) return 'no sign at the manor camp: ' + s.doors.map(x => x.id);
       finishExpedition(true); await sleep(200); UI.screen = 'hub'; gotoEmbark(); await sleep(60);
       const ids = embarkOffer();
       return (ids === 'short,gather,exterior' && G.quests.revealed.join() === 'short,gather')
@@ -61,9 +58,11 @@
       if (g.quests.revealed.join() !== 'short,gather' || g.bossUnlocked) return 'old save: ' + JSON.stringify(g.quests);
       return defaultQuests({ revealed: ['x', 'long'], sinceReveal: -3 }).revealed.join() === 'long' || 'unknown id kept';
     });
-    await step('locations: no board on replayed camps', async () => {
-      await toExterior({ start: '5' }); await sleep(150);
-      return (!EXP.map.rooms[EXP.room].loc && !scene().doors.some(x => String(x.id) === 'loc:manor')) || 'board on a replayed camp';
+    await step('locations: the sign stands at the manor camp only, on every visit', async () => {
+      const sign = () => scene().doors.some(x => String(x.id) === 'loc:manor');
+      await toExterior({ start: '5' }); await sleep(150); if (!sign() || G.locations.manor !== 'discovered') return 'none setting out from camp 5';
+      for (const c of ['4', '6']) { await toExterior({ start: c, manor: 1 }); await sleep(150); if (sign()) return 'a sign at camp ' + c; }
+      return true;
     });
     await step('endless scaling: one step per camp, larger groups deeper, lower camps easier', async () => {
       await toExterior({}); const hp = d => { EXP.foeDepth = d; return makeEnemyUnit('ghoul', 0, 1).maxHp; };

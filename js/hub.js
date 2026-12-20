@@ -41,7 +41,7 @@ function newGame(){ audio(); startDrone(); SFX.bell();
    narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
     +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free), then tap any building to use it. '
     +'Stock the storehouse at Supplies, pack at the Road Gate and walk the Ještěd Road to reach a camp and return safely. '
-    +'Later, a Notice Board can be raised for advice and manor notices.','To the Village'); } }
+    +'Later, a Notice Board can be raised for advice and quest notices.','To the Village'); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
@@ -50,10 +50,11 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
 /** Village action used by buttons outside the map (Journal checklist, Recruit): opens the house that owns that page. */
 function hubTab(t,place){ villageTab(t,place); }
 /** The narrator's line in the village Journal. */
-function hubNarratorLine(){ return G.campaignWon?'The Steward is dismissed. The house sleeps — one eye open.'
- :!anyLocationDiscovered()?'The Ještěd Road is the only way out of the village. See how far it carries you.'
- :G.bossUnlocked?'The way to the Steward’s hall stands open. He has set a place for you.'
- :'Read the Notice Board, finish what is posted, and the manor’s ways will open up to you.'; }
+function hubNarratorLine(){ const ls=questLocations(),boss=openBoss(); // the place that still has something to tell
+ if(!ls.length)return 'The Ještěd Road is the only way out of the village. See how far it carries you.';
+ if(boss)return place(boss).hubOpen;
+ const won=l=>bossWon(MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss')),l=ls.find(x=>!won(x));
+ return l?PLACES[l.id].hubRead:PLACES[ls[ls.length-1].id].hubWon; }
 function exitToTitle(){ SFX.click(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
 function hubBuild(){ closeModal(); SFX.click(); UI.vBuild=true; UI.vSel=null; UI.vPlace=null; UI.vTray=true; render(); }
@@ -70,7 +71,7 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
  if(!hs.coach)r.push(need('coach','Stagecoach','Not raised — build it (free) so recruits can arrive','hubBuild',null,{img:'v-coach',hot:1}));
  if(!hs.shop)r.push(need('shop','Supplies','Not raised — build it (free) to buy provisions','hubBuild',null,{img:'v-shop',hot:1}));
 
- if(anyLocationDiscovered()&&!hs.board)r.push(need('board','Notice Board','Not raised — advice, manor notices and what the village still needs','hubBuild',null,{img:'v-board',hot:1}));
+ if(anyLocationDiscovered()&&!hs.board)r.push(need('board','Notice Board','Not raised — advice, quest notices and what the village still needs','hubBuild',null,{img:'v-board',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
  if(low.length)r.push(houseNeed('shop',`The storehouse is nearly out of ${low.join(' and ')}`,{hot:1}));
  for(const h of ready.filter(x=>x.stress>=70)){ const at=['abbey','tavern'].find(k=>reliefCan(k).includes(h));
@@ -131,14 +132,15 @@ function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.len
   <div class="vb-march"><span>Ready: ${nHeroes(ready.length)}${go?'':' <span class="small">— four are needed to march</span>'}</span>
   ${uiBtn({label:'Embark',act:'gotoEmbark',tone:go?'primary':''})}</div>`; }
 /** A quest's goal in a few words (the line under its card). */
-function questGoal(m){ return m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='captive'?'Defeat the wardens, free the prisoner':m.objective==='boss'?'Find and dismiss the Steward'
+function questGoal(m){ return m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
  :`Explore ${m.need} of ${m.rooms} rooms`; }
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
-function questNextLine(){ const q=G.quests,T=questTune(),s=n=>n===1?'':'s';
- if(questSchedule().some(e=>e.how==='timed'&&!q.revealed.includes(e.id))){ const n=Math.max(1,T.perReveal-q.sinceReveal);
+function questNextLine(){ const q=G.quests,s=n=>n===1?'':'s',next=nextTimedQuest();
+ if(next){ const n=Math.max(1,questTune(next.l).perReveal-q.sinceReveal);
   return `Next notice after ${n} more expedition${s(n)}.`; }
- const n=Math.max(0,T.bossManorDone-q.manorDone);
- return questRevealed('boss')?'':n?`One last notice waits: ${n} more manor mission${s(n)}.`:'One last notice will be pinned soon.'; }
+ const l=questLocations().find(x=>questSchedule(x).some(e=>e.how==='boss'&&!q.revealed.includes(e.id))); if(!l)return '';
+ const n=Math.max(0,questTune(l).bossManorDone-questDoneAt(l));
+ return n?`One last notice waits: ${n} more ${PLACES[l.id].mission}${s(n)}.`:'One last notice will be pinned soon.'; }
 /** One pinned quest: name, NEW, danger pips, text, goal and reward, Embark (opens the Road Gate with it chosen). */
 function questCardHTML(m,fresh){
  return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
@@ -146,13 +148,15 @@ function questCardHTML(m,fresh){
   <p class="small nb-d">${m.d}</p>
   <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
    ${uiBtn({label:'Embark',act:'embarkQuest',a1:m.id,aria:`Embark on ${esc(m.n)}`})}</div></div>`; }
-/** The notices: the manor's posted quests (`fresh` = ids to mark NEW), or a rumour before the manor is found. */
+/** The notices: posted quests by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the first find. */
 function noticeBoardHTML(fresh){
  if(!anyLocationDiscovered()){ const l=nextUndiscovered();
   return l?`<div class="nb-card nb-rumour"><b class="nb-n">A rumour</b><p class="small nb-d">${l.rumour}</p>
    <p class="small">Reach further camps on the Ještěd Road to learn more.</p></div>`:''; }
- const posted=questSchedule().map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id)),more=questNextLine();
- return `<div class="nb-list">${posted.map(m=>questCardHTML(m,fresh.includes(m.id))).join('')}</div>
+ const more=questNextLine(),ls=[...questLocations()].reverse();
+ const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id))
+  .map(m=>questCardHTML(m,fresh.includes(m.id))).join('');
+ return `${ls.map(l=>`${ls.length>1?`<h4 class="vb-sec">${l.n}</h4>`:''}<div class="nb-list">${cards(l)}</div>`).join('')}
   ${more?`<p class="small nb-more">${more}</p>`:''}`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, exitToTitle, hubBuild, hubTab, newGame});

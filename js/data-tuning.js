@@ -94,6 +94,7 @@ const TUNE={
  },
  // location missions are HARDER than the road and pay MORE: they scale like the road at an EFFECTIVE CAMP =
  // max(unlock camp, round(best camp x share)) + offset[mission id] (share 1 = never softer than the road you have reached);
+ // Pay: mission rewards are authored at manorCamp and grow from there by the effective camp, the same scale for every location;
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
@@ -137,7 +138,8 @@ const TUNE={
   // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
   campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
-  manorCamp:5,            // the Frozen Manor's board appears on the signpost of the first camp >= this that is a new best
+  manorCamp:5,            // the Frozen Manor's board is discovered on reaching this camp; its sign stands here and leads in
+  mineCamp:10,            // ... and the same for the Drowned Mine
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

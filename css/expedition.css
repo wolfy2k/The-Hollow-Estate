@@ -103,7 +103,8 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .loot-chip{display:inline-flex;align-items:center;gap:5px;font-size:calc(15px*var(--ts,1));color:var(--parch);white-space:nowrap;border-radius:4px}
 .loot-chip[hidden]{display:none}
 .loot-chip.crest,.loot-chip.crest .lc-i{color:#7fd4c9}.loot-chip.bust,.loot-chip.bust .lc-i{color:#c9a7e8}
-.loot-chip .lc-i{font-style:normal;font-size:.8em;color:#c9a45c}
+.loot-chip .lc-i{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.8em;line-height:1;color:#c9a45c}
+.loot-chip .lc-i svg{display:block}
 .loot-chip.gold{font-family:Cinzel,serif}
 .loot-chip.gold .lc-i{color:#e8b54d}
 .turn-chips:not(:empty)~#loot-tray{margin-left:0}

@@ -162,8 +162,8 @@ function doorPlaque(ctx,r,known,x,y,w,hover,rec){
   // readable size, short form next, then a measured font shrink — the
   // text is never clamped into a pill narrower than itself.
   const icon=!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
-  const label=!known?'Unexplored':{entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:'Strongroom',rest:'Rest',boss:'The Steward',empty:'Empty'}[r.type]||'Room';
-  const short=!known?'Unknown':{entrance:'Exit',battle:'Battle',curio:'Curio',treasure:'Chest',rest:'Rest',boss:'Steward',empty:'Empty'}[r.type]||'Room';
+  const label=!known?'Unexplored':{entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossName,empty:'Empty'}[r.type]||'Room';
+  const short=!known?'Unknown':{entrance:'Exit',battle:'Battle',curio:'Curio',treasure:place().chest,rest:'Rest',boss:place().bossShort,empty:'Empty'}[r.type]||'Room';
   const fitPlaque=(txt,base)=>{ ctx.font=`700 ${base}px Cinzel,serif`;
    const mw=ctx.measureText(txt).width;
    if(mw+16<=w)return{txt,fs:base,tw:mw+16};

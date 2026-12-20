@@ -57,20 +57,20 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
    narrate(pickNarr('dd'),3400); SFX.death(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); }
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
-   if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?'The winter collects.':'The manor collects.'));
+   if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?'The winter collects.':place().collects));
    else{u.hp=0;floater(u.x,fy(u,60),'REFUSES TO DIE','#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
- if(u.key==='steward'&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2){ u.phase2=true;
-  const s=scene();
-  showBanner('THE HOUSE RULES CHANGE','“You are, I am afraid, becoming a disturbance.”',true,2300);
-  narrate('The Steward straightens his cuffs. Somewhere above, every key in the manor turns at once.',4400);
-  SFX.bell(); SFX.creak(); shake(2.6); flash('190,150,255',.24);
-  burst(u.x,cy(u),40,'220,180,255',230,.9,3.4);
-  (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:'220,180,255'});
-  await gsleep(1150); } }
+ if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }
+/** A location boss at half HP: banner, narrator, bell, burst; the Perkmistr also blows the lantern down. */
+async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
+ showBanner(A.turn,A.line,true,2300); narrate(A.say,4400);
+ SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
+ burst(u.x,cy(u),40,A.col,230,.9,3.4); (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:A.col});
+ if(A.torch&&EXP.torch>A.torch){ EXP.torch=A.torch; updateHUD(); }
+ await gsleep(1150); }
 async function killEnemy(u){ u.dead=true;u.hp=0;
  clog(esc(u.name)+' is destroyed.');
- if(ENEMIES[u.key].boss)narrate('The Steward’s keys ring once against the stone, then never again.',4600);
+ if(BOSS_ACTS[u.key])narrate(BOSS_ACTS[u.key].dies,4600);
  SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
  floater(u.x,fy(u,50),'DESTROYED','#e8f1f8',28);
  await tween(900,(e,p)=>{u.deathP=e;u.deathT=p;});
@@ -125,7 +125,8 @@ function classFlourish(actor,kind){ const s=scene();
   alchemist:['160,240,120','bubbles'],hunter:['255,190,120','sparks'],cantor:['190,225,255','notes'],
   reaver:['190,230,220','sweep'],hussite:['230,90,70','ring'],pilgrim:['235,225,200','bubbles'],nun:['255,70,80','shards'],
   zealot:['255,130,60','sparks'],harpooner:['255,190,110','sweep'],
-  steward:['220,180,255','ring'],widow:['200,180,255','notes'],doll:['255,190,210','sparks'],
+  steward:['220,180,255','ring'],perkmistr:['150,225,235','ring'],permonik:['255,200,120','sparks'],
+  widow:['200,180,255','notes'],doll:['255,190,210','sparks'],
   leech:['170,240,140','bubbles'],hound:['255,170,130','sparks'],ghoul:['170,225,255','shards'],
   servant:['255,220,170','sparks'],revenant:['200,215,235','sweep']}[cls]||['255,215,106','sparks'];
  const [col,style]=conf;

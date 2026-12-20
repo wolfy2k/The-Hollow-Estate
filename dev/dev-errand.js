@@ -10,6 +10,9 @@
     chest: { type: 'curio', curio: 'Locked Strongbox' }, portrait: { type: 'curio', curio: 'Ancestor’s Portrait' },
     grave: { type: 'curio', curio: 'Snowdrift Grave' }, table: { type: 'curio', curio: 'Dining Table, Set for Twelve' },
     confessional: { type: 'curio', curio: 'Confessional' }, rubble: { type: 'curio', curio: 'Rubble-Choked Doorway' },
+    orecart: { type: 'curio', curio: 'Derailed Ore Cart' }, barbara: { type: 'curio', curio: 'Saint Barbara’s Niche' },
+    canary: { type: 'curio', curio: 'Canary Cage' }, winch: { type: 'curio', curio: 'Winch over the Flooded Shaft' },
+    powder: { type: 'curio', curio: 'Powder Store' }, silvervein: { type: 'curio', curio: 'Vein of Native Silver' },
     rest: { type: 'rest', curio: '' }
   };
   const fin = (...n) => n.every(v => Number.isFinite(v));
@@ -74,7 +77,7 @@
       }
       for (const k of Object.keys(FOOT_ROOM)) {
         const room = k === 'chest' ? { type: 'treasure' } : ROOMS[k];
-        const e = leftEdge((g, x, y) => drawRoomPropKind(g, 0, room, x, y));
+        const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : drawRoomPropKind(g, 0, room, x, y)); // the mine's rest
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);
       }
       return bad.length ? bad.slice(0, 4).join('; ') : true;

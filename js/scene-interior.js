@@ -89,9 +89,10 @@ function drawInteriorBG(ctx,t,dt){ const s=scene(),g=intGeo(),P=intPan(s),st=int
  const art=intRoomArt(st.room,st.back);
  ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
  intOutside(ctx,t,g,P,art);
- ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2);
+ ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); mineWheel(ctx,t,g,P,art);
  const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
  ctx.save(); ctx.transform(1,0,c,1,e,0); ctx.drawImage(F.c,F.x,F.y,F.w,F.h); ctx.restore();
+ if(art.pool)mineLive(ctx,t,g,P,art);
  for(const side of [-1,1]){ const W=side<0?art.left:art.right,m=intSideMap(g,P,side);
   ctx.drawImage(W.c,W.x*m.a+m.b,W.y,W.w*m.a,W.h); }
  intDoorsDraw(ctx,t,s,g,P,st);

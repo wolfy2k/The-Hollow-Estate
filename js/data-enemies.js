@@ -26,12 +26,18 @@ const ENEMIES={
  leech:{name:'Cellar Leech',img:'assets/e-leech.webp',hp:34,dmg:[5,9],spd:3,dodge:0,prot:10,crit:5,small:1,
   skills:[{n:'Lamprey Maw',from:[1,2],to:[1,2],acc:90,crit:6,mult:.9,fx:{blight:[4,3,75],healSelf:4}},
           {n:'Bile Spit',from:[2,3],to:[2,3,4],acc:86,crit:5,mult:.6,fx:{blight:[3,3,80]}}]},
- steward:{name:'The Hollow Steward',img:'assets/e-steward.webp',maxW:.72,hp:150,dmg:[10,18],spd:6,dodge:10,prot:25,crit:12,
+ steward:{name:'The Hollow Steward',img:'assets/e-steward.webp',maxW:.72,tall:1.36,hp:150,dmg:[10,18],spd:6,dodge:10,prot:25,crit:12,
   big:1,boss:1,stunRes:50,
   skills:[{n:'Key of Teeth',from:[1,2,3],to:[1,2],acc:90,crit:12,mult:1.05,fx:{bleed:[3,3,70]}},
           {n:'The Lantern Screams',from:[1,2,3,4],to:'allE',acc:88,crit:0,mult:.35,stress:10},
           {n:'Dismissal',from:[1,2],to:[1,2,3],acc:86,crit:8,mult:.8,fx:{push:2,stun:45}},
           {n:'House Rules',from:[2,3,4],to:[2,3,4],acc:90,crit:4,mult:.5,stress:12,fx:{debuff:{dmg:-20},rounds:2}}]},
+ perkmistr:{name:'The Perkmistr',gloss:'master of the drowned mine',img:'assets/e-perkmistr.webp',maxW:1.1,tall:1.36,back:1,hp:185,
+  dmg:[11,19],spd:4,dodge:4,prot:30,crit:8,big:1,boss:1,stunRes:60,
+  skills:[{n:'The Great Pick',from:[1,2,3],to:[1,2],acc:88,crit:14,mult:1.1,fx:{debuff:{prot:-15},rounds:2}},
+          {n:'The Mountain Settles',from:[1,2,3,4],to:'allE',acc:82,crit:4,mult:.5,fx:{stun:12}},
+          {n:'Cloud of Firedamp',from:[1,2,3,4],to:[2,3,4],acc:88,crit:0,mult:.3,stress:8,fx:{blight:[4,3,75]}},
+          {n:'Your Name on the Shift List',from:[1,2,3,4],to:[3,4],acc:90,crit:4,mult:.5,stress:14,fx:{pull:2}}]},
  /* Newer enemies; `back` = sort rank (0 = front line). */
  wolf:{name:'Snowdrift Stalker',img:'assets/e-wolf.webp',maxW:1,back:0,hp:24,dmg:[6,11],spd:10,dodge:14,prot:0,crit:14,small:1,
   skills:[{n:'Drift Fang',from:[1,2,3],to:[1,2],acc:92,crit:16,mult:1,fx:{bleed:[3,3,72]}},
@@ -85,6 +91,11 @@ const ENEMIES={
   skills:[{n:'Pickaxe Swing',from:[1,2],to:[1,2],acc:86,crit:12,mult:1.2},
           {n:'Cave-In',from:[1],to:'allE',acc:78,crit:4,mult:.45},
           {n:'Dead Man’s Lamp',from:[2,3],to:[1,2,3],acc:90,crit:0,mult:.2,stress:10,fx:{debuff:{acc:-15},rounds:2}}]},
+ permonik:{name:'Permoník',gloss:'the knocker in the rock',img:'assets/e-permonik.webp',back:2,hp:20,dmg:[4,8],spd:8,dodge:14,prot:5,
+  crit:10,small:1,
+  skills:[{n:'Little Pick',from:[1,2],to:[1,2],acc:92,crit:14,mult:1},
+          {n:'Loose Stone',from:[2,3,4],to:[1,2,3,4],acc:86,crit:8,mult:.6,fx:{stun:25}},
+          {n:'Three Knocks',from:[2,3,4],to:[2,3,4],acc:90,crit:0,mult:0,stress:11}]},
  ratcatcher:{name:'Plague Ratcatcher',img:'assets/e-ratcatcher.webp',back:2,hp:24,dmg:[4,8],spd:6,dodge:8,prot:0,crit:8,
   skills:[{n:'Cage of Rats',from:[2,3,4],to:'allE',acc:82,crit:0,mult:.3,fx:{bleed:[2,3,55]}},
           {n:'Censer of Rot',from:[2,3,4],to:[1,2,3],acc:86,crit:4,mult:.6,fx:{blight:[4,3,80]}},
@@ -107,3 +118,12 @@ const ENEMIES={
 };
 /** Stress an enemy skill deals to a hero: its listed value scaled by TUNE.stress.enemyMult. */
 function skillStress(sk){ return Math.round((sk.stress||0)*TUNE.stress.enemyMult); }
+/** What a location boss does on stage: `col` of its ring and burst, the half-HP turn (banner, line, narrator, optional `torch` = the
+    lantern falls to this light), and the narrator's line when it dies. */
+const BOSS_ACTS={
+ steward:{col:'220,180,255',flash:'190,150,255',turn:'THE HOUSE RULES CHANGE',line:'“You are, I am afraid, becoming a disturbance.”',
+  say:'The Steward straightens his cuffs. Somewhere above, every key in the manor turns at once.',torch:0,
+  dies:'The Steward’s keys ring once against the stone, then never again.'},
+ perkmistr:{col:'150,225,235',flash:'90,190,205',turn:'THE LAMPS GO OUT',line:'“Below this level, we work by feel.”',
+  say:'The Perkmistr closes one great hand, and every flame in the mine bows down. Oil may wake the lantern again.',torch:24,
+  dies:'The Perkmistr sets down his pick, gently, as one does at the end of a shift. The rock closes over him.'}};

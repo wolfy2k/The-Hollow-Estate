@@ -89,9 +89,16 @@ function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.fo
 function bossComposition(m){ if(!m.foeMix)return m.foes||['servant','steward','doll','widow'];
  const out=[]; m.foeMix.forEach(pool=>out.push(pick(pool.filter(k=>!out.includes(k)))));
  return out.sort((a,b)=>backOf(a)-backOf(b)); }
+/** Foes of a location with its own pools (LOCATIONS[].foes by tier, `heavy` groups), front line first; null = the manor's pools. */
+function locationComposition(t){ const l=missionLocation(mission()); if(!l||!l.foes)return null;
+ const pool=l.foes[Math.max(2,t)];
+ /** @type {any} */ const H=l.heavy; const comp=H&&Math.random()<H[0]?[pick(H[1]),pick(pool),pick(H[2])]
+  :Array.from({length:RI(3,4)},()=>pick(pool));
+ return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 function enemyComposition(room){ const t=EXP.tier;
  if(room.type==='boss')return bossComposition(mission());
  if(isExterior())return extComposition(room);
+ const own=locationComposition(t); if(own)return own;
  const pool=t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']
   :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul','footman','gnawer','marionette','bride','mold','peddler','ratcatcher','miner','vodnik','hulk']
   :['ghoul','hound','widow','doll','leech','servant','widow','wolf','gnawer','bride','shade','dancer','footman','mold','polednice','warden','spinner','cert','hulk','ratcatcher'];
@@ -128,8 +135,8 @@ async function enterRoomCombat(opts){ const s=scene();
   showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);
   narrate(pickNarr('extAmbush'),3800);
  }else{
-  showBanner(room.type==='boss'?(mission().foeName||'THE HOLLOW STEWARD'):isExterior()?'FOES AHEAD':'AMBUSH',
-   room.type==='boss'?(mission().foeLine||'He has kept this house for a century.'):(isExterior()?['A small skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
+  showBanner(room.type==='boss'?(mission().foeName||place().bossBanner):isExterior()?'FOES AHEAD':'AMBUSH',
+   room.type==='boss'?(mission().foeLine||place().bossLine):(isExterior()?['A small skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
   if(room.type==='boss'&&!mission().foeName)narrate(pickNarr('boss'),4200);
  }
  updateHUD();
@@ -146,10 +153,10 @@ async function enterRoomCombat(opts){ const s=scene();
    u.y=starts[i].y+(u.homeY-starts[i].y)*ee;
    u.alpha=Math.min(1,st*1.7); }); });
  enemies.forEach(u=>{u.x=u.homeX;u.y=u.homeY;u.alpha=1;});
- if(room.type==='boss'){ const st=enemies.find(u=>u.key==='steward');
-  if(st){ shake(3); flash('190,150,255',.22); SFX.bell(); SFX.creak();
-   (s.rings=s.rings||[]).push({x:st.x,y:st.y-6,t:0,col:'220,180,255'});
-   burst(st.x,cy(st),42,'220,180,255',230,.9,3.4);
+ if(room.type==='boss'){ const st=enemies.find(u=>BOSS_ACTS[u.key]),act=st&&BOSS_ACTS[st.key];
+  if(st){ shake(3); flash(act.flash,.22); SFX.bell(); SFX.creak();
+   (s.rings=s.rings||[]).push({x:st.x,y:st.y-6,t:0,col:act.col});
+   burst(st.x,cy(st),42,act.col,230,.9,3.4);
    updateHUD(); await gsleep(1050); } } // banner, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
  if(!G.seenCombat){G.seenCombat=true;save();}

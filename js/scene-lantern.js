@@ -50,7 +50,7 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
   <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span></div>`).join('');
  const oil=`Lantern Oil +${T.oilGain} light${ext?' · burn it at a camp':''} · ${EXP.prov.oil} in supplies`;
  const X=TUNE.exterior,fire=ext?`Rest by a camp fire (once per camp): +${X.restTorchGain} light, and never below ${X.restTorchFloor}. `
-  +'Oil on top keeps the lantern bright.':`Resting in a servants’ room trims the lantern: +${TUNE.expedition.restTorchGain} light.`;
+  +'Oil on top keeps the lantern bright.':`${place().restTip}: +${TUNE.expedition.restTorchGain} light.`;
  mm.innerHTML=`<h3>The Lantern · Light ${Math.round(EXP.torch)}/100</h3>
   <p class="small map-intro">Lower light makes fights harder and wears the party down, but darkness pays better.</p>
   <div class="lt-ladder">${rows}</div>

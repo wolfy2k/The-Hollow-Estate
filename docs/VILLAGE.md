@@ -19,7 +19,7 @@ graveyard, stagecoach and embark are reused.
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest
   reached (`G.path.best`) are shown dimmed and refuse a click. Click a reached camp = embark from there.
-- **Locations** (Frozen Manor at camp 5, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
+- **Locations** (Frozen Manor at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
   (embark to it); the next undiscovered one appears as a "? ? ?" rumour once it is within reach (`best + 2` camps).
 - **Shared top bar + minimal corner HUD:** the standard `topbar()` sits above the map (brand, week, gold/crests/busts with spend pops,
   How to play, Settings, Fullscreen), while the map stage corners hold Roster (top left), Journal (top right), Build (bottom left) and
@@ -92,7 +92,7 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) and `v-manor` |
+| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-manor` and `v-mine` (`dev/make_mine_art.py`) |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (`hubRoster`, hero page, hero upgrades, `recruit`).

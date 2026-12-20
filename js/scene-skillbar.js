@@ -36,10 +36,10 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
    sub:room.rested?'done at this camp':'heal · calm · '+(gl>0?'+'+gl+' light':'lantern full'),
    title:`Once per camp: heal and calm the party, and relight the lantern (at least ${TUNE.exterior.restTorchFloor} light)`})); }
  if(open&&room.type==='curio')go('search','Investigate',esc(room.curio));
- if(open&&room.type==='treasure')go('chest',ext?'Loot the Strongbox':'Loot the Strongroom',ext?'snowbound':'spoils of the house');
+ if(open&&room.type==='treasure')go('chest',ext?'Loot the Strongbox':'Loot the '+place().strong,ext?'snowbound':place().loot);
  if(open&&room.type==='rest')go('fire',ext?'Rest at Lean-To':'Rest Here','once');
  if(open&&(room.type==='battle'||room.type==='boss'))out.push(actCard({art:'swords',main:true,act:'enterRoomCombat',
-  label:room.type==='boss'?'Face '+(mission().foeShort||'the Steward'):'Face Them'}));
+  label:room.type==='boss'?'Face '+(mission().foeShort||place().bossFace):'Face Them'}));
  if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:'Return in Triumph',sub:'objective done'}));
  const home=rideHomeCard(room); if(home)out.push(home);
  return out; }
@@ -117,7 +117,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  if(C.phase!=='player'||!u||u.side!=='hero'){
   bar.onpointerover=bar.onpointerleave=null;
   const it=u&&u.side==='enemy'&&!u.stun?u._intent:null;
-  const head=u?esc(u.name)+(it?' — '+esc(it.label)+(it.tgt?(it.tgt==='all'?' · all ranks':' → rank '+it.tgt):''):' acts…'):isExterior()?'The road holds its breath…':'The manor stirs…';
+  const head=u?esc(u.name)+(it?' — '+esc(it.label)+(it.tgt?(it.tgt==='all'?' · all ranks':' → rank '+it.tgt):''):' acts…'):isExterior()?'The road holds its breath…':place().stirs;
   const hc=it?it.col:u&&u.side==='enemy'?'#ffab9e':'#ffe9b8';
   bar.innerHTML=`<div class="turn-status" title="Tap to hurry"><span class="ts-head"
    style="color:${hc}">${head}</span><span class="ts-log">${scene().lastAction||''}</span></div>`;

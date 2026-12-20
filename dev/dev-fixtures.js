@@ -19,9 +19,10 @@
     localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
     if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
+    if (p.mine) { mineState(parseInt(p.mine, 10) - 1 || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
-  /** ?fixture=village[&best=N&manor=1&done=N&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&best=N&manor=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     window.__fixtureReady = false;
     localStorage.clear();
@@ -32,6 +33,7 @@
     if (p.freeze || p.reduce) document.body.classList.add('reduce-motion');
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
     if (p.manor || p.done != null) manorState(parseInt(p.done || '0', 10) || 0);
+    if (p.mine) mineState(parseInt(p.mine, 10) - 1 || 0);
     if (p.up != null) {
       const lv = clamp(parseInt(p.up, 10) || 0, 0, 3);
       for (const k of Object.keys(G.upgrades)) G.upgrades[k] = lv;
@@ -73,6 +75,13 @@
     G.locations.manor = 'discovered'; G.quests = defaultQuests(); revealInitialQuests();
     for (let i = 0; i < done; i++) questExpeditionDone(true);
   }
+  /** The Drowned Mine discovered with every one of its quests posted; done = completed mine missions. */
+  function mineState(done) {
+    G.locations.mine = 'discovered'; revealInitialQuests(); const l = locationById('mine');
+    l.missions.forEach(id => { if (!G.quests.revealed.includes(id)) G.quests.revealed.push(id); });
+    G.quests.heroQuest = { cls: 'nun', mission: 'lastshift' }; G.quests.done.mine = done || 0;
+    G.path.best = Math.max(G.path.best, TUNE.exterior.mineCamp);
+  }
   async function toEmbark(p) {
     await toHub(p || {});
     if (p && p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
@@ -94,7 +103,7 @@
   }
   async function toExplore(p) {
     await toHub({ manor: 1, best: p && p.best }); swapParty(p); gotoEmbark(); await sleep(60);
-    if (p && p.mission) UI.mission = p.mission; // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
+    if (p && p.mission) { if (missionLocation(MISSIONS.find(m => m.id === p.mission) || MISSIONS[0]).id === 'mine') mineState(); UI.mission = p.mission; } // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
     startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
     hideGuide();
@@ -122,6 +131,7 @@
   /** Exterior expedition fixture ("The Ještěd Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
   async function toExterior(p) {
     await toEmbark();
+    if (p.manor) G.locations.manor = 'discovered'; // the road then offers the next location's board
     const startN = Math.max(0, parseInt(p.start || '0', 10) || 0);
     if (G.path.best < startN) G.path.best = startN;
     UI.startCamp = startN; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
@@ -181,6 +191,6 @@
     return r;
   }
 
-  Object.assign(DEV, { buildAll, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
+  Object.assign(DEV, { buildAll, mineState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
   window.__dev = { runFixture };
 })(window.DEV);

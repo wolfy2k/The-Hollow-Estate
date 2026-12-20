@@ -1,3 +1,3 @@
-# js/scene-interior-decor.js · 239 lines
+# js/scene-interior-decor.js · 242 lines
 Furniture of the manor rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
-Functions: intPlan:8 intItem:26 intInk:31 intPoly:32 intWindow:36 intGlass:53 intCurtains:62 intPier:72 intPortrait:82 intSitter:96 intSconce:122 intHearth:128 intSkull:144 intStairs:150 intRuin:169 intNearArt:183 intShadow:190 intBars:194 intChair:196 intTable:200 intHeap:205 intCoats:210 intOutsideArt:220 intFrontArt:231
+Functions: intPlan:8 intItem:27 intInk:32 intPoly:33 intWindow:37 intGlass:54 intCurtains:63 intPier:73 intPortrait:83 intSitter:97 intSconce:123 intHearth:129 intSkull:145 intStairs:151 intRuin:170 intNearArt:184 intShadow:191 intBars:195 intChair:197 intTable:201 intHeap:206 intCoats:211 intOutsideArt:221 intFrontArt:232

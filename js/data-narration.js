@@ -76,6 +76,45 @@ const NARR={
   'A child’s shoe by the skirting board. One shoe.',
   'The wallpaper pattern repeats. So does something else.'
  ],
+ mineStart:[
+  'The cage goes down for a long time. The rope above you does not move at all.',
+  'Saint Barbara keeps the gate. She looks tired.',
+  'Forty-one men went down on the last shift. The tally board says forty-two are still below.',
+  'Silver built the manor. This is where they kept the bill.'
+ ],
+ mineRoom:[
+  'Water stands ankle-deep and perfectly still. Then, one ring, from nowhere.',
+  'Pick marks in the rock, fresh and patient, all from the other side.',
+  'The props lean a little closer together than they did.',
+  'A boot floats past. After a while, the other one.',
+  'Three knocks. You count the party. Nobody knocked.'
+ ],
+ mineCrit:[
+  'A telling blow!','The dark recoils — briefly.','Struck clean, like ore from a good seam.','The whole gallery rings with it.'
+ ],
+ mineHeroCritTaken:[
+  'A grievous wound, and the mind frays with the flesh.','Blood in the water. It spreads a long way.','The mountain takes its share.'
+ ],
+ mineDeath:[
+  'Another tag left out on the tally board.','The lamp rolls, gutters, and sinks.',
+  'What the mine takes, it keeps below the water line.','The village will ring the bell once, and mean it.'
+ ],
+ mineAfflict:[
+  'The mind, that frail lantern, gutters.','Something in them has started to count the drips.',
+  'So much stone above. They have only now thought of it.'
+ ],
+ mineVictory:[
+  'The knocking stops. It is only listening.','A gallery cleared. The water forgets them already.','Quiet, of the kind that does not last.'
+ ],
+ mineRetreat:[
+  'Up, and up, and do not look at the rope.','Alive, wet, and laden enough. That will do.',
+  'The mine keeps its shift. You have handed in your tags.'
+ ],
+ mineBoss:[
+  'He was mine-master when there was a mine. The mountain kept him on.',
+  'The wheel turns. Nothing turns it. He nods, as if you were late.',
+  'He reads the names aloud. Yours are written in the same hand as all the others.'
+ ],
  extStart:[
   'The village lanterns shrink behind the pines. Ahead, the Ještěd Road climbs into white silence.',
   'Above the ridge, Ještěd’s beacon turns through the snow. Below it, the tracks divide.',
@@ -158,8 +197,10 @@ const BARKS={
  dd:['“Not… yet…”','“Hold the lantern… hold it…”','“I can hear the bell…”'],
  saved:['“I’m here. I’m still here.”','“Thank you. Thank you.”','“Not today, then.”'],
  flee:['“Run! Now!”','“Back — back!”']};
+/** A location with its own lines (PLACES[].narr, e.g. 'mine') answers for the plain keys: room -> mineRoom. */
+function narrKey(key){ const p=EXP&&!isExterior()?place().narr:'',k=p+key[0].toUpperCase()+key.slice(1); return p&&NARR[k]?k:key; }
 /* Narrator lines never repeat within one expedition until the pool runs dry. */
-function pickNarr(key){ const pool=NARR[key]||NARR.room,sc=scene();
+function pickNarr(key){ key=narrKey(key); const pool=NARR[key]||NARR.room,sc=scene();
  sc.narrSeen=sc.narrSeen||{}; const seen=sc.narrSeen[key]=sc.narrSeen[key]||new Set();
  let fresh=pool.filter(l=>!seen.has(l));
  if(!fresh.length){seen.clear();fresh=pool;}

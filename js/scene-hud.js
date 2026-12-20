@@ -74,7 +74,7 @@ function objectiveShort(){ const m=mission();
  if(EXP.objectiveDone)return 'Objective done';
  if(m.objective==='explore')return `Rooms ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics ${EXP.relics}/${m.need}`;
- return 'Find the Steward'; }
+ return m.objective==='captive'?'Find '+m.foeShort:'Find '+place().bossFace; }
 function toggleMuteScene(){ applyMute(!muted); }
 function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; if(s.mapOpen){ s.lightOpen=false; s.lootOpen=false; } SFX.click(); updateHUD(); }
 function retreatClick(){ const s=scene(); if(EXP.over)return;
@@ -109,7 +109,8 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
 function hudLoot(){ const s=scene(),tray=$('#loot-tray'); if(!tray)return;
  if(!tray.firstChild){ const chip=(k,ic,name)=>`<span class="loot-chip ${k}" title="${name}"><i class="lc-i" aria-hidden="true">${ic}</i>`
    +`<span class="lc-n"></span><span class="sr-only"> ${name}</span></span>`;
-  tray.innerHTML=chip('gold','●','gold')+`<span class="lc-heir">${chip('crest','◆','crests')}${chip('bust','♟','busts')}</span>`; }
+  tray.innerHTML=chip('gold',resIcon('gold'),'gold')
+   +`<span class="lc-heir">${chip('crest',resIcon('crest'),'crests')}${chip('bust',resIcon('bust'),'busts')}</span>`; }
  const set=(k,n,fmt)=>{ const c=/** @type {HTMLElement} */(tray.querySelector('.'+k));
   c.hidden=k!=='gold'&&!n; countTo(/** @type {HTMLElement} */(c.querySelector('.lc-n')),n,fmt); };
  set('gold',EXP.gold,fmtGold); set('crest',EXP.crests||0,String); set('bust',EXP.busts||0,String);
@@ -205,7 +206,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
  EXP.map.edges.forEach(([a,b])=>{ if(a!==EXP.room&&b!==EXP.room)return;
   edge(a,b,'stroke="#080706" stroke-width="11"');
   edge(a,b,'stroke="#e8c36a" stroke-width="6"');});
- const typeName={entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:'Strongroom',rest:'Rest',boss:'The Steward',empty:'Empty room'};
+ const typeName={entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossName,empty:'Empty room'};
  const btns=rooms.map(r=>{const [x,y]=px(r),here=r.id===EXP.room,reach=adj.includes(r.id);
   const known=r.visited||r.scouted;
   const icon=!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
@@ -215,7 +216,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
   return `<button class="room-btn ${cls}"
    style="left:${x/W*100}%;top:${y/H*100}%"
    aria-label="${here?'Current room':reach?'Walk to':'Room'}: ${known?typeName[r.type]||'Room':'unexplored'}, ${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">YOU ARE HERE</span>`:''}</button>`;}).join('');
- mm.innerHTML=`<h3>The Manor Map</h3><p class="small map-intro">Tap a dashed gold ring to walk there. Doors work too (←/→).</p>
+ mm.innerHTML=`<h3>${place().map}</h3><p class="small map-intro">Tap a dashed gold ring to walk there. Doors work too (←/→).</p>
   <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>
   <div class="map-legend">
    <span class="lg"><span class="sw here">⌖</span>You are here</span>
@@ -224,5 +225,5 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
    <span class="lg"><span class="sw cleared">✓</span>Cleared</span>
    <span class="lg"><span class="sw scouted">◆</span>Scouted</span>
    <span class="lg"><span class="sw">?</span>Unexplored</span>
-   <span class="lg lg-icons">⚔ battle · ✦ curio · ◆ strongroom · ☾ rest · ♜ Steward · ⌂ entrance</span>
+   <span class="lg lg-icons">⚔ battle · ✦ curio · ◆ ${place().strong.toLowerCase()} · ☾ rest · ♜ ${place().bossShort} · ⌂ entrance</span>
   </div>`; }

@@ -137,6 +137,7 @@ button[data-act]:disabled{cursor:not-allowed}
 .res{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-family:Cinzel,serif;font-size:var(--fs-meta)}
 .res b{color:#fff;font-family:'Crimson Pro',Georgia,serif;font-size:1.1em}
 .coin{color:var(--amber)}.crest{color:#7fd4c9}.bust{color:#c9a7e8}
+.res>span{display:inline-flex;align-items:center;gap:.35em}.res-i{display:block;flex:none;width:.8em;height:.8em}
 .content{flex:1;padding:18px var(--cpad) 44px;max-width:1240px;width:100%;margin:0 auto}
 .panel{background:var(--panel-bg);border:1px solid var(--line);border-radius:6px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(232,207,148,.06)}
 .panel h3{color:var(--gold2);margin-bottom:10px;font-size:var(--fs-h3)}

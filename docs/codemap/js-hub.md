@@ -1,3 +1,3 @@
-# js/hub.js · 159 lines
+# js/hub.js · 163 lines
 Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
-Functions: render:7 renderTitle:17 titleParallax:32 newGame:37 continueGame:45 hubTab:51 hubNarratorLine:53 exitToTitle:57 hubBuild:59 need:63 nHeroes:64 houseNeed:65 resStr:66 needsUrgent:69 needsLevels:83 needsHouses:86 needsSpend:99 needTileHTML:111 needUpsHTML:117 villageNeeds:122 villageNeedsHTML:128 questGoal:134 questNextLine:137 questCardHTML:143 noticeBoardHTML:150
+Functions: render:7 renderTitle:17 titleParallax:32 newGame:37 continueGame:45 hubTab:51 hubNarratorLine:53 exitToTitle:58 hubBuild:60 need:64 nHeroes:65 houseNeed:66 resStr:67 needsUrgent:70 needsLevels:84 needsHouses:87 needsSpend:100 needTileHTML:112 needUpsHTML:118 villageNeeds:123 villageNeedsHTML:129 questGoal:135 questNextLine:138 questCardHTML:145 noticeBoardHTML:152

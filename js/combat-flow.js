@@ -121,7 +121,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
   if(dmg>0){ const heavy=dmg>=TUNE.combat.heavyDmgAbs||dmg>=t.maxHp*TUNE.combat.heavyDmgFrac, lethal=dmg>=t.hp;
    if(crit)shake(3.6,dir,.3);
    else if(lethal)shake(3,dir,.3);
-   else if(actor.key==='steward')shake(2.6,dir,.3);
+   else if(BOSS_ACTS[actor.key])shake(2.6,dir,.3);
    else if(heavy)shake(2.2,dir,.25);
    if((crit||heavy||lethal)&&!reducedMotion())s.hitStop=crit?.085:.065;
    // a hero taking a hit reddens the screen EDGES; ordinary hits no longer

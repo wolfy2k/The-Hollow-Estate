@@ -78,11 +78,15 @@ function uiBtn(o){ const c=['btn'];
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
  const lbl=o.icon?barIcon(o.icon)+`<span class="btn-lbl">${o.label}</span>`:o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
+/** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
+const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
+ bust:'M5 .8a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM1.4 9.2c0-2.3 1.6-3.4 3.6-3.4s3.6 1.1 3.6 3.4z'};
+const resIcon=k=>`<svg class="res-i" viewBox="0 0 10 10" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="${RES_ICON[k]}"/></svg>`;
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
  return `<div class="topbar"><span class="brand">THE HOLLOW ESTATE</span>
  <div class="tb-info"><span class="small">Week ${G.week}</span>
- <div class="res"><span class="coin${pp.gold?' pop':''}">● <b>${G.gold}</b><span class="rl"> gold</span></span>
- <span class="crest${pp.crests?' pop':''}">◆ <b>${G.crests}</b><span class="rl"> crest${G.crests===1?'':'s'}</span></span><span class="bust${pp.busts?' pop':''}">♟ <b>${G.busts}</b><span class="rl"> bust${G.busts===1?'':'s'}</span></span></div></div>
+ <div class="res"><span class="coin${pp.gold?' pop':''}">${resIcon('gold')}<b>${G.gold}</b><span class="rl"> gold</span></span>
+ <span class="crest${pp.crests?' pop':''}">${resIcon('crest')}<b>${G.crests}</b><span class="rl"> crest${G.crests===1?'':'s'}</span></span><span class="bust${pp.busts?' pop':''}">${resIcon('bust')}<b>${G.busts}</b><span class="rl"> bust${G.busts===1?'':'s'}</span></span></div></div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:'How to play',title:'How to play',label:'How to play'})}
  ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:'Settings',title:'Settings',label:'Settings'})}
  ${uiBtn({size:'bar',act:'exitToTitle',aria:'Exit to title',title:'Exit to title',label:'Exit'})}

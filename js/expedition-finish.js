@@ -3,7 +3,6 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const FREED_LINE='The wardens fall. A chain slides to the cellar floor, and someone who owes this house nothing walks out beside you.';
 function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; // at a camp the carriage is the way home
  if(isExterior()){
   EXP.extractedBy='retreat';
@@ -16,11 +15,11 @@ function retreat(){ if(EXP.over||scene().busy||EXP.combat||extAtCamp())return; /
 function tripWasIdle(){ return !EXP.fought&&!EXP.combat&&!EXP.gold&&!EXP.crests&&!EXP.busts&&!EXP.loot.length; }
 /** Turned back before setting out: the pack goes back to the storehouse and the campaign is untouched (no week passes,
     resting heroes stay resting, no return heal or quirk rolls, no new coach or shop stock). Stops ride-home rerolls. */
-function finishIdleTrip(){ EXP.over=true;
+function finishIdleTrip(quiet=false){ EXP.over=true;
  if(EXP.departed&&EXP.keptMap){ G.path.depart=G.path.depart||{}; G.path.depart[EXP.startCamp||0]=EXP.keptMap; }
  const s=scene(); s.ended=true; s.busy=false; hint(''); EXP.combatState=null; EXP.roadLeg=null;
- const backHome=returnPack(),from=isExterior()?(EXP.startCamp>0?'Camp '+EXP.startCamp:'the village edge'):'the manor gate';
- save(); SFX.click();
+ const backHome=returnPack(),from=isExterior()?(EXP.startCamp>0?'Camp '+EXP.startCamp:'the village edge'):place().gate;
+ save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
  sum.innerHTML=`<div class="sum-box"><h2>TURNED BACK</h2>
@@ -47,31 +46,31 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const {notes,heroRows}=finishHeroRows(survivors,success);
  G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
  G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
- const wasBoss=m.objective==='boss'&&success,dead=G.graveyard.length; save();
+ const wasBoss=m.objective==='boss'&&success,wonAll=wasBoss&&m.id==='boss',dead=G.graveyard.length; save();
  const sum=$('#summary');
- const title=wasBoss?'THE STEWARD IS DISMISSED':m.objective==='captive'&&success?'THE PRISONER IS FREE'
+ const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?'THE PRISONER IS FREE'
   :ext&&EXP.extractedBy==='flare'?'SIGNAL FLARE EXTRACTION'
   :ext&&EXP.extractedBy==='milestone'?'SAFE RETURN FROM CAMP'
   :ext&&retreated?'EMERGENCY RETREAT'
-  :success?'EXPEDITION COMPLETE':retreated?'A PRUDENT RETREAT':'THE PARTY IS LOST';
- const line=m.objective==='captive'&&success?FREED_LINE
-  :wasBoss?'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on — and for the first time in thirty winters, the manor’s windows answer with honest darkness.'
+  :success?'EXPEDITION COMPLETE':retreated?'A PRUDENT RETREAT':'THE PARTY IS LOST');
+ const line=gateSumLine()||(m.objective==='captive'&&success?place().freed
+  :wasBoss?place().endLine
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
   :ext&&EXP.extractedBy==='milestone'?pickNarr('extCampHome')
   :ext&&retreated?pickNarr('extRetreat')
   :success?pickNarr('victory'):retreated?pickNarr('retreat')
-  :'No lantern returns '+(ext?'down from the road':'from the manor')+' tonight. The village lights another,'
-   +' and the stagecoach — punctual as grief — brings fresh hopefuls. The campaign endures.';
+  :'No lantern returns '+(ext?'down from the road':place().from)+' tonight. The village lights another,'
+   +' and the stagecoach — punctual as grief — brings fresh hopefuls. The campaign endures.');
  if(success)SFX.bell(); else SFX.stress();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
   const metaLine=ext
    ?`${campSummaryLine()}Furthest crossroads ${EXP.maxDepth||0} · ${EXP.explored} explored · light ${Math.round(EXP.torch)}/100 on return`
    :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · light ${Math.round(EXP.torch)}/100 on return`;
-  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/title.webp"
-   alt="The manor beneath Ještěd, its windows dark at last">`:''}<h2>${title}</h2>
+  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
+   alt="${place().endAlt}">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>
-   ${wasBoss?campaignRecapHTML():''}
+   ${wonAll?campaignRecapHTML():''}
    <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${EXP.crests} crests · ♟ +${EXP.busts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
    <p class="small" style="margin-top:4px">${metaLine}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
@@ -81,11 +80,11 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${dead?`<p class="small" style="margin-top:8px">Graves in the churchyard: ${dead}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
    <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-   <button class="primary" style="font-size:16px;padding:13px 30px"
-    data-act="returnToVillage">${wasBoss?'Rule the Quiet Estate':'Return to the Village'}</button>
-   ${wasBoss?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">Begin a New Campaign</button>`:''}
+   ${gateSumBtn()}<button class="${UI.gateGo?'':'primary'}" style="font-size:16px;padding:13px 30px"
+    data-act="returnToVillage">${wonAll?'Rule the Quiet Estate':'Return to the Village'}</button>
+   ${wonAll?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">Begin a New Campaign</button>`:''}
    </div>
-   ${wasBoss?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
+   ${wonAll?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
    </div>`; }
  updateHUD(); }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
@@ -123,8 +122,8 @@ function finishRewards(m,ext,success){
    EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
-   reward=missionReward(m,EXP.locScale||null); first=claimFirstClear(m); G.missionsDone++; posted=questExpeditionDone(true);
-   if(m.objective==='boss')G.campaignWon=true;
+   reward=missionReward(m,EXP.locScale||null); first=claimFirstClear(m); G.missionsDone++; posted=questExpeditionDone(missionLocation(m).id);
+   if(m.id==='boss')G.campaignWon=true;
   }
  }
  return {reward,posted,first};
@@ -174,7 +173,7 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
    <div class="stat"><b>${G.missionsDone}</b><span>expeditions completed</span></div>
    <div class="stat"><b>${Math.max(st.expeditions||0,G.missionsDone)}</b><span>expeditions undertaken</span></div>
    <div class="stat"><b>${G.week-1}</b><span>weeks of winter</span></div>
-   ${st.goldEarned?`<div class="stat"><b>${st.goldEarned.toLocaleString('en-GB')}</b><span>gold wrested from the manor</span></div>`:''}
+   ${st.goldEarned?`<div class="stat"><b>${st.goldEarned.toLocaleString('en-GB')}</b><span>gold brought home</span></div>`:''}
    <div class="stat"><b>${fallen.length}</b><span>heroes lost</span></div>
    <div class="stat"><b>${G.roster.length}</b><span>heroes standing</span></div>
   </div>
@@ -184,8 +183,11 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
 function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, its heroes and its graves will be forgotten — the manor, however, will remember everything.',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); }); }
-function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; EXP=null; const s=scene();
+function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();
+ save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
+/** The scene as no run left it. */
+function resetSceneAfterRun(){ const s=scene();
  s.errand=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null;
- stopWind(); setDroneIntensity(false); save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
+ stopWind(); setDroneIntensity(false); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({confirmNewCampaign, finishExpedition, returnToVillage});

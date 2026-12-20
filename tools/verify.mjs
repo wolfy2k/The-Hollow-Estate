@@ -6,7 +6,7 @@
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite (split into parallel browsers) instead of the changed-file map
      --dry       print the plan, run nothing
-     suite ...   force these suites on top (campaign road village location control errand save economy)
+     suite ...   force these suites on top (campaign road village location control errand mine save economy)
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
 import { spawn, execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'save', 'economy'];
+const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'save', 'economy'];
 /* smoke.mjs matches tags by substring, so 'campaign' would also pull in the 'camp' (road) suite: use a tag unique to the suite. */
 const FILTER = { campaign: 'combat' };
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
@@ -22,12 +22,13 @@ const RULES = [
   [/^js\/(core|state|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-errand\.js$/, ['errand']],
+  [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy']],
   [/^js\/embark\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
-  [/^js\/(expedition-(exterior|camp|curio|walk|finish)|locations|scene-exterior[\w-]*)\.js$/, ['road', 'location']],
-  [/^js\/(combat[\w-]*|expedition|expedition-input)\.js$/, ['campaign', 'control']],
-  [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand']],
+  [/^js\/(expedition-(exterior|camp|gate|curio|walk|finish)|locations|scene-exterior[\w-]*)\.js$/, ['road', 'location', 'mine']],
+  [/^js\/(combat[\w-]*|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine']],
+  [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition)\.css$/, ['control']],
   [/^js\/(audio|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^[\w.-]+\.(md|json|ya?ml)$|^\./, []],

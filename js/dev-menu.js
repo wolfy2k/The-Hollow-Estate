@@ -51,9 +51,11 @@ function devNextWeek(){
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
-function devManor(){
- if(G.locations.manor!=='discovered'){ G.locations.manor='discovered'; G.quests=defaultQuests(); revealInitialQuests(); }
- devDone('the manor is discovered, quests posted'); }
+function devManor(){ G.locations.manor='discovered'; revealInitialQuests(); devDone('the manor is discovered, quests posted'); }
+/** Discover the Drowned Mine and post every one of its notices (the hero quest only if none is open). */
+function devMine(){ G.locations.mine='discovered'; revealInitialQuests();
+ LOCATIONS.find(l=>l.id==='mine').missions.forEach(id=>{ if(!G.quests.revealed.includes(id))G.quests.revealed.push(id); });
+ postHeroQuest('lastshift'); devDone('the drowned mine is discovered, all its quests posted'); }
 /** Title screen: a fresh campaign with the old rich test village (every house, 1200g, full storehouse). */
 function devQuickStart(){
  const go=()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); closeModal();
@@ -154,7 +156,7 @@ const DEV_ACTS={
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
  store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
  trink:devTrinkets, week:devNextWeek, coach:devRecruits,
- camp1:()=>devCamps(1), camp5:()=>devCamps(5), manor:devManor,
+ camp1:()=>devCamps(1), camp5:()=>devCamps(5), manor:devManor, mine:devMine,
  light:devLight, phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal, obj:devObjective,
  endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
  win:devWin, kill1:devKillOne, lose:devLose, foes1:devFoes1, stress:devStress,
@@ -165,7 +167,8 @@ const DEV_CAMPAIGN=[
  ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
   ['All trinkets','trink']]],
  ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach']]],
- ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the manor','manor']]]];
+ ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the manor','manor'],
+  ['Discover the mine','mine']]]];
 const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['Full lantern','light'],['+2 of each provision','pack'],
  ['+250 gold carried','pgold']]];
 const DEV_END=['End the expedition',[['Success','endOk'],['Failure (spoils lost)','endBad']]];
@@ -223,7 +226,8 @@ function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)retur
  if(b){ x=innerWidth-b.left+8; y=innerHeight-(b.top+b.bottom)/2-fab.offsetHeight/2; }
  else { const dk=UI.screen==='expedition'&&$('#dock'); if(dk)y=innerHeight-dk.getBoundingClientRect().top+10; }
  r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
-DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400); // check-ok (real-time UI poll)
+DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400);
+ // check-ok (real-time UI poll)
 devMenuMount();
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({devDo, devToggle, devSlot, devSetClass});

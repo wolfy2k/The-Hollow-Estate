@@ -86,18 +86,18 @@ async function corridorEvent(id,wasVisited){ const s=scene();
  if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
   const heroes=partyHeroes(),idx=RI(0,heroes.length-1),h=heroes[idx],dmg=RI(3,7);
   const wp=partyPos(idx);
-  floater(wp.x,wp.y-L.sprite-30,'⚠ something glints in the frost…','#ffd76a',21);
+  floater(wp.x,wp.y-L.sprite-30,place().trapHint,'#ffd76a',21);
   SFX.creak(); await gsleep(620);
   const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
   SFX.trap(); flash('255,60,40',.3); shake(3.6);
   h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
   floater(s.trapX,s.trapY-L.sprite-42,'TRAP! −'+dmg+' HP','#ff8a7a',30);
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
-  narrate(`A frost-rimed snare snaps shut on ${h.name}. The corridor settles back into silence.`,3600);
+  narrate(place().trap.replace('{h}',h.name),3600);
   expLog(`Trap: ${esc(h.name)} takes ${dmg}.`);
  } else if(roll<TUNE.expedition.hungerMax){ // hunger
   if(EXP.prov.food>=1){ EXP.prov.food--;
-   narrate('Hunger. The party eats in silence, listening to the house listen back.',3400);
+   narrate(place().hunger,3400);
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
   } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});
    SFX.stress(); flash('120,90,200',.22);
@@ -123,7 +123,7 @@ async function walkRooms(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkS
   s.camX=cam0+dir*Math.min(d,outD)+Math.max(0,d-outD); s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  s.walking=0; }
 async function moveToRoom(id){ const s=scene();
- if(typeof id==='string'&&id.startsWith('loc:'))return discoverLocation(id.slice(4));
+ if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;

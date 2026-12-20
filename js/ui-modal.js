@@ -110,7 +110,8 @@ function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW);
 function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</h2>
  <p style="margin:8px 0">You inherit a manor beneath Ještěd and a village that would rather you didn’t.
  Start with <b>four heroes</b> on <b>The Ještěd Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the village.
- Reach new camps to discover destinations and their quests — the Frozen Manor must be found before you can enter it.</p>
+ Reach new camps to discover destinations and their quests — the Frozen Manor must be found before you can enter it,
+ and something older waits further on.</p>
  <p style="margin:8px 0"><b class="gold">Camps are your checkpoints.</b> One waits every ${TUNE.exterior.campGap.join('–')} crossroads,
  a little further or nearer each run; you only see it on the signpost just before it.
  Rest by the fire once (it heals, eases stress and relights the lantern), use oil and food, then ride home safely or press on.
@@ -144,8 +145,8 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  <b>Retreat</b> between fights drops
  <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits the bonus and adds
  ${TUNE.expedition.retreatStress} stress.
- If the party falls, on the road or in the manor, <b>everything carried is lost</b>.
- In the manor, retreat keeps loot but forfeits the quest reward.</p>
+ If the party falls, on the road, in the manor or down the mine, <b>everything carried is lost</b>.
+ In a place off the road, retreat keeps loot but forfeits the quest reward.</p>
  <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
  +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
  +${TUNE.combat.fleeStressFail} stress. The foes keep their wounds but heal ${Math.round(TUNE.combat.fledHeal*100)}% of their health

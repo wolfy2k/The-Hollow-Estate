@@ -51,6 +51,7 @@
       [['location', 'quest', 'manor'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
+      [['mine'], () => DEV.smokeMine(step)],
       [['save'], () => DEV.smokeSaves(step)],
       [['economy', 'build', 'shop'], () => DEV.smokeEconomy(step)]
     ];

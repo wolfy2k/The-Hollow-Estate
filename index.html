@@ -51,13 +51,14 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','errand','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','errand','mine','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/data-classes.js"></script>
 <script src="js/data-enemies.js"></script>
 <script src="js/data-missions.js"></script>
 <script src="js/data-narration.js"></script>
+<script src="js/data-places.js"></script>
 <script src="js/data-tuning.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/state.js"></script>
@@ -126,8 +127,11 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/scene-interior-decor.js"></script>
 <script src="js/scene-interior-rooms.js"></script>
 <script src="js/scene-interior-doors.js"></script>
+<script src="js/scene-interior-mine.js"></script>
+<script src="js/scene-interior-mine-decor.js"></script>
 <script src="js/scene-props.js"></script>
 <script src="js/scene-props-rooms.js"></script>
+<script src="js/scene-props-mine.js"></script>
 <script src="js/scene-exterior-props.js"></script>
 <script src="js/scene-exterior-coach.js"></script>
 <script src="js/scene-camp-art.js"></script>
@@ -140,6 +144,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/expedition-input.js"></script>
 <script src="js/expedition.js"></script>
 <script src="js/expedition-camp.js"></script>
+<script src="js/expedition-gate.js"></script>
 <script src="js/expedition-exterior.js"></script>
 <script src="js/expedition-walk.js"></script>
 <script src="js/expedition-errand.js"></script>

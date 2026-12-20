@@ -85,6 +85,9 @@ interface Mission {
   foes?: string[]; foeMix?: string[][]; foeName?: string; foeLine?: string; foeShort?: string;
 }
 
+/** The words of one location (PLACES, js/data-places.js). */
+interface Place { rooms: Record<string, string>; flavor: Record<string, string>; narr: string; [k: string]: any }
+
 interface RoadLeg {
   from: number; to: number; branchIdx: number; splitP: number;
   eventKind: 'ambush' | 'curio'; curioName?: string; resolved: boolean;
@@ -151,7 +154,7 @@ interface Game {
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
   /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
-  quests: { revealed: string[]; sinceReveal: number; manorDone: number; seen: string[]; cleared: string[];
+  quests: { revealed: string[]; sinceReveal: number; manorDone: number; done: Record<string, number>; seen: string[]; cleared: string[];
     freed: string[]; sinceHero: number; heroQuest: { cls: string; mission: string } | null };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
@@ -170,6 +173,10 @@ interface Game {
 
 /** Screen / menu state (not saved). */
 interface UIState {
+  /** The quest picked in the chooser at a place's sign (expedition-gate.js). */
+  gateMission?: string;
+  /** Set between "go in" at a sign and the start of that run (the road summary offers the way in). */
+  gateGo?: { mission: string; party: string[]; prov: Record<string, number> } | null;
   screen: string; selHero: string | null; party: Array<string | null>; mission: string; sort: string;
   prov: Record<string, number>; place?: string | null; pop?: any;
   /** Endless Path start-from picker: 0 = village edge, N = camp N (clamped to G.path.best; unset = best). */
