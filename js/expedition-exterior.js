@@ -132,7 +132,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const groundDist=Math.round(Math.max(TUNE.exterior.walkSteps*gaitStepPx(),VW*.5+180)*span*len);
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
- s.walking=1; s.facing=1; s.corridorA=0; s.bgDip=0;
+ s.walking=1; s.facing=1;
  s.noSkip=isLabelledQuiet(EXP.map.rooms[toId]); s.skip=false; // the long calm road cannot be fast-forwarded
  s.transit={from:fromId,to:toId,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
@@ -148,14 +148,14 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
   if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
   stepTick(s,last);
  });
- s.noSkip=false; s.walking=0; s.bgDip=0; s.corridorA=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
+ s.noSkip=false; s.walking=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  if(opts.enterRoom)s.extCurve=0;
 }
 /* Start a roadside curio encounter mid-leg. */
 function startRoadCurio(leg){
  const s=scene(),curio=findCurio(leg.curioName);
  s.extRoadObj={kind:'curio',name:curio.n,p:leg.splitP};
- s.curioChoice=false; s.busy=false; s.transit=null; s.corridorA=0;
+ s.curioChoice=false; s.busy=false; s.transit=null;
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  showBanner('ROADSIDE FIND',curio.n,false,1800);
  narrate(curio.d,5200);
@@ -165,7 +165,7 @@ function startRoadCurio(leg){
 /* Start a roadside ambush mid-leg at depth-appropriate tier. */
 function enterRoadAmbush(leg){
  const s=scene();
- s.extRoadObj=null; s.curioChoice=false; s.transit=null; s.corridorA=0;
+ s.extRoadObj=null; s.curioChoice=false; s.transit=null;
  EXP.foeDepth=EXP.depth||0; // the stretch this leg walks (a leg into a camp still belongs to the stretch before it)
  enterRoomCombat({roadAmbush:true});
 }
@@ -201,7 +201,7 @@ async function moveExteriorTo(nextId){
  save();
  await walkExteriorLeg(0,splitP,dir,EXP.room,nextId,
   eventKind==='curio'?{enterRoadObj:curioName}:{});
- s.transit=null; s.corridorA=0; s.bgDip=0; s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.busy=false;
+ s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.busy=false;
  if(eventKind==='curio')startRoadCurio(EXP.roadLeg);
  else enterRoadAmbush(EXP.roadLeg);
 }
@@ -230,7 +230,7 @@ async function arriveExterior(nextId){
  if(!to.expanded){
   expandCrossroads(nextId);
  }
- s.transit=null; s.corridorA=0; s.bgDip=0; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
+ s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
  s.zoomT=1; s.focusXT=VW/2; s.busy=false;
  save(); updateHUD();

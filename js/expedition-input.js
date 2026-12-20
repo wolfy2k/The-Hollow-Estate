@@ -15,7 +15,8 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
   if(d<bd){bd=d;best=u;} }
  return best; }
 const RETREAT_TIP='Retreat (top right) works between fights. On the road, it drops '
- +Math.round((1-TUNE.exterior.retreatGoldKeep)*100)+'% of carried gold — camps and Signal Flares are safer. In a fight, use Flee.';
+ +Math.round((1-TUNE.exterior.retreatGoldKeep)*100)+'% of carried gold — camps and Signal Flares are safer.'
+ +' In a fight, use Flee (a boss cannot be fled).';
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
  s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
@@ -34,7 +35,7 @@ function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
- if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){ if(s.noSkip)return; s.skip=true; // a Quiet Track cannot be hurried
+ if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){ if(s.noSkip)return; s.skip=true; startRun(s); // a Quiet Track cannot be hurried
   setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
  let unit=null;
@@ -108,6 +109,7 @@ function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids
 function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'New discovery: '+(l?l.n:'unknown'); }
  const r=EXP.map.rooms[id]; if(!r)return 'Door';
  if(isExterior())return `${r.roadName||'Forest Track'} — ${extSignInfo(r).lbl}`;
+ if(intOn()&&id===intBackId(EXP.room))return `Back to ${roomTitle(r)}`;
  return r.visited?`Door to ${roomTitle(r)}`:'Unexplored door'; }
 function cycleTarget(dir){ const C=EXP.combat,s=scene();
  if(!C||C.selSkill==null)return;
@@ -133,7 +135,8 @@ function walkDirection(dir){
  }
  const spots=doorSpots();
  const cand=spots.filter(d=>dir>0?!d.left:d.left);
- if(!cand.length){hint(dir>0?'No door that way — try the map (M).':'No door that way.');return;}
+ if(!cand.length){
+  hint(dir>0?'A dead end: the only way is back.':'No door that way.');return;}
  const unexplored=cand.find(d=>!EXP.map.rooms[d.id].visited);
  moveToRoom((unexplored||cand[0]).id); }
 /* controls reachable via data-act (see core.js registerFns) */

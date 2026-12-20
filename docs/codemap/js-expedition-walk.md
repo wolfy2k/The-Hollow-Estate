@@ -1,3 +1,3 @@
-# js/expedition-walk.js · 198 lines
+# js/expedition-walk.js · 156 lines
 Expedition movement: provisions use, walking between rooms, corridor events.
-Functions: useOil:6 eatFood:14 gaitStepPx:54 gaitPhase:56 gaitSpeed:58 gaitDur:60 gaitEase:62 gaitTween:67 stepTick:70 walkTravel:72 returnWalk:104 walkIn:121 corridorEvent:132 moveToRoom:161
+Functions: useOil:6 eatFood:14 gaitStepPx:26 gaitPhase:28 gaitSpeed:30 gaitDur:32 gaitEase:34 gaitTween:39 partyRuns:44 startRun:46 endRun:48 stepTick:49 returnWalk:54 walkIn:70 corridorEvent:81 walkRooms:114 moveToRoom:125

@@ -40,22 +40,10 @@ function unitInfo(u){ const st=unitStats(u);
   ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
   <span class="pv-line">HP <b>${Math.max(0,Math.round(u.hp))}/${u.maxHp}</b>${u.side==='hero'?' · Stress <b>'+Math.round(u.hero.stress)+'/200</b>':''} · DMG ${Math.round(st.dmg[0])}–${Math.round(st.dmg[1])} · Dodge ${st.dodge} · PROT ${st.prot}%</span>
   <button class="ghost" data-act="setPreview" data-a1="">Close</button>`); }
-function showCombatItems(){ const C=EXP&&EXP.combat,u=C&&activeUnit();
- if(!u||u.side!=='hero'||C.phase!=='player')return;
- SFX.click();
- modal(`<h2>Supplies</h2><p>For ${esc(u.name)} · Free, once per turn.</p><div class="combat-items">
-  ${combatProvBtn(C,'bandage','Bandage','Heal a little; cures bleeding')}
-  ${combatProvBtn(C,'antivenom','Antivenom','Heal a little; cures blight')}
-  ${combatProvBtn(C,'oil','Lantern oil','Restore '+TUNE.torch.oilGain+' light')}
-  <button class="ghost" data-act="closeModal">Back to combat</button></div>`);
- const b=$('.combat-items button:not(:disabled)'); if(b)b.focus({preventScroll:true}); }
-function useCombatItem(kind){
- if(!['bandage','antivenom','oil'].includes(kind))return; // rations are meals: eaten out of combat only
- closeModal(); combatProv(kind);
- const b=$('#action-bar [data-act="showCombatItems"]'); if(b)b.focus({preventScroll:true}); }
+/** Use one item from the belt: free, once per turn, and only if it would help (combatProvs). */
 function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
- if(!u||u.side!=='hero'||C.provUsed||!(EXP.prov[kind]>0)||C.phase!=='player')return;
- if(isExterior()&&kind==='oil')return; // camp-only on the road
+ if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;
+ const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
  EXP.prov[kind]--; C.provUsed=true;
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
@@ -63,10 +51,12 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
   floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
  if(kind==='oil'){EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
   floater(u.x,fy(u,64),`+${TUNE.torch.oilGain} light`,'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
- if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD(); }
+ if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD();
+ const b=kb&&$('.skill-card:not(.dis)'); if(b)b.focus({preventScroll:true}); } // the pouch is gone: keep the keyboard in the dock
 async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
- const arr=C.heroes,i=arr.indexOf(u),j=i+dir; if(j<0||j>=arr.length)return;
+ const arr=C.heroes,i=arr.indexOf(u),j=i+dir;
+ if(j<0||j>=arr.length){ SFX.click(); toast(j<0?'Already at the front of the line':'Already at the back of the line'); return; }
  [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
  clog(esc(u.name)+' repositions to rank '+(j+1)+'.');
  C.phase='anim'; C.selSkill=null; SFX.step(true); updateHUD();
@@ -77,24 +67,33 @@ async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='play
  if(sh)floater(u.x,fy(u,40),`−${sh} stress`,'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
-/** Road flee cost (TUNE.exterior.fleeGoldDrop / fleeTorch): applied now; returns the banner suffix. */
-function roadFleeCost(){ const T=TUNE.exterior,g=Math.round(EXP.gold*T.fleeGoldDrop),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
+/** Gold a road flight leaves in the snow: fleeGoldDrop of what is carried, at least fleeGoldMin, never more than is carried. */
+function fleeGoldLoss(gold){ const T=TUNE.exterior,have=Math.max(0,Math.round(gold));
+ return Math.min(have,Math.max(T.fleeGoldMin,Math.round(gold*T.fleeGoldDrop))); }
+/** Road flee cost (fleeGoldLoss / TUNE.exterior.fleeTorch): applied now; returns the banner suffix. */
+function roadFleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
  EXP.gold-=g; EXP.torch=clamp(EXP.torch-l,0,100);
  return g||l?` Dropped${g?' '+g+'g':''}${g&&l?' and':''}${l?' '+l+' light':''} in the snow.`:''; }
+/** A boss (a house's master, the captors) cannot be fled from: the door shuts behind the party. */
+function isBossFight(){ const C=EXP&&EXP.combat,r=C&&EXP.map.rooms[C.roomId]; return !!(r&&r.type==='boss'); }
 /** Flee button tooltip: chance and what a flight costs here. */
 function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
+ if(isBossFight())return 'No escape: there is no fleeing from the master of the house';
  const road=isExterior()?` · fall back to the last signpost, dropping ${Math.round(T.fleeGoldDrop*100)}% of carried gold`
-  +` and ${T.fleeTorch} light`:'';
+  +` (at least ${T.fleeGoldMin}g) and ${T.fleeTorch} light`:'';
  return `Try to flee: ${pct}% chance · +${TUNE.combat.fleeStressOk} stress each${road}`
+  +` · the foes heal ${Math.round(TUNE.combat.fledHeal*100)}% of their health`
   +` · a failed try costs the turn and +${TUNE.combat.fleeStressFail} stress`; }
 /** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
+ if(isBossFight()){ SFX.stress(); showBanner('NO ESCAPE','The door has shut behind you. No fleeing from this one.',true,1500); return; }
  if(!isExterior()){ fleeCombat(); return; }
  const T=TUNE.exterior; SFX.click();
  confirmModal(`Flee? ${Math.round(TUNE.combat.fleeChance*100)}% chance. On success you fall back to the last signpost and drop `
-  +`${Math.round(T.fleeGoldDrop*100)}% of carried gold and ${T.fleeTorch} light. A failed try costs the turn.`,fleeCombat); }
+  +`${Math.round(T.fleeGoldDrop*100)}% of carried gold (at least ${T.fleeGoldMin}g) and ${T.fleeTorch} light; the foes heal `
+  +`${Math.round(TUNE.combat.fledHeal*100)}% of their health. A failed try costs the turn.`,fleeCombat); }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
- if(!C||C.phase!=='player')return;
+ if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
  if(Math.random()<TUNE.combat.fleeChance){
   const wasRoad=!!C.roadAmbush,ext=isExterior(); // ext && !wasRoad: a Foes crossroads on the road (the foes keep holding it)
@@ -115,10 +114,10 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   }
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
   s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
-  s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null; s.corridorA=0;s.bgDip=0;
+  s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
   narrate(wasRoad?'You break back through the drift to the previous signpost. Catch your breath and choose another track.'
-   :ext?'You fall back down the track to the last signpost. The foes hold the crossroads ahead, watching you go.'
-   :'You flee into the corridor. Whatever waits in that room can wait a little longer.',4200);
+   :ext?'You fall back down the track to the last signpost. The foes hold the crossroads ahead, licking their wounds.'
+   :'You flee into the corridor. Whatever waits in that room is binding its wounds.',4200);
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
   save(); updateHUD(); hint(wasRoad?'Back at the crossroads — choose a signpost board'
    :ext?'Back at the last signpost — face the foes again, or take another board'
@@ -127,4 +126,4 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({askFlee, combatProv, fleeCombat, moveActive, passTurn, selectSkill, showCombatItems, useCombatItem});
+registerFns({askFlee, combatProv, fleeCombat, moveActive, passTurn, selectSkill});

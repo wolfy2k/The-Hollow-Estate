@@ -15,10 +15,12 @@ const PK_RIGGED=new Set(['knight','alchemist','cantor','hunter','harpooner','pil
 const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,
    so the legs move as whole painted plates (bone) and nothing is invented. */
-pkHero('knight',{pad:80,arm:{piv:[205,118],amp:.35},chest:.5,
+const RUN_ARM={of:'arm_f',amp:.2}; // the far arm and its shield swing this much of the near arm's swing in a run
+pkHero('knight',{pad:80,run:1,arm:{piv:[205,118],amp:.35},chest:.5,
  R:{x:250,gy:631,hy:296,hx:34,hxWalk:8,thigh:159,shin:139,ank:34,toe:40,heel:22,standX:[-32,12],lean:.03,reach:.9,sway:2.5},
  parts:[{n:'cape',k:'cloth',top:140,span:300,trail:22,flap:6,lift:6,edge:190,soft:110},
-  {n:'shoulder',k:'rigid',chest:1},{n:'crevice',k:'rigid'},{n:'arm_f',k:'rigid',chest:1},{n:'shield',k:'rigid',chest:1},
+  {n:'shoulder',k:'rigid',chest:1},{n:'crevice',k:'rigid'},
+  {n:'arm_f',k:'rigid',chest:1,rs:RUN_ARM},{n:'shield',k:'rigid',chest:1,rs:RUN_ARM},
   {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'foot_f',k:'bone',side:'far',b:'foot'},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},
   {n:'tabard',k:'pelvis',top:300,span:230,follow:.35},
@@ -31,7 +33,7 @@ pkHero('knight',{pad:80,arm:{piv:[205,118],amp:.35},chest:.5,
 /* The alchemist (dev/parts/alchemist-parts.json): the coat flap with the patch hangs over the near leg, the open coat
    behind the far leg; the raised arm with the flask is cut from the painting (foreshortened, it never moves). The
    trouser thighs are drawn over the wrapped shins, and a flat backing fills the coat behind the swinging arm. */
-pkHero('alchemist',{pad:30,arm:{piv:[86,150],amp:.5},chest:.5,
+pkHero('alchemist',{pad:30,run:1,arm:{piv:[86,150],amp:.5},chest:.5,
  R:{x:135,gy:646,hy:330,hx:35,hxWalk:10,thigh:145,shin:131,ank:42,toe:80,heel:30,standX:[-31,0],lean:.03,reach:.9,sway:2.5},
  parts:[{n:'arm_r',k:'rigid',chest:1,rock:{amp:.03}},{n:'coat_b',k:'pelvis',top:312,span:230,follow:.35},
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
@@ -43,7 +45,7 @@ pkHero('alchemist',{pad:30,arm:{piv:[86,150],amp:.5},chest:.5,
    the legs and follow the leading thigh at the front and the trailing one at the back (lead), so only the shoes step
    out under the hem. The belt and the cloth under the far sleeve are cut from the painting (not on the sheet); the bell
    arm swings a little about its shoulder (arm2), against the lowered arm, which carries the chained book. */
-pkHero('cantor',{pad:30,arm:{piv:[150,200],amp:.5},arm2:{piv:[245,200],amp:.3},chest:.5,
+pkHero('cantor',{pad:30,run:1,arm:{piv:[150,200],amp:.5},arm2:{piv:[245,200],amp:.3},chest:.5,
  R:{x:194,gy:642,hy:320,hx:40,hxWalk:4,thigh:153,shin:137,ank:32,toe:70,heel:26,standX:[-9,-15],lean:.03,reach:.8,sway:2.5},
  parts:[{n:'drape',k:'rigid',chest:1},{n:'arm_r',k:'arm',far:1},
   {n:'shin_f',k:'bone',side:'far',b:'shin'},{n:'foot_f',k:'bone',side:'far',b:'foot'},
@@ -55,7 +57,7 @@ pkHero('cantor',{pad:30,arm:{piv:[150,200],amp:.5},arm2:{piv:[245,200],amp:.3},c
   {n:'stole',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'},{n:'book',k:'pend',piv:[165,400],pend:.1}]});
 /* The hunter (dev/parts/hunter-parts.json): both hands on the crossbow, so the arms ride the chest; the pack is cut
    from the painting (not on the sheet) and the long quiver tucks behind it. */
-pkHero('hunter',{pad:30,chest:.5,
+pkHero('hunter',{pad:30,run:1,chest:.5,
  R:{x:141,gy:636,hy:316,hx:40,hxWalk:10,thigh:148,shin:133,ank:49,toe:80,heel:30,standX:[-18,-5],lean:.03,reach:.85,sway:2.5},
  parts:[{n:'quiver',k:'rigid',chest:1},{n:'pack',k:'rigid',chest:1},
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
@@ -67,7 +69,7 @@ pkHero('hunter',{pad:30,chest:.5,
 /* The harpooner (dev/parts/harpooner-parts.json): both forearms and the harpoon are one rigid piece that rocks with both
    upper arms and the lantern on its chain; the open coat front hangs before the legs, a darkened back half behind them,
    a short skirt covers the hips, and the knee guards are drawn over the thighs. */
-pkHero('harpooner',{pad:30,chest:.5,
+pkHero('harpooner',{pad:30,run:1,chest:.5,
  R:{x:250,gy:629,hy:325,hx:30,hxWalk:10,thigh:134,shin:134,ank:41,toe:60,heel:22,standX:[-44,2],lean:.03,reach:.9,sway:2.5},
  parts:[{n:'uarm_b',k:'rigid',chest:1,rock:{amp:.035}},{n:'coat_b',k:'pelvis',top:300,span:250,follow:.45,lead:1,band:[190,310]},
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'thigh_f',k:'bone',side:'far',b:'thigh'},
@@ -80,7 +82,7 @@ pkHero('harpooner',{pad:30,chest:.5,
    its shoulder cape over the arms; the cross staff and the arm holding it are cut from the painting (rigid with the
    chest), the censer swings from the lowered hand. Skirt and apron hang in front of the legs and follow the leading
    thigh (lead), a darker skirt behind them fills the hem. */
-pkHero('pilgrim',{pad:30,arm:{piv:[138,170],amp:.5},chest:.5,
+pkHero('pilgrim',{pad:30,run:1,arm:{piv:[138,170],amp:.5},chest:.5,
  R:{x:202,gy:629,hy:316,hx:10,thigh:149,shin:134,ank:35,toe:60,heel:26,standX:[-42,46],lean:.03,reach:.8,sway:2.5},
  parts:[{n:'cape',k:'cloth',top:150,span:290,trail:20,flap:6,lift:6,edge:230,soft:120},{n:'staff',k:'rigid',chest:1,rock:{amp:.035}},
   {n:'skirt_b',k:'pelvis',top:300,span:280,follow:.4,lead:1,band:[150,262]},
@@ -95,7 +97,7 @@ pkHero('pilgrim',{pad:30,arm:{piv:[138,170],amp:.5},chest:.5,
    behind everything, the hood and shoulder drape (mantle, cut from the painting) turn with the head over the arm, both
    halves of the long robe follow the leading thigh (lead), so only the
    shoes show under the hem; the censer swings from the lowered hand. */
-pkHero('nun',{pad:30,arm:{piv:[88,190],amp:.5},chest:.5,
+pkHero('nun',{pad:30,run:1,arm:{piv:[88,190],amp:.5},chest:.5,
  R:{x:150,gy:639,hy:318,hx:10,hxWalk:4,thigh:154,shin:135,ank:40,toe:60,heel:22,
   standX:[-62,30],lean:.03,reach:.778,back:-8,glide:.3,sway:2.5},
  parts:[{n:'veil',k:'cloth',top:110,span:300,trail:16,flap:5,lift:5,edge:150,soft:80},
@@ -110,7 +112,7 @@ pkHero('nun',{pad:30,arm:{piv:[88,190],amp:.5},chest:.5,
 /* The Antler Reaver (dev/parts/reaver-parts.json): both hands hold the axe, so forearms and axe are one rigid piece, the
    fur cape trails behind everything, the leather skirt hangs over the thighs and follows the leading one; the skull
    trophy swings from the belt. */
-pkHero('reaver',{pad:30,chest:.5,
+pkHero('reaver',{pad:30,run:1,chest:.5,
  R:{x:200,gy:636,hy:330,hx:52,hxWalk:12,thigh:150,shin:136,ank:45,toe:60,heel:24,standX:[-6,18],lean:.03,reach:.9,sway:2.5},
  parts:[{n:'cape',k:'cloth',top:150,span:370,trail:20,flap:6,lift:6,edge:200,soft:120},{n:'uarm_b',k:'rigid',chest:1,rock:{amp:.035}},
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'thigh_f',k:'bone',side:'far',b:'thigh'},
@@ -121,7 +123,7 @@ pkHero('reaver',{pad:30,chest:.5,
   {n:'trophy',k:'pend',piv:[279,352],pend:.1}]});
 /* The frost witch (dev/parts/witch-parts.json): both halves of the long robe hang in front of the legs and follow the
    leading thigh (lead), so only the shoes step out under the hem; the staff arm rides the chest, the lowered arm swings. */
-pkHero('witch',{pad:30,arm:{piv:[209,160],amp:.5},chest:.5,
+pkHero('witch',{pad:30,run:1,arm:{piv:[209,160],amp:.5},chest:.5,
  R:{x:272,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-20,20],lean:.03,reach:.8,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1,rock:{amp:.035}},
   {n:'robe_b',k:'pelvis',top:320,span:300,follow:.3,lead:1,band:[220,330]},
@@ -133,7 +135,7 @@ pkHero('witch',{pad:30,arm:{piv:[209,160],amp:.5},chest:.5,
 /* The Grave Warden (dev/parts/warden-parts.json): both hands hold the halberd, so arms and halberd ride the chest; the
    short coat skirt hangs over the hips and follows the thighs, the cape trails, the spade and the lantern swing from the
    belt. */
-pkHero('warden',{pad:30,chest:.5,
+pkHero('warden',{pad:30,run:1,chest:.5,
  R:{x:195,gy:633,hy:318,hx:30,hxWalk:10,thigh:145,shin:110,ank:60,toe:50,heel:32,standX:[-62,-46],back:28,
   lean:.03,reach:.9,sway:2.5},
  parts:[{n:'cape',k:'cloth',top:125,span:300,trail:20,flap:6,lift:6,edge:200,soft:110},
@@ -146,7 +148,7 @@ pkHero('warden',{pad:30,chest:.5,
 /* The Hussite Flailman (dev/parts/hussite-parts.json): both arms hold something (flail, pavise), so they ride the chest;
    the flail's chain swings from the handle's end, the gambeson skirt hangs over the hips and follows the thighs, the
    keg sits at the belt. */
-pkHero('hussite',{pad:30,chest:.5,
+pkHero('hussite',{pad:30,run:1,chest:.5,
  R:{x:207,gy:636,hy:335,hx:38,hxWalk:10,thigh:135,shin:122,ank:44,toe:60,heel:30,standX:[-24,2],lean:.03,reach:.85,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1,rock:{amp:.035}},
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
@@ -160,7 +162,7 @@ pkHero('hussite',{pad:30,chest:.5,
 /* The Ember Zealot (dev/parts/zealot-parts.json): the staff and the arm holding it are one rigid piece, both halves of
    the long robe hang in front of the legs and follow the leading thigh (lead), so only the shoes step out under the hem;
    the lowered arm swings. */
-pkHero('zealot',{pad:30,arm:{piv:[70,180],amp:.5},chest:.5,
+pkHero('zealot',{pad:30,run:1,arm:{piv:[70,180],amp:.5},chest:.5,
  R:{x:152,gy:631,hy:318,hx:10,hxWalk:4,thigh:150,shin:135,ank:34,toe:60,heel:22,standX:[-6,6],lean:.03,reach:.8,sway:2.5},
  parts:[{n:'arm_b',k:'rigid',chest:1,rock:{amp:.035}},
   {n:'robe_b',k:'pelvis',top:320,span:300,follow:.3,lead:1,band:[100,200]},

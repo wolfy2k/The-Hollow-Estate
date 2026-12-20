@@ -111,18 +111,18 @@ async function enterRoomCombat(opts){ const s=scene();
  const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room];
  const heroes=partyHeroes().map(makeHeroUnit);
- // a room the party fled keeps the same enemies, wounds and all: no free rerolls
+ // a room the party fled keeps the same enemies and their wounds, less fledHeal of max HP: no free rerolls, no chip-and-return
  const comp=roadAmbush?enemyComposition({type:'battle'})
   :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
  const hpMul=roadAmbush?1:threatHpMul(room);
  const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
- if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp); u.dispHp=u.hp; });
+ if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp+Math.round(u.maxHp*TUNE.combat.fledHeal)); u.dispHp=u.hp; });
  if(!roadAmbush)room.fled=null;
  EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in
- s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;s.lastAction='';
+ s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.suppressAuto=-1; s.transit=null;s.lastAction='';
  SFX.stress(); shake(1.8);
  if(roadAmbush){
   showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);

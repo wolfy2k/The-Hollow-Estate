@@ -1,4 +1,4 @@
-/* The Hollow Estate: differential canvas render test (?compare=drawBG,drawDoors | all).
+/* The Hollow Estate: differential canvas render test (?compare=drawBG,intDoorsDraw | all).
    Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
    on identical state, time and seed, verifying pixel-identical output over http://. */
 'use strict';
@@ -62,7 +62,7 @@
       const s = scene();
       Object.assign(s, {
         mapOpen: false, flash: 0, vig: 0, enterT: 1, dark: 0, hitStop: 0,
-        shakeAmp: 0, shakeT: 9, bgDip: 0, trapT: 0, recoilT: 0, celebrate: 0, particles: []
+        shakeAmp: 0, shakeT: 9, trapT: 0, recoilT: 0, celebrate: 0, particles: []
       });
     };
     const ex = (name, fn) => list.push({ name: 'explore ' + name, apply: () => { EXP.combat = null; calm(); EXP.torch = 100; fn(); } });
@@ -73,7 +73,7 @@
     ex('dark torch', () => { EXP.tier = 1; room().type = 'entrance'; EXP.torch = 8; });
     ex('effects on', () => {
       EXP.tier = 2; room().type = 'battle'; EXP.torch = 20;
-      Object.assign(scene(), { flash: .4, vig: .5, enterT: .6, dark: .2, hitStop: .03, shakeAmp: 3, shakeT: .02, bgDip: .3 });
+      Object.assign(scene(), { flash: .4, vig: .5, enterT: .6, dark: .2, hitStop: .03, shakeAmp: 3, shakeT: .02 });
       burst(VW * .5, FLOOR - 120, 14, '255,220,160', 130, .7, 3);
     });
     const sets = [['hound', 'ghoul', 'leech', 'doll'], ['servant', 'widow', 'servant', 'servant'], ['steward', 'servant', 'doll', 'widow']];

@@ -27,7 +27,7 @@ function applySettings(){ const st=settings(); document.documentElement.style.se
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
-['assets/hall.webp','assets/corridor.webp','assets/boss-hall.webp','assets/deep-hall.webp','assets/deep-winter.webp','assets/title.webp',
+['assets/hall.webp','assets/title.webp',
  // the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
  ...[...VBUILD.map(b=>b.img),...Object.values(VLOC_ART),'v-gate','v-gate-port','v-camp','v-rumour'].map(n=>`assets/${n}.webp`),
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
@@ -42,22 +42,20 @@ pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old a
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
  particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,focusY:null,focusYT:null,
  walking:0,walkPhase:0,doors:[],objectRect:null,hoverUid:null,hoverDoor:null,selTargetUid:null,
- mapOpen:false,lightOpen:false,lootOpen:false,lootSeen:0,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,corridorA:0,bgDip:0,wallScroll:0,transit:null,heartT:0,stepAlt:false,
+ mapOpen:false,lightOpen:false,lootOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,transit:null,heartT:0,stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
  resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
  return SC; }
 window.HOLLOW_DEV={setSpeed:v=>{scene().speed=clamp(+v||1,.25,4);return scene().speed;},
  get speed(){return scene().speed;},
- /* read-only transit readout for testing: door offset, painting pan
-    and corridor-wall scroll must share one velocity through a walk */
+ /* read-only readouts for testing */
  idlePose:(t,ph,kind,st)=>idlePose(t,ph,kind,st||{}),reduced:()=>reducedMotion(),
  camera:()=>{const s=scene();return{zoom:s._camZoom,x:s._camX,y:s._camY,
   stageShift:s.stageShift||0,shake:s.shake,
   combat:!!(EXP&&EXP.combat),phase:EXP&&EXP.combat?EXP.combat.phase:null};},
  transit:()=>{const s=scene(),tr=s.transit;
   return tr?{p:tr.p,dir:tr.dir,dist:tr.dist,travelled:tr.travelled||0,
-   doorOff:s.doorOff,roomPan:roomPan(s),wallScroll:s.wallScroll,
-   corridorA:s.corridorA}:null;}};
+   doorOff:s.doorOff,pan:tr.pan||0}:null;}};
 function gsleep(ms){ const s=scene(); return new Promise(r=>{
  let t=performance.now(),p=0; // progress is integrated, so a hurry tap changes the rate, never jumps the position
  (function chk(){ const n=performance.now(); p+=(n-t)*s.speed/(s.skip?.12:1)/ms; t=n;
@@ -71,8 +69,9 @@ function tweenPump(now){ if(now===tweenAt)return; tweenAt=now;
  const run=TWEENS; TWEENS=[]; // each step puts itself back while unfinished
  for(const f of run)try{ f(now); }catch(e){ console.error(e); } }
 function tweenTick(now){ tweenRaf=0; tweenPump(now); if(TWEENS.length&&!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); }
-function tween(dur,fn){ const s=scene(); return new Promise(r=>{ let t=performance.now(),p=0;
- (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(s.skip?.15:1)/dur); t=now;
+/** runRate: the share of the time a tween takes while the party runs (s.run), 1 = no faster than a walk. */
+function tween(dur,fn,runRate=TUNE.expedition.runHurry){ const s=scene(); return new Promise(r=>{ let t=performance.now(),p=0;
+ (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(s.run?runRate:s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
    if(p<1){ TWEENS.push(step); if(!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); } else r(); })(t); }); }
 function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();
@@ -164,7 +163,7 @@ let curHint='';
    keeps its height, so the stage never jumps when it hides. Wider screens and fights keep the timed line. */
 function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return; srSay(text);
  if(settings().narration===false){ narrRelease(); return; } // switched off in Settings: the hint line still shows
- el.innerHTML=`<div class="n-text">“${text}”</div>`; el.classList.add('show');
+ el.innerHTML=`<div class="n-text">“${text}”</div>`; el.classList.add('show'); syncMid();
  clearTimeout(narrTimer); if(PORTRAIT&&EXP&&!EXP.combat)return;
  narrTimer=setTimeout(narrRelease,dur); }
 function narrRelease(){ const el=$('#narrator'); if(!el)return; clearTimeout(narrTimer); el.classList.remove('show');
@@ -182,7 +181,8 @@ function hint(text){ curHint=text||'';
   setDockHTML(nar,curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:'');
  syncMid(); }
 function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'),hb=$('#hintbar'); if(!pv)return;
- const show=pv.innerHTML?'preview':ab.innerHTML?'action':hb.textContent&&!dockQuiet()?'hint':'';
+ const nt=$('#narrator'),told=!!(nt&&nt.classList.contains('show')&&EXP&&!EXP.combat); // walking: one line of text at a time
+ const show=pv.innerHTML?'preview':ab.innerHTML?'action':hb.textContent&&!dockQuiet()&&!told?'hint':'';
  pv.classList.toggle('on',show==='preview');
  ab.classList.toggle('on',show==='action');
  hb.classList.toggle('on',show==='hint');

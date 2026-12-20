@@ -34,7 +34,6 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
- if(contractsWhy(mission)){ toast(contractsWhy(mission)); return; }
  const party=/** @type {string[]} */(UI.party.filter(Boolean));
  if(party.length!==4)return;
  UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds
@@ -49,12 +48,13 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   torch:100,room:0,map,loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
   depth:d0,maxDepth:d0,foeDepth:d0,startCamp:sc,camp:sc,newBest:false,roadLeg:null,extractedBy:null,
+  lookSeed:Math.floor(fxRandom()*997),
   start:Object.fromEntries(party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
- const s=scene(); s.errand=null; s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.corridorA=0;s.bgDip=0;s.wallScroll=0;s.transit=null;
+ const s=scene(); s.errand=null; s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
- s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.lootSeen=0;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
+ s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  const te=$('#toast'); if(te)te.className='toast';
  UI.screen='expedition'; save(); render();
  SFX.creak();
@@ -108,7 +108,7 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  EXP.party=heroes.map(u=>u.hero.id);
  const s=scene(); s.errand=null;
- s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null; s.corridorA=0;s.bgDip=0;
+ s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
  showBanner('THE FIGHT RESUMES','Round '+EXP.combat.round+' — exactly where the lantern left it.',true,1900);

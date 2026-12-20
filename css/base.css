@@ -55,7 +55,7 @@ button.sel,button.sel:hover:not(:disabled){background:rgba(201,164,92,.16);borde
    tone (btn-primary, btn-quiet, btn-danger), shape (btn-round = pill, for pieces floating on the map), pressed (aria-pressed). */
 /* toolbar size: ONE set of tokens, tiered by viewport in the media queries (here and expedition.css). Never size a bar button elsewhere. */
 :root{--bb-pad:7px 11px;--bb-h:40px;--bb-w:40px;--bb-fs:calc(12.5px*var(--ts,1))}
-.btn-bar,.loot-btn{padding:var(--bb-pad);min-height:var(--bb-h);min-width:var(--bb-w);font-size:var(--bb-fs)}
+.btn-bar{padding:var(--bb-pad);min-height:var(--bb-h);min-width:var(--bb-w);font-size:var(--bb-fs)}
 .btn-round{border-radius:999px}
 /* icon prop: icon + label on wide screens, the icon alone on compact ones (phones, portrait). Same rule in every bar. */
 .btn-ic,.fs-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}

@@ -40,9 +40,32 @@ const BAR_ICONS={
  map:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/>',
  home:'<path d="M0.5 20.5h23M1.5 12.5l3.5-3.5 3.5 3.5M2.5 12v8.5M7.5 12v8.5M9.5 10l4-5 4 5M10.5 9.5v11M16.5 9.5v11M16 8V5.5'
   +'M18 13.5l3-3 3 3M19 13v7.5M23 13v7.5"/>',
- menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'};
+ menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+ // what the party can do (choice cards of the walking dock)
+ fire:'<path d="M12 2.5c.6 3.6 5 5.2 5 9.8a5 5 0 0 1-10 0c0-2.6 1.6-3.6 2-5.8 1.2.6 1.8 1.6 2 2.6.8-1.6 1.4-3.6 1-6.6z'
+  +'M4.5 21.5l15-2.5M4.5 19l15 2.5"/>',
+ coach:'<path d="M3 5.5h18M5 5.5l1 9h12l1-9M8.5 8.5H11v3H8.5zM13.5 8.5H16v3h-2.5z"/>'
+  +'<circle cx="8" cy="18" r="3"/><circle cx="16.5" cy="18" r="3"/>',
+ hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2'
+  +'c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+ search:'<circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/>',
+ chest:'<path d="M3.5 11c0-3.5 1.8-5.5 4.5-5.5h8c2.7 0 4.5 2 4.5 5.5v8.5h-17zM3.5 11.5H10M14 11.5h6.5M10 10h4v4h-4z"/>',
+ swords:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
+ bag:'<path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2M5.5 8h13l1.5 12.5H4zM9 12.5h6"/>',
+ // fight actions (pouches of the combat belt) and the three skill roles (medallion of a skill card)
+ back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',
+ fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
+ pass:'<path d="M6.5 3h11M6.5 21h11M8 3c0 5 3 6.5 4 9 1-2.5 4-4 4-9M8 21c0-5 3-6.5 4-9 1 2.5 4 4 4 9"/>',
+ flee:'<path d="M13 3.5h6.5v17H13M3.5 12h11M10.5 7.5L15 12l-4.5 4.5"/>',
+ atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
+ sup:'<path d="M12 20.5C7 17 3.5 13.5 3.5 9.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8.5 1.8c0 4.2-3.5 7.7-8.5 11.2z"/>',
+ ctl:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6"/>',
+ sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>'};
 /** @param {string} k */
 function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }
+/** The line icon of a provision (PROVISIONS): the same drawing in the storehouse, the pack, the supply belt and in a fight.
+ *  @param {string} k */
+function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
 /** A button: `icon` puts a BAR_ICONS icon before the label; compact screens show the icon alone (base.css .btn-ic). */
 function uiBtn(o){ const c=['btn'];
  if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);

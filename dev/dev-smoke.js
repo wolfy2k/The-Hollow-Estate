@@ -177,12 +177,62 @@
       retreatClick(); await sleep(150); confirmRetreat(); await waitFor(() => EXP && EXP.over, 6000);
       const ok = EXP && EXP.over; return ok || 'EXP.over=' + (EXP && EXP.over);
     });
+    await step('manor doors: the way you came is behind the party, the ways on are ahead; walking on and back', async () => {
+      await toExplore({ mission: 'short' });
+      const R = EXP.map.rooms, home = EXP.room, far = () => partyPos(partyHeroes().length - 1).x;
+      R.forEach((r, i) => { if (i !== home) r.type = 'empty'; });
+      const look = () => { // what the canvas really offers as taps
+        const back = intBackId(EXP.room), ds = scene().doors, want = EXP.map.adj[EXP.room];
+        if (ds.length !== want.length || want.some(id => !ds.some(d => d.id === id))) return `doors ${ds.map(d => d.id)} for exits ${want}`;
+        for (const d of ds) {
+          const c = d.x + d.w / 2;
+          if (d.x < -1 || d.x + d.w > VW + 1 || d.w < 44) return `door ${d.id} is off-screen or too small: ${d.x},${d.w}`;
+          if (d.id === back && (PORTRAIT ? c > VW * .25 || d.y + d.h > FLOOR - L.sprite : c > far())) return 'the way back is not behind the party';
+          if (d.id !== back && c < (PORTRAIT ? VW * .25 : partyPos(0).x)) return 'a way on is not ahead';
+        }
+        return ''; };
+      const drawn = () => { scene().doors = []; return waitFor(() => scene().doors.length > 0, 4000); }; // a frame of this room has been drawn
+      const next = EXP.map.adj[home][0]; await drawn(); let bad = look(); if (bad) return 'start: ' + bad;
+      await moveToRoom(next); await drawn(); bad = look();
+      if (bad || EXP.room !== next || intBackId(next) !== home) return `after walking on: ${bad} room ${EXP.room} (wanted ${next}), back ${intBackId(next)} (wanted ${home}), prev ${EXP.prevRoom}`;
+      walkDirection(-1); if (!await waitFor(() => EXP.room === home && !scene().busy, 12000)) return 'left does not go back';
+      await drawn(); bad = look();
+      return bad ? 'after going back: ' + bad : (intBackId(home) === next && scene().facing === 1 && !scene().transit) || 'bad state after going back';
+    });
+    await step('manor rooms: every room type draws in its own look, boss room by mission', async () => {
+      await toExplore({ mission: 'short' });
+      const r = EXP.map.rooms[EXP.room], was = r.type, id = EXP.missionId, seen = [];
+      try {
+        for (const [type, mis] of [['entrance', id], ['battle', id], ['curio', id], ['treasure', id], ['rest', id], ['empty', id],
+          ['boss', 'boss'], ['boss', 'captive']]) {
+          r.type = type; EXP.missionId = mis; _intSlots.clear();
+          const look = intLook(r); if (seen.includes(look)) return 'two room types share ' + look; seen.push(look);
+          for (const back of [null, EXP.map.adj[EXP.room][0]]) {
+            const a = intRoomArt(EXP.room, back);
+            if (!a.wall.width || !a.near.c.width || INT_ROOMS[look].lit && !a.flames.length) return look + ': nothing drawn';
+          }
+        }
+      } finally { r.type = was; EXP.missionId = id; _intSlots.clear(); }
+      return seen.length === 8 || seen.join();
+    });
     await step('forced fight starts (hound,servant,doll)', async () => {
       const C = await toCombat({ enemies: 'hound,servant,doll' });
       return (C && C.enemies.length === 3 && C.enemies[0].key === 'hound') || 'combat not as requested';
     });
     await step('retreat is refused in combat', async () => {
       retreatClick(); await sleep(150); return (!!EXP.combat && !EXP.over) || 'retreat ended the fight';
+    });
+    await step('flee: gold floor and cap, a boss cannot be fled', async () => {
+      const T = TUNE.exterior, f = fleeGoldLoss;
+      if (f(0) !== 0 || f(10) !== 10 || f(100) !== T.fleeGoldMin || f(1000) !== Math.round(1000 * T.fleeGoldDrop)) return 'fleeGoldLoss wrong';
+      const room = EXP.map.rooms[EXP.combat.roomId], was = room.type, ph = EXP.combat.phase;
+      room.type = 'boss';
+      try {
+        if (!isBossFight()) return 'boss not detected';
+        for (let i = 0; i < 6; i++) { fleeCombat(); askFlee(); }
+        await sleep(200);
+        return (!!EXP.combat && EXP.combat.phase === ph) || 'fled from a boss';
+      } finally { room.type = was; }
     });
     await step('flee keeps the same enemies', async () => {
       const room = EXP.map.rooms[EXP.room], keys = EXP.combat.enemies.map(u => u.key).join();
@@ -381,7 +431,10 @@
     });
     await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
       await toExterior({ start: '1' }); const week = G.week, key = JSON.stringify(EXP.map.rooms.map(r => r.type + r.roadName));
-      const id = EXP.map.adj[EXP.room][0]; noAmbush(id); await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000);
+      // the first signpost can be a scheduled fight (its boards mix foes and finds): take a board that is not a fight
+      const id = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle'); noAmbush(id);
+      const chance = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0; // no hidden find mid-leg either
+      try { await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000); } finally { TUNE.exterior.roadCurioChance = chance; }
       retreat(); await waitFor(() => EXP.over, 6000);
       if (!/TURNED BACK/.test($('#summary').innerHTML) || G.week !== week) return 'one-step retreat passed a week ' + week + ' -> ' + G.week;
       const back = (G.path.depart || {})[1];
@@ -406,6 +459,48 @@
       if (h.hp <= 1) return 'camp rest did not heal';
       const hp = h.hp; await restAtCamp();
       return h.hp === hp || 'camp rest repeatable';
+    });
+    await step('supply belt: only what works here; a dim pouch says why; the pack list is always at hand', async () => {
+      const pouch = k => $(`#action-bar .pouch[data-a1="${k}"]`), idle = () => waitFor(() => !scene().busy, 4000);
+      const packOk = () => { toggleLoot(); const n = $$('#minimap .lt-sup').length; toggleLoot(); return n === Object.keys(PROVISIONS).length; };
+      await toExterior({ depth: '2' }); await idle(); EXP.prov.oil = 3; EXP.prov.flare = 0; updateHUD();
+      if ($('#action-bar .belt')) return 'a belt with nothing to use between camps';
+      if (!packOk()) return 'supplies not listed on the road';
+      EXP.prov.flare = 1; updateHUD(); if (!pouch('flare') || pouch('oil')) return 'a crossroads should offer the flare alone';
+      pouch('flare').click(); const asked = !!$('#modal-root .modal'); closeModal();
+      if (!asked || EXP.prov.flare !== 1 || EXP.over) return 'flare did not ask first';
+      await toExterior({ camp: '1' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.food = 2;
+      partyHeroes().forEach(h => { h.hp = maxHp(h); h.stress = 0; }); updateHUD();
+      if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch').length !== 2) return 'wrong belt at a camp';
+      pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#toast').textContent)) return 'dim oil pouch spent oil or gave no reason';
+      pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
+      EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
+      $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden; toggleLoot();
+      return open || 'the Bag did not open the supply list';
+    });
+    await step('top bar: wealth is text (crests and busts only once there are some), the Bag carries no number', async () => {
+      await toExterior({ depth: '2' }); const chip = k => $('#loot-tray .' + k);
+      EXP.crests = 0; EXP.busts = 0; updateHUD(); if (!chip('crest').hidden || !chip('bust').hidden) return 'a zero is shown';
+      EXP.crests = 2; updateHUD(); if (chip('crest').hidden || !chip('bust').hidden) return 'crests not shown alone';
+      if (!(await waitFor(() => chip('crest').querySelector('.lc-n').textContent === '2', 4000))) return 'crest count wrong';
+      return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Bag shows a number';
+    });
+    await step('walking dock floats: a tap beside the belt reaches the scene, a tap on a pouch reaches the pouch', async () => {
+      await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
+      const open = () => !scene().busy && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
+      if (!(await waitFor(open, 4000))) return 'no belt on screen';
+      const b = pouch().getBoundingClientRect(), at = x => document.elementFromPoint(x, b.top + b.height / 2);
+      const beside = at(3), hit = at(b.left + b.width / 2);
+      if (beside !== $('#game')) return 'the scene is covered by ' + (beside ? beside.outerHTML.slice(0, 120) : 'nothing');
+      return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
+    });
+    await step('camps: the Ride Home card shows the same total as its panel', async () => {
+      await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');
+      EXP.gold = 1090; EXP.crests = 0; EXP.busts = 0; EXP.loot = []; updateHUD();
+      if (!(await waitFor(() => !scene().busy && card(), 4000))) return 'no Ride Home card';
+      updateHUD(); const want = '+' + gFmt(1090 + roadBonus()), shown = card().textContent;
+      card().click(); const total = $('#modal-root .cc-total').textContent; closeModal();
+      return (roadBonus() > 0 && total === want && shown.includes(want)) || `card "${shown}", panel "${total}", want ${want}`;
     });
     await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
       await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
