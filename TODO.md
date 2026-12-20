@@ -66,21 +66,21 @@ První návrh (čísla a účinky určí až ladění):
 
 ---
 
-# TODO — Zlatý důl (místo u cesty, kde pracuje jeden hrdina)
+# TODO — Pracoviště u cesty
 
-**Nápad:** hráč na Ještěd Road najde důl, vybojuje ho, otevře za zlato a pošle do něj **jednoho hrdinu**. Z RTS si bereme jen „zaber místo, pošli dělníka, sleduj, jak území roste“; nic neběží v reálném čase.
+**Implementační plán (rozhodnutí, čísla, soubory, kroky): [`docs/PLAN-WORKSITES.md`](docs/PLAN-WORKSITES.md).** Platí plán; tady je jen shrnutí.
 
-První návrh (čísla určí až ladění):
+- **Odemyká je Cesta, ne růst vesnice:** po campu 3 se u cesty za Road Gate objeví označené místo pro **Loveckou chatu** (400g), po campu 5 i pro **Zlatý důl** (550g). Stavba pracoviště vymýtí jeho parcelu (žádný zvláštní krok „Clear the forest“). Dvě parcely; parcelu vybírá hráč, pracoviště jde zdarma přesunout na druhou vymýcenou a volnou.
+- **Pracovní plán:** *Work* (důl „Work the seam“ / „Dig deep“, chata „Game for the larder“ / „Pelts for the market“), *For* (1 týden / 2 týdny / dokud nezastavím), *Stop if* (stres 40 / 60 / 90). Výnos se doručí sám po každém týdnu, který posune výprava; hrdina se po konci plánu vrátí sám a nikdy nedojde na stres 100.
+- **Kdo smí pracovat:** kdokoli (i Level 1); zkušenost určuje výnos a stres (Lv 1 ×0,5 a dvojnásobný stres … Lv 4 ×1,5 a poloviční). Nesmí odpočívat, být afflicted ani nechat méně než čtyři připravené. Bez XP během práce. Jen stres, žádné HP. Bez trvalé listiny.
+- **Zobrazení:** na mapě jen budova a dělník u ní (žádné mince); hlášení jen na Nástěnce a v účetní knize na stránce pracoviště. Dělník má štítek v Rosteru a na stránce hrdiny tlačítko **Call home**. Malby `v-lodge`, `v-mine` dodá autor.
 
-- **Získání:** důl leží u cesty (např. u kempu 3); vyhrát tam boj a zaplatit otevření.
-- **Kdo smí kopat:** jen hrdina **aspoň na Level 2** (zobrazená úroveň, v kódu `h.level>=1`). Rekruti na Level 1 jsou zdarma, takže by důl jinak nic nestál.
-- **Výnos:** cca 100–150g po každé výpravě, která posune týden („Turned back“ nic nevyplatí). Stejný pro všechny hrdiny.
-- **Cena:** hrdina nesmí na výpravu, dál zabírá místo v rosteru a pomalu nabírá stres; při 100 stresu z dolu odejde domů.
-- **Bez týdenního klikání:** hrdina kope, dokud ho hráč neodvolá (kdykoli a zdarma).
+**Později:** další parcely dál po cestě; svíčkař, kameník, strážní věž (nejvýš tři pracoviště); plány s trvalým účinkem (železo pro Kovárnu, kůže pro Tavernu); nestvůry občas obsadí pracoviště (vesnice se nikdy nenapadá).
 
-- [ ] Rozhodnout o najatých veteránech: po 4 dokončených misích přijíždí asi 40 % rekrutů rovnou na Level 2 za 100g, takže by se zaplatili zhruba za jednu výpravu. Možnosti: kopat smí jen hrdina, který už s družinou byl na výpravě, nebo zvednout hranici na Level 3.
-- [ ] Pojistka jako u Abbey: do dolu nejde poslat hrdinu, když by nezbyli čtyři připravení (`restLeavesShort`).
-- [ ] Nejdřív postavit **jen zlatý důl**: jeden obrázek na mapě, jeden boj a jednoduchá stránka s výběrem hrdiny. Hrdina je u dolu vidět.
-- [ ] Sepsat výnos a cenu do `docs/DESIGN-ECONOMY.md` a ověřit, že důl nenahrazuje výpravy.
-- [ ] Později, když to baví: další místa (lovecká chata → příděly, zřícená kaple → erby), nejvýš tři celkem.
-- [ ] Později: nestvůry občas důl obsadí. Nevyplácí, dokud ho družina znovu nevybojuje, a hrdina uteče domů se stresem. Samotná vesnice se nikdy nenapadá.
+# TODO — Růst vesnice a obrázky úrovní domů
+
+**Implementační plán: [`docs/PLAN-VILLAGE-GROWTH.md`](docs/PLAN-VILLAGE-GROWTH.md).** Jen grafika, žádná nová pravidla.
+
+- **Osada → Vesnice → Městečko** podle toho, co ve vesnici stojí: listiny domů a úrovně upgradů (Vesnice ≈ 6 domů a 4 úrovně, Městečko = všech 9 domů a 12 úrovní). Mění se samo, nikdy nespadne zpět; při změně toast.
+- **Vzhled:** Osada = louče, plaňkové ploty, blátivé cesty, méně lidí; Vesnice = dnešní vzhled; Městečko = víc lamp, dlážděné cesty, víc lidí.
+- **Obrázky úrovní:** 6 domů s upgrady (Stagecoach, Tavern, Blacksmith, Guild Hall, Abbey, Sanitarium) × úrovně 1–3 = 18 maleb (úroveň 0 je dnešní obrázek). Malby dodá autor; stejný rám, dveře a komín na stejném místě. Chybějící úroveň použije nejbližší nižší.
