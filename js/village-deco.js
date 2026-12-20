@@ -118,6 +118,7 @@ function vClear(geo,x,y){ const [u,v]=vUV(geo,x,y),rw=VMID+vRoadWave(u);
  const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
  for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu)); blob(p[0],p[1],VSTYLE.campClearR); }
  for(const p of vLocSpots(geo.portrait))blob(p[0],p[1],VSTYLE.locClearR);
+ for(const p of vPlotSpots(geo))blob(p.x,p.y,p.cleared?VSTYLE.locClearR:VSTYLE.plotGladeR); // the one place the forest changes
  return c; }
 function vBrush(c,x,y,r,rgb,a){ const g=c.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(.56,`rgba(${rgb},${a*.52})`); g.addColorStop(1,`rgba(${rgb},0)`);
@@ -311,9 +312,9 @@ function villageDrawTerrain(cv,geo,V){
    +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
  const trees=vForestTrees(geo);
- [...trees,...vRoadSideItems(geo),...items].sort((a,b)=>a.sortY-b.sortY).forEach(d=>{
+ [...trees,...vRoadSideItems(geo),...items,...vPalisadePosts(geo)].sort((a,b)=>a.sortY-b.sortY).forEach(d=>{
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')(d.torch?vTorch:vLamp)(c,d.x,d.y);
-  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else vProp(c,d.x,d.y,d.s,d.k); });
+  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='post')vPost(c,d.x,d.y,d.s); else vProp(c,d.x,d.y,d.s,d.k); });
  vPaintDusk(c,geo);
  const fg=geo.portrait?c.createLinearGradient(0,geo.HC-4.2,0,geo.HC):c.createLinearGradient(geo.WC-4.2,0,geo.WC,0);
  fg.addColorStop(0,'rgba(6,10,17,0)'); fg.addColorStop(1,'rgba(6,10,17,.96)'); c.fillStyle=fg; c.fillRect(0,0,geo.WC,geo.HC); }

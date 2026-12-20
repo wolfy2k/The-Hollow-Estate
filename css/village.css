@@ -39,6 +39,13 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .vloc.rumour:hover .vrumour-art,.vloc.rumour:focus-visible .vrumour-art
  {filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
 .vcamp.dim{opacity:.52;cursor:default}
+.vstake{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent;z-index:13}
+.vstake-art{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 calc(var(--cs)*.04) calc(var(--cs)*.07) rgba(2,5,11,.6));
+ transition:filter .18s,transform .18s}
+.vstake:hover .vstake-art,.vstake:focus-visible .vstake-art{filter:drop-shadow(0 0 calc(var(--cs)*.12) rgba(255,215,106,.7)) brightness(1.15)}
+.vstake:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
+.vbuild .vstake{pointer-events:none}
+body.reduce-motion .vstake-art{transition:none}
 .vcamp.dim .vcamp-art{filter:saturate(.22) brightness(.68) hue-rotate(14deg) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vcamp.dim .vcamp-glow,.vcamp.dim .vcs{display:none}
 .vl{position:absolute;left:50%;bottom:calc(var(--cs)*-.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;

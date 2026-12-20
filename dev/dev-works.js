@@ -119,6 +119,44 @@
     });
   }
 
-  async function smokeWorks(step) { await smokeWorksRules(step); await smokeWorksLinks(step); }
+  /** Do two rectangles [x0, y0, x1, y1] overlap? */
+  const boxHit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const around = (x, y, w, h) => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+
+  async function smokeWorksMap(step) {
+    await step('works map: plots never overlap the gate, its fire, camps or locations, in landscape and portrait', async () => {
+      await DEV.toVillage({ best: '12', manor: '1', mine: '1', freeze: '1' });
+      for (const [tag, w, h] of [['landscape', 1280, 800], ['portrait', 390, 844]]) {
+        UI.vBox = /** @type {number[]} */ ([w, h]); const geo = villageGeo(), S = VSTYLE;
+        const plots = vPlotSpots(geo).map(p => around(p.x, p.y, S.plotW, S.plotH));
+        const gate = geo.portrait ? [VMID - 1, VE + .35, VMID + 1, VE + 1.5] : [VE, VMID - 1, VE + 1, VMID + 1];
+        const fp = vPt(geo, V_FIRE[0], V_FIRE[1]), others = [gate, around(fp[0], fp[1], 2, 2),
+          ...geo.camps.map(c => [c.x - .9, c.y - .7, c.x + .9, c.y + .9]), ...vLocSpots(geo.portrait).map(p => around(p[0], p[1], S.plotW, S.plotH))];
+        for (let i = 0; i < plots.length; i++) {
+          if (plots[i][0] < 0 || plots[i][1] < 0 || plots[i][2] > geo.WC || plots[i][3] > geo.HC) return `${tag}: plot ${i} outside the world`;
+          if (others.some(o => boxHit(plots[i], o))) return `${tag}: plot ${i} overlaps the gate, fire, a camp or a location`;
+          for (let j = i + 1; j < plots.length; j++) if (boxHit(plots[i], plots[j])) return `${tag}: plots ${i} and ${j} overlap`;
+        }
+        G.works = { cleared: [0, 1], sites: {} };
+        if (vPalisadePosts(geo).some(p => p.x < 0 || p.y < 0 || p.x > geo.WC || p.y > geo.HC)) return `${tag}: palisade outside the world`;
+      }
+      UI.vBox = null; return true;
+    });
+    await step('works map: a stake on each plot from camp 3 only; clearing a plot removes only the forest inside it', async () => {
+      for (const [best, n] of [['0', 0], ['2', 0], ['3', 2], ['6', 2]]) {
+        await DEV.toVillage({ best, freeze: '1' }); if ($$('.vstake').length !== n) return `best ${best}: ${$$('.vstake').length} stakes`;
+      }
+      await DEV.toVillage({ best: '5', freeze: '1' }); G.gold = 5000; const geo = villageGeo(), key = t => t.x.toFixed(3) + ',' + t.y.toFixed(3);
+      const before = vForestTrees(geo), seen = new Set(before.map(key)); G.works.cleared = [0];
+      const after = vForestTrees(geo), now = new Set(after.map(key)), p0 = vPlotSpots(geo)[0], p1 = vPlotSpots(geo)[1];
+      const gone = before.filter(t => !now.has(key(t))), added = after.filter(t => !seen.has(key(t)));
+      if (added.length || gone.length < 6) return `forest: ${added.length} added, ${gone.length} removed`;
+      if (gone.some(t => Math.hypot(t.x - p0.x, t.y - p0.y) > VSTYLE.locClearR + 1.6)) return 'a tree was removed outside plot 0';
+      renderVillage(); const left = $$('.vstake'), cl = vPalisadePosts(geo);
+      return (left.length === 1 && left[0].dataset.plot === '1' && cl.length > 20 && Math.hypot(cl[0].x - p1.x, cl[0].y - p1.y) > 2) || 'stakes after clearing: ' + left.length;
+    });
+  }
+
+  async function smokeWorks(step) { await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); }
   Object.assign(DEV, { smokeWorks });
 })(window.DEV);

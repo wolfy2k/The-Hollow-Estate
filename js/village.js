@@ -77,7 +77,8 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
 /** A HUD button floating over the map: the shared button, as a pill (the only place buttons are round). */
 function villageBtn(o){ return uiBtn({size:'bar',round:true,...o}); }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
-function villageTerrain(geo,houses){ const sig=villageSig(),key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady()].join('|');
+function villageTerrain(geo,houses){ const sig=villageSig();
+ const key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady(),worksData().cleared.join()].join('|');
  if(_vTer&&_vTer.key===key)return _vTer.cv;
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
@@ -99,6 +100,7 @@ function renderVillage(){
   ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
+  ${worksMapHTML(geo)}
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
   <div class="vboard-panel panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',

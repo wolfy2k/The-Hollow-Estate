@@ -35,6 +35,7 @@
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
     if (p.manor || p.done != null) manorState(parseInt(p.done || '0', 10) || 0);
     if (p.mine) mineState(parseInt(p.mine, 10) - 1 || 0);
+    if (p.works) worksFixture(String(p.works));
     if (p.up != null) {
       const lv = clamp(parseInt(p.up, 10) || 0, 0, 3);
       for (const k of Object.keys(G.upgrades)) G.upgrades[k] = lv;
@@ -71,6 +72,13 @@
     }
     await waitFor(() => $$('img').every(im => im.complete), 2500);
     await sleep(40);
+  }
+  /** ?works=stakes (best camp 5, nothing built) | 1 (lodge on plot 0 with a Level 2 worker, mine on plot 1 idle) | lodge | mine (that one only). */
+  function worksFixture(w) {
+    G.path.best = Math.max(G.path.best, 5); G.gold = Math.max(G.gold, 3000); if (w === 'stakes') return;
+    while (G.roster.length < 6) G.roster.push(newHero('knight'));
+    for (const id of ['lodge', 'mine']) if (w === '1' || w === id) worksBuild(id, id === 'lodge' ? 0 : 1);
+    if (worksData().sites.lodge) { const h = G.roster[0]; h.level = 1; h.stress = 12; h.work = 'lodge'; }
   }
   /** Manor discovered with initial quests posted, then `done` counted manor expeditions. */
   function manorState(done) {
