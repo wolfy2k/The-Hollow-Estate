@@ -37,7 +37,8 @@ function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
 /* ---- Tavern & Abbey: stress relief ---- */
 /** Why a hero is not served here ('' = can be): resting, calm, or (Tavern) already drank this week. */
-function pgReliefWhy(kind,h){ return h.resting?'Resting':h.stress<15?'Under 15 stress':kind==='tavern'&&h.tavernUsed?'Drank this week'
+function pgReliefWhy(kind,h){ return h.resting?'Resting':kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?'Under 15 stress'
+  :kind==='tavern'&&h.tavernUsed?'Drank this week'
   :kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:''; }
 /** Tavern or Abbey page: every hero, stress now → after; those it cannot help are dimmed with the reason. */
 function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
@@ -59,16 +60,18 @@ function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy or resting heroes are dimmed. */
 function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
- const neg=h=>h.quirks.filter(n=>QUIRKS_NEG.some(q=>q.n===n)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>!h.resting&&sick(h);
+ const neg=h=>h.quirks.filter(n=>QUIRKS_NEG.some(q=>q.n===n)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
  const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They come back after the next expedition.'
   :G.gold<cheap?`The cheapest treatment costs ${cheap}g; you have ${G.gold}g.`:'';
- const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),off=!s.left||h.resting||short;
+ const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
+  off=!s.left||!heroReady(h)||short;
   const probs=(h.affliction?pgProblem(h.affliction,'aff',`affliction · stress capped at ${cap}`,
    uiBtn({label:`Cure · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
    +neg(h).map(n=>pgProblem(n,'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
-  const note=h.resting?'<span class="small">Resting: back after the next expedition.</span>'
+  const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
+   :h.resting?'<span class="small">Resting: back after the next expedition.</span>'
    :!sick(h)?'<span class="small">No affliction or bad quirk to treat.</span>'
    :short?`<span class="small">${SHORT_WHY}: treatment would leave the party short.</span>`
    :!s.left?'<span class="small">No beds left this week.</span>':'';
@@ -178,7 +181,8 @@ function rosListRow(h){ const sel=h.id===UI.selHero,mh=maxHp(h),s=Math.round(h.s
    <span class="ros-bars"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>
    <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>
    ${levelReady(h)?`<span class="tag lvl">↑ Level ${h.level+2}</span>`:''}
-   ${h.affliction?`<span class="tag aff">${h.affliction}</span>`:h.resting?'<span class="tag">Resting</span>':''}</div></div>`; }
+   ${h.affliction?`<span class="tag aff">${h.affliction}</span>`:h.resting?'<span class="tag">Resting</span>':h.work?workTag(h):''}
+  </div></div>`; }
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
@@ -306,9 +310,9 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>Dismiss ${esc(h.name)}? They leave the
   village for good, with ${c}g of severance.${G.gold<c?` You need ${c-G.gold}g more.`:''}</span><span class="spacer"></span>
-  ${uiBtn({label:`Yes, dismiss · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c})}
+  ${uiBtn({label:`Yes, dismiss · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({label:'Keep',act:'dismissNo',a1:h.id})}</div>`
-  :`<div class="hp-foot">${uiBtn({label:'Dismiss hero',act:'dismissHero',a1:h.id,tone:'quiet'})}</div>`; }
+  :`<div class="hp-foot">${uiBtn({label:'Dismiss hero',act:'dismissHero',a1:h.id,tone:'quiet',disabled:!!h.work})}</div>`; }
 /* ---- which house shows which page ---- */
 /** The page body of a house: its own content, then its upgrade bar (houses without upgrades have none). */
 function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null;

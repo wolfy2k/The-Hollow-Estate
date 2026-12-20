@@ -45,7 +45,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const {notes,heroRows}=finishHeroRows(survivors,success);
  G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
- G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
+ G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
  const wasBoss=m.objective==='boss'&&success,wonAll=wasBoss&&m.id==='boss',dead=G.graveyard.length; save();
  const sum=$('#summary');
  const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?'THE PRISONER IS FREE'

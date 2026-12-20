@@ -22,6 +22,7 @@ const RULES = [
   [/^js\/(core|state|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-errand\.js$/, ['errand']],
+  [/^dev\/dev-works\.js$/, ['economy']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy']],
   [/^js\/embark\.js$/, ['campaign', 'road']],

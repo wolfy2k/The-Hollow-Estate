@@ -37,7 +37,7 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
  return {v:1,gold:450,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:[],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
   stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),store:{},
-  coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},
+  coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},works:{cleared:[],sites:{}},
   locations:defaultLocations(),quests:defaultQuests()}; }
 /** Storehouse limit of a provision: TUNE.shop.storeMult × its pack limit. */
 function storeCap(k){ return PROVISIONS[k].max*TUNE.shop.storeMult; }
@@ -61,6 +61,16 @@ function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
   const prev=localStorage.getItem(SAVE_KEY);
   if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
   localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.',5000); } } }
+/** Worksites (docs/PLAN-WORKSITES.md): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
+function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]} */([]),sites:/** @type {Record<string,WorkSite>} */({})};
+ if(!w||typeof w!=='object')return out;
+ (Array.isArray(w.cleared)?w.cleared:[]).forEach(p=>{ p=Math.floor(+p); if(p>=0&&p<2&&!out.cleared.includes(p))out.cleared.push(p); });
+ for(const id in T.sites){ const s=w.sites&&w.sites[id]; if(!s||typeof s!=='object')continue; const plans=Object.keys(T.sites[id].plans);
+  s.plot=Math.floor(+s.plot)===1?1:0; if(!out.cleared.includes(s.plot))out.cleared.push(s.plot);
+  s.plan=plans.includes(s.plan)?s.plan:plans[0]; s.stop=s.stop in T.stops?s.stop:'careful';
+  s.weeks=T.weeks.includes(+s.weeks)?+s.weeks:0; s.left=s.left==null?null:Math.max(0,Math.floor(+s.left)||0);
+  s.total=Object.assign({gold:0,food:0},s.total); s.worked=Math.max(0,Math.floor(+s.worked)||0); out.sites[id]=s; }
+ return out; }
 function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.gold=Math.max(0,+g.gold||0); g.crests=Math.max(0,+g.crests||0); g.busts=Math.max(0,+g.busts||0); g.week=Math.max(1,+g.week||1);
  g.graveyard=Array.isArray(g.graveyard)?g.graveyard:[];
@@ -72,7 +82,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.store=normalizeStore(g.store);
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
- g.locations=defaultLocations(g.locations);
+ g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works);
  g.quests=defaultQuests(g.quests); revealInitialQuests(g);
  migrateFreed(g); g.bossUnlocked=g.quests.revealed.includes('boss');
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
@@ -83,6 +93,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
   h.armor=+h.armor||0; h.skill=+h.skill||0; h.kit=heroKit(h);
   // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
   h.hp=(h.hp==null||isNaN(+h.hp))?maxHp(h):clamp(Math.round(+h.hp),0,maxHp(h)); });
+ g.roster.concat(g.coach).forEach(h=>{ if(h.work&&!g.works.sites[h.work])h.work=null; });
  const ex=g.expedition;
  if(ex){
   if(!Array.isArray(ex.party)||!ex.map||!Array.isArray(ex.map.rooms))g.expedition=null;
@@ -123,6 +134,8 @@ function load(){ saveCorrupt=false;
   try{ const bak=localStorage.getItem(SAVE_KEY+'-backup');
    if(bak)return normalizeSave(JSON.parse(bak)); }catch(e2){}
   return null; } }
+/** Ready to march: not resting at a house and not working at a worksite. */
+function heroReady(h){ return !h.resting&&!h.work; }
 function heroById(id){ return G.roster.find(h=>h.id===id); }
 /** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
 function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;

@@ -56,6 +56,16 @@ interface Hero {
   kit: number[];
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
   tavernUsed?: boolean;
+  /** Worksite id the hero works at (a G.works.sites key); null/absent = not working. */
+  work?: string | null;
+}
+
+/** A worksite beside the road (docs/PLAN-WORKSITES.md). */
+interface WorkSite {
+  plot: number; plan: string; weeks: number; stop: string; left: number | null;
+  total: { gold: number; food: number }; worked: number;
+  last?: { week: number; gold?: number; food?: number; idle?: boolean;
+    home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' | 'full' } };
 }
 
 /** A fighter during combat (hero or enemy). */
@@ -170,6 +180,8 @@ interface Game {
   coachRolls?: number;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
   shopStock?: string[];
+  /** Worksites beside the road (docs/PLAN-WORKSITES.md): cleared plot indices and each standing worksite by id. */
+  works?: { cleared: number[]; sites: Record<string, WorkSite> };
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean;
 }
 

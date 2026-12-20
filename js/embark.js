@@ -6,17 +6,17 @@
 /* ============================== EMBARK ============================== */
 function normParty(){ const seen=new Set();
  UI.party=[0,1,2,3].map(i=>{ const id=UI.party&&UI.party[i],h=id?heroById(id):null;
-  if(!h||h.resting||seen.has(id))return null; seen.add(id); return id; });
+  if(!h||!heroReady(h)||seen.has(id))return null; seen.add(id); return id; });
  return UI.party; }
 function partyIds(){ return /** @type {string[]} */(normParty().filter(Boolean)); }
 function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
- const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&!h.resting;});
+ const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&heroReady(h);});
  return ids.length===4; }
 function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
  if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='hub'; markQuestsSeen();
  if(lastPartyValid()){ UI.party=[...G.last.party];
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
- else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
+ else UI.party=G.roster.filter(heroReady).slice(0,4).map(h=>h.id);
  normParty();
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
@@ -199,15 +199,15 @@ function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,fit=h
  return `<div class="panel slot filled${i===0?' front-slot':''}" data-rank="${i}" data-hero="${h.id}">`
   +`${rank}${pgWho(h)}<div class="pg-mid">${mid}</div>${acts}${prev}</div>`; }
 function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(Boolean));
- const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!used.has(h.id));
- const rest=G.roster.filter(h=>h.resting),list=[...free,...rest];
+ const avail=G.roster.filter(heroReady),free=avail.filter(h=>!used.has(h.id));
+ const rest=G.roster.filter(h=>!heroReady(h)),list=[...free,...rest];
  const openIdx=slots.findIndex(x=>!x),nextRank=openIdx>=0?openIdx+1:0;
  const hint=free.length&&nextRank?`<span class="small emb-next-hint">· + Add fills Rank ${nextRank}, or drag to any rank</span>`:'';
  const head=`<div class="emb-sub"><span class="cz">Not in Party</span>`
-  +`<span class="small">${free.length} ready${rest.length?` · ${rest.length} resting`:''}</span>${hint}</div>`;
+  +`<span class="small">${free.length} ready${rest.length?` · ${rest.length} away`:''}</span>${hint}</div>`;
  if(!avail.length&&!rest.length)return head+'<p class="small pg-empty">No heroes available — recruit at the Stagecoach.</p>';
  if(!list.length)return '<div class="emb-drop-empty small">Drop a hero here to remove from party</div>';
- const rows=list.map(h=>{ const off=!!h.resting,tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
+ const rows=list.map(h=>{ const off=!heroReady(h),tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
   const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div>`
    +`<div class="emb-meta"><span class="small">${roleLine(h.cls)}</span>`
    +`${nf?`<span class="rank-fit ${nf.tone}">Rank ${nextRank}: ${nf.usable}/${nf.total}</span>`:''}${tags}</div>`;

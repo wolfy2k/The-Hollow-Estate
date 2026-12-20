@@ -1,0 +1,124 @@
+/* The Hollow Estate: worksite regression checks (run inside smoke(); suite tag "economy" / "works").
+   Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
+   storehouse, "Turned back", the ledger, old saves. The map and the pages have their steps in dev-smoke.js (smokeVillage). */
+'use strict';
+(function (DEV) {
+  /** A fresh empty village with `n` ready heroes (the first four are the start party), best camp `best`, `gold` gold. */
+  async function setup(best, gold, n = 6) {
+    await DEV.toHub({ empty: 1 }); G.path.best = best; G.gold = gold;
+    while (G.roster.length < n) G.roster.push(newHero('knight'));
+    G.roster.forEach(h => { h.stress = 0; h.resting = false; h.affliction = null; h.work = null; });
+    G.store = { food: 0 }; return G.roster;
+  }
+  /** Build a site and put `h` (level `lv`) to work on `plan` for `weeks` weeks with stop line `stop`. */
+  function put(id, h, lv, plan, weeks = 0, stop = 'careful') {
+    h.level = lv; if (!worksData().sites[id]) { G.gold += 999; if (!worksBuild(id, worksFreePlots()[0])) return false; }
+    workSet(id, 'plan', plan); workSet(id, 'weeks', weeks); workSet(id, 'stop', stop); workAssign(h.id, id); return h.work === id;
+  }
+
+  /** A week passes: the calendar moves, then every site delivers (as finishExpedition does). */
+  function week() { G.week++; worksWeek(); }
+
+  async function smokeWorksRules(step) {
+    await step('works: building is refused before the camp, with no free plot and when poor; then it pays once and clears the plot', async () => {
+      await setup(2, 2000);
+      if (worksBuildWhy('lodge') !== 'Reach camp 3' || worksBuild('lodge', 0)) return 'built before camp 3: ' + worksBuildWhy('lodge');
+      G.path.best = 3; G.gold = 100; if (worksBuildWhy('lodge') !== 'Need 300g more') return 'poor: ' + worksBuildWhy('lodge');
+      G.gold = 2000; if (worksBuildWhy('mine') !== 'Reach camp 5') return 'mine at camp 3: ' + worksBuildWhy('mine');
+      if (!worksBuild('lodge', 0) || Number(G.gold) !== 1600) return 'lodge price: ' + G.gold;
+      if (worksBuild('lodge', 1)) return 'built the same site twice';
+      if (!worksData().cleared.includes(0) || worksBuildWhy('lodge') !== 'Built') return 'plot not cleared';
+      G.path.best = 5; worksData().sites.fake = /** @type {any} */ ({ plot: 1 });
+      const full = worksBuildWhy('mine'); delete worksData().sites.fake; if (full !== 'No free plot') return 'free plot? ' + full;
+      if (worksBuild('mine', 0)) return 'built on an occupied plot';
+      return (worksBuild('mine', 1) && Number(G.gold) === 1050) || 'mine price: ' + G.gold;
+    });
+    await step('works: who may work: each refusal, and a Level 1 hero may', async () => {
+      const [a, b, c, d, e] = await setup(5, 5000); worksBuild('lodge', 0); worksBuild('mine', 1);
+      b.resting = true; c.affliction = 'Fearful'; if (workWhy(a, 'lodge') || workWhy(b, 'lodge') !== 'Resting') return 'resting: ' + workWhy(b, 'lodge');
+      if (workWhy(c, 'lodge') !== 'Afflicted: treat them first') return 'afflicted: ' + workWhy(c, 'lodge');
+      d.stress = 35; if (!/^Too stressed for Careful \(stress 35\)$/.test(workWhy(d, 'lodge'))) return 'stress: ' + workWhy(d, 'lodge');
+      workAssign(a.id, 'lodge'); if (a.work !== 'lodge') return 'Level 1 could not work: ' + workWhy(a, 'lodge');
+      if (workWhy(a, 'mine') !== "Already at the Hunter's lodge") return 'already: ' + workWhy(a, 'mine');
+      G.roster.splice(G.roster.indexOf(e), 1); G.roster.splice(4, 99); // four heroes left, one at work
+      return (workWhy(d, 'mine') === 'Needs four ready heroes to march' || workWhy(b, 'mine') === 'Resting') || 'short: ' + workWhy(d, 'mine');
+    });
+    await step('works: a week delivers 3 rations at +8 (Level 2), 1 ration at +16 (Level 1); gold needs no storehouse room', async () => {
+      const [a, b] = await setup(5, 5000); put('lodge', a, 1, 'game'); const w0 = G.week;
+      week(); const s = worksData().sites.lodge;
+      if (G.store.food !== 3 || a.stress !== 8 || s.last.food !== 3 || s.total.food !== 3 || s.worked !== 1) return 'L2: ' + G.store.food + '/' + a.stress;
+      if (G.week !== w0 + 1) return 'calendar';
+      workRecall(a.id); G.store.food = 0; a.stress = 0; put('lodge', b, 0, 'game'); week();
+      if (G.store.food !== 1 || b.stress !== 16) return 'L1: ' + G.store.food + '/' + b.stress;
+      workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
+      return (G.gold === g + 270 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
+    });
+    await step('works: Until stopped, 1 week and 2 weeks end by themselves; the ledger and XP stay honest', async () => {
+      const [a] = await setup(5, 5000); const xp = a.xp; put('mine', a, 1, 'seam', 1); const g0 = G.gold; week(); const s = worksData().sites.mine;
+      if (a.work || s.last.home.why !== 'weeks' || s.last.home.id !== a.id) return 'one week: ' + JSON.stringify(s.last);
+      put('mine', a, 1, 'seam', 2); week(); if (!a.work || s.left !== 1) return 'two weeks, first: left ' + s.left;
+      week(); if (a.work || s.last.home.why !== 'weeks') return 'two weeks, second';
+      week(); if (!s.last.idle) return 'no idle note';
+      return (s.total.gold === 360 && G.gold === g0 + 360 && s.worked === 3 && a.xp === xp && a.stress === 24) || `ledger ${s.total.gold}/${s.worked}`;
+    });
+    await step('works: a stress line ends the plan BEFORE it is passed; no worker ever exceeds it, whatever the level', async () => {
+      await setup(5, 9999);
+      for (const [stop, line] of /** @type {[string, number][]} */ ([['careful', 40], ['steady', 60], ['hard', 90]])) for (const lv of [0, 1, 2, 3]) for (const plan of ['seam', 'deep']) {
+        const [h] = await setup(5, 9999); put('mine', h, lv, plan, 0, stop); if (h.work !== 'mine') continue; // too stressed to start
+        for (let i = 0; i < 40 && h.work; i++) { week(); if (h.stress > line) return `${stop}/L${lv + 1}/${plan}: stress ${h.stress}`; }
+        if (h.work || worksData().sites.mine.last.home.why !== 'stop') return `${stop}/L${lv + 1}/${plan}: did not stop`;
+      }
+      const [h] = await setup(5, 9999); put('mine', h, 1, 'seam'); for (let i = 0; i < 9; i++) week();
+      return (worksData().sites.mine.worked === 5 && h.stress === 40) || 'Careful, Level 2: ' + worksData().sites.mine.worked + ' weeks';
+    });
+    await step('works: a full storehouse delivers what fits, then ends the plan with no stress', async () => {
+      const [a, b] = await setup(5, 5000); put('lodge', a, 2, 'game'); G.store.food = storeCap('food') - 2; week();
+      const s = worksData().sites.lodge;
+      if (G.store.food !== storeCap('food') || s.last.food !== 2 || a.stress !== 6 || a.work || s.last.home.why !== 'full') return 'partial: ' + JSON.stringify(s.last);
+      put('lodge', b, 1, 'game'); week(); const st = b.stress;
+      return (b.work === null && st === 0 && s.last.home.why === 'full' && !s.last.food) || 'full: ' + JSON.stringify(s.last) + ' stress ' + st;
+    });
+    await step('works: pelts pay gold with no storehouse room needed; a changed plan takes effect next week', async () => {
+      const [a] = await setup(5, 5000); put('lodge', a, 1, 'game'); G.store.food = storeCap('food') - 1; workSet('lodge', 'plan', 'pelts');
+      const g = G.gold; week(); return (G.gold === g + 80 && a.work === 'lodge' && G.store.food === storeCap('food') - 1) || 'pelts: ' + (G.gold - g);
+    });
+  }
+
+  async function smokeWorksLinks(step) {
+    await step('works: a worker is not ready: not in the embark party, not at the Abbey, Sanitarium or dismissal; Call home frees them', async () => {
+      const [a] = await setup(5, 5000); put('mine', a, 1, 'seam'); const n = G.roster.length;
+      a.stress = 30; if (heroReady(a) || !reliefWhy('abbey', a).includes('call them home') || sanPay(a, 1) || reliefWhy('tavern', a)) return 'refusals wrong';
+      UI.heroAsk = a.id; dismissYes(a.id); if (G.roster.length !== n) return 'dismissed a worker';
+      gotoEmbark(); await DEV.sleep(40); if (UI.party.includes(a.id)) return 'worker in the embark party';
+      workRecall(a.id);
+      return (heroReady(a) && !a.work && worksData().sites.mine.left === null) || `still away: ready ${heroReady(a)} work ${a.work} left ${worksData().sites.mine && worksData().sites.mine.left}`;
+    });
+    await step('works: "Turned back" (no week passes) changes nothing; demolishing sends the worker home, the plot stays cleared', async () => {
+      await DEV.toExterior({ start: '0' }); await DEV.sleep(150); const a = G.roster[5] || (G.roster.push(newHero('knight')), G.roster[4]);
+      G.path.best = 5; G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.resting = false; }); put('mine', a, 1, 'seam');
+      const s = worksData().sites.mine, snap = JSON.stringify([s, a.stress, G.gold, G.week]); finishIdleTrip(true);
+      if (JSON.stringify([s, a.stress, G.gold, G.week]) !== snap) return 'idle trip moved a week';
+      await DEV.toHub({ empty: 1 }); G.path.best = 5; G.gold = 3000; worksBuild('mine', 1); G.roster.forEach(h => { h.work = null; });
+      G.roster[0].work = 'mine'; worksDemolish('mine');
+      return (!G.roster[0].work && !worksData().sites.mine && worksData().cleared.includes(1) && worksBuild('mine', 1) && Number(G.gold) === 3000 - 1100)
+        || 'demolish or rebuild price: ' + G.gold;
+    });
+    await step('works: a worksite can move to the other cleared, empty plot and keeps its worker and ledger', async () => {
+      const [a] = await setup(5, 9999); put('lodge', a, 1, 'game'); week(); const s = worksData().sites.lodge;
+      if (worksCanMove('lodge', 1)) return 'moved to an uncleared plot';
+      worksData().cleared.push(1); if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.food !== 3) return 'move lost something';
+      return (worksOnPlot(0) === '' && worksOnPlot(1) === 'lodge') || 'plots wrong';
+    });
+    await step('works: an old save without works loads empty; broken ones are repaired', async () => {
+      await DEV.toHub({ empty: 1 }); const g = JSON.parse(JSON.stringify(G)); delete g.works; g.roster[0].work = 'mine';
+      let n = normalizeSave(g); if (!n || n.works.cleared.length || Object.keys(n.works.sites).length || n.roster[0].work) return 'old save';
+      g.works = { cleared: [5, 1], sites: { mine: { plot: 1, plan: 'nope', stop: 'wild', weeks: 7 }, castle: { plot: 0 } } }; g.roster[1].work = 'mine'; g.roster[2].work = 'lodge';
+      n = normalizeSave(JSON.parse(JSON.stringify(g))); if (!n) return 'broken save refused';
+      const m = n.works.sites.mine; if (n.works.sites.castle || !m || m.plan !== 'seam' || m.stop !== 'careful' || m.weeks !== 0) return 'repair: ' + JSON.stringify(n.works);
+      return (n.works.cleared.join() === '1' && n.roster[1].work === 'mine' && !n.roster[2].work) || 'cleared ' + n.works.cleared + ' ' + n.roster[2].work;
+    });
+  }
+
+  async function smokeWorks(step) { await smokeWorksRules(step); await smokeWorksLinks(step); }
+  Object.assign(DEV, { smokeWorks });
+})(window.DEV);

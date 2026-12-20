@@ -53,7 +53,7 @@
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
       [['save'], () => DEV.smokeSaves(step)],
-      [['economy', 'build', 'shop'], () => DEV.smokeEconomy(step)]
+      [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }]
     ];
     const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));

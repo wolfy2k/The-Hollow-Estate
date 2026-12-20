@@ -110,7 +110,7 @@ function villageSig(){ const h=villageHouses();
 /** Small text on a map label: one count of what can be done in THAT house now (t '' = nothing); `warn` = urgent (red).
     The Road Gate uses id 'gate'. Affordable house upgrades are a separate ◆ mark (villageUpMark). */
 function villageSub(id){ const S=(t,warn=false)=>({t,warn}),pl=(n,w)=>n+' '+w+(n===1?'':'s'),f=(n,t)=>S(n?n+' '+t:'');
- const ready=G.roster.filter(h=>!h.resting),fell=G.graveyard.filter(d=>d.week===G.week-1).length;
+ const ready=G.roster.filter(heroReady),fell=G.graveyard.filter(d=>d.week===G.week-1).length;
  const aff=ready.filter(h=>h.affliction).length;
  switch(id){
   case 'coach': return !G.coach.length?S(''):G.roster.length>=rosterCap()?S('roster full',true):S(pl(G.coach.length,'arrival'));

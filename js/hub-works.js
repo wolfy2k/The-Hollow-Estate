@@ -1,0 +1,90 @@
+/* The Hollow Estate — Ještěd · js/hub-works.js
+   Rules of the worksites beside the road (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
+   who may work there, and what a week that advances delivers. No drawing here (see village-works.js).
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
+const WORKSITES=/** @type {Record<string,{n:string,img:string,about:string,plans:Record<string,string>}>} */({
+ lodge:{n:"Hunter's lodge",img:'v-camp',plans:{game:'Hunt game',pelts:'Trap for pelts'},
+  about:'A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold.'},
+ mine:{n:'Gold mine',img:'v-camp',plans:{seam:'Work the seam',deep:'Dig deep'},
+  about:'A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.'}});
+/** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
+const WORKSTOPS=/** @type {Record<string,string>} */({careful:'Careful',steady:'Steady',hard:'Hard'});
+const WORK_PLOTS=2;
+/** G.works, created empty if missing (fixtures, hand-edited saves). */
+function worksData(){ if(!G.works)G.works={cleared:[],sites:{}}; return G.works; }
+/** Worksite ids in plot order (standing ones only). */
+function worksStanding(){ const s=worksData().sites; return Object.keys(s).sort((a,b)=>s[a].plot-s[b].plot); }
+function workName(id){ return WORKSITES[id]?WORKSITES[id].n:'worksite'; }
+function workTag(h){ return `<span class="tag">⚒ ${esc(workName(h.work||''))}</span>`; }
+/** The plots show on the map once the road has been walked this far. */
+function worksPlotsOpen(){ return pathBest()>=TUNE.works.plotsCamp; }
+/** Which worksite stands on a plot ('' = none). */
+function worksOnPlot(plot){ const s=worksData().sites; return Object.keys(s).find(id=>s[id].plot===plot)||''; }
+function worksFreePlots(){ return [0,1].filter(p=>!worksOnPlot(p)); }
+/** The hero working at a site, if any. */
+function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
+/** The plan a site is set to (its TUNE.works numbers). */
+function workPlan(id){ const s=worksData().sites[id]; return TUNE.works.sites[id].plans[s.plan]; }
+/** Stress a week of `plan` costs hero `h` (experience halves or doubles it). */
+function weekStress(h,plan){ return Math.round(plan.stress*TUNE.works.stressMult[clamp(h.level,0,3)]); }
+/** Goods a week of `plan` brings when hero `h` works it. */
+function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,3);
+ return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,food:plan.food?T.rations[lv]:0}; }
+/** Why a worksite cannot be built now ('' = it can). */
+function worksBuildWhy(id){ const T=TUNE.works.sites[id];
+ return !T?'Unknown site':worksData().sites[id]?'Built':pathBest()<T.camp?`Reach camp ${T.camp}`
+  :!worksFreePlots().length?'No free plot':G.gold<T.cost?`Need ${T.cost-G.gold}g more`:''; }
+/** Build a worksite on a free plot: pay (the clearing is in the price), clear the plot. False if refused. */
+function worksBuild(id,plot){ plot=+plot; const T=TUNE.works.sites[id],W=worksData();
+ if(!T||worksBuildWhy(id)||!worksFreePlots().includes(plot))return false;
+ G.gold-=T.cost; if(!W.cleared.includes(plot))W.cleared.push(plot);
+ W.sites[id]={plot,plan:Object.keys(T.plans)[0],weeks:0,stop:'careful',left:null,total:{gold:0,food:0},worked:0};
+ return true; }
+/** Can the site move to `plot` (the other plot, cleared and empty)? Free of charge, keeps worker, plan and ledger. */
+function worksCanMove(id,plot){ const W=worksData(),s=W.sites[id];
+ return !!s&&s.plot!==+plot&&W.cleared.includes(+plot)&&!worksOnPlot(+plot); }
+function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; worksData().sites[id].plot=+plot; return true; }
+/** Pull a worksite down: the worker comes home, the site and its ledger go, no refund; the plot stays cleared. */
+function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
+ G.roster.forEach(h=>{ if(h.work===id)h.work=null; }); delete W.sites[id]; return true; }
+/** Why `h` cannot work at site `id` now ('' = can): the first reason that applies. */
+function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return 'No such site';
+ if(h.work)return `Already at the ${workName(h.work)}`;
+ if(h.resting)return 'Resting';
+ if(h.affliction)return 'Afflicted: treat them first';
+ if(restLeavesShort(h))return SHORT_WHY;
+ const line=TUNE.works.stops[s.stop];
+ return h.stress+weekStress(h,workPlan(id))>line?`Too stressed for ${WORKSTOPS[s.stop]} (stress ${Math.round(h.stress)})`:''; }
+function worksSaved(){ save(); render(); }
+function workAssign(heroId,id){ const h=heroById(heroId),s=worksData().sites[id]; if(!h||!s||workerAt(id)||workWhy(h,id))return;
+ h.work=id; s.left=s.weeks||null; SFX.click(); worksSaved();
+ toast(`${h.name.split(' ')[0]} goes to work at the ${workName(id)}`); }
+/** Call a worker home (free, any time): ready to march the same week. */
+function workRecall(heroId){ const h=heroById(heroId); if(!h||!h.work)return; const s=worksData().sites[h.work];
+ if(s)s.left=null; h.work=null; SFX.click(); worksSaved(); toast(`${h.name.split(' ')[0]} comes home`); }
+/** Change a site's plan: field 'plan' (a plans key), 'weeks' (TUNE.works.weeks) or 'stop' (a stops key). Free, any time. */
+function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if(!s)return;
+ if(field==='plan'&&value in T.sites[id].plans)s.plan=value;
+ else if(field==='stop'&&value in T.stops)s.stop=value;
+ else if(field==='weeks'&&T.weeks.includes(+value)){ s.weeks=+value; if(workerAt(id))s.left=s.weeks||null; }
+ else return;
+ SFX.click(); worksSaved(); }
+/** A worker leaves a site: `why` is stop (stress line), weeks (plan finished) or full (storehouse full). */
+function worksEnd(s,h,why){ h.work=null; s.left=null; if(!s.last||s.last.week!==G.week)s.last={week:G.week};
+ s.last.home={id:h.id,name:h.name,stress:Math.round(h.stress),why}; }
+/** One site's week. The worker is sent home BEFORE a week that would pass the stress line, so they never exceed it. */
+function worksSiteWeek(id,s){ const h=workerAt(id);
+ if(!h){ s.last={week:G.week,idle:true}; return; }
+ const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p);
+ if(h.stress+st>TUNE.works.stops[s.stop])return worksEnd(s,h,'stop');
+ let give=0;
+ if(y.food){ const room=storeCap('food')-(G.store.food||0); if(room<=0)return worksEnd(s,h,'full'); give=Math.min(y.food,room); }
+ h.stress+=st; G.gold+=y.gold; G.store.food=(G.store.food||0)+give;
+ s.total.gold+=y.gold; s.total.food+=give; s.worked++; s.last={week:G.week,gold:y.gold,food:give};
+ if(y.food&&give<y.food)worksEnd(s,h,'full'); else if(s.left!=null&&--s.left<=0)worksEnd(s,h,'weeks'); }
+/** A week advances (a return from an expedition, or the dev menu): every site delivers by itself. Not on "Turned back". */
+function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSiteWeek(id,W.sites[id])); }
+registerFns({workAssign,workRecall,workSet});

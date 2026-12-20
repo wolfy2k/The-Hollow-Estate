@@ -54,7 +54,7 @@ function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.he
 function dismissNo(id){ UI.heroAsk=null; heroDetail(id,'again'); }
 /** Gold a hero is owed severance on dismissal: more for a veteran, so rolling fresh recruits is never free. */
 const dismissCost=h=>TUNE.shop.dismissPerLevel*(h.level+1);
-function dismissYes(id){ const h=heroById(id); if(!h||UI.heroAsk!==id||G.gold<dismissCost(h))return; UI.heroAsk=null;
+function dismissYes(id){ const h=heroById(id); if(!h||h.work||UI.heroAsk!==id||G.gold<dismissCost(h))return; UI.heroAsk=null;
  const cost=dismissCost(h); G.gold-=cost; G.roster=G.roster.filter(x=>x.id!==id); SFX.creak(); save(); popRes('gold'); render();
  toast(`−${cost}g · ${h.name.split(' ')[0]} leaves the village`); }
 /** Price of shuffling this week's arrivals: rises with every shuffle in the week, resets with the week. */
