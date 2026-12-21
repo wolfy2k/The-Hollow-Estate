@@ -241,8 +241,27 @@
     });
   }
 
+  async function smokeWorksWalks(step) {
+    await step('works walks: Assign sends the hero out from the gate, Call home back; no walk in Build mode or reduced motion; old asks lapse', async () => {
+      await DEV.toVillage({ works: 'mine' }); const h = G.roster[2], fig = () => $$(`.vwk[data-a1="${h.id}"]`);
+      const still = () => $$(`.vidle[data-a1="${h.id}"]:not(.vfire-hero)`), asks = () => (UI.vWork || []).slice();
+      G.roster.forEach(x => { x.stress = 0; x.resting = false; }); workAssign(h.id, 'mine');
+      if (asks().length !== 1 || !asks()[0].out) return 'no walk out was asked for';
+      if (!fig().length || still().length) return 'the hero is not walking out (or already stands at the site)';
+      UI.vWork = []; renderVillage(); if (!still().length) return 'a hero who has arrived is not standing at the site';
+      workRecall(h.id); if (asks().length !== 1 || asks()[0].out) return 'no walk home was asked for';
+      if (!fig().length || still().length) return 'the hero does not walk home';
+      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const noBuild = asks().length === 0; UI.vBuild = false;
+      if (!noBuild || fig().length) return 'Build mode still walks the hero';
+      workAssign(h.id, 'mine'); document.body.classList.add('reduce-motion'); renderVillage(); const calm = asks().length === 0;
+      document.body.classList.remove('reduce-motion'); if (!calm || !still().length) return 'reduced motion: no walk, the hero stands at the site at once';
+      workRecall(h.id); UI.vWork = [{ id: h.id, plot: worksData().sites.mine.plot, out: false, t0: Date.now() - 60000 }];
+      return !worksWalkList().length || 'a 60 s old walk was not dropped';
+    });
+  }
+
   async function smokeWorks(step) {
-    await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); await smokeWorksPages(step);
+    await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); await smokeWorksPages(step); await smokeWorksWalks(step);
   }
   Object.assign(DEV, { smokeWorks });
 })(window.DEV);

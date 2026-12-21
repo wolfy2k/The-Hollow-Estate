@@ -105,7 +105,7 @@ function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 /** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
+ clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more

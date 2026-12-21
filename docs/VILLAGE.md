@@ -90,7 +90,9 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
   (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): every other empty plot lights
   ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged. A lit plot is a dashed 2x2 square (`.vplot`).
 - **On the map** a site is a button `.vws` with art and a plate showing only its name. Its worker stands beside it (tap = hero page; hidden in Build
-  mode). Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
+  mode). **Walks:** Assign makes the hero walk from the Road Gate along the road and off it to the site (`worksRoute`, `villageWorkWalks`; they
+  stand beside the site only on arrival); Call home and Demolish walk them back to the gate. The asks are `UI.vWork` (set by `workWalk` in `hub-works.js`);
+  a redraw mid-walk resumes the walk, and Build mode, reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
 
 ## Stages and house levels
 Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of

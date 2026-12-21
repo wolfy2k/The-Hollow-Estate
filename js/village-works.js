@@ -126,14 +126,33 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
  for(const id of Object.keys(TUNE.works.sites))if(!worksBuildWhy(id)){ const W=WORKSITES[id];
   r.push(need(id,W.n,`A site outside the village: <span class="gold">${TUNE.works.sites[id].cost}g</span>`,'hubBuild',null,{img:W.img})); }
  return r; }
-/** Worker standing beside their site (tap = hero page). Hidden in Build mode, like the heroes waiting at the houses. */
+/** Where a worker stands beside the site (world cells). */
+const worksStand=p=>[p.x-1.25,p.y+.75];
+/** The walks to play now: still valid (hero and site as asked, not older than 45 s) and possible (not in Build mode or still-mode). */
+function worksWalkList(){ const now=Date.now(),W=worksData();
+ return (UI.vBuild||villageStill()?[]:UI.vWork||[]).filter(r=>{ const h=G.roster.find(x=>x.id===r.id),s=h&&h.work&&W.sites[h.work];
+  return !!h&&now-r.t0<45000&&(r.out?!!s&&s.plot===r.plot:!h.work); }); }
+/** Gate to a plot: along the road, then off it to where the worker stands (reversed for the way home). */
+function worksRoute(geo,plot){ const [sx,sy]=worksStand(vPlotSpots(geo)[plot]),[us,vs]=vUV(geo,sx,sy);
+ const road=u=>vPt(geo,u,VMID+vRoadWave(u)+.1);
+ const u0=VE+.45,pts=[road(u0)]; for(let u=u0+1.1;u<us-.3;u+=1.1)pts.push(road(u));
+ pts.push(road(us),vPt(geo,us,vs)); return vSmoothLine(pts); }
+/** Play the pending worker walks (a redraw mid-walk picks the walk up where it was). Called from villageWalkers. */
+function villageWorkWalks(geo,gen){ const w=$('#vworld'),list=worksWalkList(); UI.vWork=list; if(!w)return;
+ list.forEach(r=>{ const h=G.roster.find(x=>x.id===r.id),pts=worksRoute(geo,r.plot); if(!h)return;
+  villageWalkOne(w,geo,r.out?pts:[...pts].reverse(),{hero:h,sz:.98,sp:.6,fade:r.out?[0,1]:[1,0],fin:.8,stay:r.out?1:0,done:e=>{
+   if(gen!==_vWalkGen)return; UI.vWork=(UI.vWork||[]).filter(q=>q.id!==r.id); if(!r.out)return;
+   e.classList.add('vidle'); /** @type {HTMLElement} */(e.querySelector('.vwk-flip')).style.transform='scaleX(1)'; }},
+  -(Date.now()-r.t0),gen); }); }
+/** Worker standing beside their site (tap = hero page); not drawn while they are still walking out. Hidden in Build mode. */
 function worksWorkersHTML(geo){ if(UI.vBuild)return '';
- return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot),h=id&&workerAt(id); if(!h)return '';
-  const x=p.x-1.25,y=p.y+.75,cs=geo.cs,gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
+ const walking=worksWalkList().filter(r=>r.out).map(r=>r.id);
+ return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot),h=id&&workerAt(id); if(!h||walking.includes(h.id))return '';
+  const [x,y]=worksStand(p),cs=geo.cs,gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
   return `<i class="vwk vhero vidle" data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name} (working)"
    style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px);z-index:15;
    animation-delay:-${(p.plot*1.7).toFixed(1)}s">`
-   +`${glow}<i class="vwk-flip" style="transform:scaleX(-1)"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`; }).join(''); }
+   +`${glow}<i class="vwk-flip" style="transform:scaleX(1)"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`; }).join(''); }
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
   <div class="vm-head"><img class="vm-art" src="assets/${W.img}.webp" alt=""><h2>${W.n}</h2></div>

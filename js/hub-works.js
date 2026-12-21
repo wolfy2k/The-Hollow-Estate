@@ -47,9 +47,11 @@ function worksCanMove(id,plot){ const s=worksData().sites[id];
  return !!s&&s.plot!==+plot&&worksAllPlots().includes(+plot)&&!worksOnPlot(+plot); }
 function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; const W=worksData(); W.sites[id].plot=+plot;
  if(!W.cleared.includes(+plot))W.cleared.push(+plot); return true; }
+/** Ask the village map for a walk: `out` = the hero walks from the Road Gate to the site, else from the site back to the gate. */
+function workWalk(h,plot,out){ UI.vWork=(UI.vWork||[]).filter(r=>r.id!==h.id).concat({id:h.id,plot,out,t0:Date.now()}); }
 /** Pull a worksite down: the worker comes home, the site and its ledger go, no refund; the plot stays cleared. */
 function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
- G.roster.forEach(h=>{ if(h.work===id)h.work=null; }); delete W.sites[id]; return true; }
+ G.roster.forEach(h=>{ if(h.work===id){ h.work=null; workWalk(h,W.sites[id].plot,false); } }); delete W.sites[id]; return true; }
 /** Why `h` cannot work at site `id` now ('' = can): the first reason that applies. */
 function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return 'No such site';
  if(h.work)return `Already at the ${workName(h.work)}`;
@@ -60,11 +62,11 @@ function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return 'No such sit
  return h.stress+weekStress(h,workPlan(id))>line?`Too stressed for ${WORKSTOPS[s.stop]} (stress ${Math.round(h.stress)})`:''; }
 function worksSaved(){ save(); render(); }
 function workAssign(heroId,id){ const h=heroById(heroId),s=worksData().sites[id]; if(!h||!s||workerAt(id)||workWhy(h,id))return;
- h.work=id; s.left=s.weeks||null; SFX.click(); worksSaved();
+ h.work=id; s.left=s.weeks||null; workWalk(h,s.plot,true); SFX.click(); worksSaved();
  toast(`${h.name.split(' ')[0]} goes to work at the ${workName(id)}`); }
 /** Call a worker home (free, any time): ready to march the same week. */
 function workRecall(heroId){ const h=heroById(heroId); if(!h||!h.work)return; const s=worksData().sites[h.work];
- if(s)s.left=null; h.work=null; SFX.click(); worksSaved(); toast(`${h.name.split(' ')[0]} comes home`); }
+ if(s){ s.left=null; workWalk(h,s.plot,false); } h.work=null; SFX.click(); worksSaved(); toast(`${h.name.split(' ')[0]} comes home`); }
 /** Change a site's plan: field 'plan' (a plans key), 'weeks' (TUNE.works.weeks) or 'stop' (a stops key). Free, any time. */
 function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if(!s)return;
  if(field==='plan'&&value in T.sites[id].plans)s.plan=value;
