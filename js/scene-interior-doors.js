@@ -8,14 +8,13 @@ const INT_DOOR=new Map();
 const INT_RIM=9;
 function intDoorSeed(d){ return(d.id==null?5:d.id)%6; }
 /** Baked doorway of size w×h: `frame` (passage + stone + sill) and `leaves` (closed timber), same canvas box. LRU. */
-function intDoorParts(w,h,seed){ const rock=mineOn(),sky=summitOn(),key=(rock?'m':sky?'s':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
+function intDoorParts(w,h,seed){ const rock=mineOn(),key=(rock?'m':'')+w+'x'+h+':'+seed; let a=INT_DOOR.get(key);
  if(a){ INT_DOOR.delete(key); INT_DOOR.set(key,a); return a; }
  const S=1.5,P=INT_RIM+12,T=Math.ceil(INT_RIM*1.15+18),cw=w+P*2,ch=h+T+14,x=P+w/2,DF=T+h;
  const mk=()=>{ const c=document.createElement('canvas'); c.width=Math.ceil(cw*S); c.height=Math.ceil(ch*S);
   const g=c.getContext('2d'); g.scale(S,S); return{c,g}; };
  const f=mk(),l=mk();
  if(rock)mineDoorArt(f.g,l.g,x,T,w,h,DF,seed);
- else if(sky)summitDoorArt(f.g,l.g,x,T,w,h,DF,seed);
  else{ intPassage(f.g,x,T,w,h,DF); doorStones(f.g,x,T,w,h,DF,seed,INT_RIM); doorSillArt(f.g,x,w,DF,seed,INT_RIM);
   doorPlanks(l.g,x,T,w,h,DF,seed); doorIron(l.g,x,T,w,h,DF,seed); doorShade(l.g,x,T,w,h,DF); }
  a={frame:f.c,leaves:l.c,S,P,T,cw,ch,w,h}; INT_DOOR.set(key,a);
@@ -39,8 +38,7 @@ function intPassage(g,x,y,w,h,DF){ const hw=w/2;
 /** Draw a doorway standing on (x,DF); open 0 closed … 1 wide open. */
 function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
  g.drawImage(p.frame,ox,oy,p.cw,p.ch);
- if(open<=.01||summitOn()){ // out of doors the "leaves" are mist: it thins as the trail is walked, it never swings
-  g.save(); g.globalAlpha*=clamp(1-open*2.2,0,1); g.drawImage(p.leaves,ox,oy,p.cw,p.ch); g.restore(); return; }
+ if(open<=.01){ g.drawImage(p.leaves,ox,oy,p.cw,p.ch); return; }
  const k=Math.cos(open*1.36),hw=p.w/2,S=p.S,half=(p.P+hw)*S,H=p.leaves.height;
  g.save(); intDoorShape(g,x,hw,DF-p.h,DF); g.clip();
  const ajar=open<.5; // ajar: only the right leaf has moved
@@ -64,7 +62,7 @@ function intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g.
   q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,1.35,(b-a)*S); }
  return{c,x,y:yT,w,h:yB-yT}; }
 function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
- const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':summitOn()?'s':''}`; let a=INT_SIDE.get(key);
+ const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':''}`; let a=INT_SIDE.get(key);
  if(a)return a;
  const p=intDoorParts(d.w,d.h,seed),S=1.5,f=document.createElement('canvas');
  f.width=Math.ceil(p.cw*S); f.height=Math.ceil(p.ch*S); const q=f.getContext('2d'); q.scale(S,S);
@@ -121,7 +119,7 @@ function intAngledDoor(ctx,g,d,P,open,seed){ const side=d.kind==='back'?-1:1,a=i
  return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
 /** Unexplored: light under and between the leaves. Pointed at: the whole doorway warms. */
 function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
- if(flat&&!summitOn()){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`; // light between the leaves (a trail has none)
+ if(flat){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
   ctx.fillRect(B.x-.9,B.y+B.h*.3,1.8,B.h*.68); ctx.fillRect(B.x-B.w*.46,DF-2.6,B.w*.92,2.6); }
  ctx.translate(B.x,DF+4); ctx.scale(1,.3); const R0=B.w*.8,f=ctx.createRadialGradient(0,0,2,0,0,R0);
  f.addColorStop(0,`rgba(255,184,96,${(hover?.5:.3)+.1*gp})`); f.addColorStop(1,'rgba(255,150,60,0)');
@@ -130,7 +128,7 @@ function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx
  ctx.save(); ctx.globalCompositeOperation='screen'; const h=ctx.createRadialGradient(B.x,B.y+B.h*.5,6,B.x,B.y+B.h*.5,B.h*.62);
  h.addColorStop(0,'rgba(255,196,110,.3)'); h.addColorStop(1,'rgba(255,170,80,0)'); ctx.fillStyle=h;
  ctx.fillRect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.restore();
- if(flat&&!summitOn()){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
+ if(flat){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
 /** "◀ Back" over the name of the room it leads to. */
 function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;
  const names={entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossRoom,empty:'Empty'};

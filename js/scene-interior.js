@@ -85,9 +85,9 @@ function intDoorAt(d,P){ const g=intGeo();
 function intSeed(roomId){ return ((EXP.lookSeed||0)*31+roomId*7+3)%997; }
 
 /* ---- one frame ---- */
-function drawInteriorBG(ctx,t,dt){ const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
+function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt); const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
  const art=intRoomArt(st.room,st.back);
- ctx.fillStyle=INT_PAL[art.look].sky?INT_PAL[art.look].sky[0]:'#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
  intOutside(ctx,t,g,P,art);
  ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); mineWheel(ctx,t,g,P,art);
  const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
@@ -103,7 +103,7 @@ function drawInteriorBG(ctx,t,dt){ const s=scene(),g=intGeo(),P=intPan(s),st=int
  const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the room steps back, still sharp
  if(b>0){ ctx.fillStyle=`rgba(5,8,14,${.36*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
  bgEdgeVignette(ctx);
- if(summitOn())summitLive(ctx,t,g,P,s,dt); else intMotes(s,dt);
+ intMotes(s,dt);
 }
 /** Night sky, Ještěd and falling snow: drawn only where the wall has window openings. */
 function intOutside(ctx,t,g,P,art){ if(!art.wins.length)return;
@@ -143,7 +143,7 @@ function intMotes(s,dt){ if(reducedMotion()||fxRandom()>.09*dt*60||s.particles.l
   col:'226,214,190',size:FR(.6,1.5),grav:0,snow:true}); }
 
 /** The room's object and the signs over the doors (the doors themselves are drawn with the walls). */
-function intProps(ctx,t,s){ intWarm(s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
+function intProps(ctx,t,s){ if(summitOn())return summitProps(ctx,t,s); intWarm(s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
  drawRoomObject(ctx,t,intStage(s).room,intObjOff(intPan(s)),!s.transit); intDoorSigns(ctx); }
 
 /* ---- in front of the heroes ---- */
@@ -160,7 +160,7 @@ function drawInteriorFront(ctx){ const s=scene(),g=intGeo(),P=intPan(s),tr=s.tra
 }
 /** A hero walking through a doorway: near it he steps up to its sill, grows a little smaller and is lost in its dark.
  *  Changes pos (x, y, scale) and returns his alpha. Phones have no doorway on the party's row: they walk off the side. */
-function intWalkPose(pos){ const s=scene(),tr=s.transit; if(!tr||!intOn()||PORTRAIT)return 1;
+function intWalkPose(pos){ const s=scene(),tr=s.transit; if(!tr||!intOn()||PORTRAIT||summitOn())return 1;
  const d=intDoorAt(tr.arrived?{kind:'back'}:tr.door,tr.pan||0),dir=tr.arrived||tr.back?-1:1;
  const left=(d.x-pos.x)*dir,f=clamp(1-left/(L.spacing*1.1),0,1),e=f*f*(3-2*f);
  pos.y+=(d.y-pos.y)*e; pos.scale*=1+(d.sc-1)*e;

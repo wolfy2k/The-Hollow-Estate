@@ -117,17 +117,13 @@
   }
 
   async function smokeSummitRooms(step) {
-    await step('summit: every clearing draws under a sky, in its own look', async () => {
-      await DEV.toExplore({ mission: 'steps' }); const r = EXP.map.rooms[EXP.room], was = r.type, id = EXP.missionId, seen = [];
-      try {
-        for (const [type, mis] of [...['entrance', 'battle', 'curio', 'treasure', 'rest', 'empty'].map(k => [k, id]),
-          ['boss', 'krakonos'], ['boss', 'hermit']]) {
-          r.type = type; EXP.missionId = mis; _intSlots.clear(); const look = intLook(r);
-          if (seen.includes(look) || !INT_PAL[look].sky) return 'look ' + look; seen.push(look);
-          for (const back of [null, EXP.map.adj[EXP.room][0]]) if (!intRoomArt(EXP.room, back).wall.width) return look + ': nothing drawn';
-        }
-      } finally { r.type = was; EXP.missionId = id; _intSlots.clear(); }
-      return seen.length === 8 || seen.join();
+    await step('summit: a clearing is the road\'s landscape, its ways out are boards on a signpost', async () => {
+      await DEV.toExplore({ mission: 'steps' }); await sleep(400); const s = scene(), adj = EXP.map.adj[EXP.room];
+      if (!summitOn() || isExterior()) return 'not the summit in its own mode';
+      const ids = s.doors.map(d => d.id).sort().join(); if (ids !== [...adj].sort().join()) return 'boards ' + ids + ' vs ' + adj;
+      const back = EXP.map.rooms[adj[0]]; back.visited = true; EXP.prevRoom = adj[0];
+      if (!/Back/.test(summitSignInfo(back).lbl) && intBackId(EXP.room) === adj[0]) return 'no way back named';
+      return walkOnHint() === 'Tap a signpost board to walk on' || walkOnHint();
     });
     await step('summit: walk to the next clearing and back', async () => {
       await DEV.toExplore({ mission: 'storm' }); scene().speed = 6; const from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to];

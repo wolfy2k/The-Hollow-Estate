@@ -285,7 +285,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
  checkObjective();
- if(!EXP.objectiveDone)hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
+ if(!EXP.objectiveDone)hint(walkOnHint()); }
 async function combatWipe(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  showBanner('THE PARTY IS LOST','',true,2600); SFX.death();

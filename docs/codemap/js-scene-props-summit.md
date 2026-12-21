@@ -1,3 +1,3 @@
-# js/scene-props-summit.js · 102 lines
+# js/scene-props-summit.js · 106 lines
 Room objects of the Ještěd Summit: the seven curios (the weather cross beacon, the frozen pilgrim, the travellers' cairn, the herbs
-Functions: sumPropBake:8 sumBank:11 sumRock:14 propBeacon:20 propPilgrim:35 propCairn:47 propHerbs:52 propIronBox:60 propEchoStone:69 propIcefall:75 propShelterFire:88 propStormBell:94
+Functions: sumSnow:9 sumPropBake:12 sumBank:15 sumRock:18 propBeacon:24 propPilgrim:39 propCairn:51 propHerbs:56 propIronBox:64 propEchoStone:73 propIcefall:79 propShelterFire:92 propStormBell:98

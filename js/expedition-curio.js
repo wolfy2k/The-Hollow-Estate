@@ -113,7 +113,7 @@ async function leaveCurio(){ const s=scene(); if(s.busy)return;
   await errandReturn(); s.busy=false; await resumeExteriorLeg(); return;
  }
  await Promise.all([errandReturn(),returnWalk()]); // he walks home as the party steps back
- s.busy=false; updateHUD(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
+ s.busy=false; updateHUD(); hint(walkOnHint()); }
 async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const isRoad=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio');
  const curio=activeCurio();
@@ -167,7 +167,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  if(isRoad){ await errandReturn(); s.busy=false; save(); updateHUD(); await resumeExteriorLeg(); return; }
  await Promise.all([errandReturn(),returnWalk()]);
  s.busy=false; save(); updateHUD(); checkObjective();
- hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
+ hint(walkOnHint()); }
 async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD();
  errandWorkStart(); SFX.creak(); // the hero is already at the chest since the approach
@@ -185,7 +185,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  narrate((isExterior()?'The snowbound strongbox yields its hoard. ':place().hoard)+msg,5200);
  expLog((isExterior()?'Roadside stash: ':place().strong+': ')+msg);
  await gsleep(800); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
- save(); updateHUD(); checkObjective(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
+ save(); updateHUD(); checkObjective(); hint(walkOnHint()); }
 /** Light after a rest: the road's camp fire relights the lantern to a floor, an indoor rest only trims it. */
 function restLightAfter(t=EXP.torch){ const X=TUNE.exterior;
  return clamp(isExterior()?Math.max(t+X.restTorchGain,X.restTorchFloor):t+TUNE.expedition.restTorchGain,0,100); }
@@ -205,6 +205,6 @@ async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   ?'A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.'
   :'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
- save(); updateHUD(); hint(isExterior()?'Tap a signpost board to march forward':'Tap a door to walk on'); }
+ save(); updateHUD(); hint(walkOnHint()); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({approachObject, leaveCurio, resolveCurio});

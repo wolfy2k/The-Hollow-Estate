@@ -16,7 +16,7 @@ const INT_ROOMS={
  empty:{wall:['window','ghost'],small:['ghost'],near:['sheet','heap','sheet'],lit:false},
  cellar:{wall:['casks','slit','wine','chains'],small:['chains','sconce'],near:['barrel','heap','barrel'],lit:true}};
 /** Which look a room wears. */
-function intLook(r){ if(mineOn())return mineLook(r); if(summitOn())return summitLook(r);
+function intLook(r){ if(mineOn())return mineLook(r);
  if(r.type==='boss')return mission().objective==='captive'?'cellar':'steward';
  return{entrance:'hall',curio:'library',treasure:'vault',rest:'servants',empty:'empty'}[r.type]||'gallery'; }
 const INT_PIECES=()=>({shelf:intShelf,rack:intRack,grille:intGrille,slit:intSlit,dresser:intDresser,pegs:intPegs,fire:intFire,

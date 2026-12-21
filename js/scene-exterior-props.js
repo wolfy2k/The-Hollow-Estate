@@ -13,6 +13,7 @@ const EXT_SIGN_META={
  empty:{ic:'·',lbl:'Quiet Track · long, calm',col:'#c6d6e6'}
 };
 function extSignInfo(r){
+ if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:`Go in · ${n} quest${n===1?'':'s'}`,col:'#cdb8ff'}; }
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
@@ -95,7 +96,7 @@ function drawSignBoardText(ctx,r,x0,by,bh,bw,tip,hover,rec){
  if(rec<.85){
   const info=extSignInfo(r),padL=20,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
-  let title=r.roadName||'Forest Track';
+  let title=r.roadName||(summitOn()?summitTrail(r):'Forest Track');
   let fs=bh<40?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
   while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }

@@ -5,6 +5,10 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** A cap of snow along a ledge from x0 to x1 at y. */
+function sumSnow(q,x0,x1,y,th,sn=[226,236,248]){ q.fillStyle=`rgb(${sn.join()})`; q.beginPath(); q.moveTo(x0,y);
+ q.quadraticCurveTo((x0+x1)/2,y-th*2,x1,y); q.quadraticCurveTo((x0+x1)/2,y+th*.6,x0,y); q.fill();
+ q.strokeStyle='rgba(6,9,14,.45)'; q.lineWidth=1; q.stroke(); }
 function sumPropBake(ctx,key,w,h,x,y,draw){ const sp=campBake('summit-'+key,w,h+20,g=>{ g.translate(w/2,h); draw(g); });
  ctx.drawImage(sp,x-w/2,y-h,sp.width/CAMP_PX,sp.height/CAMP_PX); }
 /** A drift of snow on the ground around an object, w wide. */
