@@ -16,9 +16,10 @@
        Guild level is short of (the nearer one)
    EXPEDITION, one per week (finishExpedition passes the week, as in the game)
      a posted location quest not cleared yet whose Fit (partyFit) is --fit or better (default Comfortable), earliest location first,
-     in its schedule order (the boss when posted); else the Ještěd Road from --from (default 0, the village edge: a run pays
+     in its schedule order (the boss when posted), and not failed within the last --retry weeks (default 4); else the Ještěd Road from --from (default 0, the village edge: a run pays
      most from there; fit = the highest camp up to the best whose road foes the same Fit formula rates --fit or better; or best,
-     best-N, N) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
+     best-N, N; pay = the first camp where the road pays the party in full, as embark says; push = the best camp when the
+     stretch beyond reads --fit or better for the fresh party, else pay) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
      kit changes are not used. */
 import { makeWorld, parseSets } from './engine.mjs';
 import { playRoad, ROAD_DEFAULTS } from './road.mjs';
@@ -26,7 +27,8 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, fit: 'Comfortable', from: '0' };
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, fit: 'Comfortable', from: '0',
+  retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
 const P_ROT = { on: false };
@@ -85,11 +87,26 @@ function roadFitCamp(ctx, ids, fit) {
   return 0;
 }
 
+/** --from=pay: the first camp (up to the best) where the road pays this party in full (roadPayAtCamp, the embark note). */
+function payCamp(ctx, ids) {
+  for (let c = 0; c < ctx.pathBest(); c++) if (ctx.roadPayAtCamp(ids, c) >= 0.95) return c;
+  return ctx.pathBest();
+}
+
+/** --from=push: the best camp when the stretch beyond it reads --fit or better for the fresh party (push the frontier),
+    else the first camp where the road pays in full (payCamp). */
+function pushCamp(ctx, ids, fit) {
+  const best = ctx.pathBest(), hs = ids.map(ctx.heroById), row = ctx.extCompRow(best + 1);
+  const f = ctx.fitAgainst(ctx.extScaleAt(best + 1), hs, ctx.TUNE.locations.fit.road[1] * (row.size[0] + row.size[1]) / 8);
+  return FITS.indexOf(f.label) <= FITS.indexOf(fit) ? best : payCamp(ctx, ids);
+}
+
 function pickQuest(ctx, ids, P) {
   const ok = FITS.indexOf(P.fit);
   for (const l of ctx.questLocations()) for (const e of ctx.questSchedule(l)) {
     const m = ctx.MISSIONS.find(x => x.id === e.id);
     if (!m || !ctx.missionAvailable(m) || ctx.questCleared(m.id) || (m.objective === 'boss' && ctx.bossWon(m))) continue;
+    if ((P.failed[m.id] || -99) > ctx.G.week - P.retry) continue; // failed lately: try it again only after --retry weeks
     const f = ctx.partyFit(m, ids); if (f && FITS.indexOf(f.label) <= ok) return m;
   }
   return null;
@@ -105,8 +122,10 @@ async function week(w, P, road, bot) {
   if (m) {
     const store = { ...G.store }; ctx.UI.party = [...ids]; ctx.UI.mission = m.id; ctx.UI.prov = ctx.fitProv(store);
     const r = await playMission(w, bot, road.flee); what = `${m.id} ${r.result}`;
+    if (r.result !== 'win') P.failed[m.id] = G.week;
   } else {
     const best = ctx.pathBest(), from = P.from === 'adapt' ? Math.max(0, best - w.back) : P.from === 'fit' ? roadFitCamp(ctx, ids, P.fit)
+      : P.from === 'pay' ? payCamp(ctx, ids) : P.from === 'push' ? pushCamp(ctx, ids, P.fit)
       : P.from === 'best' ? best : P.from.startsWith('best-') ? Math.max(0, best - +P.from.slice(5)) : Math.min(best, +P.from);
     ctx.UI.mission = 'exterior';
     const r = await playRoad(w, ids, from, ctx.fullPack(), road, bot);
@@ -162,7 +181,7 @@ function milestones(ctx, hist) {
 /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
 async function oneCampaign(args, P, road, set, seed) {
   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
-  w.back = 4; P_ROT.on = !!P.rot;
+  w.back = 4; P_ROT.on = !!P.rot; P.failed = {};
   w.run('G=freshGame(); UI.screen="hub";');
   const hist = [], rows = [];
   for (let wk = 1; wk <= args.weeks; wk++) {

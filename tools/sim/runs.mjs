@@ -9,9 +9,11 @@ export const RUN_COLS = [
   'from    start camp (0 = village edge; N = setting out from camp N, as Continue from best does)',
   'camps   camps reached beyond the start: mean / median / 90th percentile (0 = turned home or fell before the first camp)',
   'home    why the run ended: hp (a hero under --hp% after camp care), st (a hero at --stress+), death (a hero died on the',
-  '        way into camp: Ride Home), ret (retreat between camps: a hero died, or two heroes under 30% HP), wipe (the party fell:',
+  '        way into camp: Ride Home), fit (the next stretch reads worse than --press), flare (a Signal Flare between camps),',
+  '        ret (retreat between camps: a hero died, or two heroes under 30% HP), wipe (the party fell:',
   '        everything carried lost), cap (--maxCamps)',
   'fights  fights per run (crossroads + ambushes), how many were won (w) and fled (f)',
+  'dead    mean heroes lost per run',
   'hp/st/light  at the end: mean HP share, highest stress, light (a wipe counts 0 HP)',
   'gold    mean gold banked per run (carried + road bonus; a wipe banks 0); crests / busts = heirlooms banked',
 ];
@@ -36,8 +38,9 @@ export async function runRuns(args) {
     const why = k => recs.filter(r => r.why === k).length, m = f => recs.reduce((a, r) => a + f(r), 0) / recs.length;
     rows.push([spec.label, from, `${fx(m(r => r.camps), 1)}/${q(.5)}/${q(.9)}`,
       `hp ${why('hp')} st ${why('stress')} death ${why('death')} ret ${why('retreat')} wipe ${why('wipe')}`
+        + `${why('fit') ? ' fit ' + why('fit') : ''}${why('flare') ? ' flare ' + why('flare') : ''}`
         + `${why('cap') ? ' cap ' + why('cap') : ''}${why('stale') ? ' stale ' + why('stale') : ''}`,
-      `${fx(m(r => r.fights), 1)} (w ${fx(m(r => r.wins), 1)} f ${fx(m(r => r.fled), 1)})`, pct(m(r => r.hpPct)),
+      `${fx(m(r => r.fights), 1)} (w ${fx(m(r => r.wins), 1)} f ${fx(m(r => r.fled), 1)})`, fx(m(r => r.dead), 2), pct(m(r => r.hpPct)),
       fx(m(r => r.stressMax), 0), fx(m(r => r.torch), 0),
       Math.round(m(r => r.gold)), `${fx(m(r => r.crests), 1)}/${fx(m(r => r.busts), 1)}`]);
   }
@@ -52,6 +55,6 @@ export async function runRuns(args) {
     extra = '\nper camp (after rest, food, oil; runs that got there):\n'
       + table(['camp', 'runs', 'heroes', 'hp', 'maxStress', 'light'], drows);
   }
-  return { head, cols: ['party', 'from', 'camps', 'home', 'fights', 'hp', 'st', 'light', 'gold', 'crests/busts'], rows,
+  return { head, cols: ['party', 'from', 'camps', 'home', 'fights', 'dead', 'hp', 'st', 'light', 'gold', 'crests/busts'], rows,
     defs: RUN_COLS, table, extra };
 }

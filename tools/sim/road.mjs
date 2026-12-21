@@ -1,24 +1,36 @@
 /* One Ještěd Road run played through the game's own flow: startExpedition, the signpost boards (expandCrossroadsOn), moveToRoom
    (ambushes, road curios, torch drain, fights), camps (campRecordArrival, restAtCamp, eatFood, useOil) and extractAtMilestone /
    finishExpedition. The bot decides only what a player decides:
-     boards   'auto' (default): 'fight' while every hero is above 60% HP, else 'dodge'. 'fight': the lowest-threat Foes board when
+     boards   'read' (default): what the signpost says (roadBoardFit: the Fit word for the party as it is now): the safest Foes board
+              that reads --press or better (lowest threat on a tie), else a non-fight board, a worse Foes board only when nothing else.
+              'auto' (the old bot): 'fight' while every hero is above 60% HP, else 'dodge'. 'fight': the lowest-threat Foes board when
               one is offered, else a stash, a Quiet Track, a curio, an Uncharted board; 'dodge': any non-fight board first (fights only
               when every board is foes).
      curios   'skip' (default): walk past (a road curio is left at once); 'take': investigate, with the matching provision if packed.
      camp     rest by the fire (once), then one ration if a hero is under 75% HP or over 30 stress, then oil while the light is
               under 75; then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
+              the next stretch's Foes board reads worse than --press (default Fair; 'off' = ignore) for the party as it is now,
               or --maxCamps camps were reached; else march on.
      fights   the smart/naive bot of fight.mjs; FLEE on (p.flee) unless --flee=0
      retreat  between camps, after a fight: RETREAT (the game's retreat: 60% of carried gold kept, +retreat stress) when a hero
-              has died or two heroes are under 30% HP. Never fires a Signal Flare. */
+              has died or two heroes are under 30% HP. FLARE (with --flare on, the default, and a flare packed) at a quiet crossroads
+              when a hero is under 30% HP or the next Weak board would read Brutal: the run ends and keeps its gold. */
 import { playFight } from './fight.mjs';
 
-export const ROAD_DEFAULTS = { flee: true, boards: 'auto', curios: 'skip', hp: 50, stress: 80, maxCamps: 40 };
+export const ROAD_DEFAULTS = { flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
+const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
+/** Fit index (0 Comfortable .. 3 Brutal) of a Foes board `threat` ahead by `dd` steps, for the party as it is now (the signpost). */
+const fitAt = (ctx, threat, dd) => { const f = ctx.roadBoardFit({ threat, depth: (ctx.EXP.depth || 0) + dd }); return f ? FITS.indexOf(f.label) : 3; };
 
 /** Board choice at the current crossroads. */
 function pickBoard(ctx, p) {
-  const mode = p.boards !== 'auto' ? p.boards : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
   const ids = ctx.EXP.map.adj[ctx.EXP.room] || [], rooms = ids.map(id => ctx.EXP.map.rooms[id]);
+  if (p.boards === 'read') { const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press);
+    const rank = r => r.type === 'milestone' ? 0 : r.type === 'battle' && !r.uncharted
+      ? (FITS.indexOf((ctx.roadBoardFit(r) || { label: 'Brutal' }).label) <= ok ? 1 : 7) + FITS.indexOf(ctx.roadBoardFit(r).label) / 10
+        + (r.threat || 2) / 100 : r.uncharted ? 6 : { treasure: 2, empty: 3, curio: 4 }[r.type] ?? 5;
+    return rooms.sort((a, b) => rank(a) - rank(b))[0]; }
+  const mode = p.boards !== 'auto' ? p.boards : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
   const rank = r => r.type === 'milestone' ? 0 : r.uncharted ? 6 : r.type === 'battle' ? (mode === 'fight' ? 1 : 7) + (r.threat || 2) / 10
     : { treasure: 2, empty: 3, curio: 4 }[r.type] ?? 5;
   return rooms.sort((a, b) => rank(a) - rank(b))[0];
@@ -30,6 +42,7 @@ function homeWhy(ctx, p, startN) {
   if (hs.length < startN) return 'death';
   if (hs.some(h => h.hp < ctx.maxHp(h) * p.hp / 100)) return 'hp';
   if (hs.some(h => h.stress >= p.stress)) return 'stress';
+  if (p.press !== 'off' && fitAt(ctx, 2, 3) > FITS.indexOf(p.press)) return 'fit';
   if ((ctx.EXP.camp || 0) - (ctx.EXP.startCamp || 0) >= p.maxCamps) return 'cap';
   return '';
 }
@@ -61,7 +74,10 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
       const hs = ctx.partyHeroes();
       if (!E.over && !E.combat && (hs.length < startN || hs.filter(h => h.hp < ctx.maxHp(h) * 0.3).length >= 2)) {
         rec.why = 'retreat'; snap(ctx, rec); if (ctx.extAtCamp()) ctx.extractAtMilestone(); else ctx.retreat(); await w.settle();
-        if (!E.over) throw new Error('retreat did not end the run'); }
+        if (!E.over) throw new Error('retreat did not end the run'); continue; }
+      if (!E.over && !E.combat && p.flare && E.prov.flare > 0 && !E.roadLeg
+        && (hs.some(h => h.hp < ctx.maxHp(h) * 0.3) || fitAt(ctx, 1, 1) >= 3)) {
+        snap(ctx, rec); await ctx.useFlare(); await w.settle(); if (E.over) rec.why = 'flare'; }
       continue; }
     const s = ctx.scene();
     if (E.roadLeg && E.roadLeg.eventKind === 'curio' && !E.roadLeg.resolved) { // a road curio stands in the way
@@ -87,6 +103,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   }
   if (!rec.why) { if (!E.over) throw new Error('road run stuck at room ' + E.room); rec.why = 'wipe'; snap(ctx, rec); }
   rec.steps = (E.maxDepth || 0) - ctx.campDepthOf(E.startCamp || 0, E.map);
+  rec.dead = ids.filter(id => !G.roster.some(h => h.id === id)).length;
   rec.gold = G.gold - g0.gold; rec.crests = G.crests - g0.crests; rec.busts = G.busts - g0.busts;
   return rec;
 }

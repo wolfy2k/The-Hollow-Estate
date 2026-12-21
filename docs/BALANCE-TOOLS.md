@@ -49,14 +49,19 @@ road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.r
 `useOil`, `retreat`, `extractAtMilestone`, `finishExpedition`. Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row,
 `--pack=food:4,oil:6,...` (clipped to pack limits as on the embark screen), `--detail` (per camp: heroes alive, HP, highest stress, light
 after camp care). The road policy:
-- **boards** `--boards=auto` (default): `fight` while every hero is above 60% HP, else `dodge`. `fight`: the lowest-threat Foes board
-  when one is offered, else a stash, a Quiet Track, a curio, an Uncharted board. `dodge`: any non-fight board first.
+- **boards** `--boards=read` (default, since 2026-12-21): what the signpost says (`roadBoardFit`, the Fit word for the party as it
+  is now): the safest Foes board that reads `--press=Fair` or better, else a non-fight board, a worse Foes board only when nothing
+  else. `auto` (the old bot): `fight` while every hero is above 60% HP, else `dodge`. `fight`: the lowest-threat Foes board when one
+  is offered, else a stash, a Quiet Track, a curio, an Uncharted board. `dodge`: any non-fight board first.
 - **curios** `--curios=skip` (default) walks past them (a road curio is left at once); `--curios=take` works them with the matching
   provision when packed. Stashes are always opened.
 - **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under 75; then **turn home**
-  (Ride Home) when a hero died, a hero is under `--hp=50`% HP, a hero is at `--stress=80` or more, or `--maxCamps=40` were reached.
+  (Ride Home) when a hero died, a hero is under `--hp=50`% HP, a hero is at `--stress=80` or more, the next stretch's Foes board reads
+  worse than `--press` for the party as it is now (`fit`; `--press=off` ignores it), or `--maxCamps=40` were reached.
 - **between camps**, after a fight: **retreat** (the game's retreat keeps 60% of carried gold) when a hero has died or two heroes are under
-  30% HP. Never fires a Signal Flare.
+  30% HP; else a **Signal Flare** (`--flare=1`, default; only when one is packed: add `flare:1` to `--pack`, the campaign packs one)
+  when a hero is under 30% HP or the next Weak board would read Brutal. A flare cuts road deaths per run about 3x (0.35-0.57 → 0.07-0.25).
+  The `dead` column is heroes lost per run.
 
 Read `camps` as "camps reached on one run by a party that turns home on these rules"; `home` says what ended the runs. HP is the usual
 limit: a camp rest heals only 4-8 HP and a ration 3-6, so wounds add up stretch by stretch.
@@ -71,12 +76,13 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
    Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;
    7. house upgrades for ◆/♟ in `--ups` order (smith, guild, tavern, coach, abbey, sanitarium), repeated while affordable;
    8. the heirloom broker while gold is above `--broker=800` (`0` = never), for whichever of the next Smith/Guild level is nearer.
-- **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better (earliest
-  location first, schedule order, the boss when posted); else the road from `--from=0` (the village edge pays most per run because the
-  road bonus grows with camps reached on that run; `fit` = the highest camp up to the best that the same Fit formula rates `--fit`;
-  `best`; `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
+- **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better and that
+  did not fail in the last `--retry=4` weeks (earliest location first, schedule order, the boss when posted); else the road from
+  `--from=0` (`fit` = the highest camp up to the best that the same Fit formula rates `--fit`; `pay` = the first camp where the road
+  pays the party in full, as the embark note says; `push` = the best camp when the stretch beyond it reads `--fit` or better for the
+  fresh party, else `pay`; `best`; `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
   through `moveToRoom` (route: the boss room for boss/captive missions, else the nearest unvisited room; stashes and rest spots used,
-  curios left except the summit's beacon crosses; Return in Triumph as soon as the objective is done; retreat on a death, two heroes
+  curios left except the summit's beacon crosses and, on a gather mission, every curio (they give relics); Return in Triumph as soon as the objective is done; retreat on a death, two heroes
   under 30% HP, or every room visited with the objective open).
 - Output: one line per week (`--every=N` to thin it) with gold / ◆ / ♟ in and out, the trip, main party level and gear, houses and
   upgrade levels, best camp, quests posted/cleared per location, village stage and what was bought; then a **milestones** row: the week

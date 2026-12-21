@@ -2,8 +2,8 @@
    events: torch, traps, hunger, the summit's storm), room fights, stashes, rest rooms, objective checks, finishExpedition.
    The bot's mission policy:
      route    boss / captive: the shortest way to the set-piece room; every other kind: the nearest unvisited room (map order on a tie).
-     rooms    stashes and rest spots are used; curios are left alone, except the ones the objective needs (the summit's beacon crosses),
-              which are worked with the matching provision if packed.
+     rooms    stashes and rest spots are used; curios are left alone, except the ones the objective needs (the summit's beacon crosses;
+              every curio on a gather mission: curios give relics), which are worked with the matching provision if packed.
      supplies oil when the light is under 40; a ration when a hero is under 50% HP (two left at least: hunger takes the rest).
      fights   the fight bot with FLEE on (a fled room keeps its wounded foes: the route may lead back through it)
      ending   Return in Triumph as soon as the objective is done; RETREAT (no reward, +retreat stress) when a hero has died, when two
@@ -30,7 +30,7 @@ function wantRetreat(ctx, startN) {
 /** Play the mission set up in UI (party, mission, prov). Returns {result: 'win'|'retreat'|'wipe', fights, wins}. */
 export async function playMission(w, bot, flee = true) {
   const ctx = w.ctx; ctx.startExpedition(); await w.settle();
-  const E = ctx.EXP, startN = E.party.length, rec = { result: '', fights: 0, wins: 0 };
+  const E = ctx.EXP, m = ctx.mission(), startN = E.party.length, rec = { result: '', fights: 0, wins: 0 };
   for (let guard = 0; !E.over && guard < 3000; guard++) {
     if (E.combat) { rec.fights++; const r = await playFight(w, bot, { flee }); rec.wins += +r.win;
       if (r.stalemate && !E.over) { ctx.finishExpedition(false); } continue; }
@@ -38,7 +38,8 @@ export async function playMission(w, bot, flee = true) {
     const s = ctx.scene(), room = E.map.rooms[E.room];
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
     const curio = room.type === 'curio' && !room.cleared && ctx.findCurio(room.curio);
-    if (!room.cleared && (room.type === 'treasure' || room.type === 'rest' || (curio && curio.beacon))) {
+    const want = curio && (curio.beacon || m.objective === 'gather');
+    if (!room.cleared && (room.type === 'treasure' || room.type === 'rest' || want)) {
       await ctx.approachObject(); await w.settle(); if (!ctx.scene().curioChoice) room.cleared = true; continue; }
     if (wantRetreat(ctx, startN)) { ctx.retreat(); await w.settle(); break; }
     if (E.torch < 40 && E.prov.oil > 0) { ctx.useOil(); continue; }

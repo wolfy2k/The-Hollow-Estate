@@ -7,7 +7,7 @@
      npm run sim -- runs     [--party=..] [--from=0,10] [--n=40] [--boards=fight|dodge] [--curios=skip|take] [--hp=50] [--stress=80]
                              [--maxCamps=40] [--pack=food:4,oil:6,...] [--detail]
      npm run sim -- campaign [--weeks=60] [--every=1] [--build=coach,shop,..] [--ups=smith,guild,..] [--roster=8] [--reserve=150]
-                             [--broker=800] [--fit=Comfortable|Fair|Hard] [--from=fit|best|best-N|N] [--boards=..] [--hp=..] [--stress=..]
+                             [--broker=800] [--fit=Comfortable|Fair|Hard] [--from=push|pay|fit|best|best-N|N] [--boards=..] [--hp=..] [--stress=..]
                              [--vs="a.b=1;c.d=2"] [--seeds=1]   (variants side by side: one milestone row each, median over seeds)
      npm run sim -- selftest (fights, runs and 4 campaign weeks once, and the same fights twice: identical; used by npm run verify)
    Common flags: --seed (default 1), --bot (default smart), --set=a.b=1,c.d=2 (TUNE overrides, JSON values), --classes. */
@@ -38,9 +38,10 @@ if (cmd === 'fights') {
     threat: +(f.threat ?? 2), hp: f.hp !== undefined ? +f.hp : undefined, stress: +(f.stress ?? 0), torch: f.torch !== undefined ? +f.torch : undefined }), t0);
 } else if (cmd === 'runs') {
   const { runRuns } = await import('./sim/runs.mjs');
-  const pol = {}; for (const k of ['boards', 'curios']) if (typeof f[k] === 'string') pol[k] = f[k];
+  const pol = {}; for (const k of ['boards', 'curios', 'press']) if (typeof f[k] === 'string') pol[k] = f[k];
   for (const k of ['hp', 'stress', 'maxCamps']) if (f[k] !== undefined) pol[k] = +f[k];
   if (f.flee !== undefined) pol.flee = f.flee !== '0' && f.flee !== 'false';
+  if (f.flare !== undefined) pol.flare = f.flare !== '0' && f.flare !== 'false';
   const pack = Object.fromEntries(list(f.pack, ['food:4', 'oil:6', 'bandage:2', 'antivenom:2', 'key:1', 'shovel:2']).map(x => x.split(':'))
     .map(([k, v]) => [k, +v]));
   print(await runRuns({ ...common, policy: pol, pack, detail: !!f.detail, from: list(f.from, ['0']).map(Number),
@@ -49,11 +50,13 @@ if (cmd === 'fights') {
   const { runCampaign } = await import('./sim/campaign.mjs');
   const pol = {}, road = {};
   for (const k of ['build', 'ups']) if (typeof f[k] === 'string') pol[k] = f[k].split(',');
-  for (const k of ['roster', 'reserve', 'broker']) if (f[k] !== undefined) pol[k] = +f[k];
+  for (const k of ['roster', 'reserve', 'broker', 'retry']) if (f[k] !== undefined) pol[k] = +f[k];
   for (const k of ['fit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
   if (f.rot !== undefined) pol.rot = f.rot !== '0' && f.rot !== 'false';
   if (typeof f.boards === 'string') road.boards = f.boards;
   for (const k of ['hp', 'stress']) if (f[k] !== undefined) road[k] = +f[k];
+  if (typeof f.press === 'string') road.press = f.press;
+  if (f.flare !== undefined) road.flare = f.flare !== '0' && f.flare !== 'false';
   if (f.flee !== undefined) road.flee = f.flee !== '0' && f.flee !== 'false';
   print(await runCampaign({ ...common, policy: pol, road, weeks: +(f.weeks ?? 60), every: +(f.every ?? 1), seeds: +(f.seeds ?? 1),
     vs: typeof f.vs === 'string' ? f.vs : '' }), t0);

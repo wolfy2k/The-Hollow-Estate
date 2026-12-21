@@ -150,6 +150,11 @@ Závěry:
 6. [ ] **Stropy:** Level 5 (`xpLevels`), výbava a dovednosti 6, upgrady budov 4; ceny v ◆/♟ tak, aby poslední došly kolem Vrcholu.
 7. [ ] **Finální úroveň (~camp 20–22):** jméno a téma (Cesta za vrcholem Ještědu), mise (méně než 6, poslední je finální boss), ~6–8 vlastních nepřátel, 1 nová třída hrdiny (vězeň), trinkety. Postup: `docs/DESIGN-LOCATIONS.md`.
 8. [ ] **Vlastní nepřátelé Vrcholu:** 2–4 noví, ať poslední lokace nepůsobí jako Cesta.
+8b. [~] **Bot simulace dohraje kampaň** (2026-12-21): bot čte rozcestníky (Fit teď), střílí světlici, na sběru otvírá kuriozity,
+   neúspěšný quest zkusí až za 4 týdny, nové starty `--from=pay|push`. Se starou ekonomikou (bez `fitPay`) vyhraje 3 pečetě,
+   Důl ~týden 38, Vrchol ~49, camp 40 — pak ale výbava a zlato utečou (výbava 16–24, statisíce zlata: upgrady nemají strop).
+   S dnešním `fitPay` hladoví: týden 80–100 nejlepší camp ~10–15, výbava ~2–3, 12–25 hrobů. → Ladění: příjem po `fitPay`,
+   strop výbavy, úmrtnost na Cestě.
 9. [ ] **Simulace bojů** (`tools/sim.mjs`: skutečný kód boje v Node vm, jednoduchá taktika): míra výher, ztracené HP a stres za boj podle campu a síly party. Dnešní `npm run balance` boje nesimuluje; bez simulace jsou čísla výše jen model.
 10. [ ] **Po výhře:** závěrečná obrazovka a rekapitulace, Nová kampaň / jít dál (Cesta za finále jako nekonečný režim na skóre).
 11. [ ] Změřit skutečnou délku výpravy a kampaně (odhad ~45–50 týdnů, ~12–20 h při 15–25 min na týden).
