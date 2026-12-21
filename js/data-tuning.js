@@ -95,12 +95,13 @@ const TUNE={
   firstClear:{short:{crests:2},gather:{busts:2},medium:{crests:2},long:{busts:2},captive:{crests:1,busts:1},boss:{crests:3,busts:3}}
  },
  // location missions are HARDER than the road and pay MORE: they scale like the road at an EFFECTIVE CAMP =
- // max(unlock camp, round(best camp x share)) + offset[mission id] (share 1 = never softer than the road you have reached);
+ // max(unlock camp, round(best camp x share)) + offset[mission id]. share 0 (owner rule 2026-12-21): a location keeps the difficulty
+ // of its own camp, however far the road has been walked (share 1 would follow the best camp);
  // Pay: mission rewards are authored at estateCamp and grow from there by the effective camp, the same scale for every location;
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
- locations:{share:1, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
+ locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark: a location's foe HP multiplier against what the party can take = base + perGear x average gear level
   // ((weapon + armour) / 2 per hero) + perLevel x (average shown level - 1); a set piece (boss, captors) counts setPiece harder.

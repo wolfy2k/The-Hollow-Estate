@@ -11,7 +11,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (239) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (172) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (173) Central balance, threshold, chance and combat-timing constants.
 - js/data-summit.js (162) The Ještěd Summit (camp 15): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (181) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
@@ -105,14 +105,14 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (493) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (494) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (208) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-mine.js (133) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
+- dev/dev-mine.js (135) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-smoke.js (683) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/dev-summit.js (150) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
+- dev/dev-summit.js (151) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (269) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (213) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:128 Game:159 UIState:193
 
@@ -121,4 +121,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (716) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:120 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):188 · Skill Cards, Minimap, Lantern & Spoils Panels:227 · Expedition Summary Overlay:298 · Short Landscape Variant:326 · Portrait Variant:385 · Fullscreen, Turn Status & Very Short Landscape:493 · Guide Card, Upward Narrator & Combat Supplies:568 · Portrait Combat & 2x2 Skill Grid:602 · Fight Belt (combatBelt):684
 - css/village.css (658) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:79 · Corner HUD:106 · Pages in modals:126 · Supplies page: storehouse list, curios beside the heirloom broker:270 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:301 · Life:357 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:644
 
-Total JS: 16793 lines in 99 files.
+Total JS: 16794 lines in 99 files.

@@ -23,12 +23,13 @@
       if (camp(at - 1) || !camp(at) || camp(at).id !== 'loc:summit') return 'signs at the wrong camps';
       return (questRevealed('steps') && questRevealed('crosses') && !questRevealed('krakonos')) || 'first quests: ' + G.quests.revealed;
     });
-    await step('summit: every quest is as hard and pays the same as its estate counterpart', async () => {
+    await step('summit: every quest is its estate counterpart moved to the summit\'s camp (tier, offset, heirlooms)', async () => {
       await DEV.toHub({ estate: 1 }); const a = locationById('estate'), b = locationById('summit');
       const clear = (l, id) => JSON.stringify((l.firstClear || TUNE.quests.firstClear)[id]);
+      const shift = locationCamp(b) - locationCamp(a);
       for (const best of [15, 20, 30]) for (const id of IDS) {
         G.path.best = best; const x = M(id), y = M(TWINS[id]), sx = missionScale(x), sy = missionScale(y);
-        if (JSON.stringify(sx) !== JSON.stringify(sy) || missionReward(x) !== missionReward(y) || x.tier !== y.tier) return id + ' at ' + best;
+        if (sx.camp !== sy.camp + shift || x.tier !== y.tier || x.reward !== y.reward || !(missionReward(x) > missionReward(y))) return id + ' at ' + best;
         if (clear(b, id) !== clear(a, TWINS[id])) return id + ': other heirlooms';
       }
       return true;

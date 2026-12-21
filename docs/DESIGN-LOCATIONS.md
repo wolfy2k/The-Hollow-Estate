@@ -4,16 +4,16 @@ A *location* is a side destination reached from the village (the Hollow Estate a
 `LOCATIONS` (`js/data-missions.js`) and `TUNE.locations` / `TUNE.quests` (`js/data-tuning.js`); the logic is in `js/locations.js`,
 `js/expedition-camp.js` (scale), `js/combat.js` (foes), `js/expedition-finish.js` (rewards), `js/embark.js` and `js/hub.js` (UI).
 
-## Difficulty follows the best camp
+## Difficulty is fixed by the location's own camp
 `missionScale(m)` returns `{camp,hp,dmg,loot}` for a location mission (null for the Endless Path, which keeps its own depth scale):
 
     effective camp = max(unlock camp, round(G.path.best * share)) + offset[mission id]
     {hp,dmg,loot}  = extScaleAt(effective camp)        // the same curve as the road (TUNE.exterior.scale, with its knee)
 
-Owner rule: locations are more dangerous AND better paid than the road, and the road earns less. Defaults: `TUNE.locations.share` 1 (never softer than the road you have reached), offsets short +1 / gather +1 / medium +3 / long +5 / captive +2 / boss +4; `roomLoot` 1.5 multiplies the gold of a location's rooms. A location may override `share` and `offset`.
+Owner rule: locations are more dangerous AND better paid than the road, and the road earns less. Defaults: `TUNE.locations.share` **0** (owner rule 2026-12-21: a location does not scale with the best camp; it keeps the difficulty of its own camp + the mission's offset, so walking further never makes an unfinished quest harder; `share` 1 would follow the best camp), offsets short +1 / gather +1 / medium +3 / long +5 / captive +2 / boss +4; `roomLoot` 1.5 multiplies the gold of a location's rooms. A location may override `share` and `offset`.
 The scale is fixed at departure into `EXP.locScale`. Interior foes use hp and dmg (`foeScaleFor` in `combat.js`); a boss and the captors of a prisoner quest take only
 `TUNE.locations.bossShare` (0.5) of it. `loot` is divided by the loot factor of `estateCamp` (5) for EVERY location, so authored rewards are "pay at camp 5" and a location found later pays more by itself; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
-Example, estate at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), long (camp 10) x3.0; at best camp 20 short is x4.8 (road x4.7) and the Steward (camp 24) about 470 HP.
+Example (share 0): the estate's short foes are x2.2 HP (camp 6; the road at camp 5: x2.0) and its long ones x3.0 (camp 10), at any best camp; the mine's long is camp 15, the summit's camp 20.
 
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only, except the two biggest missions: `TUNE.quests.repeatClear` (medium 1 ◆, long 1 ♟).

@@ -63,15 +63,17 @@
       const t = JSON.stringify(PLACES.mine) + JSON.stringify(MISSIONS.filter(m => IDS.includes(m.id)));
       return !/steward/i.test(t) || 'the mine speaks of the Steward';
     });
-    await step('mine: every quest is as hard and pays the same as its estate counterpart at the same best camp', async () => {
+    await step('mine: every quest is its estate counterpart moved to the mine\'s camp (tier, offset, heirlooms), harder and better paid', async () => {
       await DEV.toHub({ estate: 1 }); const M = id => MISSIONS.find(m => m.id === id), clear = (l, id) => JSON.stringify((l.firstClear || TUNE.quests.firstClear)[id]);
       const a = locationById('estate'), b = locationById('mine'), twins = { adit: 'short', votive: 'gather', pumps: 'medium', level13: 'long', lastshift: 'captive', perkmistr: 'boss' };
+      const shift = locationCamp(b) - locationCamp(a);
       for (const best of [10, 15, 25]) for (const id of IDS) {
         G.path.best = best; const x = M(id), y = M(twins[id]), sx = missionScale(x), sy = missionScale(y);
-        if (JSON.stringify(sx) !== JSON.stringify(sy) || missionReward(x) !== missionReward(y) || x.tier !== y.tier) return id + ' at ' + best + ': ' + JSON.stringify([sx, sy]);
-        if (sx.hp <= extScaleAt(best).hp || clear(b, id) !== clear(a, twins[id])) return id + ': softer than the road, or other heirlooms';
+        if (sx.camp !== sy.camp + shift || x.tier !== y.tier || x.reward !== y.reward) return id + ' at ' + best + ': ' + JSON.stringify([sx, sy]);
+        if (!(sx.hp > sy.hp && missionReward(x) > missionReward(y)) || clear(b, id) !== clear(a, twins[id])) return id + ': not harder and better paid, or other heirlooms';
+        if (sx.hp <= extScaleAt(locationCamp(b)).hp) return id + ': softer than the road at its camp';
       }
-      G.path.best = 5; const p5 = missionReward(M('short')); G.path.best = 10; return missionReward(M('adit')) > p5 || 'a later discovery does not pay more';
+      return true;
     });
     await step('mine: fights draw only from its own pools', async () => {
       await DEV.toExplore({ mission: 'pumps' }); const l = locationById('mine');
