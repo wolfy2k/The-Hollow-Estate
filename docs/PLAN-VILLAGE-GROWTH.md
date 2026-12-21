@@ -144,4 +144,4 @@ growth:{ stages:[{charters:0,levels:0},{charters:6,levels:4},{charters:9,levels:
 ## Later (not in this plan)
 
 Levels for Supplies, Graveyard and Notice Board (would need a game rule first); seasons / melting snow by week (already listed in `docs/VILLAGE.md`);
-the worksites' palisade and plots are in `docs/PLAN-WORKSITES.md`.
+the worksites and their plots are in `docs/PLAN-WORKSITES.md`.

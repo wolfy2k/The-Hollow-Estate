@@ -181,7 +181,7 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
 - **Worksite** (built): button `.vws` like `.vloc`: its art and a label plate with **only the name** (no output, no worker count),
   `data-act="villageWorksite" data-a1="<id>"`. In Build mode a tap selects it (`UI.vSel = id`) so Demolish works (`villageDemolishAsk`
   gets a worksite branch).
-- **Cleared empty plot**: the clearing and its palisade; nothing clickable outside placing/moving.
+- **Cleared empty plot**: the small clearing only (no wall: the site is a remote workplace among the trees); nothing clickable outside placing/moving.
 - **Worker figure**: `villageHeroSVG(h.cls)` standing beside the site (like `villageWaitingHTML`), tap = `heroDetail` (hero page). Hidden in Build mode.
 - Strollers: `village-folk.js` uses `heroReady`, so workers do not walk around.
 
@@ -255,7 +255,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 - Forest: `vClear` opens a blob at each plot in `G.works.cleared`. This is an allowed exception to "the static world never changes"
   (`docs/VILLAGE.md`): the forest changes only inside a plot, and only when it is cleared; write it there. `villageTerrain`'s cache key gets
   `G.works.cleared.join()`.
-- **Palisade** (`vPalisade`, new in `js/village-art.js`): an arc of pointed stakes on the forest side of each cleared plot, baked into the terrain.
+- ~~Palisade~~ Dropped 2026-12-21: no wall round a built site.
 - **Stake** for an uncleared plot (`vStake`, new in `js/village-art.js`): a post with a red ribbon and two or three stumps.
 - Placement and shapes stay deterministic (seeded with `villageRng`).
 
@@ -278,7 +278,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/village-works.js` (new; after `village-build.js`) | `vPlotSpots`, `worksMapHTML(geo)` (stakes, sites, lit plots while placing/moving, worker figures), `worksPlot(plot)` (build or move there), `worksTrayHTML`, `pageWorksite`, `villageWorksite`, `worksNeeds` (tiles for `villageNeeds`); `registerFns` |
 | `js/village-state.js` | `VSTYLE.plots`; `villageSub` uses `heroReady` |
 | `js/village-deco.js` | `vClear` blobs for cleared plots |
-| `js/village-art.js` | `vPalisade`, `vStake` |
+| `js/village-art.js` | `vStake` |
 | `js/village.js` | `villageGeo` adds plot spots and glows; `renderVillage` adds `worksMapHTML`; terrain cache key; `villageRefreshModal` `ws:` branch |
 | `js/village-build.js` | `villageTrayHTML` appends `worksTrayHTML()`; `villagePick` and `villageDemolishAsk` worksite branches; Build-mode tap on a site selects it; status line texts |
 | `js/village-folk.js` | `heroReady` for strollers |
@@ -309,7 +309,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
    exceeds it; a full storehouse delivers what fits, then ends with `why:'full'`; "Turned back" (`finishIdleTrip`) changes nothing; the ledger
    totals match what was delivered; a worker's XP is unchanged; a worker is not offered for the embark party. The `save` suite passes too
    (an old save without `works` loads with no sites).
-2. **Plots on the map.** `VSTYLE.plots`, stakes from `plotsCamp`, `vClear` for cleared plots, palisade, terrain cache key.
+2. **Plots on the map.** `VSTYLE.plots`, stakes from `plotsCamp`, `vClear` for cleared plots, terrain cache key.
    *Done when* `smokeVillage` has a step: plots never overlap the gate, the gate campfire, camps 1–5 or any location, in landscape and portrait;
    the forest changes only inside a plot when it is cleared (compare `vForestTrees` before and after); no stakes before camp 3; and
    `npm run shot -- "?fixture=village&works=1"` looks right.

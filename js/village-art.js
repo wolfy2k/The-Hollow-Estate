@@ -280,16 +280,6 @@ function villageWindowsHTML(id,loc){ const o=vWinTable()[id]; if(!o||!o.w)return
   const anim=`animation-duration:${(6+(i*1.31)%4).toFixed(1)}s;animation-delay:-${((i*1.37)%8).toFixed(1)}s`;
   return `<i style="left:${x}%;top:${y}%;width:max(${(r*5.4).toFixed(1)}%,12px);${anim}"></i>`; }).join('');
  return `<span class="vwins${loc?' vwins-loc':''}" style="aspect-ratio:${o.ar}">${items}</span>`; }
-/** A palisade post of a cleared worksite plot (docs/PLAN-WORKSITES.md): a pointed log with a snow cap, its foot at (x,y), s = size. */
-function vPost(c,x,y,s){ c.save(); c.translate(x,y); c.scale(s,s);
- c.fillStyle='rgba(196,216,238,.36)'; c.beginPath(); c.ellipse(0,.01,.11,.045,0,0,6.283); c.fill();
- c.fillStyle='rgba(3,7,14,.4)'; c.beginPath(); c.ellipse(.02,.02,.09,.035,0,0,6.283); c.fill();
- const g=c.createLinearGradient(-.06,0,.06,0); g.addColorStop(0,'#5a4430'); g.addColorStop(.5,'#46331f'); g.addColorStop(1,'#2a1d12');
- c.fillStyle=g; c.strokeStyle='#060a12'; c.lineWidth=.014; c.lineJoin='round';
- c.beginPath(); c.moveTo(-.06,0); c.lineTo(-.06,-.5); c.lineTo(0,-.62); c.lineTo(.06,-.5); c.lineTo(.06,0);
- c.closePath(); c.fill(); c.stroke();
- c.fillStyle='rgba(222,238,254,.88)'; c.beginPath(); c.moveTo(-.06,-.5); c.lineTo(0,-.62); c.lineTo(.06,-.5);
- c.quadraticCurveTo(0,-.46,-.06,-.5); c.fill(); c.restore(); }
 /** The marker of a plot that is not cleared yet: a post with a red ribbon and three stumps, as inline SVG (the plot's button). */
 function vStake(){ return `<svg class="vstake-art" viewBox="0 0 64 80" aria-hidden="true" focusable="false">`
  +`<ellipse cx="32" cy="70" rx="26" ry="7" fill="rgba(3,7,14,.4)"/>`

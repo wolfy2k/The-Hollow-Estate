@@ -138,8 +138,6 @@
           if (others.some(o => boxHit(plots[i], o))) return `${tag}: plot ${i} overlaps the gate, fire, a camp or a location`;
           for (let j = i + 1; j < plots.length; j++) if (boxHit(plots[i], plots[j])) return `${tag}: plots ${i} and ${j} overlap`;
         }
-        G.works = { cleared: [0, 1], sites: {} };
-        if (vPalisadePosts(geo).some(p => p.x < 0 || p.y < 0 || p.x > geo.WC || p.y > geo.HC)) return `${tag}: palisade outside the world`;
       }
       UI.vBox = null; return true;
     });
@@ -149,12 +147,12 @@
       }
       await DEV.toVillage({ best: '5', freeze: '1' }); G.gold = 5000; const geo = villageGeo(), key = t => t.x.toFixed(3) + ',' + t.y.toFixed(3);
       const before = vForestTrees(geo), seen = new Set(before.map(key)); G.works.cleared = [0];
-      const after = vForestTrees(geo), now = new Set(after.map(key)), p0 = vPlotSpots(geo)[0], p1 = vPlotSpots(geo)[1];
+      const after = vForestTrees(geo), now = new Set(after.map(key)), p0 = vPlotSpots(geo)[0];
       const gone = before.filter(t => !now.has(key(t))), added = after.filter(t => !seen.has(key(t)));
       if (added.length || gone.length < 6) return `forest: ${added.length} added, ${gone.length} removed`;
       if (gone.some(t => Math.hypot(t.x - p0.x, t.y - p0.y) > VSTYLE.plotClearR + 1.6)) return 'a tree was removed outside plot 0';
-      renderVillage(); const left = $$('.vstake'), cl = vPalisadePosts(geo);
-      return (left.length === 1 && left[0].dataset.plot === '1' && cl.length > 20 && Math.hypot(cl[0].x - p1.x, cl[0].y - p1.y) > 2) || 'stakes after clearing: ' + left.length;
+      renderVillage(); const left = $$('.vstake');
+      return (left.length === 1 && left[0].dataset.plot === '1') || 'stakes after clearing: ' + left.length;
     });
   }
 

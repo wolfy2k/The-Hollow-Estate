@@ -1,6 +1,6 @@
 /* The Hollow Estate — Ještěd · js/village-works.js
    Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are, the stake that marks one,
-   the palisade round a cleared one) and, in later steps, the sites themselves, their page and their Notice Board tiles.
+   the clearing round a built one) and the sites themselves, their page and their Notice Board tiles.
    Rules live in hub-works.js. Cosmetic only: the village RNG (villageRng), never the game RNG.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -14,13 +14,6 @@ function vPlotBase(portrait){ if(_vPB.has(portrait))return _vPB.get(portrait);
 /** The plots of this layout: position, stake spot, and whether the forest there has been cleared (G.works.cleared). */
 function vPlotSpots(geo){ const cl=(G&&G.works&&G.works.cleared)||[];
  return vPlotBase(geo.portrait).map((p,plot)=>({plot,...p,cleared:cl.includes(plot)})); }
-/** The palisade of every cleared plot: pointed logs in an arc on the road side (the forest side has no room), Y-sorted with the forest. */
-function vPalisadePosts(geo){ const out=[];
- vPlotSpots(geo).forEach(p=>{ if(!p.cleared)return;
-  const r=villageRng(villageHash('pal'+(geo.portrait?1:0)+p.plot)),away=-Math.sign(VSTYLE.plots[p.plot].v),[u0,v0]=vUV(geo,p.x,p.y);
-  for(let i=0;i<=26;i++){ const a=(-1.66+i*.1277)+(r()-.5)*.05,u=u0+1.75*Math.sin(a)+(r()-.5)*.08,v=v0+away*(1.8*Math.cos(a)+(r()-.5)*.1);
-   const [x,y]=vPt(geo,u,v); if(x>.2&&y>.2&&x<geo.WC-.2&&y<geo.HC-.2)out.push({t:'post',x,y,s:.72+r()*.3,sortY:y}); } });
- return out; }
 const worksIsSite=id=>!!(id&&TUNE.works.sites[id]);
 /** Plots to light up now: every free plot while a worksite is being placed, the other cleared empty plot while one is selected. */
 function worksLit(){ if(!UI.vBuild)return [];

@@ -46,8 +46,9 @@ const VSTYLE={
  stage:[{lamps:4,props:5,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:8,walkers:8,fences:[0,1,2],lane:'cobble'},
   {lamps:10,props:10,walkers:10,fences:[0,1],lane:'paved'}],
  // worksite plots (docs/PLAN-WORKSITES.md): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
- // (+ south/right, - north/left); plotGladeR = the small glade round a stake (static), a built plot cuts the forest to plotClearR
- plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotGladeR:.3, plotClearR:1.9,
+ // (+ south/right, - north/left); plotGladeR = the small glade round a stake (static); a built plot gets a small
+ // clearing, plotClearR, so the site stays among the trees
+ plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotGladeR:.3, plotClearR:1.15,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
