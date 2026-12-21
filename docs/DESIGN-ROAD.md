@@ -32,7 +32,8 @@
   camp banner announces the new strength and foes); ambushes use the stretch they are on;
   the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
 - Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board
-  (foes boards differ by threat). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
+  (foes boards differ by threat: 1-3 swords). A foes board names the party's Fit for that fight as it is now (`roadBoardFit` ->
+  `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
   at the same walking pace, burns only `torchMul` of a leg's light and eases `calm` stress from every hero on arrival.
 - Light on the road: a stretch drains `torchStep` (~47); resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
   so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, camp-only) is what keeps the party

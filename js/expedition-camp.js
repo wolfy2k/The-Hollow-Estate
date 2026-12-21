@@ -77,6 +77,9 @@ function assignThreats(rooms){
  f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; });
 }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
+/** Fit of the party now against a road foes board (its depth and threat; the group weighs TUNE.locations.fit.road). */
+function roadBoardFit(r){ if(!EXP||!EXP.party)return null; const row=extCompRow(extLevel(r.depth||0)),size=(row.size[0]+row.size[1])/2;
+ return fitNow(extScale(r.depth||0),EXP.party,TUNE.locations.fit.road[(r.threat||2)-1]*size/4); }
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */
 function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }

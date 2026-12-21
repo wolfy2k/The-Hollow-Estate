@@ -179,12 +179,18 @@ function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)
  return avg<r[0]?`⚠ Party level ${avg.toFixed(1)} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`:''; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */
-const FIT_LABELS=['Comfortable','Fair','Hard','Brutal'];
+const FIT_LABELS=['Comfortable','Fair','Hard','Brutal'],FIT_COL=['#9fe8b0','#ffd76a','#ffb07a','#ff8a7a']; // = css .fit-0..3
 /** Fit of heroes hs against foes at scale s ({hp,dmg} multipliers); w = the room's own weight (setPieceWeight, 1 = a normal room). */
 function fitAgainst(s,hs,w=1){ const F=TUNE.locations.fit,avg=f=>hs.reduce((a,h)=>a+f(h),0)/hs.length,
   cap=F.base+F.perGear*avg(h=>(h.weapon+h.armor)/2)+F.perLevel*(avg(shownLevel)-1),
   ratio=Math.pow(s.hp*s.dmg*w,F.exp)/cap,i=F.bands.findIndex(b=>ratio<b);
  return {ratio,hp:s.hp,dmg:s.dmg,label:FIT_LABELS[i<0?3:i]}; }
+/** Fit of the party as it stands now (fitAgainst, then harder for lost HP, stress and fallen heroes; null = nobody left). */
+function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); if(!hs.length)return null;
+ const F=TUNE.locations.fit,f=fitAgainst(s,hs,w),sum=g=>hs.reduce((a,h)=>a+g(h),0),hp=Math.max(.05,sum(h=>Math.max(0,h.hp))/sum(maxHp)),
+  ratio=f.ratio*Math.pow(hp,-F.wornHp)*(1+F.wornStress*sum(h=>h.stress)/hs.length/100)*Math.pow(4/hs.length,F.wornSize),
+  i=F.bands.findIndex(b=>ratio<b);
+ return {...f,ratio,label:FIT_LABELS[i<0?3:i]}; }
 /** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);

@@ -38,7 +38,8 @@ the definition of every column under it: quote both with any number.
 into the heroes, beyond today's caps: the formulas in `heroStats` / `maxHp` extend) against `--camps=5,10,15,20` (a road crossroads fight
 on the stretch after camp N, a Foes board; `--threat=1|3` for Weak/Hard) and/or `--missions=...` at `--best=N,...` (that location
 mission's scale at that best camp: a normal room fight, or for boss/captive missions the set-piece boss room). `--n=50` fights per row,
-`--torch=60` light (Bright: no light modifier, no dim stress). Every fight starts at full HP, 0 stress, no quirks or trinkets, fights to
+`--torch=60` light (Bright: no light modifier, no dim stress). Every fight starts at `--hp=100` % HP and `--stress=0` stress (both
+are how `fitNow`'s wear terms were fitted), no quirks or trinkets, fights to
 the end (40 rounds = a stalemate, counted as lost). Not modelled: the light changing mid-fight, combat provisions, what came before.
 
 ## `npm run sim -- runs`

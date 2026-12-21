@@ -108,7 +108,11 @@ const TUNE={
   // A set piece's weight = (its foes' HP x mean damage, summed / setRef)^setExp. bands = ratio limits for Comfortable / Fair / Hard
   // (above: Brutal). Fitted 2026-12-21 to `npm run sim -- fights` (12 parties x all 18 missions): Comfortable ~<40% party HP lost
   // per fight, Fair ~25-60%, Hard ~55-85%, Brutal more (the band meanings the old HP-only Fit had at the Estate).
-  fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5]}},
+  // fitNow (road signposts) = the same for the party as it is: ratio x hpShare^-wornHp x (1 + wornStress x mean stress / 100)
+  // x (4 / heroes left)^wornSize; a road foes board weighs road[threat - 1] x (mean group size / 4). Fitted the same way
+  // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
+  fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5],
+   road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1}},
  // the Ještěd Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)

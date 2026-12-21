@@ -1,5 +1,6 @@
 /* `npm run sim -- fights`: win rate and cost of single fights for a party of a stated strength, from the real combat code.
-   A cell = one party x one foe source (a road camp, or a location mission's fight), n fights, each from full HP / 0 stress. */
+   A cell = one party x one foe source (a road camp, or a location mission's fight), n fights, each from --hp % HP (default
+   100) and --stress stress (default 0). */
 import { makeWorld } from './engine.mjs';
 import { playFight } from './fight.mjs';
 import { setupParty } from './party.mjs';
@@ -35,14 +36,16 @@ export async function fightCell(w, spec, classes, src, o) {
   const ctx = w.ctx, acc = { n: 0, win: 0, hpLost: 0, stress: 0, deaths: 0, rounds: 0, gold: 0, stale: 0, aff: 0 };
   for (let i = 0; i < o.n; i++) {
     w.reseed(hashSeed(o.seed, src.key, spec.label, classes.join(), o.bot, i));
-    const ids = setupParty(w, spec, classes);
-    const hs = ids.map(id => ctx.heroById(id)), max = hs.reduce((a, h) => a + h.hp, 0), s0 = hs.map(h => h.stress);
+    const ids = setupParty(w, spec, classes, o.stress || 0);
+    const hs = ids.map(id => ctx.heroById(id)), max = hs.reduce((a, h) => a + h.hp, 0);
+    hs.forEach(h => { h.hp = Math.max(1, Math.round(h.hp * (o.hp ?? 100) / 100)); });
+    const hp0 = hs.reduce((a, h) => a + h.hp, 0), s0 = hs.map(h => h.stress);
     const graves = ctx.G.graveyard.length;
     startFight(w, ids, src, o.torch);
     const r = await playFight(w, o.bot);
     const hpEnd = hs.reduce((a, h) => a + (ctx.G.roster.includes(h) ? Math.max(0, h.hp) : 0), 0);
     acc.n++; acc.win += +r.win; acc.stale += +r.stalemate; acc.rounds += r.rounds;
-    acc.hpLost += (max - hpEnd) / max; acc.deaths += ctx.G.graveyard.length - graves;
+    acc.hpLost += (hp0 - hpEnd) / max; acc.deaths += ctx.G.graveyard.length - graves;
     acc.stress += hs.reduce((a, h, k) => a + h.stress - s0[k], 0) / hs.length;
     acc.aff += hs.filter(h => h.affliction).length; acc.gold += r.win ? ctx.EXP.gold : 0;
   }
@@ -55,7 +58,7 @@ export const FIGHT_COLS = [
   '        of that location mission at --best (a normal room; boss/captive missions: the set-piece boss room)',
   'scale   foe HP x / damage x of that fight (extScaleAt / missionScale; a boss room takes TUNE.locations.bossShare)',
   'win     fights won (no stalemate: a fight past 40 rounds counts as lost; "st" = how many of those)',
-  'hpLost  mean share of the party\'s total HP lost (dead heroes count all of theirs); every fight starts at full HP, 0 stress',
+  'hpLost  mean share of the party\'s full HP lost in the fight (dead heroes count all they had); start: --hp % HP, --stress',
   'stress  mean stress gained per hero, after the victory heal (combat stress, crits, deaths, Death\'s Door, light)',
   'deaths  mean heroes killed per fight; aff = afflictions per fight; rounds = mean rounds; gold = mean loot of a won fight',
 ];
@@ -67,7 +70,7 @@ export async function runFights(args) {
   const srcs = [...args.camps.map(c => ({ camp: c, threat: args.threat, key: 'camp' + c })),
     ...args.missions.flatMap(m => args.best.map(b => ({ mission: m, best: b, key: m + '@' + b })))];
   for (const spec of args.parties) for (const src of srcs) {
-    const a = await fightCell(w, spec, args.classes, src, { n: args.n, seed: args.seed, bot: args.bot, torch });
+    const a = await fightCell(w, spec, args.classes, src, { n: args.n, seed: args.seed, bot: args.bot, torch, hp: args.hp, stress: args.stress });
     let sc;
     if (src.mission) { w.run(`G.path.best=${src.best}`);
       const m = w.ctx.MISSIONS.find(x => x.id === src.mission), s = w.ctx.missionScale(m);
@@ -79,6 +82,7 @@ export async function runFights(args) {
       fx(a.aff / a.n, 2), fx(a.rounds / a.n, 1), Math.round(a.gold / Math.max(1, a.win))]);
   }
   const head = `fights · bot ${args.bot} · ${args.n} per row · seed ${args.seed} · light ${torch} · threat ${args.threat}`
+    + `${args.hp !== undefined && args.hp !== 100 ? ' · hp ' + args.hp + '%' : ''}${args.stress ? ' · stress ' + args.stress : ''}`
     + ` · classes ${args.classes.join(',')}${args.setText ? ' · set ' + args.setText : ''}`;
   return { head, cols: ['party', 'foes', 'scale', 'win', 'hpLost', 'stress', 'deaths', 'aff', 'rounds', 'gold'], rows,
     defs: FIGHT_COLS, table };

@@ -3,7 +3,7 @@
    Same command = same numbers (seeded). Docs: docs/BALANCE-TOOLS.md.
    Usage:
      npm run sim -- fights   [--camps=5,10,15,20] [--missions=long,boss] [--best=N,..] [--party=L4g5s5,..] [--n=50] [--threat=2]
-                             [--torch=60] [--classes=knight,warden,hunter,cantor] [--bot=smart|naive] [--seed=1] [--set=path=v,..]
+                             [--hp=100] [--stress=0] [--torch=60] [--classes=knight,warden,hunter,cantor] [--bot=smart|naive] [--seed=1] [--set=path=v,..]
      npm run sim -- runs     [--party=..] [--from=0,10] [--n=40] [--boards=fight|dodge] [--curios=skip|take] [--hp=50] [--stress=80]
                              [--maxCamps=40] [--pack=food:4,oil:6,...] [--detail]
      npm run sim -- campaign [--weeks=60] [--every=1] [--build=coach,shop,..] [--ups=smith,guild,..] [--roster=8] [--reserve=150]
@@ -35,7 +35,7 @@ if (cmd === 'fights') {
   const missions = list(f.missions, []), camps = list(f.camps, missions.length ? [] : ['5', '10', '15', '20']).map(Number);
   print(await runFights({ ...common, camps, missions, best: list(f.best, ['0']).map(Number),
     parties: list(f.party, ['L2g2s1', 'L3g3s2', 'L4g4s4', 'L4g5s5']).map(parseParty), n: +(f.n ?? 50),
-    threat: +(f.threat ?? 2), torch: f.torch !== undefined ? +f.torch : undefined }), t0);
+    threat: +(f.threat ?? 2), hp: f.hp !== undefined ? +f.hp : undefined, stress: +(f.stress ?? 0), torch: f.torch !== undefined ? +f.torch : undefined }), t0);
 } else if (cmd === 'runs') {
   const { runRuns } = await import('./sim/runs.mjs');
   const pol = {}; for (const k of ['boards', 'curios']) if (typeof f[k] === 'string') pol[k] = f[k];

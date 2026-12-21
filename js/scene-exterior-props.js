@@ -21,7 +21,9 @@ function extSignInfo(r){
   // bonus gold for winning: bl extra purses of 25–60g each, scaled by this crossroads' depth (darkness can add more)
   const bl=TUNE.exterior.threat.bonusLoot[th-1],lm=extScale(r.depth||0).loot*TUNE.exterior.findGoldMult,
    r10=v=>Math.max(10,Math.round(v/10)*10);
-  return {ic:'⚔'.repeat(th),lbl:['Weak foes','Foes','Hard foes'][th-1]+(bl?` · +${r10(bl*25*lm)}–${r10(bl*60*lm)}g`:''),col:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
+  const fit=roadBoardFit(r); // the party as it is now: the word and colour of the embark Fit chip
+  return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:['Weak foes','Foes','Hard foes'][th-1])+(bl?` · +${r10(bl*25*lm)}–${r10(bl*60*lm)}g`:''),
+   col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
  if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:'Camp '+r.camp};
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;

@@ -147,6 +147,14 @@
       return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio && /Foes ×/.test(partyFitHTML(m, ids))
         && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
     });
+    await step('locations: fitNow (road signposts) gets harder as the party loses HP, gains stress or loses a hero', async () => {
+      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), s = extScaleAt(10);
+      G.roster.forEach(h => { h.hp = maxHp(h); h.stress = 0; }); const a = fitNow(s, ids);
+      G.roster.slice(0, 4).forEach(h => { h.hp = Math.round(maxHp(h) / 3); }); const b = fitNow(s, ids);
+      G.roster.slice(0, 4).forEach(h => { h.stress = 90; }); const c = fitNow(s, ids), d = fitNow(s, ids.slice(0, 3));
+      return (a && b && c && d && a.ratio === fitAgainst(s, G.roster.slice(0, 4)).ratio && b.ratio > a.ratio && c.ratio > b.ratio
+        && d.ratio > c.ratio && FIT_LABELS.includes(d.label)) || 'fitNow ' + JSON.stringify([a, b, c, d].map(f => f && f.ratio));
+    });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
       await toHub({ estate: 1 }); const cls = 'harpooner';
       if (classAvailable(cls)) return 'class available before the quest';
