@@ -23,12 +23,13 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
 function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot*TUNE.locations.roomLoot:1; }
 /** Room-loot multiplier inside: the mission tier, or for a location mission its scale plus a share per tier above 1. */
 function locLootTier(lm){ return EXP.locScale?lm*(1+(EXP.tier-1)*TUNE.locations.tierLoot):EXP.tier; }
-function gainLoot(kind,x){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?TUNE.exterior.findGoldMult:1),s=scene();
+/** pay: the gold rolls' multiple (a won fight's fightPay; else where the party stands: areaPay). */
+function gainLoot(kind,x,pay=areaPay()){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?TUNE.exterior.findGoldMult:1),s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
- if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark); EXP.gold+=g; SFX.coin();
+ if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark*pay); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
   return `+${g} gold.`; }
- if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark*lm); EXP.gold+=g; SFX.coin();
+ if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark*lm*pay); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28); return `+${g} gold.`; }
  if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
    floater(x,objTopY(8),'◆ +'+n+' crest'+(n===1?'':'s'),'#7fd4c9',28); return '+crests.';}

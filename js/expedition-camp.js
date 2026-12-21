@@ -77,9 +77,15 @@ function assignThreats(rooms){
  f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; });
 }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
-/** Fit of the party now against a road foes board (its depth and threat; the group weighs TUNE.locations.fit.road). */
-function roadBoardFit(r){ if(!EXP||!EXP.party)return null; const row=extCompRow(extLevel(r.depth||0)),size=(row.size[0]+row.size[1])/2;
- return fitNow(extScale(r.depth||0),EXP.party,TUNE.locations.fit.road[(r.threat||2)-1]*size/4); }
+/** A road foes group's weight for Fit: its threat and mean group size (TUNE.locations.fit.road). */
+function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(row.size[0]+row.size[1])/2;
+ return TUNE.locations.fit.road[(r.threat||2)-1]*size/4; }
+/** Fit of the party now (wounds and stress count) against a road foes board. */
+function roadBoardFit(r){ return EXP&&EXP.party?fitNow(extScale(r.depth||0),EXP.party,roadBoardWeight(r)):null; }
+/** Gold for winning a road foes board, [low, high]: the loot roll + its bonus purses, x fightPay (darkness can add more). */
+function roadBoardGold(r){ const T=TUNE.exterior,bl=T.threat.bonusLoot[(r.threat||2)-1],
+  k=extScale(r.depth||0).loot*T.findGoldMult*fightPay(r);
+ return [(55+25*bl)*k,(115+60*bl)*k]; }
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */
 function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }
@@ -134,8 +140,12 @@ function roadBonusMul(n){ const T=TUNE.exterior; return 1+Math.min(T.campBonusCa
     how 'camp' = Ride Home (all of it), 'flare' = a Signal Flare (flareBonusShare of it). */
 function roadBonus(how='camp',steps=extStepsWalked(),n=campStreak()){
  const T=TUNE.exterior,share=how==='flare'?T.flareBonusShare:1;
- return Math.round(steps*T.depthBonusGold*roadBonusMul(n)*share);
+ return Math.round(paidSteps(steps)*T.depthBonusGold*roadBonusMul(n)*share);
 }
+/** Steps walked from this run's start, each worth the party's road pay at its depth (a stretch below the party pays less). */
+function paidSteps(steps){ const d0=campDepthOf(EXP.startCamp||0); let s=0;
+ for(let k=1;k<=steps;k++)s+=fightPay({threat:2,depth:d0+k});
+ return s; }
 /** Road bonus a Ride Home would pay on reaching camp c at the earliest (steps and camps counted from this run's start). */
 function roadBonusAtCamp(c){ // the shortest road there: camps lie campGap apart, so the true bonus is this or more
  const n=Math.max(0,c-(EXP.startCamp||0)),ahead=Math.max(0,c-(EXP.camp||0))*TUNE.exterior.campGap[0];

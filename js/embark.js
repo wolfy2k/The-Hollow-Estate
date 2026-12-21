@@ -108,7 +108,7 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
    <b class="sp-cur">${cur>0?'Camp '+cur:'Village edge'}</b>
    <button class="ghost" data-act="stepStart" data-a1="1" aria-label="Start from a later camp"
     ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
-  <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerAt(cur)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p></div>`; }
+  <p class="small sp-note">Starting at ${where} · <span style="color:#7fd4c9">${extDangerAt(cur)}</span>${cur<best?' — gentler foes, a fine way to level new heroes':''}</p>${startPayHTML(cur,partyIds())}</div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
  if(m.mode==='exterior')return {food:3,oil:6,bandage:2,antivenom:2,key:1,shovel:2,flare:1};
@@ -220,7 +220,7 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
  return head+pgList(rows,''); }
 /** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
 function embarkNotesHTML(m,ids,strained){ const f=partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
- if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="Foes ×${f.hp.toFixed(1)} against this party">Foes ×${f.hp.toFixed(1)} · ${f.label}</span>`);
+ if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="Foes ×${f.hp.toFixed(1)} against this party">Foes ×${f.hp.toFixed(1)} · ${f.label}</span>`); const pc=missionPayChip(m,ids); if(pc)out.push(pc);
  if(lv)out.push(`<span class="eb-chip warn" title="${lv.replace(/^⚠ /,'')}">⚠ ${lv.match(/Party level [\d.]+ is below the advised Level \d+/)[0].replace(' is below the advised',' · advised')}</span>`);
  strained.forEach(h=>out.push(`<span class="eb-chip warn" title="Near their breaking point: the tavern and abbey exist for a reason">⚠ ${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}</span>`));
  return out.length?`<div class="eb-notes">${out.join('')}</div>`:''; }

@@ -191,6 +191,31 @@ function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); 
   ratio=f.ratio*Math.pow(hp,-F.wornHp)*(1+F.wornStress*sum(h=>h.stress)/hs.length/100)*Math.pow(4/hs.length,F.wornSize),
   i=F.bands.findIndex(b=>ratio<b);
  return {...f,ratio,label:FIT_LABELS[i<0?3:i]}; }
+/** Gold multiple from a FRESH-party Fit (gear and level, not wounds): ratio / payAt within payMin..payMax. */
+function fitPay(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.ratio/F.payAt,F.payExp),F.payMin,F.payMax):1; }
+/** A won fight's gold multiple in room r (easy fights pay less, hard ones more). */
+function fightPay(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
+ return fitPay(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))
+  :r.type==='boss'?partyFit(mission(),EXP.party):EXP.locScale?fitAgainst(EXP.locScale,hs):null); }
+/** Gold multiple where the party is now (finds, curios): a Foes board at its road depth, or a normal room of its location. */
+function areaPay(){ return !EXP?1:isExterior()?fightPay({threat:2,depth:EXP.depth||0}):fightPay({type:'battle'}); }
+/** Road gold multiple for heroes ids around camp c (a normal Foes board there): the embark start picker. */
+function roadPayAtCamp(ids,c){ const hs=ids.map(id=>heroById(id)).filter(Boolean),row=extCompRow(c); if(!hs.length)return 1;
+ return fitPay(fitAgainst(extScaleAt(c),hs,TUNE.locations.fit.road[1]*(row.size[0]+row.size[1])/8)); }
+/** Gold multiple of a location mission's normal rooms for heroes ids (null: not a location mission). */
+function missionPay(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean);
+ return s&&hs.length?fitPay(fitAgainst(s,hs)):null; }
+/** Embark start picker: the road's gold multiple for heroes ids from camp c, and the camp where an easy road pays in full. */
+function startPayHTML(c,ids){ if(!ids.length)return '';
+ const p=roadPayAtCamp(ids,c); if(Math.abs(p-1)<=.05)return '<p class="small sp-note">Gold ×1: this road suits this party.</p>';
+ if(p>1)return `<p class="small sp-note fit-1">Gold ×${p.toFixed(2)}: a hard road for this party pays more.</p>`;
+ let full=c; while(full<c+40&&roadPayAtCamp(ids,full)<.95)full++;
+ return `<p class="small sp-note fit-2">Gold ×${p.toFixed(2)} here: the road below this party pays less (fights, finds and the road
+  bonus) · full pay from about Camp ${full}.</p>`; }
+/** Embark chip when a location mission is below the party: its gold multiple ('' otherwise). */
+function missionPayChip(m,ids){ const p=missionPay(m,ids); if(p==null||p>=.95)return '';
+ return `<span class="eb-chip fit-2" title="This mission is below this party: its gold (fights and finds) pays less">`
+  +`Gold ×${p.toFixed(2)}</span>`; }
 /** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);

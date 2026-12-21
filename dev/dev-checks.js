@@ -155,6 +155,16 @@
       return (a && b && c && d && a.ratio === fitAgainst(s, G.roster.slice(0, 4)).ratio && b.ratio > a.ratio && c.ratio > b.ratio
         && d.ratio > c.ratio && FIT_LABELS.includes(d.label)) || 'fitNow ' + JSON.stringify([a, b, c, d].map(f => f && f.ratio));
     });
+    await step('pay: a road or mission below the party pays less; the same party is paid more deeper; wounds do not count', async () => {
+      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'short');
+      G.roster.forEach(h => { h.weapon = 0; h.armor = 0; h.level = 0; h.hp = maxHp(h); }); const weak = roadPayAtCamp(ids, 3);
+      G.roster.forEach(h => { h.weapon = 6; h.armor = 6; h.level = 5; h.hp = maxHp(h); });
+      const strong = roadPayAtCamp(ids, 3), deep = roadPayAtCamp(ids, 20), mp = missionPay(m, ids);
+      G.roster.forEach(h => { h.hp = 1; }); const hurt = roadPayAtCamp(ids, 3);
+      return (strong < weak && strong < deep && strong >= TUNE.locations.fit.payMin && mp < 1 && hurt === strong
+        && /Gold ×/.test(startPayHTML(3, ids)) && /Gold ×/.test(missionPayChip(m, ids)))
+        || 'pay ' + JSON.stringify({ weak, strong, deep, mp, hurt });
+    });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
       await toHub({ estate: 1 }); const cls = 'harpooner';
       if (classAvailable(cls)) return 'class available before the quest';

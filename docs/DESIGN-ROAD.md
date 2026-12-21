@@ -10,6 +10,13 @@
 - Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), Retreat (drops 40% gold), or a wipe.
   Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 10% per camp reached
   THIS run, max +`campBonusCap`). Ride Home pays all of it, a Signal Flare `flareBonusShare` (half), retreat or wipe nothing.
+- **Pay follows the party (owner decision 2026-12-21, instead of a Darkest-Dungeon level floor):** every gold source on the
+  road and in locations (won fights `fightPay`, finds and curios `areaPay`, each step of the road bonus `paidSteps`) is
+  multiplied by `fitPay`: (the FRESH party's Fit ratio there / `payAt`)^`payExp` within `payMin`..`payMax` (`TUNE.locations.fit`).
+  A stretch that is easy for the party's gear and levels pays as little as x0.1, a hard one up to x1.3; wounds do not count.
+  So farming the start of the road with a strong party stops paying. Shown before it happens: road foes boards show the full
+  gold of a win, embark shows the start camp's multiple and the camp where full pay begins, and a location mission below
+  the party gets a "Gold xN" chip.
   The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (+X banked, what pressing on risks and
   offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at

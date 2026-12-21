@@ -141,6 +141,9 @@ Závěry:
 4. [ ] **(později, obsah, ne balanc)** **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
    Rozhodnuto 2026-12-21: odloženo ke Vrcholu a finální úrovni. Simulace: druh nepřátel obtížnost skoro nemění. Až se udělá,
    znovu pustit `npm run sim -- fights --camps=...` a přefitovat `TUNE.locations.fit.road`.
+4b. [x] **Hluboký start se vyplatí** (hotovo 2026-12-21, varianta „platba podle party“ místo zákazu jako v Darkest Dungeon): zlato
+   z bojů, nálezů i road bonusu × `fitPay` (snadný úsek až ×0,1, těžký až ×1,3); rozcestníky ukazují celé zlato za boj, embark
+   násobek a camp plné platby. Kraj vesnice už není nejlepší farma. **Pozdní příjem klesl ~o polovinu → doladit ekonomiku.**
 5. [x] **Fit počítá i poškození nepřátel** (hotovo 2026-12-21, `fitAgainst`, `TUNE.locations.fit`): nebezpečí = HP × poškození, boss a únosci
    navíc váhou podle vlastních nepřátel (`setPieceWeight`); koeficienty nafitované na `npm run sim -- fights`.
    Rozcestníky na Cestě ukazují Fit party tak, jak je teď (`roadBoardFit` → `fitNow`: přičte ztracené HP, stres a padlé hrdiny).

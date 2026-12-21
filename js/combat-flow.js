@@ -269,8 +269,11 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(1150);
- let msg=gainLoot('loot');
- if(!wasRoadAmbush&&isExterior())for(let k=0;k<TUNE.exterior.threat.bonusLoot[(room.threat||2)-1];k++){await gsleep(420);msg+=' '+gainLoot('lootSmall');}
+ const pay=fightPay(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
+ let msg=gainLoot('loot',0,pay);
+ if(!wasRoadAmbush&&isExterior())for(let k=0;k<TUNE.exterior.threat.bonusLoot[(room.threat||2)-1];k++){
+  await gsleep(420);msg+=' '+gainLoot('lootSmall',0,pay);}
+ if(Math.abs(pay-1)>.05)msg+=` (${pay<1?'an easy':'a hard'} fight for this party: gold ×${pay.toFixed(2)})`;
  const heirloomP=TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1);
  if(Math.random()<heirloomP){await gsleep(420);msg+=' '+gainLoot('heirloom');}
  if(Math.random()<TUNE.expedition.victoryTrinketChance){await gsleep(420);msg+=' '+gainLoot('trinket');}

@@ -112,7 +112,13 @@ const TUNE={
   // x (4 / heroes left)^wornSize; a road foes board weighs road[threat - 1] x (mean group size / 4). Fitted the same way
   // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
   fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5],
-   road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1}},
+   road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1,
+   // PAY (fitPay): gold x (the FRESH party's Fit ratio / payAt)^payExp, kept within payMin..payMax: a fight or a stretch of
+   // road that is easy for this party (gear and level; wounds do not count) pays less, a hard one more. It scales won fights
+   // (fightPay), finds and curios (areaPay) and every step of the road bonus (paidSteps); road boards and embark show it.
+   // Set 2026-12-21 with `npm run sim -- runs`: full pay from mid-Comfortable, so a village-edge run stops out-earning a
+   // start at the party's own depth (L6 g6: edge 2,960 vs camp 5 3,120 vs camp 15 2,350; before: 7,470 vs 2,000).
+   payAt:.6, payExp:3, payMin:.1, payMax:1.3}},
  // the Ještěd Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)
