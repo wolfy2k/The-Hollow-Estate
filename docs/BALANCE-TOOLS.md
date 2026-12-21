@@ -81,6 +81,9 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   upgrade levels, best camp, quests posted/cleared per location, village stage and what was bought; then a **milestones** row: the week
   Smith/Guild reach 3, Tavern/Abbey/Stagecoach/Sanitarium all reach their cap 3, all houses stand, the growth stages, the mine/summit
   are discovered, plus bosses cleared, best camp, party level/gear, graves and gold at the end.
+- **Player-like policy flags:** `--rot=1` rotates the party (a hero's stress counts against him when the four are picked: 10 stress =
+  one gear level, so rested bench heroes go out); `--from=adapt` starts each road run `back` camps below the best (starts at 4): a run that
+  loses a hero backs off 3 more (at most 8), a clean run of 3+ camps comes 1 closer (at least 2).
 - **Variants side by side**: `--vs="a=1,b=2;c=3"` runs one campaign per `;`-separated variant (each on top of `--set`) and prints one
   milestone row each; `--seeds=5` plays every variant on 5 seeds and prints the median (a single campaign is one story, not a rate).
   The owner's variants map to settings: location camps `exterior.estateCamp / mineCamp / summitCamp`, broker price

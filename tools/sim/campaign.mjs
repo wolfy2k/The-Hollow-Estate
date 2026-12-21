@@ -28,10 +28,13 @@ import { hashSeed, fx, table } from './util.mjs';
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
   ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, fit: 'Comfortable', from: '0' };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
+/** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
+const P_ROT = { on: false };
 const UPK = { smith: 'S', guild: 'G', tavern: 'T', abbey: 'A', coach: 'C', sanitarium: 'N' };
 
 function mainParty(ctx) {
-  const pow = h => h.level * 10 + h.weapon + h.armor + h.skill - (h.affliction ? 5 : 0);
+  // strength first, but a stressed hero rests while a fresher one can go (rotation): 10 stress costs as much as one gear level
+  const pow = h => h.level * 10 + h.weapon + h.armor + h.skill - (h.affliction ? 5 : 0) - (P_ROT.on ? h.stress / 10 : 0);
   const ready = ctx.G.roster.filter(ctx.heroReady).sort((a, b) => pow(b) - pow(a)).slice(0, 4);
   return ready.length === 4 ? ctx.bestPartyOrder(ready.map(h => h.id)).filter(Boolean) : ready.map(h => h.id);
 }
@@ -106,11 +109,15 @@ async function week(w, P, road, bot) {
     const store = { ...G.store }; ctx.UI.party = [...ids]; ctx.UI.mission = m.id; ctx.UI.prov = ctx.fitProv(store);
     const r = await playMission(w, bot, road.flee); what = `${m.id} ${r.result}`;
   } else {
-    const best = ctx.pathBest(), from = P.from === 'fit' ? roadFitCamp(ctx, ids, P.fit) : P.from === 'best' ? best
-      : P.from.startsWith('best-') ? Math.max(0, best - +P.from.slice(5)) : Math.min(best, +P.from);
+    const best = ctx.pathBest(), from = P.from === 'adapt' ? Math.max(0, best - w.back) : P.from === 'fit' ? roadFitCamp(ctx, ids, P.fit)
+      : P.from === 'best' ? best : P.from.startsWith('best-') ? Math.max(0, best - +P.from.slice(5)) : Math.min(best, +P.from);
     ctx.UI.mission = 'exterior';
     const r = await playRoad(w, ids, from, ctx.fullPack(), road, bot);
     what = `road ${from}>${from + r.camps} ${r.why}`;
+    // adapt: start 1 camp below the best; a run that lost a hero (or the party) backs off 2 camps (at most 6), a clean run of 2+ camps
+    // comes 1 camp closer again
+    if (P.from === 'adapt') { const lost = G.graveyard.length > deaths0 || r.why === 'wipe';
+      w.back = lost ? Math.min(8, w.back + 3) : r.camps >= 3 ? Math.max(2, w.back - 1) : w.back; }
   }
   ctx.EXP = null;
   return { what, log, s0, s1, deaths: G.graveyard.length - deaths0 };
@@ -158,6 +165,7 @@ function milestones(ctx, hist) {
 /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
 async function oneCampaign(args, P, road, set, seed) {
   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
+  w.back = 4; P_ROT.on = !!P.rot;
   w.run('G=freshGame(); UI.screen="hub";');
   const hist = [], rows = [];
   for (let wk = 1; wk <= args.weeks; wk++) {
@@ -196,7 +204,7 @@ export async function runCampaign(args) {
     mrows.push([v.name + (v.text ? ' ' + v.text : ''), ...MKEYS.map(k => median(ms.map(m => m[k]), k))]);
   }
   const pol = `build ${P.build.join('>')} · ups ${P.ups.join('>')} · roster ${P.roster} · reserve ${P.reserve} · broker ${P.broker}`
-    + ` · fit ${P.fit} · road from ${P.from}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
+    + ` · fit ${P.fit} · road from ${P.from}${P.rot ? ' · rotation' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
     + ` home hp<${road.hp}% st>=${road.stress}`;
   const seeds = args.seeds > 1 ? '..' + (args.seed + args.seeds - 1) : '';
   out.head = `campaign · ${args.weeks} weeks · bot ${args.bot} · seed ${args.seed}${seeds}`
