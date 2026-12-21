@@ -65,7 +65,8 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
  drawBG(ctx,reducedMotion()?0:t,dt);
  if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
- if(isExterior()||summitOn())drawExteriorForeground(ctx,reducedMotion()?0:t,dt); else if(intOn())drawInteriorFront(ctx);
+ if(isExterior())drawExteriorForeground(ctx,reducedMotion()?0:t,dt); else if(summitOn())drawSummitFront(ctx,t);
+ else if(intOn())drawInteriorFront(ctx);
  sceneLantern(ctx,t,s); // before the effects: damage numbers and sparks are never dimmed by the dark
  drawEffects(ctx,t,dt);
  sceneOverlays(ctx,t,dt,realDt,s);

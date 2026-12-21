@@ -1,4 +1,4 @@
-# js/scene-interior-summit-land.js · 54 lines
-The Ještěd Summit seen like the road, not like a room: its clearings are drawn by the road's side-scrolling landscape
-Consts: SUMMIT_TRAILS:50
-Functions: summitOn:9 summitLive:11 summitBand:21 drawSummitLand:26 summitProps:34 summitSignInfo:40 summitTrail:53
+# js/scene-interior-summit-land.js · 46 lines
+The Ještěd Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+Consts: SUMMIT_TRAILS:42
+Functions: summitOn:9 summitLive:11 summitBand:21 summitProps:26 summitSignInfo:32 summitTrail:45

@@ -1,7 +1,7 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-summit-land.js
-   The Ještěd Summit seen like the road, not like a room: its clearings are drawn by the road's side-scrolling landscape
-   (sky, the peak, ridges, forest, the snowy track: js/scene-exterior*.js) and its ways out are boards on a crossroads
-   signpost. Only the picture changes: the summit's map, quests and walks stay the estate's (EXP.mode 'interior').
+   The Ještěd Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+   (js/scene-interior-summit-scape.js, -ground.js) and its ways out are plates on a trail sign (the road's signpost,
+   restyled). Only the picture changes: the summit's map, quests and walks stay the estate's (EXP.mode 'interior').
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -22,14 +22,6 @@ function summitBand(){ const m=mission(),T=TUNE.summit;
  if(m.objective==='race'){ const n=EXP.storm||0; return n>=T.stormHard?2:n>=T.stormHard/2?1:0; }
  const r=EXP.map.rooms[EXP.room],d=(EXP.map.depth||[])[EXP.room]||0,top=Math.max(1,...(EXP.map.depth||[1]));
  return r&&(r.type==='boss'||r.peak)?2:Math.min(2,Math.floor(d/top*2.4)); }
-/** The landscape behind a clearing (replaces the room's walls and floor). */
-function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),band=summitBand();
- const moon=extDrawSky(ctx,t,camX,band,horY); extDrawMountains(ctx,t,camX,band,horY); extDrawRidgesAndShafts(ctx,camX,band,horY);
- extDrawMidForest(ctx,camX,band); extDrawRoadside(ctx,s,camX); extDrawRoad(ctx,s,camX);
- extDrawFrozenStream(ctx,t,s,camX,moon,extSceneLights(s),band);
- const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the land steps back, still sharp
- if(b>0){ ctx.fillStyle=`rgba(6,12,22,${.28*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
- bgEdgeVignette(ctx); bgSnow(s,dt); summitLive(ctx,t,{top:L.stageTop},s,dt); }
 /** The clearing's object and its signpost. On a walk both slide with the ground: the old ones out behind, the new ones in. */
 function summitProps(ctx,t,s){ const tr=s.transit;
  if(tr){ s.objectRect=null; s.objFoot=null; s.doors=[]; const d=tr.travelled||0,D=tr.dist||1,dir=tr.dir||1;
