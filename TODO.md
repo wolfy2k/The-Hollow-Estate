@@ -87,62 +87,60 @@ První návrh (čísla a účinky určí až ladění):
 
 ---
 
-# TODO — Konec hry: čtyři dějství a finální boss na Vrcholu
+# TODO — Konec hry: tři pečetě a finální boss na konci Cesty
 
-**Rozhodnuto (owner, 2026-12-20):** hra má konec, **finálního bosse na konci Cesty**. Má být zábavná, náročná a odměňující a hrát se rozumně dlouho.
-Smí přibýt nové úrovně (lokace jako Panství a Důl), noví nepřátelé, nové třídy hrdinů a vyšší stropy hrdinů i budov.
-**Nové mechaniky ne** (poslední jsou Pracoviště u cesty). Cesta zůstává otevřená, nic hráči nebrání jít dál (kouzlo průzkumu).
-Na staré savy se nehledí: hra ještě nevyšla, žádný převod savů.
+**Rozhodnuto (owner, 2026-12-20/21):** hra má konec na **konci Cesty**. Hráč musí porazit **všechny tři bosse lokací** (Steward, Perkmistr, Krakonoš);
+každý dá pečeť. Teprve se všemi třemi lze porazit **finálního bosse** v nové závěrečné úrovni na konci Cesty, ne dřív.
+Smí přibýt nové úrovně, nepřátelé, třídy hrdinů a vyšší stropy hrdinů i budov. **Nové mechaniky ne** (poslední byly Pracoviště a typy questů Vrcholu).
+Cesta zůstává otevřená (kouzlo průzkumu). Na staré savy se nehledí (hra nevyšla, žádný převod savů).
+
+## Stav (2026-12-21)
+| | Místo | Boss | Stav |
+|---|---|---|---|
+| 1 | Hollow Estate (camp 5) | Steward → pečeť 1 | hotovo |
+| 2 | Drowned Mine (camp 10) | Perkmistr → pečeť 2 | hotovo |
+| 3 | Ještěd Summit (camp 15) | Krakonoš → pečeť 3 | hotovo |
+| **Finále** | **konec Cesty (~camp 20–22)**, nová úroveň (jméno a téma zatím ne) | **finální boss, potřebuje 3 pečetě** | **udělat** |
 
 ## Co je dnes špatně
-1. **Konec přijde moc brzy:** Steward jde už od campu 5 (~týden 12–15) a ukončí kampaň (`G.campaignWon`, modal v `js/village.js`); Důl, jeho boss, většina vězňů a upgrady budov přicházejí až po něm.
-2. **Lokace škálují s Cestou:** `missionScale` = `max(odemykací camp, G.path.best) + offset` (`TUNE.locations.share` 1). Každý nový nejlepší camp natrvalo ztíží všechny mise Panství i Dolu, zatímco síla hrdinů má strop. Postup se trestá a nedodělané questy se časem jen zhoršují.
-3. **Cesta nemá od campu 6 nové nepřátele:** seznamy `TUNE.exterior.comp` mají už na campu 6 skoro všechny nepřátele ve hře, i ty z Dolu (horník, vodník). Pozdní Cesta nemá co představit a nepřátelé Dolu nepůsobí jako „jeho“.
-4. **Důl zdržuje Panství:** questy vypisuje jedny společné hodiny (1 za 2 výpravy, nejdřív naposled objevená lokace). Objev Dolu na campu 10 uprostřed 1. dějství odsune zbytek questů Panství i Stewarda.
-5. **Stropy dojdou brzy:** Level 4 po ~10 výhrách, výbava a dovednosti Lv 5, upgrady budov hotové ~týden 29.
+1. **Konec přijde moc brzy:** Steward (od campu 5, ~týden 12–15) ukončí kampaň (`expedition-finish.js`: `m.id==='boss'` → `G.campaignWon`). Dvě lokace přicházejí až po „konci“.
+2. **Lokace škálují s Cestou** (`TUNE.locations.share` 1): při nejlepším campu 15 je nejdelší mise Panství (camp 20) stejně těžká jako nejdelší mise Vrcholu. Postup se trestá, nedodělané questy se zhoršují.
+3. **Hodiny questů zdržují starší místa:** 1 quest za 2 výpravy, nejdřív naposled objevené místo. S místy po 5 campech objev Dolu zdrží Panství a objev Vrcholu zdrží Důl.
+4. **Nepřátelé na Cestě se od campu 6 nemění** (`TUNE.exterior.comp`) a Vrchol má jen 2 vlastní (Alfa, Krakonoš); zbytek jsou nepřátelé Cesty.
+5. **Ukazatel Fit podceňuje pozdní obtížnost** (viz analýza): počítá jen HP nepřátel, ne jejich poškození.
+6. **Stropy:** Level 4, výbava a dovednosti 5, upgrady budov 3. Na finále za campem 15 je potřeba trochu víc.
 
-## Plán: čtyři dějství
-| Dějství | Cesta | Místo a boss | Nepřátelé na Cestě | Stropy | Týdny |
-|---|---|---|---|---|---|
-| **I** | 0–11 | Panství (5), Steward | okolí vesnice, pak nepřátelé Panství | Level 4, výbava 3 | 1–14 |
-| **II** | 12–19 | **Důl přesunout na 12**, Perkmistr | nepřátelé Dolu (horníci, permoníci, vodník) | Level 5, výbava 5 | 14–27 |
-| **III** | 20–27 | **nová lokace (20)**, nový boss | její noví nepřátelé | Level 6, výbava 7 | 27–40 |
-| **Finále** | 28 | **Vrchol (28)**, finální boss | noví nepřátelé Vrcholu | max | 40–46 |
+## Analýza balancu (2026-12-21)
+Model: průměrný hrdina proti průměrné skupině 4 nepřátel, vzorce z `heroStats` (`js/state.js`) a z `combat-flow.js` (prot, zásah), křivka `TUNE.exterior.scale`.
+Bez léčení, omráčení, kritů a ubývání nepřátel během boje, takže **absolutní čísla jsou nadsazená (~2×), platí poměry**. Skript: `danger.mjs` (scratch, zatím ne v repu).
+Buňka = kola do výhry / % HP party ztracené za boj.
 
-- **Regionální nepřátelé na Cestě:** každý úsek bere nepřátele místa, ke kterému vede, místo jednoho seznamu se vším od campu 6. Stejné pravidlo jako dnešní řádky `TUNE.exterior.comp` (camp 0/1/3/6), jen víc řádků. Každé dějství pak působí jako nová část světa.
-- **Pečetě:** tři bossové (Steward, Perkmistr, boss 3. lokace) dají každý unikátní trinket; poslední mise Vrcholu se otevře až se všemi třemi. Stejný druh zámku jako dnes u Stewarda (žádná nová mechanika). Na Vrchol lze dojít kdykoli dřív a vidět, co je potřeba.
-- **Výhra:** porážka Stewarda = krátká scéna konce 1. dějství, ne konec kampaně. Finální boss = závěrečná obrazovka, rekapitulace kampaně, volba **Nová kampaň** / **jít dál** (Cesta za Vrcholem jako nekonečný režim na skóre).
+| Parta | camp 5 | camp 10 | camp 15 | camp 20 | camp 22 | camp 28 |
+|---|---|---|---|---|---|---|
+| začátek (L1, výbava 0, dovednost 0) | 7,0 / 95 % | 10,6 / 195 % | 13,7 / 312 % | 16,5 / 441 % | | |
+| střed (L3, výbava 3, dovednost 2) | 3,2 / 21 % | 4,8 / 44 % | 6,2 / 70 % | 7,5 / 99 % | 8,0 / 112 % | |
+| pozdě (L4, výbava 4, dovednost 4) | 2,3 / 12 % | 3,5 / 25 % | 4,5 / 40 % | 5,4 / 57 % | 5,8 / 64 % | |
+| dnešní maximum (L4, 5, 5) | 2,0 / 9 % | 3,0 / 19 % | 3,9 / 30 % | 4,7 / 42 % | 5,0 / 47 % | 6,0 / 66 % |
+| mírně zvednuté (L5, 6, 6) | 1,7 / 6 % | 2,5 / 12 % | 3,2 / 19 % | 3,9 / 27 % | 4,1 / 31 % | 4,9 / 43 % |
+| hodně zvednuté (L6, 7, 7) | 1,4 / 4 % | 2,1 / 8 % | 2,7 / 13 % | 3,2 / 18 % | 3,5 / 21 % | 4,1 / 29 % |
 
-## Obtížnost: křivka Cesty zůstane, zvednou se stropy
-- **Lokace přestanou škálovat s Cestou:** `TUNE.locations.share` 1 → 0, každé místo má obtížnost svého campu (+ offset mise).
-- **Stropy:** Level hrdiny 4 → 6 (další `xpLevels`), výbava a dovednosti 5 → 7, upgrady budov 3 → 5 (dražší v ◆/♟, které platí pozdější místa).
-- S tím dnešní křivka `TUNE.exterior.scale` (knee 12, kneeRate .8) sedí (odhad podle vzorce Fit, `TUNE.locations.fit`):
+Závěry:
+- **Nebezpečí roste násobně:** HP nepřátel × jejich poškození. Pro stejnou partu je camp 20 ~4,5× nebezpečnější než camp 5. **Fit** (`partyFit`) bere jen HP, proto pozdní mise podceňuje (~1,5–2×). Opravit Fit tak, aby počítal i `dmg` (jen jiný výpočet existujícího ukazatele).
+- **Hlavní páka síly je výbava:** zbroj dává +5 % prot, +3 HP a +2 úhyb na úroveň, zbraň +1,5 průměrného poškození. Od začátku po dnešní maximum klesne nebezpečí ~10×. Stres roste s počtem kol (pozdní boje jsou ~2× delší).
+- **Zlato je skutečné tempo hry:** výbava jedné party (zbraň + zbroj + dovednost, 4 hrdinové) stojí do úrovně 3 ~16 200 g, do 5 ~40 500 g, do 6 ~56 700 g, do 7 ~75 600 g. Při ~1 000–1 500 g čistého za týden (+ až 390 g z pracovišť) je jedna plně vybavená parta otázkou ~30–45 týdnů. Smrt vybaveného hrdiny stojí ~10 000 g investice (napětí jako v Darkest Dungeon).
+- **Stropy pro finále na campu ~22: stačí mírné zvednutí** (Level 5, výbava a dovednosti 6). Taková parta má na campu 22 stejné nebezpečí jako dnešní maximum na campu ~15. Level 6 / výbava 7 by finále udělaly snadným (jako dnes camp ~10), na campu 22 příliš.
+- **S `share` 0 sedí lokace na tempo party:** Panství (nejdelší mise camp 10) je při příchodu se střední partou ~44 %, Důl (camp 15) s pozdní ~40 %, Vrchol (camp 20) s dnešním maximem ~42 %, finále (camp ~22–26) se zvednutými stropy ~31–37 %. Každé místo je „těžké při příchodu, férové po dohnání“.
 
-| Místo | Nejtěžší běžná mise | Parta čekaná při příchodu | Dovybavená parta |
-|---|---|---|---|
-| Panství (5) | ×3,0 HP | Fair | Comfortable |
-| Důl (12) | ×4,2 HP | Hard | Fair |
-| Nová lokace (20) | ×5,5 HP | Hard | Fair |
-| Cesta u Vrcholu (28) | ×6,0 HP | Hard | Fair na maximu |
-
-  Každé místo je „těžké při příchodu, férové po dohnání“. Koeficienty Fit jsou první odhad: ověřit `npm run balance` a fixturami `?fixture=exterior&start=N` na campech 5, 12, 20 a 28.
-
-## Obsah k vytvoření (bez nových mechanik)
-- **Nová lokace (camp 20):** 6 misí jako Panství a Důl, postup `docs/DESIGN-LOCATIONS.md`. Téma vybrat: vyhořelý poutní kostel / zamrzlé rašeliniště / zřícený hrad na skále.
-- **Vrchol (camp 28), závěrečná úroveň:** ~4 mise, poslední je finální boss. Sídlo pána, kterému Steward sloužil (pán Hollow Estate), na vrcholu Ještědu.
-- **~12–16 nových nepřátel:** ~6–8 na každou novou úroveň + 2 bossové.
-- **2 nové třídy hrdinů:** jeden vězeň v každé nové úrovni (celkem 14).
-- **~8 nových trinketů**, včetně unikátních trinketů bossů.
-- **Vyšší stropy:** viz výše, ceny upgradů rozložit tak, aby poslední došly kolem 3. lokace (~týden 40), ne ~týden 29.
-
-## Délka hry (odhad)
-~45 týdnů, tj. **~11–19 hodin** při 15–25 min na týden (výprava + vesnice). Dnes: 3–6 h do „výhry“ u Stewarda, 8–12 h, než dojde všechno nové.
-Minuty na týden nejsou změřené. Každé dějství trvá ~13 týdnů, hlavně kvůli hodinám questů (6 misí na místo, 2 hned, pak 1 za 2 výpravy) a dohánění na „Fair“.
-
-## Postup
-1. [ ] **Čísla a drobný kód:** `share` 0, Důl na camp 12, regionální `TUNE.exterior.comp`, vyšší stropy (`xpLevels`, výbava, upgrady), výhra přesunutá na finálního bosse (Steward = konec 1. dějství, pečeť). Už to samo udělá z dnešního obsahu dvě dobrá dějství.
-2. [ ] **Nová lokace (camp 20)** s nepřáteli, novým hrdinou a trinkety.
-3. [ ] **Vrchol (camp 28)**, finální boss, závěrečná obrazovka.
-4. [ ] **Balanc celé kampaně** (`npm run balance`, fixtury na campech 5, 12, 20, 28) a změřit skutečnou délku výpravy a kampaně.
-5. [ ] Uklidit kód pro staré savy (`campInterval`, výchozí hodnoty pro staré savy v `js/locations.js`, typ místnosti `milestone` ap.) a do `CLAUDE.md` dopsat: žádná kompatibilita savů.
-6. [ ] Aktualizovat `docs/DESIGN-ROAD.md`, `docs/DESIGN-LOCATIONS.md` a `docs/DESIGN-ECONOMY.md` (dnes: Důl na 10, škálování lokací s nejlepším campem, Steward končí kampaň).
+## Plán
+1. [ ] **Výhra:** Steward, Perkmistr a Krakonoš dají každý pečeť (jejich unikátní trinkety) a krátkou scénu konce dějství; `G.campaignWon` a závěrečnou obrazovku dá až finální boss.
+2. [ ] **`TUNE.locations.share` 1 → 0:** každé místo má obtížnost svého campu (+ offset mise).
+3. [ ] **Hodiny questů:** nejdřív nejstarší otevřené místo (dokonči, co jsi začal), ne naposled objevené. Případně místa rozestoupit (Důl 11, Vrchol 17).
+4. [ ] **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
+5. [ ] **Fit počítá i poškození nepřátel** (`partyFit`, `TUNE.locations.fit`).
+6. [ ] **Stropy:** Level 5 (`xpLevels`), výbava a dovednosti 6, upgrady budov 4; ceny v ◆/♟ tak, aby poslední došly kolem Vrcholu.
+7. [ ] **Finální úroveň (~camp 20–22):** jméno a téma (Cesta za vrcholem Ještědu), mise (méně než 6, poslední je finální boss), ~6–8 vlastních nepřátel, 1 nová třída hrdiny (vězeň), trinkety. Postup: `docs/DESIGN-LOCATIONS.md`.
+8. [ ] **Vlastní nepřátelé Vrcholu:** 2–4 noví, ať poslední lokace nepůsobí jako Cesta.
+9. [ ] **Simulace bojů** (`tools/sim.mjs`: skutečný kód boje v Node vm, jednoduchá taktika): míra výher, ztracené HP a stres za boj podle campu a síly party. Dnešní `npm run balance` boje nesimuluje; bez simulace jsou čísla výše jen model.
+10. [ ] **Po výhře:** závěrečná obrazovka a rekapitulace, Nová kampaň / jít dál (Cesta za finále jako nekonečný režim na skóre).
+11. [ ] Změřit skutečnou délku výpravy a kampaně (odhad ~45–50 týdnů, ~12–20 h při 15–25 min na týden).
+12. [ ] Uklidit kód pro staré savy a do `CLAUDE.md` dopsat: žádná kompatibilita savů. Aktualizovat `docs/DESIGN-ROAD.md`, `docs/DESIGN-LOCATIONS.md`, `docs/DESIGN-ECONOMY.md`.
