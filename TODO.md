@@ -138,7 +138,9 @@ Závěry:
    a nový text `villageVictoryCheck` (dnes mluví o Stewardovi).
 2. [x] **`TUNE.locations.share` 1 → 0** (hotovo 2026-12-21): každé místo má obtížnost svého campu (+ offset mise).
 3. [x] **Hodiny questů:** už teď nejdřív nejstarší místo (`nextTimedQuest`); nic neměnit.
-4. [ ] **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
+4. [ ] **(později, obsah, ne balanc)** **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
+   Rozhodnuto 2026-12-21: odloženo ke Vrcholu a finální úrovni. Simulace: druh nepřátel obtížnost skoro nemění. Až se udělá,
+   znovu pustit `npm run sim -- fights --camps=...` a přefitovat `TUNE.locations.fit.road`.
 5. [x] **Fit počítá i poškození nepřátel** (hotovo 2026-12-21, `fitAgainst`, `TUNE.locations.fit`): nebezpečí = HP × poškození, boss a únosci
    navíc váhou podle vlastních nepřátel (`setPieceWeight`); koeficienty nafitované na `npm run sim -- fights`.
    Rozcestníky na Cestě ukazují Fit party tak, jak je teď (`roadBoardFit` → `fitNow`: přičte ztracené HP, stres a padlé hrdiny).
