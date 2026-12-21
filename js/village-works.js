@@ -88,11 +88,13 @@ function worksLedger(id,s){ const l=s.last,t=s.total;
  return pgChips([last&&`Last week: ${last}`,`In total: ${sum}`,`Weeks worked: ${s.worked}`]); }
 /** One line of choice buttons: a label, then a button per choice (the current one pressed). */
 function worksChoice(label,btns){
- return `<div class="ws-row"><span class="ws-lab">${label}</span><div class="ws-btns">${btns.map(b=>uiBtn(b)).join('')}</div></div>`; }
+ return `<div class="ws-row"><span class="ws-lab">${label}</span>
+  <div class="btn-group ws-btns">${btns.map(b=>uiBtn(b)).join('')}</div></div>`; }
 /** The three rows a worksite is set with: Work (what), For (how long), Stop if (stress line). */
 function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],ref=w||{level:1};
  const work=Object.keys(T.sites[id].plans).map(k=>{ const p=T.sites[id].plans[k];
-  return {label:`${W.plans[k]} · ${worksYieldText(ref,p)} · +${weekStress(ref,p)}`,act:'workSetPlan',a1:id,a2:k,pressed:s.plan===k}; });
+  const sub=`${worksYieldText(ref,p)} · +${weekStress(ref,p)} stress`;
+  return {label:`${W.plans[k]}<span class="ws-sub">${sub}</span>`,act:'workSetPlan',a1:id,a2:k,pressed:s.plan===k}; });
  const long=T.weeks.map(n=>({label:n?`${n} week${n>1?'s':''}`:'Until stopped',act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
  const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]} ${T.stops[k]}`,act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
  return worksChoice('Work',work)+worksChoice('For',long)+worksChoice('Stop if',stop); }

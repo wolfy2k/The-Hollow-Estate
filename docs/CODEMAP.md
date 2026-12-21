@@ -35,7 +35,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village.js (194) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (323) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-build.js (114) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
-- js/village-works.js (147) Worksites on the map village (docs/PLAN-WORKSITES.md): the two plots beside the road (where they are, the stake that marks one,
+- js/village-works.js (149) Worksites on the map village (docs/PLAN-WORKSITES.md): the two plots beside the road (where they are, the stake that marks one,
 - js/embark.js (350) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (202) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
@@ -111,6 +111,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## css/
 - css/base.css (435) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:184 · Modals & Map Nodes:185 · Embark, Destinations & Party Slots:257 · Short Landscape & Portrait Overrides:325 · Checklist, Toast, Spend Feedback & Mobile Topbar:342
 - css/expedition.css (716) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:120 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):188 · Skill Cards, Minimap, Lantern & Spoils Panels:227 · Expedition Summary Overlay:298 · Short Landscape Variant:326 · Portrait Variant:385 · Fullscreen, Turn Status & Very Short Landscape:493 · Guide Card, Upward Narrator & Combat Supplies:568 · Portrait Combat & 2x2 Skill Grid:602 · Fight Belt (combatBelt):684
-- css/village.css (658) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:86 · Corner HUD:113 · Pages in modals:133 · Supplies page: storehouse list, curios beside the heirloom broker:277 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:308 · Life:364 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:651
+- css/village.css (663) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:86 · Corner HUD:113 · Pages in modals:133 · Supplies page: storehouse list, curios beside the heirloom broker:277 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:308 · Life:364 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:651
 
-Total JS: 15868 lines in 92 files.
+Total JS: 15870 lines in 92 files.

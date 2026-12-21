@@ -1,3 +1,3 @@
-# js/village-works.js · 147 lines
+# js/village-works.js · 149 lines
 Worksites on the map village (docs/PLAN-WORKSITES.md): the two plots beside the road (where they are, the stake that marks one,
-Functions: vPlotBase:10 vPlotSpots:15 vPalisadePosts:18 worksIsSite:24 worksLit:26 worksStatus:30 worksTrayHTML:34 worksMapHTML:40 worksStakeHTML:44 worksLitHTML:48 worksSiteHTML:53 worksPick:59 worksPlot:63 villageWorksite:70 worksDemolishAsk:73 worksGround:77 worksYieldText:81 worksLedger:84 worksChoice:90 worksPlanRows:93 worksWorkerHTML:100 worksPickHTML:107 pageWorksite:114 heroWorkHTML:117 worksNeeds:123 worksWorkersHTML:135 worksModal:142
+Functions: vPlotBase:10 vPlotSpots:15 vPalisadePosts:18 worksIsSite:24 worksLit:26 worksStatus:30 worksTrayHTML:34 worksMapHTML:40 worksStakeHTML:44 worksLitHTML:48 worksSiteHTML:53 worksPick:59 worksPlot:63 villageWorksite:70 worksDemolishAsk:73 worksGround:77 worksYieldText:81 worksLedger:84 worksChoice:90 worksPlanRows:94 worksWorkerHTML:102 worksPickHTML:109 pageWorksite:116 heroWorkHTML:119 worksNeeds:125 worksWorkersHTML:137 worksModal:144

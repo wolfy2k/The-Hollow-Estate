@@ -649,9 +649,14 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .sr-word{font-size:var(--fs-meta);color:#9fd6a0}
 body.reduce-motion .hp-skill{transition:none}
 /* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows ===== */
-.ws-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.ws-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}
 .ws-lab{flex:0 0 62px;font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:calc(13px*var(--ts,1))}
-.ws-btns{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
-.ws-btns .btn{min-height:34px;padding:5px 12px}
+/* the choices are one segmented .btn-group (base.css); the pressed one is the filled plate */
+.ws-btns{flex:1 1 260px;min-width:0;max-width:520px}
+.ws-btns .btn{min-height:38px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+.ws-btns .btn:hover:not(:disabled){position:relative;z-index:1}
+.ws-btns .btn[aria-pressed="true"]{position:relative;z-index:2}
+.ws-sub{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none;font-weight:400;opacity:.8}
+.ws-row+:not(.ws-row){margin-top:12px}
 .ws-est{margin:10px 0 2px}
 .hp-work{border-color:rgba(232,180,90,.55)}
