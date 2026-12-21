@@ -105,11 +105,11 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
    - Obě ceny rostou s nejlepším kempem (`G.path.best`, +5 % základu za kemp) a klesají s upgradem budovy; nikdy nejdou pod `min`.
    - **Tavern — malá úleva za málo peněz, bez pauzy:**
      - Účinek: **`−25` stresu okamžitě**, **NEVYŘADÍ hrdinu** (`h.resting` zůstává `false`).
-     - Cena: `base 60`, `perLevel 20` (× úroveň hrdiny 0–3), `discount 10`, `min 30` → Lv 1 **`60g` (`2.4g/bod`)**, Lv 4 `120g`. Cena nezávisí na kempu: po wipe jsou noví rekruti zase levní.
+     - Cena: `base 60`, `perLevel 12` (× úroveň hrdiny 0–5; do 2026-12-21 `20` × 0–3), `discount 10`, `min 30` → Lv 1 **`60g` (`2.4g/bod`)**, Lv 4 `96g`, Lv 6 `120g`. Cena nezávisí na kempu: po wipe jsou noví rekruti zase levní.
      - Omezení: `2 + G.upgrades.tavern` slotů za týden **a max 1 návštěva za týden na hrdinu** (`h.tavernUsed`, reset po návratu z výpravy). Hrdina musí mít stres ≥ 15 (stávající pravidlo).
    - **Abbey — hluboká úleva, hrdina vynechá výpravu:**
      - Účinek: **`−100` stresu** (hrdinu ze zlomu vrátí na 0), **vyřadí hrdinu na příští výpravu** (`h.resting = true`).
-     - Cena: `base 220`, `perLevel 80` (× úroveň hrdiny 0–3), `discount 30`, `min 110` → Lv 1 **`220g` (`2.2g/bod`)**, Lv 4 `460g`. Cena nezávisí na kempu. Celkově výrazně dražší než Taverna, za bod o něco levnější, protože hrdina vynechá výpravu.
+     - Cena: `base 220`, `perLevel 48` (× úroveň hrdiny 0–5; do 2026-12-21 `80` × 0–3), `discount 30`, `min 110` → Lv 1 **`220g` (`2.2g/bod`)**, Lv 4 `364g`, Lv 6 `460g`. Cena nezávisí na kempu. Celkově výrazně dražší než Taverna, za bod o něco levnější, protože hrdina vynechá výpravu.
      - Omezení: `2 + G.upgrades.abbey` slotů za týden, stres ≥ 15.
    - **Kombinace:** Jeden hrdina smí v jednom týdnu nejdřív do Taverny a pak do Opatství (`280g` za `−125`). Opačně to nejde, protože odpočívající hrdina už další služby nevidí.
 
@@ -249,9 +249,9 @@ Sim (`runs`, 60 běhů, bot bere boje vs. bot se jim vyhýbá): zlato ×0,6–1,
    - `Hero`: přidat `tavernUsed?: boolean`.
    - `upgrades` a `reliefUsed` jsou `Record<string, number>` a `VBUILD` nemá typ — klíč `sanitarium` ani pole `cost` nevyžadují změnu typů.
 2. **`js/data-tuning.js`:**
-   - `TUNE.relief.tavern`: `{base: 60, perLevel: 20, discount: 10, min: 30, heal: 25}`.
-   - `TUNE.relief.abbey`: `{base: 220, perLevel: 80, discount: 30, min: 110, heal: 100}`.
-   - `TUNE.relief.sanitarium`: `{affBase: 220, affPerLevel: 60, affDiscount: 25, affMin: 80, affStressCap: 60, quirkBase: 140, quirkPerLevel: 50, quirkDiscount: 20, quirkMin: 50}`.
+   - `TUNE.relief.tavern`: `{base: 60, perLevel: 12, discount: 10, min: 30, heal: 25}`.
+   - `TUNE.relief.abbey`: `{base: 220, perLevel: 48, discount: 30, min: 110, heal: 100}`.
+   - `TUNE.relief.sanitarium`: `{affBase: 220, affPerLevel: 36, affDiscount: 25, affMin: 80, affStressCap: 60, quirkBase: 140, quirkPerLevel: 30, quirkDiscount: 20, quirkMin: 50}`.
    - `TUNE.supplyScale`: `{perCamp: 0.10, tierMult: [1, 1.25, 1.5]}` (nahrazeno skladištěm, viz 5.1–5.2).
    - `TUNE.shop`: `{trinketPrice: 450, trinketSlots: 2, heirloomPrice: 170}`.
    - `TUNE.expedition.victoryTrinketChance`: `0.12 → 0.06`; `treasureTrinketChance`: `0.3 → 0.15`.

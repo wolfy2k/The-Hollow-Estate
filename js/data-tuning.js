@@ -33,13 +33,14 @@ const TUNE={
  },
  // village growth (visual only): a stage needs this many charters (G.village.owned) and upgrade levels (each house counts <= 3)
  growth:{ stages:[{charters:0,levels:0},{charters:6,levels:4},{charters:9,levels:12}] },   // Hamlet, Village, Town
- // village relief between expeditions: cost = base + perLevel × hero level (0–3) − discount × upgrade level
+ // village relief between expeditions: cost = base + perLevel × hero level (0–5) − discount × upgrade level; a Level 6 hero
+ // pays what Level 4 paid when the cap was Level 4 (perLevel lowered 2026-12-21 with the Level 6 cap)
  relief:{
-  tavern:{base:60,perLevel:20,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week
-  abbey:{base:220,perLevel:80,discount:30,min:110,heal:100}, // deep relief, hero sits out the next expedition
+  tavern:{base:60,perLevel:12,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week
+  abbey:{base:220,perLevel:48,discount:30,min:110,heal:100}, // deep relief, hero sits out the next expedition
   // Sanitarium: price = base + perLevel × hero level − discount × upgrade level (never below min); 1 + upgrade beds a week
-  sanitarium:{affBase:220,affPerLevel:60,affDiscount:25,affMin:80,affStressCap:60,
-   quirkBase:140,quirkPerLevel:50,quirkDiscount:20,quirkMin:50}
+  sanitarium:{affBase:220,affPerLevel:36,affDiscount:25,affMin:80,affStressCap:60,
+   quirkBase:140,quirkPerLevel:30,quirkDiscount:20,quirkMin:50}
  },
  // supply prices at the Supplies house: ×(1 + perCamp × furthest camp reached), never above cap
  supplyScale:{perCamp:.05,cap:1.5},
