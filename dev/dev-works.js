@@ -1,0 +1,268 @@
+/* The Hollow Estate: worksite regression checks (run inside smoke(); suite tag "economy" / "works").
+   Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
+   storehouse, "Turned back", the ledger, old saves. The map and the pages have their steps in dev-smoke.js (smokeVillage). */
+'use strict';
+(function (DEV) {
+  /** Build price of a worksite (TUNE.works), so no test hard-codes it. */
+  const C = id => TUNE.works.sites[id].cost;
+  /** A fresh empty village with `n` ready heroes (the first four are the start party), best camp `best`, `gold` gold. */
+  async function setup(best, gold, n = 6) {
+    await DEV.toHub({ empty: 1 }); G.path.best = best; G.gold = gold;
+    while (G.roster.length < n) G.roster.push(newHero('knight'));
+    G.roster.forEach(h => { h.stress = 0; h.resting = false; h.affliction = null; h.work = null; });
+    G.store = { food: 0 }; return G.roster;
+  }
+  /** Build a site and put `h` (level `lv`) to work on `plan` for `weeks` weeks with stop line `stop`. */
+  function put(id, h, lv, plan, weeks = 0, stop = 'careful') {
+    h.level = lv; if (!worksData().sites[id]) { G.gold += C(id); if (!worksBuild(id, worksFreePlots()[0])) return false; }
+    workSet(id, 'plan', plan); workSet(id, 'weeks', weeks); workSet(id, 'stop', stop); workAssign(h.id, id); return h.work === id;
+  }
+
+  /** A week passes: the calendar moves, then every site delivers (as finishExpedition does). */
+  function week() { G.week++; worksWeek(); }
+
+  async function smokeWorksRules(step) {
+    await step('works: building needs only gold and a free plot (no camp); it pays once and clears the plot', async () => {
+      await setup(2, 5000);
+      if (worksBuildWhy('lodge') || worksBuildWhy('mine')) return 'the road still gates them: ' + worksBuildWhy('lodge') + '/' + worksBuildWhy('mine');
+      G.gold = 100; if (worksBuildWhy('lodge') !== `Need ${C('lodge') - 100}g more`) return 'poor: ' + worksBuildWhy('lodge');
+      G.gold = 5000; if (worksBuild('lodge', 2)) return 'built on a plot that does not exist';
+      if (!worksBuild('lodge', 0) || Number(G.gold) !== 5000 - C('lodge')) return 'lodge price: ' + G.gold;
+      if (worksBuild('lodge', 1)) return 'built the same site twice';
+      if (!worksData().cleared.includes(0) || worksBuildWhy('lodge') !== 'Built') return 'plot not cleared';
+      const W = worksData(); W.sites.fake = /** @type {any} */ ({ plot: 1 });
+      const full = worksBuildWhy('mine'); delete W.sites.fake; if (full !== 'No free plot') return 'free plot? ' + full;
+      if (worksBuild('mine', 0)) return 'built on an occupied plot';
+      return (worksBuild('mine', 1) && Number(G.gold) === 5000 - C('lodge') - C('mine')) || 'mine price: ' + G.gold;
+    });
+    await step('works: who may work: each refusal, and a Level 1 hero may', async () => {
+      const [a, b, c, d, e] = await setup(5, 5000); worksBuild('lodge', 0); worksBuild('mine', 1);
+      b.resting = true; c.affliction = 'Fearful'; if (workWhy(a, 'lodge') || workWhy(b, 'lodge') !== 'Resting') return 'resting: ' + workWhy(b, 'lodge');
+      if (workWhy(c, 'lodge') !== 'Afflicted: treat them first') return 'afflicted: ' + workWhy(c, 'lodge');
+      d.stress = 35; if (!/^Too stressed for Careful \(stress 35\)$/.test(workWhy(d, 'lodge'))) return 'stress: ' + workWhy(d, 'lodge');
+      workAssign(a.id, 'lodge'); if (a.work !== 'lodge') return 'Level 1 could not work: ' + workWhy(a, 'lodge');
+      if (workWhy(a, 'mine') !== "Already at the Hunter's lodge") return 'already: ' + workWhy(a, 'mine');
+      G.roster.splice(G.roster.indexOf(e), 1); G.roster.splice(4, 99); // four heroes left, one at work
+      return (workWhy(d, 'mine') === 'Needs four ready heroes to march' || workWhy(b, 'mine') === 'Resting') || 'short: ' + workWhy(d, 'mine');
+    });
+    await step('works: a week delivers 3 rations at +8 (Level 2), 1 ration at +16 (Level 1); gold needs no storehouse room', async () => {
+      const [a, b] = await setup(5, 5000); put('lodge', a, 1, 'game'); const w0 = G.week;
+      week(); const s = worksData().sites.lodge;
+      if (G.store.food !== 3 || a.stress !== 8 || s.last.food !== 3 || s.total.food !== 3 || s.worked !== 1) return 'L2: ' + G.store.food + '/' + a.stress;
+      if (G.week !== w0 + 1) return 'calendar';
+      workRecall(a.id); G.store.food = 0; a.stress = 0; put('lodge', b, 0, 'game'); week();
+      if (G.store.food !== 1 || b.stress !== 16) return 'L1: ' + G.store.food + '/' + b.stress;
+      workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
+      return (G.gold === g + 270 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
+    });
+    await step('works: Until stopped, 1 week and 2 weeks end by themselves; the ledger and XP stay honest', async () => {
+      const [a] = await setup(5, 5000); const xp = a.xp; put('mine', a, 1, 'seam', 1); const g0 = G.gold; week(); const s = worksData().sites.mine;
+      if (a.work || s.last.home.why !== 'weeks' || s.last.home.id !== a.id) return 'one week: ' + JSON.stringify(s.last);
+      put('mine', a, 1, 'seam', 2); week(); if (!a.work || s.left !== 1) return 'two weeks, first: left ' + s.left;
+      week(); if (a.work || s.last.home.why !== 'weeks') return 'two weeks, second';
+      week(); if (!s.last.idle) return 'no idle note';
+      return (s.total.gold === 360 && G.gold === g0 + 360 && s.worked === 3 && a.xp === xp && a.stress === 24) || `ledger ${s.total.gold}/${s.worked}`;
+    });
+    await step('works: a stress line ends the plan BEFORE it is passed; no worker ever exceeds it, whatever the level', async () => {
+      await setup(5, 9999);
+      for (const [stop, line] of /** @type {[string, number][]} */ ([['careful', 40], ['steady', 60], ['hard', 90]])) for (const lv of [0, 1, 2, 3]) for (const plan of ['seam', 'deep']) {
+        const [h] = await setup(5, 9999); put('mine', h, lv, plan, 0, stop); if (h.work !== 'mine') continue; // too stressed to start
+        for (let i = 0; i < 40 && h.work; i++) { week(); if (h.stress > line) return `${stop}/L${lv + 1}/${plan}: stress ${h.stress}`; }
+        if (h.work || worksData().sites.mine.last.home.why !== 'stop') return `${stop}/L${lv + 1}/${plan}: did not stop`;
+      }
+      const [h] = await setup(5, 9999); put('mine', h, 1, 'seam'); for (let i = 0; i < 9; i++) week();
+      return (worksData().sites.mine.worked === 5 && h.stress === 40) || 'Careful, Level 2: ' + worksData().sites.mine.worked + ' weeks';
+    });
+    await step('works: a full storehouse delivers what fits, then ends the plan with no stress', async () => {
+      const [a, b] = await setup(5, 5000); put('lodge', a, 2, 'game'); G.store.food = storeCap('food') - 2; week();
+      const s = worksData().sites.lodge;
+      if (G.store.food !== storeCap('food') || s.last.food !== 2 || a.stress !== 6 || a.work || s.last.home.why !== 'full') return 'partial: ' + JSON.stringify(s.last);
+      put('lodge', b, 1, 'game'); week(); const st = b.stress;
+      return (b.work === null && st === 0 && s.last.home.why === 'full' && !s.last.food) || 'full: ' + JSON.stringify(s.last) + ' stress ' + st;
+    });
+    await step('works: pelts pay gold with no storehouse room needed; a changed plan takes effect next week', async () => {
+      const [a] = await setup(5, 5000); put('lodge', a, 1, 'game'); G.store.food = storeCap('food') - 1; workSet('lodge', 'plan', 'pelts');
+      const g = G.gold; week(); return (G.gold === g + 80 && a.work === 'lodge' && G.store.food === storeCap('food') - 1) || 'pelts: ' + (G.gold - g);
+    });
+  }
+
+  async function smokeWorksLinks(step) {
+    await step('works: a worker is not ready: not in the embark party, not at the Abbey, Sanitarium or dismissal; Call home frees them', async () => {
+      const [a] = await setup(5, 5000); put('mine', a, 1, 'seam'); const n = G.roster.length;
+      a.stress = 30; if (heroReady(a) || !reliefWhy('abbey', a).includes('call them home') || sanPay(a, 1) || reliefWhy('tavern', a)) return 'refusals wrong';
+      UI.heroAsk = a.id; dismissYes(a.id); if (G.roster.length !== n) return 'dismissed a worker';
+      gotoEmbark(); await DEV.sleep(40); if (UI.party.includes(a.id)) return 'worker in the embark party';
+      workRecall(a.id);
+      return (heroReady(a) && !a.work && worksData().sites.mine.left === null) || `still away: ready ${heroReady(a)} work ${a.work} left ${worksData().sites.mine && worksData().sites.mine.left}`;
+    });
+    await step('works: "Turned back" (no week passes) changes nothing; demolishing sends the worker home, the plot stays cleared', async () => {
+      await DEV.toExterior({ start: '0' }); await DEV.sleep(150); const a = G.roster[5] || (G.roster.push(newHero('knight')), G.roster[4]);
+      G.path.best = 5; G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.resting = false; }); put('mine', a, 1, 'seam');
+      const s = worksData().sites.mine, snap = JSON.stringify([s, a.stress, G.gold, G.week]); finishIdleTrip(true);
+      if (JSON.stringify([s, a.stress, G.gold, G.week]) !== snap) return 'idle trip moved a week';
+      await DEV.toHub({ empty: 1 }); G.path.best = 5; G.gold = 5000; worksBuild('mine', 1); G.roster.forEach(h => { h.work = null; });
+      G.roster[0].work = 'mine'; worksDemolish('mine');
+      return (!G.roster[0].work && !worksData().sites.mine && worksData().cleared.includes(1) && worksBuild('mine', 1) && Number(G.gold) === 5000 - 2 * C('mine'))
+        || 'demolish or rebuild price: ' + G.gold;
+    });
+    await step('works: a worksite can move to any other empty plot (clearing it) and keeps its worker and ledger', async () => {
+      const [a] = await setup(5, 9999); put('lodge', a, 1, 'game'); week(); const s = worksData().sites.lodge;
+      if (worksCanMove('lodge', 0) || worksCanMove('lodge', 2)) return 'moved onto itself or off the plots';
+      if (worksData().cleared.includes(1)) return 'plot 1 cleared too early';
+      if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.food !== 3) return 'move lost something';
+      return (worksOnPlot(0) === '' && worksOnPlot(1) === 'lodge' && worksData().cleared.includes(1)) || 'plots wrong';
+    });
+    await step('works: an old save without works loads empty; broken ones are repaired', async () => {
+      await DEV.toHub({ empty: 1 }); const g = JSON.parse(JSON.stringify(G)); delete g.works; g.roster[0].work = 'mine';
+      let n = normalizeSave(g); if (!n || n.works.cleared.length || Object.keys(n.works.sites).length || n.roster[0].work) return 'old save';
+      g.works = { cleared: [5, 1], sites: { mine: { plot: 1, plan: 'nope', stop: 'wild', weeks: 7 }, castle: { plot: 0 } } }; g.roster[1].work = 'mine'; g.roster[2].work = 'lodge';
+      n = normalizeSave(JSON.parse(JSON.stringify(g))); if (!n) return 'broken save refused';
+      const m = n.works.sites.mine; if (n.works.sites.castle || !m || m.plan !== 'seam' || m.stop !== 'careful' || m.weeks !== 0) return 'repair: ' + JSON.stringify(n.works);
+      return (n.works.cleared.join() === '1' && n.roster[1].work === 'mine' && !n.roster[2].work) || 'cleared ' + n.works.cleared + ' ' + n.roster[2].work;
+    });
+  }
+
+  /** Do two rectangles [x0, y0, x1, y1] overlap? */
+  const boxHit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const around = (x, y, w, h) => [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+
+  async function smokeWorksMap(step) {
+    await step('works map: plots never overlap the gate, its fire, camps or locations, in landscape and portrait', async () => {
+      await DEV.toVillage({ best: '12', estate: '1', mine: '1', freeze: '1' });
+      for (const [tag, w, h] of [['landscape', 1280, 800], ['portrait', 390, 844]]) {
+        UI.vBox = /** @type {number[]} */ ([w, h]); const geo = villageGeo(), S = VSTYLE;
+        const plots = vPlotSpots(geo).map(p => around(p.x, p.y, S.plotW, S.plotH));
+        const gate = geo.portrait ? [VMID - 1, VE + .35, VMID + 1, VE + 1.5] : [VE, VMID - 1, VE + 1, VMID + 1];
+        const fp = vPt(geo, V_FIRE[0], V_FIRE[1]), others = [gate, around(fp[0], fp[1], 2, 2),
+          ...geo.camps.map(c => [c.x - .9, c.y - .7, c.x + .9, c.y + .9]), ...vLocSpots(geo.portrait).map(p => around(p[0], p[1], 3.25, 3.65))];
+        for (let i = 0; i < plots.length; i++) {
+          if (plots[i][0] < 0 || plots[i][1] < 0 || plots[i][2] > geo.WC || plots[i][3] > geo.HC) return `${tag}: plot ${i} outside the world`;
+          if (others.some(o => boxHit(plots[i], o))) return `${tag}: plot ${i} overlaps the gate, fire, a camp or a location`;
+          for (let j = i + 1; j < plots.length; j++) if (boxHit(plots[i], plots[j])) return `${tag}: plots ${i} and ${j} overlap`;
+        }
+      }
+      UI.vBox = null; return true;
+    });
+    await step('works map: plots are plain forest until built (no marker); building clears only the forest inside the plot', async () => {
+      for (const best of ['0', '2', '3', '6']) {
+        await DEV.toVillage({ best, freeze: '1' }); if ($$('.vplot, .vws, .vstake').length) return `best ${best}: something marks the plots`;
+      }
+      await DEV.toVillage({ best: '5', freeze: '1' }); G.gold = 5000; const geo = villageGeo(), key = t => t.x.toFixed(3) + ',' + t.y.toFixed(3);
+      const before = vForestTrees(geo), seen = new Set(before.map(key)); G.works.cleared = [0];
+      const after = vForestTrees(geo), now = new Set(after.map(key)), p0 = vPlotSpots(geo)[0];
+      const gone = before.filter(t => !now.has(key(t))), added = after.filter(t => !seen.has(key(t)));
+      if (added.length || gone.length < 6) return `forest: ${added.length} added, ${gone.length} removed`;
+      if (gone.some(t => Math.hypot(t.x - p0.x, t.y - p0.y) > VSTYLE.plotClearR + 1.6)) return 'a tree was removed outside plot 0';
+      renderVillage(); return !$$('.vplot, .vws, .vstake').length || 'a cleared plot shows a marker';
+    });
+  }
+
+  /** Click an element by its selector (the delegated data-act input, as a finger would). */
+  const tap = sel => { const el = /** @type {HTMLElement | null} */ ($(sel)); if (!el || /** @type {any} */ (el).disabled) return false; el.click(); return true; };
+
+  async function smokeWorksBuild(step) {
+    await step('works build: both tray rows are open from the start; picking lights the 2 plots; Cancel pays nothing; a tap on a plot pays once', async () => {
+      await DEV.toVillage({ best: '0', tray: '1', freeze: '1' }); G.gold = 3000; renderVillage();
+      const row = id => /** @type {HTMLButtonElement | null} */ ($('.vplan[data-a1="' + id + '"]'));
+      if (!row('lodge') || !row('mine')) return 'tray rows: both should be open at best 0';
+      G.gold = C('mine') - 50; renderVillage(); const poor = $$('.vplan[disabled]').map(e => e.textContent).join();
+      if (row('mine') || !/Need 50g/.test(poor)) return 'mine 50g short: ' + poor;
+      G.gold = 3000; renderVillage();
+      if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 3000 || $$('.vplot').length !== 2) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
+      if (!/Pick a plot/.test($('#vpop').textContent)) return 'status line: ' + $('#vpop').textContent;
+      tap('[data-act="villageCancelPlace"]'); if (UI.vPlace || Number(G.gold) !== 3000 || worksData().sites.lodge || $$('.vplot').length) return 'Cancel left something behind';
+      villagePick('lodge'); if (!tap('.vplot[data-a1="1"]')) return 'no lit plot 1';
+      const s = worksData().sites.lodge;
+      if (!s || s.plot !== 1 || Number(G.gold) !== 3000 - C('lodge') || !worksData().cleared.includes(1) || UI.vPlace) return 'built: ' + JSON.stringify(s) + ' gold ' + G.gold;
+      return ($$('.vws').length === 1 && !$$('.vstake').length && !$$('.vplot').length) || 'map after building';
+    });
+    await step('works build: select a site, every other empty plot lights, a tap moves it; Demolish has no charter', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1', build: '1' }); G.gold = 3000; const a = worksData().sites;
+      if (Number(a.lodge.plot) !== 0 || Number(a.mine.plot) !== 1) return 'fixture plots';
+      tap('.vws[data-a1="mine"]'); if (UI.vSel !== 'mine' || $$('.vplot').length) return 'selected mine: ' + $$('.vplot').length + ' plots to move to';
+      worksDemolish('lodge'); render();
+      if (UI.vSel !== 'mine' || $$('.vplot').length !== 1) return 'lit plots after demolishing the lodge: ' + $$('.vplot').length;
+      if (!/Tap a free plot/.test($('#vpop').textContent)) return 'move status: ' + $('#vpop').textContent;
+      tap('.vplot'); if (Number(a.mine.plot) !== 0 || UI.vSel !== 'mine') return 'did not move: ' + a.mine.plot;
+      if (!tap('[data-act="villageDemolishAsk"]') || !new RegExp('building it again costs ' + C('mine') + 'g').test($('#modal-root').textContent)) return 'confirm text';
+      tap('[data-act="confirmYes"]'); if (a.mine || UI.vSel || $$('.vws').length) return 'not demolished';
+      G.gold = 3000; renderVillage(); tap('[data-act="villagePlanList"]'); tap('.vplan[data-a1="mine"]'); tap('.vplot');
+      return (Number(G.gold) === 3000 - C('mine') && worksData().cleared.length === 2) || 'rebuild price ' + G.gold + ' cleared ' + worksData().cleared;
+    });
+    await step('works build: "place=lodge" lights the plots; a tap on the forest while placing keeps Build mode and the pick', async () => {
+      await DEV.toVillage({ works: 'stakes', place: 'lodge', freeze: '1' });
+      if ($$('.vplot').length !== 2 || !UI.vBuild) return 'lit plots ' + $$('.vplot').length;
+      const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
+      const ev = (t, x, y) => w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0, clientX: r.left + x * cs, clientY: r.top + y * cs }));
+      ev('pointerdown', 1, 1); ev('pointerup', 1, 1);
+      return (UI.vBuild && UI.vPlace === 'lodge') || 'a forest tap left Build mode or cancelled the pick';
+    });
+  }
+
+  async function smokeWorksPages(step) {
+    await step('works pages: both site pages render (worker, idle, empty), nothing reads undefined or NaN', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1' });
+      for (const id of ['lodge', 'mine']) {
+        for (const mode of ['worker', 'idle', 'nobody']) {
+          const w = workerAt(id); if (w) w.work = null;
+          if (mode === 'worker') { const h = G.roster[1]; h.level = 2; h.work = id; worksData().sites[id].left = 2; }
+          if (mode === 'nobody') G.roster.forEach(h => { h.resting = true; });
+          worksModal(id); const m = $('#modal-root .vmodal'), t = m ? m.textContent : '';
+          if (!m || m.dataset.vh !== 'ws:' + id || /undefined|NaN|null/.test(t)) return `${id}/${mode}: ${m ? t.slice(0, 160) : 'no page'}`;
+          if (mode === 'worker' && (!$('#modal-root [data-act="workRecall"]') || !/week/.test(t))) return `${id}: worker row missing`;
+          if (mode !== 'worker' && !$('#modal-root [data-act="workAssign"], #modal-root .pg-row .btn[disabled]')) return `${id}/${mode}: no hero list`;
+          closeModal(); G.roster.forEach(h => { h.resting = false; h.work = null; });
+        }
+      }
+      return true;
+    });
+    await step('works pages: the buttons set Work / For / Stop if, Assign puts a hero to work, Call home on the page frees them', async () => {
+      await DEV.toVillage({ works: 'lodge', freeze: '1' }); const s = worksData().sites.lodge; G.roster.forEach(h => { h.stress = 0; });
+      worksModal('lodge'); tap('#modal-root [data-a2="pelts"]'); tap('#modal-root [data-act="workSetWeeks"][data-a2="2"]');
+      tap('#modal-root [data-act="workSetStop"][data-a2="steady"]');
+      if (s.plan !== 'pelts' || s.weeks !== 2 || s.stop !== 'steady') return `settings: ${s.plan} ${s.weeks} ${s.stop}`;
+      if (!$('#modal-root [data-a2="pelts"][aria-pressed="true"]')) return 'the chosen plan is not shown pressed';
+      const h = G.roster[0]; workRecall(h.id); worksModal('lodge'); if (!tap(`#modal-root [data-act="workAssign"][data-a1="${h.id}"]`) || h.work !== 'lodge' || s.left !== 2) return 'assign failed: ' + workWhy(h, 'lodge');
+      if (!$('#modal-root [data-act="workRecall"]')) return 'no Call home after assigning';
+      heroDetail(h.id); if (!$('#modal-root .hp-work') || !/Hunter's lodge/.test($('#modal-root .hp-work').textContent)) return 'no work row on the hero page';
+      if (!$('#modal-root [data-act="dismissHero"]').disabled) return 'a worker can be dismissed';
+      tap('#modal-root .hp-work [data-act="workRecall"]');
+      return (!h.work && heroReady(h) && !$('#modal-root .hp-work')) || 'Call home did not free the hero or redraw the page';
+    });
+    await step('works pages: the worker shows on the map, in the roster and embark list; the Notice Board reports a week', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1' }); const h = G.roster[0];
+      if (!$('.vwk[title*="working"]')) return 'no worker figure beside the site';
+      if (!/At the Hunter's lodge/.test(conditionOf(h)[1]) || !/Hunter's lodge/.test(heroTags(h))) return 'condition / tag missing';
+      gotoEmbark(); await DEV.sleep(40); if (!/1 away/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
+      await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store.food = 0; G.week++; worksWeek(); render();
+      const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
+      if (!tile || !/Brought <b>3 rations/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
+      if (G.gold !== g0 || worksData().sites.lodge.total.food !== 3) return 'ledger';
+      villageOpenBoard(); return (/Brought/.test($('#vboard-panel').textContent) && /Idle: assign a hero/.test($('#vboard-panel').textContent)) || 'board panel text';
+    });
+  }
+
+  async function smokeWorksWalks(step) {
+    await step('works walks: Assign sends the hero out from the gate, Call home back; no walk in Build mode or reduced motion; old asks lapse', async () => {
+      await DEV.toVillage({ works: 'mine' }); const h = G.roster[2], fig = () => $$(`.vwk[data-a1="${h.id}"]`);
+      const still = () => $$(`.vidle[data-a1="${h.id}"]:not(.vfire-hero)`), asks = () => (UI.vWork || []).slice();
+      G.roster.forEach(x => { x.stress = 0; x.resting = false; }); workAssign(h.id, 'mine');
+      if (asks().length !== 1 || !asks()[0].out) return 'no walk out was asked for';
+      if (!fig().length || still().length) return 'the hero is not walking out (or already stands at the site)';
+      UI.vWork = []; renderVillage(); if (!still().length) return 'a hero who has arrived is not standing at the site';
+      workRecall(h.id); if (asks().length !== 1 || asks()[0].out) return 'no walk home was asked for';
+      if (!fig().length || still().length) return 'the hero does not walk home';
+      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const noBuild = asks().length === 0; UI.vBuild = false;
+      if (!noBuild || fig().length) return 'Build mode still walks the hero';
+      workAssign(h.id, 'mine'); document.body.classList.add('reduce-motion'); renderVillage(); const calm = asks().length === 0;
+      document.body.classList.remove('reduce-motion'); if (!calm || !still().length) return 'reduced motion: no walk, the hero stands at the site at once';
+      workRecall(h.id); UI.vWork = [{ id: h.id, plot: worksData().sites.mine.plot, out: false, t0: Date.now() - 60000 }];
+      return !worksWalkList().length || 'a 60 s old walk was not dropped';
+    });
+  }
+
+  async function smokeWorks(step) {
+    await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); await smokeWorksPages(step); await smokeWorksWalks(step);
+  }
+  Object.assign(DEV, { smokeWorks });
+})(window.DEV);

@@ -1,4 +1,4 @@
-# js/scene-props.js · 315 lines
+# js/scene-props.js · 320 lines
 Canvas doors and room objects (curios) for the exploration scene.
-Consts: CHEST_WOOD:110
-Functions: drawRoomObject:6-46 roomPropKind:47 drawRoomPropKind:54 propChest:84 chestArt:89 chestOpen:92 chestVault:108 chestBody:112 chestLid:131 chestIron:152 chestRivet:177 chestRime:180 propPortrait:195 portraitBlink:219 portraitSitter:221 portraitDamage:253 propGrade:268 objectLabel:281
+Consts: CHEST_WOOD:115
+Functions: drawRoomObject:6-47 roomPropKind:48 drawRoomPropKind:58 propChest:89 chestArt:94 chestOpen:97 chestVault:113 chestBody:117 chestLid:136 chestIron:157 chestRivet:182 chestRime:185 propPortrait:200 portraitBlink:224 portraitSitter:226 portraitDamage:258 propGrade:273 objectLabel:286

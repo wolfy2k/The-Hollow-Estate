@@ -31,6 +31,8 @@ const TUNE={
   levelRes:5,              // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
   maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
+ // village growth (visual only): a stage needs this many charters (G.village.owned) and upgrade levels (each house counts <= 3)
+ growth:{ stages:[{charters:0,levels:0},{charters:6,levels:4},{charters:9,levels:12}] },   // Hamlet, Village, Town
  // village relief between expeditions: cost = base + perLevel × hero level (0–3) − discount × upgrade level
  relief:{
   tavern:{base:60,perLevel:20,discount:10,min:30,heal:25},   // small relief, hero stays ready; 1 visit per hero per week
@@ -83,9 +85,9 @@ const TUNE={
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
  },
  quests:{
-  initial:2,               // manor quests posted the moment the manor is discovered
+  initial:2,               // estate quests posted the moment the estate is discovered
   perReveal:2,             // finished expeditions (any kind) per newly posted quest
-  bossManorDone:3,         // completed manor missions needed (besides all quests posted) to open the Steward
+  bossEstateDone:3,         // completed estate missions needed (besides all quests posted) to open the Steward
   // heirlooms for the FIRST clear of each location mission (repeats pay gold only); a location may override with `firstClear`
   // a REPEAT of the bigger missions pays one heirloom again (a location may override with `repeatClear`)
   repeatClear:{medium:{crests:1},long:{busts:1}},
@@ -94,7 +96,7 @@ const TUNE={
  },
  // location missions are HARDER than the road and pay MORE: they scale like the road at an EFFECTIVE CAMP =
  // max(unlock camp, round(best camp x share)) + offset[mission id] (share 1 = never softer than the road you have reached);
- // Pay: mission rewards are authored at manorCamp and grow from there by the effective camp, the same scale for every location;
+ // Pay: mission rewards are authored at estateCamp and grow from there by the effective camp, the same scale for every location;
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
@@ -105,6 +107,21 @@ const TUNE={
   // bands = ratio limits for Comfortable / Fair / Hard (above: Brutal).
   // STARTING VALUES from the 2026-12 balance check: tune them with `npm run balance`
   fit:{base:1.8, perGear:.35, perLevel:.2, setPiece:.3, bands:[.85,1.15,1.5]}},
+ // the Ještěd Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
+ // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
+ // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)
+ summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:1},
+ // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
+ // the price makes them a MID-GAME purchase, after the core houses),
+ // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
+ works:{
+  sites:{
+   lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
+   mine:{cost:1500,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
+  plots:2,
+  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[1,3,4,5], // by h.level 0..3 (shown Level 1..4)
+  weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = until stopped); Stop if: stress line
+ },
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
@@ -138,8 +155,9 @@ const TUNE={
   // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
   campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
-  manorCamp:5,            // the Frozen Manor's board is discovered on reaching this camp; its sign stands here and leads in
+  estateCamp:5,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:10,            // ... and the same for the Drowned Mine
+  summitCamp:15,          // ... and the Ještěd Summit
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

@@ -81,6 +81,7 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. Burn Oil from Supplies (or in combat, free once per turn) to push the light back up.');
+ summitStormStep();
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  const roll=Math.random();
  if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
@@ -107,11 +108,12 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   SFX.sparkle(); narrate('Scouted! The way ahead is briefly, mercifully clear.',3200);
  }
  updateHUD(); }
-/* The manor's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
+/* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
    over the same ground as the old corridor; the room changes while it is dark. The camera follows a little (pan), so every
    layer slides by its own depth. Going back they turn and leave by the door behind them, then enter the other room from its
    own left-hand door: the way they came is always behind them. */
-async function walkRooms(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),outD=D*.56,inD=D-outD,dir=back?-1:1;
+async function walkRooms(id,back,onMid){ if(summitOn())return summitWalk(id,back,onMid);
+ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),outD=D*.56,inD=D-outD,dir=back?-1:1;
  const door=intDoors(EXP.room,intBackId(EXP.room)).find(d=>d.id===id)||{id,kind:'right'},panMax=Math.min(150,VW*(PORTRAIT?.16:.11));
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)},ss=x=>{ x=clamp(x,0,1); return x*x*(3-2*x); };
  s.facing=dir; s.walking=dir;
@@ -122,6 +124,17 @@ async function walkRooms(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkS
   else{ const u=(d-outD)/inD; tr.pan=-panMax*(1-ss(u)); tr.partyX=-(inD*(1-u))-tr.pan; tr.dark=1-ss((u-.04)/.5); }
   s.camX=cam0+dir*Math.min(d,outD)+Math.max(0,d-outD); s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  s.walking=0; }
+/** Up the summit the party walks like on the road: it stays where it stands while the land scrolls by; the old signpost
+ *  slides out behind, the new one in ahead (scene-interior-summit-land.js). Going back they face back the whole way. */
+async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),dir=back?-1:1;
+ const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
+ s.facing=dir; s.walking=dir;
+ const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
+  pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0};
+ await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
+  if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
+  s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
+ s.walking=0; s.facing=1; }
 async function moveToRoom(id){ const s=scene();
  if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
  if(isExterior())return moveExteriorTo(id);
@@ -144,12 +157,16 @@ async function moveToRoom(id){ const s=scene();
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
  if(!wasVisited){ to.visited=true; EXP.explored++;
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<TUNE.expedition.roomScoutChance)EXP.map.rooms[n].scouted=true; }); }
+ summitEnter(to);
  s.busy=false; save(); updateHUD(); checkObjective();
  if(to.type==='boss'&&!to.cleared){ narrate(roomFlavor(to),4200); await gsleep(900); enterRoomCombat(); }
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }
  else { narrate(roomFlavor(to),3800);
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
    hint('Tap the glowing object to investigate');
-  else hint('Tap a door to walk on'); } }
+  else hint(walkOnHint()); } }
+/** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
+function walkOnHint(){ return isExterior()?'Tap a signpost board to march forward':summitOn()?'Tap a signpost board to walk on'
+ :'Tap a door to walk on'; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({eatFood, useOil});

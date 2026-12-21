@@ -6,9 +6,9 @@
 'use strict';
 /** Location id -> its words. Every table has the same keys. @type {Record<string,Place>} */
 const PLACES={
- manor:{
-  narr:'',map:'The Manor Map',
-   doneLine:'The objective is met. The manor, graciously, permits you to leave. Greed, as ever, suggests otherwise.',
+ estate:{
+  narr:'',map:'The Estate Map',
+   doneLine:'The objective is met. The estate, graciously, permits you to leave. Greed, as ever, suggests otherwise.',
   rooms:{entrance:'The Entrance Hall',battle:'A Room That Objects',curio:'Something Curious',treasure:'The Strongroom',
    rest:'A Servants’ Rest',boss:'The Steward’s Hall',empty:'An Empty Room'},
   flavor:{entrance:'Coats still hang by the door. One of them is warm.',battle:'Something in here has been waiting with great patience.',
@@ -19,7 +19,7 @@ const PLACES={
   bossGoal:'Find and dismiss the Steward',bossTask:'Find and dismiss the Hollow Steward.',
   bossBanner:'THE HOLLOW STEWARD',bossLine:'He has kept this house for a century.',
   hubOpen:'The way to the Steward’s hall stands open. He has set a place for you.',
-  hubRead:'Read the Notice Board, finish what is posted, and the manor’s ways will open up to you.',
+  hubRead:'Read the Notice Board, finish what is posted, and the estate’s ways will open up to you.',
   hubWon:'The Steward is dismissed. The house sleeps — one eye open.',
   wonNote:'The Steward is dismissed. Rematch, if you insist.',
   captiveTask:'Find the cellar wardens and free the prisoner.',captiveGoal:'Defeat the wardens, free the prisoner',
@@ -27,12 +27,12 @@ const PLACES={
   relic:'A family relic recovered.',hoard:'The strongroom yields its hoard. ',loot:'spoils of the house',
   restTip:'Resting in a servants’ room trims the lantern',
   trapHint:'⚠ something glints in the frost…',trap:'A frost-rimed snare snaps shut on {h}. The corridor settles back into silence.',
-  hunger:'Hunger. The party eats in silence, listening to the house listen back.',collects:'The manor collects.',
-  fall:'to the floorboards',stirs:'The manor stirs…',resume:'The house kept your place, exactly where you left it.',
-  gate:'the manor gate',from:'from the manor',mission:'manor mission',
-  endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The manor beneath Ještěd, its windows dark at last',
+  hunger:'Hunger. The party eats in silence, listening to the house listen back.',collects:'The estate collects.',
+  fall:'to the floorboards',stirs:'The estate stirs…',resume:'The house kept your place, exactly where you left it.',
+  gate:'the estate gate',from:'from the estate',mission:'estate mission',
+  endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The Hollow Estate beneath Ještěd, its windows dark at last',
   endLine:'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on'
-   +' — and for the first time in thirty winters, the manor’s windows answer with honest darkness.'},
+   +' — and for the first time in thirty winters, the estate’s windows answer with honest darkness.'},
  mine:{
   narr:'mine',map:'The Mine Plan',doneLine:'The objective is met. The mountain would let you climb out now. It will not offer twice.',
   rooms:{entrance:'The Adit Mouth',battle:'An Unquiet Gallery',curio:'Left by the Last Shift',treasure:'The Ore Vault',

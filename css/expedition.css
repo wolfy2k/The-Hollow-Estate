@@ -667,6 +667,20 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
 .cc-alt{margin:10px 2px 0;font-size:calc(14px*var(--ts,1));opacity:.85}
 .cc-btns{margin-top:14px;gap:10px;flex-wrap:wrap}
 .modal .cc-side{margin-top:12px}
+/* the camp sign's quest chooser (gateHTML): fixed card layout, so picking a quest never changes the dialog's height */
+.modal:has(.gate-grid){max-width:820px}
+.gate-sub{opacity:.8;font-style:italic}
+.gate-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
+.gate-grid .mission-card{position:relative;display:flex;flex-direction:column;padding:16px 14px 12px;overflow:visible;transition:border-color .15s}
+.gate-grid .mission-card:not(.picked):hover{border-color:var(--line-strong)}
+.gate-grid .mission-card h3{font-size:calc(16px*var(--ts,1));line-height:1.2;margin-bottom:6px}
+.gate-grid .mission-card h3+p.small{flex:1;opacity:.82;margin-bottom:8px}
+.gate-grid .mission-card>p:nth-of-type(2){padding-top:8px;border-top:1px solid var(--line)}
+.gate-grid .sel-mark{position:absolute;top:-10px;left:12px;margin:0;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.gate-foot{margin-top:16px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.28);
+ font-size:calc(14px*var(--ts,1))}
+.gate-foot p+p{margin-top:4px}
+.gate-fit .fit-0{color:#9fe8b0}.gate-fit .fit-1{color:#ffd76a}.gate-fit .fit-2{color:#ffb07a}.gate-fit .fit-3{color:#ff8a7a}
 /* ===== Fight Belt (combatBelt) ===== */
 /* the same height as the old button row, so the staging (--dock-ref) is untouched */
 .game-shell.in-combat{--dk:calc(44px*var(--ts,1))}

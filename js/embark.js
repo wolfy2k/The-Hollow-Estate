@@ -6,17 +6,17 @@
 /* ============================== EMBARK ============================== */
 function normParty(){ const seen=new Set();
  UI.party=[0,1,2,3].map(i=>{ const id=UI.party&&UI.party[i],h=id?heroById(id):null;
-  if(!h||h.resting||seen.has(id))return null; seen.add(id); return id; });
+  if(!h||!heroReady(h)||seen.has(id))return null; seen.add(id); return id; });
  return UI.party; }
 function partyIds(){ return /** @type {string[]} */(normParty().filter(Boolean)); }
 function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
- const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&!h.resting;});
+ const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&heroReady(h);});
  return ids.length===4; }
 function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
  if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='hub'; markQuestsSeen();
  if(lastPartyValid()){ UI.party=[...G.last.party];
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
- else UI.party=G.roster.filter(h=>!h.resting).slice(0,4).map(h=>h.id);
+ else UI.party=G.roster.filter(heroReady).slice(0,4).map(h=>h.id);
  normParty();
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
@@ -63,28 +63,26 @@ function destInfo(dest){
  return {n:l.n,tag:'DISCOVERED',cls:'dest-loc',art:l.art,d:l.d,
   stats:`📜 ${ms.length} quest${ms.length===1?'':'s'} posted`};
 }
-/** One destination card on the embark screen (click = select it). */
-function destCardHTML(dest){ const i=destInfo(dest),sel=curDest()===dest;
- return `<div class="panel dest-card ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
-  data-act="pickDest" data-a1="${dest}" aria-label="Choose ${i.n}">
-  ${i.art?`<img class="dest-art"
-   src="assets/${i.art}.webp" alt="">`:''}${sel?'<span class="sel-mark">✓ Selected</span>':''}<span class="dest-tag">${i.tag}</span><h3>${i.n}</h3><p class="small">${i.d}</p><p class="dest-stats small">${i.stats}</p></div>`; }
-/** Veiled card for the next undiscovered location: a rumour, no name, no spoilers. */
-function destRumourHTML(){ const l=nextUndiscovered(); if(!l)return '';
- return `<div class="panel dest-card dest-unknown" aria-disabled="true"><span class="dest-tag">UNKNOWN</span><h3>? ? ?</h3>
-  <p class="small">${l.rumour}</p><p class="dest-stats small">Reach further camps on the road to learn more.</p></div>`; }
-/** The destination row (embark step 1). */
-function destGridHTML(){ return `<div class="grid dest-grid">${destinations().map(d=>destCardHTML(d)).join('')}${destRumourHTML()}</div>`; }
-/** Embark step 2 for a location: its posted quests. */
-function questGridHTML(dest){ const c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission');
+/** One destination tab on the embark screen (click = select it). */
+function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMissions(dest).length;
+ return `<div class="dest-tab ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
+  data-act="pickDest" data-a1="${dest}" aria-label="Choose ${i.n}">${i.art?`<img class="dt-art" src="assets/${i.art}.webp" alt="">`:'<span class="dt-art dt-road">⛺</span>'}
+  <span class="dt-txt"><b>${i.n}</b><small>${dest==='road'?'Camp '+pathBest()+' reached':n+' quest'+(n===1?'':'s')}</small></span></div>`; }
+/** The destination strip (embark step 1): tabs (a veiled one for the next place), the chosen blurb, then the rumour. */
+function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=curDest()==='road';
+ return `<div class="dest-tabs">${destinations().map(destTabHTML).join('')}${l?`<div class="dest-tab dest-unknown" aria-disabled="true">
+  <span class="dt-art dt-road">?</span><span class="dt-txt"><b>? ? ?</b><small>Unknown</small></span></div>`:''}</div>
+ <p class="small dest-desc">${i.d}${road?` A camp every ${TUNE.exterior.campGap.join('–')} crossroads.`:''}</p>
+ ${l?`<p class="small dest-rumour">🗝 ${l.rumour} Reach further camps on the road to learn more.</p>`:''}`; }
+function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission',ids);
  return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }
-/** One quest card (embark, and the chooser at a place's sign: act = what tapping it calls with its id). */
-function missionCardHTML(mm,picked,act){ const tc=['#9fe8b0','#ffd76a','#ff8a7a'][mm.tier-1];
+/** One quest card (embark, and the sign's chooser: act = what tapping calls with its id; ids = the party, for the fit badge). */
+function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFit(mm,ids):null,fi=f?['Comfortable','Fair','Hard','Brutal'].indexOf(f.label):-1;
  return `<div class="panel mission-card ${picked?'picked':''}" tabindex="0" role="button"
-   aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">${picked?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small">${mm.d}</p>
-  <p style="margin-top:8px"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms</span></p>
-  <p class="small" style="margin-top:2px">Danger <span style="color:${tc}">${levelPips(mm.tier,3,'Danger')}</span> ${['gentle','serious','severe'][mm.tier-1]}`
-  +` · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'} expedition · <span style="color:#7fd4c9">${missionFoeText(mm)}</span></p>
+   aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">${picked?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small mc-desc">${mm.d}</p>
+  <p class="mc-pay"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'}</span>${f?`<span class="mc-fit fit-${fi}" title="How the foes match this party">${f.label}</span>`:''}</p>
+  <p class="small mc-meta"><span class="mc-danger t${mm.tier}">${levelPips(mm.tier,3,'Danger')} ${['gentle','serious','severe'][mm.tier-1]}</span>`
+  +`<span class="mc-foes">${missionFoeText(mm)}</span></p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
@@ -201,15 +199,15 @@ function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,fit=h
  return `<div class="panel slot filled${i===0?' front-slot':''}" data-rank="${i}" data-hero="${h.id}">`
   +`${rank}${pgWho(h)}<div class="pg-mid">${mid}</div>${acts}${prev}</div>`; }
 function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(Boolean));
- const avail=G.roster.filter(h=>!h.resting),free=avail.filter(h=>!used.has(h.id));
- const rest=G.roster.filter(h=>h.resting),list=[...free,...rest];
+ const avail=G.roster.filter(heroReady),free=avail.filter(h=>!used.has(h.id));
+ const rest=G.roster.filter(h=>!heroReady(h)),list=[...free,...rest];
  const openIdx=slots.findIndex(x=>!x),nextRank=openIdx>=0?openIdx+1:0;
  const hint=free.length&&nextRank?`<span class="small emb-next-hint">· + Add fills Rank ${nextRank}, or drag to any rank</span>`:'';
  const head=`<div class="emb-sub"><span class="cz">Not in Party</span>`
-  +`<span class="small">${free.length} ready${rest.length?` · ${rest.length} resting`:''}</span>${hint}</div>`;
+  +`<span class="small">${free.length} ready${rest.length?` · ${rest.length} away`:''}</span>${hint}</div>`;
  if(!avail.length&&!rest.length)return head+'<p class="small pg-empty">No heroes available — recruit at the Stagecoach.</p>';
  if(!list.length)return '<div class="emb-drop-empty small">Drop a hero here to remove from party</div>';
- const rows=list.map(h=>{ const off=!!h.resting,tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
+ const rows=list.map(h=>{ const off=!heroReady(h),tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
   const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div>`
    +`<div class="emb-meta"><span class="small">${roleLine(h.cls)}</span>`
    +`${nf?`<span class="rank-fit ${nf.tone}">Rank ${nextRank}: ${nf.usable}/${nf.total}</span>`:''}${tags}</div>`;
@@ -220,13 +218,19 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
   return `<div class="pg-row emb-row${off?' pg-off':' emb-drag'}"${off?'':` data-hero="${h.id}"`}>`
    +`${grip}${pgWho(h,off)}<div class="pg-mid">${mid}</div><div class="pg-acts">${act}</div></div>`; });
  return head+pgList(rows,''); }
+/** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
+function embarkNotesHTML(m,ids,strained){ const f=partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
+ if(f)out.push(`<span class="eb-chip fit-${['Comfortable','Fair','Hard','Brutal'].indexOf(f.label)}" title="Foes ×${f.hp.toFixed(1)} against this party">Foes ×${f.hp.toFixed(1)} · ${f.label}</span>`);
+ if(lv)out.push(`<span class="eb-chip warn" title="${lv.replace(/^⚠ /,'')}">⚠ ${lv.match(/Party level [\d.]+ is below the advised Level \d+/)[0].replace(' is below the advised',' · advised')}</span>`);
+ strained.forEach(h=>out.push(`<span class="eb-chip warn" title="Near their breaking point: the tavern and abbey exist for a reason">⚠ ${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}</span>`));
+ return out.length?`<div class="eb-notes">${out.join('')}</div>`:''; }
 function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
  const extMode=m.mode==='exterior';
  const opt=!cnt||bestPartyOrder(slots).map(x=>x||'').join()===slots.map(x=>x||'').join();
- const goLbl=extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter '+(missionLocation(m)||{n:'the Manor'}).n.replace(/^The /,'the ');
+ const goLbl=extMode?(startCampChoice()>0?'Take the Road · Camp '+startCampChoice():'Take the Road'):'Enter '+(missionLocation(m)||{n:'the Hollow Estate'}).n.replace(/^The /,'the ');
  modal(`<div class="vmodal vembark" data-vh="embark">
   <div class="vm-head"><img class="vm-art" src="assets/v-gate.webp" alt=""><h2>Road Gate — ${destInfo(curDest()).n}</h2></div>
   <h3 class="cz emb-sec" style="margin-top:4px">1 · Choose the Destination</h3>
@@ -245,19 +249,15 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
   <div class="panel embark-bar">
-   ${partyFitHTML(m,ids)}
-   ${levelWarnText(m,ids)?`<div class="eb-warn"><p>${levelWarnText(m,ids)}</p></div>`:''}
-   ${strained.length?`<div class="eb-warn">
-    <p>⚠ ${strained.map(h=>`${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}`).join(', ')} — they will reach their breaking point early. The tavern and abbey exist for a reason.</p>
-    </div>`:''}
+   ${embarkNotesHTML(m,ids,strained)}
    <div class="row eb-main">
-   <span class="eb-sum"><span class="eb-long">Pack: <b class="gold">${packed} item${packed===1?'':'s'}</b> · Party: <b style="color:#fff">${cnt}/4</b> · <b style="color:#fff">${m.n}</b></span>
+   <span class="eb-sum"><span class="eb-long">Pack: <b class="gold">${packed} item${packed===1?'':'s'}</b> · Party: <b style="color:#fff">${cnt}/4</b></span>
    <span class="eb-short">Pack <b class="gold">${packed}</b> · Party <b style="color:#fff">${cnt}/4</b></span></span>
    <span class="spacer"></span>
    <div class="act"><button class="primary big" ${cnt!==4?'disabled':''} data-act="startExpedition">${goLbl}</button>
    ${needText(cnt!==4?`Choose ${4-cnt} more hero${4-cnt===1?'':'es'}`:'')}</div></div>
   </div>
- </div>`); }
+ </div>`); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0)slots[i]=null;
  else{ const e=slots.findIndex(x=>!x);

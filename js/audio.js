@@ -18,7 +18,8 @@ function noise(dur=.18,vol=.2,freq=900){ if(muted||!audio())return; const t=AC.c
  const s=AC.createBufferSource();s.buffer=buf;
  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq; const g=AC.createGain();g.gain.value=vol;
  s.connect(f).connect(g).connect(AC.destination); s.start(t); }
-const SFX={ click:()=>tone(620,.06,'triangle',.05), hit:()=>{noise(.16,.25,700);tone(110,.18,'sawtooth',.1,-60)},
+const SFX={ click:()=>tone(620,.06,'triangle',.05),
+ hammer:()=>{noise(.05,.16,2200);tone(240,.07,'triangle',.07,-90)}, hit:()=>{noise(.16,.25,700);tone(110,.18,'sawtooth',.1,-60)},
  crit:()=>{noise(.25,.3,1400);tone(880,.3,'triangle',.12,500);tone(1320,.35,'sine',.08)},
  miss:()=>noise(.14,.08,2400), heal:()=>{tone(523,.35,'sine',.08);setTimeout(()=>tone(784,.4,'sine',.07),110)},
  stress:()=>{tone(196,.7,'sawtooth',.05,-40);tone(208,.7,'sawtooth',.05,-40)},

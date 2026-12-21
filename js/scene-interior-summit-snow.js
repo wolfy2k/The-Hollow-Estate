@@ -1,0 +1,81 @@
+/* The Hollow Estate — Ještěd · js/scene-interior-summit-snow.js
+   The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
+   (hummocks of drifted snow lit by the moon, wind ripples, dry grass and bilberry poking through, stones), the snow ghosts
+   of the top (spruces buried in rime), and the drifts passing right in front of the camera.
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/** A snow ghost (a spruce buried in rime): a leaning column of crusted lumps, lopsided, stubs of branches pushing out of
+ *  it, a crooked tip; lit from the moon, blue in its hollows, rime feathers on its windward side. */
+function sumSnowGhost(q,x,y,h,sd){ const n=13,lean=h*.16*(extHash(sd)-.35);
+ for(let i=0;i<n;i++){ const f=i/n,side=extHash(sd+i*4.3)<.5?-1:1,cx=x+lean*f+side*h*.05*extHash(sd+i*2.1),cy=y-h*(.05+f*.86),
+  w=h*.2*Math.pow(1-f,.7)*(.65+.6*extHash(sd+i*3.7)),hh=h*.075*(1.2-f*.4); // bottom up: each lump leans on the one below
+  const g=q.createRadialGradient(cx-w*.4,cy-hh*.5,1,cx,cy,w*1.15); g.addColorStop(0,'#f4f8fd'); g.addColorStop(.5,'#c8d3e4');
+  g.addColorStop(1,'#71809c'); q.fillStyle=g; q.beginPath();
+  q.moveTo(cx-w,cy+hh*.3); q.bezierCurveTo(cx-w*1.05,cy-hh*.9,cx-w*.2,cy-hh*1.3,cx+w*.15,cy-hh); // a lump, its top heaped
+  q.bezierCurveTo(cx+w*.7,cy-hh*1.1,cx+w*1.1,cy-hh*.2,cx+w*(1+.25*side),cy+hh*.5);
+  q.quadraticCurveTo(cx,cy+hh*.9,cx-w,cy+hh*.3); q.fill();
+  if(extHash(sd+i*9.1)<.35&&f<.75){ const bx=cx+side*w*.9,by=cy; q.fillStyle='#dfe7f2'; q.beginPath(); // a stub of a branch
+   q.ellipse(bx+side*w*.25,by,w*.35,hh*.35,side*.3,0,6.283); q.fill(); } }
+ q.fillStyle='#e6edf6'; q.beginPath(); q.moveTo(x+lean-h*.025,y-h*.9); q.quadraticCurveTo(x+lean+h*.02,y-h*1.08,x+lean+h*.06,y-h*1.02);
+ q.quadraticCurveTo(x+lean+h*.02,y-h*.98,x+lean+h*.03,y-h*.9); q.fill(); // the crooked tip
+ q.strokeStyle='rgba(60,74,104,.35)'; q.lineWidth=1.2; q.beginPath(); // hollows between the lumps
+ for(let i=1;i<n-2;i+=2){ const f=i/n,cy=y-h*(.05+f*.86),w=h*.12*(1-f); q.moveTo(x+lean*f-w*.2,cy+h*.02); q.lineTo(x+lean*f+w,cy+h*.03); }
+ q.stroke(); q.strokeStyle='rgba(236,244,252,.75)'; q.lineWidth=1.2; q.beginPath(); // rime feathers into the wind
+ for(let i=0;i<12;i++){ const f=extHash(sd+i*5.3),yy=y-h*(.08+f*.8),xx=x+lean*f-h*.2*Math.pow(1-f,.7)*.8,l=4+8*extHash(sd+i*7.7);
+  q.moveTo(xx,yy); q.lineTo(xx-l,yy-l*.25); } q.stroke(); }
+/** Shapes dim in the cloud on the ridge behind (cloud and storm): spruces, snow ghosts and rocks, paler the further. */
+function sumMistTile(band){ const h=PORTRAIT?140:220;
+ return sumTile('mist'+band,1500,h,(q,w,H)=>{ const col=band===2?'rgba(150,160,176,.55)':'rgba(40,52,72,.6)';
+  q.fillStyle=col; q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=30)q.lineTo(x,H-10-6*Math.sin(x*.011)); q.lineTo(w,H); q.fill();
+  for(let i=0;i<14;i++){ const x=(i+.5)*w/14+(extHash(i*2.7)-.5)*60,hh=H*(.35+.5*extHash(i*5.1));
+   q.save(); q.globalAlpha=.55; if(band===2)sumSnowGhost(q,x,H-6,hh,i*5);
+   else sumRimeSpruce(q,x,H-6,hh,.6,i*5); q.restore(); }
+  q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
+/** One soft hummock of snow: shadowed under, lit on its moonward (left) top. */
+function sumHummock(q,x,y,rw,rh){ sumGlow(q,x+.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.14);
+ sumGlow(q,x-.18*rw,y-.25*rh,rw*.8,rh/rw,'222,232,246',.16); }
+/** A soft round glow of colour rgb ('r,g,b') at alpha a, r wide, squashed to sy. */
+function sumGlow(q,x,y,r,sy,rgb,a){ q.save(); q.translate(x,y); q.scale(1,sy); const g=q.createRadialGradient(0,0,2,0,0,r);
+ g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(1,`rgba(${rgb},0)`); q.fillStyle=g; q.beginPath(); q.arc(0,0,r,0,6.283);
+ q.fill(); q.restore(); }
+/** A tuft of dry grass (bent by the west wind) or a bilberry twig poking out of the snow. */
+function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,128,.75)'; q.lineWidth=1.1; q.beginPath();
+  for(let k=0;k<6;k++){ const l=s*(.5+.6*extHash(sd+k)),a=(extHash(sd+k*2.3)-.3)*.9; q.moveTo(x+k*1.6-4,y);
+   q.quadraticCurveTo(x+k*1.6-4+l*.2,y-l*.6,x+k*1.6-4+Math.sin(a)*l+l*.35,y-l*Math.cos(a)); } q.stroke(); return; }
+ q.strokeStyle='#2a3a30'; q.lineWidth=1.4; q.beginPath(); q.moveTo(x,y); q.lineTo(x+1,y-s); q.moveTo(x,y-s*.4); q.lineTo(x-s*.35,y-s*.75);
+ q.moveTo(x+1,y-s*.6); q.lineTo(x+s*.4,y-s*.9); q.stroke(); q.fillStyle='#e6eef8'; q.fillRect(x-s*.4,y-s*.8,s*.3,1.5); }
+/** The ridge trail and the slope under it falling away into the cloud (one tile, scrolled 1:1 with the party's steps). */
+function sumGroundTile(band,top){ const h=VH+40-top;
+ return sumTile('ground'+band+'|'+Math.round(top),1200,h,(q,w,H)=>{ const crest=[];
+  for(let x=0;x<=w;x+=10)crest.push([x,10+4*Math.sin(x/w*6.283*3)+3*(extHash(Math.round(x/10)%120)-.5)]);
+  q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'#b6c4d8'],[.1,'#7c8ca8'],[.5,'#3e4a64'],[1,band===2?'#363e4c':'#262f44']]);
+  for(let r=0;r<3;r++){ const y0=50+r*(H-50)/3,rw=110+r*90; // hummocks: bigger the nearer
+   for(let x=-rw;x<w+rw;x+=rw*(1.1+.9*extHash(r*13+x*.01))){ const y=y0+(extHash(x*.07+r)-.5)*30;
+    for(const o of [-w,0,w])sumHummock(q,x+o,y,rw,rw*.14); } }
+  q.lineWidth=1.2; for(let i=0;i<40;i++){ const x=extHash(i*3.3)*w,y=36+extHash(i*5.7)*(H-50),l=24+70*(y/H)*extHash(i*7.1);
+   q.strokeStyle=`rgba(222,234,250,${(.08+.12*extHash(i)).toFixed(2)})`; q.beginPath(); q.moveTo(x,y); // wind ripples (sastrugi)
+   q.quadraticCurveTo(x+l*.5,y-3,x+l,y+1); q.stroke(); q.strokeStyle='rgba(10,16,28,.2)'; q.beginPath(); q.moveTo(x+2,y+2);
+   q.quadraticCurveTo(x+l*.5,y-1,x+l,y+3); q.stroke(); }
+  for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=40+extHash(i*4.9)*(H-60),r=5+9*(y/H)*(.6+.6*extHash(i));
+   sumBoulder(q,x,y,r,i*5+band); } // a few small stones, only higher up
+  for(let i=0;i<(band===2?6:22);i++){ const x=extHash(i*6.7+1)*w,y=30+extHash(i*8.3)*(H-50);
+   sumTuft(q,x,y,6+14*(y/H),i*11); }
+  sumTrail(q,w);
+  intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); }); }
+/** The trail along the crest: trodden snow a shade darker, banked up at its edges, boot prints going both ways. */
+function sumTrail(q,w){ q.fillStyle='rgba(104,120,152,.5)'; q.beginPath(); q.moveTo(0,15);
+ for(let x=0;x<=w;x+=40)q.lineTo(x,15+1.5*Math.sin(x*.02)); for(let x=w;x>=0;x-=40)q.lineTo(x,27+2*Math.sin(x*.017+1)); q.fill();
+ q.strokeStyle='rgba(236,244,252,.55)'; q.lineWidth=2; q.beginPath(); // the bank on its far side, lit
+ for(let x=0;x<=w;x+=20)q.lineTo(x,14+1.5*Math.sin(x*.02)); q.stroke();
+ q.strokeStyle='rgba(20,28,48,.3)'; q.lineWidth=2; q.beginPath(); for(let x=0;x<=w;x+=20)q.lineTo(x,29+2*Math.sin(x*.017+1)); q.stroke();
+ for(let x=8;x<w;x+=17){ const a=(x/17)%2?1:-1,y=21+a*2.6+(extHash(x)-.5)*1.5; // boot prints, left right left
+  q.fillStyle='rgba(46,58,86,.5)'; q.beginPath(); q.ellipse(x,y,3.6,1.5,.08,0,6.283); q.fill();
+  q.fillStyle='rgba(220,232,248,.35)'; q.beginPath(); q.ellipse(x+.6,y+1,3.2,.7,.08,0,3.14); q.fill(); } }
+/** Drifts passing right in front of the camera, below the party's feet (none on phones: no room there). */
+function sumFrontTile(band){ return sumTile('front'+band,1900,110,(q,w,H)=>{
+ for(let i=0;i<8;i++){ const x=(i+.3+extHash(i*3.1)*.4)*w/8,rw=170+extHash(i*5.7)*160,y=H*.7+extHash(i*2.3)*H*.2;
+  for(const o of [-w,0,w]){ q.save(); q.translate(x+o,y); q.scale(1,.2); const g=q.createRadialGradient(rw*.25,-rw*.7,4,0,0,rw);
+   g.addColorStop(0,band===2?'#8a96aa':'#7a8aa8'); g.addColorStop(.5,'#3a4864'); g.addColorStop(1,'#121826'); q.fillStyle=g;
+   q.beginPath(); q.arc(0,0,rw,0,6.283); q.fill(); q.restore(); } } }); }

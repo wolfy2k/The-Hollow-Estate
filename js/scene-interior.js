@@ -1,10 +1,10 @@
 /* The Hollow Estate — Ještěd · js/scene-interior.js
-   Manor interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
+   Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
    furniture, foreground), the room's door slots, and the composition of a frame. No painting is used.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** The party is in the manor (not on the road). */
+/** The party is in the estate (not on the road). */
 function intOn(){ return !!EXP&&!isExterior(); }
 /** Room geometry. A plane at depth scale s (1 = back wall, sF = the party's ground line) has its floor at Hz+(J-Hz)*s and is
  *  spread sideways from the centre C by 1+sig*(s-1). A camera pan of P px (measured at the party's feet) moves it P*spread/spreadF.
@@ -28,7 +28,8 @@ function intPan(s){ return s.transit?s.transit.pan||0:-(s.doorOff||0); }
 /** x-scale and shift that carry a side wall with the pan (side -1 left, 1 right). */
 function intSideMap(G2,P,side){ const d=side<0?G2.C-G2.xL:G2.C-G2.xR; return{a:1+P*G2.wf/d,b:-P*G2.wf*G2.C/d}; }
 /** Where a room object stands (centre x, without pan). */
-function roomObjX(type){ if(type==='boss')return PORTRAIT?VW*.5:VW*.8;
+function roomObjX(type){ if(intOn()&&summitOn())return VW*(PORTRAIT?.78:.86); // on the ridge: clear of the trail sign
+ if(type==='boss')return PORTRAIT?VW*.5:VW*.8;
  return PORTRAIT?VW*(intOn()?.43:.5):VW*.765; }
 /** How far an object on the upper ground line moves with the pan. */
 function intObjOff(P){ const g=intGeo(); return -P*g.spr(g.sAt(L.objFloor))*g.wf; }
@@ -85,7 +86,7 @@ function intDoorAt(d,P){ const g=intGeo();
 function intSeed(roomId){ return ((EXP.lookSeed||0)*31+roomId*7+3)%997; }
 
 /* ---- one frame ---- */
-function drawInteriorBG(ctx,t,dt){ const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
+function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt); const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
  const art=intRoomArt(st.room,st.back);
  ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
  intOutside(ctx,t,g,P,art);
@@ -143,7 +144,7 @@ function intMotes(s,dt){ if(reducedMotion()||fxRandom()>.09*dt*60||s.particles.l
   col:'226,214,190',size:FR(.6,1.5),grav:0,snow:true}); }
 
 /** The room's object and the signs over the doors (the doors themselves are drawn with the walls). */
-function intProps(ctx,t,s){ intWarm(s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
+function intProps(ctx,t,s){ if(summitOn())return summitProps(ctx,t,s); intWarm(s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
  drawRoomObject(ctx,t,intStage(s).room,intObjOff(intPan(s)),!s.transit); intDoorSigns(ctx); }
 
 /* ---- in front of the heroes ---- */
@@ -160,7 +161,7 @@ function drawInteriorFront(ctx){ const s=scene(),g=intGeo(),P=intPan(s),tr=s.tra
 }
 /** A hero walking through a doorway: near it he steps up to its sill, grows a little smaller and is lost in its dark.
  *  Changes pos (x, y, scale) and returns his alpha. Phones have no doorway on the party's row: they walk off the side. */
-function intWalkPose(pos){ const s=scene(),tr=s.transit; if(!tr||!intOn()||PORTRAIT)return 1;
+function intWalkPose(pos){ const s=scene(),tr=s.transit; if(!tr||!intOn()||PORTRAIT||summitOn())return 1;
  const d=intDoorAt(tr.arrived?{kind:'back'}:tr.door,tr.pan||0),dir=tr.arrived||tr.back?-1:1;
  const left=(d.x-pos.x)*dir,f=clamp(1-left/(L.spacing*1.1),0,1),e=f*f*(3-2*f);
  pos.y+=(d.y-pos.y)*e; pos.scale*=1+(d.sc-1)*e;

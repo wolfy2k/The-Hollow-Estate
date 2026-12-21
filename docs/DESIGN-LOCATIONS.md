@@ -1,6 +1,6 @@
 # Locations framework
 
-A *location* is a side destination reached from the village (the Frozen Manor at camp 5, the Drowned Mine at camp 10). Everything below is data in
+A *location* is a side destination reached from the village (the Hollow Estate at camp 5, id `estate`, the Drowned Mine at camp 10, the Ještěd Summit at camp 15). Everything below is data in
 `LOCATIONS` (`js/data-missions.js`) and `TUNE.locations` / `TUNE.quests` (`js/data-tuning.js`); the logic is in `js/locations.js`,
 `js/expedition-camp.js` (scale), `js/combat.js` (foes), `js/expedition-finish.js` (rewards), `js/embark.js` and `js/hub.js` (UI).
 
@@ -12,8 +12,8 @@ A *location* is a side destination reached from the village (the Frozen Manor at
 
 Owner rule: locations are more dangerous AND better paid than the road, and the road earns less. Defaults: `TUNE.locations.share` 1 (never softer than the road you have reached), offsets short +1 / gather +1 / medium +3 / long +5 / captive +2 / boss +4; `roomLoot` 1.5 multiplies the gold of a location's rooms. A location may override `share` and `offset`.
 The scale is fixed at departure into `EXP.locScale`. Interior foes use hp and dmg (`foeScaleFor` in `combat.js`); a boss and the captors of a prisoner quest take only
-`TUNE.locations.bossShare` (0.5) of it. `loot` is divided by the loot factor of `manorCamp` (5) for EVERY location, so authored rewards are "pay at camp 5" and a location found later pays more by itself; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
-Example, manor at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), long (camp 10) x3.0; at best camp 20 short is x4.8 (road x4.7) and the Steward (camp 24) about 470 HP.
+`TUNE.locations.bossShare` (0.5) of it. `loot` is divided by the loot factor of `estateCamp` (5) for EVERY location, so authored rewards are "pay at camp 5" and a location found later pays more by itself; a boss takes only `bossShare` of that growth. Mission gold = authored reward x `loot` (`missionReward`); room loot = `loot` x (1 + (tier-1) x `tierLoot` 0.5).
+Example, estate at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), long (camp 10) x3.0; at best camp 20 short is x4.8 (road x4.7) and the Steward (camp 24) about 470 HP.
 
 ## First clear, boss trinket, advised level
 - `TUNE.quests.firstClear[missionId]` = `{crests,busts}` paid once (`G.quests.cleared`, old saves start empty). Repeats pay gold only, except the two biggest missions: `TUNE.quests.repeatClear` (medium 1 ◆, long 1 ♟).
@@ -28,32 +28,65 @@ Example, manor at best camp 5: short foes x2.2 HP (the road at camp 5: x2.0), lo
 A location with `hero` (a `CLASSES` key) and `heroQuest` (a mission id with `objective:'captive'`) keeps that class out of the stagecoach
 (`classAvailable`, used by `refreshCoach`) until the quest is cleared. The first clear recruits a Level 2 hero of that class straight into the roster
 (`claimFirstClear`), plus the normal first-clear heirlooms. Its last room is a set-piece fight: the mission's `foes` (enemy keys), `foeName`, `foeLine`, `foeShort`.
-Without those fields the boss room is the Steward (`objective:'boss'`). The manor's captors are the Blanik Knight, a Headless Revenant and a Widow.
+Without those fields the boss room is the Steward (`objective:'boss'`). The estate's captors are the Blanik Knight, a Headless Revenant and a Widow.
 
 ## Notice Board
-Optional: it gives advice, manor notices and the village needs list. Location missions never require it (the gate was removed).
+Optional: it gives advice, estate notices and the village needs list. Location missions never require it (the gate was removed).
 The Endless Path never needs it either.
 
 ## Adding a location as data
-1. Missions in `MISSIONS` (ids unique across locations) with `tier`, `rooms`, `objective`, `reward` (copy the manor counterpart's `tier` and `reward`; the camp does the scaling).
+1. Missions in `MISSIONS` (ids unique across locations) with `tier`, `rooms`, `objective`, `reward` (copy the estate counterpart's `tier` and `reward`; the camp does the scaling).
 2. A `LOCATIONS` entry: `id`, `n`, `tune` (key of `TUNE.exterior` holding its unlock camp), `art`, `missions`, `rumour`, `d`, `found`, and optionally
    `rec`, `share`, `offset`, `firstClear`, `bossTrinket`, `schedule` (reveal order, default `QUEST_SCHEDULE`), `quests` (overrides of `TUNE.quests`).
 3. Its camp in `TUNE.exterior` (unique: one place per camp). Reaching it discovers the place; its sign there is its door (`js/expedition-gate.js`).
-4. Its words in `PLACES` (`js/data-places.js`): same keys as the manor's (`npm run smoke -- mine` compares them); code reads them with `place()`.
+4. Its words in `PLACES` (`js/data-places.js`): same keys as the estate's (`npm run smoke -- mine` and `-- summit` compare them); code reads them with `place()`.
    Narrator pools `<narr>Start/Room/Crit/...` in `NARR` (`js/data-narration.js`) fall back to the plain ones.
 5. Art: `assets/v-<id>.webp` + its `VWIN` entry + `VLOC_ART` (village map), `assets/<art>.webp` (card and ending), a look per room type
    (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`).
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
 
 Quest state is per location: one shared posting clock (every 2 finished expeditions, the latest discovered location first), finished missions in
-`G.quests.manorDone` (manor) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Only the manor's boss ends the campaign.
+`G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Only the estate's boss ends the campaign.
 
 ## The Drowned Mine (camp 10)
 Saint Barbara's silver mine, flooded in one night with the last shift below; the Perkmistr still calls the roll and turns the great wheel.
 - Missions: `adit` (explore), `votive` (gather), `pumps` (explore), `level13` (explore), `lastshift` (captive), `perkmistr` (boss). Each has a
-  manor counterpart (short, gather, medium, long, captive, boss) with the same tier, reward, offset and heirlooms, so at the same best camp both locations are
-  equally hard and pay the same (owner rule 2026-12; a smoke step compares them). The mine's first visit pays more than the manor's only because camp 10 > camp 5.
+  estate counterpart (short, gather, medium, long, captive, boss) with the same tier, reward, offset and heirlooms, so at the same best camp both locations are
+  equally hard and pay the same (owner rule 2026-12; a smoke step compares them). The mine's first visit pays more than the estate's only because camp 10 > camp 5.
 - Foes: its own pools (`foes`, `heavy`): frozen miners, permoníci (small thieves of the dark, `permonik`) and the road's dead. Boss **Perkmistr**: at half HP
   "The lamps go out" drops the lantern to `BOSS_ACTS.perkmistr.torch` (24) once; oil brings the light back, so packing oil is the counterplay.
 - Curios (`MINE_CURIOS`): ore cart, Saint Barbara's niche, canary cage, flooded winch, powder store, vein of silver. Trinket `t17` The Perkmistr's Lamp.
 - Sprites and the map pit-head are generated by `python dev/make_mine_art.py`; `assets/loc-mine.webp` is a capture of the wheel chamber.
+
+## The Ještěd Summit (camp 15)
+The third location and the first one out of doors (owner's go-ahead 2026-12): the pilgrim way above the forest line, weather crosses,
+a hermit's cell, and Krakonoš, the old lord of the mountains, come down from his own range. Data: `js/data-summit.js`; rules:
+`js/expedition-summit.js`; numbers: `TUNE.summit`; checks: `npm run smoke -- summit` (`dev/dev-summit.js`).
+- Its quests vary the estate's kinds (owner wish): each still has an estate counterpart with the same tier, reward, offset and heirlooms.
+  | id | counterpart | kind (`objective`) | goal |
+  |---|---|---|---|
+  | `steps` | short | `ascent` | reach the summit cross (the far room, `peak`); progress is the height (depth) reached |
+  | `crosses` | gather | `kindle` | light `need` (3) weather-cross beacons, curios with `beacon`; `need+1` stand on the map. Lit from the lantern costs `beaconLight` (15) light, from oil nothing more |
+  | `wolfroad` | medium | `hunt` | beat the White Alpha `need` (3) times; `need+huntSpare` rooms hold it (⚑ on the map). At 0 HP it runs off (`alphaEscapes`) until its last beating, then dies |
+  | `storm` | long | `race` | explore `need` rooms while `EXP.storm` rises one per step: each step drains `storm x stormDrain` light; from `stormHard` (8) on, the blizzard adds `stormStress` per step |
+  | `hermit` | captive | `captive` | the Hermit's Keepers (its own `foeMix`) |
+  | `krakonos` | boss | `boss` | Krakonoš: at half HP "The mountain turns" throws the party into a new rank order once (`BOSS_ACTS.krakonos.shuffle`) |
+  Progress lives in `EXP.goal` (ascent 0/1, beacons, Alpha beatings); `summitProgress`/`summitDone` feed the HUD and `checkObjective`.
+  The kinds are not tied to the summit: any location's mission may use them.
+- Its maps climb: `summitMapRules` flips them so the entrance is at the foot of the chart and the way runs up.
+- Foes: its own pools (wolves, hounds, shades, the road's dead) and the White Alpha (`alpha`). Trinket `t18` Krakonoš's Walking Staff.
+- Curios (`SUMMIT_CURIOS`): weather-cross beacon, horn sledge, travellers' cairn, herbs under the snow, surveyor's iron box, the hay rack (krmelec), wayside shrine (boží muka).
+- Its clearings are out of doors, neither rooms nor the road (owner rules 2026-12), and Ještěd is a Bohemian mountain of
+  1012 m, not the Alps: no crags, no sea of cloud. A side-scrolling landscape of its own (`js/scene-interior-summit-scape.js`:
+  winter night sky with the Milky Way, the Giant Mountains white on the horizon, low rolling ranges in haze, the valley with
+  the lights of Liberec and the villages, the forested shoulder white with rime, storm cloud at the top; `-ground.js`: rimed
+  spruces (námraza) behind the trail, thinning as you climb to snow ghosts and quartzite tors, waymark poles and cairns;
+  `-snow.js`: the trodden trail and the drifted slope below it, shapes dim in the cloud higher up, drifts passing in
+  front). Curios and the lightning-struck spruce of the boss clearing (`scene-props-summit.js`) are drawn in the same soft, unlined style. Each layer is a baked tile
+  scrolled by `camX`. Its ways out are plates on a steel trail sign (the road's `drawSignpost`, restyled when `summitOn()`;
+  text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
+  (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band
+  (`summitBand`): clear night and forest low down, low cloud and stunted trees higher, blizzard and bare scree at the top
+  and the boss; the storm quest by `EXP.storm`. Room objects: `js/scene-props-summit.js`.
+- Art: sprites and the map peak are generated by `python dev/make_summit_art.py` (placeholders); `assets/loc-summit.webp` is a capture
+  of the boss clearing with Krakonoš laid in, `loc-summit-end.webp` the same clearing empty. Prompts for painted replacements: `docs/ART-PROMPTS-SUMMIT.md`.

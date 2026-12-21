@@ -60,14 +60,14 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
 
 ## 4. Kompletní přehled všech 9 budov, rolí a cen
 
-Nové budovy se v této fázi nepřidávají. Všech 9 stávajících domů dostává čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,300g`** (včetně Notice Boardu za `150g`).
+Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí mimo stavební mřížku). Všech 9 stávajících domů dostává čistou, nepřekrývající se roli. Celková cena placených staveb je **`3,300g`** (včetně Notice Boardu za `150g`).
 
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
 | **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `8◆+4♟` (+2 kapacita, +1 rekrut) |
 | **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `450g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
-| **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, manor questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
+| **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, estate questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `8◆` (+1 slot, −10g) |
 | **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆` (max úroveň výbavy 3–5) |
 | **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟` (max úroveň tréninku 3–5) |
@@ -131,6 +131,23 @@ Nové budovy se v této fázi nepřidávají. Všech 9 stávajících domů dost
    - **Upgrady:** `assets/place-sanitarium.webp`; ceny `Lv 1–3`: `1◆+1♟`, `2◆+2♟`, `3◆+3♟`.
 
 ---
+
+## 4a. Pracoviště za vesnicí (Lovecká chata a Zlatý důl)
+
+Plán, rozhodnutí vlastníka a pravidla: `docs/PLAN-WORKSITES.md`. Čísla jsou na jednom místě, v `TUNE.works` (`js/data-tuning.js`); tabulku výnosů a
+zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypíše `npm run balance -- --works`.
+
+- **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, jsou v lese dvě čtvercové parcely 2×2 (sever a jih od cesty), jediná místa, kde se dá postavit; hráč si vybere, kam.
+  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Zlatý důl `1500g`**, obojí od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
+- **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `120g` + stres `8`, *Dig deep* `180g` + stres `16`; chata *Hunt game* `3` dávky jídla + stres `8`,
+  *Trap for pelts* `80g` + stres `8` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
+- **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, dávky jídla 1 / 3 / 4 / 5. Dělník nikdy nedosáhne stresu 100
+  (plán skončí PŘED týdnem, který by překročil zvolenou hranici, nejvýš 90), neztrácí HP a nedostává XP.
+- **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště ukončí plán chaty
+  (doručí se, co se vejde). Zlato z pracovišť se nepočítá do `G.stats.goldEarned`. Výnos neroste s `G.path.best`; Taverna ano (`reliefMult`), takže pozdní dělník stojí víc na udržení.
+- **Kontrola poměru** (`npm run balance -- --works`): nejlepší týden (Level 4 na nejlepším zlatém plánu) chata `120g` + důl `270g` = `390g`, tedy méně než polovina příjmu jedné výpravy
+  (odhady v sekci 1, dolní hranice) v campu 3, 5 i 10; protože se staví od začátku, platí to i pro rané týdny (nejvýš se k nim dostane hrdina Level 1 s poloviční hodnotou). Splacení (Level 2): chata asi 10–12 týdnů, důl asi 8 (*Dig deep*) až 12 týdnů (*Work the seam*).
+- Dělník se nepočítá mezi hrdiny připravené k výpravě (`heroReady`), nesmí do Opatství ani Sanatoria a nejde propustit; do Taverny smí. Při přidělení musí zůstat čtyři připravení hrdinové.
 
 ## 5. Zásoby, trinkety a pozdní ekonomika
 
@@ -196,7 +213,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 1. **Týden 1:** Prázdná vesnice. Hráč zdarma postaví `Stagecoach` a `Supplies`, za `277g` nakoupí zásoby (zbyde `173g`; se světlicí `437g`, zbyde `13g`) a vyrazí na Cestu.
 2. **Po 1. výpravě (`~850g` zisk, celkem `~1,020g`):** Postaví `Tavern (300g)` a srazí stres tahounům (`60g` za hrdinu), nebo postaví `Graveyard (150g)`. Případně první trinket (`450g`).
 3. **Týdny 2–4:** `Blacksmith (500g)` a `Guild Hall (600g)` — teprve teď jde vylepšovat zbraně, zbroj a trénink (`225g`/`450g`). První upgrady budov za `crests`/`busts`.
-4. **Týdny 5–8 (Manor):** `Abbey (750g)` pro hluboký klid (`−100`) a `Sanitarium (850g)` pro léčbu cenných veteránů. Do té doby se vysoký stres řeší rotací hrdinů a Tavernou.
+4. **Týdny 5–8 (Estate):** `Abbey (750g)` pro hluboký klid (`−100`) a `Sanitarium (850g)` pro léčbu cenných veteránů. Do té doby se vysoký stres řeší rotací hrdinů a Tavernou.
 5. **Týdny 8–15+ (Steward & hluboká Cesta):** Výbava Lv 3–5, zbývající trinkety (`450g`) a směna přebytečného zlata za `crests`/`busts` (`170g`), zatímco dražší zásoby (`1.5×–2.0×`) udržují hodnotu zlata.
 6. **Pojistka proti bankrotu po wipe:** Z `Camp 0` stojí zásoby `1.00×` (nouzové `4 Food + 2 Oil` = `56g`), případně lze vyrazit úplně bez zásob. Úleva stresu se po wipe nezlevňuje (roste s `G.path.best`). Nábor je zdarma, jen musí stát Dostavník.
 

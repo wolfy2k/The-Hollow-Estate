@@ -1,13 +1,15 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-decor.js
-   Furniture of the manor rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
+   Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
    the collapsed passage of a dead end, wreckage on the floor, and the pillars nearest the camera.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /** Fill the wall between the doors: [{kind,x,w,seed}] in wall px (0 = left corner). */
-function intPlan(g,look,seed,doors,deadEnd){ const W=g.xR-g.xL,Q=INT_ROOMS[look],rock=!!INT_PAL[look].rock,pier=rock?'post':'pier',out=[];
+function intPlan(g,look,seed,doors,deadEnd){ const W=g.xR-g.xL,Q=INT_ROOMS[look],rock=!!INT_PAL[look].rock,out=[];
+ const pier=rock?'post':'pier';
  const busy=doors.map(d=>[d.x-g.xL-d.w/2-16,d.x-g.xL+d.w/2+16]);
- if(deadEnd){ const w=PORTRAIT?W*.4:clamp(VW*.16,90,240),x=W*(PORTRAIT?.72:.76); out.push({kind:rock?'cavein':'ruin',x,w});
+ if(deadEnd){ const w=PORTRAIT?W*.4:clamp(VW*.16,90,240),x=W*(PORTRAIT?.72:.76);
+ out.push({kind:rock?'cavein':'ruin',x,w});
   busy.push([x-w*.66,x+w*.66]); }
  if(look==='hall'&&!PORTRAIT)out.push({kind:'stairs',x:W*.26,w:W*.4,last:1});
  if(look==='wheel'){ const r=Math.min(g.U*.4,W*.3),x=r*1.5; out.push({kind:'wheelslot',x,w:r*2}); busy.push([x-r*1.4,x+r*1.4]); }

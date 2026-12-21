@@ -13,6 +13,7 @@ const EXT_SIGN_META={
  empty:{ic:'·',lbl:'Quiet Track · long, calm',col:'#c6d6e6'}
 };
 function extSignInfo(r){
+ if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:`Go in · ${n} quest${n===1?'':'s'}`,col:'#cdb8ff'}; }
  if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
@@ -51,6 +52,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath();
  const pg=ctx.createLinearGradient(0,y0,0,y1);
  if(hover){ pg.addColorStop(0,'#72542b'); pg.addColorStop(.5,'#4c3518'); pg.addColorStop(1,'#281a0b'); }
+ else if(summitOn()){ pg.addColorStop(0,'#5c6470'); pg.addColorStop(.5,'#3a414c'); pg.addColorStop(1,'#1d2129'); } // enamel trail plate
  else if(isLoc){ pg.addColorStop(0,'#413766'); pg.addColorStop(.5,'#272144'); pg.addColorStop(1,'#120f26'); }
  else if(isMs){ pg.addColorStop(0,'#5d4723'); pg.addColorStop(.5,'#3c2c14'); pg.addColorStop(1,'#1e1509'); }
  else if(hard){ pg.addColorStop(0,'#4d2c22'); pg.addColorStop(.5,'#311b15'); pg.addColorStop(1,'#180c09'); }
@@ -61,6 +63,8 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  ctx.fillStyle=lg; ctx.fill();
  ctx.strokeStyle=hover?'#ffd76a':isLoc?'rgba(202,182,255,.95)':isMs?'rgba(245,212,126,.88)':'#05080f';
  ctx.lineWidth=hover?2.6:2.3; ctx.lineJoin='round'; ctx.stroke();
+ if(summitOn())for(const [k,c] of [[0,'#b8312f'],[1,'#e8ecf2'],[2,'#b8312f']]){ ctx.fillStyle=String(c); // the red-white-red mark
+  ctx.fillRect(x0+6+Number(k)*3,y0+4,3,bh-8); }
  // wood grain furrows + claw/iron hazard marks on Hard Foes or brass trim on Discovery/Stash
  ctx.strokeStyle='rgba(10,6,3,.48)'; ctx.lineWidth=1.1;
  ctx.beginPath(); ctx.moveTo(x0+22,y0+bh*.27); ctx.lineTo(x1-tip-8,y0+bh*.29);
@@ -95,7 +99,7 @@ function drawSignBoardText(ctx,r,x0,by,bh,bw,tip,hover,rec){
  if(rec<.85){
   const info=extSignInfo(r),padL=20,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
-  let title=r.roadName||'Forest Track';
+  let title=r.roadName||(summitOn()?summitTrail(r):'Forest Track');
   let fs=bh<40?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
   while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
@@ -122,7 +126,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(alpha<=.01)return;
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[];
  if(!adj.length)return;
- const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm);
+ const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // Krakonoš's seat stands right
  const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
@@ -133,8 +137,8 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  ctx.fillStyle='rgba(2,5,11,.64)';
  ctx.beginPath(); ctx.ellipse(postX+2,baseY+5,48,10,0,0,6.283); ctx.fill();
  // gnarled hand-hewn oak post (wider base flare, slight natural crook, heavy ink & bark splits)
- const pw=18,pg=ctx.createLinearGradient(postX-pw/2-2,0,postX+pw/2+2,0);
- pg.addColorStop(0,'#5c4126'); pg.addColorStop(.46,'#332314'); pg.addColorStop(1,'#120b06');
+ const trail=summitOn(),pw=trail?11:18,pg=ctx.createLinearGradient(postX-pw/2-2,0,postX+pw/2+2,0); // up the summit: a steel trail pole
+ pg.addColorStop(0,trail?'#9aa4b4':'#5c4126'); pg.addColorStop(.46,trail?'#4e5664':'#332314'); pg.addColorStop(1,trail?'#1a1e26':'#120b06');
  ctx.fillStyle=pg; ctx.strokeStyle='#04070d'; ctx.lineWidth=2.6; ctx.lineJoin='round';
  ctx.beginPath();
  ctx.moveTo(postX-pw*.62,baseY+2); ctx.quadraticCurveTo(postX-pw*.52,baseY-postH*.5,postX-pw*.46-1.5,topY+3);

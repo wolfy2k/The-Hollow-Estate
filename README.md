@@ -2,15 +2,15 @@
 
 A gothic horror party RPG in the spirit of Darkest Dungeon, set in a cursed
 estate beneath Ještěd mountain: roster management, expeditions into a frozen
-manor and out along the endless **Ještěd Road** (forward-only crossroads,
+estate and out along the endless **Ještěd Road** (forward-only crossroads,
 signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
-places discovered on the road (the Frozen Manor, the Drowned Mine) with quests posted over time,
+places discovered on the road (the Hollow Estate, the Drowned Mine) with quests posted over time,
 rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,
 no build step. The only external request is Google Fonts (Cinzel + Crimson Pro);
 offline it falls back to serif fonts and plays identically. Art is in `assets/`
-as `.webp` files (the manor rooms and the mine are drawn in code), and sound is procedural
+as `.webp` files (the estate rooms and the mine are drawn in code), and sound is procedural
 WebAudio, so there are no audio files.
 
 ## Run it
@@ -42,8 +42,8 @@ Progress auto-saves to `localStorage` in the browser profile:
 
 | Key | Contents |
 | --- | --- |
-| `hollow-estate-jested-v1` | the campaign JSON (roster, resources, week, expedition snapshot) |
-| `hollow-estate-jested-v1-backup` | previous save, kept as a corruption fallback |
+| `hollow-estate-jested-v2` | the campaign JSON (roster, resources, week, expedition snapshot) |
+| `hollow-estate-jested-v2-backup` | previous save, kept as a corruption fallback |
 | `hollow-estate-settings` | settings (reduced motion, text size, tutorial, …) |
 
 Saves are per-origin: a save made on `http://localhost:8000` is not visible

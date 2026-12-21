@@ -107,6 +107,7 @@ function heroTags(h){ let s='';
  if(h.affliction)s+=`<span class="tag aff">${h.affliction}</span>`;
  if(h.virtue)s+=`<span class="tag vir">${h.virtue}</span>`;
  if(h.resting)s+=`<span class="tag">Resting</span>`;
+ if(h.work)s+=workTag(h);
  h.quirks.forEach(n=>{const q=quirkObj(n);const pos=QUIRKS_POS.some(x=>x.n===n);
   s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${n}</span>`;});
  return s; }
@@ -116,6 +117,7 @@ const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'
  reaver:'⚒',hussite:'⛨',pilgrim:'☩',nun:'⧗',zealot:'✹',harpooner:'⇞'};
 function conditionOf(h){
  if(h.affliction)return['bad','✶ '+h.affliction];
+ if(h.work)return['rest','⚒ At the '+workName(h.work)];
  if(h.resting)return['rest','☾ Resting'];
  if(h.stress>=85)return['bad','↯ Near breaking'];
  if(h.stress>=60)return['warn','↯ Strained'];

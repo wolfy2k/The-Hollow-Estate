@@ -1,3 +1,3 @@
-# js/scene-hud.js · 230 lines
+# js/scene-hud.js · 237 lines
 Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-Functions: hudButtonsHTML:8 renderExpedition:23-72 objectiveShort:73 toggleMuteScene:78 toggleMap:79 retreatClick:80 confirmRetreat:84 cancelRetreat:85 hudTitle:87 hudTrack:94 hudLoot:109 countTo:122 fmtGold:134 toggleLoot:135 renderLootPanel:138 updateHUD:152 sceneLabel:175 renderMinimap:183-230
+Functions: hudButtonsHTML:8 renderExpedition:23-74 objectiveShort:75 toggleMuteScene:81 toggleMap:82 retreatClick:84 confirmRetreat:88 cancelRetreat:89 hudTitle:91 hudTrack:98 hudLoot:115 countTo:128 fmtGold:140 toggleLoot:141 renderLootPanel:144 updateHUD:158 sceneLabel:181 renderMinimap:189-237

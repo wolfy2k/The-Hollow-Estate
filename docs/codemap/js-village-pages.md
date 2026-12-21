@@ -1,4 +1,4 @@
-# js/village-pages.js · 317 lines
+# js/village-pages.js · 323 lines
 The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
-Consts: EPITAPHS:113
-Functions: pgChips:9 pgWhy:12 pgList:14 pgWho:16 pgRow:19 pgOffBtn:22 pgStress:24 pgUpgrade:28 pgOrder:36 pgReliefWhy:39 pageRelief:42 pgPoor:55 pgProblem:57 pageSanitarium:60 pgUpCell:80 pageForge:86 pageCoach:95 pageGraveyard:115 storeRowHTML:124 storehouseHTML:135 pageShop:148 pgHp:165 rosterSorted:169 rosListRow:172 rosterDialog:181 heroDetail:199 rosterBack:203 heroStep:205 heroLevelHTML:212 heroPageHTML:224 heroStatsHTML:235 heroGearHTML:250 skillRanksHTML:263 heroKitHTML:269 trinketDiff:285 heroTrinketsHTML:290 heroDismissHTML:304 villagePage:312
+Consts: EPITAPHS:118
+Functions: pgChips:9 pgWhy:13 pgList:15 pgWho:17 pgRow:20 pgOffBtn:23 pgStress:25 pgUpgrade:29 pgOrder:37 pgReliefWhy:40 pageRelief:44 pgPoor:57 pgProblem:59 pageSanitarium:62 pgUpCell:84 pageForge:90 pageCoach:99 pageGraveyard:120 storeRowHTML:129 storehouseHTML:140 pageShop:153 pgHp:170 rosterSorted:174 rosListRow:177 rosterDialog:187 heroDetail:205 rosterBack:209 heroStep:211 heroLevelHTML:218 heroPageHTML:230 heroStatsHTML:241 heroGearHTML:256 skillRanksHTML:269 heroKitHTML:275 trinketDiff:291 heroTrinketsHTML:296 heroDismissHTML:310 villagePage:318

@@ -15,7 +15,7 @@ const CLASSES={
    {n:'Radiant Ward',from:[2,3,4],to:'ally',acc:100,fx:{heal:[4,8],stressHeal:6},desc:'Heal 4–8, steady their nerve.'},
    {n:'Executioner’s Arc',from:[1],to:[1,2],acc:80,crit:14,mult:1.45,desc:'Front rank only. A finishing swing.'}]},
  warden:{name:'Grave Warden',img:'assets/h-warden.webp',hp:32,dmg:[7,13],spd:5,dodge:8,prot:10,crit:8,
-  desc:'She buries what the manor refuses to keep dead. The halberd is a shovel, after a fashion.',
+  desc:'She buries what the estate refuses to keep dead. The halberd is a shovel, after a fashion.',
   skills:[
    {n:'Halberd Sweep',from:[1,2],to:[1,2],acc:88,crit:8,mult:1.05,desc:'Long reach, longer grudges.'},
    {n:'Hook & Drag',from:[2,3],to:[2,3,4],acc:85,crit:5,mult:.55,fx:{pull:2},desc:'Pull a foe 2 ranks forward.'},
@@ -32,7 +32,7 @@ const CLASSES={
    {n:'Rime Armour',from:[2,3,4],to:'ally',acc:100,fx:{buff:{prot:18},rounds:3},desc:'+18 PROT to an ally.'},
    {n:'Heartfreeze',from:[4],to:[3,4],acc:88,crit:10,mult:.7,fx:{blight:[4,3,80]},desc:'Back rank only. Blight 4×3.'}]},
  alchemist:{name:'Plague Alchemist',img:'assets/h-alchemist.webp',hp:26,dmg:[5,10],spd:6,dodge:9,prot:5,crit:7,
-  desc:'He catalogues the manor’s rot by smell. It has begun cataloguing him back.',
+  desc:'He catalogues the estate’s rot by smell. It has begun cataloguing him back.',
   skills:[
    {n:'Acid Flask',from:[2,3,4],to:[1,2,3],acc:90,crit:6,mult:.55,fx:{blight:[4,3,90]},desc:'Blight 4×3. It hisses, then it eats.'},
    {n:'Incendiary',from:[3,4],to:[2,3],acc:85,crit:8,mult:.8,fx:{bleed:[2,3,70]},desc:'Fire and shrapnel. Bleed 2×3.'},
@@ -40,7 +40,7 @@ const CLASSES={
    {n:'Noxious Cloud',from:[2,3,4],to:'allE',acc:82,crit:3,mult:.3,fx:{blight:[2,3,75]},desc:'All enemies blighted.'},
    {n:'Dissection',from:[1,2],to:[1],acc:88,crit:12,mult:1,fx:{bleed:[3,3,80]},desc:'Front-rank surgery. Bleed 3×3.'}]},
  hunter:{name:'Wolf Hunter',img:'assets/h-hunter.webp',hp:28,dmg:[7,14],spd:7,dodge:14,prot:5,crit:12,
-  desc:'He tracked the manor’s hounds for years. Now something tracks him, politely, at a distance.',
+  desc:'He tracked the estate’s hounds for years. Now something tracks him, politely, at a distance.',
   skills:[
    {n:'Crossbow Bolt',from:[3,4],to:[2,3,4],acc:94,crit:14,mult:1,desc:'One bolt, one argument ended.'},
    {n:'Mark Prey',from:[2,3,4],to:[1,2,3,4],acc:100,crit:0,mult:0,
@@ -67,7 +67,7 @@ const CLASSES={
     desc:'Advance 1, +25% damage & crit, 3 rounds.'},
    {n:'Hart’s Hunger',from:[1,2],to:[1,2],acc:88,crit:8,mult:.85,fx:{healSelf:4},desc:'Feeds on the blow. Heal self 4 on a hit.'}]},
  hussite:{name:'Hussite Flailman',img:'assets/h-hussite.webp',hp:40,dmg:[5,10],spd:3,dodge:3,prot:30,crit:5,
-  desc:'He held a wagon-fort against horsemen once. The manor’s dead are slower, and he is not impressed.',
+  desc:'He held a wagon-fort against horsemen once. The estate’s dead are slower, and he is not impressed.',
   skills:[
    {n:'Flail Blow',from:[1,2],to:[1,2],acc:88,crit:6,mult:.95,desc:'Chain and iron. The shield never moves.'},
    {n:'Ringing Skull',from:[1,2],to:[1],acc:85,crit:4,mult:.5,fx:{stun:75},desc:'High stun chance on the front foe.'},
@@ -104,7 +104,7 @@ const CLASSES={
     desc:'Pain sharpens faith. +30% damage & crit.'},
    {n:'Cinder Rain',from:[4],to:[3,4],acc:88,crit:10,mult:.85,fx:{bleed:[3,2,75]},desc:'Back rank only. Burns the rear: bleed 3×2.'}]},
  harpooner:{name:'Chain Harpooner',img:'assets/h-harpooner.webp',hp:30,dmg:[6,12],spd:5,dodge:9,prot:10,crit:9,
-  desc:'He fished the black ponds below the manor until the ponds began fishing back. He kept the chain.',
+  desc:'He fished the black ponds below the estate until the ponds began fishing back. He kept the chain.',
   skills:[
    {n:'Harpoon Throw',from:[2,3,4],to:[2,3,4],acc:88,crit:8,mult:.8,fx:{bleed:[3,2,80]},desc:'Barbed iron. Bleed 3×2.'},
    {n:'Reel In',from:[2,3],to:[3,4],acc:85,crit:4,mult:.45,fx:{pull:2},desc:'Drag a back-rank foe 2 ranks forward.'},

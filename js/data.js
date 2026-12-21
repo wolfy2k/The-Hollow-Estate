@@ -45,6 +45,7 @@ const VIRTUES=[
   barks:['Cold? I hardly feel it.','Is that all it has?']},
  {n:'Nimble',d:'+12 dodge, +1 SPD',mod:{dodge:12,spd:1},barks:['Too slow!','Catch me, then.']},
  {n:'Lucid',d:'+6% crit, +8 ACC',mod:{crit:6,acc:8},barks:['Everything is quiet now.','There — the gap in its guard.']}];
+/** @type {{id:string,n:string,d:string,mod:Record<string,number>,unique?:boolean}[]} */
 const TRINKETS=[
  {id:'t1',n:'Lantern of the First Keeper',d:'+10% dmg, −4 dodge',mod:{dmg:10,dodge:-4}},
  {id:'t2',n:'Widow’s Locket',d:'−25% stress taken, −8% dmg',mod:{stressRes:25,dmg:-8}},
@@ -55,7 +56,7 @@ const TRINKETS=[
  {id:'t7',n:'Cracked Hunting Horn',d:'+2 SPD, −6 ACC',mod:{spd:2,acc:-6}},
  {id:'t8',n:'Ancestor’s Signet',d:'+15% dmg, +15% stress taken',mod:{dmg:15,stressRes:-15}},
  {id:'t9',n:'Silver Bell',d:'healing done +25%',mod:{healPct:25}},
- {id:'t10',n:'Manor Wine, Unopened',d:'+12% max HP, −1 SPD',mod:{hpPct:12,spd:-1}},
+ {id:'t10',n:'Estate Wine, Unopened',d:'+12% max HP, −1 SPD',mod:{hpPct:12,spd:-1}},
  {id:'t12',n:'Hare’s Foot',d:'+10 dodge, −10% max HP',mod:{dodge:10,hpPct:-10}},
  {id:'t13',n:'Bone Dice',d:'+8% crit, −8 PROT',mod:{crit:8,prot:-8}},
  {id:'t14',n:'Apothecary’s Sigil',d:'healing done +30%, −1 SPD',mod:{healPct:30,spd:-1}},

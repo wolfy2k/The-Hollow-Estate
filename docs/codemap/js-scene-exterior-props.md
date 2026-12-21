@@ -1,4 +1,4 @@
-# js/scene-exterior-props.js · 297 lines
+# js/scene-exterior-props.js · 301 lines
 Central weathered wooden crossroads signpost with adaptive forward boards
 Consts: EXT_SIGN_META:7
-Functions: extSignInfo:15 extSignHint:29 extRoomHasObj:35 drawSignBoard:37-93 drawSignBoardText:94 drawSignpost:119-173 drawSignpostLantern:174 drawExteriorObject:210-264 drawExteriorPropByKind:265 extPropKind:282
+Functions: extSignInfo:15 extSignHint:30 extRoomHasObj:36 drawSignBoard:38-97 drawSignBoardText:98 drawSignpost:123-177 drawSignpostLantern:178 drawExteriorObject:214-268 drawExteriorPropByKind:269 extPropKind:286

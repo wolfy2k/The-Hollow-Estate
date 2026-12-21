@@ -19,31 +19,31 @@ const UPGRADES=[
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=upMax(u))return;
- const cost=u.cost(lvl); if(!canAfford(cost))return;
- Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); save();
+ const cost=u.cost(lvl); if(!canAfford(cost))return; const was=vHouseImg(id);
+ Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); villageGrowthCheck(); villageGrowMark(id,was); save();
  popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${u.n} reaches level ${G.upgrades[id]}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label). */
 function upgradesReady(){ const h=villageHouses();
  return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(u.cost(G.upgrades[u.id]))); }
 /** Would sending `h` to rest leave too few ready heroes for a party of four (counting arrivals the coach can still fill)? */
-function restLeavesShort(h){ if(h.resting)return false;
- const ready=G.roster.filter(x=>!x.resting).length-1,room=Math.max(0,rosterCap()-G.roster.length);
+function restLeavesShort(h){ if(!heroReady(h))return false;
+ const ready=G.roster.filter(heroReady).length-1,room=Math.max(0,rosterCap()-G.roster.length);
  return ready+Math.min(G.coach.length,room)<4; }
-const SHORT_WHY='Needs four ready heroes to march';
+const SHORT_WHY='Needs four ready heroes to march',WORK_AWAY='At work: call them home first';
 /** Heroes the Tavern or Abbey can serve right now (slot free, gold enough); the Abbey only counts those at 50+ stress. */
 function reliefCan(kind){ return villageHouses()[kind]&&reliefSlots(kind).left
  ?G.roster.filter(h=>!reliefWhy(kind,h)&&(kind==='tavern'||h.stress>=50)):[]; }
 /** Heroes the Sanitarium can rid of a bad quirk right now (bed free, gold enough). */
 function quirkCan(){ const neg=h=>h.quirks.some(q=>QUIRKS_NEG.some(x=>x.n===q));
  return villageHouses().sanitarium&&reliefSlots('sanitarium').left
-  ?G.roster.filter(h=>!h.resting&&neg(h)&&G.gold>=sanCost('quirk',h)&&!restLeavesShort(h)):[]; }
+  ?G.roster.filter(h=>heroReady(h)&&neg(h)&&G.gold>=sanCost('quirk',h)&&!restLeavesShort(h)):[]; }
 /** Hero upgrades sold by a house: the Blacksmith (weapon, armour) or the Guild Hall (skill). */
 const FORGE_KEYS=/** @type {Record<string,string[]>} */({smith:['weapon','armor'],guild:['skill']});
 /** Heroes who can buy a Blacksmith or Guild Hall upgrade right now. */
 function forgeCan(b){ const keys=FORGE_KEYS[b]||[]; return G.roster.filter(h=>keys.some(k=>!heroUpWhy(h,k))); }
 /** Heroes the Sanitarium can cure of an affliction right now (built, bed free, gold enough, not resting). */
 function cureCan(){ return villageHouses().sanitarium&&reliefSlots('sanitarium').left
- ?G.roster.filter(h=>h.affliction&&!h.resting&&G.gold>=sanCost('aff',h)&&!restLeavesShort(h)):[]; }
+ ?G.roster.filter(h=>h.affliction&&heroReady(h)&&G.gold>=sanCost('aff',h)&&!restLeavesShort(h)):[]; }
 /** Low provisions (TUNE.shop.low) that can be topped up now: Supplies standing, room and gold for at least one. */
 function storeRestockable(){ return villageHouses().shop
  ?Object.entries(TUNE.shop.low).filter(([k,n])=>(G.store[k]||0)<n&&provBuyable(k,1)>0).map(([k])=>k):[]; }
@@ -63,7 +63,7 @@ function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]|
  return {n,left:Math.max(0,n-(G.reliefUsed[kind]||0))}; }
 /** Why a Tavern/Abbey visit is refused now ('' = allowed). */
 function reliefWhy(kind,h){ const cost=reliefCost(kind,h);
- return h.resting?'Resting':h.stress<15?'Stress too low (<15)':kind==='tavern'&&h.tavernUsed?'Already drank this week'
+ return h.resting?'Resting':kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?'Stress too low (<15)':kind==='tavern'&&h.tavernUsed?'Already drank this week'
   :!reliefSlots(kind).left?'No slots this week':kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:G.gold<cost?`Need ${cost}g`:''; }
 function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!=='abbey')||reliefWhy(kind,h))return;
  const cost=reliefCost(kind,h),was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
@@ -73,7 +73,7 @@ function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!==
  const at=kind==='tavern'?'Tavern':'Abbey';
  toast(`−${cost}g · ${h.name.split(' ')[0]} eases at the ${at} (stress ${was} → ${Math.round(h.stress)})`); }
 /** Pay for a Sanitarium bed; false if the hero cannot be treated now. */
-function sanPay(h,cost){ if(!h||h.resting||!reliefSlots('sanitarium').left||G.gold<cost||restLeavesShort(h))return false;
+function sanPay(h,cost){ if(!h||!heroReady(h)||!reliefSlots('sanitarium').left||G.gold<cost||restLeavesShort(h))return false;
  G.gold-=cost; G.reliefUsed.sanitarium++; h.resting=true; return true; }
 function treatAffliction(id){ const h=heroById(id); if(!h||!h.affliction)return; const cost=sanCost('aff',h);
  if(!sanPay(h,cost))return; const aff=h.affliction;

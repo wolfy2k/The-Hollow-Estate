@@ -1,4 +1,4 @@
-# js/scene-errand.js · 73 lines
+# js/scene-errand.js · 74 lines
 The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 Consts: FOOT_EXT:9 FOOT_ROOM:11
-Functions: setObjFoot:14 errandFoot:16 errandGeom:23 errandLength:29 errandPose:37 errandIndex:45 errandPlateRight:47 errandFootNow:51 errandMainPart:54 approachRecede:58 doorsLive:64 errandHeal:67
+Functions: setObjFoot:15 errandFoot:17 errandGeom:24 errandLength:30 errandPose:38 errandIndex:46 errandPlateRight:48 errandFootNow:52 errandMainPart:55 approachRecede:59 doorsLive:65 errandHeal:68

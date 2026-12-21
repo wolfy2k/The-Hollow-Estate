@@ -13,6 +13,10 @@
     orecart: { type: 'curio', curio: 'Derailed Ore Cart' }, barbara: { type: 'curio', curio: 'Saint Barbara’s Niche' },
     canary: { type: 'curio', curio: 'Canary Cage' }, winch: { type: 'curio', curio: 'Winch over the Flooded Shaft' },
     powder: { type: 'curio', curio: 'Powder Store' }, silvervein: { type: 'curio', curio: 'Vein of Native Silver' },
+    beacon: { type: 'curio', curio: 'Weather Cross Beacon' }, sledge: { type: 'curio', curio: 'Horn Sledge' },
+    stonecairn: { type: 'curio', curio: 'Travellers’ Cairn' }, herbs: { type: 'curio', curio: 'Herbs under the Snow' },
+    ironbox: { type: 'curio', curio: 'Surveyor’s Iron Box' }, echostone: { type: 'curio', curio: 'The Hay Rack' },
+    shrine: { type: 'curio', curio: 'Wayside Shrine' },
     rest: { type: 'rest', curio: '' }
   };
   const fin = (...n) => n.every(v => Number.isFinite(v));
@@ -77,10 +81,11 @@
       }
       for (const k of Object.keys(FOOT_ROOM)) {
         const room = k === 'chest' ? { type: 'treasure' } : ROOMS[k];
-        const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : drawRoomPropKind(g, 0, room, x, y)); // the mine's rest
+        const e = leftEdge((g, x, y) => k === 'brazier' ? propBrazier(g, 0, x, y) : k === 'shelterfire' ? propShelterFire(g, 0, x, y)
+          : drawRoomPropKind(g, 0, room, x, y)); // the mine's and the summit's rests
         if (!(Math.abs(e - FOOT_ROOM[k]) <= 8)) bad.push('room ' + k + ' art ' + e + ' table ' + FOOT_ROOM[k]);
       }
-      return bad.length ? bad.slice(0, 4).join('; ') : true;
+      return bad.length ? bad.slice(0, 12).join('; ') : true;
     });
     await step('errand: pose is valid in every layout, object and rank (on screen, on the object line, beside it)', async () => {
       await DEV.toExplore(); const bad = [];

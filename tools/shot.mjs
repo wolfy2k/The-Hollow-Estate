@@ -31,7 +31,7 @@ const maxW = Number(opt('max', '1280')) || 1280;
 const PRESETS = {
   village: [
     { label: '1. Desktop · Village & Gate (1280x800)', w: 1280, h: 800, q: 'fixture=village&best=4&up=1&freeze=1' },
-    { label: '2. Desktop · Road, Camps & Manor', w: 1280, h: 800, q: 'fixture=village&best=5&manor=1&scroll=far&freeze=1' },
+    { label: '2. Desktop · Road, Camps & Estate', w: 1280, h: 800, q: 'fixture=village&best=5&estate=1&scroll=far&freeze=1' },
     { label: '3. Build Mode & Plan Tray', w: 1280, h: 800, q: 'fixture=village&best=3&demolish=abbey&build=1&tray=1&sel=smith&freeze=1' },
     { label: '4. Portrait Mobile (420x840)', w: 420, h: 840, q: 'fixture=village&best=3&up=1&freeze=1' }
   ]
@@ -83,6 +83,7 @@ const done = (code, msg) => {
     if (evalJs) {
       const r = await cdp('Runtime.evaluate', { expression: evalJs, awaitPromise: true, returnByValue: true });
       if (r.exceptionDetails) console.log('SHOT eval error:', r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+      else if (r.result?.value !== undefined) console.log('SHOT eval =', typeof r.result.value === 'string' ? r.result.value : JSON.stringify(r.result.value));
     }
     const cap = await cdp('Page.captureScreenshot', { format: 'png' });
     shots.push({ ...p, b64: cap.data });

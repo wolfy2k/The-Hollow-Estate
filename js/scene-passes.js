@@ -113,7 +113,7 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
-  const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in a manor doorway
+  const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
   /* Walking: the hand-drawn walk animation (heroWalk / walkFrame: start, loop, stop, all locked to the ground

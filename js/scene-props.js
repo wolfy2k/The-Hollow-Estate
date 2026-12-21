@@ -30,7 +30,8 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
   og.addColorStop(0,`rgba(255,190,100,${(hover?.32:.16)+.07*pulse})`);og.addColorStop(1,'rgba(255,170,80,0)');
   ctx.fillStyle=og;ctx.beginPath();ctx.arc(x,y-110*k,(hover?230:210)*k,0,6.283);ctx.fill();ctx.restore(); }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
- if(active&&interactive){ctx.strokeStyle=hover?'#ffd76a':`rgba(255,200,90,${.3*pulse+.16})`;ctx.lineWidth=(hover?3.4:2.4)/k; // a quiet "available" ring, not a button outline
+ if(active&&interactive){ctx.strokeStyle=hover?'#ffd76a':`rgba(255,200,90,${.3*pulse+.16})`;ctx.lineWidth=(hover?3.4:2.4)/k;
+ // a quiet "available" ring, not a button outline
   ctx.beginPath();ctx.ellipse(x,y+6,hover?98:92,hover?20:18,0,0,6.283);ctx.stroke();}
  // soft ground shadow (a gradient, not shadowBlur on every shape)
  ctx.save();ctx.translate(x,y+8);ctx.scale(1,.16);
@@ -45,11 +46,14 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
 }
 /* Select and draw the room object prop for this room or curio. */
 function roomPropKind(room){
- return room.type==='treasure'?'chest':room.type==='rest'?(mineOn()?'brazier':'rest'):room.type==='boss'?'boss':
+ return room.type==='treasure'?'chest':room.type==='rest'?(mineOn()?'brazier':summitOn()?'shelterfire':'rest'):room.type==='boss'?'boss':
   /Strongbox/.test(room.curio)?'chest':/Portrait/.test(room.curio)?'portrait':
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
   /Ore Cart/.test(room.curio)?'orecart':/Barbara/.test(room.curio)?'barbara':/Canary/.test(room.curio)?'canary':
   /Winch/.test(room.curio)?'winch':/Powder/.test(room.curio)?'powder':/Vein/.test(room.curio)?'silvervein':
+  /Beacon/.test(room.curio)?'beacon':/Sledge|Pilgrim/.test(room.curio)?'sledge':/Cairn/.test(room.curio)?'stonecairn':
+  /Herbs/.test(room.curio)?'herbs':/Iron Box/.test(room.curio)?'ironbox':/Echo|Hay Rack/.test(room.curio)?'echostone':
+  /Shrine|Waterfall/.test(room.curio)?'shrine':
   /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest'; }
 function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  const kind=roomPropKind(room);
@@ -75,10 +79,11 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
   propRest(ctx,t,x,y);
  }
  else if(kind==='boss'){
-  if(mineOn())propShiftBell(ctx,t,x,y); else propBoss(ctx,t,x,y);
+  if(mineOn())propShiftBell(ctx,t,x,y); else if(summitOn())propSeat(ctx,t,x,y); else propBoss(ctx,t,x,y);
  }
  else{ const f={orecart:propOreCart,barbara:propBarbara,canary:propCanary,winch:propWinch,powder:propPowder,silvervein:propSilverVein,
-   brazier:propBrazier}[kind]; if(f)f(ctx,t,x,y,spent); }
+   brazier:propBrazier,beacon:propBeacon,sledge:propSledge,stonecairn:propCairn,herbs:propHerbs,ironbox:propIronBox,
+   echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire}[kind]; if(f)f(ctx,t,x,y,spent); }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
 function propChest(ctx,x,y,t=0,spent=false){

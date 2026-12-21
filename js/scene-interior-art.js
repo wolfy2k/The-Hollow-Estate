@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-art.js
-   Baked art of the manor rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
+   Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -156,7 +156,8 @@ function intWallFinish(q,W,g,seed,ice){ const H=g.J-g.T,top=g.top-g.T+g.U*.07;
  intFade(q,0,H-g.U*.1,W,g.U*.1+2,0,H,0,H-g.U*.1,dark);
  q.globalCompositeOperation='source-over'; }
 /** Side wall: the same wall run into depth, darker the nearer it comes to the camera. */
-function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5); intWallBase(f.q,W,g,look,side<0?17:29);
+function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5);
+ intWallBase(f.q,W,g,look,side<0?17:29);
  const ext=(side<0?g.xL:VW-g.xR)+VW*.34,d=side<0?g.C-g.xL:g.xR-g.C,s1=1+((d+ext)/d-1)/g.sig;
  const a=intOntoSide(f.c,g,side,1,s1,g.T,g.J,S),q=a.c.getContext('2d'),w=a.c.width; q.globalCompositeOperation='source-atop';
  intFade(q,0,0,w,a.c.height,side<0?w:0,0,side<0?0:w,0,

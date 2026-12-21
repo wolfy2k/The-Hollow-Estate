@@ -19,7 +19,7 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">BENEATH JEŠTĚD · EST. NEVER</div>
   <h1 class="game-title">THE HOLLOW<br>ESTATE</h1>
-  <p class="title-quote">“The manor has kept its table set for thirty winters. Tonight, you are expected.”</p>
+  <p class="title-quote">“The estate has kept its table set for thirty winters. Tonight, you are expected.”</p>
   <div class="title-btns">
    ${saved?`<button class="primary" data-act="continueGame">Continue — Week ${saved.week}</button>`:''}
    <button class="${saved?'':'primary'}" data-act="newGame">${saved?'New Campaign':'Begin the Inheritance'}</button>
@@ -36,7 +36,7 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); }); return; }
- G=freshGame(); applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
+ G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
     +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free), then tap any building to use it. '
@@ -120,8 +120,8 @@ function needUpsHTML(ups){ if(!ups.length)return '';
   <span class="need-txt"><b>Upgrades you can afford</b><span class="need-chips">${ups.map(u=>`<span class="need-chip" role="button"
    tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
 /** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */
-function villageNeeds(){ const ready=G.roster.filter(h=>!h.resting),hs=villageHouses(),groups=new Map();
- for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
+function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),groups=new Map();
+ for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...worksNeeds(),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }
@@ -132,14 +132,14 @@ function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.len
   <div class="vb-march"><span>Ready: ${nHeroes(ready.length)}${go?'':' <span class="small">— four are needed to march</span>'}</span>
   ${uiBtn({label:'Embark',act:'gotoEmbark',tone:go?'primary':''})}</div>`; }
 /** A quest's goal in a few words (the line under its card). */
-function questGoal(m){ return m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
+function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
  :`Explore ${m.need} of ${m.rooms} rooms`; }
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
 function questNextLine(){ const q=G.quests,s=n=>n===1?'':'s',next=nextTimedQuest();
  if(next){ const n=Math.max(1,questTune(next.l).perReveal-q.sinceReveal);
   return `Next notice after ${n} more expedition${s(n)}.`; }
  const l=questLocations().find(x=>questSchedule(x).some(e=>e.how==='boss'&&!q.revealed.includes(e.id))); if(!l)return '';
- const n=Math.max(0,questTune(l).bossManorDone-questDoneAt(l));
+ const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
  return n?`One last notice waits: ${n} more ${PLACES[l.id].mission}${s(n)}.`:'One last notice will be pinned soon.'; }
 /** One pinned quest: name, NEW, danger pips, text, goal and reward, Embark (opens the Road Gate with it chosen). */
 function questCardHTML(m,fresh){

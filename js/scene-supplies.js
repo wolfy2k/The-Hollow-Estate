@@ -32,7 +32,7 @@ function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
   cls:`act-card ${o.cls||''}`,
   label:`<span class="ac-med">${PROVISIONS[o.art]?provIcon(o.art):barIcon(o.art)}${count}</span><span class="ac-txt"><span class="ac-name">${o.label}</span>`
    +`${o.sub?`<span class="ac-sub">${o.sub}</span>`:''}</span>`}); }
-/** The supply belt shows only what works here. At a camp and in the manor: oil and rations; a pouch that cannot be
+/** The supply belt shows only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be
  *  used now is dim but answers a tap with the reason (touch screens have no tooltips).
  *  Between camps: the flare alone, and only where it can be fired. Nothing to use = no belt.
  *  Everything carried is listed in ONE place, behind the Bag in the top bar (packListHTML). */

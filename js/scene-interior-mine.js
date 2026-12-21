@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-mine.js
-   The Drowned Mine, drawn with the manor's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
+   The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
    sleepers on the floor, timber-set doorways, and the live layer (mirror water, ripples, drips, glinting ore, the great wheel).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -122,7 +122,7 @@ function mineFloor(g,look,S){ const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=
  intFade(q,x,y,w,h,0,y,0,y+(FLOOR-g.J)*.5+10,[[0,'rgba(2,3,7,.74)'],[1,'rgba(2,3,7,0)']]);
  intFade(q,x,FLOOR+10,w,VH+64-FLOOR,0,FLOOR+10,0,VH+60,[[0,'rgba(3,4,8,0)'],[1,'rgba(3,4,8,.72)']]);
  return{c,x,y,w,h}; }
-/** Cart track: sleepers across, two worn rails along the wall, where the manor lays its carpet. */
+/** Cart track: sleepers across, two worn rails along the wall, where the estate lays its carpet. */
 function mineTrack(q,g,p){ const a=PORTRAIT?g.sAt(FLOOR-24):1+(g.sF-1)*.66,b=PORTRAIT?g.sAt(FLOOR+24):1+(g.sF-1)*1.26;
  const X=(u,s)=>g.C+u*g.spr(s),st=PORTRAIT?24:62,n=Math.ceil(VW*.9/st)+2,ya=g.yAt(a),yb=g.yAt(b),d=yb-ya;
  for(let i=-n;i<n;i++){ if(extHash(i*3.3)>.93)continue; const u=i*st,o=(extHash(i*7.1)-.5)*6,w=st*.36;
@@ -209,9 +209,10 @@ function mineWheelArt(R0){ const s=R0*2.2,{c,q}=intCanvas(s,s,intRes()),n=10,wd=
 function mineLive(ctx,t,g,P,art){ mineWater(ctx,t,g,P,art); mineGlints(ctx,t,g,P,art); }
 
 /* ---- doorways ---- */
-/** Opening of a doorway: the manor's lancet, or the mine's splayed timber set. Appends to the path unless `fresh`. */
+/** Opening of a doorway: the estate's lancet, or the mine's splayed timber set. Appends to the path unless `fresh`. */
 function intDoorShape(g,x,hw,y,DF,fresh=true){ if(!mineOn())return doorArch(g,x,hw,y,DF,fresh);
- if(fresh)g.beginPath(); const b=hw*.86; g.moveTo(x-hw,DF); g.lineTo(x-b,y); g.lineTo(x+b,y); g.lineTo(x+hw,DF); g.closePath(); }
+ if(fresh)g.beginPath(); const b=hw*.86;
+ g.moveTo(x-hw,DF); g.lineTo(x-b,y); g.lineTo(x+b,y); g.lineTo(x+hw,DF); g.closePath(); }
 /** A timber set (two raking legs, a heavy cap, wedges, a lamp hook) round a plank gate with iron straps. */
 function mineDoorArt(f,l,x,T,w,h,DF,seed){ const hw=w/2,b=hw*.86,R0=INT_RIM*1.5;
  f.save(); intDoorShape(f,x,hw,T,DF); f.clip(); f.fillStyle='#04060a'; f.fillRect(x-hw,T,w,h);

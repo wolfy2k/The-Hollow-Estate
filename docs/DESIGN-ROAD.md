@@ -18,7 +18,7 @@
 - No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle
   (`tripWasIdle` / `finishIdleTrip`): "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
   shop, return heal and quirk rolls all untouched). The start map of each departure camp is kept in `G.path.depart[N]`
-  (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the manor, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
+  (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the estate, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
@@ -38,13 +38,14 @@
   so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, camp-only) is what keeps the party
   Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.
   (Before this, drain was 12-16 and rest +15, so the lantern died for good at ~camp 5.)
-- Locations (`LOCATIONS`, `G.locations`): the Frozen Manor (camp 5) and the Drowned Mine (camp 10) are discovered
+- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 5, internal id `estate`), the Drowned Mine (camp 10) and the Ještěd Summit (camp 15) are discovered
   automatically when the party stands at their camp (arriving or setting out). Their sign then stands at that camp only, for good, and is
   their door (owner rule 2026-12, `js/expedition-gate.js`): it lists the place's posted quests; going in banks the road run like Ride Home
   (its summary, a week passes; an idle trip skips both), then the same party goes in with the pack it carries. The village Road Gate stays a way in too.
   Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
-  and 3 manor missions are done. The second location is the **Drowned Mine** (`mineCamp` 10, owner's go-ahead 2026-12; see
-  `docs/DESIGN-LOCATIONS.md`). Further locations: no new content without the owner.
+  and 3 estate missions are done. The second location is the **Drowned Mine** (`mineCamp` 10, owner's go-ahead 2026-12; see
+  `docs/DESIGN-LOCATIONS.md`); the third, out of doors, is the **Ještěd Summit** (`summitCamp` 15, with new quest kinds:
+  ascent, kindle, hunt, race). Further locations: no new content without the owner.
   The framework (difficulty from the best camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission scales like the road at its *effective camp* = `max(unlock camp, best) + offset`
   (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` 1.1). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).

@@ -43,7 +43,7 @@ interface Scene {
   _lightQ?: number[]; _darkCv?: HTMLCanvasElement;
   /** per side (0 heroes, 1 enemies) figure bounds this frame: [minX,maxX,top,bottom] ×2, NaN = none */
   _figB?: number[];
-  _intWarm?: number; /* frames idle in a manor room: paces intWarm */
+  _intWarm?: number; /* frames idle in an estate room: paces intWarm */
   raf: number; lastT: number; frameMs?: number; _drawErrs?: number; _badSizeSince?: number;
 }
 
@@ -56,6 +56,16 @@ interface Hero {
   kit: number[];
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
   tavernUsed?: boolean;
+  /** Worksite id the hero works at (a G.works.sites key); null/absent = not working. */
+  work?: string | null;
+}
+
+/** A worksite beside the road (docs/PLAN-WORKSITES.md). */
+interface WorkSite {
+  plot: number; plan: string; weeks: number; stop: string; left: number | null;
+  total: { gold: number; food: number }; worked: number;
+  last?: { week: number; gold?: number; food?: number; idle?: boolean;
+    home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' | 'full' } };
 }
 
 /** A fighter during combat (hero or enemy). */
@@ -111,6 +121,8 @@ interface Room {
   threat?: number;
   /** Camp rest taken this visit. */
   rested?: boolean;
+  /** Summit quests (js/expedition-summit.js): the summit cross of an ascent; a room where the White Alpha waits (hunt). */
+  peak?: boolean; alpha?: boolean;
 }
 
 interface Expedition {
@@ -119,7 +131,7 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
-  /** picks the manor rooms' decoration for this run (cosmetic; absent on older saves) */
+  /** picks the estate rooms' decoration for this run (cosmetic; absent on older saves) */
   lookSeed?: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
@@ -128,11 +140,13 @@ interface Expedition {
   startCamp?: number; camp?: number; newBest?: boolean;
   /** The party marched out of its starting place. */
   departed?: boolean;
-  /** The manor was discovered during this run (it does not count towards the next quest post). */
+  /** The estate was discovered during this run (it does not count towards the next quest post). */
   foundHere?: boolean;
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
   foeDepth?: number;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
+  /** Summit quests: progress (ascent 0/1, beacons lit, the Alpha beaten) and the storm of a race (+1 per room walked). */
+  goal?: number; storm?: number;
   /** Battles won this run (road ambushes included); a flare or a retreat pays XP for these only. */
   wins?: number;
   /** A battle was started this run (won, lost or fled): the trip counts, so the week passes on the way home. */
@@ -153,8 +167,8 @@ interface Game {
     depart?: Record<number, any> };
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
-  /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
-  quests: { revealed: string[]; sinceReveal: number; manorDone: number; done: Record<string, number>; seen: string[]; cleared: string[];
+  /** Estate quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, estate missions done, ids already viewed. */
+  quests: { revealed: string[]; sinceReveal: number; estateDone: number; done: Record<string, number>; seen: string[]; cleared: string[];
     freed: string[]; sinceHero: number; heroQuest: { cls: string; mission: string } | null };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
@@ -164,10 +178,14 @@ interface Game {
   store: Record<string, number>;
   /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
   coachWeek?: number;
+  /** Highest village stage already announced (0 Hamlet, 1 Village, 2 Town); absent on old saves (taken silently). */
+  stageSeen?: number;
   /** Paid arrival shuffles bought this week (the price rises with each). */
   coachRolls?: number;
   /** Supplies: trinket ids offered for sale this week (rerolled on every return). */
   shopStock?: string[];
+  /** Worksites beside the road (docs/PLAN-WORKSITES.md): cleared plot indices and each standing worksite by id. */
+  works?: { cleared: number[]; sites: Record<string, WorkSite> };
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean;
 }
 
@@ -186,5 +204,9 @@ interface UIState {
   rosOpen?: boolean; heroAsk?: string | null;
   /** Map village: ids of the party just back from the road (walk home once through the gate, then cleared). */
   vReturn?: string[] | null;
+  /** Worker walks still to play on the village map (docs/PLAN-WORKSITES.md): out = to the site, else home to the gate; t0 = ms start. */
+  vWork?: { id: string; plot: number; out: boolean; t0: number }[];
+  /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
+  vGrow?: { id: string; from: string; start: number; until: number } | null;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
 }

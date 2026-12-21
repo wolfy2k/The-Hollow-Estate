@@ -166,5 +166,5 @@ def village():
 
 if __name__ == '__main__':
     p, q = perkmistr(), permonik(); print('perkmistr', p.size, 'permonik', q.size)
-    v = village(); print('v-mine', v.size, round(v.width / v.height, 3)); V = Image.new('RGB', (1400, 730), (120, 140, 176)); V.paste(v, (10, 10), v); m = load('v-manor'); V.paste(m, (700, 4), m); V.save('.tmp/vmine.png')
+    v = village(); print('v-mine', v.size, round(v.width / v.height, 3)); V = Image.new('RGB', (1400, 730), (120, 140, 176)); V.paste(v, (10, 10), v); m = load('v-estate'); V.paste(m, (700, 4), m); V.save('.tmp/vmine.png')
     W = Image.new('RGB', (1500, 900), (44, 50, 62)); W.paste(p, (10, 10), p); W.paste(q, (880, 320), q); p.thumbnail((300, 300)); W.paste(p, (1200, 10), p); W.save('.tmp/mineart.png')

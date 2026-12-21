@@ -7,7 +7,7 @@
 const _vHeroOut=new Set();
 /** A hero free to stroll: not resting, not afflicted (those wait by a house), not already out. */
 function villagePickHeroWalker(){
- const free=G.roster.filter(h=>!h.resting&&!h.affliction&&!_vHeroOut.has(h.id));
+ const free=G.roster.filter(h=>heroReady(h)&&!h.affliction&&!_vHeroOut.has(h.id));
  return free.length?free[FRI(0,free.length-1)]:null; }
 /** Who waits by which house: afflicted heroes by the Sanitarium, resting ones by the Tavern or Abbey (at most 3 a house). */
 function villageWaiting(houses){ const at={tavern:[],abbey:[],sanitarium:[]};

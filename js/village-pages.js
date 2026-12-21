@@ -7,7 +7,8 @@
 /* ---- shared pieces ---- */
 /** A row of fact chips under the page header; a chip is a string or {t, warn}. */
 function pgChips(list){ return `<div class="pg-chips">${list.filter(Boolean).map(c=>typeof c==='string'
- ?`<span class="pg-chip">${c}</span>`:`<span class="pg-chip${c.warn?' warn':''}">${c.t}</span>`).join('')}</div>`; }
+ ?`<span class="pg-chip">${c}</span>`
+ :`<span class="pg-chip${c.warn?' warn':''}"${c.tip?` title="${c.tip}"`:''}>${c.t}</span>`).join('')}</div>`; }
 /** One line that says, once for the whole page, why its buttons are off ('' = nothing). */
 function pgWhy(text){ return text?`<p class="small pg-why">${text}</p>`:''; }
 /** The page's list of rows, or a quiet line when it is empty. */
@@ -36,7 +37,8 @@ function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
 /* ---- Tavern & Abbey: stress relief ---- */
 /** Why a hero is not served here ('' = can be): resting, calm, or (Tavern) already drank this week. */
-function pgReliefWhy(kind,h){ return h.resting?'Resting':h.stress<15?'Under 15 stress':kind==='tavern'&&h.tavernUsed?'Drank this week'
+function pgReliefWhy(kind,h){ return h.resting?'Resting':kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?'Under 15 stress'
+  :kind==='tavern'&&h.tavernUsed?'Drank this week'
   :kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:''; }
 /** Tavern or Abbey page: every hero, stress now → after; those it cannot help are dimmed with the reason. */
 function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
@@ -58,16 +60,18 @@ function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy or resting heroes are dimmed. */
 function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
- const neg=h=>h.quirks.filter(n=>QUIRKS_NEG.some(q=>q.n===n)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>!h.resting&&sick(h);
+ const neg=h=>h.quirks.filter(n=>QUIRKS_NEG.some(q=>q.n===n)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
  const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They come back after the next expedition.'
   :G.gold<cheap?`The cheapest treatment costs ${cheap}g; you have ${G.gold}g.`:'';
- const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),off=!s.left||h.resting||short;
+ const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
+  off=!s.left||!heroReady(h)||short;
   const probs=(h.affliction?pgProblem(h.affliction,'aff',`affliction · stress capped at ${cap}`,
    uiBtn({label:`Cure · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
    +neg(h).map(n=>pgProblem(n,'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
-  const note=h.resting?'<span class="small">Resting: back after the next expedition.</span>'
+  const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
+   :h.resting?'<span class="small">Resting: back after the next expedition.</span>'
    :!sick(h)?'<span class="small">No affliction or bad quirk to treat.</span>'
    :short?`<span class="small">${SHORT_WHY}: treatment would leave the party short.</span>`
    :!s.left?'<span class="small">No beds left this week.</span>':'';
@@ -94,16 +98,17 @@ function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>
 /* ---- Stagecoach: arrivals ---- */
 function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
  const missing=Object.keys(CLASSES).filter(c=>!names.has(c)).map(c=>CLASSES[c].name);
- const card=(h,i)=>`<div class="pg-card">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p>
-  <div>${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small">${CLASSES[h.cls].desc}</p>
+ const card=(h,i)=>`<div class="pg-card"><div class="pg-card-head">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p></div>
+  <div class="pg-card-tags">${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small pg-desc">${CLASSES[h.cls].desc}</p>
   ${uiBtn({label:`Recruit ${esc(h.name.split(' ')[0])}${recruitCost(h)?` · ${recruitCost(h)}g`:''}`,act:'recruit',a1:i,
    disabled:full||G.gold<recruitCost(h),cls:'btn-block',aria:`Recruit ${esc(h.name)}, ${CLASSES[h.cls].name}, ${recruitCost(h)} gold`})}
   ${full?'':pgPoor(false,recruitCost(h))}</div>`;
  return pgChips([`Roster ${G.roster.length}/${rosterCap()}`,`${3+G.upgrades.coach} arrivals a week`,
    `Level 1 is free, +${TUNE.shop.recruitPerLevel}g per level above`,
-   missing.length?`No ${missing.join(' or ')} yet`:'Every class on the roster'])
+   missing.length?{t:`${missing.length} class${missing.length===1?'':'es'} not on the roster yet`,
+    tip:missing.join(', ')}:'Every class on the roster'])
   +pgWhy(full?'The roster is full. Dismiss a hero (Roster) or upgrade the Stagecoach to make room.':'')
-  +`<div class="pg-up"><div class="pg-up-txt"><b>Shuffle the arrivals</b>
+  +`<div class="pg-up pg-tool"><div class="pg-up-txt"><b>Shuffle the arrivals</b>
    <span class="small">Send this week's coach away and meet a fresh set.
    Each shuffle in a week costs ${TUNE.shop.shuffleStep}g more.</span></div>
    <div class="act">${uiBtn({label:`Shuffle · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${pgPoor(false,sh)}</div></div>`
@@ -114,7 +119,7 @@ const EPITAPHS=['The lantern is lit for them still.','Snow covers all debts.','T
  'Gone to keep the house company.','No bell tolls louder than memory.'];
 function pageGraveyard(){ const n=G.graveyard.length;
  const row=(d,i)=>`<div class="pg-row pg-grave">${pgWho(d,true)}<div class="pg-mid"><span class="small">Fell in week ${d.week}.
-  ${esc(d.cause||'The manor keeps its own counsel.')}</span>
+  ${esc(d.cause||'The estate keeps its own counsel.')}</span>
   <span class="small pg-epitaph">“${EPITAPHS[i%EPITAPHS.length]}”</span></div></div>`;
  return pgChips(['Recruits arrive calm: no stress, no bad quirk',n?`${n} name${n===1?'':'s'} in stone`:''])
   +(n?pgList(G.graveyard.map(row),'')
@@ -176,7 +181,8 @@ function rosListRow(h){ const sel=h.id===UI.selHero,mh=maxHp(h),s=Math.round(h.s
    <span class="ros-bars"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>
    <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>
    ${levelReady(h)?`<span class="tag lvl">↑ Level ${h.level+2}</span>`:''}
-   ${h.affliction?`<span class="tag aff">${h.affliction}</span>`:h.resting?'<span class="tag">Resting</span>':''}</div></div>`; }
+   ${h.affliction?`<span class="tag aff">${h.affliction}</span>`:h.resting?'<span class="tag">Resting</span>':h.work?workTag(h):''}
+  </div></div>`; }
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
@@ -230,14 +236,14 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
    <span class="spacer"></span>${nav}</div>
   <div class="hp-top"><div class="hp-sum"><p class="small">${c.desc}</p><div>${heroTags(h)}</div></div>
    <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div>
-  ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroDismissHTML(h)}`; }
+  ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them. */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}"><b>${v}</b><span>${k}</span></div>`;
  const t=[tile('HP',st.maxHp,'Maximum health'),tile('Damage',`${st.dmg[0]}–${st.dmg[1]}`,'Damage of a basic hit'),
   tile('Speed',st.spd,'Acts earlier in a round'),tile('Dodge',st.dodge,'Chance to avoid a hit'),
   tile('Protection',`${st.prot}%`,'Damage taken is cut by this much'),tile('Crit',`${st.crit}%`,'Chance of a critical hit'),
-  tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to skill damage, bleed and blight (Guild Hall training, trinkets)'),
+  tile('Skill dmg',`${sg(st.dmgPct)}%`,'Bonus to skill damage, healing, bleed and blight (Guild Hall training, trinkets)'),
   tile('Bleed res',`${st.bleedRes}%`,`Chance to shrug off bleeding (max ${TUNE.combat.dotResMax}%)`),
   tile('Blight res',`${st.blightRes}%`,`Chance to shrug off blight (max ${TUNE.combat.dotResMax}%)`)];
  if(st.acc)t.push(tile('Accuracy',sg(st.acc),'Added to every attack'));
@@ -250,7 +256,7 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>`+${st.dmg[0]-z.dmg[0]}–${st.dmg[1]-z.dmg[1]} damage`,
   armor:z=>`+${st.maxHp-z.maxHp} HP · +${st.dodge-z.dodge} dodge · +${st.prot-z.prot}% protection`,
-  skill:z=>`+${st.dmgPct-z.dmgPct}% damage, healing and DoTs`};
+  skill:z=>`+${st.dmgPct-z.dmgPct}% damage, healing, bleed and blight`};
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
   return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelPips(lvl,max)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):'Not upgraded yet'}</span></div>`; };
@@ -299,14 +305,14 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
  const free=ids.some(t=>!worn.includes(t)&&!owner(t));
  return `<h3 class="cz hp-h">Trinkets <span class="small">${worn.length}/2 worn</span></h3>
   ${pgWhy(worn.length>=2&&free?'Both slots are full: unequip one to equip another.':'')}
-  ${pgList(ids.map(row).filter(Boolean),'None owned. The manor provides, eventually.')}`; }
+  ${pgList(ids.map(row).filter(Boolean),'None owned. The estate provides, eventually.')}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>Dismiss ${esc(h.name)}? They leave the
   village for good, with ${c}g of severance.${G.gold<c?` You need ${c-G.gold}g more.`:''}</span><span class="spacer"></span>
-  ${uiBtn({label:`Yes, dismiss · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c})}
+  ${uiBtn({label:`Yes, dismiss · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({label:'Keep',act:'dismissNo',a1:h.id})}</div>`
-  :`<div class="hp-foot">${uiBtn({label:'Dismiss hero',act:'dismissHero',a1:h.id,tone:'quiet'})}</div>`; }
+  :`<div class="hp-foot">${uiBtn({label:'Dismiss hero',act:'dismissHero',a1:h.id,tone:'quiet',disabled:!!h.work})}</div>`; }
 /* ---- which house shows which page ---- */
 /** The page body of a house: its own content, then its upgrade bar (houses without upgrades have none). */
 function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null;

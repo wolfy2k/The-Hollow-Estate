@@ -19,7 +19,7 @@ graveyard, stagecoach and embark are reused.
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest
   reached (`G.path.best`) are shown dimmed and refuse a click. Click a reached camp = embark from there.
-- **Locations** (Frozen Manor at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
+- **Locations** (Hollow Estate at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
   (embark to it); the next undiscovered one appears as a "? ? ?" rumour once it is within reach (`best + 2` camps).
 - **Shared top bar + minimal corner HUD:** the standard `topbar()` sits above the map (brand, week, gold/crests/busts with spend pops,
   How to play, Settings, Fullscreen), while the map stage corners hold Roster (top left), Journal (top right), Build (bottom left) and
@@ -77,6 +77,40 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
 - Not done yet: seasons / melting snow by week (planned as a later layer).
 
+## Worksites
+Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, numbers and owner decisions: `docs/PLAN-WORKSITES.md`; rules code
+`js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`). The Road, not the village's growth, unlocks them.
+- **Plots.** Two 2x2-cell squares in the forest, one north and one south of the road just past the Road Gate (`TUNE.works.plots`, road coordinates
+  `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. Gold is the only requirement: no camp unlocks them. An unbuilt plot is plain
+  forest (no stake, no sign); it shows only as a dashed square while a site is being placed or moved. The house grid `VGRID` does not change.
+- **Forest exception.** The static world never changes, with one exception: `vClear` opens a small blob at a plot once it is in `G.works.cleared`
+  (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
+  Nothing else in the forest moves. `villageTerrain`'s cache key includes `G.works.cleared`.
+- **Build mode.** The tray lists the worksites after the houses. Picking one (`UI.vPlace = 'lodge'`) lights the free plots
+  (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): every other empty plot lights
+  ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged. A lit plot is a dashed 2x2 square (`.vplot`).
+- **On the map** a site is a button `.vws` with art and a plate showing only its name. Its worker stands beside it (tap = hero page; hidden in Build
+  mode). **Walks:** Assign makes the hero walk from the Road Gate along the road and off it to the site (`worksRoute`, `villageWorkWalks`; they
+  stand beside the site only on arrival); Call home and Demolish walk them back to the gate. The asks are `UI.vWork` (set by `workWalk` in `hub-works.js`);
+  a redraw mid-walk resumes the walk, and Build mode, reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
+
+## Stages and house levels
+Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
+`TUNE.growth.stages` whose charters (`G.village.owned`) and upgrade levels (each house counts at most 3) are both reached; it never goes back.
+`villageGrowthCheck()` (`js/village-growth.js`) toasts a new stage once (`G.stageSeen`; old saves take their stage silently).
+- `VSTYLE.stage[n]` sets the caps and kinds: lamps / props / walkers, fence kinds (0 stone, 1 iron, 2 split-rail), lane surface (mud / cobble / paved).
+  The Hamlet's lamps are torches (`vTorch`, `.vlamp-glow.torch`). `villageSig()` ends in `#g<stage>`, so the decor and terrain re-roll on a change.
+  Stage 1 is the look the village had before stages. Dev: `?fixture=village&stage=0|1|2` forces a stage (all houses stay standing).
+- House pictures per level: `VLEVEL_ART` (`js/village-state.js`) lists delivered levels, e.g. `{tavern:[1,2]}`, files `assets/v-<id>-<n>.webp`.
+  `vPicKey(id)` / `vHouseImg(id)` give the highest delivered level at or below the house's upgrade level (else level 0). Frame rule: a level picture keeps
+  the level-0 canvas size, footprint, door and chimney, so `VDOOR_X`, `VSMOKE` and the forge/horse/waiting spots stay per house (`<id>-<n>` keys may override
+  door/smoke). Each needs a `VWIN` entry keyed `'<id>-<n>'`: run `python tools/winfind.py assets/v-<id>-<n>.webp` and paste its line (`npm run check` enforces it).
+  All 18 are delivered. Guild Hall, Abbey and Sanitarium: today's old art is **level 2** (`v-<id>-2.webp`); their level 0, 1 and 3 are new. Pictures are cut with
+  `python tools/cutout.py --canvas in.png out.webp W H` (keeps the canvas margin, so a small building stays small). `VSMOKE`/`VDOOR_X` take `'<id>-<n>'` overrides (0 = no smoke).
+  **Construction** (`js/village-construct.js`, CSS "Construction" in `css/village.css`, 5.4 s): raising a house or upgrading it to a level with a new picture closes the
+  page, scrolls to the house and plays scaffolding, dust, sparks and a hammer (`SFX.hammer`) while the new picture rises out of the old one (or out of bare ground)
+  and the scaffold drops away. `UI.vGrow={id,from,start,until}` is the state; `--vce` (elapsed ms) lets a re-render carry on. Not played with Reduced motion.
+
 ## Files
 
 | File | Role |
@@ -87,12 +121,16 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
+| `js/village-growth.js` | village stage names, `vTorch`, `villageGrowthCheck()` stage toast, per-picture lookups |
+| `js/village-scaffold.js` | scaffolding and builder drawn over a house under construction |
+| `js/village-construct.js` | the 5.4 s construction sequence when a house is raised or upgraded to a new picture |
 | `js/village-sound.js` | house sounds in view, the new-week bell |
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
+| `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-manor` and `v-mine` (`dev/make_mine_art.py`) |
+| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites use `v-camp` as a stand-in until `v-lodge` and `v-goldmine` are painted |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (`hubRoster`, hero page, hero upgrades, `recruit`).
@@ -131,7 +169,7 @@ player leaves for embark.
 ## Testing (token-cheap)
 
 - **Fast check (~1.5 s, 0 image tokens):** `npm run check` and `npm run smoke -- village` (verifies render, house page, Build rules, move/demolish/plan, deterministic decoration, camp embark, all `v-*.webp` sprites decoded, and zero piece/label/HUD overlaps across desktop, portrait `390x844` and short landscape `800x370`).
-- **Visual check (~2 s, 1 image read):** `npm run shot -- village` writes a 4-panel contact sheet (`.tmp/shot-village.webp`: village, scrolled road/manor, Build tray, portrait mobile). For a custom view: `npm run shot -- "?fixture=village&best=5&manor=1&up=2&scroll=far"`.
+- **Visual check (~2 s, 1 image read):** `npm run shot -- village` writes a 4-panel contact sheet (`.tmp/shot-village.webp`: village, scrolled road/estate, Build tray, portrait mobile). For a custom view: `npm run shot -- "?fixture=village&best=5&estate=1&up=2&scroll=far"`.
 - **Sprite cutouts:** `npm run shot -- sprites` (zero Python needed, writes `.tmp/shot-sprites.webp`) or `python tools/cutout.py --sheet` composites all `assets/v-*.webp` sprites over `#060b13` to spot pale fringes in one read.
 
 ## UX decisions and fixes made along the way

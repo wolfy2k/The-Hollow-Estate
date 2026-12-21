@@ -6,7 +6,7 @@
 /** @type {Mission[]} */
 const MISSIONS=[
  {id:'short',n:'A Short Foray',tier:1,rooms:7,objective:'explore',need:5,reward:350,
-  d:'Explore 5 rooms of the Frozen Manor. A first taste of the cold.'},
+  d:'Explore 5 rooms of the Hollow Estate. A first taste of the cold.'},
  {id:'gather',n:'Relics of the House',tier:1,rooms:8,objective:'gather',need:3,reward:450,
   d:'Recover 3 family relics from the house’s curios, strongboxes and cold fingers.'},
  {id:'medium',n:'The Servants’ Wing',tier:2,rooms:10,objective:'explore',need:8,reward:650,
@@ -84,22 +84,23 @@ const MINE_CURIOS=[
    ['stress',.15,'It comes away in sheets, and underneath it is still growing.']]}];
 /** Discoverable locations (framework: more can be added). `tune` = TUNE.exterior key of the camp where its signpost board first appears;
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
-/* Location fields: `curios` / `foes` = its own curio table and foe pools by mission tier (absent = the manor's, js/combat.js);
+/* Location fields: `curios` / `foes` = its own curio table and foe pools by mission tier (absent = the estate's, js/combat.js);
    `heavy` = [chance, front-line heavies, light escorts] of a heavy group. Its words are in PLACES (js/data-places.js). */
+/** @type {Array<Record<string,any>>} */
 const LOCATIONS=[
- {id:'manor',n:'The Frozen Manor',tune:'manorCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
+ {id:'estate',n:'The Hollow Estate',tune:'estateCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
   bossTrinket:'t11',
   rec:{short:[2,3],gather:[2,3],medium:[3,3],long:[3,4],captive:[3,4],boss:[3,4]},
   // ^ recommended hero level (as shown) per mission: advice, never a lock
-  rumour:'Rumours of a manor beyond the road…',
+  rumour:'Rumours of an old estate beyond the road…',
   d:'The estate house the village once served. Its halls are cold, and not empty.',
-  found:'Between the pines, chimney smoke: a manor, its gate ajar.'
+  found:'Between the pines, chimney smoke: the Hollow Estate, its gate ajar.'
    +' Its sign stands at this camp, and the village carriage can take you there too.'},
  {id:'mine',n:'The Drowned Mine',tune:'mineCamp',art:'loc-mine',
   missions:['adit','votive','pumps','level13','lastshift','perkmistr'],bossTrinket:'t17',
   rec:{adit:[3,4],votive:[3,4],pumps:[4,4],level13:[4,4],lastshift:[4,4],perkmistr:[4,4]},
   offset:{adit:1,votive:1,pumps:3,level13:5,lastshift:2,perkmistr:4},
-  // tier, reward, offset and heirlooms of each quest = its manor counterpart's (dev/dev-mine.js compares them): only the camp differs
+  // tier, reward, offset and heirlooms of each quest = its estate counterpart's (dev/dev-mine.js compares them): only the camp differs
   firstClear:{adit:{crests:2},votive:{busts:2},pumps:{crests:2},level13:{busts:2},lastshift:{crests:1,busts:1},
    perkmistr:{crests:3,busts:3}},
   repeatClear:{pumps:{crests:1},level13:{busts:1}},
@@ -113,9 +114,9 @@ const LOCATIONS=[
   d:'A silver mine sealed the night it flooded. The lamps below were never put out.',
   found:'A timber tower above the snow, its wheel turning with no wind: Saint Barbara’s mine, and the gate is up.'
    +' Its sign stands at this camp, and the village carriage can take you there too.'}];
-/** Manor quest reveal order. `start` = visible the moment the manor is discovered (count: TUNE.quests.initial);
+/** Estate quest reveal order. `start` = visible the moment the estate is discovered (count: TUNE.quests.initial);
     `timed` = one posted every TUNE.quests.perReveal finished expeditions, in this order; `boss` = opens once every other
-    quest is posted and TUNE.quests.bossManorDone manor missions are done. */
+    quest is posted and TUNE.quests.bossEstateDone estate missions are done. */
 const QUEST_SCHEDULE=[
  {id:'short',how:'start'},{id:'gather',how:'start'},{id:'medium',how:'timed'},{id:'long',how:'timed'},
  {id:'captive',how:'timed'},{id:'boss',how:'boss'}];
@@ -148,7 +149,7 @@ const CURIOS=[
   withItem:[['loot',.7,'Cleared in minutes. The passage beyond kept its secrets in gold.'],
    ['heirloom',.3,'A bust of the old lord, grinning through the dust.']]}];
 const EXT_CURIOS=[
- {n:'Overturned Coach',d:'A manor carriage on its flank in the drift. One wheel still ticks in the wind.',
+ {n:'Overturned Coach',d:'An estate carriage on its flank in the drift. One wheel still ticks in the wind.',
   item:'shovel',itemLabel:'Dig out the boot with a shovel',
   bare:[['lootSmall',.5,'Frozen luggage, a cracked flask, and a purse jammed under the bench.'],
    ['hurt',.5,'Splintered oak and frozen iron bite through the gloves.']],
@@ -230,4 +231,8 @@ const EXT_SIGN_HINTS={
  'Ice-Fisher’s Hole':'the ice groans'
 };
 const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
-function findCurio(name){ return CURIOS.find(c=>c.n===name)||MINE_CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }
+/** A curio by name, in any table (the estate's, the road's, or a location's own). */
+/** Curios renamed since a run could have been saved: the old name still finds the new curio. */
+const CURIO_RENAMED={'Frozen Pilgrim':'Horn Sledge','Frozen Waterfall':'Wayside Shrine','The Echo Stone':'The Hay Rack'};
+function findCurio(name){ name=CURIO_RENAMED[name]||name;
+ return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.n===name)||CURIOS[0]; }

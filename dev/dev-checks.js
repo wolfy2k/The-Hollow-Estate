@@ -1,32 +1,32 @@
 /* The Hollow Estate: locations, quests, saves & responsive control regressions (run inside smoke()).
-   Verifies manor discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling. */
+   Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling. */
 'use strict';
 (function (DEV) {
   const { sleep, waitFor, pageErrors, toHub, toCombat, toExterior } = DEV;
 
   async function smokeLocationsAndQuests(step, embarkOffer) {
-    await step('locations: new game hides the manor in embark and on the map; embark shows a rumour', async () => {
-      await toHub({}); if (G.locations.manor !== 'hidden') return 'manor not hidden: ' + JSON.stringify(G.locations);
+    await step('locations: new game hides the estate in embark and on the map; embark shows a rumour', async () => {
+      await toHub({}); if (G.locations.estate !== 'hidden') return 'estate not hidden: ' + JSON.stringify(G.locations);
       if ($('.vloc')) return 'a location shows on the map before it is in reach';
       const gate = $('.vgate'); if (!gate) return 'no Road Gate'; gate.click(); await sleep(40);
       if (!$('#modal-root .vembark')) return 'Road Gate did not open embark';
-      if (!/Rumours of a manor/.test($('#modal-root').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
-      if ($('[data-act="pickDest"][data-a1="manor"]')) return 'manor offered before discovery';
+      if (!/Rumours of an old estate/.test($('#modal-root').innerHTML) || !$('.dest-unknown')) return 'no rumour card in embark';
+      if ($('[data-act="pickDest"][data-a1="estate"]')) return 'estate offered before discovery';
       const ids = embarkOffer();
       return (ids === 'exterior' && UI.mission === 'exterior') || 'embark lists ' + ids;
     });
-    await step('locations: reaching the manor camp discovers the manor, its sign stays there, embark lists its missions', async () => {
-      await toExterior({ camp: String(TUNE.exterior.manorCamp) }); await sleep(250); const s = scene();
-      if (G.locations.manor !== 'discovered') return 'not discovered on arrival';
-      if (JSON.parse(localStorage.getItem(SAVE_KEY)).locations.manor !== 'discovered') return 'not saved';
-      if (!s.doors.some(x => String(x.id) === 'loc:manor')) return 'no sign at the manor camp: ' + s.doors.map(x => x.id);
+    await step('locations: reaching the estate camp discovers the estate, its sign stays there, embark lists its missions', async () => {
+      await toExterior({ camp: String(TUNE.exterior.estateCamp) }); await sleep(250); const s = scene();
+      if (G.locations.estate !== 'discovered') return 'not discovered on arrival';
+      if (JSON.parse(localStorage.getItem(SAVE_KEY)).locations.estate !== 'discovered') return 'not saved';
+      if (!s.doors.some(x => String(x.id) === 'loc:estate')) return 'no sign at the estate camp: ' + s.doors.map(x => x.id);
       finishExpedition(true); await sleep(200); UI.screen = 'hub'; gotoEmbark(); await sleep(60);
       const ids = embarkOffer();
       return (ids === 'short,gather,exterior' && G.quests.revealed.join() === 'short,gather')
         || 'embark lists ' + ids + ' / ' + G.quests.revealed;
     });
     await step('quests: discovery posts exactly 2; the board shows them NEW once, then they count as read', async () => {
-      await toHub({ manor: 1 }); UI.vBoardOpen = false; villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
+      await toHub({ estate: 1 }); UI.vBoardOpen = false; villageToggleBoard(); const h = () => ($('#vboard-panel') || {}).innerHTML || '';
       if (G.quests.revealed.join() !== 'short,gather') return 'revealed ' + G.quests.revealed;
       if ((h().match(/class="nb-new"/g) || []).length !== 2 || !/Next notice after 2 more/.test(h())) return 'board lacks NEW markers / countdown';
       if (unseenQuests().length || /new|!/.test(villageSub('board').t)) return 'opening the board did not mark notices read';
@@ -35,21 +35,21 @@
       embarkQuest('gather'); await sleep(40);
       return (!!$('#modal-root .vembark') && UI.mission === 'gather' && !UI.vBoardOpen) || 'Embark picked ' + UI.mission;
     });
-    await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 manor missions', async () => {
-      await toHub({ manor: 1 }); const rev = () => G.quests.revealed.join();
+    await step('quests: every 2 finished expeditions post one (medium, long); boss needs all + 3 estate missions', async () => {
+      await toHub({ estate: 1 }); const rev = () => G.quests.revealed.join();
       questExpeditionDone(false); if (rev() !== 'short,gather') return 'revealed after 1: ' + rev();
       questExpeditionDone(false); if (rev() !== 'short,gather,medium') return 'after 2: ' + rev();
       gotoEmbark(); await sleep(40);
       const ids = embarkOffer(); if (ids !== 'short,gather,medium,exterior') return 'embark lists ' + ids;
       questExpeditionDone(false); questExpeditionDone(false); if (rev() !== 'short,gather,medium,long') return 'after 4: ' + rev();
-      if (G.bossUnlocked || G.quests.manorDone !== 0) return 'boss open without manor missions';
-      questExpeditionDone(true); questExpeditionDone(true); if (G.bossUnlocked) return 'boss open at 2 manor missions';
+      if (G.bossUnlocked || G.quests.estateDone !== 0) return 'boss open without estate missions';
+      questExpeditionDone(true); questExpeditionDone(true); if (G.bossUnlocked) return 'boss open at 2 estate missions';
       const out = questExpeditionDone(true);
       if (!G.bossUnlocked || !out.includes('Dismiss the Steward')) return 'boss not opened at 3: ' + out;
       return questRevealed('boss') || 'boss not posted';
     });
     await step('quests: summary announces a newly posted quest; old saves load; unknown ids dropped', async () => {
-      await toHub({ manor: 1 }); G.quests.sinceReveal = 1; gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
+      await toHub({ estate: 1 }); G.quests.sinceReveal = 1; gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       finishExpedition(true); await sleep(200);
       if (!/New quest posted: The Servants/.test($('#summary').innerHTML)) return 'no announcement';
@@ -58,10 +58,10 @@
       if (g.quests.revealed.join() !== 'short,gather' || g.bossUnlocked) return 'old save: ' + JSON.stringify(g.quests);
       return defaultQuests({ revealed: ['x', 'long'], sinceReveal: -3 }).revealed.join() === 'long' || 'unknown id kept';
     });
-    await step('locations: the sign stands at the manor camp only, on every visit', async () => {
-      const sign = () => scene().doors.some(x => String(x.id) === 'loc:manor');
-      await toExterior({ start: '5' }); await sleep(150); if (!sign() || G.locations.manor !== 'discovered') return 'none setting out from camp 5';
-      for (const c of ['4', '6']) { await toExterior({ start: c, manor: 1 }); await sleep(150); if (sign()) return 'a sign at camp ' + c; }
+    await step('locations: the sign stands at the estate camp only, on every visit', async () => {
+      const sign = () => scene().doors.some(x => String(x.id) === 'loc:estate');
+      await toExterior({ start: '5' }); await sleep(150); if (!sign() || G.locations.estate !== 'discovered') return 'none setting out from camp 5';
+      for (const c of ['4', '6']) { await toExterior({ start: c, estate: 1 }); await sleep(150); if (sign()) return 'a sign at camp ' + c; }
       return true;
     });
     await step('endless scaling: one step per camp, larger groups deeper, lower camps easier', async () => {
@@ -84,9 +84,9 @@
     });
 
     await step('locations: foe and reward scale follow the best camp; the Endless Path keeps its own scale', async () => {
-      await toHub({ manor: 1 }); const M = id => MISSIONS.find(m => m.id === id), at = (b, id) => { G.path.best = b; return missionScale(M(id)); };
+      await toHub({ estate: 1 }); const M = id => MISSIONS.find(m => m.id === id), at = (b, id) => { G.path.best = b; return missionScale(M(id)); };
       const lo = at(0, 'short'), hi = at(20, 'short');
-      if (lo.camp !== TUNE.exterior.manorCamp + 1 || hi.camp !== 21) return 'effective camps ' + lo.camp + '/' + hi.camp;
+      if (lo.camp !== TUNE.exterior.estateCamp + 1 || hi.camp !== 21) return 'effective camps ' + lo.camp + '/' + hi.camp;
       if (at(5, 'medium').camp !== 8 || at(5, 'long').camp !== 10 || at(5, 'boss').camp !== 9) return 'offsets are off';
       if (!(hi.hp > lo.hp * 1.5 && hi.dmg > lo.dmg && hi.loot > lo.loot)) return 'scale does not grow with the best camp';
       G.path.best = 0; const r0 = missionReward(M('short')); G.path.best = 20;
@@ -95,7 +95,7 @@
       gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
       return /Foes ×\d/.test($('#modal-root').innerHTML) || 'no foe strength on the mission card';
     });
-    await step('locations: a scaled manor fight and the Steward at a high best camp', async () => {
+    await step('locations: a scaled estate fight and the Steward at a high best camp', async () => {
       await toCombat({ enemies: 'ghoul,ghoul,ghoul', best: '20', mission: 'short' }); const hp = EXP.combat.enemies[0].maxHp;
       if (!(EXP.locScale && EXP.locScale.camp === 21) || hp < ENEMIES.ghoul.hp * 2.5) return 'ghoul hp ' + hp + ' scale ' + JSON.stringify(EXP.locScale);
       const dmg = unitStats(EXP.combat.enemies[0]).dmg[0]; if (dmg < ENEMIES.ghoul.dmg[0] * 1.8) return 'ghoul dmg not scaled ' + dmg;
@@ -105,7 +105,7 @@
       function room_ok() { return EXP.locScale.camp === 24; }
     });
     await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
-      await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
+      await toHub({ estate: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       if (!/First clear: \+2 ◆/.test(questClearHTML(MISSIONS[0]))) return 'no first-clear line';
       const c0 = G.crests; finishExpedition(true); await sleep(150);
@@ -114,14 +114,14 @@
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const c1 = G.crests; finishExpedition(true); await sleep(150);
       if (G.crests !== c1 || /First clear|Repeat bonus/.test($('#summary').innerHTML)) return 'a repeat of the short mission paid heirlooms again';
-      const b0 = G.busts, c2 = G.crests; await toHub({ manor: 1 }); G.bossUnlocked = true; questRevealed('boss') || G.quests.revealed.push('boss');
+      const b0 = G.busts, c2 = G.crests; await toHub({ estate: 1 }); G.bossUnlocked = true; questRevealed('boss') || G.quests.revealed.push('boss');
       gotoEmbark(); UI.mission = 'boss'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const cb = G.crests, bb = G.busts; finishExpedition(true); await sleep(150);
       return (G.crests === cb + 3 && G.busts === bb + 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [G.crests - cb, G.busts - bb, G.trinkets];
     });
     await step('locations: repeating the medium and long missions pays one heirloom, the first clear pays its own', async () => {
-      await toHub({ manor: 1 }); G.quests.revealed.push('medium', 'long'); const run = async id => {
+      await toHub({ estate: 1 }); G.quests.revealed.push('medium', 'long'); const run = async id => {
         gotoEmbark(); UI.mission = id; applySuggestedProv(); startExpedition();
         await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide(); UI.screen = 'expedition';
         const c = G.crests, b = G.busts; finishExpedition(true); await sleep(150); UI.screen = 'hub'; return [G.crests - c, G.busts - b];
@@ -131,7 +131,7 @@
         || 'heirlooms ' + JSON.stringify([a, b, c, d]);
     });
     await step('locations: heroes below the advised level earn catch-up XP on a completed quest', async () => {
-      await toHub({ manor: 1 }); gotoEmbark(); UI.mission = 'long'; G.quests.revealed.push('long'); applySuggestedProv(); startExpedition();
+      await toHub({ estate: 1 }); gotoEmbark(); UI.mission = 'long'; G.quests.revealed.push('long'); applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       if (!/below the advised Level 3/.test(levelWarnText(mission(), UI.party.filter(Boolean)) || '')) return 'no embark level warning';
       const id = EXP.party[0], x0 = heroById(id).xp; finishExpedition(true); await sleep(150);
@@ -139,7 +139,7 @@
       return gain === TUNE.expedition.xpWin + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
     });
     await step('locations: the embark Fit line follows the party gear and the best camp', async () => {
-      await toHub({ manor: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');
+      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');
       G.roster.forEach(h => { h.weapon = 0; h.armor = 0; }); const a = partyFit(m, ids);
       G.roster.forEach(h => { h.weapon = 4; h.armor = 4; }); const b = partyFit(m, ids);
       G.path.best = 20; const c = partyFit(m, ids);
@@ -147,7 +147,7 @@
         && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
     });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
-      await toHub({ manor: 1 }); const cls = 'harpooner';
+      await toHub({ estate: 1 }); const cls = 'harpooner';
       if (classAvailable(cls)) return 'class available before the quest';
       if (!HERO_QUEST_CLASSES.every(c => !classAvailable(c)) || Object.keys(CLASSES).filter(classAvailable).length !== 6) return 'not 6 starting classes';
       G.quests.revealed.push('captive'); if (questRevealed('captive')) return 'captive posted without a hero quest';
@@ -172,7 +172,7 @@
       return (EXP.locScale.camp === 22 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 1.5) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
     });
     await step('locations: contracts do not need the Notice Board; old saves still load', async () => {
-      await toHub({ manor: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
+      await toHub({ estate: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
       if (!$('[data-act="pickMission"][data-a1="short"]')) return 'a contract is not selectable without the Board';
       const old = JSON.parse(JSON.stringify(G)); delete old.quests.cleared; const g = normalizeSave(old);
       return (Array.isArray(g.quests.cleared) && !g.quests.cleared.length) || 'old save: ' + JSON.stringify(g.quests);
@@ -372,7 +372,7 @@
       set(u.maxHp, { blight: { ...bleed } }, all); if (shown() !== 'antivenom') return 'blight: ' + shown();
       set(5, {}, all); if (shown() !== 'bandage') return 'hurt: ' + shown();
       set(5, {}, { ...all, bandage: 0 }); if (shown() !== 'antivenom') return 'hurt without bandages: ' + shown();
-      EXP.mode = 'interior'; set(u.maxHp, {}, all); if (shown() !== 'oil') return 'manor: ' + shown();
+      EXP.mode = 'interior'; set(u.maxHp, {}, all); if (shown() !== 'oil') return 'estate: ' + shown();
       EXP.torch = 100; if (shown()) return 'oil offered to a full lantern';
       EXP.torch = 50; set(5, { bleed: { ...bleed }, blight: { ...bleed } }, all);
       if (shown() !== 'bandage,antivenom,oil') return 'all three: ' + shown();

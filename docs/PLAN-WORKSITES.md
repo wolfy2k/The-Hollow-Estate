@@ -1,6 +1,6 @@
 # Plan: worksites beside the road (first step)
 
-Status: **ready to implement, nothing built yet.** Idea and history: `TODO.md`, section "Pracoviště u cesty".
+Status (2026-12-21: the road no longer unlocks the sites, there are two plots, see decisions 1 and 3 and `TUNE.works`): **steps 1–4 and 6 are built (see `git log`); step 5 (the two paintings) waits for the owner.** Until then the camp picture stands in. Idea and history: `TODO.md`, section "Pracoviště u cesty".
 The village's own growth (Hamlet / Village / Town) and the pictures for each house level are a **separate plan**: `docs/PLAN-VILLAGE-GROWTH.md`.
 The two plans do not depend on each other and can be built in either order.
 Every owner decision is written here; an implementing agent should not need to ask anything. All numbers are a first draft and live in
@@ -31,11 +31,11 @@ reports what happened; the site's page keeps a ledger.
 
 | # | Decision |
 |---|---|
-| 1 | Worksites are **unlocked by the road**, not by the village's growth. The village stage (other plan) has nothing to do with them. |
+| 1 | ~~Unlocked by the road~~ **Changed 2026-12-21:** no camp or village stage unlocks worksites; gold is the only requirement, from the first week. |
 | 2 | There is **no separate "clear the forest" step**: building a worksite clears its plot; the clearing is in the price. |
-| 3 | **Two plots**, clearings beside the road just past the Road Gate (like the Manor's clearing). The house grid `VGRID` does not change. More plots later come from further down the road. |
+| 3 | **Changed 2026-12-21:** **two plots**, each a 2x2-cell square in the forest north and south of the road just past the Road Gate (`TUNE.works.plots`, `VSTYLE.plots`): the only places a site can stand. The forest is cut round the building when it is built. The house grid `VGRID` does not change. A site can move for free to the other plot (it is cleared then). |
 | 4 | The player **picks the plot** when building, like placing a house (pick in the tray, then tap a marked plot). |
-| 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-mine.webp`). **The owner provides the paintings**; the camp picture stands in until then. |
+| 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-goldmine.webp`: **not** `v-mine`, that is the Drowned Mine location's art). **The owner provides the paintings**; the camp picture stands in until then. |
 | 6 | Worksites keep **no charter**: demolishing and building again pays the full price. |
 | 7 | The player picks a **work plan**: *Work* (what), *For* (how long), *Stop if* (stress line). Output is **delivered automatically** (no Collect button). |
 | 8 | Both worksites cost **stress only**, never HP. A worker can never reach stress 100 at a worksite. |
@@ -44,7 +44,7 @@ reports what happened; the site's page keeps a ledger.
 | 11 | **Nothing on the map** shows output (no coins, sacks or plates on the site). Reports appear only on the **Notice Board** and in the site's ledger. |
 | 12 | A worker shows in the Roster, on the hero page (with **Call home**), in the embark list (greyed) and stands by the site on the map. |
 | 13 | Old saves are not migrated; a missing field reads as empty (no sites). |
-| 14 | Prices as drafted (the old 600g clearing is folded into the two sites): Hunter's lodge **400g** from camp 3, Gold mine **550g** from camp 5; retuned in step 6. |
+| 14 | **Changed 2026-12-21:** worksites are a **mid-game** purchase, gated by price only: Hunter's lodge **1000g**, Gold mine **1500g** (was 400g from camp 3 / 550g from camp 5). |
 
 Defaults chosen while planning (keep them unless the owner says otherwise): workers may use the Tavern but not the Abbey or Sanitarium;
 a full storehouse ends the lodge's plan; worksite gold is not counted in `G.stats.goldEarned`; without a Notice Board the reports are only in
@@ -57,8 +57,8 @@ its worksite is demolished.
 works:{
  // build price (includes clearing the plot), the camp that must be reached first, the work plans (output and stress for a Level 2 worker)
  sites:{
-  lodge:{cost:400,camp:3,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
-  mine:{cost:550,camp:5,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
+  lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
+  mine:{cost:1500,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
  // the plots appear on the map once this camp is reached (the first worksite's camp)
  plotsCamp:3,
  // by h.level 0..3 (shown Level 1..4)
@@ -81,7 +81,7 @@ works:{
     (see below); that is when *Pelts* make sense.
   - *Careful* (40) from stress 0 on the seam lasts 2 weeks at Level 1, 5 at Level 2, 6 at Level 3, 10 at Level 4.
   - Swapping free Level 1 recruits: 120g per two weeks minus the 50g dismissal (`dismissCost`); not worth it.
-  - Payback: the lodge (400g) about 4 weeks; the mine (550g) about 5 weeks at Level 2; a hired Level 3 (`recruitCost` 200g) on the seam
+  - Payback (2026-12-21 prices): the lodge (1000g) about 10-12 weeks; the mine (1500g) about 8 (Dig deep) to 12 weeks at Level 2; a hired Level 3 (`recruitCost` 200g) on the seam
     under 2 weeks (but they take a roster slot).
 
 ## Rules
@@ -100,7 +100,7 @@ works:{
   `G.works.sites[id] = {plot, plan:<first plan key>, weeks:0, stop:'careful', left:null, total:{gold:0,food:0}, worked:0}`.
   Defaults: the first work plan, *Until stopped*, *Careful*.
 - Demolish (Build mode, select the site, Demolish, confirm): the worker is called home, the site and its ledger are deleted, no refund.
-  Confirm text: "Pull down the Hunter's lodge? Worksites have no charter: building it again costs 400g."
+  Confirm text: "Pull down the Hunter's lodge? Worksites have no charter: building it again costs 1000g."
 
 ### Who can work (`workWhy(h, id)`, '' = allowed; the first matching reason is shown)
 1. `h.work` set → "Already at the Gold mine" (the other site's name).
@@ -175,13 +175,12 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
   while a worksite is selected and a move is possible.
 
 ### Map (`js/village-works.js`, rendered from `renderVillage` next to the location buttons)
-- **Marked plot** (plots on the map, not cleared): a small stake with a ribbon and a few stumps at the plot's road edge, drawn in code.
-  Outside Build mode a tap opens Build mode with the tray (`data-act="hubBuild"`), aria "A plot for a worksite".
+- **Unbuilt plot**: plain forest, no marker (changed 2026-12-21: no stake, no sign). It only shows as a lit square while placing or moving.
 - **Lit plot** (`.vplot`, only while placing or moving a worksite): "Build here" / "Move here", aria with the plot number.
 - **Worksite** (built): button `.vws` like `.vloc`: its art and a label plate with **only the name** (no output, no worker count),
   `data-act="villageWorksite" data-a1="<id>"`. In Build mode a tap selects it (`UI.vSel = id`) so Demolish works (`villageDemolishAsk`
   gets a worksite branch).
-- **Cleared empty plot**: the clearing and its palisade; nothing clickable outside placing/moving.
+- **Cleared empty plot**: the small clearing only (no wall: the site is a remote workplace among the trees); nothing clickable outside placing/moving.
 - **Worker figure**: `villageHeroSVG(h.cls)` standing beside the site (like `villageWaitingHTML`), tap = `heroDetail` (hero page). Hidden in Build mode.
 - Strollers: `village-folk.js` uses `heroReady`, so workers do not walk around.
 
@@ -210,7 +209,7 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
 - built: action `villageWorksite`; lines "Paid **120g** last week" / "Brought **3 rations**" when `last.week === G.week` and something was
   delivered; "**Mira** came home: stress 38 (Careful)" / "…: plan finished" / "…: storehouse full" when `last.home` is from this week;
   "Idle: assign a hero" when nobody works there;
-- unlocked but not built: action `hubBuild`; line "A site by the road: 400g" (only while it can be afforded, like `needsHouses` does for houses).
+- unlocked but not built: action `hubBuild`; line "A site outside the village: 1000g" (only while it can be afforded, like `needsHouses` does for houses).
 The Notice Board is a house (150g) and shows nothing until it is raised; the reports are then still in each site's ledger. That is
 intended (one more reason to raise the board), not a gap.
 
@@ -250,22 +249,22 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 - Plot positions in road coordinates (u along the road, v across it; `vPt` turns them into cells in both orientations), in `VSTYLE.plots`
   (`js/village-state.js`): plot 0 at `u = vCampU(1) + 1.7`, `v = VMID + 3.1` (south/right of the road, opposite the gate campfire);
   plot 1 at `u = vCampU(2) + 1.7`, `v = VMID - 3.1` (north/left). Size and clearing radius like a discovered location (`bw 3.25`, `bh 3.65`,
-  `VSTYLE.locClearR`). Camps 1–3 are always on the map (`villageGeo`: `K >= 3`), so both plots always are too. The Manor (camp 5, north)
+  `VSTYLE.locClearR`). Camps 1–3 are always on the map (`villageGeo`: `K >= 3`), so both plots always are too. The Estate (camp 5, north)
   does not overlap plot 1. Fine-tune with the first shot in step 2; the smoke invariant guards overlaps.
 - Forest: `vClear` opens a blob at each plot in `G.works.cleared`. This is an allowed exception to "the static world never changes"
   (`docs/VILLAGE.md`): the forest changes only inside a plot, and only when it is cleared; write it there. `villageTerrain`'s cache key gets
   `G.works.cleared.join()`.
-- **Palisade** (`vPalisade`, new in `js/village-art.js`): an arc of pointed stakes on the forest side of each cleared plot, baked into the terrain.
-- **Stake** for an uncleared plot (`vStake`, new in `js/village-art.js`): a post with a red ribbon and two or three stumps.
+- ~~Palisade~~ Dropped 2026-12-21: no wall round a built site.
+- ~~Stake~~ Dropped 2026-12-21: an unbuilt plot is plain forest.
 - Placement and shapes stay deterministic (seeded with `villageRng`).
 
 ## Art (the owner provides, the agent cuts)
 
-- Two paintings in the style of the houses and `v-manor` (high 3/4 angle, snowy, warm windows, painted on white): a **hunter's lodge**
+- Two paintings in the style of the houses and `v-estate` (high 3/4 angle, snowy, warm windows, painted on white): a **hunter's lodge**
   (log cabin, antlers over the door, pelts on a rack, chimney smoke) and a **gold mine** (timber-framed adit in a rock face, ore cart on rails, lantern).
-- Cut with `python tools/cutout.py <render> assets/v-lodge.webp 640 722` (and the same for `v-mine`), check with `npm run shot -- sprites`.
+- Cut with `python tools/cutout.py <render> assets/v-lodge.webp 640 722` (and the same for `v-goldmine`; `assets/v-mine.webp` is the Drowned Mine and must not be overwritten), check with `npm run shot -- sprites`.
   If the growth plan's window tool (`tools/winfind.py`) exists by then, use it for their window glows; otherwise give them no glows (`w:''`).
-- Until the files exist, `WORKSITES[id].img` is `v-camp` (placeholder). Swapping the art is a one-line change per site.
+- Until the files exist, `WORKSITES[id].img` is `v-camp` (placeholder; `worksSiteHTML` shrinks the art of `v-camp` with the `.ph` class). Swapping the art is a one-line change per site: set `img` in `WORKSITES` (`js/hub-works.js`), and the `.ph` class falls away by itself.
 
 ## Files
 
@@ -275,10 +274,9 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/data-tuning.js` | `TUNE.works` |
 | `js/state.js` | `heroReady`, `freshGame` field, `normalizeSave` repair |
 | `js/hub-works.js` (new; after `hub-town.js` in `index.html`) | `WORKSITES` (id, n, img, about, plan labels), `worksData`, `worksPlotsOpen`, `worksBuildWhy`, `worksBuild(id, plot)`, `worksMove(id, plot)`, `worksDemolish`, `workerAt(id)`, `weekStress`, `weekYield`, `workWhy`, `workAssign`, `workRecall`, `workSet(id, field, value)`, `worksWeek`; `registerFns` for the actions |
-| `js/village-works.js` (new; after `village-build.js`) | `vPlotSpots`, `worksMapHTML(geo)` (stakes, sites, lit plots while placing/moving, worker figures), `worksPlot(plot)` (build or move there), `worksTrayHTML`, `pageWorksite`, `villageWorksite`, `worksNeeds` (tiles for `villageNeeds`); `registerFns` |
+| `js/village-works.js` (new; after `village-build.js`) | `vPlotSpots`, `worksMapHTML(geo)` (sites, lit plots while placing/moving, worker figures), `worksPlot(plot)` (build or move there), `worksTrayHTML`, `pageWorksite`, `villageWorksite`, `worksNeeds` (tiles for `villageNeeds`); `registerFns` |
 | `js/village-state.js` | `VSTYLE.plots`; `villageSub` uses `heroReady` |
 | `js/village-deco.js` | `vClear` blobs for cleared plots |
-| `js/village-art.js` | `vPalisade`, `vStake` |
 | `js/village.js` | `villageGeo` adds plot spots and glows; `renderVillage` adds `worksMapHTML`; terrain cache key; `villageRefreshModal` `ws:` branch |
 | `js/village-build.js` | `villageTrayHTML` appends `worksTrayHTML()`; `villagePick` and `villageDemolishAsk` worksite branches; Build-mode tap on a site selects it; status line texts |
 | `js/village-folk.js` | `heroReady` for strollers |
@@ -290,8 +288,8 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/ui-widgets.js` | worker tag in `heroTags`, `conditionOf` entry |
 | `js/village-pages.js` | `rosListRow` tag, hero page work row, `heroDismissHTML` disabled for workers, Sanitarium row `off` |
 | `js/embark.js` | `heroReady` (no added lines) |
-| `js/scene-fx.js` | add `v-lodge`, `v-mine` to the preload list (line ~32) once the files exist |
-| `css/village.css` | `.vws`, `.vplot`, stake button (next to `.vloc` in "Houses, gate, camps, locations"), worksite page rows (in "House pages") |
+| `js/scene-fx.js` | add `v-lodge`, `v-goldmine` to the preload list (line ~32) once the files exist |
+| `css/village.css` | `.vws`, `.vplot` (next to `.vloc` in "Houses, gate, camps, locations"), worksite page rows (in "House pages") |
 | `index.html` | the two `<script>` tags (`check` verifies the wiring) |
 | `dev/dev-fixtures.js` | `village` fixture param `works=1` (best camp 5, lodge on plot 0 with a Level 2 worker, mine on plot 1 idle); `place=lodge` works for worksites; `modal=ws:<id>` calls `villageWorksite` |
 | `dev/dev-checks.js` (`DEV.smokeEconomy`), `dev/dev-smoke.js` (`smokeVillage`) | the steps below |
@@ -309,7 +307,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
    exceeds it; a full storehouse delivers what fits, then ends with `why:'full'`; "Turned back" (`finishIdleTrip`) changes nothing; the ledger
    totals match what was delivered; a worker's XP is unchanged; a worker is not offered for the embark party. The `save` suite passes too
    (an old save without `works` loads with no sites).
-2. **Plots on the map.** `VSTYLE.plots`, stakes from `plotsCamp`, `vClear` for cleared plots, palisade, terrain cache key.
+2. **Plots on the map.** `VSTYLE.plots`, stakes from `plotsCamp`, `vClear` for cleared plots, terrain cache key.
    *Done when* `smokeVillage` has a step: plots never overlap the gate, the gate campfire, camps 1–5 or any location, in landscape and portrait;
    the forest changes only inside a plot when it is cleared (compare `vForestTrees` before and after); no stakes before camp 3; and
    `npm run shot -- "?fixture=village&works=1"` looks right.

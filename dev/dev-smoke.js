@@ -48,12 +48,13 @@
       [['campaign', 'combat', 'hub'], () => smokeCampaign(step)],
       [['road', 'camp', 'exterior'], () => smokeRoadAndCamps(step)],
       [['village', 'vworld'], () => smokeVillage(step)],
-      [['location', 'quest', 'manor'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
+      [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
+      [['summit', 'jested'], () => DEV.smokeSummit(step)],
       [['save'], () => DEV.smokeSaves(step)],
-      [['economy', 'build', 'shop'], () => DEV.smokeEconomy(step)]
+      [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }]
     ];
     const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
@@ -96,7 +97,7 @@
       G.gold = 0; const poor = sub('smith').t + sub('guild').t; G.gold = gold; if (poor) return 'forge counts with no gold: ' + poor;
       if (!/can (forge|train)/.test(sub('smith').t + sub('guild').t)) return 'no forge count with gold';
       if (!/^\d+ action/.test(sub('board').t)) return 'board lacks action summary: ' + sub('board').t;
-      G.locations.manor = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = [];
+      G.locations.estate = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = [];
       const bNew = sub('board').t;
       if (!/^1 new!/.test(bNew) || !/action/.test(bNew)) return 'board lacks new! and actions: ' + bNew;
       return !/ready/.test(sub('guild').t) || 'Guild Hall still counts building upgrades';
@@ -117,7 +118,7 @@
       closeModal(); return true;
     });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
-      await toHub({ manor: 1 }); const tab = $('[data-act="villageRoster"]');
+      await toHub({ estate: 1 }); const tab = $('[data-act="villageRoster"]');
       if (!tab) return 'no roster button'; tab.click();
       const m = $('#modal-root .vmodal'); if (!m || m.dataset.vh !== 'roster') return 'registered function not dispatched (villageRoster)';
       closeModal(); gotoEmbark(); await sleep(60);
@@ -126,8 +127,8 @@
       if (UI.mission !== want) return 'ACTIONS entry not dispatched (pickMission)';
       $('[data-act="pickDest"][data-a1="road"]').click();
       if (UI.mission !== 'exterior' || !$('.start-picker')) return 'road destination not picked';
-      $('[data-act="pickDest"][data-a1="manor"]').click();
-      return (curDest() === 'manor' && UI.mission !== 'exterior') || 'manor destination not picked';
+      $('[data-act="pickDest"][data-a1="estate"]').click();
+      return (curDest() === 'estate' && UI.mission !== 'exterior') || 'estate destination not picked';
     });
     await step('roster: list beside the hero page; pick, step, keep scroll, dismiss in place', async () => {
       await toHub({}); villageRoster(); const one = () => $('#modal-root .ros');
@@ -178,7 +179,7 @@
       retreatClick(); await sleep(150); confirmRetreat(); await waitFor(() => EXP && EXP.over, 6000);
       const ok = EXP && EXP.over; return ok || 'EXP.over=' + (EXP && EXP.over);
     });
-    await step('manor doors: the way you came is behind the party, the ways on are ahead; walking on and back', async () => {
+    await step('estate doors: the way you came is behind the party, the ways on are ahead; walking on and back', async () => {
       await toExplore({ mission: 'short' });
       const R = EXP.map.rooms, home = EXP.room, far = () => partyPos(partyHeroes().length - 1).x;
       R.forEach((r, i) => { if (i !== home) r.type = 'empty'; });
@@ -200,7 +201,7 @@
       await drawn(); bad = look();
       return bad ? 'after going back: ' + bad : (intBackId(home) === next && scene().facing === 1 && !scene().transit) || 'bad state after going back';
     });
-    await step('manor rooms: every room type draws in its own look, boss room by mission', async () => {
+    await step('estate rooms: every room type draws in its own look, boss room by mission', async () => {
       await toExplore({ mission: 'short' });
       const r = EXP.map.rooms[EXP.room], was = r.type, id = EXP.missionId, seen = [];
       try {
@@ -327,7 +328,7 @@
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
     });
-    await step('a wipe loses everything carried, on the road and in the manor', async () => {
+    await step('a wipe loses everything carried, on the road and in the estate', async () => {
       for (const go of [() => toExterior({ depth: '2' }), () => toExplore()]) {
         await go(); EXP.gold = 300; EXP.crests = 2; EXP.loot = ['Bone Charm'];
         const g0 = G.gold, c0 = G.crests; finishExpedition(false); await sleep(60);
@@ -532,7 +533,7 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
-      villagePlanList(); const pl = $$('.vtray .vplan');
+      villagePlanList(); const pl = $$('.vtray .vplan').slice(0, VBUILD.length); // the worksite rows follow the houses (dev-works.js)
       if (pl.length !== VBUILD.length || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
       const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;
@@ -549,6 +550,35 @@
       villageBuild(); $('.vcamp[data-a1="2"]').click();
       if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
       closeModal(); return !!$('#vworld') || 'village not restored';
+    });
+    await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
+      await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
+      G.stageSeen = 0; if (villageStage() !== 0) return 'a fresh campaign is not stage 0';
+      const ids = VBUILD.map(b => b.id), set = n => { G.village.owned = ids.slice(0, n); };
+      set(6); if (villageStage() !== 0) return 'six charters alone make a village';
+      G.upgrades.tavern = 3; G.upgrades.abbey = 1; if (villageStage() !== 1) return 'six charters + 4 levels is not a village: ' + villageStage();
+      const tt = () => ($('#toast') || {}).textContent || ''; $('#toast') && ($('#toast').textContent = '');
+      villageGrowthCheck(); villageGrowthCheck(); let t = tt();
+      if (!/grown into a village/.test(t) || G.stageSeen !== 1) return 'no village toast: ' + t;
+      $('#toast').textContent = ''; villageGrowthCheck(); if (tt()) return 'toast repeated';
+      G.village.owned = []; if (villageStage() !== 0) return 'stage should follow the charters';
+      G.village.owned = ids.slice(0, 9); G.upgrades.smith = 99; if (villageStage() !== 1) return 'smith levels above 3 counted: ' + villageStage();
+      G.upgrades.guild = 3; G.upgrades.coach = 3; G.upgrades.sanitarium = 2; if (villageStage() !== 2) return 'town not reached: ' + villageStage();
+      delete G.stageSeen; villageGrowthCheck(); if (G.stageSeen !== 2) return 'an old save did not take its stage'; return true;
+    });
+    await step('village house levels: a missing level picture falls back to the highest delivered one below it', async () => {
+      await toHub({}); settings().village = 'map'; render(); const up0 = G.upgrades.tavern, art0 = VLEVEL_ART.tavern;
+      try {
+        delete VLEVEL_ART.tavern; G.upgrades.tavern = 3; if (vHouseImg('tavern') !== 'v-tavern' || vPicKey('tavern') !== 'tavern') return 'empty VLEVEL_ART changes the picture';
+        VLEVEL_ART.tavern = [1]; G.upgrades.tavern = 0; if (vPicKey('tavern') !== 'tavern') return 'level 0 shows a level picture';
+        G.upgrades.tavern = 2; if (vPicKey('tavern') !== 'tavern-1' || vHouseImg('tavern') !== 'v-tavern-1') return 'level 2 did not fall back to 1: ' + vPicKey('tavern');
+        VLEVEL_ART.tavern = [1, 3]; G.upgrades.tavern = 5; if (vPicKey('tavern') !== 'tavern-3') return 'level 3 picture not used';
+        if (villageWindowsHTML('tavern-9') !== '') return 'a level picture without VWIN should have no glows';
+        G.upgrades.tavern = 3; if (!villageGrowMark('tavern', 'v-tavern') || !UI.vGrow || UI.vGrow.from !== 'v-tavern') return 'no construction started';
+        render(); if (!$('.vh.vc .vc-old') || !$('.vh.vc .vc-new') || !$('.vh.vc .vscaf')) return 'construction markup missing';
+        if (villageGrowMark('tavern', vHouseImg('tavern'))) return 'same picture should not build';
+      } finally { villageConstructStop(); if (art0) VLEVEL_ART.tavern = art0; else delete VLEVEL_ART.tavern; G.upgrades.tavern = up0; UI.vGrow = null; }
+      return true;
     });
     await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
@@ -568,7 +598,7 @@
         if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: drop did not build (${got})`;
         villageDemolish('smith'); villageBuild(); villageRaise('smith', sm0[0], sm0[1]);
       }
-      _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
+      villageConstructStop(); _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
     });
     await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
       await DEV.toVillage({ freeze: '1' });
@@ -607,7 +637,7 @@
       return (!!hid && hid.style.opacity === '0') || 'resting hero shown at the house before walking there';
     });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
-      await DEV.toVillage({ best: '5', manor: '1', up: '2', freeze: '1' });
+      await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1' });
       const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);
       if (badImg) return 'broken village sprite: ' + badImg.getAttribute('src');
       const hit = (a, b, pad = 0) => a.left + pad < b.right - pad && a.right - pad > b.left + pad && a.top + pad < b.bottom - pad && a.bottom - pad > b.top + pad;

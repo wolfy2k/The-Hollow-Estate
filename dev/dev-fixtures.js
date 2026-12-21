@@ -16,14 +16,15 @@
     refreshCoach(); save();
   }
   async function toHub(p) {
-    localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
+    villageConstructStop(); localStorage.clear(); newGame(); await sleep(60); closeModal(); buildAll(p); render();
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
-    if (p.manor || p.done != null) { manorState(parseInt(p.done || '0', 10) || 0); render(); }
+    if (p.estate || p.done != null) { estateState(parseInt(p.done || '0', 10) || 0); render(); }
     if (p.mine) { mineState(parseInt(p.mine, 10) - 1 || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
-  /** ?fixture=village[&best=N&manor=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
+    villageConstructStop();
     window.__fixtureReady = false;
     localStorage.clear();
     const st = settings();
@@ -32,12 +33,14 @@
     newGame(); await sleep(40); closeModal(); buildAll(p); const toastEl = $('#toast'); if (toastEl && !p.hint) toastEl.className = 'toast';
     if (p.freeze || p.reduce) document.body.classList.add('reduce-motion');
     if (p.best != null) G.path.best = Math.max(0, parseInt(p.best, 10) || 0);
-    if (p.manor || p.done != null) manorState(parseInt(p.done || '0', 10) || 0);
+    if (p.estate || p.done != null) estateState(parseInt(p.done || '0', 10) || 0);
     if (p.mine) mineState(parseInt(p.mine, 10) - 1 || 0);
+    if (p.works) worksFixture(String(p.works));
     if (p.up != null) {
       const lv = clamp(parseInt(p.up, 10) || 0, 0, 3);
       for (const k of Object.keys(G.upgrades)) G.upgrades[k] = lv;
     }
+    _vStageForce = p.stage != null ? clamp(parseInt(p.stage, 10) || 0, 0, 2) : null;
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
@@ -64,15 +67,23 @@
       if (p.modal === 'roster') villageRoster(true);
       else if (p.modal === 'hero') { heroDetail(G.roster[0].id, 'roster'); if (p.ask) dismissHero(G.roster[0].id); }
       else if (p.modal === 'board' || p.modal === 'journal') villageOpenBoard();
+      else if (/^ws:/.test(p.modal)) worksModal(p.modal.slice(3));
       else if (vBuildOf(p.modal)) villageModal(p.modal);
       const mm = $("#modal-root .modal"); if (mm && p.mscroll) mm.scrollTop = parseInt(p.mscroll, 10) || 0;
     }
     await waitFor(() => $$('img').every(im => im.complete), 2500);
     await sleep(40);
   }
-  /** Manor discovered with initial quests posted, then `done` counted manor expeditions. */
-  function manorState(done) {
-    G.locations.manor = 'discovered'; G.quests = defaultQuests(); revealInitialQuests();
+  /** ?works=stakes (nothing built) | 1 (lodge on plot 0 with a Level 2 worker, mine on plot 1 idle) | lodge | mine (that one only). */
+  function worksFixture(w) {
+    G.gold = Math.max(G.gold, 5000); if (w === 'stakes') return;
+    while (G.roster.length < 6) G.roster.push(newHero('knight'));
+    for (const id of ['lodge', 'mine']) if (w === '1' || w === id) worksBuild(id, id === 'lodge' ? 0 : 1);
+    if (worksData().sites.lodge) { const h = G.roster[0]; h.level = 1; h.stress = 12; h.work = 'lodge'; }
+  }
+  /** Estate discovered with initial quests posted, then `done` counted estate expeditions. */
+  function estateState(done) {
+    G.locations.estate = 'discovered'; G.quests = defaultQuests(); revealInitialQuests();
     for (let i = 0; i < done; i++) questExpeditionDone(true);
   }
   /** The Drowned Mine discovered with every one of its quests posted; done = completed mine missions. */
@@ -102,7 +113,7 @@
     });
   }
   async function toExplore(p) {
-    await toHub({ manor: 1, best: p && p.best }); swapParty(p); gotoEmbark(); await sleep(60);
+    await toHub({ estate: 1, best: p && p.best }); swapParty(p); gotoEmbark(); await sleep(60);
     if (p && p.mission) { if (missionLocation(MISSIONS.find(m => m.id === p.mission) || MISSIONS[0]).id === 'mine') mineState(); UI.mission = p.mission; } // &mission=<id> &best=N: a scaled location mission (boss: &mission=boss)
     startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000);
@@ -131,7 +142,7 @@
   /** Exterior expedition fixture ("The Ještěd Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
   async function toExterior(p) {
     await toEmbark();
-    if (p.manor) G.locations.manor = 'discovered'; // the road then offers the next location's board
+    if (p.estate) G.locations.estate = 'discovered'; // the road then offers the next location's board
     const startN = Math.max(0, parseInt(p.start || '0', 10) || 0);
     if (G.path.best < startN) G.path.best = startN;
     UI.startCamp = startN; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();

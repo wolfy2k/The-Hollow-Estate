@@ -91,20 +91,21 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
 /** Spawn one walker (hero or villager, sometimes with a child or dog following); `mid` places them already mid-walk. */
 function villageSpawnWalker(geo,gen,mid){
  const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
- if(!w||UI.vBuild||_vWalkN>=VWALK_MAX||!pts)return;
+ if(!w||UI.vBuild||_vWalkN>=villageWalkMax()||!pts)return;
  const frac=mid?-FR(.16,.74):0,hero=FR(0,1)<.4?villagePickHeroWalker():null;
  if(hero){ const arc=villageArc(pts).pop(),d0=frac*(arc/.48*1000);
   villageWalkOne(w,geo,pts,{hero,sz:1.03,sp:.48},d0,gen); return; }
  const k=villagePickWalker(),arc=villageArc(pts).pop(),d0=frac*(arc/k.sp*1000);
  villageWalkOne(w,geo,pts,{kind:k.k,sz:k.sz,sp:k.sp},d0,gen);
- if(k.f&&FR(0,1)<.34&&_vWalkN<VWALK_MAX){ const dog=FR(0,1)<.52;
+ if(k.f&&FR(0,1)<.34&&_vWalkN<villageWalkMax()){ const dog=FR(0,1)<.52;
   villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.68:.68,sp:k.sp},d0+1.05/k.sp*1000*FR(.52,.78),gen); } }
 
-const VWALK_MAX=8;
+/** Most walkers at once: grows with the village stage. */
+function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
-/** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to VWALK_MAX). */
+/** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
+ clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
@@ -164,8 +165,8 @@ function villageRoadIn(geo,i){ const E=villageRoadEdge(geo),off=((i%4)-1.5)*.2+F
  return {fin:E.hid?.05:1.6,pts:[vPt(geo,u0,VMID+vRoadWave(u0)+off),vPt(geo,u1,VMID+vRoadWave(u1)+off*.5),S.to]}; }
 /** Who is at the fire: the party just back, else whoever already sits there, else the first four heroes. */
 function villageFireGroup(back){ const by=id=>G.roster.find(h=>h.id===id);
- const g=(back.length?back:[..._vAtFire]).map(by).filter(h=>!!h);
- return /** @type {Hero[]} */(g.length?g:G.roster).slice(0,4); }
+ const g=(back.length?back:[..._vAtFire]).map(by).filter(h=>!!h&&!h.work); // a worker is not at the fire
+ return /** @type {Hero[]} */(g.length?g:G.roster.filter(h=>!h.work)).slice(0,4); }
 /** Gather the heroes at the fire: those already there stand at once; the others walk in as a group, out of the forest on the
  *  first visit of a campaign or up the road when back from an expedition (a re-render mid-walk puts them at the fire).
  *  Returns ms until the last one has arrived. */
@@ -199,6 +200,7 @@ function villageHideWaiting(ids){ ids.forEach(id=>{ const e=/** @type {HTMLEleme
 /** Houses standing: the heroes at the fire set off one after another through the gate, each to its own house if it waits
  *  by one (resting, afflicted), else to a random door, and vanish there. */
 function villageDepart(geo,gen,P){
+ _vAtFire.forEach(id=>{ const h=G.roster.find(x=>x.id===id); if(!h||h.work)_vAtFire.delete(id); }); // sent to work since
  if(!_vAtFire.size||UI.vBuild)return 0; // while building they stay (hidden) and set off when build mode ends
  const w=$('#vworld'),ch=P.chains; if(!w)return 0;
  if(villageStill()){ _vAtFire.clear(); return 0; }

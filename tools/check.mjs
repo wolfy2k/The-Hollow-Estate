@@ -93,7 +93,7 @@ for (const [f, text] of css) {
 /* 5b. House rules that used to live in prose (CLAUDE.md): cheaper to enforce here than to re-read.
    Annotate a deliberate exception with `// check-ok` on the same line. */
 const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);
-const cosmetic = f => /^(scene-.*|ui.*|audio|village-deco|village-art)\.js$/.test(f);
+const cosmetic = f => /^(scene-.*|ui.*|audio|village-deco|village-art|village-growth|village-construct|village-scaffold)\.js$/.test(f);
 const gameFlow = f => /^(combat|expedition).*\.js$/.test(f);
 for (const [f, text] of Object.entries(src)) {
   for (const [n, l, raw] of codeLines(text)) {
@@ -155,9 +155,14 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
     return null;
   };
   const art = stripComments(src['village-art.js'] || ''), vs2 = stripComments(src['village-state.js'] || '');
-  const win = Object.fromEntries([...((art.match(/const VWIN=\{([\s\S]*?)\n\};/) || [])[1] || '').matchAll(/(\w+):\{ar:([\d.]+)/g)].map(m => [m[1], +m[2]]));
+  const win = Object.fromEntries([...((art.match(/const VWIN=\{([\s\S]*?)\n\};/) || [])[1] || '').matchAll(/'?([\w-]+)'?:\{ar:([\d.]+)/g)].map(m => [m[1], +m[2]]));
   const pics = [...vs2.matchAll(/\{id:'(\w+)',img:'([\w-]+)'/g)].map(m => [m[1], m[2]]);
   for (const m of vs2.matchAll(/VLOC_ART\s*=\s*\{([^}]*)\}/g)) for (const v of m[1].matchAll(/(\w+):\s*'([\w-]+)'/g)) pics.push([v[1], v[2]]);
+  for (const m of vs2.matchAll(/VLEVEL_ART\s*=\s*\{([^}]*)\}/g)) for (const v of m[1].matchAll(/(\w+):\s*\[([\d,\s]*)\]/g))
+    for (const n of v[2].split(',').map(s => s.trim()).filter(Boolean)) {
+      if (!existsSync(join(ROOT, 'assets', `v-${v[1]}-${n}.webp`))) err(`VLEVEL_ART lists ${v[1]} level ${n} but assets/v-${v[1]}-${n}.webp does not exist`);
+      pics.push([`${v[1]}-${n}`, `v-${v[1]}-${n}`]);
+    }
   if (!Object.keys(win).length || !pics.length) warn('could not parse VWIN / house pictures (check.mjs needs updating)');
   else for (const [id, img] of pics) {
     const file = img + '.webp', dim = existsSync(join(ROOT, 'assets', file)) ? webpSize(file) : null;
