@@ -78,3 +78,23 @@ Not [what it must not look like, e.g. "not a skeleton", "no armour"].
 ```
 Checklist before generating: faces LEFT · the whole body is in frame · white background · one glowing accent at most · a cold
 palette · it reads as a silhouette at thumbnail size (try squinting at it).
+
+## Also optional: the map peak and the location card
+Both are code-drawn placeholders today. Paste the Common block first, but swap its "white background" for what each says here.
+
+**Map peak** (`assets/v-summit.webp`, about 600x660, transparent or plain white background, cut out with `tools/cutout.py`):
+```
+A small snowed mountain summit seen from slightly above, like a model on a table: a rocky cone with a tall iron summit cross
+on top, a zig-zag pilgrim path marked by red-white-red posts, a tiny stone hermit's hut at its foot with one warm lit window,
+a weather cross with a burning beacon on the lower slope, a few snowed spruces at the base. Night, cold blue light, the hut
+window and the beacon the only warm lights. Same painterly look as the attached pit-head (v-mine) so they sit side by side.
+```
+Then measure the lit spots with `python tools/winfind.py assets/v-summit.webp` and update `summit` in `VWIN` (`js/village-art.js`).
+
+**Location card** (`assets/loc-summit.webp`, 1200x750, landscape, full scene, no cutout):
+```
+Night on the bare summit of Ještěd above the forest line: crags crusted with snow, a line of waymark posts going up into
+drifting cloud, a full moon. In the middle, Krakonoš, the old lord of the mountains, stands on the path with his staff, his
+grey beard and broad hat white with rime, eyes glowing pale blue. Wind tearing snow off the ridges. Cold, lonely, huge.
+```
+Make `assets/loc-summit-end.webp` from the same picture without him (the end screen after he is beaten).

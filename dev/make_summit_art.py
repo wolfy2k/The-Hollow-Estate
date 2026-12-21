@@ -125,7 +125,93 @@ def krakonos():
     im = paint(im, *beard_part(W, H, rnd), ink=1.1); im = paint(im, *hat_part(W, H, rnd))
     return im
 
+def poly(d, k, pts, fill, ink=None, w=2):
+    d.polygon([(x * k, y * k) for x, y in pts], fill=fill)
+    if ink: d.line([(x * k, y * k) for x, y in pts + pts[:1]], fill=ink, width=int(w * k), joint='curve')
+
+def glow(S, x, y, r, col, a):
+    g = Image.new('RGBA', S, (0, 0, 0, 0)); yy, xx = np.mgrid[0:S[1], 0:S[0]]
+    f = np.clip(1 - np.hypot(xx - x, yy - y) / r, 0, 1) ** 2 * a; b = np.zeros((S[1], S[0], 4), np.float32)
+    b[..., :3] = col; b[..., 3] = f * 255; return img(b)
+
+def rock_texture(S, rnd):
+    """A field (~1 on average) of painted rock: ridged noise at a few scales, cracked along the slope."""
+    g = np.random.default_rng(rnd.randint(0, 999)); out = np.zeros((S[1], S[0]), np.float32)
+    for cell, w in ((90, .5), (40, .3), (16, .2)):
+        n = g.random((S[1] // cell + 2, S[0] // cell + 2)).astype(np.float32)
+        n = np.asarray(Image.fromarray(n, 'F').resize((S[0] + cell * 2, S[1] + cell * 2), Image.BICUBIC))[:S[1], :S[0]]
+        out += (1 - np.abs(n - .5) * 2) * w
+    ridge = np.asarray(Image.fromarray(np.uint8(np.clip(out * 255, 0, 255))).filter(ImageFilter.FIND_EDGES)).astype(np.float32) / 255
+    return .75 + out * .5 - np.clip(ridge * 3, 0, .35)
+
+def paint_texture(im, rnd):
+    """Brush the flat facets with rock grain: strong on rock, faint on snow, none on the lit glass and flame."""
+    a = arr(im); S = im.size; T = rock_texture(S, rnd); lum = a[..., :3].mean(-1) / 255; warm = (a[..., 0] - a[..., 2]) > 60
+    k = np.where(lum > .8, .22, .62); k = np.where(warm, 0, k); f = 1 + (T - 1) * k + grain((S[1], S[0]), rnd, .08)
+    a[..., :3] *= f[..., None]; return img(a)
+
+def village():
+    """assets/v-summit.webp: the peak on the village map. A snowed crag with its summit cross, the waymarked path, a lit hermit's hut."""
+    S = (640, 700); k = 3; rnd = random.Random(15); t = Image.new('RGBA', (S[0] * k, S[1] * k), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
+    ink = (16, 18, 28, 255); dark, mid, lit = (52, 58, 78, 255), (92, 100, 124, 255), (150, 160, 184, 255)
+    sil = [(14, 640), (70, 520), (120, 470), (168, 380), (214, 330), (250, 250), (286, 200), (318, 110), (334, 92), (352, 118),
+           (384, 190), (420, 230), (452, 300), (500, 360), (540, 440), (590, 520), (628, 640), (520, 680), (320, 690), (110, 680)]
+    poly(d, k, sil, dark, ink, 4)
+    for f in ([(334, 92), (318, 110), (286, 200), (250, 250), (214, 330), (250, 360), (300, 300), (330, 200)],
+              [(214, 330), (168, 380), (120, 470), (170, 470), (250, 360)], [(70, 520), (120, 470), (170, 470), (150, 560), (60, 600)],
+              [(330, 200), (300, 300), (250, 360), (300, 420), (346, 330)], [(250, 360), (170, 470), (240, 520), (300, 420)]):
+        poly(d, k, f, lit if f[0][0] > 300 or f[0][0] == 214 else mid)
+    for f in ([(352, 118), (384, 190), (370, 260), (346, 330), (330, 200)], [(420, 230), (452, 300), (430, 380), (384, 330), (370, 260)]):
+        poly(d, k, f, (66, 72, 96, 255))
+    sn, sh = (232, 240, 252, 255), (178, 194, 222, 255)
+    for f in ([(334, 92), (352, 118), (362, 150), (344, 140), (330, 168), (318, 150), (306, 150), (318, 110)],
+              [(286, 200), (300, 214), (318, 206), (330, 230), (296, 250), (262, 262), (250, 250)],
+              [(214, 330), (240, 336), (268, 330), (248, 362), (222, 372), (190, 360)],
+              [(120, 470), (160, 462), (200, 470), (176, 492), (134, 494), (100, 500)],
+              [(384, 190), (402, 214), (420, 230), (404, 246), (386, 236)], [(452, 300), (476, 322), (500, 360), (470, 350), (448, 330)],
+              [(14, 640), (60, 600), (150, 590), (260, 560), (360, 580), (460, 560), (560, 590), (628, 640), (590, 670), (480, 690),
+               (320, 696), (160, 690), (50, 672)]):
+        poly(d, k, f, sn)
+    poly(d, k, [(60, 650), (200, 632), (330, 642), (480, 628), (596, 656), (480, 688), (320, 694), (160, 688)], sh)
+    for x, y, h in ((40, 640, 70), (70, 652, 92), (586, 636, 84), (612, 648, 62), (556, 660, 58)):  # spruces at the foot
+        for i in range(4):
+            w = h * (.42 - i * .08); yy = y - i * h * .22
+            poly(d, k, [(x - w, yy), (x, yy - h * .36), (x + w, yy)], (30, 46, 44, 255), ink, 2)
+            poly(d, k, [(x - w * .7, yy - h * .1), (x, yy - h * .34), (x + w * .5, yy - h * .14)], sn)
+    path = [(300, 676), (250, 620), (310, 560), (236, 500), (290, 430), (250, 370), (300, 300), (290, 230), (330, 140)]
+    d.line([(x * k, y * k) for x, y in path], fill=(132, 146, 176, 255), width=6 * k, joint='curve')
+    d.line([(x * k, y * k) for x, y in path], fill=(206, 216, 236, 255), width=3 * k, joint='curve')
+    for (x, y), h in zip(path[1:-1], (30, 26, 22, 20, 17, 15, 13)):  # red-white-red waymark poles
+        d.line([(x + 8) * k, y * k, (x + 8) * k, (y - h) * k], fill=ink, width=4 * k)
+        for i, c in enumerate(((176, 40, 36, 255), (236, 236, 236, 255), (176, 40, 36, 255))):
+            d.line([(x + 8) * k, (y - h + i * h / 6) * k, (x + 8) * k, (y - h + (i + 1) * h / 6) * k], fill=c, width=2 * k)
+    cx = 334  # the summit cross
+    for w, c in ((9, ink), (5, (70, 52, 40, 255))):
+        d.line([cx * k, 96 * k, cx * k, 10 * k], fill=c, width=w * k); d.line([(cx - 26) * k, 34 * k, (cx + 26) * k, 34 * k], fill=c, width=w * k)
+    d.line([(cx - 27) * k, 30 * k, (cx + 27) * k, 30 * k], fill=sn, width=2 * k); d.line([(cx - 3) * k, 8 * k, (cx + 3) * k, 8 * k], fill=sn, width=2 * k)
+    hx, hy = 430, 560  # the hermit's hut
+    poly(d, k, [(hx, hy), (hx + 110, hy - 6), (hx + 112, hy + 64), (hx - 2, hy + 70)], (84, 80, 86, 255), ink, 3)
+    for i in range(5):
+        for j in range(4): x0 = hx + 6 + j * 26 + (i % 2) * 12; y0 = hy + 8 + i * 12; d.line([x0 * k, y0 * k, (x0 + 18) * k, y0 * k], fill=(56, 52, 60, 255), width=k)
+    poly(d, k, [(hx - 16, hy + 6), (hx + 50, hy - 52), (hx + 128, hy), (hx + 112, hy + 6), (hx + 50, hy - 36), (hx, hy + 10)], (50, 40, 38, 255), ink, 3)
+    poly(d, k, [(hx - 20, hy + 2), (hx + 50, hy - 58), (hx + 132, hy - 4), (hx + 118, hy - 2), (hx + 50, hy - 42), (hx - 4, hy + 6)], sn, (70, 84, 116, 255), 1.5)
+    poly(d, k, [(hx + 22, hy + 22), (hx + 42, hy + 21), (hx + 42, hy + 42), (hx + 22, hy + 43)], (255, 196, 104, 255), ink, 2.5)
+    poly(d, k, [(hx + 66, hy + 18), (hx + 90, hy + 17), (hx + 90, hy + 69), (hx + 66, hy + 70)], (36, 28, 26, 255), ink, 2.5)
+    bx, by = 130, 586  # a lit weather-cross beacon on the lower slope
+    d.line([bx * k, by * k, bx * k, (by - 62) * k], fill=ink, width=6 * k); d.line([(bx - 16) * k, (by - 46) * k, (bx + 16) * k, (by - 46) * k], fill=ink, width=6 * k)
+    d.line([bx * k, by * k, bx * k, (by - 62) * k], fill=(80, 60, 46, 255), width=3 * k)
+    poly(d, k, [(bx - 9, by - 62), (bx + 9, by - 62), (bx + 5, by - 72), (bx - 5, by - 72)], (60, 56, 60, 255), ink, 2)
+    d.polygon([(bx - 6) * k, (by - 72) * k, bx * k, (by - 96) * k, (bx + 6) * k, (by - 72) * k], fill=(255, 170, 70, 255))
+    d.polygon([(bx - 3) * k, (by - 72) * k, bx * k, (by - 86) * k, (bx + 3) * k, (by - 72) * k], fill=(255, 236, 170, 255))
+    out = paint_texture(t.resize(S, Image.LANCZOS), rnd)
+    for x, y, r, c, al in ((hx + 32, hy + 32, 60, (255, 178, 84), .55), (bx, by - 80, 70, (255, 170, 80), .7), (bx, by - 80, 22, (255, 230, 170), .8),
+                           (cx, 40, 90, (200, 220, 255), .18)): out.alpha_composite(glow(S, x, y, r, c, al))
+    out = out.filter(ImageFilter.UnsharpMask(1.4, 60, 2)); lit_ = [(hx + 32, hy + 32, 2.6), (bx, by - 80, 2.4)]
+    box = out.getbbox(); out = out.crop(box); out = out.resize((round(out.width * 660 / out.height), 660), Image.LANCZOS)
+    print('VWIN', ' '.join(f'{(x - box[0]) / (box[2] - box[0]) * 100:.1f},{(y - box[1]) / (box[3] - box[1]) * 100:.1f},{r}' for x, y, r in lit_))
+    out.save(A + 'v-summit.webp', quality=88, method=6); return out
+
 if __name__ == '__main__':
     alpha_wolf().save(A + 'e-alpha.webp', quality=88, method=6)
     krakonos().save(A + 'e-krakonos.webp', quality=88, method=6)
-    print('wrote assets/e-alpha.webp, assets/e-krakonos.webp')
+    v = village(); print('wrote assets/e-alpha.webp, assets/e-krakonos.webp, v-summit', v.size, round(v.width / v.height, 3))

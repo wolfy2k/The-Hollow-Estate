@@ -131,7 +131,7 @@ PLACES.summit={
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  fall:'into the snow',stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
  gate:'the pilgrim way',from:'from the summit',mission:'summit mission',
- endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit',endAlt:'The summit of Ještěd under a clearing sky, its seat of rock empty',
+ endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit of Ještěd under the moon, its crags empty of their lord',
  endLine:'The clouds lift from the summit for the first time in thirty winters. The weather crosses stand black against the stars,'
   +' and the ridge is only a ridge again, cold and honest and nobody’s.'};
 Object.assign(NARR,{

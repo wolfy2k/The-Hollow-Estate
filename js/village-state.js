@@ -29,7 +29,7 @@ const VBUILD=[
  {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks',
   about:"Treats a hero's lasting afflictions and bad quirks, so they can take the road again."}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
-const VLOC_ART={estate:'v-estate',mine:'v-mine'};
+const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit'};
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
 const VLEVEL_ART={tavern:[1,2,3],smith:[1,2,3],coach:[1,2,3],guild:[1,2,3],abbey:[1,2,3],sanitarium:[1,2,3]};
 /** Doorway horizontal position across each 2x2 house (0..1, matched to the painted door/gate in assets/v-*.webp). */
