@@ -16,7 +16,7 @@ const TUNE={
   skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
-  dotBaseChance:30, initRollMax:6, enemyFocusChance:.65,
+  dotBaseChance:30, initRollMax:6, enemyFocusChance:.4, // share of foe attacks aimed at the most hurt or marked hero (else random)
   fleeChance:.65, fleeStressOk:10, fleeStressFail:5, passStressHeal:3,
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
   critHeroStress:10, critPartyStress:2, critKillStressHeal:2,
