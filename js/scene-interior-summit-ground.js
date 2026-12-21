@@ -1,30 +1,38 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-summit-ground.js
    The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
    bare quartzite scree at the top), the trail itself (trampled snow, wind ripples, scree), waymark poles and cairns,
-   rimed spruce tops passing in front of the party, and the whole picture put together.
+   snow blowing in front of the party, and the whole picture put together.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** A spruce stunted by the wind and crusted with rime (námraza): drooping ragged tiers, the windward (left) side
- *  stripped short, feathers of rime growing into the wind. rime 0..1: a frosting on the tips .. a tree turned white. */
-function sumRimeSpruce(q,x,y,h,rime,sd){ const n=14,lean=h*.04*(extHash(sd)-.3);
- q.strokeStyle='#1c140e'; q.lineWidth=Math.max(1.5,h*.025); q.beginPath(); q.moveTo(x,y); q.lineTo(x+lean,y-h); q.stroke();
- for(let i=0;i<n;i++){ if(i>1&&i<n-2&&extHash(sd*1.3+i)<.14)continue; // a gap where the wind broke a tier
-  const f=i/n,yy=y-h*.08-f*h*.88,cx=x+lean*f,wl=h*.17*(1-f*.8)*(.35+.9*extHash(sd+i)),
-  wr=h*.27*(1-f*.8)*(.5+.9*extHash(sd+i*2.3)),dr=h*.05*(1-f*.5)*(.7+.6*extHash(sd*2+i));
-  q.beginPath(); q.moveTo(cx,yy-h*.05); q.quadraticCurveTo(cx+wr*.6,yy-h*.03,cx+wr,yy+dr); // lee side: long, drooping
-  q.lineTo(cx+wr*.55,yy+dr*.55); q.lineTo(cx+wr*.3,yy+dr*.9); q.lineTo(cx,yy+dr*.5);
-  q.lineTo(cx-wl*.5,yy+dr*.9); q.quadraticCurveTo(cx-wl*.8,yy+dr*.2,cx-wl,yy+dr*.6); q.closePath(); // windward: short
-  q.fillStyle=i%2?'#0b1517':'#101c20'; q.fill();
-  if(rime<=0)continue; const a=Math.min(.9,.25+rime*.6),m=Math.round(3+rime*5); q.strokeStyle=`rgba(226,236,248,${a.toFixed(2)})`;
-  q.lineWidth=Math.max(1,h*.012); q.beginPath();
-  for(let k=0;k<m;k++){ const u=(k+extHash(sd+k*3.1+i))/m,bx=cx-wl*.9+(wl+wr*.9)*u,by=yy-h*.04+(Math.abs(u-.35)*dr*1.2),
-   l=h*.022*(1+rime)*(.5+extHash(sd+k+i*5));
-   q.moveTo(bx,by); q.lineTo(bx-l,by-l*.35); } q.stroke(); // rime feathers point into the wind
-  q.fillStyle=`rgba(214,226,242,${(a*.75).toFixed(2)})`; q.beginPath(); q.moveTo(cx-wl*.55,yy-h*.01); // a crust on top
-  q.quadraticCurveTo(cx,yy-h*.06,cx+wr*(.3+rime*.5),yy+dr*(.1+rime*.3)); q.quadraticCurveTo(cx,yy-h*(.02+rime*.015),cx-wl*.55,yy-h*.01);
-  q.fill(); }
- if(rime>.6){ q.fillStyle='rgba(232,240,250,.9)'; q.beginPath(); q.ellipse(x+lean,y-h*.97,h*.02,h*.05,-.2,0,6.283); q.fill(); } }
+/** A Norway spruce in winter: a narrow spire, whorls of branches drooping and turning up at the tips, twigs hanging
+ *  under them like a fringe, snow lying in lumps along each branch. rime 0..1: a dusting .. a tree loaded white. */
+function sumRimeSpruce(q,x,y,h,rime,sd){ const n=Math.round(10+h/34),lean=h*.03*(extHash(sd)-.3);
+ const body=intMix([12+rime*26,22+rime*30,26+rime*36],1),snow=.5+rime*.5,top=[x+lean,y-h];
+ q.fillStyle=body; q.beginPath(); q.moveTo(top[0],top[1]); q.lineTo(x+h*.07,y-h*.12); q.lineTo(x-h*.05,y-h*.12); q.fill(); // dense core
+ q.fillStyle='#1c140e'; q.fillRect(x-h*.012,y-h*.14,h*.024,h*.14);
+ for(let i=1;i<=n;i++){ const f=i/n,yy=y-h+f*h*.86+(extHash(sd+i*.7)-.5)*h*.025,cx=x+lean*(1-f);
+ // top down: each tier hides the fringe above
+  for(const d of [1,-1]){ if(f>.3&&extHash(sd*1.7+i*3+d)<.07)continue; // a branch the wind took
+   const w=h*.24*Math.pow(f,.85)*(.75+.45*extHash(sd+i*2.3+d))*(d<0?.78:1); sumBough(q,cx,yy,d,w,body,snow,sd+i*5+d); } }
+ q.fillStyle='rgba(232,240,250,.92)'; q.beginPath(); q.moveTo(top[0],top[1]); q.lineTo(top[0]+h*.02,top[1]+h*.05); // snow on the spire
+ q.quadraticCurveTo(top[0],top[1]+h*.035,top[0]-h*.016,top[1]+h*.05); q.closePath(); q.fill(); }
+/** One bough of a spruce: from the trunk at (cx,yy) out to one side (dir 1 right, -1 left), drooping, its tip turned up,
+ *  a fringe of hanging twigs under it, a ridge of snow along the top. */
+function sumBough(q,cx,yy,dir,w,body,snow,sd){ const c1=[cx+dir*w*.55,yy-w*.02],p1=[cx+dir*w,yy+w*.34];
+ const B=u=>[(1-u)*(1-u)*cx+2*u*(1-u)*c1[0]+u*u*p1[0],(1-u)*(1-u)*yy+2*u*(1-u)*c1[1]+u*u*p1[1]],th=Math.max(2,w*.12);
+ q.beginPath(); q.moveTo(cx,yy-th); for(let k=1;k<=8;k++){ const b=B(k/8); q.lineTo(b[0],b[1]-th*(1-k/10)); }
+ q.lineTo(p1[0]+dir*w*.06,p1[1]-w*.09); // the tip turns up
+ for(let k=8;k>=0;k--){ const b=B(k/8),l=w*(.16+.2*extHash(sd+k*1.3))*(1-k/14);
+  q.lineTo(b[0]+dir*w*.04,b[1]+th+l); q.lineTo(b[0]-dir*w*.03,b[1]+th*.5); } // twigs hanging in a fringe
+ q.closePath(); q.fillStyle=body; q.fill();
+ const u0=.06+.1*extHash(sd*3.3),u1=.55+.3*extHash(sd*1.9),T=u=>th*(.4+snow*1.4)*Math.sin(Math.PI*(u-u0)/(u1-u0))*
+  (.85+.25*Math.sin(u*17+sd)); q.beginPath(); // a ridge of snow along the top, lumpy, thickest in the middle
+ for(let k=0;k<=10;k++){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.6-T(u)); }
+ for(let k=10;k>=0;k--){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.1+T(u)*.25); }
+ q.closePath(); q.fillStyle='rgba(226,234,246,.95)'; q.fill(); q.fillStyle='rgba(110,128,160,.55)'; q.beginPath();
+ for(let k=0;k<=10;k++){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.1+T(u)*.25); } // its shaded underside
+ for(let k=10;k>=0;k--){ const u=u0+(u1-u0)*k/10,b=B(u); q.lineTo(b[0],b[1]-th*.3); } q.closePath(); q.fill(); }
 /** A stone of quartzite scree, rounded by frost and half buried: pale grey lit from the left, a cap of snow, a drift
  *  banked against its foot. */
 function sumBoulder(q,x,y,r,sd){ const pts=[];
@@ -38,9 +46,9 @@ function sumBoulder(q,x,y,r,sd){ const pts=[];
  q.save(); q.translate(x,y+r*.05); q.scale(1,.2); const g=q.createRadialGradient(0,0,r*.6,0,0,r*1.6); // snow banked round its foot
  g.addColorStop(0,'rgba(140,156,184,.85)'); g.addColorStop(1,'rgba(140,156,184,0)'); q.fillStyle=g;
  q.beginPath(); q.arc(0,0,r*1.6,Math.PI,6.283); q.fill(); q.restore(); }
-/** A quartzite tor (the summit's rock outcrops): blocks stacked and frost-split, rime on their tops. */
-function sumTor(q,x,y,s,sd){ for(let i=0;i<5;i++){ const r=s*(.5-i*.07)*(.8+.4*extHash(sd+i)),dx=(extHash(sd*3+i)-.5)*s*.5;
-  sumBoulder(q,x+dx,y-i*s*.32,r,sd+i*7); } }
+/** A quartzite outcrop (the summit's rocks): a low, wide heap of frost-split blocks, rime on their tops. */
+function sumTor(q,x,y,s,sd){ for(let i=0;i<7;i++){ const t=i<4,r=s*(t?.32:.22)*(.75+.5*extHash(sd+i));
+  const dx=(t?(i-1.5)*.55:(i-5)*.5)*s+(extHash(sd*3+i)-.5)*s*.15; sumBoulder(q,x+dx,y-(t?0:s*.26),r,sd+i*7); } }
 /** The ground right behind the trail: rimed spruces (a wood low down, a few stunted ones higher, none at the top) and scree. */
 function sumShoulderTile(band){ const h=PORTRAIT?150:230;
  return sumTile('shoulder'+band,1300,h,(q,w,H)=>{ const n=[11,6,2][band],rime=[.35,.7,1][band];
@@ -83,10 +91,6 @@ function sumCairn(q,x,y,r,sd){ let yy=y;
  for(let i=0;i<4;i++){ const w=r*(1.3-i*.25),hh=r*(.42-i*.04),dx=(extHash(sd+i)-.5)*r*.3; q.fillStyle=i%2?'#4a5262':'#3a4252';
   q.beginPath(); q.ellipse(x+dx,yy-hh/2,w,hh/2+1,0,0,6.283); q.fill(); q.strokeStyle='#06090e'; q.lineWidth=1.2; q.stroke();
   q.fillStyle='rgba(232,240,250,.9)'; q.beginPath(); q.ellipse(x+dx-w*.15,yy-hh*.9,w*.6,hh*.22,0,0,6.283); q.fill(); yy-=hh; } }
-/** Rimed spruce tops and branches right in front of the camera, passing faster than the trail. */
-function sumFrontTile(){ const h=PORTRAIT?90:150;
- return sumTile('front',1700,h,(q,w,H)=>{ for(const [x,hh] of [[160,1.5],[880,1.1],[1400,1.7]])for(const o of [-w,0,w]){
-  q.save(); q.filter='blur(3px)'; sumConifer(q,x+o,H+H*hh*.5,H*hh,'#060b0e','rgba(120,140,170,.25)'); q.restore(); } }); }
 /* ---- the whole picture ---- */
 /** The landscape behind a clearing (replaces the room's walls and floor). */
 function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),band=summitBand(),rm=reducedMotion();
@@ -102,9 +106,8 @@ function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY()
  const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the land steps back, still sharp
  if(b>0){ ctx.fillStyle=`rgba(6,12,22,${.28*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
  bgEdgeVignette(ctx); bgSnow(s,dt); summitLive(ctx,t,{top:L.stageTop},s,dt); }
-/** In front of the heroes: the rimed rocks of the near slope and ground-skimming spindrift. */
-function drawSummitFront(ctx,t){ const s=scene(),camX=s.camX||0,f=sumFrontTile();
- sumScroll(ctx,f,camX,1.35,VH-f.height+6);
+/** In front of the heroes: spindrift skimming the ground. */
+function drawSummitFront(ctx,t){ const camX=scene().camX||0;
  if(reducedMotion())return; const k=1+(EXP.storm||0)*.15; ctx.save(); ctx.globalCompositeOperation='screen';
  for(let i=0;i<4;i++){ const fx=extWrap(i*390-t*(70+i*24)*k-camX*1.1,VW+520)-260; ctx.save(); ctx.translate(fx,FLOOR+2+i*9);
   ctx.scale(1,.13); const g=ctx.createRadialGradient(0,0,6,0,0,220); g.addColorStop(0,'rgba(220,236,255,.14)');

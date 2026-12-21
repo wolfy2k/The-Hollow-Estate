@@ -57,7 +57,8 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  const found=sc>0?discoverAtCamp(sc):null; // setting out from a camp is standing there too
  EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
- const s=scene(); s.errand=null; s.narrSeen={}; s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
+ const s=scene(); s.errand=null; s.narrSeen={};
+ s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  const te=$('#toast'); if(te)te.className='toast';
@@ -66,8 +67,8 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  if(found)discoveryFx(found);
- hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):'Tap a glowing door to walk'+kbd('←/→ to move · M map'));
- tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5–8 crossroads, and oil, food and rest work only there: Rest by the Fire heals, calms and relights the lantern (Supplies holds the Signal Flare).':'Tap a glowing door to walk.'+kbd('M opens the map.',' ')); }
+ hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):(summitOn()?'Tap a signpost board to walk on':'Tap a glowing door to walk')+kbd('←/→ to move · M map'));
+ tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5–8 crossroads, and oil, food and rest work only there: Rest by the Fire heals, calms and relights the lantern (Supplies holds the Signal Flare).':(summitOn()?'Tap a board on the trail sign to walk on.':'Tap a glowing door to walk.')+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
