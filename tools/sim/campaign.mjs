@@ -4,8 +4,8 @@
      1 level up every hero who has the XP (levelUpHero)
      2 raise houses in --build order (default coach, shop, smith, tavern, guild, board, graveyard, abbey, sanitarium) when the gold
        is there; strictly in order (a dear house is saved for, not skipped)
-     3 recruit free arrivals until the roster holds --roster heroes (default 8); paid ones too while fewer than 4 are ready (a
-       week with no party of four passes with no expedition)
+     3 recruit arrivals until the roster holds --roster heroes (default 8), the most seasoned first: a paid veteran while the gold
+       stays above --reserve (or whenever fewer than 4 are ready), else a free one (a week with no party of four has no expedition)
      4 Restock the storehouse (restockProv: the usual road pack)
      5 the main party (the 4 strongest ready heroes): Tavern for stress 30+, Abbey for 60+ (when a bench hero can stand in),
        Sanitarium for an affliction
@@ -48,9 +48,12 @@ function village(ctx, P, log) {
     if (spot && ctx.villageRaise(id, spot[0], spot[1])) log.push('+' + id); else break; }
   if (ctx.villageHouses().coach) {
     if (G.roster.length + G.coach.length < 4) ctx.refreshCoach();
-    for (let i = 0; i < G.coach.length && G.roster.length < Math.min(P.roster, ctx.rosterCap());)
-      { const c = ctx.recruitCost(G.coach[i]), need = G.roster.filter(ctx.heroReady).length < 4;
-        if ((c === 0 || need) && G.gold >= c) { ctx.recruit(i); log.push(c ? 'r' + c : 'r'); } else i++; }
+    // the most seasoned arrival first: a veteran when the gold (above --reserve) pays for it, else a free one
+    for (let n = 0; n < 12 && G.roster.length < Math.min(P.roster, ctx.rosterCap()); n++) {
+      const need = G.roster.filter(ctx.heroReady).length < 4, ok = h => { const c = ctx.recruitCost(h);
+        return c === 0 || (need ? G.gold >= c : G.gold - c >= P.reserve); };
+      const pickH = G.coach.filter(ok).sort((a, b) => b.level - a.level)[0]; if (!pickH) break;
+      const c = ctx.recruitCost(pickH); ctx.recruit(G.coach.indexOf(pickH)); log.push(c ? 'r' + c : 'r'); }
   }
   { const g = G.gold; ctx.restockProv(); if (g > G.gold) log.push('sup' + (g - G.gold)); }
   const party = mainParty(ctx).map(ctx.heroById);

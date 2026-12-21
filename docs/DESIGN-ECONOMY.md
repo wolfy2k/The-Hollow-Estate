@@ -214,6 +214,12 @@ která je na výbavu a level party snadná, platí méně (až ×0,1), těžká 
 L6 g6 dřív vydělala od kraje vesnice 7 470 g a z campu 15 2 000 g, teď ~2 960 g vs ~2 350 g (z campu 5 ~3 120 g);
 L2 g2 se skoro nezměnila (1 830 → 1 700 g). Pozdní příjem tím klesl asi o polovinu: srovnat při ladění ekonomiky.
 
+### 5b. Zkušenější rekruti podle Dostavníku (2026-12-21)
+Každý upgrade Dostavníku pouští zkušenější příchozí (`arrivalLevel`, `TUNE.shop.recruitMaxLevel` [1,2,3,4] = Level 2/3/4/5),
+nikdy nad nejlepšího hrdinu rosteru − 1; polovina přijde o level níž. Bez upgradu jako dřív (Level 2 jen po 4 misích, 40 %).
+Cena zůstává `recruitPerLevel` × level. Účel: smrt hrdiny nevrací partu na Level 1 (spirála smrti). Sim (100 týdnů, 5 seedů,
+pokračování z nejlepšího campu): level party na konci 3,0 → 4,8.
+
 ## 6. Průběh kampaně a pojistka proti spirále smrti
 
 1. **Týden 1:** Prázdná vesnice. Hráč zdarma postaví `Stagecoach` a `Supplies`, za `277g` nakoupí zásoby (zbyde `173g`; se světlicí `437g`, zbyde `13g`) a vyrazí na Cestu.

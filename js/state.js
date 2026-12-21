@@ -179,4 +179,9 @@ function refreshCoach(){ const n=3+G.upgrades.coach;
  if(G.coachWeek!==G.week){ G.coach=[]; G.coachRolls=0; } // a new week rolls fresh arrivals and resets the shuffle price
  G.coachWeek=G.week; // this week's arrivals are rolled: rebuilding the Stagecoach does not roll them again
  const classes=Object.keys(CLASSES).filter(classAvailable);
- while(G.coach.length<n)G.coach.push(newHero(pick(classes), G.missionsDone>=4&&Math.random()<.4?1:0)); }
+ while(G.coach.length<n)G.coach.push(newHero(pick(classes),arrivalLevel())); }
+/** A Stagecoach arrival's level (0-based): each Stagecoach upgrade lets veterans come, up to TUNE.shop.recruitMaxLevel and never
+    above the roster's best - 1; half arrive a level lower. Unupgraded: Level 2 at most, and only after 4 missions. */
+function arrivalLevel(){ const u=G.upgrades.coach||0; if(!u)return G.missionsDone>=4&&Math.random()<.4?1:0;
+ const best=G.roster.reduce((a,h)=>Math.max(a,h.level),0),cap=Math.max(1,Math.min(TUNE.shop.recruitMaxLevel[u],best-1));
+ return Math.max(0,cap-(Math.random()<.5?1:0)); }

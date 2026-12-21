@@ -155,6 +155,13 @@
       return (a && b && c && d && a.ratio === fitAgainst(s, G.roster.slice(0, 4)).ratio && b.ratio > a.ratio && c.ratio > b.ratio
         && d.ratio > c.ratio && FIT_LABELS.includes(d.label)) || 'fitNow ' + JSON.stringify([a, b, c, d].map(f => f && f.ratio));
     });
+    await step('stagecoach: each upgrade lets more seasoned recruits arrive, never above the roster best - 1', async () => {
+      await toHub({ estate: 1 }); G.roster.forEach(h => { h.level = 0; }); G.roster[0].level = 5; const lv = u => {
+        G.upgrades.coach = u; const a = Array.from({ length: 60 }, () => arrivalLevel()); return [Math.min(...a), Math.max(...a)]; };
+      const r = [0, 1, 2, 3].map(lv); G.roster[0].level = 2; const low = lv(3); G.upgrades.coach = 0;
+      return (r[0][1] <= 1 && r[1][1] === 2 && r[2][1] === 3 && r[3][1] === 4 && r[3][0] === 3 && low[1] === 1)
+        || 'arrivals ' + JSON.stringify({ r, low });
+    });
     await step('pay: a road or mission below the party pays less; the same party is paid more deeper; wounds do not count', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'short');
       G.roster.forEach(h => { h.weapon = 0; h.armor = 0; h.level = 0; h.hp = maxHp(h); }); const weak = roadPayAtCamp(ids, 3);
