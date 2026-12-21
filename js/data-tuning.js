@@ -150,7 +150,7 @@ const TUNE={
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg/loot grow at kneeRate
-  scale:{hpBase:1,hpPerCamp:.2,dmgBase:.95,dmgPerCamp:.11,lootPerCamp:.09,knee:12,kneeRate:.8},
+  scale:{hpBase:1,hpPerCamp:.14,dmgBase:.8,dmgPerCamp:.08,lootPerCamp:.09,knee:12,kneeRate:.8},
   torchStep:[8,11],        // road torch drain per crossroads: a full lantern reaches the next camp around Bright (~53)
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor), so the road is never a dead lantern
   // even with no oil left (a stretch costs ~47; oil on top keeps the party Bright/Radiant)
@@ -168,9 +168,9 @@ const TUNE={
   // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
   campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
-  estateCamp:5,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
-  mineCamp:10,            // ... and the same for the Drowned Mine
-  summitCamp:15,          // ... and the Ještěd Summit
+  estateCamp:6,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
+  mineCamp:14,            // ... and the same for the Drowned Mine
+  summitCamp:22,          // ... and the Ještěd Summit
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

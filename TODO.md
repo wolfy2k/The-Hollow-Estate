@@ -97,9 +97,14 @@ Cesta zůstává otevřená (kouzlo průzkumu). Na staré savy se nehledí (hra 
 ## Stav (2026-12-21)
 | | Místo | Boss | Stav |
 |---|---|---|---|
-| 1 | Hollow Estate (camp 5) | Steward → pečeť 1 | hotovo |
-| 2 | Drowned Mine (camp 10) | Perkmistr → pečeť 2 | hotovo |
-| 3 | Ještěd Summit (camp 15) | Krakonoš → pečeť 3 | hotovo |
+| 1 | Hollow Estate (camp 6) | Steward → pečeť 1 | hotovo |
+| 2 | Drowned Mine (camp 14) | Perkmistr → pečeť 2 | hotovo |
+| 3 | Ještěd Summit (camp 22) | Krakonoš → pečeť 3 | hotovo |
+
+**2026-12-21 (balanc, krok 3):** lokace roztaženy na camp 6 / 14 / 22, pomalejší křivka Cesty (`TUNE.exterior.scale`: hpPerCamp .2→.14,
+dmgPerCamp .11→.08, dmgBase .95→.8) a nepřátelé míří na nejzraněnějšího jen ve 40 % útoků (bylo 65 %; Fair souboj zabil hrdinu ~1× z 10).
+Sim (100 týdnů, 5 seedů, bot `--from=push --fit=Fair`): týdny z nejlepšího campu 16 % → 33 %, Vrchol nalezen 3 z 5 (dřív 0), mrtvých
+19–27 (dřív 15–39). Úmrtí i tempo teď drží ekonomika (gear ~1,5): krok 4.
 | **Finále** | **konec Cesty (~camp 20–22)**, nová úroveň (jméno a téma zatím ne) | **finální boss, potřebuje 3 pečetě** | **udělat** |
 
 ## Co je dnes špatně

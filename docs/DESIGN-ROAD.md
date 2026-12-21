@@ -46,7 +46,7 @@
   so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, camp-only) is what keeps the party
   Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.
   (Before this, drain was 12-16 and rest +15, so the lantern died for good at ~camp 5.)
-- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 5, internal id `estate`), the Drowned Mine (camp 10) and the Ještěd Summit (camp 15) are discovered
+- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14) and the Ještěd Summit (camp 22) are discovered
   automatically when the party stands at their camp (arriving or setting out). Their sign then stands at that camp only, for good, and is
   their door (owner rule 2026-12, `js/expedition-gate.js`): it lists the place's posted quests; going in banks the road run like Ride Home
   (its summary, a week passes; an idle trip skips both), then the same party goes in with the pack it carries. The village Road Gate stays a way in too.

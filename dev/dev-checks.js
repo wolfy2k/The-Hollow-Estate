@@ -60,16 +60,17 @@
     });
     await step('locations: the sign stands at the estate camp only, on every visit', async () => {
       const sign = () => scene().doors.some(x => String(x.id) === 'loc:estate');
-      await toExterior({ start: '5' }); await sleep(150); if (!sign() || G.locations.estate !== 'discovered') return 'none setting out from camp 5';
-      for (const c of ['4', '6']) { await toExterior({ start: c, estate: 1 }); await sleep(150); if (sign()) return 'a sign at camp ' + c; }
+      const at = TUNE.exterior.estateCamp; await toExterior({ start: String(at) }); await sleep(150);
+      if (!sign() || G.locations.estate !== 'discovered') return 'none setting out from camp ' + at;
+      for (const c of [at - 1, at + 1]) { await toExterior({ start: String(c), estate: 1 }); await sleep(150); if (sign()) return 'a sign at camp ' + c; }
       return true;
     });
     await step('endless scaling: one step per camp, larger groups deeper, lower camps easier', async () => {
       await toExterior({}); const hp = d => { EXP.foeDepth = d; return makeEnemyUnit('ghoul', 0, 1).maxHp; };
-      // camp gaps are rolled per run (5-8), so compare camp levels, not fixed depths: level 0 (x1.0) vs Camp 10 (x3.0)
+      // camp gaps are rolled per run (5-8), so compare camp levels, not fixed depths: level 0 (x1.0) vs Camp 10 (x2.4)
       const lo = [1, 2, 3, 4, 5].map(() => hp(1)).reduce((a, b) => a + b);
       const hi = [1, 2, 3, 4, 5].map(() => hp(campDepthOf(10))).reduce((a, b) => a + b);
-      if (!(hi > lo * 2.5)) return 'hp does not scale: ' + lo + ' vs ' + hi;
+      if (!(hi > lo * 2)) return 'hp does not scale: ' + lo + ' vs ' + hi;
       if (!(extScale(80).dmg > extScale(10).dmg && extScale(10).dmg > extScale(1).dmg)) return 'dmg not monotonic';
       const c3 = campDepthOf(3), c4 = campDepthOf(4);
       if (extScale(c3).hp !== extScale(c4 - 1).hp || !(extScale(c4).hp > extScale(c4 - 1).hp)) return 'strength must step once per camp';
@@ -87,7 +88,7 @@
       await toHub({ estate: 1 }); const M = id => MISSIONS.find(m => m.id === id), at = (b, id) => { G.path.best = b; return missionScale(M(id)); };
       const lo = at(0, 'short'), hi = at(20, 'short');
       if (lo.camp !== TUNE.exterior.estateCamp + 1 || hi.camp !== lo.camp) return 'effective camps ' + lo.camp + '/' + hi.camp;
-      if (at(5, 'medium').camp !== 8 || at(5, 'long').camp !== 10 || at(5, 'boss').camp !== 9) return 'offsets are off';
+      const e = TUNE.exterior.estateCamp; if (at(5, 'medium').camp !== e + 3 || at(5, 'long').camp !== e + 5 || at(5, 'boss').camp !== e + 4) return 'offsets are off';
       if (JSON.stringify(hi) !== JSON.stringify(lo)) return 'the scale follows the best camp';
       if (!(at(0, 'long').hp > lo.hp)) return 'a longer mission is not harder';
       G.path.best = 0; const r0 = missionReward(M('short')); G.path.best = 20;
@@ -98,12 +99,12 @@
     });
     await step('locations: a scaled estate fight and the Steward, at a high best camp too', async () => {
       await toCombat({ enemies: 'ghoul,ghoul,ghoul', best: '20', mission: 'long' }); const hp = EXP.combat.enemies[0].maxHp;
-      if (!(EXP.locScale && EXP.locScale.camp === 10) || hp < ENEMIES.ghoul.hp * 2.5) return 'ghoul hp ' + hp + ' scale ' + JSON.stringify(EXP.locScale);
-      const dmg = unitStats(EXP.combat.enemies[0]).dmg[0]; if (dmg < ENEMIES.ghoul.dmg[0] * 1.8) return 'ghoul dmg not scaled ' + dmg;
+      if (!(EXP.locScale && EXP.locScale.camp === TUNE.exterior.estateCamp + 5) || hp < ENEMIES.ghoul.hp * 2.2) return 'ghoul hp ' + hp + ' scale ' + JSON.stringify(EXP.locScale);
+      const dmg = unitStats(EXP.combat.enemies[0]).dmg[0]; if (dmg < ENEMIES.ghoul.dmg[0] * 1.5) return 'ghoul dmg not scaled ' + dmg;
       await toCombat({ enemies: 'steward,servant,doll,widow', best: '20', mission: 'boss' });
       const st = EXP.combat.enemies[0], base = ENEMIES.steward.hp;
       return (st.maxHp > base * 1.4 && st.maxHp < base * 4 && room_ok()) || 'steward hp ' + st.maxHp + ' vs ' + base;
-      function room_ok() { return EXP.locScale.camp === 9; }
+      function room_ok() { return EXP.locScale.camp === TUNE.exterior.estateCamp + 4; }
     });
     await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
       await toHub({ estate: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
@@ -195,7 +196,7 @@
       if (G.quests.heroQuest || questRevealed('captive')) return 'the hero quest stayed open';
       G.quests.sinceHero = 99; const nq = postHeroQuest(); if (!nq || !G.quests.heroQuest || G.quests.heroQuest.cls === cls) return 'no next hero quest';
       await toCombat({ enemies: 'knight,revenant,widow', best: '20', mission: 'captive' });
-      return (EXP.locScale.camp === 7 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 1.1) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
+      return (EXP.locScale.camp === TUNE.exterior.estateCamp + 2 && EXP.combat.enemies[0].maxHp > ENEMIES.knight.hp * 1.1) || 'captors not scaled: ' + JSON.stringify(EXP.locScale);
     });
     await step('locations: contracts do not need the Notice Board; old saves still load', async () => {
       await toHub({ estate: 1 }); villageDemolish('board'); gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);

@@ -14,11 +14,12 @@
       if (EXP.mode !== 'exterior') return 'left the road';
       return (questRevealed('adit') && !questRevealed('perkmistr')) || 'first quests: ' + G.quests.revealed;
     });
-    await step('mine: its sign stands at camp 10 only; it lists the posted quests and goes in after the road summary', async () => {
-      await DEV.toExterior({ start: '9', estate: 1 }); G.locations.mine = 'discovered'; revealInitialQuests();
+    await step('mine: its sign stands at its own camp only; it lists the posted quests and goes in after the road summary', async () => {
+      const mc = TUNE.exterior.mineCamp, ec = TUNE.exterior.estateCamp;
+      await DEV.toExterior({ start: String(mc - 1), estate: 1 }); G.locations.mine = 'discovered'; revealInitialQuests();
       const camp = c => locationBoardOf({ type: 'milestone', camp: c });
-      if (camp(9) || camp(11) || !camp(10) || !camp(5) || camp(5).id !== 'loc:estate') return 'signs at the wrong camps';
-      await DEV.toExterior({ start: '10', estate: 1 }); await sleep(250); const party = [...EXP.party], g0 = G.gold, w0 = G.week;
+      if (camp(mc - 1) || camp(mc + 1) || !camp(mc) || !camp(ec) || camp(ec).id !== 'loc:estate') return 'signs at the wrong camps';
+      await DEV.toExterior({ start: String(mc), estate: 1 }); await sleep(250); const party = [...EXP.party], g0 = G.gold, w0 = G.week;
       EXP.gold = 120; EXP.fought = true; await moveToRoom('loc:mine'); await sleep(60);
       const cards = [...document.querySelectorAll('#modal-root [data-act="pickGate"]')].map(e => /** @type {HTMLElement} */ (e).dataset.a1);
       if (cards.join() !== gateQuests(locationById('mine')).map(m => m.id).join() || !cards.length) return 'chooser lists ' + cards;
@@ -29,7 +30,7 @@
       return (EXP.mode === 'interior' && EXP.party.join() === party.join()) || 'wrong run: ' + EXP.mode + ' ' + EXP.party;
     });
     await step('mine: an idle party at the sign walks straight in (no summary, no week)', async () => {
-      await DEV.toExterior({ start: '10', estate: 1 }); await sleep(250); DEV.mineState(0); const w0 = G.week, oil = EXP.prov.oil;
+      await DEV.toExterior({ start: String(TUNE.exterior.mineCamp), estate: 1 }); await sleep(250); DEV.mineState(0); const w0 = G.week, oil = EXP.prov.oil;
       openLocationGate('mine'); pickGate('adit'); enterGate();
       if (!await waitFor(() => EXP && EXP.missionId === 'adit' && !scene().busy, 10000)) return 'did not go in';
       return (G.week === w0 && EXP.prov.oil === oil && $('#summary').hidden !== false) || 'week ' + (G.week - w0) + ' oil ' + EXP.prov.oil + '/' + oil;
