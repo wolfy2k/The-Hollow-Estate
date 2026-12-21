@@ -120,6 +120,7 @@ const ENEMIES={
 function skillStress(sk){ return Math.round((sk.stress||0)*TUNE.stress.enemyMult); }
 /** What a location boss does on stage: `col` of its ring and burst, the half-HP turn (banner, line, narrator, optional `torch` = the
     lantern falls to this light), and the narrator's line when it dies. */
+/** @type {Record<string,{col:string,flash:string,turn:string,line:string,say:string,torch?:number,shuffle?:number,dies:string}>} */
 const BOSS_ACTS={
  steward:{col:'220,180,255',flash:'190,150,255',turn:'THE HOUSE RULES CHANGE',line:'“You are, I am afraid, becoming a disturbance.”',
   say:'The Steward straightens his cuffs. Somewhere above, every key in the estate turns at once.',torch:0,

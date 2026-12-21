@@ -132,7 +132,7 @@ function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.len
   <div class="vb-march"><span>Ready: ${nHeroes(ready.length)}${go?'':' <span class="small">— four are needed to march</span>'}</span>
   ${uiBtn({label:'Embark',act:'gotoEmbark',tone:go?'primary':''})}</div>`; }
 /** A quest's goal in a few words (the line under its card). */
-function questGoal(m){ return m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
+function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?`Recover ${m.need} relics`:m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
  :`Explore ${m.need} of ${m.rooms} rooms`; }
 /** When the next notice is pinned, spoiler-free ('' when every notice is up). */
 function questNextLine(){ const q=G.quests,s=n=>n===1?'':'s',next=nextTimedQuest();

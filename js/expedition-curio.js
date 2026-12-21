@@ -143,6 +143,7 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   SFX.stress(); floater(hx,hy,'+'+real+' stress','#d8b8ff',28);
   burst(hx,hy+96,20,'160,120,220',120,.8,3);
   extra=`${h.name} is shaken.`; }
+ else if(kind==='beacon')extra=lightBeacon(!useItem);
  else if(kind==='stressHeal'){ h.stress=Math.max(0,h.stress-18);
   SFX.heal(); floater(hx,hy,'−18 stress','#bfe3ff',28);
   motes(hx,hy+96,22,'160,220,255'); extra=`${h.name} breathes easier.`; }

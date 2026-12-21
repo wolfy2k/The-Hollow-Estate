@@ -6,7 +6,7 @@
 /* ---------- expedition logic ---------- */
 /** The curio table of a mission's location. */
 function curioTable(m){ const l=missionLocation(m); return l&&l.curios||CURIOS; }
-function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
+function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],edges=new Set();
  const cols=Math.ceil(Math.sqrt(n*1.7));
  for(let i=0;i<n;i++)rooms.push({id:i,x:(i%cols)+R(-.22,.22),y:Math.floor(i/cols)+R(-.22,.22),
   type:'empty',visited:false,scouted:false,cleared:false,curio:null});
@@ -25,13 +25,15 @@ function genMap(mission){ const n=mission.rooms,rooms=[],edges=new Set();
  const far=depth.indexOf(Math.max(...depth));
  rooms[0].type='entrance'; rooms[0].visited=true; rooms[0].cleared=true;
  if(bossObjective(mission))rooms[far].type='boss';
- const rest=rooms.filter(r=>r.type==='empty').sort(()=>Math.random()-.5);
+ if(mission.objective==='ascent')rooms[far].peak=true; // the summit cross stays an empty clearing
+ const rest=rooms.filter(r=>r.type==='empty'&&!r.peak).sort(()=>Math.random()-.5);
  const battleCount=Math.max(2,Math.round(n*.45));
  rest.forEach((r,i)=>{ if(i<battleCount)r.type='battle';
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';
   else if(i===battleCount+3)r.type='rest'; });
- rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission)).n; });
+ rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission).filter(c=>!c.beacon)).n; });
+ summitMapRules(mission,rooms,depth,far);
  adj[0].forEach(id=>rooms[id].scouted=true);
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
@@ -47,7 +49,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  const map=isExt?departureMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;
  EXP={missionId:mission.id,mode:isExt?'exterior':'interior',tier:isExt?1:mission.tier,locScale:isExt?null:missionScale(mission),
   party:[...party],prov:Object.assign({food:0,oil:0,bandage:0,antivenom:0,key:0,shovel:0,flare:0},UI.prov),
-  torch:100,room:0,map,loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,
+  torch:100,room:0,map,loot:[],gold:0,crests:0,busts:0,relics:0,explored:1,goal:0,storm:0,
   objectiveDone:false,log:[],over:false,combat:null,turns:0,prevRoom:-1,
   depth:d0,maxDepth:d0,foeDepth:d0,startCamp:sc,camp:sc,newBest:false,roadLeg:null,extractedBy:null,
   lookSeed:Math.floor(fxRandom()*997),
@@ -123,12 +125,14 @@ function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
  if(isExterior())return `Crossroads ${EXP.depth||0} · ${extDangerText(EXP.depth)} — press on, return via a Camp or Signal Flare.`;
  if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
+ const sp=summitProgress(m); if(sp)return sp.long;
  if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
  if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;
  return m.objective==='captive'?place().captiveTask:place().bossTask; }
 function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
+ if(summitDone(m))EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
   showBanner('OBJECTIVE COMPLETE','Return in triumph — or let greed decide.',false,2600);
   narrate(place().doneLine);

@@ -81,6 +81,7 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. Burn Oil from Supplies (or in combat, free once per turn) to push the light back up.');
+ summitStormStep();
  if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
  const roll=Math.random();
  if(!wasVisited&&roll<TUNE.expedition.trapChance){ // trap — telegraphed a breath before it springs
@@ -144,6 +145,7 @@ async function moveToRoom(id){ const s=scene();
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
  if(!wasVisited){ to.visited=true; EXP.explored++;
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<TUNE.expedition.roomScoutChance)EXP.map.rooms[n].scouted=true; }); }
+ summitEnter(to);
  s.busy=false; save(); updateHUD(); checkObjective();
  if(to.type==='boss'&&!to.cleared){ narrate(roomFlavor(to),4200); await gsleep(900); enterRoomCombat(); }
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }

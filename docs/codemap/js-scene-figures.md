@@ -1,4 +1,4 @@
-# js/scene-figures.js · 244 lines
+# js/scene-figures.js · 245 lines
 Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 Consts: IDLE_POSE:34
-Functions: unitDrawPos:6 idlePulse:45 idlePose:48 drawUnit:80-128 unitSmoothState:129 unitPoseSway:152 unitDrawFigure:168-210 unitQueuePlate:211
+Functions: unitDrawPos:6 idlePulse:46 idlePose:49 drawUnit:81-129 unitSmoothState:130 unitPoseSway:153 unitDrawFigure:169-211 unitQueuePlate:212

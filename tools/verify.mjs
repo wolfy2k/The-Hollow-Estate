@@ -28,6 +28,7 @@ const RULES = [
   [/^js\/embark\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
   [/^js\/(expedition-(exterior|camp|gate|curio|walk|finish)|locations|scene-exterior[\w-]*)\.js$/, ['road', 'location', 'mine']],
+  [/^js\/expedition-summit\.js$/, ['campaign', 'location', 'mine']],
   [/^js\/(combat[\w-]*|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],

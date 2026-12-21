@@ -86,6 +86,7 @@ const MINE_CURIOS=[
     `missions` = ids of MISSIONS that are only enterable once it is discovered. The Endless Path itself is always available. */
 /* Location fields: `curios` / `foes` = its own curio table and foe pools by mission tier (absent = the estate's, js/combat.js);
    `heavy` = [chance, front-line heavies, light escorts] of a heavy group. Its words are in PLACES (js/data-places.js). */
+/** @type {Array<Record<string,any>>} */
 const LOCATIONS=[
  {id:'estate',n:'The Hollow Estate',tune:'estateCamp',art:'title',missions:['short','gather','medium','long','captive','boss'],
   bossTrinket:'t11',
@@ -230,4 +231,5 @@ const EXT_SIGN_HINTS={
  'Ice-Fisher’s Hole':'the ice groans'
 };
 const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
-function findCurio(name){ return CURIOS.find(c=>c.n===name)||MINE_CURIOS.find(c=>c.n===name)||EXT_CURIOS.find(c=>c.n===name)||CURIOS[0]; }
+/** A curio by name, in any table (the estate's, the road's, or a location's own). */
+function findCurio(name){ return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.n===name)||CURIOS[0]; }

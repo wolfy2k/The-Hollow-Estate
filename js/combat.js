@@ -97,6 +97,7 @@ function locationComposition(t){ const l=missionLocation(mission()); if(!l||!l.f
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 function enemyComposition(room){ const t=EXP.tier;
  if(room.type==='boss')return bossComposition(mission());
+ const hunt=huntComposition(room); if(hunt)return hunt;
  if(isExterior())return extComposition(room);
  const own=locationComposition(t); if(own)return own;
  const pool=t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']

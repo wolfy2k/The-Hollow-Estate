@@ -45,6 +45,7 @@ const VIRTUES=[
   barks:['Cold? I hardly feel it.','Is that all it has?']},
  {n:'Nimble',d:'+12 dodge, +1 SPD',mod:{dodge:12,spd:1},barks:['Too slow!','Catch me, then.']},
  {n:'Lucid',d:'+6% crit, +8 ACC',mod:{crit:6,acc:8},barks:['Everything is quiet now.','There — the gap in its guard.']}];
+/** @type {{id:string,n:string,d:string,mod:Record<string,number>,unique?:boolean}[]} */
 const TRINKETS=[
  {id:'t1',n:'Lantern of the First Keeper',d:'+10% dmg, −4 dodge',mod:{dmg:10,dodge:-4}},
  {id:'t2',n:'Widow’s Locket',d:'−25% stress taken, −8% dmg',mod:{stressRes:25,dmg:-8}},

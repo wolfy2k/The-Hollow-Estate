@@ -121,6 +121,8 @@ interface Room {
   threat?: number;
   /** Camp rest taken this visit. */
   rested?: boolean;
+  /** Summit quests (js/expedition-summit.js): the summit cross of an ascent; a room where the White Alpha waits (hunt). */
+  peak?: boolean; alpha?: boolean;
 }
 
 interface Expedition {
@@ -143,6 +145,8 @@ interface Expedition {
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
   foeDepth?: number;
   roadLeg?: RoadLeg | null; extractedBy?: 'milestone' | 'flare' | 'retreat' | null;
+  /** Summit quests: progress (ascent 0/1, beacons lit, the Alpha beaten) and the storm of a race (+1 per room walked). */
+  goal?: number; storm?: number;
   /** Battles won this run (road ambushes included); a flare or a retreat pays XP for these only. */
   wins?: number;
   /** A battle was started this run (won, lost or fled): the trip counts, so the week passes on the way home. */

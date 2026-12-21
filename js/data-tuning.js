@@ -107,6 +107,10 @@ const TUNE={
   // bands = ratio limits for Comfortable / Fair / Hard (above: Brutal).
   // STARTING VALUES from the 2026-12 balance check: tune them with `npm run balance`
   fit:{base:1.8, perGear:.35, perLevel:.2, setPiece:.3, bands:[.85,1.15,1.5]}},
+ // the Ještěd Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
+ // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
+ // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)
+ summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:1},
  // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
@@ -153,6 +157,7 @@ const TUNE={
   newBestCrests:1,         // crests for reaching a camp beyond your best
   estateCamp:5,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:10,            // ... and the same for the Drowned Mine
+  summitCamp:15,          // ... and the Ještěd Summit
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

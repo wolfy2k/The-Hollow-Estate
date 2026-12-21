@@ -67,8 +67,9 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
  burst(u.x,cy(u),40,A.col,230,.9,3.4); (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:A.col});
  if(A.torch&&EXP.torch>A.torch){ EXP.torch=A.torch; updateHUD(); }
+ if(A.shuffle)await shuffleParty();
  await gsleep(1150); }
-async function killEnemy(u){ u.dead=true;u.hp=0;
+async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0;
  clog(esc(u.name)+' is destroyed.');
  if(BOSS_ACTS[u.key])narrate(BOSS_ACTS[u.key].dies,4600);
  SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
@@ -126,6 +127,7 @@ function classFlourish(actor,kind){ const s=scene();
   reaver:['190,230,220','sweep'],hussite:['230,90,70','ring'],pilgrim:['235,225,200','bubbles'],nun:['255,70,80','shards'],
   zealot:['255,130,60','sparks'],harpooner:['255,190,110','sweep'],
   steward:['220,180,255','ring'],perkmistr:['150,225,235','ring'],permonik:['255,200,120','sparks'],
+  krakonos:['200,225,255','shards'],alpha:['220,240,255','sparks'],
   widow:['200,180,255','notes'],doll:['255,190,210','sparks'],
   leech:['170,240,140','bubbles'],hound:['255,170,130','sparks'],ghoul:['170,225,255','shards'],
   servant:['255,220,170','sparks'],revenant:['200,215,235','sweep']}[cls]||['255,215,106','sparks'];
