@@ -71,8 +71,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-mine.js (249) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (196) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
 - js/scene-interior-summit-land.js (46) The Ještěd Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
-- js/scene-interior-summit-scape.js (106) The Ještěd Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
-- js/scene-interior-summit-ground.js (89) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
+- js/scene-interior-summit-scape.js (122) The Ještěd Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
+- js/scene-interior-summit-ground.js (113) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-props.js (320) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (171) Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
 - js/scene-props-mine.js (138) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
@@ -120,4 +120,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (716) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:120 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):188 · Skill Cards, Minimap, Lantern & Spoils Panels:227 · Expedition Summary Overlay:298 · Short Landscape Variant:326 · Portrait Variant:385 · Fullscreen, Turn Status & Very Short Landscape:493 · Guide Card, Upward Narrator & Combat Supplies:568 · Portrait Combat & 2x2 Skill Grid:602 · Fight Belt (combatBelt):684
 - css/village.css (658) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:79 · Corner HUD:106 · Pages in modals:126 · Supplies page: storehouse list, curios beside the heirloom broker:270 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:301 · Life:357 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:644
 
-Total JS: 16519 lines in 98 files.
+Total JS: 16559 lines in 98 files.

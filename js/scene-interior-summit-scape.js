@@ -86,20 +86,36 @@ function sumFarTile(band,horY){ const h=Math.max(70,(horY-L.stageTop)*.42);
 function sumValley(ctx,t,camX,band,horY){ const top=horY-4,bot=FLOOR-40,g=ctx.createLinearGradient(0,top,0,bot);
  g.addColorStop(0,band===2?'#3e4652':'#28324a'); g.addColorStop(1,band===2?'#20262f':'#111726'); ctx.fillStyle=g;
  ctx.fillRect(-VW,top,VW*3,bot-top+80); if(band===2)return; ctx.save(); ctx.globalCompositeOperation='screen';
- for(let i=0;i<70;i++){ const cl=Math.floor(i/10),cx=extWrap(cl*330+extHash(cl*7.1)*160-camX*.08,VW*1.8)-VW*.3; // 7 villages
-  const big=cl===1,x=cx+(extHash(i*3.1)-.5)*(big?240:70),y=top+8+extHash(cl*2.3)*28+(extHash(i*5.3)-.5)*(big?16:8);
+ for(let i=0;i<110;i++){ const cl=Math.floor(i/14),cx=extWrap(cl*330+extHash(cl*7.1)*160-camX*.08,VW*1.8)-VW*.3; // 7 villages
+  const big=cl===1,x=cx+(extHash(i*3.1)-.5)*(big?240:70),y=top+10+extHash(cl*2.3)*(FLOOR-top)*.3+(extHash(i*5.3)-.5)*(big?18:8);
   const a=.5+.4*Math.sin(t*.9+i*2.1); ctx.fillStyle=`rgba(255,${190+(i%3)*18},120,${a.toFixed(2)})`; ctx.fillRect(x,y,1.6,1.6);
   if(i%4===0){ const r=big?40:16,gg=ctx.createRadialGradient(x,y,1,x,y,r); gg.addColorStop(0,'rgba(255,170,100,.12)');
    gg.addColorStop(1,'rgba(255,170,100,0)'); ctx.fillStyle=gg; ctx.fillRect(x-r,y-r,r*2,r*2); } }
  ctx.restore(); const m=ctx.createLinearGradient(0,top,0,top+60); m.addColorStop(0,'rgba(150,166,196,0)');
  m.addColorStop(.6,'rgba(150,166,196,.16)'); m.addColorStop(1,'rgba(150,166,196,0)'); ctx.fillStyle=m; ctx.fillRect(-VW,top,VW*3,60); }
-/** The mountain's own shoulder going down to the valley: a long gentle slope dark with spruce forest, rimed white on top.
- *  The higher the clearing, the lower and barer this slope looks. */
+/** A small spruce seen from afar: a narrow ragged cone, dark, frosted on its windward (left) side. */
+function sumConifer(q,x,y,h,col,frost){ const w=h*.3,n=4; q.beginPath(); q.moveTo(x,y-h);
+ for(let i=1;i<=n;i++){ const f=i/n; q.lineTo(x+w*f*.6,y-h+h*f*.92-h*.06); q.lineTo(x+w*f,y-h+h*f); }
+ q.lineTo(x-w,y); for(let i=n;i>=1;i--){ const f=i/n; q.lineTo(x-w*f,y-h+h*f); q.lineTo(x-w*f*.6,y-h+h*f*.92-h*.06); }
+ q.closePath(); q.fillStyle=col; q.fill(); if(!frost)return;
+ q.save(); q.clip(); q.fillStyle=frost; q.fillRect(x-w-1,y-h-1,w*.85,h+2); // the moonlit, rimed (windward) half
+ q.fillStyle=frost; for(let i=1;i<=n;i++){ const f=i/n; q.fillRect(x-w*f,y-h+h*f-h*.035,w*f*1.2,h*.035); } q.restore(); }
+/** Wooded foothills in the valley: dark rounded lumps edged with tiny trees, lights tucked between them. */
+function sumFoothillTile(band,horY){ const h=Math.max(50,(FLOOR-horY)*.42);
+ return sumTile('foot'+band,1800,h,(q,w,H)=>{ const pk=sumPeaks(6,w,H,.3,.75,160,320,61),col=band===2?'#2c343f':'#18202e';
+  const pts=sumRidge(q,w,H,pk,3,5,col); for(let k=0;k<pts.length;k+=1)if(extHash(k*1.3)>.3)
+   sumConifer(q,pts[k][0],pts[k][1]+2,5+5*extHash(k*2.7),col,'rgba(190,206,230,.3)');
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(12,16,26,.5)']]); }); }
+/** The mountain's own shoulder going down to the valley: a long gentle slope dense with spruce, rimed on the windward side,
+ *  its skyline lumpy with crowns. The higher the clearing, the lower and barer this slope looks. */
 function sumForestTile(band,horY){ const h=Math.max(120,FLOOR-horY);
  return sumTile('forest'+band,1600,h,(q,w,H)=>{ const pk=sumPeaks(3,w,H,.5,.86-band*.14,520,820,23);
-  const pts=sumRidge(q,w,H,pk,4,9,band===2?'#232a34':'#111a22'); q.save(); q.clip();
-  for(let r=0;r<7;r++){ const yy=r*H/7+10; q.globalAlpha=.6; // rows of tree crowns down the slope
-   sumTreeline(q,Array.from({length:Math.ceil(w/14)+1},(_,k)=>[k*14,yy+((k*7+r*3)%5)]),9+r*1.5,'#0b1218',
-    'rgba(214,226,242,.55)',r*31); }
-  q.globalAlpha=1; intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(20,28,40,.5)']]); q.restore();
-  sumTreeline(q,pts.filter((_,k)=>k%1===0),14-band*3,'#0d151c','rgba(226,236,250,.85)',13); }); }
+  const pts=sumRidge(q,w,H,pk,4,9,band===2?'#2a323c':'#202c3e'),gap=[8,13,24][band];
+  for(let x=0;x<w;x+=gap*(.6+.8*extHash(x*.13))){ const y=sumRidgeY(x,pk,w,H,4,9)+3,th=(10+14*extHash(x*.71))*(1-band*.2);
+   if(extHash(x*.37)<band*.3)continue; sumConifer(q,x,y,th,band===2?'#2a323c':'#202c3e','rgba(178,196,224,.24)'); }
+  q.save(); intPoly(q,[[0,H+2],...pts,[w,H+2]]); q.clip();
+  for(let r=1;r<11;r++){ const dy=r*H/12,sz=9+r*2.6,k=r/10; // crowns down the slope: nearer = bigger, darker
+   const col=intMix([34-20*k,46-26*k,66-36*k],1),fr=`rgba(178,196,224,${(.2-.1*k+band*.06).toFixed(2)})`;
+   for(let x=-10;x<w+10;x+=sz*(.38+.4*extHash(r*91+x*.3))){ const y=sumRidgeY(x,pk,w,H,4,9)+dy+(extHash(x*1.9)-.5)*sz*.5;
+    if(extHash(x*.53+r*7)<.08+band*.25)continue; sumConifer(q,x,y,sz*(.8+.6*extHash(x*.9+r)),col,fr); } }
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(60,76,104,.18)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(10,14,22,.4)']]); q.restore(); }); }
