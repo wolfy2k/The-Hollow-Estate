@@ -137,8 +137,8 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 Plán, rozhodnutí vlastníka a pravidla: `docs/PLAN-WORKSITES.md`. Čísla jsou na jednom místě, v `TUNE.works` (`js/data-tuning.js`); tabulku výnosů a
 zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypíše `npm run balance -- --works`.
 
-- **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, je mřížka 2×2 parcel (4 místa); hráč si vybere, kam postaví.
-  Žádný camp se nevyžaduje: **Lovecká chata `400g`**, **Zlatý důl `550g`**, obojí od začátku hry. Cena obsahuje vymýcení parcely; přesun na jinou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
+- **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, jsou v lese dvě čtvercové parcely 2×2 (sever a jih od cesty), jediná místa, kde se dá postavit; hráč si vybere, kam.
+  Žádný camp se nevyžaduje: **Lovecká chata `400g`**, **Zlatý důl `550g`**, obojí od začátku hry. Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
 - **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `120g` + stres `8`, *Dig deep* `180g` + stres `16`; chata *Hunt game* `3` dávky jídla + stres `8`,
   *Trap for pelts* `80g` + stres `8` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
 - **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, dávky jídla 1 / 3 / 4 / 5. Dělník nikdy nedosáhne stresu 100

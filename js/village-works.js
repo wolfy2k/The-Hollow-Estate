@@ -8,18 +8,18 @@
 /** Plot positions in world cells, per orientation (static: they never depend on progress). `s*` = the stake, on the road edge. */
 const _vPB=new Map();
 function vPlotBase(portrait){ if(_vPB.has(portrait))return _vPB.get(portrait);
- const g={portrait},out=VSTYLE.plots.map(p=>{ const u=vCampU(p.camp)+p.du,rw=VMID+vRoadWave(u),sg=Math.sign(p.v);
-  const [x,y]=vPt(g,u,rw+p.v),[sx,sy]=vPt(g,u,rw+p.v-sg*1.15); return {x,y,sx,sy}; });
+ const g={portrait},out=VSTYLE.plots.map(p=>{ const u=vCampU(p.camp)+p.du,rw=VMID+vRoadWave(u);
+  const [x,y]=vPt(g,u,rw+p.v); return {x,y,sx:x,sy:y}; });
  _vPB.set(portrait,out); return out; }
 /** The plots of this layout: position, stake spot, and whether the forest there has been cleared (G.works.cleared). */
 function vPlotSpots(geo){ const cl=(G&&G.works&&G.works.cleared)||[];
  return vPlotBase(geo.portrait).map((p,plot)=>({plot,...p,cleared:cl.includes(plot)})); }
-/** The palisade of every cleared plot: pointed logs in an arc on the forest side (away from the road), Y-sorted with the forest. */
+/** The palisade of every cleared plot: pointed logs in an arc on the road side (the forest side has no room), Y-sorted with the forest. */
 function vPalisadePosts(geo){ const out=[];
  vPlotSpots(geo).forEach(p=>{ if(!p.cleared)return;
-  const r=villageRng(villageHash('pal'+(geo.portrait?1:0)+p.plot)),away=Math.sign(VSTYLE.plots[p.plot].v),[u0,v0]=vUV(geo,p.x,p.y);
-  for(let i=0;i<=26;i++){ const a=(-1.66+i*.1277)+(r()-.5)*.05,u=u0+2.05*Math.sin(a)+(r()-.5)*.08,v=v0+away*(2.1*Math.cos(a)+(r()-.5)*.1);
-   const [x,y]=vPt(geo,u,v); out.push({t:'post',x,y,s:.72+r()*.3,sortY:y}); } });
+  const r=villageRng(villageHash('pal'+(geo.portrait?1:0)+p.plot)),away=-Math.sign(VSTYLE.plots[p.plot].v),[u0,v0]=vUV(geo,p.x,p.y);
+  for(let i=0;i<=26;i++){ const a=(-1.66+i*.1277)+(r()-.5)*.05,u=u0+1.75*Math.sin(a)+(r()-.5)*.08,v=v0+away*(1.8*Math.cos(a)+(r()-.5)*.1);
+   const [x,y]=vPt(geo,u,v); if(x>.2&&y>.2&&x<geo.WC-.2&&y<geo.HC-.2)out.push({t:'post',x,y,s:.72+r()*.3,sortY:y}); } });
  return out; }
 const worksIsSite=id=>!!(id&&TUNE.works.sites[id]);
 /** Plots to light up now: every free plot while a worksite is being placed, the other cleared empty plot while one is selected. */
@@ -45,7 +45,7 @@ function worksStakeHTML(p,geo){ const cs=geo.cs,w=cs*1.1,h=cs*1.38;
  return `<button class="vstake" data-act="hubBuild" data-plot="${p.plot}" aria-label="A plot for a worksite, plot ${p.plot+1}"
   style="left:${p.sx*cs-w/2}px;top:${p.sy*cs-h*.84}px;width:${w}px;height:${h}px">${vStake()}</button>`; }
 /** A plot lit for placing or moving: tap it to build (or move) here. */
-function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs*.8,h=VSTYLE.plotH*cs*.5,mv=!worksIsSite(UI.vPlace);
+function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,mv=!worksIsSite(UI.vPlace);
  const say=mv?'Move the '+workName(UI.vSel||'')+' to':'Build on';
  return `<button class="vplot" data-act="worksPlot" data-a1="${p.plot}" aria-label="${say} plot ${p.plot+1}"
   style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px"><span>${mv?'Move here':'Build here'}</span></button>`; }
@@ -136,7 +136,7 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
 /** Worker standing beside their site (tap = hero page). Hidden in Build mode, like the heroes waiting at the houses. */
 function worksWorkersHTML(geo){ if(UI.vBuild)return '';
  return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot),h=id&&workerAt(id); if(!h)return '';
-  const x=p.x-1.05,y=p.y+.75,cs=geo.cs,gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
+  const x=p.x-1.25,y=p.y+.75,cs=geo.cs,gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
   return `<i class="vwk vhero vidle" data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name} (working)"
    style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px);z-index:15;
    animation-delay:-${(p.plot*1.7).toFixed(1)}s">`
