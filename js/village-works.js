@@ -1,17 +1,17 @@
 /* The Hollow Estate — Ještěd · js/village-works.js
-   Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are, the stake that marks one,
+   Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
    the clearing round a built one) and the sites themselves, their page and their Notice Board tiles.
    Rules live in hub-works.js. Cosmetic only: the village RNG (villageRng), never the game RNG.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Plot positions in world cells, per orientation (static: they never depend on progress). `s*` = the stake, on the road edge. */
+/** Plot centres in world cells, per orientation (static: they never depend on progress). */
 const _vPB=new Map();
 function vPlotBase(portrait){ if(_vPB.has(portrait))return _vPB.get(portrait);
  const g={portrait},out=VSTYLE.plots.map(p=>{ const u=vCampU(p.camp)+p.du,rw=VMID+vRoadWave(u);
-  const [x,y]=vPt(g,u,rw+p.v); return {x,y,sx:x,sy:y}; });
+  const [x,y]=vPt(g,u,rw+p.v); return {x,y}; });
  _vPB.set(portrait,out); return out; }
-/** The plots of this layout: position, stake spot, and whether the forest there has been cleared (G.works.cleared). */
+/** The plots of this layout: position, and whether the forest there has been cleared (G.works.cleared). */
 function vPlotSpots(geo){ const cl=(G&&G.works&&G.works.cleared)||[];
  return vPlotBase(geo.portrait).map((p,plot)=>({plot,...p,cleared:cl.includes(plot)})); }
 const worksIsSite=id=>!!(id&&TUNE.works.sites[id]);
@@ -29,14 +29,11 @@ function worksTrayHTML(rows){
   return `<button class="vplan" ${why?'disabled':`data-act="villagePick" data-a1="${id}"`}>`
    +`<img src="assets/${W.img}.webp" alt=""><b>${W.n}</b><span class="small">${tag}</span>`
    +`<span class="small vplan-d">${W.d}</span></button>`; }).join(''); }
-/** The map pieces of the worksites: a stake on every plot not cleared, a lit plot while placing or moving, a built site. */
+/** The map pieces of the worksites: a lit plot while placing or moving, a built site. An unbuilt plot is plain forest. */
 function worksMapHTML(geo){ const lit=worksLit();
  return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot);
-  return id?worksSiteHTML(id,p,geo):lit.includes(p.plot)?worksLitHTML(p,geo):p.cleared?'':worksStakeHTML(p,geo); }).join('')
+  return id?worksSiteHTML(id,p,geo):lit.includes(p.plot)?worksLitHTML(p,geo):''; }).join('')
   +worksWorkersHTML(geo); }
-function worksStakeHTML(p,geo){ const cs=geo.cs,w=cs*1.1,h=cs*1.38;
- return `<button class="vstake" data-act="hubBuild" data-plot="${p.plot}" aria-label="A plot for a worksite, plot ${p.plot+1}"
-  style="left:${p.sx*cs-w/2}px;top:${p.sy*cs-h*.84}px;width:${w}px;height:${h}px">${vStake()}</button>`; }
 /** A plot lit for placing or moving: tap it to build (or move) here. */
 function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,mv=!worksIsSite(UI.vPlace);
  const say=mv?'Move the '+workName(UI.vSel||'')+' to':'Build on';
@@ -68,7 +65,7 @@ function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id);
   if(worksDemolish(id)){ UI.vSel=null; SFX.bell(); save(); render(); toast(`The ${n} is pulled down. Its plot stays cleared.`); } }); }
 /** Taps in Build mode off any piece while a worksite is placed or selected: no house rules (the plots are outside the grid). */
 function worksGround(e,moved){ const place=worksIsSite(UI.vPlace),sel=!UI.vPlace&&worksIsSite(UI.vSel); if(!place&&!sel)return false;
- if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vstake,.vgate,.vcamp,.vloc'))return true;
+ if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vgate,.vcamp,.vloc'))return true;
  if(place)toast('Pick a plot outside the village.'); else{ UI.vSel=null; renderVillage(); } return true; }
 /** What a week of `plan` brings a hero, as words: "120g", "3 rations", or both. */
 function worksYieldText(h,plan){ const y=weekYield(h,plan);

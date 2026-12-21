@@ -175,8 +175,7 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
   while a worksite is selected and a move is possible.
 
 ### Map (`js/village-works.js`, rendered from `renderVillage` next to the location buttons)
-- **Marked plot** (plots on the map, not cleared): a small stake with a ribbon and a few stumps at the plot's road edge, drawn in code.
-  Outside Build mode a tap opens Build mode with the tray (`data-act="hubBuild"`), aria "A plot for a worksite".
+- **Unbuilt plot**: plain forest, no marker (changed 2026-12-21: no stake, no sign). It only shows as a lit square while placing or moving.
 - **Lit plot** (`.vplot`, only while placing or moving a worksite): "Build here" / "Move here", aria with the plot number.
 - **Worksite** (built): button `.vws` like `.vloc`: its art and a label plate with **only the name** (no output, no worker count),
   `data-act="villageWorksite" data-a1="<id>"`. In Build mode a tap selects it (`UI.vSel = id`) so Demolish works (`villageDemolishAsk`
@@ -256,7 +255,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
   (`docs/VILLAGE.md`): the forest changes only inside a plot, and only when it is cleared; write it there. `villageTerrain`'s cache key gets
   `G.works.cleared.join()`.
 - ~~Palisade~~ Dropped 2026-12-21: no wall round a built site.
-- **Stake** for an uncleared plot (`vStake`, new in `js/village-art.js`): a post with a red ribbon and two or three stumps.
+- ~~Stake~~ Dropped 2026-12-21: an unbuilt plot is plain forest.
 - Placement and shapes stay deterministic (seeded with `villageRng`).
 
 ## Art (the owner provides, the agent cuts)
@@ -275,10 +274,9 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/data-tuning.js` | `TUNE.works` |
 | `js/state.js` | `heroReady`, `freshGame` field, `normalizeSave` repair |
 | `js/hub-works.js` (new; after `hub-town.js` in `index.html`) | `WORKSITES` (id, n, img, about, plan labels), `worksData`, `worksPlotsOpen`, `worksBuildWhy`, `worksBuild(id, plot)`, `worksMove(id, plot)`, `worksDemolish`, `workerAt(id)`, `weekStress`, `weekYield`, `workWhy`, `workAssign`, `workRecall`, `workSet(id, field, value)`, `worksWeek`; `registerFns` for the actions |
-| `js/village-works.js` (new; after `village-build.js`) | `vPlotSpots`, `worksMapHTML(geo)` (stakes, sites, lit plots while placing/moving, worker figures), `worksPlot(plot)` (build or move there), `worksTrayHTML`, `pageWorksite`, `villageWorksite`, `worksNeeds` (tiles for `villageNeeds`); `registerFns` |
+| `js/village-works.js` (new; after `village-build.js`) | `vPlotSpots`, `worksMapHTML(geo)` (sites, lit plots while placing/moving, worker figures), `worksPlot(plot)` (build or move there), `worksTrayHTML`, `pageWorksite`, `villageWorksite`, `worksNeeds` (tiles for `villageNeeds`); `registerFns` |
 | `js/village-state.js` | `VSTYLE.plots`; `villageSub` uses `heroReady` |
 | `js/village-deco.js` | `vClear` blobs for cleared plots |
-| `js/village-art.js` | `vStake` |
 | `js/village.js` | `villageGeo` adds plot spots and glows; `renderVillage` adds `worksMapHTML`; terrain cache key; `villageRefreshModal` `ws:` branch |
 | `js/village-build.js` | `villageTrayHTML` appends `worksTrayHTML()`; `villagePick` and `villageDemolishAsk` worksite branches; Build-mode tap on a site selects it; status line texts |
 | `js/village-folk.js` | `heroReady` for strollers |
@@ -291,7 +289,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/village-pages.js` | `rosListRow` tag, hero page work row, `heroDismissHTML` disabled for workers, Sanitarium row `off` |
 | `js/embark.js` | `heroReady` (no added lines) |
 | `js/scene-fx.js` | add `v-lodge`, `v-goldmine` to the preload list (line ~32) once the files exist |
-| `css/village.css` | `.vws`, `.vplot`, stake button (next to `.vloc` in "Houses, gate, camps, locations"), worksite page rows (in "House pages") |
+| `css/village.css` | `.vws`, `.vplot` (next to `.vloc` in "Houses, gate, camps, locations"), worksite page rows (in "House pages") |
 | `index.html` | the two `<script>` tags (`check` verifies the wiring) |
 | `dev/dev-fixtures.js` | `village` fixture param `works=1` (best camp 5, lodge on plot 0 with a Level 2 worker, mine on plot 1 idle); `place=lodge` works for worksites; `modal=ws:<id>` calls `villageWorksite` |
 | `dev/dev-checks.js` (`DEV.smokeEconomy`), `dev/dev-smoke.js` (`smokeVillage`) | the steps below |

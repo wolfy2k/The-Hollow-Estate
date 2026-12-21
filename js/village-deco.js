@@ -118,7 +118,7 @@ function vClear(geo,x,y){ const [u,v]=vUV(geo,x,y),rw=VMID+vRoadWave(u);
  const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
  for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu)); blob(p[0],p[1],VSTYLE.campClearR); }
  for(const p of vLocSpots(geo.portrait))blob(p[0],p[1],VSTYLE.locClearR);
- for(const p of vPlotSpots(geo))blob(p.x,p.y,p.cleared?VSTYLE.plotClearR:VSTYLE.plotGladeR); // the one place the forest changes
+ for(const p of vPlotSpots(geo))if(p.cleared)blob(p.x,p.y,VSTYLE.plotClearR); // the one place the forest changes
  return c; }
 function vBrush(c,x,y,r,rgb,a){ const g=c.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(.56,`rgba(${rgb},${a*.52})`); g.addColorStop(1,`rgba(${rgb},0)`);

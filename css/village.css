@@ -39,12 +39,6 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
 .vloc.rumour:hover .vrumour-art,.vloc.rumour:focus-visible .vrumour-art
  {filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
 .vcamp.dim{opacity:.52;cursor:default}
-.vstake{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent;z-index:13}
-.vstake-art{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 calc(var(--cs)*.04) calc(var(--cs)*.07) rgba(2,5,11,.6));
- transition:filter .18s,transform .18s}
-.vstake:hover .vstake-art,.vstake:focus-visible .vstake-art{filter:drop-shadow(0 0 calc(var(--cs)*.12) rgba(255,215,106,.7)) brightness(1.15)}
-.vstake:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
-.vbuild .vstake{pointer-events:none}
 .vws,.vplot{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .vws img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center 78%;pointer-events:none;-webkit-user-drag:none;
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
@@ -64,7 +58,6 @@ button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:i
 .vplot:hover,.vplot:focus-visible{background:rgba(127,212,160,.22);border-color:#7fd4a0}
 @keyframes vplot-pulse{50%{background:rgba(232,207,148,.26)}}
 body.reduce-motion .vplot{animation:none}
-body.reduce-motion .vstake-art{transition:none}
 .vcamp.dim .vcamp-art{filter:saturate(.22) brightness(.68) hue-rotate(14deg) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vcamp.dim .vcamp-glow,.vcamp.dim .vcs{display:none}
 .vl{position:absolute;left:50%;bottom:calc(var(--cs)*-.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;

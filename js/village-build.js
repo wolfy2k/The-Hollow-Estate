@@ -103,7 +103,7 @@ document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')retu
   if(c&&inWorldAt(e)&&!vUnder(e).closest('.vgate,.vcamp,.vloc')
    &&c[0]>=0&&c[1]>=0&&c[0]<VGRID&&c[1]<VGRID)vTapGround(e,c,true);
   else vHideGhost(); return; } // drag & drop a new plan; dropping on gate/camp/forest cancels
- if(moved||e.target.closest('.vgate,.vcamp,.vloc,.vws,.vplot,.vstake'))return; const c=vCell(e); if(!c)return;
+ if(moved||e.target.closest('.vgate,.vcamp,.vloc,.vws,.vplot'))return; const c=vCell(e); if(!c)return;
  if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ villageBuild(); return; } // a tap off the grid (forest) leaves Build mode
  vTapGround(e,c); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });

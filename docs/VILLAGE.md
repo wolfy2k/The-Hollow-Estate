@@ -81,10 +81,10 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, numbers and owner decisions: `docs/PLAN-WORKSITES.md`; rules code
 `js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`). The Road, not the village's growth, unlocks them.
 - **Plots.** Two 2x2-cell squares in the forest, one north and one south of the road just past the Road Gate (`TUNE.works.plots`, road coordinates
-  `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. Gold is the only requirement: no camp unlocks them. They show on the
-  map from the start: an unbuilt plot is a stake with a red ribbon and stumps in a small glade (`VSTYLE.plotGladeR`, `.vstake`, tap = Build mode with the tray). The house grid `VGRID` does not change.
-- **Forest exception.** The static world never changes, with one exception: `vClear` opens a blob at every plot, small (`VSTYLE.plotGladeR`, always there)
-  and a little wider (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
+  `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. Gold is the only requirement: no camp unlocks them. An unbuilt plot is plain
+  forest (no stake, no sign); it shows only as a dashed square while a site is being placed or moved. The house grid `VGRID` does not change.
+- **Forest exception.** The static world never changes, with one exception: `vClear` opens a small blob at a plot once it is in `G.works.cleared`
+  (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
   Nothing else in the forest moves. `villageTerrain`'s cache key includes `G.works.cleared`.
 - **Build mode.** The tray lists the worksites after the houses. Picking one (`UI.vPlace = 'lodge'`) lights the free plots
   (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): every other empty plot lights
@@ -128,7 +128,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
-| `js/village-works.js` | worksites: the two plots (stake), the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
+| `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
 | `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-manor` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites use `v-camp` as a stand-in until `v-lodge` and `v-goldmine` are painted |
 

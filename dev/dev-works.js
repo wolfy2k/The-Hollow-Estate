@@ -141,9 +141,9 @@
       }
       UI.vBox = null; return true;
     });
-    await step('works map: a stake on each of the 2 plots from the start; clearing a plot removes only the forest inside it', async () => {
-      for (const [best, n] of [['0', 2], ['2', 2], ['3', 2], ['6', 2]]) {
-        await DEV.toVillage({ best, freeze: '1' }); if ($$('.vstake').length !== n) return `best ${best}: ${$$('.vstake').length} stakes`;
+    await step('works map: plots are plain forest until built (no marker); building clears only the forest inside the plot', async () => {
+      for (const best of ['0', '2', '3', '6']) {
+        await DEV.toVillage({ best, freeze: '1' }); if ($$('.vplot, .vws, .vstake').length) return `best ${best}: something marks the plots`;
       }
       await DEV.toVillage({ best: '5', freeze: '1' }); G.gold = 5000; const geo = villageGeo(), key = t => t.x.toFixed(3) + ',' + t.y.toFixed(3);
       const before = vForestTrees(geo), seen = new Set(before.map(key)); G.works.cleared = [0];
@@ -151,8 +151,7 @@
       const gone = before.filter(t => !now.has(key(t))), added = after.filter(t => !seen.has(key(t)));
       if (added.length || gone.length < 6) return `forest: ${added.length} added, ${gone.length} removed`;
       if (gone.some(t => Math.hypot(t.x - p0.x, t.y - p0.y) > VSTYLE.plotClearR + 1.6)) return 'a tree was removed outside plot 0';
-      renderVillage(); const left = $$('.vstake');
-      return (left.length === 1 && left[0].dataset.plot === '1') || 'stakes after clearing: ' + left.length;
+      renderVillage(); return !$$('.vplot, .vws, .vstake').length || 'a cleared plot shows a marker';
     });
   }
 
@@ -173,7 +172,7 @@
       villagePick('lodge'); if (!tap('.vplot[data-a1="1"]')) return 'no lit plot 1';
       const s = worksData().sites.lodge;
       if (!s || s.plot !== 1 || Number(G.gold) !== 600 || !worksData().cleared.includes(1) || UI.vPlace) return 'built: ' + JSON.stringify(s) + ' gold ' + G.gold;
-      return ($$('.vws').length === 1 && $$('.vstake').length === 1 && !$$('.vplot').length) || 'map after building';
+      return ($$('.vws').length === 1 && !$$('.vstake').length && !$$('.vplot').length) || 'map after building';
     });
     await step('works build: select a site, every other empty plot lights, a tap moves it; Demolish has no charter', async () => {
       await DEV.toVillage({ works: '1', freeze: '1', build: '1' }); G.gold = 3000; const a = worksData().sites;
