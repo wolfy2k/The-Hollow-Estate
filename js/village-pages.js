@@ -216,7 +216,7 @@ document.addEventListener('keydown',e=>{ if((e.key!=='ArrowLeft'&&e.key!=='Arrow
  e.preventDefault(); heroStep(e.key==='ArrowLeft'?-1:1); });
 /** The level block: XP towards the next level and what it gives; once enough XP is in, the Level up button. */
 function heroLevelHTML(h){ const p=xpProgress(h);
- if(!p)return `<div class="hp-lvl max"><div class="hp-lvl-top"><b>★ Level ${shownLevel(h)}</b>${levelPips(shownLevel(h),4)}
+ if(!p)return `<div class="hp-lvl max"><div class="hp-lvl-top"><b>★ Level ${shownLevel(h)}</b>${levelPips(shownLevel(h),maxHeroLevel()+1)}
   <span class="small">Max level</span></div></div>`;
  const ready=levelReady(h),why=levelUpWhy(h),next=h.level+2;
  const btn=ready?uiBtn({label:`Level up`,act:'levelUpHero',a1:h.id,tone:'primary',disabled:!!why,
@@ -232,7 +232,7 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
   +uiBtn({label:'›',act:'heroStep',a1:1,aria:'Next hero',cls:'ros-nav'}):'';
  return `<div class="hp-head">${uiBtn({label:'‹ Roster',act:'rosterBack',tone:'quiet',cls:'ros-back',aria:'Back to the list'})}
    ${portraitHTML(h.cls,'hp-pt')}<div class="hp-name"><h3>${esc(h.name)}</h3>
-   <span class="hp-cls">${c.name} · Level ${shownLevel(h)} ${levelPips(shownLevel(h),4)}</span></div>
+   <span class="hp-cls">${c.name} · Level ${shownLevel(h)} ${levelPips(shownLevel(h),maxHeroLevel()+1)}</span></div>
    <span class="spacer"></span>${nav}</div>
   <div class="hp-top"><div class="hp-sum"><p class="small">${c.desc}</p><div>${heroTags(h)}</div></div>
    <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div>

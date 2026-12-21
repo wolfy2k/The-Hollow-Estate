@@ -41,7 +41,8 @@ function devHealAll(){
  G.roster.forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false;
   h.resting=false; h.tavernUsed=false; });
  devDone('roster healed, calm and rested'); }
-function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(3,h.level+1); h.xp=Math.max(h.xp,xpForLevel(h.level)); h.hp=maxHp(h); });
+function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(maxHeroLevel(),h.level+1);
+  h.xp=Math.max(h.xp,xpForLevel(h.level)); h.hp=maxHp(h); });
  devDone('roster +1 level (max 4)'); }
 function devXp(n){ G.roster.forEach(h=>{ h.xp+=n; }); devDone(`roster +${n} XP`); }
 function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=>t.id)])]; devDone('every trinket in the chest'); }

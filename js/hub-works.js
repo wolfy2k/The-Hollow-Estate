@@ -28,9 +28,9 @@ function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
 /** The plan a site is set to (its TUNE.works numbers). */
 function workPlan(id){ const s=worksData().sites[id]; return TUNE.works.sites[id].plans[s.plan]; }
 /** Stress a week of `plan` costs hero `h` (experience halves or doubles it). */
-function weekStress(h,plan){ return Math.round(plan.stress*TUNE.works.stressMult[clamp(h.level,0,3)]); }
+function weekStress(h,plan){ return Math.round(plan.stress*TUNE.works.stressMult[clamp(h.level,0,TUNE.works.stressMult.length-1)]); }
 /** Goods a week of `plan` brings when hero `h` works it. */
-function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,3);
+function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,T.yieldMult.length-1);
  return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,food:plan.food?T.rations[lv]:0}; }
 /** Why a worksite cannot be built now ('' = it can). */
 function worksBuildWhy(id){ const T=TUNE.works.sites[id];

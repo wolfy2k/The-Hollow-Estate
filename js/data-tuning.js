@@ -64,8 +64,8 @@ const TUNE={
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
-  // xpLevels: total XP needed for Level 1..4 (h.level 0..3)
-  xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,6,16,30], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  // xpLevels: total XP needed for Level 1..6 (h.level 0..5); its length IS the level cap (maxHeroLevel)
+  xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
   quirkCap:3,              // most positive and most negative quirks one hero can carry (each side)
  
   returnAfflictShakeChance:.3, retreatStress:10
@@ -120,7 +120,7 @@ const TUNE={
    lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
    mine:{cost:1500,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
   plots:2,
-  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[1,3,4,5], // by h.level 0..3 (shown Level 1..4)
+  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[1,3,4,5], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = until stopped); Stop if: stress line
  },
  exterior:{

@@ -8,7 +8,7 @@ const HERO_UP={weapon:{b:'smith',label:'Weapon',act:'upWeapon'},armor:{b:'smith'
  skill:{b:'guild',label:'Skill training',act:'upSkill'}};
 /** Gold for the next level of `key`: 225 + 225 per level already bought, times a share set by the hero's own level, to 5g. */
 const heroUpBase=lvl=>225+lvl*225;
-const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[clamp(h.level,0,3)]/5)*5;
+const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[clamp(h.level,0,TUNE.shop.gearLevelMult.length-1)]/5)*5;
 /** Level limit of an upgrade kind (2 + the building's upgrade level). */
 function heroUpMax(key){ return 2+G.upgrades[HERO_UP[key].b]; }
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */

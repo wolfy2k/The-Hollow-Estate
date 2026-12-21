@@ -90,7 +90,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];
  g.roster=g.roster.filter(h=>h&&CLASSES[h.cls]&&h.id);
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
-  h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,3);
+  h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,maxHeroLevel());
   h.xp=Math.max(+h.xp||0,xpForLevel(h.level)); h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
   h.armor=+h.armor||0; h.skill=+h.skill||0; h.kit=heroKit(h);
   // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
@@ -153,9 +153,11 @@ function modsOf(h){ const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0,stressRes:0
  return m; }
 /** Level as players see it: 1-4 (h.level is 0-3 in the save and stat formulas). */
 function shownLevel(h){ return h.level+1; }
-/** Total XP a hero needs for `level` (0-3); the curve is TUNE.expedition.xpLevels. */
+/** Highest h.level (0-based): one less than the entries of TUNE.expedition.xpLevels (shown Level = this + 1). */
+function maxHeroLevel(){ return TUNE.expedition.xpLevels.length-1; }
+/** Total XP a hero needs for `level` (0..maxHeroLevel); the curve is TUNE.expedition.xpLevels. */
 function xpForLevel(level){ const L=TUNE.expedition.xpLevels; return L[clamp(level,0,L.length-1)]; }
-/** Level a total of `xp` reaches (0-3). */
+/** Level a total of `xp` reaches (0..maxHeroLevel). */
 function levelForXp(xp){ const L=TUNE.expedition.xpLevels; let l=0; while(l<L.length-1&&xp>=L[l+1])l++; return l; }
 /** Enough XP for the next level: the player raises it with the Level up button on the hero page (levelUpHero). */
 function levelReady(h){ return levelForXp(h.xp)>h.level; }

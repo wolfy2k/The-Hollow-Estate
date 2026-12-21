@@ -89,7 +89,7 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   The owner's variants map to settings: location camps `exterior.estateCamp / mineCamp / summitCamp`, broker price
   `shop.heirloomPrice`, first-clear rewards `quests.firstClear.<mission>`, no scaling with the best camp `locations.share=0`, the
   village topping out later `growth.stages`, more hero levels `expedition.xpLevels` (e.g. `[0,6,16,30,48,70]`: `levelUpHero` follows
-  the curve in the sim; the game's `normalizeSave` still clamps a loaded hero to Level 4, so the game needs that cap raised too).
+  the curve in the sim and in the game: the cap is the array's length, `maxHeroLevel()`, now Level 6).
 
 ## What is not modelled
 - Curios (except stashes, rest spots and the summit's beacons), combat provisions, kit changes, trinkets bought or equipped (found

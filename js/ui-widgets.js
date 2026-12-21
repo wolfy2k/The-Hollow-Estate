@@ -128,7 +128,7 @@ function heroCard(h,opts={}){ const c=CLASSES[h.cls],cond=opts.cond||conditionOf
  return `<div class="panel hero-card ${opts.picked?'picked':''} ${opts.cls||''}" ${opts.act?`tabindex="0" role="button" data-act="${opts.act}" data-a1="${opts.arg}"${opts.label?` aria-label="${esc(opts.label)}"`:''}`:''}>
   ${portraitHTML(h.cls)}
   <div style="flex:1;min-width:0"><div class="hname">${esc(h.name)}<span class="cond ${cond[0]}">${cond[1]}</span></div>
-  <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · Level ${shownLevel(h)} ${levelPips(shownLevel(h),4)}${levelReady(h)
+  <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · Level ${shownLevel(h)} ${levelPips(shownLevel(h),maxHeroLevel()+1)}${levelReady(h)
    ?` <span class="lvl-ready" title="Ready for Level ${h.level+2}: raise it in the Roster">↑</span>`:''}</div>
   ${bars(h)}<div>${heroTags(h)}</div>
   ${opts.extra||''}</div></div>`; }
