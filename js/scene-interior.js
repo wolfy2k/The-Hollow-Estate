@@ -28,7 +28,8 @@ function intPan(s){ return s.transit?s.transit.pan||0:-(s.doorOff||0); }
 /** x-scale and shift that carry a side wall with the pan (side -1 left, 1 right). */
 function intSideMap(G2,P,side){ const d=side<0?G2.C-G2.xL:G2.C-G2.xR; return{a:1+P*G2.wf/d,b:-P*G2.wf*G2.C/d}; }
 /** Where a room object stands (centre x, without pan). */
-function roomObjX(type){ if(type==='boss')return intOn()&&summitOn()?VW*(PORTRAIT?.8:.87):PORTRAIT?VW*.5:VW*.8;
+function roomObjX(type){ if(intOn()&&summitOn())return VW*(PORTRAIT?.78:.86); // on the ridge: clear of the trail sign
+ if(type==='boss')return PORTRAIT?VW*.5:VW*.8;
  return PORTRAIT?VW*(intOn()?.43:.5):VW*.765; }
 /** How far an object on the upper ground line moves with the pan. */
 function intObjOff(P){ const g=intGeo(); return -P*g.spr(g.sAt(L.objFloor))*g.wf; }
