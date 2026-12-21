@@ -1,15 +1,15 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-summit-scape.js
-   The Ještěd Summit's own landscape, above the tree line. It scrolls sideways like the road but shares none of its art:
-   a colder sky (aurora higher up, a grey blizzard at the top), a sea of cloud in the valleys with the village lights under
-   it, far ranges and crags standing out of it, a ridge trail of trampled snow with waymark poles, cairns, boulders and
-   wind-flagged dwarf pines, and rimed rocks passing in front. Each layer is a tile baked once per band and screen size,
-   scrolled by camX at its own depth (deterministic: extHash, no randomness).
+   The Ještěd Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
+   shares none of its art: a winter night sky (low cloud dragging over the ridge higher up, a grey blizzard at the top),
+   low rolling ranges fading into haze, the valleys below with the lights of Liberec and the villages, the forested
+   shoulder of the ridge white with rime, and (ground file) rimed spruces thinning out towards a top of quartzite scree.
+   Each layer is a tile baked once per band and screen size, scrolled by camX at its own depth (deterministic: extHash, no randomness).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 const SUM_TILE=new Map();
 /** Sky colours per band, top to horizon: clear night, aurora, blizzard. */
-const SUM_SKY=[['#060a1a','#13214a','#3a4f7c','#8597ba'],['#050b18','#0d2638','#2a5462','#7aa2ab'],
+const SUM_SKY=[['#060a1a','#13214a','#3a4f7c','#8597ba'],['#080c18','#18223a','#3a4660','#7c879c'],
  ['#11161f','#262f3c','#47525f','#78838f']];
 /** '#rrggbb' -> [r,g,b]; and the same colour at alpha a. */
 function sumRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
@@ -44,57 +44,62 @@ function sumFlanks(q,peaks,h,lit,snow,seed){
 /* ---- the sky ---- */
 function sumSky(ctx,t,camX,band,horY){ const P=SUM_SKY[band],g=ctx.createLinearGradient(0,L.stageTop-60,0,horY+60);
  P.forEach((c,i)=>g.addColorStop(i/3,c)); ctx.fillStyle=g; ctx.fillRect(-VW,-240,VW*3,VH+480);
- if(band<2){ ctx.fillStyle='#eef3ff';
-  for(let i=0;i<130;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-30+extHash(i*3.3)*(horY-10);
+ if(band<2){ ctx.fillStyle='#eef3ff'; const n=band?60:130;
+  for(let i=0;i<n;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-30+extHash(i*3.3)*(horY-10);
    ctx.globalAlpha=.3+.6*Math.abs(Math.sin(t*.6+i*1.3)); const r=extHash(i*5.1)<.9?.9:1.8; ctx.fillRect(x,y,r,r); }
   ctx.globalAlpha=1; }
- if(band===1)sumAurora(ctx,t);
- const mx=VW*.8,my=L.stageTop+(horY-L.stageTop)*.3,mr=PORTRAIT?18:28,R=mr*(band===2?9:6);
- const hg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,R); hg.addColorStop(0,`rgba(205,222,255,${band===2?.2:.32})`);
- hg.addColorStop(1,'rgba(205,222,255,0)'); ctx.fillStyle=hg; ctx.fillRect(mx-R,my-R,R*2,R*2); if(band===2)return;
- ctx.fillStyle='#eef3fb'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.283); ctx.fill(); ctx.fillStyle='rgba(140,156,184,.35)';
- ctx.beginPath(); ctx.arc(mx-mr*.3,my-mr*.2,mr*.22,0,6.283); ctx.arc(mx+mr*.28,my+mr*.3,mr*.15,0,6.283); ctx.fill(); }
-/** Curtains of green light, slowly folding (band 1). */
-function sumAurora(ctx,t){ ctx.save(); ctx.globalCompositeOperation='screen';
- for(let k=0;k<3;k++){ const y0=L.stageTop+24+k*30; ctx.beginPath(); ctx.moveTo(-20,y0);
-  for(let x=0;x<=VW+40;x+=40)ctx.lineTo(x,y0+Math.sin(x*.006+t*.22+k*1.7)*26+Math.sin(x*.017-t*.35)*8);
-  ctx.lineTo(VW+40,y0+130); ctx.lineTo(-20,y0+130); ctx.closePath();
-  const g=ctx.createLinearGradient(0,y0-20,0,y0+130); g.addColorStop(0,`rgba(120,255,200,${.11-.025*k})`);
-  g.addColorStop(1,'rgba(80,200,255,0)'); ctx.fillStyle=g; ctx.fill(); }
+ const mx=VW*.8,my=L.stageTop+(horY-L.stageTop)*.3,mr=PORTRAIT?16:24,R=mr*(band===2?9:6);
+ const hg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,R); hg.addColorStop(0,`rgba(205,222,255,${band===2?.2:.3})`);
+ hg.addColorStop(1,'rgba(205,222,255,0)'); ctx.fillStyle=hg; ctx.fillRect(mx-R,my-R,R*2,R*2);
+ if(band<2){ ctx.fillStyle=band?'rgba(238,243,251,.75)':'#eef3fb'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.283); ctx.fill(); }
+ const tg=ctx.createRadialGradient(VW*.22,horY+20,4,VW*.22,horY+20,VW*.45); // the glow of Liberec on the haze
+ tg.addColorStop(0,`rgba(255,170,100,${band===2?.06:.16})`); tg.addColorStop(1,'rgba(255,150,90,0)');
+ ctx.save(); ctx.translate(0,horY+20); ctx.scale(1,.32); ctx.translate(0,-(horY+20)); ctx.fillStyle=tg;
+ ctx.fillRect(-VW*.25,horY+20-VW*.45,VW*.95,VW*.9); ctx.restore();
+ if(band===1)sumLowCloud(ctx,t,camX,horY); }
+/** Low cloud dragging over the ridge (band 1): long soft streaks, moving with the wind. */
+function sumLowCloud(ctx,t,camX,horY){ ctx.save();
+ for(let i=0;i<6;i++){ const y=L.stageTop+30+i*(horY-L.stageTop)*.17,x=extWrap(i*410-t*(9+i*3)-camX*.04,VW+900)-450,w=420+extHash(i)*300;
+  ctx.save(); ctx.translate(x+w/2,y); ctx.scale(1,.12); const g=ctx.createRadialGradient(0,0,4,0,0,w/2);
+  g.addColorStop(0,'rgba(150,162,186,.32)'); g.addColorStop(1,'rgba(150,162,186,0)'); ctx.fillStyle=g;
+  ctx.beginPath(); ctx.arc(0,0,w/2,0,6.283); ctx.fill(); ctx.restore(); }
  ctx.restore(); }
 
-/* ---- far ranges, the sea of cloud, crags ---- */
-/** Distant ranges, pale in the moon, standing out of the cloud. */
-function sumFarTile(band,horY){ const h=Math.max(90,(horY-L.stageTop)*.62);
- return sumTile('far'+band,1800,h,(q,w,H)=>{ const pk=sumPeaks(7,w,H,.35,.95,120,280,11),P=SUM_SKY[band];
-  sumRidge(q,w,H,pk,7,3,intMix(sumRgb(P[2]),.62)); q.save(); q.clip(); sumFlanks(q,pk,H,'rgba(190,206,232,.16)','rgba(236,244,255,.28)',5);
-  intFade(q,0,0,w,H,0,H*.5,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],.35)]]); q.restore(); }); }
-/** The sea of cloud far below: dark at the foot of the crags, paler where it meets the sky, a sheen under the moon. */
-function sumSea(ctx,band,horY){ const P=SUM_SKY[band],g=ctx.createLinearGradient(0,horY-6,0,FLOOR);
- g.addColorStop(0,hexA(P[3],.95)); g.addColorStop(.25,band===2?'#4a5462':'#3c4c6c'); g.addColorStop(1,band===2?'#232a34':'#161e30');
- ctx.fillStyle=g; ctx.fillRect(-VW,horY-6,VW*3,FLOOR-horY+60); if(band===2)return;
- const mx=VW*.8,sh=ctx.createRadialGradient(mx,horY+20,4,mx,horY+20,VW*.3); sh.addColorStop(0,'rgba(200,216,245,.22)');
- sh.addColorStop(1,'rgba(200,216,245,0)'); ctx.save(); ctx.translate(0,horY+20); ctx.scale(1,.25); ctx.translate(0,-(horY+20));
- ctx.fillStyle=sh; ctx.fillRect(mx-VW*.3,horY+20-VW*.3,VW*.6,VW*.6); ctx.restore(); }
-/** Billows of cloud filling the valleys (one tile, drifted by time and camX), the village lights glowing under them. */
-function sumCloudTile(band){ const h=PORTRAIT?110:150;
- return sumTile('cloud'+band,1400,h,(q,w,H)=>{ const base=band===2?[150,158,170]:[150,170,206];
-  for(let i=0;i<46;i++){ const x=extHash(i*2.3)*w,y=H*(.35+.4*extHash(i*4.1)),r=50+extHash(i*6.7)*80;
-   for(const o of [-w,0,w]){ q.save(); q.translate(x+o,y); q.scale(1.8,.55); const g=q.createRadialGradient(0,-r*.35,2,0,0,r);
- // lit from above: brighter tops
-    g.addColorStop(0,`rgba(${base.join()},.34)`); g.addColorStop(.6,`rgba(${base.join()},.12)`);
- g.addColorStop(1,`rgba(${base.join()},0)`); q.fillStyle=g;
-    q.fillRect(-r,-r,r*2,r*2); q.restore(); } } }); }
-function sumVillageLights(ctx,t,camX,y){ ctx.save(); ctx.globalCompositeOperation='screen';
- for(let i=0;i<9;i++){ const x=extWrap(i*233+extHash(i*3.7)*120-camX*.09,VW*1.5)-VW*.25,yy=y+10+extHash(i*5.5)*40;
-  const r=14+extHash(i)*22,a=.22+.12*Math.sin(t*.8+i),g=ctx.createRadialGradient(x,yy,1,x,yy,r);
-  g.addColorStop(0,`rgba(255,196,120,${a})`); g.addColorStop(1,'rgba(255,170,90,0)'); ctx.fillStyle=g; ctx.fillRect(x-r,yy-r,r*2,r*2); }
- ctx.restore(); }
-/** Crags rising out of the cloud: slate, snow on their ledges, a weather cross on one or two. */
-function sumCragTile(band,horY){ const h=Math.max(140,FLOOR-horY+30);
- return sumTile('crag'+band,1600,h,(q,w,H)=>{ const pk=sumPeaks(8,w,H,.38,.95,60,150,23);
-  sumRidge(q,w,H,pk,16,9,band===2?'#232a35':'#121827'); q.save(); q.clip();
-  sumFlanks(q,pk,H,band===2?'rgba(150,160,176,.2)':'rgba(110,138,186,.24)','rgba(226,236,250,.75)',13);
-  intFade(q,0,0,w,H,0,H*.6,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(90,108,140,.4)']]); q.restore();
-  for(const i of [1,4]){ const [cx,hh]=pk[i],y=H-hh-2; q.strokeStyle='#0a0d14'; q.lineWidth=3;
-   q.beginPath(); q.moveTo(cx,y); q.lineTo(cx,y-30); q.moveTo(cx-9,y-21); q.lineTo(cx+9,y-21); q.stroke(); } }); }
+/* ---- the land below: rolling ranges, the valley and its lights, the forested shoulder ---- */
+/** Tree tips standing along a skyline (spruce forest seen from afar): tiny dark spikes, rimed on top. */
+function sumTreeline(q,pts,size,col,rime,seed){ q.fillStyle=col;
+ for(let k=0;k<pts.length-1;k++)for(let j=0;j<3;j++){ const f=j/3,x=pts[k][0]+(pts[k+1][0]-pts[k][0])*f,
+  y=pts[k][1]+(pts[k+1][1]-pts[k][1])*f,h=size*(.6+.8*extHash(seed+k*3+j)),w=h*.32;
+  q.beginPath(); q.moveTo(x-w,y+2); q.lineTo(x,y-h); q.lineTo(x+w,y+2); q.closePath(); q.fill();
+  if(rime){ q.fillStyle=rime; q.beginPath(); q.moveTo(x-w*.5,y-h*.45); q.lineTo(x,y-h); q.lineTo(x+w*.2,y-h*.55); q.fill();
+ q.fillStyle=col; } } }
+/** Two rows of low rolling ranges: Jizera hills and the Bohemian uplands, long and rounded, blue with haze. */
+function sumFarTile(band,horY){ const h=Math.max(70,(horY-L.stageTop)*.42);
+ return sumTile('far'+band,2000,h,(q,w,H)=>{ const P=SUM_SKY[band];
+  const a=sumPeaks(5,w,H,.35,.75,380,620,11),pa=sumRidge(q,w,H,a,2,3,intMix(sumRgb(P[2]),.8));
+  sumTreeline(q,pa.filter((_,k)=>k%2===0),3.5,intMix(sumRgb(P[2]),.8),null,5);
+  const b=sumPeaks(4,w,H,.12,.42,300,560,31),pb=sumRidge(q,w,H,b,2,7,intMix(sumRgb(P[2]),.55));
+  sumTreeline(q,pb.filter((_,k)=>k%2===0),5,intMix(sumRgb(P[2]),.55),null,9);
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],band===2?.6:.3)]]); }); }
+/** The valley floor far below between the ranges and the mountain: dark, with the lights of Liberec and the villages,
+ *  and thin mist lying along it. */
+function sumValley(ctx,t,camX,band,horY){ const top=horY-4,bot=FLOOR-40,g=ctx.createLinearGradient(0,top,0,bot);
+ g.addColorStop(0,band===2?'#3e4652':'#28324a'); g.addColorStop(1,band===2?'#20262f':'#111726'); ctx.fillStyle=g;
+ ctx.fillRect(-VW,top,VW*3,bot-top+80); if(band===2)return; ctx.save(); ctx.globalCompositeOperation='screen';
+ for(let i=0;i<70;i++){ const cl=Math.floor(i/10),cx=extWrap(cl*330+extHash(cl*7.1)*160-camX*.08,VW*1.8)-VW*.3; // 7 villages
+  const big=cl===1,x=cx+(extHash(i*3.1)-.5)*(big?240:70),y=top+8+extHash(cl*2.3)*28+(extHash(i*5.3)-.5)*(big?16:8);
+  const a=.5+.4*Math.sin(t*.9+i*2.1); ctx.fillStyle=`rgba(255,${190+(i%3)*18},120,${a.toFixed(2)})`; ctx.fillRect(x,y,1.6,1.6);
+  if(i%4===0){ const r=big?40:16,gg=ctx.createRadialGradient(x,y,1,x,y,r); gg.addColorStop(0,'rgba(255,170,100,.12)');
+   gg.addColorStop(1,'rgba(255,170,100,0)'); ctx.fillStyle=gg; ctx.fillRect(x-r,y-r,r*2,r*2); } }
+ ctx.restore(); const m=ctx.createLinearGradient(0,top,0,top+60); m.addColorStop(0,'rgba(150,166,196,0)');
+ m.addColorStop(.6,'rgba(150,166,196,.16)'); m.addColorStop(1,'rgba(150,166,196,0)'); ctx.fillStyle=m; ctx.fillRect(-VW,top,VW*3,60); }
+/** The mountain's own shoulder going down to the valley: a long gentle slope dark with spruce forest, rimed white on top.
+ *  The higher the clearing, the lower and barer this slope looks. */
+function sumForestTile(band,horY){ const h=Math.max(120,FLOOR-horY);
+ return sumTile('forest'+band,1600,h,(q,w,H)=>{ const pk=sumPeaks(3,w,H,.5,.86-band*.14,520,820,23);
+  const pts=sumRidge(q,w,H,pk,4,9,band===2?'#232a34':'#111a22'); q.save(); q.clip();
+  for(let r=0;r<7;r++){ const yy=r*H/7+10; q.globalAlpha=.6; // rows of tree crowns down the slope
+   sumTreeline(q,Array.from({length:Math.ceil(w/14)+1},(_,k)=>[k*14,yy+((k*7+r*3)%5)]),9+r*1.5,'#0b1218',
+    'rgba(214,226,242,.55)',r*31); }
+  q.globalAlpha=1; intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(20,28,40,.5)']]); q.restore();
+  sumTreeline(q,pts.filter((_,k)=>k%1===0),14-band*3,'#0d151c','rgba(226,236,250,.85)',13); }); }
