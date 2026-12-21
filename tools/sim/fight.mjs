@@ -6,7 +6,9 @@
             2) else the attack with the highest expected damage (dmg range x mult x skill/trinket % x hit chance x (1 - PROT),
                marks counted, an attack on all foes summed), a blow that is expected to kill first;
             3) else the first usable skill (buffs, stress heals); 4) else step one rank if that makes a skill usable, else pass.
-   Neither bot flees, uses combat provisions (bandage, antivenom, oil) or swaps kits. */
+   FLEE (opts.flee; off in `sim fights`, on in `runs` / `campaign`, --flee=0 turns it off): before acting, a hero tries the game's
+   fleeCombat (TUNE.combat.fleeChance) when the fight is not a boss's and a hero has died in it, a hero is at Death's Door,
+   or the party is under 35% of its total HP. Neither bot uses combat provisions (bandage, antivenom, oil) or swaps kits. */
 
 export const BOTS = ['naive', 'smart'];
 export const MAX_ROUNDS = 40; // a fight still running after this many rounds counts as lost (stalemate)
@@ -49,20 +51,28 @@ export function choose(ctx, u, bot) {
   return { pass: true };
 }
 
-/** Play the fight that is starting in world w to its end. Returns {win, rounds, stalemate}. */
-export async function playFight(w, bot) {
-  const ctx = w.ctx; let C = null, guard = 0;
+/** Should the party try to run now (see FLEE above)? */
+function wantFlee(ctx, C, n0) {
+  if (ctx.isBossFight()) return false;
+  const hp = C.heroes.reduce((a, u) => a + Math.max(0, u.hp), 0), max = C.heroes.reduce((a, u) => a + u.maxHp, 0);
+  return C.heroes.length < n0 || C.heroes.some(u => u.dd) || hp < max * 0.35;
+}
+
+/** Play the fight that is starting in world w to its end. Returns {win, fled, rounds, stalemate}. */
+export async function playFight(w, bot, opts = {}) {
+  const ctx = w.ctx; let C = null, guard = 0, n0 = 0;
   for (;;) {
     await w.settle();
     const now = ctx.EXP && ctx.EXP.combat;
-    if (now) C = now;
+    if (now && now !== C) { C = now; n0 = now.heroes.length; }
     if (!now) break;
     if (now.round > MAX_ROUNDS || ++guard > 4000) { ctx.EXP.combat = null; return { win: false, rounds: now.round, stalemate: true }; }
     if (now.phase !== 'player') { if (now.ending) continue; break; }
     const u = ctx.activeUnit(); if (!u) break;
+    if (opts.flee && wantFlee(ctx, now, n0)) { ctx.fleeCombat(); continue; }
     const c = choose(ctx, u, bot);
     if (c.sk) ctx.executeSkill(u, c.sk, c.targets); else if (c.move) ctx.moveActive(c.move); else ctx.passTurn();
   }
-  const win = !!C && C.heroes.some(u => !u.dead) && !C.enemies.some(u => !u.dead);
-  return { win, rounds: C ? C.round : 0, stalemate: false };
+  const alive = !!C && C.heroes.some(u => !u.dead), win = alive && !C.enemies.some(u => !u.dead);
+  return { win, fled: alive && !win, rounds: C ? C.round : 0, stalemate: false };
 }

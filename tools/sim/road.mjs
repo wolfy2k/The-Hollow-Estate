@@ -1,21 +1,25 @@
 /* One Ještěd Road run played through the game's own flow: startExpedition, the signpost boards (expandCrossroadsOn), moveToRoom
    (ambushes, road curios, torch drain, fights), camps (campRecordArrival, restAtCamp, eatFood, useOil) and extractAtMilestone /
    finishExpedition. The bot decides only what a player decides:
-     boards   'fight' (default): the lowest-threat Foes board when one is offered, else a stash, a Quiet Track, a curio, an Uncharted
-              board; 'dodge': any non-fight board first (fights only when every board is foes).
+     boards   'auto' (default): 'fight' while every hero is above 60% HP, else 'dodge'. 'fight': the lowest-threat Foes board when
+              one is offered, else a stash, a Quiet Track, a curio, an Uncharted board; 'dodge': any non-fight board first (fights only
+              when every board is foes).
      curios   'skip' (default): walk past (a road curio is left at once); 'take': investigate, with the matching provision if packed.
      camp     rest by the fire (once), then one ration if a hero is under 75% HP or over 30 stress, then oil while the light is
               under 75; then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
               or --maxCamps camps were reached; else march on.
-   Never retreats mid-stretch, never fires a Signal Flare. */
+     fights   the smart/naive bot of fight.mjs; FLEE on (p.flee) unless --flee=0
+     retreat  between camps, after a fight: RETREAT (the game's retreat: 60% of carried gold kept, +retreat stress) when a hero
+              has died or two heroes are under 30% HP. Never fires a Signal Flare. */
 import { playFight } from './fight.mjs';
 
-export const ROAD_DEFAULTS = { boards: 'fight', curios: 'skip', hp: 50, stress: 80, maxCamps: 40 };
+export const ROAD_DEFAULTS = { flee: true, boards: 'auto', curios: 'skip', hp: 50, stress: 80, maxCamps: 40 };
 
 /** Board choice at the current crossroads. */
 function pickBoard(ctx, p) {
+  const mode = p.boards !== 'auto' ? p.boards : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
   const ids = ctx.EXP.map.adj[ctx.EXP.room] || [], rooms = ids.map(id => ctx.EXP.map.rooms[id]);
-  const rank = r => r.type === 'milestone' ? 0 : r.uncharted ? 6 : r.type === 'battle' ? (p.boards === 'fight' ? 1 : 7) + (r.threat || 2) / 10
+  const rank = r => r.type === 'milestone' ? 0 : r.uncharted ? 6 : r.type === 'battle' ? (mode === 'fight' ? 1 : 7) + (r.threat || 2) / 10
     : { treasure: 2, empty: 3, curio: 4 }[r.type] ?? 5;
   return rooms.sort((a, b) => rank(a) - rank(b))[0];
 }
@@ -46,11 +50,19 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   ctx.UI.screen = 'hub';
   const g0 = { gold: G.gold, crests: G.crests, busts: G.busts };
   ctx.startExpedition(); await w.settle();
-  const E = ctx.EXP, rec = { fights: 0, wins: 0, camps: 0, why: '', hpPct: 0, stressMax: 0, torch: 0, steps: 0 };
+  const E = ctx.EXP, rec = { fights: 0, wins: 0, fled: 0, camps: 0, why: '', hpPct: 0, stressMax: 0, torch: 0, steps: 0 };
   const startN = ids.length;
   let guard = 0;
   while (!E.over && ++guard < 2000) {
-    if (E.combat) { rec.fights++; const r = await playFight(w, bot); rec.wins += +r.win; if (r.stalemate) { rec.why = 'stale'; snap(ctx, rec); ctx.finishExpedition(false); } continue; }
+    if (E.combat) {
+      rec.fights++; const r = await playFight(w, bot, { flee: p.flee }); rec.wins += +r.win; rec.fled += +r.fled;
+      if (r.stalemate) { rec.why = 'stale'; snap(ctx, rec); ctx.finishExpedition(false); continue; }
+      await w.settle();
+      const hs = ctx.partyHeroes();
+      if (!E.over && !E.combat && (hs.length < startN || hs.filter(h => h.hp < ctx.maxHp(h) * 0.3).length >= 2)) {
+        rec.why = 'retreat'; snap(ctx, rec); if (ctx.extAtCamp()) ctx.extractAtMilestone(); else ctx.retreat(); await w.settle();
+        if (!E.over) throw new Error('retreat did not end the run'); }
+      continue; }
     const s = ctx.scene();
     if (E.roadLeg && E.roadLeg.eventKind === 'curio' && !E.roadLeg.resolved) { // a road curio stands in the way
       if (p.curios === 'take') { await ctx.approachObject(); await w.settle(); ctx.approachObject(); }

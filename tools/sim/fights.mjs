@@ -69,7 +69,8 @@ export async function runFights(args) {
   for (const spec of args.parties) for (const src of srcs) {
     const a = await fightCell(w, spec, args.classes, src, { n: args.n, seed: args.seed, bot: args.bot, torch });
     let sc;
-    if (src.mission) { w.run(`G.path.best=${src.best}`); const m = w.ctx.MISSIONS.find(x => x.id === src.mission), s = w.ctx.missionScale(m);
+    if (src.mission) { w.run(`G.path.best=${src.best}`);
+      const m = w.ctx.MISSIONS.find(x => x.id === src.mission), s = w.ctx.missionScale(m);
       const b = w.ctx.bossObjective(m) ? w.ctx.TUNE.locations.bossShare : 1;
       sc = `c${s.camp} ${fx(1 + (s.hp - 1) * b, 2)}/${fx(1 + (s.dmg - 1) * b, 2)}`; }
     else { const s = w.ctx.extScaleAt(src.camp); sc = `${fx(s.hp, 2)}/${fx(s.dmg, 2)}`; }

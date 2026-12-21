@@ -18,7 +18,7 @@ export const FILES = ['core', 'data', 'data-classes', 'data-enemies', 'data-miss
   'expedition-summit', 'expedition-finish', 'combat', 'combat-actions', 'combat-effects', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
 const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'UPGRADES', 'VBUILD', 'QUEST_SCHEDULE',
-  'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS'];
+  'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost'];
 const SRC = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, 'js', f + '.js'), 'utf8')]));
 
 /** mulberry32, as in dev/dev-core.js. */
@@ -30,8 +30,9 @@ export function rng(seed) {
   return f;
 }
 
-/* Names the loaded logic calls but that live in files not loaded (list them with a scan of FILES for names defined only elsewhere) (canvas, HUD, audio, modals): no-ops, or the small value
-   the caller needs. A real definition in a loaded file replaces the stub (function declarations win). */
+/* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals; find them by scanning FILES for
+   names defined only in other js/ files): no-ops, or the small value the caller needs.
+   A real definition in a loaded file replaces the stub (function declarations win). */
 const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease showBanner floater burst motes shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'renderPreview heroDetail villageGrowMark discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
@@ -74,7 +75,8 @@ export function makeWorld(opts = {}) {
   // after load: the save is never written (it would cost a JSON round trip per turn), the summary is never drawn
   vm.runInContext('save=function(){}; snapshotCombat=function(){}; walkIn=async function(){}; resetSceneAfterRun=function(){};', ctx);
   // the game's `let` globals are script-scoped: give the host a property for each (ctx.G = ... writes the real binding)
-  for (const k of ['G', 'EXP', 'UI']) vm.runInContext(`Object.defineProperty(globalThis,'${k}',{get(){return ${k};},set(v){${k}=v;}})`, ctx);
+  for (const k of ['G', 'EXP', 'UI'])
+    vm.runInContext(`Object.defineProperty(globalThis,'${k}',{get(){return ${k};},set(v){${k}=v;}})`, ctx);
   for (const k of CONSTS) vm.runInContext(`Object.defineProperty(globalThis,'${k}',{get(){return ${k};}})`, ctx);
   const run = code => vm.runInContext(code, ctx);
   const w = { ctx, run, rand, reseed: n => { rand.reseed(n); fx.reseed((n ^ 0x5bd1e995) >>> 0); } };
