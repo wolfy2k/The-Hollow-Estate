@@ -33,8 +33,8 @@ function sumMistTile(band){ const h=PORTRAIT?140:220;
    else sumRimeSpruce(q,x,H-6,hh,.6,i*5); q.restore(); }
   q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
 /** One soft hummock of snow: shadowed under, lit on its moonward (left) top. */
-function sumHummock(q,x,y,rw,rh){ sumGlow(q,x+.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.2);
- sumGlow(q,x-.18*rw,y-.25*rh,rw*.8,rh/rw,'222,232,246',.2); }
+function sumHummock(q,x,y,rw,rh){ sumGlow(q,x+.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.14);
+ sumGlow(q,x-.18*rw,y-.25*rh,rw*.8,rh/rw,'222,232,246',.16); }
 /** A soft round glow of colour rgb ('r,g,b') at alpha a, r wide, squashed to sy. */
 function sumGlow(q,x,y,r,sy,rgb,a){ q.save(); q.translate(x,y); q.scale(1,sy); const g=q.createRadialGradient(0,0,2,0,0,r);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(1,`rgba(${rgb},0)`); q.fillStyle=g; q.beginPath(); q.arc(0,0,r,0,6.283);
@@ -51,7 +51,7 @@ function sumGroundTile(band,top){ const h=VH+40-top;
   for(let x=0;x<=w;x+=10)crest.push([x,10+4*Math.sin(x/w*6.283*3)+3*(extHash(Math.round(x/10)%120)-.5)]);
   q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
   intFade(q,0,0,w,H,0,0,0,H,[[0,'#b6c4d8'],[.1,'#7c8ca8'],[.5,'#3e4a64'],[1,band===2?'#363e4c':'#262f44']]);
-  for(let r=0;r<4;r++){ const y0=44+r*(H-50)/4,rw=70+r*60; // hummocks: bigger the nearer
+  for(let r=0;r<3;r++){ const y0=50+r*(H-50)/3,rw=110+r*90; // hummocks: bigger the nearer
    for(let x=-rw;x<w+rw;x+=rw*(1.1+.9*extHash(r*13+x*.01))){ const y=y0+(extHash(x*.07+r)-.5)*30;
     for(const o of [-w,0,w])sumHummock(q,x+o,y,rw,rw*.14); } }
   q.lineWidth=1.2; for(let i=0;i<40;i++){ const x=extHash(i*3.3)*w,y=36+extHash(i*5.7)*(H-50),l=24+70*(y/H)*extHash(i*7.1);

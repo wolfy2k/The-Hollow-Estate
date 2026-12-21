@@ -56,8 +56,10 @@ function sumShoulderTile(band){ const h=PORTRAIT?150:230;
   q.lineTo(w,H); q.closePath(); q.fillStyle='#7b8aa2'; q.fill();
   if(band===2)for(const [f,s] of [[.2,70],[.66,95]])sumTor(q,f*w,H-10,s,f*40);
   for(let i=0;i<8+band*6;i++){ const x=extHash(i*2.9+band)*w,r=6+extHash(i*4.1)*(10+band*5); sumBoulder(q,x,H-12+extHash(i)*6,r,i*3); }
-  for(let i=0;i<n;i++){ const x=(i+.5)*w/n+(extHash(i*2.9)-.5)*w/n*.6,hh=H*(.5+.45*extHash(i*4.4))*(1-band*.18);
-   if(band&&(band===2||i%2))sumSnowGhost(q,x,H-10,hh*.8,i*7); else sumRimeSpruce(q,x,H-10,hh,rime,i*7); } }); }
+  const xs=[]; for(let i=0;i<n;i++){ const c=(i+.5)*w/n+(extHash(i*2.9)-.5)*w/n*.9; xs.push(c); // in clumps, not a row
+   if(extHash(i*6.1)<.4)xs.push(c+(extHash(i*7.7)<.5?-1:1)*(24+extHash(i*8.3)*30)); }
+  xs.sort((a,b)=>a-b); xs.forEach((x,j)=>{ const i=j,hh=H*(.35+.6*extHash(i*4.4))*(1-band*.18);
+   if(band&&(band===2||i%2))sumSnowGhost(q,x,H-10,hh*.8,i*7); else sumRimeSpruce(q,x,H-10,hh,rime,i*7); }); }); }
 /** Waymark poles and cairns along the trail, behind the party (world positions: they pass at walking speed). */
 function sumWaymarks(ctx,camX,y){ const step=420;
  for(let i=Math.floor((camX-80)/step);i<=Math.ceil((camX+VW+80)/step);i++){ const x=i*step+extHash(i*1.9)*90-camX;
