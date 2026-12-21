@@ -249,7 +249,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 - Plot positions in road coordinates (u along the road, v across it; `vPt` turns them into cells in both orientations), in `VSTYLE.plots`
   (`js/village-state.js`): plot 0 at `u = vCampU(1) + 1.7`, `v = VMID + 3.1` (south/right of the road, opposite the gate campfire);
   plot 1 at `u = vCampU(2) + 1.7`, `v = VMID - 3.1` (north/left). Size and clearing radius like a discovered location (`bw 3.25`, `bh 3.65`,
-  `VSTYLE.locClearR`). Camps 1–3 are always on the map (`villageGeo`: `K >= 3`), so both plots always are too. The Manor (camp 5, north)
+  `VSTYLE.locClearR`). Camps 1–3 are always on the map (`villageGeo`: `K >= 3`), so both plots always are too. The Estate (camp 5, north)
   does not overlap plot 1. Fine-tune with the first shot in step 2; the smoke invariant guards overlaps.
 - Forest: `vClear` opens a blob at each plot in `G.works.cleared`. This is an allowed exception to "the static world never changes"
   (`docs/VILLAGE.md`): the forest changes only inside a plot, and only when it is cleared; write it there. `villageTerrain`'s cache key gets
@@ -260,7 +260,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 
 ## Art (the owner provides, the agent cuts)
 
-- Two paintings in the style of the houses and `v-manor` (high 3/4 angle, snowy, warm windows, painted on white): a **hunter's lodge**
+- Two paintings in the style of the houses and `v-estate` (high 3/4 angle, snowy, warm windows, painted on white): a **hunter's lodge**
   (log cabin, antlers over the door, pelts on a rack, chimney smoke) and a **gold mine** (timber-framed adit in a rock face, ore cart on rails, lantern).
 - Cut with `python tools/cutout.py <render> assets/v-lodge.webp 640 722` (and the same for `v-goldmine`; `assets/v-mine.webp` is the Drowned Mine and must not be overwritten), check with `npm run shot -- sprites`.
   If the growth plan's window tool (`tools/winfind.py`) exists by then, use it for their window glows; otherwise give them no glows (`w:''`).

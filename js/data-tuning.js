@@ -85,9 +85,9 @@ const TUNE={
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
  },
  quests:{
-  initial:2,               // manor quests posted the moment the manor is discovered
+  initial:2,               // estate quests posted the moment the estate is discovered
   perReveal:2,             // finished expeditions (any kind) per newly posted quest
-  bossManorDone:3,         // completed manor missions needed (besides all quests posted) to open the Steward
+  bossEstateDone:3,         // completed estate missions needed (besides all quests posted) to open the Steward
   // heirlooms for the FIRST clear of each location mission (repeats pay gold only); a location may override with `firstClear`
   // a REPEAT of the bigger missions pays one heirloom again (a location may override with `repeatClear`)
   repeatClear:{medium:{crests:1},long:{busts:1}},
@@ -96,7 +96,7 @@ const TUNE={
  },
  // location missions are HARDER than the road and pay MORE: they scale like the road at an EFFECTIVE CAMP =
  // max(unlock camp, round(best camp x share)) + offset[mission id] (share 1 = never softer than the road you have reached);
- // Pay: mission rewards are authored at manorCamp and grow from there by the effective camp, the same scale for every location;
+ // Pay: mission rewards are authored at estateCamp and grow from there by the effective camp, the same scale for every location;
  // roomLoot = extra gold from a location's rooms (the road earns less per run by design)
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
@@ -151,7 +151,7 @@ const TUNE={
   // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
   campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
-  manorCamp:5,            // the Frozen Manor's board is discovered on reaching this camp; its sign stands here and leads in
+  estateCamp:5,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:10,            // ... and the same for the Drowned Mine
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies

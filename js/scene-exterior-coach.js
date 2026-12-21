@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-exterior-coach.js
-   Outdoor object snow base, floating nameplates, spoked wheels and overturned manor coach.
+   Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -102,7 +102,7 @@ function extWheel(ctx,cx,cy,r,spokes=10,rot=0){
  ctx.beginPath(); ctx.arc(0,0,r*.16,0,6.283); ctx.stroke();
  ctx.restore();
 }
-/* 1. Overturned Manor Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk. */
+/* 1. Overturned Estate Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk. */
 function extPropCoach(ctx,t,x,y){
  extCoachTrunk(ctx,x-112,y-8);
  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';

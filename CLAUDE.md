@@ -53,7 +53,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 
-- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Manor rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`), Light & dark (`sceneLight`, lantern).
+- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`), Light & dark (`sceneLight`, lantern).
 
 ## Recipes
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Change, then fight via a fixture.

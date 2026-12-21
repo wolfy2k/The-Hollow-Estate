@@ -1,6 +1,6 @@
 /* The Hollow Estate — Ještěd · js/dev-menu.js
    Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
-   (village: gold, houses, heroes, weeks · road: next camp, ambush · manor: reveal map · combat: win / lose · …).
+   (village: gold, houses, heroes, weeks · road: next camp, ambush · estate: reveal map · combat: win / lose · …).
    Off for players. Turn it on once with ?devmenu=1 (remembered in localStorage), off with ?devmenu=0,
    the drawer's "Hide Dev" button, or Ctrl+Shift+D. Never shown inside ?fixture= / ?smoke= runs unless asked.
    Classic script (not a module): all js/ files share one global scope
@@ -13,12 +13,12 @@ const DEVM={open:false,on:false,scr:'',tick:0,slot:0};
  try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
   DEVM.on=v==='1'||(localStorage.getItem(DEVM_KEY)==='1'&&!/[?&](fixture|smoke|compare)=/.test(location.search)); }catch(e){}
 })();
-/** Which dev page fits right now: title, village, embark, road, manor, combat or summary. */
+/** Which dev page fits right now: title, village, embark, road, estate, combat or summary. */
 function devScreen(){
  if(UI.screen==='title'||!G)return 'title';
  if(UI.screen==='hub')return $('#modal-root .vembark')?'embark':'village';
  if(UI.screen==='expedition'&&EXP){ if(EXP.over)return 'summary'; if(EXP.combat)return 'combat';
-  return isExterior()?'road':'manor'; }
+  return isExterior()?'road':'estate'; }
  return UI.screen; }
 /* ---------- the actions, by key (one dispatcher: data-act="devDo" data-a1="<key>") ---------- */
 /** After a change: save, redraw whatever screen is up, refresh the drawer. */
@@ -52,7 +52,7 @@ function devNextWeek(){
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
-function devManor(){ G.locations.manor='discovered'; revealInitialQuests(); devDone('the manor is discovered, quests posted'); }
+function devEstate(){ G.locations.estate='discovered'; revealInitialQuests(); devDone('the estate is discovered, quests posted'); }
 /** Discover the Drowned Mine as a real discovery would: its first two notices are posted. */
 function devMine(){ G.locations.mine='discovered'; revealInitialQuests(); devDone('the drowned mine is discovered, quests posted'); }
 /** Title screen: a fresh campaign with the old rich test village (every house, 1200g, full storehouse). */
@@ -60,7 +60,7 @@ function devQuickStart(){
  const go=()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); closeModal();
   G.gold=1200; G.trinkets=['t2','t6']; devRaiseAll(); devFillStore(); };
  if(load())confirmModal('DEV: replace the saved campaign with a fresh, fully built village?',go); else go(); }
-/* ---------- expedition (road + manor) ---------- */
+/* ---------- expedition (road + estate) ---------- */
 function devLight(){ EXP.torch=100; devDone('lantern full'); }
 function devPartyHeal(){
  partyHeroes().forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.resolved=false; });
@@ -98,13 +98,13 @@ function devAmbush(){ if(!devRoadReady())return;
  const to=(EXP.map.adj[EXP.room]||[])[0]; if(to==null)return;
  EXP.roadLeg={from:EXP.room,to,branchIdx:1,splitP:.52,eventKind:'ambush',resolved:false};
  devMenuClose(); enterRoadAmbush(EXP.roadLeg); }
-/** Manor: the room you stand in turns into a fight (the enemies a fled room would keep). */
+/** Estate: the room you stand in turns into a fight (the enemies a fled room would keep). */
 function devFightHere(){ const s=scene();
  if(s.busy||EXP.combat){ toast('DEV · wait until the party stands still'); return; }
  const room=EXP.map.rooms[EXP.room]; room.type='battle'; room.cleared=false;
  room.fled=enemyComposition(room).map(key=>({key,hp:9999}));
  devMenuClose(); enterRoomCombat(); }
-/* ---------- party lineup (road + manor): pick any 4 of the 12 classes ---------- */
+/* ---------- party lineup (road + estate): pick any 4 of the 12 classes ---------- */
 function devSlot(i){ DEVM.slot=Number(i)||0; devMenuRender(); }
 /** Put class `cls` into the picked rank. Already in the party: the two ranks swap. Otherwise the hero in that rank
     is replaced (in the roster too) by a fresh hero of that class at the same level, XP and stress. */
@@ -155,7 +155,7 @@ const DEV_ACTS={
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
  store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
  trink:devTrinkets, week:devNextWeek, coach:devRecruits,
- camp1:()=>devCamps(1), camp5:()=>devCamps(5), manor:devManor, mine:devMine,
+ camp1:()=>devCamps(1), camp5:()=>devCamps(5), estate:devEstate, mine:devMine,
  light:devLight, phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal, obj:devObjective,
  endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
  win:devWin, kill1:devKillOne, lose:devLose, foes1:devFoes1, stress:devStress,
@@ -166,7 +166,7 @@ const DEV_CAMPAIGN=[
  ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
   ['All trinkets','trink']]],
  ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach']]],
- ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the manor','manor'],
+ ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the estate','estate'],
   ['Discover the mine','mine']]]];
 const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['Full lantern','light'],['+2 of each provision','pack'],
  ['+250 gold carried','pgold']]];
@@ -179,10 +179,10 @@ function devSections(scr){
   ['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress'],['Full lantern','light']]]];
  if(scr==='road')return [['Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush']]],
   DEV_PARTY,DEV_END];
- if(scr==='manor')return [['Manor',[['Reveal map','reveal'],['Fight in this room','fight'],['Objective done','obj']]],DEV_PARTY,DEV_END];
+ if(scr==='estate')return [['Estate',[['Reveal map','reveal'],['Fight in this room','fight'],['Objective done','obj']]],DEV_PARTY,DEV_END];
  return [];
 }
-const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Ještěd Road',manor:'Manor',combat:'Combat',summary:'Summary'};
+const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Ještěd Road',estate:'Estate',combat:'Combat',summary:'Summary'};
 function devMenuHTML(scr){
  const sec=(t,items)=>`<section class="dev-sec"><h3>${t}</h3><div class="dev-row">${
   items.map(([label,key])=>uiBtn({label,act:'devDo',a1:key,size:'bar',tone:key==='lose'||key==='endBad'?'danger':''})).join('')
@@ -190,7 +190,7 @@ function devMenuHTML(scr){
  const general=[];
  if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
  if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
- const page=devSections(scr),lineup=(scr==='road'||scr==='manor')&&EXP&&EXP.party.length>0;
+ const page=devSections(scr),lineup=(scr==='road'||scr==='estate')&&EXP&&EXP.party.length>0;
  const x=uiBtn({label:'✕',act:'devToggle',size:'bar',aria:'Close dev menu'});
  return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||scr}</b>${x}</div>
   ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${

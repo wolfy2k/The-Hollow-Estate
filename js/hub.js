@@ -19,7 +19,7 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">BENEATH JEŠTĚD · EST. NEVER</div>
   <h1 class="game-title">THE HOLLOW<br>ESTATE</h1>
-  <p class="title-quote">“The manor has kept its table set for thirty winters. Tonight, you are expected.”</p>
+  <p class="title-quote">“The estate has kept its table set for thirty winters. Tonight, you are expected.”</p>
   <div class="title-btns">
    ${saved?`<button class="primary" data-act="continueGame">Continue — Week ${saved.week}</button>`:''}
    <button class="${saved?'':'primary'}" data-act="newGame">${saved?'New Campaign':'Begin the Inheritance'}</button>
@@ -139,7 +139,7 @@ function questNextLine(){ const q=G.quests,s=n=>n===1?'':'s',next=nextTimedQuest
  if(next){ const n=Math.max(1,questTune(next.l).perReveal-q.sinceReveal);
   return `Next notice after ${n} more expedition${s(n)}.`; }
  const l=questLocations().find(x=>questSchedule(x).some(e=>e.how==='boss'&&!q.revealed.includes(e.id))); if(!l)return '';
- const n=Math.max(0,questTune(l).bossManorDone-questDoneAt(l));
+ const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
  return n?`One last notice waits: ${n} more ${PLACES[l.id].mission}${s(n)}.`:'One last notice will be pinned soon.'; }
 /** One pinned quest: name, NEW, danger pips, text, goal and reward, Embark (opens the Road Gate with it chosen). */
 function questCardHTML(m,fresh){

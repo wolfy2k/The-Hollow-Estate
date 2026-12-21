@@ -48,7 +48,7 @@
       [['campaign', 'combat', 'hub'], () => smokeCampaign(step)],
       [['road', 'camp', 'exterior'], () => smokeRoadAndCamps(step)],
       [['village', 'vworld'], () => smokeVillage(step)],
-      [['location', 'quest', 'manor'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
+      [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
@@ -96,7 +96,7 @@
       G.gold = 0; const poor = sub('smith').t + sub('guild').t; G.gold = gold; if (poor) return 'forge counts with no gold: ' + poor;
       if (!/can (forge|train)/.test(sub('smith').t + sub('guild').t)) return 'no forge count with gold';
       if (!/^\d+ action/.test(sub('board').t)) return 'board lacks action summary: ' + sub('board').t;
-      G.locations.manor = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = [];
+      G.locations.estate = 'discovered'; G.quests.revealed = ['short']; G.quests.seen = [];
       const bNew = sub('board').t;
       if (!/^1 new!/.test(bNew) || !/action/.test(bNew)) return 'board lacks new! and actions: ' + bNew;
       return !/ready/.test(sub('guild').t) || 'Guild Hall still counts building upgrades';
@@ -117,7 +117,7 @@
       closeModal(); return true;
     });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
-      await toHub({ manor: 1 }); const tab = $('[data-act="villageRoster"]');
+      await toHub({ estate: 1 }); const tab = $('[data-act="villageRoster"]');
       if (!tab) return 'no roster button'; tab.click();
       const m = $('#modal-root .vmodal'); if (!m || m.dataset.vh !== 'roster') return 'registered function not dispatched (villageRoster)';
       closeModal(); gotoEmbark(); await sleep(60);
@@ -126,8 +126,8 @@
       if (UI.mission !== want) return 'ACTIONS entry not dispatched (pickMission)';
       $('[data-act="pickDest"][data-a1="road"]').click();
       if (UI.mission !== 'exterior' || !$('.start-picker')) return 'road destination not picked';
-      $('[data-act="pickDest"][data-a1="manor"]').click();
-      return (curDest() === 'manor' && UI.mission !== 'exterior') || 'manor destination not picked';
+      $('[data-act="pickDest"][data-a1="estate"]').click();
+      return (curDest() === 'estate' && UI.mission !== 'exterior') || 'estate destination not picked';
     });
     await step('roster: list beside the hero page; pick, step, keep scroll, dismiss in place', async () => {
       await toHub({}); villageRoster(); const one = () => $('#modal-root .ros');
@@ -178,7 +178,7 @@
       retreatClick(); await sleep(150); confirmRetreat(); await waitFor(() => EXP && EXP.over, 6000);
       const ok = EXP && EXP.over; return ok || 'EXP.over=' + (EXP && EXP.over);
     });
-    await step('manor doors: the way you came is behind the party, the ways on are ahead; walking on and back', async () => {
+    await step('estate doors: the way you came is behind the party, the ways on are ahead; walking on and back', async () => {
       await toExplore({ mission: 'short' });
       const R = EXP.map.rooms, home = EXP.room, far = () => partyPos(partyHeroes().length - 1).x;
       R.forEach((r, i) => { if (i !== home) r.type = 'empty'; });
@@ -200,7 +200,7 @@
       await drawn(); bad = look();
       return bad ? 'after going back: ' + bad : (intBackId(home) === next && scene().facing === 1 && !scene().transit) || 'bad state after going back';
     });
-    await step('manor rooms: every room type draws in its own look, boss room by mission', async () => {
+    await step('estate rooms: every room type draws in its own look, boss room by mission', async () => {
       await toExplore({ mission: 'short' });
       const r = EXP.map.rooms[EXP.room], was = r.type, id = EXP.missionId, seen = [];
       try {
@@ -327,7 +327,7 @@
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
     });
-    await step('a wipe loses everything carried, on the road and in the manor', async () => {
+    await step('a wipe loses everything carried, on the road and in the estate', async () => {
       for (const go of [() => toExterior({ depth: '2' }), () => toExplore()]) {
         await go(); EXP.gold = 300; EXP.crests = 2; EXP.loot = ['Bone Charm'];
         const g0 = G.gold, c0 = G.crests; finishExpedition(false); await sleep(60);
@@ -636,7 +636,7 @@
       return (!!hid && hid.style.opacity === '0') || 'resting hero shown at the house before walking there';
     });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
-      await DEV.toVillage({ best: '5', manor: '1', up: '2', freeze: '1' });
+      await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1' });
       const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);
       if (badImg) return 'broken village sprite: ' + badImg.getAttribute('src');
       const hit = (a, b, pad = 0) => a.left + pad < b.right - pad && a.right - pad > b.left + pad && a.top + pad < b.bottom - pad && a.bottom - pad > b.top + pad;

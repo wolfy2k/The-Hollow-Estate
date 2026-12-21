@@ -43,7 +43,7 @@ interface Scene {
   _lightQ?: number[]; _darkCv?: HTMLCanvasElement;
   /** per side (0 heroes, 1 enemies) figure bounds this frame: [minX,maxX,top,bottom] ×2, NaN = none */
   _figB?: number[];
-  _intWarm?: number; /* frames idle in a manor room: paces intWarm */
+  _intWarm?: number; /* frames idle in an estate room: paces intWarm */
   raf: number; lastT: number; frameMs?: number; _drawErrs?: number; _badSizeSince?: number;
 }
 
@@ -129,7 +129,7 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
-  /** picks the manor rooms' decoration for this run (cosmetic; absent on older saves) */
+  /** picks the estate rooms' decoration for this run (cosmetic; absent on older saves) */
   lookSeed?: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
@@ -138,7 +138,7 @@ interface Expedition {
   startCamp?: number; camp?: number; newBest?: boolean;
   /** The party marched out of its starting place. */
   departed?: boolean;
-  /** The manor was discovered during this run (it does not count towards the next quest post). */
+  /** The estate was discovered during this run (it does not count towards the next quest post). */
   foundHere?: boolean;
   /** Absolute depth the current fight scales by (road ambush = depth + 1); unset = depth. */
   foeDepth?: number;
@@ -163,8 +163,8 @@ interface Game {
     depart?: Record<number, any> };
   /** Discoverable locations by id: 'hidden' until found on a camp signpost (see LOCATIONS). */
   locations: Record<string, 'hidden' | 'discovered'>;
-  /** Manor quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, manor missions done, ids already viewed. */
-  quests: { revealed: string[]; sinceReveal: number; manorDone: number; done: Record<string, number>; seen: string[]; cleared: string[];
+  /** Estate quests posted over time (see QUEST_SCHEDULE): posted ids, expeditions since the last post, estate missions done, ids already viewed. */
+  quests: { revealed: string[]; sinceReveal: number; estateDone: number; done: Record<string, number>; seen: string[]; cleared: string[];
     freed: string[]; sinceHero: number; heroQuest: { cls: string; mission: string } | null };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).

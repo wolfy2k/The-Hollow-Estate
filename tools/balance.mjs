@@ -2,7 +2,7 @@
 /* Balance table from the REAL game code (no copied formulas): loads data-tuning, data-missions, locations and expedition-camp
    into a Node vm and prints, per best camp, each location mission's effective camp, foe HP/damage multipliers, authored gold,
    and the embark "Fit" label (`partyFit`) for a party of a stated gear tier and level.
-   Usage: npm run balance -- [--best=5,10,15,20] [--gear=0,2,4] [--level=3] [--loc=manor]
+   Usage: npm run balance -- [--best=5,10,15,20] [--gear=0,2,4] [--level=3] [--loc=estate]
    DEFINITIONS (state these whenever a number from here is quoted):
      gear tier g  = every hero has weapon = armour = g (Blacksmith upgrade levels); level L = shown hero level (1..4)
      foe HP / damage = the mission's missionScale at that best camp (a boss/captors take only TUNE.locations.bossShare of it)
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1].split(',') : d; };
 const bests = arg('best', ['5', '10', '15', '20']).map(Number), gears = arg('gear', ['0', '2', '4']).map(Number);
-const level = +arg('level', ['3'])[0], locId = arg('loc', ['manor'])[0];
+const level = +arg('level', ['3'])[0], locId = arg('loc', ['estate'])[0];
 
 const ctx = vm.createContext({ console, Math, registerFns() {}, G: { path: { best: 0 } } });
 ctx.heroById = id => ctx.__party[id]; ctx.shownLevel = h => h.level + 1;

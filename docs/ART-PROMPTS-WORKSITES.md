@@ -1,14 +1,14 @@
-# Gemini prompts: Manor and Mine map pictures
+# Gemini prompts: Estate and Mine map pictures
 
-Both are map-village cut-outs (`assets/v-manor.webp` 640x722, `assets/v-mine.webp` 573x660), painted on white, high 3/4 view.
-Today's `v-manor` is the style target (painted). Today's `v-mine` is a code-made placeholder (`dev/make_mine_art.py`): a bare wooden
+Both are map-village cut-outs (`assets/v-estate.webp` 640x722, `assets/v-mine.webp` 573x660), painted on white, high 3/4 view.
+Today's `v-estate` is the style target (painted). Today's `v-mine` is a code-made placeholder (`dev/make_mine_art.py`): a bare wooden
 headframe, a forge hut and a dark adit. It looks flatter than the houses, so the Mine is the main job here.
-Reference pictures on white, 2x: `.tmp/gemini-refs/manor-today.png`, `.tmp/gemini-refs/mine-today.png`.
+Reference pictures on white, 2x: `.tmp/gemini-refs/estate-today.png`, `.tmp/gemini-refs/mine-today.png`.
 
 ## How to work
 1. New Gemini chat per picture. Upload the reference(s) named in the prompt, paste the **Common block** then the picture text.
-2. Ask for 3-4 variants; pick the one closest to the manor's brushwork. If it drifts, reply with the "fix" lines at the end.
-3. Save as `mine-new.png` / `manor-<n>.png` and give them to me. I cut them (`python tools/cutout.py <png> assets/v-mine.webp 573 660`), check
+2. Ask for 3-4 variants; pick the one closest to the estate's brushwork. If it drifts, reply with the "fix" lines at the end.
+3. Save as `mine-new.png` / `estate-<n>.png` and give them to me. I cut them (`python tools/cutout.py <png> assets/v-mine.webp 573 660`), check
    with `npm run shot -- sprites`, and keep the pit-head / door anchor spots in `village-state.js` in place.
 
 ## Common block (paste first, every time)
@@ -22,7 +22,7 @@ the attached reference building.
 ```
 
 ## 1. The Drowned Mine (new painting, replaces the placeholder)
-Upload BOTH: `manor-today.png` (style reference only) and `mine-today.png` (layout reference).
+Upload BOTH: `estate-today.png` (style reference only) and `mine-today.png` (layout reference).
 ```
 Use the first image only as the painting STYLE reference (brushwork, palette, snow, glowing windows). Use the second image as the
 LAYOUT reference and repaint it as a proper painted illustration of an abandoned flooded silver mine: a tall timber headframe with a
@@ -37,24 +37,24 @@ front. Feels abandoned, drowned and slightly haunted, not cheerful. Same canvas 
 Fix lines: "keep the headframe in the back and the mine mouth lower-right" · "less cartoon, more painterly like the first image" ·
 "the hut windows should glow warm amber, everything else stays cold blue".
 
-## 2. The Manor (optional refresh of the existing painting)
-Upload `manor-today.png`. Today's picture is good; use these only if you want a variant (keep the file you like best).
+## 2. The Estate (optional refresh of the existing painting)
+Upload `estate-today.png`. Today's picture is good; use these only if you want a variant (keep the file you like best).
 
 **2a. Cleaner / sharper pass (same building)**
 ```
-Redraw the attached manor in the same style and the same composition, but crisper: cleaner roof shingles, clearer stonework on the
+Redraw the attached estate in the same style and the same composition, but crisper: cleaner roof shingles, clearer stonework on the
 towers, sharper window tracery, and a calmer, more even snow patch. Do NOT change the buildings, the tower positions, the courtyard,
 the front steps, or the chimney with smoke. Same canvas proportions (640x722).
 ```
 **2b. Haunted version (for later story beats, e.g. after the boss)**
 ```
-Same manor, same composition, same canvas: a haunted state. Most windows dark, only two or three with a cold green-white glow, a few
+Same estate, same composition, same canvas: a haunted state. Most windows dark, only two or three with a cold green-white glow, a few
 roof sections collapsed, ivy-like dead vines on the towers, deeper snow drifts against the walls, a faint pale mist along the
 ground, the chimney smoke replaced by a thin cold vapour. The courtyard and the front steps stay recognisable.
 ```
 **2c. Night lantern version (lit)**
 ```
-Same manor, same composition and canvas: warmer and more alive. All windows glowing amber, lanterns on posts along the front steps
+Same estate, same composition and canvas: warmer and more alive. All windows glowing amber, lanterns on posts along the front steps
 and the low wall, a torch at the gatehouse corner, light spilling on the snow in front. Buildings unchanged.
 ```
 

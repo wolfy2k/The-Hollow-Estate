@@ -67,7 +67,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 | **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `8◆+4♟` (+2 kapacita, +1 rekrut) |
 | **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `450g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
-| **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, manor questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
+| **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, estate questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `8◆` (+1 slot, −10g) |
 | **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆` (max úroveň výbavy 3–5) |
 | **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟` (max úroveň tréninku 3–5) |
@@ -213,7 +213,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 1. **Týden 1:** Prázdná vesnice. Hráč zdarma postaví `Stagecoach` a `Supplies`, za `277g` nakoupí zásoby (zbyde `173g`; se světlicí `437g`, zbyde `13g`) a vyrazí na Cestu.
 2. **Po 1. výpravě (`~850g` zisk, celkem `~1,020g`):** Postaví `Tavern (300g)` a srazí stres tahounům (`60g` za hrdinu), nebo postaví `Graveyard (150g)`. Případně první trinket (`450g`).
 3. **Týdny 2–4:** `Blacksmith (500g)` a `Guild Hall (600g)` — teprve teď jde vylepšovat zbraně, zbroj a trénink (`225g`/`450g`). První upgrady budov za `crests`/`busts`.
-4. **Týdny 5–8 (Manor):** `Abbey (750g)` pro hluboký klid (`−100`) a `Sanitarium (850g)` pro léčbu cenných veteránů. Do té doby se vysoký stres řeší rotací hrdinů a Tavernou.
+4. **Týdny 5–8 (Estate):** `Abbey (750g)` pro hluboký klid (`−100`) a `Sanitarium (850g)` pro léčbu cenných veteránů. Do té doby se vysoký stres řeší rotací hrdinů a Tavernou.
 5. **Týdny 8–15+ (Steward & hluboká Cesta):** Výbava Lv 3–5, zbývající trinkety (`450g`) a směna přebytečného zlata za `crests`/`busts` (`170g`), zatímco dražší zásoby (`1.5×–2.0×`) udržují hodnotu zlata.
 6. **Pojistka proti bankrotu po wipe:** Z `Camp 0` stojí zásoby `1.00×` (nouzové `4 Food + 2 Oil` = `56g`), případně lze vyrazit úplně bez zásob. Úleva stresu se po wipe nezlevňuje (roste s `G.path.best`). Nábor je zdarma, jen musí stát Dostavník.
 

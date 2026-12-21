@@ -32,7 +32,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
 function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle())return finishIdleTrip(); EXP.over=true;
  const s=scene(),m=mission(),survivors=partyHeroes(),ext=isExterior(); s.ended=true; s.busy=false; hint('');
- const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or manor) leaves every carried spoil behind
+ const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or estate) leaves every carried spoil behind
  const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
  const {reward,posted,first}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
@@ -98,7 +98,7 @@ function summaryGoldSub(ext,reward,retreated,lostLine){
     +`${retreated?` · ${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% gold dropped in snow`:''})`)
    :lostLine?`(${lostLine})`:`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
 }
-/** A wipe (on the road or in the manor): carried gold, crests, busts, named finds and the pack are all lost. Returns the summary note. */
+/** A wipe (on the road or in the estate): carried gold, crests, busts, named finds and the pack are all lost. Returns the summary note. */
 function forfeitSpoils(){
  const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(EXP.crests+' crests'); if(EXP.busts)p.push(EXP.busts+' busts');
  if(EXP.loot.length)p.push(EXP.loot.length+' find'+(EXP.loot.length===1?'':'s'));
@@ -180,7 +180,7 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
   ${fallen.length?`<p class="small" style="margin-top:12px">Remembered in the churchyard:</p>
    <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">week ${d.week}</span></div>`).join('')}</div>`
    :'<p class="small" style="margin-top:12px">Not one grave dug. The sexton is furious, and quietly proud.</p>'}`; }
-function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, its heroes and its graves will be forgotten — the manor, however, will remember everything.',()=>{
+function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, its heroes and its graves will be forgotten — the estate, however, will remember everything.',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); }); }
 function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();

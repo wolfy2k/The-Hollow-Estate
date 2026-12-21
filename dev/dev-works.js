@@ -128,7 +128,7 @@
 
   async function smokeWorksMap(step) {
     await step('works map: plots never overlap the gate, its fire, camps or locations, in landscape and portrait', async () => {
-      await DEV.toVillage({ best: '12', manor: '1', mine: '1', freeze: '1' });
+      await DEV.toVillage({ best: '12', estate: '1', mine: '1', freeze: '1' });
       for (const [tag, w, h] of [['landscape', 1280, 800], ['portrait', 390, 844]]) {
         UI.vBox = /** @type {number[]} */ ([w, h]); const geo = villageGeo(), S = VSTYLE;
         const plots = vPlotSpots(geo).map(p => around(p.x, p.y, S.plotW, S.plotH));

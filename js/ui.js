@@ -9,7 +9,7 @@
   // phones: half the flakes
   flakes=Array.from({length:Math.min(130,W/9)*(W<560?.5:1)},()=>({x:fxRandom()*W,y:fxRandom()*H,r:FR(.8,2.6),s:FR(.25,.95),ph:FR(0,6.28)}));}
  size(); addEventListener('resize',size);
- (function tick(t){ // the game shell covers this canvas in the manor: don't
+ (function tick(t){ // the game shell covers this canvas in the estate: don't
   // burn GPU on an invisible full-screen layer while the dungeon renders
   if(UI.screen==='expedition'){ if(cv._dirty){ctx.clearRect(0,0,W,H);cv._dirty=false;}
    requestAnimationFrame(tick);return; }

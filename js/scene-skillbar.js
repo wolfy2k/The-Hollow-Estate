@@ -214,7 +214,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
    if(tp.dmg[0]>=hover.hp)kill=' · <span class="pv-kill">kills if it hits</span>';
    else if(tp.dmg[1]>=hover.hp)kill=' · <span class="pv-kill">may kill</span>'; }
   const short=PORTRAIT;
-  const nm=short?(hover.side==='hero'?hover.name.split(' ')[0]:hover.name.replace('Hollow ','').replace('Frost ','').replace('Manor ','').replace('Porcelain ','')):hover.name;
+  const nm=short?(hover.side==='hero'?hover.name.split(' ')[0]:hover.name.replace('Hollow ','').replace('Frost ','').replace('Estate ','').replace('Porcelain ','')):hover.name;
   const tpText=short?tp.text.replace(/ \(avg \d+\)/,'').replace(' dmg',''):tp.text;
   line=`<span class="pv-line">→ <b>${esc(nm)}</b> · HP <b>${Math.max(0,Math.round(hover.hp))}${short?'':'/'+hover.maxHp}</b> · <b>${tpText}</b>${tp.crit!=null?' · crit <b>'+tp.crit+'%</b>':''}${kill}</span>`; }
  const fx=fxText(sk,hover);

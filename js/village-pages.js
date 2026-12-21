@@ -119,7 +119,7 @@ const EPITAPHS=['The lantern is lit for them still.','Snow covers all debts.','T
  'Gone to keep the house company.','No bell tolls louder than memory.'];
 function pageGraveyard(){ const n=G.graveyard.length;
  const row=(d,i)=>`<div class="pg-row pg-grave">${pgWho(d,true)}<div class="pg-mid"><span class="small">Fell in week ${d.week}.
-  ${esc(d.cause||'The manor keeps its own counsel.')}</span>
+  ${esc(d.cause||'The estate keeps its own counsel.')}</span>
   <span class="small pg-epitaph">“${EPITAPHS[i%EPITAPHS.length]}”</span></div></div>`;
  return pgChips(['Recruits arrive calm: no stress, no bad quirk',n?`${n} name${n===1?'':'s'} in stone`:''])
   +(n?pgList(G.graveyard.map(row),'')
@@ -305,7 +305,7 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
  const free=ids.some(t=>!worn.includes(t)&&!owner(t));
  return `<h3 class="cz hp-h">Trinkets <span class="small">${worn.length}/2 worn</span></h3>
   ${pgWhy(worn.length>=2&&free?'Both slots are full: unequip one to equip another.':'')}
-  ${pgList(ids.map(row).filter(Boolean),'None owned. The manor provides, eventually.')}`; }
+  ${pgList(ids.map(row).filter(Boolean),'None owned. The estate provides, eventually.')}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>Dismiss ${esc(h.name)}? They leave the

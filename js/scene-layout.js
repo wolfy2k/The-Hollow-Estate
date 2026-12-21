@@ -19,7 +19,7 @@ let L={efloor:0,top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankD
  doorFloor:560,objFloor:560,stageTop:52,stageBot:570,centerX:640};
 const RANK_SCALE=[1,.99,.98,.97];
  // ≤3% — a depth whisper, feet stay level
-/* How far a room's object slides (per px of camera) when the party steps up to it. In the manor every other layer follows from
+/* How far a room's object slides (per px of camera) when the party steps up to it. In the estate every other layer follows from
    that slide through the perspective model (intPan, scene-interior.js). */
 const PARALLAX={far:.30};
 let _layoutKey='',_layoutWH='';
@@ -138,7 +138,7 @@ function heroPos(i){ if(PORTRAIT)return{x:L.centerX+(1.5-i)*L.spacing, // rank 1
 function enemyPos(i){ if(PORTRAIT)return{x:L.centerX+(i-1.5)*L.spacing,
    y:L.efloor||EFLOOR,scale:RANK_SCALE[i]};
  return{x:L.centerX+L.gap/2+i*L.spacing,y:FLOOR,scale:RANK_SCALE[i]}; }
-function partyPos(i){ const s=scene(),rx=s.transit&&s.transit.partyX||0; // rx: the walk across a manor room
+function partyPos(i){ const s=scene(),rx=s.transit&&s.transit.partyX||0; // rx: the walk across an estate room
  if(PORTRAIT){const p=heroPos(i);
   return{x:p.x+s.partyOff*.22+rx,y:FLOOR,scale:p.scale};}
  return{x:VW*.445-i*L.spacing*.94+s.partyOff+rx,

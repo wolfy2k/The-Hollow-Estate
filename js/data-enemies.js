@@ -10,7 +10,7 @@ const ENEMIES={
  ghoul:{name:'Frost Ghoul',img:'assets/e-ghoul.webp',hp:26,dmg:[6,11],spd:6,dodge:8,prot:5,crit:10,
   skills:[{n:'Icicle Claws',from:[1,2],to:[1,2],acc:88,crit:12,mult:1,fx:{bleed:[3,3,65]}},
           {n:'Frozen Lunge',from:[2,3],to:[1,2,3],acc:85,crit:8,mult:.9,fx:{moveSelf:-1,push:1}}]},
- hound:{name:'Manor Hound',img:'assets/e-hound.webp',maxW:.9,hp:22,dmg:[5,10],spd:9,dodge:16,prot:0,crit:12,small:1,
+ hound:{name:'Estate Hound',img:'assets/e-hound.webp',maxW:.9,hp:22,dmg:[5,10],spd:9,dodge:16,prot:0,crit:12,small:1,
   skills:[{n:'Savage Bite',from:[1,2,3],to:[1,2],acc:92,crit:14,mult:1,fx:{bleed:[3,2,70]}},
           {n:'Baying Howl',from:[2,3,4],to:'allE',acc:85,crit:0,mult:0,stress:6}]},
  widow:{name:'Widow Wraith',img:'assets/e-widow.webp',hp:18,dmg:[4,8],spd:7,dodge:18,prot:0,crit:8,
@@ -122,7 +122,7 @@ function skillStress(sk){ return Math.round((sk.stress||0)*TUNE.stress.enemyMult
     lantern falls to this light), and the narrator's line when it dies. */
 const BOSS_ACTS={
  steward:{col:'220,180,255',flash:'190,150,255',turn:'THE HOUSE RULES CHANGE',line:'“You are, I am afraid, becoming a disturbance.”',
-  say:'The Steward straightens his cuffs. Somewhere above, every key in the manor turns at once.',torch:0,
+  say:'The Steward straightens his cuffs. Somewhere above, every key in the estate turns at once.',torch:0,
   dies:'The Steward’s keys ring once against the stone, then never again.'},
  perkmistr:{col:'150,225,235',flash:'90,190,205',turn:'THE LAMPS GO OUT',line:'“Below this level, we work by feel.”',
   say:'The Perkmistr closes one great hand, and every flame in the mine bows down. Oil may wake the lantern again.',torch:24,

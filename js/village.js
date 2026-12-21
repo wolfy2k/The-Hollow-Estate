@@ -158,7 +158,7 @@ function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=fal
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
  modal(`<div class="vmodal" data-vh="victory"><div class="panel" style="margin:4px 0;text-align:center">
-  <img class="ending-art" src="assets/title.webp" alt="The manor beneath Ještěd, quiet at last">
+  <img class="ending-art" src="assets/title.webp" alt="The estate beneath Ještěd, quiet at last">
   <h2 style="color:var(--gold2);margin-top:8px">The Steward Is Dismissed</h2>
   <p class="narrator" style="margin:8px 0">“The village, for the first time
   in thirty winters, sleeps with both eyes shut.”</p>${campaignRecapHTML()}

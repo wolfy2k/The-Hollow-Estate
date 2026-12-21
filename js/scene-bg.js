@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-bg.js
-   Canvas background entry point (road or manor room) and the light on the floor under the party.
+   Canvas background entry point (road or estate room) and the light on the floor under the party.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';

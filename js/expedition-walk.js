@@ -107,7 +107,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   SFX.sparkle(); narrate('Scouted! The way ahead is briefly, mercifully clear.',3200);
  }
  updateHUD(); }
-/* The manor's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
+/* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
    over the same ground as the old corridor; the room changes while it is dark. The camera follows a little (pan), so every
    layer slides by its own depth. Going back they turn and leave by the door behind them, then enter the other room from its
    own left-hand door: the way they came is always behind them. */

@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-decor.js
-   Furniture of the manor rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
+   Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
    the collapsed passage of a dead end, wreckage on the floor, and the pillars nearest the camera.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

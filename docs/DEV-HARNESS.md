@@ -14,7 +14,7 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 ## Headless screenshots (`npm run shot`)
 - 4-panel Village contact sheet (~2 s, `.tmp/shot-village.webp`): `npm run shot` or `npm run shot -- village`.
 - Village sprite cutout contact sheet (`.tmp/shot-sprites.webp`, over `#060b13` + dark checker): `npm run shot -- sprites`.
-- Single fixture view: `npm run shot -- "?fixture=village&best=5&manor=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
+- Single fixture view: `npm run shot -- "?fixture=village&best=5&estate=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
 
 ## Frame benchmark on the real GPU
 `npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
@@ -23,11 +23,11 @@ outside and prints the frame interval, long frames and JS ms per pass. An interv
 throttles the CPU to approximate a phone. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
-- `village`: `&best=N` (camps reached), `&manor=1&done=N` (manor discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
-- `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&manor=1&done=N`.
+- `village`: `&best=N` (camps reached), `&estate=1&done=N` (estate discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
+- `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&estate=1&done=N`.
 - `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
 - `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`.
-- `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Frozen Manor and shows its sign; `manor=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`.
+- `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Hollow Estate and shows its sign; `estate=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`.
 
 ## In-game Dev menu (`js/dev-menu.js`)
 A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a small scrolling drawer of cheats for the screen you are on. Off for players:
@@ -35,8 +35,8 @@ turn it on once with `?devmenu=1` (remembered in localStorage) or **Ctrl+Shift+D
 It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`.
 - Title: quick start into a fully built village.
 - Village / Road Gate: gold, crests, busts; raise all houses, own all charters, max upgrades, fill storehouse, all trinkets;
-  heal & calm / level up heroes, new recruits; next week, unlock camps, discover the manor.
-- Ještěd Road: travel to the next camp, next crossroads, ambush now. Manor: reveal map, fight in this room, objective done.
+  heal & calm / level up heroes, new recruits; next week, unlock camps, discover the estate.
+- Ještěd Road: travel to the next camp, next crossroads, ambush now. Estate: reveal map, fight in this room, objective done.
   Both: heal party, full lantern, provisions, carried gold, end the expedition (success / failure).
 - Combat (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), +40 stress (resolve test).
 - General: animation speed ×1/×2/×4 on expeditions, delete save, hide.

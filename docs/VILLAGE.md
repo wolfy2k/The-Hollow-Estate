@@ -19,7 +19,7 @@ graveyard, stagecoach and embark are reused.
   painted high-angle gatehouse art (`v-gate`, `v-gate-port`). No house can cover it; it cannot be moved or demolished. Click = embark.
 - **Road:** leaves the gate in one direction. Camps 1..N are laid out without compression (`VSTYLE.campGap` cells apart). Camps beyond the furthest
   reached (`G.path.best`) are shown dimmed and refuse a click. Click a reached camp = embark from there.
-- **Locations** (Frozen Manor at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
+- **Locations** (Hollow Estate at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
   (embark to it); the next undiscovered one appears as a "? ? ?" rumour once it is within reach (`best + 2` camps).
 - **Shared top bar + minimal corner HUD:** the standard `topbar()` sits above the map (brand, week, gold/crests/busts with spend pops,
   How to play, Settings, Fullscreen), while the map stage corners hold Roster (top left), Journal (top right), Build (bottom left) and
@@ -130,7 +130,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-manor` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites use `v-camp` as a stand-in until `v-lodge` and `v-goldmine` are painted |
+| `assets/v-*.webp` | cut-out, high-angle art: 8 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites use `v-camp` as a stand-in until `v-lodge` and `v-goldmine` are painted |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `marchChecklist`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (`hubRoster`, hero page, hero upgrades, `recruit`).
@@ -169,7 +169,7 @@ player leaves for embark.
 ## Testing (token-cheap)
 
 - **Fast check (~1.5 s, 0 image tokens):** `npm run check` and `npm run smoke -- village` (verifies render, house page, Build rules, move/demolish/plan, deterministic decoration, camp embark, all `v-*.webp` sprites decoded, and zero piece/label/HUD overlaps across desktop, portrait `390x844` and short landscape `800x370`).
-- **Visual check (~2 s, 1 image read):** `npm run shot -- village` writes a 4-panel contact sheet (`.tmp/shot-village.webp`: village, scrolled road/manor, Build tray, portrait mobile). For a custom view: `npm run shot -- "?fixture=village&best=5&manor=1&up=2&scroll=far"`.
+- **Visual check (~2 s, 1 image read):** `npm run shot -- village` writes a 4-panel contact sheet (`.tmp/shot-village.webp`: village, scrolled road/estate, Build tray, portrait mobile). For a custom view: `npm run shot -- "?fixture=village&best=5&estate=1&up=2&scroll=far"`.
 - **Sprite cutouts:** `npm run shot -- sprites` (zero Python needed, writes `.tmp/shot-sprites.webp`) or `python tools/cutout.py --sheet` composites all `assets/v-*.webp` sprites over `#060b13` to spot pale fringes in one read.
 
 ## UX decisions and fixes made along the way

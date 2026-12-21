@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/expedition-gate.js
-   A place's sign at its own camp (the manor at camp 5, the mine at camp 10) is its door: tapping it opens a chooser of the
+   A place's sign at its own camp (the estate at camp 5, the mine at camp 10) is its door: tapping it opens a chooser of the
    place's posted quests; going in banks the road run exactly like Ride Home (its summary, a week passes), then the same
    party walks in with the pack it carries. An idle trip (no fight, nothing carried) goes straight in.
    Classic script (not a module): all js/ files share one global scope

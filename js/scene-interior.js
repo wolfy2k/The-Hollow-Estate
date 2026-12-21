@@ -1,10 +1,10 @@
 /* The Hollow Estate — Ještěd · js/scene-interior.js
-   Manor interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
+   Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
    furniture, foreground), the room's door slots, and the composition of a frame. No painting is used.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** The party is in the manor (not on the road). */
+/** The party is in the estate (not on the road). */
 function intOn(){ return !!EXP&&!isExterior(); }
 /** Room geometry. A plane at depth scale s (1 = back wall, sF = the party's ground line) has its floor at Hz+(J-Hz)*s and is
  *  spread sideways from the centre C by 1+sig*(s-1). A camera pan of P px (measured at the party's feet) moves it P*spread/spreadF.

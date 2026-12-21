@@ -8,17 +8,17 @@
 
   async function smokeMineRules(step) {
     await step('mine: its camp shows a board, tapping discovers it and posts its first quests', async () => {
-      await DEV.toExterior({ camp: String(TUNE.exterior.mineCamp), manor: 1 }); await sleep(250);
+      await DEV.toExterior({ camp: String(TUNE.exterior.mineCamp), estate: 1 }); await sleep(250);
       if (G.locations.mine !== 'discovered') return 'not discovered on arrival';
       if (!scene().doors.some(d => String(d.id) === 'loc:mine')) return 'no sign: ' + scene().doors.map(d => d.id);
       if (EXP.mode !== 'exterior') return 'left the road';
       return (questRevealed('adit') && !questRevealed('perkmistr')) || 'first quests: ' + G.quests.revealed;
     });
     await step('mine: its sign stands at camp 10 only; it lists the posted quests and goes in after the road summary', async () => {
-      await DEV.toExterior({ start: '9', manor: 1 }); G.locations.mine = 'discovered'; revealInitialQuests();
+      await DEV.toExterior({ start: '9', estate: 1 }); G.locations.mine = 'discovered'; revealInitialQuests();
       const camp = c => locationBoardOf({ type: 'milestone', camp: c });
-      if (camp(9) || camp(11) || !camp(10) || !camp(5) || camp(5).id !== 'loc:manor') return 'signs at the wrong camps';
-      await DEV.toExterior({ start: '10', manor: 1 }); await sleep(250); const party = [...EXP.party], g0 = G.gold, w0 = G.week;
+      if (camp(9) || camp(11) || !camp(10) || !camp(5) || camp(5).id !== 'loc:estate') return 'signs at the wrong camps';
+      await DEV.toExterior({ start: '10', estate: 1 }); await sleep(250); const party = [...EXP.party], g0 = G.gold, w0 = G.week;
       EXP.gold = 120; EXP.fought = true; await moveToRoom('loc:mine'); await sleep(60);
       const cards = [...document.querySelectorAll('#modal-root [data-act="pickGate"]')].map(e => /** @type {HTMLElement} */ (e).dataset.a1);
       if (cards.join() !== gateQuests(locationById('mine')).map(m => m.id).join() || !cards.length) return 'chooser lists ' + cards;
@@ -29,43 +29,43 @@
       return (EXP.mode === 'interior' && EXP.party.join() === party.join()) || 'wrong run: ' + EXP.mode + ' ' + EXP.party;
     });
     await step('mine: an idle party at the sign walks straight in (no summary, no week)', async () => {
-      await DEV.toExterior({ start: '10', manor: 1 }); await sleep(250); DEV.mineState(0); const w0 = G.week, oil = EXP.prov.oil;
+      await DEV.toExterior({ start: '10', estate: 1 }); await sleep(250); DEV.mineState(0); const w0 = G.week, oil = EXP.prov.oil;
       openLocationGate('mine'); pickGate('adit'); enterGate();
       if (!await waitFor(() => EXP && EXP.missionId === 'adit' && !scene().busy, 10000)) return 'did not go in';
       return (G.week === w0 && EXP.prov.oil === oil && $('#summary').hidden !== false) || 'week ' + (G.week - w0) + ' oil ' + EXP.prov.oil + '/' + oil;
     });
-    await step('mine: quests and the boss count per location; the manor is untouched', async () => {
-      await DEV.toHub({ manor: 1 }); G.locations.mine = 'discovered'; questExpeditionDone('mine');
-      if (G.quests.manorDone !== 0 || G.quests.done.mine !== 1) return 'counted wrong: ' + JSON.stringify(G.quests);
+    await step('mine: quests and the boss count per location; the estate is untouched', async () => {
+      await DEV.toHub({ estate: 1 }); G.locations.mine = 'discovered'; questExpeditionDone('mine');
+      if (G.quests.estateDone !== 0 || G.quests.done.mine !== 1) return 'counted wrong: ' + JSON.stringify(G.quests);
       for (let i = 0; i < 30; i++) questExpeditionDone('mine');
       if (!questRevealed('perkmistr')) return 'mine boss never opened: ' + G.quests.revealed;
-      if (questRevealed('boss') || G.bossUnlocked) return 'mine expeditions opened the manor boss';
+      if (questRevealed('boss') || G.bossUnlocked) return 'mine expeditions opened the estate boss';
       return IDS.every(id => G.quests.revealed.includes(id)) || 'not all posted: ' + G.quests.revealed;
     });
     await step('mine: saves keep its progress, old saves load without it, junk is dropped', async () => {
-      await DEV.toHub({ manor: 1 }); DEV.mineState(2); const g = normalizeSave(JSON.parse(JSON.stringify(G)));
+      await DEV.toHub({ estate: 1 }); DEV.mineState(2); const g = normalizeSave(JSON.parse(JSON.stringify(G)));
       if (g.locations.mine !== 'discovered' || g.quests.done.mine !== 2 || !g.quests.revealed.includes('perkmistr')) return 'lost on load';
       const old = JSON.parse(JSON.stringify(G)); delete old.locations.mine; delete old.quests.done; const o = normalizeSave(old);
       if (o.locations.mine !== 'hidden' || !o.quests.done || (o.quests.done.mine || 0) !== 0) return 'old save: ' + JSON.stringify(o.quests);
       old.quests.done = { mine: 'x' }; return !normalizeSave(old).quests.done.mine || 'junk counter kept';
     });
     await step('mine: the board and the embark screen list it under its own name', async () => {
-      await DEV.toHub({ manor: 1 }); DEV.mineState(0); UI.vBoardOpen = false; villageToggleBoard();
+      await DEV.toHub({ estate: 1 }); DEV.mineState(0); UI.vBoardOpen = false; villageToggleBoard();
       if (!/The Drowned Mine/.test(($('#vboard-panel') || {}).innerHTML || '')) return 'not on the notice board';
       villageToggleBoard(); gotoEmbark(); await sleep(60); const c = $('[data-act="pickDest"][data-a1="mine"]'); if (!c) return 'not in embark'; c.click();
       return (curDest() === 'mine' && missionLocation(MISSIONS.find(m => m.id === UI.mission)).id === 'mine') || 'not picked: ' + UI.mission;
     });
     await step('mine: the two locations never share words, and both define all of them', async () => {
-      const a = Object.keys(PLACES.manor).sort().join(), b = Object.keys(PLACES.mine).sort().join(); if (a !== b) return 'keys differ';
+      const a = Object.keys(PLACES.estate).sort().join(), b = Object.keys(PLACES.mine).sort().join(); if (a !== b) return 'keys differ';
       for (const k of ['rooms', 'flavor']) {
-        if (Object.keys(PLACES.manor[k]).sort().join() !== Object.keys(PLACES.mine[k]).sort().join()) return k + ' differ';
+        if (Object.keys(PLACES.estate[k]).sort().join() !== Object.keys(PLACES.mine[k]).sort().join()) return k + ' differ';
       }
       const t = JSON.stringify(PLACES.mine) + JSON.stringify(MISSIONS.filter(m => IDS.includes(m.id)));
       return !/steward/i.test(t) || 'the mine speaks of the Steward';
     });
-    await step('mine: every quest is as hard and pays the same as its manor counterpart at the same best camp', async () => {
-      await DEV.toHub({ manor: 1 }); const M = id => MISSIONS.find(m => m.id === id), clear = (l, id) => JSON.stringify((l.firstClear || TUNE.quests.firstClear)[id]);
-      const a = locationById('manor'), b = locationById('mine'), twins = { adit: 'short', votive: 'gather', pumps: 'medium', level13: 'long', lastshift: 'captive', perkmistr: 'boss' };
+    await step('mine: every quest is as hard and pays the same as its estate counterpart at the same best camp', async () => {
+      await DEV.toHub({ estate: 1 }); const M = id => MISSIONS.find(m => m.id === id), clear = (l, id) => JSON.stringify((l.firstClear || TUNE.quests.firstClear)[id]);
+      const a = locationById('estate'), b = locationById('mine'), twins = { adit: 'short', votive: 'gather', pumps: 'medium', level13: 'long', lastshift: 'captive', perkmistr: 'boss' };
       for (const best of [10, 15, 25]) for (const id of IDS) {
         G.path.best = best; const x = M(id), y = M(twins[id]), sx = missionScale(x), sy = missionScale(y);
         if (JSON.stringify(sx) !== JSON.stringify(sy) || missionReward(x) !== missionReward(y) || x.tier !== y.tier) return id + ' at ' + best + ': ' + JSON.stringify([sx, sy]);

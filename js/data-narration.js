@@ -5,7 +5,7 @@
 'use strict';
 const NARR={
  start:[
-  'The manor has kept its table set for thirty winters. Tonight, you are expected.',
+  'The estate has kept its table set for thirty winters. Tonight, you are expected.',
   'Snow, silence, and a house that remembers every footstep.',
   'Bring light. Bring nerve. Leave neither behind.',
   'Ještěd’s tower light turns above the ridge. Below it, another house keeps its own counsel.',
@@ -23,7 +23,7 @@ const NARR={
  heroCritTaken:[
   'A grievous wound, and the mind frays with the flesh.',
   'Pain writes its own ledger.',
-  'The manor’s hospitality, in full.',
+  'The estate’s hospitality, in full.',
   'Blood on the floorboards. The house takes note.'
  ],
  death:[
@@ -31,7 +31,7 @@ const NARR={
   'The lantern dims. The house does not.',
   'Gone, as so many before. The snow keeps the secret.',
   'The village will ring the bell once, and mean it.',
-  'What the manor takes, it keeps in good order.'
+  'What the estate takes, it keeps in good order.'
  ],
  afflict:[
   'The mind, that frail lantern, gutters.',
@@ -48,18 +48,18 @@ const NARR={
  victory:[
   'The house withdraws, for now. It is patient.',
   'Spoils in hand, souls intact enough to walk home.',
-  'A room reclaimed. The manor will remember the insult.',
+  'A room reclaimed. The estate will remember the insult.',
   'Quiet, of the kind that does not last.'
  ],
  retreat:[
   'Discretion, too, is a kind of courage. The house disagrees.',
   'You leave by the door you entered. It watches you go.',
   'Alive, laden, and unbowed enough. That will do.',
-  'The manor keeps its secrets. You keep your lives.'
+  'The estate keeps its secrets. You keep your lives.'
  ],
  boss:[
   'The Steward has kept this house for a century. He does not intend to retire.',
-  'Every key in the manor turns at once.',
+  'Every key in the estate turns at once.',
   'He has polished the silver for your arrival. All of it.',
   'Somewhere below, a bell counts the household. It counts you, too.'
  ],
@@ -80,7 +80,7 @@ const NARR={
   'The cage goes down for a long time. The rope above you does not move at all.',
   'Saint Barbara keeps the gate. She looks tired.',
   'Forty-one men went down on the last shift. The tally board says forty-two are still below.',
-  'Silver built the manor. This is where they kept the bill.'
+  'Silver built the estate. This is where they kept the bill.'
  ],
  mineRoom:[
   'Water stands ankle-deep and perfectly still. Then, one ring, from nowhere.',

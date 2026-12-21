@@ -4,7 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== STATE ============================== */
-const SAVE_KEY='hollow-estate-jested-v1';
+const SAVE_KEY='hollow-estate-jested-v2';
 /** @type {Game} */ let G=null;
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */

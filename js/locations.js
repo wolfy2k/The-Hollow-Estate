@@ -19,8 +19,8 @@ function locationCamp(loc){ return TUNE.exterior[loc.tune]; }
 function missionLocation(m){ return m&&m.mode!=='exterior'?LOCATIONS.find(l=>l.missions.includes(m.id))||null:null; }
 /** Is a mission enterable now? The Endless Path always; location missions once their location is discovered. */
 function missionAvailable(m){ const l=missionLocation(m); return !!m&&(!l||(locationDiscovered(l.id)&&questRevealed(m.id))); }
-/** The words of the location the party is in, or of a given mission's (PLACES); the manor's when there is none. @returns {Place} */
-function place(m=EXP&&mission()){ const l=missionLocation(m); return PLACES[l&&PLACES[l.id]?l.id:'manor']; }
+/** The words of the location the party is in, or of a given mission's (PLACES); the estate's when there is none. @returns {Place} */
+function place(m=EXP&&mission()){ const l=missionLocation(m); return PLACES[l&&PLACES[l.id]?l.id:'estate']; }
 function availableMissions(){ return MISSIONS.filter(missionAvailable); }
 /** Keep the embark selection on an available mission (e.g. a fresh game opens on the Endless Path). */
 function ensureMission(){
@@ -29,7 +29,7 @@ function ensureMission(){
 }
 /** First location not yet discovered (for the village teaser), or null. */
 function nextUndiscovered(){ return LOCATIONS.find(l=>!locationDiscovered(l.id))||null; }
-/** The place that stands at camp c (manor 5, mine 10), or null. */
+/** The place that stands at camp c (estate 5, mine 10), or null. */
 function locationAtCamp(c){ return c>0?LOCATIONS.find(l=>locationCamp(l)===c)||null:null; }
 /** The sign of a camp room: the place at that camp, once discovered (it stays: the sign is the way in), or null. */
 function locationBoardOf(room){
@@ -51,16 +51,16 @@ function discoveryFx(l){ SFX.bell(); SFX.fanfare(); showBanner('DISCOVERED',l.n+
     one notice is posted at a time, an earlier location's first. Missions done are counted per location (questDoneAt). */
 function questLocations(g=G){ return g&&g.locations?LOCATIONS.filter(l=>g.locations[l.id]==='discovered'):[]; }
 function anyLocationDiscovered(){ return questLocations().length>0; }
-/** Reveal order of a location's quests: its own `schedule`, else the manor's QUEST_SCHEDULE. */
+/** Reveal order of a location's quests: its own `schedule`, else the estate's QUEST_SCHEDULE. */
 function questSchedule(l){ return l.schedule||QUEST_SCHEDULE; }
-/** TUNE.quests with a location's `quests` overrides (initial, perReveal, bossManorDone, ...). */
+/** TUNE.quests with a location's `quests` overrides (initial, perReveal, bossEstateDone, ...). */
 function questTune(l){ return l.quests?{...TUNE.quests,...l.quests}:TUNE.quests; }
-/** Completed missions of a location (the manor keeps its old counter, G.quests.manorDone). */
-function questDoneAt(l,q=G.quests){ return l.id==='manor'?q.manorDone:q.done[l.id]||0; }
+/** Completed missions of a location (the estate keeps its old counter, G.quests.estateDone). */
+function questDoneAt(l,q=G.quests){ return l.id==='estate'?q.estateDone:q.done[l.id]||0; }
 /** The next notice waiting to be posted by the clock, and whose it is: {l,e}, or null when all are up. */
 function nextTimedQuest(q=G.quests){ for(const l of questLocations()){
   const e=questSchedule(l).find(x=>x.how==='timed'&&!q.revealed.includes(x.id)); if(e)return {l,e}; } return null; }
-/** A boss mission already won (the manor's ends the campaign; the others are remembered by their first clear). */
+/** A boss mission already won (the estate's ends the campaign; the others are remembered by their first clear). */
 function bossWon(m){ return m.id==='boss'?G.campaignWon:questCleared(m.id); }
 /** The first posted boss mission not won yet, or null. */
 function openBoss(){ return availableMissions().find(m=>m.objective==='boss'&&!bossWon(m))||null; }
@@ -69,8 +69,8 @@ function defaultQuests(saved){
  const all=[...QUEST_SCHEDULE,...LOCATIONS.flatMap(l=>l.schedule||[])],ids=all.map(q=>q.id),
   arr=a=>Array.isArray(a)?a.filter(id=>ids.includes(id)):[];
  const n=v=>Math.max(0,Math.floor(+v||0));
- return {revealed:arr(saved&&saved.revealed),sinceReveal:n(saved&&saved.sinceReveal),manorDone:n(saved&&saved.manorDone),
-  done:Object.fromEntries(LOCATIONS.filter(l=>l.id!=='manor').map(l=>[l.id,n(saved&&saved.done&&saved.done[l.id])])),
+ return {revealed:arr(saved&&saved.revealed),sinceReveal:n(saved&&saved.sinceReveal),estateDone:n(saved&&saved.estateDone),
+  done:Object.fromEntries(LOCATIONS.filter(l=>l.id!=='estate').map(l=>[l.id,n(saved&&saved.done&&saved.done[l.id])])),
   seen:arr(saved&&saved.seen),cleared:arr(saved&&saved.cleared),
   freed:Array.isArray(saved&&saved.freed)?saved.freed.filter(c=>HERO_QUEST_CLASSES.includes(c)):[],
   sinceHero:n(saved&&saved.sinceHero),
@@ -138,17 +138,17 @@ function postHeroQuest(prefer=''){ const q=G.quests; if(q.heroQuest)return null;
 /** Open a location's boss when every other quest of it is posted and enough of its missions are done. Returns its mission name or ''. */
 function maybeOpenBoss(l){
  const q=G.quests,sch=questSchedule(l),boss=sch.find(e=>e.how==='boss');
- if(!boss||q.revealed.includes(boss.id)||questDoneAt(l)<questTune(l).bossManorDone)return '';
+ if(!boss||q.revealed.includes(boss.id)||questDoneAt(l)<questTune(l).bossEstateDone)return '';
  if(!sch.every(e=>e===boss||q.revealed.includes(e.id)))return '';
  q.revealed.push(boss.id); if(boss.id==='boss')G.bossUnlocked=true;
  return MISSIONS.find(m=>m.id===boss.id).n;
 }
-/** One finished expedition that counts as a mission (`at` = id of the location whose mission was completed, true = the manor, false =
+/** One finished expedition that counts as a mission (`at` = id of the location whose mission was completed, true = the estate, false =
     the road; `foundHere` = a location was discovered during this very run, which does not count towards the next quest).
     Posts due quests; returns their names. */
 function questExpeditionDone(at,foundHere=false){
  if(!anyLocationDiscovered())return [];
- const q=G.quests,out=[]; if(at===true||at==='manor')q.manorDone++; else if(at)q.done[at]=(q.done[at]||0)+1;
+ const q=G.quests,out=[]; if(at===true||at==='estate')q.estateDone++; else if(at)q.done[at]=(q.done[at]||0)+1;
  out.push(...revealInitialQuests());
  if(!foundHere)q.sinceReveal++;
  const next=nextTimedQuest();

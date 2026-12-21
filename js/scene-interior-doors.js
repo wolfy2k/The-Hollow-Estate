@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-doors.js
-   Doors built into the manor's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
+   Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
    ajar (visited) or swing open as the party leaves, and the same doorway seen at an angle in a side wall.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -70,7 +70,7 @@ function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.roun
  const y1=g.J+p.ch-p.T-p.h; a=intOntoSide(f,g,side,g.sa,g.sb,y1-p.ch,y1,1.5);
  if(INT_SIDE.size>14)INT_SIDE.clear();
  INT_SIDE.set(key,a); return a; }
-/** The manor's front door, standing open: night, pines and moonlit snow beyond it, a drift blown over the sill. */
+/** The estate's front door, standing open: night, pines and moonlit snow beyond it, a drift blown over the sill. */
 function intFrontDoorSnow(q,p,x,DF){ const hw=p.w/2,top=DF-p.h,h=p.h,gy=DF-h*.2;
  q.save(); intDoorShape(q,x,hw*.84,top+h*.05,DF); q.clip();
  intFade(q,x-hw,top,p.w,h,0,top,0,gy,[[0,'#0d1c38'],[.6,'#2a4a78'],[1,'#7f9cc2']]);

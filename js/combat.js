@@ -89,7 +89,7 @@ function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.fo
 function bossComposition(m){ if(!m.foeMix)return m.foes||['servant','steward','doll','widow'];
  const out=[]; m.foeMix.forEach(pool=>out.push(pick(pool.filter(k=>!out.includes(k)))));
  return out.sort((a,b)=>backOf(a)-backOf(b)); }
-/** Foes of a location with its own pools (LOCATIONS[].foes by tier, `heavy` groups), front line first; null = the manor's pools. */
+/** Foes of a location with its own pools (LOCATIONS[].foes by tier, `heavy` groups), front line first; null = the estate's pools. */
 function locationComposition(t){ const l=missionLocation(mission()); if(!l||!l.foes)return null;
  const pool=l.foes[Math.max(2,t)];
  /** @type {any} */ const H=l.heavy; const comp=H&&Math.random()<H[0]?[pick(H[1]),pick(pool),pick(H[2])]

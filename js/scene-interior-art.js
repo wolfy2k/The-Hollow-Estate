@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/scene-interior-art.js
-   Baked art of the manor rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
+   Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
