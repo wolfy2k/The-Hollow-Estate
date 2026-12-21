@@ -97,7 +97,7 @@ function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],ref=w||{level
   return {label:`${W.plans[k]}<span class="ws-sub">${sub}</span>`,act:'workSetPlan',a1:id,a2:k,pressed:s.plan===k}; });
  const long=T.weeks.map(n=>({label:n?`${n} week${n>1?'s':''}`:'Until stopped',act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
  const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]} ${T.stops[k]}`,act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
- return worksChoice('Work',work)+worksChoice('For',long)+worksChoice('Stop if',stop); }
+ return `<div class="ws-plan">${worksChoice('Work',work)+worksChoice('For',long)+worksChoice('Stop if',stop)}</div>`; }
 /** The worker: portrait, stress, weeks left, how long until the line stops them, and Call home. */
 function worksWorkerHTML(id,s,w){ const st=weekStress(w,workPlan(id)),n=Math.max(0,Math.floor((TUNE.works.stops[s.stop]-w.stress)/st));
  const left=s.left!=null?`${s.left} week${s.left===1?'':'s'} left`:'Until stopped';

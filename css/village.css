@@ -649,14 +649,16 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .sr-word{font-size:var(--fs-meta);color:#9fd6a0}
 body.reduce-motion .hp-skill{transition:none}
 /* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows ===== */
-.ws-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}
-.ws-lab{flex:0 0 62px;font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:calc(13px*var(--ts,1))}
-/* the choices are one segmented .btn-group (base.css); the pressed one is the filled plate */
+/* the three choices sit in one quiet panel: the chosen option is the only filled plate, the others stay faint */
+.ws-plan{margin:4px 0 0;max-width:640px;padding:6px 14px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
+.ws-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+.ws-lab{flex:0 0 58px;font-family:Cinzel,serif;font-weight:700;color:var(--gold2);opacity:.85;font-size:calc(12px*var(--ts,1));letter-spacing:.06em}
 .ws-btns{flex:1 1 260px;min-width:0;max-width:520px}
 .ws-btns .btn{min-height:38px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+.ws-btns .btn:not([aria-pressed="true"]){background:transparent;border-color:var(--line);color:#cfc3a6}
 .ws-btns .btn:hover:not(:disabled){position:relative;z-index:1}
 .ws-btns .btn[aria-pressed="true"]{position:relative;z-index:2}
-.ws-sub{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none;font-weight:400;opacity:.8}
-.ws-row+:not(.ws-row){margin-top:12px}
-.ws-est{margin:10px 0 2px}
+.ws-sub{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none;font-weight:400;opacity:.75}
+.ws-plan+.pg-why{margin-top:14px}
+.ws-est{margin:14px 2px 8px;color:#a89c82}
 .hp-work{border-color:rgba(232,180,90,.55)}
