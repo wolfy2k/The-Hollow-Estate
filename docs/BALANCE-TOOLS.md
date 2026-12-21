@@ -26,3 +26,21 @@ into the heroes, beyond today's caps), against `--camps=5,10,15,20` (a road cros
 scale at that best camp; a normal room fight, or for boss/captive missions the set-piece boss room). `--n=50` fights per row,
 `--torch=60` light (Bright: no light modifiers but 0 dim stress). Every fight starts at full HP, 0 stress, no quirks or trinkets.
 Columns are printed under the table. Not modelled: the light changing mid-fight, combat provisions, curios before the fight.
+
+## `npm run sim -- runs`
+One Ještěd Road run per sample, played through the game's own road flow (`startExpedition`, signpost boards from `expandCrossroadsOn`
+with the real per-stretch fight budget, `fightSecondChance`, `fightLongChance` and `ambushChance`, road curios, `extStepTorch`, the
+camp's `restAtCamp` with `TUNE.expedition.restHp`/`restStressHeal` and the light floor, `eatFood`, `useOil`, `extractAtMilestone`,
+`finishExpedition`). Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row, `--pack=food:4,oil:6,...` (the pack taken,
+clipped to pack limits like the embark screen), `--detail` (a per-camp table: heroes alive, HP, highest stress, light after camp care).
+The bot's road policy:
+- **boards** `--boards=fight` (default): the lowest-threat Foes board when one is offered, else a stash, a Quiet Track, a curio, an
+  Uncharted board. `--boards=dodge`: any non-fight board first; fights only when every board is foes (and ambushes).
+- **curios** `--curios=skip` (default) walks past them (a road curio is left at once); `--curios=take` investigates with the matching
+  provision when packed. Stashes are always opened.
+- **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under 75. Then **turn home**
+  (Ride Home) when a hero died, a hero is under `--hp=50`% HP, a hero is at `--stress=80` or more, or `--maxCamps=40` were reached.
+- Never retreats or fires a flare between camps, so a bad stretch ends in a wipe (everything carried is lost) rather than a retreat.
+
+Read `camps` as "camps reached on a run by a party that turns home on that rule"; `home` says what ended the runs. With the default
+rules HP is the usual limit: a camp rest heals only 4-8 HP and a ration 3-6, so wounds add up stretch by stretch.

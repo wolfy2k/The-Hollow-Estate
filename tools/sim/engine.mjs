@@ -30,12 +30,12 @@ export function rng(seed) {
   return f;
 }
 
-/* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals): no-ops, or the small value
+/* Names the loaded logic calls but that live in files not loaded (list them with a scan of FILES for names defined only elsewhere) (canvas, HUD, audio, modals): no-ops, or the small value
    the caller needs. A real definition in a loaded file replaces the stub (function declarations win). */
 const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease showBanner floater burst motes shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'renderPreview heroDetail villageGrowMark discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
-  + 'initEmbarkDrag villageBarRefresh spentGold titleParallax').split(' ');
+  + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
 const PRE = `
  var __noop=function(){}; ${NOOP_NAMES.map(n => `var ${n}=__noop;`).join('')}
  var SFX=new Proxy({}, {get:()=>__noop});
@@ -48,6 +48,9 @@ const PRE = `
  var heroPos=__pos, enemyPos=__pos, partyPos=__pos, enemyXs=a=>a.map(()=>0), fy=()=>0, cy=()=>0, UH=()=>100;
  var objectX=()=>0, objTopY=()=>0, portraitHTML=()=>'', uiBtn=()=>'';
  var intDoors=()=>[], intBackId=()=>-1, summitOn=()=>false;
+ var errandIndex=()=>{ const e=__scene.errand; return e?EXP.party.indexOf(e.id):-1; }, errandLength=()=>100;
+ var errandPose=()=>({}), errandMainPart=()=>({x:0,y:0,sc:1}), PARALLAX={};
+ var villageNeeds=()=>({tiles:[],ups:[],hot:false}), skillDisabledReason=()=>'', combatProvs=()=>[];
 `;
 
 /** A fresh game world. opts: {seed, set: {path: value}}. Returns helpers around one vm context. */
