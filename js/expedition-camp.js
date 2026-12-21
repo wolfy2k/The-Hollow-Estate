@@ -263,14 +263,17 @@ function pickUnchartedType(afterQuiet){
 function isQuietTrack(r){ return !!r&&r.type==='empty'; }
 /** Road length multiplier of the leg into this crossroads: a quiet track is a longer road at the same pace. */
 function extLegLen(r){ return isQuietTrack(r)?TUNE.exterior.quiet.lenMul:1; }
-/** Arriving at a quiet track for the first time: the long calm road eases every hero's stress. */
+/** Arriving at a quiet track for the first time: the long calm road eases every hero's stress, and the cold of the long way
+    round takes quiet.hpCost (share of max HP, never the last point) from each. */
 function quietTrackCalm(to){
  if(!isQuietTrack(to)||to.cleared)return;
- to.cleared=true;
+ to.cleared=true; const Q=TUNE.exterior.quiet;
  partyHeroes().forEach((h,i)=>{
-  const before=h.stress; h.stress=Math.max(0,h.stress-RI(...TUNE.exterior.quiet.calm));
-  const pp=partyPos(i),eased=before-h.stress;
-  if(eased>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'−'+eased+' stress','#bcd8ff',24);
+  const before=h.stress; h.stress=Math.max(0,h.stress-RI(...Q.calm));
+  const pp=partyPos(i),eased=before-h.stress,y=pp.y-L.sprite*pp.scale*.3;
+  if(eased>0)floater(pp.x,y,'−'+eased+' stress','#bcd8ff',24);
+  const cold=Q.hpCost[1]>0?Math.min(h.hp-1,Math.round(maxHp(h)*R(Q.hpCost[0],Q.hpCost[1]))):0;
+  if(cold>0){ h.hp-=cold; floater(pp.x,y+26,'−'+cold+' HP (the cold)','#ff9a8a',22); }
  });
  narrate('A long, quiet road. Nothing stirs between the spruce; the lantern barely burns and nerves unclench.',3800);
 }

@@ -146,7 +146,7 @@ const TUNE={
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
   plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
-  quiet:{lenMul:2, torchMul:.35, calm:[5,9]},
+  quiet:{lenMul:2, torchMul:.35, calm:[5,9], hpCost:[0,0]}, // hpCost: share of max HP the cold takes per hero
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
