@@ -76,7 +76,7 @@
   }
   /** ?works=stakes (nothing built) | 1 (lodge on plot 0 with a Level 2 worker, mine on plot 1 idle) | lodge | mine (that one only). */
   function worksFixture(w) {
-    G.gold = Math.max(G.gold, 3000); if (w === 'stakes') return;
+    G.gold = Math.max(G.gold, 5000); if (w === 'stakes') return;
     while (G.roster.length < 6) G.roster.push(newHero('knight'));
     for (const id of ['lodge', 'mine']) if (w === '1' || w === id) worksBuild(id, id === 'lodge' ? 0 : 1);
     if (worksData().sites.lodge) { const h = G.roster[0]; h.level = 1; h.stress = 12; h.work = 'lodge'; }

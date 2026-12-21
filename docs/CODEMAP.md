@@ -11,7 +11,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (234) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (166) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (167) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (181) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (194) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -105,7 +105,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-fixtures.js (208) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (133) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-smoke.js (682) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/dev-works.js (267) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
+- dev/dev-works.js (269) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (209) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:126 Game:155 UIState:189
 
 ## css/
@@ -113,4 +113,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (716) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:120 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):188 · Skill Cards, Minimap, Lantern & Spoils Panels:227 · Expedition Summary Overlay:298 · Short Landscape Variant:326 · Portrait Variant:385 · Fullscreen, Turn Status & Very Short Landscape:493 · Guide Card, Upward Narrator & Combat Supplies:568 · Portrait Combat & 2x2 Skill Grid:602 · Fight Belt (combatBelt):684
 - css/village.css (658) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:79 · Corner HUD:106 · Pages in modals:126 · Supplies page: storehouse list, curios beside the heirloom broker:270 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:301 · Life:357 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:644
 
-Total JS: 15865 lines in 92 files.
+Total JS: 15866 lines in 92 files.

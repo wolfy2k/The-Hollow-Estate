@@ -44,7 +44,7 @@ reports what happened; the site's page keeps a ledger.
 | 11 | **Nothing on the map** shows output (no coins, sacks or plates on the site). Reports appear only on the **Notice Board** and in the site's ledger. |
 | 12 | A worker shows in the Roster, on the hero page (with **Call home**), in the embark list (greyed) and stands by the site on the map. |
 | 13 | Old saves are not migrated; a missing field reads as empty (no sites). |
-| 14 | Prices as drafted (the old 600g clearing is folded into the two sites): Hunter's lodge **400g** from camp 3, Gold mine **550g** from camp 5; retuned in step 6. |
+| 14 | **Changed 2026-12-21:** worksites are a **mid-game** purchase, gated by price only: Hunter's lodge **1000g**, Gold mine **1500g** (was 400g from camp 3 / 550g from camp 5). |
 
 Defaults chosen while planning (keep them unless the owner says otherwise): workers may use the Tavern but not the Abbey or Sanitarium;
 a full storehouse ends the lodge's plan; worksite gold is not counted in `G.stats.goldEarned`; without a Notice Board the reports are only in
@@ -57,8 +57,8 @@ its worksite is demolished.
 works:{
  // build price (includes clearing the plot), the camp that must be reached first, the work plans (output and stress for a Level 2 worker)
  sites:{
-  lodge:{cost:400,camp:3,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
-  mine:{cost:550,camp:5,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
+  lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
+  mine:{cost:1500,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
  // the plots appear on the map once this camp is reached (the first worksite's camp)
  plotsCamp:3,
  // by h.level 0..3 (shown Level 1..4)
@@ -81,7 +81,7 @@ works:{
     (see below); that is when *Pelts* make sense.
   - *Careful* (40) from stress 0 on the seam lasts 2 weeks at Level 1, 5 at Level 2, 6 at Level 3, 10 at Level 4.
   - Swapping free Level 1 recruits: 120g per two weeks minus the 50g dismissal (`dismissCost`); not worth it.
-  - Payback: the lodge (400g) about 4 weeks; the mine (550g) about 5 weeks at Level 2; a hired Level 3 (`recruitCost` 200g) on the seam
+  - Payback (2026-12-21 prices): the lodge (1000g) about 10-12 weeks; the mine (1500g) about 8 (Dig deep) to 12 weeks at Level 2; a hired Level 3 (`recruitCost` 200g) on the seam
     under 2 weeks (but they take a roster slot).
 
 ## Rules
@@ -100,7 +100,7 @@ works:{
   `G.works.sites[id] = {plot, plan:<first plan key>, weeks:0, stop:'careful', left:null, total:{gold:0,food:0}, worked:0}`.
   Defaults: the first work plan, *Until stopped*, *Careful*.
 - Demolish (Build mode, select the site, Demolish, confirm): the worker is called home, the site and its ledger are deleted, no refund.
-  Confirm text: "Pull down the Hunter's lodge? Worksites have no charter: building it again costs 400g."
+  Confirm text: "Pull down the Hunter's lodge? Worksites have no charter: building it again costs 1000g."
 
 ### Who can work (`workWhy(h, id)`, '' = allowed; the first matching reason is shown)
 1. `h.work` set → "Already at the Gold mine" (the other site's name).
@@ -209,7 +209,7 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
 - built: action `villageWorksite`; lines "Paid **120g** last week" / "Brought **3 rations**" when `last.week === G.week` and something was
   delivered; "**Mira** came home: stress 38 (Careful)" / "…: plan finished" / "…: storehouse full" when `last.home` is from this week;
   "Idle: assign a hero" when nobody works there;
-- unlocked but not built: action `hubBuild`; line "A site by the road: 400g" (only while it can be afforded, like `needsHouses` does for houses).
+- unlocked but not built: action `hubBuild`; line "A site outside the village: 1000g" (only while it can be afforded, like `needsHouses` does for houses).
 The Notice Board is a house (150g) and shows nothing until it is raised; the reports are then still in each site's ledger. That is
 intended (one more reason to raise the board), not a gap.
 
