@@ -16,6 +16,10 @@ Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites 
 - Village sprite cutout contact sheet (`.tmp/shot-sprites.webp`, over `#060b13` + dark checker): `npm run shot -- sprites`.
 - Single fixture view: `npm run shot -- "?fixture=village&best=5&estate=1&scroll=far" --size=1280x800 --max=1024 --out=.tmp/road.webp`.
 
+## Balance simulator (`npm run sim`)
+Deterministic tables from the real game rules in a Node vm (no browser, no drawing): `npm run sim -- fights` (single fights per party
+strength and foe source). Same command, same numbers. What it models and how to read it: `docs/BALANCE-TOOLS.md`.
+
 ## Frame benchmark on the real GPU
 `npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
 smoke are headless with `--disable-gpu`, i.e. software raster, which is 10-20x slower and says nothing about a GPU), wraps the canvas passes from

@@ -24,6 +24,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 | `npm run verify` | Change-aware: check (+tsc) + only the smoke suites matching `git diff`, in parallel. `--dry`, `--full`, `--base=<ref>`, or name suites. See `tools/verify.mjs`. |
 | `npm run smoke` | Headless Chrome/Edge, prints one line `SMOKE PASS N/N` (or `SMOKE FAIL` + failed steps; pass a filter like `npm run smoke -- village` to run one suite in ~1.5 s; `-- --steps` lists all; `-- --show` opens a visible window). Scenario list and fixture URLs (`&fixture=village|combat|hub|embark|explore|exterior|summary`): `docs/DEV-HARNESS.md`. |
 | `npm run shot` | Headless Chrome/Edge screenshot / contact sheet in ~2 s (`npm run shot -- village` writes a 4-panel `.tmp/shot-village.webp`; `npm run shot -- sprites` builds a dark-backdrop sprite sheet of `assets/v-*.webp`; or pass `"?fixture=..."`). Use instead of interactive browser sessions. |
+| `npm run sim -- fights` | Deterministic balance simulator (real combat code in a Node vm, seeded, ~1000 fights/3 s): win rate, HP lost, stress, deaths, rounds per party strength (`--party=L4g5s5`) vs road camp (`--camps=5,10`) or location mission (`--missions=long,boss --best=15`); `--bot=smart|naive`, `--set=path=value` TUNE overrides. `docs/BALANCE-TOOLS.md`. |
 
 `npm` is only a script runner (no dependencies; `tsc` comes from `npx`). The game itself never needs Node.
 `?dev=1` is silent (no AudioContext is created); add `&sound=1` to hear sound and music in a dev session.
