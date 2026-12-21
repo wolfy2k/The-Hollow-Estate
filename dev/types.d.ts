@@ -186,7 +186,7 @@ interface Game {
   shopStock?: string[];
   /** Worksites beside the road (docs/PLAN-WORKSITES.md): cleared plot indices and each standing worksite by id. */
   works?: { cleared: number[]; sites: Record<string, WorkSite> };
-  settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean;
+  settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
 }
 
 /** Screen / menu state (not saved). */

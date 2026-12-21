@@ -46,7 +46,8 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const {notes,heroRows}=finishHeroRows(survivors,success);
  G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
  G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
- const wasBoss=m.objective==='boss'&&success,wonAll=wasBoss&&m.id==='boss',dead=G.graveyard.length; save();
+ const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
+  dead=G.graveyard.length; save();
  const sum=$('#summary');
  const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?'THE PRISONER IS FREE'
   :ext&&EXP.extractedBy==='flare'?'SIGNAL FLARE EXTRACTION'
@@ -70,7 +71,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
    alt="${place().endAlt}">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>
-   ${wonAll?campaignRecapHTML():''}
+   ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}
    <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${EXP.crests} crests · ♟ +${EXP.busts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
    <p class="small" style="margin-top:4px">${metaLine}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
@@ -123,7 +124,6 @@ function finishRewards(m,ext,success){
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
    reward=missionReward(m,EXP.locScale||null); first=claimFirstClear(m); G.missionsDone++; posted=questExpeditionDone(missionLocation(m).id);
-   if(m.id==='boss')G.campaignWon=true;
   }
  }
  return {reward,posted,first};
@@ -166,6 +166,10 @@ function finishHeroRows(survivors,success){
  return {notes,heroRows};
 }
 /* Campaign-complete recap: presentation of data the campaign already keeps. */
+/** The summary line of a beaten location boss: how many of the seals the final boss asks for are held. */
+function sealLineHTML(){ const n=sealsHeld(),all=sealBosses().length;
+ return `<p class="gold" style="margin:6px 0">✠ Seal ${n} of ${all}${n<all?` · ${all-n} still to win`
+  :' · every seal is yours: the end of the road is waiting'}</p>`; }
 function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
  const fallen=G.graveyard;
  return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">The Estate Ledger, Closed</h3>

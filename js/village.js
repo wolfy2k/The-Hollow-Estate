@@ -111,7 +111,8 @@ function renderVillage(){
   vil.classList.toggle('vend',end); };
  m.addEventListener('scroll',edge,{passive:true}); edge();
  m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return; e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false});
- villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageFirstHint(); villageWalkers(geo); villageSounds(); }
+ villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
+ villageWalkers(geo); villageSounds(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
@@ -165,6 +166,18 @@ function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-
   <div class="row" style="justify-content:center;gap:10px;margin-top:12px">
    <button class="primary" data-act="confirmNewCampaign">Begin a New Campaign</button>
    <button class="ghost" data-act="closeModal">Continue in Village</button></div></div></div>`); }
+/** A seal not yet announced in the village (a location boss beaten): one modal per seal, the end of that act. */
+function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
+ const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;
+ G.sealsSeen=seen+1; save(); const m=sealBosses().filter(x=>questCleared(x.id))[seen],P=place(m),all=sealBosses().length;
+ modal(`<div class="vmodal" data-vh="seal"><div class="panel" style="margin:4px 0;text-align:center">
+  <img class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
+  <h2 style="color:var(--gold2);margin-top:8px">${P.endTitle}</h2>
+  <p class="narrator" style="margin:8px 0">“${P.hubWon}”</p>
+  <p class="gold">✠ Seal ${seen+1} of ${all}</p><p class="small">${seen+1<all?`The end of the road asks for all ${all} seals.`
+   :'Every seal is yours. Whatever waits at the end of the road can no longer keep its door shut.'}</p>
+  <div class="row" style="justify-content:center;margin-top:12px">${uiBtn({label:'Continue',act:'closeModal',tone:'primary'})}</div>
+  </div></div>`); }
 function villageCamp(k){ if(_vSwallow)return;
  if(k>pathBest()){ toast(`You have not reached Camp ${k} yet — walk the road to find it.`); return; }
  embarkTo('road'); UI.startCamp=k; render(); }

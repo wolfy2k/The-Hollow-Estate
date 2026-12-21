@@ -61,7 +61,12 @@ function questDoneAt(l,q=G.quests){ return l.id==='estate'?q.estateDone:q.done[l
 function nextTimedQuest(q=G.quests){ for(const l of questLocations()){
   const e=questSchedule(l).find(x=>x.how==='timed'&&!q.revealed.includes(x.id)); if(e)return {l,e}; } return null; }
 /** A boss mission already won (the estate's ends the campaign; the others are remembered by their first clear). */
-function bossWon(m){ return m.id==='boss'?G.campaignWon:questCleared(m.id); }
+function bossWon(m){ return questCleared(m.id); }
+/** The location bosses whose first clear is a seal (owner rule 2026-12-21): all three are needed for the final boss at the end
+    of the road; only the final boss ends the campaign (G.campaignWon). */
+function sealBosses(){ return LOCATIONS.map(l=>MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss')).filter(Boolean); }
+/** Seals held: location bosses beaten at least once. */
+function sealsHeld(){ return sealBosses().filter(m=>questCleared(m.id)).length; }
 /** The first posted boss mission not won yet, or null. */
 function openBoss(){ return availableMissions().find(m=>m.objective==='boss'&&!bossWon(m))||null; }
 /** Default `G.quests`: only known quest ids survive; counters are clamped. */

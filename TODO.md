@@ -132,7 +132,10 @@ Závěry:
 - **S `share` 0 sedí lokace na tempo party:** Panství (nejdelší mise camp 10) je při příchodu se střední partou ~44 %, Důl (camp 15) s pozdní ~40 %, Vrchol (camp 20) s dnešním maximem ~42 %, finále (camp ~22–26) se zvednutými stropy ~31–37 %. Každé místo je „těžké při příchodu, férové po dohnání“.
 
 ## Plán
-1. [ ] **Výhra:** Steward, Perkmistr a Krakonoš dají každý pečeť (jejich unikátní trinkety) a krátkou scénu konce dějství; `G.campaignWon` a závěrečnou obrazovku dá až finální boss.
+1. [~] **Výhra:** Steward, Perkmistr a Krakonoš dají každý pečeť a krátkou scénu konce dějství; `G.campaignWon` a závěrečnou obrazovku dá až finální boss.
+   Hotovo 2026-12-21: pečeť = první výhra nad bossem místa (`sealsHeld()` z `questCleared`, žádný nový předmět), řádek pečeti v souhrnu výpravy,
+   okno „Pečeť N ze 3“ ve vesnici (`villageSealCheck`, `G.sealsSeen`). Steward už kampaň neukončí. Zbývá: finální boss nastaví `G.campaignWon`
+   a nový text `villageVictoryCheck` (dnes mluví o Stewardovi).
 2. [x] **`TUNE.locations.share` 1 → 0** (hotovo 2026-12-21): každé místo má obtížnost svého campu (+ offset mise).
 3. [x] **Hodiny questů:** už teď nejdřív nejstarší místo (`nextTimedQuest`); nic neměnit.
 4. [ ] **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
