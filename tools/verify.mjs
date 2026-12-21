@@ -24,6 +24,7 @@ const RULES = [
   [/^dev\/dev-errand\.js$/, ['errand']],
   [/^dev\/dev-works\.js$/, ['economy']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
+  [/^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['campaign', 'errand']],
   [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy']],
   [/^js\/embark\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],

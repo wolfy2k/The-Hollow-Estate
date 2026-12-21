@@ -87,7 +87,7 @@ function intSeed(roomId){ return ((EXP.lookSeed||0)*31+roomId*7+3)%997; }
 /* ---- one frame ---- */
 function drawInteriorBG(ctx,t,dt){ const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
  const art=intRoomArt(st.room,st.back);
- ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ ctx.fillStyle=INT_PAL[art.look].sky?INT_PAL[art.look].sky[0]:'#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
  intOutside(ctx,t,g,P,art);
  ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); mineWheel(ctx,t,g,P,art);
  const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
@@ -103,7 +103,7 @@ function drawInteriorBG(ctx,t,dt){ const s=scene(),g=intGeo(),P=intPan(s),st=int
  const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the room steps back, still sharp
  if(b>0){ ctx.fillStyle=`rgba(5,8,14,${.36*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
  bgEdgeVignette(ctx);
- intMotes(s,dt);
+ if(summitOn())summitLive(ctx,t,g,P,s,dt); else intMotes(s,dt);
 }
 /** Night sky, Ještěd and falling snow: drawn only where the wall has window openings. */
 function intOutside(ctx,t,g,P,art){ if(!art.wins.length)return;

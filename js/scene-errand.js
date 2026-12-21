@@ -9,7 +9,8 @@
 const FOOT_EXT={coach:-151,shrine:-53,well:-72,shelter:-114,cairn:-99,cart:-129,gibbet:-88,kiln:-119,woodpile:-138,highseat:-95,
  chest:-95,bell:-84,scarecrow:-81,icehole:-119};
 const FOOT_ROOM={chest:-95,portrait:-69,grave:-110,table:-111,confessional:-77,rubble:-85,rest:-105,
- orecart:-120,barbara:-70,canary:-70,winch:-113,powder:-112,silvervein:-104,brazier:-132};
+ orecart:-120,barbara:-70,canary:-70,winch:-113,powder:-112,silvervein:-104,brazier:-132,
+ beacon:-100,pilgrim:-92,stonecairn:-83,herbs:-100,ironbox:-74,echostone:-110,icefall:-115,shelterfire:-132};
 /** Drawers call this next to `s.objectRect=...`: the object's left edge and ground line, for the errand hero. */
 function setObjFoot(x,y,k,edge){ scene().objFoot={x:x+edge*k,y:y+TUNE.errand.groundDy*k}; }
 /** Where the object's footprint is right now; falls back to its tap rectangle, then to its nominal position. */

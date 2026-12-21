@@ -210,8 +210,11 @@ function mineLive(ctx,t,g,P,art){ mineWater(ctx,t,g,P,art); mineGlints(ctx,t,g,P
 
 /* ---- doorways ---- */
 /** Opening of a doorway: the estate's lancet, or the mine's splayed timber set. Appends to the path unless `fresh`. */
-function intDoorShape(g,x,hw,y,DF,fresh=true){ if(!mineOn())return doorArch(g,x,hw,y,DF,fresh);
- if(fresh)g.beginPath(); const b=hw*.86; g.moveTo(x-hw,DF); g.lineTo(x-b,y); g.lineTo(x+b,y); g.lineTo(x+hw,DF); g.closePath(); }
+function intDoorShape(g,x,hw,y,DF,fresh=true){ if(!mineOn()&&!summitOn())return doorArch(g,x,hw,y,DF,fresh);
+ if(fresh)g.beginPath(); const b=hw*.86;
+ if(summitOn()){ const k=(DF-y)*.18; g.moveTo(x-hw,DF); g.lineTo(x-b,y+k); g.quadraticCurveTo(x,y-k*.6,x+b,y+k); g.lineTo(x+hw,DF);
+  g.closePath(); return; }
+ g.moveTo(x-hw,DF); g.lineTo(x-b,y); g.lineTo(x+b,y); g.lineTo(x+hw,DF); g.closePath(); }
 /** A timber set (two raking legs, a heavy cap, wedges, a lamp hook) round a plank gate with iron straps. */
 function mineDoorArt(f,l,x,T,w,h,DF,seed){ const hw=w/2,b=hw*.86,R0=INT_RIM*1.5;
  f.save(); intDoorShape(f,x,hw,T,DF); f.clip(); f.fillStyle='#04060a'; f.fillRect(x-hw,T,w,h);

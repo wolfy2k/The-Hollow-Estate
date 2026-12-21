@@ -85,6 +85,7 @@ function intFade(q,x,y,w,h,x0,y0,x1,y1,stops){ const f=q.createLinearGradient(x0
 /* ---- walls ---- */
 /** Plain wall, full width: plaster with a faded pattern, beams above, panelling below (wall px: y 0 = g.T). */
 function intWallBase(q,W,g,look,seed){ const p=INT_PAL[look]; if(p.rock){ mineWall(q,W,g,p,seed); return; }
+ if(p.sky){ summitWall(q,W,g,p,seed); return; }
  const H=g.J-g.T,top=g.top-g.T,rail=H-g.U*.27;
  if(p.stone)intStoneWall(q,W,0,H+2,p.stone,g.U,seed); else{
   intFade(q,0,0,W,H+2,0,top,0,H,[[0,p.w[0]],[.42,p.w[1]],[1,p.w[2]]]);
@@ -156,7 +157,8 @@ function intWallFinish(q,W,g,seed,ice){ const H=g.J-g.T,top=g.top-g.T+g.U*.07;
  intFade(q,0,H-g.U*.1,W,g.U*.1+2,0,H,0,H-g.U*.1,dark);
  q.globalCompositeOperation='source-over'; }
 /** Side wall: the same wall run into depth, darker the nearer it comes to the camera. */
-function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5); intWallBase(f.q,W,g,look,side<0?17:29);
+function intSideArt(g,look,side,S){ if(INT_PAL[look].sky)return summitSideArt(g,look,side,S); const W=520,f=intCanvas(W,g.J-g.T,1.5);
+ intWallBase(f.q,W,g,look,side<0?17:29);
  const ext=(side<0?g.xL:VW-g.xR)+VW*.34,d=side<0?g.C-g.xL:g.xR-g.C,s1=1+((d+ext)/d-1)/g.sig;
  const a=intOntoSide(f.c,g,side,1,s1,g.T,g.J,S),q=a.c.getContext('2d'),w=a.c.width; q.globalCompositeOperation='source-atop';
  intFade(q,0,0,w,a.c.height,side<0?w:0,0,side<0?0:w,0,
@@ -165,7 +167,7 @@ function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5); intW
 
 /* ---- floor ---- */
 /** Worn tiles or boards in perspective, with grime, frost and the wall's contact shadow. */
-function intFloorArt(g,look,S){ if(INT_PAL[look].rock)return mineFloor(g,look,S);
+function intFloorArt(g,look,S){ if(INT_PAL[look].rock)return mineFloor(g,look,S); if(INT_PAL[look].sky)return summitFloor(g,look,S);
  const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=g.J-1,h=VH+64-y,{c,q}=intCanvas(w,h,S);
  q.translate(-x,-y); q.fillStyle=p.tile[1]; q.fillRect(x,y,w,h); intTiles(q,g,p,!!p.board);
  if(p.rug)intRunner(q,g,p.rug);
