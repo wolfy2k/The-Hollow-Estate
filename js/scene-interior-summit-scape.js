@@ -67,7 +67,7 @@ function sumStarTile(band,horY){ const w=Math.ceil(VW*1.4),h=Math.max(60,horY+30
    let x=u*W,y=v*H*.92; if(inBand){ const d=(v-.5)*H*.16; x=u*W; y=H*.42-(x-W*.55)*Math.tan(.38)+d; }
    q.fillStyle=`rgba(236,242,255,${(.18+.5*extHash(i*7.1)).toFixed(2)})`; const r=extHash(i*9.3)<.85?.8:1.3; q.fillRect(x,y,r,r); } }); }
 /** The moon: a disc darkened at its limb, its grey seas, a halo in the frost haze; veiled by cloud higher up, lost in the storm. */
-function sumMoon(ctx,band,horY){ const mx=VW*.8,my=L.stageTop+(horY-L.stageTop)*.3,mr=PORTRAIT?16:24,R=mr*(band===2?9:7);
+function sumMoon(ctx,band,horY){ const mx=VW*(PORTRAIT?.78:.2),my=L.stageTop+(horY-L.stageTop)*.3,mr=PORTRAIT?16:24,R=mr*(band===2?9:7);
  const hg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,R); hg.addColorStop(0,`rgba(205,222,255,${band===2?.16:.3})`);
  hg.addColorStop(.35,`rgba(190,210,250,${band===2?.08:.1})`); hg.addColorStop(1,'rgba(205,222,255,0)');
  ctx.fillStyle=hg; ctx.fillRect(mx-R,my-R,R*2,R*2); if(band===2)return;

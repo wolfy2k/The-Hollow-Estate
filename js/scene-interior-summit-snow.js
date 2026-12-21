@@ -32,9 +32,9 @@ function sumMistTile(band){ const h=PORTRAIT?140:220;
    q.save(); q.globalAlpha=.55; if(band===2&&extHash(i*3.9)<.3)sumTor(q,x,H-6,hh*.6,i); else if(band===2)sumSnowGhost(q,x,H-6,hh,i*5);
    else sumRimeSpruce(q,x,H-6,hh,.6,i*5); q.restore(); }
   q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
-/** One soft hummock of snow: shadowed under, lit on its moonward (right) top. */
-function sumHummock(q,x,y,rw,rh){ sumGlow(q,x-.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.2);
- sumGlow(q,x+.18*rw,y-.25*rh,rw*.8,rh/rw,'222,232,246',.2); }
+/** One soft hummock of snow: shadowed under, lit on its moonward (left) top. */
+function sumHummock(q,x,y,rw,rh){ sumGlow(q,x+.15*rw,y+.35*rh,rw,rh/rw,'22,30,52',.2);
+ sumGlow(q,x-.18*rw,y-.25*rh,rw*.8,rh/rw,'222,232,246',.2); }
 /** A soft round glow of colour rgb ('r,g,b') at alpha a, r wide, squashed to sy. */
 function sumGlow(q,x,y,r,sy,rgb,a){ q.save(); q.translate(x,y); q.scale(1,sy); const g=q.createRadialGradient(0,0,2,0,0,r);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(1,`rgba(${rgb},0)`); q.fillStyle=g; q.beginPath(); q.arc(0,0,r,0,6.283);

@@ -45,6 +45,17 @@ function sumBar(g,x0,y0,x1,y1,w){ const dx=y1-y0,dy=x0-x1,l=Math.hypot(dx,dy)||1
  g.beginPath(); g.moveTo(x0+ox,y0+oy); g.lineTo(x1+ox,y1+oy); g.lineTo(x1-ox,y1-oy); g.lineTo(x0-ox,y0-oy); g.closePath();
  sumLit(g,Math.min(x0,x1)-w,0,Math.max(x0,x1)+w,0,SUM_IRON,.6); }
 
+/** An open fire (beacon basket, shelter): tongues of flame in layers, red to yellow, swaying, sparks rising, a warm glow. */
+function sumFire(ctx,t,x,y,s){ if(reducedMotion())t=0; ctx.save(); ctx.globalCompositeOperation='screen';
+ const g=ctx.createRadialGradient(x,y-16*s,2,x,y-16*s,120*s); g.addColorStop(0,'rgba(255,170,80,.5)');
+ g.addColorStop(.3,'rgba(255,130,50,.16)'); g.addColorStop(1,'rgba(255,110,40,0)'); ctx.fillStyle=g;
+ ctx.fillRect(x-120*s,y-136*s,240*s,240*s); ctx.restore();
+ for(let L=0;L<3;L++){ const sc=[1,.74,.44][L]; ctx.fillStyle=['rgba(196,58,22,.9)','rgba(255,138,40,.92)','rgba(255,228,150,.96)'][L];
+  for(let k=-2;k<=2;k++){ const w=9*s*sc*(1-.15*Math.abs(k)),h=(36-7*Math.abs(k))*s*sc*(.8+.25*Math.sin(t*7+k*1.7)),
+   cx=x+k*7*s*sc,sw=Math.sin(t*5+k*1.3)*4*s; ctx.beginPath(); ctx.moveTo(cx-w,y);
+   ctx.quadraticCurveTo(cx-w*.9,y-h*.55,cx+sw,y-h); ctx.quadraticCurveTo(cx+w*.9,y-h*.55,cx+w,y); ctx.fill(); } }
+ for(let i=0;i<6;i++){ const p=(t*.7+i*.17)%1; ctx.fillStyle=`rgba(255,200,110,${(1-p).toFixed(2)})`; // sparks
+  ctx.fillRect(x+Math.sin(i*2.3+t*1.5)*12*s+p*10*s,y-28*s-p*80*s,1.6,1.6); } }
 /* ---- curios ---- */
 /** The weather cross: a wrought iron cross on a stone plinth, its fire basket on a tripod beside it. Cold until lit
  *  (spent = lit), then the basket burns for the rest of the run. */
@@ -65,8 +76,7 @@ function propBeacon(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'beacon1':'beacon',2
  if(spent){ const e=g.createRadialGradient(-52,-136,2,-52,-136,40); e.addColorStop(0,'rgba(255,170,70,.9)');
   e.addColorStop(1,'rgba(255,120,40,0)'); g.fillStyle=e; g.fillRect(-96,-176,88,80); }
  else sumSnow(g,-92,-12,-146,14,4); });
- if(spent){ minePropFlame(ctx,t,x-52,y-156,3,.4,190); minePropFlame(ctx,t,x-64,y-148,1.8,2.1,0);
-  minePropFlame(ctx,t,x-40,y-150,2,3.7,0); } }
+ if(spent)sumFire(ctx,t,x-52,y-136,1); }
 /** A pilgrim frozen kneeling in the drift, hooded, facing the summit, his staff in his hand; dug out, the bundle lies open. */
 function propPilgrim(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'pilgrim1':'pilgrim',240,210,x,y,g=>{
  sumBar(g,60,4,74,-176,5); sumSnow(g,64,82,-180,4,8); // the staff, held upright before him
@@ -178,7 +188,7 @@ function propShelterFire(ctx,t,x,y){ sumPropBake(ctx,'shelter',280,160,x,y,g=>{ 
  for(let i=0;i<6;i++)mineLog(g,-30+i*10,-4,30-i*12,-14,6,[70,52,36]);
  const e=g.createRadialGradient(0,-8,2,0,-8,44); e.addColorStop(0,'rgba(255,160,70,.7)'); e.addColorStop(1,'rgba(255,120,40,0)');
  g.fillStyle=e; g.fillRect(-44,-52,88,60); });
- minePropFlame(ctx,t,x,y-40,1.6,.6,130); minePropFlame(ctx,t,x-10,y-36,1,2.2,0); }
+ sumFire(ctx,t,x,y-8,.9); }
 /** Krakonoš's storm bell: an old weather bell under a little roof on two poles, swinging in the wind. */
 function propStormBell(ctx,t,x,y){ sumPropBake(ctx,'bell',230,250,x,y,g=>{ sumBank(g,210,14);
  for(const s of [-1,1])mineLog(g,s*70,4,s*60,-206,11,[84,70,56]);
