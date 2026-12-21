@@ -11,7 +11,8 @@
               under 75; then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
               the next stretch's Foes board reads worse than --press (default Fair; 'off' = ignore) for the party as it is now,
               or --maxCamps camps were reached; else march on.
-     fights   the smart/naive bot of fight.mjs; FLEE on (p.flee) unless --flee=0
+     fights   the smart/naive bot of fight.mjs; FLEE on (p.flee) unless --flee=0; --flee=avoid flees every roadside ambush at once and
+              each Foes board the first time it is met (a second meeting is fought), to dodge as many fights as the road allows
      retreat  between camps, after a fight: RETREAT (the game's retreat: 60% of carried gold kept, +retreat stress) when a hero
               has died or two heroes are under 30% HP. FLARE (with --flare on, the default, and a flare packed) at a quiet crossroads
               when a hero is under 30% HP or the next Weak board would read Brutal: the run ends and keeps its gold. */
@@ -64,11 +65,15 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   const g0 = { gold: G.gold, crests: G.crests, busts: G.busts };
   ctx.startExpedition(); await w.settle();
   const E = ctx.EXP, rec = { fights: 0, wins: 0, fled: 0, camps: 0, why: '', hpPct: 0, stressMax: 0, torch: 0, steps: 0 };
-  const startN = ids.length;
+  const startN = ids.length, fled = new Set();
   let guard = 0;
   while (!E.over && ++guard < 2000) {
     if (E.combat) {
-      rec.fights++; const r = await playFight(w, bot, { flee: p.flee }); rec.wins += +r.win; rec.fled += +r.fled;
+      const C0 = E.combat, board = C0.roadAmbush ? null : C0.roomId; rec.fights++;
+      // --flee=avoid: flee every roadside ambush, and a Foes board the first time (a second meeting is fought)
+      const avoid = p.flee === 'avoid' ? C => !ctx.isBossFight() && (C.roadAmbush || !fled.has(C.roomId)) : null;
+      const r = await playFight(w, bot, { flee: !!p.flee, avoid }); rec.wins += +r.win; rec.fled += +r.fled;
+      if (r.fled && board != null) fled.add(board);
       if (r.stalemate) { rec.why = 'stale'; snap(ctx, rec); ctx.finishExpedition(false); continue; }
       await w.settle();
       const hs = ctx.partyHeroes();

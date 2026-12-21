@@ -40,7 +40,7 @@ if (cmd === 'fights') {
   const { runRuns } = await import('./sim/runs.mjs');
   const pol = {}; for (const k of ['boards', 'curios', 'press']) if (typeof f[k] === 'string') pol[k] = f[k];
   for (const k of ['hp', 'stress', 'maxCamps']) if (f[k] !== undefined) pol[k] = +f[k];
-  if (f.flee !== undefined) pol.flee = f.flee !== '0' && f.flee !== 'false';
+  if (f.flee !== undefined) pol.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';
   if (f.flare !== undefined) pol.flare = f.flare !== '0' && f.flare !== 'false';
   const pack = Object.fromEntries(list(f.pack, ['food:4', 'oil:6', 'bandage:2', 'antivenom:2', 'key:1', 'shovel:2']).map(x => x.split(':'))
     .map(([k, v]) => [k, +v]));
@@ -57,7 +57,7 @@ if (cmd === 'fights') {
   for (const k of ['hp', 'stress']) if (f[k] !== undefined) road[k] = +f[k];
   if (typeof f.press === 'string') road.press = f.press;
   if (f.flare !== undefined) road.flare = f.flare !== '0' && f.flare !== 'false';
-  if (f.flee !== undefined) road.flee = f.flee !== '0' && f.flee !== 'false';
+  if (f.flee !== undefined) road.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';
   print(await runCampaign({ ...common, policy: pol, road, weeks: +(f.weeks ?? 60), every: +(f.every ?? 1), seeds: +(f.seeds ?? 1),
     vs: typeof f.vs === 'string' ? f.vs : '' }), t0);
 } else if (cmd === 'selftest') { // npm run verify runs this when game logic or the simulator changes (~1 s)

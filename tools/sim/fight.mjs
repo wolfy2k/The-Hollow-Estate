@@ -8,7 +8,7 @@
             3) else the first usable skill (buffs, stress heals); 4) else step one rank if that makes a skill usable, else pass.
    FLEE (opts.flee; off in `sim fights`, on in `runs` / `campaign`, --flee=0 turns it off): before acting, a hero tries the game's
    fleeCombat (TUNE.combat.fleeChance) when the fight is not a boss's and a hero has died in it, a hero is at Death's Door,
-   or the party is under 35% of its total HP. Neither bot uses combat provisions (bandage, antivenom, oil) or swaps kits. */
+   or the party is under 35% of its total HP; with opts.avoid(C) (road --flee=avoid) also whenever that returns true. Neither bot uses combat provisions (bandage, antivenom, oil) or swaps kits. */
 
 export const BOTS = ['naive', 'smart'];
 export const MAX_ROUNDS = 40; // a fight still running after this many rounds counts as lost (stalemate)
@@ -69,7 +69,7 @@ export async function playFight(w, bot, opts = {}) {
     if (now.round > MAX_ROUNDS || ++guard > 4000) { ctx.EXP.combat = null; return { win: false, rounds: now.round, stalemate: true }; }
     if (now.phase !== 'player') { if (now.ending) continue; break; }
     const u = ctx.activeUnit(); if (!u) break;
-    if (opts.flee && wantFlee(ctx, now, n0)) { ctx.fleeCombat(); continue; }
+    if (opts.flee && (wantFlee(ctx, now, n0) || (opts.avoid && opts.avoid(now)))) { ctx.fleeCombat(); continue; }
     const c = choose(ctx, u, bot);
     if (c.sk) ctx.executeSkill(u, c.sk, c.targets); else if (c.move) ctx.moveActive(c.move); else ctx.passTurn();
   }
