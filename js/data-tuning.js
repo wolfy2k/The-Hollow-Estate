@@ -175,6 +175,7 @@ const TUNE={
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.3,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
+  fightWalledChance:.2,    // a scheduled fight with no way round (two foes boards only); else one board skirts it
   fightLongChance:.2,      // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
   ambushChance:.2,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   // these three: ~1.8 fights per camp for a party that takes its fights (sim 2026-12-21; was .5/.35/.3, ~2.3)

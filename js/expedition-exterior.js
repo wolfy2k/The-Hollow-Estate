@@ -26,14 +26,15 @@ function expandCrossroadsOn(map,roomId){
  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
  const camp=campAtDepth(nextDepth,map);
  // the junction right before a camp has one road only: every branch would end at the same camp
- const count=camp?1:nextDepth===1?3:(Math.random()<.55?3:2);
+ // a walled fight (fightWalledChance): two foes boards, no way round, only the fight's size to choose
+ const fight=isFightDepth(map,nextDepth),walled=fight&&nextDepth>1&&Math.random()<T.fightWalledChance;
+ const count=camp?1:nextDepth===1?3:walled?2:(Math.random()<.55?3:2);
  const branches=count===1?[1]:count===2?[0,2]:[0,1,2];
  const usedNames=new Set([cur.roadName||'']);
  const usedTypes=new Set(); // labels already on this signpost (foes boards differ by threat, see assignThreats)
  let unchartedUsed=0;
  const unchartedMax=Math.min(count-1,1); // one Uncharted board at most, and at least one board stays labelled
- // a scheduled-fight junction mixes boards: at most 2 foes boards, the rest are ordinary finds (so the fight can be dodged)
- const foeCount=isFightDepth(map,nextDepth)?(count===2?RI(1,2):2):0;
+ const foeCount=fight?(walled?2:count===2?1:2):0; // else 1 foes board of 2, 2 of 3: the rest skirt the fight
  const foeSlots=new Set([...Array(count).keys()].sort(()=>Math.random()-.5).slice(0,foeCount));
  for(let i=0;i<count;i++){
   const id=map.rooms.length;
