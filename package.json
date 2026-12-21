@@ -12,7 +12,8 @@
     "smoke": "node tools/smoke.mjs",
     "shot": "node tools/shot.mjs",
     "bench": "node tools/bench.mjs",
-    "balance": "node tools/balance.mjs"
+    "balance": "node tools/balance.mjs",
+    "sim": "node tools/sim.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

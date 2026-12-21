@@ -3,6 +3,7 @@
    Looks at what git says changed (working tree + staged + untracked, vs --base, default HEAD), then runs in parallel:
      - tsc (only if a js/dev/ts file changed), tools/check.mjs (always, ~0.5 s)
      - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs / art / audio.
+     - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) when a file it loads changes (SIM_RE below)
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite (split into parallel browsers) instead of the changed-file map
      --dry       print the plan, run nothing
@@ -37,6 +38,10 @@ const RULES = [
   [/^js\/(audio|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^[\w.-]+\.(md|json|ya?ml)$|^\./, []],
 ];
 
+/* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm
+   loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
+const SIM_RE = new RegExp('^js/(core|data[\\w-]*|state|locations|hub|hub-roster|hub-town|hub-works|village-state|village-growth|embark'
+  + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const opt = (n, d) => (args.find(a => a.startsWith(n + '=')) || '').slice(n.length + 1) || d;
@@ -61,6 +66,8 @@ const wanted = ALL.filter(s => suites.has(s));
 const tasks = [];
 if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', cmd: 'npx', argv: ['tsc', '-p', 'tsconfig.json'], shell: true });
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
+if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
+  tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
 for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s], smoke: true });
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;

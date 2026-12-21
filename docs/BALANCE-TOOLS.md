@@ -1,0 +1,104 @@
+# Balance tools (`npm run sim`)
+
+Deterministic balance tables from the **real game code**. `tools/sim/engine.mjs` loads the game's logic files (`FILES`, index.html order:
+core, data*, state, locations, hub*, village-state/growth, embark, expedition*, combat*) into a Node `vm`, stubs the drawing, sound and
+DOM layer (tweens and sleeps resolve at once, timers run as microtasks, the save is never written) and plays the game with a stated bot.
+Nothing is re-implemented: damage, stress, Death's Door, afflictions, loot, camps, quests, prices and XP are the game's own functions,
+so a change in `js/` shows up in the next run. No browser: ~1000 fights take about 3 s, a 60-week campaign under 1 s.
+
+```
+npm run sim -- fights   --camps=5,10,15,20 --party=L4g5s5 --n=50        # single fights
+npm run sim -- fights   --missions=long,level13,storm,boss,perkmistr,krakonos --best=15 --party=L4g5s5,L6g7s7
+npm run sim -- runs     --party=L3g3s2,L4g5s5 --from=0,10 --detail       # one road run per sample
+npm run sim -- campaign --weeks=60                                       # week by week from a fresh game
+npm run sim -- campaign --seeds=5 --vs="exterior.mineCamp=12,exterior.summitCamp=19;locations.share=0;shop.heirloomPrice=300"
+```
+
+**Deterministic:** `Math.random` is a seeded mulberry32 (the generator `dev/dev-core.js` installs for `?seed=`), cosmetic randomness has its
+own seeded stream, and every fight / run / week reseeds from `--seed` plus its row and index, so adding a row never changes another row.
+Same command = same output (`npm run sim -- selftest` checks it; `npm run verify` runs the selftest when a file the simulator loads changes).
+
+**Common flags:** `--seed=1`; `--bot=smart|naive`; `--classes=knight,warden,hunter,cantor` (rank order as listed; the campaign uses its
+own roster); `--set=path=value,...` writes into `TUNE` before the run (values are JSON: `--set=exterior.mineCamp=12,locations.share=0`,
+`--set='quests.firstClear.boss={"crests":5,"busts":5}'`; an unknown path is an error). Every table prints its policy in the header and
+the definition of every column under it: quote both with any number.
+
+## The bot (enemies always use the game's AI: `enemyAct`, `nextSkillOf`, `intentOf`)
+- **naive**: first usable skill of the kit on the game's default target (as `autoPlay` in `dev/dev-smoke.js`); pass when nothing is usable.
+- **smart** (default): heal the most hurt ally if one is under 50% HP (Death's Door first); else the attack with the highest expected
+  damage (damage range x mult x skill % x hit chance x (1 - PROT), crits and marks counted, an all-foes attack summed), an expected kill
+  first; else the first usable skill; else step one rank if that makes a skill usable; else pass.
+- **flee** (`runs` and `campaign` only; `--flee=0` turns it off; never in `fights`): before acting, try the game's `fleeCombat` when the
+  fight is not a boss's and a hero has died in it, a hero is at Death's Door, or the party is under 35% of its total HP.
+- The bot never uses combat provisions (bandage, antivenom, oil in a fight), never changes kits, and does not read intents. A human plays
+  better: read the tables as a floor, and compare rows with each other rather than with how a fight feels.
+
+## `npm run sim -- fights`
+`--party=L4g5s5,...` (shown Level L, weapon = armour = gear tier g, Guild skill tier s; any numbers, e.g. `L6g7s7`, are written straight
+into the heroes, beyond today's caps: the formulas in `heroStats` / `maxHp` extend) against `--camps=5,10,15,20` (a road crossroads fight
+on the stretch after camp N, a Foes board; `--threat=1|3` for Weak/Hard) and/or `--missions=...` at `--best=N,...` (that location
+mission's scale at that best camp: a normal room fight, or for boss/captive missions the set-piece boss room). `--n=50` fights per row,
+`--torch=60` light (Bright: no light modifier, no dim stress). Every fight starts at full HP, 0 stress, no quirks or trinkets, fights to
+the end (40 rounds = a stalemate, counted as lost). Not modelled: the light changing mid-fight, combat provisions, what came before.
+
+## `npm run sim -- runs`
+One Ještěd Road run per sample through the game's own road flow: `startExpedition`, signpost boards from `expandCrossroadsOn` (the real
+per-stretch fight budget: 1 fight + `fightSecondChance` + `fightLongChance`, `ambushChance`, quiet tracks, stashes, uncharted boards),
+road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.restHp` / `restStressHeal`, the light floor), `eatFood`,
+`useOil`, `retreat`, `extractAtMilestone`, `finishExpedition`. Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row,
+`--pack=food:4,oil:6,...` (clipped to pack limits as on the embark screen), `--detail` (per camp: heroes alive, HP, highest stress, light
+after camp care). The road policy:
+- **boards** `--boards=auto` (default): `fight` while every hero is above 60% HP, else `dodge`. `fight`: the lowest-threat Foes board
+  when one is offered, else a stash, a Quiet Track, a curio, an Uncharted board. `dodge`: any non-fight board first.
+- **curios** `--curios=skip` (default) walks past them (a road curio is left at once); `--curios=take` works them with the matching
+  provision when packed. Stashes are always opened.
+- **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under 75; then **turn home**
+  (Ride Home) when a hero died, a hero is under `--hp=50`% HP, a hero is at `--stress=80` or more, or `--maxCamps=40` were reached.
+- **between camps**, after a fight: **retreat** (the game's retreat keeps 60% of carried gold) when a hero has died or two heroes are under
+  30% HP. Never fires a Signal Flare.
+
+Read `camps` as "camps reached on one run by a party that turns home on these rules"; `home` says what ended the runs. HP is the usual
+limit: a camp rest heals only 4-8 HP and a ration 3-6, so wounds add up stretch by stretch.
+
+## `npm run sim -- campaign`
+A whole campaign from `freshGame()` (450 gold, 4 ◆, 2 ♟, the four starting heroes with their random quirks), one expedition per week
+(`finishExpedition` passes the week: XP, quirks, coach, shop stock, relief beds), with ONE fixed policy (header of the table; each step
+is a real game function, details in the comment at the top of `tools/sim/campaign.mjs`):
+1. level up every hero who has the XP; 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,
+   graveyard, abbey, sanitarium) when the gold is there; 3. recruit free arrivals up to `--roster=8` (paid ones while fewer than 4 are
+   ready); 4. Restock; 5. relief for the main party (Sanitarium for an affliction, Abbey at 60+ stress when a bench hero can stand in,
+   Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;
+   7. house upgrades for ◆/♟ in `--ups` order (smith, guild, tavern, coach, abbey, sanitarium), repeated while affordable;
+   8. the heirloom broker while gold is above `--broker=800` (`0` = never), for whichever of the next Smith/Guild level is nearer.
+- **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better (earliest
+  location first, schedule order, the boss when posted); else the road from `--from=0` (the village edge pays most per run because the
+  road bonus grows with camps reached on that run; `fit` = the highest camp up to the best that the same Fit formula rates `--fit`;
+  `best`; `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
+  through `moveToRoom` (route: the boss room for boss/captive missions, else the nearest unvisited room; stashes and rest spots used,
+  curios left except the summit's beacon crosses; Return in Triumph as soon as the objective is done; retreat on a death, two heroes
+  under 30% HP, or every room visited with the objective open).
+- Output: one line per week (`--every=N` to thin it) with gold / ◆ / ♟ in and out, the trip, main party level and gear, houses and
+  upgrade levels, best camp, quests posted/cleared per location, village stage and what was bought; then a **milestones** row: the week
+  Smith/Guild reach 3, Tavern/Abbey/Stagecoach/Sanitarium all reach their cap 3, all houses stand, the growth stages, the mine/summit
+  are discovered, plus bosses cleared, best camp, party level/gear, graves and gold at the end.
+- **Variants side by side**: `--vs="a=1,b=2;c=3"` runs one campaign per `;`-separated variant (each on top of `--set`) and prints one
+  milestone row each; `--seeds=5` plays every variant on 5 seeds and prints the median (a single campaign is one story, not a rate).
+  The owner's variants map to settings: location camps `exterior.estateCamp / mineCamp / summitCamp`, broker price
+  `shop.heirloomPrice`, first-clear rewards `quests.firstClear.<mission>`, no scaling with the best camp `locations.share=0`, the
+  village topping out later `growth.stages`, more hero levels `expedition.xpLevels` (e.g. `[0,6,16,30,48,70]`: `levelUpHero` follows
+  the curve in the sim; the game's `normalizeSave` still clamps a loaded hero to Level 4, so the game needs that cap raised too).
+
+## What is not modelled
+- Curios (except stashes, rest spots and the summit's beacons), combat provisions, kit changes, trinkets bought or equipped (found
+  trinkets go to the strongbox and stay there), worksites (`hub-works.js`: no site is built), dismissing heroes, the Stagecoach
+  shuffle, Signal Flares, repeats of cleared quests.
+- The bot's judgement: it does not read intents, focus a dangerous foe, guard a hero at Death's Door or plan a whole stretch. It turns
+  home and flees by fixed thresholds. Expect a human to do better; use the tools to compare settings, not to predict a player.
+- The campaign is ONE policy: a different build order or spending rule can change the curve a lot (try `--build`, `--ups`, `--broker`,
+  `--reserve`, `--fit`, `--from`).
+
+## Reading the output
+- Every number belongs to its header (bot, seed, policy, overrides). With `--n` around 50 a win rate moves a few points between seeds:
+  differences under ~10 points between rows are noise; use `--seed=2` to check a conclusion before acting on it.
+- `fights` is a single fight from a fresh party; `runs` shows what fights cost in a row; `campaign` shows what that does to the economy.
+  A balance change should be checked in that order.

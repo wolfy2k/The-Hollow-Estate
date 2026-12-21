@@ -1,0 +1,216 @@
+/* `npm run sim -- campaign`: a whole campaign week by week from freshGame(), every rule the game's own (prices, relief, XP, quests,
+   discovery, growth), with ONE stated spending and expedition policy (POLICY below, each step a real game function):
+   VILLAGE, every week, in this order
+     1 level up every hero who has the XP (levelUpHero)
+     2 raise houses in --build order (default coach, shop, smith, tavern, guild, board, graveyard, abbey, sanitarium) when the gold
+       is there; strictly in order (a dear house is saved for, not skipped)
+     3 recruit free arrivals until the roster holds --roster heroes (default 8); paid ones too while fewer than 4 are ready (a
+       week with no party of four passes with no expedition)
+     4 Restock the storehouse (restockProv: the usual road pack)
+     5 the main party (the 4 strongest ready heroes): Tavern for stress 30+, Abbey for 60+ (when a bench hero can stand in),
+       Sanitarium for an affliction
+     6 hero upgrades for the main party (weapon, armour, skill: the lowest one first) while gold stays above --reserve (default 150)
+     7 house upgrades for crests/busts (buyUpgrade), the first affordable in --ups order (smith, guild, tavern, coach, abbey,
+       sanitarium), repeated while any is affordable
+     8 the heirloom broker (buyHeirloom): while gold is above --broker (default 800; 0 = never), buy the heirloom the next Smith or
+       Guild level is short of (the nearer one)
+   EXPEDITION, one per week (finishExpedition passes the week, as in the game)
+     a posted location quest not cleared yet whose Fit (partyFit) is --fit or better (default Comfortable), earliest location first,
+     in its schedule order (the boss when posted); else the Ještěd Road from --from (default 0, the village edge: a run pays
+     most from there; fit = the highest camp up to the best whose road foes the same Fit formula rates --fit or better; or best,
+     best-N, N) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
+     kit changes are not used. */
+import { makeWorld, parseSets } from './engine.mjs';
+import { playRoad, ROAD_DEFAULTS } from './road.mjs';
+import { playMission } from './interior.mjs';
+import { hashSeed, fx, table } from './util.mjs';
+
+export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, fit: 'Comfortable', from: '0' };
+const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
+const UPK = { smith: 'S', guild: 'G', tavern: 'T', abbey: 'A', coach: 'C', sanitarium: 'N' };
+
+function mainParty(ctx) {
+  const pow = h => h.level * 10 + h.weapon + h.armor + h.skill - (h.affliction ? 5 : 0);
+  const ready = ctx.G.roster.filter(ctx.heroReady).sort((a, b) => pow(b) - pow(a)).slice(0, 4);
+  return ready.length === 4 ? ctx.bestPartyOrder(ready.map(h => h.id)).filter(Boolean) : ready.map(h => h.id);
+}
+
+function village(ctx, P, log) {
+  const G = ctx.G;
+  G.roster.forEach(h => { for (let n = 0; n < 4 && !ctx.levelUpWhy(h); n++) ctx.levelUpHero(h.id); });
+  for (const id of P.build) { if (ctx.villageHouses()[id]) continue; const spot = ctx.vFirstSpot(id);
+    if (spot && ctx.villageRaise(id, spot[0], spot[1])) log.push('+' + id); else break; }
+  if (ctx.villageHouses().coach) {
+    if (G.roster.length + G.coach.length < 4) ctx.refreshCoach();
+    for (let i = 0; i < G.coach.length && G.roster.length < Math.min(P.roster, ctx.rosterCap());)
+      { const c = ctx.recruitCost(G.coach[i]), need = G.roster.filter(ctx.heroReady).length < 4;
+        if ((c === 0 || need) && G.gold >= c) { ctx.recruit(i); log.push(c ? 'r' + c : 'r'); } else i++; }
+  }
+  { const g = G.gold; ctx.restockProv(); if (g > G.gold) log.push('sup' + (g - G.gold)); }
+  const party = mainParty(ctx).map(ctx.heroById);
+  const can = (k, h) => ctx.villageHouses()[k] && !ctx.reliefWhy(k, h);
+  for (const h of party) {
+    const g = G.gold, paid = t => log.push(t + (g - G.gold));
+    if (h.affliction && ctx.cureCan().includes(h)) { ctx.treatAffliction(h.id); paid('cure'); }
+    else if (h.stress >= 60 && can('abbey', h)) { ctx.relief(h.id, 'abbey'); paid('abb'); }
+    else if (h.stress >= 30 && can('tavern', h)) { ctx.relief(h.id, 'tavern'); paid('tav'); }
+  }
+  for (;;) { // gear, lowest level first
+    let best = null;
+    for (const h of mainParty(ctx).map(ctx.heroById)) for (const k of ['weapon', 'armor', 'skill']) {
+      if (ctx.heroUpWhy(h, k) || G.gold - ctx.heroUpCost(h, k) < P.reserve) continue;
+      if (!best || h[k] < best.h[best.k]) best = { h, k }; }
+    if (!best) break;
+    const g = G.gold; ctx.heroUp(best.h.id, best.k, ''); log.push(best.k[0] + (g - G.gold));
+  }
+  for (let n = 0; n < 50; n++) { const ready = ctx.upgradesReady().map(u => u.id), id = P.ups.find(x => ready.includes(x));
+    if (!id) break; ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
+  if (P.broker > 0 && ctx.villageHouses().shop) for (let n = 0; n < 40 && G.gold - ctx.TUNE.shop.heirloomPrice >= P.broker; n++) {
+    const need = ['smith', 'guild'].filter(id => ctx.villageHouses()[id]).map(id => { const u = ctx.UPGRADES.find(x => x.id === id),
+      c = u.cost(G.upgrades[id]), k = Object.keys(c)[0]; return { id, k, short: c[k] - G[k] }; }).sort((a, b) => a.short - b.short)[0];
+    if (!need) break; ctx.buyHeirloom(need.k); log.push(need.k === 'crests' ? '$◆' : '$♟');
+    const id = P.ups.find(x => ctx.upgradesReady().some(u => u.id === x));
+    if (id) { ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
+  }
+}
+
+/** Highest camp <= best whose road foes the party meets at `fit` or better, by the embark Fit formula of partyFit (locations.js:
+    foe HP multiplier / (base + perGear x mean gear + perLevel x (mean level - 1)), bands TUNE.locations.fit.bands). */
+function roadFitCamp(ctx, ids, fit) {
+  const F = ctx.TUNE.locations.fit, hs = ids.map(ctx.heroById), av = f => hs.reduce((a, h) => a + f(h), 0) / hs.length;
+  const cap = F.base + F.perGear * av(h => (h.weapon + h.armor) / 2) + F.perLevel * (av(h => h.level + 1) - 1);
+  for (let c = ctx.pathBest(); c > 0; c--) { const r = ctx.extScaleAt(c).hp / cap, i = F.bands.findIndex(b => r < b);
+    if (i >= 0 && i <= FITS.indexOf(fit)) return c; }
+  return 0;
+}
+
+function pickQuest(ctx, ids, P) {
+  const ok = FITS.indexOf(P.fit);
+  for (const l of ctx.questLocations()) for (const e of ctx.questSchedule(l)) {
+    const m = ctx.MISSIONS.find(x => x.id === e.id);
+    if (!m || !ctx.missionAvailable(m) || ctx.questCleared(m.id) || (m.objective === 'boss' && ctx.bossWon(m))) continue;
+    const f = ctx.partyFit(m, ids); if (f && FITS.indexOf(f.label) <= ok) return m;
+  }
+  return null;
+}
+
+async function week(w, P, road, bot) {
+  const ctx = w.ctx, G = ctx.G, log = [], s0 = { gold: G.gold, crests: G.crests, busts: G.busts };
+  village(ctx, P, log);
+  const s1 = { gold: G.gold, crests: G.crests, busts: G.busts }, ids = mainParty(ctx), deaths0 = G.graveyard.length;
+  if (ids.length < 4) { ctx.EXP = null; G.week++; ctx.refreshCoach(); return { what: 'no party', log, s0, s1, deaths: 0 }; }
+  const m = pickQuest(ctx, ids, P); let what;
+  if (process.env.SIM_TRACE) process.stderr.write(`  trip ${m ? m.id : 'road'}\n`);
+  if (m) {
+    const store = { ...G.store }; ctx.UI.party = [...ids]; ctx.UI.mission = m.id; ctx.UI.prov = ctx.fitProv(store);
+    const r = await playMission(w, bot, road.flee); what = `${m.id} ${r.result}`;
+  } else {
+    const best = ctx.pathBest(), from = P.from === 'fit' ? roadFitCamp(ctx, ids, P.fit) : P.from === 'best' ? best
+      : P.from.startsWith('best-') ? Math.max(0, best - +P.from.slice(5)) : Math.min(best, +P.from);
+    ctx.UI.mission = 'exterior';
+    const r = await playRoad(w, ids, from, ctx.fullPack(), road, bot);
+    what = `road ${from}>${from + r.camps} ${r.why}`;
+  }
+  ctx.EXP = null;
+  return { what, log, s0, s1, deaths: G.graveyard.length - deaths0 };
+}
+
+function questText(ctx) {
+  return ctx.LOCATIONS.map(l => { const sch = ctx.questSchedule(l).map(e => e.id), q = ctx.G.quests;
+    if (!ctx.locationDiscovered(l.id)) return l.id[0].toUpperCase() + '-';
+    const n = ids => sch.filter(id => ids.includes(id)).length;
+    return l.id[0].toUpperCase() + n(q.revealed) + '/' + n(q.cleared); }).join(' ');
+}
+
+export const CAMPAIGN_COLS = [
+  'wk      the week the expedition sets out in (G.week); one expedition per week',
+  'gold    gold after the week; in = earned by the expedition, out = spent in the village before it (same for ◆ crests, ♟ busts)',
+  'trip    road A>B why (start camp > last camp reached; why it ended, see `runs`) or a location mission id and its result',
+  'party   main party: mean shown level, weapon / armour / skill tier (w a s); dead = heroes lost this week',
+  'houses  houses standing; ups = upgrade levels S(mith) G(uild) T(avern) A(bbey) C(oach) N (Sanitarium)',
+  'best    best camp (G.path.best); quests: per location (E estate, M mine, S summit) posted/cleared, "-" = not discovered',
+  'stage   village growth stage (villageStage: 0 Hamlet, 1 Village, 2 Town)',
+  'bought  the village phase: +house, sup<g> Restock, tav/abb/cure<g> relief, r<g> recruit, w/a/s<g> weapon/armour/skill level,',
+  '        S2 = Smith reaches level 2 (G T A C N likewise), $◆ / $♟ = an heirloom from the broker',
+];
+
+function row(ctx, wk, r) {
+  const G = ctx.G, ps = mainParty(ctx).map(ctx.heroById), av = f => ps.length ? ps.reduce((a, h) => a + f(h), 0) / ps.length : 0;
+  const d = (k, a, b) => (b[k] - a[k] >= 0 ? '+' : '') + (b[k] - a[k]);
+  return [wk, G.gold, d('gold', r.s1, G), d('gold', r.s0, r.s1),
+    `${G.crests}(${d('crests', r.s1, G)}/${d('crests', r.s0, r.s1)})`, `${G.busts}(${d('busts', r.s1, G)}/${d('busts', r.s0, r.s1)})`,
+    r.what, `L${fx(av(h => h.level + 1), 1)} ${fx(av(h => h.weapon), 1)}/${fx(av(h => h.armor), 1)}/${fx(av(h => h.skill), 1)}`,
+    r.deaths || '', Object.keys(ctx.villageHouses()).length, Object.entries(UPK).map(([k, c]) => c + G.upgrades[k]).join(''),
+    G.path.best, questText(ctx), ctx.villageStage(), r.log.join(' ')];
+}
+
+/** Milestones of one campaign (week numbers; '-' = never within the run). */
+function milestones(ctx, hist) {
+  const first = f => { const h = hist.find(f); return h ? h.wk : '-'; };
+  return { smith3: first(h => h.ups.smith >= 3), guild3: first(h => h.ups.guild >= 3),
+    capped: first(h => ['tavern', 'abbey', 'coach', 'sanitarium'].every(k => h.ups[k] >= 3)), allHouses: first(h => h.houses >= 9),
+    stage1: first(h => h.stage >= 1), stage2: first(h => h.stage >= 2), mine: first(h => h.mine), summit: first(h => h.summit),
+    bosses: hist.at(-1).bosses, best: hist.at(-1).best, deaths: ctx.G.graveyard.length, gold: ctx.G.gold, level: hist.at(-1).level,
+    gear: hist.at(-1).gear };
+}
+
+/** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
+async function oneCampaign(args, P, road, set, seed) {
+  const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
+  w.run('G=freshGame(); UI.screen="hub";');
+  const hist = [], rows = [];
+  for (let wk = 1; wk <= args.weeks; wk++) {
+    w.reseed(hashSeed(seed, 'week', wk));
+    if (process.env.SIM_TRACE) process.stderr.write(`week ${wk}\n`);
+    const g = ctx.G.week, r = await week(w, P, road, args.bot);
+    const ps = mainParty(ctx).map(ctx.heroById), av = f => ps.reduce((a, h) => a + f(h), 0) / Math.max(1, ps.length);
+    hist.push({ wk: g, ups: { ...ctx.G.upgrades }, houses: Object.keys(ctx.villageHouses()).length, stage: ctx.villageStage(),
+      mine: ctx.locationDiscovered('mine'), summit: ctx.locationDiscovered('summit'), best: ctx.G.path.best,
+      bosses: ['boss', 'perkmistr', 'krakonos'].filter(id => ctx.questCleared(id)).length,
+      level: av(h => h.level + 1), gear: av(h => (h.weapon + h.armor) / 2) });
+    if ((wk - 1) % args.every === 0 || wk === args.weeks) rows.push(row(ctx, g, r));
+  }
+  return { rows, m: milestones(ctx, hist) };
+}
+
+const MKEYS = ['smith3', 'guild3', 'capped', 'allHouses', 'stage1', 'stage2', 'mine', 'summit', 'bosses', 'best', 'level', 'gear', 'deaths',
+  'gold'];
+/** Median of one milestone over seeds ('-' = never counts as later than any week). */
+function median(vals, key) {
+  const n = vals.map(v => (v === '-' ? Infinity : v)).sort((a, b) => a - b), m = n[(n.length - 1) >> 1];
+  return m === Infinity ? '-' : ['level', 'gear'].includes(key) ? fx(m, 1) : Math.round(m);
+}
+
+export async function runCampaign(args) {
+  const P = { ...POLICY, ...args.policy }, road = { ...ROAD_DEFAULTS, ...args.road };
+  const variants = args.vs ? args.vs.split(';').map((s, i) => ({ name: 'v' + (i + 1), set: { ...args.set, ...parseSets(s) }, text: s }))
+    : [{ name: 'base', set: args.set, text: args.setText || '' }];
+  const out = { head: '', cols: ['note'], rows: [], defs: CAMPAIGN_COLS, table, extra: '' }, mrows = [];
+  for (const v of variants) {
+    const ms = [];
+    for (let k = 0; k < args.seeds; k++) {
+      const c = await oneCampaign(args, P, road, v.set, args.seed + k); ms.push(c.m);
+      if (variants.length === 1 && args.seeds === 1) out.rows = c.rows;
+    }
+    mrows.push([v.name + (v.text ? ' ' + v.text : ''), ...MKEYS.map(k => median(ms.map(m => m[k]), k))]);
+  }
+  const pol = `build ${P.build.join('>')} · ups ${P.ups.join('>')} · roster ${P.roster} · reserve ${P.reserve} · broker ${P.broker}`
+    + ` · fit ${P.fit} · road from ${P.from}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
+    + ` home hp<${road.hp}% st>=${road.stress}`;
+  const seeds = args.seeds > 1 ? '..' + (args.seed + args.seeds - 1) : '';
+  out.head = `campaign · ${args.weeks} weeks · bot ${args.bot} · seed ${args.seed}${seeds}`
+    + ` · ${pol}${args.setText ? ' · set ' + args.setText : ''}`;
+  if (out.rows.length) out.cols = ['wk', 'gold', 'in', 'out', '◆(in/out)', '♟(in/out)', 'trip', 'party', 'dead', 'houses', 'ups',
+    'best', 'quests', 'stage', 'bought'];
+  else out.rows = [['(week table only for one variant and one seed; milestones below)']];
+  const mcols = ['variant', 'Smith3', 'Guild3', 'T/A/C/N 3', '9 houses', 'Village', 'Town', 'mine', 'summit', 'bosses', 'best', 'Lv',
+    'gear', 'graves', 'gold'];
+  const med = args.seeds > 1 ? `; median of ${args.seeds} seeds` : '';
+  out.extra = `\nmilestones (the week each was first true, "-" = not within ${args.weeks} weeks${med}):\n`
+    + table(mcols, mrows)
+    + '\n  Smith3/Guild3 = upgrade level 3 · T/A/C/N 3 = Tavern, Abbey, Stagecoach and Sanitarium all at their cap 3'
+    + '\n  Village/Town = growth stage 1/2 · mine/summit = discovered · bosses = location bosses cleared (Steward, Perkmistr, Krakonoš)'
+    + '\n  best camp, main party level and gear ((w+a)/2), graves and gold: at the end';
+  return out;
+}
