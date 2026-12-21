@@ -13,10 +13,10 @@
     orecart: { type: 'curio', curio: 'Derailed Ore Cart' }, barbara: { type: 'curio', curio: 'Saint Barbara’s Niche' },
     canary: { type: 'curio', curio: 'Canary Cage' }, winch: { type: 'curio', curio: 'Winch over the Flooded Shaft' },
     powder: { type: 'curio', curio: 'Powder Store' }, silvervein: { type: 'curio', curio: 'Vein of Native Silver' },
-    beacon: { type: 'curio', curio: 'Weather Cross Beacon' }, pilgrim: { type: 'curio', curio: 'Frozen Pilgrim' },
+    beacon: { type: 'curio', curio: 'Weather Cross Beacon' }, sledge: { type: 'curio', curio: 'Horn Sledge' },
     stonecairn: { type: 'curio', curio: 'Travellers’ Cairn' }, herbs: { type: 'curio', curio: 'Herbs under the Snow' },
-    ironbox: { type: 'curio', curio: 'Surveyor’s Iron Box' }, echostone: { type: 'curio', curio: 'The Echo Stone' },
-    icefall: { type: 'curio', curio: 'Frozen Waterfall' },
+    ironbox: { type: 'curio', curio: 'Surveyor’s Iron Box' }, echostone: { type: 'curio', curio: 'The Hay Rack' },
+    shrine: { type: 'curio', curio: 'Wayside Shrine' },
     rest: { type: 'rest', curio: '' }
   };
   const fin = (...n) => n.every(v => Number.isFinite(v));

@@ -232,4 +232,7 @@ const EXT_SIGN_HINTS={
 };
 const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
 /** A curio by name, in any table (the estate's, the road's, or a location's own). */
-function findCurio(name){ return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.n===name)||CURIOS[0]; }
+/** Curios renamed since a run could have been saved: the old name still finds the new curio. */
+const CURIO_RENAMED={'Frozen Pilgrim':'Horn Sledge','Frozen Waterfall':'Wayside Shrine','The Echo Stone':'The Hay Rack'};
+function findCurio(name){ name=CURIO_RENAMED[name]||name;
+ return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.n===name)||CURIOS[0]; }

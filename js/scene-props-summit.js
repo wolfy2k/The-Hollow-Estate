@@ -1,7 +1,8 @@
 /* The Hollow Estate — Ještěd · js/scene-props-summit.js
-   Room objects of the Ještěd Summit: the seven curios (the weather cross beacon, the frozen pilgrim, the travellers' cairn, the herbs
-   under the snow, the surveyor's iron box, the echo stone, the frozen waterfall), the hermit's shelter fire (rest) and the storm bell
-   (Krakonoš's seat). Drawn like the landscape round them: no ink, soft shading lit by the moon from the upper left, rime on the
+   Room objects of the Ještěd Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
+   under the snow, the surveyor's iron box, the hay rack, the wayside shrine), the hermit's shelter fire (rest) and
+   Krakonoš's seat (the boss's clearing). Drawn like the landscape round them: no ink, soft shading lit by the moon from the upper left,
+ rime on the
    windward (left) edges, snow lying in lumps. Baked once (campBake) on their ground point (x,y); fire and swings are drawn live.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -77,34 +78,30 @@ function propBeacon(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'beacon1':'beacon',2
   e.addColorStop(1,'rgba(255,120,40,0)'); g.fillStyle=e; g.fillRect(-96,-176,88,80); }
  else sumSnow(g,-92,-12,-146,14,4); });
  if(spent)sumFire(ctx,t,x-52,y-136,1); }
-/** A pilgrim frozen kneeling in the drift, hooded, facing the summit, his staff in his hand; dug out, the bundle lies open. */
-function propPilgrim(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'pilgrim1':'pilgrim',240,210,x,y,g=>{
- sumBar(g,60,4,74,-176,5); sumSnow(g,64,82,-180,4,8); // the staff, held upright before him
- if(!spent){ sumPilgrimPack(g,-30,-78,-.15); }
- const body=[[-50,6],[-46,6],[-42,-40],[-22,-98],[-8,-136],[-2,-154],[18,-146],[32,-128],[32,-112],[24,-102],[32,-97],
-  [58,-93],[60,-81],[30,-80],[24,-62],[50,-28],[62,-4],[62,6]]; sumSmooth(g,body);
- sumLit(g,-46,-150,60,0,['#566070','#2c323e','#12151c'],.55); // the cloak, hood up, kneeling
- g.strokeStyle='rgba(180,198,224,.5)'; g.lineWidth=2; g.beginPath(); g.moveTo(-44,-20); g.quadraticCurveTo(-36,-80,-14,-116);
- g.quadraticCurveTo(-8,-140,-2,-150); g.stroke(); // moonlight along his back
- g.beginPath(); g.ellipse(24,-121,8,12,.2,0,6.283); g.fillStyle='#05070a'; g.fill(); // the face, lost in the hood
- g.fillStyle='#b8c2ce'; g.beginPath(); g.ellipse(62,-87,5.5,5,0,0,6.283); g.fill(); // a frozen hand on the staff
- g.strokeStyle='rgba(6,8,14,.55)'; g.lineWidth=1.6; g.beginPath(); // folds
- for(const [a,b,c,d] of [[-30,-4,-22,-70],[-8,-4,-2,-80],[22,-70,50,-88],[30,-50,52,-16]]){ g.moveTo(a,b);
- g.quadraticCurveTo(c-6,(b+d)/2,c,d); }
- g.stroke(); g.save(); sumSmooth(g,body); g.clip(); // snow lying on him, clipped to his shape
- sumSnow(g,-12,26,-140,9,1); sumSnow(g,-34,4,-96,8,3); sumSnow(g,30,62,-88,5,5); sumSnow(g,30,64,-26,6,6); g.restore();
- sumRimeEdge(g,-44,-80,-46,-6,8,6);
- if(!spent){ g.beginPath(); g.moveTo(-118,6); g.bezierCurveTo(-96,-46,-50,-44,-6,-32); g.bezierCurveTo(40,-40,96,-34,118,6);
-  g.closePath(); const gr=g.createLinearGradient(-40,-48,20,6); gr.addColorStop(0,'#eef3fa'); gr.addColorStop(.7,'#b2c0d6');
-  gr.addColorStop(1,'#7c8ca8'); g.fillStyle=gr; g.fill(); }
- else{ sumBank(g,230,14); sumPilgrimPack(g,-90,-10,1.35); g.beginPath(); g.ellipse(-104,-4,12,6,.2,0,6.283);
-  sumLit(g,-116,-10,-92,2,['#d0a868','#8a6236'],.5); } }); } // dug out: the pack lies open, a loaf of bread in the snow
-/** The pilgrim's pack: a leather bag with a rolled blanket on top; rot tips it over onto the snow, open. */
-function sumPilgrimPack(g,x,y,rot){ g.save(); g.translate(x,y); g.rotate(rot);
- g.beginPath(); g.roundRect(-14,-22,28,42,6); sumLit(g,-16,-24,16,24,['#8a7458','#5a4632','#2a2018'],.6);
- g.beginPath(); g.ellipse(0,-26,20,8,0,0,6.283); sumLit(g,-20,-34,20,-18,['#7a6a5a','#4a3c30'],.5); // the blanket roll
- g.strokeStyle='#2a1e14'; g.lineWidth=2; g.beginPath(); g.moveTo(-8,-22); g.lineTo(-8,22); g.moveTo(8,-22); g.lineTo(8,22); g.stroke();
- if(rot<1)sumSnow(g,-20,20,-32,6,4); g.restore(); }
+/** A horn sledge (rohačky, the Krkonoše hay sledge): two runners curling up into horns at the front, a deck on posts, its
+ *  load lashed under a tarp and a crust of snow; dug out, the tarp is thrown back off sacks and a crate. */
+function propSledge(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'sledge1':'sledge',260,190,x,y,g=>{
+ for(const [ox,oy,dk] of [[10,-8,1],[0,0,0]]){ // the far runner, then the near one
+  const runner=()=>{ g.beginPath(); g.moveTo(-112+ox,-6+oy); g.quadraticCurveTo(-118+ox,4+oy,-100+ox,2+oy); g.lineTo(58+ox,2+oy);
+   g.bezierCurveTo(86+ox,0+oy,92+ox,-30+oy,84+ox,-70+oy); g.quadraticCurveTo(80+ox,-96+oy,66+ox,-92+oy); };
+  runner(); g.strokeStyle=dk?'#1a140f':'#24190f'; g.lineWidth=9; g.lineCap='round'; g.stroke();
+  runner(); g.strokeStyle=dk?'#4a3a2c':'#7a6248'; g.lineWidth=4; g.stroke();
+  for(const px of [-84,-24,36])sumBar(g,px+ox,oy,px+ox+2,-38+oy,6); }
+ g.beginPath(); g.rect(-108,-46,170,12); sumLit(g,-108,-46,62,-34,SUM_WOOD,.6); // the deck
+ g.strokeStyle='rgba(20,14,10,.6)'; g.lineWidth=1.2; g.beginPath(); for(let k=-90;k<60;k+=22){ g.moveTo(k,-46); g.lineTo(k,-34);
+ } g.stroke();
+ if(!spent){ sumSmooth(g,[[-104,-44],[-100,-80],[-70,-100],[-20,-106],[30,-96],[56,-70],[60,-44]]); // the load under its tarp
+  sumLit(g,-100,-106,60,-44,['#7e7c74','#52504a','#26241f'],.6); g.strokeStyle='#2a2016'; g.lineWidth=2.4; g.beginPath();
+  for(const k of [-60,4]){ g.moveTo(k,-44); g.quadraticCurveTo(k+6,-80,k+2,-104); } g.stroke(); // the ropes
+  g.save(); sumSmooth(g,[[-104,-44],[-100,-80],[-70,-100],[-20,-106],[30,-96],[56,-70],[60,-44]]); g.clip();
+  sumSnow(g,-104,58,-92,18,3); g.restore(); sumBank(g,250,10); }
+ else{ sumBank(g,250,12); sumBlob(g,-66,-62,26,20,5,9,.15); sumLit(g,-92,-82,-40,-44,['#9a8a6a','#6a5a40','#3a3020']); // sacks
+  sumBlob(g,-22,-60,20,16,9,9,.15); sumLit(g,-42,-76,-2,-44,['#9a8a6a','#6a5a40','#3a3020']);
+  g.beginPath(); g.rect(8,-80,40,34); sumLit(g,8,-80,48,-46,SUM_WOOD,.6); // a crate
+  g.beginPath(); g.moveTo(-108,-40); g.quadraticCurveTo(-130,-20,-124,2); g.lineTo(-96,2); g.quadraticCurveTo(-100,-20,-90,-40);
+  g.closePath(); sumLit(g,-130,-40,-90,2,['#8a8068','#5a5240'],.5); } // the tarp thrown back
+ sumSnow(g,62,86,-94,4,7); sumBar(g,70,-60,80,-66,4); // the handle between the horns
+ sumSnow(g,-106,62,-48,5,1); sumRimeEdge(g,-110,-40,-112,-4,5,6); }); }
 /** A cairn of travellers' stones, flat and stacked, snow on every ledge; a couple carved with a cross. */
 function propCairn(ctx,t,x,y){ sumPropBake(ctx,'cairn',200,200,x,y,g=>{ sumBank(g,190,12); let yy=-8;
  for(let i=0;i<8;i++){ const rx=44-i*4.4,ry=11-i*.5,dx=(extHash(i*3.1)-.5)*12; sumStone(g,dx,yy,rx,ry,i*7);
@@ -138,46 +135,50 @@ function propIronBox(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'box1':'box',180,20
  else{ g.beginPath(); g.rect(-6,-82,12,12); sumLit(g,-6,-82,6,-70,['#c09a5a','#6a5030'],.6); }
  sumSnow(g,-30,30,-148,7,3); sumSnow(g,-32,32,-97,4,6); sumRimeEdge(g,-29,-130,-31,-10,10,6); }); }
 /** A great boulder split in two by the frost; the dark gap between the halves answers anything you say. */
-function propEchoStone(ctx,t,x,y){ sumPropBake(ctx,'echo',250,200,x,y,g=>{ sumBank(g,240,12);
- g.fillStyle='#05070b'; g.beginPath(); g.moveTo(-8,4); g.lineTo(-4,-150); g.lineTo(10,-152); g.lineTo(10,4); g.fill();
- g.beginPath(); g.moveTo(-112,4); g.bezierCurveTo(-118,-70,-90,-150,-40,-160); g.bezierCurveTo(-20,-164,-6,-150,-6,-130);
- g.lineTo(-10,-80); g.lineTo(-4,-30); g.lineTo(-8,4); g.closePath(); sumLit(g,-110,-160,0,0,SUM_STONE,.6);
- g.beginPath(); g.moveTo(10,4); g.lineTo(12,-40); g.lineTo(6,-96); g.lineTo(12,-140); g.bezierCurveTo(30,-168,80,-160,100,-118);
- g.bezierCurveTo(114,-86,114,-30,110,4); g.closePath(); sumLit(g,10,-168,110,0,['#8a92a0','#4a5260','#1e222c'],.6);
- g.strokeStyle='rgba(10,14,20,.45)'; g.lineWidth=1.6; g.beginPath(); g.moveTo(-80,-60); g.lineTo(-56,-50); g.lineTo(-40,-66);
- g.moveTo(40,-100); g.lineTo(64,-92); g.stroke(); sumRimeEdge(g,-108,-100,-112,-10,10,8);
- sumSnow(g,-96,-14,-150,9,2); sumSnow(g,16,96,-146,9,7); }); }
-/** A frozen waterfall: a column of ice poured down a cleft between two rocks, something dark held in it; thawed, the
- *  column has broken off and slumped into a pool of ice chunks. */
-function propIcefall(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'ice1':'ice',290,270,x,y,g=>{
- sumSmooth(g,[[-40,8],[-46,-150],[-34,-218],[0,-226],[34,-206],[42,-150],[38,8]]); g.fillStyle='#0a0e16'; g.fill(); // the cleft
- const L=[[-142,8],[-138,-90],[-124,-170],[-96,-216],[-52,-230],[-34,-170],[-40,-80],[-34,8]],
-  R=[[30,8],[38,-84],[32,-168],[54,-206],[96,-200],[124,-140],[136,-56],[144,8]];
- sumSmooth(g,L); sumLit(g,-140,-230,-30,0,['#8e96a4','#4e5664','#20242c'],.6);
- sumSmooth(g,R); sumLit(g,30,-206,140,0,['#7a8290','#42495a','#1a1e26'],.6);
- g.save(); sumSmooth(g,L); g.clip(); sumSnow(g,-130,-36,-214,16,1); g.restore();
- g.save(); sumSmooth(g,R); g.clip(); sumSnow(g,36,140,-194,16,2); g.restore();
- g.strokeStyle='rgba(12,16,22,.45)'; g.lineWidth=1.6; g.beginPath();
- for(const [a,b,c] of [[-128,-140,-60],[-134,-60,-50],[50,-150,126],[46,-70,134]]){ g.moveTo(a,b); g.quadraticCurveTo((a+c)/2,b-5,c,b+5); }
- g.stroke(); sumRimeEdge(g,-136,-160,-140,-20,10,8); sumRimeSpruce(g,76,-196,58,.9,17);
- const col=spent?[[-34,-228],[0,-234],[34,-226],[40,-180],[24,-150],[0,-160],[-24,-148],[-40,-180]]
-  :[[-36,-228],[0,-236],[36,-226],[44,-150],[56,-80],[78,6],[-76,6],[-56,-80],[-44,-150]];
- sumSmooth(g,col); const ig=g.createLinearGradient(-60,0,60,0); ig.addColorStop(0,'rgba(226,244,252,.96)');
- ig.addColorStop(.45,'rgba(150,204,232,.92)'); ig.addColorStop(1,'rgba(70,130,180,.9)'); g.fillStyle=ig; g.fill(); // the ice
- g.save(); sumSmooth(g,col); g.clip(); g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=2; g.beginPath();
- for(let k=0;k<7;k++){ const cx=-30+k*10; g.moveTo(cx,-226); g.bezierCurveTo(cx-2,-150,cx-6*(k-3),-80,cx*1.8,6); } g.stroke();
- g.strokeStyle='rgba(40,90,140,.35)'; g.beginPath();
- for(let k=0;k<6;k++){ const cx=-25+k*10; g.moveTo(cx,-220); g.bezierCurveTo(cx+2,-150,cx-5*(k-3),-80,cx*1.9,6); } g.stroke();
- if(!spent){ g.filter='blur(3px)'; g.fillStyle='rgba(26,22,20,.55)'; g.beginPath(); g.ellipse(2,-104,16,22,.2,0,6.283); g.fill(); }
- g.restore();
- for(let i=0;i<9;i++){ const cx=-36+i*9,top=spent?-152-Math.abs(i-4)*3:-226,len=10+extHash(i*4.1)*(spent?30:14); // icicles
-  g.fillStyle='rgba(210,236,250,.9)'; g.beginPath(); g.moveTo(cx-3,top); g.lineTo(cx,top+len); g.lineTo(cx+3,top); g.fill(); }
- sumSnow(g,-34,34,-226,6,3);
- if(spent){ g.beginPath(); g.ellipse(0,-2,96,12,0,0,6.283); g.fillStyle='#14202e'; g.fill();
-  g.strokeStyle='rgba(180,220,240,.5)'; g.lineWidth=1.4; g.stroke();
-  for(let i=0;i<6;i++){ sumBlob(g,-70+i*28,-8+extHash(i)*4,10+extHash(i*3)*8,6,i*5,7,.3);
-   sumLit(g,-80+i*28,-16,-60+i*28,0,['#dff0fa','#8ac0e0'],.3); } }
- else{ g.fillStyle='rgba(170,210,236,.6)'; g.beginPath(); g.ellipse(0,2,90,8,0,0,6.283); g.fill(); } }); }
+function propEchoStone(ctx,t,x,y){ sumPropBake(ctx,'rack',260,230,x,y,g=>{ sumBank(g,250,12);
+ const post=(px,top)=>{ g.beginPath(); g.rect(px-5,top,10,-top+4); sumLit(g,px-5,top,px+5,4,SUM_WOOD,.5); };
+ for(const px of [-92,92])post(px,-150); // the four corner posts, the far pair darker
+ g.save(); g.globalAlpha=.55; for(const px of [-70,110])post(px,-158); g.restore();
+ g.beginPath(); g.moveTo(-84,-138); g.lineTo(-20,-40); g.lineTo(20,-40); g.lineTo(84,-138); g.closePath(); // the hay in the rack
+ sumLit(g,-84,-138,84,-40,['#b49a5c','#7a6438','#3e3018'],.5);
+ g.strokeStyle='#2a1e14'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); // the slats of the V
+ for(let k=-80;k<=80;k+=20){ g.moveTo(k,-138); g.lineTo(k*.24,-40); } g.stroke();
+ g.strokeStyle='#6e5a44'; g.lineWidth=2; g.beginPath(); for(let k=-80;k<=80;k+=20){ g.moveTo(k-1,-136); g.lineTo(k*.24-1,-42); }
+ g.stroke(); sumBar(g,-90,-140,90,-140,7); sumBar(g,-24,-40,24,-40,6);
+ g.strokeStyle='#c8ac6a'; g.lineWidth=1.4; g.beginPath(); // stalks poking out
+ for(let k=0;k<14;k++){ const a=-80+k*12.3,b=-140-((k*7)%9); g.moveTo(a,-138); g.lineTo(a+((k%3)-1)*6,b); } g.stroke();
+ g.beginPath(); g.rect(-60,-24,120,18); sumLit(g,-60,-24,60,-6,SUM_WOOD,.6); // the salt trough below
+ sumSnow(g,-62,62,-24,5,3);
+ g.beginPath(); g.moveTo(-122,-142); g.lineTo(0,-200); g.lineTo(122,-142); g.lineTo(112,-134); g.lineTo(0,-186); // the roof
+ g.lineTo(-112,-134); g.closePath(); sumLit(g,-122,-200,122,-134,['#6a5644','#3e3024','#1c140e'],.5);
+ g.strokeStyle='rgba(16,10,6,.6)'; g.lineWidth=1.2; g.beginPath(); for(let k=1;k<6;k++){ const f=k/6;
+  g.moveTo(-122+f*122,-142-f*58); g.lineTo(-112+f*112,-134-f*52); g.moveTo(122-f*122,-142-f*58); g.lineTo(112-f*112,-134-f*52);
+ } g.stroke();
+ g.beginPath(); g.moveTo(-128,-140); g.lineTo(0,-202); g.lineTo(128,-140); g.lineTo(120,-136); g.quadraticCurveTo(60,-158,0,-186);
+ g.quadraticCurveTo(-60,-158,-120,-132); g.closePath(); g.fillStyle='#dde6f0'; g.fill(); // snow on the roof
+ g.fillStyle='rgba(120,140,170,.35)'; g.beginPath(); g.moveTo(0,-186); g.quadraticCurveTo(60,-158,120,-136);
+ g.lineTo(124,-139); g.quadraticCurveTo(60,-164,0,-196); g.closePath(); g.fill();
+ sumRimeEdge(g,-96,-130,-96,0,9,7); }); }
+/** A wayside shrine (boží muka): a stone pillar on a stepped plinth, a roofed niche at its head, an iron cross on top;
+ *  with oil in its lamp (spent) the niche glows. */
+function propShrine(ctx,t,x,y,spent){ sumPropBake(ctx,'shrine',200,300,x,y,g=>{ sumBank(g,180,14);
+ g.beginPath(); g.rect(-38,-20,76,22); sumLit(g,-38,-20,38,2,SUM_STONE,.5); g.beginPath(); g.rect(-28,-34,56,16);
+ sumLit(g,-28,-34,28,-18,SUM_STONE,.5); sumSnow(g,-38,-10,-20,4,2); sumSnow(g,-28,4,-34,4,5);
+ g.beginPath(); g.moveTo(-15,-34); g.lineTo(-12,-176); g.lineTo(12,-176); g.lineTo(15,-34); g.closePath();
+ sumLit(g,-15,-176,15,-34,['#a6acb8','#666c78','#2e323c'],.5); // the shaft
+ g.beginPath(); g.rect(-26,-236,52,62); sumLit(g,-26,-236,26,-174,['#aab0bc','#6a7080','#30343e'],.5); // the head
+ g.beginPath(); g.moveTo(-14,-182); g.lineTo(-14,-212); g.arc(0,-212,14,Math.PI,0); g.lineTo(14,-182); g.closePath();
+ g.fillStyle='#07090d'; g.fill(); // the niche
+ g.strokeStyle='rgba(120,110,90,.35)'; g.lineWidth=1.4; g.beginPath(); g.arc(0,-208,5,0,6.283); g.moveTo(0,-203); g.lineTo(0,-190);
+ g.stroke(); // the saint inside, worn to a shadow
+ g.beginPath(); g.moveTo(-36,-232); g.lineTo(0,-262); g.lineTo(36,-232); g.lineTo(30,-228); g.lineTo(0,-252); g.lineTo(-30,-228);
+ g.closePath(); sumLit(g,-36,-262,36,-228,SUM_IRON,.6); sumSnow(g,-36,2,-246,7,3); sumSnow(g,-2,36,-244,6,6); // the roof
+ sumBar(g,0,-258,0,-292,4); sumBar(g,-10,-282,10,-282,4); sumSnow(g,-6,6,-294,3,2);
+ sumRimeEdge(g,-14,-170,-15,-40,8,5); sumRimeEdge(g,-26,-230,-26,-178,4,5); });
+ if(spent){ ctx.save(); ctx.globalCompositeOperation='screen'; const f=reducedMotion()?1:.85+.15*Math.sin(t*6);
+  const g=ctx.createRadialGradient(x,y-196,1,x,y-196,60*f); g.addColorStop(0,'rgba(255,190,100,.85)');
+  g.addColorStop(.25,'rgba(255,150,60,.3)'); g.addColorStop(1,'rgba(255,130,40,0)'); ctx.fillStyle=g; ctx.fillRect(x-60,y-256,120,120);
+  ctx.restore(); ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.ellipse(x,y-190,2.4,5*f,0,0,6.283); ctx.fill(); } }
 
 /* ---- rest and boss ---- */
 /** The hermit's shelter: a horseshoe of drystone against the wind round a live fire. */
@@ -189,15 +190,27 @@ function propShelterFire(ctx,t,x,y){ sumPropBake(ctx,'shelter',280,160,x,y,g=>{ 
  const e=g.createRadialGradient(0,-8,2,0,-8,44); e.addColorStop(0,'rgba(255,160,70,.7)'); e.addColorStop(1,'rgba(255,120,40,0)');
  g.fillStyle=e; g.fillRect(-44,-52,88,60); });
  sumFire(ctx,t,x,y-8,.9); }
-/** Krakonoš's storm bell: an old weather bell under a little roof on two poles, swinging in the wind. */
-function propStormBell(ctx,t,x,y){ sumPropBake(ctx,'bell',230,250,x,y,g=>{ sumBank(g,210,14);
- for(const s of [-1,1])mineLog(g,s*70,4,s*60,-206,11,[84,70,56]);
- g.beginPath(); g.moveTo(-100,-194); g.lineTo(0,-238); g.lineTo(100,-194); g.lineTo(90,-186); g.lineTo(0,-224); g.lineTo(-90,-186);
- g.closePath(); sumLit(g,-100,-238,100,-186,SUM_WOOD,.6); sumSnow(g,-96,0,-208,7,2); sumSnow(g,0,96,-206,6,5);
- sumRimeEdge(g,-66,-180,-62,-10,10,7); sumRimeEdge(g,54,-180,58,-10,10,5); });
- const a=reducedMotion()?0:Math.sin(t*1.4)*.16; ctx.save(); ctx.translate(x,y-196); ctx.rotate(a);
- ctx.strokeStyle='#14161c'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,20); ctx.stroke();
- ctx.beginPath(); ctx.moveTo(-30,76); ctx.quadraticCurveTo(-26,20,0,18); ctx.quadraticCurveTo(26,20,30,76); ctx.closePath();
- const bg=ctx.createLinearGradient(-30,0,30,0); bg.addColorStop(0,'#8c9aa8'); bg.addColorStop(.4,'#5a6674'); bg.addColorStop(1,'#232a34');
- ctx.fillStyle=bg; ctx.fill(); ctx.strokeStyle='rgba(6,9,16,.6)'; ctx.lineWidth=1.4; ctx.stroke();
- ctx.fillStyle='rgba(236,242,250,.9)'; ctx.beginPath(); ctx.ellipse(-4,20,14,4,0,0,6.283); ctx.fill(); ctx.restore(); }
+/** Krakonoš's seat: a throne the frost split out of the quartzite, its back a standing slab, its seat heaped with snow,
+ *  snow ghosts keeping it company. */
+/** A lightning-struck spruce, dead and split, a red rag tied to it: where Krakonoš waits. */
+function propSeat(ctx,t,x,y){ sumPropBake(ctx,'struck',300,350,x,y,g=>{ sumBank(g,290,16);
+ sumSnowGhost(g,118,-4,120,41); sumSnowGhost(g,-122,-4,96,23);
+ const limb=(x0,y0,l,a,w)=>{ const x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l; g.strokeStyle='#1c1a1a'; g.lineWidth=w; g.lineCap='round';
+  g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo((x0+x1)/2,(y0+y1)/2-4,x1,y1); g.stroke();
+  g.strokeStyle='rgba(200,210,226,.55)'; g.lineWidth=Math.max(1,w*.3); g.beginPath(); g.moveTo(x0,y0-w*.3);
+  g.quadraticCurveTo((x0+x1)/2,(y0+y1)/2-4-w*.3,x1,y1-w*.3); g.stroke(); return [x1,y1]; };
+ for(const [yy,side,l,a0,w,tw] of /** @type {number[][]} */([[-70,-1,104,.5,10,1],[-96,1,86,.42,9,0],[-128,1,40,.2,8,0],
+  [-140,-1,92,.38,8,1],[-176,1,82,.3,7,1],[-196,-1,30,.1,6,0],[-214,-1,66,.3,6,0],[-236,1,50,.25,5,1],[-262,-1,34,.4,4,0]])){
+  const a=side>0?a0:Math.PI-a0,e=limb(side*6,yy,l,a,w); if(tw){ limb(e[0]-side*l*.3,e[1]-4,l*.35,a+side*.7,3);
+   limb(e[0],e[1],l*.3,a-side*.4,2.4); } } // dead limbs, some snapped short
+ g.beginPath(); g.moveTo(-26,4); g.quadraticCurveTo(-18,-120,-8,-250); g.lineTo(-4,-276); g.lineTo(1,-248); // the trunk, split
+ g.lineTo(12,-300); g.lineTo(13,-240); g.quadraticCurveTo(18,-120,28,4); g.closePath();
+ sumLit(g,-26,-300,28,4,['#5a5450','#2e2a28','#121010'],.4);
+ g.beginPath(); g.moveTo(-2,-262); g.lineTo(2,-244); g.lineTo(4,-180); g.lineTo(1,-120); g.lineTo(5,-60); g.lineTo(2,-40); // the scar
+ g.lineTo(-1,-60); g.lineTo(-4,-120); g.lineTo(-1,-180); g.closePath(); g.fillStyle='#c9b898'; g.fill();
+ g.strokeStyle='rgba(30,22,16,.7)'; g.lineWidth=1; g.stroke();
+ g.beginPath(); g.moveTo(-24,4); g.quadraticCurveTo(-20,-14,-12,-20); g.lineTo(14,-20); g.quadraticCurveTo(22,-14,28,4);
+ g.closePath(); sumLit(g,-24,-20,28,4,['#4a4440','#24201e']); // the root flare
+ sumRimeEdge(g,-14,-240,-17,-10,16,6);
+ g.strokeStyle='#8a2a24'; g.lineWidth=2.4; g.beginPath(); g.moveTo(-6,-72); g.quadraticCurveTo(-24,-62,-30,-44); // a rag tied on
+ g.moveTo(-6,-74); g.quadraticCurveTo(-18,-60,-16,-40); g.stroke(); }); }

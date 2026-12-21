@@ -51,9 +51,9 @@ function roomPropKind(room){
   /Grave/.test(room.curio)?'grave':/Table/.test(room.curio)?'table':
   /Ore Cart/.test(room.curio)?'orecart':/Barbara/.test(room.curio)?'barbara':/Canary/.test(room.curio)?'canary':
   /Winch/.test(room.curio)?'winch':/Powder/.test(room.curio)?'powder':/Vein/.test(room.curio)?'silvervein':
-  /Beacon/.test(room.curio)?'beacon':/Pilgrim/.test(room.curio)?'pilgrim':/Cairn/.test(room.curio)?'stonecairn':
-  /Herbs/.test(room.curio)?'herbs':/Iron Box/.test(room.curio)?'ironbox':/Echo/.test(room.curio)?'echostone':
-  /Waterfall/.test(room.curio)?'icefall':
+  /Beacon/.test(room.curio)?'beacon':/Sledge|Pilgrim/.test(room.curio)?'sledge':/Cairn/.test(room.curio)?'stonecairn':
+  /Herbs/.test(room.curio)?'herbs':/Iron Box/.test(room.curio)?'ironbox':/Echo|Hay Rack/.test(room.curio)?'echostone':
+  /Shrine|Waterfall/.test(room.curio)?'shrine':
   /Confessional/.test(room.curio)?'confessional':/Rubble/.test(room.curio)?'rubble':'chest'; }
 function drawRoomPropKind(ctx,t,room,x,y,spent=false){
  const kind=roomPropKind(room);
@@ -79,11 +79,11 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
   propRest(ctx,t,x,y);
  }
  else if(kind==='boss'){
-  if(mineOn())propShiftBell(ctx,t,x,y); else if(summitOn())propStormBell(ctx,t,x,y); else propBoss(ctx,t,x,y);
+  if(mineOn())propShiftBell(ctx,t,x,y); else if(summitOn())propSeat(ctx,t,x,y); else propBoss(ctx,t,x,y);
  }
  else{ const f={orecart:propOreCart,barbara:propBarbara,canary:propCanary,winch:propWinch,powder:propPowder,silvervein:propSilverVein,
-   brazier:propBrazier,beacon:propBeacon,pilgrim:propPilgrim,stonecairn:propCairn,herbs:propHerbs,ironbox:propIronBox,
-   echostone:propEchoStone,icefall:propIcefall,shelterfire:propShelterFire}[kind]; if(f)f(ctx,t,x,y,spent); }
+   brazier:propBrazier,beacon:propBeacon,sledge:propSledge,stonecairn:propCairn,herbs:propHerbs,ironbox:propIronBox,
+   echostone:propEchoStone,shrine:propShrine,shelterfire:propShelterFire}[kind]; if(f)f(ctx,t,x,y,spent); }
 }
 /* Strongbox / treasure chest: baked once (campBake, 2x) and drawn at the ground point (x,y). */
 function propChest(ctx,x,y,t=0,spent=false){

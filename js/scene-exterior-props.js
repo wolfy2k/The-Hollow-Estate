@@ -126,7 +126,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(alpha<=.01)return;
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[];
  if(!adj.length)return;
- const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // the storm bell stands right
+ const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // Krakonoš's seat stands right
  const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;

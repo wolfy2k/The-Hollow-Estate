@@ -29,7 +29,7 @@ function sumMistTile(band){ const h=PORTRAIT?140:220;
  return sumTile('mist'+band,1500,h,(q,w,H)=>{ const col=band===2?'rgba(150,160,176,.55)':'rgba(40,52,72,.6)';
   q.fillStyle=col; q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=30)q.lineTo(x,H-10-6*Math.sin(x*.011)); q.lineTo(w,H); q.fill();
   for(let i=0;i<14;i++){ const x=(i+.5)*w/14+(extHash(i*2.7)-.5)*60,hh=H*(.35+.5*extHash(i*5.1));
-   q.save(); q.globalAlpha=.55; if(band===2&&extHash(i*3.9)<.3)sumTor(q,x,H-6,hh*.6,i); else if(band===2)sumSnowGhost(q,x,H-6,hh,i*5);
+   q.save(); q.globalAlpha=.55; if(band===2)sumSnowGhost(q,x,H-6,hh,i*5);
    else sumRimeSpruce(q,x,H-6,hh,.6,i*5); q.restore(); }
   q.globalCompositeOperation='source-atop'; q.fillStyle=band===2?'rgba(140,150,166,.55)':'rgba(70,84,110,.35)'; q.fillRect(0,0,w,H); }); }
 /** One soft hummock of snow: shadowed under, lit on its moonward (left) top. */
@@ -58,8 +58,8 @@ function sumGroundTile(band,top){ const h=VH+40-top;
    q.strokeStyle=`rgba(222,234,250,${(.08+.12*extHash(i)).toFixed(2)})`; q.beginPath(); q.moveTo(x,y); // wind ripples (sastrugi)
    q.quadraticCurveTo(x+l*.5,y-3,x+l,y+1); q.stroke(); q.strokeStyle='rgba(10,16,28,.2)'; q.beginPath(); q.moveTo(x+2,y+2);
    q.quadraticCurveTo(x+l*.5,y-1,x+l,y+3); q.stroke(); }
-  for(let i=0;i<3+band*4;i++){ const x=extHash(i*9.3+band)*w,y=40+extHash(i*4.9)*(H-60),r=8+18*(y/H)*(.6+.6*extHash(i));
-   sumBoulder(q,x,y,r,i*5+band); } // quartzite stones, more of them near the top
+  for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=40+extHash(i*4.9)*(H-60),r=5+9*(y/H)*(.6+.6*extHash(i));
+   sumBoulder(q,x,y,r,i*5+band); } // a few small stones, only higher up
   for(let i=0;i<(band===2?6:22);i++){ const x=extHash(i*6.7+1)*w,y=30+extHash(i*8.3)*(H-50);
    sumTuft(q,x,y,6+14*(y/H),i*11); }
   sumTrail(q,w);

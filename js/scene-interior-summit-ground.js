@@ -46,16 +46,10 @@ function sumBoulder(q,x,y,r,sd){ const pts=[];
  q.save(); q.translate(x,y+r*.05); q.scale(1,.2); const g=q.createRadialGradient(0,0,r*.6,0,0,r*1.6); // snow banked round its foot
  g.addColorStop(0,'rgba(140,156,184,.85)'); g.addColorStop(1,'rgba(140,156,184,0)'); q.fillStyle=g;
  q.beginPath(); q.arc(0,0,r*1.6,Math.PI,6.283); q.fill(); q.restore(); }
-/** A quartzite outcrop (the summit's rocks): a low, wide heap of frost-split blocks, rime on their tops. */
-function sumTor(q,x,y,s,sd){ for(let i=0;i<7;i++){ const t=i<4,r=s*(t?.32:.22)*(.75+.5*extHash(sd+i));
-  const dx=(t?(i-1.5)*.55:(i-5)*.5)*s+(extHash(sd*3+i)-.5)*s*.15; sumBoulder(q,x+dx,y-(t?0:s*.26),r,sd+i*7); } }
-/** The ground right behind the trail: rimed spruces (a wood low down, a few stunted ones higher, none at the top) and scree. */
 function sumShoulderTile(band){ const h=PORTRAIT?150:230;
  return sumTile('shoulder'+band,1300,h,(q,w,H)=>{ const n=[11,7,5][band],rime=[.35,.7,1][band];
   q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=20)q.lineTo(x,H-14-8*Math.sin(x/w*6.283*2)-6*extHash(Math.round(x/20)%65));
   q.lineTo(w,H); q.closePath(); q.fillStyle='#7b8aa2'; q.fill();
-  if(band===2)for(const [f,s] of [[.2,70],[.66,95]])sumTor(q,f*w,H-10,s,f*40);
-  for(let i=0;i<8+band*6;i++){ const x=extHash(i*2.9+band)*w,r=6+extHash(i*4.1)*(10+band*5); sumBoulder(q,x,H-12+extHash(i)*6,r,i*3); }
   const xs=[]; for(let i=0;i<n;i++){ const c=(i+.5)*w/n+(extHash(i*2.9)-.5)*w/n*.9; xs.push(c); // in clumps, not a row
    if(extHash(i*6.1)<.4)xs.push(c+(extHash(i*7.7)<.5?-1:1)*(24+extHash(i*8.3)*30)); }
   xs.sort((a,b)=>a-b); xs.forEach((x,j)=>{ const i=j,hh=H*(.35+.6*extHash(i*4.4))*(1-band*.18);
