@@ -115,7 +115,7 @@ function extStepTorch(to){
  const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
  EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. On the road, oil only burns at a camp, and resting by its fire relights the lantern — reach the next one.');
- if(EXP.torch<=0)partyHeroes().forEach(h=>addStress(h,TUNE.torch.walkDarkStress,'the dark'));
+ const st=TUNE.torch.roadWalkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
 /* Pre-expand destination crossroads once committed to arriving so its signpost scrolls in cleanly. */

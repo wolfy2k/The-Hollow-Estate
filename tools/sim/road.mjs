@@ -18,7 +18,7 @@
               when a hero is under 30% HP or the next Weak board would read Brutal: the run ends and keeps its gold. */
 import { playFight } from './fight.mjs';
 
-export const ROAD_DEFAULTS = { flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
+export const ROAD_DEFAULTS = { oilAt: 0, flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Fit index (0 Comfortable .. 3 Brutal) of a Foes board `threat` ahead by `dd` steps, for the party as it is now (the signpost). */
 const fitAt = (ctx, threat, dd) => { const f = ctx.roadBoardFit({ threat, depth: (ctx.EXP.depth || 0) + dd }); return f ? FITS.indexOf(f.label) : 3; };
@@ -68,6 +68,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   const startN = ids.length, fled = new Set();
   let guard = 0;
   while (!E.over && ++guard < 2000) {
+    if (!E.combat && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
     if (E.combat) {
       const C0 = E.combat, board = C0.roadAmbush ? null : C0.roomId; rec.fights++;
       // --flee=avoid: flee every roadside ambush, and a Foes board the first time (a second meeting is fought)

@@ -30,6 +30,7 @@ the definition of every column under it: quote both with any number.
   first; else the first usable skill; else step one rank if that makes a skill usable; else pass.
 - **flee** (`runs` and `campaign` only; `--flee=0` turns it off, `--flee=avoid` also flees every roadside ambush at once and each Foes board the first time it is met; never in `fights`): before acting, try the game's `fleeCombat` when the
   fight is not a boss's and a hero has died in it, a hero is at Death's Door, or the party is under 35% of its total HP.
+- **oilAt** (`runs` only, `--oilAt=50`): with `TUNE.torch.oilOnRoad` on, pour a flask on the road whenever the light is under this.
 - The bot never uses combat provisions (bandage, antivenom, oil in a fight), never changes kits, and does not read intents. A human plays
   better: read the tables as a floor, and compare rows with each other rather than with how a fight feels.
 

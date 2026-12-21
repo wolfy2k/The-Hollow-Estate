@@ -3,7 +3,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock())return; EXP.prov.oil--;
+function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return; EXP.prov.oil--;
  EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100); SFX.sparkle();
  const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
  motes(la.x,la.y,26,'255,190,90');

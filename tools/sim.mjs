@@ -39,7 +39,7 @@ if (cmd === 'fights') {
 } else if (cmd === 'runs') {
   const { runRuns } = await import('./sim/runs.mjs');
   const pol = {}; for (const k of ['boards', 'curios', 'press']) if (typeof f[k] === 'string') pol[k] = f[k];
-  for (const k of ['hp', 'stress', 'maxCamps']) if (f[k] !== undefined) pol[k] = +f[k];
+  for (const k of ['hp', 'stress', 'maxCamps', 'oilAt']) if (f[k] !== undefined) pol[k] = +f[k];
   if (f.flee !== undefined) pol.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';
   if (f.flare !== undefined) pol.flare = f.flare !== '0' && f.flare !== 'false';
   const pack = Object.fromEntries(list(f.pack, ['food:4', 'oil:6', 'bandage:2', 'antivenom:2', 'key:1', 'shovel:2']).map(x => x.split(':'))

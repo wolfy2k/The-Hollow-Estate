@@ -231,9 +231,9 @@ function extAtCamp(){
  const r=EXP.map.rooms[EXP.room]; return !!(r&&r.type==='milestone');
 }
 /** Oil and food are camp-only on the road. Returns true (and says why) when the action must be refused. */
-function campOnlyBlock(){
- if(!isExterior()||extAtCamp())return false;
- hint('Oil and food can only be used at a camp.'); return true;
+function campOnlyBlock(kind){
+ if(!isExterior()||extAtCamp()||(kind==='oil'&&TUNE.torch.oilOnRoad))return false;
+ hint(TUNE.torch.oilOnRoad?'Food can only be eaten at a camp.':'Oil and food can only be used at a camp.'); return true;
 }
 /** One rest per camp visit: the usual rest heal, taken by the fire. */
 async function restAtCamp(){

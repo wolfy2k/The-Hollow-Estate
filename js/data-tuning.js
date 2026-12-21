@@ -10,7 +10,9 @@ const TUNE={
   enemyDmgDark:1.2, enemyDmgRadiant:.9,
   roundStressDark:4, roundStressDim:2, // per fight round: Pitch Black / Flickering (below dim)
   roundStressLow:1,                     // per fight round in Dim light (dim..bright): the light costs nerve before it is critical
-  walkStep:[6,9], walkDarkStress:4, oilGain:25
+  walkStep:[6,9], walkDarkStress:4, oilGain:25,
+  roadWalkStress:[4,0,0,0,0], // stress per road leg by light band (Pitch Black .. Radiant); indoors walkDarkStress in the dark
+  oilOnRoad:false             // oil can be poured anywhere on the road (else only at a camp)
  },
  combat:{
   skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
