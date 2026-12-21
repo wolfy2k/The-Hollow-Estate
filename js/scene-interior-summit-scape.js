@@ -18,6 +18,9 @@ function hexA(h,a){ return `rgba(${sumRgb(h).join()},${a})`; }
 function sumTile(key,w,h,draw){ const k=key+'|'+VW+'x'+VH; let c=SUM_TILE.get(k); if(c)return c;
  c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.max(1,Math.ceil(h)); const q=c.getContext('2d');
  if(q)draw(q,c.width,c.height); if(SUM_TILE.size>24)SUM_TILE.delete(SUM_TILE.keys().next().value); SUM_TILE.set(k,c); return c; }
+/** Fade a baked tile out towards its foot, from f (0..1 of its height) down: no hard edge where it ends. */
+function sumFadeFoot(q,w,H,f){ q.globalCompositeOperation='destination-in';
+ intFade(q,0,0,w,H,0,H*f,0,H,[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]); q.globalCompositeOperation='source-over'; }
 /** Lay a tile across the screen, scrolled by par of camX, its top at y. */
 function sumScroll(ctx,c,camX,par,y){ const w=c.width,o=extWrap(camX*par,w); for(let x=-o;x<VW;x+=w)ctx.drawImage(c,x,y); }
 /** A jagged skyline that wraps over a tile w wide: the highest of its peaks [cx,height,halfWidth] at x, with notches. */
@@ -44,19 +47,42 @@ function sumFlanks(q,peaks,h,lit,snow,seed){
 /* ---- the sky ---- */
 function sumSky(ctx,t,camX,band,horY){ const P=SUM_SKY[band],g=ctx.createLinearGradient(0,L.stageTop-60,0,horY+60);
  P.forEach((c,i)=>g.addColorStop(i/3,c)); ctx.fillStyle=g; ctx.fillRect(-VW,-240,VW*3,VH+480);
- if(band<2){ ctx.fillStyle='#eef3ff'; const n=band?60:130;
-  for(let i=0;i<n;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-30+extHash(i*3.3)*(horY-10);
-   ctx.globalAlpha=.3+.6*Math.abs(Math.sin(t*.6+i*1.3)); const r=extHash(i*5.1)<.9?.9:1.8; ctx.fillRect(x,y,r,r); }
+ if(band<2){ const st=sumStarTile(band,horY); sumScroll(ctx,st,camX,.015,-30); ctx.fillStyle='#f4f7ff';
+  for(let i=0;i<26;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-20+extHash(i*3.3)*(horY-60)*.8;
+   const a=.35+.6*Math.abs(Math.sin(t*.5+i*1.3)),r=1+extHash(i*5.1); ctx.globalAlpha=a*(band?.5:1); // the bright ones twinkle
+   ctx.fillRect(x-r/2,y-r/2,r,r); if(r>1.6){ ctx.globalAlpha=a*.35; ctx.fillRect(x-4,y-.4,8,.8); ctx.fillRect(x-.4,y-4,.8,8); } }
   ctx.globalAlpha=1; }
- const mx=VW*.8,my=L.stageTop+(horY-L.stageTop)*.3,mr=PORTRAIT?16:24,R=mr*(band===2?9:6);
- const hg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,R); hg.addColorStop(0,`rgba(205,222,255,${band===2?.2:.3})`);
- hg.addColorStop(1,'rgba(205,222,255,0)'); ctx.fillStyle=hg; ctx.fillRect(mx-R,my-R,R*2,R*2);
- if(band<2){ ctx.fillStyle=band?'rgba(238,243,251,.75)':'#eef3fb'; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.283); ctx.fill(); }
+ sumMoon(ctx,band,horY);
  const tg=ctx.createRadialGradient(VW*.22,horY+20,4,VW*.22,horY+20,VW*.45); // the glow of Liberec on the haze
- tg.addColorStop(0,`rgba(255,170,100,${band===2?.06:.16})`); tg.addColorStop(1,'rgba(255,150,90,0)');
+ tg.addColorStop(0,`rgba(255,170,100,${band===2?.06:.18})`); tg.addColorStop(1,'rgba(255,150,90,0)');
  ctx.save(); ctx.translate(0,horY+20); ctx.scale(1,.32); ctx.translate(0,-(horY+20)); ctx.fillStyle=tg;
  ctx.fillRect(-VW*.25,horY+20-VW*.45,VW*.95,VW*.9); ctx.restore();
- if(band===1)sumLowCloud(ctx,t,camX,horY); }
+ if(band===1)sumLowCloud(ctx,t,camX,horY); if(band===2)sumStormSky(ctx,t,camX,horY); }
+/** The faint stars and the Milky Way, baked: a soft band across the sky, thick with dust of tiny stars. */
+function sumStarTile(band,horY){ const w=Math.ceil(VW*1.4),h=Math.max(60,horY+30);
+ return sumTile('stars'+band,w,h,(q,W,H)=>{ q.save(); q.translate(W*.55,H*.42); q.rotate(-.38); q.scale(1,.16);
+  const mw=q.createRadialGradient(0,0,10,0,0,W*.5); mw.addColorStop(0,'rgba(190,200,235,.13)'); mw.addColorStop(.5,'rgba(170,184,226,.06)');
+  mw.addColorStop(1,'rgba(160,176,220,0)'); q.fillStyle=mw; q.beginPath(); q.arc(0,0,W*.5,0,6.283); q.fill(); q.restore();
+  for(let i=0;i<(band?160:520);i++){ const inBand=i%3===0,u=extHash(i*2.31),v=extHash(i*4.77);
+   let x=u*W,y=v*H*.92; if(inBand){ const d=(v-.5)*H*.16; x=u*W; y=H*.42-(x-W*.55)*Math.tan(.38)+d; }
+   q.fillStyle=`rgba(236,242,255,${(.18+.5*extHash(i*7.1)).toFixed(2)})`; const r=extHash(i*9.3)<.85?.8:1.3; q.fillRect(x,y,r,r); } }); }
+/** The moon: a disc darkened at its limb, its grey seas, a halo in the frost haze; veiled by cloud higher up, lost in the storm. */
+function sumMoon(ctx,band,horY){ const mx=VW*.8,my=L.stageTop+(horY-L.stageTop)*.3,mr=PORTRAIT?16:24,R=mr*(band===2?9:7);
+ const hg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,R); hg.addColorStop(0,`rgba(205,222,255,${band===2?.16:.3})`);
+ hg.addColorStop(.35,`rgba(190,210,250,${band===2?.08:.1})`); hg.addColorStop(1,'rgba(205,222,255,0)');
+ ctx.fillStyle=hg; ctx.fillRect(mx-R,my-R,R*2,R*2); if(band===2)return;
+ ctx.strokeStyle=`rgba(200,216,255,${band?.025:.04})`; ctx.lineWidth=mr*1.2; ctx.beginPath(); ctx.arc(mx,my,mr*4.2,0,6.283); ctx.stroke();
+ ctx.save(); ctx.globalAlpha=band?.7:1; const d=ctx.createRadialGradient(mx-mr*.3,my-mr*.3,mr*.1,mx,my,mr);
+ d.addColorStop(0,'#fbfcff'); d.addColorStop(.8,'#e2e8f4'); d.addColorStop(1,'#bcc6d8'); ctx.fillStyle=d;
+ ctx.beginPath(); ctx.arc(mx,my,mr,0,6.283); ctx.fill(); ctx.fillStyle='rgba(130,142,170,.13)';
+ for(const [a,b,c,e] of [[-.3,-.25,.32,.22],[.2,.1,.24,.3],[-.1,.35,.2,.14],[.35,-.3,.14,.12]]){ ctx.beginPath();
+  ctx.ellipse(mx+a*mr,my+b*mr,c*mr,e*mr,.4,0,6.283); ctx.fill(); } ctx.restore(); }
+/** The storm over the top (band 2): heavy banks of cloud rolling in from the west, a paler gap where the moon is. */
+function sumStormSky(ctx,t,camX,horY){ const c=sumTile('storm',1600,Math.max(80,horY-L.stageTop+60),(q,w,H)=>{
+  q.filter='blur(14px)'; for(let i=0;i<46;i++){ const x=extHash(i*3.7)*w,y=extHash(i*1.9)*H*.85,r=60+extHash(i*5.3)*120,dark=i%3!==0;
+   for(const o of [-w,0,w]){ q.fillStyle=dark?'rgba(22,26,34,.38)':'rgba(120,130,146,.22)'; q.beginPath();
+    q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; });
+ const o=t*14+camX*.04; sumScroll(ctx,c,o,1,L.stageTop-40); }
 /** Low cloud dragging over the ridge (band 1): long soft streaks, moving with the wind. */
 function sumLowCloud(ctx,t,camX,horY){ ctx.save();
  for(let i=0;i<6;i++){ const y=L.stageTop+30+i*(horY-L.stageTop)*.17,x=extWrap(i*410-t*(9+i*3)-camX*.04,VW+900)-450,w=420+extHash(i)*300;
@@ -80,19 +106,36 @@ function sumFarTile(band,horY){ const h=Math.max(70,(horY-L.stageTop)*.42);
   sumTreeline(q,pa.filter((_,k)=>k%2===0),3.5,intMix(sumRgb(P[2]),.8),null,5);
   const b=sumPeaks(4,w,H,.12,.42,300,560,31),pb=sumRidge(q,w,H,b,2,7,intMix(sumRgb(P[2]),.55));
   sumTreeline(q,pb.filter((_,k)=>k%2===0),5,intMix(sumRgb(P[2]),.55),null,9);
-  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],band===2?.6:.3)]]); }); }
-/** The valley floor far below between the ranges and the mountain: dark, with the lights of Liberec and the villages,
- *  and thin mist lying along it. */
-function sumValley(ctx,t,camX,band,horY){ const top=horY-4,bot=FLOOR-40,g=ctx.createLinearGradient(0,top,0,bot);
- g.addColorStop(0,band===2?'#3e4652':'#28324a'); g.addColorStop(1,band===2?'#20262f':'#111726'); ctx.fillStyle=g;
- ctx.fillRect(-VW,top,VW*3,bot-top+80); if(band===2)return; ctx.save(); ctx.globalCompositeOperation='screen';
- for(let i=0;i<110;i++){ const cl=Math.floor(i/14),cx=extWrap(cl*330+extHash(cl*7.1)*160-camX*.08,VW*1.8)-VW*.3; // 7 villages
-  const big=cl===1,x=cx+(extHash(i*3.1)-.5)*(big?240:70),y=top+10+extHash(cl*2.3)*(FLOOR-top)*.3+(extHash(i*5.3)-.5)*(big?18:8);
-  const a=.5+.4*Math.sin(t*.9+i*2.1); ctx.fillStyle=`rgba(255,${190+(i%3)*18},120,${a.toFixed(2)})`; ctx.fillRect(x,y,1.6,1.6);
-  if(i%4===0){ const r=big?40:16,gg=ctx.createRadialGradient(x,y,1,x,y,r); gg.addColorStop(0,'rgba(255,170,100,.12)');
-   gg.addColorStop(1,'rgba(255,170,100,0)'); ctx.fillStyle=gg; ctx.fillRect(x-r,y-r,r*2,r*2); } }
- ctx.restore(); const m=ctx.createLinearGradient(0,top,0,top+60); m.addColorStop(0,'rgba(150,166,196,0)');
- m.addColorStop(.6,'rgba(150,166,196,.16)'); m.addColorStop(1,'rgba(150,166,196,0)'); ctx.fillStyle=m; ctx.fillRect(-VW,top,VW*3,60); }
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],band===2?.6:.3)]]); sumFadeFoot(q,w,H,.7); }); }
+/** The Giant Mountains (Krkonoše) far off on the horizon, as seen from Ještěd: a long white wall under the moon, the cone
+ *  of Sněžka standing out of it. Lost in the storm at the top. */
+function sumGiantsTile(band,horY){ const h=Math.max(40,(horY-L.stageTop)*.3);
+ return sumTile('giants'+band,2400,h,(q,w,H)=>{ const pk=[[w*.62,H*.92,260],[w*.48,H*.62,420],[w*.78,H*.66,380],[w*.2,H*.5,520],
+   [w*.92,H*.45,300]],P=SUM_SKY[band],pts=sumRidge(q,w,H,pk,1.5,13,intMix(sumRgb(P[3]),.72));
+  q.save(); intPoly(q,[[0,H+2],...pts,[w,H+2]]); q.clip(); sumFlanks(q,pk,H,'rgba(226,236,252,.22)','rgba(250,252,255,.3)',13);
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],.5)]]); q.restore(); sumFadeFoot(q,w,H,.45); }); }
+/** The valley floor far below between the ranges and the mountain: dark, with mist lying in it, Liberec spread out in a
+ *  web of lights with its glow, villages strung along the roads. */
+function sumValley(ctx,t,camX,band,horY){ const top=horY-4,bot=FLOOR-40,P=SUM_SKY[band],g=ctx.createLinearGradient(0,top,0,bot);
+ g.addColorStop(0,intMix(sumRgb(P[3]),band===2?.62:.42)); g.addColorStop(.35,band===2?'#2c333e':'#1a2236');
+ g.addColorStop(1,band===2?'#20262f':'#0e1322'); ctx.fillStyle=g; ctx.fillRect(-VW,top,VW*3,bot-top+80);
+ if(band<2){ const lt=sumLightsTile(horY); ctx.save(); ctx.globalCompositeOperation='screen';
+  ctx.globalAlpha=band?.6:1; sumScroll(ctx,lt,camX,.08,top); ctx.restore(); }
+ const m=ctx.createLinearGradient(0,top-30,0,top+70); m.addColorStop(0,hexA(P[3],0)); // mist along the seam with the far ranges
+ m.addColorStop(.35,hexA(P[3],band===2?.5:.32)); m.addColorStop(1,hexA(P[3],0)); ctx.fillStyle=m; ctx.fillRect(-VW,top-30,VW*3,100); }
+/** The lights of the valley, baked: Liberec sprawling, villages in knots, roads as strings of lamps between them. */
+function sumLightsTile(horY){ const H=Math.max(40,(FLOOR-horY)*.4),W=Math.ceil(VW*1.8);
+ return sumTile('lights',W,H,(q,w,h)=>{ const town=[[w*.12,h*.42,1],[w*.33,h*.3,0],[w*.47,h*.6,0],[w*.63,h*.36,0],[w*.8,h*.52,0],
+   [w*.93,h*.28,0]];
+  for(let k=0;k<town.length-1;k++){ const [a,b]=town[k],[c,d]=town[k+1]; // the roads
+   for(let u=0;u<1;u+=.035){ const x=a+(c-a)*u,y=b+(d-b)*u+Math.sin(u*9+k)*h*.06; if(extHash(k*31+u*97)<.35)continue;
+    q.fillStyle='rgba(255,206,140,.55)'; q.fillRect(x,y,1.2,1.2); } }
+  for(const [x,y,big] of town){ const n=big?150:22,rx=big?w*.07:w*.012,ry=big?h*.16:h*.06;
+   const gg=q.createRadialGradient(x,y,1,x,y,rx*1.6); gg.addColorStop(0,`rgba(255,168,96,${big?.22:.14})`);
+   gg.addColorStop(1,'rgba(255,160,90,0)'); q.fillStyle=gg; q.fillRect(x-rx*1.6,y-rx*1.6,rx*3.2,rx*3.2);
+   for(let i=0;i<n;i++){ const a=extHash(x+i*1.3)*6.283,r=Math.sqrt(extHash(y+i*2.7)),px=x+Math.cos(a)*rx*r,py=y+Math.sin(a)*ry*r;
+    q.fillStyle=`rgba(255,${180+Math.round(extHash(i*3.3)*60)},${110+Math.round(extHash(i*7.7)*60)},${(.45+.5*extHash(i*5.9)).toFixed(2)})`;
+    q.fillRect(px,py,extHash(i*8.1)<.15?2:1.3,extHash(i*8.1)<.15?2:1.3); } } }); }
 /** A small spruce seen from afar: a narrow ragged cone, dark, frosted on its windward (left) side. */
 function sumConifer(q,x,y,h,col,frost){ const w=h*.3,n=4; q.beginPath(); q.moveTo(x,y-h);
  for(let i=1;i<=n;i++){ const f=i/n; q.lineTo(x+w*f*.6,y-h+h*f*.92-h*.06); q.lineTo(x+w*f,y-h+h*f); }
@@ -105,7 +148,8 @@ function sumFoothillTile(band,horY){ const h=Math.max(50,(FLOOR-horY)*.42);
  return sumTile('foot'+band,1800,h,(q,w,H)=>{ const pk=sumPeaks(6,w,H,.3,.75,160,320,61),col=band===2?'#2c343f':'#18202e';
   const pts=sumRidge(q,w,H,pk,3,5,col); for(let k=0;k<pts.length;k+=1)if(extHash(k*1.3)>.3)
    sumConifer(q,pts[k][0],pts[k][1]+2,5+5*extHash(k*2.7),col,'rgba(190,206,230,.3)');
-  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(12,16,26,.5)']]); }); }
+  intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(12,16,26,.5)']]);
+  sumFadeFoot(q,w,H,.55); }); }
 /** The mountain's own shoulder going down to the valley: a long gentle slope dense with spruce, rimed on the windward side,
  *  its skyline lumpy with crowns. The higher the clearing, the lower and barer this slope looks. */
 function sumForestTile(band,horY){ const h=Math.max(120,FLOOR-horY);

@@ -94,7 +94,8 @@ function sumCairn(q,x,y,r,sd){ let yy=y;
 /* ---- the whole picture ---- */
 /** The landscape behind a clearing (replaces the room's walls and floor). */
 function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),band=summitBand(),rm=reducedMotion();
- sumSky(ctx,rm?0:t,camX,band,horY); const far=sumFarTile(band,horY);
+ sumSky(ctx,rm?0:t,camX,band,horY); const far=sumFarTile(band,horY),gi=sumGiantsTile(band,horY);
+ if(band<2)sumScroll(ctx,gi,camX,.02,horY-far.height*.3-gi.height+8);
  sumValley(ctx,rm?0:t,camX,band,horY); sumScroll(ctx,far,camX,.05,horY-far.height+6);
  const fh=sumFoothillTile(band,horY); sumScroll(ctx,fh,camX,.14,horY+(FLOOR-horY)*.3-fh.height*.4);
  const fo=sumForestTile(band,horY),sh=sumShoulderTile(band),gTop=FLOOR-14;
