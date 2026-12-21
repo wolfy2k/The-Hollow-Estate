@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/hub-works.js
-   Rules of the worksites beside the road (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
+   Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
    who may work there, and what a week that advances delivers. No drawing here (see village-works.js).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -12,18 +12,17 @@ const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:str
   about:'A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.'}});
 /** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
 const WORKSTOPS=/** @type {Record<string,string>} */({careful:'Careful',steady:'Steady',hard:'Hard'});
-const WORK_PLOTS=2;
 /** G.works, created empty if missing (fixtures, hand-edited saves). */
 function worksData(){ if(!G.works)G.works={cleared:[],sites:{}}; return G.works; }
 /** Worksite ids in plot order (standing ones only). */
 function worksStanding(){ const s=worksData().sites; return Object.keys(s).sort((a,b)=>s[a].plot-s[b].plot); }
 function workName(id){ return WORKSITES[id]?WORKSITES[id].n:'worksite'; }
 function workTag(h){ return `<span class="tag">⚒ ${esc(workName(h.work||''))}</span>`; }
-/** The plots show on the map once the road has been walked this far. */
-function worksPlotsOpen(){ return pathBest()>=TUNE.works.plotsCamp; }
 /** Which worksite stands on a plot ('' = none). */
 function worksOnPlot(plot){ const s=worksData().sites; return Object.keys(s).find(id=>s[id].plot===plot)||''; }
-function worksFreePlots(){ return [0,1].filter(p=>!worksOnPlot(p)); }
+/** Every plot, 0..TUNE.works.plots-1. */
+function worksAllPlots(){ return Array.from({length:TUNE.works.plots},(_,i)=>i); }
+function worksFreePlots(){ return worksAllPlots().filter(p=>!worksOnPlot(p)); }
 /** The hero working at a site, if any. */
 function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
 /** The plan a site is set to (its TUNE.works numbers). */
@@ -35,18 +34,19 @@ function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,3);
  return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,food:plan.food?T.rations[lv]:0}; }
 /** Why a worksite cannot be built now ('' = it can). */
 function worksBuildWhy(id){ const T=TUNE.works.sites[id];
- return !T?'Unknown site':worksData().sites[id]?'Built':pathBest()<T.camp?`Reach camp ${T.camp}`
-  :!worksFreePlots().length?'No free plot':G.gold<T.cost?`Need ${T.cost-G.gold}g more`:''; }
+ return !T?'Unknown site':worksData().sites[id]?'Built':!worksFreePlots().length?'No free plot'
+  :G.gold<T.cost?`Need ${T.cost-G.gold}g more`:''; }
 /** Build a worksite on a free plot: pay (the clearing is in the price), clear the plot. False if refused. */
 function worksBuild(id,plot){ plot=+plot; const T=TUNE.works.sites[id],W=worksData();
  if(!T||worksBuildWhy(id)||!worksFreePlots().includes(plot))return false;
  G.gold-=T.cost; if(!W.cleared.includes(plot))W.cleared.push(plot);
  W.sites[id]={plot,plan:Object.keys(T.plans)[0],weeks:0,stop:'careful',left:null,total:{gold:0,food:0},worked:0};
  return true; }
-/** Can the site move to `plot` (the other plot, cleared and empty)? Free of charge, keeps worker, plan and ledger. */
-function worksCanMove(id,plot){ const W=worksData(),s=W.sites[id];
- return !!s&&s.plot!==+plot&&W.cleared.includes(+plot)&&!worksOnPlot(+plot); }
-function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; worksData().sites[id].plot=+plot; return true; }
+/** Can the site move to `plot` (any other empty plot)? Free of charge (the new plot is cleared too), keeps worker, plan and ledger. */
+function worksCanMove(id,plot){ const s=worksData().sites[id];
+ return !!s&&s.plot!==+plot&&worksAllPlots().includes(+plot)&&!worksOnPlot(+plot); }
+function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; const W=worksData(); W.sites[id].plot=+plot;
+ if(!W.cleared.includes(+plot))W.cleared.push(+plot); return true; }
 /** Pull a worksite down: the worker comes home, the site and its ledger go, no refund; the plot stays cleared. */
 function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
  G.roster.forEach(h=>{ if(h.work===id)h.work=null; }); delete W.sites[id]; return true; }

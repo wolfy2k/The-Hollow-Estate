@@ -59,8 +59,7 @@ function worksTable() {
   const bestSum = best('lodge') + best('mine'), EXP = { 3: 1050, 5: 1350, 10: 1350 }; // DESIGN-ECONOMY.md, low end of the road estimates
   console.log(`\nBest case a week (Level 4 on the best gold plan): lodge ${best('lodge')}g, mine ${best('mine')}g, together ${bestSum}g`);
   for (const [camp, gold] of Object.entries(EXP)) {
-    const have = Object.entries(T.sites).filter(([, s]) => s.camp <= +camp).map(([id]) => best(id)).reduce((a, b) => a + b, 0);
-    console.log(`  best camp ${camp}: sites open ${have}g/week vs half an expedition ${gold / 2}g -> ${have <= gold / 2 ? 'OK' : 'TOO RICH'}`); }
+    console.log(`  best camp ${camp}: both sites ${bestSum}g/week vs half an expedition ${gold / 2}g -> ${bestSum <= gold / 2 ? 'OK' : 'TOO RICH'}`); }
   console.log('\nTavern visit a worker may need (heals ' + R.heal + '), by best camp: price = max(min, base + perLevel x level) x min(cap, 1 + perCamp x best)');
   for (const best of [0, 5, 10, 20]) console.log(`  best ${String(best).padEnd(3)}` + [0, 1, 2, 3].map(lv => 'L' + (lv + 1) + ' '
     + Math.round(Math.max(R.min, R.base + R.perLevel * lv) * Math.min(RS.cap, 1 + RS.perCamp * best)) + 'g').join('  ')); }

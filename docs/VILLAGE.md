@@ -80,16 +80,16 @@ watercolor snow tile (`assets/v-snow.webp`) changes.
 ## Worksites
 Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, numbers and owner decisions: `docs/PLAN-WORKSITES.md`; rules code
 `js/hub-works.js`, map and pages `js/village-works.js`, tuning `TUNE.works`). The Road, not the village's growth, unlocks them.
-- **Plots.** Two plots, in road coordinates `VSTYLE.plots` (plot 0 south/right of the road between camps 1 and 2, plot 1 north/left between camps 2 and 3;
-  `vPlotSpots(geo)`). They show on the map once `pathBest() >= TUNE.works.plotsCamp` (3): an uncleared plot is a stake with a red ribbon and stumps
+- **Plots.** A 2x2 grid of four plots beyond the Road Gate (`TUNE.works.plots`), in road coordinates `VSTYLE.plots` (two columns along the road, one plot on
+  each side of it; `vPlotSpots(geo)`). Gold is the only requirement: no camp unlocks them. They show on the map from the start: an uncleared plot is a stake with a red ribbon and stumps
   (`.vstake`, tap = Build mode with the tray). The house grid `VGRID` does not change.
 - **Forest exception.** The static world never changes, with one exception: `vClear` opens a blob at every plot, small (`VSTYLE.plotGladeR`, always there)
   and wide (`VSTYLE.locClearR`) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
   Nothing else in the forest moves. `villageTerrain`'s cache key includes `G.works.cleared`. A cleared plot also gets a palisade
   (`vPalisadePosts`, drawn as Y-sorted `post` items with `vPost`).
-- **Build mode.** The tray lists the worksites after the houses (once the plots show). Picking one (`UI.vPlace = 'lodge'`) lights the free plots
-  (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): the other plot lights
-  if it is cleared and empty ("Move here", free; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged.
+- **Build mode.** The tray lists the worksites after the houses. Picking one (`UI.vPlace = 'lodge'`) lights the free plots
+  (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): every other empty plot lights
+  ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged.
 - **On the map** a site is a button `.vws` with art and a plate showing only its name. Its worker stands beside it (tap = hero page; hidden in Build
   mode). Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
 

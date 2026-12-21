@@ -20,16 +20,16 @@
   function week() { G.week++; worksWeek(); }
 
   async function smokeWorksRules(step) {
-    await step('works: building is refused before the camp, with no free plot and when poor; then it pays once and clears the plot', async () => {
+    await step('works: building needs only gold and a free plot (no camp); it pays once and clears the plot', async () => {
       await setup(2, 2000);
-      if (worksBuildWhy('lodge') !== 'Reach camp 3' || worksBuild('lodge', 0)) return 'built before camp 3: ' + worksBuildWhy('lodge');
-      G.path.best = 3; G.gold = 100; if (worksBuildWhy('lodge') !== 'Need 300g more') return 'poor: ' + worksBuildWhy('lodge');
-      G.gold = 2000; if (worksBuildWhy('mine') !== 'Reach camp 5') return 'mine at camp 3: ' + worksBuildWhy('mine');
+      if (worksBuildWhy('lodge') || worksBuildWhy('mine')) return 'the road still gates them: ' + worksBuildWhy('lodge') + '/' + worksBuildWhy('mine');
+      G.gold = 100; if (worksBuildWhy('lodge') !== 'Need 300g more') return 'poor: ' + worksBuildWhy('lodge');
+      G.gold = 2000; if (worksBuild('lodge', 4)) return 'built on a plot that does not exist';
       if (!worksBuild('lodge', 0) || Number(G.gold) !== 1600) return 'lodge price: ' + G.gold;
       if (worksBuild('lodge', 1)) return 'built the same site twice';
       if (!worksData().cleared.includes(0) || worksBuildWhy('lodge') !== 'Built') return 'plot not cleared';
-      G.path.best = 5; worksData().sites.fake = /** @type {any} */ ({ plot: 1 });
-      const full = worksBuildWhy('mine'); delete worksData().sites.fake; if (full !== 'No free plot') return 'free plot? ' + full;
+      const W = worksData(); for (const q of [1, 2, 3]) W.sites['fake' + q] = /** @type {any} */ ({ plot: q });
+      const full = worksBuildWhy('mine'); for (const q of [1, 2, 3]) delete W.sites['fake' + q]; if (full !== 'No free plot') return 'free plot? ' + full;
       if (worksBuild('mine', 0)) return 'built on an occupied plot';
       return (worksBuild('mine', 1) && Number(G.gold) === 1050) || 'mine price: ' + G.gold;
     });
@@ -103,11 +103,12 @@
       return (!G.roster[0].work && !worksData().sites.mine && worksData().cleared.includes(1) && worksBuild('mine', 1) && Number(G.gold) === 3000 - 1100)
         || 'demolish or rebuild price: ' + G.gold;
     });
-    await step('works: a worksite can move to the other cleared, empty plot and keeps its worker and ledger', async () => {
+    await step('works: a worksite can move to any other empty plot (clearing it) and keeps its worker and ledger', async () => {
       const [a] = await setup(5, 9999); put('lodge', a, 1, 'game'); week(); const s = worksData().sites.lodge;
-      if (worksCanMove('lodge', 1)) return 'moved to an uncleared plot';
-      worksData().cleared.push(1); if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.food !== 3) return 'move lost something';
-      return (worksOnPlot(0) === '' && worksOnPlot(1) === 'lodge') || 'plots wrong';
+      if (worksCanMove('lodge', 0) || worksCanMove('lodge', 4)) return 'moved onto itself or off the plots';
+      if (worksData().cleared.includes(3)) return 'plot 3 cleared too early';
+      if (!worksMove('lodge', 3) || s.plot !== 3 || a.work !== 'lodge' || s.total.food !== 3) return 'move lost something';
+      return (worksOnPlot(0) === '' && worksOnPlot(3) === 'lodge' && worksData().cleared.includes(3)) || 'plots wrong';
     });
     await step('works: an old save without works loads empty; broken ones are repaired', async () => {
       await DEV.toHub({ empty: 1 }); const g = JSON.parse(JSON.stringify(G)); delete g.works; g.roster[0].work = 'mine';
@@ -137,13 +138,13 @@
           if (others.some(o => boxHit(plots[i], o))) return `${tag}: plot ${i} overlaps the gate, fire, a camp or a location`;
           for (let j = i + 1; j < plots.length; j++) if (boxHit(plots[i], plots[j])) return `${tag}: plots ${i} and ${j} overlap`;
         }
-        G.works = { cleared: [0, 1], sites: {} };
+        G.works = { cleared: [0, 1, 2, 3], sites: {} };
         if (vPalisadePosts(geo).some(p => p.x < 0 || p.y < 0 || p.x > geo.WC || p.y > geo.HC)) return `${tag}: palisade outside the world`;
       }
       UI.vBox = null; return true;
     });
-    await step('works map: a stake on each plot from camp 3 only; clearing a plot removes only the forest inside it', async () => {
-      for (const [best, n] of [['0', 0], ['2', 0], ['3', 2], ['6', 2]]) {
+    await step('works map: a stake on each of the 4 plots from the start; clearing a plot removes only the forest inside it', async () => {
+      for (const [best, n] of [['0', 4], ['2', 4], ['3', 4], ['6', 4]]) {
         await DEV.toVillage({ best, freeze: '1' }); if ($$('.vstake').length !== n) return `best ${best}: ${$$('.vstake').length} stakes`;
       }
       await DEV.toVillage({ best: '5', freeze: '1' }); G.gold = 5000; const geo = villageGeo(), key = t => t.x.toFixed(3) + ',' + t.y.toFixed(3);
@@ -153,7 +154,7 @@
       if (added.length || gone.length < 6) return `forest: ${added.length} added, ${gone.length} removed`;
       if (gone.some(t => Math.hypot(t.x - p0.x, t.y - p0.y) > VSTYLE.locClearR + 1.6)) return 'a tree was removed outside plot 0';
       renderVillage(); const left = $$('.vstake'), cl = vPalisadePosts(geo);
-      return (left.length === 1 && left[0].dataset.plot === '1' && cl.length > 20 && Math.hypot(cl[0].x - p1.x, cl[0].y - p1.y) > 2) || 'stakes after clearing: ' + left.length;
+      return (left.length === 3 && !left.some(e => e.dataset.plot === '0') && cl.length > 20 && Math.hypot(cl[0].x - p1.x, cl[0].y - p1.y) > 2) || 'stakes after clearing: ' + left.length;
     });
   }
 
@@ -161,34 +162,37 @@
   const tap = sel => { const el = /** @type {HTMLElement | null} */ ($(sel)); if (!el || /** @type {any} */ (el).disabled) return false; el.click(); return true; };
 
   async function smokeWorksBuild(step) {
-    await step('works build: tray rows lock before their camp; picking lights the plots; Cancel pays nothing; a tap on a plot pays once', async () => {
-      await DEV.toVillage({ best: '3', tray: '1', freeze: '1' }); G.gold = 1000; renderVillage();
-      if (!$('.vplan[data-a1="lodge"]') || !$('.vplan[disabled] img[src*="v-camp"]')) return 'tray rows: lodge open, mine locked';
-      if (!/Reach camp 5/.test($$('.vplan[disabled]').map(e => e.textContent).join())) return 'mine does not say Reach camp 5';
-      if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 1000 || $$('.vplot').length !== 2) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
+    await step('works build: both tray rows are open from the start; picking lights the 4 plots; Cancel pays nothing; a tap on a plot pays once', async () => {
+      await DEV.toVillage({ best: '0', tray: '1', freeze: '1' }); G.gold = 1000; renderVillage();
+      const row = id => /** @type {HTMLButtonElement | null} */ ($('.vplan[data-a1="' + id + '"]'));
+      if (!row('lodge') || !row('mine')) return 'tray rows: both should be open at best 0';
+      G.gold = 500; renderVillage(); const poor = $$('.vplan[disabled]').map(e => e.textContent).join();
+      if (row('mine') || !/Need 50g/.test(poor)) return 'mine at 500g: ' + poor;
+      G.gold = 1000; renderVillage();
+      if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 1000 || $$('.vplot').length !== 4) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
       if (!/Pick a plot/.test($('#vpop').textContent)) return 'status line: ' + $('#vpop').textContent;
       tap('[data-act="villageCancelPlace"]'); if (UI.vPlace || Number(G.gold) !== 1000 || worksData().sites.lodge || $$('.vplot').length) return 'Cancel left something behind';
       villagePick('lodge'); if (!tap('.vplot[data-a1="1"]')) return 'no lit plot 1';
       const s = worksData().sites.lodge;
       if (!s || s.plot !== 1 || Number(G.gold) !== 600 || !worksData().cleared.includes(1) || UI.vPlace) return 'built: ' + JSON.stringify(s) + ' gold ' + G.gold;
-      return ($$('.vws').length === 1 && $$('.vstake').length === 1 && !$$('.vplot').length) || 'map after building';
+      return ($$('.vws').length === 1 && $$('.vstake').length === 3 && !$$('.vplot').length) || 'map after building';
     });
-    await step('works build: select a site, the other cleared empty plot lights, a tap moves it; Demolish has no charter', async () => {
+    await step('works build: select a site, every other empty plot lights, a tap moves it; Demolish has no charter', async () => {
       await DEV.toVillage({ works: '1', freeze: '1', build: '1' }); G.gold = 3000; const a = worksData().sites;
       if (Number(a.lodge.plot) !== 0 || Number(a.mine.plot) !== 1) return 'fixture plots';
-      tap('.vws[data-a1="mine"]'); if (UI.vSel !== 'mine' || $$('.vplot').length) return 'selected mine: no free plot to move to';
+      tap('.vws[data-a1="mine"]'); if (UI.vSel !== 'mine' || $$('.vplot').length !== 2) return 'selected mine: ' + $$('.vplot').length + ' plots to move to';
       worksDemolish('lodge'); render();
-      if (UI.vSel !== 'mine' || $$('.vplot').length !== 1) return 'lit plots after demolishing the lodge: ' + $$('.vplot').length;
-      if (!/Tap the other plot/.test($('#vpop').textContent)) return 'move status: ' + $('#vpop').textContent;
-      tap('.vplot'); if (Number(a.mine.plot) !== 0 || UI.vSel !== 'mine') return 'did not move: ' + a.mine.plot;
+      if (UI.vSel !== 'mine' || $$('.vplot').length !== 3) return 'lit plots after demolishing the lodge: ' + $$('.vplot').length;
+      if (!/Tap a free plot/.test($('#vpop').textContent)) return 'move status: ' + $('#vpop').textContent;
+      tap('.vplot[data-a1="3"]'); if (Number(a.mine.plot) !== 3 || UI.vSel !== 'mine') return 'did not move: ' + a.mine.plot;
       if (!tap('[data-act="villageDemolishAsk"]') || !/building it again costs 550g/.test($('#modal-root').textContent)) return 'confirm text';
       tap('[data-act="confirmYes"]'); if (a.mine || UI.vSel || $$('.vws').length) return 'not demolished';
       G.gold = 3000; renderVillage(); tap('[data-act="villagePlanList"]'); tap('.vplan[data-a1="mine"]'); tap('.vplot');
-      return (Number(G.gold) === 2450 && worksData().cleared.length === 2) || 'rebuild price ' + G.gold;
+      return (Number(G.gold) === 2450 && worksData().cleared.length === 3) || 'rebuild price ' + G.gold + ' cleared ' + worksData().cleared;
     });
     await step('works build: "place=lodge" lights the plots; a tap on the forest while placing keeps Build mode and the pick', async () => {
       await DEV.toVillage({ works: 'stakes', place: 'lodge', freeze: '1' });
-      if ($$('.vplot').length !== 2 || !UI.vBuild) return 'lit plots ' + $$('.vplot').length;
+      if ($$('.vplot').length !== 4 || !UI.vBuild) return 'lit plots ' + $$('.vplot').length;
       const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
       const ev = (t, x, y) => w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0, clientX: r.left + x * cs, clientY: r.top + y * cs }));
       ev('pointerdown', 1, 1); ev('pointerup', 1, 1);

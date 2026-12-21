@@ -13,7 +13,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (166) Central balance, threshold, chance and combat-timing constants.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
-- js/state.js (179) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
+- js/state.js (181) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (194) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (135) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
@@ -21,7 +21,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/hub.js (163) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (78) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (116) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
-- js/hub-works.js (94) Rules of the worksites beside the road (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
+- js/hub-works.js (94) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
 - js/village-state.js (137) Map village (the village screen): which house stands where on the build grid,
 - js/village-deco.js (321) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (302) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
@@ -35,7 +35,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village.js (194) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (323) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-build.js (114) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
-- js/village-works.js (149) Worksites on the map village (docs/PLAN-WORKSITES.md): the two plots beside the road (where they are, the stake that marks one,
+- js/village-works.js (149) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are, the stake that marks one,
 - js/embark.js (350) Expedition preparation screen: objective, party of four, provisions.
 - js/scene-layout.js (202) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
@@ -105,7 +105,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-fixtures.js (208) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (133) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-smoke.js (682) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
-- dev/dev-works.js (247) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
+- dev/dev-works.js (251) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (207) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:126 Game:155 UIState:189
 
 ## css/
@@ -113,4 +113,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/expedition.css (716) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:120 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):188 · Skill Cards, Minimap, Lantern & Spoils Panels:227 · Expedition Summary Overlay:298 · Short Landscape Variant:326 · Portrait Variant:385 · Fullscreen, Turn Status & Very Short Landscape:493 · Guide Card, Upward Narrator & Combat Supplies:568 · Portrait Combat & 2x2 Skill Grid:602 · Fight Belt (combatBelt):684
 - css/village.css (665) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:86 · Corner HUD:113 · Pages in modals:133 · Supplies page: storehouse list, curios beside the heirloom broker:277 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:308 · Life:364 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:651
 
-Total JS: 15870 lines in 92 files.
+Total JS: 15872 lines in 92 files.

@@ -1,5 +1,5 @@
 /* The Hollow Estate — Ještěd · js/village-works.js
-   Worksites on the map village (docs/PLAN-WORKSITES.md): the two plots beside the road (where they are, the stake that marks one,
+   Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are, the stake that marks one,
    the palisade round a cleared one) and, in later steps, the sites themselves, their page and their Notice Board tiles.
    Rules live in hub-works.js. Cosmetic only: the village RNG (villageRng), never the game RNG.
    Classic script (not a module): all js/ files share one global scope
@@ -25,19 +25,19 @@ const worksIsSite=id=>!!(id&&TUNE.works.sites[id]);
 /** Plots to light up now: every free plot while a worksite is being placed, the other cleared empty plot while one is selected. */
 function worksLit(){ if(!UI.vBuild)return [];
  if(worksIsSite(UI.vPlace))return worksFreePlots();
- return worksIsSite(UI.vSel)&&!UI.vPlace?[0,1].filter(p=>worksCanMove(UI.vSel,p)):[]; }
+ return worksIsSite(UI.vSel)&&!UI.vPlace?worksAllPlots().filter(p=>worksCanMove(UI.vSel,p)):[]; }
 /** Build dock status line while a worksite is being placed or is selected ('' = not about a worksite). */
-function worksStatus(){ if(worksIsSite(UI.vPlace))return `Pick a plot beside the road${kbd('Esc cancels')}`;
+function worksStatus(){ if(worksIsSite(UI.vPlace))return `Pick a plot outside the village${kbd('Esc cancels')}`;
  if(!worksIsSite(UI.vSel)||UI.vPlace)return '';
- return worksLit().length?`Tap the other plot to move the ${workName(UI.vSel)}`:`${workName(UI.vSel)} selected`; }
-/** The worksite rows of the Build tray, after the houses (only once the plots are on the map). */
-function worksTrayHTML(rows){ if(!worksPlotsOpen())return rows;
+ return worksLit().length?`Tap a free plot to move the ${workName(UI.vSel)}`:`${workName(UI.vSel)} selected`; }
+/** The worksite rows of the Build tray, after the houses. */
+function worksTrayHTML(rows){
  return rows+Object.keys(TUNE.works.sites).map(id=>{ const W=WORKSITES[id],why=worksBuildWhy(id),tag=why||TUNE.works.sites[id].cost+'g';
   return `<button class="vplan" ${why?'disabled':`data-act="villagePick" data-a1="${id}"`}>`
    +`<img src="assets/${W.img}.webp" alt=""><b>${W.n}</b><span class="small">${tag}</span>`
    +`<span class="small vplan-d">${W.d}</span></button>`; }).join(''); }
 /** The map pieces of the worksites: a stake on every plot not cleared, a lit plot while placing or moving, a built site. */
-function worksMapHTML(geo){ if(!worksPlotsOpen())return ''; const lit=worksLit();
+function worksMapHTML(geo){ const lit=worksLit();
  return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot);
   return id?worksSiteHTML(id,p,geo):lit.includes(p.plot)?worksLitHTML(p,geo):p.cleared?'':worksStakeHTML(p,geo); }).join('')
   +worksWorkersHTML(geo); }
@@ -64,7 +64,7 @@ function worksPlot(plot){ plot=+plot; const id=UI.vPlace;
  if(worksIsSite(id)){ const cost=TUNE.works.sites[id].cost;
   if(!worksBuild(id,plot)){ toast(worksBuildWhy(id)||'That plot is taken.'); return; }
   UI.vPlace=null; SFX.bell(); SFX.coin(); save(); popRes('gold'); render();
-  toast(`The ${workName(id)} stands beside the road. Open it to give it work. · −${cost}g`); return; }
+  toast(`The ${workName(id)} stands outside the village. Open it to give it work. · −${cost}g`); return; }
  if(worksIsSite(UI.vSel)&&worksMove(UI.vSel,plot)){ SFX.click(); save(); renderVillage(); toast(`The ${workName(UI.vSel)} is moved.`); } }
 /** A tap on a built worksite: select it in Build mode (so Demolish and the move work), else open its page. */
 function villageWorksite(id){ if(_vSwallow||!worksData().sites[id])return; SFX.click();
@@ -76,7 +76,7 @@ function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id);
 /** Taps in Build mode off any piece while a worksite is placed or selected: no house rules (the plots are outside the grid). */
 function worksGround(e,moved){ const place=worksIsSite(UI.vPlace),sel=!UI.vPlace&&worksIsSite(UI.vSel); if(!place&&!sel)return false;
  if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vstake,.vgate,.vcamp,.vloc'))return true;
- if(place)toast('Pick a plot beside the road.'); else{ UI.vSel=null; renderVillage(); } return true; }
+ if(place)toast('Pick a plot outside the village.'); else{ UI.vSel=null; renderVillage(); } return true; }
 /** What a week of `plan` brings a hero, as words: "120g", "3 rations", or both. */
 function worksYieldText(h,plan){ const y=weekYield(h,plan);
  return [y.gold?`${y.gold}g`:'',y.food?`${y.food} ration${y.food===1?'':'s'}`:''].filter(Boolean).join(' · '); }
@@ -130,8 +130,8 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
   if(here&&l.home)add(`<b>${first(l.home.name)}</b> came home: ${l.home.why==='stop'?`stress ${l.home.stress} (${WORKSTOPS[s.stop]})`
    :l.home.why==='weeks'?'plan finished':'storehouse full'}`);
   if(!workerAt(id))add('Idle: assign a hero'); }
- for(const id of Object.keys(TUNE.works.sites))if(worksPlotsOpen()&&!worksBuildWhy(id)){ const W=WORKSITES[id];
-  r.push(need(id,W.n,`A site by the road: <span class="gold">${TUNE.works.sites[id].cost}g</span>`,'hubBuild',null,{img:W.img})); }
+ for(const id of Object.keys(TUNE.works.sites))if(!worksBuildWhy(id)){ const W=WORKSITES[id];
+  r.push(need(id,W.n,`A site outside the village: <span class="gold">${TUNE.works.sites[id].cost}g</span>`,'hubBuild',null,{img:W.img})); }
  return r; }
 /** Worker standing beside their site (tap = hero page). Hidden in Build mode, like the heroes waiting at the houses. */
 function worksWorkersHTML(geo){ if(UI.vBuild)return '';

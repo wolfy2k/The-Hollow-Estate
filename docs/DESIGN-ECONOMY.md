@@ -132,13 +132,13 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 
 ---
 
-## 4a. Pracoviště u cesty (Lovecká chata a Zlatý důl)
+## 4a. Pracoviště za vesnicí (Lovecká chata a Zlatý důl)
 
 Plán, rozhodnutí vlastníka a pravidla: `docs/PLAN-WORKSITES.md`. Čísla jsou na jednom místě, v `TUNE.works` (`js/data-tuning.js`); tabulku výnosů a
 zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypíše `npm run balance -- --works`.
 
-- **Odemyká je Cesta, ne růst vesnice.** Po campu 3 se u cesty ukážou dvě označené parcely. **Lovecká chata `400g`** (od campu 3), **Zlatý důl `550g`** (od campu 5).
-  Cena obsahuje vymýcení parcely. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
+- **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, je mřížka 2×2 parcel (4 místa); hráč si vybere, kam postaví.
+  Žádný camp se nevyžaduje: **Lovecká chata `400g`**, **Zlatý důl `550g`**, obojí od začátku hry. Cena obsahuje vymýcení parcely; přesun na jinou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
 - **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `120g` + stres `8`, *Dig deep* `180g` + stres `16`; chata *Hunt game* `3` dávky jídla + stres `8`,
   *Trap for pelts* `80g` + stres `8` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
 - **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, dávky jídla 1 / 3 / 4 / 5. Dělník nikdy nedosáhne stresu 100
@@ -146,7 +146,7 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
 - **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště ukončí plán chaty
   (doručí se, co se vejde). Zlato z pracovišť se nepočítá do `G.stats.goldEarned`. Výnos neroste s `G.path.best`; Taverna ano (`reliefMult`), takže pozdní dělník stojí víc na udržení.
 - **Kontrola poměru** (`npm run balance -- --works`): nejlepší týden (Level 4 na nejlepším zlatém plánu) chata `120g` + důl `270g` = `390g`, tedy méně než polovina příjmu jedné výpravy
-  (odhady v sekci 1, dolní hranice) v campu 3, 5 i 10. Splacení: chata asi 4 týdny, důl asi 5 týdnů (Level 2).
+  (odhady v sekci 1, dolní hranice) v campu 3, 5 i 10; protože se staví od začátku, platí to i pro rané týdny (nejvýš se k nim dostane hrdina Level 1 s poloviční hodnotou). Splacení: chata asi 4 týdny, důl asi 5 týdnů (Level 2).
 - Dělník se nepočítá mezi hrdiny připravené k výpravě (`heroReady`), nesmí do Opatství ani Sanatoria a nejde propustit; do Taverny smí. Při přidělení musí zůstat čtyři připravení hrdinové.
 
 ## 5. Zásoby, trinkety a pozdní ekonomika

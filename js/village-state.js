@@ -47,7 +47,7 @@ const VSTYLE={
   {lamps:10,props:10,walkers:10,fences:[0,1],lane:'paved'}],
  // worksite plots (docs/PLAN-WORKSITES.md): u = a camp's road position + du, v = across the road (+ south/right, - north/left);
  // plotGladeR = the small glade round a stake (static), a cleared plot opens locClearR
- plots:[{camp:1,du:1.7,v:3.1},{camp:2,du:1.7,v:-3.1}], plotW:3.25, plotH:3.65, plotGladeR:.95,
+ plots:[{camp:1,du:1.7,v:3.1},{camp:2,du:2.4,v:-3.1},{camp:1,du:1.7,v:-3.1},{camp:2,du:2.4,v:3.1}], plotW:3.25, plotH:3.65, plotGladeR:.95,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };

@@ -64,9 +64,11 @@ function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
 /** Worksites (docs/PLAN-WORKSITES.md): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
 function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]} */([]),sites:/** @type {Record<string,WorkSite>} */({})};
  if(!w||typeof w!=='object')return out;
- (Array.isArray(w.cleared)?w.cleared:[]).forEach(p=>{ p=Math.floor(+p); if(p>=0&&p<2&&!out.cleared.includes(p))out.cleared.push(p); });
+ (Array.isArray(w.cleared)?w.cleared:[]).forEach(p=>{ p=Math.floor(+p);
+  if(p>=0&&p<T.plots&&!out.cleared.includes(p))out.cleared.push(p); });
  for(const id in T.sites){ const s=w.sites&&w.sites[id]; if(!s||typeof s!=='object')continue; const plans=Object.keys(T.sites[id].plans);
-  s.plot=Math.floor(+s.plot)===1?1:0; if(!out.cleared.includes(s.plot))out.cleared.push(s.plot);
+  s.plot=clamp(Math.floor(+s.plot)||0,0,T.plots-1);
+  if(!out.cleared.includes(s.plot))out.cleared.push(s.plot);
   s.plan=plans.includes(s.plan)?s.plan:plans[0]; s.stop=s.stop in T.stops?s.stop:'careful';
   s.weeks=T.weeks.includes(+s.weeks)?+s.weeks:0; s.left=s.left==null?null:Math.max(0,Math.floor(+s.left)||0);
   s.total=Object.assign({gold:0,food:0},s.total); s.worked=Math.max(0,Math.floor(+s.worked)||0); out.sites[id]=s; }

@@ -107,13 +107,13 @@ const TUNE={
   // bands = ratio limits for Comfortable / Fair / Hard (above: Brutal).
   // STARTING VALUES from the 2026-12 balance check: tune them with `npm run balance`
   fit:{base:1.8, perGear:.35, perLevel:.2, setPiece:.3, bands:[.85,1.15,1.5]}},
- // worksites beside the road (docs/PLAN-WORKSITES.md): build price (includes clearing the plot), the camp to reach first, and the
- // work plans (output and stress for a Level 2 worker); the plots show once plotsCamp is reached
+ // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement),
+ // the work plans (output and stress for a Level 2 worker), and how many plots (2x2) there are
  works:{
   sites:{
-   lodge:{cost:400,camp:3,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
-   mine:{cost:550,camp:5,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
-  plotsCamp:3,
+   lodge:{cost:400,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
+   mine:{cost:550,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
+  plots:4,
   yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[1,3,4,5], // by h.level 0..3 (shown Level 1..4)
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = until stopped); Stop if: stress line
  },
