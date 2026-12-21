@@ -78,9 +78,11 @@ a hermit's cell, and Krakonoš, the old lord of the mountains, come down from hi
 - Curios (`SUMMIT_CURIOS`): weather-cross beacon, frozen pilgrim, travellers' cairn, herbs under the snow, surveyor's iron box, the echo stone, frozen waterfall.
 - Its clearings are out of doors, neither rooms nor the road (owner rules 2026-12), and Ještěd is a Bohemian mountain of
   1012 m, not the Alps: no crags, no sea of cloud. A side-scrolling landscape of its own (`js/scene-interior-summit-scape.js`:
-  winter night sky, low rolling ranges in haze, the valley with the lights of Liberec and the villages, the forested
-  shoulder white with rime; `-ground.js`: rimed spruces (námraza) behind the trail, thinning as you climb to a top of
-  quartzite scree, the trail with waymark poles and cairns, snow blowing along the ground in front). Each layer is a baked tile
+  winter night sky with the Milky Way, the Giant Mountains white on the horizon, low rolling ranges in haze, the valley with
+  the lights of Liberec and the villages, the forested shoulder white with rime, storm cloud at the top; `-ground.js`: rimed
+  spruces (námraza) behind the trail, thinning as you climb to snow ghosts and quartzite tors, waymark poles and cairns;
+  `-snow.js`: the trodden trail and the drifted slope below it, shapes dim in the cloud higher up, drifts passing in
+  front). Curios and the storm bell (`scene-props-summit.js`) are drawn in the same soft, unlined style. Each layer is a baked tile
   scrolled by `camX`. Its ways out are plates on a steel trail sign (the road's `drawSignpost`, restyled when `summitOn()`;
   text from `summitSignInfo`, names `summitTrail`). The party walks like on the road: it stays put while the land scrolls
   (`summitWalk`). Only the picture changes: the run stays an `interior` one (map, quests, torch, fights). Height band

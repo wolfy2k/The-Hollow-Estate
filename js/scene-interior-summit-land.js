@@ -8,7 +8,7 @@
 /** The party is on the summit. */
 function summitOn(){ return intOn()&&place().narr==='summit'; }
 /** Snow blown across the clearing: a few long streaks and flakes, more of both as the storm rises. */
-function summitLive(ctx,t,g,s,dt){ const st=EXP.storm||0,k=clamp(.35+st*.12,.35,1.6),rm=reducedMotion();
+function summitLive(ctx,t,g,s,dt){ const st=Math.max(EXP.storm||0,[0,2,7][summitBand()]),k=clamp(.35+st*.12,.35,1.6),rm=reducedMotion();
  if(rm)return; const n=Math.round((PORTRAIT?10:18)*k); ctx.save(); ctx.globalCompositeOperation='screen';
  for(let i=0;i<n;i++){ const sp=380+extHash(i*3.1)*420,y=g.top+extHash(i*7.3)*(VH-g.top),x=VW+200-((t*sp+extHash(i*5.9)*VW*2)%(VW*2+400));
   const l=40+extHash(i*2.2)*90*k; ctx.strokeStyle=`rgba(226,236,250,${.06+.08*k})`; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x,y);
