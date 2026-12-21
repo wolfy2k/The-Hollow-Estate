@@ -105,7 +105,7 @@ Cesta zůstává otevřená (kouzlo průzkumu). Na staré savy se nehledí (hra 
 ## Co je dnes špatně
 1. **Konec přijde moc brzy:** Steward (od campu 5, ~týden 12–15) ukončí kampaň (`expedition-finish.js`: `m.id==='boss'` → `G.campaignWon`). Dvě lokace přicházejí až po „konci“.
 2. **Lokace škálují s Cestou** (`TUNE.locations.share` 1): při nejlepším campu 15 je nejdelší mise Panství (camp 20) stejně těžká jako nejdelší mise Vrcholu. Postup se trestá, nedodělané questy se zhoršují.
-3. **Hodiny questů zdržují starší místa:** 1 quest za 2 výpravy, nejdřív naposled objevené místo. S místy po 5 campech objev Dolu zdrží Panství a objev Vrcholu zdrží Důl.
+3. ~~Hodiny questů zdržují starší místa~~ — omyl (2026-12-21): kód (`nextTimedQuest`) vypisuje nejdřív nejstarší místo (Panství > Důl > Vrchol), jak má. Opravena jen věta v `docs/DESIGN-LOCATIONS.md`.
 4. **Nepřátelé na Cestě se od campu 6 nemění** (`TUNE.exterior.comp`) a Vrchol má jen 2 vlastní (Alfa, Krakonoš); zbytek jsou nepřátelé Cesty.
 5. **Ukazatel Fit podceňuje pozdní obtížnost** (viz analýza): počítá jen HP nepřátel, ne jejich poškození.
 6. **Stropy:** Level 4, výbava a dovednosti 5, upgrady budov 3. Na finále za campem 15 je potřeba trochu víc.
@@ -133,8 +133,8 @@ Závěry:
 
 ## Plán
 1. [ ] **Výhra:** Steward, Perkmistr a Krakonoš dají každý pečeť (jejich unikátní trinkety) a krátkou scénu konce dějství; `G.campaignWon` a závěrečnou obrazovku dá až finální boss.
-2. [ ] **`TUNE.locations.share` 1 → 0:** každé místo má obtížnost svého campu (+ offset mise).
-3. [ ] **Hodiny questů:** nejdřív nejstarší otevřené místo (dokonči, co jsi začal), ne naposled objevené. Případně místa rozestoupit (Důl 11, Vrchol 17).
+2. [x] **`TUNE.locations.share` 1 → 0** (hotovo 2026-12-21): každé místo má obtížnost svého campu (+ offset mise).
+3. [x] **Hodiny questů:** už teď nejdřív nejstarší místo (`nextTimedQuest`); nic neměnit.
 4. [ ] **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
 5. [ ] **Fit počítá i poškození nepřátel** (`partyFit`, `TUNE.locations.fit`).
 6. [ ] **Stropy:** Level 5 (`xpLevels`), výbava a dovednosti 6, upgrady budov 4; ceny v ◆/♟ tak, aby poslední došly kolem Vrcholu.

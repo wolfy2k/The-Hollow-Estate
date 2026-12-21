@@ -45,7 +45,7 @@ The Endless Path never needs it either.
    (`intLook`), props for its curios (`roomPropKind`, `FOOT_ROOM`).
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
 
-Quest state is per location: one shared posting clock (every 2 finished expeditions, the latest discovered location first), finished missions in
+Quest state is per location: one shared posting clock (every 2 finished expeditions; the first location in `LOCATIONS` order, estate > mine > summit, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
 `G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Only the estate's boss ends the campaign.
 
 ## The Drowned Mine (camp 10)
