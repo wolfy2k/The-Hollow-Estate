@@ -136,9 +136,9 @@
       await toHub({ estate: 1 }); gotoEmbark(); UI.mission = 'long'; G.quests.revealed.push('long'); applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       if (!/below the advised Level 3/.test(levelWarnText(mission(), UI.party.filter(Boolean)) || '')) return 'no embark level warning';
-      const id = EXP.party[0], x0 = heroById(id).xp; finishExpedition(true); await sleep(150);
+      EXP.winXp = 2.4; const id = EXP.party[0], x0 = heroById(id).xp; finishExpedition(true); await sleep(150);
       const gain = heroById(id).xp - x0;
-      return gain === TUNE.expedition.xpWin + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
+      return gain === expeditionXp(true) + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
     });
     await step('locations: the embark Fit line follows the party gear, not the best camp', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');

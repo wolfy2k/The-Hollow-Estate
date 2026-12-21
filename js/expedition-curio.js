@@ -24,7 +24,9 @@ function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?
 /** Room-loot multiplier inside: the mission tier, or for a location mission its scale plus a share per tier above 1. */
 function locLootTier(lm){ return EXP.locScale?lm*(1+(EXP.tier-1)*TUNE.locations.tierLoot):EXP.tier; }
 /** pay: the gold rolls' multiple (a won fight's fightPay; else where the party stands: areaPay). */
-function gainLoot(kind,x,pay=areaPay()){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?TUNE.exterior.findGoldMult:1),s=scene();
+/** Award one loot roll. src 'fight' (a won fight) or 'find' (a stash or curio): on the road each has its own gold multiple. */
+function gainLoot(kind,x,pay=areaPay(),src='find'){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),E=TUNE.exterior;
+ const dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?(src==='fight'?E.fightGoldMult:E.findGoldMult):1),s=scene();
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark*pay); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);

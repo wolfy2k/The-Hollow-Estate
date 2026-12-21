@@ -84,7 +84,7 @@ function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(ro
 function roadBoardFit(r){ return EXP&&EXP.party?fitNow(extScale(r.depth||0),EXP.party,roadBoardWeight(r)):null; }
 /** Gold for winning a road foes board, [low, high]: the loot roll + its bonus purses, x fightPay (darkness can add more). */
 function roadBoardGold(r){ const T=TUNE.exterior,bl=T.threat.bonusLoot[(r.threat||2)-1],
-  k=extScale(r.depth||0).loot*T.findGoldMult*fightPay(r);
+  k=extScale(r.depth||0).loot*T.fightGoldMult*fightPay(r);
  return [(55+25*bl)*k,(115+60*bl)*k]; }
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */

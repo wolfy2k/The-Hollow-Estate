@@ -270,9 +270,10 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(1150);
  const pay=fightPay(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
- let msg=gainLoot('loot',0,pay);
+ EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*pay; // XP on return: an easy fight for this party teaches little
+ let msg=gainLoot('loot',0,pay,'fight');
  if(!wasRoadAmbush&&isExterior())for(let k=0;k<TUNE.exterior.threat.bonusLoot[(room.threat||2)-1];k++){
-  await gsleep(420);msg+=' '+gainLoot('lootSmall',0,pay);}
+  await gsleep(420);msg+=' '+gainLoot('lootSmall',0,pay,'fight');}
  if(Math.abs(pay-1)>.05)msg+=` (${pay<1?'an easy':'a hard'} fight for this party: gold ×${pay.toFixed(2)})`;
  const heirloomP=TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1);
  if(Math.random()<heirloomP){await gsleep(420);msg+=' '+gainLoot('heirloom');}

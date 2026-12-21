@@ -11,7 +11,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (239) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (65) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (185) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (187) Central balance, threshold, chance and combat-timing constants.
 - js/data-summit.js (162) The Ještěd Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (188) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
@@ -94,13 +94,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-exterior.js (349) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
 - js/expedition-walk.js (173) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
-- js/expedition-curio.js (212) Expedition rooms: stress, loot, curios, treasure, resting.
+- js/expedition-curio.js (214) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (92) The quest kinds of the Ještěd Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
-- js/expedition-finish.js (198) Expedition end: retreat, finish and summary, campaign recap, return to village.
+- js/expedition-finish.js (197) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (184) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (130) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (143) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
-- js/combat-flow.js (298) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+- js/combat-flow.js (299) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/dev-menu.js (234) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
@@ -114,11 +114,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-smoke.js (683) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (151) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (269) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (213) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:128 Game:159 UIState:193
+- dev/types.d.ts (215) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:128 Game:161 UIState:195
 
 ## css/
 - css/base.css (435) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:184 · Modals & Map Nodes:185 · Embark, Destinations & Party Slots:257 · Short Landscape & Portrait Overrides:325 · Checklist, Toast, Spend Feedback & Mobile Topbar:342
 - css/expedition.css (716) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:51 · Banner, Bottom Dock & Action Bar:120 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):188 · Skill Cards, Minimap, Lantern & Spoils Panels:227 · Expedition Summary Overlay:298 · Short Landscape Variant:326 · Portrait Variant:385 · Fullscreen, Turn Status & Very Short Landscape:493 · Guide Card, Upward Narrator & Combat Supplies:568 · Portrait Combat & 2x2 Skill Grid:602 · Fight Belt (combatBelt):684
 - css/village.css (658) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:79 · Corner HUD:106 · Pages in modals:126 · Supplies page: storehouse list, curios beside the heirloom broker:270 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:301 · Life:357 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:644
 
-Total JS: 16892 lines in 99 files.
+Total JS: 16896 lines in 99 files.

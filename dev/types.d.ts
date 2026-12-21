@@ -149,6 +149,8 @@ interface Expedition {
   goal?: number; storm?: number;
   /** Battles won this run (road ambushes included); a flare or a retreat pays XP for these only. */
   wins?: number;
+  /** XP the battles won this run teach (TUNE.expedition.xpPerWin x each fight's pay), paid on return (expeditionXp). */
+  winXp?: number;
   /** A battle was started this run (won, lost or fled): the trip counts, so the week passes on the way home. */
   fought?: boolean;
   /** The kept departure signpost spent when the party marched out; an idle trip (no fight, no spoils) gives it back. */

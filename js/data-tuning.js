@@ -64,9 +64,10 @@ const TUNE={
   stepLen:.34, cadence:2.8, walkRamp:300, walkSteps:8,
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
-  // XP on return: a camp, objective or boss pays xpWin; a flare or a retreat pays 1 per battle won, at most xpFlare / xpLoss.
+  // XP on return: each battle won this run adds xpPerWin x its fight pay (fightPay: an easy fight for the party teaches little),
+  // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only)
   // xpLevels: total XP needed for Level 1..6 (h.level 0..5); its length IS the level cap (maxHeroLevel)
-  xpWin:3, xpFlare:2, xpLoss:2, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  xpWin:1, xpPerWin:.4, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
   quirkCap:3,              // most positive and most negative quirks one hero can carry (each side)
  
   returnAfflictShakeChance:.3, retreatStress:10
@@ -140,8 +141,8 @@ const TUNE={
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
   unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
   // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
-  // findGoldMult tops up the gold of the finds that remain (road only)
-  quietShare:.65, findGoldMult:1.1,
+  // road gold per loot roll: findGoldMult for stashes and curios, fightGoldMult for a won fight (gainLoot src)
+  quietShare:.65, findGoldMult:1.1, fightGoldMult:1.1,
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
   plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
@@ -173,9 +174,10 @@ const TUNE={
   summitCamp:22,          // ... and the Ještěd Summit
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
-  fightSecondChance:.5,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
-  fightLongChance:.35,     // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
-  ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
+  fightSecondChance:.3,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
+  fightLongChance:.2,      // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
+  ambushChance:.2,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
+  // these three: ~1.8 fights per camp for a party that takes its fights (sim 2026-12-21; was .5/.35/.3, ~2.3)
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
   // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
   retreatGoldKeep:.6, depthBonusGold:18, depthBonusHeirloomAt:5,
