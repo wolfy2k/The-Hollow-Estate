@@ -54,8 +54,8 @@ const TUNE={
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
-  victoryStressHeal:2, victoryHeirloomChance:.2, victoryTrinketChance:.06, victoryRelicChance:.5,
-  treasureTrinketChance:.15, treasureHeirloomChance:.35, trinketCarryCap:8,
+  victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.06, victoryRelicChance:.5,
+  treasureTrinketChance:.2, treasureHeirloomChance:.6, trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
@@ -142,7 +142,7 @@ const TUNE={
   unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
   // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
   // road gold per loot roll: findGoldMult for stashes and curios, fightGoldMult for a won fight (gainLoot src)
-  quietShare:.65, findGoldMult:1.1, fightGoldMult:1.1,
+  quietShare:.65, findGoldMult:.5, fightGoldMult:1.7,
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
   plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
@@ -175,7 +175,7 @@ const TUNE={
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.3,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
-  fightWalledChance:.2,    // a scheduled fight with no way round (two foes boards only); else one board skirts it
+  fightWalledChance:.5,    // a scheduled fight with no way round (two foes boards only); else one board skirts it
   fightLongChance:.2,      // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
   ambushChance:.2,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
   // these three: ~1.8 fights per camp for a party that takes its fights (sim 2026-12-21; was .5/.35/.3, ~2.3)

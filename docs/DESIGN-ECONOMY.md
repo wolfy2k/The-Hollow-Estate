@@ -220,6 +220,16 @@ nikdy nad nejlepšího hrdinu rosteru − 1; polovina přijde o level níž. Bez
 Cena zůstává `recruitPerLevel` × level. Účel: smrt hrdiny nevrací partu na Level 1 (spirála smrti). Sim (100 týdnů, 5 seedů,
 pokračování z nejlepšího campu): level party na konci 3,0 → 4,8.
 
+### 5c. Boj vs. vyhýbání se boji (vlastník 2026-12-21)
+Cesta platí za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Nyní:
+- **Méně bojů, víc bez cesty kolem:** ~1,8 boje na tábor (`fightSecondChance` .3, `fightLongChance` .2, `ambushChance` .2);
+  `fightWalledChance` .5 = polovina naplánovaných bojů má jen dvě tabule nepřátel (vybíráš velikost, ne zda).
+- **Nálezy = dědictví a cetky, boje = zlato:** `findGoldMult` 1,1 → .5 (stash, curio), nový `fightGoldMult` 1,7 (vítězství a tabule);
+  `treasureHeirloomChance` .35 → .6, `treasureTrinketChance` .15 → .2, `victoryHeirloomChance` .2 → .1.
+- **XP hlavně z bojů:** `xpPerWin` .4 × výplata boje, `xpWin` 3 → 1 za návrat s výsledkem.
+Sim (`runs`, 60 běhů, bot bere boje vs. bot se jim vyhýbá): zlato ×0,6–1,3 (dřív ×0,35–0,56), erby u vyhýbání stále víc
+(např. L4 g4 z campu 10: 6 vs 11). Oba styly zhruba rovnocenné: boj = zlato a XP, opatrnost = vzdálenost a erby.
+
 ## 6. Průběh kampaně a pojistka proti spirále smrti
 
 1. **Týden 1:** Prázdná vesnice. Hráč zdarma postaví `Stagecoach` a `Supplies`, za `277g` nakoupí zásoby (zbyde `173g`; se světlicí `437g`, zbyde `13g`) a vyrazí na Cestu.
