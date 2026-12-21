@@ -39,7 +39,8 @@ function intPassage(g,x,y,w,h,DF){ const hw=w/2;
 /** Draw a doorway standing on (x,DF); open 0 closed … 1 wide open. */
 function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
  g.drawImage(p.frame,ox,oy,p.cw,p.ch);
- if(open<=.01){ g.drawImage(p.leaves,ox,oy,p.cw,p.ch); return; }
+ if(open<=.01||summitOn()){ // out of doors the "leaves" are mist: it thins as the trail is walked, it never swings
+  g.save(); g.globalAlpha*=clamp(1-open*2.2,0,1); g.drawImage(p.leaves,ox,oy,p.cw,p.ch); g.restore(); return; }
  const k=Math.cos(open*1.36),hw=p.w/2,S=p.S,half=(p.P+hw)*S,H=p.leaves.height;
  g.save(); intDoorShape(g,x,hw,DF-p.h,DF); g.clip();
  const ajar=open<.5; // ajar: only the right leaf has moved
@@ -120,7 +121,7 @@ function intAngledDoor(ctx,g,d,P,open,seed){ const side=d.kind==='back'?-1:1,a=i
  return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
 /** Unexplored: light under and between the leaves. Pointed at: the whole doorway warms. */
 function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
- if(flat){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
+ if(flat&&!summitOn()){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`; // light between the leaves (a trail has none)
   ctx.fillRect(B.x-.9,B.y+B.h*.3,1.8,B.h*.68); ctx.fillRect(B.x-B.w*.46,DF-2.6,B.w*.92,2.6); }
  ctx.translate(B.x,DF+4); ctx.scale(1,.3); const R0=B.w*.8,f=ctx.createRadialGradient(0,0,2,0,0,R0);
  f.addColorStop(0,`rgba(255,184,96,${(hover?.5:.3)+.1*gp})`); f.addColorStop(1,'rgba(255,150,60,0)');
@@ -129,7 +130,7 @@ function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx
  ctx.save(); ctx.globalCompositeOperation='screen'; const h=ctx.createRadialGradient(B.x,B.y+B.h*.5,6,B.x,B.y+B.h*.5,B.h*.62);
  h.addColorStop(0,'rgba(255,196,110,.3)'); h.addColorStop(1,'rgba(255,170,80,0)'); ctx.fillStyle=h;
  ctx.fillRect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.restore();
- if(flat){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
+ if(flat&&!summitOn()){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
 /** "◀ Back" over the name of the room it leads to. */
 function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;
  const names={entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossRoom,empty:'Empty'};

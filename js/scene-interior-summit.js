@@ -122,24 +122,18 @@ function summitTrack(q,g){ const a=PORTRAIT?g.sAt(FLOOR-22):1+(g.sF-1)*.7,
   q.fillStyle='rgba(30,40,58,.32)'; q.beginPath(); q.ellipse(X,Y,4.5,1.8,0,0,6.283); q.fill(); } }
 
 /* ---- doorways ---- */
-/** A trail out of the clearing: a gap in the crags between two waymark posts, the path climbing into the night beyond.
- *  `l` holds the veil of drifting snow that hides a trail not yet walked. */
-function summitDoorArt(f,l,x,T,w,h,DF,seed){ const hw=w/2;
- f.save(); intDoorShape(f,x,hw,T,DF); f.clip(); intFade(f,x-hw,T,w,h,0,T,0,DF,[[0,'#081020'],[.55,'#152744'],[1,'#3c5272']]);
- const sl=DF-h*.36; intPoly(f,[[x-hw,DF],[x-hw,sl+h*.06],[x-hw*.3,sl-h*.06],[x+hw*.4,sl],[x+hw,sl-h*.1],[x+hw,DF]]);
- intFade(f,x-hw,sl-h*.1,w,DF-sl+h*.1,0,sl-h*.1,0,DF,[[0,'#4a5e80'],[1,'#90a4c2']]);
- f.strokeStyle='rgba(40,56,84,.5)'; f.lineWidth=Math.max(1.5,hw*.06); f.beginPath(); f.moveTo(x-hw*.1,DF); // the path, zigzagging up
- f.lineTo(x+hw*.3,DF-h*.12); f.lineTo(x-hw*.2,DF-h*.22); f.lineTo(x+hw*.15,sl-h*.02); f.stroke();
- for(const [cx,cy,r] of [[x+hw*.32,DF-h*.13,hw*.07],[x-hw*.22,DF-h*.23,hw*.05]]){
- intPoly(f,[[cx-r,cy],[cx-r*.4,cy-r*1.6],[cx+r*.5,cy-r*1.4],
-  [cx+r,cy]]); f.fillStyle='#2a3242'; f.fill(); }
- f.restore(); for(const s of [-1,1])summitWaypost(f,x+s*(hw+3),DF,h*.78,seed+s);
- l.save(); intDoorShape(l,x,hw,T,DF); l.clip(); intFade(l,x-hw,T,w,h,0,T,0,DF,[[0,'rgba(70,88,118,.5)'],[.5,'rgba(110,130,160,.58)'],
-  [1,'rgba(150,170,198,.66)']]);
- l.strokeStyle='rgba(255,255,255,.4)'; l.lineWidth=1.4;
- for(let i=0;i<14;i++){ const yy=T+h*extHash(seed*3+i*2.1),xx=x-hw+w*extHash(i*5.7+seed); l.beginPath(); l.moveTo(xx-w*.3,yy+4);
-  l.quadraticCurveTo(xx,yy-3,xx+w*.35,yy+2); l.stroke(); }
- intFade(l,x-hw,T,w,h,0,T,0,DF,[[0,'rgba(10,16,28,.36)'],[.4,'rgba(10,16,28,0)'],[1,'rgba(40,56,84,.18)']]); l.restore(); }
+/** A trail out of the clearing (there are no doors in the wild): a snowy rise between the trees, the path climbing over it.
+ *  The trees and sky of the wall stay seen above it, and its sides fade into the snow. `l` stays empty: nothing closes a trail. */
+function summitDoorArt(f,l,x,T,w,h,DF,seed){ const hw=w/2,sl=DF-h*.3,W=hw*1.25;
+ f.save(); intPoly(f,[[x-W,DF],[x-W,sl+h*.08],[x-hw*.35,sl-h*.04],[x+hw*.35,sl+h*.01],[x+W,sl-h*.06],[x+W,DF]]);
+ intFade(f,x-W,sl-h*.08,W*2,DF-sl+h*.08,0,sl-h*.08,0,DF,[[0,'#5a6e90'],[1,'#a4b6d0']]);
+ f.strokeStyle='rgba(30,44,70,.55)'; f.lineWidth=Math.max(2,hw*.08); f.lineCap='round'; f.beginPath(); f.moveTo(x-hw*.1,DF);
+ f.lineTo(x+hw*.28,DF-h*.1); f.lineTo(x-hw*.16,DF-h*.19); f.lineTo(x+hw*.1,sl+h*.0); f.stroke(); // the path, zigzagging up
+ for(const [cx,cy,r] of [[x+hw*.42,DF-h*.11,hw*.08],[x-hw*.3,DF-h*.2,hw*.06]]){
+  intPoly(f,[[cx-r,cy],[cx-r*.4,cy-r*1.6],[cx+r*.5,cy-r*1.4],[cx+r,cy]]); f.fillStyle='#2a3242'; f.fill(); }
+ f.globalCompositeOperation='destination-in'; // fade the rise's sides into the ground
+ intFade(f,x-W,sl-h*.1,W*2,DF-sl+h*.2,x-W,0,x+W,0,[[0,'rgba(0,0,0,0)'],[.28,'#000'],[.72,'#000'],[1,'rgba(0,0,0,0)']]);
+ f.restore(); }
 /** A waymark post: a weathered stake with a red-white-red band and a cap of snow. */
 function summitWaypost(q,x,DF,h,sd){ const w=Math.max(5,h*.07); mineLog(q,x,DF+4,x+(extHash(sd)-.5)*4,DF-h,w,[96,80,62]);
  for(const [o,c] of [[.12,'#b8312f'],[.17,'#e8ecf2'],[.22,'#b8312f']]){ q.fillStyle=String(c);

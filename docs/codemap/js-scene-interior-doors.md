@@ -1,4 +1,4 @@
-# js/scene-interior-doors.js · 143 lines
+# js/scene-interior-doors.js · 144 lines
 Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
-Consts: INT_DOOR:7 INT_RIM:8 INT_SIDE:52
-Functions: intDoorSeed:9 intDoorParts:11 intPassage:25 intDoorFlat:40 intOntoSide:55 intSideDoor:65 intFrontDoorSnow:76 intDoorOpen:86 intDoorsDraw:90 intDoorSigns:105 intWallDoor:115 intAngledDoor:118 intDoorGlow:122 intBackSign:134
+Consts: INT_DOOR:7 INT_RIM:8 INT_SIDE:53
+Functions: intDoorSeed:9 intDoorParts:11 intPassage:25 intDoorFlat:40 intOntoSide:56 intSideDoor:66 intFrontDoorSnow:77 intDoorOpen:87 intDoorsDraw:91 intDoorSigns:106 intWallDoor:116 intAngledDoor:119 intDoorGlow:123 intBackSign:135
