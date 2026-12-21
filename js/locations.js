@@ -164,7 +164,7 @@ function questExpeditionDone(at,foundHere=false){
  questLocations().forEach(l=>{ const n=maybeOpenBoss(l); if(n)out.push(n); });
  return out;
 }
-/** "Foes ×2.4": the foe strength of a location mission now (grows with the best camp), '' for other missions. */
+/** "Foes ×2.4": the foe strength of a location mission (its own camp: it does not follow the best camp), '' for other missions. */
 function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
  return s?extDangerAt(s.camp)+(r?' · advised Lv '+(r[0]===r[1]?r[0]:r.join('–')):''):''; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
@@ -179,12 +179,19 @@ function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)
  return avg<r[0]?`⚠ Party level ${avg.toFixed(1)} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`:''; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */
-function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
- const F=TUNE.locations.fit,avg=f=>hs.reduce((a,h)=>a+f(h),0)/hs.length,set=bossObjective(m),
-  hp=set?1+(s.hp-1)*TUNE.locations.bossShare:s.hp, // set pieces take only a share of the scale (foeScaleFor)
+const FIT_LABELS=['Comfortable','Fair','Hard','Brutal'];
+/** Fit of heroes hs against foes at scale s ({hp,dmg} multipliers); w = the room's own weight (setPieceWeight, 1 = a normal room). */
+function fitAgainst(s,hs,w=1){ const F=TUNE.locations.fit,avg=f=>hs.reduce((a,h)=>a+f(h),0)/hs.length,
   cap=F.base+F.perGear*avg(h=>(h.weapon+h.armor)/2)+F.perLevel*(avg(shownLevel)-1),
-  ratio=hp/cap+(set?F.setPiece:0),i=F.bands.findIndex(b=>ratio<b);
- return {ratio,hp,label:['Comfortable','Fair','Hard','Brutal'][i<0?3:i]}; }
+  ratio=Math.pow(s.hp*s.dmg*w,F.exp)/cap,i=F.bands.findIndex(b=>ratio<b);
+ return {ratio,hp:s.hp,dmg:s.dmg,label:FIT_LABELS[i<0?3:i]}; }
+/** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
+function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
+  pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
+ return Math.pow(raw/F.setRef,F.setExp); }
+function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
+ const set=bossObjective(m),b=TUNE.locations.bossShare,sh=v=>set?1+(v-1)*b:v; // set pieces take a share of the scale (foeScaleFor)
+ return fitAgainst({hp:sh(s.hp),dmg:sh(s.dmg)},hs,set?setPieceWeight(m):1); }
 /** One embark line: foe strength against this party ('' = not a location mission). Hard and Brutal are a warning. */
 function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
  const warn=f.label==='Hard'||f.label==='Brutal';

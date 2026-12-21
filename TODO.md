@@ -139,7 +139,8 @@ Závěry:
 2. [x] **`TUNE.locations.share` 1 → 0** (hotovo 2026-12-21): každé místo má obtížnost svého campu (+ offset mise).
 3. [x] **Hodiny questů:** už teď nejdřív nejstarší místo (`nextTimedQuest`); nic neměnit.
 4. [ ] **Regionální nepřátelé na Cestě:** další řádky `TUNE.exterior.comp` pro campy 10+, 15+ a úsek k finále (nepřátelé místa, ke kterému úsek vede).
-5. [ ] **Fit počítá i poškození nepřátel** (`partyFit`, `TUNE.locations.fit`).
+5. [x] **Fit počítá i poškození nepřátel** (hotovo 2026-12-21, `fitAgainst`, `TUNE.locations.fit`): nebezpečí = HP × poškození, boss a únosci
+   navíc váhou podle vlastních nepřátel (`setPieceWeight`); koeficienty nafitované na `npm run sim -- fights`.
 6. [ ] **Stropy:** Level 5 (`xpLevels`), výbava a dovednosti 6, upgrady budov 4; ceny v ◆/♟ tak, aby poslední došly kolem Vrcholu.
 7. [ ] **Finální úroveň (~camp 20–22):** jméno a téma (Cesta za vrcholem Ještědu), mise (méně než 6, poslední je finální boss), ~6–8 vlastních nepřátel, 1 nová třída hrdiny (vězeň), trinkety. Postup: `docs/DESIGN-LOCATIONS.md`.
 8. [ ] **Vlastní nepřátelé Vrcholu:** 2–4 noví, ať poslední lokace nepůsobí jako Cesta.

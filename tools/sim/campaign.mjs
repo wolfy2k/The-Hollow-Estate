@@ -78,13 +78,10 @@ function village(ctx, P, log) {
   }
 }
 
-/** Highest camp <= best whose road foes the party meets at `fit` or better, by the embark Fit formula of partyFit (locations.js:
-    foe HP multiplier / (base + perGear x mean gear + perLevel x (mean level - 1)), bands TUNE.locations.fit.bands). */
+/** Highest camp <= best whose road foes the party meets at `fit` or better, by the embark Fit formula (fitAgainst, locations.js). */
 function roadFitCamp(ctx, ids, fit) {
-  const F = ctx.TUNE.locations.fit, hs = ids.map(ctx.heroById), av = f => hs.reduce((a, h) => a + f(h), 0) / hs.length;
-  const cap = F.base + F.perGear * av(h => (h.weapon + h.armor) / 2) + F.perLevel * (av(h => h.level + 1) - 1);
-  for (let c = ctx.pathBest(); c > 0; c--) { const r = ctx.extScaleAt(c).hp / cap, i = F.bands.findIndex(b => r < b);
-    if (i >= 0 && i <= FITS.indexOf(fit)) return c; }
+  const hs = ids.map(ctx.heroById);
+  for (let c = ctx.pathBest(); c > 0; c--) if (FITS.indexOf(ctx.fitAgainst(ctx.extScaleAt(c), hs).label) <= FITS.indexOf(fit)) return c;
   return 0;
 }
 

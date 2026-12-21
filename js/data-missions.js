@@ -13,7 +13,7 @@ const MISSIONS=[
   d:'Explore 8 rooms. The staff still work here. After a fashion.'},
  {id:'long',n:'The Deep Winter',tier:3,rooms:13,objective:'explore',need:11,reward:1000,
   d:'Explore 11 rooms. Bring oil. Bring food. Bring spares of both.'},
- {id:'boss',n:'Dismiss the Steward',tier:3,rooms:9,objective:'boss',need:1,reward:2000,
+ {id:'boss',n:'Dismiss the Steward',tier:3,rooms:9,objective:'boss',need:1,reward:2000,foes:['servant','steward','doll','widow'],
   d:'Find the Hollow Steward in his hall and end his employment. Forever.'},
  {id:'captive',n:'The Chained Guest',tier:2,rooms:9,objective:'captive',need:1,reward:900,
   foes:['knight','revenant','widow'], // the default group; each run draws one from foeMix: two distinct heavies + one light

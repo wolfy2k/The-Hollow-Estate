@@ -77,7 +77,7 @@ function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=c
 function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission',ids);
  return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }
 /** One quest card (embark, and the sign's chooser: act = what tapping calls with its id; ids = the party, for the fit badge). */
-function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFit(mm,ids):null,fi=f?['Comfortable','Fair','Hard','Brutal'].indexOf(f.label):-1;
+function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFit(mm,ids):null,fi=f?FIT_LABELS.indexOf(f.label):-1;
  return `<div class="panel mission-card ${picked?'picked':''}" tabindex="0" role="button"
    aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">${picked?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small mc-desc">${mm.d}</p>
   <p class="mc-pay"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'}</span>${f?`<span class="mc-fit fit-${fi}" title="How the foes match this party">${f.label}</span>`:''}</p>
@@ -220,7 +220,7 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
  return head+pgList(rows,''); }
 /** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
 function embarkNotesHTML(m,ids,strained){ const f=partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
- if(f)out.push(`<span class="eb-chip fit-${['Comfortable','Fair','Hard','Brutal'].indexOf(f.label)}" title="Foes ×${f.hp.toFixed(1)} against this party">Foes ×${f.hp.toFixed(1)} · ${f.label}</span>`);
+ if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="Foes ×${f.hp.toFixed(1)} against this party">Foes ×${f.hp.toFixed(1)} · ${f.label}</span>`);
  if(lv)out.push(`<span class="eb-chip warn" title="${lv.replace(/^⚠ /,'')}">⚠ ${lv.match(/Party level [\d.]+ is below the advised Level \d+/)[0].replace(' is below the advised',' · advised')}</span>`);
  strained.forEach(h=>out.push(`<span class="eb-chip warn" title="Near their breaking point: the tavern and abbey exist for a reason">⚠ ${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}</span>`));
  return out.length?`<div class="eb-notes">${out.join('')}</div>`:''; }

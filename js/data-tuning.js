@@ -103,11 +103,12 @@ const TUNE={
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
  locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
-  // "Fit" shown at embark: a location's foe HP multiplier against what the party can take = base + perGear x average gear level
-  // ((weapon + armour) / 2 per hero) + perLevel x (average shown level - 1); a set piece (boss, captors) counts setPiece harder.
-  // bands = ratio limits for Comfortable / Fair / Hard (above: Brutal).
-  // STARTING VALUES from the 2026-12 balance check: tune them with `npm run balance`
-  fit:{base:1.8, perGear:.35, perLevel:.2, setPiece:.3, bands:[.85,1.15,1.5]}},
+  // "Fit" shown at embark (fitAgainst): danger = foe HP x foe damage multiplier (x setPieceWeight for a boss or captors room), and
+  // ratio = danger^exp / (base + perGear x average gear ((weapon + armour) / 2) + perLevel x (average shown level - 1)).
+  // A set piece's weight = (its foes' HP x mean damage, summed / setRef)^setExp. bands = ratio limits for Comfortable / Fair / Hard
+  // (above: Brutal). Fitted 2026-12-21 to `npm run sim -- fights` (12 parties x all 18 missions): Comfortable ~<40% party HP lost
+  // per fight, Fair ~25-60%, Hard ~55-85%, Brutal more (the band meanings the old HP-only Fit had at the Estate).
+  fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5]}},
  // the Ještěd Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)

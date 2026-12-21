@@ -86,7 +86,7 @@ function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.fo
   :Array.from({length:n},()=>pick(row.pool));
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 /** The set-piece group of a boss room: a mission's `foeMix` draws one foe per slot (no repeats), else its fixed `foes`. */
-function bossComposition(m){ if(!m.foeMix)return m.foes||['servant','steward','doll','widow'];
+function bossComposition(m){ if(!m.foeMix)return m.foes;
  const out=[]; m.foeMix.forEach(pool=>out.push(pick(pool.filter(k=>!out.includes(k)))));
  return out.sort((a,b)=>backOf(a)-backOf(b)); }
 /** Foes of a location with its own pools (LOCATIONS[].foes by tier, `heavy` groups), front line first; null = the estate's pools. */
