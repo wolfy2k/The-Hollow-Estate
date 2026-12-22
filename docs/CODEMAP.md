@@ -81,7 +81,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-props-rooms.js (171) Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
 - js/scene-props-mine.js (138) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
 - js/scene-props-summit.js (217) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
-- js/scene-exterior-props.js (305) Central weathered wooden crossroads signpost with adaptive forward boards
+- js/scene-exterior-props.js (306) Central weathered wooden crossroads signpost with adaptive forward boards
 - js/scene-exterior-coach.js (172) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
 - js/scene-camp-art.js (155) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
@@ -127,4 +127,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (676) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:80 · Corner HUD:107 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:129 · Pages in modals:142 · Supplies page: storehouse list, curios beside the heirloom broker:286 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:318 · Life:374 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:662
 
-Total JS: 17514 lines in 104 files.
+Total JS: 17515 lines in 104 files.

@@ -53,7 +53,7 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  const info=extSignInfo(r),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone'; // plank = its words
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
- if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-3,w:bw+8,h:bh+6});
+ if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
@@ -112,7 +112,7 @@ function drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec){
   const padL=20,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
   let title=r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track'));
-  let fs=bh<40?11:(PORTRAIT?11.5:12.5);
+  let fs=bh<36?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
   while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
   if(ctx.measureText(title).width>maxTxt){
@@ -123,7 +123,7 @@ function drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec){
   ctx.strokeText(title,cxT,by-bh*.07);
   ctx.fillStyle=hover?'#fff9e6':'#f4e8ce';
   ctx.fillText(title,cxT,by-bh*.07);
-  let sf=bh<40?10.5:(PORTRAIT?11:11.5),sub2=`${info.ic} ${info.lbl}`;
+  let sf=bh<36?10.5:(PORTRAIT?11:11.5),sub2=`${info.ic} ${info.lbl}`;
   ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`;
   while(ctx.measureText(sub2).width>maxTxt&&sf>8.6){ sf-=.5; ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; }
   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(sub2,cxT,by+bh*.31);
@@ -142,7 +142,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
- const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.88:L.sprite*1.08,162,282);
+ const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
  if(interactive)s.doorLabelBottom=topY-6;
  ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
@@ -175,11 +175,12 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
  const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
  const availH=Math.max(106,(baseY-16)-(topY+24)),n=kids.length;
- let bh=PORTRAIT?Math.min(46,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),36,44);
+ let bh=PORTRAIT?Math.min(40,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),33,39);
  if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
- const stepY=n>1?Math.min(PORTRAIT?51:53,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
- const firstY=topY+22+bh/2+Math.max(0,Math.min(20,(availH-stackH)*.38));
- const bw=PORTRAIT?Math.min(VW*(hasObj?.45:.58),hasObj?172:216):(hasObj?clamp(VW*.165,182,208):clamp(VW*.195,214,258));
+ const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
+ const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
+ const bw=PORTRAIT?Math.min(VW*(hasObj?.48:.635),hasObj?192:240) // with an object beside it: long, but never onto the well or a label
+  :hasObj?Math.min(VW*.272,clamp(VW*.18,194,228)):clamp(VW*.214,236,284);
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
   drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit);
