@@ -13,6 +13,7 @@
     // a full storehouse, or &store=0..1 fills each shelf to that share of its limit
     const fill = p.store != null ? Math.max(0, Math.min(1, +p.store || 0)) : 1;
     G.store = normalizeStore(Object.fromEntries(Object.keys(PROVISIONS).map(k => [k, Math.floor(storeCap(k) * fill)])));
+    G.tut = Object.assign(G.tut || {}, { village: true }); // the first steps belong to the empty start
     refreshCoach(); save();
   }
   async function toHub(p) {

@@ -114,7 +114,7 @@ function exteriorRoomFlavor(r){
 function extStepTorch(to){
  const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
  EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
- if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light the signposts lose their detail and every step frays nerves; in the Flickering dark you barely know what lies ahead or what foes intend, and in Pitch Black the will-o’-wisps lead you astray. Oil burns anywhere.');
+ if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading. In the dark, signposts tell less and nerves fray. Pour Oil any time.');
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
@@ -228,9 +228,7 @@ async function arriveExterior(nextId){
  EXP.depth=to.depth!=null?to.depth:(EXP.depth||0)+1;
  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
  EXP.foeDepth=EXP.depth;
- if(!to.expanded){
-  expandCrossroads(nextId);
- }
+ if(!to.expanded)expandCrossroads(nextId);
  s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
  s.zoomT=1; s.focusXT=VW/2; s.busy=false;
@@ -242,6 +240,7 @@ async function arriveExterior(nextId){
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint('Tap the glowing roadside object to investigate, or follow the signpost');
  else hint('Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'));
+ if(EXP.explored>1)tut('campGap',`A camp waits every ${TUNE.exterior.campGap.join('–')} crossroads. Only there can you eat and rest.`);
 }
 /** After a flight from a Foes crossroads: back to the signpost before it (the foes keep the road ahead). */
 function fallBackToSignpost(parentId){

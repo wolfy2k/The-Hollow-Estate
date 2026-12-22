@@ -39,9 +39,7 @@ function newGame(){ audio(); startDrone(); SFX.bell();
  G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
-    +'The village lies in ruins: open Build and raise the Stagecoach and the Supplies shed (both free), then tap any building to use it. '
-    +'Stock the storehouse at Supplies, pack at the Road Gate and walk the Ještěd Road to reach a camp and return safely. '
-    +'Later, a Notice Board can be raised for advice and quest notices.','To the Village'); } }
+    +'The village lies in ruins, four heroes are stamping their feet at the gate, and only one road leads out.','To the Village'); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }

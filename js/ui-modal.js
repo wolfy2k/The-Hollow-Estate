@@ -81,7 +81,7 @@ function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
- if(G){G.tutDone=!on; if(on)G.tut={}; save();} if(!on)guideReset(); showSettings(); }
+ if(G){G.tutDone=!on; if(on)G.tut={}; save();} if(!on)guideReset(); if(UI.screen==='hub')render(); showSettings(); }
 function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags

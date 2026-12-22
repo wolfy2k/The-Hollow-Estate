@@ -178,10 +178,7 @@ function campArrivalFx(room,isBest){
   :low?'The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'
   :`${room.rested?'':'Rest by the fire first. '}Ride the carriage home with +${campStakes().total}g, or press on and risk `
    +`${campStakeText(campStakes())} for Camp ${(room.camp||0)+1}`);
- tut('camp','A camp. Rest by the Fire (once per camp) heals the party, eases stress and relights the lantern; oil and food work here too. '
-  +'Then ride the carriage home with your spoils, or follow the signpost onward. The road bonus grows with every step, '
-  +`and each camp reached on one run makes every step worth ${Math.round(TUNE.exterior.campBonus*100)}% more. `
-  +'But if the party falls, everything carried is lost.');
+ tut('camp','A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.');
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){
@@ -241,6 +238,8 @@ async function restAtCamp(){
  if(!extAtCamp()||s.busy||EXP.over||s.ended)return;
  const room=EXP.map.rooms[EXP.room]; if(room.rested)return;
  room.rested=true; await restRoom();
+ if(EXP&&!EXP.over)tut('campNext',`Now ride the carriage home with your spoils, or press on: each camp on one run makes every step worth `
+  +`${Math.round(TUNE.exterior.campBonus*100)}% more. But if the party falls, everything carried is lost.`);
 }
 /** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a quiet track, a curio or a stash.
     `used` holds the board labels already on this signpost: a non-fight board never repeats one of them. */

@@ -80,7 +80,8 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
  s.partyOff=0; s.partyOffT=0; s.walking=0; }
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
- if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. The darker it burns, the less you see of the rooms ahead and of what foes intend, and the more every step frays nerves. Burn Oil from Supplies (or in combat, free once per turn) to push the light back up.');
+ if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading. The darker it burns, the less you see ahead and the more every step frays nerves. '
+  +'Burn Oil any time; in combat it is free once per turn.');
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  const roll=Math.random();

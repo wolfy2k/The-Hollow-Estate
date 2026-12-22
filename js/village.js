@@ -70,7 +70,7 @@ function villageHudHTML(){
    ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?'Done':'Build'})}${tools}
   </div></div>
   <div class="vbr">${villageBtn({act:'villageJump',a1:'home',aria:'Village',title:'Village',label:'⌂'})}
-   ${villageBtn({act:'villageJump',a1:'far',aria:'Furthest camp',title:'Furthest camp',label:'★'})}</div></div>`; }
+   ${villageBtn({act:'villageJump',a1:'far',aria:'Furthest camp',title:'Furthest camp',label:'★'})}</div>${villageGuideHTML()}</div>`; }
 /** Gold ↑N on the Roster button while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
  return n?`<span class="vlvl" title="${n} hero${n===1?'':'es'} ready to level up">↑${n}</span>`:''; }
@@ -112,9 +112,9 @@ function renderVillage(){
  m.addEventListener('scroll',edge,{passive:true}); edge();
  m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return; e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false});
  villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
- villageWalkers(geo); villageSounds(); }
+ villageWalkers(geo); villageSounds(); villageGuideMark(); }
 /** One-time tip on first visit (saved with the settings). */
-function villageFirstHint(){ const st=settings(); if(st.vHint||$('#modal-root .modal'))return; st.vHint=true;
+function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
  toast('Tap a house to open it. Drag the map to travel along the road.'); }
 /** A re-render rebuilds the map, so an open village page (house, roster, journal) is redrawn to match the new state. */
@@ -136,7 +136,7 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
   <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2></div>
-  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); }
+  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }

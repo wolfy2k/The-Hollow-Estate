@@ -634,6 +634,26 @@
       /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
       return ok || 'tapping a hero figure did not open the hero page';
     });
+    await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
+      await DEV.toVillage({ empty: '1' });
+      const at = () => $$($('#modal-root .modal') ? '#modal-root .vg-hi' : '.vg-hi');
+      const hi = () => at().map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
+      const press = () => /** @type {HTMLElement} */ (at()[0]).click(), want = (w, at) => hi() === w ? '' : `${at}: pulse on "${hi()}", want "${w}"`;
+      let bad = want('villageBuild', 'start') || ($('.vguide') ? '' : 'no card'); if (bad) return bad; press();
+      for (const id of ['coach', 'shop']) {
+        bad = want('villagePlanList', id); if (bad) return bad; press();
+        bad = want('villagePick:' + id, id + ' tray'); if (bad) return bad; press();
+        if (hi() || UI.vPlace !== id) return id + ': not being placed';
+        const s = vFirstSpot(id); villageRaise(id, s[0], s[1]); UI.vPlace = null; render();
+      }
+      bad = want('villageBuild', 'both raised'); if (bad) return bad; press();
+      bad = want('villageHouse:shop', 'stock'); if (bad) return bad; press();
+      bad = want('restockProv', 'shop page'); if (bad) return bad; press();
+      bad = want('closeModal', 'stocked'); if (bad) return bad; press();
+      bad = want('gotoEmbark', 'gate'); if (bad) return bad;
+      G.missionsDone = 1; render(); if (hi() || $('.vguide')) return 'still shown after the first expedition';
+      G.missionsDone = 0; render(); villageGuideSkip(); render(); return !hi() && !$('.vguide') || 'Skip did not end it';
+    });
     await step('map village: heroes come home up the road to the gate campfire (stay when empty, then doors; no forest replay)', async () => {
       await DEV.toVillage({ empty: '1' }); const ids = G.roster.slice(0, 2).map(h => h.id);
       if (!$('.vgfire')) return 'no campfire by the Road Gate';

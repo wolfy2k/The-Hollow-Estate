@@ -15,7 +15,7 @@ function villageBarHTML(){ const b=UI.vPlace,sel=!b&&UI.vSel;
 /** Popover above the dock: the plan tray (every plan; standing ones are greyed) and the one-line status. */
 function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&vBuildOf(UI.vSel),h=villageHouses();
  const any=Object.keys(h).length>0,ws=worksStatus();
- const st=ws||(b?`Tap a free spot for the ${b.n}${kbd('Esc cancels')}`
+ const tour=villageGuideStep(),st=ws||(tour&&tour.t&&!sel?tour.t:b?`Tap a free spot for the ${b.n}${kbd('Esc cancels')}`
   :sel?`${sel.n} selected: drag it, or tap a free spot`
   :UI.vTray?'Pick a building to raise'
   :any?'Drag a house to move it':'Tap ＋ Add building to raise one');
@@ -30,9 +30,9 @@ function villageTrayHTML(){ const h=villageHouses();
    +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="small">${tag}</span>`
    +`<span class="small vplan-d">${p.d}</span></button>`; }).join('')); }
 function villageBarRefresh(){ const b=$('#vbar'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
- $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); }
+ $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
 function villageBuild(){ SFX.click(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; UI.vTray=false; render();
- if(UI.vBuild)toast(Object.keys(villageHouses()).length
+ if(UI.vBuild&&!villageGuideStep())toast(Object.keys(villageHouses()).length
   ?'Build: drag a house to move it, or tap one to select it.'
   :'Build: tap ＋ Add building to raise your first building.'); }
 function villagePlanList(){ SFX.click(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }

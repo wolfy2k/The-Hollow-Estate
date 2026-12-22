@@ -67,7 +67,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  if(found)discoveryFx(found);
  hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):(summitOn()?'Tap a signpost board to walk on':'Tap a glowing door to walk')+kbd('←/→ to move · M map'));
- tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each shows the foes or finds ahead. A camp comes every 5–8 crossroads, and food and rest work only there: Rest by the Fire heals, calms and relights the lantern a little. Oil can be poured anywhere: a bright lantern reads the signposts.':(summitOn()?'Tap a board on the trail sign to walk on.':'Tap a glowing door to walk.')+kbd('M opens the map.',' ')); }
+ tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each one shows the foes or finds ahead.':(summitOn()?'Tap a board on the trail sign to walk on.':'Tap a glowing door to walk.')+kbd('M opens the map.',' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
