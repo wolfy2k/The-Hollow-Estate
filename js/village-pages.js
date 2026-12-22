@@ -109,7 +109,8 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
      Tx('Recruit {h}, {name}, {cost} gold',{...heroTF(h),name:CLASSES[h.cls].name,cost:recruitCost(h)})})}
   ${full?'':pgPoor(false,recruitCost(h))}</div>`;
  return pgChips([Tx('Roster {length}/{rosterCap}',{length:G.roster.length,rosterCap:rosterCap()}),
-   Tx('{x} arrivals a week',{x:3+G.upgrades.coach}),
+   {t:Tx('{x} arrivals a week, one always a Level 1 volunteer',{x:3+G.upgrades.coach}),
+    tip:Tx('With fewer than four ready heroes, a new volunteer comes as soon as you hire one.')},
    Tx('Level 1 is free, +{recruitPerLevel}g per level above',{recruitPerLevel:TUNE.shop.recruitPerLevel}),
    missing.length?{t:Txn(missing.length,'{n} class not on the roster yet','{n} classes not on the roster yet'),
     tip:missing.join(', ')}:Tx('Every class on the roster')])

@@ -13,7 +13,7 @@ function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false
  const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&heroReady(h);});
  return ids.length===4; }
 function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
- if(G.roster.length+G.coach.length<4){refreshCoach();save();} UI.screen='hub'; markQuestsSeen();
+ UI.screen='hub'; markQuestsSeen();
  if(lastPartyValid()){ UI.party=[...G.last.party];
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
  else UI.party=G.roster.filter(heroReady).slice(0,4).map(h=>h.id);

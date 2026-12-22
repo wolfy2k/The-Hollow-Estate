@@ -92,7 +92,7 @@ function villageTerrain(geo,houses){ const sig=villageSig();
 function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<i class="vlamp-glow${t?' torch':''}" style="left:${x*cs}px;`
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
 function renderVillage(){
- if(G.roster.length+G.coach.length<4){ refreshCoach(); save(); } startAmbient();
+ if(seatVolunteer())save(); startAmbient();
  document.body.classList.add('bg-village');
  const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight,p0=bw<bh*.95;
  const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';

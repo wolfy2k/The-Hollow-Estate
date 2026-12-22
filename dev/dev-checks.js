@@ -339,13 +339,26 @@
       villageModal('guild'); const locked = /^Build the Blacksmith/.test(heroUpWhy(h, 'weapon')) && !$('#modal-root [data-act="upSkill"]').disabled;
       closeModal(); upSkill(h.id); return (locked && h.skill === 1) || 'locks wrong';
     });
-    await step('economy: resting cannot leave fewer than four ready heroes (coach arrivals count)', async () => {
+    await step('economy: resting cannot leave fewer than four ready heroes (volunteers fill free places)', async () => {
       await toHub({}); G.gold = 5000; G.coach = []; G.roster = G.roster.slice(0, 4); G.roster.forEach(h => { h.resting = false; h.stress = 80; });
+      const spot = villageHouses().coach; delete villageHouses().coach; // no Stagecoach: nobody can fill a gap
       if (!restLeavesShort(G.roster[0]) || !reliefWhy('abbey', G.roster[0])) return 'a party of four was allowed to rest one';
       G.roster[0].affliction = 'Fearful'; if (sanPay(G.roster[0], 1) || G.roster[0].resting) return 'sanitarium bed sold to the last four';
-      G.coach = [newHero('knight', 0)];
-      if (restLeavesShort(G.roster[0])) return 'a waiting recruit should fill the gap';
-      return true;
+      villageHouses().coach = spot; if (restLeavesShort(G.roster[0])) return 'a volunteer should fill the gap';
+      while (G.roster.length < rosterCap()) { const h = newHero('knight', 0); h.resting = true; G.roster.push(h); }
+      return restLeavesShort(G.roster[0]) || 'a full roster has no place for a volunteer';
+    });
+    await step('stagecoach: a free volunteer always waits while fewer than four heroes are ready: no dead end at 0 gold', async () => {
+      for (const u of [0, 1, 2, 3]) for (const left of [0, 2, 3]) {
+        await toHub({}); G.upgrades.coach = u; G.missionsDone = 20; G.gold = 0; G.week++;
+        G.roster = [5, 4, 4].slice(0, left).map(l => newHero('knight', l)); refreshCoach();
+        if (G.coach.length !== 3 + u || G.coach[2 + u].level !== 0) return 'the last seat is not a volunteer at upgrade ' + u;
+        G.coach = G.coach.filter(h => h.level); render(); // the worst roll: every other arrival costs gold
+        for (let i = 0; i < 4 && G.roster.length < 4; i++) recruit(G.coach.findIndex(h => !recruitCost(h)));
+        if (G.roster.filter(heroReady).length !== 4) return `stuck with ${left} survivors at upgrade ${u}`;
+        if (G.coach.some(h => !h.level)) return 'a volunteer came with four ready heroes';
+      }
+      gotoEmbark(); UI.mission = 'exterior'; startExpedition(); return !!(EXP && !EXP.over) || 'the new party cannot march';
     });
     await step('economy: shuffling arrivals and dismissing heroes cost gold (shuffle price rises within a week)', async () => {
       await toHub({}); G.gold = 1000; refreshCoach(); const was = G.coach.map(h => h.id).join();

@@ -178,13 +178,20 @@ function heroStats(h){ const c=CLASSES[h.cls],m=modsOf(h);
   bleedRes:Math.min(TUNE.combat.dotResMax,20+m.bleedRes),
   blightRes:Math.min(TUNE.combat.dotResMax,20+m.blightRes),healPct:m.healPct+h.skill*TUNE.combat.skillPct}; }
 function rosterCap(){ return 10+G.upgrades.coach*2; }
-/** Weekly arrivals at the Stagecoach; without a standing Stagecoach nobody comes. */
+/** Is a Stagecoach standing? (read straight from G: state.js sits below village-state.js) */
+function coachStands(){ return !!(G.village&&G.village.houses&&G.village.houses.coach); }
+/** A Stagecoach arrival of `level` (0-based), of any class it may bring now. */
+function newArrival(level){ return newHero(pick(Object.keys(CLASSES).filter(classAvailable)),level); }
+/** The volunteer's seat: with fewer than four ready heroes a free Level 1 always waits at a standing Stagecoach, however many were
+    hired, so a party of four (and so the next week) is never out of reach. True when one took the seat now. */
+function seatVolunteer(){ if(!coachStands()||G.roster.filter(heroReady).length>=4||G.coach.some(h=>h.level===0))return false;
+ G.coach.push(newArrival(0)); return true; }
+/** Weekly arrivals at the Stagecoach, the last seat a Level 1 volunteer; without a standing Stagecoach nobody comes. */
 function refreshCoach(){ const n=3+G.upgrades.coach;
- if(!(G.village&&G.village.houses&&G.village.houses.coach)){G.coach=[];return;}
+ if(!coachStands()){G.coach=[];return;}
  if(G.coachWeek!==G.week){ G.coach=[]; G.coachRolls=0; } // a new week rolls fresh arrivals and resets the shuffle price
  G.coachWeek=G.week; // this week's arrivals are rolled: rebuilding the Stagecoach does not roll them again
- const classes=Object.keys(CLASSES).filter(classAvailable);
- while(G.coach.length<n)G.coach.push(newHero(pick(classes),arrivalLevel())); }
+ while(G.coach.length<n)G.coach.push(newArrival(G.coach.length<n-1?arrivalLevel():0)); }
 /** A Stagecoach arrival's level (0-based): each Stagecoach upgrade lets veterans come, up to TUNE.shop.recruitMaxLevel and never
     above the roster's best - 1; half arrive a level lower. Unupgraded: Level 2 at most, and only after 4 missions. */
 function arrivalLevel(){ const u=G.upgrades.coach||0; if(!u)return G.missionsDone>=4&&Math.random()<.4?1:0;
