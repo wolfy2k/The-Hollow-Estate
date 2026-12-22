@@ -12,7 +12,7 @@
      6 hero upgrades for the main party (weapon, armour, skill: the lowest one first) while gold stays above --reserve (default 150)
      7 house upgrades for crests/busts (buyUpgrade), the first affordable in --ups order (smith, guild, tavern, coach, abbey,
        sanitarium), repeated while any is affordable
-     8 the heirloom broker (buyHeirloom): while gold is above --broker (default 800; 0 = never), buy the heirloom the next Smith or
+     8 the heirloom broker (buyHeirloom): while gold is above --broker (default 800; 0 = never) and the party is at the house's limit, buy the heirloom the next Smith or
        Guild level is short of (the nearer one)
    EXPEDITION, one per week (finishExpedition passes the week, as in the game)
      a posted location quest not cleared yet whose Fit (partyFit) is --fit or better (default Comfortable), earliest location first,
@@ -39,6 +39,13 @@ function mainParty(ctx) {
   const pow = h => h.level * 10 + h.weapon + h.armor + h.skill - (h.affliction ? 5 : 0) - (P_ROT.on ? h.stress / 10 : 0);
   const ready = ctx.G.roster.filter(ctx.heroReady).sort((a, b) => pow(b) - pow(a)).slice(0, 4);
   return ready.length === 4 ? ctx.bestPartyOrder(ready.map(h => h.id)).filter(Boolean) : ready.map(h => h.id);
+}
+
+/** Is the main party at the Smith's / Guild's level limit, with a further house level still to buy? */
+function brokerNeeds(ctx, id) {
+  if (ctx.G.upgrades[id] >= ctx.upMax(ctx.UPGRADES.find(u => u.id === id))) return false;
+  const keys = id === 'smith' ? ['weapon', 'armor'] : ['skill'];
+  return mainParty(ctx).map(ctx.heroById).every(h => keys.every(k => h[k] >= ctx.heroUpMax(k)));
 }
 
 function village(ctx, P, log) {
@@ -75,7 +82,8 @@ function village(ctx, P, log) {
   for (let n = 0; n < 50; n++) { const ready = ctx.upgradesReady().map(u => u.id), id = P.ups.find(x => ready.includes(x));
     if (!id) break; ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   if (P.broker > 0 && ctx.villageHouses().shop) for (let n = 0; n < 40 && G.gold - ctx.TUNE.shop.heirloomPrice >= P.broker; n++) {
-    const need = ['smith', 'guild'].filter(id => ctx.villageHouses()[id]).map(id => { const u = ctx.UPGRADES.find(x => x.id === id),
+    // only a limit that holds the main party back is worth gold: otherwise save for the next weapon / armour / skill level
+    const need = ['smith', 'guild'].filter(id => ctx.villageHouses()[id] && brokerNeeds(ctx, id)).map(id => { const u = ctx.UPGRADES.find(x => x.id === id),
       c = u.cost(G.upgrades[id]), k = Object.keys(c)[0]; return { id, k, short: c[k] - G[k] }; }).sort((a, b) => a.short - b.short)[0];
     if (!need) break; ctx.buyHeirloom(need.k); log.push(need.k === 'crests' ? '$◆' : '$♟');
     const id = P.ups.find(x => ctx.upgradesReady().some(u => u.id === x));

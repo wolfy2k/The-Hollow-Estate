@@ -6,11 +6,11 @@
 /** Equipment & training rows: which building unlocks each, its limit, the action and the label. */
 const HERO_UP={weapon:{b:'smith',label:'Weapon',act:'upWeapon'},armor:{b:'smith',label:'Armour',act:'upArmor'},
  skill:{b:'guild',label:'Skill training',act:'upSkill'}};
-/** Gold for the next level of `key`: 225 + 225 per level already bought, times a share set by the hero's own level, to 5g. */
-const heroUpBase=lvl=>225+lvl*225;
+/** Gold for level lvl+1 of `key`: TUNE.shop.gearPrice (past its end the last step repeats), times a share set by the hero's own level, to 5g. */
+const heroUpBase=lvl=>{ const t=TUNE.shop.gearPrice,n=t.length-1; return lvl<=n?t[lvl]:t[n]+(lvl-n)*(t[n]-(t[n-1]||0)); };
 const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[clamp(h.level,0,TUNE.shop.gearLevelMult.length-1)]/5)*5;
-/** Level limit of an upgrade kind (2 + the building's upgrade level). */
-function heroUpMax(key){ return 2+G.upgrades[HERO_UP[key].b]; }
+/** Level limit of an upgrade kind (2 + the building's upgrade level, never above TUNE.shop.gearCap when one is set). */
+function heroUpMax(key){ const c=TUNE.shop.gearCap; return Math.min(2+G.upgrades[HERO_UP[key].b],c>0?c:Infinity); }
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
 function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h,key);
  return !villageHouses()[U.b]?`Build the ${b.n} (${villageCost(U.b)}g)`:h[key]>=heroUpMax(key)?'Max level'

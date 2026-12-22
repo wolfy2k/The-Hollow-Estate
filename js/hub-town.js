@@ -5,8 +5,9 @@
 'use strict';
 /** Price of level l+1 of an open-ended upgrade: the table for the first three, then +5, +6, +7... on the last step. */
 const openCost=(l,t)=>l<3?t[l]:t[2]+4*(l-2)+(l-2)*(l-1)/2;
-/** Highest level of a house upgrade: the Blacksmith and Guild Hall (`open`) never end, the others stop at 3. */
-const upMax=u=>u.open?Infinity:3;
+/** Highest level of a house upgrade: the others stop at 3; the Blacksmith and Guild Hall (`open`) go on until their limit
+ *  (2 + level) reaches TUNE.shop.gearCap, or never end when no cap is set. */
+const upMax=u=>u.open?(TUNE.shop.gearCap>0?Math.max(0,TUNE.shop.gearCap-2):Infinity):3;
 const UPGRADES=[
  {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level, no end; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13])})},
  {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level, no end; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13])})},

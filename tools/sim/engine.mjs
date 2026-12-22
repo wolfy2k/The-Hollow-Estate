@@ -17,7 +17,7 @@ export const FILES = ['core', 'data', 'data-classes', 'data-enemies', 'data-miss
   'expedition', 'expedition-camp', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-curio',
   'expedition-summit', 'expedition-finish', 'combat', 'combat-actions', 'combat-effects', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
-const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'UPGRADES', 'VBUILD', 'QUEST_SCHEDULE',
+const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
   'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost'];
 const SRC = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, 'js', f + '.js'), 'utf8')]));
 

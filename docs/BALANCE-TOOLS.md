@@ -77,6 +77,8 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
    Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;
    7. house upgrades for ◆/♟ in `--ups` order (smith, guild, tavern, coach, abbey, sanitarium), repeated while affordable;
    8. the heirloom broker while gold is above `--broker=800` (`0` = never), for whichever of the next Smith/Guild level is nearer.
+      Since 2026-12-22 only when the whole main party stands at that house's level limit and the house can still grow. Before, the bot
+      burned every coin above 800 on heirlooms it did not need and never saved for a dear gear level: older campaign tables read too poor.
 - **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better and that
   did not fail in the last `--retry=4` weeks (earliest location first, schedule order, the boss when posted); else the road from
   `--from=0` (`fit` = the highest camp up to the best that the same Fit formula rates `--fit`; `pay` = the first camp where the road
@@ -99,6 +101,11 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   `shop.heirloomPrice`, first-clear rewards `quests.firstClear.<mission>`, no scaling with the best camp `locations.share=0`, the
   village topping out later `growth.stages`, more hero levels `expedition.xpLevels` (e.g. `[0,6,16,30,48,70]`: `levelUpHero` follows
   the curve in the sim and in the game: the cap is the array's length, `maxHeroLevel()`, now Level 6).
+
+- **Gear cap and prices:** `shop.gearCap` (0 = none) and `shop.gearPrice` (gold per level), e.g. `--set='shop.gearCap=7,shop.gearPrice=[175,350,525,700,875,1050,1225]'`.
+- **Noise:** campaigns are chaotic (one purchase shifts everything after it). The median of 5 seeds moves by 10+ weeks; use 20+ seeds.
+- **`--fit` gates the bosses:** with a cap of 6 the default `Comfortable` bot never enters Krakonoš, though the same party wins that fight
+  100/100 in `fights`. "Not beaten" can mean "not tried": check with `--fit=Fair`.
 
 ## What is not modelled
 - Curios (except stashes, rest spots and the summit's beacons), combat provisions, kit changes, trinkets bought or equipped (found

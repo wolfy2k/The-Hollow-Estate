@@ -158,6 +158,9 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
 1. **Strop výbavy + ekonomika spolu:** zbraň/zbroj/dovednost dnes bez stropu (sim: výbava 16–21, miliony zlata); návrh strop 6–8.
    Ceny výbavy a vylepšení jsou nastavené na příjem před `fitPay` (pozdní příjem ~poloviční → kampaň hladoví, výbava ~1,5).
    Olej (12 g, balík max 8) je teď skutečný zdroj: rozhodnout cenu a kolik se nese. Veterán Level 4 z Dostavníku za 300 g je možná levný.
+   **Změřeno 2026-12-22, čeká na rozhodnutí ownera** (24 seedů, 75 týdnů; přepínače `shop.gearCap`, `shop.gearPrice` jsou v kódu, nic nezapnuto):
+   návrh strop 7, výbava 175 g × úroveň (dnes 225), veterán 200 g × úroveň, olej 18 g a balík dál max 8. Oprava bota: zbytečně pálil zlato u překupníka.
+   Otevřené: po dosažení stropu se hromadí zlato i dědictví (~50 tis. g v týdnu 75), chybí pozdní útrata.
 2. **Tempo vesnice:** bot postaví všech 9 domů do 3.–11. týdne; cíl je dokončení až v poslední čtvrtině hry.
 3. **Tempo úrovní:** Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
 4. **Bot kampaně:** na Cestě zatím olej nepoužívá (jen v táborech); upravit před celkovou kontrolou.

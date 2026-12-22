@@ -52,6 +52,9 @@ const TUNE={
  // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
  shop:{shuffleStep:100,dismissPerLevel:50,recruitPerLevel:100,
   recruitMaxLevel:[1,2,3,4], // highest arrival level (0-based) per Stagecoach upgrade level (arrivalLevel; also <= roster best - 1)
+  gearCap:0, // highest weapon / armour / skill level (0 = no cap; also where the Blacksmith and Guild Hall upgrades end)
+  // gold for weapon / armour / skill level 1, 2, 3... (past the table each level adds the last step), × gearLevelMult
+  gearPrice:[225,450,675,900,1125,1350,1575],
   gearLevelMult:[.6,.75,.9,1], // hero upgrade price × this, by the hero's level (a fresh recruit is cheap to equip)
   trinketPrice:450,trinketSlots:2,heirloomPrice:170,storeMult:2,
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
