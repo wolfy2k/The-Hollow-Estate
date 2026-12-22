@@ -157,7 +157,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 | Položka | Cena | Balík (`max`) | Skladiště (`2 × max`) | Poznámka |
 |---|---:|---:|---:|---|
 | **Rations** (`food`) | **32g** | **4** | 8 | 1 příděl = 1 jídlo (večeře v táboře, hlad v Panství, 1 hrdina v boji). Dříve 4 food za jídlo, `16` max. |
-| **Lantern Oil** (`oil`) | 12g | **8** (dř. 10) | 16 | 10 oleje = trvale Radiant; 8 drží Bright, světlo zůstává volbou |
+| **Lantern Oil** (`oil`) | 12g | **8** (dř. 10) | 16 | Od 2026-12-22 skutečný zdroj: olej jde použít kdekoli, oheň v táboře rozsvítí jen na 30 (Tlumené), tma skrývá rozcestníky, dveře a úmysly (`docs/DESIGN-ROAD.md`, „The light is knowledge“). Cena a `max` se ladí v kroku ekonomiky. |
 | **Bandages** (`bandage`) | 15g | 4 | 8 | |
 | **Antivenom** (`antivenom`) | 15g | 4 | 8 | |
 | **Skeleton Key** (`key`) | 25g | **2** (dř. 3) | 4 | klíčových kurií je méně (4 druhy) než lopatových (7) |

@@ -2,6 +2,9 @@
 
 Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*) vlastní mechanikou založenou na **Putující Lucerně**, sousedství v družině a kontrastu **Tepla a Mrazu**.
 
+> **Pozn. 2026-12-22:** lucerna byla mezitím přestavěná jinak: **„světlo je informace“** (tma skrývá rozcestníky, dveře a úmysly nepřátel,
+> zvedá stres za krok, bludičky; žádné násobiče poškození ani kořisti), viz `docs/DESIGN-ROAD.md`. Tento starší návrh Tepla/Mrazu je proto jen námět.
+
 > **Pozn. ke stavu hry (2026-12-13):** hrdina si do boje bere **4 z 5 dovedností** (`h.kit`, `TUNE.combat.kitSize`, volba na stránce hrdiny v Rosteru) — bod „všech 5 dovedností z jakékoli pozice“ v sekci 1 s tím počítej. Na cestě se olej a jídlo dají použít jen v táboře a pochodeň ubývá rychleji (`TUNE.exterior.torchStep`); přístřešky *Hunter’s Lean-To* se už negenerují (staré savy je ještě načtou). Útěk na cestě stojí zlato a světlo (`fleeGoldDrop`, `fleeTorch`) a vrací družinu k předchozímu rozcestníku (nepřátelé zůstávají na svém rozcestí). Lucerna už ve hře existuje jako **ukazatel světla**: sklo o 4 tabulkách = 4 pásma světla (`lanternGlass`, `torchEffects(band)`), tlačítko Light vedle Map otevírá panel lucerny (`js/scene-lantern.js`, klávesa L); v táboře se lucerna postaví na zem (`lanternBody`). Na to Putující Lucerna v sekci 2 navazuje.
 
 ## 1. Zrušení rank-locku schopností
@@ -135,6 +138,33 @@ Závěry:
 - **Zlato je skutečné tempo hry:** výbava jedné party (zbraň + zbroj + dovednost, 4 hrdinové) stojí do úrovně 3 ~16 200 g, do 5 ~40 500 g, do 6 ~56 700 g, do 7 ~75 600 g. Při ~1 000–1 500 g čistého za týden (+ až 390 g z pracovišť) je jedna plně vybavená parta otázkou ~30–45 týdnů. Smrt vybaveného hrdiny stojí ~10 000 g investice (napětí jako v Darkest Dungeon).
 - **Stropy pro finále na campu ~22: stačí mírné zvednutí** (Level 5, výbava a dovednosti 6). Taková parta má na campu 22 stejné nebezpečí jako dnešní maximum na campu ~15. Level 6 / výbava 7 by finále udělaly snadným (jako dnes camp ~10), na campu 22 příliš.
 - **S `share` 0 sedí lokace na tempo party:** Panství (nejdelší mise camp 10) je při příchodu se střední partou ~44 %, Důl (camp 15) s pozdní ~40 %, Vrchol (camp 20) s dnešním maximem ~42 %, finále (camp ~22–26) se zvednutými stropy ~31–37 %. Každé místo je „těžké při příchodu, férové po dohnání“.
+
+## Ladění (stav 2026-12-22) — PŘEDÁNO DALŠÍ SESSION
+Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `npm run sim`):
+- Level 6 (`xpLevels`, `maxHeroLevel()`), pečeti, Fit počítá poškození, rozcestníky ukazují Fit party „teď“ a celé zlato za boj.
+- Zlato podle Fit (`fitPay`, snadný úsek ×0,1 … těžký ×1,3), i nálezy a road bonus; embark to ukazuje.
+- Dostavník: zkušenější rekruti podle úrovně (`shop.recruitMaxLevel`). Death's Door zůstává (owner: „neléčit symptomy“).
+- Nepřátelé míří na nejzraněnějšího jen ve 40 % útoků (`enemyFocusChance`, bylo 65 %).
+- Pomalejší křivka Cesty (hpPerCamp .14, dmgBase .8, dmgPerCamp .08), lokace na campech 6 / 14 / 22.
+- Méně bojů (~1,8 na camp); polovina bojů bez obchvatu (`fightWalledChance` .5); XP hlavně z vyhraných bojů podle Fit.
+- Boje dávají zlato (`fightGoldMult` 1,7), nálezy dědictví a cetky (`findGoldMult` .5, `treasureHeirloomChance` .6, `victoryHeirloomChance` .1).
+- Péče ve vesnici levnější na úroveň (Tavern 12, Abbey 48, Sanitarium 36/30 za level), škáluje přes všech 6 úrovní.
+- Lucerna = informace (viz výše a `docs/DESIGN-ROAD.md`): olej kdekoli, stres za krok [10,5,2,0,0], oheň v táboře jen na 30 (+10),
+  na Cestě −6–8 světla za rozcestí, uvnitř −8–11 za místnost; kritický zásah +6/+1 stresu, `stress.enemyMult` 1,15.
+- Simulátor: bot na Cestě i v lokacích vidí jen to, co ukazuje světlo; `--flee=avoid`, `--oilAt=N`, `--from=pay|push`.
+- `quiet.hpCost` existuje, ale je vypnutý ([0,0]); změřený efekt zatím nebyl.
+
+**Zbývá, v tomto pořadí** (owner chce u každého velkého rozhodnutí nejdřív čísla a otázku, ne hotovou věc):
+1. **Strop výbavy + ekonomika spolu:** zbraň/zbroj/dovednost dnes bez stropu (sim: výbava 16–21, miliony zlata); návrh strop 6–8.
+   Ceny výbavy a vylepšení jsou nastavené na příjem před `fitPay` (pozdní příjem ~poloviční → kampaň hladoví, výbava ~1,5).
+   Olej (12 g, balík max 8) je teď skutečný zdroj: rozhodnout cenu a kolik se nese. Veterán Level 4 z Dostavníku za 300 g je možná levný.
+2. **Tempo vesnice:** bot postaví všech 9 domů do 3.–11. týdne; cíl je dokončení až v poslední čtvrtině hry.
+3. **Tempo úrovní:** Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
+4. **Bot kampaně:** na Cestě zatím olej nepoužívá (jen v táborech); upravit před celkovou kontrolou.
+5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
+
+**Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle
+povahy třídy; kuriozity jako pravidla pověstí; reakce na ohlášené úmysly nepřátel (krýt, uhnout, přerušit).
 
 ## Plán
 1. [~] **Výhra:** Steward, Perkmistr a Krakonoš dají každý pečeť a krátkou scénu konce dějství; `G.campaignWon` a závěrečnou obrazovku dá až finální boss.

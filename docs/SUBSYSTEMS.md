@@ -27,6 +27,9 @@
   Doors (`intDoors(room, back)`): **the room you came from (`EXP.prevRoom`) is always the left wall's door, behind the party; on phones top row, far left, never
   in the heroes' row** (owner's rule). The others are ahead: back wall, the last one in the right wall on landscape. Closed = unexplored, ajar = visited.
   Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left.
+- **Light is knowledge** (`js/expedition-dark.js`): the light band decides what signposts, Summit clearings and location doors
+  read (`signVeil`, `summitVeil`, `doorSight`), hides foes' intents (`intentVeil`), shrinks scouting (`darkScout`) and, in Pitch Black on
+  the road and the Summit, lets a will-o'-wisp lead astray (`strayTarget`). Light changes no damage, accuracy or loot. Rules: `docs/DESIGN-ROAD.md`.
 - **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`.
   Anything that must stay readable in the dark (lamps, clickable boards/doors/objects, camp fires) calls `sceneLight(x,y,rx,ry,a)` in world
   coords while drawing; figures call `sceneFigureLight` (one pool per side). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
