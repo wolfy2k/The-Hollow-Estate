@@ -122,8 +122,10 @@
       const cb = G.crests, bb = G.busts, boss = async () => { // XP the first hero takes home from a won boss quest
         const h = heroById(EXP.party[0]), x0 = h.xp, cu = catchUpXp(mission(), h.level, true, 1); finishExpedition(true); await sleep(150); return h.xp - x0 - cu; };
       const T = TUNE.expedition, x1 = await boss(); if (x1 !== T.xpWin + T.xpBoss) return 'XP of the first boss win: ' + x1;
+      const first1 = $('#summary').textContent.split(TRINKETS.find(t => t.id === 't11').n).length - 1;
       const cb1 = G.crests - cb, bb1 = G.busts - bb; UI.screen = 'hub'; gotoEmbark(); UI.mission = 'boss'; startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide();
+      if (first1 !== 1) return 'the boss trinket is named ' + first1 + ' times';
       const x2 = await boss(); if (x2 !== T.xpWin) return 'XP of a rematch: ' + x2;
       return (cb1 === 3 && bb1 === 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [cb1, bb1, G.trinkets];
     });
@@ -151,6 +153,9 @@
       if (pay(road, 1, true, 2) !== 1 || pay(road, 1, false, 2) !== 1) return 'a laggard learned nothing on the road';
       if (pay(road, 2, true, 2) || pay(road, 3, true, 2) || pay(road, 1, false, 0)) return 'paid to a hero one level down, to the best, or for an empty trip';
       if (pay(long, 1, true, 2) !== 1) return 'paid twice, or not at all, in a location';
+      const late = G.roster[1], T = TUNE.expedition.xpLevels; late.xp = T[3]; heroDetail(late.id); // Level 4 earned, still raised to 2
+      const told = /Learns from the veterans/.test($('#modal-root').textContent); late.xp = T[1];
+      if (told || earnedLevel({ level: 1, xp: T[3] }) !== 3) return 'a level put off still learns from the veterans';
       heroDetail(G.roster[1].id); if (!/Learns from the veterans/.test($('#modal-root').textContent)) return 'the hero page does not say so';
       heroDetail(G.roster[0].id); return !/Learns from the veterans/.test($('#modal-root').textContent) || 'the best hero is told so too';
     });

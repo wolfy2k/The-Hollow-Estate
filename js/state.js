@@ -164,6 +164,8 @@ function maxHeroLevel(){ return TUNE.expedition.xpLevels.length-1; }
 function xpForLevel(level){ const L=TUNE.expedition.xpLevels; return L[clamp(level,0,L.length-1)]; }
 /** Level a total of `xp` reaches (0..maxHeroLevel). */
 function levelForXp(xp){ const L=TUNE.expedition.xpLevels; let l=0; while(l<L.length-1&&xp>=L[l+1])l++; return l; }
+/** The level a hero's XP has earned, raised by the player or not: putting a level up off is no way to learn from the veterans. */
+function earnedLevel(h){ return Math.max(h.level,levelForXp(h.xp)); }
 /** Enough XP for the next level: the player raises it with the Level up button on the hero page (levelUpHero). */
 function levelReady(h){ return levelForXp(h.xp)>h.level; }
 /** XP inside the current level: `have` of `need` towards the next one, or null at max level. */

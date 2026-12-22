@@ -64,13 +64,13 @@ function combatProvs(u,C){ if(C.provUsed)return [];
 function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;
  const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
- EXP.prov[kind]--; C.provUsed=true;
+ C.provUsed=true; if(kind!=='oil')EXP.prov[kind]--; // pourOil takes its own
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
  if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4),u);
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
- if(kind==='oil'){EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
-  floater(u.x,fy(u,64),Tx('+{oilGain} light',{oilGain:TUNE.torch.oilGain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
+ if(kind==='oil'){const gain=pourOil();
+  floater(u.x,fy(u,64),Tx('+{gain} light',{gain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
  if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD();
  const b=kb&&$('.skill-card:not(.dis)'); if(b)b.focus({preventScroll:true}); } // the pouch is gone: keep the keyboard in the dock
 async function moveActive(dir){ const C=EXP.combat,u=activeUnit();

@@ -3,12 +3,15 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return; EXP.prov.oil--;
- EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100); SFX.sparkle();
+/** Pour one oil into the lantern; returns the light really gained (a nearly full lantern takes less). */
+function pourOil(){ const was=Math.round(EXP.torch); EXP.prov.oil--; EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
+ return Math.round(EXP.torch)-was; }
+function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return;
+ const gain=pourOil(); SFX.sparkle();
  const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
  motes(la.x,la.y,26,'255,190,90');
  scene().floaters=scene().floaters.filter(f=>f.tag!=='light'); // a quick re-press replaces the old text
- floater(la.x,la.y-10,Tx('+{oilGain} light',{oilGain:TUNE.torch.oilGain}),'#ffd278',26); scene().floaters.at(-1).tag='light';
+ floater(la.x,la.y-10,Tx('+{gain} light',{gain}),'#ffd278',26); scene().floaters.at(-1).tag='light';
  narrate(Tx('Oil feeds the lantern. Shadows retreat to a respectful distance.'),3000);
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EXP.prov.food--;
@@ -106,8 +109,9 @@ async function corridorEvent(id,wasVisited){ const s=scene();
    SFX.stress(); flash('120,90,200',.22);
    narrate(Tx('Hunger gnaws. No food remains. Everyone suffers.'),3600); }
  } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
-  EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(1))EXP.map.rooms[n].scouted=true; }); // the dark hides even luck
-  SFX.sparkle(); narrate(Tx('Scouted! The way ahead is briefly, mercifully clear.'),3200);
+  let seen=0; EXP.map.adj[id].forEach(n=>{ const r=EXP.map.rooms[n]; // the dark hides even luck
+   if(Math.random()<darkScout(1)){ if(!r.scouted&&!r.visited)seen++; r.scouted=true; } });
+  if(seen){ SFX.sparkle(); narrate(Tx('Scouted! The way ahead is briefly, mercifully clear.'),3200); }
  }
  updateHUD(); }
 /* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait

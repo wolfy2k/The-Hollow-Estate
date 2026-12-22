@@ -21,7 +21,7 @@ function extSignInfo(r){
 /** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
 function extSignFull(r){
  if(r.type==='battle'){ const th=r.threat||2;
-  // everything a win pays (loot + bonus purses, x fightPay: easy fights pay less; darkness can add more)
+  // everything a win pays (loot + bonus purses, x fightPay: easy fights pay less)
   const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10);
   const fit=roadBoardFit(r); // the party as it is now: the word and colour of the embark Fit chip
   return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,

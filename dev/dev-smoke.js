@@ -356,6 +356,28 @@
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
     });
+    await step('exterior: a flare after one step with nothing gained turns back: no week, no trip counted; a second step counts', async () => {
+      const trip = async (steps, gold) => { await toExterior({ depth: String(steps) }); EXP.fought = false; EXP.gold = gold; EXP.crests = EXP.busts = 0; EXP.loot = [];
+        const r = EXP.map.rooms[EXP.room]; r.type = 'rest'; r.cleared = true; EXP.prov.flare = 1; EXP.keptMap = EXP.keptMap || EXP.map; EXP.departed = true;
+        const was = [G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0], said = provState(r).flare.tip, flares = G.store.flare || 0; await useFlare();
+        return { back: /TURNED BACK/.test($('#summary').innerHTML), same: String([G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0]) === String(was),
+          said: /no week passes/.test(said), spent: (G.store.flare || 0) === flares }; };
+      const a = await trip(1, 0), b = await trip(1, 50), c = await trip(2, 0);
+      if (!a.back || !a.same || !a.said || !a.spent) return 'one empty step: ' + JSON.stringify(a);
+      if (b.back || b.same || b.said) return 'one step with gold: ' + JSON.stringify(b);
+      return (!c.back && !c.same && !c.said) || 'two steps: ' + JSON.stringify(c);
+    });
+    await step('texts: oil says the light it gave; "Scouted!" only when something was scouted', async () => {
+      await toExterior({ depth: '2' }); await waitFor(() => !scene().busy, 4000);
+      for (const [from, gain] of [[90, 10], [40, 25]]) { EXP.torch = from; EXP.prov.oil = 2; useOil();
+        const f = scene().floaters.at(-1); if (!f || f.text !== `+${gain} light`) return `from ${from}: ` + JSON.stringify(f && f.text); }
+      await toExplore(); const T = TUNE.expedition, id = EXP.map.rooms.findIndex((r, i) => EXP.map.adj[i].some(n => !EXP.map.rooms[n].visited)), was = [T.trapChance, T.hungerMax, T.scoutMax];
+      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); $('#narrator').innerHTML = ''; await corridorEvent(id, false);
+        return /Scouted!/.test($('#narrator').textContent); };
+      [T.trapChance, T.hungerMax, T.scoutMax] = [0, 0, 1];
+      try { if (await heard(5)) return 'Scouted! in Pitch Black'; return await heard(100) || 'no Scouted! in full light'; }
+      finally { [T.trapChance, T.hungerMax, T.scoutMax] = was; }
+    });
     await step('a wipe loses everything carried, on the road and in the estate', async () => {
       for (const go of [() => toExterior({ depth: '2' }), () => toExplore()]) {
         await go(); EXP.gold = 300; EXP.crests = 2; EXP.loot = ['Bone Charm'];

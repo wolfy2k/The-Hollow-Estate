@@ -171,16 +171,20 @@ function homeYieldText(){ const all=worksStanding().map(workWeek).filter(Boolean
  const sum=f=>all.reduce((a,y)=>a+f(y),0);
  const g=sum(y=>y.gold),n=sum(y=>goodsCount(y.goods)),xp=sum(y=>y.xp);
  return [g?`+${g}g`:'',n?Txn(n,'+{n} supply','+{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
+/** Does anybody work at a site now? With no yield (homeYieldText) it means that they all come home instead (worksEnd). */
+function worksManned(){ return worksStanding().some(id=>!!workerAt(id)); }
 /** The "Stay home" strip (embark page and worksite pages): only once a worksite stands. */
 function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWhy(),y=homeYieldText();
  return `<div class="pg-up ws-home"><div class="pg-up-txt"><b>${Tx('A week at home')}</b>
    <span class="small">${Tx('Nobody marches. {x}; the Tavern, Abbey and Sanitarium are free again.',{x:y?
-     Tx('The worksites bring <span class="gold">{y}</span>',{y}):Tx('Nobody is at work, so nothing comes in')})}</span></div>
+     Tx('The worksites bring <span class="gold">{y}</span>',{y}):worksManned()?
+     Tx('Everyone at work comes home first, so nothing comes in'):Tx('Nobody is at work, so nothing comes in')})}</span></div>
   <div class="act">${uiBtn({label:Tx('Stay home'),act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
 /** Ask, then let the week pass at home and say what it brought. */
 function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); return; } SFX.click(); const y=homeYieldText();
- confirmModal(Tx('Stay home this week? {x} You cannot stay home two weeks in a row.',{x:y?Tx('The worksites bring {y}.',{y}):
-   Tx('<b>Nobody is at work</b>, so nothing comes in.')}),()=>{ if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell();
+ confirmModal(Tx('Stay home this week? {x} You cannot stay home two weeks in a row.',{x:y?Tx('The worksites bring {y}.',{y}):worksManned()?
+   Tx('<b>Everyone at work comes home first</b>, so nothing comes in.'):Tx('<b>Nobody is at work</b>, so nothing comes in.')}),()=>{
+  if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell();
   popRes('gold'); save(); render();
   toast(Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})); }); }
 function worksModal(id){ const W=WORKSITES[id];

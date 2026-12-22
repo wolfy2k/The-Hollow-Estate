@@ -22,7 +22,8 @@
   offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at
   stake ("Ride home: +860g safe · Press on: risk 860g and all finds for +585g more at Camp 3"). With nothing carried (a fresh start from
   a camp) Ride Home says so and offers Stay / "Ride home anyway".
-- No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle
+- No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle; so is a Signal Flare
+  fired at the first crossroads with nothing gained (`flareIsIdle`; the flare is spent). An idle trip is
   (`tripWasIdle` / `finishIdleTrip`): "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
   shop, return heal and quirk rolls all untouched). The start map of each departure camp is kept in `G.path.depart[N]`
   (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the estate, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
@@ -76,7 +77,7 @@
 - Hero XP (owner decision, 2026-12-21; was 3 per trip): XP comes mostly from fights, paid on return. Each battle won adds
   `xpPerWin` (0.4) x that fight's pay (`fightPay`: an easy fight for the party teaches little), summed in `EXP.winXp` and
   rounded; a camp, objective or boss adds `xpWin` (1) on top, the first win over a location boss `xpBoss` (2) more; a flare or a retreat pays the battles only. A hero 2+ levels below the best
-  learns from the veterans: +1 (`catchUpXp`).
+  learns from the veterans: +1 (`catchUpXp`; a level earned but not raised yet counts as gained, `earnedLevel`).
 - Road gold: `gainLoot(kind,x,pay,src)` uses `findGoldMult` for stashes and curios and `fightGoldMult` for a won fight
   (the board's gold range too).
   Levels follow `TUNE.expedition.xpLevels` [0,6,16,30,48,70] (owner, 2026-12-21: the cap is Level 6 = the array's length, `maxHeroLevel`; measured pace: `docs/BALANCE-DATA.md`). Each level above the first: +4 HP, +1/+2 damage,

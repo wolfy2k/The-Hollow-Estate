@@ -31,8 +31,11 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
   ${uiBtn({label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'})}</div></div>`;
  updateHUD(); }
+/** A Signal Flare fired at the first crossroads with nothing gained: turned back too (further on it pays half the road bonus). */
+function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
 function finishExpedition(success,retreated=false){ if(EXP.over)return;
- if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle())return finishIdleTrip(); EXP.over=true;
+ if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle()||EXP.extractedBy==='flare'&&flareIsIdle())return finishIdleTrip();
+ EXP.over=true;
  const s=scene(),m=mission(),survivors=partyHeroes(),ext=isExterior(); s.ended=true; s.busy=false; hint('');
  const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or estate) leaves every carried spoil behind
  const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
@@ -45,6 +48,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  EXP.combatState=null; EXP.roadLeg=null; const newTrinkets=[];
  EXP.loot.forEach(k=>{ const t=byKey(TRINKETS,k);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
+ const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
  passWeek();
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
@@ -76,7 +80,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>
    ${questNotesHTML(posted,first)}
-   ${newTrinkets.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:newTrinkets.join(', ')})}</p>`:''}
+   ${finds.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:finds.join(', ')})}</p>`:''}
    ${dead?`<p class="small" style="margin-top:8px">${Tx('Graves in the churchyard: {dead}',{dead})}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
    <div class="row sum-actions" style="justify-content:center;margin-top:18px">
@@ -159,7 +163,7 @@ function finishHeroRows(survivors,success,seal=false){
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
   const wasMax=h.level>=TUNE.expedition.xpLevels.length-1;
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row
-  const cu=catchUpXp(mission(),st0.level,success,xpGain); h.xp+=xpGain+cu;
+  const cu=catchUpXp(mission(),earnedLevel(st0),success,xpGain); h.xp+=xpGain+cu;
   const up=levelReady(h)&&!(levelForXp(st0.xp)>h.level); // newly ready: the player raises the level in the Roster
   if(up)notes.push(Tx('{h} is ready for Level {x}: raise it on their page in the Roster.',{...heroTF(h),x:h.level+2}));
   h.hp=maxHp(h);

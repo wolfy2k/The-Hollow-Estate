@@ -239,7 +239,7 @@ function heroLevelHTML(h){ const p=xpProgress(h);
   aria:Tx('Raise {h} to Level {next}',{...heroTF(h),next})}):'';
  const title=ready?Tx('Ready for Level {next}',{next}):Tx('Level {level}',{level:shownLevel(h)});
  const note=`${ready?'':`${Tx('At Level {next}:',{next})} `}${levelUpPreview(h).join(' · ')}`
-  +`${learnsFromVets(h.level)?` · ${Tx('Learns from the veterans: +{catchUpXp} XP a trip',{catchUpXp:TUNE.quests.catchUpXp})}`:''}`;
+  +`${learnsFromVets(earnedLevel(h))?` · ${Tx('Learns from the veterans: +{catchUpXp} XP a trip',{catchUpXp:TUNE.quests.catchUpXp})}`:''}`;
  return `<div class="hp-lvl${ready?' ready':''}"><div class="hp-lvl-top"><b>★ ${title}</b>
   <span class="pg-bar xp" role="img" aria-label="${
     Tx('{have} of {need} XP',{have:p.have,need:p.need})}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></span>

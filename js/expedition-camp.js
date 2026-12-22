@@ -82,7 +82,7 @@ function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(ro
  return TUNE.locations.fit.road[(r.threat||2)-1]*size/4; }
 /** Fit of the party now (wounds and stress count) against a road foes board. */
 function roadBoardFit(r){ return EXP&&EXP.party?fitNow(extScale(r.depth||0),EXP.party,roadBoardWeight(r)):null; }
-/** Gold for winning a road foes board, [low, high]: the loot roll + its bonus purses, x fightPay (darkness can add more). */
+/** Gold for winning a road foes board, [low, high]: the loot roll + its bonus purses, x fightPay. */
 function roadBoardGold(r){ const T=TUNE.exterior,bl=T.threat.bonusLoot[(r.threat||2)-1],
   k=extScale(r.depth||0).loot*T.fightGoldMult*fightPay(r);
  return [(55+25*bl)*k,(115+60*bl)*k]; }
