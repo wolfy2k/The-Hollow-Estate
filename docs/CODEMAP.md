@@ -111,7 +111,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (208) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-smoke.js (685) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (689) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (151) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (269) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (215) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:128 Game:161 UIState:195

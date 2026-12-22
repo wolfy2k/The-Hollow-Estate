@@ -155,7 +155,7 @@ const TUNE={
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg/loot grow at kneeRate
   scale:{hpBase:1,hpPerCamp:.14,dmgBase:.8,dmgPerCamp:.08,lootPerCamp:.09,knee:12,kneeRate:.8},
-  torchStep:[8,11],        // road torch drain per crossroads: a full lantern reaches the next camp around Bright (~53)
+  torchStep:[6,8],         // road torch drain per crossroads (was 8-11): a full lantern lasts a stretch and still burns Bright
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor), so the road is never a dead lantern
   // even with no oil left (a stretch costs ~47; oil on top keeps the party Bright/Radiant)
   restTorchGain:30, restTorchFloor:60,
