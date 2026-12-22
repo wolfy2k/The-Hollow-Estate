@@ -402,7 +402,9 @@
       if ($('#modal-root .modal')) return 'a board at a camp asked';
       await waitFor(() => EXP.room === id, 8000);
       if (EXP.room !== id) return 'board at a camp did not walk';
-      await toExterior({ depth: '1' }); const id2 = EXP.map.adj[EXP.room][0];
+      const wall = TUNE.exterior.fightWalledChance; TUNE.exterior.fightWalledChance = 0; // a walled fight has only foes boards
+      try { await toExterior({ depth: '1' }); } finally { TUNE.exterior.fightWalledChance = wall; }
+      const id2 = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle');
       noAmbush(id2); await moveExteriorTo(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });
@@ -432,7 +434,9 @@
       return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
     await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
-      await toExterior({ start: '1' }); const week = G.week, key = JSON.stringify(EXP.map.rooms.map(r => r.type + r.roadName));
+      const wall = TUNE.exterior.fightWalledChance; TUNE.exterior.fightWalledChance = 0; // a walled fight has no board that is not a fight
+      try { await toExterior({ start: '1' }); } finally { TUNE.exterior.fightWalledChance = wall; }
+      const week = G.week, key = JSON.stringify(EXP.map.rooms.map(r => r.type + r.roadName));
       // the first signpost can be a scheduled fight (its boards mix foes and finds): take a board that is not a fight
       const id = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle'); noAmbush(id);
       const chance = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0; // no hidden find mid-leg either
