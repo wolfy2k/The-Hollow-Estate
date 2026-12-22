@@ -170,7 +170,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  ctx.fillStyle='rgba(228,242,255,.9)';
  ctx.beginPath(); ctx.ellipse(postX-1,topY,pw*.74,5.5,-.06,Math.PI,0); ctx.closePath(); ctx.fill();
  if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);
- const lit=signpostLight(rm); drawSignpostLantern(ctx,t,postX,topY,pw,lit);
+ const lit=signpostLight(rm); drawSignpostLantern(ctx,t,postX,topY,pw,lit,rm&&rm.type==='milestone'?1:clamp(EXP.torch/100,0,1));
  const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
  const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
@@ -186,44 +186,30 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  });
  ctx.restore();
 }
-/* Scrolled wrought-iron bracket and four-pane peaked gothic crossroads lantern, `lit` 0 (out, dark glass) … 1:
-   a weak flame turns orange and gutters. */
-function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1){
- const lx=postX-28,ly=topY+24;
- const rm=reducedMotion(),gutter=rm||lit>=.6?1:1+(.6-lit)*Math.sin(t*9.7)*Math.sin(t*4.3);
- const glow=(.76+.18*(rm?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9))*gutter;
- const on=lit>0?1:0,halo=on*glow*(.8+.2*lit),flame=on*glow*(.62+.38*lit),R=22+52*lit;
- const w=(r,g,b,a)=>`rgba(${r},${Math.round(g*(.58+.42*lit))},${Math.round(b*(.25+.75*lit))},${a})`; // weaker = redder
- const swing=extSway(t,postX*.01)*.05;
+/* Scrolled wrought-iron bracket and peaked gothic crossroads lantern in black iron, with the party's own glass and flame in it
+   (lanternGlass: `left` 0..1 = how full). `lit` 0 (out) … 1 is its glow on the night around; a weak flame gutters. */
+function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1,left=1){
+ const lx=postX-28,cy=topY+28,rm=reducedMotion(),gutter=rm||lit>=.6?1:1+(.6-lit)*Math.sin(t*9.7)*Math.sin(t*4.3);
+ const glow=lit>0?(.76+.18*(rm?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9))*gutter*(.8+.2*lit):0,R=22+52*lit;
  ctx.strokeStyle='#0d121a'; ctx.lineWidth=3; ctx.lineCap='round';
  ctx.beginPath();
- ctx.moveTo(postX-pw*.5,topY+10); ctx.quadraticCurveTo(lx+10,topY+5,lx,topY+11);
- ctx.lineTo(lx,ly-11);
+ ctx.moveTo(postX-pw*.5,topY+10); ctx.quadraticCurveTo(lx+10,topY+5,lx,topY+11); ctx.lineTo(lx,topY+13);
  ctx.moveTo(postX-pw*.5,topY+27); ctx.quadraticCurveTo(postX-19,topY+14,lx+7,topY+10);
  ctx.stroke();
- sceneLight(lx,ly+3,8+96*lit,10+90*lit,ctx.globalAlpha*(on?1:.3));
+ sceneLight(lx,cy,8+96*lit,10+90*lit,ctx.globalAlpha*(lit>0?1:.3));
  ctx.save(); ctx.globalCompositeOperation='screen';
- const lg=ctx.createRadialGradient(lx,ly+3,2,lx,ly+3,R);
- lg.addColorStop(0,w(255,212,122,.58*halo)); lg.addColorStop(.55,w(255,168,72,.2*halo));
- lg.addColorStop(1,'rgba(255,156,60,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly+3,R,0,6.283); ctx.fill(); ctx.restore();
- ctx.save(); ctx.translate(lx,ly-11); ctx.rotate(swing); ctx.translate(-lx,-(ly-11));
+ const lg=ctx.createRadialGradient(lx,cy,2,lx,cy,R);
+ lg.addColorStop(0,`rgba(255,${Math.round(190+22*lit)},${Math.round(90+32*lit)},${.58*glow})`);
+ lg.addColorStop(.55,`rgba(255,168,72,${.2*glow})`); lg.addColorStop(1,'rgba(255,156,60,0)');
+ ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,cy,R,0,6.283); ctx.fill(); ctx.restore();
+ ctx.save(); ctx.translate(lx,topY+11); ctx.rotate(extSway(t,postX*.01)*.05); ctx.translate(0,17); // it swings from the bracket
  ctx.fillStyle='#171e28'; ctx.strokeStyle='#04070d'; ctx.lineWidth=1.8;
- ctx.beginPath(); ctx.moveTo(lx-10.5,ly-6); ctx.lineTo(lx,ly-15); ctx.lineTo(lx+10.5,ly-6); ctx.closePath();
- ctx.fill(); ctx.stroke();
- ctx.fillStyle='rgba(224,240,255,.85)';
- ctx.beginPath(); ctx.moveTo(lx-8.5,ly-6.5); ctx.lineTo(lx,ly-14.5); ctx.lineTo(lx+5,ly-9.5); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#141a23';
- ctx.beginPath(); ctx.moveTo(lx-8,ly-6); ctx.lineTo(lx+8,ly-6); ctx.lineTo(lx+6.2,ly+14); ctx.lineTo(lx-6.2,ly+14);
- ctx.closePath(); ctx.fill(); ctx.stroke();
- const gg=ctx.createRadialGradient(lx,ly+3,1,lx,ly+3,10);
- gg.addColorStop(0,w(255,248,214,.96*flame)); gg.addColorStop(.6,w(255,196,92,.9*flame));
- gg.addColorStop(1,w(204,108,34,.82*flame));
- ctx.fillStyle=gg;
- ctx.beginPath(); ctx.moveTo(lx-5.6,ly-3.8); ctx.lineTo(lx+5.6,ly-3.8); ctx.lineTo(lx+4.4,ly+11.5);
- ctx.lineTo(lx-4.4,ly+11.5); ctx.closePath(); ctx.fill();
- ctx.strokeStyle='#0d121a'; ctx.lineWidth=1.3;
- ctx.beginPath(); ctx.moveTo(lx,ly-4); ctx.lineTo(lx,ly+12); ctx.moveTo(lx-5,ly+4); ctx.lineTo(lx+5,ly+4); ctx.stroke();
+ ctx.beginPath(); ctx.moveTo(-10.5,-8); ctx.lineTo(0,-17); ctx.lineTo(10.5,-8); ctx.closePath(); ctx.fill(); ctx.stroke(); // roof
+ ctx.fillStyle='rgba(224,240,255,.85)'; // snow on it
+ ctx.beginPath(); ctx.moveTo(-8.5,-8.5); ctx.lineTo(0,-16.5); ctx.lineTo(5,-11.5); ctx.closePath(); ctx.fill();
+ ctx.fillStyle='#141a23'; ctx.beginPath(); ctx.rect(-7.6,-8,15.2,19.5); ctx.fill(); ctx.stroke(); // frame and foot
+ ctx.fillRect(-9,11,18,2.4);
+ ctx.translate(0,1.6); ctx.scale(.8,.8); lanternGlass(ctx,0,0,left,t,rm);
  ctx.restore();
 }
 /* Outdoor curio / shelter / milestone / roadside-find renderer. */
