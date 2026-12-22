@@ -108,6 +108,7 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
 
 - **Gear cap and prices:** `shop.gearCap` (0 = none) and `shop.gearPrice` (gold per level), e.g. `--set='shop.gearCap=7,shop.gearPrice=[175,350,525,700,875,1050,1225]'`.
 - **Noise:** campaigns are chaotic (one purchase shifts everything after it). The median of 5 seeds moves by 10+ weeks; use 20+ seeds.
+- **`--bossFit=Fair`** (default): bosses are tried at Fair or better, every other quest at `--fit`.
 - **`--fit` gates the bosses:** with a cap of 6 the default `Comfortable` bot never enters Krakonoš, though the same party wins that fight
   100/100 in `fights`. "Not beaten" can mean "not tried": check with `--fit=Fair`.
 
