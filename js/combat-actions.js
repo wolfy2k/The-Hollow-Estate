@@ -29,10 +29,10 @@ function unitInfo(u){ const st=unitStats(u);
  if(u.stun)sts.push('★ Stunned — loses the next turn');
  if(u.mark>0)sts.push(`◎ Marked ${u.mark} rounds · +25% damage taken`);
  u.buffs.forEach(b=>sts.push(Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${v>0?'+':''}${v} ${k.toUpperCase()}`).join(' ')+` · ${b.rounds} rounds`));
- if(u.side==='hero'&&u.hero.affliction){const a=AFFLICTIONS.find(x=>x.n===u.hero.affliction);
-  sts.push('✶ '+u.hero.affliction+(a?' — '+a.d:''));}
- if(u.side==='hero'&&u.hero.virtue){const a=VIRTUES.find(x=>x.n===u.hero.virtue);
-  sts.push('✦ '+u.hero.virtue+(a?' — '+a.d:''));}
+ if(u.side==='hero'&&u.hero.affliction){const a=byKey(AFFLICTIONS,u.hero.affliction);
+  sts.push('✶ '+moodName(u.hero.affliction)+(a?' — '+a.d:''));}
+ if(u.side==='hero'&&u.hero.virtue){const a=byKey(VIRTUES,u.hero.virtue);
+  sts.push('✦ '+moodName(u.hero.virtue)+(a?' — '+a.d:''));}
  setPreview(`<span class="pv-name">${esc(u.name)}</span>
   <span class="pv-line">${u.side==='hero'?CLASSES[u.hero.cls].name+' · Level '+shownLevel(u.hero):ENEMIES[u.key].name} · Rank ${rankOf(u)+1}</span>
   ${u.side==='enemy'&&ENEMIES[u.key].gloss?`<span class="pv-line"><i>${ENEMIES[u.key].gloss}</i></span>`:''}

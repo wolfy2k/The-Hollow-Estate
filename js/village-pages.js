@@ -60,15 +60,15 @@ function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy or resting heroes are dimmed. */
 function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
- const neg=h=>h.quirks.filter(n=>QUIRKS_NEG.some(q=>q.n===n)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
+ const neg=h=>h.quirks.filter(k=>byKey(QUIRKS_NEG,k)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
  const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They are free again next week.'
   :G.gold<cheap?`The cheapest treatment costs ${cheap}g; you have ${G.gold}g.`:'';
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
-  const probs=(h.affliction?pgProblem(h.affliction,'aff',`affliction · stress capped at ${cap}`,
+  const probs=(h.affliction?pgProblem(moodName(h.affliction),'aff',`affliction · stress capped at ${cap}`,
    uiBtn({label:`Cure · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
-   +neg(h).map(n=>pgProblem(n,'neg',(quirkObj(n)||{d:''}).d,
+   +neg(h).map(n=>pgProblem(quirkName(n),'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
    :h.resting?'<span class="small">Resting: back next week.</span>'
@@ -181,7 +181,7 @@ function rosListRow(h){ const sel=h.id===UI.selHero,mh=maxHp(h),s=Math.round(h.s
    <span class="ros-bars"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>
    <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>
    ${levelReady(h)?`<span class="tag lvl">↑ Level ${h.level+2}</span>`:''}
-   ${h.affliction?`<span class="tag aff">${h.affliction}</span>`:h.resting?'<span class="tag">Resting</span>':h.work?workTag(h):''}
+   ${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:h.resting?'<span class="tag">Resting</span>':h.work?workTag(h):''}
   </div></div>`; }
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }

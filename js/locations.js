@@ -108,7 +108,7 @@ function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missio
  if(!f)return null;
  EXP.crests+=f.crests; EXP.busts+=f.busts;
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
- if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.n)){ EXP.loot.push(t.n); f.trinket=t.n; }
+ if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.key)){ EXP.loot.push(t.key); f.trinket=t.n; }
  const cls=heroOf(m,l);
  if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=h.name+' joins the roster';
   G.quests.freed.push(cls); G.quests.heroQuest=null; G.quests.sinceHero=0; }
@@ -173,10 +173,11 @@ function bossObjective(m){ return m.objective==='boss'||m.objective==='captive';
 function classAvailable(c){ return !HERO_QUEST_CLASSES.includes(c)||!!(G&&G.quests&&G.quests.freed.includes(c)); }
 /** Recommended hero level [lo,hi] (as shown to the player) of a location mission, or null. */
 function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; return r||null; }
-/** Embark warning when the party's average shown level is below the mission's recommended minimum ('' = fine). */
-function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return '';
- const avg=hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length;
- return avg<r[0]?`⚠ Party level ${avg.toFixed(1)} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`:''; }
+/** Embark warning when the party's average shown level is below the mission's recommended minimum: {short, long}, or null when it is fine. */
+function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return null;
+ const avg=(hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length).toFixed(1); if(+avg>=r[0])return null;
+ return {short:`Party level ${avg} · advised Level ${r[0]}`,
+  long:`Party level ${avg} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`}; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */
 const FIT_LABELS=['Comfortable','Fair','Hard','Brutal'],FIT_COL=['#9fe8b0','#ffd76a','#ffb07a','#ff8a7a']; // = css .fit-0..3
@@ -225,7 +226,7 @@ function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).f
  return fitAgainst({hp:sh(s.hp),dmg:sh(s.dmg)},hs,set?setPieceWeight(m):1); }
 /** One embark line: foe strength against this party ('' = not a location mission). Hard and Brutal are a warning. */
 function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
- const warn=f.label==='Hard'||f.label==='Brutal';
+ const warn=FIT_LABELS.indexOf(f.label)>=2;
  return `<div class="${warn?'eb-warn':'small'} eb-fit"><p>${warn?'⚠ ':''}Foes ×${f.hp.toFixed(1)} against this party: <b>${f.label}</b>`
   +`${warn?' — better gear and levels, or a smaller step, first':''}.</p></div>`; }
 /** Is a hero of `level0` (0-based) so far below the roster's best that they learn from the veterans (road and locations alike)? */

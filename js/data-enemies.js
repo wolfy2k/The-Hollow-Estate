@@ -116,6 +116,7 @@ const ENEMIES={
           {n:'Winter Whisper',from:[3,4],to:[2,3,4],acc:90,crit:0,mult:0,stress:14},
           {n:'Frostbite Touch',from:[2,3],to:[1,2,3],acc:86,crit:6,mult:.8,fx:{blight:[3,3,70]}}]}
 };
+stableKeys(...Object.values(ENEMIES).map(e=>e.skills));
 /** Stress an enemy skill deals to a hero: its listed value scaled by TUNE.stress.enemyMult. */
 function skillStress(sk){ return Math.round((sk.stress||0)*TUNE.stress.enemyMult); }
 /** What a location boss does on stage: `col` of its ring and burst, the half-HP turn (banner, line, narrator, optional `torch` = the

@@ -35,7 +35,7 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
   out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,label:room.rested?'Rested':'Rest by the Fire',
    sub:room.rested?'done at this camp':'heal · calm · '+(gl>0?'+'+gl+' light':'lantern full'),
    title:`Once per camp: heal and calm the party, and relight the lantern (at least ${TUNE.exterior.restTorchFloor} light)`})); }
- if(open&&room.type==='curio')go('search','Investigate',esc(room.curio));
+ if(open&&room.type==='curio')go('search','Investigate',esc(findCurio(room.curio).n));
  if(open&&room.type==='treasure')go('chest',ext?'Loot the Strongbox':'Loot the '+place().strong,ext?'snowbound':place().loot);
  if(open&&room.type==='rest')go('fire',ext?'Rest at Lean-To':'Rest Here','once');
  if(open&&(room.type==='battle'||room.type==='boss'))out.push(actCard({art:'swords',main:true,act:'enterRoomCombat',
@@ -61,7 +61,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
     table:curio.withItem||curio.bare}):'')
    +uiBtn({act:'leaveCurio',tone:'quiet',cls:'dock-leave',label:'Leave it be'});
  } else if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj){ // mid-road no supply works: no belt
-  h=actCard({art:'search',main:true,act:'approachObject',label:'Investigate',sub:esc(s.extRoadObj.name)})
+  h=actCard({art:'search',main:true,act:'approachObject',label:'Investigate',sub:esc(findCurio(s.extRoadObj.name).n)})
    +actCard({art:'sign',act:'leaveCurio',label:'Continue',sub:'pass it by'});
  } else { const cards=roomCards(room);
   h=supplyBelt(room)+cards.join('');
@@ -184,11 +184,11 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   if(isExterior()){
    const keepG=Math.round(EXP.gold*TUNE.exterior.retreatGoldKeep),dropG=EXP.gold-keepG;
    setPreview(`<span class="pv-name">Retreat?</span>
-    <span class="pv-line">Keep <b>${keepG}g</b> (drop <b>${dropG}g · 40%</b> in the snow) · keep ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
+    <span class="pv-line">Keep <b>${keepG}g</b> (drop <b>${dropG}g · 40%</b> in the snow) · keep ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
     <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>
     <button class="ghost" data-act="cancelRetreat">Stay</button></span>`); return;
   }
-  const loot=`${EXP.gold} gold · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.join(', '):''}`;
+  const loot=`${EXP.gold} gold · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''}`;
   setPreview(`<span class="pv-name">Retreat?</span>
    <span class="pv-line">Keep <b>${loot}</b> · objective ${EXP.objectiveDone?'<b>complete, but the reward is forfeited — use Return in Triumph</b>':'<b>lost</b>'} · party <b>+${TUNE.expedition.retreatStress} stress</b></span>
    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">Retreat</button>

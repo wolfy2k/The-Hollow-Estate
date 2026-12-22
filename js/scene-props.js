@@ -286,7 +286,7 @@ function propGrade(ctx,room,x,y){
 function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
  if(active&&interactive){ ctx.textAlign='center';
   const hover=!!s.hoverObj;
-  let label=room.type==='curio'?room.curio:place().rooms[room.type];
+  let label=room.type==='curio'?findCurio(room.curio).n:place().rooms[room.type];
   if(s.curioChoice&&hover){
    const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
    label=hasItem?`${tapVerb()} · Use ${PROVISIONS[curio.item].n}`:tapVerb()+' · Search Bare-handed';

@@ -17,7 +17,7 @@ function summitMapRules(m,rooms,depth,far){ const loc=missionLocation(m);
  if(m.objective==='ascent'){ const r=rooms[far]; r.peak=true; r.type='empty'; r.curio=null; r.scouted=true; }
  if(m.objective==='kindle'){ const beacon=SUMMIT_CURIOS.find(c=>c.beacon);
   const can=rooms.filter(r=>r.id&&r.type!=='boss'&&r.type!=='rest').sort((a,b)=>depth[b.id]-depth[a.id]);
-  const pickN=spreadPick(can,m.need+1); pickN.forEach(r=>{ r.type='curio'; r.curio=beacon.n; }); }
+  const pickN=spreadPick(can,m.need+1); pickN.forEach(r=>{ r.type='curio'; r.curio=beacon.key; }); }
  if(m.objective==='hunt'){ const bat=rooms.filter(r=>r.type==='battle').sort((a,b)=>depth[a.id]-depth[b.id]);
   spreadPick(bat,m.need+TUNE.summit.huntSpare).forEach(r=>{ r.alpha=true; }); } }
 /** n items spread evenly through a sorted list (all of them if there are fewer). */

@@ -170,7 +170,6 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
 function rankFit(h,rank){ const sks=heroSkills(h);
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
  return {usable,total,tone:usable>=Math.min(3,total)?'good':usable>=2?'warn':'bad'}; }
-function shortRole(cls){ return roleLine(cls).replace(/^.*from /,'Best: '); }
 function bestPartyOrder(slots){ const cur=[0,1,2,3].map(i=>slots[i]||null);
  if(!cur.some(Boolean))return cur;
  const score=arr=>arr.reduce((s,id,i)=>{ const h=id?heroById(id):null; return s+(h?rankFit(h,i+1).usable:0); },0);
@@ -195,7 +194,7 @@ function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,fit=h
    aria:`Remove ${esc(h.name)} from rank ${i+1}`,title:'Remove from party'})}</div>`;
  const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div><div class="emb-meta">`
   +`<span class="rank-fit ${fit.tone}" title="Usable skills from Rank ${i+1}">${fit.usable}/${fit.total} skills usable${fit.tone==='bad'?' ⚠':''}</span>`
-  +`<span class="small slot-role">${shortRole(h.cls)}</span>${heroTags(h)}</div>`;
+  +`<span class="small slot-role">${roleLine(h.cls,true)}</span>${heroTags(h)}</div>`;
  return `<div class="panel slot filled${i===0?' front-slot':''}" data-rank="${i}" data-hero="${h.id}">`
   +`${rank}${pgWho(h)}<div class="pg-mid">${mid}</div>${acts}${prev}</div>`; }
 function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(Boolean));
@@ -221,8 +220,8 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
 /** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
 function embarkNotesHTML(m,ids,strained){ const f=partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
  if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="Foes ×${f.hp.toFixed(1)} against this party">Foes ×${f.hp.toFixed(1)} · ${f.label}</span>`); const pc=missionPayChip(m,ids); if(pc)out.push(pc);
- if(lv)out.push(`<span class="eb-chip warn" title="${lv.replace(/^⚠ /,'')}">⚠ ${lv.match(/Party level [\d.]+ is below the advised Level \d+/)[0].replace(' is below the advised',' · advised')}</span>`);
- strained.forEach(h=>out.push(`<span class="eb-chip warn" title="Near their breaking point: the tavern and abbey exist for a reason">⚠ ${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+h.affliction+')':''}</span>`));
+ if(lv)out.push(`<span class="eb-chip warn" title="${lv.long}">⚠ ${lv.short}</span>`);
+ strained.forEach(h=>out.push(`<span class="eb-chip warn" title="Near their breaking point: the tavern and abbey exist for a reason">⚠ ${esc(h.name.split(' ')[0])} ${Math.round(h.stress)} stress${h.affliction?' ('+moodName(h.affliction)+')':''}</span>`));
  return out.length?`<div class="eb-notes">${out.join('')}</div>`:''; }
 function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;

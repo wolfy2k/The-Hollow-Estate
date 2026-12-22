@@ -4,17 +4,17 @@ Index only. Functions of a file: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`
 Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files. Scripts load in this order (one shared global scope).
 
 ## js/ (load order)
-- js/core.js (76) Helpers, dev-speed flag, and the delegated data-act input dispatch.
-- js/data.js (81) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
-- js/data-classes.js (134) Hero classes and their combat skills.
-- js/data-enemies.js (131) Enemy definitions and skill sets.
-- js/data-missions.js (239) Mission objectives and room curio outcome tables.
+- js/core.js (81) Helpers, dev-speed flag, and the delegated data-act input dispatch.
+- js/data.js (86) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
+- js/data-classes.js (136) Hero classes and their combat skills.
+- js/data-enemies.js (132) Enemy definitions and skill sets.
+- js/data-missions.js (243) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (197) Central balance, threshold, chance and combat-timing constants.
-- js/data-summit.js (163) The Ještěd Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+- js/data-summit.js (166) The Ještěd Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
-- js/state.js (188) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
+- js/state.js (191) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (241) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (135) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
@@ -116,7 +116,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-smoke.js (731) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (151) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (277) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (217) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Unit:72 Provision:87 Mission:91 Place:99 RoadLeg:101 Combat:106 Room:112 Expedition:128 Game:161 UIState:197
+- dev/types.d.ts (226) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 Named:72 Skill:74 HeroClass:75 Curio:78 Unit:81 Provision:96 Mission:100 Place:108 RoadLeg:110 Combat:115 Room:121 Expedition:137 Game:170 UIState:206
 
 ## css/
 - css/base.css (439) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:184 · Modals & Map Nodes:185 · Embark, Destinations & Party Slots:257 · Short Landscape & Portrait Overrides:325 · Checklist, Toast, Spend Feedback & Mobile Topbar:346
@@ -124,4 +124,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (676) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:81 · Corner HUD:108 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:130 · Pages in modals:143 · Supplies page: storehouse list, curios beside the heirloom broker:287 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:319 · Life:375 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:662
 
-Total JS: 17059 lines in 101 files.
+Total JS: 17082 lines in 101 files.

@@ -49,6 +49,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
 <script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','errand','mine','summit','works','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/data-classes.js"></script>
 <script src="js/data-enemies.js"></script>

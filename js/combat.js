@@ -17,13 +17,13 @@ function usableSkills(u){ const rank=rankOf(u)+1;
 /* the enemy's next skill is rolled once and kept, so the telegraph is the truth */
 function nextSkillOf(u){ const usable=usableSkills(u);
  if(!usable.length){ u.nextSkill=null; return null; }
- if(!u.nextSkill||!usable.some(s=>s.n===u.nextSkill))u.nextSkill=pick(usable).n;
- return usable.find(s=>s.n===u.nextSkill); }
+ if(!u.nextSkill||!byKey(usable,u.nextSkill))u.nextSkill=pick(usable).key;
+ return byKey(usable,u.nextSkill); }
 /** Ranks as a short span: [2,3,4] -> "2–4", [1,3] -> "1,3". */
 function rankSpan(rs){ const a=[...rs].sort((x,y)=>x-y),run=a.every((r,i)=>!i||r===a[i-1]+1);
  return a.length>1&&run?a[0]+'–'+a[a.length-1]:a.join(','); }
 /* Intent plus whom it aims at (`tgt`: hero ranks, or "all"), from the very skill nextSkillOf keeps. */
-function intentOf(u){ const it=intentBase(u),sk=!u.stun&&u.nextSkill?skillsOf(u).find(s=>s.n===u.nextSkill):null;
+function intentOf(u){ const it=intentBase(u),sk=!u.stun&&u.nextSkill?byKey(skillsOf(u),u.nextSkill):null;
  if(sk&&it.kind!=='move')it.tgt=Array.isArray(sk.to)?rankSpan(sk.to):'all';
  return it; }
 function intentBase(u){

@@ -32,7 +32,7 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
   else if(i<battleCount+2)r.type='curio';
   else if(i===battleCount+2)r.type='treasure';
   else if(i===battleCount+3)r.type='rest'; });
- rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission).filter(c=>!c.beacon)).n; });
+ rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission).filter(c=>!c.beacon)).key; });
  summitMapRules(mission,rooms,depth,far);
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);

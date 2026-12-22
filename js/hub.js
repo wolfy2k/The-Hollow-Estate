@@ -76,7 +76,7 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
  for(const h of ready.filter(x=>x.stress>=70)){ const at=['abbey','tavern'].find(k=>reliefCan(k).includes(h));
   if(at)r.push(need('h'+h.id,first(h),`${Math.round(h.stress)} stress — near breaking · ease it at the ${vBuildOf(at).n}`,
    'hubTab',at,{hero:h,hot:1})); }
- for(const h of cureCan())r.push(need('h'+h.id,first(h),`${esc(h.affliction)} · cure at the Sanitarium (${sanCost('aff',h)}g)`,
+ for(const h of cureCan())r.push(need('h'+h.id,first(h),`${esc(moodName(h.affliction))} · cure at the Sanitarium (${sanCost('aff',h)}g)`,
   'hubTab','sanitarium',{hero:h,hot:1}));
  return r; }
 /** Heroes with enough XP for the next level: the tile opens their page, where the Level up button waits. */

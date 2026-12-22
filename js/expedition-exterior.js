@@ -50,7 +50,7 @@ function expandCrossroadsOn(map,roomId){
    id,x:nextDepth,y:(cur.y||0)+(bIdx-1)*.95,type,
    depth:nextDepth,roadName,uncharted,expanded:false,branchIdx:bIdx,parent:roomId,
    visited:false,scouted:true,cleared:type==='milestone',
-   curio:type==='curio'?pick(EXT_CURIOS).n:null
+   curio:type==='curio'?pick(EXT_CURIOS).key:null
   };
   if(camp)room.camp=camp;
   map.rooms.push(room);
@@ -155,7 +155,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
 /* Start a roadside curio encounter mid-leg. */
 function startRoadCurio(leg){
  const s=scene(),curio=findCurio(leg.curioName);
- s.extRoadObj={kind:'curio',name:curio.n,p:leg.splitP};
+ s.extRoadObj={kind:'curio',name:curio.key,p:leg.splitP};
  s.curioChoice=false; s.busy=false; s.transit=null;
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  showBanner('ROADSIDE FIND',curio.n,false,1800);
@@ -189,7 +189,7 @@ async function moveExteriorTo(nextId){
  /** @type {'curio'|'ambush'|null} */ let eventKind=null;
  let curioName='';
  if(isAmbushLeg(EXP.map,to.depth||0))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg, expedition-camp.js)
- else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).n; }
+ else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
  extStepTorch(to);
  if(!eventKind){
   await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:!isQuietTrack(to)});

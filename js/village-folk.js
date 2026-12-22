@@ -21,7 +21,7 @@ function villageWaitingHTML(houses,cs){ const at=villageWaiting(houses),offs=[-.
   const [hx,hy]=houses[id],off=offs[j]||.84,x=VMARGIN+hx+1+off,y=VMARGIN+hy+1.88+(j%2)*.05;
   const gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
   out.push(`<i class="vwk vhero vidle" data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}`
-   +`${h.affliction?' ('+esc(h.affliction)+')':' (resting)'}" style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,`
+   +`${h.affliction?' ('+esc(moodName(h.affliction))+')':' (resting)'}" style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,`
    +`${(y*cs).toFixed(1)}px);z-index:${12+hy};animation-delay:-${(j*1.3).toFixed(1)}s">`
    +`${glow}<i class="vwk-flip" style="transform:scaleX(${off<0?1:-1})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`); });
  return out.join(''); }

@@ -7,8 +7,8 @@ function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return
  EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100); SFX.sparkle();
  const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
  motes(la.x,la.y,26,'255,190,90');
- scene().floaters=scene().floaters.filter(f=>!/ light$/.test(f.text)); // a quick re-press replaces the old text
- floater(la.x,la.y-10,`+${TUNE.torch.oilGain} light`,'#ffd278',26);
+ scene().floaters=scene().floaters.filter(f=>f.tag!=='light'); // a quick re-press replaces the old text
+ floater(la.x,la.y-10,`+${TUNE.torch.oilGain} light`,'#ffd278',26); scene().floaters.at(-1).tag='light';
  narrate('Oil feeds the lantern. Shadows retreat to a respectful distance.',3000);
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EXP.prov.food--;

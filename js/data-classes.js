@@ -4,6 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== DATA ============================== */
+/** @type {Record<string,HeroClass>} */
 const CLASSES={
  knight:{name:'Lantern Knight',img:'assets/h-knight.webp',hp:38,dmg:[6,11],spd:4,dodge:5,prot:25,crit:6,
   desc:'A sworn shield of the estate roads. Where this lantern stands, the dark must knock first.',
@@ -113,6 +114,7 @@ const CLASSES={
    {n:'Chain Bind',from:[2,3],to:[1,2],acc:85,crit:3,mult:.4,fx:{stun:55},desc:'Wrapped in chain. Stun chance.'},
    {n:'Gaff Spike',from:[1,2],to:[1,2],acc:90,crit:12,mult:.9,desc:'The butt-spike, for when they come close.'}]}
 };
+stableKeys(...Object.values(CLASSES).map(c=>c.skills));
 /* Hero walk animation: every hero is rigged (scene-paint-heroes.js), which overwrites its entry with the rig's frames and
    stride; the values below are only the defaults used until the rig registers. `start` frames from the standing pose into
    the first stride, a `loop` of one gait cycle (two steps), `stop` frames back to standing. loop: where each loop frame

@@ -110,7 +110,7 @@ async function skillSupport(actor,skill,t,fx,s){
    t.hero.stress-=sh; t.glowT=Math.max(t.glowT||0,.7);
    if(sh)floater(t.x,fy(t,50),'−'+sh+' stress','#bfe3ff',26);
    motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
-  if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.n});
+  if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.key); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.key});
    floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(' '),'#ffe9b8',22);
    (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'255,215,140'}); }
 }
@@ -160,7 +160,7 @@ function skillStatus(skill,t,tst,fx,ast){ const pw=d=>Math.max(1,Math.round(d*(1
      floater(t.x,fy(t,75),'STUNNED','#ffe9a8',27); SFX.bell(); }
     else floater(t.x,fy(t,75),'★ stun resisted','#c9d4e4',19); }
    if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),'◎ MARKED','#ff9ecf',23); }
-   if(fx.debuff){ t.buffs=t.buffs.filter(b=>b.src!==skill.n); t.buffs.push({mod:fx.debuff,rounds:fx.rounds||2,src:skill.n});
+   if(fx.debuff){ t.buffs=t.buffs.filter(b=>b.src!==skill.key); t.buffs.push({mod:fx.debuff,rounds:fx.rounds||2,src:skill.key});
     floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${k.toUpperCase()}`).join(' '),'#c9a7e8',21); }
    if(fx.pull){const r0=rankOf(t);shiftUnit(t,-fx.pull);if(rankOf(t)!==r0)floater(t.x,fy(t,75),'DRAGGED','#bfe3ff',22);}
    if(fx.push){const r0=rankOf(t);shiftUnit(t,fx.push);if(rankOf(t)!==r0)floater(t.x,fy(t,75),'SHOVED','#bfe3ff',22);}
@@ -210,11 +210,11 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
    clog(esc(u.name)+' is stunned and loses the turn.');
    updateHUD(); await gsleep(TUNE.ms.stunSkip); continue; }
   if(u.side==='hero'){
-   const aff=AFFLICTIONS.find(a=>a.n===u.hero.affliction);
+   const aff=byKey(AFFLICTIONS,u.hero.affliction);
    if(aff&&Math.random()<aff.refuse){
     showBanner(u.name.toUpperCase()+' REFUSES','“'+pick(aff.barks)+'”',true,1500);
     clog(`${esc(u.name)} (${aff.n}) refuses to act!`);
-    if(aff.n==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
+    if(aff.key==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
     SFX.stress(); updateHUD(); await gsleep(1150); continue; }
    C.phase='player'; save();
    showBanner(u.name.toUpperCase()+'’S TURN',

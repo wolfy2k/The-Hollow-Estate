@@ -223,13 +223,13 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
  let kind='',label='',active=false,spent=false;
  if(roadObj){
-  kind=extPropKind(roadObj.name); label=roadObj.name; active=true;
+  kind=extPropKind(roadObj.name); label=findCurio(roadObj.name).n; active=true;
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; active=true; // portrait: a longer plate runs under the boards; the flag there names the camp
    label=PORTRAIT?'Ride Home':'Camp '+(room.camp||'')+(SHORT?' · Ride Home':' · Ride Home (safe return)'); }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
-   label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':room.curio;
+   label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':findCurio(room.curio).n;
    active=!spent;
   }
  }

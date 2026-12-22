@@ -34,6 +34,7 @@ const SUMMIT_GOALS={ascent:()=>'Reach the summit cross',kindle:m=>`Light ${m.nee
  race:m=>`Explore ${m.need} of ${m.rooms} before the storm`};
 MISSIONS.splice(MISSIONS.findIndex(m=>m.id==='exterior'),0,...SUMMIT_MISSIONS);
 /** Curios of the summit (props: js/scene-props-summit.js). The beacon (`beacon`) stands only on The Weather Crosses. */
+/** @type {Curio[]} */
 const SUMMIT_CURIOS=[
  {n:'Weather Cross Beacon',beacon:1,d:'An iron cross on the ridge, a fire basket at its foot. Nobody has lit it for thirty winters.',
   item:'oil',itemLabel:'Feed the basket with oil (the lantern keeps its light)',
@@ -103,12 +104,14 @@ Object.assign(ENEMIES,{
           {n:'Avalanche',from:[1,2,3,4],to:'allE',acc:82,crit:4,mult:.5,fx:{debuff:{spd:-3},rounds:2}},
           {n:'Whiteout',from:[1,2,3,4],to:[2,3,4],acc:90,crit:0,mult:.3,stress:9,fx:{debuff:{acc:-12},rounds:2}},
           {n:'The Mountain Calls Your Name',from:[1,2,3,4],to:[3,4],acc:90,crit:4,mult:.5,stress:14,fx:{pull:2}}]}});
+stableKeys(SUMMIT_CURIOS,ENEMIES.alpha.skills,ENEMIES.krakonos.skills);
 /* Krakonoš at half HP: the ridge heaves and the party lands in another order (`shuffle`, js/combat-effects.js bossTurn). */
 BOSS_ACTS.krakonos={col:'200,225,255',flash:'170,200,255',turn:'THE MOUNTAIN TURNS',line:'“You climbed in the wrong order.”',
  say:'Krakonoš strikes the rock with his staff. The ridge heaves, and the party is thrown about like dice.',shuffle:1,
  dies:'Krakonoš sits down on the rock, slowly, as an old man does. When the snow clears, there is only the rock.'};
 TRINKETS.push({id:'t18',n:'Krakonoš’s Walking Staff',d:'+2 SPD, +6 PROT, −10% stress taken',mod:{spd:2,prot:6,stressRes:10},
  unique:true});
+stableKeys(TRINKETS);
 PLACES.summit={
  narr:'summit',map:'The Ridge Chart',doneLine:'The objective is met. The mountain would let you climb down now. The weather may not.',
  rooms:{entrance:'The Tree Line',battle:'A Wind-Scoured Clearing',curio:'Something on the Ridge',treasure:'The Weather Hut',

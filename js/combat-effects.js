@@ -29,8 +29,8 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  h.resolved=true;
  const virtue=Math.random()<TUNE.stress.virtueChance;
  const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
- if(virtue){h.virtue=obj.n;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
- else{h.affliction=obj.n;h.virtue=null;}
+ if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
+ else{h.affliction=obj.key;h.virtue=null;}
  clog(`${esc(h.name)} ${virtue?'is':'becomes'} ${obj.n}! ${obj.d}.`);
  // banner and the party's reaction carry it — the camera does not move
  showBanner((virtue?'✦ ':'✕ ')+obj.n.toUpperCase(),
@@ -46,7 +46,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
   floater(x.x,fy(x,44),virtue?pick(['“Hold on — hold on!”','“There it is. Courage.”','“We stand, then.”'])
    :pick(['“Stay with us!”','“Oh, no. No no no.”','“Breathe. Breathe!”']),
    virtue?'#9fe8d8':'#ffab9e',19,true); });
-  if(obj.n==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
+  if(obj.key==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
  updateHUD(); await gsleep(1500); }
 async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  const wasDd=u.dd; u.hp-=amt; u.flash=1; u.hurt=1;
@@ -97,11 +97,11 @@ function shiftUnit(u,delta){ const C=EXP.combat;
 function skillKind(actor,skill){ const fx=skill.fx||{};
  if(fx.heal||fx.stressHeal||skill.to==='ally'||skill.to==='allA')return 'support';
  if(skill.to==='self')return 'support';
- const n=skill.n;
+ const n=skill.key;
  if(/Bolt|Shard|Flask|Incendiary|Cloud|Snare|Spit|Stare|Wail|Howl|Gaze|Scream|Bell|Hymn|Dirge|Chastise|Grasp|Whiteout|Heartfreeze|Rules|Service|Chill/.test(n))return 'projectile';
  if(skill.to==='allE')return 'aoe';
  return 'melee'; }
-function projKind(skill){ const n=skill.n;
+function projKind(skill){ const n=skill.key;
  if(/Bolt|Snare/.test(n))return 'bolt';
  if(/Shard|Grasp|Whiteout|Heartfreeze|Chill/.test(n))return 'ice';
  if(/Flask|Incendiary|Cloud|Spit/.test(n))return 'flask';

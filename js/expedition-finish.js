@@ -41,7 +41,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  G.stats.expeditions++; G.stats.goldEarned+=totalGold;
  if(retreated)G.stats.retreats++; if(!success&&!retreated)G.stats.wipes++;
  EXP.combatState=null; EXP.roadLeg=null; const newTrinkets=[];
- EXP.loot.forEach(name=>{ const t=TRINKETS.find(x=>x.n===name);
+ EXP.loot.forEach(k=>{ const t=byKey(TRINKETS,k);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
  passWeek();
@@ -150,8 +150,8 @@ function finishHeroRows(survivors,success,seal=false){
   if(up)notes.push(`${esc(h.name)} is ready for Level ${h.level+2}: raise it on their page in the Roster.`);
   h.hp=maxHp(h);
   if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
-   if(addQuirk(h,q))gained.push(q.n); }
-  if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${h.affliction}.`);h.affliction=null;}
+   if(addQuirk(h,q))gained.push(q.key); }
+  if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${moodName(h.affliction)}.`);h.affliction=null;}
   h.virtue=null;
   // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
@@ -161,7 +161,7 @@ function finishHeroRows(survivors,success,seal=false){
     <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
     ${sumXpHTML(h,st0.xp)}
-    <div>${h.affliction?`<span class="tag aff">${h.affliction}</span>`:''}${gained.map(n=>{const pos=QUIRKS_POS.some(x=>x.n===n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${n}</span>`;}).join('')}</div></div></div>`); });
+    <div>${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:''}${gained.map(n=>{const pos=byKey(QUIRKS_POS,n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${quirkName(n)}</span>`;}).join('')}</div></div></div>`); });
  return {notes,heroRows};
 }
 /* Campaign-complete recap: presentation of data the campaign already keeps. */

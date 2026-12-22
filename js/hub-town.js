@@ -36,7 +36,7 @@ const SHORT_WHY='Needs four ready heroes to march',WORK_AWAY='At work: call them
 function reliefCan(kind){ return villageHouses()[kind]&&reliefSlots(kind).left
  ?G.roster.filter(h=>!reliefWhy(kind,h)&&(kind==='tavern'||h.stress>=50)):[]; }
 /** Heroes the Sanitarium can rid of a bad quirk right now (bed free, gold enough). */
-function quirkCan(){ const neg=h=>h.quirks.some(q=>QUIRKS_NEG.some(x=>x.n===q));
+function quirkCan(){ const neg=h=>h.quirks.some(k=>byKey(QUIRKS_NEG,k));
  return villageHouses().sanitarium&&reliefSlots('sanitarium').left
   ?G.roster.filter(h=>heroReady(h)&&neg(h)&&G.gold>=sanCost('quirk',h)&&!restLeavesShort(h)):[]; }
 /** Hero upgrades sold by a house: the Blacksmith (weapon, armour) or the Guild Hall (skill). */
@@ -80,12 +80,12 @@ function sanPay(h,cost){ if(!h||!heroReady(h)||!reliefSlots('sanitarium').left||
 function treatAffliction(id){ const h=heroById(id); if(!h||!h.affliction)return; const cost=sanCost('aff',h);
  if(!sanPay(h,cost))return; const aff=h.affliction;
  h.affliction=null; h.stress=Math.min(h.stress,TUNE.relief.sanitarium.affStressCap); SFX.bell(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${h.name.split(' ')[0]} is cured of ${aff}`); }
+ toast(`−${cost}g · ${h.name.split(' ')[0]} is cured of ${moodName(aff)}`); }
 function treatQuirk(id,quirk){ const h=heroById(id);
- if(!h||!h.quirks.includes(quirk)||!QUIRKS_NEG.some(q=>q.n===quirk))return; const cost=sanCost('quirk',h);
+ if(!h||!h.quirks.includes(quirk)||!byKey(QUIRKS_NEG,quirk))return; const cost=sanCost('quirk',h);
  if(!sanPay(h,cost))return;
  h.quirks=h.quirks.filter(n=>n!==quirk); SFX.heal(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${h.name.split(' ')[0]} is rid of ${quirk}`); }
+ toast(`−${cost}g · ${h.name.split(' ')[0]} is rid of ${quirkName(quirk)}`); }
 /** Trinkets on sale this week that are still not owned (one found on the road drops out). */
 function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(id)&&TRINKETS.some(t=>t.id===id)); }
 /* ---- Storehouse: provisions are bought here and packed from G.store on the embark screen ---- */
