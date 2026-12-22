@@ -1,7 +1,6 @@
 # Naměřená data o vyvážení hry
 
-Podklad pro každou další práci na vyvážení: **než změníš číslo, podívej se sem; po větší změně tabulky přeměř** (`npm run sim -- report`,
-asi 4 minuty) a porovnej je v `git diff`. Jak simulátor funguje a co umí bot: `docs/BALANCE-TOOLS.md`. Rozhodnutí vlastníka jsou v `docs/DESIGN-*.md`,
+Podklad pro každou další práci na vyvážení: **než změníš číslo, podívej se sem.** Přeměřuje se jen zřídka, viz „Kdy přeměřit“. Jak simulátor funguje a co umí bot: `docs/BALANCE-TOOLS.md`. Rozhodnutí vlastníka jsou v `docs/DESIGN-*.md`,
 otevřené úkoly v `TODO.md`. Tabulky mezi značkami přepisuje příkaz, zbytek je psaný ručně.
 
 ## Jak s čísly zacházet
@@ -12,6 +11,22 @@ otevřené úkoly v `TODO.md`. Tabulky mezi značkami přepisuje příkaz, zbyte
 - **„Bot to nezvládl“ může znamenat „ani to nezkusil“.** Na quest jde jen při Fit Comfortable, na bosse při Fair (`--fit`, `--bossFit`). Ověř to přímo v `fights`.
 - **Po Krakonošovi bot už jen chodí po Cestě**, protože finální lokace neexistuje. Zlato v týdnu 80 je proto z části umělé.
 - Čísla starší než 2026-12-22 (v `TODO.md` a `DESIGN-*.md`) jsou od slabšího bota a hra v nich vychází těžší a chudší, než je.
+
+## Kdy přeměřit
+`npm run sim -- report` (asi 4 minuty), potom porovnat `git diff` a opravit ručně psané závěry, které už neplatí.
+
+**Ano, jednou na konci celé práce:**
+- je hotový a vlastníkem schválený blok změn, který hýbe tempem, příjmem nebo silou party či nepřátel v celé kampani;
+- přibyla lokace, boss, třída hrdiny, úroveň nebo se změnila schopnost bota;
+- seznam „Změny od posledního měření“ má kolem pěti položek, nebo se chystá velké rozhodnutí a seznam není prázdný;
+- řekne si o to vlastník.
+
+**Ne:** texty, grafika, zvuk, UI, refaktoring; jedno malé číslo (jen ho připiš do seznamu níž); zkoušení variant.
+Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`; celý report na zkoušku jen s `--out=` mimo repozitář.
+
+### Změny od posledního měření
+Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
+- (nic)
 
 ## Naměřené tabulky
 

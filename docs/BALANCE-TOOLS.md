@@ -119,7 +119,7 @@ What each part is worth is in `docs/BALANCE-DATA.md`. Campaign tables made befor
 
 ## `npm run sim -- report`
 Measures the whole game (four player policies, `--seeds=40` campaigns of `--weeks=80` each, half as many for the last two; ~4 min on 4 cores, worker threads) and rewrites the tables
-between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else in that file is written by hand. Run it after a balance change and read the
+between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else in that file is written by hand. Run it only in the cases listed there under "Kdy přeměřit" (once, at the end of a block of changes) and read the
 `git diff`. `--out=file.md` writes elsewhere, `--set=...` measures a variant. The policies are `PLAYERS` in `tools/sim/report.mjs`.
 
 ## What is not modelled
