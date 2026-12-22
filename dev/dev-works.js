@@ -45,15 +45,15 @@
       G.roster.splice(G.roster.indexOf(e), 1); G.roster.splice(4, 99); // four heroes left, one at work
       return (workWhy(d, 'mine') === 'Needs four ready heroes to march' || workWhy(b, 'mine') === 'Resting') || 'short: ' + workWhy(d, 'mine');
     });
-    await step('works: a week delivers 3 rations at +8 (Level 2), 1 ration at +16 (Level 1); gold needs no storehouse room', async () => {
+    await step('works: a week delivers 4 rations at +8 (Level 2), 2 rations at +16 (Level 1); gold needs no storehouse room', async () => {
       const [a, b] = await setup(5, 5000); put('lodge', a, 1, 'game'); const w0 = G.week;
       week(); const s = worksData().sites.lodge;
-      if (G.store.food !== 3 || a.stress !== 8 || s.last.food !== 3 || s.total.food !== 3 || s.worked !== 1) return 'L2: ' + G.store.food + '/' + a.stress;
+      if (G.store.food !== 4 || a.stress !== 8 || s.last.food !== 4 || s.total.food !== 4 || s.worked !== 1) return 'L2: ' + G.store.food + '/' + a.stress;
       if (G.week !== w0 + 1) return 'calendar';
       workRecall(a.id); G.store.food = 0; a.stress = 0; put('lodge', b, 0, 'game'); week();
-      if (G.store.food !== 1 || b.stress !== 16) return 'L1: ' + G.store.food + '/' + b.stress;
+      if (G.store.food !== 2 || b.stress !== 16) return 'L1: ' + G.store.food + '/' + b.stress;
       workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
-      return (G.gold === g + 270 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
+      return (G.gold === g + 540 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
     });
     await step('works: Until stopped, 1 week and 2 weeks end by themselves; the ledger and XP stay honest', async () => {
       const [a] = await setup(5, 5000); const xp = a.xp; put('mine', a, 1, 'seam', 1); const g0 = G.gold; week(); const s = worksData().sites.mine;
@@ -61,7 +61,7 @@
       put('mine', a, 1, 'seam', 2); week(); if (!a.work || s.left !== 1) return 'two weeks, first: left ' + s.left;
       week(); if (a.work || s.last.home.why !== 'weeks') return 'two weeks, second';
       week(); if (!s.last.idle) return 'no idle note';
-      return (s.total.gold === 360 && G.gold === g0 + 360 && s.worked === 3 && a.xp === xp && a.stress === 24) || `ledger ${s.total.gold}/${s.worked}`;
+      return (s.total.gold === 720 && G.gold === g0 + 720 && s.worked === 3 && a.xp === xp && a.stress === 24) || `ledger ${s.total.gold}/${s.worked}`;
     });
     await step('works: a stress line ends the plan BEFORE it is passed; no worker ever exceeds it, whatever the level', async () => {
       await setup(5, 9999);
@@ -73,16 +73,16 @@
       const [h] = await setup(5, 9999); put('mine', h, 1, 'seam'); for (let i = 0; i < 9; i++) week();
       return (worksData().sites.mine.worked === 5 && h.stress === 40) || 'Careful, Level 2: ' + worksData().sites.mine.worked + ' weeks';
     });
-    await step('works: a full storehouse delivers what fits, then ends the plan with no stress', async () => {
-      const [a, b] = await setup(5, 5000); put('lodge', a, 2, 'game'); G.store.food = storeCap('food') - 2; week();
+    await step('works: a full storehouse takes what fits; pelts pay for the rest and the plan goes on', async () => {
+      const [a, b] = await setup(5, 5000); put('lodge', a, 2, 'game'); G.store.food = storeCap('food') - 2; let g = G.gold; week();
       const s = worksData().sites.lodge;
-      if (G.store.food !== storeCap('food') || s.last.food !== 2 || a.stress !== 6 || a.work || s.last.home.why !== 'full') return 'partial: ' + JSON.stringify(s.last);
-      put('lodge', b, 1, 'game'); week(); const st = b.stress;
-      return (b.work === null && st === 0 && s.last.home.why === 'full' && !s.last.food) || 'full: ' + JSON.stringify(s.last) + ' stress ' + st;
+      if (G.store.food !== storeCap('food') || s.last.food !== 2 || a.stress !== 6 || a.work !== 'lodge' || G.gold !== g + 120) return 'partial: ' + JSON.stringify(s.last);
+      workRecall(a.id); put('lodge', b, 1, 'game'); g = G.gold; week(); const st = b.stress;
+      return (b.work === 'lodge' && st === 8 && G.gold === g + 160 && !s.last.food) || 'full: ' + JSON.stringify(s.last) + ' stress ' + st;
     });
     await step('works: pelts pay gold with no storehouse room needed; a changed plan takes effect next week', async () => {
       const [a] = await setup(5, 5000); put('lodge', a, 1, 'game'); G.store.food = storeCap('food') - 1; workSet('lodge', 'plan', 'pelts');
-      const g = G.gold; week(); return (G.gold === g + 80 && a.work === 'lodge' && G.store.food === storeCap('food') - 1) || 'pelts: ' + (G.gold - g);
+      const g = G.gold; week(); return (G.gold === g + 160 && a.work === 'lodge' && G.store.food === storeCap('food') - 1) || 'pelts: ' + (G.gold - g);
     });
   }
 
@@ -109,8 +109,16 @@
       const [a] = await setup(5, 9999); put('lodge', a, 1, 'game'); week(); const s = worksData().sites.lodge;
       if (worksCanMove('lodge', 0) || worksCanMove('lodge', 2)) return 'moved onto itself or off the plots';
       if (worksData().cleared.includes(1)) return 'plot 1 cleared too early';
-      if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.food !== 3) return 'move lost something';
+      if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.food !== 4) return 'move lost something';
       return (worksOnPlot(0) === '' && worksOnPlot(1) === 'lodge' && worksData().cleared.includes(1)) || 'plots wrong';
+    });
+    await step('works: a week at home needs a worksite, delivers it, frees the relief houses, and never comes twice in a row', async () => {
+      const [a, b] = await setup(5, 5000); if (!homeWhy() || homeWeek() || homeStripHTML()) return 'offered without a worksite';
+      put('mine', a, 1, 'seam'); b.resting = true; b.tavernUsed = true; G.reliefUsed.tavern = 2; const w = G.week, g = G.gold;
+      gotoEmbark(); await DEV.sleep(40); if (!tap('#modal-root [data-act="stayHome"]') || !tap('[data-act="confirmYes"]')) return 'no Stay home button on the embark page';
+      if (G.week !== w + 1 || G.gold !== g + 240 || a.stress !== 8 || b.resting || b.tavernUsed || G.reliefUsed.tavern) return `week ${G.week - w}, gold +${G.gold - g}`;
+      if (homeWeek() || !homeWhy()) return 'two weeks at home in a row';
+      passWeek(); return !homeWhy() || 'still refused after a march: ' + homeWhy();
     });
     await step('works: an old save without works loads empty; broken ones are repaired', async () => {
       await DEV.toHub({ empty: 1 }); const g = JSON.parse(JSON.stringify(G)); delete g.works; g.roster[0].work = 'mine';
@@ -236,8 +244,8 @@
       gotoEmbark(); await DEV.sleep(40); if (!/1 away/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
       await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store.food = 0; G.week++; worksWeek(); render();
       const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
-      if (!tile || !/Brought <b>3 rations/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
-      if (G.gold !== g0 || worksData().sites.lodge.total.food !== 3) return 'ledger';
+      if (!tile || !/Brought <b>4 rations/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
+      if (G.gold !== g0 || worksData().sites.lodge.total.food !== 4) return 'ledger';
       villageOpenBoard(); return (/Brought/.test($('#vboard-panel').textContent) && /Idle: assign a hero/.test($('#vboard-panel').textContent)) || 'board panel text';
     });
   }

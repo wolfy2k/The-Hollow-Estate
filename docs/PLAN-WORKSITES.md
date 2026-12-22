@@ -51,6 +51,8 @@ a full storehouse ends the lodge's plan; worksite gold is not counted in `G.stat
 each site's ledger; a worksite can be moved to the other plot for free when it is cleared and empty; a cleared plot stays cleared after
 its worksite is demolished.
 
+> **Changed 2026-12-22:** yields doubled, a full larder no longer ends the hunt, and a week at home exists: see `docs/DESIGN-ECONOMY.md` 4a and `TUNE.works`; the numbers below are the first draft.
+
 ## Numbers (`TUNE.works` in `js/data-tuning.js`)
 
 ```js

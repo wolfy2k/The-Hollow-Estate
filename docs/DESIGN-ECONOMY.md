@@ -142,14 +142,16 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
 
 - **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, jsou v lese dvě čtvercové parcely 2×2 (sever a jih od cesty), jediná místa, kde se dá postavit; hráč si vybere, kam.
   Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Zlatý důl `1500g`**, obojí od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
-- **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `120g` + stres `8`, *Dig deep* `180g` + stres `16`; chata *Hunt game* `3` dávky jídla + stres `8`,
-  *Trap for pelts* `80g` + stres `8` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
-- **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, dávky jídla 1 / 3 / 4 / 5. Dělník nikdy nedosáhne stresu 100
+- **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Hunt game* `4` dávky jídla + stres `8`,
+  *Trap for pelts* `160g` + stres `8` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
+- **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, dávky jídla 2 / 4 / 5 / 6. Dělník nikdy nedosáhne stresu 100
   (plán skončí PŘED týdnem, který by překročil zvolenou hranici, nejvýš 90), neztrácí HP a nedostává XP.
-- **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště ukončí plán chaty
-  (doručí se, co se vejde). Zlato z pracovišť se nepočítá do `G.stats.goldEarned`. Výnos neroste s `G.path.best`; Taverna ano (`reliefMult`), takže pozdní dělník stojí víc na udržení.
-- **Kontrola poměru** (`npm run balance -- --works`): nejlepší týden (Level 4 na nejlepším zlatém plánu) chata `120g` + důl `270g` = `390g`, tedy méně než polovina příjmu jedné výpravy
-  (odhady v sekci 1, dolní hranice) v campu 3, 5 i 10; protože se staví od začátku, platí to i pro rané týdny (nejvýš se k nim dostane hrdina Level 1 s poloviční hodnotou). Splacení (Level 2): chata asi 10–12 týdnů, důl asi 8 (*Dig deep*) až 12 týdnů (*Work the seam*).
+- **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště plán chaty neukončí:
+  doručí se, co se vejde, a za zbytek přinese lovec kožešiny (zlato). Zlato z pracovišť se nepočítá do `G.stats.goldEarned`. Výnos neroste s `G.path.best`; Taverna ano (`reliefMult`), takže pozdní dělník stojí víc na udržení.
+- **Úleva ve střední hře** (owner 2026-12-22: „člověk by je měl prostě chtít“): výnosy ×2, ceny beze změny. Obě pracoviště nesou v simulaci ~380g týdně
+  s jídlem (~16 % příjmu), návratnost ~6–7 týdnů; tempo bossů se měřitelně nemění. Strop: nejlepší týden obou (`780g`) zůstává pod polovinou výpravy.
+- **Týden doma** (`homeWeek`, `stayHome`): se stojícím pracovištěm nemusí nikdo pochodovat; pracoviště doručí, odpočívající se vrátí, Taverna, Opatství
+  a Sanatorium mají volno, Dostavník a obchod nové zboží (`passWeek`, stejné jako po výpravě). Nikdy dvakrát po sobě (`G.homeWeek`). Tlačítko je na Embarku a na stránkách pracovišť.
 - Dělník se nepočítá mezi hrdiny připravené k výpravě (`heroReady`), nesmí do Opatství ani Sanatoria a nejde propustit; do Taverny smí. Při přidělení musí zůstat čtyři připravení hrdinové.
 
 ## 5. Zásoby, trinkety a pozdní ekonomika
@@ -232,6 +234,7 @@ Cesta platí za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal
 - **XP hlavně z bojů:** `xpPerWin` .4 × výplata boje, `xpWin` 3 → 1 za návrat s výsledkem.
 Sim (`runs`, 60 běhů, bot bere boje vs. bot se jim vyhýbá): zlato ×0,6–1,3 (dřív ×0,35–0,56), erby u vyhýbání stále víc
 (např. L4 g4 z campu 10: 6 vs 11). Oba styly zhruba rovnocenné: boj = zlato a XP, opatrnost = vzdálenost a erby.
+Znovu změřeno 2026-12-22 (48 kampaní na styl): příjem i bossové stejně, kdo se vyhýbá, má Level 4 o ~3–4 týdny později.
 
 ## 6. Průběh kampaně a pojistka proti spirále smrti
 

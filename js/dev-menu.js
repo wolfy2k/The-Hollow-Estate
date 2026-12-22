@@ -47,8 +47,7 @@ function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(maxHeroLevel(),h.
 function devXp(n){ G.roster.forEach(h=>{ h.xp+=n; }); devDone(`roster +${n} XP`); }
 function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=>t.id)])]; devDone('every trinket in the chest'); }
 function devNextWeek(){
- G.week++; G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
- worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
+ passWeek();
  devDone('week '+G.week+': relief, recruits, shop and worksites rolled'); }
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }

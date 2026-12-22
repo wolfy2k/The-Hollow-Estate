@@ -136,10 +136,10 @@ const TUNE={
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
  works:{
   sites:{
-   lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:80,stress:8}}},
-   mine:{cost:1500,plans:{seam:{gold:120,stress:8},deep:{gold:180,stress:16}}}},
+   lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:160,stress:8}}},
+   mine:{cost:1500,plans:{seam:{gold:240,stress:8},deep:{gold:360,stress:16}}}},
   plots:2,
-  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[1,3,4,5], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
+  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[2,4,5,6], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = until stopped); Stop if: stress line
  },
  exterior:{

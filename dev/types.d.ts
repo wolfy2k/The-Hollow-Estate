@@ -65,7 +65,7 @@ interface WorkSite {
   plot: number; plan: string; weeks: number; stop: string; left: number | null;
   total: { gold: number; food: number }; worked: number;
   last?: { week: number; gold?: number; food?: number; idle?: boolean;
-    home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' | 'full' } };
+    home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' } };
 }
 
 /** A fighter during combat (hero or enemy). */
@@ -180,6 +180,8 @@ interface Game {
   store: Record<string, number>;
   /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
   coachWeek?: number;
+  /** G.week right after a week at home (homeWeek, hub-works.js): the next week must be a march. */
+  homeWeek?: number;
   /** Highest village stage already announced (0 Hamlet, 1 Village, 2 Town); absent on old saves (taken silently). */
   stageSeen?: number;
   /** Paid arrival shuffles bought this week (the price rises with each). */

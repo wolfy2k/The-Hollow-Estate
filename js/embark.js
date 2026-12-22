@@ -247,7 +247,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
    <div class="party-slots">${[0,1,2,3].map(embarkSlotHTML).join('')}</div>
   </div>
   <div class="emb-roster">${embarkRosterHTML()}</div>
-  ${provStepHTML(m,extMode)}
+  ${provStepHTML(m,extMode)}${homeStripHTML()}
   <div class="panel embark-bar">
    ${embarkNotesHTML(m,ids,strained)}
    <div class="row eb-main">

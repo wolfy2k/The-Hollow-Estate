@@ -44,8 +44,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  EXP.loot.forEach(name=>{ const t=TRINKETS.find(x=>x.n===name);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const {notes,heroRows}=finishHeroRows(survivors,success);
- G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
- G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets);
+ passWeek();
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; save();
  const sum=$('#summary');

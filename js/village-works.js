@@ -118,7 +118,7 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
   if(here&&l.gold)add(`Paid <b>${l.gold}g</b> last week`);
   if(here&&l.food)add(`Brought <b>${l.food} ration${l.food===1?'':'s'}</b>`);
   if(here&&l.home)add(`<b>${first(l.home.name)}</b> came home: ${l.home.why==='stop'?`stress ${l.home.stress} (${WORKSTOPS[s.stop]})`
-   :l.home.why==='weeks'?'plan finished':'storehouse full'}`);
+   :'plan finished'}`);
   if(!workerAt(id))add('Idle: assign a hero'); }
  for(const id of Object.keys(TUNE.works.sites))if(!worksBuildWhy(id)){ const W=WORKSITES[id];
   r.push(need(id,W.n,`A site outside the village: <span class="gold">${TUNE.works.sites[id].cost}g</span>`,'hubBuild',null,{img:W.img})); }
@@ -150,8 +150,23 @@ function worksWorkersHTML(geo){ if(UI.vBuild)return '';
    style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px);z-index:15;
    animation-delay:-${(p.plot*1.7).toFixed(1)}s">`
    +`${glow}<i class="vwk-flip" style="transform:scaleX(1)"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`; }).join(''); }
+/** What a week at home would bring now, as words ('' = nobody works, or their stress line sends them home). */
+function homeYieldText(){ const all=worksStanding().map(workWeek).filter(Boolean);
+ const g=all.reduce((a,y)=>a+y.gold,0),f=all.reduce((a,y)=>a+y.food,0);
+ return [g?`+${g}g`:'',f?`+${f} ration${f===1?'':'s'}`:''].filter(Boolean).join(' · '); }
+/** The "Stay home" strip (embark page and worksite pages): only once a worksite stands. */
+function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWhy(),y=homeYieldText();
+ return `<div class="pg-up ws-home"><div class="pg-up-txt"><b>A week at home</b>
+   <span class="small">Nobody marches. ${y?`The worksites bring <span class="gold">${y}</span>`:'Nobody is at work, so nothing comes in'};
+   the Tavern, Abbey and Sanitarium are free again.</span></div>
+  <div class="act">${uiBtn({label:'Stay home',act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
+/** Ask, then let the week pass at home and say what it brought. */
+function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); return; } SFX.click(); const y=homeYieldText();
+ confirmModal(`Stay home this week? ${y?`The worksites bring ${y}.`:'<b>Nobody is at work</b>, so nothing comes in.'}
+  You cannot stay home two weeks in a row.`,()=>{ if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell(); popRes('gold'); save(); render();
+  toast(`A quiet week at home${y?` · ${y}`:''}. Week ${G.week} begins.`); }); }
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
   <div class="vm-head"><img class="vm-art" src="assets/${W.img}.webp" alt=""><h2>${W.n}</h2></div>
-  <p class="vm-about">${W.about}</p>${pageWorksite(id)}</div>`); }
-registerFns({worksPlot,villageWorksite});
+  <p class="vm-about">${W.about}</p>${pageWorksite(id)}${homeStripHTML()}</div>`); }
+registerFns({stayHome,worksPlot,villageWorksite});

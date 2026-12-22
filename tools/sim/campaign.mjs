@@ -27,7 +27,7 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: [], fit: 'Comfortable', from: '0',
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: [], home: false, fit: 'Comfortable', from: '0',
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -152,11 +152,20 @@ function pickQuest(ctx, ids, P) {
   return null;
 }
 
+/** What the week's work brought, for the week row. */
+function worksLog(ctx, log) {
+  for (const id of ctx.worksStanding()) { const l = ctx.worksData().sites[id].last || {};
+    if (l.week === ctx.G.week) log.push(`${id}=${l.gold || 0}g${l.food ? '+' + l.food + 'r' : ''}`); }
+}
+
 async function week(w, P, road, bot) {
   const ctx = w.ctx, G = ctx.G, log = [], s0 = { gold: G.gold, crests: G.crests, busts: G.busts };
   village(ctx, P, log);
   const s1 = { gold: G.gold, crests: G.crests, busts: G.busts }, ids = mainParty(ctx), deaths0 = G.graveyard.length;
   if (ids.length < 4) { ctx.EXP = null; G.week++; ctx.refreshCoach(); return { what: 'no party', log, s0, s1, deaths: 0 }; }
+  // --home=1: a week at home (homeWeek) after a hero's death or when the party averages 50+ stress
+  if (P.home && (w.lost || ids.reduce((n, id) => n + ctx.heroById(id).stress, 0) / 4 >= 50) && ctx.homeWeek()) {
+    w.lost = false; ctx.EXP = null; worksLog(ctx, log); return { what: 'home', log, s0, s1, deaths: 0 }; }
   const m = pickQuest(ctx, ids, P); let what;
   if (process.env.SIM_TRACE) process.stderr.write(`  trip ${m ? m.id : 'road'}\n`);
   if (m) {
@@ -175,9 +184,7 @@ async function week(w, P, road, bot) {
     if (P.from === 'adapt') { const lost = G.graveyard.length > deaths0 || r.why === 'wipe';
       w.back = lost ? Math.min(8, w.back + 3) : r.camps >= 3 ? Math.max(2, w.back - 1) : w.back; }
   }
-  ctx.EXP = null;
-  for (const id of ctx.worksStanding()) { const l = ctx.worksData().sites[id].last || {}; // what the week's work brought
-    if (l.week === G.week) log.push(`${id}=${l.gold || 0}g${l.food ? '+' + l.food + 'r' : ''}`); }
+  ctx.EXP = null; w.lost = G.graveyard.length > deaths0; worksLog(ctx, log);
   return { what, log, s0, s1, deaths: G.graveyard.length - deaths0 };
 }
 

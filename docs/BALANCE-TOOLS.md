@@ -95,7 +95,7 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   Smith/Guild reach 3, Tavern/Abbey/Stagecoach/Sanitarium all reach their cap 3, all houses stand, the growth stages, the mine/summit
   are discovered, plus bosses cleared, best camp, party level/gear, graves and gold at the end.
 - **Worksites:** `--works=mine,lodge` (default none) builds them in that order once every house stands and staffs them each week with bench
-  heroes (never the marching four); the week row ends with what they brought (`mine=120g lodge=0g+3r`).
+  heroes (never the marching four); the week row ends with what they brought (`mine=240g lodge=0g+4r`). `--home=1`: a week at home after a death or at 50+ mean stress.
 - **Player-like policy flags:** `--rot=1` rotates the party (a hero's stress counts against him when the four are picked: 10 stress =
   one gear level, so rested bench heroes go out); `--from=adapt` starts each road run `back` camps below the best (starts at 4): a run that
   loses a hero backs off 3 more (at most 8), a clean run of 3+ camps comes 1 closer (at least 2).

@@ -52,6 +52,7 @@ if (cmd === 'fights') {
   for (const k of ['build', 'ups', 'works']) if (typeof f[k] === 'string') pol[k] = f[k].split(',').filter(Boolean);
   for (const k of ['roster', 'reserve', 'broker', 'retry']) if (f[k] !== undefined) pol[k] = +f[k];
   for (const k of ['fit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
+  if (f.home !== undefined) pol.home = f.home !== '0' && f.home !== 'false';
   if (f.rot !== undefined) pol.rot = f.rot !== '0' && f.rot !== 'false';
   if (typeof f.boards === 'string') road.boards = f.boards;
   for (const k of ['hp', 'stress', 'oilAt', 'oilCamp']) if (f[k] !== undefined) road[k] = +f[k];

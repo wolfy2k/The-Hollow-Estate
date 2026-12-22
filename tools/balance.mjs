@@ -56,7 +56,7 @@ function worksTable() {
       + Object.values(T.stops).map(l => String(weeks(o.stress, l)).padEnd(4)).join(' / ')); }
   // the best a site can earn a week (gold plans, Level 4); the lodge's food is worth rations, not gold, so only its pelts count here
   const best = id => Math.max(...Object.keys(T.sites[id].plans).map(k => out(id, k, 3).gold));
-  const bestSum = best('lodge') + best('mine'), EXP = { 3: 1050, 5: 1350, 10: 1350 }; // DESIGN-ECONOMY.md, low end of the road estimates
+  const bestSum = best('lodge') + best('mine'), EXP = { 3: 1800, 5: 2100, 10: 2300 }; // gold a road run brings (npm run sim -- runs, 2026-12)
   console.log(`\nBest case a week (Level 4 on the best gold plan): lodge ${best('lodge')}g, mine ${best('mine')}g, together ${bestSum}g`);
   for (const [camp, gold] of Object.entries(EXP)) {
     console.log(`  best camp ${camp}: both sites ${bestSum}g/week vs half an expedition ${gold / 2}g -> ${bestSum <= gold / 2 ? 'OK' : 'TOO RICH'}`); }

@@ -7,7 +7,8 @@
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
  lodge:{n:"Hunter's lodge",img:'v-camp',d:'Rations and pelts from the woods',plans:{game:'Hunt game',pelts:'Trap for pelts'},
-  about:'A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold.'},
+  about:'A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold. '
+   +'When the larder is full, pelts take the place of meat.'},
  mine:{n:'Gold mine',img:'v-camp',d:'Gold from the hill, week by week',plans:{seam:'Work the seam',deep:'Dig deep'},
   about:'A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.'}});
 /** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
@@ -74,21 +75,34 @@ function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if
  else if(field==='weeks'&&T.weeks.includes(+value)){ s.weeks=+value; if(workerAt(id))s.left=s.weeks||null; }
  else return;
  SFX.click(); worksSaved(); }
-/** A worker leaves a site: `why` is stop (stress line), weeks (plan finished) or full (storehouse full). */
+/** What the coming week brings from site `id` with its worker: null = nobody there, or the stress line sends them home first.
+ *  A hunter whose meat does not fit the storehouse brings pelts for the rest, so a full larder never ends the plan. */
+function workWeek(id){ const s=worksData().sites[id],h=workerAt(id); if(!s||!h)return null;
+ const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p); if(h.stress+st>TUNE.works.stops[s.stop])return null;
+ const food=Math.min(y.food,Math.max(0,storeCap('food')-(G.store.food||0)));
+ const pelts=y.food?weekYield(h,TUNE.works.sites.lodge.plans.pelts).gold*(1-food/y.food):0;
+ return {stress:st,gold:y.gold+Math.round(pelts),food}; }
+/** A worker leaves a site: `why` is stop (stress line) or weeks (plan finished). */
 function worksEnd(s,h,why){ h.work=null; s.left=null; if(!s.last||s.last.week!==G.week)s.last={week:G.week};
  s.last.home={id:h.id,name:h.name,stress:Math.round(h.stress),why}; }
 /** One site's week. The worker is sent home BEFORE a week that would pass the stress line, so they never exceed it. */
 function worksSiteWeek(id,s){ const h=workerAt(id);
  if(!h){ s.last={week:G.week,idle:true}; return; }
- const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p);
- if(h.stress+st>TUNE.works.stops[s.stop])return worksEnd(s,h,'stop');
- let give=0;
- if(y.food){ const room=storeCap('food')-(G.store.food||0); if(room<=0)return worksEnd(s,h,'full'); give=Math.min(y.food,room); }
- h.stress+=st; G.gold+=y.gold; G.store.food=(G.store.food||0)+give;
- s.total.gold+=y.gold; s.total.food+=give; s.worked++; s.last={week:G.week,gold:y.gold,food:give};
- if(y.food&&give<y.food)worksEnd(s,h,'full'); else if(s.left!=null&&--s.left<=0)worksEnd(s,h,'weeks'); }
+ const y=workWeek(id); if(!y)return worksEnd(s,h,'stop');
+ h.stress+=y.stress; G.gold+=y.gold; G.store.food=(G.store.food||0)+y.food;
+ s.total.gold+=y.gold; s.total.food+=y.food; s.worked++; s.last={week:G.week,gold:y.gold,food:y.food};
+ if(s.left!=null&&--s.left<=0)worksEnd(s,h,'weeks'); }
 /** A week advances (a return from an expedition, or the dev menu): every site delivers by itself. Not on "Turned back". */
 function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSiteWeek(id,W.sites[id])); }
+/** The week turns over (a return from an expedition, or a week at home): rested heroes are back, the relief beds and rounds are free
+ *  again, the worksites deliver, and the coach and the shop bring new faces and wares. */
+function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
+ G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets); }
+/** Why the village cannot stay home this week ('' = it can): it takes a standing worksite, and never two weeks in a row. */
+function homeWhy(){ return !worksStanding().length?'Needs a worksite outside the village'
+ :G.homeWeek===G.week?'You stayed home last week: march first':''; }
+/** A week at home (owner 2026-12-22): nobody marches, the worksites deliver. False if refused. */
+function homeWeek(){ if(homeWhy())return false; passWeek(); G.homeWeek=G.week; return true; }
 function workSetPlan(id,k){ workSet(id,'plan',k); }
 function workSetWeeks(id,n){ workSet(id,'weeks',n); }
 function workSetStop(id,k){ workSet(id,'stop',k); }
