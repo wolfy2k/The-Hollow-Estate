@@ -65,6 +65,11 @@ const ctx = vm.createContext({ console, URLSearchParams, location: { search: '' 
 for (const f of DATA) vm.runInContext(read(`js/${f}.js`) + (f === 'i18n' ? '\nlocalize.seen=__seen;' : ''), ctx, { filename: f });
 seen.forEach(k => add(k, 'data tables'));
 
+/* The mountain has no name in the game (docs/TEXTS.md), in any language. */
+const named = t => /je[sš]t[eě]d/i.test(t.normalize('NFC'));
+for (const [k, f] of texts) if (named(k)) errors.push(`${f}: a text names the mountain: '${k.slice(0, 60)}'`);
+if (named(/<title>(.*?)<\/title>/.exec(read('index.html'))?.[1] || '')) errors.push('index.html: the title names the mountain');
+
 /* 3. The packs */
 const slots = t => [...new Set([...t.matchAll(/\{(\w+)/g)].map(m => m[1]))].sort();
 const listed = vm.runInContext('Object.keys(LANGS)', ctx).filter(l => l !== 'en');
@@ -79,6 +84,7 @@ for (const l of packs) {
     if (!texts.has(k)) continue;
     const many = !/^\s/.test(k) && k.includes('|') && Array.isArray(v), want = new Set(slots(k).concat('g', many ? 'n' : []));
     if (Array.isArray(v) && v.length !== P.plurals.length) errors.push(`js/lang/${l}.js: '${k}' has ${v.length} plural forms, needs ${P.plurals.length} (${P.plurals})`);
+    for (const t of [].concat(v)) if (named(t)) errors.push(`js/lang/${l}.js: '${k}' names the mountain`);
     for (const t of [].concat(v)) for (const x of slots(t)) if (!want.has(x)) errors.push(`js/lang/${l}.js: '${k}' uses unknown slot {${x}}`);
   }
 }

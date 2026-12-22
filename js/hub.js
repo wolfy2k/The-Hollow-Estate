@@ -17,7 +17,7 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
  $('#app').innerHTML=`<div class="title-screen"><div class="title-vignette"></div>${fsBtn('ghost title-fs',false)}
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
-  <div class="game-sub">${Tx('BENEATH JEŠTĚD')} · ${Tx('EST. NEVER')}</div>
+  <div class="game-sub">${Tx('BENEATH THE MOUNTAIN')} · ${Tx('EST. NEVER')}</div>
   <h1 class="game-title">${Tx('THE HOLLOW<br>ESTATE')}</h1>
   <p class="title-quote">${Tx('“The estate has kept its table set for thirty winters. Tonight, you are expected.”')}</p>
   <div class="title-btns">
@@ -53,7 +53,7 @@ function continueGame(){ G=load(); if(!G){newGame();return;}
 function hubTab(t,place){ villageTab(t,place); }
 /** The narrator's line in the village Journal. */
 function hubNarratorLine(){ const ls=questLocations(),boss=openBoss(); // the place that still has something to tell
- if(!ls.length)return Tx('The Ještěd Road is the only way out of the village. See how far it carries you.');
+ if(!ls.length)return Tx('The Mountain Road is the only way out of the village. See how far it carries you.');
  if(boss)return place(boss).hubOpen;
  const won=l=>bossWon(MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss')),l=ls.find(x=>!won(x));
  return l?PLACES[l.id].hubRead:PLACES[ls[ls.length-1].id].hubWon; }
@@ -166,7 +166,7 @@ function questCardHTML(m,fresh){
 function noticeBoardHTML(fresh){
  if(!anyLocationDiscovered()){ const l=nextUndiscovered();
   return l?`<div class="nb-card nb-rumour"><b class="nb-n">${Tx('A rumour')}</b><p class="small nb-d">${l.rumour}</p>
-   <p class="small">${Tx('Reach further camps on the Ještěd Road to learn more.')}</p></div>`:''; }
+   <p class="small">${Tx('Reach further camps on the Mountain Road to learn more.')}</p></div>`:''; }
  const more=questNextLine(),ls=[...questLocations()].reverse();
  const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id))
   .map(m=>questCardHTML(m,fresh.includes(m.id))).join('');

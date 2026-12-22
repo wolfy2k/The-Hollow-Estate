@@ -39,7 +39,7 @@ function renderExteriorMinimap(mm,s){
  const intro=onRoad
   ?Tx('Stopped mid-road — finish this encounter to reach the next crossroads.')
   :Tx('Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.');
- mm.innerHTML=`<h3>${Tx('The Ještěd Road')} · ${Tx('Crossroads {x}',{x:EXP.depth||0})}</h3><p class="small map-intro">${intro}</p>
+ mm.innerHTML=`<h3>${Tx('The Mountain Road')} · ${Tx('Crossroads {x}',{x:EXP.depth||0})}</h3><p class="small map-intro">${intro}</p>
   <div class="map-wrap" style="position:relative;width:100%;aspect-ratio:${W}/${H};margin:8px 0 22px">
    <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%">${lines}</svg>${btns}</div>
   <div class="map-legend">

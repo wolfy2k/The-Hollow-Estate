@@ -77,7 +77,7 @@ const CLASSES={
    {n:'Pavise Wall',from:[1,2],to:'allA',acc:100,fx:{buff:{prot:10},rounds:2},desc:'All allies +10 PROT, 2 rounds.'},
    {n:'Chalice Oath',from:[1,2,3],to:'allA',acc:100,fx:{stressHeal:5},desc:'A war hymn under the chalice. All allies −5 stress.'}]},
  pilgrim:{name:'Censer Pilgrim',img:'assets/h-pilgrim.webp',hp:26,dmg:[4,9],spd:5,dodge:8,prot:5,crit:5,
-  desc:'She walked to every shrine on the Ještěd road. The censer has not gone out since, and neither has her patience.',
+  desc:'She walked to every shrine on the mountain road. The censer has not gone out since, and neither has her patience.',
   skills:[
    {n:'Censer Smoke',from:[2,3,4],to:'allA',acc:100,fx:{heal:[2,4]},desc:'Sweet smoke for everyone. All allies heal 2–4.'},
    {n:'Wayside Blessing',from:[3,4],to:'ally',acc:100,fx:{heal:[5,8],stressHeal:4},desc:'Heal 5–8 and −4 stress.'},

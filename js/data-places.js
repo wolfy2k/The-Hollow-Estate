@@ -31,8 +31,8 @@ const PLACES={
   hunger:'Hunger. The party eats in silence, listening to the house listen back.',collects:'The estate collects.',
   fall:'to the floorboards',stirs:'The estate stirs…',resume:'The house kept your place, exactly where you left it.',
   gate:'the estate gate',from:'from the estate',
-  endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The Hollow Estate beneath Ještěd, its windows dark at last',
-  endLine:'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on'
+  endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The Hollow Estate beneath the mountain, its windows dark at last',
+  endLine:'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, the tower’s light burns on'
    +' — and for the first time in thirty winters, the estate’s windows answer with honest darkness.'},
  mine:{
   narr:'mine',map:'The Mine Plan',doneLine:'The objective is met. The mountain would let you climb out now. It will not offer twice.',
@@ -48,7 +48,7 @@ const PLACES={
   bossBanner:'THE PERKMISTR',bossLine:'Master of the mine. His shift has never ended.',
   hubOpen:'The great wheel turns below Saint Barbara’s mine. The Perkmistr is calling a shift, and your names are on it.',
   hubRead:'The drowned mine has its own notices now. The knocking in the rock grows louder with each one.',
-  hubWon:'The great wheel stands still. Under Ještěd, for once, nobody is working.',
+  hubWon:'The great wheel stands still. Under the mountain, for once, nobody is working.',
   wonNote:'The wheel stands still. The mountain would not mind a rematch.',
   captiveTask:'Find the last shift and bring the survivor up.',captiveGoal:'Break the last shift, bring the survivor up',
   freed:'The last shift lays down its tools. Behind the cave-in someone is still knocking, and this time it is a living hand.',

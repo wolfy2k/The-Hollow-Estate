@@ -1,10 +1,12 @@
 # Texts and languages
 
 ## Premise and tone (owner decision, 2026-12-22)
-- The player is the **reeve** (rychtář) of a ruined village beneath Ještěd, elected because nobody else raised a hand. The village stood
+- **Never name the mountain** (owner, 2026-12-22): no "Ještěd" anywhere a player can read. It is the mountain, the summit, the tower,
+  the Mountain Road; its picture stays. Old names in code, comments, docs and the save key are internal. `npm run check` enforces it.
+- The player is the **reeve** (rychtář) of a ruined village beneath the mountain, elected because nobody else raised a hand. The village stood
   empty for thirty winters. The player **inherits nothing** and does not own the Hollow Estate: it belongs to the old lord's family,
   whose crests, busts, silver and portraits turn up in finds.
-- Three places on the Ještěd Road, each with a master who gives a seal: the Steward, the Perkmistr, Krakonoš. The bosses know the
+- Three places on the Mountain Road, each with a master who gives a seal: the Steward, the Perkmistr, Krakonoš. The bosses know the
   party's names; nobody has explained why. The final boss is not built, so no text may promise him yet.
 - Voice: gothic, dry, short. The narrator is polite and unhelpful. Rules texts are plain and read their numbers from `TUNE`.
 - Class descriptions and texts about heroes avoid he/she: most classes can be of either sex.

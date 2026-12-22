@@ -182,7 +182,8 @@ function devSections(scr){
  if(scr==='estate')return [['Estate',[['Reveal map','reveal'],['Fight in this room','fight'],['Objective done','obj']]],DEV_PARTY,DEV_END];
  return [];
 }
-const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Ještěd Road',estate:'Estate',combat:'Combat',summary:'Summary'};
+const DEV_TITLES={title:'Title',village:'Village',embark:'Road Gate',road:'Mountain Road',
+ estate:'Estate',combat:'Combat',summary:'Summary'};
 function devMenuHTML(scr){
  const sec=(t,items)=>`<section class="dev-sec"><h3>${t}</h3><div class="dev-row">${
   items.map(([label,key])=>uiBtn({label,act:'devDo',a1:key,size:'bar',tone:key==='lose'||key==='endBad'?'danger':''})).join('')

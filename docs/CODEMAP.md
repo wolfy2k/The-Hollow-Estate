@@ -19,7 +19,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/locations.js (248) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (139) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
-- js/ui-modal.js (194) Modals, settings, tutorial guide card, help.
+- js/ui-modal.js (199) Modals, settings, tutorial guide card, help.
 - js/hub.js (177) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (81) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (124) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
@@ -106,7 +106,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/combat-actions.js (152) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (143) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-flow.js (300) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
-- js/dev-menu.js (233) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
+- js/dev-menu.js (234) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
@@ -127,4 +127,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (676) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:81 · Corner HUD:108 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:130 · Pages in modals:143 · Supplies page: storehouse list, curios beside the heirloom broker:287 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:319 · Life:375 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:662
 
-Total JS: 17412 lines in 104 files.
+Total JS: 17418 lines in 104 files.

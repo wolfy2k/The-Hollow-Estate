@@ -163,7 +163,7 @@
     }
     { const r = EXP.map.rooms[EXP.room]; if (r.type === 'milestone') campRecordArrival(r); }
     if ((EXP.depth || 0) > 0 && !p.road) {
-      showBanner('THE JEŠTĚD ROAD',
+      showBanner('THE MOUNTAIN ROAD',
         `Depth ${EXP.depth} · ${extDangerText(EXP.depth)} — push deeper, return via a Camp or Signal Flare.`, false, 2200);
     }
     if (p.road === 'curio') {

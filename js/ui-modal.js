@@ -122,7 +122,8 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
  <p style="margin:8px 0">${
    Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
      +'skill{kbd2}, then tap a glowing target. {kbd3} The preview shows damage, hit and crit chances before you commit. Tap during an '
-     +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
+     +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
+     +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and earns the full <b>road bonus</b>: '
      +'gold for every step walked, worth {pct}% more for every camp reached on that run ({pct2}% at most). Fights, finds and the '
@@ -130,18 +131,21 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
      +'from the village edge, once any roadside encounter is finished, with {pct3}% of that bonus. <b>Retreat</b> between fights '
      +'drops <b>{pct4}% of carried gold</b>, forfeits the bonus and adds {retreatStress} stress. If the party falls, on the road or '
      +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and keeps loot, '
-     +'but forfeits the quest reward.',{pct:Math.round(TUNE.exterior.campBonus*100),pct2:Math.round(TUNE.exterior.campBonusCap*100),pct3:Math.round(TUNE.exterior.flareBonusShare*100),pct4:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})}</p>
+     +'but forfeits the quest '
+     +'reward.',{pct:Math.round(TUNE.exterior.campBonus*100),pct2:Math.round(TUNE.exterior.campBonusCap*100),pct3:Math.round(TUNE.exterior.flareBonusShare*100),pct4:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})}</p>
  <p style="margin:8px 0">${
    Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
      +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their health before you meet them again. On the road, '
      +'a successful flight falls back to the last signpost (the foes keep their crossroads) and drops {pct3}% of carried gold (at '
      +'least {fleeGoldMin}g) and {fleeTorch} light. There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
-     +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch})}</p>
+     +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
+     +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch})}</p>
 `; }
 function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How to Play')}</h2>
  <p style="margin:8px 0">${
-   Tx('You are the reeve of a ruined village beneath Ještěd, elected because nobody else raised a hand. Start with <b>four heroes</b> '
-     +'on <b>The Ještěd Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the village. Reach new camps to '
+   Tx('You are the reeve of a ruined village beneath the mountain, elected because nobody else raised a hand. Start with '
+     +'<b>four heroes</b> on <b>The Mountain Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the '
+     +'village. Reach new camps to '
      +'discover places and their quests: the Hollow Estate first, others further up the road. Each has a master, and beating one wins '
      +'a <b>seal</b>.')}</p>
  <p style="margin:8px 0">${
@@ -170,8 +174,9 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'you know. Radiant reads even Uncharted boards; Bright reads every signpost in full. Dim: signposts lose their Fit and gold, '
      +'+{x} stress every step and +{roundStressLow} every fight round. Flickering: signposts show only foes, a find or a track, '
      +'foes\' intents only whom they mean, +{x2} a step. Pitch Black: nothing reads, intents are unseen, will-o\'-wisps may lead you '
-     +'astray, +{x3} a step. Lantern oil restores {oilGain} and can be poured anywhere. On the Ještěd Road, food and rest only work '
-     +'at a camp, and resting by its fire relights the lantern to at least {restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
+     +'astray, +{x3} a step. Lantern oil restores {oilGain} and can be poured anywhere. On the Mountain Road, food and rest only work '
+     +'at a camp, and resting by its fire relights the lantern to at least '
+     +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
  ${helpMoreHTML()}
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">${Tx('Understood')}</button></div>`); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),

@@ -164,7 +164,7 @@ function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=fal
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
  modal(`<div class="vmodal" data-vh="victory"><div class="panel" style="margin:4px 0;text-align:center">
-  <img class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath Ještěd, quiet at last')}">
+  <img class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath the mountain, quiet at last')}">
   <h2 style="color:var(--gold2);margin-top:8px">${Tx('The Village Sleeps')}</h2>
   <p class="narrator" style="margin:8px 0">${
     Tx('“The village, for the first time in thirty winters, sleeps with both eyes shut.”')}</p>${campaignRecapHTML()}
@@ -180,7 +180,7 @@ function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
   <h2 style="color:var(--gold2);margin-top:8px">${P.endTitle}</h2>
   <p class="narrator" style="margin:8px 0">“${P.hubWon}”</p>
   <p class="gold">✠ ${Tx('Seal {x} of {all}',{x:seen+1,all})}</p><p class="small">${seen+1<all?
-    Tx('{x} still to win, further up the Ještěd Road.',{x:all-seen-1})
+    Tx('{x} still to win, further up the Mountain Road.',{x:all-seen-1})
    :Tx('Every seal is yours. The road goes on, and for now nothing on it outranks you.')}</p>
   <div class="row" style="justify-content:center;margin-top:12px">${uiBtn({label:Tx('Continue'),act:'closeModal',tone:'primary'})}</div>
   </div></div>`); }

@@ -80,7 +80,7 @@ const PROVISIONS={
  key:{n:'Skeleton Key',price:25,max:2,d:'Open locked curios safely',
   p:'M7 14m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10 11L20 4M17 7l3 3M14 9l2 2'},
  shovel:{n:'Shovel',price:20,max:3,d:'Clear rubble, dig graves',p:'M13 4l7 7-3 3-7-7zM10 10L4 16c-1 3 0 5 0 5s2 1 5 0l6-6'},
- flare:{n:'Signal Flare',price:160,max:1,d:'Safe return from a quiet crossroads (Ještěd Road only)',
+ flare:{n:'Signal Flare',price:160,max:1,d:'Safe return from a quiet crossroads (Mountain Road only)',
   p:'M12 3l1.4 3.6L17 8l-3.6 1.4L12 13l-1.4-3.6L7 8l3.6-1.4zM12 13v8M9 21h6'}};
 stableKeys(QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS);
 /** Name of a modifier key ({acc:5,dodge:-4}) as players read it. */

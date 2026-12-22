@@ -8,7 +8,7 @@ const NARR={
   'The estate has kept its table set for thirty winters. Tonight, you are expected.',
   'Snow, silence, and a house that remembers every footstep.',
   'Bring light. Bring nerve. Leave neither behind.',
-  'Ještěd’s tower light turns above the ridge. Below it, another house keeps its own counsel.',
+  'The tower light turns above the ridge. Below it, another house keeps its own counsel.',
   'The gate closes with the soft finality of a ledger shutting.',
   'Four lanterns’ worth of courage, spent carefully, may yet buy the morning.'
  ],
@@ -116,15 +116,15 @@ const NARR={
   'He reads the names aloud. Yours are written in the same hand as all the others.'
  ],
  extStart:[
-  'The village lanterns shrink behind the pines. Ahead, the Ještěd Road climbs into white silence.',
-  'Above the ridge, Ještěd’s beacon turns through the snow. Below it, the tracks divide.',
+  'The village lanterns shrink behind the pines. Ahead, the Mountain Road climbs into white silence.',
+  'Above the ridge, the tower’s beacon turns through the snow. Below it, the tracks divide.',
   'No walls out here — only spruce, wind, and signposts that point away from home.'
  ],
  extRoad:[
   'Wheel ruts vanish under fresh drift. Whatever passed here had no horses.',
   'The pines lean in as if listening for the lantern’s wick.',
   'Snow falls sideways across the signpost. The names on the boards are half-scoured.',
-  'Ještěd’s light sweeps the high ridge and leaves the forest twice as dark.',
+  'The tower’s light sweeps the high ridge and leaves the forest twice as dark.',
   'Fresh tracks cross the track ahead and end cleanly at a bare trunk.',
   'The cold out here is honest. The things walking in it are not.'
  ],
@@ -140,7 +140,7 @@ const NARR={
  ],
  extFlare:[
   'A crimson star climbs above the pines. Somewhere below, the village bell answers.',
-  'The flare burns bright against Ještěd’s flank — a clean track back to the hearth.'
+  'The flare burns bright against the mountain’s flank — a clean track back to the hearth.'
  ],
  extCrit:[
   'A telling blow!',

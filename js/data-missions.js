@@ -40,8 +40,8 @@ const MISSIONS=[
  {id:'perkmistr',n:'Stop the Great Wheel',tier:3,rooms:10,objective:'boss',need:1,reward:2000,
   foes:['miner','perkmistr','permonik','permonik'],
   d:'Find the Perkmistr, master of the mine, in his wheel chamber. Let the mountain rest.'},
- {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
-  d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
+ {id:'exterior',n:'The Mountain Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
+  d:'An endless winter road up the mountain. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
   +' Retreat is always possible, at a price.'}];
 /** Hero classes the stagecoach does NOT bring at the start: each is freed by a 'captive' quest (max one posted at a time, in a
     random discovered location that has one; see postHeroQuest). The other six classes are available from the beginning. */

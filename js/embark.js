@@ -56,8 +56,8 @@ function embarkQuest(id){ const m=MISSIONS.find(x=>x.id===id); UI.vBoardOpen=fal
  if(missionAvailable(m)){ UI.mission=id; if(UI.prov)UI.prov.flare=packCap('flare'); } render(); }
 /** Card facts of a destination: name, tag, art, blurb and a stats line. */
 function destInfo(dest){
- if(dest==='road')return {n:Tx('The Ještěd Road'),tag:Tx('ENDLESS'),cls:'dest-road',art:'',
-  d:Tx('A winter road beneath Ještěd, forward only. Danger grows with every camp.'),
+ if(dest==='road')return {n:Tx('The Mountain Road'),tag:Tx('ENDLESS'),cls:'dest-road',art:'',
+  d:Tx('A winter road up the mountain, forward only. Danger grows with every camp.'),
   stats:`⛺ ${Tx('Furthest camp reached: <b class="gold">{pathBest}</b>',{pathBest:pathBest()})} · ${
     Tx('a camp every {join} crossroads',{join:TUNE.exterior.campGap.join('–')})}`};
  const l=locationById(dest),ms=destMissions(dest);
@@ -170,7 +170,7 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
    return `<div class="store-row pack-row${k==='flare'?' sr-flare':''}${extOnly||!have?' sr-na':''}">
     ${provIcon(k)}
     <div class="sr-name"><b>${p.n}</b><span class="small">${p.d}</span></div>
-    <div class="sr-stock" title="${extOnly?Tx('The Ještěd Road only'):`${Tx('{have} in storehouse',{have})} · ${
+    <div class="sr-stock" title="${extOnly?Tx('The Mountain Road only'):`${Tx('{have} in storehouse',{have})} · ${
       Tx('carry limit {max}',{max:p.max})}`}">
      <span class="sr-bar"><i style="width:${pct}%"></i></span>
      <span class="small">${extOnly?`<span style="color:#7fd4c9">${Tx('Road only')}</span>`:`<b>${cnt}</b>/${p.max} <span class="sr-have">${

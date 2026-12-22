@@ -75,7 +75,7 @@ const SUMMIT_CURIOS=[
    ['stress',.55,'Under the snow on the ledge, a name scratched fresh. One of yours.']],
   withItem:[['stressHeal',.6,'The little lamp takes. For a while the niche glows, and the wind seems further off.'],
    ['trinket',.4,'Behind the lamp, wrapped in oilcloth: an offering left by someone who never came back for it.']]}];
-LOCATIONS.push({id:'summit',n:'The Ještěd Summit',tune:'summitCamp',art:'loc-summit',
+LOCATIONS.push({id:'summit',n:'The Summit',tune:'summitCamp',art:'loc-summit',
  missions:['steps','crosses','wolfroad','storm','hermit','krakonos'],bossTrinket:'t18',
  rec:{steps:[4,4],crosses:[4,4],wolfroad:[4,4],storm:[4,4],hermit:[4,4],krakonos:[4,4]},
  offset:{steps:1,crosses:1,wolfroad:3,storm:5,hermit:2,krakonos:4},
@@ -90,8 +90,8 @@ LOCATIONS.push({id:'summit',n:'The Ještěd Summit',tune:'summitCamp',art:'loc-s
   3:['wolf','wolf','shade','footman','widow','cert','spinner','revenant','bride','dancer']},
  heavy:[.3,['footman','revenant','knight'],['wolf','shade','widow']],
  rumour:'Above the last camp, they say, the old lord of the mountains has come down from his own range…',
- d:'The bare summit of Ještěd above the forest line: crags, weather crosses and a hermit’s cell, and a storm that never quite leaves.',
- found:'Above the trees, a line of iron crosses climbs into the cloud: the pilgrim way to the Ještěd summit.'
+ d:'The bare top of the mountain, above the forest line: crags, weather crosses and a hermit’s cell, and a storm that never quite leaves.',
+ found:'Above the trees, a line of iron crosses climbs into the cloud: the pilgrim way to the summit.'
   +' Its sign stands at this camp, and the village carriage can take you there too.'});
 Object.assign(ENEMIES,{
  alpha:{name:'The White Alpha',gloss:'leader of the ridge pack',img:'assets/e-alpha.webp',maxW:1.12,back:0,hp:34,dmg:[7,12],spd:11,
@@ -126,9 +126,9 @@ PLACES.summit={
  strong:'Weather hut',chest:'Strongbox',bossRoom:'The seat',bossName:'Krakonoš',bossShort:'Krakonoš',bossFace:'Krakonoš',
  bossGoal:'Climb to Krakonoš’s seat and bring him down',bossTask:'Climb to Krakonoš’s seat and bring the old lord down.',
  bossBanner:'KRAKONOŠ',bossLine:'Lord of the mountains. He has never once been asked to leave.',
- hubOpen:'Clouds sit on Ještěd and do not move. Krakonoš has taken his seat above them, and he is expecting company.',
+ hubOpen:'Clouds sit on the summit and do not move. Krakonoš has taken his seat above them, and he is expecting company.',
  hubRead:'The summit has its own notices now. The weather crosses ring in the wind, one more with each.',
- hubWon:'The clouds have left the summit. Ještěd stands bare in the moonlight, owned by nobody.',
+ hubWon:'The clouds have left the summit. The mountain stands bare in the moonlight, owned by nobody.',
  wonNote:'Krakonoš is gone from his seat. The mountain would not mind a rematch.',
  captiveTask:'Reach the hermit’s cell and break the keepers.',captiveGoal:'Break the keepers, bring the hermit’s guest down',
  freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
@@ -139,14 +139,14 @@ PLACES.summit={
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  fall:'into the snow',stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
  gate:'the pilgrim way',from:'from the summit',
- endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit of Ještěd under the moon, its crags empty of their lord',
+ endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit under the moon, its crags empty of their lord',
  endLine:'The clouds lift from the summit for the first time in thirty winters. The weather crosses stand black against the stars,'
   +' and the ridge is only a ridge again, cold and honest and nobody’s.'};
 Object.assign(NARR,{
  summitStart:['The trees end. After them there is only the wind, and the mountain, and the crosses climbing into the cloud.',
   'Pilgrims came this way once, a stone in each pocket. The cairns are still counting them.',
   'Above the tree line, the lantern looks very small.',
-  'The weather on Ještěd is said to keep a list. Your names are on it now.'],
+  'The weather on the mountain is said to keep a list. Your names are on it now.'],
  summitRoom:['The wind drops all at once. Somewhere above, it is listening.','Tracks cross the snow, very large, and very old.',
   'A weather cross rings in the gale, a single iron note.','The cloud opens: the valley, the village, tiny and lit. Then it closes.',
   'An old man’s pipe smoke on the wind. Nobody up here smokes.'],

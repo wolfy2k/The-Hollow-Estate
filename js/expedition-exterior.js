@@ -104,7 +104,7 @@ function exteriorRoomFlavor(r){
  if(!r)return pickNarr('extRoad');
  if(r.cleared&&r.type==='battle')return Tx('Tracks churned into red slush. The pines keep their silence.');
  if(r.type==='empty')return Tx('Nothing here but snow and the next signpost. A quiet stretch, for once.');
- if(r.type==='entrance')return Tx('The village gate lies behind you. Three tracks lead up toward Ještěd.');
+ if(r.type==='entrance')return Tx('The village gate lies behind you. Three tracks lead up toward the mountain.');
  if(r.type==='milestone')return pickNarr('extCamp');
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return Tx('Half-buried beside the road, waiting for whoever passes with a lantern.');
@@ -183,7 +183,7 @@ async function moveExteriorTo(nextId){
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
  hint(isLabelledQuiet(EXP.map.rooms[nextId])?Tx('A long, quiet road… there is no hurrying it'):
-   Tx('Marching up the Ještěd road… tap to hurry'));
+   Tx('Marching up the mountain road… tap to hurry'));
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
