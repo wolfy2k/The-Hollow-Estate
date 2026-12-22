@@ -135,8 +135,7 @@ function showHelp(){ SFX.click(); modal(`<h2>The Reeve’s Ledger — How to Pla
  Flickering: signposts show only foes, a find or a track, foes' intents only whom they mean, +${TUNE.torch.walkStress[1]} a step.
  Pitch Black: nothing reads, intents are unseen, will-o'-wisps may lead you astray, +${TUNE.torch.walkStress[0]} a step.
  Lantern oil restores ${TUNE.torch.oilGain} and can be poured anywhere. On the Ještěd Road, food and rest
- only work at a camp,
- and resting by its fire relights the lantern to at least ${TUNE.exterior.restTorchFloor}.</p>
+ only work at a camp, and resting by its fire relights the lantern to at least ${TUNE.exterior.restTorchFloor}.</p>
  <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
  <p style="margin:8px 0"><b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate.
  ${kbd('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.','')}
