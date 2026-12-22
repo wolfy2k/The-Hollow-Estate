@@ -14,7 +14,8 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vterrain{position:absolute;left:0;top:0;display:block;pointer-events:none}
 /* ===== Houses, gate, camps, locations ===== */
 .vh,.vgate,.vcamp,.vloc{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.vh{width:calc(var(--cs)*2);height:calc(var(--cs)*2)}
+.vh{width:calc(var(--cs)*2);height:calc(var(--cs)*2);z-index:var(--z)}
+.vha{position:absolute;inset:0}
 .vh.v1{width:var(--cs);height:var(--cs)}
 .vh img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);height:auto;
  max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;
@@ -75,6 +76,14 @@ body.reduce-motion .vplot{animation:none}
 .vcamp .vl{bottom:auto;top:calc(100% - var(--cs)*.06)}
 .village:not(.vport) .vgate .vl{bottom:auto;top:calc(100% + var(--cs)*.2)}
 .village.vport .vgate .vl{bottom:auto;top:calc(100% + 4px)}
+/* portrait: houses are small, so the plate hangs below the picture instead of covering it. Only the picture (.vha) is layered by row;
+   the plate stays above every house (one may stand right below) and takes taps itself, being outside the house's own box */
+.vport .vh{z-index:auto}
+.vport .vha{z-index:var(--z)}
+.vport .vh .vl{bottom:auto;top:calc(100% - var(--cs)*.12);z-index:40}
+.vport:not(.vbuild) .vh .vl{pointer-events:auto}
+.vport .vh.sel::before{z-index:39}
+.vport .vh.vg-hi::after{z-index:41}
 .vloc .vl{bottom:calc(var(--cs)*.08)}
 .vloc.rumour .vl{bottom:calc(var(--cs)*-.06)}
 /* ===== Build mode ===== */

@@ -769,6 +769,10 @@
           if (hit(labels[i].getBoundingClientRect(), labels[j].getBoundingClientRect(), 1))
             return `${tag}: overlapping labels "${labels[i].textContent}" & "${labels[j].textContent}"`;
         }
+        if (tag === 'portrait') for (const el of $$('#vworld .vh')) { // the plate hangs below the picture, not over it
+          const a = el.querySelector('img').getBoundingClientRect(), l = el.querySelector('.vl').getBoundingClientRect();
+          if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
+        }
         const st = $('#vstage').getBoundingClientRect();
         const hud = $$('.vhud > *').filter(el => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0);
         for (const el of hud) {

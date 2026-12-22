@@ -116,7 +116,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (210) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-smoke.js (803) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (807) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (309) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (230) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:100 Mission:104 Place:112 RoadLeg:114 Combat:119 Room:125 Expedition:141 Game:174 UIState:210
@@ -125,6 +125,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/base.css (439) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:184 · Modals & Map Nodes:185 · Embark, Destinations & Party Slots:257 · Short Landscape & Portrait Overrides:325 · Checklist, Toast, Spend Feedback & Mobile Topbar:346
 - css/expedition.css (726) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:60 · Banner, Bottom Dock & Action Bar:129 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):197 · Skill Cards, Minimap, Lantern & Spoils Panels:236 · Expedition Summary Overlay:307 · Short Landscape Variant:335 · Portrait Variant:394 · Fullscreen, Turn Status & Very Short Landscape:503 · Guide Card, Upward Narrator & Combat Supplies:578 · Portrait Combat & 2x2 Skill Grid:612 · Fight Belt (combatBelt):694
 - css/fonts.css (54) sections: 
-- css/village.css (676) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:80 · Corner HUD:107 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:129 · Pages in modals:142 · Supplies page: storehouse list, curios beside the heirloom broker:286 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:318 · Life:374 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:662
+- css/village.css (685) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:116 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:138 · Pages in modals:151 · Supplies page: storehouse list, curios beside the heirloom broker:295 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:327 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:671
 
 Total JS: 17515 lines in 104 files.
