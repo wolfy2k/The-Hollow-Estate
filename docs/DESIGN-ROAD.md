@@ -49,6 +49,8 @@
   (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
   camp banner announces the new strength and foes); ambushes use the stretch they are on;
   the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
+- One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
+  what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.
 - Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board
   (foes boards differ by threat: 1-3 swords). A foes board names the party's Fit for that fight as it is now (`roadBoardFit` ->
   `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer

@@ -30,7 +30,7 @@ async function errandMove(dir){ const s=scene(),e=s.errand; if(!e)return;
   if(s.walking===0){ s.walkPhase+=gaitPhase(Math.abs(e.u-pu)*len); stepTick(s,last); }
   pu=e.u; },T.runHurry);
  if(s.errand!==e)return;
- e.u=target; e.dir=0; e.gait=null; if(dir<0)s.errand=null; endRun(s); }
+ e.u=target; e.dir=0; e.gait=null; if(dir<0)s.errand=null; }
 /** Pick a random hero and start him walking to the object NOW (call it together with the party's step, so he never halts
  *  and restarts). Resolves when he stands beside the object. */
 function errandOut(){ const hs=partyHeroes(); if(!hs.length)return Promise.resolve();

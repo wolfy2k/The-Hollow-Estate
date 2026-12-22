@@ -37,15 +37,15 @@ function gaitEase(p,dur){ const a=Math.min(.45,TUNE.expedition.walkRamp/Math.max
  return 1-v*(1-p)*(1-p)/(2*a); }
 /** Tween a walk over px of ground: fn(share covered, time share). Reduced motion walks it in .55 of the time. */
 function gaitTween(px,fn,dur=gaitDur(px)){ const s=scene(),D=Math.abs(px);
- return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur); s.gait={d:D*e,D,run:s.run}; fn(e,p); }) // frames
-  .then(()=>{ s.gait=null; endRun(s); }); }
+ return tween(dur*(reducedMotion()?.55:1),(_e,p)=>{ const e=gaitEase(p,dur); s.gait={d:D*e,D,run:s.run}; fn(e,p); },
+  TUNE.expedition.runHurry).then(()=>{ s.gait=null; }); } // s.gait: walk frames
 /** True when some hero of the party has a run (scene-paint-run.js): then a hurry tap makes the party run (a hero without one
  *  walks his frames at the faster pace, until every hero has a run); else the walk is just fast-forwarded. */
 function partyRuns(){ const can=h=>!!/** @type {any} */(WALK_ANIM[h.cls]||{}).run; return partyHeroes().some(can); }
-/** A hurry tap during a walk: the party that can run, runs until that walk ends. */
-function startRun(s){ if(s.gait||(s.errand&&s.errand.gait))s.run=partyRuns(); }
-/** A walk ended: the run ends with it unless another walk (the errand hero's, the party's) is still on. */
-function endRun(s){ if(!s.gait&&!(s.errand&&s.errand.gait))s.run=false; }
+/** A hurry tap during a walk: the party runs for the rest of the way, through every part of it (the walk back to staging,
+ *  the errand hero's way home, the road), until it stands still (the render loop clears s.run once !s.busy). A tap while
+ *  they stand (skipping a text) starts no run. */
+function startRun(s){ if(s.walking||s.gait||(s.errand&&s.errand.gait))s.run=partyRuns(); }
 function stepTick(s,last){ const si=Math.floor(s.walkPhase/Math.PI);
  if(si!==last.v){last.v=si;s.stepAlt=!s.stepAlt;SFX.step(s.stepAlt);} }
 /* Walk back to staging after investigating an object: a deliberate leg

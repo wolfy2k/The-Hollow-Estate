@@ -71,9 +71,10 @@ function tweenPump(now){ if(now===tweenAt)return; tweenAt=now;
  const run=TWEENS; TWEENS=[]; // each step puts itself back while unfinished
  for(const f of run)try{ f(now); }catch(e){ console.error(e); } }
 function tweenTick(now){ tweenRaf=0; tweenPump(now); if(TWEENS.length&&!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); }
-/** runRate: the share of the time a tween takes while the party runs (s.run), 1 = no faster than a walk. */
-function tween(dur,fn,runRate=TUNE.expedition.runHurry){ const s=scene(); return new Promise(r=>{ let t=performance.now(),p=0;
- (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(s.run?runRate:s.skip?.15:1)/dur); t=now;
+/** runRate: given for a WALK only, the share of the time it takes while the party runs (s.run). A walk is never
+    fast-forwarded: a tap that skipped what came before it (s.skip) must not make the party race home. */
+function tween(dur,fn,runRate=0){ const s=scene(); return new Promise(r=>{ let t=performance.now(),p=0;
+ (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(runRate?(s.run?runRate:1):s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
    if(p<1){ TWEENS.push(step); if(!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); } else r(); })(t); }); }
 function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();

@@ -87,8 +87,9 @@ A spec with `run:1` also gets 16 run frames (`assets/h-<cls>-r<i>.webp`, `WALK_A
 `warmFigures` after the walk. No capture: `PK_RUN` is a key-pose gait (stance share .3, stride ~1.18 legs, hip bounce,
 foot roll) drawn by the same rig (`pkAct` hands `{run}` to `pkRunAct`). Frames are locked to the ground like the walk
 (`runLayer` in scene-sprites.js), mid-walk only: the walk's start and stop frames still bracket it. A hurry tap during a walk
-(`startRun`, expedition-walk.js) sets `s.run` when any hero of the party can run, until that walk ends; `tween` then plays
-at `TUNE.expedition.runHurry` of the time instead of the 8x fast-forward (a hero without a run walks his frames at that pace).
+(`startRun`, expedition-walk.js) sets `s.run` when any hero of the party can run, for the rest of the way (every part of it) until the
+party stands still; the walk's `tween` then plays at `TUNE.expedition.runHurry` of the time (a hero without a run walks his frames at
+that pace). The 7x fast-forward (`s.skip`) is for everything but walks: a walk is never fast-forwarded.
 Every hero has `run:1` in his `pkHero` spec; the knight's far arm and shield also swing (`rs: RUN_ARM`, a part option of `pkJoint`).
 A party keeps ~280 baked frames (walk 32, run 16, idle 12, hit 10 per hero), so FIGCACHE holds 340. The gait (`PK_RUN`) is shared; review a new hero's 16 frames on a contact sheet before shipping.
 

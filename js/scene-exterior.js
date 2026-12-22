@@ -19,17 +19,16 @@ function extSceneLights(s){
  out.push({x:EXP&&EXP.combat?(PORTRAIT?VW*.5:VW*.32):lp.x+s.facing*(PORTRAIT?-26:46),
   r:76+42*torchF,a:.46*(.25+.75*torchF),col:'255,194,102'});
  if(EXP&&!EXP.combat){
-  const addProp=(roomId,off)=>{
+  const addProp=(roomId,off,al=1)=>{
    const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[roomId];
-   if(!rm)return;
-   const hasObj=extRoomHasObj(rm);
+   if(!rm||al<=0)return;
    if((EXP.map.adj[roomId]||[]).length){
-    const px=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+off;
-    if(px>-120&&px<VW+120)out.push({x:px-22,r:60,a:.42,col:'255,204,114'});
+    const px=extPostX(rm)+off;
+    if(px>-120&&px<VW+120)out.push({x:px-22,r:60,a:.42*al,col:'255,204,114'});
    }
    if(rm.type==='milestone'||(rm.type==='rest'&&!rm.cleared)||(rm.type==='curio'&&!rm.cleared&&/Shrine/.test(rm.curio||''))){
     const ox=(PORTRAIT?VW*.78:VW*.87)+off;
-    if(ox>-140&&ox<VW+140)out.push({x:ox,r:rm.type==='rest'?94:72,a:rm.type==='rest'?.56:.44,
+    if(ox>-140&&ox<VW+140)out.push({x:ox,r:rm.type==='rest'?94:72,a:(rm.type==='rest'?.56:.44)*al,
      col:rm.type==='rest'?'255,148,62':'255,214,122'});
    }
   };
@@ -40,7 +39,7 @@ function extSceneLights(s){
   if(PORTRAIT)return out;
   if(s.transit){
    const tr=s.transit,trav=tr.travelled||0;
-   if(tr.from!=null&&!tr.leaveRoadObj)addProp(tr.from,(tr.door0||0)-trav);
+   if(tr.from!=null&&!tr.leaveRoadObj)addProp(tr.from,(tr.door0||0)-trav,tr.part?extPartFade(tr):1);
    if(tr.enterRoom&&tr.to!=null)addProp(tr.to,(tr.dist||0)-trav);
   }else if(s.extRoadObj){
    if(/Shrine/.test(s.extRoadObj.name||''))out.push({x:objectX(),r:68,a:.42,col:'255,210,118'});

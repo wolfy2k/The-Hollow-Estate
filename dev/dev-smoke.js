@@ -288,6 +288,32 @@
       devSetClass(before[0]); const now = partyHeroes().map(h => h.cls);
       return (now[0] === fresh && now[1] === before[0]) || 'swap failed: ' + now;
     });
+    await step('exterior: a leg split by a find or an ambush: long halves, one landmark at a time', async () => {
+      const T = TUNE.exterior, chance = T.roadCurioChance;
+      const watch = async (walk) => { // the walk's transit, and the fade of what is left behind at its start and end
+        const done = walk(); await waitFor(() => scene().transit, 4000); const tr = scene().transit, first = extPartFade({ ...tr, travelled: 0 });
+        const seen = { from: tr.from, part: tr.part, dist: tr.dist, first, last: extPartFade({ ...tr, travelled: tr.dist }) }; await done; return seen; };
+      const bad = (w, min) => !w.part || w.dist < min - 1 || w.first < 1 || w.last > 0;
+      await toExterior({}); const min = VW * T.partMin[PORTRAIT ? 'port' : 'land'];
+      const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i].depth || 0)); if (id == null) return 'no plain leg';
+      EXP.map.rooms[id].type = 'rest'; EXP.map.rooms[id].cleared = true; const home = EXP.room;
+      T.roadCurioChance = 1; let a; try { a = await watch(() => moveExteriorTo(id)); } finally { T.roadCurioChance = chance; }
+      if (bad(a, min) || a.from !== home) return 'crossroads to find: ' + JSON.stringify(a);
+      const b = await watch(() => resumeExteriorLeg()); if (bad(b, min) || b.from == null) return 'find to crossroads: ' + JSON.stringify(b);
+      const nx = EXP.map.adj[EXP.room][0]; EXP.map.rooms[nx].type = 'rest'; EXP.map.rooms[nx].cleared = true;
+      EXP.roadLeg = { from: EXP.room, to: nx, branchIdx: 1, splitP: .52, eventKind: 'ambush', resolved: false };
+      const c = await watch(() => resumeExteriorLeg());
+      return (!bad(c, min) && c.from === null && EXP.room === nx) || 'after an ambush the old crossroads came back: ' + JSON.stringify(c);
+    });
+    await step('hurry: a skip tap never fast-forwards a walk; a tap on the walk back runs the whole way', async () => {
+      await toExterior({}); const s = scene(), sp = s.speed, px = gaitSpeed() * .6; s.speed = 1; s.busy = true;
+      const time = async () => { const t = performance.now(); await gaitTween(px, () => {}); return (performance.now() - t) / gaitDur(px); };
+      s.skip = true; const skipped = await time(); s.skip = false; s.walking = 1; startRun(s); const ran = await time(); s.walking = 0;
+      const kept = !!s.run; s.busy = false; await waitFor(() => !s.run, 2000); startRun(s); const still = !!s.run; s.speed = sp;
+      if (skipped < .9) return 'a skip tap sped the walk up: ' + skipped.toFixed(2) + ' of its time';
+      if (ran > .8 || !kept) return 'hurried walk: ' + ran.toFixed(2) + ' of its time, run kept for the next part: ' + kept;
+      return !still || 'a tap while the party stands started a run';
+    });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;

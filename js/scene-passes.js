@@ -65,7 +65,7 @@ function exploreExteriorProps(ctx,t,dt,s){
    const depOff=(tr.door0||0)-trav;
    // once the party has walked past it, the old post dissolves (a short leg must not leave it hanging at the screen edge
    // while the next crossroads arrives): full strength until it is level with the party, gone by the screen's left edge
-   const depA=PORTRAIT?1:clamp((VW*.68+depOff-VW*.1)/(VW*.3),0,1);
+   const depA=tr.part?extPartFade(tr):PORTRAIT?1:clamp((VW*.68+depOff-VW*.1)/(VW*.3),0,1);
    if(depOff>-VW-240&&depA>0){
     if(tr.leaveRoadObj){
      drawExteriorObject(ctx,t,tr.from,depOff,false,depA,tr.leaveRoadObj);

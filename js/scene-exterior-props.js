@@ -38,6 +38,13 @@ function extSignHint(r){
 /** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
     the signpost must not shift sideways when the party finishes with the object. */
 function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest'||rm.type==='milestone'); }
+/** Where the signpost of a crossroads stands on screen (x, party at rest). */
+function extPostX(rm){ const obj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // Krakonoš's seat stands right
+ return PORTRAIT?VW*(obj?.22:.30):VW*(obj?.59:.68); }
+/** Opacity of what the party leaves behind on a part of a split leg: gone just before the next thing enters the screen. */
+function extPartFade(tr){ const to=tr.to!=null&&EXP.map.rooms[tr.to];
+ const seen=tr.enterRoadObj?VW*(PORTRAIT?.5:.26)+130*clamp(L.sprite/272,.52,1.08):tr.enterRoom&&to?VW-extPostX(to)+50:0;
+ return clamp(((tr.dist||0)-seen-(tr.travelled||0))/(VW*.2),0,1); }
 /* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost. */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  const tip=18,isMs=r.type==='milestone'||r.type==='location',isLoc=r.type==='location',hard=r.type==='battle'&&(r.threat||2)>=3;
@@ -130,8 +137,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  if(alpha<=.01)return;
  const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[];
  if(!adj.length)return;
- const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // Krakonoš's seat stands right
- const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(off||0);
+ const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.88:L.sprite*1.08,162,282);

@@ -133,12 +133,16 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  // a leg is walkSteps of the heroes' own steps (a longer road, lenMul, proportionally more), but never so short that
  // the crossroads left behind is still on screen when the next one arrives (half a screen plus a signpost)
  const len=extLegLen(EXP.map.rooms[toId])*(opts.plain?TUNE.exterior.plainLenMul:1),span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
- const groundDist=Math.round(Math.max(TUNE.exterior.walkSteps*gaitStepPx(),VW*.5+180)*span*len);
+ // a leg stopped midway (find, ambush) is walked in two parts, each long enough that what is left behind is gone
+ // before the next thing shows (partMin; the fade: extPartFade)
+ const part=span<.99,min=part?VW*TUNE.exterior.partMin[PORTRAIT?'port':'land']:0;
+ const groundDist=Math.round(Math.max(Math.max(TUNE.exterior.walkSteps*gaitStepPx(),VW*.5+180)*span*len,min));
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
  s.walking=1; s.facing=1;
- s.noSkip=isLabelledQuiet(EXP.map.rooms[toId]); s.skip=false; // the long calm road cannot be fast-forwarded
- s.transit={from:fromId,to:toId,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
+ s.noSkip=isLabelledQuiet(EXP.map.rooms[toId]); if(s.noSkip)s.run=false; // the long calm road cannot be hurried
+ // walking on after an ambush there is nothing behind the party: the old crossroads was left before the fight (from:null)
+ s.transit={from:fromP>0&&!opts.leaveRoadObj?null:fromId,to:toId,part,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
  await gaitTween(groundDist,e=>{
   const gP=fromP+span*e;

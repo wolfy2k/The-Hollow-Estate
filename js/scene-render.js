@@ -115,6 +115,8 @@ function sceneJolt(s,realDt){
 }
 /* Count down flash, intro fade, trap, recoil and celebration timers. */
 function sceneTimers(s,dt){
+ if(s.run&&!s.busy)s.run=false; // the party stands still: a hurried way is over (startRun)
+
  s.flash=Math.max(0,s.flash-dt*2.4);
  s.enterT=Math.min(1,s.enterT+dt*1.4);
  if(s.trapT>0)s.trapT-=dt;
