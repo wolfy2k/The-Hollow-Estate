@@ -1,0 +1,112 @@
+/* What an ordinary player does beyond the basic bot, each part switchable (`--can=trinkets,items,curios,tactics,quirks`, `player`, `all`, `none`),
+   so its worth can be measured. Everything goes through the game's own functions; nothing here sees more than the screen shows.
+     trinkets  the marching four wear the best two trinkets each (trinketValue, by what the hero does); a shop trinket is bought when a
+               slot is free and the party's next weapon / armour / skill level costs as much or more
+     items     in a fight: a bandage for a bleeding hero or one under 60% HP, antivenom for a blighted one (one item a turn, as the game allows)
+     curios    worked when the odds written on them are worth it (curioWorth): with the matching provision, or bare-handed; else left alone
+     tactics   every usable skill on every target is weighed in HP (tacticValue): damage, kills, bleed / blight, stuns, heals, stress care;
+               kills and stuns count for more on a foe whose readable intent (intentVeil) is worse; weights fitted on `fights`, three parties
+     quirks    the Sanitarium cures a bad quirk of a marching hero when a fifth hero can stand in and gold is not short (one a week) */
+
+export const PLAYER_SKILLS = ['trinkets', 'items', 'curios', 'tactics', 'quirks'];
+/** The campaign's default: all but `quirks` (a cure benches a marching hero for a week and costs more than it gives, measured 2026-12-22). */
+const PLAYER = PLAYER_SKILLS.filter(k => k !== 'quirks');
+/** Parse `--can` into a Set. */
+export function parseCan(v, fallback) {
+  if (v === undefined || v === true) v = fallback;
+  const l = v === 'all' ? PLAYER_SKILLS : v === 'player' ? PLAYER : v === 'none' || !v ? [] : String(v).split(',');
+  for (const k of l) if (!PLAYER_SKILLS.includes(k)) throw new Error('--can knows ' + PLAYER_SKILLS.join(', ') + ', player, all, none; not ' + k);
+  return new Set(l);
+}
+
+/* ---- trinkets ---- */
+const MOD_WORTH = { dmg: 1, crit: 0.9, acc: 0.6, dodge: 1, prot: 1.2, hpPct: 0.8, stressRes: 0.4, spd: 2, bleedRes: 0.12, blightRes: 0.12 };
+const heals = (ctx, h) => ctx.heroSkills(h).some(sk => sk.to === 'ally' && sk.fx && sk.fx.heal);
+export function trinketValue(ctx, h, id) {
+  const t = ctx.TRINKETS.find(x => x.id === id); if (!t) return 0;
+  return Object.entries(t.mod).reduce((a, [k, v]) => a + v * (k === 'healPct' ? (heals(ctx, h) ? 0.5 : 0) : MOD_WORTH[k] || 0), 0);
+}
+/** Hand the strongbox out to the marching four, best match first; the bench wears nothing. */
+export function wearTrinkets(ctx, ids) {
+  const G = ctx.G; G.roster.forEach(h => [...h.trinkets].forEach(t => ctx.unequipTrinket(h.id, t)));
+  const pairs = ids.flatMap(id => G.trinkets.map(t => ({ id, t, v: trinketValue(ctx, ctx.heroById(id), t) }))).filter(p => p.v > 0).sort((a, b) => b.v - a.v);
+  const used = new Set();
+  for (const p of pairs) { const h = ctx.heroById(p.id); if (used.has(p.t) || h.trinkets.length >= 2) continue;
+    ctx.equipTrinket(p.id, p.t); used.add(p.t); }
+  ctx.closeModal();
+}
+/** Buy a shop trinket: a free slot, a use for it, and no cheaper gear level waiting. */
+export function buyTrinkets(ctx, ids, reserve, log) {
+  const G = ctx.G, price = ctx.TUNE.shop.trinketPrice, hs = ids.map(ctx.heroById);
+  if (!ctx.villageHouses().shop || !hs.length) return;
+  for (const t of [...ctx.shopOffer()]) {
+    const next = Math.min(...hs.flatMap(h => ['weapon', 'armor', 'skill'].filter(k => h[k] < ctx.heroUpMax(k)).map(k => ctx.heroUpCost(h, k))));
+    const good = G.trinkets.filter(id => hs.some(h => trinketValue(ctx, h, id) > 0)).length;
+    if (good >= hs.length * 2 || next < price || G.gold - price < reserve || !hs.some(h => trinketValue(ctx, h, t) >= 4)) continue;
+    ctx.buyShopTrinket(t); log.push('t' + price);
+  }
+}
+
+/* ---- the Sanitarium's bad quirks ---- */
+export function cureQuirk(ctx, ids, reserve, log) {
+  const G = ctx.G; if (!ctx.villageHouses().sanitarium || G.roster.filter(ctx.heroReady).length < 5) return;
+  const bad = ids.map(ctx.heroById).flatMap(h => h.quirks.filter(q => ctx.QUIRKS_NEG.some(x => x.n === q)).map(q => ({ h, q })));
+  const pickOne = bad.sort((a, b) => b.h.quirks.length - a.h.quirks.length || b.h.level - a.h.level)[0];
+  if (!pickOne || G.gold - ctx.sanCost('quirk', pickOne.h) < reserve * 4) return;
+  const g = G.gold; ctx.treatQuirk(pickOne.h.id, pickOne.q); if (G.gold < g) log.push('qk' + (g - G.gold));
+}
+
+/* ---- curios ---- */
+const OUTCOME = { loot: 10, lootSmall: 5, heirloom: 11, trinket: 13, stressHeal: 4, heal: 4, beacon: 0, trap: -8, hurt: -6, stress: -6, disease: -9, quirk: -2 };
+const odds = table => (table || []).reduce((a, [k, p]) => a + p * (OUTCOME[k] || 0), 0);
+/** Is this curio worth working now? With its provision in the pack that is what the party uses (the game's own default). */
+export function curioWorth(ctx, curio) {
+  const P = ctx.EXP.prov, n = curio.item ? P[curio.item] || 0 : 0;
+  if (n > 0) return odds(curio.withItem || curio.bare) > (['food', 'oil', 'bandage'].includes(curio.item) ? (n > 2 ? 3 : 8) : 0);
+  return odds(curio.bare) > 1 && ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.35);
+}
+
+/* ---- fights ---- */
+/** Bandage / antivenom for the active hero when it is needed (free, once a turn). */
+export function useItem(ctx, u, C) {
+  const low = u.hp / u.maxHp < 0.6, want = k => (k === 'bandage' ? u.dots.bleed || low : k === 'antivenom' ? u.dots.blight || low : false);
+  const it = ctx.combatProvs(u, C).find(([k]) => want(k)); if (it) ctx.combatProv(it[0]);
+}
+const AVG = v => (v[0] + v[1]) / 2;
+const THREAT = { heavy: 1.5, aoe: 2.2, stress: 1.2, bleed: 1.3, blight: 1.3, attack: 1, unseen: 1, move: 0.3, stun: 0.2 };
+/** HP a foe's coming turn is worth to the party, by what its plate shows at this light. */
+function menace(ctx, t) { const s = ctx.unitStats(t); return AVG(s.dmg) * (THREAT[ctx.intentVeil(ctx.intentOf(t)).kind] ?? 1); }
+const dotChance = (ctx, fx, res) => Math.min(1, Math.max(0, (fx[2] - res + ctx.TUNE.combat.dotBaseChance) / 100));
+/** What using `sk` on foe `t` is worth, in HP. */
+function foeValue(ctx, C, u, sk, t, expDmg) {
+  const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat, fx = sk.fx || {}, m = menace(ctx, t);
+  const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100, e = Math.min(t.hp, expDmg(ctx, u, sk, t));
+  const waits = (C.queue || []).includes(t.uid) ? 1 : 0.6; // still to act this round
+  // damage, a bonus for the share of the foe's HP it takes (focus fire), and the turn a kill saves (its intent)
+  let v = e * 0.8 + 8 * Math.min(1, e / t.hp) * hit + (sk.mult > 0 && e >= t.hp * 0.95 ? (m + 3) * hit * waits : 0), left = t.hp - e;
+  for (const k of ['bleed', 'blight']) if (fx[k] && !t.dots[k]) { const x = Math.min(left, fx[k][0] * (1 + a.dmgPct / 100) * fx[k][1]);
+    v += x * 0.8 * hit * dotChance(ctx, fx[k], d[k + 'Res']); left -= x * hit; }
+  if (fx.stun && !t.stun && !t.stunGuard && left > 0) v += m * waits * hit * Math.max(0, fx.stun - ((ctx.ENEMIES[t.key] || {}).stunRes || 0)) / 100;
+  if (fx.mark && !t.mark && left > 8) v += 3 * hit;
+  if (fx.debuff && left > 0 && !t.buffs.some(b => b.src === sk.n)) v += 2 * hit;
+  if (fx.healSelf) v += Math.min(fx.healSelf, u.maxHp - u.hp) * hit;
+  return v;
+}
+/** What using `sk` for ally `t` is worth, in HP. */
+function allyValue(ctx, u, sk, t) {
+  const fx = sk.fx || {}, a = ctx.unitStats(u), miss = t.maxHp - t.hp, frac = t.hp / t.maxHp, st = t.hero ? t.hero.stress : 0; let v = 0;
+  if (fx.heal) v += Math.min(miss, AVG(fx.heal) * (1 + a.healPct / 100)) * (frac < 0.35 ? 3.2 : frac < 0.6 ? 2.2 : 1.1) + (t.dd ? 25 : 0);
+  if (fx.stressHeal) v += Math.min(st, fx.stressHeal) * (st >= 80 ? 0.9 : st >= 45 ? 0.5 : 0.15);
+  if (fx.buff && !t.buffs.some(b => b.src === sk.n)) v += 2.5;
+  return v;
+}
+/** The player's choice for the active hero: the skill and target worth the most; null = nothing usable. */
+export function chooseTactic(ctx, u, expDmg) {
+  const C = ctx.EXP.combat; let best = null; const take = (sk, targets, v) => { if (!best || v > best.v) best = { sk, targets, v }; };
+  for (const sk of ctx.usableSkills(u)) { const ts = ctx.validTargets(u, sk); if (!ts.length) continue;
+    if (sk.to === 'allE') take(sk, ts, ts.reduce((a, t) => a + foeValue(ctx, C, u, sk, t, expDmg), 0));
+    else if (sk.to === 'allA' || sk.to === 'self') take(sk, ts, ts.reduce((a, t) => a + allyValue(ctx, u, sk, t), 0));
+    else if (sk.to === 'ally') ts.forEach(t => take(sk, [t], allyValue(ctx, u, sk, t)));
+    else ts.forEach(t => take(sk, [t], foeValue(ctx, C, u, sk, t, expDmg))); }
+  return best;
+}

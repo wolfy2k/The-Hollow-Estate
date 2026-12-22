@@ -22,12 +22,13 @@
      stretch beyond reads --fit or better for the fresh party, else pay) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
      kit changes are not used. */
 import { makeWorld, parseSets } from './engine.mjs';
+import { wearTrinkets, buyTrinkets, cureQuirk } from './player.mjs';
 import { playRoad, ROAD_DEFAULTS } from './road.mjs';
 import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: [], home: false, fit: 'Comfortable', from: '0',
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, can: new Set(), fit: 'Comfortable', from: '0',
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -96,6 +97,7 @@ function village(ctx, P, log) {
     else if (h.stress >= 60 && can('abbey', h)) { ctx.relief(h.id, 'abbey'); paid('abb'); }
     else if (h.stress >= 30 && can('tavern', h)) { ctx.relief(h.id, 'tavern'); paid('tav'); }
   }
+  if (P.can.has('trinkets')) buyTrinkets(ctx, mainParty(ctx), P.reserve, log);
   for (;;) { // gear, lowest level first
     let best = null;
     for (const h of mainParty(ctx).map(ctx.heroById)) for (const k of ['weapon', 'armor', 'skill']) {
@@ -117,6 +119,8 @@ function village(ctx, P, log) {
     const id = P.ups.find(x => ctx.upgradesReady().some(u => u.id === x));
     if (id) { ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   }
+  if (P.can.has('quirks')) cureQuirk(ctx, mainParty(ctx), P.reserve, log);
+  if (P.can.has('trinkets')) wearTrinkets(ctx, mainParty(ctx));
   staffWorks(ctx, log);
 }
 
@@ -230,7 +234,7 @@ function milestones(ctx, hist) {
 /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
 async function oneCampaign(args, P, road, set, seed) {
   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
-  w.back = 4; P_ROT.on = !!P.rot; P.failed = {};
+  w.back = 4; w.can = P.can; P_ROT.on = !!P.rot; P.failed = {};
   w.run('G=freshGame(); UI.screen="hub";');
   const hist = [], rows = [];
   for (let wk = 1; wk <= args.weeks; wk++) {
@@ -270,7 +274,8 @@ export async function runCampaign(args) {
   }
   const pol = `build ${P.build.join('>')} · ups ${P.ups.join('>')} · roster ${P.roster} · reserve ${P.reserve} · broker ${P.broker}`
     + ` · fit ${P.fit} · road from ${P.from}${P.rot ? ' · rotation' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
-    + ` home hp<${road.hp}% st>=${road.stress} · oil under ${road.oilAt} light`;
+    + ` home hp<${road.hp}% st>=${road.stress} · oil under ${road.oilAt} light`
+    + ` · works ${P.works.join('+') || 'none'}${P.home ? ' · weeks at home' : ''} · can ${[...P.can].join('+') || 'nothing more'}`;
   const seeds = args.seeds > 1 ? '..' + (args.seed + args.seeds - 1) : '';
   out.head = `campaign · ${args.weeks} weeks · bot ${args.bot} · seed ${args.seed}${seeds}`
     + ` · ${pol}${args.setText ? ' · set ' + args.setText : ''}`;

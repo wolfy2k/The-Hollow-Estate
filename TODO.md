@@ -174,6 +174,9 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    Změřeno XP za výpravu: Cesta 2,1, lokace 1,9 v průměru; návrat z campu 3,0–3,3, vyhraná lokace ~2,1, boss jen 2,1–2,4. První výhra nad bossem lokace dává +2 XP navíc (`xpBoss`).
 4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
    Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).
+4b. [x] **Bot hraje jako hráč** (hotovo 2026-12-22, `--can`, `tools/sim/player.mjs`): trinkety, předměty v boji, kuriozity, taktika podle úmyslů. Výsledek (32 kampaní):
+   Steward v týdnu 17–20, Perkmistr 30–35, Krakonoš 40–45 (cíl 55–60), první Level 6 ve 31–33, výbava 7 ve 40–44, zlato 150–310 tis. v týdnu 75.
+   **Konec hry je tedy moc snadný a rychlý; hlavní příčina jsou trinkety:** 9–10 kusů v týdnu 8, skoro všechny kolem týdne 20 (parta jich unese jen 8).
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
 
 **Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle

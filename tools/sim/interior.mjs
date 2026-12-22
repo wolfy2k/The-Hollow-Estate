@@ -10,6 +10,7 @@
      ending   Return in Triumph as soon as the objective is done; RETREAT (no reward, +retreat stress) when a hero has died, when two
               heroes are under 30% HP, or when every room is visited and the objective is still open. */
 import { playFight } from './fight.mjs';
+import { curioWorth } from './player.mjs';
 
 /** Next room id to step to (adjacent), or -1 when there is nowhere useful to go. The bot sees the layout (the map draws every
     room) but a room's contents only as the light shows them (the game's doorSight), and it remembers what it once saw:
@@ -50,7 +51,7 @@ export async function playMission(w, bot, flee = true) {
     const s = ctx.scene(), room = E.map.rooms[E.room];
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
     const curio = room.type === 'curio' && !room.cleared && ctx.findCurio(room.curio);
-    const want = curio && (curio.beacon || m.objective === 'gather');
+    const want = curio && (curio.beacon || m.objective === 'gather' || (w.can && w.can.has('curios') && curioWorth(ctx, curio)));
     if (!room.cleared && (room.type === 'treasure' || room.type === 'rest' || want)) {
       await ctx.approachObject(); await w.settle(); if (!ctx.scene().curioChoice) room.cleared = true; continue; }
     if (wantRetreat(ctx, startN)) { ctx.retreat(); await w.settle(); break; }

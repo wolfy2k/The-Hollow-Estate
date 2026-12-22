@@ -338,6 +338,11 @@
         && heroUpMax('weapon') === 7 && TUNE.shop.gearCap === 7)
         || `smith ${G.upgrades.smith}, spent ${c0 - G.crests}, tavern ${G.upgrades.tavern}`;
     });
+    await step('economy: every trinket and quirk changes a stat the game reads (no dead modifier keys)', async () => {
+      const keys = Object.keys(modsOf({ quirks: [], trinkets: [] })), bad = [...TRINKETS, ...QUIRKS_NEG, ...QUIRKS_POS]
+        .filter(t => Object.keys(t.mod).some(k => !keys.includes(k)));
+      return !bad.length || 'dead keys: ' + bad.map(t => t.n + ' ' + JSON.stringify(t.mod)).join('; ');
+    });
     await step('economy: veteran arrivals cost gold per level; hero upgrades are cheaper for low-level heroes', async () => {
       await toHub({}); G.gold = 1000; G.coach = [newHero('knight', 0), newHero('cantor', 1)]; G.roster = G.roster.slice(0, 4);
       const n = () => G.roster.length; recruit(0); if (G.gold !== 1000 || n() !== 5) return 'a Level 1 recruit should be free';

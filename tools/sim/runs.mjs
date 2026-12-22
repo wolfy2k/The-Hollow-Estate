@@ -19,7 +19,7 @@ export const RUN_COLS = [
 ];
 
 export async function runRuns(args) {
-  const w = makeWorld({ seed: args.seed, set: args.set });
+  const w = makeWorld({ seed: args.seed, set: args.set }); w.can = args.can;
   const p = { ...ROAD_DEFAULTS, ...args.policy }, rows = [], pack = args.pack;
   const perCamp = args.detail ? new Map() : null;
   for (const spec of args.parties) for (const from of args.from) {

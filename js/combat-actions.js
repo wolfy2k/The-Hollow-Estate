@@ -40,6 +40,16 @@ function unitInfo(u){ const st=unitStats(u);
   ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
   <span class="pv-line">HP <b>${Math.max(0,Math.round(u.hp))}/${u.maxHp}</b>${u.side==='hero'?' · Stress <b>'+Math.round(u.hero.stress)+'/200</b>':''} · DMG ${Math.round(st.dmg[0])}–${Math.round(st.dmg[1])} · Dodge ${st.dodge} · PROT ${st.prot}%</span>
   <button class="ghost" data-act="setPreview" data-a1="">Close</button>`); }
+/** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
+ *  Antivenom also heals a little, so it stands in for a bandage when none is left.
+ *  Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */
+function combatProvs(u,C){ if(C.provUsed)return [];
+ const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
+ if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage','Bandage','Heals a little and cures bleeding']);
+ if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom','Antivenom','Heals a little and cures blight']);
+ if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)
+  out.push(['oil','Oil','Restores '+Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))+' light']);
+ return out; }
 /** Use one item from the belt: free, once per turn, and only if it would help (combatProvs). */
 function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;

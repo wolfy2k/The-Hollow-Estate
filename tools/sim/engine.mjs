@@ -51,7 +51,7 @@ const PRE = `
  var intDoors=()=>[], intBackId=()=>-1, summitOn=()=>false;
  var errandIndex=()=>{ const e=__scene.errand; return e?EXP.party.indexOf(e.id):-1; }, errandLength=()=>100;
  var errandPose=()=>({}), errandMainPart=()=>({x:0,y:0,sc:1}), PARALLAX={};
- var villageNeeds=()=>({tiles:[],ups:[],hot:false}), skillDisabledReason=()=>'', combatProvs=()=>[];
+ var villageNeeds=()=>({tiles:[],ups:[],hot:false}), skillDisabledReason=()=>'';
 `;
 
 /** A fresh game world. opts: {seed, set: {path: value}}. Returns helpers around one vm context. */
