@@ -585,7 +585,8 @@
       $('#toast').textContent = ''; villageGrowthCheck(); if (tt()) return 'toast repeated';
       G.village.owned = []; if (villageStage() !== 0) return 'stage should follow the charters';
       G.village.owned = ids.slice(0, 9); G.upgrades.smith = 99; if (villageStage() !== 1) return 'smith levels above 3 counted: ' + villageStage();
-      G.upgrades.guild = 3; G.upgrades.coach = 3; G.upgrades.sanitarium = 2; if (villageStage() !== 2) return 'town not reached: ' + villageStage();
+      G.upgrades.guild = G.upgrades.coach = G.upgrades.abbey = 3; G.upgrades.sanitarium = 2; if (villageStage() !== 1) return 'a town before every house is finished';
+      G.upgrades.sanitarium = 3; if (villageStage() !== 2) return 'town not reached: ' + villageStage();
       delete G.stageSeen; villageGrowthCheck(); if (G.stageSeen !== 2) return 'an old save did not take its stage'; return true;
     });
     await step('village house levels: a missing level picture falls back to the highest delivered one below it', async () => {

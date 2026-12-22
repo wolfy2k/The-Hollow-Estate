@@ -317,10 +317,10 @@
       G.gold = 0; const b = G.roster[0]; UI.heroAsk = b.id; dismissYes(b.id);
       return !!heroById(b.id) || 'a penniless player dismissed a hero';
     });
-    await step('economy: Blacksmith and Guild Hall upgrades go on past 3 (18, 24 crests) and end at the gear cap; other houses stop at 3', async () => {
+    await step('economy: Blacksmith and Guild Hall upgrades go on past 3 (26, 43 crests) and end at the gear cap; other houses stop at 3', async () => {
       await toHub({}); G.crests = G.busts = 500; G.upgrades.smith = 3; G.upgrades.tavern = 3; const c0 = G.crests;
       for (let i = 0; i < 4; i++) buyUpgrade('smith'); buyUpgrade('tavern');
-      return (G.upgrades.smith === 5 && c0 - G.crests === 18 + 24 && G.upgrades.tavern === 3
+      return (G.upgrades.smith === 5 && c0 - G.crests === 26 + 43 && G.upgrades.tavern === 3
         && heroUpMax('weapon') === 7 && TUNE.shop.gearCap === 7)
         || `smith ${G.upgrades.smith}, spent ${c0 - G.crests}, tavern ${G.upgrades.tavern}`;
     });

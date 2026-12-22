@@ -34,7 +34,7 @@ const TUNE={
   maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
  // village growth (visual only): a stage needs this many charters (G.village.owned) and upgrade levels (each house counts <= 3)
- growth:{ stages:[{charters:0,levels:0},{charters:6,levels:4},{charters:9,levels:12}] },   // Hamlet, Village, Town
+ growth:{ stages:[{charters:0,levels:0},{charters:6,levels:4},{charters:9,levels:18}] },   // Hamlet, Village, Town
  // village relief between expeditions: cost = base + perLevel × hero level (0–5) − discount × upgrade level; a Level 6 hero
  // pays what Level 4 paid when the cap was Level 4 (perLevel lowered 2026-12-21 with the Level 6 cap)
  relief:{

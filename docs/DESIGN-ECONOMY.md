@@ -64,22 +64,25 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
-| **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `8◆+4♟` (+2 kapacita, +1 rekrut) |
+| **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `21◆+9♟` (+2 kapacita, +1 rekrut) |
 | **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `450g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
 | **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, estate questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
-| **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `8◆` (+1 slot, −10g) |
-| **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆` (max úroveň výbavy 3–5) |
-| **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟` (max úroveň tréninku 3–5) |
-| **2. vlna** | **Abbey** (`abbey`) | **750g** | Vlastní stránka: **hluboký klid `−100`**, hrdina **vynechá 1 výpravu** | `3♟`, `6♟`, `8♟` (+1 slot, −30g) |
-| **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `3◆+3♟`, `4◆+4♟` (+1 lůžko, sleva) |
+| **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `21◆` (+1 slot, −10g) |
+| **1. vlna** | **Blacksmith** (`smith`) | **500g** | **Odemyká** vylepšení zbraně a zbroje (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4◆`, `8◆`, `13◆`, `26◆`, `43◆` (max úroveň výbavy 3–7) |
+| **2. vlna** | **Guild Hall** (`guild`) | **600g** | **Odemyká** trénink dovedností (Lv 1–2; Lv 3–5 přes upgrady) + seznam hrdinů v modalu | `4♟`, `9♟`, `13♟`, `26♟`, `41♟` (max úroveň tréninku 3–7) |
+| **2. vlna** | **Abbey** (`abbey`) | **750g** | Vlastní stránka: **hluboký klid `−100`**, hrdina **vynechá 1 výpravu** | `3♟`, `6♟`, `22♟` (+1 slot, −30g) |
+| **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `3◆+3♟`, `22◆+22♟` (+1 lůžko, sleva) |
+
+**Poslední úrovně jsou drahé schválně** (owner 2026-12-22): domy stojí v týdnu 4–5, ale vše hotové je až v poslední čtvrtině kampaně
+(sim: medián týden 51–59, dřív 35–38); Město (`TUNE.growth.stages`) přijde až s 18 úrovněmi (Lv 3 všude), asi v týdnu 45.
 
 ### Přesná mechanická pravidla jednotlivých budov
 
 0. **Přelosování rekrutů stojí zlato:** `shuffleCoach()` (stránka Dostavníku) zahodí tohle týdenní příchozí a vylosuje nové; cena `100g × (počet shuffle tento týden + 1)`, s novým týdnem zpět na `100g` (`TUNE.shop.shuffleStep`). Propuštění hrdiny stojí `50g × (úroveň + 1)` (`TUNE.shop.dismissPerLevel`, `dismissCost`).
 0. **Nábor veteránů a výbava podle úrovně hrdiny:** příchozí Level 1 je zdarma (po wipe se vždy dá obnovit), vyšší úroveň stojí `100g × úroveň` (`TUNE.shop.recruitPerLevel`, `recruitCost`). Upgrad výbavy stojí `225 + 225 × již koupená úroveň`, krát podíl podle úrovně hrdiny `[0.6, 0.75, 0.9, 1]` (`TUNE.shop.gearLevelMult`, `heroUpCost`), zaokrouhleno na 5g.
 0. **Týden prochází jen výpravě s bojem nebo kořistí:** návrat bez jediného boje (vyhraného, prohraného či uprchlého, `EXP.fought`) a bez zlata, ◆, ♟ či trofeje je „Turned back“ (`tripWasIdle`): týden se neposune, Dostavník, obchod i lůžka se nepřelosují a utracená vývěsní cedule se vrací (`EXP.keptMap`).
-0. **Strop výbavy 7** (owner 2026-12-22, `TUNE.shop.gearCap`): zbraň, zbroj i dovednost končí na 7, Blacksmith a Guild Hall na Lv 5; ceny výbavy beze změny. Ceny upgradů: ceny `4, 8, 13` (Guild `4, 9, 13`) a dál `18, 24, 31, 39…` (`openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
+0. **Strop výbavy 7** (owner 2026-12-22, `TUNE.shop.gearCap`): zbraň, zbroj i dovednost končí na 7, Blacksmith a Guild Hall na Lv 5; ceny výbavy beze změny. Ceny upgradů: `4, 8, 13, 26, 43 ◆` (Guild `4, 9, 13, 26, 41 ♟`, `openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
 0. **Skill trénink** (`+10 %` na úroveň, `TUNE.combat.skillPct`) zvyšuje přímé poškození, léčení i poškození bleed a blight.
 
 0. **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i příchozí z Dostavníku, kteří se ještě vejdou do kapacity (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
@@ -93,7 +96,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
    - **Směna `Zlato → Dědictví`:** Stálá nabídka v okně `Supplies`:
      - **`170g → +1 ◆ Crest`**
      - **`170g → +1 ♟ Bust`**
-     - *Rovnováha:* Nález dědictví na cestě dává 1–2 kusy, takže `170g` za kus je cena, za kterou se broker skutečně vyplatí použít při deficitu. Všechny upgrady budov dohromady stojí 67 ◆ + 59 ♟.
+     - *Rovnováha:* Nález dědictví na cestě dává 1–2 kusy, takže `170g` za kus je cena, za kterou se broker skutečně vyplatí použít při deficitu. Všechny upgrady budov dohromady stojí 180 ◆ + 163 ♟.
 
 2. **`Graveyard` (`graveyard`) — `150g`:**
    - Dokud nestojí, noví rekruti z `newHero()` mají stres `RI(0, 15)` a 45% šanci na negativní quirk.

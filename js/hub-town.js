@@ -3,20 +3,21 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** Price of level l+1 of an open-ended upgrade: the table for the first three, then +5, +6, +7... on the last step. */
-const openCost=(l,t)=>l<3?t[l]:t[2]+4*(l-2)+(l-2)*(l-1)/2;
+/** Price of level l+1 of an open-ended upgrade: the table, then the table's last step again and again (only without a gear cap). */
+const openCost=(l,t)=>{ const n=t.length-1; return l<=n?t[l]:t[n]+(l-n)*(t[n]-t[n-1]); };
 /** Highest level of a house upgrade: the others stop at 3; the Blacksmith and Guild Hall (`open`) go on until their limit
  *  (2 + level) reaches TUNE.shop.gearCap, or never end when no cap is set. */
 const upMax=u=>u.open?(TUNE.shop.gearCap>0?Math.max(0,TUNE.shop.gearCap-2):Infinity):3;
+// the last levels are dear on purpose (owner 2026-12-22): the village is finished in the last quarter of a campaign, docs/DESIGN-ECONOMY.md
 const UPGRADES=[
- {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13])})},
- {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13])})},
- {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:[3,6,8][l]})},
- {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:[3,6,8][l]})},
- {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week, more seasoned recruits (up to Level 3 / 4 / your best − 1).',cost:l=>({crests:[3,6,8][l],busts:[1,3,4][l]})},
+ {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13,26,43])})},
+ {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
+ {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:[3,6,21][l]})},
+ {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:[3,6,22][l]})},
+ {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week, more seasoned recruits (up to Level 3 / 4 / your best − 1).',cost:l=>({crests:[3,6,21][l],busts:[1,3,9][l]})},
  {id:'sanitarium',img:'place-sanitarium',n:'Sanitarium',
   d:`+1 bed per week, cures −${TUNE.relief.sanitarium.affDiscount}g, quirks −${TUNE.relief.sanitarium.quirkDiscount}g.`,
-  cost:l=>({crests:[1,3,4][l],busts:[1,3,4][l]})}];
+  cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
 function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=upMax(u))return;
