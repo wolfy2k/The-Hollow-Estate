@@ -495,6 +495,25 @@
       EXP.torch = 60; const strayOk = free.length < 2 ? led === free[0] : led !== free[0];
       return (strayOk && rs.length > 0) || 'wisp did not lead astray: ' + led + ' of ' + free.join(',');
     });
+    await step('dark: boards, planks, the road map and spoken names tell the same in every light', async () => {
+      await toExterior({ depth: '2' }); const id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], was = { ...r }, key = '⚔✦◆✧·?';
+      const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, uncharted: false, visited: false }, o);
+        const c = document.createElement('canvas'); c.width = 320; c.height = 80;
+        drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); return c.toDataURL(); };
+      const kinds = [{ type: 'battle', threat: 1 }, { type: 'battle', threat: 3 }, { type: 'curio', curio: CURIOS[0].n }, { type: 'treasure' }, {}];
+      let bad = '';
+      for (const [band, t] of [0, 10, 30, 60, 90].entries()) { EXP.torch = t; if (torchBand() !== band) bad = 'band ' + band;
+        const p = kinds.map(plank), u = kinds.slice(2).map(k => plank({ ...k, uncharted: true }));
+        if (band === 0 && new Set(p).size !== 1) bad = 'Pitch Black planks differ';
+        if (band === 1 && (p[0] !== p[1] || p[2] !== p[3] || p[2] === p[4])) bad = 'Flickering planks tell more than their kind';
+        if (band >= 2 && new Set(p).size !== 5) bad = 'planks alike in light ' + band;
+        if (band < 4 && new Set(u).size !== 1) bad = 'an Uncharted plank gives itself away in light ' + band;
+        for (const k of kinds) for (const uncharted of [false, true]) { plank({ ...k, uncharted }); const sign = extSignInfo(r);
+          scene().mapOpen = true; renderMinimap(); const b = $(`#minimap [data-a1="${id}"]`);
+          if (b.textContent[0] !== sign.ic[0] || !key.includes(sign.ic[0])) bad = `light ${band}: board ${sign.ic}, map ${b.textContent}`;
+          if (!b.getAttribute('aria-label').includes(sign.lbl) || !doorName(id).includes(sign.lbl)) bad = 'spoken name differs in light ' + band; } }
+      Object.assign(r, was); EXP.torch = 60; scene().mapOpen = false; renderMinimap(); return !bad || bad;
+    });
     await step('camps: oil on the road (oilOnRoad), food/rest only at camps; new best gives a crest', async () => {
       await toExterior({ depth: '2' });
       EXP.torch = 40; const oil0 = EXP.prov.oil; EXP.prov.oil = Math.max(1, oil0); const o1 = EXP.prov.oil; useOil();

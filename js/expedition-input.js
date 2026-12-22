@@ -110,7 +110,10 @@ function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=
  const r=EXP.map.rooms[id]; if(!r)return Tx('Door');
  if(isExterior())return `${r.roadName?Tx(r.roadName):Tx('Forest Track')} — ${extSignInfo(r).lbl}`;
  if(intOn()&&id===intBackId(EXP.room))return Tx('Back to {roomTitle}',{roomTitle:roomTitle(r)});
- return r.visited?Tx('Door to {roomTitle}',{roomTitle:roomTitle(r)}):Tx('Unexplored door'); }
+ if(summitOn())return `${summitTrail(r)} — ${summitSignInfo(r).lbl}`;
+ const sight=doorSight(r); // says what the plaque over the door shows
+ return sight===2?Tx('Door to {roomTitle}',{roomTitle:roomTitle(r)}):sight?Tx('Unexplored door: {kind}',{kind:darkKind(r).lbl})
+  :Tx('Unexplored door'); }
 function cycleTarget(dir){ const C=EXP.combat,s=scene();
  if(!C||C.selSkill==null)return;
  const targets=validTargets(activeUnit(),curSkill()); if(!targets.length)return;

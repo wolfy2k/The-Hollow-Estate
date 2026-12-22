@@ -40,7 +40,7 @@ function extSignHint(r){
 function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest'||rm.type==='milestone'); }
 /* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost. */
 function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
- const tip=18,isMs=r.type==='milestone'||r.type==='location',isLoc=r.type==='location',hard=r.type==='battle'&&(r.threat||2)>=3;
+ const info=extSignInfo(r),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone'; // plank = its words
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-3,w:bw+8,h:bh+6});
  sceneLight(x0+bw/2,by,bw*.78,bh*1.6,ctx.globalAlpha);
@@ -76,7 +76,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  if(hard){
   ctx.strokeStyle='rgba(255,120,96,.42)'; ctx.lineWidth=1.3;
   for(let c=0;c<3;c++){ ctx.beginPath(); ctx.moveTo(x1-tip-14+c*3.5,y0+5); ctx.lineTo(x1-tip-18+c*3.5,y0+14); ctx.stroke(); }
- }else if(isMs||r.type==='treasure'||r.type==='curio'){
+ }else if(isMs||'✦◆✧✺'.includes(info.ic)){
   ctx.fillStyle=isLoc?'#cdb8ff':'#c9a458';
   ctx.beginPath(); ctx.arc(x1-tip-4,by,2.1,0,6.283); ctx.fill();
  }
@@ -95,13 +95,13 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  ctx.fillStyle='rgba(190,224,252,.56)';
  for(const [ix,ih] of [[x0+bw*.26,7],[x0+bw*.64,5.5],[x0+bw*.71,8]]){
   ctx.beginPath(); ctx.moveTo(ix-2,y1); ctx.lineTo(ix,y1+ih); ctx.lineTo(ix+2,y1); ctx.closePath(); ctx.fill(); }
- drawSignBoardText(ctx,r,x0,by,bh,bw,tip,hover,rec);
+ drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec);
  ctx.restore();
 }
 /* Two-line board typography (road name and destination type). */
-function drawSignBoardText(ctx,r,x0,by,bh,bw,tip,hover,rec){
+function drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec){
  if(rec<.85){
-  const info=extSignInfo(r),padL=20,padR=tip+8;
+  const padL=20,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
   let title=r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track'));
   let fs=bh<40?11:(PORTRAIT?11.5:12.5);

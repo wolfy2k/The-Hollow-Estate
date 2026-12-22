@@ -35,9 +35,9 @@
   Radiant reads Uncharted boards; Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
   and foes' intents only whom they mean; Pitch Black reads nothing, hides intents, and a will-o'-wisp leads the party to another board
   (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). Not knowing costs nerve: `torch.walkStress`
-  [10,5,2,0,0] per step. The Summit's clearings read the same way (`summitVeil`) and have the wisps too.
+  [10,5,2,0,0] per step. The Summit's clearings read like the doors below (its cross and a scouted boss in any light) and have the wisps too.
   Inside the Estate and the Mine the doors read by the light (`doorSight`): Radiant reads every door, Bright and Dim the scouted
-  ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; no room is scouted for free
+  ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; an unscouted one stays Unexplored; no room is scouted for free
   at the start any more (the full lantern shows them). The lantern burns 8–11 a room inside (`torch.walkStep`, was 6–9).
   **Breaking point outside fights** (owner 2026-12-22): crossing 100 stress on the road, in a corridor or at a curio counts like in a
   fight. The roll (Affliction or Virtue, once per expedition) comes on arrival at the next crossroads, camp or room, before any rest.

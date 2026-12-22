@@ -1,3 +1,3 @@
-# js/expedition-dark.js · 55 lines
+# js/expedition-dark.js · 54 lines
 tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
-Functions: signHidden:7 summitVeil:15 signVeil:20 intentVeil:31 strayTarget:38 darkScout:47 doorSight:51
+Functions: signHidden:7 darkKind:12 signVeil:19 intentVeil:27 strayTarget:34 darkScout:43 doorSight:48

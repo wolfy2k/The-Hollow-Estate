@@ -156,18 +156,17 @@ function doorSillArt(g,x,w,DF,seed,R){ const sx=x-w/2-R-2,sw=w+R*2+4;
  g.beginPath(); g.ellipse(sx+8,DF+.8,8,2,0,0,6.283); g.ellipse(sx+sw-8,DF+.8,8,2,0,0,6.283); g.fill();
 }
 /* Plaque above the arch (measured text, never wider than the door) and the cleared badge. */
-function doorPlaque(ctx,r,sight,x,y,w,hover,rec){ const known=sight===2,kind=sight===1; // doorSight: the light decides
+function doorPlaque(ctx,r,sight,x,y,w,hover,rec){ const known=sight===2,kind=sight===1?darkKind(r):null; // doorSight: the light decides
   // Plaque above the arch: measured text, pill never wider than the door,
   // every plaque on the same baseline. Full name when it fits at a
   // readable size, short form next, then a measured font shrink — the
   // text is never clamped into a pill narrower than itself.
-  const grp=r.type==='battle'||r.type==='boss'?0:r.type==='curio'||r.type==='treasure'?1:2; // Flickering: the kind only
-  const icon=kind?['⚔','✧','·'][grp]:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'
+  const icon=kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'
    :r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
-  const label=kind?[Tx('Foes'),Tx('Something glints'),Tx('A room')][grp]:!known?Tx('Unexplored')
+  const label=kind?kind.lbl:!known?Tx('Unexplored')
    :{entrance:Tx('Entrance'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().strong,rest:Tx('Rest'),boss:place().bossName,empty:
      Tx('Empty')}[r.type]||Tx('Room');
-  const short=kind?[Tx('Foes'),Tx('Glint'),Tx('Room')][grp]:!known?Tx('Unknown')
+  const short=kind?kind.short:!known?Tx('Unknown')
    :{entrance:Tx('Exit'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().chest,rest:Tx('Rest'),boss:place().bossShort,empty:
      Tx('Empty')}[r.type]||Tx('Room');
   const fitPlaque=(txt,base)=>{ ctx.font=`700 ${base}px Cinzel,serif`;
