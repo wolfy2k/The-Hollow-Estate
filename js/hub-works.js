@@ -18,7 +18,7 @@ const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:str
   plans:{drill:Tx('Drill'),hard:Tx('Hard drill')},
   about:Tx('Old soldiers, two war wagons and a great deal of straw. A hero who stays learns without marching, but only up to {pct}% of '
     +'the experience of your best hero.',{pct:Math.round(TUNE.works.xpCap*100)})}});
-/** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
+/** Names of the "Stress limit" choices (the stress numbers are TUNE.works.stops). */
 const WORKSTOPS=/** @type {Record<string,string>} */({careful:Tx('Careful'),steady:Tx('Steady'),hard:Tx('Hard')});
 /** G.works, created empty if missing (fixtures, hand-edited saves). */
 function worksData(){ if(!G.works)G.works={cleared:[],sites:{}}; return G.works; }
@@ -80,7 +80,7 @@ function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return Tx('No such 
  if(workPlan(id).xp&&!trainRoom(h))return Tx('Too close to your best hero to learn here');
  const line=TUNE.works.stops[s.stop];
  return h.stress+weekStress(h,workPlan(id))>line?
-   Tx('Too stressed for {x} (stress {x2})',{x:WORKSTOPS[s.stop],x2:Math.round(h.stress)}):''; }
+   Tx('Stress would pass the limit of {x}',{x:TUNE.works.stops[s.stop]}):''; }
 function worksSaved(){ save(); render(); }
 function workAssign(heroId,id){ const h=heroById(heroId),s=worksData().sites[id]; if(!h||!s||workerAt(id)||workWhy(h,id))return;
  h.work=id; s.left=s.weeks||null; workWalk(h,s.plot,true); SFX.click(); worksSaved();
@@ -95,6 +95,14 @@ function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if
  else if(field==='weeks'&&T.weeks.includes(+value)){ s.weeks=+value; if(workerAt(id))s.left=s.weeks||null; }
  else return;
  SFX.click(); worksSaved(); }
+/** How many weeks hero `h` will work at site `id` as it is set now (`left` = weeks of the plan, null = ongoing), and what sends them
+ *  home: weeks (plan finished), taught (nothing left to learn) or stop (stress limit). The same rules as worksSiteWeek. */
+function workStay(h,id,left){ const s=worksData().sites[id],p=workPlan(id),plan=left||Infinity;
+ const taught=p.xp?Math.ceil(trainRoom(h)/p.xp):Infinity,stress=Math.max(0,Math.floor((TUNE.works.stops[s.stop]-h.stress)/weekStress(h,p)));
+ const n=Math.min(plan,taught,stress); return {n,why:n===plan?'weeks':n===taught?'taught':'stop'}; }
+/** The hero the page shows its numbers for while nobody works at `id`: the one who brings most of those who can go (else of all). */
+function worksBest(id){ const can=G.roster.filter(h=>!workWhy(h,id)),list=can.length?can:G.roster;
+ return list.reduce((a,h)=>!a||h.level>a.level?h:a,/** @type {Hero|null} */(null)); }
 /** What the coming week brings from site `id` with its worker: null = nobody there, or the stress line sends them home first.
  *  What the storehouse has no room for comes as pelts, so a full larder never ends the hunt.
  *  Null too when a trainee has nothing left to learn. */

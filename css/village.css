@@ -668,11 +668,11 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .sr-sep{color:#8d8370}
 .sr-word{font-size:var(--fs-meta);color:#9fd6a0}
 body.reduce-motion .hp-skill{transition:none}
-/* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows ===== */
+/* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows ===== */
 /* the three choices sit in one quiet panel: the chosen option is the only filled plate, the others stay faint */
 .ws-plan{margin:4px 0 0;max-width:640px;padding:6px 14px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.025)}
 .ws-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
-.ws-lab{flex:0 0 58px;font-family:Cinzel,serif;font-weight:700;color:var(--gold2);opacity:.85;font-size:calc(12px*var(--ts,1));letter-spacing:.06em}
+.ws-lab{flex:0 0 96px;font-family:Cinzel,serif;font-weight:700;color:var(--gold2);opacity:.85;font-size:calc(12px*var(--ts,1));letter-spacing:.06em}
 .ws-btns{flex:1 1 260px;min-width:0;max-width:520px}
 .ws-btns .btn{min-height:38px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
 .ws-btns .btn:not([aria-pressed="true"]){background:transparent;border-color:var(--line);color:#cfc3a6}
@@ -681,4 +681,6 @@ body.reduce-motion .hp-skill{transition:none}
 .ws-sub{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none;font-weight:400;opacity:.75}
 .ws-plan+.pg-why{margin-top:14px}
 .ws-est{margin:14px 2px 8px;color:#a89c82}
+.ws-note{flex:1 0 100%;margin:0;color:#a89c82}
+.ws-stay{color:var(--gold2)}
 .hp-work{border-color:rgba(232,180,90,.55)}

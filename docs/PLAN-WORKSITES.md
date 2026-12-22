@@ -39,7 +39,7 @@ reports what happened; the site's page keeps a ledger.
 | 4 | The player **picks the plot** when building, like placing a house (pick in the tray, then tap a marked plot). |
 | 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-goldmine.webp`: **not** `v-mine`, that is the Drowned Mine location's art). **The owner provided the paintings** (in since 2026-12-22). |
 | 6 | Worksites keep **no charter**: demolishing and building again pays the full price. |
-| 7 | The player picks a **work plan**: *Work* (what), *For* (how long), *Stop if* (stress line). Output is **delivered automatically** (no Collect button). |
+| 7 | The player picks a **work plan**: *Work* (what), *For* (how long), *Stress limit*. Output is **delivered automatically** (no Collect button). |
 | 8 | Both worksites cost **stress only**, never HP. A worker can never reach stress 100 at a worksite. |
 | 9 | **Any hero can work** (Level 1 included): **experience** sets output and stress (table below). No "Level 2" or "has marched" rule. |
 | 10 | Workers gain **no XP** while working. **Changed 2026-12-22:** except at the Veterans' camp, the third site (two plots, so the player picks two of three). |
@@ -67,7 +67,7 @@ works:{
  plotsCamp:3,
  // by h.level 0..3 (shown Level 1..4)
  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[1,3,4,5],
- // For: weeks (0 = until stopped); Stop if: stress line
+ // For: weeks (0 = ongoing); Stress limit
  weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}
 }
 ```
@@ -102,7 +102,7 @@ works:{
 - A worksite can be built when `pathBest() >= sites[id].camp`, it does not stand yet, a plot is free and `G.gold >= cost`.
 - Build: pay `cost`, add the plot to `cleared`, add
   `G.works.sites[id] = {plot, plan:<first plan key>, weeks:0, stop:'careful', left:null, total:{gold:0,food:0}, worked:0}`.
-  Defaults: the first work plan, *Until stopped*, *Careful*.
+  Defaults: the first work plan, *Ongoing*, *Careful*.
 - Demolish (Build mode, select the site, Demolish, confirm): the worker is called home, the site and its ledger are deleted, no refund.
   Confirm text: "Pull down the Hunter's lodge? Worksites have no charter: building it again costs 1000g."
 
@@ -111,7 +111,7 @@ works:{
 2. `h.resting` → "Resting".
 3. `h.affliction` → "Afflicted: treat them first".
 4. `restLeavesShort(h)` → the existing `SHORT_WHY` ("Needs four ready heroes to march").
-5. `h.stress + weekStress(h, plan) > stops[stop]` → "Too stressed for Careful (stress 45)".
+5. `h.stress + weekStress(h, plan) > stops[stop]` → "Stress would pass the limit of 40".
 - Any level may work. Assigning sets `h.work = id` and `site.left = weeks || null`.
 
 ### What happens each week that advances (`worksWeek()`)
@@ -145,8 +145,8 @@ else if site.left != null and --site.left <= 0: end(site, h, 'weeks')
 - Gold from worksites is **not** added to `G.stats.goldEarned` (that counts expedition gold).
 
 ### Changing things
-- *Work*, *For*, *Stop if* can be changed any time, free, on the site's page. *Work* and *Stop if* apply from the next week;
-  changing *For* while a hero works restarts the count (`left = weeks || null`). If the new *Stop if* is already passed, the plan ends next week.
+- *Work*, *For*, *Stress limit* can be changed any time, free, on the site's page. *Work* and *Stress limit* apply from the next week;
+  changing *For* while a hero works restarts the count (`left = weeks || null`). If the new *Stress limit* is already passed, the plan ends next week.
 - **Call home** (`workRecall(heroId)`): any time, free; the hero is ready to march the same week; `site.left = null`.
 
 ### Interactions with existing systems
@@ -193,17 +193,19 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
   (add a branch for keys starting with `ws:`; close the modal if the site no longer stands).
 - Top to bottom: head (art + name); one-line about; **ledger** chips (`pgChips`): "Last week: 120g" / "Last week: 3 rations" /
   "Last week: idle", "In total: 1,200g" (lodge: "In total: 36 rations · 140g"), "Weeks worked: 10"; three rows of choice buttons
-  (`uiBtn` with `pressed` on the current one): **Work** (each button shows what it makes at the current worker's level, or at Level 2 when
-  nobody works, and its stress, e.g. "Work the seam · 120g · +8"), **For** (*1 week*, *2 weeks*, *Until stopped*),
-  **Stop if** (*Careful 40*, *Steady 60*, *Hard 90*); a line "About N weeks before Careful stops" for the current worker; then the
-  **worker** row (`pgRow`: portrait, `pgStress` bar, weeks left, **Call home**); with nobody working, a **list of heroes** (`pgList` of `pgRow`)
+  (`uiBtn` with `pressed` on the current one): **Work** (each button shows what it makes at the current worker's level, or for the best hero who
+  can go when nobody works (`worksBest`, said in a note under the row), and its stress, e.g. "Work the seam · 120g · +8"), **For** (*1 week*, *2 weeks*, *Ongoing*),
+  **Stress limit** (*Careful* up to 40, *Steady* 60, *Hard* 90) with one sentence under it saying what For and the limit do together
+  (`worksPlanText`; the hero comes home at whichever comes first). A new site shows no ledger. Every hero row says when that hero would
+  come home and why (`workStay`, tested against the real weeks). Then the
+  **worker** row (`pgRow`: portrait, `pgStress` bar, a week's yield, when they come home, **Call home**); with nobody working, a **list of heroes** (`pgList` of `pgRow`)
   with **Assign** or `pgOffBtn` with the `workWhy` reason, ready heroes first.
 
 ### Roster, hero page, embark
 - `heroTags(h)` (`js/ui-widgets.js`): `<span class="tag">⚒ Gold mine</span>` for a worker (shown wherever tags are, embark included).
 - `conditionOf(h)`: `['rest', '⚒ At the Gold mine']` after the affliction check and before resting (reuses the `rest` style: no new CSS).
 - `rosListRow` (`js/village-pages.js`): the same tag where "Resting" shows today.
-- Hero page (`heroPageHTML`): a row before `heroDismissHTML`, built like it: "Working at the Gold mine · Work the seam · 1 week left (Careful)"
+- Hero page (`heroPageHTML`): a row before `heroDismissHTML`, built like it: "Working at the Gold mine · Work the seam · Home after 1 week"
   with **Call home** (`workRecall`) and **Open the mine** (`villageWorksite`).
 - Embark list (`js/embark.js`): `heroReady` instead of `!h.resting`; workers appear in the greyed list after resting heroes; the count reads
   "N ready · M away" (edit the existing text, no new lines).
@@ -211,7 +213,7 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
 ### Notice Board (`villageNeeds`, `js/hub.js`)
 `worksNeeds()` (from `village-works.js`) joins the list after `needsHouses`. One tile per worksite, `k` = site id, art = site art:
 - built: action `villageWorksite`; lines "Paid **120g** last week" / "Brought **3 rations**" when `last.week === G.week` and something was
-  delivered; "**Mira** came home: stress 38 (Careful)" / "…: plan finished" / "…: storehouse full" when `last.home` is from this week;
+  delivered; "**Mira** came home: stress limit reached (38)" / "…: plan finished" / "…: storehouse full" when `last.home` is from this week;
   "Idle: assign a hero" when nobody works there;
 - unlocked but not built: action `hubBuild`; line "A site outside the village: 1000g" (only while it can be afforded, like `needsHouses` does for houses).
 The Notice Board is a house (150g) and shows nothing until it is raised; the reports are then still in each site's ledger. That is
@@ -320,7 +322,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
    *Done when* economy smoke covers the build price (paid only on the plot tap, nothing on Cancel), "No free plot", moving keeps worker and
    ledger, demolish + rebuild paying the full price, and a demolished plot staying cleared; village smoke opens each site page; the fixture's
    `place=lodge` shows the lit plots.
-4. **Worksite page and the worker.** Page (ledger, Work / For / Stop if, worker row, hero list), worker figure, roster tag, condition chip,
+4. **Worksite page and the worker.** Page (ledger, Work / For / Stress limit, worker row, hero list), worker figure, roster tag, condition chip,
    hero page row with Call home, embark greying, Notice Board tiles.
    *Done when* village smoke: every page renders (extend "every village page renders" with both sites); Call home from the hero page frees the hero;
    the Notice Board shows "Paid … last week" after a week; and the shot of `?fixture=village&works=1&modal=ws:lodge` looks right.

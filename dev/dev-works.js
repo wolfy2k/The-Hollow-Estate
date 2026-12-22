@@ -38,11 +38,20 @@
       if (worksBuildWhy('veterans') !== 'No free plot' || worksBuild('veterans', 1)) return 'a third site was built';
       worksDemolish('lodge'); return worksBuild('veterans', 0) || 'the camp cannot take the place of the lodge: ' + worksBuildWhy('veterans');
     });
+    await step('works: the page tells the truth: weeks until home, and why, match what happens', async () => {
+      for (const [id, plan] of [['mine', 'seam'], ['mine', 'deep'], ['veterans', 'drill']]) for (const weeks of [0, 1, 2]) for (const stop of ['careful', 'hard']) for (const lv of [0, 1, 3]) {
+        const [top, h] = await setup(5, 9999); G.roster.forEach(x => { x.xp = 0; }); top.xp = 10; h.stress = 7; // the camp stops at 8 XP
+        if (!put(id, h, lv, plan, weeks, stop)) continue; const p = workStay(h, id, worksData().sites[id].left);
+        let n = 0; while (h.work && n < 60) { week(); n++; } const why = worksData().sites[id].last.home.why;
+        if (n - (why === 'stop' ? 1 : 0) !== p.n || why !== p.why) return `${id}/${plan}/${weeks}/${stop}/L${lv + 1}: said ${p.n} ${p.why}, was ${n} ${why}`;
+      }
+      return true;
+    });
     await step('works: who may work: each refusal, and a Level 1 hero may', async () => {
       const [a, b, c, d, e] = await setup(5, 5000); worksBuild('lodge', 0); worksBuild('mine', 1);
       b.resting = true; c.affliction = 'Fearful'; if (workWhy(a, 'lodge') || workWhy(b, 'lodge') !== 'Resting') return 'resting: ' + workWhy(b, 'lodge');
       if (workWhy(c, 'lodge') !== 'Afflicted: treat them first') return 'afflicted: ' + workWhy(c, 'lodge');
-      d.stress = 35; if (!/^Too stressed for Careful \(stress 35\)$/.test(workWhy(d, 'lodge'))) return 'stress: ' + workWhy(d, 'lodge');
+      d.stress = 35; if (workWhy(d, 'lodge') !== 'Stress would pass the limit of 40') return 'stress: ' + workWhy(d, 'lodge');
       workAssign(a.id, 'lodge'); if (a.work !== 'lodge') return 'Level 1 could not work: ' + workWhy(a, 'lodge');
       if (workWhy(a, 'mine') !== "Already at the Hunter's lodge") return 'already: ' + workWhy(a, 'mine');
       G.roster.splice(G.roster.indexOf(e), 1); G.roster.splice(4, 99); // four heroes left, one at work
@@ -59,7 +68,7 @@
       workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
       return (G.gold === g + 540 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
     });
-    await step('works: Until stopped, 1 week and 2 weeks end by themselves; the ledger and XP stay honest', async () => {
+    await step('works: Ongoing, 1 week and 2 weeks end by themselves; the ledger and XP stay honest', async () => {
       const [a] = await setup(5, 5000); const xp = a.xp; put('mine', a, 1, 'seam', 1); const g0 = G.gold; week(); const s = worksData().sites.mine;
       if (a.work || s.last.home.why !== 'weeks' || s.last.home.id !== a.id) return 'one week: ' + JSON.stringify(s.last);
       put('mine', a, 1, 'seam', 2); week(); if (!a.work || s.left !== 1) return 'two weeks, first: left ' + s.left;
@@ -264,7 +273,7 @@
       }
       return true;
     });
-    await step('works pages: the buttons set Work / For / Stop if, Assign puts a hero to work, Call home on the page frees them', async () => {
+    await step('works pages: the buttons set Work / For / Stress limit, Assign puts a hero to work, Call home on the page frees them', async () => {
       await DEV.toVillage({ works: 'lodge', freeze: '1' }); const s = worksData().sites.lodge; G.roster.forEach(h => { h.stress = 0; });
       worksModal('lodge'); tap('#modal-root [data-a2="pelts"]'); tap('#modal-root [data-act="workSetWeeks"][data-a2="2"]');
       tap('#modal-root [data-act="workSetStop"][data-a2="steady"]');

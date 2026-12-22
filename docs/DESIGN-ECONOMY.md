@@ -134,7 +134,7 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
   Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
 - **Dvě parcely, tři pracoviště** (owner 2026-12-22): hráč si vybírá dvě ze tří: důl dává zlato, chata zásoby, tábor zkušené hrdiny. Výměna = zbourat a zaplatit
   nové. Zamítnuté varianty třetí stavby (měřeno): dvůr na ◆/♟ (vesnice hotová moc brzy), hlídka na cestě (−0,4 boje na výpravu), světlejší ohně (pomáhají jen silným).
-- **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,
+- **Pracovní plán** (Work / For / Stress limit): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,
   *Trap for pelts* `160g` + stres `8`; tábor *Drill* `+2 XP` + stres `8`, *Hard drill* `+3 XP` + stres `16` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
 - **Chata zásobuje celou výpravu** (owner 2026-12-22; jen maso nedávalo smysl, výprava sní 1–2 dávky): jídlo, obvazy, protijed a olej, každý kus do nejprázdnější
   police (`shareGoods`, `goodsKinds`); co se nevejde, je za `20g` jako kožešiny. Klíče, lopaty a světlice zůstávají Supplies. Dokud na chatě někdo pracuje,

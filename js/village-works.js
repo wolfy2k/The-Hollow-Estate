@@ -79,37 +79,54 @@ function worksWords(gold,goods,xp){
 function worksYieldText(h,plan){ const y=weekYield(h,plan); return worksWords(y.gold,y.goods,y.xp); }
 /** Delivered supplies by name: "3 Rations, 2 Bandages". */
 function worksGoodsText(goods){ return Object.keys(goods||{}).map(k=>`${goods[k]} ${PROVISIONS[k].n}`).join(', '); }
-/** Ledger chips of a site: last week's report, the total, weeks worked. */
-function worksLedger(s){ const l=s.last,t=s.total,sum=worksWords(t.gold,t.goods,t.xp)||Tx('nothing yet');
+/** Ledger chips of a site: last week's report, the total, weeks worked (nothing on a new site). */
+function worksLedger(s){ if(!s.worked&&!s.last)return ''; const l=s.last,t=s.total,sum=worksWords(t.gold,t.goods,t.xp)||Tx('nothing yet');
  const last=!l||l.week!==G.week?'':l.idle?Tx('idle')
   :[worksWords(l.gold,0,l.xp),worksGoodsText(l.goods)].filter(Boolean).join(' · ')||Tx('nothing');
  return pgChips([last&&Tx('Last week: {last}',{last}),Tx('In total: {sum}',{sum}),Tx('Weeks worked: {worked}',{worked:s.worked})]); }
-/** One line of choice buttons: a label, then a button per choice (the current one pressed). */
-function worksChoice(label,btns){
+/** One line of choice buttons: a label, then a button per choice (the current one pressed); `note` = a quiet line under them. */
+function worksChoice(label,btns,note=''){
  return `<div class="ws-row"><span class="ws-lab">${label}</span>
-  <div class="btn-group ws-btns">${btns.map(b=>uiBtn(b)).join('')}</div></div>`; }
-/** The three rows a worksite is set with: Work (what), For (how long), Stop if (stress line). */
-function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],ref=w||{level:1};
+  <div class="btn-group ws-btns">${btns.map(b=>uiBtn(b)).join('')}</div>
+  ${note?`<p class="small ws-note">${note}</p>`:''}</div>`; }
+/** What the For and Stress limit choices mean together, in one sentence. */
+function worksPlanText(s){ const x=TUNE.works.stops[s.stop];
+ return s.weeks===1?Tx('Home after 1 week. A hero whose stress would pass {x} cannot be sent.',{x})
+  :s.weeks?Txn(s.weeks,'Home after {n} week, or sooner if stress would pass {x}.',
+   'Home after {n} weeks, or sooner if stress would pass {x}.',{x})
+  :Tx('Works every week, and comes home before stress would pass {x}.',{x}); }
+/** The three rows a worksite is set with: Work (what), For (how long), Stress limit. */
+function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],best=w?null:worksBest(id),ref=w||best||{level:1};
  const work=Object.keys(T.sites[id].plans).map(k=>{ const p=T.sites[id].plans[k];
   const sub=`${worksYieldText(ref,p)} · ${Tx('+{weekStress} stress',{weekStress:weekStress(ref,p)})}`;
   return {label:`${W.plans[k]}<span class="ws-sub">${sub}</span>`,act:'workSetPlan',a1:id,a2:k,pressed:s.plan===k}; });
- const long=T.weeks.map(n=>({label:n?Txn(n,'{n} week','{n} weeks'):Tx('Until stopped'),act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
- const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]} ${T.stops[k]}`,act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
- return `<div class="ws-plan">${worksChoice(Tx('Work'),work)+worksChoice(Tx('For'),long)+worksChoice(Tx('Stop if'),stop)}</div>`; }
+ const long=T.weeks.map(n=>({label:n?Txn(n,'{n} week','{n} weeks'):Tx('Ongoing'),act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
+ const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]}<span class="ws-sub">${Tx('up to {x}',{x:T.stops[k]})}</span>`,
+  act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
+ const note=best?Tx('For your best free hero (Level {level})',{level:shownLevel(best)}):'';
+ return `<div class="ws-plan">${worksChoice(Tx('Work'),work,note)+worksChoice(Tx('For'),long)
+  +worksChoice(Tx('Stress limit'),stop,worksPlanText(s))}</div>`; }
 /** At the camp: how far hero `h` is towards the next level ("" elsewhere, and at the top level). */
 function worksXpText(h,plan){ const p=plan.xp&&xpProgress(h); return p?` · ${Tx('XP {have}/{need} to the next level',p)}`:''; }
-/** The worker: portrait, stress, weeks left, how long until the line stops them, and Call home. */
-function worksWorkerHTML(id,s,w){ const st=weekStress(w,workPlan(id)),n=Math.max(0,Math.floor((TUNE.works.stops[s.stop]-w.stress)/st));
- const left=s.left!=null?Txn(s.left,'{n} week left','{n} weeks left'):Tx('Until stopped');
- const est=n?Txn(n,'About {n} week before {x} stops them.','About {n} weeks before {x} stops them.',{x:WORKSTOPS[s.stop]}):
-   Tx('{x} stops them next week.',{x:WORKSTOPS[s.stop]});
- return `<p class="small ws-est">${est}</p>`
-  +pgList([pgRow(w,pgStress(w,w.stress+st)+`<span class="small">${left}${worksXpText(w,workPlan(id))}</span>`,
+/** When hero `h` comes home from site `id` and why, in words (`left`: see workStay). */
+function worksStayText(h,id,left){ const {n,why}=workStay(h,id,left);
+ if(!n)return why==='taught'?Tx('Comes home next week: nothing more to learn'):Tx('Comes home next week: at the stress limit');
+ return why==='weeks'?Txn(n,'Home after {n} week','Home after {n} weeks')
+  :why==='taught'?Txn(n,'Home after {n} week: nothing more to learn','Home after {n} weeks: nothing more to learn')
+  :Txn(n,'Home after {n} week: stress limit','Home after {n} weeks: stress limit'); }
+/** The middle of a hero's row: stress after a week, what a week brings, and when they come home ('' = they cannot go). */
+function worksRowMid(h,plan,stay){ const y=worksYieldText(h,plan);
+ return pgStress(h,h.stress+weekStress(h,plan))+`<span class="small">${Tx('{y} a week',{y})}${worksXpText(h,plan)}</span>`
+  +(stay?`<span class="small ws-stay">${stay}</span>`:''); }
+/** The worker: portrait, stress, what a week brings, when they come home, and Call home. */
+function worksWorkerHTML(id,s,w){
+ return `<p class="small ws-est">${workPlan(id).xp?Tx('Training here'):Tx('Working here')}</p>`
+  +pgList([pgRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
    `<div class="act">${uiBtn({label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
 /** With nobody at work: every hero, ready ones first, each with Assign or the reason they cannot. */
-function worksPickHTML(id){ const plan=workPlan(id);
- const row=h=>{ const why=workWhy(h,id),y=worksYieldText(h,plan);
-  return pgRow(h,pgStress(h,h.stress+weekStress(h,plan))+`<span class="small">${Tx('A week: {y}',{y})}${worksXpText(h,plan)}</span>`,
+function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].weeks||null;
+ const row=h=>{ const why=workWhy(h,id);
+  return pgRow(h,worksRowMid(h,plan,why?'':worksStayText(h,id,left)),
    why?pgOffBtn(Tx('Assign'),why):`<div class="act">${uiBtn({label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
  return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain experience and stress each week.')
    :Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
@@ -119,8 +136,8 @@ function pageWorksite(id){ const s=worksData().sites[id],w=workerAt(id);
  return worksLedger(s)+worksPlanRows(id,s,w)+(w?worksWorkerHTML(id,s,w):worksPickHTML(id)); }
 /** On the hero page of a worker: where they work, with Call home and a way to the site's page. */
 function heroWorkHTML(h){ const s=h.work&&worksData().sites[h.work]; if(!s)return ''; const W=WORKSITES[h.work];
- const left=s.left!=null?` · ${Txn(s.left,'{n} week left','{n} weeks left')}`:'';
- return `<div class="pg-up hp-work"><span>${Tx('Working at the {x}',{x:esc(W.n)})} · ${W.plans[s.plan]}${left} (${WORKSTOPS[s.stop]})</span>
+ return `<div class="pg-up hp-work"><span>${Tx('Working at the {x}',{x:esc(W.n)})} · ${W.plans[s.plan]} · ${
+   worksStayText(h,h.work,s.left)}</span>
   <span class="spacer"></span>${uiBtn({label:Tx('Open its page'),act:'villageWorksite',a1:h.work,tone:'quiet'})}
   ${uiBtn({label:Tx('Call home'),act:'workRecall',a1:h.id})}</div>`; }
 /** Notice Board tiles (joined to villageNeeds): what each site delivered, who came home, idle sites, and sites that can be built. */
@@ -131,7 +148,7 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
   const n=here?goodsCount(l.goods):0; if(n)add(Txn(n,'Brought <b>{n} supply</b>','Brought <b>{n} supplies</b>'));
   if(here&&l.xp)add(Tx('<b>{first}</b> learned <b>+{xp} XP</b>',{first:first(l.who),xp:l.xp}));
   if(here&&l.home)add(Tx('<b>{first}</b> came home: {x}',{first:first(l.home.name),x:l.home.why==='stop'?
-    Tx('stress {stress} ({x})',{stress:l.home.stress,x:WORKSTOPS[s.stop]}):
+    Tx('stress limit reached ({stress})',{stress:l.home.stress}):
     l.home.why==='taught'?Tx('nothing more to learn'):Tx('plan finished')}));
   if(!workerAt(id))add(Tx('Idle: assign a hero')); }
  for(const id of Object.keys(TUNE.works.sites))if(!worksBuildWhy(id)){ const W=WORKSITES[id];

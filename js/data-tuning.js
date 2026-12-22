@@ -150,7 +150,7 @@ const TUNE={
   // the lodge fills the emptiest of these shelves first; an item that fits nowhere becomes pelts (gold each); while anyone works there
   // the party may carry packBonus more; the camp trains nobody past xpCap of the best hero's XP
   goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
-  weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = until stopped); Stop if: stress line
+  weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = ongoing); Stress limit
  },
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
