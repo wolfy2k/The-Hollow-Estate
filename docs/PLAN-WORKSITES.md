@@ -1,6 +1,6 @@
 # Plan: worksites beside the road (first step)
 
-Status (2026-12-21: the road no longer unlocks the sites, there are two plots, see decisions 1 and 3 and `TUNE.works`): **steps 1–4 and 6 are built (see `git log`); step 5 (the two paintings) waits for the owner.** Until then the camp picture stands in. Idea and history: `TODO.md`, section "Pracoviště u cesty".
+Status (2026-12-21: the road no longer unlocks the sites, there are two plots, see decisions 1 and 3 and `TUNE.works`): **all steps are built (see `git log`), the two paintings included.** Idea and history: `TODO.md`, section "Pracoviště u cesty".
 The village's own growth (Hamlet / Village / Town) and the pictures for each house level are a **separate plan**: `docs/PLAN-VILLAGE-GROWTH.md`.
 The two plans do not depend on each other and can be built in either order.
 Every owner decision is written here; an implementing agent should not need to ask anything. All numbers are a first draft and live in
@@ -35,7 +35,7 @@ reports what happened; the site's page keeps a ledger.
 | 2 | There is **no separate "clear the forest" step**: building a worksite clears its plot; the clearing is in the price. |
 | 3 | **Changed 2026-12-21:** **two plots**, each a 2x2-cell square in the forest north and south of the road just past the Road Gate (`TUNE.works.plots`, `VSTYLE.plots`): the only places a site can stand. The forest is cut round the building when it is built. The house grid `VGRID` does not change. A site can move for free to the other plot (it is cleared then). |
 | 4 | The player **picks the plot** when building, like placing a house (pick in the tray, then tap a marked plot). |
-| 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-goldmine.webp`: **not** `v-mine`, that is the Drowned Mine location's art). **The owner provides the paintings**; the camp picture stands in until then. |
+| 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-goldmine.webp`: **not** `v-mine`, that is the Drowned Mine location's art). **The owner provided the paintings** (in since 2026-12-22). |
 | 6 | Worksites keep **no charter**: demolishing and building again pays the full price. |
 | 7 | The player picks a **work plan**: *Work* (what), *For* (how long), *Stop if* (stress line). Output is **delivered automatically** (no Collect button). |
 | 8 | Both worksites cost **stress only**, never HP. A worker can never reach stress 100 at a worksite. |
@@ -264,9 +264,9 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 
 - Two paintings in the style of the houses and `v-estate` (high 3/4 angle, snowy, warm windows, painted on white): a **hunter's lodge**
   (log cabin, antlers over the door, pelts on a rack, chimney smoke) and a **gold mine** (timber-framed adit in a rock face, ore cart on rails, lantern).
-- Cut with `python tools/cutout.py <render> assets/v-lodge.webp 640 722` (and the same for `v-goldmine`; `assets/v-mine.webp` is the Drowned Mine and must not be overwritten), check with `npm run shot -- sprites`.
-  If the growth plan's window tool (`tools/winfind.py`) exists by then, use it for their window glows; otherwise give them no glows (`w:''`).
-- Until the files exist, `WORKSITES[id].img` is `v-camp` (placeholder; `worksSiteHTML` shrinks the art of `v-camp` with the `.ph` class). Swapping the art is a one-line change per site: set `img` in `WORKSITES` (`js/hub-works.js`), and the `.ph` class falls away by itself.
+- Done 2026-12-22. Cut with `python tools/cutout.py --ground <render> assets/v-lodge.webp 560 460` (and the same for `v-goldmine`; `assets/v-mine.webp` is the Drowned Mine and must not be overwritten), check with `npm run shot -- sprites`.
+  Window glows: `tools/winfind.py`, entries `lodge` and `goldmine` in `VWIN` (`js/village-art.js`), required by `npm run check`.
+- The picture of a site is `WORKSITES[id].img` (`js/hub-works.js`).
 
 ## Files
 

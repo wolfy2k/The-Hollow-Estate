@@ -40,9 +40,8 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
  {filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
 .vcamp.dim{opacity:.52;cursor:default}
 .vws,.vplot{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.vws img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center 78%;pointer-events:none;-webkit-user-drag:none;
+.vws img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center 50%;pointer-events:none;-webkit-user-drag:none;
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
-.vws.ph img{left:4%;top:auto;bottom:calc(var(--cs)*.42);width:92%;height:auto}
 button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}
 .vws:hover img,.vws:focus-visible img,.vws.sel img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
 .vws.sel img{filter:drop-shadow(0 0 calc(var(--cs)*.16) rgba(255,215,106,.95)) brightness(1.1)}
@@ -423,6 +422,7 @@ body.reduce-motion .vgfire *{animation:none}
 /* candle-lit windows: small warm glows on the painted panes; steady light with only a faint, slow candle waver */
 .vwins{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none;z-index:1}
 .vwins-loc{left:0;bottom:0;width:100%;height:100%;transform:none}
+.vwins-ws{left:0;top:50%;bottom:auto;width:100%;transform:translateY(-50%)} /* follows .vws img's object-position */
 .vwins i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;animation:vwin 4.4s ease-in-out infinite;
  background:radial-gradient(circle,rgba(255,232,170,.95),rgba(255,176,80,.45) 40%,rgba(255,150,60,0) 72%)}
 @keyframes vwin{0%,100%{opacity:.84}27%{opacity:.93}46%{opacity:.78}71%{opacity:.9}88%{opacity:.81}}

@@ -3,6 +3,7 @@ or build a low-token dark-backdrop contact sheet to inspect cutouts in one image
 Usage:
   python tools/cutout.py in.jpg out.webp maxW maxH [ghost]
   python tools/cutout.py --canvas in.png out.webp W H   (keep the canvas and its margin, resize to exactly W x H: house level pictures)
+  python tools/cutout.py --ground in.png out.webp maxW maxH   (keep the painted snow patch: no removal of pale smears at the foot; also with --canvas)
   python tools/cutout.py --sheet [.tmp/cutouts.webp] [assets/v-*.webp ...]   (needs pillow; numpy+scipy for cutting)"""
 import glob, math, os, sys
 from PIL import Image, ImageDraw
@@ -60,7 +61,8 @@ import numpy as np
 from scipy import ndimage as ndi
 
 canvas = '--canvas' in sys.argv   # keep the whole canvas (transparent margin) and resize it to exactly maxW x maxH
-sys.argv = [x for x in sys.argv if x != '--canvas']
+ground = '--ground' in sys.argv   # the picture stands on a painted snow patch: keep all of it
+sys.argv = [x for x in sys.argv if x not in ('--canvas', '--ground')]
 src, dst, mw, mh = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 ghost = len(sys.argv) > 5
 a = np.asarray(Image.open(src).convert('RGB')).astype(np.float32)
@@ -86,7 +88,7 @@ else:
     alpha[bg] = 0
 # pale ground-shadow smears at the feet
 H = mn.shape[0]; sat = a.max(axis=2) - mn
-alpha[(np.arange(H)[:, None] > H * .84) & (mn >= 165) & (sat < 40)] = 0
+if not ground: alpha[(np.arange(H)[:, None] > H * .84) & (mn >= 165) & (sat < 40)] = 0
 # un-premultiply from white where translucent
 al = np.maximum(alpha, .02)[..., None]
 rgb = np.clip((a - 255 * (1 - al)) / al, 0, 255)

@@ -165,6 +165,7 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
       if (!existsSync(join(ROOT, 'assets', `v-${v[1]}-${n}.webp`))) err(`VLEVEL_ART lists ${v[1]} level ${n} but assets/v-${v[1]}-${n}.webp does not exist`);
       pics.push([`${v[1]}-${n}`, `v-${v[1]}-${n}`]);
     }
+  for (const m of stripComments(src['hub-works.js'] || '').matchAll(/img:'v-([\w-]+)'/g)) pics.push([m[1], 'v-' + m[1]]); // worksites, keyed by picture
   if (!Object.keys(win).length || !pics.length) warn('could not parse VWIN / house pictures (check.mjs needs updating)');
   else for (const [id, img] of pics) {
     const file = img + '.webp', dim = existsSync(join(ROOT, 'assets', file)) ? webpSize(file) : null;

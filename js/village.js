@@ -59,7 +59,7 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
  return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
   style="left:${o.x*cs-w/2}px;top:${o.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${disc?esc(l.n)+', embark':'Rumour of a place beyond the road'}">
-  ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,1)}`:villageRumourArt()}
+  ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
   <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${disc?n+' quest'+(n===1?'':'s'):'rumour'}</small></span></button>`; }
 function villageHudHTML(){
  const pop=UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:'';

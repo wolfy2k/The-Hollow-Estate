@@ -219,8 +219,7 @@ function vProp(c,x,y,s,kind){
 function vWinTable(){ return VWIN; }
 const VWIN={
  coach:{ar:1.892,w:'37.47,74.18,3.17 33.79,53.76,1.04 35.89,48.44,0.88 33.53,44.62,0.74'},
- graveyard:{ar:1.774,w:''}, // no lit windows to speak of (listed so `npm run check` knows they were looked at)
- board:{ar:1.062,w:''},
+ graveyard:{ar:1.774,w:''},board:{ar:1.062,w:''}, // no lit windows to speak of (listed so `npm run check` knows)
  'abbey-2':{ar:1.204,w:'35.4,37.8,0.75 35.4,40.1,1.13 34.8,59.5,0.95 33.5,61,0.97 35.6,61.6,0.97'+
   ' 65.4,64,1.6 58,67.5,1.79 50.4,70.7,1.94 17.5,76.4,0.81 52.1,84.9,1.04'},
  'guild-2':{ar:1.471,w:'41.3,49.1,1.99 19.2,62.8,2.85 25.2,65.1,1.93 33.7,66.7,3.86 81.9,68.5,2.44'+
@@ -237,6 +236,7 @@ const VWIN={
  summit:{ar:0.905,w:'71.9,85.1,2.6 19.2,72.7,2.4'},
  estate:{ar:0.886,w:'35.35,80.64,2.52 72.07,64.79,1.82 71.1,65.05,1.56 54.01,44.06,1.16 48.92,79.43,0.96'+
   ' 33.84,75.5,0.87 48.91,85.42,0.82'},
+ lodge:{ar:1.390,w:'42,64,3.2 59.7,63,3.1 35.9,62.3,1.9'},goldmine:{ar:1.514,w:'45.9,55.6,2.2'}, // worksites, by picture (not 'mine')
  // house level pictures (python tools/winfind.py assets/v-<id>-<n>.webp); level 0 of guild/abbey/sanitarium is new art, today's is '<id>-2'
  guild:{ar:1.471,w:'34.88,64.33,5.08 46.74,66.2,4.83 63.42,71.11,2.03 63.41,75.56,1.98 65.15,76.04,1.96'+
   ' 65.12,71.38,1.95 18.75,61.33,1.76 18.75,65.36,1.76 20.04,61.65,1.68 20.18,65.83,1.5'},
@@ -275,9 +275,9 @@ const VWIN={
  'sanitarium-3':{ar:1.431,w:'45.06,71.59,3.08 32.43,69.48,2.06 62.18,67.69,1.8 60.41,68.68,1.75 34.26,67.41,1.74'+
   ' 42.45,70.19,1.7 62.14,71.48,1.67 60.47,72.59,1.63 48.01,72.97,1.47 48.02,69,1.45'},
 };
-/** Candle-lit window glows laid over a house picture (positions in % of the picture, so they follow any size). */
+/** Candle-lit window glows over a picture (positions in % of it). loc: '' a house, 'loc' a location, 'ws' a worksite (.vwins-*). */
 function villageWindowsHTML(id,loc){ const o=vWinTable()[id]; if(!o||!o.w)return '';
  const items=o.w.split(' ').filter(Boolean).map((t,i)=>{ const [x,y,r]=t.split(',').map(Number);
   const anim=`animation-duration:${(6+(i*1.31)%4).toFixed(1)}s;animation-delay:-${((i*1.37)%8).toFixed(1)}s`;
   return `<i style="left:${x}%;top:${y}%;width:max(${(r*5.4).toFixed(1)}%,12px);${anim}"></i>`; }).join('');
- return `<span class="vwins${loc?' vwins-loc':''}" style="aspect-ratio:${o.ar}">${items}</span>`; }
+ return `<span class="vwins${loc?' vwins-'+loc:''}" style="aspect-ratio:${o.ar}">${items}</span>`; }

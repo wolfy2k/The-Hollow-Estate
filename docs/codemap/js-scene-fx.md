@@ -1,4 +1,4 @@
-# js/scene-fx.js · 197 lines
+# js/scene-fx.js · 198 lines
 Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 Consts: IMG:29
-Functions: settings:18 reducedMotion:25 applySettings:26 scene:43 gsleep:60 tweenPump:69 tweenTick:72 tween:74 burst:78 motes:82 plateUnitAt:87 dockQuiet:92 floater:93 shake:125 flash:132 vignette:134 srSay:141 srPump:143 dismissBanner:147 bannerMs:152 showBanner:157 narrate:165 narrRelease:170 setDockHTML:173 hint:176 syncMid:184
+Functions: settings:18 reducedMotion:25 applySettings:26 scene:44 gsleep:61 tweenPump:70 tweenTick:73 tween:75 burst:79 motes:83 plateUnitAt:88 dockQuiet:93 floater:94 shake:126 flash:133 vignette:135 srSay:142 srPump:144 dismissBanner:148 bannerMs:153 showBanner:158 narrate:166 narrRelease:171 setDockHTML:174 hint:177 syncMid:185

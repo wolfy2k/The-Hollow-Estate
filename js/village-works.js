@@ -41,10 +41,11 @@ function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*c
   style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px"><span>${mv?'Move here':'Build here'}</span></button>`; }
 /** A standing worksite: its art and a plate with only its name (nothing on the map shows output). */
 function worksSiteHTML(id,p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,W=WORKSITES[id];
- return `<button class="vws${W.img==='v-camp'?' ph':''}${UI.vSel===id?' sel':''}" data-act="villageWorksite" data-a1="${id}"
+ return `<button class="vws${UI.vSel===id?' sel':''}" data-act="villageWorksite" data-a1="${id}"
   aria-label="${esc(W.n)}${UI.vBuild?', select':', open'}"
   style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14">
-  <img src="assets/${W.img}.webp" alt="" draggable="false"><span class="vl">${esc(W.n)}</span></button>`; }
+  <img src="assets/${W.img}.webp" alt="" draggable="false">${villageWindowsHTML(W.img.slice(2),'ws')}
+  <span class="vl">${esc(W.n)}</span></button>`; }
 /** Pick a worksite in the tray: light up the free plots; the gold is paid only when a plot is tapped. */
 function worksPick(id){ const why=worksBuildWhy(id);
  if(why){ toast(`The ${workName(id)} cannot be built yet: ${why.toLowerCase()}.`); return; }
