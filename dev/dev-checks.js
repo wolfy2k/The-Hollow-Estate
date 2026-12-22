@@ -119,8 +119,13 @@
       const b0 = G.busts, c2 = G.crests; await toHub({ estate: 1 }); G.bossUnlocked = true; questRevealed('boss') || G.quests.revealed.push('boss');
       gotoEmbark(); UI.mission = 'boss'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
-      const cb = G.crests, bb = G.busts; finishExpedition(true); await sleep(150);
-      return (G.crests === cb + 3 && G.busts === bb + 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [G.crests - cb, G.busts - bb, G.trinkets];
+      const cb = G.crests, bb = G.busts, boss = async () => { // XP the first hero takes home from a won boss quest
+        const h = heroById(EXP.party[0]), x0 = h.xp, cu = catchUpXp(mission(), h.level, true, 1); finishExpedition(true); await sleep(150); return h.xp - x0 - cu; };
+      const T = TUNE.expedition, x1 = await boss(); if (x1 !== T.xpWin + T.xpBoss) return 'XP of the first boss win: ' + x1;
+      const cb1 = G.crests - cb, bb1 = G.busts - bb; UI.screen = 'hub'; gotoEmbark(); UI.mission = 'boss'; startExpedition();
+      await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide();
+      const x2 = await boss(); if (x2 !== T.xpWin) return 'XP of a rematch: ' + x2;
+      return (cb1 === 3 && bb1 === 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [cb1, bb1, G.trinkets];
     });
     await step('locations: repeating the medium and long missions pays one heirloom, the first clear pays its own', async () => {
       await toHub({ estate: 1 }); G.quests.revealed.push('medium', 'long'); const run = async id => {

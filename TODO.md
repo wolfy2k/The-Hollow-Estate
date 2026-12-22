@@ -171,7 +171,7 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
      animaci; dnes jen potvrzení, zvuk a toast. Podoba zatím neurčená. Musí jít přeskočit a respektovat `reduce-motion`.
 3. [x] **Tempo úrovní** (hotovo 2026-12-22): křivka zůstává (první Level 5 v týdnu 27–28, Level 6 ~41); hrdina 2+ úrovně pod nejlepším se učí od veteránů
    (+1 XP za výpravu, Cesta i lokace) → celá čtveřice Level 5 v týdnu 40–50, Level 6 v 61–74 (bylo 47–54 a ~75).
-   Změřeno XP za výpravu: Cesta 2,1, lokace 1,9 v průměru; návrat z campu 3,0–3,3, vyhraná lokace ~2,1, boss jen 2,1–2,4. Otevřené: víc XP za bosse.
+   Změřeno XP za výpravu: Cesta 2,1, lokace 1,9 v průměru; návrat z campu 3,0–3,3, vyhraná lokace ~2,1, boss jen 2,1–2,4. První výhra nad bossem lokace dává +2 XP navíc (`xpBoss`).
 4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
    Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.

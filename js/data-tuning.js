@@ -71,9 +71,10 @@ const TUNE={
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
   // XP on return: each battle won this run adds xpPerWin x its fight pay (fightPay: an easy fight for the party teaches little),
-  // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only)
+  // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
+  // the first win over a location boss (its seal) adds xpBoss more
   // xpLevels: total XP needed for Level 1..6 (h.level 0..5); its length IS the level cap (maxHeroLevel)
-  xpWin:1, xpPerWin:.4, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
+  xpWin:1, xpBoss:2, xpPerWin:.4, xpLevels:[0,6,16,30,48,70], returnQuirkChance:.4, returnPosQuirkChance:.55,
   quirkCap:3,              // most positive and most negative quirks one hero can carry (each side)
  
   returnAfflictShakeChance:.3, retreatStress:10

@@ -43,7 +43,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  EXP.combatState=null; EXP.roadLeg=null; const newTrinkets=[];
  EXP.loot.forEach(name=>{ const t=TRINKETS.find(x=>x.n===name);
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
- const {notes,heroRows}=finishHeroRows(survivors,success);
+ const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
  passWeek();
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; save();
@@ -127,9 +127,10 @@ function finishRewards(m,ext,success){
  }
  return {reward,posted,first};
 }
-/** XP each survivor earns: the battles won this run (EXP.winXp, by fight pay), plus xpWin for a camp, objective or boss. */
-function expeditionXp(success){ const T=TUNE.expedition,won=Math.round(EXP.winXp||0);
- return (success&&EXP.extractedBy!=='flare'&&(!isExterior()||extStepsWalked()>=1)?T.xpWin:0)+won; }
+/** XP each survivor earns: the battles won this run (EXP.winXp, by fight pay), plus xpWin for a camp, objective or boss, and
+    xpBoss for a location boss beaten for the first time (`seal`; a rematch pays like any quest). */
+function expeditionXp(success,seal=false){ const T=TUNE.expedition,won=Math.round(EXP.winXp||0);
+ return (success&&EXP.extractedBy!=='flare'&&(!isExterior()||extStepsWalked()>=1)?T.xpWin:0)+won+(success&&seal?T.xpBoss:0); }
 /** The summary row's level strip: the bar fills from the XP the hero left with (`xp0`) to now; full = a level is ready. */
 function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.round(p.have/p.need*100):100;
  const from=p?Math.round(clamp(xp0-xpForLevel(h.level),0,p.need)/p.need*100):100;
@@ -139,8 +140,8 @@ function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.
   aria-label="${aria}"><i style="--from:${from}%;width:${pct}%"></i></div>
   <span class="sh-delta${ready?' gold':''}">${!p?'MAX':ready?'Level up ↑':`${p.have}/${p.need} XP`}</span></div>`; }
 /* Update surviving heroes and build summary rows. */
-function finishHeroRows(survivors,success){
- const notes=[]; const heroRows=[],xpGain=expeditionXp(success);
+function finishHeroRows(survivors,success,seal=false){
+ const notes=[]; const heroRows=[],xpGain=expeditionXp(success,seal);
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
   const wasMax=h.level>=TUNE.expedition.xpLevels.length-1;
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row

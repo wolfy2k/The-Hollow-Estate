@@ -1,2 +1,2 @@
-# dev/dev-checks.js · 531 lines
+# dev/dev-checks.js · 536 lines
 Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
