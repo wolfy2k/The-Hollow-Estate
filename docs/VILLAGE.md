@@ -139,7 +139,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 ## State and saving
 
 - `G.village = { houses: { id: [x, y] } }` is the only saved village data (top-left cell of each standing house). A save without it gets
-  `VDEFAULT` (all eight houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
+  `VDEFAULT` (all nine houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
 - UI-only (not saved): `UI.vBuild`, `UI.vSel`, `UI.vPlace`, `UI.vScroll`. Declared in `dev/types.d.ts`.
 - The first-visit tip lives in the settings (`localStorage` `hollow-estate-settings`).
 

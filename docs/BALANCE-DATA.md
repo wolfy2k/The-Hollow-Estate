@@ -16,7 +16,7 @@ otevřené úkoly v `TODO.md`. Tabulky mezi značkami přepisuje příkaz, zbyte
 ## Naměřené tabulky
 
 <!-- sim:report:start -->
-Změřeno 2026-12-22, verze `59a55a1`: `npm run sim -- report --seeds=40 --weeks=80`, 120 kampaní.
+Změřeno 2026-12-22, verze `7d6ab78`: `npm run sim -- report --seeds=40 --weeks=80`, 120 kampaní.
 
 ### Kdo hraje
 | Hráč | Kampaní | Jak hraje | Příznaky `campaign` |
