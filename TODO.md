@@ -167,6 +167,8 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    Doplatit chybějící dědictví zlatem (170 g/ks přímo u vylepšení): neškodí, ale přebytek nespotřebuje. Návrh: velká útrata = příprava finální výpravy.
 2b. [x] **Pracoviště jako úleva ve střední hře** (hotovo 2026-12-22): výnos ×2, plná spíž neukončí lov, týden doma (`docs/DESIGN-ECONOMY.md` 4a).
    Příprava finální výpravy jako velká útrata zlata: řešit s finální lokací.
+   - [ ] **Animace týdne doma** (owner 2026-12-22): když parta zůstane týden doma (`stayHome`, `js/village-works.js`), přehrát ve vesnici pěknou
+     animaci; dnes jen potvrzení, zvuk a toast. Podoba zatím neurčená. Musí jít přeskočit a respektovat `reduce-motion`.
 3. **Tempo úrovní** (změřeno 2026-12-22: Level 5 v týdnu 40–44, Level 6 v 72–76): Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
 4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
    Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).
