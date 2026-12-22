@@ -37,6 +37,7 @@ function summitSignInfo(r){ const back=r.id===intBackId(EXP.room),m=mission(); l
  else if(r.type==='curio'&&!r.cleared&&findCurio(r.curio).beacon)i={ic:'✺',lbl:'Weather cross',col:'#ffd27a'};
  else if(r.cleared||r.type==='empty'||r.type==='entrance')i={ic:'·',lbl:r.type==='entrance'?'The way down':'Quiet',col:'#c6d6e6'};
  else i={...(EXT_SIGN_META[r.type]||EXT_SIGN_META.empty)};
+ i=summitVeil(r,i,back);
  if(back)i={...i,lbl:'◀ Back · '+i.lbl};
  return i; }
 const SUMMIT_TRAILS=['Pilgrim Way','Ridge Path','Shepherds’ Track','Cairn Trail','Wind Gap','Hermit’s Path','Crag Steps',

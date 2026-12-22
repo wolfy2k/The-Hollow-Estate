@@ -140,6 +140,7 @@ async function moveToRoom(id){ const s=scene();
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
+ id=strayTarget(id); // the summit in Pitch Black: a will-o'-wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint('Walking on… tap to hurry'); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back

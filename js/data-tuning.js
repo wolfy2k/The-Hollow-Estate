@@ -156,9 +156,9 @@ const TUNE={
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg/loot grow at kneeRate
   scale:{hpBase:1,hpPerCamp:.14,dmgBase:.8,dmgPerCamp:.08,lootPerCamp:.09,knee:12,kneeRate:.8},
   torchStep:[6,8],         // road torch drain per crossroads (was 8-11): a full lantern lasts a stretch and still burns Bright
-  // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor), so the road is never a dead lantern
-  // even with no oil left (a stretch costs ~47; oil on top keeps the party Bright/Radiant)
-  restTorchGain:30, restTorchFloor:60,
+  // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor): never a dead lantern, but the fire alone leaves
+  // the party in Dim light (owner 2026-12-22, was 30/60); only oil brings back Bright, where the signposts read in full
+  restTorchGain:10, restTorchFloor:30,
   // composition by camp level: the last row with camp <= level applies. size = foes per fight (before the Weak/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
   foeMin:2, foeMax:4,

@@ -155,7 +155,7 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior();
  if(band===2)return [...st,e(ext?'Signposts: no Fit or gold':'Fewer rooms scouted','bad',ext?'Signs dim':'Less scouting')];
  if(band===1)return [...st,e('Foe intents unclear','bad'),e(ext?'Signposts: only foes, finds, tracks':'Half the scouting','bad')];
  return [...st,e('Foe intents unseen','bad'),e(ext?'Signposts unseen':'No scouting','bad'),
-  ...(ext?[e(`Wisps lead astray (${Math.round(B.strayChance*100)}%)`,'bad','Wisps')]:[])]; }
+  ...(ext||place().narr==='summit'?[e(`Wisps lead astray (${Math.round(B.strayChance*100)}%)`,'bad','Wisps')]:[])]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return place().rooms[r.type]||'A Room'; }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);
