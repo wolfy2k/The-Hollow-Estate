@@ -161,6 +161,9 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    **Hotovo 2026-12-22 (owner):** strop výbavy 7 (`shop.gearCap`), ceny výbavy, veteránů i oleje zůstávají. Návrh cen (výbava 175, veterán 200, olej 18)
    je změřený, ale odložený: znovu posoudit při celkové kontrole (bod 5). Otevřené: po stropu se hromadí zlato i dědictví, chybí pozdní útrata.
 2. **Tempo vesnice:** bot postaví všech 9 domů do 3.–11. týdne; cíl je dokončení až v poslední čtvrtině hry.
+   **Změřeno 2026-12-22, čeká na ownera** (48 seedů × 2 způsoby hry): domy stojí v týdnu 4–5, vše hotovo v 35–38, Město v 10. Návrh: domy nechat, zdražit
+   jen poslední úrovně (Smith/Guild 4–5: 26, 43 / 26, 41; Tavern 3: 21 ◆; Abbey 3: 22 ♟; Coach 3: 21 ◆ 9 ♟; Sanitarium 3: 22 ◆ 22 ♟) a Město až
+   při 18 úrovních (`growth.stages`, dnes 12) → vše hotovo v 51–59, Město ~45. Dražší domy posunou devátý jen na týden 8–11 a brzdí start.
 3. **Tempo úrovní:** Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
 4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
    Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).

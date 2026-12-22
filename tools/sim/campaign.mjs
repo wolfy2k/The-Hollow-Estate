@@ -79,7 +79,10 @@ function village(ctx, P, log) {
     if (!best) break;
     const g = G.gold; ctx.heroUp(best.h.id, best.k, ''); log.push(best.k[0] + (g - G.gold));
   }
-  for (let n = 0; n < 50; n++) { const ready = ctx.upgradesReady().map(u => u.id), id = P.ups.find(x => ready.includes(x));
+  for (let n = 0; n < 50; n++) { const held = ['smith', 'guild'].filter(id => ctx.villageHouses()[id] && brokerNeeds(ctx, id)); // save for the limit first
+    const cost = u => u.cost(G.upgrades[u.id]), saving = new Set(held.flatMap(id => Object.keys(cost(ctx.UPGRADES.find(u => u.id === id)))));
+    const ready = ctx.upgradesReady().filter(u => (held.includes(u.id) || !Object.keys(cost(u)).some(k => k !== 'gold' && saving.has(k)))
+      && G.gold - (cost(u).gold || 0) >= Math.min(G.gold, P.reserve)).map(u => u.id), id = P.ups.find(x => ready.includes(x));
     if (!id) break; ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   if (P.broker > 0 && ctx.villageHouses().shop) for (let n = 0; n < 40 && G.gold - ctx.TUNE.shop.heirloomPrice >= P.broker; n++) {
     // only a limit that holds the main party back is worth gold: otherwise save for the next weapon / armour / skill level
