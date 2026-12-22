@@ -225,6 +225,20 @@
       await toHub({}); G.gold = 777; save(); const g = load();
       return (g && g.gold === 777 && g.roster.length === G.roster.length) || 'mismatch';
     });
+    await step('languages: renamed quirks, moods, trinkets and curios still work with an old save', async () => {
+      await toHub({}); const h = G.roster[0]; // what a save from before stable keys holds: the English names
+      h.quirks = ['Stout']; h.affliction = 'Paranoid'; h.trinkets = []; save();
+      const was = JSON.stringify(heroStats(h)), named = [QUIRKS_POS, AFFLICTIONS, TRINKETS, CURIOS].flat(), old = named.map(x => x.n);
+      try { named.forEach(x => { x.n = 'Ž' + x.n; }); const r = load().roster[0];
+        if (JSON.stringify(heroStats(r)) !== was) return 'stats changed: ' + was;
+        if (quirkName('Stout') !== 'ŽStout' || moodName('Paranoid') !== 'ŽParanoid' || lootName('Bone Dice') !== 'ŽBone Dice') return 'names';
+        return findCurio('Confessional').n === 'ŽConfessional' || 'curio not found by key';
+      } finally { named.forEach((x, i) => { x.n = old[i]; }); }
+    });
+    await step('languages: slots, plurals, gender and context of a text', async () => {
+      const a = [Tx('nav::Back'), Txn(1, '{n} hero', '{n} heroes'), Txn(5, '{n} hero', '{n} heroes'), fillText('{h} {g:byl|byla} tu', { h: 'Eliška', g: 'f' })];
+      return a.join() === 'Back,1 hero,5 heroes,Eliška byla tu' || a.join();
+    });
     await step('corrupt save recovers from backup', async () => {
       save(); save(); localStorage.setItem(SAVE_KEY, '{not json'); const g = load();
       return (g && g.roster.length > 0 && saveCorrupt === true) || 'no recovery from backup';

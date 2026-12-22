@@ -10,8 +10,8 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
  const before=u.hp,real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
- if(u.dd&&u.hp>0){u.dd=false;clog(esc(u.name)+' is pulled back from Death’s Door!');
-  floater(u.x,fy(u,65),'SAVED','#8affb0',30);
+ if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)));
+  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30);
   floater(u.x,fy(u,96),pick(BARKS.saved),'#c8ffe0',20,true);}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
  return Math.round(u.hp-before); }
@@ -31,7 +31,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
  if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
  else{h.affliction=obj.key;h.virtue=null;}
- clog(`${esc(h.name)} ${virtue?'is':'becomes'} ${obj.n}! ${obj.d}.`);
+ clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}));
  // banner and the party's reaction carry it — the camera does not move
  showBanner((virtue?'✦ ':'✕ ')+obj.n.toUpperCase(),
   h.name+' — '+obj.d, !virtue, 2400);
@@ -43,8 +43,8 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  // the party reacts — a flinch, a word, a held breath
  if(EXP.combat)EXP.combat.heroes.forEach(x=>{ if(x===u||x.dead)return;
   x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900/scene().speed); // check-ok: speed-scaled
-  floater(x.x,fy(x,44),virtue?pick(['“Hold on — hold on!”','“There it is. Courage.”','“We stand, then.”'])
-   :pick(['“Stay with us!”','“Oh, no. No no no.”','“Breathe. Breathe!”']),
+  floater(x.x,fy(x,44),virtue?pick([Tx('“Hold on — hold on!”'),Tx('“There it is. Courage.”'),Tx('“We stand, then.”')])
+   :pick([Tx('“Stay with us!”'),Tx('“Oh, no. No no no.”'),Tx('“Breathe. Breathe!”')]),
    virtue?'#9fe8d8':'#ffab9e',19,true); });
   if(obj.key==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
  updateHUD(); await gsleep(1500); }
@@ -52,13 +52,13 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  const wasDd=u.dd; u.hp-=amt; u.flash=1; u.hurt=1;
  if(u.side==='hero'){ u.hero.hp=Math.max(0,Math.round(u.hp));
   if(u.hp<=0&&!wasDd){ u.hp=0; u.dd=true;
-   showBanner('DEATH’S DOOR',u.name+' teeters on the threshold!',true,1700);
+   showBanner(Tx('DEATH’S DOOR'),Tx('{who} teeters on the threshold!',unitT(u)),true,1700);
    floater(u.x,fy(u,92),pick(BARKS.dd),'#ffb3a3',21,true);
    narrate(pickNarr('dd'),3400); SFX.death(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); }
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
-   if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?'The winter collects.':place().collects));
-   else{u.hp=0;floater(u.x,fy(u,60),'REFUSES TO DIE','#ff8a7a',24);} } }
+   if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
+   else{u.hp=0;floater(u.x,fy(u,60),Tx('REFUSES TO DIE'),'#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
  if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }
 /** A location boss at half HP: banner, narrator, bell, burst; the Perkmistr also blows the lantern down. */
@@ -70,16 +70,16 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  if(A.shuffle)await shuffleParty();
  await gsleep(1150); }
 async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0;
- clog(esc(u.name)+' is destroyed.');
+ clog(Tx('{who} is destroyed.',unitT(u)));
  if(BOSS_ACTS[u.key])narrate(BOSS_ACTS[u.key].dies,4600);
  SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
- floater(u.x,fy(u,50),'DESTROYED','#e8f1f8',28);
+ floater(u.x,fy(u,50),Tx('DESTROYED'),'#e8f1f8',28);
  await tween(900,(e,p)=>{u.deathP=e;u.deathT=p;});
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
- clog(h.name+' has died.'); narrate(pickNarr(isExterior()?'extDeath':'death'),4600);
- showBanner(h.name.toUpperCase()+' HAS DIED','The graveyard keeps the name.',true,2400);
+ clog(Tx('{h} has died.',heroTF(h))); narrate(pickNarr(isExterior()?'extDeath':'death'),4600);
+ showBanner(Tx('{h} HAS DIED',{h:h.name.toUpperCase(),g:heroG(h)}),Tx('The graveyard keeps the name.'),true,2400);
  SFX.death(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
  G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause});

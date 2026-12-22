@@ -18,16 +18,18 @@ function tripWasIdle(){ return !EXP.fought&&!EXP.combat&&!EXP.gold&&!EXP.crests&
 function finishIdleTrip(quiet=false){ EXP.over=true;
  if(EXP.departed&&EXP.keptMap){ G.path.depart=G.path.depart||{}; G.path.depart[EXP.startCamp||0]=EXP.keptMap; }
  const s=scene(); s.ended=true; s.busy=false; hint(''); EXP.combatState=null; EXP.roadLeg=null;
- const backHome=returnPack(),from=isExterior()?(EXP.startCamp>0?'Camp '+EXP.startCamp:'the village edge'):place().gate;
+ const backHome=returnPack(),from=isExterior()?(EXP.startCamp>0?Tx('Camp {startCamp}',{startCamp:EXP.startCamp}):
+   Tx('the village edge')):place().gate;
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
- sum.innerHTML=`<div class="sum-box"><h2>TURNED BACK</h2>
-  <p class="narrator" style="margin:14px 0">“The party found neither a fight nor a farthing beyond ${from}. The village barely noticed they were gone.”</p>
-  <p class="small">No week passes: resting heroes still rest, and the coach and shop keep their stock.</p>
+ sum.innerHTML=`<div class="sum-box"><h2>${Tx('TURNED BACK')}</h2>
+  <p class="narrator" style="margin:14px 0">${
+    Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
+  <p class="small">${Tx('No week passes: resting heroes still rest, and the coach and shop keep their stock.')}</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-  ${uiBtn({label:'Return to the Village',act:'returnToVillage',tone:'primary'})}</div></div>`;
+  ${uiBtn({label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'})}</div></div>`;
  updateHUD(); }
 function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle())return finishIdleTrip(); EXP.over=true;
@@ -48,69 +50,78 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; save();
  const sum=$('#summary');
- const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?'THE PRISONER IS FREE'
-  :ext&&EXP.extractedBy==='flare'?'SIGNAL FLARE EXTRACTION'
-  :ext&&EXP.extractedBy==='milestone'?'SAFE RETURN FROM CAMP'
-  :ext&&retreated?'EMERGENCY RETREAT'
-  :success?'EXPEDITION COMPLETE':retreated?'A PRUDENT RETREAT':'THE PARTY IS LOST');
+ const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?Tx('THE PRISONER IS FREE')
+  :ext&&EXP.extractedBy==='flare'?Tx('SIGNAL FLARE EXTRACTION')
+  :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP')
+  :ext&&retreated?Tx('EMERGENCY RETREAT')
+  :success?Tx('EXPEDITION COMPLETE'):retreated?Tx('A PRUDENT RETREAT'):Tx('THE PARTY IS LOST'));
  const line=gateSumLine()||(m.objective==='captive'&&success?place().freed
   :wasBoss?place().endLine
   :ext&&EXP.extractedBy==='flare'?pickNarr('extFlareHome')
   :ext&&EXP.extractedBy==='milestone'?pickNarr('extCampHome')
   :ext&&retreated?pickNarr('extRetreat')
   :success?pickNarr('victory'):retreated?pickNarr('retreat')
-  :'No lantern returns '+(ext?'down from the road':place().from)+' tonight. The village lights another,'
-   +' and the stagecoach — punctual as grief — brings fresh hopefuls. The campaign endures.');
+  :Tx('No lantern returns {x} tonight. The village lights another, and the stagecoach — punctual as grief — brings fresh hopefuls. '
+    +'The campaign endures.',{x:(ext?Tx('down from the road'):place().from)}));
  if(success)SFX.bell(); else SFX.stress();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
-  const metaLine=ext
-   ?`${campSummaryLine()}Furthest crossroads ${EXP.maxDepth||0} · ${EXP.explored} explored · light ${Math.round(EXP.torch)}/100 on return`
-   :`${EXP.explored} room${EXP.explored===1?'':'s'} explored · ${EXP.turns} corridor${EXP.turns===1?'':'s'} walked · light ${Math.round(EXP.torch)}/100 on return`;
   sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
    alt="${place().endAlt}">`:''}<h2>${title}</h2>
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}
-   <p><span class="gold">+${totalGold} gold</span> <span class="small">${goldSub}</span> · ◆ +${EXP.crests} crests · ♟ +${EXP.busts} busts${EXP.relics?' · ✦ '+EXP.relics+' relics':''}</p>
-   <p class="small" style="margin-top:4px">${metaLine}</p>
+   <p><span class="gold">${Tx('+{totalGold} gold',{totalGold})}</span> <span class="small">${goldSub}</span> · ◆ ${
+     Txn(EXP.crests,'+{n} crest','+{n} crests')} · ♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}${EXP.relics?` · ✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}`:''}</p>
+   <p class="small" style="margin-top:4px">${summaryMetaLine(ext)}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>
    ${questNotesHTML(posted,first)}
-   ${newTrinkets.length?`<p style="margin-top:6px">✦ Trinket: ${newTrinkets.join(', ')}</p>`:''}
-   ${dead?`<p class="small" style="margin-top:8px">Graves in the churchyard: ${dead}</p>`:''}
+   ${newTrinkets.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:newTrinkets.join(', ')})}</p>`:''}
+   ${dead?`<p class="small" style="margin-top:8px">${Tx('Graves in the churchyard: {dead}',{dead})}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
    <div class="row sum-actions" style="justify-content:center;margin-top:18px">
    ${gateSumBtn()}<button class="${UI.gateGo?'':'primary'}" style="font-size:16px;padding:13px 30px"
-    data-act="returnToVillage">${wonAll?'Keep the Quiet Village':'Return to the Village'}</button>
-   ${wonAll?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">Begin a New Campaign</button>`:''}
+    data-act="returnToVillage">${wonAll?Tx('Keep the Quiet Village'):Tx('Return to the Village')}</button>
+   ${wonAll?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">${Tx('Begin a New Campaign')}</button>`:''}
    </div>
-   ${wonAll?'<p class="small" style="margin-top:10px">The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.</p>':''}
+   ${wonAll?`<p class="small" style="margin-top:10px">${
+     Tx('The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.')}</p>`:''}
    </div>`; }
  updateHUD(); }
+/** Summary line: how far and how much was walked, and the light left. */
+function summaryMetaLine(ext){
+ return ext
+   ?`${campSummaryLine()}${Tx('Furthest crossroads {x}',{x:EXP.maxDepth||0})} · ${
+     Tx('{explored} explored',{explored:EXP.explored})} · ${Tx('light {x}/100 on return',{x:Math.round(EXP.torch)})}`
+   :`${Txn(EXP.explored,'{n} room explored','{n} rooms explored')} · ${Txn(EXP.turns,'{n} corridor walked','{n} corridors walked')} · ${
+     Tx('light {x}/100 on return',{x:Math.round(EXP.torch)})}`; }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
 function questNotesHTML(posted,first){
- return (first?`<p class="gold" style="margin-top:6px">${first.repeat?'Repeat bonus':'First clear'}: ${firstClearText(first)}</p>`:'')
-  +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">New quest posted: ${posted.join(', ')}</p>`:''); }
+ return (first?`<p class="gold" style="margin-top:6px">${first.repeat?Tx('Repeat bonus'):
+   Tx('First clear')}: ${firstClearText(first)}</p>`:'')
+  +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">${Tx('New quest posted: {x}',{x:posted.join(', ')})}</p>`:''); }
 /** Summary note under the gold total: kept + road bonus, the retreat's drop, or what a wipe lost. */
 function summaryGoldSub(ext,reward,retreated,lostLine){
  return ext
-   ?(lostLine?`(${lostLine})`:`(${EXP.gold} kept${reward?' + '+reward+' road bonus':''}`
-    +`${retreated?` · ${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% gold dropped in snow`:''})`)
-   :lostLine?`(${lostLine})`:`(${EXP.gold} found${reward?' + '+reward+' objective reward':''})`;
+   ?(lostLine?`(${lostLine})`:Tx('({gold} kept{x}{snow})',{gold:EXP.gold,x:reward?` ${
+     Tx('+ {reward} road bonus',{reward})}`:'',snow:retreated?` · ${
+     Tx('{pct}% gold dropped in snow',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)})}`:''}))
+   :lostLine?`(${lostLine})`:Tx('({gold} found{x})',{gold:EXP.gold,x:reward?` ${Tx('+ {reward} objective reward',{reward})}`:''});
 }
 /** A wipe (on the road or in the estate): carried gold, crests, busts, named finds and the pack are all lost. Returns the summary note. */
 function forfeitSpoils(){
- const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(EXP.crests+' crests'); if(EXP.busts)p.push(EXP.busts+' busts');
- if(EXP.loot.length)p.push(EXP.loot.length+' find'+(EXP.loot.length===1?'':'s'));
- if(Object.values(EXP.prov).some(v=>v>0))p.push('the pack');
+ const p=[]; if(EXP.gold)p.push(EXP.gold+'g'); if(EXP.crests)p.push(Txn(EXP.crests,'{n} crest','{n} crests')); if(EXP.busts)p.push(
+   Txn(EXP.busts,'{n} bust','{n} busts'));
+ if(EXP.loot.length)p.push(Txn(EXP.loot.length,'{n} find','{n} finds'));
+ if(Object.values(EXP.prov).some(v=>v>0))p.push(Tx('the pack'));
  EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[]; for(const k in EXP.prov)EXP.prov[k]=0;
- return p.length?'lost with the party: '+p.join(', '):'nothing was carried';
+ return p.length?Tx('lost with the party: {x}',{x:p.join(', ')}):Tx('nothing was carried');
 }
 /** The unused pack goes back to the storehouse (never above its limit). Returns the summary note ('' = nothing came back). */
 function returnPack(){ const p=[];
  for(const k in PROVISIONS){ const n=Math.max(0,Math.floor(+EXP.prov[k]||0)); if(!n)continue;
   G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+n); EXP.prov[k]=0; p.push(n+' '+PROVISIONS[k].n); }
- return p.length?'Returned to the storehouse: '+p.join(', '):''; }
+ return p.length?Tx('Returned to the storehouse: {x}',{x:p.join(', ')}):''; }
 /* Apply victory rewards, exterior depth bonuses and quest progression. */
 function finishRewards(m,ext,success){
  let reward=0,bonusCrests=0,bonusBusts=0,posted=[],first=null;
@@ -134,11 +145,14 @@ function expeditionXp(success,seal=false){ const T=TUNE.expedition,won=Math.roun
 /** The summary row's level strip: the bar fills from the XP the hero left with (`xp0`) to now; full = a level is ready. */
 function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.round(p.have/p.need*100):100;
  const from=p?Math.round(clamp(xp0-xpForLevel(h.level),0,p.need)/p.need*100):100;
- const next=`Level ${h.level+2}`;
- const aria=`Level ${shownLevel(h)}, ${!p?'max level':ready?`ready for ${next}`:`${p.have} of ${p.need} XP to ${next}`}`;
- return `<div class="sh-xp${ready?' ready':''}"><span class="sh-lbl">★ Level ${shownLevel(h)}</span><div class="bar xpbar" role="img"
+ const next=Tx('Level {x}',{x:h.level+2});
+ const aria=Tx('Level {level}, {x}',{level:shownLevel(h),x:!p?Tx('max level'):ready?Tx('ready for {next}',{next}):
+   Tx('{have} of {need} XP to {next}',{have:p.have,need:p.need,next})});
+ return `<div class="sh-xp${ready?' ready':''}"><span class="sh-lbl">★ ${
+   Tx('Level {level}',{level:shownLevel(h)})}</span><div class="bar xpbar" role="img"
   aria-label="${aria}"><i style="--from:${from}%;width:${pct}%"></i></div>
-  <span class="sh-delta${ready?' gold':''}">${!p?'MAX':ready?'Level up ↑':`${p.have}/${p.need} XP`}</span></div>`; }
+  <span class="sh-delta${ready?' gold':''}">${!p?Tx('MAX'):ready?`${Tx('Level up')} ↑`:
+    Tx('{have}/{need} XP',{have:p.have,need:p.need})}</span></div>`; }
 /* Update surviving heroes and build summary rows. */
 function finishHeroRows(survivors,success,seal=false){
  const notes=[]; const heroRows=[],xpGain=expeditionXp(success,seal);
@@ -147,18 +161,22 @@ function finishHeroRows(survivors,success,seal=false){
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row
   const cu=catchUpXp(mission(),st0.level,success,xpGain); h.xp+=xpGain+cu;
   const up=levelReady(h)&&!(levelForXp(st0.xp)>h.level); // newly ready: the player raises the level in the Roster
-  if(up)notes.push(`${esc(h.name)} is ready for Level ${h.level+2}: raise it on their page in the Roster.`);
+  if(up)notes.push(Tx('{h} is ready for Level {x}: raise it on their page in the Roster.',{...heroTF(h),x:h.level+2}));
   h.hp=maxHp(h);
   if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
    if(addQuirk(h,q))gained.push(q.key); }
-  if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(`${esc(h.name)} shakes off ${moodName(h.affliction)}.`);h.affliction=null;}
+  if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(
+    Tx('{h} shakes off {moodName}.',{...heroTF(h),moodName:moodName(h.affliction)}));h.affliction=null;}
   h.virtue=null;
   // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
-  const xpLine=wasMax?'':xpGain?` · +${xpGain+cu} XP${cu?` (${cu} learned from others)`:''}`:' · No XP: no battle won';
+  const xpLine=wasMax?'':xpGain?` · ${Tx('+{x} XP{x2}',{x:xpGain+cu,x2:cu?` ${Tx('({cu} learned from others)',{cu})}`:''})}`:` · ${
+    Tx('No XP: no battle won')}`;
   heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
-   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}${up?` · <b class="gold">Level ${h.level+2} ready!</b>`:''}</span></div>
-    <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}${up?` · <b class="gold">${Tx('Level {x} ready!',{x:h.level+2})}</b>`:''}</span></div>
+    <div class="sh-stress"><span class="sh-lbl">↯ ${
+      Tx('Stress')}</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="${
+      Tx('Stress {s1} of 200',{s1})}"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
     ${sumXpHTML(h,st0.xp)}
     <div>${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:''}${gained.map(n=>{const pos=byKey(QUIRKS_POS,n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${quirkName(n)}</span>`;}).join('')}</div></div></div>`); });
@@ -167,23 +185,24 @@ function finishHeroRows(survivors,success,seal=false){
 /* Campaign-complete recap: presentation of data the campaign already keeps. */
 /** The summary line of a beaten location boss: how many of the seals the final boss asks for are held. */
 function sealLineHTML(){ const n=sealsHeld(),all=sealBosses().length;
- return `<p class="gold" style="margin:6px 0">✠ Seal ${n} of ${all}${n<all?` · ${all-n} still to win`
-  :' · every seal is yours'}</p>`; }
+ return `<p class="gold" style="margin:6px 0">✠ ${Tx('Seal {n} of {all}',{n,all})}${n<all?` · ${Tx('{x} still to win',{x:all-n})}`:` · ${Tx('every seal is yours')}`}</p>`; }
 function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
  const fallen=G.graveyard;
- return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">The Reeve’s Ledger, Closed</h3>
+ return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">${Tx('The Reeve’s Ledger, Closed')}</h3>
   <div class="stat-grid">
-   <div class="stat"><b>${G.missionsDone}</b><span>expeditions completed</span></div>
-   <div class="stat"><b>${Math.max(st.expeditions||0,G.missionsDone)}</b><span>expeditions undertaken</span></div>
-   <div class="stat"><b>${G.week-1}</b><span>weeks of winter</span></div>
-   ${st.goldEarned?`<div class="stat"><b>${st.goldEarned.toLocaleString('en-GB')}</b><span>gold brought home</span></div>`:''}
-   <div class="stat"><b>${fallen.length}</b><span>heroes lost</span></div>
-   <div class="stat"><b>${G.roster.length}</b><span>heroes standing</span></div>
+   <div class="stat"><b>${G.missionsDone}</b><span>${Tx('expeditions completed')}</span></div>
+   <div class="stat"><b>${Math.max(st.expeditions||0,G.missionsDone)}</b><span>${Tx('expeditions undertaken')}</span></div>
+   <div class="stat"><b>${G.week-1}</b><span>${Tx('weeks of winter')}</span></div>
+   ${st.goldEarned?`<div class="stat"><b>${st.goldEarned.toLocaleString('en-GB')}</b><span>${Tx('gold brought home')}</span></div>`:''}
+   <div class="stat"><b>${fallen.length}</b><span>${Tx('heroes lost')}</span></div>
+   <div class="stat"><b>${G.roster.length}</b><span>${Tx('heroes standing')}</span></div>
   </div>
-  ${fallen.length?`<p class="small" style="margin-top:12px">Remembered in the churchyard:</p>
-   <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">week ${d.week}</span></div>`).join('')}</div>`
-   :'<p class="small" style="margin-top:12px">Not one grave dug. The sexton is furious, and quietly proud.</p>'}`; }
-function confirmNewCampaign(){ confirmModal('Begin a new campaign? This village, its heroes and its graves will be forgotten — the estate, however, will remember everything.',()=>{
+  ${fallen.length?`<p class="small" style="margin-top:12px">${Tx('Remembered in the churchyard:')}</p>
+   <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">${Tx('week {week}',{week:d.week})}</span></div>`).join('')}</div>`
+   :`<p class="small" style="margin-top:12px">${Tx('Not one grave dug. The sexton is furious, and quietly proud.')}</p>`}`; }
+function confirmNewCampaign(){ confirmModal(
+  Tx('Begin a new campaign? This village, its heroes and its graves will be forgotten — the estate, however, will remember '
+    +'everything.'),()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); }); }
 function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();

@@ -227,7 +227,7 @@ function vDrawPaths(c,geo,P,rnd){
 function vRoadSideItems(geo){
  const out=[];
  for(let n=0;V_U0+1+n*1.6<geo.uEnd-1.2;n++)for(const sg of [-1,1]){
-  const r=villageRng(villageHash('rs'+n+','+sg)); if(r()<.42)continue;
+  const r=villageRng(villageHash(Tx('rs{n},{sg}',{n,sg}))); if(r()<.42)continue;
   const u=V_U0+1+n*1.6+(r()-.5)*.8,v=VMID+vRoadWave(u)+sg*(1.25+r()*.4),[x,y]=vPt(geo,u,v);
   if(vNearSpot(geo,x,y,u))continue;
   const roll=r(),a=r(),b=r(),k=r();

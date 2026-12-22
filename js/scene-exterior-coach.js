@@ -27,7 +27,7 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  let txt=label;
  if(s&&s.curioChoice){
   const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
-  if(hover)txt=hasItem?`${tapVerb()} · Use ${PROVISIONS[curio.item].n}`:tapVerb()+' · Search Bare-handed';
+  if(hover)txt=hasItem?`${tapVerb()} · ${Tx('Use {n}',{n:PROVISIONS[curio.item].n})}`:`${tapVerb()} · ${Tx('Search Bare-handed')}`;
  }
  let fs=13.5; ctx.font=`700 ${fs}px Cinzel,serif`;
  let tw=ctx.measureText(txt).width;
@@ -74,7 +74,7 @@ function extOnwardMarker(ctx,t,s){
  for(let i=0;i<8;i++){ const f=1-i*.075,px=x-half+i*half*2/7,py=gy+(i%2?-5:5)*f;
   const w=reducedMotion()?.6:Math.max(0,Math.sin(t*3-i*.8)),a=(hov?.5:.32)+.4*w; // a soft wave runs down the trail
   extPrint(ctx,px,py,f*1.25,`rgba(${hov?'255,236,190':'214,230,246'},${a})`,'rgba(8,12,20,.55)'); }
- ctx.font='700 12px Cinzel,serif'; const txt='Continue road',tw=ctx.measureText(txt).width,ly=gy-26;
+ ctx.font='700 12px Cinzel,serif'; const txt=Tx('Continue road'),tw=ctx.measureText(txt).width,ly=gy-26;
  ctx.fillStyle=hov?'rgba(74,56,24,.95)':'rgba(4,7,12,.6)'; ctx.beginPath(); ctx.roundRect(x-tw/2-8,ly-14,tw+16,21,5); ctx.fill();
  ctx.strokeStyle=hov?'#ffd76a':'rgba(201,164,92,.4)'; ctx.lineWidth=hov?2:1; ctx.stroke();
  ctx.fillStyle=hov?'#fffdf2':'rgba(255,233,184,.8)'; ctx.fillText(txt,x,ly);

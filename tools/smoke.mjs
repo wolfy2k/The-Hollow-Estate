@@ -3,7 +3,7 @@
    PASS:  SMOKE PASS 41/41
    FAIL:  SMOKE FAIL 40/41 followed by one line per failed step.
    Usage: npm run smoke [-- [filter] [--steps] [--show] [--speed=N]]
-   filter runs matching suite/steps (e.g. `npm run smoke -- village`); --steps lists every step; --show opens a visible window; --speed=N overrides speed=4. Needs Node 22+ and Chrome/Edge;
+   filter runs matching suite/steps (e.g. `npm run smoke -- village`); --steps lists every step; --show opens a visible window; --speed=N overrides speed=4; --lang=xx plays it in another language (steps that read English words fail). Needs Node 22+ and Chrome/Edge;
    set CHROME=<path> to override. No dependencies. Replaces driving the browser by hand. */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ const show = process.argv.includes('--show');
 const speed = (process.argv.find(a => a.startsWith('--speed=')) || '--speed=4').slice(8);
 const filter = (process.argv.find(a => a.startsWith('--filter='))?.slice(9))
   || process.argv.slice(2).find(a => !a.startsWith('--')) || '1';
-const url = pathToFileURL(join(ROOT, 'index.html')).href + `?dev=1&speed=${speed}&seed=1&smoke=${encodeURIComponent(filter)}`;
+const url = pathToFileURL(join(ROOT, 'index.html')).href + `?${(process.argv.find(a => a.startsWith('--lang=')) || '').slice(2)}&dev=1&speed=${speed}&seed=1&smoke=${encodeURIComponent(filter)}`;
 const prof = mkdtempSync(join(tmpdir(), 'hollow-smoke-'));
 const chrome = spawn(exe, [...(show ? ['--window-size=1280,860'] : ['--headless=new', '--disable-gpu']), '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${prof}`, url], { stdio: 'ignore' });
 const done = (code, msg) => { if (msg) console.log(msg); setTimeout(() => { try { chrome.kill(); } catch {}

@@ -90,6 +90,10 @@ for (const [f, text] of css) {
   if (o !== c) err(`css/${f}: unbalanced braces (${o} open, ${c} close)`);
 }
 
+/* 5a. Texts: every Tx() is a literal the tool can collect, and the language packs fit (tools/texts.mjs). */
+try { execFileSync(process.execPath, [join(ROOT, 'tools/texts.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' }); }
+catch (e) { for (const l of String(e.stdout || e.message).split('\n').filter(Boolean)) err(l.replace(/^ERROR /, '')); }
+
 /* 5b. House rules that used to live in prose (CLAUDE.md): cheaper to enforce here than to re-read.
    Annotate a deliberate exception with `// check-ok` on the same line. */
 const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);

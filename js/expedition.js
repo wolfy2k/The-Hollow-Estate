@@ -63,11 +63,15 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  const te=$('#toast'); if(te)te.className='toast';
  UI.screen='expedition'; save(); render();
  SFX.creak();
- showBanner(mission.n.toUpperCase(),sc>0?`Setting out from Camp ${sc}`:objectiveText(),false,2400);
+ showBanner(mission.n.toUpperCase(),sc>0?Tx('Setting out from Camp {sc}',{sc}):objectiveText(),false,2400);
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  if(found)discoveryFx(found);
- hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?'Tap a signpost board to march forward'+kbd('↑/↓ choose, Enter marches · M map'):(summitOn()?'Tap a signpost board to walk on':'Tap a glowing door to walk')+kbd('←/→ to move · M map'));
- tut(isExt?'exterior':'doors',isExt?'The road runs forward only. Tap a signpost board to march: each one shows the foes or finds ahead.':(summitOn()?'Tap a board on the trail sign to walk on.':'Tap a glowing door to walk.')+kbd('M opens the map.',' ')); }
+ hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${
+   Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost board to walk on'):
+   Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`));
+ tut(isExt?'exterior':'doors',isExt?
+   Tx('The road runs forward only. Tap a signpost board to march: each one shows the foes or finds ahead.'):(summitOn()?
+   Tx('Tap a board on the trail sign to walk on.'):Tx('Tap a glowing door to walk.'))+kbd(Tx('M opens the map.'),' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -117,30 +121,32 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
- showBanner('THE FIGHT RESUMES','Round '+EXP.combat.round+' — exactly where the lantern left it.',true,1900);
- narrate(isExterior()?'The road kept your place, exactly where you left it.':place().resume,3800);
+ showBanner(Tx('THE FIGHT RESUMES'),Tx('Round {round} — exactly where the lantern left it.',{round:EXP.combat.round}),true,1900);
+ narrate(isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,3800);
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
- if(isExterior())return `Crossroads ${EXP.depth||0} · ${extDangerText(EXP.depth)} — press on, return via a Camp or Signal Flare.`;
- if(EXP.objectiveDone)return 'Objective complete — return in triumph, or push deeper for loot.';
+ if(isExterior())return `${Tx('Crossroads {x}',{x:EXP.depth||0})} · ${
+   Tx('{extDangerText} — press on, return via a Camp or Signal Flare.',{extDangerText:extDangerText(EXP.depth)})}`;
+ if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for loot.');
  const sp=summitProgress(m); if(sp)return sp.long;
- if(m.objective==='explore')return `Explore rooms: ${EXP.explored}/${m.need}`;
- if(m.objective==='gather')return `Relics recovered: ${EXP.relics}/${m.need}`;
+ if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});
+ if(m.objective==='gather')return Tx('Relics recovered: {relics}/{need}',{relics:EXP.relics,need:m.need});
  return m.objective==='captive'?place().captiveTask:place().bossTask; }
 function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
  if(summitDone(m))EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
-  showBanner('OBJECTIVE COMPLETE','Return in triumph — or let greed decide.',false,2600);
+  showBanner(Tx('OBJECTIVE COMPLETE'),Tx('Return in triumph — or let greed decide.'),false,2600);
   narrate(place().doneLine);
-  tut('objective','Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or rattled parties should return while they can.',5600);
+  tut('objective',Tx('Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
+    +'rattled parties should return while they can.'),5600);
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */
 function torchBand(t=EXP.torch){ const B=TUNE.torch; return t>=B.radiant?4:t>=B.bright?3:t>=B.dim?2:t>0?1:0; }
-const LIGHT_BANDS=['Pitch Black','Flickering','Dim','Bright','Radiant'];
+const LIGHT_BANDS=[Tx('Pitch Black'),Tx('Flickering'),Tx('Dim'),Tx('Bright'),Tx('Radiant')];
 /** Lowest light value of each band (index = band). */
 function torchBandFloor(band){ const B=TUNE.torch; return [0,1,B.dim,B.bright,B.radiant][band]; }
 function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
@@ -148,17 +154,20 @@ function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
 function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior();
  /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
  const walk=B.walkStress[band],round=[B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band];
- const st=[...(walk?[e(`+${walk} stress per step`,'bad',`+${walk} stress`)]:[]),...(round?[e(`+${round} stress per fight round`,'bad')]:[])];
- if(band===4)return [e(ext?'Uncharted boards read':'Rooms ahead in plain view','good',ext?'Reads Uncharted':'Clear view')];
- if(band===3)return [e(ext?'Signposts read in full':'No effect','none')];
- if(band===2)return [...st,e(ext?'Signposts: no Fit or gold':'Fewer rooms scouted','bad',ext?'Signs dim':'Less scouting')];
- if(band===1)return [...st,e('Foe intents unclear','bad'),e(ext?'Signposts: only foes, finds, tracks':'Doors: only foes, finds, rooms','bad',ext?'Signs: kind only':'Doors: kind only')];
- return [...st,e('Foe intents unseen','bad'),e(ext?'Signposts unseen':'Doors unseen, no scouting','bad',ext?'Signs unseen':'Doors unseen'),
-  ...(ext||place().narr==='summit'?[e(`Wisps lead astray (${Math.round(B.strayChance*100)}%)`,'bad','Wisps')]:[])]; }
+ const st=[...(walk?[e(Tx('+{walk} stress per step',{walk}),'bad',Tx('+{walk} stress',{walk}))]:[]),...(round?[e(
+   Tx('+{round} stress per fight round',{round}),'bad')]:[])];
+ if(band===4)return [e(ext?Tx('Uncharted boards read'):Tx('Rooms ahead in plain view'),'good',ext?Tx('Reads Uncharted'):Tx('Clear view'))];
+ if(band===3)return [e(ext?Tx('Signposts read in full'):Tx('No effect'),'none')];
+ if(band===2)return [...st,e(ext?Tx('Signposts: no Fit or gold'):Tx('Fewer rooms scouted'),'bad',ext?Tx('Signs dim'):Tx('Less scouting'))];
+ if(band===1)return [...st,e(Tx('Foe intents unclear'),'bad'),e(ext?Tx('Signposts: only foes, finds, tracks'):
+   Tx('Doors: only foes, finds, rooms'),'bad',ext?Tx('Signs: kind only'):Tx('Doors: kind only'))];
+ return [...st,e(Tx('Foe intents unseen'),'bad'),e(ext?Tx('Signposts unseen'):Tx('Doors unseen, no scouting'),'bad',ext?
+   Tx('Signs unseen'):Tx('Doors unseen')),
+  ...(ext||place().narr==='summit'?[e(Tx('Wisps lead astray ({pct}%)',{pct:Math.round(B.strayChance*100)}),'bad',Tx('Wisps'))]:[])]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
- return place().rooms[r.type]||'A Room'; }
+ return place().rooms[r.type]||Tx('A Room'); }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);
- if(r.cleared&&r.type==='battle')return 'The quiet after violence. It never lasts.';
+ if(r.cleared&&r.type==='battle')return Tx('The quiet after violence. It never lasts.');
  return place().flavor[r.type]||pickNarr('room'); }
 function expLog(msg){ EXP.log.push(msg); }
 /* controls reachable via data-act (see core.js registerFns) */

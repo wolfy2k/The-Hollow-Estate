@@ -30,17 +30,18 @@ function summitProps(ctx,t,s){ const tr=s.transit;
  drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); }
 /** Board text of a way out of a clearing (the road's own boards price fights in gold; a trail names what is known). */
 function summitSignInfo(r){ const back=r.id===intBackId(EXP.room),m=mission(); let i;
- if(!r.visited&&!r.scouted&&torchBand()<4)i={ic:'?',lbl:'Unexplored',col:'#b6d2ec'}; // Radiant reads every way
- else if(r.peak)i={ic:'✝',lbl:'The summit cross',col:'#fff1bc'};
+ if(!r.visited&&!r.scouted&&torchBand()<4)i={ic:'?',lbl:Tx('Unexplored'),col:'#b6d2ec'}; // Radiant reads every way
+ else if(r.peak)i={ic:'✝',lbl:Tx('The summit cross'),col:'#fff1bc'};
  else if(r.type==='boss')i={ic:'☠',lbl:place().bossRoom,col:'#ff8a78'};
- else if(r.alpha&&!r.cleared&&m.objective==='hunt')i={ic:'⚑',lbl:'The Alpha’s tracks',col:'#ff9d8c'};
- else if(r.type==='curio'&&!r.cleared&&findCurio(r.curio).beacon)i={ic:'✺',lbl:'Weather cross',col:'#ffd27a'};
- else if(r.cleared||r.type==='empty'||r.type==='entrance')i={ic:'·',lbl:r.type==='entrance'?'The way down':'Quiet',col:'#c6d6e6'};
+ else if(r.alpha&&!r.cleared&&m.objective==='hunt')i={ic:'⚑',lbl:Tx('The Alpha’s tracks'),col:'#ff9d8c'};
+ else if(r.type==='curio'&&!r.cleared&&findCurio(r.curio).beacon)i={ic:'✺',lbl:Tx('Weather cross'),col:'#ffd27a'};
+ else if(r.cleared||r.type==='empty'||r.type==='entrance')i={ic:'·',lbl:r.type==='entrance'?Tx('The way down'):Tx('Quiet'),col:'#c6d6e6'};
  else i={...(EXT_SIGN_META[r.type]||EXT_SIGN_META.empty)};
  i=summitVeil(r,i,back);
- if(back)i={...i,lbl:'◀ Back · '+i.lbl};
+ if(back)i={...i,lbl:`◀ ${Tx('Back')} · ${i.lbl}`};
  return i; }
-const SUMMIT_TRAILS=['Pilgrim Way','Ridge Path','Shepherds’ Track','Cairn Trail','Wind Gap','Hermit’s Path','Crag Steps',
- 'Old Bridle Way','Frost Saddle','Spruce Track','Echo Ledge','Weather Ridge','Wolf Gully'];
+const SUMMIT_TRAILS=[Tx('Pilgrim Way'),Tx('Ridge Path'),Tx('Shepherds’ Track'),Tx('Cairn Trail'),Tx('Wind Gap'),Tx('Hermit’s Path'),
+  Tx('Crag Steps'),
+ Tx('Old Bridle Way'),Tx('Frost Saddle'),Tx('Spruce Track'),Tx('Echo Ledge'),Tx('Weather Ridge'),Tx('Wolf Gully')];
 /** A trail's name, stable per room. */
 function summitTrail(r){ return SUMMIT_TRAILS[(r.id*7+3)%SUMMIT_TRAILS.length]; }

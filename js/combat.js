@@ -27,21 +27,21 @@ function intentOf(u){ const it=intentBase(u),sk=!u.stun&&u.nextSkill?byKey(skill
  if(sk&&it.kind!=='move')it.tgt=Array.isArray(sk.to)?rankSpan(sk.to):'all';
  return it; }
 function intentBase(u){
- if(u.stun)return{label:'★ stunned',short:'Stun',col:'#ffe9a8',kind:'stun'};
+ if(u.stun)return{label:`★ ${Tx('stunned')}`,short:Tx('Stun'),col:'#ffe9a8',kind:'stun'};
  const chosen=nextSkillOf(u);
- if(!chosen)return{label:'⇤ repositioning',short:'Move',col:'#bfe3ff',kind:'move'};
+ if(!chosen)return{label:`⇤ ${Tx('repositioning')}`,short:Tx('Move'),col:'#bfe3ff',kind:'move'};
  const usable=[chosen];
  const has=f=>usable.some(f);
- if(has(sk=>(sk.to==='allE'||sk.to==='allA')&&sk.mult>0))return{label:'⚔ strikes all',short:'All',col:'#ffab9e',kind:'aoe'};
- if(has(sk=>sk.stress>=12))return{label:'↯ dread',short:'Dread',col:'#d8b8ff',kind:'stress'};
+ if(has(sk=>(sk.to==='allE'||sk.to==='allA')&&sk.mult>0))return{label:`⚔ ${Tx('strikes all')}`,short:Tx('All'),col:'#ffab9e',kind:'aoe'};
+ if(has(sk=>sk.stress>=12))return{label:`↯ ${Tx('dread')}`,short:Tx('Dread'),col:'#d8b8ff',kind:'stress'};
  if(has(sk=>sk.fx&&(sk.fx.bleed||sk.fx.blight))){
   const isBleed=!!(chosen.fx&&chosen.fx.bleed&&!chosen.fx.blight);
   return isBleed
-   ?{label:'● bleed',short:'Bleed',col:'#ff6a5c',kind:'bleed'}
-   :{label:'☣ blight',short:'Blight',col:'#9fe86a',kind:'blight'}; }
- if(has(sk=>sk.mult>=1.05))return{label:'⚔ heavy blow',short:'Heavy',col:'#ff8a7a',kind:'heavy'};
- if(has(sk=>sk.stress))return{label:'↯ unnerving',short:'Dread',col:'#d8b8ff',kind:'stress'};
- return{label:'⚔ attack',short:'Attack',col:'#ffab9e',kind:'attack'}; }
+   ?{label:`● ${Tx('bleed')}`,short:Tx('Bleed'),col:'#ff6a5c',kind:'bleed'}
+   :{label:`☣ ${Tx('blight')}`,short:Tx('Blight'),col:'#9fe86a',kind:'blight'}; }
+ if(has(sk=>sk.mult>=1.05))return{label:`⚔ ${Tx('heavy blow')}`,short:Tx('Heavy'),col:'#ff8a7a',kind:'heavy'};
+ if(has(sk=>sk.stress))return{label:`↯ ${Tx('unnerving')}`,short:Tx('Dread'),col:'#d8b8ff',kind:'stress'};
+ return{label:`⚔ ${Tx('attack')}`,short:Tx('Attack'),col:'#ffab9e',kind:'attack'}; }
 function skillsOf(u){ return u.side==='hero'?heroSkills(u.hero):ENEMIES[u.key].skills; }
 function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);
@@ -133,11 +133,13 @@ async function enterRoomCombat(opts){ const s=scene();
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.suppressAuto=-1; s.transit=null;s.lastAction='';
  SFX.stress(); shake(1.8);
  if(roadAmbush){
-  showBanner('ROADSIDE AMBUSH','Shapes step out of the pines!',true,1900);
+  showBanner(Tx('ROADSIDE AMBUSH'),Tx('Shapes step out of the pines!'),true,1900);
   narrate(pickNarr('extAmbush'),3800);
  }else{
-  showBanner(room.type==='boss'?(mission().foeName||place().bossBanner):isExterior()?'FOES AHEAD':'AMBUSH',
-   room.type==='boss'?(mission().foeLine||place().bossLine):(isExterior()?['A small skirmish ahead.','Something waits beside the crossroads.','A hard fight waits at the crossroads.'][(room.threat||2)-1]:'The dark stands up and walks toward you.'),true,1900);
+  showBanner(room.type==='boss'?(mission().foeName||place().bossBanner):isExterior()?Tx('FOES AHEAD'):Tx('AMBUSH'),
+   room.type==='boss'?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
+     Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]:
+     Tx('The dark stands up and walks toward you.')),true,1900);
   if(room.type==='boss'&&!mission().foeName)narrate(pickNarr('boss'),4200);
  }
  updateHUD();
@@ -161,7 +163,8 @@ async function enterRoomCombat(opts){ const s=scene();
    updateHUD(); await gsleep(1050); } } // banner, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
  if(!G.seenCombat){G.seenCombat=true;save();}
- tut('combat','Ranks matter: skills only work from — and against — certain ranks (the pips on each card). Tap a skill, read the preview, then tap a glowing target.'+kbd('Keys 1–4, ←/→ and Enter work too.',' '));
+ tut('combat',Tx('Ranks matter: skills only work from — and against — certain ranks (the pips on each card). Tap a skill, read the '
+   +'preview, then tap a glowing target.{kbd}',{kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  nextRound(); }
 function clog(msg){ if(EXP.combat){ EXP.combat.log.push(msg);
   // one clear sentence of what just happened, readable at phone size:

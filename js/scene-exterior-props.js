@@ -5,18 +5,18 @@
    and must load in the order listed in index.html. */
 'use strict';
 const EXT_SIGN_META={
- battle:{ic:'⚔',lbl:'Foes',col:'#ff9d8c'},
- curio:{ic:'✦',lbl:'Discovery',col:'#8ce4d8'},
- treasure:{ic:'◆',lbl:'Stash',col:'#ffd76a'},
- rest:{ic:'☾',lbl:'Shelter',col:'#ffc98c'},
- milestone:{ic:'⛺',lbl:'Camp',col:'#fff1bc'},
- empty:{ic:'·',lbl:'Quiet Track · long, calm',col:'#c6d6e6'}
+ battle:{ic:'⚔',lbl:Tx('Foes'),col:'#ff9d8c'},
+ curio:{ic:'✦',lbl:Tx('Discovery'),col:'#8ce4d8'},
+ treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
+ rest:{ic:'☾',lbl:Tx('Shelter'),col:'#ffc98c'},
+ milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
+ empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('long, calm')}`,col:'#c6d6e6'}
 };
 function extSignInfo(r){
  if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
-  return {ic:'✦',lbl:`Go in · ${n} quest${n===1?'':'s'}`,col:'#cdb8ff'}; }
- if(signHidden(r))return {ic:'?',lbl:r.uncharted&&torchBand()>0?'Uncharted':'Unseen in the dark',col:'#b6d2ec'};
+  return {ic:'✦',lbl:`${Tx('Go in')} · ${Txn(n,'{n} quest','{n} quests')}`,col:'#cdb8ff'}; }
+ if(signHidden(r))return {ic:'?',lbl:r.uncharted&&torchBand()>0?Tx('Uncharted'):Tx('Unseen in the dark'),col:'#b6d2ec'};
  return signVeil(r,extSignFull(r)); }
 /** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
 function extSignFull(r){
@@ -24,9 +24,9 @@ function extSignFull(r){
   // everything a win pays (loot + bonus purses, x fightPay: easy fights pay less; darkness can add more)
   const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10);
   const fit=roadBoardFit(r); // the party as it is now: the word and colour of the embark Fit chip
-  return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:['Weak foes','Foes','Hard foes'][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
+  return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
- if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:'Camp '+r.camp};
+ if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:Tx('Camp {camp}',{camp:r.camp})};
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
@@ -103,7 +103,7 @@ function drawSignBoardText(ctx,r,x0,by,bh,bw,tip,hover,rec){
  if(rec<.85){
   const info=extSignInfo(r),padL=20,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
-  let title=r.roadName||(summitOn()?summitTrail(r):'Forest Track');
+  let title=r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track'));
   let fs=bh<40?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
   while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
@@ -226,10 +226,11 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
   kind=extPropKind(roadObj.name); label=findCurio(roadObj.name).n; active=true;
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; active=true; // portrait: a longer plate runs under the boards; the flag there names the camp
-   label=PORTRAIT?'Ride Home':'Camp '+(room.camp||'')+(SHORT?' · Ride Home':' · Ride Home (safe return)'); }
+   label=PORTRAIT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
+     Tx('Ride Home (safe return)')}`)}); }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
-   label=room.type==='treasure'?'Snowbound Strongbox':room.type==='rest'?'Hunter’s Lean-To':findCurio(room.curio).n;
+   label=room.type==='treasure'?Tx('Snowbound Strongbox'):room.type==='rest'?Tx('Hunter’s Lean-To'):findCurio(room.curio).n;
    active=!spent;
   }
  }

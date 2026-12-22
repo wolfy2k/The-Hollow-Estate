@@ -24,7 +24,7 @@ const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
 /** Keyboard-only hint text: empty on touch-first devices (no physical keys to press). */
 const kbd=(t,sep=' · ')=>window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'':sep+t;
 /** The verb for pressing something: Tap on touch-first devices, Click with a mouse. */
-const tapVerb=()=>kbd('x')?'Click':'Tap';
+const tapVerb=()=>kbd('x')?Tx('Click'):Tx('Tap');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /** Stable keys: `key` = the English name an entry was first written with. Saves, rules and pictures use the key, never the name
     on screen (`n`), so a name can be translated or reworded. Reworded? Write the old name as `key:'...'` in the table. */

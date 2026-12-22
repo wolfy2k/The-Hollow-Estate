@@ -60,7 +60,7 @@ let _saveWarned=false; // warn about a failing save only once
 function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
   const prev=localStorage.getItem(SAVE_KEY);
   if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
-  localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.',5000); } } }
+  localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate(Tx('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.'),5000); } } }
 /** Worksites (docs/PLAN-WORKSITES.md): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
 function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]} */([]),sites:/** @type {Record<string,WorkSite>} */({})};
  if(!w||typeof w!=='object')return out;

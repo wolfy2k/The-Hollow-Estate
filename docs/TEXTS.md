@@ -1,0 +1,50 @@
+# Texts and languages
+
+## Premise and tone (owner decision, 2026-12-22)
+- The player is the **reeve** (rychtář) of a ruined village beneath Ještěd, elected because nobody else raised a hand. The village stood
+  empty for thirty winters. The player **inherits nothing** and does not own the Hollow Estate: it belongs to the old lord's family,
+  whose crests, busts, silver and portraits turn up in finds.
+- Three places on the Ještěd Road, each with a master who gives a seal: the Steward, the Perkmistr, Krakonoš. The bosses know the
+  party's names; nobody has explained why. The final boss is not built, so no text may promise him yet.
+- Voice: gothic, dry, short. The narrator is polite and unhelpful. Rules texts are plain and read their numbers from `TUNE`.
+- Class descriptions and texts about heroes avoid he/she: most classes can be of either sex.
+- A week passes with an expedition **or** a week at home: say "next week", not "after the next expedition".
+
+## How a text reaches the screen (`js/i18n.js`)
+English in the code is the key; a pack maps it to another language, and anything missing falls back to English.
+
+| Use | For |
+|---|---|
+| `Tx('Need {cost}g more',{cost})` | one text; slots in braces, values are raw HTML (escape names with `esc`) |
+| `Txn(n,'{n} hero','{n} heroes')` | a count; packs give every plural form of their language |
+| `Tx('length::short')` | the same English word with two meanings: the part before `::` is never shown |
+| `heroT(h)` / `heroTF(h)` / `unitT(u)` | slots `{h}` first / full name, `{who}` a fighter, each with `{g}` = the gender |
+| `TxList([..])` | texts kept in English in a save and shown later with `Tx(value)` (road names) |
+| `localize(TABLE,'n d')` | texts of a data table; all calls are at the end of `js/data-summit.js` |
+
+Write **whole sentences**, never pieces glued together: word order differs between languages. `Tx()` takes only literals
+(`'a '+'b'` over two lines and `cond?'a':'b'` are fine); `npm run check` fails otherwise.
+
+**Names and rules.** Quirks, afflictions, virtues, trinkets, skills and curios have a `key` (`stableKeys`): the English name they were first
+written with. Saves, rules and picture choices use the `key`, so renaming or translating `n` is safe and old saves work.
+To reword one in English, put the old name in the table as `key:'..'`.
+
+## Adding a language
+1. Create `js/lang/<code>.js`. `npm run texts -- --todo=cs` prints every missing entry to fill in:
+   ```js
+   LANG_PACK={plurals:['one','few','many','other'],words:{   // Intl.PluralRules categories, in the order the forms are listed
+    'Need {cost}g more':'Chybí {cost} zl.',
+    '{n} hero|{n} heroes':['{n} hrdina','{n} hrdinové','{n} hrdiny','{n} hrdinů'],
+    '{h} is cured of {moodName}':'{h} {g:byl vyléčen|byla vyléčena}: {moodName}',
+    '{who}’s {skill} misses {target}.':'{who}: {skill} míjí {target.acc}.'},
+    forms:{'Mrazivý ghúl':{acc:'Mrazivého ghúla'}}};          // other cases of a name as it is shown, for {slot.acc}
+   ```
+2. Add it to `LANGS` in `js/i18n.js`. Settings then shows the language choice; on first start the game follows the device's language.
+3. `npm run texts` shows what is missing or no longer used; `check` fails on wrong slots or a wrong number of plural forms.
+4. Look at it with `?lang=cs`. Fonts cover Latin scripts with Central European letters, not Cyrillic, Greek or Asian scripts.
+
+Agreed for Czech: keep the game title, hero names and folklore names (Krakonoš, Perkmistr, Vodník ...); translate classes, skills, items,
+places and English-named enemies.
+
+**Testing without a language:** `?lang=xx` stretches every text and puts it in ⟦ ⟧. Text without brackets is not wrapped; a label that breaks
+is too tight for a longer language.

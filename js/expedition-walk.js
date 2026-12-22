@@ -8,15 +8,15 @@ function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return
  const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
  motes(la.x,la.y,26,'255,190,90');
  scene().floaters=scene().floaters.filter(f=>f.tag!=='light'); // a quick re-press replaces the old text
- floater(la.x,la.y-10,`+${TUNE.torch.oilGain} light`,'#ffd278',26); scene().floaters.at(-1).tag='light';
- narrate('Oil feeds the lantern. Shadows retreat to a respectful distance.',3000);
+ floater(la.x,la.y-10,Tx('+{oilGain} light',{oilGain:TUNE.torch.oilGain}),'#ffd278',26); scene().floaters.at(-1).tag='light';
+ narrate(Tx('Oil feeds the lantern. Shadows retreat to a respectful distance.'),3000);
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EXP.prov.food--;
  partyHeroes().forEach((h,i)=>{ const before=h.hp; h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
   const pp=partyPos(i),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
   motes(pp.x,pp.y-L.sprite*pp.scale*.45,10,'150,255,170');
   if(gain>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'+'+gain,'#9dffb0',26);});
- SFX.heal(); narrate('A cold meal, eaten quickly. It helps more than it should.',3000);
+ SFX.heal(); narrate(Tx('A cold meal, eaten quickly. It helps more than it should.'),3000);
  save(); updateHUD(); }
 /* Gait: every walk is measured in the heroes' own steps (TUNE.expedition.stepLen of the sprite height per footfall,
    matched to the walk frames), so the drawn feet stay planted on the floor that scrolls under them. A walk speeds
@@ -80,8 +80,9 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
  s.partyOff=0; s.partyOffT=0; s.walking=0; }
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
- if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading. The darker it burns, the less you see ahead and the more every step frays nerves. '
-  +'Burn Oil any time; in combat it is free once per turn.');
+ if(EXP.torch<TUNE.torch.bright)tut('torch',
+   Tx('The lantern is fading. The darker it burns, the less you see ahead and the more every step frays nerves. Burn Oil any time; in '
+     +'combat it is free once per turn.'));
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  const roll=Math.random();
@@ -93,20 +94,20 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   const tp=partyPos(idx); s.trapX=tp.x; s.trapY=tp.y; s.trapOnErrand=false; s.trapT=.9; s.recoilHero=h.id; s.recoilT=.7;
   SFX.trap(); flash('255,60,40',.3); shake(3.6);
   h.hp=Math.max(1,h.hp-dmg); addStress(h,6,'a trap');
-  floater(s.trapX,s.trapY-L.sprite-42,'TRAP! −'+dmg+' HP','#ff8a7a',30);
+  floater(s.trapX,s.trapY-L.sprite-42,Tx('TRAP! −{dmg} HP',{dmg}),'#ff8a7a',30);
   burst(s.trapX,s.trapY-22,26,'255,120,90',220,.6,3.4);
   narrate(place().trap.replace('{h}',h.name),3600);
-  expLog(`Trap: ${esc(h.name)} takes ${dmg}.`);
+  expLog(Tx('Trap: {h} takes {dmg}.',{...heroTF(h),dmg}));
  } else if(roll<TUNE.expedition.hungerMax){ // hunger
   if(EXP.prov.food>=1){ EXP.prov.food--;
    narrate(place().hunger,3400);
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
   } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});
    SFX.stress(); flash('120,90,200',.22);
-   narrate('Hunger gnaws. No food remains. Everyone suffers.',3600); }
+   narrate(Tx('Hunger gnaws. No food remains. Everyone suffers.'),3600); }
  } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(1))EXP.map.rooms[n].scouted=true; }); // the dark hides even luck
-  SFX.sparkle(); narrate('Scouted! The way ahead is briefly, mercifully clear.',3200);
+  SFX.sparkle(); narrate(Tx('Scouted! The way ahead is briefly, mercifully clear.'),3200);
  }
  updateHUD(); }
 /* The estate's walk: across the room to the chosen door, through the dark of the doorway, into the next room. One steady gait
@@ -142,7 +143,7 @@ async function moveToRoom(id){ const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
  id=strayTarget(id); // the summit in Pitch Black: a will-o'-wisp
- s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint('Walking on… tap to hurry'); narrRelease();
+ s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint(Tx('Walking on… tap to hurry')); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
@@ -165,10 +166,10 @@ async function moveToRoom(id){ const s=scene();
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }
  else { narrate(roomFlavor(to),3800);
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
-   hint('Tap the glowing object to investigate');
+   hint(Tx('Tap the glowing object to investigate'));
   else hint(walkOnHint()); } }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
-function walkOnHint(){ return isExterior()?'Tap a signpost board to march forward':summitOn()?'Tap a signpost board to walk on'
- :'Tap a door to walk on'; }
+function walkOnHint(){ return isExterior()?Tx('Tap a signpost board to march forward'):summitOn()?Tx('Tap a signpost board to walk on')
+ :Tx('Tap a door to walk on'); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({eatFood, useOil});

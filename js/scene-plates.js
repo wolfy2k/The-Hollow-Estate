@@ -43,7 +43,7 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
    ctx.strokeStyle=`rgba(60,22,10,${pa})`;ctx.lineWidth=1.5;ctx.beginPath();
    for(let hh=hx-H;hh<hx+hw;hh+=5){ctx.moveTo(hh,y+H);ctx.lineTo(hh+H,y);}ctx.stroke();ctx.restore(); }
   if(u.side==='hero'){ if(!u.dd&&pr.hi>=u.hp)tag='DD'; }
-  else if(pr.hi>=u.hp)tag=pr.lo>=u.hp?'KILL':'KILL?'; }
+  else if(pr.hi>=u.hp)tag=pr.lo>=u.hp?Tx('KILL'):Tx('KILL?'); }
  ctx.strokeStyle=frac<=.25?'rgba(255,120,90,.8)':'rgba(232,207,148,.35)';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y+.5,w-1,H-1);
  // numbers: compact glyph prefix + crisp dark backing behind digits so hatches never obscure them
  const hpTxt=Math.max(0,Math.round(u.hp))+'/'+u.maxHp,lt=tag||'♥';
@@ -113,7 +113,7 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
   const it=intentVeil(intentCached(u,C));
   if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true,it.short||'',it.tgt||'']); }
- if(u.dd)chips.push(['☠ DD','#ff5040']);
+ if(u.dd)chips.push([`☠ ${Tx('DD')}`,'#ff5040']);
  if(u.dots&&u.dots.bleed)chips.push(['●'+u.dots.bleed.rounds,'#ff6a5c']);
  if(u.dots&&u.dots.blight)chips.push(['☣'+u.dots.blight.rounds,'#9fe86a']);
  if(u.stun)chips.push(['★','#ffe9a8']);

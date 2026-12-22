@@ -43,8 +43,10 @@ function Txn(n,one,many,p){ const q={n,...p},w=LANG_PACK&&LANG_PACK.words[one+'|
 function TxList(list){ return list; }
 /** Translate a data table in place, once, as its file loads: the texts under the property names `keys` ('n d barks'; '' = every one).
     One lower-case word is never a text (kinds, ids, asset names). Rules must use ids or `key` (stableKeys), never these texts. */
-function localize(table,keys='',all=!keys){ if(LANG==='en'&&!localize.seen)return; const ks=keys.split(' ');
- for(const k of Object.keys(table)){ const v=table[k],on=all||ks.includes(k); if(k==='key')continue;
+const _done=new WeakSet(); // a table reached twice (a curio list inside its location) is translated once
+function localize(table,keys='',all=!keys){ if((LANG==='en'&&!localize.seen)||_done.has(table))return;
+ _done.add(table); const ks=keys.split(' ');
+ for(const k of Object.keys(table)){ const v=table[k],on=all||ks.includes(k); if(k==='key'&&typeof v==='string')continue;
   if(v&&typeof v==='object')localize(v,keys,on);
   else if(on&&typeof v==='string'&&v&&!/^[a-z][\w-]*$/.test(v)){ if(localize.seen)localize.seen(v); table[k]=Tx(v); } } }
 /** tools/texts.mjs sets this to collect the texts of the tables. @type {null|((s:string)=>void)} */
@@ -55,6 +57,10 @@ const heroG=h=>NAMES_F.includes(String(h&&h.name||'').split(' ')[0])?'f':'m';
 const heroT=h=>({h:esc(h.name.split(' ')[0]),g:heroG(h)});
 /** The same with the full name. */
 const heroTF=h=>({h:esc(h.name),g:heroG(h)});
+/** Slots about a fighter: {who} the name, {g:..|..} by gender (a foe counts as 'm': write foes' lines so that they fit). */
+const unitT=u=>({who:esc(u.name),g:u.hero?heroG(u.hero):'m'});
+/** "a, b and c" / "a, b or c" in the player's language. */
+const listAnd=a=>a.join(` ${Tx('and')} `), listOr=a=>a.join(` ${Tx('or')} `);
 /** Settings: switch the language. The page reloads (the tables are translated as they load); the campaign is saved first. */
 function setLang(code){ if(!LANGS[code]||code===LANG)return; settings().lang=code; save();
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){} location.reload(); }

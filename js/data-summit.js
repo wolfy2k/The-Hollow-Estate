@@ -30,8 +30,9 @@ const SUMMIT_MISSIONS=[
   foes:['alpha','krakonos','shade','widow'],
   d:'Climb to Krakonoš’s seat above the clouds and bring the old lord of the mountains down. He does not fight fair, or in order.'}];
 /** What each summit quest kind asks for, as the notice board says it. @type {Record<string,(m:Mission)=>string>} */
-const SUMMIT_GOALS={ascent:()=>'Reach the summit cross',kindle:m=>`Light ${m.need} beacons`,hunt:m=>`Beat the White Alpha ${m.need} times`,
- race:m=>`Explore ${m.need} of ${m.rooms} before the storm`};
+const SUMMIT_GOALS={ascent:()=>Tx('Reach the summit cross'),kindle:m=>Txn(m.need,'Light {n} beacon','Light {n} beacons'),
+ hunt:m=>Txn(m.need,'Beat the White Alpha {n} time','Beat the White Alpha {n} times'),
+ race:m=>Tx('Explore {need} of {rooms} before the storm',{need:m.need,rooms:m.rooms})};
 MISSIONS.splice(MISSIONS.findIndex(m=>m.id==='exterior'),0,...SUMMIT_MISSIONS);
 /** Curios of the summit (props: js/scene-props-summit.js). The beacon (`beacon`) stands only on The Weather Crosses. */
 /** @type {Curio[]} */
@@ -137,7 +138,7 @@ PLACES.summit={
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  fall:'into the snow',stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
- gate:'the pilgrim way',from:'from the summit',mission:'summit mission',
+ gate:'the pilgrim way',from:'from the summit',
  endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit of Ještěd under the moon, its crags empty of their lord',
  endLine:'The clouds lift from the summit for the first time in thirty winters. The weather crosses stand black against the stars,'
   +' and the ridge is only a ridge again, cold and honest and nobody’s.'};
@@ -163,3 +164,9 @@ Object.assign(NARR,{
  summitBoss:['He was lord of the mountains before there were names for them. He has come west along the ridges.',
   'The weather sits on his shoulders like a cloak. He nods, as if you were late.',
   'He knows every path on the mountain. He has decided which one you will take.']});
+/* Every data table is complete here: put its texts into the player's language (js/i18n.js). New table with texts? Add it. */
+for(const t of [QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS,PROVISIONS])localize(t,'n d barks');
+localize(CLASSES,'name n desc'); localize(ENEMIES,'name gloss n'); localize(BOSS_ACTS,'turn line say dies');
+for(const t of [CURIOS,EXT_CURIOS,MINE_CURIOS,SUMMIT_CURIOS])localize(t,'n d itemLabel bare withItem');
+localize(MISSIONS,'n d foeName foeLine foeShort'); localize(LOCATIONS,'n rumour d found');
+for(const t of [EXT_SIGN_HINTS,EXT_STASH_HINTS,PLACES,NARR,BARKS])localize(t);

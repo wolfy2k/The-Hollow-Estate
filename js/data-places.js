@@ -30,7 +30,7 @@ const PLACES={
   trapHint:'⚠ something glints in the frost…',trap:'A frost-rimed snare snaps shut on {h}. The corridor settles back into silence.',
   hunger:'Hunger. The party eats in silence, listening to the house listen back.',collects:'The estate collects.',
   fall:'to the floorboards',stirs:'The estate stirs…',resume:'The house kept your place, exactly where you left it.',
-  gate:'the estate gate',from:'from the estate',mission:'estate mission',
+  gate:'the estate gate',from:'from the estate',
   endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The Hollow Estate beneath Ještěd, its windows dark at last',
   endLine:'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, Ještěd’s light burns on'
    +' — and for the first time in thirty winters, the estate’s windows answer with honest darkness.'},
@@ -59,7 +59,7 @@ const PLACES={
   hunger:'Hunger. The party eats standing in the wet, counting the drips between bites.',collects:'The mine collects.',
   fall:'into the black water',stirs:'Something knocks in the rock…',
    resume:'The mine kept your lamps burning, exactly where you left them.',
-  gate:'the mine head',from:'from the mine',mission:'mine mission',
+  gate:'the mine head',from:'from the mine',
   endTitle:'THE GREAT WHEEL STANDS STILL',endArt:'loc-mine',endAlt:'The wheel chamber of the drowned mine, its water gone quiet',
   endLine:'The wheel groans, slows, and stops. In the hush the water finds its level, and one by one the lamps in the deep go out'
    +' — not stolen this time, only put down, by men whose shift is over at last.'}

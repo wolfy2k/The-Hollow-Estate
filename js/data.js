@@ -83,3 +83,7 @@ const PROVISIONS={
  flare:{n:'Signal Flare',price:160,max:1,d:'Safe return from a quiet crossroads (Ještěd Road only)',
   p:'M12 3l1.4 3.6L17 8l-3.6 1.4L12 13l-1.4-3.6L7 8l3.6-1.4zM12 13v8M9 21h6'}};
 stableKeys(QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS);
+/** Name of a modifier key ({acc:5,dodge:-4}) as players read it. */
+const statName=k=>({acc:Tx('ACC'),crit:Tx('crit'),dmg:Tx('dmg'),spd:Tx('SPD'),dodge:Tx('dodge'),prot:Tx('PROT'),
+ stressRes:Tx('stress resist'),bleedRes:Tx('bleed resist'),blightRes:Tx('blight resist'),
+ hpPct:Tx('% max HP'),healPct:Tx('% healing')}[k]||k);
