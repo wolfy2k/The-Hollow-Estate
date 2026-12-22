@@ -154,6 +154,18 @@
       heroDetail(G.roster[1].id); if (!/Learns from the veterans/.test($('#modal-root').textContent)) return 'the hero page does not say so';
       heroDetail(G.roster[0].id); return !/Learns from the veterans/.test($('#modal-root').textContent) || 'the best hero is told so too';
     });
+    await step('locations: the Perkmistr and Krakonoš take their own share of the scale, the Steward half; Fit shows the real strength', async () => {
+      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), T = TUNE.locations;
+      for (const [id, key] of [['boss', 'steward'], ['perkmistr', 'perkmistr'], ['krakonos', 'krakonos']]) {
+        const m = MISSIONS.find(x => x.id === id), s = missionScale(m), b = T.bossOwn[id] || { hp: T.bossShare, dmg: T.bossShare };
+        EXP = /** @type {any} */ ({ mode: 'interior', missionId: id, tier: m.tier, locScale: s, party: ids });
+        const f = foeScaleFor(ENEMIES[key]), mate = foeScaleFor(ENEMIES.widow), p = partyFit(m, ids); EXP = null;
+        if (Math.abs(f.hp - (1 + (s.hp - 1) * b.hp)) > 1e-9 || Math.abs(f.dmg - (1 + (s.dmg - 1) * b.dmg)) > 1e-9) return id + ' scale ' + JSON.stringify(f);
+        if (mate.hp !== s.hp) return id + ': an escort lost its full scale';
+        if (Math.abs(p.hp - f.hp) > 1e-9) return id + ': embark says ×' + p.hp + ', the fight has ×' + f.hp;
+      }
+      return true;
+    });
     await step('locations: the embark Fit line follows the party gear, not the best camp', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');
       G.roster.forEach(h => { h.weapon = 0; h.armor = 0; }); const a = partyFit(m, ids);

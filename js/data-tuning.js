@@ -113,6 +113,9 @@ const TUNE={
  // (a location may override share/offset in LOCATIONS). bossShare = how much of the scale a boss takes (his HP/damage are authored);
  // tierLoot = extra room loot per mission tier above 1 (a long mission pays more per room than a short one)
  locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
+  // bosses met by a strong party take their own shares of the scale (bossShares): hp, dmg, and fit = the share the Fit word reckons
+  // with, fitted to `npm run sim -- fights` (a word means the same HP lost as in a normal fight). Others: bossShare for all three
+  bossOwn:{perkmistr:{hp:1.25,dmg:2.5,fit:.9},krakonos:{hp:1.4,dmg:2.75,fit:.9}},
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark (fitAgainst): danger = foe HP x foe damage multiplier (x setPieceWeight for a boss or captors room), and
   // ratio = danger^exp / (base + perGear x average gear ((weapon + armour) / 2) + perLevel x (average shown level - 1)).
