@@ -189,7 +189,8 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    **Výsledek 2026-12-22** (124 kampaní po 80 týdnech; 80 s botem jako hráč, 24 se slabším botem, 20 s vyhýbavým), medián týdne hráč / slabší: Steward 19 / 25, Perkmistr 33–35 / 51,
    Krakonoš 44 / 69, první Level 6 32 / 43, výbava 7 44 / 65, vesnice hotová 42 / 56, smrti do Krakonoše 2–4 / 6. Žádný zásek, příjem a útrata se do Krakonoše rovnají.
    Slabá místa: (a) bossové nebyli vrchol (vyřešeno výš); (b) `long` (hotovo: 12 místností, úkol 10; pokusy úspěšné 64 → 77 %, 5 bojů místo 6; druhý odpočinek ani o camp nižší síla nepomohly) byl nejtěžší quest: 38 % pokusů končí ústupem;
-   (c) přes polovinu výprav po týdnu 10 končí světlicí (160 g), návrat z campu je vzácný; (d) zlato po Krakonošovi (4d); (e) smrti spíš pod cílem 4–8.
+   (c) světlice (prověřeno, beze změny): přes polovinu výprav jimi končí jen kvůli zvyku bota (jde dál, dokud má každý 50 % HP, a střílí, když jeden klesne pod 30 %;
+   všech 563 světlic, parta měla v průměru 61 % HP). Kdo se vrací při 65 / 80 %, končí v campu v 30–65 / 62–97 % výprav. Světlice je pojistka: bez ní 4× víc mrtvých; (d) zlato po Krakonošovi (4d); (e) smrti spíš pod cílem 4–8.
 
 **Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle
 povahy třídy; kuriozity jako pravidla pověstí; reakce na ohlášené úmysly nepřátel (krýt, uhnout, přerušit).
