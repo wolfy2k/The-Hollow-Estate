@@ -41,9 +41,9 @@ function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id),up
  const fg=id==='smith'?'<i class="vforge"></i>':'';
  return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}${vc}" data-act="villageHouse" data-a1="${id}"
   data-house="${id}"
-  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;z-index:${10+pos[1]};--vce:${villageConstructMs(id)}ms"
+  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${villageConstructMs(id)}ms"
   aria-label="${b.n}${sub.t?', '+sub.t:''}${up?', '+Tx('upgrade ready'):''}">
-  ${villageHouseArtHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}
+  <span class="vha">${villageHouseArtHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}</span>
   <span class="vl">${villageLabelHTML(up+b.n,sub)}</span></button>`; }
 /** A map label: the name, then its subtitle (red when urgent). */
 function villageLabelHTML(name,sub){ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:''); }
