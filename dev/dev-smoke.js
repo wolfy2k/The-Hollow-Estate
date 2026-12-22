@@ -696,7 +696,12 @@
         const err = checkBoxes(String(tag));
         if (err) { UI.vBox = null; UI.vBuild = false; return err; }
       }
-      UI.vBox = null; UI.vBuild = false; render();
+      // the plan tray on a short screen scrolls inside the map instead of running off its top
+      UI.vBuild = true; UI.vTray = true; UI.vBox = [800, 345]; renderVillage();
+      const st = $('#vstage').getBoundingClientRect(), tray = $('.vtray'), tr = tray.getBoundingClientRect();
+      const cut = tr.top < st.top || tr.height < 80, stuck = tray.scrollHeight > tray.clientHeight + 2 && getComputedStyle(tray).overflowY !== 'auto';
+      UI.vBox = null; UI.vBuild = false; UI.vTray = false; render();
+      if (cut || stuck) return `short-wide: plan tray ${cut ? 'cut off' : 'does not scroll'} (${Math.round(tr.top - st.top)}, ${Math.round(tr.height)})`;
       return true;
     });
   }

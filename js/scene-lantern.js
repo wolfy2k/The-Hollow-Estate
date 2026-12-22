@@ -58,7 +58,7 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
   <p class="small lt-oil">${esc(fire)}</p>
   <div class="row lt-foot"><button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
    <i class="lt-knob"></i><span>Light alerts</span></button>
-   <button class="ghost" data-act="toggleLight">Close (L)</button></div>`; }
+   <button class="ghost" data-act="toggleLight">Close${kbd('(L)',' ')}</button></div>`; }
 /** Notifications (the banner) when the lantern drops a level; on unless the player switched them off. */
 function lightAlertsOn(){ return settings().lightAlerts!==false; }
 function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();

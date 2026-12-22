@@ -62,8 +62,8 @@
   their door (owner rule 2026-12, `js/expedition-gate.js`): it lists the place's posted quests; going in banks the road run like Ride Home
   (its summary, a week passes; an idle trip skips both), then the same party goes in with the pack it carries. The village Road Gate stays a way in too.
   Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
-  and 3 estate missions are done. The second location is the **Drowned Mine** (`mineCamp` 10, owner's go-ahead 2026-12; see
-  `docs/DESIGN-LOCATIONS.md`); the third, out of doors, is the **Ještěd Summit** (`summitCamp` 15, with new quest kinds:
+  and 3 estate missions are done. The second location is the **Drowned Mine** (`mineCamp` 14, owner's go-ahead 2026-12; see
+  `docs/DESIGN-LOCATIONS.md`); the third, out of doors, is the **Ještěd Summit** (`summitCamp` 22, with new quest kinds:
   ascent, kindle, hunt, race). Further locations: no new content without the owner.
   The framework (difficulty fixed by the location's own camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission is as hard as the road at its *effective camp* = `unlock camp + offset` (`TUNE.locations.share` 0: it never follows the best camp)

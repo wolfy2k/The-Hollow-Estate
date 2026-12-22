@@ -23,6 +23,8 @@ const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
  ?clamp(parseFloat(DEV_PARAMS.get('speed'))||2,.25,4):1;
 /** Keyboard-only hint text: empty on touch-first devices (no physical keys to press). */
 const kbd=(t,sep=' · ')=>window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'':sep+t;
+/** The verb for pressing something: Tap on touch-first devices, Click with a mouse. */
+const tapVerb=()=>kbd('x')?'Click':'Tap';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ============================== INPUT ==============================
    Every control carries data-act (+ data-a1/data-a2 arguments) and one

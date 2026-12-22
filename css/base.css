@@ -330,11 +330,15 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  .title-quote{margin:6px auto 10px;font-size:calc(15.5px*var(--ts,1))}
  .title-btns button{font-size:calc(14px*var(--ts,1));padding:10px 22px}
  .title-screen .small{margin-top:8px!important}
- .topbar{padding:5px 12px;gap:8px}
+ .topbar{padding:5px 12px;gap:8px;flex-wrap:nowrap}.topbar .brand,.tb-info .small{white-space:nowrap}
+ .topbar .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}.topbar .btn{flex:none}
+ .tb-info .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .topbar .res{flex-wrap:nowrap;margin-left:auto}
  .content{--cpad:14px;padding:10px var(--cpad) 26px}
  .panel{padding:12px}
  .modal{max-height:96dvh}
 }
+@media (max-height:540px) and (max-width:760px) and (orientation:landscape){.topbar .btn-lbl{display:none}} /* icons only: the name keeps its room */
 @media (orientation:portrait){
  .title-quote{font-size:calc(17px*var(--ts,1))}
 }

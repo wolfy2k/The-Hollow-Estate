@@ -222,7 +222,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
   return `<button class="room-btn ${cls}"
    style="left:${x/W*100}%;top:${y/H*100}%"
    aria-label="${here?'Current room':reach?'Walk to':'Room'}: ${mark?mark[1]:known?typeName[r.type]||'Room':'unexplored'}, ${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">YOU ARE HERE</span>`:''}</button>`;}).join('');
- mm.innerHTML=`<h3>${place().map}</h3><p class="small map-intro">Tap a dashed gold ring to walk there. Doors work too (←/→).</p>
+ mm.innerHTML=`<h3>${place().map}</h3><p class="small map-intro">Tap a dashed gold ring to walk there. Doors work too${kbd('(←/→)',' ')}.</p>
   <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>
   <div class="map-legend">
    <span class="lg"><span class="sw here">⌖</span>You are here</span>

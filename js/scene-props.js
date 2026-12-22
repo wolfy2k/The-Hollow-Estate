@@ -289,7 +289,7 @@ function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
   let label=room.type==='curio'?room.curio:place().rooms[room.type];
   if(s.curioChoice&&hover){
    const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
-   label=hasItem?`Click · Use ${PROVISIONS[curio.item].n}`:'Click · Search Bare-handed';
+   label=hasItem?`${tapVerb()} · Use ${PROVISIONS[curio.item].n}`:tapVerb()+' · Search Bare-handed';
   }
   // measured to fit the screen, and kept clear of the door plaques above
   let fs=14.5; ctx.font=`700 ${fs}px Cinzel,serif`;

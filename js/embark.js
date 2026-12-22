@@ -80,8 +80,8 @@ function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.m
 function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFit(mm,ids):null,fi=f?FIT_LABELS.indexOf(f.label):-1;
  return `<div class="panel mission-card ${picked?'picked':''}" tabindex="0" role="button"
    aria-pressed="${picked}" data-act="${act}" data-a1="${mm.id}">${picked?'<span class="sel-mark">✓ Selected</span>':''}<h3>${mm.n}</h3><p class="small mc-desc">${mm.d}</p>
-  <p class="mc-pay"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'}</span>${f?`<span class="mc-fit fit-${fi}" title="How the foes match this party">${f.label}</span>`:''}</p>
-  <p class="small mc-meta"><span class="mc-danger t${mm.tier}">${levelPips(mm.tier,3,'Danger')} ${['gentle','serious','severe'][mm.tier-1]}</span>`
+  <p class="mc-pay"><span class="gold">Reward ${missionReward(mm)} gold</span> · <span class="small">${mm.rooms} rooms · ${mm.rooms<=8?'short':mm.rooms<=10?'medium':'long'}</span>${f?`<span class="mc-fit fit-${fi}" title="How the foes match this party">${f.label} for this party</span>`:''}</p>
+  <p class="small mc-meta"><span class="mc-danger t${mm.tier}">${levelPips(mm.tier,3,'Danger')} ${['gentle','serious','severe'][mm.tier-1]} for this place</span>`
   +`<span class="mc-foes">${missionFoeText(mm)}</span></p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */

@@ -48,6 +48,8 @@ button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:i
 .vws.sel img{filter:drop-shadow(0 0 calc(var(--cs)*.16) rgba(255,215,106,.95)) brightness(1.1)}
 .vws:focus-visible,.vplot:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
 .vws .vl{bottom:calc(var(--cs)*.1)}
+/* portrait: room for bigger plates; a worksite by the screen edge breaks its name in two lines instead of running off */
+.vport{--vl-min:9.5px;--vl-sub:9px}.vport .vws .vl{white-space:normal;width:min-content;text-align:center}
 .vws:hover .vl,.vws:focus-visible .vl,.vws.sel .vl{background:linear-gradient(180deg,rgba(36,26,14,.95),rgba(14,11,8,.96));border-color:var(--gold2);color:#fff;
  box-shadow:0 4px 14px rgba(0,0,0,.8),0 0 12px rgba(232,180,90,.28)}
 .vbuild .vws{pointer-events:auto;opacity:1}
@@ -61,11 +63,11 @@ body.reduce-motion .vplot{animation:none}
 .vcamp.dim .vcamp-art{filter:saturate(.22) brightness(.68) hue-rotate(14deg) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vcamp.dim .vcamp-glow,.vcamp.dim .vcs{display:none}
 .vl{position:absolute;left:50%;bottom:calc(var(--cs)*-.02);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;
- white-space:nowrap;pointer-events:none;font-family:Cinzel,serif;font-weight:700;font-size:calc(clamp(8px,var(--cs)*.17,13px)*var(--ts,1));letter-spacing:.05em;line-height:1.15;
+ white-space:nowrap;pointer-events:none;font-family:Cinzel,serif;font-weight:700;font-size:max(var(--vl-min,8.6px),calc(clamp(8px,var(--cs)*.17,13px)*var(--ts,1)));letter-spacing:.05em;line-height:1.15;
  color:#f4e6c8;background:linear-gradient(180deg,rgba(20,17,13,.9),rgba(7,10,15,.94));border:1px solid rgba(201,164,92,.5);border-radius:10px;
  padding:2px clamp(4px,calc(var(--cs)*.16),10px);text-shadow:0 1px 3px #000;box-shadow:0 3px 10px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,232,184,.12);
  transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
-.vl small{font-family:'Crimson Pro',Georgia,serif;font-size:calc(clamp(7.5px,var(--cs)*.14,11px)*var(--ts,1));letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
+.vl small{font-family:'Crimson Pro',Georgia,serif;font-size:max(var(--vl-sub,8px),calc(clamp(7.5px,var(--cs)*.14,11px)*var(--ts,1)));letter-spacing:.09em;text-transform:uppercase;color:var(--amber)}
 .vl small.warn{color:#ff9f8c}
 .vup{font-style:normal;color:#7fd4c9;margin-right:.3em;font-size:.8em;text-shadow:0 0 6px rgba(127,212,201,.6)}
 .vh:hover .vl,.vh:focus-visible .vl,.vgate:hover .vl,.vcamp:not(.dim):hover .vl,.vloc:hover .vl
@@ -114,14 +116,16 @@ body.reduce-motion .vplot{animation:none}
 .vtr{right:max(10px,env(safe-area-inset-right));top:10px}
 .vbl{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
 .vbr{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
-.vdock{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 20px)}
+.vdock{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
+.vdock .vrow,.vstatus{flex:none}
 .vrow,.vtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.vpop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%}
+.vpop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;min-height:0}
 .vstatus{padding:5px 12px;border-radius:14px;font-size:calc(14px*var(--ts,1));color:var(--parch);line-height:1.15;
  background:linear-gradient(180deg,rgba(20,17,13,.92),rgba(7,10,15,.95));border:1px solid var(--line-strong);box-shadow:0 5px 18px rgba(0,0,0,.7)}
 .vtray{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;padding:8px;border-radius:14px;
  width:min(780px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(180deg,#14110d,#07090d);
- border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8)}
+ border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8);
+ grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
 .village.vport.vbuild .vbr{display:none}
 /* ===== Pages in modals ===== */
 .vboard-panel{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));z-index:101;width:min(430px,92vw);max-height:calc(100% - 20px);
@@ -264,7 +268,7 @@ body.reduce-motion .vplot{animation:none}
 .pack-ctl{align-items:center}
 .pack-ctl .cnt{min-width:22px;text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
 @media (max-width:620px){
- .store-row.pack-row{grid-template-columns:26px minmax(0,1fr);grid-template-areas:"ic nm" "st bt"}
+ .store-row.pack-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"ic nm nm" "ic st bt"}
  .store-row.pack-row .pack-ctl{justify-self:end}
 }
 /* ===== Supplies page: storehouse list, curios beside the heirloom broker ===== */
@@ -295,6 +299,7 @@ body.reduce-motion .vplot{animation:none}
 .shop-item>div{display:flex;flex-direction:column;flex:1;min-width:0}
 @media (max-width:620px){
  .store-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"ic nm pr" "ic st bt"}
+ .sr-name .small{white-space:normal}
  .store-row svg{grid-area:ic}.sr-name{grid-area:nm}.sr-price{grid-area:pr}.sr-stock{grid-area:st}.sr-btns{grid-area:bt}
  .shop-split{grid-template-columns:1fr}
 }
