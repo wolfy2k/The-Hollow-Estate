@@ -28,7 +28,9 @@
   (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the estate, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
-- Oil, food and Rest by the Fire work only at camps on the road. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
+- Food and Rest by the Fire work only at camps on the road; oil can be poured anywhere (`TUNE.torch.oilOnRoad`, 2026-12-22). Each road step costs
+  stress by light (`roadWalkStress` [6,3,1,0,0]: Pitch Black, Flickering, Dim), so the lantern is managed the whole way; random stress was cut to match
+  (crit +6/+1, `stress.enemyMult` 1.15). Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (20%; with `fightSecondChance` .3 and `fightLongChance` .2 about 1.8 fights per camp, owner 2026-12-21) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's
   curio roll; plain foes, no bonus gold) so a stretch cannot always be walked without fighting; Foes boards show level (Weak/Foes/Hard) and bonus gold. Fleeing on the road falls back to the previous signpost (the foes keep their crossroads, wounds and all; never a skip past them); fleeing a roadside AMBUSH is different: it was a random event, so the stretch's ambush is re-rolled from that leg on (`rerollAmbush`) and costs

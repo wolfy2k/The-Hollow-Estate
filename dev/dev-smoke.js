@@ -449,10 +449,12 @@
       const walked = extStepsWalked(); EXP.startCamp = 0;
       return (bonus === campDepthOf(1) && walked === 0) || `steps walked ${bonus}/${walked}`;
     });
-    await step('camps: oil/food/rest only at camps; new best gives a crest', async () => {
+    await step('camps: oil on the road (oilOnRoad), food/rest only at camps; new best gives a crest', async () => {
       await toExterior({ depth: '2' });
       EXP.torch = 40; const oil0 = EXP.prov.oil; EXP.prov.oil = Math.max(1, oil0); const o1 = EXP.prov.oil; useOil();
-      if (EXP.prov.oil !== o1 || EXP.torch !== 40) return 'oil usable on the road';
+      const poured = EXP.prov.oil === o1 - 1 && EXP.torch === 40 + TUNE.torch.oilGain, kept = EXP.prov.oil === o1 && EXP.torch === 40;
+      if (TUNE.torch.oilOnRoad ? !poured : !kept) return 'oil on the road: ' + EXP.prov.oil + '/' + o1 + ', light ' + EXP.torch;
+      const f1 = EXP.prov.food = Math.max(1, EXP.prov.food); eatFood(); if (EXP.prov.food !== f1) return 'food eaten on the road';
       await toExterior({ camp: '1' });
       if (EXP.crests < TUNE.exterior.newBestCrests) return 'no new-best crest: ' + EXP.crests;
       EXP.torch = 40; EXP.prov.oil = Math.max(1, EXP.prov.oil); const o2 = EXP.prov.oil; useOil();

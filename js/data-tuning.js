@@ -11,8 +11,8 @@ const TUNE={
   roundStressDark:4, roundStressDim:2, // per fight round: Pitch Black / Flickering (below dim)
   roundStressLow:1,                     // per fight round in Dim light (dim..bright): the light costs nerve before it is critical
   walkStep:[6,9], walkDarkStress:4, oilGain:25,
-  roadWalkStress:[4,0,0,0,0], // stress per road leg by light band (Pitch Black .. Radiant); indoors walkDarkStress in the dark
-  oilOnRoad:false             // oil can be poured anywhere on the road (else only at a camp)
+  roadWalkStress:[6,3,1,0,0], // stress per road leg by light band (Pitch Black .. Radiant); indoors walkDarkStress in the dark
+  oilOnRoad:true              // oil can be poured anywhere on the road (else only at a camp)
  },
  combat:{
   skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level
@@ -21,7 +21,7 @@ const TUNE={
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.4, // share of foe attacks aimed at the most hurt or marked hero (else random)
   fleeChance:.65, fleeStressOk:10, fleeStressFail:5, passStressHeal:3,
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
-  critHeroStress:10, critPartyStress:2, critKillStressHeal:2,
+  critHeroStress:6, critPartyStress:1, critKillStressHeal:2,
   dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
   kitSize:4                // skills a hero takes into combat, chosen from the class's five in the roster
  },
@@ -29,7 +29,7 @@ const TUNE={
   max:200, resolve:100, heartDrop:170,
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
-  enemyMult:1.3,           // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
+  enemyMult:1.15,          // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
   levelRes:5,              // % less stress taken per hero level above the first (a Level 4 veteran: −15%)
   maxRes:75                // stress taken is never cut by more than this, however many quirks, virtues and trinkets stack
  },
