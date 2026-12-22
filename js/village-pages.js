@@ -222,7 +222,8 @@ function heroLevelHTML(h){ const p=xpProgress(h);
  const btn=ready?uiBtn({label:`Level up`,act:'levelUpHero',a1:h.id,tone:'primary',disabled:!!why,
   aria:`Raise ${esc(h.name)} to Level ${next}`}):'';
  const title=ready?`Ready for Level ${next}`:`Level ${shownLevel(h)}`;
- const note=`${ready?'':`At Level ${next}: `}${levelUpPreview(h).join(' · ')}`;
+ const note=`${ready?'':`At Level ${next}: `}${levelUpPreview(h).join(' · ')}`
+  +`${learnsFromVets(h.level)?` · Learns from the veterans: +${TUNE.quests.catchUpXp} XP a trip`:''}`;
  return `<div class="hp-lvl${ready?' ready':''}"><div class="hp-lvl-top"><b>★ ${title}</b>
   <span class="pg-bar xp" role="img" aria-label="${p.have} of ${p.need} XP"><i style="width:${Math.round(p.have/p.need*100)}%"></i></span>
   <span class="small">${p.have}/${p.need} XP</span>${btn}</div>

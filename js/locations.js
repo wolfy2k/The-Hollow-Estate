@@ -228,8 +228,12 @@ function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
  const warn=f.label==='Hard'||f.label==='Brutal';
  return `<div class="${warn?'eb-warn':'small'} eb-fit"><p>${warn?'⚠ ':''}Foes ×${f.hp.toFixed(1)} against this party: <b>${f.label}</b>`
   +`${warn?' — better gear and levels, or a smaller step, first':''}.</p></div>`; }
-/** XP a hero (who started at `level0`, 0-based) gains on completing a location mission below its advised level. */
-function catchUpXp(m,level0){ const r=missionRec(m); return r&&level0+1<r[0]?TUNE.quests.catchUpXp:0; }
+/** Is a hero of `level0` (0-based) so far below the roster's best that they learn from the veterans (road and locations alike)? */
+function learnsFromVets(level0){ return G.roster.reduce((a,h)=>Math.max(a,h.level),0)-level0>=TUNE.quests.catchUpGap; }
+/** Extra XP of a hero who set out at `level0`: a laggard on a trip that taught something (`xp`), or below a completed (`won`)
+ *  location mission's advised level. Paid once, even when both apply. */
+function catchUpXp(m,level0,won,xp){ const r=missionRec(m);
+ return (won&&r&&level0+1<r[0])||(xp>0&&learnsFromVets(level0))?TUNE.quests.catchUpXp:0; }
 /** The card line about the first clear: what it pays, or that it is done (repeats pay gold only). */
 function questClearHTML(m){ const f=firstClearOf(m),l=missionLocation(m);
  return f?`<p class="small gold">First clear: ${firstClearText(f)}</p>`

@@ -144,7 +144,7 @@ function finishHeroRows(survivors,success){
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
   const wasMax=h.level>=TUNE.expedition.xpLevels.length-1;
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row
-  const cu=success?catchUpXp(mission(),st0.level):0; h.xp+=xpGain+cu;
+  const cu=catchUpXp(mission(),st0.level,success,xpGain); h.xp+=xpGain+cu;
   const up=levelReady(h)&&!(levelForXp(st0.xp)>h.level); // newly ready: the player raises the level in the Roster
   if(up)notes.push(`${esc(h.name)} is ready for Level ${h.level+2}: raise it on their page in the Roster.`);
   h.hp=maxHp(h);
@@ -154,7 +154,7 @@ function finishHeroRows(survivors,success){
   h.virtue=null;
   // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
-  const xpLine=wasMax?'':xpGain?` · +${xpGain+cu} XP${cu?' (catch-up)':''}`:' · No XP: no battle won';
+  const xpLine=wasMax?'':xpGain?` · +${xpGain+cu} XP${cu?` (${cu} learned from others)`:''}`:' · No XP: no battle won';
   heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
    <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}${up?` · <b class="gold">Level ${h.level+2} ready!</b>`:''}</span></div>
     <div class="sh-stress"><span class="sh-lbl">↯ Stress</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="Stress ${s1} of 200"><i style="width:${clamp(s1/2,0,100)}%"></i></div>

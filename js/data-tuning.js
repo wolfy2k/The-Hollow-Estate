@@ -99,7 +99,9 @@ const TUNE={
   // heirlooms for the FIRST clear of each location mission (repeats pay gold only); a location may override with `firstClear`
   // a REPEAT of the bigger missions pays one heirloom again (a location may override with `repeatClear`)
   repeatClear:{medium:{crests:1},long:{busts:1}},
-  catchUpXp:1,             // XP a hero BELOW a mission's recommended level gains on a completed location mission (first clear or repeat)
+  // extra XP (once a trip) for a hero who lags: catchUpGap or more levels below the roster's best on any trip that taught something,
+  // or below a location mission's recommended level when it is completed (catchUpXp, locations.js)
+  catchUpXp:1, catchUpGap:2,
   firstClear:{short:{crests:2},gather:{busts:2},medium:{crests:2},long:{busts:2},captive:{crests:1,busts:1},boss:{crests:3,busts:3}}
  },
  // location missions are HARDER than the road and pay MORE: they scale like the road at an EFFECTIVE CAMP =

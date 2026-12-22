@@ -138,7 +138,16 @@
       if (!/below the advised Level 3/.test(levelWarnText(mission(), UI.party.filter(Boolean)) || '')) return 'no embark level warning';
       EXP.winXp = 2.4; const id = EXP.party[0], x0 = heroById(id).xp; finishExpedition(true); await sleep(150);
       const gain = heroById(id).xp - x0;
-      return gain === expeditionXp(true) + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0);
+      return gain === expeditionXp(true) + TUNE.quests.catchUpXp || 'xp gain ' + gain + ', catchUp ' + catchUpXp(MISSIONS.find(m => m.id === 'long'), 0, true, gain);
+    });
+    await step('road: a hero 2+ levels below the best learns from the veterans (+1 XP once), nobody else does', async () => {
+      await toHub({}); const road = MISSIONS.find(m => m.mode === 'exterior'), long = MISSIONS.find(m => m.id === 'long');
+      G.roster.forEach((h, i) => { h.level = i ? 1 : 3; }); const pay = (m, l, won, xp) => catchUpXp(m, l, won, xp);
+      if (pay(road, 1, true, 2) !== 1 || pay(road, 1, false, 2) !== 1) return 'a laggard learned nothing on the road';
+      if (pay(road, 2, true, 2) || pay(road, 3, true, 2) || pay(road, 1, false, 0)) return 'paid to a hero one level down, to the best, or for an empty trip';
+      if (pay(long, 1, true, 2) !== 1) return 'paid twice, or not at all, in a location';
+      heroDetail(G.roster[1].id); if (!/Learns from the veterans/.test($('#modal-root').textContent)) return 'the hero page does not say so';
+      heroDetail(G.roster[0].id); return !/Learns from the veterans/.test($('#modal-root').textContent) || 'the best hero is told so too';
     });
     await step('locations: the embark Fit line follows the party gear, not the best camp', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');

@@ -72,7 +72,8 @@
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-21; was 3 per trip): XP comes mostly from fights, paid on return. Each battle won adds
   `xpPerWin` (0.4) x that fight's pay (`fightPay`: an easy fight for the party teaches little), summed in `EXP.winXp` and
-  rounded; a camp, objective or boss adds `xpWin` (1) on top; a flare or a retreat pays the battles only.
+  rounded; a camp, objective or boss adds `xpWin` (1) on top; a flare or a retreat pays the battles only. A hero 2+ levels below the best
+  learns from the veterans: +1 (`catchUpXp`).
 - Road gold: `gainLoot(kind,x,pay,src)` uses `findGoldMult` for stashes and curios and `fightGoldMult` for a won fight
   (the board's gold range too).
   Levels follow `TUNE.expedition.xpLevels` [0,6,16,30,48,70] (owner, 2026-12-21: the cap is Level 6 = the array's length, `maxHeroLevel`; Level 4 after ~10 wins, 5 after ~16, 6 after ~24; first guesses). Each level above the first: +4 HP, +1/+2 damage,

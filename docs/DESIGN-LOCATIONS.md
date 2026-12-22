@@ -21,7 +21,7 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
 - A prisoner (captive) mission pays its first clear every time: each freed hero is a new first clear (`claimFirstClear` never records it as cleared), so over the six prisoners it pays 6 ◆ + 6 ♟ in total.
 - `LOCATIONS[].bossTrinket` (a trinket id marked `unique:true` in `TRINKETS`: never a random drop or shop item) is granted with the boss's first clear.
 - `LOCATIONS[].rec[missionId] = [lo,hi]` advised hero level as shown to the player. The embark screen warns when the party's average is below `lo`;
-  heroes below `lo` get `TUNE.quests.catchUpXp` extra XP on a completed mission. Advice only, never a lock.
+  heroes below `lo` (and any hero 2+ levels below the roster's best, on every trip) get `TUNE.quests.catchUpXp` extra XP on a completed mission. Advice only, never a lock.
 - `rec` is a level only, so the embark bar also shows a **Fit** line (`partyFit` → `fitAgainst`, `TUNE.locations.fit`): the mission's danger (foe HP x foe damage multiplier; a boss or captors room also x `setPieceWeight`, from its own foes' HP and damage) against what the chosen party's gear and levels can take, as Comfortable / Fair / Hard / Brutal (Hard and Brutal warn). The coefficients were fitted on 2026-12-21 to `npm run sim -- fights` (12 parties x all 18 missions): Comfortable ~<40% of party HP lost per fight, Fair ~25-60%, Hard ~55-85%, Brutal more. Refit them the same way after a big change to foes or heroes.
 
 ## The prisoner quest (one per location)

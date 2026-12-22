@@ -169,9 +169,9 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    Příprava finální výpravy jako velká útrata zlata: řešit s finální lokací.
    - [ ] **Animace týdne doma** (owner 2026-12-22): když parta zůstane týden doma (`stayHome`, `js/village-works.js`), přehrát ve vesnici pěknou
      animaci; dnes jen potvrzení, zvuk a toast. Podoba zatím neurčená. Musí jít přeskočit a respektovat `reduce-motion`.
-3. **Tempo úrovní** (změřeno 2026-12-22, 48 kampaní; čeká na ownera): první hrdina má Level 5 v týdnu 26–28, Level 6 v 41–43, celá čtveřice Level 5 v 47–54
-   a Level 6 až ~75 (dřívější „Level 6 v 72–76“ byla celá čtveřice). Křivka sedí; brzdí smrti (~8 za hru) a střídání. Hrdina bere ~2 XP týdně.
-   Návrh: křivku nechat, +1 XP za výpravu hrdinovi, který je 2+ úrovně pod nejlepším (čtveřice Level 5 o ~8 týdnů dřív, první Level 6 stejně).
+3. [x] **Tempo úrovní** (hotovo 2026-12-22): křivka zůstává (první Level 5 v týdnu 27–28, Level 6 ~41); hrdina 2+ úrovně pod nejlepším se učí od veteránů
+   (+1 XP za výpravu, Cesta i lokace) → celá čtveřice Level 5 v týdnu 40–50, Level 6 v 61–74 (bylo 47–54 a ~75).
+   Změřeno XP za výpravu: Cesta 2,1, lokace 1,9 v průměru; návrat z campu 3,0–3,3, vyhraná lokace ~2,1, boss jen 2,1–2,4. Otevřené: víc XP za bosse.
 4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
    Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
