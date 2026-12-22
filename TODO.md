@@ -188,7 +188,7 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    Zesílit i Stewarda (.75 / .75) se neosvědčilo: 9 vyhlazení na 57 pokusů (dnes 3 na 47). `long` o camp níž (offset 5 → 4) nepomohlo.
    **Výsledek 2026-12-22** (124 kampaní po 80 týdnech; 80 s botem jako hráč, 24 se slabším botem, 20 s vyhýbavým), medián týdne hráč / slabší: Steward 19 / 25, Perkmistr 33–35 / 51,
    Krakonoš 44 / 69, první Level 6 32 / 43, výbava 7 44 / 65, vesnice hotová 42 / 56, smrti do Krakonoše 2–4 / 6. Žádný zásek, příjem a útrata se do Krakonoše rovnají.
-   Slabá místa: (a) bossové nebyli vrchol (vyřešeno výš); (b) **`long` (Zámek) je naopak nejtěžší quest:** 38 % pokusů končí ústupem;
+   Slabá místa: (a) bossové nebyli vrchol (vyřešeno výš); (b) `long` (hotovo: 12 místností, úkol 10; pokusy úspěšné 64 → 77 %, 5 bojů místo 6; druhý odpočinek ani o camp nižší síla nepomohly) byl nejtěžší quest: 38 % pokusů končí ústupem;
    (c) přes polovinu výprav po týdnu 10 končí světlicí (160 g), návrat z campu je vzácný; (d) zlato po Krakonošovi (4d); (e) smrti spíš pod cílem 4–8.
 
 **Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle
