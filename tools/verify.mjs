@@ -5,7 +5,7 @@
      - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs / art / audio.
      - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) when a file it loads changes (SIM_RE below)
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
-     --full      every smoke suite (split into parallel browsers) instead of the changed-file map
+     --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
      --dry       print the plan, run nothing
      suite ...   force these suites on top (campaign road village location control errand mine save economy)
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
@@ -20,6 +20,8 @@ const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mi
 const FILTER = { campaign: 'combat' };
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
 const RULES = [
+  /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
+  [/^js\/data-tuning\.js$/, ['campaign', 'location', 'economy']],
   [/^js\/(core|i18n|state|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
   [/^dev\/dev-errand\.js$/, ['errand']],
