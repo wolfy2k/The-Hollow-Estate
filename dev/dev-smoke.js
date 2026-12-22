@@ -569,6 +569,11 @@
       if (villageDecor(h, false, 6, 'k').items.some(d => P.occ.has(cell(d)) || P.cells.has(cell(d)))) return 'decor on a house or path';
       if (!villageDemolish('smith') || villagePlans().length !== VBUILD.length - Object.keys(villageHouses()).length) return 'demolish/plan';
       if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
+      const up0 = G.upgrades.smith, g0 = G.gold; G.upgrades.smith = 3; UI.vSel = 'smith'; villageDemolishAsk(); // upgrades survive demolishing
+      if (!/returns at level 3/.test($('#modal-root').textContent)) return 'demolish text does not name the kept level';
+      $('[data-act="confirmYes"]').click(); if (villageHouses().smith) return 'smith not demolished';
+      if (!villageRaise('smith', sm0[0], sm0[1]) || G.upgrades.smith !== 3 || G.gold !== g0) return 'rebuilt smith lost its level or cost gold';
+      G.upgrades.smith = up0; renderVillage();
       villageBuild(); $('.vcamp[data-a1="2"]').click();
       if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
       closeModal(); return !!$('#vworld') || 'village not restored';

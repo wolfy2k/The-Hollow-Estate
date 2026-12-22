@@ -28,7 +28,7 @@ function villageTrayHTML(){ const h=villageHouses();
  return worksTrayHTML(VBUILD.map(p=>{ const c=villageCost(p.id),poor=!h[p.id]&&G.gold<c;
   const tag=h[p.id]?Tx('Built'):poor?Tx('Need {x}g more',{x:c-G.gold}):c?`${c}g`:Tx('Free');
   return `<button class="vplan" ${h[p.id]||poor?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
-   +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="small">${tag}</span>`
+   +`<img src="assets/${vHouseImg(p.id)}.webp" alt=""><b>${p.n}</b><span class="small">${tag}</span>`
    +`<span class="small vplan-d">${p.d}</span></button>`; }).join('')); }
 function villageBarRefresh(){ const b=$('#vbar'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
  $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
@@ -43,14 +43,17 @@ function villagePick(id){ if(worksIsSite(id))return worksPick(id);
  const s=vFirstSpot(id);
  if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
  return; }
- UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; renderVillage(); vGhost(s[0],s[1],true,vBuildOf(id).img); }
+ UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; renderVillage(); vGhost(s[0],s[1],true,vHouseImg(id)); }
 function villageCancelPlace(){ SFX.click(); UI.vPlace=null; _vArm=''; renderVillage(); }
-function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id);
+/** A demolished house keeps its charter and its upgrade level (`G.upgrades` is not touched); both messages say so. */
+function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.upgrades[b.up]||0:0;
  if(worksIsSite(id))return worksDemolishAsk(id);
  if(!b)return; SFX.click();
- confirmModal(Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
+ confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at level {x}.',
+  {house:b.n,x}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
   if(villageDemolish(id)){ UI.vSel=null; SFX.bell(); renderVillage(); toast(
-    Tx('The {house} is pulled down. Its charter is kept.',{house:b.n})); } }); }
+    x?Tx('The {house} is pulled down. Its charter and level {x} are kept.',{house:b.n,x})
+     :Tx('The {house} is pulled down. Its charter is kept.',{house:b.n})); } }); }
 function villageGateLock(){ toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
@@ -63,7 +66,7 @@ function vHideGhost(){ const g=$('#vghost'); if(g)g.hidden=true; $('.village')?.
 /** Top-left cell of a house centred under the pointer. */
 const vCentred=(c,sz=[2,2])=>[clamp(Math.round(c[0]-sz[0]/2),0,VGRID-sz[0]),clamp(Math.round(c[1]-sz[1]/2),0,VGRID-sz[1])];
 function vPlaceGhost(c,skip){ const id=skip||UI.vPlace,sz=vSize(id),[gx,gy]=vCentred(c,sz);
- vGhost(gx,gy,vFits(villageHouses(),gx,gy,id),vBuildOf(id).img,sz); return [gx,gy]; }
+ vGhost(gx,gy,vFits(villageHouses(),gx,gy,id),vHouseImg(id),sz); return [gx,gy]; }
 const inWorld=e=>!!(UI.vBuild&&UI.screen==='hub'&&e.target.closest&&e.target.closest('#vworld'));
 /** The element under the pointer's position. On touch e.target stays the element the finger went down on (implicit capture). */
 const vUnder=e=>document.elementFromPoint(e.clientX,e.clientY)||e.target;
@@ -78,7 +81,7 @@ document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')re
  if(el)el.classList.add('dragging'); $('.village')?.classList.add('vdragging'); }
   if(_vd.on){ const sz=vSize(_vd.id);
    _vd.gx=clamp(Math.round(c[0]-_vd.ox),0,VGRID-sz[0]); _vd.gy=clamp(Math.round(c[1]-_vd.oy),0,VGRID-sz[1]);
-   vGhost(_vd.gx,_vd.gy,vFits(villageHouses(),_vd.gx,_vd.gy,_vd.id),vBuildOf(_vd.id).img,sz); } }
+   vGhost(_vd.gx,_vd.gy,vFits(villageHouses(),_vd.gx,_vd.gy,_vd.id),vHouseImg(_vd.id),sz); } }
  else if(UI.vPlace&&vBuildOf(UI.vPlace)&&e.target.closest&&e.target.closest('#vworld'))vPlaceGhost(c); });
 function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.remove('dragging'); vHideGhost();
  if(d.on){ _vSwallow=true; const p=villageHouses()[d.id];
