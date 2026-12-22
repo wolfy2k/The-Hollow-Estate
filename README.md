@@ -58,7 +58,7 @@ key between origins via the devtools console (`localStorage.getItem(...)` / `set
   control carries `data-act` and is dispatched from `js/core.js`. File index:
   `docs/CODEMAP.md`; subsystem rules: `docs/SUBSYSTEMS.md`.
 - **Balance** lives in `js/data-tuning.js`, `js/data-classes.js`, `js/data-enemies.js`
-  and `js/data-missions.js`.
+  and `js/data-missions.js`; what it adds up to is measured in `docs/BALANCE-DATA.md`.
 - **Checks** (Node 18+, dev only; the game itself needs nothing): `npm run check`
   (type check + wiring), `npm run verify` (check plus the smoke suites for what changed).
 - **Dev URL flags**: `?dev=1` (2× speed, silent; `&speed=N`, `&sound=1`), `?seed=N`,

@@ -28,7 +28,7 @@ Example (share 0, numbers from before the 2026-12-21 curve; recompute with `extS
 A location with `hero` (a `CLASSES` key) and `heroQuest` (a mission id with `objective:'captive'`) keeps that class out of the stagecoach
 (`classAvailable`, used by `refreshCoach`) until the quest is cleared. The first clear recruits a Level 2 hero of that class straight into the roster
 (`claimFirstClear`), plus the normal first-clear heirlooms. Its last room is a set-piece fight: the mission's `foes` (enemy keys), `foeName`, `foeLine`, `foeShort`.
-Without those fields the boss room is the Steward (`objective:'boss'`). The estate's captors are the Blanik Knight, a Headless Revenant and a Widow.
+Without those fields the boss room is the Steward (`objective:'boss'`). The captors are drawn anew each run from the mission's `foeMix` (estate: two different heavies and one light).
 
 ## Notice Board
 Optional: it gives advice, estate notices and the village needs list. Location missions never require it (the gate was removed).
@@ -46,13 +46,13 @@ The Endless Path never needs it either.
 6. A boss: `ENEMIES` + `BOSS_ACTS` (intro colours, the turn at half HP, last words).
 
 Quest state is per location: one shared posting clock (every 2 finished expeditions; the first location in `LOCATIONS` order, estate > mine > summit, that still has a timed quest to post goes first: `nextTimedQuest`), finished missions in
-`G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Only the estate's boss ends the campaign.
+`G.quests.estateDone` (estate) and `G.quests.done[id]` (others). Each boss opens on its own location's count. Each boss's first win gives a seal (`sealsHeld`); no location boss ends the campaign, the final boss (not built yet, `TODO.md`) will.
 
 ## The Drowned Mine (camp 14)
 Saint Barbara's silver mine, flooded in one night with the last shift below; the Perkmistr still calls the roll and turns the great wheel.
 - Missions: `adit` (explore), `votive` (gather), `pumps` (explore), `level13` (explore), `lastshift` (captive), `perkmistr` (boss). Each has a
-  estate counterpart (short, gather, medium, long, captive, boss) with the same tier, reward, offset and heirlooms, so at the same best camp both locations are
-  equally hard and pay the same (owner rule 2026-12; a smoke step compares them). The mine's first visit pays more than the estate's only because its camp is deeper.
+  estate counterpart (short, gather, medium, long, captive, boss) with the same tier, reward, offset and heirlooms, so at the same camp both would be
+  equally hard and pay the same (owner rule 2026-12; a smoke step compares them). `long` has one room fewer than `level13` (2026-12-22): young parties wore out. The mine's first visit pays more than the estate's only because its camp is deeper.
 - Foes: its own pools (`foes`, `heavy`): frozen miners, permoníci (small thieves of the dark, `permonik`) and the road's dead. Boss **Perkmistr**: at half HP
   "The lamps go out" drops the lantern to `BOSS_ACTS.perkmistr.torch` (24) once; oil brings the light back, so packing oil is the counterplay.
 - Curios (`MINE_CURIOS`): ore cart, Saint Barbara's niche, canary cage, flooded winch, powder store, vein of silver. Trinket `t17` The Perkmistr's Lamp.

@@ -29,7 +29,7 @@
 - Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
   ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
 - Food and Rest by the Fire work only at camps on the road; oil can be poured anywhere (`TUNE.torch.oilOnRoad`, 2026-12-22). Each road step costs
-  stress by light (`torch.walkStress` [6,3,1,0,0]: Pitch Black, Flickering, Dim; the same per room inside locations), so the lantern is managed the whole way (now [10,5,2]); random stress was cut to match
+  stress by light (`torch.walkStress` [10,5,2,0,0]: Pitch Black, Flickering, Dim; the same per room inside locations), so the lantern is managed the whole way; random stress was cut to match
   (crit +6/+1, `stress.enemyMult` 1.15). The lantern drains slower on the road (`exterior.torchStep` 8–11 → 6–8 per crossroads).
 - **The light is knowledge** (owner 2026-12-22, `js/expedition-dark.js`): light no longer changes damage, accuracy, crits or loot.
   Radiant reads Uncharted boards; Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
@@ -67,8 +67,8 @@
   ascent, kindle, hunt, race). Further locations: no new content without the owner.
   The framework (difficulty fixed by the location's own camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission is as hard as the road at its *effective camp* = `unlock camp + offset` (`TUNE.locations.share` 0: it never follows the best camp)
-  (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` 1.1). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
-- Balance numbers (scaling, threat levels, torch drain, flee cost, stress pace: `enemyMult`, Dim `roundStressLow`, relief prices) are first guesses: tune by playing from camps 1, 5, 10, 20 via
+  (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` .5). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
+- Balance numbers were tuned on the simulator on 2026-12-21/22: what they give is measured in `docs/BALANCE-DATA.md`. Not yet confirmed by people playing; try camps 1, 5, 10, 20 via
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-21; was 3 per trip): XP comes mostly from fights, paid on return. Each battle won adds
   `xpPerWin` (0.4) x that fight's pay (`fightPay`: an easy fight for the party teaches little), summed in `EXP.winXp` and
@@ -76,7 +76,7 @@
   learns from the veterans: +1 (`catchUpXp`).
 - Road gold: `gainLoot(kind,x,pay,src)` uses `findGoldMult` for stashes and curios and `fightGoldMult` for a won fight
   (the board's gold range too).
-  Levels follow `TUNE.expedition.xpLevels` [0,6,16,30,48,70] (owner, 2026-12-21: the cap is Level 6 = the array's length, `maxHeroLevel`; Level 4 after ~10 wins, 5 after ~16, 6 after ~24; first guesses). Each level above the first: +4 HP, +1/+2 damage,
+  Levels follow `TUNE.expedition.xpLevels` [0,6,16,30,48,70] (owner, 2026-12-21: the cap is Level 6 = the array's length, `maxHeroLevel`; measured pace: `docs/BALANCE-DATA.md`). Each level above the first: +4 HP, +1/+2 damage,
   −`TUNE.stress.levelRes`% (5) stress taken.
 
 ## Status

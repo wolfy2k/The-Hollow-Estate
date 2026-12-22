@@ -1,10 +1,12 @@
 # Plan: worksites beside the road (first step)
 
-Status (2026-12-21: the road no longer unlocks the sites, there are two plots, see decisions 1 and 3 and `TUNE.works`): **all steps are built (see `git log`), the two paintings included.** Idea and history: `TODO.md`, section "Pracoviště u cesty".
+Status (2026-12-21: the road no longer unlocks the sites, there are two plots, see decisions 1 and 3 and `TUNE.works`): **all steps are built (see `git log`), the two paintings included.** Idea and history: `git log`.
 The village's own growth (Hamlet / Village / Town) and the pictures for each house level are a **separate plan**: `docs/PLAN-VILLAGE-GROWTH.md`.
 The two plans do not depend on each other and can be built in either order.
 Every owner decision is written here; an implementing agent should not need to ask anything. All numbers are a first draft and live in
 one object (`TUNE.works`), so step 6 can retune them without touching code.
+
+> **Historical plan (everything in it is built).** The rules as they are now: `docs/DESIGN-ECONOMY.md` 4a and `TUNE.works`; the map: `docs/VILLAGE.md`.
 
 ## For the implementing agent
 

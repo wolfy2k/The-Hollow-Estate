@@ -114,10 +114,8 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
 
 ## The player's extras (`--can`, `tools/sim/player.mjs`)
 Default `player` in `campaign`, `none` in `fights` / `runs` (the Fit formula was fitted there without them: keep it so when refitting).
-`--can=none|player|all|trinkets,items,curios,tactics,quirks`; `player` = all but `quirks`. Worth per part, 32 campaigns each (2026-12-22, Krakonoš week,
-start `pay` / `adapt`): none 53 / 63 · items 53 / 58 · curios 57 / 65 (nothing) · tactics 61 / 50 · **trinkets 44 / 51** · quirks 64 / 70 (a loss:
-the cured hero sits a week out) · **player 40 / 45**. Trinkets are worth more than everything else together.
-Campaign tables made before this date used the weak bot (`--can=none --works=none --oilAt=0 --oilCamp=75` comes closest): they read too hard and too poor.
+`--can=none|player|all|trinkets,items,curios,tactics,quirks`; `player` = all but `quirks` (a cure benches a marching hero for a week and costs more than it gives).
+What each part is worth is in `docs/BALANCE-DATA.md`. Campaign tables made before 2026-12-22 used the weak bot (`--can=none --works=none --oilAt=0 --oilCamp=75` comes closest).
 
 ## `npm run sim -- report`
 Measures the whole game (four player policies, `--seeds=40` campaigns of `--weeks=80` each, half as many for the last two; ~4 min on 4 cores, worker threads) and rewrites the tables

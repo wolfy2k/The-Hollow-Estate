@@ -1,8 +1,10 @@
 # Plan: the village grows (Hamlet → Village → Town) and a picture for every house level
 
-Status: **steps 1-4 and 6 built (stage, look per stage, level-picture code, `tools/winfind.py`, docs); step 5 done: all 18 paintings cut and wired (Guild Hall, Abbey and Sanitarium keep today's art as level 2).** Idea and history: `TODO.md`, section "Růst vesnice a obrázky úrovní domů".
+Status: **steps 1-4 and 6 built (stage, look per stage, level-picture code, `tools/winfind.py`, docs); step 5 done: all 18 paintings cut and wired (Guild Hall, Abbey and Sanitarium keep today's art as level 2).** Idea and history: `git log`.
 Independent of `docs/PLAN-WORKSITES.md`: either can be built first. **No game rules change**: this plan is pictures and drawing only
 (the owner's rule "polish the core, graphics and UX" applies fully).
+
+> **Historical plan (done).** How it works now: `docs/VILLAGE.md`, "Stages and house levels". Changed since: the Town needs **18** upgrade levels (2026-12-22, was 12).
 
 ## For the implementing agent
 
