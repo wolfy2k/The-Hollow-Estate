@@ -181,6 +181,7 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
 4d. **Pozdní zlato** (owner: řešit až po trinketech, možná opakováním questů): do týdne 30 bot utratí skoro vše (příjem ~3 000 g týdně); po Krakonošovi příjem ~8 500,
    hlavně z bojů (5 500) a nálezů (2 200) na hlubokých campech, a není co koupit. Změřená možnost: `lootPerCamp` .09 → .05 → Krakonoš v týdnu 51–53 (bez ní 43–45),
    zlato v týdnu 60 22–45 tis. (bez ní 76–117). Opakované questy dnes platí zlato, samy by přebytek zvětšily: musely by platit jinak, nebo něco stát.
+   **Naměřená data celé hry: `docs/BALANCE-DATA.md`** (obnova `npm run sim -- report`). Nové: slabší hráč má pozdní hru velmi těžkou (viz tam).
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
    [x] **Těžší bossové** (hotovo 2026-12-22, `bossOwn`, `docs/DESIGN-LOCATIONS.md`): boss bral jen polovinu růstu síly (`bossShare` .5), pomocníci celý. Vlastní podíl životů / poškození /
    váhy ve Fit: Perkmistr 1.25 / 2.5 / .9, Krakonoš 1.4 / 2.75 / .9; Steward a únosci zůstávají na .5. Ztráta životů připravené party: Perkmistr 22 → 58 %, Krakonoš 21 → 68 %.

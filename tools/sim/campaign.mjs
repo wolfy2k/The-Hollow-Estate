@@ -232,7 +232,7 @@ function milestones(ctx, hist) {
 }
 
 /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
-async function oneCampaign(args, P, road, set, seed) {
+export async function oneCampaign(args, P, road, set, seed) {
   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
   w.back = 4; w.can = P.can; P_ROT.on = !!P.rot; P.failed = {};
   w.run('G=freshGame(); UI.screen="hub";');
@@ -245,10 +245,12 @@ async function oneCampaign(args, P, road, set, seed) {
     hist.push({ wk: g, ups: { ...ctx.G.upgrades }, houses: Object.keys(ctx.villageHouses()).length, stage: ctx.villageStage(),
       mine: ctx.locationDiscovered('mine'), summit: ctx.locationDiscovered('summit'), best: ctx.G.path.best,
       bosses: ['boss', 'perkmistr', 'krakonos'].filter(id => ctx.questCleared(id)).length,
-      level: av(h => h.level + 1), gear: av(h => (h.weapon + h.armor) / 2) });
+      level: av(h => h.level + 1), gear: av(h => (h.weapon + h.armor) / 2), kit: av(h => (h.weapon + h.armor + h.skill) / 3),
+      gold: ctx.G.gold, inc: ctx.G.gold - r.s1.gold, out: r.s0.gold - r.s1.gold, trip: r.what, dead: r.deaths, trinkets: ctx.G.trinkets.length,
+      levels: ctx.G.roster.map(h => h.level + 1) });
     if ((wk - 1) % args.every === 0 || wk === args.weeks) rows.push(row(ctx, g, r));
   }
-  return { rows, m: milestones(ctx, hist) };
+  return { rows, hist, m: milestones(ctx, hist) };
 }
 
 const MKEYS = ['smith3', 'guild3', 'capped', 'allHouses', 'stage1', 'stage2', 'mine', 'summit', 'bosses', 'best', 'level', 'gear', 'deaths',

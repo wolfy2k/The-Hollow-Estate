@@ -119,6 +119,11 @@ start `pay` / `adapt`): none 53 / 63 · items 53 / 58 · curios 57 / 65 (nothing
 the cured hero sits a week out) · **player 40 / 45**. Trinkets are worth more than everything else together.
 Campaign tables made before this date used the weak bot (`--can=none --works=none --oilAt=0 --oilCamp=75` comes closest): they read too hard and too poor.
 
+## `npm run sim -- report`
+Measures the whole game (four player policies, `--seeds=40` campaigns of `--weeks=80` each, half as many for the last two; ~4 min on 4 cores, worker threads) and rewrites the tables
+between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else in that file is written by hand. Run it after a balance change and read the
+`git diff`. `--out=file.md` writes elsewhere, `--set=...` measures a variant. The policies are `PLAYERS` in `tools/sim/report.mjs`.
+
 ## What is not modelled
 - Kit changes, dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
 - The bot's judgement: it does not plan a round ahead, set up combinations or plan a whole stretch. It turns
