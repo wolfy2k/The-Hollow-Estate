@@ -56,12 +56,12 @@ const TUNE={
   // gold for weapon / armour / skill level 1, 2, 3... (past the table each level adds the last step), × gearLevelMult
   gearPrice:[225,450,675,900,1125,1350,1575],
   gearLevelMult:[.6,.75,.9,1], // hero upgrade price × this, by the hero's level (a fresh recruit is cheap to equip)
-  trinketPrice:450,trinketSlots:2,heirloomPrice:170,storeMult:2,
+  trinketPrice:900,trinketSlots:2,heirloomPrice:170,storeMult:2,
   restock:{food:3,oil:6,bandage:2,antivenom:2,shovel:2,key:1,flare:1},
   low:{food:2,oil:3}}, // below this the village checklist says the storehouse is nearly out
  expedition:{
-  victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.06, victoryRelicChance:.5,
-  treasureTrinketChance:.2, treasureHeirloomChance:.6, trinketCarryCap:8,
+  victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.02, victoryRelicChance:.5,
+  treasureTrinketChance:.03, treasureHeirloomChance:.6, trinketCarryCap:8,
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;

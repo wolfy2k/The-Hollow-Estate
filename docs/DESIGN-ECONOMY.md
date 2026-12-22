@@ -65,7 +65,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 | Pořadí / Fáze | Budova (`id`) | Cena stavby | Funkce budovy | Upgrady (`UPGRADES`, `Lv 1–3`) |
 |---|---|---:|---|---|
 | **Start (zdarma)** | **Stagecoach** (`coach`) | **0g** | Nábor hrdinů (3/týden), kapacita 10; **bez něj žádní rekruti** | `3◆+1♟`, `6◆+3♟`, `21◆+9♟` (+2 kapacita, +1 rekrut) |
-| **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `450g`** + **směna `170g → ◆/♟`** | Žádné |
+| **Start (zdarma)** | **Supplies** (`shop`) | **0g** | Skladiště zásob (nákup, balí se na Embarku) + **2 rotující Trinkety za `900g`** + **směna `170g → ◆/♟`** | Žádné |
 | **1. vlna** | **Graveyard** (`graveyard`) | **150g** | Kronika padlých + noví rekruti přicházejí se stresem **`0`** a **bez negativního quirku** | Žádné |
 | **1. vlna** | **Notice Board** (`board`) | **150g** | Rady vypravěče, estate questy a seznam toho, co vesnice ještě potřebuje; **nic nezamyká** (questy a mise se odemykají i bez něj) | Žádné |
 | **1. vlna** | **Tavern** (`tavern`) | **300g** | Vlastní stránka: **malá levná úleva `−25` bez vyřazení**, max 1×/týden/hrdina | `3◆`, `6◆`, `21◆` (+1 slot, −10g) |
@@ -91,7 +91,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
    - **Zásoby:** Nákup proviantu do skladiště `G.store` (viz 5.1); Embark jen balí ze skladiště. Bez domu se nedá nakupovat, uložené zásoby lze dál balit.
    - **Rotující Trinkety (`G.shopStock`):**
      - Na startu kampaně a po každém návratu (`finishExpedition`) se vylosují **2 trinkety, které hráč ještě nevlastní** (`!G.trinkets.includes(id)`; nasazené trinkety jsou v `G.trinkets` také).
-     - Cena **`450g` pevně** (zhruba jako 2. úroveň zbraně; síla trinketu ≈ jedna úroveň zbraně či tréninku). Po koupi se trinket přidá do `G.trinkets` a zmizí z nabídky.
+     - Cena **`900g` pevně** (2026-12-22, bylo 450g; zhruba jako 4. úroveň zbraně; síla trinketu ≈ jedna úroveň zbraně či tréninku). Po koupi se trinket přidá do `G.trinkets` a zmizí z nabídky.
      - Trinket, který mezitím padl na cestě, se z nabídky při vykreslení vyřadí. Když zbývá méně než 2 nevlastněné, nabídka ukáže jen zbytek; při 0 ukáže *„Nic nového — všechny trinkety už máš“*.
    - **Směna `Zlato → Dědictví`:** Stálá nabídka v okně `Supplies`:
      - **`170g → +1 ◆ Crest`**
@@ -183,6 +183,8 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 - Pojistka po wipe: nižší sazba (5 % místo 10 %), strop a skladiště, o které wipe nepřijde. Stránka Supplies při násobiteli `> 1` ukáže *„Road freight from camp N: ×1.3 prices“*.
 
 ### 5.3 Vzácnější trinkety (`TUNE.expedition`)
+> **Platí od 2026-12-22 (owner):** truhla `3 %`, boj `2 %`, strašák a důlní rumpál `5 %` (Vrchol beze změny), v Zásobách `900g`. Bot hrající jako hráč měl předtím 9 trinketů
+> v týdnu 10 a 16 v týdnu 20 (parta unese 8); teď 2 / 6 / 14 v týdnu 10 / 20 / 40 a 3–4 z nich koupí. Čísla níže jsou starší návrh.
 - `victoryTrinketChance`: `0.12` → **`0.06`**
 - `treasureTrinketChance`: `0.30` → **`0.15`**
 - Beze změny: curio výsledek `trinket` (20 %, `data-missions.js`), když už není co najít (všechny trinkety vlastněné), výsledek vyplatí jako běžná hromádka zlata (`gainLoot('loot')`).
