@@ -5,7 +5,7 @@
 'use strict';
 /** What each provision can do right now: whether it is off, how many are left, and the effect or the reason. */
 function provState(room){
- const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0;
+ const gain=Math.min(TUNE.torch.oilGain,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0;
  const lock=isExterior()&&!extAtCamp(); // food works only AT a camp: not on the road leg that leaves it
  const oilLock=lock&&!TUNE.torch.oilOnRoad;
  const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<1,rat=n=>Txn(n,'{n} ration','{n} rations');
@@ -25,6 +25,7 @@ function flareState(room,bg){
   tip:fl<=0?Tx('No Signal Flares left'):onRoad?Tx('Finish the roadside encounter before firing a Signal Flare')
    :atAmbush?Tx('Defeat the foes before firing a Signal Flare')
    :atStart?Tx('Already at Village Edge — march deeper before firing a flare'):atMs?Tx('The camp offers free safe extraction here')
+   :flareIsIdle()?Tx('Fire a Signal Flare to turn back (nothing gained yet, so no week passes)')
    :Tx('Fire a Signal Flare for safe extraction (+{bg}g: half the road bonus a camp would pay)',{bg})};
 }
 /** A choice card of the expedition dock (the walking twin of a skill card): medallion, title, quiet sub-line.
@@ -64,7 +65,8 @@ function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
  const p=provState(EXP.map.rooms[EXP.room])[kind]; if(!p)return;
  if(p.off){ SFX.click(); toast(p.tip); return; }
  if(kind==='oil')useOil(); else if(kind==='food')eatFood();
- else if(kind==='flare')confirmModal(
+ else if(kind==='flare')confirmModal(flareIsIdle()?
+   Tx('Fire the Signal Flare? You have gained nothing yet, so this only turns the party back: no week passes, but the flare is spent.'):
    Tx('Fire the Signal Flare? The carriage comes and the expedition ends here: you keep what you carry, but the flare pays only '
      +'{pct}% of the road bonus.',{pct:Math.round(TUNE.exterior.flareBonusShare*100)}),useFlare); }
 /* controls reachable via data-act (see core.js registerFns) */

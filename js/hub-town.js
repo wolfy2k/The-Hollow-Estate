@@ -32,10 +32,10 @@ function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label). */
 function upgradesReady(){ const h=villageHouses();
  return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(u.cost(G.upgrades[u.id]))); }
-/** Would sending `h` to rest leave too few ready heroes for a party of four (counting arrivals the coach can still fill)? */
+/** Would sending `h` to rest leave too few ready heroes for a party of four, even with volunteers (seatVolunteer) in every free place? */
 function restLeavesShort(h){ if(!heroReady(h))return false;
- const ready=G.roster.filter(heroReady).length-1,room=Math.max(0,rosterCap()-G.roster.length);
- return ready+Math.min(G.coach.length,room)<4; }
+ const ready=G.roster.filter(heroReady).length-1,room=coachStands()?Math.max(0,rosterCap()-G.roster.length):0;
+ return ready+room<4; }
 const SHORT_WHY=Tx('Needs four ready heroes to march'),WORK_AWAY=Tx('At work: call them home first');
 /** Heroes the Tavern or Abbey can serve right now (slot free, gold enough); the Abbey only counts those at 50+ stress. */
 function reliefCan(kind){ return villageHouses()[kind]&&reliefSlots(kind).left

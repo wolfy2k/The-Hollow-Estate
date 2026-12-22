@@ -22,7 +22,8 @@
   offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at
   stake ("Ride home: +860g safe · Press on: risk 860g and all finds for +585g more at Camp 3"). With nothing carried (a fresh start from
   a camp) Ride Home says so and offers Stay / "Ride home anyway".
-- No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle
+- No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle; so is a Signal Flare
+  fired at the first crossroads with nothing gained (`flareIsIdle`; the flare is spent). An idle trip is
   (`tripWasIdle` / `finishIdleTrip`): "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
   shop, return heal and quirk rolls all untouched). The start map of each departure camp is kept in `G.path.depart[N]`
   (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the estate, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
@@ -35,10 +36,13 @@
   Radiant reads Uncharted boards; Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
   and foes' intents only whom they mean; Pitch Black reads nothing, hides intents, and a will-o'-wisp leads the party to another board
   (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). Not knowing costs nerve: `torch.walkStress`
-  [10,5,2,0,0] per step. The Summit's clearings read the same way (`summitVeil`) and have the wisps too.
+  [10,5,2,0,0] per step. The Summit's clearings read like the doors below (its cross and a scouted boss in any light) and have the wisps too.
   Inside the Estate and the Mine the doors read by the light (`doorSight`): Radiant reads every door, Bright and Dim the scouted
-  ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; no room is scouted for free
+  ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; an unscouted one stays Unexplored; no room is scouted for free
   at the start any more (the full lantern shows them). The lantern burns 8–11 a room inside (`torch.walkStep`, was 6–9).
+  **Breaking point outside fights** (owner 2026-12-22): crossing 100 stress on the road, in a corridor or at a curio counts like in a
+  fight. The roll (Affliction or Virtue, once per expedition) comes on arrival at the next crossroads, camp or room, before any rest.
+  A hero who crosses 100 on the way home breaks on their next expedition unless the village brings them under 100 first.
   The camp fire relights the lantern only to Dim (`restTorchGain` 10, `restTorchFloor` 30, was 30/60): Bright needs oil. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (20%; with `fightSecondChance` .3 and `fightLongChance` .2 about 1.8 fights per camp, owner 2026-12-21) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's
@@ -75,7 +79,7 @@
 - Hero XP (owner decision, 2026-12-21; was 3 per trip): XP comes mostly from fights, paid on return. Each battle won adds
   `xpPerWin` (0.4) x that fight's pay (`fightPay`: an easy fight for the party teaches little), summed in `EXP.winXp` and
   rounded; a camp, objective or boss adds `xpWin` (1) on top, the first win over a location boss `xpBoss` (2) more; a flare or a retreat pays the battles only. A hero 2+ levels below the best
-  learns from the veterans: +1 (`catchUpXp`).
+  learns from the veterans: +1 (`catchUpXp`; a level earned but not raised yet counts as gained, `earnedLevel`).
 - Road gold: `gainLoot(kind,x,pay,src)` uses `findGoldMult` for stashes and curios and `fightGoldMult` for a won fight
   (the board's gold range too).
   Levels follow `TUNE.expedition.xpLevels` [0,6,16,30,48,70] (owner, 2026-12-21: the cap is Level 6 = the array's length, `maxHeroLevel`; measured pace: `docs/BALANCE-DATA.md`). Each level above the first: +4 HP, +1/+2 damage,

@@ -250,6 +250,18 @@
       const ended = await autoPlay(60000);
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
     });
+    await step('breaking point: a dark walk indoors breaks a hero in the next room; a bleed that ends the fight does not swallow it', async () => {
+      const calm = h => Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 0, affliction: null, virtue: null });
+      await toExplore(); const h = heroById(EXP.party[0]), id = EXP.map.adj[EXP.room][0], to = EXP.map.rooms[id];
+      partyHeroes().forEach(calm); h.stress = 95; EXP.torch = 0; to.type = 'empty'; to.cleared = true;
+      await moveToRoom(id); if (EXP.room !== id || !h.resolved || !(h.affliction || h.virtue)) return 'no break in the next room, stress ' + h.stress;
+      const C = await toCombat({ enemies: 'servant' }), u = C.heroes[0], foe = C.enemies[0];
+      C.heroes.forEach(x => calm(x.hero)); u.hero.stress = 95; applyStress(u, 20);
+      if (u.hero.resolved) return 'resolved before the bleed'; foe.hp = 1; foe.dots.bleed = { dmg: 9, rounds: 2 };
+      C.phase = 'anim'; C.queue = [foe.uid, ...C.queue]; advanceQueue();
+      if (!await waitFor(() => !EXP.combat && !scene().busy, 15000)) return 'the bleed did not end the fight';
+      return (u.hero.resolved && !!(u.hero.affliction || u.hero.virtue)) || 'the last breaking point was dropped';
+    });
     await step('expedition summary renders', async () => {
       await toSummary();
       return !!document.querySelector('#modal-root, #app')
@@ -342,6 +354,22 @@
       const arrived = await waitFor(() => !EXP.roadLeg && EXP.room === destId && !scene().busy, 8000);
       return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
     });
+    await step('exterior: stress past 100 on the road breaks a hero on arrival, resting first does not undo it, once per trip', async () => {
+      const setup = async () => { await toExterior({ depth: '1' }); const h = heroById(EXP.party[0]);
+        Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 95, affliction: null, virtue: null });
+        EXP.party.slice(1).forEach(id => { heroById(id).stress = 0; }); EXP.torch = 0; return h; };
+      const h = await setup(), to = EXP.map.rooms[EXP.map.adj[EXP.room][0]]; EXP.map.adj[EXP.room] = [to.id];
+      to.type = 'empty'; to.cleared = true;
+      extStepTorch(to); if (h.stress < 100 || h.resolved || !h.breaking) return 'no breaking point marked at ' + h.stress;
+      h.stress = 90; const back = normalizeSave(JSON.parse(JSON.stringify({ ...G, expedition: serializeExp() })));
+      if (!back.roster.find(x => x.id === h.id).breaking) return 'the mark is lost in the save';
+      scene().busy = true; await arriveExterior(to.id);
+      if (!h.resolved || h.breaking || !(h.affliction || h.virtue)) return 'rested to 90 and got away with it';
+      const was = [h.affliction, h.virtue].join(); h.stress = 120; addStress(h, 5, 'test'); await settleBreaks();
+      if (h.breaking || [h.affliction, h.virtue].join() !== was) return 'broke twice in one expedition';
+      const b = await setup(); addStress(b, 10, 'test'); b.stress = 60; UI.party = EXP.party.slice(); UI.mission = 'exterior';
+      EXP = null; startExpedition(); return !b.breaking || 'relief in the village did not settle it';
+    });
     await step('exterior: signal flare extraction + road bonus', async () => {
       await toExterior({ depth: '0' });
       const f0 = EXP.prov.flare; await useFlare();
@@ -353,6 +381,28 @@
       const expected = found + roadBonus('flare');
       return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
         || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
+    });
+    await step('exterior: a flare after one step with nothing gained turns back: no week, no trip counted; a second step counts', async () => {
+      const trip = async (steps, gold) => { await toExterior({ depth: String(steps) }); EXP.fought = false; EXP.gold = gold; EXP.crests = EXP.busts = 0; EXP.loot = [];
+        const r = EXP.map.rooms[EXP.room]; r.type = 'rest'; r.cleared = true; EXP.prov.flare = 1; EXP.keptMap = EXP.keptMap || EXP.map; EXP.departed = true;
+        const was = [G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0], said = provState(r).flare.tip, flares = G.store.flare || 0; await useFlare();
+        return { back: /TURNED BACK/.test($('#summary').innerHTML), same: String([G.week, G.missionsDone, G.stats ? G.stats.expeditions : 0]) === String(was),
+          said: /no week passes/.test(said), spent: (G.store.flare || 0) === flares }; };
+      const a = await trip(1, 0), b = await trip(1, 50), c = await trip(2, 0);
+      if (!a.back || !a.same || !a.said || !a.spent) return 'one empty step: ' + JSON.stringify(a);
+      if (b.back || b.same || b.said) return 'one step with gold: ' + JSON.stringify(b);
+      return (!c.back && !c.same && !c.said) || 'two steps: ' + JSON.stringify(c);
+    });
+    await step('texts: oil says the light it gave; "Scouted!" only when something was scouted', async () => {
+      await toExterior({ depth: '2' }); await waitFor(() => !scene().busy, 4000);
+      for (const [from, gain] of [[90, 10], [40, 25]]) { EXP.torch = from; EXP.prov.oil = 2; useOil();
+        const f = scene().floaters.at(-1); if (!f || f.text !== `+${gain} light`) return `from ${from}: ` + JSON.stringify(f && f.text); }
+      await toExplore(); const T = TUNE.expedition, id = EXP.map.rooms.findIndex((r, i) => EXP.map.adj[i].some(n => !EXP.map.rooms[n].visited)), was = [T.trapChance, T.hungerMax, T.scoutMax];
+      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); $('#narrator').innerHTML = ''; await corridorEvent(id, false);
+        return /Scouted!/.test($('#narrator').textContent); };
+      [T.trapChance, T.hungerMax, T.scoutMax] = [0, 0, 1];
+      try { if (await heard(5)) return 'Scouted! in Pitch Black'; return await heard(100) || 'no Scouted! in full light'; }
+      finally { [T.trapChance, T.hungerMax, T.scoutMax] = was; }
     });
     await step('a wipe loses everything carried, on the road and in the estate', async () => {
       for (const go of [() => toExterior({ depth: '2' }), () => toExplore()]) {
@@ -492,6 +542,28 @@
       let led; try { led = strayTarget(free[0]); } finally { TUNE.torch.strayChance = ch; }
       EXP.torch = 60; const strayOk = free.length < 2 ? led === free[0] : led !== free[0];
       return (strayOk && rs.length > 0) || 'wisp did not lead astray: ' + led + ' of ' + free.join(',');
+    });
+    await step('dark: boards, planks, the road map and spoken names tell the same in every light', async () => {
+      await toExterior({ depth: '2' }); const id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], was = { ...r }, key = '⚔✦◆✧·?';
+      const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, uncharted: false, visited: false }, o);
+        const c = document.createElement('canvas'); c.width = 320; c.height = 80;
+        drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); return c.toDataURL(); };
+      const kinds = [{ type: 'battle', threat: 1 }, { type: 'battle', threat: 3 }, { type: 'curio', curio: CURIOS[0].n }, { type: 'treasure' }, {}];
+      let bad = '';
+      for (const [band, t] of [0, 10, 30, 60, 90].entries()) { EXP.torch = t; if (torchBand() !== band) bad = 'band ' + band;
+        const p = kinds.map(plank), u = kinds.slice(2).map(k => plank({ ...k, uncharted: true }));
+        if (band === 0 && new Set(p).size !== 1) bad = 'Pitch Black planks differ';
+        if (band === 1 && (p[0] !== p[1] || p[2] !== p[3] || p[2] === p[4])) bad = 'Flickering planks tell more than their kind';
+        if (band >= 2 && new Set(p).size !== 5) bad = 'planks alike in light ' + band;
+        if (band < 4 && new Set(u).size !== 1) bad = 'an Uncharted plank gives itself away in light ' + band;
+        for (const k of kinds) for (const uncharted of [false, true]) { plank({ ...k, uncharted }); const sign = extSignInfo(r);
+          scene().mapOpen = true; renderMinimap(); const b = $(`#minimap [data-a1="${id}"]`);
+          if (b.textContent[0] !== sign.ic[0] || !key.includes(sign.ic[0])) bad = `light ${band}: board ${sign.ic}, map ${b.textContent}`;
+          if (!b.getAttribute('aria-label').includes(sign.lbl) || !doorName(id).includes(sign.lbl)) bad = 'spoken name differs in light ' + band; } }
+      const lamp = t => { EXP.torch = t; return signpostLight(EXP.map.rooms[EXP.room]); }, lit = [0, 1, 12, 25, 40, 50, 75, 100].map(lamp);
+      if (lit[0] !== 0 || lit[7] !== 1 || lit.some((v, i) => i > 0 && i < 7 && v <= lit[i - 1])) bad = 'the signpost lantern ignores the light: ' + lit;
+      EXP.torch = 0; if (signpostLight({ type: 'milestone' }) !== 1) bad = 'a camp signpost went dark';
+      Object.assign(r, was); EXP.torch = 60; scene().mapOpen = false; renderMinimap(); return !bad || bad;
     });
     await step('camps: oil on the road (oilOnRoad), food/rest only at camps; new best gives a crest', async () => {
       await toExterior({ depth: '2' });

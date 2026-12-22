@@ -88,13 +88,12 @@ function villageStage(){ if(_vStageForce!==null)return _vStageForce;
 function villageOwned(id){ return villageData().owned.includes(id); }
 /** Gold to raise a building now: free once owned, else its VBUILD cost. */
 function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:b.cost; }
-/** Raise a building from its plan at (x,y): pays the gold the first time, keeps the charter. False if no room or too poor.
-    A new Stagecoach with fewer than four heroes around calls recruits at once (else the week could never advance). */
+/** Raise a building from its plan at (x,y): pays the gold the first time, keeps the charter. False if no room or too poor. */
 function villageRaise(id,x,y){ const cost=villageCost(id); if(villageHouses()[id]||G.gold<cost)return false;
  if(!villagePlace(id,x,y))return false;
  G.gold-=cost; const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);
  // raising the Stagecoach brings this week's arrivals at once (once a week: a rebuild does not reroll them)
- if(id==='coach'&&(G.coachWeek!==G.week||G.roster.length+G.coach.length<4))refreshCoach();
+ if(id==='coach'&&G.coachWeek!==G.week)refreshCoach();
  save(); return true; }
 function villageHouses(){ return villageData().houses; }
 /** Plans: every building that is not standing (each can be raised for gold, DESIGN-ECONOMY.md). */

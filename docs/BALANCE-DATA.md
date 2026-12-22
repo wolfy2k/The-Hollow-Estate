@@ -29,6 +29,10 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-22: chata nosí 8 zásob čtyř druhů místo 4 dávek jídla a zvedá limit obvazů a protijedů na 6; nové třetí pracoviště Tábor veteránů (+2/+3 XP, strop 80 % nejlepšího).
   Cíleně (40 kampaní × 70 týdnů na dvojici a hráče): všechny tři dvojice pracovišť vycházejí v rámci šumu stejně (silný hráč: Perkmistr týden 32–35, Krakonoš 47–50;
   slabší: Krakonoš 14–16 ze 40); s táborem o ~1 mrtvého méně za 70 týdnů a slabší hráč má čtyři hrdiny Level 5 v týdnu 47–49 místo 58.
+- 2026-12-22: zlom ze stresu platí i mimo souboj (tma, pasti, kuriozity, hlad; `settleBreaks`). Dopad v rámci šumu (20 kampaní × 60 týdnů, stejné seedy: hrobů 5 → 5, slabší 8 → 9;
+  Vrchol týden 39 → 38).
+- 2026-12-22: poslední místo v Dostavníku je vždy dobrovolník Level 1 (`seatVolunteer`). Dvě sady po 20 kampaních × 60 týdnů: hroby silný hráč 5/4 → 4/5, slabší 9/10 → 8/10,
+  Vrchol silný 38/32 → 37/36, vše v rámci šumu. Zlato v týdnu 60 u silného nižší v obou sadách (54/87 tis. → 26/77 tis.), příčina neověřena; při dalším přeměření se na něj podívat.
 
 ## Naměřené tabulky
 

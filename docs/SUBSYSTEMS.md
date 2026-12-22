@@ -12,7 +12,7 @@
   height: a shorter dock shows painted ground, a taller one overlays the foreground, heroes never jump. Keep phone docks to 2 rows. The dock has no background, walking or fighting:
   its pieces float over the ground and taps between them reach the canvas. Fight actions are `combatBelt` (`scene-skillbar`);
   after them come only the items that would help the acting hero now (`combatProvs`), everything carried is listed behind the Bag.
-- **Combat**: rank 1 = front. Heroes fight with their kit (`heroSkills(h)`: `TUNE.combat.kitSize` = 4 of the class's 5 skills, chosen in the hero page); enemies use all their skills (`skillsOf`). Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`); an enemy skill's stress is `skillStress(sk)`
+- **Combat**: rank 1 = front. Heroes fight with their kit (`heroSkills(h)`: `TUNE.combat.kitSize` = 4 of the class's 5 skills, chosen in the hero page); enemies use all their skills (`skillsOf`). Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`; outside a fight `addStress` sets `h.breaking` instead, rolled by `settleBreaks` on arriving in a room, crossroads or camp and after a won fight, so resting first does not undo it); an enemy skill's stress is `skillStress(sk)`
   (listed value × `TUNE.stress.enemyMult`, the tooltip uses it too) and reaching max stress goes through `heartAttack(h)` (banner, 0 HP). Retreat is refused during a fight; use Flee (`TUNE.combat.fleeChance`, `fleeStressOk`; foes you fled heal `fledHeal` of max HP before the rematch, kills stay; on the road a successful flight also drops `fleeGoldLoss` = `fleeGoldDrop` of carried gold, at least `fleeGoldMin`, and `fleeTorch` light). **A boss fight (`room.type==='boss'`) cannot be fled** (`isBossFight()`: the button is dimmed, `askFlee`/`fleeCombat` refuse).
 - **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. Sprite cache `FIGCACHE` is LRU. Do not allocate per frame in hot loops.
 - **Mine chambers** (`scene-interior-mine.js` + `-mine-decor.js`, props `scene-props-mine.js`) use the estate's model below with their own looks (`mineLook`: adit,
@@ -28,9 +28,10 @@
   in the heroes' row** (owner's rule). The others are ahead: back wall, the last one in the right wall on landscape. Closed = unexplored, ajar = visited.
   Walk = `walkRooms` (`s.transit`: pan, partyX, dark, arrived): out through the door, the room changes in the dark, in from the left.
 - **Light is knowledge** (`js/expedition-dark.js`): the light band decides what signposts, Summit clearings and location doors
-  read (`signVeil`, `summitVeil`, `doorSight`), hides foes' intents (`intentVeil`), shrinks scouting (`darkScout`) and, in Pitch Black on
+  read (`signVeil`, `doorSight`, kinds in `darkKind`; boards, planks, plaques, both maps and spoken names all use these), hides foes' intents (`intentVeil`), shrinks scouting (`darkScout`) and, in Pitch Black on
   the road and the Summit, lets a will-o'-wisp lead astray (`strayTarget`). Light changes no damage, accuracy or loot. Rules: `docs/DESIGN-ROAD.md`.
-- **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`.
+- **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`,
+  and the signpost lantern and its boards dim with it (`signpostLight`; camps, always-read boards and the one pointed at stay bright; its glass is the party's `lanternGlass`).
   Anything that must stay readable in the dark (lamps, clickable boards/doors/objects, camp fires) calls `sceneLight(x,y,rx,ry,a)` in world
   coords while drawing; figures call `sceneFigureLight` (one pool per side). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
   the light gauge, carried or set down at camp (`lanternBody`); the Light button beside Map (4-pane gauge = band +

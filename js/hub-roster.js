@@ -71,10 +71,10 @@ function rosterLine(){ const names={};
  const missing=Object.values(CLASSES).map(c=>c.name).filter(n=>!names[n]);
  return Tx('Roster {length}/{rosterCap}{x}.{x2}',{length:G.roster.length,rosterCap:rosterCap(),x:have?': '+have:'',x2:missing.length?` ${
    Tx('No {x} yet.',{x:listOr(missing)})}`:` ${Tx('Every class is represented.')}`}); }
-/** Gold to hire an arrival: a Level 1 recruit is free (so a wipe is never a dead end), a veteran costs per level above it. */
+/** Gold to hire an arrival: a Level 1 recruit is free (seatVolunteer: a wipe is never a dead end), a veteran costs per level above it. */
 const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
 function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
- G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); SFX.bell(); save(); if(cost)popRes('gold'); render();
+ G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
  toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, shuffleCoach, toggleKit, unequipTrinket, upArmor, upSkill, upWeapon});

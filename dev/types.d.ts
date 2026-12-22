@@ -52,6 +52,8 @@ interface Hero {
   id: string; name: string; cls: string; level: number; xp: number; hp: number; stress: number;
   quirks: string[]; affliction: string | null; virtue: string | null;
   weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
+  /** Crossed TUNE.stress.resolve outside a fight: the breaking point is rolled on the next arrival (settleBreaks). */
+  breaking?: boolean;
   /** indices into CLASSES[cls].skills that the hero takes into combat (TUNE.combat.kitSize of them) */
   kit: number[];
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */

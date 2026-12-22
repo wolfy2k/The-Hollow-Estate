@@ -46,7 +46,7 @@ function renderExteriorMinimap(mm,s){
    <span class="lg"><i class="sw here"></i>${Tx('You')}</span>
    <span class="lg"><i class="sw reach"></i>${Tx('Next step')}</span>
    <span class="lg"><i class="sw">⌂</i>${Tx('Camp')}</span>
-   <span class="lg"><i class="sw">?</i>${Tx('Uncharted')}</span>
+   <span class="lg"><i class="sw">?</i>${torchBand()>0?Tx('Uncharted'):Tx('Unseen in the dark')}</span>
   </div>
   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${extDangerText(EXP.depth)} · ${
     Txn(EXP.explored,'{n} crossroads','{n} crossroads')}</span><button class="ghost" data-act="toggleMap">${
@@ -60,11 +60,11 @@ function extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H){
  const btns=allShown.map(r=>{
   const [x,y]=pos[r.id],here=r.id===EXP.room,reach=!onRoad&&adj.includes(r.id);
   const activeDest=onRoad&&leg.to===r.id;
-  const unk=signHidden(r);
-  const icon=unk?'?':r.type==='milestone'||r.type==='entrance'?'⌂':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':'·';
+  const unk=signHidden(r),sign=r.visited||r.type==='milestone'?null:extSignInfo(r); // a way ahead reads as its signpost does
+  const icon=sign?sign.ic[0]:r.type==='milestone'||r.type==='entrance'?'⌂':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':'·';
   const cls=[here?'here':r.visited?'visited':'scouted',r.cleared&&r.visited&&!here?'cleared':'',
    reach?'reachable':'',r.type==='milestone'?'ms-node':'',unk?'uncharted-node':''].join(' ');
-  const lbl=unk?Tx('Uncharted track'):r.type==='milestone'?Tx('Camp {x}',{x:(r.camp||'')}):(r.roadName?Tx(r.roadName):typeName[r.type]||Tx('Crossroads'));
+  const lbl=sign?doorName(r.id):r.type==='milestone'?Tx('Camp {x}',{x:(r.camp||'')}):(r.roadName?Tx(r.roadName):typeName[r.type]||Tx('Crossroads'));
   const tag=here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${onRoad?Tx('EN ROUTE'):
     Tx('DEPTH {x}',{x:(EXP.depth||0)})}</span>`:'';
   return `<button class="room-btn ${cls}" style="left:${x/W*100}%;top:${y/H*100}%"

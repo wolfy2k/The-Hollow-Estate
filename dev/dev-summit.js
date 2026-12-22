@@ -126,6 +126,27 @@
       if (!/Back/.test(summitSignInfo(back).lbl) && intBackId(EXP.room) === adj[0]) return 'no way back named';
       return walkOnHint() === 'Tap a signpost board to walk on' || walkOnHint();
     });
+    await step('dark: doors, summit boards, the map and spoken names tell the same in every light', async () => {
+      const words = r => { const out = [], ctx = document.createElement('canvas').getContext('2d'); // what the door plaque writes
+        ctx.fillText = x => { out.push(x); }; doorPlaque(ctx, r, doorSight(r), 200, 200, 400, false, 0); return out[0]; };
+      for (const mission of ['short', 'steps']) { await DEV.toExplore({ mission }); await sleep(300);
+        const id = EXP.map.adj[EXP.room].find(i => !EXP.map.rooms[i].visited), r = EXP.map.rooms[id];
+        for (const [band, t] of [0, 10, 30, 60, 90].entries()) for (const scouted of [false, true])
+          for (const type of ['battle', 'boss', 'curio', 'treasure', 'rest', 'empty']) {
+            EXP.torch = t; Object.assign(r, { type, scouted, visited: false, cleared: false, peak: false, alpha: false });
+            r.curio = type === 'curio' ? CURIOS[0].n : null; scene().mapOpen = true; renderMinimap();
+            const b = $(`#minimap [data-a1="${id}"]`), sign = summitOn() ? summitSignInfo(r).ic : words(r).split(' ')[0], map = b.textContent[0];
+            const at = `${mission} ${type} light ${band} ${scouted ? 'scouted' : 'unscouted'}: sign ${sign}, map ${map}`;
+            const same = map === sign || summitOn() && doorSight(r) === 2; // the Summit's signs have marks of their own (☠)
+            if (!same || (sign === '?') !== (map === '?') || (sign === '✧') !== (map === '✧')) return at;
+            if (band < 4 && !scouted && sign !== '?') return 'unscouted but read: ' + at;
+            const said = doorName(id); if (summitOn() ? !said.includes(summitSignInfo(r).lbl) : (said === 'Unexplored door') !== (sign === '?')) return said + ' · ' + at;
+          }
+        if (summitOn()) { EXP.torch = 0; const seen = ['battle', 'boss', 'empty'].map(type => { Object.assign(r, { type, scouted: false }); return summitSignInfo(r).lbl; });
+          if (new Set(seen).size !== 1) return 'Pitch Black gives the boss away: ' + seen; }
+        scene().mapOpen = false; renderMinimap(); }
+      return true;
+    });
     await step('summit: walk to the next clearing and back', async () => {
       await DEV.toExplore({ mission: 'storm' }); scene().speed = 6; const from = EXP.room, to = EXP.map.adj[from][0], r = EXP.map.rooms[to];
       r.type = 'empty'; r.cleared = true; moveToRoom(to); if (!await waitFor(() => EXP.room === to && !scene().busy, 12000)) return 'never arrived';

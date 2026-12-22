@@ -234,15 +234,17 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
  const typeName={entrance:Tx('Entrance'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().strong,rest:
    Tx('Rest'),boss:place().bossName,empty:Tx('Empty room')};
  const btns=rooms.map(r=>{const [x,y]=px(r),here=r.id===EXP.room,reach=adj.includes(r.id);
-  const known=doorSight(r)===2,mark=known?summitMapMark(r):null; // the light decides what the map reads
-  const icon=mark?mark[0]:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
-  const state=here?Tx('you are here'):r.cleared&&r.visited?Tx('cleared'):r.visited?Tx('visited'):r.scouted?Tx('scouted'):Tx('unexplored');
-  const cls=[here?'here':r.visited?'visited':r.scouted?'scouted':'',
+  const sight=doorSight(r),known=sight===2,kind=sight===1?darkKind(r):null; // the map reads what the doors do
+  const mark=known?summitMapMark(r):null;
+  const icon=mark?mark[0]:kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔'
+   :r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
+  const state=here?Tx('you are here'):r.cleared&&r.visited?Tx('cleared'):r.visited?Tx('visited'):r.scouted&&sight?Tx('scouted'):Tx('unexplored');
+  const lbl=mark?mark[1]:kind?kind.lbl:known?typeName[r.type]||Tx('Room'):'';
+  const cls=[here?'here':r.visited?'visited':r.scouted&&sight?'scouted':'',
    r.cleared&&r.visited&&!here?'cleared':'',reach?'reachable':''].join(' ');
   return `<button class="room-btn ${cls}"
    style="left:${x/W*100}%;top:${y/H*100}%"
-   aria-label="${here?Tx('Current room'):reach?Tx('Walk to'):Tx('Room')}: ${mark?mark[1]:known?typeName[r.type]||
-     Tx('Room'):Tx('unexplored')}, ${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
+   aria-label="${here?Tx('Current room'):reach?Tx('Walk to'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
  mm.innerHTML=`<h3>${place().map}</h3><p class="small map-intro">${
    Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>
   <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>
@@ -254,5 +256,6 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
    <span class="lg"><span class="sw scouted">◆</span>${Tx('Scouted')}</span>
    <span class="lg"><span class="sw">?</span>${Tx('Unexplored')}</span>
    <span class="lg lg-icons">⚔ ${Tx('battle')} · ✦ ${Tx('curio')} · ◆ ${place().strong.toLowerCase()} · ☾ ${
-     Tx('rest')} · ♜ ${place().bossShort} · ⌂ ${Tx('entrance')} ${summitLegend()}</span>
+     Tx('rest')} · ♜ ${place().bossShort} · ⌂ ${Tx('entrance')} ${summitLegend()}${
+     torchBand()===1?` · ✧ ${Tx('something glints')}`:''}</span>
   </div>`; }

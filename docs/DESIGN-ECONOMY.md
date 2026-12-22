@@ -30,7 +30,7 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
    - **První spuštění (`newGame`):** Úvodní okno (`narratorModal`) a checklist v `Journal` navedou hráče: *„Vesnice leží v troskách. Otevři Build a postav zdarma Dostavník (`Stagecoach`) a Zásoby (`Supplies`), než vyrazíš na cestu.“*
    - **Embark s prázdným skladištěm:** Krok `4 · Pack` místo mřížky ukáže výzvu s tlačítkem do `Supplies`. **Vyrazit lze i tak, bez zásob.** Platí i pro `embarkAgain` (balí plný balík z toho, co skladiště má). Dřívější pravidlo „bez domu Supplies prázdný balík“ nahradilo skladiště (5.1).
    - **Bez `Stagecoach` nepřijíždějí rekruti:** `refreshCoach()` (týdenní obměna ve `finishExpedition` i doplnění v `gotoEmbark`) nechá `G.coach` prázdné, dokud Dostavník nestojí. Hráč může vyrazit se 4 startovními hrdiny; checklist upozorní, že Dostavník je potřeba postavit (`0g`).
-   - **Příjezd hned po stavbě (změna 2026-12-17):** Postavení Dostavníku přivolá rekruty tohoto týdne okamžitě (`refreshCoach()`), jednou za týden: `G.coachWeek` si pamatuje týden posledního losu, takže zbourání a znovupostavení ve stejném týdnu rekruty nepřelosuje. Pojistka proti zaseknutí zůstává: když `G.roster.length + G.coach.length < 4`, rekruti se vygenerují i při znovupostavení.
+   - **Příjezd hned po stavbě (změna 2026-12-17):** Postavení Dostavníku přivolá rekruty tohoto týdne okamžitě (`refreshCoach()`), jednou za týden: `G.coachWeek` si pamatuje týden posledního losu, takže zbourání a znovupostavení ve stejném týdnu rekruty nepřelosuje. Proti zaseknutí chrání sedadlo dobrovolníka (5b).
    - **Zbourání (`Demolish`):** Protože `Stagecoach` i `Supplies` stojí `0g`, jejich zbourání a přestavba nikdy nic nestojí.
 
 ---
@@ -75,7 +75,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 0. **Strop výbavy 7** (owner 2026-12-22, `TUNE.shop.gearCap`): zbraň, zbroj i dovednost končí na 7, Blacksmith a Guild Hall na Lv 5; ceny výbavy beze změny. Ceny upgradů: `4, 8, 13, 26, 43 ◆` (Guild `4, 9, 13, 26, 41 ♟`, `openCost`); limit vylepšení hrdinů je `2 + úroveň domu`. Ostatní domy končí na Lv 3.
 0. **Skill trénink** (`+10 %` na úroveň, `TUNE.combat.skillPct`) zvyšuje přímé poškození, léčení i poškození bleed a blight.
 
-0. **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i příchozí z Dostavníku, kteří se ještě vejdou do kapacity (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
+0. **Pojistka proti zablokování party (Abbey, Sanitarium):** hrdina smí jít odpočívat (`resting`) jen tehdy, když po tom zůstane aspoň 4 připravených hrdinů — počítají se i volná místa v rosteru, dokud stojí Dostavník, protože dobrovolník (5b) přijede vždy (`restLeavesShort`, `js/hub-town.js`). Jinak je tlačítko vypnuté s důvodem „Needs four ready heroes to march“. Tavern nic nezamyká (hrdina zůstává připravený).
 
 1. **`Supplies` (`shop`) — Zásoby, Trinkety a směna dědictví:**
    - **Zásoby:** Nákup proviantu do skladiště `G.store` (viz 5.1); Embark jen balí ze skladiště. Bez domu se nedá nakupovat, uložené zásoby lze dál balit.
@@ -218,6 +218,10 @@ L2 g2 se skoro nezměnila (1 830 → 1 700 g).
 Každý upgrade Dostavníku pouští zkušenější příchozí (`arrivalLevel`, `TUNE.shop.recruitMaxLevel` [1,2,3,4] = Level 2/3/4/5),
 nikdy nad nejlepšího hrdinu rosteru − 1; polovina přijde o level níž. Bez upgradu jako dřív (Level 2 jen po 4 misích, 40 %).
 Cena zůstává `recruitPerLevel` × level. Účel: smrt hrdiny nevrací partu na Level 1 (spirála smrti).
+
+**Sedadlo dobrovolníka (vlastník 2026-12-22):** Dostavník má `3 + upgrade` míst (3/4/5/6) a poslední je vždy Level 1 zdarma; upgrady zlepšují jen ta ostatní.
+Dokud jsou připravení méně než 4 hrdinové, po najmutí hned přijede další dobrovolník (`seatVolunteer`, `js/state.js`); se čtyřmi připravenými až s novým týdnem.
+Partu čtyř tak jde sestavit vždy, i s 0 zlata po úplném wipe (dřív mohli po upgradu Dostavníku všichni příchozí stát zlato a kampaň skončila ve slepé uličce).
 
 ### 5c. Boj vs. vyhýbání se boji (vlastník 2026-12-21)
 Cesta platí za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Nyní:

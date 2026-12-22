@@ -122,8 +122,10 @@
       const cb = G.crests, bb = G.busts, boss = async () => { // XP the first hero takes home from a won boss quest
         const h = heroById(EXP.party[0]), x0 = h.xp, cu = catchUpXp(mission(), h.level, true, 1); finishExpedition(true); await sleep(150); return h.xp - x0 - cu; };
       const T = TUNE.expedition, x1 = await boss(); if (x1 !== T.xpWin + T.xpBoss) return 'XP of the first boss win: ' + x1;
+      const first1 = $('#summary').textContent.split(TRINKETS.find(t => t.id === 't11').n).length - 1;
       const cb1 = G.crests - cb, bb1 = G.busts - bb; UI.screen = 'hub'; gotoEmbark(); UI.mission = 'boss'; startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide();
+      if (first1 !== 1) return 'the boss trinket is named ' + first1 + ' times';
       const x2 = await boss(); if (x2 !== T.xpWin) return 'XP of a rematch: ' + x2;
       return (cb1 === 3 && bb1 === 3 && G.trinkets.includes('t11') && b0 >= 0 && c2 >= 0) || 'boss first clear: ' + [cb1, bb1, G.trinkets];
     });
@@ -151,6 +153,9 @@
       if (pay(road, 1, true, 2) !== 1 || pay(road, 1, false, 2) !== 1) return 'a laggard learned nothing on the road';
       if (pay(road, 2, true, 2) || pay(road, 3, true, 2) || pay(road, 1, false, 0)) return 'paid to a hero one level down, to the best, or for an empty trip';
       if (pay(long, 1, true, 2) !== 1) return 'paid twice, or not at all, in a location';
+      const late = G.roster[1], T = TUNE.expedition.xpLevels; late.xp = T[3]; heroDetail(late.id); // Level 4 earned, still raised to 2
+      const told = /Learns from the veterans/.test($('#modal-root').textContent); late.xp = T[1];
+      if (told || earnedLevel({ level: 1, xp: T[3] }) !== 3) return 'a level put off still learns from the veterans';
       heroDetail(G.roster[1].id); if (!/Learns from the veterans/.test($('#modal-root').textContent)) return 'the hero page does not say so';
       heroDetail(G.roster[0].id); return !/Learns from the veterans/.test($('#modal-root').textContent) || 'the best hero is told so too';
     });
@@ -165,6 +170,20 @@
         if (Math.abs(p.hp - f.hp) > 1e-9) return id + ': embark says ×' + p.hp + ', the fight has ×' + f.hp;
       }
       return true;
+    });
+    await step('locations: the seal window names the boss just beaten in any order, survives a turned phone, shows once', async () => {
+      await toHub({ estate: 1 }); closeModal(); const turn = async () => { window.dispatchEvent(new Event('resize')); await sleep(120); };
+      const title = () => { const e = $('#modal-root .vmodal[data-vh="seal"] h2'); return e ? e.textContent : ''; };
+      const order = ['krakonos', 'boss', 'perkmistr'];
+      for (const [i, id] of order.entries()) {
+        G.quests.cleared.push('short', id); render(); const want = place(MISSIONS.find(m => m.id === id)).endTitle;
+        if (title() !== want) return `after ${id}: "${title()}"`;
+        if (!$('#modal-root .vmodal').textContent.includes(`Seal ${i + 1} of 3`)) return 'wrong seal count after ' + id;
+        await turn(); if (title() !== want) return 'turning the phone closed the seal of ' + id;
+        $('#modal-root .vmodal [data-act="closeModal"]').click(); await turn(); if (title()) return 'the seal came back after closing: ' + id;
+      }
+      G.campaignWon = true; render(); await turn(); const won = !!$('#modal-root .vmodal[data-vh="victory"]'); closeModal();
+      return won || 'turning the phone closed the victory window';
     });
     await step('locations: the embark Fit line follows the party gear, not the best camp', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');
@@ -339,13 +358,26 @@
       villageModal('guild'); const locked = /^Build the Blacksmith/.test(heroUpWhy(h, 'weapon')) && !$('#modal-root [data-act="upSkill"]').disabled;
       closeModal(); upSkill(h.id); return (locked && h.skill === 1) || 'locks wrong';
     });
-    await step('economy: resting cannot leave fewer than four ready heroes (coach arrivals count)', async () => {
+    await step('economy: resting cannot leave fewer than four ready heroes (volunteers fill free places)', async () => {
       await toHub({}); G.gold = 5000; G.coach = []; G.roster = G.roster.slice(0, 4); G.roster.forEach(h => { h.resting = false; h.stress = 80; });
+      const spot = villageHouses().coach; delete villageHouses().coach; // no Stagecoach: nobody can fill a gap
       if (!restLeavesShort(G.roster[0]) || !reliefWhy('abbey', G.roster[0])) return 'a party of four was allowed to rest one';
       G.roster[0].affliction = 'Fearful'; if (sanPay(G.roster[0], 1) || G.roster[0].resting) return 'sanitarium bed sold to the last four';
-      G.coach = [newHero('knight', 0)];
-      if (restLeavesShort(G.roster[0])) return 'a waiting recruit should fill the gap';
-      return true;
+      villageHouses().coach = spot; if (restLeavesShort(G.roster[0])) return 'a volunteer should fill the gap';
+      while (G.roster.length < rosterCap()) { const h = newHero('knight', 0); h.resting = true; G.roster.push(h); }
+      return restLeavesShort(G.roster[0]) || 'a full roster has no place for a volunteer';
+    });
+    await step('stagecoach: a free volunteer always waits while fewer than four heroes are ready: no dead end at 0 gold', async () => {
+      for (const u of [0, 1, 2, 3]) for (const left of [0, 2, 3]) {
+        await toHub({}); G.upgrades.coach = u; G.missionsDone = 20; G.gold = 0; G.week++;
+        G.roster = [5, 4, 4].slice(0, left).map(l => newHero('knight', l)); refreshCoach();
+        if (G.coach.length !== 3 + u || G.coach[2 + u].level !== 0) return 'the last seat is not a volunteer at upgrade ' + u;
+        G.coach = G.coach.filter(h => h.level); render(); // the worst roll: every other arrival costs gold
+        for (let i = 0; i < 4 && G.roster.length < 4; i++) recruit(G.coach.findIndex(h => !recruitCost(h)));
+        if (G.roster.filter(heroReady).length !== 4) return `stuck with ${left} survivors at upgrade ${u}`;
+        if (G.coach.some(h => !h.level)) return 'a volunteer came with four ready heroes';
+      }
+      gotoEmbark(); UI.mission = 'exterior'; startExpedition(); return !!(EXP && !EXP.over) || 'the new party cannot march';
     });
     await step('economy: shuffling arrivals and dismissing heroes cost gold (shuffle price rises within a week)', async () => {
       await toHub({}); G.gold = 1000; refreshCoach(); const was = G.coach.map(h => h.id).join();

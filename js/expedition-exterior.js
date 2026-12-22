@@ -230,7 +230,7 @@ async function resumeExteriorLeg(){
 }
 /* Finalize arrival at a new exterior crossroads, update depth/tier, and lazily expand ahead. */
 async function arriveExterior(nextId){
- const s=scene(),to=EXP.map.rooms[nextId];
+ const s=scene(),exp=EXP,to=EXP.map.rooms[nextId];
  EXP.prevRoom=EXP.room; EXP.room=nextId; EXP.turns++;
  to.visited=true; to.uncharted=false; EXP.explored++;
  EXP.depth=to.depth!=null?to.depth:(EXP.depth||0)+1;
@@ -239,8 +239,9 @@ async function arriveExterior(nextId){
  if(!to.expanded)expandCrossroads(nextId);
  s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
- s.zoomT=1; s.focusXT=VW/2; s.busy=false;
- save(); updateHUD();
+ s.zoomT=1; s.focusXT=VW/2;
+ await settleBreaks(); if(EXP!==exp)return;
+ s.busy=false; save(); updateHUD();
  if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); return; }
  if(to.type==='milestone'){ campArrivalFx(to,campRecordArrival(to)); return; }
  if(isQuietTrack(to)&&!to.cleared)quietTrackCalm(to);

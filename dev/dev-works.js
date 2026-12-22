@@ -143,7 +143,9 @@
       gotoEmbark(); await DEV.sleep(40); if (!tap('#modal-root [data-act="stayHome"]') || !tap('[data-act="confirmYes"]')) return 'no Stay home button on the embark page';
       if (G.week !== w + 1 || G.gold !== g + 240 || a.stress !== 8 || b.resting || b.tavernUsed || G.reliefUsed.tavern) return `week ${G.week - w}, gold +${G.gold - g}`;
       if (homeWeek() || !homeWhy()) return 'two weeks at home in a row';
-      passWeek(); return !homeWhy() || 'still refused after a march: ' + homeWhy();
+      passWeek(); a.work = 'mine'; a.stress = 199; if (!/Everyone at work comes home first/.test(homeStripHTML())) return 'a tired worker reads: ' + homeStripHTML();
+      a.work = null; if (!/Nobody is at work/.test(homeStripHTML())) return 'an empty mine reads: ' + homeStripHTML();
+      return !homeWhy() || 'still refused after a march: ' + homeWhy();
     });
     await step('works: an old save without works loads empty; broken ones are repaired', async () => {
       await DEV.toHub({ empty: 1 }); const g = JSON.parse(JSON.stringify(G)); delete g.works; g.roster[0].work = 'mine';

@@ -55,7 +55,8 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
   start:Object.fromEntries(party.map(id=>{const h=heroById(id);
    return [id,{stress:Math.round(h.stress),xp:h.xp,level:h.level}];}))};
  const found=sc>0?discoverAtCamp(sc):null; // setting out from a camp is standing there too
- EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;});
+ EXP.party.forEach(id=>{const h=heroById(id); h.resolved=false;
+  h.breaking=!!h.breaking&&h.stress>=TUNE.stress.resolve;}); // broke on the way home: relief in the village settles it
  const s=scene(); s.errand=null; s.narrSeen={};
  s.camX=0;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0;s.facing=1;s.enterT=0;s.dark=0;s.transit=null;
  s.extZ=0;s.extCurve=0;s.extTurn=0;s.extRoadObj=null;s.flareT=0;

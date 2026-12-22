@@ -30,14 +30,15 @@ function summitProps(ctx,t,s){ const tr=s.transit;
  drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); }
 /** Board text of a way out of a clearing (the road's own boards price fights in gold; a trail names what is known). */
 function summitSignInfo(r){ const back=r.id===intBackId(EXP.room),m=mission(); let i;
- if(!r.visited&&!r.scouted&&torchBand()<4)i={ic:'?',lbl:Tx('Unexplored'),col:'#b6d2ec'}; // Radiant reads every way
+ const sight=doorSight(r); // the light decides, as for the doors and the map
+ if(sight===1)i=darkKind(r);
+ else if(!sight)i={ic:'?',lbl:torchBand()>0?Tx('Unexplored'):Tx('Unseen in the dark'),col:'#b6d2ec'};
  else if(r.peak)i={ic:'✝',lbl:Tx('The summit cross'),col:'#fff1bc'};
  else if(r.type==='boss')i={ic:'☠',lbl:place().bossRoom,col:'#ff8a78'};
  else if(r.alpha&&!r.cleared&&m.objective==='hunt')i={ic:'⚑',lbl:Tx('The Alpha’s tracks'),col:'#ff9d8c'};
  else if(r.type==='curio'&&!r.cleared&&findCurio(r.curio).beacon)i={ic:'✺',lbl:Tx('Weather cross'),col:'#ffd27a'};
  else if(r.cleared||r.type==='empty'||r.type==='entrance')i={ic:'·',lbl:r.type==='entrance'?Tx('The way down'):Tx('Quiet'),col:'#c6d6e6'};
  else i={...(EXT_SIGN_META[r.type]||EXT_SIGN_META.empty)};
- i=summitVeil(r,i,back);
  if(back)i={...i,lbl:`◀ ${Tx('Back')} · ${i.lbl}`};
  return i; }
 const SUMMIT_TRAILS=[Tx('Pilgrim Way'),Tx('Ridge Path'),Tx('Shepherds’ Track'),Tx('Cairn Trail'),Tx('Wind Gap'),Tx('Hermit’s Path'),

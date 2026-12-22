@@ -78,7 +78,7 @@ function village(ctx, P, log) {
   for (const id of P.build) { if (ctx.villageHouses()[id]) continue; const spot = ctx.vFirstSpot(id);
     if (spot && ctx.villageRaise(id, spot[0], spot[1])) log.push('+' + id); else break; }
   if (ctx.villageHouses().coach) {
-    if (G.roster.length + G.coach.length < 4) ctx.refreshCoach();
+    ctx.seatVolunteer(); // the game does this when the village is drawn
     // the most seasoned arrival first: a veteran when the gold (above --reserve) pays for it, else a free one
     for (let n = 0; n < 12 && G.roster.length < Math.min(P.roster, ctx.rosterCap()); n++) {
       const need = G.roster.filter(ctx.heroReady).length < 4, ok = h => { const c = ctx.recruitCost(h);
