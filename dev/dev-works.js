@@ -228,6 +228,14 @@
       G.gold = 3000; renderVillage(); tap('[data-act="villagePlanList"]'); tap('.vplan[data-a1="mine"]'); tap('.vplot');
       return (Number(G.gold) === 3000 - C('mine') && worksData().cleared.length === 2) || 'rebuild price ' + G.gold + ' cleared ' + worksData().cleared;
     });
+    await step('works page: scrolling never lifts a pressed choice over the fixed header', async () => {
+      await DEV.toVillage({ works: '1', freeze: '1' }); worksModal('mine');
+      const m = $('.modal'), g = $('.ws-btns .btn[aria-pressed="true"]'), h = $('.vm-head'), box = m.style.cssText; m.style.maxHeight = '260px';
+      m.scrollTop += g.getBoundingClientRect().top - h.getBoundingClientRect().top - 6;
+      const q = g.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, h.getBoundingClientRect().top + 20);
+      const ok = !!top && h.contains(top) && q.top < h.getBoundingClientRect().bottom; m.style.cssText = box; closeModal();
+      return ok || 'over the header: ' + (top && top.className);
+    });
     await step('works build: "place=lodge" lights the plots; a tap on the forest while placing keeps Build mode and the pick', async () => {
       await DEV.toVillage({ works: 'stakes', place: 'lodge', freeze: '1' });
       if ($$('.vplot').length !== 2 || !UI.vBuild) return 'lit plots ' + $$('.vplot').length;

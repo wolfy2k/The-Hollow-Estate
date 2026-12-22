@@ -1,2 +1,2 @@
-# dev/dev-works.js · 309 lines
+# dev/dev-works.js · 317 lines
 Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full

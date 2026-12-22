@@ -62,8 +62,9 @@ button.sel,button.sel:hover:not(:disabled){background:rgba(201,164,92,.16);borde
 .bi{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:portrait),(max-width:560px){.btn-ic .btn-lbl{display:none}.btn-ic{padding:0}}
 .btn-danger{border-color:rgba(200,90,80,.6);color:#f0a597}
-/* .btn-group: buttons joined into one segmented row (a choice of one, e.g. sorting); shares the borders, never wraps */
-.btn-group{display:flex;flex-wrap:nowrap}
+/* .btn-group: buttons joined into one segmented row (a choice of one, e.g. sorting); shares the borders, never wraps;
+   isolated: the pressed button rises above its neighbours only, never above a page's sticky header */
+.btn-group{display:flex;flex-wrap:nowrap;isolation:isolate}
 .btn-group>.btn{flex:1;min-width:0;padding-left:6px;padding-right:6px;border-radius:0;margin-left:-1px}
 .btn-group>.btn:first-child{border-radius:6px 0 0 6px;margin-left:0}
 .btn-group>.btn:last-child{border-radius:0 6px 6px 0}
