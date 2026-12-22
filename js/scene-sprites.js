@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-sprites.js
+/* The Hollow Estate · js/scene-sprites.js
    Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

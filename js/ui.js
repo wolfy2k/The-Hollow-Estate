@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/ui.js
+/* The Hollow Estate · js/ui.js
    Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

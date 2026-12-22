@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/ui-modal.js
+/* The Hollow Estate · js/ui-modal.js
    Modals, settings, tutorial guide card, help.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-places.js
+/* The Hollow Estate · js/data-places.js
    The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
    Read through place() (js/locations.js); a location's `narr` prefix swaps the narrator's pools (js/data-narration.js).
    Classic script (not a module): all js/ files share one global scope

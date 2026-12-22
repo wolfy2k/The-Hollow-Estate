@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/embark-drag.js
+/* The Hollow Estate · js/embark-drag.js
    Drag and drop on the embark page: party ranks and bench heroes.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

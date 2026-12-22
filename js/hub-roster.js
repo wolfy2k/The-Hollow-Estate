@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/hub-roster.js
+/* The Hollow Estate · js/hub-roster.js
    Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-gambles.js
+/* The Hollow Estate · js/scene-exterior-gambles.js
    Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
    Static art is baked once (campBake, 2x). Origin of every prop = ground centre (x,y). Shared helpers (findPost, findStrap,
    findIcicles) live here too.

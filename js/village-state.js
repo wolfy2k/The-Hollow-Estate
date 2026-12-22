@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village-state.js
+/* The Hollow Estate · js/village-state.js
    Map village (the village screen): which house stands where on the build grid,
    plans, build/demolish rules, subtitles on the houses. Pure state, no DOM.
    Classic script (not a module): all js/ files share one global scope

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition.js
+/* The Hollow Estate · js/expedition.js
    Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

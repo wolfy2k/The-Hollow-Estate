@@ -1,4 +1,4 @@
-/* One Ještěd Road run played through the game's own flow: startExpedition, the signpost boards (expandCrossroadsOn), moveToRoom
+/* One Mountain Road run played through the game's own flow: startExpedition, the signpost boards (expandCrossroadsOn), moveToRoom
    (ambushes, road curios, torch drain, fights), camps (campRecordArrival, restAtCamp, eatFood, useOil) and extractAtMilestone /
    finishExpedition. The bot decides only what a player decides:
      boards   'read' (default): what the signpost says (roadBoardFit: the Fit word for the party as it is now): the safest Foes board

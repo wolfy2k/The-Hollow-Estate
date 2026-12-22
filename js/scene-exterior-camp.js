@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-camp.js
+/* The Hollow Estate · js/scene-exterior-camp.js
    Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
    clearing, patched shelter tents, stacked expedition gear, a harnessed draft horse hitched to the
    waiting village carriage, and a wrought-iron camp standard on the signpost.

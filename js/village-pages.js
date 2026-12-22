@@ -1,4 +1,4 @@
-﻿/* The Hollow Estate — Ještěd · js/village-pages.js
+﻿/* The Hollow Estate · js/village-pages.js
    The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
    The rules they call (relief, treatments, hero upgrades, recruiting, the storehouse) stay in hub-town.js / hub-roster.js.
    Classic script (not a module): all js/ files share one global scope

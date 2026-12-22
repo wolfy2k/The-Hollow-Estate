@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-enemies.js
+/* The Hollow Estate · js/data-enemies.js
    Enemy definitions and skill sets.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -71,7 +71,7 @@ const ENEMIES={
  mold:{name:'Moss Matron',img:'assets/e-mold.webp',back:1,hp:40,dmg:[4,8],spd:2,dodge:0,prot:8,crit:4,small:1,
   skills:[{n:'Spore Cloud',from:[1,2,3],to:'allE',acc:80,crit:0,mult:.3,fx:{blight:[2,3,60]}},
           {n:'Bog Embrace',from:[1,2],to:[1,2],acc:88,crit:4,mult:.8,fx:{blight:[4,3,75],healSelf:5}}]},
- /* Wave 2 (folk horror of the Ještěd road) */
+ /* Wave 2 (folk horror of the mountain road) */
  herbwife:{name:'Herbwife',img:'assets/e-herbwife.webp',back:1,hp:24,dmg:[4,8],spd:4,dodge:4,prot:0,crit:6,
   skills:[{n:'Poison Root Lash',from:[1,2,3],to:[1,2],acc:88,crit:6,mult:.8,fx:{blight:[3,3,70]}},
           {n:'Tonic Splash',from:[2,3,4],to:[2,3,4],acc:86,crit:4,mult:.5,fx:{blight:[2,3,80],healSelf:3}}]},

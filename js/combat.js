@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/combat.js
+/* The Hollow Estate · js/combat.js
    Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

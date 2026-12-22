@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-tuning.js
+/* The Hollow Estate · js/data-tuning.js
    Central balance, threshold, chance and combat-timing constants.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -130,7 +130,7 @@ const TUNE={
    // Set 2026-12-21 with `npm run sim -- runs`: full pay from mid-Comfortable, so a village-edge run stops out-earning a
    // start at the party's own depth (L6 g6: edge 2,960 vs camp 5 3,120 vs camp 15 2,350; before: 7,470 vs 2,000).
    payAt:.6, payExp:3, payMin:.1, payMax:1.3}},
- // the Ještěd Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
+ // the Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)
  summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:1},
@@ -180,7 +180,7 @@ const TUNE={
   newBestCrests:1,         // crests for reaching a camp beyond your best
   estateCamp:6,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:14,            // ... and the same for the Drowned Mine
-  summitCamp:22,          // ... and the Ještěd Summit
+  summitCamp:22,          // ... and the Summit
   campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
   fightSecondChance:.3,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)

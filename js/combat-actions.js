@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/combat-actions.js
+/* The Hollow Estate · js/combat-actions.js
    Combat player actions: select a skill, unit info, provisions, move, pass, flee.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

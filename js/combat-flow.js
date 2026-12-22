@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/combat-flow.js
+/* The Hollow Estate · js/combat-flow.js
    Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

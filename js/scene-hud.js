@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-hud.js
+/* The Hollow Estate · js/scene-hud.js
    Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

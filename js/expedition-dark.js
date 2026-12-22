@@ -10,7 +10,7 @@ function signHidden(r,band=torchBand()){
 
 /** A signpost as the light lets it read: in full from Bright up; Dim drops the Fit word and the gold; Flickering shows the kind
     only (foes, a find, a track). */
-/** A Ještěd Summit clearing's signpost in the dark: Flickering shows only foes, a find or a way, Pitch Black nothing; the way
+/** A Summit clearing's signpost in the dark: Flickering shows only foes, a find or a way, Pitch Black nothing; the way
     back, the summit cross and the boss's clearing always read. */
 function summitVeil(r,info,back,band=torchBand()){
  if(band>=2||r.visited||back||r.peak||r.type==='boss'||r.type==='entrance')return info;
@@ -33,7 +33,7 @@ function intentVeil(it,band=torchBand()){
  if(band===1)return {...it,kind:'unseen',label:`? ${Tx('Unclear')}`,short:'',col:'#9aa6b8'};
  return {kind:'unseen',label:`? ${Tx('Unseen')}`,short:'',col:'#8a96a8',tgt:''}; }
 
-/** Out in the open (the road, the Ještěd Summit's clearings) in Pitch Black, a will-o'-wisp may lead the party to another
+/** Out in the open (the road, the Summit's clearings) in Pitch Black, a will-o'-wisp may lead the party to another
     unvisited way than the one chosen (strayChance): never into a camp, a gate, the summit cross or a boss, never back. */
 function strayTarget(nextId){
  const M=EXP.map,open=isExterior()||place().narr==='summit',back=isExterior()?-1:EXP.prevRoom;

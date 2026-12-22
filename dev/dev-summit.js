@@ -1,4 +1,4 @@
-/* The Hollow Estate: Ještěd Summit regression checks (run inside smoke(); suite tag "summit").
+/* The Hollow Estate: Summit regression checks (run inside smoke(); suite tag "summit").
    Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
    on the map and in play, every clearing's look, its curios, Krakonoš's turn at half HP, and what winning it does. */
 'use strict';

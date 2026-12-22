@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data.js
+/* The Hollow Estate · js/data.js
    Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

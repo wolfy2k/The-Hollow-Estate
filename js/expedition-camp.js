@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-camp.js
+/* The Hollow Estate · js/expedition-camp.js
    Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
    A camp is the old "Village Milestone" (internal room type string 'milestone' kept for save compatibility).
    Classic script (not a module): all js/ files share one global scope

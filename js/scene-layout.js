@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-layout.js
+/* The Hollow Estate · js/scene-layout.js
    Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

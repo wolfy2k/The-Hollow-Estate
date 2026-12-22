@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-finds.js
+/* The Hollow Estate · js/scene-exterior-finds.js
    Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
    woodcutter's stack and hunter's high seat. Static parts are baked once (campBake, 2x); only the
    swinging cage, the kiln's vents and its smoke are drawn live. Origin of every prop = ground centre (x,y).

@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-summit-land.js
-   The Ještěd Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+/* The Hollow Estate · js/scene-interior-summit-land.js
+   The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
    (js/scene-interior-summit-scape.js, -ground.js) and its ways out are plates on a trail sign (the road's signpost,
    restyled). Only the picture changes: the summit's map, quests and walks stay the estate's (EXP.mode 'interior').
    Classic script (not a module): all js/ files share one global scope

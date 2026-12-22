@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/dev-menu.js
+/* The Hollow Estate · js/dev-menu.js
    Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
    (village: gold, houses, heroes, weeks · road: next camp, ambush · estate: reveal map · combat: win / lose · …).
    Off for players. Turn it on once with ?devmenu=1 (remembered in localStorage), off with ?devmenu=0,

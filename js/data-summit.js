@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/data-summit.js
-   The Ještěd Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+/* The Hollow Estate · js/data-summit.js
+   The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
    Its quests are of other kinds than the estate's and the mine's (rules: js/expedition-summit.js, docs/DESIGN-LOCATIONS.md):
    ascent (reach the summit cross), kindle (light beacons), hunt (beat the White Alpha three times), race (before the storm).
    Classic script (not a module): all js/ files share one global scope

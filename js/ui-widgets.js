@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/ui-widgets.js
+/* The Hollow Estate · js/ui-widgets.js
    Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

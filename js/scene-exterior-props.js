@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-props.js
+/* The Hollow Estate · js/scene-exterior-props.js
    Central weathered wooden crossroads signpost with adaptive forward boards
    & scrolled iron lantern, plus 6 richly detailed gothic outdoor props.
    Classic script (not a module): all js/ files share one global scope

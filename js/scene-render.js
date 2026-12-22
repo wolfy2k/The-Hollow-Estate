@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-render.js
+/* The Hollow Estate · js/scene-render.js
    Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-skillbar.js
+/* The Hollow Estate · js/scene-skillbar.js
    Expedition dock: action bar, combat skill cards and target/retreat preview.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -13,7 +13,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (197) Central balance, threshold, chance and combat-timing constants.
-- js/data-summit.js (173) The Ještěd Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+- js/data-summit.js (173) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (191) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (248) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -56,7 +56,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-lantern-art.js (92) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
 - js/scene-exterior-sprites.js (234) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (233) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
-- js/scene-exterior-sky.js (195) Exterior sky, aurora, moon, Ještěd mountain pass, distant ridges and mid-ground forest.
+- js/scene-exterior-sky.js (195) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
 - js/scene-exterior-road.js (286) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
 - js/scene-exterior.js (164) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (39) Canvas background entry point (road or estate room) and the light on the floor under the party.
@@ -73,14 +73,14 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-doors.js (143) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
 - js/scene-interior-mine.js (249) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (196) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
-- js/scene-interior-summit-land.js (48) The Ještěd Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
-- js/scene-interior-summit-scape.js (166) The Ještěd Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
+- js/scene-interior-summit-land.js (48) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+- js/scene-interior-summit-scape.js (166) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (98) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-interior-summit-snow.js (82) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
 - js/scene-props.js (320) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (171) Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
 - js/scene-props-mine.js (138) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
-- js/scene-props-summit.js (217) Room objects of the Ještěd Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
+- js/scene-props-summit.js (217) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
 - js/scene-exterior-props.js (307) Central weathered wooden crossroads signpost with adaptive forward boards
 - js/scene-exterior-coach.js (172) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
 - js/scene-camp-art.js (155) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
@@ -95,12 +95,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-camp.js (334) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
 - js/expedition-dark.js (55) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (52) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
-- js/expedition-exterior.js (288) Endless exterior expedition ("The Ještěd Road"): lazy forward-only
+- js/expedition-exterior.js (288) Endless exterior expedition ("The Mountain Road"): lazy forward-only
 - js/expedition-map.js (76) The road map panel (M): the trail walked, the crossroads in reach, its buttons.
 - js/expedition-walk.js (176) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (218) Expedition rooms: stress, loot, curios, treasure, resting.
-- js/expedition-summit.js (96) The quest kinds of the Ještěd Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
+- js/expedition-summit.js (96) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (216) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (187) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (152) Combat player actions: select a skill, unit info, provisions, move, pass, flee.

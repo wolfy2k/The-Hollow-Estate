@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-bg-fx.js
+/* The Hollow Estate · js/scene-bg-fx.js
    Canvas atmosphere: edge vignette and drifting snow.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

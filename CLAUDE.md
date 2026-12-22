@@ -58,7 +58,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 
-- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`, the Ještěd Summit runs on it too but draws its clearings as its own outdoor landscape: `scene-interior-summit-*.js`), Light & dark (`sceneLight`, lantern).
+- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`, the Summit runs on it too but draws its clearings as its own outdoor landscape: `scene-interior-summit-*.js`), Light & dark (`sceneLight`, lantern).
 
 ## Recipes
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Answer balance questions with `npm run sim` (try a change first with `--set=path=value`), not by guessing; then fight via a fixture.
@@ -76,7 +76,7 @@ painted as separate complete parts: `docs/PARTS-SHEET.md`) and walk on a motion-
 review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_review.py <cls> --video` before showing it.
 
 ## Design rules & status
-Owner decisions for the Ještěd Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
+Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
 The village economy (empty start, building prices and charters, the 8 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.

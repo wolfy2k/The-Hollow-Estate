@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/combat-effects.js
+/* The Hollow Estate · js/combat-effects.js
    Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village-guide.js
+/* The Hollow Estate · js/village-guide.js
    First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
    The step is worked out from the campaign and the screen (nothing to get stuck, a reload changes nothing); it ends when the first
    expedition sets out, on Skip, or with the tutorial switched off in Settings.

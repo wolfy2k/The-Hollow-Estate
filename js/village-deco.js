@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village-deco.js
+/* The Hollow Estate · js/village-deco.js
    Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
    skirts, crisp scalloped watercolor snowdrifts, carved snow-rimmed mud & cobble lanes, smooth offscreen nocturnal
    forest canopy shadow mask, and warm amber snow lighting, painted once on a cached canvas.
@@ -179,7 +179,7 @@ function vCobbles(c,lines,rnd,dense){
    c.beginPath(); c.roundRect(-w*.5,-h*.5,w,h,.016); c.fill(); c.stroke();
    c.fillStyle='rgba(224,238,252,.24)'; c.fillRect(-w*.34,-h*.38,w*.68,h*.22);
    c.restore(); } } }
-/** Crisp snow-rimmed mud & cobble village lanes, door aprons, location spurs and meandering Ještěd Road. */
+/** Crisp snow-rimmed mud & cobble village lanes, door aprons, location spurs and meandering Mountain Road. */
 /** The lane surface per stage: mud (no cobbles, a brown wash), today's loose cobbles, or paving (cobbles twice over). */
 function vLaneSurface(c,lanes,rnd){ const m=VSTYLE.stage[villageStage()].lane;
  if(m==='mud'){ for(const l of lanes)vStrokePoly(c,l,.2,'rgba(96,74,56,.42)'); return; }

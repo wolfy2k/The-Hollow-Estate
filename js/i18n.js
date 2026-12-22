@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/i18n.js
+/* The Hollow Estate · js/i18n.js
    Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
    English lives in the code and is the key; a language pack (js/lang/<code>.js) maps it to its own words. Guide: docs/TEXTS.md.
    Classic script (not a module): all js/ files share one global scope

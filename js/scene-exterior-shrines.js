@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-shrines.js
+/* The Hollow Estate · js/scene-exterior-shrines.js
    Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

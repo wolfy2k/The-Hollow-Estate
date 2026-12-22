@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-lantern-art.js
+/* The Hollow Estate · js/scene-lantern-art.js
    The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
    light gauge (four panes = the four light bands), a living flame, and the chain it hangs from on a hero's belt.
    Shared by the carried lantern (exploreLantern, scene-passes.js) and the one set down by the camp fire (campLanternProp).

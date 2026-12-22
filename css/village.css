@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd: map village (Settings → Village → Map). Loads after expedition.css.
+/* The Hollow Estate: map village (Settings → Village → Map). Loads after expedition.css.
    One world (canvas terrain + DOM houses) inside a scroller; corner HUD; Build mode. Houses never scale; hover = glow + label. */
 /* ===== Map & world ===== */
 body.bg-village{overflow:hidden;background:#060b13}

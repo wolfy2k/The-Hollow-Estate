@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village-build.js
+/* The Hollow Estate · js/village-build.js
    Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
    demolish (the charter stays, so raising it again is free).
    Outside Build mode a click on empty ground does nothing.

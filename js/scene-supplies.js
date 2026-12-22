@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-supplies.js
+/* The Hollow Estate · js/scene-supplies.js
    Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

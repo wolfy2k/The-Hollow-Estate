@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-doors.js
+/* The Hollow Estate · js/scene-doors.js
    Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

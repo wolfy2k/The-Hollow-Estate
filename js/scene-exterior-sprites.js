@@ -1,7 +1,7 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-sprites.js
+/* The Hollow Estate · js/scene-exterior-sprites.js
    Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
    exterior renderer: distinct depth-band winter skies, prominent grounded
-   Ještěd mountain chain, organic conifer skylines, asymmetric winter spruces,
+   the mountain chain, organic conifer skylines, asymmetric winter spruces,
    gnarled birches, and weathered roadside masonry/fences.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -10,7 +10,7 @@ let _extSky=null,_extSkyKey='',_extMtn=null,_extMtnKey='';
 function extHash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 /* Pre-baked vertical winter sky per depth band:
    0 = Village Dusk (amber-violet twilight), 1 = High Ridge (boreal aurora base),
-   2 = Ještěd Storm (brooding indigo-slate blizzard). */
+   2 = Mountain Storm (brooding indigo-slate blizzard). */
 function extSkyCache(w,h,band){
  const key=w+'x'+h+'|'+band;
  if(_extSky&&_extSkyKey===key)return _extSky;
@@ -68,7 +68,7 @@ function extSkyCache(w,h,band){
  g.fillStyle=hg; g.fillRect(0,h*.56,w,h*.44);
  _extSky=c; _extSkyKey=key; return c;
 }
-/* Mountain mass vertical gradient shared by the rolling ridge and Ještěd massif. */
+/* Mountain mass vertical gradient shared by the rolling ridge and the main massif. */
 function extMtnGrad(g,y0,y1,band){
  const mg=g.createLinearGradient(0,y0,0,y1);
  if(band===0){ mg.addColorStop(0,'#2f4463'); mg.addColorStop(.42,'#1b2e48'); mg.addColorStop(1,'#0c1626'); }
@@ -76,9 +76,9 @@ function extMtnGrad(g,y0,y1,band){
  else{ mg.addColorStop(0,'#1e2e44'); mg.addColorStop(.48,'#111e30'); mg.addColorStop(1,'#09111d'); }
  return mg;
 }
-/* Iconic Ještěd tower: a slender hyperboloid flaring into the hotel ring at its foot, a needle mast above.
+/* Iconic mountain tower: a slender hyperboloid flaring into the hotel ring at its foot, a needle mast above.
    Returns the y of the beacon (needle tip). */
-function extJestedTower(g,peakX,peakY,h,band){
+function extPeakTower(g,peakX,peakY,h,band){
  const th=Math.min(118,Math.max(50,h*.22)),tw=th*.3;
  const ty=Math.max(peakY(peakX-tw),peakY(peakX+tw))+4,top=ty-th,nw=tw*.13;
  const shell=()=>{ g.beginPath(); g.moveTo(peakX-tw,ty);
@@ -109,8 +109,8 @@ function extJestedTower(g,peakX,peakY,h,band){
  g.fillStyle=sn; g.beginPath(); g.ellipse(peakX,ty+4,tw*1.3,5,0,0,6.283); g.fill();
  return top-th*.42;
 }
-/* Ještěd's ridge line: a broad cone on a pedestal with shoulders, crags strongest near the summit. */
-function extJestedProfile(h,peakX){ const baseY=h;
+/* The main peak's ridge line: a broad cone on a pedestal with shoulders, crags strongest near the summit. */
+function extPeakProfile(h,peakX){ const baseY=h;
  return x=>{
   const d=Math.abs(x-peakX),u=d/255,near=Math.exp(-u*u*.7);
   const ped=Math.exp(-Math.pow(d/320,2))*h*.12;
@@ -124,7 +124,7 @@ function extJestedProfile(h,peakX){ const baseY=h;
  };
 }
 /* Fall-line ribs and gullies down the massif: moonlit snow on each rib's west face, shadow on its east. */
-function extJestedRibs(g,peakX,peakY,baseY){
+function extPeakRibs(g,peakX,peakY,baseY){
  for(let i=0;i<70;i++){
   const off=(extHash(i*3.7+.4)-.5)*640,x0=peakX+off,top=peakY(x0)+2;
   const y0=top+(i%3?extHash(i*9.3)*(baseY-top)*.45:0); // a third start on the crest, the rest mid-slope
@@ -142,7 +142,7 @@ function extJestedRibs(g,peakX,peakY,baseY){
  }
 }
 /* Rock speckle and a treeline of tiny spruces on the lower slopes (gives the massif its scale). */
-function extJestedTexture(g,peakX,peakY,peakW,baseY,h){
+function extPeakTexture(g,peakX,peakY,peakW,baseY,h){
  for(let i=0;i<900;i++){ const x=extHash(i*1.91)*peakW,y=peakY(x)+extHash(i*2.73)*(baseY-peakY(x)),r=extHash(i*.71);
   g.fillStyle=r<.6?`rgba(2,6,14,${.18*r})`:`rgba(215,232,250,${.16*(r-.5)})`; g.fillRect(x,y,1.4,1.4); }
  const tl=baseY-h*.2;
@@ -152,11 +152,11 @@ function extJestedTexture(g,peakX,peakY,peakW,baseY,h){
   g.fillStyle='rgba(6,13,24,.72)'; g.beginPath(); g.moveTo(x,y-th); g.lineTo(x-th*.32,y); g.lineTo(x+th*.32,y); g.closePath(); g.fill();
   g.fillStyle='rgba(210,228,248,.22)'; g.beginPath(); g.moveTo(x,y-th); g.lineTo(x-th*.14,y-th*.55); g.lineTo(x,y-th*.62); g.fill(); }
 }
-/* Standalone unique Ještěd peak & tower sprite (drawn once, never tiled across wide screens). */
-function extJestedSprite(h,band){
+/* Standalone unique main peak & tower sprite (drawn once, never tiled across wide screens). */
+function extPeakSprite(h,band){
  const peakW=920,peakX=peakW/2,baseY=h;
  const c=document.createElement('canvas'); c.width=peakW; c.height=h;
- const g=c.getContext('2d'),peakY=extJestedProfile(h,peakX);
+ const g=c.getContext('2d'),peakY=extPeakProfile(h,peakX);
  const summitY=peakY(peakX);
  g.beginPath(); g.moveTo(0,baseY);
  for(let x=0;x<=peakW;x+=3)g.lineTo(x,peakY(x));
@@ -170,8 +170,8 @@ function extJestedSprite(h,band){
  const shG=g.createLinearGradient(peakX-10,0,peakX+260,0);
  shG.addColorStop(0,'rgba(6,11,22,0)'); shG.addColorStop(.25,'rgba(6,11,22,.32)'); shG.addColorStop(1,'rgba(6,11,22,.2)');
  g.fillStyle=shG; g.fillRect(peakX-10,summitY,peakW-peakX+10,baseY-summitY);
- extJestedRibs(g,peakX,peakY,baseY);
- extJestedTexture(g,peakX,peakY,peakW,baseY,h);
+ extPeakRibs(g,peakX,peakY,baseY);
+ extPeakTexture(g,peakX,peakY,peakW,baseY,h);
  const fog=g.createLinearGradient(0,baseY-h*.3,0,baseY); // valley haze swallowing the foot of the massif
  fog.addColorStop(0,'rgba(120,150,190,0)'); fog.addColorStop(1,'rgba(120,150,190,.2)');
  g.fillStyle=fog; g.fillRect(0,baseY-h*.3,peakW,h*.3);
@@ -179,15 +179,15 @@ function extJestedSprite(h,band){
  // moonlit crest along the west ridge, fading down the slope
  for(let x=peakX-300;x<peakX+40;x+=4){ const a=.42*Math.max(0,1-Math.abs(x-peakX+60)/260);
   g.strokeStyle=`rgba(226,240,255,${a})`; g.lineWidth=1.6; g.beginPath(); g.moveTo(x,peakY(x)); g.lineTo(x+4,peakY(x+4)); g.stroke(); }
- const tipY=extJestedTower(g,peakX,peakY,h,band);
+ const tipY=extPeakTower(g,peakX,peakY,h,band);
  return {canvas:c,peakW,peakX,tipY};
 }
-/* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique Ještěd sprite. */
+/* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique main-peak sprite. */
 function extMountainCache(h,band){
  const tileW=1680,key=tileW+'x'+h+'|'+band;
  if(_extMtn&&_extMtnKey===key)return _extMtn;
  const baseY=h;
- // distant pale mountain range behind Ještěd
+ // distant pale mountain range behind the main peak
  const far=document.createElement('canvas'); far.width=tileW; far.height=h;
  const fg=far.getContext('2d');
  fg.beginPath(); fg.moveTo(0,baseY);
@@ -199,7 +199,7 @@ function extMountainCache(h,band){
  fg.lineTo(tileW,baseY); fg.closePath();
  fg.fillStyle=band===0?'rgba(54,66,92,.54)':band===1?'rgba(26,56,80,.52)':'rgba(24,37,56,.62)';
  fg.fill();
- // closer dark Bohemian foothill ridge + valley mist (tiled in front of Ještěd's lower flanks)
+ // closer dark Bohemian foothill ridge + valley mist (tiled in front of the main peak's lower flanks)
  const ridge=document.createElement('canvas'); ridge.width=tileW; ridge.height=h;
  const rg=ridge.getContext('2d');
  const ridgeY=x=>{
@@ -227,7 +227,7 @@ function extMountainCache(h,band){
  mist.addColorStop(.68,`rgba(142,182,222,${band===2?.24:.20})`);
  mist.addColorStop(1,'rgba(14,24,40,.42)');
  rg.fillStyle=mist; rg.fillRect(0,h*.62,tileW,h*.38);
- const jp=extJestedSprite(h,band);
- const out={far,ridge,tileW,jested:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
+ const jp=extPeakSprite(h,band);
+ const out={far,ridge,tileW,peak:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
  _extMtn=out; _extMtnKey=key; return out;
 }

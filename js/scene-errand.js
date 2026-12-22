@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-errand.js
+/* The Hollow Estate · js/scene-errand.js
    The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
    current layout and a progress value. Nothing here stores pixels, so a resize or an orientation change can never
    leave him in a stale place. The walk itself (timing, who is picked) is expedition-errand.js.

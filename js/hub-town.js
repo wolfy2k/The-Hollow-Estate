@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/hub-town.js
+/* The Hollow Estate · js/hub-town.js
    Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-lantern.js
+/* The Hollow Estate · js/scene-lantern.js
    The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
    the lantern panel it opens (every light level and its effects, when the next one comes, oil), and the banner when
    a light level is lost. The panel shares the map's floating panel (#minimap) and state pattern, so only one is open.

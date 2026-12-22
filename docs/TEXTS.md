@@ -2,7 +2,7 @@
 
 ## Premise and tone (owner decision, 2026-12-22)
 - **Never name the mountain** (owner, 2026-12-22): no "Ještěd" anywhere a player can read. It is the mountain, the summit, the tower,
-  the Mountain Road; its picture stays. Old names in code, comments, docs and the save key are internal. `npm run check` enforces it.
+  the Mountain Road; its picture stays. The code does not use the name either. `npm run check` enforces it.
 - The player is the **reeve** (rychtář) of a ruined village beneath the mountain, elected because nobody else raised a hand. The village stood
   empty for thirty winters. The player **inherits nothing** and does not own the Hollow Estate: it belongs to the old lord's family,
   whose crests, busts, silver and portraits turn up in finds.

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/hub.js
+/* The Hollow Estate · js/hub.js
    Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

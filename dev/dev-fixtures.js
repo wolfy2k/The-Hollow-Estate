@@ -140,7 +140,7 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
-  /** Exterior expedition fixture ("The Ještěd Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
+  /** Exterior expedition fixture ("The Mountain Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
   async function toExterior(p) {
     await toEmbark();
     if (p.estate) G.locations.estate = 'discovered'; // the road then offers the next location's board

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-fx.js
+/* The Hollow Estate · js/scene-fx.js
    Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

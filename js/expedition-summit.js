@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/expedition-summit.js
-   The quest kinds of the Ještěd Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
+/* The Hollow Estate · js/expedition-summit.js
+   The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
    ascent = reach the summit cross (the far room, `peak`), kindle = light beacons (curios with `beacon`), hunt = beat the White
    Alpha in `need` of the rooms that hold it (`alpha`; it runs off until the last), race = explore before the storm (EXP.storm).
    Their progress is EXP.goal (ascent 0/1, beacons lit, alpha beaten); race counts EXP.explored.

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/locations.js
+/* The Hollow Estate · js/locations.js
    Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
    A location's board appears on a camp signpost at its own camp: reaching it discovers the place, and the sign is its door;
    tapping the board = discovery (the party stays at the camp; entering a location happens from the village).

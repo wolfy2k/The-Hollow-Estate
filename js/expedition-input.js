@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-input.js
+/* The Hollow Estate · js/expedition-input.js
    Pointer/keyboard input inside expeditions and combat target cycling.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,7 +1,7 @@
 # Map village
 
 The map village is THE village screen (the old classic hub, a painted scene with place buttons and tabs, was removed). It is one
-continuous world: the village, the Road Gate and the Ještěd Road. `render()` draws it for `UI.screen==='hub'`.
+continuous world: the village, the Road Gate and the Mountain Road. `render()` draws it for `UI.screen==='hub'`.
 `renderHub()` hands over to `renderVillage()` when the map is on. Nothing else in the game changed: roster, upgrades, relief,
 graveyard, stagecoach and embark are reused.
 

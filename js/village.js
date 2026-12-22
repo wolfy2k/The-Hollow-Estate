@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village.js
+/* The Hollow Estate · js/village.js
    Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
    VGRID x VGRID grid of 2x2 houses, the Road Gate in its own strip beside the grid, camps and locations along the road.
    Minimal corner HUD (Roster, Journal, Build); everything else lives on the houses or in modals.

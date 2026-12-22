@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/expedition-exterior.js
-   Endless exterior expedition ("The Ještěd Road"): lazy forward-only
+/* The Hollow Estate · js/expedition-exterior.js
+   Endless exterior expedition ("The Mountain Road"): lazy forward-only
    crossroads generator, depth scaling, two-phase road legs, and extraction.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

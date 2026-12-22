@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-missions.js
+/* The Hollow Estate · js/data-missions.js
    Mission objectives and room curio outcome tables.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

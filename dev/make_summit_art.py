@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the two figures of the Ještěd Summit from paintings the game already has (no image generator needed):
+"""Builds the two figures of the Summit from paintings the game already has (no image generator needed):
   assets/e-alpha.webp     the White Alpha: the snowdrift stalker re-coloured frost-white, eyes of ice, a little bigger
   assets/e-krakonos.webp  Krakonoš: the antlered warden turned storm-grey, antlers taken off, a wide felt hat with snow on the
                           brim and a long white beard put on, rime on everything that faces up

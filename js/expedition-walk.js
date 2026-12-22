@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-walk.js
+/* The Hollow Estate · js/expedition-walk.js
    Expedition movement: provisions use, walking between rooms, corridor events.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

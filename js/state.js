@@ -1,10 +1,10 @@
-/* The Hollow Estate — Ještěd · js/state.js
+/* The Hollow Estate · js/state.js
    Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== STATE ============================== */
-const SAVE_KEY='hollow-estate-jested-v2';
+const SAVE_KEY='hollow-estate-campaign';
 /** @type {Game} */ let G=null;
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */

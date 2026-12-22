@@ -16,7 +16,7 @@
        Guild level is short of (the nearer one)
    EXPEDITION, one per week (finishExpedition passes the week, as in the game)
      a posted location quest not cleared yet whose Fit (partyFit) is --fit or better (default Comfortable), earliest location first,
-     in its schedule order (the boss when posted), and not failed within the last --retry weeks (default 4); else the Ještěd Road from --from (default 0, the village edge: a run pays
+     in its schedule order (the boss when posted), and not failed within the last --retry weeks (default 4); else the Mountain Road from --from (default 0, the village edge: a run pays
      most from there; fit = the highest camp up to the best whose road foes the same Fit formula rates --fit or better; or best,
      best-N, N; pay = the first camp where the road pays the party in full, as embark says; push = the best camp when the
      stretch beyond reads --fit or better for the fresh party, else pay) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and

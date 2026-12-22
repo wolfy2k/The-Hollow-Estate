@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-finish.js
+/* The Hollow Estate · js/expedition-finish.js
    Expedition end: retreat, finish and summary, campaign recap, return to village.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

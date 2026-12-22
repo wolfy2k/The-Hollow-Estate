@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/embark.js
+/* The Hollow Estate · js/embark.js
    Expedition preparation screen: objective, party of four, provisions.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

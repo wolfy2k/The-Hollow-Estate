@@ -1,4 +1,4 @@
-# Image prompts: enemies of the Ještěd Summit (Muse AI or any image generator)
+# Image prompts: enemies of the Summit (Muse AI or any image generator)
 
 The summit has two new foes. Today both are code-made placeholders built from older paintings (`dev/make_summit_art.py`):
 - `assets/e-krakonos.webp` (boss, 540x900): the antlered warden repainted storm-grey, with a hat and beard laid on top. It reads as
@@ -93,7 +93,7 @@ Then measure the lit spots with `python tools/winfind.py assets/v-summit.webp` a
 
 **Location card** (`assets/loc-summit.webp`, 1200x750, landscape, full scene, no cutout):
 ```
-Night on the bare summit of Ještěd above the forest line: crags crusted with snow, a line of waymark posts going up into
+Night on the bare summit of a Bohemian mountain above the forest line: crags crusted with snow, a line of waymark posts going up into
 drifting cloud, a full moon. In the middle, Krakonoš, the old lord of the mountains, stands on the path with his staff, his
 grey beard and broad hat white with rime, eyes glowing pale blue. Wind tearing snow off the ridges. Cold, lonely, huge.
 ```

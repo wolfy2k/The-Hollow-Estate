@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-classes.js
+/* The Hollow Estate · js/data-classes.js
    Hero classes and their combat skills.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

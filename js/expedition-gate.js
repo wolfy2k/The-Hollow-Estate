@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-gate.js
+/* The Hollow Estate · js/expedition-gate.js
    A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
    place's posted quests; going in banks the road run exactly like Ride Home (its summary, a week passes), then the same
    party walks in with the pack it carries. An idle trip (no fight, nothing carried) goes straight in.

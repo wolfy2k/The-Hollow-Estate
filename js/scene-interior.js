@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior.js
+/* The Hollow Estate · js/scene-interior.js
    Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
    furniture, foreground), the room's door slots, and the composition of a frame. No painting is used.
    Classic script (not a module): all js/ files share one global scope
@@ -106,7 +106,7 @@ function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt)
  bgEdgeVignette(ctx);
  intMotes(s,dt);
 }
-/** Night sky, Ještěd and falling snow: drawn only where the wall has window openings. */
+/** Night sky, the mountain and falling snow: drawn only where the wall has window openings. */
 function intOutside(ctx,t,g,P,art){ if(!art.wins.length)return;
  const O=intOutsideArt(g),rm=reducedMotion();
  for(const w of art.wins){ const x=w.x-P*g.wf,sx=clamp(w.x*.9-P*.06+20,0,O.width-w.w);

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-coach.js
+/* The Hollow Estate · js/scene-exterior-coach.js
    Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-narration.js
+/* The Hollow Estate · js/data-narration.js
    Narrator lines, barks and non-repeating line picker.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

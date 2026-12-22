@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-life.js
+/* The Hollow Estate · js/scene-exterior-life.js
    Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
    interior dust/fog. Everything is cosmetic (extHash, never RNG), gated on reducedMotion(), drawn over/around the sprite.
    Classic script (not a module): all js/ files share one global scope and must load in the order listed in index.html. */

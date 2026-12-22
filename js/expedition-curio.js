@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-curio.js
+/* The Hollow Estate · js/expedition-curio.js
    Expedition rooms: stress, loot, curios, treasure, resting.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

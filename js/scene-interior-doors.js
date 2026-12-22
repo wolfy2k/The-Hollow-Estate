@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-doors.js
+/* The Hollow Estate · js/scene-interior-doors.js
    Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
    ajar (visited) or swing open as the party leaves, and the same doorway seen at an angle in a side wall.
    Classic script (not a module): all js/ files share one global scope

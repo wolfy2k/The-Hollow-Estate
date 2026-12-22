@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-plates.js
+/* The Hollow Estate · js/scene-plates.js
    Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

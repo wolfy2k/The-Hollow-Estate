@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-poses.js
+/* The Hollow Estate · js/scene-poses.js
    Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
    The frames are drawn by the rig (pkAct, scene-paint-rig.js) at idle moments and baked here a few at a time; until a
    set is baked, with reduced motion, or for a class without a rig, the hero keeps his still figure.

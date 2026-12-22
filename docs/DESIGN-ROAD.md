@@ -1,4 +1,4 @@
-# Design rules: the Ještěd Road (owner decisions, keep them)
+# Design rules: the Mountain Road (owner decisions, keep them)
 
 - The road is the core level and the only one on a new game. Forward only; progress is counted in **camps**, one every
   `TUNE.exterior.campGap` (5–8) crossroads, rolled anew for every run (`map.campSeed`, `campGap`/`campDepthOf`/`stretchOf`
@@ -35,7 +35,7 @@
   Radiant reads Uncharted boards; Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
   and foes' intents only whom they mean; Pitch Black reads nothing, hides intents, and a will-o'-wisp leads the party to another board
   (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). Not knowing costs nerve: `torch.walkStress`
-  [10,5,2,0,0] per step. The Ještěd Summit's clearings read the same way (`summitVeil`) and have the wisps too.
+  [10,5,2,0,0] per step. The Summit's clearings read the same way (`summitVeil`) and have the wisps too.
   Inside the Estate and the Mine the doors read by the light (`doorSight`): Radiant reads every door, Bright and Dim the scouted
   ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; no room is scouted for free
   at the start any more (the full lantern shows them). The lantern burns 8–11 a room inside (`torch.walkStep`, was 6–9).
@@ -57,13 +57,13 @@
   so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, anywhere on the road, in fights too) is what keeps the party
   Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.
   (Before this, drain was 12-16 and rest +15, so the lantern died for good at ~camp 5.)
-- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14) and the Ještěd Summit (camp 22) are discovered
+- Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14) and the Summit (camp 22) are discovered
   automatically when the party stands at their camp (arriving or setting out). Their sign then stands at that camp only, for good, and is
   their door (owner rule 2026-12, `js/expedition-gate.js`): it lists the place's posted quests; going in banks the road run like Ride Home
   (its summary, a week passes; an idle trip skips both), then the same party goes in with the pack it carries. The village Road Gate stays a way in too.
   Its quests post over time (`QUEST_SCHEDULE`, `TUNE.quests`): 2 at discovery, +1 per 2 finished expeditions, boss once all are posted
   and 3 estate missions are done. The second location is the **Drowned Mine** (`mineCamp` 14, owner's go-ahead 2026-12; see
-  `docs/DESIGN-LOCATIONS.md`); the third, out of doors, is the **Ještěd Summit** (`summitCamp` 22, with new quest kinds:
+  `docs/DESIGN-LOCATIONS.md`); the third, out of doors, is the **Summit** (`summitCamp` 22, with new quest kinds:
   ascent, kindle, hunt, race). Further locations: no new content without the owner.
   The framework (difficulty fixed by the location's own camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission is as hard as the road at its *effective camp* = `unlock camp + offset` (`TUNE.locations.share` 0: it never follows the best camp)

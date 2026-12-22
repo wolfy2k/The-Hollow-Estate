@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-figures.js
+/* The Hollow Estate · js/scene-figures.js
    Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

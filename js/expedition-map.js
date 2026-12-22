@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-map.js
+/* The Hollow Estate · js/expedition-map.js
    The road map panel (M): the trail walked, the crossroads in reach, its buttons.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

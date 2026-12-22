@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-paint-run.js
+/* The Hollow Estate · js/scene-paint-run.js
    The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
    Shown while the party hurries a walk (a tap): `partyRuns`, `heroWalk` -> `runFrame` (scene-sprites.js).
    There is no capture of a run here: the gait is built from key poses (ankle path, foot roll, hip height), drawn by the

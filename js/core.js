@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/core.js
+/* The Hollow Estate · js/core.js
    Helpers, dev-speed flag, and the delegated data-act input dispatch.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
