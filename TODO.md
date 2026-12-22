@@ -182,6 +182,14 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    hlavně z bojů (5 500) a nálezů (2 200) na hlubokých campech, a není co koupit. Změřená možnost: `lootPerCamp` .09 → .05 → Krakonoš v týdnu 51–53 (bez ní 43–45),
    zlato v týdnu 60 22–45 tis. (bez ní 76–117). Opakované questy dnes platí zlato, samy by přebytek zvětšily: musely by platit jinak, nebo něco stát.
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
+   [x] **Těžší bossové** (hotovo 2026-12-22, `bossOwn`, `docs/DESIGN-LOCATIONS.md`): boss bral jen polovinu růstu síly (`bossShare` .5), pomocníci celý. Vlastní podíl životů / poškození /
+   váhy ve Fit: Perkmistr 1.25 / 2.5 / .9, Krakonoš 1.4 / 2.75 / .9; Steward a únosci zůstávají na .5. Ztráta životů připravené party: Perkmistr 22 → 58 %, Krakonoš 21 → 68 %.
+   44 kampaní (dnes → návrh): napoprvé Perkmistr 43 → 43, Krakonoš 43 → 39; mrtvých na pokus .13 → .38 a .16 → .49; vyhlazení 3 → 7; Krakonoš v týdnu 42 → 43–46.
+   Zesílit i Stewarda (.75 / .75) se neosvědčilo: 9 vyhlazení na 57 pokusů (dnes 3 na 47). `long` o camp níž (offset 5 → 4) nepomohlo.
+   **Výsledek 2026-12-22** (124 kampaní po 80 týdnech; 80 s botem jako hráč, 24 se slabším botem, 20 s vyhýbavým), medián týdne hráč / slabší: Steward 19 / 25, Perkmistr 33–35 / 51,
+   Krakonoš 44 / 69, první Level 6 32 / 43, výbava 7 44 / 65, vesnice hotová 42 / 56, smrti do Krakonoše 2–4 / 6. Žádný zásek, příjem a útrata se do Krakonoše rovnají.
+   Slabá místa: (a) bossové nebyli vrchol (vyřešeno výš); (b) **`long` (Zámek) je naopak nejtěžší quest:** 38 % pokusů končí ústupem;
+   (c) přes polovinu výprav po týdnu 10 končí světlicí (160 g), návrat z campu je vzácný; (d) zlato po Krakonošovi (4d); (e) smrti spíš pod cílem 4–8.
 
 **Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle
 povahy třídy; kuriozity jako pravidla pověstí; reakce na ohlášené úmysly nepřátel (krýt, uhnout, přerušit).

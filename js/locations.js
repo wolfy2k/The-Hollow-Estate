@@ -225,9 +225,12 @@ function missionPayChip(m,ids){ const p=missionPay(m,ids); if(p==null||p>=.95)re
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
  return Math.pow(raw/F.setRef,F.setExp); }
+/** The shares of its location's scale a set piece takes: {hp,dmg} in the fight, `fit` in the Fit word. */
+function bossShares(m){ const T=TUNE.locations,b=T.bossShare; return m.objective==='boss'&&T.bossOwn[m.id]||{hp:b,dmg:b,fit:b}; }
 function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
- const set=bossObjective(m),b=TUNE.locations.bossShare,sh=v=>set?1+(v-1)*b:v; // set pieces take a share of the scale (foeScaleFor)
- return fitAgainst({hp:sh(s.hp),dmg:sh(s.dmg)},hs,set?setPieceWeight(m):1); }
+ if(!bossObjective(m))return fitAgainst(s,hs);
+ const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // set pieces take a share of the scale (foeScaleFor); hp, dmg = the real multipliers
+ return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)}; }
 /** One embark line: foe strength against this party ('' = not a location mission). Hard and Brutal are a warning. */
 function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
  const warn=FIT_LABELS.indexOf(f.label)>=2;

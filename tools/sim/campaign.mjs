@@ -28,7 +28,7 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, can: new Set(), fit: 'Comfortable', from: '0',
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: '0',
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -151,7 +151,7 @@ function pickQuest(ctx, ids, P) {
     const m = ctx.MISSIONS.find(x => x.id === e.id);
     if (!m || !ctx.missionAvailable(m) || ctx.questCleared(m.id) || (m.objective === 'boss' && ctx.bossWon(m))) continue;
     if ((P.failed[m.id] || -99) > ctx.G.week - P.retry) continue; // failed lately: try it again only after --retry weeks
-    const f = ctx.partyFit(m, ids); if (f && FITS.indexOf(f.label) <= ok) return m;
+    const f = ctx.partyFit(m, ids), max = m.objective === 'boss' ? FITS.indexOf(P.bossFit) : ok; if (f && FITS.indexOf(f.label) <= max) return m;
   }
   return null;
 }
@@ -273,7 +273,7 @@ export async function runCampaign(args) {
     mrows.push([v.name + (v.text ? ' ' + v.text : ''), ...MKEYS.map(k => median(ms.map(m => m[k]), k))]);
   }
   const pol = `build ${P.build.join('>')} · ups ${P.ups.join('>')} · roster ${P.roster} · reserve ${P.reserve} · broker ${P.broker}`
-    + ` · fit ${P.fit} · road from ${P.from}${P.rot ? ' · rotation' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
+    + ` · fit ${P.fit} (bosses ${P.bossFit}) · road from ${P.from}${P.rot ? ' · rotation' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
     + ` home hp<${road.hp}% st>=${road.stress} · oil under ${road.oilAt} light`
     + ` · works ${P.works.join('+') || 'none'}${P.home ? ' · weeks at home' : ''} · can ${[...P.can].join('+') || 'nothing more'}`;
   const seeds = args.seeds > 1 ? '..' + (args.seed + args.seeds - 1) : '';

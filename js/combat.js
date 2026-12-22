@@ -56,12 +56,12 @@ function unitStats(u){ let base;
  base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,TUNE.combat.protMax);
  return base; }
 /** Foe scale ({hp,dmg}) for one enemy kind: the road's depth scale, a location mission's scale (EXP.locScale, a boss takes
-    TUNE.locations.bossShare of it), or null = the mission-tier rules. */
+    bossShares of it), or null = the mission-tier rules. */
 function foeScaleFor(e){
  if(isExterior())return e.boss?null:extFoeScale();
  const s=EXP.locScale; if(!s)return null;
- const b=e.boss||mission().objective==='captive'?TUNE.locations.bossShare:1; // the captors are a set piece too
- return {hp:1+(s.hp-1)*b,dmg:1+(s.dmg-1)*b}; }
+ if(!e.boss&&mission().objective!=='captive')return {hp:s.hp,dmg:s.dmg}; // the captors are a set piece too
+ const b=bossShares(mission()); return {hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg}; }
 function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScaleFor(e);
  // boss HP is authored (a location boss scales by a share); interior minis too; road and location foes scale with their camp
  const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;

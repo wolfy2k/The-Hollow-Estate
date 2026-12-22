@@ -105,7 +105,7 @@ export function parseSets(s) {
     if (ch === ',' && !depth) { parts.push(cur); cur = ''; } else cur += ch; }
   if (cur) parts.push(cur);
   for (const p of parts) { const i = p.indexOf('='); if (i < 0) throw new Error('--set needs path=value: ' + p);
-    const v = p.slice(i + 1); let val; try { val = JSON.parse(v); } catch { val = v; }
+    const v = p.slice(i + 1); let val; try { val = JSON.parse(v); } catch { if (/^[[{]/.test(v)) throw new Error('--set: not valid JSON (write 0.5, not .5): ' + p); val = v; }
     if (typeof val === 'string' && v.trim() !== '' && !isNaN(+v)) val = +v; // .8, -.5: numbers JSON cannot read
     out[p.slice(0, i)] = val; }
   return out;
