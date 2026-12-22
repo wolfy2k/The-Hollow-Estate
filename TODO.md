@@ -165,7 +165,12 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    **Zlato navíc, čeká na ownera:** nad 10 000 g má v týdnu 50 / 60 / 75 jen 14 / 19 / 30 ze 48 kampaní, a to většinou až po dostavění vesnice.
    Zlato v ceně Lv 3 (1000 g) a Smith/Guild Lv 5 (2000 g): vesnice hotová až 65–75+, výhry nad Krakonošem 34 → 22 ze 48; jen Smith/Guild Lv 5 za 3000 g: 34 → 27.
    Doplatit chybějící dědictví zlatem (170 g/ks přímo u vylepšení): neškodí, ale přebytek nespotřebuje. Návrh: velká útrata = příprava finální výpravy.
-3. **Tempo úrovní:** Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
+2b. **Pracoviště jako úleva ve střední hře** (owner 2026-12-22: „člověk by je měl prostě chtít“). Změřeno, čeká na ownera (48 kampaní na variantu):
+   dnes obě nesou ~200 g týdně i s jídlem (9 % příjmu, návratnost ~12 týdnů) a bez výpravy nic, protože týden posune jen výprava.
+   Výnos ×2 ~380 g (16 %), ×3 ~520 g (21 %): tempo bossů se měřitelně nemění. Návrh: ×2, plná spíž neukončí lov (kožešiny místo jídla),
+   „týden doma“ (nejvýš jeden mezi výpravami, jen se stojícím pracovištěm). Bot s ním zůstal doma ~17× za 60 týdnů: příjem na týden klesl, zneužít nejde.
+   Příprava finální výpravy jako velká útrata zlata: řešit s finální lokací.
+3. **Tempo úrovní** (změřeno 2026-12-22: Level 5 v týdnu 40–44, Level 6 v 72–76; odloženo za pracoviště): Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
 4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
    Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.

@@ -49,7 +49,7 @@ if (cmd === 'fights') {
 } else if (cmd === 'campaign') {
   const { runCampaign } = await import('./sim/campaign.mjs');
   const pol = {}, road = {};
-  for (const k of ['build', 'ups']) if (typeof f[k] === 'string') pol[k] = f[k].split(',');
+  for (const k of ['build', 'ups', 'works']) if (typeof f[k] === 'string') pol[k] = f[k].split(',').filter(Boolean);
   for (const k of ['roster', 'reserve', 'broker', 'retry']) if (f[k] !== undefined) pol[k] = +f[k];
   for (const k of ['fit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
   if (f.rot !== undefined) pol.rot = f.rot !== '0' && f.rot !== 'false';

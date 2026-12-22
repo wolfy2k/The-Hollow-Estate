@@ -27,7 +27,7 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, fit: 'Comfortable', from: '0',
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: [], fit: 'Comfortable', from: '0',
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -48,8 +48,32 @@ function brokerNeeds(ctx, id) {
   return mainParty(ctx).map(ctx.heroById).every(h => keys.every(k => h[k] >= ctx.heroUpMax(k)));
 }
 
+/** Worksites (--works=mine,lodge): build them in that order once every house of --build stands and the gold is there. */
+function buildWorks(ctx, P, log) {
+  if (!P.works.length || !P.build.every(id => ctx.villageHouses()[id])) return;
+  for (const id of P.works) { if (ctx.worksData().sites[id]) continue;
+    if (ctx.G.gold - ctx.TUNE.works.sites[id].cost < P.reserve || !ctx.worksBuild(id, ctx.worksFreePlots()[0])) break;
+    ctx.worksData().sites[id].stop = 'steady'; log.push('+' + id); }
+}
+/** Bench heroes go to work (the most experienced first, never one of the marching four); a stressed one drinks first. The mine digs
+ *  deep from Level 3; the lodge hunts while the storehouse has room for the meat, else it traps for pelts. */
+function staffWorks(ctx, log) {
+  const G = ctx.G, main = new Set(mainParty(ctx));
+  for (const id of ctx.worksStanding()) {
+    const bench = G.roster.filter(h => !main.has(h.id) && ctx.heroReady(h) && !h.affliction).sort((a, b) => b.level - a.level || a.stress - b.stress);
+    const site = ctx.worksData().sites[id];
+    for (const h of bench) {
+      if (id === 'mine') site.plan = h.level >= 2 ? 'deep' : 'seam';
+      else site.plan = (G.store.food || 0) <= 5 ? 'game' : 'pelts';
+      if (h.stress >= 30 && !ctx.reliefWhy('tavern', h)) { const g = G.gold; ctx.relief(h.id, 'tavern'); log.push('wtav' + (g - G.gold)); }
+      if (!ctx.workWhy(h, id)) { ctx.workAssign(h.id, id); break; }
+    }
+  }
+}
+
 function village(ctx, P, log) {
   const G = ctx.G;
+  G.roster.forEach(h => { if (h.work) ctx.workRecall(h.id); });
   G.roster.forEach(h => { for (let n = 0; n < 4 && !ctx.levelUpWhy(h); n++) ctx.levelUpHero(h.id); });
   for (const id of P.build) { if (ctx.villageHouses()[id]) continue; const spot = ctx.vFirstSpot(id);
     if (spot && ctx.villageRaise(id, spot[0], spot[1])) log.push('+' + id); else break; }
@@ -62,6 +86,7 @@ function village(ctx, P, log) {
       const pickH = G.coach.filter(ok).sort((a, b) => b.level - a.level)[0]; if (!pickH) break;
       const c = ctx.recruitCost(pickH); ctx.recruit(G.coach.indexOf(pickH)); log.push(c ? 'r' + c : 'r'); }
   }
+  buildWorks(ctx, P, log);
   { const g = G.gold; ctx.restockProv(); if (g > G.gold) log.push('sup' + (g - G.gold)); }
   const party = mainParty(ctx).map(ctx.heroById);
   const can = (k, h) => ctx.villageHouses()[k] && !ctx.reliefWhy(k, h);
@@ -92,6 +117,7 @@ function village(ctx, P, log) {
     const id = P.ups.find(x => ctx.upgradesReady().some(u => u.id === x));
     if (id) { ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   }
+  staffWorks(ctx, log);
 }
 
 /** Highest camp <= best whose road foes the party meets at `fit` or better, by the embark Fit formula (fitAgainst, locations.js). */
@@ -150,6 +176,8 @@ async function week(w, P, road, bot) {
       w.back = lost ? Math.min(8, w.back + 3) : r.camps >= 3 ? Math.max(2, w.back - 1) : w.back; }
   }
   ctx.EXP = null;
+  for (const id of ctx.worksStanding()) { const l = ctx.worksData().sites[id].last || {}; // what the week's work brought
+    if (l.week === G.week) log.push(`${id}=${l.gold || 0}g${l.food ? '+' + l.food + 'r' : ''}`); }
   return { what, log, s0, s1, deaths: G.graveyard.length - deaths0 };
 }
 
