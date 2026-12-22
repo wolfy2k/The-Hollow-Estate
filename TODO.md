@@ -182,6 +182,10 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
    hlavně z bojů (5 500) a nálezů (2 200) na hlubokých campech, a není co koupit. Změřená možnost: `lootPerCamp` .09 → .05 → Krakonoš v týdnu 51–53 (bez ní 43–45),
    zlato v týdnu 60 22–45 tis. (bez ní 76–117). Opakované questy dnes platí zlato, samy by přebytek zvětšily: musely by platit jinak, nebo něco stát.
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
+   **Výsledek 2026-12-22** (124 kampaní po 80 týdnech; 80 s botem jako hráč, 24 se slabším botem, 20 s vyhýbavým), medián týdne hráč / slabší: Steward 19 / 25, Perkmistr 33–35 / 51,
+   Krakonoš 44 / 69, první Level 6 32 / 43, výbava 7 44 / 65, vesnice hotová 42 / 56, smrti do Krakonoše 2–4 / 6. Žádný zásek, příjem a útrata se do Krakonoše rovnají.
+   Slabá místa: (a) **bossové nejsou vrchol:** 240 z 245 pokusů vyhraných; (b) **`long` (Zámek) je naopak nejtěžší quest:** 38 % pokusů končí ústupem;
+   (c) přes polovinu výprav po týdnu 10 končí světlicí (160 g), návrat z campu je vzácný; (d) zlato po Krakonošovi (4d); (e) smrti spíš pod cílem 4–8.
 
 **Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle
 povahy třídy; kuriozity jako pravidla pověstí; reakce na ohlášené úmysly nepřátel (krýt, uhnout, přerušit).
