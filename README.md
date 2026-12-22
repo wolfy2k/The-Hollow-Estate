@@ -8,8 +8,8 @@ places discovered on the road (the Hollow Estate, the Drowned Mine) with quests 
 rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,
-no build step. The only external request is Google Fonts (Cinzel + Crimson Pro);
-offline it falls back to serif fonts and plays identically. Art is in `assets/`
+no build step and no external requests: the fonts (Cinzel + Crimson Pro, SIL Open Font
+License) are bundled in `assets/fonts/`, so the game looks the same offline. Art is in `assets/`
 as `.webp` files (the estate rooms and the mine are drawn in code), and sound is procedural
 WebAudio, so there are no audio files.
 

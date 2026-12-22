@@ -132,6 +132,8 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ...css.map(([k, v]) => ['css/' + k, v]), ['index.html', html]]) {
     for (const m of text.matchAll(/assets\/([\w.-]+\.(?:webp|png|jpg|svg))/g)) checkAsset(`${f}:${lineOf(text, m.index)}`, m[1]);
   }
+  for (const [f, text] of css) for (const m of text.matchAll(/url\(\.\.\/(assets\/[\w./-]+)\)/g)) // bundled fonts
+    if (!existsSync(join(ROOT, m[1]))) err(`css/${f}:${lineOf(text, m.index)}  references missing ${m[1]}`);
   const vs = stripComments(src['village-state.js'] || '');
   for (const m of vs.matchAll(/\bimg:\s*['"]([\w-]+)['"]/g)) checkAsset(`js/village-state.js:${lineOf(vs, m.index)}`, m[1] + '.webp');
   for (const m of vs.matchAll(/VLOC_ART\s*=\s*\{([^}]*)\}/g))

@@ -44,7 +44,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
 
 ## Rules that bite
-- **CSS cascade**: `css/base.css` -> `expedition.css` load in that order and later rules override earlier ones; put each fix in its owning section (the old `refinements.css` is folded in).
+- **CSS cascade**: `css/fonts.css` (bundled fonts, `assets/fonts/`) -> `css/base.css` -> `expedition.css` load in that order and later rules override earlier ones; put each fix in its owning section (the old `refinements.css` is folded in).
 - **Buttons are ONE component**: build new buttons with `uiBtn({label,act,a1,size,tone,round,pressed,...})` (`js/ui-widgets.js`, look in the `.btn*` block of `css/base.css`). Never restyle a button per screen; add a prop instead. Pills (`round`) are only for HUD buttons floating over the village map (`villageBtn`).
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
