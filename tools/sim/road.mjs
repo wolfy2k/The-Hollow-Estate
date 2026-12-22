@@ -17,6 +17,7 @@
               has died or two heroes are under 30% HP. FLARE (with --flare on, the default, and a flare packed) at a quiet crossroads
               when a hero is under 30% HP or the next Weak board would read Brutal: the run ends and keeps its gold. */
 import { playFight } from './fight.mjs';
+import { curioWorth } from './player.mjs';
 
 export const ROAD_DEFAULTS = { oilAt: 50, oilCamp: 50, flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
@@ -62,6 +63,9 @@ function homeWhy(ctx, p, startN) {
   return '';
 }
 
+/** Work this curio? --curios=take: always; with `curios` in --can: when its odds are worth it. */
+const takes = (w, p, curio) => p.curios === 'take' || !!(w.can && w.can.has('curios') && curio && curioWorth(w.ctx, curio));
+
 /** Camp routine: rest, a ration, oil. */
 async function campCare(w, p) {
   const ctx = w.ctx; ctx.restAtCamp(); await w.settle();
@@ -101,7 +105,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
       continue; }
     const s = ctx.scene();
     if (E.roadLeg && E.roadLeg.eventKind === 'curio' && !E.roadLeg.resolved) { // a road curio stands in the way
-      if (p.curios === 'take') { await ctx.approachObject(); await w.settle(); ctx.approachObject(); }
+      if (takes(w, p, ctx.findCurio(E.roadLeg.curioName))) { await ctx.approachObject(); await w.settle(); ctx.approachObject(); }
       else ctx.resumeExteriorLeg();
       await w.settle(); continue; }
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
@@ -115,7 +119,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
         if (!E.over) throw new Error('Ride Home did not end the run (scene busy?)');
         break; }
     }
-    if (!room.cleared && (room.type === 'treasure' || (room.type === 'curio' && p.curios === 'take'))) {
+    if (!room.cleared && (room.type === 'treasure' || (room.type === 'curio' && takes(w, p, ctx.findCurio(room.curio))))) {
       await ctx.approachObject(); await w.settle(); room.cleared = true; continue; }
     if (!room.expanded) ctx.expandCrossroads(E.room);
     const next = pickBoard(ctx, p); if (!next) break;

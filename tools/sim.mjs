@@ -17,7 +17,8 @@ import { parseParty, DEFAULT_CLASSES } from './sim/party.mjs';
 import { BOTS } from './sim/fight.mjs';
 
 const f = parseFlags(process.argv.slice(2)), cmd = f._[0];
-const common = { seed: +(f.seed ?? 1), bot: f.bot === true || !f.bot ? 'smart' : f.bot, set: parseSets(f.set === true ? '' : f.set),
+const { parseCan } = await import('./sim/player.mjs');
+const common = { can: parseCan(f.can, cmd === 'campaign' ? 'player' : 'none'), seed: +(f.seed ?? 1), bot: f.bot === true || !f.bot ? 'smart' : f.bot, set: parseSets(f.set === true ? '' : f.set),
   setText: f.set === true ? '' : f.set || '', classes: list(f.classes, DEFAULT_CLASSES) };
 if (!BOTS.includes(common.bot)) { console.log(`--bot must be one of ${BOTS.join(', ')}`); process.exit(1); }
 
@@ -48,8 +49,8 @@ if (cmd === 'fights') {
     parties: list(f.party, ['L2g2s1', 'L3g3s2', 'L4g4s4', 'L4g5s5']).map(parseParty), n: +(f.n ?? 40) }), t0);
 } else if (cmd === 'campaign') {
   const { runCampaign } = await import('./sim/campaign.mjs');
-  const pol = {}, road = {};
-  for (const k of ['build', 'ups', 'works']) if (typeof f[k] === 'string') pol[k] = f[k].split(',').filter(Boolean);
+  const pol = { can: common.can }, road = {};
+  for (const k of ['build', 'ups', 'works']) if (typeof f[k] === 'string') pol[k] = f[k].split(',').filter(x => x && x !== 'none');
   for (const k of ['roster', 'reserve', 'broker', 'retry']) if (f[k] !== undefined) pol[k] = +f[k];
   for (const k of ['fit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
   if (f.home !== undefined) pol.home = f.home !== '0' && f.home !== 'false';

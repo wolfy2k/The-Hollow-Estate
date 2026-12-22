@@ -48,7 +48,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (197) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
 - js/scene-hud.js (247) Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
-- js/scene-skillbar.js (246) Expedition dock: action bar, combat skill cards and target/retreat preview.
+- js/scene-skillbar.js (237) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (76) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (72) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-render.js (276) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
@@ -103,14 +103,14 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-summit.js (96) The quest kinds of the Ještěd Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (216) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (187) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-- js/combat-actions.js (142) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+- js/combat-actions.js (152) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (143) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-flow.js (300) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/dev-menu.js (233) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (550) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (555) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
@@ -127,4 +127,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (676) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:81 · Corner HUD:108 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:130 · Pages in modals:143 · Supplies page: storehouse list, curios beside the heirloom broker:287 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:319 · Life:375 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:662
 
-Total JS: 17411 lines in 104 files.
+Total JS: 17412 lines in 104 files.

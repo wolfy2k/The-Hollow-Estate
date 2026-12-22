@@ -64,7 +64,7 @@ export const FIGHT_COLS = [
 ];
 
 export async function runFights(args) {
-  const w = makeWorld({ seed: args.seed, set: args.set });
+  const w = makeWorld({ seed: args.seed, set: args.set }); w.can = args.can;
   w.run('checkObjective=function(){}; finishExpedition=function(){};'); // a single fight: no run to finish
   const rows = [], torch = args.torch ?? 60;
   const srcs = [...args.camps.map(c => ({ camp: c, threat: args.threat, key: 'camp' + c })),

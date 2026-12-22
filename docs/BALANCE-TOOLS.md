@@ -32,7 +32,7 @@ the definition of every column under it: quote both with any number.
   fight is not a boss's and a hero has died in it, a hero is at Death's Door, or the party is under 35% of its total HP.
 - **oilAt / oilCamp** (`runs` and `campaign`, both 50 since 2026-12-22): pour a flask at a crossroads / at a camp while the light is under this
   (50 = the lantern stays Bright). The old bot (`--oilAt=0 --oilCamp=75`) emptied the pack at the camps. Oil is never poured in a fight.
-- The bot never uses combat provisions (bandage, antivenom, oil in a fight), never changes kits, and does not read intents. A human plays
+- Without `--can` the bot uses no combat provisions and does not read intents; it never changes kits. A human plays
   better: read the tables as a floor, and compare rows with each other rather than with how a fight feels.
 
 ## `npm run sim -- fights`
@@ -94,7 +94,7 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   upgrade levels, best camp, quests posted/cleared per location, village stage and what was bought; then a **milestones** row: the week
   Smith/Guild reach 3, Tavern/Abbey/Stagecoach/Sanitarium all reach their cap 3, all houses stand, the growth stages, the mine/summit
   are discovered, plus bosses cleared, best camp, party level/gear, graves and gold at the end.
-- **Worksites:** `--works=mine,lodge` (default none) builds them in that order once every house stands and staffs them each week with bench
+- **Worksites:** `--works=mine,lodge` (the default; `none` = no sites) builds them in that order once every house stands and staffs them each week with bench
   heroes (never the marching four); the week row ends with what they brought (`mine=240g lodge=0g+4r`). `--home=1`: a week at home after a death or at 50+ mean stress.
 - **Player-like policy flags:** `--rot=1` rotates the party (a hero's stress counts against him when the four are picked: 10 stress =
   one gear level, so rested bench heroes go out); `--from=adapt` starts each road run `back` camps below the best (starts at 4): a run that
@@ -111,11 +111,16 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
 - **`--fit` gates the bosses:** with a cap of 6 the default `Comfortable` bot never enters Krakonoš, though the same party wins that fight
   100/100 in `fights`. "Not beaten" can mean "not tried": check with `--fit=Fair`.
 
+## The player's extras (`--can`, `tools/sim/player.mjs`)
+Default `player` in `campaign`, `none` in `fights` / `runs` (the Fit formula was fitted there without them: keep it so when refitting).
+`--can=none|player|all|trinkets,items,curios,tactics,quirks`; `player` = all but `quirks`. Worth per part, 32 campaigns each (2026-12-22, Krakonoš week,
+start `pay` / `adapt`): none 53 / 63 · items 53 / 58 · curios 57 / 65 (nothing) · tactics 61 / 50 · **trinkets 44 / 51** · quirks 64 / 70 (a loss:
+the cured hero sits a week out) · **player 40 / 45**. Trinkets are worth more than everything else together.
+Campaign tables made before this date used the weak bot (`--can=none --works=none --oilAt=0 --oilCamp=75` comes closest): they read too hard and too poor.
+
 ## What is not modelled
-- Curios (except stashes, rest spots and the summit's beacons), combat provisions, kit changes, trinkets bought or equipped (found
-  trinkets go to the strongbox and stay there), worksites unless `--works` is given, dismissing heroes, the Stagecoach
-  shuffle, Signal Flares, repeats of cleared quests.
-- The bot's judgement: it does not read intents, focus a dangerous foe, guard a hero at Death's Door or plan a whole stretch. It turns
+- Kit changes, dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
+- The bot's judgement: it does not plan a round ahead, set up combinations or plan a whole stretch. It turns
   home and flees by fixed thresholds. Expect a human to do better; use the tools to compare settings, not to predict a player.
 - The campaign is ONE policy: a different build order or spending rule can change the curve a lot (try `--build`, `--ups`, `--broker`,
   `--reserve`, `--fit`, `--from`).

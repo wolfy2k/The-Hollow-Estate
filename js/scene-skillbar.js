@@ -70,15 +70,6 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   bar.dataset.cards=String(cards.length); // two cards on a phone: they take the upper row, the belt the lower
  }
  setActionBar(bar,h); syncMid(); }
-/** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
- *  Antivenom also heals a little, so it stands in for a bandage when none is left. Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */
-function combatProvs(u,C){ if(C.provUsed)return [];
- const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
- if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage',Tx('Bandage'),Tx('Heals a little and cures bleeding')]);
- if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom',Tx('Antivenom'),Tx('Heals a little and cures blight')]);
- if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)out.push(['oil',Tx('Oil'),
-   Tx('Restores {torch} light',{torch:Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))})]);
- return out; }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
  for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;
   const on=ranks.includes(i),cur=i===activeRank;

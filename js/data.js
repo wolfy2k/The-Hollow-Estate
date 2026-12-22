@@ -68,7 +68,7 @@ const TRINKETS=[
  {id:'t16',n:'Hound’s Collar',d:'+20% bleed resist, −4% crit',mod:{bleedRes:20,crit:-4}},
  // unique: never a random drop or shop item; a location boss's first clear grants it (LOCATIONS[].bossTrinket)
  {id:'t11',n:'The Steward’s Dismissal Letter',d:'+8 PROT, −20% stress taken',mod:{prot:8,stressRes:20},unique:true},
- {id:'t17',n:'The Perkmistr’s Lamp',d:'+10% damage, +6 dodge, −10% stress taken',mod:{dmgPct:10,dodge:6,stressRes:10},unique:true}];
+ {id:'t17',n:'The Perkmistr’s Lamp',d:'+10% damage, +6 dodge, −10% stress taken',mod:{dmg:10,dodge:6,stressRes:10},unique:true}];
 /** @type {Record<string, Provision>} */
 const PROVISIONS={
  food:{n:'Rations',price:32,max:4,d:'One meal: a camp supper or a hunger check',
