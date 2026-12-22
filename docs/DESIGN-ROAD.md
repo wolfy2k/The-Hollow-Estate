@@ -36,6 +36,9 @@
   and foes' intents only whom they mean; Pitch Black reads nothing, hides intents, and a will-o'-wisp leads the party to another board
   (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). Not knowing costs nerve: `torch.walkStress`
   [10,5,2,0,0] per step. The Ještěd Summit's clearings read the same way (`summitVeil`) and have the wisps too.
+  Inside the Estate and the Mine the doors read by the light (`doorSight`): Radiant reads every door, Bright and Dim the scouted
+  ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; no room is scouted for free
+  at the start any more (the full lantern shows them). The lantern burns 8–11 a room inside (`torch.walkStep`, was 6–9).
   The camp fire relights the lantern only to Dim (`restTorchGain` 10, `restTorchFloor` 30, was 30/60): Bright needs oil. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (20%; with `fightSecondChance` .3 and `fightLongChance` .2 about 1.8 fights per camp, owner 2026-12-21) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's

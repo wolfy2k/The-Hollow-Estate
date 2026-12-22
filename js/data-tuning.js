@@ -9,7 +9,7 @@ const TUNE={
   // the light is knowledge (js/expedition-dark.js): it changes no damage, crit or loot, only what you can read and your nerve
   roundStressDark:4, roundStressDim:2, // per fight round: Pitch Black / Flickering (below dim)
   roundStressLow:1,                     // per fight round in Dim light (dim..bright): the light costs nerve before it is critical
-  walkStep:[6,9], oilGain:25,
+  walkStep:[8,11], oilGain:25, // walkStep: light lost per room walked inside a location (was 6-9)
   walkStress:[10,5,2,0,0], // stress per step (a road leg or a room walked) by light band: Pitch Black, Flickering, Dim, Bright, Radiant
   oilOnRoad:true,             // oil can be poured anywhere on the road (else only at a camp)
   strayChance:.25             // Pitch Black on the road: a will-o'-wisp leads the party to another board than the one chosen

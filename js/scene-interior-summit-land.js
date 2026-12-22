@@ -30,7 +30,7 @@ function summitProps(ctx,t,s){ const tr=s.transit;
  drawRoomObject(ctx,t,EXP.room,0,true); drawSignpost(ctx,t,EXP.room,s.doorOff||0,doorsLive(s)); }
 /** Board text of a way out of a clearing (the road's own boards price fights in gold; a trail names what is known). */
 function summitSignInfo(r){ const back=r.id===intBackId(EXP.room),m=mission(); let i;
- if(!r.visited&&!r.scouted)i={ic:'?',lbl:'Unexplored',col:'#b6d2ec'};
+ if(!r.visited&&!r.scouted&&torchBand()<4)i={ic:'?',lbl:'Unexplored',col:'#b6d2ec'}; // Radiant reads every way
  else if(r.peak)i={ic:'✝',lbl:'The summit cross',col:'#fff1bc'};
  else if(r.type==='boss')i={ic:'☠',lbl:place().bossRoom,col:'#ff8a78'};
  else if(r.alpha&&!r.cleared&&m.objective==='hunt')i={ic:'⚑',lbl:'The Alpha’s tracks',col:'#ff9d8c'};

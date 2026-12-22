@@ -34,7 +34,6 @@ function genMap(mission){ const n=mission.rooms,/** @type {Room[]} */ rooms=[],e
   else if(i===battleCount+3)r.type='rest'; });
  rooms.forEach(r=>{ if(r.type==='curio')r.curio=pick(curioTable(mission).filter(c=>!c.beacon)).n; });
  summitMapRules(mission,rooms,depth,far);
- adj[0].forEach(id=>rooms[id].scouted=true);
  return {rooms,edges:edgeList,adj,depth}; }
 function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  if(UI.screen==='expedition'&&EXP&&!EXP.over)return;
@@ -153,8 +152,8 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior();
  if(band===4)return [e(ext?'Uncharted boards read':'Rooms ahead in plain view','good',ext?'Reads Uncharted':'Clear view')];
  if(band===3)return [e(ext?'Signposts read in full':'No effect','none')];
  if(band===2)return [...st,e(ext?'Signposts: no Fit or gold':'Fewer rooms scouted','bad',ext?'Signs dim':'Less scouting')];
- if(band===1)return [...st,e('Foe intents unclear','bad'),e(ext?'Signposts: only foes, finds, tracks':'Half the scouting','bad')];
- return [...st,e('Foe intents unseen','bad'),e(ext?'Signposts unseen':'No scouting','bad'),
+ if(band===1)return [...st,e('Foe intents unclear','bad'),e(ext?'Signposts: only foes, finds, tracks':'Doors: only foes, finds, rooms','bad',ext?'Signs: kind only':'Doors: kind only')];
+ return [...st,e('Foe intents unseen','bad'),e(ext?'Signposts unseen':'Doors unseen, no scouting','bad',ext?'Signs unseen':'Doors unseen'),
   ...(ext||place().narr==='summit'?[e(`Wisps lead astray (${Math.round(B.strayChance*100)}%)`,'bad','Wisps')]:[])]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return place().rooms[r.type]||'A Room'; }

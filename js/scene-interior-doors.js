@@ -109,7 +109,7 @@ function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
   else{ const at=intDoorAt(d,P),sc=d.kind==='wall'?1:g.spr(1);
    const w=d.kind==='wall'?Math.min(Math.max(58,d.w+16),d.step-5):96; // signs never touch
    const top=d.kind==='wall'?g.J-d.h:g.Hz+(g.J-d.h-g.Hz)*g.sa;
-   doorPlaque(ctx,r,r.visited||r.scouted,Math.min(at.x*sc,VW-w/2-3),top-9,w,hover,rec); }
+   doorPlaque(ctx,r,doorSight(r),Math.min(at.x*sc,VW-w/2-3),top-9,w,hover,rec); }
   ctx.restore(); } }
 function intWallDoor(ctx,g,d,P,open,seed){ const p=intDoorParts(d.w,d.h,seed),x=d.x-P*g.wf;
  intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J);

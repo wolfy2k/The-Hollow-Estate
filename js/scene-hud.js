@@ -214,7 +214,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
   edge(a,b,'stroke="#e8c36a" stroke-width="6"');});
  const typeName={entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossName,empty:'Empty room'};
  const btns=rooms.map(r=>{const [x,y]=px(r),here=r.id===EXP.room,reach=adj.includes(r.id);
-  const known=r.visited||r.scouted,mark=known?summitMapMark(r):null;
+  const known=doorSight(r)===2,mark=known?summitMapMark(r):null; // the light decides what the map reads
   const icon=mark?mark[0]:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
   const state=here?'you are here':r.cleared&&r.visited?'cleared':r.visited?'visited':r.scouted?'scouted':'unexplored';
   const cls=[here?'here':r.visited?'visited':r.scouted?'scouted':'',

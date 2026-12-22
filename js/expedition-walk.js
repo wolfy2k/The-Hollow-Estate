@@ -104,7 +104,7 @@ async function corridorEvent(id,wasVisited){ const s=scene();
    SFX.stress(); flash('120,90,200',.22);
    narrate('Hunger gnaws. No food remains. Everyone suffers.',3600); }
  } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
-  EXP.map.adj[id].forEach(n=>EXP.map.rooms[n].scouted=true);
+  EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(1))EXP.map.rooms[n].scouted=true; }); // the dark hides even luck
   SFX.sparkle(); narrate('Scouted! The way ahead is briefly, mercifully clear.',3200);
  }
  updateHUD(); }

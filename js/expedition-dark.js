@@ -43,4 +43,11 @@ function strayTarget(nextId){
  return pick(alt); }
 
 /** Inside a location the dark also hides what lies in the rooms ahead: the chance to scout them shrinks with the light. */
-function darkScout(chance,band=torchBand()){ return chance*[0,.5,1,1,1][band]; }
+function darkScout(chance,band=torchBand()){ return chance*[0,.5,.75,1,1][band]; }
+/** How much of a location room's door the light lets you read: 2 = what is behind it, 1 = only the kind (foes, a find, a room),
+    0 = nothing. A room walked through always reads; Radiant reads every door; Bright and Dim read the scouted ones; Flickering
+    only the kind of a scouted one; Pitch Black none but the rooms already walked. */
+function doorSight(r,band=torchBand()){
+ if(r.visited||band===4)return 2;
+ if(!r.scouted||band===0)return 0;
+ return band===1?1:2; }

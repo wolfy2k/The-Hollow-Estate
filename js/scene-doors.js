@@ -156,14 +156,18 @@ function doorSillArt(g,x,w,DF,seed,R){ const sx=x-w/2-R-2,sw=w+R*2+4;
  g.beginPath(); g.ellipse(sx+8,DF+.8,8,2,0,0,6.283); g.ellipse(sx+sw-8,DF+.8,8,2,0,0,6.283); g.fill();
 }
 /* Plaque above the arch (measured text, never wider than the door) and the cleared badge. */
-function doorPlaque(ctx,r,known,x,y,w,hover,rec){
+function doorPlaque(ctx,r,sight,x,y,w,hover,rec){ const known=sight===2,kind=sight===1; // doorSight: the light decides
   // Plaque above the arch: measured text, pill never wider than the door,
   // every plaque on the same baseline. Full name when it fits at a
   // readable size, short form next, then a measured font shrink — the
   // text is never clamped into a pill narrower than itself.
-  const icon=!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
-  const label=!known?'Unexplored':{entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossName,empty:'Empty'}[r.type]||'Room';
-  const short=!known?'Unknown':{entrance:'Exit',battle:'Battle',curio:'Curio',treasure:place().chest,rest:'Rest',boss:place().bossShort,empty:'Empty'}[r.type]||'Room';
+  const grp=r.type==='battle'||r.type==='boss'?0:r.type==='curio'||r.type==='treasure'?1:2; // Flickering: the kind only
+  const icon=kind?['⚔','✧','·'][grp]:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'
+   :r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
+  const label=kind?['Foes','Something glints','A room'][grp]:!known?'Unexplored'
+   :{entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossName,empty:'Empty'}[r.type]||'Room';
+  const short=kind?['Foes','Glint','Room'][grp]:!known?'Unknown'
+   :{entrance:'Exit',battle:'Battle',curio:'Curio',treasure:place().chest,rest:'Rest',boss:place().bossShort,empty:'Empty'}[r.type]||'Room';
   const fitPlaque=(txt,base)=>{ ctx.font=`700 ${base}px Cinzel,serif`;
    const mw=ctx.measureText(txt).width;
    if(mw+16<=w)return{txt,fs:base,tw:mw+16};
