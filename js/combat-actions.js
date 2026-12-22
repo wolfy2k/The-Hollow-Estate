@@ -78,7 +78,7 @@ function roadFleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.m
 function isBossFight(){ const C=EXP&&EXP.combat,r=C&&EXP.map.rooms[C.roomId]; return !!(r&&r.type==='boss'); }
 /** Flee button tooltip: chance and what a flight costs here. */
 function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
- if(isBossFight())return 'No escape: there is no fleeing from the master of the house';
+ if(isBossFight())return 'No escape: there is no fleeing from this fight';
  const road=isExterior()?` · fall back to the last signpost, dropping ${Math.round(T.fleeGoldDrop*100)}% of carried gold`
   +` (at least ${T.fleeGoldMin}g) and ${T.fleeTorch} light`:'';
  return `Try to flee: ${pct}% chance · +${TUNE.combat.fleeStressOk} stress each${road}`

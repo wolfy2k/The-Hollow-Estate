@@ -163,7 +163,7 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
  const rb=$('#btn-retreat'),atCamp=extAtCamp();
  if(rb){ rb.disabled=!!C||atCamp;
-  rb.title=C?(isBossFight()?'Not during a fight — there is no fleeing from a boss':'Not during a fight — use Flee'):atCamp?'Not at a camp — ride the carriage home (safe, full spoils)':''; }
+  rb.title=C?(isBossFight()?'Not during a fight — there is no fleeing from this one':'Not during a fight — use Flee'):atCamp?'Not at a camp — ride the carriage home (safe, full spoils)':''; }
  // the lantern itself shows how much light is left; the top bar says what that light does right now
  hudLight(C);
  // turn chips

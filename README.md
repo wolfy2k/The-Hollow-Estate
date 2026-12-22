@@ -1,10 +1,10 @@
 # The Hollow Estate — Ještěd
 
-A gothic horror party RPG in the spirit of Darkest Dungeon, set in a cursed
-estate beneath Ještěd mountain: roster management, expeditions into a frozen
+A gothic horror party RPG in the spirit of Darkest Dungeon. You are the reeve of a ruined
+village beneath Ještěd mountain: roster management, expeditions into a frozen
 estate and out along the endless **Ještěd Road** (forward-only crossroads,
 signposts, roadside finds and ambushes, numbered Camps, and Signal Flares),
-places discovered on the road (the Hollow Estate, the Drowned Mine) with quests posted over time,
+places discovered on the road (the Hollow Estate, the Drowned Mine, the Ještěd Summit) with quests posted over time,
 rank-based turn combat with a four-skill kit per hero, stress, afflictions and permadeath.
 
 **Vanilla HTML/CSS/JavaScript.** No framework, no bundler, no npm dependencies,

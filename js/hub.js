@@ -22,11 +22,11 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
   <p class="title-quote">“The estate has kept its table set for thirty winters. Tonight, you are expected.”</p>
   <div class="title-btns">
    ${saved?`<button class="primary" data-act="continueGame">Continue — Week ${saved.week}</button>`:''}
-   <button class="${saved?'':'primary'}" data-act="newGame">${saved?'New Campaign':'Begin the Inheritance'}</button>
+   <button class="${saved?'':'primary'}" data-act="newGame">${saved?'New Campaign':'Take Office'}</button>
    <button data-act="showHelp">How to Play</button>
    <button data-act="showSettings">Settings</button>
   </div>
-  ${saveCorrupt&&!saved?'<p class="red" style="margin-top:14px;text-shadow:0 2px 8px #000">The old ledger was damaged beyond reading. A fresh inheritance awaits.</p>':''}
+  ${saveCorrupt&&!saved?'<p class="red" style="margin-top:14px;text-shadow:0 2px 8px #000">The old ledger was damaged beyond reading. A clean one has been opened.</p>':''}
   <p class="small" style="margin-top:16px;text-shadow:0 2px 8px #000">A gothic party RPG of lantern-light, stress and permadeath · progress is saved in this browser</p>
  </div></div>`; }
 function titleParallax(e,el){ if(reducedMotion())return;
@@ -35,11 +35,12 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--px',(dx*-16).toFixed(1)+'px');
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); startDrone(); SFX.bell();
- if(load()){ confirmModal('Start a new campaign? The old estate, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); }); return; }
+ if(load()){ confirmModal('Start a new campaign? The old village, its heroes and its graves will be forgotten.',()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); }); return; }
  G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
-   narratorModal('You have inherited a house, a village, and a problem with excellent posture. '
-    +'The village lies in ruins, four heroes are stamping their feet at the gate, and only one road leads out.','To the Village'); } }
+   narratorModal('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. '
+    +'It has stood empty for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, '
+    +'and somewhere along it waits a problem with excellent posture.','To the Village'); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
  muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }

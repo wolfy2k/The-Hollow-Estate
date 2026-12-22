@@ -206,7 +206,7 @@ async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   floater(fp.x+40,fp.y-L.sprite-76,`+${lit} light`,'#ffd278',24); }
  SFX.heal(); narrate(isExterior()
   ?'A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.'
-  :'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
+  :place().restLine,5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint(walkOnHint()); }
 /* controls reachable via data-act (see core.js registerFns) */

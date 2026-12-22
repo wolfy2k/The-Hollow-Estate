@@ -81,10 +81,10 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
    <div class="row sum-actions" style="justify-content:center;margin-top:18px">
    ${gateSumBtn()}<button class="${UI.gateGo?'':'primary'}" style="font-size:16px;padding:13px 30px"
-    data-act="returnToVillage">${wonAll?'Rule the Quiet Estate':'Return to the Village'}</button>
+    data-act="returnToVillage">${wonAll?'Keep the Quiet Village':'Return to the Village'}</button>
    ${wonAll?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">Begin a New Campaign</button>`:''}
    </div>
-   ${wonAll?'<p class="small" style="margin-top:10px">The estate is yours to keep ruling — or to inherit all over again, with fresh hopefuls and the same old house.</p>':''}
+   ${wonAll?'<p class="small" style="margin-top:10px">The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.</p>':''}
    </div>`; }
  updateHUD(); }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
@@ -168,10 +168,10 @@ function finishHeroRows(survivors,success,seal=false){
 /** The summary line of a beaten location boss: how many of the seals the final boss asks for are held. */
 function sealLineHTML(){ const n=sealsHeld(),all=sealBosses().length;
  return `<p class="gold" style="margin:6px 0">✠ Seal ${n} of ${all}${n<all?` · ${all-n} still to win`
-  :' · every seal is yours: the end of the road is waiting'}</p>`; }
+  :' · every seal is yours'}</p>`; }
 function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
  const fallen=G.graveyard;
- return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">The Estate Ledger, Closed</h3>
+ return `<h3 class="cz" style="color:var(--gold2);margin-top:6px">The Reeve’s Ledger, Closed</h3>
   <div class="stat-grid">
    <div class="stat"><b>${G.missionsDone}</b><span>expeditions completed</span></div>
    <div class="stat"><b>${Math.max(st.expeditions||0,G.missionsDone)}</b><span>expeditions undertaken</span></div>
@@ -183,7 +183,7 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
   ${fallen.length?`<p class="small" style="margin-top:12px">Remembered in the churchyard:</p>
    <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">week ${d.week}</span></div>`).join('')}</div>`
    :'<p class="small" style="margin-top:12px">Not one grave dug. The sexton is furious, and quietly proud.</p>'}`; }
-function confirmNewCampaign(){ confirmModal('Begin a new campaign? This estate, its heroes and its graves will be forgotten — the estate, however, will remember everything.',()=>{
+function confirmNewCampaign(){ confirmModal('Begin a new campaign? This village, its heroes and its graves will be forgotten — the estate, however, will remember everything.',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); }); }
 function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();

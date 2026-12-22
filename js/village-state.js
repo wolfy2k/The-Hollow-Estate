@@ -24,8 +24,8 @@ const VBUILD=[
   about:"Pay gold to improve a hero's weapon and armour so they hit harder and survive longer."},
  {id:'guild',img:'v-guild',n:'Guild Hall',tab:'guild',up:'guild',cost:600,d:'Skill training',
   about:"Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged)."},
- {id:'abbey',img:'v-abbey',n:'Abbey',tab:'abbey',up:'abbey',cost:750,d:'Deep −100 stress, sits out',
-  about:"Deep, costly relief: a hero is cleansed of most of their stress, but sits out the coming expeditions."},
+ {id:'abbey',img:'v-abbey',n:'Abbey',tab:'abbey',up:'abbey',cost:750,d:'Deep −100 stress, a week’s rest',
+  about:"Deep, costly relief: a hero is cleansed of most of their stress, but rests until the next week."},
  {id:'sanitarium',img:'v-sanitarium',n:'Sanitarium',tab:'sanitarium',up:'sanitarium',cost:850,d:'Cures afflictions & quirks',
   about:"Treats a hero's lasting afflictions and bad quirks, so they can take the road again."}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */

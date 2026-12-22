@@ -159,8 +159,8 @@ function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=fal
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
  modal(`<div class="vmodal" data-vh="victory"><div class="panel" style="margin:4px 0;text-align:center">
-  <img class="ending-art" src="assets/title.webp" alt="The estate beneath Ještěd, quiet at last">
-  <h2 style="color:var(--gold2);margin-top:8px">The Steward Is Dismissed</h2>
+  <img class="ending-art" src="assets/title.webp" alt="The Hollow Estate beneath Ještěd, quiet at last">
+  <h2 style="color:var(--gold2);margin-top:8px">The Village Sleeps</h2>
   <p class="narrator" style="margin:8px 0">“The village, for the first time
   in thirty winters, sleeps with both eyes shut.”</p>${campaignRecapHTML()}
   <div class="row" style="justify-content:center;gap:10px;margin-top:12px">
@@ -174,8 +174,8 @@ function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
   <img class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
   <h2 style="color:var(--gold2);margin-top:8px">${P.endTitle}</h2>
   <p class="narrator" style="margin:8px 0">“${P.hubWon}”</p>
-  <p class="gold">✠ Seal ${seen+1} of ${all}</p><p class="small">${seen+1<all?`The end of the road asks for all ${all} seals.`
-   :'Every seal is yours. Whatever waits at the end of the road can no longer keep its door shut.'}</p>
+  <p class="gold">✠ Seal ${seen+1} of ${all}</p><p class="small">${seen+1<all?`${all-seen-1} still to win, further up the Ještěd Road.`
+   :'Every seal is yours. The road goes on, and for now nothing on it outranks you.'}</p>
   <div class="row" style="justify-content:center;margin-top:12px">${uiBtn({label:'Continue',act:'closeModal',tone:'primary'})}</div>
   </div></div>`); }
 function villageCamp(k){ if(_vSwallow)return;

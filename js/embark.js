@@ -211,7 +211,7 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
   const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div>`
    +`<div class="emb-meta"><span class="small">${roleLine(h.cls)}</span>`
    +`${nf?`<span class="rank-fit ${nf.tone}">Rank ${nextRank}: ${nf.usable}/${nf.total}</span>`:''}${tags}</div>`;
-  const act=off?pgOffBtn('+ Add','Resting'):!nextRank?pgOffBtn('+ Add','Party full')
+  const act=off?pgOffBtn('+ Add',h.work?'At work':'Resting'):!nextRank?pgOffBtn('+ Add','Party full')
    :uiBtn({label:'+ Add',act:'toggleParty',a1:h.id,size:'bar',aria:`Add ${esc(h.name)} to Rank ${nextRank}`});
   const grip=off?'<span class="drag-grip drag-off" aria-hidden="true">⋮⋮</span>'
    :'<span class="drag-grip" aria-hidden="true" title="Drag into any rank">⋮⋮</span>';

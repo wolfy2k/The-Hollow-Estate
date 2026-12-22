@@ -130,6 +130,7 @@ PLACES.summit={
  freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
  relic:'A beacon burns on the ridge.',hoard:'The weather hut gives up its stores. ',loot:'the mountain’s offerings',
  restTip:'Resting in the hermit’s shelter trims the lantern',
+ restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  fall:'into the snow',stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',

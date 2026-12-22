@@ -20,8 +20,8 @@ const MISSIONS=[
   foeMix:[['knight','revenant','warden','hulk'],['knight','revenant','warden','hulk'],['widow','doll','shade','bride','spinner','cert']],
   foeName:'THE CELLAR WARDENS',
   foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
-  d:'Someone is kept in the cellars, and his jailers will not give him up.'
-  +' Defeat them and he joins the party, and the stagecoach will carry his kind.'},
+  d:'Someone is kept in the cellars, and the jailers will not give them up.'
+  +' Defeat them and the prisoner joins the party, and the stagecoach will carry their kind.'},
  {id:'adit',n:'Below the Frost Line',tier:1,rooms:8,objective:'explore',need:6,reward:350,
   d:'Explore 6 chambers of the drowned mine. The lamps went out in one night. Find out how far down.'},
  {id:'votive',n:'Saint Barbara’s Silver',tier:1,rooms:9,objective:'gather',need:3,reward:450,

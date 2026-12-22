@@ -43,14 +43,14 @@ function pgReliefWhy(kind,h){ return h.resting?'Resting':kind==='abbey'&&h.work?
 /** Tavern or Abbey page: every hero, stress now → after; those it cannot help are dimmed with the reason. */
 function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?'Drink':'Meditate',prices=G.roster.map(price);
- const why=!need.length?'Nobody needs it now.':!s.left?'No slots left this week. They come back after the next expedition.':'';
+ const why=!need.length?'Nobody needs it now.':!s.left?'No slots left this week. They are free again next week.':'';
  const row=h=>{ const no=pgReliefWhy(kind,h),cost=price(h),label=`${verb} · ${cost}g`,poor=!why&&G.gold<cost;
   return pgRow(h,pgStress(h,no?null:Math.max(0,h.stress-R.heal)),no?pgOffBtn(label,no)
    :uiBtn({label,act:'relief',a1:h.id,a2:kind,disabled:!!why||poor,
     aria:`${tav?'A drink':'Meditation'} for ${esc(h.name)}, ${cost} gold`})+pgPoor(!!why,cost),!!no); };
  const lo=Math.min(...prices),hi=Math.max(...prices),range=!prices.length?'':lo===hi?`${lo}g each`:`${lo}–${hi}g, by level`;
  return pgChips([`${s.left}/${s.n} slots this week`,range,`−${R.heal} stress`,
-   tav?'Hero stays ready to march':{t:'Hero sits out the next expedition',warn:1},tav?'Once a week per hero':''])
+   tav?'Hero stays ready to march':{t:'Hero rests until next week',warn:1},tav?'Once a week per hero':''])
   +pgWhy(why)+pgList(pgOrder(G.roster,h=>!pgReliefWhy(kind,h)).map(row),'No heroes. The stagecoach brings more.'); }
 /* ---- Sanitarium: afflictions and flaws ---- */
 /** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
@@ -62,7 +62,7 @@ function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="
 function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
  const neg=h=>h.quirks.filter(n=>QUIRKS_NEG.some(q=>q.n===n)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
- const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They come back after the next expedition.'
+ const why=!ill.length?'Nobody needs the doctors now.':!s.left?'No beds left this week. They are free again next week.'
   :G.gold<cheap?`The cheapest treatment costs ${cheap}g; you have ${G.gold}g.`:'';
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
@@ -71,13 +71,13 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
    +neg(h).map(n=>pgProblem(n,'neg',(quirkObj(n)||{d:''}).d,
     uiBtn({label:`Remove · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
-   :h.resting?'<span class="small">Resting: back after the next expedition.</span>'
+   :h.resting?'<span class="small">Resting: back next week.</span>'
    :!sick(h)?'<span class="small">No affliction or bad quirk to treat.</span>'
    :short?`<span class="small">${SHORT_WHY}: treatment would leave the party short.</span>`
    :!s.left?'<span class="small">No beds left this week.</span>':'';
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  return pgChips([`${s.left}/${s.n} beds this week`,`Cures leave stress at ${cap} at most`,'Higher-level heroes cost more to treat',
-   {t:'Every treatment: sits out the next expedition',warn:1}])
+   {t:'Every treatment: rests until next week',warn:1}])
   +pgWhy(why)+pgList(pgOrder(G.roster,ok).map(row),'No heroes. The stagecoach brings more.'); }
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */
 /** One upgrade cell: level pips, the button (price), and what the next level gives. */
@@ -113,7 +113,7 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
    Each shuffle in a week costs ${TUNE.shop.shuffleStep}g more.</span></div>
    <div class="act">${uiBtn({label:`Shuffle · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${pgPoor(false,sh)}</div></div>`
   +(G.coach.length?`<div class="pg-cards">${G.coach.map(card).join('')}</div>`
-   :'<p class="small pg-empty">No arrivals this week. The coach comes again after the next expedition.</p>'); }
+   :'<p class="small pg-empty">No arrivals this week. The coach comes again next week.</p>'); }
 /* ---- Graveyard: the fallen ---- */
 const EPITAPHS=['The lantern is lit for them still.','Snow covers all debts.','They held the line. The line remembers.',
  'Gone to keep the house company.','No bell tolls louder than memory.'];
@@ -162,7 +162,7 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
   <div class="shop-split"><section><h3 class="cz">Trinkets under the counter</h3>
    ${offer.length?offer.map(curio).join('')
     :`<p class="small">${commonTrinkets().every(t=>G.trinkets.includes(t.id))?'Nothing new — you own every trinket already.'
-    :'Nothing new this week. New stock comes after the next expedition.'}</p>`}</section>
+    :'Nothing new this week. New stock comes next week.'}</p>`}</section>
    <section><h3 class="cz">Crest &amp; bust broker</h3>${ex('crests','◆ crest')}${ex('busts','♟ bust')}</section></div>`; }
 /* ---- Roster dialog: the hero list on the left, the selected hero's page on the right (phones: one at a time).
    Opened by the Roster corner button or by tapping a hero on the map; picking a hero never opens a second dialog. ---- */

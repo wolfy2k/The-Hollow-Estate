@@ -62,7 +62,7 @@ function showSettings(){ SFX.click(); const st=settings();
   <div class="row"><span style="min-width:170px">First-run guidance</span>
    <button class="ghost ${!(settings().tutOff||(G&&G.tutDone))?'sel':''}" aria-pressed="${!(settings().tutOff||(G&&G.tutDone))}" data-act="setTutSetting" data-a1="true">On</button>
    <button class="ghost ${settings().tutOff||(G&&G.tutDone)?'sel':''}" aria-pressed="${!!(settings().tutOff||(G&&G.tutDone))}" data-act="setTutSetting" data-a1="false">Off</button>
-   <span class="small">Contextual prompts on your first expedition. Never blocks play.</span></div>
+   <span class="small">First steps in the village, prompts on the first expedition.</span></div>
   <div class="row"><span style="min-width:170px">Narration</span>
    <button class="ghost ${st.narration!==false?'sel':''}" aria-pressed="${st.narration!==false}"
     data-act="setSetting" data-a1="narration" data-a2="true">On</button>
@@ -107,11 +107,15 @@ function guidePump(force){ const g=$('#guide'); if(!g||!_guideQ.length||!g.hidde
 function hideGuide(){ const g=$('#guide'); clearTimeout(_guideT);
  if(g){ g.hidden=true; g.innerHTML=''; } if(_guideQ.length)setTimeout(guidePump,350,true); }
 function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW); const g=$('#guide'); if(g){ g.hidden=true; g.innerHTML=''; } }
-function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</h2>
- <p style="margin:8px 0">You inherit the Hollow Estate beneath Ještěd and a village that would rather you didn’t.
+function showHelp(){ SFX.click(); modal(`<h2>The Reeve’s Ledger — How to Play</h2>
+ <p style="margin:8px 0">You are the reeve of a ruined village beneath Ještěd, elected because nobody else raised a hand.
  Start with <b>four heroes</b> on <b>The Ještěd Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the village.
- Reach new camps to discover destinations and their quests — the Hollow Estate must be found before you can enter it,
- and something older waits further on.</p>
+ Reach new camps to discover places and their quests: the Hollow Estate first, others further up the road.
+ Each has a master, and beating one wins a <b>seal</b>.</p>
+ <p style="margin:8px 0"><b class="gold">A week</b> passes with every expedition. Heroes learn from the battles they win:
+ raise their level on their page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall.
+ A <b>worksite</b> outside the village brings gold or rations every week a hero works there, and while one stands
+ you may also spend a week at home.</p>
  <p style="margin:8px 0"><b class="gold">Camps are your checkpoints.</b> One waits every ${TUNE.exterior.campGap.join('–')} crossroads,
  a little further or nearer each run; you only see it on the signpost just before it.
  Rest by the fire once (it heals, eases stress and relights the lantern), use oil and food, then ride home safely or press on.
@@ -122,7 +126,7 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  raise it; support skills, Pass, victories and the camp fire ease it. At ${TUNE.stress.resolve} a hero reaches their breaking point (once per expedition):
  most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span class="tealc">virtue</span>.
  At ${TUNE.stress.max} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the tavern takes a little off
- and keeps the hero ready (once a week), the abbey takes a lot but the hero sits out the next expedition. Their prices rise with
+ and keeps the hero ready (once a week), the abbey takes a lot but the hero rests until the next week. Their prices rise with
  your furthest camp.</p>
  <p style="margin:8px 0"><b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what
  is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now.
@@ -142,14 +146,16 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  The ⛶ button${kbd('(F)',' ')} toggles fullscreen where the browser allows it.</p>
  <p style="margin:8px 0"><b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and
  earns the full <b>road bonus</b>: gold for every step walked,
- worth ${Math.round(TUNE.exterior.campBonus*100)}% more for every camp reached on that run.
+ worth ${Math.round(TUNE.exterior.campBonus*100)}% more for every camp reached on that run
+ (${Math.round(TUNE.exterior.campBonusCap*100)}% at most).
+ Fights, finds and the bonus all pay less where the road is too easy for the party.
  A <b>Signal Flare</b> gets you home from a quiet crossroads away from the village edge,
  once any roadside encounter is finished, with ${Math.round(TUNE.exterior.flareBonusShare*100)}% of that bonus.
  <b>Retreat</b> between fights drops
  <b>${Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}% of carried gold</b>, forfeits the bonus and adds
  ${TUNE.expedition.retreatStress} stress.
- If the party falls, on the road, in the estate or down the mine, <b>everything carried is lost</b>.
- In a place off the road, retreat keeps loot but forfeits the quest reward.</p>
+ If the party falls, on the road or in any place off it, <b>everything carried is lost</b>.
+ In a place off the road, retreat costs the same stress and keeps loot, but forfeits the quest reward.</p>
  <p style="margin:8px 0">In a fight, use <b>Flee</b>: ${Math.round(TUNE.combat.fleeChance*100)}% to escape,
  +${TUNE.combat.fleeStressOk} stress each on success; a failed attempt costs the turn and
  +${TUNE.combat.fleeStressFail} stress. The foes keep their wounds but heal ${Math.round(TUNE.combat.fledHeal*100)}% of their health
@@ -157,7 +163,7 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  (the foes keep their crossroads) and drops
  ${Math.round(TUNE.exterior.fleeGoldDrop*100)}% of carried gold (at least ${TUNE.exterior.fleeGoldMin}g)
  and ${TUNE.exterior.fleeTorch} light.
- There is <b>no fleeing from a boss</b>.
+ There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers.
  A wiped party ends the expedition, not the campaign — the stagecoach always brings more hopeful fools.</p>
  <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">Understood</button></div>`); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
