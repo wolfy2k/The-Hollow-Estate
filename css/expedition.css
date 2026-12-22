@@ -44,6 +44,15 @@
 .trk .seg{display:inline-flex;flex-direction:column;align-items:center;gap:0;margin-bottom:4px} /* pip row centred on the 18px camp boxes */
 .trk .seg .pips{display:flex;align-items:center;gap:4px;height:10px;padding:0 2px}
 .trk .seg-dz{font-size:calc(10.5px*var(--ts,1));font-weight:600;line-height:1;margin-bottom:1px;color:#f3b39b;white-space:nowrap;letter-spacing:.02em}
+/* too little room (hudFit, js/scene-hud.js, measures it): 1 short camp names and pips, 2 icons alone on the buttons,
+   3 the lantern as its flame and meter, 4 the place's name is cut */
+#topbar[data-tight] .trk{gap:4px}#topbar[data-tight] .trk .cl{display:none}
+#topbar[data-tight] .trk .pp{width:18px}#topbar[data-tight] .trk .pp.maybe{width:9px}
+#topbar:is([data-tight="2"],[data-tight="3"],[data-tight="4"]) .btn-ic .btn-lbl{display:none}
+#topbar:is([data-tight="3"],[data-tight="4"]) .torch-line{width:auto;min-width:var(--bb-w)}
+#topbar:is([data-tight="3"],[data-tight="4"]) .tl-w{display:none}
+#topbar:is([data-tight="3"],[data-tight="4"]) .trk .pp{width:12px}
+#topbar[data-tight="4"] .hud-obj{flex-shrink:1;max-width:20%}
 /* a new camp level: the track glows once (the banner names the new strength) */
 .hud-track.pulse{animation:levelPulse 1.8s ease}
 @keyframes levelPulse{0%,100%{background:transparent;box-shadow:none}30%{background:rgba(255,150,80,.16);box-shadow:0 0 18px rgba(255,140,70,.45)}}

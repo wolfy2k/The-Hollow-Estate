@@ -45,7 +45,8 @@ function renderExpedition(){ const s=scene(); s.ended=false;
   <div id="minimap" hidden></div>
   <div id="summary" hidden></div>
  </div>`;
- setLayout(innerWidth,innerHeight);
+ setLayout(innerWidth,innerHeight); _hudFitKey='';
+ if(window.ResizeObserver)new ResizeObserver(hudFit).observe($('#topbar'));
  const cv=$('#game');
  cv.addEventListener('pointerdown',()=>{ if($('#guide')&&!$('#guide').hidden)hideGuide(); });
  // before the tap handler, so a tip it raises survives
@@ -181,8 +182,19 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
    return `<div class="chip ${u.side} ${C.activeUid===uid2?'active':''} ${uid2===nextUid?'next':''} ${done?'done':''}" title="${esc(u.name)}${role}">
     <img src="${u.img}" alt="">${u.dd?'<div class="chip-dd">☠</div>':''}</div>`;}).join(''); }
  else chips.innerHTML='';
- hudLoot();
+ hudLoot(); hudFit();
  renderActionBar(); renderSkillBar(); renderPreview(); renderMinimap(); syncMid(); sceneLabel(); }
+let _hudFitKey='';
+/** The top bar slims down in steps (data-tight 1..4, css/expedition.css) until its texts fit: the room they need depends on the
+    window, the text size and the language, so it is measured. Again only when one of these changes. Portrait has its own grid. */
+function hudFit(){ const bar=$('#topbar'),tr=$('.hud-track'); if(!bar||!tr||!EXP)return;
+ const key=[innerWidth,innerHeight,settings().text,document.fonts&&document.fonts.status,!!EXP.combat,EXP.gold,EXP.crests,EXP.busts,
+  $('#hud-title').textContent,$('#hud-obj').textContent,$('#turn-chips').children.length].join('|');
+ if(key===_hudFitKey)return; _hudFitKey=key; delete bar.dataset.tight; if(PORTRAIT)return;
+ const w=e=>e?e.getBoundingClientRect().width:0;
+ const over=()=>bar.scrollWidth>bar.clientWidth||(tr.clientWidth>0&&w(tr.querySelector('.trk'))>tr.clientWidth-12)
+  ||[...bar.querySelectorAll('.btn')].some(b=>b.scrollWidth>b.clientWidth+1);
+ for(let i=1;i<=4&&over();i++)bar.dataset.tight=String(i); }
 /** Screen-reader text for the canvas: where the party is, the party's state, and in a fight each foe with its intent. */
 function sceneLabel(){ const cv=$('#game'),t=$('#hud-title'); if(!cv||!EXP)return; const C=EXP.combat;
  const hp=u=>Tx('{h} {x} of {maxHp} HP',{h:u.name.split(' ')[0],x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp});
