@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-decor.js
+/* The Hollow Estate · js/scene-interior-decor.js
    Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
    the collapsed passage of a dead end, wreckage on the floor, and the pillars nearest the camera.
    Classic script (not a module): all js/ files share one global scope
@@ -219,7 +219,7 @@ function intCoats(q,x,y,k){ intShadow(q,x,y,44*k); q.save(); q.translate(x,y); q
  coat(-19,'#1a212d',98); coat(17,'#32191f',86); q.restore(); }
 
 /* ---- shared layers ---- */
-/** The night outside: sky, moon, Ještěd and its ridge, baked once per screen size (1 canvas px = 1 stage px). */
+/** The night outside: sky, moon, the mountain and its ridge, baked once per screen size (1 canvas px = 1 stage px). */
 function intOutsideArt(g){ return intPart('out|'+g.key,12,()=>{ const w=Math.round(VW*1.1),h=Math.max(140,Math.round(g.J-g.T));
  const {c,q}=intCanvas(w,h,1);
  const sill=h-g.U*.3; intFade(q,0,0,w,h,0,h-g.U,0,sill,[[0,'#0d1c38'],[.5,'#22406b'],[.86,'#5a7ba6'],[1,'#8aa4c4']]);
@@ -229,7 +229,7 @@ function intOutsideArt(g){ return intPart('out|'+g.key,12,()=>{ const w=Math.rou
  for(let i=0;i<90;i++){ q.fillStyle=`rgba(232,244,255,${.2+.6*extHash(i*3.3)})`;
   q.fillRect(extHash(i*13.7)*w,h-g.U+extHash(i*5.9)*g.U*.45,1.4,1.4); }
  const m=extMountainCache(Math.max(150,Math.round(g.U*.62)),0),y=sill-m.far.height*.92;
- q.drawImage(m.far,0,y); q.drawImage(m.jested,w*(PORTRAIT?.4:.83)-m.peakX,y+6); q.drawImage(m.ridge,0,y+m.far.height*.1); return c; }); }
+ q.drawImage(m.far,0,y); q.drawImage(m.peak,w*(PORTRAIT?.4:.83)-m.peakX,y+6); q.drawImage(m.ridge,0,y+m.far.height*.1); return c; }); }
 /** A clustered stone pillar, almost black: the layer nearest the camera. */
 function intFrontArt(g){ const rock=mineOn();
  return intPart((rock?'mfront|':'front|')+g.key,12,()=>{ const w=PORTRAIT?70:clamp(VW*.12,80,190),y=-70,h=VH+140;

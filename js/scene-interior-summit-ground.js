@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-summit-ground.js
+/* The Hollow Estate · js/scene-interior-summit-ground.js
    The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
    bare quartzite scree at the top), the trail itself (trampled snow, wind ripples, scree), waymark poles and cairns,
    snow blowing in front of the party, and the whole picture put together.

@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-summit-scape.js
-   The Ještěd Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
+/* The Hollow Estate · js/scene-interior-summit-scape.js
+   The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
    shares none of its art: a winter night sky (low cloud dragging over the ridge higher up, a grey blizzard at the top),
    low rolling ranges fading into haze, the valleys below with the lights of Liberec and the villages, the forested
    shoulder of the ridge white with rime, and (ground file) rimed spruces thinning out towards a top of quartzite scree.
@@ -107,7 +107,7 @@ function sumFarTile(band,horY){ const h=Math.max(70,(horY-L.stageTop)*.42);
   const b=sumPeaks(4,w,H,.12,.42,300,560,31),pb=sumRidge(q,w,H,b,2,7,intMix(sumRgb(P[2]),.55));
   sumTreeline(q,pb.filter((_,k)=>k%2===0),5,intMix(sumRgb(P[2]),.55),null,9);
   intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],band===2?.6:.3)]]); sumFadeFoot(q,w,H,.7); }); }
-/** The Giant Mountains (Krkonoše) far off on the horizon, as seen from Ještěd: a long white wall under the moon, the cone
+/** The Giant Mountains (Krkonoše) far off on the horizon, as seen from the summit: a long white wall under the moon, the cone
  *  of Sněžka standing out of it. Lost in the storm at the top. */
 function sumGiantsTile(band,horY){ const h=Math.max(40,(horY-L.stageTop)*.3);
  return sumTile('giants'+band,2400,h,(q,w,H)=>{ const pk=[[w*.62,H*.92,260],[w*.48,H*.62,420],[w*.78,H*.66,380],[w*.2,H*.5,520],

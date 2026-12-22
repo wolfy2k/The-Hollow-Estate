@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/hub-works.js
+/* The Hollow Estate · js/hub-works.js
    Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
    who may work there, and what a week that advances delivers. No drawing here (see village-works.js).
    Classic script (not a module): all js/ files share one global scope
@@ -6,13 +6,14 @@
 'use strict';
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
- lodge:{n:"Hunter's lodge",img:'v-lodge',d:'Rations and pelts from the woods',plans:{game:'Hunt game',pelts:'Trap for pelts'},
-  about:'A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold. '
-   +'When the larder is full, pelts take the place of meat.'},
- mine:{n:'Gold mine',img:'v-goldmine',d:'Gold from the hill, week by week',plans:{seam:'Work the seam',deep:'Dig deep'},
-  about:'A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.'}});
+ lodge:{n:Tx('Hunter\'s lodge'),img:'v-lodge',d:Tx('Rations and pelts from the woods'),plans:{game:Tx('Hunt game'),pelts:
+   Tx('Trap for pelts')},
+  about:Tx('A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold. When the larder is full, pelts '
+    +'take the place of meat.')},
+ mine:{n:Tx('Gold mine'),img:'v-goldmine',d:Tx('Gold from the hill, week by week'),plans:{seam:Tx('Work the seam'),deep:Tx('Dig deep')},
+  about:Tx('A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.')}});
 /** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
-const WORKSTOPS=/** @type {Record<string,string>} */({careful:'Careful',steady:'Steady',hard:'Hard'});
+const WORKSTOPS=/** @type {Record<string,string>} */({careful:Tx('Careful'),steady:Tx('Steady'),hard:Tx('Hard')});
 /** G.works, created empty if missing (fixtures, hand-edited saves). */
 function worksData(){ if(!G.works)G.works={cleared:[],sites:{}}; return G.works; }
 /** Worksite ids in plot order (standing ones only). */
@@ -35,8 +36,8 @@ function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,T.yieldMult.le
  return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,food:plan.food?T.rations[lv]:0}; }
 /** Why a worksite cannot be built now ('' = it can). */
 function worksBuildWhy(id){ const T=TUNE.works.sites[id];
- return !T?'Unknown site':worksData().sites[id]?'Built':!worksFreePlots().length?'No free plot'
-  :G.gold<T.cost?`Need ${T.cost-G.gold}g more`:''; }
+ return !T?Tx('Unknown site'):worksData().sites[id]?Tx('Built'):!worksFreePlots().length?Tx('No free plot')
+  :G.gold<T.cost?Tx('Need {cost}g more',{cost:T.cost-G.gold}):''; }
 /** Build a worksite on a free plot: pay (the clearing is in the price), clear the plot. False if refused. */
 function worksBuild(id,plot){ plot=+plot; const T=TUNE.works.sites[id],W=worksData();
  if(!T||worksBuildWhy(id)||!worksFreePlots().includes(plot))return false;
@@ -54,20 +55,21 @@ function workWalk(h,plot,out){ UI.vWork=(UI.vWork||[]).filter(r=>r.id!==h.id).co
 function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
  G.roster.forEach(h=>{ if(h.work===id){ h.work=null; workWalk(h,W.sites[id].plot,false); } }); delete W.sites[id]; return true; }
 /** Why `h` cannot work at site `id` now ('' = can): the first reason that applies. */
-function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return 'No such site';
- if(h.work)return `Already at the ${workName(h.work)}`;
- if(h.resting)return 'Resting';
- if(h.affliction)return 'Afflicted: treat them first';
+function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return Tx('No such site');
+ if(h.work)return Tx('Already at the {workName}',{workName:workName(h.work)});
+ if(h.resting)return Tx('Resting');
+ if(h.affliction)return Tx('Afflicted: treat them first');
  if(restLeavesShort(h))return SHORT_WHY;
  const line=TUNE.works.stops[s.stop];
- return h.stress+weekStress(h,workPlan(id))>line?`Too stressed for ${WORKSTOPS[s.stop]} (stress ${Math.round(h.stress)})`:''; }
+ return h.stress+weekStress(h,workPlan(id))>line?
+   Tx('Too stressed for {x} (stress {x2})',{x:WORKSTOPS[s.stop],x2:Math.round(h.stress)}):''; }
 function worksSaved(){ save(); render(); }
 function workAssign(heroId,id){ const h=heroById(heroId),s=worksData().sites[id]; if(!h||!s||workerAt(id)||workWhy(h,id))return;
  h.work=id; s.left=s.weeks||null; workWalk(h,s.plot,true); SFX.click(); worksSaved();
- toast(`${h.name.split(' ')[0]} goes to work at the ${workName(id)}`); }
+ toast(Tx('{h} goes to work at the {workName}',{...heroT(h),workName:workName(id)})); }
 /** Call a worker home (free, any time): ready to march the same week. */
 function workRecall(heroId){ const h=heroById(heroId); if(!h||!h.work)return; const s=worksData().sites[h.work];
- if(s){ s.left=null; workWalk(h,s.plot,false); } h.work=null; SFX.click(); worksSaved(); toast(`${h.name.split(' ')[0]} comes home`); }
+ if(s){ s.left=null; workWalk(h,s.plot,false); } h.work=null; SFX.click(); worksSaved(); toast(Tx('{h} comes home',heroT(h))); }
 /** Change a site's plan: field 'plan' (a plans key), 'weeks' (TUNE.works.weeks) or 'stop' (a stops key). Free, any time. */
 function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if(!s)return;
  if(field==='plan'&&value in T.sites[id].plans)s.plan=value;
@@ -99,8 +101,8 @@ function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSite
 function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
  G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets); }
 /** Why the village cannot stay home this week ('' = it can): it takes a standing worksite, and never two weeks in a row. */
-function homeWhy(){ return !worksStanding().length?'Needs a worksite outside the village'
- :G.homeWeek===G.week?'You stayed home last week: march first':''; }
+function homeWhy(){ return !worksStanding().length?Tx('Needs a worksite outside the village')
+ :G.homeWeek===G.week?Tx('You stayed home last week: march first'):''; }
 /** A week at home (owner 2026-12-22): nobody marches, the worksites deliver. False if refused. */
 function homeWeek(){ if(homeWhy())return false; passWeek(); G.homeWeek=G.week; return true; }
 function workSetPlan(id,k){ workSet(id,'plan',k); }

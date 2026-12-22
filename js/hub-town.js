@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/hub-town.js
+/* The Hollow Estate · js/hub-town.js
    Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -10,20 +10,25 @@ const openCost=(l,t)=>{ const n=t.length-1; return l<=n?t[l]:t[n]+(l-n)*(t[n]-t[
 const upMax=u=>u.open?(TUNE.shop.gearCap>0?Math.max(0,TUNE.shop.gearCap-2):Infinity):3;
 // the last levels are dear on purpose (owner 2026-12-22): the village is finished in the last quarter of a campaign, docs/DESIGN-ECONOMY.md
 const UPGRADES=[
- {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13,26,43])})},
- {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
- {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:[3,6,21][l]})},
- {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:[3,6,22][l]})},
- {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week, more seasoned recruits (up to Level 3 / 4 / your best − 1).',cost:l=>({crests:[3,6,21][l],busts:[1,3,9][l]})},
- {id:'sanitarium',img:'place-sanitarium',n:'Sanitarium',
-  d:`+1 bed per week, cures −${TUNE.relief.sanitarium.affDiscount}g, quirks −${TUNE.relief.sanitarium.quirkDiscount}g.`,
+ {id:'smith',img:'place-smith',n:Tx('Blacksmith'),d:
+   Tx('Raises weapon & armour upgrade limit (+1 per level; each costs more).'),open:1,cost:l=>({crests:openCost(l,[4,8,13,26,43])})},
+ {id:'guild',img:'place-guild',n:Tx('Guild Hall'),d:
+   Tx('Raises skill training limit (+1 per level; each costs more).'),open:1,cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
+ {id:'tavern',img:'place-tavern',n:Tx('Tavern'),d:
+   Tx('+1 drinking slot per week, drinks −{discount}g.',{discount:TUNE.relief.tavern.discount}),cost:l=>({crests:[3,6,21][l]})},
+ {id:'abbey',img:'place-abbey',n:Tx('Abbey'),d:
+   Tx('+1 meditation slot per week, prayers −{discount}g.',{discount:TUNE.relief.abbey.discount}),cost:l=>({busts:[3,6,22][l]})},
+ {id:'coach',img:'place-coach',n:Tx('Stagecoach Network'),d:
+   Tx('+2 roster capacity, +1 recruit per week, more seasoned recruits (up to Level 3 / 4 / your best − 1).'),cost:l=>({crests:[3,6,21][l],busts:[1,3,9][l]})},
+ {id:'sanitarium',img:'place-sanitarium',n:Tx('Sanitarium'),
+  d:Tx('+1 bed per week, cures −{affDiscount}g, quirks −{quirkDiscount}g.',{affDiscount:TUNE.relief.sanitarium.affDiscount,quirkDiscount:TUNE.relief.sanitarium.quirkDiscount}),
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
-function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?'◆ crests':'♟ busts')).join(' + '); }
+function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?`◆ ${Tx('crests')}`:`♟ ${Tx('busts')}`)).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=upMax(u))return;
  const cost=u.cost(lvl); if(!canAfford(cost))return; const was=vHouseImg(id);
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); villageGrowthCheck(); villageGrowMark(id,was); save();
- popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${u.n} reaches level ${G.upgrades[id]}`); }
+ popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${Tx('{who} reaches level {x}',{who:u.n,x:G.upgrades[id]})}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label). */
 function upgradesReady(){ const h=villageHouses();
  return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(u.cost(G.upgrades[u.id]))); }
@@ -31,12 +36,12 @@ function upgradesReady(){ const h=villageHouses();
 function restLeavesShort(h){ if(!heroReady(h))return false;
  const ready=G.roster.filter(heroReady).length-1,room=Math.max(0,rosterCap()-G.roster.length);
  return ready+Math.min(G.coach.length,room)<4; }
-const SHORT_WHY='Needs four ready heroes to march',WORK_AWAY='At work: call them home first';
+const SHORT_WHY=Tx('Needs four ready heroes to march'),WORK_AWAY=Tx('At work: call them home first');
 /** Heroes the Tavern or Abbey can serve right now (slot free, gold enough); the Abbey only counts those at 50+ stress. */
 function reliefCan(kind){ return villageHouses()[kind]&&reliefSlots(kind).left
  ?G.roster.filter(h=>!reliefWhy(kind,h)&&(kind==='tavern'||h.stress>=50)):[]; }
 /** Heroes the Sanitarium can rid of a bad quirk right now (bed free, gold enough). */
-function quirkCan(){ const neg=h=>h.quirks.some(q=>QUIRKS_NEG.some(x=>x.n===q));
+function quirkCan(){ const neg=h=>h.quirks.some(k=>byKey(QUIRKS_NEG,k));
  return villageHouses().sanitarium&&reliefSlots('sanitarium').left
   ?G.roster.filter(h=>heroReady(h)&&neg(h)&&G.gold>=sanCost('quirk',h)&&!restLeavesShort(h)):[]; }
 /** Hero upgrades sold by a house: the Blacksmith (weapon, armour) or the Guild Hall (skill). */
@@ -65,27 +70,28 @@ function reliefSlots(kind){ const n=(kind==='sanitarium'?1:2)+(G.upgrades[kind]|
  return {n,left:Math.max(0,n-(G.reliefUsed[kind]||0))}; }
 /** Why a Tavern/Abbey visit is refused now ('' = allowed). */
 function reliefWhy(kind,h){ const cost=reliefCost(kind,h);
- return h.resting?'Resting':kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?'Stress too low (<15)':kind==='tavern'&&h.tavernUsed?'Already drank this week'
-  :!reliefSlots(kind).left?'No slots this week':kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:G.gold<cost?`Need ${cost}g`:''; }
+ return h.resting?Tx('Resting'):kind==='abbey'&&h.work?WORK_AWAY:h.stress<15?Tx('Stress too low (<15)'):kind==='tavern'&&h.tavernUsed?
+   Tx('Already drank this week')
+  :!reliefSlots(kind).left?Tx('No slots this week'):kind==='abbey'&&restLeavesShort(h)?SHORT_WHY:G.gold<cost?Tx('Need {cost}g',{cost}):''; }
 function relief(id,kind){ const h=heroById(id); if(!h||(kind!=='tavern'&&kind!=='abbey')||reliefWhy(kind,h))return;
  const cost=reliefCost(kind,h),was=Math.round(h.stress); G.gold-=cost; G.reliefUsed[kind]++;
  h.stress=Math.max(0,h.stress-TUNE.relief[kind].heal);
  if(kind==='tavern')h.tavernUsed=true; else h.resting=true;
  SFX.heal(); save(); popRes('gold'); render();
- const at=kind==='tavern'?'Tavern':'Abbey';
- toast(`−${cost}g · ${h.name.split(' ')[0]} eases at the ${at} (stress ${was} → ${Math.round(h.stress)})`); }
+ const at=kind==='tavern'?Tx('Tavern'):Tx('Abbey');
+ toast(`−${cost}g · ${Tx('{h} eases at the {at} (stress {was} → {x})',{...heroT(h),at,was,x:Math.round(h.stress)})}`); }
 /** Pay for a Sanitarium bed; false if the hero cannot be treated now. */
 function sanPay(h,cost){ if(!h||!heroReady(h)||!reliefSlots('sanitarium').left||G.gold<cost||restLeavesShort(h))return false;
  G.gold-=cost; G.reliefUsed.sanitarium++; h.resting=true; return true; }
 function treatAffliction(id){ const h=heroById(id); if(!h||!h.affliction)return; const cost=sanCost('aff',h);
  if(!sanPay(h,cost))return; const aff=h.affliction;
  h.affliction=null; h.stress=Math.min(h.stress,TUNE.relief.sanitarium.affStressCap); SFX.bell(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${h.name.split(' ')[0]} is cured of ${aff}`); }
+ toast(`−${cost}g · ${Tx('{h} is cured of {moodName}',{...heroT(h),moodName:moodName(aff)})}`); }
 function treatQuirk(id,quirk){ const h=heroById(id);
- if(!h||!h.quirks.includes(quirk)||!QUIRKS_NEG.some(q=>q.n===quirk))return; const cost=sanCost('quirk',h);
+ if(!h||!h.quirks.includes(quirk)||!byKey(QUIRKS_NEG,quirk))return; const cost=sanCost('quirk',h);
  if(!sanPay(h,cost))return;
  h.quirks=h.quirks.filter(n=>n!==quirk); SFX.heal(); save(); popRes('gold'); render();
- toast(`−${cost}g · ${h.name.split(' ')[0]} is rid of ${quirk}`); }
+ toast(`−${cost}g · ${Tx('{h} is rid of {quirkName}',{...heroT(h),quirkName:quirkName(quirk)})}`); }
 /** Trinkets on sale this week that are still not owned (one found on the road drops out). */
 function shopOffer(){ return (G.shopStock||[]).filter(id=>!G.trinkets.includes(id)&&TRINKETS.some(t=>t.id===id)); }
 /* ---- Storehouse: provisions are bought here and packed from G.store on the embark screen ---- */
@@ -102,16 +108,16 @@ function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.
  return {plan,cost:G.gold-gold,full:want.every(([k,w])=>(G.store[k]||0)>=w)}; }
 function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
  if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
- SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · +${c} ${PROVISIONS[k].n} in the storehouse`); }
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{c} {n} in the storehouse',{c,n:PROVISIONS[k].n})}`); }
 function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
- SFX.coin(); save(); popRes('gold'); render(); toast(`−${r.cost}g · the storehouse is stocked for the road`); }
+ SFX.coin(); save(); popRes('gold'); render(); toast(`−${r.cost}g · ${Tx('the storehouse is stocked for the road')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;
  G.gold-=price; G.trinkets.push(id); G.shopStock=(G.shopStock||[]).filter(x=>x!==id);
- SFX.sparkle(); save(); popRes('gold'); render(); toast(`−${price}g · ${t.n} joins the strongbox`); }
+ SFX.sparkle(); save(); popRes('gold'); render(); toast(`−${price}g · ${Tx('{target} joins the strongbox',{target:t.n})}`); }
 function buyHeirloom(kind){ const price=TUNE.shop.heirloomPrice; if((kind!=='crests'&&kind!=='busts')||G.gold<price)return;
  G.gold-=price; G[kind]++; SFX.coin(); save(); popRes('gold',kind); render();
- toast(`−${price}g · +1 ${kind==='crests'?'◆ crest':'♟ bust'}`); }
+ toast(`−${price}g · +1 ${kind==='crests'?`◆ ${Tx('crest')}`:`♟ ${Tx('bust')}`}`); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({buyHeirloom, buyProv, buyShopTrinket, buyUpgrade, relief, restockProv, treatAffliction, treatQuirk});

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · css/fonts.css
+/* The Hollow Estate · css/fonts.css
    Cinzel + Crimson Pro, bundled so the game looks the same offline (SIL Open Font License, texts beside the files in assets/fonts/).
    Each file is a variable font; the weights are listed one by one so that in-between weights resolve to the ones the game was drawn with.
    latin-ext holds the Czech letters (š, ě, ř ...) and loads only when a text needs them. */

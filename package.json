@@ -3,6 +3,7 @@
   "private": true,
   "description": "Dev-only scripts. The game itself has no build step and no dependencies: open index.html. Needs Node 18+ for the checks.",
   "scripts": {
+    "texts": "node tools/texts.mjs",
     "check": "tsc -p tsconfig.json && node tools/check.mjs",
     "types": "tsc -p tsconfig.json",
     "codemap": "node tools/codemap.mjs",

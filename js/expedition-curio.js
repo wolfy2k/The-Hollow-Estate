@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-curio.js
+/* The Hollow Estate · js/expedition-curio.js
    Expedition rooms: stress, loot, curios, treasure, resting.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -11,13 +11,14 @@ function addStress(h,amt,why){ const st=heroStats(h);
 /* At max stress the heart gives out: HP 0 (Death's Door in a fight, and the next fight starts there), stress drops
    to heartDrop. Said loudly, like Death's Door from a blow, so the player sees why a hero is suddenly at 0. */
 function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
- expLog(`${esc(h.name)}’s heart gives out!`); SFX.death(); SFX.heart();
+ expLog(Tx('{h}’s heart gives out!',heroTF(h))); SFX.death(); SFX.heart();
  if(typeof UI==='undefined'||UI.screen!=='expedition')return;
  const first=h.name.split(' ')[0];
- const sub=EXP&&EXP.combat?`${first}’s heart gives out — Death’s Door!`
-  :`${first}’s heart gives out — 0 HP, the next fight starts at Death’s Door`;
- showBanner('HEART ATTACK',sub,true,2200);
- narrate(`${first} clutches their chest and folds ${isExterior()?'into the snow':place().fall}. The dread was too much to carry.`,4200);
+ const sub=EXP&&EXP.combat?Tx('{first}’s heart gives out — Death’s Door!',{first})
+  :Tx('{first}’s heart gives out — 0 HP, the next fight starts at Death’s Door',{first});
+ showBanner(Tx('HEART ATTACK'),sub,true,2200);
+ narrate(Tx('{first} clutches their chest and folds {where}. The dread was too much to carry.',{first,g:heroG(h),where:isExterior()?
+   Tx('into the snow'):place().fall}),4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
 /** Gold scale of finds: the road's depth scale, a location mission's scale, or 1 (other interior missions). */
 function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot*TUNE.locations.roomLoot:1; }
@@ -29,18 +30,18 @@ function gainLoot(kind,x,pay=areaPay(),src='find'){ x=x||objectX(); const lm=loo
  const dark=isExterior()?(src==='fight'?E.fightGoldMult:E.findGoldMult):1,s=scene(); // road gold: fights pay, finds hold heirlooms
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark*pay); EXP.gold+=g; SFX.coin();
-  floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
-  return `+${g} gold.`; }
+  floater(x,objTopY(8),Tx('+{g} gold',{g}),'#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
+  return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark*lm*pay); EXP.gold+=g; SFX.coin();
-  floater(x,objTopY(8),'+'+g+' gold','#ffd76a',28); return `+${g} gold.`; }
+  floater(x,objTopY(8),Tx('+{g} gold',{g}),'#ffd76a',28); return Tx('+{g} gold.',{g}); }
  if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
-   floater(x,objTopY(8),'◆ +'+n+' crest'+(n===1?'':'s'),'#7fd4c9',28); return '+crests.';}
-  const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),'♟ +'+n+' busts','#c9a7e8',28); return '+busts.'; }
- if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.n));
-  if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.n);
+   floater(x,objTopY(8),`◆ ${Txn(n,'+{n} crest','+{n} crests')}`,'#7fd4c9',28); return Tx('+crests.');}
+  const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),`♟ ${Txn(n,'+{n} bust','+{n} busts')}`,'#c9a7e8',28); return Tx('+busts.'); }
+ if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
+  if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.key);
    SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
    burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
-   return `Trinket found: ${tr.n} (${tr.d}).`; }
+   return Tx('Trinket found: {item} ({d}).',{item:tr.n,d:tr.d}); }
   return gainLoot('loot',x); } // nothing new to find (every trinket owned or carried): the roll pays as an ordinary gold stash
  return ''; }
 function activeCurio(){
@@ -75,9 +76,11 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   narrate(curio.d,5200);
   const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
   const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
-  hint(G.seenCurio?`Tap ${curio.n} (${actTxt}) or choose below`:'Curios reward the prepared — tap the object or choose below');
+  hint(G.seenCurio?Tx('Tap {curio} ({actTxt}) or choose below',{curio:curio.n,actTxt}):
+    Tx('Curios reward the prepared — tap the object or choose below'));
   if(!G.seenCurio){G.seenCurio=true;save();}
-  tut('curio','Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. Leaving one be is also a choice, and often a wise one.');
+  tut('curio',Tx('Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. '
+    +'Leaving one be is also a choice, and often a wise one.'));
   return; }
  if(room.type==='treasure')openTreasure();
  if(room.type==='rest')restRoom(); }
@@ -140,29 +143,29 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   s.trapOnErrand=true;s.trapT=.9; // the spikes rise under the hero who triggered them
   s.recoilHero=h.id;s.recoilT=.7;
   SFX.trap();flash('255,60,40',.3);shake(3.6);
-  floater(hx,hy,'−'+d+' HP','#ff8a7a',32);
-  extra=`${h.name} takes ${d} damage.`; }
+  floater(hx,hy,Tx('−{d} HP',{d}),'#ff8a7a',32);
+  extra=Tx('{h} takes {d} damage.',{h:h.name,g:heroG(h),d}); }
  else if(kind==='stress'){ const real=addStress(h,RI(12,20),'a curio');
-  SFX.stress(); floater(hx,hy,'+'+real+' stress','#d8b8ff',28);
+  SFX.stress(); floater(hx,hy,Tx('+{real} stress',{real}),'#d8b8ff',28);
   burst(hx,hy+96,20,'160,120,220',120,.8,3);
-  extra=`${h.name} is shaken.`; }
+  extra=Tx('{h} is shaken.',{h:h.name,g:heroG(h)}); }
  else if(kind==='beacon')extra=lightBeacon(!useItem);
  else if(kind==='stressHeal'){ h.stress=Math.max(0,h.stress-18);
-  SFX.heal(); floater(hx,hy,'−18 stress','#bfe3ff',28);
-  motes(hx,hy+96,22,'160,220,255'); extra=`${h.name} breathes easier.`; }
+  SFX.heal(); floater(hx,hy,Tx('−18 stress'),'#bfe3ff',28);
+  motes(hx,hy+96,22,'160,220,255'); extra=Tx('{h} breathes easier.',{h:h.name,g:heroG(h)}); }
  else if(kind==='heal'){ heroes.forEach((x,i)=>{x.hp=Math.min(maxHp(x),x.hp+RI(2,5));
    const pp=partyPos(i); motes(pp.x,pp.y-L.sprite*.55,12,'140,255,170');});
-  SFX.heal(); const fp0=partyPos(0); floater(fp0.x-40,fp0.y-L.sprite-48,'Party recovers','#8affb0',28);
-  extra='The party recovers a little health.'; }
+  SFX.heal(); const fp0=partyPos(0); floater(fp0.x-40,fp0.y-L.sprite-48,Tx('Party recovers'),'#8affb0',28);
+  extra=Tx('The party recovers a little health.'); }
  else if(kind==='disease'){ addStress(h,10,'the cold');
-  const frail=addQuirk(h,quirkObj('Frail')); SFX.stress(); if(frail)floater(hx,hy,'Frail','#ffab9e',30);
-  extra=frail?`${h.name} gains the flaw: Frail.`:`${h.name} shivers, but no new flaw takes hold.`; }
+  const frail=addQuirk(h,quirkObj('Frail')); SFX.stress(); if(frail)floater(hx,hy,quirkName('Frail'),'#ffab9e',30);
+  extra=frail?Tx('{h} gains the flaw: {q}.',{h:h.name,g:heroG(h),q:quirkName('Frail')}):Tx('{h} shivers, but no new flaw takes hold.',{h:h.name,g:heroG(h)}); }
  else if(kind==='quirk'){ const q=Math.random()<.5?pick(QUIRKS_POS):pick(QUIRKS_NEG);
   const got=addQuirk(h,q);
   if(got){ SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28); }
-  extra=got?`${h.name} gains: ${q.n} (${q.d}).`:`${h.name} is set in their ways; nothing changes.`; }
+  extra=got?Tx('{h} gains: {q} ({d}).',{h:h.name,g:heroG(h),q:q.n,d:q.d}):Tx('{h} is set in their ways; nothing changes.',{h:h.name,g:heroG(h)}); }
  if(mission().objective==='gather'){ EXP.relics++;
-  floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
+  floater(objectX(),objTopY(16),Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,mission().need),need:mission().need}),'#7fd4c9',28);
   extra+=' '+place().relic; }
  narrate(text+(extra?' '+extra:''),5600);
  expLog(`${curio.n}: ${text} ${extra}`);
@@ -183,10 +186,10 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ EXP.relics++;
-  floater(objectX(),objTopY(16),'Relic '+Math.min(EXP.relics,mission().need)+'/'+mission().need,'#7fd4c9',28);
+  floater(objectX(),objTopY(16),Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,mission().need),need:mission().need}),'#7fd4c9',28);
   msg+=' '+place().relic; }
- narrate((isExterior()?'The snowbound strongbox yields its hoard. ':place().hoard)+msg,5200);
- expLog((isExterior()?'Roadside stash: ':place().strong+': ')+msg);
+ narrate((isExterior()?`${Tx('The snowbound strongbox yields its hoard.')} `:place().hoard)+msg,5200);
+ expLog((isExterior()?`${Tx('Roadside stash:')} `:place().strong+': ')+msg);
  await gsleep(800); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
  save(); updateHUD(); checkObjective(); hint(walkOnHint()); }
 /** Light after a rest: the road's camp fire relights the lantern to a floor, an indoor rest only trims it. */
@@ -200,13 +203,14 @@ async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   h.stress=Math.max(0,h.stress-TUNE.expedition.restStressHeal);
   const pp=partyPos(i);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
-  floater(pp.x,pp.y-L.sprite*pp.scale-42,`+HP −${TUNE.expedition.restStressHeal} stress`,'#ffe9b8',21); });
+  floater(pp.x,pp.y-L.sprite*pp.scale-42,
+    Tx('+HP −{restStressHeal} stress',{restStressHeal:TUNE.expedition.restStressHeal}),'#ffe9b8',21); });
  const lit=restLightGain(); EXP.torch=restLightAfter();
  if(lit>0){ const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,22,'255,190,90');
-  floater(fp.x+40,fp.y-L.sprite-76,`+${lit} light`,'#ffd278',24); }
+  floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
  SFX.heal(); narrate(isExterior()
-  ?'A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.'
-  :'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',5200);
+  ?Tx('A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.')
+  :place().restLine,5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint(walkOnHint()); }
 /* controls reachable via data-act (see core.js registerFns) */

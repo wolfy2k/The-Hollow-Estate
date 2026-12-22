@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-mine-decor.js
+/* The Hollow Estate · js/scene-interior-mine-decor.js
    What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
    altar, pumps, the wheel slot, a cave-in) and pieces on the floor. Same signatures as the estate's (scene-interior-decor.js).
    Classic script (not a module): all js/ files share one global scope

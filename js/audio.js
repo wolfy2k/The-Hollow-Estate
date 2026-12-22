@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/audio.js
+/* The Hollow Estate · js/audio.js
    Procedural WebAudio sound effects and ambience drone (no audio files).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

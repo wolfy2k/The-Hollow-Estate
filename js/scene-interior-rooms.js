@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-rooms.js
+/* The Hollow Estate · js/scene-interior-rooms.js
    What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
    and the furniture of the library, strongroom, servants' room, Steward's hall, empty room and cellar.
    Classic script (not a module): all js/ files share one global scope

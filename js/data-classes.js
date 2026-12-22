@@ -1,12 +1,13 @@
-/* The Hollow Estate — Ještěd · js/data-classes.js
+/* The Hollow Estate · js/data-classes.js
    Hero classes and their combat skills.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== DATA ============================== */
+/** @type {Record<string,HeroClass>} */
 const CLASSES={
  knight:{name:'Lantern Knight',img:'assets/h-knight.webp',hp:38,dmg:[6,11],spd:4,dodge:5,prot:25,crit:6,
-  desc:'A sworn shield of the estate roads. Where his lantern stands, the dark must knock first.',
+  desc:'A sworn shield of the estate roads. Where this lantern stands, the dark must knock first.',
   skills:[
    {n:'Oathblade',from:[1,2],to:[1,2],acc:90,crit:6,mult:1,desc:'A sworn cut. Reliable, honest steel.'},
    {n:'Lantern Bash',from:[1,2],to:[1,2],acc:85,crit:4,mult:.6,fx:{stun:65},desc:'Stun chance. The light, weaponised.'},
@@ -32,7 +33,7 @@ const CLASSES={
    {n:'Rime Armour',from:[2,3,4],to:'ally',acc:100,fx:{buff:{prot:18},rounds:3},desc:'+18 PROT to an ally.'},
    {n:'Heartfreeze',from:[4],to:[3,4],acc:88,crit:10,mult:.7,fx:{blight:[4,3,80]},desc:'Back rank only. Blight 4×3.'}]},
  alchemist:{name:'Plague Alchemist',img:'assets/h-alchemist.webp',hp:26,dmg:[5,10],spd:6,dodge:9,prot:5,crit:7,
-  desc:'He catalogues the estate’s rot by smell. It has begun cataloguing him back.',
+  desc:'Catalogues the estate’s rot by smell. The rot has begun cataloguing back.',
   skills:[
    {n:'Acid Flask',from:[2,3,4],to:[1,2,3],acc:90,crit:6,mult:.55,fx:{blight:[4,3,90]},desc:'Blight 4×3. It hisses, then it eats.'},
    {n:'Incendiary',from:[3,4],to:[2,3],acc:85,crit:8,mult:.8,fx:{bleed:[2,3,70]},desc:'Fire and shrapnel. Bleed 2×3.'},
@@ -40,7 +41,7 @@ const CLASSES={
    {n:'Noxious Cloud',from:[2,3,4],to:'allE',acc:82,crit:3,mult:.3,fx:{blight:[2,3,75]},desc:'All enemies blighted.'},
    {n:'Dissection',from:[1,2],to:[1],acc:88,crit:12,mult:1,fx:{bleed:[3,3,80]},desc:'Front-rank surgery. Bleed 3×3.'}]},
  hunter:{name:'Wolf Hunter',img:'assets/h-hunter.webp',hp:28,dmg:[7,14],spd:7,dodge:14,prot:5,crit:12,
-  desc:'He tracked the estate’s hounds for years. Now something tracks him, politely, at a distance.',
+  desc:'Tracked the estate’s hounds for years. Now something else does the tracking, politely, at a distance.',
   skills:[
    {n:'Crossbow Bolt',from:[3,4],to:[2,3,4],acc:94,crit:14,mult:1,desc:'One bolt, one argument ended.'},
    {n:'Mark Prey',from:[2,3,4],to:[1,2,3,4],acc:100,crit:0,mult:0,
@@ -49,7 +50,7 @@ const CLASSES={
    {n:'Field Dressing',from:[2,3,4],to:'self',acc:100,fx:{heal:[5,9]},desc:'Heal self. Teeth, thread, silence.'},
    {n:'Knife Work',from:[1,2],to:[1,2],acc:90,crit:16,mult:.9,fx:{bleed:[3,2,75]},desc:'Close and personal. Bleed.'}]},
  cantor:{name:'Cantor',img:'assets/h-cantor.webp',hp:25,dmg:[4,9],spd:5,dodge:8,prot:5,crit:6,
-  desc:'His hymns keep the candles lit and the congregation — mostly — seated.',
+  desc:'These hymns keep the candles lit and the congregation — mostly — seated.',
   skills:[
    {n:'Mending Hymn',from:[3,4],to:'ally',acc:100,fx:{heal:[5,9]},desc:'Heal an ally 5–9.'},
    {n:'Bell of Dawn',from:[2,3,4],to:'allA',acc:100,fx:{stressHeal:7},desc:'All allies −7 stress.'},
@@ -58,7 +59,7 @@ const CLASSES={
    {n:'Sanctuary',from:[3,4],to:'self',acc:100,
     fx:{buff:{prot:25,dodge:12},rounds:2,stressHeal:10},desc:'Guarded by song. +PROT/dodge.'}]},
  reaver:{name:'Antler Reaver',img:'assets/h-reaver.webp',hp:36,dmg:[8,14],spd:5,dodge:4,prot:15,crit:9,
-  desc:'He wears the stag’s skull so the forest will not know him. It knows him anyway, and lets him pass.',
+  desc:'Wears the stag’s skull so the forest will not know who passes. It knows anyway, and allows it.',
   skills:[
    {n:'Splitting Chop',from:[1,2],to:[1,2],acc:85,crit:10,mult:1.15,desc:'Heavy, honest, and a little late.'},
    {n:'Antler Gore',from:[1],to:[1],acc:85,crit:6,mult:.7,fx:{stun:55,push:1},desc:'Front rank only. Stun chance, shove back 1.'},
@@ -67,7 +68,7 @@ const CLASSES={
     desc:'Advance 1, +25% damage & crit, 3 rounds.'},
    {n:'Hart’s Hunger',from:[1,2],to:[1,2],acc:88,crit:8,mult:.85,fx:{healSelf:4},desc:'Feeds on the blow. Heal self 4 on a hit.'}]},
  hussite:{name:'Hussite Flailman',img:'assets/h-hussite.webp',hp:40,dmg:[5,10],spd:3,dodge:3,prot:30,crit:5,
-  desc:'He held a wagon-fort against horsemen once. The estate’s dead are slower, and he is not impressed.',
+  desc:'Once held a wagon-fort against horsemen. The estate’s dead are slower, and fail to impress.',
   skills:[
    {n:'Flail Blow',from:[1,2],to:[1,2],acc:88,crit:6,mult:.95,desc:'Chain and iron. The shield never moves.'},
    {n:'Ringing Skull',from:[1,2],to:[1],acc:85,crit:4,mult:.5,fx:{stun:75},desc:'High stun chance on the front foe.'},
@@ -76,7 +77,7 @@ const CLASSES={
    {n:'Pavise Wall',from:[1,2],to:'allA',acc:100,fx:{buff:{prot:10},rounds:2},desc:'All allies +10 PROT, 2 rounds.'},
    {n:'Chalice Oath',from:[1,2,3],to:'allA',acc:100,fx:{stressHeal:5},desc:'A war hymn under the chalice. All allies −5 stress.'}]},
  pilgrim:{name:'Censer Pilgrim',img:'assets/h-pilgrim.webp',hp:26,dmg:[4,9],spd:5,dodge:8,prot:5,crit:5,
-  desc:'She walked to every shrine on the Ještěd road. The censer has not gone out since, and neither has her patience.',
+  desc:'She walked to every shrine on the mountain road. The censer has not gone out since, and neither has her patience.',
   skills:[
    {n:'Censer Smoke',from:[2,3,4],to:'allA',acc:100,fx:{heal:[2,4]},desc:'Sweet smoke for everyone. All allies heal 2–4.'},
    {n:'Wayside Blessing',from:[3,4],to:'ally',acc:100,fx:{heal:[5,8],stressHeal:4},desc:'Heal 5–8 and −4 stress.'},
@@ -94,9 +95,9 @@ const CLASSES={
     desc:'Stun chance, slows the target.'},
    {n:'The Last Hour',from:[3,4],to:'allE',acc:80,crit:4,mult:.35,fx:{bleed:[2,2,70]},desc:'All enemies bleed 2×2.'}]},
  zealot:{name:'Ember Zealot',img:'assets/h-zealot.webp',hp:25,dmg:[7,13],spd:5,dodge:6,prot:0,crit:10,
-  desc:'He bound his eyes so the fire would be the only thing he sees. It is enough, he says.',
+  desc:'Bound both eyes so the fire would be the only thing left to see. It is enough, apparently.',
   skills:[
-   {n:'Blind Fire',from:[3,4],to:[1,2,3],acc:90,crit:10,mult:.9,desc:'He does not need to see it burn.'},
+   {n:'Blind Fire',from:[3,4],to:[1,2,3],acc:90,crit:10,mult:.9,desc:'No need to see it burn.'},
    {n:'Pyre Psalm',from:[3,4],to:'allE',acc:82,crit:4,mult:.45,fx:{debuff:{prot:-10},rounds:2},
     desc:'Fire on every foe. −10 PROT, 2 rounds.'},
    {n:'Brand of Thorns',from:[2,3,4],to:[1,2,3,4],acc:95,crit:4,mult:.4,fx:{mark:1},desc:'A burning brand. Marks the target.'},
@@ -104,7 +105,7 @@ const CLASSES={
     desc:'Pain sharpens faith. +30% damage & crit.'},
    {n:'Cinder Rain',from:[4],to:[3,4],acc:88,crit:10,mult:.85,fx:{bleed:[3,2,75]},desc:'Back rank only. Burns the rear: bleed 3×2.'}]},
  harpooner:{name:'Chain Harpooner',img:'assets/h-harpooner.webp',hp:30,dmg:[6,12],spd:5,dodge:9,prot:10,crit:9,
-  desc:'He fished the black ponds below the estate until the ponds began fishing back. He kept the chain.',
+  desc:'Fished the black ponds below the estate until the ponds began fishing back. Kept the chain.',
   skills:[
    {n:'Harpoon Throw',from:[2,3,4],to:[2,3,4],acc:88,crit:8,mult:.8,fx:{bleed:[3,2,80]},desc:'Barbed iron. Bleed 3×2.'},
    {n:'Reel In',from:[2,3],to:[3,4],acc:85,crit:4,mult:.45,fx:{pull:2},desc:'Drag a back-rank foe 2 ranks forward.'},
@@ -113,6 +114,7 @@ const CLASSES={
    {n:'Chain Bind',from:[2,3],to:[1,2],acc:85,crit:3,mult:.4,fx:{stun:55},desc:'Wrapped in chain. Stun chance.'},
    {n:'Gaff Spike',from:[1,2],to:[1,2],acc:90,crit:12,mult:.9,desc:'The butt-spike, for when they come close.'}]}
 };
+stableKeys(...Object.values(CLASSES).map(c=>c.skills));
 /* Hero walk animation: every hero is rigged (scene-paint-heroes.js), which overwrites its entry with the rig's frames and
    stride; the values below are only the defaults used until the rig registers. `start` frames from the standing pose into
    the first stride, a `loop` of one gait cycle (two steps), `stop` frames back to standing. loop: where each loop frame

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-camp-art.js
+/* The Hollow Estate · js/scene-camp-art.js
    Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
    are baked once into offscreen 2x sprites (heavy ink contours, wood grain, iron C-springs, firelit flank);
    the campfire is drawn live with layered flames, lit hearth stones, charred logs and rising embers.

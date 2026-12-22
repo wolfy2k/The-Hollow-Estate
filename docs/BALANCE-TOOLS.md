@@ -45,7 +45,7 @@ are how `fitNow`'s wear terms were fitted), no quirks or trinkets, fights to
 the end (40 rounds = a stalemate, counted as lost). Not modelled: the light changing mid-fight, combat provisions, what came before.
 
 ## `npm run sim -- runs`
-One Ještěd Road run per sample through the game's own road flow: `startExpedition`, signpost boards from `expandCrossroadsOn` (the real
+One Mountain Road run per sample through the game's own road flow: `startExpedition`, signpost boards from `expandCrossroadsOn` (the real
 per-stretch fight budget: 1 fight + `fightSecondChance` + `fightLongChance`, `ambushChance`, quiet tracks, stashes, uncharted boards),
 road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.restHp` / `restStressHeal`, the light floor), `eatFood`,
 `useOil`, `retreat`, `extractAtMilestone`, `finishExpedition`. Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row,

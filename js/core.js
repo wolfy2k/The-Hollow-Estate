@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/core.js
+/* The Hollow Estate · js/core.js
    Helpers, dev-speed flag, and the delegated data-act input dispatch.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -24,8 +24,13 @@ const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
 /** Keyboard-only hint text: empty on touch-first devices (no physical keys to press). */
 const kbd=(t,sep=' · ')=>window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'':sep+t;
 /** The verb for pressing something: Tap on touch-first devices, Click with a mouse. */
-const tapVerb=()=>kbd('x')?'Click':'Tap';
+const tapVerb=()=>kbd('x')?Tx('Click'):Tx('Tap');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/** Stable keys: `key` = the English name an entry was first written with. Saves, rules and pictures use the key, never the name
+    on screen (`n`), so a name can be translated or reworded. Reworded? Write the old name as `key:'...'` in the table. */
+function stableKeys(...tables){ tables.flat().forEach(x=>{ x.key=x.key||x.n; }); }
+/** The entry of `table` with this key, or undefined. @param {any[]} table @param {string|null} [key] @returns {any} */
+const byKey=(table,key)=>table.find(x=>x.key===key);
 /* ============================== INPUT ==============================
    Every control carries data-act (+ data-a1/data-a2 arguments) and one
    delegated listener dispatches it. Never inline handler attributes:

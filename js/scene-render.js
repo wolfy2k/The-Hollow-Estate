@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-render.js
+/* The Hollow Estate · js/scene-render.js
    Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -12,7 +12,7 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
   try{ drawScene(now/1000,dt); s._drawErrs=0; }
   catch(e){ s._drawErrs=(s._drawErrs||0)+1;
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();
-    if(fsElement())fsBail('Fullscreen broke the stage here, so the game left it.'); } } };
+    if(fsElement())fsBail(Tx('Fullscreen broke the stage here, so the game left it.')); } } };
  s.raf=requestAnimationFrame(step); }
 function toVirtual(cv,clientX,clientY){ const r=cv.getBoundingClientRect(),s=scene();
  const cz=s._camZoom||s.zoom,cx=s._camX!=null?s._camX:s.focusX;
@@ -29,7 +29,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
   const nowMs=performance.now();
   if(!s._badSizeSince)s._badSizeSince=nowMs;
   else if(nowMs-s._badSizeSince>500){ s._badSizeSince=0;
-   if(fsElement())fsBail('Fullscreen collapsed the stage here, so the game left it.');
+   if(fsElement())fsBail(Tx('Fullscreen collapsed the stage here, so the game left it.'));
    else fsRelayout(); }
   return; }
  s._badSizeSince=0;

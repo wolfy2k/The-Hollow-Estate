@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data-missions.js
+/* The Hollow Estate · js/data-missions.js
    Mission objectives and room curio outcome tables.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -20,8 +20,8 @@ const MISSIONS=[
   foeMix:[['knight','revenant','warden','hulk'],['knight','revenant','warden','hulk'],['widow','doll','shade','bride','spinner','cert']],
   foeName:'THE CELLAR WARDENS',
   foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
-  d:'Someone is kept in the cellars, and his jailers will not give him up.'
-  +' Defeat them and he joins the party, and the stagecoach will carry his kind.'},
+  d:'Someone is kept in the cellars, and the jailers will not give them up.'
+  +' Defeat them and the prisoner joins the party, and the stagecoach will carry their kind.'},
  {id:'adit',n:'Below the Frost Line',tier:1,rooms:8,objective:'explore',need:6,reward:350,
   d:'Explore 6 chambers of the drowned mine. The lamps went out in one night. Find out how far down.'},
  {id:'votive',n:'Saint Barbara’s Silver',tier:1,rooms:9,objective:'gather',need:3,reward:450,
@@ -40,13 +40,14 @@ const MISSIONS=[
  {id:'perkmistr',n:'Stop the Great Wheel',tier:3,rooms:10,objective:'boss',need:1,reward:2000,
   foes:['miner','perkmistr','permonik','permonik'],
   d:'Find the Perkmistr, master of the mine, in his wheel chamber. Let the mountain rest.'},
- {id:'exterior',n:'The Ještěd Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
-  d:'An endless winter road beneath Ještěd. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
+ {id:'exterior',n:'The Mountain Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
+  d:'An endless winter road up the mountain. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
   +' Retreat is always possible, at a price.'}];
 /** Hero classes the stagecoach does NOT bring at the start: each is freed by a 'captive' quest (max one posted at a time, in a
     random discovered location that has one; see postHeroQuest). The other six classes are available from the beginning. */
 const HERO_QUEST_CLASSES=['reaver','hussite','pilgrim','nun','zealot','harpooner'];
 /** Curios of the Drowned Mine (props: js/scene-props-mine.js). */
+/** @type {Curio[]} */
 const MINE_CURIOS=[
  {n:'Derailed Ore Cart',d:'A cart on its side across the rails, its load spilled and frozen to the sleepers.',item:'shovel',
   itemLabel:'Dig through the spoil with a shovel',
@@ -120,6 +121,7 @@ const LOCATIONS=[
 const QUEST_SCHEDULE=[
  {id:'short',how:'start'},{id:'gather',how:'start'},{id:'medium',how:'timed'},{id:'long',how:'timed'},
  {id:'captive',how:'timed'},{id:'boss',how:'boss'}];
+/** @type {Curio[]} */
 const CURIOS=[
  {n:'Locked Strongbox',d:'Iron-bound, frost-sealed. Something shifts inside when tilted.',item:'key',itemLabel:'Use a skeleton key',
   bare:[['loot',.55,'The lock yields. Inside, the family silver — and a smell of old pennies.'],
@@ -148,6 +150,7 @@ const CURIOS=[
    ['lootSmall',.4,'Behind the rubble: a servant’s stash.']],
   withItem:[['loot',.7,'Cleared in minutes. The passage beyond kept its secrets in gold.'],
    ['heirloom',.3,'A bust of the old lord, grinning through the dust.']]}];
+/** @type {Curio[]} */
 const EXT_CURIOS=[
  {n:'Overturned Coach',d:'An estate carriage on its flank in the drift. One wheel still ticks in the wind.',
   item:'shovel',itemLabel:'Dig out the boot with a shovel',
@@ -231,8 +234,9 @@ const EXT_SIGN_HINTS={
  'Ice-Fisher’s Hole':'the ice groans'
 };
 const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
-/** A curio by name, in any table (the estate's, the road's, or a location's own). */
 /** Curios renamed since a run could have been saved: the old name still finds the new curio. */
 const CURIO_RENAMED={'Frozen Pilgrim':'Horn Sledge','Frozen Waterfall':'Wayside Shrine','The Echo Stone':'The Hay Rack'};
+stableKeys(MINE_CURIOS,CURIOS,EXT_CURIOS);
+/** A curio by its key, in any table (the estate's, the road's, or a location's own). */
 function findCurio(name){ name=CURIO_RENAMED[name]||name;
- return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.n===name)||CURIOS[0]; }
+ return [CURIOS,EXT_CURIOS,...LOCATIONS.map(l=>l.curios||[])].flat().find(c=>c.key===name)||CURIOS[0]; }

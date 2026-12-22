@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-doors.js
+/* The Hollow Estate · js/scene-doors.js
    Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -164,10 +164,12 @@ function doorPlaque(ctx,r,sight,x,y,w,hover,rec){ const known=sight===2,kind=sig
   const grp=r.type==='battle'||r.type==='boss'?0:r.type==='curio'||r.type==='treasure'?1:2; // Flickering: the kind only
   const icon=kind?['⚔','✧','·'][grp]:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'
    :r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
-  const label=kind?['Foes','Something glints','A room'][grp]:!known?'Unexplored'
-   :{entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossName,empty:'Empty'}[r.type]||'Room';
-  const short=kind?['Foes','Glint','Room'][grp]:!known?'Unknown'
-   :{entrance:'Exit',battle:'Battle',curio:'Curio',treasure:place().chest,rest:'Rest',boss:place().bossShort,empty:'Empty'}[r.type]||'Room';
+  const label=kind?[Tx('Foes'),Tx('Something glints'),Tx('A room')][grp]:!known?Tx('Unexplored')
+   :{entrance:Tx('Entrance'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().strong,rest:Tx('Rest'),boss:place().bossName,empty:
+     Tx('Empty')}[r.type]||Tx('Room');
+  const short=kind?[Tx('Foes'),Tx('Glint'),Tx('Room')][grp]:!known?Tx('Unknown')
+   :{entrance:Tx('Exit'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().chest,rest:Tx('Rest'),boss:place().bossShort,empty:
+     Tx('Empty')}[r.type]||Tx('Room');
   const fitPlaque=(txt,base)=>{ ctx.font=`700 ${base}px Cinzel,serif`;
    const mw=ctx.measureText(txt).width;
    if(mw+16<=w)return{txt,fs:base,tw:mw+16};

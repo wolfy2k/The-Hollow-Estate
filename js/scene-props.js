@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-props.js
+/* The Hollow Estate · js/scene-props.js
    Canvas doors and room objects (curios) for the exploration scene.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -286,10 +286,10 @@ function propGrade(ctx,room,x,y){
 function objectLabel(ctx,t,s,room,x,y,k,active,interactive){
  if(active&&interactive){ ctx.textAlign='center';
   const hover=!!s.hoverObj;
-  let label=room.type==='curio'?room.curio:place().rooms[room.type];
+  let label=room.type==='curio'?findCurio(room.curio).n:place().rooms[room.type];
   if(s.curioChoice&&hover){
    const curio=activeCurio(),hasItem=!!(curio&&curio.item&&(EXP.prov[curio.item]||0)>0);
-   label=hasItem?`${tapVerb()} · Use ${PROVISIONS[curio.item].n}`:tapVerb()+' · Search Bare-handed';
+   label=hasItem?`${tapVerb()} · ${Tx('Use {n}',{n:PROVISIONS[curio.item].n})}`:`${tapVerb()} · ${Tx('Search Bare-handed')}`;
   }
   // measured to fit the screen, and kept clear of the door plaques above
   let fs=14.5; ctx.font=`700 ${fs}px Cinzel,serif`;

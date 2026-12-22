@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-passes.js
+/* The Hollow Estate · js/scene-passes.js
    Canvas exploration, combat and particle/floater render passes.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

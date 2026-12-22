@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/data-summit.js
-   The Ještěd Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+/* The Hollow Estate · js/data-summit.js
+   The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
    Its quests are of other kinds than the estate's and the mine's (rules: js/expedition-summit.js, docs/DESIGN-LOCATIONS.md):
    ascent (reach the summit cross), kindle (light beacons), hunt (beat the White Alpha three times), race (before the storm).
    Classic script (not a module): all js/ files share one global scope
@@ -30,10 +30,12 @@ const SUMMIT_MISSIONS=[
   foes:['alpha','krakonos','shade','widow'],
   d:'Climb to Krakonoš’s seat above the clouds and bring the old lord of the mountains down. He does not fight fair, or in order.'}];
 /** What each summit quest kind asks for, as the notice board says it. @type {Record<string,(m:Mission)=>string>} */
-const SUMMIT_GOALS={ascent:()=>'Reach the summit cross',kindle:m=>`Light ${m.need} beacons`,hunt:m=>`Beat the White Alpha ${m.need} times`,
- race:m=>`Explore ${m.need} of ${m.rooms} before the storm`};
+const SUMMIT_GOALS={ascent:()=>Tx('Reach the summit cross'),kindle:m=>Txn(m.need,'Light {n} beacon','Light {n} beacons'),
+ hunt:m=>Txn(m.need,'Beat the White Alpha {n} time','Beat the White Alpha {n} times'),
+ race:m=>Tx('Explore {need} of {rooms} before the storm',{need:m.need,rooms:m.rooms})};
 MISSIONS.splice(MISSIONS.findIndex(m=>m.id==='exterior'),0,...SUMMIT_MISSIONS);
 /** Curios of the summit (props: js/scene-props-summit.js). The beacon (`beacon`) stands only on The Weather Crosses. */
+/** @type {Curio[]} */
 const SUMMIT_CURIOS=[
  {n:'Weather Cross Beacon',beacon:1,d:'An iron cross on the ridge, a fire basket at its foot. Nobody has lit it for thirty winters.',
   item:'oil',itemLabel:'Feed the basket with oil (the lantern keeps its light)',
@@ -73,7 +75,7 @@ const SUMMIT_CURIOS=[
    ['stress',.55,'Under the snow on the ledge, a name scratched fresh. One of yours.']],
   withItem:[['stressHeal',.6,'The little lamp takes. For a while the niche glows, and the wind seems further off.'],
    ['trinket',.4,'Behind the lamp, wrapped in oilcloth: an offering left by someone who never came back for it.']]}];
-LOCATIONS.push({id:'summit',n:'The Ještěd Summit',tune:'summitCamp',art:'loc-summit',
+LOCATIONS.push({id:'summit',n:'The Summit',tune:'summitCamp',art:'loc-summit',
  missions:['steps','crosses','wolfroad','storm','hermit','krakonos'],bossTrinket:'t18',
  rec:{steps:[4,4],crosses:[4,4],wolfroad:[4,4],storm:[4,4],hermit:[4,4],krakonos:[4,4]},
  offset:{steps:1,crosses:1,wolfroad:3,storm:5,hermit:2,krakonos:4},
@@ -88,8 +90,8 @@ LOCATIONS.push({id:'summit',n:'The Ještěd Summit',tune:'summitCamp',art:'loc-s
   3:['wolf','wolf','shade','footman','widow','cert','spinner','revenant','bride','dancer']},
  heavy:[.3,['footman','revenant','knight'],['wolf','shade','widow']],
  rumour:'Above the last camp, they say, the old lord of the mountains has come down from his own range…',
- d:'The bare summit of Ještěd above the forest line: crags, weather crosses and a hermit’s cell, and a storm that never quite leaves.',
- found:'Above the trees, a line of iron crosses climbs into the cloud: the pilgrim way to the Ještěd summit.'
+ d:'The bare top of the mountain, above the forest line: crags, weather crosses and a hermit’s cell, and a storm that never quite leaves.',
+ found:'Above the trees, a line of iron crosses climbs into the cloud: the pilgrim way to the summit.'
   +' Its sign stands at this camp, and the village carriage can take you there too.'});
 Object.assign(ENEMIES,{
  alpha:{name:'The White Alpha',gloss:'leader of the ridge pack',img:'assets/e-alpha.webp',maxW:1.12,back:0,hp:34,dmg:[7,12],spd:11,
@@ -103,12 +105,14 @@ Object.assign(ENEMIES,{
           {n:'Avalanche',from:[1,2,3,4],to:'allE',acc:82,crit:4,mult:.5,fx:{debuff:{spd:-3},rounds:2}},
           {n:'Whiteout',from:[1,2,3,4],to:[2,3,4],acc:90,crit:0,mult:.3,stress:9,fx:{debuff:{acc:-12},rounds:2}},
           {n:'The Mountain Calls Your Name',from:[1,2,3,4],to:[3,4],acc:90,crit:4,mult:.5,stress:14,fx:{pull:2}}]}});
+stableKeys(SUMMIT_CURIOS,ENEMIES.alpha.skills,ENEMIES.krakonos.skills);
 /* Krakonoš at half HP: the ridge heaves and the party lands in another order (`shuffle`, js/combat-effects.js bossTurn). */
 BOSS_ACTS.krakonos={col:'200,225,255',flash:'170,200,255',turn:'THE MOUNTAIN TURNS',line:'“You climbed in the wrong order.”',
  say:'Krakonoš strikes the rock with his staff. The ridge heaves, and the party is thrown about like dice.',shuffle:1,
  dies:'Krakonoš sits down on the rock, slowly, as an old man does. When the snow clears, there is only the rock.'};
 TRINKETS.push({id:'t18',n:'Krakonoš’s Walking Staff',d:'+2 SPD, +6 PROT, −10% stress taken',mod:{spd:2,prot:6,stressRes:10},
  unique:true});
+stableKeys(TRINKETS);
 PLACES.summit={
  narr:'summit',map:'The Ridge Chart',doneLine:'The objective is met. The mountain would let you climb down now. The weather may not.',
  rooms:{entrance:'The Tree Line',battle:'A Wind-Scoured Clearing',curio:'Something on the Ridge',treasure:'The Weather Hut',
@@ -122,26 +126,27 @@ PLACES.summit={
  strong:'Weather hut',chest:'Strongbox',bossRoom:'The seat',bossName:'Krakonoš',bossShort:'Krakonoš',bossFace:'Krakonoš',
  bossGoal:'Climb to Krakonoš’s seat and bring him down',bossTask:'Climb to Krakonoš’s seat and bring the old lord down.',
  bossBanner:'KRAKONOŠ',bossLine:'Lord of the mountains. He has never once been asked to leave.',
- hubOpen:'Clouds sit on Ještěd and do not move. Krakonoš has taken his seat above them, and he is expecting company.',
+ hubOpen:'Clouds sit on the summit and do not move. Krakonoš has taken his seat above them, and he is expecting company.',
  hubRead:'The summit has its own notices now. The weather crosses ring in the wind, one more with each.',
- hubWon:'The clouds have left the summit. Ještěd stands bare in the moonlight, owned by nobody.',
+ hubWon:'The clouds have left the summit. The mountain stands bare in the moonlight, owned by nobody.',
  wonNote:'Krakonoš is gone from his seat. The mountain would not mind a rematch.',
  captiveTask:'Reach the hermit’s cell and break the keepers.',captiveGoal:'Break the keepers, bring the hermit’s guest down',
  freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
  relic:'A beacon burns on the ridge.',hoard:'The weather hut gives up its stores. ',loot:'the mountain’s offerings',
  restTip:'Resting in the hermit’s shelter trims the lantern',
+ restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
  fall:'into the snow',stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
- gate:'the pilgrim way',from:'from the summit',mission:'summit mission',
- endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit of Ještěd under the moon, its crags empty of their lord',
+ gate:'the pilgrim way',from:'from the summit',
+ endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit under the moon, its crags empty of their lord',
  endLine:'The clouds lift from the summit for the first time in thirty winters. The weather crosses stand black against the stars,'
   +' and the ridge is only a ridge again, cold and honest and nobody’s.'};
 Object.assign(NARR,{
  summitStart:['The trees end. After them there is only the wind, and the mountain, and the crosses climbing into the cloud.',
   'Pilgrims came this way once, a stone in each pocket. The cairns are still counting them.',
   'Above the tree line, the lantern looks very small.',
-  'The weather on Ještěd is said to keep a list. Your names are on it now.'],
+  'The weather on the mountain is said to keep a list. Your names are on it now.'],
  summitRoom:['The wind drops all at once. Somewhere above, it is listening.','Tracks cross the snow, very large, and very old.',
   'A weather cross rings in the gale, a single iron note.','The cloud opens: the valley, the village, tiny and lit. Then it closes.',
   'An old man’s pipe smoke on the wind. Nobody up here smokes.'],
@@ -159,3 +164,9 @@ Object.assign(NARR,{
  summitBoss:['He was lord of the mountains before there were names for them. He has come west along the ridges.',
   'The weather sits on his shoulders like a cloak. He nods, as if you were late.',
   'He knows every path on the mountain. He has decided which one you will take.']});
+/* Every data table is complete here: put its texts into the player's language (js/i18n.js). New table with texts? Add it. */
+for(const t of [QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS,PROVISIONS])localize(t,'n d barks');
+localize(CLASSES,'name n desc'); localize(ENEMIES,'name gloss n'); localize(BOSS_ACTS,'turn line say dies');
+for(const t of [CURIOS,EXT_CURIOS,MINE_CURIOS,SUMMIT_CURIOS])localize(t,'n d itemLabel bare withItem');
+localize(MISSIONS,'n d foeName foeLine foeShort'); localize(LOCATIONS,'n rumour d found');
+for(const t of [EXT_SIGN_HINTS,EXT_STASH_HINTS,PLACES,NARR,BARKS])localize(t);

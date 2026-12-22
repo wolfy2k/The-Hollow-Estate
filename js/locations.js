@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/locations.js
+/* The Hollow Estate · js/locations.js
    Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
    A location's board appears on a camp signpost at its own camp: reaching it discovers the place, and the sign is its door;
    tapping the board = discovery (the party stays at the camp; entering a location happens from the village).
@@ -39,13 +39,14 @@ function locationBoardOf(room){
 }
 /** Hint at a camp with a sign ('' without one). */
 function boardHint(room){ const b=locationBoardOf(room);
- return b?`The sign to ${locationById(b.id.slice(4)).n} stands here — tap it to go in`:''; }
+ return b?Tx('The sign to {n} stands here — tap it to go in',{n:locationById(b.id.slice(4)).n}):''; }
 /** Standing at camp c (arriving or setting out) discovers the place there. Returns the place when newly found. */
 function discoverAtCamp(c){ const l=locationAtCamp(c); if(!l||locationDiscovered(l.id))return null;
  G.locations[l.id]='discovered'; revealInitialQuests(); if(EXP)EXP.foundHere=true; save(); return l; }
 /** The fanfare of a discovery (it takes the camp's banner). */
-function discoveryFx(l){ SFX.bell(); SFX.fanfare(); showBanner('DISCOVERED',l.n+' · its sign stands at this camp',false,4600);
- narrate(l.found,6200); toast(l.n+' discovered'); }
+function discoveryFx(l){ SFX.bell(); SFX.fanfare(); showBanner(Tx('DISCOVERED'),`${l.n} · ${
+  Tx('its sign stands at this camp')}`,false,4600);
+ narrate(l.found,6200); toast(Tx('{place} discovered',{place:l.n})); }
 /* ---- Quests over time (location missions are posted on the village notice board, see QUEST_SCHEDULE) ---- */
 /** Discovered locations, in LOCATIONS order. G.quests holds one list of posted ids and one clock (sinceReveal) for all of them:
     one notice is posted at a time, an earlier location's first. Missions done are counted per location (questDoneAt). */
@@ -91,7 +92,7 @@ function questCleared(id){ return !!(G&&G.quests&&G.quests.cleared.includes(id))
 function firstClearOf(m){ const l=missionLocation(m); if(!l||questCleared(m.id))return null;
  const t=(l.firstClear||TUNE.quests.firstClear)[m.id],tr=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
  return t?{crests:t.crests||0,busts:t.busts||0,trinket:tr&&!G.trinkets.includes(tr.id)?tr.n:'',
-  hero:heroOf(m,l)?'a new hero':''}:null; }
+  hero:heroOf(m,l)?Tx('a new hero'):''}:null; }
 /** What a REPEAT clear pays ({crests,busts,repeat}): the bigger missions give one heirloom again (TUNE.quests.repeatClear), else null. */
 function repeatClearOf(m){ const l=missionLocation(m); if(!l||!questCleared(m.id))return null;
  const t=(l.repeatClear||TUNE.quests.repeatClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0,repeat:true}:null; }
@@ -108,9 +109,9 @@ function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missio
  if(!f)return null;
  EXP.crests+=f.crests; EXP.busts+=f.busts;
  const t=m.objective==='boss'&&TRINKETS.find(x=>x.id===l.bossTrinket);
- if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.n)){ EXP.loot.push(t.n); f.trinket=t.n; }
+ if(t&&!G.trinkets.includes(t.id)&&!EXP.loot.includes(t.key)){ EXP.loot.push(t.key); f.trinket=t.n; }
  const cls=heroOf(m,l);
- if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=h.name+' joins the roster';
+ if(cls){ const h=newHero(cls,1); h.stress=0; G.roster.push(h); f.hero=Tx('{h} joins the roster',heroTF(h));
   G.quests.freed.push(cls); G.quests.heroQuest=null; G.quests.sinceHero=0; }
  return f; }
 function questRevealed(id){ if(!(G&&G.quests))return false;
@@ -166,20 +167,23 @@ function questExpeditionDone(at,foundHere=false){
 }
 /** "Foes ×2.4": the foe strength of a location mission (its own camp: it does not follow the best camp), '' for other missions. */
 function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
- return s?extDangerAt(s.camp)+(r?' · advised Lv '+(r[0]===r[1]?r[0]:r.join('–')):''):''; }
+ return s?extDangerAt(s.camp)+(r?` · ${Tx('advised Lv {x}',{x:(r[0]===r[1]?r[0]:r.join('–'))})}`:''):''; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
 function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
 /** Can the stagecoach bring this class? The six HERO_QUEST_CLASSES only after their captive quest freed them. */
 function classAvailable(c){ return !HERO_QUEST_CLASSES.includes(c)||!!(G&&G.quests&&G.quests.freed.includes(c)); }
 /** Recommended hero level [lo,hi] (as shown to the player) of a location mission, or null. */
 function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; return r||null; }
-/** Embark warning when the party's average shown level is below the mission's recommended minimum ('' = fine). */
-function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return '';
- const avg=hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length;
- return avg<r[0]?`⚠ Party level ${avg.toFixed(1)} is below the advised Level ${r[0]}: a hard fight (weaker heroes earn bonus XP).`:''; }
+/** Embark warning when the party's average shown level is below the mission's recommended minimum:
+    {short, long}, or null when it is fine. */
+function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return null;
+ const avg=(hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length).toFixed(1); if(+avg>=r[0])return null;
+ return {short:`${Tx('Party level {avg}',{avg})} · ${Tx('advised Level {x}',{x:r[0]})}`,
+  long:Tx('Party level {avg} is below the advised Level {x}: a hard fight (weaker heroes earn bonus XP).',{avg,x:r[0]})}; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */
-const FIT_LABELS=['Comfortable','Fair','Hard','Brutal'],FIT_COL=['#9fe8b0','#ffd76a','#ffb07a','#ff8a7a']; // = css .fit-0..3
+const FIT_LABELS=[Tx('Comfortable'),Tx('Fair'),Tx('Hard'),
+  Tx('Brutal')],FIT_COL=['#9fe8b0','#ffd76a','#ffb07a','#ff8a7a']; // = css .fit-0..3
 /** Fit of heroes hs against foes at scale s ({hp,dmg} multipliers); w = the room's own weight (setPieceWeight, 1 = a normal room). */
 function fitAgainst(s,hs,w=1){ const F=TUNE.locations.fit,avg=f=>hs.reduce((a,h)=>a+f(h),0)/hs.length,
   cap=F.base+F.perGear*avg(h=>(h.weapon+h.armor)/2)+F.perLevel*(avg(shownLevel)-1),
@@ -207,15 +211,16 @@ function missionPay(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id))
  return s&&hs.length?fitPay(fitAgainst(s,hs)):null; }
 /** Embark start picker: the road's gold multiple for heroes ids from camp c, and the camp where an easy road pays in full. */
 function startPayHTML(c,ids){ if(!ids.length)return '';
- const p=roadPayAtCamp(ids,c); if(Math.abs(p-1)<=.05)return '<p class="small sp-note">Gold ×1: this road suits this party.</p>';
- if(p>1)return `<p class="small sp-note fit-1">Gold ×${p.toFixed(2)}: a hard road for this party pays more.</p>`;
+ const p=roadPayAtCamp(ids,c); if(Math.abs(p-1)<=.05)return `<p class="small sp-note">${Tx('Gold ×1: this road suits this party.')}</p>`;
+ if(p>1)return `<p class="small sp-note fit-1">${Tx('Gold ×{x}: a hard road for this party pays more.',{x:p.toFixed(2)})}</p>`;
  let full=c; while(full<c+40&&roadPayAtCamp(ids,full)<.95)full++;
- return `<p class="small sp-note fit-2">Gold ×${p.toFixed(2)} here: the road below this party pays less (fights, finds and the road
-  bonus) · full pay from about Camp ${full}.</p>`; }
+ return `<p class="small sp-note fit-2">${
+   Tx('Gold ×{x} here: the road below this party pays less (fights, finds and the road bonus)',{x:p.toFixed(2)})} · ${
+   Tx('full pay from about Camp {full}.',{full})}</p>`; }
 /** Embark chip when a location mission is below the party: its gold multiple ('' otherwise). */
 function missionPayChip(m,ids){ const p=missionPay(m,ids); if(p==null||p>=.95)return '';
- return `<span class="eb-chip fit-2" title="This mission is below this party: its gold (fights and finds) pays less">`
-  +`Gold ×${p.toFixed(2)}</span>`; }
+ return `<span class="eb-chip fit-2" title="${Tx('This mission is below this party: its gold (fights and finds) pays less')}">${
+   Tx('Gold ×{x}',{x:p.toFixed(2)})}</span>`; }
 /** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
@@ -228,9 +233,10 @@ function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).f
  return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)}; }
 /** One embark line: foe strength against this party ('' = not a location mission). Hard and Brutal are a warning. */
 function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
- const warn=f.label==='Hard'||f.label==='Brutal';
- return `<div class="${warn?'eb-warn':'small'} eb-fit"><p>${warn?'⚠ ':''}Foes ×${f.hp.toFixed(1)} against this party: <b>${f.label}</b>`
-  +`${warn?' — better gear and levels, or a smaller step, first':''}.</p></div>`; }
+ const warn=FIT_LABELS.indexOf(f.label)>=2;
+ return `<div class="${warn?'eb-warn':'small'} eb-fit"><p>${
+   warn?'⚠ ':''}${Tx('Foes ×{x} against this party: <b>{label}</b>',{x:f.hp.toFixed(1),label:f.label})}`
+  +`${warn?` — ${Tx('better gear and levels, or a smaller step, first')}`:''}.</p></div>`; }
 /** Is a hero of `level0` (0-based) so far below the roster's best that they learn from the veterans (road and locations alike)? */
 function learnsFromVets(level0){ return G.roster.reduce((a,h)=>Math.max(a,h.level),0)-level0>=TUNE.quests.catchUpGap; }
 /** Extra XP of a hero who set out at `level0`: a laggard on a trip that taught something (`xp`), or below a completed (`won`)
@@ -239,5 +245,6 @@ function catchUpXp(m,level0,won,xp){ const r=missionRec(m);
  return (won&&r&&level0+1<r[0])||(xp>0&&learnsFromVets(level0))?TUNE.quests.catchUpXp:0; }
 /** The card line about the first clear: what it pays, or that it is done (repeats pay gold only). */
 function questClearHTML(m){ const f=firstClearOf(m),l=missionLocation(m);
- return f?`<p class="small gold">First clear: ${firstClearText(f)}</p>`
-  :l?`<p class="small tealc">✓ Cleared — repeats pay gold${repeatClearOf(m)?' '+firstClearText(repeatClearOf(m)):''}</p>`:''; }
+ return f?`<p class="small gold">${Tx('First clear: {firstClearText}',{firstClearText:firstClearText(f)})}</p>`
+  :l?`<p class="small tealc">✓ ${
+    Tx('Cleared — repeats pay gold')}${repeatClearOf(m)?' '+firstClearText(repeatClearOf(m)):''}</p>`:''; }

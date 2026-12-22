@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/village-art.js
+/* The Hollow Estate · js/village-art.js
    Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
    pre-baked nocturnal Bohemian spruces & winter birches, and hand-inked high-angle village props
    (wrought-iron street lanterns, 3/4 horizontal & vertical fences/walls, rock outcrops, woodpiles, barrels, mileposts).

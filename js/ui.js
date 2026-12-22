@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/ui.js
+/* The Hollow Estate · js/ui.js
    Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -38,7 +38,7 @@ function fsSupported(){ const el=document.documentElement;
 function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
 function fsAvailable(){ return !!fsElement()||(!fsRealFailed&&fsSupported()&&!fsWebview()); }
 function fsOn(){ return !!fsElement(); }
-function fsLabel(on){ return on?'Exit fullscreen':'Fullscreen'; }
+function fsLabel(on){ return on?Tx('Exit fullscreen'):Tx('Fullscreen'); }
 function fsBtn(cls,text){ if(!fsAvailable())return '';
  const on=fsOn();
  return `<button class="${cls} fs-btn" data-fs-text="${text?1:0}" data-act="toggleFullscreen" aria-pressed="${on}"`
@@ -73,7 +73,7 @@ function fsHealthCheck(){ _fsHealthT.forEach(clearTimeout); _fsHealthT=[];
  [350,900].forEach(ms=>_fsHealthT.push(setTimeout(()=>{
   if(!fsElement())return;
   if(fsViewportSane()){ fsRelayout(); return; }
-  fsBail('Fullscreen collapsed the stage here, so the game left it.');
+  fsBail(Tx('Fullscreen collapsed the stage here, so the game left it.'));
  },ms))); }
 function toggleFullscreen(){
  if(fsPending)return; // rapid double-tap mid-transition: ignore
@@ -87,7 +87,7 @@ function toggleFullscreen(){
  const ok=()=>{ if(settled)return; settled=true; fsPending=false;
   SFX.click(); syncFsButtons(); fsHealthCheck(); };
  const fail=()=>{ if(settled)return; settled=true; fsPending=false;
-  fsBail('This browser did not allow fullscreen here.'); };
+  fsBail(Tx('This browser did not allow fullscreen here.')); };
  // a browser that never settles the request must not wedge the button
  setTimeout(()=>{ if(fsPending&&!settled){ if(fsElement())ok(); else fail(); } },1600);
  try{

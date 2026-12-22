@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/scene-props-summit.js
-   Room objects of the Ještěd Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
+/* The Hollow Estate · js/scene-props-summit.js
+   Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
    under the snow, the surveyor's iron box, the hay rack, the wayside shrine), the hermit's shelter fire (rest) and
    Krakonoš's seat (the boss's clearing). Drawn like the landscape round them: no ink, soft shading lit by the moon from the upper left,
  rime on the

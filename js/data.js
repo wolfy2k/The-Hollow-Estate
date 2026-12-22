@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/data.js
+/* The Hollow Estate · js/data.js
    Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -10,6 +10,7 @@ const SURNAMES=[
  ['Malý','Malá'],['Pokorný','Pokorná'],['Havelka','Havelková'],['Zeman','Zemanová'],
  ['Král','Králová'],['Beneš','Benešová'],['Fiala','Fialová'],['Sedláček','Sedláčková']
 ];
+/** @type {Named[]} */
 const QUIRKS_POS=[
  {n:'Steady Hands',d:'+5 ACC',mod:{acc:5}},{n:'Iron Stomach',d:'+25% blight resist',mod:{blightRes:25}},
  {n:'Thick Skin',d:'+8 PROT',mod:{prot:8}},{n:'Keen Eye',d:'+4% crit',mod:{crit:4}},
@@ -17,6 +18,7 @@ const QUIRKS_POS=[
  {n:'Light Footed',d:'+6 dodge',mod:{dodge:6}},{n:'Early Riser',d:'+1 SPD',mod:{spd:1}},
  {n:'Stout',d:'+10% max HP',mod:{hpPct:10}},{n:'Scar Tissue',d:'+25% bleed resist',mod:{bleedRes:25}},
  {n:'Light Sleeper',d:'−10% stress taken',mod:{stressRes:10}},{n:'Deadeye',d:'+8 ACC',mod:{acc:8}}];
+/** @type {Named[]} */
 const QUIRKS_NEG=[
  {n:'Nervous',d:'+15% stress taken',mod:{stressRes:-15}},{n:'Bad Back',d:'−1 SPD',mod:{spd:-1}},
  {n:'Glass Jaw',d:'−6 PROT',mod:{prot:-6}},{n:'Shaky Aim',d:'−5 ACC',mod:{acc:-5}},
@@ -24,6 +26,7 @@ const QUIRKS_NEG=[
  {n:'Clumsy',d:'−5 dodge',mod:{dodge:-5}},{n:'Frail',d:'−10% max HP',mod:{hpPct:-10}},
  {n:'Queasy',d:'−25% blight resist',mod:{blightRes:-25}},{n:'Weak Grip',d:'−10% damage',mod:{dmg:-10}},
  {n:'Dull Instinct',d:'−4% crit',mod:{crit:-4}}];
+/** @type {Named[]} */
 const AFFLICTIONS=[
  {n:'Fearful',d:'−8 ACC, may refuse to act',mod:{acc:-8},refuse:.2,
   barks:['No — no, not again!','It knows my name…','I can’t. I can’t!']},
@@ -37,6 +40,7 @@ const AFFLICTIONS=[
   barks:['Harder. Do it harder.','Let it hurt — it is proof.','Come, bite me.']},
  {n:'Selfish',d:'−10% damage, −1 SPD, may refuse to act',mod:{dmg:-10,spd:-1},refuse:.15,
   barks:['Every man for himself.','Why should I bleed for you?','Take the lantern, I am leaving.']}];
+/** @type {Named[]} */
 const VIRTUES=[
  {n:'Courageous',d:'+15% damage, +4 crit',mod:{dmg:15,crit:4},barks:['Then let winter come!','Stand with me!']},
  {n:'Focused',d:'+10 ACC, +2 SPD',mod:{acc:10,spd:2},barks:['I see the pattern now.','One breath. One strike.']},
@@ -45,7 +49,7 @@ const VIRTUES=[
   barks:['Cold? I hardly feel it.','Is that all it has?']},
  {n:'Nimble',d:'+12 dodge, +1 SPD',mod:{dodge:12,spd:1},barks:['Too slow!','Catch me, then.']},
  {n:'Lucid',d:'+6% crit, +8 ACC',mod:{crit:6,acc:8},barks:['Everything is quiet now.','There — the gap in its guard.']}];
-/** @type {{id:string,n:string,d:string,mod:Record<string,number>,unique?:boolean}[]} */
+/** @type {{id:string,key?:string,n:string,d:string,mod:Record<string,number>,unique?:boolean}[]} */
 const TRINKETS=[
  {id:'t1',n:'Lantern of the First Keeper',d:'+10% dmg, −4 dodge',mod:{dmg:10,dodge:-4}},
  {id:'t2',n:'Widow’s Locket',d:'−25% stress taken, −8% dmg',mod:{stressRes:25,dmg:-8}},
@@ -76,5 +80,10 @@ const PROVISIONS={
  key:{n:'Skeleton Key',price:25,max:2,d:'Open locked curios safely',
   p:'M7 14m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M10 11L20 4M17 7l3 3M14 9l2 2'},
  shovel:{n:'Shovel',price:20,max:3,d:'Clear rubble, dig graves',p:'M13 4l7 7-3 3-7-7zM10 10L4 16c-1 3 0 5 0 5s2 1 5 0l6-6'},
- flare:{n:'Signal Flare',price:160,max:1,d:'Safe return from a quiet crossroads (exterior)',
+ flare:{n:'Signal Flare',price:160,max:1,d:'Safe return from a quiet crossroads (Mountain Road only)',
   p:'M12 3l1.4 3.6L17 8l-3.6 1.4L12 13l-1.4-3.6L7 8l3.6-1.4zM12 13v8M9 21h6'}};
+stableKeys(QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS);
+/** Name of a modifier key ({acc:5,dodge:-4}) as players read it. */
+const statName=k=>({acc:Tx('ACC'),crit:Tx('crit'),dmg:Tx('dmg'),spd:Tx('SPD'),dodge:Tx('dodge'),prot:Tx('PROT'),
+ stressRes:Tx('stress resist'),bleedRes:Tx('bleed resist'),blightRes:Tx('blight resist'),
+ hpPct:Tx('% max HP'),healPct:Tx('% healing')}[k]||k);

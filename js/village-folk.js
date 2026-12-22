@@ -21,7 +21,8 @@ function villageWaitingHTML(houses,cs){ const at=villageWaiting(houses),offs=[-.
   const [hx,hy]=houses[id],off=offs[j]||.84,x=VMARGIN+hx+1+off,y=VMARGIN+hy+1.88+(j%2)*.05;
   const gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
   out.push(`<i class="vwk vhero vidle" data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}`
-   +`${h.affliction?' ('+esc(h.affliction)+')':' (resting)'}" style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,`
+   +`${h.affliction?' ('+esc(moodName(h.affliction))+')':' '+Tx('(resting)')}"`
+   +` style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,`
    +`${(y*cs).toFixed(1)}px);z-index:${12+hy};animation-delay:-${(j*1.3).toFixed(1)}s">`
    +`${glow}<i class="vwk-flip" style="transform:scaleX(${off<0?1:-1})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`); });
  return out.join(''); }
@@ -38,7 +39,7 @@ const VGRAVE_SLOTS=[[50,62],[60,66],[69,58],[45,72],[56,77],[66,71],[76,64],[40,
 function villageGravesHTML(){ const fallen=G.graveyard.slice(-VGRAVE_SLOTS.length).reverse();
  if(!fallen.length)return '';
  const items=fallen.map((d,i)=>{ const [x,y]=VGRAVE_SLOTS[i],fresh=d.week>=G.week-1;
-  return `<i class="vgrave${fresh?' fresh':''}" style="left:${x}%;top:${y}%" title="${esc(d.name)} · fell in week ${d.week}">`
+  return `<i class="vgrave${fresh?' fresh':''}" style="left:${x}%;top:${y}%" title="${esc(d.name)} · ${Tx('fell in week {n}',{n:d.week})}">`
    +'<svg viewBox="0 0 14 20" aria-hidden="true"><ellipse cx="7" cy="18.4" rx="5.2" ry="1.4" fill="rgba(214,230,248,.75)"/>'
    +'<path d="M5.4 18V7.6H1.8V4.8h3.6V1.2h3.2v3.6h3.6v2.8H8.6V18Z" fill="#8d97a5" stroke="#080d16" stroke-width="1.1"/>'
    +'<path d="M2 4.8h3.4M8.6 4.8h3.4M5.4 1.2h3.2" stroke="#eef4fc" stroke-width="1.1"/>'

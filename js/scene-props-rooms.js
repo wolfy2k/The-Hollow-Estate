@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-props-rooms.js
+/* The Hollow Estate · js/scene-props-rooms.js
    Interior curio, rest and boss room canvas props (grave, dining table, confessional, rubble, cot, Steward keys).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

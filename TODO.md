@@ -29,7 +29,7 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 
 ## 4. Napojení na průzkum panství a exteriéru
 - [ ] Provázat současnou `EXP.torch` / olej (`oil`) v `js/expedition.js` s palivem a dosahem Lucerny mimo souboj (udržování tepla při průchodu chodbami zamrzlého panství).
-- [ ] Promítnout mechaniku Tepla/Mrazu a Putující Lucerny i do nekonečného exteriéru *The Ještěd Road* (`js/expedition-exterior.js`, `js/scene-exterior.js` — např. zrychlené prochladnutí v hlubších pásmech/vánici a zahřívání v přístřešcích *Hunter’s Lean-To*).
+- [ ] Promítnout mechaniku Tepla/Mrazu a Putující Lucerny i do nekonečného exteriéru *The Mountain Road* (`js/expedition-exterior.js`, `js/scene-exterior.js` — např. zrychlené prochladnutí v hlubších pásmech/vánici a zahřívání v přístřešcích *Hunter’s Lean-To*).
 
 ## Dotčené soubory (orientační přehled)
 - `js/data-classes.js` — úprava definic dovedností (bez `from` rank-locku, teplé/mrazivé efekty a komba)
@@ -39,7 +39,7 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 - `js/scene-passes.js` & `js/scene-figures.js` — odstranění rank diamantů, vykreslení světelného/teplého kuželu Lucerny
 - `js/scene-plates.js` — ukazatel Tepla / Mrazu a označení nositele Lucerny
 - `js/embark.js` — sestavení družiny podle sousedství kolem Lucerny
-- `js/expedition.js` & `js/expedition-exterior.js` — provázání paliva Lucerny a chladu při průzkumu panství i na cestě pod Ještědem
+- `js/expedition.js` & `js/expedition-exterior.js` — provázání paliva Lucerny a chladu při průzkumu panství i na cestě pod horou
 - `js/scene-exterior.js` — vizuální světlo a teplo Lucerny v exteriéru (včetně odrazu ve zmrzlém potoce)
 
 ---
@@ -102,7 +102,7 @@ Cesta zůstává otevřená (kouzlo průzkumu). Na staré savy se nehledí (hra 
 |---|---|---|---|
 | 1 | Hollow Estate (camp 6) | Steward → pečeť 1 | hotovo |
 | 2 | Drowned Mine (camp 14) | Perkmistr → pečeť 2 | hotovo |
-| 3 | Ještěd Summit (camp 22) | Krakonoš → pečeť 3 | hotovo |
+| 3 | Summit (camp 22) | Krakonoš → pečeť 3 | hotovo |
 
 **2026-12-21 (balanc, krok 3):** lokace roztaženy na camp 6 / 14 / 22, pomalejší křivka Cesty (`TUNE.exterior.scale`: hpPerCamp .2→.14,
 dmgPerCamp .11→.08, dmgBase .95→.8) a nepřátelé míří na nejzraněnějšího jen ve 40 % útoků (bylo 65 %; Fair souboj zabil hrdinu ~1× z 10).
@@ -211,7 +211,7 @@ povahy třídy; kuriozity jako pravidla pověstí; reakce na ohlášené úmysly
    navíc váhou podle vlastních nepřátel (`setPieceWeight`); koeficienty nafitované na `npm run sim -- fights`.
    Rozcestníky na Cestě ukazují Fit party tak, jak je teď (`roadBoardFit` → `fitNow`: přičte ztracené HP, stres a padlé hrdiny).
 6. [ ] **Stropy:** Level 5 (`xpLevels`), výbava a dovednosti 6, upgrady budov 4; ceny v ◆/♟ tak, aby poslední došly kolem Vrcholu.
-7. [ ] **Finální úroveň (~camp 20–22):** jméno a téma (Cesta za vrcholem Ještědu), mise (méně než 6, poslední je finální boss), ~6–8 vlastních nepřátel, 1 nová třída hrdiny (vězeň), trinkety. Postup: `docs/DESIGN-LOCATIONS.md`.
+7. [ ] **Finální úroveň (~camp 20–22):** jméno a téma (Cesta za vrcholem hory), mise (méně než 6, poslední je finální boss), ~6–8 vlastních nepřátel, 1 nová třída hrdiny (vězeň), trinkety. Postup: `docs/DESIGN-LOCATIONS.md`.
 8. [ ] **Vlastní nepřátelé Vrcholu:** 2–4 noví, ať poslední lokace nepůsobí jako Cesta.
 8b. [~] **Bot simulace dohraje kampaň** (2026-12-21): bot čte rozcestníky (Fit teď), střílí světlici, na sběru otvírá kuriozity,
    neúspěšný quest zkusí až za 4 týdny, nové starty `--from=pay|push`. Se starou ekonomikou (bez `fitPay`) vyhraje 3 pečetě,

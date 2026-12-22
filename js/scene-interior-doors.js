@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-doors.js
+/* The Hollow Estate · js/scene-interior-doors.js
    Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
    ajar (visited) or swing open as the party leaves, and the same doorway seen at an angle in a side wall.
    Classic script (not a module): all js/ files share one global scope
@@ -131,11 +131,12 @@ function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx
  if(flat){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
 /** "◀ Back" over the name of the room it leads to. */
 function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;
- const names={entrance:'Entrance',battle:'Battle',curio:'Curio',treasure:place().strong,rest:'Rest',boss:place().bossRoom,empty:'Empty'};
- const n=names[r.type]||'Room',y=Math.max(g.top+3,g.Hz+(g.J-d.h-g.Hz)*g.sb-(PORTRAIT?44:50));
- ctx.globalAlpha*=clamp(a,0,1); ctx.font='700 13px Cinzel,serif'; const w1=ctx.measureText('◀ Back').width;
+ const names={entrance:Tx('Entrance'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().strong,rest:
+   Tx('Rest'),boss:place().bossRoom,empty:Tx('Empty')};
+ const n=names[r.type]||Tx('Room'),y=Math.max(g.top+3,g.Hz+(g.J-d.h-g.Hz)*g.sb-(PORTRAIT?44:50));
+ ctx.globalAlpha*=clamp(a,0,1); ctx.font='700 13px Cinzel,serif'; const w1=ctx.measureText(`◀ ${Tx('Back')}`).width;
  ctx.font='700 11px Cinzel,serif'; const w=Math.max(w1,ctx.measureText(n).width)+16,x=Math.max(w/2+5,(14+g.xL)/2);
  ctx.fillStyle=hover?'rgba(74,58,30,.96)':'rgba(5,8,13,.84)'; ctx.beginPath(); ctx.roundRect(x-w/2,y,w,36,6); ctx.fill();
  ctx.strokeStyle=hover?'#ffd76a':'rgba(201,164,92,.65)'; ctx.lineWidth=1.5; ctx.stroke();
- ctx.fillStyle=hover?'#fff':'#e8dcc0'; ctx.font='700 13px Cinzel,serif'; ctx.fillText('◀ Back',x,y+15);
+ ctx.fillStyle=hover?'#fff':'#e8dcc0'; ctx.font='700 13px Cinzel,serif'; ctx.fillText(`◀ ${Tx('Back')}`,x,y+15);
  ctx.fillStyle=hover?'#ffe9b8':'#b9a67c'; ctx.font='700 11px Cinzel,serif'; ctx.fillText(n,x,y+29); }

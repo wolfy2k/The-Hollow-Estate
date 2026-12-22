@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/expedition-summit.js
-   The quest kinds of the Ještěd Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
+/* The Hollow Estate · js/expedition-summit.js
+   The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
    ascent = reach the summit cross (the far room, `peak`), kindle = light beacons (curios with `beacon`), hunt = beat the White
    Alpha in `need` of the rooms that hold it (`alpha`; it runs off until the last), race = explore before the storm (EXP.storm).
    Their progress is EXP.goal (ascent 0/1, beacons lit, alpha beaten); race counts EXP.explored.
@@ -17,7 +17,7 @@ function summitMapRules(m,rooms,depth,far){ const loc=missionLocation(m);
  if(m.objective==='ascent'){ const r=rooms[far]; r.peak=true; r.type='empty'; r.curio=null; r.scouted=true; }
  if(m.objective==='kindle'){ const beacon=SUMMIT_CURIOS.find(c=>c.beacon);
   const can=rooms.filter(r=>r.id&&r.type!=='boss'&&r.type!=='rest').sort((a,b)=>depth[b.id]-depth[a.id]);
-  const pickN=spreadPick(can,m.need+1); pickN.forEach(r=>{ r.type='curio'; r.curio=beacon.n; }); }
+  const pickN=spreadPick(can,m.need+1); pickN.forEach(r=>{ r.type='curio'; r.curio=beacon.key; }); }
  if(m.objective==='hunt'){ const bat=rooms.filter(r=>r.type==='battle').sort((a,b)=>depth[a.id]-depth[b.id]);
   spreadPick(bat,m.need+TUNE.summit.huntSpare).forEach(r=>{ r.alpha=true; }); } }
 /** n items spread evenly through a sorted list (all of them if there are fewer). */
@@ -29,42 +29,46 @@ function spreadPick(list,n){ if(list.length<=n)return list.slice();
 function ascentHeight(){ const d=EXP.map.depth||[]; return Math.max(0,...EXP.map.rooms.filter(r=>r.visited).map(r=>d[r.id]||0)); }
 function ascentTop(){ const d=EXP.map.depth||[],p=EXP.map.rooms.find(r=>r.peak); return p?d[p.id]||1:1; }
 /** How bad the weather is on Before the Storm. */
-function stormLabel(n=EXP.storm||0){ return n>=TUNE.summit.stormHard?'BLIZZARD':n>=TUNE.summit.stormHard/2?'snow driving':'wind rising'; }
+function stormLabel(n=EXP.storm||0){ return n>=TUNE.summit.stormHard?Tx('BLIZZARD'):n>=TUNE.summit.stormHard/2?Tx('snow driving'):
+  Tx('wind rising'); }
 /** Progress of a summit quest: {cur,need,long,short}; null for the estate's kinds. */
 function summitProgress(m){ const k=m.objective,g=EXP.goal||0;
  if(k==='ascent'){ const h=ascentHeight(),t=ascentTop();
-  return {cur:g?t:h,need:t,long:`Climb to the summit cross: height ${g?t:h}/${t}`,short:`Height ${g?t:h}/${t}`}; }
- if(k==='kindle')return {cur:g,need:m.need,long:`Beacons lit: ${g}/${m.need}`,short:`Beacons ${g}/${m.need}`};
- if(k==='hunt')return {cur:g,need:m.need,long:`The White Alpha beaten: ${g}/${m.need} — follow its tracks`,short:`Alpha ${g}/${m.need}`};
+  return {cur:g?t:h,need:t,long:Tx('Climb to the summit cross: height {x}/{t}',{x:g?t:h,t}),short:Tx('Height {x}/{t}',{x:g?t:h,t})}; }
+ if(k==='kindle')return {cur:g,need:m.need,long:Tx('Beacons lit: {g}/{need}',{g,need:m.need}),short:
+   Tx('Beacons {g}/{need}',{g,need:m.need})};
+ if(k==='hunt')return {cur:g,need:m.need,long:Tx('The White Alpha beaten: {g}/{need} — follow its tracks',{g,need:m.need}),short:
+   Tx('Alpha {g}/{need}',{g,need:m.need})};
  if(k==='race')return {cur:EXP.explored,need:m.need,
-  long:`Explore before the storm: ${EXP.explored}/${m.need} · ${stormLabel()}`,short:`Rooms ${EXP.explored}/${m.need} · ${stormLabel()}`};
+  long:`${Tx('Explore before the storm: {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`,short:`${
+    Tx('Rooms {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`};
  return null; }
 /** The summit quest is met. */
 function summitDone(m){ const k=m.objective; if(k==='race')return EXP.explored>=m.need;
  return summitKind(m)&&(EXP.goal||0)>=(k==='ascent'?1:m.need); }
 /** Map chart icon and name for the summit's marked rooms (null = the plain ones). */
-function summitMapMark(r){ if(r.peak)return['✝','Summit cross'];
- if(r.alpha&&!r.cleared&&mission().objective==='hunt')return['⚑','The Alpha’s tracks'];
- if(r.type==='curio'&&findCurio(r.curio).beacon)return['✺','Weather cross beacon']; return null; }
+function summitMapMark(r){ if(r.peak)return['✝',Tx('Summit cross')];
+ if(r.alpha&&!r.cleared&&mission().objective==='hunt')return['⚑',Tx('The Alpha’s tracks')];
+ if(r.type==='curio'&&findCurio(r.curio).beacon)return['✺',Tx('Weather cross beacon')]; return null; }
 
 /* ---- what happens ---- */
 /** A room entered: the summit cross ends the climb. */
 function summitEnter(r){ if(!r.peak||EXP.goal)return; EXP.goal=1; SFX.bell();
- showBanner('THE SUMMIT CROSS','The whole valley below, and the village lights in it.',false,2400);
- narrate('An iron cross at the top of the world, hung with offerings and ice. The wind stops to let you read the names.',4800); }
+ showBanner(Tx('THE SUMMIT CROSS'),Tx('The whole valley below, and the village lights in it.'),false,2400);
+ narrate(Tx('An iron cross at the top of the world, hung with offerings and ice. The wind stops to let you read the names.'),4800); }
 /** Every step on Before the Storm: the storm rises and eats light; in the blizzard it frays nerves too. */
 function summitStormStep(){ if(mission().objective!=='race')return; const T=TUNE.summit,n=EXP.storm=(EXP.storm||0)+1;
  EXP.torch=clamp(EXP.torch-Math.round(n*T.stormDrain),0,100);
- if(n===Math.ceil(T.stormHard/2)){ narrate('The snow begins to drive sideways. The lantern’s flame lies down flat.',3600); }
- if(n===T.stormHard)showBanner('BLIZZARD','The storm has come. Every step now costs nerve as well as light.',true,2200);
+ if(n===Math.ceil(T.stormHard/2)){ narrate(Tx('The snow begins to drive sideways. The lantern’s flame lies down flat.'),3600); }
+ if(n===T.stormHard)showBanner(Tx('BLIZZARD'),Tx('The storm has come. Every step now costs nerve as well as light.'),true,2200);
  if(n>=T.stormHard)partyHeroes().forEach(h=>addStress(h,T.stormStress,'the blizzard')); }
 /** A beacon lit: from the lantern (costs TUNE.summit.beaconLight) or from oil (costs nothing more). Returns the text to add. */
 function lightBeacon(fromLantern){ const m=mission(),L0=TUNE.summit.beaconLight; EXP.goal=(EXP.goal||0)+1;
  if(fromLantern)EXP.torch=Math.max(0,EXP.torch-L0); SFX.sparkle();
  burst(objectX(),L.objFloor-L.sprite*.9,40,'255,196,96',220,1,3.4);
  const n=m.objective==='kindle'?` ${Math.min(EXP.goal,m.need)}/${m.need}`:'';
- floater(objectX(),objTopY(16),'Beacon'+n,'#ffd278',28);
- return fromLantern?`The lantern gives up ${L0} light.`:'The lantern keeps its light.'; }
+ floater(objectX(),objTopY(16),Tx('Beacon{n}',{n}),'#ffd278',28);
+ return fromLantern?Tx('The lantern gives up {L0} light.',{L0}):Tx('The lantern keeps its light.'); }
 /** Foes of a room on The Wolf Road that holds the White Alpha: the pack with the Alpha at its head. Null = not such a room. */
 function huntComposition(room){ if(!room.alpha||mission().objective!=='hunt'||summitDone(mission()))return null;
  const comp=(locationComposition(EXP.tier)||['wolf','wolf','shade']).slice(0,3);
@@ -72,20 +76,20 @@ function huntComposition(room){ if(!room.alpha||mission().objective!=='hunt'||su
 /** A fight on The Wolf Road won with the Alpha in it: one beating counted. */
 function huntWin(room){ if(!room.alpha||mission().objective!=='hunt')return; room.alpha=false;
  EXP.goal=(EXP.goal||0)+1; const m=mission();
- floater(VW/2,L.stageTop+60,`The Alpha beaten ${Math.min(EXP.goal,m.need)}/${m.need}`,'#7fd4c9',28); }
+ floater(VW/2,L.stageTop+60,Tx('The Alpha beaten {x}/{need}',{x:Math.min(EXP.goal,m.need),need:m.need}),'#7fd4c9',28); }
 /** The White Alpha at 0 HP before its last beating: it runs for the ridge instead of dying. True when it ran. */
 async function alphaEscapes(u){ const C=EXP.combat; if(u.key!=='alpha'||!C||mission().objective!=='hunt')return false;
  if((EXP.goal||0)+1>=mission().need)return false;
- u.dead=true; u.hp=0; clog('The White Alpha breaks away and runs for the ridge.'); SFX.creak();
- floater(u.x,fy(u,60),'RUNS FOR THE RIDGE','#e8f1f8',24);
- narrate('The Alpha tears free and is gone up the slope, bleeding. It will be waiting higher up.',4200);
+ u.dead=true; u.hp=0; clog(Tx('The White Alpha breaks away and runs for the ridge.')); SFX.creak();
+ floater(u.x,fy(u,60),Tx('RUNS FOR THE RIDGE'),'#e8f1f8',24);
+ narrate(Tx('The Alpha tears free and is gone up the slope, bleeding. It will be waiting higher up.'),4200);
  const x0=u.x; u.lunging=true; await tween(800,e=>{ u.x=x0+e*VW*.5; u.alpha=1-e; });
  C.enemies=C.enemies.filter(x=>x!==u); layoutCombat(); updateHUD(); return true; }
 /** Krakonoš's turn: the party lands in a new order (never the same one). */
 async function shuffleParty(){ const C=EXP.combat; if(!C)return; const was=C.heroes.slice();
  for(let k=0;k<8;k++){ C.heroes.sort(()=>Math.random()-.5); if(C.heroes.some((u,i)=>u!==was[i]))break; }
  if(C.heroes.every((u,i)=>u===was[i])&&C.heroes.length>1)C.heroes.push(C.heroes.shift());
- layoutCombat(); C.heroes.forEach(u=>{ u.recoil=1; floater(u.x,fy(u,70),'THROWN','#bfe3ff',20); }); await gsleep(500); }
+ layoutCombat(); C.heroes.forEach(u=>{ u.recoil=1; floater(u.x,fy(u,70),Tx('THROWN'),'#bfe3ff',20); }); await gsleep(500); }
 /** Extra map legend for the marks of the summit's quest kinds. */
 function summitLegend(){ const k=mission().objective;
- return k==='ascent'?' · ✝ summit cross':k==='kindle'?' · ✺ beacon':k==='hunt'?' · ⚑ the Alpha’s tracks':''; }
+ return k==='ascent'?` · ✝ ${Tx('summit cross')}`:k==='kindle'?` · ✺ ${Tx('beacon')}`:k==='hunt'?` · ⚑ ${Tx('the Alpha’s tracks')}`:''; }

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-gate.js
+/* The Hollow Estate · js/expedition-gate.js
    A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
    place's posted quests; going in banks the road run exactly like Ride Home (its summary, a week passes), then the same
    party walks in with the pack it carries. An idle trip (no fight, nothing carried) goes straight in.
@@ -20,12 +20,13 @@ function gateHTML(l){ const qs=gateQuests(l),k=campStakes(),four=partyHeroes().l
  const fi=fit?FIT_LABELS.indexOf(fit.label):-1;
  return `<h2>${l.n}</h2><p class="small gate-sub">${l.d}</p>
  <div class="grid mission-grid gate-grid">${qs.map(q=>missionCardHTML(q,q.id===m.id,'pickGate',four?EXP.party:null)).join('')}</div>
- <div class="gate-foot"><p>${spoils?`The carriage takes your road spoils home first: <b class="gold">+${gFmt(k.total)}</b>`
-  +`${k.other?' · '+k.other:''}. `:''}The party goes in as it stands, with the pack it carries.</p>
- ${fit?`<p class="gate-fit">Fit for <b>${m.n}</b>: <b class="fit-${fi}">${fit.label}</b></p>`:''}
- ${four?'':'<p class="warn">Only a party of four can go in. Ride home for fresh heroes.</p>'}</div>
- <div class="row cc-btns">${uiBtn({label:'Stay at camp',act:'closeModal'})}
- ${uiBtn({label:'Enter '+l.n.replace(/^The /,'the '),act:'enterGate',tone:'primary',disabled:!four})}</div>`; }
+ <div class="gate-foot"><p>${Tx('{x}The party goes in as it stands, with the pack it carries.',{x:spoils?`${
+   Tx('The carriage takes your road spoils home first: <b class="gold">+{gFmt}</b>{x}.',
+     {gFmt:gFmt(k.total),x:k.other?' · '+k.other:''})} `:''})}</p>
+ ${fit?`<p class="gate-fit">${Tx('Fit for <b>{quest}</b>:',{quest:m.n})} <b class="fit-${fi}">${fit.label}</b></p>`:''}
+ ${four?'':`<p class="warn">${Tx('Only a party of four can go in. Ride home for fresh heroes.')}</p>`}</div>
+ <div class="row cc-btns">${uiBtn({label:Tx('Stay at camp'),act:'closeModal'})}
+ ${uiBtn({label:Tx('Enter {place}',{place:l.n.replace(/^The /,'the ')}),act:'enterGate',tone:'primary',disabled:!four})}</div>`; }
 function pickGate(id){ const l=gateLocation(); if(!l)return; UI.gateMission=id; SFX.click(); modal(gateHTML(l)); }
 /** Go in: bank the road run (its summary offers the way in), or walk straight in after an idle trip. */
 function enterGate(){ const l=gateLocation(),m=MISSIONS.find(x=>x.id===UI.gateMission),s=scene();
@@ -34,12 +35,14 @@ function enterGate(){ const l=gateLocation(),m=MISSIONS.find(x=>x.id===UI.gateMi
  if(tripWasIdle()){ finishIdleTrip(true); goThroughGate(); return; }
  EXP.extractedBy='milestone'; finishExpedition(true); }
 /** The road summary when the party is about to go in: title, line and the way in ('' = an ordinary summary). */
-function gateSumTitle(){ return UI.gateGo?'SPOILS SENT HOME':''; }
+function gateSumTitle(){ return UI.gateGo?Tx('SPOILS SENT HOME'):''; }
 function gateSumLine(){ const m=UI.gateGo&&MISSIONS.find(x=>x.id===UI.gateGo.mission);
- return m?`The carriage rattles down to the village with the spoils. The party turns off the road toward ${missionLocation(m).n}.`:''; }
+ return m?Tx('The carriage rattles down to the village with the spoils. The party turns off the road toward {n}.',
+  {n:missionLocation(m).n}):''; }
 function gateSumBtn(){ const go=UI.gateGo,m=go&&MISSIONS.find(x=>x.id===go.mission); if(!m)return '';
- return gateParty(go).length===4?uiBtn({label:'Enter '+missionLocation(m).n.replace(/^The /,'the '),act:'goThroughGate',tone:'primary'})
-  :'<p class="small warn">The party is no longer four: it rides home instead.</p>'; }
+ return gateParty(go).length===4
+  ?uiBtn({label:Tx('Enter {place}',{place:missionLocation(m).n.replace(/^The /,'the ')}),act:'goThroughGate',tone:'primary'})
+  :`<p class="small warn">${Tx('The party is no longer four: it rides home instead.')}</p>`; }
 function gateParty(go){ return go.party.filter(id=>G.roster.some(h=>h.id===id)); }
 /** From the camp into the chosen quest: the same heroes, the pack they carried (it went back to the storehouse and comes out again). */
 function goThroughGate(){ const go=UI.gateGo; UI.gateGo=null; const m=go&&MISSIONS.find(x=>x.id===go.mission),party=go?gateParty(go):[];

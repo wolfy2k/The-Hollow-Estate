@@ -19,6 +19,7 @@ Owner's rule: **polish the core, graphics and UX; do not add game systems or lev
 |---|---|
 | `npm run check` | `tsc --noEmit` (JSDoc types over all `js/` + `dev/`) then `tools/check.mjs` (dead `data-act`, missing `#id`s, duplicate globals, script wiring, CSS braces, size budgets). Must print `check: OK`. |
 | `npm run css -- <selector>` | Every CSS rule for a class/id (`.torch-line`, `#loot-tray`) in cascade order with `file:start-end` and its `@media`. |
+| `npm run texts` | Player-facing texts: count, `-- --list`, `-- --todo=cs` (missing translations). `check` runs its rules. |
 | `npm run codemap` | Regenerates `docs/CODEMAP.md` + `docs/codemap/*.md`. |
 | `npm run where -- [-b] name` | Definition + callers of a symbol; `-b` also prints the function body. |
 | `npm run verify` | Change-aware: check (+tsc) + only the smoke suites matching `git diff`, in parallel. `--dry`, `--full`, `--base=<ref>`, or name suites. See `tools/verify.mjs`. |
@@ -37,7 +38,7 @@ Work directly on `main` in this project (no feature branches unless asked). Stil
 All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
 
 ## Layout
-`index.html` loads, in this order: core, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
+`index.html` loads, in this order: core, i18n, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
 (ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, errand, mine, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - File roles (what each `core/data/ui/hub/scene/expedition/combat` file does): `docs/SUBSYSTEMS.md`, or the purpose lines in `docs/CODEMAP.md`.
 - Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).
@@ -47,6 +48,9 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **CSS cascade**: `css/fonts.css` (bundled fonts, `assets/fonts/`) -> `css/base.css` -> `expedition.css` load in that order and later rules override earlier ones; put each fix in its owning section (the old `refinements.css` is folded in).
 - **Buttons are ONE component**: build new buttons with `uiBtn({label,act,a1,size,tone,round,pressed,...})` (`js/ui-widgets.js`, look in the `.btn*` block of `css/base.css`). Never restyle a button per screen; add a prop instead. Pills (`round`) are only for HUD buttons floating over the village map (`villageBtn`).
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
+- **Texts**: every text a player reads goes through `Tx('..{slot}..',{slot})`, `Txn(n,'one','many')` or a data table listed under `localize`
+  (end of `js/data-summit.js`): whole sentences, never glued from pieces. Rules and saves use ids or `key`, never the name on screen.
+  Premise, tone and how to add a language: `docs/TEXTS.md`.
 - **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
 - **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow (`check` fails on it; real-time exceptions get `// check-ok`).
 - **Randomness**: game rules use `R`/`RI`/`pick` or plain `Math.random` (both seeded: with `?seed=` dev.js swaps `Math.random` itself); cosmetic code (particles, snow, sound) uses `FR`/`FRI`/`fxRandom` (core.js) so seeded runs do not depend on viewport or frame rate. All `scene-*.js`, `ui*.js`, `audio.js` are cosmetic (`check` fails on `R/RI/pick/Math.random` there).
@@ -54,7 +58,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Style**: design tokens (`--panel-bg`, `--line`, `--line-strong`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 
-- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`, the Ještěd Summit runs on it too but draws its clearings as its own outdoor landscape: `scene-interior-summit-*.js`), Light & dark (`sceneLight`, lantern).
+- **Before touching these areas read `docs/SUBSYSTEMS.md`**: Layout/staging (PORTRAIT/SHORT, `--dock-ref`, floating dock), Combat (ranks, kit, stress, intents, flee), Canvas (draw order, plate queue, cache), Estate rooms (`scene-interior*.js`: drawn in code with one perspective model, no painted backgrounds; the way back is always the left door; the Drowned Mine reuses it: `scene-interior-mine*.js`, the Summit runs on it too but draws its clearings as its own outdoor landscape: `scene-interior-summit-*.js`), Light & dark (`sceneLight`, lantern).
 
 ## Recipes
 - **Tune balance**: numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Answer balance questions with `npm run sim` (try a change first with `--set=path=value`), not by guessing; then fight via a fixture.
@@ -72,7 +76,7 @@ painted as separate complete parts: `docs/PARTS-SHEET.md`) and walk on a motion-
 review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_review.py <cls> --video` before showing it.
 
 ## Design rules & status
-Owner decisions for the Ještěd Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
+Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
 The village economy (empty start, building prices and charters, the 8 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.
 Read it before changing `expedition-exterior.js`, `expedition-camp.js`, `locations.js`, `data-tuning.js` (exterior/quests) or anything about camps, fleeing, scaling or quest unlocks.

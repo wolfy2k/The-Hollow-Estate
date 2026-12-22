@@ -68,6 +68,17 @@ interface WorkSite {
     home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' } };
 }
 
+/** A language pack, js/lang/<code>.js (see js/i18n.js, docs/TEXTS.md). */
+interface LangPack { plurals: string[]; words: Record<string, string | string[]>; forms?: Record<string, Record<string, string>> }
+/** An entry of a names table (quirks, afflictions, virtues): `key` = the stable English name saves and rules use, `n` = on screen. */
+interface Named { key?: string; n: string; d: string; mod: Record<string, number>; refuse?: number; barks?: string[] }
+/** A skill of a hero class or an enemy (`key` as in Named). */
+interface Skill { key?: string; n: string; from: number[]; to: any; acc: number; crit?: number; mult?: number; fx?: any; desc?: string; stress?: number }
+interface HeroClass { name: string; img: string; hp: number; dmg: number[]; spd: number; dodge: number; prot: number; crit: number;
+  desc: string; skills: Skill[] }
+/** A curio (`key` as in Named); outcome rows are [kind, weight, text]. */
+interface Curio { key?: string; n: string; d: string; item?: string; itemLabel?: string; beacon?: number; bare: any[]; withItem?: any[] }
+
 /** A fighter during combat (hero or enemy). */
 interface Unit {
   uid: string; side: string; /* 'hero' | 'enemy' */ name: string; img: string; hero?: Hero; key?: string;

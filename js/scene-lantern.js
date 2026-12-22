@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-lantern.js
+/* The Hollow Estate · js/scene-lantern.js
    The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
    the lantern panel it opens (every light level and its effects, when the next one comes, oil), and the banner when
    a light level is lost. The panel shares the map's floating panel (#minimap) and state pattern, so only one is open.
@@ -26,7 +26,9 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
   tl.addEventListener('animationend',()=>tl.classList.remove(k),{once:true}); }
  lab.textContent=torchLabel(band);
  tl.dataset.band=String(band); tl.classList.toggle('low',band<=1); tl.setAttribute('aria-pressed',String(!!s.lightOpen));
- tl.setAttribute('aria-label',`The lantern (L): light ${t} of 100, ${torchLabel(band)}, ${torchEffects(band).map(e=>e[0]).join(', ')}`);
+ tl.setAttribute('aria-label',
+   Tx('The lantern (L): light {t} of 100, {torchLabel}, {torchEffects}',
+    {t,torchLabel:torchLabel(band),torchEffects:torchEffects(band).map(e=>e[0]).join(', ')}));
  if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended&&lightAlertsOn())lightDropBanner(band);
  s.torchBand=band; }
 /** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
@@ -34,31 +36,35 @@ function lightDropBanner(band,tries=0){ const bn=$('#banner'); if(!bn)return;
  // never over another banner: wait for it to clear (it is tap-dismissable), for a few seconds at most
  if(bn.classList.contains('show')){ if(tries<24)setTimeout(()=>{ if(EXP&&!EXP.combat&&torchBand()===band)lightDropBanner(band,tries+1); },500); return; }
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
- const what=band===3?(isExterior()?'Uncharted boards no longer read':'Rooms ahead no longer in plain view'):fx.join(' · ');
- const tail=band===0?(EXP.prov.oil>0?' · burn oil':isExterior()?' · rest by the next camp fire to relight':''):'';
+ const what=band===3?(isExterior()?Tx('Uncharted boards no longer read'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');
+ const tail=band===0?(EXP.prov.oil>0?` · ${Tx('burn oil')}`:isExterior()?` · ${Tx('rest by the next camp fire to relight')}`:''):'';
  showBanner(torchLabel(band).toUpperCase(),esc(what+tail),band<=1,4200,true); }
 /** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
-function lightNextText(){ const band=torchBand(); if(band===0)return 'The lantern is out.';
+function lightNextText(){ const band=torchBand(); if(band===0)return Tx('The lantern is out.');
  const ext=isExterior(),[lo,hi]=ext?TUNE.exterior.torchStep:TUNE.torch.walkStep,lose=EXP.torch-torchBandFloor(band)+1;
  const a=Math.max(1,Math.ceil(lose/hi)),b=Math.max(1,Math.ceil(lose/lo));
  const unit=ext?'crossroads':b===1?'room':'rooms';
- return `${torchLabel(band-1)} in about ${a===b?a:a+'–'+b} ${unit} (−${lo} to −${hi} light each)`; }
+ return Tx('{torchLabel} in about {x} {unit} (−{lo} to −{hi} light each)',{torchLabel:torchLabel(band-1),x:a===b?a:a+'–'+b,unit,lo,hi}); }
 /** The lantern panel: every light level with its effects (the current one marked), the next level, oil. */
 function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.torch;
  const rows=[4,3,2,1,0].map(b=>`<div class="lt-row${b===band?' cur':''}" data-band="${b}">
   <b class="lt-n">${lightGauge(b)}${torchLabel(b)}</b>
   <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span></div>`).join('');
- const oil=`Lantern Oil +${T.oilGain} light${ext&&!T.oilOnRoad?' · burn it at a camp':''} · ${EXP.prov.oil} in supplies`;
- const X=TUNE.exterior,fire=ext?`Rest by a camp fire (once per camp): +${X.restTorchGain} light, and never below ${X.restTorchFloor}. `
-  +'Oil on top keeps the lantern bright.':`${place().restTip}: +${TUNE.expedition.restTorchGain} light.`;
- mm.innerHTML=`<h3>The Lantern · Light ${Math.round(EXP.torch)}/100</h3>
-  <p class="small map-intro">The less light, the less you can read of what lies ahead, and the more every step wears the party down.</p>
+ const oil=`${Tx('Lantern Oil +{x} light',{x:T.oilGain})}${ext&&!T.oilOnRoad?` · ${Tx('burn it at a camp')}`:''} · ${
+   Tx('{oil} in supplies',{oil:EXP.prov.oil})}`;
+ const X=TUNE.exterior,fire=ext?
+   Tx('Rest by a camp fire (once per camp): +{restTorchGain} light, and never below {restTorchFloor}. Oil on top keeps the lantern '
+     +'bright.',{restTorchGain:X.restTorchGain,restTorchFloor:X.restTorchFloor})
+   :Tx('{restTip}: +{restTorchGain} light.',{restTip:place().restTip,restTorchGain:TUNE.expedition.restTorchGain});
+ mm.innerHTML=`<h3>${Tx('The Lantern')} · ${Tx('Light {x}/100',{x:Math.round(EXP.torch)})}</h3>
+  <p class="small map-intro">${
+    Tx('The less light, the less you can read of what lies ahead, and the more every step wears the party down.')}</p>
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>
   <div class="row lt-foot"><button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
-   <i class="lt-knob"></i><span>Light alerts</span></button>
-   <button class="ghost" data-act="toggleLight">Close${kbd('(L)',' ')}</button></div>`; }
+   <i class="lt-knob"></i><span>${Tx('Light alerts')}</span></button>
+   <button class="ghost" data-act="toggleLight">${Tx('Close')}${kbd('(L)',' ')}</button></div>`; }
 /** Notifications (the banner) when the lantern drops a level; on unless the player switched them off. */
 function lightAlertsOn(){ return settings().lightAlerts!==false; }
 function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();

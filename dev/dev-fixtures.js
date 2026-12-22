@@ -140,7 +140,7 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
-  /** Exterior expedition fixture ("The Ještěd Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
+  /** Exterior expedition fixture ("The Mountain Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
   async function toExterior(p) {
     await toEmbark();
     if (p.estate) G.locations.estate = 'discovered'; // the road then offers the next location's board
@@ -163,7 +163,7 @@
     }
     { const r = EXP.map.rooms[EXP.room]; if (r.type === 'milestone') campRecordArrival(r); }
     if ((EXP.depth || 0) > 0 && !p.road) {
-      showBanner('THE JEŠTĚD ROAD',
+      showBanner('THE MOUNTAIN ROAD',
         `Depth ${EXP.depth} · ${extDangerText(EXP.depth)} — push deeper, return via a Camp or Signal Flare.`, false, 2200);
     }
     if (p.road === 'curio') {

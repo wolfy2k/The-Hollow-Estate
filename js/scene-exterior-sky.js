@@ -1,5 +1,5 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-sky.js
-   Exterior sky, aurora, moon, Ještěd mountain pass, distant ridges and mid-ground forest.
+/* The Hollow Estate · js/scene-exterior-sky.js
+   Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -81,7 +81,7 @@ function extDrawMoon(ctx,camX,band,horY){
  ctx.restore();
  return {mx,my,mr};
 }
-/* Layer 1: Prominent Bohemian mountain chain & iconic Ještěd tower looming larger as the party climbs higher. */
+/* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
 function extDrawMountains(ctx,t,camX,band,horY){
  const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
  const mTop=PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
@@ -99,7 +99,7 @@ function extDrawMountains(ctx,t,camX,band,horY){
   ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
  const jx=extWrap(startX-camX*.026+margin,span)-margin,jW=mtn.peakW*jSc,jH=mH*jSc,jTop=mTop+mH-jH+climb*34;
- ctx.drawImage(mtn.jested,jx-mtn.peakX*jSc,jTop,jW,jH);
+ ctx.drawImage(mtn.peak,jx-mtn.peakX*jSc,jTop,jW,jH);
  const ridgeScroll=camX*.055;
  for(let k=Math.floor((ridgeScroll-tw)/tw);k<=Math.ceil((ridgeScroll+VW)/tw);k++)
   ctx.drawImage(mtn.ridge,k*tw-ridgeScroll,mTop,tw,mH);

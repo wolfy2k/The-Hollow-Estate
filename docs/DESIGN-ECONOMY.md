@@ -1,4 +1,4 @@
-# Finální specifikace ekonomiky, stavby vesnice a zásob — *The Hollow Estate (Ještěd)*
+# Finální specifikace ekonomiky, stavby vesnice a zásob — *The Hollow Estate*
 
 Tento dokument je **uzamčená implementační specifikace** (bez otevřených variant) pro prázdnou startovní vesnici, stavbu budov za zlato, přepracované role všech 8 domů, úlevu stresu, trinkety a vyvážení zásob (*Provisions*).
 
@@ -15,7 +15,7 @@ Stres má rozsah **0–200**: při **100** přichází zlom (22 % Ctnost → str
   - Vylepšení zbraní, zbroje a tréninku jde v detailu hrdiny i bez Kovárny a Cechu.
   - `extScale.loot` rostl lineárně o `+17.5 %` za kemp bez stropu.
   - Trinkety padají ~1 za výpravu na Cestě (30 % po vyhraném boji, 55 % z truhly, 20 % z jednoho curia). Všech 10 je sesbíraných kolem 8.–10. týdne.
-- **Orientační příjem za 1 kempový úsek na Ještěd Road (`Ride Home`)** — odhad, neověřeno playtestem:
+- **Orientační příjem za 1 kempový úsek na Mountain Road (`Ride Home`)** — odhad, neověřeno playtestem:
   - Camp `0 → 1`: **~850 – 1,050g**
   - Camp `2 → 3`: **~1,050 – 1,350g**
   - Camp `5 → 6`: **~1,350 – 1,800g**

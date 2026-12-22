@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-paint-heroes.js
+/* The Hollow Estate · js/scene-paint-heroes.js
    Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
    (scene-paint-rig.js). A hero is drawn from its rig once it has a parts sheet (docs/PARTS-SHEET.md): its traced
    figure (assets/fig/<cls>.js) and its spec here. R (figure pixels): x = hips' centre, gy = ground, hy = the hips'

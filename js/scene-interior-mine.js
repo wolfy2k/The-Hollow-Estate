@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-mine.js
+/* The Hollow Estate · js/scene-interior-mine.js
    The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
    sleepers on the floor, timber-set doorways, and the live layer (mirror water, ripples, drips, glinting ore, the great wheel).
    Classic script (not a module): all js/ files share one global scope

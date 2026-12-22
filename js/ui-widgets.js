@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/ui-widgets.js
+/* The Hollow Estate · js/ui-widgets.js
    Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -19,13 +19,14 @@ function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</spa
 /* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
 function portraitHTML(cls,extra='',style=''){ const c=CLASSES[cls];
  return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img src="${c.img}" alt="${c.name}"></span>`; }
-/* One-line role from the ranks each skill can be used from. */
-function roleLine(cls){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
+/* One-line role from the ranks each skill can be used from; `short` = only the ranks. */
+function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
  sk.forEach(s=>s.from.forEach(r=>cnt[r-1]++));
  const mx=Math.max(...cnt),best=cnt.map((n,i)=>n>=mx*.8?i+1:0).filter(Boolean);
  const lo=best[0],hi=best[best.length-1];
- const where=hi<=2?'Front line':lo>=3?'Back line':'Middle ranks';
- return `${where} · skills work best from rank${lo===hi?' '+lo:'s '+lo+'–'+hi}`; }
+ const where=hi<=2?Tx('Front line'):lo>=3?Tx('Back line'):Tx('Middle ranks');
+ return short?lo===hi?Tx('Best: rank {lo}',{lo}):Tx('Best: ranks {lo}–{hi}',{lo,hi})
+  :where+' · '+(lo===hi?Tx('skills work best from rank {lo}',{lo}):Tx('skills work best from ranks {lo}–{hi}',{lo,hi})); }
 /** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'bar'|'big'|'', tone 'primary'|'quiet'|'danger'|'',
  *  round (pill), pressed (true/false -> aria-pressed), on (looks pressed, no aria), disabled, id, cls (extra classes), title,
  *  aria (aria-label), attrs (raw extra attributes). Look lives in css/base.css (.btn*); this only maps props to classes. */
@@ -83,52 +84,55 @@ const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5
  bust:'M5 .8a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM1.4 9.2c0-2.3 1.6-3.4 3.6-3.4s3.6 1.1 3.6 3.4z'};
 const resIcon=k=>`<svg class="res-i" viewBox="0 0 10 10" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="${RES_ICON[k]}"/></svg>`;
 function topbar(){ const pp=UI.pop||{}; UI.pop={};
- return `<div class="topbar"><span class="brand">THE HOLLOW ESTATE</span>
- <div class="tb-info"><span class="small">Week ${G.week}</span>
- <div class="res"><span class="coin${pp.gold?' pop':''}">${resIcon('gold')}<b>${G.gold}</b><span class="rl"> gold</span></span>
- <span class="crest${pp.crests?' pop':''}">${resIcon('crest')}<b>${G.crests}</b><span class="rl"> crest${G.crests===1?'':'s'}</span></span><span class="bust${pp.busts?' pop':''}">${resIcon('bust')}<b>${G.busts}</b><span class="rl"> bust${G.busts===1?'':'s'}</span></span></div></div>
- <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:'How to play',title:'How to play',label:'How to play'})}
- ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:'Settings',title:'Settings',label:'Settings'})}
- ${uiBtn({size:'bar',act:'exitToTitle',aria:'Exit to title',title:'Exit to title',label:'Exit'})}
+ return `<div class="topbar"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
+ <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
+ <div class="res"><span class="coin${pp.gold?' pop':''}">${resIcon('gold')}<b>${G.gold}</b><span class="rl"> ${Tx('gold')}</span></span>
+ <span class="crest${pp.crests?' pop':''}">${resIcon('crest')}<b>${G.crests}</b><span class="rl"> ${
+   Txn(G.crests,'crest','crests')}</span></span><span class="bust${pp.busts?' pop':''}">${resIcon('bust')}<b>${G.busts}</b><span class="rl"> ${Txn(G.busts,'bust','busts')}</span></span></div></div>
+ <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
+   Tx('How to play')})}
+ ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
+ ${uiBtn({size:'bar',act:'exitToTitle',aria:Tx('Exit to title'),title:Tx('Exit to title'),label:Tx('Exit')})}
  ${fsBtn('btn btn-bar',false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}
  const b=$('#btn-mute'); if(b)b.textContent=muted?'♪̸':'♪';
  $$('[data-act="toggleMuteScene"]').forEach(x=>{ x.setAttribute('aria-pressed',String(muted));
-  if(x.closest('.expedition-menu'))x.textContent='Sound: '+(muted?'off':'on');
-  else x.setAttribute('aria-label',muted?'Sound is off. Turn sound on':'Sound is on. Mute sound'); }); }
+  if(x.closest('.expedition-menu'))x.textContent=Tx('Sound: {x}',{x:(muted?Tx('off'):Tx('on'))});
+  else x.setAttribute('aria-label',muted?Tx('Sound is off. Turn sound on'):Tx('Sound is on. Mute sound')); }); }
 function bars(h){ const mh=maxHp(h);
- return `<div class="bar-label"><span>♥ HP</span><span>${Math.max(0,h.hp)}/${mh}</span></div>
+ return `<div class="bar-label"><span>♥ ${Tx('HP')}</span><span>${Math.max(0,h.hp)}/${mh}</span></div>
  <div class="bar hpbar"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></div>
- <div class="bar-label"><span>↯ Stress</span><span>${Math.round(h.stress)}/200</span></div>
+ <div class="bar-label"><span>↯ ${Tx('Stress')}</span><span>${Math.round(h.stress)}/200</span></div>
  <div class="bar stressbar ${h.stress>=100?'hot':''}"><i style="width:${clamp(h.stress/2,0,100)}%"></i></div>`; }
 function heroTags(h){ let s='';
- if(h.affliction)s+=`<span class="tag aff">${h.affliction}</span>`;
- if(h.virtue)s+=`<span class="tag vir">${h.virtue}</span>`;
- if(h.resting)s+=`<span class="tag">Resting</span>`;
+ if(h.affliction)s+=`<span class="tag aff">${moodName(h.affliction)}</span>`;
+ if(h.virtue)s+=`<span class="tag vir">${moodName(h.virtue)}</span>`;
+ if(h.resting)s+=`<span class="tag">${Tx('Resting')}</span>`;
  if(h.work)s+=workTag(h);
- h.quirks.forEach(n=>{const q=quirkObj(n);const pos=QUIRKS_POS.some(x=>x.n===n);
-  s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${n}</span>`;});
+ h.quirks.forEach(n=>{const q=quirkObj(n);const pos=byKey(QUIRKS_POS,n);
+  s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${quirkName(n)}</span>`;});
  return s; }
 /* Level / danger pips. Glyph hygiene: ◆ means crests only, so levels use ●○. */
-function levelPips(lvl,max,label='Level'){ return `<span class="lvl-pips" role="img" aria-label="${label} ${lvl} of ${max}">${'●'.repeat(lvl)}<span class="off">${'○'.repeat(Math.max(0,max-lvl))}</span></span>`; }
+function levelPips(lvl,max,label=Tx('Level')){ return `<span class="lvl-pips" role="img" aria-label="${
+  Tx('{label} {lvl} of {max}',{label,lvl,max})}">${'●'.repeat(lvl)}<span class="off">${'○'.repeat(Math.max(0,max-lvl))}</span></span>`; }
 const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'➶',cantor:'♪',
  reaver:'⚒',hussite:'⛨',pilgrim:'☩',nun:'⧗',zealot:'✹',harpooner:'⇞'};
 function conditionOf(h){
- if(h.affliction)return['bad','✶ '+h.affliction];
- if(h.work)return['rest','⚒ At the '+workName(h.work)];
- if(h.resting)return['rest','☾ Resting'];
- if(h.stress>=85)return['bad','↯ Near breaking'];
- if(h.stress>=60)return['warn','↯ Strained'];
- if(h.hp<maxHp(h)*.5)return['warn','♥ Wounded'];
- if(h.virtue)return['ready','✦ '+h.virtue];
- return['ready','● Ready']; }
+ if(h.affliction)return['bad','✶ '+moodName(h.affliction)];
+ if(h.work)return['rest',`⚒ ${Tx('At the {workName}',{workName:workName(h.work)})}`];
+ if(h.resting)return['rest',`☾ ${Tx('Resting')}`];
+ if(h.stress>=85)return['bad',`↯ ${Tx('Near breaking')}`];
+ if(h.stress>=60)return['warn',`↯ ${Tx('Strained')}`];
+ if(h.hp<maxHp(h)*.5)return['warn',`♥ ${Tx('Wounded')}`];
+ if(h.virtue)return['ready','✦ '+moodName(h.virtue)];
+ return['ready',`● ${Tx('Ready')}`]; }
 function heroCard(h,opts={}){ const c=CLASSES[h.cls],cond=opts.cond||conditionOf(h);
  return `<div class="panel hero-card ${opts.picked?'picked':''} ${opts.cls||''}" ${opts.act?`tabindex="0" role="button" data-act="${opts.act}" data-a1="${opts.arg}"${opts.label?` aria-label="${esc(opts.label)}"`:''}`:''}>
   ${portraitHTML(h.cls)}
   <div style="flex:1;min-width:0"><div class="hname">${esc(h.name)}<span class="cond ${cond[0]}">${cond[1]}</span></div>
-  <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · Level ${shownLevel(h)} ${levelPips(shownLevel(h),maxHeroLevel()+1)}${levelReady(h)
-   ?` <span class="lvl-ready" title="Ready for Level ${h.level+2}: raise it in the Roster">↑</span>`:''}</div>
+  <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · ${
+    Tx('Level {level} {levelPips}{levelReady}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1),levelReady:levelReady(h)?` <span class="lvl-ready" title="${Tx('Ready for Level {x}: raise it in the Roster',{x:h.level+2})}">↑</span>`:''})}</div>
   ${bars(h)}<div>${heroTags(h)}</div>
   ${opts.extra||''}</div></div>`; }

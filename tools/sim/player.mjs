@@ -50,7 +50,7 @@ export function buyTrinkets(ctx, ids, reserve, log) {
 /* ---- the Sanitarium's bad quirks ---- */
 export function cureQuirk(ctx, ids, reserve, log) {
   const G = ctx.G; if (!ctx.villageHouses().sanitarium || G.roster.filter(ctx.heroReady).length < 5) return;
-  const bad = ids.map(ctx.heroById).flatMap(h => h.quirks.filter(q => ctx.QUIRKS_NEG.some(x => x.n === q)).map(q => ({ h, q })));
+  const bad = ids.map(ctx.heroById).flatMap(h => h.quirks.filter(q => ctx.QUIRKS_NEG.some(x => x.key === q)).map(q => ({ h, q })));
   const pickOne = bad.sort((a, b) => b.h.quirks.length - a.h.quirks.length || b.h.level - a.h.level)[0];
   if (!pickOne || G.gold - ctx.sanCost('quirk', pickOne.h) < reserve * 4) return;
   const g = G.gold; ctx.treatQuirk(pickOne.h.id, pickOne.q); if (G.gold < g) log.push('qk' + (g - G.gold));

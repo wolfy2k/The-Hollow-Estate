@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/combat-actions.js
+/* The Hollow Estate · js/combat-actions.js
    Combat player actions: select a skill, unit info, provisions, move, pass, flee.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -10,7 +10,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null;
   SFX.miss(); updateHUD(); hint(reason);
   setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
-   <button class="ghost" data-act="closePreview">Close</button>`);
+   <button class="ghost" data-act="closePreview">${Tx('Close')}</button>`);
   return; }
  SFX.click();
  C.selSkill=C.selSkill===i?null:i; s.hoverUid=null;
@@ -18,37 +18,47 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
   const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
   s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
  hint(C.selSkill==null?'':(sk.to==='self'||sk.to==='allE'||sk.to==='allA'
-  ?'Check the preview, then press Use':'Tap a glowing target'+kbd('←/→ target · Enter confirms · Esc cancels')));
- if(C.selSkill!=null)tut('preview','The preview strip is your ledger before you commit: damage range, hit and crit chances, and whether the blow may kill. Cancel costs nothing.',5600);
+  ?Tx('Check the preview, then press Use'):Tx('Tap a glowing target{kbd}',{kbd:kbd(`${Tx('←/→ target')} · ${Tx('Enter confirms')} · ${
+    Tx('Esc cancels')}`)})));
+ if(C.selSkill!=null)tut('preview',
+   Tx('The preview strip is your ledger before you commit: damage range, hit and crit chances, and whether the blow may kill. Cancel '
+     +'costs nothing.'),5600);
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
  const sts=[];
- if(u.dd)sts.push('☠ DEATH’S DOOR — next damage may kill; heal to save');
- if(u.dots.bleed)sts.push(`● Bleed ${u.dots.bleed.dmg}/round · ${u.dots.bleed.rounds} rounds left`);
- if(u.dots.blight)sts.push(`☣ Blight ${u.dots.blight.dmg}/round · ${u.dots.blight.rounds} rounds left`);
- if(u.stun)sts.push('★ Stunned — loses the next turn');
- if(u.mark>0)sts.push(`◎ Marked ${u.mark} rounds · +25% damage taken`);
- u.buffs.forEach(b=>sts.push(Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${v>0?'+':''}${v} ${k.toUpperCase()}`).join(' ')+` · ${b.rounds} rounds`));
- if(u.side==='hero'&&u.hero.affliction){const a=AFFLICTIONS.find(x=>x.n===u.hero.affliction);
-  sts.push('✶ '+u.hero.affliction+(a?' — '+a.d:''));}
- if(u.side==='hero'&&u.hero.virtue){const a=VIRTUES.find(x=>x.n===u.hero.virtue);
-  sts.push('✦ '+u.hero.virtue+(a?' — '+a.d:''));}
+ if(u.dd)sts.push(`☠ ${Tx('DEATH’S DOOR — next damage may kill; heal to save')}`);
+ if(u.dots.bleed)sts.push(`● ${Tx('Bleed {dmg}/round',{dmg:u.dots.bleed.dmg})} · ${
+   Tx('{rounds} rounds left',{rounds:u.dots.bleed.rounds})}`);
+ if(u.dots.blight)sts.push(`☣ ${Tx('Blight {dmg}/round',{dmg:u.dots.blight.dmg})} · ${
+   Tx('{rounds} rounds left',{rounds:u.dots.blight.rounds})}`);
+ if(u.stun)sts.push(`★ ${Tx('Stunned — loses the next turn')}`);
+ if(u.mark>0)sts.push(`◎ ${Tx('Marked {mark} rounds',{mark:u.mark})} · ${Tx('+25% damage taken')}`);
+ u.buffs.forEach(b=>sts.push(`${Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${v>0?'+':''}${v} ${statName(k).toUpperCase()}`).join(' ')} · ${
+   Tx('{rounds} rounds',{rounds:b.rounds})}`));
+ if(u.side==='hero'&&u.hero.affliction){const a=byKey(AFFLICTIONS,u.hero.affliction);
+  sts.push('✶ '+moodName(u.hero.affliction)+(a?' — '+a.d:''));}
+ if(u.side==='hero'&&u.hero.virtue){const a=byKey(VIRTUES,u.hero.virtue);
+  sts.push('✦ '+moodName(u.hero.virtue)+(a?' — '+a.d:''));}
  setPreview(`<span class="pv-name">${esc(u.name)}</span>
-  <span class="pv-line">${u.side==='hero'?CLASSES[u.hero.cls].name+' · Level '+shownLevel(u.hero):ENEMIES[u.key].name} · Rank ${rankOf(u)+1}</span>
+  <span class="pv-line">${u.side==='hero'?`${CLASSES[u.hero.cls].name} · ${
+    Tx('Level {level}',{level:shownLevel(u.hero)})}`:ENEMIES[u.key].name} · ${Tx('Rank {rankOf}',{rankOf:rankOf(u)+1})}</span>
   ${u.side==='enemy'&&ENEMIES[u.key].gloss?`<span class="pv-line"><i>${ENEMIES[u.key].gloss}</i></span>`:''}
-  ${u.side==='enemy'?`<span class="pv-line">Intent: <b>${intentVeil(intentOf(u)).label}</b></span>`:''}
+  ${u.side==='enemy'?`<span class="pv-line">${Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label})}</span>`:''}
   ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
-  <span class="pv-line">HP <b>${Math.max(0,Math.round(u.hp))}/${u.maxHp}</b>${u.side==='hero'?' · Stress <b>'+Math.round(u.hero.stress)+'/200</b>':''} · DMG ${Math.round(st.dmg[0])}–${Math.round(st.dmg[1])} · Dodge ${st.dodge} · PROT ${st.prot}%</span>
-  <button class="ghost" data-act="setPreview" data-a1="">Close</button>`); }
+  <span class="pv-line">${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:u.side==='hero'?` · ${
+    Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`:''})} · ${
+    Tx('DMG {x}–{x2}',{x:Math.round(st.dmg[0]),x2:Math.round(st.dmg[1])})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
+    Tx('PROT {prot}%',{prot:st.prot})}</span>
+  <button class="ghost" data-act="setPreview" data-a1="">${Tx('Close')}</button>`); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
  *  Antivenom also heals a little, so it stands in for a bandage when none is left.
  *  Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */
 function combatProvs(u,C){ if(C.provUsed)return [];
  const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
- if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage','Bandage','Heals a little and cures bleeding']);
- if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom','Antivenom','Heals a little and cures blight']);
- if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)
-  out.push(['oil','Oil','Restores '+Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))+' light']);
+ if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage',Tx('Bandage'),Tx('Heals a little and cures bleeding')]);
+ if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom',Tx('Antivenom'),Tx('Heals a little and cures blight')]);
+ if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)out.push(['oil',Tx('Oil'),
+   Tx('Restores {torch} light',{torch:Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))})]);
  return out; }
 /** Use one item from the belt: free, once per turn, and only if it would help (combatProvs). */
 function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
@@ -56,25 +66,25 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
  EXP.prov[kind]--; C.provUsed=true;
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
-  floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
+  floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'140,255,170');}
  if(kind==='antivenom'){delete u.dots.blight;const a=healUnit(u,RI(2,4),u);
-  floater(u.x,fy(u,40),'+'+a+' HP','#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
+  floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
  if(kind==='oil'){EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
-  floater(u.x,fy(u,64),`+${TUNE.torch.oilGain} light`,'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
+  floater(u.x,fy(u,64),Tx('+{oilGain} light',{oilGain:TUNE.torch.oilGain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
  if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD();
  const b=kb&&$('.skill-card:not(.dis)'); if(b)b.focus({preventScroll:true}); } // the pouch is gone: keep the keyboard in the dock
 async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
  const arr=C.heroes,i=arr.indexOf(u),j=i+dir;
- if(j<0||j>=arr.length){ SFX.click(); toast(j<0?'Already at the front of the line':'Already at the back of the line'); return; }
+ if(j<0||j>=arr.length){ SFX.click(); toast(j<0?Tx('Already at the front of the line'):Tx('Already at the back of the line')); return; }
  [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
- clog(esc(u.name)+' repositions to rank '+(j+1)+'.');
+ clog(Tx('{who} repositions to rank {x}.',{...unitT(u),x:(j+1)}));
  C.phase='anim'; C.selSkill=null; SFX.step(true); updateHUD();
  await gsleep(620); endTurn(); }
 async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
- clog(esc(u.name)+' holds position, breathing hard.');
+ clog(Tx('{who} holds position, breathing hard.',unitT(u)));
  const sh=Math.min(u.hero.stress,TUNE.combat.passStressHeal); u.hero.stress-=sh; SFX.click();
- if(sh)floater(u.x,fy(u,40),`−${sh} stress`,'#bfe3ff',22);
+ if(sh)floater(u.x,fy(u,40),Tx('−{sh} stress',{sh}),'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
 /** Gold a road flight leaves in the snow: fleeGoldDrop of what is carried, at least fleeGoldMin, never more than is carried. */
@@ -83,33 +93,35 @@ function fleeGoldLoss(gold){ const T=TUNE.exterior,have=Math.max(0,Math.round(go
 /** Road flee cost (fleeGoldLoss / TUNE.exterior.fleeTorch): applied now; returns the banner suffix. */
 function roadFleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
  EXP.gold-=g; EXP.torch=clamp(EXP.torch-l,0,100);
- return g||l?` Dropped${g?' '+g+'g':''}${g&&l?' and':''}${l?' '+l+' light':''} in the snow.`:''; }
+ return g||l?` ${Tx('Dropped {x} in the snow.',{x:listAnd([g?g+'g':'',l?Tx('{l} light',{l}):''].filter(Boolean))})}`:''; }
 /** A boss (a house's master, the captors) cannot be fled from: the door shuts behind the party. */
 function isBossFight(){ const C=EXP&&EXP.combat,r=C&&EXP.map.rooms[C.roomId]; return !!(r&&r.type==='boss'); }
 /** Flee button tooltip: chance and what a flight costs here. */
 function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
- if(isBossFight())return 'No escape: there is no fleeing from the master of the house';
- const road=isExterior()?` · fall back to the last signpost, dropping ${Math.round(T.fleeGoldDrop*100)}% of carried gold`
-  +` (at least ${T.fleeGoldMin}g) and ${T.fleeTorch} light`:'';
- return `Try to flee: ${pct}% chance · +${TUNE.combat.fleeStressOk} stress each${road}`
-  +` · the foes heal ${Math.round(TUNE.combat.fledHeal*100)}% of their health`
-  +` · a failed try costs the turn and +${TUNE.combat.fleeStressFail} stress`; }
+ if(isBossFight())return Tx('No escape: there is no fleeing from this fight');
+ const road=isExterior()?` · ${
+   Tx('fall back to the last signpost, dropping {pct}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light',{pct:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch})}`:'';
+ return `${Tx('Try to flee: {pct}% chance',{pct})} · ${
+   Tx('+{fleeStressOk} stress each{road}',{fleeStressOk:TUNE.combat.fleeStressOk,road})} · ${
+   Tx('the foes heal {pct}% of their health',{pct:Math.round(TUNE.combat.fledHeal*100)})} · ${
+   Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
 /** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
- if(isBossFight()){ SFX.stress(); showBanner('NO ESCAPE','The door has shut behind you. No fleeing from this one.',true,1500); return; }
+ if(isBossFight()){ SFX.stress(); showBanner(Tx('NO ESCAPE'),
+   Tx('The door has shut behind you. No fleeing from this one.'),true,1500); return; }
  if(!isExterior()){ fleeCombat(); return; }
  const T=TUNE.exterior; SFX.click();
- confirmModal(`Flee? ${Math.round(TUNE.combat.fleeChance*100)}% chance. On success you fall back to the last signpost and drop `
-  +`${Math.round(T.fleeGoldDrop*100)}% of carried gold (at least ${T.fleeGoldMin}g) and ${T.fleeTorch} light; the foes heal `
-  +`${Math.round(TUNE.combat.fledHeal*100)}% of their health. A failed try costs the turn.`,fleeCombat); }
+ confirmModal(Tx('Flee? {pct}% chance. On success you fall back to the last signpost and drop {pct2}% of carried gold (at least '
+   +'{fleeGoldMin}g) and {fleeTorch} light; the foes heal {pct3}% of their health. A failed try costs the turn.',{pct:Math.round(TUNE.combat.fleeChance*100),pct2:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,pct3:Math.round(TUNE.combat.fledHeal*100)}),fleeCombat); }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();
  if(Math.random()<TUNE.combat.fleeChance){
   const wasRoad=!!C.roadAmbush,ext=isExterior(); // ext && !wasRoad: a Foes crossroads on the road (the foes keep holding it)
   const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
-  const head=wasRoad?'You break back toward the crossroads!':ext?'You fall back from the foes!':'The party breaks for the corridor!';
-  showBanner('FLIGHT',head+lost,false,1600);
+  const head=wasRoad?Tx('You break back toward the crossroads!'):ext?Tx('You fall back from the foes!'):
+    Tx('The party breaks for the corridor!');
+  showBanner(Tx('FLIGHT'),head+lost,false,1600);
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
@@ -125,14 +137,14 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
   s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
   s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
-  narrate(wasRoad?'You break back through the drift to the previous signpost. Catch your breath and choose another track.'
-   :ext?'You fall back down the track to the last signpost. The foes hold the crossroads ahead, licking their wounds.'
-   :'You flee into the corridor. Whatever waits in that room is binding its wounds.',4200);
+  narrate(wasRoad?Tx('You break back through the drift to the previous signpost. Catch your breath and choose another track.')
+   :ext?Tx('You fall back down the track to the last signpost. The foes hold the crossroads ahead, licking their wounds.')
+   :Tx('You flee into the corridor. Whatever waits in that room is binding its wounds.'),4200);
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
-  save(); updateHUD(); hint(wasRoad?'Back at the crossroads — choose a signpost board'
-   :ext?'Back at the last signpost — face the foes again, or take another board'
-   :'Tap a door to leave — or face them again'); }
- else { showBanner('NO ESCAPE','The way back is suddenly, impossibly longer.',true,1500);
+  save(); updateHUD(); hint(wasRoad?Tx('Back at the crossroads — choose a signpost board')
+   :ext?Tx('Back at the last signpost — face the foes again, or take another board')
+   :Tx('Tap a door to leave — or face them again')); }
+ else { showBanner(Tx('NO ESCAPE'),Tx('The way back is suddenly, impossibly longer.'),true,1500);
   C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */

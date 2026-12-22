@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Hollow Estate — Ještěd</title>
+<title>The Hollow Estate</title>
 <link rel="icon" href="assets/icon.webp">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/base.css">
@@ -49,6 +49,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
 <script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','errand','mine','summit','works','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/data-classes.js"></script>
 <script src="js/data-enemies.js"></script>
@@ -83,6 +84,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/village-works.js"></script>
 <script src="js/village-guide.js"></script>
 <script src="js/embark.js"></script>
+<script src="js/embark-drag.js"></script>
 <script src="js/scene-layout.js"></script>
 <script src="assets/fig/knight.js"></script>
 <script src="assets/fig/alchemist.js"></script>
@@ -155,6 +157,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/expedition-dark.js"></script>
 <script src="js/expedition-gate.js"></script>
 <script src="js/expedition-exterior.js"></script>
+<script src="js/expedition-map.js"></script>
 <script src="js/expedition-walk.js"></script>
 <script src="js/expedition-errand.js"></script>
 <script src="js/expedition-curio.js"></script>

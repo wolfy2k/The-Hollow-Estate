@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-paint.js
+/* The Hollow Estate · js/scene-paint.js
    Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
    from their paintings (dev/trace_figure.py -> assets/fig/<name>.js: nested colour layers per body part, see
    docs/FIGURES.md) and drawn here with canvas paths, each part moved by its own transform (the walk rig in

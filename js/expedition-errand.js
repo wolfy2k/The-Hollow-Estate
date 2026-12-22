@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-errand.js
+/* The Hollow Estate · js/expedition-errand.js
    The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
    (he takes whatever the outcome is), and walks back. This file owns the state `scene().errand` = {id, u, dir}:
    u 0..1 is his progress along the route (0 = his slot, 1 = beside the object), dir 1 out / -1 back / 0 standing.

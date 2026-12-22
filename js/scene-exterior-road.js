@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-road.js
+/* The Hollow Estate · js/scene-exterior-road.js
    Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
    undulating rocky snow-cornice shoreline, and mirror-water stream reflections.
    Classic script (not a module): all js/ files share one global scope

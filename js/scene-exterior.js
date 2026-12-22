@@ -1,7 +1,7 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior.js
+/* The Hollow Estate · js/scene-exterior.js
    Kingdom Two Crowns-inspired horizontal winter side-scroller for
-   "The Ještěd Road": distinct depth-band skies (dusk / live aurora / blizzard),
-   prominent Ještěd peak & sweeping beacon, organic conifer glades,
+   "The Mountain Road": distinct depth-band skies (dusk / live aurora / blizzard),
+   prominent main peak & sweeping beacon, organic conifer glades,
    ground-locked snowy road with boot tracks, soft mirror-water reflections,
    and foreground silhouettes.
    Classic script (not a module): all js/ files share one global scope

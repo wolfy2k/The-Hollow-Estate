@@ -1,12 +1,11 @@
 // Village growth: the Hamlet -> Village -> Town stage is visual only (docs/PLAN-VILLAGE-GROWTH.md).
-const VSTAGE_NAMES=['hamlet','village','town'];
 /** The stage as a heading word (Notice Board). */
-const VSTAGE_LABEL=['Hamlet','Village','Town'];
+const VSTAGE_LABEL=[Tx('Hamlet'),Tx('Village'),Tx('Town')];
 /** Announce a stage reached since the last check (once per stage, never on load: an old save takes its stage silently). */
 function villageGrowthCheck(){ const s=villageStage();
  if(G.stageSeen===undefined){ G.stageSeen=s; return; }
  if(s<=G.stageSeen)return;
- G.stageSeen=s; SFX.bell(); toast(`The ${VSTAGE_NAMES[s-1]} has grown into a ${VSTAGE_NAMES[s]}.`); }
+ G.stageSeen=s; SFX.bell(); toast(s===1?Tx('The hamlet has grown into a village.'):Tx('The village has grown into a town.')); }
 
 /** Picture key of a house as shown now: '<id>-<n>' for the highest delivered level picture n <= its upgrade level, else the id. */
 function vPicKey(id){ const b=vBuildOf(id),lv=b&&b.up?Math.min(G.upgrades[b.up]||0,3):0;

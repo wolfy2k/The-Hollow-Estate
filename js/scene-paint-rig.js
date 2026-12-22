@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-paint-rig.js
+/* The Hollow Estate · js/scene-paint-rig.js
    The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
    and the parts of a traced figure (scene-paint.js) moved by it. Frames follow WALK_ANIM (walkFrame in
    scene-sprites.js): 4 start frames (frame 0 = standing, also the combat sprite), a 24-frame loop of two steps and

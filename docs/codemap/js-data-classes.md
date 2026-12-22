@@ -1,3 +1,3 @@
-# js/data-classes.js · 134 lines
+# js/data-classes.js · 136 lines
 Hero classes and their combat skills.
-Consts: CLASSES:7 WALK_ANIM:120
+Consts: CLASSES:8 WALK_ANIM:122

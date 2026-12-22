@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-props-mine.js
+/* The Hollow Estate · js/scene-props-mine.js
    Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
    Each is baked once (campBake) and stands on its ground point (x,y); flames, drips and swings are drawn live on top.
    Classic script (not a module): all js/ files share one global scope

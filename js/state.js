@@ -1,10 +1,10 @@
-/* The Hollow Estate — Ještěd · js/state.js
+/* The Hollow Estate · js/state.js
    Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== STATE ============================== */
-const SAVE_KEY='hollow-estate-jested-v2';
+const SAVE_KEY='hollow-estate-campaign';
 /** @type {Game} */ let G=null;
 /** @type {Expedition} */ let EXP=null;
 /** @type {UIState} */
@@ -18,8 +18,8 @@ function newHero(cls,level=0){ const female=['warden','witch','pilgrim','nun'].i
  const graves=!!(G&&G.village&&G.village.houses&&G.village.houses.graveyard);
  const h={id:uid(),name,cls,level,xp:xpForLevel(level),hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,
   weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false,kit:defaultKit()};
- if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).n);
- if(!graves&&Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).n);
+ if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).key);
+ if(!graves&&Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).key);
  h.hp=maxHp(h); return h; }
 /** Default combat kit: the class's first TUNE.combat.kitSize skills. */
 function defaultKit(){ return [...Array(TUNE.combat.kitSize).keys()]; }
@@ -60,7 +60,7 @@ let _saveWarned=false; // warn about a failing save only once
 function save(){ try{ if(G){G.expedition=EXP?serializeExp():null;
   const prev=localStorage.getItem(SAVE_KEY);
   if(prev){ try{JSON.parse(prev);localStorage.setItem(SAVE_KEY+'-backup',prev);}catch(e){} }
-  localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.',5000); } } }
+  localStorage.setItem(SAVE_KEY,JSON.stringify(G));} }catch(e){ if(!_saveWarned){ _saveWarned=true; console.warn('Hollow Estate: could not save',e); if(typeof narrate==='function'&&UI.screen==='expedition')narrate(Tx('The ledger cannot be written — browser storage is full or blocked. Progress may be lost.'),5000); } } }
 /** Worksites (docs/PLAN-WORKSITES.md): unknown sites dropped, plots marked cleared, unknown plans/stops reset; a missing value is empty. */
 function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]} */([]),sites:/** @type {Record<string,WorkSite>} */({})};
  if(!w||typeof w!=='object')return out;
@@ -141,14 +141,17 @@ function heroReady(h){ return !h.resting&&!h.work; }
 function heroById(id){ return G.roster.find(h=>h.id===id); }
 /** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
 function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;
- if(h.quirks.includes(q.n)||h.quirks.filter(n=>side.some(x=>x.n===n)).length>=TUNE.expedition.quirkCap)return false;
- h.quirks.push(q.n); return true; }
-function quirkObj(n){ return [...QUIRKS_POS,...QUIRKS_NEG].find(q=>q.n===n); }
+ if(h.quirks.includes(q.key)||h.quirks.filter(k=>byKey(side,k)).length>=TUNE.expedition.quirkCap)return false;
+ h.quirks.push(q.key); return true; }
+function quirkObj(k){ return byKey(QUIRKS_POS,k)||byKey(QUIRKS_NEG,k); }
+/** On-screen names of what a save holds by key: a quirk, an affliction or virtue, a trinket found on this run (EXP.loot). */
+const quirkName=k=>(quirkObj(k)||{n:k}).n, moodName=k=>(byKey(AFFLICTIONS,k)||byKey(VIRTUES,k)||{n:k}).n;
+const lootName=k=>(byKey(TRINKETS,k)||{n:k}).n;
 function modsOf(h){ const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0,stressRes:0,bleedRes:0,blightRes:0,hpPct:0,healPct:0};
  const add=mod=>{ if(mod)for(const k in mod)m[k]=(m[k]||0)+mod[k]; };
  (h.quirks||[]).forEach(n=>{const q=quirkObj(n); if(q)add(q.mod)});
- if(h.affliction){const a=AFFLICTIONS.find(x=>x.n===h.affliction); if(a)add(a.mod);}
- if(h.virtue){const a=VIRTUES.find(x=>x.n===h.virtue); if(a)add(a.mod);}
+ if(h.affliction){const a=byKey(AFFLICTIONS,h.affliction); if(a)add(a.mod);}
+ if(h.virtue){const a=byKey(VIRTUES,h.virtue); if(a)add(a.mod);}
  (h.trinkets||[]).forEach(id=>{const t=TRINKETS.find(x=>x.id===id); if(t)add(t.mod);});
  return m; }
 /** Level as players see it: 1-4 (h.level is 0-3 in the save and stat formulas). */

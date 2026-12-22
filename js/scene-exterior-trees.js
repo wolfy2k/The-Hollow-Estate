@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-exterior-trees.js
+/* The Hollow Estate · js/scene-exterior-trees.js
    Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */

@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/scene-interior-summit-snow.js
+/* The Hollow Estate · js/scene-interior-summit-snow.js
    The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
    (hummocks of drifted snow lit by the moon, wind ripples, dry grass and bilberry poking through, stones), the snow ghosts
    of the top (spruces buried in rime), and the drifts passing right in front of the camera.

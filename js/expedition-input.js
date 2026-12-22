@@ -1,4 +1,4 @@
-/* The Hollow Estate — Ještěd · js/expedition-input.js
+/* The Hollow Estate · js/expedition-input.js
    Pointer/keyboard input inside expeditions and combat target cycling.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -14,9 +14,8 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
   const d=(dx/(L.spacing*.6))**2+(dy/(h*.55))**2;
   if(d<bd){bd=d;best=u;} }
  return best; }
-const RETREAT_TIP='Retreat (top right) works between fights. On the road, it drops '
- +Math.round((1-TUNE.exterior.retreatGoldKeep)*100)+'% of carried gold — camps and Signal Flares are safer.'
- +' In a fight, use Flee (a boss cannot be fled).';
+const RETREAT_TIP=Tx('Retreat (top right) works between fights. On the road, it drops {pct}% of carried gold — camps and Signal '
+  +'Flares are safer. In a fight, use Flee (a boss cannot be fled).',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)});
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY);
  s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
@@ -65,7 +64,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
  if(pr.obj&&hitObject(p)){ // the first touch tap only arms the object (label shows the action), the second confirms
   if(s.curioChoice){
    if(s.hoverObj){ const c=activeCurio(); resolveCurio(!!(c&&c.item&&(EXP.prov[c.item]||0)>0)); return; } // mouse: label said "Click · Use"
-   s.hoverObj=true; hint('Tap the object again to confirm, or choose below'); SFX.click(); return; } // touch: first tap arms it
+   s.hoverObj=true; hint(Tx('Tap the object again to confirm, or choose below')); SFX.click(); return; } // touch: first tap arms it
   approachObject(); return; }
  const id=hitDoor(p);
  if(id!=null&&!pr.obj&&id===pr.door){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(id); } }
@@ -104,13 +103,14 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
 function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids.length)return;
  let i=ids.indexOf(s.hoverDoor); i=i<0?(dir>0?0:ids.length-1):(i+dir+ids.length)%ids.length;
  s.hoverDoor=ids[i]; s.kbDoor=true; SFX.click();
- const txt=`${doorName(ids[i])} (${i+1} of ${ids.length})`; hint(txt+' · Enter to go'); srSay(txt+'. Press Enter to go.'); }
+ const txt=Tx('{doorName} ({x} of {length})',{doorName:doorName(ids[i]),x:i+1,length:ids.length}); hint(`${txt} · ${
+   Tx('Enter to go')}`); srSay(Tx('{txt}. Press Enter to go.',{txt})); }
 /** Spoken/hint name of a signpost board or door. */
 function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'Enter '+(l?l.n:'unknown'); }
- const r=EXP.map.rooms[id]; if(!r)return 'Door';
- if(isExterior())return `${r.roadName||'Forest Track'} — ${extSignInfo(r).lbl}`;
- if(intOn()&&id===intBackId(EXP.room))return `Back to ${roomTitle(r)}`;
- return r.visited?`Door to ${roomTitle(r)}`:'Unexplored door'; }
+ const r=EXP.map.rooms[id]; if(!r)return Tx('Door');
+ if(isExterior())return `${r.roadName?Tx(r.roadName):Tx('Forest Track')} — ${extSignInfo(r).lbl}`;
+ if(intOn()&&id===intBackId(EXP.room))return Tx('Back to {roomTitle}',{roomTitle:roomTitle(r)});
+ return r.visited?Tx('Door to {roomTitle}',{roomTitle:roomTitle(r)}):Tx('Unexplored door'); }
 function cycleTarget(dir){ const C=EXP.combat,s=scene();
  if(!C||C.selSkill==null)return;
  const targets=validTargets(activeUnit(),curSkill()); if(!targets.length)return;
@@ -136,7 +136,7 @@ function walkDirection(dir){
  const spots=doorSpots();
  const cand=spots.filter(d=>dir>0?!d.left:d.left);
  if(!cand.length){
-  hint(dir>0?'A dead end: the only way is back.':'No door that way.');return;}
+  hint(dir>0?Tx('A dead end: the only way is back.'):Tx('No door that way.'));return;}
  const unexplored=cand.find(d=>!EXP.map.rooms[d.id].visited);
  moveToRoom((unexplored||cand[0]).id); }
 /* controls reachable via data-act (see core.js registerFns) */
