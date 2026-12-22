@@ -166,6 +166,20 @@
       }
       return true;
     });
+    await step('locations: the seal window names the boss just beaten in any order, survives a turned phone, shows once', async () => {
+      await toHub({ estate: 1 }); closeModal(); const turn = async () => { window.dispatchEvent(new Event('resize')); await sleep(120); };
+      const title = () => { const e = $('#modal-root .vmodal[data-vh="seal"] h2'); return e ? e.textContent : ''; };
+      const order = ['krakonos', 'boss', 'perkmistr'];
+      for (const [i, id] of order.entries()) {
+        G.quests.cleared.push('short', id); render(); const want = place(MISSIONS.find(m => m.id === id)).endTitle;
+        if (title() !== want) return `after ${id}: "${title()}"`;
+        if (!$('#modal-root .vmodal').textContent.includes(`Seal ${i + 1} of 3`)) return 'wrong seal count after ' + id;
+        await turn(); if (title() !== want) return 'turning the phone closed the seal of ' + id;
+        $('#modal-root .vmodal [data-act="closeModal"]').click(); await turn(); if (title()) return 'the seal came back after closing: ' + id;
+      }
+      G.campaignWon = true; render(); await turn(); const won = !!$('#modal-root .vmodal[data-vh="victory"]'); closeModal();
+      return won || 'turning the phone closed the victory window';
+    });
     await step('locations: the embark Fit line follows the party gear, not the best camp', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'long');
       G.roster.forEach(h => { h.weapon = 0; h.armor = 0; }); const a = partyFit(m, ids);

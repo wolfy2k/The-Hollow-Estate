@@ -123,6 +123,7 @@ function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep(
  toast(Tx('Tap a house to open it. Drag the map to travel along the road.')); }
 /** A re-render rebuilds the map, so an open village page (house, roster, journal) is redrawn to match the new state. */
 function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; const k=m.dataset.vh;
+ if(k==='seal'||k==='victory')return; // shown once: a redraw (a turned phone) must not close it unread
  if(k==='roster')villageRoster(true);
  else if(k==='embark')embarkModal();
  else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
@@ -174,7 +175,8 @@ function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-
 /** A seal not yet announced in the village (a location boss beaten): one modal per seal, the end of that act. */
 function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;
- G.sealsSeen=seen+1; save(); const m=sealBosses().filter(x=>questCleared(x.id))[seen],P=place(m),all=sealBosses().length;
+ G.sealsSeen=seen+1; save(); const bosses=sealBosses(),all=bosses.length;
+ const m=G.quests.cleared.map(id=>bosses.find(x=>x.id===id)).filter(Boolean)[seen],P=place(m); // in the order they were beaten
  modal(`<div class="vmodal" data-vh="seal"><div class="panel" style="margin:4px 0;text-align:center">
   <img class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
   <h2 style="color:var(--gold2);margin-top:8px">${P.endTitle}</h2>
