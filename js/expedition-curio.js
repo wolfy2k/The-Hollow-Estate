@@ -178,8 +178,9 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
  await gsleep(300);
  let msg=gainLoot('loot'); await gsleep(380);
- if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
- if(Math.random()<TUNE.expedition.treasureTrinketChance){await gsleep(380); msg+=' '+gainLoot('trinket');}
+ const dk=EXP.torch<TUNE.torch.dim?TUNE.torch.darkFindMult:1; // the dark hides richer stashes
+ if(Math.random()<TUNE.expedition.treasureHeirloomChance*dk)msg+=' '+gainLoot('heirloom');
+ if(Math.random()<TUNE.expedition.treasureTrinketChance*dk){await gsleep(380); msg+=' '+gainLoot('trinket');}
  room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ EXP.relics++;

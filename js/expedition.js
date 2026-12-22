@@ -148,7 +148,7 @@ function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
 /** What a light band does, most important first: [text, 'good'|'bad'|'none', short text for narrow bars] (read from TUNE). */
 function torchEffects(band=torchBand()){ const B=TUNE.torch,pc=x=>Math.round(Math.abs(x)*100);
  /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
- const walk=isExterior()?B.roadWalkStress[band]:band===0?B.walkDarkStress:0,wk=walk?[e(`+${walk} stress per step`,'bad')]:[];
+ const walk=B.walkStress[band],wk=walk?[e(`+${walk} stress per step`,'bad')]:[];
  if(band===4)return [e(`Foes −${pc(1-B.enemyDmgRadiant)}% dmg`,'good',`Foes −${pc(1-B.enemyDmgRadiant)}%`),...wk];
  if(band===3)return wk.length?wk:[e('No effect','none')];
  if(band===2)return [e(`+${B.roundStressLow} stress per fight round`,'bad',`+${B.roundStressLow} stress`),...wk];
@@ -156,7 +156,7 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,pc=x=>Math.round(Mat
  return [e(`Foes +${pc(B.enemyDmgDark-1)}% dmg`,'bad',`Foes +${pc(B.enemyDmgDark-1)}%`),
   e(`+${st} stress per fight round`,'bad',`+${st} stress`),
   ...wk,
-  e(`Finds ×${B.darkLootMult}`,'good'),e(`Crit +${B.heroCritDark}`,'good'),e(`Foe acc +${B.enemyAccDark}`,'bad')]; }
+  e(`Finds ×${B.darkLootMult} gold, ×${B.darkFindMult} heirlooms`,'good',`Finds ×${B.darkLootMult}`),e(`Crit +${B.heroCritDark}`,'good'),e(`Foe acc +${B.enemyAccDark}`,'bad')]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return place().rooms[r.type]||'A Room'; }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);

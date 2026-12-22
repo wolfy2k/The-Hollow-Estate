@@ -127,8 +127,11 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  <p style="margin:8px 0"><b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what
  is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now.
  Radiant: foes deal ${Math.round((1-TUNE.torch.enemyDmgRadiant)*100)}% less damage. Dim: +${TUNE.torch.roundStressLow} stress
- to each hero every fight round. Below ${TUNE.torch.dim}: foes hit harder and surer and nerves fray faster, but loot is
- ×${TUNE.torch.darkLootMult}. Lantern oil restores ${TUNE.torch.oilGain}. On the Ještěd Road, oil, food and rest only work at a camp,
+ to each hero every fight round and +${TUNE.torch.walkStress[2]} every step. Below ${TUNE.torch.dim}: foes hit harder
+ and surer and every step frays nerves (up to +${TUNE.torch.walkStress[0]} in the pitch dark),
+ but finds pay ×${TUNE.torch.darkLootMult} gold and hold more heirlooms.
+ Lantern oil restores ${TUNE.torch.oilGain} and can be poured anywhere. On the Ještěd Road, food and rest
+ only work at a camp,
  and resting by its fire relights the lantern to at least ${TUNE.exterior.restTorchFloor}.</p>
  <p style="margin:8px 0"><b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. <b>Death is permanent.</b> The graveyard keeps the names.</p>
  <p style="margin:8px 0"><b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate.
