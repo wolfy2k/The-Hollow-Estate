@@ -177,7 +177,7 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
 4b. [x] **Bot hraje jako hráč** (hotovo 2026-12-22, `--can`, `tools/sim/player.mjs`): trinkety, předměty v boji, kuriozity, taktika podle úmyslů. Výsledek (32 kampaní):
    Steward v týdnu 17–20, Perkmistr 30–35, Krakonoš 40–45 (cíl 55–60), první Level 6 ve 31–33, výbava 7 ve 40–44, zlato 150–310 tis. v týdnu 75.
    **Konec hry je tedy moc snadný a rychlý; hlavní příčina jsou trinkety:** 9–10 kusů v týdnu 8, skoro všechny kolem týdne 20 (parta jich unese jen 8).
-4c. [x] **Trinkety** (hotovo 2026-12-22): vzácné nálezy a obchod za 900 g (`docs/DESIGN-ECONOMY.md` 5.3).
+4c. [x] **Trinkety** (hotovo 2026-12-22): vzácnější nálezy a obchod za 700 g (`docs/DESIGN-ECONOMY.md` 5.3).
 4d. **Pozdní zlato** (owner: řešit až po trinketech, možná opakováním questů): do týdne 30 bot utratí skoro vše (příjem ~3 000 g týdně); po Krakonošovi příjem ~8 500,
    hlavně z bojů (5 500) a nálezů (2 200) na hlubokých campech, a není co koupit. Změřená možnost: `lootPerCamp` .09 → .05 → Krakonoš v týdnu 51–53 (bez ní 43–45),
    zlato v týdnu 60 22–45 tis. (bez ní 76–117). Opakované questy dnes platí zlato, samy by přebytek zvětšily: musely by platit jinak, nebo něco stát.
