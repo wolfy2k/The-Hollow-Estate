@@ -38,7 +38,7 @@ function devFillStore(){
  G.store=normalizeStore(Object.fromEntries(Object.keys(PROVISIONS).map(k=>[k,storeCap(k)])));
  devDone('storehouse full'); }
 function devHealAll(){
- G.roster.forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false;
+ G.roster.forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.virtue=null; h.resolved=false; h.breaking=false;
   h.resting=false; h.tavernUsed=false; });
  devDone('roster healed, calm and rested'); }
 function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(maxHeroLevel(),h.level+1);
@@ -63,7 +63,7 @@ function devQuickStart(){
 /* ---------- expedition (road + estate) ---------- */
 function devLight(){ EXP.torch=100; devDone('lantern full'); }
 function devPartyHeal(){
- partyHeroes().forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.resolved=false; });
+ partyHeroes().forEach(h=>{ h.hp=maxHp(h); h.stress=0; h.affliction=null; h.resolved=false; h.breaking=false; });
  const C=EXP.combat;
  if(C)C.heroes.forEach(u=>{ if(u.dead)return; u.hp=u.maxHp; u.dispHp=u.hp; u.trailHp=u.hp; u.dd=false; u.dispStress=0; });
  devDone('party healed and calm'); }

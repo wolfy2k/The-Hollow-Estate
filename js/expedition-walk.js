@@ -137,7 +137,7 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
   if(d>=D*.5&&!tr.arrived){ tr.arrived=true; if(onMid)onMid(); }
   s.camX=cam0+dir*d; s.walkPhase=ph0+gaitPhase(d); stepTick(s,last); });
  s.walking=0; s.facing=1; }
-async function moveToRoom(id){ const s=scene();
+async function moveToRoom(id){ const s=scene(),exp=EXP;
  if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
@@ -161,6 +161,7 @@ async function moveToRoom(id){ const s=scene();
  if(!wasVisited){ to.visited=true; EXP.explored++;
   EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(TUNE.expedition.roomScoutChance))EXP.map.rooms[n].scouted=true; }); }
  summitEnter(to);
+ await settleBreaks(); if(EXP!==exp)return;
  s.busy=false; save(); updateHUD(); checkObjective();
  if(to.type==='boss'&&!to.cleared){ narrate(roomFlavor(to),4200); await gsleep(900); enterRoomCombat(); }
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }

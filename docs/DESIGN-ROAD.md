@@ -39,6 +39,9 @@
   Inside the Estate and the Mine the doors read by the light (`doorSight`): Radiant reads every door, Bright and Dim the scouted
   ones, Flickering only the kind (foes / something glints / a room), Pitch Black none but rooms walked; no room is scouted for free
   at the start any more (the full lantern shows them). The lantern burns 8–11 a room inside (`torch.walkStep`, was 6–9).
+  **Breaking point outside fights** (owner 2026-12-22): crossing 100 stress on the road, in a corridor or at a curio counts like in a
+  fight. The roll (Affliction or Virtue, once per expedition) comes on arrival at the next crossroads, camp or room, before any rest.
+  A hero who crosses 100 on the way home breaks on their next expedition unless the village brings them under 100 first.
   The camp fire relights the lantern only to Dim (`restTorchGain` 10, `restTorchFloor` 30, was 30/60): Bright needs oil. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
   never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (20%; with `fightSecondChance` .3 and `fightLongChance` .2 about 1.8 fights per camp, owner 2026-12-21) of ONE roadside ambush on a leg
   (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's

@@ -250,6 +250,18 @@
       const ended = await autoPlay(60000);
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
     });
+    await step('breaking point: a dark walk indoors breaks a hero in the next room; a bleed that ends the fight does not swallow it', async () => {
+      const calm = h => Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 0, affliction: null, virtue: null });
+      await toExplore(); const h = heroById(EXP.party[0]), id = EXP.map.adj[EXP.room][0], to = EXP.map.rooms[id];
+      partyHeroes().forEach(calm); h.stress = 95; EXP.torch = 0; to.type = 'empty'; to.cleared = true;
+      await moveToRoom(id); if (EXP.room !== id || !h.resolved || !(h.affliction || h.virtue)) return 'no break in the next room, stress ' + h.stress;
+      const C = await toCombat({ enemies: 'servant' }), u = C.heroes[0], foe = C.enemies[0];
+      C.heroes.forEach(x => calm(x.hero)); u.hero.stress = 95; applyStress(u, 20);
+      if (u.hero.resolved) return 'resolved before the bleed'; foe.hp = 1; foe.dots.bleed = { dmg: 9, rounds: 2 };
+      C.phase = 'anim'; C.queue = [foe.uid, ...C.queue]; advanceQueue();
+      if (!await waitFor(() => !EXP.combat && !scene().busy, 15000)) return 'the bleed did not end the fight';
+      return (u.hero.resolved && !!(u.hero.affliction || u.hero.virtue)) || 'the last breaking point was dropped';
+    });
     await step('expedition summary renders', async () => {
       await toSummary();
       return !!document.querySelector('#modal-root, #app')
@@ -315,6 +327,22 @@
       $('#action-bar .curio-btn').click();
       const arrived = await waitFor(() => !EXP.roadLeg && EXP.room === destId && !scene().busy, 8000);
       return arrived || `did not finish road leg (room=${EXP.room}, dest=${destId}, leg=${!!EXP.roadLeg})`;
+    });
+    await step('exterior: stress past 100 on the road breaks a hero on arrival, resting first does not undo it, once per trip', async () => {
+      const setup = async () => { await toExterior({ depth: '1' }); const h = heroById(EXP.party[0]);
+        Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 95, affliction: null, virtue: null });
+        EXP.party.slice(1).forEach(id => { heroById(id).stress = 0; }); EXP.torch = 0; return h; };
+      const h = await setup(), to = EXP.map.rooms[EXP.map.adj[EXP.room][0]]; EXP.map.adj[EXP.room] = [to.id];
+      to.type = 'empty'; to.cleared = true;
+      extStepTorch(to); if (h.stress < 100 || h.resolved || !h.breaking) return 'no breaking point marked at ' + h.stress;
+      h.stress = 90; const back = normalizeSave(JSON.parse(JSON.stringify({ ...G, expedition: serializeExp() })));
+      if (!back.roster.find(x => x.id === h.id).breaking) return 'the mark is lost in the save';
+      scene().busy = true; await arriveExterior(to.id);
+      if (!h.resolved || h.breaking || !(h.affliction || h.virtue)) return 'rested to 90 and got away with it';
+      const was = [h.affliction, h.virtue].join(); h.stress = 120; addStress(h, 5, 'test'); await settleBreaks();
+      if (h.breaking || [h.affliction, h.virtue].join() !== was) return 'broke twice in one expedition';
+      const b = await setup(); addStress(b, 10, 'test'); b.stress = 60; UI.party = EXP.party.slice(); UI.mission = 'exterior';
+      EXP = null; startExpedition(); return !b.breaking || 'relief in the village did not settle it';
     });
     await step('exterior: signal flare extraction + road bonus', async () => {
       await toExterior({ depth: '0' });

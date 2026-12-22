@@ -6,6 +6,8 @@
 function addStress(h,amt,why){ const st=heroStats(h);
  const real=Math.round(amt*(1-st.stressRes/100));
  h.stress=clamp(h.stress+real,0,TUNE.stress.max);
+ // outside a fight the breaking point waits for the next arrival (settleBreaks); resting before then does not undo it
+ if(!(EXP&&EXP.combat)&&h.stress>=TUNE.stress.resolve&&!h.resolved)h.breaking=true;
  if(h.stress>=TUNE.stress.max)heartAttack(h);
  return real; }
 /* At max stress the heart gives out: HP 0 (Death's Door in a fight, and the next fight starts there), stress drops

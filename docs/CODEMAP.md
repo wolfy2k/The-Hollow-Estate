@@ -91,21 +91,21 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-camp.js (349) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (144) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (175) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition.js (176) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (334) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
 - js/expedition-dark.js (55) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (52) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
-- js/expedition-exterior.js (288) Endless exterior expedition ("The Mountain Road"): lazy forward-only
+- js/expedition-exterior.js (289) Endless exterior expedition ("The Mountain Road"): lazy forward-only
 - js/expedition-map.js (76) The road map panel (M): the trail walked, the crossroads in reach, its buttons.
-- js/expedition-walk.js (176) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (177) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
-- js/expedition-curio.js (218) Expedition rooms: stress, loot, curios, treasure, resting.
+- js/expedition-curio.js (220) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (96) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (216) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (187) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (152) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-- js/combat-effects.js (143) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
-- js/combat-flow.js (300) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+- js/combat-effects.js (148) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
+- js/combat-flow.js (301) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/dev-menu.js (234) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
@@ -116,10 +116,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (210) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-smoke.js (731) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (759) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (151) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (307) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (228) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:64 LangPack:72 Named:74 Skill:76 HeroClass:77 Curio:80 Unit:83 Provision:98 Mission:102 Place:110 RoadLeg:112 Combat:117 Room:123 Expedition:139 Game:172 UIState:208
+- dev/types.d.ts (230) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:100 Mission:104 Place:112 RoadLeg:114 Combat:119 Room:125 Expedition:141 Game:174 UIState:210
 
 ## css/
 - css/base.css (439) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:89 · Shell, Topbar, Tabs & Hero Cards:130 · Place Banners:184 · Modals & Map Nodes:185 · Embark, Destinations & Party Slots:257 · Short Landscape & Portrait Overrides:325 · Checklist, Toast, Spend Feedback & Mobile Topbar:346
@@ -127,4 +127,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (676) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:80 · Corner HUD:107 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:129 · Pages in modals:142 · Supplies page: storehouse list, curios beside the heirloom broker:286 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:318 · Life:374 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stop if rows:662
 
-Total JS: 17475 lines in 104 files.
+Total JS: 17486 lines in 104 files.

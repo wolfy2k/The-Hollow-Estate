@@ -24,9 +24,14 @@ function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
    so banners never overwrite each other and every stress source is covered */
 const resolveQueue=[];
 async function flushResolves(){ while(resolveQueue.length){ const u=resolveQueue.shift(); await checkResolve(u); } }
+/** Breaking points reached outside a fight (the dark, traps, curios, hunger): rolled on arriving somewhere and after a won fight. */
+async function settleBreaks(){ const exp=EXP;
+ for(const [i,h] of partyHeroes().entries()){ if(!h.breaking)continue;
+  const u=EXP.combat?EXP.combat.heroes.find(x=>x.hero===h):{...makeHeroUnit(h,i),scale:partyPos(i).scale};
+  if(u)await checkResolve(u); if(EXP!==exp)return; } }
 async function checkResolve(u){ const h=u.hero,s=scene();
- if(h.resolved||h.stress<TUNE.stress.resolve||u.dead)return;
- h.resolved=true;
+ if(h.resolved||(h.stress<TUNE.stress.resolve&&!h.breaking)||u.dead)return;
+ h.resolved=true; h.breaking=false;
  const virtue=Math.random()<TUNE.stress.virtueChance;
  const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
  if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
