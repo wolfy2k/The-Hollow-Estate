@@ -1,7 +1,8 @@
 /* One location mission played through the game's own interior flow: startExpedition (genMap, missionScale), moveToRoom (corridor
    events: torch, traps, hunger, the summit's storm), room fights, stashes, rest rooms, objective checks, finishExpedition.
    The bot's mission policy:
-     route    boss / captive: the shortest way to the set-piece room; every other kind: the nearest unvisited room (map order on a tie).
+     route    only what the doors show at this light (doorSight), remembered: boss / captive: the set-piece room once seen, else
+              explore; every other kind: the nearest unvisited room, a door that reads as foes counting a step further.
      rooms    stashes and rest spots are used; curios are left alone, except the ones the objective needs (the summit's beacon crosses;
               every curio on a gather mission: curios give relics), which are worked with the matching provision if packed.
      supplies oil when the light is under 40; a ration when a hero is under 50% HP (two left at least: hunger takes the rest).
@@ -10,13 +11,23 @@
               heroes are under 30% HP, or when every room is visited and the objective is still open. */
 import { playFight } from './fight.mjs';
 
-/** Next room id to step to (adjacent), or -1 when there is nowhere useful to go. */
-function nextStep(ctx) {
-  const E = ctx.EXP, M = E.map, m = ctx.mission(), boss = ctx.bossObjective(m);
-  const prev = new Map([[E.room, -1]]), q = [E.room]; let goal = -1;
-  while (q.length) { const a = q.shift(), r = M.rooms[a];
-    if (a !== E.room && (boss ? r.type === 'boss' : !r.visited)) { goal = a; break; }
-    for (const b of M.adj[a]) if (!prev.has(b)) { prev.set(b, a); q.push(b); } }
+/** Next room id to step to (adjacent), or -1 when there is nowhere useful to go. The bot sees the layout (the map draws every
+    room) but a room's contents only as the light shows them (the game's doorSight), and it remembers what it once saw:
+    boss / captive: the boss's room once seen, else the nearest unvisited room; every other kind: the nearest unvisited room,
+    a door that reads as foes counting one step further. */
+function nextStep(ctx, mem) {
+  const E = ctx.EXP, M = E.map, boss = ctx.bossObjective(ctx.mission());
+  M.rooms.forEach(r => { const sight = ctx.doorSight(r); if (sight === 2) mem.seen.set(r.id, r.type);
+    else if (sight === 1 && !mem.seen.has(r.id)) mem.seen.set(r.id, r.type === 'battle' || r.type === 'boss' ? 'foes' : '?'); });
+  const isFoe = id => ['battle', 'boss', 'foes'].includes(mem.seen.get(id));
+  const prev = new Map([[E.room, -1]]), cost = new Map([[E.room, 0]]), q = [E.room];
+  while (q.length) { q.sort((a, b) => cost.get(a) - cost.get(b)); const a = q.shift();
+    for (const b of M.adj[a]) { const c = cost.get(a) + 1 + (!M.rooms[b].visited && isFoe(b) ? 1 : 0);
+      if (!cost.has(b) || c < cost.get(b)) { cost.set(b, c); prev.set(b, a); q.push(b); } } }
+  const bossId = boss ? [...mem.seen].find(([, t]) => t === 'boss')?.[0] : undefined;
+  let goal = -1;
+  if (bossId !== undefined && cost.has(bossId)) goal = bossId;
+  else for (const r of M.rooms) if (r.id !== E.room && !r.visited && cost.has(r.id) && (goal < 0 || cost.get(r.id) < cost.get(goal))) goal = r.id;
   if (goal < 0) return -1;
   let s = goal; while (prev.get(s) !== E.room) s = prev.get(s);
   return s;
@@ -31,6 +42,7 @@ function wantRetreat(ctx, startN) {
 export async function playMission(w, bot, flee = true) {
   const ctx = w.ctx; ctx.startExpedition(); await w.settle();
   const E = ctx.EXP, m = ctx.mission(), startN = E.party.length, rec = { result: '', fights: 0, wins: 0 };
+  const mem = { seen: new Map() }; // what the bot has read on the doors (nextStep)
   for (let guard = 0; !E.over && guard < 3000; guard++) {
     if (E.combat) { rec.fights++; const r = await playFight(w, bot, { flee }); rec.wins += +r.win;
       if (r.stalemate && !E.over) { ctx.finishExpedition(false); } continue; }
@@ -44,7 +56,7 @@ export async function playMission(w, bot, flee = true) {
     if (wantRetreat(ctx, startN)) { ctx.retreat(); await w.settle(); break; }
     if (E.torch < 40 && E.prov.oil > 0) { ctx.useOil(); continue; }
     if (E.prov.food >= 2 && ctx.partyHeroes().some(h => h.hp < ctx.maxHp(h) * 0.5)) { ctx.eatFood(); continue; }
-    const next = nextStep(ctx);
+    const next = nextStep(ctx, mem);
     if (next < 0) { ctx.retreat(); await w.settle(); break; }
     if (process.env.SIM_TRACE) process.stderr.write(`  ${E.missionId} room ${E.room} -> ${next} (${E.map.rooms[next].type})\n`);
     ctx.moveToRoom(next); await w.settle();

@@ -82,7 +82,8 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   `--from=0` (`fit` = the highest camp up to the best that the same Fit formula rates `--fit`; `pay` = the first camp where the road
   pays the party in full, as the embark note says; `push` = the best camp when the stretch beyond it reads `--fit` or better for the
   fresh party, else `pay`; `best`; `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
-  through `moveToRoom` (route: the boss room for boss/captive missions, else the nearest unvisited room; stashes and rest spots used,
+  through `moveToRoom` (route: only what the doors read at this light, remembered; the boss room once seen, else the nearest unvisited room, a
+  door that reads as foes counting a step further; stashes and rest spots used,
   curios left except the summit's beacon crosses and, on a gather mission, every curio (they give relics); Return in Triumph as soon as the objective is done; retreat on a death, two heroes
   under 30% HP, or every room visited with the objective open).
 - Output: one line per week (`--every=N` to thin it) with gold / ◆ / ♟ in and out, the trip, main party level and gear, houses and
