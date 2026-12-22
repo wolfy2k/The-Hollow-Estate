@@ -317,10 +317,11 @@
       G.gold = 0; const b = G.roster[0]; UI.heroAsk = b.id; dismissYes(b.id);
       return !!heroById(b.id) || 'a penniless player dismissed a hero';
     });
-    await step('economy: Blacksmith and Guild Hall upgrades never end (18, 24, 31 crests); other houses stop at 3', async () => {
+    await step('economy: Blacksmith and Guild Hall upgrades go on past 3 (18, 24 crests) and end at the gear cap; other houses stop at 3', async () => {
       await toHub({}); G.crests = G.busts = 500; G.upgrades.smith = 3; G.upgrades.tavern = 3; const c0 = G.crests;
-      buyUpgrade('smith'); buyUpgrade('smith'); buyUpgrade('tavern');
-      return (G.upgrades.smith === 5 && c0 - G.crests === 18 + 24 && G.upgrades.tavern === 3 && heroUpMax('weapon') === 7)
+      for (let i = 0; i < 4; i++) buyUpgrade('smith'); buyUpgrade('tavern');
+      return (G.upgrades.smith === 5 && c0 - G.crests === 18 + 24 && G.upgrades.tavern === 3
+        && heroUpMax('weapon') === 7 && TUNE.shop.gearCap === 7)
         || `smith ${G.upgrades.smith}, spent ${c0 - G.crests}, tavern ${G.upgrades.tavern}`;
     });
     await step('economy: veteran arrivals cost gold per level; hero upgrades are cheaper for low-level heroes', async () => {
@@ -394,12 +395,13 @@
     const set = (hp, dots, prov) => { u.hp = hp; u.dots = dots; C.provUsed = false; Object.assign(EXP.prov, prov); };
     const bleed = { dmg: 2, rounds: 3 }, all = { bandage: 2, antivenom: 2, food: 2, oil: 2 };
     try {
-      EXP.mode = 'exterior'; EXP.torch = 50;
+      EXP.mode = 'exterior'; EXP.torch = 50; set(u.maxHp, {}, all); if (shown() !== 'oil') return 'oil on the road: ' + shown();
+      EXP.torch = 100;
       set(u.maxHp, {}, all); if (shown()) return 'a healthy hero is offered items on the road: ' + shown();
       set(u.maxHp, { blight: { ...bleed } }, all); if (shown() !== 'antivenom') return 'blight: ' + shown();
       set(5, {}, all); if (shown() !== 'bandage') return 'hurt: ' + shown();
       set(5, {}, { ...all, bandage: 0 }); if (shown() !== 'antivenom') return 'hurt without bandages: ' + shown();
-      EXP.mode = 'interior'; set(u.maxHp, {}, all); if (shown() !== 'oil') return 'estate: ' + shown();
+      EXP.mode = 'interior'; EXP.torch = 50; set(u.maxHp, {}, all); if (shown() !== 'oil') return 'estate: ' + shown();
       EXP.torch = 100; if (shown()) return 'oil offered to a full lantern';
       EXP.torch = 50; set(5, { bleed: { ...bleed }, blight: { ...bleed } }, all);
       if (shown() !== 'bandage,antivenom,oil') return 'all three: ' + shown();

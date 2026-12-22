@@ -9,8 +9,8 @@ const openCost=(l,t)=>l<3?t[l]:t[2]+4*(l-2)+(l-2)*(l-1)/2;
  *  (2 + level) reaches TUNE.shop.gearCap, or never end when no cap is set. */
 const upMax=u=>u.open?(TUNE.shop.gearCap>0?Math.max(0,TUNE.shop.gearCap-2):Infinity):3;
 const UPGRADES=[
- {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level, no end; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13])})},
- {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level, no end; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13])})},
+ {id:'smith',img:'place-smith',n:'Blacksmith',d:'Raises weapon & armour upgrade limit (+1 per level; each costs more).',open:1,cost:l=>({crests:openCost(l,[4,8,13])})},
+ {id:'guild',img:'place-guild',n:'Guild Hall',d:'Raises skill training limit (+1 per level; each costs more).',open:1,cost:l=>({busts:openCost(l,[4,9,13])})},
  {id:'tavern',img:'place-tavern',n:'Tavern',d:`+1 drinking slot per week, drinks −${TUNE.relief.tavern.discount}g.`,cost:l=>({crests:[3,6,8][l]})},
  {id:'abbey',img:'place-abbey',n:'Abbey',d:`+1 meditation slot per week, prayers −${TUNE.relief.abbey.discount}g.`,cost:l=>({busts:[3,6,8][l]})},
  {id:'coach',img:'place-coach',n:'Stagecoach Network',d:'+2 roster capacity, +1 recruit per week, more seasoned recruits (up to Level 3 / 4 / your best − 1).',cost:l=>({crests:[3,6,8][l],busts:[1,3,4][l]})},

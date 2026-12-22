@@ -6,11 +6,12 @@
 /** What each provision can do right now: whether it is off, how many are left, and the effect or the reason. */
 function provState(room){
  const gain=Math.min(25,Math.max(0,100-Math.round(EXP.torch))),full=gain<=0,noOil=EXP.prov.oil<=0;
- const lock=isExterior()&&!extAtCamp(); // oil and food work only AT a camp: not on the road leg that leaves it
+ const lock=isExterior()&&!extAtCamp(); // food works only AT a camp: not on the road leg that leaves it
+ const oilLock=lock&&!TUNE.torch.oilOnRoad;
  const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<1,rat=n=>n+' ration'+(n===1?'':'s');
  const bg=isExterior()?roadBonus(extAtCamp()?'camp':'flare'):0; // the road bonus this way home would pay
- const oil={off:full||noOil||lock,n:EXP.prov.oil+' left',
-  tip:lock?'Oil can only be burned at a camp':full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'};
+ const oil={off:full||noOil||oilLock,n:EXP.prov.oil+' left',
+  tip:oilLock?'Oil can only be burned at a camp':full?'The lantern is already full':noOil?'No oil left':'Burn one oil: +'+gain+' light'};
  const food={off:noFood||lock||rested,n:rat(EXP.prov.food)+' left',
   tip:lock?'Meals can only be eaten at a camp':noFood?'No rations left'
    :rested?'Everyone is at full health and calm. A meal would be wasted':'Eat one ration: heal a little and steady nerves'};
@@ -34,14 +35,15 @@ function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
    +`${o.sub?`<span class="ac-sub">${o.sub}</span>`:''}</span>`}); }
 /** The supply belt shows only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be
  *  used now is dim but answers a tap with the reason (touch screens have no tooltips).
- *  Between camps: the flare alone, and only where it can be fired. Nothing to use = no belt.
+ *  Between camps: oil while the lantern can take it, and the flare where it can be fired. Nothing to use = no belt.
  *  Everything carried is listed in ONE place, behind the Bag in the top bar (packListHTML). */
 function supplyBelt(room){ const P=provState(room);
  const pouch=(p,k,name)=>uiBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
   attrs:p.off?'aria-disabled="true"':'',
   label:`${provIcon(k)}<b class="dock-n">${EXP.prov[k]||0}</b><span class="pouch-l">${name}</span>`});
  const belt=h=>`<div class="belt" role="group" aria-label="Supplies">${h}</div>`;
- if(isExterior()&&!extAtCamp())return P.flare&&!P.flare.off?belt(pouch(P.flare,'flare','Flare')):'';
+ if(isExterior()&&!extAtCamp()){ const h=(P.oil.off?'':pouch(P.oil,'oil','Oil'))+(P.flare&&!P.flare.off?pouch(P.flare,'flare','Flare'):'');
+  return h?belt(h):''; }
  return belt(pouch(P.oil,'oil','Oil')+pouch(P.food,'food','Rations')); }
 /** Every provision with how many are left (the panel behind the Bag). */
 function packListHTML(){ return `<div class="lt-head">Supplies left</div><div class="lt-pack">${Object.entries(PROVISIONS).map(([k,p])=>{

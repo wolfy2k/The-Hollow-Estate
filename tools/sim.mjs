@@ -39,7 +39,7 @@ if (cmd === 'fights') {
 } else if (cmd === 'runs') {
   const { runRuns } = await import('./sim/runs.mjs');
   const pol = {}; for (const k of ['boards', 'curios', 'press']) if (typeof f[k] === 'string') pol[k] = f[k];
-  for (const k of ['hp', 'stress', 'maxCamps', 'oilAt']) if (f[k] !== undefined) pol[k] = +f[k];
+  for (const k of ['hp', 'stress', 'maxCamps', 'oilAt', 'oilCamp']) if (f[k] !== undefined) pol[k] = +f[k];
   if (f.flee !== undefined) pol.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';
   if (f.flare !== undefined) pol.flare = f.flare !== '0' && f.flare !== 'false';
   const pack = Object.fromEntries(list(f.pack, ['food:4', 'oil:6', 'bandage:2', 'antivenom:2', 'key:1', 'shovel:2']).map(x => x.split(':'))
@@ -54,7 +54,7 @@ if (cmd === 'fights') {
   for (const k of ['fit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
   if (f.rot !== undefined) pol.rot = f.rot !== '0' && f.rot !== 'false';
   if (typeof f.boards === 'string') road.boards = f.boards;
-  for (const k of ['hp', 'stress']) if (f[k] !== undefined) road[k] = +f[k];
+  for (const k of ['hp', 'stress', 'oilAt', 'oilCamp']) if (f[k] !== undefined) road[k] = +f[k];
   if (typeof f.press === 'string') road.press = f.press;
   if (f.flare !== undefined) road.flare = f.flare !== '0' && f.flare !== 'false';
   if (f.flee !== undefined) road.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';

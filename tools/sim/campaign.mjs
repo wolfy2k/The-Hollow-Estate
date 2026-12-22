@@ -232,7 +232,7 @@ export async function runCampaign(args) {
   }
   const pol = `build ${P.build.join('>')} · ups ${P.ups.join('>')} · roster ${P.roster} · reserve ${P.reserve} · broker ${P.broker}`
     + ` · fit ${P.fit} · road from ${P.from}${P.rot ? ' · rotation' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
-    + ` home hp<${road.hp}% st>=${road.stress}`;
+    + ` home hp<${road.hp}% st>=${road.stress} · oil under ${road.oilAt} light`;
   const seeds = args.seeds > 1 ? '..' + (args.seed + args.seeds - 1) : '';
   out.head = `campaign · ${args.weeks} weeks · bot ${args.bot} · seed ${args.seed}${seeds}`
     + ` · ${pol}${args.setText ? ' · set ' + args.setText : ''}`;

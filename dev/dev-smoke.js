@@ -485,10 +485,12 @@
     await step('supply belt: only what works here; a dim pouch says why; the pack list is always at hand', async () => {
       const pouch = k => $(`#action-bar .pouch[data-a1="${k}"]`), idle = () => waitFor(() => !scene().busy, 4000);
       const packOk = () => { toggleLoot(); const n = $$('#minimap .lt-sup').length; toggleLoot(); return n === Object.keys(PROVISIONS).length; };
-      await toExterior({ depth: '2' }); await idle(); EXP.prov.oil = 3; EXP.prov.flare = 0; updateHUD();
+      await toExterior({ depth: '2' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.flare = 0; updateHUD();
       if ($('#action-bar .belt')) return 'a belt with nothing to use between camps';
+      EXP.torch = 40; updateHUD(); if (!pouch('oil') || pouch('food')) return 'a crossroads should offer oil, not food';
+      pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch !== 40 + TUNE.torch.oilGain) return 'the oil pouch did not pour on the road';
       if (!packOk()) return 'supplies not listed on the road';
-      EXP.prov.flare = 1; updateHUD(); if (!pouch('flare') || pouch('oil')) return 'a crossroads should offer the flare alone';
+      EXP.torch = 100; EXP.prov.flare = 1; updateHUD(); if (!pouch('flare') || pouch('oil')) return 'a full lantern should offer the flare alone';
       pouch('flare').click(); const asked = !!$('#modal-root .modal'); closeModal();
       if (!asked || EXP.prov.flare !== 1 || EXP.over) return 'flare did not ask first';
       await toExterior({ camp: '1' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.food = 2;

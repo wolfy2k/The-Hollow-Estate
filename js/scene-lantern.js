@@ -34,8 +34,8 @@ function lightDropBanner(band,tries=0){ const bn=$('#banner'); if(!bn)return;
  // never over another banner: wait for it to clear (it is tap-dismissable), for a few seconds at most
  if(bn.classList.contains('show')){ if(tries<24)setTimeout(()=>{ if(EXP&&!EXP.combat&&torchBand()===band)lightDropBanner(band,tries+1); },500); return; }
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
- const what=band===3?'Foes are no longer weakened':fx.join(' · ');
- const tail=band===0?(isExterior()?' · rest by the next camp fire to relight':' · burn oil'):'';
+ const what=band===3?(isExterior()?'Uncharted boards no longer read':'Rooms ahead no longer in plain view'):fx.join(' · ');
+ const tail=band===0?(EXP.prov.oil>0?' · burn oil':isExterior()?' · rest by the next camp fire to relight':''):'';
  showBanner(torchLabel(band).toUpperCase(),esc(what+tail),band<=1,4200,true); }
 /** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
 function lightNextText(){ const band=torchBand(); if(band===0)return 'The lantern is out.';
@@ -48,11 +48,11 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
  const rows=[4,3,2,1,0].map(b=>`<div class="lt-row${b===band?' cur':''}" data-band="${b}">
   <b class="lt-n">${lightGauge(b)}${torchLabel(b)}</b>
   <span class="lt-fx">${torchEffects(b).map(lightFxHTML).join('')}</span></div>`).join('');
- const oil=`Lantern Oil +${T.oilGain} light${ext?' · burn it at a camp':''} · ${EXP.prov.oil} in supplies`;
+ const oil=`Lantern Oil +${T.oilGain} light${ext&&!T.oilOnRoad?' · burn it at a camp':''} · ${EXP.prov.oil} in supplies`;
  const X=TUNE.exterior,fire=ext?`Rest by a camp fire (once per camp): +${X.restTorchGain} light, and never below ${X.restTorchFloor}. `
   +'Oil on top keeps the lantern bright.':`${place().restTip}: +${TUNE.expedition.restTorchGain} light.`;
  mm.innerHTML=`<h3>The Lantern · Light ${Math.round(EXP.torch)}/100</h3>
-  <p class="small map-intro">Lower light makes fights harder and wears the party down, but darkness pays better.</p>
+  <p class="small map-intro">The less light, the less you can read of what lies ahead, and the more every step wears the party down.</p>
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>

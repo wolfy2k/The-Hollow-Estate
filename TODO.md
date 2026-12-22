@@ -158,12 +158,12 @@ Hotovo v session 2026-12-21/22 (vše v `js/data-tuning.js`, čísla měřená `n
 1. **Strop výbavy + ekonomika spolu:** zbraň/zbroj/dovednost dnes bez stropu (sim: výbava 16–21, miliony zlata); návrh strop 6–8.
    Ceny výbavy a vylepšení jsou nastavené na příjem před `fitPay` (pozdní příjem ~poloviční → kampaň hladoví, výbava ~1,5).
    Olej (12 g, balík max 8) je teď skutečný zdroj: rozhodnout cenu a kolik se nese. Veterán Level 4 z Dostavníku za 300 g je možná levný.
-   **Změřeno 2026-12-22, čeká na rozhodnutí ownera** (24 seedů, 75 týdnů; přepínače `shop.gearCap`, `shop.gearPrice` jsou v kódu, nic nezapnuto):
-   návrh strop 7, výbava 175 g × úroveň (dnes 225), veterán 200 g × úroveň, olej 18 g a balík dál max 8. Oprava bota: zbytečně pálil zlato u překupníka.
-   Otevřené: po dosažení stropu se hromadí zlato i dědictví (~50 tis. g v týdnu 75), chybí pozdní útrata.
+   **Hotovo 2026-12-22 (owner):** strop výbavy 7 (`shop.gearCap`), ceny výbavy, veteránů i oleje zůstávají. Návrh cen (výbava 175, veterán 200, olej 18)
+   je změřený, ale odložený: znovu posoudit při celkové kontrole (bod 5). Otevřené: po stropu se hromadí zlato i dědictví, chybí pozdní útrata.
 2. **Tempo vesnice:** bot postaví všech 9 domů do 3.–11. týdne; cíl je dokončení až v poslední čtvrtině hry.
 3. **Tempo úrovní:** Level 6 kolem 45.–50. týdne (XP teď hlavně z bojů).
-4. **Bot kampaně:** na Cestě zatím olej nepoužívá (jen v táborech); upravit před celkovou kontrolou.
+4. [x] **Bot kampaně** (hotovo 2026-12-22): lije olej na Cestě i v táboře, když světlo klesne pod Jasné (50); u překupníka kupuje jen, když ho dům brzdí.
+   Opraveno i ve hře: olej na Cestě nešel použít (pás zásob ho mimo tábor neukázal, v boji na Cestě chyběl).
 5. **Celá kontrola kampaně:** smrti ~4–8 za hru, většinou start z nejlepšího campu, pečeti ~týden 15–20 / 35–40 / 55–60, finále ~70.
 
 **Nápady na změny mechanik (owner: „teď nechme být“, na později):** padlý hrdina se nese místo Death's Door; zlom ze stresu podle

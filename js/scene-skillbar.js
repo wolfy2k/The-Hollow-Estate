@@ -69,12 +69,12 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  }
  setActionBar(bar,h); syncMid(); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
- *  Antivenom also heals a little, so it stands in for a bandage when none is left. Oil burns at camps only on the road. */
+ *  Antivenom also heals a little, so it stands in for a bandage when none is left. Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */
 function combatProvs(u,C){ if(C.provUsed)return [];
  const P=EXP.prov,hurt=u.hp<u.maxHp,out=[];
  if(P.bandage>0&&(hurt||u.dots.bleed))out.push(['bandage','Bandage','Heals a little and cures bleeding']);
  if(P.antivenom>0&&(u.dots.blight||(hurt&&!(P.bandage>0))))out.push(['antivenom','Antivenom','Heals a little and cures blight']);
- if(P.oil>0&&!isExterior()&&EXP.torch<100)out.push(['oil','Oil','Restores '+Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))+' light']);
+ if(P.oil>0&&(!isExterior()||TUNE.torch.oilOnRoad)&&EXP.torch<100)out.push(['oil','Oil','Restores '+Math.min(TUNE.torch.oilGain,100-Math.round(EXP.torch))+' light']);
  return out; }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
  for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;

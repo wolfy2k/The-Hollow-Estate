@@ -87,7 +87,7 @@ function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFi
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
  return `${startPickerHTML()}${pgChips([`+${T.depthBonusGold}g per step walked`,
-  `+${Math.round(T.campBonus*100)}% per camp reached`,'Oil, food and rest work at camps'])}`; }
+  `+${Math.round(T.campBonus*100)}% per camp reached`,'Food and rest work at camps, oil anywhere'])}`; }
 /** Furthest camp ever reached (G.path.best). */
 function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
 /** The camp the Endless Path run starts from: the picker's choice (default best), clamped to 0..best. */
@@ -121,7 +121,7 @@ function packFull(){ UI.prov=fullPack(); SFX.click(); render(); }
 function clearProv(){ UI.prov=fitProv({}); SFX.click(); render(); }
 function eqProv(a,b){ return Object.keys(PROVISIONS).every(k=>(a[k]||0)===(b[k]||0)); }
 function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior';
- if(ext){ // on the road oil and rations only work at camps: warn in camp terms
+ if(ext){ // on the road rations only work at camps: warn in camp terms
   const X=TUNE.exterior,g=TUNE.torch.oilGain,meals=UI.prov.food;
   // light a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
   const gap=(X.campGap[0]+X.campGap[1])/2;
@@ -129,7 +129,7 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
   if(UI.prov.oil<sug.oil)w.push(`${UI.prov.oil} oil keeps the lantern bright for ~${camps||'no'} camp${camps===1?'':'s'}; after that the camp fire only relights it to Dim`);
   if(UI.prov.food<sug.food)w.push(`${meals||'no'} camp meal${meals===1?'':'s'} (1 ration each)`); }
  else{
-  if(UI.prov.oil<sug.oil)w.push('light on lantern oil — darkness is crueller and richer');
+  if(UI.prov.oil<sug.oil)w.push('light on lantern oil — the dark hides doors and foes’ intents');
   if(UI.prov.food<sug.food)w.push('light on rations — hunger will find you'); }
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push('few cures for bleed/blight');
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push('no Signal Flare — rely on Camps to return safely');

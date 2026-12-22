@@ -8,7 +8,7 @@
               when every board is foes).
      curios   'skip' (default): walk past (a road curio is left at once); 'take': investigate, with the matching provision if packed.
      camp     rest by the fire (once), then one ration if a hero is under 75% HP or over 30 stress, then oil while the light is
-              under 75; then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
+              under --oilCamp (at a crossroads: --oilAt); then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
               the next stretch's Foes board reads worse than --press (default Fair; 'off' = ignore) for the party as it is now,
               or --maxCamps camps were reached; else march on.
      fights   the smart/naive bot of fight.mjs; FLEE on (p.flee) unless --flee=0; --flee=avoid flees every roadside ambush at once and
@@ -18,7 +18,7 @@
               when a hero is under 30% HP or the next Weak board would read Brutal: the run ends and keeps its gold. */
 import { playFight } from './fight.mjs';
 
-export const ROAD_DEFAULTS = { oilAt: 0, flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
+export const ROAD_DEFAULTS = { oilAt: 50, oilCamp: 50, flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Fit index (0 Comfortable .. 3 Brutal) of a Foes board `threat` ahead by `dd` steps, for the party as it is now (the signpost). */
 const fitAt = (ctx, threat, dd) => { const f = ctx.roadBoardFit({ threat, depth: (ctx.EXP.depth || 0) + dd }); return f ? FITS.indexOf(f.label) : 3; };
@@ -63,11 +63,11 @@ function homeWhy(ctx, p, startN) {
 }
 
 /** Camp routine: rest, a ration, oil. */
-async function campCare(w) {
+async function campCare(w, p) {
   const ctx = w.ctx; ctx.restAtCamp(); await w.settle();
   const hs = ctx.partyHeroes();
   if (hs.some(h => h.hp < ctx.maxHp(h) * 0.75 || h.stress > 30)) { ctx.eatFood(); await w.settle(); }
-  while (ctx.EXP.torch < 75 && ctx.EXP.prov.oil > 0) { ctx.useOil(); await w.settle(); }
+  while (ctx.EXP.torch < p.oilCamp && ctx.EXP.prov.oil > 0) { ctx.useOil(); await w.settle(); }
 }
 
 /** Play one road run from the party's current state (G already set up; ids = 4 ready heroes). Returns a record of the run. */
@@ -107,7 +107,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
     const room = E.map.rooms[E.room];
     if (room.type === 'milestone' && room.camp > (E.startCamp || 0) && !room.simDone) {
-      room.simDone = true; await campCare(w);
+      room.simDone = true; await campCare(w, p);
       rec.camps = E.camp - (E.startCamp || 0);
       if (onCamp) onCamp(E.camp, ctx);
       const why = homeWhy(ctx, p, startN);

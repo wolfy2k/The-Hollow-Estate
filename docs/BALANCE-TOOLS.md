@@ -30,7 +30,8 @@ the definition of every column under it: quote both with any number.
   first; else the first usable skill; else step one rank if that makes a skill usable; else pass.
 - **flee** (`runs` and `campaign` only; `--flee=0` turns it off, `--flee=avoid` also flees every roadside ambush at once and each Foes board the first time it is met; never in `fights`): before acting, try the game's `fleeCombat` when the
   fight is not a boss's and a hero has died in it, a hero is at Death's Door, or the party is under 35% of its total HP.
-- **oilAt** (`runs` only, `--oilAt=50`): with `TUNE.torch.oilOnRoad` on, pour a flask on the road whenever the light is under this.
+- **oilAt / oilCamp** (`runs` and `campaign`, both 50 since 2026-12-22): pour a flask at a crossroads / at a camp while the light is under this
+  (50 = the lantern stays Bright). The old bot (`--oilAt=0 --oilCamp=75`) emptied the pack at the camps. Oil is never poured in a fight.
 - The bot never uses combat provisions (bandage, antivenom, oil in a fight), never changes kits, and does not read intents. A human plays
   better: read the tables as a floor, and compare rows with each other rather than with how a fight feels.
 
@@ -56,7 +57,7 @@ after camp care). The road policy:
   is offered, else a stash, a Quiet Track, a curio, an Uncharted board. `dodge`: any non-fight board first.
 - **curios** `--curios=skip` (default) walks past them (a road curio is left at once); `--curios=take` works them with the matching
   provision when packed. Stashes are always opened.
-- **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under 75; then **turn home**
+- **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under `--oilCamp`; then **turn home**
   (Ride Home) when a hero died, a hero is under `--hp=50`% HP, a hero is at `--stress=80` or more, the next stretch's Foes board reads
   worse than `--press` for the party as it is now (`fit`; `--press=off` ignores it), or `--maxCamps=40` were reached.
 - **between camps**, after a fight: **retreat** (the game's retreat keeps 60% of carried gold) when a hero has died or two heroes are under

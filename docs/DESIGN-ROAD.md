@@ -54,7 +54,7 @@
   `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
   at the same walking pace, burns only `torchMul` of a leg's light and eases `calm` stress from every hero on arrival.
 - Light on the road: a stretch drains `torchStep` (~47); resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
-  so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, camp-only) is what keeps the party
+  so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, anywhere on the road, in fights too) is what keeps the party
   Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.
   (Before this, drain was 12-16 and rest +15, so the lantern died for good at ~camp 5.)
 - Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14) and the Ještěd Summit (camp 22) are discovered
