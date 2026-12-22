@@ -57,15 +57,14 @@ function buildWorks(ctx, P, log) {
     ctx.worksData().sites[id].stop = 'steady'; log.push('+' + id); }
 }
 /** Bench heroes go to work (the most experienced first, never one of the marching four); a stressed one drinks first. The mine digs
- *  deep from Level 3; the lodge hunts while the storehouse has room for the meat, else it traps for pelts. */
+ *  deep from Level 3; the lodge always provisions (what finds no room is sold); the camp drills the least experienced. */
 function staffWorks(ctx, log) {
   const G = ctx.G, main = new Set(mainParty(ctx));
   for (const id of ctx.worksStanding()) {
     const bench = G.roster.filter(h => !main.has(h.id) && ctx.heroReady(h) && !h.affliction).sort((a, b) => b.level - a.level || a.stress - b.stress);
-    const site = ctx.worksData().sites[id];
+    const site = ctx.worksData().sites[id]; if (id === 'veterans') bench.sort((a, b) => a.xp - b.xp);
     for (const h of bench) {
       if (id === 'mine') site.plan = h.level >= 2 ? 'deep' : 'seam';
-      else site.plan = (G.store.food || 0) <= 5 ? 'game' : 'pelts';
       if (h.stress >= 30 && !ctx.reliefWhy('tavern', h)) { const g = G.gold; ctx.relief(h.id, 'tavern'); log.push('wtav' + (g - G.gold)); }
       if (!ctx.workWhy(h, id)) { ctx.workAssign(h.id, id); break; }
     }
@@ -159,7 +158,7 @@ function pickQuest(ctx, ids, P) {
 /** What the week's work brought, for the week row. */
 function worksLog(ctx, log) {
   for (const id of ctx.worksStanding()) { const l = ctx.worksData().sites[id].last || {};
-    if (l.week === ctx.G.week) log.push(`${id}=${l.gold || 0}g${l.food ? '+' + l.food + 'r' : ''}`); }
+    if (l.week === ctx.G.week) log.push(`${id}=${l.gold || 0}g${l.xp ? '+' + l.xp + 'xp' : ''}${ctx.goodsCount(l.goods) ? '+' + ctx.goodsCount(l.goods) + 's' : ''}`); }
 }
 
 async function week(w, P, road, bot) {

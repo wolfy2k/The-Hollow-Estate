@@ -21,9 +21,9 @@ const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k +
 const bests = arg('best', ['5', '10', '15', '20']).map(Number), gears = arg('gear', ['0', '2', '4']).map(Number);
 const level = +arg('level', ['3'])[0], locId = arg('loc', ['estate'])[0];
 
-const ctx = vm.createContext({ console, Math, registerFns() {}, G: { path: { best: 0 } } });
+const ctx = vm.createContext({ console, Math, registerFns() {}, stableKeys() {}, localize() {}, Tx: s => s, Txn: (n, one, many) => (n === 1 ? one : many), G: { path: { best: 0 } } });
 ctx.heroById = id => ctx.__party[id]; ctx.shownLevel = h => h.level + 1;
-for (const f of ['data-tuning', 'data-missions', 'locations', 'expedition-camp'])
+for (const f of ['data-tuning', 'data-enemies', 'data-missions', 'locations', 'expedition-camp'])
   vm.runInContext(readFileSync(join(ROOT, 'js', f + '.js'), 'utf8'), ctx, { filename: f });
 const run = code => vm.runInContext(code, ctx);
 if (process.argv.includes('--works')) { worksTable(); process.exit(0); }
@@ -44,17 +44,17 @@ for (const best of bests) for (const id of loc.missions) {
 
 /* ---- worksites: weekly output and weeks-to-stop from TUNE.works (the same formulas as weekYield / weekStress in js/hub-works.js) ---- */
 function worksTable() {
-  const T = run('TUNE.works'), R = run('TUNE.relief.tavern'), RS = run('TUNE.reliefScale'), rations = T.rations;
+  const T = run('TUNE.works'), R = run('TUNE.relief.tavern'), RS = run('TUNE.reliefScale'), goods = T.goods;
   const out = (id, k, lv) => { const p = T.sites[id].plans[k];
-    return { gold: p.gold ? Math.round(p.gold * T.yieldMult[lv]) : 0, food: p.food ? rations[lv] : 0, stress: Math.round(p.stress * T.stressMult[lv]) }; };
+    return { gold: p.gold ? Math.round(p.gold * T.yieldMult[lv]) : 0, goods: p.goods ? goods[lv] : 0, xp: p.xp || 0, stress: Math.round(p.stress * T.stressMult[lv]) }; };
   const weeks = (stress, line) => (stress ? Math.floor(line / stress) : Infinity); // from stress 0: weeks that fit under the line
   console.log('Worksites: output per week by hero level (shown Level 1..4); "weeks" = weeks from stress 0 before the stop line ends the plan');
-  console.log('site   plan   Lv  output         stress  weeks: ' + Object.entries(T.stops).map(([k, v]) => k + ' ' + v).join(' / '));
+  console.log('site      plan   Lv  output         stress  weeks: ' + Object.entries(T.stops).map(([k, v]) => k + ' ' + v).join(' / '));
   for (const id of Object.keys(T.sites)) for (const k of Object.keys(T.sites[id].plans)) for (let lv = 0; lv < 4; lv++) {
-    const o = out(id, k, lv), txt = [o.gold ? o.gold + 'g' : '', o.food ? o.food + ' rations' : ''].filter(Boolean).join(' + ');
-    console.log(id.padEnd(7) + k.padEnd(7) + String(lv + 1).padEnd(4) + txt.padEnd(15) + ('+' + o.stress).padEnd(8)
+    const o = out(id, k, lv), txt = [o.gold ? o.gold + 'g' : '', o.goods ? o.goods + ' supplies' : '', o.xp ? '+' + o.xp + ' XP' : ''].filter(Boolean).join(' + ');
+    console.log(id.padEnd(10) + k.padEnd(7) + String(lv + 1).padEnd(4) + txt.padEnd(15) + ('+' + o.stress).padEnd(8)
       + Object.values(T.stops).map(l => String(weeks(o.stress, l)).padEnd(4)).join(' / ')); }
-  // the best a site can earn a week (gold plans, Level 4); the lodge's food is worth rations, not gold, so only its pelts count here
+  // the best a site can earn a week (gold plans, Level 4); the lodge's supplies are not gold, so only its pelts count here
   const best = id => Math.max(...Object.keys(T.sites[id].plans).map(k => out(id, k, 3).gold));
   const bestSum = best('lodge') + best('mine'), EXP = { 3: 1800, 5: 2100, 10: 2300 }; // gold a road run brings (npm run sim -- runs, 2026-12)
   console.log(`\nBest case a week (Level 4 on the best gold plan): lodge ${best('lodge')}g, mine ${best('mine')}g, together ${bestSum}g`);

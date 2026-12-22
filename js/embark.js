@@ -21,15 +21,15 @@ function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='to
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
  ensureMission(); UI.prov=fullPack(); embarkModal(); render(); }
-/** Most of a provision the party may pack now: its pack limit, what the storehouse holds, no flare off the road. */
+/** Most of a provision the party may pack now: its pack limit (packMax), what the storehouse holds, no flare off the road. */
 function packCap(k){ const m=MISSIONS.find(x=>x.id===UI.mission);
- return k==='flare'&&(!m||m.mode!=='exterior')?0:Math.min(PROVISIONS[k].max,(G.store&&G.store[k])||0); }
+ return k==='flare'&&(!m||m.mode!=='exterior')?0:Math.min(packMax(k),(G.store&&G.store[k])||0); }
 /** A pack clipped to what may be packed now (packCap). */
 function fitProv(p){ const out={};
  for(const k in PROVISIONS)out[k]=clamp(Math.floor(+(p&&p[k])||0),0,packCap(k));
  return /** @type {Record<string,number>} */(out); }
 /** The default pack: every provision up to its limit, from what the storehouse holds. */
-function fullPack(){ return fitProv(Object.fromEntries(Object.entries(PROVISIONS).map(([k,p])=>[k,p.max]))); }
+function fullPack(){ return fitProv(Object.fromEntries(Object.keys(PROVISIONS).map(k=>[k,packMax(k)]))); }
 /** Embark → Supplies: switch to the Supplies modal (or close and toast if it is not built). */
 function embarkToSupplies(){ if(!villageHouses().shop)closeModal(); villageTab('shop'); }
 /* ---- destinations: the Endless Path (always) plus every discovered location ---- */
@@ -148,7 +148,7 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
  return w; }
 /** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
 function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
- const short=keys.filter(k=>!(k==='flare'&&!extMode)&&(G.store[k]||0)<PROVISIONS[k].max).map(k=>PROVISIONS[k].n);
+ const short=keys.filter(k=>!(k==='flare'&&!extMode)&&(G.store[k]||0)<packMax(k)).map(k=>PROVISIONS[k].n);
  const warn=empty?[]:provWarnings(m),toShop=uiBtn({label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
  const full=fullPack(),sug=fitProv(suggestedProv(m)),isFull=eqProv(UI.prov,full),isSug=eqProv(UI.prov,sug);
  const same=eqProv(full,sug),hasAny=keys.some(k=>(UI.prov[k]||0)>0);
@@ -166,14 +166,14 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
    Tx('The storehouse is empty. Provisions are bought at the Supplies house; you may still march without a pack.')}</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
  return head+`<div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>{
    const cnt=UI.prov[k]||0,cap=packCap(k),have=G.store[k]||0,extOnly=k==='flare'&&!extMode;
-   const pct=p.max?Math.round(cnt/p.max*100):0;
+   const max=packMax(k),pct=max?Math.round(cnt/max*100):0;
    return `<div class="store-row pack-row${k==='flare'?' sr-flare':''}${extOnly||!have?' sr-na':''}">
     ${provIcon(k)}
     <div class="sr-name"><b>${p.n}</b><span class="small">${p.d}</span></div>
     <div class="sr-stock" title="${extOnly?Tx('The Mountain Road only'):`${Tx('{have} in storehouse',{have})} · ${
-      Tx('carry limit {max}',{max:p.max})}`}">
+      Tx('carry limit {max}',{max})}`}">
      <span class="sr-bar"><i style="width:${pct}%"></i></span>
-     <span class="small">${extOnly?`<span style="color:#7fd4c9">${Tx('Road only')}</span>`:`<b>${cnt}</b>/${p.max} <span class="sr-have">${
+     <span class="small">${extOnly?`<span style="color:#7fd4c9">${Tx('Road only')}</span>`:`<b>${cnt}</b>/${max} <span class="sr-have">${
        Tx('({have} in store)',{have})}</span>`}</span></div>
     <div class="sr-btns pack-ctl">
      ${uiBtn({label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}

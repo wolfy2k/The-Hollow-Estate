@@ -24,7 +24,7 @@
   async function smokeWorksRules(step) {
     await step('works: building needs only gold and a free plot (no camp); it pays once and clears the plot', async () => {
       await setup(2, 5000);
-      if (worksBuildWhy('lodge') || worksBuildWhy('mine')) return 'the road still gates them: ' + worksBuildWhy('lodge') + '/' + worksBuildWhy('mine');
+      if (Object.keys(TUNE.works.sites).some(worksBuildWhy)) return 'the road still gates them: ' + worksBuildWhy('lodge') + '/' + worksBuildWhy('mine');
       G.gold = 100; if (worksBuildWhy('lodge') !== `Need ${C('lodge') - 100}g more`) return 'poor: ' + worksBuildWhy('lodge');
       G.gold = 5000; if (worksBuild('lodge', 2)) return 'built on a plot that does not exist';
       if (!worksBuild('lodge', 0) || Number(G.gold) !== 5000 - C('lodge')) return 'lodge price: ' + G.gold;
@@ -33,7 +33,10 @@
       const W = worksData(); W.sites.fake = /** @type {any} */ ({ plot: 1 });
       const full = worksBuildWhy('mine'); delete W.sites.fake; if (full !== 'No free plot') return 'free plot? ' + full;
       if (worksBuild('mine', 0)) return 'built on an occupied plot';
-      return (worksBuild('mine', 1) && Number(G.gold) === 5000 - C('lodge') - C('mine')) || 'mine price: ' + G.gold;
+      if (!worksBuild('mine', 1) || Number(G.gold) !== 5000 - C('lodge') - C('mine')) return 'mine price: ' + G.gold;
+      // two plots for three sites: the third waits until one is pulled down
+      if (worksBuildWhy('veterans') !== 'No free plot' || worksBuild('veterans', 1)) return 'a third site was built';
+      worksDemolish('lodge'); return worksBuild('veterans', 0) || 'the camp cannot take the place of the lodge: ' + worksBuildWhy('veterans');
     });
     await step('works: who may work: each refusal, and a Level 1 hero may', async () => {
       const [a, b, c, d, e] = await setup(5, 5000); worksBuild('lodge', 0); worksBuild('mine', 1);
@@ -45,13 +48,14 @@
       G.roster.splice(G.roster.indexOf(e), 1); G.roster.splice(4, 99); // four heroes left, one at work
       return (workWhy(d, 'mine') === 'Needs four ready heroes to march' || workWhy(b, 'mine') === 'Resting') || 'short: ' + workWhy(d, 'mine');
     });
-    await step('works: a week delivers 4 rations at +8 (Level 2), 2 rations at +16 (Level 1); gold needs no storehouse room', async () => {
+    await step('works: a week delivers 8 supplies at +8 (Level 2), 4 at +16 (Level 1), always to the emptiest shelf; gold needs no storehouse room', async () => {
       const [a, b] = await setup(5, 5000); put('lodge', a, 1, 'game'); const w0 = G.week;
       week(); const s = worksData().sites.lodge;
-      if (G.store.food !== 4 || a.stress !== 8 || s.last.food !== 4 || s.total.food !== 4 || s.worked !== 1) return 'L2: ' + G.store.food + '/' + a.stress;
+      const stock = () => ['food', 'bandage', 'antivenom', 'oil'].map(k => G.store[k] || 0).join();
+      if (stock() !== '2,2,2,2' || a.stress !== 8 || goodsCount(s.last.goods) !== 8 || s.total.goods !== 8 || s.worked !== 1) return 'L2: ' + stock() + '/' + a.stress;
       if (G.week !== w0 + 1) return 'calendar';
-      workRecall(a.id); G.store.food = 0; a.stress = 0; put('lodge', b, 0, 'game'); week();
-      if (G.store.food !== 2 || b.stress !== 16) return 'L1: ' + G.store.food + '/' + b.stress;
+      workRecall(a.id); G.store = { food: 8, bandage: 0, antivenom: 8, oil: 16 }; a.stress = 0; put('lodge', b, 0, 'game'); week();
+      if (stock() !== '8,4,8,16' || b.stress !== 16) return 'L1: ' + stock() + '/' + b.stress;
       workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
       return (G.gold === g + 540 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
     });
@@ -74,15 +78,36 @@
       return (worksData().sites.mine.worked === 5 && h.stress === 40) || 'Careful, Level 2: ' + worksData().sites.mine.worked + ' weeks';
     });
     await step('works: a full storehouse takes what fits; pelts pay for the rest and the plan goes on', async () => {
-      const [a, b] = await setup(5, 5000); put('lodge', a, 2, 'game'); G.store.food = storeCap('food') - 2; let g = G.gold; week();
-      const s = worksData().sites.lodge;
-      if (G.store.food !== storeCap('food') || s.last.food !== 2 || a.stress !== 6 || a.work !== 'lodge' || G.gold !== g + 120) return 'partial: ' + JSON.stringify(s.last);
+      const [a, b] = await setup(5, 5000); put('lodge', a, 2, 'game'); const fill = () => { for (const k in PROVISIONS) G.store[k] = storeCap(k); };
+      fill(); G.store.food -= 2; G.store.flare = 0; let g = G.gold; week();
+      const s = worksData().sites.lodge; // 10 supplies: 2 fit, 8 are sold at 20g; flares are not the lodge's business
+      if (G.store.food !== storeCap('food') || goodsCount(s.last.goods) !== 2 || a.stress !== 6 || a.work !== 'lodge' || G.gold !== g + 160 || G.store.flare) return 'partial: ' + JSON.stringify(s.last);
       workRecall(a.id); put('lodge', b, 1, 'game'); g = G.gold; week(); const st = b.stress;
-      return (b.work === 'lodge' && st === 8 && G.gold === g + 160 && !s.last.food) || 'full: ' + JSON.stringify(s.last) + ' stress ' + st;
+      return (b.work === 'lodge' && st === 8 && G.gold === g + 160 && !goodsCount(s.last.goods)) || 'full: ' + JSON.stringify(s.last) + ' stress ' + st;
     });
     await step('works: pelts pay gold with no storehouse room needed; a changed plan takes effect next week', async () => {
       const [a] = await setup(5, 5000); put('lodge', a, 1, 'game'); G.store.food = storeCap('food') - 1; workSet('lodge', 'plan', 'pelts');
       const g = G.gold; week(); return (G.gold === g + 160 && a.work === 'lodge' && G.store.food === storeCap('food') - 1) || 'pelts: ' + (G.gold - g);
+    });
+  }
+
+  async function smokeWorksCamp(step) {
+    await step('works: the camp teaches +2 / +3 XP, never past 80% of the best hero, and sends home whoever has nothing left to learn', async () => {
+      const [top, a, b] = await setup(5, 5000); G.roster.forEach(h => { h.xp = 0; }); top.xp = 20; top.level = 2; // the camp stops at 16
+      if (!worksBuild('veterans', 0)) return 'not built';
+      if (!/Too close to your best/.test(workWhy(top, 'veterans'))) return 'the best hero may train: ' + workWhy(top, 'veterans');
+      if (!put('veterans', a, 1, 'drill')) return 'refused: ' + workWhy(a, 'veterans');
+      week(); const s = worksData().sites.veterans;
+      if (a.xp !== 2 || a.stress !== 8 || s.last.xp !== 2 || s.total.xp !== 2 || s.last.gold) return 'drill: ' + a.xp + '/' + a.stress;
+      workSet('veterans', 'plan', 'hard'); week(); if (Number(a.xp) !== 5 || Number(a.stress) !== 24) return 'hard drill: ' + a.xp + '/' + a.stress;
+      a.xp = 15; a.stress = 0; week(); if (a.xp !== 16 || a.work || s.last.home.why !== 'taught') return 'limit: ' + a.xp + ' ' + JSON.stringify(s.last);
+      b.xp = 16; return /Too close/.test(workWhy(b, 'veterans')) || 'a hero at the limit may train';
+    });
+    await step('works: 6 bandages and 6 antivenom fit the pack while a hunter works, 4 again once they come home', async () => {
+      const [a] = await setup(5, 5000); for (const k in PROVISIONS) G.store[k] = storeCap(k);
+      const pack = () => { const p = fullPack(); return [p.food, p.oil, p.bandage, p.antivenom].join(); };
+      if (pack() !== '4,8,4,4') return 'without a lodge: ' + pack(); put('lodge', a, 1, 'game'); if (pack() !== '4,8,6,6') return 'with a hunter: ' + pack();
+      const p = fullPack(); workRecall(a.id); const q = fitProv(p); return (q.bandage === 4 && q.antivenom === 4) || 'a pack over the limit marched';
     });
   }
 
@@ -109,7 +134,7 @@
       const [a] = await setup(5, 9999); put('lodge', a, 1, 'game'); week(); const s = worksData().sites.lodge;
       if (worksCanMove('lodge', 0) || worksCanMove('lodge', 2)) return 'moved onto itself or off the plots';
       if (worksData().cleared.includes(1)) return 'plot 1 cleared too early';
-      if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.food !== 4) return 'move lost something';
+      if (!worksMove('lodge', 1) || s.plot !== 1 || a.work !== 'lodge' || s.total.goods !== 8) return 'move lost something';
       return (worksOnPlot(0) === '' && worksOnPlot(1) === 'lodge' && worksData().cleared.includes(1)) || 'plots wrong';
     });
     await step('works: a week at home needs a worksite, delivers it, frees the relief houses, and never comes twice in a row', async () => {
@@ -125,7 +150,11 @@
       let n = normalizeSave(g); if (!n || n.works.cleared.length || Object.keys(n.works.sites).length || n.roster[0].work) return 'old save';
       g.works = { cleared: [5, 1], sites: { mine: { plot: 1, plan: 'nope', stop: 'wild', weeks: 7 }, castle: { plot: 0 } } }; g.roster[1].work = 'mine'; g.roster[2].work = 'lodge';
       n = normalizeSave(JSON.parse(JSON.stringify(g))); if (!n) return 'broken save refused';
+      g.works.sites.lodge = { plot: 0, plan: 'game', total: { gold: 40, food: 6 }, last: { week: 1, gold: 0, food: 3 } }; // rations, before 2026-12-22
+      const o = normalizeSave(JSON.parse(JSON.stringify(g))).works.sites.lodge; delete g.works.sites.lodge;
+      if (o.total.goods !== 6 || o.total.gold !== 40 || o.last.goods.food !== 3) return 'old rations: ' + JSON.stringify(o);
       const m = n.works.sites.mine; if (n.works.sites.castle || !m || m.plan !== 'seam' || m.stop !== 'careful' || m.weeks !== 0) return 'repair: ' + JSON.stringify(n.works);
+      if (m.total.goods !== 0 || m.total.xp !== 0) return 'totals: ' + JSON.stringify(m.total);
       return (n.works.cleared.join() === '1' && n.roster[1].work === 'mine' && !n.roster[2].work) || 'cleared ' + n.works.cleared + ' ' + n.roster[2].work;
     });
   }
@@ -169,10 +198,10 @@
   const tap = sel => { const el = /** @type {HTMLElement | null} */ ($(sel)); if (!el || /** @type {any} */ (el).disabled) return false; el.click(); return true; };
 
   async function smokeWorksBuild(step) {
-    await step('works build: both tray rows are open from the start; picking lights the 2 plots; Cancel pays nothing; a tap on a plot pays once', async () => {
+    await step('works build: all three tray rows are open from the start; picking lights the 2 plots; Cancel pays nothing; a tap on a plot pays once', async () => {
       await DEV.toVillage({ best: '0', tray: '1', freeze: '1' }); G.gold = 3000; renderVillage();
       const row = id => /** @type {HTMLButtonElement | null} */ ($('.vplan[data-a1="' + id + '"]'));
-      if (!row('lodge') || !row('mine')) return 'tray rows: both should be open at best 0';
+      if (!row('lodge') || !row('mine') || !row('veterans')) return 'tray rows: all should be open at best 0';
       G.gold = C('mine') - 50; renderVillage(); const poor = $$('.vplan[disabled]').map(e => e.textContent).join();
       if (row('mine') || !/Need 50g/.test(poor)) return 'mine 50g short: ' + poor;
       G.gold = 3000; renderVillage();
@@ -208,9 +237,10 @@
   }
 
   async function smokeWorksPages(step) {
-    await step('works pages: both site pages render (worker, idle, empty), nothing reads undefined or NaN', async () => {
+    await step('works pages: all three site pages render (worker, idle, empty), nothing reads undefined or NaN', async () => {
       await DEV.toVillage({ works: '1', freeze: '1' });
-      for (const id of ['lodge', 'mine']) {
+      worksData().sites.veterans = { ...worksData().sites.mine, plan: 'drill' }; G.roster[5].xp = 40;
+      for (const id of ['lodge', 'mine', 'veterans']) {
         for (const mode of ['worker', 'idle', 'nobody']) {
           const w = workerAt(id); if (w) w.work = null;
           if (mode === 'worker') { const h = G.roster[1]; h.level = 2; h.work = id; worksData().sites[id].left = 2; }
@@ -242,10 +272,10 @@
       if (!$('.vwk[title*="working"]')) return 'no worker figure beside the site';
       if (!/At the Hunter's lodge/.test(conditionOf(h)[1]) || !/Hunter's lodge/.test(heroTags(h))) return 'condition / tag missing';
       gotoEmbark(); await DEV.sleep(40); if (!/1 away/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
-      await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store.food = 0; G.week++; worksWeek(); render();
+      await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store = {}; G.week++; worksWeek(); render();
       const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
-      if (!tile || !/Brought <b>4 rations/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
-      if (G.gold !== g0 || worksData().sites.lodge.total.food !== 4) return 'ledger';
+      if (!tile || !/Brought <b>8 supplies/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);
+      if (G.gold !== g0 || worksData().sites.lodge.total.goods !== 8) return 'ledger';
       villageOpenBoard(); return (/Brought/.test($('#vboard-panel').textContent) && /Idle: assign a hero/.test($('#vboard-panel').textContent)) || 'board panel text';
     });
   }
@@ -270,7 +300,7 @@
   }
 
   async function smokeWorks(step) {
-    await smokeWorksRules(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); await smokeWorksPages(step); await smokeWorksWalks(step);
+    await smokeWorksRules(step); await smokeWorksCamp(step); await smokeWorksLinks(step); await smokeWorksMap(step); await smokeWorksBuild(step); await smokeWorksPages(step); await smokeWorksWalks(step);
   }
   Object.assign(DEV, { smokeWorks });
 })(window.DEV);

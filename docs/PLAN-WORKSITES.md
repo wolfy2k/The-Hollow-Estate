@@ -42,7 +42,7 @@ reports what happened; the site's page keeps a ledger.
 | 7 | The player picks a **work plan**: *Work* (what), *For* (how long), *Stop if* (stress line). Output is **delivered automatically** (no Collect button). |
 | 8 | Both worksites cost **stress only**, never HP. A worker can never reach stress 100 at a worksite. |
 | 9 | **Any hero can work** (Level 1 included): **experience** sets output and stress (table below). No "Level 2" or "has marched" rule. |
-| 10 | Workers gain **no XP** while working. |
+| 10 | Workers gain **no XP** while working. **Changed 2026-12-22:** except at the Veterans' camp, the third site (two plots, so the player picks two of three). |
 | 11 | **Nothing on the map** shows output (no coins, sacks or plates on the site). Reports appear only on the **Notice Board** and in the site's ledger. |
 | 12 | A worker shows in the Roster, on the hero page (with **Call home**), in the embark list (greyed) and stands by the site on the map. |
 | 13 | Old saves are not migrated; a missing field reads as empty (no sites). |
@@ -53,7 +53,7 @@ a full storehouse ends the lodge's plan; worksite gold is not counted in `G.stat
 each site's ledger; a worksite can be moved to the other plot for free when it is cleared and empty; a cleared plot stays cleared after
 its worksite is demolished.
 
-> **Changed 2026-12-22:** yields doubled, a full larder no longer ends the hunt, and a week at home exists: see `docs/DESIGN-ECONOMY.md` 4a and `TUNE.works`; the numbers below are the first draft.
+> **Changed 2026-12-22:** yields doubled, a full larder no longer ends the hunt, and a week at home exists; the lodge brings supplies of four kinds instead of rations, and the Veterans' camp trains heroes: see `docs/DESIGN-ECONOMY.md` 4a and `TUNE.works`; the numbers below are the first draft.
 
 ## Numbers (`TUNE.works` in `js/data-tuning.js`)
 

@@ -63,9 +63,9 @@ interface Hero {
 /** A worksite beside the road (docs/PLAN-WORKSITES.md). */
 interface WorkSite {
   plot: number; plan: string; weeks: number; stop: string; left: number | null;
-  total: { gold: number; food: number }; worked: number;
-  last?: { week: number; gold?: number; food?: number; idle?: boolean;
-    home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' } };
+  total: { gold: number; goods: number; xp: number }; worked: number;
+  last?: { week: number; gold?: number; goods?: Record<string, number>; xp?: number; who?: string; idle?: boolean;
+    home?: { id: string; name: string; stress: number; why: 'stop' | 'weeks' | 'taught' } };
 }
 
 /** A language pack, js/lang/<code>.js (see js/i18n.js, docs/TEXTS.md). */

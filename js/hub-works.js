@@ -1,17 +1,23 @@
 /* The Hollow Estate · js/hub-works.js
-   Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge and the Gold mine, building and moving them,
-   who may work there, and what a week that advances delivers. No drawing here (see village-works.js).
+   Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
+   camp (three sites, two plots), building and moving them, who may work there, and what a week that advances delivers.
+   No drawing here (see village-works.js).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
- lodge:{n:Tx('Hunter\'s lodge'),img:'v-lodge',d:Tx('Rations and pelts from the woods'),plans:{game:Tx('Hunt game'),pelts:
+ lodge:{n:Tx('Hunter\'s lodge'),img:'v-lodge',d:Tx('Supplies and pelts from the woods'),plans:{game:Tx('Provision the road'),pelts:
    Tx('Trap for pelts')},
-  about:Tx('A hunter works the woods for the storehouse: rations for the road, or pelts sold for gold. When the larder is full, pelts '
-    +'take the place of meat.')},
+  about:Tx('A hunter works the woods for the storehouse: meat, tallow for the lamps, bandages and herbs, always what is shortest. What '
+    +'finds no room is sold as pelts. While a hunter works here, the party may carry {bandage} bandages and {antivenom} antivenom.',{
+    bandage:PROVISIONS.bandage.max+TUNE.works.packBonus.bandage,antivenom:PROVISIONS.antivenom.max+TUNE.works.packBonus.antivenom})},
  mine:{n:Tx('Gold mine'),img:'v-goldmine',d:Tx('Gold from the hill, week by week'),plans:{seam:Tx('Work the seam'),deep:Tx('Dig deep')},
-  about:Tx('A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.')}});
+  about:Tx('A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.')},
+ veterans:{n:Tx('Veterans\' camp'),img:'v-veterans',d:Tx('Trains the heroes who lag behind'),
+  plans:{drill:Tx('Drill'),hard:Tx('Hard drill')},
+  about:Tx('Old soldiers, two war wagons and a great deal of straw. A hero who stays learns without marching, but only up to {pct}% of '
+    +'the experience of your best hero.',{pct:Math.round(TUNE.works.xpCap*100)})}});
 /** Names of the "Stop if" lines (the stress numbers are TUNE.works.stops). */
 const WORKSTOPS=/** @type {Record<string,string>} */({careful:Tx('Careful'),steady:Tx('Steady'),hard:Tx('Hard')});
 /** G.works, created empty if missing (fixtures, hand-edited saves). */
@@ -31,9 +37,20 @@ function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
 function workPlan(id){ const s=worksData().sites[id]; return TUNE.works.sites[id].plans[s.plan]; }
 /** Stress a week of `plan` costs hero `h` (experience halves or doubles it). */
 function weekStress(h,plan){ return Math.round(plan.stress*TUNE.works.stressMult[clamp(h.level,0,TUNE.works.stressMult.length-1)]); }
-/** Goods a week of `plan` brings when hero `h` works it. */
+/** What a week of `plan` brings when hero `h` works it: gold, a number of supplies, XP for the hero. */
 function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,T.yieldMult.length-1);
- return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,food:plan.food?T.rations[lv]:0}; }
+ return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,goods:plan.goods?T.goods[lv]:0,xp:plan.xp||0}; }
+/** XP hero `h` can still gain at the camp: nobody trains past TUNE.works.xpCap of the roster's best. */
+function trainRoom(h){ return Math.max(0,Math.floor(Math.max(...G.roster.map(x=>x.xp))*TUNE.works.xpCap-h.xp)); }
+/** `n` supplies shared out over the storehouse, each to the emptiest shelf: what goes where, and how many found no room. */
+function shareGoods(n){ const T=TUNE.works,goods=/** @type {Record<string,number>} */({}),have=k=>(G.store[k]||0)+(goods[k]||0);
+ for(;n>0;n--){ const k=T.goodsKinds.filter(x=>have(x)<storeCap(x)).sort((a,b)=>have(a)/storeCap(a)-have(b)/storeCap(b))[0];
+  if(!k)break; goods[k]=(goods[k]||0)+1; }
+ return {goods,left:n}; }
+/** How many supplies a {kind: count} record holds. */
+function goodsCount(g){ return Object.values(g||{}).reduce((a,n)=>a+n,0); }
+/** Most of a provision a party may carry: its pack limit, and more bandages and antivenom while someone works at the lodge. */
+function packMax(k){ return PROVISIONS[k].max+(workerAt('lodge')&&TUNE.works.packBonus[k]||0); }
 /** Why a worksite cannot be built now ('' = it can). */
 function worksBuildWhy(id){ const T=TUNE.works.sites[id];
  return !T?Tx('Unknown site'):worksData().sites[id]?Tx('Built'):!worksFreePlots().length?Tx('No free plot')
@@ -42,7 +59,7 @@ function worksBuildWhy(id){ const T=TUNE.works.sites[id];
 function worksBuild(id,plot){ plot=+plot; const T=TUNE.works.sites[id],W=worksData();
  if(!T||worksBuildWhy(id)||!worksFreePlots().includes(plot))return false;
  G.gold-=T.cost; if(!W.cleared.includes(plot))W.cleared.push(plot);
- W.sites[id]={plot,plan:Object.keys(T.plans)[0],weeks:0,stop:'careful',left:null,total:{gold:0,food:0},worked:0};
+ W.sites[id]={plot,plan:Object.keys(T.plans)[0],weeks:0,stop:'careful',left:null,total:{gold:0,goods:0,xp:0},worked:0};
  return true; }
 /** Can the site move to `plot` (any other empty plot)? Free of charge (the new plot is cleared too), keeps worker, plan and ledger. */
 function worksCanMove(id,plot){ const s=worksData().sites[id];
@@ -60,6 +77,7 @@ function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return Tx('No such 
  if(h.resting)return Tx('Resting');
  if(h.affliction)return Tx('Afflicted: treat them first');
  if(restLeavesShort(h))return SHORT_WHY;
+ if(workPlan(id).xp&&!trainRoom(h))return Tx('Too close to your best hero to learn here');
  const line=TUNE.works.stops[s.stop];
  return h.stress+weekStress(h,workPlan(id))>line?
    Tx('Too stressed for {x} (stress {x2})',{x:WORKSTOPS[s.stop],x2:Math.round(h.stress)}):''; }
@@ -78,22 +96,25 @@ function workSet(id,field,value){ const s=worksData().sites[id],T=TUNE.works; if
  else return;
  SFX.click(); worksSaved(); }
 /** What the coming week brings from site `id` with its worker: null = nobody there, or the stress line sends them home first.
- *  A hunter whose meat does not fit the storehouse brings pelts for the rest, so a full larder never ends the plan. */
+ *  What the storehouse has no room for comes as pelts, so a full larder never ends the hunt.
+ *  Null too when a trainee has nothing left to learn. */
 function workWeek(id){ const s=worksData().sites[id],h=workerAt(id); if(!s||!h)return null;
- const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p); if(h.stress+st>TUNE.works.stops[s.stop])return null;
- const food=Math.min(y.food,Math.max(0,storeCap('food')-(G.store.food||0)));
- const pelts=y.food?weekYield(h,TUNE.works.sites.lodge.plans.pelts).gold*(1-food/y.food):0;
- return {stress:st,gold:y.gold+Math.round(pelts),food}; }
-/** A worker leaves a site: `why` is stop (stress line) or weeks (plan finished). */
+ const p=workPlan(id),st=weekStress(h,p),y=weekYield(h,p),xp=p.xp?Math.min(p.xp,trainRoom(h)):0;
+ if(h.stress+st>TUNE.works.stops[s.stop]||p.xp&&!xp)return null;
+ const {goods,left}=shareGoods(y.goods);
+ return {stress:st,gold:y.gold+left*TUNE.works.peltGold,goods,xp}; }
+/** A worker leaves a site: `why` is stop (stress line), weeks (plan finished) or taught (nothing left to learn). */
 function worksEnd(s,h,why){ h.work=null; s.left=null; if(!s.last||s.last.week!==G.week)s.last={week:G.week};
  s.last.home={id:h.id,name:h.name,stress:Math.round(h.stress),why}; }
 /** One site's week. The worker is sent home BEFORE a week that would pass the stress line, so they never exceed it. */
 function worksSiteWeek(id,s){ const h=workerAt(id);
  if(!h){ s.last={week:G.week,idle:true}; return; }
- const y=workWeek(id); if(!y)return worksEnd(s,h,'stop');
- h.stress+=y.stress; G.gold+=y.gold; G.store.food=(G.store.food||0)+y.food;
- s.total.gold+=y.gold; s.total.food+=y.food; s.worked++; s.last={week:G.week,gold:y.gold,food:y.food};
- if(s.left!=null&&--s.left<=0)worksEnd(s,h,'weeks'); }
+ const taught=()=>!!workPlan(id).xp&&!trainRoom(h),y=workWeek(id); if(!y)return worksEnd(s,h,taught()?'taught':'stop');
+ h.stress+=y.stress; h.xp+=y.xp; G.gold+=y.gold; for(const k in y.goods)G.store[k]=(G.store[k]||0)+y.goods[k];
+ s.total.gold+=y.gold; s.total.goods+=goodsCount(y.goods); s.total.xp+=y.xp; s.worked++;
+ s.last={week:G.week,gold:y.gold,goods:y.goods,xp:y.xp,who:h.name};
+ if(s.left!=null)s.left--;
+ if(s.left===0||taught())worksEnd(s,h,s.left===0?'weeks':'taught'); }
 /** A week advances (a return from an expedition, or the dev menu): every site delivers by itself. Not on "Turned back". */
 function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSiteWeek(id,W.sites[id])); }
 /** The week turns over (a return from an expedition, or a week at home): rested heroes are back, the relief beds and rounds are free

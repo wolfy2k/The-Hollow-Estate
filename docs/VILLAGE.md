@@ -86,7 +86,7 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
 - **Forest exception.** The static world never changes, with one exception: `vClear` opens a small blob at a plot once it is in `G.works.cleared`
   (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
   Nothing else in the forest moves. `villageTerrain`'s cache key includes `G.works.cleared`.
-- **Build mode.** The tray lists the worksites after the houses. Picking one (`UI.vPlace = 'lodge'`) lights the free plots
+- **Build mode.** The tray lists the three worksites after the houses (two plots: the third reads "No free plot" until one is pulled down). Picking one (`UI.vPlace = 'lodge'`) lights the free plots
   (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): every other empty plot lights
   ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged. A lit plot is a dashed 2x2 square (`.vplot`).
 - **On the map** a site is a button `.vws` with art and a plate showing only its name. Its worker stands beside it (tap = hero page; hidden in Build
@@ -131,7 +131,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 9 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge` and `v-goldmine` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
+| `assets/v-*.webp` | cut-out, high-angle art: 9 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `villageNeeds`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (hero rules; the roster dialog and hero page are drawn in `village-pages.js`, hero upgrades, `recruit`).

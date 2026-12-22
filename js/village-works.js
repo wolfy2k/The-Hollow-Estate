@@ -72,14 +72,17 @@ function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id);
 function worksGround(e,moved){ const place=worksIsSite(UI.vPlace),sel=!UI.vPlace&&worksIsSite(UI.vSel); if(!place&&!sel)return false;
  if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vgate,.vcamp,.vloc'))return true;
  if(place)toast(Tx('Pick a plot outside the village.')); else{ UI.vSel=null; renderVillage(); } return true; }
-/** What a week of `plan` brings a hero, as words: "120g", "3 rations", or both. */
-function worksYieldText(h,plan){ const y=weekYield(h,plan);
- return [y.gold?`${y.gold}g`:'',y.food?Txn(y.food,'{n} ration','{n} rations'):''].filter(Boolean).join(' · '); }
+/** Gold, a number of supplies and XP as words: "120g", "8 supplies", "+2 XP", or several. */
+function worksWords(gold,goods,xp){
+ return [gold?`${gold}g`:'',goods?Txn(goods,'{n} supply','{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
+/** What a week of `plan` brings a hero, as words. */
+function worksYieldText(h,plan){ const y=weekYield(h,plan); return worksWords(y.gold,y.goods,y.xp); }
+/** Delivered supplies by name: "3 Rations, 2 Bandages". */
+function worksGoodsText(goods){ return Object.keys(goods||{}).map(k=>`${goods[k]} ${PROVISIONS[k].n}`).join(', '); }
 /** Ledger chips of a site: last week's report, the total, weeks worked. */
-function worksLedger(id,s){ const l=s.last,t=s.total;
- const words=(g,f)=>[g?`${g}g`:'',f?Txn(f,'{n} ration','{n} rations'):''].filter(Boolean).join(' · ');
- const sum=id==='lodge'?words(t.gold,t.food)||Tx('nothing yet'):`${t.gold}g`;
- const last=!l||l.week!==G.week?'':l.idle?Tx('idle'):words(l.gold,l.food)||Tx('nothing');
+function worksLedger(s){ const l=s.last,t=s.total,sum=worksWords(t.gold,t.goods,t.xp)||Tx('nothing yet');
+ const last=!l||l.week!==G.week?'':l.idle?Tx('idle')
+  :[worksWords(l.gold,0,l.xp),worksGoodsText(l.goods)].filter(Boolean).join(' · ')||Tx('nothing');
  return pgChips([last&&Tx('Last week: {last}',{last}),Tx('In total: {sum}',{sum}),Tx('Weeks worked: {worked}',{worked:s.worked})]); }
 /** One line of choice buttons: a label, then a button per choice (the current one pressed). */
 function worksChoice(label,btns){
@@ -93,24 +96,27 @@ function worksPlanRows(id,s,w){ const T=TUNE.works,W=WORKSITES[id],ref=w||{level
  const long=T.weeks.map(n=>({label:n?Txn(n,'{n} week','{n} weeks'):Tx('Until stopped'),act:'workSetWeeks',a1:id,a2:n,pressed:s.weeks===n}));
  const stop=Object.keys(T.stops).map(k=>({label:`${WORKSTOPS[k]} ${T.stops[k]}`,act:'workSetStop',a1:id,a2:k,pressed:s.stop===k}));
  return `<div class="ws-plan">${worksChoice(Tx('Work'),work)+worksChoice(Tx('For'),long)+worksChoice(Tx('Stop if'),stop)}</div>`; }
+/** At the camp: how far hero `h` is towards the next level ("" elsewhere, and at the top level). */
+function worksXpText(h,plan){ const p=plan.xp&&xpProgress(h); return p?` · ${Tx('XP {have}/{need} to the next level',p)}`:''; }
 /** The worker: portrait, stress, weeks left, how long until the line stops them, and Call home. */
 function worksWorkerHTML(id,s,w){ const st=weekStress(w,workPlan(id)),n=Math.max(0,Math.floor((TUNE.works.stops[s.stop]-w.stress)/st));
  const left=s.left!=null?Txn(s.left,'{n} week left','{n} weeks left'):Tx('Until stopped');
  const est=n?Txn(n,'About {n} week before {x} stops them.','About {n} weeks before {x} stops them.',{x:WORKSTOPS[s.stop]}):
    Tx('{x} stops them next week.',{x:WORKSTOPS[s.stop]});
  return `<p class="small ws-est">${est}</p>`
-  +pgList([pgRow(w,pgStress(w,w.stress+st)+`<span class="small">${left}</span>`,
+  +pgList([pgRow(w,pgStress(w,w.stress+st)+`<span class="small">${left}${worksXpText(w,workPlan(id))}</span>`,
    `<div class="act">${uiBtn({label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
 /** With nobody at work: every hero, ready ones first, each with Assign or the reason they cannot. */
 function worksPickHTML(id){ const plan=workPlan(id);
  const row=h=>{ const why=workWhy(h,id),y=worksYieldText(h,plan);
-  return pgRow(h,pgStress(h,h.stress+weekStress(h,plan))+`<span class="small">${Tx('A week: {y}',{y})}</span>`,
+  return pgRow(h,pgStress(h,h.stress+weekStress(h,plan))+`<span class="small">${Tx('A week: {y}',{y})}${worksXpText(h,plan)}</span>`,
    why?pgOffBtn(Tx('Assign'),why):`<div class="act">${uiBtn({label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
- return pgWhy(Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
+ return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain experience and stress each week.')
+   :Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
   +pgList(pgOrder(G.roster,h=>!workWhy(h,id)).map(row),Tx('No heroes. The stagecoach brings more.')); }
 /** The page of a worksite: ledger, the three plan rows, then the worker or the list of heroes to send. */
 function pageWorksite(id){ const s=worksData().sites[id],w=workerAt(id);
- return worksLedger(id,s)+worksPlanRows(id,s,w)+(w?worksWorkerHTML(id,s,w):worksPickHTML(id)); }
+ return worksLedger(s)+worksPlanRows(id,s,w)+(w?worksWorkerHTML(id,s,w):worksPickHTML(id)); }
 /** On the hero page of a worker: where they work, with Call home and a way to the site's page. */
 function heroWorkHTML(h){ const s=h.work&&worksData().sites[h.work]; if(!s)return ''; const W=WORKSITES[h.work];
  const left=s.left!=null?` · ${Txn(s.left,'{n} week left','{n} weeks left')}`:'';
@@ -122,9 +128,11 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
  for(const id of worksStanding()){ const s=worksData().sites[id],l=s.last,W=WORKSITES[id],here=l&&l.week===G.week,o={img:W.img};
   const add=t=>r.push(need(id,W.n,t,'villageWorksite',id,o));
   if(here&&l.gold)add(Tx('Paid <b>{gold}g</b> last week',{gold:l.gold}));
-  if(here&&l.food)add(Txn(l.food,'Brought <b>{n} ration</b>','Brought <b>{n} rations</b>'));
+  const n=here?goodsCount(l.goods):0; if(n)add(Txn(n,'Brought <b>{n} supply</b>','Brought <b>{n} supplies</b>'));
+  if(here&&l.xp)add(Tx('<b>{first}</b> learned <b>+{xp} XP</b>',{first:first(l.who),xp:l.xp}));
   if(here&&l.home)add(Tx('<b>{first}</b> came home: {x}',{first:first(l.home.name),x:l.home.why==='stop'?
-    Tx('stress {stress} ({x})',{stress:l.home.stress,x:WORKSTOPS[s.stop]}):Tx('plan finished')}));
+    Tx('stress {stress} ({x})',{stress:l.home.stress,x:WORKSTOPS[s.stop]}):
+    l.home.why==='taught'?Tx('nothing more to learn'):Tx('plan finished')}));
   if(!workerAt(id))add(Tx('Idle: assign a hero')); }
  for(const id of Object.keys(TUNE.works.sites))if(!worksBuildWhy(id)){ const W=WORKSITES[id];
   r.push(need(id,W.n,Tx('A site outside the village: <span class="gold">{cost}g</span>',{cost:TUNE.works.sites[id].cost}),'hubBuild',null
@@ -160,8 +168,9 @@ function worksWorkersHTML(geo){ if(UI.vBuild)return '';
    +`${glow}<i class="vwk-flip" style="transform:scaleX(1)"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`; }).join(''); }
 /** What a week at home would bring now, as words ('' = nobody works, or their stress line sends them home). */
 function homeYieldText(){ const all=worksStanding().map(workWeek).filter(Boolean);
- const g=all.reduce((a,y)=>a+y.gold,0),f=all.reduce((a,y)=>a+y.food,0);
- return [g?`+${g}g`:'',f?Txn(f,'+{n} ration','+{n} rations'):''].filter(Boolean).join(' · '); }
+ const sum=f=>all.reduce((a,y)=>a+f(y),0);
+ const g=sum(y=>y.gold),n=sum(y=>goodsCount(y.goods)),xp=sum(y=>y.xp);
+ return [g?`+${g}g`:'',n?Txn(n,'+{n} supply','+{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
 /** The "Stay home" strip (embark page and worksite pages): only once a worksite stands. */
 function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWhy(),y=homeYieldText();
  return `<div class="pg-up ws-home"><div class="pg-up-txt"><b>${Tx('A week at home')}</b>

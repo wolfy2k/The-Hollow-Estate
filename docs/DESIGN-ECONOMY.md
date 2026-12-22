@@ -125,19 +125,26 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 
 ---
 
-## 4a. Pracoviště za vesnicí (Lovecká chata a Zlatý důl)
+## 4a. Pracoviště za vesnicí (Lovecká chata, Zlatý důl a Tábor veteránů)
 
 Plán, rozhodnutí vlastníka a pravidla: `docs/PLAN-WORKSITES.md`. Čísla jsou na jednom místě, v `TUNE.works` (`js/data-tuning.js`); tabulku výnosů a
 zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypíše `npm run balance -- --works`.
 
 - **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, jsou v lese dvě čtvercové parcely 2×2 (sever a jih od cesty), jediná místa, kde se dá postavit; hráč si vybere, kam.
-  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Zlatý důl `1500g`**, obojí od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
-- **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Hunt game* `4` dávky jídla + stres `8`,
-  *Trap for pelts* `160g` + stres `8` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
-- **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, dávky jídla 2 / 4 / 5 / 6. Dělník nikdy nedosáhne stresu 100
-  (plán skončí PŘED týdnem, který by překročil zvolenou hranici, nejvýš 90), neztrácí HP a nedostává XP.
+  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
+- **Dvě parcely, tři pracoviště** (owner 2026-12-22): hráč si vybírá dvě ze tří: důl dává zlato, chata zásoby, tábor zkušené hrdiny. Výměna = zbourat a zaplatit
+  nové. Zamítnuté varianty třetí stavby (měřeno): dvůr na ◆/♟ (vesnice hotová moc brzy), hlídka na cestě (−0,4 boje na výpravu), světlejší ohně (pomáhají jen silným).
+- **Pracovní plán** (Work / For / Stop if): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,
+  *Trap for pelts* `160g` + stres `8`; tábor *Drill* `+2 XP` + stres `8`, *Hard drill* `+3 XP` + stres `16` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
+- **Chata zásobuje celou výpravu** (owner 2026-12-22; jen maso nedávalo smysl, výprava sní 1–2 dávky): jídlo, obvazy, protijed a olej, každý kus do nejprázdnější
+  police (`shareGoods`, `goodsKinds`); co se nevejde, je za `20g` jako kožešiny. Klíče, lopaty a světlice zůstávají Supplies. Dokud na chatě někdo pracuje,
+  unese výprava **6 obvazů a 6 protijedů** místo 4 (`packMax`, `packBonus`); jídlo ani olej ne (12 oleje dalo silné partě +30 % zlata).
+- **Tábor veteránů učí jen ty, kdo zaostávají:** nikdo se tu nedostane nad `80 %` XP nejlepšího hrdiny (`trainRoom`, `xpCap`); kdo tam dojde, vrátí se domů sám.
+  XP nezávisí na úrovni, stres ano. Silného hráče tak nezrychluje, pomáhá po ztrátě hrdiny.
+- **Zkušenost určuje výnos a stres** (hrdina Level 1 až 4): výnos ×0,5 / ×1 / ×1,25 / ×1,5, stres ×2 / ×1 / ×0,75 / ×0,5, zásoby 4 / 8 / 10 / 12. Dělník nikdy nedosáhne stresu 100
+  (plán skončí PŘED týdnem, který by překročil zvolenou hranici, nejvýš 90), neztrácí HP a kromě tábora nedostává XP.
 - **Výnos se doručí sám** při každém týdnu, který posune výprava (`worksWeek()` po `G.week++`); „Turned back“ týden neposouvá. Plné skladiště plán chaty neukončí:
-  doručí se, co se vejde, a za zbytek přinese lovec kožešiny (zlato). Zlato z pracovišť se nepočítá do `G.stats.goldEarned`. Výnos neroste s `G.path.best`; Taverna ano (`reliefMult`), takže pozdní dělník stojí víc na udržení.
+  doručí se, co se vejde, a zbytek se prodá jako kožešiny (zlato). Zlato z pracovišť se nepočítá do `G.stats.goldEarned`. Výnos neroste s `G.path.best`; Taverna ano (`reliefMult`), takže pozdní dělník stojí víc na udržení.
 - **Úleva ve střední hře** (owner 2026-12-22: „člověk by je měl prostě chtít“): výnosy ×2, ceny beze změny. Obě pracoviště nesou v simulaci ~380g týdně
   s jídlem (~16 % příjmu), návratnost ~6–7 týdnů; tempo bossů se měřitelně nemění. Strop: nejlepší týden obou (`780g`) zůstává pod polovinou výpravy.
 - **Týden doma** (`homeWeek`, `stayHome`): se stojícím pracovištěm nemusí nikdo pochodovat; pracoviště doručí, odpočívající se vrátí, Taverna, Opatství

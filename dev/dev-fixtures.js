@@ -75,12 +75,13 @@
     await waitFor(() => $$('img').every(im => im.complete), 2500);
     await sleep(40);
   }
-  /** ?works=stakes (nothing built) | 1 (lodge on plot 0 with a Level 2 worker, mine on plot 1 idle) | lodge | mine (that one only). */
+  /** ?works=stakes (nothing built) | 1 (lodge on plot 0 with a Level 2 worker, mine on plot 1 idle) | lodge | mine | veterans (that one only; the camp with a Level 1 trainee). */
   function worksFixture(w) {
     G.gold = Math.max(G.gold, 5000); if (w === 'stakes') return;
     while (G.roster.length < 6) G.roster.push(newHero('knight'));
-    for (const id of ['lodge', 'mine']) if (w === '1' || w === id) worksBuild(id, id === 'lodge' ? 0 : 1);
+    for (const id of ['lodge', 'mine', 'veterans']) if (w === '1' && id !== 'veterans' || w === id) worksBuild(id, id === 'lodge' ? 0 : 1);
     if (worksData().sites.lodge) { const h = G.roster[0]; h.level = 1; h.stress = 12; h.work = 'lodge'; }
+    if (worksData().sites.veterans) { G.roster[0].xp = Math.max(G.roster[0].xp, 30); const h = G.roster[1]; h.level = 0; h.xp = 2; h.stress = 8; h.work = 'veterans'; }
   }
   /** Estate discovered with initial quests posted, then `done` counted estate expeditions. */
   function estateState(done) {

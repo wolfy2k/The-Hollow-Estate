@@ -142,10 +142,14 @@ const TUNE={
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)
  works:{
   sites:{
-   lodge:{cost:1000,plans:{game:{food:true,stress:8},pelts:{gold:160,stress:8}}},
-   mine:{cost:1500,plans:{seam:{gold:240,stress:8},deep:{gold:360,stress:16}}}},
+   lodge:{cost:1000,plans:{game:{goods:true,stress:8},pelts:{gold:160,stress:8}}},
+   mine:{cost:1500,plans:{seam:{gold:240,stress:8},deep:{gold:360,stress:16}}},
+   veterans:{cost:1200,plans:{drill:{xp:2,stress:8},hard:{xp:3,stress:16}}}},
   plots:2,
-  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], rations:[2,4,5,6], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
+  yieldMult:[.5,1,1.25,1.5], stressMult:[2,1,.75,.5], goods:[4,8,10,12], // by h.level 0..3 (shown Level 1..4; higher levels use the last)
+  // the lodge fills the emptiest of these shelves first; an item that fits nowhere becomes pelts (gold each); while anyone works there
+  // the party may carry packBonus more; the camp trains nobody past xpCap of the best hero's XP
+  goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = until stopped); Stop if: stress line
  },
  exterior:{

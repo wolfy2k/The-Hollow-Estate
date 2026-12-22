@@ -151,7 +151,8 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
  <p style="margin:8px 0">${
    Tx('<b class="gold">A week</b> passes with every expedition. Heroes learn from the battles they win: raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
-     +'brings gold or rations every week a hero works there, and while one stands you may also spend a week at home.')}</p>
+     +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
+     +'stands you may also spend a week at home.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each run; you '
      +'only see it on the signpost just before it. Rest by the fire once (it heals, eases stress and relights the lantern), use oil '
