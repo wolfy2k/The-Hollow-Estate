@@ -25,7 +25,7 @@ function extSceneLights(s){
    const hasObj=extRoomHasObj(rm);
    if((EXP.map.adj[roomId]||[]).length){
     const px=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+off;
-    if(px>-120&&px<VW+120)out.push({x:px-22,r:60,a:.42,col:'255,204,114'});
+    if(px>-120&&px<VW+120)out.push({x:px-22,r:60,a:.42*signpostLight(rm),col:'255,204,114'});
    }
    if(rm.type==='milestone'||(rm.type==='rest'&&!rm.cleared)||(rm.type==='curio'&&!rm.cleared&&/Shrine/.test(rm.curio||''))){
     const ox=(PORTRAIT?VW*.78:VW*.87)+off;

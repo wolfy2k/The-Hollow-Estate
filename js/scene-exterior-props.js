@@ -38,22 +38,29 @@ function extSignHint(r){
 /** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
     the signpost must not shift sideways when the party finishes with the object. */
 function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest'||rm.type==='milestone'); }
-/* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost. */
-function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
+/** How brightly a crossroads' signpost lantern burns, 0 (out) … 1: the party lights it from its own lantern, so it follows the
+    light and fades between its bands. The camp fire keeps a camp's signpost bright. */
+function signpostLight(room){ if(room&&room.type==='milestone')return 1;
+ const B=TUNE.torch,v=clamp(EXP.torch,0,100),P=[[0,0],[1,.25],[B.dim,.45],[B.bright,.78],[B.radiant,1],[101,1]];
+ const i=Math.max(1,P.findIndex(p=>v<p[0])),[a,x]=P[i-1],[b,y]=P[i]; return x+(y-x)*(v-a)/(b-a); }
+/** Outline of a board: a notched hand-hewn plank with a split end, a wood chip and an arrow tip. */
+function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2; ctx.beginPath();
+ ctx.moveTo(x0+3,y0); ctx.lineTo(x0+bw*.44,y0+.6); ctx.lineTo(x0+bw*.47,y0+2.6); ctx.lineTo(x0+bw*.5,y0+.3);
+ ctx.lineTo(x1-tip,y0); ctx.lineTo(x1,by); ctx.lineTo(x1-tip,y1);
+ ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath(); }
+/* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost (`lit`: signpostLight; boards that
+   always read and the one pointed at stay bright). */
+function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  const info=extSignInfo(r),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone'; // plank = its words
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-3,w:bw+8,h:bh+6});
- sceneLight(x0+bw/2,by,bw*.78,bh*1.6,ctx.globalAlpha);
+ const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
  ctx.fillStyle='rgba(2,4,9,.7)';
  ctx.beginPath(); ctx.moveTo(x0-2,y0+4.5); ctx.lineTo(x1-tip,y0+4.5); ctx.lineTo(x1+1,by+4.5);
  ctx.lineTo(x1-tip,y1+4.5); ctx.lineTo(x0-2,y1+4.5); ctx.closePath(); ctx.fill();
- // notched hand-hewn timber plank with split end & wood chip
- ctx.beginPath();
- ctx.moveTo(x0+3,y0); ctx.lineTo(x0+bw*.44,y0+.6); ctx.lineTo(x0+bw*.47,y0+2.6); ctx.lineTo(x0+bw*.5,y0+.3);
- ctx.lineTo(x1-tip,y0); ctx.lineTo(x1,by); ctx.lineTo(x1-tip,y1);
- ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath();
+ signPlankPath(ctx,x0,y0,bw,bh,tip);
  const pg=ctx.createLinearGradient(0,y0,0,y1);
  if(hover){ pg.addColorStop(0,'#72542b'); pg.addColorStop(.5,'#4c3518'); pg.addColorStop(1,'#281a0b'); }
  else if(summitOn()){ pg.addColorStop(0,'#5c6470'); pg.addColorStop(.5,'#3a414c'); pg.addColorStop(1,'#1d2129'); } // enamel trail plate
@@ -95,6 +102,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s){
  ctx.fillStyle='rgba(190,224,252,.56)';
  for(const [ix,ih] of [[x0+bw*.26,7],[x0+bw*.64,5.5],[x0+bw*.71,8]]){
   ctx.beginPath(); ctx.moveTo(ix-2,y1); ctx.lineTo(ix,y1+ih); ctx.lineTo(ix+2,y1); ctx.closePath(); ctx.fill(); }
+ if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,bw,bh+8,tip); ctx.fill(); } // dark wood, clear lettering
  drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec);
  ctx.restore();
 }
@@ -162,7 +170,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  ctx.fillStyle='rgba(228,242,255,.9)';
  ctx.beginPath(); ctx.ellipse(postX-1,topY,pw*.74,5.5,-.06,Math.PI,0); ctx.closePath(); ctx.fill();
  if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);
- drawSignpostLantern(ctx,t,postX,topY,pw);
+ const lit=signpostLight(rm); drawSignpostLantern(ctx,t,postX,topY,pw,lit);
  const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
  const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
@@ -174,14 +182,18 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const bw=PORTRAIT?Math.min(VW*(hasObj?.45:.58),hasObj?172:216):(hasObj?clamp(VW*.165,182,208):clamp(VW*.195,214,258));
  kids.forEach((r,idx)=>{
   const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
-  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s);
+  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit);
  });
  ctx.restore();
 }
-/* Scrolled wrought-iron bracket and four-pane peaked gothic crossroads lantern. */
-function drawSignpostLantern(ctx,t,postX,topY,pw){
+/* Scrolled wrought-iron bracket and four-pane peaked gothic crossroads lantern, `lit` 0 (out, dark glass) … 1:
+   a weak flame turns orange and gutters. */
+function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1){
  const lx=postX-28,ly=topY+24;
- const glow=.76+.18*(reducedMotion()?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9);
+ const rm=reducedMotion(),gutter=rm||lit>=.6?1:1+(.6-lit)*Math.sin(t*9.7)*Math.sin(t*4.3);
+ const glow=(.76+.18*(rm?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9))*gutter;
+ const on=lit>0?1:0,halo=on*glow*(.8+.2*lit),flame=on*glow*(.62+.38*lit),R=22+52*lit;
+ const w=(r,g,b,a)=>`rgba(${r},${Math.round(g*(.58+.42*lit))},${Math.round(b*(.25+.75*lit))},${a})`; // weaker = redder
  const swing=extSway(t,postX*.01)*.05;
  ctx.strokeStyle='#0d121a'; ctx.lineWidth=3; ctx.lineCap='round';
  ctx.beginPath();
@@ -189,12 +201,12 @@ function drawSignpostLantern(ctx,t,postX,topY,pw){
  ctx.lineTo(lx,ly-11);
  ctx.moveTo(postX-pw*.5,topY+27); ctx.quadraticCurveTo(postX-19,topY+14,lx+7,topY+10);
  ctx.stroke();
- sceneLight(lx,ly+3,104,100,ctx.globalAlpha);
+ sceneLight(lx,ly+3,8+96*lit,10+90*lit,ctx.globalAlpha*(on?1:.3));
  ctx.save(); ctx.globalCompositeOperation='screen';
- const lg=ctx.createRadialGradient(lx,ly+3,2,lx,ly+3,74);
- lg.addColorStop(0,`rgba(255,212,122,${.58*glow})`); lg.addColorStop(.55,`rgba(255,168,72,${.2*glow})`);
+ const lg=ctx.createRadialGradient(lx,ly+3,2,lx,ly+3,R);
+ lg.addColorStop(0,w(255,212,122,.58*halo)); lg.addColorStop(.55,w(255,168,72,.2*halo));
  lg.addColorStop(1,'rgba(255,156,60,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly+3,74,0,6.283); ctx.fill(); ctx.restore();
+ ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly+3,R,0,6.283); ctx.fill(); ctx.restore();
  ctx.save(); ctx.translate(lx,ly-11); ctx.rotate(swing); ctx.translate(-lx,-(ly-11));
  ctx.fillStyle='#171e28'; ctx.strokeStyle='#04070d'; ctx.lineWidth=1.8;
  ctx.beginPath(); ctx.moveTo(lx-10.5,ly-6); ctx.lineTo(lx,ly-15); ctx.lineTo(lx+10.5,ly-6); ctx.closePath();
@@ -205,8 +217,8 @@ function drawSignpostLantern(ctx,t,postX,topY,pw){
  ctx.beginPath(); ctx.moveTo(lx-8,ly-6); ctx.lineTo(lx+8,ly-6); ctx.lineTo(lx+6.2,ly+14); ctx.lineTo(lx-6.2,ly+14);
  ctx.closePath(); ctx.fill(); ctx.stroke();
  const gg=ctx.createRadialGradient(lx,ly+3,1,lx,ly+3,10);
- gg.addColorStop(0,`rgba(255,248,214,${.96*glow})`); gg.addColorStop(.6,`rgba(255,196,92,${.9*glow})`);
- gg.addColorStop(1,`rgba(204,108,34,${.82*glow})`);
+ gg.addColorStop(0,w(255,248,214,.96*flame)); gg.addColorStop(.6,w(255,196,92,.9*flame));
+ gg.addColorStop(1,w(204,108,34,.82*flame));
  ctx.fillStyle=gg;
  ctx.beginPath(); ctx.moveTo(lx-5.6,ly-3.8); ctx.lineTo(lx+5.6,ly-3.8); ctx.lineTo(lx+4.4,ly+11.5);
  ctx.lineTo(lx-4.4,ly+11.5); ctx.closePath(); ctx.fill();

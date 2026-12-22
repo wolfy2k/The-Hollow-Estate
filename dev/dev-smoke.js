@@ -534,6 +534,9 @@
           scene().mapOpen = true; renderMinimap(); const b = $(`#minimap [data-a1="${id}"]`);
           if (b.textContent[0] !== sign.ic[0] || !key.includes(sign.ic[0])) bad = `light ${band}: board ${sign.ic}, map ${b.textContent}`;
           if (!b.getAttribute('aria-label').includes(sign.lbl) || !doorName(id).includes(sign.lbl)) bad = 'spoken name differs in light ' + band; } }
+      const lamp = t => { EXP.torch = t; return signpostLight(EXP.map.rooms[EXP.room]); }, lit = [0, 1, 12, 25, 40, 50, 75, 100].map(lamp);
+      if (lit[0] !== 0 || lit[7] !== 1 || lit.some((v, i) => i > 0 && i < 7 && v <= lit[i - 1])) bad = 'the signpost lantern ignores the light: ' + lit;
+      EXP.torch = 0; if (signpostLight({ type: 'milestone' }) !== 1) bad = 'a camp signpost went dark';
       Object.assign(r, was); EXP.torch = 60; scene().mapOpen = false; renderMinimap(); return !bad || bad;
     });
     await step('camps: oil on the road (oilOnRoad), food/rest only at camps; new best gives a crest', async () => {

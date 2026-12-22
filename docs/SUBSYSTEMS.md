@@ -30,7 +30,8 @@
 - **Light is knowledge** (`js/expedition-dark.js`): the light band decides what signposts, Summit clearings and location doors
   read (`signVeil`, `doorSight`, kinds in `darkKind`; boards, planks, plaques, both maps and spoken names all use these), hides foes' intents (`intentVeil`), shrinks scouting (`darkScout`) and, in Pitch Black on
   the road and the Summit, lets a will-o'-wisp lead astray (`strayTarget`). Light changes no damage, accuracy or loot. Rules: `docs/DESIGN-ROAD.md`.
-- **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`.
+- **Light & dark**: `sceneDarkness` (scene-render.js) lays one offscreen veil over the scene; the lantern's reach shrinks with `EXP.torch`,
+  and the signpost lantern and its boards dim with it (`signpostLight`; camps, always-read boards and the one pointed at stay bright).
   Anything that must stay readable in the dark (lamps, clickable boards/doors/objects, camp fires) calls `sceneLight(x,y,rx,ry,a)` in world
   coords while drawing; figures call `sceneFigureLight` (one pool per side). The lantern (`js/scene-lantern-art.js`: chain, brass, flame) and its glass (`lanternGlass`, four panes = light bands) is
   the light gauge, carried or set down at camp (`lanternBody`); the Light button beside Map (4-pane gauge = band +
