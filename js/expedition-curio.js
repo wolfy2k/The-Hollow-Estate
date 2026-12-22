@@ -26,7 +26,7 @@ function locLootTier(lm){ return EXP.locScale?lm*(1+(EXP.tier-1)*TUNE.locations.
 /** pay: the gold rolls' multiple (a won fight's fightPay; else where the party stands: areaPay). */
 /** Award one loot roll. src 'fight' (a won fight) or 'find' (a stash or curio): on the road each has its own gold multiple. */
 function gainLoot(kind,x,pay=areaPay(),src='find'){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),E=TUNE.exterior;
- const dark=(EXP.torch<TUNE.torch.dim?TUNE.torch.darkLootMult:1)*(isExterior()?(src==='fight'?E.fightGoldMult:E.findGoldMult):1),s=scene();
+ const dark=isExterior()?(src==='fight'?E.fightGoldMult:E.findGoldMult):1,s=scene(); // road gold: fights pay, finds hold heirlooms
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark*pay); EXP.gold+=g; SFX.coin();
   floater(x,objTopY(8),'+'+g+' gold','#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
@@ -178,9 +178,8 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
  await gsleep(300);
  let msg=gainLoot('loot'); await gsleep(380);
- const dk=EXP.torch<TUNE.torch.dim?TUNE.torch.darkFindMult:1; // the dark hides richer stashes
- if(Math.random()<TUNE.expedition.treasureHeirloomChance*dk)msg+=' '+gainLoot('heirloom');
- if(Math.random()<TUNE.expedition.treasureTrinketChance*dk){await gsleep(380); msg+=' '+gainLoot('trinket');}
+ if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
+ if(Math.random()<TUNE.expedition.treasureTrinketChance){await gsleep(380); msg+=' '+gainLoot('trinket');}
  room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ EXP.relics++;

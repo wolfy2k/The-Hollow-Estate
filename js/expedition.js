@@ -146,17 +146,16 @@ const LIGHT_BANDS=['Pitch Black','Flickering','Dim','Bright','Radiant'];
 function torchBandFloor(band){ const B=TUNE.torch; return [0,1,B.dim,B.bright,B.radiant][band]; }
 function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
 /** What a light band does, most important first: [text, 'good'|'bad'|'none', short text for narrow bars] (read from TUNE). */
-function torchEffects(band=torchBand()){ const B=TUNE.torch,pc=x=>Math.round(Math.abs(x)*100);
+function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior();
  /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
- const walk=B.walkStress[band],wk=walk?[e(`+${walk} stress per step`,'bad')]:[];
- if(band===4)return [e(`Foes −${pc(1-B.enemyDmgRadiant)}% dmg`,'good',`Foes −${pc(1-B.enemyDmgRadiant)}%`),...wk];
- if(band===3)return wk.length?wk:[e('No effect','none')];
- if(band===2)return [e(`+${B.roundStressLow} stress per fight round`,'bad',`+${B.roundStressLow} stress`),...wk];
- const st=band===0?B.roundStressDark:B.roundStressDim;
- return [e(`Foes +${pc(B.enemyDmgDark-1)}% dmg`,'bad',`Foes +${pc(B.enemyDmgDark-1)}%`),
-  e(`+${st} stress per fight round`,'bad',`+${st} stress`),
-  ...wk,
-  e(`Finds ×${B.darkLootMult} gold, ×${B.darkFindMult} heirlooms`,'good',`Finds ×${B.darkLootMult}`),e(`Crit +${B.heroCritDark}`,'good'),e(`Foe acc +${B.enemyAccDark}`,'bad')]; }
+ const walk=B.walkStress[band],round=[B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band];
+ const st=[...(walk?[e(`+${walk} stress per step`,'bad',`+${walk} stress`)]:[]),...(round?[e(`+${round} stress per fight round`,'bad')]:[])];
+ if(band===4)return [e(ext?'Uncharted boards read':'Rooms ahead in plain view','good',ext?'Reads Uncharted':'Clear view')];
+ if(band===3)return [e(ext?'Signposts read in full':'No effect','none')];
+ if(band===2)return [...st,e(ext?'Signposts: no Fit or gold':'Fewer rooms scouted','bad',ext?'Signs dim':'Less scouting')];
+ if(band===1)return [...st,e('Foe intents unclear','bad'),e(ext?'Signposts: only foes, finds, tracks':'Half the scouting','bad')];
+ return [...st,e('Foe intents unseen','bad'),e(ext?'Signposts unseen':'No scouting','bad'),
+  ...(ext?[e(`Wisps lead astray (${Math.round(B.strayChance*100)}%)`,'bad','Wisps')]:[])]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return place().rooms[r.type]||'A Room'; }
 function roomFlavor(r){ if(isExterior())return exteriorRoomFlavor(r);

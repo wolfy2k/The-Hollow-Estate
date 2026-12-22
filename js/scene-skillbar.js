@@ -116,7 +116,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  C.hoverSkill=null; // the bar is rebuilt below; hover is re-read from the pointer
  if(C.phase!=='player'||!u||u.side!=='hero'){
   bar.onpointerover=bar.onpointerleave=null;
-  const it=u&&u.side==='enemy'&&!u.stun?u._intent:null;
+  const it=u&&u.side==='enemy'&&!u.stun?intentVeil(u._intent):null;
   const head=u?esc(u.name)+(it?' — '+esc(it.label)+(it.tgt?(it.tgt==='all'?' · all ranks':' → rank '+it.tgt):''):' acts…'):isExterior()?'The road holds its breath…':place().stirs;
   const hc=it?it.col:u&&u.side==='enemy'?'#ffab9e':'#ffe9b8';
   bar.innerHTML=`<div class="turn-status" title="Tap to hurry"><span class="ts-head"

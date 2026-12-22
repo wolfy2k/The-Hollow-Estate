@@ -1,0 +1,36 @@
+/* The light is knowledge (owner decision 2026-12-22): the darker the lantern, the less the road's signposts and the foes' intents
+   tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
+   damage, accuracy, crits or loot; not knowing costs nerve instead (TUNE.torch.walkStress, roundStress*). Bands: torchBand(). */
+
+/** A board the light cannot read at all: every unvisited board in Pitch Black, and an Uncharted one below Radiant. Camps, the
+    village edge and location gates always read. */
+function signHidden(r,band=torchBand()){
+ if(!r||r.visited||r.type==='milestone'||r.type==='location'||r.type==='entrance')return false;
+ return band===0||(!!r.uncharted&&band<4); }
+
+/** A signpost as the light lets it read: in full from Bright up; Dim drops the Fit word and the gold; Flickering shows the kind
+    only (foes, a find, a track). */
+function signVeil(r,info,band=torchBand()){
+ if(band>=3||r.type==='milestone'||r.type==='location')return info;
+ if(r.type==='battle'){ const th=r.threat||2;
+  return band===2?{ic:'⚔'.repeat(th),lbl:['Weak foes','Foes','Hard foes'][th-1],col:'#d8b490'}:{ic:'⚔',lbl:'Foes',col:'#c8a890'}; }
+ if(band===2)return {...info,lbl:info.lbl.split(' · ')[0]};
+ if(r.type==='curio'||r.type==='treasure')return {ic:'✧',lbl:'Something glints',col:'#c8c0a8'};
+ return {ic:'·',lbl:'A track',col:'#b0bccb'}; }
+
+/** A foe's intent as the light shows it: whole from Dim up; Flickering hides what it does but not whom it means; Pitch Black
+    hides both. */
+function intentVeil(it,band=torchBand()){
+ if(!it||band>=2)return it;
+ if(band===1)return {...it,kind:'unseen',label:'? Unclear',short:'',col:'#9aa6b8'};
+ return {kind:'unseen',label:'? Unseen',short:'',col:'#8a96a8',tgt:''}; }
+
+/** Pitch Black on the road: a will-o'-wisp may lead the party to another unvisited board of this crossroads (strayChance). */
+function strayTarget(nextId){
+ const M=EXP.map,alt=(M.adj[EXP.room]||[]).filter(i=>i!==nextId&&!M.rooms[i].visited&&!['milestone','location'].includes(M.rooms[i].type));
+ if(torchBand()>0||!alt.length||Math.random()>=TUNE.torch.strayChance)return nextId;
+ narrate('A pale light bobs between the spruce. You follow it — and the track underfoot is not the one you chose.',4200);
+ return pick(alt); }
+
+/** Inside a location the dark also hides what lies in the rooms ahead: the chance to scout them shrinks with the light. */
+function darkScout(chance,band=torchBand()){ return chance*[0,.5,1,1,1][band]; }

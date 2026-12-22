@@ -126,10 +126,10 @@ function showHelp(){ SFX.click(); modal(`<h2>The Estate Ledger — How to Play</
  your furthest camp.</p>
  <p style="margin:8px 0"><b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what
  is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now.
- Radiant: foes deal ${Math.round((1-TUNE.torch.enemyDmgRadiant)*100)}% less damage. Dim: +${TUNE.torch.roundStressLow} stress
- to each hero every fight round and +${TUNE.torch.walkStress[2]} every step. Below ${TUNE.torch.dim}: foes hit harder
- and surer and every step frays nerves (up to +${TUNE.torch.walkStress[0]} in the pitch dark),
- but finds pay ×${TUNE.torch.darkLootMult} gold and hold more heirlooms.
+ The light is what you know. Radiant reads even Uncharted boards; Bright reads every signpost in full.
+ Dim: signposts lose their Fit and gold, +${TUNE.torch.walkStress[2]} stress every step and +${TUNE.torch.roundStressLow} every fight round.
+ Flickering: signposts show only foes, a find or a track, foes' intents only whom they mean, +${TUNE.torch.walkStress[1]} a step.
+ Pitch Black: nothing reads, intents are unseen, will-o'-wisps may lead you astray, +${TUNE.torch.walkStress[0]} a step.
  Lantern oil restores ${TUNE.torch.oilGain} and can be poured anywhere. On the Ještěd Road, food and rest
  only work at a camp,
  and resting by its fire relights the lantern to at least ${TUNE.exterior.restTorchFloor}.</p>

@@ -24,17 +24,31 @@ const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 const fitAt = (ctx, threat, dd) => { const f = ctx.roadBoardFit({ threat, depth: (ctx.EXP.depth || 0) + dd }); return f ? FITS.indexOf(f.label) : 3; };
 
 /** Board choice at the current crossroads. */
+/** What the bot can read of a board at this light (the game's signHidden / signVeil): {kind, threat, fit} — kind 'hidden' (nothing),
+    'foes' (threat 0 when unread), 'find' (a stash or a curio, unread which), or the board's type; fit only from Bright up. */
+function seen(ctx, r) {
+  const band = ctx.torchBand();
+  if (r.type === 'milestone') return { kind: 'milestone' };
+  if (ctx.signHidden(r)) return { kind: 'hidden' };
+  if (r.type === 'battle') return { kind: 'foes', threat: band >= 2 ? r.threat || 2 : 0, fit: band >= 3 ? ctx.roadBoardFit(r) : null };
+  if (band === 1) return { kind: r.type === 'curio' || r.type === 'treasure' ? 'find' : 'empty' };
+  return { kind: r.type };
+}
+
+/** The bot's board: it reads only what the light shows (seen); a tie keeps the board order (the crossroads is shuffled). */
 function pickBoard(ctx, p) {
   const ids = ctx.EXP.map.adj[ctx.EXP.room] || [], rooms = ids.map(id => ctx.EXP.map.rooms[id]);
-  if (p.boards === 'read') { const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press);
-    const rank = r => r.type === 'milestone' ? 0 : r.type === 'battle' && !r.uncharted
-      ? (FITS.indexOf((ctx.roadBoardFit(r) || { label: 'Brutal' }).label) <= ok ? 1 : 7) + FITS.indexOf(ctx.roadBoardFit(r).label) / 10
-        + (r.threat || 2) / 100 : r.uncharted ? 6 : { treasure: 2, empty: 3, curio: 4 }[r.type] ?? 5;
-    return rooms.sort((a, b) => rank(a) - rank(b))[0]; }
-  const mode = p.boards !== 'auto' ? p.boards : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
-  const rank = r => r.type === 'milestone' ? 0 : r.uncharted ? 6 : r.type === 'battle' ? (mode === 'fight' ? 1 : 7) + (r.threat || 2) / 10
-    : { treasure: 2, empty: 3, curio: 4 }[r.type] ?? 5;
-  return rooms.sort((a, b) => rank(a) - rank(b))[0];
+  const plain = { treasure: 2, find: 2.5, empty: 3, curio: 4, hidden: 6 };
+  const mode = p.boards === 'read' ? 'read' : p.boards !== 'auto' ? p.boards
+    : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
+  const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press);
+  const rank = r => { const v = seen(ctx, r);
+    if (v.kind === 'milestone') return 0;
+    if (v.kind !== 'foes') return plain[v.kind] ?? 5;
+    if (mode === 'read') { if (v.fit) return (FITS.indexOf(v.fit.label) <= ok ? 1 : 7) + FITS.indexOf(v.fit.label) / 10 + v.threat / 100;
+      return v.threat === 0 ? 5 : v.threat < 3 ? 1 + v.threat / 100 : 7; } // unread Fit: take Weak/Foes, avoid Hard; unread size: wary
+    return (mode === 'fight' ? 1 : 7) + (v.threat || 2) / 10; };
+  return rooms.map((r, i) => [rank(r) + i / 1000, r]).sort((a, b) => a[0] - b[0])[0][1];
 }
 
 /** Turn-home reason at a camp ('' = march on). */

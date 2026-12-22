@@ -16,7 +16,10 @@ function extSignInfo(r){
  if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:`Go in · ${n} quest${n===1?'':'s'}`,col:'#cdb8ff'}; }
- if(r.uncharted)return {ic:'?',lbl:'Uncharted',col:'#b6d2ec'};
+ if(signHidden(r))return {ic:'?',lbl:r.uncharted&&torchBand()>0?'Uncharted':'Unseen in the dark',col:'#b6d2ec'};
+ return signVeil(r,extSignFull(r)); }
+/** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
+function extSignFull(r){
  if(r.type==='battle'){ const th=r.threat||2;
   // everything a win pays (loot + bonus purses, x fightPay: easy fights pay less; darkness can add more)
   const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10);

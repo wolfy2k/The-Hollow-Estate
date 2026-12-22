@@ -453,6 +453,20 @@
       const walked = extStepsWalked(); EXP.startCamp = 0;
       return (bonus === campDepthOf(1) && walked === 0) || `steps walked ${bonus}/${walked}`;
     });
+    await step('dark: signposts and intents read less as the light falls; a will-o\'-wisp leads astray', async () => {
+      await toExterior({ depth: '2' }); const adj = EXP.map.adj[EXP.room], rs = adj.map(i => EXP.map.rooms[i]);
+      const foe = { type: 'battle', threat: 2, depth: EXP.depth + 1, visited: false }, read = t => { EXP.torch = t; return extSignInfo(foe); };
+      if (!/g$/.test(read(60).lbl)) return 'Bright foes board shows no gold: ' + read(60).lbl;
+      if (/g$/.test(read(30).lbl) || read(30).ic !== '⚔⚔') return 'Dim board: ' + read(30).ic + ' ' + read(30).lbl;
+      if (read(10).lbl !== 'Foes' || read(0).ic !== '?') return 'Flickering/Pitch board: ' + read(10).lbl + ' / ' + read(0).ic;
+      const it = { kind: 'attack', label: '⚔ Attack', short: 'x', col: '#fff', tgt: '1-2' };
+      if (intentVeil(it, 2) !== it || intentVeil(it, 1).tgt !== '1-2' || intentVeil(it, 0).tgt) return 'intents not veiled by light';
+      const ch = TUNE.torch.strayChance; TUNE.torch.strayChance = 1; EXP.torch = 0;
+      const free = adj.filter(i => !EXP.map.rooms[i].visited && EXP.map.rooms[i].type !== 'milestone');
+      let led; try { led = strayTarget(free[0]); } finally { TUNE.torch.strayChance = ch; }
+      EXP.torch = 60; const strayOk = free.length < 2 ? led === free[0] : led !== free[0];
+      return (strayOk && rs.length > 0) || 'wisp did not lead astray: ' + led + ' of ' + free.join(',');
+    });
     await step('camps: oil on the road (oilOnRoad), food/rest only at camps; new best gives a crest', async () => {
       await toExterior({ depth: '2' });
       EXP.torch = 40; const oil0 = EXP.prov.oil; EXP.prov.oil = Math.max(1, oil0); const o1 = EXP.prov.oil; useOil();

@@ -29,7 +29,7 @@ const RULES = [
   [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy']],
   [/^js\/embark\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
-  [/^js\/(expedition-(exterior|camp|gate|curio|walk|finish)|locations|scene-exterior[\w-]*)\.js$/, ['road', 'location', 'mine', 'summit']],
+  [/^js\/(expedition-(exterior|camp|dark|gate|curio|walk|finish)|locations|scene-exterior[\w-]*)\.js$/, ['road', 'location', 'mine', 'summit']],
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit']],

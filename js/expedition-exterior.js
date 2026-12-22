@@ -114,7 +114,7 @@ function exteriorRoomFlavor(r){
 function extStepTorch(to){
  const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
  EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
- if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. On the road, oil only burns at a camp, and resting by its fire relights the lantern — reach the next one.');
+ if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light the signposts lose their detail and every step frays nerves; in the Flickering dark you barely know what lies ahead or what foes intend, and in Pitch Black the will-o’-wisps lead you astray. Oil burns anywhere.');
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
@@ -176,7 +176,7 @@ function isLabelledQuiet(r){ return isQuietTrack(r)&&!r.uncharted; }
 async function moveExteriorTo(nextId){
  const s=scene();
  if(s.busy||EXP.combat||EXP.over||s.ended||EXP.roadLeg)return;
- if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return;
+ if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return; nextId=strayTarget(nextId); // Pitch Black: a wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
  hint(isLabelledQuiet(EXP.map.rooms[nextId])?'A long, quiet road… there is no hurrying it':'Marching up the Ještěd road… tap to hurry');
@@ -334,7 +334,7 @@ function extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H){
  const btns=allShown.map(r=>{
   const [x,y]=pos[r.id],here=r.id===EXP.room,reach=!onRoad&&adj.includes(r.id);
   const activeDest=onRoad&&leg.to===r.id;
-  const unk=!!r.uncharted&&!r.visited;
+  const unk=signHidden(r);
   const icon=unk?'?':r.type==='milestone'||r.type==='entrance'?'⌂':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':'·';
   const cls=[here?'here':r.visited?'visited':'scouted',r.cleared&&r.visited&&!here?'cleared':'',
    reach?'reachable':'',r.type==='milestone'?'ms-node':'',unk?'uncharted-node':''].join(' ');

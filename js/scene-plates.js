@@ -94,7 +94,7 @@ function drawStressBar(ctx,u,x,y,w,pm,H,bx,bw,f){
 }
 /* the intent chip's own glyph per kind (⚔ attack, ⚔+ heavy, ⚔⚔ all, ↯ dread,
    ● bleed, ☣ blight, ⇤ moving); label colours come from intentOf */
-const INTENT_GLYPH={attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'↯',bleed:'●',blight:'☣',dot:'☣',move:'⇤'};
+const INTENT_GLYPH={unseen:'?',attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'↯',bleed:'●',blight:'☣',dot:'☣',move:'⇤'};
 /* The enemy's intent for the plate. Outside the anim phase this may call
    intentOf (it rolls the next skill once and keeps it — exactly what the
    telegraph always did), memoised so it is not recomputed every frame.
@@ -111,7 +111,7 @@ function intentCached(u,C){ if(C.phase==='anim')return u._intent||null;
    then "+n". */
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
-  const it=intentCached(u,C);
+  const it=intentVeil(intentCached(u,C));
   if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true,it.short||'',it.tgt||'']); }
  if(u.dd)chips.push(['☠ DD','#ff5040']);
  if(u.dots&&u.dots.bleed)chips.push(['●'+u.dots.bleed.rounds,'#ff6a5c']);

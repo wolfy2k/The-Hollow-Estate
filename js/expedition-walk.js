@@ -80,7 +80,7 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
  s.partyOff=0; s.partyOffT=0; s.walking=0; }
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
- if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. In Dim light every fight round frays nerves; below a quarter, horrors hit harder — and loot is richer. Burn Oil from Supplies (or in combat, free once per turn) to push the light back up.');
+ if(EXP.torch<TUNE.torch.bright)tut('torch','The lantern is fading: its glass shows the light left. The darker it burns, the less you see of the rooms ahead and of what foes intend, and the more every step frays nerves. Burn Oil from Supplies (or in combat, free once per turn) to push the light back up.');
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  const roll=Math.random();
@@ -156,7 +156,7 @@ async function moveToRoom(id){ const s=scene();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
  if(!wasVisited){ to.visited=true; EXP.explored++;
-  EXP.map.adj[id].forEach(n=>{ if(Math.random()<TUNE.expedition.roomScoutChance)EXP.map.rooms[n].scouted=true; }); }
+  EXP.map.adj[id].forEach(n=>{ if(Math.random()<darkScout(TUNE.expedition.roomScoutChance))EXP.map.rooms[n].scouted=true; }); }
  summitEnter(to);
  s.busy=false; save(); updateHUD(); checkObjective();
  if(to.type==='boss'&&!to.cleared){ narrate(roomFlavor(to),4200); await gsleep(900); enterRoomCombat(); }

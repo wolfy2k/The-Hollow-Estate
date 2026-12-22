@@ -6,14 +6,13 @@
 const TUNE={
  torch:{
   radiant:75, bright:50, dim:25,
-  darkLootMult:1.5, enemyAccDark:5, heroCritDark:4,
-  darkFindMult:1.5, // below dim, a stash's heirloom and trinket chances are this many times higher (gold uses darkLootMult)
-  enemyDmgDark:1.2, enemyDmgRadiant:.9,
+  // the light is knowledge (js/expedition-dark.js): it changes no damage, crit or loot, only what you can read and your nerve
   roundStressDark:4, roundStressDim:2, // per fight round: Pitch Black / Flickering (below dim)
   roundStressLow:1,                     // per fight round in Dim light (dim..bright): the light costs nerve before it is critical
   walkStep:[6,9], oilGain:25,
-  walkStress:[6,3,1,0,0], // stress per step (a road leg or a room walked) by light band: Pitch Black, Flickering, Dim, Bright, Radiant
-  oilOnRoad:true              // oil can be poured anywhere on the road (else only at a camp)
+  walkStress:[10,5,2,0,0], // stress per step (a road leg or a room walked) by light band: Pitch Black, Flickering, Dim, Bright, Radiant
+  oilOnRoad:true,             // oil can be poured anywhere on the road (else only at a camp)
+  strayChance:.25             // Pitch Black on the road: a will-o'-wisp leads the party to another board than the one chosen
  },
  combat:{
   skillPct:10, // Guild Hall training: +% to a hero's damage, healing, bleed and blight per level

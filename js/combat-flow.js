@@ -40,7 +40,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   await skillSupport(actor,skill,t,fx,s);
   if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(TUNE.ms.turnEnd); return; }
   C.threat=null; // the blow lands: the telegraph has done its job
-  const acc=skill.acc+ast.acc+(EXP.torch<TUNE.torch.dim&&actor.side==='enemy'?TUNE.torch.enemyAccDark:0);
+  const acc=skill.acc+ast.acc;
   const hitChance=clamp(acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
   if(Math.random()*100>hitChance){
    const dodged=tst.dodge>=TUNE.combat.dodgeThreshold;
@@ -51,13 +51,11 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    setTimeout(()=>{t.lean=0;},380/scene().speed); // check-ok: speed-scaled
    clog(`${esc(actor.name)}’s ${skill.n} misses ${esc(t.name)}.`);
    updateHUD(); await gsleep(500); return; }
-  const critChance=skill.crit+ast.crit+(EXP.torch<TUNE.torch.dim&&actor.side==='hero'?TUNE.torch.heroCritDark:0);
+  const critChance=skill.crit+ast.crit;
   const crit=Math.random()*100<critChance;
   let dmg=0;
   if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100);
    if(t.mark>0)dmg*=TUNE.combat.markMult;
-   if(actor.side==='enemy'&&EXP.torch<TUNE.torch.dim)dmg*=TUNE.torch.enemyDmgDark;
-   if(actor.side==='enemy'&&EXP.torch>=TUNE.torch.radiant)dmg*=TUNE.torch.enemyDmgRadiant;
    dmg*=1-tst.prot/100;
    if(crit)dmg*=TUNE.combat.critMult;
    dmg=Math.max(1,Math.round(dmg)); }
