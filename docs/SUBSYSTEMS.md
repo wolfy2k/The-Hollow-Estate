@@ -51,7 +51,9 @@ Owner's rule: **read at the top, play at the bottom; one panel, one message at a
 - Place: wide screens under the top bar; phones just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band
   free); a phone on its side above the dock in a fight, under the top bar while walking.
 - `showEvent(title,sub,{icon,bad,more,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn
-  waits for it: `await msgHold()` (`endTurn` does it for Death's Door); a tap ends it.
+  waits for it: `await msgHold()` (`endTurn` does it for Death's Door); a tap, Space, Enter or Esc ends it (on the player's
+  turn Space and Enter belong to the skill). With another
+  event waiting, in a fight, it makes way after `TUNE.ms.eventQueue`.
 - `showGain(title,gainTake(),{story,note})`: what a fight, chest or find gave, one total (`gainLoot` / `gainAdd` collect it). Stays until the
   party moves on (`narrRelease`).
 - `guide` / `tut`: a tip with "Got it". `narrate(text)`: a quiet line of story, in a fight only with `fight=true` (its start, a boss).

@@ -18,8 +18,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
   const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
   s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
  if(C.selSkill!=null)tut('preview',
-   Tx('The preview strip is your ledger before you commit: damage range, hit and crit chances, and whether the blow may kill. Cancel '
-     +'costs nothing.'));
+   Tx('The strip below foretells the blow. Tap a glowing target to strike.'));
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
  const sts=[];

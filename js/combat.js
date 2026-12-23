@@ -165,8 +165,8 @@ async function enterRoomCombat(opts){ const s=scene();
    updateHUD(); await gsleep(1050); } } // event, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
  if(!G.seenCombat){G.seenCombat=true;save();}
- tut('combat',Tx('Ranks matter: skills only work from — and against — certain ranks (the pips on each card). Tap a skill, read the '
-   +'preview, then tap a glowing target.{kbd}',{kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
+ tut('combat',Tx('The dots on a skill show the ranks it works from and the ranks it hits.{kbd}',
+   {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  nextRound(); }
 /** One sentence of what just happened: the fight log behind the panel's tab, and screen readers. tone: 'bad' | 'good' | ''. */
 function clog(msg,tone=''){ if(EXP.combat){ EXP.combat.log.push({t:msg,tone}); srSay(msg); }

@@ -94,7 +94,8 @@ const TUNE={
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950,
   // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
-  eventHold:3000, refuseHold:1900, lineRead:2600
+  // eventQueue: an event with another one waiting behind it
+  eventHold:3000, eventQueue:1900, refuseHold:1900, lineRead:2600
  },
  quests:{
   initial:2,               // estate quests posted the moment the estate is discovered

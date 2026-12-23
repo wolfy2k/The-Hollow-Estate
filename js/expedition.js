@@ -141,7 +141,7 @@ function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior()
  if(summitDone(m))EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
   showEvent(Tx('Objective complete'),Tx('Return in triumph — or let greed decide.'),{icon:'sign'}); narrate(place().doneLine);
-  tut('objective',Tx('Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
+  tut('objective',Tx('Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
     +'rattled parties should return while they can.'));
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */

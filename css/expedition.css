@@ -134,6 +134,9 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #msg{display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .22s}
 #msg.show{opacity:1}
 #msg.under-log{visibility:hidden}
+/* the map, bag or lantern is open: the panel waits behind it, only an event comes over it */
+.game-shell:has(#minimap:not([hidden])) :is(#msg:not(.m-event),#msg-tab,#msg-log){visibility:hidden}
+.game-shell:has(#minimap:not([hidden])) #msg.m-event{z-index:8}
 #msg:is(.m-event,.m-gain,.m-tip){padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;
  background:linear-gradient(180deg,rgba(14,13,12,.95),rgba(6,8,11,.97));box-shadow:0 8px 26px rgba(0,0,0,.6)}
 #msg.show:is(.m-event,.m-gain,.m-tip){pointer-events:auto;cursor:pointer}

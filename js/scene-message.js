@@ -22,11 +22,15 @@ function msgPick(now){ const M=MSG,c=M.cur,note=M.events.find(m=>m.note); if(not
 /** Drop what has been read, show what is due, wake up when that changes. */
 function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performance.now(),C=EXP&&EXP.combat;
  const over=m=>!!m&&m.until!=null&&m.until<=now;
- M.events=M.events.filter(m=>!over(m)); if(over(M.line))M.line=null; if(over(M.hint))M.hint=null;
+ const blink=m=>m&&m!==M.cur&&m.until!=null&&m.until-now<1500; // was read before something covered it: it does not flash back
+ M.events=M.events.filter(m=>!over(m)); for(const k of ['line','hint'])if(over(M[k])||blink(M[k]))M[k]=null;
  if(M.log&&(!C||C.phase!=='player'))msgLogOpen(false);
  const n=msgPick(now);
  if(n&&n.until==null)n.until=now+n.ms;
- if(n!==M.cur){ M.cur=n; if(n){ el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}`; }
+ // more news waiting in a fight: the event being read makes way sooner
+ if(C&&n&&n.kind==='event'&&M.events.some(m=>m!==n&&m.kind==='event'))
+  n.until=Math.min(n.until,(n===M.cur?n.at||now:now)+TUNE.ms.eventQueue);
+ if(n!==M.cur){ M.cur=n; if(n){ n.at=now; el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}`; }
   else el.classList.remove('show'); } // the old text stays while it fades
  el.classList.toggle('under-log',M.log);
  const tab=$('#msg-tab'); if(tab)tab.hidden=!C||C.phase!=='player'||!C.log.length||M.log||!!n;

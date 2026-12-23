@@ -185,8 +185,7 @@ async function moveExteriorTo(nextId){
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return; nextId=strayTarget(nextId); // Pitch Black: a wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
- hint(isLabelledQuiet(EXP.map.rooms[nextId])?Tx('A long, quiet road… there is no hurrying it'):
-   howTo(Tx('Marching up the mountain road… tap to hurry')));
+ hint(isLabelledQuiet(EXP.map.rooms[nextId])?'':howTo(Tx('Marching up the mountain road… tap to hurry')));
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;

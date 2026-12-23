@@ -35,7 +35,8 @@ function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)re
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){
-  if(msgSkip()||s.noSkip)return; // the tap ended an event; or a Quiet Track, which cannot be hurried
+  if(msgSkip())return; // the tap ended an event
+  if(s.noSkip){ msgNote(Tx('A long, quiet road… there is no hurrying it')); return; }
   s.skip=true; startRun(s);
   setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
@@ -81,8 +82,11 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(e.key==='m'||e.key==='M'){toggleMap();return;}
  if(e.key==='l'||e.key==='L'){toggleLight();return;}
  if(e.key==='i'||e.key==='I'){toggleLoot();return;}
+ // an event is read; on the player's turn Space and Enter belong to the chosen skill
+ if((e.key==='Escape'||((e.key===' '||e.key==='Enter')&&!(C&&C.phase==='player')))&&msgSkip()){ e.preventDefault(); return; }
  if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;} if(s.lootOpen){toggleLoot();return;}
-  if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();} return; }
+  if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();return;}
+  if(!msgTap())hideGuide(); return; } // then the panel: a gain or a tip
  if(C&&C.phase==='player'){
   if(['1','2','3','4','5'].includes(e.key)){selectSkill(+e.key-1);return;}
   if(e.key===' '||e.key==='Enter'){e.preventDefault();confirmSkill();return;}
