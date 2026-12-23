@@ -96,6 +96,9 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
   are discovered, plus bosses cleared, best camp, party level/gear, graves and gold at the end.
 - **Worksites:** `--works=mine,lodge` (the default; `none` = no sites) builds them in that order once every house stands and staffs them each week with bench
   heroes (never the marching four); the week row ends with what they brought (`mine=240g lodge=0g+8s veterans=0g+2xp`). `--home=1`: a week at home after a death or at 50+ mean stress.
+- **A healer always marches** (`--healer=0` = the old way, the four strongest): when none of the four heals others, the weakest makes room for the
+  strongest ready healer at most 2 levels below. `--hp=70 --feed=50` = turns home in time and feeds the hurt before leaving; both matter only
+  if wounds outlast the trip (`docs/PLAN-PACE.md`, option C), so they are off by default.
 - **Player-like policy flags:** `--rot=1` rotates the party (a hero's stress counts against him when the four are picked: 10 stress =
   one gear level, so rested bench heroes go out); `--from=adapt` starts each road run `back` camps below the best (starts at 4): a run that
   loses a hero backs off 3 more (at most 8), a clean run of 3+ camps comes 1 closer (at least 2).

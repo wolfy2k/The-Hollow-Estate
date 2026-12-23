@@ -21,7 +21,8 @@ export function parseCan(v, fallback) {
 
 /* ---- trinkets ---- */
 const MOD_WORTH = { dmg: 1, crit: 0.9, acc: 0.6, dodge: 1, prot: 1.2, hpPct: 0.8, stressRes: 0.4, spd: 2, bleedRes: 0.12, blightRes: 0.12 };
-const heals = (ctx, h) => ctx.heroSkills(h).some(sk => ['ally', 'allA'].includes(sk.to) && sk.fx && sk.fx.healP);
+/** Does the hero heal others with a skill in the kit? */
+export const heals = (ctx, h) => ctx.heroSkills(h).some(sk => ['ally', 'allA'].includes(sk.to) && sk.fx && sk.fx.healP);
 export function trinketValue(ctx, h, id) {
   const t = ctx.TRINKETS.find(x => x.id === id); if (!t) return 0;
   return Object.entries(t.mod).reduce((a, [k, v]) => a + v * (k === 'healPct' ? (heals(ctx, h) ? 0.5 : 0) : MOD_WORTH[k] || 0), 0);
