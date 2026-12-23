@@ -165,9 +165,8 @@ function questExpeditionDone(at,foundHere=false){
  questLocations().forEach(l=>{ const n=maybeOpenBoss(l); if(n)out.push(n); });
  return out;
 }
-/** A location mission's card line: "Foes ×1.2 · advised Lv 3", the foes against this party (f = its partyFit; none = no number). */
-function missionFoeText(m,f){ const r=missionRec(m);
- return [f?Tx('Foes ×{x}',{x:foeMul(f)}):'',r?Tx('advised Lv {x}',{x:(r[0]===r[1]?r[0]:r.join('–'))}):''].filter(Boolean).join(' · '); }
+/** A location mission's advised level on its card ("advised Lv 2–3"), or ''. */
+function missionRecText(m){ const r=missionRec(m); return r?Tx('advised Lv {x}',{x:(r[0]===r[1]?r[0]:r.join('–'))}):''; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
 function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
 /** Can the stagecoach bring this class? The six HERO_QUEST_CLASSES only after their captive quest freed them. */
@@ -195,13 +194,10 @@ function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); 
   ratio=f.ratio*Math.pow(hp,-F.wornHp)*(1+F.wornStress*sum(h=>h.stress)/hs.length/100)*Math.pow(4/hs.length,F.wornSize),
   i=F.bands.findIndex(b=>ratio<b);
  return {...f,ratio,label:FIT_LABELS[i<0?3:i]}; }
-/** The number a player reads as "Foes ×N": always against the party (1 = an even match, the middle of Fair), never against the
-    start of the game. The Fit word is the same number in words. */
-function foeMul(f){ return f.ratio.toFixed(1); }
-/** "Foes ×1.2 · Hard". */
-function foeFitText(f){ return `${Tx('Foes ×{x}',{x:foeMul(f)})} · ${f.label}`; }
-/** What the number means, for tooltips. */
-function foeMulNote(){ return Tx('Foe strength against this party: ×1 is an even match, more is harder'); }
+/** A Fit ratio as a colour that shifts with every camp, also inside one Fit word (the climb on embark and at a camp). */
+function fitTint(ratio){ const S=[[.2,0x7fe0a0],[.7,0xb9e58a],[1,0xffd76a],[1.32,0xffb07a],[1.9,0xff8a7a],[3.5,0xd2473f]];
+ let i=S.findIndex(s=>ratio<=s[0]); if(i<0)i=S.length-1; const b=S[i],a=S[Math.max(0,i-1)],k=b===a?0:clamp((ratio-a[0])/(b[0]-a[0]),0,1);
+ return `rgb(${[16,8,0].map(n=>Math.round((a[1]>>n&255)+((b[1]>>n&255)-(a[1]>>n&255))*k)).join()})`; }
 /** Fit of heroes ids against a normal Foes board on the road beyond camp c: fresh (embark), or `now` = with their wounds and stress,
     like the signposts. Null = nobody. */
 function roadFitAt(ids,c,now=false){ const hs=ids.map(id=>heroById(id)).filter(Boolean),row=extCompRow(c); if(!hs.length)return null;
@@ -219,14 +215,6 @@ function roadPayAtCamp(ids,c){ return fitPay(roadFitAt(ids,c)); }
 /** Gold multiple of a location mission's normal rooms for heroes ids (null: not a location mission). */
 function missionPay(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean);
  return s&&hs.length?fitPay(fitAgainst(s,hs)):null; }
-/** Embark start picker: the road's gold multiple for heroes ids from camp c, and the camp where an easy road pays in full. */
-function startPayHTML(c,ids){ if(!ids.length)return '';
- const p=roadPayAtCamp(ids,c); if(Math.abs(p-1)<=.05)return `<p class="small sp-note">${Tx('Gold ×1: this road suits this party.')}</p>`;
- if(p>1)return `<p class="small sp-note fit-1">${Tx('Gold ×{x}: a hard road for this party pays more.',{x:p.toFixed(2)})}</p>`;
- let full=c; while(full<c+40&&roadPayAtCamp(ids,full)<.95)full++;
- return `<p class="small sp-note fit-2">${
-   Tx('Gold ×{x} here: the road below this party pays less (fights, finds and the road bonus)',{x:p.toFixed(2)})} · ${
-   Tx('full pay from about Camp {full}.',{full})}</p>`; }
 /** Embark chip when a location mission is below the party: its gold multiple ('' otherwise). */
 function missionPayChip(m,ids){ const p=missionPay(m,ids); if(p==null||p>=.95)return '';
  return `<span class="eb-chip fit-2" title="${Tx('This mission is below this party: its gold (fights and finds) pays less')}">${

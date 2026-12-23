@@ -198,7 +198,7 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 ### 5.6 Lokace: škálování Zámku, první dokončení, Nástěnka (2026-12-19)
 - Mise každé lokace mají obtížnost **jejího vlastního campu** + offset (short +1, gather +1, medium +3, long +5, captive +2, boss +4) a s nejlepším campem hráče nerostou (`TUNE.locations.share` 0, owner 2026-12-21).
   Psané odměny (350 / 450 / 650 / 1000 / 2000) platí pro camp 6, hlubší lokace platí víc. Zlato z místností v lokaci je ×1,5 (`roomLoot`) a Cesta vydělává míň: lokace jsou nebezpečnější i výdělečnější než Cesta. Boss bere polovinu růstu odměny (`bossShare` 0.5), aby odveta nepřebila běžné mise; síla bossů: `docs/DESIGN-LOCATIONS.md`.
-  Na obrazovce výpravy je vidět „Foes ×N“ (síla nepřátel proti zvolené partě, ×1 = vyrovnaný boj), Fit a doporučená úroveň.
+  Na obrazovce výpravy je vidět odměna, Fit (jak těžké to je pro zvolenou partu) a doporučená úroveň.
 - První dokončení každé zámecké mise dá jednou erby: short ◆2, gather ♟2, medium ◆2, long ♟2, captive ◆1 + ♟1 + nový hrdina, boss ◆3 + ♟3 + unikátní trinket (Dismissal Letter). Opakování platí zlato; střední mise navíc ◆1 a dlouhá ♟1 (`TUNE.quests.repeatClear`), ostatní a boss jen zlato.
   Čísla: `TUNE.quests.firstClear`.
 - **Učení od veteránů** (owner 2026-12-22): hrdina 2+ úrovně pod nejlepším v rosteru (`catchUpGap`) dostane +1 XP (`catchUpXp`) z každé výpravy, na které

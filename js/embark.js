@@ -86,12 +86,9 @@ function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFi
      Tx('Selected')}</span>`:''}<h3>${mm.n}</h3><p class="small mc-desc">${mm.d}</p>
   <p class="mc-pay"><span class="gold">${
     Tx('Reward {missionReward} gold',{missionReward:missionReward(mm)})}</span> · <span class="small">${
-    Txn(mm.rooms,'{n} room','{n} rooms')} · ${mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span>${f?
-    `<span class="mc-fit fit-${fi}" title="${foeMulNote()}">${
-    Tx('{label} for this party',{label:f.label})}</span>`:''}</p>
-  <p class="small mc-meta"><span class="mc-danger t${mm.tier}">${Tx('{levelPips} {x} for this place',{levelPips:levelPips(mm.tier,3,
-    Tx('Danger')),x:[Tx('gentle'),Tx('serious'),Tx('severe')][mm.tier-1]})}</span>`
-  +`<span class="mc-foes">${missionFoeText(mm,f)}</span></p>
+    Txn(mm.rooms,'{n} room','{n} rooms')} · ${mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span></p>
+  <p class="small mc-meta">${f?`<span class="mc-fit fit-${fi}" title="${Tx('How the foes match this party')}">${
+    Tx('{label} for this party',{label:f.label})}</span>`:''}${missionRecText(mm)}</p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
@@ -102,25 +99,40 @@ function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
 /** The camp the Endless Path run starts from: the picker's choice (default best), clamped to 0..best. */
 function startCampChoice(){ return clamp(UI.startCamp==null?pathBest():UI.startCamp,0,pathBest()); }
 function pickStart(n){ UI.startCamp=clamp(+n||0,0,pathBest()); SFX.click(); render(); }
-function stepStart(d){ pickStart(startCampChoice()+(+d||0)); }
-/** "Where to Start" picker of the road (embark step 2): Continue from best (primary), Scratch, or any lower camp via the stepper. */
-function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),f=roadFitAt(partyIds(),cur);
+/** The road as a climb, camps from..to: a step per camp, higher and redder as the foes outgrow heroes ids (fitTint; `now` = with
+    their wounds), over it what a won fight pays there, under it name(c). act = tapping a camp up to `best` calls it. */
+function climbHTML(o){ const v=c=>{ const f=roadFitAt(o.ids,c,o.now); return f?f.ratio:extScaleAt(c).hp; },hasParty=o.ids.length>0;
+ const lo=o.from>0?v(o.from-1):v(o.from)*.9,hi=v(o.to),h=x=>Math.round(14+40*(x-lo)/Math.max(.01,hi-lo));
+ const step=c=>{ const r=v(c),top=h(r),drop=top-h(c>0?v(c-1):lo),f=roadFitAt(o.ids,c,o.now),tap=o.act&&c<=o.best;
+  const gold=hasParty?gFmt(roadWinGold(o.ids,c)):'',
+   say=[o.name(c),f?f.label:'',hasParty?roadWinText(o.ids,c):''].filter(Boolean).join(' · ');
+  return `<div class="cb-step${c===o.cur?' on':''}${o.act&&!tap?' far':''}" title="${say}" style="--c:${
+    hasParty?fitTint(r):'#8f8a7c'};--h:${top}px;--d:${Math.max(0,drop)}px"${
+    tap?` role="button" tabindex="0" data-act="${o.act}" data-a1="${c}" aria-pressed="${c===o.cur}" aria-label="${say}"`:''}>
+   <span class="cb-g">${gold}</span><i class="cb-bar"></i><b class="cb-n">${o.name(c)}</b></div>`; };
+ return `<div class="climb">${Array.from({length:o.to-o.from+1},(_,i)=>step(o.from+i)).join('')}</div>`; }
+/** Under the climb: the chosen start in words, and the one thing to know when it is far below or far above the party. */
+function startNoteHTML(c,ids){ const f=roadFitAt(ids,c); if(!f)return `<p class="small sp-note">${
+  Tx('Choose heroes below to see how hard each camp is for them.')}</p>`;
+ const i=FIT_LABELS.indexOf(f.label),where=c>0?Tx('Camp {cur}',{cur:c}):Tx('Village edge'); let full=c,tip='';
+ while(full<c+40&&roadPayAtCamp(ids,full)<.95)full++;
+ if(full>c)tip=Tx('Easy fights pay this party less: full pay from about Camp {full}.',{full});
+ else if(i===3&&c>0)tip=Tx('Far above this party: a lower camp or better gear first.');
+ return `<p class="small sp-note"><b>${where}</b> · <span class="fit-${i}">${
+  Tx('{label} for this party',{label:f.label})}</span> · <span
+  class="gold">${roadWinText(ids,c)}</span>${tip?`<br>${tip}`:''}</p>`; }
+/** "Where to Start" picker of the road (embark step 2): Continue from best (primary), Scratch, or a tap on any camp of the climb,
+    which shows the camps around the choice and one beyond the best. */
+function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=partyIds();
  if(best<=0)return `<div class="panel start-picker">
   <p class="small">${Tx('The road begins at the village edge. Reach a camp and it becomes a place to continue from.')}</p></div>`;
- const sel=n=>cur===n?'primary':'ghost';
- const where=cur>0?Tx('Camp {cur}',{cur}):Tx('the village edge');
+ const btn=(n,label)=>uiBtn({label,act:'pickStart',a1:n,tone:cur===n?'primary':'quiet',pressed:cur===n});
+ const n=innerWidth<560?6:9,from=clamp(cur-(n>>1),0,Math.max(0,best+2-n));
  return `<div class="panel start-picker"><div class="row sp-row">
-  <button class="${sel(best)} sp-continue" data-act="pickStart" data-a1="${best}" aria-pressed="${cur===best}">${
-    Tx('Continue from Camp {best}',{best})}</button>
-  <button class="${sel(0)}" data-act="pickStart" data-a1="0" aria-pressed="${cur===0}">${Tx('Scratch')} · ${Tx('village edge')}</button>
-  ${best>=2?`<span class="sp-step"><button class="ghost" data-act="stepStart" data-a1="-1" aria-label="${Tx('Start from an earlier camp')}"
-   ${cur<=0?'disabled':''}>◀</button>
-   <b class="sp-cur">${cur>0?Tx('Camp {cur}',{cur}):Tx('Village edge')}</b>
-   <button class="ghost" data-act="stepStart" data-a1="1" aria-label="${Tx('Start from a later camp')}"
-    ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
-  <p class="small sp-note">${Tx('Starting at {where}',{where})}${f?` · <span class="fit-${
-    FIT_LABELS.indexOf(f.label)}" title="${foeMulNote()}">${foeFitText(f)}</span>`:''}${cur<best&&(!f||FIT_LABELS.indexOf(f.label)<2)?` — ${
-    Tx('gentler foes, a fine way to level new heroes')}`:''}</p>${startPayHTML(cur,partyIds())}</div>`; }
+  ${btn(best,Tx('Continue from Camp {best}',{best}))}${btn(0,`${Tx('Scratch')} · ${Tx('village edge')}`)}</div>
+  <p class="small sp-legend">${Tx('Every camp is harder and pays more. Colour: how hard for this party. Gold: a won fight.')}</p>
+  ${climbHTML({from,to:Math.min(best+1,from+n-1),cur,best,ids,act:'pickStart',name:c=>c>best?`${c} ★`:c>0?`⛺ ${c}`:Tx('Edge')})}
+  ${startNoteHTML(cur,ids)}</div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
  if(m.mode==='exterior')return {food:3,oil:6,bandage:2,antivenom:2,key:1,shovel:2,flare:1};
@@ -240,9 +252,11 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
    +`${grip}${pgWho(h,off)}<div class="pg-mid">${mid}</div><div class="pg-acts">${act}</div></div>`; });
  return head+pgList(rows,''); }
 /** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
-function embarkNotesHTML(m,ids,strained){ const f=partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
- if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="${foeMulNote()}">${
-   foeFitText(f)}</span>`); const pc=missionPayChip(m,ids); if(pc)out.push(pc);
+function embarkNotesHTML(m,ids,strained){ const road=m.mode==='exterior',cur=startCampChoice();
+ const f=road?roadFitAt(ids,cur):partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
+ if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
+   Tx('{label} for this party',{label:f.label})}${road?' · '+roadWinText(ids,cur):''}</span>`);
+ const pc=missionPayChip(m,ids); if(pc)out.push(pc);
  if(lv)out.push(`<span class="eb-chip warn" title="${lv.long}">⚠ ${lv.short}</span>`);
  strained.forEach(h=>out.push(`<span class="eb-chip warn" title="${
    Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
@@ -300,4 +314,4 @@ function adjProv(k,d){
  UI.prov[k]=clamp((UI.prov[k]||0)+d,0,packCap(k)); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({adjProv, applySuggestedProv, bestRanks, clearParty, clearProv, embarkAgain, embarkQuest, embarkTo, embarkToSupplies,
- gotoEmbark, moveParty, packFull, pickDest, pickStart, stepStart, toggleParty});
+ gotoEmbark, moveParty, packFull, pickDest, pickStart, toggleParty});

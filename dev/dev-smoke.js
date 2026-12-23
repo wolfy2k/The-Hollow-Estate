@@ -627,7 +627,7 @@
     await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
       await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
       if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
-      pickStart(2); stepStart(-1); if (Number(UI.startCamp) !== 1) return 'stepper: ' + UI.startCamp;
+      pickStart(1); if (Number(UI.startCamp) !== 1) return 'lower camp: ' + UI.startCamp;
       pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
       pickStart(2); startExpedition(); await sleep(60);
       const r = EXP.map.rooms[EXP.room], step5 = TUNE.exterior.campInterval;

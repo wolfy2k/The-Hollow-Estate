@@ -82,10 +82,16 @@ function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(ro
  return TUNE.locations.fit.road[(r.threat||2)-1]*size/4; }
 /** Fit of the party now (wounds and stress count) against a road foes board. */
 function roadBoardFit(r){ return EXP&&EXP.party?fitNow(extScale(r.depth||0),EXP.party,roadBoardWeight(r)):null; }
-/** Gold for winning a road foes board, [low, high]: the loot roll + its bonus purses, x fightPay. */
-function roadBoardGold(r){ const T=TUNE.exterior,bl=T.threat.bonusLoot[(r.threat||2)-1],
-  k=extScale(r.depth||0).loot*T.fightGoldMult*fightPay(r);
- return [(55+25*bl)*k,(115+60*bl)*k]; }
+/** Loot roll + bonus purses of a won road fight before any multiplier, [low, high]. */
+function boardPurse(threat){ const bl=TUNE.exterior.threat.bonusLoot[threat-1]; return [55+25*bl,115+60*bl]; }
+/** Gold for winning a road foes board, [low, high]: its purse x fightPay. */
+function roadBoardGold(r){ const k=extScale(r.depth||0).loot*TUNE.exterior.fightGoldMult*fightPay(r);
+ return boardPurse(r.threat||2).map(v=>v*k); }
+/** What a normal won fight on the road beyond camp c pays heroes ids on average, to 10g: it grows with every camp. */
+function roadWinGold(ids,c){ const [lo,hi]=boardPurse(2);
+ return Math.max(10,Math.round((lo+hi)/2*extScaleAt(c).loot*TUNE.exterior.fightGoldMult*roadPayAtCamp(ids,c)/10)*10); }
+/** "~480g a fight". */
+function roadWinText(ids,c){ return Tx('~{gold} a fight',{gold:gFmt(roadWinGold(ids,c))}); }
 function threatHpMul(room){ return isExterior()&&room&&room.threat?TUNE.exterior.threat.hp[room.threat-1]:1; }
 /** Camp level of a depth: the stretch being walked (0 = village edge to Camp 1). Enemy strength steps up once per camp. */
 function extLevel(depth){ return stretchOf(Math.max(0,depth||0)); }
@@ -108,8 +114,9 @@ function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.
 function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
-/** Short danger text for HUD/map: the stretch at `depth` against the party as it stands now, "Foes ×1.2 · Hard". */
-function extDangerText(depth){ const f=roadFitAt(EXP.party,extLevel(depth),true); return f?foeFitText(f):Tx('Foes'); }
+/** The stretch at `depth` in words: how hard it is for the party as it stands now and what a fight pays, "Hard · ~480g a fight". */
+function extDangerText(depth){ const c=extLevel(depth),f=roadFitAt(EXP.party,c,true);
+ return `${f?f.label+' · ':''}${roadWinText(EXP.party,c)}`; }
 /** Row of TUNE.exterior.comp for a camp level. */
 function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
 /** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
@@ -117,8 +124,9 @@ function extNewFoes(level){ if(level<=0)return [];
  const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
  const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
 /** Banner line for a camp: what the stretch beyond it holds (wide screens; a phone's banner is two lines, see campArrivalFx). */
-function campDangerLine(c){ const nf=extNewFoes(c),f=roadFitAt(EXP.party,c,true);
- return `${Tx('The road beyond grows crueler')}${f?` · ${Tx('foes ×{x} for this party',{x:foeMul(f)})}`:''}${nf.length?` · ${Tx('new: {x}',{x:nf.slice(0,3).join(', ')+(nf.length>3?'…':'')})}`:''}`; }
+function campDangerLine(c){ const nf=extNewFoes(c),g=roadWinGold(EXP.party,c),was=c>0?roadWinGold(EXP.party,c-1):g;
+ return [g>was?Tx('Beyond: harder foes, ~{gold} a fight (so far ~{was})',{gold:gFmt(g),was:gFmt(was)}):Tx('Beyond: harder foes'),
+  nf.length?Tx('new: {x}',{x:nf.slice(0,3).join(', ')+(nf.length>3?'…':'')}):''].filter(Boolean).join(' · '); }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
@@ -203,22 +211,22 @@ function campHudText(room){
    Tx('Next camp {x} {campLeftText}',{x:P.st+1,campLeftText:campLeftText(P)});
  return `${Tx('Crossroads {d}',{d})} · ${extDangerText(d)} · ${where} · ${Tx('Best camp {best}',{best})}`;
 }
-/** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads plus that stretch's foes
- *  against the party now, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best).
+/** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads, above them what a fight on
+ *  this road pays, coloured by how hard it is for the party now, like a signpost), the camp ahead (★ when it would be a new best).
  *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
 function campTrackHTML(){
  const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap;
- const nb=c+1>best,f=roadFitAt(EXP.party,c,true),nf=roadFitAt(EXP.party,c+1,true);
- const dz=f?'×'+foeMul(f):'',nx=nf?'×'+foeMul(nf):'';
+ const nb=c+1>best,f=roadFitAt(EXP.party,c,true);
  const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
  const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
  const star='<span class="nb-star" aria-hidden="true">★</span>';
  const lbl=(x,cls)=>`<b class="cp ${cls}"><span class="cl">${Tx('Camp')} </span>${x}${nb&&cls!=="from"?star:""}</b>`;
- const tip=`${foeMulNote()} · ${Tx('this stretch: {dz}',{dz})} · ${Tx('beyond Camp {x}: {nx}',{x:c+1,nx})} · ${
+ const tip=`${Tx('This road: {road}',{road:extDangerText(d)})} · ${
+   Tx('beyond Camp {x}: {gold}',{x:c+1,gold:roadWinText(EXP.party,c+1)})} · ${
    Tx('next camp {campLeftText}',{campLeftText:campLeftText(P)})}`;
  return `<span class="trk">${c>0?lbl(c,"from"):`<b class="cp from"><span class="cl">${Tx('Village')} </span>${Tx('Edge')}</b>`}`
   +`<span class="seg" title="${tip}"><b class="seg-dz"${f?` style="color:${FIT_COL[FIT_LABELS.indexOf(f.label)]}"`:''}>${
-   Tx('foes {dz}',{dz})}</b><span class="pips">${pips}</span></span>`
+   Tx('⚔ ~{gold}',{gold:gFmt(roadWinGold(EXP.party,c))})}</b><span class="pips">${pips}</span></span>`
   +`${lbl(c+1,"to"+(nb?" nb":""))}</span>`;
 }
 /** Progress along the stretch for the progress bar (0..1; an unseen camp counts against the longest gap). */
@@ -324,6 +332,8 @@ function campRideHomeHTML(){
   <p class="cc-sum">${campSumParts(k)}${k.other?(k.total?'<br>':'')+k.other:''}</p>
   <p class="cc-note">${Tx('Safe. Everything comes home.')}</p></div>
   <p class="cc-alt">${Tx('Press on instead and risk {campStakeText} for more: {campNextLine}.',{campStakeText:campStakeText(k),campNextLine:campNextLine(k,true)})}</p>
+  <p class="cc-alt">${Tx('What a won fight pays; the colour is how hard it is for the party as it stands:')}</p>
+  ${climbHTML({from:Math.max(0,k.c-1),to:k.c+1,cur:k.c,ids:EXP.party,now:true,name:c=>Tx('to Camp {x}',{x:c+1})})}
   <div class="row cc-btns">${uiBtn({label:Tx('Stay at camp'),act:'closeModal',tone:'primary'})}
   ${uiBtn({label:`${Tx('Ride Home')} · +${gFmt(k.total)}`,act:'campRideHome'})}</div>`;
 }
