@@ -1,4 +1,4 @@
-# js/scene-sprites.js · 306 lines
+# js/scene-sprites.js · 308 lines
 Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
-Consts: FIGCACHE:166 MIXCV:252 RIM_FALL:288
-Functions: silhouette:9 castShape:22 brightSprite:33 drawSprite:40-80 spriteGround:81 spriteCast:98 spriteBody:103 drawDeath:127 bakeLight:143 figKey:168 figureSprite:170 walkFrames:208 heroFH:212 runLayer:215 walkFrame:223 heroWalk:237 campWalk:246 mixFigures:253 figBaked:274 bakeSoon:279 figureRim:289 warmFigures:297
+Consts: FIGCACHE:168 MIXCV:254 RIM_FALL:290
+Functions: silhouette:9 castShape:22 brightSprite:33 ringSize:41 drawSprite:42-82 spriteGround:83 spriteCast:100 spriteBody:105 drawDeath:129 bakeLight:145 figKey:170 figureSprite:172 walkFrames:210 heroFH:214 runLayer:217 walkFrame:225 heroWalk:239 campWalk:248 mixFigures:255 figBaked:276 bakeSoon:281 figureRim:291 warmFigures:299

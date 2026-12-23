@@ -93,7 +93,7 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
  } else if(kind==='projectile'&&live.length){
   for(const t of live){ if(!t.dead)await flyProjectile(actor,t,skill); }
  } else if(kind==='support'){
-  (s.rings=s.rings||[]).push({x:actor.x,y:actor.y-6,t:0,col:'255,215,140'});
+  groundRing(actor,'255,215,140');
   SFX.bell();
  }
 }
@@ -101,7 +101,7 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
 async function skillSupport(actor,skill,t,fx,s){
   if(fx.heal){ const amt=healUnit(t,RI(fx.heal[0],fx.heal[1]),actor);
    floater(t.x,fy(t,50),Tx('+{amt} HP',{amt}),'#8affb0',32);
-   t.glowT=1; (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'140,255,170'});
+   t.glowT=1; groundRing(t,'140,255,170');
    motes(t.x,cy(t),30,'140,255,170'); SFX.heal();
    clog(Tx('{who} {skill}: {target} +{amt} HP.',{...unitT(actor),skill:skill.n,target:esc(t.name),amt}));
    if(t.hero&&t.hero.affliction==='Paranoid'&&t!==actor)applyStress(t,4);
@@ -112,7 +112,7 @@ async function skillSupport(actor,skill,t,fx,s){
    motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
   if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.key); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.key});
    floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(' '),'#ffe9b8',22);
-   (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'255,215,140'}); }
+   groundRing(t,'255,215,140'); }
 }
 /* Hit feedback, damage application, crit stress and hit-stop. */
 async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
@@ -129,8 +129,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
    fxImpact(t,skill,PORTRAIT?(actor.x<=t.x?1:-1):dir,crit||heavy||lethal);
    if(crit)burst(t.x,cy(t),18,'255,215,106',300,.75,3.2);
-   if(crit||heavy){ (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,
-     col:crit?'255,215,106':'255,170,120'});
+   if(crit||heavy){ groundRing(t,crit?'255,215,106':'255,170,120');
     burst(t.x,t.y-4,10,'150,138,120',90,.7,5,20,'dust'); } // dust at the feet
    if(crit)SFX.crit(); else SFX.hit();
    const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);

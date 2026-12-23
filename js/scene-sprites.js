@@ -37,6 +37,8 @@ function brightSprite(img){ if(img._bright)return img._bright;
  g.filter='brightness(1.08) saturate(1.1) contrast(1.05)';
  g.drawImage(img,0,0,sw,sh);
  img._bright=c; return c; }
+/** Half width and half height of the ring at the feet of a figure drawn w x h: the turn / target mark and every ground wave. */
+function ringSize(w,h){ return{rx:Math.min(w*.44,L.spacing*.52),ry:Math.max(8,h*.045)}; }
 function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.complete||!img.naturalWidth)return;
  const w=h*img.naturalWidth/img.naturalHeight;
  const alpha=o.alpha!=null?o.alpha:1;
@@ -46,7 +48,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  if(!o.death)spriteCast(ctx,o.layers&&IMG[o.layers[0].src]||img,h,o);
  if(o.ring){ ctx.save();ctx.globalAlpha=alpha*(o.ringAlpha!=null?o.ringAlpha:1);
   ctx.strokeStyle=o.ring; ctx.lineWidth=3.5;
-  const rx=Math.min(w*.44,L.spacing*.52),ry=Math.max(8,h*.045);
+  const{rx,ry}=ringSize(w,h);
   // shape carries the meaning, not hue alone: valid targets get a dashed
   // ring, the acting combatant a solid double ring
   if(o.ringDash)ctx.setLineDash([8,6]);

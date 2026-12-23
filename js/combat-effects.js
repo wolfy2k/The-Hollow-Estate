@@ -42,7 +42,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
   h.name+' — '+obj.d, !virtue, 2400);
  narrate(pickNarr(virtue?'virtue':isExterior()?'extAfflict':'afflict')+' “'+pick(obj.barks)+'”',4200);
  if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
-  (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:'127,212,201'});}
+  groundRing(u,'127,212,201');}
  else{SFX.sting();SFX.heart();flash('120,20,30',.32);shake(2.4);
   burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
  // the party reacts — a flinch, a word, a held breath
@@ -70,7 +70,7 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
 async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  showBanner(A.turn,A.line,true,2300); narrate(A.say,4400);
  SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
- burst(u.x,cy(u),40,A.col,230,.9,3.4); (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:A.col});
+ burst(u.x,cy(u),40,A.col,230,.9,3.4); groundRing(u,A.col);
  if(A.torch&&EXP.torch>A.torch){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
  await gsleep(1150); }
@@ -136,7 +136,7 @@ function classFlourish(actor,kind){ const s=scene();
   leech:['170,240,140','bubbles'],hound:['255,170,130','sparks'],ghoul:['170,225,255','shards'],
   servant:['255,220,170','sparks'],revenant:['200,215,235','sweep']}[cls]||['255,215,106','sparks'];
  const [col,style]=conf;
- if(style==='ring')(s.rings=s.rings||[]).push({x,y:actor.y-6,t:0,col});
+ if(style==='ring')groundRing(actor,col);
  else if(style==='notes'){ for(let i=0;i<5;i++)
    s.floaters.push({x:x+R(-44,44),y:y-(SHORT?R(-16,14):R(20,80)),text:pick(['♪','♫','♩']),col:'rgb('+col+')',size:RI(17,25),t:-i*.14}); }
  else if(style==='shards')burst(x,y,20,col,240,.65,3.4,120,'ice');
