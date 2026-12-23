@@ -132,7 +132,7 @@ PLACES.summit={
  wonNote:'Krakonoš is gone from his seat. The mountain would not mind a rematch.',
  captiveTask:'Reach the hermit’s cell and break the keepers.',captiveGoal:'Break the keepers, bring the hermit’s guest down',
  freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
- relic:'A beacon burns on the ridge.',hoard:'The weather hut gives up its stores. ',loot:'the mountain’s offerings',
+ relic:'A beacon burns on the ridge.',loot:'the mountain’s offerings',
  restTip:'Resting in the hermit’s shelter trims the lantern',
  restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
