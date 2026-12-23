@@ -63,7 +63,10 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
   aria-label="${disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
   ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
   <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour')}</small></span></button>`; }
-function villageHudHTML(){
+/** Quick jump button: only an arrow, pointing the way the road runs (portrait down, landscape right); the words are its aria/title. */
+function villageJumpBtn(to,icon,name){ return villageBtn({act:'villageJump',a1:to,icon,aria:name,title:name}); }
+/** @param {boolean} portrait */
+function villageHudHTML(portrait){
  const pop=UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:'';
  const tools=UI.vBuild?`<span class="vtools" id="vbar">${villageBarHTML()}</span>`:'';
  return `<div class="vhud">
@@ -72,8 +75,8 @@ function villageHudHTML(){
   <div class="vbl vdock">${pop}<div class="vrow">
    ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?Tx('Done'):Tx('Build')})}${tools}
   </div></div>
-  <div class="vbr">${villageBtn({act:'villageJump',a1:'home',label:`⌂ ${Tx('Village')}`})}
-   ${pathBest()?villageBtn({act:'villageJump',a1:'far',label:`★ ${Tx('Furthest camp')}`}):''}</div>${villageGuideHTML()}</div>`; }
+  <div class="vbr">${villageJumpBtn('home',portrait?'north':'back',Tx('Village'))}
+   ${pathBest()?villageJumpBtn('far',portrait?'south':'fwd',Tx('Furthest camp')):''}</div>${villageGuideHTML()}</div>`; }
 /** Gold ↑N on the Roster button while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
@@ -116,7 +119,7 @@ function renderVillage(){
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
   ${worksMapHTML(geo)}
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML(geo.portrait)}
   <div class="vboard-panel panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
@@ -203,7 +206,7 @@ function villageCamp(k){ if(_vSwallow)return;
  embarkTo('road'); UI.startCamp=k; render(); }
 function villageLoc(id){ if(!_vSwallow)embarkTo(id); }
 function villageRumour(id){ if(_vSwallow)return; const l=locationById(id); if(l)toast(l.rumour); }
-/** Quick jump: the village (⌂) or the furthest camp (★), centred. */
+/** Quick jump: the village or the furthest camp, centred. */
 function villageJump(to){ const m=$('#vmap'); if(!m)return; SFX.click(); const geo=villageGeo(),cs=geo.cs;
  const c=to==='far'&&geo.best>0?geo.camps[geo.best-1]:null,x=c?c.x*cs:0,y=c?c.y*cs:0;
  const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),top=geo.portrait?Math.max(0,y-geo.crop-m.clientHeight/2+44):0;

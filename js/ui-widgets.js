@@ -66,6 +66,9 @@ const BAR_ICONS={
  // fight actions (pouches of the combat belt) and the three skill roles (medallion of a skill card)
  back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',
  fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
+ // the same arrow, up and down (jumps along the village road in portrait)
+ north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',
+ south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
  pass:'<path d="M6.5 3h11M6.5 21h11M8 3c0 5 3 6.5 4 9 1-2.5 4-4 4-9M8 21c0-5 3-6.5 4-9 1 2.5 4 4 4 9"/>',
  flee:'<path d="M13 3.5h6.5v17H13M3.5 12h11M10.5 7.5L15 12l-4.5 4.5"/>',
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
@@ -77,7 +80,8 @@ function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hi
 /** The line icon of a provision (PROVISIONS): the same drawing in the storehouse, the pack, the supply belt and in a fight.
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
-/** A button: `icon` puts a BAR_ICONS icon before the label; compact screens show the icon alone (base.css .btn-ic). */
+/** A button: `icon` puts a BAR_ICONS icon before the label (no label = icon only: give `aria` and `title`);
+ *  compact screens show the icon alone (base.css .btn-ic). */
 function uiBtn(o){ const c=['btn'];
  if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
  if(o.round)c.push('btn-round'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
@@ -87,7 +91,7 @@ function uiBtn(o){ const c=['btn'];
  if(o.pressed!=null)a.push(`aria-pressed="${!!o.pressed}"`);
  if(o.aria)a.push(`aria-label="${o.aria}"`); if(o.title)a.push(`title="${o.title}"`);
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
- const lbl=o.icon?barIcon(o.icon)+`<span class="btn-lbl">${o.label}</span>`:o.label;
+ const lbl=o.icon?barIcon(o.icon)+(o.label?`<span class="btn-lbl">${o.label}</span>`:''):o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
