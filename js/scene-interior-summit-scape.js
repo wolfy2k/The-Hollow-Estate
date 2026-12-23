@@ -15,14 +15,16 @@ const SUM_SKY=[['#060a1a','#13214a','#3a4f7c','#8597ba'],['#080c18','#18223a','#
 function sumRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
 function hexA(h,a){ return `rgba(${sumRgb(h).join()},${a})`; }
 /** A baked tile (LRU), keyed by its kind and the screen size. */
-function sumTile(key,w,h,draw){ const k=key+'|'+VW+'x'+VH; let c=SUM_TILE.get(k); if(c)return c;
- c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.max(1,Math.ceil(h)); const q=c.getContext('2d');
- if(q)draw(q,c.width,c.height); if(SUM_TILE.size>24)SUM_TILE.delete(SUM_TILE.keys().next().value); SUM_TILE.set(k,c); return c; }
+function sumTile(key,w,h,draw,px=1){ const k=key+'|'+VW+'x'+VH; let c=SUM_TILE.get(k); if(c)return c;
+ c=document.createElement('canvas'); const W=Math.ceil(w),H=Math.max(1,Math.ceil(h)); c.width=W*px; c.height=H*px;
+ const q=c.getContext('2d'); if(q){ q.scale(px,px); draw(q,W,H); } if(SUM_TILE.size>24)SUM_TILE.delete(SUM_TILE.keys().next().value);
+  SUM_TILE.set(k,c); return c; }
 /** Fade a baked tile out towards its foot, from f (0..1 of its height) down: no hard edge where it ends. */
 function sumFadeFoot(q,w,H,f){ q.globalCompositeOperation='destination-in';
  intFade(q,0,0,w,H,0,H*f,0,H,[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]); q.globalCompositeOperation='source-over'; }
 /** Lay a tile across the screen, scrolled by par of camX, its top at y. */
-function sumScroll(ctx,c,camX,par,y){ const w=c.width,o=extWrap(camX*par,w); for(let x=-o;x<VW;x+=w)ctx.drawImage(c,x,y); }
+function sumScroll(ctx,c,camX,par,y,px=1){ const w=c.width/px,o=extWrap(camX*par,w);
+ for(let x=-o;x<VW;x+=w)ctx.drawImage(c,x,y,w,c.height/px); }
 /** A jagged skyline that wraps over a tile w wide: the highest of its peaks [cx,height,halfWidth] at x, with notches. */
 function sumRidgeY(x,peaks,w,base,jag,seed){ let y=0;
  for(const [cx,hh,hw] of peaks)for(const o of [-w,0,w]){ const d=Math.abs(x-cx-o)/hw; if(d<1)y=Math.max(y,hh*(1-d)*(1-d*.3)); }

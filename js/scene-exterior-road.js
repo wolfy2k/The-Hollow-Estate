@@ -225,15 +225,28 @@ function extIceTile(band){ const W=1160;
    for(let k=0;k<6;k++){ const l=10+extHash(i*11+k)*20; x+=Math.cos(a)*l; y+=Math.sin(a)*l*.36; g.lineTo(x,y);
     if(extHash(i+k*3)>.55){ g.lineTo(x+Math.cos(a+1)*l*.6,y+Math.sin(a+1)*l*.3); g.moveTo(x,y); } a+=(extHash(i*13+k)-.5)*1.3;
     } g.stroke(); }); g.restore();
-  for(let i=0;i<13;i++){ const cx=(i+.2+extHash(i*1.9)*.6)*W/13,cy=66+extHash(i*3.3)*46,r=16+extHash(i*6.1)*34,p=Array.from({length:7},
-   (_,k)=>{ const a=k/7*6.283,q=.7+.45*extHash(i*9+k); return [cx+Math.cos(a)*r*q,cy+Math.sin(a)*r*.2*q]; });
-   wrap(()=>{ slab(p,.62-cy*.0028); oilDab(g,cx-r*.2,cy-1,r*.6,r*.1,'236,245,253',.5); }); } // floes
+  extPackIce(g,W,wrap,slab);
   for(let i=0;i<9;i++){ const cx=(i+extHash(i*4.7))*W/9,cy=edge(cx)-2+extHash(i*2.9)*12; wrap(()=>{ for(let k=0;k<7;
    k++){ const x=cx+(k-3)*3.4+extHash(i*5+k)*3,h=14+extHash(i*7+k)*20,b=(extHash(i+k*3)-.35)*11; // reeds
     g.strokeStyle=k%2?'rgba(120,104,74,.9)':'rgba(50,46,40,.95)'; g.lineWidth=1.1; g.beginPath(); g.moveTo(x,cy);
      g.quadraticCurveTo(x+b*.2,cy-h*.6,x+b,cy-h); g.stroke();
     if(k%3===0){ g.fillStyle='#3c2c1c'; g.beginPath(); g.ellipse(x+b*.92,cy-h+1,1.7,4.4,b*.04,0,6.283); g.fill();
      g.fillStyle='rgba(232,242,252,.85)'; g.fillRect(x+b*.92-1.6,cy-h-4,3,1.8); } } oilDab(g,cx,cy,19,3.4,'226,238,250',.8); }); } },0); }
+/** Broken pack ice on the open water: a few big plates, each cracked into pieces that drifted a little apart, with crumbs of ice
+ *  and grey slush between them, so the floes read as one sheet that broke up and never as a row of copies. */
+function extPackIce(g,W,wrap,slab){
+ for(let i=0;i<9;i++)wrap(()=>oilDab(g,extHash(i*4.9)*W,58+extHash(i*2.7)*50,70+extHash(i)*90,2.5+extHash(i*3)*3,'150,186,214',.2));
+  // slush
+ for(const [cx,cy,R,sd] of [[96,74,74,1],[318,100,96,2],[520,68,50,3],[708,92,108,4],[905,72,58,5],[1062,104,82,6]]){
+  const ox=(extHash(sd*3)-.5)*R*.5,n=11,rim=Array.from({length:n},(_,k)=>{ const a=k/n*6.283,q=.72+.36*extHash(sd*13+k);
+   return [Math.cos(a)*R*q,Math.sin(a)*R*.2*q]; });
+  for(let k=0;k<n;){ const m=Math.min(n-k,2+Math.floor(extHash(sd*7+k)*3)),p=[[ox,0]]; for(let j=0;j<=m;j++)p.push(rim[(k+j)%n]);
+   const mid=rim[(k+(m>>1))%n],d=.05+.13*extHash(sd*5+k),sx=cx+mid[0]*d,sy=cy+mid[1]*d*1.4; k+=m;
+   if(extHash(sd*17+k)<.14)continue; // a piece that sank
+   wrap(()=>{ slab(p.map(([x,y])=>[sx+x*.96,sy+y*.96]),.68-cy*.0026); oilDab(g,sx+mid[0]*.55,sy+mid[1]*.5,R*.26,R*.045,'238,246,253',
+    .55); }); } }
+ for(let i=0;i<26;i++){ const x=extHash(i*8.7)*W,y=58+extHash(i*5.3)*58,r=2+extHash(i*2.1)*7; // crumbs
+  wrap(()=>slab([[x-r,y],[x-r*.2,y-r*.32],[x+r,y-r*.1],[x+r*.5,y+r*.3]],.5)); } }
 /* Sculpted overhanging snow cornice, undercut stone bank & shoreline rocks along the water edge. */
 function extDrawShoreBank(ctx,camX,bankTop,waterTop){
  const bg=ctx.createLinearGradient(0,bankTop-3,0,waterTop+8);

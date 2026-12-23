@@ -54,28 +54,52 @@ function sumGroundTile(band,top){ const h=VH+40-top;
   for(let r=0;r<3;r++){ const y0=50+r*(H-50)/3,rw=110+r*90; // hummocks: bigger the nearer
    for(let x=-rw;x<w+rw;x+=rw*(1.1+.9*extHash(r*13+x*.01))){ const y=y0+(extHash(x*.07+r)-.5)*30;
     for(const o of [-w,0,w])sumHummock(q,x+o,y,rw,rw*.14); } }
-  q.lineWidth=1.2; for(let i=0;i<40;i++){ const x=extHash(i*3.3)*w,y=36+extHash(i*5.7)*(H-50),l=24+70*(y/H)*extHash(i*7.1);
-   q.strokeStyle=`rgba(222,234,250,${(.08+.12*extHash(i)).toFixed(2)})`; q.beginPath(); q.moveTo(x,y); // wind ripples (sastrugi)
-   q.quadraticCurveTo(x+l*.5,y-3,x+l,y+1); q.stroke(); q.strokeStyle='rgba(10,16,28,.2)'; q.beginPath(); q.moveTo(x+2,y+2);
-   q.quadraticCurveTo(x+l*.5,y-1,x+l,y+3); q.stroke(); }
+  const D=[]; for(let i=0;i<34;i++)D.push([extHash(i*3.3+band)*w,40+Math.pow(extHash(i*5.7),.8)*(H-46),i]);
+  D.sort((a,b)=>a[1]-b[1]); for(const [x,y,i] of D){ const l=(60+190*y/H)*(.6+.7*extHash(i*7.1)); // wind-carved drifts, far to near
+   for(const o of [-w,0,w])sumSastruga(q,x+o,y,l,l*(.055+.05*extHash(i*2.9))); }
+  sumHareTracks(q,w,H);
   for(let i=0;i<band*2;i++){ const x=extHash(i*9.3+band)*w,y=40+extHash(i*4.9)*(H-60),r=5+9*(y/H)*(.6+.6*extHash(i));
    sumBoulder(q,x,y,r,i*5+band); } // a few small stones, only higher up
-  for(let i=0;i<(band===2?6:22);i++){ const x=extHash(i*6.7+1)*w,y=30+extHash(i*8.3)*(H-50);
-   sumTuft(q,x,y,6+14*(y/H),i*11); }
+  for(let c=0;c<(band===2?3:8);c++){ const x=extHash(c*6.7+1)*w,y=34+extHash(c*8.3)*(H-54),n=2+Math.floor(extHash(c*2.2)*4);
+   oilDab(q,x,y+2,18+22*y/H,4+4*y/H,'24,34,58',.3); // grass in clumps, standing in its own hollow
+   for(let k=0;k<n;k++)sumTuft(q,x+(k-n/2)*(6+9*y/H),y+(extHash(c+k*3)-.5)*8*y/H,(8+17*(y/H))*(.7+.5*extHash(c*5+k)),c*11+k); }
   sumTrail(q,w);
-  intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); }); }
+  intFade(q,0,0,w,H,0,H*.55,0,H,[[0,'rgba(10,14,26,0)'],[1,'rgba(10,14,26,.35)']]); },SUM_GPX); }
+const SUM_GPX=1.5; // the ground is the nearest thing on screen: baked sharper than the hills
+/** One sastruga: a drift the west wind carved, l long and h high. A long lit back rising to a crest, its steep lee side in shade. */
+function sumSastruga(q,x,y,l,h){ const pk=[x+l*.68,y-h],end=[x+l,y+h*.25];
+ const back=()=>{ q.beginPath(); q.moveTo(x,y); q.bezierCurveTo(x+l*.25,y-h*.15,x+l*.45,y-h*1.05,pk[0],pk[1]); };
+ back(); q.quadraticCurveTo(x+l*.6,y+h*.5,x+l*.3,y+h*1.1); q.quadraticCurveTo(x+l*.12,y+h*.6,x,y); q.closePath();
+ const a=q.createLinearGradient(0,y-h,0,y+h*1.1); a.addColorStop(0,'rgba(222,232,248,.42)'); a.addColorStop(1,'rgba(222,232,248,0)');
+ q.fillStyle=a; q.fill();
+ q.beginPath(); q.moveTo(pk[0],pk[1]); q.quadraticCurveTo(x+l*.9,y-h*.75,end[0],end[1]);
+ q.quadraticCurveTo(x+l*.8,y+h*1.5,x+l*.38,y+h*1.5); q.quadraticCurveTo(x+l*.64,y+h*.45,pk[0],pk[1]); q.closePath();
+ const b=q.createLinearGradient(0,y-h,0,y+h*1.5); b.addColorStop(0,'rgba(20,30,56,.5)'); b.addColorStop(1,'rgba(20,30,56,0)');
+ q.fillStyle=b; q.fill();
+ back(); const e=q.createLinearGradient(x,0,pk[0],0); e.addColorStop(0,'rgba(240,246,255,0)'); e.addColorStop(.8,'rgba(240,246,255,.6)');
+ e.addColorStop(1,'rgba(240,246,255,.25)'); q.strokeStyle=e; q.lineWidth=1+h*.05; q.stroke(); }
+/** A hare crossed here: two long hind prints side by side, two small ones in line behind them, bounding off downhill. */
+function sumHareTracks(q,w,H){ let x=w*.42,y=36; const p=(px,py,a,b)=>{ q.fillStyle='rgba(30,42,72,.55)'; q.beginPath();
+  q.ellipse(px,py,a,b,.25,0,6.283); q.fill(); q.fillStyle='rgba(232,240,252,.4)'; q.beginPath();
+   q.ellipse(px+.6,py+b*.9,a*.9,b*.4,.25,0,3.14);
+  q.fill(); };
+ for(let i=0;y<H-6;i++){ const k=.7+1.5*y/H; p(x,y,3.4*k,1.2*k); p(x+1.5*k,y+3.4*k,3.4*k,1.2*k); p(x-8*k,y+1.2*k,1.7*k,.9*k);
+  p(x-13*k,y+1.8*k,
+   1.7*k,.9*k); x+=(30+10*extHash(i))*k; y+=(5+7*extHash(i*3.1))*k; } }
 /** The trail along the crest: trodden snow a shade darker, banked up at its edges, boot prints going both ways. */
 function sumTrail(q,w){ q.fillStyle='rgba(104,120,152,.5)'; q.beginPath(); q.moveTo(0,15);
- for(let x=0;x<=w;x+=40)q.lineTo(x,15+1.5*Math.sin(x*.02)); for(let x=w;x>=0;x-=40)q.lineTo(x,27+2*Math.sin(x*.017+1)); q.fill();
+ for(let x=0;x<=w;x+=40)q.lineTo(x,15+1.5*Math.sin(x/w*25.133)); for(let x=w;x>=0;x-=40)q.lineTo(x,27+2*Math.sin(x/w*18.85+1)); q.fill();
  q.strokeStyle='rgba(236,244,252,.55)'; q.lineWidth=2; q.beginPath(); // the bank on its far side, lit
- for(let x=0;x<=w;x+=20)q.lineTo(x,14+1.5*Math.sin(x*.02)); q.stroke();
- q.strokeStyle='rgba(20,28,48,.3)'; q.lineWidth=2; q.beginPath(); for(let x=0;x<=w;x+=20)q.lineTo(x,29+2*Math.sin(x*.017+1)); q.stroke();
- for(let x=8;x<w;x+=17){ const a=(x/17)%2?1:-1,y=21+a*2.6+(extHash(x)-.5)*1.5; // boot prints, left right left
+ for(let x=0;x<=w;x+=20)q.lineTo(x,14+1.5*Math.sin(x/w*25.133)); q.stroke();
+ q.strokeStyle='rgba(20,28,48,.3)'; q.lineWidth=2; q.beginPath(); for(let x=0;x<=w;x+=20)q.lineTo(x,29+2*Math.sin(x/w*18.85+1)); q.stroke();
+ for(let i=0,n=70;i<n;i++){ const x=8+i*w/n,a=i%2?1:-1,y=21+a*2.6+(extHash(i)-.5)*1.5; // boot prints, left right left
   q.fillStyle='rgba(46,58,86,.5)'; q.beginPath(); q.ellipse(x,y,3.6,1.5,.08,0,6.283); q.fill();
   q.fillStyle='rgba(220,232,248,.35)'; q.beginPath(); q.ellipse(x+.6,y+1,3.2,.7,.08,0,3.14); q.fill(); } }
 /** Drifts passing right in front of the camera, below the party's feet (none on phones: no room there). */
 function sumFrontTile(band){ return sumTile('front'+band,1900,110,(q,w,H)=>{
  for(let i=0;i<8;i++){ const x=(i+.3+extHash(i*3.1)*.4)*w/8,rw=170+extHash(i*5.7)*160,y=H*.7+extHash(i*2.3)*H*.2;
   for(const o of [-w,0,w]){ q.save(); q.translate(x+o,y); q.scale(1,.2); const g=q.createRadialGradient(rw*.25,-rw*.7,4,0,0,rw);
-   g.addColorStop(0,band===2?'#8a96aa':'#7a8aa8'); g.addColorStop(.5,'#3a4864'); g.addColorStop(1,'#121826'); q.fillStyle=g;
-   q.beginPath(); q.arc(0,0,rw,0,6.283); q.fill(); q.restore(); } } }); }
+   g.addColorStop(0,band===2?'#8a96aa':'#7a8aa8'); g.addColorStop(.5,'#3a4864'); g.addColorStop(1,'#26324a'); q.fillStyle=g;
+    q.beginPath(); q.arc(0,0,rw,0,6.283); q.fill(); const e=q.createLinearGradient(-rw,0,rw,0); // a lit rim, not an ink line
+   e.addColorStop(.1,'rgba(200,216,240,0)'); e.addColorStop(.45,'rgba(200,216,240,.55)'); e.addColorStop(.9,'rgba(200,216,240,0)');
+   q.strokeStyle=e; q.lineWidth=5; q.beginPath(); q.arc(0,0,rw-2,Math.PI,6.283); q.stroke(); q.restore(); } } }); }
