@@ -26,7 +26,7 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- (nic, tabulky níž obsahují vše do 2026-12-23 včetně odměny za camp)
+- 2026-12-23: přepady na Cestě `exterior.ambushChance` .2 → .3: přepadů na úsek 0,18 → 0,26, bojů bez možnosti vyhnutí 0,91 → 1,00 (za campem 3). Vybavená parta to skoro nepozná; slabší hráč (40 kampaní × 70 týdnů) ztratil 10 hrdinů místo 7, bossové beze změny.
 
 ## Naměřené tabulky
 

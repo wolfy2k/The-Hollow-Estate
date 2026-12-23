@@ -197,7 +197,7 @@ const TUNE={
   fightSecondChance:.3,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
   fightWalledChance:.5,    // a scheduled fight with no way round (two foes boards only); else one board skirts it
   fightLongChance:.2,      // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
-  ambushChance:.2,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp, never beside a scheduled fight)
+  ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp or beside a scheduled fight; was .2)
   // these three: ~1.8 fights per camp for a party that takes its fights (sim 2026-12-21; was .5/.35/.3, ~2.3)
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
   // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
