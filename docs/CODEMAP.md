@@ -36,11 +36,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-sound.js (36) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village.js (230) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (201) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
-- js/village-roster.js (177) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
+- js/village-roster.js (179) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
 - js/village-build.js (130) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-works.js (210) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
 - js/village-guide.js (40) First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
-- js/embark.js (318) Expedition preparation screen: objective, party of four, provisions.
+- js/embark.js (320) Expedition preparation screen: objective, party of four, provisions.
 - js/embark-drag.js (79) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (201) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
@@ -49,9 +49,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (155) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-message.js (132) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
-- js/scene-hud.js (265) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
+- js/scene-hud.js (266) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
 - js/scene-skillbar.js (234) Expedition dock: action bar, combat skill cards and target/retreat preview.
-- js/scene-lantern.js (74) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
+- js/scene-lantern.js (75) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (73) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (170) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
@@ -94,7 +94,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-camp.js (349) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (154) Pointer/keyboard input inside expeditions and combat target cycling.
-- js/expedition.js (176) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
+- js/expedition.js (180) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (312) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
 - js/expedition-dark.js (54) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (52) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
@@ -104,7 +104,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (228) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (97) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
-- js/expedition-finish.js (218) Expedition end: retreat, finish and summary, campaign recap, return to village.
+- js/expedition-finish.js (219) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (187) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-actions.js (142) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (143) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
@@ -130,4 +130,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (743) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:123 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:154 · Pages in modals:174 · Supplies page: storehouse list, curios beside the heirloom broker:344 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:376 · Life:438 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:727
 
-Total JS: 18335 lines in 107 files.
+Total JS: 18346 lines in 107 files.

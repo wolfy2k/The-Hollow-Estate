@@ -79,7 +79,7 @@ function msgNote(text){ const M=MSG,html=`<p>${text}</p>`,was=M.events.find(m=>m
  if(was){ was.until=performance.now()+was.ms; msgSync(); return; }
  M.events=M.events.filter(m=>!m.note); M.events.push({kind:'line',tone:'',note:true,ms:msgRead(text)*.8,html}); msgSync(); }
 /** What was won or found. chips: gainTake() (expedition-curio.js); story: one line of prose; note: a plain line when there are no chips. */
-function showGain(title,chips,o={}){ if(EXP&&chips.length)EXP.lastGain={title,chips}; // the Bag keeps it
+function showGain(title,chips,o={}){ if(EXP&&chips.length)EXP.lastGain={title,chips}; // the Pack keeps it
  if(!$('#msg'))return;
  srSay([title,...chips.map(c=>c.t)].join('. ')+(o.note?'. '+o.note:''));
  const body=(o.story?`<div class="m-story">${o.story}</div>`:'')+(o.note?`<div class="m-sub">${o.note}</div>`:'')

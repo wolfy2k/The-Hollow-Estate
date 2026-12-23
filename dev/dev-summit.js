@@ -124,7 +124,7 @@
       const ids = s.doors.map(d => d.id).sort().join(); if (ids !== [...adj].sort().join()) return 'boards ' + ids + ' vs ' + adj;
       const back = EXP.map.rooms[adj[0]]; back.visited = true; EXP.prevRoom = adj[0];
       if (!/Back/.test(summitSignInfo(back).lbl) && intBackId(EXP.room) === adj[0]) return 'no way back named';
-      return walkOnHint() === 'Tap a signpost board to walk on' || walkOnHint();
+      return walkOnHint() === 'Tap a signpost to walk on' || walkOnHint();
     });
     await step('dark: doors, summit boards, the map and spoken names tell the same in every light', async () => {
       const words = r => { const out = [], ctx = document.createElement('canvas').getContext('2d'); // what the door plaque writes

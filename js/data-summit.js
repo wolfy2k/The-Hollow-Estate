@@ -17,7 +17,7 @@ const SUMMIT_MISSIONS=[
   d:'The White Alpha leads the pack that took the shepherds. Beat it three times:'
   +' it runs after every fight it loses, and waits for you higher up. Follow its tracks.'},
  {id:'storm',n:'Before the Storm',tier:3,rooms:13,objective:'race',need:10,reward:1000,
-  d:'Explore 10 clearings before the blizzard shuts the ridge. The storm grows with every step you take,'
+  d:'Explore 10 clearings before the blizzard shuts the ridge. The storm grows with every clearing you walk to,'
   +' and so does what it costs the lantern.'},
  {id:'hermit',n:'The Hermit’s Cell',tier:2,rooms:9,objective:'captive',need:1,reward:900,
   foes:['footman','alpha','shade'], // the default group; each run draws from foeMix like The Chained Guest
@@ -32,7 +32,7 @@ const SUMMIT_MISSIONS=[
 /** What each summit quest kind asks for, as the notice board says it. @type {Record<string,(m:Mission)=>string>} */
 const SUMMIT_GOALS={ascent:()=>Tx('Reach the summit cross'),kindle:m=>Txn(m.need,'Light {n} beacon','Light {n} beacons'),
  hunt:m=>Txn(m.need,'Beat the White Alpha {n} time','Beat the White Alpha {n} times'),
- race:m=>Tx('Explore {need} of {rooms} before the storm',{need:m.need,rooms:m.rooms})};
+ race:m=>Tx('Explore {need} of {rooms} clearings before the storm',{need:m.need,rooms:m.rooms})};
 MISSIONS.splice(MISSIONS.findIndex(m=>m.id==='exterior'),0,...SUMMIT_MISSIONS);
 /** Curios of the summit (props: js/scene-props-summit.js). The beacon (`beacon`) stands only on The Weather Crosses. */
 /** @type {Curio[]} */
@@ -92,7 +92,7 @@ LOCATIONS.push({id:'summit',n:'The Summit',tune:'summitCamp',art:'loc-summit',
  rumour:'Above the last camp, they say, the old lord of the mountains has come down from his own range…',
  d:'The bare top of the mountain, above the forest line: crags, weather crosses and a hermit’s cell, and a storm that never quite leaves.',
  found:'Above the trees, a line of iron crosses climbs into the cloud: the pilgrim way to the summit.'
-  +' Its sign stands at this camp, and the village carriage can take you there too.'});
+  +' Its signpost stands at this camp, and the village carriage can take you there too.'});
 Object.assign(ENEMIES,{
  alpha:{name:'The White Alpha',gloss:'leader of the ridge pack',img:'assets/e-alpha.webp',maxW:1.12,back:0,hp:34,dmg:[7,12],spd:11,
   dodge:16,prot:5,crit:14,small:1,
@@ -123,7 +123,7 @@ PLACES.summit={
   treasure:'A stone hut for the weather watchers. The door is iced shut from the inside.',
   rest:'A drystone shelter out of the wind. Somebody left kindling, and a cup turned upside down.',
   boss:'A lightning-struck spruce above the clouds. An old man waits under it with a staff, and the weather sits with him.'},
- strong:'Weather hut',chest:'Strongbox',bossRoom:'The seat',bossName:'Krakonoš',bossShort:'Krakonoš',bossFace:'Krakonoš',
+ strong:'Weather hut',chest:'Hut',bossRoom:'The seat',bossName:'Krakonoš',bossShort:'Krakonoš',bossFace:'Krakonoš',
  bossGoal:'Climb to Krakonoš’s seat and bring him down',bossTask:'Climb to Krakonoš’s seat and bring the old lord down.',
  bossBanner:'Krakonoš',bossLine:'Lord of the mountains. He has never once been asked to leave.',
  hubOpen:'Clouds sit on the summit and do not move. Krakonoš has taken his seat above them, and he is expecting company.',

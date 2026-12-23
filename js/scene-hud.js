@@ -13,7 +13,7 @@ function hudButtonsHTML(){ return `
       +'<span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>'
       +'<span class="lb-lbl"><span class="tl-i" aria-hidden="true">🔥</span><span class="tl-w" id="hud-torch-label"></span></span>'})}
     ${uiBtn({size:'bar',id:'btn-bag',icon:'bag',act:'toggleLoot',title:Tx('What you carry (I)'),aria:Tx('What you carry (I)'),pressed:false,
-     attrs:'aria-haspopup="dialog"',label:Tx('Bag')})}
+     attrs:'aria-haspopup="dialog"',label:Tx('Pack')})}
     ${uiBtn({size:'bar',id:'btn-map',icon:'map',act:'toggleMap',title:Tx('Map (M)'),aria:Tx('Map (M)'),pressed:false,label:Tx('Map')})}
     ${uiBtn({size:'bar',id:'btn-mute',cls:'hud-utility',act:'toggleMuteScene',title:Tx('Sound on/off'),pressed:muted,
      aria:muted?Tx('Sound is off. Turn sound on'):Tx('Sound is on. Mute sound'),label:muted?'♪̸':'♪'})}
@@ -68,8 +68,8 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
  }
  if(!EXP.combat)hint(howTo((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared
-  ?Tx('Tap the glowing object to investigate'):(isExterior()?Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${
-    Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost board to walk on'):
+  ?Tx('Tap the glowing object to investigate'):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
+    Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost to walk on'):
     Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`))));
  if(!EXP.combat&&(room.type==='battle'||room.type==='boss')&&!room.cleared&&s.suppressAuto!==EXP.room&&!s.busy){
   s.busy=true; setTimeout(()=>{s.busy=false; if(EXP&&!EXP.combat&&UI.screen==='expedition')enterRoomCombat();},750); }
@@ -153,7 +153,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
    g.chips.map(gainChipHTML).join('')}</div>`:'';
  const finds=EXP.loot.length?`<div class="lt-head">${
    Tx('Named finds')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
-  :`<p class="small lt-empty">${Tx('No named finds yet. Curios, strongboxes and the road pay them out.')}</p>`;
+  :`<p class="small lt-empty">${Tx('No named finds yet. Curios, stashes and the road pay them out.')}</p>`;
  mm.innerHTML=`<h3>${Tx('What you carry')}</h3>
   <p class="small map-intro">${Tx('Your spoils and what is left of your supplies.')}</p>
   <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>${Tx('gold')}</small></div>
@@ -234,22 +234,23 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
  EXP.map.edges.forEach(([a,b])=>{ if(a!==EXP.room&&b!==EXP.room)return;
   edge(a,b,'stroke="#080706" stroke-width="11"');
   edge(a,b,'stroke="#e8c36a" stroke-width="6"');});
- const typeName={entrance:Tx('Entrance'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().strong,rest:
-   Tx('Rest'),boss:place().bossName,empty:Tx('Empty room')};
+ const typeName={entrance:Tx('Entrance'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().strong,rest:
+   Tx('Rest'),boss:place().bossName,empty:summitOn()?Tx('Empty clearing'):Tx('Empty room')};
  const btns=rooms.map(r=>{const [x,y]=px(r),here=r.id===EXP.room,reach=adj.includes(r.id);
   const sight=doorSight(r),known=sight===2,kind=sight===1?darkKind(r):null; // the map reads what the doors do
   const mark=known?summitMapMark(r):null;
   const icon=mark?mark[0]:kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔'
    :r.type==='curio'?'✦':r.type==='treasure'?'◆':r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
   const state=here?Tx('you are here'):r.cleared&&r.visited?Tx('cleared'):r.visited?Tx('visited'):r.scouted&&sight?Tx('scouted'):Tx('unexplored');
-  const lbl=mark?mark[1]:kind?kind.lbl:known?typeName[r.type]||Tx('Room'):'';
+  const lbl=mark?mark[1]:kind?kind.lbl:known?typeName[r.type]||(summitOn()?Tx('Clearing'):Tx('Room')):'';
   const cls=[here?'here':r.visited?'visited':r.scouted&&sight?'scouted':'',
    r.cleared&&r.visited&&!here?'cleared':'',reach?'reachable':''].join(' ');
   return `<button class="room-btn ${cls}"
    style="left:${x/W*100}%;top:${y/H*100}%"
-   aria-label="${here?Tx('Current room'):reach?Tx('Walk to'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
+   aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
  mm.innerHTML=`<h3>${place().map}</h3><p class="small map-intro">${
-   Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>
+   summitOn()?Tx('Tap a dashed gold ring to walk there. Signposts work too{kbd}.',{kbd:kbd('(←/→)',' ')})
+   :Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>
   <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>
   <div class="map-legend">
    <span class="lg"><span class="sw here">⌖</span>${Tx('You are here')}</span>

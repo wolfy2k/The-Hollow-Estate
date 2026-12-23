@@ -8,7 +8,7 @@ const MISSIONS=[
  {id:'short',n:'A Short Foray',tier:1,rooms:7,objective:'explore',need:5,reward:350,
   d:'Explore 5 rooms of the Hollow Estate. A first taste of the cold.'},
  {id:'gather',n:'Relics of the House',tier:1,rooms:8,objective:'gather',need:3,reward:450,
-  d:'Recover 3 family relics from the house’s curios, strongboxes and cold fingers.'},
+  d:'Recover 3 family relics from the house’s curios, strongrooms and cold fingers.'},
  {id:'medium',n:'The Servants’ Wing',tier:2,rooms:10,objective:'explore',need:8,reward:650,
   d:'Explore 8 rooms. The staff still work here. After a fashion.'},
  {id:'long',n:'The Deep Winter',tier:3,rooms:12,objective:'explore',need:10,reward:1000,
@@ -96,7 +96,7 @@ const LOCATIONS=[
   rumour:'Rumours of an old estate beyond the road…',
   d:'The estate house the village once served. Its halls are cold, and not empty.',
   found:'Between the pines, chimney smoke: the Hollow Estate, its gate ajar.'
-   +' Its sign stands at this camp, and the village carriage can take you there too.'},
+   +' Its signpost stands at this camp, and the village carriage can take you there too.'},
  {id:'mine',n:'The Drowned Mine',tune:'mineCamp',art:'loc-mine',
   missions:['adit','votive','pumps','level13','lastshift','perkmistr'],bossTrinket:'t17',
   rec:{adit:[3,4],votive:[3,4],pumps:[4,4],level13:[4,4],lastshift:[4,4],perkmistr:[4,4]},
@@ -114,7 +114,7 @@ const LOCATIONS=[
   rumour:'Higher up the road, they say, something still knocks inside the mountain…',
   d:'A silver mine sealed the night it flooded. The lamps below were never put out.',
   found:'A timber tower above the snow, its wheel turning with no wind: Saint Barbara’s mine, and the gate is up.'
-   +' Its sign stands at this camp, and the village carriage can take you there too.'}];
+   +' Its signpost stands at this camp, and the village carriage can take you there too.'}];
 /** Estate quest reveal order. `start` = visible the moment the estate is discovered (count: TUNE.quests.initial);
     `timed` = one posted every TUNE.quests.perReveal finished expeditions, in this order; `boss` = opens once every other
     quest is posted and TUNE.quests.bossEstateDone estate missions are done. */

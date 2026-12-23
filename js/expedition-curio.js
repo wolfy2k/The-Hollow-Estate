@@ -90,7 +90,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   hint(G.seenCurio?Tx('Tap {curio} ({actTxt}) or choose below',{curio:curio.n,actTxt}):
     Tx('Curios reward the prepared — tap the object or choose below'));
   if(!G.seenCurio){G.seenCurio=true;save();}
-  tut('curio',Tx('Curios are gambles with the odds written plainly. The right provision — a key, a shovel — turns most of them safe. '
+  tut('curio',Tx('Curios are gambles with the odds written plainly. The right supplies — a key, a shovel — turn most of them safe. '
     +'Leaving one be is also a choice, and often a wise one.'));
   return; }
  if(room.type==='treasure')openTreasure();
@@ -198,7 +198,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
  if(mission().objective==='gather'){ gainRelic(); msg+=' '+place().relic; }
  narrRelease(); showGain(isExterior()?Tx('Roadside stash'):place().strong,gainTake(),
-  {story:isExterior()?Tx('The snowbound strongbox yields its hoard.'):place().hoard.trim()});
+  {story:isExterior()?Tx('The snowbound stash yields its hoard.'):place().hoard.trim()});
  expLog((isExterior()?`${Tx('Roadside stash:')} `:place().strong+': ')+msg);
  await gsleep(1100); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
  save(); updateHUD(); checkObjective(); hint(walkOnHint()); }

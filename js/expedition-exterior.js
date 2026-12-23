@@ -97,7 +97,7 @@ function exteriorRoomTitle(r){
  if(r.type==='entrance')return Tx('Village Edge');
  if(r.type==='milestone')return Tx('Camp {x}',{x:(r.camp||'')});
  if(r.roadName)return Tx(r.roadName);
- return {battle:Tx('Contested Crossroads'),curio:Tx('Wayside Find'),treasure:Tx('Roadside Stash'),
+ return {battle:Tx('Contested Crossroads'),curio:Tx('Wayside Curio'),treasure:Tx('Roadside Stash'),
   rest:Tx('Hunter’s Lean-To'),empty:Tx('Quiet Track')}[r.type]||Tx('Forest Crossroads');
 }
 function exteriorRoomFlavor(r){
@@ -108,7 +108,7 @@ function exteriorRoomFlavor(r){
  if(r.type==='milestone')return pickNarr('extCamp');
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return Tx('Half-buried beside the road, waiting for whoever passes with a lantern.');
- if(r.type==='treasure')return Tx('An estate strongbox wedged under the snowdrift — left by a coach that never arrived.');
+ if(r.type==='treasure')return Tx('An estate stash wedged under the snowdrift — left by a coach that never arrived.');
  if(r.type==='rest')return Tx('A timber lean-to out of the ridge wind, with dry pine needles and an old fire-ring.');
  return pickNarr('extRoad');
 }
@@ -117,7 +117,7 @@ function extStepTorch(to){
  const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
  EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
-   Tx('The lantern is fading. In the dark, signposts tell less and nerves fray. Pour Oil any time.'));
+   Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn Oil any time.'));
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
@@ -247,7 +247,7 @@ async function arriveExterior(nextId){
  else narrate(roomFlavor(to),3800);
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint(howTo(Tx('Tap the glowing roadside object to investigate, or follow the signpost')));
- else hint(howTo(Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
+ else hint(howTo(Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
  if(EXP.explored>1)tut('campGap',
    Tx('A camp waits every {join} crossroads. Only there can you eat and rest.',{join:TUNE.exterior.campGap.join('–')}));
 }

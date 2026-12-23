@@ -51,7 +51,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **Texts**: every text a player reads goes through `Tx('..{slot}..',{slot})`, `Txn(n,'one','many')` or a data table listed under `localize`
   (end of `js/data-summit.js`): whole sentences, never glued from pieces. Rules and saves use ids or `key`, never the name on screen.
-  Premise, tone and how to add a language: `docs/TEXTS.md`.
+  One thing has one name (glossary), premise, tone and how to add a language: `docs/TEXTS.md`.
 - **New shared state**: declare the field in `dev/types.d.ts` first; a typo or undeclared field fails `check`.
 - **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow (`check` fails on it; real-time exceptions get `// check-ok`).
 - **Randomness**: game rules use `R`/`RI`/`pick` or plain `Math.random` (both seeded: with `?seed=` dev.js swaps `Math.random` itself); cosmetic code (particles, snow, sound) uses `FR`/`FRI`/`fxRandom` (core.js) so seeded runs do not depend on viewport or frame rate. All `scene-*.js`, `ui*.js`, `audio.js` are cosmetic (`check` fails on `R/RI/pick/Math.random` there).

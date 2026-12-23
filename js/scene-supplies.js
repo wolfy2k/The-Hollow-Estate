@@ -14,7 +14,7 @@ function provState(room){
     Tx('Burn one oil: +{gain} light',{gain})};
  const food={off:noFood||lock||rested,n:Tx('{rat} left',{rat:rat(EXP.prov.food)}),
   tip:lock?Tx('Meals can only be eaten at a camp'):noFood?Tx('No rations left')
-   :rested?Tx('Everyone is at full health and calm. A meal would be wasted'):Tx('Eat one ration: heal a little and steady nerves')};
+   :rested?Tx('Everyone is at full HP and calm. A meal would be wasted'):Tx('Eat one ration: heal a little and steady nerves')};
  return {oil,food,flare:isExterior()?flareState(room):null};
 }
 function flareState(room){
@@ -37,7 +37,7 @@ function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
 /** The supply belt shows only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be
  *  used now is dim but answers a tap with the reason (touch screens have no tooltips).
  *  Between camps: oil while the lantern can take it, and the flare where it can be fired. Nothing to use = no belt.
- *  Everything carried is listed in ONE place, behind the Bag in the top bar (packListHTML). */
+ *  Everything carried is listed in ONE place, behind the Pack in the top bar (packListHTML). */
 function supplyBelt(room){ const P=provState(room);
  const pouch=(p,k,name)=>uiBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
   attrs:p.off?'aria-disabled="true"':'',
@@ -47,7 +47,7 @@ function supplyBelt(room){ const P=provState(room);
    Tx('Flare')):'');
   return h?belt(h):''; }
  return belt(pouch(P.oil,'oil',Tx('Oil'))+pouch(P.food,'food',Tx('Rations'))); }
-/** Every provision with how many are left (the panel behind the Bag). */
+/** Every provision with how many are left (the panel behind the Pack). */
 function packListHTML(){ return `<div class="lt-head">${
   Tx('Supplies left')}</div><div class="lt-pack">${Object.entries(PROVISIONS).map(([k,p])=>{
   const n=EXP.prov[k]||0;

@@ -67,12 +67,12 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  showEvent(mission.n,sc>0?Tx('Setting out from Camp {sc}',{sc}):objectiveText(),{icon:'map'});
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  if(found)discoveryFx(found);
- hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):howTo(isExt?Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${
-   Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost board to walk on'):
+ hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):howTo(isExt?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
+   Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost to walk on'):
    Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`)));
  tut(isExt?'exterior':'doors',isExt?
-   Tx('The road runs forward only. Tap a signpost board to march: each one shows the foes or finds ahead.'):(summitOn()?
-   Tx('Tap a board on the trail sign to walk on.'):Tx('Tap a glowing door to walk.'))+kbd(Tx('M opens the map.'),' ')); }
+   Tx('The road runs forward only. Tap a signpost to march: each one shows the foes or finds ahead.'):(summitOn()?
+   Tx('Tap a signpost to walk on.'):Tx('Tap a glowing door to walk.'))+kbd(Tx('M opens the map.'),' ')); }
 function serializeExp(){ if(!EXP)return null;
  const {combat,...rest}=EXP; return JSON.parse(JSON.stringify(rest)); }
 function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
@@ -152,18 +152,22 @@ const LIGHT_BANDS=[Tx('Pitch Black'),Tx('Flickering'),Tx('Dim'),Tx('Bright'),Tx(
 function torchBandFloor(band){ const B=TUNE.torch; return [0,1,B.dim,B.bright,B.radiant][band]; }
 function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
 /** What a light band does, most important first: [text, 'good'|'bad'|'none', short text for narrow bars] (read from TUNE). */
-function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior();
+function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum=!ext&&place().narr==='summit',signs=ext||sum;
  /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
  const walk=B.walkStress[band],round=[B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band];
- const st=[...(walk?[e(Tx('+{walk} stress per step',{walk}),'bad',Tx('+{walk} stress',{walk}))]:[]),...(round?[e(
+ const per=ext?Tx('+{walk} stress per crossroads',{walk}):sum?Tx('+{walk} stress per clearing',{walk}):Tx('+{walk} stress per room',{walk});
+ const st=[...(walk?[e(per,'bad',Tx('+{walk} stress',{walk}))]:[]),...(round?[e(
    Tx('+{round} stress per fight round',{round}),'bad')]:[])];
- if(band===4)return [e(ext?Tx('Uncharted boards read'):Tx('Rooms ahead in plain view'),'good',ext?Tx('Reads Uncharted'):Tx('Clear view'))];
+ if(band===4)return [e(ext?Tx('Uncharted signposts read'):sum?Tx('Clearings ahead in plain view'):Tx('Rooms ahead in plain view'),'good',
+  ext?Tx('Reads Uncharted'):Tx('Clear view'))];
  if(band===3)return [e(ext?Tx('Signposts read in full'):Tx('No effect'),'none')];
- if(band===2)return [...st,e(ext?Tx('Signposts: no Fit or gold'):Tx('Fewer rooms scouted'),'bad',ext?Tx('Signs dim'):Tx('Less scouting'))];
- if(band===1)return [...st,e(Tx('Foe intents unclear'),'bad'),e(ext?Tx('Signposts: only foes, finds, tracks'):
-   Tx('Doors: only foes, finds, rooms'),'bad',ext?Tx('Signs: kind only'):Tx('Doors: kind only'))];
- return [...st,e(Tx('Foe intents unseen'),'bad'),e(ext?Tx('Signposts unseen'):Tx('Doors unseen, no scouting'),'bad',ext?
-   Tx('Signs unseen'):Tx('Doors unseen')),
+ if(band===2)return [...st,e(ext?Tx('Signposts: no Fit or gold'):sum?Tx('Fewer clearings scouted'):Tx('Fewer rooms scouted'),'bad',
+  ext?Tx('Signposts dim'):Tx('Less scouting'))];
+ if(band===1)return [...st,e(Tx('Foe intents unclear'),'bad'),e(signs?Tx('Signposts: only foes, finds, tracks'):
+   Tx('Doors: only foes, finds, rooms'),'bad',signs?Tx('Signposts: kind only'):Tx('Doors: kind only'))];
+ return [...st,e(Tx('Foe intents unseen'),'bad'),
+  e(ext?Tx('Signposts unseen'):sum?Tx('Signposts unseen, no scouting'):Tx('Doors unseen, no scouting'),'bad',signs?
+   Tx('Signposts unseen'):Tx('Doors unseen')),
   ...(ext||place().narr==='summit'?[e(Tx('Wisps lead astray ({pct}%)',{pct:Math.round(B.strayChance*100)}),'bad',Tx('Wisps'))]:[])]; }
 function roomTitle(r){ if(isExterior())return exteriorRoomTitle(r);
  return place().rooms[r.type]||Tx('A Room'); }

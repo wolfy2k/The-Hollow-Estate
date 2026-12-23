@@ -594,17 +594,17 @@
       pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
-      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]); msgTap(); // tapped away, the Bag still tells it
+      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]); msgTap(); // tapped away, the Pack still tells it
       $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden;
-      if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Bag does not show the last gain'; toggleLoot();
-      return open || 'the Bag did not open the supply list';
+      if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Pack does not show the last gain'; toggleLoot();
+      return open || 'the Pack did not open the supply list';
     });
-    await step('top bar: wealth is text (crests and busts only once there are some), the Bag carries no number', async () => {
+    await step('top bar: wealth is text (crests and busts only once there are some), the Pack carries no number', async () => {
       await toExterior({ depth: '2' }); const chip = k => $('#loot-tray .' + k);
       EXP.crests = 0; EXP.busts = 0; updateHUD(); if (!chip('crest').hidden || !chip('bust').hidden) return 'a zero is shown';
       EXP.crests = 2; updateHUD(); if (chip('crest').hidden || !chip('bust').hidden) return 'crests not shown alone';
       if (!(await waitFor(() => chip('crest').querySelector('.lc-n').textContent === '2', 4000))) return 'crest count wrong';
-      return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Bag shows a number';
+      return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Pack shows a number';
     });
     await step('walking dock floats: a tap beside the belt reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
