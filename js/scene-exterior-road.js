@@ -210,7 +210,7 @@ function extDrawFrozenStream(ctx,t,s,camX,moon,lights,band){
  *  its broken edge thick and bright over the black water, floes adrift further out, dead reeds standing in it. */
 function extIceTile(band){ const W=1160;
  return campBake('ice|'+band,W,126,g=>{
- const edge=x=>40+13*Math.sin(x/W*6.283*3)+9*Math.sin(x/W*6.283*7+1)+8*(extHash((Math.round(x/29)+40)%40)-.5);
+ const edge=x=>40+13*Math.sin(x/W*6.283*3)+9*Math.sin(x/W*6.283*7+1)+4*(extHash((Math.round(x/29)+40)%40)-.5);
   const wrap=f=>{ for(const o of [-W,0,W]){ g.save(); g.translate(o,0); f(); g.restore(); } };
   const slab=(p,a)=>{ intPoly(g,p.map(([x,y])=>[x,y+3.6])); g.fillStyle=`rgba(10,24,42,${a})`; g.fill();
    intPoly(g,p.map(([x,y])=>[x,y+2])); g.fillStyle=`rgba(126,166,200,${a*.75})`; g.fill(); // thickness

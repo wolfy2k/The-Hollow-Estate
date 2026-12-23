@@ -69,8 +69,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-doors.js (200) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (169) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
 - js/scene-interior-art.js (201) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
-- js/scene-interior-decor.js (244) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
-- js/scene-interior-rooms.js (279) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
+- js/scene-interior-decor.js (331) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
+- js/scene-interior-rooms.js (285) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
 - js/scene-interior-doors.js (143) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
 - js/scene-interior-mine.js (249) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (227) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
@@ -128,4 +128,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (687) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:116 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:138 · Pages in modals:151 · Supplies page: storehouse list, curios beside the heirloom broker:295 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:327 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:671
 
-Total JS: 18015 lines in 105 files.
+Total JS: 18108 lines in 105 files.

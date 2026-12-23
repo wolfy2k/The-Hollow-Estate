@@ -68,7 +68,7 @@ the hound's eye), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','
 `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
 registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`, `assets/e-ghoul.webp`);
 `pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read and pre-drawn
-at idle, so `drawSprite`, the bake cache, outline, rim light and death dissolve work on it unchanged.
+at idle, so `drawSprite`, the bake cache, outline, painted light (`bakeLight`: lantern side warm, far shoulder moonlit; `figureRim` fades it by rank) and death dissolve work on it unchanged.
 
 ## Standing poses (`js/scene-poses.js`)
 
