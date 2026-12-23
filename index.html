@@ -56,7 +56,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script>(function(){
 if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))return;
 var FIG=12,ART=60,TOTAL=370, // rough download weights: a plain script = 1, a figure script, the painting; a wrong total only skews the bar
- t0=performance.now(),sum=0,shown=0,over=false,el=document.createElement('div');
+ sum=0,shown=0,over=false,el=document.createElement('div');
 el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<canvas></canvas><i class="boot-bar"><b></b></i>';
 try{var st=JSON.parse(localStorage.getItem('hollow-estate-settings'));if(st&&st.motion&&st.motionSet)el.className='still'}catch(e){}
 document.body.appendChild(el);
@@ -76,8 +76,7 @@ document.addEventListener('load',onScript,true); // load events do not bubble: l
 var art=new Promise(function(ok){var im=new Image();im.fetchPriority='high';im.onerror=ok;
 im.onload=function(){add(ART);im.decode?im.decode().then(ok,ok):ok()};im.src='assets/title.webp'});
 function done(){if(over)return;over=true;document.removeEventListener('load',onScript,true);
-if(performance.now()-t0<350){el.remove();return} // nothing was visible yet
-add(TOTAL);el.classList.add('out');setTimeout(function(){el.remove()},700)}
+el.remove()} // a clean cut to the title, no fade
 document.addEventListener('DOMContentLoaded',function(){ // every script has run and the title is drawn
 document.body.offsetHeight; // lay the title out, so its fonts are requested before fonts.ready is read
 setTimeout(done,4000); // a slow or missing file never locks the player out
