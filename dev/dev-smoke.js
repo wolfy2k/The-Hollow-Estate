@@ -81,6 +81,9 @@
   }
 
   /** These steps test walking, not fighting: cancel the stretch's planned roadside ambush on the way to room `id`. */
+  /** Walk to a crossroads with nothing met on the way: no planned ambush, no random roadside curio. */
+  async function plainWalk(id) { const T = TUNE.exterior, chance = T.roadCurioChance; noAmbush(id); T.roadCurioChance = 0;
+    try { await moveExteriorTo(id); } finally { T.roadCurioChance = chance; } }
   function noAmbush(id) {
     const m = EXP.map; m.ambush = m.ambush || {}; m.ambush[stretchOf(m.rooms[id].depth || 0, m)] = -1;
   }
@@ -491,14 +494,14 @@
       await toExterior({ camp: '1' }); const room0 = EXP.room, id = EXP.map.adj[room0][0];
       EXP.gold = 120; askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/Ride home\?/.test(html) || !/primary[^>]*>Stay at camp/.test(html)) return 'ride-home panel missing or Stay not primary';
-      noAmbush(id); await moveExteriorTo(id);
+      await plainWalk(id);
       if ($('#modal-root .modal')) return 'a board at a camp asked';
       await waitFor(() => EXP.room === id, 8000);
       if (EXP.room !== id) return 'board at a camp did not walk';
       const wall = TUNE.exterior.fightWalledChance; TUNE.exterior.fightWalledChance = 0; // a walled fight has only foes boards
       try { await toExterior({ depth: '1' }); } finally { TUNE.exterior.fightWalledChance = wall; }
       const id2 = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle');
-      noAmbush(id2); await moveExteriorTo(id2);
+      await plainWalk(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });
     await step('camps: a fresh start from a camp has nothing at stake (boards walk, Ride Home says so)', async () => {
@@ -506,7 +509,7 @@
       if (EXP.gold || extStepsWalked()) return 'not a fresh start';
       askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/carry nothing/.test(html) || /\+0g/.test(html)) return 'ride home panel not adapted';
-      noAmbush(id); await moveExteriorTo(id);
+      await plainWalk(id);
       if ($('#modal-root .modal')) return 'board asked with nothing at stake';
       await waitFor(() => EXP.room === id, 8000);
       return EXP.room === id || 'board did not walk';
@@ -521,7 +524,7 @@
       gotoEmbark(); await sleep(60); UI.startCamp = 1; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide(); scene().enterT = 1;
       if (boards() !== first) return 'signpost rerolled: ' + first + ' vs ' + boards();
-      const id = EXP.map.adj[EXP.room][0]; noAmbush(id); await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000);
+      const id = EXP.map.adj[EXP.room][0]; await plainWalk(id); await waitFor(() => EXP.room === id, 8000);
       return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
     await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
@@ -632,6 +635,17 @@
       const beside = at(3), hit = at(b.left + b.width / 2);
       if (beside !== $('#game')) return 'the scene is covered by ' + (beside ? beside.outerHTML.slice(0, 120) : 'nothing');
       return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
+    });
+    await step('message panel, upright phone: right above the dock, pushed up when buttons come', async () => {
+      await toExterior({ depth: '2' });
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await waitFor(() => !scene().busy, 4000);
+      const el = $('#msg'), dock = $('#dock'), gap = () => dock.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+      const settle = ok => waitFor(() => Math.abs(gap() - 8) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
+      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]);
+      if (!await settle(() => true)) return 'gap to the dock ' + gap(); const y = el.getBoundingClientRect().top, was = dock.style.paddingTop;
+      dock.style.paddingTop = '40px'; const up = await settle(() => el.getBoundingClientRect().top < y - 20); dock.style.paddingTop = was;
+      return up || 'not pushed up by the dock: gap ' + gap();
     });
     await step('camps: the Ride Home card shows the same total as its panel', async () => {
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');

@@ -72,6 +72,7 @@ tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
 for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s], smoke: true });
+if (wanted.includes('road')) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
 console.log('verify: ' + plan + (needTypes ? '' : ' (types skipped)'));

@@ -220,12 +220,14 @@ document.addEventListener('keydown',e=>{
  devToggle(); });
 /* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
 /** Place the pill bottom right: in the village it joins the jump arrows' corner row (just left of it); elsewhere it sits
-    above whatever owns the bottom edge (the expedition dock, the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */
+    above whatever owns the bottom edge (the expedition dock and the message on it, the Road Gate bar).
+    Sets --dev-x / --dev-y (px from right / bottom). */
 function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)return;
  const br=UI.screen==='hub'&&$('.vbr'),b=br&&br.offsetParent?br.getBoundingClientRect():null;
  let x=10,y=20;
  if(b){ x=innerWidth-b.left+8; y=innerHeight-(b.top+b.bottom)/2-fab.offsetHeight/2; }
- else { const dk=UI.screen==='expedition'&&$('#dock'); if(dk)y=innerHeight-dk.getBoundingClientRect().top+10; }
+ else { const dk=UI.screen==='expedition'&&$('#dock'),m=$('#msg.show.low');
+  if(dk)y=innerHeight-(m||dk).getBoundingClientRect().top+10; }
  r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
 DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400);
  // check-ok (real-time UI poll)

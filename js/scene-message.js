@@ -4,16 +4,15 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* One rule: one panel, one message at a time. Every sentence the game says goes through it: on wide screens under the top bar, on a
-   phone on its side just above the dock, on an upright phone at the bottom, in the ground the buttons leave free (msgPlace);
+   phone on its side just above the dock, on an upright phone at the bottom, right above the buttons (msgPlace);
    the dock holds only controls and the figures carry only numbers and states.
    line  - quiet, no frame: an enemy's attack, story, a hint. Leaves when it is read or no longer true.
    event - Death's Door, a death, a breakdown, a boss's turn, a camp. Nothing overwrites it; a fight waits for it (msgHold).
    gain  - what a won fight, a chest or a find gave, as one total. Stays until the party moves on.
    tip   - first steps, with "Got it".
    What is due next: event, tip, gain, line, hint. An event or a fresh gain keeps the panel for its reading time first. */
-/** @type {{cur:Msg|null, events:Msg[], tips:Msg[], gain:Msg|null, line:Msg|null, hint:Msg|null,
-  log:boolean, t:any, dock:number, lowAt:number}} */
-const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,log:false,t:0,dock:0,lowAt:0};
+/** @type {{cur:Msg|null, events:Msg[], tips:Msg[], gain:Msg|null, line:Msg|null, hint:Msg|null, t:any, dock:number, lowAt:number}} */
+const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,t:0,dock:0,lowAt:0};
 /** Reading time of a text in ms: grows with its length. */
 function msgRead(text){ return clamp(1500+String(text).replace(/<[^>]*>/g,'').length*55,2600,8500); }
 /** What the panel shows now. */
@@ -25,7 +24,6 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  const over=m=>!!m&&m.until!=null&&m.until<=now;
  const blink=m=>m&&m!==M.cur&&m.until!=null&&m.until-now<1500; // was read before something covered it: it does not flash back
  M.events=M.events.filter(m=>!over(m)); for(const k of ['line','hint'])if(over(M[k])||blink(M[k]))M[k]=null;
- if(M.log&&(!C||C.phase!=='player'))msgLogOpen(false);
  const n=msgPick(now);
  if(n&&n.until==null)n.until=now+n.ms;
  // more news waiting in a fight: the event being read makes way sooner
@@ -34,31 +32,31 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  if(n!==M.cur){ const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
   if(n){ n.at=now; el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}${low?' low':''}`; }
   else el.classList.remove('show'); msgPlace(); } // the old text stays while it fades
- el.classList.toggle('under-log',M.log);
- const tab=$('#msg-tab'); if(tab)tab.hidden=!C||C.phase!=='player'||!C.log.length||M.log||!!n;
  clearTimeout(M.t);
  const next=[...M.events,M.line,M.hint,M.gain].filter(m=>m&&m.until!=null&&m.until>now&&m.until<Infinity).map(m=>m.until-now);
  if(next.length)M.t=setTimeout(msgSync,Math.min(...next)+8); } // check-ok: reading time is real time
-/** Upright phones: the panel stands under the party's feet (in a fight in large type when there is room), wherever the dock
-    leaves the ground free (an enemy's turn, a won fight, the road). With buttons there (your turn, a camp, a curio) it goes
-    between the two rows. Called for a new message and by setLayout when the dock changes. */
-function msgPlace(){ const el=$('#msg'),M=MSG; if(!el)return; const C=EXP&&EXP.combat,now=performance.now();
+/** Upright phones: the panel stands at the bottom, right above the dock (on the very bottom when the dock is empty), and rides up
+    when buttons come (slide: the same message moves, a new one just appears). Where the dock leaves no room for it under the
+    party's feet it goes between the two rows. In a fight the type is large when there is room.
+    Called for a new message and by setLayout when the dock changes. */
+function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C=EXP&&EXP.combat,now=performance.now();
  const grew=L.dock>M.dock+20; M.dock=L.dock;
- if(!PORTRAIT){ el.classList.remove('low','big'); el.style.top=''; return; }
+ if(!PORTRAIT){ el.classList.remove('low','big','slide'); el.style.top=''; return; }
  const was=el.classList.contains('low');
  if(grew&&was&&(M.cur||now-M.lowAt<700))dockHold(); // buttons rise where the panel was just read: a late tap must not press one
  if(!M.cur)return;
- const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),free=VH-L.dock-8-feet;
+ const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),bottom=VH-L.dock-8;
  el.classList.add('low'); el.classList.toggle('big',!!C&&M.cur.kind!=='gain'); // loot and the road stay small
- if(el.offsetHeight+6>free)el.classList.remove('big');
- const h=el.offsetHeight,fits=h<=free;
- el.classList.toggle('low',fits); el.style.top=fits?Math.round(feet+Math.min(18,(free-h)/2))+'px':'';
+ if(el.offsetHeight+6>bottom-feet)el.classList.remove('big');
+ const h=el.offsetHeight,fits=h<=bottom-feet;
+ el.classList.toggle('slide',slide); el.classList.toggle('low',fits);
+ el.style.top=Math.round((fits?bottom:L.msgY)-h)+'px';
  if(!fits&&was&&C&&M.cur===M.line){ M.line=null; msgSync(); } } // the blow has landed: its line does not jump up
 /** The dock takes no taps for a quarter of a second. */
 function dockHold(){ const d=$('#dock'); if(!d)return; d.classList.add('hold');
  setTimeout(()=>d.classList.remove('hold'),250); } // check-ok: real time, a finger's
 /** Forget everything (a new or left expedition). */
-function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,line:null,hint:null}); msgLogOpen(false);
+function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,line:null,hint:null});
  const el=$('#msg'); if(el){ el.className=''; el.innerHTML=''; } msgSync(); }
 /** Medallion, title and body of a framed message. */
 function msgCard(icon,title,body){
@@ -121,12 +119,4 @@ function guide(text){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
 function guideReset(){ MSG.tips=[]; msgSync(); }
-/* ---- the fight log (the small tab where the panel rests) ---- */
-function msgLogOpen(on){ const el=$('#msg-log'),C=EXP&&EXP.combat; MSG.log=!!(on&&C); if(!el)return;
- el.hidden=!MSG.log; if(!MSG.log||!C){ el.innerHTML=''; return; }
- const row=e=>e.round?`<h4>${Tx('Round {round}',{round:e.round})}</h4>`:`<p class="${e.tone||''}">${e.t}</p>`;
- el.innerHTML=`<div class="m-title">${Tx('This fight')}</div><div class="ml-rows">${C.log.map(row).join('')}</div>
-  <span class="ml-up">${barIcon('up')}</span>`;
- const rows=el.querySelector('.ml-rows'); if(rows)rows.scrollTop=rows.scrollHeight; }
-function toggleFightLog(){ SFX.click(); msgLogOpen(!MSG.log); msgSync(); }
-registerFns({msgTap,toggleFightLog});
+registerFns({msgTap});
