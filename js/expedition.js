@@ -113,7 +113,7 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  EXP.combat={heroes,enemies,round:cs.round||1,
   queue:(cs.queue||[]).map(resolve).filter(Boolean).map(u=>u.uid),
   order:(cs.order||[]).map(resolve).filter(Boolean).map(u=>u.uid),
-  activeUid:null,phase:'anim',selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush};
+  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush};
  layoutCombat(); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
@@ -122,7 +122,6 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
- EXP.combat.log.push({round:EXP.combat.round});
  showEvent(Tx('The fight resumes'),isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,{icon:'swords'});
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }

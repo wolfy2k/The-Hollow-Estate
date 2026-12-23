@@ -124,7 +124,7 @@ interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: s
 
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
-  phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
+  phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; roomId: number;
   provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
 }
 

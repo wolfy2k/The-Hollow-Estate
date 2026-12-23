@@ -133,7 +133,7 @@ async function enterRoomCombat(opts){ const s=scene();
  if(!roadAmbush)room.fled=null;
  EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
-  selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
+  selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;
@@ -171,9 +171,8 @@ async function enterRoomCombat(opts){ const s=scene();
  tut('combat',Tx('The dots on a skill show the ranks it works from and the ranks it hits.{kbd}',
    {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  await msgHold(); if(EXP.combat)nextRound(); }
-/** One sentence of what just happened: the fight log behind the panel's tab, and screen readers. tone: 'bad' | 'good' | ''. */
-function clog(msg,tone=''){ if(EXP.combat){ EXP.combat.log.push({t:msg,tone}); srSay(msg); }
- expLog(msg); }
+/** One sentence of what just happened: said to screen readers and kept in the expedition's log. */
+function clog(msg){ if(EXP.combat)srSay(msg); expLog(msg); }
 function validTargets(actor,skill){ const C=EXP.combat; if(!actor||!skill)return [];
  const foes=actor.side==='hero'?C.enemies:C.heroes;
  const allies=actor.side==='hero'?C.heroes:C.enemies;

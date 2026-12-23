@@ -11,9 +11,8 @@
    gain  - what a won fight, a chest or a find gave, as one total. Stays until the party moves on.
    tip   - first steps, with "Got it".
    What is due next: event, tip, gain, line, hint. An event or a fresh gain keeps the panel for its reading time first. */
-/** @type {{cur:Msg|null, events:Msg[], tips:Msg[], gain:Msg|null, line:Msg|null, hint:Msg|null,
-  log:boolean, t:any, dock:number, lowAt:number}} */
-const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,log:false,t:0,dock:0,lowAt:0};
+/** @type {{cur:Msg|null, events:Msg[], tips:Msg[], gain:Msg|null, line:Msg|null, hint:Msg|null, t:any, dock:number, lowAt:number}} */
+const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,t:0,dock:0,lowAt:0};
 /** Reading time of a text in ms: grows with its length. */
 function msgRead(text){ return clamp(1500+String(text).replace(/<[^>]*>/g,'').length*55,2600,8500); }
 /** What the panel shows now. */
@@ -25,7 +24,6 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  const over=m=>!!m&&m.until!=null&&m.until<=now;
  const blink=m=>m&&m!==M.cur&&m.until!=null&&m.until-now<1500; // was read before something covered it: it does not flash back
  M.events=M.events.filter(m=>!over(m)); for(const k of ['line','hint'])if(over(M[k])||blink(M[k]))M[k]=null;
- if(M.log&&(!C||C.phase!=='player'))msgLogOpen(false);
  const n=msgPick(now);
  if(n&&n.until==null)n.until=now+n.ms;
  // more news waiting in a fight: the event being read makes way sooner
@@ -34,8 +32,6 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  if(n!==M.cur){ const low=el.classList.contains('low'); if(low)M.lowAt=now; M.cur=n;
   if(n){ n.at=now; el.innerHTML=n.html; el.className=`show m-${n.kind}${n.tone?' '+n.tone:''}${low?' low':''}`; }
   else el.classList.remove('show'); msgPlace(); } // the old text stays while it fades
- el.classList.toggle('under-log',M.log);
- const tab=$('#msg-tab'); if(tab)tab.hidden=!C||C.phase!=='player'||!C.log.length||M.log||!!n;
  clearTimeout(M.t);
  const next=[...M.events,M.line,M.hint,M.gain].filter(m=>m&&m.until!=null&&m.until>now&&m.until<Infinity).map(m=>m.until-now);
  if(next.length)M.t=setTimeout(msgSync,Math.min(...next)+8); } // check-ok: reading time is real time
@@ -60,7 +56,7 @@ function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C
 function dockHold(){ const d=$('#dock'); if(!d)return; d.classList.add('hold');
  setTimeout(()=>d.classList.remove('hold'),250); } // check-ok: real time, a finger's
 /** Forget everything (a new or left expedition). */
-function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,line:null,hint:null}); msgLogOpen(false);
+function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,line:null,hint:null});
  const el=$('#msg'); if(el){ el.className=''; el.innerHTML=''; } msgSync(); }
 /** Medallion, title and body of a framed message. */
 function msgCard(icon,title,body){
@@ -123,12 +119,4 @@ function guide(text){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
 function guideReset(){ MSG.tips=[]; msgSync(); }
-/* ---- the fight log (the small tab where the panel rests) ---- */
-function msgLogOpen(on){ const el=$('#msg-log'),C=EXP&&EXP.combat; MSG.log=!!(on&&C); if(!el)return;
- el.hidden=!MSG.log; if(!MSG.log||!C){ el.innerHTML=''; return; }
- const row=e=>e.round?`<h4>${Tx('Round {round}',{round:e.round})}</h4>`:`<p class="${e.tone||''}">${e.t}</p>`;
- el.innerHTML=`<div class="m-title">${Tx('This fight')}</div><div class="ml-rows">${C.log.map(row).join('')}</div>
-  <span class="ml-up">${barIcon('up')}</span>`;
- const rows=el.querySelector('.ml-rows'); if(rows)rows.scrollTop=rows.scrollHeight; }
-function toggleFightLog(){ SFX.click(); msgLogOpen(!MSG.log); msgSync(); }
-registerFns({msgTap,toggleFightLog});
+registerFns({msgTap});

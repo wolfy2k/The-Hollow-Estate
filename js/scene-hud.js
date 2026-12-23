@@ -36,8 +36,6 @@ function renderExpedition(){ const s=scene(); s.ended=false;
     attrs:'aria-haspopup="dialog"',label:Tx('Menu')})}
   </div>
   <div id="msg" data-act="msgTap"></div>
-  <button id="msg-tab" data-act="toggleFightLog" aria-label="${Tx('What happened in this fight')}" hidden>${barIcon('down')}</button>
-  <div id="msg-log" data-act="toggleFightLog" hidden></div>
   <div id="dock">
    <div id="midstrip"><div id="preview"></div><div id="action-bar"></div></div>
    <div id="skill-bar"></div>
