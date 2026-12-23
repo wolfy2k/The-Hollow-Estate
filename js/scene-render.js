@@ -250,8 +250,10 @@ function sceneOverlays(ctx,t,dt,realDt,s){
   vg.addColorStop(0,'rgba(140,10,16,0)'); vg.addColorStop(1,`rgba(140,10,16,${.28+.3*pulse})`);
   ctx.fillStyle=vg; ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480);
   s.heartT-=dt; if(s.heartT<=0){s.heartT=1.21; SFX.heart();} }
- if(s.flash>0){ctx.fillStyle=`rgba(${s.flashCol},${s.flash})`;
-  ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480);}
+ if(s.flash>0){ const at=s.flashAt,R=Math.max(VW,VH),x=at?at.x:VW/2,y=at?at.y:VH/2;
+  const fg=ctx.createRadialGradient(x,y,at?0:R*.12,x,y,at?R*.5:R*.7),k=at?[1.5,.5,.06]:[.35,.6,1.1];
+  k.forEach((v,i)=>fg.addColorStop([0,.4,1][i],`rgba(${s.flashCol},${Math.min(.9,s.flash*v)})`));
+  ctx.save(); if(at)ctx.globalCompositeOperation='screen'; ctx.fillStyle=fg; ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480); ctx.restore(); }
  // a hero was hit: blood-red edges, clear centre (never the whole screen)
  if(s.vig>0){ s.vig=Math.max(0,s.vig-realDt*1.9);
   const vr=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.30,VW/2,VH/2,Math.max(VW,VH)*.68);

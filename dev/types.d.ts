@@ -12,7 +12,7 @@ interface Scene {
   kbDoor?: boolean;
   // --- camera / framing
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
-  shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string;
+  shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string; flashAt?: {x:number,y:number} | null;
   hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
   campSit?: number; campLin?: number; campSitT?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;

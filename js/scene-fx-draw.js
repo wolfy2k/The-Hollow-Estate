@@ -86,7 +86,8 @@ function fxParticles(ctx,s,t,dt){ s.particles=s.particles.filter(p=>p.life>0); c
 function fxSlashes(ctx,s,dt){ const K=clamp(L.sprite/262,.55,1.15);
  for(const sl of s.slashes||[]){ sl.t+=dt*3.4; if(sl.t<0||sl.t>=1)continue; const e=1-Math.pow(1-sl.t,2.4),a=1-Math.pow(sl.t,2.2);
   const a1=-1.75+e*3,len=1.7*(1-sl.t*.45),col=sl.col||'255,214,150';
-  ctx.save(); ctx.translate(sl.x,sl.y); ctx.scale(sl.dir*K,K); ctx.rotate(-.12); ctx.scale(1,1.12); ctx.globalCompositeOperation='lighter';
+  ctx.save(); ctx.translate(sl.x-sl.dir*30*K,sl.y); ctx.scale(sl.dir*K,K); // the edge passes through the body, not behind it
+  ctx.rotate(-.12); ctx.scale(1,1.12); ctx.globalCompositeOperation='lighter';
   const moon=(r,w,c,al,tail)=>{ const N=14; ctx.globalAlpha=al*a; ctx.fillStyle=c; ctx.beginPath();
    // outer edge out, inner edge back, both ends sharp
    for(let i=0;i<=N;i++){ const q=a1-len*tail*(1-i/N); ctx.lineTo(Math.cos(q)*r,Math.sin(q)*r); }

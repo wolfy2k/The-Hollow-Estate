@@ -76,7 +76,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  else if(o.down)ctx.filter='saturate(.3) brightness(.78)'; // Death's Door: drained of colour
  const dw=fig.c.width*k,dh=fig.c.height*k,dx=-dw/2,dy=-h-fig.pad*k;
  const sway=o.sway||0;
- if(o.death){ ctx.filter='none'; drawDeath(ctx,fig,img,h,dx,dy,dw,dh,o.death.t); ctx.restore(); return; }
+ if(o.death){ ctx.filter='none'; drawDeath(ctx,fig,dx,dy,dw,dh,o.death); ctx.restore(); return; }
  spriteBody(ctx,fig,h,dx,dy,dw,dh,sway);
  ctx.restore(); }
 /* Ground lantern light pool and contact shadow under a sprite. */
@@ -122,22 +122,32 @@ function spriteBody(ctx,fig,h,dx,dy,dw,dh,sway){
   ctx.beginPath();ctx.rect(x0,dy-4,dw+8,seamY-dy+4);ctx.clip();
   ctx.drawImage(fig.c,dx,dy,dw,dh);ctx.restore(); }
 }
-/* Death dissolve, drawn in the figure's own (tilted, sunk) frame, feet at y=0.
-   t = linear progress. 0–.13 white flash (~120ms) · .13–.40 crossfade to the cached
-   ink silhouette · .35–1 the silhouette dissolves from the head down in ragged
-   strips (a moving clip edge) with a faint rim at the edge. */
-function drawDeath(ctx,fig,img,h,dx,dy,dw,dh,t){
- const sil=silhouette(img),sw=h*img.naturalWidth/img.naturalHeight;
- const x=clamp((t-.13)/.27,0,1);
- if(x<1){ ctx.save(); ctx.globalAlpha=1-x; ctx.drawImage(fig.c,dx,dy,dw,dh); ctx.restore(); }
- if(t<.13){ ctx.save(); ctx.globalAlpha=1-t/.13; ctx.filter='brightness(8) saturate(0)'; ctx.drawImage(fig.c,dx,dy,dw,dh); ctx.restore(); }
- if(x>0){ const dp=clamp((t-.35)/.65,0,1),N=6,cw=sw/N,sh0=sil.height;
-  ctx.save(); ctx.globalAlpha=(t>.9?clamp((1-t)/.1,0,1):1)*x;
-  for(let j=0;j<N;j++){ const e=-h+dp*h*1.08+Math.sin(j*2.3+1)*h*.035*dp; // top of what is left of this strip
-   if(e>=0)continue; const top=Math.max(e,-h),sy=(top+h)/h*sh0;
-   ctx.drawImage(sil,j*sil.width/N,sy,sil.width/N,sh0-sy,-sw/2+j*cw,top,cw+.6,-top); }
-  if(dp>0&&dp<1){ const ey=-h+dp*h*1.08; ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(190,205,225,.35)'; ctx.fillRect(-sw*.4,ey-1,sw*.8,2); }
-  ctx.restore(); } }
+/** Death burn, 0..1 per cell: when that spot of a figure goes (the head first, but in ragged tongues, never along a line). */
+const BURN={n:72,th:/** @type {Float32Array|null} */(null),c:document.createElement('canvas'),b:document.createElement('canvas')};
+function burnField(){ if(BURN.th)return BURN.th; const n=BURN.n,th=new Float32Array(n*n);
+ const lat=(x,y,k)=>{ const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),q=(a,
+  b)=>extHash(a*7.13+b*31.7+k);
+  return (q(X,Y)*(1-u)+q(X+1,Y)*u)*(1-v)+(q(X,Y+1)*(1-u)+q(X+1,Y+1)*u)*v; };
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const f=.5*lat(x/11,y/11,1)+.32*lat(x/5,y/5,2)+.18*lat(x/2.2,y/2.2,3);
+  th[y*n+x]=y/n*.52+f*.7-.1; }
+ BURN.c.width=BURN.c.height=n; return BURN.th=th; }
+/** The burn field as a mask at front f: what is left of the figure, or (glow) the hot seam running ahead of the hole. */
+function burnMask(f,glow){ const th=burnField(),n=BURN.n,g=BURN.c.getContext('2d'),im=g.createImageData(n,n),d=im.data;
+ for(let i=0;i<n*n;i++){ const k=th[i]-f; d[i*4]=d[i*4+1]=d[i*4+2]=255;
+  d[i*4+3]=glow?(k<0||k>.13?0:255*Math.pow(1-k/.13,1.6)):255*clamp(k/.03,0,1); }
+ g.putImageData(im,0,0); return BURN.c; }
+/* Death, drawn in the figure's own (tilted, sunk) frame, feet at y=0. t = linear progress. 0-.16 the painted figure flares
+   · then it chars while holes eat through it from the head down, a glowing seam (o.col) running along their edges. */
+function drawDeath(ctx,fig,dx,dy,dw,dh,o){ const t=o.t,B=BURN.b,H=Math.min(420,Math.round(dh)),W=Math.max(2,Math.round(H*dw/dh));
+ if(B.width!==W||B.height!==H){ B.width=W; B.height=H; } const g=B.getContext('2d'),p=clamp((t-.1)/.9,0,1),f=-.1+p*1.06;
+ const lay=(char,mask,mode)=>{ g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); g.drawImage(fig.c,0,0,W,H);
+  if(char){ g.globalCompositeOperation='source-atop'; g.fillStyle=char; g.fillRect(0,0,W,H); }
+  if(mask){ g.globalCompositeOperation='destination-in'; g.drawImage(mask,0,0,W,H); }
+  ctx.globalCompositeOperation=mode; ctx.drawImage(B,dx,dy,dw,dh); };
+ ctx.save(); lay(`rgba(8,7,12,${.72*clamp(p*2.2,0,1)})`,burnMask(f,false),'source-over');
+ if(p>0&&p<1){ const m=burnMask(f,true); lay(`rgb(${o.col})`,m,'lighter'); }
+ if(t<.16){ ctx.globalAlpha=1-t/.16; lay(`rgba(${o.col},.55)`,null,'lighter'); }
+ ctx.restore(); }
 /* Light painted onto a baked figure, clipped to its own shape: a broad warm wash on the lantern's side (strongest at
    lantern height, gone by the boots and the crown), a cool moonlit wash on the far shoulder, a form shadow between
    them, and a fine broken rim on each edge. Nothing is drawn outside the figure, so no outline of light around it.

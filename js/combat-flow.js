@@ -125,7 +125,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    // a hero taking a hit reddens the screen EDGES; ordinary hits no longer
    // flash the whole screen (only a crit keeps its brief gold flash)
    if(t.side==='hero')vignette(crit?.85:(heavy||lethal)?.65:.5);
-   if(crit)flash('255,200,80',t.side==='hero'?.2:.3);
+   if(crit)flash('255,200,80',t.side==='hero'?.2:.3,{x:t.x,y:cy(t)});
    t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
    fxImpact(t,skill,PORTRAIT?(actor.x<=t.x?1:-1):dir,crit||heavy||lethal);
    if(crit)burst(t.x,cy(t),18,'255,215,106',300,.75,3.2);

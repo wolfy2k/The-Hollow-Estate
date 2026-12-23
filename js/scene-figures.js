@@ -111,17 +111,18 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
    const pk=C.round+'|'+C.activeUid+'|'+C.selSkill+'|'+Math.round(u.hp)+'|'+u.mark+'|'+u.buffs.length;
    if(!u._pred||u._pred.k!==pk){ const tp=targetPreview(act,sk,u); u._pred=tp.dmg?{k:pk,lo:tp.dmg[0],hi:tp.dmg[1]}:{k:pk}; }
    if(u._pred.lo!=null)pred=u._pred; } }
- /* death is a dissolve: white flash, crossfade to the ink silhouette with a small
-    tilt and sink, then it dissolves from the head down with motes along the edge.
-    u.deathT is the linear 0..1 of the (unchanged) 900/1150ms tween. Reduced motion: plain fade. */
+ /* death: the figure flares, then burns away from the head down (drawDeath) with a small tilt and sink, ash and sparks
+    lifting off the seam. u.deathT is the linear 0..1 of the (unchanged) 900/1150ms tween. Reduced motion: plain fade. */
  let death=null;
  if(u.dead){ const p=u.deathP||0,dt2=u.deathT!=null?u.deathT:p;
   if(rm)alpha=1-p;
   else{ alpha=1; rot=u._leanD+(u.side==='hero'?-1:1)*p*.25; y=u.y+p*14;
-   death={t:dt2};
-   if(dt2>.35){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
-    u._dAcc=(u._dAcc||0)+dt*36;
-    if(u._dAcc>=1){ u._dAcc=0; burst(u.x+FR(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40,'mote'); } } } }
+   const col=u.side==='hero'?'255,158,84':'176,222,255'; death={t:dt2,col};
+   if(dt2>.14&&dt2<.95){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
+    u._dAcc=(u._dAcc||0)+dt*70;
+    while(u._dAcc>=1){ u._dAcc--; const x=u.x+FR(-.34,.34)*dw,sy=u.y-h*(1-clamp((dt2-.12)/.8+FR(-.22,.12),0,1));
+     s.particles.push(fxRandom()<.5?{k:'mote',x,y:sy,vx:FR(-14,26),vy:FR(-70,-24),life:.8,max:.8,col,size:FR(2,3.6),grav:-26}
+      :{k:'dust',x,y:sy,vx:FR(-10,30),vy:FR(-34,6),life:1,max:1,col:'46,42,50',size:FR(3,6),grav:-14}); } } } }
  unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarget,isHover,threatened,isActive);
  if(u.dead)return;
  unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm);
