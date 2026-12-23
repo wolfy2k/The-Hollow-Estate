@@ -1,4 +1,4 @@
-# js/scene-props-summit.js · 222 lines
+# js/scene-props-summit.js · 296 lines
 Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
 Consts: SUM_STONE:10 SUM_IRON:10 SUM_WOOD:10
-Functions: sumPropBake:11 sumBlob:14 sumSmooth:19 sumLit:23 sumStone:27 sumSnow:29 sumRimeEdge:34 sumBank:40 sumBar:50 sumFire:55 propBeacon:68 propSledge:88 propCairn:111 propHerbs:118 propIronBox:130 propEchoStone:143 propShrine:169 propShelterFire:190 propSeat:201
+Functions: sumPropBake:11 sumBlob:14 sumSmooth:19 sumLit:23 sumStone:27 sumSnow:29 sumRimeEdge:34 sumFoot:39 sumRock:44 sumBank:53 sumBar:63 sumFire:68 propBeacon:81 propSledge:102 propCairn:125 propHerbs:133 propIronBox:145 propEchoStone:175 propShrine:213 propShelterFire:241 pt2:268 propSeat:270

@@ -152,8 +152,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
  if(interactive)s.doorLabelBottom=topY-6;
  ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
- ctx.fillStyle='rgba(2,5,11,.64)';
- ctx.beginPath(); ctx.ellipse(postX+2,baseY+5,48,10,0,0,6.283); ctx.fill();
+ fxGroundShade(ctx,postX+10,baseY+3,52,9,summitOn()?.34:.6);
  // gnarled hand-hewn oak post (wider base flare, slight natural crook, heavy ink & bark splits)
  const trail=summitOn(),pw=trail?11:18,pg=ctx.createLinearGradient(postX-pw/2-2,0,postX+pw/2+2,0); // up the summit: a steel trail pole
  pg.addColorStop(0,trail?'#9aa4b4':'#5c4126'); pg.addColorStop(.46,trail?'#4e5664':'#332314'); pg.addColorStop(1,trail?'#1a1e26':'#120b06');
@@ -172,7 +171,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  ctx.fillStyle='#181f2a'; ctx.strokeStyle='#04070d'; ctx.lineWidth=1.8;
  ctx.fillRect(postX-pw*.52-1,topY+13,pw+1,6); ctx.strokeRect(postX-pw*.52-1,topY+13,pw+1,6);
  ctx.fillRect(postX-pw*.64,baseY-18,pw*1.28,8); ctx.strokeRect(postX-pw*.64,baseY-18,pw*1.28,8);
- extSnowBase(ctx,postX,baseY,46,14);
+ extSnowBase(ctx,postX,baseY+2,44,15);
  ctx.fillStyle='rgba(228,242,255,.9)';
  ctx.beginPath(); ctx.ellipse(postX-1,topY,pw*.74,5.5,-.06,Math.PI,0); ctx.closePath(); ctx.fill();
  if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);
@@ -230,7 +229,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  if(roadObj){
   kind=extPropKind(roadObj.name); label=findCurio(roadObj.name).n; active=true;
  }else if(room){
-  if(room.type==='milestone'){ kind='milestone'; active=true; // portrait: a longer plate runs under the boards; the flag there names the camp
+  if(room.type==='milestone'){ kind='milestone'; active=true;
+   // portrait: a longer plate runs under the boards; the flag there names the camp
    label=PORTRAIT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
      Tx('Ride Home (safe return)')}`)}); }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
@@ -282,7 +282,8 @@ function drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent=false){
  else if(kind==='shrine')extPropShrine(ctx,t,x,y);
  else if(kind==='well')extPropWell(ctx,t,x,y);
  else if(kind==='shelter')extPropShelter(ctx,t,x,y);
- else if(kind==='milestone'){ sceneLight(x-160*k,y-50*k,240*k,125*k,ctx.globalAlpha); extPropCamp(ctx,t,x,y,room.camp||1); } // camp fires light the tents
+ else if(kind==='milestone'){ sceneLight(x-160*k,y-50*k,240*k,125*k,ctx.globalAlpha); extPropCamp(ctx,t,x,y,room.camp||1);
+  } // camp fires light the tents
  else if(kind==='cairn')extPropCairn(ctx,t,x,y);
  else if(kind==='cart')extPropCart(ctx,t,x,y);
  else if(kind==='gibbet')extPropGibbet(ctx,t,x,y);
