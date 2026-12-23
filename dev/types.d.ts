@@ -17,7 +17,7 @@ interface Scene {
   campSit?: number; campLin?: number; campSitT?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
-  particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
+  particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[]; /** landed blows still flashing (fxImpact) */ impacts?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */

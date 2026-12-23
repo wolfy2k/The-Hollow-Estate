@@ -77,12 +77,14 @@ function tween(dur,fn,runRate=0){ const s=scene(); return new Promise(r=>{ let t
  (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(runRate?(s.run?runRate:1):s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
    if(p<1){ TWEENS.push(step); if(!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); } else r(); })(t); }); }
-function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();
+/** Particles thrown out from a point; k: their look (FXP, scene-fx-draw.js). */
+function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260,k='spark'){ const s=scene();
  if((s.frameMs||16)>30)n=Math.ceil(n/2); if(s.particles.length>460)n=Math.min(n,14);
  for(let i=0;i<n;i++){const a=FR(0,6.283),v=FR(spd*.25,spd);
-  s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.35,life:FR(life*.5,life),max:life,col,size:FR(size*.5,size*1.4),grav});} }
+  s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.35,life:FR(life*.5,life),max:life,col,
+   size:FR(size*.5,size*1.4)*(k==='spark'?.72:1),grav,k,rot:FR(0,6.28),vr:FR(-8,8)});} }
 function motes(x,y,n,col){ const s=scene();
- for(let i=0;i<n;i++)s.particles.push({x:x+FR(-46,46),y:y+FR(-8,14),vx:FR(-14,14),vy:FR(-95,-45),
+ for(let i=0;i<n;i++)s.particles.push({k:'mote',x:x+FR(-46,46),y:y+FR(-8,14),vx:FR(-14,14),vy:FR(-95,-45),
   life:FR(.7,1.3),max:1.3,col,size:FR(2,4.6),grav:-30}); }
 /* the combatant whose cached plate rect sits at (x,y) — floaters use it to
    keep clear of the HP/stress numbers */

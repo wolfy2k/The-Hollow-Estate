@@ -35,6 +35,7 @@ const RULES = [
   [/^js\/expedition-summit\.js$/, ['summit', 'campaign', 'location']],
   [/^js\/(combat[\w-]*|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit']],
+  [/^js\/scene-fx-draw\.js$/, ['campaign', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
   [/^js\/(audio|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^[\w.-]+\.(md|json|ya?ml)$|^\./, []],

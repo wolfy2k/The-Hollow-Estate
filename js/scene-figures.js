@@ -121,7 +121,7 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
    death={t:dt2};
    if(dt2>.35){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
     u._dAcc=(u._dAcc||0)+dt*36;
-    if(u._dAcc>=1){ u._dAcc=0; burst(u.x+FR(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40); } } } }
+    if(u._dAcc>=1){ u._dAcc=0; burst(u.x+FR(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40,'mote'); } } } }
  unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarget,isHover,threatened,isActive);
  if(u.dead)return;
  unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm);

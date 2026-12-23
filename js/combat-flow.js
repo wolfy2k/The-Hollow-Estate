@@ -65,7 +65,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   await skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit);
   if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skillStress(skill));
    floater(t.x,fy(t,75),Tx('+{real} stress',{real}),'#d8b8ff',27); SFX.stress();
-   burst(t.x,cy(t),18,'170,130,230',130,.8,3);
+   motes(t.x,cy(t),14,'186,140,255');burst(t.x,cy(t),7,'84,56,132',60,1,18,-30,'smoke');
    clog(Tx('{who}’s nerve frays (+{real} stress).',{...unitT(t),real}));
    await gsleep(420); }
   skillStatus(skill,t,tst,fx,ast);
@@ -127,10 +127,11 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    if(t.side==='hero')vignette(crit?.85:(heavy||lethal)?.65:.5);
    if(crit)flash('255,200,80',t.side==='hero'?.2:.3);
    t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
-   burst(t.x,cy(t),crit?44:26,crit?'255,215,106':'255,110,80',crit?300:220,.75,3.6);
+   fxImpact(t,skill,PORTRAIT?(actor.x<=t.x?1:-1):dir,crit||heavy||lethal);
+   if(crit)burst(t.x,cy(t),18,'255,215,106',300,.75,3.2);
    if(crit||heavy){ (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,
      col:crit?'255,215,106':'255,170,120'});
-    burst(t.x,t.y-4,10,'205,185,150',90,.5,2.6,150); } // dust at the feet
+    burst(t.x,t.y-4,10,'150,138,120',90,.7,5,20,'dust'); } // dust at the feet
    if(crit)SFX.crit(); else SFX.hit();
    const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);
    floater(t.x,fy(t,55),(crit?`${Tx('CRIT')} `:'')+dmg,crit?'#ffd76a':dmg>=TUNE.combat.heavyDmgAbs?'#ffb37a':'#ffffff',dmgSize);
@@ -144,7 +145,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    clog(Tx(crit?'{who}’s {skill} CRITS {target} for {dmg}.':'{who}’s {skill} hits {target} for {dmg}.',
     {...unitT(actor),skill:skill.n,target:esc(t.name),dmg}));
    await gsleep(crit?TUNE.ms.hitStopCrit:TUNE.ms.hitStopHit); // hit-stop feel
-  } else { burst(t.x,cy(t),20,'190,140,255',150,.7,3.2); await gsleep(380); }
+  } else { fxImpact(t,skill,dir,false); await gsleep(380); }
 }
 /* Apply bleed, blight, stun, mark, debuff and pull/push. */
 function skillStatus(skill,t,tst,fx,ast){ const pw=d=>Math.max(1,Math.round(d*(1+ast.dmgPct/100))); // training strengthens DoTs
@@ -195,8 +196,8 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
   let died=false;
   for(const kind of ['bleed','blight']){ const d=u.dots[kind]; if(!d)continue;
    clog(Tx(kind==='bleed'?'{who} suffers {dmg} bleed damage.':'{who} suffers {dmg} blight damage.',{...unitT(u),dmg:d.dmg}));
-   if(kind==='bleed'){SFX.hit();burst(u.x,cy(u),26,'255,70,55',170,.8,3.6);}
-   else{SFX.cast();motes(u.x,cy(u),26,'150,230,100');}
+   if(kind==='bleed'){SFX.hit();burst(u.x,cy(u),22,'158,16,20',170,.8,3.2,520,'blood');}
+   else{SFX.cast();motes(u.x,cy(u),14,'150,230,100');burst(u.x,cy(u),9,'104,160,62',50,1.1,17,-40,'smoke');}
    floater(u.x,fy(u,55),d.dmg+' '+(kind==='bleed'?Tx('BLEED'):Tx('BLIGHT')),
     kind==='bleed'?'#ff6a5c':'#9fe86a',30);
    u.flash=1; u.recoil=(u.side==='hero'?-1:1)*12;
