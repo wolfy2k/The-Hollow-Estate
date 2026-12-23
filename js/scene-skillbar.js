@@ -84,7 +84,7 @@ function skillDisabledReason(u,skill){ const rank=rankOf(u)+1;
  if(!validTargets(u,skill).length)return Tx('No valid target in rank {x} right now.',{x:Array.isArray(skill.to)?skill.to.join('/'):skill.to});
  return ''; }
 /** One card of the skill bar. A limit is always in sight: pips for the uses left, a number in the medallion while the skill rests. The
-    card glows while a foe in reach would answer its combo. */
+    card pulses (in step with itself when the bar is drawn again) while a foe in reach would answer its combo. */
 function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=unitStats(u),role=skillRole(sk);
  const rest=restLeft(u,sk),left=usesLeft(u,sk),sp=!!u.hero&&isSpecial(u.hero.cls,sk);
  const d=skillDmg(sk,st),many=sk.to==='allE'?`${Tx('All')} `:sk.sweep?`${Tx('Each')} `:'';
@@ -95,7 +95,8 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
  const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
   '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
  const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
- return `<button class="skill-card ${cls}" data-act="selectSkill" data-a1="${i}"
+ return `<button class="skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%1500)}ms"`:''}
+    data-act="selectSkill" data-a1="${i}"
     title="${esc([...(sp?[specialSay(u.hero.cls)]:[]),sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${
      reason?' — '+esc(reason):''}">
    <span class="sk-med">${rest?`<b>${rest}</b>`:sp?emblem(u.hero.cls):barIcon(role)}</span><span class="sk-key">${i+1}</span>

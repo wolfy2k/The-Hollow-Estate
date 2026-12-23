@@ -51,7 +51,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx.js (155) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-message.js (132) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
 - js/scene-hud.js (266) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
-- js/scene-skillbar.js (209) Expedition dock: action bar, combat skill cards and target/retreat preview.
+- js/scene-skillbar.js (210) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (74) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (73) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
@@ -129,8 +129,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## css/
 - css/base.css (467) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:131 · Place Banners:185 · Modals & Map Nodes:186 · Embark, Destinations & Party Slots:258 · Short Landscape & Portrait Overrides:344 · Checklist, Toast, Spend Feedback & Mobile Topbar:365
-- css/expedition.css (733) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:129 · Bottom Dock & Action Bar:181 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):229 · Skill Cards, Minimap, Lantern & Spoils Panels:267 · Expedition Summary Overlay:347 · Short Landscape Variant:375 · Portrait Variant:430 · Fullscreen, Turn Status & Very Short Landscape:536 · Combat Supplies:599 · Portrait Combat & 2x2 Skill Grid:604 · Fight Belt (combatBelt):689
+- css/expedition.css (738) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:129 · Bottom Dock & Action Bar:181 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):229 · Skill Cards, Minimap, Lantern & Spoils Panels:267 · Expedition Summary Overlay:352 · Short Landscape Variant:380 · Portrait Variant:435 · Fullscreen, Turn Status & Very Short Landscape:541 · Combat Supplies:604 · Portrait Combat & 2x2 Skill Grid:609 · Fight Belt (combatBelt):694
 - css/fonts.css (54) sections: 
 - css/village.css (749) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:123 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:154 · Pages in modals:174 · Supplies page: storehouse list, curios beside the heirloom broker:344 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:376 · Life:438 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:733
 
-Total JS: 18733 lines in 109 files.
+Total JS: 18734 lines in 109 files.

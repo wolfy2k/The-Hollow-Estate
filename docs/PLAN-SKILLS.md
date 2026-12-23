@@ -44,7 +44,7 @@ Three players: **first button** (first usable skill, first foe), **sensible** (w
 | **The special** | One of the first three skills is what the hero does best (`CLASSES[cls].special`) | The hero's own emblem in a medallion of solid gold and an inner frame on the card, always there; first on the hero page and on the Stagecoach card, with one sentence |
 | **Uses per fight** | Healing and calming skills run out | ◆◇ on the card, "Spent this fight" |
 | **Rest** | Stuns, area attacks and big blows rest 1-3 rounds. The first skill is always ready | The number of rounds in the card's medallion, "Ready in 2 rounds" |
-| **Combos** | A skill hits harder on a foe that is marked, stunned, bleeding, blighted or under half HP | The card glows gold when such a foe is in reach; "+80%" stands over that foe; the preview counts it in |
+| **Combos** | A skill hits harder on a foe that is marked, stunned, bleeding, blighted or under half HP | The card's background pulses when such a foe is in reach (a frame round the card means "selected"); "+80%" stands over that foe; the preview counts it in |
 | **Guard** | Blows aimed at one ally hit the guard. Not blows at everyone | A golden line with a shield from guard to ally, a shield on the plate, "STEPS IN" |
 | **Taunt** | Foes that can reach the hero must strike him | ‼ on the plate, and the foes' announced target changes to that rank |
 | **Block** | The next blow does half damage | ½ on the plate |

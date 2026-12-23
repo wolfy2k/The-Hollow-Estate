@@ -23,7 +23,7 @@ function comboHot(sk,t){ const fx=sk.fx||{};
 function turnTips(u){ const sks=skillsOf(u);
  if(tut('special',Tx('The gold medallion marks what this hero does best. Every hero has one such skill.')))return;
  if(sks.some(sk=>skillReady(u,sk)&&validTargets(u,sk).some(t=>comboHot(sk,t)))&&tut('combo',
-  Tx('A glowing card is a chance: a foe in reach is in the state that skill waits for, so it does more now.')))return;
+  Tx('A card that glows from within is a chance: a foe in reach is in the state that skill waits for, so it does more now.')))return;
  if(sks.some(sk=>restLeft(u,sk)>0||(u.used&&u.used[sk.key])))tut('limits',
   Tx('Strong skills rest: the number on the card counts the rounds. Diamonds are the uses left in this fight.')); }
 /** Real chance to stun this target now, in %. */
