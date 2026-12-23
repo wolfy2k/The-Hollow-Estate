@@ -121,6 +121,7 @@ function pkSetXf(g,T){ g.translate(T.tx,T.ty); g.rotate(Math.atan2(T.s,T.c)); g.
 function pkRaster(F,name){ const C=F._ras||(F._ras={}); if(C[name])return C[name];
  const c=document.createElement('canvas'); c.width=F.w; c.height=F.h; pkDrawPart(c.getContext('2d'),F,name,null);
  return (C[name]=c); }
+onCanvasesLost(()=>{ const all=/** @type {any} */(window).FIG||{}; for(const k of Object.keys(all))all[k]._ras=null; });
 /** Alpha bounding box [x0,y0,x1,y1] of a rigid part in figure pixels (cached): its neck, elbow or grip is found from it. */
 function pkBox(F,n){ const C=F._box||(F._box={}); if(C[n])return C[n];
  const c=pkRaster(F,n),k=c.width/F.w,W=c.width,d=c.getContext('2d').getImageData(0,0,W,c.height).data;

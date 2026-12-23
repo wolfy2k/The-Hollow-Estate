@@ -676,6 +676,15 @@
       if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
       closeModal(); return !!$('#vworld') || 'village not restored';
     });
+    await step('village ground: painted again after the browser dropped its pixels in a background tab', async () => {
+      await toHub({}); const old = $('.vterrain'), back = () => document.dispatchEvent(new Event('visibilitychange'));
+      back(); if ($('.vterrain') !== old) return 'a healthy ground was repainted';
+      const hero = IMG[CLASSES.knight.img]; $('#snow').dispatchEvent(new Event('contextrestored'));
+      if (IMG[CLASSES.knight.img] === hero) return 'a drawn hero was not drawn again after a lost context';
+      const fresh = $('.vterrain'); if (fresh === old || $$('.vterrain').length !== 1) return 'ground not repainted after a lost context';
+      _vHidAt = Date.now() - VTER_AWAY - 1; back();
+      return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
+    });
     await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
       await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
       G.stageSeen = 0; if (villageStage() !== 0) return 'a fresh campaign is not stage 0';

@@ -4,7 +4,7 @@ Index only. Functions of a file: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`
 Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files. Scripts load in this order (one shared global scope).
 
 ## js/ (load order)
-- js/core.js (81) Helpers, dev-speed flag, and the delegated data-act input dispatch.
+- js/core.js (87) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/i18n.js (68) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (90) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (136) Hero classes and their combat skills.
@@ -17,7 +17,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (202) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (251) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
-- js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
+- js/ui.js (118) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (139) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (200) Modals, settings, tutorial guide card, help.
 - js/hub.js (177) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
@@ -25,7 +25,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/hub-town.js (124) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
 - js/hub-works.js (144) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
 - js/village-state.js (139) Map village (the village screen): which house stands where on the build grid,
-- js/village-deco.js (321) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
+- js/village-deco.js (322) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (284) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
 - js/village-growth.js (34) /** The stage as a heading word (Notice Board).
 - js/village-scaffold.js (24) ): the scaffolding in the houses' 3/4 view, and a builder with a hammer.
@@ -34,7 +34,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-life.js (220) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-folk.js (81) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-sound.js (36) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
-- js/village.js (215) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village.js (227) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (346) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-build.js (120) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-works.js (212) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
@@ -43,7 +43,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark-drag.js (79) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (202) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (214) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-rig.js (215) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
 - js/scene-paint-run.js (40) The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
 - js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (199) Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
@@ -54,27 +54,27 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-render.js (278) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-passes.js (290) Canvas exploration, combat and particle/floater render passes.
 - js/scene-lantern-art.js (92) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
-- js/scene-exterior-sprites.js (234) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
-- js/scene-exterior-trees.js (233) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
+- js/scene-exterior-sprites.js (235) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
+- js/scene-exterior-trees.js (234) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
 - js/scene-exterior-sky.js (195) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
 - js/scene-exterior-road.js (286) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
 - js/scene-exterior.js (163) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (39) Canvas background entry point (road or estate room) and the light on the floor under the party.
 - js/scene-bg-fx.js (29) Canvas atmosphere: edge vignette and drifting snow.
-- js/scene-sprites.js (282) Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
+- js/scene-sprites.js (284) Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
 - js/scene-poses.js (34) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
 - js/scene-figures.js (246) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (191) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-doors.js (200) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (169) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
-- js/scene-interior-art.js (201) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
+- js/scene-interior-art.js (202) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
 - js/scene-interior-decor.js (244) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
 - js/scene-interior-rooms.js (279) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
-- js/scene-interior-doors.js (143) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
+- js/scene-interior-doors.js (144) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
 - js/scene-interior-mine.js (249) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (196) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
 - js/scene-interior-summit-land.js (49) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
-- js/scene-interior-summit-scape.js (166) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
+- js/scene-interior-summit-scape.js (167) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (98) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-interior-summit-snow.js (82) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
 - js/scene-props.js (320) Canvas doors and room objects (curios) for the exploration scene.
@@ -83,7 +83,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-props-summit.js (217) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
 - js/scene-exterior-props.js (312) Central weathered wooden crossroads signpost with adaptive forward boards
 - js/scene-exterior-coach.js (172) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
-- js/scene-camp-art.js (155) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
+- js/scene-camp-art.js (156) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (222) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
@@ -116,7 +116,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (210) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-smoke.js (838) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (847) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (337) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (230) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:100 Mission:104 Place:112 RoadLeg:114 Combat:119 Room:125 Expedition:141 Game:174 UIState:210
@@ -127,4 +127,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (687) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:116 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:138 · Pages in modals:151 · Supplies page: storehouse list, curios beside the heirloom broker:295 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:327 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:671
 
-Total JS: 17560 lines in 104 files.
+Total JS: 17589 lines in 104 files.

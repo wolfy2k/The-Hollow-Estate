@@ -49,6 +49,7 @@ function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
  g.restore(); }
 /* ---- angled doorways in the side walls ---- */
 const INT_SIDE=new Map();
+onCanvasesLost(()=>{ INT_DOOR.clear(); INT_SIDE.clear(); });
 /** Map a flat picture (covering heights y0..y1 at the back wall) onto a side wall between depth scales s0..s1.
  *  Returns {c,x,y,w,h} in stage px, at rest. */
 function intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);

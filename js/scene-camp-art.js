@@ -5,6 +5,7 @@
    Classic script (not a module): all js/ files share one global scope and load in index.html order. */
 'use strict';
 const CAMP_BAKE=new Map(), CAMP_PX=2;
+onCanvasesLost(()=>CAMP_BAKE.clear());
 /** Bake (once) and return an offscreen sprite of w x h virtual px; draw() gets a context scaled to virtual px. */
 function campBake(key,w,h,draw){ let c=CAMP_BAKE.get(key);
  if(!c){ c=document.createElement('canvas'); c.width=Math.ceil(w*CAMP_PX); c.height=Math.ceil(h*CAMP_PX);
