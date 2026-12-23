@@ -20,9 +20,11 @@
   player chooses by it: the start on embark, quest cards and foes boards on signposts (these count wounds and stress).
 - Ways home: camp carriage and Signal Flare (both keep everything carried), Retreat (drops 40% gold), or a wipe (all lost). The flare's price is the
   next camp's pay it gives up.
+- The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
+  far the next camp is, which new foes join the road; at the last camp that the run ends here.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
-  Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at
-  stake ("Ride home with 860g and all finds, or risk it: Camp 3 pays 370g"). With nothing carried (a fresh start from
+  Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
+  says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from
   a camp) Ride Home says so and offers Stay / "Ride home anyway".
 - No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle; so is a Signal Flare
   fired at the first crossroads with nothing gained (`flareIsIdle`; the flare is spent). An idle trip is
@@ -53,7 +55,7 @@
   Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
   (never more than carried), 10 light; the foes you fled heal `TUNE.combat.fledHeal` (25%) of max HP before the rematch (kills stay). **Bosses cannot be fled** (`isBossFight`). Enemy strength steps up once per camp level
   (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
-  camp banner names the new foes); ambushes use the stretch they are on;
+  camp message names the new foes); ambushes use the stretch they are on;
   crests and busts trickle by steps walked this run (`exteriorDepthBonus`).
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.

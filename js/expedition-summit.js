@@ -54,13 +54,14 @@ function summitMapMark(r){ if(r.peak)return['✝',Tx('Summit cross')];
 /* ---- what happens ---- */
 /** A room entered: the summit cross ends the climb. */
 function summitEnter(r){ if(!r.peak||EXP.goal)return; EXP.goal=1; SFX.bell();
- showBanner(Tx('THE SUMMIT CROSS'),Tx('The whole valley below, and the village lights in it.'),false,2400);
+ showEvent(Tx('The Summit Cross'),Tx('The whole valley below, and the village lights in it.'),{icon:'sign'});
  narrate(Tx('An iron cross at the top of the world, hung with offerings and ice. The wind stops to let you read the names.'),4800); }
 /** Every step on Before the Storm: the storm rises and eats light; in the blizzard it frays nerves too. */
 function summitStormStep(){ if(mission().objective!=='race')return; const T=TUNE.summit,n=EXP.storm=(EXP.storm||0)+1;
  EXP.torch=clamp(EXP.torch-Math.round(n*T.stormDrain),0,100);
  if(n===Math.ceil(T.stormHard/2)){ narrate(Tx('The snow begins to drive sideways. The lantern’s flame lies down flat.'),3600); }
- if(n===T.stormHard)showBanner(Tx('BLIZZARD'),Tx('The storm has come. Every step now costs nerve as well as light.'),true,2200);
+ if(n===T.stormHard)showEvent(Tx('Blizzard'),
+  Tx('The storm has come. Every step now costs nerve as well as light.'),{icon:'skull',bad:true});
  if(n>=T.stormHard)partyHeroes().forEach(h=>addStress(h,T.stormStress,'the blizzard')); }
 /** A beacon lit: from the lantern (costs TUNE.summit.beaconLight) or from oil (costs nothing more). Returns the text to add. */
 function lightBeacon(fromLantern){ const m=mission(),L0=TUNE.summit.beaconLight; EXP.goal=(EXP.goal||0)+1;
@@ -76,14 +77,14 @@ function huntComposition(room){ if(!room.alpha||mission().objective!=='hunt'||su
 /** A fight on The Wolf Road won with the Alpha in it: one beating counted. */
 function huntWin(room){ if(!room.alpha||mission().objective!=='hunt')return; room.alpha=false;
  EXP.goal=(EXP.goal||0)+1; const m=mission();
- floater(VW/2,L.stageTop+60,Tx('The Alpha beaten {x}/{need}',{x:Math.min(EXP.goal,m.need),need:m.need}),'#7fd4c9',28); }
+ gainAdd('relic',1,Tx('The Alpha beaten {x}/{need}',{x:Math.min(EXP.goal,m.need),need:m.need})); }
 /** The White Alpha at 0 HP before its last beating: it runs for the ridge instead of dying. True when it ran. */
 async function alphaEscapes(u){ const C=EXP.combat; if(u.key!=='alpha'||!C||mission().objective!=='hunt')return false;
  if((EXP.goal||0)+1>=mission().need)return false;
  u.dead=true; u.hp=0; clog(Tx('The White Alpha breaks away and runs for the ridge.')); SFX.creak();
- floater(u.x,fy(u,60),Tx('RUNS FOR THE RIDGE'),'#e8f1f8',24);
- narrate(Tx('The Alpha tears free and is gone up the slope, bleeding. It will be waiting higher up.'),4200);
- const x0=u.x; u.lunging=true; await tween(800,e=>{ u.x=x0+e*VW*.5; u.alpha=1-e; });
+ showEvent(Tx('The White Alpha runs for the ridge'),
+  Tx('It is gone up the slope, bleeding. It will be waiting higher up.'),{icon:'flee'});
+ const x0=u.x; u.lunging=true; await Promise.all([tween(800,e=>{ u.x=x0+e*VW*.5; u.alpha=1-e; }),msgHold()]);
  C.enemies=C.enemies.filter(x=>x!==u); layoutCombat(); updateHUD(); return true; }
 /** Krakonoš's turn: the party lands in a new order (never the same one). */
 async function shuffleParty(){ const C=EXP.combat; if(!C)return; const was=C.heroes.slice();

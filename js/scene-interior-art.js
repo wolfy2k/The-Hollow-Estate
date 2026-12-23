@@ -58,6 +58,7 @@ function intWarm(s){ if(s.busy||s.transit||EXP.combat||(s.frameMs||16)>30)return
 /* ---- texture ---- */
 /** @type {HTMLCanvasElement|null} */
 let _intGrain=null;
+onCanvasesLost(()=>{ _intArt.clear(); _intParts.clear(); _intGrain=null; });
 /** Smooth value noise on an n×n lattice that wraps at N px. */
 function intNoise(n,N,sd){ const v=new Float32Array(n*n); for(let i=0;i<v.length;i++)v[i]=extHash(i*1.37+sd);
  return(x,y)=>{ const fx=x*n/N,fy=y*n/N,x0=fx|0,y0=fy|0,u=fx-x0,w=fy-y0,a=u*u*(3-2*u),b=w*w*(3-2*w);

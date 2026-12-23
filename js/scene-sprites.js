@@ -235,6 +235,8 @@ function campWalk(i,n,pos,sit){ const s=scene(); if(!(sit>.002&&sit<.998)||s.wal
  *  'lighter', so where every figure is opaque the result stays opaque (no see-through body mid-fade); bottoms and
  *  centres are aligned like drawSprite aligns them. layers: [{src,w,fh}]. A layer at full weight is used as is. */
 const MIXCV={};
+onCanvasesLost(()=>{ for(const C of [FIGCACHE,MIXCV])for(const k of Object.keys(C))delete C[k];
+ for(const k of Object.keys(IMG))if(!PAINTERS[k])IMG[k]._sil=IMG[k]._bright=null; }); // drawn figures are replaced whole (pkInstall)
 function mixFigures(layers,o){
  const live=layers.map(l=>({l,img:IMG[l.src]})).filter(x=>x.img&&x.img.complete&&x.img.naturalWidth&&x.l.w>.002);
  const tot=live.reduce((a,x)=>a+x.l.w,0)||1;

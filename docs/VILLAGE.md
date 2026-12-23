@@ -59,7 +59,8 @@ Toggled by the corner button (label becomes "Done"). Outside it, clicking empty 
 ## Terrain and decoration
 
 The terrain is painted once on a canvas (`villageDrawTerrain`) and cached; it is repainted when the layout, size, camp count or
-watercolor snow tile (`assets/v-snow.webp`) changes.
+watercolor snow tile (`assets/v-snow.webp`) changes, and when the browser dropped its pixels while the tab was in the
+background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a minute away).
 
 - **Static world:** the forest (`vForestTrees`), the road, camp/location clearings, roadside walls/props (`vRoadSideItems`) and snow
   drifts are hashed from their lattice cell / index and the static clearing `vClear` (position only, never houses, progress or

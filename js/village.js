@@ -83,11 +83,23 @@ function villageBtn(o){ return uiBtn({size:'bar',round:true,...o}); }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
 function villageTerrain(geo,houses){ const sig=villageSig();
  const key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady(),worksData().cleared.join()].join('|');
- if(_vTer&&_vTer.key===key)return _vTer.cv;
+ if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
  villageDrawTerrain(cv,geo,{houses,deco});
  _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; return cv; }
+/** Phones drop the pixels of canvases in background tabs, not always with an event, so a long absence counts as a loss too.
+ *  (Reading a pixel to check is no option: on file:// the snow tile taints the canvas.) */
+const VTER_AWAY=60000;
+let _vHidAt=0;
+function villageTerrainLost(){ if(_vTer)_vTer.lost=true; }
+/** Swap a lost ground for a fresh one, leaving the rest of the map alone. */
+function villageTerrainRevive(){ const old=$('.vterrain');
+ if(UI.screen==='hub'&&!document.hidden&&old&&_vTer&&_vTer.lost)old.replaceWith(villageTerrain(villageGeo(),villageHouses())); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ _vHidAt=Date.now(); return; }
+ if(_vHidAt&&Date.now()-_vHidAt>VTER_AWAY)villageTerrainLost();
+ _vHidAt=0; villageTerrainRevive(); });
+onCanvasesLost(()=>{ villageTerrainLost(); villageTerrainRevive(); });
 /** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
 function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<i class="vlamp-glow${t?' torch':''}" style="left:${x*cs}px;`
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }

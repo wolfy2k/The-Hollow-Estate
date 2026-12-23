@@ -136,34 +136,25 @@ function campRecordArrival(room){
  save();
  return isBest;
 }
-/** One line weighing the camp's choice: what riding home banks and what the next camp pays. Leaving by a signpost board never
-    asks, so this (banner + hint) is where the player learns what is at stake. */
-function campStakesLine(){
- const k=campStakes(),pay=gFmt(k.next),nb=k.newBest?` ${Tx('and a new best')} ◆`:'';
- if(k.last)return Tx('The last camp of this run: ride home with {total}',{total:campStakeText(k)});
- if(campEmptyHanded(k))return Tx('Camp {x} ahead pays {pay}{nb}',{x:k.c+1,pay,nb});
- return Tx('Ride home with {total}, or risk it: Camp {x} pays {pay}{nb}',{total:campStakeText(k),x:k.c+1,pay,nb});
-}
-/** Camp arrival feedback: its pay, bell, banner, narration, hint. */
+/** Camp arrival: bell and one event with its pay and what no button or bar says: how far the next camp is and who joins the road
+    beyond. A worn party comes before the new foes. What the next camp pays is in the top bar, what a ride home banks on its button. */
 function campArrivalFx(room,isBest){
- const found=room.loc&&locationById(room.loc),c=room.camp||0; delete room.loc;
+ const found=room.loc&&locationById(room.loc); delete room.loc;
  SFX.bell(); if(isBest)SFX.sparkle();
- const x=objectX(),nf=atLastCamp()?[]:extNewFoes(c); // the camp's pay lands like any other gold
- SFX.coin(); floater(x,objTopY(8),Tx('+{g} gold',{g:campPay(c)}),'#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
- const lead=`<b class="b-pay">+${gFmt(campPay(c))}</b>${isBest?` · ${Tx('a new best camp')} · +${TUNE.exterior.newBestCrests} ◆`:''}`;
- showBanner(Tx('CAMP {camp}',{camp:c}),PORTRAIT||SHORT?lead // a phone's banner is two lines: the hint strip below says the rest
-  :`${lead}<span class="b-stakes">${esc(campStakesLine())}</span>${nf.length?`<span class="b-danger">${
-   Tx('New foes ahead: {x}',{x:esc(nf.slice(0,3).join(', '))+(nf.length>3?'…':'')})}</span>`:''}`,false,6500,true);
+ const c=room.camp||0,last=atLastCamp(),nf=last?[]:extNewFoes(c);
+ const worn=last?0:partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
+ const first=worn?Txn(worn,'{n} hero is badly worn.','{n} heroes are badly worn.')+' ':'';
+ const foes=nf.length&&!worn?' '+Tx(nf.length>3?'New foes: {x}…':'New foes: {x}.',
+  {x:nf.slice(0,3).map(esc).join(', ')}):'';
+ SFX.coin(); burst(objectX(),L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
+ if(isBest)gainAdd('crest',TUNE.exterior.newBestCrests);
+ showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),
+  last?Tx('Last camp of this run. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()})+foes,
+  {icon:'tent',ms:6500,chips:gainTake()});
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
- if(!found)narrate(roomFlavor(room),4800);
- const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length,low=EXP.torch<TUNE.torch.bright;
- hint(boardHint(room)?boardHint(room)
-  :atLastCamp()?campStakesLine()
-  :worn?Txn(worn,'{n} hero is badly worn — rest by the fire{x}, or ride home before the next stretch','{n} heroes are badly worn — '
-    +'rest by the fire{x}, or ride home before the next stretch',{x:low?` ${Tx('(it relights the lantern too)')}`:''})
-  :low?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch')
-  :`${room.rested?'':`${Tx('Rest by the fire first.')} `}${campStakesLine()}`);
+ hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
+  ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'):''));
  tut('camp',Tx('A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
@@ -177,9 +168,13 @@ function campSummaryLine(){
 }
 /** "in 3 steps" once the camp is in sight, else "in 2–5 steps" (camps lie campGap apart). */
 function campLeftText(P=stretchPos()){
- const G2=TUNE.exterior.campGap,lo=P.len?P.len-P.k:Math.max(1,G2[0]-P.k),hi=P.len?lo:G2[1]-P.k;
- return Txn(hi,'in {x} step','in {x} steps',{x:lo===hi?lo:lo+'–'+hi});
+ return Txn(campLeft(P)[1],'in {x} step','in {x} steps',{x:campGapText(P)});
 }
+/** Fewest and most crossroads to the next camp. */
+function campLeft(P=stretchPos()){ const g=TUNE.exterior.campGap;
+ return P.len?[P.len-P.k,P.len-P.k]:[Math.max(1,g[0]-P.k),g[1]-P.k]; }
+/** The same as "5–8". */
+function campGapText(P=stretchPos()){ const [lo,hi]=campLeft(P); return lo===hi?String(lo):lo+'–'+hi; }
 /** Where the party is on the road, for the pause menu: crossroads, the next camp and its pay, the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
@@ -234,7 +229,7 @@ function extAtCamp(){
 /** Oil and food are camp-only on the road. Returns true (and says why) when the action must be refused. */
 function campOnlyBlock(kind){
  if(!isExterior()||extAtCamp()||(kind==='oil'&&TUNE.torch.oilOnRoad))return false;
- hint(TUNE.torch.oilOnRoad?Tx('Food can only be eaten at a camp.'):Tx('Oil and food can only be used at a camp.')); return true;
+ msgNote(TUNE.torch.oilOnRoad?Tx('Food can only be eaten at a camp.'):Tx('Oil and food can only be used at a camp.')); return true;
 }
 /** One rest per camp visit: the usual rest heal, taken by the fire. */
 async function restAtCamp(){
@@ -279,7 +274,6 @@ function quietTrackCalm(to){
   const cold=Q.hpCost[1]>0?Math.min(h.hp-1,Math.round(maxHp(h)*R(Q.hpCost[0],Q.hpCost[1]))):0;
   if(cold>0){ h.hp-=cold; floater(pp.x,y+26,Tx('−{cold} HP (the cold)',{cold}),'#ff9a8a',22); }
  });
- narrate(Tx('A long, quiet road. Nothing stirs between the spruce; the lantern barely burns and nerves unclench.'),3800);
 }
 /** What riding home now banks, and what the next camp pays (`last`: the run ends here, there is no next one). */
 function campStakes(){
@@ -290,8 +284,6 @@ function campStakes(){
 }
 /** Nothing carried and no finds: a fresh start (setting out from a camp), so nothing to bank or risk. */
 function campEmptyHanded(k){ return k.total<=0&&!k.other; }
-/** "860g and all finds", "860g", "your finds", "nothing". */
-function campStakeText(k){ return k.total>0?gFmt(k.total)+(k.other?` ${Tx('and all finds')}`:''):k.other?Tx('your finds'):Tx('nothing'); }
 /** Gold as "1,085g". */
 function gFmt(v){ return v.toLocaleString('en-US')+'g'; }
 /** Ride Home / the carriage: the run's ladder, then the two ways on side by side. Staying is the main button while a road leads on:

@@ -4,6 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 let _extRidges={},_extPines=null,_extBirches=null,_extWalls=null,_extBough=null;
+onCanvasesLost(()=>{ _extRidges={}; _extPines=_extBirches=_extWalls=_extBough=null; });
 /* Seamless tiling distant conifer ridges with ragged organic tree crowns. */
 function extRidgeTile(layer,h,band){
  const tileW=layer===0?1024:960,key=layer+'|'+h+'|'+band;

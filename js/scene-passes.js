@@ -259,7 +259,7 @@ function fxProjectiles(ctx,s){
    ctx.beginPath();ctx.arc(0,0,9,0,6.283);ctx.fill();}
   ctx.restore(); });
 }
-/* Damage, heal and bark floating text. */
+/* Damage, heal and state floating text. */
 function fxFloaters(ctx,dt,s){
  // floaters
  s.floaters=s.floaters.filter(f=>f.t<(f.life||1.35));
@@ -280,8 +280,8 @@ function fxFloaters(ctx,dt,s){
   const fy2=Math.max(fyLo+(f.floorOff||0),f.y-p*(SHORT?18:56));
   ctx.save();ctx.translate(fx,fy2);ctx.scale(scale,scale);
   ctx.textAlign='center';
-  ctx.globalAlpha=(p>.72?1-(p-.72)/.28:1)*(f.quiet?.78:1); // barks are quieter
-  if(f.size<22){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags and barks sit on a dark pill so they read over any art
+  ctx.globalAlpha=p>.72?1-(p-.72)/.28:1;
+  if(f.size<22){ const tw=ctx.measureText(f.text).width,ph=f.size*1.15; // small tags sit on a dark pill so they read over any art
    ctx.fillStyle='rgba(8,10,16,.66)'; ctx.beginPath(); ctx.roundRect(-tw/2-7,-ph*.82,tw+14,ph,ph/2); ctx.fill(); }
   ctx.lineWidth=f.quiet?4:5;ctx.strokeStyle='rgba(0,0,0,.85)';
   ctx.strokeText(f.text,0,0);ctx.fillStyle=f.col;ctx.fillText(f.text,0,0);

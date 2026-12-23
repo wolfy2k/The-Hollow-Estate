@@ -26,7 +26,7 @@ interface Scene {
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; noSkip?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
-  lastAction?: string; narrSeen?: Record<string, Set<string>>;
+  narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
   walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number;
@@ -116,6 +116,11 @@ interface RoadLeg {
   eventKind: 'ambush' | 'curio'; curioName?: string; resolved: boolean;
 }
 
+/** One message of the panel (scene-message.js). ms: how long it is read once shown; until: when that ends (set on first show). */
+interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; html: string; until?: number; at?: number; note?: boolean }
+/** One thing won or found: k its kind, n how many, t the words on its chip. */
+interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string }
+
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
@@ -144,6 +149,8 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  /** What the last won fight, chest or find gave, for the Bag (absent until something was won). */
+  lastGain?: { title: string; chips: GainChip[] };
   /** picks the estate rooms' decoration for this run (cosmetic; absent on older saves) */
   lookSeed?: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;

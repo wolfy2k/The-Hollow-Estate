@@ -135,10 +135,15 @@ body.reduce-motion .vplot{animation:none}
  border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
 .village.vport.vbuild .vbr{display:none}
-/* ===== First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press ===== */
-.guide.vguide{left:50%;right:auto;transform:translateX(-50%);width:min(440px,calc(100% - 250px));bottom:max(10px,env(safe-area-inset-bottom))}
-.vport .guide.vguide{width:calc(100% - 20px);bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-body:has(.vport .vguide) .toast{bottom:calc(146px + env(safe-area-inset-bottom,0px))} /* above the card, not over it */
+/* ===== First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press ===== */
+.vguide{position:absolute;z-index:7;left:50%;top:12px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:12px;
+ padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;color:#f0e4c4;
+ background:linear-gradient(180deg,rgba(14,13,12,.95),rgba(6,8,11,.97));box-shadow:0 8px 26px rgba(0,0,0,.6)}
+.vguide p{flex:1;min-width:0;margin:0;font-size:calc(16px*var(--ts,1));line-height:1.25}
+body:has(.toast.show) .vguide{visibility:hidden} /* same place, one message at a time */
+.vport .vguide{top:64px;padding:7px 10px} /* below the Roster button */
+body:has(.vport) .toast{top:calc(118px + env(safe-area-inset-top,0px))}
+.vport .vguide p{font-size:calc(14.5px*var(--ts,1))}
 .vguide-n{color:var(--amber);font-size:calc(12px*var(--ts,1));letter-spacing:.06em;margin-right:4px}
 .vg-hi:not(.vh):not(.vgate),.vg-hi .vl{border-color:var(--gold2);animation:vgpulse 1.5s ease-in-out infinite}
 .vh.vg-hi::after,.vgate.vg-hi::after{content:'▼';position:absolute;left:50%;top:calc(var(--cs)*-.5);z-index:4;color:var(--gold2);

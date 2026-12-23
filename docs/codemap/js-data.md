@@ -1,4 +1,4 @@
-# js/data.js · 90 lines
+# js/data.js · 91 lines
 Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
-Consts: NAMES_F:6 NAMES_M:7 SURNAMES:8 QUIRKS_POS:14 QUIRKS_NEG:22 AFFLICTIONS:30 VIRTUES:44 TRINKETS:53 PROVISIONS:73
-Functions: statName:87
+Consts: NAMES_F:6 NAMES_M:7 SURNAMES:8 QUIRKS_POS:14 QUIRKS_NEG:22 AFFLICTIONS:30 VIRTUES:45 TRINKETS:54 PROVISIONS:74
+Functions: statName:88

@@ -94,27 +94,12 @@ function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
    count as already taught. Turn it off any time in Settings. */
-function tut(key,text,dur=6800){ if(!G||G.tutDone||settings().tutOff)return false;
+function tut(key,text){ if(!G||G.tutDone||settings().tutOff)return false;
  G.tut=G.tut||{};
  if(G.tut[key])return false;
  if(key==='combat'&&G.seenCombat)return false;
  if(key==='curio'&&G.seenCurio)return false;
- G.tut[key]=true; save(); guide(text,dur); return true; }
-/* First-run tips live in a dismissible card (#guide, above the dock) instead of
-   the narrator strip: upright full text, "Got it", never clamped. Tips queue one
-   at a time, wait for a live narrator line to finish so they never overprint it,
-   and fade on their own — a tap on the stage or Got it also dismisses. */
-let _guideQ=[],_guideT=0,_guideW=0;
-function guide(text,dur=6800){ if(!$('#guide')){ narrate(text,dur); return; }
- if(_guideQ.length<4)_guideQ.push(text);
- clearTimeout(_guideW); _guideW=setTimeout(()=>guidePump(true),5200); guidePump(); }
-function guidePump(force){ const g=$('#guide'); if(!g||!_guideQ.length||!g.hidden)return;
- const nar=$('#narrator'); if(!force&&nar&&nar.classList.contains('show'))return;
- g.innerHTML=`<p>${_guideQ.shift()}</p><button class="ghost guide-ok" data-act="hideGuide">${Tx('Got it')}</button>`;
- g.hidden=false; clearTimeout(_guideT); _guideT=setTimeout(hideGuide,16000); }
-function hideGuide(){ const g=$('#guide'); clearTimeout(_guideT);
- if(g){ g.hidden=true; g.innerHTML=''; } if(_guideQ.length)setTimeout(guidePump,350,true); }
-function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW); const g=$('#guide'); if(g){ g.hidden=true; g.innerHTML=''; } }
+ G.tut[key]=true; save(); guide(text); return true; }
 /** Help, second half: death, controls, the ways home and fleeing. */
 function helpMoreHTML(){ return `<p style="margin:8px 0">${
    Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '
