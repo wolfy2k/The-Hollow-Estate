@@ -12,7 +12,10 @@ const EXT_SIGN_META={
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
  empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('long, calm')}`,col:'#c6d6e6'}
 };
+/** The one road board of a run's last camp: no way on, the carriage goes home (a tap asks, like the carriage). */
+const ROAD_END_BOARD=/** @type {any} */({id:'end',type:'end',roadName:'Old Village Post-Road'});
 function extSignInfo(r){
+ if(r===ROAD_END_BOARD)return {ic:'⌂',lbl:Tx('The way home'),col:'#ffd76a'};
  if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:`${Tx('Go in')} · ${Txn(n,'{n} quest','{n} quests')}`,col:'#cdb8ff'}; }
@@ -21,12 +24,12 @@ function extSignInfo(r){
 /** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
 function extSignFull(r){
  if(r.type==='battle'){ const th=r.threat||2;
-  // everything a win pays (loot + bonus purses, x fightPay: easy fights pay less)
+  // everything a win pays (loot + bonus purses)
   const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10);
   const fit=roadBoardFit(r); // the party as it is now: the word and colour of the embark Fit chip
   return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
- if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:Tx('Camp {camp}',{camp:r.camp})};
+ if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:`${Tx('Camp {camp}',{camp:r.camp})} · +${gFmt(campPay(r.camp))}`};
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
@@ -143,9 +146,9 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const s=scene();
  if(interactive){ s.doors=[]; s.doorLabelBottom=null; }
  if(alpha<=.01)return;
- const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[];
- if(!adj.length)return;
- const rm=EXP.map.rooms[roomId],hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
+ const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
+ if(!adj.length&&!(rm&&rm.type==='milestone'))return;
+ const hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
  const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
  const rec=interactive?clamp(s.doorRec||0,0,1):0;
  const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
@@ -179,6 +182,7 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
   .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
  const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
+ if(!adj.length)kids.push(ROAD_END_BOARD);
  const availH=Math.max(106,(baseY-16)-(topY+24)),n=kids.length;
  let bh=PORTRAIT?Math.min(40,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),33,39);
  if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));

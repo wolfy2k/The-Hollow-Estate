@@ -16,7 +16,6 @@ function isExterior(){ return !!(EXP&&EXP.mode==='exterior'); }
 function exteriorDepthBonus(depth){ // heirlooms trickle: 1◆ from 5 steps, 1♟ from 8, +1/6 steps, cap 2+2
  const d=Math.max(0,depth||0),T=TUNE.exterior;
  return {
-  gold:d*T.depthBonusGold,
   crests:d>=T.depthBonusHeirloomAt?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt)/6)):0,
   busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0
  };
@@ -25,6 +24,7 @@ function expandCrossroadsOn(map,roomId){
  const cur=map.rooms[roomId];
  if(!cur||cur.expanded)return;
  cur.expanded=true;
+ if((cur.camp||0)>=runLastCamp(map.rooms[0].camp||0))return; // the run's last camp: no road on, the carriage goes home
  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
  const camp=campAtDepth(nextDepth,map);
  // the junction right before a camp has one road only: every branch would end at the same camp
@@ -165,9 +165,8 @@ function startRoadCurio(leg){
  s.extRoadObj={kind:'curio',name:curio.key,p:leg.splitP};
  s.curioChoice=false; s.busy=false; s.transit=null;
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
- showBanner(Tx('ROADSIDE FIND'),curio.n,false,1800);
- narrate(curio.d,5200);
- hint(Tx('Tap {curio} to investigate, or continue down the road',{curio:curio.n}));
+ narrate(`${curio.n}. ${curio.d}`,Infinity); // one line, until the player decides
+ hint(howTo(Tx('Tap {curio} to investigate, or continue down the road',{curio:curio.n})));
  save(); updateHUD();
 }
 /* Start a roadside ambush mid-leg at depth-appropriate tier. */
@@ -186,8 +185,7 @@ async function moveExteriorTo(nextId){
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return; nextId=strayTarget(nextId); // Pitch Black: a wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
- hint(isLabelledQuiet(EXP.map.rooms[nextId])?Tx('A long, quiet road… there is no hurrying it'):
-   Tx('Marching up the mountain road… tap to hurry'));
+ hint(isLabelledQuiet(EXP.map.rooms[nextId])?'':howTo(Tx('Marching up the mountain road… tap to hurry')));
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
@@ -222,7 +220,8 @@ async function resumeExteriorLeg(){
  leg.resolved=true; s.extRoadObj=null; s.curioChoice=false; s.busy=true;
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);
- hint(Tx('Continuing toward the crossroads… tap to hurry')); save(); updateHUD();
+ narrLeave(); // the find is left behind, what it gave stays on the panel
+ hint(howTo(Tx('Continuing toward the crossroads… tap to hurry'))); save(); updateHUD();
  await walkExteriorLeg(fromP,1,dir,leg.from,leg.to,
   {leaveRoadObj:leaving,enterRoom:true});
  const dest=leg.to; EXP.roadLeg=null;
@@ -247,8 +246,8 @@ async function arriveExterior(nextId){
  if(isQuietTrack(to)&&!to.cleared)quietTrackCalm(to);
  else narrate(roomFlavor(to),3800);
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
-  hint(Tx('Tap the glowing roadside object to investigate, or follow the signpost'));
- else hint(Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}));
+  hint(howTo(Tx('Tap the glowing roadside object to investigate, or follow the signpost')));
+ else hint(howTo(Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
  if(EXP.explored>1)tut('campGap',
    Tx('A camp waits every {join} crossroads. Only there can you eat and rest.',{join:TUNE.exterior.campGap.join('–')}));
 }
@@ -260,7 +259,7 @@ function fallBackToSignpost(parentId){
  EXP.depth=to.depth!=null?to.depth:Math.max(0,(EXP.depth||0)-1); EXP.foeDepth=EXP.depth;
  s.extRoadObj=null; s.extCurve=0; s.curioChoice=false; s.approachCam=0;
 }
-/* Safe extraction from a camp (100% loot + the full road bonus). Internal names keep 'milestone' for save compatibility. */
+/* Safe extraction from a camp (everything carried comes home). Internal names keep 'milestone' for save compatibility. */
 /** Ride Home ends the expedition, so the button and a tap on the carriage ask first (like Retreat). */
 function askRideHome(){ showRideHome(); }
 async function extractAtMilestone(){
@@ -270,8 +269,6 @@ async function extractAtMilestone(){
  if(!room||room.type!=='milestone')return;
  s.busy=true; EXP.extractedBy='milestone'; updateHUD();
  SFX.bell();
- showBanner(Tx('BACK TO THE VILLAGE'),Tx('Safe return with full spoils.'),false,1600);
- narrate(pickNarr('extCampHome'),3400);
  await gsleep(750);
  finishExpedition(true);
 }
@@ -284,8 +281,7 @@ async function useFlare(){
  if(!(EXP.prov.flare>0))return;
  EXP.prov.flare--; EXP.extractedBy='flare'; s.busy=true; s.flareT=1.35;
  SFX.sparkle(); SFX.bell(); updateHUD();
- showBanner(Tx('SIGNAL FLARE FIRED'),Tx('A crimson star climbs above the pines.'),false,1800);
- narrate(pickNarr('extFlare'),3600);
+ showEvent(Tx('Signal flare fired'),pickNarr('extFlare'),{icon:'fire'});
  await gsleep(1300);
  finishExpedition(true);
 }

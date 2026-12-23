@@ -1,3 +1,3 @@
-# js/combat-flow.js · 301 lines
+# js/combat-flow.js · 304 lines
 Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
-Functions: executeSkill:6 skillTarget:38 skillApproach:77 skillSupport:101 skillImpact:118 skillStatus:150 nextRound:170 advanceQueue:185-229 endTurn:230 enemyAct:235 checkCombatEnd:256 combatVictory:260 combatWipe:295
+Functions: executeSkill:6 skillTarget:37 skillApproach:76 skillSupport:100 skillImpact:117 skillStatus:147 nextRound:167 advanceQueue:182-223 endTurn:224 enemyAct:230 attackText:252 checkCombatEnd:260 combatVictory:264 victorySpoils:287 combatWipe:298

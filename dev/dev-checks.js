@@ -95,7 +95,7 @@
       if (missionReward(M('short')) !== r0) return 'reward follows the best camp';
       if (missionScale(M('exterior'))) return 'the Endless Path got a location scale';
       gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
-      return /Foes ×\d/.test($('#modal-root').innerHTML) || 'no foe strength on the mission card';
+      return FIT_LABELS.includes($('#modal-root .mission-card .mc-fit')?.textContent.trim()) || 'the mission card does not say how hard it is';
     });
     await step('locations: a scaled estate fight and the Steward, at a high best camp too', async () => {
       await toCombat({ enemies: 'ghoul,ghoul,ghoul', best: '20', mission: 'long' }); const hp = EXP.combat.enemies[0].maxHp;
@@ -190,8 +190,24 @@
       G.roster.forEach(h => { h.weapon = 0; h.armor = 0; }); const a = partyFit(m, ids);
       G.roster.forEach(h => { h.weapon = 4; h.armor = 4; }); const b = partyFit(m, ids);
       G.path.best = 20; const c = partyFit(m, ids);
-      return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio && /Foes ×/.test(partyFitHTML(m, ids))
+      return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio
         && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
+    });
+    await step('road: every camp is harder and pays more, the same for every party; the embark ladder shows what the run pays', async () => {
+      await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id);
+      const gear = g => hs.forEach(h => { h.weapon = h.armor = g; h.hp = maxHp(h); h.stress = 0; });
+      for (const g of [0, 3, 6]) { gear(g);
+        for (let c = 1; c <= 30; c++) if (!(roadFitAt(ids, c).ratio > roadFitAt(ids, c - 1).ratio)) return `gear ${g}: camp ${c} is not harder`; }
+      gear(0); const weak = roadFitAt(ids, 10).ratio; gear(5); const strong = roadFitAt(ids, 10).ratio;
+      hs.forEach(h => { h.hp = 1; }); const hurt = roadFitAt(ids, 10, true).ratio; gear(5);
+      if (!(strong < weak && hurt > strong && roadFitAt([], 10) === null)) return 'fit ' + JSON.stringify({ weak, strong, hurt });
+      G.path.best = 6; UI.party = ids.slice(); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render(); await sleep(40);
+      const pays = () => $$('#modal-root .ladder .ld-g').slice(1).map(e => e.textContent.trim()).join();
+      const want = c => [1, 2, 3, 4, 5].map(k => gFmt(campPay(c + k))).join(); const rich = pays();
+      if (rich !== want(6)) return 'the ladder from Camp 6 says ' + rich;
+      gear(0); render(); await sleep(40); if (pays() !== rich) return 'the ladder pays by the party';
+      $('#modal-root [data-act="stepStart"][data-a1="-1"]').click(); await sleep(40); const low = pays(), at = startCampChoice(); UI.startCamp = null;
+      return (at === 5 && low === want(5)) || `one camp down: start ${at}, ${low}`;
     });
     await step('locations: fitNow (road signposts) gets harder as the party loses HP, gains stress or loses a hero', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), s = extScaleAt(10);
@@ -208,15 +224,14 @@
       return (r[0][1] <= 1 && r[1][1] === 2 && r[2][1] === 3 && r[3][1] === 4 && r[3][0] === 3 && low[1] === 1)
         || 'arrivals ' + JSON.stringify({ r, low });
     });
-    await step('pay: a road or mission below the party pays less; the same party is paid more deeper; wounds do not count', async () => {
-      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'short');
-      G.roster.forEach(h => { h.weapon = 0; h.armor = 0; h.level = 0; h.hp = maxHp(h); }); const weak = roadPayAtCamp(ids, 3);
-      G.roster.forEach(h => { h.weapon = 6; h.armor = 6; h.level = 5; h.hp = maxHp(h); });
-      const strong = roadPayAtCamp(ids, 3), deep = roadPayAtCamp(ids, 20), mp = missionPay(m, ids);
-      G.roster.forEach(h => { h.hp = 1; }); const hurt = roadPayAtCamp(ids, 3);
-      return (strong < weak && strong < deep && strong >= TUNE.locations.fit.payMin && mp < 1 && hurt === strong
-        && /Gold ×/.test(startPayHTML(3, ids)) && /Gold ×/.test(missionPayChip(m, ids)))
-        || 'pay ' + JSON.stringify({ weak, strong, deep, mp, hurt });
+    await step('XP: an easy fight teaches the party less, a deeper one more; wounds do not count', async () => {
+      await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id), F = TUNE.locations.fit;
+      const at = c => fitLesson(roadFitAt(ids, c));
+      hs.forEach(h => { h.weapon = 0; h.armor = 0; h.level = 0; h.hp = maxHp(h); }); const weak = at(3);
+      hs.forEach(h => { h.weapon = 6; h.armor = 6; h.level = 5; h.hp = maxHp(h); }); const strong = at(3), deep = at(20);
+      G.path.best = 9; const tip = startTip(0, ids); hs.forEach(h => { h.hp = 1; }); const hurt = at(3);
+      return (strong < weak && strong < deep && strong >= F.xpMin && hurt === strong && /few XP/.test(tip))
+        || 'lesson ' + JSON.stringify({ weak, strong, deep, hurt, tip });
     });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
       await toHub({ estate: 1 }); const cls = 'harpooner';
@@ -319,6 +334,13 @@
       if (G.store.bandage !== storeCap('bandage') || G.gold !== 5000 - 15 * storeCap('bandage')) return 'store ' + G.store.bandage;
       gotoEmbark(); UI.mission = 'exterior'; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
       return (UI.prov.bandage === PROVISIONS.bandage.max && UI.prov.food === 0) || 'pack ' + UI.prov.bandage + '/' + UI.prov.food;
+    });
+    await step('economy: a restock the purse cannot cover says so', async () => {
+      await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 20; render(); villageModal('shop');
+      const b = $('#modal-root [data-act="restockProv"]').textContent; restockProv(); const t = $('#toast').textContent;
+      if (!/Buy what you can/.test(b) || !/less than the usual/.test(t)) return b + ' / ' + t;
+      G.gold = 300; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
+      return /but for a Signal Flare/.test(f) || 'pack without the flare: ' + f;
     });
     await step('economy: restock buys the road pack; leftovers come home; a wipe loses the pack', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); restockProv();
@@ -568,7 +590,7 @@
             const b = $(`#action-bar [data-act="moveActive"][data-a1="${dir}"]`);
             if (b.classList.contains('off') !== end) return 'Back / Fwd dim at the wrong rank';
             if (!end) continue;
-            b.click(); if (C.phase !== 'player' || !/Already at/.test($('#toast').textContent)) return 'a move past the end used the turn or gave no reason';
+            b.click(); if (C.phase !== 'player' || !/Already at/.test($('#msg').textContent)) return 'a move past the end used the turn or gave no reason';
           }
           if (actions.length !== 4 + combatProvs(u, C).length) return 'combat needs movement, Pass, Flee and the usable items';
           if (!$('#btn-bag').getClientRects().length) return 'no way to check supplies in combat';

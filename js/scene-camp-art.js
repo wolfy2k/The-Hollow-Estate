@@ -5,6 +5,7 @@
    Classic script (not a module): all js/ files share one global scope and load in index.html order. */
 'use strict';
 const CAMP_BAKE=new Map(), CAMP_PX=2;
+onCanvasesLost(()=>{ CAMP_BAKE.clear(); PAINT_TILE=null; });
 /** Bake (once) and return an offscreen sprite of w x h virtual px; draw() gets a context scaled to virtual px. The art is
  *  then finished with the party's own light and brushwork (paintFinish), so objects and painted figures share one look;
  *  lit = 0 leaves it as drawn. */

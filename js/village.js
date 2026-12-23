@@ -72,9 +72,8 @@ function villageHudHTML(){
   <div class="vbl vdock">${pop}<div class="vrow">
    ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?Tx('Done'):Tx('Build')})}${tools}
   </div></div>
-  <div class="vbr">${villageBtn({act:'villageJump',a1:'home',aria:Tx('Village'),title:Tx('Village'),label:'⌂'})}
-   ${villageBtn({act:'villageJump',a1:'far',aria:Tx('Furthest camp'),title:
-     Tx('Furthest camp'),label:'★'})}</div>${villageGuideHTML()}</div>`; }
+  <div class="vbr">${villageBtn({act:'villageJump',a1:'home',label:`⌂ ${Tx('Village')}`})}
+   ${pathBest()?villageBtn({act:'villageJump',a1:'far',label:`★ ${Tx('Furthest camp')}`}):''}</div>${villageGuideHTML()}</div>`; }
 /** Gold ↑N on the Roster button while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
@@ -83,11 +82,23 @@ function villageBtn(o){ return uiBtn({size:'bar',round:true,...o}); }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
 function villageTerrain(geo,houses){ const sig=villageSig();
  const key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady(),worksData().cleared.join()].join('|');
- if(_vTer&&_vTer.key===key)return _vTer.cv;
+ if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
  villageDrawTerrain(cv,geo,{houses,deco});
  _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; return cv; }
+/** Phones drop the pixels of canvases in background tabs, not always with an event, so a long absence counts as a loss too.
+ *  (Reading a pixel to check is no option: on file:// the snow tile taints the canvas.) */
+const VTER_AWAY=60000;
+let _vHidAt=0;
+function villageTerrainLost(){ if(_vTer)_vTer.lost=true; }
+/** Swap a lost ground for a fresh one, leaving the rest of the map alone. */
+function villageTerrainRevive(){ const old=$('.vterrain');
+ if(UI.screen==='hub'&&!document.hidden&&old&&_vTer&&_vTer.lost)old.replaceWith(villageTerrain(villageGeo(),villageHouses())); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ _vHidAt=Date.now(); return; }
+ if(_vHidAt&&Date.now()-_vHidAt>VTER_AWAY)villageTerrainLost();
+ _vHidAt=0; villageTerrainRevive(); });
+onCanvasesLost(()=>{ villageTerrainLost(); villageTerrainRevive(); });
 /** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
 function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<i class="vlamp-glow${t?' torch':''}" style="left:${x*cs}px;`
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
@@ -141,9 +152,11 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  villageModal(id); }
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
-  <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2></div>
+  <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2>${
+   id==='graveyard'?'':`<div class="vm-purse">${resHTML(_popNow)}</div>`}</div>
   ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
-function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
+function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click();
+ UI.pgIdle=null; UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
 function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a redraw keeps the phone on the hero page
@@ -156,7 +169,6 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  el.innerHTML=`<div class="vb-head"><h3>${Tx('Notice Board')}</h3><span class="small vb-week">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</span>
   ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:Tx('Close')})}</div>
-  <p class="vm-about">${vBuildOf('board').about}</p>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */

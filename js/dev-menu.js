@@ -85,6 +85,7 @@ function devRoadReady(){ const s=scene();
  return true; }
 /** Exterior: jump to the next camp (every crossroads between is skipped), then arrive there for real. */
 async function devNextCamp(){ if(!devRoadReady())return;
+ if(atLastCamp()){ toast('DEV · the run ends at this camp: ride home'); return; }
  const target=campDepthOf(stretchOf(EXP.depth||0)+1);
  for(let g=0;g<400&&(EXP.depth||0)<target-1;g++){ const n=(EXP.map.adj[EXP.room]||[])[0]; if(n==null)break; devHop(n); }
  const last=(EXP.map.adj[EXP.room]||[])[0]; if(last==null)return;

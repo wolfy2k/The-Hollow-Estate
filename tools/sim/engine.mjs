@@ -33,7 +33,7 @@ export function rng(seed) {
 /* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals; find them by scanning FILES for
    names defined only in other js/ files): no-ops, or the small value the caller needs.
    A real definition in a loaded file replaces the stub (function declarations win). */
-const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease showBanner floater burst motes fxImpact groundRing skillElem shake flash vignette srSay '
+const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact groundRing skillElem shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'renderPreview heroDetail villageGrowMark discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
@@ -41,6 +41,7 @@ const PRE = `
  var __noop=function(){}; ${NOOP_NAMES.map(n => `var ${n}=__noop;`).join('')}
  var SFX=new Proxy({}, {get:()=>__noop});
  var __scene={floaters:[],particles:[],projectiles:[],rings:[],slashes:[],speed:1,busy:false,narrSeen:{}};
+ var floater=()=>{ __scene.floaters=[{}]; }; // the caller may tag the text it just raised (useOil)
  var scene=()=>__scene, reducedMotion=()=>true, kbdHint='';
  var tween=(ms,fn)=>{ try{ fn&&fn(1,1); }catch(e){} return Promise.resolve(); }, gsleep=()=>Promise.resolve();
  var PORTRAIT=false, SHORT=false, VW=1280, VH=720;

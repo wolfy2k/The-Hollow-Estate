@@ -11,11 +11,11 @@ export const RUN_COLS = [
   'home    why the run ended: hp (a hero under --hp% after camp care), st (a hero at --stress+), death (a hero died on the',
   '        way into camp: Ride Home), fit (the next stretch reads worse than --press), flare (a Signal Flare between camps),',
   '        ret (retreat between camps: a hero died, or two heroes under 30% HP), wipe (the party fell:',
-  '        everything carried lost), cap (--maxCamps)',
+  '        everything carried lost), cap (the last camp of a run: TUNE.exterior.runCamps, or --maxCamps)',
   'fights  fights per run (crossroads + ambushes), how many were won (w) and fled (f)',
   'dead    mean heroes lost per run',
   'hp/st/light  at the end: mean HP share, highest stress, light (a wipe counts 0 HP)',
-  'gold    mean gold banked per run (carried + road bonus; a wipe banks 0); crests / busts = heirlooms banked',
+  'gold    mean gold banked per run (a wipe banks 0); crests / busts = heirlooms banked',
 ];
 
 export async function runRuns(args) {

@@ -370,7 +370,7 @@
       const b = await setup(); addStress(b, 10, 'test'); b.stress = 60; UI.party = EXP.party.slice(); UI.mission = 'exterior';
       EXP = null; startExpedition(); return !b.breaking || 'relief in the village did not settle it';
     });
-    await step('exterior: signal flare extraction + road bonus', async () => {
+    await step('exterior: a signal flare brings home everything carried', async () => {
       await toExterior({ depth: '0' });
       const f0 = EXP.prov.flare; await useFlare();
       if (EXP.over || EXP.prov.flare !== f0) return 'flare allowed at depth 0';
@@ -378,9 +378,8 @@
       const curR = EXP.map.rooms[EXP.room]; curR.type = 'rest'; curR.cleared = true;
       const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
       await useFlare();
-      const expected = found + roadBonus('flare');
-      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
-        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
+      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && found > 0 && G.gold === goldBefore + found)
+        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} carried=${found}`;
     });
     await step('exterior: a flare after one step with nothing gained turns back: no week, no trip counted; a second step counts', async () => {
       const trip = async (steps, gold) => { await toExterior({ depth: String(steps) }); EXP.fought = false; EXP.gold = gold; EXP.crests = EXP.busts = 0; EXP.loot = [];
@@ -398,8 +397,8 @@
       for (const [from, gain] of [[90, 10], [40, 25]]) { EXP.torch = from; EXP.prov.oil = 2; useOil();
         const f = scene().floaters.at(-1); if (!f || f.text !== `+${gain} light`) return `from ${from}: ` + JSON.stringify(f && f.text); }
       await toExplore(); const T = TUNE.expedition, id = EXP.map.rooms.findIndex((r, i) => EXP.map.adj[i].some(n => !EXP.map.rooms[n].visited)), was = [T.trapChance, T.hungerMax, T.scoutMax];
-      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); $('#narrator').innerHTML = ''; await corridorEvent(id, false);
-        return /Scouted!/.test($('#narrator').textContent); };
+      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); msgReset(); await corridorEvent(id, false);
+        return !!MSG.line && /Scouted!/.test(MSG.line.html); };
       [T.trapChance, T.hungerMax, T.scoutMax] = [0, 0, 1];
       try { if (await heard(5)) return 'Scouted! in Pitch Black'; return await heard(100) || 'no Scouted! in full light'; }
       finally { [T.trapChance, T.hungerMax, T.scoutMax] = was; }
@@ -497,8 +496,6 @@
     await step('camps: turning back at the start camp is idle (no week, same signpost) until the party marches out', async () => {
       await toExterior({ start: '1' }); const boards = () => EXP.map.rooms.slice(1).map(r => r.type + '/' + r.roadName + '/' + (r.threat || 0)).join();
       const first = boards(), week = G.week, h = heroById(EXP.party[0]); h.resting = true;
-      $('#action-bar').innerHTML = ''; syncMid(); narrate('test line', 30); await sleep(120); // a timed-out line: the hint lives in ONE strip, never hintbar and narrator both
-      if ($('#hintbar').classList.contains('on') && $('#narrator .n-hint')) return 'hint shown twice (hintbar and narrator)';
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
       if (!/TURNED BACK/.test($('#summary').innerHTML)) return 'idle trip did not end as Turned Back';
       if (G.week !== week || !h.resting) return 'idle trip passed a week (' + week + ' -> ' + G.week + ', resting ' + h.resting + ')';
@@ -522,7 +519,7 @@
       const back = (G.path.depart || {})[1];
       return (back && JSON.stringify(back.rooms.map(r => r.type + r.roadName)) === key) || 'the spent signpost was not handed back';
     });
-    await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
+    await step('camps: lower camp keeps best; steps count from the start camp', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;
       const bonus = extStepsWalked(); EXP.startCamp = 1;
@@ -594,10 +591,12 @@
       await toExterior({ camp: '1' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.food = 2;
       partyHeroes().forEach(h => { h.hp = maxHp(h); h.stress = 0; }); updateHUD();
       if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch').length !== 2) return 'wrong belt at a camp';
-      pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#toast').textContent)) return 'dim oil pouch spent oil or gave no reason';
+      pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
-      $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden; toggleLoot();
+      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]); msgTap(); // tapped away, the Bag still tells it
+      $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden;
+      if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Bag does not show the last gain'; toggleLoot();
       return open || 'the Bag did not open the supply list';
     });
     await step('top bar: wealth is text (crests and busts only once there are some), the Bag carries no number', async () => {
@@ -620,14 +619,36 @@
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');
       EXP.gold = 1090; EXP.crests = 0; EXP.busts = 0; EXP.loot = []; updateHUD();
       if (!(await waitFor(() => !scene().busy && card(), 4000))) return 'no Ride Home card';
-      updateHUD(); const want = '+' + gFmt(1090 + roadBonus()), shown = card().textContent;
-      card().click(); const total = $('#modal-root .cc-total').textContent; closeModal();
-      return (roadBonus() > 0 && total === want && shown.includes(want)) || `card "${shown}", panel "${total}", want ${want}`;
+      updateHUD(); const want = gFmt(1090), shown = card().textContent;
+      card().click(); const total = $('#modal-root .cc-safe .cc-total').textContent; closeModal();
+      return (total === want && shown.includes('+' + want)) || `card "${shown}", panel "${total}", want ${want}`;
+    });
+    await step('camps: a camp pays once, on arrival; the top bar, the ladder and Ride home? name the same next pay', async () => {
+      await toExterior({ depth: '1' }); const g0 = EXP.gold;
+      if (campPay(2) <= campPay(1)) return 'the next camp does not pay more';
+      campRecordArrival({ camp: 1, depth: campDepthOf(1) }); if (EXP.gold !== g0 + campPay(1)) return 'camp 1 paid ' + (EXP.gold - g0);
+      campRecordArrival({ camp: 1, depth: campDepthOf(1) }); if (EXP.gold !== g0 + campPay(1)) return 'camp 1 paid twice';
+      await toExterior({ camp: '2' }); updateHUD(); const want = gFmt(campPay(3));
+      askRideHome(); const rung = $('#modal-root .ld-c.nx .ld-g').textContent.trim(), on = $('#modal-root .cc-total').textContent; closeModal();
+      const bar = $('#hud-obj .cg').textContent;
+      return (rung === want && on === '+' + want && bar === want) || `bar ${bar}, ladder ${rung}, panel ${on}, want ${want}`;
+    });
+    await step('camps: a run ends at its last camp: no road on, the closed board and the carriage lead home, next time it starts there', async () => {
+      const n = TUNE.exterior.runCamps; await toExterior({ camp: String(n - 1) }); if (atLastCamp()) return 'ended a camp early';
+      G.path.best = 0; await toExterior({ camp: String(n) }); updateHUD();
+      if (!atLastCamp() || EXP.camp !== runLastCamp()) return 'camp ' + EXP.camp + ' is not the last';
+      if (!(await waitFor(() => scene().doors.some(d => String(d.id) === 'end'), 4000))) return 'no closed board';
+      moveToRoom('end'); const html = $('#modal-root').innerHTML; closeModal();
+      if (/Press on/.test(html) || !/primary[^>]*>Ride Home/.test(html)) return 'the last camp still offers the road on';
+      if (!/Last camp/.test($('#hud-obj').textContent)) return 'top bar: ' + $('#hud-obj').textContent;
+      await extractAtMilestone(); await waitFor(() => EXP.over, 6000); returnToVillage(); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
+      const rungs = $$('#modal-root .ld-c').length, go = startCampChoice(); closeModal();
+      return (go === n && rungs === n + 1) || `next start ${go}, ${rungs} rungs`;
     });
     await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
       await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
-      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
-      pickStart(2); stepStart(-1); if (Number(UI.startCamp) !== 1) return 'stepper: ' + UI.startCamp;
+      if (Number(UI.startCamp) !== 3 || !/Start at Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
+      pickStart(1); if (Number(UI.startCamp) !== 1) return 'lower camp: ' + UI.startCamp;
       pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
       pickStart(2); startExpedition(); await sleep(60);
       const r = EXP.map.rooms[EXP.room], step5 = TUNE.exterior.campInterval;
@@ -653,8 +674,8 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
-      villagePlanList(); const pl = $$('.vtray .vplan').slice(0, VBUILD.length); // the worksite rows follow the houses (dev-works.js)
-      if (pl.length !== VBUILD.length || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
+      villagePlanList(); const pl = VBUILD.map(b => $$('.vtray .vplan').find(e => e.querySelector('b').textContent === b.n));
+      if (pl.some(e => !e) || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
       const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;
       if (mig[0] !== (VGRID - 8) >> 1 || mig[1] !== (VGRID - 8) >> 1) return 'old-grid save was not re-centred';
@@ -675,6 +696,15 @@
       villageBuild(); $('.vcamp[data-a1="2"]').click();
       if (!$('#modal-root .vembark') || Number(UI.startCamp) !== 2) return 'camp embark: ' + Number(UI.startCamp);
       closeModal(); return !!$('#vworld') || 'village not restored';
+    });
+    await step('village ground: painted again after the browser dropped its pixels in a background tab', async () => {
+      await toHub({}); const old = $('.vterrain'), back = () => document.dispatchEvent(new Event('visibilitychange'));
+      back(); if ($('.vterrain') !== old) return 'a healthy ground was repainted';
+      const hero = IMG[CLASSES.knight.img]; $('#snow').dispatchEvent(new Event('contextrestored'));
+      if (IMG[CLASSES.knight.img] === hero) return 'a drawn hero was not drawn again after a lost context';
+      const fresh = $('.vterrain'); if (fresh === old || $$('.vterrain').length !== 1) return 'ground not repainted after a lost context';
+      _vHidAt = Date.now() - VTER_AWAY - 1; back();
+      return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
     });
     await step('village growth: stage from charters and levels, never back, one toast per stage, none on load', async () => {
       await toHub({}); _vStageForce = null; G.village = { houses: {}, grid: VGRID, owned: [] }; G.upgrades = { smith: 0, guild: 0, tavern: 0, abbey: 0, coach: 0, sanitarium: 0 };
@@ -736,6 +766,26 @@
       if (Object.keys(CLASSES).some(c => !VHERO_ART[c])) return 'a class has no village figure';
       /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
       return ok || 'tapping a hero figure did not open the hero page';
+    });
+    await step('house pages: no spending button has the focus, purse and level pips are right, calm heroes are one line', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 2000; G.roster.forEach(h => { h.stress = 0; }); G.roster[0].stress = 80; render();
+      for (const id of ['coach', 'tavern', 'shop', 'smith']) {
+        villageModal(id); const a = document.activeElement; closeModal();
+        if (!a || !a.matches('.modal')) return id + ' opened with the focus on ' + (a && a.textContent);
+      }
+      villageModal('tavern'); const rows = () => $$('#modal-root .pg-row').length;
+      if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
+      $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
+      relief(G.roster[0].id, 'tavern'); if (!$('.vm-purse').textContent.includes(String(G.gold))) return 'purse not redrawn';
+      G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
+      return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
+    });
+    await step('notice board: a curable affliction leads to the Sanitarium, never to the Abbey', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1' }); G.gold = 5000; const h = G.roster[1]; h.stress = 110; h.affliction = 'Paranoid'; render();
+      const mine = () => villageNeeds().tiles.find(t => t.k === 'h' + h.id), t = mine();
+      if (!t || t.a1 !== 'sanitarium' || t.lines.length !== 1) return 'tile: ' + JSON.stringify(t && [t.a1, t.lines]);
+      G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
+      return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
     });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });

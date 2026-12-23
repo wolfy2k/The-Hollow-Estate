@@ -14,6 +14,7 @@ function fxGlow(col,puff=false){ const key=(puff?'p':'g')+col; if(FXGLOW[key])re
    g.fillRect(0,0,64,64); };
  if(puff)[[24,30,20],[40,26,19],[34,40,21],[22,42,15],[45,40,14]].forEach(([x,y,r])=>blob(x,y,r,.42)); else blob(32,32,32,1);
  return FXGLOW[key]=c; }
+onCanvasesLost(()=>{ for(const k of Object.keys(FXGLOW))delete FXGLOW[k]; });
 function fxStamp(ctx,col,x,y,r,a,puff=false){ if(a<=.01||r<=.2)return; ctx.globalAlpha=Math.min(1,a);
  ctx.drawImage(fxGlow(col,puff),x-r,y-r,r*2,r*2); }
 /** A soft contact shadow on the ground, round (x,y). */

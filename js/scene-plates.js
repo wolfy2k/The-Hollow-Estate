@@ -134,7 +134,9 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
    for plate-aware floaters. */
 function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  let ns=L.name; ctx.font=`700 ${ns}px Cinzel,serif`;
- const tw=ctx.measureText(o.label).width;
+ let label=o.label,tw=ctx.measureText(label).width;
+ // a two-word foe that would need tiny type goes by its last word (Snowdrift Stalker: Stalker)
+ if(o.unit.side==='enemy'&&tw*12>ns*(w-12)&&label.includes(' ')){ label=label.split(' ').pop(); tw=ctx.measureText(label).width; }
  if(tw>w-12){ns=Math.max(10.5,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
  const barsH=o.unit.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
  const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
@@ -157,7 +159,7 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  if(o.accent&&dCol){ ctx.strokeStyle=dCol;ctx.lineWidth=1.4;
   ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,4.5);ctx.stroke(); }
  ctx.textAlign='center';ctx.fillStyle=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
- ctx.fillText(o.label,px,top+4+ns*.92);
+ ctx.fillText(label,px,top+4+ns*.92);
  drawBars(ctx,o.unit,px,top+4+nameH+3,w-10,o);
  if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+nameH+3+barsH+3,CH=pm.chipH;
   // expand intent chip with concise 1-word label when plate width permits

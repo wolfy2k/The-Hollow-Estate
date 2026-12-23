@@ -9,11 +9,13 @@
 function popRes(...keys){ UI.pop=UI.pop||{}; keys.forEach(k=>UI.pop[k]=1); }
 let _toastT=0;
 function toast(msg){ let el=$('#toast');
+ // an expedition has its own panel for this
+ if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(esc(msg)); return; }
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
   el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
  el.classList.remove('show'); el.textContent=msg;
  void el.offsetWidth; el.classList.add('show');
- clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),2200); }
+ clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,6500)); }
 /* Visible reason under a disabled spend button (touch has no tooltips). */
 function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
 /* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
@@ -50,6 +52,12 @@ const BAR_ICONS={
  hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2'
   +'c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
  search:'<circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/>',
+ skull:'<path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14zM12 14v2M10 20v-2M14 20v-2"/><circle cx="9" cy="11" r="1.6"/>'
+  +'<circle cx="15" cy="11" r="1.6"/>',
+ tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2.2h5.4c0-1 .3-1.7.9-2.2A6 6 0 0 0 12 3z"/>',
+ stop:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+ tent:'<path d="M12 5L3 20h18zM12 5l-1.5-2M12 5l1.5-2M12 12l-4 8M12 12l4 8"/>',
+ down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',
  chest:'<path d="M3.5 11c0-3.5 1.8-5.5 4.5-5.5h8c2.7 0 4.5 2 4.5 5.5v8.5h-17zM3.5 11.5H10M14 11.5h6.5M10 10h4v4h-4z"/>',
  swords:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  bag:'<path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2M5.5 8h13l1.5 12.5H4zM9 12.5h6"/>',
@@ -81,14 +89,20 @@ function uiBtn(o){ const c=['btn'];
  return `<button ${a.join(' ')}>${lbl}</button>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
- bust:'M5 .8a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM1.4 9.2c0-2.3 1.6-3.4 3.6-3.4s3.6 1.1 3.6 3.4z'};
+ bust:'M5 .5a1.9 1.9 0 0 0-1.2 3.4H2.9v1h1.2c0 1.5-.5 2.4-1.5 3.1H2v1.5h6V8h-.6c-1-.7-1.5-1.6-1.5-3.1h1.2v-1h-.9A1.9 1.9 0 0 0 5 .5z'};
 const resIcon=k=>`<svg class="res-i" viewBox="0 0 10 10" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="${RES_ICON[k]}"/></svg>`;
-function topbar(){ const pp=UI.pop||{}; UI.pop={};
+/** Gold, crests and busts as the top bar shows them; `pp` = the ones that just changed (they pop). */
+function resHTML(pp){ const one=(cls,k,pop,n,word)=>
+  `<span class="${cls}${pop?' pop':''}">${resIcon(k)}<b>${n}</b><span class="rl"> ${word}</span></span>`;
+ return `<div class="res">${one('coin','gold',pp.gold,G.gold,Tx('gold'))}
+ ${one('crest','crest',pp.crests,G.crests,Txn(G.crests,'crest','crests'))}${
+   one('bust','bust',pp.busts,G.busts,Txn(G.busts,'bust','busts'))}</div>`; }
+/** What popped in the last top bar: an open house page is redrawn right after it and pops its own purse too. */
+let _popNow={};
+function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
  return `<div class="topbar"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
- <div class="res"><span class="coin${pp.gold?' pop':''}">${resIcon('gold')}<b>${G.gold}</b><span class="rl"> ${Tx('gold')}</span></span>
- <span class="crest${pp.crests?' pop':''}">${resIcon('crest')}<b>${G.crests}</b><span class="rl"> ${
-   Txn(G.crests,'crest','crests')}</span></span><span class="bust${pp.busts?' pop':''}">${resIcon('bust')}<b>${G.busts}</b><span class="rl"> ${Txn(G.busts,'bust','busts')}</span></span></div></div>
+ ${resHTML(pp)}</div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
    Tx('How to play')})}
  ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
@@ -123,8 +137,8 @@ function conditionOf(h){
  if(h.affliction)return['bad','✶ '+moodName(h.affliction)];
  if(h.work)return['rest',`⚒ ${Tx('At the {workName}',{workName:workName(h.work)})}`];
  if(h.resting)return['rest',`☾ ${Tx('Resting')}`];
- if(h.stress>=85)return['bad',`↯ ${Tx('Near breaking')}`];
- if(h.stress>=60)return['warn',`↯ ${Tx('Strained')}`];
+ if(h.stress>=TUNE.stress.near)return['bad',`↯ ${Tx('Near breaking')}`];
+ if(h.stress>=TUNE.stress.strained)return['warn',`↯ ${Tx('Strained')}`];
  if(h.hp<maxHp(h)*.5)return['warn',`♥ ${Tx('Wounded')}`];
  if(h.virtue)return['ready','✦ '+moodName(h.virtue)];
  return['ready',`● ${Tx('Ready')}`]; }

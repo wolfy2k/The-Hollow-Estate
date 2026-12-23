@@ -59,7 +59,7 @@ after camp care). The road policy:
   provision when packed. Stashes are always opened.
 - **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under `--oilCamp`; then **turn home**
   (Ride Home) when a hero died, a hero is under `--hp=50`% HP, a hero is at `--stress=80` or more, the next stretch's Foes board reads
-  worse than `--press` for the party as it is now (`fit`; `--press=off` ignores it), or `--maxCamps=40` were reached.
+  worse than `--press` for the party as it is now (`fit`; `--press=off` ignores it), or the run's last camp was reached (`TUNE.exterior.runCamps`, fewer with `--maxCamps`).
 - **between camps**, after a fight: **retreat** (the game's retreat keeps 60% of carried gold) when a hero has died or two heroes are under
   30% HP; else a **Signal Flare** (`--flare=1`, default; only when one is packed: add `flare:1` to `--pack`, the campaign packs one)
   when a hero is under 30% HP or the next Weak board would read Brutal. A flare cuts road deaths per run about 3x (0.35-0.57 → 0.07-0.25).
@@ -83,9 +83,9 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
       burned every coin above 800 on heirlooms it did not need and never saved for a dear gear level: older campaign tables read too poor.
 - **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better and that
   did not fail in the last `--retry=4` weeks (earliest location first, schedule order, the boss when posted); else the road from
-  `--from=0` (`fit` = the highest camp up to the best that the same Fit formula rates `--fit`; `pay` = the first camp where the road
-  pays the party in full, as the embark note says; `push` = the best camp when the stretch beyond it reads `--fit` or better for the
-  fresh party, else `pay`; `best`; `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
+  `--from=par` (the highest camp up to the best that the fresh party meets at a Fit ratio of at most `--par=.65`; `fit` = the same with the
+  Fit word `--fit`; `push` = the best camp when the stretch beyond it reads `--fit` or better for the fresh party, else `par`; `best`;
+  `best-N`; `N`) with the `runs` policy (flee on, `--boards`, `--hp`, `--stress`). Location missions are played room by room
   through `moveToRoom` (route: only what the doors read at this light, remembered; the boss room once seen, else the nearest unvisited room, a
   door that reads as foes counting a step further; stashes and rest spots used,
   curios left except the summit's beacon crosses and, on a gather mission, every curio (they give relics); Return in Triumph as soon as the objective is done; retreat on a death, two heroes

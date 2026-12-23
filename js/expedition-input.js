@@ -34,7 +34,10 @@ function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
 function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)return;
  audio(); s.press=null;
  const p=toVirtual(cv,e.clientX,e.clientY);
- if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){ if(s.noSkip)return; s.skip=true; startRun(s); // a Quiet Track cannot be hurried
+ if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){
+  if(msgSkip())return; // the tap ended an event
+  if(s.noSkip){ msgNote(Tx('A long, quiet road… there is no hurrying it')); return; }
+  s.skip=true; startRun(s);
   setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here
  let unit=null;
@@ -64,7 +67,7 @@ function onCanvasRelease(e){ const s=scene(),cv=$('#game'),pr=s.press; s.press=n
  if(pr.obj&&hitObject(p)){ // the first touch tap only arms the object (label shows the action), the second confirms
   if(s.curioChoice){
    if(s.hoverObj){ const c=activeCurio(); resolveCurio(!!(c&&c.item&&(EXP.prov[c.item]||0)>0)); return; } // mouse: label said "Click · Use"
-   s.hoverObj=true; hint(Tx('Tap the object again to confirm, or choose below')); SFX.click(); return; } // touch: first tap arms it
+   s.hoverObj=true; msgNote(Tx('Tap the object again to confirm, or choose below')); SFX.click(); return; } // touch: first tap arms it
   approachObject(); return; }
  const id=hitDoor(p);
  if(id!=null&&!pr.obj&&id===pr.door){ if(G.tut&&G.tut.doors)tut('retreat',RETREAT_TIP); moveToRoom(id); } }
@@ -79,8 +82,11 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
  if(e.key==='m'||e.key==='M'){toggleMap();return;}
  if(e.key==='l'||e.key==='L'){toggleLight();return;}
  if(e.key==='i'||e.key==='I'){toggleLoot();return;}
+ // an event is read; on the player's turn Space and Enter belong to the chosen skill
+ if((e.key==='Escape'||((e.key===' '||e.key==='Enter')&&!(C&&C.phase==='player')))&&msgSkip()){ e.preventDefault(); return; }
  if(e.key==='Escape'){ if(s.mapOpen){toggleMap();return;} if(s.lightOpen){toggleLight();return;} if(s.lootOpen){toggleLoot();return;}
-  if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();} return; }
+  if(C&&C.selSkill!=null){C.selSkill=null;hint('');updateHUD();return;}
+  if(!msgTap())hideGuide(); return; } // then the panel: a gain or a tip
  if(C&&C.phase==='player'){
   if(['1','2','3','4','5'].includes(e.key)){selectSkill(+e.key-1);return;}
   if(e.key===' '||e.key==='Enter'){e.preventDefault();confirmSkill();return;}
@@ -103,10 +109,11 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
 function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids.length)return;
  let i=ids.indexOf(s.hoverDoor); i=i<0?(dir>0?0:ids.length-1):(i+dir+ids.length)%ids.length;
  s.hoverDoor=ids[i]; s.kbDoor=true; SFX.click();
- const txt=Tx('{doorName} ({x} of {length})',{doorName:doorName(ids[i]),x:i+1,length:ids.length}); hint(`${txt} · ${
-   Tx('Enter to go')}`); srSay(Tx('{txt}. Press Enter to go.',{txt})); }
+ const txt=Tx('{doorName} ({x} of {length})',{doorName:doorName(ids[i]),x:i+1,length:ids.length});
+ msgNote(`${txt} · ${Tx('Enter to go')}`); }
 /** Spoken/hint name of a signpost board or door. */
 function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'Enter '+(l?l.n:'unknown'); }
+ if(String(id)==='end')return Tx('The way home');
  const r=EXP.map.rooms[id]; if(!r)return Tx('Door');
  if(isExterior())return `${r.roadName?Tx(r.roadName):Tx('Forest Track')} — ${extSignInfo(r).lbl}`;
  if(intOn()&&id===intBackId(EXP.room))return Tx('Back to {roomTitle}',{roomTitle:roomTitle(r)});
@@ -139,7 +146,7 @@ function walkDirection(dir){
  const spots=doorSpots();
  const cand=spots.filter(d=>dir>0?!d.left:d.left);
  if(!cand.length){
-  hint(dir>0?Tx('A dead end: the only way is back.'):Tx('No door that way.'));return;}
+  msgNote(dir>0?Tx('A dead end: the only way is back.'):Tx('No door that way.'));return;}
  const unexplored=cand.find(d=>!EXP.map.rooms[d.id].visited);
  moveToRoom((unexplored||cand[0]).id); }
 /* controls reachable via data-act (see core.js registerFns) */

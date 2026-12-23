@@ -297,6 +297,7 @@ function vPaintDusk(c,geo){
  g.addColorStop(1,col(D.far)); c.fillStyle=g; c.fillRect(0,0,W,H); }
 /** Everything painted once: watercolor snow, carved cobble roads, smooth forest shadow, warm light, Y-sorted forest & props. */
 function villageDrawTerrain(cv,geo,V){
+ _vTrees=null; // baked again with every repaint: the browser may have dropped their pixels too
  const sc=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(2.4e7/(geo.W*geo.H)));
  cv.width=Math.round(geo.W*sc); cv.height=Math.round(geo.H*sc); cv.style.width=geo.W+'px'; cv.style.height=geo.H+'px';
  const c=cv.getContext('2d'),rnd=villageRng(villageHash('terrain'+geo.portrait));

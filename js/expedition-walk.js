@@ -12,14 +12,14 @@ function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return
  motes(la.x,la.y,26,'255,190,90');
  scene().floaters=scene().floaters.filter(f=>f.tag!=='light'); // a quick re-press replaces the old text
  floater(la.x,la.y-10,Tx('+{gain} light',{gain}),'#ffd278',26); scene().floaters.at(-1).tag='light';
- narrate(Tx('Oil feeds the lantern. Shadows retreat to a respectful distance.'),3000);
+ srSay(Tx('+{gain} light',{gain}));
  save(); updateHUD(); }
 function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EXP.prov.food--;
  partyHeroes().forEach((h,i)=>{ const before=h.hp; h.hp=Math.min(maxHp(h),h.hp+RI(3,6));h.stress=Math.max(0,h.stress-5);
   const pp=partyPos(i),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
   motes(pp.x,pp.y-L.sprite*pp.scale*.45,10,'150,255,170');
   if(gain>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'+'+gain,'#9dffb0',26);});
- SFX.heal(); narrate(Tx('A cold meal, eaten quickly. It helps more than it should.'),3000);
+ SFX.heal(); srSay(Tx('The party eats. −1 ration'));
  save(); updateHUD(); }
 /* Gait: every walk is measured in the heroes' own steps (TUNE.expedition.stepLen of the sprite height per footfall,
    matched to the walk frames), so the drawn feet stay planted on the floor that scrolls under them. A walk speeds
@@ -103,11 +103,11 @@ async function corridorEvent(id,wasVisited){ const s=scene();
   expLog(Tx('Trap: {h} takes {dmg}.',{...heroTF(h),dmg}));
  } else if(roll<TUNE.expedition.hungerMax){ // hunger
   if(EXP.prov.food>=1){ EXP.prov.food--;
-   narrate(place().hunger,3400);
+   msgNote(Tx('The party eats. −1 ration'));
    partyHeroes().forEach((h,i)=>{const pp=partyPos(i);motes(pp.x,pp.y-L.sprite*.55,8,'255,220,160');});
   } else { partyHeroes().forEach(h=>{h.hp=Math.max(1,h.hp-3);addStress(h,8,'hunger');});
    SFX.stress(); flash('120,90,200',.22);
-   narrate(Tx('Hunger gnaws. No food remains. Everyone suffers.'),3600); }
+   msgNote(Tx('No food: −3 HP and more stress for all')); }
  } else if(!wasVisited&&roll<TUNE.expedition.scoutMax){ // scout
   let seen=0; EXP.map.adj[id].forEach(n=>{ const r=EXP.map.rooms[n]; // the dark hides even luck
    if(Math.random()<darkScout(1)){ if(!r.scouted&&!r.visited)seen++; r.scouted=true; } });
@@ -143,11 +143,12 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
  s.walking=0; s.facing=1; }
 async function moveToRoom(id){ const s=scene(),exp=EXP;
  if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
+ if(String(id)==='end')return askRideHome(); // the closed board of the run's last camp
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
  id=strayTarget(id); // the summit in Pitch Black: a will-o'-wisp
- s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint(Tx('Walking on… tap to hurry')); narrRelease();
+ s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint(howTo(Tx('Walking on… tap to hurry'))); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
@@ -171,10 +172,11 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }
  else { narrate(roomFlavor(to),3800);
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
-   hint(Tx('Tap the glowing object to investigate'));
+   hint(howTo(Tx('Tap the glowing object to investigate')));
   else hint(walkOnHint()); } }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
-function walkOnHint(){ return isExterior()?Tx('Tap a signpost board to march forward'):summitOn()?Tx('Tap a signpost board to walk on')
- :Tx('Tap a door to walk on'); }
+function walkOnHint(){ return howTo(atLastCamp()?Tx('The road ends here for this run. Tap the carriage to ride home')
+ :isExterior()?Tx('Tap a signpost board to march forward')
+ :summitOn()?Tx('Tap a signpost board to walk on'):Tx('Tap a door to walk on')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({eatFood, useOil});

@@ -26,7 +26,7 @@ interface Scene {
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; noSkip?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
-  lastAction?: string; narrSeen?: Record<string, Set<string>>;
+  narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
   partyOff: number; partyOffT: number; doorOff: number; doorRec?: number; approachCam: number; facing: number;
   walking: number; walkPhase: number; stepAlt: boolean; enterT: number; dark: number;
@@ -117,6 +117,11 @@ interface RoadLeg {
   eventKind: 'ambush' | 'curio'; curioName?: string; resolved: boolean;
 }
 
+/** One message of the panel (scene-message.js). ms: how long it is read once shown; until: when that ends (set on first show). */
+interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; html: string; until?: number; at?: number; note?: boolean }
+/** One thing won or found: k its kind, n how many, t the words on its chip. */
+interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string }
+
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
@@ -145,13 +150,15 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  /** What the last won fight, chest or find gave, for the Bag (absent until something was won). */
+  lastGain?: { title: string; chips: GainChip[] };
   /** picks the estate rooms' decoration for this run (cosmetic; absent on older saves) */
   lookSeed?: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
-  startCamp?: number; camp?: number; newBest?: boolean;
+  startCamp?: number; camp?: number; newBest?: boolean; /** Gold the camps paid this run (campPay). */ campGold?: number;
   /** The party marched out of its starting place. */
   departed?: boolean;
   /** The estate was discovered during this run (it does not count towards the next quest post). */
@@ -226,5 +233,5 @@ interface UIState {
   vWork?: { id: string; plot: number; out: boolean; t0: number }[];
   /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
   vGrow?: { id: string; from: string; start: number; until: number } | null;
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[];
 }

@@ -64,12 +64,12 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  const te=$('#toast'); if(te)te.className='toast';
  UI.screen='expedition'; save(); render();
  SFX.creak();
- showBanner(mission.n.toUpperCase(),sc>0?Tx('Setting out from Camp {sc}',{sc}):objectiveText(),false,2400);
+ showEvent(mission.n,sc>0?Tx('Setting out from Camp {sc}',{sc}):objectiveText(),{icon:'map'});
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  if(found)discoveryFx(found);
- hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):isExt?Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${
+ hint(isExt&&boardHint(map.rooms[0])?boardHint(map.rooms[0]):howTo(isExt?Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${
    Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost board to walk on'):
-   Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`));
+   Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`)));
  tut(isExt?'exterior':'doors',isExt?
    Tx('The road runs forward only. Tap a signpost board to march: each one shows the foes or finds ahead.'):(summitOn()?
    Tx('Tap a board on the trail sign to walk on.'):Tx('Tap a glowing door to walk.'))+kbd(Tx('M opens the map.'),' ')); }
@@ -122,14 +122,15 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
- showBanner(Tx('THE FIGHT RESUMES'),Tx('Round {round} — exactly where the lantern left it.',{round:EXP.combat.round}),true,1900);
- narrate(isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,3800);
+ EXP.combat.log.push({round:EXP.combat.round});
+ showEvent(Tx('The fight resumes'),isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,{icon:'swords'});
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
 function partyHeroes(){ return EXP.party.map(heroById).filter(Boolean); }
 function objectiveText(){ const m=mission();
  if(isExterior())return `${Tx('Crossroads {x}',{x:EXP.depth||0})} · ${
-   Tx('{extDangerText} — press on, return via a Camp or Signal Flare.',{extDangerText:extDangerText(EXP.depth)})}`;
+   Tx('{n} camps ahead, up to {sum}. Ride home from any of them.',
+    {n:runLastCamp()-(EXP.camp||0),sum:gFmt(runPay(EXP.camp||0,runLastCamp()))})}`;
  if(EXP.objectiveDone)return Tx('Objective complete — return in triumph, or push deeper for loot.');
  const sp=summitProgress(m); if(sp)return sp.long;
  if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});
@@ -140,10 +141,9 @@ function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior()
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
  if(summitDone(m))EXP.objectiveDone=true;
  if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
-  showBanner(Tx('OBJECTIVE COMPLETE'),Tx('Return in triumph — or let greed decide.'),false,2600);
-  narrate(place().doneLine);
-  tut('objective',Tx('Objective complete. Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
-    +'rattled parties should return while they can.'),5600);
+  showEvent(Tx('Objective complete'),Tx('Return in triumph — or let greed decide.'),{icon:'sign'}); narrate(place().doneLine);
+  tut('objective',Tx('Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
+    +'rattled parties should return while they can.'));
   updateHUD(); } }
 /** Light band 4 radiant … 0 pitch black (thresholds: TUNE.torch). */
 function torchBand(t=EXP.torch){ const B=TUNE.torch; return t>=B.radiant?4:t>=B.bright?3:t>=B.dim?2:t>0?1:0; }

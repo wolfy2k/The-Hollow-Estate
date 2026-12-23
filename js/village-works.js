@@ -24,12 +24,9 @@ function worksStatus(){ if(worksIsSite(UI.vPlace))return Tx('Pick a plot outside
  if(!worksIsSite(UI.vSel)||UI.vPlace)return '';
  return worksLit().length?Tx('Tap a free plot to move the {workName}',{workName:workName(UI.vSel)}):
    Tx('{workName} selected',{workName:workName(UI.vSel)}); }
-/** The worksite rows of the Build tray, after the houses. */
-function worksTrayHTML(rows){
- return rows+Object.keys(TUNE.works.sites).map(id=>{ const W=WORKSITES[id],why=worksBuildWhy(id),tag=why||TUNE.works.sites[id].cost+'g';
-  return `<button class="vplan" ${why?'disabled':`data-act="villagePick" data-a1="${id}"`}>`
-   +`<img src="assets/${W.img}.webp" alt=""><b>${W.n}</b><span class="small">${tag}</span>`
-   +`<span class="small vplan-d">${W.d}</span></button>`; }).join(''); }
+/** The worksite rows of the Build tray (villageTrayHTML draws and sorts them with the houses). */
+function worksPlans(){ return Object.keys(TUNE.works.sites).map(id=>{ const W=WORKSITES[id],why=worksBuildWhy(id);
+ return {id,img:W.img,n:W.n,d:W.d,tag:why||TUNE.works.sites[id].cost+'g',off:!!why,built:!!worksData().sites[id]}; }); }
 /** The map pieces of the worksites: a lit plot while placing or moving, a built site. An unbuilt plot is plain forest. */
 function worksMapHTML(geo){ const lit=worksLit();
  return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot);
@@ -41,13 +38,13 @@ function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*c
  return `<button class="vplot" data-act="worksPlot" data-a1="${p.plot}" aria-label="${say}"
   style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px"><span>${mv?Tx('Move here'):
     Tx('Build here')}</span></button>`; }
-/** A standing worksite: its art and a plate with only its name (nothing on the map shows output). */
-function worksSiteHTML(id,p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,W=WORKSITES[id];
+/** A standing worksite: its art and a plate with its name, plus "idle" while nobody works there (nothing on the map shows output). */
+function worksSiteHTML(id,p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,W=WORKSITES[id],idle=!workerAt(id);
  return `<button class="vws${UI.vSel===id?' sel':''}" data-act="villageWorksite" data-a1="${id}"
-  aria-label="${esc(W.n)}${UI.vBuild?', '+Tx('select'):', '+Tx('open')}"
+  aria-label="${esc(W.n)}${idle?', '+Tx('idle'):''}${UI.vBuild?', '+Tx('select'):', '+Tx('open')}"
   style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14">
   <img src="assets/${W.img}.webp" alt="" draggable="false">${villageWindowsHTML(W.img.slice(2),'ws')}
-  <span class="vl">${esc(W.n)}</span></button>`; }
+  <span class="vl">${villageLabelHTML(esc(W.n),{t:idle?Tx('idle'):''})}</span></button>`; }
 /** Pick a worksite in the tray: light up the free plots; the gold is paid only when a plot is tapped. */
 function worksPick(id){ const why=worksBuildWhy(id);
  if(why){ toast(Tx('The {workName} cannot be built yet: {x}.',{workName:workName(id),x:why.toLowerCase()})); return; }

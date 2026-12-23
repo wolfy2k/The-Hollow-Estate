@@ -9,16 +9,15 @@ function provState(room){
  const lock=isExterior()&&!extAtCamp(); // food works only AT a camp: not on the road leg that leaves it
  const oilLock=lock&&!TUNE.torch.oilOnRoad;
  const rested=partyHeroes().every(x=>x.hp>=maxHp(x)&&x.stress<=0),noFood=EXP.prov.food<1,rat=n=>Txn(n,'{n} ration','{n} rations');
- const bg=isExterior()?roadBonus(extAtCamp()?'camp':'flare'):0; // the road bonus this way home would pay
  const oil={off:full||noOil||oilLock,n:Tx('{oil} left',{oil:EXP.prov.oil}),
   tip:oilLock?Tx('Oil can only be burned at a camp'):full?Tx('The lantern is already full'):noOil?Tx('No oil left'):
     Tx('Burn one oil: +{gain} light',{gain})};
  const food={off:noFood||lock||rested,n:Tx('{rat} left',{rat:rat(EXP.prov.food)}),
   tip:lock?Tx('Meals can only be eaten at a camp'):noFood?Tx('No rations left')
    :rested?Tx('Everyone is at full health and calm. A meal would be wasted'):Tx('Eat one ration: heal a little and steady nerves')};
- return {oil,food,flare:isExterior()?flareState(room,bg):null,bg};
+ return {oil,food,flare:isExterior()?flareState(room):null};
 }
-function flareState(room,bg){
+function flareState(room){
  const fl=EXP.prov.flare||0,atStart=(EXP.depth||0)<=0,atMs=extAtCamp(); // left the camp: a flare, not the carriage
  const onRoad=!!EXP.roadLeg,atAmbush=room.type==='battle'&&!room.cleared;
  return {atMs,n:Tx('{fl} left',{fl}),off:!(fl>0&&!onRoad&&!atStart&&!atMs&&!atAmbush),
@@ -26,7 +25,7 @@ function flareState(room,bg){
    :atAmbush?Tx('Defeat the foes before firing a Signal Flare')
    :atStart?Tx('Already at Village Edge — march deeper before firing a flare'):atMs?Tx('The camp offers free safe extraction here')
    :flareIsIdle()?Tx('Fire a Signal Flare to turn back (nothing gained yet, so no week passes)')
-   :Tx('Fire a Signal Flare for safe extraction (+{bg}g: half the road bonus a camp would pay)',{bg})};
+   :Tx('Fire a Signal Flare: the carriage comes now and you keep everything you carry')};
 }
 /** A choice card of the expedition dock (the walking twin of a skill card): medallion, title, quiet sub-line.
  *  o: art (a PROVISIONS or BAR_ICONS key), label, sub (HTML), n (count on the medallion), main (the one gold card), plus uiBtn props. */
@@ -56,10 +55,10 @@ function packListHTML(){ return `<div class="lt-head">${
 /** At a camp the carriage is the way home (a flare would be pointless there). Shows the total its panel shows (campStakes). */
 function rideHomeCard(room){ const P=provState(room);
  if(!P.flare||!P.flare.atMs)return '';
- const k=campStakes(),sum=campSumParts(k);
- return actCard({art:'coach',act:'askRideHome',label:Tx('Ride Home'),
+ const k=campStakes();
+ return actCard({art:'coach',main:k.last,act:'askRideHome',label:Tx('Ride Home'),
   sub:campEmptyHanded(k)?Tx('nothing gathered yet'):`${Tx('safe')} · ${(k.total>0?'+'+gFmt(k.total):Tx('all finds'))}`,
-  title:Tx('Return to the village with all your spoils{x}',{x:sum?' ('+sum+')':''})}); }
+  title:Tx('Return to the village with all your spoils')}); }
 /** Tap on a belt pouch: use it, or say why it cannot be used now. The flare ends the expedition, so it asks first. */
 function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
  const p=provState(EXP.map.rooms[EXP.room])[kind]; if(!p)return;
@@ -67,7 +66,7 @@ function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
  if(kind==='oil')useOil(); else if(kind==='food')eatFood();
  else if(kind==='flare')confirmModal(flareIsIdle()?
    Tx('Fire the Signal Flare? You have gained nothing yet, so this only turns the party back: no week passes, but the flare is spent.'):
-   Tx('Fire the Signal Flare? The carriage comes and the expedition ends here: you keep what you carry, but the flare pays only '
-     +'{pct}% of the road bonus.',{pct:Math.round(TUNE.exterior.flareBonusShare*100)}),useFlare); }
+   Tx('Fire the Signal Flare? The carriage comes and the expedition ends here. You keep everything you carry, but not the {pay} '
+     +'waiting at Camp {x}.',{pay:gFmt(campPay(stretchPos().st+1)),x:stretchPos().st+1}),useFlare); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({useSupply});

@@ -18,7 +18,7 @@ const MISSIONS=[
  {id:'captive',n:'The Chained Guest',tier:2,rooms:9,objective:'captive',need:1,reward:900,
   foes:['knight','revenant','widow'], // the default group; each run draws one from foeMix: two distinct heavies + one light
   foeMix:[['knight','revenant','warden','hulk'],['knight','revenant','warden','hulk'],['widow','doll','shade','bride','spinner','cert']],
-  foeName:'THE CELLAR WARDENS',
+  foeName:'The Cellar Wardens',
   foeLine:'They keep the keys. And the one in chains.',foeShort:'the Wardens',
   d:'Someone is kept in the cellars, and the jailers will not give them up.'
   +' Defeat them and the prisoner joins the party, and the stagecoach will carry their kind.'},
@@ -33,7 +33,7 @@ const MISSIONS=[
  {id:'lastshift',n:'The Last Shift',tier:2,rooms:9,objective:'captive',need:1,reward:900,
   foes:['miner','vodnik','permonik'], // the default group; each run draws from foeMix like The Chained Guest
   foeMix:[['miner','hulk','warden'],['miner','vodnik','ratcatcher'],['permonik','spinner','leech']],
-  foeName:'THE LAST SHIFT',
+  foeName:'The Last Shift',
   foeLine:'They never clocked out. They will not let you, either.',foeShort:'the Last Shift',
   d:'Someone is still alive behind the cave-in, and the dead are still on shift.'
   +' Break them and the survivor joins the party, and the stagecoach will carry their kind.'},
@@ -41,7 +41,7 @@ const MISSIONS=[
   foes:['miner','perkmistr','permonik','permonik'],
   d:'Find the Perkmistr, master of the mine, in his wheel chamber. Let the mountain rest.'},
  {id:'exterior',n:'The Mountain Road',tier:1,rooms:0,mode:'exterior',objective:'endless',need:0,reward:0,
-  d:'An endless winter road up the mountain. Forward only — rest and return safely at a camp, or fire a Signal Flare.'
+  d:'An endless winter road up the mountain. Forward only: every camp pays more, and its carriage takes you safely home.'
   +' Retreat is always possible, at a price.'}];
 /** Hero classes the stagecoach does NOT bring at the start: each is freed by a 'captive' quest (max one posted at a time, in a
     random discovered location that has one; see postHeroQuest). The other six classes are available from the beginning. */

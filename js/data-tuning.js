@@ -27,6 +27,7 @@ const TUNE={
  },
  stress:{
   max:200, resolve:100, heartDrop:170,
+  strained:50, near:70,    // the village's words for stress: "strained" from here, "near breaking" from there (labels, board, embark)
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
   enemyMult:1.15,          // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run
@@ -62,6 +63,7 @@ const TUNE={
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
+  hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
@@ -70,7 +72,7 @@ const TUNE={
   stepLen:.34, cadence:2.8, walkRamp:300, walkSteps:8,
   runHurry:.45, // a hurried walk of a party that can run takes this share of the time (the run's cadence: scene-paint-run.js)
   trapChance:.15, hungerMax:.25, scoutMax:.44, roomScoutChance:.4,
-  // XP on return: each battle won this run adds xpPerWin x its fight pay (fightPay: an easy fight for the party teaches little),
+  // XP on return: each battle won this run adds xpPerWin x its lesson (fightLesson: an easy fight for the party teaches little),
   // rounded on return; a camp, objective or boss adds xpWin on top (a flare or a retreat: the battles only);
   // the first win over a location boss (its seal) adds xpBoss more
   // xpLevels: total XP needed for Level 1..6 (h.level 0..5); its length IS the level cap (maxHeroLevel)
@@ -91,7 +93,10 @@ const TUNE={
  ms:{
   windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430,
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
-  roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
+  roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950,
+  // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
+  // eventQueue: an event with another one waiting behind it
+  eventHold:3000, eventQueue:1900, refuseHold:1900, lineRead:2600
  },
  quests:{
   initial:2,               // estate quests posted the moment the estate is discovered
@@ -127,12 +132,10 @@ const TUNE={
   // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
   fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5],
    road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1,
-   // PAY (fitPay): gold x (the FRESH party's Fit ratio / payAt)^payExp, kept within payMin..payMax: a fight or a stretch of
-   // road that is easy for this party (gear and level; wounds do not count) pays less, a hard one more. It scales won fights
-   // (fightPay), finds and curios (areaPay) and every step of the road bonus (paidSteps); road boards and embark show it.
-   // Set 2026-12-21 with `npm run sim -- runs`: full pay from mid-Comfortable, so a village-edge run stops out-earning a
-   // start at the party's own depth (L6 g6: edge 2,960 vs camp 5 3,120 vs camp 15 2,350; before: 7,470 vs 2,000).
-   payAt:.6, payExp:3, payMin:.1, payMax:1.3}},
+   // LESSON (fightLesson): a won fight's XP x (the FRESH party's Fit ratio / xpAt)^xpExp, kept within xpMin..xpMax: a fight that is
+   // easy for this party (gear and level; wounds do not count) teaches little, a hard one more. Gold never looks at the party:
+   // the camp alone sets it (exterior.campPay, scale.lootPerCamp).
+   xpAt:.6, xpExp:3, xpMin:.1, xpMax:1.3}},
  // the Summit's own quest kinds (js/expedition-summit.js): beaconLight = light a beacon lit from the lantern costs (oil instead
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)
@@ -157,8 +160,8 @@ const TUNE={
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
   unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
   // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
-  // road gold per loot roll: findGoldMult for stashes and curios, fightGoldMult for a won fight (gainLoot src)
-  quietShare:.65, findGoldMult:.5, fightGoldMult:1.7,
+  // on the road a stash or curio pays findGoldMult of a loot roll's gold (it holds the heirlooms); a won fight pays the whole roll
+  quietShare:.65, findGoldMult:.5,
   // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
   // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
   plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
@@ -181,9 +184,10 @@ const TUNE={
    {camp:3,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow','wolf','bride','shade','gnawer','mold','footman','peddler','polednice','cert','spinner','hulk']},
    {camp:6,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
   ],
-  // ROAD BONUS (one number): depthBonusGold per step walked this run, x(1 + campBonus per camp reached this run, max
-  // +campBonusCap). Ride Home pays it all, a Signal Flare flareBonusShare of it, a retreat or wipe nothing
-  campBonus:.1, campBonusCap:.5, flareBonusShare:.5,
+  // THE LADDER (owner 2026-12-23): arriving at Camp N puts campPay + campPayStep x N gold into the pack, the same for every party,
+  // and a run climbs runCamps camps from its start; at the last one the carriage turns home. The cap is what makes a deeper start
+  // worth it: a week costs the same however long the run, so an endless easy walk from the village would pay best.
+  campPay:250, campPayStep:40, runCamps:5,
   newBestCrests:1,         // crests for reaching a camp beyond your best
   estateCamp:6,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:14,            // ... and the same for the Drowned Mine
@@ -197,7 +201,7 @@ const TUNE={
   // these three: ~1.8 fights per camp for a party that takes its fights (sim 2026-12-21; was .5/.35/.3, ~2.3)
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
   // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
-  retreatGoldKeep:.6, depthBonusGold:18, depthBonusHeirloomAt:5,
+  retreatGoldKeep:.6, depthBonusHeirloomAt:5,
   walkSteps:9, legSplit:[.46,.58], // walkSteps: a road leg in steps (lenMul scales it); never shorter than a screen allows
   partMin:{port:1.3,land:.75} // a leg stopped by a find or an ambush is walked in two parts: each at least this many screen widths
  }

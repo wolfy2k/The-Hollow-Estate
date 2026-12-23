@@ -5,6 +5,7 @@
 'use strict';
 /* Focus: the opener is remembered and refocused on close; a re-render of an
    open modal (settings toggles) refocuses the matching data-act control;
+   a village page takes the focus itself, never its first button: that one often spends gold, and Enter would press it.
    Tab/Shift+Tab wrap inside the dialog. Esc and the backdrop still close it. */
 let _modalOpener=null;
 function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
@@ -13,11 +14,12 @@ function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0
  $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="panel modal" role="dialog" aria-modal="true"
   tabindex="-1"><button class="ghost modal-x" aria-label="${Tx('Close')}" data-act="closeModal">✕</button>${html}</div></div>`;
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
+  const first=()=>m.querySelector('.vm-head,.ros')?m:m.querySelector('button:not(.modal-x)');
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);
-   if(!t&&inM)t=m.querySelector('button:not(.modal-x)');
+   if(!t&&inM)t=first();
    if(t)t.focus({preventScroll:true}); }
-  else{ const b=m.querySelector('button:not(.modal-x)'); if(b)b.focus({preventScroll:true}); } } }
+  else{ const b=first(); if(b)b.focus({preventScroll:true}); } } }
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!$('#modal-root').innerHTML)return;
  e.preventDefault(); e.stopImmediatePropagation(); closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#modal-root .modal'); if(!m)return;
@@ -94,27 +96,12 @@ function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
    count as already taught. Turn it off any time in Settings. */
-function tut(key,text,dur=6800){ if(!G||G.tutDone||settings().tutOff)return false;
+function tut(key,text){ if(!G||G.tutDone||settings().tutOff)return false;
  G.tut=G.tut||{};
  if(G.tut[key])return false;
  if(key==='combat'&&G.seenCombat)return false;
  if(key==='curio'&&G.seenCurio)return false;
- G.tut[key]=true; save(); guide(text,dur); return true; }
-/* First-run tips live in a dismissible card (#guide, above the dock) instead of
-   the narrator strip: upright full text, "Got it", never clamped. Tips queue one
-   at a time, wait for a live narrator line to finish so they never overprint it,
-   and fade on their own — a tap on the stage or Got it also dismisses. */
-let _guideQ=[],_guideT=0,_guideW=0;
-function guide(text,dur=6800){ if(!$('#guide')){ narrate(text,dur); return; }
- if(_guideQ.length<4)_guideQ.push(text);
- clearTimeout(_guideW); _guideW=setTimeout(()=>guidePump(true),5200); guidePump(); }
-function guidePump(force){ const g=$('#guide'); if(!g||!_guideQ.length||!g.hidden)return;
- const nar=$('#narrator'); if(!force&&nar&&nar.classList.contains('show'))return;
- g.innerHTML=`<p>${_guideQ.shift()}</p><button class="ghost guide-ok" data-act="hideGuide">${Tx('Got it')}</button>`;
- g.hidden=false; clearTimeout(_guideT); _guideT=setTimeout(hideGuide,16000); }
-function hideGuide(){ const g=$('#guide'); clearTimeout(_guideT);
- if(g){ g.hidden=true; g.innerHTML=''; } if(_guideQ.length)setTimeout(guidePump,350,true); }
-function guideReset(){ _guideQ=[]; clearTimeout(_guideT); clearTimeout(_guideW); const g=$('#guide'); if(g){ g.hidden=true; g.innerHTML=''; } }
+ G.tut[key]=true; save(); guide(text); return true; }
 /** Help, second half: death, controls, the ways home and fleeing. */
 function helpMoreHTML(){ return `<p style="margin:8px 0">${
    Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '
@@ -125,14 +112,16 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
      +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
      +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
  <p style="margin:8px 0">${
-   Tx('<b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and earns the full <b>road bonus</b>: '
-     +'gold for every step walked, worth {pct}% more for every camp reached on that run ({pct2}% at most). Fights, finds and the '
-     +'bonus all pay less where the road is too easy for the party. A <b>Signal Flare</b> gets you home from a quiet crossroads away '
-     +'from the village edge, once any roadside encounter is finished, with {pct3}% of that bonus. <b>Retreat</b> between fights '
-     +'drops <b>{pct4}% of carried gold</b>, forfeits the bonus and adds {retreatStress} stress. If the party falls, on the road or '
+   Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
+     +'last, as do the fights and finds beyond it. The foes grow with it. One run climbs {runCamps} camps from where it starts; a camp '
+     +'you have reached is a place to start from next time.',{runCamps:TUNE.exterior.runCamps})}</p>
+ <p style="margin:8px 0">${
+   Tx('<b class="gold">Getting home:</b> <b>Ride Home</b> at any camp keeps everything you carry. A <b>Signal Flare</b> does the same '
+     +'from a quiet crossroads away from the village edge, once any roadside encounter is finished. <b>Retreat</b> between fights '
+     +'drops <b>{pct}% of carried gold</b> and adds {retreatStress} stress. If the party falls, on the road or '
      +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and keeps loot, '
      +'but forfeits the quest '
-     +'reward.',{pct:Math.round(TUNE.exterior.campBonus*100),pct2:Math.round(TUNE.exterior.campBonusCap*100),pct3:Math.round(TUNE.exterior.flareBonusShare*100),pct4:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})}</p>
+     +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})}</p>
  <p style="margin:8px 0">${
    Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
      +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their health before you meet them again. On the road, '

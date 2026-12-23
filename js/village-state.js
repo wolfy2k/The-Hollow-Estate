@@ -11,22 +11,19 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
  {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('Recruits arrive each week'),
-  about:Tx('Heroes for hire arrive here by coach. Recruit them to fill your roster; upgrades add roster room and more arrivals each '
-    +'week.')},
- {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Provisions, trinkets, crests & busts'),
-  about:Tx('Buy provisions for the road, trinkets from this week\'s stock, and crests or busts from the broker.')},
+  about:Tx('Heroes for hire arrive here by coach, new ones each week.')},
+ {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Provisions, trinkets, crests & busts')},
  {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('Recruits come calm, unflawed'),
   about:Tx('Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks.')},
- {id:'board',img:'v-board',n:Tx('Notice Board'),tab:'board',cost:150,sz:[1,1],d:Tx('Advice & quests'),
-  about:Tx('Advice from the narrator, quests and notices, plus what the village still needs to grow.')},
+ {id:'board',img:'v-board',n:Tx('Notice Board'),tab:'board',cost:150,sz:[1,1],d:Tx('Advice & quests')},
  {id:'tavern',img:'v-tavern',n:Tx('Tavern'),tab:'tavern',up:'tavern',cost:300,d:Tx('Cheap −25 stress, no rest'),
-  about:Tx('Cheap, quick relief: a hero sheds some stress and stays ready to march. The spot costs gold; once a week per hero.')},
+  about:Tx('Cheap, quick relief: a hero sheds some stress and stays ready to march.')},
  {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Weapon & armour upgrades'),
   about:Tx('Pay gold to improve a hero\'s weapon and armour so they hit harder and survive longer.')},
  {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Skill training'),
   about:Tx('Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged).')},
  {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('Deep −100 stress, a week’s rest'),
-  about:Tx('Deep, costly relief: a hero is cleansed of most of their stress, but rests until the next week.')},
+  about:Tx('Deep, costly relief for a hero close to breaking.')},
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions & quirks'),
   about:Tx('Treats a hero\'s lasting afflictions and bad quirks, so they can take the road again.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
@@ -122,8 +119,8 @@ function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t
   case 'shop': return storeLow()?S(Tx('low stock'),true):S('');
   case 'smith': return f(forgeCan('smith').length,Tx('can forge'));
   case 'guild': return f(forgeCan('guild').length,Tx('can train'));
-  case 'tavern': return f(reliefCan('tavern').length,Tx('strained'));
-  case 'abbey': return f(reliefCan('abbey').length,Tx('weary'));
+  case 'tavern': return f(reliefCan('tavern').length,Tx('can drink'));
+  case 'abbey': return f(reliefCan('abbey').length,Tx('strained'));
   case 'sanitarium': return aff?S(Tx('{aff} afflicted',{aff}),true):f(quirkCan().length,Tx('to treat'));
   case 'graveyard': return S(fell?Txn(fell,'{n} new grave','{n} new graves'):'');
   case 'board': {

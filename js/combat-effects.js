@@ -10,9 +10,8 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
  const before=u.hp,real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
- if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)));
-  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30);
-  floater(u.x,fy(u,96),pick(BARKS.saved),'#c8ffe0',20,true);}
+ if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)),'good');
+  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30);}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
  return Math.round(u.hp-before); }
 function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
@@ -21,7 +20,7 @@ function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
  if(u.hero.stress>=TUNE.stress.resolve&&!u.hero.resolved)resolveQueue.push(u);
  return real; }
 /* resolve checks are queued and played one at a time at the next safe point,
-   so banners never overwrite each other and every stress source is covered */
+   so events never overwrite each other and every stress source is covered */
 const resolveQueue=[];
 async function flushResolves(){ while(resolveQueue.length){ const u=resolveQueue.shift(); await checkResolve(u); } }
 /** Breaking points reached outside a fight (the dark, traps, curios, hunger): rolled on arriving somewhere and after a won fight. */
@@ -36,62 +35,59 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
  if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
  else{h.affliction=obj.key;h.virtue=null;}
- clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}));
- // banner and the party's reaction carry it — the camera does not move
- showBanner((virtue?'✦ ':'✕ ')+obj.n.toUpperCase(),
-  h.name+' — '+obj.d, !virtue, 2400);
- narrate(pickNarr(virtue?'virtue':isExterior()?'extAfflict':'afflict')+' “'+pick(obj.barks)+'”',4200);
+ clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}),virtue?'good':'bad');
+ // the panel and the party's flinch carry it — the camera does not move
+ showEvent(Tx(virtue?'{h} rises: {mood}':'{h} breaks: {mood}',{...heroT(h),mood:obj.n}),obj.d,{icon:virtue?'sup':'skull',bad:!virtue});
  if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
   groundRing(u,'127,212,201');}
  else{SFX.sting();SFX.heart();flash('120,20,30',.32);shake(2.4);
   burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
- // the party reacts — a flinch, a word, a held breath
+ // the party reacts — a flinch, a held breath
  if(EXP.combat)EXP.combat.heroes.forEach(x=>{ if(x===u||x.dead)return;
-  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900/scene().speed); // check-ok: speed-scaled
-  floater(x.x,fy(x,44),virtue?pick([Tx('“Hold on — hold on!”'),Tx('“There it is. Courage.”'),Tx('“We stand, then.”')])
-   :pick([Tx('“Stay with us!”'),Tx('“Oh, no. No no no.”'),Tx('“Breathe. Breathe!”')]),
-   virtue?'#9fe8d8':'#ffab9e',19,true); });
+  x.lean=virtue ? .03 : -.045; setTimeout(()=>{x.lean=0;},900/scene().speed); }); // check-ok: speed-scaled
   if(obj.key==='Abusive'&&EXP.combat)EXP.combat.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveBark);});
- updateHUD(); await gsleep(1500); }
+ updateHUD(); await msgHold(); }
 async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  const wasDd=u.dd; u.hp-=amt; u.flash=1; u.hurt=1;
  if(u.side==='hero'){ u.hero.hp=Math.max(0,Math.round(u.hp));
   if(u.hp<=0&&!wasDd){ u.hp=0; u.dd=true;
-   showBanner(Tx('DEATH’S DOOR'),Tx('{who} teeters on the threshold!',unitT(u)),true,1700);
-   floater(u.x,fy(u,92),pick(BARKS.dd),'#ffb3a3',21,true);
-   narrate(pickNarr('dd'),3400); SFX.death(); flash('160,20,25',.4); shake(2.8);
-   applyStress(u,TUNE.stress.ddEntry); }
+   showEvent(Tx('{h} is at Death’s Door',heroT(u.hero)),
+    Tx('Each further hit: {n}% to die. Heal to save.',{n:TUNE.stress.ddDeathHit}),{icon:'skull',bad:true});
+   clog(Tx('{h} is at Death’s Door',heroT(u.hero))+'.','bad');
+   SFX.death(); flash('160,20,25',.4); shake(2.8);
+   applyStress(u,TUNE.stress.ddEntry); } // the fight waits for it once the attacker is back in line (endTurn)
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
    if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
    else{u.hp=0;floater(u.x,fy(u,60),Tx('REFUSES TO DIE'),'#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
  if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }
-/** A location boss at half HP: banner, narrator, bell, burst; the Perkmistr also blows the lantern down. */
+/** A location boss at half HP: event, story line, bell, burst; the Perkmistr also blows the lantern down. */
 async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
- showBanner(A.turn,A.line,true,2300); narrate(A.say,4400);
+ const dims=!!A.torch&&EXP.torch>A.torch,throws=!!A.shuffle&&EXP.combat.heroes.length>1; // what he does goes before what he says
+ showEvent(A.turn,dims?Tx('Light falls to {n}.',{n:A.torch})+(EXP.prov.oil>0?' '+Tx('Oil relights it.'):'')
+  :throws?Tx('Your party is thrown out of order.'):A.line,{icon:'skull',bad:true}); narrate(A.say,0,true);
  SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
  burst(u.x,cy(u),40,A.col,230,.9,3.4); groundRing(u,A.col);
- if(A.torch&&EXP.torch>A.torch){ EXP.torch=A.torch; updateHUD(); }
+ if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
- await gsleep(1150); }
+ await msgHold(); }
 async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0;
  clog(Tx('{who} is destroyed.',unitT(u)));
- if(BOSS_ACTS[u.key])narrate(BOSS_ACTS[u.key].dies,4600);
+ const boss=BOSS_ACTS[u.key]; if(boss)showEvent(Tx('{who} falls',unitT(u)),boss.dies,{icon:'skull'});
  SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
- floater(u.x,fy(u,50),Tx('DESTROYED'),'#e8f1f8',28);
- await tween(900,(e,p)=>{u.deathP=e;u.deathT=p;});
+ await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),boss&&msgHold()]);
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
- clog(Tx('{h} has died.',heroTF(h))); narrate(pickNarr(isExterior()?'extDeath':'death'),4600);
- showBanner(Tx('{h} HAS DIED',{h:h.name.toUpperCase(),g:heroG(h)}),Tx('The graveyard keeps the name.'),true,2400);
+ clog(Tx('{h} has died.',heroTF(h)),'bad');
+ showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
  SFX.death(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
  G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause});
  G.roster=G.roster.filter(x=>x.id!==h.id);
  const C=EXP.combat;
  if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});
- await tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;});
+ await Promise.all([tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;}),msgHold()]);
  if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();}
  save(); updateHUD(); }
 function shiftUnit(u,delta){ const C=EXP.combat;

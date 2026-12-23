@@ -141,16 +141,17 @@
     return C;
   }
   async function toSummary() { await toExplore(); finishExpedition(true); await sleep(200); }
-  /** Exterior expedition fixture ("The Mountain Road"): &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
+  /** Exterior expedition fixture ("The Mountain Road"; a camp past the run's reach sets out from the last camp that reaches it):
+      &start=N &depth=N &camp=N &road=curio|ambush &curio=<name> */
   async function toExterior(p) {
     await toEmbark();
     if (p.estate) G.locations.estate = 'discovered'; // the road then offers the next location's board
-    const startN = Math.max(0, parseInt(p.start || '0', 10) || 0);
+    const campN = parseInt(p.camp || (p.milestone === '1' ? '1' : '0'), 10) || 0;
+    const startN = Math.max(0, parseInt(p.start || '0', 10) || 0, campN - TUNE.exterior.runCamps);
     if (G.path.best < startN) G.path.best = startN;
     UI.startCamp = startN; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
     await waitFor(() => UI.screen === 'expedition' && EXP && EXP.mode === 'exterior' && !scene().busy, 10000);
     hideGuide(); scene().enterT = 1;
-    const campN = parseInt(p.camp || (p.milestone === '1' ? '1' : '0'), 10) || 0;
     const targetDepth = campN > 0 ? campDepthOf(campN) : Math.max(0, parseInt(p.depth || '0', 10) || 0);
     for (let d = EXP.depth || 0; d < targetDepth; d++) {
       const nextId = (EXP.map.adj[EXP.room] || [])[0];
@@ -164,8 +165,7 @@
     }
     { const r = EXP.map.rooms[EXP.room]; if (r.type === 'milestone') campRecordArrival(r); }
     if ((EXP.depth || 0) > 0 && !p.road) {
-      showBanner('THE MOUNTAIN ROAD',
-        `Depth ${EXP.depth} · ${extDangerText(EXP.depth)} — push deeper, return via a Camp or Signal Flare.`, false, 2200);
+      showEvent('The Mountain Road', objectiveText());
     }
     if (p.road === 'curio') {
       const nextId = (EXP.map.adj[EXP.room] || [])[0] || EXP.room;

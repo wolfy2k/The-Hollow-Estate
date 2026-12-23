@@ -8,7 +8,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  const sk=skillsOf(u)[i]; if(!sk)return;
  const reason=skillDisabledReason(u,sk);
  if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null;
-  SFX.miss(); updateHUD(); hint(reason);
+  SFX.miss(); updateHUD(); srSay(reason);
   setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
    <button class="ghost" data-act="closePreview">${Tx('Close')}</button>`);
   return; }
@@ -17,12 +17,8 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  if(C.selSkill!=null){ const tg=validTargets(u,sk);
   const pref=sk.to==='ally'?[...tg].sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp))[0]:tg[0];
   s.selTargetUid=pref?pref.uid:null; } else s.selTargetUid=null;
- hint(C.selSkill==null?'':(sk.to==='self'||sk.to==='allE'||sk.to==='allA'
-  ?Tx('Check the preview, then press Use'):Tx('Tap a glowing target{kbd}',{kbd:kbd(`${Tx('←/→ target')} · ${Tx('Enter confirms')} · ${
-    Tx('Esc cancels')}`)})));
  if(C.selSkill!=null)tut('preview',
-   Tx('The preview strip is your ledger before you commit: damage range, hit and crit chances, and whether the blow may kill. Cancel '
-     +'costs nothing.'),5600);
+   Tx('The strip below foretells the blow. Tap a glowing target to strike.'));
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
  const sts=[];
@@ -90,7 +86,7 @@ async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='play
 /** Gold a road flight leaves in the snow: fleeGoldDrop of what is carried, at least fleeGoldMin, never more than is carried. */
 function fleeGoldLoss(gold){ const T=TUNE.exterior,have=Math.max(0,Math.round(gold));
  return Math.min(have,Math.max(T.fleeGoldMin,Math.round(gold*T.fleeGoldDrop))); }
-/** Road flee cost (fleeGoldLoss / TUNE.exterior.fleeTorch): applied now; returns the banner suffix. */
+/** Road flee cost (fleeGoldLoss / TUNE.exterior.fleeTorch): applied now; returns the message suffix. */
 function roadFleeCost(){ const T=TUNE.exterior,g=fleeGoldLoss(EXP.gold),l=Math.min(Math.round(EXP.torch),T.fleeTorch);
  EXP.gold-=g; EXP.torch=clamp(EXP.torch-l,0,100);
  return g||l?` ${Tx('Dropped {x} in the snow.',{x:listAnd([g?g+'g':'',l?Tx('{l} light',{l}):''].filter(Boolean))})}`:''; }
@@ -107,8 +103,7 @@ function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*
    Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
 /** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
- if(isBossFight()){ SFX.stress(); showBanner(Tx('NO ESCAPE'),
-   Tx('The door has shut behind you. No fleeing from this one.'),true,1500); return; }
+ if(isBossFight()){ SFX.stress(); msgNote(Tx('The door has shut behind you. No fleeing from this one.')); return; }
  if(!isExterior()){ fleeCombat(); return; }
  const T=TUNE.exterior; SFX.click();
  confirmModal(Tx('Flee? {pct}% chance. On success you fall back to the last signpost and drop {pct2}% of carried gold (at least '
@@ -121,7 +116,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
   const head=wasRoad?Tx('You break back toward the crossroads!'):ext?Tx('You fall back from the foes!'):
     Tx('The party breaks for the corridor!');
-  showBanner(Tx('FLIGHT'),head+lost,false,1600);
+  showEvent(Tx('Flight'),head+lost,{icon:'flee'});
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
@@ -137,15 +132,10 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
   s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
   s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
-  narrate(wasRoad?Tx('You break back through the drift to the previous signpost. Catch your breath and choose another track.')
-   :ext?Tx('You fall back down the track to the last signpost. The foes hold the crossroads ahead, licking their wounds.')
-   :Tx('You flee into the corridor. Whatever waits in that room is binding its wounds.'),4200);
   s.busy=true; updateHUD(); await walkIn(); s.busy=false;
-  save(); updateHUD(); hint(wasRoad?Tx('Back at the crossroads — choose a signpost board')
-   :ext?Tx('Back at the last signpost — face the foes again, or take another board')
-   :Tx('Tap a door to leave — or face them again')); }
- else { showBanner(Tx('NO ESCAPE'),Tx('The way back is suddenly, impossibly longer.'),true,1500);
-  C.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressFail)); SFX.stress();
+  save(); updateHUD(); }
+ else { const n=Math.max(...C.heroes.map(u=>applyStress(u,TUNE.combat.fleeStressFail))); SFX.stress();
+  showEvent(Tx('No escape'),Tx('Turn lost, +{n} stress for all.',{n}),{icon:'flee',bad:true,ms:TUNE.ms.refuseHold});
   updateHUD(); await gsleep(TUNE.ms.fleeFail); endTurn(); } }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({askFlee, combatProv, fleeCombat, moveActive, passTurn, selectSkill});

@@ -43,10 +43,9 @@ function boardHint(room){ const b=locationBoardOf(room);
 /** Standing at camp c (arriving or setting out) discovers the place there. Returns the place when newly found. */
 function discoverAtCamp(c){ const l=locationAtCamp(c); if(!l||locationDiscovered(l.id))return null;
  G.locations[l.id]='discovered'; revealInitialQuests(); if(EXP)EXP.foundHere=true; save(); return l; }
-/** The fanfare of a discovery (it takes the camp's banner). */
-function discoveryFx(l){ SFX.bell(); SFX.fanfare(); showBanner(Tx('DISCOVERED'),`${l.n} · ${
-  Tx('its sign stands at this camp')}`,false,4600);
- narrate(l.found,6200); toast(Tx('{place} discovered',{place:l.n})); }
+/** The fanfare of a discovery (after the camp's own event). */
+function discoveryFx(l){ SFX.bell(); SFX.fanfare();
+ showEvent(Tx('{place} discovered',{place:l.n}),Tx('Tap its sign to go in.'),{icon:'sign'}); }
 /* ---- Quests over time (location missions are posted on the village notice board, see QUEST_SCHEDULE) ---- */
 /** Discovered locations, in LOCATIONS order. G.quests holds one list of posted ids and one clock (sinceReveal) for all of them:
     one notice is posted at a time, an earlier location's first. Missions done are counted per location (questDoneAt). */
@@ -165,9 +164,9 @@ function questExpeditionDone(at,foundHere=false){
  questLocations().forEach(l=>{ const n=maybeOpenBoss(l); if(n)out.push(n); });
  return out;
 }
-/** "Foes ×2.4": the foe strength of a location mission (its own camp: it does not follow the best camp), '' for other missions. */
-function missionFoeText(m){ const s=missionScale(m),r=missionRec(m);
- return s?extDangerAt(s.camp)+(r?` · ${Tx('advised Lv {x}',{x:(r[0]===r[1]?r[0]:r.join('–'))})}`:''):''; }
+/** A location mission's advised level on its card ("advised Lv 2–3"), or ''. */
+const recSpan=r=>r[0]===r[1]?String(r[0]):r.join('–');
+function missionRecText(m){ const r=missionRec(m); return r?Tx('advised Level {x}',{x:recSpan(r)}):''; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
 function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
 /** Can the stagecoach bring this class? The six HERO_QUEST_CLASSES only after their captive quest freed them. */
@@ -178,7 +177,7 @@ function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; retu
     {short, long}, or null when it is fine. */
 function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return null;
  const avg=(hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length).toFixed(1); if(+avg>=r[0])return null;
- return {short:`${Tx('Party level {avg}',{avg})} · ${Tx('advised Level {x}',{x:r[0]})}`,
+ return {short:`${Tx('Party level {avg}',{avg})} · ${Tx('advised Level {x}',{x:recSpan(r)})}`,
   long:Tx('Party level {avg} is below the advised Level {x}: a hard fight (weaker heroes earn bonus XP).',{avg,x:r[0]})}; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */
@@ -195,32 +194,16 @@ function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); 
   ratio=f.ratio*Math.pow(hp,-F.wornHp)*(1+F.wornStress*sum(h=>h.stress)/hs.length/100)*Math.pow(4/hs.length,F.wornSize),
   i=F.bands.findIndex(b=>ratio<b);
  return {...f,ratio,label:FIT_LABELS[i<0?3:i]}; }
-/** Gold multiple from a FRESH-party Fit (gear and level, not wounds): ratio / payAt within payMin..payMax. */
-function fitPay(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.ratio/F.payAt,F.payExp),F.payMin,F.payMax):1; }
-/** A won fight's gold multiple in room r (easy fights pay less, hard ones more). */
-function fightPay(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
- return fitPay(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))
+/** Fit of heroes ids against a normal Foes board on the road beyond camp c: fresh (embark), or `now` = with their wounds and stress,
+    like the signposts. Null = nobody. */
+function roadFitAt(ids,c,now=false){ const hs=ids.map(id=>heroById(id)).filter(Boolean),row=extCompRow(c); if(!hs.length)return null;
+ const s=extScaleAt(c),w=TUNE.locations.fit.road[1]*(row.size[0]+row.size[1])/8; return now?fitNow(s,ids,w):fitAgainst(s,hs,w); }
+/** XP multiple from a FRESH-party Fit (gear and level, not wounds): ratio / xpAt within xpMin..xpMax. */
+function fitLesson(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.ratio/F.xpAt,F.xpExp),F.xpMin,F.xpMax):1; }
+/** How much a won fight in room r teaches this party (easy fights little, hard ones more). */
+function fightLesson(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
+ return fitLesson(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))
   :r.type==='boss'?partyFit(mission(),EXP.party):EXP.locScale?fitAgainst(EXP.locScale,hs):null); }
-/** Gold multiple where the party is now (finds, curios): a Foes board at its road depth, or a normal room of its location. */
-function areaPay(){ return !EXP?1:isExterior()?fightPay({threat:2,depth:EXP.depth||0}):fightPay({type:'battle'}); }
-/** Road gold multiple for heroes ids around camp c (a normal Foes board there): the embark start picker. */
-function roadPayAtCamp(ids,c){ const hs=ids.map(id=>heroById(id)).filter(Boolean),row=extCompRow(c); if(!hs.length)return 1;
- return fitPay(fitAgainst(extScaleAt(c),hs,TUNE.locations.fit.road[1]*(row.size[0]+row.size[1])/8)); }
-/** Gold multiple of a location mission's normal rooms for heroes ids (null: not a location mission). */
-function missionPay(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean);
- return s&&hs.length?fitPay(fitAgainst(s,hs)):null; }
-/** Embark start picker: the road's gold multiple for heroes ids from camp c, and the camp where an easy road pays in full. */
-function startPayHTML(c,ids){ if(!ids.length)return '';
- const p=roadPayAtCamp(ids,c); if(Math.abs(p-1)<=.05)return `<p class="small sp-note">${Tx('Gold ×1: this road suits this party.')}</p>`;
- if(p>1)return `<p class="small sp-note fit-1">${Tx('Gold ×{x}: a hard road for this party pays more.',{x:p.toFixed(2)})}</p>`;
- let full=c; while(full<c+40&&roadPayAtCamp(ids,full)<.95)full++;
- return `<p class="small sp-note fit-2">${
-   Tx('Gold ×{x} here: the road below this party pays less (fights, finds and the road bonus)',{x:p.toFixed(2)})} · ${
-   Tx('full pay from about Camp {full}.',{full})}</p>`; }
-/** Embark chip when a location mission is below the party: its gold multiple ('' otherwise). */
-function missionPayChip(m,ids){ const p=missionPay(m,ids); if(p==null||p>=.95)return '';
- return `<span class="eb-chip fit-2" title="${Tx('This mission is below this party: its gold (fights and finds) pays less')}">${
-   Tx('Gold ×{x}',{x:p.toFixed(2)})}</span>`; }
 /** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);
@@ -231,12 +214,6 @@ function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).f
  if(!bossObjective(m))return fitAgainst(s,hs);
  const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // set pieces take a share of the scale (foeScaleFor); hp, dmg = the real multipliers
  return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)}; }
-/** One embark line: foe strength against this party ('' = not a location mission). Hard and Brutal are a warning. */
-function partyFitHTML(m,ids){ const f=partyFit(m,ids); if(!f)return '';
- const warn=FIT_LABELS.indexOf(f.label)>=2;
- return `<div class="${warn?'eb-warn':'small'} eb-fit"><p>${
-   warn?'⚠ ':''}${Tx('Foes ×{x} against this party: <b>{label}</b>',{x:f.hp.toFixed(1),label:f.label})}`
-  +`${warn?` — ${Tx('better gear and levels, or a smaller step, first')}`:''}.</p></div>`; }
 /** Is a hero of `level0` (0-based) so far below the roster's best that they learn from the veterans (road and locations alike)? */
 function learnsFromVets(level0){ return G.roster.reduce((a,h)=>Math.max(a,h.level),0)-level0>=TUNE.quests.catchUpGap; }
 /** Extra XP of a hero who set out at `level0`: a laggard on a trip that taught something (`xp`), or below a completed (`won`)

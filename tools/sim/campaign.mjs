@@ -16,10 +16,9 @@
        Guild level is short of (the nearer one)
    EXPEDITION, one per week (finishExpedition passes the week, as in the game)
      a posted location quest not cleared yet whose Fit (partyFit) is --fit or better (default Comfortable), earliest location first,
-     in its schedule order (the boss when posted), and not failed within the last --retry weeks (default 4); else the Mountain Road from --from (default 0, the village edge: a run pays
-     most from there; fit = the highest camp up to the best whose road foes the same Fit formula rates --fit or better; or best,
-     best-N, N; pay = the first camp where the road pays the party in full, as embark says; push = the best camp when the
-     stretch beyond reads --fit or better for the fresh party, else pay) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
+     in its schedule order (the boss when posted), and not failed within the last --retry weeks (default 4); else the Mountain Road from --from (default par = the highest camp up to the
+     best that the fresh party meets at a Fit ratio of at most --par, .65; fit = the same with the Fit word --fit; or best, best-N, N; push = the
+     best camp when the stretch beyond reads --fit or better for the fresh party, else par) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
      kit changes are not used. */
 import { makeWorld, parseSets } from './engine.mjs';
 import { wearTrinkets, buyTrinkets, cureQuirk } from './player.mjs';
@@ -28,7 +27,7 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: '0',
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: 'par', par: .65,
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -130,18 +129,19 @@ function roadFitCamp(ctx, ids, fit) {
   return 0;
 }
 
-/** --from=pay: the first camp (up to the best) where the road pays this party in full (roadPayAtCamp, the embark note). */
-function payCamp(ctx, ids) {
-  for (let c = 0; c < ctx.pathBest(); c++) if (ctx.roadPayAtCamp(ids, c) >= 0.95) return c;
-  return ctx.pathBest();
+/** --from=par: the highest camp (up to the best) whose road the fresh party meets at a Fit ratio of at most --par (default .65, well
+    inside Comfortable): every camp pays more than the last, so start as high as a whole run can be walked. */
+function parCamp(ctx, ids, par) {
+  for (let c = ctx.pathBest(); c > 0; c--) if (ctx.roadFitAt(ids, c).ratio <= par) return c;
+  return 0;
 }
 
 /** --from=push: the best camp when the stretch beyond it reads --fit or better for the fresh party (push the frontier),
-    else the first camp where the road pays in full (payCamp). */
-function pushCamp(ctx, ids, fit) {
+    else as --from=par. */
+function pushCamp(ctx, ids, fit, par) {
   const best = ctx.pathBest(), hs = ids.map(ctx.heroById), row = ctx.extCompRow(best + 1);
   const f = ctx.fitAgainst(ctx.extScaleAt(best + 1), hs, ctx.TUNE.locations.fit.road[1] * (row.size[0] + row.size[1]) / 8);
-  return FITS.indexOf(f.label) <= FITS.indexOf(fit) ? best : payCamp(ctx, ids);
+  return FITS.indexOf(f.label) <= FITS.indexOf(fit) ? best : parCamp(ctx, ids, par);
 }
 
 function pickQuest(ctx, ids, P) {
@@ -177,7 +177,7 @@ async function week(w, P, road, bot) {
     if (r.result !== 'win') P.failed[m.id] = G.week;
   } else {
     const best = ctx.pathBest(), from = P.from === 'adapt' ? Math.max(0, best - w.back) : P.from === 'fit' ? roadFitCamp(ctx, ids, P.fit)
-      : P.from === 'pay' ? payCamp(ctx, ids) : P.from === 'push' ? pushCamp(ctx, ids, P.fit)
+      : P.from === 'par' ? parCamp(ctx, ids, P.par) : P.from === 'push' ? pushCamp(ctx, ids, P.fit, P.par)
       : P.from === 'best' ? best : P.from.startsWith('best-') ? Math.max(0, best - +P.from.slice(5)) : Math.min(best, +P.from);
     ctx.UI.mission = 'exterior';
     const r = await playRoad(w, ids, from, ctx.fullPack(), road, bot);

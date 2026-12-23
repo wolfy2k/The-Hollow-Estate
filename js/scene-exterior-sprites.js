@@ -7,6 +7,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 let _extSky=null,_extSkyKey='',_extMtn=null,_extMtnKey='';
+onCanvasesLost(()=>{ _extSky=_extMtn=null; });
 function extHash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 /* Pre-baked vertical winter sky per depth band:
    0 = Village Dusk (amber-violet twilight), 1 = High Ridge (boreal aurora base),
