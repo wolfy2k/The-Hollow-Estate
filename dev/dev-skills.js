@@ -43,10 +43,13 @@
     for (let i = 0; i < hymn.uses; i++) spendSkill(u.cantor, hymn);
     C.activeUid = u.cantor.uid; updateHUD();
     if (skillReady(u.cantor, hymn) || !skillDisabledReason(u.cantor, hymn)) return 'a heal beyond its uses';
+    G.tutDone = false; G.tut = {}; settings().tutOff = false; turnTips(u.cantor);
+    if (!G.tut.limits) return 'nobody explains the limits';
     // combos and the honest stun chance
     const shard = skill('witch', 'Ice Shard'), t = foe[0], plain = targetPreview(u.witch, shard, t).dmg[1];
     t.dazed = 2; const hot = targetPreview(u.witch, shard, t).dmg[1];
     if (!(hot > plain * 1.4) || !comboHot(shard, t)) return `no combo on a dazed foe: ${plain} -> ${hot}`;
+    turnTips(u.witch); if (!G.tut.combo) return 'nobody explains the gold card';
     if (stunChance(bash.fx, t) !== 0) return 'a dazed foe can be stunned';
     t.dazed = 0; const real = t.key; t.key = 'krakonos'; const pct = stunChance(bash.fx, t), text = skillFacts(bash, unitStats(u.knight), t).join(); t.key = real;
     return (pct === Math.max(0, bash.fx.stun - ENEMIES.krakonos.stunRes) && text.includes(pct + '% stun')) || `Krakonoš: shown ${text}, real ${pct}`;

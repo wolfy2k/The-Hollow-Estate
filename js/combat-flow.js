@@ -221,7 +221,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
     SFX.stress(); updateHUD(); await msgHold(); continue; }
    C.phase='player'; save();
    srSay(Tx('{x}’s turn',{x:u.name})); // on screen the gold frame and ring say it
-   updateHUD(); return;
+   updateHUD(); turnTips(u); return;
   } else {
    C.phase='anim'; updateHUD(); await gsleep(280);
    enemyAct(u); return; } }
