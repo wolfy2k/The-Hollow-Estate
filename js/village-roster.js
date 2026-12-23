@@ -5,7 +5,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---- Roster dialog: the hero list on the left, the selected hero's page on the right (phones: one at a time).
-   Opened by the Roster corner button or by tapping a hero on the map; picking a hero never opens a second dialog. ---- */
+   Opened by Roster in the bottom bar or by tapping a hero on the map; picking a hero never opens a second dialog. ---- */
 /** A small HP bar with the numbers. */
 function pgHp(h){ const mh=maxHp(h);
  return `<div class="pg-stat"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>

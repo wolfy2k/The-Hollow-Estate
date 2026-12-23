@@ -27,7 +27,7 @@ function villageGuideRaise(id,n){ const name=vBuildOf(id).n;
  if(UI.vPlace)return {n,t:'',at:''}; // the dock already says where to put it
  return UI.vTray?{n,t:Tx('Pick the {name}: free to raise',{name}),at:`.vplan[data-a1="${id}"]`}
   :{n,t:Txn(n,'First the {name}: open Add building','Now the {name}: open Add building',{name}),at:'[data-act="villagePlanList"]'}; }
-/** The card over the map. In Build mode the dock's own status line carries the text instead (villagePopHTML). */
+/** The card over the map. In Build mode the dock's own status line carries the text instead (villageStatusHTML). */
 function villageGuideHTML(){ const s=UI.vBuild?null:villageGuideStep();
  return s?`<div class="vguide" role="status"><p><span class="vguide-n">${Tx('{s} of 4',{s:s.n})}</span> ${s.t}</p>
   ${uiBtn({label:Tx('Skip'),act:'villageGuideSkip',tone:'quiet',aria:Tx('Skip the first steps')})}</div>`:''; }

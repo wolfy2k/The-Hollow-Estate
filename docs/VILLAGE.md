@@ -23,13 +23,14 @@ graveyard, stagecoach and embark are reused.
   reached (`G.path.best`) are shown dimmed and refuse a click. Click a reached camp = embark from there.
 - **Locations** (Hollow Estate at camp 5, Drowned Mine at camp 10, more are just data in `LOCATIONS`) alternate sides of the road. A discovered one is clickable
   (embark to it); the next undiscovered one appears as a "? ? ?" rumour once it is within reach (`best + 2` camps).
-- **Shared top bar + minimal corner HUD:** the standard `topbar()` sits above the map (brand, week, gold/crests/busts with spend pops,
-  How to play, Settings, Fullscreen), while the map stage corners hold Roster (top left), Build (bottom left) and the
-  two jump arrows (bottom right, no text; the second only once a camp is reached). Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
+- **Two quiet bars, nothing floating on the map** (owner, 2026-12; the look: `docs/SUBSYSTEMS.md`): `topbar()` above (brand, week, gold/crests/busts with
+  spend pops, How to play, Settings, Exit, Fullscreen) and `#vdock` below (`villageBarHTML`): Roster (heroes, ↑N when someone can level up) | Build | Notices
+  (once the Notice Board stands; the count is what is new) | Embark (n/4 while fewer than four are ready), a seam, then the jumps. The map stage lies between
+  the bars, so nothing is ever hidden under them; in landscape the bar takes the snow under the grid (`tall` in `villageGeo`), not size from the houses. Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
-- **Quick jumps:** arrow-only buttons that follow the road: ↑ village / ↓ furthest camp in portrait, ← / → in landscape (`villageJumpBtn`).
+- **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
   figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; four walkers begin mid-stroll immediately on open, up to `VWALK_MAX` (8) at once, none in Build mode), plus the campfire on the snow beside the Road Gate (`V_FIRE`, `villageFireHTML`; its own forest clearing and roadside-prop gap). Your heroes gather at the fire (`villageFireHeroes`): out of the forest on the first visit of a campaign, and after every expedition the surviving party walks up the road from the visible end of the map (`UI.vReturn`, `villageRoadIn`). While no house stands they stay there; once houses stand they warm up 6–9 s, then go through the gate one by one, each to its own house if resting or afflicted, else a random door (`villageFireThenDepart`, `villageDepart`), and a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
@@ -42,11 +43,11 @@ graveyard, stagecoach and embark are reused.
 
 ## Build mode
 
-Toggled by the corner button (label becomes "Done"). Outside it, clicking empty ground does nothing, and clicking a house opens its page.
+Toggled by Build in the bottom bar, whose cells then become Build mode's tools. Outside it, clicking empty ground does nothing, and clicking a house opens its page.
 
-- **Build dock** (bottom-left, where the Build button was): `[Done] [＋ Add building] [Demolish]` in one row, with a one-line status
-  above it ("Tap ＋ Add building to raise one" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
-- **Add:** `＋ Add building` opens a floating plan tray above the dock (opaque, drawn over the houses; a grid of cards: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (the common button look), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
+- **Tools** (`villageToolsHTML`): `Done | Add building | Demolish` in the bottom bar, with a one-line status
+  (`villageStatusHTML`: a row above them in portrait, beside them in landscape) ("Tap ＋ Add building to raise one" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
+- **Add:** `＋ Add building` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
   Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`). While placing, the button reads Cancel. Esc closes the tray first.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
@@ -168,7 +169,7 @@ A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upg
 (`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) sit at the foot of the screen over a page, above
 the dock while building on a phone, and leave with the page (`toastHide`). The Road Gate suggests calm heroes in their best ranks (`suggestedParty`).
 Rules stay in `hub-town.js` / `hub-roster.js`.
-The Roster dialog (`rosterDialog`, opened by the Roster corner button or a hero tapped on the map) has a fixed height: the hero
+The Roster dialog (`rosterDialog`, opened by Roster in the bottom bar or a hero tapped on the map) has a fixed height: the hero
 list on the left, the selected hero's page on the right (`heroDetail`), each pane scrolling on its own. ‹ › and the arrow keys step
 through the list's order (`heroStep`); a new hero opens at the top, a redraw keeps both scroll positions. Phones (≤760px) show one pane
 at a time (`UI.rosOpen`): the hero page slides in, "‹ Roster" goes back. Dismissing is confirmed on the page itself (`UI.heroAsk`);
@@ -191,8 +192,7 @@ player leaves for embark.
 - Hover plate bug: the global `button:hover` style painted a dark square behind map pieces; cancelled in `village.css`.
 - Labels scale with the cell size so they do not swallow small houses; they sit at the bottom of the house, over the art, so the gate
   strip stays free.
-- Build bar is one compact line: top centre of the map stage on desktop, above the bottom corners in portrait (where the
-  jump arrows hide). A short tip appears when Build starts, and a one-time tip on the first visit.
+- Build mode's tools take over the bottom bar (on phones the jumps hide meanwhile). A short tip appears when Build starts, and a one-time tip on the first visit.
 
 ## Ideas not done
 

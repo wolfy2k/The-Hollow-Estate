@@ -62,7 +62,7 @@ for (const [f, text] of Object.entries(src)) for (const m of stripComments(text)
 if (!actKeys.size || !fnSet.size) warn('could not parse ACTIONS (core.js) or registerFns blocks (check.mjs needs updating)');
 const allAct = new Set([...actKeys, ...fnSet]);
 for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ['index.html', html]]) {
-  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']|\b(?:uiBtn|villageBtn)\(\{[^}]*?\bact:\s*["']([A-Za-z_]\w*)["']/g)) {
+  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']|\b(?:uiBtn|pouchBtn)\(\{[^}]*?\bact:\s*["']([A-Za-z_]\w*)["']/g)) {
     m[1] = m[1] || m[2];
     if (!allAct.has(m[1])) err(`${f}:${lineOf(text, m.index)}  data-act="${m[1]}" is not in ACTIONS and not registered by registerFns (dead button)`);
   }

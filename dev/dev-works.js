@@ -228,7 +228,7 @@
       if (row('mine') || !/50g short/.test(poor)) return 'mine 50g short: ' + poor;
       G.gold = 3000; renderVillage();
       if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 3000 || $$('.vplot').length !== 2) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
-      if (!/Pick a plot/.test($('#vpop').textContent)) return 'status line: ' + $('#vpop').textContent;
+      if (!/Pick a plot/.test($('.vstatus').textContent)) return 'status line: ' + $('.vstatus').textContent;
       tap('[data-act="villageCancelPlace"]'); if (UI.vPlace || Number(G.gold) !== 3000 || worksData().sites.lodge || $$('.vplot').length) return 'Cancel left something behind';
       villagePick('lodge'); if (!tap('.vplot[data-a1="1"]')) return 'no lit plot 1';
       const s = worksData().sites.lodge;
@@ -241,7 +241,7 @@
       tap('.vws[data-a1="mine"]'); if (UI.vSel !== 'mine' || $$('.vplot').length) return 'selected mine: ' + $$('.vplot').length + ' plots to move to';
       worksDemolish('lodge'); render();
       if (UI.vSel !== 'mine' || $$('.vplot').length !== 1) return 'lit plots after demolishing the lodge: ' + $$('.vplot').length;
-      if (!/Tap a free plot/.test($('#vpop').textContent)) return 'move status: ' + $('#vpop').textContent;
+      if (!/Tap a free plot/.test($('.vstatus').textContent)) return 'move status: ' + $('.vstatus').textContent;
       tap('.vplot'); if (Number(a.mine.plot) !== 0 || UI.vSel !== 'mine') return 'did not move: ' + a.mine.plot;
       if (!tap('[data-act="villageDemolishAsk"]') || !new RegExp('building it again costs ' + C('mine') + 'g').test($('#modal-root').textContent)) return 'confirm text';
       tap('[data-act="confirmYes"]'); if (a.mine || UI.vSel || $$('.vws').length) return 'not demolished';

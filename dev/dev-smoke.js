@@ -880,6 +880,19 @@
       G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
       return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
     });
+    await step('village bar: Roster, Build, Notices, Embark and the jumps; Build mode brings its own tools', async () => {
+      await toHub({}); G.path.best = 3; UI.vBoardOpen = false; render();
+      const acts = () => $$('#vdock .pouch').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
+      const cell = a => /** @type {HTMLElement} */ ($(`#vdock [data-act="${a}"]`)), board = () => cell('villageToggleBoard');
+      if (acts() !== 'villageRoster,villageBuild,villageToggleBoard,gotoEmbark,villageJump:home,villageJump:far') return 'bar: ' + acts();
+      board().click(); if ($('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'true') return 'Notices did not open the board';
+      board().click(); if (!$('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'false') return 'Notices did not close the board';
+      cell('gotoEmbark').click(); if (!$('#modal-root .vembark')) return 'Embark did not open the embark page';
+      closeModal(); await toHub({}); cell('villageBuild').click();
+      if (!/^villageBuild,villagePlanList,villageDemolishAsk/.test(acts()) || !$('.vstatus').textContent) return 'Build tools: ' + acts();
+      cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
+      return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();
+    });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
       const at = () => $$($('#modal-root .modal') ? '#modal-root .vg-hi' : '.vg-hi');
@@ -948,6 +961,9 @@
           if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
         }
         const st = $('#vstage').getBoundingClientRect();
+        const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0).map(el => el.getBoundingClientRect());
+        if (dock.top < st.bottom - 1 || cells.some((c, i) => c.width < 40 || c.left < dock.left - 1 || c.right > dock.right + 1 || (i && c.left < cells[i - 1].right - 1)))
+          return `${tag}: bottom bar over the map or its cells collide`;
         const hud = $$('.vhud > *').filter(el => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0);
         for (const el of hud) {
           const r = el.getBoundingClientRect();

@@ -7,22 +7,23 @@
    and must load in the order listed in index.html. */
 'use strict';
 let _vd=null,_vTap=null,_vArm='';
-/** Build dock tools (right of the Done button): Add / Cancel and Demolish. Demolish is always there, disabled until a house is selected. */
-function villageBarHTML(){ const b=UI.vPlace,sel=!b&&UI.vSel;
- return `${b?villageBtn({act:'villageCancelPlace',label:Tx('Cancel')})
-  :villageBtn({act:"villagePlanList",on:!!UI.vTray,attrs:`aria-expanded="${!!UI.vTray}"`,label:`＋ ${Tx('Add building')}`})}
- ${villageBtn({tone:'danger',act:'villageDemolishAsk',disabled:!sel,label:Tx('Demolish')})}`; }
-/** Popover above the dock: the plan tray (every building) and the one-line status. */
-function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&vBuildOf(UI.vSel),h=villageHouses();
- const any=Object.keys(h).length>0,ws=worksStatus();
- const tour=villageGuideStep(),st=ws||(tour&&tour.t&&!sel?tour.t:b&&_vArm?Tx('Tap the same spot again to build the {house}',{house:b.n})
+/** Build mode's cells of the bottom bar: Done, Add / Cancel and Demolish. Demolish is always there, disabled until a house is selected. */
+function villageToolsHTML(){ const b=UI.vPlace,sel=!b&&UI.vSel;
+ return pouchBtn({act:'villageBuild',main:true,art:barIcon('check'),name:Tx('Done')})
+  +(b?pouchBtn({act:'villageCancelPlace',art:barIcon('close'),name:Tx('Cancel')})
+   :pouchBtn({act:'villagePlanList',pressed:!!UI.vTray,attrs:`aria-expanded="${!!UI.vTray}"`,art:barIcon('plus'),name:Tx('Add building')}))
+  +pouchBtn({act:'villageDemolishAsk',disabled:!sel,art:barIcon('ruin'),name:Tx('Demolish'),cls:'raze'}); }
+/** The one line of Build mode: what a tap does now, or the current first step. */
+function villageStatusHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&vBuildOf(UI.vSel),h=villageHouses();
+ const any=Object.keys(h).length>0,ws=worksStatus(),tour=villageGuideStep();
+ return ws||(tour&&tour.t&&!sel?tour.t:b&&_vArm?Tx('Tap the same spot again to build the {house}',{house:b.n})
   :b?Tx('Tap a free spot for the {house}{kbd}',{house:b.n,kbd:kbd(
    Tx('Esc cancels'))})
   :sel?Tx('{sel} selected: drag it, or tap a free spot',{sel:sel.n})
   :UI.vTray?villageTrayStatus()
-  :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add building to raise one'));
- const tray=UI.vTray&&!UI.vPlace?`<div class="vtray">${villageTrayHTML()}</div>`:'';
- return `${tray}<div class="vstatus">${st}</div>`; }
+  :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add building to raise one')); }
+/** The plan tray above the bar (every building). */
+function villagePopHTML(){ return UI.vTray&&!UI.vPlace?`<div class="vtray">${villageTrayHTML()}</div>`:''; }
 /** Every building in the order of the tray: what the purse can pay for, then what it cannot, then a worksite with no free plot, then what
     already stands; the cheapest first in each. `short` = gold missing, `why` = another reason. */
 function villageTrayPlans(){ const h=villageHouses(),rank=p=>p.built?3:p.why?2:p.short?1:0;
@@ -31,14 +32,14 @@ function villageTrayPlans(){ const h=villageHouses(),rank=p=>p.built?3:p.why?2:p
 /** Plan tray over the map, three columns on a phone: each plan with its price, what is missing and what it gives. */
 function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
  const tag=p.built?`✓ ${Tx('Built')}`:`${p.c?`${p.c}g`:Tx('Free')}${no?` <small>${no}</small>`:''}`;
- return `<button class="vplan${p.built?' built':''}" ${no||p.built?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
+ return `<button class="btn-flat vplan${p.built?' built':''}" ${no||p.built?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
   +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="vplan-t">${tag}</span><span class="vplan-d">${p.d}</span></button>`; })
  .join(''); }
 /** The status line while the tray is open: whether there is anything to pick, and if not, what comes first. */
 function villageTrayStatus(){ const p=villageTrayPlans()[0];
  return p.built||p.why?Tx('Nothing more to raise for now'):!p.short?Tx('Pick a building to raise')
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
-function villageBarRefresh(){ const b=$('#vbar'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
+function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
  $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
 function villageBuild(){ SFX.click(); toastHide(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; UI.vTray=false; render();
  if(UI.vBuild&&!villageGuideStep())toast(Object.keys(villageHouses()).length

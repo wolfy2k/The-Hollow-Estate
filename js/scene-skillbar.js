@@ -18,15 +18,14 @@ const _abLast=new WeakMap();
 function setActionBar(bar,html){ if(_abLast.get(bar)===html)return; _abLast.set(bar,html); bar.innerHTML=html; }
 /** Fight actions as pouches on the belt (the same belt as the walking dock). At the end of the line Back / Fwd is dim and says why. */
 function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
- const p=(icon,act,name,title,o={})=>uiBtn({act,flat:true,a1:o.a1,title,aria:`${name}${o.n?
-   ', '+Tx('{o} left',{o:o.n}):''}. ${title}`,cls:'pouch '+(o.cls||''),
-  attrs:o.attrs||'',label:`${icon}<span class="pouch-l">${name}</span>`});
+ const p=(art,act,name,title,o={})=>pouchBtn({act,a1:o.a1,title,aria:`${name}${o.n?
+   ', '+Tx('{o} left',{o:o.n}):''}. ${title}`,cls:o.cls,attrs:o.attrs||'',art,n:o.n,name});
  const move=(k,dir,name,end,tip,why)=>p(barIcon(k),'moveActive',name,end?why:tip,{a1:dir,cls:end?'off':'',attrs:end?'aria-disabled="true"':''});
  return `<div class="belt fight-belt" data-items="${items.length}" role="group" aria-label="${Tx('Actions')}">${move('back',1,
    Tx('Back'),rank>=C.heroes.length-1,Tx('Move one rank back (uses the turn)'),Tx('Already at the back of the line'))}${move('fwd',-1,
    Tx('Fwd'),rank===0,Tx('Move one rank forward (uses the turn)'),Tx('Already at the front of the line'))}${p(barIcon('pass'),'passTurn',
    Tx('Pass'),Tx('Hold position, −3 stress'))}${p(barIcon('flee'),'askFlee',
-   Tx('Flee'),fleeTip(),isBossFight()?{cls:'flee off',attrs:'aria-disabled="true"'}:{cls:'flee'})}${items.map(([k,name,tip])=>p(`${provIcon(k)}<b class="dock-n">${EXP.prov[k]}</b>`,'combatProv',name,
+   Tx('Flee'),fleeTip(),isBossFight()?{cls:'flee off',attrs:'aria-disabled="true"'}:{cls:'flee'})}${items.map(([k,name,tip])=>p(provIcon(k),'combatProv',name,
    Tx('{tip}. Does not end the turn; one item per turn',{tip}),{a1:k,cls:'prov',n:EXP.prov[k]})).join('')}</div>`; }
 /** What the party can do in this room or at this camp, as choice cards. */
 function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];

@@ -41,9 +41,8 @@ function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
  *  Between camps: oil while the lantern can take it, and the flare where it can be fired.
  *  Everything carried is listed in ONE place, behind the Pack in the top bar (packListHTML). */
 function supplyBelt(room){ const P=provState(room);
- const pouch=(p,k,name)=>uiBtn({act:'useSupply',flat:true,a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
-  attrs:p.off?'aria-disabled="true"':'',
-  label:`${provIcon(k)}<b class="dock-n">${EXP.prov[k]||0}</b><span class="pouch-l">${name}</span>`});
+ const pouch=(p,k,name)=>pouchBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:p.off?'off':'',
+  attrs:p.off?'aria-disabled="true"':'',art:provIcon(k),n:EXP.prov[k]||0,name});
  const ways=wayPouches(room),box=(h,cls,name)=>`<div class="belt ${cls}" role="group" aria-label="${name}">${h}</div>`;
  const belt=h=>!ways?box(h,'walk-belt',Tx('Supplies')):!h?box(ways,'walk-belt',Tx('Ways on'))
   :waysOn(room).length>4?box(ways,'walk-belt',Tx('Ways on'))+box(h,'side-belt',Tx('Supplies')) // a room of many doors: a belt of its own

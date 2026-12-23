@@ -1,7 +1,7 @@
 /* The Hollow Estate · js/village.js
    Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
    VGRID x VGRID grid of 2x2 houses, the Road Gate in its own strip beside the grid, camps and locations along the road.
-   Minimal corner HUD (Roster, Journal, Build); everything else lives on the houses or in modals.
+   The bottom bar (Roster, Build, Notices, Embark, jumps); everything else lives on the houses or in modals.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -11,12 +11,13 @@ let _vTer=null;
 function villageGeo(){
  const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight;
  const best=pathBest(),K=Math.max(3,best+2),portrait=bw<bh*.95,st=$('#vstage');
- const avW=UI.vBox?bw:(st?st.clientWidth:bw),avH=UI.vBox?bh-68:(st?st.clientHeight-10:bh-68);
- const m=Math.min(bw,bh)<VSTYLE.compactBelow?VSTYLE.compactMargin:VMARGIN,side=VGRID+2*m;
- const cs=portrait?clamp(avW/side,26,90):clamp(Math.floor(Math.max(240,avH)/side),24,110);
+ // the stage lies between the two bars; in landscape little snow is kept under the grid (`tall`): the bar follows
+ const avW=st?st.clientWidth:bw,avH=st?st.clientHeight:bh-108,phone=Math.min(bw,bh)<VSTYLE.compactBelow;
+ const m=phone?VSTYLE.compactMargin:VMARGIN,side=VGRID+2*m,tall=VGRID+m+(phone?0:.5);
+ const cs=portrait?clamp(avW/side,26,90):clamp(Math.floor(Math.max(240,avH)/tall),24,110);
  // landscape: cs is floored, so stretch the world down to the stage's full height (no bare band under the forest)
- const fillH=UI.vBox?bh-58:(st?st.clientHeight:bh-58),uEnd=vCampU(K)+2.5,len=uEnd+3;
- const WC=portrait?VSIDE:len,HC=portrait?len:Math.max(VSIDE,Math.ceil(fillH)/cs+VMARGIN-m);
+ const uEnd=vCampU(K)+2.5,len=uEnd+3;
+ const WC=portrait?VSIDE:len,HC=portrait?len:Math.max(VSIDE,Math.ceil(avH)/cs+VMARGIN-m);
  const geo={portrait,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
@@ -63,25 +64,27 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
   aria-label="${disc?Tx('{x}, embark',{x:esc(l.n)}):Tx('Rumour of a place beyond the road')}">
   ${disc?`<img src="assets/${o.art}.webp" alt="" draggable="false">${villageWindowsHTML(l.id,'loc')}`:villageRumourArt()}
   <span class="vl">${disc?esc(l.n):'? ? ?'}<small>${disc?Txn(n,'{n} quest','{n} quests'):Tx('rumour')}</small></span></button>`; }
-/** Quick jump button: only an arrow, pointing the way the road runs (portrait down, landscape right); the words are its aria/title. */
-function villageJumpBtn(to,icon,name){ return villageBtn({act:'villageJump',a1:to,icon,aria:name,title:name}); }
-/** @param {boolean} portrait */
-function villageHudHTML(portrait){
- const pop=UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:'';
- const tools=UI.vBuild?`<span class="vtools" id="vbar">${villageBarHTML()}</span>`:'';
- return `<div class="vhud">
-  ${villageBtn({cls:'vtl',act:'villageRoster',label:`${
-    Tx('Roster')} <span class="vsub">${G.roster.length}/${rosterCap()}</span>${vLevelsBadge()}`})}
-  <div class="vbl vdock">${pop}<div class="vrow">
-   ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?Tx('Done'):Tx('Build')})}${tools}
-  </div></div>
-  <div class="vbr">${villageJumpBtn('home',portrait?'north':'back',Tx('Village'))}
-   ${pathBest()?villageJumpBtn('far',portrait?'south':'fwd',Tx('Furthest camp')):''}</div>${villageGuideHTML()}</div>`; }
-/** Gold ↑N on the Roster button while N heroes can level up. */
+/** Over the map: the plan tray in Build mode, and the first steps. */
+function villageHudHTML(){
+ return `<div class="vhud">${UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:''}${villageGuideHTML()}</div>`; }
+/** The bottom bar, the twin of the road's belt: everything that is not a house, under the thumb. In Build mode its tools take over. */
+function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?UI.vBox[1]:innerHeight)*.95;
+ const jump=(to,icon,name,aria)=>pouchBtn({act:'villageJump',a1:to,art:barIcon(icon),name,aria,title:aria,cls:'vjump'});
+ const seam='<i class="belt-seam"></i>',jumps=jump('home',port?'north':'back',Tx('Village'),Tx('Village'))
+  +(pathBest()?jump('far',port?'south':'fwd',Tx('Camp {k}',{k:pathBest()}),Tx('Furthest camp')):'');
+ const box=(h,name)=>`<div class="belt" role="group" aria-label="${name}">${h}${seam}${jumps}</div>`;
+ if(UI.vBuild)return `<div class="vstatus">${villageStatusHTML()}</div>${box(villageToolsHTML(),Tx('Build'))}`;
+ const gate=villageSub('gate'),news=unseenQuests().length,ready=G.roster.filter(heroReady).length;
+ return box(pouchBtn({act:'villageRoster',art:barIcon('roster')+vLevelsBadge(),name:Tx('Roster'),
+   n:`${G.roster.length}<span class="of">/${rosterCap()}</span>`,aria:`${Tx('Roster')} ${G.roster.length}/${rosterCap()}`})
+  +pouchBtn({act:'villageBuild',art:barIcon('hammer'),name:Tx('Build')})
+  +(villageHouses().board?pouchBtn({act:'villageToggleBoard',art:barIcon('notice'),name:Tx('Notices'),n:news||null,pressed:!!UI.vBoardOpen,
+   aria:Tx('Notice Board')+(news?', '+Tx('{news} new!',{news}):''),title:Tx('Notice Board')}):'')
+  +pouchBtn({act:'gotoEmbark',main:true,art:barIcon('trail'),name:Tx('Embark'),n:gate.warn?`${ready}/4`:null,cls:gate.warn?'warn':'',
+   aria:Tx('Road Gate, {x}',{x:gate.t.toLowerCase()}),title:Tx('Road Gate')}),Tx('Village')); }
+/** Gold ↑N beside the Roster's icon while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
-/** A HUD button floating over the map: the shared button, as a pill (the only place buttons are round). */
-function villageBtn(o){ return uiBtn({size:'bar',round:true,...o}); }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
 function villageTerrain(geo,houses){ const sig=villageSig();
  const key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady(),worksData().cleared.join()].join('|');
@@ -111,7 +114,7 @@ function renderVillage(){
  const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight,p0=bw<bh*.95;
  const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';
  $('#app').innerHTML=`<div class="village${p0?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
-  +`${topbar()}<div class="vstage" id="vstage"></div></div>`;
+  +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`;
  const geo=villageGeo(),houses=villageHouses(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px');
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">
@@ -119,7 +122,7 @@ function renderVillage(){
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
   ${worksMapHTML(geo)}
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML(geo.portrait)}
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
   <div class="vboard-panel panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
@@ -166,6 +169,7 @@ function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a
  rosterDialog(); }
 /** Floating Notice Board panel (styled like the road's Map/Lantern window): notices first, then what the village needs. */
 function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
+ $('#vdock [data-act="villageToggleBoard"]')?.setAttribute('aria-pressed',String(!!UI.vBoardOpen));
  if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
  const done=G.missionsDone;

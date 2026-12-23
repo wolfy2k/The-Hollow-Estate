@@ -1,5 +1,5 @@
 /* The Hollow Estate: map village (Settings → Village → Map). Loads after expedition.css.
-   One world (canvas terrain + DOM houses) inside a scroller; corner HUD; Build mode. Houses never scale; hover = glow + label. */
+   One world (canvas terrain + DOM houses) inside a scroller, between two quiet bars; Build mode. Houses never scale; hover = glow + label. */
 /* ===== Map & world ===== */
 body.bg-village{overflow:hidden;background:#060b13}
 .village{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#060b13;touch-action:manipulation}
@@ -108,61 +108,75 @@ body.reduce-motion .vplot{animation:none}
 .vghost.bad::after{content:'✕';color:#ffb0aa}
 .vghost img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);max-width:none;opacity:.78}
 .vghost.v1 img{width:calc(var(--cs)*1.24)}
-/* a plan: picture beside name and price, what it gives below. Frame, fill and hover are the common `button` (base.css): never recolour here */
-.vplan{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 8px;align-items:center;padding:6px 8px;
- height:auto;min-width:0;text-align:left;letter-spacing:.03em}
+/* a plan: a flat cell of the tray (base.css .btn-flat); picture beside name and price, what it gives below */
+#vpop .vplan{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 8px;align-items:center;padding:8px 10px;
+ height:auto;min-width:0;text-align:left;letter-spacing:.03em;border:0;background:var(--bar-bg)}
+#vpop .vplan:hover:not(:disabled){background:#1a1712}
 .vplan img{grid-area:1/1/3/2;width:50px;height:40px;object-fit:contain}
 .vplan b{grid-area:1/2;align-self:end;font-size:calc(13px*var(--ts,1));line-height:1.1;color:#fff}
 .vplan .vplan-t{grid-area:2/2;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;letter-spacing:0;font-size:calc(15px*var(--ts,1));color:var(--gold2)}
 .vplan small,.vplan .vplan-d{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none}
 .vplan small{color:#ffb48a;white-space:nowrap}
 .vplan .vplan-d{grid-area:3/1/4/3;align-self:start;margin-top:3px;line-height:1.15;color:#d8ccb0}
-/* what cannot be picked: the common dashed frame, but the text only dims (the common fade would make it unreadable) */
-.vplan:disabled{opacity:1;border-color:var(--line)}
+/* what cannot be picked: only the text dims (the common fade would make it unreadable) */
+.vplan:disabled{opacity:1}
 .vplan:disabled img{opacity:.4;filter:grayscale(.6)}
 .vplan:disabled b,.vplan:disabled .vplan-t,.vplan:disabled .vplan-d{color:#958b77}
 .vplan:disabled small{color:#d99a78}.vplan.built:disabled .vplan-t{color:#86b58a}
-/* ===== Corner HUD ===== */
+/* ===== Over the map: plan tray, first steps ===== */
 .vhud{position:absolute;inset:0;pointer-events:none;z-index:100}
 .vhud>*{pointer-events:auto}
-/* same plate as the expedition top-bar buttons (global `button` + .hud-btns sizing); only the map pieces stay round */
-.btn .vsub{color:var(--dim);margin-left:4px}
-.btn .vlvl{color:var(--amber);font-weight:700;margin-left:6px}
-.vtl,.vtr,.vbl,.vbr{position:absolute}
-.vtl{left:max(10px,env(safe-area-inset-left));top:10px}
-.vtr{right:max(10px,env(safe-area-inset-right));top:10px}
-.vbl{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
-.vbr{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;
- flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(100% - 120px)}
-.vdock{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
-.vdock .vrow,.vstatus{flex:none}
-.vrow,.vtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.vpop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;min-height:0}
-.vstatus{padding:5px 12px;border-radius:14px;font-size:calc(14px*var(--ts,1));color:var(--parch);line-height:1.15;
- background:linear-gradient(180deg,rgba(20,17,13,.92),rgba(7,10,15,.95));border:1px solid var(--line-strong);box-shadow:0 5px 18px rgba(0,0,0,.7)}
-.vtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:14px;
- width:min(780px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(180deg,#14110d,#07090d);
- border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8);
+/* the plan tray grows out of the bar: a grid of cells, its own colour showing through as the hairlines (like the skill bar) */
+.vpop{position:absolute;left:0;right:0;bottom:0;max-height:100%;display:flex;justify-content:center;pointer-events:none}
+.vtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:min(960px,100%);pointer-events:auto;
+ background:linear-gradient(var(--bar-rule),var(--bar-rule)),var(--bar-bg);box-shadow:0 0 0 1px var(--bar-line),0 -8px 24px rgba(0,0,0,.6);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
+/* ===== Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch) ===== */
+.vdock{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--bar-bg);
+ box-shadow:0 -1px 0 var(--bar-line),0 -8px 22px rgba(0,0,0,.45);
+ padding:1px env(safe-area-inset-right,0px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) env(safe-area-inset-left,0px)}
+.vdock .belt{grid-column:2}
+#vdock .pouch{width:auto;min-width:calc(84px*var(--ts,1));padding:1px 8px}
+#vdock .pouch-l{color:#f0e4c4}#vdock .main .pouch-l{color:#ffd98a}#vdock .vjump .pouch-l{color:#b9ab8b}
+#vdock .warn .dock-n{color:#ffb3a0}#vdock .raze .bi{stroke:#d9a79a}
+.vlvl{position:absolute;top:5px;right:calc(50% + 14px);font-weight:700;font-size:calc(12px*var(--ts,1));line-height:1;letter-spacing:0;color:var(--amber)}
+.vstatus{grid-column:1;padding:2px 16px;text-align:right;text-wrap:balance;font-size:calc(14.5px*var(--ts,1));line-height:1.15;color:var(--parch)}
+/* upright (.vport): equal cells across the phone; Build mode's line stands on a row of its own above them */
+.village.vport{--dk:52px}
+.vport .vdock{display:block}
+.vport .vdock .belt{max-width:540px;margin:0 auto;padding:0 4px}
+.vport #vdock .pouch{flex:1 1 0;min-width:0;padding:1px 2px}
+.vport #vdock .bi{width:23px;height:23px}
+.vport .vdock .of,.vport.vbuild #vdock :is(.vjump,.belt-seam){display:none}
+.vport .vstatus{text-align:center;padding:6px 12px;font-size:calc(14px*var(--ts,1));border-bottom:1px solid var(--bar-rule)}
+.ts-big .vport #vdock .pouch-l{letter-spacing:0}
+.ts-big .vport #vdock .vjump{flex:0 0 44px}.ts-big .vport .vjump .pouch-l{display:none}
+@media (max-height:540px) and (orientation:landscape){ /* a phone on its side: icon and word in a row */
+ .village{--dk:40px}
+ #vdock .pouch{flex-direction:row;gap:6px;min-width:0;padding:0 12px}
+ #vdock .bi{width:22px;height:22px}
+ #vdock .pouch-l{display:inline;font-size:calc(12px*var(--ts,1));white-space:nowrap}
+ #vdock :is(.dock-n,.vlvl){position:static}#vdock .dock-n{order:2}#vdock .vlvl{order:3}
+ .vbuild #vdock :is(.vjump,.belt-seam){display:none}
+ .vstatus{font-size:calc(13px*var(--ts,1));line-height:1.1}
+}
+@media (max-height:540px) and (max-width:760px) and (orientation:landscape){#vdock .pouch{padding:0 8px}#vdock .vjump .pouch-l{display:none}}
 @media (max-width:620px){ /* a phone: three columns (two with the largest text), the picture on top */
  .vtray{grid-template-columns:repeat(auto-fill,minmax(max(30%,calc(100px*var(--ts,1))),1fr))}
- .vplan{display:flex;flex-direction:column;gap:1px;padding:4px 5px 5px;text-align:center;letter-spacing:.01em}
+ #vpop .vplan{display:flex;flex-direction:column;gap:1px;padding:5px 6px 7px;text-align:center;letter-spacing:.01em}
  .vplan img{width:100%;height:39px}
  .vplan b,.vplan .vplan-t,.vplan .vplan-d{align-self:center}
  .vplan .vplan-t{flex-direction:column;align-items:center;line-height:1.1}
  .vplan .vplan-d{margin-top:2px}
 }
-.village.vport.vbuild .vbr{display:none}
 /* ===== First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press ===== */
 .vguide{position:absolute;z-index:7;left:50%;top:12px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:12px;
- padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;color:#f0e4c4;
- background:linear-gradient(180deg,rgba(14,13,12,.95),rgba(6,8,11,.97));box-shadow:0 8px 26px rgba(0,0,0,.6)}
+ padding:10px 14px;border:1px solid var(--line);border-radius:6px;color:#f0e4c4;background:rgba(14,13,12,.95);box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .vguide p{flex:1;min-width:0;margin:0;font-size:calc(16px*var(--ts,1));line-height:1.25}
 body:has(.toast.show) .vguide{visibility:hidden} /* same place, one message at a time */
-.vport .vguide{top:64px;padding:7px 10px} /* below the Roster button */
-body:has(.vport:not(.vbuild)):not(:has(#modal-root .vmodal)) .toast{top:calc(118px + env(safe-area-inset-top,0px))}
+.vport .vguide{padding:7px 10px}
 /* placing or moving on a phone: above the dock, so it never hides a spot to tap */
-body:has(.vport.vbuild) .toast{top:auto;bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+body:has(.vport.vbuild) .toast{top:auto;bottom:calc(68px + 30px*var(--ts,1) + env(safe-area-inset-bottom,0px))}
 .vport .vguide p{font-size:calc(14.5px*var(--ts,1))}
 .vguide-n{color:var(--amber);font-size:calc(12px*var(--ts,1));letter-spacing:.06em;margin-right:4px}
 .vg-hi:not(.vh):not(.vgate),.vg-hi .vl{border-color:var(--gold2);animation:vgpulse 1.5s ease-in-out infinite}
@@ -171,8 +185,12 @@ body:has(.vport.vbuild) .toast{top:auto;bottom:calc(124px + env(safe-area-inset-
  transform:translateX(-50%);animation:vgbob 1.5s ease-in-out infinite}
 @keyframes vgpulse{0%,100%{box-shadow:0 0 0 2px rgba(255,215,106,.55)}50%{box-shadow:0 0 0 4px rgba(255,215,106,.95),0 0 20px 4px rgba(255,190,90,.6)}}
 @keyframes vgbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+/* a cell of a bar or of the tray: the light stays inside it */
+.vg-hi.btn-flat:not(.vh):not(.vgate){animation-name:vgpulsein}
+@keyframes vgpulsein{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,215,106,.5)}50%{box-shadow:inset 0 0 0 2px rgba(255,215,106,.95),inset 0 0 22px rgba(255,190,90,.35)}}
 body.reduce-motion .vg-hi,body.reduce-motion .vg-hi .vl,body.reduce-motion .vg-hi::after{animation:none}
 body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box-shadow:0 0 0 3px rgba(255,215,106,.9)}
+body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2px rgba(255,215,106,.9)}
 /* ===== Pages in modals ===== */
 .vboard-panel{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));z-index:101;width:min(430px,92vw);max-height:calc(100% - 20px);
  overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;background:var(--corners),var(--panel-solid);border:1px solid var(--line-strong);

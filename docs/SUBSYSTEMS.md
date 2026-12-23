@@ -10,8 +10,8 @@
 - **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
   Staging anchors to a FIXED reference dock (`--dock-ref`, and `--dock-ref-explore` for phone exploration), never the live dock
   height: a shorter dock shows painted ground, a taller one overlays the foreground, heroes never jump. Keep phone docks to 2 rows (walking: the belt, ways on | supplies, is always the bottom row, like the fight belt; the cards for what to do here stand above it; at a camp no taller than ~115 px, or the message panel jumps up over the signpost. A word that does not fit is dropped for its icon, never cut).
-- **Quiet bars** (owner, 2026-12): top bar and dock are one flat dark strip each, edge to edge (`--bar-bg`, `--bar-line` where it meets the scene, `--bar-rule` between groups).
-  Controls on them are `uiBtn({flat:true})` (`.btn-flat`): no plate, no frame, no medallion ring. No action is louder than its neighbours: the place's main action (`.act-card.main`:
+- **Quiet bars** (owner, 2026-12): top bar and dock, on the road and in the village (`#vdock`), are one flat dark strip each, edge to edge (`--bar-bg`, `--bar-line` where it meets the scene, `--bar-rule` between groups).
+  Controls on them are `uiBtn({flat:true})` (`.btn-flat`; an icon over one word: `pouchBtn`): no plate, no frame, no medallion ring. No action is louder than its neighbours: the place's main action (`.act-card.main`:
   Investigate, Loot, Face Them) has gold lettering only, and a frame means "selected" (skill cards). The dock's strip comes and goes with its buttons; a tap on it beside a button does nothing. Fight actions are `combatBelt` (`scene-skillbar`);
   after them come only the items that would help the acting hero now (`combatProvs`), everything carried is listed behind the Bag.
 - **Combat**: rank 1 = front. A class has six skills opened by level (`TUNE.combat.skillLevels`, `heroSkills(h)` in `js/skills.js`): three from Level 1 and a fourth at Level 3, one of two; at Level 5 the once-per-fight master skill
