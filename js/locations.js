@@ -194,31 +194,16 @@ function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); 
   ratio=f.ratio*Math.pow(hp,-F.wornHp)*(1+F.wornStress*sum(h=>h.stress)/hs.length/100)*Math.pow(4/hs.length,F.wornSize),
   i=F.bands.findIndex(b=>ratio<b);
  return {...f,ratio,label:FIT_LABELS[i<0?3:i]}; }
-/** A Fit ratio as a colour that shifts with every camp, also inside one Fit word (the climb on embark and at a camp). */
-function fitTint(ratio){ const S=[[.2,0x7fe0a0],[.7,0xb9e58a],[1,0xffd76a],[1.32,0xffb07a],[1.9,0xff8a7a],[3.5,0xd2473f]];
- let i=S.findIndex(s=>ratio<=s[0]); if(i<0)i=S.length-1; const b=S[i],a=S[Math.max(0,i-1)],k=b===a?0:clamp((ratio-a[0])/(b[0]-a[0]),0,1);
- return `rgb(${[16,8,0].map(n=>Math.round((a[1]>>n&255)+((b[1]>>n&255)-(a[1]>>n&255))*k)).join()})`; }
 /** Fit of heroes ids against a normal Foes board on the road beyond camp c: fresh (embark), or `now` = with their wounds and stress,
     like the signposts. Null = nobody. */
 function roadFitAt(ids,c,now=false){ const hs=ids.map(id=>heroById(id)).filter(Boolean),row=extCompRow(c); if(!hs.length)return null;
  const s=extScaleAt(c),w=TUNE.locations.fit.road[1]*(row.size[0]+row.size[1])/8; return now?fitNow(s,ids,w):fitAgainst(s,hs,w); }
-/** Gold multiple from a FRESH-party Fit (gear and level, not wounds): ratio / payAt within payMin..payMax. */
-function fitPay(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.ratio/F.payAt,F.payExp),F.payMin,F.payMax):1; }
-/** A won fight's gold multiple in room r (easy fights pay less, hard ones more). */
-function fightPay(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
- return fitPay(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))
+/** XP multiple from a FRESH-party Fit (gear and level, not wounds): ratio / xpAt within xpMin..xpMax. */
+function fitLesson(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.ratio/F.xpAt,F.xpExp),F.xpMin,F.xpMax):1; }
+/** How much a won fight in room r teaches this party (easy fights little, hard ones more). */
+function fightLesson(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
+ return fitLesson(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))
   :r.type==='boss'?partyFit(mission(),EXP.party):EXP.locScale?fitAgainst(EXP.locScale,hs):null); }
-/** Gold multiple where the party is now (finds, curios): a Foes board at its road depth, or a normal room of its location. */
-function areaPay(){ return !EXP?1:isExterior()?fightPay({threat:2,depth:EXP.depth||0}):fightPay({type:'battle'}); }
-/** Road gold multiple for heroes ids around camp c (a normal Foes board there): the embark start picker. */
-function roadPayAtCamp(ids,c){ return fitPay(roadFitAt(ids,c)); }
-/** Gold multiple of a location mission's normal rooms for heroes ids (null: not a location mission). */
-function missionPay(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean);
- return s&&hs.length?fitPay(fitAgainst(s,hs)):null; }
-/** Embark chip when a location mission is below the party: its gold multiple ('' otherwise). */
-function missionPayChip(m,ids){ const p=missionPay(m,ids); if(p==null||p>=.95)return '';
- return `<span class="eb-chip fit-2" title="${Tx('This mission is below this party: its gold (fights and finds) pays less')}">${
-   Tx('Gold ×{x}',{x:p.toFixed(2)})}</span>`; }
 /** How much harder a boss or captors room is than a normal room: its foes' HP x mean damage (mean of each foeMix pool). */
 function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]; return e?e.hp*(e.dmg[0]+e.dmg[1])/2:0; },
   pools=m.foeMix||(m.foes||[]).map(k=>[k]),raw=pools.reduce((a,p)=>a+p.reduce((b,k)=>b+d(k),0)/p.length,0);

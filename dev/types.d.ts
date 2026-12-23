@@ -150,7 +150,7 @@ interface Expedition {
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
-  startCamp?: number; camp?: number; newBest?: boolean;
+  startCamp?: number; camp?: number; newBest?: boolean; /** Gold the camps paid this run (campPay). */ campGold?: number;
   /** The party marched out of its starting place. */
   departed?: boolean;
   /** The estate was discovered during this run (it does not count towards the next quest post). */

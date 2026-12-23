@@ -15,12 +15,12 @@ import { parseParty, DEFAULT_CLASSES } from './party.mjs';
 import { parseCan } from './player.mjs';
 
 const PLAYERS = [
-  { id: 'hrac', n: 'Hráč', d: 'začíná na Cestě tam, kde dostane plnou výplatu', flags: '--from=pay', share: 1, P: { from: 'pay' } },
+  { id: 'hrac', n: 'Hráč', d: 'začíná na Cestě nejvýš tam, kde je to pro partu ještě pohodlné', flags: '--from=par', share: 1, P: { from: 'par' } },
   { id: 'adapt', n: 'Přizpůsobivý', d: 'začíná pod nejlepším campem, po ztrátě hrdiny couvne', flags: '--from=adapt', share: 1, P: { from: 'adapt' } },
-  { id: 'opatrny', n: 'Vyhýbavý', d: 'vybírá cesty bez boje a po ztrátě zůstane týden doma', flags: '--from=pay --boards=dodge --home=1', share: .5,
-    P: { from: 'pay', home: true }, road: { boards: 'dodge' } },
-  { id: 'slaby', n: 'Slabší', d: 'bez trinketů, předmětů v boji, taktiky a pracovišť', flags: '--from=pay --can=none --works=none', share: .5,
-    P: { from: 'pay', can: 'none', works: [] } }];
+  { id: 'opatrny', n: 'Vyhýbavý', d: 'vybírá cesty bez boje a po ztrátě zůstane týden doma', flags: '--from=par --boards=dodge --home=1', share: .5,
+    P: { from: 'par', home: true }, road: { boards: 'dodge' } },
+  { id: 'slaby', n: 'Slabší', d: 'bez trinketů, předmětů v boji, taktiky a pracovišť', flags: '--from=par --can=none --works=none', share: .5,
+    P: { from: 'par', can: 'none', works: [] } }];
 const BOSSES = [['boss', 'Steward', '15–20'], ['perkmistr', 'Perkmistr', '35–40'], ['krakonos', 'Krakonoš', '55–60']];
 
 if (!isMainThread && workerData && workerData.simReport) {

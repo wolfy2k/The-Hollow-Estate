@@ -271,12 +271,12 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(1150);
- const pay=fightPay(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
- EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*pay; // XP on return: an easy fight for this party teaches little
- let msg=gainLoot('loot',0,pay,'fight');
+ const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
+ EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
+ let msg=gainLoot('loot',0,'fight');
  if(!wasRoadAmbush&&isExterior())for(let k=0;k<TUNE.exterior.threat.bonusLoot[(room.threat||2)-1];k++){
-  await gsleep(420);msg+=' '+gainLoot('lootSmall',0,pay,'fight');}
- if(Math.abs(pay-1)>.05)msg+=` ${Tx(pay<1?'(an easy fight for this party: gold ×{x})':'(a hard fight for this party: gold ×{x})',{x:pay.toFixed(2)})}`;
+  await gsleep(420);msg+=' '+gainLoot('lootSmall',0,'fight');}
+ if(lesson<.5)msg+=` ${Tx('(an easy fight for this party: it taught them little)')}`;
  const heirloomP=TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1);
  if(Math.random()<heirloomP){await gsleep(420);msg+=' '+gainLoot('heirloom');}
  if(Math.random()<TUNE.expedition.victoryTrinketChance){await gsleep(420);msg+=' '+gainLoot('trinket');}

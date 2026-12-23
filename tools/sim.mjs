@@ -7,7 +7,7 @@
      npm run sim -- runs     [--party=..] [--from=0,10] [--n=40] [--boards=fight|dodge] [--curios=skip|take] [--hp=50] [--stress=80]
                              [--maxCamps=40] [--pack=food:4,oil:6,...] [--detail]
      npm run sim -- campaign [--weeks=60] [--every=1] [--build=coach,shop,..] [--ups=smith,guild,..] [--roster=8] [--reserve=150]
-                             [--broker=800] [--fit=Comfortable|Fair|Hard] [--from=push|pay|fit|best|best-N|N] [--boards=..] [--hp=..] [--stress=..]
+                             [--broker=800] [--fit=Comfortable|Fair|Hard] [--from=push|par|fit|best|best-N|N] [--par=.65] [--boards=..] [--hp=..] [--stress=..]
                              [--vs="a.b=1;c.d=2"] [--seeds=1]   (variants side by side: one milestone row each, median over seeds)
      npm run sim -- report   [--seeds=40] [--weeks=80] [--out=file.md]   (measures the whole game again into docs/BALANCE-DATA.md)
      npm run sim -- selftest (fights, runs and 4 campaign weeks once, and the same fights twice: identical; used by npm run verify)
@@ -52,7 +52,7 @@ if (cmd === 'fights') {
   const { runCampaign } = await import('./sim/campaign.mjs');
   const pol = { can: common.can }, road = {};
   for (const k of ['build', 'ups', 'works']) if (typeof f[k] === 'string') pol[k] = f[k].split(',').filter(x => x && x !== 'none');
-  for (const k of ['roster', 'reserve', 'broker', 'retry']) if (f[k] !== undefined) pol[k] = +f[k];
+  for (const k of ['roster', 'reserve', 'broker', 'retry', 'par']) if (f[k] !== undefined) pol[k] = +f[k];
   for (const k of ['fit', 'bossFit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
   if (f.home !== undefined) pol.home = f.home !== '0' && f.home !== 'false';
   if (f.rot !== undefined) pol.rot = f.rot !== '0' && f.rot !== 'false';
@@ -72,7 +72,7 @@ if (cmd === 'fights') {
   const { runCampaign } = await import('./sim/campaign.mjs');
   const party = [parseParty('L3g3s2')], fa = { ...common, camps: [5], missions: ['boss'], best: [5], parties: party, n: 3, threat: 2 };
   const a = await runFights(fa), b = await runFights(fa);
-  const r = await runRuns({ ...common, policy: {}, pack: { food: 4, oil: 6 }, from: [0], parties: party, n: 2 });
+  const r = await runRuns({ ...common, policy: { oilAt: 95, oilCamp: 95 }, pack: { food: 4, oil: 6 }, from: [0], parties: party, n: 2 });
   const c = await runCampaign({ ...common, policy: {}, road: {}, weeks: 4, every: 1, seeds: 1, vs: '' });
   const same = JSON.stringify(a.rows) === JSON.stringify(b.rows);
   if (!same || a.rows.length !== 2 || r.rows.length !== 1 || c.rows.length !== 4) {

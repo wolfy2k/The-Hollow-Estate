@@ -10,7 +10,7 @@
      camp     rest by the fire (once), then one ration if a hero is under 75% HP or over 30 stress, then oil while the light is
               under --oilCamp (at a crossroads: --oilAt); then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
               the next stretch's Foes board reads worse than --press (default Fair; 'off' = ignore) for the party as it is now,
-              or --maxCamps camps were reached; else march on.
+              or the run's last camp (TUNE.exterior.runCamps, or fewer: --maxCamps) was reached; else march on.
      fights   the smart/naive bot of fight.mjs; FLEE on (p.flee) unless --flee=0; --flee=avoid flees every roadside ambush at once and
               each Foes board the first time it is met (a second meeting is fought), to dodge as many fights as the road allows
      retreat  between camps, after a fight: RETREAT (the game's retreat: 60% of carried gold kept, +retreat stress) when a hero
@@ -55,11 +55,11 @@ function pickBoard(ctx, p) {
 /** Turn-home reason at a camp ('' = march on). */
 function homeWhy(ctx, p, startN) {
   const hs = ctx.partyHeroes();
+  if (ctx.atLastCamp() || (ctx.EXP.camp || 0) - (ctx.EXP.startCamp || 0) >= p.maxCamps) return 'cap';
   if (hs.length < startN) return 'death';
   if (hs.some(h => h.hp < ctx.maxHp(h) * p.hp / 100)) return 'hp';
   if (hs.some(h => h.stress >= p.stress)) return 'stress';
   if (p.press !== 'off' && fitAt(ctx, 2, 3) > FITS.indexOf(p.press)) return 'fit';
-  if ((ctx.EXP.camp || 0) - (ctx.EXP.startCamp || 0) >= p.maxCamps) return 'cap';
   return '';
 }
 

@@ -267,21 +267,27 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .prov svg{width:34px;height:34px;stroke:var(--gold2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mission-card{cursor:pointer}.mission-card.picked{outline:2px solid var(--amber)}
 .start-picker{margin-top:0;border-color:rgba(127,212,201,.38)}
-.sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sp-note{margin-top:8px}.sp-legend{margin:10px 0 2px;opacity:.75}
-/* the road as a climb (climbHTML): one step per camp, its slope from the camp before, --c = how hard for the party */
-.climb{display:flex;align-items:flex-end;gap:2px;max-width:760px;margin-top:6px}
-.cb-step{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:104px;border-radius:5px;
- border:1px solid transparent;padding:2px 1px}
-.cb-step[role=button]{cursor:pointer}.cb-step[role=button]:hover{background:rgba(255,255,255,.05)}
-.cb-step:focus-visible{outline:3px solid #ffd76a;outline-offset:1px}
-.cb-bar{width:100%;height:var(--h);background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 22%,#0b0d12));
- clip-path:polygon(0 var(--d),100% 0,100% 100%,0 100%);opacity:.72}
-.cb-g{font-size:calc(12px*var(--ts,1));color:#e8cf94;white-space:nowrap;margin-bottom:2px}
-.cb-n{font-family:Cinzel,serif;font-size:calc(12px*var(--ts,1));color:#cfc6b2;white-space:nowrap;margin-top:3px}
-.cb-step.on{border-color:var(--gold2);background:rgba(232,163,61,.12)}.cb-step.on .cb-bar{opacity:1}
-.cb-step.on .cb-g{color:#ffe08c;font-weight:700}.cb-step.on .cb-n{color:#fff}
-.cb-step.far .cb-bar{opacity:.35}.cb-step.far .cb-g,.cb-step.far .cb-n{opacity:.6}
-@media(max-width:560px){.sp-row>button{flex:1 1 100%}}
+.sp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sp-note{margin-top:8px}
+.sp-pick{display:inline-flex;align-items:center;gap:8px}
+.sp-cur{min-width:150px;text-align:center;font-family:Cinzel,serif;font-size:calc(16px*var(--ts,1));color:#fff}
+.sp-jump{display:inline-flex;gap:8px}.sp-fit{margin-left:auto}
+/* a run's ladder (ladderHTML): start and camps on one line, each with its pay; --k 0..1 = how far up, the pay grows with it */
+.ladder{display:flex;align-items:flex-start;max-width:800px;margin:12px 0 4px}
+.ld-c{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ld-g{display:flex;align-items:flex-end;height:28px;font-family:Cinzel,serif;font-weight:700;line-height:1;white-space:nowrap;color:#ffd76a;
+ font-size:calc((15px + 7px*var(--k))*var(--ts,1))}
+.ld-g small{font:400 calc(13px*var(--ts,1)) 'Crimson Pro',Georgia,serif;color:#cfc6b2}
+.ld-d{position:relative;z-index:1;display:grid;place-items:center;box-sizing:border-box;width:17px;height:17px;border-radius:50%;background:#15120c;
+ border:2px solid #c9a45c;font:700 calc(11px*var(--ts,1))/1 sans-serif;color:#15120c}
+.ld-c::before{content:'';position:absolute;top:38px;left:-50%;right:50%;height:3px;background:#6d5426}
+.ld-c:first-child::before{display:none}
+.ld-n{font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#cfc6b2;white-space:nowrap}
+.ld-b{font-size:calc(12px*var(--ts,1));color:#7fd4c9;white-space:nowrap}
+.ld-c.ok::before{background:#c9a45c}.ld-c.ok .ld-d{background:#c9a45c}.ld-c.ok .ld-g{color:#a99a78}
+.ld-c.me .ld-d{background:#7fd4c9;border-color:#d6fff8;box-shadow:0 0 10px rgba(127,212,201,.7)}.ld-c.me .ld-n{color:#fff}
+.ld-c.nx .ld-g{color:#fff1c0;text-shadow:0 0 12px rgba(255,205,120,.7)}.ld-c.nx .ld-d{border-color:#ffe08c;box-shadow:0 0 10px rgba(255,205,120,.6)}
+@media(max-width:560px){.sp-fit{margin-left:0}.ld-g{font-size:calc((11px + 3px*var(--k))*var(--ts,1));height:22px}.ld-c::before{top:32px}.ladder.wide .ld-g{font-size:calc((10.5px + 2px*var(--k))*var(--ts,1))}
+ .sp-pick{width:100%}.sp-cur{flex:1 1 auto;min-width:0}.ld-n{font-size:calc(12px*var(--ts,1))}}
 /* destinations: a compact tab strip (embark step 1): the road, discovered places and a veiled rumour */
 .dest-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
 .dest-tab{flex:1 1 0;min-width:170px;max-width:340px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;cursor:pointer;

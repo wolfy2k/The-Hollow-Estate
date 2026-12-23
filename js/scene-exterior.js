@@ -22,7 +22,7 @@ function extSceneLights(s){
   const addProp=(roomId,off,al=1)=>{
    const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[roomId];
    if(!rm||al<=0)return;
-   if((EXP.map.adj[roomId]||[]).length){
+   if((EXP.map.adj[roomId]||[]).length||rm.type==='milestone'){
     const px=extPostX(rm)+off;
     if(px>-120&&px<VW+120)out.push({x:px-22,r:60,a:.42*al*signpostLight(rm),col:'255,204,114'});
    }

@@ -193,21 +193,21 @@
       return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio
         && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
     });
-    await step('road: the climb: every camp is a higher step that pays more, redder for a weak party; a tap picks the start', async () => {
+    await step('road: every camp is harder and pays more, the same for every party; the embark ladder shows what the run pays', async () => {
       await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id);
       const gear = g => hs.forEach(h => { h.weapon = h.armor = g; h.hp = maxHp(h); h.stress = 0; });
       for (const g of [0, 3, 6]) { gear(g);
-        for (let c = 1; c <= 30; c++) {
-          if (!(roadFitAt(ids, c).ratio > roadFitAt(ids, c - 1).ratio)) return `gear ${g}: camp ${c} is not harder`;
-          if (roadWinGold(ids, c) < roadWinGold(ids, c - 1)) return `gear ${g}: camp ${c} pays less`; } }
+        for (let c = 1; c <= 30; c++) if (!(roadFitAt(ids, c).ratio > roadFitAt(ids, c - 1).ratio)) return `gear ${g}: camp ${c} is not harder`; }
       gear(0); const weak = roadFitAt(ids, 10).ratio; gear(5); const strong = roadFitAt(ids, 10).ratio;
       hs.forEach(h => { h.hp = 1; }); const hurt = roadFitAt(ids, 10, true).ratio; gear(5);
       if (!(strong < weak && hurt > strong && roadFitAt([], 10) === null)) return 'fit ' + JSON.stringify({ weak, strong, hurt });
       G.path.best = 6; UI.party = ids.slice(); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render(); await sleep(40);
-      const q = s => $('#modal-root .climb ' + s); if (q('[data-a1="7"]') || !q('.far')) return 'the camp beyond the best can be picked, or is not shown';
-      q('[data-a1="4"]').click(); await sleep(40); if (startCampChoice() !== 4 || !q('.on[data-a1="4"]')) return 'a tap did not pick Camp 4';
-      const shown = q('.on .cb-g').textContent, want = gFmt(roadWinGold(ids, 4)); UI.startCamp = null;
-      return shown === want || `the step says ${shown}, a fight pays ${want}`;
+      const pays = () => $$('#modal-root .ladder .ld-g').slice(1).map(e => e.textContent.trim()).join();
+      const want = c => [1, 2, 3, 4, 5].map(k => gFmt(campPay(c + k))).join(); const rich = pays();
+      if (rich !== want(6)) return 'the ladder from Camp 6 says ' + rich;
+      gear(0); render(); await sleep(40); if (pays() !== rich) return 'the ladder pays by the party';
+      $('#modal-root [data-act="stepStart"][data-a1="-1"]').click(); await sleep(40); const low = pays(), at = startCampChoice(); UI.startCamp = null;
+      return (at === 5 && low === want(5)) || `one camp down: start ${at}, ${low}`;
     });
     await step('locations: fitNow (road signposts) gets harder as the party loses HP, gains stress or loses a hero', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), s = extScaleAt(10);
@@ -224,15 +224,14 @@
       return (r[0][1] <= 1 && r[1][1] === 2 && r[2][1] === 3 && r[3][1] === 4 && r[3][0] === 3 && low[1] === 1)
         || 'arrivals ' + JSON.stringify({ r, low });
     });
-    await step('pay: a road or mission below the party pays less; the same party is paid more deeper; wounds do not count', async () => {
-      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), m = MISSIONS.find(x => x.id === 'short');
-      G.roster.forEach(h => { h.weapon = 0; h.armor = 0; h.level = 0; h.hp = maxHp(h); }); const weak = roadPayAtCamp(ids, 3);
-      G.roster.forEach(h => { h.weapon = 6; h.armor = 6; h.level = 5; h.hp = maxHp(h); });
-      const strong = roadPayAtCamp(ids, 3), deep = roadPayAtCamp(ids, 20), mp = missionPay(m, ids);
-      G.roster.forEach(h => { h.hp = 1; }); const hurt = roadPayAtCamp(ids, 3);
-      return (strong < weak && strong < deep && strong >= TUNE.locations.fit.payMin && mp < 1 && hurt === strong
-        && /full pay from about Camp/.test(startNoteHTML(3, ids)) && /Gold ×/.test(missionPayChip(m, ids)))
-        || 'pay ' + JSON.stringify({ weak, strong, deep, mp, hurt });
+    await step('XP: an easy fight teaches the party less, a deeper one more; wounds do not count', async () => {
+      await toHub({ estate: 1 }); const hs = G.roster.slice(0, 4), ids = hs.map(h => h.id), F = TUNE.locations.fit;
+      const at = c => fitLesson(roadFitAt(ids, c));
+      hs.forEach(h => { h.weapon = 0; h.armor = 0; h.level = 0; h.hp = maxHp(h); }); const weak = at(3);
+      hs.forEach(h => { h.weapon = 6; h.armor = 6; h.level = 5; h.hp = maxHp(h); }); const strong = at(3), deep = at(20);
+      G.path.best = 9; const tip = startTip(0, ids); hs.forEach(h => { h.hp = 1; }); const hurt = at(3);
+      return (strong < weak && strong < deep && strong >= F.xpMin && hurt === strong && /few XP/.test(tip))
+        || 'lesson ' + JSON.stringify({ weak, strong, deep, hurt, tip });
     });
     await step('locations: the Chained Guest frees a hero the stagecoach never brings before; a repeat frees nobody', async () => {
       await toHub({ estate: 1 }); const cls = 'harpooner';

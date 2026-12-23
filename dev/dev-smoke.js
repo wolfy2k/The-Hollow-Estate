@@ -370,7 +370,7 @@
       const b = await setup(); addStress(b, 10, 'test'); b.stress = 60; UI.party = EXP.party.slice(); UI.mission = 'exterior';
       EXP = null; startExpedition(); return !b.breaking || 'relief in the village did not settle it';
     });
-    await step('exterior: signal flare extraction + road bonus', async () => {
+    await step('exterior: a signal flare brings home everything carried', async () => {
       await toExterior({ depth: '0' });
       const f0 = EXP.prov.flare; await useFlare();
       if (EXP.over || EXP.prov.flare !== f0) return 'flare allowed at depth 0';
@@ -378,9 +378,8 @@
       const curR = EXP.map.rooms[EXP.room]; curR.type = 'rest'; curR.cleared = true;
       const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
       await useFlare();
-      const expected = found + roadBonus('flare');
-      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
-        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
+      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && found > 0 && G.gold === goldBefore + found)
+        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} carried=${found}`;
     });
     await step('exterior: a flare after one step with nothing gained turns back: no week, no trip counted; a second step counts', async () => {
       const trip = async (steps, gold) => { await toExterior({ depth: String(steps) }); EXP.fought = false; EXP.gold = gold; EXP.crests = EXP.busts = 0; EXP.loot = [];
@@ -522,7 +521,7 @@
       const back = (G.path.depart || {})[1];
       return (back && JSON.stringify(back.rooms.map(r => r.type + r.roadName)) === key) || 'the spent signpost was not handed back';
     });
-    await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
+    await step('camps: lower camp keeps best; steps count from the start camp', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;
       const bonus = extStepsWalked(); EXP.startCamp = 1;
@@ -620,13 +619,35 @@
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');
       EXP.gold = 1090; EXP.crests = 0; EXP.busts = 0; EXP.loot = []; updateHUD();
       if (!(await waitFor(() => !scene().busy && card(), 4000))) return 'no Ride Home card';
-      updateHUD(); const want = '+' + gFmt(1090 + roadBonus()), shown = card().textContent;
-      card().click(); const total = $('#modal-root .cc-total').textContent; closeModal();
-      return (roadBonus() > 0 && total === want && shown.includes(want)) || `card "${shown}", panel "${total}", want ${want}`;
+      updateHUD(); const want = gFmt(1090), shown = card().textContent;
+      card().click(); const total = $('#modal-root .cc-safe .cc-total').textContent; closeModal();
+      return (total === want && shown.includes('+' + want)) || `card "${shown}", panel "${total}", want ${want}`;
+    });
+    await step('camps: a camp pays once, on arrival; the top bar, the ladder and Ride home? name the same next pay', async () => {
+      await toExterior({ depth: '1' }); const g0 = EXP.gold;
+      if (campPay(2) <= campPay(1)) return 'the next camp does not pay more';
+      campRecordArrival({ camp: 1, depth: campDepthOf(1) }); if (EXP.gold !== g0 + campPay(1)) return 'camp 1 paid ' + (EXP.gold - g0);
+      campRecordArrival({ camp: 1, depth: campDepthOf(1) }); if (EXP.gold !== g0 + campPay(1)) return 'camp 1 paid twice';
+      await toExterior({ camp: '2' }); updateHUD(); const want = gFmt(campPay(3));
+      askRideHome(); const rung = $('#modal-root .ld-c.nx .ld-g').textContent.trim(), on = $('#modal-root .cc-total').textContent; closeModal();
+      const bar = $('#hud-obj .cg').textContent;
+      return (rung === want && on === '+' + want && bar === want) || `bar ${bar}, ladder ${rung}, panel ${on}, want ${want}`;
+    });
+    await step('camps: a run ends at its last camp: no road on, the closed board and the carriage lead home, next time it starts there', async () => {
+      const n = TUNE.exterior.runCamps; await toExterior({ camp: String(n - 1) }); if (atLastCamp()) return 'ended a camp early';
+      G.path.best = 0; await toExterior({ camp: String(n) }); updateHUD();
+      if (!atLastCamp() || EXP.camp !== runLastCamp()) return 'camp ' + EXP.camp + ' is not the last';
+      if (!(await waitFor(() => scene().doors.some(d => String(d.id) === 'end'), 4000))) return 'no closed board';
+      moveToRoom('end'); const html = $('#modal-root').innerHTML; closeModal();
+      if (/Press on/.test(html) || !/primary[^>]*>Ride Home/.test(html)) return 'the last camp still offers the road on';
+      if (!/Last camp/.test($('#hud-obj').textContent)) return 'top bar: ' + $('#hud-obj').textContent;
+      await extractAtMilestone(); await waitFor(() => EXP.over, 6000); returnToVillage(); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
+      const rungs = $$('#modal-root .ld-c').length, go = startCampChoice(); closeModal();
+      return (go === n && rungs === n + 1) || `next start ${go}, ${rungs} rungs`;
     });
     await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
       await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
-      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
+      if (Number(UI.startCamp) !== 3 || !/Start at Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
       pickStart(1); if (Number(UI.startCamp) !== 1) return 'lower camp: ' + UI.startCamp;
       pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
       pickStart(2); startExpedition(); await sleep(60);
