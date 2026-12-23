@@ -59,7 +59,8 @@ function msgNote(text){ const M=MSG,html=`<p>${text}</p>`,was=M.events.find(m=>m
  if(was){ was.until=performance.now()+was.ms; msgSync(); return; }
  M.events=M.events.filter(m=>!m.note); M.events.push({kind:'line',tone:'',note:true,ms:msgRead(text)*.8,html}); msgSync(); }
 /** What was won or found. chips: gainTake() (expedition-curio.js); story: one line of prose; note: a plain line when there are no chips. */
-function showGain(title,chips,o={}){ if(!$('#msg'))return; const row=chips.map(gainChipHTML).join('');
+function showGain(title,chips,o={}){ if(EXP&&chips.length)EXP.lastGain={title,chips}; // the Bag keeps it
+ if(!$('#msg'))return; const row=chips.map(gainChipHTML).join('');
  srSay([title,...chips.map(c=>c.t)].join('. ')+(o.note?'. '+o.note:''));
  const body=(o.story?`<div class="m-story">${o.story}</div>`:'')+(o.note?`<div class="m-sub">${o.note}</div>`:'')
   +(row?`<div class="m-chips">${row}</div>`:'');

@@ -595,7 +595,9 @@
       pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
-      $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden; toggleLoot();
+      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]); msgTap(); // tapped away, the Bag still tells it
+      $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden;
+      if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Bag does not show the last gain'; toggleLoot();
       return open || 'the Bag did not open the supply list';
     });
     await step('top bar: wealth is text (crests and busts only once there are some), the Bag carries no number', async () => {

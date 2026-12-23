@@ -149,6 +149,8 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const risk=ext?`${Tx('Retreat drops <b>{retreatGoldKeep}g</b>',{retreatGoldKeep:EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)})} · ${
    Tx('Flee <b>{fleeGoldLoss}g</b>',{fleeGoldLoss:fleeGoldLoss(EXP.gold)})} · ${Tx('a wipe loses all')}`
   :`${Tx('Retreat keeps what you carry')} · ${Tx('a wipe loses all')}`;
+ const g=EXP.lastGain,last=g?`<div class="lt-head">${Tx('Last gain')}</div><div class="lt-last"><b>${g.title}</b>${
+   g.chips.map(gainChipHTML).join('')}</div>`:'';
  const finds=EXP.loot.length?`<div class="lt-head">${
    Tx('Named finds')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
   :`<p class="small lt-empty">${Tx('No named finds yet. Curios, strongboxes and the road pay them out.')}</p>`;
@@ -157,6 +159,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>${Tx('gold')}</small></div>
   <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
     Tx('Relics'))}</div>
+  ${last}
   ${packListHTML()}
   ${finds}
   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small lt-risk">${risk}</span><button class="ghost"

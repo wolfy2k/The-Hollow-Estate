@@ -149,6 +149,8 @@ interface Expedition {
   locScale?: { camp: number; hp: number; dmg: number; loot: number } | null;
   party: string[]; prov: Record<string, number>; torch: number; room: number;
   map: { rooms: Room[]; [k: string]: any }; loot: any[]; gold: number; crests: number; busts: number; relics: number;
+  /** What the last won fight, chest or find gave, for the Bag (absent until something was won). */
+  lastGain?: { title: string; chips: GainChip[] };
   /** picks the estate rooms' decoration for this run (cosmetic; absent on older saves) */
   lookSeed?: number;
   explored: number; objectiveDone: boolean; log: any[]; over: boolean; combat: Combat | null; turns: number; prevRoom: number;
