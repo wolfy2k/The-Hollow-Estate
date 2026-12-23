@@ -7,7 +7,7 @@
    threshold or the floor band. JS measures both rows and stages the
    fight in the space that remains, in real screen pixels. */
 .game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:154px;
- --dock-ref-explore:104px;--dock-text-explore:90} /* phone, walking: fixed stage reserve; the bottom-up dock overlays the ground below the feet (see setLayout) */
+ --dock-ref-explore:130px;--dock-text-explore:90} /* phone, walking: fixed stage reserve; the bottom-up dock overlays the ground below the feet (see setLayout) */
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
  padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top,0px));
@@ -127,8 +127,8 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .expedition-menu{display:grid;gap:10px;margin-top:16px}
 .expedition-menu button{min-height:44px}
 /* ===== Message Panel ===== */
-/* The one place the game talks (js/scene-message.js): under the top bar on wide screens, between the two rows on phones (--msg-y,
-   setLayout), just above the dock on a phone held sideways. The dock below holds only controls. */
+/* The one place the game talks (js/scene-message.js): under the top bar on wide screens, on upright phones under the party's feet
+   (.low, msgPlace) or between the two rows while buttons are there (--msg-y, setLayout), just above the dock on a phone held sideways. The dock below holds only controls. */
 #msg,#msg-log{position:absolute;z-index:7;left:50%;top:calc(var(--top-h,52px) + 12px);transform:translateX(-50%);
  width:min(600px,calc(100% - 24px));color:#f0e4c4;text-align:left}
 #msg{display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .22s}
@@ -156,9 +156,8 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #msg .m-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .m-title{font-family:Cinzel,serif;font-weight:700;font-size:calc(22px*var(--ts,1));line-height:1.15;letter-spacing:.03em;color:#f6ead0}
 #msg.bad .m-title{color:#ffb3a3}
-#msg :is(.m-sub,.m-story,.m-more){font-size:calc(17px*var(--ts,1));line-height:1.25}
+#msg :is(.m-sub,.m-story){font-size:calc(17px*var(--ts,1));line-height:1.25}
 #msg .m-story{font-style:italic;color:#d8c89e}
-#msg .m-more{color:#ffbfa3;font-size:calc(14.5px*var(--ts,1))}
 #msg .m-chips{display:flex;flex-wrap:wrap;gap:2px 16px}
 .m-chip{display:inline-flex;align-items:baseline;gap:6px;font-weight:600;line-height:1.3;color:#7fd4c9}
 #msg .m-chip{font-size:calc(18.5px*var(--ts,1))}
@@ -189,7 +188,7 @@ body.reduce-motion #msg{transition:none}
 /* no bar at all, walking or fighting: the belt, the cards and the text plates float over the painted ground on every screen, and a
    tap between them reaches the scene. */
 .game-shell #dock{border-top:0;background:none;pointer-events:none;-webkit-mask-image:none;mask-image:none}
-.game-shell #dock :is(button,.belt,#preview){pointer-events:auto}
+.game-shell #dock:not(.hold) :is(button,.belt,#preview){pointer-events:auto} /* .hold: dockHold */
 /* desktop: the bottom buttons get breathing room above the window edge (phones keep their own dock spacing) */
 @media (min-height:541px) and (orientation:landscape){#dock{padding-bottom:max(env(safe-area-inset-bottom,0px),12px)}}
 /* dock content rises in from below whenever a NEW set appears (buttons), the same gesture as the
@@ -388,7 +387,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .m-title{font-size:calc(15.5px*var(--ts,1))}
  #msg :is(.m-sub,.m-story),#msg.m-line p{font-size:calc(14px*var(--ts,1));line-height:1.18}
  #msg.m-line p{padding:4px 14px}
- #msg .m-more{display:none}
  #msg .m-chip{font-size:calc(14.5px*var(--ts,1))}
  #msg-tab{top:calc(var(--top-h,44px) + 2px);width:44px;min-height:22px}
  .game-shell:not(.in-combat) #msg{top:calc(var(--top-h,44px) + 5px);bottom:auto} /* walking: the wall and the sky are free, the feet are not */
@@ -481,7 +479,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card{padding:5px 4px}
  .skill-card .sk-name{font-size:calc(9.4px*var(--ts,1));padding-right:14px;word-break:keep-all;overflow-wrap:normal;line-height:1.12}
  .skill-card .sk-pips{font-size:calc(8.8px*var(--ts,1));letter-spacing:-.02em}
- /* phone: the panel ends just above the party's plates and grows upwards into the band kept free by setLayout */
+ /* phone, with buttons in the dock: the panel ends just above the party's plates and grows upwards into the band setLayout keeps free */
  #msg,#msg-log{left:10px;right:10px;width:auto;max-width:620px;margin:0 auto;top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px));transform:translateY(-100%)}
  #msg{gap:10px}
  #msg:is(.m-event,.m-gain,.m-tip){padding:7px 10px}
@@ -490,8 +488,14 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #msg :is(.m-sub,.m-story),#msg.m-line p{font-size:calc(14.5px*var(--ts,1));line-height:1.2}
  #msg.hint p{font-size:calc(14px*var(--ts,1))}
  #msg.m-line p{padding:6px 14px}
- #msg .m-more{display:none}
  #msg .m-chip{font-size:calc(15px*var(--ts,1))}#msg .m-chips{gap:0 14px}
+ /* on the free ground at the bottom (msgPlace): larger type when there is room */
+ #msg.low{transform:none}
+ #msg.low.big:is(.m-event,.m-gain,.m-tip){padding:12px 14px;gap:14px}
+ #msg.low.big .m-med{display:grid;width:48px;height:48px}#msg.low.big .m-med .bi{width:27px;height:27px}
+ #msg.low.big .m-title{font-size:calc(21px*var(--ts,1))}
+ #msg.low.big :is(.m-sub,.m-story),#msg.low.big.m-line p{font-size:calc(17px*var(--ts,1))}
+ #msg.low.big .m-chip{font-size:calc(18px*var(--ts,1))}
  #msg-tab{left:auto;right:10px;transform:translateY(-100%);top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px))}
  /* walking dock on a phone: belt + one card share a row; with two cards (a camp) the cards sit above the belt.
     A curio: two equal cards, Leave it be below. Never more than two rows. */
@@ -609,7 +613,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 }
 @media (pointer:coarse){.skill-card .sk-key{display:none}.skill-card .sk-name{padding-right:0}}
 @media (orientation:portrait) and (max-width:600px){
- .game-shell{--dock-ref:218px;--dock-text:132}
+ .game-shell{--dock-ref:218px;--dock-text:132;--dock-ref-explore:176px} /* walking: the party stands as high as in a fight */
  #skill-bar{
   height:calc(132px*var(--ts,1));padding:6px 8px 8px;
   grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;grid-auto-rows:1fr;

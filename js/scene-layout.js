@@ -67,6 +67,7 @@ function setLayout(w,h){
  L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
  layoutStage(w);
  layoutCamera(w,wasPortrait,oldW);
+ msgPlace();
 }
 /* Ground baselines, spacing, sprite height and label scale. */
 function layoutStage(w){
@@ -90,7 +91,7 @@ function layoutStage(w){
   const plateRoom=124+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1);
   L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
   if(EXP&&EXP.combat)layoutPortraitCombat(staging);
-  // the message panel ends just above the party's plates and grows upwards (css #msg): the plates are never covered
+  // with buttons below (msgPlace) the message panel ends just above the party's plates and grows upwards: they are never covered
   const sh=$('.game-shell'),head=EXP&&EXP.combat?combatPlateHeight('hero')+(compactCombatRanks()?8:11):84;
   if(sh)sh.style.setProperty('--msg-y',Math.round(FLOOR-L.sprite-head-4)+'px');
  }

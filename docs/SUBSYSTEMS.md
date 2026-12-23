@@ -46,11 +46,13 @@
   is `approachRecede(s)` (from the live offsets, same tuning as the step). `errandHeal` drops an errand nobody owns. Fixtures: `?fixture=curio&hero=N&curio=N`, `?fixture=stash`.
 
 ## Messages (one panel)
-Owner's rule: **read at the top, play at the bottom; one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
+Owner's rule: **one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
 (`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
-- Place: wide screens under the top bar; phones just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band
-  free); a phone on its side above the dock in a fight, under the top bar while walking.
-- `showEvent(title,sub,{icon,bad,more,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn
+- Place: wide screens under the top bar; upright phones on the ground under the party's feet, in larger type when it fits (`msgPlace`, class
+  `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
+  turn) it stands just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
+  a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: above the dock in a fight, under the top bar while walking.
+- `showEvent(title,sub,{icon,bad,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn
   waits for it: `await msgHold()` (`endTurn` does it for Death's Door); a tap, Space, Enter or Esc ends it (on the player's
   turn Space and Enter belong to the skill). With another
   event waiting, in a fight, it makes way after `TUNE.ms.eventQueue`.
@@ -61,6 +63,8 @@ Owner's rule: **read at the top, play at the bottom; one panel, one message at a
 - `hint(howTo(text))`: how to walk and what to tap, only on the first `TUNE.expedition.hintRuns` expeditions. Fights have no hint.
 - `clog(msg,tone)` writes the fight log, opened by the small tab (`#msg-tab`) that shows on the player's turn when the panel rests.
 - New text in an expedition: pick one of these, never a new element. Do not add a message for what a number or a frame already shows
-  (whose turn, the round, an ordinary hit).
-- Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue, extVictory lines and
-  the crit / dd / saved barks.
+  (whose turn, the round, an ordinary hit), what a button already says (what a ride home pays) or the same thing twice (event + story).
+- An event says what changed for the player and what to do, in numbers from `TUNE` (Death's Door: chance to die; a boss's turn: what it did);
+  plain facts of the road (a ration eaten, hunger) go through `msgNote`, so they show with narration off too.
+- Not shown any more, kept in `NARR` / `BARKS` in case they are wanted again: crit, heroCritTaken, dd, afflict, virtue, extVictory lines,
+  the crit / dd / saved barks, `extCamp`, `LOCATIONS[].found` and `PLACES[].hunger`.

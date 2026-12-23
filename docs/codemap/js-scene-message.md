@@ -1,4 +1,4 @@
-# js/scene-message.js · 111 lines
+# js/scene-message.js · 130 lines
 The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
-Consts: MSG:15
-Functions: msgRead:17 msgPick:19 msgSync:23 msgReset:41 msgCard:44 showEvent:48 msgHold:54 msgNote:58 showGain:62 gainChipHTML:69 narrate:73 msgLine:77 narrRelease:79 narrLeave:81 hint:83 howTo:87 msgTap:89 msgSkip:93 guide:96 hideGuide:100 guideReset:101 msgLogOpen:103 toggleFightLog:109
+Consts: MSG:16
+Functions: msgRead:18 msgPick:20 msgSync:24 msgPlace:45 dockHold:57 msgReset:60 msgCard:63 showEvent:67 msgHold:73 msgNote:77 showGain:81 gainChipHTML:88 narrate:92 msgLine:96 narrRelease:98 narrLeave:100 hint:102 howTo:106 msgTap:108 msgSkip:112 guide:115 hideGuide:119 guideReset:120 msgLogOpen:122 toggleFightLog:128
