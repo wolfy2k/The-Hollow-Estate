@@ -22,7 +22,7 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
   <p class="title-quote">${Tx('“The estate has kept its table set for thirty winters. Tonight, you are expected.”')}</p>
   <div class="title-btns">
    ${saved?`<button class="primary" data-act="continueGame">${Tx('Continue — Week {week}',{week:saved.week})}</button>`:''}
-   <button class="${saved?'':'primary'}" data-act="newGame">${saved?Tx('New Campaign'):Tx('Take Office')}</button>
+   <button class="${saved?'':'primary'}" data-act="newGame">${Tx('New Campaign')}</button>
    <button data-act="showHelp">${Tx('How to Play')}</button>
    <button data-act="showSettings">${Tx('Settings')}</button>
   </div>
