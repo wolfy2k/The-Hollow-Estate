@@ -1,7 +1,7 @@
 # Plan: campaign pace (four options)
 
 Status: **proposals, not built** (2026-12-23). Option A = the lord's hold (kept in mind), option B = the siege,
-option C = wounds + siege, option D = existing numbers only, no new system (recommended now, at the end). Tested in the simulator on a scratch copy of the game; numbers are drafts.
+option C = wounds + siege, option D = existing numbers only, no new system (at the end; recommended now: its change 1 alone). Tested in the simulator on a scratch copy of the game; numbers are drafts.
 
 ## The problem, measured
 48 campaigns of 80 weeks per player. *Strong* = everything the bot can do; *typical* = trinkets and items, no tactics or worksites;
@@ -156,6 +156,21 @@ frustration; still a challenge. 80-week campaigns on a scratch copy, new skills,
 
 With 20 / 5 instead of 25 / 10: weak 27 of 32 at Krakonoš (week 54), 3 lost. Change 2 without change 1 (a bot that picks its start at .65):
 weak 14 of 32 against 6 of 32 today.
+
+## Correction: the weak bot was too weak (owner's doubt, 2026-12-23)
+The "weak" bot never wears a trinket, uses a bandage, works a curio or picks a stun, guard or combo on purpose, in 80 weeks; the "today"
+column above adds a player who never steps back from the best camp. Nobody plays like that. Same bot, stepping back 2 camps after a run
+that lost a hero or reached no camp (24 campaigns each): Krakonoš 7 of 24; with trinkets 17, with items 8, with curios 10, with tactics 9.
+
+A believable weak player does all of it, has no worksites and makes a share of the moves at random (64 campaigns each, Death's Door as today):
+| | Every third move random: today | honest start | Every second move random: today | honest start |
+|---|---|---|---|---|
+| Perkmistr beaten | 60 | 61 | 53 | 61 |
+| Krakonoš beaten | 39 | 51 | 28 | 42 |
+| Heroes lost | 7 | 3-6 | 10-14 | 7-8 |
+| Weeks weaker than before | 25-31 % | 15-24 % | 35 % | 19-25 % |
+
+So change 1 is enough; change 2 is not needed (owner does not like it either). The report's weak player should become this one.
 
 ## What did not work
 - More gold, cheaper gear, more catch-up XP, more HP from camp rest and food, fewer ambushes: within the noise for a weak player.
