@@ -326,6 +326,24 @@
       if (ran > .8 || !kept) return 'hurried walk: ' + ran.toFixed(2) + ' of its time, run kept for the next part: ' + kept;
       return !still || 'a tap while the party stands started a run';
     });
+    await step('hurry: a Quiet Track the board named cannot be hurried, past a find on it or read by Radiant light either', async () => {
+      const T = TUNE.exterior, chance = T.roadCurioChance, done = G.missionsDone, cv = $('#game');
+      const tap = async walk => { // a real tap on the scene early in the walk: did the party run, and what was the hint?
+        const over = walk(); await waitFor(() => scene().transit && scene().transit.travelled > 0, 4000);
+        const said = MSG.hint ? MSG.hint.html : ''; MSG.events = []; msgSync();
+        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: 200, clientY: 200, bubbles: true }));
+        const ran = !!scene().run; await over; return (ran ? 'ran ' : '') + (/hurry/.test(said) ? 'told to hurry' : ''); };
+      const go = async (light, find, room) => { await toExterior({}); G.missionsDone = 0; EXP.torch = light; const out = [];
+        const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i].depth || 0)); if (id == null) return ['no plain leg'];
+        Object.assign(EXP.map.rooms[id], { type: 'empty', cleared: false, uncharted: false }, room); T.roadCurioChance = find ? 1 : 0;
+        out.push(await tap(() => moveExteriorTo(id))); if (find) out.push(await tap(() => leaveCurio())); return out; };
+      try {
+        const got = { plain: await go(60, false), find: await go(60, true), radiant: await go(76, true, { uncharted: true }) };
+        const free = await go(60, false, { uncharted: true });
+        if (!/ran told/.test(free[0])) return 'an unread Uncharted board gave its quiet away: ' + free;
+        return !Object.values(got).flat().some(Boolean) || JSON.stringify(got);
+      } finally { T.roadCurioChance = chance; G.missionsDone = done; }
+    });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;

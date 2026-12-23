@@ -63,6 +63,7 @@
   (foes boards differ by threat: 1-3 swords). A foes board names the party's Fit for that fight as it is now (`roadBoardFit` ->
   `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
   at the same walking pace, burns only `torchMul` of a leg's light and eases `calm` stress from every hero on arrival.
+  It cannot be hurried when its board named it (Radiant light reading an Uncharted board counts), nor past a find or an ambush on it.
 - Light on the road: a stretch drains `torchStep` (~47); resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
   so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, anywhere on the road, in fights too) is what keeps the party
   Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.
