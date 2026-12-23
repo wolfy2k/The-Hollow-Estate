@@ -4,8 +4,10 @@
    and must load in the order listed in index.html. */
 'use strict';
 async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
- if(!C||actor.dead||C.phase==='anim'&&actor.side==='hero'&&false)return;
+ if(!C||actor.dead)return;
  C.phase='anim'; C.selSkill=null; s.selTargetUid=null; hint(''); updateHUD();
+ if(skill.sweep)targets=validTargets(actor,skill); // whichever foe was tapped
+ spendSkill(actor,skill);
  const hostile=skill.to!=='ally'&&skill.to!=='self'&&skill.to!=='allA';
  const kind=skillKind(actor,skill);
  const dir=actor.side==='hero'?1:-1;
@@ -19,12 +21,15 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
  // no camera lean: the lunge, recoil and floaters are the motion
+ skillOwn(actor,skill,fx); if(fx.hpCost)await gsleep(420); // the price is seen before the blow
  await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
- for(const t of live){ if(t.dead)continue;
+ for(const t of live){ if(t.dead||actor.dead)continue;
   await skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir);
  }
  if(fx.moveSelf)shiftUnit(actor,fx.moveSelf);
- if(!hostile&&!fx.heal)clog(Tx('{who} uses {skill}.',{...unitT(actor),skill:skill.n}));
+ if(fx.killCalm&&live.some(t=>t.dead)){ C.heroes.forEach(h=>{ if(!h.dead)h.hero.stress=Math.max(0,h.hero.stress-fx.killCalm); });
+  sayOver(actor,Tx('−{sh} stress',{sh:fx.killCalm}),'#bfe3ff',26); }
+ if(!hostile&&!fx.heal&&!fx.healP)clog(Tx('{who} uses {skill}.',{...unitT(actor),skill:skill.n}));
  // return from lunge
  if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
   await tween(TUNE.ms.lungeReturn,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
@@ -37,7 +42,7 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
 async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   const tst=unitStats(t);
   await skillSupport(actor,skill,t,fx,s);
-  if(!hostile){ if(!fx.heal&&!fx.stressHeal)await gsleep(TUNE.ms.turnEnd); return; }
+  if(!hostile){ if(!fx.heal&&!fx.healP&&!fx.stressHeal)await gsleep(TUNE.ms.turnEnd); return; }
   C.threat=null; // the blow lands: the telegraph has done its job
   const acc=skill.acc+ast.acc;
   const hitChance=clamp(acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
@@ -52,12 +57,13 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    updateHUD(); await gsleep(500); return; }
   const critChance=skill.crit+ast.crit;
   const crit=Math.random()*100<critChance;
+  const fed=!fx.healIf||foeState(t,fx.healIf); // before the blow changes anything
   let dmg=0;
-  if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100);
+  if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t);
    if(t.mark>0)dmg*=TUNE.combat.markMult;
    dmg*=1-tst.prot/100;
    if(crit)dmg*=TUNE.combat.critMult;
-   dmg=Math.max(1,Math.round(dmg)); }
+   dmg=blockBlow(t,Math.max(1,Math.round(dmg))); }
   // impact: hit-stop, recoil, burst — and a minimal few-px jolt only
   // when the blow earns it (crit, lethal, heavy, or a boss slam);
   // ordinary hits move the victim, not the screen
@@ -67,9 +73,11 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    motes(t.x,cy(t),14,'186,140,255');burst(t.x,cy(t),7,'84,56,132',60,1,18,-30,'smoke');
    clog(Tx('{who}’s nerve frays (+{real} stress).',{...unitT(t),real}));
    await gsleep(420); }
+  await skillAfter(actor,t,fx,dmg,fed);
   skillStatus(skill,t,tst,fx,ast);
   if(fx.healSelf&&dmg>0){ const a=healUnit(actor,fx.healSelf,actor);
    floater(actor.x,fy(actor,55),Tx('+{a} HP',{a}),'#9fe86a',24); }
+  await strikeBack(t,actor,dmg);
   updateHUD(); await gsleep(TUNE.ms.windup);
 }
 /* Lunge, projectile flight, or support bell animation. */
@@ -98,7 +106,7 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
 }
 /* Apply heal, stress heal and buff effects to a target. */
 async function skillSupport(actor,skill,t,fx,s){
-  if(fx.heal){ const amt=healUnit(t,RI(fx.heal[0],fx.heal[1]),actor);
+  if(fx.heal||fx.healP){ const [lo,hi]=healRange(fx,unitStats(actor),t.maxHp),amt=healUnit(t,RI(lo,hi));
    if(amt>0)floater(t.x,fy(t,50),Tx('+{amt} HP',{amt}),'#8affb0',32);
    t.glowT=1; groundRing(t,'140,255,170');
    motes(t.x,cy(t),30,'140,255,170'); SFX.heal();
@@ -109,8 +117,9 @@ async function skillSupport(actor,skill,t,fx,s){
    t.hero.stress-=sh; t.glowT=Math.max(t.glowT||0,.7);
    if(sh)floater(t.x,fy(t,50),Tx('−{sh} stress',{sh}),'#bfe3ff',26);
    motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
-  if(fx.buff){ t.buffs=t.buffs.filter(b=>b.src!==skill.key); t.buffs.push({mod:fx.buff,rounds:fx.rounds||2,src:skill.key});
-   floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${k.toUpperCase()}`).join(' '),'#ffe9b8',22);
+  skillBoons(actor,t,fx);
+  if(fx.buff){ addMod(t,fx.buff,fxRounds(t,fx.rounds),skill.key);
+   floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${statName(k)}`).join(' '),'#ffe9b8',22);
    groundRing(t,'255,215,140'); }
 }
 /* Hit feedback, damage application, crit stress and hit-stop. */
@@ -133,6 +142,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    if(crit)SFX.crit(); else SFX.hit();
    const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);
    floater(t.x,fy(t,55),(crit?`${Tx('CRIT')} `:'')+dmg,crit?'#ffd76a':dmg>=TUNE.combat.heavyDmgAbs?'#ffb37a':'#ffffff',dmgSize);
+   comboShow(skill,t,lethal);
    clog(Tx(crit?'{who}’s {skill} CRITS {target} for {dmg}.':'{who}’s {skill} hits {target} for {dmg}.',
     {...unitT(actor),skill:skill.n,target:esc(t.name),dmg})); // before the blow lands: "hits for 10", then "is destroyed"
    await damageUnit(t,dmg,{cause:Tx('Slain by {who}.',unitT(actor))});
@@ -144,30 +154,25 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
   } else { fxImpact(t,skill,dir,false); await gsleep(380); }
 }
 /* Apply bleed, blight, stun, mark, debuff and pull/push. */
-function skillStatus(skill,t,tst,fx,ast){ const pw=d=>Math.max(1,Math.round(d*(1+ast.dmgPct/100))); // training strengthens DoTs
+function skillStatus(skill,t,tst,fx,ast){
   if(!t.dead){
-   if(fx.bleed){ if(Math.random()*100<fx.bleed[2]-tst.bleedRes+TUNE.combat.dotBaseChance){
-     t.dots.bleed={dmg:pw(fx.bleed[0]),rounds:fx.bleed[1]};
-     floater(t.x,fy(t,75),Tx('BLEEDING'),'#ff6a5c',23); }
-    else floater(t.x,fy(t,75),`● ${Tx('resisted')}`,'#c9d4e4',19); }
-   if(fx.blight){ if(Math.random()*100<fx.blight[2]-tst.blightRes+TUNE.combat.dotBaseChance){
-     t.dots.blight={dmg:pw(fx.blight[0]),rounds:fx.blight[1]};
-     floater(t.x,fy(t,75),Tx('BLIGHTED'),'#9fe86a',23); }
-    else floater(t.x,fy(t,75),`☣ ${Tx('resisted')}`,'#c9d4e4',19); }
-   if(fx.stun){ if(!t.stunGuard&&Math.random()*100<fx.stun-((t.side==='enemy'&&ENEMIES[t.key].stunRes)||0)){ t.stun=true;
+   for(const k of ['bleed','blight']){ const d=dotOf(fx,k,ast),bleed=k==='bleed'; if(!d)continue; // training strengthens DoTs
+    if(Math.random()*100<d.chance-tst[k+'Res']+TUNE.combat.dotBaseChance){ t.dots[k]={dmg:d.dmg,rounds:d.rounds};
+     floater(t.x,fy(t,75),bleed?Tx('BLEEDING'):Tx('BLIGHTED'),bleed?'#ff6a5c':'#9fe86a',23); }
+    else floater(t.x,fy(t,75),`${bleed?'●':'☣'} ${Tx('resisted')}`,'#c9d4e4',19); }
+   if(fx.stun){ if(Math.random()*100<stunChance(fx,t)){ t.stun=true;
      floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.bell(); }
     else floater(t.x,fy(t,75),`★ ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
-   if(fx.debuff){ t.buffs=t.buffs.filter(b=>b.src!==skill.key); t.buffs.push({mod:fx.debuff,rounds:fx.rounds||2,src:skill.key});
-    floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${k.toUpperCase()}`).join(' '),'#c9a7e8',21); }
+   if(fx.debuff){ addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
+    floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${statName(k)}`).join(' '),'#c9a7e8',21); }
    if(fx.pull){const r0=rankOf(t);shiftUnit(t,-fx.pull);if(rankOf(t)!==r0)floater(t.x,fy(t,75),Tx('DRAGGED'),'#bfe3ff',22);}
    if(fx.push){const r0=rankOf(t);shiftUnit(t,fx.push);if(rankOf(t)!==r0)floater(t.x,fy(t,75),Tx('SHOVED'),'#bfe3ff',22);}
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
  C.round++;
- allUnits().forEach(u=>{u.buffs=u.buffs.filter(b=>--b.rounds>0);
-  if(u.mark>0)u.mark--; u.stunGuard=false;});
+ allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
  else if(EXP.torch<TUNE.torch.dim)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDim);});
@@ -176,21 +181,21 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
   .map(u=>({u,init:unitStats(u).spd+R(0,TUNE.combat.initRollMax)}))
   .sort((a,b)=>b.init-a.init).map(x=>x.u.uid);
  C.queue=[...C.order];
- C.log.push({round:C.round}); // the top bar names the round
  updateHUD(); await gsleep(TUNE.ms.roundBanner);
  advanceQueue(); }
 async function advanceQueue(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
  while(C.queue.length){ const id=C.queue.shift(),u=unitByUid(id);
   if(!u||u.dead)continue;
+  const again=C.extra===id; C.extra=null; // a borrowed turn: bleed and blight do not tick twice
   C.activeUid=id; C.provUsed=false; C.selSkill=null; scene().selTargetUid=null;
   // step forward highlight
   layoutCombat();
-  snapshotCombat([id,...C.queue]); save(); // reload resumes this exact turn
+  snapshotCombat([id,...C.queue],again); save(); // reload resumes this exact turn
   updateHUD();
   // DoT ticks animate
   let died=false;
-  for(const kind of ['bleed','blight']){ const d=u.dots[kind]; if(!d)continue;
+  for(const kind of ['bleed','blight']){ const d=u.dots[kind]; if(!d||again)continue;
    clog(Tx(kind==='bleed'?'{who} suffers {dmg} bleed damage.':'{who} suffers {dmg} blight damage.',{...unitT(u),dmg:d.dmg}));
    if(kind==='bleed'){SFX.hit();burst(u.x,cy(u),22,'158,16,20',170,.8,3.2,520,'blood');}
    else{SFX.cast();motes(u.x,cy(u),14,'150,230,100');burst(u.x,cy(u),9,'104,160,62',50,1.1,17,-40,'smoke');}
@@ -203,7 +208,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
    if(checkCombatEnd())return;
    if(u.dead){died=true;break;} }
   if(died)continue;
-  if(u.stun){ u.stun=false;u.stunGuard=true;
+  if(u.stun){ u.stun=false;u.dazed=TUNE.combat.dazedRounds;
    floater(u.x,fy(u,60),Tx('STUNNED'),'#ffe9a8',30); SFX.bell();
    clog(Tx('{who} is stunned and loses the turn.',unitT(u)));
    updateHUD(); await gsleep(TUNE.ms.stunSkip); continue; }
@@ -216,7 +221,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
     SFX.stress(); updateHUD(); await msgHold(); continue; }
    C.phase='player'; save();
    srSay(Tx('{x}’s turn',{x:u.name})); // on screen the gold frame and ring say it
-   updateHUD(); return;
+   updateHUD(); turnTips(u); return;
   } else {
    C.phase='anim'; updateHUD(); await gsleep(280);
    enemyAct(u); return; } }
@@ -240,19 +245,19 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
  // the target is chosen BEFORE the lean (same RNG draws, same order) so the
  // stage can mark who is threatened while the enemy winds up
  let targets=validTargets(u,skill);
- if(skill.to!=='allA'&&skill.to!=='allE'&&targets.length>1){
-  targets.sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
-  targets=[Math.random()<TUNE.combat.enemyFocusChance?targets[0]:pick(targets)]; }
+ let saved=null;
+ if(skill.to!=='allA'&&skill.to!=='allE'){ const f=foeTarget(targets); targets=[f.t]; saved=f.guarded; }
  C.threat=targets.filter(t=>t.side==='hero').map(t=>t.uid);
- msgLine(attackText(u,skill,targets));
+ msgLine(attackText(u,skill,targets,saved)); if(saved)sayOver(targets[0],Tx('STEPS IN'),'#ffd76a',25);
  u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(360); u.lean=0;
  if(u.dead||!EXP.combat){ C.threat=null; return; }
  u.nextSkill=null; executeSkill(u,skill,targets); }
 /** The panel's line for an enemy's action: who, whom and what else it may do. */
-function attackText(u,skill,targets){ const fx=skill.fx||{},all=skill.to==='allE',t=targets[0];
+function attackText(u,skill,targets,saved){ const fx=skill.fx||{},all=skill.to==='allE',t=targets[0];
  const p={who:`<b class="foe">${esc(u.name)}</b>`,skill:skill.n,
   target:t?`<b>${t.hero?esc(t.name.split(' ')[0]):esc(t.name)}</b>`:''};
  if(!t||t.side!=='hero')return Tx('{who} uses {skill}',p);
+ if(saved)return Tx('{who} attacks {ally}, but {target} steps in',{...p,ally:`<b>${esc(saved.name.split(' ')[0])}</b>`});
  const may=fx.bleed?Tx('may bleed'):fx.blight?Tx('may blight'):fx.stun?Tx('may stun'):skill.stress?Tx('frays nerves')
   :fx.pull||fx.push?Tx('may drag'):fx.mark?Tx('may mark'):'';
  if(all)return may?Tx('{who} attacks everyone, {may}',{...p,may}):Tx('{who} attacks everyone',p);

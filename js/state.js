@@ -17,19 +17,10 @@ function newHero(cls,level=0){ const female=['warden','witch','pilgrim','nun'].i
  // a standing Graveyard (read straight from G: state.js sits below village-state.js) sends recruits in calm and unflawed
  const graves=!!(G&&G.village&&G.village.houses&&G.village.houses.graveyard);
  const h={id:uid(),name,cls,level,xp:xpForLevel(level),hp:0,stress:graves?0:RI(0,15),quirks:[],affliction:null,virtue:null,
-  weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false,kit:defaultKit()};
+  weapon:0,armor:0,skill:0,trinkets:[],resting:false,resolved:false,pick:3};
  if(Math.random()<.6)h.quirks.push(pick(QUIRKS_POS).key);
  if(!graves&&Math.random()<.45)h.quirks.push(pick(QUIRKS_NEG).key);
  h.hp=maxHp(h); return h; }
-/** Default combat kit: the class's first TUNE.combat.kitSize skills. */
-function defaultKit(){ return [...Array(TUNE.combat.kitSize).keys()]; }
-/** Valid, sorted kit for a hero (repairs old saves and bad data; never empty). */
-function heroKit(h){ const n=CLASSES[h.cls].skills.length;
- const k=[...new Set((Array.isArray(h.kit)?h.kit:[]).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<n))].sort((a,b)=>a-b)
-  .slice(0,TUNE.combat.kitSize);
- return k.length?k:defaultKit(); }
-/** The skills a hero takes into combat. */
-function heroSkills(h){ return heroKit(h).map(i=>CLASSES[h.cls].skills[i]); }
 function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); // temporary stub so newHero can avoid duplicate names
  const start=[]; ['knight','warden','hunter','cantor'].forEach(c=>{const h=newHero(c);h.stress=0;start.push(h);G.roster.push(h);});
  G=keep;
@@ -94,7 +85,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.roster.concat(g.coach).forEach(h=>{ h.quirks=Array.isArray(h.quirks)?h.quirks:[];
   h.trinkets=Array.isArray(h.trinkets)?h.trinkets:[]; h.level=clamp(+h.level||0,0,maxHeroLevel());
   h.xp=Math.max(+h.xp||0,xpForLevel(h.level)); h.stress=clamp(+h.stress||0,0,200); h.weapon=+h.weapon||0;
-  h.armor=+h.armor||0; h.skill=+h.skill||0; h.kit=heroKit(h);
+  h.armor=+h.armor||0; h.skill=+h.skill||0; h.pick=h.pick===4||h.pick===5?h.pick:3; delete h.kit;
   // hp 0 is Death's Door mid-expedition, not a corrupt value — never resurrect to full
   h.hp=(h.hp==null||isNaN(+h.hp))?maxHp(h):clamp(Math.round(+h.hp),0,maxHp(h)); });
  g.roster.concat(g.coach).forEach(h=>{ if(h.work&&!g.works.sites[h.work])h.work=null; });

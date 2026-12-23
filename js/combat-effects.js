@@ -10,7 +10,7 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
  const pct=source?unitStats(source).healPct:0;
  const before=u.hp,real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
- if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)),'good');
+ if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)));
   floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30);}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
  return Math.round(u.hp-before); }
@@ -35,7 +35,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  const obj=virtue?pick(VIRTUES):pick(AFFLICTIONS);
  if(virtue){h.virtue=obj.key;h.affliction=null;h.stress=TUNE.stress.virtueReset;}
  else{h.affliction=obj.key;h.virtue=null;}
- clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}),virtue?'good':'bad');
+ clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}));
  // the panel and the party's flinch carry it — the camera does not move
  showEvent(Tx(virtue?'{h} rises: {mood}':'{h} breaks: {mood}',{...heroT(h),mood:obj.n}),obj.d,{icon:virtue?'sup':'skull',bad:!virtue});
  if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
@@ -53,12 +53,12 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
   if(u.hp<=0&&!wasDd){ u.hp=0; u.dd=true;
    showEvent(Tx('{h} is at Death’s Door',heroT(u.hero)),
     Tx('Each further hit: {n}% to die. Heal to save.',{n:TUNE.stress.ddDeathHit}),{icon:'skull',bad:true});
-   clog(Tx('{h} is at Death’s Door',heroT(u.hero))+'.','bad');
+   clog(Tx('{h} is at Death’s Door',heroT(u.hero))+'.');
    SFX.death(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); } // the fight waits for it once the attacker is back in line (endTurn)
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
-   if(Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
-   else{u.hp=0;floater(u.x,fy(u,60),Tx('REFUSES TO DIE'),'#ff8a7a',24);} } }
+   if(!(u.ward>0)&&Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
+   else{u.hp=0;floater(u.x,fy(u,60),u.ward>0?Tx('THE SONG HOLDS'):Tx('REFUSES TO DIE'),'#ff8a7a',24);} } }
  else if(u.hp<=0)await killEnemy(u);
  if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }
 /** A location boss at half HP: event, story line, bell, burst; the Perkmistr also blows the lantern down. */
@@ -79,7 +79,7 @@ async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
- clog(Tx('{h} has died.',heroTF(h)),'bad');
+ clog(Tx('{h} has died.',heroTF(h)));
  showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
  SFX.death(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
@@ -96,13 +96,14 @@ function shiftUnit(u,delta){ const C=EXP.combat;
  const j=clamp(i+delta,0,arr.length-1); if(i===j)return;
  arr.splice(i,1);arr.splice(j,0,u); layoutCombat(); }
 function skillKind(actor,skill){ const fx=skill.fx||{};
- if(fx.heal||fx.stressHeal||skill.to==='ally'||skill.to==='allA')return 'support';
- if(skill.to==='self')return 'support';
+ if(fx.heal||['ally','allA','self'].includes(skill.to))return 'support';
+ if(skill.look)return 'projectile'; // hero skills say it in the data; foes' by name
+ if(skill.sweep)return 'aoe';
  const n=skill.key;
  if(/Bolt|Shard|Flask|Incendiary|Cloud|Snare|Spit|Stare|Wail|Howl|Gaze|Scream|Bell|Hymn|Dirge|Chastise|Grasp|Whiteout|Heartfreeze|Rules|Service|Chill/.test(n))return 'projectile';
  if(skill.to==='allE')return 'aoe';
  return 'melee'; }
-function projKind(skill){ const n=skill.key;
+function projKind(skill){ const n=skill.key; if(skill.look)return skill.look;
  if(/Bolt|Snare/.test(n))return 'bolt';
  if(/Shard|Grasp|Whiteout|Heartfreeze|Chill/.test(n))return 'ice';
  if(/Flask|Incendiary|Cloud|Spit/.test(n))return 'flask';

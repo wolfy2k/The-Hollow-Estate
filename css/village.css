@@ -699,24 +699,30 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
-/* hero page skills: tap a card to bring it or leave it home; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */
-.hs-slots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:8px}
-.hs-slots i{width:10px;height:10px;border-radius:2px;border:1px solid var(--line-strong);transform:rotate(45deg)}
-.hs-slots i.on{background:var(--gold2);border-color:var(--gold2)}
-.hs-hint{color:#b9ad94;margin:0 2px 8px}
+/* hero page skills by level: three, one of two (tap to swap), the master; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */
+.hs-row{margin:0 0 12px}.hs-row h4{margin:0 0 6px;font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2)}
+.hs-row h4 .small{font-family:'Crimson Pro',Georgia,serif;font-weight:400;color:#b9ad94}
+.hs-tag .bi{width:1.1em;height:1.1em;vertical-align:-.15em}
+.hs-rules{color:#f0e4c6;font-size:var(--fs-meta);line-height:1.3}
 .hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .hp-skill{position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;
  background:rgba(0,0,0,.25);cursor:pointer;transition:border-color .12s,background .12s}
 .hp-skill:hover,.hp-skill:focus-visible{border-color:var(--line-strong);outline:none}
 .hp-skill.on{border-color:var(--gold2);background:linear-gradient(180deg,rgba(201,164,92,.16),rgba(201,164,92,.04))}
 .hp-skill.lock{cursor:default}
-.hp-skill.lock:not(.on){opacity:.5}
+.hp-skill.shut{opacity:.62;border-style:dashed}
 .hs-top{display:flex;align-items:baseline;gap:8px}
 .hs-top b{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-meta);flex:1}
+/* a class's special: the medallion of solid gold (the skill bar has the same, css/expedition.css) */
+.sp-med{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#2a1a08;
+ background:radial-gradient(circle at 38% 28%,#fff0c0,#e3b95c 45%,#9a6b22 100%);box-shadow:0 0 0 1px #2a1a08,0 0 0 2px #d9b365}
+.sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
+.sp-line{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-size:var(--fs-meta);line-height:1.3;color:#f0e4c6}
+.sp-line b{display:block;font-family:Cinzel,serif;color:var(--gold2)}
+.hp-skill.special{grid-column:1/-1}.hp-skill.special .hs-top{align-items:center}
 .hs-tag{font-size:var(--fs-meta);color:#b9ad94;white-space:nowrap}
 .hp-skill.on .hs-tag{color:var(--gold2)}
 .hp-skill .small{color:#cdbd93}
-.hs-num{color:#fff;font-size:var(--fs-meta)}
 .sr-line{display:flex;align-items:center;gap:6px}
 .sr-dots{display:inline-flex;gap:3px}
 .sr-dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(201,164,92,.45)}

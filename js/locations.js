@@ -211,9 +211,10 @@ function setPieceWeight(m){ const F=TUNE.locations.fit,d=k=>{ const e=ENEMIES[k]
 /** The shares of its location's scale a set piece takes: {hp,dmg} in the fight, `fit` in the Fit word. */
 function bossShares(m){ const T=TUNE.locations,b=T.bossShare; return m.objective==='boss'&&T.bossOwn[m.id]||{hp:b,dmg:b,fit:b}; }
 function partyFit(m,ids){ const s=missionScale(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!s||!hs.length)return null;
- if(!bossObjective(m))return fitAgainst(s,hs);
+ if(!bossObjective(m))return {...fitAgainst(s,hs),...foeSkilled(s,s.camp)};
  const b=bossShares(m),sh=(v,k)=>1+(v-1)*k; // set pieces take a share of the scale (foeScaleFor); hp, dmg = the real multipliers
- return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)}; }
+ return {...fitAgainst({hp:sh(s.hp,b.fit),dmg:sh(s.dmg,b.fit)},hs,setPieceWeight(m)),
+  ...foeSkilled({hp:sh(s.hp,b.hp),dmg:sh(s.dmg,b.dmg)},s.camp)}; }
 /** Is a hero of `level0` (0-based) so far below the roster's best that they learn from the veterans (road and locations alike)? */
 function learnsFromVets(level0){ return G.roster.reduce((a,h)=>Math.max(a,h.level),0)-level0>=TUNE.quests.catchUpGap; }
 /** Extra XP of a hero who set out at `level0`: a laggard on a trip that taught something (`xp`), or below a completed (`won`)

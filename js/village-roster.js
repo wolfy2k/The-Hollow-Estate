@@ -124,30 +124,25 @@ function skillRanksHTML(s){ const dots=(on,order,cls)=>order.map(r=>`<i class="$
  return `<span class="sr-line"><span class="sr-dots" title="${
    Tx('Usable from rank {x}',{x:s.from.join(', ')})}">${dots(s.from,[4,3,2,1],'on')}</span>
   <span class="sr-sep">›</span>${to}</span>`; }
-/** What a skill does for this hero in numbers (their gear, training and trinkets counted in; '' = no numbers of its own). */
-function skillNumbers(h,s){ const st=heroStats(h),fx=s.fx||{},heal=v=>Math.round(v*(1+st.healPct/100)),m=(s.mult||0)*(1+st.dmgPct/100);
- const dmg=v=>Math.max(1,Math.round(v*m));
- return [m>0?Tx('Damage {x}–{x2}',{x:dmg(st.dmg[0]),x2:dmg(st.dmg[1])}):'',
-  m>0?Tx('Crit {x}%',{x:Math.max(0,s.crit+st.crit)}):'',
-  fx.heal?Tx('Heal {x}–{x2}',{x:heal(fx.heal[0]),x2:heal(fx.heal[1])}):'',fx.stun?Tx('Stun {stun}%',{stun:fx.stun}):'']
-  .filter(Boolean).join(' · '); }
-/** Skills: the class's skills as cards; tap one to bring it or leave it home (TUNE.combat.kitSize go into combat). */
-function heroKitHTML(h){ const c=CLASSES[h.cls],kit=heroKit(h),n=TUNE.combat.kitSize,full=kit.length>=n;
- const busy=!!(G.expedition&&G.expedition.party.includes(h.id));
- const card=(s,i)=>{ const on=kit.includes(i),num=skillNumbers(h,s),lock=busy||(on?kit.length<=1:full);
-  const tag=on?`✓ ${Tx('In kit')}`:busy?'':full?Tx('Kit full'):Tx('+ Bring');
-  return `<div class="hp-skill${on?' on':''}${lock?' lock':''}" ${lock?'aria-disabled="true"'
-   :`tabindex="0" role="button" data-act="toggleKit" data-a1="${h.id}" data-a2="${i}"`} aria-pressed="${on}"
-   aria-label="${on?Tx('Take out'):Tx('Bring')} ${esc(s.n)}"><div class="hs-top"><b>${s.n}</b><span class="hs-tag">${tag}</span></div>
-   ${skillRanksHTML(s)}
-   ${num?`<span class="hs-num">${num}</span>`:''}<span class="small">${s.desc}</span></div>`; };
- const slots=Array.from({length:n},(_,i)=>`<i class="${i<kit.length?'on':''}"></i>`).join('');
- return `<h3 class="cz hp-h">${Tx('Skills')} <span class="hs-slots" title="${
-   Tx('{length} of {n} skills in the kit',{length:kit.length,n})}">${slots}</span>
-   <span class="small">${Tx('{length}/{n} in the kit',{length:kit.length,n})}</span></h3>
-  ${busy?pgWhy(Tx('On an expedition: the kit is locked until the party returns.'))
-   :`<p class="small hs-hint">${Tx('Tap a skill to bring it or leave it home. Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>`}
-  <div class="hs-grid">${c.skills.map(card).join('')}</div>`; }
+/** Skills by the level that opens them: three from the start, then a fourth to choose, from Level 5 also the master (free swap). */
+function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,busy=!!(G.expedition&&G.expedition.party.includes(h.id));
+ const card=i=>{ const s=sks[i],open=skillOpen(h,i),on=heroHasSkill(h,i),pick=i>2,tap=pick&&open&&!on&&!busy,d=skillDmg(s,st);
+  const tag=!open?`${barIcon('lock')} ${Tx('Level {level}',{level:skillLevel(i)})}`:pick?on?`✓ ${Tx('Chosen')}`:busy?'':Tx('Choose'):'';
+  return `<div class="hp-skill${on?' on':''}${i===c.special.i?' special':''}${open?'':' shut'}${tap?'':' lock'}" ${tap
+   ?`tabindex="0" role="button" data-act="pickSkill" data-a1="${h.id}" data-a2="${i}"
+    aria-label="${Tx('Choose {skill}',{skill:esc(s.n)})}"`:''}>
+   <div class="hs-top">${i===c.special.i?emblem(h.cls):''}<b>${s.n}</b><span class="hs-tag">${tag}</span></div>${skillRanksHTML(s)}
+   <span class="hs-rules">${[...(d?[Tx('{x} damage',{x:d[0]+'–'+d[1]})]:[]),...skillFacts(s,st)].join(' · ')}</span>
+   <span class="small">${s.desc}</span></div>`; };
+ const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
+   ids.map(card).join('')}</div></div>`;
+ return `<h3 class="cz hp-h">${Tx('Skills')} <span class="small">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</span></h3>
+  ${row(Tx('The special'),c.special.say,[c.special.i])}
+  ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
+  ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')
+    :skillOpen(h,3)?Tx('swap for free, any time in the village'):'',[3,4])}
+  ${row(Tx('Level {level}: the master skill',{level:skillLevel(5)}),
+    Tx('may take the place of the fourth'),[5])}`; }
 /** What swapping in trinket t would change against each worn one ('' while a slot is free: nothing would be swapped out). */
 function trinketDiff(h,t){ return h.trinkets.length<2?'':h.trinkets.map(eid=>{ const e=TRINKETS.find(x=>x.id===eid); if(!e)return '';
  const d=[...new Set([...Object.keys(t.mod),...Object.keys(e.mod)])].map(k=>{ const v=(t.mod[k]||0)-(e.mod[k]||0);

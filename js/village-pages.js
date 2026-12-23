@@ -115,7 +115,8 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
  const missing=Object.keys(CLASSES).filter(c=>!names.has(c)),come=missing.filter(classAvailable).map(c=>CLASSES[c].name);
  const bound=missing.length-come.length;
  const card=(h,i)=>`<div class="pg-card"><div class="pg-card-head">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p></div>
-  <div class="pg-card-tags">${heroTags(h)}</div>${h.stress>0?pgStress(h):''}<p class="small pg-desc">${CLASSES[h.cls].desc}</p>
+  <div class="pg-card-tags">${heroTags(h)}</div>${h.stress>0?pgStress(h):''}${specialLine(h.cls)}
+  <p class="small pg-desc">${CLASSES[h.cls].desc}</p>
   ${uiBtn({label:Tx('Recruit {h}{cost}',{...heroT(h),cost:recruitCost(h)?` · ${recruitCost(h)}g`:''}),act:'recruit',a1:i,
    disabled:full||G.gold<recruitCost(h),cls:'btn-block',aria:
      Tx('Recruit {h}, {name}, {cost} gold',{...heroTF(h),name:CLASSES[h.cls].name,cost:recruitCost(h)})})}

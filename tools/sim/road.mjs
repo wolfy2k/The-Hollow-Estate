@@ -19,7 +19,7 @@
 import { playFight } from './fight.mjs';
 import { curioWorth } from './player.mjs';
 
-export const ROAD_DEFAULTS = { oilAt: 50, oilCamp: 50, flee: true, boards: 'read', curios: 'skip', hp: 50, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
+export const ROAD_DEFAULTS = { oilAt: 50, oilCamp: 50, flee: true, boards: 'read', curios: 'skip', hp: 50, feed: 0, stress: 80, maxCamps: 40, press: 'Fair', flare: true };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Fit index (0 Comfortable .. 3 Brutal) of a Foes board `threat` ahead by `dd` steps, for the party as it is now (the signpost). */
 const fitAt = (ctx, threat, dd) => { const f = ctx.roadBoardFit({ threat, depth: (ctx.EXP.depth || 0) + dd }); return f ? FITS.indexOf(f.label) : 3; };
@@ -50,6 +50,14 @@ function pickBoard(ctx, p) {
       return v.threat === 0 ? 5 : v.threat < 3 ? 1 + v.threat / 100 : 7; } // unread Fit: take Weak/Foes, avoid Hard; unread size: wary
     return (mode === 'fight' ? 1 : 7) + (v.threat || 2) / 10; };
   return rooms.map((r, i) => [rank(r) + i / 1000, r]).sort((a, b) => a[0] - b[0])[0][1];
+}
+
+/** --feed=N (default 0 = off): before the way home the pack feeds a hero under N% HP, while the rations can still lift one over it.
+    Of use only where wounds outlast the trip (docs/PLAN-PACE.md, option C); in today's game every hero heals fully at home. */
+export async function feedBeforeHome(w, pct) {
+  const ctx = w.ctx, E = ctx.EXP, near = h => h.hp < ctx.maxHp(h) * pct / 100 && h.hp > ctx.maxHp(h) * pct / 100 - 5 * E.prov.food;
+  while (pct && E && !E.over && E.prov.food > 0 && ctx.partyHeroes().some(near)) {
+    const had = E.prov.food; ctx.eatFood(); await w.settle(); if (E.prov.food === had) break; }
 }
 
 /** Turn-home reason at a camp ('' = march on). */
@@ -115,7 +123,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
       rec.camps = E.camp - (E.startCamp || 0);
       if (onCamp) onCamp(E.camp, ctx);
       const why = homeWhy(ctx, p, startN);
-      if (why) { rec.why = why; snap(ctx, rec); ctx.extractAtMilestone(); await w.settle();
+      if (why) { await feedBeforeHome(w, p.feed); rec.why = why; snap(ctx, rec); ctx.extractAtMilestone(); await w.settle();
         if (!E.over) throw new Error('Ride Home did not end the run (scene busy?)');
         break; }
     }

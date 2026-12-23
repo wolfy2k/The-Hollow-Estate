@@ -165,8 +165,9 @@
         const m = MISSIONS.find(x => x.id === id), s = missionScale(m), b = T.bossOwn[id] || { hp: T.bossShare, dmg: T.bossShare };
         EXP = /** @type {any} */ ({ mode: 'interior', missionId: id, tier: m.tier, locScale: s, party: ids });
         const f = foeScaleFor(ENEMIES[key]), mate = foeScaleFor(ENEMIES.widow), p = partyFit(m, ids); EXP = null;
-        if (Math.abs(f.hp - (1 + (s.hp - 1) * b.hp)) > 1e-9 || Math.abs(f.dmg - (1 + (s.dmg - 1) * b.dmg)) > 1e-9) return id + ' scale ' + JSON.stringify(f);
-        if (mate.hp !== s.hp) return id + ': an escort lost its full scale';
+        const want = foeSkilled({ hp: 1 + (s.hp - 1) * b.hp, dmg: 1 + (s.dmg - 1) * b.dmg }, s.camp);
+        if (Math.abs(f.hp - want.hp) > 1e-9 || Math.abs(f.dmg - want.dmg) > 1e-9) return id + ' scale ' + JSON.stringify(f);
+        if (mate.hp !== foeSkilled(s, s.camp).hp) return id + ': an escort lost its full scale';
         if (Math.abs(p.hp - f.hp) > 1e-9) return id + ': embark says ×' + p.hp + ', the fight has ×' + f.hp;
       }
       return true;
@@ -445,7 +446,7 @@
       const cantor = C.heroes.find(u => u.hero.cls === 'cantor');
       if (!cantor) return 'no cantor';
       C.activeUid = cantor.uid; updateHUD();
-      const i = skillsOf(cantor).findIndex(sk => sk.to === 'ally' && sk.fx && sk.fx.heal);
+      const i = skillsOf(cantor).findIndex(sk => sk.to === 'ally' && sk.fx && sk.fx.healP);
       selectSkill(i);
       const target = C.heroes[0], hp = target.hp, s = scene();
       if (s.selTargetUid === target.uid) return 'fixture needs two different targets';
@@ -466,6 +467,7 @@
     await step('combat: unavailable skill cancels the previous selection', async () => {
       const C = await toCombat({ enemies: 'servant' });
       const u = C.heroes.find(h => h.hero.cls === 'cantor'); C.activeUid = u.uid;
+      u.cd = { [skillsOf(u)[2].key]: 2 }; // resting: ready in two rounds
       const sks = skillsOf(u), good = sks.findIndex(sk => !skillDisabledReason(u, sk));
       const bad = sks.findIndex(sk => !!skillDisabledReason(u, sk));
       if (good < 0 || bad < 0) return 'fixture needs usable and unavailable skills';
@@ -565,7 +567,7 @@
         st.text = text; applySettings();
         for (const u of C.heroes) {
           C.activeUid = u.uid; updateHUD(); await sleep(350);
-          if ($$('.skill-card').length !== 4) return 'not all four skills are available';
+          if ($$('.skill-card').length !== heroSkills(u.hero).length) return 'not all skills are on the bar';
           for (const card of $$('.skill-card')) {
             const r = card.getBoundingClientRect();
             if (r.height < 44 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight)

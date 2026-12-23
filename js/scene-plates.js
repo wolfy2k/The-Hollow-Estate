@@ -102,9 +102,23 @@ const INTENT_GLYPH={unseen:'?',attack:'⚔',heavy:'⚔+',aoe:'⚔⚔',stress:'�
    cleared nextSkill, so intentOf would re-roll the next skill. It reads
    the cache instead (set here, and by enemyAct). */
 function intentCached(u,C){ if(C.phase==='anim')return u._intent||null;
- const key=C.round+'|'+C.activeUid+'|'+C.heroes.length+'|'+C.enemies.indexOf(u)+'|'+(u.stun?1:0)+'|'+u.nextSkill;
+ const key=C.round+'|'+C.activeUid+'|'+C.heroes.length+'|'+C.enemies.indexOf(u)+'|'+(u.stun?1:0)+'|'+u.nextSkill
+  +'|'+C.heroes.map(h=>h.taunt>0&&!h.stun?1:0).join('');
  if(!u._intent||u._intentKey!==key){ u._intent=intentOf(u); u._intentKey=key; }
  return u._intent; }
+/** A small shield, centred on x, y: the guard's chip and the end of the guard line (drawn: fonts rarely have the sign). */
+function shieldMark(ctx,x,y,h,col){ const w=h*.42; ctx.save(); ctx.fillStyle=col; ctx.beginPath();
+ ctx.moveTo(x-w,y-h*.42); ctx.quadraticCurveTo(x,y-h*.62,x+w,y-h*.42); ctx.lineTo(x+w,y);
+ ctx.quadraticCurveTo(x+w*.8,y+h*.35,x,y+h*.55); ctx.quadraticCurveTo(x-w*.8,y+h*.35,x-w,y); ctx.closePath(); ctx.fill(); ctx.restore(); }
+/** Who guards whom: a gold line along the floor from the guard to the guarded, a shield at the guarded end. */
+function drawGuardLinks(ctx,C,t,rm){ C.heroes.forEach(u=>{ const g=!u.dead&&guardOf(u); if(!g)return;
+ const x0=g.homeX,y0=g.homeY+6,x1=u.homeX,y1=u.homeY+6,mx=(x0+x1)/2,my=Math.max(y0,y1)+(PORTRAIT?14:20);
+ const line=(w,col)=>{ ctx.lineWidth=w; ctx.strokeStyle=col; ctx.beginPath(); ctx.moveTo(x0,y0);
+  ctx.quadraticCurveTo(mx,my,x1,y1); ctx.stroke(); };
+ ctx.save(); ctx.lineCap='round'; line(6,'rgba(20,12,4,.6)'); ctx.setLineDash([9,6]); ctx.lineDashOffset=rm?0:-t*14;
+ line(2.6,'rgba(255,215,106,.95)');
+ ctx.restore(); const sx=(x0+2*mx+x1)/4,sy=(y0+2*my+y1)/4;
+ shieldMark(ctx,sx,sy,21,'rgba(20,12,4,.85)'); shieldMark(ctx,sx,sy,16,'#ffd76a'); }); }
 /* Statuses as small glyph chips on the plate — full names live in the
    tap-to-inspect preview, never as text stacked over the body. The intent
    chip (filled, [glyph,col,true]) is always leftmost; at most 3 chips,
@@ -112,11 +126,16 @@ function intentCached(u,C){ if(C.phase==='anim')return u._intent||null;
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
   const it=intentVeil(intentCached(u,C));
-  if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.col,true,it.short||'',it.tgt||'']); }
+  if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.lured?'#ff9a4a':it.col,true,it.short||'',it.tgt||'']); }
  if(u.dd)chips.push([`☠ ${Tx('DD')}`,'#ff5040']);
+ if(u.taunt>0)chips.push(['‼'+u.taunt,'#ff9a4a']);
+ if(u.guard&&guardOf(u))chips.push([String(u.guard.r),'#ffd76a',false,'','','shield']);
+ if(u.block>0)chips.push(['½'.repeat(u.block),'#bfe3ff']);
+ if(u.ward>0)chips.push(['∞'+u.ward,'#ffe9b8']);
+ if(u.riposte)chips.push(['⚔'+u.riposte.r,'#ffd76a']);
  if(u.dots&&u.dots.bleed)chips.push(['●'+u.dots.bleed.rounds,'#ff6a5c']);
  if(u.dots&&u.dots.blight)chips.push(['☣'+u.dots.blight.rounds,'#9fe86a']);
- if(u.stun)chips.push(['★','#ffe9a8']);
+ if(u.stun)chips.push(['★','#ffe9a8']); else if(u.dazed>0)chips.push(['☆'+u.dazed,'#ffe9a8']);
  if(u.mark>0)chips.push(['◎'+u.mark,'#ff9ecf']);
  const buffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v>0));
  const debuffR=(u.buffs||[]).filter(b=>Object.values(b.mod).some(v=>v<0));
@@ -170,21 +189,22 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
    if(!intent)return glyph;
    if(!short)return glyph+tg([0,0,0,0,tgt]);
    return `${glyph} ${short}${tg([0,0,0,0,tgt])}`; });
-  const measure=lbls=>lbls.map(txt=>Math.max(CH+4,ctx.measureText(txt).width+8));
+  const icW=o.chips.map(c=>c[5]?CH*.72:0),measure=lbls=>lbls.map((txt,i)=>Math.max(CH+4,ctx.measureText(txt).width+8+icW[i]));
   let widths=measure(labels),total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap;
   if(total>w-8&&o.chips[0]&&o.chips[0][2]&&o.chips[0][3]&&o.chips.length>1){
    labels[0]=o.chips[0][0]+tg(o.chips[0]); widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   if(total>w-8){ cfs=Math.max(10,cfs*(w-8)/total);
    ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
-   widths=labels.map(txt=>Math.max(CH,ctx.measureText(txt).width+7));
+   widths=labels.map((txt,i)=>Math.max(CH,ctx.measureText(txt).width+7+icW[i]));
    total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   let cx=px-total/2;
-  o.chips.forEach(([,col,intent],i)=>{ const cw=widths[i],txt=labels[i];
+  o.chips.forEach(([,col,intent,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
    ctx.fillStyle=intent?'rgba(30,12,12,.94)':'rgba(255,255,255,.07)';
    ctx.beginPath();ctx.roundRect(cx,cy2,cw,CH,4);ctx.fill();
    if(intent){ ctx.save();ctx.globalAlpha*=.32;ctx.fillStyle=col;ctx.fill();ctx.restore(); }
    ctx.strokeStyle=col;ctx.lineWidth=intent?1.6:1;ctx.stroke();
-   ctx.fillStyle=intent?'#fff':col;ctx.fillText(txt,cx+cw/2,cy2+CH/2+cfs*.34);
+   ctx.fillStyle=intent?'#fff':col;ctx.fillText(txt,cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34);
+   if(icon)shieldMark(ctx,cx+3+icW[i]/2,cy2+CH/2,CH*.6,col);
    cx+=cw+gap; }); }
  ctx.restore();
  const rect={top,w,x:px,bot:top+hgt};

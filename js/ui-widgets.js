@@ -59,7 +59,6 @@ const BAR_ICONS={
  tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2.2h5.4c0-1 .3-1.7.9-2.2A6 6 0 0 0 12 3z"/>',
  stop:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
  tent:'<path d="M12 5L3 20h18zM12 5l-1.5-2M12 5l1.5-2M12 12l-4 8M12 12l4 8"/>',
- down:'<path d="M6 9l6 6 6-6"/>',up:'<path d="M6 15l6-6 6 6"/>',
  chest:'<path d="M3.5 11c0-3.5 1.8-5.5 4.5-5.5h8c2.7 0 4.5 2 4.5 5.5v8.5h-17zM3.5 11.5H10M14 11.5h6.5M10 10h4v4h-4z"/>',
  swords:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  bag:'<path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2M5.5 8h13l1.5 12.5H4zM9 12.5h6"/>',
@@ -74,6 +73,7 @@ const BAR_ICONS={
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  sup:'<path d="M12 20.5C7 17 3.5 13.5 3.5 9.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8.5 1.8c0 4.2-3.5 7.7-8.5 11.2z"/>',
  ctl:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6"/>',
+ lock:'<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>',
  // where a way leads (pouches of the walking belt)
  spark:'<path d="M12 3c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9z"/>',
@@ -85,6 +85,29 @@ const BAR_ICONS={
  cross:'<path d="M12 3v18M7 8.5h10M9 21h6"/>',flag:'<path d="M6 21V4h12l-3.5 4 3.5 4H6"/>'};
 /** @param {string} k */
 function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }
+/** The emblem of each class's special skill (CLASSES[cls].special), drawn like BAR_ICONS. */
+const EMBLEM={
+ knight:'<path d="M12 3l7.5 2.5v6c0 5-3.2 8-7.5 9.5-4.3-1.5-7.5-4.5-7.5-9.5v-6z"/><path d="M12 7.5v8.5M8.5 11h7"/>',
+ warden:'<path d="M7 21.5L16 4C10 2 4.8 4.5 2.5 10 7 7.2 11 7 14.2 7.6M8.8 13.2l4 2"/>',
+ witch:'<path d="M12 2.5v7M12 14.5v7M3.8 7.2l5.4 3.2M14.8 13.6l5.4 3.2M20.2 7.2l-5.4 3.2M9.2 13.6l-5.4 3.2M9.5 4L12 6.5'
+  +' 14.5 4M9.5 20l2.5-2.5 2.5 2.5"/>',
+ alchemist:'<path d="M9 9.5V6M15 9.5V6M8 6h8M9 9.5a6.3 6.3 0 1 0 6 0M6.5 14.5h11"/><path d="M12 3.5V1.5M7.5 3L6 1.5M16.5 3L18 1.5"/>',
+ hunter:'<path d="M12 12c-3 0-5.4 3-5.4 5.6 0 1.6 1.2 2.5 2.7 2.5 1 0 1.7-.5 2.7-.5s1.7.5 2.7.5c1.5 0 2.7-.9 2.7-2.5C17.4'
+  +' 15 15 12 12 12z"/><ellipse cx="4.6" cy="11.5" rx="1.6" ry="2.3"/><ellipse cx="9" cy="6.3" rx="1.7" ry="2.6"/><ellipse cx="15" cy="6.3" rx="1.7" ry="2.6"/><ellipse cx="19.4" cy="11.5" rx="1.6" ry="2.3"/>',
+ cantor:'<path d="M9 18V5l10-2v13M9 8.5l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+ reaver:'<path d="M12 21.5V14C7 13 4.5 9 4.5 3M12 14c5-1 7.5-5 7.5-11M5.3 8.5L2 7M18.7 8.5L22 7M8.3 11.8V6M15.7 11.8V6"/>',
+ hussite:'<path d="M2 12h6M5.5 9L8.5 12l-3 3M22 12h-6M18.5 9l-3 3 3 3M12 2v6M9 5.5l3 3 3-3M12 22v-6M9 18.5l3-3 3 3"/>',
+ pilgrim:'<path d="M12 2v3.5M12 5.5L6 12M12 5.5L18 12M12 5.5V12M4.5 12h15c0 4.2-3.3 7-7.5 7s-7.5-2.8-7.5-7zM9 22h6"/>',
+ nun:'<path d="M8.7 7h6.6M8.7 17h6.6M9.5 7c0 3 1.8 3.7 2.5 5 .7-1.3 2.5-2 2.5-5M9.5 17c0-3 1.8-3.7 2.5-5 .7 1.3 2.5 2'
+  +' 2.5 5"/><path d="M20.3 8A9.2 9.2 0 1 0 21.2 12M21 3.5V8.3h-4.8"/>',
+ zealot:'<path d="M12 2.5c.7 4 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.9 1.8-4 2.2-6.4 1.3.7 2 1.8 2.2 2.9.9-1.8 1.5-4'
+  +' 1.1-7.3z"/><path d="M12 21.5v-4M10 19.5h4"/>',
+ harpooner:'<circle cx="15" cy="4.5" r="2"/><path d="M15 6.5V15a4.7 4.7 0 0 1-9.4 0v-3.5M2.8 14.3l2.8-3.3 3 3"/>'};
+/** The gold medallion of a class's special. */
+const emblem=cls=>`<span class="sp-med" aria-hidden="true"><svg class="bi" viewBox="0 0 24 24">${EMBLEM[cls]}</svg></span>`;
+/** One line for a class: its emblem, the special's name and what it does (Stagecoach cards). */
+function specialLine(cls){ const c=CLASSES[cls]; return `<div class="sp-line">${emblem(cls)}<span><b>${c.skills[c.special.i].n}</b> ${
+ c.special.say}</span></div>`; }
 /** The line icon of a provision (PROVISIONS): the same drawing in the storehouse, the pack, the supply belt and in a fight.
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }

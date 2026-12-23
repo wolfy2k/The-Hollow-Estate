@@ -36,8 +36,6 @@ function renderExpedition(){ const s=scene(); s.ended=false;
     attrs:'aria-haspopup="dialog"',label:Tx('Menu')})}
   </div>
   <div id="msg" data-act="msgTap"></div>
-  <button id="msg-tab" data-act="toggleFightLog" aria-label="${Tx('What happened in this fight')}" hidden>${barIcon('down')}</button>
-  <div id="msg-log" data-act="toggleFightLog" hidden></div>
   <div id="dock">
    <div id="midstrip"><div id="preview"></div><div id="action-bar"></div></div>
    <div id="skill-bar"></div>
@@ -183,7 +181,8 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
    const done=C.queue&&!C.queue.includes(uid2)&&C.activeUid!==uid2;
    const role=C.activeUid===uid2?` — ${Tx('acting now')}`:uid2===nextUid?` — ${Tx('acts next')}`:done?` — ${Tx('already acted')}`:'';
    return `<div class="chip ${u.side} ${C.activeUid===uid2?'active':''} ${uid2===nextUid?'next':''} ${done?'done':''}" title="${esc(u.name)}${role}">
-    <img src="${u.img}" alt="">${u.dd?'<div class="chip-dd">☠</div>':''}</div>`;}).join(''); }
+    <img src="${u.img}" alt="">${u.dd?'<div class="chip-dd">☠</div>':''}${
+     C.extra===uid2?`<div class="chip-again" title="${Tx('acts again at once')}">+1</div>`:''}</div>`;}).join(''); }
  else chips.innerHTML='';
  hudLoot(); hudFit();
  renderActionBar(); renderSkillBar(); renderPreview(); renderMinimap(); syncMid(); sceneLabel(); }

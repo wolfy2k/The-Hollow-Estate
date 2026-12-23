@@ -12,7 +12,10 @@
   height: a shorter dock shows painted ground, a taller one overlays the foreground, heroes never jump. Keep phone docks to 2 rows (walking: the belt, ways on | supplies, is always the bottom row, like the fight belt; the cards for what to do here stand above it; at a camp no taller than ~115 px, or the message panel jumps up over the signpost. A word that does not fit is dropped for its icon, never cut). The dock has no background, walking or fighting:
   its pieces float over the ground and taps between them reach the canvas. Fight actions are `combatBelt` (`scene-skillbar`);
   after them come only the items that would help the acting hero now (`combatProvs`), everything carried is listed behind the Bag.
-- **Combat**: rank 1 = front. Heroes fight with their kit (`heroSkills(h)`: `TUNE.combat.kitSize` = 4 of the class's 5 skills, chosen in the hero page); enemies use all their skills (`skillsOf`). Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`; outside a fight `addStress` sets `h.breaking` instead, rolled by `settleBreaks` on arriving in a room, crossroads or camp and after a won fight, so resting first does not undo it); an enemy skill's stress is `skillStress(sk)`
+- **Combat**: rank 1 = front. A class has six skills opened by level (`TUNE.combat.skillLevels`, `heroSkills(h)` in `js/skills.js`): three from Level 1 and a fourth at Level 3, one of two; at Level 5 the once-per-fight master skill
+  joins that choice (`h.pick`, swapped free on the hero page). Never more than four in a fight (owner, 2026-12-23). Rules in `js/combat-rules.js`: rest (`cd`) and uses per fight (`uses`), combos (`vs`: marked, stunned, bleeding, blighted, under half HP),
+  guard, taunt, block, ward, strike back, extra turn, Dazed after a stun; durations count the target's own turns. Every word about a skill (card, preview, hero page) comes from `skillFacts`/`skillTags`, never typed by hand.
+  Foes answer the later skills through `TUNE.combat.foeSkill` (`foeSkilled`, in every fight; the difficulty words of Fit do not count it). Enemies use all their skills (`skillsOf`). Enemy telegraphs come from `nextSkillOf`/`intentOf` and must be the skill actually used. Stress goes through `applyStress` (queues resolve checks, flushed by `flushResolves`; outside a fight `addStress` sets `h.breaking` instead, rolled by `settleBreaks` on arriving in a room, crossroads or camp and after a won fight, so resting first does not undo it); an enemy skill's stress is `skillStress(sk)`
   (listed value × `TUNE.stress.enemyMult`, the tooltip uses it too) and reaching max stress goes through `heartAttack(h)` (event on the message panel, 0 HP). Retreat is refused during a fight; use Flee (`TUNE.combat.fleeChance`, `fleeStressOk`; foes you fled heal `fledHeal` of max HP before the rematch, kills stay; on the road a successful flight also drops `fleeGoldLoss` = `fleeGoldDrop` of carried gold, at least `fleeGoldMin`, and `fleeTorch` light). **A boss fight (`room.type==='boss'`) cannot be fled** (`isBossFight()`: the button is dimmed, `askFlee`/`fleeCombat` refuse).
 - **Canvas**: draw order matters; nameplates are queued in `s._plateQ` and drawn last. Sprite cache `FIGCACHE` is LRU. Do not allocate per frame in hot loops.
 - **Mine chambers** (`scene-interior-mine.js` + `-mine-decor.js`, props `scene-props-mine.js`) use the estate's model below with their own looks (`mineLook`: adit,
@@ -48,8 +51,8 @@
 ## Messages (one panel)
 Owner's rule: **one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
 (`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
-- Place: wide screens under the top bar; upright phones on the ground under the party's feet, in larger type when it fits (`msgPlace`, class
-  `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
+- Place: wide screens under the top bar; upright phones at the bottom, 8 px above the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
+  class `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
   turn) it stands just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
   a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: above the dock in a fight, under the top bar while walking.
 - `showEvent(title,sub,{icon,bad,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn
@@ -57,11 +60,10 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   turn Space and Enter belong to the skill). With another
   event waiting, in a fight, it makes way after `TUNE.ms.eventQueue`.
 - `showGain(title,gainTake(),{story,note})`: what a fight, chest or find gave, one total (`gainLoot` / `gainAdd` collect it). Stays until the
-  party moves on (`narrRelease`); the Bag keeps the last one (`EXP.lastGain`).
+  party moves on (`narrRelease`); the Pack keeps the last one (`EXP.lastGain`).
 - `guide` / `tut`: a tip with "Got it". `narrate(text)`: a quiet line of story, in a fight only with `fight=true` (its start, a boss).
   `msgLine(html)`: who attacks whom. `msgNote(text)` / `toast`: the answer to a tap that did nothing, shown at once.
 - `hint(howTo(text))`: how to walk and what to tap, only on the first `TUNE.expedition.hintRuns` expeditions. Fights have no hint.
-- `clog(msg,tone)` writes the fight log, opened by the small tab (`#msg-tab`) that shows on the player's turn when the panel rests.
 - New text in an expedition: pick one of these, never a new element. Do not add a message for what a number or a frame already shows
   (whose turn, the round, an ordinary hit), what a button already says (what a ride home pays) or the same thing twice (event + story).
 - An event says what changed for the player and what to do, in numbers from `TUNE` (Death's Door: chance to die; a boss's turn: what it did);

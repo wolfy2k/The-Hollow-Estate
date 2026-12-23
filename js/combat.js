@@ -13,7 +13,7 @@ function activeUnit(){ const C=EXP.combat; return C?unitByUid(C.activeUid):null;
 function curSkill(){ const u=activeUnit(),C=EXP.combat;
  if(!u||C.selSkill==null)return null; return skillsOf(u)[C.selSkill]; }
 function usableSkills(u){ const rank=rankOf(u)+1;
- return skillsOf(u).filter(sk=>sk.from.includes(rank)&&validTargets(u,sk).length); }
+ return skillsOf(u).filter(sk=>sk.from.includes(rank)&&skillReady(u,sk)&&validTargets(u,sk).length); }
 /* the enemy's next skill is rolled once and kept, so the telegraph is the truth */
 function nextSkillOf(u){ const usable=usableSkills(u);
  if(!usable.length){ u.nextSkill=null; return null; }
@@ -24,7 +24,9 @@ function rankSpan(rs){ const a=[...rs].sort((x,y)=>x-y),run=a.every((r,i)=>!i||r
  return a.length>1&&run?a[0]+'–'+a[a.length-1]:a.join(','); }
 /* Intent plus whom it aims at (`tgt`: hero ranks, or "all"), from the very skill nextSkillOf keeps. */
 function intentOf(u){ const it=intentBase(u),sk=!u.stun&&u.nextSkill?byKey(skillsOf(u),u.nextSkill):null;
- if(sk&&it.kind!=='move')it.tgt=Array.isArray(sk.to)?rankSpan(sk.to):'all';
+ if(sk&&it.kind!=='move'){ it.tgt=Array.isArray(sk.to)?rankSpan(sk.to):'all';
+  if(Array.isArray(sk.to)){ const lure=validTargets(u,sk).find(t=>t.taunt>0&&!t.stun);
+   if(lure){ it.tgt=String(rankOf(lure)+1); it.lured=true; } } }
  return it; }
 function intentBase(u){
  if(u.stun)return{label:`★ ${Tx('stunned')}`,short:Tx('Stun'),col:'#ffe9a8',kind:'stun'};
@@ -58,10 +60,10 @@ function unitStats(u){ let base;
 /** Foe scale ({hp,dmg}) for one enemy kind: the road's depth scale, a location mission's scale (EXP.locScale, a boss takes
     bossShares of it), or null = the mission-tier rules. */
 function foeScaleFor(e){
- if(isExterior())return e.boss?null:extFoeScale();
+ if(isExterior())return e.boss?null:foeSkilled(extFoeScale(),extLevel(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth));
  const s=EXP.locScale; if(!s)return null;
- if(!e.boss&&mission().objective!=='captive')return {hp:s.hp,dmg:s.dmg}; // the captors are a set piece too
- const b=bossShares(mission()); return {hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg}; }
+ if(!e.boss&&mission().objective!=='captive')return foeSkilled(s,s.camp); // the captors are a set piece too
+ const b=bossShares(mission()); return foeSkilled({hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg},s.camp); }
 function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScaleFor(e);
  // boss HP is authored (a location boss scales by a share); interior minis too; road and location foes scale with their camp
  const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;
@@ -133,7 +135,7 @@ async function enterRoomCombat(opts){ const s=scene();
  if(!roadAmbush)room.fled=null;
  EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
-  selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
+  selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;
@@ -171,14 +173,13 @@ async function enterRoomCombat(opts){ const s=scene();
  tut('combat',Tx('The dots on a skill show the ranks it works from and the ranks it hits.{kbd}',
    {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  await msgHold(); if(EXP.combat)nextRound(); }
-/** One sentence of what just happened: the fight log behind the panel's tab, and screen readers. tone: 'bad' | 'good' | ''. */
-function clog(msg,tone=''){ if(EXP.combat){ EXP.combat.log.push({t:msg,tone}); srSay(msg); }
- expLog(msg); }
+/** One sentence of what just happened: said to screen readers and kept in the expedition's log. */
+function clog(msg){ if(EXP.combat)srSay(msg); expLog(msg); }
 function validTargets(actor,skill){ const C=EXP.combat; if(!actor||!skill)return [];
  const foes=actor.side==='hero'?C.enemies:C.heroes;
  const allies=actor.side==='hero'?C.heroes:C.enemies;
  if(skill.to==='self')return [actor];
- if(skill.to==='ally')return allies.filter(u=>!u.dead);
+ if(skill.to==='ally')return allies.filter(u=>!u.dead&&!(u===actor&&skill.fx&&(skill.fx.guard||skill.fx.extra)));
  if(skill.to==='allE')return foes.filter(u=>!u.dead);
  if(skill.to==='allA')return allies.filter(u=>!u.dead);
  return foes.filter((u,i)=>!u.dead&&skill.to.includes(i+1)); }

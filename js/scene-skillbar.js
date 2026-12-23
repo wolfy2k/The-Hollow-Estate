@@ -76,34 +76,34 @@ function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
   if(on)s+=cur?'<span class="pip-cur">●</span>':'●';
   else s+=`<span class="off${cur?' pip-cur':''}">○</span>`; }
  return s; }
-/** A heal roll as the healer will really give it (training and trinkets raise it, see healUnit). */
-const healShown=(v,ast)=>Math.round(v*(1+ast.healPct/100));
-/* Derive compact stat/effect tags and role accent from a skill definition. */
-function skillCardMeta(u,sk){ const fx=sk.fx||{},ast=unitStats(u),tags=[];
- const isSup=sk.to==='ally'||sk.to==='self'||sk.to==='allA';
- if(sk.mult>0){ const m=sk.mult*(1+ast.dmgPct/100);
-  const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
-  tags.push((sk.to==='allE'?`${Tx('All')} `:'')+`${lo}–${hi}`); }
- if(fx.heal)tags.push(Tx('Heal {healShown}–{healShown2}',{healShown:healShown(fx.heal[0],ast),healShown2:healShown(fx.heal[1],ast)}));
- if(fx.stressHeal)tags.push(Tx('{x}−{stressHeal} Str',{x:sk.to==='allA'?`${Tx('Party')} `:'',stressHeal:fx.stressHeal}));
- if(fx.stun)tags.push(Tx('Stun {stun}%',{stun:fx.stun}));
- if(fx.mark)tags.push(Tx('Mark'));
- if(fx.pull)tags.push(Tx('Pull {pull}',{pull:fx.pull}));
- if(fx.push)tags.push(Tx('Push {push}',{push:fx.push}));
- if(fx.bleed)tags.push(Tx('Bleed'));
- if(fx.blight)tags.push(Tx('Blight'));
- if(fx.buff){ const ks=Object.keys(fx.buff).map(k=>k.toUpperCase()).slice(0,2).join('/');
-  tags.push(`+${ks}`); }
- if(fx.debuff){ const ks=Object.keys(fx.debuff).map(k=>k.toUpperCase()).slice(0,2).join('/');
-  tags.push(`−${ks}`); }
- if(fx.moveSelf)tags.push(fx.moveSelf<0?Tx('Fwd {x}',{x:-fx.moveSelf}):Tx('Back {moveSelf}',{moveSelf:fx.moveSelf}));
- const isCtl=!isSup&&!!(fx.stun||fx.mark||fx.pull||fx.push||fx.debuff||!(sk.mult>0));
- const role=isSup?'sup':isCtl?'ctl':'atk';
- return {role,tags:tags.slice(0,2).join(' · ')}; }
 function skillDisabledReason(u,skill){ const rank=rankOf(u)+1;
  if(!skill.from.includes(rank))return Tx('{who} is in rank {rank}; {skill} needs rank {x}. Move or pick another skill.',{...unitT(u),rank,skill:skill.n,x:listOr(skill.from)});
+ const rest=restLeft(u,skill); 
+ if(rest)return Txn(rest,'{skill} is resting: ready next round.','{skill} is resting: ready in {n} rounds.',{skill:skill.n});
+ if(usesLeft(u,skill)===0)return Tx('{skill} is spent for this fight.',{skill:skill.n});
  if(!validTargets(u,skill).length)return Tx('No valid target in rank {x} right now.',{x:Array.isArray(skill.to)?skill.to.join('/'):skill.to});
  return ''; }
+/** One card of the skill bar. A limit is always in sight: pips for the uses left, a number in the medallion while the skill rests. The
+    card pulses (in step with itself when the bar is drawn again) while a foe in reach would answer its combo. */
+function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=unitStats(u),role=skillRole(sk);
+ const rest=restLeft(u,sk),left=usesLeft(u,sk),sp=!!u.hero&&isSpecial(u.hero.cls,sk);
+ const d=skillDmg(sk,st),many=sk.to==='allE'?`${Tx('All')} `:sk.sweep?`${Tx('Each')} `:'';
+ const tags=[...(d?[`${many}${d[0]}–${d[1]}`]:[]),...skillTags(sk,st)];
+ const hot=!reason&&skillRole(sk)!=='sup'&&validTargets(u,sk).some(t=>comboHot(sk,t));
+ const toPips=Array.isArray(sk.to)?pips(sk.to):(sk.to==='self'?Tx('SELF'):sk.to==='ally'?Tx('ALLY'):sk.to==='allE'?Tx('ALL'):Tx('PARTY'));
+ const line=rest?Txn(rest,'Ready next round','Ready in {n} rounds'):left===0?Tx('Spent this fight'):tags.slice(0,2).join(' · ');
+ const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
+  '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
+ const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
+ return `<button class="skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
+    data-act="selectSkill" data-a1="${i}"
+    title="${esc([...(sp?[specialSay(u.hero.cls)]:[]),sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${
+     reason?' — '+esc(reason):''}">
+   <span class="sk-med">${rest?`<b>${rest}</b>`:sp?emblem(u.hero.cls):barIcon(role)}</span><span class="sk-key">${i+1}</span>
+   <span class="sk-name">${sk.n}</span>
+   <span class="sk-tags">${line}</span>
+   <span class="sk-pips">${pips(sk.from,4,true,rankOf(u)+1)} › ${toPips}${uses}</span>
+  </button>`; }
 function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null;
  if(!C){bar.innerHTML='';bar.onpointerover=bar.onpointerleave=null;return;}
@@ -113,18 +113,10 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
   bar.innerHTML='';
   return; }
  const sl=bar.dataset.u===u.uid?bar.scrollLeft:0; bar.dataset.u=u.uid;
- const myRank=rankOf(u)+1,revFrom=true,sks=skillsOf(u);
+ const sks=skillsOf(u);
  bar.style.setProperty('--n',String(sks.length));
- bar.innerHTML=sks.map((sk,i)=>{ const reason=skillDisabledReason(u,sk);
-  const meta=skillCardMeta(u,sk);
-  const toPips=Array.isArray(sk.to)?pips(sk.to):(sk.to==='self'?Tx('SELF'):sk.to==='ally'?Tx('ALLY'):sk.to==='allE'?Tx('ALL'):Tx('PARTY'));
-  return `<button class="skill-card role-${meta.role} ${C.selSkill===i?'sel':''} ${reason?'dis':''}" data-act="selectSkill" data-a1="${i}"
-    title="${esc(sk.desc||sk.n)}${reason?' — '+esc(reason):''}">
-   <span class="sk-med">${barIcon(meta.role)}</span><span class="sk-key">${i+1}</span>
-   <span class="sk-name">${sk.n}</span>
-   <span class="sk-tags">${meta.tags}</span>
-   <span class="sk-pips">${pips(sk.from,4,revFrom,myRank)} › ${toPips}${reason?' ⚠':''}</span>
-  </button>`;}).join('');
+ bar.dataset.n=String(sks.length);
+ bar.innerHTML=sks.map((sk,i)=>skillCardHTML(u,sk,i,C.selSkill===i)).join('');
  bar.scrollLeft=sl;
  const sel=bar.querySelector('.sel');
  if(sel&&bar.scrollWidth>bar.clientWidth+2){ const l=sel.offsetLeft-bar.offsetLeft,r=l+sel.offsetWidth;
@@ -137,22 +129,8 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
   if(C2.hoverSkill!==next){ C2.hoverSkill=next; if(C2.selSkill==null)renderPreview(); } };
  bar.onpointerleave=()=>{ const C2=EXP&&EXP.combat; if(!C2||C2.hoverSkill==null)return;
   C2.hoverSkill=null; if(C2.selSkill==null)renderPreview(); }; }
-function fxText(sk,t){ const fx=sk.fx||{},parts=[];
- const tst=t?unitStats(t):null;
- if(fx.bleed)parts.push(
-   Tx('{clamp}% bleed {x}×{x2}',{clamp:clamp(fx.bleed[2]-(tst?tst.bleedRes:30)+30,0,100),x:fx.bleed[0],x2:fx.bleed[1]}));
- if(fx.blight)parts.push(
-   Tx('{clamp}% blight {x}×{x2}',{clamp:clamp(fx.blight[2]-(tst?tst.blightRes:30)+30,0,100),x:fx.blight[0],x2:fx.blight[1]}));
- if(fx.stun)parts.push(t&&t.stunGuard?Tx('stun blocked (guard)'):Tx('{stun}% stun',{stun:fx.stun}));
- if(fx.mark)parts.push(Tx('marks target (+25% dmg taken)'));
- if(fx.pull)parts.push(Tx('pulls {pull} ranks forward',{pull:fx.pull}));
- if(fx.push)parts.push(Tx('pushes {push} ranks back',{push:fx.push}));
- if(fx.heal)parts.push(Tx('heals {x}–{x2}',{x:fx.heal[0],x2:fx.heal[1]}));
- if(fx.stressHeal)parts.push(Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal}));
- if(fx.buff)parts.push(Tx('buffs {x}',{x:Object.entries(fx.buff).map(([k,v])=>`+${v} ${statName(k)}`).join(', ')}));
- if(fx.debuff)parts.push(Tx('debuffs {x}',{x:Object.entries(fx.debuff).map(([k,v])=>`${v} ${statName(k)}`).join(', ')}));
- if(sk.stress)parts.push(Tx('+{skillStress} stress to target',{skillStress:skillStress(sk)}));
- return parts.join(' · '); }
+/** All rules of a skill in one line; against a target the chances are the true ones. */
+const fxText=(u,sk,t)=>skillFacts(sk,unitStats(u),t).join(' · ');
 /* The preview strip docks above the skill bar and never covers combatants;
    while it is up, the action bar steps aside. */
 function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'); if(!pv)return;
@@ -161,15 +139,13 @@ function setPreview(html){ const pv=$('#preview'); if(!pv)return;
  pv.innerHTML=html; syncMid(); }
 function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor);
  if(skill.mult>0&&t.side!==actor.side){ const tst=unitStats(t);
-  const lo=Math.max(1,Math.round(ast.dmg[0]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100)));
-  const hi=Math.max(lo,Math.round(ast.dmg[1]*skill.mult*(1+ast.dmgPct/100)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100)));
-  return {dmg:[lo,hi],acc:clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax),crit:skill.crit+ast.crit,
-   text:`${Tx('{lo}–{hi} dmg (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${
-     Tx('{hitMax}% hit',{hitMax:clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax)})}`}; }
- if(fx.heal)return {text:
-   Tx('heals {healShown}–{healShown2} HP',{healShown:healShown(fx.heal[0],ast),healShown2:healShown(fx.heal[1],ast)})};
- if(fx.stressHeal)return {text:Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal})};
- return {text:fxText(skill)||'support'}; }
+  const m=skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100);
+  const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
+  const acc=clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
+  return {dmg:[lo,hi],acc,crit:skill.crit+ast.crit,
+   text:`${Tx('{lo}–{hi} dmg (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
+ if(fx.heal||fx.healP)return {text:boonFacts(skill,ast,t)[0]};
+ return {text:''}; }
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */
 function previewTarget(targets){ const s=scene();
  return targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0]; }
@@ -199,18 +175,18 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   const hsk=C.hoverSkill!=null?skillsOf(u)[C.hoverSkill]:null;
   if(!hsk){pv.classList.remove('hover-pv');setPreview('');return;}
   pv.classList.add('hover-pv');
-  const meta=skillCardMeta(u,hsk),fx=fxText(hsk);
-  const stat=meta.tags?`<b>${esc(meta.tags)}</b>${hsk.mult>0?` · ${Tx('{x} ACC',{x:hsk.acc+unitStats(u).acc})} · ${
-    Tx('{x}% crit',{x:hsk.crit+unitStats(u).crit})}`:''}`:'';
-  const desc=esc(hsk.desc||'')+(fx?' · '+fx:'');
+  const st=unitStats(u),d=skillDmg(hsk,st);
+  const stat=d?`<b>${Tx('{x} damage',{x:d[0]+'–'+d[1]})}</b> · ${Tx('{x} ACC',{x:hsk.acc+st.acc})} · ${
+    Tx('{x}% crit',{x:hsk.crit+st.crit})}`:'';
+  const desc=fxText(u,hsk)||esc(hsk.desc||'');
   setPreview(`<span class="pv-name">${hsk.n}</span><span class="pv-line">${stat}${stat&&desc?' · ':''}<span class="pv-desc">${desc}</span></span>`);
   return; }
  pv.classList.remove('hover-pv');
  const sk=skillsOf(u)[C.selSkill],targets=validTargets(u,sk);
  const hover=previewTarget(targets);
- const instant=sk.to==='self'||sk.to==='allE'||sk.to==='allA';
+ const instant=['self','allE','allA'].includes(sk.to)||!!sk.sweep;
  let line='';
- if(hover){ const tp=targetPreview(u,sk,hover);
+ if(hover&&sk.to!=='self'){ const tp=targetPreview(u,sk,hover);
   let kill='';
   if(tp.dmg&&hover.side!==u.side&&!hover.dd){
    if(tp.dmg[0]>=hover.hp)kill=` · <span class="pv-kill">${Tx('kills if it hits')}</span>`;
@@ -220,10 +196,10 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
     Tx('Frost')} `,'').replace(`${Tx('Estate')} `,'').replace(`${Tx('Porcelain')} `,'')):hover.name;
   const tpText=short?tp.text.replace(/ \(avg \d+\)/,'').replace(' dmg',''):tp.text;
   line=`<span class="pv-line">→ <b>${esc(nm)}</b> · ${
-    Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(hover.hp)),x2:short?'':'/'+hover.maxHp})} · <b>${tpText}</b>${tp.crit!=null?` · ${
+    Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(hover.hp)),x2:short?'':'/'+hover.maxHp})}${tpText?` · <b>${tpText}</b>`:''}${tp.crit!=null?` · ${
     Tx('crit <b>{crit}%</b>',{crit:tp.crit})}`:''}${kill}</span>`; }
- const fx=fxText(sk,hover);
- line+=`<span class="pv-line" style="color:#b9c4d6">${esc(sk.desc||'')}${fx?' · '+fx:''}</span>`;
+ const rules=fxText(u,sk,hover)||esc(sk.desc||''),long=rules.replace(/<[^>]*>/g,'').length>84;
+ line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
  setPreview(`<span class="pv-name">${sk.n}</span>${line}
   ${instant?`<button class="primary" data-act="confirmSkill">${Tx('Use')}</button>`
    :`<button class="ghost" data-act="cancelTargeting">${Tx('Cancel')}</button>`}`); }

@@ -82,16 +82,16 @@ function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
    statuses, buffs, ranks and turn order intact, instead of refighting the
    room against fresh horrors. A reload mid-animation rolls back only to the
    current turn's start, provisions included, so nothing is duplicated. */
-function snapshotCombat(queueIds){ const C=EXP&&EXP.combat; if(!C)return;
+function snapshotCombat(queueIds,extra=false){ const C=EXP&&EXP.combat; if(!C)return;
  const ref=u=>u.side==='hero'?['h',u.hero.id]:['e',C.enemies.indexOf(u)];
  const byUid=id=>unitByUid(id);
- EXP.combatState={v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,
+ EXP.combatState={v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,
   heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),dd:!!u.dd,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
-   stun:!!u.stun,stunGuard:!!u.stunGuard,mark:u.mark||0})),
+   stun:!!u.stun,mark:u.mark||0,rules:ruleState(u)})),
   enemies:C.enemies.filter(u=>!u.dead).map(u=>({key:u.key,hp:Math.round(u.hp),maxHp:u.maxHp,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
-   stun:!!u.stun,stunGuard:!!u.stunGuard,mark:u.mark||0,phase2:!!u.phase2,tint:u.tint||0})),
+   stun:!!u.stun,mark:u.mark||0,rules:ruleState(u),phase2:!!u.phase2,tint:u.tint||0})),
   queue:queueIds.map(byUid).filter(u=>u&&!u.dead).map(ref),
   order:(C.order||[]).map(byUid).filter(u=>u&&!u.dead).map(ref)};
  EXP.party=C.heroes.filter(u=>!u.dead).map(u=>u.hero.id); }
@@ -102,27 +102,28 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  const heroes=cs.heroes.map((s2,i)=>{ const h=heroById(s2.id); if(!h)return null;
   h.hp=s2.dd?0:clamp(s2.hp,1,maxHp(h));
   const u=makeHeroUnit(h,i); u.hp=s2.dd?0:s2.hp; u.dispHp=u.hp; u.dd=!!s2.dd;
-  u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.stunGuard=!!s2.stunGuard; u.mark=s2.mark||0;
+  u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.mark=s2.mark||0;
   u.x=u.homeX; u.y=u.homeY; u.alpha=1; return u; }).filter(Boolean);
  const enemies=cs.enemies.map((s2,i)=>{ const u=makeEnemyUnit(s2.key,i);
   u.hp=clamp(s2.hp,1,s2.maxHp); u.maxHp=s2.maxHp; u.dispHp=u.hp;
-  u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.stunGuard=!!s2.stunGuard; u.mark=s2.mark||0;
+  u.dots=s2.dots||{}; u.buffs=s2.buffs||[]; u.stun=!!s2.stun; u.mark=s2.mark||0;
   u.phase2=!!s2.phase2; u.tint=s2.tint||0; u.x=u.homeX; u.y=u.homeY; u.alpha=1; return u; });
  if(!heroes.length||!enemies.length)return false;
+ restoreRules(heroes,cs.heroes); restoreRules(enemies,cs.enemies);
  const resolve=r=>r[0]==='h'?heroes.find(u=>u.hero.id===r[1]):enemies[r[1]];
  EXP.combat={heroes,enemies,round:cs.round||1,
   queue:(cs.queue||[]).map(resolve).filter(Boolean).map(u=>u.uid),
   order:(cs.order||[]).map(resolve).filter(Boolean).map(u=>u.uid),
-  activeUid:null,phase:'anim',selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush};
+  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush};
  layoutCombat(); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
+ if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
  EXP.party=heroes.map(u=>u.hero.id);
  const s=scene(); s.errand=null;
  s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
  setDroneIntensity(true);
- EXP.combat.log.push({round:EXP.combat.round});
  showEvent(Tx('The fight resumes'),isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,{icon:'swords'});
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }

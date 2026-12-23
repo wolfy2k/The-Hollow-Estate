@@ -105,6 +105,10 @@ function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
  const loot=s.loot/base; return {camp,...s,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }
 /** Gold reward of a mission: the authored amount x the location scale's loot factor (`sc` = the run's fixed scale, null = none). */
 function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.loot:1)); }
+/** A foe scale with the answer to the heroes' later skills (TUNE.combat.foeSkill) at a camp level: what a fight
+    really has. Fit (the difficulty words) reckons with the plain scale: the party's new skills make up for the difference. */
+function foeSkilled(s,camp){ const F=TUNE.combat.foeSkill,n=clamp(camp-F.from,0,F.cap);
+ return {hp:s.hp*(1+F.hp*n),dmg:s.dmg*(1+F.dmg*n)}; }
 /** Scaling at a depth of this run's road. */
 function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */
