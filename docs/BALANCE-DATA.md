@@ -26,7 +26,10 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- 2026-12-23: nasazené trinkety a vlastnosti (quirks) se *stress taken* platí i na pracovištích (Level 2 na žíle s −25 %: `+6` místo `+8`). Neměřeno; odhad: pracovník vydrží o pár týdnů déle.
+- 2026-12-23: nasazené trinkety a vlastnosti (quirks) se *stress taken* platí i na pracovištích (Level 2 na žíle s −25 %: `+6` místo `+8`).
+  Měřeno (silný hráč, důl + chata, 40 + 25 kampaní × 70 týdnů, stejné seedy): jen quirks −1 % stresu na týden práce, s volnými trinkety pro pracovníky −9 %; zlato z dolu
+  +408 ± 360 / +666 ± 380 z 18 400, příjem, hroby i bossové v rámci šumu. Ani horní mez (všichni pracovníci stále −45 %) nedala opakovatelný rozdíl v příjmu; ušetří jen
+  ~1 300 zlata za Hospodu za 70 týdnů. Od stresu 0 na žíle při *Careful*, Level 2: 5 týdnů → 6 (−25 %) → 10 (−45 %); s Nervous 4.
 - 2026-12-22: chata nosí 8 zásob čtyř druhů místo 4 dávek jídla a zvedá limit obvazů a protijedů na 6; nové třetí pracoviště Tábor veteránů (+2/+3 XP, strop 80 % nejlepšího).
   Cíleně (40 kampaní × 70 týdnů na dvojici a hráče): všechny tři dvojice pracovišť vycházejí v rámci šumu stejně (silný hráč: Perkmistr týden 32–35, Krakonoš 47–50;
   slabší: Krakonoš 14–16 ze 40); s táborem o ~1 mrtvého méně za 70 týdnů a slabší hráč má čtyři hrdiny Level 5 v týdnu 47–49 místo 58.
