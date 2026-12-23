@@ -35,7 +35,7 @@ interface Scene {
   extZ?: number; extCurve?: number; extTurn?: number;
   extRoadObj?: { kind: string; name: string; p: number } | null; flareT?: number;
   // --- hit-testing / hover
-  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
+  doors: any[]; objectRect: SceneRect | null; hoverUid: string | null; press?: any; hoverDoor: any; wayLit?: boolean; hoverObj?: boolean; onwardRect?: SceneRect | null; hoverOnward?: boolean; selTargetUid: string | null;
   doorLabelBottom?: number | null;
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;

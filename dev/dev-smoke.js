@@ -617,6 +617,25 @@
       if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Pack does not show the last gain'; toggleLoot();
       return open || 'the Pack did not open the supply list';
     });
+    await step('ways on: the dock offers every board, door and trail the scene shows, and walks there', async () => {
+      const ways = () => $$('#action-bar .way'), ids = () => ways().map(b => b.dataset.a1).sort().join();
+      const idle = async () => { scene().doors = []; return waitFor(() => !scene().busy && ways().length && scene().doors.length, 6000); }; // a fresh frame
+      const same = () => { const d = scene().doors.map(x => String(x.id)).filter(x => x !== 'end').sort().join(); return ids() === d ? '' : `dock ${ids()} scene ${d}`; };
+      await toExterior({ start: String(TUNE.exterior.estateCamp), estate: 1 }); if (!await idle()) return 'no ways at a camp'; let bad = same(); if (bad) return 'camp: ' + bad;
+      if (!ids().includes('loc:estate') || !$('#action-bar [data-act="restAtCamp"]') || !$('#action-bar .belt')) return 'camp dock incomplete';
+      await toExplore({}); if (!await idle()) return 'no ways in a room'; bad = same(); if (bad) return 'room: ' + bad;
+      const room = EXP.map.rooms[EXP.room]; Object.assign(room, { type: 'battle', cleared: false }); updateHUD();
+      if (ways().length) return 'ways offered before a fight that is about to start';
+      await toExterior({ depth: '2' }); if (!await idle()) return 'no ways at a crossroads'; bad = same(); if (bad) return 'crossroads: ' + bad;
+      EXP.torch = 0; updateHUD(); const dark = waysOn(EXP.map.rooms[EXP.room]).every((r, i) => ways()[i].textContent.includes(extSignInfo(r).lbl.split(' · ')[0]));
+      if (!dark) return 'the dark does not veil the ways';
+      EXP.torch = 100; updateHUD(); await sleep(300); const b = ways()[0], id = b.dataset.a1, r = b.getBoundingClientRect();
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 9, clientY: r.top + 9 }));
+      if (String(scene().hoverDoor) !== id) return 'pressing a way does not light its board';
+      $('#action-bar').dispatchEvent(new PointerEvent('pointermove', { clientX: 2, clientY: 2 })); if (scene().hoverDoor != null) return 'sliding off keeps it lit';
+      b.click(); if (!scene().busy || ways().length) return 'a way does not march, or stays while walking';
+      return (await waitFor(() => !scene().busy || EXP.combat, 20000)) || 'the march never ended';
+    });
     await step('top bar: wealth is text (crests and busts only once there are some), the Pack carries no number', async () => {
       await toExterior({ depth: '2' }); const chip = k => $('#loot-tray .' + k);
       EXP.crests = 0; EXP.busts = 0; updateHUD(); if (!chip('crest').hidden || !chip('bust').hidden) return 'a zero is shown';
@@ -626,7 +645,7 @@
     });
     await step('walking dock floats: a tap beside the belt reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
-      const open = () => !scene().busy && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
+      const open = () => !scene().busy && !$('#dock.hold') && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
       if (!(await waitFor(open, 4000))) return 'no belt on screen';
       const b = pouch().getBoundingClientRect(), at = x => document.elementFromPoint(x, b.top + b.height / 2);
       const beside = at(3), hit = at(b.left + b.width / 2);

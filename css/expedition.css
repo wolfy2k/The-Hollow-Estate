@@ -226,10 +226,10 @@ body.reduce-motion #action-bar.on>*{animation:none}
 .room-btn.ms-node{border-color:#ffd76a;color:#fff2bd;background:rgba(58,42,14,.92)}
 .room-btn.uncharted-node{border-color:#8db6dc;color:#cfe4fa}
 /* ===== Walking Dock: supply belt & choice cards (js/scene-supplies.js) ===== */
-/* Two shapes, so nothing reads as a row of form buttons: a leather belt of pouches (what you carry) and choice cards
-   (what you can do here), the walking twins of the combat skill cards. --dk is the row height, tiered by screen below. */
+/* Three shapes, so nothing reads as a row of form buttons: a wooden plank (where to go), a leather belt of pouches (what
+   you carry) and choice cards (what you can do here), the walking twins of the combat skill cards. --dk is the row height, tiered by screen below. */
 .game-shell{--dk:calc(56px*var(--ts,1))}
-#midstrip:has(.belt,.act-card){height:calc(var(--dk) + 4px)}
+#midstrip:has(.belt,.act-card,.ways){height:calc(var(--dk) + 4px)}
 :is(.pouch,.ac-med) .bi{width:26px;height:26px;stroke:var(--gold2);stroke-width:1.6} /* the storehouse's line icons */
 .pouch .bi-flare{stroke:#ff9e6d} /* as in the storehouse */
 .dock-n{font-family:Cinzel,serif;font-weight:700;font-size:calc(11px*var(--ts,1));line-height:1.45;min-width:1.5em;padding:0 3px;text-align:center;
@@ -260,6 +260,16 @@ body.reduce-motion #action-bar.on>*{animation:none}
 .ac-name{font-weight:700;color:#fff;font-size:calc(13px*var(--ts,1));line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ac-sub{font-family:'Crimson Pro',Georgia,serif;font-size:calc(12.5px*var(--ts,1));font-weight:400;letter-spacing:0;color:#d6cbb2;display:flex;flex-wrap:wrap;gap:0 10px}
 .od-good{color:#a8e8c0}.od-bad{color:#f0a08a}
+/* the ways on (js/scene-ways.js): one plank sawn into parts, because they are one choice */
+.ways{display:flex;flex:0 1 auto;min-width:0;height:var(--dk);border-radius:9px;border:1px solid #7a5d36;overflow:auto hidden;scrollbar-width:none;
+ background:linear-gradient(180deg,#46321d,#2b1d11 60%,#1d130b);box-shadow:inset 0 1px 0 rgba(255,220,150,.2),0 5px 16px rgba(0,0,0,.6)}
+#action-bar .way{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:0 1 auto;min-width:56px;min-height:0;height:100%;padding:2px 12px 2px 9px;
+ border:0;border-radius:0;background:none;box-shadow:none;text-align:left;white-space:normal;letter-spacing:.02em;line-height:1.1}
+#action-bar .way:only-child{justify-content:center}
+#action-bar .way+.way{border-left:1px solid #120b06;box-shadow:inset 1px 0 0 rgba(255,214,140,.16)}
+#action-bar .way:is(:hover,:active,:focus-visible){background:linear-gradient(180deg,rgba(150,108,48,.75),rgba(84,58,24,.75));outline-offset:-3px}
+#action-bar .way.back{flex:none;flex-direction:column;justify-content:center;gap:1px;padding:2px 10px;background:rgba(0,0,0,.26)}
+.way-ic{flex:none;font-size:calc(16px*var(--ts,1));line-height:1}
 #action-bar .dock-leave{border-color:var(--line);border-radius:20px;color:#e2d3aa;background:rgba(8,10,14,.74)}
 #action-bar .dock-leave:hover:not(:disabled){border-color:#ffcf7a;color:#fff;background:linear-gradient(180deg,rgba(84,62,26,.97),rgba(30,22,11,.98))}
 #action-bar .dock-leave:active:not(:disabled){transform:translateY(1px)}
@@ -391,12 +401,13 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #msg-tab{top:calc(var(--top-h,44px) + 2px);width:44px;min-height:22px}
  .game-shell:not(.in-combat) #msg{top:calc(var(--top-h,44px) + 5px);bottom:auto} /* walking: the wall and the sky are free, the feet are not */
  .game-shell{--dock-ref:112px;--dk:calc(42px*var(--ts,1))}
- #midstrip:has(.belt,.act-card){height:calc(var(--dk) + 5px)}
+ #midstrip:has(.belt,.act-card,.ways){height:calc(var(--dk) + 5px)}
  .belt{padding:4px 8px}
  .pouch-l{display:none}
  .ac-med{width:32px;height:32px}.ac-med .bi{width:20px;height:20px}
  .ac-name{font-size:calc(12px*var(--ts,1));-webkit-line-clamp:1}
- .ac-sub{font-size:calc(11.5px*var(--ts,1))}
+ .ac-sub{font-size:calc(11.5px*var(--ts,1));line-height:1.1}
+ #action-bar:has(.ways){gap:8px}
  #midstrip:has(>.on){height:calc(38px*var(--ts,1))}
  #preview .pv-name{font-size:calc(13px*var(--ts,1))}
  #preview .pv-line{font-size:calc(13px*var(--ts,1))}
@@ -503,18 +514,34 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #msg.low.big :is(.m-sub,.m-story),#msg.low.big.m-line p{font-size:calc(17px*var(--ts,1))}
  #msg.low.big .m-chip{font-size:calc(18px*var(--ts,1))}
  #msg-tab{left:auto;right:10px;transform:translateY(-100%);top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px))}
- /* walking dock on a phone: belt + one card share a row; with two cards (a camp) the cards sit above the belt.
+ /* walking dock on a phone: the ways on are the upper row, the belt and the cards share the lower one.
     A curio: two equal cards, Leave it be below. Never more than two rows. */
  .game-shell:not(.in-combat) #action-bar{flex-wrap:wrap;gap:7px 8px;align-items:stretch;max-width:540px;margin:0 auto} /* tablets: not edge to edge */
  #action-bar .act-card{flex:1 1 0;height:auto;min-height:var(--dk);padding:4px 8px 4px 7px;gap:8px} /* grows with large text */
- #action-bar:has(.belt)[data-cards="2"] .act-card{flex:1 1 calc(50% - 4px)} /* fills the upper row, so the belt wraps below */
- #action-bar[data-cards="2"]:has(.belt){--dk:calc(46px*var(--ts,1));row-gap:6px} /* two slim rows: the feet stay in view */
- #action-bar[data-cards="2"] .belt{order:2;flex:1 1 100%;padding:3px 5px}
- #action-bar[data-cards="2"] .pouch{flex:1 1 0;width:auto;flex-direction:row;gap:6px}
- #action-bar[data-cards="2"] .pouch .dock-n{position:static}
- #action-bar[data-cards="2"] .pouch .bi{width:22px;height:22px}
- .ts-big #action-bar[data-cards="2"] .pouch{gap:3px}
- .ts-big #action-bar[data-cards="2"] .pouch .dock-n{position:absolute}
+ #action-bar:has(.ways,.belt){--dk:calc(48px*var(--ts,1));row-gap:5px} /* two slim rows: the feet and the message panel stay in view */
+ #action-bar .ways{flex:1 1 100%}
+ #action-bar .way{flex:1 1 0;min-width:0}
+ #action-bar .three .way{padding:2px 5px 2px 7px;gap:5px;letter-spacing:0}
+ .three .ac-txt{gap:1px}.three .ac-sub{font-size:calc(11.5px*var(--ts,1));line-height:1.05}
+ .ts-big .three .ac-name{font-size:calc(11.5px*var(--ts,1))}
+ #action-bar .four .way{padding:2px 3px 2px 5px;gap:4px}.four .ac-name{font-size:calc(10.5px*var(--ts,1))}
+ .ts-big .four .way-ic{display:none}.ts-big .four .ac-name{font-size:calc(10px*var(--ts,1))}
+ .ts-big #action-bar:has(.ways,.belt){--dk:calc(41.5px*var(--ts,1));row-gap:4px} /* large text: a two-line message still fits above the ways */
+ .ts-big #action-bar:has(.act-card~.act-card):has(.belt) .ac-med{display:none}
+ .ts-big .three .ac-sub{max-height:2.15em;overflow:hidden}
+ /* five ways and more (few rooms): mark over name, and the plank slides under the finger if even that is too wide */
+ #action-bar .many .way{flex:1 0 auto;min-width:52px;flex-direction:column;justify-content:center;gap:2px;padding:2px 4px;letter-spacing:0}
+ .many .ac-name{font-size:calc(11px*var(--ts,1));-webkit-line-clamp:1}.many .way:not(.back) .ac-sub{display:none}
+ #action-bar .ways .way.back{flex:0 0 auto;min-width:50px}
+ #action-bar:has(.ways,.belt) .belt{padding:3px 5px}
+ #action-bar:has(.ways,.belt) .pouch{width:calc(50px*var(--ts,1))}
+ #action-bar:has(.belt)>.act-card{padding:2px 6px;gap:6px}
+ #action-bar:has(.act-card~.act-card):has(.belt) .act-card{letter-spacing:0;padding:0 5px}
+ #action-bar:has(.act-card~.act-card):has(.belt)>.act-card .ac-txt{gap:1px}
+ #action-bar:has(.act-card~.act-card):has(.belt) .ac-med{width:28px;height:28px}
+ #action-bar:has(.act-card~.act-card):has(.belt) .ac-med .bi{width:18px;height:18px}
+ #action-bar:has(.act-card~.act-card):has(.belt)>.act-card .ac-name{font-size:calc(11.5px*var(--ts,1));line-height:1.05}
+ #action-bar:has(.act-card~.act-card):has(.belt)>.act-card .ac-sub{font-size:calc(11.5px*var(--ts,1));line-height:1.05}
  .ts-big .pouch-l{letter-spacing:0}
  #action-bar .curio-btn{flex:1 1 calc(50% - 4px);min-height:calc(66px*var(--ts,1));align-items:center}
  .curio-btn .ac-sub{flex-direction:column;line-height:1.15}
@@ -554,6 +581,18 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #topbar,#dock{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
   mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 }
+/* a phone on its side: a camp's whole row still fits, also with the sign of a place */
+@media (max-height:540px) and (max-width:960px) and (orientation:landscape){
+ #action-bar .four .way{padding:2px 7px;gap:5px;letter-spacing:0}.four:has(~.act-card~.act-card) .ac-sub{display:none}
+ .four .ac-name,.four~.act-card .ac-name{-webkit-line-clamp:2;line-height:1}#action-bar .four~.act-card .ac-med{display:none}
+}
+@media (max-height:540px) and (max-width:760px) and (orientation:landscape){
+ #action-bar:has(.ways){gap:6px}
+ #action-bar .way{padding:2px 7px;gap:5px;letter-spacing:0}
+ .ways:has(~.act-card~.act-card) .ac-sub{display:none} /* the signpost above still tells the hints */
+ #action-bar .four .way{padding:2px 5px}.four .way-ic{display:none}
+ #action-bar .ways~.act-card .ac-med{display:none}#action-bar .ways~.act-card{padding:3px 9px}
+}
 /* very short landscape (phone browser chrome eats ~80px: ~915x332):
    HUD rows slim down for real so the staging band — toolbar, plates,
    sprites, ground, dock — fits the height instead of overflowing up */
@@ -564,7 +603,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .chip{width:25px;height:25px}
  :root{--bb-pad:4px 8px;--bb-h:32px;--bb-w:34px}
  #midstrip:has(>.on){height:38px}
- #midstrip:has(.belt,.act-card){height:44px}
+ #midstrip:has(.belt,.act-card,.ways){height:44px}
  #midstrip:has(#preview.retreat){height:38px}
  #preview button{min-height:27px;padding:3px 11px}
  #action-bar button{padding:4px 8px;min-height:36px} /* 29px was too small to hit reliably */

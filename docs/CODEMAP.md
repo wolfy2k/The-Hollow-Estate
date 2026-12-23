@@ -50,9 +50,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx.js (155) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-message.js (133) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
 - js/scene-hud.js (266) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
-- js/scene-skillbar.js (234) Expedition dock: action bar, combat skill cards and target/retreat preview.
+- js/scene-skillbar.js (233) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (75) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (73) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
+- js/scene-ways.js (53) The ways on in the expedition dock: every signpost board, door and trail of the scene as one wooden plank of buttons.
 - js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (170) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
 - js/scene-passes.js (249) Canvas exploration, combat and particle/floater render passes.
@@ -68,7 +69,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-poses.js (34) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
 - js/scene-figures.js (243) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (193) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
-- js/scene-doors.js (200) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
+- js/scene-doors.js (204) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (169) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
 - js/scene-interior-art.js (202) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
 - js/scene-interior-decor.js (331) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
@@ -119,15 +120,15 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (210) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-smoke.js (946) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (965) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (337) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (238) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:101 Mission:105 Place:113 RoadLeg:115 Msg:121 GainChip:123 Combat:125 Room:131 Expedition:147 Game:182 UIState:218
 
 ## css/
 - css/base.css (467) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:131 · Place Banners:185 · Modals & Map Nodes:186 · Embark, Destinations & Party Slots:258 · Short Landscape & Portrait Overrides:344 · Checklist, Toast, Spend Feedback & Mobile Topbar:365
-- css/expedition.css (711) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:128 · Bottom Dock & Action Bar:180 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):228 · Skill Cards, Minimap, Lantern & Spoils Panels:266 · Expedition Summary Overlay:337 · Short Landscape Variant:365 · Portrait Variant:420 · Fullscreen, Turn Status & Very Short Landscape:533 · Combat Supplies:596 · Portrait Combat & 2x2 Skill Grid:601 · Fight Belt (combatBelt):679
+- css/expedition.css (750) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:128 · Bottom Dock & Action Bar:180 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):228 · Skill Cards, Minimap, Lantern & Spoils Panels:276 · Expedition Summary Overlay:347 · Short Landscape Variant:375 · Portrait Variant:431 · Fullscreen, Turn Status & Very Short Landscape:560 · Combat Supplies:635 · Portrait Combat & 2x2 Skill Grid:640 · Fight Belt (combatBelt):718
 - css/fonts.css (54) sections: 
 - css/village.css (745) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:729
 
-Total JS: 18348 lines in 107 files.
+Total JS: 18404 lines in 108 files.

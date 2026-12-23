@@ -32,8 +32,8 @@ function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
 function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  const go=(art,label,sub)=>out.push(actCard({art,main:true,act:'approachObject',label,sub}));
  if(extAtCamp()){ const gl=restLightGain();
-  out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
-   sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')} · ${(gl>0?Tx('+{gl} light',{gl}):Tx('lantern full'))}`,
+  out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,label:room.rested?Tx('Rested'):Tx('Rest'),
+   sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')}${gl>0?` · ${Tx('+{gl} light',{gl})}`:''}`,
    title:Tx('Once per camp: heal and calm the party, and relight the lantern (at least {restTorchFloor} light)',{restTorchFloor:TUNE.exterior.restTorchFloor})})); }
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
  if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the Stash'):
@@ -55,7 +55,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   syncMid(); return; }
  if(s.busy){setActionBar(bar,'');syncMid();return;} // walking/animating: no stale room actions linger
  // exploration actions
- let h='';
+ let h='',ways='';
  if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
   const n=curio.item?EXP.prov[curio.item]||0:0;
   h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,cls:curio.item?'':'curio-wide'})
@@ -65,10 +65,9 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  } else if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj){ // mid-road no supply works: no belt
   h=actCard({art:'search',main:true,act:'approachObject',label:Tx('Investigate'),sub:esc(findCurio(s.extRoadObj.name).n)})
    +actCard({art:'sign',act:'leaveCurio',label:Tx('Continue'),sub:Tx('pass it by')});
- } else { const cards=roomCards(room);
-  h=supplyBelt(room)+cards.join('');
-  bar.dataset.cards=String(cards.length); // two cards on a phone: they take the upper row, the belt the lower
- }
+ } else ways=wayPlank(room); // where to go, what you carry, what to do here: on a phone the ways are the upper row, the rest the lower
+ if(!h)h=ways+supplyBelt(room)+roomCards(room).join('');
+ wayGuard(room,!!ways);
  setActionBar(bar,h); syncMid(); }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
  for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;

@@ -57,7 +57,7 @@ function rideHomeCard(room){ const P=provState(room);
  if(!P.flare||!P.flare.atMs)return '';
  const k=campStakes();
  return actCard({art:'coach',main:k.last,act:'askRideHome',label:Tx('Ride Home'),
-  sub:campEmptyHanded(k)?Tx('nothing gathered yet'):`${Tx('safe')} · ${(k.total>0?'+'+gFmt(k.total):Tx('all finds'))}`,
+  sub:campEmptyHanded(k)?Tx('nothing gathered yet'):k.total>0?'+'+gFmt(k.total):Tx('all finds'),
   title:Tx('Return to the village with all your spoils')}); }
 /** Tap on a belt pouch: use it, or say why it cannot be used now. The flare ends the expedition, so it asks first. */
 function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
