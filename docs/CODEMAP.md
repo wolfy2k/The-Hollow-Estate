@@ -18,7 +18,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/state.js (202) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (228) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (118) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-- js/ui-widgets.js (153) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+- js/ui-widgets.js (157) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (189) Modals, settings, tutorial guide card, help.
 - js/hub.js (181) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (81) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
@@ -34,7 +34,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-life.js (220) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-folk.js (81) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-sound.js (36) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
-- js/village.js (227) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village.js (230) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (201) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-roster.js (177) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
 - js/village-build.js (123) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
@@ -130,4 +130,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (707) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:120 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:143 · Pages in modals:161 · Supplies page: storehouse list, curios beside the heirloom broker:309 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:341 · Life:402 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:691
 
-Total JS: 18294 lines in 107 files.
+Total JS: 18301 lines in 107 files.

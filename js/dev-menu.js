@@ -219,7 +219,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault(); if(!DEVM.on){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(err){} }
  devToggle(); });
 /* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
-/** Place the pill bottom right: in the village it joins the ⌂ ★ corner row (just left of it); elsewhere it sits
+/** Place the pill bottom right: in the village it joins the jump arrows' corner row (just left of it); elsewhere it sits
     above whatever owns the bottom edge (the expedition dock, the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */
 function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)return;
  const br=UI.screen==='hub'&&$('.vbr'),b=br&&br.offsetParent?br.getBoundingClientRect():null;

@@ -25,11 +25,11 @@ graveyard, stagecoach and embark are reused.
   (embark to it); the next undiscovered one appears as a "? ? ?" rumour once it is within reach (`best + 2` camps).
 - **Shared top bar + minimal corner HUD:** the standard `topbar()` sits above the map (brand, week, gold/crests/busts with spend pops,
   How to play, Settings, Fullscreen), while the map stage corners hold Roster (top left), Build (bottom left) and the
-  "⌂ Village" and "★ Furthest camp" jumps (bottom right; the second only once a camp is reached). Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
+  two jump arrows (bottom right, no text; the second only once a camp is reached). Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
-- **Quick jumps:** ⌂ scrolls to the village, ★ centres the furthest camp.
+- **Quick jumps:** arrow-only buttons that follow the road: ↑ village / ↓ furthest camp in portrait, ← / → in landscape (`villageJumpBtn`).
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
   figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; four walkers begin mid-stroll immediately on open, up to `VWALK_MAX` (8) at once, none in Build mode), plus the campfire on the snow beside the Road Gate (`V_FIRE`, `villageFireHTML`; its own forest clearing and roadside-prop gap). Your heroes gather at the fire (`villageFireHeroes`): out of the forest on the first visit of a campaign, and after every expedition the surviving party walks up the road from the visible end of the map (`UI.vReturn`, `villageRoadIn`). While no house stands they stay there; once houses stand they warm up 6–9 s, then go through the gate one by one, each to its own house if resting or afflicted, else a random door (`villageFireThenDepart`, `villageDepart`), and a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
@@ -187,8 +187,8 @@ player leaves for embark.
 - Hover plate bug: the global `button:hover` style painted a dark square behind map pieces; cancelled in `village.css`.
 - Labels scale with the cell size so they do not swallow small houses; they sit at the bottom of the house, over the art, so the gate
   strip stays free.
-- Build bar is one compact line: top centre of the map stage on desktop, above the bottom corners in portrait (where ⌂ ★
-  hide). A short tip appears when Build starts, and a one-time tip on the first visit.
+- Build bar is one compact line: top centre of the map stage on desktop, above the bottom corners in portrait (where the
+  jump arrows hide). A short tip appears when Build starts, and a one-time tip on the first visit.
 
 ## Ideas not done
 
