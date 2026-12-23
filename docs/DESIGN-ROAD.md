@@ -17,6 +17,9 @@
   So farming the start of the road with a strong party stops paying. Shown before it happens: road foes boards show the full
   gold of a win, embark shows the start camp's multiple and the camp where full pay begins, and a location mission below
   the party gets a "Gold xN" chip.
+- **"Foes ×N" is always against the party (owner 2026-12-23), never against the start of the game:** the number is the Fit ratio
+  (`foeMul`), so ×1 is an even match (the middle of Fair) and the Fit word says the same. Embark and quest cards reckon a fresh party;
+  the road (top bar, map, camp banner: `roadFitAt(.., now)`, a normal Foes board of that stretch) counts wounds and stress like the signposts.
   The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (+X banked, what pressing on risks and
   offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at

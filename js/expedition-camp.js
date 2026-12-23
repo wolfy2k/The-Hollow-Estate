@@ -108,10 +108,8 @@ function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.
 function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
-/** Short danger text for HUD/map/summary, e.g. "Foes ×1.6". */
-function extDangerText(depth){ return Tx('Foes ×{x}',{x:extScale(depth).hp.toFixed(1)}); }
-/** The same for a camp level (no run needed: embark). */
-function extDangerAt(c){ return Tx('Foes ×{x}',{x:extScaleAt(c).hp.toFixed(1)}); }
+/** Short danger text for HUD/map: the stretch at `depth` against the party as it stands now, "Foes ×1.2 · Hard". */
+function extDangerText(depth){ const f=roadFitAt(EXP.party,extLevel(depth),true); return f?foeFitText(f):Tx('Foes'); }
 /** Row of TUNE.exterior.comp for a camp level. */
 function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
 /** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
@@ -119,8 +117,8 @@ function extNewFoes(level){ if(level<=0)return [];
  const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
  const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
 /** Banner line for a camp: what the stretch beyond it holds (wide screens; a phone's banner is two lines, see campArrivalFx). */
-function campDangerLine(c){ const nf=extNewFoes(c),sc=extScaleAt(c);
- return `${Tx('The road beyond grows crueler')} · ${Tx('foes ×{x}',{x:sc.hp.toFixed(1)})}${nf.length?` · ${Tx('new: {x}',{x:nf.slice(0,3).join(', ')+(nf.length>3?'…':'')})}`:''}`; }
+function campDangerLine(c){ const nf=extNewFoes(c),f=roadFitAt(EXP.party,c,true);
+ return `${Tx('The road beyond grows crueler')}${f?` · ${Tx('foes ×{x} for this party',{x:foeMul(f)})}`:''}${nf.length?` · ${Tx('new: {x}',{x:nf.slice(0,3).join(', ')+(nf.length>3?'…':'')})}`:''}`; }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
@@ -205,20 +203,22 @@ function campHudText(room){
    Tx('Next camp {x} {campLeftText}',{x:P.st+1,campLeftText:campLeftText(P)});
  return `${Tx('Crossroads {d}',{d})} · ${extDangerText(d)} · ${where} · ${Tx('Best camp {best}',{best})}`;
 }
-/** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads plus that stretch's enemy
- *  strength, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best).
+/** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads plus that stretch's foes
+ *  against the party now, drawn as one segment so the number reads as "this road"), the camp ahead (★ when it would be a new best).
  *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
 function campTrackHTML(){
  const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap;
- const nb=c+1>best,dz='×'+extScaleAt(c).hp.toFixed(1),nx='×'+extScaleAt(c+1).hp.toFixed(1);
+ const nb=c+1>best,f=roadFitAt(EXP.party,c,true),nf=roadFitAt(EXP.party,c+1,true);
+ const dz=f?'×'+foeMul(f):'',nx=nf?'×'+foeMul(nf):'';
  const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
  const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
  const star='<span class="nb-star" aria-hidden="true">★</span>';
  const lbl=(x,cls)=>`<b class="cp ${cls}"><span class="cl">${Tx('Camp')} </span>${x}${nb&&cls!=="from"?star:""}</b>`;
- const tip=`${Tx('Foes on this stretch: {dz} HP',{dz})} · ${Tx('beyond Camp {x}: {nx}',{x:c+1,nx})} · ${
+ const tip=`${foeMulNote()} · ${Tx('this stretch: {dz}',{dz})} · ${Tx('beyond Camp {x}: {nx}',{x:c+1,nx})} · ${
    Tx('next camp {campLeftText}',{campLeftText:campLeftText(P)})}`;
  return `<span class="trk">${c>0?lbl(c,"from"):`<b class="cp from"><span class="cl">${Tx('Village')} </span>${Tx('Edge')}</b>`}`
-  +`<span class="seg" title="${tip}"><b class="seg-dz">${Tx('foes {dz}',{dz})}</b><span class="pips">${pips}</span></span>`
+  +`<span class="seg" title="${tip}"><b class="seg-dz"${f?` style="color:${FIT_COL[FIT_LABELS.indexOf(f.label)]}"`:''}>${
+   Tx('foes {dz}',{dz})}</b><span class="pips">${pips}</span></span>`
   +`${lbl(c+1,"to"+(nb?" nb":""))}</span>`;
 }
 /** Progress along the stretch for the progress bar (0..1; an unseen camp counts against the longest gap). */

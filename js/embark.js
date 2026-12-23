@@ -87,11 +87,11 @@ function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFi
   <p class="mc-pay"><span class="gold">${
     Tx('Reward {missionReward} gold',{missionReward:missionReward(mm)})}</span> · <span class="small">${
     Txn(mm.rooms,'{n} room','{n} rooms')} · ${mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span>${f?
-    `<span class="mc-fit fit-${fi}" title="${Tx('How the foes match this party')}">${
+    `<span class="mc-fit fit-${fi}" title="${foeMulNote()}">${
     Tx('{label} for this party',{label:f.label})}</span>`:''}</p>
   <p class="small mc-meta"><span class="mc-danger t${mm.tier}">${Tx('{levelPips} {x} for this place',{levelPips:levelPips(mm.tier,3,
     Tx('Danger')),x:[Tx('gentle'),Tx('serious'),Tx('severe')][mm.tier-1]})}</span>`
-  +`<span class="mc-foes">${missionFoeText(mm)}</span></p>
+  +`<span class="mc-foes">${missionFoeText(mm,f)}</span></p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
 /** Embark step 2 for the road: where to start, plus the road's rules of thumb. */
 function roadStepHTML(){ const T=TUNE.exterior;
@@ -104,7 +104,7 @@ function startCampChoice(){ return clamp(UI.startCamp==null?pathBest():UI.startC
 function pickStart(n){ UI.startCamp=clamp(+n||0,0,pathBest()); SFX.click(); render(); }
 function stepStart(d){ pickStart(startCampChoice()+(+d||0)); }
 /** "Where to Start" picker of the road (embark step 2): Continue from best (primary), Scratch, or any lower camp via the stepper. */
-function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.exterior;
+function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),f=roadFitAt(partyIds(),cur);
  if(best<=0)return `<div class="panel start-picker">
   <p class="small">${Tx('The road begins at the village edge. Reach a camp and it becomes a place to continue from.')}</p></div>`;
  const sel=n=>cur===n?'primary':'ghost';
@@ -118,7 +118,8 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),T=TUNE.e
    <b class="sp-cur">${cur>0?Tx('Camp {cur}',{cur}):Tx('Village edge')}</b>
    <button class="ghost" data-act="stepStart" data-a1="1" aria-label="${Tx('Start from a later camp')}"
     ${cur>=best?'disabled':''}>▶</button></span>`:''}</div>
-  <p class="small sp-note">${Tx('Starting at {where}',{where})} · <span style="color:#7fd4c9">${extDangerAt(cur)}</span>${cur<best?` — ${
+  <p class="small sp-note">${Tx('Starting at {where}',{where})}${f?` · <span class="fit-${
+    FIT_LABELS.indexOf(f.label)}" title="${foeMulNote()}">${foeFitText(f)}</span>`:''}${cur<best&&(!f||FIT_LABELS.indexOf(f.label)<2)?` — ${
     Tx('gentler foes, a fine way to level new heroes')}`:''}</p>${startPayHTML(cur,partyIds())}</div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
@@ -240,9 +241,8 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
  return head+pgList(rows,''); }
 /** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
 function embarkNotesHTML(m,ids,strained){ const f=partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
- if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="${
-   Tx('Foes ×{x} against this party',{x:f.hp.toFixed(1)})}">${
-   Tx('Foes ×{x}',{x:f.hp.toFixed(1)})} · ${f.label}</span>`); const pc=missionPayChip(m,ids); if(pc)out.push(pc);
+ if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="${foeMulNote()}">${
+   foeFitText(f)}</span>`); const pc=missionPayChip(m,ids); if(pc)out.push(pc);
  if(lv)out.push(`<span class="eb-chip warn" title="${lv.long}">⚠ ${lv.short}</span>`);
  strained.forEach(h=>out.push(`<span class="eb-chip warn" title="${
    Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${

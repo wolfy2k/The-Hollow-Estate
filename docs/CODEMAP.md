@@ -16,7 +16,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-summit.js (173) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (202) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
-- js/locations.js (251) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
+- js/locations.js (255) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (117) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
 - js/ui-widgets.js (139) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (200) Modals, settings, tutorial guide card, help.
@@ -110,7 +110,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (599) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (609) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
@@ -122,9 +122,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (230) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:100 Mission:104 Place:112 RoadLeg:114 Combat:119 Room:125 Expedition:141 Game:174 UIState:210
 
 ## css/
-- css/base.css (440) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:131 · Place Banners:185 · Modals & Map Nodes:186 · Embark, Destinations & Party Slots:258 · Short Landscape & Portrait Overrides:326 · Checklist, Toast, Spend Feedback & Mobile Topbar:347
+- css/base.css (438) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:131 · Place Banners:185 · Modals & Map Nodes:186 · Embark, Destinations & Party Slots:258 · Short Landscape & Portrait Overrides:326 · Checklist, Toast, Spend Feedback & Mobile Topbar:347
 - css/expedition.css (726) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:60 · Banner, Bottom Dock & Action Bar:129 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):197 · Skill Cards, Minimap, Lantern & Spoils Panels:236 · Expedition Summary Overlay:307 · Short Landscape Variant:335 · Portrait Variant:394 · Fullscreen, Turn Status & Very Short Landscape:503 · Guide Card, Upward Narrator & Combat Supplies:578 · Portrait Combat & 2x2 Skill Grid:612 · Fight Belt (combatBelt):694
 - css/fonts.css (54) sections: 
 - css/village.css (687) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:116 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:138 · Pages in modals:151 · Supplies page: storehouse list, curios beside the heirloom broker:295 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:327 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:671
 
-Total JS: 17557 lines in 104 files.
+Total JS: 17561 lines in 104 files.

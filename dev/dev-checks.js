@@ -190,8 +190,18 @@
       G.roster.forEach(h => { h.weapon = 0; h.armor = 0; }); const a = partyFit(m, ids);
       G.roster.forEach(h => { h.weapon = 4; h.armor = 4; }); const b = partyFit(m, ids);
       G.path.best = 20; const c = partyFit(m, ids);
-      return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio && /Foes ×/.test(partyFitHTML(m, ids))
+      return (a && b && c && b.ratio < a.ratio && c.ratio === b.ratio && foeMul(b) !== foeMul(a) && foeFitText(b).includes('×' + foeMul(b))
         && partyFit(MISSIONS.find(x => x.id === 'exterior'), ids) === null) || 'fit ' + JSON.stringify([a, b, c]);
+    });
+    await step('road: "Foes ×N" is against the party: it falls with gear, grows with the road and wounds, and ×1 reads Fair', async () => {
+      await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), hs = G.roster.slice(0, 4);
+      const n = (c, now) => +foeMul(roadFitAt(ids, c, now)), gear = g => hs.forEach(h => { h.weapon = h.armor = g; h.hp = maxHp(h); h.stress = 0; });
+      gear(0); const weak = n(10); gear(5); const strong = n(10), deep = n(25); G.path.best = 10; UI.party = ids.slice(); UI.startCamp = 10;
+      if (!startPickerHTML().includes('Foes ×' + foeMul(roadFitAt(ids, 10)))) return 'the start picker shows another number';
+      hs.forEach(h => { h.hp = 1; }); const hurt = n(10, true); UI.startCamp = null;
+      const even = fitAgainst({ hp: 1, dmg: 1 }, hs), one = fitAgainst({ hp: Math.pow(1 / even.ratio, 1 / TUNE.locations.fit.exp), dmg: 1 }, hs);
+      return (strong < weak && deep > strong && hurt > strong && foeMul(one) === '1.0' && one.label === FIT_LABELS[1]
+        && roadFitAt([], 10) === null) || 'foes × ' + JSON.stringify({ weak, strong, deep, hurt, one });
     });
     await step('locations: fitNow (road signposts) gets harder as the party loses HP, gains stress or loses a hero', async () => {
       await toHub({ estate: 1 }); const ids = G.roster.slice(0, 4).map(h => h.id), s = extScaleAt(10);
