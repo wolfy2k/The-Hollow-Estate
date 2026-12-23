@@ -37,7 +37,7 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 
 ## 3. Ekonomický model staveb & pravidlo bourání
 
-- **Stavba nových budov:** Platí se výhradně ve **zlatě (`G.gold`)**. Všechny nepostavené budovy jsou od 1. týdne vidět v Build liště (`.vtray`) se svou cenou (`Zdarma` / `300g`) a krátkým popisem přínosu; při nedostatku zlata je položka zamčená s textem `Need Ng`.
+- **Stavba nových budov:** Platí se výhradně ve **zlatě (`G.gold`)**. Všechny nepostavené budovy jsou od 1. týdne vidět v Build liště (`.vtray`) se svou cenou (`Zdarma` / `300g`) a krátkým popisem přínosu; při nedostatku zlata je položka zamčená, cena zůstává vidět a vedle ní `Ng short`. Postavené budovy v liště nejsou.
 - **Upgrady stojících budov (`Lv 1–3`):** Platí se výhradně v **dědictví (`crests ◆`, `busts ♟`)** přes stávající `UPGRADES`.
 - **Moment platby:** Zlato se odečte až při reálném umístění budovy na volné pole (`vTapGround`); zrušení výběru (`Cancel`/`Esc`) nic nestrhne.
 - **Pravidlo pro přesun a bourání (`owned`):**
@@ -193,13 +193,13 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 ### 5.5 Měny: platné hodnoty
 - Dědictví za kroky na Cestě (`exteriorDepthBonus`): 1◆ od 5 kroků, 1♟ od 8, +1 za každých 6 dalších, strop 2+2.
 - `victoryHeirloomChance` **.1** (v lokacích × `heirloomMult` 1.5), `treasureHeirloomChance` **.6**.
-- `findGoldMult` **.5**, `fightGoldMult` **1.7**, `depthBonusGold` **18**; všechno zlato z výpravy × `fitPay` (5a).
+- Camp na Cestě platí `campPay` **250** + `campPayStep` **40** × číslo campu, výprava má nejvýš `runCamps` **5** campů (5a); `findGoldMult` **.5** (stash, curio).
 - Všechny upgrady domů dohromady: 180 ◆ + 163 ♟. Úroveň výbavy: 225g × pořadí úrovně (`shop.gearPrice`).
 
 ### 5.6 Lokace: škálování Zámku, první dokončení, Nástěnka (2026-12-19)
 - Mise každé lokace mají obtížnost **jejího vlastního campu** + offset (short +1, gather +1, medium +3, long +5, captive +2, boss +4) a s nejlepším campem hráče nerostou (`TUNE.locations.share` 0, owner 2026-12-21).
   Psané odměny (350 / 450 / 650 / 1000 / 2000) platí pro camp 6, hlubší lokace platí víc. Zlato z místností v lokaci je ×1,5 (`roomLoot`) a Cesta vydělává míň: lokace jsou nebezpečnější i výdělečnější než Cesta. Boss bere polovinu růstu odměny (`bossShare` 0.5), aby odveta nepřebila běžné mise; síla bossů: `docs/DESIGN-LOCATIONS.md`.
-  Na obrazovce výpravy je vidět „Foes ×N“, Fit a doporučená úroveň.
+  Na obrazovce výpravy je vidět odměna, Fit (jak těžké to je pro zvolenou partu) a doporučená úroveň.
 - První dokončení každé zámecké mise dá jednou erby: short ◆2, gather ♟2, medium ◆2, long ♟2, captive ◆1 + ♟1 + nový hrdina, boss ◆3 + ♟3 + unikátní trinket (Dismissal Letter). Opakování platí zlato; střední mise navíc ◆1 a dlouhá ♟1 (`TUNE.quests.repeatClear`), ostatní a boss jen zlato.
   Čísla: `TUNE.quests.firstClear`.
 - **Učení od veteránů** (owner 2026-12-22): hrdina 2+ úrovně pod nejlepším v rosteru (`catchUpGap`) dostane +1 XP (`catchUpXp`) z každé výpravy, na které
@@ -209,11 +209,13 @@ Zásoby se **kupují v domě `Supplies`** do skladiště `G.store` a na Embarku 
 
 ---
 
-### 5a. Výdělek podle party (2026-12-21)
-Zlato z bojů, nálezů i road bonusu se násobí `fitPay` (`TUNE.locations.fit.payAt/payExp/payMin/payMax`): úsek nebo mise,
-která je na výbavu a level party snadná, platí méně (až ×0,1), těžká víc (až ×1,3). Měřeno `npm run sim -- runs`:
-L6 g6 dřív vydělala od kraje vesnice 7 470 g a z campu 15 2 000 g, teď ~2 960 g vs ~2 350 g (z campu 5 ~3 120 g);
-L2 g2 se skoro nezměnila (1 830 → 1 700 g).
+### 5a. Odměna podle campu, výprava má konec (vlastník 2026-12-23)
+Zlato určuje jen číslo campu, pro každou partu stejně: příchod do campu N dá 250 + 40 × N (Camp 1 290g, Camp 10 650g, Camp 20 1 050g), boje a nálezy
+rostou o `lootPerCamp` (9 %) za camp. Výprava má nejvýš 5 campů od startu, pak povoz jede domů. Nahradilo to násobení zlata podle party (`fitPay`,
+2026-12-21), zlato za krok, bonus +10 % za camp v řadě, poloviční výplatu světlice a násobek zlata z bojů (1,7): dohromady je nešlo hráči ukázat.
+**Proč strop:** týden stojí stejně za krátkou i dlouhou výpravu. Bez stropu a bez násobení podle party vydělala L6 g6 od vesnice 9 600g a z campu 10 7 700g.
+Se stropem platí dokončená výprava z vyššího campu víc (týdny 11–20: ø 5 900g proti 3 800g od vesnice). Měření: `docs/BALANCE-DATA.md`.
+XP podle obtížnosti zůstává (`fightLesson`): snadný boj partu skoro nic nenaučí.
 
 ### 5b. Zkušenější rekruti podle Dostavníku (2026-12-21)
 Každý upgrade Dostavníku pouští zkušenější příchozí (`arrivalLevel`, `TUNE.shop.recruitMaxLevel` [1,2,3,4] = Level 2/3/4/5),
@@ -225,12 +227,12 @@ Dokud jsou připravení méně než 4 hrdinové, po najmutí hned přijede dalš
 Partu čtyř tak jde sestavit vždy, i s 0 zlata po úplném wipe (dřív mohli po upgradu Dostavníku všichni příchozí stát zlato a kampaň skončila ve slepé uličce).
 
 ### 5c. Boj vs. vyhýbání se boji (vlastník 2026-12-21)
-Cesta platí za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Nyní:
+Cesta platila za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Od té doby:
 - **Méně bojů, víc bez cesty kolem:** ~1,8 boje na tábor (`fightSecondChance` .3, `fightLongChance` .2, `ambushChance` .2);
   `fightWalledChance` .5 = polovina naplánovaných bojů má jen dvě tabule nepřátel (vybíráš velikost, ne zda).
-- **Nálezy = dědictví a cetky, boje = zlato:** `findGoldMult` 1,1 → .5 (stash, curio), nový `fightGoldMult` 1,7 (vítězství a tabule);
+- **Nálezy = dědictví a cetky, boje = zlato:** `findGoldMult` 1,1 → .5 (stash, curio), výhra platí celý hod (násobek 1,7 zrušen 2026-12-23, viz 5a);
   `treasureHeirloomChance` .35 → .6, `victoryHeirloomChance` .2 → .1 (trinkety: 5.3).
-- **XP hlavně z bojů:** `xpPerWin` .4 × výplata boje, `xpWin` 3 → 1 za návrat s výsledkem.
+- **XP hlavně z bojů:** `xpPerWin` .4 × `fightLesson`, `xpWin` 3 → 1 za návrat s výsledkem.
 Oba styly vycházejí stejně (příjem i tempo bossů): boj = zlato a XP, opatrnost = vzdálenost a erby. Měření: `docs/BALANCE-DATA.md`.
 
 ## 6. Průběh kampaně a pojistka proti spirále smrti

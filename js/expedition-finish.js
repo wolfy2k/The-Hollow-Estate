@@ -31,7 +31,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
   ${uiBtn({label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'})}</div></div>`;
  updateHUD(); }
-/** A Signal Flare fired at the first crossroads with nothing gained: turned back too (further on it pays half the road bonus). */
+/** A Signal Flare fired at the first crossroads with nothing gained: turned back too. */
 function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
 function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle()||EXP.extractedBy==='flare'&&flareIsIdle())return finishIdleTrip();
@@ -104,12 +104,11 @@ function questNotesHTML(posted,first){
  return (first?`<p class="gold" style="margin-top:6px">${first.repeat?Tx('Repeat bonus'):
    Tx('First clear')}: ${firstClearText(first)}</p>`:'')
   +(posted.length?`<p class="gold quest-posted" style="margin-top:8px">${Tx('New quest posted: {x}',{x:posted.join(', ')})}</p>`:''); }
-/** Summary note under the gold total: kept + road bonus, the retreat's drop, or what a wipe lost. */
+/** Summary note under the gold total: what the camps paid, the retreat's drop, or what a wipe lost. */
 function summaryGoldSub(ext,reward,retreated,lostLine){
  return ext
-   ?(lostLine?`(${lostLine})`:Tx('({gold} kept{x}{snow})',{gold:EXP.gold,x:reward?` ${
-     Tx('+ {reward} road bonus',{reward})}`:'',snow:retreated?` · ${
-     Tx('{pct}% gold dropped in snow',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)})}`:''}))
+   ?(l=>l.length?`(${l.join(' · ')})`:'')([lostLine,!lostLine&&EXP.campGold?Tx('camps paid {gold}',{gold:gFmt(EXP.campGold)}):'',
+     !lostLine&&retreated?Tx('{pct}% gold dropped in snow',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)}):''].filter(Boolean))
    :lostLine?`(${lostLine})`:Tx('({gold} found{x})',{gold:EXP.gold,x:reward?` ${Tx('+ {reward} objective reward',{reward})}`:''});
 }
 /** A wipe (on the road or in the estate): carried gold, crests, busts, named finds and the pack are all lost. Returns the summary note. */
@@ -132,7 +131,6 @@ function finishRewards(m,ext,success){
  if(success){
   if(ext){
    const b=exteriorDepthBonus(extStepsWalked());
-   reward=roadBonus(EXP.extractedBy==='flare'?'flare':'camp'); // a flare pays part, the carriage all of it
    bonusCrests=b.crests; bonusBusts=b.busts;
    EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
@@ -208,7 +206,7 @@ function confirmNewCampaign(){ confirmModal(
   Tx('Begin a new campaign? This village, its heroes and its graves will be forgotten — the estate, however, will remember '
     +'everything.'),()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
- G=null; EXP=null; closeModal(); newGame(); }); }
+ G=null; EXP=null; closeModal(); newGame(); },Tx('Begin a new campaign')); }
 function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();
  save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /** The scene as no run left it. */

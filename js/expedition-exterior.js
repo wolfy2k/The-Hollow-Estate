@@ -16,7 +16,6 @@ function isExterior(){ return !!(EXP&&EXP.mode==='exterior'); }
 function exteriorDepthBonus(depth){ // heirlooms trickle: 1◆ from 5 steps, 1♟ from 8, +1/6 steps, cap 2+2
  const d=Math.max(0,depth||0),T=TUNE.exterior;
  return {
-  gold:d*T.depthBonusGold,
   crests:d>=T.depthBonusHeirloomAt?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt)/6)):0,
   busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0
  };
@@ -25,6 +24,7 @@ function expandCrossroadsOn(map,roomId){
  const cur=map.rooms[roomId];
  if(!cur||cur.expanded)return;
  cur.expanded=true;
+ if((cur.camp||0)>=runLastCamp(map.rooms[0].camp||0))return; // the run's last camp: no road on, the carriage goes home
  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
  const camp=campAtDepth(nextDepth,map);
  // the junction right before a camp has one road only: every branch would end at the same camp
@@ -259,7 +259,7 @@ function fallBackToSignpost(parentId){
  EXP.depth=to.depth!=null?to.depth:Math.max(0,(EXP.depth||0)-1); EXP.foeDepth=EXP.depth;
  s.extRoadObj=null; s.extCurve=0; s.curioChoice=false; s.approachCam=0;
 }
-/* Safe extraction from a camp (100% loot + the full road bonus). Internal names keep 'milestone' for save compatibility. */
+/* Safe extraction from a camp (everything carried comes home). Internal names keep 'milestone' for save compatibility. */
 /** Ride Home ends the expedition, so the button and a tap on the carriage ask first (like Retreat). */
 function askRideHome(){ showRideHome(); }
 async function extractAtMilestone(){

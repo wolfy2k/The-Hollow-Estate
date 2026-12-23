@@ -165,7 +165,7 @@ async function enterRoomCombat(opts){ const s=scene();
  enemies.forEach(u=>{u.x=u.homeX;u.y=u.homeY;u.alpha=1;});
  if(room.type==='boss'){ const st=enemies.find(u=>BOSS_ACTS[u.key]),act=st&&BOSS_ACTS[st.key];
   if(st){ shake(3); flash(act.flash,.22); SFX.bell(); SFX.creak();
-   (s.rings=s.rings||[]).push({x:st.x,y:st.y-6,t:0,col:act.col});
+   groundRing(st,act.col);
    burst(st.x,cy(st),42,act.col,230,.9,3.4);
    updateHUD(); await gsleep(1050); } } // event, ring and burst carry it — camera holds
  s.busy=false; updateHUD();

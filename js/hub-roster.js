@@ -54,7 +54,8 @@ function upSkill(id){ heroUp(id,'skill',p=>Tx('{h} trains to level {lvl}',p)); }
 function equipTrinket(id,tid){const h=heroById(id);if(h.trinkets.length>=2)return;SFX.sparkle();h.trinkets.push(tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');const t=TRINKETS.find(x=>x.id===tid);toast(Tx('{h} equips {x}',{...heroT(h),x:t?t.n:Tx('a trinket')}));}
 function unequipTrinket(id,tid){const h=heroById(id);SFX.click();h.trinkets=h.trinkets.filter(x=>x!==tid);h.hp=Math.min(h.hp,maxHp(h));save();heroDetail(id,'again');}
 /** Dismiss is confirmed on the hero page itself (no dialog over the dialog): ask, then Yes or Keep. */
-function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again'); }
+function dismissHero(id){ const h=heroById(id); if(!h)return; SFX.click(); UI.heroAsk=id; heroDetail(id,'again');
+ const q=$('.hp-dismiss'); if(q)q.scrollIntoView({block:'nearest'}); } // the question is taller than the button it replaces
 function dismissNo(id){ UI.heroAsk=null; heroDetail(id,'again'); }
 /** Gold a hero is owed severance on dismissal: more for a veteran, so rolling fresh recruits is never free. */
 const dismissCost=h=>TUNE.shop.dismissPerLevel*(h.level+1);

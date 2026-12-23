@@ -111,17 +111,18 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
    const pk=[C.round,C.activeUid,C.selSkill,Math.round(u.hp),u.mark,u.buffs.length,u.stun,u.dazed,Object.keys(u.dots).join()].join('|');
    if(!u._pred||u._pred.k!==pk){ const tp=targetPreview(act,sk,u); u._pred=tp.dmg?{k:pk,lo:tp.dmg[0],hi:tp.dmg[1]}:{k:pk}; }
    if(u._pred.lo!=null)pred=u._pred; } }
- /* death is a dissolve: white flash, crossfade to the ink silhouette with a small
-    tilt and sink, then it dissolves from the head down with motes along the edge.
-    u.deathT is the linear 0..1 of the (unchanged) 900/1150ms tween. Reduced motion: plain fade. */
+ /* death: the figure flares, then burns away from the head down (drawDeath) with a small tilt and sink, ash and sparks
+    lifting off the seam. u.deathT is the linear 0..1 of the (unchanged) 900/1150ms tween. Reduced motion: plain fade. */
  let death=null;
  if(u.dead){ const p=u.deathP||0,dt2=u.deathT!=null?u.deathT:p;
   if(rm)alpha=1-p;
   else{ alpha=1; rot=u._leanD+(u.side==='hero'?-1:1)*p*.25; y=u.y+p*14;
-   death={t:dt2};
-   if(dt2>.35){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
-    u._dAcc=(u._dAcc||0)+dt*36;
-    if(u._dAcc>=1){ u._dAcc=0; burst(u.x+FR(-.3,.3)*dw,y-h+(dt2-.35)/.65*h,2,u.side==='hero'?'255,170,150':'200,215,235',46,.65,2.6,-40); } } } }
+   const col=u.side==='hero'?'255,158,84':'176,222,255'; death={t:dt2,col};
+   if(dt2>.14&&dt2<.95){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
+    u._dAcc=(u._dAcc||0)+dt*70;
+    while(u._dAcc>=1){ u._dAcc--; const x=u.x+FR(-.34,.34)*dw,sy=u.y-h*(1-clamp((dt2-.12)/.8+FR(-.22,.12),0,1));
+     s.particles.push(fxRandom()<.5?{k:'mote',x,y:sy,vx:FR(-14,26),vy:FR(-70,-24),life:.8,max:.8,col,size:FR(2,3.6),grav:-26}
+      :{k:'dust',x,y:sy,vx:FR(-10,30),vy:FR(-34,6),life:1,max:1,col:'46,42,50',size:FR(3,6),grav:-14}); } } } }
  unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarget,isHover,threatened,isActive);
  if(u.dead)return;
  unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,t,dt,rm);
@@ -185,6 +186,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   const gg=ctx.createRadialGradient(u.x,cy(u),6,u.x,cy(u),h*.7);
   gg.addColorStop(0,`rgba(140,255,170,${.34*clamp(u.glowT,0,1)})`);gg.addColorStop(1,'rgba(140,255,170,0)');
   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
+ if(u.rimRank==null)u.rimRank=Math.max(0,(u.side==='hero'?C.heroes:C.enemies).indexOf(u));
  const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
  const o={
@@ -192,14 +194,9 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
   tint:u.tint||0,down:!!u.dd,dim,
-  // heroes: strong warm lantern rim; enemies: stronger cool rim, so the
-  // two lines separate from the backdrop and from each other
-  // (the dim variant has no rim at all, so it shares one cache entry)
-  rimWarm:dim?null:u.side==='hero'?'rgba(255,190,96,.7)':'rgba(255,178,92,.45)',
-  rimCool:dim?null:u.side==='hero'?'rgba(140,205,255,.5)':'rgba(150,215,255,.7)',
-  // warm edge faces the lantern between the lines (portrait: from below)
-  rimDX:dim?0:PORTRAIT?0:(u.side==='hero'?7:-7),
-  rimDY:dim?0:PORTRAIT?7:0,
+  // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
+  // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
+  ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; dimmed, targeted or falling he keeps the still figure
  const still=u.dead||dim||isTarget||u.side!=='hero';

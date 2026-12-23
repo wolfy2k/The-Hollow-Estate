@@ -81,6 +81,13 @@ function extDrawMoon(ctx,camX,band,horY){
  ctx.restore();
  return {mx,my,mr};
 }
+/** The tower's searchlight, baked pointing left: brightest on its axis, soft at its sides, drowned by the night with distance. */
+function extBeamSprite(){ return campBake('towerbeam',400,120,g=>{ g.globalCompositeOperation='lighter'; const n=34;
+ for(let i=-n;i<=n;i++){ const u=i/n,k=Math.exp(-u*u*5.5)*(1-Math.abs(u)),y=60+u*58; if(k<.003)continue;
+  const q=g.createLinearGradient(400,0,0,0); for(const [a,c,v] of /** @type {[number,string,number][]} */([[0,'255,238,190',.2],[.12,
+   '255,232,184',.11],
+   [.34,'214,226,240',.05],[.7,'176,208,244',.016],[1,'160,200,245',0]]))q.addColorStop(a,`rgba(${c},${(v*k).toFixed(4)})`);
+  g.fillStyle=q; g.beginPath(); g.moveTo(400,60+u*1.2); g.lineTo(0,y-3.4); g.lineTo(0,y+3.4); g.closePath(); g.fill(); } },0); }
 /* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
 function extDrawMountains(ctx,t,camX,band,horY){
  const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
@@ -109,12 +116,8 @@ function extDrawMountains(ctx,t,camX,band,horY){
   const ang=reducedMotion()?.20:Math.sin(t*.34)*.46;
   ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=beamA;
   ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
-  const bg=ctx.createLinearGradient(0,0,-reach,0);
-  bg.addColorStop(0,`rgba(255,234,178,${band===2?.5:.38+climb*.1})`);
-  bg.addColorStop(.28,'rgba(190,222,250,.14)'); bg.addColorStop(1,'rgba(150,196,245,0)');
-  ctx.fillStyle=bg;
-  ctx.beginPath(); ctx.moveTo(0,-1.8); ctx.lineTo(-reach,-reach*.09);
-  ctx.lineTo(-reach,reach*.09); ctx.lineTo(0,1.8); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha=beamA*(band===2?1:.72+climb*.2); const hh=reach*.17; ctx.drawImage(extBeamSprite(),-reach,-hh,reach,hh*2);
+  ctx.globalAlpha=beamA;
   const dot=ctx.createRadialGradient(0,0,0,0,0,15*jSc);
   dot.addColorStop(0,'rgba(255,246,216,.96)'); dot.addColorStop(1,'rgba(255,212,132,0)');
   ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,15*jSc,0,6.283); ctx.fill();

@@ -164,12 +164,18 @@ function intPegs(q,g,it){ const H=g.J-g.T,w=it.w,x=it.x,y=H-g.U*.64,n=Math.max(2
   else{ q.strokeStyle='#707987'; q.lineWidth=2.6; q.beginPath(); q.moveTo(px,y+10); q.lineTo(px,y+l); q.stroke(); q.beginPath();
   q.arc(px,y+l+5,7,0,Math.PI);
    intInk(q,'#545c69',1.4); } } }
-function intStool(q,x,y,k){ intShadow(q,x,y,40*k); q.save(); q.translate(x,y); q.scale(k,k);
- intBars(q,[[[-18,0],[-11,-36]],[[18,0],[11,-36]],[[-15,-14],[15,-14]]],5,'#4f3826');
- q.beginPath(); q.ellipse(0,-39,25,6.5,0,0,6.283); intInk(q,'#6b4c34',1.7); q.beginPath(); q.rect(-9,-53,15,12);
-  intInk(q,'#7a6a58',1.4); q.restore(); }
+function intStool(q,x,y,k){ const oak=[112,80,54]; intShadow(q,x,y,40*k); q.save(); q.translate(x,y); q.scale(k,k);
+ // a milking stool, a candle end and a mug on it
+ intBars(q,[[[-18,0],[-11,-36]],[[18,0],[11,-36]],[[2,3],[1,-36]],[[-15,-14],[15,-14]]],5,'#6a4b32'); q.beginPath();
+  q.ellipse(0,-36,25,6.5,0,0,6.283); intInk(q,intMix(oak,.5),1.7);
+ q.beginPath(); q.ellipse(0,-40,25,6.5,0,0,6.283); q.save(); q.clip(); for(let i=0;i<3;i++)pWood(q,-26,-47+i*4.8,52,4.9,intShade(oak,
+  1.1),i+3); q.restore(); q.strokeStyle=INT_INK; q.lineWidth=1.7; q.stroke();
+ q.beginPath(); q.rect(-12,-55,13,14); const f=q.createLinearGradient(-12,0,1,0); f.addColorStop(0,'#b7a78c');
+  f.addColorStop(1,'#52463a'); intInk(q,f,1.4); q.beginPath(); q.arc(3,-48,4,-1.5,1.5); q.strokeStyle='#7a6a58'; q.lineWidth=2; q.stroke();
+ q.beginPath(); q.ellipse(-5.5,-55,6.5,1.8,0,0,6.283); intInk(q,'#1d1712',1.1); pCandle(q,12,-40,6,8,5); q.restore(); }
 function intBucket(q,x,y,k){ intShadow(q,x,y,38*k); q.save(); q.translate(x,y); q.scale(k,k);
- intPoly(q,[[-21,-34],[21,-34],[16,0],[-16,0]]); intInk(q,'#59402c',1.8);
+ intPoly(q,[[-21,-34],[21,-34],[16,0],[-16,0]]); intInk(q,'#59402c',1.8); q.save(); q.clip();
+ for(let i=0;i<6;i++)pWood(q,-21+i*7,-34,7.2,35,[118-i*9,84-i*7,56-i*5],i+2,true); q.restore();
  q.fillStyle='#39424f'; q.fillRect(-20,-27,40,4); q.fillRect(-17,-9,34,4); q.beginPath(); q.ellipse(0,-34,21,5,0,0,6.283);
   intInk(q,'#8fa5bb',1.6);
  q.strokeStyle='#4b5462'; q.lineWidth=2.2; q.beginPath(); q.arc(0,-34,20,Math.PI*1.05,Math.PI*1.95); q.stroke(); q.restore(); }
@@ -204,7 +210,7 @@ function intClock(q,g,it){ const H=g.J-g.T,w=Math.min(it.w*.46,g.U*.17),h=g.U*.7
 /** Standing candelabrum; returns its flames in the piece's own px. */
 function intCandles(q,x,y,k){ intShadow(q,x,y,40*k); q.save(); q.translate(x,y); q.scale(k,k); const A=[[-25,-134],[0,-150],[25,-134]];
  intBars(q,[[[0,-4],[0,-146]],[[-17,0],[0,-12],[17,0]],[[-25,-130],[-21,-112],[0,-106],[21,-112],[25,-130]]],3.6,'#6b5630');
- for(const [a,b] of A){ q.fillStyle='#2a2216'; q.fillRect(a-7,b+4,14,3.4); q.fillStyle='#d8cba8'; q.fillRect(a-3,b-10,6,15);
+ for(const [a,b] of A){ q.beginPath(); q.ellipse(a,b+5,8,2.6,0,0,6.283); intInk(q,'#a07c3c',1.3); pCandle(q,a,b+5,6.6,15,a+30);
   } q.restore();
  return A.map(([a,b])=>({x:x+a*k,y:y+(b-13)*k,k:k*.95,r:a?40:125})); }
 

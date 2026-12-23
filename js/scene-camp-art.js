@@ -5,12 +5,33 @@
    Classic script (not a module): all js/ files share one global scope and load in index.html order. */
 'use strict';
 const CAMP_BAKE=new Map(), CAMP_PX=2;
-onCanvasesLost(()=>CAMP_BAKE.clear());
-/** Bake (once) and return an offscreen sprite of w x h virtual px; draw() gets a context scaled to virtual px. */
-function campBake(key,w,h,draw){ let c=CAMP_BAKE.get(key);
+onCanvasesLost(()=>{ CAMP_BAKE.clear(); PAINT_TILE=null; });
+/** Bake (once) and return an offscreen sprite of w x h virtual px; draw() gets a context scaled to virtual px. The art is
+ *  then finished with the party's own light and brushwork (paintFinish), so objects and painted figures share one look;
+ *  lit = 0 leaves it as drawn. */
+function campBake(key,w,h,draw,lit=1){ let c=CAMP_BAKE.get(key);
  if(!c){ c=document.createElement('canvas'); c.width=Math.ceil(w*CAMP_PX); c.height=Math.ceil(h*CAMP_PX);
-  const g=c.getContext('2d'); g.scale(CAMP_PX,CAMP_PX); draw(g); CAMP_BAKE.set(key,c); }
+  const g=c.getContext('2d'); g.scale(CAMP_PX,CAMP_PX); g.save(); draw(g); g.restore(); if(lit)paintFinish(c,lit); CAMP_BAKE.set(key,c); }
  return c; }
+let PAINT_TILE=/** @type {HTMLCanvasElement|null} */(null);
+/** Brushwork, 256 px, seamless: short dabs in loose rows, half of them lighter and half darker than mid grey. */
+function paintTile(){ if(PAINT_TILE)return PAINT_TILE; const c=document.createElement('canvas'),N=256; c.width=c.height=N;
+ const g=c.getContext('2d'); g.fillStyle='#808080'; g.fillRect(0,0,N,N); g.lineCap='round';
+ for(let i=0;i<1500;i++){ const x=extHash(i*1.7)*N,y=extHash(i*3.1)*N,a=-.9+(extHash(i*5.3)-.5)*1.1,l=3+extHash(i*7.9)*15,v=extHash(i*2.3);
+  g.strokeStyle=v>.5?`rgba(255,246,226,${.05+.13*extHash(i*4.7)})`:`rgba(8,10,20,${.06+.16*extHash(i*4.7)})`;
+   g.lineWidth=1+extHash(i*6.1)*4.4;
+  for(const ox of [-N,0,N])for(const oy of [-N,0,N]){ if(x+ox<-20||x+ox>N+20||y+oy<-20||y+oy>N+20)continue;
+   g.beginPath(); g.moveTo(x+ox,y+oy); g.lineTo(x+ox+Math.cos(a)*l,y+oy+Math.sin(a)*l); g.stroke(); } }
+ return PAINT_TILE=c; }
+/** The last layer of every baked object: brushwork in its own shape, then the light the figures get (bakeLight): the lantern
+ *  from the party's side (left), moonlight on the far shoulder, dark at the foot. */
+function paintFinish(c,k=1){ const W=c.width,H=c.height,g=c.getContext('2d'),own=document.createElement('canvas'); own.width=W;
+ own.height=H;
+ const o=own.getContext('2d'); o.fillStyle=o.createPattern(paintTile(),'repeat'); o.fillRect(0,0,W,H);
+ o.globalCompositeOperation='destination-in'; o.drawImage(c,0,0);
+ g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='overlay'; g.globalAlpha=.85*k; g.drawImage(own,0,0); g.restore();
+ o.globalCompositeOperation='copy'; o.drawImage(c,0,0); g.save(); g.setTransform(1,0,0,1,0,0);
+ bakeLight(g,own,0,0,W,H,{rimDX:-7,rimDY:0,rimWarm:`rgba(255,186,100,${.5*k})`,rimCool:`rgba(150,200,255,${.5*k})`}); g.restore(); }
 /** Fine grain speckle over whatever is clipped: weave, wood or weathering (deterministic, extHash). */
 function campGrain(g,x0,y0,w,h,seed,dark=.24,light=.09){
  for(let i=0;i<w*h/36;i++){ const px=x0+extHash(seed+i*1.37)*w,py=y0+extHash(seed+i*2.91)*h,r=extHash(seed+i*.53);

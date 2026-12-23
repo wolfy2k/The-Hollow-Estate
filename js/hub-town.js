@@ -9,17 +9,23 @@ const openCost=(l,t)=>{ const n=t.length-1; return l<=n?t[l]:t[n]+(l-n)*(t[n]-t[
  *  (2 + level) reaches TUNE.shop.gearCap, or never end when no cap is set. */
 const upMax=u=>u.open?(TUNE.shop.gearCap>0?Math.max(0,TUNE.shop.gearCap-2):Infinity):3;
 // the last levels are dear on purpose (owner 2026-12-22): the village is finished in the last quarter of a campaign, docs/DESIGN-ECONOMY.md
+// d = what every level gives; next(l) = what buying level l+1 gives, with its real number (shown instead of d)
 const UPGRADES=[
  {id:'smith',img:'place-smith',n:Tx('Blacksmith'),d:
-   Tx('Raises weapon & armour upgrade limit (+1 per level; each costs more).'),open:1,cost:l=>({crests:openCost(l,[4,8,13,26,43])})},
+   Tx('Raises the weapon & armour limit by 1.'),next:l=>Tx('weapon & armour up to level {n}.',{n:l+3}),open:1,
+  cost:l=>({crests:openCost(l,[4,8,13,26,43])})},
  {id:'guild',img:'place-guild',n:Tx('Guild Hall'),d:
-   Tx('Raises skill training limit (+1 per level; each costs more).'),open:1,cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
+   Tx('Raises the skill training limit by 1.'),next:l=>Tx('skill training up to level {n}.',{n:l+3}),open:1,
+  cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
  {id:'tavern',img:'place-tavern',n:Tx('Tavern'),d:
    Tx('+1 drinking slot per week, drinks −{discount}g.',{discount:TUNE.relief.tavern.discount}),cost:l=>({crests:[3,6,21][l]})},
  {id:'abbey',img:'place-abbey',n:Tx('Abbey'),d:
-   Tx('+1 meditation slot per week, prayers −{discount}g.',{discount:TUNE.relief.abbey.discount}),cost:l=>({busts:[3,6,22][l]})},
+   Tx('+1 meditation slot per week, meditation −{discount}g.',{discount:TUNE.relief.abbey.discount}),cost:l=>({busts:[3,6,22][l]})},
  {id:'coach',img:'place-coach',n:Tx('Stagecoach Network'),d:
-   Tx('+2 roster capacity, +1 recruit per week, more seasoned recruits (up to Level 3 / 4 / your best − 1).'),cost:l=>({crests:[3,6,21][l],busts:[1,3,9][l]})},
+   Tx('+2 roster capacity, +1 recruit per week, more seasoned recruits.'),
+  next:l=>Tx('+2 roster capacity, +1 recruit per week, recruits up to Level {n} '
+    +'(once your best hero is above it).',
+   {n:TUNE.shop.recruitMaxLevel[l+1]+1}),cost:l=>({crests:[3,6,21][l],busts:[1,3,9][l]})},
  {id:'sanitarium',img:'place-sanitarium',n:Tx('Sanitarium'),
   d:Tx('+1 bed per week, cures −{affDiscount}g, quirks −{quirkDiscount}g.',{affDiscount:TUNE.relief.sanitarium.affDiscount,quirkDiscount:TUNE.relief.sanitarium.quirkDiscount}),
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
@@ -37,9 +43,10 @@ function restLeavesShort(h){ if(!heroReady(h))return false;
  const ready=G.roster.filter(heroReady).length-1,room=coachStands()?Math.max(0,rosterCap()-G.roster.length):0;
  return ready+room<4; }
 const SHORT_WHY=Tx('Needs four ready heroes to march'),WORK_AWAY=Tx('At work: call them home first');
-/** Heroes the Tavern or Abbey can serve right now (slot free, gold enough); the Abbey only counts those at 50+ stress. */
+/** Heroes the Tavern or Abbey can serve right now (slot free, gold enough);
+    the Abbey only counts the strained ones (TUNE.stress.strained). */
 function reliefCan(kind){ return villageHouses()[kind]&&reliefSlots(kind).left
- ?G.roster.filter(h=>!reliefWhy(kind,h)&&(kind==='tavern'||h.stress>=50)):[]; }
+ ?G.roster.filter(h=>!reliefWhy(kind,h)&&(kind==='tavern'||h.stress>=TUNE.stress.strained)):[]; }
 /** Heroes the Sanitarium can rid of a bad quirk right now (bed free, gold enough). */
 function quirkCan(){ const neg=h=>h.quirks.some(k=>byKey(QUIRKS_NEG,k));
  return villageHouses().sanitarium&&reliefSlots('sanitarium').left
@@ -105,13 +112,19 @@ function provBuyable(k,n){ const room=storeCap(k)-(G.store[k]||0);
 function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.shop.restock);
  for(const [k,w] of want){ const p=provPrice(k),c=Math.max(0,Math.min(w-(G.store[k]||0),Math.floor(gold/p)));
   if(c){ plan[k]=c; gold-=c*p; } }
- return {plan,cost:G.gold-gold,full:want.every(([k,w])=>(G.store[k]||0)>=w)}; }
+ const has=(k,w)=>(G.store[k]||0)+(plan[k]||0)>=w; // the flare is a luxury: a pack that lacks only that still counts as stocked
+ return {plan,cost:G.gold-gold,full:want.every(([k,w])=>(G.store[k]||0)>=w),
+  enough:want.every(([k,w])=>k==='flare'||has(k,w)),
+  flare:has('flare',TUNE.shop.restock.flare)}; }
 function buyProv(k,n){ if(!PROVISIONS[k]||!villageHouses().shop)return; const c=provBuyable(k,n==='fill'?Infinity:+n||1);
  if(!c)return; const cost=c*provPrice(k); G.gold-=cost; G.store[k]=(G.store[k]||0)+c;
  SFX.coin(); save(); popRes('gold'); render(); toast(`−${cost}g · ${Tx('+{c} {n} in the storehouse',{c,n:PROVISIONS[k].n})}`); }
 function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); if(!r.cost)return;
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
- SFX.coin(); save(); popRes('gold'); render(); toast(`−${r.cost}g · ${Tx('the storehouse is stocked for the road')}`); }
+ SFX.coin(); save(); popRes('gold'); render(); 
+ const got=Object.entries(r.plan).map(([k,c])=>`${c} ${PROVISIONS[k].n}`).join(', ');
+ toast(`−${r.cost}g · ${!r.enough?Tx('bought {x}: still less than the usual road pack',{x:got})
+  :r.flare?Tx('the storehouse is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;
  G.gold-=price; G.trinkets.push(id); G.shopStock=(G.shopStock||[]).filter(x=>x!==id);

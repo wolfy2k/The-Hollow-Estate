@@ -12,12 +12,12 @@ interface Scene {
   kbDoor?: boolean;
   // --- camera / framing
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
-  shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string;
+  shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string; flashAt?: {x:number,y:number} | null;
   hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
   campSit?: number; campLin?: number; campSitT?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
-  particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[];
+  particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[]; /** landed blows still flashing (fxImpact) */ impacts?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
@@ -95,6 +95,7 @@ interface Unit {
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
   cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
+  /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
   big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
@@ -165,7 +166,7 @@ interface Expedition {
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
-  startCamp?: number; camp?: number; newBest?: boolean;
+  startCamp?: number; camp?: number; newBest?: boolean; /** Gold the camps paid this run (campPay). */ campGold?: number;
   /** The party marched out of its starting place. */
   departed?: boolean;
   /** The estate was discovered during this run (it does not count towards the next quest post). */
@@ -240,5 +241,5 @@ interface UIState {
   vWork?: { id: string; plot: number; out: boolean; t0: number }[];
   /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
   vGrow?: { id: string; from: string; start: number; until: number } | null;
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[];
 }

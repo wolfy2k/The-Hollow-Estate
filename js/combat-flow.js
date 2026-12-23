@@ -70,7 +70,7 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
   await skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit);
   if(skill.stress&&t.side==='hero'&&!t.dead){ const real=applyStress(t,skillStress(skill));
    floater(t.x,fy(t,75),Tx('+{real} stress',{real}),'#d8b8ff',27); SFX.stress();
-   burst(t.x,cy(t),18,'170,130,230',130,.8,3);
+   motes(t.x,cy(t),14,'186,140,255');burst(t.x,cy(t),7,'84,56,132',60,1,18,-30,'smoke');
    clog(Tx('{who}’s nerve frays (+{real} stress).',{...unitT(t),real}));
    await gsleep(420); }
   await skillAfter(actor,t,fx,dmg,fed);
@@ -100,7 +100,7 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
  } else if(kind==='projectile'&&live.length){
   for(const t of live){ if(!t.dead)await flyProjectile(actor,t,skill); }
  } else if(kind==='support'){
-  (s.rings=s.rings||[]).push({x:actor.x,y:actor.y-6,t:0,col:'255,215,140'});
+  groundRing(actor,'255,215,140');
   SFX.bell();
  }
 }
@@ -108,7 +108,7 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
 async function skillSupport(actor,skill,t,fx,s){
   if(fx.heal||fx.healP){ const [lo,hi]=healRange(fx,unitStats(actor),t.maxHp),amt=healUnit(t,RI(lo,hi));
    if(amt>0)floater(t.x,fy(t,50),Tx('+{amt} HP',{amt}),'#8affb0',32);
-   t.glowT=1; (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'140,255,170'});
+   t.glowT=1; groundRing(t,'140,255,170');
    motes(t.x,cy(t),30,'140,255,170'); SFX.heal();
    clog(Tx('{who} {skill}: {target} +{amt} HP.',{...unitT(actor),skill:skill.n,target:esc(t.name),amt}));
    if(t.hero&&t.hero.affliction==='Paranoid'&&t!==actor)applyStress(t,4);
@@ -120,7 +120,7 @@ async function skillSupport(actor,skill,t,fx,s){
   skillBoons(actor,t,fx);
   if(fx.buff){ addMod(t,fx.buff,fxRounds(t,fx.rounds),skill.key);
    floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${statName(k)}`).join(' '),'#ffe9b8',22);
-   (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,col:'255,215,140'}); }
+   groundRing(t,'255,215,140'); }
 }
 /* Hit feedback, damage application, crit stress and hit-stop. */
 async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
@@ -133,12 +133,12 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    // a hero taking a hit reddens the screen EDGES; ordinary hits no longer
    // flash the whole screen (only a crit keeps its brief gold flash)
    if(t.side==='hero')vignette(crit?.85:(heavy||lethal)?.65:.5);
-   if(crit)flash('255,200,80',t.side==='hero'?.2:.3);
+   if(crit)flash('255,200,80',t.side==='hero'?.2:.3,{x:t.x,y:cy(t)});
    t.recoil=PORTRAIT?0:dir*(16+dmg*1.5);
-   burst(t.x,cy(t),crit?44:26,crit?'255,215,106':'255,110,80',crit?300:220,.75,3.6);
-   if(crit||heavy){ (s.rings=s.rings||[]).push({x:t.x,y:t.y-6,t:0,
-     col:crit?'255,215,106':'255,170,120'});
-    burst(t.x,t.y-4,10,'205,185,150',90,.5,2.6,150); } // dust at the feet
+   fxImpact(t,skill,PORTRAIT?(actor.x<=t.x?1:-1):dir,crit||heavy||lethal);
+   if(crit)burst(t.x,cy(t),18,'255,215,106',300,.75,3.2);
+   if(crit||heavy){ groundRing(t,crit?'255,215,106':'255,170,120');
+    burst(t.x,t.y-4,10,'150,138,120',90,.7,5,20,'dust'); } // dust at the feet
    if(crit)SFX.crit(); else SFX.hit();
    const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);
    floater(t.x,fy(t,55),(crit?`${Tx('CRIT')} `:'')+dmg,crit?'#ffd76a':dmg>=TUNE.combat.heavyDmgAbs?'#ffb37a':'#ffffff',dmgSize);
@@ -150,7 +150,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
      C.heroes.forEach(x=>{if(x!==t&&!x.dead)applyStress(x,TUNE.combat.critPartyStress);});}
     else C.heroes.forEach(x=>{if(!x.dead)x.hero.stress=Math.max(0,x.hero.stress-TUNE.combat.critKillStressHeal);}); }
    await gsleep(crit?TUNE.ms.hitStopCrit:TUNE.ms.hitStopHit); // hit-stop feel
-  } else { burst(t.x,cy(t),20,'190,140,255',150,.7,3.2); await gsleep(380); }
+  } else { fxImpact(t,skill,dir,false); await gsleep(380); }
 }
 /* Apply bleed, blight, stun, mark, debuff and pull/push. */
 function skillStatus(skill,t,tst,fx,ast){
@@ -197,8 +197,8 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
   let died=false;
   for(const kind of ['bleed','blight']){ const d=u.dots[kind]; if(!d||again)continue;
    clog(Tx(kind==='bleed'?'{who} suffers {dmg} bleed damage.':'{who} suffers {dmg} blight damage.',{...unitT(u),dmg:d.dmg}));
-   if(kind==='bleed'){SFX.hit();burst(u.x,cy(u),26,'255,70,55',170,.8,3.6);}
-   else{SFX.cast();motes(u.x,cy(u),26,'150,230,100');}
+   if(kind==='bleed'){SFX.hit();burst(u.x,cy(u),22,'158,16,20',170,.8,3.2,520,'blood');}
+   else{SFX.cast();motes(u.x,cy(u),14,'150,230,100');burst(u.x,cy(u),9,'104,160,62',50,1.1,17,-40,'smoke');}
    floater(u.x,fy(u,55),d.dmg+' '+(kind==='bleed'?Tx('BLEED'):Tx('BLIGHT')),
     kind==='bleed'?'#ff6a5c':'#9fe86a',30);
    u.flash=1; u.recoil=(u.side==='hero'?-1:1)*12;
@@ -277,9 +277,9 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(500);
- const pay=fightPay(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
- EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*pay; // XP on return: an easy fight for this party teaches little
- victorySpoils(room,wasRoadAmbush,pay); updateHUD();
+ const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
+ EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
+ victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
  await gsleep(1500);
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
  EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null;
@@ -289,11 +289,11 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  checkObjective();
  if(!EXP.objectiveDone)hint(walkOnHint()); }
 /** Everything a won fight gives, rolled together and shown as one total. */
-function victorySpoils(room,ambush,pay){
- let msg=gainLoot('loot',0,pay,'fight');
+function victorySpoils(room,ambush,lesson){
+ let msg=gainLoot('loot',0,'fight');
  const more=!ambush&&isExterior()?TUNE.exterior.threat.bonusLoot[(room.threat||2)-1]:0;
- for(let k=0;k<more;k++)msg+=' '+gainLoot('lootSmall',0,pay,'fight');
- if(Math.abs(pay-1)>.05)msg+=` ${Tx(pay<1?'(an easy fight for this party: gold ×{x})':'(a hard fight for this party: gold ×{x})',{x:pay.toFixed(2)})}`;
+ for(let k=0;k<more;k++)msg+=' '+gainLoot('lootSmall',0,'fight');
+ if(lesson<.5)msg+=` ${Tx('(an easy fight for this party: it taught them little)')}`;
  if(Math.random()<TUNE.expedition.victoryHeirloomChance*(EXP.locScale?TUNE.locations.heirloomMult:1))msg+=' '+gainLoot('heirloom');
  if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket');
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){ gainRelic();

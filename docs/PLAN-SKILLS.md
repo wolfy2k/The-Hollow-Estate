@@ -241,7 +241,7 @@ The master skills were usable on too few of these turns to judge one by one.
 ## 7. Where it lives
 
 `js/data-classes.js` (the skills), `js/skills.js` (which are open, every word about them), `js/combat-rules.js` (the rules), `TUNE.combat` in `js/data-tuning.js` (levels, block, low HP, `foeSkill`).
-`foeSkill`: foes gain a little HP and damage per camp from camp 3 on, because the heroes' skills got better. It is shown in "Foes ×"; Fit and pay do not count it.
+`foeSkill`: foes gain a little HP and damage per camp from camp 3 on, because the heroes' skills got better. The difficulty words (Fit) do not count it, because the heroes grew as much.
 Checks: `npm run smoke -- control` (`dev/dev-skills.js`).
 
 ## 8. The owner's decisions (2026-12-23)

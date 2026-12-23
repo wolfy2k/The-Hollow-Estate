@@ -62,12 +62,13 @@ function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,lin
 /** Medallion, title and body of a framed message. */
 function msgCard(icon,title,body){
  return `<span class="m-med">${barIcon(icon)}</span><div class="m-body"><div class="m-title">${title}</div>${body}</div>`; }
-/** An event: framed, never overwritten. o: icon (BAR_ICONS), bad (red), ms.
+/** An event: framed, never overwritten. o: icon (BAR_ICONS), bad (red), ms, chips (what it gave: gainTake).
     In a fight it stays TUNE.ms.eventHold; follow it with `await msgHold()` so the fight waits. */
-function showEvent(title,sub='',o={}){ if(!$('#msg'))return; srSay(title+(sub?'. '+sub:'')); const C=EXP&&EXP.combat;
+function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.combat,chips=o.chips||[];
+ srSay([title,...chips.map(c=>c.t),...(sub?[sub]:[])].join('. '));
  const ms=o.ms||(C?TUNE.ms.eventHold:Math.max(3600,msgRead(title+sub)));
  MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:C?ms/scene().speed:ms,
-  html:msgCard(o.icon||'sign',title,sub?`<div class="m-sub">${sub}</div>`:'')});
+  html:msgCard(o.icon||'sign',title,gainRow(chips)+(sub?`<div class="m-sub">${sub}</div>`:''))});
  msgSync(); }
 /** The fight waits until the last event is read or tapped away. */
 function msgHold(){ const e=MSG.events.filter(m=>m.kind==='event').pop(),t0=performance.now(); if(!e)return Promise.resolve();
@@ -79,12 +80,13 @@ function msgNote(text){ const M=MSG,html=`<p>${text}</p>`,was=M.events.find(m=>m
  M.events=M.events.filter(m=>!m.note); M.events.push({kind:'line',tone:'',note:true,ms:msgRead(text)*.8,html}); msgSync(); }
 /** What was won or found. chips: gainTake() (expedition-curio.js); story: one line of prose; note: a plain line when there are no chips. */
 function showGain(title,chips,o={}){ if(EXP&&chips.length)EXP.lastGain={title,chips}; // the Bag keeps it
- if(!$('#msg'))return; const row=chips.map(gainChipHTML).join('');
+ if(!$('#msg'))return;
  srSay([title,...chips.map(c=>c.t)].join('. ')+(o.note?'. '+o.note:''));
  const body=(o.story?`<div class="m-story">${o.story}</div>`:'')+(o.note?`<div class="m-sub">${o.note}</div>`:'')
-  +(row?`<div class="m-chips">${row}</div>`:'');
+  +gainRow(chips);
  MSG.gain={kind:'gain',tone:o.bad?'bad':'',ms:o.story?5200:4200,html:msgCard(o.icon||'chest',title,body)};
  msgSync(); }
+function gainRow(chips){ return chips.length?`<div class="m-chips">${chips.map(gainChipHTML).join('')}</div>`:''; }
 function gainChipHTML(c){ const ic=c.k==='trinket'?'✦':c.k==='relic'?'◈':resIcon(c.k);
  return `<span class="m-chip ${c.k}"><i aria-hidden="true">${ic}</i>${c.t}</span>`; }
 /** A quiet line of story. In a fight only when `fight` says it matters (its start, a boss): the rest is in the numbers and the log.

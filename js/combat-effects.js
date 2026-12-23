@@ -39,7 +39,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  // the panel and the party's flinch carry it — the camera does not move
  showEvent(Tx(virtue?'{h} rises: {mood}':'{h} breaks: {mood}',{...heroT(h),mood:obj.n}),obj.d,{icon:virtue?'sup':'skull',bad:!virtue});
  if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
-  (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:'127,212,201'});}
+  groundRing(u,'127,212,201');}
  else{SFX.sting();SFX.heart();flash('120,20,30',.32);shake(2.4);
   burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
  // the party reacts — a flinch, a held breath
@@ -67,7 +67,7 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  showEvent(A.turn,dims?Tx('Light falls to {n}.',{n:A.torch})+(EXP.prov.oil>0?' '+Tx('Oil relights it.'):'')
   :throws?Tx('Your party is thrown out of order.'):A.line,{icon:'skull',bad:true}); narrate(A.say,0,true);
  SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
- burst(u.x,cy(u),40,A.col,230,.9,3.4); (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:A.col});
+ burst(u.x,cy(u),40,A.col,230,.9,3.4); groundRing(u,A.col);
  if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
  await msgHold(); }
@@ -107,19 +107,18 @@ function projKind(skill){ const n=skill.key; if(skill.look)return skill.look;
  if(/Bolt|Snare/.test(n))return 'bolt';
  if(/Shard|Grasp|Whiteout|Heartfreeze|Chill/.test(n))return 'ice';
  if(/Flask|Incendiary|Cloud|Spit/.test(n))return 'flask';
+ if(/Wail|Howl|Scream|Bell|Hymn|Dirge/.test(n))return 'wave';
  return 'orb'; }
 async function flyProjectile(actor,target,skill){ const s=scene();
  const dir=actor.side==='hero'?1:-1;
- const p={x:actor.x+dir*40,y:cy(actor)-UH(actor)*.18,kind:projKind(skill),
+ const p={x:actor.x+dir*40,y:cy(actor)-UH(actor)*.18,kind:projKind(skill),el:skillElem(skill),
   col:actor.side==='hero'?'255,215,106':'200,140,255',ang:0,done:false};
  s.projectiles.push(p);
  const x0=p.x,y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120);
  SFX.shoot();
  await tween(TUNE.ms.proj,(e)=>{ p.x=x0+(x1-x0)*e;
   p.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*arc;
-  p.ang=Math.atan2((y1-y0)-Math.cos(e*Math.PI)*arc*Math.PI,x1-x0);
-  if(Math.random()<.8)s.particles.push({x:p.x,y:p.y,vx:R(-20,20),vy:R(-10,30),
-   life:.4,max:.4,col:p.col,size:2.6,grav:0}); });
+  p.ang=Math.atan2((y1-y0)-Math.cos(e*Math.PI)*arc*Math.PI,x1-x0); }); // its trail: fxProjectiles
  p.done=true; }
 function classFlourish(actor,kind){ const s=scene();
  const cls=actor.side==='hero'?actor.hero.cls:actor.key;
@@ -134,10 +133,10 @@ function classFlourish(actor,kind){ const s=scene();
   leech:['170,240,140','bubbles'],hound:['255,170,130','sparks'],ghoul:['170,225,255','shards'],
   servant:['255,220,170','sparks'],revenant:['200,215,235','sweep']}[cls]||['255,215,106','sparks'];
  const [col,style]=conf;
- if(style==='ring')(s.rings=s.rings||[]).push({x,y:actor.y-6,t:0,col});
+ if(style==='ring')groundRing(actor,col);
  else if(style==='notes'){ for(let i=0;i<5;i++)
    s.floaters.push({x:x+R(-44,44),y:y-(SHORT?R(-16,14):R(20,80)),text:pick(['♪','♫','♩']),col:'rgb('+col+')',size:RI(17,25),t:-i*.14}); }
- else if(style==='shards')burst(x,y,20,col,240,.65,2.6,120);
+ else if(style==='shards')burst(x,y,20,col,240,.65,3.4,120,'ice');
  else if(style==='bubbles')motes(x,y+30,22,col);
  else if(style==='sweep')(s.slashes=s.slashes||[]).push({x:x+(actor.side==='hero'?40:-40),y,t:-.25,dir:actor.side==='hero'?1:-1,col});
  else burst(x,y,16,col,190,.6,3,180);

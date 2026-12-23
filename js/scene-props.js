@@ -89,14 +89,14 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
 function propChest(ctx,x,y,t=0,spent=false){
   const k=1.15,u=spent?1:scene().lidU||0; // drawn a little larger: fills the old chest's footprint under its label
   if(u>0){ chestOpen(ctx,x,y,k,u,spent?scene().lidGlow||0:1); return; } // spent: open and empty, the light fading out
-  const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestArt(g); });
+  const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestArt(g); },.7);
   ctx.drawImage(sp,x-92*k,y-160*k,sp.width/CAMP_PX*k,sp.height/CAMP_PX*k); chestGlint(ctx,t,x,y,k); }
 function chestArt(g){ chestBody(g); chestLid(g); chestIron(g); chestRime(g); }
 /** The strongbox mid-opening (u 0..1): the same art cut at the lip into body and lid; the lid lifts and foreshortens while
     the dark inside fills the gap and gold light spills out over the rim. */
 function chestOpen(ctx,x,y,k,u,gl=1){
   const half=(yMin,yMax)=>campBake('chest'+yMin,184,172,g=>{ g.translate(92,160); g.beginPath(); g.rect(-100,yMin,200,yMax-yMin);
-   g.clip(); chestArt(g); });
+   g.clip(); chestArt(g); },.7);
   const lo=half(-74,30),up=half(-170,-74),w=lo.width/CAMP_PX*k,h=lo.height/CAMP_PX*k,ox=x-92*k,oy=y-160*k;
   const e=sstep(u),lift=e*(u<1?30:28)*k,hy=y-74*k;
   ctx.drawImage(lo,ox,oy,w,h);
@@ -196,79 +196,104 @@ function chestRime(g){
   const fr=g.createLinearGradient(0,-26,0,0); fr.addColorStop(0,'rgba(205,228,248,0)'); fr.addColorStop(1,'rgba(205,228,248,.3)');
   g.fillStyle=fr; g.fillRect(-70,-26,140,26);
 }
-/* Ancestor's portrait: carved, tarnished gilt frame around a dark oil painting, slashed across the canvas. */
-function propPortrait(ctx,t,x,y){
-  ctx.save();
-  ctx.fillStyle='rgba(2,4,8,.55)';ctx.fillRect(x-60,y-248,132,184);           // wall shadow
-  const fg=ctx.createLinearGradient(x-68,y-256,x+68,y-70);
-  fg.addColorStop(0,'#8a6c36');fg.addColorStop(.3,'#c09c58');fg.addColorStop(.62,'#6e5326');fg.addColorStop(1,'#3e2c10');
-  ctx.fillStyle=fg;ctx.fillRect(x-68,y-256,136,186);
-  ctx.strokeStyle='rgba(6,8,12,.92)';ctx.lineWidth=2.6;ctx.strokeRect(x-68,y-256,136,186);
-  ctx.strokeStyle='rgba(30,20,8,.55)';ctx.lineWidth=3;ctx.strokeRect(x-60,y-248,120,170);    // moulding groove
-  ctx.strokeStyle='rgba(255,232,170,.3)';ctx.lineWidth=1.2;ctx.strokeRect(x-64,y-252,128,178);
-  for(const [cx,cy] of [[x-62,y-250],[x+62,y-250],[x-62,y-76],[x+62,y-76]]){              // carved corner rosettes
-   ctx.fillStyle='#d6b468';ctx.beginPath();ctx.arc(cx,cy,6.5,0,6.283);ctx.fill();
-   ctx.strokeStyle='rgba(40,26,8,.8)';ctx.lineWidth=1.2;ctx.stroke();
-   ctx.fillStyle='#5a4118';ctx.beginPath();ctx.arc(cx,cy,2.4,0,6.283);ctx.fill(); }
-  const tn=ctx.createLinearGradient(0,y-110,0,y-70);tn.addColorStop(0,'rgba(20,26,22,0)');tn.addColorStop(1,'rgba(20,26,22,.45)');
-  ctx.fillStyle=tn;ctx.fillRect(x-68,y-110,136,40);                                         // tarnish creeping up
-  const cv=ctx.createRadialGradient(x-14,y-196,10,x,y-164,96);                               // the oil ground
-  cv.addColorStop(0,'#3a3426');cv.addColorStop(.55,'#1d1b15');cv.addColorStop(1,'#0a0a08');
-  ctx.fillStyle=cv;ctx.fillRect(x-52,y-240,104,154);
-  portraitSitter(ctx,t,x,y);
-  portraitDamage(ctx,x,y);
-  ctx.strokeStyle='rgba(6,8,12,.9)';ctx.lineWidth=2.5;ctx.strokeRect(x-52,y-240,104,154);
-  ctx.restore();
-}
+/* Ancestor's portrait: carved, tarnished gilt frame round a dark oil painting, slashed across the canvas. Baked once;
+   only the eyes are drawn live (the gaze drifts, the lids close now and then). */
+function propPortrait(ctx,t,x,y){ const sp=campBake('room-portrait',168,214,g=>{ g.translate(84,270);
+   portraitFrame(g);
+   g.save(); g.beginPath(); g.rect(-52,-240,104,154); g.clip(); portraitSitter(g); portraitDamage(g); g.restore();
+   g.strokeStyle='rgba(6,8,12,.9)'; g.lineWidth=2.5; g.strokeRect(-52,-240,104,154); },.8);
+ ctx.save(); ctx.shadowColor='rgba(2,4,8,.8)'; ctx.shadowBlur=14; ctx.shadowOffsetX=8; ctx.shadowOffsetY=9; // its shadow on the wall
+ ctx.drawImage(sp,x-84,y-270,168,214); ctx.restore(); portraitEyes(ctx,t,x,y); }
+/** The gilt frame: three mouldings, a running leaf between them, a shell at each corner and each middle. */
+function portraitFrame(g){ const F=g.createLinearGradient(-68,-256,68,-70);
+ [[0,'#d9b56c'],[.3,'#a98140'],[.6,'#6e5226'],[1,'#3a290f']].forEach(([a,c])=>F.addColorStop(Number(a),String(c)));
+ g.fillStyle=F; g.fillRect(-69,-257,138,188); g.strokeStyle=INT_INK; g.lineWidth=2.6; g.strokeRect(-69,-257,138,188);
+ for(const [o,w,c] of /** @type {[number,number,string][]} */([[3,1.4,'rgba(255,236,180,.55)'],[5.2,2,'rgba(24,14,4,.6)'],[12.6,2,
+  'rgba(24,14,4,.65)'],
+  [14.4,1.3,'rgba(255,232,170,.45)']])){ g.strokeStyle=c; g.lineWidth=w; g.strokeRect(-69+o,-257+o,138-2*o,188-2*o); }
+ const leaf=(a,b,r)=>{ g.save(); g.translate(a,b); g.rotate(r); g.beginPath(); g.moveTo(-5,0); g.quadraticCurveTo(0,-5.4,5.4,-.6);
+  g.quadraticCurveTo(0,3.6,-5,0);
+  g.fillStyle='rgba(30,18,6,.7)'; g.fill(); g.translate(-.7,-.9); g.beginPath(); g.moveTo(-4.4,0); g.quadraticCurveTo(0,-4.4,4.6,-.6);
+   g.quadraticCurveTo(0,2.4,-4.4,0);
+  g.fillStyle='#caa257'; g.fill(); g.strokeStyle='rgba(255,240,196,.6)'; g.lineWidth=.7; g.beginPath(); g.moveTo(-3.6,-.4);
+   g.lineTo(3.6,-1.4); g.stroke(); g.restore(); };
+ for(let i=0;i<11;i++){ const a=-50+i*10; leaf(a,-248,i%2?.35:-.35); leaf(a,-78,i%2?.35:-.35); }
+ for(let i=0;i<16;i++){ const b=-238+i*10; leaf(-60,b,1.571+(i%2?.35:-.35)); leaf(60,b,1.571+(i%2?.35:-.35)); }
+ for(const [a,b,k] of [[-61,-249,1],[61,-249,1],[-61,-77,1],[61,-77,1],[0,-251,.9],[0,-76,.8]]){ g.save(); g.translate(a,b); g.scale(k,k);
+  for(let i=0;i<8;i++){ g.save(); g.rotate(i*.785); g.beginPath(); g.ellipse(0,-6,3.4,5.6,0,0,6.283); intInk(g,'#b98f48',1);
+   g.fillStyle='rgba(255,240,196,.5)';
+   g.beginPath(); g.ellipse(-1,-7.4,1,2.6,0,0,6.283); g.fill(); g.restore(); }
+  g.beginPath(); g.arc(0,0,4,0,6.283); intInk(g,'#e2bd72',1.2); g.fillStyle='rgba(255,250,226,.8)'; g.beginPath();
+   g.arc(-1.2,-1.3,1.2,0,6.283); g.fill(); g.restore(); }
+ intFade(g,-69,-120,138,51,0,-120,0,-69,[[0,'rgba(20,30,24,0)'],[1,'rgba(20,30,24,.5)']]); campGrain(g,-69,-257,138,188,5,.3,.12);
+  } // tarnish creeping up
+/** A soft brush of colour (oil paint has no outlines). */
+function oilDab(g,x,y,rx,ry,c,a=1,rot=0){ g.save(); g.translate(x,y); g.rotate(rot); g.scale(rx,ry);
+ const q=g.createRadialGradient(0,0,0,0,0,1);
+ q.addColorStop(0,`rgba(${c},${a})`); q.addColorStop(.45,`rgba(${c},${a*.72})`); q.addColorStop(1,`rgba(${c},0)`); g.fillStyle=q;
+  g.fillRect(-1,-1,2,2); g.restore(); }
+/** The painted sitter: fur-collared coat, chain of office, white ruff, a gaunt old face lit from the upper left. Head round (-2,-184). */
+function portraitSitter(g){ const bg=g.createRadialGradient(-20,-206,8,0,-170,104);
+ bg.addColorStop(0,'#5a4a30'); bg.addColorStop(.5,'#2a2418'); bg.addColorStop(1,'#0b0a08'); g.fillStyle=bg; g.fillRect(-52,-240,104,154);
+ for(let i=0;i<50;i++)oilDab(g,-52+extHash(i*1.7)*104,-240+extHash(i*2.9)*120,8+extHash(i)*12,3+extHash(i*3)*4,i%2?'92,74,44':'8,8,8',.2,
+  -.7);
+ g.fillStyle='#14100d'; g.beginPath(); g.moveTo(-52,-86); g.bezierCurveTo(-50,-124,-34,-140,-14,-146); g.lineTo(14,-146);
+  g.bezierCurveTo(36,-138,50,-122,52,-86); g.fill();
+ oilDab(g,-30,-112,20,28,'92,34,30',.75,.3); oilDab(g,26,-108,16,26,'52,18,18',.6,-.3); oilDab(g,0,-96,10,20,'40,14,16',.8);
+ for(let i=0;i<70;i++){ const s=i%2?1:-1,f=extHash(i*2.3),a=s*(9+f*22),b=-143+f*58,r=s*.5+extHash(i)*1-.5;
+  g.strokeStyle=extHash(i*5)>.5?'rgba(150,120,82,.6)':'rgba(40,28,18,.8)'; // fur
+  g.lineWidth=1.3; g.beginPath(); g.moveTo(a,b); g.quadraticCurveTo(a+s*3,b+2,a+s*5+r,b+7); g.stroke(); }
+ g.lineCap='round'; for(const [w,c,o] of /** @type {[number,string,number][]} */([[4,'#2a1a08',.8],[2.6,'#a67c34',0],[1,'#f0d48c',
+  -.5]])){ g.strokeStyle=c; g.lineWidth=w;
+  g.setLineDash([2.4,3.2]); g.beginPath(); g.moveTo(-26+o,-136); g.quadraticCurveTo(0,-88+o,26+o,-136); g.stroke(); } g.setLineDash([]);
+ g.beginPath(); g.arc(0,-108,5.4,0,6.283); g.fillStyle='#b98a3c'; g.fill(); oilDab(g,-1.6,-109.6,3,3,'255,236,170',.9);
+  g.fillStyle='#5a1016'; g.beginPath(); g.arc(.4,-107.6,2.2,0,6.283); g.fill();
+ oilDab(g,1,-152,15,14,'74,54,38',1); g.beginPath(); g.ellipse(-1,-146,24,8.5,.03,0,6.283); g.fillStyle='#8f8a78'; g.fill(); // the ruff
+ for(let i=0;i<17;i++){ const a=-24+i*2.9,q=(a+1)/24,b=-146+8*Math.sqrt(Math.max(0,1-q*q));
+  g.strokeStyle=i<10?'rgba(240,234,210,.85)':'rgba(176,168,146,.7)'; g.lineWidth=2;
+  g.beginPath(); g.moveTo(a*.45,-149); g.lineTo(a,b); g.stroke(); g.strokeStyle='rgba(30,26,20,.45)'; g.lineWidth=.9; g.beginPath();
+   g.moveTo(a*.45+1.4,-148); g.lineTo(a+1.5,b); g.stroke(); }
+ portraitFace(g); }
+/** The face itself, three-quarter view, light from the upper left. */
+function portraitFace(g){ const head=()=>{ g.beginPath(); g.moveTo(-21,-192); g.bezierCurveTo(-21,-214,-9,-221,2,-220);
+ g.bezierCurveTo(16,-219,21,-206,19,-190); g.bezierCurveTo(19,-178,14,-166,9,-160);
+  g.bezierCurveTo(5,-155,-5,-154,-9,-159); g.bezierCurveTo(-16,-167,-20,-178,-21,-192); g.closePath(); };
+ oilDab(g,0,-196,29,32,'20,16,12',.9); head(); g.fillStyle='#8c7252'; g.fill(); g.save(); head(); g.clip(); // skin, then lights and hollows
+ oilDab(g,-10,-206,17,13,'238,212,168',.95,-.2); oilDab(g,14,-184,12,36,'30,20,14',.92,.05); oilDab(g,-13,-184,9,8,'232,196,150',.85,.4);
+ oilDab(g,-11,-172,8,9,'70,46,32',.8,.3); oilDab(g,8,-172,8,10,'34,22,16',.8,-.2); oilDab(g,-3,-161,7,4,'214,176,134',.75);
+ for(const [a,r] of [[-10,7.4],[6,6.6]])oilDab(g,a,-190,r,5.6,'22,14,10',.98); // sockets
+ g.strokeStyle='rgba(56,42,28,.9)'; g.lineWidth=2; g.beginPath(); g.moveTo(-17,-196.5); g.quadraticCurveTo(-10,-200,-4.4,-196);
+  g.moveTo(1.4,-196); g.quadraticCurveTo(7,-199.6,13,-195.4); g.stroke(); // brows
+ oilDab(g,-3.4,-185,2.6,10,'244,214,170',.9,.06); oilDab(g,1.4,-182,3,9,'40,26,18',.75); oilDab(g,-3,-176.5,3.6,2.8,'240,206,164',.85);
+  oilDab(g,-1,-173.6,4.4,1.8,'26,16,12',.9); // nose
+ g.strokeStyle='rgba(44,20,16,.95)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(-9,-167.4); g.quadraticCurveTo(-3,-169.4,4.6,-167);
+  g.stroke(); oilDab(g,-3,-165,4.4,1.8,'168,104,84',.7);
+ g.strokeStyle='rgba(52,34,24,.5)'; g.lineWidth=.9; g.beginPath(); for(const [a,b,c,d] of [[-13,-181,-14,-170],[4,-180,7,-170],[-14,-209,
+  6,-210],[-13,-205,7,-206]]){ g.moveTo(a,b); g.quadraticCurveTo((a+c)/2-1,(b+d)/2-1,c,d); } g.stroke();
+ g.restore(); for(let i=0;i<46;i++){ const s=i%2?1:-1,f=extHash(i*3.7),a=s*(17+3*Math.sin(f*3)),b=-208+f*44;
+  g.strokeStyle=s<0?`rgba(196,186,164,${.35+.4*extHash(i)})`:'rgba(84,76,64,.6)'; // thin grey hair
+  g.lineWidth=1; g.beginPath(); g.moveTo(a*.86,b-8); g.quadraticCurveTo(a*1.16,b,a*1.12+extHash(i*5)*2,b+10); g.stroke(); } }
+/** Live eyes: a wet glint that follows, and lids. */
+function portraitEyes(ctx,t,x,y){ const gz=reducedMotion()?0:Math.sin(t*.45)*.9; for(const [a,k] of [[-10,1],[6,.9]]){ const ex=x+a,
+ ey=y-190;
+  ctx.fillStyle='#a89c80'; ctx.beginPath(); ctx.ellipse(ex,ey,3.9*k,1.8,0,0,6.283); ctx.fill(); ctx.fillStyle='#17120e'; ctx.beginPath();
+   ctx.arc(ex+gz,ey-.1,1.8,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(240,244,230,.9)'; ctx.fillRect(ex+gz-.9,ey-1.1,.9,.9); if(portraitBlink(t)){ ctx.fillStyle='#75603f';
+   ctx.beginPath(); ctx.ellipse(ex,ey,4.6*k,2.6,0,0,6.283); ctx.fill(); }
+  ctx.strokeStyle='rgba(18,10,8,.9)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ex-4.4*k,ey+.2);
+   ctx.quadraticCurveTo(ex,ey-3,ex+4.4*k,ey+.2); ctx.stroke(); } }
 /** True for ~0.18 s every ~9 s: the sitter's lids close. Never while motion is reduced. */
 function portraitBlink(t){ return !reducedMotion()&&((t+3.1)%9)<.18; }
-/* The painted sitter: dark coat with a chain of office, white stock, a gaunt head lit from the upper left. */
-function portraitSitter(ctx,t,x,y){
-  ctx.save();ctx.beginPath();ctx.rect(x-52,y-240,104,154);ctx.clip();
-  const coat=ctx.createLinearGradient(x-48,y-150,x+48,y-86);
-  coat.addColorStop(0,'#2b2a26');coat.addColorStop(.5,'#16150f');coat.addColorStop(1,'#0a0a08');
-  ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(x-50,y-86);ctx.bezierCurveTo(x-46,y-130,x-26,y-146,x,y-148);
-  ctx.bezierCurveTo(x+26,y-146,x+46,y-130,x+50,y-86);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(190,150,70,.55)';ctx.lineWidth=1.4;ctx.setLineDash([2,1.6]);          // chain of office
-  ctx.beginPath();ctx.moveTo(x-22,y-140);ctx.quadraticCurveTo(x,y-112,x+22,y-140);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='rgba(200,160,80,.7)';ctx.beginPath();ctx.arc(x,y-118,3.4,0,6.283);ctx.fill();
-  ctx.fillStyle='#b9b09a';ctx.beginPath();ctx.moveTo(x-11,y-150);ctx.quadraticCurveTo(x,y-140,x+11,y-150);  // white stock
-  ctx.lineTo(x+6,y-132);ctx.quadraticCurveTo(x,y-128,x-6,y-132);ctx.closePath();ctx.fill();
-  const hx=x-2,hy=y-180;
-  ctx.fillStyle='#4a3f2e';ctx.beginPath();ctx.moveTo(hx-8,hy+16);ctx.lineTo(hx+8,hy+16);ctx.lineTo(hx+9,y-146);   // neck
-  ctx.lineTo(hx-7,y-146);ctx.closePath();ctx.fill();
-  const face=ctx.createRadialGradient(hx-8,hy-8,3,hx,hy,30);
-  face.addColorStop(0,'#d6c7a4');face.addColorStop(.55,'#9e8d6c');face.addColorStop(1,'#3e3526');
-  ctx.fillStyle=face;ctx.beginPath();ctx.ellipse(hx,hy,19.5,26,-.06,0,6.283);ctx.fill();
-  ctx.fillStyle='rgba(16,13,8,.55)';ctx.beginPath();ctx.ellipse(hx+11,hy+2,10,24,-.06,0,6.283);ctx.fill();   // shadow side
-  ctx.fillStyle='#14110c';ctx.beginPath();ctx.moveTo(hx-20,hy+2);ctx.bezierCurveTo(hx-23,hy-30,hx+18,hy-36,hx+21,hy-2); // hair
-  ctx.bezierCurveTo(hx+16,hy-14,hx+8,hy-22,hx-2,hy-21);ctx.bezierCurveTo(hx-12,hy-20,hx-16,hy-12,hx-20,hy+2);ctx.fill();
-  for(const ex of [-7,7]){ const eg=ctx.createRadialGradient(hx+ex,hy-3,.5,hx+ex,hy-3,6);           // sunken eyes
-   eg.addColorStop(0,'rgba(8,6,4,.95)');eg.addColorStop(1,'rgba(8,6,4,0)');
-   ctx.fillStyle=eg;ctx.beginPath();ctx.ellipse(hx+ex,hy-3,6,4.6,0,0,6.283);ctx.fill();
-   const gz=reducedMotion()?0:Math.sin(t*.45)*.9; // the gaze drifts
-   ctx.fillStyle='rgba(230,236,220,.75)';ctx.beginPath();ctx.arc(hx+ex+.6+gz,hy-3.4,.9,0,6.283);ctx.fill();
-   if(portraitBlink(t)){ ctx.fillStyle='#8f7f5e';ctx.beginPath();ctx.ellipse(hx+ex,hy-3,6.4,3.6,0,0,6.283);ctx.fill(); } }
-  ctx.strokeStyle='rgba(230,214,180,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(hx-1,hy);ctx.lineTo(hx-2,hy+9);ctx.stroke(); // nose
-  ctx.strokeStyle='rgba(20,14,8,.6)';ctx.beginPath();ctx.moveTo(hx-2,hy+10);ctx.lineTo(hx+3,hy+10);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(hx-6,hy+16);ctx.quadraticCurveTo(hx,hy+14.5,hx+6,hy+16);ctx.stroke();             // thin mouth
-  ctx.restore();
-}
-/* Craquelure, a varnish sheen and a knife slash through the canvas with curled edges. */
-function portraitDamage(ctx,x,y){
-  ctx.save();ctx.beginPath();ctx.rect(x-52,y-240,104,154);ctx.clip();
-  ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=.6;
-  for(let i=0;i<9;i++){ const sx=x-48+((i*37)%96),sy=y-236+((i*53)%146);
-   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+6,sy+4);ctx.lineTo(sx+5,sy+11);
-   ctx.moveTo(sx+6,sy+4);ctx.lineTo(sx+13,sy+3);ctx.stroke(); }
-  const sh=ctx.createLinearGradient(x-52,y-240,x+10,y-150);
-  sh.addColorStop(0,'rgba(255,240,210,.1)');sh.addColorStop(1,'rgba(255,240,210,0)');ctx.fillStyle=sh;ctx.fillRect(x-52,y-240,104,154);
-  ctx.fillStyle='#030303';ctx.beginPath();ctx.moveTo(x+36,y-232);ctx.quadraticCurveTo(x+12,y-196,x-30,y-150);
-  ctx.lineTo(x-26,y-152);ctx.quadraticCurveTo(x+16,y-194,x+40,y-228);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(150,130,96,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+40,y-228);
-  ctx.quadraticCurveTo(x+16,y-194,x-26,y-152);ctx.stroke();
-  ctx.restore();
-}
+/** Craquelure, a varnish sheen and a knife slash beside the face, its edges curled away from the dark behind. */
+function portraitDamage(g){ g.strokeStyle='rgba(0,0,0,.26)'; g.lineWidth=.6; g.beginPath(); for(let i=0;i<34;
+ i++){ const a=-52+extHash(i*2.1)*104,b=-240+extHash(i*4.3)*154;
+  g.moveTo(a,b); g.lineTo(a+5,b+3+extHash(i)*3); g.lineTo(a+4,b+10); g.moveTo(a+5,b+4); g.lineTo(a+11,b+2); } g.stroke();
+ intFade(g,-52,-240,104,154,-52,-240,14,-150,[[0,'rgba(255,240,210,.16)'],[1,'rgba(255,240,210,0)']]);
+ g.fillStyle='#030303'; g.beginPath(); g.moveTo(46,-226); g.quadraticCurveTo(34,-168,10,-112); g.quadraticCurveTo(30,-160,38,-218);
+  g.closePath(); g.fill();
+ intPoly(g,[[38,-206],[25,-196],[30,-172],[34,-178]]); intInk(g,'#8d7a56',.9); intPoly(g,[[38,-172],[47,-164],[36,-142],[30,-146]]);
+  intInk(g,'#5e5038',.9); // curled flaps
+ g.strokeStyle='rgba(206,184,140,.7)'; g.lineWidth=1.1; g.beginPath(); g.moveTo(46,-226); g.quadraticCurveTo(34,-168,10,-112); g.stroke(); }
 /* Grade the prop into the room: dusk vignette and the lantern's warm light. */
 function propGrade(ctx,room,x,y){
  // grade the prop into the room: a soft dusk vignette over its body and the

@@ -36,7 +36,7 @@ function renderExteriorMinimap(mm,s){
    :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
  const btns=extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H);
- const intro=onRoad
+ const intro=atLastCamp()?Tx('The last camp of this run: the road home starts here.'):onRoad
   ?Tx('Stopped mid-road — finish this encounter to reach the next crossroads.')
   :Tx('Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.');
  mm.innerHTML=`<h3>${Tx('The Mountain Road')} · ${Tx('Crossroads {x}',{x:EXP.depth||0})}</h3><p class="small map-intro">${intro}</p>
@@ -48,8 +48,9 @@ function renderExteriorMinimap(mm,s){
    <span class="lg"><i class="sw">⌂</i>${Tx('Camp')}</span>
    <span class="lg"><i class="sw">?</i>${torchBand()>0?Tx('Uncharted'):Tx('Unseen in the dark')}</span>
   </div>
-  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${extDangerText(EXP.depth)} · ${
-    Txn(EXP.explored,'{n} crossroads','{n} crossroads')}</span><button class="ghost" data-act="toggleMap">${
+  ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${
+    Tx('This run ends at Camp {last}',{last:runLastCamp()})}</span><button class="ghost" data-act="toggleMap">${
     Tx('Close (M)')}</button></div>`;
 }
 /* Build minimap node buttons for the visited trail and immediate branches. */

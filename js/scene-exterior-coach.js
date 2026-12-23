@@ -3,25 +3,25 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Sculpted multi-lobe snowdrift that melts naturally into the road surface (never a flat oval). */
-function extSnowBase(ctx,x,y,rx,ry=15){
- ctx.save();
- const g=ctx.createLinearGradient(0,y-ry*1.4,0,y+7);
- g.addColorStop(0,'#d4e7f8'); g.addColorStop(.48,'#6c8aa8');
- g.addColorStop(.82,'rgba(30,46,66,.85)'); g.addColorStop(1,'rgba(18,30,46,0)');
- ctx.fillStyle=g;
- ctx.beginPath();
- ctx.moveTo(x-rx,y+5);
- ctx.quadraticCurveTo(x-rx*.62,y-ry*.85,x-rx*.22,y-ry*.62);
- ctx.quadraticCurveTo(x+rx*.12,y-ry*1.12,x+rx*.52,y-ry*.58);
- ctx.quadraticCurveTo(x+rx*.82,y-ry*.42,x+rx,y+5);
- ctx.closePath(); ctx.fill();
- ctx.strokeStyle='rgba(226,242,255,.45)'; ctx.lineWidth=1.5;
- ctx.beginPath();
- ctx.moveTo(x-rx*.86,y); ctx.quadraticCurveTo(x-rx*.34,y-ry*.82,x+rx*.14,y-ry*.86);
- ctx.quadraticCurveTo(x+rx*.56,y-ry*.64,x+rx*.86,y+1); ctx.stroke();
- ctx.restore();
-}
+/** A drift of snow blown over the foot of whatever stands at (x,y), rx to each side, about ry high: lumpy crest in the moonlight,
+ *  blue hollows, thinning out into the road at its sides and front. Baked per size; the summit's own snow is paler. */
+function extSnowBase(ctx,x,y,rx,ry=15){ const pale=summitOn(),w=rx*2+44,sp=campBake(`drift|${rx}|${ry}|${pale}`,w,ry*2+18,g=>{
+ g.translate(w/2,ry*1.35+4);
+   const sd=rx*1.7+ry,n=11,top=Array.from({length:n},(_,i)=>{ const u=i/(n-1);
+    return [-rx-10+u*(rx*2+20),2-ry*(.12+1.05*Math.pow(Math.sin(Math.PI*u),.8))*(.68+.5*extHash(sd+i*2.3))]; });
+   const path=()=>sumSmooth(g,[...top,[rx+16,6],[rx*.5,ry*.5+4],[-rx*.4,ry*.5+5],[-rx-16,6]]);
+   path(); const f=g.createLinearGradient(0,-ry*1.2,0,ry*.5+4),c=pale?['#f4f7fc','#c4d0e4','#93a4c2']:['#d3e2f1','#7f9ab8','#34495f'];
+   f.addColorStop(0,c[0]); f.addColorStop(.42,c[1]); f.addColorStop(1,c[2]); g.fillStyle=f; g.fill(); g.save(); path(); g.clip();
+   for(let i=0;i<9;i++){ const a=-rx+extHash(sd+i*3.1)*rx*2,b=-ry*.75+extHash(sd+i*5.3)*ry; // lit lumps, blue hollows
+    oilDab(g,a,b,rx*.2+6,ry*.24+2,i%2?'244,250,255':pale?'120,140,180':'40,62,92',i%2?.6:.5,(extHash(i)-.5)*.3); }
+   g.lineWidth=1.1; for(let i=0;i<7;i++){ const a=-rx*.9+i*rx*.27,b=-ry*.1-extHash(sd+i)*ry*.5; g.strokeStyle='rgba(250,253,255,.42)';
+    g.beginPath(); g.moveTo(a,b); g.quadraticCurveTo(a+rx*.09,b-2.6,a+rx*.22,b+1); g.stroke(); }
+   g.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<10;i++)g.fillRect(-rx+extHash(sd+i*7)*rx*2,-ry*.8+extHash(sd+i*9)*ry,.9,.9);
+    g.restore();
+   g.globalCompositeOperation='destination-in'; intFade(g,-w/2,-ry*2-9,w,ry*4+30,0,0,0,ry*.5+5,[[0,'#000'],[.35,'rgba(0,0,0,.85)'],[1,
+    'rgba(0,0,0,0)']]);
+   intFade(g,-w/2,-ry*2-9,w,ry*4+30,-rx-14,0,rx+14,0,[[0,'rgba(0,0,0,0)'],[.16,'#000'],[.84,'#000'],[1,'rgba(0,0,0,0)']]); },0);
+ ctx.drawImage(sp,x-w/2,y-ry*1.35-4,sp.width/CAMP_PX,sp.height/CAMP_PX); }
 function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  ctx.save(); ctx.textAlign='center';
  let txt=label;

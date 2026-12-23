@@ -16,6 +16,8 @@ function toast(msg){ let el=$('#toast');
  el.classList.remove('show'); el.textContent=msg;
  void el.offsetWidth; el.classList.add('show');
  clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,6500)); }
+/** Take the message away at once (its page was closed or another opened). */
+function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
 /* Visible reason under a disabled spend button (touch has no tooltips). */
 function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
 /* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
@@ -64,6 +66,9 @@ const BAR_ICONS={
  // fight actions (pouches of the combat belt) and the three skill roles (medallion of a skill card)
  back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',
  fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
+ // the same arrow, up and down (jumps along the village road in portrait)
+ north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',
+ south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
  pass:'<path d="M6.5 3h11M6.5 21h11M8 3c0 5 3 6.5 4 9 1-2.5 4-4 4-9M8 21c0-5 3-6.5 4-9 1 2.5 4 4 4 9"/>',
  flee:'<path d="M13 3.5h6.5v17H13M3.5 12h11M10.5 7.5L15 12l-4.5 4.5"/>',
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
@@ -76,7 +81,8 @@ function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hi
 /** The line icon of a provision (PROVISIONS): the same drawing in the storehouse, the pack, the supply belt and in a fight.
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
-/** A button: `icon` puts a BAR_ICONS icon before the label; compact screens show the icon alone (base.css .btn-ic). */
+/** A button: `icon` puts a BAR_ICONS icon before the label (no label = icon only: give `aria` and `title`);
+ *  compact screens show the icon alone (base.css .btn-ic). */
 function uiBtn(o){ const c=['btn'];
  if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
  if(o.round)c.push('btn-round'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
@@ -86,18 +92,26 @@ function uiBtn(o){ const c=['btn'];
  if(o.pressed!=null)a.push(`aria-pressed="${!!o.pressed}"`);
  if(o.aria)a.push(`aria-label="${o.aria}"`); if(o.title)a.push(`title="${o.title}"`);
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
- const lbl=o.icon?barIcon(o.icon)+`<span class="btn-lbl">${o.label}</span>`:o.label;
+ const lbl=o.icon?barIcon(o.icon)+(o.label?`<span class="btn-lbl">${o.label}</span>`:''):o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
- bust:'M5 .8a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM1.4 9.2c0-2.3 1.6-3.4 3.6-3.4s3.6 1.1 3.6 3.4z'};
+ bust:'M5 .5a1.9 1.9 0 0 0-1.2 3.4H2.9v1h1.2c0 1.5-.5 2.4-1.5 3.1H2v1.5h6V8h-.6c-1-.7-1.5-1.6-1.5-3.1h1.2v-1h-.9A1.9 1.9 0 0 0 5 .5z'};
 const resIcon=k=>`<svg class="res-i" viewBox="0 0 10 10" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="${RES_ICON[k]}"/></svg>`;
-function topbar(){ const pp=UI.pop||{}; UI.pop={};
- return `<div class="topbar"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
+/** Gold, crests and busts as the top bar shows them; `pp` = the ones that just changed (they pop). */
+function resHTML(pp){ const one=(cls,k,pop,n,word)=>
+  `<span class="${cls}${pop?' pop':''}">${resIcon(k)}<b>${n}</b><span class="rl"> ${word}</span></span>`;
+ return `<div class="res">${one('coin','gold',pp.gold,G.gold,Tx('gold'))}
+ ${one('crest','crest',pp.crests,G.crests,Txn(G.crests,'crest','crests'))}${
+   one('bust','bust',pp.busts,G.busts,Txn(G.busts,'bust','busts'))}</div>`; }
+/** What popped in the last top bar: an open house page is redrawn right after it and pops its own purse too. */
+let _popNow={};
+function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
+ // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
+ const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
+ return `<div class="topbar${wide?' tb-wide':''}"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
- <div class="res"><span class="coin${pp.gold?' pop':''}">${resIcon('gold')}<b>${G.gold}</b><span class="rl"> ${Tx('gold')}</span></span>
- <span class="crest${pp.crests?' pop':''}">${resIcon('crest')}<b>${G.crests}</b><span class="rl"> ${
-   Txn(G.crests,'crest','crests')}</span></span><span class="bust${pp.busts?' pop':''}">${resIcon('bust')}<b>${G.busts}</b><span class="rl"> ${Txn(G.busts,'bust','busts')}</span></span></div></div>
+ ${resHTML(pp)}</div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
    Tx('How to play')})}
  ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
@@ -132,8 +146,8 @@ function conditionOf(h){
  if(h.affliction)return['bad','✶ '+moodName(h.affliction)];
  if(h.work)return['rest',`⚒ ${Tx('At the {workName}',{workName:workName(h.work)})}`];
  if(h.resting)return['rest',`☾ ${Tx('Resting')}`];
- if(h.stress>=85)return['bad',`↯ ${Tx('Near breaking')}`];
- if(h.stress>=60)return['warn',`↯ ${Tx('Strained')}`];
+ if(h.stress>=TUNE.stress.near)return['bad',`↯ ${Tx('Near breaking')}`];
+ if(h.stress>=TUNE.stress.strained)return['warn',`↯ ${Tx('Strained')}`];
  if(h.hp<maxHp(h)*.5)return['warn',`♥ ${Tx('Wounded')}`];
  if(h.virtue)return['ready','✦ '+moodName(h.virtue)];
  return['ready',`● ${Tx('Ready')}`]; }

@@ -143,6 +143,7 @@ async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walk
  s.walking=0; s.facing=1; }
 async function moveToRoom(id){ const s=scene(),exp=EXP;
  if(typeof id==='string'&&id.startsWith('loc:'))return openLocationGate(id.slice(4));
+ if(String(id)==='end')return askRideHome(); // the closed board of the run's last camp
  if(isExterior())return moveExteriorTo(id);
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
@@ -174,7 +175,8 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
    hint(howTo(Tx('Tap the glowing object to investigate')));
   else hint(walkOnHint()); } }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
-function walkOnHint(){ return howTo(isExterior()?Tx('Tap a signpost board to march forward')
+function walkOnHint(){ return howTo(atLastCamp()?Tx('The road ends here for this run. Tap the carriage to ride home')
+ :isExterior()?Tx('Tap a signpost board to march forward')
  :summitOn()?Tx('Tap a signpost board to walk on'):Tx('Tap a door to walk on')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({eatFood, useOil});

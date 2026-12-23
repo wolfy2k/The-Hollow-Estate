@@ -80,9 +80,9 @@ function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY()
  } // ridge
  if(band){ const mi=sumMistTile(band); sumScroll(ctx,mi,camX,.45,gTop-mi.height+8); }
  sumScroll(ctx,sh,camX,.62,gTop-sh.height+16);
- if(PORTRAIT){ const eg=sumGroundTile(band,EFLOOR+20); ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,FLOOR-EFLOOR-60);
-  ctx.clip(); sumScroll(ctx,eg,camX,.8,EFLOOR+20); ctx.restore(); }
- sumScroll(ctx,sumGroundTile(band,gTop),camX,1,gTop); sumWaymarks(ctx,camX,FLOOR-4);
+ if(PORTRAIT){ const eg=sumGroundTile(band,EFLOOR+20); ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,gTop-EFLOOR-12);
+  ctx.clip(); sumScroll(ctx,eg,camX,.8,EFLOOR+20,SUM_GPX); ctx.restore(); }
+ sumScroll(ctx,sumGroundTile(band,gTop),camX,1,gTop,SUM_GPX); sumWaymarks(ctx,camX,FLOOR-4);
  if(band===2){ ctx.fillStyle='rgba(150,160,174,.1)'; ctx.fillRect(-VW,-240,VW*3,VH+480); } // the blizzard's white-out
  const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the land steps back, still sharp
  if(b>0){ ctx.fillStyle=`rgba(6,12,22,${.28*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }

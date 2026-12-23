@@ -23,7 +23,8 @@ function settings(){ if(!window._set){ try{window._set=JSON.parse(localStorage.g
    if(window._set.motion&&!window._set.motionSet)window._set.motion=false; }
  if(G)G.settings=window._set; return window._set; }
 function reducedMotion(){ return !!settings().motion; }
-function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1); document.body.classList.toggle('reduce-motion',!!st.motion);
+function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1);
+ document.body.classList.toggle('reduce-motion',!!st.motion);
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};
@@ -37,14 +38,18 @@ const IMG={};
  ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img),
  ...Object.keys(WALK_ANIM).flatMap(k=>{ const A=WALK_ANIM[k]; return [...Array(A.start+A.loop.length+A.stop)]
   .map((_,i)=>`assets/h-${k}-w${i}.webp`); })] // walk animations
- .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
+ .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
+  console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
  if(im.decode)im.decode().catch(()=>{});});
 pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old asset keys
 /** @returns {Scene} */
-function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,shakeDY:.32,flash:0,flashCol:'255,60,40',
- particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,focusY:null,focusYT:null,
+function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,
+ shakeDY:.32,flash:0,flashCol:'255,60,40',
+ particles:[],floaters:[],projectiles:[],busy:false,skip:false,speed:DEV_SPEED,partyOff:0,partyOffT:0,doorOff:0,approachCam:0,facing:1,
+  focusY:null,focusYT:null,
  walking:0,walkPhase:0,doors:[],objectRect:null,hoverUid:null,hoverDoor:null,selTargetUid:null,
- mapOpen:false,lightOpen:false,lootOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,transit:null,heartT:0,stepAlt:false,
+ mapOpen:false,lightOpen:false,lootOpen:false,retreatArm:false,curioChoice:false,suppressAuto:-1,enterT:1,dark:0,transit:null,heartT:0,
+  stepAlt:false,
  heroAnim:{},raf:0,lastT:0,ended:false,summary:null,lootPop:false,trapT:0,trapX:0,recoilHero:null,recoilT:0,
  resolveZoom:0,celebrate:0,bgBlur:0,hitStop:0});
  return SC; }
@@ -77,12 +82,14 @@ function tween(dur,fn,runRate=0){ const s=scene(); return new Promise(r=>{ let t
  (function step(now){ p=Math.min(1,p+Math.max(0,now-t)*s.speed/(runRate?(s.run?runRate:1):s.skip?.15:1)/dur); t=now;
    fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);
    if(p<1){ TWEENS.push(step); if(!tweenRaf)tweenRaf=requestAnimationFrame(tweenTick); } else r(); })(t); }); }
-function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260){ const s=scene();
+/** Particles thrown out from a point; k: their look (FXP, scene-fx-draw.js). */
+function burst(x,y,n,col,spd=160,life=.7,size=3,grav=260,k='spark'){ const s=scene();
  if((s.frameMs||16)>30)n=Math.ceil(n/2); if(s.particles.length>460)n=Math.min(n,14);
  for(let i=0;i<n;i++){const a=FR(0,6.283),v=FR(spd*.25,spd);
-  s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.35,life:FR(life*.5,life),max:life,col,size:FR(size*.5,size*1.4),grav});} }
+  s.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.35,life:FR(life*.5,life),max:life,col,
+   size:FR(size*.5,size*1.4)*(k==='spark'?.72:1),grav,k,rot:FR(0,6.28),vr:FR(-8,8)});} }
 function motes(x,y,n,col){ const s=scene();
- for(let i=0;i<n;i++)s.particles.push({x:x+FR(-46,46),y:y+FR(-8,14),vx:FR(-14,14),vy:FR(-95,-45),
+ for(let i=0;i<n;i++)s.particles.push({k:'mote',x:x+FR(-46,46),y:y+FR(-8,14),vx:FR(-14,14),vy:FR(-95,-45),
   life:FR(.7,1.3),max:1.3,col,size:FR(2,4.6),grav:-30}); }
 /* the combatant whose cached plate rect sits at (x,y) — floaters use it to
    keep clear of the HP/stress numbers */
@@ -131,7 +138,9 @@ function shake(m,dx,dy){ if(reducedMotion())return; const s=scene();
  s.shakeAmp=amp; s.shakeT=0;
  s.shakeDX=dx!=null?dx:(fxRandom()<.5?-1:1);
  s.shakeDY=dy!=null?dy:.32; }
-function flash(col,a=.35){ const s=scene(); s.flashCol=col; s.flash=Math.max(s.flash,a); }
+/** A flash of colour col, strength a. at: the place it comes from (a landed crit: light falling off around it); without it the
+    screen's edges flare and the middle stays readable. */
+function flash(col,a=.35,at=null){ const s=scene(); s.flashCol=col; s.flash=Math.max(s.flash,a); s.flashAt=at; }
 /* red edge vignette for a hero taking a hit (decays in the render loop) */
 function vignette(a){ const s=scene(); s.vig=Math.max(s.vig||0,a); }
 /** Announce a line to screen readers (polite live region in the expedition shell). */

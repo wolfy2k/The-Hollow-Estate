@@ -371,7 +371,7 @@
       const b = await setup(); addStress(b, 10, 'test'); b.stress = 60; UI.party = EXP.party.slice(); UI.mission = 'exterior';
       EXP = null; startExpedition(); return !b.breaking || 'relief in the village did not settle it';
     });
-    await step('exterior: signal flare extraction + road bonus', async () => {
+    await step('exterior: a signal flare brings home everything carried', async () => {
       await toExterior({ depth: '0' });
       const f0 = EXP.prov.flare; await useFlare();
       if (EXP.over || EXP.prov.flare !== f0) return 'flare allowed at depth 0';
@@ -379,9 +379,8 @@
       const curR = EXP.map.rooms[EXP.room]; curR.type = 'rest'; curR.cleared = true;
       const goldBefore = G.gold, found = EXP.gold, flaresBefore = EXP.prov.flare;
       await useFlare();
-      const expected = found + roadBonus('flare');
-      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && G.gold === goldBefore + expected)
-        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} exp=${expected}`;
+      return (EXP.over && EXP.extractedBy === 'flare' && EXP.prov.flare === flaresBefore - 1 && found > 0 && G.gold === goldBefore + found)
+        || `over=${EXP.over} by=${EXP.extractedBy} gold=${G.gold - goldBefore} carried=${found}`;
     });
     await step('exterior: a flare after one step with nothing gained turns back: no week, no trip counted; a second step counts', async () => {
       const trip = async (steps, gold) => { await toExterior({ depth: String(steps) }); EXP.fought = false; EXP.gold = gold; EXP.crests = EXP.busts = 0; EXP.loot = [];
@@ -521,7 +520,7 @@
       const back = (G.path.depart || {})[1];
       return (back && JSON.stringify(back.rooms.map(r => r.type + r.roadName)) === key) || 'the spent signpost was not handed back';
     });
-    await step('camps: lower camp keeps best; depth bonus counts steps walked', async () => {
+    await step('camps: lower camp keeps best; steps count from the start camp', async () => {
       await toExterior({ camp: '1' }); G.path.best = 3; EXP.newBest = false;
       if (campRecordArrival(EXP.map.rooms[EXP.room]) || G.path.best !== 3 || EXP.newBest) return 'best changed to ' + G.path.best;
       const bonus = extStepsWalked(); EXP.startCamp = 1;
@@ -621,14 +620,36 @@
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');
       EXP.gold = 1090; EXP.crests = 0; EXP.busts = 0; EXP.loot = []; updateHUD();
       if (!(await waitFor(() => !scene().busy && card(), 4000))) return 'no Ride Home card';
-      updateHUD(); const want = '+' + gFmt(1090 + roadBonus()), shown = card().textContent;
-      card().click(); const total = $('#modal-root .cc-total').textContent; closeModal();
-      return (roadBonus() > 0 && total === want && shown.includes(want)) || `card "${shown}", panel "${total}", want ${want}`;
+      updateHUD(); const want = gFmt(1090), shown = card().textContent;
+      card().click(); const total = $('#modal-root .cc-safe .cc-total').textContent; closeModal();
+      return (total === want && shown.includes('+' + want)) || `card "${shown}", panel "${total}", want ${want}`;
+    });
+    await step('camps: a camp pays once, on arrival; the top bar, the ladder and Ride home? name the same next pay', async () => {
+      await toExterior({ depth: '1' }); const g0 = EXP.gold;
+      if (campPay(2) <= campPay(1)) return 'the next camp does not pay more';
+      campRecordArrival({ camp: 1, depth: campDepthOf(1) }); if (EXP.gold !== g0 + campPay(1)) return 'camp 1 paid ' + (EXP.gold - g0);
+      campRecordArrival({ camp: 1, depth: campDepthOf(1) }); if (EXP.gold !== g0 + campPay(1)) return 'camp 1 paid twice';
+      await toExterior({ camp: '2' }); updateHUD(); const want = gFmt(campPay(3));
+      askRideHome(); const rung = $('#modal-root .ld-c.nx .ld-g').textContent.trim(), on = $('#modal-root .cc-total').textContent; closeModal();
+      const bar = $('#hud-obj .cg').textContent;
+      return (rung === want && on === '+' + want && bar === want) || `bar ${bar}, ladder ${rung}, panel ${on}, want ${want}`;
+    });
+    await step('camps: a run ends at its last camp: no road on, the closed board and the carriage lead home, next time it starts there', async () => {
+      const n = TUNE.exterior.runCamps; await toExterior({ camp: String(n - 1) }); if (atLastCamp()) return 'ended a camp early';
+      G.path.best = 0; await toExterior({ camp: String(n) }); updateHUD();
+      if (!atLastCamp() || EXP.camp !== runLastCamp()) return 'camp ' + EXP.camp + ' is not the last';
+      if (!(await waitFor(() => scene().doors.some(d => String(d.id) === 'end'), 4000))) return 'no closed board';
+      moveToRoom('end'); const html = $('#modal-root').innerHTML; closeModal();
+      if (/Press on/.test(html) || !/primary[^>]*>Ride Home/.test(html)) return 'the last camp still offers the road on';
+      if (!/Last camp/.test($('#hud-obj').textContent)) return 'top bar: ' + $('#hud-obj').textContent;
+      await extractAtMilestone(); await waitFor(() => EXP.over, 6000); returnToVillage(); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
+      const rungs = $$('#modal-root .ld-c').length, go = startCampChoice(); closeModal();
+      return (go === n && rungs === n + 1) || `next start ${go}, ${rungs} rungs`;
     });
     await step('start-from picker: continue from best, lower camp keeps best, scratch', async () => {
       await toHub({}); G.path.best = 3; gotoEmbark(); UI.mission = 'exterior'; render();
-      if (Number(UI.startCamp) !== 3 || !/Continue from Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
-      pickStart(2); stepStart(-1); if (Number(UI.startCamp) !== 1) return 'stepper: ' + UI.startCamp;
+      if (Number(UI.startCamp) !== 3 || !/Start at Camp 3/.test($('#modal-root').innerHTML)) return 'default not best: ' + UI.startCamp;
+      pickStart(1); if (Number(UI.startCamp) !== 1) return 'lower camp: ' + UI.startCamp;
       pickStart(99); if (Number(UI.startCamp) !== 3) return 'not clamped to best: ' + UI.startCamp;
       pickStart(2); startExpedition(); await sleep(60);
       const r = EXP.map.rooms[EXP.room], step5 = TUNE.exterior.campInterval;
@@ -654,8 +675,14 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
-      villagePlanList(); const pl = $$('.vtray .vplan').slice(0, VBUILD.length); // the worksite rows follow the houses (dev-works.js)
-      if (pl.length !== VBUILD.length || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
+      villagePlanList(); const names = () => $$('.vtray .vplan b').map(e => e.textContent), sites = Object.keys(TUNE.works.sites).length;
+      if (names().length !== sites) return 'plan tray lists what already stands: ' + names().join();
+      const had = G.village, purse = G.gold; G.village = { houses: { coach: [0, 0] }, grid: VGRID, owned: ['coach'] }; G.gold = 0; renderVillage();
+      const pr = villageToRaise(), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
+      const lit = $$('.vplan:not([disabled])').length, open = pr.filter(p => p.c <= 500).length;
+      if (names().length !== VBUILD.length - 1 + sites || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
+      if (lit !== open || !/Not enough gold yet/.test(st0) === !!pr[0].c) return `plan tray: ${lit}/${open} lit, "${st0}"`;
+      G.village = had; G.gold = purse; renderVillage();
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
       const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;
       if (mig[0] !== (VGRID - 8) >> 1 || mig[1] !== (VGRID - 8) >> 1) return 'old-grid save was not re-centred';
@@ -746,6 +773,47 @@
       if (Object.keys(CLASSES).some(c => !VHERO_ART[c])) return 'a class has no village figure';
       /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
       return ok || 'tapping a hero figure did not open the hero page';
+    });
+    await step('house pages: no spending button has the focus, purse and level pips are right, calm heroes are one line', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 2000; G.roster.forEach(h => { h.stress = 0; }); G.roster[0].stress = 80; render();
+      for (const id of ['coach', 'tavern', 'shop', 'smith']) {
+        villageModal(id); const a = document.activeElement; closeModal();
+        if (!a || !a.matches('.modal')) return id + ' opened with the focus on ' + (a && a.textContent);
+      }
+      villageModal('tavern'); const rows = () => $$('#modal-root .pg-row').length;
+      if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
+      $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
+      relief(G.roster[0].id, 'tavern'); if (!$('.vm-purse').textContent.includes(String(G.gold))) return 'purse not redrawn';
+      G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
+      return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
+    });
+    await step('house pages: a double tap acts once, questions and Settings start on a safe button', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 80; h.trinkets = []; }); render();
+      const tap = act => { const b = $(`#modal-root [data-act="${act}"]:not(:disabled)`), r = b.getBoundingClientRect();
+        b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: r.left + 5, clientY: r.top + 5 })); };
+      villageModal('tavern'); const calm = () => G.roster.filter(h => h.stress < 80).length;
+      tap('relief'); tap('relief'); if (calm() !== 1) return 'double tap treated ' + calm() + ' heroes';
+      await DEV.sleep(560); tap('relief'); if (calm() !== 2) return 'a later tap did nothing';
+      closeModal(); confirmModal('?', () => {}, 'Demolish'); if (document.activeElement !== $('[data-focus]')) return 'the question starts on Yes'; closeModal();
+      showSettings(); if (document.activeElement !== $('#modal-root .modal')) return 'Settings starts on a setting'; closeModal();
+      const h = G.roster[0], t = TRINKETS[1]; h.trinkets = [TRINKETS[0].id]; if (trinketDiff(h, t)) return 'a free slot still compares trinkets';
+      h.trinkets.push(TRINKETS[2].id); if (!trinketDiff(h, t)) return 'no comparison with both slots full';
+      return true;
+    });
+    await step('road gate: the suggested party is calm and in its best ranks; too few heroes lead to the Stagecoach', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1' }); while (G.roster.length < 6) G.roster.push(newHero('knight'));
+      G.last = null; G.roster.forEach((h, i) => { h.stress = i === 1 ? 120 : 0; h.resting = false; h.work = null; h.affliction = null; }); gotoEmbark();
+      if (UI.party.filter(Boolean).length !== 4 || UI.party.includes(G.roster[1].id)) return 'party: ' + UI.party.join();
+      if (bestPartyOrder(UI.party).join() !== UI.party.join()) return 'not in the best ranks';
+      G.roster.length = 2; gotoEmbark(); const b = $('.emb-roster [data-act="hubTab"][data-a1="coach"]'); if (!b) return 'no way to the Stagecoach';
+      b.click(); const at = $('#modal-root .vmodal').dataset.vh; closeModal(); return at === 'coach' || 'opened ' + at;
+    });
+    await step('notice board: a curable affliction leads to the Sanitarium, never to the Abbey', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1' }); G.gold = 5000; const h = G.roster[1]; h.stress = 110; h.affliction = 'Paranoid'; render();
+      const mine = () => villageNeeds().tiles.find(t => t.k === 'h' + h.id), t = mine();
+      if (!t || t.a1 !== 'sanitarium' || t.lines.length !== 1) return 'tile: ' + JSON.stringify(t && [t.a1, t.lines]);
+      G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
+      return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
     });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });

@@ -85,6 +85,7 @@ function devRoadReady(){ const s=scene();
  return true; }
 /** Exterior: jump to the next camp (every crossroads between is skipped), then arrive there for real. */
 async function devNextCamp(){ if(!devRoadReady())return;
+ if(atLastCamp()){ toast('DEV · the run ends at this camp: ride home'); return; }
  const target=campDepthOf(stretchOf(EXP.depth||0)+1);
  for(let g=0;g<400&&(EXP.depth||0)<target-1;g++){ const n=(EXP.map.adj[EXP.room]||[])[0]; if(n==null)break; devHop(n); }
  const last=(EXP.map.adj[EXP.room]||[])[0]; if(last==null)return;
@@ -218,7 +219,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault(); if(!DEVM.on){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(err){} }
  devToggle(); });
 /* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
-/** Place the pill bottom right: in the village it joins the ⌂ ★ corner row (just left of it); elsewhere it sits
+/** Place the pill bottom right: in the village it joins the jump arrows' corner row (just left of it); elsewhere it sits
     above whatever owns the bottom edge (the expedition dock, the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */
 function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)return;
  const br=UI.screen==='hub'&&$('.vbr'),b=br&&br.offsetParent?br.getBoundingClientRect():null;

@@ -108,11 +108,18 @@ body.reduce-motion .vplot{animation:none}
 .vghost.bad::after{content:'✕';color:#ffb0aa}
 .vghost img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);max-width:none;opacity:.78}
 .vghost.v1 img{width:calc(var(--cs)*1.24)}
-.vplan{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;height:auto;min-width:0}
-.vplan img{width:100%;height:44px;object-fit:contain}
-.vplan b{font-size:calc(12px*var(--ts,1));text-align:center}
-.vplan:disabled{opacity:.5;cursor:not-allowed}
-.vplan .vplan-d{font-size:calc(10px*var(--ts,1));line-height:1.2;text-align:center;opacity:.8}
+/* a plan: picture beside name and price, what it gives below; what the purse can pay for is lit in gold */
+.vplan{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 8px;align-items:center;padding:6px 8px;
+ height:auto;min-width:0;text-align:left;letter-spacing:.03em;border-color:var(--gold2);background:linear-gradient(180deg,#3a2c14,#1c150b)}
+.vplan img{grid-area:1/1/3/2;width:50px;height:40px;object-fit:contain}
+.vplan b{grid-area:1/2;align-self:end;font-size:calc(13px*var(--ts,1));line-height:1.1;color:#fff}
+.vplan .vplan-t{grid-area:2/2;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;letter-spacing:0;font-size:calc(15px*var(--ts,1));color:var(--gold2)}
+.vplan small,.vplan .vplan-d{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none}
+.vplan small{color:#ffb48a;white-space:nowrap}
+.vplan .vplan-d{grid-area:3/1/4/3;align-self:start;margin-top:3px;line-height:1.15;color:#d8ccb0}
+/* what cannot be raised yet stays readable: only its picture and frame fade */
+.vplan:disabled{opacity:1;cursor:not-allowed;border:1px solid rgba(200,170,110,.25);background:linear-gradient(180deg,#221c15,#100e0b)}
+.vplan:disabled img{opacity:.65}.vplan:disabled b,.vplan:disabled .vplan-t{color:#d8ccb0}.vplan:disabled .vplan-d{color:#b9ad94}
 /* ===== Corner HUD ===== */
 .vhud{position:absolute;inset:0;pointer-events:none;z-index:100}
 .vhud>*{pointer-events:auto}
@@ -123,17 +130,26 @@ body.reduce-motion .vplot{animation:none}
 .vtl{left:max(10px,env(safe-area-inset-left));top:10px}
 .vtr{right:max(10px,env(safe-area-inset-right));top:10px}
 .vbl{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
-.vbr{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
+.vbr{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;
+ flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(100% - 120px)}
 .vdock{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 20px);max-height:calc(100% - 20px)}
 .vdock .vrow,.vstatus{flex:none}
 .vrow,.vtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .vpop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;min-height:0}
 .vstatus{padding:5px 12px;border-radius:14px;font-size:calc(14px*var(--ts,1));color:var(--parch);line-height:1.15;
  background:linear-gradient(180deg,rgba(20,17,13,.92),rgba(7,10,15,.95));border:1px solid var(--line-strong);box-shadow:0 5px 18px rgba(0,0,0,.7)}
-.vtray{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;padding:8px;border-radius:14px;
+.vtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:14px;
  width:min(780px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(180deg,#14110d,#07090d);
  border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
+@media (max-width:620px){ /* a phone: three columns (two with the largest text), the picture on top */
+ .vtray{grid-template-columns:repeat(auto-fill,minmax(max(30%,calc(100px*var(--ts,1))),1fr))}
+ .vplan{display:flex;flex-direction:column;gap:1px;padding:5px 5px 6px;text-align:center;letter-spacing:.01em}
+ .vplan img{width:100%;height:40px}
+ .vplan b,.vplan .vplan-t,.vplan .vplan-d{align-self:center}
+ .vplan .vplan-t{flex-direction:column;align-items:center;line-height:1.1}
+ .vplan .vplan-d{margin-top:2px}
+}
 .village.vport.vbuild .vbr{display:none}
 /* ===== First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press ===== */
 .vguide{position:absolute;z-index:7;left:50%;top:12px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:12px;
@@ -142,7 +158,9 @@ body.reduce-motion .vplot{animation:none}
 .vguide p{flex:1;min-width:0;margin:0;font-size:calc(16px*var(--ts,1));line-height:1.25}
 body:has(.toast.show) .vguide{visibility:hidden} /* same place, one message at a time */
 .vport .vguide{top:64px;padding:7px 10px} /* below the Roster button */
-body:has(.vport) .toast{top:calc(118px + env(safe-area-inset-top,0px))}
+body:has(.vport:not(.vbuild)):not(:has(#modal-root .vmodal)) .toast{top:calc(118px + env(safe-area-inset-top,0px))}
+/* placing or moving on a phone: above the dock, so it never hides a spot to tap */
+body:has(.vport.vbuild) .toast{top:auto;bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 .vport .vguide p{font-size:calc(14.5px*var(--ts,1))}
 .vguide-n{color:var(--amber);font-size:calc(12px*var(--ts,1));letter-spacing:.06em;margin-right:4px}
 .vg-hi:not(.vh):not(.vgate),.vg-hi .vl{border-color:var(--gold2);animation:vgpulse 1.5s ease-in-out infinite}
@@ -206,6 +224,9 @@ body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box
 .vm-head>*{display:inline-block;vertical-align:middle}
 .vm-art{width:88px;height:64px;object-fit:contain;margin-right:12px}
 .vm-head h2{margin:0;max-width:calc(100% - 148px)}
+/* the purse of a house page: the top bar is dimmed (or covered) behind it, and this is where the gold is spent */
+.vm-head>.vm-purse{position:absolute;right:58px;top:50%;transform:translateY(-50%)}
+.vm-purse .coin{color:var(--amber)}
 /* village page header stays put while the page scrolls under it (the modal's padding is 16px) */
 .vmodal .vm-head{position:sticky;top:-16px;z-index:1;margin:-16px 0 12px;padding:12px 0 10px;
  background:var(--panel-solid),#0a0b0d;border-bottom:1px solid rgba(201,164,92,.22);box-shadow:0 8px 18px rgba(0,0,0,.62)}
@@ -274,28 +295,51 @@ body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box
 @media (max-width:620px){
  .vm-art{width:48px;height:36px;margin-right:8px}
  .vm-head h2{max-width:calc(100% - 116px);font-size:var(--fs-h3)}
+ .vm-head>.vm-purse{position:static;transform:none;display:block;margin:6px 0 0}
  .vembark .drag-grip{width:24px;padding:6px 0}
  .vembark .pg-bar{width:56px;flex:0 0 56px}
- .vembark .slot{grid-template-columns:1fr auto;padding:8px 10px;min-height:56px}
- .vembark .slot-rk{grid-column:1/-1}
- .vembark .slot-rk-t{flex-direction:row;align-items:center;gap:8px}
- .vembark .slot .pg-who,.vembark .slot .pg-mid{grid-column:1/-1}
- .vembark .slot-acts{grid-column:1/-1;justify-content:flex-end}
- .vembark .slot-empty{grid-column:1/-1;padding:2px 0 2px 30px}
+ /* a filled rank, compact: rank + grip | portrait | name over HP and stress, then the fit line, then the buttons */
+ .vembark .slot{grid-template-columns:58px 40px minmax(0,1fr);gap:4px 8px;padding:6px 8px;min-height:44px}
+ .vembark .slot-rk{grid-area:1/1/3/2;flex-direction:column;align-items:flex-start;gap:0}
+ .vembark .slot-rk-t{order:-1;white-space:nowrap}
+ .vembark .slot .rank-label{letter-spacing:.04em}
+ .vembark .slot.filled .slot-rk .drag-grip{width:52px;justify-content:flex-start;padding:4px 0}
+ .vembark .slot:not(.filled) .drag-grip{display:none}
+ .vembark .slot .pg-who,.vembark .slot .pg-mid{display:contents}
+ .vembark .slot .pg-who .portrait{grid-area:1/2/3/3}
+ .vembark .slot .pg-who>div{grid-area:1/3}
+ .vembark .slot .emb-bars{grid-area:2/3;flex-wrap:nowrap;gap:12px}
+ .vembark .slot .pg-stat{flex:0 1 72px;flex-direction:column-reverse;align-items:stretch;gap:1px;white-space:nowrap}
+ .vembark .slot .pg-bar{flex:none;width:auto;height:4px}
+ .vembark .slot .emb-meta{grid-area:3/1/4/4}
+ .vembark .slot-acts{grid-area:4/1/5/4;justify-content:flex-end}
+ .vembark .slot-empty{grid-column:2/-1;padding:2px 0}
  .vembark .slot-fit-prev{top:8px;right:10px;transform:none}
- .vembark .emb-roster .pg-row.emb-row{grid-template-columns:24px minmax(0,1fr);gap:6px 10px}
- .vembark .emb-roster .pg-row.emb-row .pg-mid,.vembark .emb-roster .pg-row.emb-row .pg-acts{grid-column:1/-1}
- .vembark .emb-roster .pg-row.emb-row .pg-acts{justify-content:flex-end}
+ .vembark .emb-roster .pg-row.emb-row{grid-template-columns:24px minmax(0,1fr) auto;gap:4px 8px;padding:6px 8px}
+ .vembark .emb-roster .pg-row.emb-row .pg-mid{grid-area:2/2/3/4;gap:3px}
  .vembark .embark-bar .act{align-items:center}
 }
+@media (max-height:540px) and (orientation:landscape){ /* a phone on its side: thin header and one-line footer, room to choose between */
+ .vmodal .vm-head{top:-12px;margin:-12px 0 8px;padding:6px 0 4px}
+ .vm-art{width:48px;height:34px;margin-right:8px}
+ .vembark .embark-bar{display:flex;align-items:center;gap:6px 14px;bottom:-12px;margin:12px -12px -12px;padding:6px 12px}
+ .vembark .slot .pg-bar,.vembark .emb-row .pg-bar{width:40px;flex:0 0 40px}
+ .vembark .eb-notes{flex:0 1 auto;margin:0}
+ .vembark .embark-bar .eb-main{flex:1 1 auto;width:auto;flex-wrap:nowrap;justify-content:flex-end}
+ .vembark .embark-bar .eb-sum{flex:0 0 auto}
+ .vembark .embark-bar .act{width:auto}
+ .vembark .embark-bar .act button{width:auto;min-height:40px;padding:6px 18px}
+}
 .store-row.pack-row{grid-template-columns:26px minmax(0,1fr) 210px auto}
-.store-row.sr-na{opacity:.52}
+.store-row.sr-na{opacity:.75}
 .sr-have{color:var(--dim)}
 .pack-ctl{align-items:center}
 .pack-ctl .cnt{min-width:22px;text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
 @media (max-width:620px){
- .store-row.pack-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"ic nm nm" "ic st bt"}
+ /* packing on a phone: name over count, the − n + beside them (what each thing does is said where it is bought) */
+ .store-row.pack-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"ic nm bt" "ic st bt";gap:0 10px}
  .store-row.pack-row .pack-ctl{justify-self:end}
+ .pack-row .sr-name .small,.pack-row .sr-bar{display:none}
 }
 /* ===== Supplies page: storehouse list, curios beside the heirloom broker ===== */
 .shop-quote{font-size:calc(15px*var(--ts,1));margin-bottom:12px}
@@ -335,8 +379,14 @@ body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box
 .pg-chip{font-size:var(--fs-meta);padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.25);color:#e8dcc0}
 .pg-chip.warn{border-color:rgba(240,150,90,.5);color:#ffb48a}
 .pg-why{color:#ffd76a;margin:0 2px 8px}
+.pg-full{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}.pg-full .pg-why{margin:0 2px}
+.pg-full .btn,.pg-idle .btn{min-height:32px;padding:4px 12px}
+.pg-note{margin:10px 2px;color:#cdbd93}
+.pg-idle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;padding:4px 10px;border:1px dashed var(--line);
+ border-radius:6px;color:#b9ad94}
 .pg-empty{margin:8px 2px 12px}
-.pg-row.pg-off .pg-who,.pg-row.pg-off .pg-mid{opacity:.5}
+.pg-row.pg-off .pg-who,.pg-row.pg-off .pg-mid{opacity:.82} /* dimmed, still readable: the stress is often the reason */
+.pg-row.pg-off .portrait{opacity:.5;filter:grayscale(.7)}.pg-row.pg-off .pg-bar{opacity:.5}
 .pg-row.pg-off .need{color:#b9ad94}
 .pg-list{border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.22)}
 .pg-row{display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr) auto;align-items:center;gap:6px 16px;
@@ -374,7 +424,7 @@ body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box
 .pg-card-tags:empty{display:none}
 .pg-card .pg-desc{color:#cdbd93;font-style:italic;line-height:1.4}
 .pg-card .btn-block{margin-top:auto}
-.pg-tool{margin:0 0 10px;padding:8px 12px;border-color:var(--line);background:rgba(0,0,0,.22)}
+.pg-tool{margin:10px 0 0;padding:8px 12px;border-color:var(--line);background:rgba(0,0,0,.22)}
 .pg-tool .pg-up-txt b{font-size:var(--fs-meta)}
 .pg-up{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding:10px 12px;border:1px solid var(--line-strong);
  border-radius:6px;background:linear-gradient(180deg,rgba(40,30,14,.35),rgba(0,0,0,.25))}
@@ -576,7 +626,7 @@ body.reduce-motion .vlg,body.reduce-motion .varm,body.reduce-motion .varm-b,body
 .hp-where{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:6px}
 .hp-where .btn{min-height:30px;padding:3px 12px}
 .hp-foot{display:flex;justify-content:flex-end;margin-top:14px}
-.hp-dismiss{border-color:rgba(200,90,80,.6)}
+.hp-dismiss{border-color:rgba(200,90,80,.6);scroll-margin-bottom:14px}
 @media (max-width:620px){
  .hp-top{grid-template-columns:1fr}
  .hp-gear{grid-template-columns:1fr}

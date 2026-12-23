@@ -7,21 +7,24 @@
 - `G.path.best` = furthest camp ever reached, the player's score; it never drops (wipe, flare, retreat all keep it). Runs continue from
   `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
-- Ways home: camp carriage (safe, full loot), Signal Flare (mid-road), Retreat (drops 40% gold), or a wipe.
-  Road bonus (one number, `roadBonus`): `depthBonusGold` per step walked this run, x(1 + `campBonus` 10% per camp reached
-  THIS run, max +`campBonusCap`). Ride Home pays all of it, a Signal Flare `flareBonusShare` (half), retreat or wipe nothing.
-- **Pay follows the party (owner decision 2026-12-21, instead of a Darkest-Dungeon level floor):** every gold source on the
-  road and in locations (won fights `fightPay`, finds and curios `areaPay`, each step of the road bonus `paidSteps`) is
-  multiplied by `fitPay`: (the FRESH party's Fit ratio there / `payAt`)^`payExp` within `payMin`..`payMax` (`TUNE.locations.fit`).
-  A stretch that is easy for the party's gear and levels pays as little as x0.1, a hard one up to x1.3; wounds do not count.
-  So farming the start of the road with a strong party stops paying. Shown before it happens: road foes boards show the full
-  gold of a win, embark shows the start camp's multiple and the camp where full pay begins, and a location mission below
-  the party gets a "Gold xN" chip.
-  The Ride Home confirm weighs "ride home now" against the next camp's bonus, new-best crest and danger; the camp message (owner,
-  2026-12-23) says only what is not on screen: worn heroes, how far the next camp is, which new foes join the road.
-- The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (+X banked, what pressing on risks and
-  offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the Ride Home button already says
-  what is safe. With nothing carried (a fresh start from
+- **The camp number sets everything (owner 2026-12-23).** Camp N pays `campPay` 250 + `campPayStep` 40 x N gold on arrival (`campPay(c)`), into
+  the pack, the same for every party; the foes, the gold of a won fight and the finds beyond it grow with the same number (`extScaleAt`).
+  Nothing multiplies gold by the party any more, there is no gold per step and no streak bonus. Reason: five rules multiplied together
+  could not be shown (the same camp paid 30g or 380g a fight, better gear paid less), so the system was simplified instead of the display.
+- **A run climbs at most `runCamps` (5) camps from its start** (`runLastCamp`, `atLastCamp`): the last camp has no road on, only the carriage (the
+  closed board `ROAD_END_BOARD` and a place's sign still work). A week costs the same however long the run, so without this cap a strong party
+  would earn most on an endless walk from the village (measured 9,600g vs 7,700g from Camp 10). `G.path.best` grows by 5 a run at most.
+- **How it is told: reward is the number, difficulty is implicit in the camp number.** One picture everywhere, the ladder (`ladderHTML`: the
+  run's camps with their pay, ✓ reached, the next one glowing, +1 ◆ beyond the best): embark, the road map, Ride home?. The top bar names the next
+  camp and its pay, the camp's signpost board too. Foe strength is never a multiplier or a number; the Fit word stands only where the
+  player chooses by it: the start on embark, quest cards and foes boards on signposts (these count wounds and stress).
+- Ways home: camp carriage and Signal Flare (both keep everything carried), Retreat (drops 40% gold), or a wipe (all lost). The flare's price is the
+  next camp's pay it gives up.
+- The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
+  far the next camp is, which new foes join the road; at the last camp that the run ends here.
+- The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
+  Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
+  says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from
   a camp) Ride Home says so and offers Stay / "Ride home anyway".
 - No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle; so is a Signal Flare
   fired at the first crossroads with nothing gained (`flareIsIdle`; the flare is spent). An idle trip is
@@ -52,8 +55,8 @@
   Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
   (never more than carried), 10 light; the foes you fled heal `TUNE.combat.fledHeal` (25%) of max HP before the rematch (kills stay). **Bosses cannot be fled** (`isBossFight`). Enemy strength steps up once per camp level
   (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
-  camp message names the new foes, the top bar shows the strength); ambushes use the stretch they are on;
-  the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
+  camp message names the new foes); ambushes use the stretch they are on;
+  crests and busts trickle by steps walked this run (`exteriorDepthBonus`).
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.
 - Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board
@@ -74,15 +77,14 @@
   ascent, kindle, hunt, race). Further locations: no new content without the owner.
   The framework (difficulty fixed by the location's own camp, first-clear heirlooms, boss trinket, advised levels) is in
   `docs/DESIGN-LOCATIONS.md`: a location mission is as hard as the road at its *effective camp* = `unlock camp + offset` (`TUNE.locations.share` 0: it never follows the best camp)
-  (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road and pays more (road income was cut: `depthBonusGold` 18, `findGoldMult` .5). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
+  (offsets short +1, gather +1, medium +3, long +5, captive +2, boss +4), so a location is always harder than the road (in gold a road week earns more: measured 3,190g vs 2,170g a won mission in weeks 11–20, as before the camp pay). Hero unlocks: the stagecoach brings only 6 classes at the start; the other 6 (`HERO_QUEST_CLASSES`) are freed one at a time by a "free the prisoner" quest (`captive`). At most ONE such quest is open (`G.quests.heroQuest`); it is posted in a random discovered location that has a captive mission (`postHeroQuest`), every `perReveal` expeditions after the previous hero is freed. Beating the captors recruits the hero and adds his class to the stagecoach pool (`G.quests.freed`).
 - Balance numbers were tuned on the simulator on 2026-12-21/22: what they give is measured in `docs/BALANCE-DATA.md`. Not yet confirmed by people playing; try camps 1, 5, 10, 20 via
   `?fixture=exterior&start=N`.
 - Hero XP (owner decision, 2026-12-21; was 3 per trip): XP comes mostly from fights, paid on return. Each battle won adds
-  `xpPerWin` (0.4) x that fight's pay (`fightPay`: an easy fight for the party teaches little), summed in `EXP.winXp` and
+  `xpPerWin` (0.4) x that fight's lesson (`fightLesson`: x0.1–1.3 by the fresh party's Fit; an easy fight teaches little; embark says so), summed in `EXP.winXp` and
   rounded; a camp, objective or boss adds `xpWin` (1) on top, the first win over a location boss `xpBoss` (2) more; a flare or a retreat pays the battles only. A hero 2+ levels below the best
   learns from the veterans: +1 (`catchUpXp`; a level earned but not raised yet counts as gained, `earnedLevel`).
-- Road gold: `gainLoot(kind,x,pay,src)` uses `findGoldMult` for stashes and curios and `fightGoldMult` for a won fight
-  (the board's gold range too).
+- Road gold: `gainLoot(kind,x,src)`: a won fight pays the whole roll (the board's gold range), a stash or curio `findGoldMult` of it.
   Levels follow `TUNE.expedition.xpLevels` [0,6,16,30,48,70] (owner, 2026-12-21: the cap is Level 6 = the array's length, `maxHeroLevel`; measured pace: `docs/BALANCE-DATA.md`). Each level above the first: +4 HP, +1/+2 damage,
   −`TUNE.stress.levelRes`% (5) stress taken.
 

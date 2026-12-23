@@ -121,17 +121,48 @@ function mineAltar(q,g,it,out){ const H=g.J-g.T,w=it.w*.86,h=g.U*.64,x=it.x,y=H-
  for(const [dx,l] of [[-.5,15],[-.36,9],[.36,12],[.5,17]]){ q.fillStyle='#e0d3b0'; q.fillRect(x+w*dx-3,b-l,6,l);
   out.flames.push({x:g.xL+x+w*dx,y:g.T+b-l-4,k:.72,r:120}); } }
 /** The saint's figure, `h` tall on (x,y): crown, veil, long gown, the tower at her side. */
-function mineSaint(q,x,y,h){ q.save(); q.translate(x,y); q.scale(h/100,h/100); intPoly(q,[[16,-2],[17,-46],[31,-46],[32,-2]]);
- intInk(q,'#9a8c76',1.4); q.beginPath(); q.rect(15,-52,18,7); intInk(q,'#ac9d85',1.4);
- q.fillStyle='#1a1410'; for(const yy of [-38,-26,-14])q.fillRect(22,yy,4,7); q.beginPath(); q.moveTo(-17,0);
-  q.quadraticCurveTo(-14,-40,-12,-62); q.quadraticCurveTo(0,-70,12,-62); q.quadraticCurveTo(13,-36,17,0); q.closePath();
-  intInk(q,'#b7a88e',1.6);
- q.strokeStyle='rgba(40,28,20,.5)'; q.lineWidth=1.3; q.beginPath(); for(const a of [-9,-3,4,10]){ q.moveTo(a*.5,-56);
-  q.quadraticCurveTo(a*.8,-28,a*1.2,-2); } q.stroke();
- q.beginPath(); q.moveTo(-10,-60); q.quadraticCurveTo(-12,-92,0,-92); q.quadraticCurveTo(12,-92,10,-60); q.closePath();
-  intInk(q,'#8f3540',1.5); q.beginPath(); q.ellipse(0,-79,5.6,7.4,0,0,6.283); intInk(q,'#d9c8a8',1.2);
- intPoly(q,[[-7,-89],[-7,-97],[-3.5,-92],[0,-99],[3.5,-92],[7,-97],[7,-89]]); intInk(q,'#d2a650',1.3); q.beginPath(); q.moveTo(-12,-48);
-  q.quadraticCurveTo(0,-38,12,-48); q.strokeStyle='#4a3a2c'; q.lineWidth=2.2; q.stroke(); q.restore(); }
+function mineSaint(q,x,y,h){ q.save(); q.translate(x,y); q.scale(h/100,h/100); const lit=(x0,x1,a)=>{ const f=q.createLinearGradient(x0,
+ 0,x1,0);
+  a.forEach((c,i)=>f.addColorStop(i/(a.length-1),c)); return f; };
+ intPoly(q,[[15,0],[16.5,-46],[31.5,-46],[33,0]]); intInk(q,lit(15,33,['#c4b496','#8d7d64','#4c4132']),1.2);
+  // her tower, three windows for the Trinity
+ q.strokeStyle='rgba(40,30,20,.4)'; q.lineWidth=.7; q.beginPath(); for(let i=1;i<9;i++){ q.moveTo(16,-i*5); q.lineTo(32,-i*5);
+  q.moveTo(20+i%2*5,-i*5); q.lineTo(20+i%2*5,-i*5+5); } q.stroke();
+ for(const yy of [-34,-23,-12]){ doorArch(q,24,2.6,yy-6,yy); q.fillStyle='#120d0a'; q.fill(); }
+ q.beginPath(); q.moveTo(14,-46); for(let i=0;i<5;i++){ q.lineTo(14+i*4.4,-53); q.lineTo(16.4+i*4.4,-53); q.lineTo(16.4+i*4.4,-50);
+  q.lineTo(18.4+i*4.4,-50); } q.lineTo(34,-46); q.closePath(); intInk(q,'#a4957a',1);
+ q.beginPath(); q.moveTo(-16,0); q.bezierCurveTo(-15,-26,-12,-46,-10,-63); q.lineTo(10,-63); q.bezierCurveTo(12,-46,14,-26,17,0);
+  q.closePath(); intInk(q,lit(-16,17,['#f2e6c8','#c2b08c','#6a5a42']),1.3); // robe
+ for(const [a,w] of [[-9,2.4],[-3,3],[3,2.2],[9,2.6]]){ q.strokeStyle='rgba(58,42,28,.55)'; q.lineWidth=w*.6; q.beginPath();
+  q.moveTo(a*.45,-54); q.quadraticCurveTo(a*.7,-28,a*1.35,-1); q.stroke(); q.strokeStyle='rgba(255,248,224,.5)'; q.lineWidth=.8;
+  q.beginPath(); q.moveTo(a*.45-1.4,-54); q.quadraticCurveTo(a*.7-1.6,-28,a*1.35-2,-1); q.stroke(); }
+ q.strokeStyle='#b98f42'; q.lineWidth=1.8; q.beginPath(); q.moveTo(-9.6,-50); q.quadraticCurveTo(0,-46,9.8,-50); q.moveTo(-15.4,-2.6);
+  q.quadraticCurveTo(0,-.6,16.4,-2.6); q.stroke();
+ const red=lit(-22,22,['#d8584c','#9a2a30','#4c1018']); for(const s of [-1,1]){ q.beginPath(); q.moveTo(s*3,-67);
+  q.bezierCurveTo(s*15,-66,s*17,-48,s*19,-26); q.quadraticCurveTo(s*21,-12,s*22,-1); q.lineTo(s*14,-1);
+  q.bezierCurveTo(s*13,-24,s*9,-44,s*5,-60); q.closePath(); intInk(q,red,1.3);
+  q.strokeStyle='rgba(40,4,10,.55)'; q.lineWidth=1; q.beginPath(); q.moveTo(s*9,-60); q.quadraticCurveTo(s*15,-34,s*18,-3); q.stroke();
+   q.strokeStyle='#c99e4e'; q.lineWidth=1.1; q.beginPath(); q.moveTo(s*5,-60); q.bezierCurveTo(s*9,-44,s*13,-24,s*14,-1); q.stroke();
+   } // mantle, gold hem
+ q.lineCap='round'; for(const [w,c] of /** @type {[number,string][]} */([[5.6,INT_INK],[4,'#c9b48e']])){ q.strokeStyle=c; q.lineWidth=w;
+  q.beginPath(); q.moveTo(-12,-50); q.quadraticCurveTo(-9,-42,-1,-45); q.moveTo(12,-50); q.quadraticCurveTo(10,-41,2,-44); q.stroke(); }
+ q.strokeStyle='#7d9a4a'; q.lineWidth=1.2; q.beginPath(); q.moveTo(-1,-42); q.quadraticCurveTo(-7,-58,-14,-73); for(let i=0;i<8;
+  i++){ const u=i/8,a=-3-u*10,b=-48-u*23; q.moveTo(a,b); q.lineTo(a-5,b-1); q.moveTo(a,b); q.lineTo(a+1.6,b-6); } q.stroke();
+  // the martyr's palm
+ q.beginPath(); q.moveTo(-9,-62); q.bezierCurveTo(-13,-76,-10,-92,0,-92); q.bezierCurveTo(10,-92,13,-76,9,-62);
+  q.quadraticCurveTo(0,-66,-9,-62); q.closePath(); intInk(q,lit(-10,10,['#a4643a','#6a3a20','#2e160c']),1.2); // hair
+ q.beginPath(); q.moveTo(-3,-72); q.lineTo(-3.4,-63); q.quadraticCurveTo(0,-60,3.4,-63); q.lineTo(3,-72); q.fillStyle='#b48a66';
+  q.fill(); // neck, then the face
+ q.beginPath(); q.moveTo(-6.4,-81); q.bezierCurveTo(-6.6,-90,6.6,-90,6.4,-81); q.bezierCurveTo(6.2,-74,2.6,-69,0,-69);
+  q.bezierCurveTo(-2.6,-69,-6.2,-74,-6.4,-81); q.closePath(); q.fillStyle=lit(-6,7,['#f8e2c0','#dcb68e','#8a6244']); q.fill();
+ q.strokeStyle='rgba(60,34,22,.9)'; q.lineWidth=.8; q.beginPath(); for(const a of [-3,3]){ q.moveTo(a-1.8,-79.4);
+  q.quadraticCurveTo(a,-78.2,a+1.8,-79.4); q.moveTo(a-2,-82); q.quadraticCurveTo(a,-83.2,a+2,-82); } q.moveTo(.4,-80);
+  q.lineTo(-.7,-75.8); q.lineTo(.8,-75.4); q.stroke(); // eyes cast down
+ q.strokeStyle='#a8443c'; q.lineWidth=1.1; q.beginPath(); q.moveTo(-1.7,-72.8); q.quadraticCurveTo(0,-72.1,1.8,-72.8); q.stroke();
+ intPoly(q,[[-7.4,-87],[-8.6,-96],[-4.6,-92],[-2.4,-98],[0,-93],[2.4,-98],[4.6,-92],[8.6,-96],[7.4,-87]]);
+  intInk(q,lit(-8,8,['#ffe39a','#c9973e','#6e4c1c']),1.1); for(const a of [-4,0,4]){ q.fillStyle=a?'#3f6f9a':'#a02a34'; q.beginPath();
+  q.arc(a,-89.4,1.1,0,6.283); q.fill(); }
+ q.restore(); }
 /** Silver votives nailed to a board: hands, hearts and lamps. */
 function mineVotives(q,g,it){ const w=Math.max(34,it.w*.8),h=g.U*.36,x=it.x,y=g.J-g.T-g.U*.68; intBox(q,x,y,w,h,[92,66,44],2);
  intTexture(q,x-w/2,y,w,h,.5); const n=Math.max(2,Math.round(w/26));
