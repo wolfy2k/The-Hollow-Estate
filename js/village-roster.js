@@ -39,7 +39,8 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
   <div class="ros-head"><h2>${
     Tx('Roster')}</h2>${pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
-   aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',spare?Txn(spare,'{n} trinket in the strongbox','{n} trinkets in the strongbox'):''])}</div>
+   aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
+   spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])}</div>
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${sort}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
@@ -68,7 +69,8 @@ function heroLevelHTML(h){ const p=xpProgress(h);
   aria:Tx('Raise {h} to Level {next}',{...heroTF(h),next})}):'';
  const title=ready?Tx('Ready for Level {next}',{next}):Tx('Level {level}',{level:shownLevel(h)});
  const note=`${ready?'':`${Tx('At Level {next}:',{next})} `}${levelUpPreview(h).join(' · ')}`
-  +`${learnsFromVets(earnedLevel(h))?` · ${Tx('Learns from the veterans: +{catchUpXp} XP a trip',{catchUpXp:TUNE.quests.catchUpXp})}`:''}`;
+  +`${learnsFromVets(earnedLevel(h))?` · ${Tx('Learns from the veterans: +{catchUpXp} XP per expedition',
+    {catchUpXp:TUNE.quests.catchUpXp})}`:''}`;
  return `<div class="hp-lvl${ready?' ready':''}"><div class="hp-lvl-top"><b>★ ${title}</b>
   <span class="pg-bar xp" role="img" aria-label="${
     Tx('{have} of {need} XP',{have:p.have,need:p.need})}"><i style="width:${Math.round(p.have/p.need*100)}%"></i></span>
@@ -88,7 +90,7 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them. */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}"><b>${v}</b><span>${k}</span></div>`;
- const t=[tile(Tx('HP'),st.maxHp,Tx('Maximum health')),tile(Tx('Damage'),`${st.dmg[0]}–${st.dmg[1]}`,Tx('Damage of a basic hit')),
+ const t=[tile(Tx('HP'),st.maxHp,Tx('Maximum HP')),tile(Tx('Damage'),`${st.dmg[0]}–${st.dmg[1]}`,Tx('Damage of a basic hit')),
   tile(Tx('Speed'),st.spd,Tx('Acts earlier in a round')),tile(Tx('Dodge'),st.dodge,Tx('Chance to avoid a hit')),
   tile(Tx('Protection'),`${st.prot}%`,Tx('Damage taken is cut by this much')),tile(Tx('Crit'),`${st.crit}%`,Tx('Chance of a critical hit')),
   tile(Tx('Skill dmg'),`${sg(st.dmgPct)}%`,Tx('Bonus to skill damage, healing, bleed and blight (Guild Hall training, trinkets)')),
@@ -117,7 +119,7 @@ function heroGearHTML(h){ const st=heroStats(h);
     then whom it reaches: the foes' ranks 1·2·3·4 (red), or a word for self, an ally, the whole party or every foe. */
 function skillRanksHTML(s){ const dots=(on,order,cls)=>order.map(r=>`<i class="${on.includes(r)?cls:''}"></i>`).join('');
  const to=Array.isArray(s.to)?`<span class="sr-dots foe" title="${
-   Tx('Hits enemy rank {x}',{x:s.to.join(', ')})}">${dots(s.to,[1,2,3,4],'on')}</span>`
+   Tx('Hits foe rank {x}',{x:s.to.join(', ')})}">${dots(s.to,[1,2,3,4],'on')}</span>`
   :`<span class="sr-word">${{self:Tx('Self'),ally:Tx('Ally'),allA:Tx('Party'),allE:Tx('All foes')}[s.to]||s.to}</span>`;
  return `<span class="sr-line"><span class="sr-dots" title="${
    Tx('Usable from rank {x}',{x:s.from.join(', ')})}">${dots(s.from,[4,3,2,1],'on')}</span>

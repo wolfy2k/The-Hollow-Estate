@@ -97,7 +97,8 @@ function summaryMetaLine(ext){
  return ext
    ?`${campSummaryLine()}${Tx('Furthest crossroads {x}',{x:EXP.maxDepth||0})} · ${
      Tx('{explored} explored',{explored:EXP.explored})} · ${Tx('light {x}/100 on return',{x:Math.round(EXP.torch)})}`
-   :`${Txn(EXP.explored,'{n} room explored','{n} rooms explored')} · ${Txn(EXP.turns,'{n} corridor walked','{n} corridors walked')} · ${
+   :`${place().narr==='summit'?Txn(EXP.explored,'{n} clearing explored','{n} clearings explored')
+    :`${Txn(EXP.explored,'{n} room explored','{n} rooms explored')} · ${Txn(EXP.turns,'{n} corridor walked','{n} corridors walked')}`} · ${
      Tx('light {x}/100 on return',{x:Math.round(EXP.torch)})}`; }
 /** Summary lines for the quests: the first-clear heirlooms paid, and the notices newly pinned. */
 function questNotesHTML(posted,first){

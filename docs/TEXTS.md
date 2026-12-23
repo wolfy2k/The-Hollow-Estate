@@ -12,6 +12,23 @@
 - Class descriptions and texts about heroes avoid he/she: most classes can be of either sex.
 - A week passes with an expedition **or** a week at home: say "next week", not "after the next expedition".
 
+## One thing, one name (owner, 2026-12-23)
+Rules texts, buttons and labels use only the left column; narration may vary.
+
+| Say | Not | What it is |
+|---|---|---|
+| crossroads (road), room (Estate, Mine), clearing (Summit) | step, leg, stretch, depth | one move on the map: costs light, and stress in the dark |
+| signpost (road, Summit), door (Estate, Mine) | sign, board, trail sign | what you tap to move on (the Notice Board is a house) |
+| curio | discovery, wayside find | an object to investigate; "finds" = curios and stashes together |
+| stash | strongbox | loot on the road. A Locked/Snowbound Strongbox is a curio |
+| lean-to | shelter | the road's one-time resting place |
+| trinket chest | strongbox | where the village keeps spare trinkets |
+| foe | enemy, battle (as a place label) | |
+| pack, supplies | bag, provisions | what the party carries; the usable things in it |
+| expedition | run, trip | from Embark to the summary |
+| HP | health | |
+| burn oil | pour oil | |
+
 ## How a text reaches the screen (`js/i18n.js`)
 English in the code is the key; a pack maps it to another language, and anything missing falls back to English.
 

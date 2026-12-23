@@ -6,9 +6,9 @@
 'use strict';
 const EXT_SIGN_META={
  battle:{ic:'⚔',lbl:Tx('Foes'),col:'#ff9d8c'},
- curio:{ic:'✦',lbl:Tx('Discovery'),col:'#8ce4d8'},
+ curio:{ic:'✦',lbl:Tx('Curio'),col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
- rest:{ic:'☾',lbl:Tx('Shelter'),col:'#ffc98c'},
+ rest:{ic:'☾',lbl:Tx('Lean-To'),col:'#ffc98c'},
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
  empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('long, calm')}`,col:'#c6d6e6'}
 };
@@ -33,7 +33,7 @@ function extSignFull(r){
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
-/** A labelled Discovery / Stash board's hint (stable per crossroads), or '' for any other board. */
+/** A labelled Curio / Stash board's hint (stable per crossroads), or '' for any other board. */
 function extSignHint(r){
  if(r.type==='curio')return EXT_SIGN_HINTS[r.curio||'']||'';
  return r.type==='treasure'?EXT_STASH_HINTS[(r.id||0)%EXT_STASH_HINTS.length]:'';
@@ -86,7 +86,7 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  ctx.lineWidth=hover?2.6:2.3; ctx.lineJoin='round'; ctx.stroke();
  if(summitOn())for(const [k,c] of [[0,'#b8312f'],[1,'#e8ecf2'],[2,'#b8312f']]){ ctx.fillStyle=String(c); // the red-white-red mark
   ctx.fillRect(x0+6+Number(k)*3,y0+4,3,bh-8); }
- // wood grain furrows + claw/iron hazard marks on Hard Foes or brass trim on Discovery/Stash
+ // wood grain furrows + claw/iron hazard marks on Hard Foes or brass trim on Curio/Stash
  ctx.strokeStyle='rgba(10,6,3,.48)'; ctx.lineWidth=1.1;
  ctx.beginPath(); ctx.moveTo(x0+22,y0+bh*.27); ctx.lineTo(x1-tip-8,y0+bh*.29);
  ctx.moveTo(x0+24,y0+bh*.75); ctx.lineTo(x1-tip-12,y0+bh*.73); ctx.stroke();
@@ -239,7 +239,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
      Tx('Ride Home (safe return)')}`)}); }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
-   label=room.type==='treasure'?Tx('Snowbound Strongbox'):room.type==='rest'?Tx('Hunter’s Lean-To'):findCurio(room.curio).n;
+   label=room.type==='treasure'?Tx('Roadside Stash'):room.type==='rest'?Tx('Hunter’s Lean-To'):findCurio(room.curio).n;
    active=!spent;
   }
  }

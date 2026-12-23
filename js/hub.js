@@ -73,7 +73,7 @@ const resStr=c=>Object.entries(c).map(([k,v])=>`${v} ${k==='crests'?'◆':'♟'}
 function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
  if(!hs.coach)r.push(need('coach',Tx('Stagecoach'),Tx('Not raised — build it (free) so recruits can arrive'),'hubBuild',null
    ,{img:'v-coach',hot:1}));
- if(!hs.shop)r.push(need('shop',Tx('Supplies'),Tx('Not raised — build it (free) to buy provisions'),'hubBuild',null,{img:'v-shop',hot:1}));
+ if(!hs.shop)r.push(need('shop',Tx('Supplies'),Tx('Not raised — build it (free) to buy supplies'),'hubBuild',null,{img:'v-shop',hot:1}));
 
  if(anyLocationDiscovered()&&!hs.board)r.push(need('board',Tx('Notice Board'),
    Tx('Not raised — advice, quest notices and what the village still needs'),'hubBuild',null,{img:'v-board',hot:1}));
@@ -118,7 +118,7 @@ function needsSpend(hs,ready){ const r=[];
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));
  const wearer=ready.find(h=>h.trinkets.length<2)||G.roster.find(h=>h.trinkets.length<2);
  if(spare.length&&wearer)r.push(need('trinkets',
-   Tx('Strongbox'),Txn(spare.length,'<b>{n}</b> trinket nobody wears','<b>{n}</b> trinkets nobody wears'),
+   Tx('Trinket chest'),Txn(spare.length,'<b>{n}</b> trinket nobody wears','<b>{n}</b> trinkets nobody wears'),
   'heroDetail',wearer.id,{hero:wearer}));
  const price=TUNE.shop.trinketPrice,sale=hs.shop&&G.gold>=price?shopOffer().length:0;
  if(sale)r.push(houseNeed('shop',`${Txn(sale,'<b>{n}</b> trinket for sale this week','<b>{n}</b> trinkets for sale this week')} · ${

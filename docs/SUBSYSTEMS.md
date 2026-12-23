@@ -51,8 +51,8 @@
 ## Messages (one panel)
 Owner's rule: **one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
 (`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
-- Place: wide screens under the top bar; upright phones on the ground under the party's feet, in larger type when it fits (`msgPlace`, class
-  `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
+- Place: wide screens under the top bar; upright phones at the bottom, 8 px above the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
+  class `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
   turn) it stands just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
   a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: above the dock in a fight, under the top bar while walking.
 - `showEvent(title,sub,{icon,bad,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn
@@ -60,11 +60,10 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
   turn Space and Enter belong to the skill). With another
   event waiting, in a fight, it makes way after `TUNE.ms.eventQueue`.
 - `showGain(title,gainTake(),{story,note})`: what a fight, chest or find gave, one total (`gainLoot` / `gainAdd` collect it). Stays until the
-  party moves on (`narrRelease`); the Bag keeps the last one (`EXP.lastGain`).
+  party moves on (`narrRelease`); the Pack keeps the last one (`EXP.lastGain`).
 - `guide` / `tut`: a tip with "Got it". `narrate(text)`: a quiet line of story, in a fight only with `fight=true` (its start, a boss).
   `msgLine(html)`: who attacks whom. `msgNote(text)` / `toast`: the answer to a tap that did nothing, shown at once.
 - `hint(howTo(text))`: how to walk and what to tap, only on the first `TUNE.expedition.hintRuns` expeditions. Fights have no hint.
-- `clog(msg,tone)` writes the fight log, opened by the small tab (`#msg-tab`) that shows on the player's turn when the panel rests.
 - New text in an expedition: pick one of these, never a new element. Do not add a message for what a number or a frame already shows
   (whose turn, the round, an ordinary hit), what a button already says (what a ride home pays) or the same thing twice (event + story).
 - An event says what changed for the player and what to do, in numbers from `TUNE` (Death's Door: chance to die; a boss's turn: what it did);

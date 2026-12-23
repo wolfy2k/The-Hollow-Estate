@@ -8,7 +8,7 @@
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
  lodge:{n:Tx('Hunter\'s lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
-  plans:{game:Tx('Provision the road'),pelts:Tx('Trap for pelts')},
+  plans:{game:Tx('Supply the road'),pelts:Tx('Trap for pelts')},
   about:Tx('A hunter works the woods for the storehouse: meat, tallow for the lamps, bandages and herbs, always what is shortest. What '
     +'finds no room is sold as pelts. While a hunter works here, the party may carry {bandage} bandages and {antivenom} antivenom.',{
     bandage:PROVISIONS.bandage.max+TUNE.works.packBonus.bandage,antivenom:PROVISIONS.antivenom.max+TUNE.works.packBonus.antivenom})},

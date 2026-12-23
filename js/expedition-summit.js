@@ -41,7 +41,7 @@ function summitProgress(m){ const k=m.objective,g=EXP.goal||0;
    Tx('Alpha {g}/{need}',{g,need:m.need})};
  if(k==='race')return {cur:EXP.explored,need:m.need,
   long:`${Tx('Explore before the storm: {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`,short:`${
-    Tx('Rooms {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`};
+    Tx('Clearings {explored}/{need}',{explored:EXP.explored,need:m.need})} · ${stormLabel()}`};
  return null; }
 /** The summit quest is met. */
 function summitDone(m){ const k=m.objective; if(k==='race')return EXP.explored>=m.need;
@@ -61,7 +61,7 @@ function summitStormStep(){ if(mission().objective!=='race')return; const T=TUNE
  EXP.torch=clamp(EXP.torch-Math.round(n*T.stormDrain),0,100);
  if(n===Math.ceil(T.stormHard/2)){ narrate(Tx('The snow begins to drive sideways. The lantern’s flame lies down flat.'),3600); }
  if(n===T.stormHard)showEvent(Tx('Blizzard'),
-  Tx('The storm has come. Every step now costs nerve as well as light.'),{icon:'skull',bad:true});
+  Tx('The storm has come. Every clearing you walk to now costs stress as well as light.'),{icon:'skull',bad:true});
  if(n>=T.stormHard)partyHeroes().forEach(h=>addStress(h,T.stormStress,'the blizzard')); }
 /** A beacon lit: from the lantern (costs TUNE.summit.beaconLight) or from oil (costs nothing more). Returns the text to add. */
 function lightBeacon(fromLantern){ const m=mission(),L0=TUNE.summit.beaconLight; EXP.goal=(EXP.goal||0)+1;

@@ -181,7 +181,6 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
   .map(u=>({u,init:unitStats(u).spd+R(0,TUNE.combat.initRollMax)}))
   .sort((a,b)=>b.init-a.init).map(x=>x.u.uid);
  C.queue=[...C.order];
- C.log.push({round:C.round}); // the top bar names the round
  updateHUD(); await gsleep(TUNE.ms.roundBanner);
  advanceQueue(); }
 async function advanceQueue(){ const C=EXP.combat; if(!C)return;

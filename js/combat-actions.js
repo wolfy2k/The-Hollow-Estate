@@ -104,18 +104,18 @@ function isBossFight(){ const C=EXP&&EXP.combat,r=C&&EXP.map.rooms[C.roomId]; re
 function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*100);
  if(isBossFight())return Tx('No escape: there is no fleeing from this fight');
  const road=isExterior()?` · ${
-   Tx('fall back to the last signpost, dropping {pct}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light',{pct:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch})}`:'';
+   Tx('fall back to the last crossroads, dropping {pct}% of carried gold (at least {fleeGoldMin}g) and {fleeTorch} light',{pct:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch})}`:'';
  return `${Tx('Try to flee: {pct}% chance',{pct})} · ${
    Tx('+{fleeStressOk} stress each{road}',{fleeStressOk:TUNE.combat.fleeStressOk,road})} · ${
-   Tx('the foes heal {pct}% of their health',{pct:Math.round(TUNE.combat.fledHeal*100)})} · ${
+   Tx('the foes heal {pct}% of their HP',{pct:Math.round(TUNE.combat.fledHeal*100)})} · ${
    Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
 /** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
  if(isBossFight()){ SFX.stress(); msgNote(Tx('The door has shut behind you. No fleeing from this one.')); return; }
  if(!isExterior()){ fleeCombat(); return; }
  const T=TUNE.exterior; SFX.click();
- confirmModal(Tx('Flee? {pct}% chance. On success you fall back to the last signpost and drop {pct2}% of carried gold (at least '
-   +'{fleeGoldMin}g) and {fleeTorch} light; the foes heal {pct3}% of their health. A failed try costs the turn.',{pct:Math.round(TUNE.combat.fleeChance*100),pct2:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,pct3:Math.round(TUNE.combat.fledHeal*100)}),fleeCombat); }
+ confirmModal(Tx('Flee? {pct}% chance. On success you fall back to the last crossroads and drop {pct2}% of carried gold (at least '
+   +'{fleeGoldMin}g) and {fleeTorch} light; the foes heal {pct3}% of their HP. A failed try costs the turn.',{pct:Math.round(TUNE.combat.fleeChance*100),pct2:Math.round(T.fleeGoldDrop*100),fleeGoldMin:T.fleeGoldMin,fleeTorch:T.fleeTorch,pct3:Math.round(TUNE.combat.fledHeal*100)}),fleeCombat); }
 async function fleeCombat(){ const C=EXP.combat,s=scene();
  if(!C||C.phase!=='player'||isBossFight())return;
  C.phase='anim'; C.selSkill=null; hint(''); updateHUD();

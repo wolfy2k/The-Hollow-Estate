@@ -110,7 +110,7 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
        kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
-     +'last, as do the fights and finds beyond it. The foes grow with it. One run climbs {runCamps} camps from where it starts; a camp '
+     +'last, as do the fights and finds beyond it. The foes grow with it. One expedition climbs {runCamps} camps from where it starts; a camp '
      +'you have reached is a place to start from next time.',{runCamps:TUNE.exterior.runCamps})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Getting home:</b> <b>Ride Home</b> at any camp keeps everything you carry. A <b>Signal Flare</b> does the same '
@@ -121,8 +121,8 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
      +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})}</p>
  <p style="margin:8px 0">${
    Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
-     +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their health before you meet them again. On the road, '
-     +'a successful flight falls back to the last signpost (the foes keep their crossroads) and drops {pct3}% of carried gold (at '
+     +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their HP before you meet them again. On the road, '
+     +'a successful flight falls back to the last crossroads (the foes keep their crossroads) and drops {pct3}% of carried gold (at '
      +'least {fleeGoldMin}g) and {fleeTorch} light. There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
      +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
      +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch})}</p>
@@ -140,9 +140,9 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
      +'stands you may also spend a week at home.')}</p>
  <p style="margin:8px 0">${
-   Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each run; you '
+   Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
      +'only see it on the signpost just before it. Rest by the fire once (it heals, eases stress and relights the lantern), use oil '
-     +'and food, then ride home safely or press on. Your furthest camp is saved even if the run ends badly; the next expedition can '
+     +'and food, then ride home safely or press on. Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
@@ -160,10 +160,10 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
  <p style="margin:8px 0">${
    Tx('<b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what '
      +'is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now. The light is what '
-     +'you know. Radiant reads even Uncharted boards; Bright reads every signpost in full. Dim: signposts lose their Fit and gold, '
-     +'+{x} stress every step and +{roundStressLow} every fight round. Flickering: signposts show only foes, a find or a track, '
-     +'foes\' intents only whom they mean, +{x2} a step. Pitch Black: nothing reads, intents are unseen, will-o\'-wisps may lead you '
-     +'astray, +{x3} a step. Lantern oil restores {oilGain} and can be poured anywhere. On the Mountain Road, food and rest only work '
+     +'you know. Radiant reads even Uncharted signposts; Bright reads every signpost in full. Dim: signposts lose their Fit and gold, '
+     +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
+     +'foes\' intents only whom they mean, +{x2} per crossroads or room. Pitch Black: nothing reads, intents are unseen, will-o\'-wisps may lead you '
+     +'astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
  ${helpMoreHTML()}

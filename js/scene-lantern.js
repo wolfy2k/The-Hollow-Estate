@@ -34,14 +34,15 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
 /** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
 function lightDropEvent(band){
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
- const what=band===3?(isExterior()?Tx('Uncharted boards no longer read'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');
+ const what=band===3?(isExterior()?Tx('Uncharted signposts no longer read')
+  :summitOn()?Tx('Clearings ahead no longer in plain view'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');
  const tail=EXP.prov.oil>0?` · ${Tx('burn oil to brighten it')}`:band===0&&isExterior()?` · ${Tx('rest by the next camp fire to relight')}`:'';
  showEvent(Tx('The lantern: {x}',{x:torchLabel(band)}),esc(what+tail),{icon:'fire',bad:band<=1}); }
 /** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
 function lightNextText(){ const band=torchBand(); if(band===0)return Tx('The lantern is out.');
  const ext=isExterior(),[lo,hi]=ext?TUNE.exterior.torchStep:TUNE.torch.walkStep,lose=EXP.torch-torchBandFloor(band)+1;
  const a=Math.max(1,Math.ceil(lose/hi)),b=Math.max(1,Math.ceil(lose/lo));
- const unit=ext?'crossroads':b===1?'room':'rooms';
+ const unit=ext?Tx('crossroads'):summitOn()?Txn(b,'clearing','clearings'):Txn(b,'room','rooms');
  return Tx('{torchLabel} in about {x} {unit} (−{lo} to −{hi} light each)',{torchLabel:torchLabel(band-1),x:a===b?a:a+'–'+b,unit,lo,hi}); }
 /** The lantern panel: every light level with its effects (the current one marked), the next level, oil. */
 function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.torch;
@@ -56,7 +57,7 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
    :Tx('{restTip}: +{restTorchGain} light.',{restTip:place().restTip,restTorchGain:TUNE.expedition.restTorchGain});
  mm.innerHTML=`<h3>${Tx('The Lantern')} · ${Tx('Light {x}/100',{x:Math.round(EXP.torch)})}</h3>
   <p class="small map-intro">${
-    Tx('The less light, the less you can read of what lies ahead, and the more every step wears the party down.')}</p>
+    Tx('The less light, the less you can read of what lies ahead, and the more stress the party gathers on the way.')}</p>
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>

@@ -91,7 +91,8 @@ function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFi
      Tx('Selected')}</span>`:''}<h3>${mm.n}</h3><p class="small mc-desc">${mm.d}</p>
   <p class="mc-pay"><span class="gold">${
     Tx('Reward {missionReward} gold',{missionReward:missionReward(mm)})}</span> · <span class="small">${
-    Txn(mm.rooms,'{n} room','{n} rooms')} · ${mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span></p>
+    place(mm).narr==='summit'?Txn(mm.rooms,'{n} clearing','{n} clearings'):Txn(mm.rooms,'{n} room','{n} rooms')} · ${
+    mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span></p>
   <p class="small mc-meta">${f?`<span class="mc-fit fit-${fi}" title="${Tx('How the foes match this party')}">${
     f.label}</span>`:''}${missionRecText(mm)}</p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
@@ -120,7 +121,8 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=part
  const back=step(-1,'◀',Tx('Start from an earlier camp')),on=step(1,'▶',Tx('Start from a later camp'));
  const pick=best?`<span class="sp-pick">${back}${name}${on}</span>`:name;
  const jumps=best>1?`<span class="sp-jump">${jump(0,Tx('Village edge'))}${jump(best,Tx('Best: Camp {best}',{best}))}</span>`:'';
- const note=Tx('Every camp pays more than the last: up to {sum} on this run, plus the spoils of fights. You can ride home from any camp.',
+ const note=Tx('Every camp pays more than the last: up to {sum} on this expedition, plus the spoils of fights. You can '
+  +'ride home from any camp.',
   {sum:`<b class="gold">${gFmt(runPay(cur,last))}</b>`});
  return `<div class="panel start-picker"><div class="sp-row">${pick}${jumps}${startFitHTML(cur,ids)}</div>
   ${ladderHTML(cur)}
@@ -161,14 +163,14 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · ${Tx('Pack')}</h3><span class="spacer"></span>
   ${empty?'':`${uiBtn({label:isFull?`${Tx('Full pack')} ✓`:Tx('Full pack'),act:'packFull',tone:'quiet',size:'bar',disabled:isFull,
     title:same?Tx('Pack everything in the storehouse (it is all the suggested pack calls for)'):
-      Tx('Pack every available provision up to carry limit')})}
+      Tx('Pack all available supplies up to the carry limit')})}
   ${same?'':uiBtn({label:isSug?`${Tx('Suggested pack')} ✓`:Tx('Suggested pack'),act:'applySuggestedProv',tone:'quiet',size:'bar',
    disabled:isSug,title:sugTip})}
   ${uiBtn({label:Tx('Clear'),act:'clearProv',tone:'quiet',size:'bar',disabled:!hasAny,title:
     Tx('Unpack everything back to storehouse')})}`}</div>`
   +`${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
  if(empty)return head+`<div class="panel"><p>${
-   Tx('The storehouse is empty. Provisions are bought at the Supplies house; you may still march without a pack.')}</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
+   Tx('The storehouse is empty. Supplies are bought at the Supplies house; you may still march without a pack.')}</p><div class="row" style="margin-top:10px">${toShop}</div></div>`;
  return head+`<div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>{
    const cnt=UI.prov[k]||0,cap=packCap(k),have=G.store[k]||0,extOnly=k==='flare'&&!extMode;
    const max=packMax(k),pct=max?Math.round(cnt/max*100):0;

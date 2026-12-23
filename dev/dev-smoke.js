@@ -82,6 +82,9 @@
   }
 
   /** These steps test walking, not fighting: cancel the stretch's planned roadside ambush on the way to room `id`. */
+  /** Walk to a crossroads with nothing met on the way: no planned ambush, no random roadside curio. */
+  async function plainWalk(id) { const T = TUNE.exterior, chance = T.roadCurioChance; noAmbush(id); T.roadCurioChance = 0;
+    try { await moveExteriorTo(id); } finally { T.roadCurioChance = chance; } }
   function noAmbush(id) {
     const m = EXP.map; m.ambush = m.ambush || {}; m.ambush[stretchOf(m.rooms[id].depth || 0, m)] = -1;
   }
@@ -327,6 +330,24 @@
       if (ran > .8 || !kept) return 'hurried walk: ' + ran.toFixed(2) + ' of its time, run kept for the next part: ' + kept;
       return !still || 'a tap while the party stands started a run';
     });
+    await step('hurry: a Quiet Track the board named cannot be hurried, past a find on it or read by Radiant light either', async () => {
+      const T = TUNE.exterior, chance = T.roadCurioChance, done = G.missionsDone, cv = $('#game');
+      const tap = async walk => { // a real tap on the scene early in the walk: did the party run, and what was the hint?
+        const over = walk(); await waitFor(() => scene().transit && scene().transit.travelled > 0, 4000);
+        const said = MSG.hint ? MSG.hint.html : ''; MSG.events = []; msgSync();
+        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: 200, clientY: 200, bubbles: true }));
+        const ran = !!scene().run; await over; return (ran ? 'ran ' : '') + (/hurry/.test(said) ? 'told to hurry' : ''); };
+      const go = async (light, find, room) => { await toExterior({}); G.missionsDone = 0; EXP.torch = light; const out = [];
+        const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i].depth || 0)); if (id == null) return ['no plain leg'];
+        Object.assign(EXP.map.rooms[id], { type: 'empty', cleared: false, uncharted: false }, room); T.roadCurioChance = find ? 1 : 0;
+        out.push(await tap(() => moveExteriorTo(id))); if (find) out.push(await tap(() => leaveCurio())); return out; };
+      try {
+        const got = { plain: await go(60, false), find: await go(60, true), radiant: await go(76, true, { uncharted: true }) };
+        const free = await go(60, false, { uncharted: true });
+        if (!/ran told/.test(free[0])) return 'an unread Uncharted board gave its quiet away: ' + free;
+        return !Object.values(got).flat().some(Boolean) || JSON.stringify(got);
+      } finally { T.roadCurioChance = chance; G.missionsDone = done; }
+    });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
@@ -474,14 +495,14 @@
       await toExterior({ camp: '1' }); const room0 = EXP.room, id = EXP.map.adj[room0][0];
       EXP.gold = 120; askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/Ride home\?/.test(html) || !/primary[^>]*>Stay at camp/.test(html)) return 'ride-home panel missing or Stay not primary';
-      noAmbush(id); await moveExteriorTo(id);
+      await plainWalk(id);
       if ($('#modal-root .modal')) return 'a board at a camp asked';
       await waitFor(() => EXP.room === id, 8000);
       if (EXP.room !== id) return 'board at a camp did not walk';
       const wall = TUNE.exterior.fightWalledChance; TUNE.exterior.fightWalledChance = 0; // a walled fight has only foes boards
       try { await toExterior({ depth: '1' }); } finally { TUNE.exterior.fightWalledChance = wall; }
       const id2 = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle');
-      noAmbush(id2); await moveExteriorTo(id2);
+      await plainWalk(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
     });
     await step('camps: a fresh start from a camp has nothing at stake (boards walk, Ride Home says so)', async () => {
@@ -489,7 +510,7 @@
       if (EXP.gold || extStepsWalked()) return 'not a fresh start';
       askRideHome(); const html = $('#modal-root').innerHTML; closeModal();
       if (!/carry nothing/.test(html) || /\+0g/.test(html)) return 'ride home panel not adapted';
-      noAmbush(id); await moveExteriorTo(id);
+      await plainWalk(id);
       if ($('#modal-root .modal')) return 'board asked with nothing at stake';
       await waitFor(() => EXP.room === id, 8000);
       return EXP.room === id || 'board did not walk';
@@ -504,7 +525,7 @@
       gotoEmbark(); await sleep(60); UI.startCamp = 1; UI.mission = 'exterior'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !EXP.over && !scene().busy, 10000); hideGuide(); scene().enterT = 1;
       if (boards() !== first) return 'signpost rerolled: ' + first + ' vs ' + boards();
-      const id = EXP.map.adj[EXP.room][0]; noAmbush(id); await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000);
+      const id = EXP.map.adj[EXP.room][0]; await plainWalk(id); await waitFor(() => EXP.room === id, 8000);
       return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
     await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
@@ -595,17 +616,17 @@
       pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
-      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]); msgTap(); // tapped away, the Bag still tells it
+      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]); msgTap(); // tapped away, the Pack still tells it
       $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden;
-      if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Bag does not show the last gain'; toggleLoot();
-      return open || 'the Bag did not open the supply list';
+      if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Pack does not show the last gain'; toggleLoot();
+      return open || 'the Pack did not open the supply list';
     });
-    await step('top bar: wealth is text (crests and busts only once there are some), the Bag carries no number', async () => {
+    await step('top bar: wealth is text (crests and busts only once there are some), the Pack carries no number', async () => {
       await toExterior({ depth: '2' }); const chip = k => $('#loot-tray .' + k);
       EXP.crests = 0; EXP.busts = 0; updateHUD(); if (!chip('crest').hidden || !chip('bust').hidden) return 'a zero is shown';
       EXP.crests = 2; updateHUD(); if (chip('crest').hidden || !chip('bust').hidden) return 'crests not shown alone';
       if (!(await waitFor(() => chip('crest').querySelector('.lc-n').textContent === '2', 4000))) return 'crest count wrong';
-      return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Bag shows a number';
+      return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Pack shows a number';
     });
     await step('walking dock floats: a tap beside the belt reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
@@ -615,6 +636,17 @@
       const beside = at(3), hit = at(b.left + b.width / 2);
       if (beside !== $('#game')) return 'the scene is covered by ' + (beside ? beside.outerHTML.slice(0, 120) : 'nothing');
       return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
+    });
+    await step('message panel, upright phone: right above the dock, pushed up when buttons come', async () => {
+      await toExterior({ depth: '2' });
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await waitFor(() => !scene().busy, 4000);
+      const el = $('#msg'), dock = $('#dock'), gap = () => dock.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+      const settle = ok => waitFor(() => Math.abs(gap() - 8) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
+      showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]);
+      if (!await settle(() => true)) return 'gap to the dock ' + gap(); const y = el.getBoundingClientRect().top, was = dock.style.paddingTop;
+      dock.style.paddingTop = '40px'; const up = await settle(() => el.getBoundingClientRect().top < y - 20); dock.style.paddingTop = was;
+      return up || 'not pushed up by the dock: gap ' + gap();
     });
     await step('camps: the Ride Home card shows the same total as its panel', async () => {
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');
@@ -676,11 +708,11 @@
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
       villagePlanList(); const names = () => $$('.vtray .vplan b').map(e => e.textContent), sites = Object.keys(TUNE.works.sites).length;
-      if (names().length !== sites) return 'plan tray lists what already stands: ' + names().join();
+      if (names().length !== VBUILD.length + sites || $$('.vplan.built[disabled]').length !== VBUILD.length) return 'plan tray: ' + names().join();
       const had = G.village, purse = G.gold; G.village = { houses: { coach: [0, 0] }, grid: VGRID, owned: ['coach'] }; G.gold = 0; renderVillage();
-      const pr = villageToRaise(), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
+      const all = villageTrayPlans(), pr = all.filter(p => !p.built), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
       const lit = $$('.vplan:not([disabled])').length, open = pr.filter(p => p.c <= 500).length;
-      if (names().length !== VBUILD.length - 1 + sites || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
+      if (names().length !== all.length || names().pop() !== VBUILD[0].n || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
       if (lit !== open || !/Not enough gold yet/.test(st0) === !!pr[0].c) return `plan tray: ${lit}/${open} lit, "${st0}"`;
       G.village = had; G.gold = purse; renderVillage();
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
@@ -762,6 +794,19 @@
         villageDemolish('smith'); villageBuild(); villageRaise('smith', sm0[0], sm0[1]);
       }
       villageConstructStop(); _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
+    });
+    await step('map village: the plan just picked is as big as the house it becomes (1x1 Notice Board, 2x2 smith)', async () => {
+      await toHub({}); settings().village = 'map'; render();
+      const h = villageHouses(), wide = (/** @type {string} */ s) => { const e = $(s); return e ? Math.round(e.getBoundingClientRect().width) : 0; };
+      for (const id of ['board', 'smith']) {
+        const at = h[id]; if (!at) return 'no ' + id;
+        const box = wide(`.vh[data-house="${id}"]`), pic = wide(`.vh[data-house="${id}"] .vha img`);
+        villageBuild(); villageDemolish(id); renderVillage(); villagePick(id);
+        const g = wide('#vghost'), gp = wide('#vghost img');
+        villageCancelPlace(); villageBuild(); villageRaise(id, at[0], at[1]); villageConstructStop(); render();
+        if (!box || !pic || Math.abs(g - box) > 1 || Math.abs(gp - pic) > 1) return `${id}: plan ${g}/${gp}px, house ${box}/${pic}px`;
+      }
+      return true;
     });
     await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
       await DEV.toVillage({ freeze: '1' });

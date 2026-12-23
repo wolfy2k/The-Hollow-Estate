@@ -36,26 +36,26 @@ function renderExteriorMinimap(mm,s){
    :(onRoad?'stroke="#6f5e3e" stroke-width="4.5"':'stroke="#e8c36a" stroke-width="6"'));
  });
  const btns=extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H);
- const intro=atLastCamp()?Tx('The last camp of this run: the road home starts here.'):onRoad
+ const intro=atLastCamp()?Tx('The last camp of this expedition: the road home starts here.'):onRoad
   ?Tx('Stopped mid-road — finish this encounter to reach the next crossroads.')
-  :Tx('Forward only — 1 step ahead visible. Tap a dashed gold ring or signpost to march on.');
+  :Tx('Forward only: you see one crossroads ahead. Tap a dashed gold ring or a signpost to march on.');
  mm.innerHTML=`<h3>${Tx('The Mountain Road')} · ${Tx('Crossroads {x}',{x:EXP.depth||0})}</h3><p class="small map-intro">${intro}</p>
   <div class="map-wrap" style="position:relative;width:100%;aspect-ratio:${W}/${H};margin:8px 0 22px">
    <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%">${lines}</svg>${btns}</div>
   <div class="map-legend">
    <span class="lg"><i class="sw here"></i>${Tx('You')}</span>
-   <span class="lg"><i class="sw reach"></i>${Tx('Next step')}</span>
+   <span class="lg"><i class="sw reach"></i>${Tx('Next crossroads')}</span>
    <span class="lg"><i class="sw">⌂</i>${Tx('Camp')}</span>
    <span class="lg"><i class="sw">?</i>${torchBand()>0?Tx('Uncharted'):Tx('Unseen in the dark')}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}
   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${
-    Tx('This run ends at Camp {last}',{last:runLastCamp()})}</span><button class="ghost" data-act="toggleMap">${
+    Tx('This expedition ends at Camp {last}',{last:runLastCamp()})}</span><button class="ghost" data-act="toggleMap">${
     Tx('Close (M)')}</button></div>`;
 }
 /* Build minimap node buttons for the visited trail and immediate branches. */
 function extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H){
- const typeName={entrance:Tx('Village Edge'),battle:Tx('Foes'),curio:Tx('Discovery'),treasure:Tx('Stash'),rest:Tx('Shelter'),milestone:
+ const typeName={entrance:Tx('Village Edge'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:Tx('Stash'),rest:Tx('Lean-To'),milestone:
    Tx('Camp'),empty:Tx('Road')};
  const allShown=shownTrail.concat(kids);
  const btns=allShown.map(r=>{
@@ -67,7 +67,7 @@ function extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H){
    reach?'reachable':'',r.type==='milestone'?'ms-node':'',unk?'uncharted-node':''].join(' ');
   const lbl=sign?doorName(r.id):r.type==='milestone'?Tx('Camp {x}',{x:(r.camp||'')}):(r.roadName?Tx(r.roadName):typeName[r.type]||Tx('Crossroads'));
   const tag=here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${onRoad?Tx('EN ROUTE'):
-    Tx('DEPTH {x}',{x:(EXP.depth||0)})}</span>`:'';
+    Tx('YOU ARE HERE')}</span>`:'';
   return `<button class="room-btn ${cls}" style="left:${x/W*100}%;top:${y/H*100}%"
    aria-label="${here?Tx('Current crossroads'):activeDest?Tx('Destination en route'):reach?Tx('March to'):Tx('Visited')}: ${esc(lbl)}"
    ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited&&!here?'<span class="room-check">✓</span>':''}${tag}</button>`;

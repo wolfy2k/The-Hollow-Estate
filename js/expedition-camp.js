@@ -153,12 +153,12 @@ function campArrivalFx(room,isBest){
  SFX.coin(); burst(objectX(),L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
  if(isBest)gainAdd('crest',TUNE.exterior.newBestCrests);
  showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),
-  last?Tx('Last camp of this run. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()})+foes,
+  last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()})+foes,
   {icon:'tent',ms:6500,chips:gainTake()});
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
-  ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'):''));
+  ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next crossroads'):''));
  tut('camp',Tx('A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
@@ -170,9 +170,9 @@ function campSummaryLine(){
  return `<b>${Tx('Camp {c} reached',{c})}</b>${EXP.newBest?` · <b class="gold">${Tx('new best!')}</b>`:` · ${
    Tx('best camp {best}',{best})}`}<br>`;
 }
-/** "in 3 steps" once the camp is in sight, else "in 2–5 steps" (camps lie campGap apart). */
+/** "in 3 crossroads" once the camp is in sight, else "in 2–5 crossroads" (camps lie campGap apart). */
 function campLeftText(P=stretchPos()){
- return Txn(campLeft(P)[1],'in {x} step','in {x} steps',{x:campGapText(P)});
+ return Tx('in {x} crossroads',{x:campGapText(P)});
 }
 /** Fewest and most crossroads to the next camp. */
 function campLeft(P=stretchPos()){ const g=TUNE.exterior.campGap;
@@ -197,7 +197,7 @@ function campTrackHTML(){
  const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
  const pay=`${nb?'<span class="nb-star" aria-hidden="true">★</span>':''}<span class="cg">${gFmt(campPay(c+1))}</span>`;
  const tip=[Tx('Camp {x} pays {pay}',{x:c+1,pay:gFmt(campPay(c+1))}),Tx('next camp {campLeftText}',{campLeftText:campLeftText(P)}),
-   Tx('this run ends at Camp {last}',{last:runLastCamp()})].join(' · ');
+   Tx('this expedition ends at Camp {last}',{last:runLastCamp()})].join(' · ');
  const from=c>0?lbl(c,'from'):`<b class="cp from"><span class="cl">${Tx('Village')} </span>${Tx('Edge')}</b>`;
  return `<span class="trk" title="${tip}">${from}`
   +`<span class="seg"><span class="pips">${pips}</span></span>${lbl(c+1,'to'+(nb?' nb':''),pay)}</span>`;
@@ -220,7 +220,7 @@ function campStretchProgress(){ const P=stretchPos(); return P.k/(P.len||TUNE.ex
 function campProgressLabel(room){
  const P=stretchPos();
  return campHere(room)?Tx('At Camp {x}',{x:room.camp||''}):
-   Tx('Road to Camp {x}, which pays {pay}: step {k}, camp {campLeftText}',
+   Tx('Road to Camp {x}, which pays {pay}: crossroads {k}, camp {campLeftText}',
     {x:P.st+1,pay:gFmt(campPay(P.st+1)),k:P.k,campLeftText:campLeftText(P)});
 }
 /** Is the party standing in this camp (not already on the road leg that leaves it)? */
@@ -302,7 +302,7 @@ function campRideHomeHTML(){
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
     +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}`}</p></div>`;
- return `<h2>${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this run'):Tx('Ride home?')}</h2>
+ return `<h2>${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}</h2>
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}
   <div class="cc-two">${on}${home}</div>

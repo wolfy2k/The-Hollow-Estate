@@ -97,7 +97,7 @@ function exteriorRoomTitle(r){
  if(r.type==='entrance')return Tx('Village Edge');
  if(r.type==='milestone')return Tx('Camp {x}',{x:(r.camp||'')});
  if(r.roadName)return Tx(r.roadName);
- return {battle:Tx('Contested Crossroads'),curio:Tx('Wayside Find'),treasure:Tx('Roadside Stash'),
+ return {battle:Tx('Contested Crossroads'),curio:Tx('Wayside Curio'),treasure:Tx('Roadside Stash'),
   rest:Tx('Hunter’s Lean-To'),empty:Tx('Quiet Track')}[r.type]||Tx('Forest Crossroads');
 }
 function exteriorRoomFlavor(r){
@@ -108,7 +108,7 @@ function exteriorRoomFlavor(r){
  if(r.type==='milestone')return pickNarr('extCamp');
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return Tx('Half-buried beside the road, waiting for whoever passes with a lantern.');
- if(r.type==='treasure')return Tx('An estate strongbox wedged under the snowdrift — left by a coach that never arrived.');
+ if(r.type==='treasure')return Tx('An estate stash wedged under the snowdrift — left by a coach that never arrived.');
  if(r.type==='rest')return Tx('A timber lean-to out of the ridge wind, with dry pine needles and an old fire-ring.');
  return pickNarr('extRoad');
 }
@@ -117,7 +117,7 @@ function extStepTorch(to){
  const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
  EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
-   Tx('The lantern is fading. In the dark, signposts tell less and nerves fray. Pour Oil any time.'));
+   Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn Oil any time.'));
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  updateHUD();
 }
@@ -178,6 +178,8 @@ function enterRoadAmbush(leg){
 }
 /** A Quiet Track the board announced (not an Uncharted board that happened to hide nothing): that walk cannot be hurried. */
 function isLabelledQuiet(r){ return isQuietTrack(r)&&!r.uncharted; }
+/** The hint of a walk on the road: a walk that cannot be hurried never offers it. */
+function roadWalkHint(to,text){ hint(isLabelledQuiet(to)?'':howTo(text)); }
 /* Forward-only exterior travel with at most 1 roadside event per leg (a curio, or the stretch's one ambush). */
 async function moveExteriorTo(nextId){
  const s=scene();
@@ -185,10 +187,11 @@ async function moveExteriorTo(nextId){
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return; nextId=strayTarget(nextId); // Pitch Black: a wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
- hint(isLabelledQuiet(EXP.map.rooms[nextId])?'':howTo(Tx('Marching up the mountain road… tap to hurry')));
+ const to=EXP.map.rooms[nextId],T=TUNE.exterior;
+ if(!signHidden(to))to.uncharted=false; // an Uncharted board Radiant light read stays read, though the lantern sinks on the way
+ roadWalkHint(to,Tx('Marching up the mountain road… tap to hurry'));
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
- const to=EXP.map.rooms[nextId],T=TUNE.exterior;
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.creak(); updateHUD();
  // optional hidden roadside find (fights come from the per-stretch fight budget, not from the road)
@@ -221,7 +224,7 @@ async function resumeExteriorLeg(){
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);
  narrLeave(); // the find is left behind, what it gave stays on the panel
- hint(howTo(Tx('Continuing toward the crossroads… tap to hurry'))); save(); updateHUD();
+ roadWalkHint(EXP.map.rooms[leg.to],Tx('Continuing toward the crossroads… tap to hurry')); save(); updateHUD();
  await walkExteriorLeg(fromP,1,dir,leg.from,leg.to,
   {leaveRoadObj:leaving,enterRoom:true});
  const dest=leg.to; EXP.roadLeg=null;
@@ -247,7 +250,7 @@ async function arriveExterior(nextId){
  else narrate(roomFlavor(to),3800);
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint(howTo(Tx('Tap the glowing roadside object to investigate, or follow the signpost')));
- else hint(howTo(Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
+ else hint(howTo(Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
  if(EXP.explored>1)tut('campGap',
    Tx('A camp waits every {join} crossroads. Only there can you eat and rest.',{join:TUNE.exterior.campGap.join('–')}));
 }

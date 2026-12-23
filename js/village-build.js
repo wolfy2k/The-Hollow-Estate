@@ -12,7 +12,7 @@ function villageBarHTML(){ const b=UI.vPlace,sel=!b&&UI.vSel;
  return `${b?villageBtn({act:'villageCancelPlace',label:Tx('Cancel')})
   :villageBtn({act:"villagePlanList",on:!!UI.vTray,attrs:`aria-expanded="${!!UI.vTray}"`,label:`＋ ${Tx('Add building')}`})}
  ${villageBtn({tone:'danger',act:'villageDemolishAsk',disabled:!sel,label:Tx('Demolish')})}`; }
-/** Popover above the dock: the plan tray (what can still be raised) and the one-line status. */
+/** Popover above the dock: the plan tray (every building) and the one-line status. */
 function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&vBuildOf(UI.vSel),h=villageHouses();
  const any=Object.keys(h).length>0,ws=worksStatus();
  const tour=villageGuideStep(),st=ws||(tour&&tour.t&&!sel?tour.t:b&&_vArm?Tx('Tap the same spot again to build the {house}',{house:b.n})
@@ -21,24 +21,22 @@ function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&v
   :sel?Tx('{sel} selected: drag it, or tap a free spot',{sel:sel.n})
   :UI.vTray?villageTrayStatus()
   :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add building to raise one'));
- const plans=UI.vTray&&!UI.vPlace?villageTrayHTML():'';
- const tray=plans?`<div class="vtray">${plans}</div>`:'';
+ const tray=UI.vTray&&!UI.vPlace?`<div class="vtray">${villageTrayHTML()}</div>`:'';
  return `${tray}<div class="vstatus">${st}</div>`; }
-/** What can still be raised, in the order of the tray: what the purse can pay for, then what it cannot, then a worksite with no free plot;
-    the cheapest first in each. What already stands is on the map, so it is not listed. `short` = gold missing, `why` = another reason. */
-function villageToRaise(){ const plan=p=>({...p,short:p.why?0:Math.max(0,p.c-G.gold)}),rank=p=>p.why?2:p.short?1:0;
- const houses=villagePlans().map(b=>({id:b.id,img:vHouseImg(b.id),n:b.n,d:b.d,c:villageCost(b.id),why:''}));
- return [...houses,...worksPlans()].map(plan).sort((a,b)=>rank(a)-rank(b)||a.c-b.c); }
+/** Every building in the order of the tray: what the purse can pay for, then what it cannot, then a worksite with no free plot, then what
+    already stands; the cheapest first in each. `short` = gold missing, `why` = another reason. */
+function villageTrayPlans(){ const h=villageHouses(),rank=p=>p.built?3:p.why?2:p.short?1:0;
+ const houses=VBUILD.map(b=>({id:b.id,img:vHouseImg(b.id),n:b.n,d:b.d,c:h[b.id]?b.cost:villageCost(b.id),why:'',built:!!h[b.id]}));
+ return [...houses,...worksPlans()].map(p=>({...p,short:p.built||p.why?0:Math.max(0,p.c-G.gold)})).sort((a,b)=>rank(a)-rank(b)||a.c-b.c); }
 /** Plan tray over the map, three columns on a phone: each plan with its price, what is missing and what it gives. */
-function villageTrayHTML(){ return villageToRaise().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
- return `<button class="vplan" ${no?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
-  +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b>`
-  +`<span class="vplan-t">${p.c?`${p.c}g`:Tx('Free')}${no?` <small>${no}</small>`:''}</span>`
-  +`<span class="vplan-d">${p.d}</span></button>`; })
+function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
+ const tag=p.built?`✓ ${Tx('Built')}`:`${p.c?`${p.c}g`:Tx('Free')}${no?` <small>${no}</small>`:''}`;
+ return `<button class="vplan${p.built?' built':''}" ${no||p.built?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
+  +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="vplan-t">${tag}</span><span class="vplan-d">${p.d}</span></button>`; })
  .join(''); }
 /** The status line while the tray is open: whether there is anything to pick, and if not, what comes first. */
-function villageTrayStatus(){ const l=villageToRaise(),p=l[0];
- return !p||p.why?Tx('Nothing more to raise for now'):!p.short?Tx('Pick a building to raise')
+function villageTrayStatus(){ const p=villageTrayPlans()[0];
+ return p.built||p.why?Tx('Nothing more to raise for now'):!p.short?Tx('Pick a building to raise')
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
 function villageBarRefresh(){ const b=$('#vbar'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
  $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
@@ -53,7 +51,7 @@ function villagePick(id){ if(worksIsSite(id))return worksPick(id);
  const s=vFirstSpot(id);
  if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
  return; }
- UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; toastHide(); renderVillage(); vGhost(s[0],s[1],true,vHouseImg(id)); }
+ UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; toastHide(); renderVillage(); vGhost(s[0],s[1],true,vHouseImg(id),vSize(id)); }
 function villageCancelPlace(){ SFX.click(); UI.vPlace=null; _vArm=''; renderVillage(); }
 /** A demolished house keeps its charter and its upgrade level (`G.upgrades` is not touched); both messages say so. */
 function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.upgrades[b.up]||0:0;
@@ -68,7 +66,8 @@ function villageGateLock(){ toast(Tx('The Road Gate is part of the road. It cann
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
  return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
-function vGhost(gx,gy,ok,img,sz=[2,2]){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
+/** The see-through plan on the grid; `sz` is the footprint (`vSize`), required so a 1×1 plan is never drawn at 2×2. */
+function vGhost(gx,gy,ok,img,sz){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
  g.hidden=false; g.className=Tx('vghost {x}',{x:(ok?Tx('ok'):Tx('bad'))})+(sz[0]===1?' v1':''); $('.village')?.classList.toggle('vbad',!ok);
  g.style.left=(VMARGIN+gx)*cs+'px'; g.style.top=(VMARGIN+gy)*cs+'px';
  if(img&&g.dataset.img!==img){ g.dataset.img=img; g.innerHTML=`<img src="assets/${img}.webp" alt="">`; } }

@@ -84,8 +84,8 @@ async function walkIn(){ const s=scene(),off0=s.partyOff;
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
-   Tx('The lantern is fading. The darker it burns, the less you see ahead and the more every step frays nerves. Burn Oil any time; in '
-     +'combat it is free once per turn.'));
+   Tx('The lantern is fading. The darker it burns, the less you see ahead and the more stress the party gathers on the way. '
+     +'Burn Oil any time; in combat it is free once per turn.'));
  summitStormStep();
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
  const roll=Math.random();
@@ -175,8 +175,8 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
    hint(howTo(Tx('Tap the glowing object to investigate')));
   else hint(walkOnHint()); } }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
-function walkOnHint(){ return howTo(atLastCamp()?Tx('The road ends here for this run. Tap the carriage to ride home')
- :isExterior()?Tx('Tap a signpost board to march forward')
- :summitOn()?Tx('Tap a signpost board to walk on'):Tx('Tap a door to walk on')); }
+function walkOnHint(){ return howTo(atLastCamp()?Tx('The road ends here for this expedition. Tap the carriage to ride home')
+ :isExterior()?Tx('Tap a signpost to march forward')
+ :summitOn()?Tx('Tap a signpost to walk on'):Tx('Tap a door to walk on')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({eatFood, useOil});

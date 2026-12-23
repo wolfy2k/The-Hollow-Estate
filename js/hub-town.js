@@ -128,7 +128,7 @@ function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); 
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;
  G.gold-=price; G.trinkets.push(id); G.shopStock=(G.shopStock||[]).filter(x=>x!==id);
- SFX.sparkle(); save(); popRes('gold'); render(); toast(`−${price}g · ${Tx('{target} joins the strongbox',{target:t.n})}`); }
+ SFX.sparkle(); save(); popRes('gold'); render(); toast(`−${price}g · ${Tx('{target} joins the trinket chest',{target:t.n})}`); }
 function buyHeirloom(kind){ const price=TUNE.shop.heirloomPrice; if((kind!=='crests'&&kind!=='busts')||G.gold<price)return;
  G.gold-=price; G[kind]++; SFX.coin(); save(); popRes('gold',kind); render();
  toast(`−${price}g · +1 ${kind==='crests'?`◆ ${Tx('crest')}`:`♟ ${Tx('bust')}`}`); }

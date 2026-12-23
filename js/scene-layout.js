@@ -15,7 +15,7 @@
    enemies on an upper line, heroes on a lower one, open ground
    between. Landscape: heroes left, enemies right, same floor. */
 let VW=1280,VH=720,FLOOR=560,EFLOOR=560,PORTRAIT=false,SHORT=false;
-let L={efloor:0,top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankDy:16,name:14,
+let L={efloor:0,msgY:0,top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankDy:16,name:14,
  doorFloor:560,objFloor:560,stageTop:52,stageBot:570,centerX:640};
 const RANK_SCALE=[1,.99,.98,.97];
  // ≤3% — a depth whisper, feet stay level
@@ -67,7 +67,7 @@ function setLayout(w,h){
  L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
  layoutStage(w);
  layoutCamera(w,wasPortrait,oldW);
- msgPlace();
+ msgPlace(true);
 }
 /* Ground baselines, spacing, sprite height and label scale. */
 function layoutStage(w){
@@ -93,7 +93,7 @@ function layoutStage(w){
   if(EXP&&EXP.combat)layoutPortraitCombat(staging);
   // with buttons below (msgPlace) the message panel ends just above the party's plates and grows upwards: they are never covered
   const sh=$('.game-shell'),head=EXP&&EXP.combat?combatPlateHeight('hero')+(compactCombatRanks()?8:11):84;
-  if(sh)sh.style.setProperty('--msg-y',Math.round(FLOOR-L.sprite-head-4)+'px');
+  L.msgY=Math.round(FLOOR-L.sprite-head-4); if(sh)sh.style.setProperty('--msg-y',L.msgY+'px');
  }
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;

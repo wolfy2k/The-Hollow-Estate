@@ -47,7 +47,7 @@
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
     await waitFor(() => !!vSnowReady(), 2000);
     render();
-    if (p.place && vBuildOf(p.place)) { const s = vFirstSpot(); if (s) vGhost(s[0], s[1], true, vBuildOf(p.place).img); }
+    if (p.place && vBuildOf(p.place)) { const s = vFirstSpot(p.place); if (s) vGhost(s[0], s[1], true, vHouseImg(p.place), vSize(p.place)); }
     const m = $('#vmap');
     if (m && p.scroll) {
       const geo = villageGeo(), cs = geo.cs, sc = String(p.scroll);

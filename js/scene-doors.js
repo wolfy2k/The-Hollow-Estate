@@ -164,10 +164,10 @@ function doorPlaque(ctx,r,sight,x,y,w,hover,rec){ const known=sight===2,kind=sig
   const icon=kind?kind.ic:!known?'?':r.type==='boss'?'♜':r.type==='battle'?'⚔':r.type==='curio'?'✦':r.type==='treasure'?'◆'
    :r.type==='rest'?'☾':r.type==='entrance'?'⌂':'·';
   const label=kind?kind.lbl:!known?Tx('Unexplored')
-   :{entrance:Tx('Entrance'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().strong,rest:Tx('Rest'),boss:place().bossName,empty:
+   :{entrance:Tx('Entrance'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().strong,rest:Tx('Rest'),boss:place().bossName,empty:
      Tx('Empty')}[r.type]||Tx('Room');
   const short=kind?kind.short:!known?Tx('Unknown')
-   :{entrance:Tx('Exit'),battle:Tx('Battle'),curio:Tx('Curio'),treasure:place().chest,rest:Tx('Rest'),boss:place().bossShort,empty:
+   :{entrance:Tx('Exit'),battle:Tx('Foes'),curio:Tx('Curio'),treasure:place().chest,rest:Tx('Rest'),boss:place().bossShort,empty:
      Tx('Empty')}[r.type]||Tx('Room');
   const fitPlaque=(txt,base)=>{ ctx.font=`700 ${base}px Cinzel,serif`;
    const mw=ctx.measureText(txt).width;
