@@ -52,6 +52,12 @@ const ACTIONS={
   if(mm&&mm.mode!=='exterior'&&UI.prov&&UI.prov.flare)UI.prov.flare=0;
   SFX.click(); render(); },
  backToVillage:()=>{ UI.screen='hub'; render(); window.scrollTo(0,0); }};
+/* The browser may drop the pixels of every canvas at once (a phone clearing out background tabs, a graphics driver reset).
+   A canvas repainted each frame heals by itself; a file that keeps painted canvases empties its cache here, so they are
+   painted again on next use. Fired by the #snow canvas (ui.js), the one canvas that is always on the page. */
+const CANVAS_LOST=/** @type {(()=>void)[]} */([]);
+function onCanvasesLost(fn){ CANVAS_LOST.push(fn); }
+function canvasesLost(){ CANVAS_LOST.forEach(fn=>fn()); }
 /* Plain game functions a control may invoke by name (data-act="name"). Each file registers the ones it
    defines at its own bottom with registerFns({...}); anything not registered is ignored, so markup can
    never reach an arbitrary global. `npm run check` fails on a data-act that nothing registers. */

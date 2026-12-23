@@ -55,7 +55,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  cv.addEventListener('pointercancel',()=>{ scene().press=null; });
  msgReset();
  cv.addEventListener('pointermove',onCanvasMove);
- cv.addEventListener('contextlost',e=>{e.preventDefault();});
+ // no preventDefault on 'contextlost': on a 2D canvas that forbids the restore (the opposite of WebGL)
  cv.addEventListener('contextrestored',()=>{fsRelayout();});
  startLoop(); startWind(); startAmbient(); updateHUD();
  const room=EXP.map.rooms[EXP.room];

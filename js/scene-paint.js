@@ -23,7 +23,7 @@ function pkPrefer(srcs){ const set=new Set(srcs); pkTodo=[...srcs,...pkTodo.filt
 /** Install every registered figure into the image table: drawn on first read, then kept. Then draws them all ahead
  *  of need, one per idle moment (standing sprites and enemies first, walk frames after), so no fight or walk ever
  *  waits for a first drawing (~50-120 ms each). Pose frames are drawn only for the party (pkDrawSoon). */
-function pkInstall(table){ Object.keys(PAINTERS).forEach(src=>{ let c=null;
+function pkInstall(table){ Object.keys(PAINTERS).forEach(src=>{ let c=null; onCanvasesLost(()=>{ c=null; PAINTERS[src].done=false; });
  Object.defineProperty(table,src,{configurable:true,enumerable:true,get(){ return c||(c=pkImage(src)); }}); });
  pkTodo=Object.keys(PAINTERS).filter(k=>!/-(idle|hit|r)\d+\./.test(k)).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0));
  const w=/** @type {any} */(window);

@@ -8,6 +8,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 const SUM_TILE=new Map();
+onCanvasesLost(()=>SUM_TILE.clear());
 /** Sky colours per band, top to horizon: clear night, aurora, blizzard. */
 const SUM_SKY=[['#060a1a','#13214a','#3a4f7c','#8597ba'],['#080c18','#18223a','#3a4660','#7c879c'],
  ['#11161f','#262f3c','#47525f','#78838f']];
