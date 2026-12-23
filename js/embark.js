@@ -88,7 +88,7 @@ function missionCardHTML(mm,picked,act,ids){ const f=ids&&ids.length===4?partyFi
     Tx('Reward {missionReward} gold',{missionReward:missionReward(mm)})}</span> · <span class="small">${
     Txn(mm.rooms,'{n} room','{n} rooms')} · ${mm.rooms<=8?Tx('length::short'):mm.rooms<=10?Tx('length::medium'):Tx('length::long')}</span></p>
   <p class="small mc-meta">${f?`<span class="mc-fit fit-${fi}" title="${Tx('How the foes match this party')}">${
-    Tx('{label} for this party',{label:f.label})}</span>`:''}${missionRecText(mm)}</p>
+    f.label}</span>`:''}${missionRecText(mm)}</p>
   ${questClearHTML(mm)}${mm.objective==='boss'&&bossWon(mm)?`<p class="tealc small">${place(mm).wonNote}</p>`:''}</div>`; }
 /** Embark step 2 for the road: where to start and what the run's camps pay, plus the road's rule of thumb. */
 function roadStepHTML(){ return `${startPickerHTML()}${pgChips([Tx('Food and rest work at camps, oil anywhere')])}`; }
@@ -102,7 +102,7 @@ function stepStart(d){ pickStart(startCampChoice()+(+d||0)); }
 function startFitHTML(c,ids){ const f=roadFitAt(ids,c);
  if(!f)return `<span class="sp-fit small">${Tx('Choose heroes below to see how hard it is')}</span>`;
  return `<span class="sp-fit fit-${FIT_LABELS.indexOf(f.label)}" title="${
-  Tx('How the first foes match this party; every camp is harder')}">${Tx('{label} for this party',{label:f.label})}</span>`; }
+  Tx('How the first foes match this party; every camp is harder')}">${f.label}</span>`; }
 function startTip(c,ids){ const f=roadFitAt(ids,c); if(!f)return '';
  return c>0&&f.label===FIT_LABELS[3]?Tx('Far above this party: a lower camp or better gear first.')
   :c<pathBest()&&fitLesson(f)<.5?Tx('The first fights are easy for this party and teach it little (few XP).'):''; }
@@ -251,7 +251,7 @@ function embarkNotesHTML(m,ids,strained){ const road=m.mode==='exterior',cur=sta
 function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
- const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=70||h.affliction));
+ const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';
  const opt=!cnt||bestPartyOrder(slots).map(x=>x||'').join()===slots.map(x=>x||'').join();
  const goLbl=extMode?(startCampChoice()>0?`${Tx('Take the Road')} · ${Tx('Camp {startCampChoice}',{startCampChoice:startCampChoice()})}`:
@@ -259,7 +259,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
  modal(`<div class="vmodal vembark" data-vh="embark">
   <div class="vm-head"><img class="vm-art" src="assets/v-gate.webp" alt=""><h2>${Tx('Road Gate — {n}',{n:destInfo(curDest()).n})}</h2></div>
   <h3 class="cz emb-sec" style="margin-top:4px">1 · ${Tx('Choose the Destination')}</h3>
-  ${destGridHTML()}
+  ${destGridHTML()}${homeStripHTML()}
   <h3 class="cz emb-sec">2 · ${extMode?Tx('Where to Start'):Tx('Choose the Quest')}</h3>
   ${extMode?roadStepHTML():questGridHTML(curDest())}
   <h3 class="cz emb-sec">3 · ${Tx('Choose Four Heroes')}</h3>
@@ -272,7 +272,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
    <div class="party-slots">${[0,1,2,3].map(embarkSlotHTML).join('')}</div>
   </div>
   <div class="emb-roster">${embarkRosterHTML()}</div>
-  ${provStepHTML(m,extMode)}${homeStripHTML()}
+  ${provStepHTML(m,extMode)}
   <div class="panel embark-bar">
    ${embarkNotesHTML(m,ids,strained)}
    <div class="row eb-main">

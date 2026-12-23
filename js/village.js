@@ -72,9 +72,8 @@ function villageHudHTML(){
   <div class="vbl vdock">${pop}<div class="vrow">
    ${villageBtn({act:'villageBuild',pressed:!!UI.vBuild,label:UI.vBuild?Tx('Done'):Tx('Build')})}${tools}
   </div></div>
-  <div class="vbr">${villageBtn({act:'villageJump',a1:'home',aria:Tx('Village'),title:Tx('Village'),label:'⌂'})}
-   ${villageBtn({act:'villageJump',a1:'far',aria:Tx('Furthest camp'),title:
-     Tx('Furthest camp'),label:'★'})}</div>${villageGuideHTML()}</div>`; }
+  <div class="vbr">${villageBtn({act:'villageJump',a1:'home',label:`⌂ ${Tx('Village')}`})}
+   ${pathBest()?villageBtn({act:'villageJump',a1:'far',label:`★ ${Tx('Furthest camp')}`}):''}</div>${villageGuideHTML()}</div>`; }
 /** Gold ↑N on the Roster button while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
@@ -153,9 +152,11 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  villageModal(id); }
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
-  <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2></div>
+  <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2>${
+   id==='graveyard'?'':`<div class="vm-purse">${resHTML(_popNow)}</div>`}</div>
   ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
-function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click(); UI.place=vBuildOf(id).n;
+function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click();
+ UI.pgIdle=null; UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
 function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a redraw keeps the phone on the hero page
@@ -168,7 +169,6 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  el.innerHTML=`<div class="vb-head"><h3>${Tx('Notice Board')}</h3><span class="small vb-week">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</span>
   ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:Tx('Close')})}</div>
-  <p class="vm-about">${vBuildOf('board').about}</p>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */

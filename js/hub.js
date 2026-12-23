@@ -78,11 +78,15 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
    Tx('Not raised — advice, quest notices and what the village still needs'),'hubBuild',null,{img:'v-board',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
  if(low.length)r.push(houseNeed('shop',Tx('The storehouse is nearly out of {x}',{x:listAnd(low)}),{hot:1}));
- for(const h of ready.filter(x=>x.stress>=70)){ const at=['abbey','tavern'].find(k=>reliefCan(k).includes(h));
-  if(at)r.push(need('h'+h.id,first(h),`${Tx('{x} stress — near breaking',{x:Math.round(h.stress)})} · ${
+ // an affliction that can be cured now goes to the Sanitarium only: a rest in the Abbey would put the cure off by a week
+ const cure=cureCan();
+ for(const h of ready.filter(x=>x.stress>=TUNE.stress.near&&!cure.includes(x))){
+  const at=['abbey','tavern'].find(k=>reliefCan(k).includes(h)),x=Math.round(h.stress);
+  if(at)r.push(need('h'+h.id,first(h),`${h.affliction?`${esc(moodName(h.affliction))} · ${Tx('{x} stress',{x})}`
+   :h.stress>=TUNE.stress.resolve?Tx('{x} stress — at breaking point',{x}):Tx('{x} stress — near breaking',{x})} · ${
     Tx('ease it at the {n}',{n:vBuildOf(at).n})}`,
    'hubTab',at,{hero:h,hot:1})); }
- for(const h of cureCan())r.push(need('h'+h.id,first(h),`${esc(moodName(h.affliction))} · ${
+ for(const h of cure)r.push(need('h'+h.id,first(h),`${esc(moodName(h.affliction))} · ${
    Tx('cure at the Sanitarium ({cost}g)',{cost:sanCost('aff',h)})}`,
   'hubTab','sanitarium',{hero:h,hot:1}));
  return r; }

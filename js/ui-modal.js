@@ -5,6 +5,7 @@
 'use strict';
 /* Focus: the opener is remembered and refocused on close; a re-render of an
    open modal (settings toggles) refocuses the matching data-act control;
+   a village page takes the focus itself, never its first button: that one often spends gold, and Enter would press it.
    Tab/Shift+Tab wrap inside the dialog. Esc and the backdrop still close it. */
 let _modalOpener=null;
 function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
@@ -13,11 +14,12 @@ function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0
  $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="panel modal" role="dialog" aria-modal="true"
   tabindex="-1"><button class="ghost modal-x" aria-label="${Tx('Close')}" data-act="closeModal">✕</button>${html}</div></div>`;
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
+  const first=()=>m.querySelector('.vm-head,.ros')?m:m.querySelector('button:not(.modal-x)');
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);
-   if(!t&&inM)t=m.querySelector('button:not(.modal-x)');
+   if(!t&&inM)t=first();
    if(t)t.focus({preventScroll:true}); }
-  else{ const b=m.querySelector('button:not(.modal-x)'); if(b)b.focus({preventScroll:true}); } } }
+  else{ const b=first(); if(b)b.focus({preventScroll:true}); } } }
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!$('#modal-root').innerHTML)return;
  e.preventDefault(); e.stopImmediatePropagation(); closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#modal-root .modal'); if(!m)return;

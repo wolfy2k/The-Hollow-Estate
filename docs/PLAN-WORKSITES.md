@@ -158,7 +158,7 @@ else if site.left != null and --site.left <= 0: end(site, h, 'weeks')
 | Tavern | workers may drink (keeps them working) | no change (`reliefWhy` only refuses resting heroes) |
 | Abbey | refused for a worker: "At work: call them home first" | `reliefWhy` in `js/hub-town.js` |
 | Sanitarium | refused for a worker (same reason) | `sanPay`, the candidate lists in `js/hub-town.js` (lines ~39/46), the row `off` in `pageSanitarium` |
-| Dismiss | disabled for a worker: "Call them home first" | `heroDismissHTML` (`js/village-pages.js`), guard in `dismissYes` (`js/hub-roster.js`) |
+| Dismiss | disabled for a worker: "Call them home first" | `heroDismissHTML` (`js/village-roster.js`), guard in `dismissYes` (`js/hub-roster.js`) |
 | XP / levels | workers gain none (XP is only given in `finishHeroRows`, to survivors); a pending level-up can still be raised in the Roster and counts from the next week | no change |
 | Weekly reset | `h.tavernUsed` and `h.resting` reset as today; `h.work` is untouched | no change |
 | Roster cap | a worker stays in `G.roster` and counts against `rosterCap()` | no change |
@@ -205,7 +205,7 @@ Rows show only once the plots are on the map (`pathBest() >= plotsCamp`):
 ### Roster, hero page, embark
 - `heroTags(h)` (`js/ui-widgets.js`): `<span class="tag">⚒ Gold mine</span>` for a worker (shown wherever tags are, embark included).
 - `conditionOf(h)`: `['rest', '⚒ At the Gold mine']` after the affliction check and before resting (reuses the `rest` style: no new CSS).
-- `rosListRow` (`js/village-pages.js`): the same tag where "Resting" shows today.
+- `rosListRow` (`js/village-roster.js`): the same tag where "Resting" shows today.
 - Hero page (`heroPageHTML`): a row before `heroDismissHTML`, built like it: "Working at the Gold mine · Work the seam · Home after 1 week"
   with **Call home** (`workRecall`) and **Open the mine** (`villageWorksite`).
 - Embark list (`js/embark.js`): `heroReady` instead of `!h.resting`; workers appear in the greyed list after resting heroes; the count reads
@@ -293,7 +293,7 @@ labels in `heroTags`/`conditionOf`, and the word "resting" in comments of `exped
 | `js/hub-town.js` | `restLeavesShort` and the Sanitarium lists use `heroReady`; the Abbey and Sanitarium refuse workers |
 | `js/hub-roster.js` | `dismissYes` refuses a worker |
 | `js/ui-widgets.js` | worker tag in `heroTags`, `conditionOf` entry |
-| `js/village-pages.js` | `rosListRow` tag, hero page work row, `heroDismissHTML` disabled for workers, Sanitarium row `off` |
+| `js/village-pages.js`, `js/village-roster.js` | Sanitarium row `off`; `rosListRow` tag, hero page work row, `heroDismissHTML` disabled for workers |
 | `js/embark.js` | `heroReady` (no added lines) |
 | `js/scene-fx.js` | add `v-lodge`, `v-goldmine` to the preload list (line ~32) once the files exist |
 | `css/village.css` | `.vws`, `.vplot` (next to `.vloc` in "Houses, gate, camps, locations"), worksite page rows (in "House pages") |

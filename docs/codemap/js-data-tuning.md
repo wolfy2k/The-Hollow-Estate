@@ -1,3 +1,3 @@
-# js/data-tuning.js · 208 lines
+# js/data-tuning.js · 209 lines
 Central balance, threshold, chance and combat-timing constants.
 Consts: TUNE:6

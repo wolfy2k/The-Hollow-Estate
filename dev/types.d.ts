@@ -232,5 +232,5 @@ interface UIState {
   vWork?: { id: string; plot: number; out: boolean; t0: number }[];
   /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
   vGrow?: { id: string; from: string; start: number; until: number } | null;
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; vBoardNew?: string[];
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[];
 }

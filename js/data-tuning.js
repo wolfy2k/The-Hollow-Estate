@@ -27,6 +27,7 @@ const TUNE={
  },
  stress:{
   max:200, resolve:100, heartDrop:170,
+  strained:50, near:70,    // the village's words for stress: "strained" from here, "near breaking" from there (labels, board, embark)
   virtueChance:.22, virtueReset:45, abusiveBark:5, abusiveRefuse:4,
   ddEntry:12, ddDeathDot:25, ddDeathHit:34, heroDeathParty:14,
   enemyMult:1.15,          // every enemy skill's stress (data-enemies.js) is scaled by this: stress keeps pace with HP in a run

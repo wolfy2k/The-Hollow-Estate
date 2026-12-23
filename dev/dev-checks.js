@@ -95,7 +95,7 @@
       if (missionReward(M('short')) !== r0) return 'reward follows the best camp';
       if (missionScale(M('exterior'))) return 'the Endless Path got a location scale';
       gotoEmbark(); await sleep(40); UI.mission = 'short'; render(); await sleep(40);
-      return /for this party/.test($('#modal-root .mission-card').textContent) || 'the mission card does not say how hard it is';
+      return FIT_LABELS.includes($('#modal-root .mission-card .mc-fit')?.textContent.trim()) || 'the mission card does not say how hard it is';
     });
     await step('locations: a scaled estate fight and the Steward, at a high best camp too', async () => {
       await toCombat({ enemies: 'ghoul,ghoul,ghoul', best: '20', mission: 'long' }); const hp = EXP.combat.enemies[0].maxHp;
@@ -334,6 +334,13 @@
       if (G.store.bandage !== storeCap('bandage') || G.gold !== 5000 - 15 * storeCap('bandage')) return 'store ' + G.store.bandage;
       gotoEmbark(); UI.mission = 'exterior'; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
       return (UI.prov.bandage === PROVISIONS.bandage.max && UI.prov.food === 0) || 'pack ' + UI.prov.bandage + '/' + UI.prov.food;
+    });
+    await step('economy: a restock the purse cannot cover says so', async () => {
+      await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 20; render(); villageModal('shop');
+      const b = $('#modal-root [data-act="restockProv"]').textContent; restockProv(); const t = $('#toast').textContent;
+      if (!/Buy what you can/.test(b) || !/less than the usual/.test(t)) return b + ' / ' + t;
+      G.gold = 300; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
+      return /but for a Signal Flare/.test(f) || 'pack without the flare: ' + f;
     });
     await step('economy: restock buys the road pack; leftovers come home; a wipe loses the pack', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); restockProv();

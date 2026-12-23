@@ -674,8 +674,8 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
-      villagePlanList(); const pl = $$('.vtray .vplan').slice(0, VBUILD.length); // the worksite rows follow the houses (dev-works.js)
-      if (pl.length !== VBUILD.length || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
+      villagePlanList(); const pl = VBUILD.map(b => $$('.vtray .vplan').find(e => e.querySelector('b').textContent === b.n));
+      if (pl.some(e => !e) || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
       const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;
       if (mig[0] !== (VGRID - 8) >> 1 || mig[1] !== (VGRID - 8) >> 1) return 'old-grid save was not re-centred';
@@ -766,6 +766,26 @@
       if (Object.keys(CLASSES).some(c => !VHERO_ART[c])) return 'a class has no village figure';
       /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
       return ok || 'tapping a hero figure did not open the hero page';
+    });
+    await step('house pages: no spending button has the focus, purse and level pips are right, calm heroes are one line', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 2000; G.roster.forEach(h => { h.stress = 0; }); G.roster[0].stress = 80; render();
+      for (const id of ['coach', 'tavern', 'shop', 'smith']) {
+        villageModal(id); const a = document.activeElement; closeModal();
+        if (!a || !a.matches('.modal')) return id + ' opened with the focus on ' + (a && a.textContent);
+      }
+      villageModal('tavern'); const rows = () => $$('#modal-root .pg-row').length;
+      if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
+      $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
+      relief(G.roster[0].id, 'tavern'); if (!$('.vm-purse').textContent.includes(String(G.gold))) return 'purse not redrawn';
+      G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
+      return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
+    });
+    await step('notice board: a curable affliction leads to the Sanitarium, never to the Abbey', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1' }); G.gold = 5000; const h = G.roster[1]; h.stress = 110; h.affliction = 'Paranoid'; render();
+      const mine = () => villageNeeds().tiles.find(t => t.k === 'h' + h.id), t = mine();
+      if (!t || t.a1 !== 'sanitarium' || t.lines.length !== 1) return 'tile: ' + JSON.stringify(t && [t.a1, t.lines]);
+      G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
+      return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
     });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });

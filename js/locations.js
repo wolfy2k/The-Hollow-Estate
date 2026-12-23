@@ -165,7 +165,8 @@ function questExpeditionDone(at,foundHere=false){
  return out;
 }
 /** A location mission's advised level on its card ("advised Lv 2–3"), or ''. */
-function missionRecText(m){ const r=missionRec(m); return r?Tx('advised Lv {x}',{x:(r[0]===r[1]?r[0]:r.join('–'))}):''; }
+const recSpan=r=>r[0]===r[1]?String(r[0]):r.join('–');
+function missionRecText(m){ const r=missionRec(m); return r?Tx('advised Level {x}',{x:recSpan(r)}):''; }
 /** A mission whose last room is a set-piece fight (the Steward, a captor group): the far room is a 'boss' room. */
 function bossObjective(m){ return m.objective==='boss'||m.objective==='captive'; }
 /** Can the stagecoach bring this class? The six HERO_QUEST_CLASSES only after their captive quest freed them. */
@@ -176,7 +177,7 @@ function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; retu
     {short, long}, or null when it is fine. */
 function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return null;
  const avg=(hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length).toFixed(1); if(+avg>=r[0])return null;
- return {short:`${Tx('Party level {avg}',{avg})} · ${Tx('advised Level {x}',{x:r[0]})}`,
+ return {short:`${Tx('Party level {avg}',{avg})} · ${Tx('advised Level {x}',{x:recSpan(r)})}`,
   long:Tx('Party level {avg} is below the advised Level {x}: a hard fight (weaker heroes earn bonus XP).',{avg,x:r[0]})}; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */

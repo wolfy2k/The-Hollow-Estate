@@ -22,14 +22,17 @@ function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&v
   :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add building to raise one'));
  const tray=UI.vTray&&!UI.vPlace?`<div class="vtray">${villageTrayHTML()}</div>`:'';
  return `${tray}<div class="vstatus">${st}</div>`; }
-/** Plan tray floating over the map (above the houses): every plan with its price and what it gives; standing ones greyed,
-    ones the purse cannot cover locked with the shortfall ("Need Ng more"). */
+/** Plan tray floating over the map (above the houses): every plan with its price and what it gives. What can be built now comes first,
+    then what cannot (with the reason: "Need Ng more", "No free plot"), then what already stands. */
 function villageTrayHTML(){ const h=villageHouses();
- return worksTrayHTML(VBUILD.map(p=>{ const c=villageCost(p.id),poor=!h[p.id]&&G.gold<c;
-  const tag=h[p.id]?Tx('Built'):poor?Tx('Need {x}g more',{x:c-G.gold}):c?`${c}g`:Tx('Free');
-  return `<button class="vplan" ${h[p.id]||poor?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
-   +`<img src="assets/${vHouseImg(p.id)}.webp" alt=""><b>${p.n}</b><span class="small">${tag}</span>`
-   +`<span class="small vplan-d">${p.d}</span></button>`; }).join('')); }
+ const houses=VBUILD.map(p=>{ const c=villageCost(p.id),built=!!h[p.id],poor=!built&&G.gold<c;
+  return {id:p.id,img:vHouseImg(p.id),n:p.n,d:p.d,off:built||poor,built,
+   tag:built?Tx('Built'):poor?Tx('Need {x}g more',{x:c-G.gold}):c?`${c}g`:Tx('Free')}; });
+ const rank=p=>p.built?2:p.off?1:0;
+ return [...houses,...worksPlans()].sort((a,b)=>rank(a)-rank(b)).map(p=>
+  `<button class="vplan${p.built?' built':''}" ${p.off?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
+   +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="small vplan-t">${p.tag}</span>`
+   +`<span class="small vplan-d">${p.d}</span></button>`).join(''); }
 function villageBarRefresh(){ const b=$('#vbar'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
  $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
 function villageBuild(){ SFX.click(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; UI.vTray=false; render();

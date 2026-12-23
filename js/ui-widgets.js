@@ -89,14 +89,20 @@ function uiBtn(o){ const c=['btn'];
  return `<button ${a.join(' ')}>${lbl}</button>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
- bust:'M5 .8a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM1.4 9.2c0-2.3 1.6-3.4 3.6-3.4s3.6 1.1 3.6 3.4z'};
+ bust:'M5 .5a1.9 1.9 0 0 0-1.2 3.4H2.9v1h1.2c0 1.5-.5 2.4-1.5 3.1H2v1.5h6V8h-.6c-1-.7-1.5-1.6-1.5-3.1h1.2v-1h-.9A1.9 1.9 0 0 0 5 .5z'};
 const resIcon=k=>`<svg class="res-i" viewBox="0 0 10 10" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="${RES_ICON[k]}"/></svg>`;
-function topbar(){ const pp=UI.pop||{}; UI.pop={};
+/** Gold, crests and busts as the top bar shows them; `pp` = the ones that just changed (they pop). */
+function resHTML(pp){ const one=(cls,k,pop,n,word)=>
+  `<span class="${cls}${pop?' pop':''}">${resIcon(k)}<b>${n}</b><span class="rl"> ${word}</span></span>`;
+ return `<div class="res">${one('coin','gold',pp.gold,G.gold,Tx('gold'))}
+ ${one('crest','crest',pp.crests,G.crests,Txn(G.crests,'crest','crests'))}${
+   one('bust','bust',pp.busts,G.busts,Txn(G.busts,'bust','busts'))}</div>`; }
+/** What popped in the last top bar: an open house page is redrawn right after it and pops its own purse too. */
+let _popNow={};
+function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
  return `<div class="topbar"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
- <div class="res"><span class="coin${pp.gold?' pop':''}">${resIcon('gold')}<b>${G.gold}</b><span class="rl"> ${Tx('gold')}</span></span>
- <span class="crest${pp.crests?' pop':''}">${resIcon('crest')}<b>${G.crests}</b><span class="rl"> ${
-   Txn(G.crests,'crest','crests')}</span></span><span class="bust${pp.busts?' pop':''}">${resIcon('bust')}<b>${G.busts}</b><span class="rl"> ${Txn(G.busts,'bust','busts')}</span></span></div></div>
+ ${resHTML(pp)}</div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
    Tx('How to play')})}
  ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
@@ -131,8 +137,8 @@ function conditionOf(h){
  if(h.affliction)return['bad','✶ '+moodName(h.affliction)];
  if(h.work)return['rest',`⚒ ${Tx('At the {workName}',{workName:workName(h.work)})}`];
  if(h.resting)return['rest',`☾ ${Tx('Resting')}`];
- if(h.stress>=85)return['bad',`↯ ${Tx('Near breaking')}`];
- if(h.stress>=60)return['warn',`↯ ${Tx('Strained')}`];
+ if(h.stress>=TUNE.stress.near)return['bad',`↯ ${Tx('Near breaking')}`];
+ if(h.stress>=TUNE.stress.strained)return['warn',`↯ ${Tx('Strained')}`];
  if(h.hp<maxHp(h)*.5)return['warn',`♥ ${Tx('Wounded')}`];
  if(h.virtue)return['ready','✦ '+moodName(h.virtue)];
  return['ready',`● ${Tx('Ready')}`]; }
