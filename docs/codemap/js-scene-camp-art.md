@@ -1,4 +1,4 @@
-# js/scene-camp-art.js · 155 lines
+# js/scene-camp-art.js · 176 lines
 Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
-Consts: CAMP_BAKE:7 CAMP_PX:7 CAMP_TONGUES:110
-Functions: campBake:9 campGrain:14 campTentSprite:18 campTentArt:52 gDoorPath:58 campCarriageSprite:60-109 campFlames:111 campFireArt:128
+Consts: CAMP_BAKE:7 CAMP_PX:7 PAINT_TILE:15 CAMP_TONGUES:131
+Functions: campBake:11 paintTile:17 paintFinish:27 campGrain:35 campTentSprite:39 campTentArt:73 gDoorPath:79 campCarriageSprite:81-130 campFlames:132 campFireArt:149

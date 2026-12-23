@@ -35,12 +35,17 @@ function sumRimeEdge(g,x0,y0,x1,y1,n,l){ g.strokeStyle='rgba(226,236,248,.6)'; g
  for(let i=0;i<n;i++){ const u=(i+extHash(i*5.1+x0))/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,k=l*(.3+.7*extHash(i*3.7+y0));
   if(extHash(i*9.3+x0+y0)<.3)continue; g.moveTo(x,y); g.lineTo(x-k,y-k*(.1+.5*extHash(i*1.9))); }
  g.stroke(); }
-/** A drift of snow round an object's foot, w wide, h high: the ground's own snow heaped up, no outline. */
-function sumBank(g,w,h=18){ g.beginPath(); g.moveTo(-w/2,6); g.bezierCurveTo(-w*.32,-h*.9,-w*.1,-h*1.05,w*.08,-h*.9);
- g.bezierCurveTo(w*.3,-h*.75,w*.42,-h*.3,w/2,6); g.closePath();
- const gr=g.createLinearGradient(-w*.2,-h,w*.2,8); gr.addColorStop(0,'#e4ecf6'); gr.addColorStop(.6,'#aebdd4');
- gr.addColorStop(1,'#7c8ca8');
- g.fillStyle=gr; g.fill(); }
+/** A drift of snow round an object's foot, w wide, h high: the ground's own snow heaped up, no outline. Its near edge bulges
+ *  toward the viewer and thins out into the ground; wind lips and blue hollows give it a body. */
+function sumBank(g,w,h=18){ const p=()=>{ g.beginPath(); g.moveTo(-w/2,1); g.bezierCurveTo(-w*.4,-h*.5,-w*.3,-h*.86,-w*.16,-h*.8);
+  g.bezierCurveTo(-w*.08,-h*1.06,w*.04,-h*1.02,w*.12,-h*.86); g.bezierCurveTo(w*.28,-h*.84,w*.4,-h*.36,w/2,1);
+  g.bezierCurveTo(w*.38,9,w*.16,13,-w*.02,12); g.bezierCurveTo(-w*.24,13,-w*.42,8,-w/2,1); g.closePath(); };
+ p(); const gr=g.createLinearGradient(-w*.12,-h,w*.12,13); gr.addColorStop(0,'#eef3fa'); gr.addColorStop(.5,'#b4c3da');
+ gr.addColorStop(.85,'rgba(112,130,162,.9)'); gr.addColorStop(1,'rgba(84,100,130,.35)'); g.fillStyle=gr; g.fill();
+ g.save(); p(); g.clip(); for(let i=0;i<9;i++){ const a=(-.44+.1*i)*w,b=-h*.1-extHash(i+w)*h*.5; // wind lips
+  g.strokeStyle=i%2?'rgba(255,255,255,.45)':'rgba(84,106,150,.34)'; g.lineWidth=1.3; g.beginPath(); g.moveTo(a,b);
+  g.quadraticCurveTo(a+w*.045,b-4,a+w*.1,b+1.5); g.stroke(); }
+ g.restore(); }
 /** A wrought iron bar from (x0,y0) to (x1,y1), w thick, rimed on its left. */
 function sumBar(g,x0,y0,x1,y1,w){ const dx=y1-y0,dy=x0-x1,l=Math.hypot(dx,dy)||1,ox=dx/l*w/2,oy=dy/l*w/2;
  g.beginPath(); g.moveTo(x0+ox,y0+oy); g.lineTo(x1+ox,y1+oy); g.lineTo(x1-ox,y1-oy); g.lineTo(x0-ox,y0-oy); g.closePath();
