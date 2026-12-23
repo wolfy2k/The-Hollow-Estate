@@ -13,6 +13,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Token | Use |
 |---|---|
 | `--bar-bg`, `--bar-line`, `--bar-rule` | surface, its edge towards the picture, the hairline between parts |
+| `--bar-glass` | the bars at the edges of the screen (top bar, dock, village bar, title bar): the same surface, see-through, so the picture runs on behind them. Windows, panels and trays carry text over text and stay solid (`--bar-bg`). Frosted (blur) only in the village, where names scroll behind; never over the moving canvas (slow on phones) |
 | `--cell`, `--cell-hi` | a thing to press, the same under the pointer |
 | `--on`, `--on-line`, `--main` | chosen: tint and amber line; letters of the main action |
 | `--mp` | padding of a window; headers and feet use it to reach the edges |

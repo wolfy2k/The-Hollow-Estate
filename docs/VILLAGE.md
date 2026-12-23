@@ -12,7 +12,7 @@ graveyard, stagecoach and embark are reused.
 - **Build grid** (`VGRID` in `village-state.js`; keep it even), houses are 2x2 cells. Everything else (Road Gate strip,
   road centre line `VMID`, clearings, default layout) derives from `VGRID` and `VSTYLE` (`village-state.js`), so changing those constants resizes/retunes the village without hunting through canvas math. A save
   made on another grid size is re-centred on load (`G.village.grid`). Lanes between houses stay open for paths.
-- **Phones** (shorter side < `VSTYLE.compactBelow`, 560 px): the snow margin round the grid is cropped from `VMARGIN` to `VSTYLE.compactMargin` cells,
+- **Phones** (shorter side < `VSTYLE.compactBelow`, 560 px): the snow margin round the grid is cropped from `VSTYLE.margin` to `VSTYLE.compactMargin` cells,
   so the cells (and the grid) are bigger. Only the view changes: the world and its coordinates stay the same, `#vworld` is shifted by
   `--vcrop` (`geo.crop`) and the outer edge is clipped. Portrait cells are fractional so the world fills the width exactly.
 - **Name plates:** on desktop a plate sits on the foot of its house; in portrait it hangs below the picture (houses are small there),
@@ -26,7 +26,7 @@ graveyard, stagecoach and embark are reused.
 - **Two quiet bars, nothing floating on the map** (owner, 2026-12; the look: `docs/SUBSYSTEMS.md`): `topbar()` above (brand, week, gold/crests/busts with
   spend pops, How to play, Settings, Exit, Fullscreen) and `#vdock` below (`villageBarHTML`): Roster (heroes, ↑N when someone can level up) | Build | Notices
   (once the Notice Board stands; the count is what is new) | Embark (n/4 while fewer than four are ready), a seam, then the jumps. The map stage lies between
-  the bars, so nothing is ever hidden under them; in landscape the bar takes the snow under the grid (`tall` in `villageGeo`), not size from the houses. Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
+  the bars, so nothing is ever hidden under them (the ground itself runs on behind the see-through bars: `VMARGIN`, `VSTYLE.underBar`, `.vmap`); in landscape the bar takes the snow under the grid (`tall` in `villageGeo`), not size from the houses. Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
