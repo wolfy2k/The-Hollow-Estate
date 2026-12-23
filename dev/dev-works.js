@@ -68,6 +68,14 @@
       workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
       return (G.gold === g + 540 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
     });
+    await step('works: a worn "stress taken" trinket counts at work, both ways, and the page says the same', async () => {
+      const [a] = await setup(5, 5000); put('mine', a, 1, 'seam'); const seam = workPlan('mine');
+      const cost = (lv, ...ids) => { a.level = lv; a.trinkets = ids; return weekStress(a, seam); };
+      const got = [cost(1), cost(1, 't2'), cost(0, 't2'), cost(3, 't2'), cost(1, 't2', 't11'), cost(1, 't8')].join(); // plain, Locket x3, two, Signet
+      if (got !== '8,6,12,3,4,9') return 'stress a week: ' + got;
+      a.level = 1; a.trinkets = ['t2']; a.stress = 0; const n = workStay(a, 'mine', null).n; week();
+      return (a.stress === 6 && n === 6) || `a week cost ${a.stress}, said ${n} weeks`;
+    });
     await step('works: Ongoing, 1 week and 2 weeks end by themselves; the ledger and XP stay honest', async () => {
       const [a] = await setup(5, 5000); const xp = a.xp; put('mine', a, 1, 'seam', 1); const g0 = G.gold; week(); const s = worksData().sites.mine;
       if (a.work || s.last.home.why !== 'weeks' || s.last.home.id !== a.id) return 'one week: ' + JSON.stringify(s.last);

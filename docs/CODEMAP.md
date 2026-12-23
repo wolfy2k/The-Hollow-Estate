@@ -23,7 +23,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/hub.js (177) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (81) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (124) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
-- js/hub-works.js (141) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
+- js/hub-works.js (145) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
 - js/village-state.js (139) Map village (the village screen): which house stands where on the build grid,
 - js/village-deco.js (321) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (284) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
@@ -118,7 +118,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-smoke.js (838) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
-- dev/dev-works.js (326) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
+- dev/dev-works.js (334) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (230) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:100 Mission:104 Place:112 RoadLeg:114 Combat:119 Room:125 Expedition:141 Game:174 UIState:210
 
 ## css/
@@ -127,4 +127,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (687) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:116 · First steps (village-guide.js): the tip card's look comes from .guide, .vg-hi pulses on the one thing to press:138 · Pages in modals:151 · Supplies page: storehouse list, curios beside the heirloom broker:295 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:327 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:671
 
-Total JS: 17557 lines in 104 files.
+Total JS: 17561 lines in 104 files.

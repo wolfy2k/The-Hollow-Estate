@@ -136,6 +136,7 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
   nové. Zamítnuté varianty třetí stavby (měřeno): dvůr na ◆/♟ (vesnice hotová moc brzy), hlídka na cestě (−0,4 boje na výpravu), světlejší ohně (pomáhají jen silným).
 - **Pracovní plán** (Work / For / Stress limit): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,
   *Trap for pelts* `160g` + stres `8`; tábor *Drill* `+2 XP` + stres `8`, *Hard drill* `+3 XP` + stres `16` (čísla pro hrdinu Level 2). Trvání 1 týden / 2 týdny / dokud nezastavím; zastavení při stresu 40 / 60 / 90.
+  Nasazené trinkety se *stress taken* platí i při práci (owner 2026-12-23): −25 % dělá z `+8` stresu `+6`; vlastnosti (quirks) ne.
 - **Chata zásobuje celou výpravu** (owner 2026-12-22; jen maso nedávalo smysl, výprava sní 1–2 dávky): jídlo, obvazy, protijed a olej, každý kus do nejprázdnější
   police (`shareGoods`, `goodsKinds`); co se nevejde, je za `20g` jako kožešiny. Klíče, lopaty a světlice zůstávají Supplies. Dokud na chatě někdo pracuje,
   unese výprava **6 obvazů a 6 protijedů** místo 4 (`packMax`, `packBonus`); jídlo ani olej ne (12 oleje dalo silné partě +30 % zlata).
