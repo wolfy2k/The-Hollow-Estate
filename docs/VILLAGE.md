@@ -45,8 +45,8 @@ graveyard, stagecoach and embark are reused.
 Toggled by the corner button (label becomes "Done"). Outside it, clicking empty ground does nothing, and clicking a house opens its page.
 
 - **Build dock** (bottom-left, where the Build button was): `[Done] [＋ Add building] [Demolish]` in one row, with a one-line status
-  above it ("Tap ＋ Add building to raise one" when empty, "Pick a building to raise" with tray open, "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
-- **Add:** `＋ Add building` opens a floating plan tray above the dock (opaque, drawn over the houses; a wrapping grid with no scrollbar, so 2 rows on a phone) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what can be built now, then what is locked ("Need Ng more", "No free plot"), then what stands ("Built"). Prices and roles: `docs/DESIGN-ECONOMY.md`.
+  above it ("Tap ＋ Add building to raise one" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
+- **Add:** `＋ Add building` opens a floating plan tray above the dock (opaque, drawn over the houses; a grid of compact cards, two columns on a phone, four on a desktop) listing what can still be raised with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (lit in gold), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first; no headings (owner's choice). What already stands is not listed (`villageToRaise`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
   Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`). While placing, the button reads Cancel. Esc closes the tray first.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
@@ -90,7 +90,7 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
 - **Forest exception.** The static world never changes, with one exception: `vClear` opens a small blob at a plot once it is in `G.works.cleared`
   (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
   Nothing else in the forest moves. `villageTerrain`'s cache key includes `G.works.cleared`.
-- **Build mode.** The tray lists the three worksites after the houses (two plots: the third reads "No free plot" until one is pulled down). Picking one (`UI.vPlace = 'lodge'`) lights the free plots
+- **Build mode.** The tray lists the worksites among the houses, by price (two plots: the third reads "No free plot" until one is pulled down). Picking one (`UI.vPlace = 'lodge'`) lights the free plots
   (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`). Tap a built site to select it (`UI.vSel`): every other empty plot lights
   ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged. A lit plot is a dashed 2x2 square (`.vplot`).
 - **On the map** a site is a button `.vws` with art and a plate showing its name, plus "idle" while nobody works there. Its worker stands beside it (tap = hero page; hidden in Build

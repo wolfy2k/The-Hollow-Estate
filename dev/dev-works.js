@@ -225,7 +225,7 @@
       const row = id => /** @type {HTMLButtonElement | null} */ ($('.vplan[data-a1="' + id + '"]'));
       if (!row('lodge') || !row('mine') || !row('veterans')) return 'tray rows: all should be open at best 0';
       G.gold = C('mine') - 50; renderVillage(); const poor = $$('.vplan[disabled]').map(e => e.textContent).join();
-      if (row('mine') || !/Need 50g/.test(poor)) return 'mine 50g short: ' + poor;
+      if (row('mine') || !/50g short/.test(poor)) return 'mine 50g short: ' + poor;
       G.gold = 3000; renderVillage();
       if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 3000 || $$('.vplot').length !== 2) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
       if (!/Pick a plot/.test($('#vpop').textContent)) return 'status line: ' + $('#vpop').textContent;

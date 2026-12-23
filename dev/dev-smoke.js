@@ -674,8 +674,14 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
-      villagePlanList(); const pl = VBUILD.map(b => $$('.vtray .vplan').find(e => e.querySelector('b').textContent === b.n));
-      if (pl.some(e => !e) || pl.filter(b => b.disabled).length !== Object.keys(villageHouses()).length) return 'plan tray wrong';
+      villagePlanList(); const names = () => $$('.vtray .vplan b').map(e => e.textContent), sites = Object.keys(TUNE.works.sites).length;
+      if (names().length !== sites) return 'plan tray lists what already stands: ' + names().join();
+      const had = G.village, purse = G.gold; G.village = { houses: { coach: [0, 0] }, grid: VGRID, owned: ['coach'] }; G.gold = 0; renderVillage();
+      const pr = villageToRaise(), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
+      const lit = $$('.vplan:not([disabled])').length, open = pr.filter(p => p.c <= 500).length;
+      if (names().length !== VBUILD.length - 1 + sites || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
+      if (lit !== open || !/Not enough gold yet/.test(st0) === !!pr[0].c) return `plan tray: ${lit}/${open} lit, "${st0}"`;
+      G.village = had; G.gold = purse; renderVillage();
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
       const keep = G.village; G.village = { houses: { abbey: [0, 0] }, grid: 8 }; const mig = villageHouses().abbey; G.village = keep;
       if (mig[0] !== (VGRID - 8) >> 1 || mig[1] !== (VGRID - 8) >> 1) return 'old-grid save was not re-centred';

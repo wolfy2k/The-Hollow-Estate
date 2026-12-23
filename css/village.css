@@ -108,15 +108,18 @@ body.reduce-motion .vplot{animation:none}
 .vghost.bad::after{content:'✕';color:#ffb0aa}
 .vghost img{position:absolute;left:50%;bottom:calc(var(--cs)*.04);transform:translateX(-50%);width:calc(var(--cs)*2.42);max-width:none;opacity:.78}
 .vghost.v1 img{width:calc(var(--cs)*1.24)}
-.vplan{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px;height:auto;min-width:0}
-.vplan img{width:100%;height:44px;object-fit:contain}
-.vplan b{font-size:calc(13px*var(--ts,1));text-align:center}
-.vplan .vplan-t{color:var(--gold2)}
-.vplan .vplan-d{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));line-height:1.2;letter-spacing:0;text-align:center;color:#d8ccb0}
-/* what cannot be built stays readable: only its picture fades */
-.vplan:disabled{opacity:1;cursor:not-allowed}
-.vplan:disabled img{opacity:.45}.vplan:disabled b,.vplan:disabled .vplan-d{color:#a79d88}
-.vplan:disabled .vplan-t{color:#ffb48a}.vplan.built:disabled .vplan-t{color:#9fd6a0}
+/* a plan: picture beside name and price, what it gives below; what the purse can pay for is lit in gold */
+.vplan{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 8px;align-items:center;padding:6px 8px;
+ height:auto;min-width:0;text-align:left;letter-spacing:.03em;border-color:var(--gold2);background:linear-gradient(180deg,#3a2c14,#1c150b)}
+.vplan img{grid-area:1/1/3/2;width:50px;height:40px;object-fit:contain}
+.vplan b{grid-area:1/2;align-self:end;font-size:calc(13px*var(--ts,1));line-height:1.1;color:#fff}
+.vplan .vplan-t{grid-area:2/2;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;letter-spacing:0;font-size:calc(15px*var(--ts,1));color:var(--gold2)}
+.vplan small,.vplan .vplan-d{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none}
+.vplan small{color:#ffb48a;white-space:nowrap}
+.vplan .vplan-d{grid-area:3/1/4/3;align-self:start;margin-top:3px;line-height:1.15;color:#d8ccb0}
+/* what cannot be raised yet stays readable: only its picture and frame fade */
+.vplan:disabled{opacity:1;cursor:not-allowed;border:1px solid rgba(200,170,110,.25);background:linear-gradient(180deg,#221c15,#100e0b)}
+.vplan:disabled img{opacity:.65}.vplan:disabled b,.vplan:disabled .vplan-t{color:#d8ccb0}.vplan:disabled .vplan-d{color:#b9ad94}
 /* ===== Corner HUD ===== */
 .vhud{position:absolute;inset:0;pointer-events:none;z-index:100}
 .vhud>*{pointer-events:auto}
@@ -135,10 +138,11 @@ body.reduce-motion .vplot{animation:none}
 .vpop{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;min-height:0}
 .vstatus{padding:5px 12px;border-radius:14px;font-size:calc(14px*var(--ts,1));color:var(--parch);line-height:1.15;
  background:linear-gradient(180deg,rgba(20,17,13,.92),rgba(7,10,15,.95));border:1px solid var(--line-strong);box-shadow:0 5px 18px rgba(0,0,0,.7)}
-.vtray{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;padding:8px;border-radius:14px;
+.vtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:14px;
  width:min(780px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(180deg,#14110d,#07090d);
  border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
+@media (max-width:620px){.vtray{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .village.vport.vbuild .vbr{display:none}
 /* ===== First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press ===== */
 .vguide{position:absolute;z-index:7;left:50%;top:12px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:12px;

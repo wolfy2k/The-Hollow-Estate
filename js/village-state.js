@@ -10,21 +10,21 @@ const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road
 /** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id;
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
- {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('Recruits arrive each week'),
+ {id:'coach',img:'v-coach',n:Tx('Stagecoach'),tab:'coach',up:'coach',cost:0,d:Tx('New heroes for hire every week'),
   about:Tx('Heroes for hire arrive here by coach, new ones each week.')},
- {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Provisions, trinkets, crests & busts')},
- {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('Recruits come calm, unflawed'),
+ {id:'shop',img:'v-shop',n:Tx('Supplies'),tab:'shop',cost:0,d:Tx('Food, oil and gear for the road')},
+ {id:'graveyard',img:'v-graveyard',n:Tx('Graveyard'),tab:'graveyard',cost:150,d:Tx('New recruits arrive calm, with no bad quirks'),
   about:Tx('Where fallen heroes are remembered. Recruits who arrive while it stands come calm, with no stress and no bad quirks.')},
- {id:'board',img:'v-board',n:Tx('Notice Board'),tab:'board',cost:150,sz:[1,1],d:Tx('Advice & quests')},
- {id:'tavern',img:'v-tavern',n:Tx('Tavern'),tab:'tavern',up:'tavern',cost:300,d:Tx('Cheap −25 stress, no rest'),
+ {id:'board',img:'v-board',n:Tx('Notice Board'),tab:'board',cost:150,sz:[1,1],d:Tx('Advice and quests')},
+ {id:'tavern',img:'v-tavern',n:Tx('Tavern'),tab:'tavern',up:'tavern',cost:300,d:Tx('−25 stress, and the hero can still march'),
   about:Tx('Cheap, quick relief: a hero sheds some stress and stays ready to march.')},
- {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Weapon & armour upgrades'),
+ {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Better weapons and armour'),
   about:Tx('Pay gold to improve a hero\'s weapon and armour so they hit harder and survive longer.')},
- {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Skill training'),
+ {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Stronger skills'),
   about:Tx('Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged).')},
- {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('Deep −100 stress, a week’s rest'),
+ {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('−100 stress, but the hero rests a week'),
   about:Tx('Deep, costly relief for a hero close to breaking.')},
- {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions & quirks'),
+ {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
   about:Tx('Treats a hero\'s lasting afflictions and bad quirks, so they can take the road again.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit'};
