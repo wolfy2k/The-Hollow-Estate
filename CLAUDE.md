@@ -48,7 +48,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 
 ## Rules that bite
 - **CSS cascade**: `css/fonts.css` (bundled fonts, `assets/fonts/`) -> `css/base.css` -> `expedition.css` load in that order and later rules override earlier ones; put each fix in its owning section (the old `refinements.css` is folded in).
-- **Buttons are ONE component**: build new buttons with `uiBtn({label,act,a1,size,tone,round,pressed,...})` (`js/ui-widgets.js`, look in the `.btn*` block of `css/base.css`). Never restyle a button per screen; add a prop instead. Pills (`round`) are only for HUD buttons floating over the village map (`villageBtn`).
+- **Buttons are ONE component**: build new buttons with `uiBtn({label,act,a1,size,tone,round,flat,pressed,...})` (`js/ui-widgets.js`, look in the `.btn*` block of `css/base.css`). Never restyle a button per screen; add a prop instead. Pills (`round`) are only for HUD buttons floating over the village map (`villageBtn`). Buttons lying on a bar (expedition top bar, dock) are `flat`: the bar is their plate.
 - **Controls**: every button uses `data-act="name"` (+ `data-a1`, `data-a2`). No inline `onclick` (blocked in some webviews). `name` must be a key of `ACTIONS` (core.js) or registered by `registerFns({...})` at the bottom of the file that defines it; `check` fails on dead ones.
 - **Texts**: every text a player reads goes through `Tx('..{slot}..',{slot})`, `Txn(n,'one','many')` or a data table listed under `localize`
   (end of `js/data-summit.js`): whole sentences, never glued from pieces. Rules and saves use ids or `key`, never the name on screen.

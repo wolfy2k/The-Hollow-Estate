@@ -4,21 +4,23 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- shell + HUD ---------- */
-/** The top-bar toolbar: every button is the shared uiBtn component. */
+/** The top-bar toolbar: every button is the shared uiBtn component, flat (the bar is the plate). */
 function hudButtonsHTML(){ return `
-    ${uiBtn({size:'bar',id:'btn-help',cls:'hud-utility',act:'showHelp',title:Tx('How to play'),aria:Tx('How to play'),label:'?'})}
-    ${uiBtn({size:'bar',id:'btn-light',cls:'torch-line',act:'toggleLight',title:Tx('The lantern (L)'),pressed:false,
+    ${uiBtn({size:'bar',flat:true,id:'btn-help',cls:'hud-utility',act:'showHelp',title:Tx('How to play'),aria:Tx('How to play'),label:'?'})}
+    ${uiBtn({size:'bar',flat:true,id:'btn-light',cls:'torch-line',act:'toggleLight',title:Tx('The lantern (L)'),pressed:false,
      attrs:'aria-haspopup="dialog"',
      label:'<span class="lb-ghost"></span><span class="lb-fill"></span>'
       +'<span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>'
-      +'<span class="lb-lbl"><span class="tl-i" aria-hidden="true">🔥</span><span class="tl-w" id="hud-torch-label"></span></span>'})}
-    ${uiBtn({size:'bar',id:'btn-bag',icon:'bag',act:'toggleLoot',title:Tx('What you carry (I)'),aria:Tx('What you carry (I)'),pressed:false,
-     attrs:'aria-haspopup="dialog"',label:Tx('Pack')})}
-    ${uiBtn({size:'bar',id:'btn-map',icon:'map',act:'toggleMap',title:Tx('Map (M)'),aria:Tx('Map (M)'),pressed:false,label:Tx('Map')})}
-    ${uiBtn({size:'bar',id:'btn-mute',cls:'hud-utility',act:'toggleMuteScene',title:Tx('Sound on/off'),pressed:muted,
+      +'<span class="lb-lbl"><span class="tl-i">'+barIcon('flame')
+      +'</span><span class="tl-w" id="hud-torch-label"></span></span>'})}
+    ${uiBtn({size:'bar',flat:true,id:'btn-bag',icon:'bag',act:'toggleLoot',title:Tx('What you carry (I)'),aria:Tx('What you carry (I)'),
+     pressed:false,attrs:'aria-haspopup="dialog"',label:Tx('Pack')})}
+    ${uiBtn({size:'bar',flat:true,id:'btn-map',icon:'map',act:'toggleMap',title:Tx('Map (M)'),aria:Tx('Map (M)'),pressed:false,
+     label:Tx('Map')})}
+    ${uiBtn({size:'bar',flat:true,id:'btn-mute',cls:'hud-utility',act:'toggleMuteScene',title:Tx('Sound on/off'),pressed:muted,
      aria:muted?Tx('Sound is off. Turn sound on'):Tx('Sound is on. Mute sound'),label:muted?'♪̸':'♪'})}
     ${fsBtn('btn btn-bar hud-utility',false)}
-    ${uiBtn({size:'bar',tone:'danger',id:'btn-retreat',icon:'home',act:'retreatClick',aria:Tx('Retreat to the village'),
+    ${uiBtn({size:'bar',flat:true,tone:'danger',id:'btn-retreat',icon:'home',act:'retreatClick',aria:Tx('Retreat to the village'),
      label:Tx('Retreat')})}`; }
 function renderExpedition(){ const s=scene(); s.ended=false;
  $('#app').innerHTML=`<div class="game-shell">
@@ -32,7 +34,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
    <div id="loot-tray" role="group" aria-label="${Tx('Wealth carried')}"></div>
    <div class="hud-btns">
     ${hudButtonsHTML()}</div>
-   ${uiBtn({size:'bar',id:'btn-menu',cls:'hud-menu',icon:'menu',act:'showExpeditionMenu',aria:Tx('Menu'),
+   ${uiBtn({size:'bar',flat:true,id:'btn-menu',cls:'hud-menu',icon:'menu',act:'showExpeditionMenu',aria:Tx('Menu'),
     attrs:'aria-haspopup="dialog"',label:Tx('Menu')})}
   </div>
   <div id="msg" data-act="msgTap"></div>

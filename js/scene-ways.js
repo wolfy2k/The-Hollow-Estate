@@ -30,7 +30,7 @@ function wayWords(r){ const out=isExterior()||summitOn();
 function wayPouches(room){ const back=isExterior()?null:intBackId(room.id);
  return waysOn(room).map(r=>{ const home=r.id===back,w=home?{icon:'back',name:Tx('Back'),col:''}:wayWords(r);
   const done=!home&&!isExterior()&&!summitOn()&&r.cleared&&r.visited;
-  return uiBtn({act:'goWay',a1:r.id,aria:esc(doorName(r.id)),
+  return uiBtn({act:'goWay',flat:true,a1:r.id,aria:esc(doorName(r.id)),
    cls:`pouch way${home?' home':w.icon==='ask'?' ask':''}`,attrs:w.col?`style="--way:${w.col}"`:'',
    label:`${barIcon(w.icon)}${done?'<b class="dock-n">✓</b>':''}<span class="pouch-l">${esc(w.name)}</span>`}); }).join(''); }
 let _wayAt='';

@@ -28,10 +28,11 @@ function flareState(room){
    :Tx('Fire a Signal Flare: the carriage comes now and you keep everything you carry')};
 }
 /** A choice card of the expedition dock (the walking twin of a skill card): medallion, title, quiet sub-line.
- *  o: art (a PROVISIONS or BAR_ICONS key), label, sub (HTML), n (count on the medallion), main (the one gold card), plus uiBtn props. */
+ *  o: art (a PROVISIONS or BAR_ICONS key), label, sub (HTML), n (count on the medallion), main (what this place is about: gold
+ *  lettering, nothing louder), plus uiBtn props. */
 function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
- return uiBtn({act:o.act,a1:o.a1,title:o.title,disabled:o.disabled,tone:o.main?'primary':'',
-  cls:`act-card ${o.cls||''}`,
+ return uiBtn({act:o.act,a1:o.a1,title:o.title,disabled:o.disabled,flat:true,
+  cls:`act-card${o.main?' main':''} ${o.cls||''}`,
   label:`<span class="ac-med">${PROVISIONS[o.art]?provIcon(o.art):barIcon(o.art)}${count}</span><span class="ac-txt"><span class="ac-name">${o.label}</span>`
    +`${o.sub?`<span class="ac-sub">${o.sub}</span>`:''}</span>`}); }
 /** The walking belt, the twin of the fight belt: where to go (wayPouches), then what you carry. Of the supplies it shows
@@ -40,7 +41,7 @@ function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
  *  Between camps: oil while the lantern can take it, and the flare where it can be fired.
  *  Everything carried is listed in ONE place, behind the Pack in the top bar (packListHTML). */
 function supplyBelt(room){ const P=provState(room);
- const pouch=(p,k,name)=>uiBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
+ const pouch=(p,k,name)=>uiBtn({act:'useSupply',flat:true,a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
   attrs:p.off?'aria-disabled="true"':'',
   label:`${provIcon(k)}<b class="dock-n">${EXP.prov[k]||0}</b><span class="pouch-l">${name}</span>`});
  const ways=wayPouches(room),box=(h,cls,name)=>`<div class="belt ${cls}" role="group" aria-label="${name}">${h}</div>`;

@@ -66,8 +66,7 @@ const BAR_ICONS={
  back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',
  fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
  // the same arrow, up and down (jumps along the village road in portrait)
- north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',
- south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
+ north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
  pass:'<path d="M6.5 3h11M6.5 21h11M8 3c0 5 3 6.5 4 9 1-2.5 4-4 4-9M8 21c0-5 3-6.5 4-9 1 2.5 4 4 4 9"/>',
  flee:'<path d="M13 3.5h6.5v17H13M3.5 12h11M10.5 7.5L15 12l-4.5 4.5"/>',
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
@@ -75,6 +74,7 @@ const BAR_ICONS={
  ctl:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6"/>',
  lock:'<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>',
+ flame:'<path d="M12 3c.7 4.3 5.7 6.2 5.7 11.5a5.7 5.7 0 0 1-11.4 0c0-3 1.9-4.2 2.2-6.7 1.3.7 2 1.8 2.3 3 .9-1.9 1.5-4.3 1.2-7.8z"/>',
  // where a way leads (pouches of the walking belt)
  spark:'<path d="M12 3c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9z"/>',
  moon:'<path d="M19.8 14.6A8.6 8.6 0 1 1 9.4 4.2a7 7 0 0 0 10.4 10.4z"/>',
@@ -112,10 +112,10 @@ function specialLine(cls){ const c=CLASSES[cls]; return `<div class="sp-line">${
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
 /** A button: `icon` puts a BAR_ICONS icon before the label (no label = icon only: give `aria` and `title`);
- *  compact screens show the icon alone (base.css .btn-ic). */
+ *  compact screens show the icon alone (base.css .btn-ic). `flat` = it lies on a quiet bar: no plate, no frame. */
 function uiBtn(o){ const c=['btn'];
  if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
- if(o.round)c.push('btn-round'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
+ if(o.round)c.push('btn-round'); if(o.flat)c.push('btn-flat'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
  const a=[`class="${c.join(' ')}"`];
  if(o.id)a.push(`id="${o.id}"`); if(o.act)a.push(`data-act="${o.act}"`);
  if(o.a1!=null)a.push(`data-a1="${o.a1}"`); if(o.a2!=null)a.push(`data-a2="${o.a2}"`);

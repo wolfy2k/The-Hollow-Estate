@@ -18,7 +18,7 @@ const _abLast=new WeakMap();
 function setActionBar(bar,html){ if(_abLast.get(bar)===html)return; _abLast.set(bar,html); bar.innerHTML=html; }
 /** Fight actions as pouches on the belt (the same belt as the walking dock). At the end of the line Back / Fwd is dim and says why. */
 function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
- const p=(icon,act,name,title,o={})=>uiBtn({act,a1:o.a1,title,aria:`${name}${o.n?
+ const p=(icon,act,name,title,o={})=>uiBtn({act,flat:true,a1:o.a1,title,aria:`${name}${o.n?
    ', '+Tx('{o} left',{o:o.n}):''}. ${title}`,cls:'pouch '+(o.cls||''),
   attrs:o.attrs||'',label:`${icon}<span class="pouch-l">${name}</span>`});
  const move=(k,dir,name,end,tip,why)=>p(barIcon(k),'moveActive',name,end?why:tip,{a1:dir,cls:end?'off':'',attrs:end?'aria-disabled="true"':''});
@@ -61,7 +61,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,cls:curio.item?'':'curio-wide'})
    +(curio.item?curioCard({art:curio.item,act:'resolveCurio',a1:'true',label:curio.itemLabel,n,disabled:n<=0,
     table:curio.withItem||curio.bare}):'')
-   +uiBtn({act:'leaveCurio',tone:'quiet',cls:'dock-leave',label:Tx('Leave it be')});
+   +uiBtn({act:'leaveCurio',flat:true,cls:'dock-leave',label:Tx('Leave it be')});
  } else if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj){ // mid-road no supply works: no belt
   h=actCard({art:'search',main:true,act:'approachObject',label:Tx('Investigate'),sub:esc(findCurio(s.extRoadObj.name).n)})
    +actCard({art:'sign',act:'leaveCurio',label:Tx('Continue'),sub:Tx('pass it by')});
@@ -95,7 +95,7 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
  const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
   '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
  const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
- return `<button class="skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
+ return `<button class="btn-flat skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
     data-act="selectSkill" data-a1="${i}"
     title="${esc([...(sp?[specialSay(u.hero.cls)]:[]),sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${
      reason?' — '+esc(reason):''}">
@@ -161,7 +161,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
       Tx('keep ◆{crests}',{crests:EXP.crests})} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''} · ${
       Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
     <span class="pv-btns"><button class="primary" data-act="confirmRetreat">${Tx('Retreat')}</button>
-    <button class="ghost" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return;
+    <button class="btn-flat" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return;
   }
   const loot=`${Tx('{gold} gold',{gold:EXP.gold})} · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''}`;
   setPreview(`<span class="pv-name">${Tx('Retreat?')}</span>
@@ -169,7 +169,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
      Tx('complete, but the reward is forfeited — use Return in Triumph')}</b>`:`<b>${Tx('lost')}</b>`})} · ${
      Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">${Tx('Retreat')}</button>
-   <button class="ghost" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return; }
+   <button class="btn-flat" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return; }
  if(!C||C.phase!=='player'||!u){pv.classList.remove('hover-pv');setPreview('');return;}
  if(C.selSkill==null){
   const hsk=C.hoverSkill!=null?skillsOf(u)[C.hoverSkill]:null;
@@ -202,7 +202,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
  setPreview(`<span class="pv-name">${sk.n}</span>${line}
   ${instant?`<button class="primary" data-act="confirmSkill">${Tx('Use')}</button>`
-   :`<button class="ghost" data-act="cancelTargeting">${Tx('Cancel')}</button>`}`); }
+   :`<button class="btn-flat" data-act="cancelTargeting">${Tx('Cancel')}</button>`}`); }
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); updateHUD(); }
 /* controls reachable via data-act (see core.js registerFns) */

@@ -191,7 +191,7 @@ function campHudText(room){
  *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
 function campTrackHTML(){
  const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap,nb=c+1>best;
- const lbl=(x,cls,more='')=>`<b class="cp ${cls}"><span class="cl">${Tx('Camp')} </span>${x}${more}</b>`;
+ const lbl=(x,cls,more='')=>`<b class="cp ${cls}">${cls==='from'?'':barIcon('tent')}<span class="cl">${Tx('Camp')} </span>${x}${more}</b>`;
  if(atLastCamp())return `<span class="trk">${lbl(c,'end')}<span class="trk-end">${Tx('Last camp')}</span></span>`;
  const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
  const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');

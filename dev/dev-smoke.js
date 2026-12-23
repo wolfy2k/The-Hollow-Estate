@@ -647,13 +647,14 @@
       if (!(await waitFor(() => chip('crest').querySelector('.lc-n').textContent === '2', 4000))) return 'crest count wrong';
       return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Pack shows a number';
     });
-    await step('walking dock floats: a tap beside the belt reaches the scene, a tap on a pouch reaches the pouch', async () => {
+    await step('quiet bar: a tap beside a button does nothing, a tap above the bar reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
       const open = () => !scene().busy && !$('#dock.hold') && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
       if (!(await waitFor(open, 4000))) return 'no belt on screen';
       const b = pouch().getBoundingClientRect(), at = x => document.elementFromPoint(x, b.top + b.height / 2);
-      const beside = at(3), hit = at(b.left + b.width / 2);
-      if (beside !== $('#game')) return 'the scene is covered by ' + (beside ? beside.outerHTML.slice(0, 120) : 'nothing');
+      const beside = at(1), hit = at(b.left + b.width / 2), above = document.elementFromPoint(3, $('#dock').getBoundingClientRect().top - 3);
+      if (!beside || !beside.closest('#dock')) return 'a tap on the empty bar goes through to the scene';
+      if (above !== $('#game')) return 'the scene is covered by ' + (above ? above.outerHTML.slice(0, 120) : 'nothing');
       return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
     });
     await step('message panel, upright phone: right above the dock, pushed up when buttons come', async () => {
