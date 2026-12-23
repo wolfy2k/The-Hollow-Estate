@@ -1,4 +1,4 @@
-# js/expedition-curio.js · 231 lines
+# js/expedition-curio.js · 229 lines
 Expedition rooms: stress, loot, curios, treasure, resting.
-Consts: GAIN_TEXT:31
-Functions: addStress:6 heartAttack:15 lootScale:26 locLootTier:28 gainAdd:33 gainTake:36 gainRelic:39 gainLoot:43 activeCurio:61 approachObject:67 partyStepToObject:102 leaveCurio:130 resolveCurio:137-190 openTreasure:191 restLightAfter:209 restLightGain:212 restRoom:213
+Consts: GAIN_TEXT:29
+Functions: addStress:6 heartAttack:15 lootScale:24 locLootTier:26 gainAdd:31 gainTake:34 gainRelic:37 gainLoot:41 activeCurio:59 approachObject:65 partyStepToObject:100 leaveCurio:128 resolveCurio:135-188 openTreasure:189 restLightAfter:207 restLightGain:210 restRoom:211

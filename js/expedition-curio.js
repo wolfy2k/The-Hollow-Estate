@@ -19,8 +19,6 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
  const sub=EXP&&EXP.combat?Tx('{first}’s heart gives out — Death’s Door!',{first})
   :Tx('{first}’s heart gives out — 0 HP, the next fight starts at Death’s Door',{first});
  showEvent(Tx('Heart attack'),sub,{icon:'skull',bad:true});
- narrate(Tx('{first} clutches their chest and folds {where}. The dread was too much to carry.',{first,g:heroG(h),where:isExterior()?
-   Tx('into the snow'):place().fall}),4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
 /** Gold scale of finds: the road's depth scale, a location mission's scale, or 1 (other interior missions). */
 function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot*TUNE.locations.roomLoot:1; }

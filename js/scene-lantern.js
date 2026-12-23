@@ -35,7 +35,7 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
 function lightDropEvent(band){
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
  const what=band===3?(isExterior()?Tx('Uncharted boards no longer read'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');
- const tail=band===0?(EXP.prov.oil>0?` · ${Tx('burn oil')}`:isExterior()?` · ${Tx('rest by the next camp fire to relight')}`:''):'';
+ const tail=EXP.prov.oil>0?` · ${Tx('burn oil to brighten it')}`:band===0&&isExterior()?` · ${Tx('rest by the next camp fire to relight')}`:'';
  showEvent(Tx('The lantern: {x}',{x:torchLabel(band)}),esc(what+tail),{icon:'fire',bad:band<=1}); }
 /** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
 function lightNextText(){ const band=torchBand(); if(band===0)return Tx('The lantern is out.');

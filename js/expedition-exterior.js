@@ -269,7 +269,6 @@ async function extractAtMilestone(){
  if(!room||room.type!=='milestone')return;
  s.busy=true; EXP.extractedBy='milestone'; updateHUD();
  SFX.bell();
- showEvent(Tx('Back to the village'),pickNarr('extCampHome'),{icon:'coach'});
  await gsleep(750);
  finishExpedition(true);
 }

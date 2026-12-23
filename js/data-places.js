@@ -29,7 +29,7 @@ const PLACES={
   restLine:'A stolen rest among made beds. Wounds dressed, nerves mended, lantern trimmed.',
   trapHint:'⚠ something glints in the frost…',trap:'A frost-rimed snare snaps shut on {h}. The corridor settles back into silence.',
   hunger:'Hunger. The party eats in silence, listening to the house listen back.',collects:'The estate collects.',
-  fall:'to the floorboards',stirs:'The estate stirs…',resume:'The house kept your place, exactly where you left it.',
+  stirs:'The estate stirs…',resume:'The house kept your place, exactly where you left it.',
   gate:'the estate gate',from:'from the estate',
   endTitle:'THE STEWARD IS DISMISSED',endArt:'title',endAlt:'The Hollow Estate beneath the mountain, its windows dark at last',
   endLine:'The keys fall silent, one by one, like a household finally allowed to sleep. Above the ridge, the tower’s light burns on'
@@ -57,7 +57,7 @@ const PLACES={
   restLine:'A stolen rest by the saint’s brazier. Wounds dressed, nerves mended, lantern trimmed.',
   trapHint:'⚠ a prop creaks overhead…',trap:'A rotten prop gives way above {h}. Dust settles; the gallery goes back to dripping.',
   hunger:'Hunger. The party eats standing in the wet, counting the drips between bites.',collects:'The mine collects.',
-  fall:'into the black water',stirs:'Something knocks in the rock…',
+  stirs:'Something knocks in the rock…',
    resume:'The mine kept your lamps burning, exactly where you left them.',
   gate:'the mine head',from:'from the mine',
   endTitle:'THE GREAT WHEEL STANDS STILL',endArt:'loc-mine',endAlt:'The wheel chamber of the drowned mine, its water gone quiet',

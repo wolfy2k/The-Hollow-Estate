@@ -51,7 +51,8 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  const wasDd=u.dd; u.hp-=amt; u.flash=1; u.hurt=1;
  if(u.side==='hero'){ u.hero.hp=Math.max(0,Math.round(u.hp));
   if(u.hp<=0&&!wasDd){ u.hp=0; u.dd=true;
-   showEvent(Tx('{h} is at Death’s Door',heroT(u.hero)),Tx('Any further hit may kill. Heal to save.'),{icon:'skull',bad:true});
+   showEvent(Tx('{h} is at Death’s Door',heroT(u.hero)),
+    Tx('Each further hit: {n}% to die. Heal to save.',{n:TUNE.stress.ddDeathHit}),{icon:'skull',bad:true});
    clog(Tx('{h} is at Death’s Door',heroT(u.hero))+'.','bad');
    SFX.death(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); } // the fight waits for it once the attacker is back in line (endTurn)
@@ -62,10 +63,12 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
  if(BOSS_ACTS[u.key]&&!u.dead&&!u.phase2&&u.hp<=u.maxHp/2)await bossTurn(u); }
 /** A location boss at half HP: event, story line, bell, burst; the Perkmistr also blows the lantern down. */
 async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
- showEvent(A.turn,A.line,{icon:'skull',bad:true}); narrate(A.say,0,true);
+ const dims=!!A.torch&&EXP.torch>A.torch,throws=!!A.shuffle&&EXP.combat.heroes.length>1; // what he does goes before what he says
+ showEvent(A.turn,dims?Tx('Light falls to {n}.',{n:A.torch})+(EXP.prov.oil>0?' '+Tx('Oil relights it.'):'')
+  :throws?Tx('Your party is thrown out of order.'):A.line,{icon:'skull',bad:true}); narrate(A.say,0,true);
  SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
  burst(u.x,cy(u),40,A.col,230,.9,3.4); (s.rings=s.rings||[]).push({x:u.x,y:u.y-6,t:0,col:A.col});
- if(A.torch&&EXP.torch>A.torch){ EXP.torch=A.torch; updateHUD(); }
+ if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
  await msgHold(); }
 async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0;

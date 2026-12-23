@@ -118,9 +118,6 @@ function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.cam
 function extNewFoes(level){ if(level<=0)return [];
  const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
  const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
-/** Second line of a camp event: what the stretch beyond it holds (wide screens; a phone keeps one sentence, see campArrivalFx). */
-function campDangerLine(c){ const nf=extNewFoes(c),sc=extScaleAt(c);
- return `${Tx('The road beyond grows crueler')} · ${Tx('foes ×{x}',{x:sc.hp.toFixed(1)})}${nf.length?` · ${Tx('new: {x}',{x:nf.slice(0,3).join(', ')+(nf.length>3?'…':'')})}`:''}`; }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
 function campRecordArrival(room){
  const c=room.camp||campAtDepth(room.depth||0); if(c<=0)return false;
@@ -150,37 +147,21 @@ function paidSteps(steps){ const d0=campDepthOf(EXP.startCamp||0); let s=0;
 function roadBonusAtCamp(c){ // the shortest road there: camps lie campGap apart, so the true bonus is this or more
  const n=Math.max(0,c-(EXP.startCamp||0)),ahead=Math.max(0,c-(EXP.camp||0))*TUNE.exterior.campGap[0];
  return roadBonus('camp',extStepsWalked()+ahead,n); }
-/** One line weighing the camp's choice: what riding home banks safely, what pressing on risks and what Camp c+1 would pay.
-    Leaving by a signpost board never asks, so this event is where the player learns what is at stake. */
-function campStakesLine(c){
- const k=campStakes(),next=k.newBest?` ${Tx('and a new-best')} ◆`:'';
- if(campEmptyHanded(k))return `${Tx('Nothing gathered yet')} · ${
-   Tx('Camp {x}: +{roadBonusAtCamp}g road bonus or more{next}',{x:c+1,roadBonusAtCamp:roadBonusAtCamp(c+1),next})}`;
- const more=Math.max(0,roadBonusAtCamp(c+1)-k.bonus);
- return `${Tx('Ride home: +{total}g safe',{total:k.total})} · ${
-   Tx('Press on: risk {campStakeText} for +{more}g more bonus at Camp {x}{next}',{campStakeText:campStakeText(k),more,x:c+1,next})}`;
-}
-/** Camp arrival feedback: bell, event, story line, hint. */
+/** Camp arrival: bell and one event with what no button or bar says: how far the next camp is and who joins the road beyond.
+    A worn party comes before the new foes. What a ride home pays is on its button, how strong the foes are is in the top bar. */
 function campArrivalFx(room,isBest){
  const found=room.loc&&locationById(room.loc); delete room.loc;
  SFX.bell(); if(isBest)SFX.sparkle();
- const c=room.camp||0,k=campStakes(),nf=extNewFoes(c).length,more=Math.max(0,roadBonusAtCamp(c+1)-k.bonus);
- // what the player has to weigh here, in one sentence; wide screens add how much crueler the road gets
- const sub=campEmptyHanded(k)?Tx('Nothing gathered yet. The next camp pays {x} gold or more.',{x:roadBonusAtCamp(c+1)})
-  :PORTRAIT?Tx(nf?'{total} gold safe, or risk it: new foes ahead.':'{total} gold safe, or risk it for {more} more.',{total:k.total,more})
-  :Tx('Ride home with {total} gold safe, or risk it for {more} more at Camp {x}.',{total:k.total,more,x:c+1});
- showEvent(isBest?`${Tx(PORTRAIT?'Camp {camp}, new best':'Camp {camp}, your furthest yet',{camp:c})} · +${TUNE.exterior.newBestCrests} ◆`
-  :Tx('Camp {camp}',{camp:c}),esc(sub),
-  {icon:'tent',more:esc(campDangerLine(c)),ms:6500});
+ const c=room.camp||0,nf=extNewFoes(c),{worn}=campStakes();
+ const first=worn?Txn(worn,'{n} hero is badly worn.','{n} heroes are badly worn.')+' ':'';
+ const foes=nf.length&&!worn?' '+Tx(nf.length>3?'New foes: {x}…':'New foes: {x}.',
+  {x:nf.slice(0,3).map(esc).join(', ')}):'';
+ showEvent(isBest?Tx('Camp {camp} · new best · +{n} ◆',{camp:c,n:TUNE.exterior.newBestCrests}):Tx('Camp {camp}',{camp:c}),
+  first+Tx('Next camp: {x} crossroads.',{x:campGapText()})+foes,{icon:'tent',ms:6500});
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
- if(!found)narrate(roomFlavor(room),4800);
- const worn=partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length,low=EXP.torch<TUNE.torch.bright;
- hint(boardHint(room)?boardHint(room)
-  :worn?Txn(worn,'{n} hero is badly worn — rest by the fire{x}, or ride home before the next stretch','{n} heroes are badly worn — '
-    +'rest by the fire{x}, or ride home before the next stretch',{x:low?` ${Tx('(it relights the lantern too)')}`:''})
-  :low?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch')
-  :''); // what a ride home pays is in the panel and on its button
+ hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright
+  ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch'):''));
  tut('camp',Tx('A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
@@ -194,9 +175,13 @@ function campSummaryLine(){
 }
 /** "in 3 steps" once the camp is in sight, else "in 2–5 steps" (camps lie campGap apart). */
 function campLeftText(P=stretchPos()){
- const G2=TUNE.exterior.campGap,lo=P.len?P.len-P.k:Math.max(1,G2[0]-P.k),hi=P.len?lo:G2[1]-P.k;
- return Txn(hi,'in {x} step','in {x} steps',{x:lo===hi?lo:lo+'–'+hi});
+ return Txn(campLeft(P)[1],'in {x} step','in {x} steps',{x:campGapText(P)});
 }
+/** Fewest and most crossroads to the next camp. */
+function campLeft(P=stretchPos()){ const g=TUNE.exterior.campGap;
+ return P.len?[P.len-P.k,P.len-P.k]:[Math.max(1,g[0]-P.k),g[1]-P.k]; }
+/** The same as "5–8". */
+function campGapText(P=stretchPos()){ const [lo,hi]=campLeft(P); return lo===hi?String(lo):lo+'–'+hi; }
 /** HUD objective line on the road: crossroads, danger, camp progress and the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
@@ -283,7 +268,6 @@ function quietTrackCalm(to){
   const cold=Q.hpCost[1]>0?Math.min(h.hp-1,Math.round(maxHp(h)*R(Q.hpCost[0],Q.hpCost[1]))):0;
   if(cold>0){ h.hp-=cold; floater(pp.x,y+26,Tx('−{cold} HP (the cold)',{cold}),'#ff9a8a',22); }
  });
- narrate(Tx('A long, quiet road. Nothing stirs between the spruce; the lantern barely burns and nerves unclench.'),3800);
 }
 /** What riding home now brings, and what pressing on to the next camp offers and risks. */
 function campStakes(){

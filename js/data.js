@@ -30,9 +30,10 @@ const QUIRKS_NEG=[
 const AFFLICTIONS=[
  {n:'Fearful',d:'−8 ACC, may refuse to act',mod:{acc:-8},refuse:.2,
   barks:['No — no, not again!','It knows my name…','I can’t. I can’t!']},
- {n:'Hopeless',d:'−20% damage',mod:{dmg:-20},refuse:.15,barks:['We are already buried.','Why swing at winter?']},
- {n:'Paranoid',d:'−2 SPD, healing unsettles them',mod:{spd:-2},refuse:.15,barks:['Don’t touch me!','You’re one of them, aren’t you?']},
- {n:'Abusive',d:'+2 crit, barks stress the party',mod:{crit:2},refuse:.15,
+ {n:'Hopeless',d:'−20% damage, may refuse to act',mod:{dmg:-20},refuse:.15,barks:['We are already buried.','Why swing at winter?']},
+ {n:'Paranoid',d:'−2 SPD, healing unsettles them, may refuse to act',mod:{spd:-2},refuse:.15,
+  barks:['Don’t touch me!','You’re one of them, aren’t you?']},
+ {n:'Abusive',d:'+2 crit, barks stress the party, may refuse to act',mod:{crit:2},refuse:.15,
   barks:['Cowards, all of you!','Move, or I’ll move you!']},
  {n:'Irrational',d:'−10 dodge, −4% crit, may refuse to act',mod:{dodge:-10,crit:-4},refuse:.2,
   barks:['The snow is whispering again.','Left is right. Up is down.','Why does nobody else hear it?']},

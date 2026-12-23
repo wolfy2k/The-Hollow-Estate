@@ -137,7 +137,7 @@ PLACES.summit={
  restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',
  hunger:'Hunger. The party eats with their backs to the wind, and the food freezes between bites.',collects:'The mountain collects.',
- fall:'into the snow',stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
+ stirs:'The wind changes…',resume:'The mountain kept your tracks, exactly where you left them.',
  gate:'the pilgrim way',from:'from the summit',
  endTitle:'THE MOUNTAIN IS BARE',endArt:'loc-summit-end',endAlt:'The summit under the moon, its crags empty of their lord',
  endLine:'The clouds lift from the summit for the first time in thirty winters. The weather crosses stand black against the stars,'

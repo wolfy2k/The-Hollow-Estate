@@ -248,15 +248,15 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
  u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(360); u.lean=0;
  if(u.dead||!EXP.combat){ C.threat=null; return; }
  u.nextSkill=null; executeSkill(u,skill,targets); }
-/** The panel's line for an enemy's action: who, whom, with what and what else it may do. */
+/** The panel's line for an enemy's action: who, whom and what else it may do. */
 function attackText(u,skill,targets){ const fx=skill.fx||{},all=skill.to==='allE',t=targets[0];
  const p={who:`<b class="foe">${esc(u.name)}</b>`,skill:skill.n,
   target:t?`<b>${t.hero?esc(t.name.split(' ')[0]):esc(t.name)}</b>`:''};
  if(!t||t.side!=='hero')return Tx('{who} uses {skill}',p);
  const may=fx.bleed?Tx('may bleed'):fx.blight?Tx('may blight'):fx.stun?Tx('may stun'):skill.stress?Tx('frays nerves')
-  :fx.pull||fx.push?Tx('may drag'):fx.mark?Tx('marks'):'';
- if(all)return may?Tx('{who} attacks everyone: {skill}, {may}',{...p,may}):Tx('{who} attacks everyone: {skill}',p);
- return may?Tx('{who} attacks {target}: {skill}, {may}',{...p,may}):Tx('{who} attacks {target}: {skill}',p); }
+  :fx.pull||fx.push?Tx('may drag'):fx.mark?Tx('may mark'):'';
+ if(all)return may?Tx('{who} attacks everyone, {may}',{...p,may}):Tx('{who} attacks everyone',p);
+ return may?Tx('{who} attacks {target}, {may}',{...p,may}):Tx('{who} attacks {target}',p); }
 function checkCombatEnd(){ const C=EXP.combat; if(!C)return true;
  if(C.enemies.filter(u=>!u.dead).length===0){combatVictory();return true;}
  if(C.heroes.filter(u=>!u.dead).length===0){combatWipe();return true;}

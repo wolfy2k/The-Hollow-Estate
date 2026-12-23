@@ -113,8 +113,11 @@ function layoutCombat(){ const C=EXP.combat; if(!C)return;
  C.enemies.forEach((u,i)=>{const p=enemyPos(i);u.homeX=p.x;u.homeY=p.y;u.scale=p.scale;});
  // spread wide figures by drawn width (needs homeY/scale set above)
  const xs=enemyXs(C.enemies); C.enemies.forEach((u,i)=>{u.homeX=xs[i];}); }
-/** The opening line of an ordinary fight is gone by the time the first blow lands. */
-const FIGHT_INTRO=2200;
+/** Who stands there, front to back: "Frost Ghoul ×2, Snow Hound". */
+function foeNames(units){ /** @type {Map<string,number>} */ const n=new Map(); units.forEach(u=>n.set(u.name,(n.get(u.name)||0)+1));
+ return [...n].map(([k,v])=>esc(k)+(v>1?' ×'+v:'')).join(', '); }
+/** The opening line of an ordinary fight: the first turn waits until it is read (or tapped away). */
+const FIGHT_INTRO=1900;
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
  s.busy=true; s.curioChoice=false; narrRelease(); hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
@@ -141,7 +144,7 @@ async function enterRoomCombat(opts){ const s=scene();
   showEvent(boss?(mission().foeName||place().bossBanner):isExterior()?Tx('Foes ahead'):Tx('Ambush'),
    boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
      Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]:
-     Tx('The dark stands up and walks toward you.')),{icon:boss?'skull':'swords',bad:true,ms:boss?0:FIGHT_INTRO});
+     foeNames(enemies)),{icon:boss?'skull':'swords',bad:true,ms:boss?0:FIGHT_INTRO});
   if(boss&&!mission().foeName)narrate(pickNarr('boss'),0,true);
  }
  updateHUD();
@@ -167,7 +170,7 @@ async function enterRoomCombat(opts){ const s=scene();
  if(!G.seenCombat){G.seenCombat=true;save();}
  tut('combat',Tx('The dots on a skill show the ranks it works from and the ranks it hits.{kbd}',
    {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
- nextRound(); }
+ await msgHold(); if(EXP.combat)nextRound(); }
 /** One sentence of what just happened: the fight log behind the panel's tab, and screen readers. tone: 'bad' | 'good' | ''. */
 function clog(msg,tone=''){ if(EXP.combat){ EXP.combat.log.push({t:msg,tone}); srSay(msg); }
  expLog(msg); }

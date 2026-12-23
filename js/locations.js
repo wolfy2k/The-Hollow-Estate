@@ -44,8 +44,8 @@ function boardHint(room){ const b=locationBoardOf(room);
 function discoverAtCamp(c){ const l=locationAtCamp(c); if(!l||locationDiscovered(l.id))return null;
  G.locations[l.id]='discovered'; revealInitialQuests(); if(EXP)EXP.foundHere=true; save(); return l; }
 /** The fanfare of a discovery (after the camp's own event). */
-function discoveryFx(l){ SFX.bell(); SFX.fanfare(); showEvent(Tx('{place} discovered',{place:l.n}),
-  Tx('Its sign stands at this camp.'),{icon:'sign'}); narrate(l.found,6200); }
+function discoveryFx(l){ SFX.bell(); SFX.fanfare();
+ showEvent(Tx('{place} discovered',{place:l.n}),Tx('Tap its sign to go in.'),{icon:'sign'}); }
 /* ---- Quests over time (location missions are posted on the village notice board, see QUEST_SCHEDULE) ---- */
 /** Discovered locations, in LOCATIONS order. G.quests holds one list of posted ids and one clock (sinceReveal) for all of them:
     one notice is posted at a time, an earlier location's first. Missions done are counted per location (questDoneAt). */

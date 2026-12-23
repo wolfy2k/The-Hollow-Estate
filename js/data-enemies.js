@@ -119,13 +119,15 @@ const ENEMIES={
 stableKeys(...Object.values(ENEMIES).map(e=>e.skills));
 /** Stress an enemy skill deals to a hero: its listed value scaled by TUNE.stress.enemyMult. */
 function skillStress(sk){ return Math.round((sk.stress||0)*TUNE.stress.enemyMult); }
-/** What a location boss does on stage: `col` of its ring and burst, the half-HP turn (banner, line, narrator, optional `torch` = the
-    lantern falls to this light), and the narrator's line when it dies. */
+/** What a location boss does on stage: `col` of its ring and burst, the half-HP turn (title, his words, shown
+    when the turn changes nothing; narrator; optional `torch` = the lantern falls to this light, `shuffle` = new party order),
+    and the narrator's line when it dies. */
 /** @type {Record<string,{col:string,flash:string,turn:string,line:string,say:string,torch?:number,shuffle?:number,dies:string}>} */
 const BOSS_ACTS={
- steward:{col:'220,180,255',flash:'190,150,255',turn:'The house rules change',line:'“You are, I am afraid, becoming a disturbance.”',
+ steward:{col:'220,180,255',flash:'190,150,255',turn:'The Steward is losing patience',
+  line:'“You are, I am afraid, becoming a disturbance.”',
   say:'The Steward straightens his cuffs. Somewhere above, every key in the estate turns at once.',torch:0,
   dies:'The Steward’s keys ring once against the stone, then never again.'},
  perkmistr:{col:'150,225,235',flash:'90,190,205',turn:'The lamps go out',line:'“Below this level, we work by feel.”',
-  say:'The Perkmistr closes one great hand, and every flame in the mine bows down. Oil may wake the lantern again.',torch:24,
+  say:'The Perkmistr closes one great hand, and every flame in the mine bows down.',torch:24,
   dies:'The Perkmistr sets down his pick, gently, as one does at the end of a shift. The rock closes over him.'}};
