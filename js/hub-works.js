@@ -35,8 +35,11 @@ function worksFreePlots(){ return worksAllPlots().filter(p=>!worksOnPlot(p)); }
 function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
 /** The plan a site is set to (its TUNE.works numbers). */
 function workPlan(id){ const s=worksData().sites[id]; return TUNE.works.sites[id].plans[s.plan]; }
-/** Stress a week of `plan` costs hero `h` (experience halves or doubles it). */
-function weekStress(h,plan){ return Math.round(plan.stress*TUNE.works.stressMult[clamp(h.level,0,TUNE.works.stressMult.length-1)]); }
+/** % less stress at work thanks to quirks and worn trinkets (negative = more). Level resistance is left out: see stressMult. */
+function workStressRes(h){ return Math.min(TUNE.stress.maxRes,modsOf(h).stressRes); }
+/** Stress a week of `plan` costs hero `h`: experience halves or doubles it, quirks and worn trinkets change it; never less than 1. */
+function weekStress(h,plan){ const T=TUNE.works,base=plan.stress*T.stressMult[clamp(h.level,0,T.stressMult.length-1)];
+ return Math.max(1,Math.round(base*(1-workStressRes(h)/100))); }
 /** What a week of `plan` brings when hero `h` works it: gold, a number of supplies, XP for the hero. */
 function weekYield(h,plan){ const T=TUNE.works,lv=clamp(h.level,0,T.yieldMult.length-1);
  return {gold:plan.gold?Math.round(plan.gold*T.yieldMult[lv]):0,goods:plan.goods?T.goods[lv]:0,xp:plan.xp||0}; }

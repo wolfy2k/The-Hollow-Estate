@@ -73,10 +73,11 @@ works:{
 ```
 
 - Gold per week = `Math.round(plan.gold * yieldMult[lv])`; rations per week = `rations[lv]` (a table, not a multiplier, so every level differs);
-  stress per week = `Math.round(plan.stress * stressMult[lv])`.
+  stress per week = `Math.max(1, Math.round(plan.stress * stressMult[lv] * (1 - workStressRes(h) / 100)))`; the table is without quirks and trinkets.
 - Resulting table (Level 1 / 2 / 3 / 4): seam 60 / 120 / 150 / 180g at +16 / +8 / +6 / +4; deep 90 / 180 / 225 / 270g at +32 / +16 / +12 / +8;
   game 1 / 3 / 4 / 5 rations at +16 / +8 / +6 / +4; pelts 40 / 80 / 100 / 120g at the same stress.
-- Work stress is added **directly** to `h.stress` (no quirks, virtues, trinkets or `TUNE.stress.levelRes`: experience is already in `stressMult`).
+- Work stress is added **directly** to `h.stress`. Quirks and worn trinkets with "stress taken" count, for better or worse (owner 2026-12-23; `workStressRes`, cut by at most
+  `TUNE.stress.maxRes`, never below 1 a week). `TUNE.stress.levelRes` does not: experience is already in `stressMult`.
 - Outputs do **not** scale with `G.path.best` in this step (Tavern prices do, through `reliefMult`, so a worker's upkeep rises late game; step 6 checks it).
 - Why these numbers (checked against the tuning, not yet simulated):
   - Best case late game, a Level 4 on *Dig deep*: 270g a week, about a road hero's share (850–1,300g per expedition / 4) but with no XP,
