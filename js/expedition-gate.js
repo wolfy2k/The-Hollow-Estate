@@ -18,7 +18,7 @@ function openLocationGate(id){ const s=scene(),l=locationById(id);
 function gateHTML(l){ const qs=gateQuests(l),k=campStakes(),four=partyHeroes().length===4;
  const m=qs.find(x=>x.id===UI.gateMission)||qs[0],fit=four?partyFit(m,EXP.party):null,spoils=k.total>0||!!k.other;
  const fi=fit?FIT_LABELS.indexOf(fit.label):-1;
- return `<h2>${l.n}</h2><p class="small gate-sub">${l.d}</p>
+ return `${uiHead(l.n)}<p class="small gate-sub">${l.d}</p>
  <div class="grid mission-grid gate-grid">${qs.map(q=>missionCardHTML(q,q.id===m.id,'pickGate',four?EXP.party:null)).join('')}</div>
  <div class="gate-foot"><p>${Tx('{x}The party goes in as it stands, with the pack it carries.',{x:spoils?`${
    Tx('The carriage takes your road spoils home first: <b class="gold">+{gFmt}</b>{x}.',

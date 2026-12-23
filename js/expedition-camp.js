@@ -182,7 +182,7 @@ function campGapText(P=stretchPos()){ const [lo,hi]=campLeft(P); return lo===hi?
 /** Where the party is on the road, for the pause menu: crossroads, the next camp and its pay, the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
- const where=campHere(room)?`${Tx('Camp {x}',{x:room.camp||''})} · ${Tx('HERE')}`:
+ const where=campHere(room)?Tx('Camp {x}',{x:room.camp||''}):
    Tx('Next camp {x} {campLeftText}, pays {pay}',{x:P.st+1,campLeftText:campLeftText(P),pay:gFmt(campPay(P.st+1))});
  return `${Tx('Crossroads {d}',{d})} · ${where} · ${Tx('Best camp {best}',{best})}`;
 }
@@ -302,7 +302,7 @@ function campRideHomeHTML(){
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
     +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}`}</p></div>`;
- return `<h2>${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}</h2>
+ return `${uiHead(`${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}`)}
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}
   <div class="cc-two">${on}${home}</div>

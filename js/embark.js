@@ -273,8 +273,8 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
  const goLbl=extMode?(startCampChoice()>0?`${Tx('Take the Road')} · ${Tx('Camp {startCampChoice}',{startCampChoice:startCampChoice()})}`:
    Tx('Take the Road')):Tx('Enter {place}',{place:(missionLocation(m)||{n:Tx('the Hollow Estate')}).n.replace(/^The /,'the ')});
  modal(`<div class="vmodal vembark" data-vh="embark">
-  <div class="vm-head"><img class="vm-art" src="assets/v-gate.webp" alt=""><h2>${Tx('Road Gate — {n}',{n:destInfo(curDest()).n})}</h2></div>
-  <h3 class="cz emb-sec" style="margin-top:4px">1 · ${Tx('Choose the Destination')}</h3>
+  ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
+  <h3 class="cz emb-sec">1 · ${Tx('Choose the Destination')}</h3>
   ${destGridHTML()}${homeStripHTML()}
   <h3 class="cz emb-sec">2 · ${extMode?Tx('Where to Start'):Tx('Choose the Quest')}</h3>
   ${extMode?roadStepHTML():questGridHTML(curDest())}

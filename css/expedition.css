@@ -266,9 +266,8 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 #skill-bar .skill-card.sel{outline:1.5px solid var(--amber);outline-offset:-1.5px;background:#2c2110}
 .skill-card.dis>*{opacity:.42}
 .skill-card .sk-key{position:absolute;top:4px;right:7px;font-size:calc(11px*var(--ts,1));color:var(--dim);font-family:Cinzel,serif}
-#minimap{position:absolute;--mp:12px;top:calc(var(--top-h,52px) + 8px);left:10px;z-index:7;width:min(380px,90vw);max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px) - 16px)}
+#minimap{position:absolute;top:calc(var(--top-h,52px) + 8px);left:10px;z-index:7;width:min(400px,90vw);max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px) - 16px)}
 #minimap[hidden]{display:none}
-#minimap h3{color:var(--gold2);font-size:calc(15px*var(--ts,1));margin-bottom:4px}
 /* the lantern panel shares the map's panel: every light level, the current one framed like the open Map/Light button */
 #minimap.lantern{width:min(420px,92vw)}
 #minimap .ld-g{font-size:calc((12px + 3px*var(--k))*var(--ts,1))}#minimap .wide .ld-g{font-size:calc((10.5px + 2px*var(--k))*var(--ts,1))}
@@ -285,11 +284,11 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .lt-gold span{color:#e8b54d;font-size:.7em}.lt-gold small{font-family:'Crimson Pro',serif;font-weight:400;font-size:calc(13px*var(--ts,1));color:var(--dim)}
 .lt-meds{display:flex;gap:8px;margin-bottom:10px}
 .lt-med{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
-.lt-ring{width:calc(50px*var(--ts,1));height:calc(50px*var(--ts,1));border-radius:50%;border:2px solid var(--gold2);background:#17140c;display:flex;
- align-items:center;justify-content:center;font-style:normal;font-size:calc(20px*var(--ts,1));color:var(--gold2)}
+.lt-ring{height:calc(30px*var(--ts,1));display:flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(24px*var(--ts,1));color:var(--gold2)}
 .lt-med b{font-family:Cinzel,serif;font-size:calc(19px*var(--ts,1));color:#f3e6c6;font-weight:600}
-.lt-med span{font-size:calc(11px*var(--ts,1));letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-.lt-med.none{opacity:.5}.lt-med.none .lt-ring{border-style:dashed}
+.lt-med span{font-size:var(--fs-meta);color:var(--dim)}
+.lt-med:nth-child(1) .lt-ring{color:#7fd4c9}.lt-med:nth-child(2) .lt-ring{color:#c9a7e8}
+.lt-med.none{opacity:.45}
 .lt-last{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:2px 0 10px;font-size:calc(15px*var(--ts,1))}
 .lt-last b{font-family:Cinzel,serif;font-weight:600;color:#f3e6c6}
 .lt-pack{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:4px 0 10px}
@@ -297,12 +296,12 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .lt-sup .bi{width:20px;height:20px;stroke:var(--gold2);stroke-width:1.6}.lt-sup .bi-flare{stroke:#ff9e6d}
 .lt-sup b{font-family:Cinzel,serif;color:#fff;min-width:1.1em;text-align:right}
 .lt-sup.none{opacity:.45}
-.lt-head{font-size:calc(11px*var(--ts,1));letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.lt-head{font-family:Cinzel,serif;font-weight:700;font-size:var(--fs-meta);letter-spacing:.04em;color:var(--gold2);margin:12px 0 4px}
 .lt-find{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(201,164,92,.16);font-size:calc(15px*var(--ts,1))}
 .lt-find i{font-style:normal;color:var(--gold2)}
-.lt-empty{margin:0 0 4px}.lt-risk b{color:#f0a08a;font-weight:600}
+.lt-empty{margin:0 0 4px}.lt-risk{margin-top:10px;padding-top:10px;border-top:1px solid var(--bar-rule)}.lt-risk b{color:#f0a08a;font-weight:600}
 .lt-next{color:#ffcf7a;margin-top:6px}.lt-oil{color:#cdbb92}
-.lt-switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;color:#cdbb92;cursor:pointer;font:inherit;font-size:calc(13px*var(--ts,1))}
+.lt-switch{display:inline-flex;align-items:center;gap:8px;background:none;border:0;margin-top:6px;padding:6px 0;min-height:44px;color:#cdbb92;cursor:pointer;font:inherit;font-size:calc(13px*var(--ts,1))}
 .lt-knob{position:relative;width:34px;height:18px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid var(--line-strong);transition:background .15s}
 .lt-knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#8d8266;transition:left .15s,background .15s}
 .lt-switch[aria-checked="true"] .lt-knob{background:rgba(201,164,92,.35)}
@@ -312,8 +311,9 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 /* ===== Expedition Summary Overlay ===== */
 #summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:14px}
 #summary[hidden]{display:none}
-#summary .sum-box{--mp:20px;max-width:620px;width:100%;max-height:94dvh;text-align:center}
-#summary h2{color:#f6ead0;font-size:clamp(22px,4.4vw,34px);letter-spacing:.08em}
+#summary .sum-box{max-width:620px;width:100%;max-height:94dvh;text-align:center}
+.sum-gains{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-bottom:4px;font-family:Cinzel,serif}.sum-gains b{white-space:nowrap}
+.sum-gains .crest{color:#7fd4c9}.sum-gains .bust{color:#c9a7e8}
 .sum-heroes{display:grid;margin:12px auto 0;max-width:520px;text-align:left}
 .sum-hero{display:flex;gap:12px;align-items:center;padding:9px 0}
 .sum-hero .portrait{width:48px;height:62px}
@@ -321,7 +321,7 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .sh-top{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;align-items:baseline}
 .sh-stress,.sh-xp{display:flex;align-items:center;gap:8px}
 .sh-lbl{font-family:Cinzel,serif;font-size:calc(11px*var(--ts,1));color:var(--dim);min-width:calc(72px*var(--ts,1));white-space:nowrap}
-.sh-stress .bar,.sh-xp .bar{flex:1;height:7px;margin:4px 0}
+.sh-stress .bar,.sh-xp .bar{flex:1;margin:4px 0}
 .xpbar i{background:linear-gradient(90deg,#8b6d2e,#e8c66c,#fff0b4)}
 /* the summary's XP bar fills from what the hero left with; full and glowing once a level is ready */
 .sh-xp .xpbar i{animation:xpfill 1.1s .35s cubic-bezier(.3,.7,.3,1) backwards}
@@ -386,7 +386,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card .sk-name{font-size:calc(12px*var(--ts,1))}
  .skill-card .sk-tags{display:none}
  .skill-card .sk-pips{font-size:calc(10.5px*var(--ts,1));margin-top:2px}
- #minimap{width:min(300px,62vw);padding:9px 12px}
+ #minimap{width:min(320px,62vw)}
  #minimap .map-intro{display:none}
  #minimap .map-wrap{margin:4px 0 16px!important}
  .map-legend{font-size:calc(11px*var(--ts,1));gap:3px 10px;margin-top:6px;padding-top:6px}
@@ -427,7 +427,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .game-shell:not(.in-combat) .lc-heir .loot-chip{font-size:calc(12.5px*var(--ts,1));gap:3px}
  .ts-big .game-shell:not(.in-combat) .lc-heir{gap:5px}
  .ts-big .game-shell:not(.in-combat) .lc-heir .loot-chip{font-size:calc(10.5px*var(--ts,1));gap:2px}
- .hud-track:not(.road) .obj-prog{width:48px;height:9px;margin:0}
+ .hud-track:not(.road) .obj-prog{width:48px;margin:0}
  /* walking: the left column is the progress; it stretches to the buttons, so pips grow with the screen */
  .game-shell:not(.in-combat) .obj-title .ot-l{font-size:calc(18px*var(--ts,1))}
  .game-shell:not(.in-combat) .hud-track .obj-sub{width:100%;align-items:stretch}
@@ -518,7 +518,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .game-shell:not(.in-combat) #dock #midstrip{height:auto;padding-bottom:4px;transition:none}
  .game-shell:not(.in-combat) #midstrip>:is(#preview,#action-bar){position:relative;inset:auto}
  .game-shell:not(.in-combat) #action-bar{overflow:visible}
- #minimap{left:50%;right:auto;transform:translateX(-50%);width:min(340px,94vw)}
 }
 /* ===== Fullscreen, Turn Status & Very Short Landscape ===== */
 /* fullscreen: the shell (or the whole page on title/hub) fills the display;
@@ -564,7 +563,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (max-height:540px) and (orientation:landscape){
  #summary{padding:8px}
  #summary .sum-box{max-height:96dvh}
- #summary h2{font-size:calc(23px*var(--ts,1))}
  #summary .narrator{font-size:calc(15px*var(--ts,1))}
 }
 /* phones: the summary can be taller than the screen; its Return / Again row stays pinned to the box bottom */
@@ -648,7 +646,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .cc-total small{font-size:calc(13px*var(--ts,1));font-weight:400;opacity:.8}
 .cc-sum,.cc-note{margin:0;font-size:calc(14px*var(--ts,1));opacity:.9}
 @media (max-width:620px){ .cc-total{font-size:calc(24px*var(--ts,1))} }
-.cc-alt{margin:10px 2px 0;font-size:calc(14px*var(--ts,1));opacity:.85}
+.cc-alt{margin:10px 0 0;font-size:calc(14px*var(--ts,1));opacity:.85}
 .modal .cc-side{margin-top:12px}
 .cc-two{display:flex;gap:18px}.cc-two .cc-side{flex:1 1 0;min-width:0}
 /* the camp sign's quest chooser (gateHTML): fixed card layout, so picking a quest never changes the dialog's height */

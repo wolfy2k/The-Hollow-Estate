@@ -23,7 +23,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
- sum.innerHTML=`<div class="sum-box"><h2>${Tx('TURNED BACK')}</h2>
+ sum.innerHTML=`<div class="sum-box">${uiHead(Tx('TURNED BACK'),{x:''})}
   <p class="narrator" style="margin:14px 0">${
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
   <p class="small">${Tx('No week passes: resting heroes still rest, and the coach and shop keep their stock.')}</p>
@@ -69,12 +69,14 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if(success)SFX.bell(); else SFX.stress();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
-  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
-   alt="${place().endAlt}">`:''}<h2>${title}</h2>
+  sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
+   alt="${place().endAlt}">`:''}
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}
-   <p><span class="gold">${Tx('+{totalGold} gold',{totalGold})}</span> <span class="small">${goldSub}</span> · ◆ ${
-     Txn(EXP.crests,'+{n} crest','+{n} crests')} · ♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}${EXP.relics?` · ✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}`:''}</p>
+   <div class="sum-gains"><b class="gold">${Tx('+{totalGold} gold',{totalGold})}</b><b class="crest">◆ ${
+     Txn(EXP.crests,'+{n} crest','+{n} crests')}</b><b class="bust">♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}</b>${
+     EXP.relics?`<b>✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}</b>`:''}</div>
+   <p class="small">${goldSub}</p>
    <p class="small" style="margin-top:4px">${summaryMetaLine(ext)}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>

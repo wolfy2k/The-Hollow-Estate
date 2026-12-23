@@ -250,7 +250,7 @@
     });
     await step('works page: scrolling never lifts a pressed choice over the fixed header', async () => {
       await DEV.toVillage({ works: '1', freeze: '1' }); worksModal('mine');
-      const m = $('.modal'), g = $('.ws-btns .btn[aria-pressed="true"]'), h = $('.vm-head'), box = m.style.cssText; m.style.maxHeight = '260px';
+      const m = $('.modal'), g = $('.ws-btns .btn[aria-pressed="true"]'), h = $('.win-head'), box = m.style.cssText; m.style.maxHeight = '260px';
       m.scrollTop += g.getBoundingClientRect().top - h.getBoundingClientRect().top - 6;
       const q = g.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, h.getBoundingClientRect().top + 20);
       const ok = !!top && h.contains(top) && q.top < h.getBoundingClientRect().bottom; m.style.cssText = box; closeModal();

@@ -157,9 +157,8 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
  if(id==='board'){ villageOpenBoard(); return; }
  villageModal(id); }
 function villageModal(id){ const b=vBuildOf(id);
- modal(`<div class="vmodal" data-vh="${id}"><div class="vm-head">
-  <img class="vm-art" src="assets/${vHouseImg(id)}.webp" alt=""><h2>${b.n}</h2>${
-   id==='graveyard'?'':`<div class="vm-purse">${resHTML(_popNow)}</div>`}</div>
+ modal(`<div class="vmodal" data-vh="${id}">${
+   uiHead(b.n,{art:vHouseImg(id),more:id==='graveyard'?'':`<div class="vm-purse">${resHTML(_popNow)}</div>`})}
   ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click();
  UI.pgIdle=null; UI.place=vBuildOf(id).n;
@@ -173,9 +172,8 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
  const done=G.missionsDone;
- el.innerHTML=`<div class="vb-head"><h3>${Tx('Notice Board')}</h3><span class="small vb-week">${VSTAGE_LABEL[villageStage()]} · ${
-   Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</span>
-  ${uiX('villageToggleBoard')}</div>
+ el.innerHTML=`${uiHead(Tx('Notice Board'),{x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
+   Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</p>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
@@ -183,9 +181,8 @@ function villageOpenBoard(){ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); ma
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
- modal(`<div class="vmodal" data-vh="victory"><div class="tale">
+ modal(`<div class="vmodal" data-vh="victory">${uiHead(Tx('The Village Sleeps'))}<div class="tale">
   <img class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath the mountain, quiet at last')}">
-  <h2 style="color:var(--gold2);margin-top:8px">${Tx('The Village Sleeps')}</h2>
   <p class="narrator" style="margin:8px 0">${
     Tx('“The village, for the first time in thirty winters, sleeps with both eyes shut.”')}</p>${campaignRecapHTML()}
 </div>
@@ -196,9 +193,8 @@ function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;
  G.sealsSeen=seen+1; save(); const bosses=sealBosses(),all=bosses.length;
  const m=G.quests.cleared.map(id=>bosses.find(x=>x.id===id)).filter(Boolean)[seen],P=place(m); // in the order they were beaten
- modal(`<div class="vmodal" data-vh="seal"><div class="tale">
+ modal(`<div class="vmodal" data-vh="seal">${uiHead(P.endTitle)}<div class="tale">
   <img class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
-  <h2 style="color:var(--gold2);margin-top:8px">${P.endTitle}</h2>
   <p class="narrator" style="margin:8px 0">“${P.hubWon}”</p>
   <p class="gold">✠ ${Tx('Seal {x} of {all}',{x:seen+1,all})}</p><p class="small">${seen+1<all?
     Tx('{x} still to win, further up the Mountain Road.',{x:all-seen-1})

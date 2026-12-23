@@ -143,7 +143,7 @@ function countTo(el,to,fmt){ if(!el)return;
 function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); }
 function toggleLoot(){ const s=scene(); s.lootOpen=!s.lootOpen; if(s.lootOpen){ s.mapOpen=false; s.lightOpen=false; }
  SFX.click(); updateHUD(); }
-/** Spoils panel: the map dialog's frame (title, intro, picture, footer with the cost of leaving and Close). */
+/** Spoils panel: the map dialog's frame (title, intro, picture, the cost of leaving last). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;
  const risk=ext?`${Tx('Retreat drops <b>{retreatGoldKeep}g</b>',{retreatGoldKeep:EXP.gold-Math.round(EXP.gold*T.retreatGoldKeep)})} · ${
@@ -154,7 +154,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const finds=EXP.loot.length?`<div class="lt-head">${
    Tx('Named finds')}</div>`+EXP.loot.map(l=>`<div class="lt-find"><i aria-hidden="true">✦</i>${esc(lootName(l))}</div>`).join('')
   :`<p class="small lt-empty">${Tx('No named finds yet. Curios, stashes and the road pay them out.')}</p>`;
- mm.innerHTML=`<h3>${Tx('What you carry')}</h3>
+ mm.innerHTML=`${uiHead(Tx('What you carry'),{x:'toggleLoot',tip:Tx('Close (I)')})}
   <p class="small map-intro">${Tx('Your spoils and what is left of your supplies.')}</p>
   <div class="lt-gold"><span aria-hidden="true">●</span>${EXP.gold.toLocaleString('en-US')}<small>${Tx('gold')}</small></div>
   <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
@@ -162,7 +162,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   ${last}
   ${packListHTML()}
   ${finds}
-  ${uiFoot([{label:Tx('Close (I)'),act:'toggleLoot'}],{row:true,info:`<span class="small lt-risk">${risk}</span>`})}`; }
+  <p class="small lt-risk">${risk}</p>`; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(!$('#hud-title'))return;
@@ -248,7 +248,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
   return `<button class="room-btn ${cls}"
    style="left:${x/W*100}%;top:${y/H*100}%"
    aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
- mm.innerHTML=`<h3>${place().map}</h3><p class="small map-intro">${
+ mm.innerHTML=`${uiHead(place().map,{x:'toggleMap',tip:Tx('Close (M)')})}<p class="small map-intro">${
    summitOn()?Tx('Tap a dashed gold ring to walk there. Signposts work too{kbd}.',{kbd:kbd('(←/→)',' ')})
    :Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>
   <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>

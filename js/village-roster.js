@@ -36,11 +36,10 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
   ['level',Tx('Level'),Tx('Highest level first')],['name',Tx('Name'),Tx('By name')]]
   .map(([k,n,tip])=>({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})),Tx('Sort heroes'),'ros-sort');
  modal(`<div class="vmodal ros${UI.rosOpen?' open':''}${anim?' ros-anim':''}" data-vh="roster" data-hero="${h?h.id:''}">
-  <div class="ros-head"><h2>${
-    Tx('Roster')}</h2>${pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
+  ${uiHead(Tx('Roster'),{more:pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
-   spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])}</div>
+   spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])})}
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${sort}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
@@ -79,7 +78,8 @@ function heroLevelHTML(h){ const p=xpProgress(h);
 function heroPageHTML(h,s){ const c=CLASSES[h.cls];
  const nav=s.length>1?uiBtn({label:barIcon('back'),flat:true,act:'heroStep',a1:-1,aria:Tx('Previous hero'),cls:'ros-nav'})
   +uiBtn({label:barIcon('fwd'),flat:true,act:'heroStep',a1:1,aria:Tx('Next hero'),cls:'ros-nav'}):'';
- return `<div class="hp-head">${uiBtn({label:`‹ ${Tx('Roster')}`,act:'rosterBack',flat:true,cls:'ros-back',aria:Tx('Back to the list')})}
+ return `<div class="hp-head">${uiBtn({label:`‹ ${Tx('All heroes')}`,act:'rosterBack',flat:true,cls:'ros-back',
+   aria:Tx('Back to the list')})}
    ${portraitHTML(h.cls,'hp-pt')}<div class="hp-name"><h3>${esc(h.name)}</h3>
    <span class="hp-cls">${c.name} · ${
      Tx('Level {level} {levelPips}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1)})}</span></div>
@@ -136,7 +136,8 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
    <span class="small">${s.desc}</span></div>`; };
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
- return `<h3 class="cz hp-h">${Tx('Skills')} <span class="small">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</span></h3>
+ return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
+  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>
   ${row(Tx('The special'),c.special.say,[c.special.i])}
   ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')

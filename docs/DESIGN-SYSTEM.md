@@ -22,10 +22,11 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 |---|---|---|
 | Button | `uiBtn({label,act,a1,tone,size,...})` | tone `primary`/`quiet`/`danger`; size `sm` inside a row, `bar` in a top bar |
 | Pouch | `pouchBtn({art,name,n,main,...})` | icon over one word on a bottom bar |
-| Foot | `uiFoot([props...],{info,row,lead})` | the bar at the foot of every window; `row`: words beside the button; `lead`: first cell on its own row on phones |
+| Head | `uiHead(title,{art,more,x,tip})` | the header of **every** window and panel: one title size, one height, the cross on the right, a line under it; `x:''` = no cross, centred |
+| Foot | `uiFoot([props...],{info,lead})` | the bar at the foot of a window that asks something; `info`: words above; `lead`: first cell on its own row on phones |
 | Choice | `uiPick([props...],label)` | one of a few (settings, sorting, plans); uses `pressed` |
 | Cross | `uiX(act)` | closes a window or panel |
-| Window | `modal(html)` | on upright phones a sheet standing on the bottom edge |
+| Window | `modal(html)` | on upright phones a sheet standing on the bottom edge. The Notice Board stands on the bottom bar, the map, pack and lantern hang from the top bar: all as wide as the screen |
 | Scene label | `tagPlate(ctx,x,y,w,h,hover)` (`js/scene-plates.js`) | plate behind a door, object or way back on the canvas |
 
 Surfaces, rows, cells and state words are grouped selectors in one block of `css/base.css` ("Surfaces"): add a new class to the
@@ -33,3 +34,9 @@ right list there instead of writing its own background and border.
 
 Exceptions: pieces of the map and the scene (houses, camps, plots, room discs, skill cards, the lantern switch), painted signboards,
 the gold medallion of a hero's special skill, and the developer menu.
+
+## Spacing and sizes
+- Everything in a window starts and ends `--mp` from its edge; no 2 px extras. Buttons in a row are `size:'sm'`; a full-width button is plain. The button of a row stands at its **right** end, also when it
+  wraps under the words.
+- Sections of a long page: a hairline **above** the heading (`.emb-sec`, `.hp-h`), never one below it.
+- Every meter is `.bar`/`.pg-bar`/`.sr-bar`/`.obj-prog`: one flat track; numbers beside stacked meters have a fixed width, so the tracks line up.

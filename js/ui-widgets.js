@@ -147,18 +147,25 @@ let _popNow={};
 function pouchBtn(o){ return uiBtn({...o,flat:true,cls:`pouch${o.main?' main':''}${o.cls?' '+o.cls:''}`,
  label:`${o.art}${o.n!=null?`<b class="dock-n">${o.n}</b>`:''}<span class="pouch-l">${o.name}</span>`}); }
 /** The bar at the foot of a window (the twin of the screen's bottom bar): equal flat cells, the main one in gold letters. Every window that
- *  asks something ends with it. btns: uiBtn props (falsy = left out); info: words on a line above them (row: beside them);
+ *  asks something ends with it. btns: uiBtn props (falsy = left out); info: words on a line above them;
  *  lead: the first cell gets a row of its own on phones.
- *  @param {any[]} btns @param {{info?:string,row?:boolean,lead?:boolean,cls?:string}} [o] */
-function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.row?' foot-row':''}${o.cls?' '+o.cls:''}`;
+ *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string}} [o] */
+function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.cls?' '+o.cls:''}`;
  return `<div class="${cls}">${o.info?`<div class="foot-info">${o.info}</div>`:''}
  <div class="foot-cells">${btns.filter(Boolean).map(b=>uiBtn({...b,flat:true})).join('')}</div></div>`; }
 /** A choice of one: joined cells, the chosen one lit (settings, sorting, plans). btns: uiBtn props with `pressed`.
  *  @param {any[]} btns @param {string} [label] @param {string} [cls] */
 function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cls:''}" role="group"${label?` aria-label="${label}"`:''}>${
  btns.map(b=>uiBtn(b)).join('')}</div>`; }
-/** The cross that closes a window or a panel. */
-function uiX(act,cls=''){ return uiBtn({act,flat:true,cls:`x-btn${cls?' '+cls:''}`,aria:Tx('Close'),label:barIcon('close')}); }
+/** The cross that closes a window or a panel; `tip` names its key as well. */
+function uiX(act,cls='',tip=Tx('Close')){
+ return uiBtn({act,flat:true,cls:`x-btn${cls?' '+cls:''}`,aria:Tx('Close'),title:tip,label:barIcon('close')}); }
+/** THE header of every window and panel: an optional picture, the title, the close cross; it stays put while the page scrolls.
+ *  o: art (asset name), more (HTML beside the title, under it on phones), x (action of the cross, '' = none: the title is centred), tip.
+ *  @param {string} title @param {{art?:string,more?:string,x?:string,tip?:string}} [o] */
+function uiHead(title,o={}){ const x=o.x===undefined?'closeModal':o.x;
+ return `<header class="win-head${x?'':' plain'}">${o.art?`<img class="vm-art" src="assets/${o.art}.webp" alt="">`:''}<h2>${title}</h2>${
+  o.more?`<div class="win-more">${o.more}</div>`:''}${x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
  const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;

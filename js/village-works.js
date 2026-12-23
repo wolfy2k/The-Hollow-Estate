@@ -205,6 +205,6 @@ function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); retu
   toast(Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})); },Tx('Stay home')); }
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
-  <div class="vm-head"><img class="vm-art" src="assets/${W.img}.webp" alt=""><h2>${W.n}</h2></div>
+  ${uiHead(W.n,{art:W.img})}
   <p class="vm-about">${W.about}</p>${pageWorksite(id)}${homeStripHTML()}</div>`); }
 registerFns({stayHome,worksPlot,villageWorksite});

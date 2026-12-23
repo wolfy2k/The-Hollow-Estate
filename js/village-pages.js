@@ -32,7 +32,7 @@ function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost
  return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelPips(lvl,isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1))}</b>
    <span class="small">${
     cost?`${Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span></div>
-  <div class="act">${cost?uiBtn({label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!canAfford(cost)})
+  <div class="act">${cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!canAfford(cost)})
    +needText(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''):uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
 /** Heroes in page order: those the house can help first (most stressed first), then the others. */
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
@@ -81,9 +81,9 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
  const row=h=>{ const a=sanCost('aff',h),q=sanCost('quirk',h),short=restLeavesShort(h),
   off=!s.left||!heroReady(h)||short;
   const probs=(h.affliction?pgProblem(moodName(h.affliction),'aff',`${Tx('affliction')} · ${Tx('stress capped at {cap}',{cap})}`,
-   uiBtn({label:`${Tx('Cure')} · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
+   uiBtn({size:'sm',label:`${Tx('Cure')} · ${a}g`,act:'treatAffliction',a1:h.id,disabled:off||G.gold<a})+pgPoor(off,a)):'')
    +neg(h).map(n=>pgProblem(quirkName(n),'neg',(quirkObj(n)||{d:''}).d,
-    uiBtn({label:`${Tx('Remove')} · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
+    uiBtn({size:'sm',label:`${Tx('Remove')} · ${q}g`,act:'treatQuirk',a1:h.id,a2:n,disabled:off||G.gold<q})+pgPoor(off,q))).join('');
   const note=h.work?`<span class="small">${WORK_AWAY}.</span>`
    :h.resting?`<span class="small">${Tx('Resting: back next week.')}</span>`
    :!sick(h)?`<span class="small">${Tx('No affliction or bad quirk to treat.')}</span>`
@@ -98,7 +98,8 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
 /** One upgrade cell: level pips, the button (price), and what the next level gives. */
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
  return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelPips(lvl,max)}
-  ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({label:`${heroUpCost(h,key)}g`,act:HERO_UP[key].act,a1:h.id,disabled:!!why,
+  ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({size:'sm',label:`${heroUpCost(h,key)}g`,act:HERO_UP[key].act,
+   a1:h.id,disabled:!!why,
    aria:Tx('Upgrade {h}\'s {x}, {cost} gold',{...heroTF(h),x:HERO_UP[key].label.toLowerCase(),cost:heroUpCost(h,key)})})+needText(why)}
   ${maxed?'':`<span class="small pg-prev">${heroUpPreview(h,key)}</span>`}</div>`; }
 /** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells. */
@@ -136,7 +137,8 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
   +`<div class="pg-up pg-tool"><div class="pg-up-txt"><b>${Tx('Shuffle the arrivals')}</b>
    <span class="small">${Tx('Send this week\'s coach away and meet a fresh set. Each shuffle in a week costs {shuffleStep}g '
      +'more.',{shuffleStep:TUNE.shop.shuffleStep})}</span></div>
-   <div class="act">${uiBtn({label:`${Tx('Shuffle')} · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${pgPoor(false,sh)}</div></div>`; }
+   <div class="act">${uiBtn({size:'sm',label:`${Tx('Shuffle')} · ${sh}g`,act:'shuffleCoach',disabled:G.gold<sh})}${
+    pgPoor(false,sh)}</div></div>`; }
 /* ---- Graveyard: the fallen ---- */
 const EPITAPHS=[Tx('The lantern is lit for them still.'),Tx('Snow covers all debts.'),Tx('They held the line. The line remembers.'),
  Tx('Gone to keep the house company.'),Tx('No bell tolls louder than memory.')];
@@ -169,7 +171,7 @@ function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G
  return `<div class="store-head"><h3 class="cz">${Tx('Storehouse')}</h3>
    ${mult>1?`<span class="small sr-freight" title="${Tx('Prices grow with the furthest camp reached')}">${
      Tx('Road freight from camp {best}: ×{x}',{best,x:+mult.toFixed(2)})}</span>`:''}<span class="spacer"></span>
-   ${uiBtn({label:r.full?`${Tx('Road pack in stock')} ✓`:
+   ${uiBtn({size:'sm',label:r.full?`${Tx('Road pack in stock')} ✓`:
      r.cost&&!r.enough?Tx('Buy what you can · {cost}g',{cost:r.cost}):
      Tx('Restock for the road{cost}',{cost:r.cost?' · '+r.cost+'g':''}),act:'restockProv',
     tone:r.full?'':'primary',disabled:r.full||!r.cost,title:Tx('Top the shelves up to the usual road pack')})}</div>
@@ -181,10 +183,10 @@ function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G
 function pageShop(){ const S=TUNE.shop,offer=shopOffer();
  const curio=id=>{ const t=TRINKETS.find(x=>x.id===id);
   return `<div class="shop-item"><div><b>${t.n}</b><span class="small">${t.d}</span></div>
-   ${uiBtn({label:`${S.trinketPrice}g`,act:'buyShopTrinket',a1:id,disabled:G.gold<S.trinketPrice,
+   ${uiBtn({size:'sm',label:`${S.trinketPrice}g`,act:'buyShopTrinket',a1:id,disabled:G.gold<S.trinketPrice,
     aria:Tx('Buy {target}, {trinketPrice} gold',{target:t.n,trinketPrice:S.trinketPrice})})}</div>`; };
  const ex=(k,n)=>`<div class="shop-item"><div><b>+1 ${n}</b><span class="small">${Tx('for building upgrades')}</span></div>
-  ${uiBtn({label:`${S.heirloomPrice}g`,act:'buyHeirloom',a1:k,disabled:G.gold<S.heirloomPrice,
+  ${uiBtn({size:'sm',label:`${S.heirloomPrice}g`,act:'buyHeirloom',a1:k,disabled:G.gold<S.heirloomPrice,
    aria:Tx('Buy one {n}, {heirloomPrice} gold',{n,heirloomPrice:S.heirloomPrice})})}</div>`;
  return `${storehouseHTML()}
   <div class="shop-split"><section><h3 class="cz">${Tx('Trinkets under the counter')}</h3>

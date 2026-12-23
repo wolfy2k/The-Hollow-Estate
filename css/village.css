@@ -193,9 +193,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 /* ===== Pages in modals ===== */
 .vboard-panel{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));z-index:101;width:min(430px,92vw);max-height:calc(100% - 20px);}
 .vboard-panel[hidden]{display:none}
-.vb-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:-10px -10px 0 0}
-.vb-head h3{color:var(--gold2);margin:0;font-size:calc(17px*var(--ts,1))}
-.vb-week{order:3;flex:1 0 100%;color:var(--dim)}
 .vb-quote{margin:6px 0 10px}
 /* notices, then the short "Village needs" list */
 .nb-card{padding:11px 0}
@@ -223,21 +220,16 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .need-chip{display:inline-flex;align-items:center;min-height:32px;padding:3px 10px;cursor:pointer;color:var(--parch);font-size:var(--fs-micro)}
 .vb-quiet{text-align:center;color:var(--dim);margin:4px 0}
 .modal:has(.vmodal){max-width:980px}
-.vm-head{margin-bottom:8px} /* block, not flex: a flex box would shrink beside the floated close button and let the page show through */
-.vm-head>*{display:inline-block;vertical-align:middle}
-.vm-art{width:88px;height:64px;object-fit:contain;margin-right:12px}
-.vm-head h2{margin:0;max-width:calc(100% - 148px)}
 /* the purse of a house page: the top bar is dimmed (or covered) behind it, and this is where the gold is spent */
-.vm-head>.vm-purse{position:absolute;right:58px;top:50%;transform:translateY(-50%)}
 .vm-purse .coin{color:var(--amber)}
-/* village page header stays put while the page scrolls under it */
-.vmodal .vm-head{position:sticky;top:calc(-1*var(--mp));z-index:2;margin:calc(-1*var(--mp)) calc(-1*var(--mp)) 12px;padding:10px var(--mp);
- background:var(--bar-bg);border-bottom:1px solid var(--bar-line)}
 /* embark quests: the blurb is two lines on every card, whole on the chosen one */
 .vembark .mission-card .mc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vembark .mission-card.picked .mc-desc{display:block;overflow:visible}
 .vembark .mission-card{padding:12px 14px}
-.vembark .emb-sec{color:var(--gold2);margin:18px 0 8px}
+/* sections of a long page: a hairline above the heading, never one below it */
+:is(.emb-sec,.hp-h){color:var(--gold2);margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--bar-rule)}
+.win-head+.emb-sec{margin-top:0;padding-top:0;border-top:0}
+.emb-sec+:is(.panel,.emb-party,.grid),.hp-h+.hp-gear>*{border-top:0;padding-top:0}
 .vembark .start-picker+.pg-chips{margin:8px 0 0}
 .vembark .emb-party{padding:10px 0}
 .vembark .emb-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
@@ -283,9 +275,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .vembark .slot-acts{display:flex;align-items:center;gap:6px}
 .vembark .slot-empty{grid-column:2/-1;color:var(--dim);padding:4px 0}
 @media (max-width:620px){
- .vm-art{width:48px;height:36px;margin-right:8px}
- .vm-head h2{max-width:calc(100% - 116px);font-size:var(--fs-h3)}
- .vm-head>.vm-purse{position:static;transform:none;display:block;margin:6px 0 0}
  .vembark .drag-grip{width:24px;padding:6px 0}
  .vembark .pg-bar{width:56px;flex:0 0 56px}
  /* a filled rank, compact: rank + grip | portrait | name over HP and stress, then the fit line, then the buttons */
@@ -309,8 +298,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
  .vembark .emb-roster .pg-row.emb-row .pg-mid{grid-area:2/2/3/4;gap:3px}
 }
 @media (max-height:540px) and (orientation:landscape){ /* a phone on its side: thin header and one-line footer, room to choose between */
- .vmodal .vm-head{margin-bottom:8px;padding:5px var(--mp)}
- .vm-art{width:48px;height:34px;margin-right:8px}
  .vembark .slot .pg-bar,.vembark .emb-row .pg-bar{width:40px;flex:0 0 40px}
 }
 .store-row.pack-row{grid-template-columns:26px minmax(0,1fr) 210px auto}
@@ -339,11 +326,11 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .sr-name .small,.shop-item .small{color:#b9ad94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-stock{display:flex;align-items:center;gap:8px}
 .sr-stock b{color:#fff}
-.sr-bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.sr-bar{flex:1}.sr-stock .small{flex:none;min-width:calc(36px*var(--ts,1));text-align:right}
 .sr-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a6a2c,var(--gold2))}
 .sr-price{text-align:right;font-size:var(--fs-meta)}
 .sr-btns{display:flex;gap:6px}
-.store-note{margin:6px 2px 0}
+.store-note{margin:6px 0 0}
 .shop-split{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:16px}
 .shop-split section{display:flex;flex-direction:column;gap:6px}
 .shop-item{display:flex;align-items:center;gap:12px;padding:7px 0}
@@ -355,17 +342,17 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
  .shop-split{grid-template-columns:1fr}
 }
 /* ===== House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar ===== */
-.vm-about{margin:0 2px 10px;color:#cdbf9f;font-size:calc(14px*var(--ts,1));line-height:1.45;font-style:italic}
+.vm-about{margin:0 0 10px;color:#cdbf9f;font-size:calc(14px*var(--ts,1));line-height:1.45;font-style:italic}
 .pg-chips{display:flex;flex-wrap:wrap;gap:3px 16px;margin:0 0 10px}
 /* facts about a page: words behind a small gold diamond, nothing that looks like a button */
 .pg-chip{font-size:var(--fs-meta);color:#e8dcc0}
 .pg-chip::before{content:'';display:inline-block;width:5px;height:5px;margin:0 8px 2px 1px;background:var(--gold);transform:rotate(45deg)}
 .pg-chip.warn{color:#ffb48a}
-.pg-why{color:#ffd76a;margin:0 2px 8px}
-.pg-full{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}.pg-full .pg-why{margin:0 2px}
-.pg-note{margin:10px 2px;color:#cdbd93}
+.pg-why{color:#ffd76a;margin:0 0 8px}
+.pg-full{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px}.pg-full .pg-why{margin:0}
+.pg-note{margin:10px 0;color:#cdbd93}
 .pg-idle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;padding:0 0 0 12px;color:#b9ad94}
-.pg-empty{margin:8px 2px 12px}
+.pg-empty{margin:8px 0 12px}
 .pg-row.pg-off .pg-who,.pg-row.pg-off .pg-mid{opacity:.82} /* dimmed, still readable: the stress is often the reason */
 .pg-row.pg-off .portrait{opacity:.5;filter:grayscale(.7)}.pg-row.pg-off .pg-bar{opacity:.5}
 .pg-row.pg-off .need{color:#b9ad94}
@@ -382,11 +369,14 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-acts{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .pg-stat{display:flex;align-items:center;gap:10px}
 .pg-stat .small b{color:#fff}
-.pg-bar{flex:0 1 160px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.pg-bar{flex:0 1 160px}
 .pg-bar i{display:block;height:100%;background:linear-gradient(90deg,#5b4a8a,#a68be0)}
 .pg-bar.hot i{background:linear-gradient(90deg,#8a3a4a,#e06a7a)}
 .pg-prob{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pg-prob .small{flex:1;min-width:120px;color:#cdbd93}
+/* what can be pressed in a row stands at its right end, also when it wraps under the words */
+:is(.pg-prob,.pg-up,.store-head)>:is(.act,.btn):last-child{margin-left:auto}
+:is(.pg-prob,.pg-up,.pg-acts) .act{align-items:flex-end;text-align:right}
+.pg-prob .small{flex:1;min-width:104px;color:#cdbd93}
 .pg-epitaph{font-style:italic;color:#cdbd93}
 .pg-row.pg-forge{grid-template-columns:minmax(170px,240px) repeat(auto-fit,minmax(150px,1fr))}
 .pg-cell{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px}
@@ -408,7 +398,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pg-up-txt b{color:var(--gold2);font-family:Cinzel,serif}
 @media (max-width:620px){
  .pg-row,.pg-row.pg-row-wide,.pg-row.pg-grave,.pg-row.pg-forge{grid-template-columns:1fr}
- .pg-acts{justify-content:flex-start}
 }
 body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,body.reduce-motion .vcamp-art{transition:none}
 /* ===== Life ===== */
@@ -585,8 +574,8 @@ body.reduce-motion .vlg,body.reduce-motion .varm,body.reduce-motion .varm-b,body
 .hp-sum{display:flex;flex-direction:column;gap:6px}
 .hp-cls{color:var(--gold2);font-family:Cinzel,serif;font-size:var(--fs-meta)}
 .hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px}
-.hp-bars .pg-bar{flex:1 1 auto}
-.hp-h{color:var(--gold2);margin:16px 0 6px}
+.hp-bars .pg-bar{flex:1 1 auto}.hp-bars .small{flex:none;min-width:calc(66px*var(--ts,1));text-align:right}
+.hp-hint{margin:-4px 0 10px}
 .hp-h .small{color:#b9ad94;text-transform:none;letter-spacing:0;margin-left:6px}
 .pg-row.hp-trk .pg-mid b{color:#fff;font-size:var(--fs-meta)}
 .pg-row.hp-trk.on{background:rgba(201,164,92,.07)}
@@ -607,19 +596,18 @@ body.reduce-motion .vlg,body.reduce-motion .varm,body.reduce-motion .varm-b,body
  .hp-gear-t{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
 }
 /* roster dialog: fixed height, the list and the hero page scroll on their own (phones: one pane at a time, the page slides in) */
-.modal:has(.ros){position:relative;height:min(92dvh,880px);overflow:hidden}
-.vmodal.ros{position:absolute;inset:var(--mp) 0 0 var(--mp);display:flex;flex-direction:column;min-height:0} /* no right inset: the page's scrollbar sits on the frame like other dialogs */
-.ros-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding-right:66px;margin-bottom:10px}
-.ros-head h2{margin:0}
-.ros-head .pg-chips{margin:0}
-.ros-split{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px}
+.modal:has(.ros){position:relative;height:min(92dvh,880px);overflow:hidden;padding:0}
+.vmodal.ros{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0} /* no right inset: the page's scrollbar sits on the frame like other dialogs */
+.ros>.win-head{flex:none;margin:0}.win-more .pg-chips{margin:0}
+.ros-split{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;padding-left:var(--mp)}
+:is(.ros-list,.ros-detail)>:first-child{margin-top:12px}
 .ros-list,.ros-detail{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
 .ros-list::-webkit-scrollbar,.ros-detail::-webkit-scrollbar{width:10px}
 .ros-list::-webkit-scrollbar-track,.ros-detail::-webkit-scrollbar-track{background:transparent}
 .ros-list::-webkit-scrollbar-thumb,.ros-detail::-webkit-scrollbar-thumb{background:rgba(201,164,92,.42);border-radius:6px;
  border:3px solid transparent;background-clip:padding-box}
 .ros-list{display:flex;flex-direction:column;gap:4px;padding-right:2px}
-.ros-list .ros-sort{margin:0 0 4px}
+.ros-list .ros-sort{margin-bottom:4px}
 .ros-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:3px;cursor:pointer}
 .ros-row:focus-visible{background:var(--cell-hi);outline:none}
 .ros-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -655,11 +643,12 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 @keyframes rosFade{from{opacity:.25}to{opacity:1}}
 @keyframes rosSlide{from{transform:translateX(28px);opacity:.2}to{transform:none;opacity:1}}
 @media (max-width:760px){
- .ros-split{grid-template-columns:1fr}
+ .ros-split{grid-template-columns:1fr}.ros-list,.ros-detail{padding:0 var(--mp) 16px 0}
+ .ros.open .win-more{display:none}
  .ros:not(.open) .ros-detail,.ros.open .ros-list{display:none}
- .ros-detail{border-left:0;padding:0 2px}
+ .ros-detail{border-left:0}
  .hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 8px;
-  grid-template-areas:"back . prev next" "pt name name name"}
+  grid-template-areas:"back back prev next" "pt name name name"}
  .hp-head .ros-back{grid-area:back} .hp-head .hp-pt{grid-area:pt} .hp-head .hp-name{grid-area:name} .hp-head .spacer{display:none}
  .hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next}
  .hp-head .ros-back{display:inline-flex}
@@ -705,6 +694,6 @@ body.reduce-motion .hp-skill{transition:none}
 .ws-btns .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
 .ws-sub{font-family:'Crimson Pro',Georgia,serif;font-size:calc(13px*var(--ts,1));letter-spacing:0;text-transform:none;font-weight:400;opacity:.75}
 .ws-plan+.pg-why{margin-top:14px}
-.ws-est{margin:14px 2px 8px;color:#a89c82}
+.ws-est{margin:14px 0 8px;color:#a89c82}
 .ws-note{flex:1 0 100%;margin:0;color:#a89c82}
 .ws-stay{color:var(--gold2)}

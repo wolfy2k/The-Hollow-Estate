@@ -13,9 +13,9 @@ function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
  $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="modal" role="dialog" aria-modal="true"
-  tabindex="-1">${uiX('closeModal','modal-x')}${html}</div></div>`;
+  tabindex="-1">${html}</div></div>`;
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
-  const first=()=>m.querySelector('.vm-head,.ros,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
+  const first=()=>m.querySelector('.vmodal,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
   if(!had&&UI.screen==='hub')toastHide(); // a message about the last page does not follow onto this one
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);
@@ -37,7 +37,7 @@ function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').
 let _confirmCb=null;
 /** Ask before something that cannot be undone. `yes` names what the button does; the way back holds the focus, so Enter is safe. */
 function confirmModal(msg,cb,yes=Tx('Yes, do it')){ _confirmCb=cb;
- modal(`<h2>${Tx('Are you certain?')}</h2><p style="margin:10px 0">${msg}</p>
+ modal(`${uiHead(Tx('Are you certain?'))}<p>${msg}</p>
  ${uiFoot([{label:Tx('No, go back'),act:'closeModal',attrs:'data-focus'},{label:yes,act:'confirmYes',tone:'primary'}])}`); }
 let _narratorCb=null;
 function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`<p class="narrator tale">“${line}”</p>
@@ -45,7 +45,7 @@ function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`
 function showExpeditionMenu(){ SFX.click();
  // the phone top bar keeps only the place and the camp pips: the rest of the road status lives here
  const status=EXP&&isExterior()?`<p class="small">${esc(mission().n)} · ${esc(campHudText(EXP.map.rooms[EXP.room]))}</p>`:'';
- modal(`<h2>${Tx('Expedition Menu')}</h2>${status}<div class="btn-list expedition-menu">${uiBtn({label:Tx('How to play'),act:'showHelp',flat:true})}
+ modal(`${uiHead(Tx('Expedition Menu'))}${status}<div class="btn-list expedition-menu">${uiBtn({label:Tx('How to play'),act:'showHelp',flat:true})}
   ${uiBtn({label:Tx('Settings'),act:'showSettings',flat:true})}
   ${uiBtn({label:Tx('Sound: {x}',{x:muted?Tx('off'):Tx('on')}),act:'toggleMuteScene',flat:true})}${fsBtn({flat:true},true)}</div>
  ${uiFoot([{label:Tx('Back to expedition'),act:'closeModal',tone:'primary',attrs:'data-focus'}])}`); }
@@ -54,7 +54,7 @@ function setRowHTML(label,isOn,props,note=''){ const b=(on,t)=>({label:t,pressed
  return `<div class="set-row"><span class="set-lab">${label}</span>${uiPick([b(true,Tx('On')),b(false,Tx('Off'))],label)}${
   note?`<span class="small set-note">${note}</span>`:''}</div>`; }
 function showSettings(){ SFX.click(); const st=settings();
- modal(`<h2>${Tx('Settings')}</h2>
+ modal(`${uiHead(Tx('Settings'))}
  <p class="small">${Tx('Saved with your campaign in this browser.')}</p>
  <div class="set-list">
   ${langRowHTML()}<div class="set-row"><span class="set-lab">${Tx('Text size')}</span>${uiPick(/** @type {[number,string][]} */([[.92,Tx('Small')],
@@ -121,7 +121,7 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
      +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
      +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch})}</p>
 `; }
-function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How to Play')}</h2>
+function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
  <p style="margin:8px 0">${
    Tx('You are the reeve of a ruined village beneath the mountain, elected because nobody else raised a hand. Start with '
      +'<b>four heroes</b> on <b>The Mountain Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the '
