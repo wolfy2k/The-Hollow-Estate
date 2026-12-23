@@ -30,11 +30,24 @@ function sumSnow(g,x0,x1,y,th,sd=0){ const n=8; g.beginPath(); g.moveTo(x0,y+th*
  for(let i=0;i<=n;i++){ const u=i/n; g.lineTo(x0+(x1-x0)*u,y-th*Math.sin(Math.PI*(.08+u*.84))*(.75+.4*extHash(sd+i*2.3))); }
  g.lineTo(x1,y+th*.2); g.quadraticCurveTo((x0+x1)/2,y+th*.55,x0,y+th*.2); g.closePath();
  const gr=g.createLinearGradient(0,y-th,0,y+th*.5); gr.addColorStop(0,'#f2f6fc'); gr.addColorStop(1,'#9fb0ca'); g.fillStyle=gr; g.fill(); }
-/** Rime feathers along an edge, growing into the wind (to the left): irregular, short, faint. */
-function sumRimeEdge(g,x0,y0,x1,y1,n,l){ g.strokeStyle='rgba(226,236,248,.6)'; g.lineWidth=1.2; g.beginPath();
- for(let i=0;i<n;i++){ const u=(i+extHash(i*5.1+x0))/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,k=l*(.3+.7*extHash(i*3.7+y0));
-  if(extHash(i*9.3+x0+y0)<.3)continue; g.moveTo(x,y); g.lineTo(x-k,y-k*(.1+.5*extHash(i*1.9))); }
- g.stroke(); }
+/** Rime along an edge, grown into the wind (to the left): a crust of small uneven lumps, thicker in places, never a comb. */
+function sumRimeEdge(g,x0,y0,x1,y1,n,l){ const m=Math.ceil(Math.hypot(x1-x0,y1-y0)/3.2);
+ for(let i=0;i<m;i++){ const u=(i+extHash(i*5.1+x0)*.8)/m,k=.35+.65*Math.abs(Math.sin(u*n*.9+x0)),r=l*.42*k*(.5+.7*extHash(i*3.7+y0));
+  g.fillStyle=`rgba(230,239,250,${.35+.45*extHash(i*1.9)})`; g.beginPath();
+  g.ellipse(x0+(x1-x0)*u-r*.35,y0+(y1-y0)*u,r,1.6+r*.45,-.35,0,6.283); g.fill(); } }
+/** Snow drifted over an object's foot (drawn after it), from x0 to x1, so nothing stands on the snow like a cut-out. */
+function sumFoot(g,x0,x1,y=6,h=11,sd=1){ const n=9,w=x1-x0; g.beginPath(); g.moveTo(x0-w*.12,y+2);
+ for(let i=0;i<=n;i++){ const u=i/n; g.lineTo(x0+w*u,y-h*(.35+.75*Math.sin(Math.PI*u))*(.62+.55*extHash(sd+i*2.7))); }
+ g.lineTo(x1+w*.12,y+2); g.quadraticCurveTo((x0+x1)/2,y+8,x0-w*.12,y+2); g.closePath(); const f=g.createLinearGradient(0,y-h,0,y+6);
+ f.addColorStop(0,'#f1f5fb'); f.addColorStop(.6,'#bccae0'); f.addColorStop(1,'rgba(150,168,198,.75)'); g.fillStyle=f; g.fill(); }
+/** Rough weathered granite over the current path: chips, cracks and lichen, a lit left edge. */
+function sumRock(g,x,y,w,h,sd,path){ path(); sumLit(g,x,y,x+w,y+h,['#aeb5c1','#6c7482','#2b303a'],.7); g.save(); path(); g.clip();
+ campGrain(g,x,y,w,h,sd,.4,.2);
+ for(let i=0;i<w*h/260;i++){ const a=x+extHash(sd+i*2.1)*w,b=y+extHash(sd+i*4.7)*h,r=3+extHash(i*3.1)*9; sumBlob(g,a,b,r,r*.6,i,7,.5);
+  g.fillStyle=i%5===0?'rgba(150,152,104,.2)':i%2?'rgba(232,240,250,.09)':'rgba(8,12,20,.15)'; g.fill(); }
+ g.strokeStyle='rgba(8,11,18,.6)'; g.lineWidth=1.2; g.beginPath(); for(let i=0;i<2;
+  i++){ let a=x+w*(.25+.5*extHash(sd+i)),b=y+h*extHash(sd*3+i)*.6; g.moveTo(a,b);
+  for(let k=0;k<4;k++){ a+=(extHash(sd+k*3+i)-.5)*w*.3; b+=h*.09; g.lineTo(a,b); } } g.stroke(); g.restore(); }
 /** A drift of snow round an object's foot, w wide, h high: the ground's own snow heaped up, no outline. Its near edge bulges
  *  toward the viewer and thins out into the ground; wind lips and blue hollows give it a body. */
 function sumBank(g,w,h=18){ const p=()=>{ g.beginPath(); g.moveTo(-w/2,1); g.bezierCurveTo(-w*.4,-h*.5,-w*.3,-h*.86,-w*.16,-h*.8);
@@ -81,7 +94,8 @@ function propBeacon(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'beacon1':'beacon',2
  for(let i=0;i<5;i++)mineLog(g,-80+i*12,-130,-64+i*9,-150,6,[70,52,36]);
  if(spent){ const e=g.createRadialGradient(-52,-136,2,-52,-136,40); e.addColorStop(0,'rgba(255,170,70,.9)');
   e.addColorStop(1,'rgba(255,120,40,0)'); g.fillStyle=e; g.fillRect(-96,-176,88,80); }
- else sumSnow(g,-92,-12,-146,14,4); });
+ else sumSnow(g,-92,-12,-146,14,4);
+ for(const a of [-84,-52,-22])sumFoot(g,a-9,a+9,8,8,a); sumFoot(g,-12,82,8,13,4); });
  if(spent)sumFire(ctx,t,x-52,y-136,1); }
 /** A horn sledge (rohačky, the Krkonoše hay sledge): two runners curling up into horns at the front, a deck on posts, its
  *  load lashed under a tarp and a crust of snow; dug out, the tarp is thrown back off sacks and a crate. */
@@ -113,7 +127,8 @@ function propCairn(ctx,t,x,y){ sumPropBake(ctx,'cairn',200,200,x,y,g=>{ sumBank(
   sumSnow(g,dx-rx*.8,dx+rx*.4,yy-ry*.75,3+i*.3,i); yy-=ry*1.7; }
  g.strokeStyle='rgba(16,20,28,.7)'; g.lineWidth=1.6; g.beginPath(); g.moveTo(-6,-36); g.lineTo(6,-36); g.moveTo(0,-42); g.lineTo(0,-30);
  g.moveTo(-4,-78); g.lineTo(6,-78); g.moveTo(1,-83); g.lineTo(1,-73); g.stroke();
- sumStone(g,-70,0,14,8,40); sumStone(g,64,2,11,6,44); sumSnow(g,-80,-62,-6,4,3); }); }
+ sumStone(g,-70,0,14,8,40); sumStone(g,64,2,11,6,44); sumSnow(g,-80,-62,-6,4,3);
+ sumFoot(g,-46,44,9,12,8); }); }
 /** Bilberry and juniper that stay green under a bank of snow, a few berries; dug, the bank lies open round them. */
 function propHerbs(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'herbs1':'herbs',230,130,x,y,g=>{
  const bank=spent?24:50; sumBank(g,220,bank);
@@ -127,43 +142,72 @@ function propHerbs(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'herbs1':'herbs',230,
  g.fillStyle='#8a2a3a'; for(let i=0;i<7;i++){ g.beginPath(); g.arc(-40+extHash(i*5.3)*80,base-4-extHash(i*2.2)*10,2.6,0,6.283); g.fill(); }
  if(!spent){ sumSnow(g,-70,-20,base-6,6,2); sumSnow(g,14,64,base-4,6,7); } }); }
 /** A granite boundary stone, a cross cut in its top, an iron box bolted to it; opened, the lid hangs down. */
-function propIronBox(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'box1':'box',180,200,x,y,g=>{ sumBank(g,160,14);
- g.beginPath(); g.moveTo(-30,4); g.lineTo(-28,-138); g.quadraticCurveTo(0,-162,28,-140); g.lineTo(32,4); g.closePath();
- sumLit(g,-32,-160,32,0,['#a0a6b2','#626874','#2c3038']);
- g.strokeStyle='rgba(20,24,32,.65)'; g.lineWidth=2; g.beginPath(); g.moveTo(-9,-136); g.lineTo(9,-136); g.moveTo(0,-145);
- g.lineTo(0,-127); g.stroke(); g.fillStyle='rgba(20,24,32,.5)'; g.font='bold 11px serif'; g.textAlign='center'; g.fillText('1786',0,-112);
- g.beginPath(); g.rect(-30,-96,60,40); sumLit(g,-30,-96,30,-56,SUM_IRON,.7);
- g.fillStyle='rgba(120,64,34,.45)'; for(const a of [-18,4,20])g.fillRect(a,-56,3,22+extHash(a)*18); // rust runs
- g.fillStyle='#8a8f98'; for(const [a,b] of [[-25,-91],[25,-91],[-25,-61],[25,-61]]){ g.beginPath(); g.arc(a,b,2.2,0,6.283); g.fill(); }
- if(spent){ g.beginPath(); g.moveTo(-30,-56); g.lineTo(30,-56); g.lineTo(32,-24); g.lineTo(-28,-26); g.closePath();
-  sumLit(g,-30,-56,30,-24,SUM_IRON,.7); g.fillStyle='#07090c'; g.fillRect(-24,-90,48,30); }
- else{ g.beginPath(); g.rect(-6,-82,12,12); sumLit(g,-6,-82,6,-70,['#c09a5a','#6a5030'],.6); }
- sumSnow(g,-30,30,-148,7,3); sumSnow(g,-32,32,-97,4,6); sumRimeEdge(g,-29,-130,-31,-10,10,6); }); }
-/** A great boulder split in two by the frost; the dark gap between the halves answers anything you say. */
-function propEchoStone(ctx,t,x,y){ sumPropBake(ctx,'rack',260,230,x,y,g=>{ sumBank(g,250,12);
- const post=(px,top)=>{ g.beginPath(); g.rect(px-5,top,10,-top+4); sumLit(g,px-5,top,px+5,4,SUM_WOOD,.5); };
- for(const px of [-92,92])post(px,-150); // the four corner posts, the far pair darker
- g.save(); g.globalAlpha=.55; for(const px of [-70,110])post(px,-158); g.restore();
- g.beginPath(); g.moveTo(-84,-138); g.lineTo(-20,-40); g.lineTo(20,-40); g.lineTo(84,-138); g.closePath(); // the hay in the rack
- sumLit(g,-84,-138,84,-40,['#b49a5c','#7a6438','#3e3018'],.5);
- g.strokeStyle='#2a1e14'; g.lineWidth=5; g.lineCap='round'; g.beginPath(); // the slats of the V
- for(let k=-80;k<=80;k+=20){ g.moveTo(k,-138); g.lineTo(k*.24,-40); } g.stroke();
- g.strokeStyle='#6e5a44'; g.lineWidth=2; g.beginPath(); for(let k=-80;k<=80;k+=20){ g.moveTo(k-1,-136); g.lineTo(k*.24-1,-42); }
- g.stroke(); sumBar(g,-90,-140,90,-140,7); sumBar(g,-24,-40,24,-40,6);
- g.strokeStyle='#c8ac6a'; g.lineWidth=1.4; g.beginPath(); // stalks poking out
- for(let k=0;k<14;k++){ const a=-80+k*12.3,b=-140-((k*7)%9); g.moveTo(a,-138); g.lineTo(a+((k%3)-1)*6,b); } g.stroke();
- g.beginPath(); g.rect(-60,-24,120,18); sumLit(g,-60,-24,60,-6,SUM_WOOD,.6); // the salt trough below
- sumSnow(g,-62,62,-24,5,3);
- g.beginPath(); g.moveTo(-122,-142); g.lineTo(0,-200); g.lineTo(122,-142); g.lineTo(112,-134); g.lineTo(0,-186); // the roof
- g.lineTo(-112,-134); g.closePath(); sumLit(g,-122,-200,122,-134,['#6a5644','#3e3024','#1c140e'],.5);
- g.strokeStyle='rgba(16,10,6,.6)'; g.lineWidth=1.2; g.beginPath(); for(let k=1;k<6;k++){ const f=k/6;
-  g.moveTo(-122+f*122,-142-f*58); g.lineTo(-112+f*112,-134-f*52); g.moveTo(122-f*122,-142-f*58); g.lineTo(112-f*112,-134-f*52);
- } g.stroke();
- g.beginPath(); g.moveTo(-128,-140); g.lineTo(0,-202); g.lineTo(128,-140); g.lineTo(120,-136); g.quadraticCurveTo(60,-158,0,-186);
- g.quadraticCurveTo(-60,-158,-120,-132); g.closePath(); g.fillStyle='#dde6f0'; g.fill(); // snow on the roof
- g.fillStyle='rgba(120,140,170,.35)'; g.beginPath(); g.moveTo(0,-186); g.quadraticCurveTo(60,-158,120,-136);
- g.lineTo(124,-139); g.quadraticCurveTo(60,-164,0,-196); g.closePath(); g.fill();
- sumRimeEdge(g,-96,-130,-96,0,9,7); }); }
+function propIronBox(ctx,t,x,y,spent){ sumPropBake(ctx,spent?'box1':'box',180,200,x,y,g=>{ sumBank(g,164,20);
+ const side=()=>{ g.beginPath(); g.moveTo(26,6); g.lineTo(27,-128); g.quadraticCurveTo(22,-150,4,-158);
+  g.quadraticCurveTo(34,-160,41,-134); g.lineTo(45,4); g.closePath(); };
+ side(); sumLit(g,20,-150,46,0,['#4a515e','#1b2029'],.8);
+ sumRock(g,-34,-160,64,168,12,()=>{ g.beginPath(); g.moveTo(-35,6); g.lineTo(-31,-122); g.quadraticCurveTo(-30,-150,-14,-156);
+  g.quadraticCurveTo(2,-164,16,-154);
+  g.quadraticCurveTo(28,-146,27,-126); g.lineTo(32,6); g.closePath(); });
+ for(const [o,c] of /** @type {[number,string][]} */([[1.2,'rgba(232,240,252,.4)'],[0,'rgba(12,16,24,.85)']])){ g.strokeStyle=c;
+  g.lineWidth=3; g.lineCap='round'; g.beginPath();
+  g.moveTo(-10+o,-138+o); g.lineTo(8+o,-138+o); g.moveTo(-1+o,-148+o); g.lineTo(-1+o,-124+o); g.stroke(); g.fillStyle=c;
+   g.font='bold 11px serif'; g.textAlign='center'; g.fillText('1786',-1+o,-108+o); }
+ for(const b of [-90,-60]){ g.beginPath(); g.rect(-37,b,80,7); sumLit(g,-37,b,43,b+7,SUM_IRON,.8); } // straps round the stone
+ intPoly(g,[[30,-98],[37,-103],[37,-59],[30,-53]]); intInk(g,'#121519',1.6); intPoly(g,[[-34,-98],[-28,-103],[37,-103],[30,-98]]);
+  intInk(g,'#6d7580',1.6); // the box stands out of it
+ g.beginPath(); g.rect(-34,-98,64,45); sumLit(g,-34,-98,34,-52,SUM_IRON,.9); g.save(); g.clip(); campGrain(g,-34,-98,64,45,6,.4,.2);
+ for(let i=0;i<9;i++){ sumBlob(g,-30+extHash(i*3)*58,-94+extHash(i*5)*38,3+extHash(i)*7,3+extHash(i*2)*5,i);
+  g.fillStyle='rgba(146,74,34,.3)'; g.fill(); } g.restore();
+ for(const a of [-22,-4,16]){ const f=g.createLinearGradient(0,-52,0,-14); f.addColorStop(0,'rgba(132,66,32,.6)');
+  f.addColorStop(1,'rgba(132,66,32,0)'); g.fillStyle=f; g.fillRect(a,-52,3+extHash(a)*3,38); } // rust runs
+ for(const [a,b] of [[-29,-93],[25,-93],[-29,-58],[25,-58],[-29,-76],[25,-76]]){ g.beginPath(); g.arc(a,b,2.5,0,6.283);
+  intInk(g,'#7c848f',.9); g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(a-1.4,b-1.6,1.2,1.2); }
+ if(spent){ g.fillStyle='#050608'; g.fillRect(-25,-90,46,31); intPoly(g,[[-34,-53],[30,-53],[33,-20],[-31,-23]]);
+  intInk(g,'#343a43',1.8); g.strokeStyle='rgba(180,190,204,.4)'; g.lineWidth=1.2; g.strokeRect(-26,-47,50,20); }
+ else{ g.beginPath(); g.rect(-8,-101,12,18); sumLit(g,-8,-101,4,-83,SUM_IRON,.9); g.strokeStyle=INT_INK; g.lineWidth=5; g.beginPath();
+  g.arc(-2,-80,5.5,Math.PI,0); g.stroke(); g.strokeStyle='#a4adb9'; g.lineWidth=2.4; g.stroke();
+  g.beginPath(); g.roundRect(-10,-80,16,15,3); intInk(g,'#b08a44',1.6); g.fillStyle='rgba(255,240,190,.55)'; g.fillRect(-8,-78,2,10);
+   g.fillStyle='#1a1208'; g.beginPath(); g.arc(-2,-74,2,0,6.283); g.fill(); g.fillRect(-2.8,-74,1.6,5); }
+ sumSnow(g,-31,34,-151,11,3); sumSnow(g,-34,37,-101,6,6); if(!spent)sumSnow(g,-10,6,-79,2.4,2); sumRimeEdge(g,-33,-130,-35,-14,10,8);
+  sumFoot(g,-44,50,8,16,4); }); }
+/** A hunters' hay rack: a slatted V full of hay under a shingled gable on four posts, a salt trough below. */
+function propEchoStone(ctx,t,x,y){ const oak=[104,78,56]; sumPropBake(ctx,'rack',290,230,x,y,g=>{ sumBank(g,262,16);
+ for(const px of [-70,72])pBoard(g,px-4,-150,8,146,intShade(oak,.42),px,true,1.4); g.fillStyle='rgba(8,8,12,.55)';
+  intPoly(g,[[-104,-136],[0,-190],[104,-136]]); g.fill(); // the far pair, dark under the roof
+ const hay=()=>{ g.beginPath(); g.moveTo(-90,-132); g.quadraticCurveTo(-60,-160,-24,-152); g.quadraticCurveTo(10,-164,40,-152);
+  g.quadraticCurveTo(72,-158,90,-132); g.lineTo(26,-40); g.lineTo(-26,-40); g.closePath(); };
+ hay(); sumLit(g,-90,-150,60,-40,['#d6b76c','#93743a','#3a2c16'],.6); g.save(); hay(); g.clip(); // every stalk
+ for(let i=0;i<300;i++){ const v=extHash(i*2.7),b=-164+extHash(i*4.1)*126,a=-94+extHash(i*1.9)*188,l=8+extHash(i)*14,
+  r=(extHash(i*6.3)-.5)*2.6; g.strokeStyle=v>.6?'rgba(248,222,146,.75)':v>.3?'rgba(150,116,58,.8)':'rgba(40,28,12,.7)';
+  g.lineWidth=.8+v; g.beginPath(); g.moveTo(a,b); g.quadraticCurveTo(a+Math.cos(r)*l*.5,b+Math.sin(r)*l*.5+2,a+Math.cos(r)*l,
+   b+Math.sin(r)*l); g.stroke(); }
+ intFade(g,-94,-164,190,126,0,-164,0,-120,[[0,'rgba(6,6,10,.75)'],[1,'rgba(6,6,10,0)']]); g.restore();
+ for(const [w,c,o] of /** @type {[number,string,number][]} */([[6.4,INT_INK,0],[3.8,'#5e4630',0],[1.2,'#a98a64',-1]])){ g.strokeStyle=c;
+  g.lineWidth=w; g.lineCap='round'; g.beginPath(); // slats of the V
+  for(let k=-84;k<=84;k+=21){ g.moveTo(k+o,-134); g.lineTo(k*.29+o,-38); } g.stroke(); }
+ for(const [w,c] of /** @type {[number,string][]} */([[1.3,'#dcbf78'],[1,'#8a6c36']])){ g.strokeStyle=c; g.lineWidth=w; g.beginPath();
+  for(let k=0;k<26;k++){ const a=-84+extHash(k*3.3+w)*168,b=-132+Math.abs(a)*-.02+extHash(k)*70*(1-Math.abs(a)/110);
+  g.moveTo(a*.8,b); g.quadraticCurveTo(a*.8+4,b+5,a*.8+(extHash(k*7)-.5)*16,b+12); } g.stroke(); } // stalks hanging out
+ pBoard(g,-98,-138,196,9,oak,4,false,1.8); pBoard(g,-32,-42,64,8,oak,6,false,1.6);
+ for(const px of [-94,94]){ pBoard(g,px-6,-148,12,154,intShade(oak,1.05),px+3,true,1.8); g.save(); g.translate(px,-112);
+  g.rotate(px<0?-.78:.78); pBoard(g,-4,-34,8,36,intShade(oak,.8),px,true,1.4); g.restore(); }
+ intPoly(g,[[-62,-26],[62,-26],[52,-4],[-52,-4]]); intInk(g,intMix(oak,.7),1.8); pBoard(g,-66,-28,132,7,intShade(oak,1.1),12,false,1.5);
+  // the trough
+ for(const s of [-1,1]){ g.save(); g.beginPath(); g.moveTo(0,-206); g.lineTo(s*132,-140); g.lineTo(s*124,-128); g.lineTo(0,-188);
+  g.closePath(); intInk(g,intMix(oak,s<0?.75:.45),2.2); g.clip();
+  g.strokeStyle='rgba(8,5,3,.7)'; g.lineWidth=1.3; g.beginPath(); for(let k=0;k<11;k++){ const a=s*k*12.4,b=-206+k*6.2; g.moveTo(a,b);
+   g.lineTo(a-s*3,b+20); } g.stroke(); g.restore(); } // shingle ends
+ const cap=()=>{ g.beginPath(); g.moveTo(-138,-136); g.bezierCurveTo(-134,-152,-90,-168,-60,-184);
+  g.bezierCurveTo(-30,-202,-14,-220,2,-219); g.bezierCurveTo(18,-218,34,-200,62,-183); g.bezierCurveTo(92,-166,136,-150,138,-136);
+  g.quadraticCurveTo(128,-133,118,-141); g.quadraticCurveTo(60,-168,0,-197); g.quadraticCurveTo(-60,-168,-118,-140);
+   g.quadraticCurveTo(-130,-131,-138,-136); g.closePath(); };
+ cap(); sumLit(g,-60,-220,80,-130,['#f8fafe','#c6d2e6','#8496b8'],0); g.save(); cap(); g.clip(); for(let i=0;i<8;
+  i++)oilDab(g,20+i*16,-196+i*8,15,7,'96,116,160',.4,.5); g.restore();
+ g.fillStyle='rgba(214,230,248,.8)'; for(let i=0;i<13;i++){ const a=-116+i*19.4,b=-196+Math.abs(a)*.5,l=4+extHash(i*3.7)*11;
+  intPoly(g,[[a-1.7,b+3],[a+1.7,b+3],[a,b+3+l]]); g.fill(); } // icicles
+ sumSnow(g,-60,60,-27,6,3); sumRimeEdge(g,-100,-126,-100,-14,9,8); sumFoot(g,-108,-80,8,12,2); sumFoot(g,80,108,8,12,5);
+  sumFoot(g,-60,56,8,9,7); }); }
 /** A wayside shrine (boží muka): a stone pillar on a stepped plinth, a roofed niche at its head, an iron cross on top;
  *  with oil in its lamp (spent) the niche glows. */
 function propShrine(ctx,t,x,y,spent){ sumPropBake(ctx,'shrine',200,300,x,y,g=>{ sumBank(g,180,14);
@@ -174,29 +218,54 @@ function propShrine(ctx,t,x,y,spent){ sumPropBake(ctx,'shrine',200,300,x,y,g=>{ 
  g.beginPath(); g.rect(-26,-236,52,62); sumLit(g,-26,-236,26,-174,['#aab0bc','#6a7080','#30343e'],.5); // the head
  g.beginPath(); g.moveTo(-14,-182); g.lineTo(-14,-212); g.arc(0,-212,14,Math.PI,0); g.lineTo(14,-182); g.closePath();
  g.fillStyle='#07090d'; g.fill(); // the niche
- g.strokeStyle='rgba(120,110,90,.35)'; g.lineWidth=1.4; g.beginPath(); g.arc(0,-208,5,0,6.283); g.moveTo(0,-203); g.lineTo(0,-190);
- g.stroke(); // the saint inside, worn to a shadow
- g.beginPath(); g.moveTo(-36,-232); g.lineTo(0,-262); g.lineTo(36,-232); g.lineTo(30,-228); g.lineTo(0,-252); g.lineTo(-30,-228);
- g.closePath(); sumLit(g,-36,-262,36,-228,SUM_IRON,.6); sumSnow(g,-36,2,-246,7,3); sumSnow(g,-2,36,-244,6,6); // the roof
+ g.beginPath(); g.moveTo(-9,-182); g.quadraticCurveTo(-9,-201,-3,-204); g.quadraticCurveTo(0,-206,3,-204);
+  g.quadraticCurveTo(9,-201,9,-182); g.closePath();
+ sumLit(g,-9,-206,9,-182,['#8c8474','#4c463c','#1c1a18'],.6); g.beginPath(); g.ellipse(-.4,-209,3.6,4.6,0,0,6.283);
+  sumLit(g,-4,-213,4,-205,['#a89e8a','#38332c'],.6); // the saint inside, worn to a shadow
+ intPoly(g,[[-37,-230],[-34,-238],[0,-266],[34,-238],[37,-230]]); sumLit(g,-37,-266,37,-230,['#8f97a6','#4d5461','#20242d'],.8);
+  // a stone gable
+ g.beginPath(); g.moveTo(-41,-234); g.quadraticCurveTo(-30,-252,-14,-262); g.quadraticCurveTo(0,-276,14,-263);
+  g.quadraticCurveTo(32,-250,41,-234);
+ g.quadraticCurveTo(34,-232,28,-239); g.quadraticCurveTo(10,-248,0,-256); g.quadraticCurveTo(-12,-247,-28,-239);
+  g.quadraticCurveTo(-34,-231,-41,-234);
+ g.closePath(); sumLit(g,-30,-272,34,-232,['#f8fafe','#c8d4e8','#8c9cbc'],0);
  sumBar(g,0,-258,0,-292,4); sumBar(g,-10,-282,10,-282,4); sumSnow(g,-6,6,-294,3,2);
- sumRimeEdge(g,-14,-170,-15,-40,8,5); sumRimeEdge(g,-26,-230,-26,-178,4,5); });
+ sumRimeEdge(g,-14,-170,-15,-40,8,5); sumRimeEdge(g,-26,-230,-26,-178,4,5); sumFoot(g,-44,42,8,13,5); });
  if(spent){ ctx.save(); ctx.globalCompositeOperation='screen'; const f=reducedMotion()?1:.85+.15*Math.sin(t*6);
   const g=ctx.createRadialGradient(x,y-196,1,x,y-196,60*f); g.addColorStop(0,'rgba(255,190,100,.85)');
   g.addColorStop(.25,'rgba(255,150,60,.3)'); g.addColorStop(1,'rgba(255,130,40,0)'); ctx.fillStyle=g; ctx.fillRect(x-60,y-256,120,120);
   ctx.restore(); ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.ellipse(x,y-190,2.4,5*f,0,0,6.283); ctx.fill(); } }
 
 /* ---- rest and boss ---- */
-/** The hermit's shelter: a horseshoe of drystone against the wind round a live fire. */
-function propShelterFire(ctx,t,x,y){ sumPropBake(ctx,'shelter',280,160,x,y,g=>{ sumBank(g,270,12);
- for(let r=0;r<3;r++)for(let i=0;i<9;i++){ const a=Math.PI*(1.05+i*.11),px=Math.cos(a)*118,py=Math.sin(a)*30-r*20-8;
-  sumStone(g,px,py,17-r,10-r,i*3+r*11); }
- sumSnow(g,-130,-50,-74,6,1); sumSnow(g,40,120,-70,5,4);
- for(let i=0;i<6;i++)mineLog(g,-30+i*10,-4,30-i*12,-14,6,[70,52,36]);
- const e=g.createRadialGradient(0,-8,2,0,-8,44); e.addColorStop(0,'rgba(255,160,70,.7)'); e.addColorStop(1,'rgba(255,120,40,0)');
- g.fillStyle=e; g.fillRect(-44,-52,88,60); });
+/** The hermit's shelter: a horseshoe of drystone against the wind, every stone resting on the ones below, round a live fire. */
+function propShelterFire(ctx,t,x,y){ sumPropBake(ctx,'shelter',300,170,x,y,g=>{ sumBank(g,284,22); const N=15,R=5;
+ const P=(u,v)=>{ const a=Math.PI*(.97+u*1.06),e=Math.abs(u-.5)*2;
+  return [Math.cos(a)*(120+v*-5),Math.sin(a)*15-2-v*(80-12*e+5*Math.sin(u*19))]; }; // u along the wall, v up it
+ g.beginPath(); for(let i=0;i<=30;i++)g.lineTo(...pt2(P(i/30,0))); for(let i=30;i>=0;i--)g.lineTo(...pt2(P(i/30,1))); g.closePath();
+  g.fillStyle='#0b0d13'; g.fill(); // the dark between the stones
+ for(let r=0;r<R;r++)for(let i=-1;i<N;i++){ const o=r%2*.5,j=k=>(extHash(r*17+i*3.1+k)-.5)*.3,u0=clamp((i+o+j(1)*.6)/N,0,1),
+  u1=clamp((i+1+o+j(4)*.6)/N,0,1); if(u1-u0<.018)continue;
+  const v0=r/R+.008,v1=(r+1)/R-.012+j(7)*.05,q=[P(u0+.0025,v0),P(u1-.0025,v0),P(u1-.0025,v1),P(u0+.0025,v1)],pts=[];
+  q.forEach((c,k)=>{ const n=q[(k+1)%4]; pts.push([c[0]*.86+n[0]*.14,c[1]*.86+n[1]*.14],[c[0]*.5+n[0]*.5,c[1]*.5+n[1]*.5],
+   [c[0]*.14+n[0]*.86,c[1]*.14+n[1]*.86]); });
+  const inner=1-Math.abs((u0+u1)/2-.5)*1.5,x0=Math.min(q[0][0],q[3][0]),y0=q[3][1],x1=Math.max(q[1][0],q[2][0]),y1=q[0][1],
+   v=.62+.5*extHash(r*7+i*2.3);
+  sumSmooth(g,pts); const f=g.createLinearGradient(x0,y0,x1,y1); f.addColorStop(0,intMix([164,172,188],v));
+   f.addColorStop(.55,intMix([100,108,124],v)); f.addColorStop(1,intMix([44,50,62],v)); intInk(g,f,1.4);
+  g.save(); g.clip(); campGrain(g,x0-3,y0-3,x1-x0+6,y1-y0+6,r*31+i,.4,.2); const h=(1-r/R)*inner*.75;
+   if(h>.05){ intFade(g,x0-4,y0-4,x1-x0+8,y1-y0+8,0,y1,0,y0,[[0,`rgba(255,140,56,${h*.35})`],[1,`rgba(255,160,80,${h})`]]); } g.restore(); }
+ for(let i=0;i<12;i++){ const a=P(i/12,1),b=P((i+1)/12,1),l=Math.min(a[0],b[0]),r=Math.max(a[0],b[0]);
+  if(r-l<5){ sumSnow(g,l-7,r+7,Math.max(a[1],b[1])+1,8,i); continue; } g.beginPath(); g.moveTo(a[0]-2,a[1]+2); // snow along the coping
+  g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-9-extHash(i*3)*7,b[0]+2,b[1]+2); g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+5,
+   a[0]-2,a[1]+2); sumLit(g,0,a[1]-12,0,a[1]+4,['#f6f9fd','#aebdd6'],0); }
+ sumFoot(g,-136,-98,8,18,3); sumFoot(g,98,136,8,18,6); const m=g.createRadialGradient(0,0,4,0,0,86);
+  m.addColorStop(0,'rgba(255,150,66,.75)'); m.addColorStop(1,'rgba(255,130,50,0)'); // firelight on the trodden snow
+ g.save(); g.scale(1,.24); g.fillStyle=m; g.fillRect(-90,-90,180,180); g.restore(); for(let i=0;i<9;
+  i++)sumStone(g,Math.cos(i*.7+.1)*38,Math.sin(i*.7+.1)*9-1,8,5.4,i*3);
+ for(let i=0;i<6;i++)mineLog(g,-30+i*10,-4,30-i*12,-14,6,[70,52,36]); });
  sumFire(ctx,t,x,y-8,.9); }
-/** Krakonoš's seat: a throne the frost split out of the quartzite, its back a standing slab, its seat heaped with snow,
- *  snow ghosts keeping it company. */
+/** A point as a pair (for spreading into canvas calls). @returns {[number,number]} */
+function pt2(p){ return [p[0],p[1]]; }
 /** A lightning-struck spruce, dead and split, a red rag tied to it: where Krakonoš waits. */
 function propSeat(ctx,t,x,y){ sumPropBake(ctx,'struck',300,350,x,y,g=>{ sumBank(g,290,16);
  sumSnowGhost(g,118,-4,120,41); sumSnowGhost(g,-122,-4,96,23);
@@ -210,7 +279,12 @@ function propSeat(ctx,t,x,y){ sumPropBake(ctx,'struck',300,350,x,y,g=>{ sumBank(
    limb(e[0],e[1],l*.3,a-side*.4,2.4); } } // dead limbs, some snapped short
  g.beginPath(); g.moveTo(-26,4); g.quadraticCurveTo(-18,-120,-8,-250); g.lineTo(-4,-276); g.lineTo(1,-248); // the trunk, split
  g.lineTo(12,-300); g.lineTo(13,-240); g.quadraticCurveTo(18,-120,28,4); g.closePath();
- sumLit(g,-26,-300,28,4,['#5a5450','#2e2a28','#121010'],.4);
+ sumLit(g,-26,-300,28,4,['#6e655e','#38322e','#121010'],.6);
+ g.save(); g.clip(); for(let i=0;i<150;i++){ const b=-290+extHash(i*2.3)*292,w=8+(b+290)*.065,a=(extHash(i*4.9)*2-1)*w,l=8+extHash(i)*20;
+  // furrowed bark
+  g.strokeStyle=i%3?'rgba(6,5,5,.6)':'rgba(196,186,176,.22)'; g.lineWidth=1+extHash(i*3)*1.8; g.beginPath(); g.moveTo(a,b);
+   g.quadraticCurveTo(a+2,b+l*.5,a*1.06-1,b+l); g.stroke(); }
+ g.restore();
  g.beginPath(); g.moveTo(-2,-262); g.lineTo(2,-244); g.lineTo(4,-180); g.lineTo(1,-120); g.lineTo(5,-60); g.lineTo(2,-40); // the scar
  g.lineTo(-1,-60); g.lineTo(-4,-120); g.lineTo(-1,-180); g.closePath(); g.fillStyle='#c9b898'; g.fill();
  g.strokeStyle='rgba(30,22,16,.7)'; g.lineWidth=1; g.stroke();
@@ -218,4 +292,4 @@ function propSeat(ctx,t,x,y){ sumPropBake(ctx,'struck',300,350,x,y,g=>{ sumBank(
  g.closePath(); sumLit(g,-24,-20,28,4,['#4a4440','#24201e']); // the root flare
  sumRimeEdge(g,-14,-240,-17,-10,16,6);
  g.strokeStyle='#8a2a24'; g.lineWidth=2.4; g.beginPath(); g.moveTo(-6,-72); g.quadraticCurveTo(-24,-62,-30,-44); // a rag tied on
- g.moveTo(-6,-74); g.quadraticCurveTo(-18,-60,-16,-40); g.stroke(); }); }
+ g.moveTo(-6,-74); g.quadraticCurveTo(-18,-60,-16,-40); g.stroke(); sumFoot(g,-46,50,9,18,3); }); }

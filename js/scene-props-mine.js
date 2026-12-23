@@ -85,7 +85,12 @@ function propPowder(ctx,t,x,y,spent){ const keg=(g,cx,by,k)=>{ g.save(); g.trans
     keg(g,34,-60,.9);
   g.beginPath(); g.moveTo(-92,-34); g.quadraticCurveTo(-74,-112,-30,-128); g.quadraticCurveTo(20,-140,56,-122);
    g.quadraticCurveTo(64,-98,40,-92); g.quadraticCurveTo(0,-104,-20,-82); g.quadraticCurveTo(-52,-70,-66,-30);
-   g.quadraticCurveTo(-80,-22,-92,-34); intInk(g,'#4e5648',2.2);
+   g.quadraticCurveTo(-80,-22,-92,-34); { const f=g.createLinearGradient(-70,-130,30,-40); f.addColorStop(0,'#8c9474');
+    f.addColorStop(.5,'#4f573f'); f.addColorStop(1,'#1f2419'); intInk(g,f,2.2);
+   g.save(); g.clip(); campGrain(g,-94,-140,160,120,4,.4,.18); for(let i=0;i<8;i++){ const a=-80+i*17; g.strokeStyle='rgba(8,10,6,.45)';
+    g.lineWidth=4; g.beginPath(); g.moveTo(a+20,-136);
+    g.quadraticCurveTo(a+2,-96,a-14,-24); g.stroke(); g.strokeStyle='rgba(214,220,180,.2)'; g.lineWidth=2.4; g.beginPath();
+     g.moveTo(a+25,-136); g.quadraticCurveTo(a+7,-96,a-9,-24); g.stroke(); } g.restore(); }
   g.strokeStyle='rgba(8,10,8,.5)'; g.lineWidth=1.4; g.beginPath(); g.moveTo(-72,-80); g.quadraticCurveTo(-40,-90,-24,-124);
    g.moveTo(-54,-64); g.quadraticCurveTo(-10,-100,30,-124); g.stroke();
   g.strokeStyle=INT_INK; g.lineWidth=4.6; g.beginPath(); g.moveTo(4,-60); g.quadraticCurveTo(-14,-34,-44,-10);
@@ -93,10 +98,18 @@ function propPowder(ctx,t,x,y,spent){ const keg=(g,cx,by,k)=>{ g.save(); g.trans
   g.fillStyle='#e8dcc0'; g.fillRect(-12,-44,28,16); g.strokeStyle='#7a2430'; g.lineWidth=2.4; g.beginPath(); g.moveTo(-6,-41);
    g.lineTo(10,-31); g.moveTo(10,-41); g.lineTo(-6,-31); g.stroke(); });
  if(spent)propDust(ctx,t,x,y-30,150,100,7); }
+/** Smaller chips and quartz threads over the big planes of the silver boulder. */
+function mineRock2(g){ for(let i=0;i<46;i++){ const a=-108+extHash(i*2.3)*212,b=-204+extHash(i*5.1)*206,r=4+extHash(i)*10,
+ k=extHash(i*3.3)*6.28;
+  intPoly(g,[0,1,2].map(n=>[a+Math.cos(k+n*2.1)*r,b+Math.sin(k+n*2.1)*r*.7])); g.fillStyle=i%2?'rgba(226,236,250,.13)':'rgba(4,7,14,.3)';
+   g.fill(); }
+ g.lineWidth=1.3; g.strokeStyle='rgba(214,230,242,.35)'; g.beginPath(); for(let i=0;i<9;
+  i++){ const a=-90+extHash(i*7.7)*180,b=-180+extHash(i*4.3)*170; g.moveTo(a,b); g.lineTo(a+12,b+9); g.lineTo(a+16,b+22); } g.stroke(); }
 /** A seam of native silver in a boulder-sized face of rock; it breathes light like something alive. */
 function propSilverVein(ctx,t,x,y,spent){ minePropBake(ctx,spent?'vein1':'vein',240,214,x,y,g=>{
- const pts=[[-96,8],[-104,-60],[-78,-120],[-84,-168],[-30,-204],[28,-192],[74,-152],[92,-92],[88,-40],[100,8]];
-  g.save(); intPoly(g,pts); g.clip(); mineRock(g,-110,220,-210,12,[86,92,104],24,31);
+ const pts=[[-104,10],[-112,-26],[-99,-58],[-104,-84],[-86,-116],[-90,-146],[-66,-170],[-52,-196],[-24,-190],[-8,-206],[22,-198],[36,
+  -180],[64,-172],[72,-142],[92,-120],[88,-92],[100,-64],[94,-34],[110,8]];
+  g.save(); intPoly(g,pts); g.clip(); mineRock(g,-116,232,-212,14,[104,110,124],46,31); mineRock2(g);
    intFade(g,-110,-210,220,222,-110,-200,100,10,[[0,'rgba(200,225,240,.12)'],[1,'rgba(3,5,10,.62)']]); g.restore();
   intPoly(g,pts); g.strokeStyle=INT_INK; g.lineWidth=3; g.stroke(); mineSeam(g,-24,-196,190,spent?'66,84,96':'190,226,240',12,1);
    mineSeam(g,34,-170,150,spent?'60,78,90':'190,226,240',21,.9);
@@ -129,9 +142,20 @@ function propShiftBell(ctx,t,x,y){ minePropBake(ctx,'shiftbell',230,206,x,y,g=>{
  mineLog(g,s*104,8,s*70,-70,9,[74,54,38]); } mineLog(g,-88,-182,88,-182,15);
   intBox(g,-36,-128,50,66,[226,214,182],2); g.strokeStyle='#3b2f24'; g.lineWidth=1.5; g.beginPath(); for(let i=0;i<8;
    i++){ g.moveTo(-55,-120+i*7); g.lineTo(-55+16+extHash(i)*22,-120+i*7); } g.stroke(); mineLog(g,-62,-60,-10,-60,6); });
- ctx.save(); ctx.translate(x+28,y-174); ctx.rotate(reducedMotion()?0:Math.sin(t*1.4)*.08); ctx.beginPath(); ctx.moveTo(-8,8);
-  ctx.quadraticCurveTo(-24,18,-26,54); ctx.lineTo(-34,66); ctx.lineTo(34,66); ctx.lineTo(26,54); ctx.quadraticCurveTo(24,18,8,8);
-  ctx.closePath();
- const f=ctx.createLinearGradient(-30,0,30,0); f.addColorStop(0,'#d9ad5a'); f.addColorStop(.5,'#8a6428'); f.addColorStop(1,'#3d2a12');
-  intInk(ctx,f,2.4); ctx.beginPath(); ctx.arc(0,70,6,0,6.283); intInk(ctx,'#2b313b',1.6); ctx.beginPath(); ctx.arc(0,4,5,0,6.283);
-  intInk(ctx,'#59636f',1.6); ctx.restore(); }
+ const bell=campBake('mine-bellbody',90,96,g=>{ g.translate(45,8); const f=g.createLinearGradient(-34,0,34,0);
+  // cast bronze: bands, a worn sound bow, verdigris
+  [[0,'#8a6426'],[.18,'#f4cf7e'],[.34,'#c08e3e'],[.7,'#6a4718'],[1,'#2a1a08']].forEach(([a,c])=>f.addColorStop(Number(a),String(c)));
+   g.beginPath(); g.arc(0,72,7,0,6.283); intInk(g,'#3a414c',1.8);
+  const b=()=>{ g.beginPath(); g.moveTo(-9,8); g.bezierCurveTo(-22,12,-22,36,-26,52); g.quadraticCurveTo(-28,60,-35,66);
+   g.quadraticCurveTo(0,73,35,66); g.quadraticCurveTo(28,60,26,52); g.bezierCurveTo(22,36,22,12,9,8); g.closePath(); };
+  b(); intInk(g,f,2.4); g.save(); b(); g.clip(); campGrain(g,-36,6,72,66,17,.34,.2);
+  for(const [yy,w,c] of /** @type {[number,number,string][]} */([[17,1.4,'rgba(40,24,6,.7)'],[20,1.2,'rgba(255,236,180,.45)'],[24,1.4,
+   'rgba(40,24,6,.7)'],[50,1.6,'rgba(40,24,6,.7)'],[53,1.4,'rgba(255,236,180,.5)'],[61,1.6,'rgba(40,24,6,.6)']])){ g.strokeStyle=c;
+   g.lineWidth=w; g.beginPath(); g.moveTo(-36,yy); g.quadraticCurveTo(0,yy+5,36,yy); g.stroke(); }
+  g.strokeStyle='rgba(40,24,6,.75)'; g.lineWidth=2; g.beginPath(); g.moveTo(-6,44); g.lineTo(6,31); g.moveTo(6,44); g.lineTo(-6,31);
+   g.moveTo(-8,30); g.lineTo(-3,34); g.moveTo(8,30); g.lineTo(3,34); g.stroke(); // crossed hammers
+  for(let i=0;i<9;i++)oilDab(g,-28+extHash(i*3)*58,14+extHash(i*5)*50,4+extHash(i)*6,6+extHash(i*2)*8,'84,150,128',.3); g.restore();
+   g.beginPath(); g.ellipse(0,3,6.5,6,0,0,6.283); g.strokeStyle=INT_INK; g.lineWidth=6; g.stroke(); g.strokeStyle='#6a7480';
+   g.lineWidth=3; g.stroke(); });
+ ctx.save(); ctx.translate(x+28,y-174); ctx.rotate(reducedMotion()?0:Math.sin(t*1.4)*.08); ctx.drawImage(bell,-45,-8,90,96);
+  ctx.restore(); }
