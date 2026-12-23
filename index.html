@@ -50,14 +50,26 @@ document.body.innerHTML='<p style="margin:30vh 1em 0;text-align:center;font:20px
 'The Hollow Estate<br><small>Available on Google Play.</small></p>';
 document.body.style.background='#0b0a0c';window.stop()})();</script>
 <!-- Loading screen (look: #boot in css/base.css). Waits only for what the title needs: scripts, its fonts, its painting. No text on it, so no
-     font can flash. The glow and bar fade in after a short delay, so a cached start shows none. Skipped for dev/test URLs. -->
+     font can flash. The party's own lantern (js/scene-lantern-art.js, hence loaded first) fills with light as the files arrive.
+     Lantern and bar fade in after a short delay, so a cached start shows none. Skipped for dev/test URLs. -->
+<script src="js/scene-lantern-art.js"></script>
 <script>(function(){
 if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))return;
 var FIG=12,ART=60,TOTAL=370, // rough download weights: a plain script = 1, a figure script, the painting; a wrong total only skews the bar
  t0=performance.now(),sum=0,shown=0,over=false,el=document.createElement('div');
-el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<i class="boot-glow"></i><i class="boot-bar"><b></b></i>';
+el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<canvas></canvas><i class="boot-bar"><b></b></i>';
 try{var st=JSON.parse(localStorage.getItem('hollow-estate-settings'));if(st&&st.motion&&st.motionSet)el.className='still'}catch(e){}
 document.body.appendChild(el);
+var cv=el.querySelector('canvas'),D=Math.min(3,window.devicePixelRatio||1),lit=0,still=el.className==='still';
+cv.width=cv.height=280*D;
+function draw(now){if(!el.isConnected)return;requestAnimationFrame(draw);
+var c=cv.getContext('2d'),t=now/1000,g=c.createRadialGradient(140,150,6,140,150,130),a=.1+.32*lit;
+lit+=(shown-lit)*(still?1:.09); // the light climbs the glass smoothly
+c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,280,280);
+g.addColorStop(0,'rgba(255,200,100,'+a+')');g.addColorStop(.35,'rgba(255,160,60,'+a*.38+')');g.addColorStop(1,'rgba(255,140,40,0)');
+c.fillStyle=g;c.fillRect(0,0,280,280);
+c.translate(140,40);c.rotate(still?0:Math.sin(t*1.5)*.06);c.scale(3,3);lanternHang(c,lit,t,still)}
+requestAnimationFrame(draw);
 function add(n){sum+=n;shown=Math.min(1,sum/TOTAL);el.querySelector('b').style.transform='scaleX('+shown+')'}
 function onScript(e){var t=e.target;if(t.tagName==='SCRIPT')add(/assets\/fig\//.test(t.src)?FIG:1)}
 document.addEventListener('load',onScript,true); // load events do not bubble: listen in the capture phase
@@ -143,7 +155,6 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/scene-render.js"></script>
 <script src="js/scene-fx-draw.js"></script>
 <script src="js/scene-passes.js"></script>
-<script src="js/scene-lantern-art.js"></script>
 <script src="js/scene-exterior-sprites.js"></script>
 <script src="js/scene-exterior-trees.js"></script>
 <script src="js/scene-exterior-sky.js"></script>

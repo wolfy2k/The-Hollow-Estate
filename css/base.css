@@ -90,19 +90,16 @@ body.reduce-motion .smoke{display:none}
 /* ===== Backdrops & Title Screen ===== */
 #app{min-height:100dvh;position:relative}
 /* Loading screen (made and removed by the boot script in index.html) */
-#boot{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+#boot{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
  transition:opacity .6s ease-out}
 #boot.out{opacity:0;pointer-events:none}
-#boot i{display:block;animation:bootIn .5s .3s ease-out both}
-.boot-glow{width:120px;height:120px;border-radius:50%;
- background:radial-gradient(circle,#ffe2a0 0 3%,rgba(232,163,61,.75) 8%,rgba(196,92,30,.28) 30%,transparent 68%)}
-#boot .boot-glow{animation:bootIn .5s .3s ease-out both,bootPulse 2.6s .8s ease-in-out infinite alternate}
+#boot i,#boot canvas{display:block;animation:bootIn .5s .3s ease-out both}
+#boot canvas{width:280px;height:280px}
 .boot-bar{width:min(220px,56vw);height:3px;background:var(--line);overflow:hidden}
 .boot-bar b{display:block;height:100%;background:var(--gold2);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s ease-out}
 @keyframes bootIn{from{opacity:0}}
-@keyframes bootPulse{to{transform:scale(1.14);opacity:.72}}
 #boot.still{transition:none}
-#boot.still i{animation:bootIn .01s .3s both}
+#boot.still i,#boot.still canvas{animation:bootIn .01s .3s both}
 /* Snow: foreground on the title (over the painting), but on the hub and
    embark it falls BETWEEN the painted backdrop and the cards (see below). */
 #snow{position:fixed;inset:0;pointer-events:none;z-index:30}

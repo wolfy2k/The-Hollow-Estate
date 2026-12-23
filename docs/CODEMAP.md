@@ -4,6 +4,7 @@ Index only. Functions of a file: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`
 Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files. Scripts load in this order (one shared global scope).
 
 ## js/ (load order)
+- js/scene-lantern-art.js (92) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
 - js/core.js (95) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/i18n.js (68) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (91) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
@@ -56,7 +57,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (170) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
 - js/scene-passes.js (249) Canvas exploration, combat and particle/floater render passes.
-- js/scene-lantern-art.js (92) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
 - js/scene-exterior-sprites.js (235) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (234) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
 - js/scene-exterior-sky.js (198) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
@@ -125,7 +125,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (238) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:101 Mission:105 Place:113 RoadLeg:115 Msg:121 GainChip:123 Combat:125 Room:131 Expedition:147 Game:182 UIState:218
 
 ## css/
-- css/base.css (481) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:145 · Place Banners:199 · Modals & Map Nodes:200 · Embark, Destinations & Party Slots:272 · Short Landscape & Portrait Overrides:358 · Checklist, Toast, Spend Feedback & Mobile Topbar:379
+- css/base.css (478) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:142 · Place Banners:196 · Modals & Map Nodes:197 · Embark, Destinations & Party Slots:269 · Short Landscape & Portrait Overrides:355 · Checklist, Toast, Spend Feedback & Mobile Topbar:376
 - css/expedition.css (695) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:128 · Bottom Dock & Action Bar:166 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):214 · Skill Cards, Minimap, Lantern & Spoils Panels:252 · Expedition Summary Overlay:323 · Short Landscape Variant:351 · Portrait Variant:405 · Fullscreen, Turn Status & Very Short Landscape:517 · Combat Supplies:580 · Portrait Combat & 2x2 Skill Grid:585 · Fight Belt (combatBelt):663
 - css/fonts.css (55) sections: 
 - css/village.css (745) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:729
