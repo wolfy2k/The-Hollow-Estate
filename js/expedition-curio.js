@@ -18,7 +18,7 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
  const first=h.name.split(' ')[0];
  const sub=EXP&&EXP.combat?Tx('{first}’s heart gives out — Death’s Door!',{first})
   :Tx('{first}’s heart gives out — 0 HP, the next fight starts at Death’s Door',{first});
- showBanner(Tx('HEART ATTACK'),sub,true,2200);
+ showEvent(Tx('Heart attack'),sub,{icon:'skull',bad:true});
  narrate(Tx('{first} clutches their chest and folds {where}. The dread was too much to carry.',{first,g:heroG(h),where:isExterior()?
    Tx('into the snow'):place().fall}),4200);
  flash('160,20,25',.4); shake(2.6); updateHUD(); }
@@ -26,22 +26,34 @@ function heartAttack(h){ h.stress=TUNE.stress.heartDrop; h.hp=0;
 function lootScale(){ return isExterior()?extScale(EXP.depth).loot:EXP.locScale?EXP.locScale.loot*TUNE.locations.roomLoot:1; }
 /** Room-loot multiplier inside: the mission tier, or for a location mission its scale plus a share per tier above 1. */
 function locLootTier(lm){ return EXP.locScale?lm*(1+(EXP.tier-1)*TUNE.locations.tierLoot):EXP.tier; }
+/* What the current fight, chest or find has given so far, one chip per thing: the panel shows it as one total (showGain). */
+/** @type {GainChip[]} */ let GAIN=[];
+const GAIN_TEXT={gold:n=>Tx('+{n} gold',{n}),crest:n=>Txn(n,'+{n} crest','+{n} crests'),bust:n=>Txn(n,'+{n} bust','+{n} busts')};
+/** Add n of a kind to the total; t: the chip's words for a kind that is not counted (a trinket, a quest item). */
+function gainAdd(k,n,t=''){ const was=!t&&GAIN.find(c=>c.k===k); if(was)n+=was.n;
+ const chip={k,n,t:t||GAIN_TEXT[k](n)}; if(was)Object.assign(was,chip); else GAIN.push(chip); }
+/** The total, in a fixed order (gold, crests, busts, trinkets, quest items), and start a new one. */
+function gainTake(){ const O=['gold','crest','bust','trinket','relic'],out=GAIN; GAIN=[];
+ return out.sort((a,b)=>O.indexOf(a.k)-O.indexOf(b.k)); }
+/** A relic for a gathering quest. */
+function gainRelic(){ EXP.relics++; const need=mission().need;
+ gainAdd('relic',1,Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,need),need})); }
 /** pay: the gold rolls' multiple (a won fight's fightPay; else where the party stands: areaPay). */
 /** Award one loot roll. src 'fight' (a won fight) or 'find' (a stash or curio): on the road each has its own gold multiple. */
 function gainLoot(kind,x,pay=areaPay(),src='find'){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),E=TUNE.exterior;
  const dark=isExterior()?(src==='fight'?E.fightGoldMult:E.findGoldMult):1,s=scene(); // road gold: fights pay, finds hold heirlooms
  s.lootPop=true; setTimeout(()=>{if(EXP&&UI.screen==='expedition')updateHUD();},30); // check-ok
  if(kind==='loot'){ const g=Math.round(RI(55,115)*t*dark*pay); EXP.gold+=g; SFX.coin();
-  floater(x,objTopY(8),Tx('+{g} gold',{g}),'#ffd76a',32); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
+  gainAdd('gold',g); burst(x,L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4);
   return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*dark*lm*pay); EXP.gold+=g; SFX.coin();
-  floater(x,objTopY(8),Tx('+{g} gold',{g}),'#ffd76a',28); return Tx('+{g} gold.',{g}); }
+  gainAdd('gold',g); return Tx('+{g} gold.',{g}); }
  if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
-   floater(x,objTopY(8),`◆ ${Txn(n,'+{n} crest','+{n} crests')}`,'#7fd4c9',28); return Tx('+crests.');}
-  const n=RI(1,2);EXP.busts+=n; floater(x,objTopY(8),`♟ ${Txn(n,'+{n} bust','+{n} busts')}`,'#c9a7e8',28); return Tx('+busts.'); }
+   gainAdd('crest',n); return GAIN_TEXT.crest(n)+'.'; }
+  const n=RI(1,2);EXP.busts+=n; gainAdd('bust',n); return GAIN_TEXT.bust(n)+'.'; }
  if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
   if(unowned.length&&EXP.loot.length<TUNE.expedition.trinketCarryCap){ const tr=pick(unowned); EXP.loot.push(tr.key);
-   SFX.sparkle(); floater(x,objTopY(8),'✦ '+tr.n,'#7fd4c9',26);
+   SFX.sparkle(); gainAdd('trinket',1,`${tr.n}: ${tr.d}`);
    burst(x,L.objFloor-L.sprite*.5,36,'127,212,201',190,.9,3.2);
    return Tx('Trinket found: {item} ({d}).',{item:tr.n,d:tr.d}); }
   return gainLoot('loot',x); } // nothing new to find (every trinket owned or carried): the roll pays as an ordinary gold stash
@@ -75,7 +87,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=false;
  if(isRoadCurio||room.type==="curio"){ s.curioChoice=true; s.hoverObj=true; updateHUD(); // armed on arrival: one tap on the object acts
   const curio=activeCurio();
-  narrate(curio.d,5200);
+  narrate(curio.d,Infinity);
   const useItem=!!(curio.item&&(EXP.prov[curio.item]||0)>0);
   const actTxt=useItem?PROVISIONS[curio.item].n:'bare-handed';
   hint(G.seenCurio?Tx('Tap {curio} ({actTxt}) or choose below',{curio:curio.n,actTxt}):
@@ -166,10 +178,10 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
   const got=addQuirk(h,q);
   if(got){ SFX.sparkle(); floater(hx,hy,q.n,QUIRKS_POS.includes(q)?'#7fd4c9':'#ffab9e',28); }
   extra=got?Tx('{h} gains: {q} ({d}).',{h:h.name,g:heroG(h),q:q.n,d:q.d}):Tx('{h} is set in their ways; nothing changes.',{h:h.name,g:heroG(h)}); }
- if(mission().objective==='gather'){ EXP.relics++;
-  floater(objectX(),objTopY(16),Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,mission().need),need:mission().need}),'#7fd4c9',28);
-  extra+=' '+place().relic; }
- narrate(text+(extra?' '+extra:''),5600);
+ const won=kind==='loot'||kind==='lootSmall'||kind==='heirloom',said=won?'':extra; // what the chips count is not said twice
+ if(mission().objective==='gather'){ gainRelic(); extra+=' '+place().relic; }
+ narrRelease();
+ showGain(curio.n,gainTake(),{story:text,note:said,icon:won?'chest':'hand',bad:['trap','hurt','stress','disease'].includes(kind)});
  expLog(`${curio.n}: ${text} ${extra}`);
  await gsleep(900);
  if(isRoad){ await errandReturn(); s.busy=false; save(); updateHUD(); await resumeExteriorLeg(); return; }
@@ -182,17 +194,16 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  burst(objectX(),L.objFloor-L.sprite*.5,34,'255,215,106',210,.9,3.6); SFX.sparkle();
  await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
  await gsleep(300);
- let msg=gainLoot('loot'); await gsleep(380);
+ let msg=gainLoot('loot');
  if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
- if(Math.random()<TUNE.expedition.treasureTrinketChance){await gsleep(380); msg+=' '+gainLoot('trinket');}
+ if(Math.random()<TUNE.expedition.treasureTrinketChance)msg+=' '+gainLoot('trinket');
  room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
- if(mission().objective==='gather'){ EXP.relics++;
-  floater(objectX(),objTopY(16),Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,mission().need),need:mission().need}),'#7fd4c9',28);
-  msg+=' '+place().relic; }
- narrate((isExterior()?`${Tx('The snowbound strongbox yields its hoard.')} `:place().hoard)+msg,5200);
+ if(mission().objective==='gather'){ gainRelic(); msg+=' '+place().relic; }
+ narrRelease(); showGain(isExterior()?Tx('Roadside stash'):place().strong,gainTake(),
+  {story:isExterior()?Tx('The snowbound strongbox yields its hoard.'):place().hoard.trim()});
  expLog((isExterior()?`${Tx('Roadside stash:')} `:place().strong+': ')+msg);
- await gsleep(800); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
+ await gsleep(1100); await Promise.all([errandReturn(),returnWalk()]); s.busy=false;
  save(); updateHUD(); checkObjective(); hint(walkOnHint()); }
 /** Light after a rest: the road's camp fire relights the lantern to a floor, an indoor rest only trims it. */
 function restLightAfter(t=EXP.torch){ const X=TUNE.exterior;

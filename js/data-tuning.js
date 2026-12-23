@@ -62,6 +62,7 @@ const TUNE={
  expedition:{
   victoryStressHeal:2, victoryHeirloomChance:.1, victoryTrinketChance:.03, victoryRelicChance:.5,
   treasureTrinketChance:.05, treasureHeirloomChance:.6, trinketCarryCap:8,
+  hintRuns:2, // "tap a door" and "tap to hurry" hints show until this many expeditions are done
   restHp:[4,8], restStressHeal:8, restTorchGain:15,
   // Walking pace (js/expedition-walk.js gait*): ground is measured in the walk frames' own steps, so planted feet never
   // slide. stepLen: one step (footfall to footfall) as a share of the hero's sprite height, measured on h-*-w*.webp;
@@ -91,7 +92,9 @@ const TUNE={
  ms:{
   windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430,
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
-  roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950
+  roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950,
+  // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
+  eventHold:3000, refuseHold:1900, lineRead:2600
  },
  quests:{
   initial:2,               // estate quests posted the moment the estate is discovered

@@ -110,12 +110,7 @@ function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  C.hoverSkill=null; // the bar is rebuilt below; hover is re-read from the pointer
  if(C.phase!=='player'||!u||u.side!=='hero'){
   bar.onpointerover=bar.onpointerleave=null;
-  const it=u&&u.side==='enemy'&&!u.stun?intentVeil(u._intent):null;
-  const head=u?esc(u.name)+(it?' — '+esc(it.label)+(it.tgt?(it.tgt==='all'?` · ${Tx('all ranks')}`:` → ${
-    Tx('rank {tgt}',{tgt:it.tgt})}`):''):` ${Tx('acts…')}`):isExterior()?Tx('The road holds its breath…'):place().stirs;
-  const hc=it?it.col:u&&u.side==='enemy'?'#ffab9e':'#ffe9b8';
-  bar.innerHTML=`<div class="turn-status" title="${Tx('Tap to hurry')}"><span class="ts-head"
-   style="color:${hc}">${head}</span><span class="ts-log">${scene().lastAction||''}</span></div>`;
+  bar.innerHTML='';
   return; }
  const sl=bar.dataset.u===u.uid?bar.scrollLeft:0; bar.dataset.u=u.uid;
  const myRank=rankOf(u)+1,revFrom=true,sks=skillsOf(u);
@@ -159,7 +154,9 @@ function fxText(sk,t){ const fx=sk.fx||{},parts=[];
  if(sk.stress)parts.push(Tx('+{skillStress} stress to target',{skillStress:skillStress(sk)}));
  return parts.join(' · '); }
 /* The preview strip docks above the skill bar and never covers combatants;
-   while it is up, the action bar, hint and narrator step aside. */
+   while it is up, the action bar steps aside. */
+function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'); if(!pv)return;
+ pv.classList.toggle('on',!!pv.innerHTML); ab.classList.toggle('on',!pv.innerHTML&&!!ab.innerHTML); msgSync(); }
 function setPreview(html){ const pv=$('#preview'); if(!pv)return;
  pv.innerHTML=html; syncMid(); }
 function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor);
@@ -231,6 +228,6 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
   ${instant?`<button class="primary" data-act="confirmSkill">${Tx('Use')}</button>`
    :`<button class="ghost" data-act="cancelTargeting">${Tx('Cancel')}</button>`}`); }
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
- C.selSkill=null; scene().selTargetUid=null; SFX.click(); hint(Tx('Choose a skill{kbd}',{kbd:kbd('(1–4)',' ')})); updateHUD(); }
+ C.selSkill=null; scene().selTargetUid=null; SFX.click(); updateHUD(); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({cancelTargeting, setPreview});

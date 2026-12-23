@@ -113,9 +113,11 @@ function layoutCombat(){ const C=EXP.combat; if(!C)return;
  C.enemies.forEach((u,i)=>{const p=enemyPos(i);u.homeX=p.x;u.homeY=p.y;u.scale=p.scale;});
  // spread wide figures by drawn width (needs homeY/scale set above)
  const xs=enemyXs(C.enemies); C.enemies.forEach((u,i)=>{u.homeX=xs[i];}); }
+/** The opening line of an ordinary fight is gone by the time the first blow lands. */
+const FIGHT_INTRO=2200;
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
- s.busy=true; s.curioChoice=false; narrRelease(); hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // exploration tips are stale once a fight starts
+ s.busy=true; s.curioChoice=false; narrRelease(); hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
  const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room];
  const heroes=partyHeroes().map(makeHeroUnit);
@@ -131,17 +133,16 @@ async function enterRoomCombat(opts){ const s=scene();
   selSkill:null,log:[],roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
  layoutCombat(); // spread wide enemies before they walk in
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
- s.suppressAuto=-1; s.transit=null;s.lastAction='';
+ s.suppressAuto=-1; s.transit=null;
  SFX.stress(); shake(1.8);
  if(roadAmbush){
-  showBanner(Tx('ROADSIDE AMBUSH'),Tx('Shapes step out of the pines!'),true,1900);
-  narrate(pickNarr('extAmbush'),3800);
- }else{
-  showBanner(room.type==='boss'?(mission().foeName||place().bossBanner):isExterior()?Tx('FOES AHEAD'):Tx('AMBUSH'),
-   room.type==='boss'?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
+  showEvent(Tx('Roadside ambush'),pickNarr('extAmbush'),{icon:'swords',bad:true,ms:FIGHT_INTRO});
+ }else{ const boss=room.type==='boss';
+  showEvent(boss?(mission().foeName||place().bossBanner):isExterior()?Tx('Foes ahead'):Tx('Ambush'),
+   boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
      Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]:
-     Tx('The dark stands up and walks toward you.')),true,1900);
-  if(room.type==='boss'&&!mission().foeName)narrate(pickNarr('boss'),4200);
+     Tx('The dark stands up and walks toward you.')),{icon:boss?'skull':'swords',bad:true,ms:boss?0:FIGHT_INTRO});
+  if(boss&&!mission().foeName)narrate(pickNarr('boss'),0,true);
  }
  updateHUD();
  // enemies emerge from darkness, heroes take formation
@@ -161,19 +162,14 @@ async function enterRoomCombat(opts){ const s=scene();
   if(st){ shake(3); flash(act.flash,.22); SFX.bell(); SFX.creak();
    (s.rings=s.rings||[]).push({x:st.x,y:st.y-6,t:0,col:act.col});
    burst(st.x,cy(st),42,act.col,230,.9,3.4);
-   updateHUD(); await gsleep(1050); } } // banner, ring and burst carry it — camera holds
+   updateHUD(); await gsleep(1050); } } // event, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
  if(!G.seenCombat){G.seenCombat=true;save();}
  tut('combat',Tx('Ranks matter: skills only work from — and against — certain ranks (the pips on each card). Tap a skill, read the '
    +'preview, then tap a glowing target.{kbd}',{kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  nextRound(); }
-function clog(msg){ if(EXP.combat){ EXP.combat.log.push(msg);
-  // one clear sentence of what just happened, readable at phone size:
-  // the hint strip carries it through the animation and into the next
-  // decision, so the player always knows what the last blow did
-  scene().lastAction=msg.replace(/<[^>]*>/g,'');
-  const tl=$('.turn-status .ts-log'); if(tl)tl.innerHTML=scene().lastAction; // dock status row follows the log
-  hint(scene().lastAction); srSay(scene().lastAction); }
+/** One sentence of what just happened: the fight log behind the panel's tab, and screen readers. tone: 'bad' | 'good' | ''. */
+function clog(msg,tone=''){ if(EXP.combat){ EXP.combat.log.push({t:msg,tone}); srSay(msg); }
  expLog(msg); }
 function validTargets(actor,skill){ const C=EXP.combat; if(!actor||!skill)return [];
  const foes=actor.side==='hero'?C.enemies:C.heroes;

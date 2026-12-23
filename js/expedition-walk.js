@@ -147,7 +147,7 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  if(s.busy||EXP.combat||EXP.over||s.ended)return;
  if(!EXP.map.adj[EXP.room].includes(id))return;
  id=strayTarget(id); // the summit in Pitch Black: a will-o'-wisp
- s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint(Tx('Walking on… tap to hurry')); narrRelease();
+ s.busy=true; s.curioChoice=false; s.retreatConfirm=false; hint(howTo(Tx('Walking on… tap to hurry'))); narrRelease();
  // if they were up at a curio, they first walk back to staging facing
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
@@ -171,10 +171,10 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  else if(to.type==='battle'&&!to.cleared){ await gsleep(420); enterRoomCombat(); }
  else { narrate(roomFlavor(to),3800);
   if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
-   hint(Tx('Tap the glowing object to investigate'));
+   hint(howTo(Tx('Tap the glowing object to investigate')));
   else hint(walkOnHint()); } }
 /** What to tap to walk on: a signpost board on the road and up the summit, a door in a building. */
-function walkOnHint(){ return isExterior()?Tx('Tap a signpost board to march forward'):summitOn()?Tx('Tap a signpost board to walk on')
- :Tx('Tap a door to walk on'); }
+function walkOnHint(){ return howTo(isExterior()?Tx('Tap a signpost board to march forward')
+ :summitOn()?Tx('Tap a signpost board to walk on'):Tx('Tap a door to walk on')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({eatFood, useOil});

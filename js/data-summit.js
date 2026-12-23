@@ -22,7 +22,7 @@ const SUMMIT_MISSIONS=[
  {id:'hermit',n:'The Hermit’s Cell',tier:2,rooms:9,objective:'captive',need:1,reward:900,
   foes:['footman','alpha','shade'], // the default group; each run draws from foeMix like The Chained Guest
   foeMix:[['footman','revenant','knight'],['alpha','wolf','hound'],['shade','widow','spinner','bride']],
-  foeName:'THE HERMIT’S KEEPERS',
+  foeName:'The Hermit’s Keepers',
   foeLine:'The mountain set them to guard the cell. They have forgotten why, not how.',foeShort:'the Keepers',
   d:'Someone shelters in the hermit’s cell under the summit, and the mountain’s keepers will not let them down.'
   +' Break the keepers and they join the party, and the stagecoach will carry their kind.'},
@@ -107,7 +107,7 @@ Object.assign(ENEMIES,{
           {n:'The Mountain Calls Your Name',from:[1,2,3,4],to:[3,4],acc:90,crit:4,mult:.5,stress:14,fx:{pull:2}}]}});
 stableKeys(SUMMIT_CURIOS,ENEMIES.alpha.skills,ENEMIES.krakonos.skills);
 /* Krakonoš at half HP: the ridge heaves and the party lands in another order (`shuffle`, js/combat-effects.js bossTurn). */
-BOSS_ACTS.krakonos={col:'200,225,255',flash:'170,200,255',turn:'THE MOUNTAIN TURNS',line:'“You climbed in the wrong order.”',
+BOSS_ACTS.krakonos={col:'200,225,255',flash:'170,200,255',turn:'The mountain turns',line:'“You climbed in the wrong order.”',
  say:'Krakonoš strikes the rock with his staff. The ridge heaves, and the party is thrown about like dice.',shuffle:1,
  dies:'Krakonoš sits down on the rock, slowly, as an old man does. When the snow clears, there is only the rock.'};
 TRINKETS.push({id:'t18',n:'Krakonoš’s Walking Staff',d:'+2 SPD, +6 PROT, −10% stress taken',mod:{spd:2,prot:6,stressRes:10},
@@ -125,7 +125,7 @@ PLACES.summit={
   boss:'A lightning-struck spruce above the clouds. An old man waits under it with a staff, and the weather sits with him.'},
  strong:'Weather hut',chest:'Strongbox',bossRoom:'The seat',bossName:'Krakonoš',bossShort:'Krakonoš',bossFace:'Krakonoš',
  bossGoal:'Climb to Krakonoš’s seat and bring him down',bossTask:'Climb to Krakonoš’s seat and bring the old lord down.',
- bossBanner:'KRAKONOŠ',bossLine:'Lord of the mountains. He has never once been asked to leave.',
+ bossBanner:'Krakonoš',bossLine:'Lord of the mountains. He has never once been asked to leave.',
  hubOpen:'Clouds sit on the summit and do not move. Krakonoš has taken his seat above them, and he is expecting company.',
  hubRead:'The summit has its own notices now. The weather crosses ring in the wind, one more with each.',
  hubWon:'The clouds have left the summit. The mountain stands bare in the moonlight, owned by nobody.',

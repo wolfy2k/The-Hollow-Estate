@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-fx.js
-   Scene state, settings, image loading, tween/floater/shake/banner/narration/hint helpers.
+   Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -91,8 +91,7 @@ function plateUnitAt(x,y){ const C=EXP&&EXP.combat; if(!C)return null; let best=
   if(Math.abs(x-u.x)>Math.max(40,L.spacing*.55)&&Math.abs(x-P.x)>Math.max(40,L.spacing*.55))continue;
   const dd=Math.abs(y-P.top); if(dd<bd){bd=dd;best=u;} }
  return best; }
-function dockQuiet(){ const C=EXP&&EXP.combat; return !!(C&&C.phase==='anim'); }
-function floater(x,y,text,col='#fff',size=30,bark){ const k=clamp(L.sprite/262,.7,1.12);
+function floater(x,y,text,col='#fff',size=30){ const k=clamp(L.sprite/262,.7,1.12);
  /* short landscape: every floater starts below the plate row (plate
     bottom + cap height + rise), whatever height its caller asked for */
  if(SHORT)y=clamp(y,L.stageTop+118,Math.max(L.stageTop+118,L.stageBot-8));
@@ -100,15 +99,16 @@ function floater(x,y,text,col='#fff',size=30,bark){ const k=clamp(L.sprite/262,.
     offset lanes with a slight delay instead of printing over each
     other (damage + bleed + stress used to collide into mush) */
  const s=scene(),rise=SHORT?18:56;
- const near=s.floaters.filter(f=>Math.abs(f.x-x)<96&&f.t<(f.life||1.35)*.84&&(bark||!f.quiet));
+ const near=s.floaters.filter(f=>Math.abs(f.x-x)<96&&f.t<(f.life||1.35)*.84);
  const lane=Math.min(4,near.length);
- const sz=Math.round(size*k*(bark?.86:1));
+ const sz=Math.round(size*k);
  const gap=near.reduce((a,f)=>a+f.size*.95+5,0);
  let floorOff=0,torso=false;
  if(SHORT)y+=27*lane;
  else{ const up=Math.min(gap,150);
   const pu=plateUnitAt(x,y),P=pu&&pu._plate;
-  if(P&&(near.some(f=>f.torso)||(y-sz<P.bot&&y>P.top-2))){ torso=true;
+  // phones: the band above the party's plates belongs to the message panel, so a hero's numbers land on the body
+  if(P&&(PORTRAIT&&pu.side==='hero'||near.some(f=>f.torso)||(y-sz<P.bot&&y>P.top-2))){ torso=true;
    const hy=pu.homeY!=null?pu.homeY:pu.y,ty=hy-UH(pu)*.55+sz*.4;
    y=Math.min(ty+up,hy-8); floorOff=up; }
   else if(y-up-56<L.stageTop+96){ y+=up; floorOff=up; } else y-=up;
@@ -117,7 +117,7 @@ function floater(x,y,text,col='#fff',size=30,bark){ const k=clamp(L.sprite/262,.
    if(Math.abs(y-fy2)<minG)y=torso||fy2<L.stageTop+150?fy2+minG:fy2-minG;
   }
  }
- s.floaters.push({x,y,text,col,size:sz,t:-lane*.13,floorOff,torso,quiet:!!bark,life:bark?.95:1.35}); }
+ s.floaters.push({x,y,text,col,size:sz,t:-lane*.13,floorOff,torso,life:1.35}); }
 /* Minimal impact shake: a few px, damped out in ~200ms, only on
    meaningful impacts (crits, heavy/lethal blows, death's door, boss
    slams, traps) — never on ordinary hits, targeting or idle. The
@@ -134,8 +134,6 @@ function shake(m,dx,dy){ if(reducedMotion())return; const s=scene();
 function flash(col,a=.35){ const s=scene(); s.flashCol=col; s.flash=Math.max(s.flash,a); }
 /* red edge vignette for a hero taking a hit (decays in the render loop) */
 function vignette(a){ const s=scene(); s.vig=Math.max(s.vig||0,a); }
-let _bannerT=0;
- // pending hide-timer of the banner
 /** Announce a line to screen readers (polite live region in the expedition shell). */
 let _srT=0;
 /* Announcements are queued, never overwritten: each line is read for a moment before the next replaces it. */
@@ -145,54 +143,3 @@ function srSay(text){ const el=$('#sr-live'); if(!el||!text)return; const t=Stri
 function srPump(){ const el=$('#sr-live'); const t=_srQ.shift(); if(!el||t==null){ _srBusy=false; return; }
  _srBusy=true; el.textContent=''; clearTimeout(_srT);
  _srT=setTimeout(()=>{ el.textContent=t; setTimeout(srPump,Math.min(3500,900+t.length*35)); },60); }
-/** Tap on a banner dismisses it. */
-function dismissBanner(){ const el=$('#banner'); if(!el)return; clearTimeout(_bannerT); el.className=''; }
-/** A big centred banner. dur is game time (shortened by game speed) unless real: text that must be read keeps real time. */
-/** How long a banner stays, in real time. Round and turn announcements in a fight are routine and keep their short, game-speed
- *  scaled time. Everything else has to be read: time grows with the text (about 55 ms a character), longer on the road, where
- *  a message can mean something. The passed duration is the floor. Tapping the banner dismisses it. */
-function bannerMs(main,sub,dur,real){ const inFight=!!(EXP&&EXP.combat);
- if(inFight&&/^ROUND |’S TURN$/.test(main))return real?dur:dur/scene().speed;
- const n=(main+' '+sub).replace(/<[^>]*>/g,'').length;
- const read=inFight?clamp(1800+n*50,3000,6000):clamp(2200+n*60,4000,9000);
- return Math.max(dur,read); }
-function showBanner(main,sub='',danger=false,dur=1700,real=false){ const el=$('#banner'); if(!el)return; srSay(main+(sub?'. '+sub:''));
- el.className='show'+(danger?' danger':'');
- el.innerHTML=`<div class="b-main">${main}</div>${sub?`<div class="b-sub">${sub}</div>`:''}`;
- clearTimeout(_bannerT); _bannerT=setTimeout(()=>{el.className='';},bannerMs(main,sub,dur,real)); }
-let narrTimer=null;
-let curHint='';
-/* On a phone, outside a fight, a line stays until the party moves on (narrRelease): it is not read in 4s, and its strip
-   keeps its height, so the stage never jumps when it hides. Wider screens and fights keep the timed line. */
-function narrate(text,dur=4600){ const el=$('#narrator'); if(!el)return; srSay(text);
- if(settings().narration===false){ narrRelease(); return; } // switched off in Settings: the hint line still shows
- el.innerHTML=`<div class="n-text">“${text}”</div>`; el.classList.add('show'); syncMid();
- clearTimeout(narrTimer); if(PORTRAIT&&EXP&&!EXP.combat)return;
- narrTimer=setTimeout(narrRelease,dur); }
-function narrRelease(){ const el=$('#narrator'); if(!el)return; clearTimeout(narrTimer); el.classList.remove('show');
- syncMid(); guidePump(); } // syncMid keeps the hint in one strip only (never hintbar AND narrator)
-/** Dock text is only replaced when it changes, so its rise-in (CSS dockIn) plays once per new line, not on every HUD update. */
-function setDockHTML(el,html){ if(el.innerHTML!==html)el.innerHTML=html; }
-/* during combat animations the dock's status row carries the last log
-   line itself, so the hint strip and narrator hint stay quiet then */
-function hint(text){ curHint=text||'';
- const el=$('#hintbar');
- if(el&&el.textContent!==curHint){ el.textContent=curHint; // a new hint in a visible strip rises in like the buttons
-  if(el.classList.contains('on')&&curHint&&!reducedMotion())el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'}); }
- const nar=$('#narrator');
- if(nar&&!nar.classList.contains('show'))
-  setDockHTML(nar,curHint&&!dockQuiet()?`<div class="n-hint">${curHint}</div>`:'');
- syncMid(); }
-function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'),hb=$('#hintbar'); if(!pv)return;
- const nt=$('#narrator'),told=!!(nt&&nt.classList.contains('show')&&EXP&&!EXP.combat); // walking: one line of text at a time
- const show=pv.innerHTML?'preview':ab.innerHTML?'action':hb.textContent&&!dockQuiet()&&!told?'hint':'';
- pv.classList.toggle('on',show==='preview');
- ab.classList.toggle('on',show==='action');
- hb.classList.toggle('on',show==='hint');
- // the hint lives in exactly one strip: when the midstrip shows it, the
- // narrator strip stays clear instead of repeating the same line
- const nar=$('#narrator');
- if(nar&&!nar.classList.contains('show'))
-  setDockHTML(nar,(show!=='hint'&&curHint&&!dockQuiet())?`<div class="n-hint">${curHint}</div>`:''); }
-
-registerFns({dismissBanner});

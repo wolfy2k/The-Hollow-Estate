@@ -43,7 +43,6 @@ const ACTIONS={
  modalBackdrop:(a1,a2,el,e)=>{ if(e.target===el)closeModal(); },
  confirmYes:()=>{ closeModal(); if(_confirmCb)_confirmCb(); },
  narratorModalBtn:()=>{ if(_narratorCb)_narratorCb(); else closeModal(); },
- narratorHide:(a1,a2,el)=>el.classList.remove('show'),
  hideGuide:()=>hideGuide(),
  closeModalRender:()=>{ closeModal(); render(); },
  closePreview:()=>{ setPreview(''); updateHUD(); },

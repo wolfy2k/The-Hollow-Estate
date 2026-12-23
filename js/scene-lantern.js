@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/scene-lantern.js
    The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
-   the lantern panel it opens (every light level and its effects, when the next one comes, oil), and the banner when
+   the lantern panel it opens (every light level and its effects, when the next one comes, oil), and the event when
    a light level is lost. The panel shares the map's floating panel (#minimap) and state pattern, so only one is open.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -11,7 +11,7 @@ function lightGauge(band){
 /** One effect as a coloured word (the lantern panel lists them all). */
 function lightFxHTML(e){ return `<b class="${e[1]}">${esc(e[0])}</b>`; }
 /** Light button: its background is the meter (filled to the light, coloured by band) under the band's name.
- *  Light just lost lingers as a pale chip that burns off; a band change pulses the button (the banner says what it means). */
+ *  Light just lost lingers as a pale chip that burns off; a band change pulses the button (the event says what it means). */
 function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.torch),0,100);
  const tl=$('#btn-light'),fill=tl&&tl.querySelector('.lb-fill'),ghost=tl&&tl.querySelector('.lb-ghost'),lab=$('#hud-torch-label');
  if(!tl||!fill||!ghost||!lab)return;
@@ -29,16 +29,14 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
  tl.setAttribute('aria-label',
    Tx('The lantern (L): light {t} of 100, {torchLabel}, {torchEffects}',
     {t,torchLabel:torchLabel(band),torchEffects:torchEffects(band).map(e=>e[0]).join(', ')}));
- if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended&&lightAlertsOn())lightDropBanner(band);
+ if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended&&lightAlertsOn())lightDropEvent(band);
  s.torchBand=band; }
 /** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
-function lightDropBanner(band,tries=0){ const bn=$('#banner'); if(!bn)return;
- // never over another banner: wait for it to clear (it is tap-dismissable), for a few seconds at most
- if(bn.classList.contains('show')){ if(tries<24)setTimeout(()=>{ if(EXP&&!EXP.combat&&torchBand()===band)lightDropBanner(band,tries+1); },500); return; }
+function lightDropEvent(band){
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
  const what=band===3?(isExterior()?Tx('Uncharted boards no longer read'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');
  const tail=band===0?(EXP.prov.oil>0?` · ${Tx('burn oil')}`:isExterior()?` · ${Tx('rest by the next camp fire to relight')}`:''):'';
- showBanner(torchLabel(band).toUpperCase(),esc(what+tail),band<=1,4200,true); }
+ showEvent(Tx('The lantern: {x}',{x:torchLabel(band)}),esc(what+tail),{icon:'fire',bad:band<=1}); }
 /** When the next light level comes, from the drain per crossroads (road) or per room (indoors). */
 function lightNextText(){ const band=torchBand(); if(band===0)return Tx('The lantern is out.');
  const ext=isExterior(),[lo,hi]=ext?TUNE.exterior.torchStep:TUNE.torch.walkStep,lose=EXP.torch-torchBandFloor(band)+1;
@@ -65,7 +63,7 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
   <div class="row lt-foot"><button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
    <i class="lt-knob"></i><span>${Tx('Light alerts')}</span></button>
    <button class="ghost" data-act="toggleLight">${Tx('Close')}${kbd('(L)',' ')}</button></div>`; }
-/** Notifications (the banner) when the lantern drops a level; on unless the player switched them off. */
+/** Notifications (an event) when the lantern drops a level; on unless the player switched them off. */
 function lightAlertsOn(){ return settings().lightAlerts!==false; }
 function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){}

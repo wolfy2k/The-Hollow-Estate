@@ -398,8 +398,8 @@
       for (const [from, gain] of [[90, 10], [40, 25]]) { EXP.torch = from; EXP.prov.oil = 2; useOil();
         const f = scene().floaters.at(-1); if (!f || f.text !== `+${gain} light`) return `from ${from}: ` + JSON.stringify(f && f.text); }
       await toExplore(); const T = TUNE.expedition, id = EXP.map.rooms.findIndex((r, i) => EXP.map.adj[i].some(n => !EXP.map.rooms[n].visited)), was = [T.trapChance, T.hungerMax, T.scoutMax];
-      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); $('#narrator').innerHTML = ''; await corridorEvent(id, false);
-        return /Scouted!/.test($('#narrator').textContent); };
+      const heard = async torch => { EXP.torch = torch; EXP.map.rooms.forEach(r => { r.scouted = false; }); msgReset(); await corridorEvent(id, false);
+        return !!MSG.line && /Scouted!/.test(MSG.line.html); };
       [T.trapChance, T.hungerMax, T.scoutMax] = [0, 0, 1];
       try { if (await heard(5)) return 'Scouted! in Pitch Black'; return await heard(100) || 'no Scouted! in full light'; }
       finally { [T.trapChance, T.hungerMax, T.scoutMax] = was; }
@@ -497,8 +497,6 @@
     await step('camps: turning back at the start camp is idle (no week, same signpost) until the party marches out', async () => {
       await toExterior({ start: '1' }); const boards = () => EXP.map.rooms.slice(1).map(r => r.type + '/' + r.roadName + '/' + (r.threat || 0)).join();
       const first = boards(), week = G.week, h = heroById(EXP.party[0]); h.resting = true;
-      $('#action-bar').innerHTML = ''; syncMid(); narrate('test line', 30); await sleep(120); // a timed-out line: the hint lives in ONE strip, never hintbar and narrator both
-      if ($('#hintbar').classList.contains('on') && $('#narrator .n-hint')) return 'hint shown twice (hintbar and narrator)';
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
       if (!/TURNED BACK/.test($('#summary').innerHTML)) return 'idle trip did not end as Turned Back';
       if (G.week !== week || !h.resting) return 'idle trip passed a week (' + week + ' -> ' + G.week + ', resting ' + h.resting + ')';
@@ -594,7 +592,7 @@
       await toExterior({ camp: '1' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.food = 2;
       partyHeroes().forEach(h => { h.hp = maxHp(h); h.stress = 0; }); updateHUD();
       if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch').length !== 2) return 'wrong belt at a camp';
-      pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#toast').textContent)) return 'dim oil pouch spent oil or gave no reason';
+      pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
       $('#btn-bag').click(); const open = !!$('#minimap .lt-pack') && !$('#minimap').hidden; toggleLoot();

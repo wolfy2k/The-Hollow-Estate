@@ -568,7 +568,7 @@
             const b = $(`#action-bar [data-act="moveActive"][data-a1="${dir}"]`);
             if (b.classList.contains('off') !== end) return 'Back / Fwd dim at the wrong rank';
             if (!end) continue;
-            b.click(); if (C.phase !== 'player' || !/Already at/.test($('#toast').textContent)) return 'a move past the end used the turn or gave no reason';
+            b.click(); if (C.phase !== 'player' || !/Already at/.test($('#msg').textContent)) return 'a move past the end used the turn or gave no reason';
           }
           if (actions.length !== 4 + combatProvs(u, C).length) return 'combat needs movement, Pass, Flee and the usable items';
           if (!$('#btn-bag').getClientRects().length) return 'no way to check supplies in combat';

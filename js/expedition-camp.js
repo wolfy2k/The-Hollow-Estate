@@ -118,7 +118,7 @@ function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.cam
 function extNewFoes(level){ if(level<=0)return [];
  const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
  const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
-/** Banner line for a camp: what the stretch beyond it holds (wide screens; a phone's banner is two lines, see campArrivalFx). */
+/** Second line of a camp event: what the stretch beyond it holds (wide screens; a phone keeps one sentence, see campArrivalFx). */
 function campDangerLine(c){ const nf=extNewFoes(c),sc=extScaleAt(c);
  return `${Tx('The road beyond grows crueler')} · ${Tx('foes ×{x}',{x:sc.hp.toFixed(1)})}${nf.length?` · ${Tx('new: {x}',{x:nf.slice(0,3).join(', ')+(nf.length>3?'…':'')})}`:''}`; }
 /** Record arrival at a camp: bump the run's camp and, if beyond the best, the persistent best. Returns true for a new best. */
@@ -151,7 +151,7 @@ function roadBonusAtCamp(c){ // the shortest road there: camps lie campGap apart
  const n=Math.max(0,c-(EXP.startCamp||0)),ahead=Math.max(0,c-(EXP.camp||0))*TUNE.exterior.campGap[0];
  return roadBonus('camp',extStepsWalked()+ahead,n); }
 /** One line weighing the camp's choice: what riding home banks safely, what pressing on risks and what Camp c+1 would pay.
-    Leaving by a signpost board never asks, so this (banner + hint) is where the player learns what is at stake. */
+    Leaving by a signpost board never asks, so this event is where the player learns what is at stake. */
 function campStakesLine(c){
  const k=campStakes(),next=k.newBest?` ${Tx('and a new-best')} ◆`:'';
  if(campEmptyHanded(k))return `${Tx('Nothing gathered yet')} · ${
@@ -160,18 +160,18 @@ function campStakesLine(c){
  return `${Tx('Ride home: +{total}g safe',{total:k.total})} · ${
    Tx('Press on: risk {campStakeText} for +{more}g more bonus at Camp {x}{next}',{campStakeText:campStakeText(k),more,x:c+1,next})}`;
 }
-/** Camp arrival feedback: bell, banner, narration, hint. */
+/** Camp arrival feedback: bell, event, story line, hint. */
 function campArrivalFx(room,isBest){
  const found=room.loc&&locationById(room.loc); delete room.loc;
  SFX.bell(); if(isBest)SFX.sparkle();
- const lead=isBest?`${Tx('A new furthest camp')} · ${Tx('+{newBestCrests} ◆ crest',{newBestCrests:TUNE.exterior.newBestCrests})}`:
-   Tx('Safe return with full spoils — or push deeper.');
- if(PORTRAIT){ // two lines: the foes multiplier is already on the top bar's camp track, so the banner only says what is new
-  const nf=extNewFoes(room.camp||0).length;
-  showBanner(Tx('CAMP {camp}',{camp:room.camp}),(isBest?`${Tx('New best camp')} · +${TUNE.exterior.newBestCrests} ◆`:
-    Tx('Ride home +{total}g, or press on and risk it',{total:campStakes().total}))+(nf?` · ${Tx('new foes ahead')}`:''),false,6500,true); }
- else showBanner(Tx('CAMP {camp}',{camp:room.camp}),`${lead}<span class="b-stakes">${esc(campStakesLine(room.camp||0))}</span>`
-  +`<span class="b-danger">${esc(campDangerLine(room.camp||0))}</span>`,false,6500,true);
+ const c=room.camp||0,k=campStakes(),nf=extNewFoes(c).length,more=Math.max(0,roadBonusAtCamp(c+1)-k.bonus);
+ // what the player has to weigh here, in one sentence; wide screens add how much crueler the road gets
+ const sub=campEmptyHanded(k)?Tx('Nothing gathered yet. The next camp pays {x} gold or more.',{x:roadBonusAtCamp(c+1)})
+  :PORTRAIT?Tx(nf?'{total} gold safe, or risk it: new foes ahead.':'{total} gold safe, or risk it for {more} more.',{total:k.total,more})
+  :Tx('Ride home with {total} gold safe, or risk it for {more} more at Camp {x}.',{total:k.total,more,x:c+1});
+ showEvent(isBest?`${Tx(PORTRAIT?'Camp {camp}, new best':'Camp {camp}, your furthest yet',{camp:c})} · +${TUNE.exterior.newBestCrests} ◆`
+  :Tx('Camp {camp}',{camp:c}),esc(sub),
+  {icon:'tent',more:esc(campDangerLine(c)),ms:6500});
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  if(!found)narrate(roomFlavor(room),4800);
@@ -180,8 +180,7 @@ function campArrivalFx(room,isBest){
   :worn?Txn(worn,'{n} hero is badly worn — rest by the fire{x}, or ride home before the next stretch','{n} heroes are badly worn — '
     +'rest by the fire{x}, or ride home before the next stretch',{x:low?` ${Tx('(it relights the lantern too)')}`:''})
   :low?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next stretch')
-  :Tx('{x}Ride the carriage home with +{total}g, or press on and risk {campStakeText} for Camp {x2}',{x:room.rested?'':`${
-    Tx('Rest by the fire first.')} `,total:campStakes().total,campStakeText:campStakeText(campStakes()),x2:(room.camp||0)+1}));
+  :''); // what a ride home pays is in the panel and on its button
  tut('camp',Tx('A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
@@ -239,7 +238,7 @@ function extAtCamp(){
 /** Oil and food are camp-only on the road. Returns true (and says why) when the action must be refused. */
 function campOnlyBlock(kind){
  if(!isExterior()||extAtCamp()||(kind==='oil'&&TUNE.torch.oilOnRoad))return false;
- hint(TUNE.torch.oilOnRoad?Tx('Food can only be eaten at a camp.'):Tx('Oil and food can only be used at a camp.')); return true;
+ msgNote(TUNE.torch.oilOnRoad?Tx('Food can only be eaten at a camp.'):Tx('Oil and food can only be used at a camp.')); return true;
 }
 /** One rest per camp visit: the usual rest heal, taken by the fire. */
 async function restAtCamp(){

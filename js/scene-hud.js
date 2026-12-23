@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-hud.js
-   Expedition shell and HUD DOM around the canvas (party/enemy plates, hints, banners).
+   Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -35,11 +35,11 @@ function renderExpedition(){ const s=scene(); s.ended=false;
    ${uiBtn({size:'bar',id:'btn-menu',cls:'hud-menu',icon:'menu',act:'showExpeditionMenu',aria:Tx('Menu'),
     attrs:'aria-haspopup="dialog"',label:Tx('Menu')})}
   </div>
-  <div id="banner" data-act="dismissBanner"></div>
-  <div id="guide" class="guide" role="status" hidden></div>
+  <div id="msg" data-act="msgTap"></div>
+  <button id="msg-tab" data-act="toggleFightLog" aria-label="${Tx('What happened in this fight')}" hidden>${barIcon('down')}</button>
+  <div id="msg-log" data-act="toggleFightLog" hidden></div>
   <div id="dock">
-   <div id="narrator" data-act="narratorHide"></div>
-   <div id="midstrip"><div id="preview"></div><div id="action-bar"></div><div id="hintbar"></div></div>
+   <div id="midstrip"><div id="preview"></div><div id="action-bar"></div></div>
    <div id="skill-bar"></div>
   </div>
   <div id="minimap" hidden></div>
@@ -48,12 +48,12 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  setLayout(innerWidth,innerHeight); _hudFitKey='';
  if(window.ResizeObserver)new ResizeObserver(hudFit).observe($('#topbar'));
  const cv=$('#game');
- cv.addEventListener('pointerdown',()=>{ if($('#guide')&&!$('#guide').hidden)hideGuide(); });
+ cv.addEventListener('pointerdown',()=>{ hideGuide(); });
  // before the tap handler, so a tip it raises survives
  cv.addEventListener('pointerdown',onCanvasTap);
  cv.addEventListener('pointerup',onCanvasRelease);
  cv.addEventListener('pointercancel',()=>{ scene().press=null; });
- guideReset();
+ msgReset();
  cv.addEventListener('pointermove',onCanvasMove);
  cv.addEventListener('contextlost',e=>{e.preventDefault();});
  cv.addEventListener('contextrestored',()=>{fsRelayout();});
@@ -67,10 +67,10 @@ function renderExpedition(){ const s=scene(); s.ended=false;
   if(leg.eventKind==='ambush'){ s.busy=true; setTimeout(()=>{ s.busy=false;
  if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
  }
- if(!EXP.combat)hint((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared
+ if(!EXP.combat)hint(howTo((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared
   ?Tx('Tap the glowing object to investigate'):(isExterior()?Tx('Tap a signpost board to march forward{kbd}',{kbd:kbd(`${
     Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost board to walk on'):
-    Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`)));
+    Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`))));
  if(!EXP.combat&&(room.type==='battle'||room.type==='boss')&&!room.cleared&&s.suppressAuto!==EXP.room&&!s.busy){
   s.busy=true; setTimeout(()=>{s.busy=false; if(EXP&&!EXP.combat&&UI.screen==='expedition')enterRoomCombat();},750); }
 }

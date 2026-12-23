@@ -3,11 +3,11 @@
 /* ===== Canvas Shell & Top Bar ===== */
 /* Layout contract: the top bar and the bottom dock are RESERVED rows.
    The canvas staging area lives strictly between them, so no button,
-   preview, hint or narrator line can ever cover a character, a door
+   preview or resting message can cover a character, a door
    threshold or the floor band. JS measures both rows and stages the
    fight in the space that remains, in real screen pixels. */
 .game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:154px;
- --dock-ref-explore:134px;--dock-text-explore:40} /* phone, walking: fixed stage reserve; the bottom-up dock overlays the ground below the feet (see setLayout) */
+ --dock-ref-explore:104px;--dock-text-explore:90} /* phone, walking: fixed stage reserve; the bottom-up dock overlays the ground below the feet (see setLayout) */
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
  padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top,0px));
@@ -126,51 +126,80 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 #btn-map{order:6}#btn-retreat{order:7}.hud-menu{order:8}
 .expedition-menu{display:grid;gap:10px;margin-top:16px}
 .expedition-menu button{min-height:44px}
-/* ===== Banner, Bottom Dock & Action Bar ===== */
-#banner{position:absolute;top:calc(var(--top-h,52px) + 4px);left:0;right:0;text-align:center;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;padding:0 12px}
-#banner.show{opacity:1}
-#banner .b-main{font-family:Cinzel,serif;font-weight:900;font-size:clamp(22px,4.6vw,46px);color:#f6ead0;letter-spacing:.1em;text-shadow:0 3px 0 #000,0 0 30px rgba(232,163,61,.65);line-height:1.08}
-#banner .b-sub{font-style:italic;font-size:clamp(14px,2.2vw,19px);color:#e8dcc0;text-shadow:0 2px 10px #000;margin-top:2px}
-#banner .b-danger{display:block;margin-top:4px;font-style:normal;font-family:Cinzel,serif;font-weight:700;letter-spacing:.05em;
- font-size:calc(15px*var(--ts,1));color:#ffbfa3;text-shadow:0 2px 0 #000,0 0 12px #000,0 0 22px rgba(0,0,0,.9)}
-#banner .b-stakes{display:block;margin-top:6px;font-style:normal;font-family:Cinzel,serif;font-weight:700;letter-spacing:.05em;
- font-size:calc(15px*var(--ts,1));color:#ffe08c;text-shadow:0 2px 0 #000,0 0 12px #000,0 0 22px rgba(0,0,0,.9)}
-#banner.danger .b-main{color:#ffb3a3;text-shadow:0 3px 0 #000,0 0 30px rgba(200,40,40,.8)}
-/* Bottom dock: narrator strip / mid strip (preview|actions|hint) / skill
-   row. Each row is only as tall as its content: empty rows collapse to
-   nothing, so during an enemy turn the dock is one compact status line
-   and the painted stage foreground shows where the tall reserved box
-   used to sit. In combat the ground line does NOT follow the dock: JS anchors the
-   staging band to --dock-ref (the player-turn dock height) regardless of
-   the dock's current height, so the floor never jumps between turns. */
+/* ===== Message Panel ===== */
+/* The one place the game talks (js/scene-message.js): under the top bar on wide screens, between the two rows on phones (--msg-y,
+   setLayout), just above the dock on a phone held sideways. The dock below holds only controls. */
+#msg,#msg-log{position:absolute;z-index:7;left:50%;top:calc(var(--top-h,52px) + 12px);transform:translateX(-50%);
+ width:min(600px,calc(100% - 24px));color:#f0e4c4;text-align:left}
+#msg{display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .22s}
+#msg.show{opacity:1}
+#msg.under-log{visibility:hidden}
+#msg:is(.m-event,.m-gain,.m-tip){padding:10px 14px;border:1px solid var(--line-strong);border-radius:8px;
+ background:linear-gradient(180deg,rgba(14,13,12,.95),rgba(6,8,11,.97));box-shadow:0 8px 26px rgba(0,0,0,.6)}
+#msg.show:is(.m-event,.m-gain,.m-tip){pointer-events:auto;cursor:pointer}
+#msg.show.m-tip{cursor:default}
+#msg.bad{border-color:#b8463c;background:linear-gradient(180deg,rgba(58,14,16,.95),rgba(24,7,10,.97))}
+#msg.m-line{justify-content:center;text-align:center}
+#msg.m-line p{margin:0;padding:7px 18px;max-width:100%;border-radius:8px;background:rgba(6,8,11,.8);
+ font-size:calc(17.5px*var(--ts,1));line-height:1.25;text-shadow:0 1px 4px #000;text-wrap:balance}
+#msg.story p{font-style:italic}
+#msg.hint p{color:#d8c89e;font-size:calc(15px*var(--ts,1))}
+#msg .foe{color:#ffab9e}
+#msg .m-med{flex:none;width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(201,164,92,.55);border-radius:50%;
+ background:rgba(0,0,0,.35)}
+#msg .m-med .bi{width:27px;height:27px;stroke:#e8cf94}
+#msg.bad .m-med{border-color:rgba(255,140,120,.6)}
+#msg.bad .m-med .bi{stroke:#ffb3a3}
+#msg .m-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.m-title{font-family:Cinzel,serif;font-weight:700;font-size:calc(22px*var(--ts,1));line-height:1.15;letter-spacing:.03em;color:#f6ead0}
+#msg.bad .m-title{color:#ffb3a3}
+#msg :is(.m-sub,.m-story,.m-more){font-size:calc(17px*var(--ts,1));line-height:1.25}
+#msg .m-story{font-style:italic;color:#d8c89e}
+#msg .m-more{color:#ffbfa3;font-size:calc(14.5px*var(--ts,1))}
+#msg .m-chips{display:flex;flex-wrap:wrap;gap:2px 16px}
+#msg .m-chip{display:inline-flex;align-items:baseline;gap:6px;font-weight:600;font-size:calc(18.5px*var(--ts,1));line-height:1.3;color:#7fd4c9}
+#msg .m-chip i{flex:none;font-style:normal}
+#msg .m-chip.gold{color:#ffd76a}#msg .m-chip.bust{color:#c9a7e8}
+#msg .btn{flex:none}
+/* where the panel rests on the player's turn: a small tab that opens the log of this fight */
+#msg-tab{position:absolute;z-index:7;left:50%;top:calc(var(--top-h,52px) + 8px);transform:translateX(-50%);width:64px;min-height:30px;padding:0;
+ display:grid;place-items:center;border:1px solid rgba(201,164,92,.45);border-radius:15px;background:rgba(8,10,14,.74);box-shadow:none}
+#msg-tab::after{content:'';position:absolute;inset:-7px -4px} /* a 44 px target */
+#msg-tab .bi,#msg-log .ml-up .bi{width:18px;height:18px;stroke:#e8cf94}
+#msg-tab[hidden],#msg-log[hidden]{display:none}
+#msg-log{padding:10px 18px 4px;border:1px solid var(--line-strong);border-radius:8px;cursor:pointer;
+ background:linear-gradient(180deg,rgba(14,13,12,.97),rgba(6,8,11,.98));box-shadow:0 10px 30px rgba(0,0,0,.7)}
+#msg-log .ml-rows{max-height:min(270px,38dvh);overflow-y:auto;scrollbar-width:thin}
+#msg-log h4{margin:7px 0 2px;font-family:Cinzel,serif;font-size:calc(13.5px*var(--ts,1));color:var(--gold2)}
+#msg-log p{margin:0 0 3px;font-size:calc(15px*var(--ts,1));line-height:1.25}
+#msg-log p.bad{color:#ffab9e;font-weight:600}#msg-log p.good{color:#9fe8d8;font-weight:600}
+#msg-log .ml-up{display:grid;place-items:center;padding:3px}
+body.reduce-motion #msg{transition:none}
+/* ===== Bottom Dock & Action Bar ===== */
+/* Bottom dock: mid strip (preview | actions) / skill row, controls only. Each row is only as tall as its content: empty rows
+   collapse to nothing, so an enemy turn shows the painted foreground. In combat the ground line does NOT follow the dock: JS
+   anchors the staging band to --dock-ref (the player-turn dock height), so the floor never jumps between turns. */
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;
  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
  background:linear-gradient(180deg,rgba(7,9,12,.38),rgba(14,13,12,.9) 34%,rgba(6,8,11,.96));border-top:1px solid var(--line-strong)}
 /* no bar at all, walking or fighting: the belt, the cards and the text plates float over the painted ground on every screen, and a
    tap between them reaches the scene. */
 .game-shell #dock{border-top:0;background:none;pointer-events:none;-webkit-mask-image:none;mask-image:none}
-.game-shell #dock :is(button,.belt,.n-text,#preview){pointer-events:auto}
+.game-shell #dock :is(button,.belt,#preview){pointer-events:auto}
 /* desktop: the bottom buttons get breathing room above the window edge (phones keep their own dock spacing) */
 @media (min-height:541px) and (orientation:landscape){#dock{padding-bottom:max(env(safe-area-inset-bottom,0px),12px)}}
-#narrator{height:36px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 18px;overflow:hidden;transition:height .28s ease}
-#narrator:empty{height:0;padding-top:0;padding-bottom:0}
-#narrator .n-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;font-size:calc(15.5px*var(--ts,1));line-height:1.18;color:#f0e4c4;text-shadow:0 2px 8px #000;
- display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.36em;opacity:0;transition:opacity .45s}
-#narrator.show .n-text{opacity:1}
-/* dock content rises in from below whenever a NEW set appears (buttons, hint, narration line), the same gesture as the
+/* dock content rises in from below whenever a NEW set appears (buttons), the same gesture as the
    combat dock growing from the bottom; JS only replaces dock content when it changes, so this never replays on a HUD tick */
 /* no opacity in `to`: it would hold at 1 (fill-mode both) and undo a disabled/soft button's own dimming */
 @keyframes dockIn{from{opacity:0;transform:translateY(10px)}to{transform:none}}
-#action-bar.on>*,#hintbar.on,#narrator.show .n-text,#narrator .n-hint{animation:dockIn .28s cubic-bezier(.2,.7,.2,1) both}
+#action-bar.on>*{animation:dockIn .28s cubic-bezier(.2,.7,.2,1) both}
 #action-bar.on>:nth-child(2){animation-delay:.04s}#action-bar.on>:nth-child(3){animation-delay:.08s}
 #action-bar.on>:nth-child(n+4){animation-delay:.12s}
-body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator .n-hint){animation:none}
-#narrator .n-hint{font-style:italic;font-size:calc(14px*var(--ts,1));color:#cdbd93;text-shadow:0 2px 8px #000;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96vw}
+body.reduce-motion #action-bar.on>*{animation:none}
 #midstrip{position:relative;height:0;margin:0 8px;transition:height .28s ease}
 #midstrip:has(>.on){height:calc(44px*var(--ts,1))}
-#preview,#action-bar,#hintbar{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:6px 12px;text-align:center}
-#preview.on,#action-bar.on,#hintbar.on{display:flex}
+#preview,#action-bar{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:6px 12px;text-align:center}
+#preview.on,#action-bar.on{display:flex}
 #preview{background:linear-gradient(180deg,rgba(46,36,16,.92),rgba(24,19,9,.94));border:1px solid var(--amber);border-radius:8px;padding:3px 14px;overflow:hidden;position:absolute}
 #preview .pv-name{font-family:Cinzel,serif;font-weight:700;color:#fff;font-size:calc(15px*var(--ts,1));white-space:nowrap}
 #preview .pv-line{font-size:calc(14.5px*var(--ts,1));color:#e6dcc2;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -232,15 +261,11 @@ body.reduce-motion :is(#action-bar.on>*,#hintbar.on,#narrator .n-text,#narrator 
 #action-bar .dock-leave{border-color:var(--line);border-radius:20px;color:#e2d3aa;background:rgba(8,10,14,.74)}
 #action-bar .dock-leave:hover:not(:disabled){border-color:#ffcf7a;color:#fff;background:linear-gradient(180deg,rgba(84,62,26,.97),rgba(30,22,11,.98))}
 #action-bar .dock-leave:active:not(:disabled){transform:translateY(1px)}
-#hintbar{color:#ffe9b8;font-size:calc(14.5px*var(--ts,1));font-style:italic;text-shadow:0 2px 8px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 /* ===== Skill Cards, Minimap, Lantern & Spoils Panels ===== */
 #skill-bar{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:7px;padding:6px 8px 8px;height:74px;transition:height .28s ease}
 #skill-bar:empty{display:none}
-#skill-bar:has(.turn-status){height:52px;padding-top:4px;padding-bottom:6px}
-/* retreat confirmation is a decision overlay: narrator and skills step
+/* retreat confirmation is a decision overlay: skills step
    aside so it never stacks up over the party's feet */
-#dock:has(#preview.retreat.on) #narrator{height:0;padding-top:0;padding-bottom:0}
-#dock:has(#preview.retreat.on) #narrator>*{display:none}
 #dock:has(#preview.retreat.on) #skill-bar{height:0;padding-top:0;padding-bottom:0;overflow:hidden}
 .skill-card{text-align:left;padding:5px 10px 5px 11px;min-height:0;height:100%;background:linear-gradient(180deg,rgba(36,30,22,.96),rgba(10,10,10,.97));border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 5px 16px rgba(0,0,0,.6);
  position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
@@ -350,15 +375,17 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .hud-btns{gap:5px}
  :root{--bb-pad:5px 9px;--bb-h:36px;--bb-w:38px;--bb-fs:calc(11.5px*var(--ts,1))}
  .hud-btns .torch-line{width:calc(110px*var(--ts,1));padding:0 8px}
- #banner .b-main{font-size:clamp(19px,3.6vw,30px)}
- #banner .b-sub{font-size:calc(13.5px*var(--ts,1))}
- /* short landscape: the plate row owns the top of the stage, so the
-    banner sits at stage centre over the bodies — never colliding with
-    plates or sliding under the toolbar. Soft radial shade behind the
-    text only, no hard-edged band. */
- #banner{top:calc((var(--top-h,44px) + 100dvh - var(--dock-ref,112px))/2 + var(--stage-shift,0px));
-  transform:translateY(-50%);padding:14px 12px;
-  background:radial-gradient(ellipse 62% 100% at 50% 50%,rgba(3,5,9,.52),rgba(3,5,9,0) 72%)}
+ /* the plate row owns the top of a short stage: the panel sits over the ground, just above the dock */
+ #msg{top:auto;bottom:calc(var(--dock-h,0px) + 8px);gap:10px;width:min(520px,calc(100% - 24px))}
+ #msg:is(.m-event,.m-gain,.m-tip){padding:5px 10px}
+ #msg .m-med{width:32px;height:32px}#msg .m-med .bi{width:20px;height:20px}
+ .m-title{font-size:calc(15.5px*var(--ts,1))}
+ #msg :is(.m-sub,.m-story),#msg.m-line p{font-size:calc(14px*var(--ts,1));line-height:1.18}
+ #msg.m-line p{padding:4px 14px}
+ #msg .m-more{display:none}
+ #msg .m-chip{font-size:calc(14.5px*var(--ts,1))}
+ #msg-tab{top:calc(var(--top-h,44px) + 2px);width:44px;min-height:22px}
+ .game-shell:not(.in-combat) #msg{top:calc(var(--top-h,44px) + 5px);bottom:auto} /* walking: the wall and the sky are free, the feet are not */
  .game-shell{--dock-ref:112px;--dk:calc(42px*var(--ts,1))}
  #midstrip:has(.belt,.act-card){height:calc(var(--dk) + 5px)}
  .belt{padding:4px 8px}
@@ -366,17 +393,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .ac-med{width:32px;height:32px}.ac-med .bi{width:20px;height:20px}
  .ac-name{font-size:calc(12px*var(--ts,1));-webkit-line-clamp:1}
  .ac-sub{font-size:calc(11.5px*var(--ts,1))}
- #narrator{height:30px;padding:1px 14px}
- #narrator:empty{height:0;padding-top:0;padding-bottom:0}
- #narrator .n-text{font-size:calc(13px*var(--ts,1));line-height:1.16}
  #midstrip:has(>.on){height:calc(38px*var(--ts,1))}
  #preview .pv-name{font-size:calc(13px*var(--ts,1))}
  #preview .pv-line{font-size:calc(13px*var(--ts,1))}
  #preview button{min-height:32px;padding:4px 12px}
  #action-bar button{padding:5px 9px;min-height:33px;font-size:calc(11.5px*var(--ts,1))}
- #hintbar{font-size:calc(13px*var(--ts,1));white-space:normal;line-height:1.15}
  #skill-bar{height:48px;padding:4px 7px 5px;gap:6px}
- #skill-bar:has(.turn-status){height:46px}
  .skill-card{padding:3px 8px}
  .skill-card .sk-name,.skill-card .sk-pips{flex:none;line-height:1.12}
  .skill-card .sk-name{font-size:calc(12px*var(--ts,1))}
@@ -435,9 +457,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .chip{width:29px;height:29px}
  .loot-chip{font-size:calc(14px*var(--ts,1))}
  .game-shell{--dock-ref:146px}
- #narrator{height:36px;padding:2px 14px}
- #narrator:empty{height:0;padding-top:0;padding-bottom:0}
- #narrator .n-text{font-size:calc(14px*var(--ts,1))}
  #midstrip:has(>.on){height:calc(56px*var(--ts,1))}
  #preview{flex-wrap:wrap;gap:0 10px;padding:3px 86px 3px 10px;align-content:center}
  #preview .pv-line{max-width:100%;flex:0 1 auto;min-width:0}
@@ -452,20 +471,22 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #preview.retreat button{position:static;transform:none}
  #action-bar{flex-wrap:nowrap;gap:3px}
  #action-bar button{padding:5px 2px;min-height:42px;font-size:calc(11px*var(--ts,1));flex:1 1 auto;min-width:0}
- #hintbar{font-size:calc(13.5px*var(--ts,1));white-space:normal}
  #skill-bar{height:60px;padding:6px 6px 8px;gap:5px}
- #skill-bar:has(.turn-status){height:48px}
  .skill-card{padding:5px 4px}
  .skill-card .sk-name{font-size:calc(9.4px*var(--ts,1));padding-right:14px;word-break:keep-all;overflow-wrap:normal;line-height:1.12}
  .skill-card .sk-pips{font-size:calc(8.8px*var(--ts,1));letter-spacing:-.02em}
- /* phone: the banner is an opaque panel inside a band reserved at layout time (--banner-h), never taller, so nothing moves */
- #banner{top:calc(var(--banner-y,44dvh) + var(--stage-shift,0px)*.5);transform:translateY(-50%);height:var(--banner-h,64px);
-  left:10px;right:10px;padding:4px 12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;
-  background:rgba(8,10,16,.94);border:1px solid var(--line-strong,#6b5a3a);border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
- #banner.show{pointer-events:auto;cursor:pointer}
- /* the padding gives háčky (Š, Ě) room inside the clipped line; the margin takes it back from the layout */
- #banner .b-main{font-size:clamp(15.5px,4.3vw,23px);letter-spacing:.05em;line-height:1.06;padding-top:.3em;margin-top:-.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #banner .b-sub{font-size:clamp(12px,3.1vw,14.5px);margin-top:1px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:var(--banner-lines,2);-webkit-box-orient:vertical;overflow:hidden}
+ /* phone: the panel ends just above the party's plates and grows upwards into the band kept free by setLayout */
+ #msg,#msg-log{left:10px;right:10px;width:auto;max-width:620px;margin:0 auto;top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px));transform:translateY(-100%)}
+ #msg{gap:10px}
+ #msg:is(.m-event,.m-gain,.m-tip){padding:7px 10px}
+ #msg .m-med{width:38px;height:38px}#msg .m-med .bi{width:22px;height:22px}
+ .m-title{font-size:calc(16.5px*var(--ts,1))}
+ #msg :is(.m-sub,.m-story),#msg.m-line p{font-size:calc(14.5px*var(--ts,1));line-height:1.2}
+ #msg.hint p{font-size:calc(14px*var(--ts,1))}
+ #msg.m-line p{padding:6px 14px}
+ #msg .m-more{display:none}
+ #msg .m-chip{font-size:calc(15px*var(--ts,1))}#msg .m-chips{gap:0 14px}
+ #msg-tab{left:auto;right:10px;transform:translateY(-100%);top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px))}
  /* walking dock on a phone: belt + one card share a row; with two cards (a camp) the cards sit above the belt.
     A curio: two equal cards, Leave it be below. Never more than two rows. */
  .game-shell:not(.in-combat) #action-bar{flex-wrap:wrap;gap:7px 8px;align-items:stretch;max-width:540px;margin:0 auto} /* tablets: not edge to edge */
@@ -488,16 +509,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
     buttons; a lone hint takes the button row's place. Sized to its content, never centred in a box; the scene does not follow
     it (setLayout anchors to the fixed --dock-ref-explore), and new content only rises in (dockIn). */
  .game-shell:not(.in-combat) #dock{justify-content:flex-end}
- .game-shell:not(.in-combat) #narrator{height:auto;padding:0 8px;margin-bottom:6px;transition:none}
- .game-shell:not(.in-combat) #narrator:empty{margin:0;padding:0}
- .game-shell:not(.in-combat) #narrator :is(.n-text,.n-hint){position:static;max-height:none;text-align:center}
- .game-shell:not(.in-combat) #narrator .n-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  font-size:calc(14px*var(--ts,1));line-height:1.22}
  .game-shell:not(.in-combat) #dock #midstrip{height:auto;margin:0 8px 8px;transition:none}
- .game-shell:not(.in-combat) #midstrip>:is(#preview,#action-bar,#hintbar){position:relative;inset:auto}
+ .game-shell:not(.in-combat) #midstrip>:is(#preview,#action-bar){position:relative;inset:auto}
  .game-shell:not(.in-combat) #action-bar{overflow:visible}
- /* a hint that only repeats a primary button is dropped */
- .game-shell:not(.in-combat) #dock:has(#action-bar .primary) #narrator .n-hint:only-child{display:none}
  #minimap{left:50%;right:auto;transform:translateX(-50%);width:min(340px,94vw)}
 }
 /* ===== Fullscreen, Turn Status & Very Short Landscape ===== */
@@ -513,17 +527,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .fs-btn[aria-pressed="true"]{border-color:var(--amber);color:#ffe9a8}
 .fs-btn[hidden]{display:none}
 ::backdrop{background:#05080d}
-/* turn status is one compact row while an animation/enemy acts; the
-   rows above it collapse and the painted foreground takes the space.
-   The floor stays put because staging anchors to --dock-ref, not to
-   the dock's live height. */
-.turn-status{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;
- padding:2px 22px;background:rgba(8,10,14,.8);border-radius:16px;
- white-space:nowrap;overflow:hidden;justify-self:center;max-width:100%;text-shadow:0 2px 8px #000}
-/* headline in the acting side's intent colour, last log line below it */
-.turn-status .ts-head{font-family:Cinzel,serif;font-weight:700;font-size:calc(14.5px*var(--ts,1));letter-spacing:.05em;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.turn-status .ts-log{font-style:italic;font-size:calc(13px*var(--ts,1));line-height:1.15;color:#cdbd93;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.turn-status .ts-log:empty{display:none}
 /* (the old reserved-height dock kept the floor still by leaving a tall
    empty black box on enemy turns; anchoring the ground line to
    --dock-ref keeps it still without the box) */
@@ -544,15 +547,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .obj-title .ot-l{font-size:calc(12px*var(--ts,1))}
  .chip{width:25px;height:25px}
  :root{--bb-pad:4px 8px;--bb-h:32px;--bb-w:34px}
- #narrator{height:28px}
- #narrator:empty{height:0}
  #midstrip:has(>.on){height:38px}
  #midstrip:has(.belt,.act-card){height:44px}
  #midstrip:has(#preview.retreat){height:38px}
  #preview button{min-height:27px;padding:3px 11px}
  #action-bar button{padding:4px 8px;min-height:36px} /* 29px was too small to hit reliably */
  #skill-bar{height:42px;padding:3px 7px 4px}
- #skill-bar:has(.turn-status){height:40px}
  .skill-card{padding:2px 8px}
  .skill-card .sk-pips{margin-top:0}
 }
@@ -575,36 +575,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 /* wide screens: action buttons keep a comfortable width instead of one stretching across the bar */
 @media (min-height:541px) and (orientation:landscape){#action-bar .act-card{min-width:200px}}
 
-/* ===== Guide Card, Upward Narrator & Combat Supplies ===== */
-.guide{
- position:absolute;top:auto;bottom:calc(var(--dock-h,150px) + 8px);left:50%;right:auto;transform:translateX(-50%);z-index:7;
- width:min(600px,calc(100% - 24px));display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;
- background:rgba(10,12,16,.94);border:1px solid var(--line);border-left:3px solid var(--gold);
- border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.72);transition:opacity .25s}
-body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
-#banner.show ~ .guide{opacity:0;pointer-events:none}
-@media (orientation:landscape){.game-shell.in-combat .guide{left:12px;transform:none;width:min(460px,46%)}}
-.guide[hidden]{display:none}
-@media(max-width:560px){
- .guide{left:10px;right:10px;width:auto;transform:none;bottom:calc(var(--dock-h,160px) + 6px);padding:6px 8px 6px 10px;gap:8px}
- .guide p{font-size:calc(12.5px*var(--ts,1));line-height:1.22}
- .guide-ok{min-height:34px;padding:4px 10px}
-}
-.guide p{flex:1;min-width:0;font-style:normal;font-size:calc(14px*var(--ts,1));line-height:1.28;color:#f0e4c4}
-.guide-ok{flex:none;min-height:38px;padding:6px 12px;font-size:calc(12.5px*var(--ts,1))}
-#narrator{position:relative;overflow:visible}
-#narrator .n-text,#narrator .n-hint{
- position:absolute;left:6px;right:6px;bottom:0;min-height:100%;display:flex;align-items:center;justify-content:center;
- white-space:normal;text-overflow:clip;-webkit-line-clamp:unset;-webkit-box-orient:unset;
- max-width:none;max-height:min(132px,24dvh);overflow-y:auto;scrollbar-width:thin;padding:2px 10px;line-height:1.18}
-#narrator .n-text{background:rgba(6,8,11,.55);border-radius:6px}
-/* each line of text floats on its own dark plate, only as wide as the text */
-.game-shell :is(#narrator .n-text,#narrator .n-hint,#hintbar){width:fit-content;max-width:calc(100% - 20px);height:fit-content;
- min-height:0;margin:0 auto;padding:0 16px;border:solid transparent;border-width:4px 0;border-radius:16px;
- background:rgba(8,10,14,.74)} /* the 4px are border, not padding: a clamped line must not peek out below the text */
-.game-shell #narrator :is(.n-text,.n-hint){left:0;right:0;bottom:5px}
-.game-shell #hintbar{margin:auto}
-@media (max-height:540px) and (orientation:landscape){#narrator .n-text,#narrator .n-hint{padding:0 10px;line-height:1.1}}
+/* a very short phone: the medallion gives its width to the words, so an event stays two lines and off the figures */
+@media (max-height:700px) and (orientation:portrait){#msg .m-med{display:none}}
+/* ===== Combat Supplies ===== */
 #action-bar button.flee{border-color:#e07a2e}
 .pouch.flee .bi{stroke:#ff9a4a}.pouch.flee .pouch-l{color:#ffd9b0}
 #action-bar button.flee:hover:not(:disabled){border-color:#ff9a4a;box-shadow:0 0 12px rgba(224,122,46,.45)}
@@ -617,8 +590,6 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
   grid-auto-columns:minmax(132px,1fr);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
   scroll-padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain}
  #skill-bar::-webkit-scrollbar{display:none}
- #skill-bar:has(.turn-status){height:48px;display:flex;overflow:hidden;padding-top:4px;padding-bottom:6px}
- #skill-bar:has(.turn-status) .turn-status{flex:0 1 auto;margin:0 auto}
  .skill-card{scroll-snap-align:start;padding:5px 8px 5px 10px}
  .skill-card .sk-name{font-size:calc(11.8px*var(--ts,1));line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
  .skill-card .sk-tags{font-size:calc(11px*var(--ts,1));line-height:1.14;margin-top:1px}
@@ -656,7 +627,7 @@ body.reduce-motion #banner,body.reduce-motion .guide{transition:none}
  .in-combat .chip{width:32px;height:32px}
  .in-combat .chip.active{transform:none;box-shadow:0 0 0 2px var(--amber),0 0 12px rgba(232,163,61,.85)}
  .in-combat #btn-bag{min-width:44px;min-height:44px;padding:0}
- .in-combat #loot-tray,.in-combat #btn-retreat,.in-combat #btn-map,.in-combat [data-act="toggleMap"],.in-combat #narrator{display:none}
+ .in-combat #loot-tray,.in-combat #btn-retreat,.in-combat #btn-map,.in-combat [data-act="toggleMap"]{display:none}
 }
 @media (orientation:portrait) and (max-width:600px){
  .game-shell.in-combat{--dock-ref:183px}

@@ -17,9 +17,9 @@
   So farming the start of the road with a strong party stops paying. Shown before it happens: road foes boards show the full
   gold of a win, embark shows the start camp's multiple and the camp where full pay begins, and a location mission below
   the party gets a "Gold xN" chip.
-  The camp banner, hint and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
+  The camp message and Ride Home confirm weigh "ride home now" against the next camp's bonus, new-best crest and danger.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (+X banked, what pressing on risks and
-  offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp banner and hint already say what is at
+  offers; Stay at camp is the main button). Leaving by a signpost board NEVER asks: the camp message already says what is at
   stake ("Ride home: +860g safe · Press on: risk 860g and all finds for +585g more at Camp 3"). With nothing carried (a fresh start from
   a camp) Ride Home says so and offers Stay / "Ride home anyway".
 - No free rerolls: a trip that turns back before marching a leg (Ride Home or Retreat at the start, nothing found) is idle; so is a Signal Flare
@@ -51,7 +51,7 @@
   Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
   (never more than carried), 10 light; the foes you fled heal `TUNE.combat.fledHeal` (25%) of max HP before the rematch (kills stay). **Bosses cannot be fled** (`isBossFight`). Enemy strength steps up once per camp level
   (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
-  camp banner announces the new strength and foes); ambushes use the stretch they are on;
+  camp message announces the new strength and foes); ambushes use the stretch they are on;
   the road bonus counts steps walked this run (`roadBonus`; crests/busts/trinket still from `exteriorDepthBonus`), so high camps are not free money.
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.

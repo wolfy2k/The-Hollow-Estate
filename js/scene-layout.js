@@ -55,7 +55,7 @@ function setLayout(w,h){
  let dockRef=portrait?150:short?112:150;
  if(shell&&dk){ const cs=getComputedStyle(shell);
   /* Portrait exploration has no skill grid, so it has its own, smaller reference (--dock-ref-explore: the
-     narration line + two button rows). Like combat it is FIXED: a shorter dock shows painted road under
+     two button rows). Like combat it is FIXED: a shorter dock shows painted road under
      the feet, a taller one overlays the foreground, and the heroes never jump between dock states. */
   const ex=portrait&&!combat,v=n=>cs.getPropertyValue(n);
   const ref=parseFloat(v(ex?'--dock-ref-explore':'--dock-ref'));
@@ -90,22 +90,20 @@ function layoutStage(w){
   const plateRoom=124+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1);
   L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
   if(EXP&&EXP.combat)layoutPortraitCombat(staging);
-  const sh=$('.game-shell');
-  if(sh){ // the band: below the signpost/enemy feet, above the party plates (their top is the hard limit, never covered)
-   const bTop=EFLOOR+28,plateTop=FLOOR-L.sprite-84,zone=plateTop-bTop;
-   const bh=clamp(Math.round(zone+16),48,72); // up to 16px of foot/shadow zone may sit under the panel's top edge
-   sh.style.setProperty('--banner-y',Math.round(plateTop-2-bh/2)+'px');
-   sh.style.setProperty('--banner-h',bh+'px'); sh.style.setProperty('--banner-lines',bh>=60?'2':'1'); }
+  // the message panel ends just above the party's plates and grows upwards (css #msg): the plates are never covered
+  const sh=$('.game-shell'),head=EXP&&EXP.combat?combatPlateHeight('hero')+(compactCombatRanks()?8:11):84;
+  if(sh)sh.style.setProperty('--msg-y',Math.round(FLOOR-L.sprite-head-4)+'px');
  }
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;
  L.objFloor=PORTRAIT?EFLOOR+38:FLOOR;
 }
-/* Budget both complete rows: plate + head clearance + figure + rank badge, then an empty central gap. */
+/* Budget both complete rows: plate + head clearance + figure + rank badge, then the central gap
+   the message panel is read in: wide enough for an event on a normal phone, for a quiet line on a very short one. */
 function layoutPortraitCombat(staging){
- const headGap=compactCombatRanks()?8:13;
+ const headGap=compactCombatRanks()?8:11;
  const heroHead=combatPlateHeight('hero')+headGap,enemyHead=combatPlateHeight('enemy')+headGap;
- const gap=clamp(staging*.065,32,48),badge=compactCombatRanks()?10:38,bottom=compactCombatRanks()?14:42;
+ const gap=clamp(staging*.118,40,70),badge=compactCombatRanks()?10:36,bottom=compactCombatRanks()?14:39;
  const room=(staging-3-bottom-heroHead-enemyHead-badge-gap)/2;
  FLOOR=L.stageBot-bottom;
  EFLOOR=L.efloor=L.stageTop+3+enemyHead+Math.max(24,room);
