@@ -488,12 +488,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #msg.hint p{font-size:calc(14px*var(--ts,1))}
  #msg.m-line p{padding:6px 14px}
  #msg .m-chip{font-size:calc(15px*var(--ts,1))}#msg .m-chips{gap:0 14px}
- /* loot: a slim quiet strip across the screen, title left, what it gave right (a story line goes below) */
- #msg.m-gain{padding:6px 14px;gap:10px;box-shadow:none}
+ /* loot: a quiet strip across the screen, tall enough to tap away, title left, what it gave right (a story line goes below) */
+ #msg.m-gain{box-sizing:border-box;min-height:60px;padding:9px 14px;gap:12px;box-shadow:none}
  #msg.m-gain:not(.bad){border-color:var(--line);background:rgba(6,8,11,.72)}
- #msg.m-gain .m-med{width:22px;height:22px;border:0;background:none}
+ #msg.m-gain .m-med{width:28px;height:28px;border:0;background:none}#msg.m-gain .m-med .bi{width:28px;height:28px}
  #msg.m-gain .m-body{flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:1px 14px}
- #msg.m-gain .m-title{font-size:calc(15px*var(--ts,1))}
+ #msg.m-gain .m-title{font-size:calc(16px*var(--ts,1))}
  #msg.m-gain :is(.m-story,.m-sub){flex:1 0 100%;order:1}
  /* on the free ground at the bottom (msgPlace): larger type in a fight when there is room */
  #msg.low{transform:none}
