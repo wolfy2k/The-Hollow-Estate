@@ -9,7 +9,7 @@
   async function setup(best, gold, n = 6) {
     await DEV.toHub({ empty: 1 }); G.path.best = best; G.gold = gold;
     while (G.roster.length < n) G.roster.push(newHero('knight'));
-    G.roster.forEach(h => { h.stress = 0; h.resting = false; h.affliction = null; h.work = null; });
+    G.roster.forEach(h => { h.stress = 0; h.resting = false; h.affliction = null; h.work = null; h.quirks = []; });
     G.store = { food: 0 }; return G.roster;
   }
   /** Build a site and put `h` (level `lv`) to work on `plan` for `weeks` weeks with stop line `stop`. */
@@ -68,11 +68,14 @@
       workRecall(b.id); put('mine', a, 3, 'deep'); const g = G.gold; a.stress = 0; week();
       return (G.gold === g + 540 && a.stress === 8) || 'L4 deep: +' + (G.gold - g) + 'g, stress ' + a.stress;
     });
-    await step('works: a worn "stress taken" trinket counts at work, both ways, and the page says the same', async () => {
+    await step('works: worn trinkets and quirks with "stress taken" count at work, both ways, and the page says the same', async () => {
       const [a] = await setup(5, 5000); put('mine', a, 1, 'seam'); const seam = workPlan('mine');
       const cost = (lv, ...ids) => { a.level = lv; a.trinkets = ids; return weekStress(a, seam); };
       const got = [cost(1), cost(1, 't2'), cost(0, 't2'), cost(3, 't2'), cost(1, 't2', 't11'), cost(1, 't8')].join(); // plain, Locket x3, two, Signet
       if (got !== '8,6,12,3,4,9') return 'stress a week: ' + got;
+      const quirk = (n, ...ids) => { a.quirks = [[...QUIRKS_POS, ...QUIRKS_NEG].find(q => q.n === n).key]; return cost(1, ...ids); };
+      const q = [quirk('Unshakeable'), quirk('Nervous'), quirk('Unshakeable', 't2')].join(); a.quirks = [];
+      if (q !== '6,9,4') return 'quirks, stress a week: ' + q;
       a.level = 1; a.trinkets = ['t2']; a.stress = 0; const n = workStay(a, 'mine', null).n; week();
       return (a.stress === 6 && n === 6) || `a week cost ${a.stress}, said ${n} weeks`;
     });

@@ -35,10 +35,9 @@ function worksFreePlots(){ return worksAllPlots().filter(p=>!worksOnPlot(p)); }
 function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
 /** The plan a site is set to (its TUNE.works numbers). */
 function workPlan(id){ const s=worksData().sites[id]; return TUNE.works.sites[id].plans[s.plan]; }
-/** % less stress at work thanks to the trinkets a hero wears (negative = more). Levels are in stressMult; quirks do not count here. */
-function workStressRes(h){ return Math.min(TUNE.stress.maxRes,(h.trinkets||[]).reduce((a,id)=>{
- const t=TRINKETS.find(x=>x.id===id); return a+(t&&t.mod.stressRes||0); },0)); }
-/** Stress a week of `plan` costs hero `h`: experience halves or doubles it, worn trinkets change it; never less than 1. */
+/** % less stress at work thanks to quirks and worn trinkets (negative = more). Level resistance is left out: see stressMult. */
+function workStressRes(h){ return Math.min(TUNE.stress.maxRes,modsOf(h).stressRes); }
+/** Stress a week of `plan` costs hero `h`: experience halves or doubles it, quirks and worn trinkets change it; never less than 1. */
 function weekStress(h,plan){ const T=TUNE.works,base=plan.stress*T.stressMult[clamp(h.level,0,T.stressMult.length-1)];
  return Math.max(1,Math.round(base*(1-workStressRes(h)/100))); }
 /** What a week of `plan` brings when hero `h` works it: gold, a number of supplies, XP for the hero. */
