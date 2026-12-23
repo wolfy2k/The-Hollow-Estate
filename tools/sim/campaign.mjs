@@ -7,7 +7,7 @@
      3 recruit arrivals until the roster holds --roster heroes (default 8), the most seasoned first: a paid veteran while the gold
        stays above --reserve (or whenever fewer than 4 are ready), else a free one (a week with no party of four has no expedition)
      4 Restock the storehouse (restockProv: the usual road pack)
-     5 the main party (the 4 strongest ready heroes): Tavern for stress 30+, Abbey for 60+ (when a bench hero can stand in),
+     5 the main party (the 4 strongest ready heroes, one of them a healer unless --healer=0): Tavern for stress 30+, Abbey for 60+ (when a bench hero can stand in),
        Sanitarium for an affliction
      6 hero upgrades for the main party (weapon, armour, skill: the lowest one first) while gold stays above --reserve (default 150)
      7 house upgrades for crests/busts (buyUpgrade), the first affordable in --ups order (smith, guild, tavern, coach, abbey,
@@ -21,23 +21,28 @@
      best camp when the stretch beyond reads --fit or better for the fresh party, else par) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
      kit changes are not used. */
 import { makeWorld, parseSets } from './engine.mjs';
-import { wearTrinkets, buyTrinkets, cureQuirk } from './player.mjs';
+import { wearTrinkets, buyTrinkets, cureQuirk, heals } from './player.mjs';
 import { playRoad, ROAD_DEFAULTS } from './road.mjs';
 import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: 'par', par: .65,
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, healer: true, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: 'par', par: .65,
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
 const P_ROT = { on: false };
+/** A healer always marches (--healer=0 = the four strongest, healer or not). Set per campaign. */
+const P_HEALER = { on: true };
 const UPK = { smith: 'S', guild: 'G', tavern: 'T', abbey: 'A', coach: 'C', sanitarium: 'N' };
 
 function mainParty(ctx) {
   // strength first, but a stressed hero rests while a fresher one can go (rotation): 10 stress costs as much as one gear level
   const pow = h => h.level * 10 + h.weapon + h.armor + h.skill - (h.affliction ? 5 : 0) - (P_ROT.on ? h.stress / 10 : 0);
   const ready = ctx.G.roster.filter(ctx.heroReady).sort((a, b) => pow(b) - pow(a)).slice(0, 4);
+  if (P_HEALER.on && ready.length === 4 && !ready.some(h => heals(ctx, h))) { // the weakest of the four makes room, for one at most 2 levels below
+    const nurse = ctx.G.roster.filter(h => ctx.heroReady(h) && heals(ctx, h)).sort((a, b) => pow(b) - pow(a))[0];
+    if (nurse && nurse.level >= ready[3].level - 2) ready[3] = nurse; }
   return ready.length === 4 ? ctx.bestPartyOrder(ready.map(h => h.id)).filter(Boolean) : ready.map(h => h.id);
 }
 
@@ -173,7 +178,7 @@ async function week(w, P, road, bot) {
   if (process.env.SIM_TRACE) process.stderr.write(`  trip ${m ? m.id : 'road'}\n`);
   if (m) {
     const store = { ...G.store }; ctx.UI.party = [...ids]; ctx.UI.mission = m.id; ctx.UI.prov = ctx.fitProv(store);
-    const r = await playMission(w, bot, road.flee); what = `${m.id} ${r.result}`;
+    const r = await playMission(w, bot, road.flee, road.feed); what = `${m.id} ${r.result}`;
     if (r.result !== 'win') P.failed[m.id] = G.week;
   } else {
     const best = ctx.pathBest(), from = P.from === 'adapt' ? Math.max(0, best - w.back) : P.from === 'fit' ? roadFitCamp(ctx, ids, P.fit)
@@ -233,7 +238,7 @@ function milestones(ctx, hist) {
 /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
 export async function oneCampaign(args, P, road, set, seed) {
   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
-  w.back = 4; w.can = P.can; P_ROT.on = !!P.rot; P.failed = {};
+  w.back = 4; w.can = P.can; P_ROT.on = !!P.rot; P_HEALER.on = P.healer !== false; P.failed = {};
   w.run('G=freshGame(); UI.screen="hub";');
   const hist = [], rows = [];
   for (let wk = 1; wk <= args.weeks; wk++) {
@@ -274,8 +279,8 @@ export async function runCampaign(args) {
     mrows.push([v.name + (v.text ? ' ' + v.text : ''), ...MKEYS.map(k => median(ms.map(m => m[k]), k))]);
   }
   const pol = `build ${P.build.join('>')} · ups ${P.ups.join('>')} · roster ${P.roster} · reserve ${P.reserve} · broker ${P.broker}`
-    + ` · fit ${P.fit} (bosses ${P.bossFit}) · road from ${P.from}${P.rot ? ' · rotation' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
-    + ` home hp<${road.hp}% st>=${road.stress} · oil under ${road.oilAt} light`
+    + ` · fit ${P.fit} (bosses ${P.bossFit}) · road from ${P.from}${P.rot ? ' · rotation' : ''}${P.healer ? ' · a healer marches' : ''}, boards ${road.boards}, flee ${road.flee ? 'on' : 'off'},`
+    + ` home hp<${road.hp}% st>=${road.stress}${road.feed ? ` fed to ${road.feed}%` : ''} · oil under ${road.oilAt} light`
     + ` · works ${P.works.join('+') || 'none'}${P.home ? ' · weeks at home' : ''} · can ${[...P.can].join('+') || 'nothing more'}`;
   const seeds = args.seeds > 1 ? '..' + (args.seed + args.seeds - 1) : '';
   out.head = `campaign · ${args.weeks} weeks · bot ${args.bot} · seed ${args.seed}${seeds}`

@@ -2,7 +2,7 @@
    BOTS (the hero policy; enemies always use the game's own AI: enemyAct / nextSkillOf / intentOf):
      naive  first usable skill of the kit (kit order) on the game's default target (first foe; an ally skill: the most hurt ally);
             pass when nothing is usable. The same policy as autoPlay in dev/dev-smoke.js.
-     smart  1) a heal (fx.heal) on the most hurt ally if one is under 50% HP (Death's Door first);
+     smart  1) a heal (fx.healP) on the most hurt ally if one is under 50% HP (Death's Door first);
             2) else the attack with the highest expected damage (dmg range x mult x skill/trinket % x hit chance x (1 - PROT),
                marks counted, an attack on all foes summed), a blow that is expected to kill first;
             3) else the first usable skill (buffs, stress heals); 4) else step one rank if that makes a skill usable, else pass.
@@ -22,7 +22,7 @@ function expDmg(ctx, u, sk, t) {
   const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat;
   const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100;
   const crit = Math.min(1, Math.max(0, (sk.crit || 0) + a.crit) / 100);
-  let dmg = (a.dmg[0] + a.dmg[1]) / 2 * sk.mult * (1 + a.dmgPct / 100) * (1 - d.prot / 100);
+  let dmg = (a.dmg[0] + a.dmg[1]) / 2 * sk.mult * (1 + a.dmgPct / 100) * (1 - d.prot / 100) * ctx.comboMult(sk, t);
   if (t.mark > 0) dmg *= T.markMult;
   return dmg * hit * (1 + crit * (T.critMult - 1));
 }
@@ -30,18 +30,18 @@ function expDmg(ctx, u, sk, t) {
 /** The bot's choice for the active hero: {sk, targets} or {move:±1} or {pass:true}. */
 export function choose(ctx, u, bot) {
   const usable = ctx.usableSkills(u), tgs = sk => ctx.validTargets(u, sk);
-  const many = sk => sk.to === 'self' || sk.to === 'allE' || sk.to === 'allA';
+  const many = sk => sk.to === 'self' || sk.to === 'allE' || sk.to === 'allA' || !!sk.sweep;
   const hurt = ts => [...ts].sort((a, b) => (+b.dd - +a.dd) || (a.hp / a.maxHp - b.hp / b.maxHp))[0];
   const one = sk => { const ts = tgs(sk); return many(sk) ? ts : [sk.to === 'ally' ? hurt(ts) : ts[0]]; };
   if (bot === 'naive') return usable.length ? { sk: usable[0], targets: one(usable[0]) } : { pass: true };
   // smart
-  const heal = usable.find(sk => sk.fx && sk.fx.heal);
-  if (heal) { const t = hurt(tgs(heal)); if (t && (t.dd || t.hp / t.maxHp < 0.5)) return { sk: heal, targets: [t] }; }
+  const heal = usable.find(sk => sk.fx && sk.fx.healP);
+  if (heal) { const t = hurt(tgs(heal)); if (t && (t.dd || t.hp / t.maxHp < 0.5)) return { sk: heal, targets: many(heal) ? tgs(heal) : [t] }; }
   let best = null;
   for (const sk of usable) {
     if (!(sk.mult > 0) || sk.to === 'ally' || sk.to === 'allA' || sk.to === 'self') continue;
     const ts = tgs(sk);
-    if (sk.to === 'allE') { const s = ts.reduce((a, t) => a + Math.min(t.hp, expDmg(ctx, u, sk, t)), 0);
+    if (sk.to === 'allE' || sk.sweep) { const s = ts.reduce((a, t) => a + Math.min(t.hp, expDmg(ctx, u, sk, t)), 0);
       if (!best || s > best.score) best = { sk, targets: ts, score: s }; continue; }
     for (const t of ts) { const e = expDmg(ctx, u, sk, t), s = e >= t.hp ? 1000 + t.maxHp : e;
       if (!best || s > best.score) best = { sk, targets: [t], score: s }; }

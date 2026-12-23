@@ -122,8 +122,12 @@
     hideGuide();
   }
   /** Enter a fight with chosen enemies; hp/stress are per hero (fractions of max / absolute). */
+  /** &enemies=a,b &hp=.5,1 &stress=0,80 &level=N (shown level of the party) &cls=knight,witch,.. (the party's classes, front to back)
+      &pick=3|4|5 (their fourth skill). */
   async function toCombat(p) {
     await toExplore(p);
+    partyHeroes().forEach((h, i) => { const c = (p.cls || '').split(',')[i];
+      if (c) h.cls = c; if (p.level) h.level = +p.level - 1; if (p.pick) h.pick = +p.pick; h.hp = maxHp(h); });
     const keys = (p.enemies || 'hound,servant,servant,doll').split(',');
     const room = EXP.map.rooms[EXP.room];
     room.type = 'battle'; room.cleared = false;

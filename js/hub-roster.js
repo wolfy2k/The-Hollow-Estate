@@ -33,17 +33,19 @@ function levelUpWhy(h){ return !xpProgress(h)?Tx('Max level'):!levelReady(h)?Tx(
 function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.level+1}),pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
  return [Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp}),
    Tx('Damage {x}–{x2} → {x3}–{x4}',{x:st.dmg[0],x2:st.dmg[1],x3:n.dmg[0],x4:n.dmg[1]}),
-  Tx('Stress taken {pc}% → {pc2}%',{pc:pc(-st.stressRes),pc2:pc(-n.stressRes)})]; }
+  Tx('Stress taken {pc}% → {pc2}%',{pc:pc(-st.stressRes),pc2:pc(-n.stressRes)}),
+  ...(()=>{ const sk=skillsAtNext(h).map(x=>x.n); return !sk.length?[]:[`<b class="gold">${sk.length>1
+   ?Tx('New skill: {a} or {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })()]; }
 /** The Level up button: raise one level (the new HP comes filled), then a short flourish on the hero page. */
 function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
  const hp0=maxHp(h); h.level++; h.hp=Math.min(maxHp(h),h.hp+maxHp(h)-hp0);
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
  const head=$('#modal-root .hp-head'); if(head)head.classList.add('lvl-flash');
  toast(Tx('{h} reaches Level {level}',{...heroT(h),level:shownLevel(h)})); }
-function toggleKit(id,i){ const h=heroById(id); if(!h||(G.expedition&&G.expedition.party.includes(id)))return;
- const kit=heroKit(h),n=+i,on=kit.includes(n);
- if(on&&kit.length<=1)return; if(!on&&kit.length>=TUNE.combat.kitSize)return;
- h.kit=on?kit.filter(x=>x!==n):[...kit,n].sort((a,b)=>a-b); SFX.click(); save(); heroDetail(id,'again'); }
+/** Choose the fourth skill (index 3, 4 or 5, the master): free, any time the hero is in the village and has the level. */
+function pickSkill(id,i){ const h=heroById(id),n=+i;
+ if(!h||![3,4,5].includes(n)||!skillOpen(h,n)||(G.expedition&&G.expedition.party.includes(id)))return;
+ h.pick=n; SFX.click(); save(); heroDetail(id,'again'); }
 /* The topbar sits behind the modal: re-render it too so the gold is current. */
 function spentGold(){ popRes('gold'); render(); }
 function upWeapon(id){ heroUp(id,'weapon',p=>Tx('{h}’s weapon reaches level {lvl}',p)); }
@@ -78,4 +80,5 @@ function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.
  G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
  toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, shuffleCoach, toggleKit, unequipTrinket, upArmor, upSkill, upWeapon});
+registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, pickSkill, shuffleCoach,
+  unequipTrinket, upArmor, upSkill, upWeapon});
