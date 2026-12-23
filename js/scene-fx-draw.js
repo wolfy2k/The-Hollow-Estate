@@ -96,16 +96,17 @@ function fxSlashes(ctx,s,dt){ const K=clamp(L.sprite/262,.55,1.15);
   moon(98,46,`rgba(${col},.22)`,1,1.15); moon(94,26,`rgba(${col},.55)`,1,1); moon(92,9,'rgba(255,252,240,.95)',1,.82);
   const tx=Math.cos(a1)*88,ty=Math.sin(a1)*88; fxStamp(ctx,col,tx,ty,26,a*.8); ctx.restore(); }
  s.slashes=(s.slashes||[]).filter(sl=>sl.t<1); }
-/** A wave running out over the ground: a soft band with a bright lip, and light standing up from it while it is young. */
+/** A wave running out over the ground at one figure's feet (it stays inside that figure's place in the rank): a thin bright lip,
+    and light standing up from it while it is young. */
 function fxRings(ctx,s,dt){ for(const r of s.rings||[]){ r.t+=dt*1.7; if(r.t>=1)continue;
- const e=1-Math.pow(1-r.t,2.2),R0=24+e*138,a=Math.pow(1-r.t,1.4);
+ const e=1-Math.pow(1-r.t,2.2),R0=L.sprite*(.1+.18*e),a=Math.pow(1-r.t,1.4);
   ctx.save(); ctx.translate(r.x,r.y); ctx.globalCompositeOperation='lighter';
-  if(!PORTRAIT){ const h=L.sprite*.34*(1-r.t),g=ctx.createLinearGradient(0,-h,0,0); g.addColorStop(0,`rgba(${r.col},0)`);
-   g.addColorStop(1,`rgba(${r.col},${.24*a})`);
+  if(!PORTRAIT){ const h=L.sprite*.26*(1-r.t),g=ctx.createLinearGradient(0,-h,0,0); g.addColorStop(0,`rgba(${r.col},0)`);
+   g.addColorStop(1,`rgba(${r.col},${.2*a})`);
    ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(0,0,R0*.92,R0*.27,0,0,Math.PI); ctx.lineTo(-R0*.86,-h);
     ctx.ellipse(0,-h,R0*.86,R0*.2,0,Math.PI,0,true); ctx.closePath(); ctx.fill(); }
-  ctx.scale(1,.3); const g=ctx.createRadialGradient(0,0,R0*.45,0,0,R0); g.addColorStop(0,`rgba(${r.col},0)`);
-   g.addColorStop(.72,`rgba(${r.col},${.13*a})`);
+  ctx.scale(1,.3); const g=ctx.createRadialGradient(0,0,R0*.7,0,0,R0); g.addColorStop(0,`rgba(${r.col},0)`);
+   g.addColorStop(.6,`rgba(${r.col},${.1*a})`);
   g.addColorStop(.92,`rgba(${r.col},${.95*a})`); g.addColorStop(.95,`rgba(255,250,235,${.8*a})`); g.addColorStop(1,`rgba(${r.col},0)`);
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R0,0,6.283); ctx.fill(); ctx.restore(); }
  s.rings=(s.rings||[]).filter(r=>r.t<1); }
