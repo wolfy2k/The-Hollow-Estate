@@ -48,8 +48,8 @@
 ## Messages (one panel)
 Owner's rule: **one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
 (`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
-- Place: wide screens under the top bar; upright phones on the ground under the party's feet, in larger type when it fits (`msgPlace`, class
-  `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
+- Place: wide screens under the top bar; upright phones at the bottom, 8 px above the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
+  class `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
   turn) it stands just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
   a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: above the dock in a fight, under the top bar while walking.
 - `showEvent(title,sub,{icon,bad,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn

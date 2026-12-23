@@ -126,7 +126,7 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .expedition-menu{display:grid;gap:10px;margin-top:16px}
 .expedition-menu button{min-height:44px}
 /* ===== Message Panel ===== */
-/* The one place the game talks (js/scene-message.js): under the top bar on wide screens, on upright phones under the party's feet
+/* The one place the game talks (js/scene-message.js): under the top bar on wide screens, on upright phones at the bottom, right above the dock
    (.low, msgPlace) or between the two rows while buttons are there (--msg-y, setLayout), just above the dock on a phone held sideways. The dock below holds only controls. */
 #msg,#msg-log{position:absolute;z-index:7;left:50%;top:calc(var(--top-h,52px) + 12px);transform:translateX(-50%);
  width:min(600px,calc(100% - 24px));color:#f0e4c4;text-align:left}
@@ -496,7 +496,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #msg.m-gain .m-title{font-size:calc(16px*var(--ts,1))}
  #msg.m-gain :is(.m-story,.m-sub){flex:1 0 100%;order:1}
  /* on the free ground at the bottom (msgPlace): larger type in a fight when there is room */
- #msg.low{transform:none}
+ #msg{transform:none}#msg.slide{transition:opacity .22s,top .22s ease-out}
  #msg.low.big:is(.m-event,.m-gain,.m-tip){padding:12px 14px;gap:14px}
  #msg.low.big .m-med{display:grid;width:48px;height:48px}#msg.low.big .m-med .bi{width:27px;height:27px}
  #msg.low.big .m-title{font-size:calc(21px*var(--ts,1))}

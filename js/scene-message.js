@@ -4,7 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* One rule: one panel, one message at a time. Every sentence the game says goes through it: on wide screens under the top bar, on a
-   phone on its side just above the dock, on an upright phone at the bottom, in the ground the buttons leave free (msgPlace);
+   phone on its side just above the dock, on an upright phone at the bottom, right above the buttons (msgPlace);
    the dock holds only controls and the figures carry only numbers and states.
    line  - quiet, no frame: an enemy's attack, story, a hint. Leaves when it is read or no longer true.
    event - Death's Door, a death, a breakdown, a boss's turn, a camp. Nothing overwrites it; a fight waits for it (msgHold).
@@ -39,20 +39,22 @@ function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performan
  clearTimeout(M.t);
  const next=[...M.events,M.line,M.hint,M.gain].filter(m=>m&&m.until!=null&&m.until>now&&m.until<Infinity).map(m=>m.until-now);
  if(next.length)M.t=setTimeout(msgSync,Math.min(...next)+8); } // check-ok: reading time is real time
-/** Upright phones: the panel stands under the party's feet (in a fight in large type when there is room), wherever the dock
-    leaves the ground free (an enemy's turn, a won fight, the road). With buttons there (your turn, a camp, a curio) it goes
-    between the two rows. Called for a new message and by setLayout when the dock changes. */
-function msgPlace(){ const el=$('#msg'),M=MSG; if(!el)return; const C=EXP&&EXP.combat,now=performance.now();
+/** Upright phones: the panel stands at the bottom, right above the dock (on the very bottom when the dock is empty), and rides up
+    when buttons come (slide: the same message moves, a new one just appears). Where the dock leaves no room for it under the
+    party's feet it goes between the two rows. In a fight the type is large when there is room.
+    Called for a new message and by setLayout when the dock changes. */
+function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C=EXP&&EXP.combat,now=performance.now();
  const grew=L.dock>M.dock+20; M.dock=L.dock;
- if(!PORTRAIT){ el.classList.remove('low','big'); el.style.top=''; return; }
+ if(!PORTRAIT){ el.classList.remove('low','big','slide'); el.style.top=''; return; }
  const was=el.classList.contains('low');
  if(grew&&was&&(M.cur||now-M.lowAt<700))dockHold(); // buttons rise where the panel was just read: a late tap must not press one
  if(!M.cur)return;
- const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),free=VH-L.dock-8-feet;
+ const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),bottom=VH-L.dock-8;
  el.classList.add('low'); el.classList.toggle('big',!!C&&M.cur.kind!=='gain'); // loot and the road stay small
- if(el.offsetHeight+6>free)el.classList.remove('big');
- const h=el.offsetHeight,fits=h<=free;
- el.classList.toggle('low',fits); el.style.top=fits?Math.round(feet+Math.min(18,(free-h)/2))+'px':'';
+ if(el.offsetHeight+6>bottom-feet)el.classList.remove('big');
+ const h=el.offsetHeight,fits=h<=bottom-feet;
+ el.classList.toggle('slide',slide); el.classList.toggle('low',fits);
+ el.style.top=Math.round((fits?bottom:L.msgY)-h)+'px';
  if(!fits&&was&&C&&M.cur===M.line){ M.line=null; msgSync(); } } // the blow has landed: its line does not jump up
 /** The dock takes no taps for a quarter of a second. */
 function dockHold(){ const d=$('#dock'); if(!d)return; d.classList.add('hold');
