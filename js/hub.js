@@ -38,7 +38,8 @@ function titleParallax(e,el){ if(reducedMotion())return;
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
 function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal(
-   Tx('Start a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); }); return; }
+   Tx('Start a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
+   Tx('Start a new campaign')); return; }
  G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal(Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '

@@ -5,7 +5,8 @@
 'use strict';
 /* Focus: the opener is remembered and refocused on close; a re-render of an
    open modal (settings toggles) refocuses the matching data-act control;
-   a village page takes the focus itself, never its first button: that one often spends gold, and Enter would press it.
+   a village page and Settings take the focus themselves, never their first button (Enter would spend gold or change a setting);
+   `data-focus` marks the button a dialog starts on instead of its first (the safe answer of a question).
    Tab/Shift+Tab wrap inside the dialog. Esc and the backdrop still close it. */
 let _modalOpener=null;
 function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
@@ -14,7 +15,8 @@ function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0
  $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="panel modal" role="dialog" aria-modal="true"
   tabindex="-1"><button class="ghost modal-x" aria-label="${Tx('Close')}" data-act="closeModal">✕</button>${html}</div></div>`;
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
-  const first=()=>m.querySelector('.vm-head,.ros')?m:m.querySelector('button:not(.modal-x)');
+  const first=()=>m.querySelector('.vm-head,.ros,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
+  if(!had&&UI.screen==='hub')toastHide(); // a message about the last page does not follow onto this one
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);
    if(!t&&inM)t=first();
@@ -29,14 +31,15 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#mo
  if(!m.contains(a)||a===m){ e.preventDefault(); (e.shiftKey?f[f.length-1]:f[0]).focus({preventScroll:true}); }
  else if(e.shiftKey&&a===f[0]){ e.preventDefault(); f[f.length-1].focus({preventScroll:true}); }
  else if(!e.shiftKey&&a===f[f.length-1]){ e.preventDefault(); f[0].focus({preventScroll:true}); } });
-function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML='';
+function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML=''; if(had&&UI.screen==='hub')toastHide();
  const r=_modalOpener; _modalOpener=null;
  if(had&&r&&r.isConnected&&r.focus&&!r.disabled)try{ r.focus({preventScroll:true}); }catch(e){} }
 let _confirmCb=null;
-function confirmModal(msg,cb){ _confirmCb=cb;
+/** Ask before something that cannot be undone. `yes` names what the button does; the way back holds the focus, so Enter is safe. */
+function confirmModal(msg,cb,yes=Tx('Yes, do it')){ _confirmCb=cb;
  modal(`<h2>${Tx('Are you certain?')}</h2><p style="margin:10px 0">${msg}</p>
- <div class="row" style="margin-top:16px"><button class="primary" data-act="confirmYes">${Tx('Yes, do it')}</button>
- <button class="ghost" data-act="closeModal">${Tx('No, go back')}</button></div>`); }
+ <div class="row" style="margin-top:16px"><button class="primary" data-act="confirmYes">${yes}</button>
+ <button class="ghost" data-focus data-act="closeModal">${Tx('No, go back')}</button></div>`); }
 let _narratorCb=null;
 function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`<div style="text-align:center;padding:14px 6px">
  <div class="narrator" style="font-size:22px">“${line}”</div>
@@ -51,32 +54,25 @@ function showExpeditionMenu(){ SFX.click();
   <button data-act="toggleMuteScene" aria-pressed="${muted}">${Tx('Sound: {x}',{x:muted?Tx('off'):Tx('on')})}</button>
   ${fsBtn('',true)}
  </div>`); }
+/** One On/Off setting; `attrs(on)` = the data-act attributes of each button. The pair never splits over two lines. */
+function setRowHTML(label,isOn,attrs,note=''){ const b=(on,t)=>`<button class="ghost ${isOn===on?'sel':''}" aria-pressed="${isOn===on}" ${
+  attrs(on)}>${t}</button>`;
+ return `<div class="row set-row"><span class="set-lab">${label}</span><span class="set-tog" role="group" aria-label="${label}">${
+  b(true,Tx('On'))}${b(false,Tx('Off'))}</span>${note?`<span class="small set-note">${note}</span>`:''}</div>`; }
 function showSettings(){ SFX.click(); const st=settings();
  modal(`<h2>${Tx('Settings')}</h2>
  <p class="small" style="margin:8px 0">${Tx('Saved with your campaign in this browser.')}</p>
- <div class="grid" style="gap:10px;margin-top:12px">
+ <div class="grid set-list" style="gap:10px;margin-top:12px">
   ${langRowHTML()}<div class="row"><span style="flex-basis:100%">${Tx('Text size')}</span>
    ${/** @type {[number,string][]} */([[0.92,Tx('Small')],[1,Tx('Normal')],[1.14,Tx('Large')],[1.28,
-     Tx('Largest')]]).map(([v,n])=>`<button class="ghost ${Math.abs((st.text||1)-v)<.01?'sel':''}" aria-pressed="${Math.abs((st.text||1)-v)<.01}" style="flex:1;padding:10px 4px" data-act="setSetting" data-a1="text" data-a2="${v}">${n}</button>`).join('')}</div>
-  <div class="row"><span style="min-width:170px">${Tx('Reduced motion')}</span>
-   <button class="ghost ${st.motion?'sel':''}" aria-pressed="${!!st.motion}" data-act="setSetting" data-a1="motion" data-a2="true">${
-     Tx('On')}</button>
-   <button class="ghost ${!st.motion?'sel':''}" aria-pressed="${!st.motion}" data-act="setSetting" data-a1="motion" data-a2="false">${
-     Tx('Off')}</button>
-   <span class="small">${Tx('Calms snow, shake and drifting art.')}</span></div>
-  <div class="row"><span style="min-width:170px">${Tx('First-run guidance')}</span>
-   <button class="ghost ${!(settings().tutOff||(G&&G.tutDone))?'sel':''}" aria-pressed="${!(settings().tutOff||(G&&G.tutDone))}" data-act="setTutSetting" data-a1="true">${Tx('On')}</button>
-   <button class="ghost ${settings().tutOff||(G&&G.tutDone)?'sel':''}" aria-pressed="${!!(settings().tutOff||(G&&G.tutDone))}" data-act="setTutSetting" data-a1="false">${Tx('Off')}</button>
-   <span class="small">${Tx('First steps in the village, prompts on the first expedition.')}</span></div>
-  <div class="row"><span style="min-width:170px">${Tx('Narration')}</span>
-   <button class="ghost ${st.narration!==false?'sel':''}" aria-pressed="${st.narration!==false}"
-    data-act="setSetting" data-a1="narration" data-a2="true">${Tx('On')}</button>
-   <button class="ghost ${st.narration===false?'sel':''}" aria-pressed="${st.narration===false}"
-    data-act="setSetting" data-a1="narration" data-a2="false">${Tx('Off')}</button>
-   <span class="small">${Tx('The italic story lines. Screen readers still hear them.')}</span></div>
-  <div class="row"><span style="min-width:170px">${Tx('Sound')}</span>
-   <button class="ghost ${!muted?'sel':''}" aria-pressed="${!muted}" data-act="setMutedSetting" data-a1="false">${Tx('On')}</button>
-   <button class="ghost ${muted?'sel':''}" aria-pressed="${muted}" data-act="setMutedSetting" data-a1="true">${Tx('Off')}</button></div>
+     Tx('Largest')]]).map(([v,n])=>`<button class="ghost set-size ${Math.abs((st.text||1)-v)<.01?'sel':''}" aria-pressed="${Math.abs((st.text||1)-v)<.01}" style="padding:10px 4px" data-act="setSetting" data-a1="text" data-a2="${v}">${n}</button>`).join('')}</div>
+  ${setRowHTML(Tx('Reduced motion'),!!st.motion,on=>`data-act="setSetting" data-a1="motion" data-a2="${on}"`,
+    Tx('Calms snow, shake and drifting art.'))}
+  ${setRowHTML(Tx('First-run guidance'),!(st.tutOff||(G&&G.tutDone)),on=>`data-act="setTutSetting" data-a1="${on}"`,
+    Tx('First steps in the village, prompts on the first expedition.'))}
+  ${setRowHTML(Tx('Narration'),st.narration!==false,on=>`data-act="setSetting" data-a1="narration" data-a2="${on}"`,
+    Tx('The italic story lines. Screen readers still hear them.'))}
+  ${setRowHTML(Tx('Sound'),!muted,on=>`data-act="setMutedSetting" data-a1="${!on}"`)}
   ${fsAvailable()?`<div class="row"><span style="min-width:170px">${Tx('Fullscreen')}</span>
    ${fsBtn('ghost',true)}
    <span class="small">${Tx('{kbd}Hides the browser bars. The layout adapts to the display.',{kbd:kbd(`${

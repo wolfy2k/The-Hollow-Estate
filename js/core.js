@@ -67,12 +67,21 @@ function registerFns(fns){ for(const k of Object.keys(fns))ACTION_REG.set(k,fns[
 function actArg(v){ if(v==null)return undefined;
  if(v==='true')return true; if(v==='false')return false;
  if(/^-?\d+(\.\d+)?$/.test(v))return Number(v); return v; }
+/* These spend something and redraw the list, so another hero's button slides under the finger: the second tap of a double tap
+   (same place, within half a second of the redraw, so a slow phone counts too) is dropped. Buying supplies one by one (+1) is
+   meant to be tapped fast and is not here. */
+const TAP_ONCE=new Set(['recruit','relief','treatAffliction','treatQuirk','upWeapon','upArmor','upSkill','buyUpgrade','buyShopTrinket',
+ 'shuffleCoach','dismissYes','workAssign','workRecall','levelUpHero']);
+let _tap={t:-1e4,x:0,y:0};
+/** Whether this click is the second tap of a double tap on a TAP_ONCE button (keyboard and scripted clicks have detail 0). */
+function tapRepeat(e){ return e.detail>0&&e.timeStamp-_tap.t<500&&Math.hypot(e.clientX-_tap.x,e.clientY-_tap.y)<30; }
 document.addEventListener('click',e=>{
  const el=e.target.closest&&e.target.closest('[data-act]');
- if(!el||el.disabled)return;
+ if(!el||el.disabled||tapRepeat(e))return;
  const name=el.dataset.act;
  const fn=ACTIONS[name]||ACTION_REG.get(name);
- if(typeof fn==='function')fn(actArg(el.dataset.a1),actArg(el.dataset.a2),el,e); });
+ if(typeof fn==='function')fn(actArg(el.dataset.a1),actArg(el.dataset.a2),el,e);
+ if(e.detail>0&&TAP_ONCE.has(name))_tap={t:performance.now(),x:e.clientX,y:e.clientY}; });
 /* Keyboard activation for the card-style controls (real <button>s get
    Enter/Space natively, which lands in the click listener above). */
 document.addEventListener('keydown',e=>{

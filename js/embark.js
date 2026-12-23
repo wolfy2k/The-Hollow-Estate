@@ -12,11 +12,15 @@ function partyIds(){ return /** @type {string[]} */(normParty().filter(Boolean))
 function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
  const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&heroReady(h);});
  return ids.length===4; }
-function gotoEmbark(){ SFX.click(); const te=$('#toast'); if(te)te.className='toast';
+/** Four ready heroes in their best ranks, the calm ones first (then roster order);
+    the strained and afflicted only when nobody else is left. */
+function suggestedParty(){ const S=TUNE.stress,load=h=>h.affliction||h.stress>=S.near?2:h.stress>=S.strained?1:0;
+ return bestPartyOrder(G.roster.filter(heroReady).sort((a,b)=>load(a)-load(b)).slice(0,4).map(h=>h.id)); }
+function gotoEmbark(){ SFX.click(); toastHide(); UI.pgIdle=null;
  UI.screen='hub'; markQuestsSeen();
  if(lastPartyValid()){ UI.party=[...G.last.party];
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
- else UI.party=G.roster.filter(heroReady).slice(0,4).map(h=>h.id);
+ else UI.party=suggestedParty();
  normParty();
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
@@ -70,7 +74,8 @@ function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMi
   data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">${i.art?
     `<img class="dt-art" src="assets/${i.art}.webp" alt="">`:'<span class="dt-art dt-road">⛺</span>'}
   <span class="dt-txt"><b>${i.n}</b><small>${dest==='road'?
-    Tx('Camp {pathBest} reached',{pathBest:pathBest()}):Txn(n,'{n} quest','{n} quests')}</small></span></div>`; }
+    pathBest()?Tx('Camp {pathBest} reached',{pathBest:pathBest()}):Tx('No camp reached yet'):
+    Txn(n,'{n} quest','{n} quests')}</small></span></div>`; }
 /** The destination strip (embark step 1): tabs (a veiled one for the next place), the chosen blurb, then the rumour. */
 function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=curDest()==='road';
  return `<div class="dest-tabs">${destinations().map(destTabHTML).join('')}${l?`<div class="dest-tab dest-unknown" aria-disabled="true">
@@ -224,9 +229,10 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
  const head=`<div class="emb-sub"><span class="cz">${Tx('Not in Party')}</span>`
   +`<span class="small">${Tx('{length} ready{x}',{length:free.length,x:rest.length?` · ${
     Tx('{length} away',{length:rest.length})}`:''})}</span>${hint}</div>`;
- if(!avail.length&&!rest.length)return head+`<p class="small pg-empty">${Tx('No heroes available — recruit at the Stagecoach.')}</p>`;
- if(!list.length)return `<div class="emb-drop-empty small">${Tx('Drop a hero here to remove from party')}</div>`;
- const rows=list.map(h=>{ const off=!heroReady(h),tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
+ if(!avail.length&&!rest.length)return head+embarkRecruitHTML(0);
+ if(!list.length)return embarkRecruitHTML(avail.length)
+  +`<div class="emb-drop-empty small">${Tx('Drop a hero here to remove from party')}</div>`;
+ const row=h=>{ const off=!heroReady(h),tags=heroTags(h),nf=!off&&nextRank?rankFit(h,nextRank):null;
   const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div>`
    +`<div class="emb-meta"><span class="small">${roleLine(h.cls)}</span>`
    +`${nf?`<span class="rank-fit ${nf.tone}">${
@@ -236,8 +242,16 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
   const grip=off?'<span class="drag-grip drag-off" aria-hidden="true">⋮⋮</span>'
    :`<span class="drag-grip" aria-hidden="true" title="${Tx('Drag into any rank')}">⋮⋮</span>`;
   return `<div class="pg-row emb-row${off?' pg-off':' emb-drag'}"${off?'':` data-hero="${h.id}"`}>`
-   +`${grip}${pgWho(h,off)}<div class="pg-mid">${mid}</div><div class="pg-acts">${act}</div></div>`; });
- return head+pgList(rows,''); }
+   +`${grip}${pgWho(h,off)}<div class="pg-mid">${mid}</div><div class="pg-acts">${act}</div></div>`; };
+ return head+embarkRecruitHTML(avail.length)+(free.length?pgList(free.map(row),''):'')
+  +pgIdle('embark',Txn(rest.length,'{n} hero is resting or at work','{n} heroes are resting or at work'),rest.map(row)); }
+/** Fewer than four ready heroes (`n`): say so, with the way to more of them. */
+function embarkRecruitHTML(n){ if(n>=4)return ''; const coach=!!villageHouses().coach,full=G.roster.length>=rosterCap();
+ return `<div class="pg-full">${pgWhy(full?Tx('Too few heroes are ready. Those resting are back next week.')
+   :n?Txn(n,'Only {n} hero is ready, and a party needs four. The Stagecoach brings more.',
+    'Only {n} heroes are ready, and a party needs four. The Stagecoach brings more.')
+   :Tx('Nobody is ready, and a party needs four. The Stagecoach brings more heroes.'))}${full?''
+  :uiBtn(coach?{label:Tx('Open the Stagecoach'),act:'hubTab',a1:'coach'}:{label:Tx('Raise the Stagecoach'),act:'hubBuild'})}</div>`; }
 /** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
 function embarkNotesHTML(m,ids,strained){ const road=m.mode==='exterior',cur=startCampChoice();
  const f=road?roadFitAt(ids,cur):partyFit(m,ids),lv=levelWarnText(m,ids),out=[];

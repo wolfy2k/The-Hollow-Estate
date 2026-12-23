@@ -146,8 +146,8 @@ function heroKitHTML(h){ const c=CLASSES[h.cls],kit=heroKit(h),n=TUNE.combat.kit
   ${busy?pgWhy(Tx('On an expedition: the kit is locked until the party returns.'))
    :`<p class="small hs-hint">${Tx('Tap a skill to bring it or leave it home. Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>`}
   <div class="hs-grid">${c.skills.map(card).join('')}</div>`; }
-/** What swapping in trinket t would change against each worn one ('' when nothing is worn). */
-function trinketDiff(h,t){ return h.trinkets.map(eid=>{ const e=TRINKETS.find(x=>x.id===eid); if(!e)return '';
+/** What swapping in trinket t would change against each worn one ('' while a slot is free: nothing would be swapped out). */
+function trinketDiff(h,t){ return h.trinkets.length<2?'':h.trinkets.map(eid=>{ const e=TRINKETS.find(x=>x.id===eid); if(!e)return '';
  const d=[...new Set([...Object.keys(t.mod),...Object.keys(e.mod)])].map(k=>{ const v=(t.mod[k]||0)-(e.mod[k]||0);
   return v?`${v>0?'+':''}${v} ${statName(k)}`:''; }).filter(Boolean).join(', ');
  return Tx('vs {e}: {x}',{e:e.n,x:d||Tx('no stat difference')}); }).filter(Boolean).join(' · '); }
@@ -168,7 +168,7 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
-   Tx('Dismiss {h}? They leave the village for good, with {c}g of severance.{x}',{...heroTF(h),c,x:G.gold<c?` ${
+   Tx('Dismiss {h}? They leave the village for good, and you pay them {c}g of severance.{x}',{...heroTF(h),c,x:G.gold<c?` ${
    Tx('You need {x}g more.',{x:c-G.gold})}`:''})}</span><span class="spacer"></span>
   ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c||!!h.work})}
   ${uiBtn({label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`

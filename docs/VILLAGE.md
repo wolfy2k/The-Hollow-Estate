@@ -163,7 +163,11 @@ Every page: the house picture, name and your purse (`.vm-purse`; the top bar is 
 under it (never what the intro line or a button already says), compact rows, the reason buttons are off said once (`pgWhy`), and the
 house's own upgrade on one bar at the bottom (`pgUpgrade`: pips up to `upMax`, `UPGRADES[].next(l)` = what the next level really gives).
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
-itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70). Rules stay in `hub-town.js` / `hub-roster.js`.
+itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70).
+A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
+(`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) sit at the foot of the screen over a page, above
+the dock while building on a phone, and leave with the page (`toastHide`). The Road Gate suggests calm heroes in their best ranks (`suggestedParty`).
+Rules stay in `hub-town.js` / `hub-roster.js`.
 The Roster dialog (`rosterDialog`, opened by the Roster corner button or a hero tapped on the map) has a fixed height: the hero
 list on the left, the selected hero's page on the right (`heroDetail`), each pane scrolling on its own. ‹ › and the arrow keys step
 through the list's order (`heroStep`); a new hero opens at the top, a redraw keeps both scroll positions. Phones (≤760px) show one pane

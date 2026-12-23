@@ -64,7 +64,7 @@ function villageWorksite(id){ if(_vSwallow||!worksData().sites[id])return; SFX.c
 function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id); SFX.click();
  confirmModal(Tx('Pull down the {n}? Worksites have no charter: building it again costs {c}g.',{n,c}),()=>{
   if(worksDemolish(id)){ UI.vSel=null; SFX.bell(); save(); render(); toast(
-    Tx('The {n} is pulled down. Its plot stays cleared.',{n})); } }); }
+    Tx('The {n} is pulled down. Its plot stays cleared.',{n})); } },Tx('Demolish')); }
 /** Taps in Build mode off any piece while a worksite is placed or selected: no house rules (the plots are outside the grid). */
 function worksGround(e,moved){ const place=worksIsSite(UI.vPlace),sel=!UI.vPlace&&worksIsSite(UI.vSel); if(!place&&!sel)return false;
  if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vgate,.vcamp,.vloc'))return true;
@@ -200,7 +200,7 @@ function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); retu
    Tx('<b>Everyone at work comes home first</b>, so nothing comes in.'):Tx('<b>Nobody is at work</b>, so nothing comes in.')}),()=>{
   if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell();
   popRes('gold'); save(); render();
-  toast(Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})); }); }
+  toast(Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})); },Tx('Stay home')); }
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
   <div class="vm-head"><img class="vm-art" src="assets/${W.img}.webp" alt=""><h2>${W.n}</h2></div>

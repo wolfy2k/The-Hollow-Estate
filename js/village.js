@@ -140,8 +140,8 @@ function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; 
  else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
 function villageNotBuilt(id){ const b=vBuildOf(id),c=b?villageCost(id):0;
- toast(c?Tx('The {house} is not built. Open Build and raise it ({c}g).',{house:b.n,c})
-  :Tx('The {house} is not built. Open Build and raise it (free).',{house:b?b.n:Tx('house')})); }
+ toast(c?Tx('You have not raised the {house} yet. It is in Build ({c}g).',{house:b.n,c})
+  :Tx('You have not raised the {house} yet. It is in Build, for free.',{house:b?b.n:Tx('house')})); }
 /** A village page by its old tab name (checklist buttons, Recruit) mapped onto the house that owns that page. */
 function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster();
  const named=place&&(VBUILD.find(b=>b.n===place)||UPGRADES.find(u=>u.n===place));

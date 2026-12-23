@@ -25,7 +25,7 @@ function villageGuideRaise(id,n){ const name=vBuildOf(id).n;
  if(!UI.vBuild)return {n,t:n===1?Tx('The village lies in ruins. Open <b>Build</b> and raise the {name}, so new heroes can arrive.',{name})
   :Tx('Open <b>Build</b> and raise the {name}, to buy food and oil for the road.',{name}),at:'[data-act="villageBuild"]'};
  if(UI.vPlace)return {n,t:'',at:''}; // the dock already says where to put it
- return UI.vTray?{n,t:Tx('Pick the {name}. It is free',{name}),at:`.vplan[data-a1="${id}"]`}
+ return UI.vTray?{n,t:Tx('Pick the {name}: free to raise',{name}),at:`.vplan[data-a1="${id}"]`}
   :{n,t:Txn(n,'First the {name}: open Add building','Now the {name}: open Add building',{name}),at:'[data-act="villagePlanList"]'}; }
 /** The card over the map. In Build mode the dock's own status line carries the text instead (villagePopHTML). */
 function villageGuideHTML(){ const s=UI.vBuild?null:villageGuideStep();

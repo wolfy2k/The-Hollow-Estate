@@ -206,7 +206,7 @@ function confirmNewCampaign(){ confirmModal(
   Tx('Begin a new campaign? This village, its heroes and its graves will be forgotten — the estate, however, will remember '
     +'everything.'),()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
- G=null; EXP=null; closeModal(); newGame(); }); }
+ G=null; EXP=null; closeModal(); newGame(); },Tx('Begin a new campaign')); }
 function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.gateGo=null; EXP=null; resetSceneAfterRun();
  save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /** The scene as no run left it. */

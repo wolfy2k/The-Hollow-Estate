@@ -780,6 +780,27 @@
       G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
       return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
     });
+    await step('house pages: a double tap acts once, questions and Settings start on a safe button', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 80; h.trinkets = []; }); render();
+      const tap = act => { const b = $(`#modal-root [data-act="${act}"]:not(:disabled)`), r = b.getBoundingClientRect();
+        b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: r.left + 5, clientY: r.top + 5 })); };
+      villageModal('tavern'); const calm = () => G.roster.filter(h => h.stress < 80).length;
+      tap('relief'); tap('relief'); if (calm() !== 1) return 'double tap treated ' + calm() + ' heroes';
+      await DEV.sleep(560); tap('relief'); if (calm() !== 2) return 'a later tap did nothing';
+      closeModal(); confirmModal('?', () => {}, 'Demolish'); if (document.activeElement !== $('[data-focus]')) return 'the question starts on Yes'; closeModal();
+      showSettings(); if (document.activeElement !== $('#modal-root .modal')) return 'Settings starts on a setting'; closeModal();
+      const h = G.roster[0], t = TRINKETS[1]; h.trinkets = [TRINKETS[0].id]; if (trinketDiff(h, t)) return 'a free slot still compares trinkets';
+      h.trinkets.push(TRINKETS[2].id); if (!trinketDiff(h, t)) return 'no comparison with both slots full';
+      return true;
+    });
+    await step('road gate: the suggested party is calm and in its best ranks; too few heroes lead to the Stagecoach', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1' }); while (G.roster.length < 6) G.roster.push(newHero('knight'));
+      G.last = null; G.roster.forEach((h, i) => { h.stress = i === 1 ? 120 : 0; h.resting = false; h.work = null; h.affliction = null; }); gotoEmbark();
+      if (UI.party.filter(Boolean).length !== 4 || UI.party.includes(G.roster[1].id)) return 'party: ' + UI.party.join();
+      if (bestPartyOrder(UI.party).join() !== UI.party.join()) return 'not in the best ranks';
+      G.roster.length = 2; gotoEmbark(); const b = $('.emb-roster [data-act="hubTab"][data-a1="coach"]'); if (!b) return 'no way to the Stagecoach';
+      b.click(); const at = $('#modal-root .vmodal').dataset.vh; closeModal(); return at === 'coach' || 'opened ' + at;
+    });
     await step('notice board: a curable affliction leads to the Sanitarium, never to the Abbey', async () => {
       await DEV.toVillage({ best: '4', freeze: '1' }); G.gold = 5000; const h = G.roster[1]; h.stress = 110; h.affliction = 'Paranoid'; render();
       const mine = () => villageNeeds().tiles.find(t => t.k === 'h' + h.id), t = mine();

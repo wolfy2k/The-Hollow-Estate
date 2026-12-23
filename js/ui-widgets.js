@@ -16,6 +16,8 @@ function toast(msg){ let el=$('#toast');
  el.classList.remove('show'); el.textContent=msg;
  void el.offsetWidth; el.classList.add('show');
  clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,6500)); }
+/** Take the message away at once (its page was closed or another opened). */
+function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
 /* Visible reason under a disabled spend button (touch has no tooltips). */
 function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
 /* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
@@ -100,7 +102,9 @@ function resHTML(pp){ const one=(cls,k,pop,n,word)=>
 /** What popped in the last top bar: an open house page is redrawn right after it and pops its own purse too. */
 let _popNow={};
 function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
- return `<div class="topbar"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
+ // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
+ const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
+ return `<div class="topbar${wide?' tb-wide':''}"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
  ${resHTML(pp)}</div>
  <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
