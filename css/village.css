@@ -142,7 +142,14 @@ body.reduce-motion .vplot{animation:none}
  width:min(780px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(180deg,#14110d,#07090d);
  border:1px solid var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.8);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
-@media (max-width:620px){.vtray{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){ /* a phone: three columns (two with the largest text), the picture on top */
+ .vtray{grid-template-columns:repeat(auto-fill,minmax(max(30%,calc(100px*var(--ts,1))),1fr))}
+ .vplan{display:flex;flex-direction:column;gap:1px;padding:5px 5px 6px;text-align:center;letter-spacing:.01em}
+ .vplan img{width:100%;height:40px}
+ .vplan b,.vplan .vplan-t,.vplan .vplan-d{align-self:center}
+ .vplan .vplan-t{flex-direction:column;align-items:center;line-height:1.1}
+ .vplan .vplan-d{margin-top:2px}
+}
 .village.vport.vbuild .vbr{display:none}
 /* ===== First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press ===== */
 .vguide{position:absolute;z-index:7;left:50%;top:12px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:12px;

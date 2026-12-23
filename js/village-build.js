@@ -29,7 +29,7 @@ function villagePopHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&v
 function villageToRaise(){ const plan=p=>({...p,short:p.why?0:Math.max(0,p.c-G.gold)}),rank=p=>p.why?2:p.short?1:0;
  const houses=villagePlans().map(b=>({id:b.id,img:vHouseImg(b.id),n:b.n,d:b.d,c:villageCost(b.id),why:''}));
  return [...houses,...worksPlans()].map(plan).sort((a,b)=>rank(a)-rank(b)||a.c-b.c); }
-/** Plan tray over the map, two columns on a phone: each plan with its price, what is missing and what it gives. */
+/** Plan tray over the map, three columns on a phone: each plan with its price, what is missing and what it gives. */
 function villageTrayHTML(){ return villageToRaise().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
  return `<button class="vplan" ${no?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
   +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b>`
