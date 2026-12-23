@@ -41,6 +41,7 @@ Three players: **first button** (first usable skill, first foe), **sensible** (w
 
 | Rule | What it does | Where it shows |
 |---|---|---|
+| **The special** | One of the first three skills is what the hero does best (`CLASSES[cls].special`) | The hero's own emblem in a medallion of solid gold and an inner frame on the card, always there; first on the hero page and on the Stagecoach card, with one sentence |
 | **Uses per fight** | Healing and calming skills run out | ◆◇ on the card, "Spent this fight" |
 | **Rest** | Stuns, area attacks and big blows rest 1-3 rounds. The first skill is always ready | The number of rounds in the card's medallion, "Ready in 2 rounds" |
 | **Combos** | A skill hits harder on a foe that is marked, stunned, bleeding, blighted or under half HP | The card glows gold when such a foe is in reach; "+80%" stands over that foe; the preview counts it in |
@@ -51,6 +52,25 @@ Three players: **first button** (first usable skill, first foe), **sensible** (w
 | **Extra turn** | An ally acts again at once; bleeding does not tick on that turn | "+1" on the ally's portrait in the turn order |
 | **Dazed** | A foe that was stunned cannot be stunned again until the end of the next round, but still counts as stunned for combos | ☆ on the plate |
 | **Growing numbers** | Bleed and blight are a share of the hero's weapon hit, heals a share of the target's HP | Cards show plain numbers |
+
+**The moment a special or a combo pays off** (`fxMoment`, `js/scene-fx-draw.js`, with its word from `comboShow`, `js/combat-rules.js`): a stunned foe bursts into ice
+(*SHATTERED*), a sight closes on a marked one (*MARK HIT*), two red cuts on one under half HP (*CUT DEEP*, or *REAPED* when it dies), a bleeding wound opens (*TORN OPEN*),
+life streams from the foe to whoever drinks it (*FEEDS +n HP*), flames climb a hero who pays with blood (*BURNS n HP*). The word belongs to the combo, not to the class.
+
+| Hero | Special |
+|---|---|
+| Lantern Knight | Stand Behind Me |
+| Grave Warden | Reaping Arc |
+| Frost Witch | Ice Shard |
+| Plague Alchemist | Catalyst |
+| Wolf Hunter | Mark Prey |
+| Cantor | Mending Hymn |
+| Antler Reaver | Hart's Hunger |
+| Hussite Flailman | To the Wagons! |
+| Censer Pilgrim | Relic Ward |
+| Hourglass Nun | Turn the Glass |
+| Ember Zealot | Crown of Thorns |
+| Chain Harpooner | Reel In |
 
 Every status is also spelled out on the unit's page. Limits, combos, guard, taunt and the extra turn are explained in one sentence the first time they come up, and the stun chance on screen is now the true one (it used to ignore the foe's resistance).
 

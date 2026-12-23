@@ -19,10 +19,11 @@ function comboMult(sk,t){ return (sk.vs||[]).reduce((a,[k,b])=>a+(foeState(t,k)?
 /** Would the skill get something extra out of this target now? (the glow on the card and on the foe) */
 function comboHot(sk,t){ const fx=sk.fx||{};
  return comboMult(sk,t)>1||!!(fx.detonate&&t.dots.blight)||!!(fx.healIf&&foeState(t,fx.healIf)); }
-/** First-time words for the two rules the cards show: a combo in reach, then a resting or counted skill. One per turn. */
+/** First-time words for what the cards show: the hero's special, a combo in reach, then a resting or counted skill. One per turn. */
 function turnTips(u){ const sks=skillsOf(u);
+ if(tut('special',Tx('The gold medallion marks what this hero does best. Every hero has one such skill.')))return;
  if(sks.some(sk=>skillReady(u,sk)&&validTargets(u,sk).some(t=>comboHot(sk,t)))&&tut('combo',
-  Tx('A gold card is a chance: a foe in reach is in the state that skill waits for, so it does more now.')))return;
+  Tx('A glowing card is a chance: a foe in reach is in the state that skill waits for, so it does more now.')))return;
  if(sks.some(sk=>restLeft(u,sk)>0||(u.used&&u.used[sk.key])))tut('limits',
   Tx('Strong skills rest: the number on the card counts the rounds. Diamonds are the uses left in this fight.')); }
 /** Real chance to stun this target now, in %. */
@@ -55,7 +56,7 @@ const sayOver=(t,msg,col,size=23)=>floater(t.x,fy(t,50),msg,col,size);
 /** What the user pays or gains for using the skill, before it lands. */
 function skillOwn(u,sk,fx){
  if(fx.hpCost){ const n=Math.min(u.hp-1,Math.round(u.maxHp*fx.hpCost));
-  if(n>0){ u.hp-=n; u.hero.hp=Math.round(u.hp); sayOver(u,`−${n}`,'#ff8a7a',26); } }
+  if(n>0){ u.hp-=n; u.hero.hp=Math.round(u.hp); fxMoment('pay',u); sayOver(u,Tx('BURNS {n} HP',{n}),'#ffa05c',27); updateHUD(); } }
  if(fx.selfBlock)u.block=Math.max(u.block||0,fx.selfBlock);
  if(fx.selfBuff)addMod(u,fx.selfBuff,fxRounds(u,fx.selfRounds),sk.key+'*'); }
 /** Block, ward, guard, taunt, strike back, a cure and an extra turn for an ally or the user. */
@@ -76,6 +77,11 @@ function skillBoons(actor,t,fx){ const ring=col=>(scene().rings=scene().rings||[
 function grantTurn(t){ const C=EXP.combat; t.stun=false; C.queue.unshift(t.uid); C.extra=t.uid;
  sayOver(t,Tx('ACTS AGAIN'),'#ffd76a',28); msgLine(Tx('{who} acts again at once.',unitT(t)));
  tut('extra',Tx('A borrowed turn: that hero acts right now, and still keeps their own turn this round.')); }
+/** A foe's state has just made this blow worse: show it and say it (called with the damage number, before the damage is taken). */
+function comboShow(sk,t,lethal){ const k=(sk.vs||[]).map(v=>v[0]).find(v=>foeState(t,v)); if(!k)return;
+ const w={stun:[Tx('SHATTERED'),'#cdf0ff'],mark:[Tx('MARK HIT'),'#ff9ecf'],bleed:[Tx('TORN OPEN'),'#ff8a7a'],
+  low:[lethal?Tx('REAPED'):Tx('CUT DEEP'),'#ff8f6a']}[k];
+ fxMoment(k,t); if(w)sayOver(t,w[0],w[1],28); }
 /** After a hit: blight bursts, the striker or an ally is healed. `fed` = the healIf state held before the blow. */
 async function skillAfter(actor,t,fx,dmg,fed){
  const b=t.dots.blight;
@@ -84,10 +90,12 @@ async function skillAfter(actor,t,fx,dmg,fed){
   clog(Tx('The blight on {target} bursts for {n}.',{target:esc(t.name),n}));
   await damageUnit(t,n,{cause:Tx('Claimed by blight.')}); updateHUD(); await gsleep(TUNE.ms.hitStopHit); }
  if(fx.healSelfP&&fed&&dmg>0&&!actor.dead){ const a=healUnit(actor,actor.maxHp*fx.healSelfP);
-  if(a)sayOver(actor,Tx('+{a} HP',{a}),'#9fe86a',26); }
+  if(a){ fxMoment('drain',t,actor,'225,40,44'); await gsleep(520); actor.glowT=1;
+   sayOver(actor,Tx('FEEDS +{a} HP',{a}),'#9fe86a',28); updateHUD(); } }
  if(fx.leechAlly&&dmg>0){ const h=EXP.combat.heroes.filter(x=>!x.dead).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];
   const a=h?healUnit(h,dmg*fx.leechAlly):0;
-  if(a){ h.glowT=1; sayOver(h,Tx('+{a} HP',{a}),'#8affb0',28); motes(h.x,cy(h),18,'140,255,170'); } } }
+  if(a){ fxMoment('drain',t,h,'120,235,160'); await gsleep(520); h.glowT=1;
+   sayOver(h,Tx('+{a} HP',{a}),'#8affb0',28); motes(h.x,cy(h),18,'140,255,170'); } } }
 /** A hero set to strike back answers a blow that hurt. */
 async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||foe.dead||t.side===foe.side)return;
  const a=unitStats(t),n=Math.max(1,Math.round(R(a.dmg[0],a.dmg[1])*t.riposte.m*(1+a.dmgPct/100)*(1-unitStats(foe).prot/100)));

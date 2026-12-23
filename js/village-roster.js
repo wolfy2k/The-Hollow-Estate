@@ -123,19 +123,20 @@ function skillRanksHTML(s){ const dots=(on,order,cls)=>order.map(r=>`<i class="$
    Tx('Usable from rank {x}',{x:s.from.join(', ')})}">${dots(s.from,[4,3,2,1],'on')}</span>
   <span class="sr-sep">›</span>${to}</span>`; }
 /** Skills by the level that opens them: three from the start, then a fourth to choose, from Level 5 also the master (free swap). */
-function heroKitHTML(h){ const st=heroStats(h),sks=CLASSES[h.cls].skills,busy=!!(G.expedition&&G.expedition.party.includes(h.id));
+function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,busy=!!(G.expedition&&G.expedition.party.includes(h.id));
  const card=i=>{ const s=sks[i],open=skillOpen(h,i),on=heroHasSkill(h,i),pick=i>2,tap=pick&&open&&!on&&!busy,d=skillDmg(s,st);
   const tag=!open?`${barIcon('lock')} ${Tx('Level {level}',{level:skillLevel(i)})}`:pick?on?`✓ ${Tx('Chosen')}`:busy?'':Tx('Choose'):'';
-  return `<div class="hp-skill${on?' on':''}${open?'':' shut'}${tap?'':' lock'}" ${tap
+  return `<div class="hp-skill${on?' on':''}${i===c.special.i?' special':''}${open?'':' shut'}${tap?'':' lock'}" ${tap
    ?`tabindex="0" role="button" data-act="pickSkill" data-a1="${h.id}" data-a2="${i}"
     aria-label="${Tx('Choose {skill}',{skill:esc(s.n)})}"`:''}>
-   <div class="hs-top"><b>${s.n}</b><span class="hs-tag">${tag}</span></div>${skillRanksHTML(s)}
+   <div class="hs-top">${i===c.special.i?emblem(h.cls):''}<b>${s.n}</b><span class="hs-tag">${tag}</span></div>${skillRanksHTML(s)}
    <span class="hs-rules">${[...(d?[Tx('{x} damage',{x:d[0]+'–'+d[1]})]:[]),...skillFacts(s,st)].join(' · ')}</span>
    <span class="small">${s.desc}</span></div>`; };
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
  return `<h3 class="cz hp-h">${Tx('Skills')} <span class="small">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</span></h3>
-  ${row(Tx('From the start'),'',[0,1,2])}
+  ${row(Tx('The special'),c.special.say,[c.special.i])}
+  ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')
     :skillOpen(h,3)?Tx('swap for free, any time in the village'):'',[3,4])}
   ${row(Tx('Level {level}: the master skill',{level:skillLevel(5)}),

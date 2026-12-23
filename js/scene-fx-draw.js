@@ -26,11 +26,11 @@ function fxGroundShade(ctx,x,y,rx,ry,a){ ctx.save(); ctx.translate(x,y); ctx.sca
 function skillElem(skill){ const n=skill.key||'',fx=skill.fx||{};
  if(/Scream|Night Sweat/.test(n))return 'dread';
  if(/Ice|Shard|Frost|Frozen|Winter|Rime|Whiteout|Heartfreeze|Icicle|Icebound|Avalanche|Drift|Chill/.test(n))return 'ice';
- if(/Incendiary|Pyre|Cinder|Blind Fire|Brand|Kindling|Lantern|Lamp|Firedamp/.test(n))return 'fire';
- if(fx.blight||/Spore|Bile|Acid|Noxious|Mire|Rot|Stew|Tonic/.test(n))return 'poison';
+ if(/Incendiary|Pyre|Crown|Cinder|Blind Fire|Brand|Kindling|Lantern|Lamp|Firedamp/.test(n))return 'fire';
+ if(fx.blight||fx.blightP||/Spore|Bile|Acid|Noxious|Mire|Rot|Stew|Tonic/.test(n))return 'poison';
  if(/Bell|Chastise|Radiant|Oath|Chalice|Cross-Staff|Incense|Psalm|Censer/.test(n))return 'holy';
  if(skill.stress||/Stare|Wail|Gaze|Dread|Whisper|Howl|Scream|Dream|Hour|Name|Rules/.test(n))return 'dread';
- return fx.bleed?'blood':'steel'; }
+ return fx.bleed||fx.bleedP?'blood':'steel'; }
 const FX_COL={ice:'170,225,255',fire:'255,150,60',poison:'140,220,90',holy:'255,226,150',dread:'176,130,240',blood:'200,28,30',
  steel:'255,214,150'};
 /** The blow lands: a short flash at the wound and what flies out of it. dir: 1 = struck from the left. */
@@ -55,6 +55,40 @@ function fxImpact(t,skill,dir,big){ const s=scene(),el=skillElem(skill),x=t.x,y=
  else put(big?18:10,'spark',{col:'255,226,176',size:1.9,v:340,grav:300,life:.45});
  if(flesh&&(el==='blood'||el==='steel'))put(el==='blood'?big?26:18:big?16:8,'blood',{col:'158,16,20',size:3,v:250,grav:640,life:.75});
  else if(!flesh&&(el==='blood'||el==='steel'))put(big?14:8,'dust',{col:'176,186,196',size:3,v:170,grav:260,life:.6}); }
+
+/** The moment a special pays off, on top of the plain impact. stun: the frozen foe shatters; mark: the mark closes on it; low: two reaping
+    cuts; bleed: the wound opens; drain: life streams from `t` to `to`; pay: `t` burns with its own blood. */
+function fxMoment(kind,t,to,col){ const s=scene(),x=t.x,y=cy(t),h=UH(t),n=(s.frameMs||16)>30?.5:1,
+  K=clamp(L.sprite/262,.5,1.15),dir=t.side==='enemy'?1:-1;
+ const put=(k,num,o)=>{ for(let i=0;i<num*n;i++){ const a=FR(0,6.283),v=FR(.3,1)*o.v*K,l=FR(.6,1)*o.life;
+  s.particles.push({k,x:x+FR(-1,1)*h*.16,y:y+FR(-1,1)*h*.34,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.up||0)*K,life:l,max:o.life,col:o.col,
+   size:FR(.6,1.4)*o.size*K,grav:o.grav,rot:FR(0,6.28),vr:FR(-9,9)}); } };
+ const add=()=>(s.moments=s.moments||[]).push({kind,t:0,x,y,h,to:to||null,col:col||'255,158,207'});
+ if(kind==='stun'){ put('ice',34,{col:'205,238,255',size:7,v:360,up:90,grav:620,life:1.05});
+  put('ice',16,{col:'205,238,255',size:17,v:250,up:130,grav:680,life:1.2}); groundRing(t,'170,225,255'); }
+ else if(kind==='low'){ for(const [d,at] of [[1,-.3],[-1,-.75]])(s.slashes=s.slashes||[]).push({x:x-d*20,y,t:at,dir:d*dir,col:'255,54,44'});
+  put('smoke',12,{col:'52,30,40',size:20,v:70,grav:-40,life:1.1}); }
+ else if(kind==='bleed')put('blood',34,{col:'176,20,24',size:3.6,v:300,up:60,grav:640,life:.85});
+ else if(kind==='pay'){ put('spark',46,{col:'255,150,60',size:3,v:90,up:210,grav:-120,life:.8}); add();
+  put('smoke',8,{col:'70,40,34',size:20,v:40,up:60,grav:-70,life:1.1}); groundRing(t,'255,130,50'); }
+ if(kind==='mark'||kind==='drain')add(); }
+/** The moments that are drawn: a mark closing on its foe, flames climbing who pays with blood, life drifting to who takes it. */
+function fxMoments(ctx,s,dt){ for(const m of s.moments||[]){ m.t+=dt*(m.kind==='mark'?2.4:m.kind==='pay'?1.15:1.4); if(m.t>=1)continue;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  if(m.kind==='mark'){ const e=1-Math.pow(1-Math.min(1,m.t*1.7),3),r=m.h*(.42-.27*e),a=1-Math.pow(m.t,4); ctx.translate(m.x,m.y);
+   ctx.rotate((1-e)*1.1); ctx.strokeStyle=`rgba(${m.col},${a})`; ctx.lineWidth=3.4;
+   ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.stroke(); ctx.beginPath();
+   for(let i=0;i<4;i++){ const q=i*1.5708,c=Math.cos(q),n=Math.sin(q); ctx.moveTo(c*r*.62,n*r*.62); ctx.lineTo(c*r*1.42,n*r*1.42); }
+   ctx.stroke(); fxStamp(ctx,m.col,0,0,r*1.7,a*.35); }
+  else if(m.kind==='pay')for(let i=0;i<26;i++){ const u=(m.t*2.2+i*.137)%1,a=Math.sin(u*Math.PI)*Math.min(1,(1-m.t)*2.5); // flames
+   const x=m.x+Math.sin(i*2.7)*m.h*.17*(1-u*.55),y=m.y+m.h*(.46-.95*u)+Math.cos(i*1.9)*9,r=m.h*(.16-.08*u);
+   ctx.save(); ctx.translate(x,y); ctx.scale(.62,1.35); fxStamp(ctx,u<.45?'255,170,60':'255,84,30',0,0,r,a);
+   fxStamp(ctx,'255,236,170',0,r*.25,r*.4,a*(1-u)*.8); ctx.restore(); }
+  else for(let i=0;i<20;i++){ const u=clamp(m.t*1.7-i*.034,0,1); if(u<=0||u>=1)continue; const x1=m.to.x,y1=cy(m.to),w=Math.sin(i*2.4);
+   const e=u*u*(3-2*u),x=m.x+(x1-m.x)*e,y=m.y+(y1-m.y)*e-Math.sin(e*Math.PI)*m.h*(.5+.2*w)+w*9;
+   fxStamp(ctx,m.col,x,y,24-8*u,.95); fxStamp(ctx,'255,240,230',x,y,6,.85); }
+  ctx.restore(); }
+ s.moments=(s.moments||[]).filter(m=>m.t<1); }
 
 /* One particle of its kind; ctx is in source-over, globalAlpha is reset by the caller. */
 const FXP=/** @type {Record<string,(ctx:CanvasRenderingContext2D,p:any,a:number)=>void>} */({

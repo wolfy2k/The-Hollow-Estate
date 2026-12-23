@@ -13,6 +13,9 @@ const heroPick=h=>h.pick>3&&h.pick<6&&skillOpen(h,h.pick)?h.pick:3;
 const heroHasSkill=(h,i)=>skillOpen(h,i)&&(i<3||heroPick(h)===i);
 /** The skills a hero takes into combat. */
 function heroSkills(h){ return CLASSES[h.cls].skills.filter((_,i)=>heroHasSkill(h,i)); }
+/** Is this the skill the class is known for? (CLASSES[cls].special) */
+const isSpecial=(cls,sk)=>CLASSES[cls].skills[CLASSES[cls].special.i]===sk;
+const specialSay=cls=>Tx('Special: {say}',{say:CLASSES[cls].special.say});
 /** Skills that open exactly when `h` gains the next level (0-based level h.level+1). */
 function skillsAtNext(h){ return CLASSES[h.cls].skills.filter((_,i)=>TUNE.combat.skillLevels[i]===h.level+1); }
 

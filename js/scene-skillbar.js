@@ -86,7 +86,7 @@ function skillDisabledReason(u,skill){ const rank=rankOf(u)+1;
 /** One card of the skill bar. A limit is always in sight: pips for the uses left, a number in the medallion while the skill rests. The
     card glows while a foe in reach would answer its combo. */
 function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=unitStats(u),role=skillRole(sk);
- const rest=restLeft(u,sk),left=usesLeft(u,sk);
+ const rest=restLeft(u,sk),left=usesLeft(u,sk),sp=!!u.hero&&isSpecial(u.hero.cls,sk);
  const d=skillDmg(sk,st),many=sk.to==='allE'?`${Tx('All')} `:sk.sweep?`${Tx('Each')} `:'';
  const tags=[...(d?[`${many}${d[0]}–${d[1]}`]:[]),...skillTags(sk,st)];
  const hot=!reason&&skillRole(sk)!=='sup'&&validTargets(u,sk).some(t=>comboHot(sk,t));
@@ -94,10 +94,11 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
  const line=rest?Txn(rest,'Ready next round','Ready in {n} rounds'):left===0?Tx('Spent this fight'):tags.slice(0,2).join(' · ');
  const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
   '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
- const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot'].filter(Boolean).join(' ');
+ const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
  return `<button class="skill-card ${cls}" data-act="selectSkill" data-a1="${i}"
-    title="${esc([sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${reason?' — '+esc(reason):''}">
-   <span class="sk-med">${rest?`<b>${rest}</b>`:barIcon(role)}</span><span class="sk-key">${i+1}</span>
+    title="${esc([...(sp?[specialSay(u.hero.cls)]:[]),sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${
+     reason?' — '+esc(reason):''}">
+   <span class="sk-med">${rest?`<b>${rest}</b>`:sp?emblem(u.hero.cls):barIcon(role)}</span><span class="sk-key">${i+1}</span>
    <span class="sk-name">${sk.n}</span>
    <span class="sk-tags">${line}</span>
    <span class="sk-pips">${pips(sk.from,4,true,rankOf(u)+1)} › ${toPips}${uses}</span>

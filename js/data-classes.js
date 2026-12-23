@@ -7,11 +7,14 @@
 /* skills: six per class, opened by hero level (TUNE.combat.skillLevels): 0-2 from Level 1, then one of 3, 4 and 5 = the master (Hero.pick).
    Keys of a skill (dev/types.d.ts, rules in js/combat-rules.js): cd = rounds of rest after use, uses = times per fight, sweep = hits every
    rank in `to`, vs = [[state, bonus]] extra damage to a foe in that state (mark, stun, low, bleed, blight), look = flies as this.
+   special = what this hero does best: i = its skill (one of the first three, so it is always carried), say = in one sentence; it has the
+   hero's emblem (EMBLEM, js/ui-widgets.js) in a gold medallion wherever the skill shows.
    fx shares: healP of the target's max HP; bleedP / blightP = [share of the hero's mean damage, rounds, chance]. */
 /** @type {Record<string,HeroClass>} */
 const CLASSES={
  knight:{name:'Lantern Knight',img:'assets/h-knight.webp',hp:38,dmg:[6,11],spd:4,dodge:5,prot:25,crit:6,
   desc:'A sworn shield of the estate roads. Where this lantern stands, the dark must knock first.',
+  special:{i:2,say:'Steps in front of an ally and takes the blows meant for them.'},
   skills:[
    {n:'Oathblade',from:[1,2],to:[1,2],acc:90,crit:6,mult:1,
     desc:'A sworn cut. Reliable, honest steel.'},
@@ -27,6 +30,7 @@ const CLASSES={
     desc:'Every shutter open at once. The dead look away first.'}]},
  warden:{name:'Grave Warden',img:'assets/h-warden.webp',hp:32,dmg:[7,13],spd:5,dodge:8,prot:10,crit:8,
   desc:'She buries what the estate refuses to keep dead. The halberd is a shovel, after a fashion.',
+  special:{i:2,say:'Cuts down the badly hurt: far more damage to a foe under half HP.'},
   skills:[
    {n:'Halberd Sweep',from:[1,2,3],to:[1,2],acc:86,crit:6,mult:0.72,sweep:1,
     desc:'Long reach, longer grudges.'},
@@ -42,6 +46,7 @@ const CLASSES={
     desc:'Dug in advance. It only wanted somebody to lie in it.'}]},
  witch:{name:'Frost Witch',img:'assets/h-witch.webp',hp:26,dmg:[6,12],spd:6,dodge:10,prot:0,crit:10,
   desc:'Winter lent her its voice, and expects it back with interest.',
+  special:{i:0,say:'Shatters what stands frozen: far more damage to a stunned foe.'},
   skills:[
    {n:'Ice Shard',from:[2,3,4],to:[1,2,3,4],acc:92,crit:12,mult:0.95,vs:[['stun',.5]],look:'ice',
     desc:'A thrown winter, point first.'},
@@ -57,6 +62,7 @@ const CLASSES={
     desc:'The whole season, in one breath.'}]},
  alchemist:{name:'Plague Alchemist',img:'assets/h-alchemist.webp',hp:28,dmg:[5,10],spd:6,dodge:9,prot:5,crit:7,
   desc:'Catalogues the estate’s rot by smell. The rot has begun cataloguing back.',
+  special:{i:2,say:'Makes all the blight in a foe burst at once.'},
   skills:[
    {n:'Acid Flask',from:[2,3,4],to:[1,2,3],acc:92,crit:6,mult:0.6,look:'flask',fx:{blightP:[.45,3,95]},
     desc:'It hisses, then it eats.'},
@@ -72,6 +78,7 @@ const CLASSES={
     desc:'Thirty years of notes, and one page that worked.'}]},
  hunter:{name:'Wolf Hunter',img:'assets/h-hunter.webp',hp:30,dmg:[7,14],spd:7,dodge:14,prot:5,crit:12,
   desc:'Tracked the estate’s hounds for years. Now something else does the tracking, politely, at a distance.',
+  special:{i:1,say:'Marks a prey: the whole party hits it harder, and the Hunter hardest of all.'},
   skills:[
    {n:'Crossbow Bolt',from:[2,3,4],to:[1,2,3,4],acc:94,crit:12,mult:0.9,vs:[['mark',.4]],look:'bolt',
     desc:'One bolt, one argument ended.'},
@@ -87,6 +94,7 @@ const CLASSES={
     desc:'The bolt was saved for one hound. It will do for this.'}]},
  cantor:{name:'Cantor',img:'assets/h-cantor.webp',hp:25,dmg:[4,9],spd:5,dodge:8,prot:5,crit:6,
   desc:'These hymns keep the candles lit and the congregation — mostly — seated.',
+  special:{i:1,say:'The strongest heal there is for a single ally.'},
   skills:[
    {n:'Chastise',from:[2,3,4],to:[1,2,3],acc:90,crit:8,mult:0.85,look:'orb',fx:{mark:1},
     desc:'A rebuke that marks its target.'},
@@ -102,6 +110,7 @@ const CLASSES={
     desc:'For those who came back. All of them, tonight.'}]},
  reaver:{name:'Antler Reaver',img:'assets/h-reaver.webp',hp:36,dmg:[8,14],spd:5,dodge:4,prot:15,crit:9,
   desc:'Wears the stag’s skull so the forest will not know who passes. It knows anyway, and allows it.',
+  special:{i:2,say:'Feeds on a bleeding foe: the blow heals the Reaver.'},
   skills:[
    {n:'Splitting Chop',from:[1,2],to:[1,2],acc:85,crit:10,mult:1.15,
     desc:'Heavy, honest, and a little late.'},
@@ -117,6 +126,7 @@ const CLASSES={
     desc:'The forest runs with the stag for once, not after it.'}]},
  hussite:{name:'Hussite Flailman',img:'assets/h-hussite.webp',hp:40,dmg:[5,10],spd:3,dodge:3,prot:30,crit:5,
   desc:'Once held a wagon-fort against horsemen. The estate’s dead are slower, and fail to impress.',
+  special:{i:1,say:'Draws the foes’ blows away from everyone else.'},
   skills:[
    {n:'Flail Blow',from:[1,2],to:[1,2],acc:88,crit:6,mult:1,
     desc:'Chain and iron. The shield never moves.'},
@@ -132,6 +142,7 @@ const CLASSES={
     desc:'The wagon-fort had a gate. It was left open on purpose.'}]},
  pilgrim:{name:'Censer Pilgrim',img:'assets/h-pilgrim.webp',hp:26,dmg:[4,9],spd:5,dodge:8,prot:5,crit:5,
   desc:'She walked to every shrine on the mountain road. The censer has not gone out since, and neither has her patience.',
+  special:{i:2,say:'Halves the next blows an ally takes, before they land.'},
   skills:[
    {n:'Cross-Staff',from:[1,2,3],to:[1,2],acc:90,crit:5,mult:0.95,fx:{push:1},
     desc:'Blessed and blunt.'},
@@ -147,6 +158,7 @@ const CLASSES={
     desc:'Every shrine on the road had a roof. This is one more.'}]},
  nun:{name:'Hourglass Nun',img:'assets/h-nun.webp',hp:27,dmg:[5,10],spd:6,dodge:8,prot:5,crit:9,
   desc:'Her hourglass runs with something redder than sand. She turns it for the living, mostly.',
+  special:{i:2,say:'Gives an ally another turn, right now.'},
   skills:[
    {n:'Bloodglass',from:[2,3,4],to:[1,2,3,4],acc:90,crit:8,mult:0.6,look:'orb',fx:{bleedP:[.35,3,90]},
     desc:'The red sand runs.'},
@@ -162,6 +174,7 @@ const CLASSES={
     desc:'A whole hour, on loan. Nobody asks from whom.'}]},
  zealot:{name:'Ember Zealot',img:'assets/h-zealot.webp',hp:29,dmg:[7,13],spd:5,dodge:6,prot:0,crit:10,
   desc:'Bound both eyes so the fire would be the only thing left to see. It is enough, apparently.',
+  special:{i:1,say:'Pays with blood for a far heavier blow of fire.'},
   skills:[
    {n:'Blind Fire',from:[2,3,4],to:[1,2,3],acc:94,crit:14,mult:1.2,look:'orb',
     desc:'No need to see it burn.'},
@@ -177,6 +190,7 @@ const CLASSES={
     desc:'The fire asks for something first.'}]},
  harpooner:{name:'Chain Harpooner',img:'assets/h-harpooner.webp',hp:30,dmg:[6,12],spd:5,dodge:9,prot:10,crit:9,
   desc:'Fished the black ponds below the estate until the ponds began fishing back. Kept the chain.',
+  special:{i:1,say:'Drags a foe out of the back row into reach.'},
   skills:[
    {n:'Harpoon Throw',from:[2,3,4],to:[2,3,4],acc:90,crit:8,mult:0.8,look:'bolt',fx:{bleedP:[.32,3,90]},
     desc:'Barbed iron, on a chain.'},

@@ -21,6 +21,7 @@
       if (c.skills.length !== TUNE.combat.skillLevels.length) return k + ' has ' + c.skills.length + ' skills';
       if (!(c.skills[0].mult > 0) || c.skills[0].cd || c.skills[0].uses) return k + ': the first skill must be an attack that is always ready';
       if (c.skills[5].uses !== 1) return k + ': the master skill is not once per fight';
+      if (!(c.special.i < 3) || !c.special.say || !EMBLEM[k]) return k + ' has no special';
       const st = heroStats(newHero(k, 5));
       for (const s of c.skills) {
         if (!skillTags(s, st).length && !(s.mult > 0)) return `${k}: ${s.n} says nothing on its card`;
@@ -44,7 +45,9 @@
     C.activeUid = u.cantor.uid; updateHUD();
     if (skillReady(u.cantor, hymn) || !skillDisabledReason(u.cantor, hymn)) return 'a heal beyond its uses';
     G.tutDone = false; G.tut = {}; settings().tutOff = false; turnTips(u.cantor);
-    if (!G.tut.limits) return 'nobody explains the limits';
+    if (!G.tut.special) return 'nobody explains the gold medallion';
+    if ($$('.skill-card.special .sp-med').length !== 1) return 'the bar does not mark one special';
+    turnTips(u.cantor); if (!G.tut.limits) return 'nobody explains the limits';
     // combos and the honest stun chance
     const shard = skill('witch', 'Ice Shard'), t = foe[0], plain = targetPreview(u.witch, shard, t).dmg[1];
     t.dazed = 2; const hot = targetPreview(u.witch, shard, t).dmg[1];

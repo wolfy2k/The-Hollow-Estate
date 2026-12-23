@@ -216,7 +216,8 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat;
  const pq=scene()._plateQ||[]; scene()._plateQ=[]; pq.forEach(f=>f());
 }
 function drawEffects(ctx,t,dt){ const s=scene();
- fxRings(ctx,s,dt); fxProjectiles(ctx,s,t,dt); fxSlashes(ctx,s,dt); fxImpacts(ctx,s,dt); fxParticles(ctx,s,t,dt); // scene-fx-draw.js
+ fxRings(ctx,s,dt); fxProjectiles(ctx,s,t,dt); fxSlashes(ctx,s,dt); fxImpacts(ctx,s,dt); fxMoments(ctx,s,dt);
+ fxParticles(ctx,s,t,dt); // scene-fx-draw.js
  fxFloaters(ctx,dt,s);
 }
 /* Damage, heal and state floating text. */

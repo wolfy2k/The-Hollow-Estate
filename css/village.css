@@ -711,6 +711,13 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .hp-skill.shut{opacity:.62;border-style:dashed}
 .hs-top{display:flex;align-items:baseline;gap:8px}
 .hs-top b{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-meta);flex:1}
+/* a class's special: the medallion of solid gold (the skill bar has the same, css/expedition.css) */
+.sp-med{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#2a1a08;
+ background:radial-gradient(circle at 38% 28%,#fff0c0,#e3b95c 45%,#9a6b22 100%);box-shadow:0 0 0 1px #2a1a08,0 0 0 2px #d9b365}
+.sp-med .bi{width:68%;height:68%;stroke:#2a1a08;stroke-width:1.9}
+.sp-line{display:flex;align-items:center;gap:10px;margin:2px 0 4px;font-size:var(--fs-meta);line-height:1.3;color:#f0e4c6}
+.sp-line b{display:block;font-family:Cinzel,serif;color:var(--gold2)}
+.hp-skill.special{grid-column:1/-1}.hp-skill.special .hs-top{align-items:center}
 .hs-tag{font-size:var(--fs-meta);color:#b9ad94;white-space:nowrap}
 .hp-skill.on .hs-tag{color:var(--gold2)}
 .hp-skill .small{color:#cdbd93}

@@ -21,8 +21,8 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
  // no camera lean: the lunge, recoil and floaters are the motion
+ skillOwn(actor,skill,fx); if(fx.hpCost)await gsleep(420); // the price is seen before the blow
  await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
- skillOwn(actor,skill,fx);
  for(const t of live){ if(t.dead||actor.dead)continue;
   await skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir);
  }
@@ -142,6 +142,7 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
    if(crit)SFX.crit(); else SFX.hit();
    const dmgSize=crit?48:clamp(30+dmg*1.1,32,44);
    floater(t.x,fy(t,55),(crit?`${Tx('CRIT')} `:'')+dmg,crit?'#ffd76a':dmg>=TUNE.combat.heavyDmgAbs?'#ffb37a':'#ffffff',dmgSize);
+   comboShow(skill,t,lethal);
    clog(Tx(crit?'{who}’s {skill} CRITS {target} for {dmg}.':'{who}’s {skill} hits {target} for {dmg}.',
     {...unitT(actor),skill:skill.n,target:esc(t.name),dmg})); // before the blow lands: "hits for 10", then "is destroyed"
    await damageUnit(t,dmg,{cause:Tx('Slain by {who}.',unitT(actor))});

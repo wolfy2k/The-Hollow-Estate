@@ -17,7 +17,7 @@ interface Scene {
   campSit?: number; campLin?: number; campSitT?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
-  particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[]; /** landed blows still flashing (fxImpact) */ impacts?: any[];
+  particles: any[]; lanternAt?: {x:number,y:number}; floaters: any[]; projectiles: any[]; rings?: any[]; slashes?: any[]; /** landed blows still flashing (fxImpact) */ impacts?: any[]; /** marks closing and life drifting (fxMoment) */ moments?: any[];
   /** the errand hero (expedition-errand.js): u 0..1 along his route, dir 1 out / -1 back / 0 standing; drawn by errandPose() */
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
@@ -79,7 +79,8 @@ interface Skill { key?: string; n: string; from: number[]; to: any; acc: number;
   /** rounds of rest after use; times per fight; hits every rank in `to`; [state, bonus] combos; projectile look (js/combat-rules.js) */
   cd?: number; uses?: number; sweep?: number; vs?: [string, number][]; look?: string }
 interface HeroClass { name: string; img: string; hp: number; dmg: number[]; spd: number; dodge: number; prot: number; crit: number;
-  desc: string; skills: Skill[] }
+  desc: string; skills: Skill[];
+  /** What this hero does best: index of the skill (0-2) and one sentence. */ special: { i: number; say: string } }
 /** A curio (`key` as in Named); outcome rows are [kind, weight, text]. */
 interface Curio { key?: string; n: string; d: string; item?: string; itemLabel?: string; beacon?: number; bare: any[]; withItem?: any[] }
 
