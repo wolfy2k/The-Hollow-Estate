@@ -37,7 +37,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village.js (230) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (201) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-roster.js (179) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
-- js/village-build.js (128) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
+- js/village-build.js (129) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-works.js (210) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
 - js/village-guide.js (40) First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
 - js/embark.js (320) Expedition preparation screen: objective, party of four, provisions.
@@ -119,7 +119,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (210) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-smoke.js (933) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (946) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-works.js (337) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (238) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:79 Curio:82 Unit:85 Provision:101 Mission:105 Place:113 RoadLeg:115 Msg:121 GainChip:123 Combat:125 Room:131 Expedition:147 Game:182 UIState:218
@@ -130,4 +130,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (745) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:729
 
-Total JS: 18347 lines in 107 files.
+Total JS: 18348 lines in 107 files.
