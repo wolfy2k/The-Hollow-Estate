@@ -1,6 +1,7 @@
-# Plan: campaign pace (two options)
+# Plan: campaign pace (three options)
 
-Status: **proposals, not built** (2026-12-23). Option A = the lord's hold (kept in mind), option B = the siege (recommended). Tested in the simulator on a scratch copy of the game; numbers are drafts.
+Status: **proposals, not built** (2026-12-23). Option A = the lord's hold (kept in mind), option B = the siege,
+option C = wounds + siege (recommended). Tested in the simulator on a scratch copy of the game; numbers are drafts.
 
 ## The problem, measured
 48 campaigns of 80 weeks per player. *Strong* = everything the bot can do; *typical* = trinkets and items, no tactics or worksites;
@@ -92,3 +93,36 @@ Watch out:
 - Perkmistr falls about two weeks before the target for the strong player.
 - To show: his wounds and dead guards on the quest card, a Withdraw button that says what it costs, "Resting after the assault" on heroes.
 - A and B can be combined; not measured.
+
+# Option C: wounds + siege
+The owner liked "badly hurt heroes miss a week" and asked whether the bot, not the rule, was at fault. Mostly it was.
+
+**What the bot did wrong:** it turned home only once somebody was nearly dead, carried food home past wounded heroes, and marched without a healer
+when the healer was hurt. Taught two lessons (turn home at a camp under 70 % HP and feed the hurt before leaving; always take a healer), it plays
+today's game about as well as before, and the rule alone no longer hurts the weak (Perkmistr 10 of 16 with and without it). A third lesson,
+"take a green hero on every road trip", was bad play: strong 42 / 72 in today's game.
+
+**The rule:** a hero who comes home under 50 % HP misses one week, under 20 % two weeks. The lord keeps his wounds and dead guards too (option B),
+boss HP x2 (Perkmistr), x2.2 (Krakonoš), and B's extra "the four rest a week" is dropped: their wounds decide. B's help for the second party stays.
+
+Median week (campaigns of 48 that got there), the taught bot everywhere; so "today" differs a little from the tables above:
+
+| Player | | Today | Wounds + help | Wounds + siege + help |
+|---|---|---|---|---|
+| strong | Perkmistr / Krakonoš | 28 (48) / 39 (47) | 28 (48) / 41 (47) | 32 (48) / 49 (48) |
+| typical | | 30 (47) / 46 (43) | 37 (48) / 66 (35) | 42 (47) / 62 (41) |
+| weak | | 64 (30) / - (11) | 64 (34) / - (10) | 52 (40) / - (19) |
+| all | wipes at the two lords | 48 | 79 | 0 |
+| weak | heroes lost | 13 | 13 | 6 |
+
+Heroes used against one lord: 4 today, 6-7 here. Assaults per lord: strong 3-4, typical 4-6, weak 6-9.
+Weeks with nothing new: strong 3 % -> 11 %, typical 16 % -> 17 %, weak 42 % -> 30 %.
+
+Also measured:
+- **Line at 65 % HP:** with the siege strong 34 / 50, but typical 46 / 68 and weak beat Krakonoš 9 of 48. 50 % is the better line.
+- **Line at 65 % HP, no siege:** first 16 campaigns looked superb (weak beat Krakonoš 12), the next 24 did not (7): do not trust 16.
+- **Sanitarium beds that heal wounds for gold:** strong back to 28 / 39, weak beat Krakonoš 2 of 16: buying the wound off kills the rotation.
+- **More ambushes on top (no siege):** at 65 % typical 53 / 73 and no weak campaign of 16 beat Krakonoš; at 50 % close to no ambushes.
+
+Watch out: the strong player still beats Perkmistr about three weeks before the target; the average player becomes the slowest-changed (Krakonoš week 62).
+To show: a wound mark and "back in 1 week" on the hero, a warning line on the HP bar during the trip, and the same line in the trip summary.
