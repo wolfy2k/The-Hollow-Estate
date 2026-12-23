@@ -18,7 +18,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/state.js (202) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/locations.js (228) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (118) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-- js/ui-widgets.js (161) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+- js/ui-widgets.js (169) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (185) Modals, settings, tutorial guide card, help.
 - js/hub.js (182) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (82) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
@@ -50,10 +50,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-fx.js (155) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-message.js (133) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
 - js/scene-hud.js (266) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
-- js/scene-skillbar.js (233) Expedition dock: action bar, combat skill cards and target/retreat preview.
+- js/scene-skillbar.js (234) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (75) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
-- js/scene-supplies.js (73) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
-- js/scene-ways.js (53) The ways on in the expedition dock: every signpost board, door and trail of the scene as one wooden plank of buttons.
+- js/scene-supplies.js (77) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
+- js/scene-ways.js (53) The ways on in the walking belt: every signpost board, door and trail of the scene as a pouch, an icon over one word.
 - js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (170) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
 - js/scene-passes.js (249) Canvas exploration, combat and particle/floater render passes.
@@ -77,7 +77,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-interior-doors.js (144) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
 - js/scene-interior-mine.js (249) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (227) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
-- js/scene-interior-summit-land.js (49) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+- js/scene-interior-summit-land.js (50) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
 - js/scene-interior-summit-scape.js (177) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
 - js/scene-interior-summit-ground.js (98) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-interior-summit-snow.js (106) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
@@ -127,8 +127,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 
 ## css/
 - css/base.css (467) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:131 · Place Banners:185 · Modals & Map Nodes:186 · Embark, Destinations & Party Slots:258 · Short Landscape & Portrait Overrides:344 · Checklist, Toast, Spend Feedback & Mobile Topbar:365
-- css/expedition.css (750) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:128 · Bottom Dock & Action Bar:180 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):228 · Skill Cards, Minimap, Lantern & Spoils Panels:276 · Expedition Summary Overlay:347 · Short Landscape Variant:375 · Portrait Variant:431 · Fullscreen, Turn Status & Very Short Landscape:560 · Combat Supplies:635 · Portrait Combat & 2x2 Skill Grid:640 · Fight Belt (combatBelt):718
+- css/expedition.css (743) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:128 · Bottom Dock & Action Bar:180 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):228 · Skill Cards, Minimap, Lantern & Spoils Panels:273 · Expedition Summary Overlay:344 · Short Landscape Variant:372 · Portrait Variant:436 · Fullscreen, Turn Status & Very Short Landscape:559 · Combat Supplies:622 · Portrait Combat & 2x2 Skill Grid:627 · Fight Belt (combatBelt):705
 - css/fonts.css (54) sections: 
 - css/village.css (745) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:729
 
-Total JS: 18404 lines in 108 files.
+Total JS: 18418 lines in 108 files.

@@ -74,7 +74,15 @@ const BAR_ICONS={
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  sup:'<path d="M12 20.5C7 17 3.5 13.5 3.5 9.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8.5 1.8c0 4.2-3.5 7.7-8.5 11.2z"/>',
  ctl:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6"/>',
- sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>'};
+ sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>',
+ // where a way leads (pouches of the walking belt)
+ spark:'<path d="M12 3c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9z"/>',
+ moon:'<path d="M19.8 14.6A8.6 8.6 0 1 1 9.4 4.2a7 7 0 0 0 10.4 10.4z"/>',
+ ask:'<path d="M7.8 8.4a4.2 4.2 0 1 1 6.2 3.7c-1.4.8-2 1.6-2 3.3M12 19.4v.4"/>',
+ trail:'<path d="M5 21c0-5.5 7.5-5 7.5-9.5S8.5 8 9 3M13 21c0-4.5 6.5-4.5 6.5-9S15 8 15.5 3"/>',
+ door:'<path d="M5.5 20.5V10.5a6.5 6.5 0 0 1 13 0v10M3.5 20.5h17M12 4v16.5M9.8 13v1.6M14.2 13v1.6"/>',
+ gate:'<path d="M3.5 20.5V7.5L6 4l2.5 3.5v13M15.5 20.5V7.5L18 4l2.5 3.5v13M8.5 20.5V13a3.5 3.5 0 0 1 7 0v7.5M2 20.5h20"/>',
+ cross:'<path d="M12 3v18M7 8.5h10M9 21h6"/>',flag:'<path d="M6 21V4h12l-3.5 4 3.5 4H6"/>'};
 /** @param {string} k */
 function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }
 /** The line icon of a provision (PROVISIONS): the same drawing in the storehouse, the pack, the supply belt and in a fight.

@@ -32,7 +32,8 @@ function summitProps(ctx,t,s){ const tr=s.transit;
 function summitSignInfo(r){ const back=r.id===intBackId(EXP.room),m=mission(); let i;
  const sight=doorSight(r); // the light decides, as for the doors and the map
  if(sight===1)i=darkKind(r);
- else if(!sight)i={ic:'?',lbl:torchBand()>0?Tx('Unexplored'):Tx('Unseen in the dark'),col:'#b6d2ec'};
+ else if(!sight)i={ic:'?',col:'#b6d2ec',
+  ...(torchBand()>0?{lbl:Tx('Unexplored'),short:Tx('Unknown')}:{lbl:Tx('Unseen in the dark'),short:Tx('Unseen')})};
  else if(r.peak)i={ic:'✝',lbl:Tx('The summit cross'),col:'#fff1bc'};
  else if(r.type==='boss')i={ic:'☠',lbl:place().bossRoom,col:'#ff8a78'};
  else if(r.alpha&&!r.cleared&&m.objective==='hunt')i={ic:'⚑',lbl:Tx('The Alpha’s tracks'),col:'#ff9d8c'};

@@ -599,7 +599,7 @@
       const pouch = k => $(`#action-bar .pouch[data-a1="${k}"]`), idle = () => waitFor(() => !scene().busy, 4000);
       const packOk = () => { toggleLoot(); const n = $$('#minimap .lt-sup').length; toggleLoot(); return n === Object.keys(PROVISIONS).length; };
       await toExterior({ depth: '2' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.flare = 0; updateHUD();
-      if ($('#action-bar .belt')) return 'a belt with nothing to use between camps';
+      if ($('#action-bar .pouch:not(.way)')) return 'a supply with no use between camps';
       EXP.torch = 40; updateHUD(); if (!pouch('oil') || pouch('food')) return 'a crossroads should offer oil, not food';
       pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch !== 40 + TUNE.torch.oilGain) return 'the oil pouch did not pour on the road';
       if (!packOk()) return 'supplies not listed on the road';
@@ -608,7 +608,7 @@
       if (!asked || EXP.prov.flare !== 1 || EXP.over) return 'flare did not ask first';
       await toExterior({ camp: '1' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.food = 2;
       partyHeroes().forEach(h => { h.hp = maxHp(h); h.stress = 0; }); updateHUD();
-      if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch').length !== 2) return 'wrong belt at a camp';
+      if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch:not(.way)').length !== 2) return 'wrong belt at a camp';
       pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
@@ -627,8 +627,8 @@
       const room = EXP.map.rooms[EXP.room]; Object.assign(room, { type: 'battle', cleared: false }); updateHUD();
       if (ways().length) return 'ways offered before a fight that is about to start';
       await toExterior({ depth: '2' }); if (!await idle()) return 'no ways at a crossroads'; bad = same(); if (bad) return 'crossroads: ' + bad;
-      EXP.torch = 0; updateHUD(); const dark = waysOn(EXP.map.rooms[EXP.room]).every((r, i) => ways()[i].textContent.includes(extSignInfo(r).lbl.split(' · ')[0]));
-      if (!dark) return 'the dark does not veil the ways';
+      EXP.torch = 0; updateHUD(); const dark = waysOn(EXP.map.rooms[EXP.room]).every((r, i) => { const s = extSignInfo(r); return ways()[i].textContent === (s.short || s.lbl.split(' · ')[0]); });
+      if (!dark || !/Unseen/.test($('#action-bar').textContent)) return 'the dark does not veil the ways';
       EXP.torch = 100; updateHUD(); await sleep(300); const b = ways()[0], id = b.dataset.a1, r = b.getBoundingClientRect();
       b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 9, clientY: r.top + 9 }));
       if (String(scene().hoverDoor) !== id) return 'pressing a way does not light its board';

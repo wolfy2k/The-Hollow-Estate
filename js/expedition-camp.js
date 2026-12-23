@@ -155,7 +155,7 @@ function campArrivalFx(room,isBest){
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
   ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next crossroads'):''));
- tut('camp',Tx('A camp. Rest by its fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
+ tut('camp',Tx('A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){

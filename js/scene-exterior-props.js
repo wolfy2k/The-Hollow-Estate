@@ -19,7 +19,7 @@ function extSignInfo(r){
  if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:`${Tx('Go in')} · ${Txn(n,'{n} quest','{n} quests')}`,col:'#cdb8ff'}; }
- if(signHidden(r))return {ic:'?',lbl:r.uncharted&&torchBand()>0?Tx('Uncharted'):Tx('Unseen in the dark'),col:'#b6d2ec'};
+ if(signHidden(r))return {ic:'?',col:'#b6d2ec',...(r.uncharted&&torchBand()>0?{lbl:Tx('Uncharted')}:{lbl:Tx('Unseen in the dark'),short:Tx('Unseen')})};
  return signVeil(r,extSignFull(r)); }
 /** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
 function extSignFull(r){

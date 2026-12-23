@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-ways.js
-   The ways on in the expedition dock: every signpost board, door and trail of the scene as one wooden plank of buttons.
+   The ways on in the walking belt: every signpost board, door and trail of the scene as a pouch, an icon over one word.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -15,26 +15,26 @@ function waysOn(room){ const s=scene(),rooms=EXP.map.rooms;
  const back=intBackId(room.id);
  if(!summitOn())return intDoors(room.id,back).filter(d=>d.id!=null).map(d=>rooms[d.id]);
  const ids=EXP.map.adj[room.id]; return [...ids.filter(id=>id===back),...ids.filter(id=>id!==back)].map(id=>rooms[id]); }
-/** What a way says: exactly the words of its board or plaque (the light veils them there, so it veils them here too). */
-function wayWords(r,tight){
- if(isExterior()||summitOn()){ const i=extSignInfo(r),[name,...more]=i.lbl.split(' · ');
-  return {ic:i.ic,col:i.col,name:r.type==='location'?r.roadName:name,sub:more.join(' · ')}; }
+/** The line icon for the mark a board or plaque shows ('·' = nothing special: a track or a room). */
+const WAY_ICONS={'⚔':'swords','✦':'spark','✧':'spark','◆':'chest','☾':'moon','⛺':'tent','♜':'skull','☠':'skull','✝':'cross','⚑':'flag',
+ '✺':'fire','?':'ask','⌂':'door'};
+/** What a way says: the first words of its board or plaque, so the light that veils them there veils them here too. The rest
+    (gold, hints) stays on the board: this is the control, the scene is the information. */
+function wayWords(r){ const out=isExterior()||summitOn();
+ if(out){ const i=extSignInfo(r);
+  return {icon:r.type==='location'?'gate':WAY_ICONS[i.ic[0]]||'trail',col:i.col,name:i.short||i.lbl.split(' · ')[0]}; }
  const sight=doorSight(r),w=doorWords(r,sight);
- return {ic:w.icon,col:sight===2?(EXT_SIGN_META[r.type]||{col:'#ff8a78'}).col:sight?darkKind(r).col:'#b6d2ec',
-  name:tight?w.short:w.label,sub:r.cleared&&r.visited&&r.type!=='entrance'?Tx('cleared'):''}; }
-/** The plank: one button per way, joined, because they are one choice. '' when there is nowhere to go. */
-function wayPlank(room){ const list=waysOn(room),back=isExterior()?null:intBackId(room.id); if(!list.length)return '';
- const one=r=>{ const aria=esc(doorName(r.id));
-  if(r.id===back)return uiBtn({act:'goWay',a1:r.id,aria,cls:'way back',
-   label:`<span class="way-ic">◀</span><span class="ac-sub">${Tx('Back')}</span>`});
-  const w=wayWords(r,list.length>3);
-  const icon=w.ic==='·'?'':`<span class="way-ic" style="color:${w.col}">${w.ic}</span>`; // a quiet way has no mark
-  return uiBtn({act:'goWay',a1:r.id,aria,cls:'way',label:`${icon}<span class="ac-txt"><span class="ac-name">${esc(w.name)}</span>${
-   w.sub?`<span class="ac-sub">${esc(w.sub)}</span>`:''}</span>`}); };
- const n=list.length,fit=n>4?' many':n>2?(n===4&&back==null?' three four':' three'):''; // how tight the parts are set on a phone
- return `<div class="ways${fit}" role="group" aria-label="${Tx('Ways on')}">${list.map(one).join('')}</div>`; }
+ return {icon:WAY_ICONS[w.icon]||'door',name:w.short,
+  col:sight===2?(EXT_SIGN_META[r.type]||{col:'#ff8a78'}).col:sight?darkKind(r).col:'#b6d2ec'}; }
+/** The pouches of the ways on ('' = nowhere to go now). A cleared room wears the tick its door wears. */
+function wayPouches(room){ const back=isExterior()?null:intBackId(room.id);
+ return waysOn(room).map(r=>{ const home=r.id===back,w=home?{icon:'back',name:Tx('Back'),col:''}:wayWords(r);
+  const done=!home&&!isExterior()&&!summitOn()&&r.cleared&&r.visited;
+  return uiBtn({act:'goWay',a1:r.id,aria:esc(doorName(r.id)),
+   cls:`pouch way${home?' home':w.icon==='ask'?' ask':''}`,attrs:w.col?`style="--way:${w.col}"`:'',
+   label:`${barIcon(w.icon)}${done?'<b class="dock-n">✓</b>':''}<span class="pouch-l">${esc(w.name)}</span>`}); }).join(''); }
 let _wayAt='';
-/** Walking on never asks, so a plank that has just risen takes no taps for a moment (a late tap was meant for something else). */
+/** Walking on never asks, so a belt that has just risen takes no taps for a moment (a late tap was meant for something else). */
 function wayGuard(room,on){ const at=on?`${EXP.turns}|${room.id}`:''; if(at&&at!==_wayAt)dockHold(); _wayAt=at; }
 /** The board or door of the way under the finger (or mouse, or keyboard focus) lights up; sliding off puts it out. */
 function wayLight(e){ const s=scene();

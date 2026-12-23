@@ -34,18 +34,22 @@ function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
   cls:`act-card ${o.cls||''}`,
   label:`<span class="ac-med">${PROVISIONS[o.art]?provIcon(o.art):barIcon(o.art)}${count}</span><span class="ac-txt"><span class="ac-name">${o.label}</span>`
    +`${o.sub?`<span class="ac-sub">${o.sub}</span>`:''}</span>`}); }
-/** The supply belt shows only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be
- *  used now is dim but answers a tap with the reason (touch screens have no tooltips).
- *  Between camps: oil while the lantern can take it, and the flare where it can be fired. Nothing to use = no belt.
+/** The walking belt, the twin of the fight belt: where to go (wayPouches), then what you carry. Of the supplies it shows
+ *  only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be used now is dim but answers
+ *  a tap with the reason (touch screens have no tooltips).
+ *  Between camps: oil while the lantern can take it, and the flare where it can be fired.
  *  Everything carried is listed in ONE place, behind the Pack in the top bar (packListHTML). */
 function supplyBelt(room){ const P=provState(room);
  const pouch=(p,k,name)=>uiBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
   attrs:p.off?'aria-disabled="true"':'',
   label:`${provIcon(k)}<b class="dock-n">${EXP.prov[k]||0}</b><span class="pouch-l">${name}</span>`});
- const belt=h=>`<div class="belt" role="group" aria-label="${Tx('Supplies')}">${h}</div>`;
+ const ways=wayPouches(room),box=(h,cls,name)=>`<div class="belt ${cls}" role="group" aria-label="${name}">${h}</div>`;
+ const belt=h=>!ways?box(h,'walk-belt',Tx('Supplies')):!h?box(ways,'walk-belt',Tx('Ways on'))
+  :waysOn(room).length>4?box(ways,'walk-belt',Tx('Ways on'))+box(h,'side-belt',Tx('Supplies')) // a room of many doors: a belt of its own
+  :box(`${ways}<i class="belt-seam"></i>${h}`,'walk-belt',Tx('Ways on and supplies'));
  if(isExterior()&&!extAtCamp()){ const h=(P.oil.off?'':pouch(P.oil,'oil',Tx('Oil')))+(P.flare&&!P.flare.off?pouch(P.flare,'flare',
    Tx('Flare')):'');
-  return h?belt(h):''; }
+  return h||ways?belt(h):''; }
  return belt(pouch(P.oil,'oil',Tx('Oil'))+pouch(P.food,'food',Tx('Rations'))); }
 /** Every provision with how many are left (the panel behind the Pack). */
 function packListHTML(){ return `<div class="lt-head">${
@@ -57,7 +61,7 @@ function rideHomeCard(room){ const P=provState(room);
  if(!P.flare||!P.flare.atMs)return '';
  const k=campStakes();
  return actCard({art:'coach',main:k.last,act:'askRideHome',label:Tx('Ride Home'),
-  sub:campEmptyHanded(k)?Tx('nothing gathered yet'):k.total>0?'+'+gFmt(k.total):Tx('all finds'),
+  sub:campEmptyHanded(k)?Tx('nothing gathered yet'):`${Tx('safe')} · ${(k.total>0?'+'+gFmt(k.total):Tx('all finds'))}`,
   title:Tx('Return to the village with all your spoils')}); }
 /** Tap on a belt pouch: use it, or say why it cannot be used now. The flare ends the expedition, so it asks first. */
 function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;

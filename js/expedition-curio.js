@@ -204,7 +204,7 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
 /** Light after a rest: the road's camp fire relights the lantern to a floor, an indoor rest only trims it. */
 function restLightAfter(t=EXP.torch){ const X=TUNE.exterior;
  return clamp(isExterior()?Math.max(t+X.restTorchGain,X.restTorchFloor):t+TUNE.expedition.restTorchGain,0,100); }
-/** Light a rest would add right now (shown on the camp's Rest card). */
+/** Light a rest would add right now (shown on the Rest by the Fire button). */
 function restLightGain(){ return Math.max(0,Math.round(restLightAfter()-EXP.torch)); }
 async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); room.cleared=true;
