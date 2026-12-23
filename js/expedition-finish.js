@@ -28,8 +28,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
   <p class="small">${Tx('No week passes: resting heroes still rest, and the coach and shop keep their stock.')}</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
-  <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-  ${uiBtn({label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'})}</div></div>`;
+  ${uiFoot([{label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'}])}</div>`;
  updateHUD(); }
 /** A Signal Flare fired at the first crossroads with nothing gained: turned back too. */
 function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
@@ -83,14 +82,11 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${finds.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:finds.join(', ')})}</p>`:''}
    ${dead?`<p class="small" style="margin-top:8px">${Tx('Graves in the churchyard: {dead}',{dead})}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
-   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-   ${gateSumBtn()}<button class="${UI.gateGo?'':'primary'}" style="font-size:16px;padding:13px 30px"
-    data-act="returnToVillage">${wonAll?Tx('Keep the Quiet Village'):Tx('Return to the Village')}</button>
-   ${wonAll?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">${Tx('Begin a New Campaign')}</button>`:''}
-   </div>
    ${wonAll?`<p class="small" style="margin-top:10px">${
      Tx('The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.')}</p>`:''}
-   </div>`; }
+   ${uiFoot([wonAll&&{label:Tx('Begin a New Campaign'),act:'confirmNewCampaign'},
+     {label:wonAll?Tx('Keep the Quiet Village'):Tx('Return to the Village'),act:'returnToVillage',tone:UI.gateGo?'':'primary'},
+     gateSumBtn()],{info:gateSumWarn()})}</div>`; }
  updateHUD(); }
 /** Summary line: how far and how much was walked, and the light left. */
 function summaryMetaLine(ext){

@@ -306,8 +306,8 @@ function campRideHomeHTML(){
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}
   <div class="cc-two">${on}${home}</div>
-  <div class="row cc-btns">${uiBtn({label:Tx('Stay at camp'),act:'closeModal',tone:k.last?'':'primary'})}
-  ${uiBtn({label:none?Tx('Ride home anyway'):Tx('Ride Home'),act:'campRideHome',tone:k.last?'primary':''})}</div>`;
+  ${uiFoot([{label:Tx('Stay at camp'),act:'closeModal',tone:k.last?'':'primary'},
+   {label:none?Tx('Ride home anyway'):Tx('Ride Home'),act:'campRideHome',tone:k.last?'primary':''}])}`;
 }
 /** Ride Home button and the carriage: ask with what riding home banks. */
 function showRideHome(){ if(!extAtCamp()||EXP.over||scene().busy)return; SFX.click(); modal(campRideHomeHTML()); }

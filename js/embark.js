@@ -115,8 +115,8 @@ function startTip(c,ids){ const f=roadFitAt(ids,c); if(!f)return '';
 /** "Where to Start" (embark step 2): the start camp (one step at a time, or straight to the village edge / the best camp) and the
     ladder of the run from there: its camps and what each pays (ladderHTML). */
 function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=partyIds(),last=runLastCamp(cur),tip=startTip(cur,ids);
- const step=(d,ic,aria)=>uiBtn({label:ic,act:'stepStart',a1:d,tone:'quiet',size:'bar',aria,disabled:cur+d<0||cur+d>best});
- const jump=(n,label)=>uiBtn({label,act:'pickStart',a1:n,tone:'quiet',size:'bar',pressed:cur===n});
+ const step=(d,ic,aria)=>uiBtn({label:ic,act:'stepStart',a1:d,size:'sm',aria,disabled:cur+d<0||cur+d>best});
+ const jump=(n,label)=>uiBtn({label,act:'pickStart',a1:n,size:'sm',pressed:cur===n});
  const name=`<b class="sp-cur">${cur?Tx('Start at Camp {x}',{x:cur}):Tx('Start at the village edge')}</b>`;
  const back=step(-1,'◀',Tx('Start from an earlier camp')),on=step(1,'▶',Tx('Start from a later camp'));
  const pick=best?`<span class="sp-pick">${back}${name}${on}</span>`:name;
@@ -156,17 +156,17 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
 /** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
 function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
  const short=keys.filter(k=>!(k==='flare'&&!extMode)&&(G.store[k]||0)<packMax(k)).map(k=>PROVISIONS[k].n);
- const warn=empty?[]:provWarnings(m),toShop=uiBtn({label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
+ const warn=empty?[]:provWarnings(m),toShop=uiBtn({size:'sm',label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
  const full=fullPack(),sug=fitProv(suggestedProv(m)),isFull=eqProv(UI.prov,full),isSug=eqProv(UI.prov,sug);
  const same=eqProv(full,sug),hasAny=keys.some(k=>(UI.prov[k]||0)>0);
  const sugTip=Tx('A sensible pack, leaving spare stock at home');
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · ${Tx('Pack')}</h3><span class="spacer"></span>
-  ${empty?'':`${uiBtn({label:isFull?`${Tx('Full pack')} ✓`:Tx('Full pack'),act:'packFull',tone:'quiet',size:'bar',disabled:isFull,
+  ${empty?'':`${uiBtn({label:isFull?`${Tx('Full pack')} ✓`:Tx('Full pack'),act:'packFull',size:'sm',disabled:isFull,
     title:same?Tx('Pack everything in the storehouse (it is all the suggested pack calls for)'):
       Tx('Pack all available supplies up to the carry limit')})}
-  ${same?'':uiBtn({label:isSug?`${Tx('Suggested pack')} ✓`:Tx('Suggested pack'),act:'applySuggestedProv',tone:'quiet',size:'bar',
+  ${same?'':uiBtn({label:isSug?`${Tx('Suggested pack')} ✓`:Tx('Suggested pack'),act:'applySuggestedProv',size:'sm',
    disabled:isSug,title:sugTip})}
-  ${uiBtn({label:Tx('Clear'),act:'clearProv',tone:'quiet',size:'bar',disabled:!hasAny,title:
+  ${uiBtn({label:Tx('Clear'),act:'clearProv',size:'sm',disabled:!hasAny,title:
     Tx('Unpack everything back to storehouse')})}`}</div>`
   +`${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
  if(empty)return head+`<div class="panel"><p>${
@@ -183,9 +183,9 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
      <span class="small">${extOnly?`<span style="color:#7fd4c9">${Tx('Road only')}</span>`:`<b>${cnt}</b>/${max} <span class="sr-have">${
        Tx('({have} in store)',{have})}</span>`}</span></div>
     <div class="sr-btns pack-ctl">
-     ${uiBtn({label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}
+     ${uiBtn({size:'sm',label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}
      <span class="cnt">${cnt}</span>
-     ${uiBtn({label:'+',act:'adjProv',a1:k,a2:'1',disabled:cnt>=cap,aria:Tx('Pack one more {item}',{item:p.n})})}</div></div>`;
+     ${uiBtn({size:'sm',label:'+',act:'adjProv',a1:k,a2:'1',disabled:cnt>=cap,aria:Tx('Pack one more {item}',{item:p.n})})}</div></div>`;
   }).join('')}</div>
   ${short.length?`<div class="row store-note"><span class="small">${
     Tx('Not a full pack in the storehouse: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
@@ -210,11 +210,11 @@ function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,fit=h
  const prev='<span class="rank-fit slot-fit-prev" aria-hidden="true"></span>';
  if(!h)return `<div class="panel slot${i===0?' front-slot':''}" data-rank="${i}">${rank}`
   +`<span class="small slot-empty">${Tx('Empty — drag a hero into Rank {x}',{x:i+1})}</span>${prev}</div>`;
- const acts=`<div class="slot-acts">${uiBtn({label:'▲',act:'moveParty',a1:i,a2:-1,tone:'quiet',size:'bar',
+ const acts=`<div class="slot-acts">${uiBtn({label:'▲',act:'moveParty',a1:i,a2:-1,size:'sm',
    aria:Tx('Move {h} to rank {i}',{...heroTF(h),i}),title:Tx('Move forward one rank'),disabled:i===0})}
-  ${uiBtn({label:'▼',act:'moveParty',a1:i,a2:1,tone:'quiet',size:'bar',
+  ${uiBtn({label:'▼',act:'moveParty',a1:i,a2:1,size:'sm',
    aria:Tx('Move {h} to rank {x}',{...heroTF(h),x:i+2}),title:Tx('Move back one rank'),disabled:i>=3})}
-  ${uiBtn({label:Tx('Remove'),act:'toggleParty',a1:h.id,tone:'quiet',size:'bar',cls:'slot-rm',
+  ${uiBtn({label:Tx('Remove'),act:'toggleParty',a1:h.id,size:'sm',cls:'slot-rm',
    aria:Tx('Remove {h} from rank {x}',{...heroTF(h),x:i+1}),title:Tx('Remove from party')})}</div>`;
  const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div><div class="emb-meta">`
   +`<span class="rank-fit ${fit.tone}" title="${Tx('Usable skills from Rank {x}',{x:i+1})}">${
@@ -240,7 +240,7 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
    +`${nf?`<span class="rank-fit ${nf.tone}">${
      Tx('Rank {nextRank}: {usable}/{total}',{nextRank,usable:nf.usable,total:nf.total})}</span>`:''}${tags}</div>`;
   const act=off?pgOffBtn(Tx('+ Add'),h.work?Tx('At work'):Tx('Resting')):!nextRank?pgOffBtn(Tx('+ Add'),Tx('Party full'))
-   :uiBtn({label:Tx('+ Add'),act:'toggleParty',a1:h.id,size:'bar',aria:Tx('Add {h} to Rank {nextRank}',{...heroTF(h),nextRank})});
+   :uiBtn({label:Tx('+ Add'),act:'toggleParty',a1:h.id,size:'sm',aria:Tx('Add {h} to Rank {nextRank}',{...heroTF(h),nextRank})});
   const grip=off?'<span class="drag-grip drag-off" aria-hidden="true">⋮⋮</span>'
    :`<span class="drag-grip" aria-hidden="true" title="${Tx('Drag into any rank')}">⋮⋮</span>`;
   return `<div class="pg-row emb-row${off?' pg-off':' emb-drag'}"${off?'':` data-hero="${h.id}"`}>`
@@ -282,25 +282,19 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
   <div class="emb-party">
    <div class="emb-sub"><span class="cz emb-in">${Tx('In Party')} · ${cnt}/4</span>
     <span class="small">${Tx('(drag to any rank: front at top → back at bottom)')}</span><span class="spacer"></span>
-    ${uiBtn({label:opt&&cnt>=1?`${Tx('Best ranks')} ✓`:Tx('Best ranks'),act:'bestRanks',tone:'quiet',size:'bar',
+    ${uiBtn({label:opt&&cnt>=1?`${Tx('Best ranks')} ✓`:Tx('Best ranks'),act:'bestRanks',size:'sm',
      disabled:opt,title:Tx('Arrange placed heroes for maximum usable skills')})}
-    ${uiBtn({label:Tx('Clear'),act:'clearParty',tone:'quiet',size:'bar',disabled:!cnt})}</div>
+    ${uiBtn({label:Tx('Clear'),act:'clearParty',size:'sm',disabled:!cnt})}</div>
    <div class="party-slots">${[0,1,2,3].map(embarkSlotHTML).join('')}</div>
   </div>
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
-  <div class="panel embark-bar">
-   ${embarkNotesHTML(m,ids,strained)}
-   <div class="row eb-main">
+  ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],{cls:'embark-bar',info:`${embarkNotesHTML(m,ids,strained)}
    <span class="eb-sum"><span class="eb-long">${
      Txn(packed,'Pack: <b class="gold">{n} item</b>','Pack: <b class="gold">{n} items</b>')} · ${
      Tx('Party:')} <b style="color:#fff">${cnt}/4</b></span>
    <span class="eb-short">${Tx('Pack <b class="gold">{packed}</b>',{packed})} · ${
-     Tx('Party')} <b style="color:#fff">${cnt}/4</b></span></span>
-   <span class="spacer"></span>
-   <div class="act"><button class="primary big" ${cnt!==4?'disabled':''} data-act="startExpedition">${goLbl}</button>
-   ${needText(cnt!==4?Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes'):'')}</div></div>
-  </div>
+     Tx('Party')} <b style="color:#fff">${cnt}/4</b></span></span>${needText(cnt!==4?Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes'):'')}`})}
  </div>`); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0)slots[i]=null;

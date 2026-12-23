@@ -85,9 +85,10 @@ function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
  const where=hi<=2?Tx('Front line'):lo>=3?Tx('Back line'):Tx('Middle ranks');
  return short?lo===hi?Tx('Best: rank {lo}',{lo}):Tx('Best: ranks {lo}–{hi}',{lo,hi})
   :where+' · '+(lo===hi?Tx('skills work best from rank {lo}',{lo}):Tx('skills work best from ranks {lo}–{hi}',{lo,hi})); }
-/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'bar'|'big'|'', tone 'primary'|'quiet'|'danger'|'',
- *  round (pill), pressed (true/false -> aria-pressed), on (looks pressed, no aria), disabled, id, cls (extra classes), title,
- *  aria (aria-label), attrs (raw extra attributes). Look lives in css/base.css (.btn*); this only maps props to classes. */
+/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'sm' (inside a row)|'bar'|'',
+ *  tone 'primary'|'quiet'|'danger'|'', flat (on a bar), round (pill), pressed (true/false -> aria-pressed), on (looks pressed,
+ *  no aria), disabled, id, cls (extra classes), title, aria (aria-label), attrs (raw extra attributes).
+ *  Look lives in css/base.css (.btn*); this only maps props to classes. */
 /** @param {string} k */
 function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }
 /** The emblem of each class's special skill (CLASSES[cls].special), drawn like BAR_ICONS. */
@@ -119,7 +120,7 @@ function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-h
 /** A button: `icon` puts a BAR_ICONS icon before the label (no label = icon only: give `aria` and `title`);
  *  compact screens show the icon alone (base.css .btn-ic). `flat` = it lies on a quiet bar: no plate, no frame. */
 function uiBtn(o){ const c=['btn'];
- if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
+ if(o.size)c.push('btn-'+o.size); if(o.tone)c.push('btn-'+o.tone);
  if(o.round)c.push('btn-round'); if(o.flat)c.push('btn-flat'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
  const a=[`class="${c.join(' ')}"`];
  if(o.id)a.push(`id="${o.id}"`); if(o.act)a.push(`data-act="${o.act}"`);
@@ -145,6 +146,19 @@ let _popNow={};
  *  n (a small count beside the icon), main (what this place is about: gold lettering, nothing louder), plus uiBtn props. */
 function pouchBtn(o){ return uiBtn({...o,flat:true,cls:`pouch${o.main?' main':''}${o.cls?' '+o.cls:''}`,
  label:`${o.art}${o.n!=null?`<b class="dock-n">${o.n}</b>`:''}<span class="pouch-l">${o.name}</span>`}); }
+/** The bar at the foot of a window (the twin of the screen's bottom bar): equal flat cells, the main one in gold letters. Every window that
+ *  asks something ends with it. btns: uiBtn props (falsy = left out); info: words on a line above them (row: beside them);
+ *  lead: the first cell gets a row of its own on phones.
+ *  @param {any[]} btns @param {{info?:string,row?:boolean,lead?:boolean,cls?:string}} [o] */
+function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.row?' foot-row':''}${o.cls?' '+o.cls:''}`;
+ return `<div class="${cls}">${o.info?`<div class="foot-info">${o.info}</div>`:''}
+ <div class="foot-cells">${btns.filter(Boolean).map(b=>uiBtn({...b,flat:true})).join('')}</div></div>`; }
+/** A choice of one: joined cells, the chosen one lit (settings, sorting, plans). btns: uiBtn props with `pressed`.
+ *  @param {any[]} btns @param {string} [label] @param {string} [cls] */
+function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cls:''}" role="group"${label?` aria-label="${label}"`:''}>${
+ btns.map(b=>uiBtn(b)).join('')}</div>`; }
+/** The cross that closes a window or a panel. */
+function uiX(act,cls=''){ return uiBtn({act,flat:true,cls:`x-btn${cls?' '+cls:''}`,aria:Tx('Close'),label:barIcon('close')}); }
 function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
  const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
@@ -155,7 +169,7 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()
    Tx('How to play')})}
  ${uiBtn({size:'bar',flat:true,icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
  ${uiBtn({size:'bar',flat:true,icon:'flee',act:'exitToTitle',aria:Tx('Exit to title'),title:Tx('Exit to title'),label:Tx('Exit')})}
- ${fsBtn('btn btn-bar btn-flat',false)}</div></div>`; }
+ ${fsBtn({size:'bar',flat:true},false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}

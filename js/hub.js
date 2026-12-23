@@ -15,22 +15,18 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
- $('#app').innerHTML=`<div class="title-screen"><div class="title-vignette"></div>${fsBtn('ghost title-fs',false)}
+ $('#app').innerHTML=`<div class="title-screen"><div class="title-vignette"></div>${fsBtn({flat:true,cls:'title-fs'},false)}
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">${Tx('BENEATH THE MOUNTAIN')} · ${Tx('EST. NEVER')}</div>
   <h1 class="game-title">${Tx('THE HOLLOW<br>ESTATE')}</h1>
   <p class="title-quote">${Tx('“The estate has kept its table set for thirty winters. Tonight, you are expected.”')}</p>
-  <div class="title-btns">
-   ${saved?`<button class="primary" data-act="continueGame">${Tx('Continue — Week {week}',{week:saved.week})}</button>`:''}
-   <button class="${saved?'':'primary'}" data-act="newGame">${Tx('New Campaign')}</button>
-   <button data-act="showHelp">${Tx('How to Play')}</button>
-   <button data-act="showSettings">${Tx('Settings')}</button>
-  </div>
   ${saveCorrupt&&!saved?`<p class="red" style="margin-top:14px;text-shadow:0 2px 8px #000">${
     Tx('The old ledger was damaged beyond reading. A clean one has been opened.')}</p>`:''}
   <p class="small" style="margin-top:16px;text-shadow:0 2px 8px #000">${
-    Tx('A gothic party RPG of lantern-light, stress and permadeath')} · ${Tx('progress is saved in this browser')}</p>
- </div></div>`; }
+    Tx('A gothic party RPG of lantern-light, stress and permadeath')} · ${Tx('progress is saved in this browser')}</p></div>
+ ${uiFoot([saved&&{label:Tx('Continue — Week {week}',{week:saved.week}),act:'continueGame',tone:'primary'},
+   {label:Tx('New Campaign'),act:'newGame',tone:saved?'':'primary'},{label:Tx('How to Play'),act:'showHelp'},
+   {label:Tx('Settings'),act:'showSettings'}],{lead:true,cls:'title-bar'})}</div>`; }
 function titleParallax(e,el){ if(reducedMotion())return;
  const r=el.getBoundingClientRect();
  const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
@@ -145,9 +141,9 @@ function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses
 function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.length>=4;
  return `<h4 class="vb-sec">${Tx('What you can do')}</h4><div class="vb-needs">${tiles.map(needTileHTML).join('')}${needUpsHTML(ups)}
   ${tiles.length||ups.length?'':`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`}</div>
-  <div class="vb-march"><span>${Tx('Ready: {nHeroes}{x}',{nHeroes:nHeroes(ready.length),x:go?'':` <span class="small">— ${
-    Tx('four are needed to march')}</span>`})}</span>
-  ${uiBtn({label:Tx('Embark'),act:'gotoEmbark',tone:go?'primary':''})}</div>`; }
+  ${uiFoot([{label:Tx('Embark'),act:'gotoEmbark',tone:go?'primary':''}],
+   {info:`${Tx('Ready: {nHeroes}{x}',{nHeroes:nHeroes(ready.length),x:go?'':` <span class="small">— ${
+    Tx('four are needed to march')}</span>`})}`})}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
   Tx('Recover {need} relics',{need:m.need}):m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
@@ -166,7 +162,7 @@ function questCardHTML(m,fresh){
    ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}<span class="spacer"></span>${levelPips(m.tier,3,Tx('Danger'))}</div>
   <p class="small nb-d">${m.d}</p>
   <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
-   ${uiBtn({label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
+   ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
 /** The notices: posted quests by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the first find. */
 function noticeBoardHTML(fresh){
  if(!anyLocationDiscovered()){ const l=nextUndiscovered();

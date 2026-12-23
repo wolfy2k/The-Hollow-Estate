@@ -188,9 +188,7 @@ function doorPlaque(ctx,r,sight,x,y,w,hover,rec){
   ctx.globalAlpha=ctx.globalAlpha/(1-.65*rec)*clamp(1-rec*1.8,0,1); // receded doors carry no plaque
   if(ctx.globalAlpha>.02){
   const py=Math.max(L.stageTop+3,y-34);
-  ctx.fillStyle=hover?'rgba(74,58,30,.96)':'rgba(5,8,13,.82)';
-  ctx.beginPath();ctx.roundRect(x-plaque.tw/2,py,plaque.tw,23,6);ctx.fill();
-  ctx.strokeStyle=hover?'#ffd76a':'rgba(201,164,92,.65)';ctx.lineWidth=1.5;ctx.stroke();
+  tagPlate(ctx,x-plaque.tw/2,py,plaque.tw,23,hover);
   ctx.fillStyle=hover?'#fff':'#e8dcc0';ctx.fillText(plaque.txt,x,py+16);
   if(r.cleared&&r.visited){ // cleared badge: a pale disc with a dark tick,
    // readable by shape and brightness alone, never by hue

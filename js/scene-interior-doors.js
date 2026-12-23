@@ -137,7 +137,6 @@ function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;
  const n=names[r.type]||Tx('Room'),y=Math.max(g.top+3,g.Hz+(g.J-d.h-g.Hz)*g.sb-(PORTRAIT?44:50));
  ctx.globalAlpha*=clamp(a,0,1); ctx.font='700 13px Cinzel,serif'; const w1=ctx.measureText(`◀ ${Tx('Back')}`).width;
  ctx.font='700 11px Cinzel,serif'; const w=Math.max(w1,ctx.measureText(n).width)+16,x=Math.max(w/2+5,(14+g.xL)/2);
- ctx.fillStyle=hover?'rgba(74,58,30,.96)':'rgba(5,8,13,.84)'; ctx.beginPath(); ctx.roundRect(x-w/2,y,w,36,6); ctx.fill();
- ctx.strokeStyle=hover?'#ffd76a':'rgba(201,164,92,.65)'; ctx.lineWidth=1.5; ctx.stroke();
+ tagPlate(ctx,x-w/2,y,w,36,hover);
  ctx.fillStyle=hover?'#fff':'#e8dcc0'; ctx.font='700 13px Cinzel,serif'; ctx.fillText(`◀ ${Tx('Back')}`,x,y+15);
  ctx.fillStyle=hover?'#ffe9b8':'#b9a67c'; ctx.font='700 11px Cinzel,serif'; ctx.fillText(n,x,y+29); }

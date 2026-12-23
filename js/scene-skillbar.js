@@ -159,16 +159,16 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
      {keepG,dropG,pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)})} · ${
       Tx('keep ◆{crests}',{crests:EXP.crests})} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''} · ${
       Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
-    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">${Tx('Retreat')}</button>
-    <button class="btn-flat" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return;
+    <span class="pv-btns">${uiBtn({label:Tx('Retreat'),act:'confirmRetreat',flat:true,tone:'primary'})}
+    ${uiBtn({label:Tx('Stay'),act:'cancelRetreat',flat:true})}</span>`); return;
   }
   const loot=`${Tx('{gold} gold',{gold:EXP.gold})} · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''}`;
   setPreview(`<span class="pv-name">${Tx('Retreat?')}</span>
    <span class="pv-line">${Tx('Keep <b>{loot}</b>',{loot})} · ${Tx('objective {x}',{x:EXP.objectiveDone?`<b>${
      Tx('complete, but the reward is forfeited — use Return in Triumph')}</b>`:`<b>${Tx('lost')}</b>`})} · ${
      Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
-   <span class="pv-btns"><button class="primary" data-act="confirmRetreat">${Tx('Retreat')}</button>
-   <button class="btn-flat" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return; }
+   <span class="pv-btns">${uiBtn({label:Tx('Retreat'),act:'confirmRetreat',flat:true,tone:'primary'})}
+   ${uiBtn({label:Tx('Stay'),act:'cancelRetreat',flat:true})}</span>`); return; }
  if(!C||C.phase!=='player'||!u){pv.classList.remove('hover-pv');setPreview('');return;}
  if(C.selSkill==null){
   const hsk=C.hoverSkill!=null?skillsOf(u)[C.hoverSkill]:null;
@@ -200,8 +200,8 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const rules=fxText(u,sk,hover)||esc(sk.desc||''),long=rules.replace(/<[^>]*>/g,'').length>84;
  line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
  setPreview(`<span class="pv-name">${sk.n}</span>${line}
-  ${instant?`<button class="primary" data-act="confirmSkill">${Tx('Use')}</button>`
-   :`<button class="btn-flat" data-act="cancelTargeting">${Tx('Cancel')}</button>`}`); }
+  ${instant?uiBtn({label:Tx('Use'),act:'confirmSkill',flat:true,tone:'primary'})
+   :uiBtn({label:Tx('Cancel'),act:'cancelTargeting',flat:true})}`); }
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); updateHUD(); }
 /* controls reachable via data-act (see core.js registerFns) */

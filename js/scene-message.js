@@ -114,7 +114,7 @@ function msgSkip(){ return MSG.events.includes(/** @type {Msg} */(MSG.cur))&&msg
 /* ---- tips ---- */
 /** A first-run tip: waits for its turn and stays until "Got it" or a tap on the scene. */
 function guide(text){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
- const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'bar',tone:'quiet'});
+ const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'sm'});
  MSG.tips.push({kind:'tip',tone:'',ms:0,html:`<span class="m-med">${barIcon('tip')}</span>
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }

@@ -30,7 +30,7 @@ function villageGuideRaise(id,n){ const name=vBuildOf(id).n;
 /** The card over the map. In Build mode the dock's own status line carries the text instead (villageStatusHTML). */
 function villageGuideHTML(){ const s=UI.vBuild?null:villageGuideStep();
  return s?`<div class="vguide" role="status"><p><span class="vguide-n">${Tx('{s} of 4',{s:s.n})}</span> ${s.t}</p>
-  ${uiBtn({label:Tx('Skip'),act:'villageGuideSkip',tone:'quiet',aria:Tx('Skip the first steps')})}</div>`:''; }
+  ${uiBtn({label:Tx('Skip'),act:'villageGuideSkip',size:'sm',aria:Tx('Skip the first steps')})}</div>`:''; }
 /** Put the pulse on the one thing to press (after every redraw of the map, the dock or a page). */
 function villageGuideMark(){ $$('.vg-hi').forEach(e=>e.classList.remove('vg-hi'));
  const s=villageGuideStep(); if(!s||!s.at)return;

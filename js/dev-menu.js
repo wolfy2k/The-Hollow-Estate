@@ -193,7 +193,7 @@ function devMenuHTML(scr){
  if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
  if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
  const page=devSections(scr),lineup=(scr==='road'||scr==='estate')&&EXP&&EXP.party.length>0;
- const x=uiBtn({label:'✕',act:'devToggle',size:'bar',aria:'Close dev menu'});
+ const x=uiX('devToggle');
  return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||scr}</b>${x}</div>
   ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${
    EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}

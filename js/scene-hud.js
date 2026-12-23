@@ -19,7 +19,7 @@ function hudButtonsHTML(){ return `
      label:Tx('Map')})}
     ${uiBtn({size:'bar',flat:true,id:'btn-mute',cls:'hud-utility',act:'toggleMuteScene',title:Tx('Sound on/off'),pressed:muted,
      aria:muted?Tx('Sound is off. Turn sound on'):Tx('Sound is on. Mute sound'),label:muted?'♪̸':'♪'})}
-    ${fsBtn('btn btn-bar hud-utility',false)}
+    ${fsBtn({size:'bar',flat:true,cls:'hud-utility'},false)}
     ${uiBtn({size:'bar',flat:true,tone:'danger',id:'btn-retreat',icon:'home',act:'retreatClick',aria:Tx('Retreat to the village'),
      label:Tx('Retreat')})}`; }
 function renderExpedition(){ const s=scene(); s.ended=false;
@@ -162,8 +162,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   ${last}
   ${packListHTML()}
   ${finds}
-  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small lt-risk">${risk}</span><button class="ghost"
-   data-act="toggleLoot">${Tx('Close (I)')}</button></div>`; }
+  ${uiFoot([{label:Tx('Close (I)'),act:'toggleLoot'}],{row:true,info:`<span class="small lt-risk">${risk}</span>`})}`; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(!$('#hud-title'))return;

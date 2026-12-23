@@ -40,10 +40,11 @@ function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
 function fsAvailable(){ return !!fsElement()||(!fsRealFailed&&fsSupported()&&!fsWebview()); }
 function fsOn(){ return !!fsElement(); }
 function fsLabel(on){ return on?Tx('Exit fullscreen'):Tx('Fullscreen'); }
-function fsBtn(cls,text){ if(!fsAvailable())return '';
+/** The Fullscreen button ('' where the browser has none); o = more uiBtn props. */
+function fsBtn(o,text){ if(!fsAvailable())return '';
  const on=fsOn();
- return `<button class="${cls} fs-btn" data-fs-text="${text?1:0}" data-act="toggleFullscreen" aria-pressed="${on}"`
-  +` aria-label="${fsLabel(on)}" title="${fsLabel(on)} (F)">${text?fsLabel(on):barIcon('fullscreen')}</button>`; }
+ return uiBtn({...o,cls:`fs-btn${o.cls?' '+o.cls:''}`,act:'toggleFullscreen',pressed:on,aria:fsLabel(on),title:`${fsLabel(on)} (F)`,
+  attrs:`data-fs-text="${text?1:0}"`,label:text?fsLabel(on):barIcon('fullscreen')}); }
 function syncFsButtons(){ const on=fsOn(),avail=fsAvailable();
  $$('.fs-btn').forEach(b=>{ b.hidden=!avail; b.setAttribute('aria-pressed',String(on));
   b.setAttribute('aria-label',fsLabel(on)); b.title=fsLabel(on)+' (F)';

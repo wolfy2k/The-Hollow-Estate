@@ -49,9 +49,8 @@ function renderExteriorMinimap(mm,s){
    <span class="lg"><i class="sw">?</i>${torchBand()>0?Tx('Uncharted'):Tx('Unseen in the dark')}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}
-  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small">${
-    Tx('This expedition ends at Camp {last}',{last:runLastCamp()})}</span><button class="ghost" data-act="toggleMap">${
-    Tx('Close (M)')}</button></div>`;
+  ${uiFoot([{label:Tx('Close (M)'),act:'toggleMap'}],{row:true,info:`<span class="small">${
+    Tx('This expedition ends at Camp {last}',{last:runLastCamp()})}</span>`})}`;
 }
 /* Build minimap node buttons for the visited trail and immediate branches. */
 function extMinimapButtons(shownTrail,kids,pos,adj,leg,onRoad,W,H){

@@ -20,7 +20,7 @@ function pgWho(h,grey){ return `<div class="pg-who">${portraitHTML(h.cls,'pg-pt'
 function pgRow(h,mid,acts,off){ return `<div class="pg-row${off?' pg-off':''}">${pgWho(h)}<div class="pg-mid">${mid}</div>
  <div class="pg-acts">${acts}</div></div>`; }
 /** A disabled action with its one-word reason under it (a hero the house cannot help now). */
-function pgOffBtn(label,why){ return `<div class="act">${uiBtn({label,disabled:true})}${needText(why)}</div>`; }
+function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,disabled:true})}${needText(why)}</div>`; }
 /** A small stress bar with the number, and where an action would take it. */
 function pgStress(h,after){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
@@ -33,13 +33,13 @@ function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost
    <span class="small">${
     cost?`${Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span></div>
   <div class="act">${cost?uiBtn({label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!canAfford(cost)})
-   +needText(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''):uiBtn({label:Tx('Max level'),disabled:true})}</div></div>`; }
+   +needText(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''):uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
 /** Heroes in page order: those the house can help first (most stressed first), then the others. */
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
 /** The heroes this house has nothing to do for, as one line that opens on a tap (UI.pgIdle = the house whose line is open). */
 function pgIdle(house,text,rows){ if(!rows.length)return ''; const open=UI.pgIdle===house;
  return `<div class="pg-idle"><span class="small">${text}</span>${
-  uiBtn({label:open?Tx('Hide'):Tx('Show'),act:'pgIdleToggle',a1:house,tone:'quiet',
+  uiBtn({size:'sm',label:open?Tx('Hide'):Tx('Show'),act:'pgIdleToggle',a1:house,tone:'quiet',
    attrs:`aria-expanded="${open}"`})}</div>${open?pgList(rows,''):''}`; }
 function pgIdleToggle(house){ SFX.click(); UI.pgIdle=UI.pgIdle===house?null:house; villageRefreshModal(); }
 /* ---- Tavern & Abbey: stress relief ---- */
@@ -58,7 +58,7 @@ function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kin
  const why=!need.length?Tx('Nobody needs it now.'):!s.left?Tx('No slots left this week. They are free again next week.'):'';
  const row=h=>{ const no=pgReliefWhy(kind,h),cost=price(h),label=`${verb} · ${cost}g`,poor=!why&&G.gold<cost;
   return pgRow(h,pgStress(h,no?null:Math.max(0,h.stress-R.heal))+pgAffNote(h),no?pgOffBtn(label,no)
-   :uiBtn({label,act:'relief',a1:h.id,a2:kind,disabled:!!why||poor,
+   :uiBtn({size:'sm',label,act:'relief',a1:h.id,a2:kind,disabled:!!why||poor,
     aria:tav?Tx('A drink for {h}, {cost} gold',{...heroTF(h),cost})
     :Tx('Meditation for {h}, {cost} gold',{...heroTF(h),cost})})+pgPoor(!!why,cost),!!no); };
  return pgChips([Tx('{left}/{s} slots left this week',{left:s.left,s:s.n}),Tx('−{heal} stress',{heal:R.heal}),
@@ -126,7 +126,7 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
     tip:Tx('With fewer than four ready heroes, a new volunteer comes as soon as you hire one.')},
    Tx('Level 1 is free, +{recruitPerLevel}g per level above',{recruitPerLevel:TUNE.shop.recruitPerLevel})])
   +(full?`<div class="pg-full">${pgWhy(Tx('The roster is full. Dismiss a hero or upgrade the Stagecoach to make room.'))}${
-   uiBtn({label:Tx('Open the Roster'),act:'villageRoster'})}</div>`:'')
+   uiBtn({size:'sm',label:Tx('Open the Roster'),act:'villageRoster'})}</div>`:'')
   +(G.coach.length?`<div class="pg-cards">${G.coach.map(card).join('')}</div>`
    :`<p class="small pg-empty">${Tx('No arrivals this week. The coach comes again next week.')}</p>`)
   +(missing.length?`<p class="small pg-note">${[
@@ -156,8 +156,9 @@ function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPric
    <span class="sr-bar"><i style="width:${Math.round(have/cap*100)}%"></i></span>
    <span class="small"><b>${have}</b>/${cap}</span></div>
   <span class="sr-price gold">${pr}g</span>
-  <div class="sr-btns">${uiBtn({label:'+1',act:'buyProv',a1:k,a2:'1',disabled:!fill,aria:Tx('Buy 1 × {item}, {pr} gold',{item:p.n,pr})})}
-   ${uiBtn({label:Tx('Fill'),act:'buyProv',a1:k,a2:'fill',disabled:fill<2,
+  <div class="sr-btns">${uiBtn({size:'sm',label:'+1',act:'buyProv',a1:k,a2:'1',disabled:!fill,
+   aria:Tx('Buy 1 × {item}, {pr} gold',{item:p.n,pr})})}
+   ${uiBtn({size:'sm',label:Tx('Fill'),act:'buyProv',a1:k,a2:'fill',disabled:fill<2,
     title:fill>1?Tx('Buy {fill} for {x}g',{fill,x:fill*pr}):'',aria:
       Tx('Fill the {item} shelf: {fill} for {x} gold',{item:p.n,fill,x:fill*pr})})}</div></div>`; }
 /** Storehouse block of the Supplies page: restock, freight, one row per provision and (once) why nothing can be bought. */

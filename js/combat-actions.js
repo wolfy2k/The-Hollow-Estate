@@ -10,7 +10,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
  if(reason){ C.selSkill=null; C.hoverSkill=null; s.selTargetUid=null; s.hoverUid=null;
   SFX.miss(); updateHUD(); srSay(reason);
   setPreview(`<span class="pv-name">${sk.n}</span><span class="pv-line" style="color:#ffab9e">${reason}</span>
-   <button class="ghost" data-act="closePreview">${Tx('Close')}</button>`);
+   ${uiBtn({label:Tx('Close'),act:'closePreview',flat:true})}`);
   return; }
  SFX.click();
  C.selSkill=C.selSkill===i?null:i; s.hoverUid=null;
@@ -53,7 +53,7 @@ function unitInfo(u){ const st=unitStats(u);
     Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`:''})} · ${
     Tx('DMG {x}–{x2}',{x:Math.round(st.dmg[0]),x2:Math.round(st.dmg[1])})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
     Tx('PROT {prot}%',{prot:st.prot})}</span>
-  <button class="ghost" data-act="setPreview" data-a1="">${Tx('Close')}</button>`); }
+  ${uiBtn({label:Tx('Close'),act:'setPreview',a1:'',flat:true})}`); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
  *  Antivenom also heals a little, so it stands in for a bandage when none is left.
  *  Oil feeds the lantern anywhere (TUNE.torch.oilOnRoad). */

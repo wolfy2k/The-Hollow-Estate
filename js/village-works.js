@@ -85,7 +85,7 @@ function worksLedger(s){ if(!s.worked&&!s.last)return ''; const l=s.last,t=s.tot
 /** One line of choice buttons: a label, then a button per choice (the current one pressed); `note` = a quiet line under them. */
 function worksChoice(label,btns,note=''){
  return `<div class="ws-row"><span class="ws-lab">${label}</span>
-  <div class="btn-group ws-btns">${btns.map(b=>uiBtn(b)).join('')}</div>
+  ${uiPick(btns,label,'ws-btns')}
   ${note?`<p class="small ws-note">${note}</p>`:''}</div>`; }
 /** What the For and Stress limit choices mean together, in one sentence. */
 function worksPlanText(s){ const x=TUNE.works.stops[s.stop];
@@ -120,12 +120,13 @@ function worksRowMid(h,plan,stay){ const y=worksYieldText(h,plan);
 function worksWorkerHTML(id,s,w){
  return `<p class="small ws-est">${workPlan(id).xp?Tx('Training here'):Tx('Working here')}</p>`
   +pgList([pgRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
-   `<div class="act">${uiBtn({label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
+   `<div class="act">${uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
 /** With nobody at work: every hero, ready ones first, each with Assign or the reason they cannot. */
 function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].weeks||null;
  const row=h=>{ const why=workWhy(h,id);
   return pgRow(h,worksRowMid(h,plan,why?'':worksStayText(h,id,left)),
-   why?pgOffBtn(Tx('Assign'),why):`<div class="act">${uiBtn({label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
+   why?pgOffBtn(Tx('Assign'),why)
+    :`<div class="act">${uiBtn({size:'sm',label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
  return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain experience and stress each week.')
    :Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
   +pgList(pgOrder(G.roster,h=>!workWhy(h,id)).map(row),Tx('No heroes. The stagecoach brings more.')); }
@@ -136,8 +137,8 @@ function pageWorksite(id){ const s=worksData().sites[id],w=workerAt(id);
 function heroWorkHTML(h){ const s=h.work&&worksData().sites[h.work]; if(!s)return ''; const W=WORKSITES[h.work];
  return `<div class="pg-up hp-work"><span>${Tx('Working at the {x}',{x:esc(W.n)})} · ${W.plans[s.plan]} · ${
    worksStayText(h,h.work,s.left)}</span>
-  <span class="spacer"></span>${uiBtn({label:Tx('Open its page'),act:'villageWorksite',a1:h.work,tone:'quiet'})}
-  ${uiBtn({label:Tx('Call home'),act:'workRecall',a1:h.id})}</div>`; }
+  <span class="spacer"></span>${uiBtn({size:'sm',label:Tx('Open its page'),act:'villageWorksite',a1:h.work,tone:'quiet'})}
+  ${uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:h.id})}</div>`; }
 /** Notice Board tiles (joined to villageNeeds): what each site delivered, who came home, idle sites, and sites that can be built. */
 function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
  for(const id of worksStanding()){ const s=worksData().sites[id],l=s.last,W=WORKSITES[id],here=l&&l.week===G.week,o={img:W.img};
@@ -194,7 +195,7 @@ function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWh
    <span class="small">${Tx('Nobody marches. {x}; the Tavern, Abbey and Sanitarium are free again.',{x:y?
      Tx('The worksites bring <span class="gold">{y}</span>',{y}):worksManned()?
      Tx('Everyone at work comes home first, so nothing comes in'):Tx('Nobody is at work, so nothing comes in')})}</span></div>
-  <div class="act">${uiBtn({label:Tx('Stay home'),act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
+  <div class="act">${uiBtn({size:'sm',label:Tx('Stay home'),act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
 /** Ask, then let the week pass at home and say what it brought. */
 function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); return; } SFX.click(); const y=homeYieldText();
  confirmModal(Tx('Stay home this week? {x} You cannot stay home two weeks in a row.',{x:y?Tx('The worksites bring {y}.',{y}):worksManned()?

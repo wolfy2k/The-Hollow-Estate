@@ -145,6 +145,11 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='hero'&&u.hero.virtue)chips.push(['✦','#7fd4c9']);
  if(chips.length>3)return chips.slice(0,3).concat([['+'+(chips.length-3),'#d8e2f0']]);
  return chips; }
+/** THE plate behind a label in the scene (a door, an object, the way back): flat and dark with a thin gold line under it; pointed at,
+ *  it warms and the line turns amber, like a chosen button. */
+function tagPlate(ctx,x,y,w,h,hover){
+ ctx.fillStyle=hover?'rgba(52,37,14,.95)':'rgba(14,13,12,.86)'; ctx.beginPath(); ctx.roundRect(x,y,w,h,3); ctx.fill();
+ ctx.fillStyle=hover?'#e8a33d':'rgba(201,164,92,.5)'; ctx.fillRect(x+2,y+h-(hover?2:1),w-4,hover?2:1); }
 /* One compact plate — name, bars, status chips — drawn entirely above the
    sprite's head with clearance, sized to the rank spacing so neighbouring
    plates never collide. o.headY is the top of the sprite. o.reserve keeps
@@ -171,12 +176,11 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
  const danger=o.danger||(lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null);
  const pulse=o.rm?.92:.58+.38*Math.abs(Math.sin((o.t||0)*3.8));
  const dCol=danger==='hp'?`rgba(255,74,58,${pulse})`:danger==='panic'?`rgba(255,120,64,${pulse})`:danger==='stress'?`rgba(210,136,255,${pulse})`:null;
- ctx.fillStyle=danger==='hp'?'rgba(28,6,9,.88)':danger==='panic'?'rgba(26,11,8,.86)':danger==='stress'?'rgba(18,10,26,.86)':'rgba(4,7,12,.82)';
- ctx.beginPath();ctx.roundRect(px-w/2,top,w,hgt,6);ctx.fill();
- ctx.strokeStyle=o.accent||dCol||'rgba(201,164,92,.38)';
- ctx.lineWidth=o.accentW||(o.accent||dCol?2:1);ctx.stroke();
+ ctx.fillStyle=danger==='hp'?'rgba(28,6,9,.88)':danger==='panic'?'rgba(26,11,8,.86)':danger==='stress'?'rgba(18,10,26,.86)':'rgba(14,13,12,.86)';
+ ctx.beginPath();ctx.roundRect(px-w/2,top,w,hgt,3);ctx.fill();
+ if(o.accent||dCol){ ctx.strokeStyle=o.accent||dCol; ctx.lineWidth=o.accentW||2; ctx.stroke(); }
  if(o.accent&&dCol){ ctx.strokeStyle=dCol;ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,4.5);ctx.stroke(); }
+  ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,2);ctx.stroke(); }
  ctx.textAlign='center';ctx.fillStyle=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
  ctx.fillText(label,px,top+4+ns*.92);
  drawBars(ctx,o.unit,px,top+4+nameH+3,w-10,o);

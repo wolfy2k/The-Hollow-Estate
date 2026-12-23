@@ -123,7 +123,7 @@ function renderVillage(){
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
   ${worksMapHTML(geo)}
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
-  <div class="vboard-panel panel" id="vboard-panel" hidden></div>`;
+  <div class="vboard-panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
@@ -175,7 +175,7 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  const done=G.missionsDone;
  el.innerHTML=`<div class="vb-head"><h3>${Tx('Notice Board')}</h3><span class="small vb-week">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</span>
-  ${uiBtn({label:'✕',act:'villageToggleBoard',tone:'quiet',cls:'vb-x',aria:Tx('Close')})}</div>
+  ${uiX('villageToggleBoard')}</div>
   <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
@@ -183,28 +183,28 @@ function villageOpenBoard(){ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); ma
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();
- modal(`<div class="vmodal" data-vh="victory"><div class="panel" style="margin:4px 0;text-align:center">
+ modal(`<div class="vmodal" data-vh="victory"><div class="tale">
   <img class="ending-art" src="assets/title.webp" alt="${Tx('The Hollow Estate beneath the mountain, quiet at last')}">
   <h2 style="color:var(--gold2);margin-top:8px">${Tx('The Village Sleeps')}</h2>
   <p class="narrator" style="margin:8px 0">${
     Tx('“The village, for the first time in thirty winters, sleeps with both eyes shut.”')}</p>${campaignRecapHTML()}
-  <div class="row" style="justify-content:center;gap:10px;margin-top:12px">
-   <button class="primary" data-act="confirmNewCampaign">${Tx('Begin a New Campaign')}</button>
-   <button class="ghost" data-act="closeModal">${Tx('Continue in Village')}</button></div></div></div>`); }
+</div>
+  ${uiFoot([{label:Tx('Continue in Village'),act:'closeModal'},
+   {label:Tx('Begin a New Campaign'),act:'confirmNewCampaign',tone:'primary'}])}</div>`); }
 /** A seal not yet announced in the village (a location boss beaten): one modal per seal, the end of that act. */
 function villageSealCheck(){ if(!G||$('#modal-root .modal'))return;
  const n=sealsHeld(),seen=G.sealsSeen||0; if(n<=seen)return;
  G.sealsSeen=seen+1; save(); const bosses=sealBosses(),all=bosses.length;
  const m=G.quests.cleared.map(id=>bosses.find(x=>x.id===id)).filter(Boolean)[seen],P=place(m); // in the order they were beaten
- modal(`<div class="vmodal" data-vh="seal"><div class="panel" style="margin:4px 0;text-align:center">
+ modal(`<div class="vmodal" data-vh="seal"><div class="tale">
   <img class="ending-art" src="assets/${P.endArt}.webp" alt="${P.endAlt}">
   <h2 style="color:var(--gold2);margin-top:8px">${P.endTitle}</h2>
   <p class="narrator" style="margin:8px 0">“${P.hubWon}”</p>
   <p class="gold">✠ ${Tx('Seal {x} of {all}',{x:seen+1,all})}</p><p class="small">${seen+1<all?
     Tx('{x} still to win, further up the Mountain Road.',{x:all-seen-1})
    :Tx('Every seal is yours. The road goes on, and for now nothing on it outranks you.')}</p>
-  <div class="row" style="justify-content:center;margin-top:12px">${uiBtn({label:Tx('Continue'),act:'closeModal',tone:'primary'})}</div>
-  </div></div>`); }
+</div>
+  ${uiFoot([{label:Tx('Continue'),act:'closeModal',tone:'primary'}])}</div>`); }
 function villageCamp(k){ if(_vSwallow)return;
  if(k>pathBest()){ toast(Tx('You have not reached Camp {k} yet — walk the road to find it.',{k})); return; }
  embarkTo('road'); UI.startCamp=k; render(); }

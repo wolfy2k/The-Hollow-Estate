@@ -12,8 +12,8 @@ let _modalOpener=null;
 function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
- $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="panel modal" role="dialog" aria-modal="true"
-  tabindex="-1"><button class="ghost modal-x" aria-label="${Tx('Close')}" data-act="closeModal">✕</button>${html}</div></div>`;
+ $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="modal" role="dialog" aria-modal="true"
+  tabindex="-1">${uiX('closeModal','modal-x')}${html}</div></div>`;
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
   const first=()=>m.querySelector('.vm-head,.ros,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
   if(!had&&UI.screen==='hub')toastHide(); // a message about the last page does not follow onto this one
@@ -38,51 +38,45 @@ let _confirmCb=null;
 /** Ask before something that cannot be undone. `yes` names what the button does; the way back holds the focus, so Enter is safe. */
 function confirmModal(msg,cb,yes=Tx('Yes, do it')){ _confirmCb=cb;
  modal(`<h2>${Tx('Are you certain?')}</h2><p style="margin:10px 0">${msg}</p>
- <div class="row" style="margin-top:16px"><button class="primary" data-act="confirmYes">${yes}</button>
- <button class="ghost" data-focus data-act="closeModal">${Tx('No, go back')}</button></div>`); }
+ ${uiFoot([{label:Tx('No, go back'),act:'closeModal',attrs:'data-focus'},{label:yes,act:'confirmYes',tone:'primary'}])}`); }
 let _narratorCb=null;
-function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`<div style="text-align:center;padding:14px 6px">
- <div class="narrator" style="font-size:22px">“${line}”</div>
- <div style="margin-top:20px"><button class="primary" data-act="narratorModalBtn">${btn}</button></div></div>`); }
+function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`<p class="narrator tale">“${line}”</p>
+ ${uiFoot([{label:btn,act:'narratorModalBtn',tone:'primary'}])}`); }
 function showExpeditionMenu(){ SFX.click();
  // the phone top bar keeps only the place and the camp pips: the rest of the road status lives here
  const status=EXP&&isExterior()?`<p class="small">${esc(mission().n)} · ${esc(campHudText(EXP.map.rooms[EXP.room]))}</p>`:'';
- modal(`<h2>${Tx('Expedition Menu')}</h2>${status}<div class="expedition-menu">
-  <button class="primary" data-act="closeModal">${Tx('Back to expedition')}</button>
-  <button data-act="showHelp">${Tx('How to play')}</button>
-  <button data-act="showSettings">${Tx('Settings')}</button>
-  <button data-act="toggleMuteScene" aria-pressed="${muted}">${Tx('Sound: {x}',{x:muted?Tx('off'):Tx('on')})}</button>
-  ${fsBtn('',true)}
- </div>`); }
-/** One On/Off setting; `attrs(on)` = the data-act attributes of each button. The pair never splits over two lines. */
-function setRowHTML(label,isOn,attrs,note=''){ const b=(on,t)=>`<button class="ghost ${isOn===on?'sel':''}" aria-pressed="${isOn===on}" ${
-  attrs(on)}>${t}</button>`;
- return `<div class="row set-row"><span class="set-lab">${label}</span><span class="set-tog" role="group" aria-label="${label}">${
-  b(true,Tx('On'))}${b(false,Tx('Off'))}</span>${note?`<span class="small set-note">${note}</span>`:''}</div>`; }
+ modal(`<h2>${Tx('Expedition Menu')}</h2>${status}<div class="btn-list expedition-menu">${uiBtn({label:Tx('How to play'),act:'showHelp',flat:true})}
+  ${uiBtn({label:Tx('Settings'),act:'showSettings',flat:true})}
+  ${uiBtn({label:Tx('Sound: {x}',{x:muted?Tx('off'):Tx('on')}),act:'toggleMuteScene',flat:true})}${fsBtn({flat:true},true)}</div>
+ ${uiFoot([{label:Tx('Back to expedition'),act:'closeModal',tone:'primary',attrs:'data-focus'}])}`); }
+/** One On/Off setting; `props(on)` = the uiBtn action of each side. */
+function setRowHTML(label,isOn,props,note=''){ const b=(on,t)=>({label:t,pressed:isOn===on,...props(on)});
+ return `<div class="set-row"><span class="set-lab">${label}</span>${uiPick([b(true,Tx('On')),b(false,Tx('Off'))],label)}${
+  note?`<span class="small set-note">${note}</span>`:''}</div>`; }
 function showSettings(){ SFX.click(); const st=settings();
  modal(`<h2>${Tx('Settings')}</h2>
- <p class="small" style="margin:8px 0">${Tx('Saved with your campaign in this browser.')}</p>
- <div class="grid set-list" style="gap:10px;margin-top:12px">
-  ${langRowHTML()}<div class="row"><span style="flex-basis:100%">${Tx('Text size')}</span>
-   ${/** @type {[number,string][]} */([[0.92,Tx('Small')],[1,Tx('Normal')],[1.14,Tx('Large')],[1.28,
-     Tx('Largest')]]).map(([v,n])=>`<button class="ghost set-size ${Math.abs((st.text||1)-v)<.01?'sel':''}" aria-pressed="${Math.abs((st.text||1)-v)<.01}" style="padding:10px 4px" data-act="setSetting" data-a1="text" data-a2="${v}">${n}</button>`).join('')}</div>
-  ${setRowHTML(Tx('Reduced motion'),!!st.motion,on=>`data-act="setSetting" data-a1="motion" data-a2="${on}"`,
+ <p class="small">${Tx('Saved with your campaign in this browser.')}</p>
+ <div class="set-list">
+  ${langRowHTML()}<div class="set-row"><span class="set-lab">${Tx('Text size')}</span>${uiPick(/** @type {[number,string][]} */([[.92,Tx('Small')],
+   [1,Tx('Normal')],[1.14,Tx('Large')],[1.28,Tx('Largest')]]).map(([v,n])=>({label:n,act:'setSetting',a1:'text',a2:v,
+    pressed:Math.abs((st.text||1)-v)<.01})),Tx('Text size'),'set-wide')}</div>
+  ${setRowHTML(Tx('Reduced motion'),!!st.motion,on=>({act:'setSetting',a1:'motion',a2:on}),
     Tx('Calms snow, shake and drifting art.'))}
-  ${setRowHTML(Tx('First-run guidance'),!(st.tutOff||(G&&G.tutDone)),on=>`data-act="setTutSetting" data-a1="${on}"`,
+  ${setRowHTML(Tx('First-run guidance'),!(st.tutOff||(G&&G.tutDone)),on=>({act:'setTutSetting',a1:on}),
     Tx('First steps in the village, prompts on the first expedition.'))}
-  ${setRowHTML(Tx('Narration'),st.narration!==false,on=>`data-act="setSetting" data-a1="narration" data-a2="${on}"`,
+  ${setRowHTML(Tx('Narration'),st.narration!==false,on=>({act:'setSetting',a1:'narration',a2:on}),
     Tx('The italic story lines. Screen readers still hear them.'))}
-  ${setRowHTML(Tx('Sound'),!muted,on=>`data-act="setMutedSetting" data-a1="${!on}"`)}
-  ${fsAvailable()?`<div class="row"><span style="min-width:170px">${Tx('Fullscreen')}</span>
-   ${fsBtn('ghost',true)}
-   <span class="small">${Tx('{kbd}Hides the browser bars. The layout adapts to the display.',{kbd:kbd(`${
+  ${setRowHTML(Tx('Sound'),!muted,on=>({act:'setMutedSetting',a1:!on}))}
+  ${fsAvailable()?`<div class="set-row"><span class="set-lab">${Tx('Fullscreen')}</span>
+   ${fsBtn({},true)}
+   <span class="small set-note">${Tx('{kbd}Hides the browser bars. The layout adapts to the display.',{kbd:kbd(`${
      Tx('Or press F.')} `,'')})}</span></div>`:''}
  </div>
- <div class="row" style="margin-top:18px"><button class="primary" data-act="closeModal">${Tx('Done')}</button></div>`); }
+ ${uiFoot([{label:Tx('Done'),act:'closeModal',tone:'primary'}])}`); }
 /** The language choice in Settings: only once there is more than English to choose from. */
 function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return '';
- return `<div class="row"><span style="flex-basis:100%">${Tx('Language')}</span>${all.map(([k,n])=>`<button class="ghost ${k===LANG?'sel':''}"
-  aria-pressed="${k===LANG}" lang="${k}" style="flex:1;padding:10px 4px" data-act="setLang" data-a1="${k}">${n}</button>`).join('')}</div>`; }
+ return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
+  uiPick(all.map(([k,n])=>({label:n,act:'setLang',a1:k,pressed:k===LANG,attrs:`lang="${k}"`})),Tx('Language'),'set-wide')}</div>`; }
 function setSetting(k,v){ SFX.click(); settings()[k]=v; if(k==='motion')settings().motionSet=true; applySettings(); save(); try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  showSettings(); }
 function setTutSetting(on){ SFX.click(); settings().tutOff=!on;
@@ -167,17 +161,16 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
  ${helpMoreHTML()}
- <div class="row" style="margin-top:14px"><button class="primary" data-act="closeModal">${Tx('Understood')}</button></div>`); }
+ ${uiFoot([{label:Tx('Understood'),act:'closeModal',tone:'primary'}])}`); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
    but ask once with a small card at boot. The answer counts as an explicit choice (motionSet). */
 function maybeAskMotion(){ const st=settings();
  if(/[?&](fixture|smoke|compare)=/.test(location.search))return; // the dev harness drives its own boot
  if(st.motionSet||st.motionAsked||!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches||$('.motion-ask'))return;
- const el=document.createElement('div'); el.className='motion-ask panel'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',
+ const el=document.createElement('div'); el.className='motion-ask'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',
    Tx('Reduced motion'));
  el.innerHTML=`<p>${Tx('Your system asks for less motion. Calm the snow, screen shake and drifting art?')}</p>
-  <div class="row"><button class="primary" data-act="answerMotion" data-a1="true">${Tx('Reduce motion')}</button>
-  <button class="ghost" data-act="answerMotion" data-a1="false">${Tx('Keep motion')}</button></div>`;
+  ${uiFoot([{label:Tx('Keep motion'),act:'answerMotion',a1:false},{label:Tx('Reduce motion'),act:'answerMotion',a1:true,tone:'primary'}])}`;
  document.body.appendChild(el); }
 function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=true; st.motionAsked=true; applySettings(); save();
  try{localStorage.setItem('hollow-estate-settings',JSON.stringify(st))}catch(e){}

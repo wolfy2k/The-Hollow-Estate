@@ -34,12 +34,10 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  if(tw>VW-44){ fs=Math.max(10.5,fs*(VW-44)/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
  const ly=Math.max(L.stageTop+28,y-250*k);
  const lx=clamp(Math.max(x,errandPlateRight()+tw/2+9),tw/2+14,Math.max(tw/2+14,VW-tw/2-14)); // clear of the errand hero's plate
- ctx.fillStyle=hover?'rgba(74,56,24,.95)':isMs?'rgba(42,32,14,.90)':'rgba(4,7,12,.84)';
- ctx.beginPath(); ctx.roundRect(lx-tw/2-9,ly-17,tw+18,24,5); ctx.fill();
+ tagPlate(ctx,lx-tw/2-9,ly-17,tw+18,24,hover);
  if(s&&s.objectRect){ // the plate is wider than the object: tapping the label itself must work too
   const r=s.objectRect,x0=Math.min(r.x,lx-tw/2-9),y0=Math.min(r.y,ly-17);
   r.w=Math.max(r.x+r.w,lx+tw/2+9)-x0; r.h=Math.max(r.y+r.h,ly+7)-y0; r.x=x0; r.y=y0; }
- ctx.strokeStyle=hover?'#ffd76a':isMs?'#ffd76a':'rgba(201,164,92,.65)'; ctx.lineWidth=hover?2.2:1.5; ctx.stroke();
  ctx.fillStyle=hover?'#fffdf2':isMs?'#fff4cf':'#ffe9b8'; ctx.fillText(txt,lx,ly);
  ctx.fillStyle=hover?'#fff4c2':'#ffd76a'; ctx.font='900 16px Cinzel,serif';
  ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.8)';
@@ -75,8 +73,7 @@ function extOnwardMarker(ctx,t,s){
   const w=reducedMotion()?.6:Math.max(0,Math.sin(t*3-i*.8)),a=(hov?.5:.32)+.4*w; // a soft wave runs down the trail
   extPrint(ctx,px,py,f*1.25,`rgba(${hov?'255,236,190':'214,230,246'},${a})`,'rgba(8,12,20,.55)'); }
  ctx.font='700 12px Cinzel,serif'; const txt=Tx('Continue road'),tw=ctx.measureText(txt).width,ly=gy-26;
- ctx.fillStyle=hov?'rgba(74,56,24,.95)':'rgba(4,7,12,.6)'; ctx.beginPath(); ctx.roundRect(x-tw/2-8,ly-14,tw+16,21,5); ctx.fill();
- ctx.strokeStyle=hov?'#ffd76a':'rgba(201,164,92,.4)'; ctx.lineWidth=hov?2:1; ctx.stroke();
+ tagPlate(ctx,x-tw/2-8,ly-14,tw+16,21,hov);
  ctx.fillStyle=hov?'#fffdf2':'rgba(255,233,184,.8)'; ctx.fillText(txt,x,ly);
  const x0=Math.max(0,Math.min(x-half-12,x-tw/2-8)),x1=Math.min(VW,Math.max(ex+14,x+tw/2+8));
  s.onwardRect={x:x0,y:ly-18,w:x1-x0,h:gy+16-(ly-18)};

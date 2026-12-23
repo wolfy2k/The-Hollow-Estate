@@ -50,7 +50,7 @@ function embDragStart(d,x,y){ const h=heroById(d.id); if(!h)return;
    s.dataset.dropFit=fit.tone;
    if(pv){ pv.className=`rank-fit slot-fit-prev ${fit.tone}`;
     pv.textContent=Tx('{usable}/{total} skills{x}',{usable:fit.usable,total:fit.total,x:fit.tone==='bad'?' ⚠':''}); } }); }
- const g=document.createElement('div'); g.className='panel emb-drag-ghost'; g.innerHTML=pgWho(h);
+ const g=document.createElement('div'); g.className='emb-drag-ghost'; g.innerHTML=pgWho(h);
  g.style.left=x+12+'px'; g.style.top=y-24+'px'; document.body.appendChild(g); d.ghost=g; }
 function initEmbarkDrag(){
  document.addEventListener('dragstart',e=>{ const t=/** @type {HTMLElement|null} */(e.target);
