@@ -675,11 +675,11 @@
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
       villagePlanList(); const names = () => $$('.vtray .vplan b').map(e => e.textContent), sites = Object.keys(TUNE.works.sites).length;
-      if (names().length !== sites) return 'plan tray lists what already stands: ' + names().join();
+      if (names().length !== VBUILD.length + sites || $$('.vplan.built[disabled]').length !== VBUILD.length) return 'plan tray: ' + names().join();
       const had = G.village, purse = G.gold; G.village = { houses: { coach: [0, 0] }, grid: VGRID, owned: ['coach'] }; G.gold = 0; renderVillage();
-      const pr = villageToRaise(), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
+      const all = villageTrayPlans(), pr = all.filter(p => !p.built), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
       const lit = $$('.vplan:not([disabled])').length, open = pr.filter(p => p.c <= 500).length;
-      if (names().length !== VBUILD.length - 1 + sites || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
+      if (names().length !== all.length || names().pop() !== VBUILD[0].n || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
       if (lit !== open || !/Not enough gold yet/.test(st0) === !!pr[0].c) return `plan tray: ${lit}/${open} lit, "${st0}"`;
       G.village = had; G.gold = purse; renderVillage();
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';
