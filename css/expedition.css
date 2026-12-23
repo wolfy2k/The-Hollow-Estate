@@ -480,7 +480,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card .sk-pips{font-size:calc(8.8px*var(--ts,1));letter-spacing:-.02em}
  /* phone, with buttons in the dock: the panel ends just above the party's plates and grows upwards into the band setLayout keeps free */
  #msg,#msg-log{left:10px;right:10px;width:auto;max-width:620px;margin:0 auto;top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px));transform:translateY(-100%)}
- #msg{gap:10px}#msg.m-gain{width:fit-content}
+ #msg{gap:10px}
  #msg:is(.m-event,.m-gain,.m-tip){padding:7px 10px}
  #msg .m-med{width:38px;height:38px}#msg .m-med .bi{width:22px;height:22px}
  .m-title{font-size:calc(16.5px*var(--ts,1))}
@@ -488,6 +488,13 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #msg.hint p{font-size:calc(14px*var(--ts,1))}
  #msg.m-line p{padding:6px 14px}
  #msg .m-chip{font-size:calc(15px*var(--ts,1))}#msg .m-chips{gap:0 14px}
+ /* loot: a slim quiet strip across the screen, title left, what it gave right (a story line goes below) */
+ #msg.m-gain{padding:6px 14px;gap:10px;box-shadow:none}
+ #msg.m-gain:not(.bad){border-color:var(--line);background:rgba(6,8,11,.72)}
+ #msg.m-gain .m-med{width:22px;height:22px;border:0;background:none}
+ #msg.m-gain .m-body{flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:1px 14px}
+ #msg.m-gain .m-title{font-size:calc(15px*var(--ts,1))}
+ #msg.m-gain :is(.m-story,.m-sub){flex:1 0 100%;order:1}
  /* on the free ground at the bottom (msgPlace): larger type in a fight when there is room */
  #msg.low{transform:none}
  #msg.low.big:is(.m-event,.m-gain,.m-tip){padding:12px 14px;gap:14px}
