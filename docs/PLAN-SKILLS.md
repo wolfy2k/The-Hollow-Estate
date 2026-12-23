@@ -1,17 +1,16 @@
-# Plan: heroes and skills, redefined
+# Heroes and skills, redefined
 
-Status 2026-12-23: **proposal, nothing in the game has changed.** Waiting for the owner's decisions (last section).
+Status 2026-12-23: **built** on the owner's answers (section 8). The tables in section 5 are printed from the game's own data.
 
-## 1. Verdict
+## 1. What changed
 
-The skills are not badly tuned, they are badly *structured*. Most turns have one obvious answer, and the strongest way to play is to stall.
-Changing numbers cannot fix that. The proposal keeps ranks, stress, Death's Door, the classes and most skill names, and changes what the skills *do*:
+The old skills were not badly tuned, they were badly *structured*: most turns had one obvious answer and the strongest way to play was to stall (section 2).
 
-- **Every hero gets one job** no other hero does as well.
-- **3 skills at Level 1, a 4th at Level 3**, picked from two that pull the hero in different directions.
-- **Five shared rules** give the player something to decide: limits, combos, protection, block and numbers that grow.
+- **Every hero has one job** no other hero does as well.
+- **Four skills in a fight, never more:** three at Level 1, a fourth chosen at Level 3; from Level 5 a master skill may take that fourth place.
+- **Shared rules** give the player something to decide: limits, combos, protection, block and numbers that grow.
 
-## 2. What is wrong today
+## 2. What was wrong (measured before the change)
 
 Measured with a fast copy of the combat rules, checked against `npm run sim -- fights` (12 pairs of rows, HP lost within 0-2 points).
 Three players: **first button** (first usable skill, first foe), **sensible** (weighs each skill for this turn), **strong** (plays every option forward in random futures).
@@ -38,186 +37,218 @@ Three players: **first button** (first usable skill, first foe), **sensible** (w
     - The stun chance on screen ignores the foe's resistance. Lantern Bash says 65% on Krakonoš; the real chance is 5%.
     - A foe can be stunned again every round. Winter's Grasp alone takes 42% of a lone Frost Ghoul's turns.
 
-## 3. The shared rules
+## 3. The shared rules, and where the player sees them
 
-| Rule | What the player sees | Why |
+| Rule | What it does | Where it shows |
 |---|---|---|
-| **Limits** | Healing and calming skills have **uses per fight** ("2 left"). Stuns, area attacks and big blows **rest** 1-3 rounds ("ready in 2"). The basic attack is always ready. | Ends stalling; the best button changes from turn to turn |
-| **Combos** | A skill hits harder on a foe that is **marked, bleeding, stunned** or **under half HP**. The card glows when a target qualifies. | Heroes set each other up; order and party matter |
-| **Protection** | **Guard**: blows aimed at one ally hit the guard. **Taunt**: foes that can reach him must strike him. Neither stops an attack on everyone. | Foes already announce what they will do; now there is an answer |
-| **Block** | The next blow on this hero does half damage; stays until used. | Replaces small defence buffs nobody can feel |
-| **Growing numbers** | Bleed and blight are a share of the hero's weapon hit, heals a share of the target's HP. Cards still show plain numbers. | Skills keep their worth from Level 1 to 6 |
+| **Uses per fight** | Healing and calming skills run out | ◆◇ on the card, "Spent this fight" |
+| **Rest** | Stuns, area attacks and big blows rest 1-3 rounds. The first skill is always ready | The number of rounds in the card's medallion, "Ready in 2 rounds" |
+| **Combos** | A skill hits harder on a foe that is marked, stunned, bleeding, blighted or under half HP | The card glows gold when such a foe is in reach; "+80%" stands over that foe; the preview counts it in |
+| **Guard** | Blows aimed at one ally hit the guard. Not blows at everyone | A golden line with a shield from guard to ally, a shield on the plate, "STEPS IN" |
+| **Taunt** | Foes that can reach the hero must strike him | ‼ on the plate, and the foes' announced target changes to that rank |
+| **Block** | The next blow does half damage | ½ on the plate |
+| **Ward** | The hero cannot be killed for some rounds | ∞ on the plate |
+| **Extra turn** | An ally acts again at once; bleeding does not tick on that turn | "+1" on the ally's portrait in the turn order |
+| **Dazed** | A foe that was stunned cannot be stunned again until the end of the next round, but still counts as stunned for combos | ☆ on the plate |
+| **Growing numbers** | Bleed and blight are a share of the hero's weapon hit, heals a share of the target's HP | Cards show plain numbers |
 
-Smaller repairs that come with them: a stunned foe is **Dazed** until the end of the next round (cannot be stunned again, still counts as stunned for combos);
-effects last a number of the target's *own turns*, so "2 rounds" stops meaning one; every hero has an attack that reaches a lone foe from their home ranks.
+Every status is also spelled out on the unit's page. Limits, combos, guard, taunt and the extra turn are explained in one sentence the first time they come up, and the stun chance on screen is now the true one (it used to ignore the foe's resistance).
 
-## 4. Levels
+## 4. How many skills?
 
-- **Level 1: three skills**, always the same three: a basic attack, the class's own trick, and an answer to trouble. A new player learns 12 cards for a party, not 16 chosen from 20.
-- **Level 3: the fourth skill, one of two.** The hero page shows both; swapping is free in the village, as the kit is today. In four simulated campaigns the main party reached Level 3 in week 6, 7, 7 and 11, before the Steward (week 17-18).
+Measured with a player that tries every option out before each turn (Level 4-6 parties, foes made equally hard for each variant):
+
+| In a fight | Most-pressed skill is the best choice | Best choice same as last turn | Skills really used | Foes' threats answered |
+|---|---|---|---|---|
+| Old game, 4 | 47% | 35% | 3.1 | 33% |
+| 3 | 44-45% | 18-20% | 2.8 | 50-57% |
+| **3 + 1 of two** | **34-36%** | **14-15%** | **4.1** | **46-54%** |
+| 3 + 1 + master (5) | 28-29% | 9-10% | 5.1 | 61-62% |
+| All 6 | 27-29% | 7-8% | 5.2 | 74-80% |
+
+The fourth skill is the big step. The fifth adds less than that and costs a crowded screen, so the **owner's limit is four** (2026-12-23). The master skill joins the choice for the fourth place instead.
+On the road each of the three choices ends within about 3 points of HP of its class's average, so none is a must and none a trap.
+
+- Swapping is free in the village. The main party reaches Level 3 in about week 6-11.
 - Veterans from the Stagecoach arrive with the fourth skill already open, which makes them worth their price.
-- The old "bring 4 of 5" choice goes away; the Level 3 choice replaces it with a clearer one.
 
 ## 5. The heroes
 
-`x1.0` = share of a normal weapon hit. `35% x3` = share of a weapon hit per turn, for three turns. Ranks: from › to. **Bold** = new or doing something new.
+`x1` = a normal weapon hit. Bleed and blight are shown for a Level 4 hero without upgrades. Ranks: from › to.
 
 ### Lantern Knight: the bodyguard (ranks 1-2)
-Today: a Knight who cannot protect anyone.
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Oathblade | 1-2 › 1-2 | x1.0 | |
-| L1 | Lantern Bash | 1-2 › 1-2 | x0.5, stun 70% | rests 2 |
-| L1 | **Stand Behind Me** (was Hold the Line) | 1-3 › ally | Guards the ally for 3 rounds; himself +20 PROT and one Block | rests 2 |
-| L3 | Radiant Ward | 1-3 › ally | Heal 18%, −8 stress | 2 uses |
-| L3 | **Executioner's Arc** | 1-2 › 1-2 | x0.95, **+80% on a foe under half HP** | rests 1 |
-
-### Hussite Flailman: the wall (ranks 1-2)
-Today: the toughest hero, and foes ignore him.
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Flail Blow | 1-2 › 1-2 | x1.0 | |
-| L1 | **To the Wagons!** (replaces Ringing Skull) | 1-2 › self | Taunt for 3 rounds, +25 PROT for 2 turns | rests 2 |
-| L1 | Over the Shield | 1-2 › 1-3 | x0.75, −20 PROT for 3 turns: opens armoured foes and bosses for everyone | |
-| L3 | **Pavise Wall** | 1-2 › party | One Block for every hero: the answer to "strikes all" | rests 3 |
-| L3 | Chalice Oath | 1-3 › party | −9 stress | 2 uses |
-
-### Antler Reaver: the bruiser who feeds on bleeding foes (ranks 1-2)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Splitting Chop | 1-2 › 1-2 | x1.15, less accurate | |
-| L1 | Bearded Hook | 1-2 › 1-3 | x0.6, bleed 35% x3 | |
-| L1 | **Hart's Hunger** | 1-2 › 1-2 | x0.9; **on a bleeding foe he heals 16%** | rests 1 |
-| L3 | Antler Gore | 1-2 › 1-2 | x0.8, shoves back 2 (stun removed) | rests 2 |
-| L3 | **Rut Call** | 1-2 › 1-2 | An all-in blow, **x1.9**, then −20 PROT for himself | rests 2 |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Oathblade | 1-2 › 1-2 | x1 damage |
+| L1 | Lantern Bash | 1-2 › 1-2 | x0.5 damage · 70% stun · rests 2 rounds |
+| L1 | Stand Behind Me | 1-3 › ally | takes blows aimed at that ally, 3 rounds · self: +20 PROT for 3 rounds · self: next blow halved · rests 2 rounds |
+| L3 | Radiant Ward | 1-3 › ally | heals 18% of max HP · −8 stress · 2 times per fight |
+| L3 | Executioner’s Arc | 1-2 › 1-2 | x0.95 damage · +80% damage to a foe under half HP · rests 1 round |
+| **L5** | Unshuttered | 1-2 › 1-2 | x0.6 damage · hits every rank it reaches at once · 60% stun · once per fight |
 
 ### Grave Warden: the reaper with the long reach (ranks 1-3)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | **Halberd Sweep** | 1-3 › **both 1 and 2** | x0.72 each | |
-| L1 | Hook & Drag | 1-3 › 2-4 | x0.7, pulls 2 forward, into the sweep | rests 1 |
-| L1 | **Reaping Arc** | 1-3 › 1-2 | x0.95, **+70% on a foe under half HP** | rests 1 |
-| L3 | Grave Chill | 2-4 › 1-3 | x0.45, blight 35% x3 | |
-| L3 | Last Rites | 2-4 › ally | −24 stress | 2 uses |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Halberd Sweep | 1-3 › 1-2 | x0.72 damage · hits every rank it reaches at once |
+| L1 | Hook & Drag | 1-3 › 2-4 | x0.7 damage · pulls 2 ranks forward · rests 1 round |
+| L1 | Reaping Arc | 1-3 › 1-2 | x0.95 damage · +70% damage to a foe under half HP · rests 1 round |
+| L3 | Grave Chill | 2-4 › 1-3 | x0.45 damage · 90% blight 5×3 |
+| L3 | Last Rites | 2-4 › ally | −24 stress · 2 times per fight |
+| **L5** | An Open Grave | 1-3 › 1-3 | x1.4 damage · +100% damage to a foe under half HP · a kill calms the party: −8 stress · once per fight |
 
 ### Frost Witch: control, then shatter (ranks 3-4)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | **Ice Shard** | 2-4 › any | x0.9, **+50% on a stunned foe** | |
-| L1 | Winter's Grasp | 2-4 › 1-3 | x0.4, stun 65% | rests 2 |
-| L1 | Whiteout | 2-4 › all | x0.35, −15 ACC for 2 turns | rests 2 |
-| L3 | Rime Armour | 2-4 › ally | +30 PROT for 3 turns | |
-| L3 | **Heartfreeze** | 3-4 › any | x1.2, **+90% on a stunned foe** | rests 2 |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Ice Shard | 2-4 › 1-4 | x0.95 damage · +50% damage to a stunned or dazed foe |
+| L1 | Winter’s Grasp | 2-4 › 1-3 | x0.4 damage · 65% stun · rests 2 rounds |
+| L1 | Whiteout | 2-4 › all foes | x0.35 damage · −15 ACC for 2 rounds · rests 2 rounds |
+| L3 | Rime Armour | 2-4 › ally | +30 PROT for 3 rounds |
+| L3 | Heartfreeze | 3-4 › 1-4 | x1.2 damage · +90% damage to a stunned or dazed foe · rests 2 rounds |
+| **L5** | Deep Winter | 3-4 › all foes | x0.45 damage · 45% stun · once per fight |
 
 ### Plague Alchemist: rot now, cash it in later (ranks 2-4)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Acid Flask | 2-4 › 1-3 | x0.5, blight 40% x3 | |
-| L1 | Noxious Cloud | 2-4 › all | x0.25, blight 20% x3 | rests 2 |
-| L1 | **Catalyst** (replaces Dissection) | 2-4 › any | x0.6, **and all blight left on the foe strikes at once, x1.7** | |
-| L3 | **Stimulant** | 2-4 › ally | Heal 12%, **cures bleed and blight**, +25% damage for 2 turns | 3 uses |
-| L3 | **Incendiary** | 2-4 › **both 2 and 3** | x0.6 each, bleed 25% x3 | rests 2 |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Acid Flask | 2-4 › 1-3 | x0.6 damage · 95% blight 5×3 |
+| L1 | Noxious Cloud | 2-4 › all foes | x0.3 damage · 85% blight 2×3 · rests 2 rounds |
+| L1 | Catalyst | 2-4 › 1-4 | x0.75 damage · all its blight bursts at once, ×1.7 |
+| L3 | Stimulant | 2-4 › ally | heals 12% of max HP · cures bleeding and blight · +25 dmg for 2 rounds · 3 times per fight |
+| L3 | Incendiary | 2-4 › 2-3 | x0.6 damage · hits every rank it reaches at once · 80% bleed 3×3 · rests 2 rounds |
+| **L5** | Magnum Opus | 2-4 › all foes | x0.4 damage · all its blight bursts at once, ×1.7 · once per fight |
 
 ### Wolf Hunter: one target, followed to the end (ranks 3-4)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | **Crossbow Bolt** | 2-4 › any | x0.9, **+40% on a marked foe** | |
-| L1 | Mark Prey | 2-4 › any | **Now also hits, x0.4.** Mark, −12 dodge for 3 turns | rests 1 |
-| L1 | Snare Shot | 2-4 › 1-2 | x0.6, shoves back 2 | rests 2 |
-| L3 | **Kill Shot** (replaces Field Dressing) | 3-4 › any | x1.3, **+80% on a marked foe** | rests 2 |
-| L3 | **Broadhead** (replaces Knife Work) | 2-4 › any | x0.7, bleed 35% x3: feeds the Reaver, the Nun and the Harpooner | |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Crossbow Bolt | 2-4 › 1-4 | x0.9 damage · +40% damage to a marked foe |
+| L1 | Mark Prey | 2-4 › 1-4 | x0.4 damage · marks target (+25% dmg taken) · −12 dodge for 3 rounds · rests 1 round |
+| L1 | Snare Shot | 2-4 › 1-2 | x0.8 damage · pushes 2 ranks back · rests 1 round |
+| L3 | Kill Shot | 3-4 › 1-4 | x1.3 damage · +80% damage to a marked foe · rests 2 rounds |
+| L3 | Broadhead | 2-4 › 1-4 | x0.7 damage · 90% bleed 5×3 |
+| **L5** | The Long Shot | 2-4 › 1-4 | x2.2 damage · +40% damage to a marked foe · once per fight |
 
 ### Cantor: the healer of one, the calm of all (ranks 3-4)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Chastise | 2-4 › 1-3 | x0.85, mark: a real attack for the turns between heals | |
-| L1 | Mending Hymn | 2-4 › ally | Heal 26% | 3 uses |
-| L1 | Bell of Dawn | 2-4 › party | −9 stress | 2 uses |
-| L3 | Dirge of Frost | 2-4 › any | x0.6, −35% damage for 2 turns: the answer to "heavy blow" | |
-| L3 | **Sanctuary** | 2-4 › ally | For 3 rounds the ally **cannot be killed at Death's Door**, two Blocks | 1 use |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Chastise | 2-4 › 1-3 | x0.85 damage · marks target (+25% dmg taken) |
+| L1 | Mending Hymn | 2-4 › ally | heals 26% of max HP · 3 times per fight |
+| L1 | Bell of Dawn | 2-4 › party | heals 3% of max HP · −10 stress · 2 times per fight |
+| L3 | Dirge of Frost | 2-4 › 1-4 | x0.85 damage · −40 dmg for 2 rounds |
+| L3 | Sanctuary | 2-4 › ally | heals 18% of max HP · halves the next 2 blows taken · cannot be killed for 3 rounds · once per fight |
+| **L5** | Hymn of the Returned | 2-4 › party | heals 14% of max HP · −12 stress · once per fight |
+
+### Antler Reaver: the bruiser who feeds on bleeding foes (ranks 1-2)
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Splitting Chop | 1-2 › 1-2 | x1.15 damage |
+| L1 | Bearded Hook | 1-2 › 1-3 | x0.6 damage · 90% bleed 5×3 |
+| L1 | Hart’s Hunger | 1-2 › 1-2 | x0.9 damage · heals self 16% if the foe bleeds · rests 1 round |
+| L3 | Antler Gore | 1-2 › 1-2 | x0.8 damage · pushes 2 ranks back · rests 2 rounds |
+| L3 | Rut Call | 1-2 › 1-2 | x1.9 damage · −20 PROT for 2 rounds · rests 2 rounds |
+| **L5** | Wild Hunt | 1-2 › 1-3 | x0.85 damage · hits every rank it reaches at once · +50% damage to a bleeding foe · once per fight |
+
+### Hussite Flailman: the wall (ranks 1-2)
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Flail Blow | 1-2 › 1-2 | x1 damage |
+| L1 | To the Wagons! | 1-2 › self | foes in reach must strike here, 3 rounds · +25 PROT for 2 rounds · rests 2 rounds |
+| L1 | Over the Shield | 1-2 › 1-3 | x0.75 damage · −20 PROT for 3 rounds |
+| L3 | Pavise Wall | 1-2 › party | halves the next blow taken · rests 2 rounds |
+| L3 | Chalice Oath | 1-3 › party | −9 stress · 2 times per fight |
+| **L5** | Let Them Come | 1-2 › self | halves the next 2 blows taken · foes in reach must strike here, 3 rounds · strikes back at every blow for 3 rounds · once per fight |
 
 ### Censer Pilgrim: stops harm before it lands (ranks 2-3)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Cross-Staff | 1-3 › 1-2 | x0.95, shoves back 1 (stun removed) | |
-| L1 | **Censer Smoke** | 2-4 › party | Heal 8%, **cures bleed and blight** | 2 uses |
-| L1 | **Relic Ward** | 2-4 › ally | Two Blocks | rests 1 |
-| L3 | Wayside Blessing | 2-4 › ally | Heal 20%, −12 stress | 2 uses |
-| L3 | Incense in the Eyes | 2-4 › **both 1 and 2** | x0.4 each, −20 ACC for 2 turns | rests 2 |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Cross-Staff | 1-3 › 1-2 | x0.95 damage · pushes 1 rank back |
+| L1 | Censer Smoke | 2-4 › party | heals 8% of max HP · cures bleeding and blight · 2 times per fight |
+| L1 | Relic Ward | 2-4 › ally | cures bleeding and blight · halves the next 2 blows taken · rests 1 round |
+| L3 | Wayside Blessing | 2-4 › ally | heals 20% of max HP · −12 stress · 2 times per fight |
+| L3 | Incense in the Eyes | 2-4 › 1-2 | x0.4 damage · hits every rank it reaches at once · −20 ACC for 2 rounds · rests 2 rounds |
+| **L5** | The Last Shrine | 2-4 › party | cures bleeding and blight · halves the next blow taken · cannot be killed for 2 rounds · once per fight |
 
 ### Hourglass Nun: takes time from foes, gives it to friends (ranks 2-4)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Bloodglass | 2-4 › any | x0.6, bleed 35% x3 | |
-| L1 | **Stolen Minute** | 2-4 › 1-3 | x0.75, **+50% on a bleeding foe; most of the damage heals the most wounded ally** | rests 1 |
-| L1 | **Turn the Glass** | 2-4 › ally | **The ally acts again at once** (was a plain heal) | rests 2 |
-| L3 | Stopped Clock | 2-4 › 1-3 | x0.35, stun 65% | rests 2 |
-| L3 | The Last Hour | 2-4 › all | x0.35, bleed 20% x3 | rests 2 |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Bloodglass | 2-4 › 1-4 | x0.6 damage · 90% bleed 4×3 |
+| L1 | Stolen Minute | 2-4 › 1-3 | x0.75 damage · +50% damage to a bleeding foe · 60% of damage heals the most hurt ally · rests 1 round |
+| L1 | Turn the Glass | 2-4 › ally | the ally acts again at once · rests 3 rounds |
+| L3 | Stopped Clock | 2-4 › 1-4 | x0.65 damage · 70% stun · rests 2 rounds |
+| L3 | The Last Hour | 2-4 › all foes | x0.35 damage · 80% bleed 2×3 · rests 2 rounds |
+| **L5** | Borrowed Hour | 2-4 › ally | heals 10% of max HP · the ally acts again at once · all their resting skills are ready · once per fight |
 
 ### Ember Zealot: pays blood for fire (ranks 3-4)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Blind Fire | 2-4 › 1-3 | x0.95 | |
-| L1 | **Crown of Thorns** | 3-4 › any | **x1.6, costs 8% of the Zealot's own HP** (was a buff) | rests 1 |
-| L1 | Pyre Psalm | 2-4 › all | x0.5, −10 PROT for 2 turns | rests 2 |
-| L3 | Brand of Thorns | 2-4 › any | x0.65, mark | |
-| L3 | Cinder Rain | 3-4 › **both 3 and 4** | x0.7 each, bleed 25% x3 | rests 1 |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Blind Fire | 2-4 › 1-3 | x1.2 damage |
+| L1 | Crown of Thorns | 3-4 › 1-4 | x1.75 damage · costs 5% of own max HP · rests 1 round |
+| L1 | Pyre Psalm | 2-4 › all foes | x0.55 damage · −10 PROT for 2 rounds · rests 2 rounds |
+| L3 | Brand of Thorns | 2-4 › 1-4 | x0.85 damage · marks target (+25% dmg taken) |
+| L3 | Cinder Rain | 3-4 › 3-4 | x0.8 damage · hits every rank it reaches at once · 80% bleed 4×3 · rests 1 round |
+| **L5** | Martyr’s Pyre | 2-4 › all foes | x1.1 damage · costs 15% of own max HP · once per fight |
 
 ### Chain Harpooner: drags the back row into the light (ranks 2-3)
-| | Skill | Ranks | Effect | Limit |
-|---|---|---|---|---|
-| L1 | Harpoon Throw | 2-4 › 2-4 | x0.7, bleed 32% x3 | |
-| L1 | **Reel In** | 2-4 › 2-4 | x0.75, pulls 2 forward, **+60% on a bleeding foe** | rests 1 |
-| L1 | Gaff Spike | 1-3 › 1-2 | x0.95 | |
-| L3 | Chain Bind | 1-3 › 1-2 | x0.45, stun 60% | rests 2 |
-| L3 | Lantern Glare | 2-4 › any | x0.3, −25 ACC, −15 dodge for 2 turns | |
+| | Skill | Ranks | What it does |
+|---|---|---|---|
+| L1 | Harpoon Throw | 2-4 › 2-4 | x0.8 damage · 90% bleed 4×3 |
+| L1 | Reel In | 2-4 › 2-4 | x0.75 damage · +60% damage to a bleeding foe · pulls 2 ranks forward · rests 1 round |
+| L1 | Gaff Spike | 1-3 › 1-2 | x0.95 damage |
+| L3 | Chain Bind | 1-3 › 1-3 | x0.6 damage · 65% stun · rests 2 rounds |
+| L3 | Lantern Glare | 2-4 › 1-4 | x0.3 damage · −25 ACC, −15 dodge for 2 rounds |
+| **L5** | Haul the Line | 2-4 › 2-4 | x1.2 damage · +60% damage to a bleeding foe · 60% stun · pulls 3 ranks forward · once per fight |
 
 **Who sets up whom.** Mark: Hunter, Cantor, Zealot → Hunter (and +25% from everyone). Bleed: Reaver, Nun, Harpooner, Hunter, Zealot, Alchemist → Reaver, Nun, Harpooner.
-Stun: Knight, Witch, Nun, Harpooner → Witch. Under half HP: anyone → Knight, Warden. Blight: Alchemist, Warden → Alchemist. Stuns drop from 7 classes to 4.
-
-**A turn with the starting four.** A Rime Sentinel announces a heavy blow at ranks 1-3; a Widow behind it announces dread. Today everyone hits the front foe and the Cantor heals.
-Then: does the Knight guard the wounded Warden, or bash the Sentinel out of its turn? Does the Warden drag the Widow into reach now, or sweep the front two? Does the Hunter mark first, or shoot?
-Does the Cantor spend one of three hymns, or chastise and trust the Knight?
+Stun: Knight, Witch, Nun, Harpooner → Witch. Under half HP: anyone → Knight, Warden. Blight: Alchemist, Warden → Alchemist.
 
 ## 6. Does it work?
 
-Same players, same foes, the draft numbers above.
+Nobody has played this by hand; the owner asked for simulation only. Three kinds of simulated player measured it. Fun itself cannot be simulated, only its ingredients:
+is there a decision to make, does it change from turn to turn, does thinking pay, do heroes help each other, is there an answer to what the foe announces.
 
-| Starting party, HP lost (rounds) | First button | Sensible | Strong |
-|---|---|---|---|
-| Level 2, after camp 5 | 29% (4.0) | 21% (4.2) | 14% (5.5) |
-| Level 3, after camp 10 | 38% (4.8) | 23% (4.9) | 14% (6.5) |
-| Level 4, after camp 20 | 33% (4.5) | 19% (4.6) | 10% (6.2) |
+**Ingredients of fun** (a player that tries every option out before each turn, about 40 seconds of play per row, random parties):
 
-- **Thinking pays about twice as much or more:** the gap between first button and sensible grows from 4 / 8 / 5 points to 8 / 15 / 14.
-- **Stalling is gone:** the strong player's fights take 5.5-6.5 rounds instead of 13-15.
-- **Tanks tank:** pressed whenever ready, the Knight's and Hussite's skills raise their share of the blows from 28% to 46-57%, and hero deaths fall from about 11-19 to 0-3 per 1,000 fights.
-- **Every Level 1 skill is used:** the least used takes 10% of its hero's turns. Of the Level 3 skills only Stopped Clock stays as low as 8%.
-- **The Level 3 choice is real:** the two options differ by 0-2 points for every hero. The fourth skill itself is worth 1-3 points.
+| | Old, Level 4 | New, Level 4 | Old, Level 6 | New, Level 6 |
+|---|---|---|---|---|
+| Most-pressed skill is the best choice | 38-40% | 33% | 43% | 36% |
+| Best choice is the same as last turn | 30-32% | **15%** | 34% | **12%** |
+| Foes' announced blows answered | 26-27% | **59%** | 31% | **56%** |
+| Turns spent on the last foe left | 34-37% | 24% | 33% | 25% |
+| Rounds per fight | 8.4-8.6 | 6.3 | 6.5 | 5.8 |
 
-**Not solved yet, to be tuned while building:**
-- **Late fights get easier** (sensible player, random parties): road after camp 15 28% → 22% HP lost, Perkmistr 58% → 46%, Krakonoš 74% → 66%. Foes or healing need a correction, then the Fit words a refit.
-- **Class balance is no better than today.** The Nun is too strong against bosses (−13 points at Krakonoš), the Zealot is the weakest hero, now as before.
-- **Foes stay simple.** 21 of 32 deal stress, 15 cause bleeding, none protects or helps another. Only 3 of 32 lose their attack when shoved to rank 3, so pushing and pulling matter less than they could. A small foe pass is the natural next step, not part of this plan.
-- All of this comes from simulated players. Whether it is *fun* only playing can tell.
+**What got worse:** pressing a random skill is punished a little less than before (1.4-1.7 points of HP instead of 1.4-2.7), because there are fewer useless skills to press.
+Close calls (a hero under 25% HP) fell from 50-57% to 41% of fights at Level 4.
 
-## 7. How to build it
+**Difficulty is unchanged, fights are shorter.** Sensible player, all 495 possible parties, the real game code:
 
-One commit per step, `npm run verify` after each.
-1. The two faults from 2.11 (true stun chance on screen, Dazed). Worth doing even if the rest is refused.
-2. The rules in the combat code: limits, combos, guard, taunt, block, sweep, extra turn, Catalyst, growing numbers. State goes into `dev/types.d.ts`.
-3. The new skills in `js/data-classes.js`, 3 + 1 of 2 by level (`heroKit`, `heroKitHTML`, the Fit colours in `rankFit`), animation kinds (`skillKind`, `projKind`).
-4. The cards: uses left, rounds to wait, combo glow, who guards whom, taunt mark. Check phones first.
-5. Teach the bots in `tools/sim/` the new rules.
-6. Balance: late foes, Nun, Zealot, bosses, then `npm run sim -- report` and a Fit refit.
+| Fight | HP lost, old → new | Won, old → new | Rounds, old → new | Gap between best and worst class, old → new |
+|---|---|---|---|---|
+| Level 2, after camp 5 | 24% → 23% | 99% → 100% | 6.3 → 4.4 | 16 → 8 points |
+| Level 4, after camp 15 | 29% → 28% | 99% → 99% | 6.7 → 5.5 | 16 → 12 |
+| Steward, Level 4 | 28% → 28% | 98% → 100% | 10.3 → 6.4 | 26 → 14 |
+| Perkmistr, Level 5 | 63% → 62% | 89% → 96% | 19.0 → 12.5 | 26 → 17 |
+| Krakonoš, Level 6 | 76% → 76% | 77% → 82% | 23.0 → 15.5 | 23 → 18 |
 
-After step 4 it can be played with draft numbers; that is the moment to stop and try it before balancing.
+**Whole campaigns** (120 of them, `docs/BALANCE-DATA.md`): the strong player beats the Steward in week 16, the Perkmistr in week 30 and Krakonoš in week 45-50 (before: 18, 33, 44) and buries 4 heroes (before 3-4, target 4-8).
+**The weak player has a harder late game:** this bot uses no trinkets, items, tactics or worksites and none of the new combos or guards. It beats the Perkmistr in 7 of 20 campaigns (before 14) and Krakonoš in 1 (before 4), with 12 deaths (before 11).
 
-## 8. Decisions for the owner
+**Every skill has its moment:** for the player that tries everything, the least used of the first five skills of each class (Rime Armour) is the best choice on 13% of the turns it can be used. Before, 16 of 60 skills were used on 8% of turns or less.
+The master skills were usable on too few of these turns to judge one by one.
 
-| # | Question | Proposal |
+**Still true, and not part of this work:**
+- Healers remain the strongest classes and the Zealot, the Hunter and the Witch the weakest, by about 3-7 points of HP. The gap is smaller than it was, not gone.
+- Against a boss the fourth skill matters much more than on the road: up to 13 points for the Harpooner at the Perkmistr (Lantern Glare is right there, the others are not).
+- Foes stay simple: none protects or helps another, and few lose their attack when shoved back. A foe pass is the natural next step.
+
+## 7. Where it lives
+
+`js/data-classes.js` (the skills), `js/skills.js` (which are open, every word about them), `js/combat-rules.js` (the rules), `TUNE.combat` in `js/data-tuning.js` (levels, block, low HP, `foeSkill`).
+`foeSkill`: foes gain a little HP and damage per camp from camp 3 on, because the heroes' skills got better. It is shown in "Foes ×"; Fit and pay do not count it.
+Checks: `npm run smoke -- control` (`dev/dev-skills.js`).
+
+## 8. The owner's decisions (2026-12-23)
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | Limits: uses per fight for healing, resting rounds for the strong attacks? | Yes. This one matters most; without it stalling stays the best play |
-| 2 | Fourth skill at Level 3 as a choice of two? | Yes. The alternative is one fixed skill: simpler, but two heroes of a class are then identical |
-| 3 | Can the Level 3 choice be changed later? | Free, in the village |
-| 4 | Turn the Glass gives an extra turn instead of a heal? | Yes. The Nun still heals, through Stolen Minute |
+| 1 | Limits on heals and strong attacks? | Yes, shown clearly |
+| 2 | How many skills? | Three, then four. At most four in a fight |
+| 3 | Turn the Glass gives an extra turn instead of a heal? | Yes, shown clearly |
+| 4 | Who tests it? | Simulation, not the owner |
