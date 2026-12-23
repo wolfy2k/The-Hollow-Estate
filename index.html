@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Hollow Estate</title>
 <link rel="icon" href="assets/icon.webp">
+<!-- Title-screen fonts start loading before the scripts do (else they start only when the title is drawn).
+     Not on file://, where browsers block font preloads. -->
+<script>if(/^http/.test(location.protocol))['cinzel','crimson-pro','crimson-pro-italic'].forEach(function(f){
+var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';
+l.href='assets/fonts/'+f+'-latin.woff2';document.head.appendChild(l)})</script>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/expedition.css">

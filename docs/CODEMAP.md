@@ -127,7 +127,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## css/
 - css/base.css (467) sections: Tokens & Reset:6 · Buttons, Bars & Status Tags:35 · Backdrops & Title Screen:90 · Shell, Topbar, Tabs & Hero Cards:131 · Place Banners:185 · Modals & Map Nodes:186 · Embark, Destinations & Party Slots:258 · Short Landscape & Portrait Overrides:344 · Checklist, Toast, Spend Feedback & Mobile Topbar:365
 - css/expedition.css (695) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:59 · Message Panel:128 · Bottom Dock & Action Bar:166 · Walking Dock: supply belt & choice cards (js/scene-supplies.js):214 · Skill Cards, Minimap, Lantern & Spoils Panels:252 · Expedition Summary Overlay:323 · Short Landscape Variant:351 · Portrait Variant:405 · Fullscreen, Turn Status & Very Short Landscape:517 · Combat Supplies:580 · Portrait Combat & 2x2 Skill Grid:585 · Fight Belt (combatBelt):663
-- css/fonts.css (54) sections: 
+- css/fonts.css (55) sections: 
 - css/village.css (745) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:729
 
 Total JS: 18334 lines in 107 files.
