@@ -49,6 +49,27 @@ if(ok){try{sessionStorage.setItem('he-k',k)}catch(e){}return}
 document.body.innerHTML='<p style="margin:30vh 1em 0;text-align:center;font:20px Georgia,serif;color:#b9a98a">'+
 'The Hollow Estate<br><small>Available on Google Play.</small></p>';
 document.body.style.background='#0b0a0c';window.stop()})();</script>
+<!-- Loading screen (look: #boot in css/base.css). Waits only for what the title needs: scripts, its fonts, its painting. No text on it, so no
+     font can flash. The glow and bar fade in after a short delay, so a cached start shows none. Skipped for dev/test URLs. -->
+<script>(function(){
+if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))return;
+var FIG=12,ART=60,TOTAL=370, // rough download weights: a plain script = 1, a figure script, the painting; a wrong total only skews the bar
+ t0=performance.now(),sum=0,shown=0,over=false,el=document.createElement('div');
+el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<i class="boot-glow"></i><i class="boot-bar"><b></b></i>';
+try{var st=JSON.parse(localStorage.getItem('hollow-estate-settings'));if(st&&st.motion&&st.motionSet)el.className='still'}catch(e){}
+document.body.appendChild(el);
+function add(n){sum+=n;shown=Math.min(1,sum/TOTAL);el.querySelector('b').style.transform='scaleX('+shown+')'}
+function onScript(e){var t=e.target;if(t.tagName==='SCRIPT')add(/assets\/fig\//.test(t.src)?FIG:1)}
+document.addEventListener('load',onScript,true); // load events do not bubble: listen in the capture phase
+var art=new Promise(function(ok){var im=new Image();im.fetchPriority='high';im.onerror=ok;
+im.onload=function(){add(ART);im.decode?im.decode().then(ok,ok):ok()};im.src='assets/title.webp'});
+function done(){if(over)return;over=true;document.removeEventListener('load',onScript,true);
+if(performance.now()-t0<350){el.remove();return} // nothing was visible yet
+add(TOTAL);el.classList.add('out');setTimeout(function(){el.remove()},700)}
+document.addEventListener('DOMContentLoaded',function(){ // every script has run and the title is drawn
+document.body.offsetHeight; // lay the title out, so its fonts are requested before fonts.ready is read
+setTimeout(done,4000); // a slow or missing file never locks the player out
+Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();</script>
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
