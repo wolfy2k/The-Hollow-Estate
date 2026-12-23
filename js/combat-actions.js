@@ -28,7 +28,15 @@ function unitInfo(u){ const st=unitStats(u);
  if(u.dots.blight)sts.push(`☣ ${Tx('Blight {dmg}/round',{dmg:u.dots.blight.dmg})} · ${
    Tx('{rounds} rounds left',{rounds:u.dots.blight.rounds})}`);
  if(u.stun)sts.push(`★ ${Tx('Stunned — loses the next turn')}`);
- if(u.mark>0)sts.push(`◎ ${Tx('Marked {mark} rounds',{mark:u.mark})} · ${Tx('+25% damage taken')}`);
+ else if(u.dazed>0)sts.push(`☆ ${Txn(u.dazed,'Dazed: cannot be stunned for {n} round','Dazed: cannot be stunned for {n} rounds')}`);
+ if(u.mark>0)sts.push(`◎ ${Tx('Marked {mark} rounds',{mark:u.mark})} · ${
+   Tx('+{pct}% damage taken',{pct:Math.round((TUNE.combat.markMult-1)*100)})}`);
+ const g=guardOf(u);
+ if(g)sts.push(Txn(u.guard.r,'Guarded by {g} for {n} round','Guarded by {g} for {n} rounds',{g:esc(g.name.split(' ')[0])}));
+ if(u.taunt>0)sts.push(`‼ ${Txn(u.taunt,'Draws the foes’ blows for {n} round','Draws the foes’ blows for {n} rounds')}`);
+ if(u.block>0)sts.push(`½ ${Txn(u.block,'The next blow is halved','The next {n} blows are halved')}`);
+ if(u.ward>0)sts.push(`∞ ${Txn(u.ward,'Cannot be killed for {n} round','Cannot be killed for {n} rounds')}`);
+ if(u.riposte)sts.push(`⚔ ${Txn(u.riposte.r,'Strikes back for {n} round','Strikes back for {n} rounds')}`);
  u.buffs.forEach(b=>sts.push(`${Object.entries(b.mod).map(([k,v])=>`${v>0?'▲':'▼'} ${v>0?'+':''}${v} ${statName(k).toUpperCase()}`).join(' ')} · ${
    Tx('{rounds} rounds',{rounds:b.rounds})}`));
  if(u.side==='hero'&&u.hero.affliction){const a=byKey(AFFLICTIONS,u.hero.affliction);

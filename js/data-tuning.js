@@ -23,7 +23,12 @@ const TUNE={
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
   critHeroStress:6, critPartyStress:1, critKillStressHeal:2,
   dodgeThreshold:12, heavyDmgAbs:14, heavyDmgFrac:.28,
-  kitSize:4                // skills a hero takes into combat, chosen from the class's five in the roster
+  skillLevels:[0,0,0,2,2,4], // hero level (0-based) opening each of a class's six skills; of 3, 4, 5 a hero carries one (Hero.pick)
+  dazedRounds:2,           // after a lost turn: no new stun this round and the next, but stun combos still count
+  lowHp:.5, blockMult:.5,  // "badly hurt" = under this share of max HP; a blocked blow does this share of its damage
+  // foes answer the skills heroes gain on the way: from camp `from` on, +hp / +dmg per camp up to `cap` camps later (inside a fight only:
+  // Fit and pay reckon without it, because the party's new skills outweigh it; docs/PLAN-SKILLS.md)
+  foeSkill:{from:4,hp:.018,dmg:.0135,cap:21}
  },
  stress:{
   max:200, resolve:100, heartDrop:170,
@@ -119,7 +124,7 @@ const TUNE={
  locations:{share:0, offset:{short:1,gather:1,medium:3,long:5,captive:2,boss:4}, bossShare:.5, tierLoot:.5, roomLoot:1.5,
   // bosses met by a strong party take their own shares of the scale (bossShares): hp, dmg, and fit = the share the Fit word reckons
   // with, fitted to `npm run sim -- fights` (a word means the same HP lost as in a normal fight). Others: bossShare for all three
-  bossOwn:{perkmistr:{hp:1.25,dmg:2.5,fit:.9},krakonos:{hp:1.4,dmg:2.75,fit:.9}},
+  bossOwn:{perkmistr:{hp:1.3,dmg:2.45,fit:.9},krakonos:{hp:1.2,dmg:1.95,fit:.9}},
   heirloomMult:1.5, // victory heirloom chance in a location's rooms x this (the road also gets a per-step trickle)
   // "Fit" shown at embark (fitAgainst): danger = foe HP x foe damage multiplier (x setPieceWeight for a boss or captors room), and
   // ratio = danger^exp / (base + perGear x average gear ((weapon + armour) / 2) + perLevel x (average shown level - 1)).

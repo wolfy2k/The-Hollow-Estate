@@ -108,7 +108,8 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
    Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
      +'skill{kbd2}, then tap a glowing target. {kbd3} The preview shows damage, hit and crit chances before you commit. Tap during an '
      +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
-     +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
+     +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
+       kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Getting home:</b> on the road, <b>Ride Home</b> at a camp keeps all loot and earns the full <b>road bonus</b>: '
      +'gold for every step walked, worth {pct}% more for every camp reached on that run ({pct2}% at most). Fights, finds and the '
@@ -145,8 +146,10 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
-     +'certain ranks. Shuffles and pulls can ruin a formation — or save one. Each hero brings <b>four of their five skills</b>: '
-     +'choose them on the hero\'s page in the Roster.')}</p>
+     +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
+     +'skills</b>, chooses a <b>fourth at Level {l4}</b>; from Level {l5} a <b>master skill</b> may take its place (once per fight). '
+     +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
+     +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '

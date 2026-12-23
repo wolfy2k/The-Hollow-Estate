@@ -69,6 +69,7 @@ const BAR_ICONS={
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  sup:'<path d="M12 20.5C7 17 3.5 13.5 3.5 9.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8.5 1.8c0 4.2-3.5 7.7-8.5 11.2z"/>',
  ctl:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6"/>',
+ lock:'<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>'};
 /** @param {string} k */
 function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }

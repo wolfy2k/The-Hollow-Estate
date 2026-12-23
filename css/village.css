@@ -647,18 +647,18 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
-/* hero page skills: tap a card to bring it or leave it home; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */
-.hs-slots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:8px}
-.hs-slots i{width:10px;height:10px;border-radius:2px;border:1px solid var(--line-strong);transform:rotate(45deg)}
-.hs-slots i.on{background:var(--gold2);border-color:var(--gold2)}
-.hs-hint{color:#b9ad94;margin:0 2px 8px}
+/* hero page skills by level: three, one of two (tap to swap), the master; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */
+.hs-row{margin:0 0 12px}.hs-row h4{margin:0 0 6px;font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2)}
+.hs-row h4 .small{font-family:'Crimson Pro',Georgia,serif;font-weight:400;color:#b9ad94}
+.hs-tag .bi{width:1.1em;height:1.1em;vertical-align:-.15em}
+.hs-rules{color:#f0e4c6;font-size:var(--fs-meta);line-height:1.3}
 .hs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .hp-skill{position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;
  background:rgba(0,0,0,.25);cursor:pointer;transition:border-color .12s,background .12s}
 .hp-skill:hover,.hp-skill:focus-visible{border-color:var(--line-strong);outline:none}
 .hp-skill.on{border-color:var(--gold2);background:linear-gradient(180deg,rgba(201,164,92,.16),rgba(201,164,92,.04))}
 .hp-skill.lock{cursor:default}
-.hp-skill.lock:not(.on){opacity:.5}
+.hp-skill.shut{opacity:.62;border-style:dashed}
 .hs-top{display:flex;align-items:baseline;gap:8px}
 .hs-top b{color:#fff;font-family:Cinzel,serif;font-size:var(--fs-meta);flex:1}
 .hs-tag{font-size:var(--fs-meta);color:#b9ad94;white-space:nowrap}

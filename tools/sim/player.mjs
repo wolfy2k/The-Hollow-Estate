@@ -21,7 +21,7 @@ export function parseCan(v, fallback) {
 
 /* ---- trinkets ---- */
 const MOD_WORTH = { dmg: 1, crit: 0.9, acc: 0.6, dodge: 1, prot: 1.2, hpPct: 0.8, stressRes: 0.4, spd: 2, bleedRes: 0.12, blightRes: 0.12 };
-const heals = (ctx, h) => ctx.heroSkills(h).some(sk => sk.to === 'ally' && sk.fx && sk.fx.heal);
+const heals = (ctx, h) => ctx.heroSkills(h).some(sk => ['ally', 'allA'].includes(sk.to) && sk.fx && sk.fx.healP);
 export function trinketValue(ctx, h, id) {
   const t = ctx.TRINKETS.find(x => x.id === id); if (!t) return 0;
   return Object.entries(t.mod).reduce((a, [k, v]) => a + v * (k === 'healPct' ? (heals(ctx, h) ? 0.5 : 0) : MOD_WORTH[k] || 0), 0);
@@ -79,34 +79,49 @@ function menace(ctx, t) { const s = ctx.unitStats(t); return AVG(s.dmg) * (THREA
 const dotChance = (ctx, fx, res) => Math.min(1, Math.max(0, (fx[2] - res + ctx.TUNE.combat.dotBaseChance) / 100));
 /** What using `sk` on foe `t` is worth, in HP. */
 function foeValue(ctx, C, u, sk, t, expDmg) {
-  const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat, fx = sk.fx || {}, m = menace(ctx, t);
-  const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100, e = Math.min(t.hp, expDmg(ctx, u, sk, t));
+  const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat, fx = sk.fx || {}, m = menace(ctx, t), avg = AVG(a.dmg);
+  const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100, b = t.dots.blight;
+  const burst = fx.detonate && b ? hit * b.dmg * b.rounds * fx.detonate : 0;
+  const e = Math.min(t.hp, expDmg(ctx, u, sk, t) + burst), lost = burst ? b.dmg * b.rounds * 0.7 * hit : 0; // the ticks it would have done anyway
   const waits = (C.queue || []).includes(t.uid) ? 1 : 0.6; // still to act this round
   // damage, a bonus for the share of the foe's HP it takes (focus fire), and the turn a kill saves (its intent)
-  let v = e * 0.8 + 8 * Math.min(1, e / t.hp) * hit + (sk.mult > 0 && e >= t.hp * 0.95 ? (m + 3) * hit * waits : 0), left = t.hp - e;
-  for (const k of ['bleed', 'blight']) if (fx[k] && !t.dots[k]) { const x = Math.min(left, fx[k][0] * (1 + a.dmgPct / 100) * fx[k][1]);
-    v += x * 0.8 * hit * dotChance(ctx, fx[k], d[k + 'Res']); left -= x * hit; }
-  if (fx.stun && !t.stun && !t.stunGuard && left > 0) v += m * waits * hit * Math.max(0, fx.stun - ((ctx.ENEMIES[t.key] || {}).stunRes || 0)) / 100;
-  if (fx.mark && !t.mark && left > 8) v += 3 * hit;
-  if (fx.debuff && left > 0 && !t.buffs.some(b => b.src === sk.n)) v += 2 * hit;
-  if (fx.healSelf) v += Math.min(fx.healSelf, u.maxHp - u.hp) * hit;
+  let v = (e - lost) * 0.8 + 7 * Math.min(1, e / t.hp) * hit + (e >= t.hp * 0.95 ? (m + 3) * hit * waits : 0); const left = t.hp - e;
+  for (const k of ['bleed', 'blight']) { const x = ctx.dotOf(fx, k, a); if (!x) continue; const old = t.dots[k] ? t.dots[k].dmg * t.dots[k].rounds : 0;
+    v += Math.max(0, Math.min(left, x.dmg * x.rounds) - old) * 0.7 * hit * dotChance(ctx, [0, 0, x.chance], d[k + 'Res']); }
+  if (fx.stun && !t.stun && left > 0) v += m * waits * hit * ctx.stunChance(fx, t) / 100;
+  if (fx.mark && !t.mark && left > 6) v += Math.min(left, avg * 3) * 0.25 * hit;
+  if (fx.debuff && left > 0 && !t.buffs.some(x => x.src === sk.key)) { const q = fx.debuff;
+    v += hit * (-(q.acc || 0) / 100 * m * 1.6 - (q.dmg || 0) / 100 * m * 1.6 - (q.prot || 0) / 100 * avg * 2.5 - (q.dodge || 0) / 100 * avg * 2); }
+  if (fx.healSelfP && ctx.foeState(t, fx.healIf)) v += Math.min(u.maxHp * fx.healSelfP, u.maxHp - u.hp) * hit;
+  if (fx.leechAlly) { const l = Math.min(...C.heroes.map(h => h.hp / h.maxHp)); if (l < 0.95) v += e * fx.leechAlly * (l < 0.5 ? 1.6 : 0.8); }
   return v;
 }
 /** What using `sk` for ally `t` is worth, in HP. */
-function allyValue(ctx, u, sk, t) {
+function allyValue(ctx, C, u, sk, t, expDmg) {
   const fx = sk.fx || {}, a = ctx.unitStats(u), miss = t.maxHp - t.hp, frac = t.hp / t.maxHp, st = t.hero ? t.hero.stress : 0; let v = 0;
-  if (fx.heal) v += Math.min(miss, AVG(fx.heal) * (1 + a.healPct / 100)) * (frac < 0.35 ? 3.2 : frac < 0.6 ? 2.2 : 1.1) + (t.dd ? 25 : 0);
+  const inc = C.enemies.reduce((x, e) => x + menace(ctx, e), 0) / Math.max(1, C.heroes.length), avg = AVG(ctx.unitStats(t).dmg); // a round's blows per hero
+  if (fx.heal || fx.healP) v += Math.min(miss, AVG(ctx.healRange(fx, a, t.maxHp))) * (frac < 0.35 ? 2.8 : frac < 0.6 ? 1.8 : 0.8) + (t.dd ? 25 : 0);
   if (fx.stressHeal) v += Math.min(st, fx.stressHeal) * (st >= 80 ? 0.9 : st >= 45 ? 0.5 : 0.15);
-  if (fx.buff && !t.buffs.some(b => b.src === sk.n)) v += 2.5;
+  if (fx.cure) for (const k of ['bleed', 'blight']) if (t.dots[k]) v += t.dots[k].dmg * t.dots[k].rounds * 0.9;
+  if (fx.block && !t.block) v += inc * 0.45 * (frac < 0.5 ? 1.4 : 1) * Math.min(1.5, fx.block);
+  if (fx.guard && !t.guard) v += inc * (0.25 + (0.9 - frac) * 0.6) * (u.hp / u.maxHp > 0.4 ? 1 : 0.2);
+  if (fx.taunt && !t.taunt) v += inc * (1.2 * u.hp / u.maxHp - 0.3);
+  if (fx.ward && t.dd) v += 14;
+  if (fx.riposte && !t.riposte) v += C.enemies.length * 2 + avg * 0.5;
+  if (fx.refresh) v += Object.values(t.cd || {}).filter(x => x > 0).length * avg * 0.35;
+  if (fx.buff && !t.buffs.some(b => b.src === sk.key)) v += ((fx.buff.prot || 0) * inc + (fx.buff.dmg || 0) * avg) / 100 * 1.4;
+  if (fx.extra) v += 1.05 * Math.max(0, ...ctx.usableSkills(t).filter(s => s.mult > 0).flatMap(s => ctx.validTargets(t, s).map(e => expDmg(ctx, t, s, e))));
   return v;
 }
 /** The player's choice for the active hero: the skill and target worth the most; null = nothing usable. */
 export function chooseTactic(ctx, u, expDmg) {
   const C = ctx.EXP.combat; let best = null; const take = (sk, targets, v) => { if (!best || v > best.v) best = { sk, targets, v }; };
   for (const sk of ctx.usableSkills(u)) { const ts = ctx.validTargets(u, sk); if (!ts.length) continue;
-    if (sk.to === 'allE') take(sk, ts, ts.reduce((a, t) => a + foeValue(ctx, C, u, sk, t, expDmg), 0));
-    else if (sk.to === 'allA' || sk.to === 'self') take(sk, ts, ts.reduce((a, t) => a + allyValue(ctx, u, sk, t), 0));
-    else if (sk.to === 'ally') ts.forEach(t => take(sk, [t], allyValue(ctx, u, sk, t)));
-    else ts.forEach(t => take(sk, [t], foeValue(ctx, C, u, sk, t, expDmg))); }
+    const fx = sk.fx || {}, price = (sk.cd || 0) * 0.3 + (sk.uses ? 1.2 : 0) + (fx.hpCost ? u.maxHp * fx.hpCost * (u.hp / u.maxHp < 0.4 ? 2 : 0.8) : 0);
+    const foe = t => foeValue(ctx, C, u, sk, t, expDmg), ally = t => allyValue(ctx, C, u, sk, t, expDmg);
+    if (sk.to === 'allE' || sk.sweep) take(sk, ts, ts.reduce((a, t) => a + foe(t), 0) - price);
+    else if (sk.to === 'allA' || sk.to === 'self') take(sk, ts, ts.reduce((a, t) => a + ally(t), 0) - price);
+    else ts.forEach(t => take(sk, [t], (sk.to === 'ally' ? ally(t) : foe(t)) - price)); }
+  if (best && best.v < 0.3) return null; // nothing worth a turn: the basic bot decides
   return best;
 }

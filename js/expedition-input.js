@@ -131,7 +131,7 @@ function confirmSkill(){ const C=EXP.combat;
  const u=activeUnit(),sk=curSkill();
  if(!u||!sk||skillDisabledReason(u,sk))return;
  const targets=validTargets(u,sk);
- if(sk.to==='self'||sk.to==='allE'||sk.to==='allA'){executeSkill(u,sk,targets);return;}
+ if(sk.to==='self'||sk.to==='allE'||sk.to==='allA'||sk.sweep){executeSkill(u,sk,targets);return;}
  const t=previewTarget(targets);
  if(t)executeSkill(u,sk,[t]); }
 function walkDirection(dir){

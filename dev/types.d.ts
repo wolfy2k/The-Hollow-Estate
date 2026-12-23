@@ -54,8 +54,8 @@ interface Hero {
   weapon: number; armor: number; skill: number; trinkets: string[]; resting: boolean; resolved: boolean;
   /** Crossed TUNE.stress.resolve outside a fight: the breaking point is rolled on the next arrival (settleBreaks). */
   breaking?: boolean;
-  /** indices into CLASSES[cls].skills that the hero takes into combat (TUNE.combat.kitSize of them) */
-  kit: number[];
+  /** The skill carried in the middle slot: index 3 or 4 of CLASSES[cls].skills (js/skills.js heroSkills). */
+  pick: number;
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
   tavernUsed?: boolean;
   /** Worksite id the hero works at (a G.works.sites key); null/absent = not working. */
@@ -75,7 +75,9 @@ interface LangPack { plurals: string[]; words: Record<string, string | string[]>
 /** An entry of a names table (quirks, afflictions, virtues): `key` = the stable English name saves and rules use, `n` = on screen. */
 interface Named { key?: string; n: string; d: string; mod: Record<string, number>; refuse?: number; barks?: string[] }
 /** A skill of a hero class or an enemy (`key` as in Named). */
-interface Skill { key?: string; n: string; from: number[]; to: any; acc: number; crit?: number; mult?: number; fx?: any; desc?: string; stress?: number }
+interface Skill { key?: string; n: string; from: number[]; to: any; acc: number; crit?: number; mult?: number; fx?: any; desc?: string; stress?: number;
+  /** rounds of rest after use; times per fight; hits every rank in `to`; [state, bonus] combos; projectile look (js/combat-rules.js) */
+  cd?: number; uses?: number; sweep?: number; vs?: [string, number][]; look?: string }
 interface HeroClass { name: string; img: string; hp: number; dmg: number[]; spd: number; dodge: number; prot: number; crit: number;
   desc: string; skills: Skill[] }
 /** A curio (`key` as in Named); outcome rows are [kind, weight, text]. */
@@ -89,8 +91,12 @@ interface Unit {
   recoil: number; flash: number; lean: number; deathP: number;
   /** 1..0 after a blow: the flinch pose. poseQ / poseT: breath 0..1 and its last scene time (scene-poses.js). */
   hurt?: number; poseQ?: number; poseT?: number;
+  /** Skill rules (js/combat-rules.js): rounds of rest left and uses spent by skill key; blows to halve; rounds of: no death, taunt, no
+      new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
+  cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;
+  riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
   // optional combat / render bookkeeping
-  big?: boolean; small?: boolean; tint?: number; stunGuard?: boolean; nextSkill?: string | null; phase2?: boolean;
+  big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
   deathT?: number | null; plateA?: number;
   _hpPrev?: number; _leanD?: number; _crouchD?: number; _dAcc?: number;
@@ -125,6 +131,8 @@ interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; log: any[]; roomId: number;
   provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
+  /** The unit whose borrowed (extra) turn comes next (grantTurn). */
+  extra?: string | null;
 }
 
 interface Room {

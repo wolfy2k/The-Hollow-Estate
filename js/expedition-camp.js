@@ -104,14 +104,20 @@ function missionScale(m){ const loc=missionLocation(m); if(!loc)return null;
  const loot=s.loot/base; return {camp,...s,loot:m.objective==='boss'?1+(loot-1)*TUNE.locations.bossShare:loot}; }
 /** Gold reward of a mission: the authored amount x the location scale's loot factor (`sc` = the run's fixed scale, null = none). */
 function missionReward(m,sc=missionScale(m)){ return Math.round(m.reward*(sc?sc.loot:1)); }
+/** A foe scale with the answer to the heroes' later skills (TUNE.combat.foeSkill) at a camp level: what a fight really has, and what the
+    player is shown ("Foes ×"). Fit and pay reckon with the plain scale: the party's new skills make up for the difference. */
+function foeSkilled(s,camp){ const F=TUNE.combat.foeSkill,n=clamp(camp-F.from,0,F.cap);
+ return {hp:s.hp*(1+F.hp*n),dmg:s.dmg*(1+F.dmg*n)}; }
+/** Foes' HP multiplier at a camp level, as shown and fought. */
+const foeHpAt=c=>foeSkilled(extScaleAt(c),c).hp;
 /** Scaling at a depth of this run's road. */
 function extScale(depth){ return extScaleAt(extLevel(depth)); }
 /** Scale of the fight being fought now (EXP.foeDepth: the fight's crossroads, or for an ambush the leg's start). */
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
 /** Short danger text for HUD/map/summary, e.g. "Foes ×1.6". */
-function extDangerText(depth){ return Tx('Foes ×{x}',{x:extScale(depth).hp.toFixed(1)}); }
+function extDangerText(depth){ return Tx('Foes ×{x}',{x:foeHpAt(extLevel(depth)).toFixed(1)}); }
 /** The same for a camp level (no run needed: embark). */
-function extDangerAt(c){ return Tx('Foes ×{x}',{x:extScaleAt(c).hp.toFixed(1)}); }
+function extDangerAt(c){ return Tx('Foes ×{x}',{x:foeHpAt(c).toFixed(1)}); }
 /** Row of TUNE.exterior.comp for a camp level. */
 function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
 /** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
@@ -194,7 +200,7 @@ function campHudText(room){
  *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
 function campTrackHTML(){
  const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap;
- const nb=c+1>best,dz='×'+extScaleAt(c).hp.toFixed(1),nx='×'+extScaleAt(c+1).hp.toFixed(1);
+ const nb=c+1>best,dz='×'+foeHpAt(c).toFixed(1),nx='×'+foeHpAt(c+1).toFixed(1);
  const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
  const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
  const star='<span class="nb-star" aria-hidden="true">★</span>';

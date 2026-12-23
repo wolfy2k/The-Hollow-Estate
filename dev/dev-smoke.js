@@ -50,6 +50,7 @@
       [['village', 'vworld'], () => smokeVillage(step)],
       [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
+      [['control', 'skills'], () => DEV.skillChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
       [['summit'], () => DEV.smokeSummit(step)],
@@ -138,7 +139,7 @@
       if ($('#modal-root [data-act="upWeapon"], #modal-root [data-act="upArmor"], #modal-root [data-act="upSkill"]')) return 'hero page sells upgrades';
       if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
-      toggleKit(b.id, 0); toggleKit(b.id, 0); if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
+      b.level = 2; pickSkill(b.id, 4); if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen'; if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
       heroStep(1); const c = rosterSorted()[2]; if (one().dataset.hero !== c.id) return 'next did not step';
       if ($('#modal-root .ros-detail').scrollTop !== 0) return 'a new hero did not open at the top';
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); if (one().dataset.hero !== b.id) return 'arrow key';

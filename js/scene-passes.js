@@ -208,6 +208,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat;
   if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);} };
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));
+ drawGuardLinks(ctx,C,t,reducedMotion());
  // draw back ranks first
  [...C.heroes].reverse().forEach(u=>drawUnit(ctx,u,t,dt));
  [...C.enemies].reverse().forEach(u=>drawUnit(ctx,u,t,dt));

@@ -1,0 +1,108 @@
+/* The Hollow Estate · js/skills.js
+   Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/** Shown level at which skill slot i (index in CLASSES[cls].skills) opens. */
+const skillLevel=i=>TUNE.combat.skillLevels[i]+1;
+/** Has the hero reached the level of skill i? */
+const skillOpen=(h,i)=>h.level>=TUNE.combat.skillLevels[i];
+/** The fourth skill the hero carries: 3 or 4 (Level 3), or 5, the master skill (Level 5). */
+const heroPick=h=>h.pick>3&&h.pick<6&&skillOpen(h,h.pick)?h.pick:3;
+/** Is skill i carried into a fight? The first three always, of the others the picked one: never more than four. */
+const heroHasSkill=(h,i)=>skillOpen(h,i)&&(i<3||heroPick(h)===i);
+/** The skills a hero takes into combat. */
+function heroSkills(h){ return CLASSES[h.cls].skills.filter((_,i)=>heroHasSkill(h,i)); }
+/** Skills that open exactly when `h` gains the next level (0-based level h.level+1). */
+function skillsAtNext(h){ return CLASSES[h.cls].skills.filter((_,i)=>TUNE.combat.skillLevels[i]===h.level+1); }
+
+/* ---- words: whole phrases, joined only by " · " ---- */
+/** How often a skill may be used, in words ('' = every turn). */
+function limitText(sk){ return sk.uses?Txn(sk.uses,'once per fight','{n} times per fight')
+ :sk.cd?Txn(sk.cd,'rests {n} round','rests {n} rounds'):''; }
+/** The state a combo asks for, as [short for a card, whole phrase]. */
+function comboWords(k,pct){ const p={pct:Math.round(pct*100)};
+ return {mark:[Tx('+{pct}% marked',p),Tx('+{pct}% damage to a marked foe',p)],
+  stun:[Tx('+{pct}% stunned',p),Tx('+{pct}% damage to a stunned or dazed foe',p)],
+  low:[Tx('+{pct}% hurt',p),Tx('+{pct}% damage to a foe under half HP',p)],
+  bleed:[Tx('+{pct}% bleeding',p),Tx('+{pct}% damage to a bleeding foe',p)],
+  blight:[Tx('+{pct}% blighted',p),Tx('+{pct}% damage to a blighted foe',p)]}[k]; }
+/** Heal of one use on one target, [low, high]: a roll (fx.heal) or a share of the target's own max HP (fx.healP). */
+function healRange(fx,st,max){ if(fx.healP){ const v=Math.round(max*fx.healP*(1+st.healPct/200)); return [v,v]; }
+ return [0,1].map(i=>Math.round(fx.heal[i]*(1+st.healPct/100))); }
+/** Bleed or blight a skill leaves, {dmg, rounds, chance}: fixed numbers (foes) or a share of the user's mean damage (heroes). */
+function dotOf(fx,k,st){ const p=fx[k+'P'],d=p||fx[k]; if(!d)return null;
+ const base=p?p[0]*(st.dmg[0]+st.dmg[1])/2:d[0];
+ return {dmg:Math.max(1,Math.round(base*(1+st.dmgPct/100))),rounds:d[1],chance:d[2]}; }
+/** What the skill does for allies or its user. t = the unit aimed at, if any. */
+function boonFacts(sk,st,t){ const fx=sk.fx||{},out=[],mods=(m,r)=>Txn(r,'{x} for {n} round','{x} for {n} rounds',
+  {x:Object.entries(m).map(([k,v])=>`${v>0?'+':'−'}${Math.abs(v)} ${statName(k)}`).join(', ')});
+ if(fx.healP&&!t)out.push(Tx('heals {pct}% of max HP',{pct:Math.round(fx.healP*(100+st.healPct/2))}));
+ else if(fx.heal||fx.healP){ const [x,x2]=healRange(fx,st,t?t.maxHp:0);
+  out.push(x===x2?Tx('heals {x} HP',{x}):Tx('heals {x}–{x2}',{x,x2})); }
+ if(fx.stressHeal)out.push(Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal}));
+ if(fx.cure)out.push(Tx('cures bleeding and blight'));
+ if(fx.block)out.push(Txn(fx.block,'halves the next blow taken','halves the next {n} blows taken'));
+ if(fx.ward)out.push(Txn(fx.ward,'cannot be killed for {n} round','cannot be killed for {n} rounds'));
+ if(fx.guard)out.push(Txn(fx.guard,'takes blows aimed at that ally, {n} round',
+  'takes blows aimed at that ally, {n} rounds'));
+ if(fx.taunt)out.push(Txn(fx.taunt,'foes in reach must strike here, {n} round',
+  'foes in reach must strike here, {n} rounds'));
+ if(fx.riposte)out.push(Txn(fx.riposte[1],'strikes back at every blow for {n} round','strikes back at every blow for {n} rounds'));
+ if(fx.extra)out.push(Tx('the ally acts again at once'));
+ if(fx.refresh)out.push(Tx('all their resting skills are ready'));
+ if(fx.buff)out.push(mods(fx.buff,fx.rounds||2));
+ if(fx.selfBuff)out.push(sk.to==='ally'?Tx('self: {x}',{x:mods(fx.selfBuff,fx.selfRounds||2)}):mods(fx.selfBuff,fx.selfRounds||2));
+ if(fx.selfBlock)out.push(sk.to==='ally'?Txn(fx.selfBlock,'self: next blow halved','self: next {n} blows halved')
+  :Txn(fx.selfBlock,'halves the next blow taken','halves the next {n} blows taken'));
+ return out; }
+/** What the skill does to a foe besides plain damage; with a target the chances are the true ones (resistances counted). */
+function harmFacts(sk,st,t,tst){ const fx=sk.fx||{},out=[];
+ (sk.vs||[]).forEach(([k,b])=>out.push(t&&foeState(t,k)?`<b class="pv-combo">${comboWords(k,b)[1]}</b>`:comboWords(k,b)[1]));
+ if(fx.detonate){ const b=t&&t.dots.blight;
+  out.push(b?`<b class="pv-combo">${Tx('blight bursts for {n}',{n:Math.round(b.dmg*b.rounds*fx.detonate)})}</b>`
+   :Tx('all its blight bursts at once, ×{x}',{x:fx.detonate})); }
+ for(const k of ['bleed','blight']){ const d=dotOf(fx,k,st); if(!d)continue;
+  const pct=clamp(d.chance-(tst?tst[k+'Res']:30)+TUNE.combat.dotBaseChance,0,100),p={pct,x:d.dmg,x2:d.rounds};
+  out.push(k==='bleed'?Tx('{pct}% bleed {x}×{x2}',p):Tx('{pct}% blight {x}×{x2}',p)); }
+ if(fx.stun)out.push(t&&t.dazed>0?Tx('cannot be stunned yet (dazed)'):Tx('{stun}% stun',{stun:t?stunChance(fx,t):fx.stun}));
+ if(fx.mark)out.push(Tx('marks target (+{pct}% dmg taken)',{pct:Math.round((TUNE.combat.markMult-1)*100)}));
+ if(fx.pull)out.push(Tx('pulls {pull} ranks forward',{pull:fx.pull}));
+ if(fx.push)out.push(Txn(fx.push,'pushes {n} rank back','pushes {n} ranks back'));
+ if(fx.debuff)out.push(Txn(fx.rounds||2,'{x} for {n} round','{x} for {n} rounds',
+  {x:Object.entries(fx.debuff).map(([k,v])=>`−${Math.abs(v)} ${statName(k)}`).join(', ')}));
+ if(fx.healSelf)out.push(Tx('heals {x} HP',{x:fx.healSelf}));
+ if(fx.healSelfP)out.push(Tx('heals self {pct}% if the foe bleeds',{pct:Math.round(fx.healSelfP*100)}));
+ if(fx.leechAlly)out.push(Tx('{pct}% of damage heals the most hurt ally',{pct:Math.round(fx.leechAlly*100)}));
+ if(fx.killCalm)out.push(Tx('a kill calms the party: −{n} stress',{n:fx.killCalm}));
+ if(fx.hpCost)out.push(Tx('costs {pct}% of own max HP',{pct:Math.round(fx.hpCost*100)}));
+ if(sk.stress)out.push(Tx('+{skillStress} stress to target',{skillStress:skillStress(sk)}));
+ return out; }
+/** Every rule of a skill, one phrase each. st = the user's stats (unitStats / heroStats), t = the unit aimed at. */
+function skillFacts(sk,st,t){ const hostile=!['self','ally','allA'].includes(sk.to);
+ return [...(sk.sweep?[Tx('hits every rank it reaches at once')]:[]),
+  ...(hostile?harmFacts(sk,st,t,t?unitStats(t):null):[]),...boonFacts(sk,st,t),
+  ...(limitText(sk)?[limitText(sk)]:[])]; }
+/** The same rules in a word or two each, most telling first (the card on the skill bar shows two). */
+function skillTags(sk,st){ const fx=sk.fx||{},tags=[],p=v=>Math.round(v*100);
+ if(fx.healP)tags.push(Tx('Heal {pct}%',{pct:Math.round(fx.healP*(100+st.healPct/2))}));
+ if(fx.heal){ const [x,x2]=healRange(fx,st,0); tags.push(Tx('Heal {x}–{x2}',{x,x2})); }
+ if(fx.extra)tags.push(Tx('Acts again')); if(fx.guard)tags.push(Tx('Guards'));
+ if(fx.taunt)tags.push(Tx('Draws blows')); if(fx.riposte)tags.push(Tx('Strikes back')); if(fx.ward)tags.push(Tx('Cannot die'));
+ if(fx.block)tags.push(Tx('Block {n}',{n:fx.block}));
+ if(fx.stressHeal)tags.push(Tx('−{stressHeal} stress',{stressHeal:fx.stressHeal}));
+ if(sk.vs)tags.push(comboWords(...sk.vs[0])[0]);
+ if(fx.detonate)tags.push(Tx('Bursts blight')); if(fx.stun)tags.push(Tx('Stun {stun}%',{stun:fx.stun})); if(fx.mark)tags.push(Tx('Mark'));
+ if(fx.pull)tags.push(Tx('Pull {pull}',{pull:fx.pull})); if(fx.push)tags.push(Tx('Push {push}',{push:fx.push}));
+ if(fx.bleed||fx.bleedP)tags.push(Tx('Bleed')); if(fx.blight||fx.blightP)tags.push(Tx('Blight'));
+ if(fx.leechAlly)tags.push(Tx('Heals ally')); if(fx.healSelfP)tags.push(Tx('Feeds {pct}%',{pct:p(fx.healSelfP)}));
+ for(const m of [fx.buff,fx.debuff])if(m)Object.entries(m).slice(0,1)
+  .forEach(([k,v])=>tags.push(`${v>0?'+':'−'}${Math.abs(v)} ${statName(k)}`));
+ if(fx.hpCost)tags.push(Tx('Costs HP'));
+ return tags; }
+/** Damage range of a skill before the target's own numbers, or null. */
+function skillDmg(sk,st){ if(!(sk.mult>0))return null; const m=sk.mult*(1+st.dmgPct/100),lo=Math.max(1,Math.round(st.dmg[0]*m));
+ return [lo,Math.max(lo,Math.round(st.dmg[1]*m))]; }
+/** 'sup' (allies), 'ctl' (weakens, moves, stops) or 'atk': the medallion and colour of a skill. */
+function skillRole(sk){ const fx=sk.fx||{}; if(['self','ally','allA'].includes(sk.to))return 'sup';
+ return fx.stun||fx.mark||fx.pull||fx.push||fx.debuff||!(sk.mult>0)?'ctl':'atk'; }

@@ -108,7 +108,7 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
  let pred=null;
  if(isTarget&&!u.dead){ const sk=curSkill(),act=activeUnit();
   if(sk&&act&&sk.mult>0&&u.side!==act.side){
-   const pk=C.round+'|'+C.activeUid+'|'+C.selSkill+'|'+Math.round(u.hp)+'|'+u.mark+'|'+u.buffs.length;
+   const pk=[C.round,C.activeUid,C.selSkill,Math.round(u.hp),u.mark,u.buffs.length,u.stun,u.dazed,Object.keys(u.dots).join()].join('|');
    if(!u._pred||u._pred.k!==pk){ const tp=targetPreview(act,sk,u); u._pred=tp.dmg?{k:pk,lo:tp.dmg[0],hi:tp.dmg[1]}:{k:pk}; }
    if(u._pred.lo!=null)pred=u._pred; } }
  /* death is a dissolve: white flash, crossfade to the ink silhouette with a small
@@ -241,5 +241,10 @@ function unitQueuePlate(ctx,s,C,u,h,alpha,dim,isTarget,threatened,isActive,pred,
    const mx=plate.x+plate.w/2-1,my=plate.top+8+Math.sin(t*3.2+(u.phase||0))*2;
    const glyph=isTarget||threatened?'▼':'◆'; // shape, not just colour: target vs acting
    ctx.strokeText(glyph,mx,my);ctx.fillText(glyph,mx,my);
+   const sk=isTarget&&u.side==='enemy'?curSkill():null;
+   if(sk&&comboHot(sk,u)){ const m=comboMult(sk,u),txt=m>1?`+${Math.round((m-1)*100)}%`:'✦'; // this foe answers the skill's combo
+    ctx.font=`800 ${Math.max(13,L.name)}px "Crimson Pro",serif`; ctx.fillStyle='#ffd76a';
+    const ty=plate.top-5-L.name<L.stageTop?plate.bot+L.name+2:plate.top-5; // under the plate where the top bar leaves no room
+    ctx.strokeText(txt,plate.x,ty);ctx.fillText(txt,plate.x,ty); }
    ctx.restore(); } } });
 }

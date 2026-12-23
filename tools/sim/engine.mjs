@@ -13,9 +13,9 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Game files the simulator runs, in index.html load order (UI, village map, canvas and input files are left out). */
 export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning',
-  'data-summit', 'state', 'locations', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-growth', 'embark',
+  'data-summit', 'state', 'skills', 'locations', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-growth', 'embark',
   'expedition', 'expedition-camp', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-curio',
-  'expedition-summit', 'expedition-finish', 'combat', 'combat-actions', 'combat-effects', 'combat-flow'];
+  'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
 const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
   'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost'];
@@ -33,11 +33,12 @@ export function rng(seed) {
 /* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals; find them by scanning FILES for
    names defined only in other js/ files): no-ops, or the small value the caller needs.
    A real definition in a loaded file replaces the stub (function declarations win). */
-const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo floater burst motes shake flash vignette srSay '
+const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'renderPreview heroDetail villageGrowMark discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
 const PRE = `
+    function floater(){ __scene.floaters=[{}]; } // useOil tags the text it has just made
  var __noop=function(){}; ${NOOP_NAMES.map(n => `var ${n}=__noop;`).join('')}
  var SFX=new Proxy({}, {get:()=>__noop});
  var __scene={floaters:[],particles:[],projectiles:[],rings:[],slashes:[],speed:1,busy:false,narrSeen:{}};

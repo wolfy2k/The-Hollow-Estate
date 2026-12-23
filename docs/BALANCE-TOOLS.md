@@ -123,7 +123,7 @@ between the `sim:report` markers of **`docs/BALANCE-DATA.md`**; everything else 
 `git diff`. `--out=file.md` writes elsewhere, `--set=...` measures a variant. The policies are `PLAYERS` in `tools/sim/report.mjs`.
 
 ## What is not modelled
-- Kit changes, dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
+- The Level 3 choice (`Hero.pick` stays on the first option), dismissing heroes, the Stagecoach shuffle, repeats of cleared quests, oil poured in a fight.
 - The bot's judgement: it does not plan a round ahead, set up combinations or plan a whole stretch. It turns
   home and flees by fixed thresholds. Expect a human to do better; use the tools to compare settings, not to predict a player.
 - The campaign is ONE policy: a different build order or spending rule can change the curve a lot (try `--build`, `--ups`, `--broker`,

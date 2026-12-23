@@ -101,6 +101,7 @@ body.reduce-motion .torch-line .tl-i{animation:none!important}
 .chip.active{border-color:var(--amber);box-shadow:0 0 12px rgba(232,163,61,.85);transform:scale(1.14)}
 .chip.next{outline:2px dashed rgba(255,233,184,.85);outline-offset:2px}
 .chip.done{opacity:.38;filter:grayscale(.7)}
+.chip .chip-again{position:absolute;inset:auto 0 0 0;background:#ffd76a;color:#1a1206;font:900 calc(11px*var(--ts,1))/1.25 Cinzel,serif;text-align:center;z-index:3}
 .chip .chip-dd{position:absolute;inset:auto 0 0 0;background:rgba(140,20,25,.92);color:#fff;font-size:calc(10px*var(--ts,1));text-align:center;font-family:Cinzel,serif;line-height:1.25;z-index:2}
 /* Only ONE auto margin in the bar: the spoils tray (margin-left:auto) pushes spoils and controls right as one cluster;
    in combat the turn chips centre themselves and the tray drops its margin. */
@@ -287,6 +288,11 @@ body.reduce-motion #action-bar.on>*{animation:none}
 .skill-card .sk-pips .off{color:rgba(232,207,148,.26)}
 .skill-card .sk-pips .pip-cur{color:#fff;text-shadow:0 0 6px rgba(255,215,106,.95);text-decoration:underline;text-underline-offset:2px}
 .skill-card .sk-pips .off.pip-cur{color:rgba(255,154,132,.85);text-shadow:none}
+.sk-uses{margin-left:8px;letter-spacing:.04em;color:#ffd76a}.sk-uses i{font-style:normal;color:rgba(232,207,148,.4)}
+.skill-card.rest .sk-med{border-style:dashed}.skill-card.rest .sk-med b{font:900 calc(17px*var(--ts,1))/1 Cinzel,serif;color:#fff}
+/* a foe in reach answers this skill's combo */
+.skill-card.hot{border-color:#ffd76a;box-shadow:0 0 0 1px #ffd76a,0 0 14px rgba(255,205,90,.42)}.skill-card.hot .sk-tags{color:#ffe08a}
+.pv-rules{color:#b9c4d6}.pv-combo{color:#ffd76a}
 .skill-card.sel{outline:2px solid var(--amber);background:linear-gradient(180deg,rgba(84,62,26,.97),rgba(40,30,14,.98));box-shadow:0 0 16px rgba(232,163,61,.45)}
 .skill-card.dis>*{opacity:.42}.skill-card.dis{border-color:var(--line)} /* the plate stays solid over the scene */
 .skill-card .sk-key{position:absolute;top:4px;right:7px;font-size:calc(11px*var(--ts,1));color:var(--dim);font-family:Cinzel,serif}
@@ -622,10 +628,17 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card .sk-name{flex:none}
  .skill-card .sk-tags{flex:none;min-width:0;margin-top:1px}
  .skill-card .sk-pips{flex:none;margin-top:1px;margin-left:0;line-height:1.15}
+ .sk-uses{margin-left:5px;letter-spacing:0}
 }
 @media (orientation:portrait){
  .game-shell.in-combat{--dock-ref:125px}
  .in-combat #midstrip:has(>.on){height:50px}
+ /* aiming on a phone: the lit card already names the skill, so the room goes to its rules (two lines) */
+ .in-combat #preview:not(.hover-pv,.retreat):has(.pv-rules){padding:1px calc(26px + 78px*var(--ts,1)) 1px 8px}
+ .in-combat #preview:not(.hover-pv,.retreat):has(.pv-rules) .pv-name{display:none}
+ .in-combat #preview .pv-line:not(.pv-rules){flex:1 0 100%}
+ .in-combat #preview .pv-rules{white-space:normal;font-size:calc(12px*var(--ts,1));line-height:1.16;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ .in-combat #preview .pv-rules.long{font-size:calc(10.8px*var(--ts,1));line-height:1.1;-webkit-line-clamp:3}
  .in-combat #topbar{
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 6px;
   padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:8px;row-gap:6px}
@@ -676,6 +689,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 /* the same height as the old button row, so the staging (--dock-ref) is untouched */
 .game-shell.in-combat{--dk:calc(44px*var(--ts,1))}
 .in-combat #midstrip:has(.fight-belt){height:var(--dk)}
+@media (orientation:portrait){ .in-combat #midstrip:has(#preview.on:not(.retreat)){height:max(50px,calc(50px*var(--ts,1)))} }
+@media (max-height:540px) and (orientation:landscape){
+ .in-combat #preview:not(.hover-pv,.retreat):has(.pv-rules) .pv-name{display:none}
+ .in-combat #preview:not(.hover-pv,.retreat) .pv-line:not(.pv-rules){flex:none}
+ .in-combat #preview .pv-rules{white-space:normal;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+}
 #action-bar .fight-belt{padding:3px 5px}
 #action-bar .fight-belt .pouch{flex-direction:row;width:auto;gap:7px;padding:0 13px}
 #action-bar .fight-belt .bi{width:20px;height:20px}
@@ -694,6 +713,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .sk-med{left:5px}
  .skill-card .sk-name{letter-spacing:0}
  .ts-big .game-shell.in-combat{--sm:22px}
+}
+/* phones: three skills = two and one wide; five = three narrow cards (no medallion, the colour of the line says the role) over two */
+@media (orientation:portrait) and (max-width:600px){
+ #skill-bar[data-n="3"] .skill-card:nth-child(3){grid-column:1/-1}
+}
+@media (orientation:portrait){
  .ts-big .skill-card .sk-name{font-size:calc(10.6px*var(--ts,1));letter-spacing:-.02em}
  #action-bar .fight-belt{flex:1 1 100%;max-width:540px;padding:2px 4px;gap:4px}
  #action-bar .fight-belt .pouch{flex:1 1 0;min-width:44px;min-height:44px;flex-direction:column;gap:3px;padding:0}

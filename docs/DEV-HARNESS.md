@@ -32,7 +32,7 @@ throttles the CPU to approximate a phone. Do not measure with `getImageData` aft
 - `village`: `&best=N` (camps reached), `&estate=1&done=N` (estate discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine|veterans` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
 - `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&estate=1&done=N`.
 - `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine, `steps`, `crosses`, `wolfroad`, `storm` or `krakonos` for the Summit), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
-- `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`.
+- `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`. The party: `&cls=knight,hussite,nun,witch` (front to back), `&level=5` (shown level), `&pick=3|4|5` (their fourth skill).
 - `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Hollow Estate and shows its sign; `estate=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`.
 
 ## In-game Dev menu (`js/dev-menu.js`)
