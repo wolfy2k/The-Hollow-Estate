@@ -185,6 +185,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   const gg=ctx.createRadialGradient(u.x,cy(u),6,u.x,cy(u),h*.7);
   gg.addColorStop(0,`rgba(140,255,170,${.34*clamp(u.glowT,0,1)})`);gg.addColorStop(1,'rgba(140,255,170,0)');
   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
+ if(u.rimRank==null)u.rimRank=Math.max(0,(u.side==='hero'?C.heroes:C.enemies).indexOf(u));
  const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
  const o={
@@ -192,14 +193,9 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
   tint:u.tint||0,down:!!u.dd,dim,
-  // heroes: strong warm lantern rim; enemies: stronger cool rim, so the
-  // two lines separate from the backdrop and from each other
-  // (the dim variant has no rim at all, so it shares one cache entry)
-  rimWarm:dim?null:u.side==='hero'?'rgba(255,190,96,.7)':'rgba(255,178,92,.45)',
-  rimCool:dim?null:u.side==='hero'?'rgba(140,205,255,.5)':'rgba(150,215,255,.7)',
-  // warm edge faces the lantern between the lines (portrait: from below)
-  rimDX:dim?0:PORTRAIT?0:(u.side==='hero'?7:-7),
-  rimDY:dim?0:PORTRAIT?7:0,
+  // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
+  // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
+  ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; dimmed, targeted or falling he keeps the still figure
  const still=u.dead||dim||isTarget||u.side!=='hero';

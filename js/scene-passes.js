@@ -107,11 +107,11 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
- const rim={rimWarm:'rgba(255,190,96,.7)',rimCool:'rgba(140,205,255,.5)',rimDX:PORTRAIT?0:7,rimDY:PORTRAIT?7:0};
- if(s.walking===0&&!er)warmFigures(heroes.map(h=>PK_NL[h.cls]||h.cls),{...rim,fh:heroFH()}); // bake the walk cycles while idle
+ // bake the walk cycles while idle
+ if(s.walking===0&&!er)warmFigures(heroes.map(h=>PK_NL[h.cls]||h.cls),heroes.map((_,i)=>({...figureRim(i),fh:heroFH()})));
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
-  const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
+  const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
   const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);

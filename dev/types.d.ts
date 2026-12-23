@@ -89,6 +89,7 @@ interface Unit {
   recoil: number; flash: number; lean: number; deathP: number;
   /** 1..0 after a blow: the flinch pose. poseQ / poseT: breath 0..1 and its last scene time (scene-poses.js). */
   hurt?: number; poseQ?: number; poseT?: number;
+  /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
   big?: boolean; small?: boolean; tint?: number; stunGuard?: boolean; nextSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;

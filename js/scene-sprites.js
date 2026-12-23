@@ -4,7 +4,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* Cached dark silhouette of a sprite, for the ink outline pass.
-   Kept small (≤320px tall): it is stamped many times per frame. */
+   Kept small (≤320px tall): it is stamped many times per frame. Its alpha is raised to the 4th power, so painted smoke
+   and veils (half transparent) get no contour: stamped eight times they used to add up to a solid dark box. */
 function silhouette(img){ if(img._sil)return img._sil;
  const sh=Math.min(img.naturalHeight,320),sw=Math.max(2,Math.round(sh*img.naturalWidth/img.naturalHeight));
  const c=document.createElement('canvas');
@@ -12,7 +13,21 @@ function silhouette(img){ if(img._sil)return img._sil;
  const g=c.getContext('2d'); g.drawImage(img,0,0,sw,sh);
  g.globalCompositeOperation='source-in'; g.fillStyle='#02040a';
  g.fillRect(0,0,sw,sh);
+ const e=document.createElement('canvas'); e.width=sw; e.height=sh; // squared twice through a copy: a canvas is never its own source
+ const q=e.getContext('2d'); q.drawImage(c,0,0); g.globalCompositeOperation='destination-in'; g.drawImage(e,0,0);
+ q.clearRect(0,0,sw,sh); q.drawImage(c,0,0); g.drawImage(e,0,0);
  img._sil=c; return c; }
+/* The figure's own shape as a soft black smudge (tiny, so stretching it back up is the blur), fading toward the head:
+   the cast shadow on the ground. */
+function castShape(img){ if(img._cast)return img._cast;
+ const h=72,w=Math.max(6,Math.round(h*img.naturalWidth/img.naturalHeight)),p=6;
+ const c=document.createElement('canvas'); c.width=w+p*2; c.height=h+p*2; const g=c.getContext('2d'),S=silhouette(img);
+ g.globalAlpha=.2; for(let i=0;i<12;i++){ const a=i*.524,r=i%2?1.2:2.6; g.drawImage(S,p+Math.cos(a)*r,p+Math.sin(a)*r,w,h); }
+ g.globalAlpha=1; g.globalCompositeOperation='destination-in';
+ const f=g.createLinearGradient(0,p,0,p+h); f.addColorStop(0,'rgba(0,0,0,.12)'); f.addColorStop(.6,'rgba(0,0,0,.55)');
+ f.addColorStop(1,'#000');
+ g.fillStyle=f; g.fillRect(0,0,c.width,c.height);
+ img._cast={c,h,p}; return img._cast; }
 /* Brightened/saturated sprite baked once — applying ctx.filter to every
    figure every frame was a frame-cost (and thus flicker) source on phones. */
 function brightSprite(img){ if(img._bright)return img._bright;
@@ -28,6 +43,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  ctx.save(); ctx.translate(x,y);
  ctx.globalAlpha=alpha;
  spriteGround(ctx,w);
+ if(!o.death)spriteCast(ctx,o.layers&&IMG[o.layers[0].src]||img,h,o);
  if(o.ring){ ctx.save();ctx.globalAlpha=alpha*(o.ringAlpha!=null?o.ringAlpha:1);
   ctx.strokeStyle=o.ring; ctx.lineWidth=3.5;
   const rx=Math.min(w*.44,L.spacing*.52),ry=Math.max(8,h*.045);
@@ -70,13 +86,19 @@ function spriteGround(ctx,w){
  const wp=ctx.createRadialGradient(0,0,4,0,0,w*.52);
  wp.addColorStop(0,`rgba(255,192,102,${poolA})`);wp.addColorStop(1,'rgba(255,170,80,0)');
  ctx.fillStyle=wp;ctx.beginPath();ctx.arc(0,0,w*.52,0,6.283);ctx.fill();ctx.restore();
- // strong soft contact shadow anchoring the feet to the ground line
- ctx.save();ctx.translate(0,5);ctx.scale(1,.30);
- const csh=ctx.createRadialGradient(0,0,4,0,0,w*.48);
- csh.addColorStop(0,'rgba(0,0,0,.86)');csh.addColorStop(.65,'rgba(0,0,0,.52)');
+ // tight contact shadow under the soles; the figure's own cast shadow (spriteCast) does the rest
+ ctx.save();ctx.translate(0,4);ctx.scale(1,.2);
+ const csh=ctx.createRadialGradient(0,0,3,0,0,w*.42);
+ csh.addColorStop(0,'rgba(0,0,0,.82)');csh.addColorStop(.5,'rgba(0,0,0,.5)');
  csh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=csh;ctx.beginPath();ctx.arc(0,0,w*.48,0,6.283);ctx.fill();ctx.restore();
+ ctx.fillStyle=csh;ctx.beginPath();ctx.arc(0,0,w*.42,0,6.283);ctx.fill();ctx.restore();
 }
+/* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.rimDX: the lit side) and toward the
+   viewer, so it never falls over a neighbour's legs. */
+function spriteCast(ctx,img,h,o){ const S=castShape(img),k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
+ ctx.save(); ctx.globalAlpha*=.85;
+ ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
+ ctx.drawImage(S.c,-S.c.width*k/2,-h-S.p*k,S.c.width*k,S.c.height*k); ctx.restore(); }
 /* Baked sprite with ankle-pivot upper-body sway. */
 function spriteBody(ctx,fig,h,dx,dy,dw,dh,sway){
  if(!sway){ ctx.drawImage(fig.c,dx,dy,dw,dh); }
@@ -114,29 +136,32 @@ function drawDeath(ctx,fig,img,h,dx,dy,dw,dh,t){
    ctx.drawImage(sil,j*sil.width/N,sy,sil.width/N,sh0-sy,-sw/2+j*cw,top,cw+.6,-top); }
   if(dp>0&&dp<1){ const ey=-h+dp*h*1.08; ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(190,205,225,.35)'; ctx.fillRect(-sw*.4,ey-1,sw*.8,2); }
   ctx.restore(); } }
-/* Edge-clipped inner rim highlight, faded out over the lower ankle/boot band
-   so warm lantern and cool moonlight never bleed as floating halos around feet. */
-function bakeRim(g,spr,x0,y0,FW,FH,o){ const u=o.fh?o.fh/480:1; // u: hero frames baked below 480 keep the same line weights
- const rx=clamp((o.rimDX||0)*.58*u,-4.5*u,4.5*u),ry=clamp((o.rimDY||0)*.58*u,-4.5*u,4.5*u);
- if(!rx&&!ry)return;
- const tmp=document.createElement('canvas'); tmp.width=FW; tmp.height=FH;
- const tg=tmp.getContext('2d');
- const pass=(col,ox,oy,alpha)=>{
-  tg.globalCompositeOperation='source-over'; tg.clearRect(0,0,FW,FH);
-  tg.drawImage(spr,0,0,FW,FH);
-  tg.globalCompositeOperation='source-in'; tg.fillStyle=col; tg.fillRect(0,0,FW,FH);
-  tg.globalCompositeOperation='destination-out'; tg.drawImage(spr,ox,oy,FW,FH);
-  tg.globalCompositeOperation='destination-in';
-  const fade=tg.createLinearGradient(0,FH*.72,0,FH*.94);
-  fade.addColorStop(0,'rgba(0,0,0,1)'); fade.addColorStop(1,'rgba(0,0,0,0)');
-  tg.fillStyle=fade; tg.fillRect(0,0,FW,FH);
-  g.save(); g.globalCompositeOperation='screen'; g.globalAlpha=alpha;
-  g.drawImage(tmp,x0,y0,FW,FH); g.restore(); };
- pass(o.rimWarm||'rgba(255,196,108,.8)',-rx,-ry,.85);
- pass(o.rimCool||'rgba(145,210,255,.65)',rx,ry,.68);
+/* Light painted onto a baked figure, clipped to its own shape: a broad warm wash on the lantern's side (strongest at
+   lantern height, gone by the boots and the crown), a cool moonlit wash on the far shoulder, a form shadow between
+   them, and a fine broken rim on each edge. Nothing is drawn outside the figure, so no outline of light around it.
+   o.rimDX / rimDY: where the lantern is; o.rimWarm / rimCool: the colours (their alpha = how near the light is). */
+function bakeLight(g,spr,x0,y0,FW,FH,o){ const sx=Math.sign(o.rimDX||0),sy=Math.sign(o.rimDY||0); if(!sx&&!sy)return;
+ const u=FH/480,tmp=document.createElement('canvas'); tmp.width=FW; tmp.height=FH; const tg=tmp.getContext('2d');
+ const soft=document.createElement('canvas'); soft.width=Math.max(4,FW>>4); soft.height=Math.max(8,FH>>4);
+ soft.getContext('2d').drawImage(spr,0,0,soft.width,soft.height); // stretched back up = a blurred copy
+ const cx=FW/2+sx*FW*.5,cy=sx?FH*.56:FH*1.02,R=FH*(sx?.62:.9);
+ // field: colour at the light's place, fading with distance; cut: how far the edge band reaches into the body
+ const pass=(mode,alpha,col,x,y,r,cut,dx,dy,blurred)=>{ tg.globalCompositeOperation='source-over'; tg.clearRect(0,0,FW,FH);
+  tg.drawImage(spr,0,0,FW,FH); tg.globalCompositeOperation='source-in';
+  const f=tg.createRadialGradient(x,y,0,x,y,r); f.addColorStop(0,col); f.addColorStop(.5,col.replace(/[\d.]+\)$/,m=>parseFloat(m)*.5+')'));
+  f.addColorStop(1,col.replace(/[\d.]+\)$/,'0)')); tg.fillStyle=f; tg.fillRect(0,0,FW,FH);
+  if(cut){ tg.globalCompositeOperation='destination-out'; tg.drawImage(blurred?soft:spr,-dx*cut*u,-dy*cut*u,FW,FH); }
+  g.save(); g.globalCompositeOperation=mode; g.globalAlpha=alpha; g.drawImage(tmp,x0,y0,FW,FH); g.restore(); };
+ const warm=o.rimWarm||'rgba(255,190,96,.7)',cool=o.rimCool||'rgba(140,205,255,.5)',mx=FW/2-sx*FW*.55;
+ pass('multiply',.62,'rgba(20,26,48,.8)',mx,FH*.72,FH*.62,0,0,0,false); // the side away from the lantern sinks into the night
+ pass('color-dodge',.42,warm,cx,cy,R,0,0,0,false);
+ pass('screen',.5,warm,cx,cy,R,30,sx,sy,true);
+ pass('screen',.9,warm,cx,cy,R*.95,2.6,sx,sy,false);
+ pass('screen',.42,cool,mx,FH*.12,FH*.75,26,-sx||.3,-.5,true);
+ pass('screen',.6,cool,mx,FH*.1,FH*.7,2,-sx||.3,-.45,false);
 }
 /* Baked figure: brightened sprite + 8-direction ink outline + soft halo
-   + edge-clipped warm/cool rim passes (or target glow), rendered once per variant.
+   + the lantern and moon light painted onto it (bakeLight; plus a halo when acting or targeted), rendered once per variant.
    Per frame a figure is a single drawImage. */
 const FIGCACHE={};
 /** FIGCACHE key of a baked figure: the image plus every option that changes the bake. */
@@ -155,30 +180,20 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
  g.globalAlpha=.42;g.shadowColor='rgba(0,0,0,.9)';
  g.shadowBlur=34*u;g.shadowOffsetY=10*u;
  g.drawImage(sil,x0-FW*.035,y0-FH*.02+4*u,FW*1.07,FH*1.04);g.restore();
- g.save();g.globalAlpha=.78; // crisp ink contour so the figure sits in the scene
+ g.save();g.globalAlpha=.6; // fine ink contour so the figure sits in the scene
  for(let i=0;i<8;i++){const a=i*Math.PI/4;
-  g.drawImage(sil,x0+Math.cos(a)*4.5*u,y0+Math.sin(a)*4.5*u,FW,FH);}
+  g.drawImage(sil,x0+Math.cos(a)*2.8*u,y0+Math.sin(a)*2.8*u,FW,FH);}
  g.restore();
  const spr=brightSprite(img);
  if(tintQ)g.filter=`hue-rotate(${tintQ}deg)`;
  if(o.dim){ // non-targets: darkened and drained at FULL alpha (not a faded ghost)
   g.filter=(tintQ?`hue-rotate(${tintQ}deg) `:'')+'brightness(.42) saturate(.35)';
   g.drawImage(spr,x0,y0,FW,FH); }
- else if(o.glow){g.shadowColor=o.glow;g.shadowBlur=72*u;
-  g.drawImage(spr,x0,y0,FW,FH);g.drawImage(spr,x0,y0,FW,FH);}
  else{
-  // subtle tight outer edge kiss clipped well above boots, then crisp inner rim
-  const dx=clamp((o.rimDX||0)*.48*u,-3.5*u,3.5*u),dy=clamp((o.rimDY||0)*.48*u,-3.5*u,3.5*u);
-  g.save();g.beginPath();g.rect(0,0,c.width,y0+FH*.82);g.clip();
-  g.shadowBlur=7*u;g.shadowColor=o.rimWarm||'rgba(255,186,92,.55)';
-  g.shadowOffsetX=dx;g.shadowOffsetY=dy;g.drawImage(spr,x0,y0,FW,FH);
-  g.shadowColor=o.rimCool||'rgba(140,205,255,.42)';
-  g.shadowOffsetX=-dx;g.shadowOffsetY=-dy;g.drawImage(spr,x0,y0,FW,FH);
-  g.restore();
-  g.shadowBlur=0;g.shadowOffsetX=0;g.shadowOffsetY=0;
+  if(o.glow){ g.shadowColor=o.glow; g.shadowBlur=46*u; g.drawImage(spr,x0,y0,FW,FH); g.shadowBlur=0; g.shadowColor='transparent'; }
   g.drawImage(spr,x0,y0,FW,FH);
   g.filter='none';
-  bakeRim(g,spr,x0,y0,FW,FH,o); }
+  bakeLight(g,spr,x0,y0,FW,FH,o); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
  if(keys.length>340)delete FIGCACHE[keys[0]]; // a party's 4 x 70 frames (walk 32, run 16, idle 12, hit 10) stay cached
@@ -267,15 +282,24 @@ function bakeSoon(src,o){ const P=PAINTERS[src],now=performance.now();
  const img=IMG[src]; if(!img||!img.complete||!img.naturalWidth)return false;
  if(!FIGCACHE[figKey(img,o)])figureSprite(img,o);
  bakeAt=performance.now()+Math.max(16,(performance.now()-now)*2); return true; }
-let warmSig='',warmLeft=[]; // the frames still to bake for the party that stands
-/** Bake the walk cycles of these hero classes while the party stands (call every frame), one frame per quiet moment: a
+let warmSig='',warmLeft=/** @type {{src:string,o:any}[]} */([]); // the frames still to bake for the party that stands
+/** The lantern light on a figure by rank (0 = nearest the lantern between or ahead of the lines): bright in front, dim at the back.
+ *  One set for exploring and fighting, so the baked frames are shared. */
+const RIM_FALL=[.86,.66,.5,.38];
+function figureRim(rank,enemy){ const a=RIM_FALL[clamp(rank,0,3)];
+ return {rimWarm:enemy?`rgba(255,172,88,${(a*.44).toFixed(2)})`:`rgba(255,184,92,${a})`,
+  rimCool:enemy?'rgba(150,215,255,.7)':'rgba(140,200,255,.62)',
+  rimDX:PORTRAIT?0:enemy?-7:7,rimDY:PORTRAIT?7:0}; }
+/** Bake the walk cycles of these hero classes (opts: each one's drawSprite options) while the party stands (call every
+ *  frame), one frame per quiet moment: a
  *  walk then never meets an unbaked frame. Order: standing frame, the loop, the start, the stop. Draws of the
  *  vector frames are asked for in the same order (pkPrefer). */
-function warmFigures(classes,o){ const sig=classes.join()+'|'+figKey({src:''},o);
+function warmFigures(classes,opts){ const sig=classes.map((c,i)=>c+figKey({src:''},opts[i])).join();
  if(sig!==warmSig){ warmSig=sig; warmLeft=[];
-  for(const c of classes){ const A=WALK_ANIM[c],all=walkFrames(c); if(!A)continue;
-   warmLeft.push(all[0],...all.slice(A.start,A.start+A.loop.length),...all.slice(1,A.start),...all.slice(A.start+A.loop.length));
-   const run=/** @type {any} */(A).run; if(run)warmLeft.push(...[...Array(run.n)].map((_,i)=>`assets/h-${c}-r${i}.webp`)); } // then his run
-  pkPrefer(warmLeft); }
- while(warmLeft.length&&figBaked(warmLeft[0],o))warmLeft.shift();
- if(warmLeft.length)bakeSoon(warmLeft[0],o); }
+  classes.forEach((c,ci)=>{ const A=WALK_ANIM[c],all=walkFrames(c),o=opts[ci]; if(!A)return;
+   const add=(...l)=>l.forEach(src=>warmLeft.push({src,o}));
+   add(all[0],...all.slice(A.start,A.start+A.loop.length),...all.slice(1,A.start),...all.slice(A.start+A.loop.length));
+   const run=/** @type {any} */(A).run; if(run)add(...[...Array(run.n)].map((_,i)=>`assets/h-${c}-r${i}.webp`)); }); // then his run
+  pkPrefer(warmLeft.map(w=>w.src)); }
+ while(warmLeft.length&&figBaked(warmLeft[0].src,warmLeft[0].o))warmLeft.shift();
+ if(warmLeft.length)bakeSoon(warmLeft[0].src,warmLeft[0].o); }
