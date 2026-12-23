@@ -794,6 +794,19 @@
       }
       villageConstructStop(); _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
     });
+    await step('map village: the plan just picked is as big as the house it becomes (1x1 Notice Board, 2x2 smith)', async () => {
+      await toHub({}); settings().village = 'map'; render();
+      const h = villageHouses(), wide = (/** @type {string} */ s) => { const e = $(s); return e ? Math.round(e.getBoundingClientRect().width) : 0; };
+      for (const id of ['board', 'smith']) {
+        const at = h[id]; if (!at) return 'no ' + id;
+        const box = wide(`.vh[data-house="${id}"]`), pic = wide(`.vh[data-house="${id}"] .vha img`);
+        villageBuild(); villageDemolish(id); renderVillage(); villagePick(id);
+        const g = wide('#vghost'), gp = wide('#vghost img');
+        villageCancelPlace(); villageBuild(); villageRaise(id, at[0], at[1]); villageConstructStop(); render();
+        if (!box || !pic || Math.abs(g - box) > 1 || Math.abs(gp - pic) > 1) return `${id}: plan ${g}/${gp}px, house ${box}/${pic}px`;
+      }
+      return true;
+    });
     await step('map village: your campaign shows (waiting heroes, graves, recruits, hero page on tap)', async () => {
       await DEV.toVillage({ freeze: '1' });
       G.roster[0].resting = true; G.roster[1].affliction = 'Paranoid';

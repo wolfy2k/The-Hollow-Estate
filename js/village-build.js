@@ -51,7 +51,7 @@ function villagePick(id){ if(worksIsSite(id))return worksPick(id);
  const s=vFirstSpot(id);
  if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
  return; }
- UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; toastHide(); renderVillage(); vGhost(s[0],s[1],true,vHouseImg(id)); }
+ UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vArm=''; toastHide(); renderVillage(); vGhost(s[0],s[1],true,vHouseImg(id),vSize(id)); }
 function villageCancelPlace(){ SFX.click(); UI.vPlace=null; _vArm=''; renderVillage(); }
 /** A demolished house keeps its charter and its upgrade level (`G.upgrades` is not touched); both messages say so. */
 function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.upgrades[b.up]||0:0;
@@ -66,7 +66,8 @@ function villageGateLock(){ toast(Tx('The Road Gate is part of the road. It cann
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
  return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
-function vGhost(gx,gy,ok,img,sz=[2,2]){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
+/** The see-through plan on the grid; `sz` is the footprint (`vSize`), required so a 1×1 plan is never drawn at 2×2. */
+function vGhost(gx,gy,ok,img,sz){ const g=$('#vghost'),w=$('#vworld'); if(!g||!w)return; const cs=+w.dataset.cs;
  g.hidden=false; g.className=Tx('vghost {x}',{x:(ok?Tx('ok'):Tx('bad'))})+(sz[0]===1?' v1':''); $('.village')?.classList.toggle('vbad',!ok);
  g.style.left=(VMARGIN+gx)*cs+'px'; g.style.top=(VMARGIN+gy)*cs+'px';
  if(img&&g.dataset.img!==img){ g.dataset.img=img; g.innerHTML=`<img src="assets/${img}.webp" alt="">`; } }
