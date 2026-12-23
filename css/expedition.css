@@ -295,11 +295,11 @@ body.reduce-motion #action-bar.on>*{animation:none}
 .skill-card.rest .sk-med{border-style:dashed}.skill-card.rest .sk-med b{font:900 calc(17px*var(--ts,1))/1 Cinzel,serif;color:#fff}
 /* a foe in reach answers this skill's combo: the card's own background breathes, nothing outside it (a frame means "selected") */
 .skill-card.hot{isolation:isolate}.skill-card.hot .sk-tags{color:#ffe08a}
-.skill-card.hot::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;animation:hotPulse 1.5s ease-in-out var(--beat,0s) infinite;
+.skill-card.hot::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;animation:hotPulse 2.4s ease-in-out var(--beat,0s) infinite;
  background:linear-gradient(180deg,rgba(214,112,34,.62),rgba(150,58,16,.72))}
 .skill-card.hot.sel::before{animation:none;opacity:0}
-@keyframes hotPulse{0%,100%{opacity:.12}50%{opacity:1}}
-body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.7}
+@keyframes hotPulse{0%,100%{opacity:.14}50%{opacity:.46}}
+body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .pv-rules{color:#b9c4d6}.pv-combo{color:#ffd76a}
 .skill-card.sel{outline:2px solid var(--amber);background:linear-gradient(180deg,rgba(84,62,26,.97),rgba(40,30,14,.98));box-shadow:0 0 16px rgba(232,163,61,.45)}
 .skill-card.dis>*{opacity:.42}.skill-card.dis{border-color:var(--line)} /* the plate stays solid over the scene */

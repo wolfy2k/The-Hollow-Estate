@@ -95,7 +95,7 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
  const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
   '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
  const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
- return `<button class="skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%1500)}ms"`:''}
+ return `<button class="skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
     data-act="selectSkill" data-a1="${i}"
     title="${esc([...(sp?[specialSay(u.hero.cls)]:[]),sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${
      reason?' — '+esc(reason):''}">
