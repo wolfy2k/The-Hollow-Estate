@@ -4,13 +4,9 @@
 body.bg-village{overflow:hidden;background:#060b13}
 .village{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#060b13;touch-action:manipulation}
 .village .topbar{flex:0 0 auto;position:relative}
-.vstage{position:relative;flex:1;min-height:0;isolation:isolate} /* its own layer: houses and camps pass behind the bars */
-/* houses and camps slide under the bars here, so the glass is frosted: no name behind can be read into the bar's own words */
-.village :is(.topbar,.vdock){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-/* the map runs on under both bars; its padding keeps scroll 0 = the first row of houses just below the top bar */
-.vmap{position:absolute;inset:calc(-1*var(--vtop,0px)) 0 calc(-1*var(--vbot,0px));padding-top:var(--vtop,0px);overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none;
- scrollbar-width:none;overscroll-behavior:contain}
-.vmap::-webkit-scrollbar{display:none}
+.vstage{position:relative;flex:1;min-height:0}
+.vmap{position:absolute;inset:0;overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none;
+ scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.45) transparent;overscroll-behavior:contain}
 .village:not(.vport) .vmap{overflow-y:hidden;overflow-y:clip}
 .village.vport .vmap{overflow-x:hidden;overflow-x:clip}
 .vmap.panning{cursor:grabbing}
@@ -136,7 +132,7 @@ body.reduce-motion .vplot{animation:none}
  background:linear-gradient(var(--bar-rule),var(--bar-rule)),var(--bar-bg);box-shadow:0 0 0 1px var(--bar-line),0 -8px 24px rgba(0,0,0,.6);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
 /* ===== Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch) ===== */
-.vdock{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--bar-glass);
+.vdock{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--bar-bg);
  box-shadow:0 -1px 0 var(--bar-line),0 -8px 22px rgba(0,0,0,.45);
  padding:1px env(safe-area-inset-right,0px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) env(safe-area-inset-left,0px)}
 .vdock .belt{grid-column:2}
@@ -435,11 +431,11 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 @keyframes vgember{0%{transform:translate(0,6px);opacity:0}25%{opacity:1}100%{transform:translate(2px,-7px);opacity:0}}
 .vgfire .vsmoke.vgf-smoke{left:0;top:calc(var(--cs)*-.62);z-index:0}
 body.reduce-motion .vgfire *{animation:none}
-.vfade{position:absolute;pointer-events:none;z-index:4;transition:opacity .3s;background:linear-gradient(90deg,transparent,rgba(6,10,17,.82));right:0;top:calc(-1*var(--vtop,0px));bottom:calc(-1*var(--vbot,0px));width:84px}
+.vfade{position:absolute;pointer-events:none;z-index:4;transition:opacity .3s;background:linear-gradient(90deg,transparent,rgba(6,10,17,.82));right:0;top:0;bottom:0;width:84px}
 .village.vport .vfade{left:0;right:0;top:auto;bottom:0;width:auto;height:84px;background:linear-gradient(180deg,transparent,rgba(6,10,17,.82))}
 .village.vend .vfade{opacity:0}
 /* gentle nocturnal snowfall over the map stage */
-.vsnow{position:absolute;inset:calc(-1*var(--vtop,0px)) 0 calc(-1*var(--vbot,0px));overflow:hidden;pointer-events:none;z-index:5}
+.vsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
 .vsnow i{position:absolute;top:-10px;border-radius:50%;opacity:0;
  background:radial-gradient(circle,#eef5ff 10%,rgba(206,226,248,.65) 55%,transparent);animation:vsnow linear infinite}
 @keyframes vsnow{0%{transform:translate(0,-10px);opacity:0}12%{opacity:var(--so,.45)}88%{opacity:var(--so,.45)}100%{transform:translate(var(--sx,28px),102vh);opacity:0}}

@@ -61,8 +61,7 @@ function drawExteriorBG(ctx,t,dt){
  extDrawRoad(ctx,s,camX);
  extDrawFrozenStream(ctx,t,s,camX,moon,extSceneLights(s),band);
  extCampAtmosphere(ctx,t,s,dt);
- const blurA=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0));
- if(blurA>0){ ctx.fillStyle=`rgba(6,12,22,${.28*blurA})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
+ bgStepBack(ctx,.28);
  bgEdgeVignette(ctx);
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);

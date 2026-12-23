@@ -13,14 +13,12 @@ function villageGeo(){
  const best=pathBest(),K=Math.max(3,best+2),portrait=bw<bh*.95,st=$('#vstage');
  // the stage lies between the two bars; in landscape little snow is kept under the grid (`tall`): the bar follows
  const avW=st?st.clientWidth:bw,avH=st?st.clientHeight:bh-108,phone=Math.min(bw,bh)<VSTYLE.compactBelow;
- const m=phone?VSTYLE.compactMargin:VSTYLE.margin,side=VGRID+2*m,tall=VGRID+m+(phone?0:.5);
+ const m=phone?VSTYLE.compactMargin:VMARGIN,side=VGRID+2*m,tall=VGRID+m+(phone?0:.5);
  const cs=portrait?clamp(avW/side,26,90):clamp(Math.floor(Math.max(240,avH)/tall),24,110);
  // landscape: cs is floored, so stretch the world down to the stage's full height (no bare band under the forest)
  const uEnd=vCampU(K)+2.5,len=uEnd+3;
- // both ways the ground runs on under the two bars (they are see-through): see .vmap
- const wide=VGRID+2*VMARGIN,bar=$('#vdock'),under=(bar?bar.offsetHeight:56)/cs;
- const WC=portrait?wide:len,HC=portrait?len+VSTYLE.underBar:Math.max(wide,Math.ceil(avH)/cs+VMARGIN-m+under);
- const geo={portrait,cs,len,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
+ const WC=portrait?VSIDE:len,HC=portrait?len:Math.max(VSIDE,Math.ceil(avH)/cs+VMARGIN-m);
+ const geo={portrait,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
   geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k<=best?.32:.08]); }
@@ -89,7 +87,7 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
 function villageTerrain(geo,houses){ const sig=villageSig();
- const key=[sig,geo.portrait,geo.cs,Math.ceil(geo.HC),geo.K,geo.locs.length,!!vSnowReady(),worksData().cleared.join()].join('|');
+ const key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady(),worksData().cleared.join()].join('|');
  if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
@@ -119,7 +117,6 @@ function renderVillage(){
   +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`;
  const geo=villageGeo(),houses=villageHouses(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px');
- vil.style.setProperty('--vtop',st.offsetTop+'px'); vil.style.setProperty('--vbot',$('#vdock').offsetHeight+'px');
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">
   ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
   ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
@@ -210,9 +207,9 @@ function villageCamp(k){ if(_vSwallow)return;
 function villageLoc(id){ if(!_vSwallow)embarkTo(id); }
 function villageRumour(id){ if(_vSwallow)return; const l=locationById(id); if(l)toast(l.rumour); }
 /** Quick jump: the village or the furthest camp, centred. */
-function villageJump(to){ const m=$('#vmap'),st=$('#vstage'); if(!m)return; SFX.click(); const geo=villageGeo(),cs=geo.cs;
+function villageJump(to){ const m=$('#vmap'); if(!m)return; SFX.click(); const geo=villageGeo(),cs=geo.cs;
  const c=to==='far'&&geo.best>0?geo.camps[geo.best-1]:null,x=c?c.x*cs:0,y=c?c.y*cs:0;
- const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),top=geo.portrait?Math.max(0,y-geo.crop-st.clientHeight/2+44):0;
+ const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),top=geo.portrait?Math.max(0,y-geo.crop-m.clientHeight/2+44):0;
  m.scrollTo({left,top,behavior:reducedMotion()?'auto':'smooth'}); }
 /* Mouse: drag the empty map to pan it (touch scrolls natively). A pan or a drop swallows the click that follows. */
 let _vSwallow=false,_vPan=null,_vRz=0;

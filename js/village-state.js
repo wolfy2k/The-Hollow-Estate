@@ -5,8 +5,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** Build grid in cells (houses are 2x2; keep it EVEN). Everything else (gate, road, clearings) derives from it. */
-const VGRID=10, VMARGIN=2; // snow round the grid: one cell in view, the outer one runs on under the see-through bars
-const VMID=VMARGIN+VGRID/2, VE=VMARGIN+VGRID, VSIDE=VE+1; // road centre line, east/south edge of the grid, end of the gate strip
+const VGRID=10, VMARGIN=1;
+const VSIDE=VGRID+2*VMARGIN, VMID=VSIDE/2, VE=VMARGIN+VGRID; // world side, road centre line, east/south edge of the grid
 /** Buildings of the map village. `tab` = which page the house opens (`villagePage`); `up` = its UPGRADES id;
     `cost` = gold to raise it the first time (DESIGN-ECONOMY.md); `d` = what it gives, shown in the Build tray. */
 const VBUILD=[
@@ -47,8 +47,7 @@ const VSTYLE={
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees
  plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15,
- margin:1, compactBelow:560, compactMargin:.4, // snow in view round the grid, in cells (compact: phones, shorter side < compactBelow px)
- underBar:2.5, // upright: ground past the end of the road, in cells, for the bottom bar to lie on
+ compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
  dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */

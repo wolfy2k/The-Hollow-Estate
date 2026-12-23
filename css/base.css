@@ -5,8 +5,8 @@
 /* ===== Tokens & Reset ===== */
 :root{--ink:#07090c;--panel:#0e0d0c;--gold:#c9a45c;--gold2:#e8cf94;--parch:#e6d9b8;--blood:#a4232a;--teal:#3fa7a0;--amber:#e8a33d;--dim:#a49d8c;
  --line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.6);
-/* surface: every bar, window, panel and plate; --bar-glass = the same for a bar at the edge of the screen: the picture shows through; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
- --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.62);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);
+/* surface: every bar, window, panel and plate; --bar-glass = the same for the bars over the live scene (road, fights, title): it shows through; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
+ --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);
 /* cell: a thing to press inside a window; --on* = chosen or open */
  --cell:rgba(232,207,148,.075);--cell-hi:rgba(232,207,148,.15);--on:rgba(232,163,61,.13);--on-line:inset 0 -2px 0 var(--amber);--main:#ffd98a;
  --fs-display:calc(clamp(24px,4.4vw,38px)*var(--ts,1));--fs-h2:calc(20px*var(--ts,1));--fs-h3:calc(17px*var(--ts,1));
@@ -164,7 +164,7 @@ button[data-act]:disabled{cursor:not-allowed}
 .screen{min-height:100dvh;display:flex;flex-direction:column}
 .topbar{
  display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 8px 5px 16px;
- background:var(--bar-glass);
+ background:var(--bar-bg);
  border-bottom:1px solid var(--bar-line);position:sticky;top:0;z-index:40}
 .topbar .brand{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:var(--fs-body)}
 .res{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-family:Cinzel,serif;font-size:var(--fs-meta)}

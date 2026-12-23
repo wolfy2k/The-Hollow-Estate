@@ -20,6 +20,13 @@ function bgEdgeVignette(ctx){
    eg.addColorStop(1,'rgba(2,3,6,0)'); }
   ctx.fillStyle=eg;ctx.fillRect(ex===0?0:VW-edgeW,-240,edgeW,VH+480); }
 }
+/** The background steps back behind a fight or a decision (`a` = how much), still sharp.
+    Less so at the top and bottom, where it shows through the bars. */
+function bgStepBack(ctx,a){ const b=(scene().bgBlur||0)**2*(3-2*(scene().bgBlur||0)); if(b<=0)return;
+ const g=ctx.createLinearGradient(0,0,0,VH),c=k=>`rgba(5,8,14,${a*b*k})`;
+ const top=clamp(L.stageTop/VH,.01,.4),feet=clamp((FLOOR+30)/VH,.5,.98);
+ for(const [at,k] of [[0,.2],[top,1],[feet,1],[feet+(1-feet)*.4,.2],[1,.2]])g.addColorStop(at,c(k));
+ ctx.fillStyle=g; ctx.fillRect(-VW,-240,VW*3,VH+480); }
 /* Spawn drifting snow / dust particles. */
 function bgSnow(s,dt){
  // drifting snow / dust

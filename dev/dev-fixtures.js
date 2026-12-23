@@ -56,8 +56,8 @@
       else if (sc === 'gate') u = VE + 0.5;
       else if (/^camp\d+$/i.test(sc)) u = vCampU(parseInt(sc.slice(4), 10) || 1);
       else if (!Number.isNaN(parseFloat(sc))) u = parseFloat(sc);
-      if (geo.portrait) m.scrollTop = sc === 'home' ? 0 : Math.max(0, u * cs - geo.crop - m.clientHeight * 0.45);
-      else m.scrollLeft = sc === 'home' ? 0 : Math.max(0, u * cs - geo.crop - m.clientWidth * 0.45);
+      if (geo.portrait) m.scrollTop = sc === 'home' ? 0 : Math.max(0, u * cs - m.clientHeight * 0.45);
+      else m.scrollLeft = sc === 'home' ? 0 : Math.max(0, u * cs - m.clientWidth * 0.45);
       m.dispatchEvent(new Event('scroll'));
     }
     if (p.gold != null) G.gold = Math.max(0, parseInt(p.gold, 10) || 0);
