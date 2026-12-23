@@ -326,6 +326,24 @@
       if (ran > .8 || !kept) return 'hurried walk: ' + ran.toFixed(2) + ' of its time, run kept for the next part: ' + kept;
       return !still || 'a tap while the party stands started a run';
     });
+    await step('hurry: a Quiet Track the board named cannot be hurried, past a find on it or read by Radiant light either', async () => {
+      const T = TUNE.exterior, chance = T.roadCurioChance, done = G.missionsDone, cv = $('#game');
+      const tap = async walk => { // a real tap on the scene early in the walk: did the party run, and what was the hint?
+        const over = walk(); await waitFor(() => scene().transit && scene().transit.travelled > 0, 4000);
+        const said = MSG.hint ? MSG.hint.html : ''; MSG.events = []; msgSync();
+        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: 200, clientY: 200, bubbles: true }));
+        const ran = !!scene().run; await over; return (ran ? 'ran ' : '') + (/hurry/.test(said) ? 'told to hurry' : ''); };
+      const go = async (light, find, room) => { await toExterior({}); G.missionsDone = 0; EXP.torch = light; const out = [];
+        const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i].depth || 0)); if (id == null) return ['no plain leg'];
+        Object.assign(EXP.map.rooms[id], { type: 'empty', cleared: false, uncharted: false }, room); T.roadCurioChance = find ? 1 : 0;
+        out.push(await tap(() => moveExteriorTo(id))); if (find) out.push(await tap(() => leaveCurio())); return out; };
+      try {
+        const got = { plain: await go(60, false), find: await go(60, true), radiant: await go(76, true, { uncharted: true }) };
+        const free = await go(60, false, { uncharted: true });
+        if (!/ran told/.test(free[0])) return 'an unread Uncharted board gave its quiet away: ' + free;
+        return !Object.values(got).flat().some(Boolean) || JSON.stringify(got);
+      } finally { T.roadCurioChance = chance; G.missionsDone = done; }
+    });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
       const tgt = EXP.map.rooms[EXP.map.adj[0][0]]; tgt.type = 'battle'; tgt.cleared = false;
@@ -675,11 +693,11 @@
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
       villagePlanList(); const names = () => $$('.vtray .vplan b').map(e => e.textContent), sites = Object.keys(TUNE.works.sites).length;
-      if (names().length !== sites) return 'plan tray lists what already stands: ' + names().join();
+      if (names().length !== VBUILD.length + sites || $$('.vplan.built[disabled]').length !== VBUILD.length) return 'plan tray: ' + names().join();
       const had = G.village, purse = G.gold; G.village = { houses: { coach: [0, 0] }, grid: VGRID, owned: ['coach'] }; G.gold = 0; renderVillage();
-      const pr = villageToRaise(), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
+      const all = villageTrayPlans(), pr = all.filter(p => !p.built), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
       const lit = $$('.vplan:not([disabled])').length, open = pr.filter(p => p.c <= 500).length;
-      if (names().length !== VBUILD.length - 1 + sites || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
+      if (names().length !== all.length || names().pop() !== VBUILD[0].n || pr.some((p, i) => i && p.c < pr[i - 1].c)) return 'plan tray order: ' + names().join();
       if (lit !== open || !/Not enough gold yet/.test(st0) === !!pr[0].c) return `plan tray: ${lit}/${open} lit, "${st0}"`;
       G.village = had; G.gold = purse; renderVillage();
       villagePlanList(); if ($('.vtray')) return 'plan tray did not close';

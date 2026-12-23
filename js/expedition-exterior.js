@@ -178,6 +178,8 @@ function enterRoadAmbush(leg){
 }
 /** A Quiet Track the board announced (not an Uncharted board that happened to hide nothing): that walk cannot be hurried. */
 function isLabelledQuiet(r){ return isQuietTrack(r)&&!r.uncharted; }
+/** The hint of a walk on the road: a walk that cannot be hurried never offers it. */
+function roadWalkHint(to,text){ hint(isLabelledQuiet(to)?'':howTo(text)); }
 /* Forward-only exterior travel with at most 1 roadside event per leg (a curio, or the stretch's one ambush). */
 async function moveExteriorTo(nextId){
  const s=scene();
@@ -185,10 +187,11 @@ async function moveExteriorTo(nextId){
  if(!EXP.map.adj[EXP.room]||!EXP.map.adj[EXP.room].includes(nextId))return; nextId=strayTarget(nextId); // Pitch Black: a wisp
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
- hint(isLabelledQuiet(EXP.map.rooms[nextId])?'':howTo(Tx('Marching up the mountain road… tap to hurry')));
+ const to=EXP.map.rooms[nextId],T=TUNE.exterior;
+ if(!signHidden(to))to.uncharted=false; // an Uncharted board Radiant light read stays read, though the lantern sinks on the way
+ roadWalkHint(to,Tx('Marching up the mountain road… tap to hurry'));
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
- const to=EXP.map.rooms[nextId],T=TUNE.exterior;
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.creak(); updateHUD();
  // optional hidden roadside find (fights come from the per-stretch fight budget, not from the road)
@@ -221,7 +224,7 @@ async function resumeExteriorLeg(){
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);
  narrLeave(); // the find is left behind, what it gave stays on the panel
- hint(howTo(Tx('Continuing toward the crossroads… tap to hurry'))); save(); updateHUD();
+ roadWalkHint(EXP.map.rooms[leg.to],Tx('Continuing toward the crossroads… tap to hurry')); save(); updateHUD();
  await walkExteriorLeg(fromP,1,dir,leg.from,leg.to,
   {leaveRoadObj:leaving,enterRoom:true});
  const dest=leg.to; EXP.roadLeg=null;

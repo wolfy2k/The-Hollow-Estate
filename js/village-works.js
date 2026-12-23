@@ -24,10 +24,10 @@ function worksStatus(){ if(worksIsSite(UI.vPlace))return Tx('Pick a plot outside
  if(!worksIsSite(UI.vSel)||UI.vPlace)return '';
  return worksLit().length?Tx('Tap a free plot to move the {workName}',{workName:workName(UI.vSel)}):
    Tx('{workName} selected',{workName:workName(UI.vSel)}); }
-/** The worksites that do not stand yet, for the Build tray (villageToRaise prices and sorts them with the houses). */
+/** The worksites for the Build tray (villageTrayPlans prices and sorts them with the houses). */
 function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length;
- return Object.keys(T).filter(id=>!worksData().sites[id]).map(id=>{ const W=WORKSITES[id];
-  return {id,img:W.img,n:W.n,d:W.d,c:T[id].cost,why:room?'':Tx('No free plot')}; }); }
+ return Object.keys(T).map(id=>{ const W=WORKSITES[id],built=!!worksData().sites[id];
+  return {id,img:W.img,n:W.n,d:W.d,c:T[id].cost,built,why:room||built?'':Tx('No free plot')}; }); }
 /** The map pieces of the worksites: a lit plot while placing or moving, a built site. An unbuilt plot is plain forest. */
 function worksMapHTML(geo){ const lit=worksLit();
  return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot);
