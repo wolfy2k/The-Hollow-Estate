@@ -35,13 +35,9 @@ const IMG={};
   'v-gate','v-gate-port','v-camp','v-rumour'].map(n=>`assets/${n}.webp`),
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
  'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
- ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img),
- ...Object.keys(WALK_ANIM).flatMap(k=>{ const A=WALK_ANIM[k]; return [...Array(A.start+A.loop.length+A.stop)]
-  .map((_,i)=>`assets/h-${k}-w${i}.webp`); })] // walk animations
- .filter(src=>!PAINTERS[src]).forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
+ ...Object.values(CLASSES).map(c=>c.img)].forEach(src=>{const im=new Image();im.onerror=()=>{im._bad=true;
   console.warn('Hollow Estate: missing asset',src);};im.src=src;IMG[src]=im;
- if(im.decode)im.decode().catch(()=>{});});
-pkInstall(IMG); // runtime-drawn figures (scene-paint.js) answer for their old asset keys
+ if(im.decode)im.decode().catch(()=>{});}); // figures in the scene: scene-puppet.js; foes' paintings: figFoes, on the road
 /** @returns {Scene} */
 function scene(){ if(!SC)SC=/** @type {Scene} */({camX:0,zoom:1,zoomT:1,focusX:VW/2,focusXT:VW/2,shake:0,shakeAmp:0,shakeT:9,shakeDX:1,
  shakeDY:.32,flash:0,flashCol:'255,60,40',

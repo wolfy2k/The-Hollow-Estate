@@ -133,7 +133,7 @@ function fxSlashes(ctx,s,dt){ const K=clamp(L.sprite/262,.55,1.15);
   const tx=Math.cos(a1)*88,ty=Math.sin(a1)*88; fxStamp(ctx,col,tx,ty,26,a*.8); ctx.restore(); }
  s.slashes=(s.slashes||[]).filter(sl=>sl.t<1); }
 /** Start a wave of light on the ground at `u`'s feet: it grows into exactly the ring that marks whose turn it is (ringSize). */
-function groundRing(u,col){ const s=scene(),h=UH(u),im=IMG[u.img],w=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
+function groundRing(u,col){ const s=scene(),h=UH(u),w=h*figAsp(u.img);
  (s.rings=s.rings||[]).push({x:u.x,y:u.y+5,t:0,col,...ringSize(w,h)}); }
 /** The ground waves: a thin bright line, a faint glow inside it, and light standing up from it while it is young. */
 function fxRings(ctx,s,dt){ for(const r of s.rings||[]){ r.t+=dt*1.7; if(r.t>=1)continue;

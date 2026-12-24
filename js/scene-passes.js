@@ -107,44 +107,34 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
- // bake the walk cycles while idle
- if(s.walking===0&&!er)warmFigures(heroes.map(h=>PK_NL[h.cls]||h.cls),heroes.map((_,i)=>({...figureRim(i),fh:heroFH()})));
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
-  const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
+  const ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
   const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
-  /* Walking: the hand-drawn walk animation (heroWalk / walkFrame: start, loop, stop, all locked to the ground
-     walked), so a planted foot never slides. A class without frames keeps the old rigid gait: upper-body lean and a
-     weight roll over the ankles. */
-  const gait=s.walkPhase+ph*.2+i*1.93,anim=!!WALK_ANIM[h.cls];
-  const stride=Math.floor(gait/Math.PI),an=s.heroAnim[h.id]; // a snow puff at each hero's own footfall, never for the fallen or an empty slot
-  const step=anim?an.puff:an.stride!==undefined&&an.stride!==stride; an.puff=false;
-  if(walking&&!rmWalk&&step)footPuff(s,pos.x,pos.y);
-  an.stride=stride;
-  const lift=.5-.5*Math.cos(gait*2); // lift: 0 at footfall, 1 mid-stance (the rigid gait of a class without frames)
-  const gaitLean=anim?0:(PORTRAIT?.012:.032)*s.facing*(rmWalk?.3:1)
-   +(rmWalk?0:Math.sin(gait)*.013+(1-lift)*.005*s.facing);
+  /* Walking: his legs step the ground walked (heroWalk), so a planted foot never slides. */
+  const an=s.heroAnim[h.id]; if(walking&&!rmWalk&&an.puff)footPuff(s,pos.x,pos.y); // a snow puff at each hero's own footfall
+  an.puff=false;
   /* standing: the same breathing/sway idle as combat (feet planted,
-     phases spread by rank so nobody breathes in unison), cross-blended
-     with the gait by standBlend */
+     phases spread by rank so nobody breathes in unison), blended in by
+     standBlend */
   const idle=idlePose(t,ph+i*1.93,h.cls,{
    afflicted:!!h.affliction,dd:h.hp<=maxHp(h)*.18,
    facing:PORTRAIT?0:s.facing});
-  const b=(mine?(moving?0:1):s.standBlend)*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
-  const sway=mix(gaitLean,idle.sway);
+  const b=(mine?(moving?0:1):s.standBlend)*(1-clamp(sit*(1-sit)*5,0,1)); // striding while crossing to the camp fire
+  const sway=idle.sway*b;
   const cw=campWalk(i,heroes.length,pos,sit); // his own way to / from the camp fire
   const g=mine?(er&&er.gait)||null:s.walking!==0?s.gait||null:cw; // the walk he is on: {d, D} px
-  const cx=PK_NL[h.cls]||h.cls,layers=standPose(an,h,t,s,g,rim,cx)||heroWalk(an,h,g,mine||cw?0:i,rim,cx);
+  const pose=g?heroWalk(an,g,mine||cw?0:i,h.cls):standPose(an,h,t,s); if(g)an.poseQ=.25; // he comes to rest with his chest full
   if(cw)pos.flip=cw.flip;
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
   const baseY=pos.y+celeb; // otherwise feet stay on the ground line
-  drawSprite(ctx,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,x,baseY,sprH,
-   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,layers,slot:'hero'+h.id});
+  drawSprite(ctx,`assets/h-${figRoad(h.cls)}.webp`,x,baseY,sprH,
+   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,lit:PORTRAIT?0:1,pose,slot:'hero'+h.id});
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking

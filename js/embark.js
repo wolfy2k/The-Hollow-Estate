@@ -260,7 +260,7 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
   Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
 function embarkModal(){ villageShutBoard(); ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
- const slots=normParty(),ids=partyIds(),cnt=ids.length;
+ const slots=normParty(),ids=partyIds(),cnt=ids.length; figPrepare(ids.map(id=>heroById(id).cls));
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';

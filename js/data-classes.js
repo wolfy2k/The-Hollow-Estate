@@ -206,21 +206,6 @@ const CLASSES={
     desc:'Whatever is on the end of it, it is coming up.'}]}
 };
 stableKeys(...Object.values(CLASSES).map(c=>c.skills));
-/* Hero walk animation: every hero is rigged (scene-paint-heroes.js), which overwrites its entry with the rig's frames and
-   stride; the values below are only the defaults used until the rig registers. `start` frames from the standing pose into
-   the first stride, a `loop` of one gait cycle (two steps), `stop` frames back to standing. loop: where each loop frame
-   starts in the cycle; step: one step as a share of the standing sprite height; steps: steps in one loop (default 2). */
-const WALK_ANIM={
- alchemist:{start:4,stop:4,step:.42,loop:[0,.077,.162,.252,.315,.389,.496,.572,.673,.763,.836,.935]},
- cantor:{start:4,stop:4,step:.38,loop:[0,.078,.161,.24,.313,.394,.504,.588,.681,.759,.822,.891]},
- hunter:{start:4,stop:4,step:.43,loop:[0,.079,.149,.245,.303,.393,.486,.571,.632,.739,.815,.917]},
- knight:{start:4,stop:4,step:.40,loop:[0,.069,.154,.238,.325,.409,.506,.566,.672,.781,.845,.902]},
- warden:{start:4,stop:4,step:.44,loop:[0,.069,.155,.244,.316,.397,.499,.569,.65,.746,.821,.906]},
- witch:{start:4,stop:4,step:.40,loop:[0,.088,.175,.255,.347,.426,.485,.559,.651,.748,.84,.942]},
- reaver:{start:4,stop:4,step:.42,loop:[0,.083,.17,.273,.336,.406,.517,.596,.673,.764,.83,.933]},
- hussite:{start:4,stop:4,step:.42,loop:[0,.076,.165,.253,.318,.409,.518,.592,.675,.76,.82,.891]},
- pilgrim:{start:4,stop:4,step:.40,loop:[0,.064,.143,.243,.312,.396,.507,.575,.661,.746,.811,.888]},
- nun:{start:4,stop:4,step:.40,loop:[0,.079,.162,.237,.298,.385,.488,.552,.647,.748,.807,.873]},
- zealot:{start:4,stop:4,step:.41,loop:[0,.088,.156,.249,.306,.386,.501,.569,.646,.738,.801,.916]},
- harpooner:{start:4,stop:4,step:.43,loop:[0,.063,.153,.245,.3,.366,.481,.555,.641,.732,.806,.894]}
-};
+/* Hero walk, by class, filled by the rigs (pkHeroRig, scene-paint-rig.js): step: one step's ground as a share of the standing
+   height; run: the same of his run, or null. */
+const WALK_ANIM=/** @type {Record<string,{step:number,run:{step:number}|null}>} */({});

@@ -37,6 +37,21 @@ if (loaded.at(-1) !== 'init.js') err('init.js must be the last script (it boots 
   for (const [cls, v] of steps) if (v < mid * .9 || v > mid * 1.2)
     err(`js/scene-paint-heroes.js: ${cls} steps ${v.toFixed(3)} of his height, the party ${mid.toFixed(3)}: his legs will move at another speed (reach)`); }
 
+/* The stage is laid out from PK_SIZE before a figure is loaded: it must match the traced figures and the foes' paintings. */
+{ const table = read('js/scene-paint-heroes.js').match(/const PK_SIZE=\{h:\{([\s\S]*?)\},\s*e:\{([\s\S]*?)\}\};/);
+  const sizes = t => Object.fromEntries([...t.matchAll(/(\w+):\[(\d+),(\d+)\]/g)].map(m => [m[1], `${m[2]}x${m[3]}`]));
+  const webp = f => { const b = readFileSync(join(ROOT, f)), k = b.toString('latin1', 12, 16); // width and height from the header
+    return k === 'VP8X' ? `${b.readUIntLE(24, 3) + 1}x${b.readUIntLE(27, 3) + 1}` : k === 'VP8L' ? `${(b.readUInt32LE(21) & 16383) + 1}x${(b.readUInt32LE(21) >> 14 & 16383) + 1}`
+      : `${b.readUInt16LE(26) & 16383}x${b.readUInt16LE(28) & 16383}`; };
+  const fig = f => { const m = /"w":(\d+),"h":(\d+)/.exec(read(f).slice(0, 400)); return m ? `${m[1]}x${m[2]}` : ''; };
+  if (!table) err('js/scene-paint-heroes.js: cannot read PK_SIZE'); else {
+    const H = sizes(table[1]), E = sizes(table[2]), traced = (read('js/scene-paint-heroes.js').match(/PK_TRACED=new Set\(\[(.*?)\]/)?.[1] || '').match(/\w+/g) || [];
+    for (const f of readdirSync(join(ROOT, 'assets'))) { const k = /^e-(\w+)\.webp$/.exec(f)?.[1];
+      if (k && E[k] !== webp('assets/' + f)) err(`PK_SIZE.e.${k} is ${E[k]}, assets/${f} is ${webp('assets/' + f)}`); }
+    for (const f of readdirSync(join(ROOT, 'assets/fig'))) { const k = f.replace(/^e-|\.js$/g, ''), foe = f.startsWith('e-'), size = fig('assets/fig/' + f);
+      if ((foe ? E : H)[k] !== size) err(`PK_SIZE.${foe ? 'e' : 'h'}.${k} is ${(foe ? E : H)[k]}, assets/fig/${f} is ${size}`);
+      if (foe && !traced.includes(k)) err(`assets/fig/${f}: ${k} is missing in PK_TRACED`); } } }
+
 /* 2. Top-level names defined twice across files (one shared global scope: the later silently wins). */
 const defs = new Map();
 for (const f of loaded) {

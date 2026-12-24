@@ -28,7 +28,9 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
    {label:Tx('New Campaign'),act:'newGame',tone:saved?'':'primary'},{label:Tx('How to Play'),act:'showHelp'},
    {label:Tx('Settings'),act:'showSettings'}],{lead:true,cls:'title-bar'})}
  ${snowfallHTML(Math.round(Math.min(130,innerWidth/9)*(innerWidth<560?.5:1)),fxRandom, // phones: half the flakes
-   {size:[1.8,5.4],secs:[14,40],drift:[-20,20],sway:26,alpha:[.5,.8]})}</div>`; }
+   {size:[1.8,5.4],secs:[14,40],drift:[-20,20],sway:26,alpha:[.5,.8]})}</div>`;
+ const X=saved&&saved.expedition; if(X&&!X.over)setTimeout(()=>{ // a party still out there: get it ready to go on  check-ok
+  if(UI.screen==='title')figPrepare(X.party.map(id=>(saved.roster.find(h=>h.id===id)||{}).cls).filter(Boolean)); },1200); }
 function titleParallax(e,el){ if(reducedMotion())return;
  const r=el.getBoundingClientRect();
  const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;

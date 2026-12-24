@@ -55,7 +55,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/scene-lantern-art.js"></script>
 <script>(function(){
 if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))return;
-var FIG=12,ART=60,TOTAL=370, // rough download weights: a plain script = 1, a figure script, the painting; a wrong total only skews the bar
+var ART=60,TOTAL=177, // rough download weights: a script = 1, the painting = ART; a wrong total only skews the bar
  sum=0,shown=0,over=false,el=document.createElement('div');
 el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<canvas></canvas><i class="boot-bar"><b></b></i>';
 try{var st=JSON.parse(localStorage.getItem('hollow-estate-settings'));if(st&&st.motion&&st.motionSet)el.className='still'}catch(e){}
@@ -71,7 +71,7 @@ c.fillStyle=g;c.fillRect(0,0,280,280);
 c.translate(140,40);c.rotate(still?0:Math.sin(t*1.5)*.06);c.scale(3,3);lanternHang(c,lit,t,still)}
 requestAnimationFrame(draw);
 function add(n){sum+=n;shown=Math.min(1,sum/TOTAL);el.querySelector('b').style.transform='scaleX('+shown+')'}
-function onScript(e){var t=e.target;if(t.tagName==='SCRIPT')add(/assets\/fig\//.test(t.src)?FIG:1)}
+function onScript(e){if(e.target.tagName==='SCRIPT')add(1)}
 document.addEventListener('load',onScript,true); // load events do not bubble: listen in the capture phase
 var art=new Promise(function(ok){var im=new Image();im.fetchPriority='high';im.onerror=ok;
 im.onload=function(){add(ART);im.decode?im.decode().then(ok,ok):ok()};im.src='assets/title.webp'});
@@ -128,27 +128,11 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/embark.js"></script>
 <script src="js/embark-drag.js"></script>
 <script src="js/scene-layout.js"></script>
-<script src="assets/fig/knight.js"></script>
-<script src="assets/fig/alchemist.js"></script>
-<script src="assets/fig/hunter.js"></script>
-<script src="assets/fig/cantor.js"></script>
-<script src="assets/fig/harpooner.js"></script>
-<script src="assets/fig/pilgrim.js"></script>
-<script src="assets/fig/nun.js"></script>
-<script src="assets/fig/warden.js"></script>
-<script src="assets/fig/witch.js"></script>
-<script src="assets/fig/reaver.js"></script>
-<script src="assets/fig/zealot.js"></script>
-<script src="assets/fig/hussite.js"></script>
-<script src="assets/fig/e-servant.js"></script>
-<script src="assets/fig/e-ghoul.js"></script>
-<script src="assets/fig/e-hound.js"></script>
-<script src="assets/fig/e-doll.js"></script>
-<script src="assets/fig/e-leech.js"></script>
 <script src="js/scene-paint.js"></script>
 <script src="js/scene-paint-rig.js"></script>
 <script src="js/scene-paint-run.js"></script>
 <script src="js/scene-paint-heroes.js"></script>
+<script src="js/scene-puppet.js"></script>
 <script src="js/scene-fx.js"></script>
 <script src="js/scene-message.js"></script>
 <script src="js/scene-hud.js"></script>

@@ -6,7 +6,7 @@
 /* ---------- render loop ---------- */
 function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now();
  const step=now=>{ s.raf=requestAnimationFrame(step);
-  if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;return;}
+  if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;figRelease();return;}
   const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now;
   tweenPump(now); // move first, then draw
   try{ drawScene(now/1000,dt); s._drawErrs=0; }
@@ -40,7 +40,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  // never matched, so the canvas was resized (and cleared) every frame
  const bw2=Math.round(cw*dpr),bh2=Math.round(ch*dpr);
  if(cv.width!==bw2||cv.height!==bh2){cv.width=bw2;cv.height=bh2;}
- setLayout(cw,ch);
+ setLayout(cw,ch); figFrame();
  const ctx=cv.getContext('2d');
  s.frameMs=(s.frameMs||16)*.92+Math.min(80,dt*1000)*.08; // EMA: heavy scenes shed particles first
  /* hit-stop: on a crit/heavy blow the whole stage holds its breath for

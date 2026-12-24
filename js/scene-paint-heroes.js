@@ -1,7 +1,7 @@
 /* The Hollow Estate · js/scene-paint-heroes.js
-   Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
-   (scene-paint-rig.js). A hero is drawn from its rig once it has a parts sheet (docs/PARTS-SHEET.md): its traced
-   figure (assets/fig/<cls>.js) and its spec here. R (figure pixels): x = hips' centre, gy = ground, hy = the hips'
+   The rig specs of the heroes (scene-paint-rig.js), and how large every figure is. A hero is built from a parts sheet
+   (docs/PARTS-SHEET.md): his traced figure (assets/fig/<cls>.js) and his spec here.
+   R (figure pixels): x = hips' centre, gy = ground, hy = the hips'
    height standing, hx / hxWalk = half the hip spread standing / walking, thigh, shin, ank (ankle above the sole),
    toe/heel (foot length either side of the ankle), standX (ankles from their hips at rest: near, far), lean, reach
    (step length vs the capture), back (the legs' shift back under the body while walking), sway (torso
@@ -10,9 +10,22 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Heroes drawn from their rig (all 12); their walk frames are registered under the old asset keys. */
-const PK_RIGGED=new Set(['knight','alchemist','cantor','hunter','harpooner','pilgrim','nun','reaver','witch','warden','zealot','hussite']);
-const pkHero=(cls,S)=>{ if(PK_RIGGED.has(cls))pkHeroRig(cls,S); };
+/** Width and height of every figure's drawing or painting, so the stage can be laid out before any is loaded (`npm run check`
+ *  compares them with the files). */
+const PK_SIZE={h:{
+ alchemist:[355,648],cantor:[369,645],harpooner:[608,632],hunter:[302,639],hussite:[444,638],knight:[475,632],nun:[349,641],
+ pilgrim:[464,632],reaver:[507,638],warden:[364,636],witch:[511,633],zealot:[369,634]},
+ e:{
+ alpha:[704,421],bride:[640,897],cert:[626,900],cook:[589,900],dancer:[327,900],doll:[422,554],footman:[592,900],ghoul:[322,640],
+ gnawer:[421,900],herbwife:[518,900],hound:[520,436],hulk:[640,877],knight:[640,797],krakonos:[540,900],leech:[205,422],
+ marionette:[395,882],miner:[403,900],mold:[640,830],peddler:[612,900],perkmistr:[767,880],permonik:[427,560],polednice:[524,900],
+ ratcatcher:[597,900],revenant:[278,559],servant:[301,619],shade:[491,900],spinner:[346,900],steward:[324,640],vodnik:[640,873],
+ warden:[540,900],widow:[246,640],wolf:[640,383]}};
+/** Foes drawn from traced outlines like the heroes (assets/fig/e-<key>.js); the others are shown from their paintings. */
+const PK_TRACED=new Set(['servant','ghoul','hound','doll','leech']);
+/** The heroes' rig specs by class. */
+const PK_HEROES=/** @type {Record<string,any>} */({});
+const pkHero=(cls,S)=>{ PK_HEROES[cls]=S; pkHeroRig(cls,S); };
 /* The knight is assembled from his parts sheet (dev/parts/knight-parts.json, docs/PARTS-SHEET.md): every part complete,
    so the legs move as whole painted plates (bone) and nothing is invented. */
 const RUN_ARM={of:'arm_f',amp:.2}; // the far arm and its shield swing this much of the near arm's swing in a run
@@ -157,8 +170,6 @@ pkHero('hussite',{pad:30,run:1,chest:.5,
   {n:'skirt',k:'pelvis',top:300,span:165,follow:.4},{n:'chain',k:'pend',piv:[229,436],pend:.1,rock:{amp:.035}},
   {n:'keg',k:'rigid',chest:1},{n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},
   {n:'arm_u',k:'rigid',chest:1,rock:{amp:.035}},{n:'arm_f',k:'rigid',chest:1,rock:{amp:.035}}]});
-/* Enemies stand still in their painted pose (the idle sway moves them); each needs assets/fig/e-<key>.js. */
-['servant','ghoul','hound','doll','leech'].forEach(k=>pkStill(`assets/e-${k}.webp`,'e-'+k));
 /* The Ember Zealot (dev/parts/zealot-parts.json): the staff and the arm holding it are one rigid piece, both halves of
    the long robe hang in front of the legs and follow the leading thigh (lead), so only the shoes step out under the hem;
    the lowered arm swings. */

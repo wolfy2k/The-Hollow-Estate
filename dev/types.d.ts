@@ -98,7 +98,6 @@ interface Unit {
   /** Has just made a big attack or lost one: no shadow on its next turn. */ omenRest?: boolean;
   /** Its big attack was spoiled: the next hero's blow that lands on it is a sure crit. */ open?: boolean;
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
-  /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
   big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; lastSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;

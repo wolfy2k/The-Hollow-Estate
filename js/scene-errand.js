@@ -22,7 +22,7 @@ function errandFoot(){ const s=scene(),f=s.objFoot,r=s.objectRect,e=s.errand;
 /** Home slot, and the spot beside the object where hero `i` stands (feet on the object's ground line). Half widths come from
  *  the hero's real sprite (a knight with cape and shield is twice as wide as a hunter): hf in his slot, ht on the upper row. */
 function errandGeom(i){ const T=TUNE.errand,pp=partyPos(i),f=errandFoot(),hero=partyHeroes()[i];
- const im=hero&&IMG[CLASSES[hero.cls].img],asp=im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:.5;
+ const asp=hero?figAsp(CLASSES[hero.cls].img):.5;
  const sc=PORTRAIT?pp.scale*T.topScale:RANK_SCALE[0],hf=L.sprite*pp.scale*asp/2,ht=L.sprite*sc*asp/2;
  // beside the object, but never partly off the left of the screen (a narrow phone may then overlap a protruding pole)
  return{home:{x:pp.x,y:pp.y,sc:pp.scale},stop:{x:Math.max(ht+2,f.x-T.gap-ht),y:f.y,sc},hf,ht}; }

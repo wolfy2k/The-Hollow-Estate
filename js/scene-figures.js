@@ -1,10 +1,10 @@
 /* The Hollow Estate · js/scene-figures.js
-   Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
+   Canvas figures: idle poses, drawSprite/drawUnit, death dissolve.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 function unitDrawPos(u){ return {x:u.x+(u.recoil||0),y:u.y}; }
-/* Idle life for a baked sprite — FEET PLANTED, REST MOVES. A person
+/* Idle life for a finished sprite — FEET PLANTED, REST MOVES. A person
    does not grow and shrink (no scale/squash/skew, sprite at natural
    size every frame), and a standing person does not levitate either:
    the previous whole-figure rise/shift translations lifted the feet
@@ -118,7 +118,7 @@ function drawUnit(ctx,u,t,dt){ const s=scene();
   if(rm)alpha=1-p;
   else{ alpha=1; rot=u._leanD+(u.side==='hero'?-1:1)*p*.25; y=u.y+p*14;
    const col=u.side==='hero'?'255,158,84':'176,222,255'; death={t:dt2,col};
-   if(dt2>.14&&dt2<.95){ const im=IMG[u.img],dw=im&&im.naturalWidth?h*im.naturalWidth/im.naturalHeight:h*.6;
+   if(dt2>.14&&dt2<.95){ const dw=h*figAsp(u.img);
     u._dAcc=(u._dAcc||0)+dt*70;
     while(u._dAcc>=1){ u._dAcc--; const x=u.x+FR(-.34,.34)*dw,sy=u.y-h*(1-clamp((dt2-.12)/.8+FR(-.22,.12),0,1));
      s.particles.push(fxRandom()<.5?{k:'mote',x,y:sy,vx:FR(-14,26),vy:FR(-70,-24),life:.8,max:.8,col,size:FR(2,3.6),grav:-26}
@@ -186,7 +186,6 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   const gg=ctx.createRadialGradient(u.x,cy(u),6,u.x,cy(u),h*.7);
   gg.addColorStop(0,`rgba(140,255,170,${.34*clamp(u.glowT,0,1)})`);gg.addColorStop(1,'rgba(140,255,170,0)');
   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
- if(u.rimRank==null)u.rimRank=Math.max(0,(u.side==='hero'?C.heroes:C.enemies).indexOf(u));
  const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
  const o={
@@ -194,15 +193,13 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
   tint:u.tint||0,down:!!u.dd,dim,
-  // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
-  // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
-  ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
+  lit:PORTRAIT||dim?0:u.side==='hero'?1:-1, // the lantern hangs between the lines: their shadows fall away from it
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; dimmed, targeted or falling he keeps the still figure
  const still=u.dead||dim||isTarget||u.side!=='hero';
- const layers=still?null:heroPose(u,u.hero.cls,t,{...o,fh:heroFH()},{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
+ const pose=still?0:heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
  const step=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0;
- drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,layers?{...o,layers,slot:'hero'+u.uid}:o);
+ drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,{...o,pose,slot:'hero'+u.uid});
  ctx.restore();
 }
 /* Queue the unit nameplate and target/active marker. */

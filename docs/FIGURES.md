@@ -1,13 +1,13 @@
-# Runtime-drawn figures
+# Living figures
 
-Heroes and enemies in the expedition scene (exploration, road, camp, combat) are **drawn at runtime from vector art**
-traced from paintings. Enemies stand in their painted pose; heroes walk on a **rig** built from a **parts sheet**: the
-hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), so every part moves whole and no hidden paint
-has to be invented. The painted `assets/h-*.webp` / `assets/e-*.webp` stay as DOM portraits (cards, village).
+Heroes in the expedition scene (exploration, road, camp, combat) are **animated live by a skeleton**. Each is built from a
+**parts sheet**: the hero painted as separate, complete body parts (`docs/PARTS-SHEET.md`), traced to outlines, so every part
+moves whole and no hidden paint has to be invented. A part's outlines (up to 110 000 points a hero) are drawn **once**, when he
+joins the scene; every frame after that the parts are only moved. Foes stand in their painted pose (five are traced, the others
+are shown from their paintings). The painted `assets/h-*.webp` / `assets/e-*.webp` are also the DOM portraits (cards, village).
 
 Done: all 12 heroes (**knight, alchemist, hunter, cantor, harpooner, pilgrim, nun, zealot, reaver, witch, warden, hussite**);
-enemies **servant, ghoul, hound, doll, leech**. The painted walk frames (`assets/h-<cls>-w*.webp`) are gone:
-the rig draws every walk. New characters (enemies next): `docs/PARTS-SHEET.md`.
+enemies **servant, ghoul, hound, doll, leech**. New characters (enemies next): `docs/PARTS-SHEET.md`.
 
 ## Pipeline (a hero)
 
@@ -50,55 +50,64 @@ cache's `node_modules`; `fig_walk` falls back to the installed Edge or Chrome, `
 5. **Trace**: `dev/figures.json` `"<cls>": {"layers": "parts/<cls>", "res": 2, "k": 24, "eps": 2.0, "draw": [...]}`, then
    `python dev/trace_figure.py <cls>` -> `assets/fig/<cls>.js` (each part its own palette and nested colour layers).
    `"solid": {"<name>": {"color", "poly"}}` adds a flat shadow part (the knight's crevice behind the shield).
-6. **Rig**: a `pkHero('<cls>', {...})` spec in `js/scene-paint-heroes.js`, the class in `PK_RIGGED`, the script tag
-   in `index.html` beside the others.
+6. **Rig**: a `pkHero('<cls>', {...})` spec in `js/scene-paint-heroes.js` and the figure's size in `PK_SIZE` there (the stage is
+   laid out before a figure is loaded; `npm run check` compares it with the file).
 7. **Review** (before anyone sees it; `fig_review <cls> --crop x0,y0,x1,y1 --frames 0,4,15` zooms one region of the
-   frames given, figure px): `node dev/fig_walk.cjs <cls>` renders every walk frame (2x) into
+   frames given, figure px): `node dev/fig_walk.cjs <cls>` draws the walk pose by pose, exactly (2x), into
    `.tmp/fig/<cls>/`; `python dev/fig_review.py <cls> [--video]` writes `sheet.png` (all frames on magenta),
    `legs-NN.png` (hips and legs zoomed), `gaps.txt` (see-through holes and loose pieces the standing frame lacks)
    and `walk.mp4` (alone on white, ~1080 px, walking pace then half speed). Also look at the neck and every joint:
    a gap open to the outside (a floating helmet) is not a hole and the checker misses it.
 
 Enemies: `{"src": "e-x.webp", "parts": [{"name": "body"}]}` (a small coloured detail can get its own polygon part, like
-the hound's eye), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','e-x')`.
+the hound's eye), `python dev/trace_figure.py e-x`, its key in `PK_TRACED`, its size in `PK_SIZE`. A foe without outlines needs only
+its painting and its size.
 
-## Runtime
+## Runtime (`js/scene-puppet.js`)
 
-`index.html` loads `assets/fig/*.js` (they fill `window.FIG`), then `js/scene-paint.js` (decoder, renderer, registry),
-`js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
-registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`, `assets/e-ghoul.webp`);
-`pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read and pre-drawn
-at idle, so `drawSprite`, the bake cache, outline, painted light (`bakeLight`: lantern side warm, far shoulder moonlit; `figureRim` fades it by rank) and death dissolve work on it unchanged.
+- **Loading.** `assets/fig/<name>.js` (0.05-0.19 MB gzipped) is loaded when first needed (`pkLoad`): the party while the player packs
+  (`figPrepare` in `embarkModal`; on the title when a party is still out), every foe one after another once the road is under
+  way (`figFoes`). Until a figure is ready its painting stands in (`drawPainting`).
+- **Joining** (`figBuildHero` / `figBuildStill`, generators run by `figPump` a few ms at a time in idle moments, whoever is on
+  stage first): each part is drawn from its outlines (`pkFill`, colours brightened by `figBright`), the light of the *whole standing
+  figure* (`lightLayers`: lantern side warm, far shoulder moonlit) is laid on every part in the part's own shape, and
+  parts plus their ink are packed onto one canvas (`art`, about 1 MB a hero; the ink copies lie `ink` px below). Outlines are then thrown away.
+- **Every frame** (`figPosed`): `pkHeroParts` gives each part's place in the pose; first all ink copies, then all parts are laid
+  on the hero's own small canvas (`POSED[slot]`), so the outline runs round the whole figure only. A skirt or cloak is bent in as few
+  straight strips as show no difference (`figBend`, `BEND.tol` px). 25-75 copies a pose, no filters, nothing stored per frame. The canvas is
+  laid again only when the pose changed. Never draw outlines, use `ctx.filter` or make a canvas per frame here.
+- **Soft shapes**: the halo and the cast shadow of the standing figure are made once; walking and running they follow the pose
+  (`figSoftOf`, tiny canvases stretched up). Tones (dimmed, Death's Door, a foe's hue) are filtered copies of `art`, made once
+  ahead of need (`figFight`); a blow's flash is the figure added to itself.
+- Two sizes (`figKind`): 288 px tall on phones, 480 on larger screens (foes 1.25 x), and the light by orientation; a turned
+  screen draws the figures again in the background while the old ones stay on show.
+- All in all ~10 MB for a party and its foes. `figRelease` frees the foes when the party is home.
 
-## Standing poses (`js/scene-poses.js`)
+## Poses (`js/scene-paint-rig.js`, `js/scene-poses.js`)
 
-A standing hero shows pose frames drawn by the same rig: `idle` (one breath, 12 frames blended into each other,
-or it ticks: chest, then head and arms, then whatever hangs) and `hit` (a flinch, 10 frames, half a second after `damageUnit`, a trap or a curio's sting). The motion is
-`pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` picks the frame. Keys:
-`assets/h-<cls>-idle<i>.webp`, `-hit<i>.webp`, 480 px tall, drawn at idle moments for the party only. A frame costs
-~50-80 ms to draw and ~30 ms to bake (software rendering), so sets are baked one frame at a time and the hero keeps his
-still figure until a set is complete (also when dimmed, targeted or dead, and with reduced motion). A new pose: a branch in
-`pkAct`, a count in `PK_POSE`, a `reg` line in `pkHeroRig`, its choice in `heroPose`. Nothing may move above the painted
+A pose is a small object, any moment of a movement: `{start}`, `{loop}`, `{stop, from}` (a walk, `walkPose` in scene-sprites.js),
+`{run}`, `{idle}` (a breath: chest, then head and arms, then whatever hangs), `{hit}` (a flinch, half a second after `damageUnit`, a
+trap or a curio's sting), `0` standing. `heroPose` picks among the standing ones; dimmed, targeted or dead a hero keeps the still figure
+(also with reduced motion). A new pose: a branch in `pkAct` and its choice in `heroPose`. Nothing may move above the painted
 height or past the side pad (`pad` in the spec), or it is cut off.
 
 ## The run (`js/scene-paint-run.js`; all 12 heroes)
 
-A spec with `run:1` also gets 16 run frames (`assets/h-<cls>-r<i>.webp`, `WALK_ANIM[cls].run = {n, step}`), baked by
-`warmFigures` after the walk. No capture: `PK_RUN` is a key-pose gait (stance share .3, stride ~1.18 legs, hip bounce,
-foot roll) drawn by the same rig (`pkAct` hands `{run}` to `pkRunAct`). Frames are locked to the ground like the walk
-(`runLayer` in scene-sprites.js), mid-walk only: the walk's start and stop frames still bracket it. A hurry tap during a walk
+A spec with `run:1` also runs (`WALK_ANIM[cls].run = {step}`). No capture: `PK_RUN` is a key-pose gait (stance share .3, stride
+~1.18 legs, hip bounce, foot roll) moved by the same rig (`pkAct` hands `{run}` to `pkRunAct`), locked to the ground like the walk,
+mid-walk only: the walk's start and stop still bracket it. A hurry tap during a walk
 (`startRun`, expedition-walk.js) sets `s.run` when any hero of the party can run, for the rest of the way (every part of it) until the
-party stands still; the walk's `tween` then plays at `TUNE.expedition.runHurry` of the time (a hero without a run walks his frames at
+party stands still; the walk's `tween` then plays at `TUNE.expedition.runHurry` of the time (a hero without a run walks at
 that pace). The 7x fast-forward (`s.skip`) is for everything but walks: a walk is never fast-forwarded.
 Every hero has `run:1` in his `pkHero` spec; the knight's far arm and shield also swing (`rs: RUN_ARM`, a part option of `pkJoint`).
-A party keeps ~280 baked frames (walk 32, run 16, idle 12, hit 10 per hero), so FIGCACHE holds 340. The gait (`PK_RUN`) is shared; review a new hero's 16 frames on a contact sheet before shipping.
+The gait (`PK_RUN`) is shared; look at a new hero's run before shipping.
 
 ## The walk rig (`js/scene-paint-rig.js`)
 
 The gait is a **real human walk**: `PK_GAIT`, one cycle from the CMU Graphics Lab Motion Capture Database (subject 07
 trial 01, free for any use), ankle path, hip height, foot roll and torso pitch in leg lengths/degrees, so every hero
 walks by it scaled to his legs. The stance foot moves back exactly one stride per step, so feet never skate.
-Frames: 4 start (frame 0 = standing = the combat sprite), a 24-frame loop of two steps, 4 stop (`PK_WALK`).
+The first ~0.6 step leads from the standing pose into the cycle, the last ~0.6 step out of it, from wherever the cycle was.
 
 Settings kept for the knight (owner's feedback): short steps `reach .7` with a straight planted leg (`pkCycle` raises
 the hips), hips narrowing to a side view while walking (`hxWalk`), torso rocking (`sway 2.5`), cloth answering each step

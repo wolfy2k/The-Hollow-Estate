@@ -1,4 +1,4 @@
-# js/scene-sprites.js · 320 lines
-Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
-Consts: BURN:126 FIGCACHE:178 MIXCV:264 RIM_FALL:302
-Functions: silhouette:9 castShape:22 brightSprite:33 ringSize:41 drawSprite:42-82 spriteGround:83 spriteCast:100 spriteBody:105 burnField:127 burnMask:135 drawDeath:141 bakeLight:155 figKey:180 figureSprite:182 walkFrames:220 heroFH:224 runLayer:227 walkFrame:235 heroWalk:249 campWalk:258 mixFigures:267 figBaked:288 bakeSoon:293 figureRim:303 warmFigures:311
+# js/scene-sprites.js · 178 lines
+Canvas sprites: drawSprite (a living figure, scene-puppet.js), its ground shadow, the walk and the run, death.
+Consts: SPRITE_SEAM:77 BURN:96
+Functions: ringSize:7 drawSprite:10-50 drawFig:51 drawPainting:53 spriteGround:57 spriteCast:74 spriteBody:79 burnField:97 burnMask:105 drawDeath:111 walkPose:131 heroWalk:140 campWalk:142 lightPasses:151 lightPass:161 lightTools:167 bakeLight:169

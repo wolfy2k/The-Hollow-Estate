@@ -155,16 +155,14 @@ function objectX(){ const s=scene();
 function enemyXs(list){ const n=list.length,base=list.map((u,i)=>enemyPos(i).x);
  // portrait: a short line (1-3 foes, or after a kill) is centred on the screen, not left-packed in the 4-rank slots
  if(n<2)return PORTRAIT&&n?[L.centerX]:base;
- const ws=list.map(u=>{ const im=IMG[u.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;
-  return UH(u)*asp*.86; });
+ const ws=list.map(u=>UH(u)*figAsp(u.img)*.86);
  const d=[]; for(let i=0;i<n-1;i++){ const a=ws[i],b=ws[i+1];
   d.push(Math.max(L.spacing,(a+b)/2-.08*Math.min(a,b))); }
  const m=6,tot=d.reduce((a,b)=>a+b,0);
  const mid=PORTRAIT?L.centerX:(base[0]+base[n-1])/2; let x0=PORTRAIT?mid-tot/2:base[0];
  if(!PORTRAIT){ // a wide front enemy (the Hound) must not reach into the front hero: keep a visible gap between their edges
   const C=EXP&&EXP.combat,hf=C&&C.heroes[0];
-  if(hf){ const im=IMG[hf.img],asp=im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:.7;
-   const hw=UH(hf)*asp*.95,front=heroPos(0).x+hw/2+16+ws[0]/2; if(front>x0)x0=front; } }
+  if(hf){ const hw=UH(hf)*figAsp(hf.img)*.95,front=heroPos(0).x+hw/2+16+ws[0]/2; if(front>x0)x0=front; } }
  if(PORTRAIT){ const room=VW-2*m-ws[0]/2-ws[n-1]/2,tw=tot;
   if(tw>room&&room>0){ const k=room/tw; for(let i=0;i<d.length;i++)d[i]=Math.max(d[i]*k,L.spacing*.6); }
   const t2=d.reduce((a,b)=>a+b,0); x0=clamp(mid-t2/2,m+ws[0]/2,Math.max(m+ws[0]/2,VW-m-ws[n-1]/2-t2)); }
@@ -180,12 +178,10 @@ function UH(u){ const base=L.sprite*(u.side==='enemy'&&ENEMIES[u.key].tall?ENEMI
  let cap=refY-L.stageTop-(u.side==='hero'?82:72);
  if(PORTRAIT&&EXP&&EXP.combat)cap=refY-L.stageTop-combatPlateHeight(u.side)-(compactCombatRanks()?11:16);
  // enemies: keep the drawn width (height x aspect) under maxW sprite-heights (data-enemies.js, default .7), so wide art is shrunk
- const en=u.side==='enemy'?ENEMIES[u.key]:null,iw=en?IMG[u.img]:null;
- if(en&&iw&&iw.naturalWidth)cap=Math.min(cap,(en.maxW||.7)*L.sprite*(u.scale||1)*iw.naturalHeight/iw.naturalWidth);
+ const en=u.side==='enemy'?ENEMIES[u.key]:null;
+ if(en)cap=Math.min(cap,(en.maxW||.7)*L.sprite*(u.scale||1)/figAsp(u.img));
  // wide sprites (the Hound) must not clip at the portrait edge ranks
- if(PORTRAIT){ const im=IMG[u.img];
-  if(im&&im.naturalWidth&&im.naturalHeight)
-   cap=Math.min(cap,L.spacing*2.15*im.naturalHeight/im.naturalWidth); }
+ if(PORTRAIT)cap=Math.min(cap,L.spacing*2.15/figAsp(u.img));
  /* the floor is low on purpose: in very short landscape (browser chrome
     present) the sprite must shrink to the headroom cap, not overflow
     upward and push its plate under the toolbar */

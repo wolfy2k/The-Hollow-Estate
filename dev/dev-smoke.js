@@ -778,8 +778,8 @@
     await step('village ground: painted again after the browser dropped its pixels in a background tab', async () => {
       await toHub({}); const old = $('.vterrain'), back = () => document.dispatchEvent(new Event('visibilitychange'));
       back(); if ($('.vterrain') !== old) return 'a healthy ground was repainted';
-      const hero = IMG[CLASSES.knight.img]; $('#snow').dispatchEvent(new Event('contextrestored'));
-      if (IMG[CLASSES.knight.img] === hero) return 'a drawn hero was not drawn again after a lost context';
+      const kn = PUPPETS['h-knight']; figPrepare(['knight']); if (!await waitFor(() => !!kn.kind, 6000)) return 'the knight was not drawn';
+      $('#snow').dispatchEvent(new Event('contextrestored')); if (kn.art || kn.want) return 'a figure was kept after a lost context';
       const fresh = $('.vterrain'); if (fresh === old || $$('.vterrain').length !== 1) return 'ground not repainted after a lost context';
       _vHidAt = Date.now() - VTER_AWAY - 1; back();
       return $('.vterrain') !== fresh || 'ground not repainted after a long absence';
