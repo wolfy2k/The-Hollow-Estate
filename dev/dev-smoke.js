@@ -604,7 +604,7 @@
       const pouch = k => $(`#action-bar .pouch[data-a1="${k}"]`), idle = () => waitFor(() => !scene().busy, 4000);
       const packOk = () => { toggleLoot(); const n = $$('#minimap .lt-sup').length; toggleLoot(); return n === Object.keys(PROVISIONS).length; };
       await toExterior({ depth: '2' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.flare = 0; updateHUD();
-      if ($('#action-bar .belt')) return 'a belt with nothing to use between camps';
+      if ($('#action-bar .pouch:not(.way)')) return 'a supply with no use between camps';
       EXP.torch = 40; updateHUD(); if (!pouch('oil') || pouch('food')) return 'a crossroads should offer oil, not food';
       pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch !== 40 + TUNE.torch.oilGain) return 'the oil pouch did not pour on the road';
       if (!packOk()) return 'supplies not listed on the road';
@@ -613,7 +613,7 @@
       if (!asked || EXP.prov.flare !== 1 || EXP.over) return 'flare did not ask first';
       await toExterior({ camp: '1' }); await idle(); EXP.torch = 100; EXP.prov.oil = 3; EXP.prov.food = 2;
       partyHeroes().forEach(h => { h.hp = maxHp(h); h.stress = 0; }); updateHUD();
-      if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch').length !== 2) return 'wrong belt at a camp';
+      if (!pouch('oil') || !pouch('food') || $$('#action-bar .pouch:not(.way)').length !== 2) return 'wrong belt at a camp';
       pouch('oil').click(); if (EXP.prov.oil !== 3 || !/full/.test($('#msg').textContent)) return 'dim oil pouch spent oil or gave no reason';
       pouch('food').click(); if (EXP.prov.food !== 2) return 'a wasted meal was eaten';
       EXP.torch = 40; updateHUD(); pouch('oil').click(); if (Number(EXP.prov.oil) !== 2 || EXP.torch <= 40) return 'lit oil pouch did nothing';
@@ -622,6 +622,25 @@
       if (!/\+7 gold/.test($('#minimap .lt-last')?.textContent || '')) return 'the Pack does not show the last gain'; toggleLoot();
       return open || 'the Pack did not open the supply list';
     });
+    await step('ways on: the dock offers every board, door and trail the scene shows, and walks there', async () => {
+      const ways = () => $$('#action-bar .way'), ids = () => ways().map(b => b.dataset.a1).sort().join();
+      const idle = async () => { scene().doors = []; return waitFor(() => !scene().busy && ways().length && scene().doors.length, 6000); }; // a fresh frame
+      const same = () => { const d = scene().doors.map(x => String(x.id)).filter(x => x !== 'end').sort().join(); return ids() === d ? '' : `dock ${ids()} scene ${d}`; };
+      await toExterior({ start: String(TUNE.exterior.estateCamp), estate: 1 }); if (!await idle()) return 'no ways at a camp'; let bad = same(); if (bad) return 'camp: ' + bad;
+      if (!ids().includes('loc:estate') || !$('#action-bar [data-act="restAtCamp"]') || !$('#action-bar .belt')) return 'camp dock incomplete';
+      await toExplore({}); if (!await idle()) return 'no ways in a room'; bad = same(); if (bad) return 'room: ' + bad;
+      const room = EXP.map.rooms[EXP.room]; Object.assign(room, { type: 'battle', cleared: false }); updateHUD();
+      if (ways().length) return 'ways offered before a fight that is about to start';
+      await toExterior({ depth: '2' }); if (!await idle()) return 'no ways at a crossroads'; bad = same(); if (bad) return 'crossroads: ' + bad;
+      EXP.torch = 0; updateHUD(); const dark = waysOn(EXP.map.rooms[EXP.room]).every((r, i) => { const s = extSignInfo(r); return ways()[i].textContent === (s.short || s.lbl.split(' · ')[0]); });
+      if (!dark || !/Unseen/.test($('#action-bar').textContent)) return 'the dark does not veil the ways';
+      EXP.torch = 100; updateHUD(); await sleep(300); const b = ways()[0], id = b.dataset.a1, r = b.getBoundingClientRect();
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 9, clientY: r.top + 9 }));
+      if (String(scene().hoverDoor) !== id) return 'pressing a way does not light its board';
+      $('#action-bar').dispatchEvent(new PointerEvent('pointermove', { clientX: 2, clientY: 2 })); if (scene().hoverDoor != null) return 'sliding off keeps it lit';
+      b.click(); if (!scene().busy || ways().length) return 'a way does not march, or stays while walking';
+      return (await waitFor(() => !scene().busy || EXP.combat, 20000)) || 'the march never ended';
+    });
     await step('top bar: wealth is text (crests and busts only once there are some), the Pack carries no number', async () => {
       await toExterior({ depth: '2' }); const chip = k => $('#loot-tray .' + k);
       EXP.crests = 0; EXP.busts = 0; updateHUD(); if (!chip('crest').hidden || !chip('bust').hidden) return 'a zero is shown';
@@ -629,21 +648,22 @@
       if (!(await waitFor(() => chip('crest').querySelector('.lc-n').textContent === '2', 4000))) return 'crest count wrong';
       return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Pack shows a number';
     });
-    await step('walking dock floats: a tap beside the belt reaches the scene, a tap on a pouch reaches the pouch', async () => {
+    await step('quiet bar: a tap beside a button does nothing, a tap above the bar reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
-      const open = () => !scene().busy && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
+      const open = () => !scene().busy && !$('#dock.hold') && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in
       if (!(await waitFor(open, 4000))) return 'no belt on screen';
       const b = pouch().getBoundingClientRect(), at = x => document.elementFromPoint(x, b.top + b.height / 2);
-      const beside = at(3), hit = at(b.left + b.width / 2);
-      if (beside !== $('#game')) return 'the scene is covered by ' + (beside ? beside.outerHTML.slice(0, 120) : 'nothing');
+      const beside = at(1), hit = at(b.left + b.width / 2), above = document.elementFromPoint(3, $('#dock').getBoundingClientRect().top - 3);
+      if (!beside || !beside.closest('#dock')) return 'a tap on the empty bar goes through to the scene';
+      if (above !== $('#game')) return 'the scene is covered by ' + (above ? above.outerHTML.slice(0, 120) : 'nothing');
       return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
     });
-    await step('message panel, upright phone: right above the dock, pushed up when buttons come', async () => {
+    await step('message panel, upright phone: standing on the dock, pushed up when buttons come', async () => {
       await toExterior({ depth: '2' });
       if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       await waitFor(() => !scene().busy, 4000);
       const el = $('#msg'), dock = $('#dock'), gap = () => dock.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
-      const settle = ok => waitFor(() => Math.abs(gap() - 8) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
+      const settle = ok => waitFor(() => Math.abs(gap()) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
       showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]);
       if (!await settle(() => true)) return 'gap to the dock ' + gap(); const y = el.getBoundingClientRect().top, was = dock.style.paddingTop;
       dock.style.paddingTop = '40px'; const up = await settle(() => el.getBoundingClientRect().top < y - 20); dock.style.paddingTop = was;
@@ -776,6 +796,21 @@
       } finally { villageConstructStop(); if (art0) VLEVEL_ART.tavern = art0; else delete VLEVEL_ART.tavern; G.upgrades.tavern = up0; UI.vGrow = null; }
       return true;
     });
+    await step('map village: the builders at work show (scaffold, page, tray, Road Gate) and the week ends with the finish', async () => {
+      await DEV.toVillage({ job: 'smith', best: '3' }); G.gold = 2000; render(); const root = $('#modal-root');
+      const v = () => /** @type {HTMLElement} */ ($('.vh[data-house="smith"]'));
+      if (!v().matches('.vjob.vsite') || !v().querySelector('.vscaf') || v().querySelector('.vsmoke')) return 'no building site: ' + v().className;
+      if (!/ready next week/.test(v().textContent) || $$('.vh').length !== VBUILD.length) return 'label: ' + v().textContent;
+      v().click(); if (!$('#modal-root [data-vh="site"] [data-act="villageJobStop"]')) return 'the site has no page'; closeModal();
+      villageDemolish('abbey'); G.village.owned = G.village.owned.filter(x => x !== 'abbey'); UI.vBuild = UI.vTray = true; render();
+      const plan = n => $$('.vplan').find(e => e.querySelector('b').textContent === n).textContent;
+      if (!/Ready next week/.test(plan('Blacksmith')) || !/builders busy/.test(plan('Abbey'))) return 'tray: ' + plan('Abbey');
+      UI.vBuild = UI.vTray = false; gotoEmbark(); if (/The builders are free/.test(root.textContent)) return 'the gate calls busy builders free';
+      closeModal(); passWeek(); render(); if (!v().matches('.vc') || !v().querySelector('.vc-new')) return 'no finish played: ' + v().className;
+      villageConstructStop(); render(); if (v().matches('.vc,.vjob') || !$('#vdock .vlvl')) return 'no mark at Build';
+      gotoEmbark(); const go = /** @type {HTMLElement} */ ($('#modal-root [data-act="hubBuild"]')); if (!go) return 'the gate does not remind of idle builders';
+      go.click(); const ok = UI.vBuild && !!$('.vtray'); UI.vBuild = UI.vTray = false; render(); return ok || 'the reminder did not open the tray';
+    });
     await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
       const sm0 = villageHouses().smith; if (!sm0) return 'no smith to rebuild';
@@ -861,6 +896,19 @@
       G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
       return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
     });
+    await step('village bar: Roster, Build, Notices, Embark and the jumps; Build mode brings its own tools', async () => {
+      await toHub({}); G.path.best = 3; UI.vBoardOpen = false; render();
+      const acts = () => $$('#vdock .pouch').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
+      const cell = a => /** @type {HTMLElement} */ ($(`#vdock [data-act="${a}"]`)), board = () => cell('villageToggleBoard');
+      if (acts() !== 'villageRoster,villageBuild,villageToggleBoard,gotoEmbark,villageJump:home,villageJump:far') return 'bar: ' + acts();
+      board().click(); if ($('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'true') return 'Notices did not open the board';
+      board().click(); if (!$('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'false') return 'Notices did not close the board';
+      cell('gotoEmbark').click(); if (!$('#modal-root .vembark')) return 'Embark did not open the embark page';
+      closeModal(); await toHub({}); cell('villageBuild').click();
+      if (!/^villageBuild,villagePlanList,villageDemolishAsk/.test(acts()) || !$('.vstatus').textContent) return 'Build tools: ' + acts();
+      cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
+      return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();
+    });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
       const at = () => $$($('#modal-root .modal') ? '#modal-root .vg-hi' : '.vg-hi');
@@ -929,6 +977,9 @@
           if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
         }
         const st = $('#vstage').getBoundingClientRect();
+        const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0).map(el => el.getBoundingClientRect());
+        if (dock.top < st.bottom - 1 || cells.some((c, i) => c.width < 40 || c.left < dock.left - 1 || c.right > dock.right + 1 || (i && c.left < cells[i - 1].right - 1)))
+          return `${tag}: bottom bar over the map or its cells collide`;
         const hud = $$('.vhud > *').filter(el => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0);
         for (const el of hud) {
           const r = el.getBoundingClientRect();

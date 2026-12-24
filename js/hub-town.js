@@ -29,14 +29,19 @@ const UPGRADES=[
  {id:'sanitarium',img:'place-sanitarium',n:Tx('Sanitarium'),
   d:Tx('+1 bed per week, cures −{affDiscount}g, quirks −{quirkDiscount}g.',{affDiscount:TUNE.relief.sanitarium.affDiscount,quirkDiscount:TUNE.relief.sanitarium.quirkDiscount}),
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
-function costStr(c){ return Object.entries(c).map(([k,v])=>v+' '+(k==='crests'?`◆ ${Tx('crests')}`:`♟ ${Tx('busts')}`)).join(' + '); }
+function costStr(c){ return Object.entries(c)
+ .map(([k,v])=>k==='gold'?v+'g':v+' '+(k==='crests'?`◆ ${Tx('crests')}`:`♟ ${Tx('busts')}`)).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
-function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id]; if(lvl>=upMax(u))return;
- const cost=u.cost(lvl); if(!canAfford(cost))return; const was=vHouseImg(id);
- Object.entries(cost).forEach(([k,v])=>G[k]-=v); G.upgrades[id]++; SFX.coin(); villageGrowthCheck(); villageGrowMark(id,was); save();
- popRes(...Object.keys(cost)); render(); toast(`−${costStr(cost)} · ${Tx('{who} reaches level {x}',{who:u.n,x:G.upgrades[id]})}`); }
-/** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label). */
-function upgradesReady(){ const h=villageHouses();
+/** Pay for the next level of a standing house: the builders finish it when the week turns; until then the house serves as it is. */
+function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
+ if(lvl>=upMax(u)||!villageHouses()[id]||villageJob())return;
+ const cost=u.cost(lvl); if(!canAfford(cost))return;
+ Object.entries(cost).forEach(([k,v])=>G[k]-=v); villageJobStart({id,up:true}); SFX.coin(); save();
+ popRes(...Object.keys(cost)); closeModal(); render(); villageJobShow(id);
+ toast(`−${costStr(cost)} · ${Tx('The builders start on the {house}: level {x} next week',{house:vBuildOf(id).n,x:lvl+1})}`); }
+/** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label).
+    None while the builders are busy. */
+function upgradesReady(){ if(villageJob())return []; const h=villageHouses();
  return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(u.cost(G.upgrades[u.id]))); }
 /** Would sending `h` to rest leave too few ready heroes for a party of four, even with volunteers (seatVolunteer) in every free place? */
 function restLeavesShort(h){ if(!heroReady(h))return false;

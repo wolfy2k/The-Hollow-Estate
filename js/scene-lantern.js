@@ -55,15 +55,15 @@ function renderLanternPanel(mm){ const band=torchBand(),ext=isExterior(),T=TUNE.
    Tx('Rest by a camp fire (once per camp): +{restTorchGain} light, and never below {restTorchFloor}. Oil on top keeps the lantern '
      +'bright.',{restTorchGain:X.restTorchGain,restTorchFloor:X.restTorchFloor})
    :Tx('{restTip}: +{restTorchGain} light.',{restTip:place().restTip,restTorchGain:TUNE.expedition.restTorchGain});
- mm.innerHTML=`<h3>${Tx('The Lantern')} · ${Tx('Light {x}/100',{x:Math.round(EXP.torch)})}</h3>
+ mm.innerHTML=`${uiHead(Tx('Lantern · {x}/100',{x:Math.round(EXP.torch)}),
+   {x:'toggleLight',tip:Tx('Close')+kbd('(L)',' ')})}
   <p class="small map-intro">${
     Tx('The less light, the less you can read of what lies ahead, and the more stress the party gathers on the way.')}</p>
   <div class="lt-ladder">${rows}</div>
   <p class="small lt-next">${esc(lightNextText())}</p><p class="small lt-oil">${esc(oil)}</p>
   <p class="small lt-oil">${esc(fire)}</p>
-  <div class="row lt-foot"><button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
-   <i class="lt-knob"></i><span>${Tx('Light alerts')}</span></button>
-   <button class="ghost" data-act="toggleLight">${Tx('Close')}${kbd('(L)',' ')}</button></div>`; }
+  <button class="lt-switch" role="switch" aria-checked="${lightAlertsOn()}" data-act="toggleLightAlerts">
+   <i class="lt-knob"></i><span>${Tx('Light alerts')}</span></button>`; }
 /** Notifications (an event) when the lantern drops a level; on unless the player switched them off. */
 function lightAlertsOn(){ return settings().lightAlerts!==false; }
 function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn();

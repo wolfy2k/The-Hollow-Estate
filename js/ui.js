@@ -32,7 +32,7 @@
    or collapses the stage anyway, the game leaves it, says so once, and
    hides the button for the rest of the session. A black screen is worse
    than no fullscreen. */
-let fsPending=false,fsRealFailed=false,_fsToastT=0,_fsHealthT=[];
+let fsPending=false,fsRealFailed=false,_fsHealthT=[];
 function fsElement(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
 function fsSupported(){ const el=document.documentElement;
  return !!((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&(el.requestFullscreen||el.webkitRequestFullscreen)); }
@@ -40,18 +40,15 @@ function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
 function fsAvailable(){ return !!fsElement()||(!fsRealFailed&&fsSupported()&&!fsWebview()); }
 function fsOn(){ return !!fsElement(); }
 function fsLabel(on){ return on?Tx('Exit fullscreen'):Tx('Fullscreen'); }
-function fsBtn(cls,text){ if(!fsAvailable())return '';
+/** The Fullscreen button ('' where the browser has none); o = more uiBtn props. */
+function fsBtn(o,text){ if(!fsAvailable())return '';
  const on=fsOn();
- return `<button class="${cls} fs-btn" data-fs-text="${text?1:0}" data-act="toggleFullscreen" aria-pressed="${on}"`
-  +` aria-label="${fsLabel(on)}" title="${fsLabel(on)} (F)">${text?fsLabel(on):barIcon('fullscreen')}</button>`; }
+ return uiBtn({...o,cls:`fs-btn${o.cls?' '+o.cls:''}`,act:'toggleFullscreen',pressed:on,aria:fsLabel(on),title:`${fsLabel(on)} (F)`,
+  attrs:`data-fs-text="${text?1:0}"`,label:text?fsLabel(on):barIcon('fullscreen')}); }
 function syncFsButtons(){ const on=fsOn(),avail=fsAvailable();
  $$('.fs-btn').forEach(b=>{ b.hidden=!avail; b.setAttribute('aria-pressed',String(on));
   b.setAttribute('aria-label',fsLabel(on)); b.title=fsLabel(on)+' (F)';
   if(b.dataset.fsText==='1')b.textContent=fsLabel(on); }); }
-function fsToast(msg){ let el=$('#fs-toast');
- if(!el){ el=document.createElement('div'); el.id='fs-toast'; document.body.appendChild(el); }
- el.textContent=msg; el.classList.add('show');
- clearTimeout(_fsToastT); _fsToastT=setTimeout(()=>el.classList.remove('show'),3200); }
 function fsRelayout(){ try{ _layoutKey=''; }catch(e){}
  try{ if(UI.screen==='expedition'&&EXP)startLoop(); }catch(e){} }
 /* No orientation locking anywhere: the game plays in both orientations
@@ -69,7 +66,7 @@ function fsViewportSane(){ const w=innerWidth,h=innerHeight;
  if(cv&&!(cv.clientWidth>=200&&cv.clientHeight>=200))return false;
  return true; }
 /* fullscreen misbehaved here: leave it, say why, stop offering it */
-function fsBail(msg){ fsRealFailed=true; exitFs(); syncFsButtons(); fsRelayout(); fsToast(msg); }
+function fsBail(msg){ fsRealFailed=true; exitFs(); syncFsButtons(); fsRelayout(); toast(msg); }
 function fsHealthCheck(){ _fsHealthT.forEach(clearTimeout); _fsHealthT=[];
  [350,900].forEach(ms=>_fsHealthT.push(setTimeout(()=>{
   if(!fsElement())return;

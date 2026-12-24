@@ -62,7 +62,7 @@ for (const [f, text] of Object.entries(src)) for (const m of stripComments(text)
 if (!actKeys.size || !fnSet.size) warn('could not parse ACTIONS (core.js) or registerFns blocks (check.mjs needs updating)');
 const allAct = new Set([...actKeys, ...fnSet]);
 for (const [f, text] of [...Object.entries(src).map(([k, v]) => ['js/' + k, stripComments(v)]), ['index.html', html]]) {
-  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']|\b(?:uiBtn|villageBtn)\(\{[^}]*?\bact:\s*["']([A-Za-z_]\w*)["']/g)) {
+  for (const m of text.matchAll(/data-act=\\?["']([A-Za-z_]\w*)\\?["']|(?:\b(?:uiBtn|pouchBtn)\(|[[,(&?:]\s*)\{[^{}]*?\bact:\s*["']([A-Za-z_]\w*)["']/g)) {
     m[1] = m[1] || m[2];
     if (!allAct.has(m[1])) err(`${f}:${lineOf(text, m.index)}  data-act="${m[1]}" is not in ACTIONS and not registered by registerFns (dead button)`);
   }
@@ -88,6 +88,19 @@ for (const [f, text] of css) {
   const t = text.replace(/\/\*[\s\S]*?\*\//g, '');
   const o = (t.match(/\{/g) || []).length, c = (t.match(/\}/g) || []).length;
   if (o !== c) err(`css/${f}: unbalanced braces (${o} open, ${c} close)`);
+}
+
+/* 5. One design system (docs/DESIGN-SYSTEM.md): buttons come from the builders in js/ui-widgets.js and are painted only in css/base.css.
+   Pieces of the map and the scene (houses, camps, plots, room discs, skill cards) are not buttons in that sense. */
+const PIECE = /class="(?:room-btn|vh|vgate|vcamp|vloc|vws|vplot|btn-flat vplan|btn-flat skill-card|lt-switch)[ $"]/;
+for (const [f, text] of Object.entries(src)) stripComments(text).split('\n').forEach((l, i) => {
+  if (f !== 'ui-widgets.js') for (const m of l.matchAll(/<button\b[^>]{0,60}/g)) if (!PIECE.test(m[0]))
+    err(`js/${f}:${i + 1}  hand-made <button>: use uiBtn / uiFoot / uiPick / uiX / pouchBtn (js/ui-widgets.js)`); });
+const PAINT = /(?:^|;)\s*(?:background|border(?!-(?:left|top)-color)|box-shadow|font-family)[\w-]*\s*:/, PIECE_SEL = /\.(?:vh|vgate|vcamp|vloc|vws|vplot|vg-hi|room-btn|skill-card|lt-switch|arm)\b/;
+for (const [f, text] of css) if (f !== 'base.css') {
+  const t = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '));
+  for (const m of t.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/(?:^|[\s>+,(])(?:button\b|[\w-]*\.btn\b|\.btn-[\w-]+)[^\s,]*\s*(?:,|$)/.test(m[1].trim()) && !PIECE_SEL.test(m[1]) && PAINT.test(m[2]))
+    err(`css/${f}:${lineOf(t, m.index + m[1].length)}  repaints a button (${m[1].trim().slice(0, 50)}): its look lives in css/base.css, add a uiBtn prop instead`);
 }
 
 /* 5a. Texts: every Tx() is a literal the tool can collect, and the language packs fit (tools/texts.mjs). */

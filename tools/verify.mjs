@@ -37,6 +37,7 @@ const RULES = [
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-fx-draw\.js$/, ['campaign', 'mine', 'summit']],
+  [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
   [/^js\/(audio|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^[\w.-]+\.(md|json|ya?ml)$|^\./, []],
@@ -44,7 +45,7 @@ const RULES = [
 
 /* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm
    loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
-const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub|hub-roster|hub-town|hub-works|village-state|village-growth|embark'
+const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-growth|embark'
   + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);

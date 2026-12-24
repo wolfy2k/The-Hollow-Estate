@@ -1,3 +1,3 @@
-# js/scene-supplies.js · 73 lines
+# js/scene-supplies.js · 77 lines
 Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
-Functions: provState:7 flareState:20 actCard:32 supplyBelt:41 packListHTML:51 rideHomeCard:56 useSupply:63
+Functions: provState:7 flareState:20 actCard:33 supplyBelt:43 packListHTML:55 rideHomeCard:60 useSupply:67

@@ -58,30 +58,25 @@ function embarkTo(dest){ gotoEmbark(); selectDest(dest); embarkModal(); }
 /** Notice Board: open the embark modal with this quest already chosen (if it can be entered now). */
 function embarkQuest(id){ const m=MISSIONS.find(x=>x.id===id); UI.vBoardOpen=false; gotoEmbark();
  if(missionAvailable(m)){ UI.mission=id; if(UI.prov)UI.prov.flare=packCap('flare'); } render(); }
-/** Card facts of a destination: name, tag, art, blurb and a stats line. */
+/** Card facts of a destination: name, art and blurb. */
 function destInfo(dest){
- if(dest==='road')return {n:Tx('The Mountain Road'),tag:Tx('ENDLESS'),cls:'dest-road',art:'',
-  d:Tx('A winter road up the mountain, forward only. Danger grows with every camp.'),
-  stats:`⛺ ${Tx('Furthest camp reached: <b class="gold">{pathBest}</b>',{pathBest:pathBest()})} · ${
-    Tx('a camp every {join} crossroads',{join:TUNE.exterior.campGap.join('–')})}`};
- const l=locationById(dest),ms=destMissions(dest);
- return {n:l.n,tag:Tx('DISCOVERED'),cls:'dest-loc',art:l.art,d:l.d,
-  stats:`📜 ${Txn(ms.length,'{n} quest posted','{n} quests posted')}`};
-}
+ if(dest==='road')return {n:Tx('The Mountain Road'),cls:'dest-road',art:'v-camp',
+  d:Tx('A winter road up the mountain, forward only. Danger grows with every camp.')};
+ const l=locationById(dest); return {n:l.n,cls:'dest-loc',art:l.art,d:l.d}; }
 /** One destination tab on the embark screen (click = select it). */
 function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMissions(dest).length;
  return `<div class="dest-tab ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
-  data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">${i.art?
-    `<img class="dt-art" src="assets/${i.art}.webp" alt="">`:'<span class="dt-art dt-road">⛺</span>'}
+  data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">
+  <img class="dt-art" src="assets/${i.art}.webp" alt="">
   <span class="dt-txt"><b>${i.n}</b><small>${dest==='road'?
     pathBest()?Tx('Camp {pathBest} reached',{pathBest:pathBest()}):Tx('No camp reached yet'):
     Txn(n,'{n} quest','{n} quests')}</small></span></div>`; }
 /** The destination strip (embark step 1): tabs (a veiled one for the next place), the chosen blurb, then the rumour. */
 function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=curDest()==='road';
  return `<div class="dest-tabs">${destinations().map(destTabHTML).join('')}${l?`<div class="dest-tab dest-unknown" aria-disabled="true">
-  <span class="dt-art dt-road">?</span><span class="dt-txt"><b>? ? ?</b><small>${Tx('Unknown')}</small></span></div>`:''}</div>
+  <span class="dt-art">?</span><span class="dt-txt"><b>? ? ?</b><small>${Tx('Unknown')}</small></span></div>`:''}</div>
  <p class="small dest-desc">${i.d}${road?` ${Tx('A camp every {join} crossroads.',{join:TUNE.exterior.campGap.join('–')})}`:''}</p>
- ${l?`<p class="small dest-rumour">🗝 ${Tx('{rumour} Reach further camps on the road to learn more.',{rumour:l.rumour})}</p>`:''}`; }
+ ${l?`<p class="small dest-rumour">${Tx('{rumour} Reach further camps on the road to learn more.',{rumour:l.rumour})}</p>`:''}`; }
 function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission',ids);
  return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }
 /** One quest card (embark, and the sign's chooser: act = what tapping calls with its id; ids = the party, for the fit badge). */
@@ -115,8 +110,8 @@ function startTip(c,ids){ const f=roadFitAt(ids,c); if(!f)return '';
 /** "Where to Start" (embark step 2): the start camp (one step at a time, or straight to the village edge / the best camp) and the
     ladder of the run from there: its camps and what each pays (ladderHTML). */
 function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=partyIds(),last=runLastCamp(cur),tip=startTip(cur,ids);
- const step=(d,ic,aria)=>uiBtn({label:ic,act:'stepStart',a1:d,tone:'quiet',size:'bar',aria,disabled:cur+d<0||cur+d>best});
- const jump=(n,label)=>uiBtn({label,act:'pickStart',a1:n,tone:'quiet',size:'bar',pressed:cur===n});
+ const step=(d,ic,aria)=>uiBtn({label:ic,act:'stepStart',a1:d,size:'sm',aria,disabled:cur+d<0||cur+d>best});
+ const jump=(n,label)=>uiBtn({label,act:'pickStart',a1:n,size:'sm',pressed:cur===n});
  const name=`<b class="sp-cur">${cur?Tx('Start at Camp {x}',{x:cur}):Tx('Start at the village edge')}</b>`;
  const back=step(-1,'◀',Tx('Start from an earlier camp')),on=step(1,'▶',Tx('Start from a later camp'));
  const pick=best?`<span class="sp-pick">${back}${name}${on}</span>`:name;
@@ -156,17 +151,17 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
 /** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
 function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
  const short=keys.filter(k=>!(k==='flare'&&!extMode)&&(G.store[k]||0)<packMax(k)).map(k=>PROVISIONS[k].n);
- const warn=empty?[]:provWarnings(m),toShop=uiBtn({label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
+ const warn=empty?[]:provWarnings(m),toShop=uiBtn({size:'sm',label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
  const full=fullPack(),sug=fitProv(suggestedProv(m)),isFull=eqProv(UI.prov,full),isSug=eqProv(UI.prov,sug);
  const same=eqProv(full,sug),hasAny=keys.some(k=>(UI.prov[k]||0)>0);
  const sugTip=Tx('A sensible pack, leaving spare stock at home');
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · ${Tx('Pack')}</h3><span class="spacer"></span>
-  ${empty?'':`${uiBtn({label:isFull?`${Tx('Full pack')} ✓`:Tx('Full pack'),act:'packFull',tone:'quiet',size:'bar',disabled:isFull,
+  ${empty?'':`${uiBtn({label:isFull?`${Tx('Full pack')} ✓`:Tx('Full pack'),act:'packFull',size:'sm',disabled:isFull,
     title:same?Tx('Pack everything in the storehouse (it is all the suggested pack calls for)'):
       Tx('Pack all available supplies up to the carry limit')})}
-  ${same?'':uiBtn({label:isSug?`${Tx('Suggested pack')} ✓`:Tx('Suggested pack'),act:'applySuggestedProv',tone:'quiet',size:'bar',
+  ${same?'':uiBtn({label:isSug?`${Tx('Suggested pack')} ✓`:Tx('Suggested pack'),act:'applySuggestedProv',size:'sm',
    disabled:isSug,title:sugTip})}
-  ${uiBtn({label:Tx('Clear'),act:'clearProv',tone:'quiet',size:'bar',disabled:!hasAny,title:
+  ${uiBtn({label:Tx('Clear'),act:'clearProv',size:'sm',disabled:!hasAny,title:
     Tx('Unpack everything back to storehouse')})}`}</div>`
   +`${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
  if(empty)return head+`<div class="panel"><p>${
@@ -183,9 +178,9 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
      <span class="small">${extOnly?`<span style="color:#7fd4c9">${Tx('Road only')}</span>`:`<b>${cnt}</b>/${max} <span class="sr-have">${
        Tx('({have} in store)',{have})}</span>`}</span></div>
     <div class="sr-btns pack-ctl">
-     ${uiBtn({label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}
+     ${uiBtn({size:'sm',label:'−',act:'adjProv',a1:k,a2:'-1',disabled:cnt<=0,aria:Tx('Leave one {item} at home',{item:p.n})})}
      <span class="cnt">${cnt}</span>
-     ${uiBtn({label:'+',act:'adjProv',a1:k,a2:'1',disabled:cnt>=cap,aria:Tx('Pack one more {item}',{item:p.n})})}</div></div>`;
+     ${uiBtn({size:'sm',label:'+',act:'adjProv',a1:k,a2:'1',disabled:cnt>=cap,aria:Tx('Pack one more {item}',{item:p.n})})}</div></div>`;
   }).join('')}</div>
   ${short.length?`<div class="row store-note"><span class="small">${
     Tx('Not a full pack in the storehouse: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
@@ -210,11 +205,11 @@ function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,fit=h
  const prev='<span class="rank-fit slot-fit-prev" aria-hidden="true"></span>';
  if(!h)return `<div class="panel slot${i===0?' front-slot':''}" data-rank="${i}">${rank}`
   +`<span class="small slot-empty">${Tx('Empty — drag a hero into Rank {x}',{x:i+1})}</span>${prev}</div>`;
- const acts=`<div class="slot-acts">${uiBtn({label:'▲',act:'moveParty',a1:i,a2:-1,tone:'quiet',size:'bar',
+ const acts=`<div class="slot-acts">${uiBtn({label:'▲',act:'moveParty',a1:i,a2:-1,size:'sm',
    aria:Tx('Move {h} to rank {i}',{...heroTF(h),i}),title:Tx('Move forward one rank'),disabled:i===0})}
-  ${uiBtn({label:'▼',act:'moveParty',a1:i,a2:1,tone:'quiet',size:'bar',
+  ${uiBtn({label:'▼',act:'moveParty',a1:i,a2:1,size:'sm',
    aria:Tx('Move {h} to rank {x}',{...heroTF(h),x:i+2}),title:Tx('Move back one rank'),disabled:i>=3})}
-  ${uiBtn({label:Tx('Remove'),act:'toggleParty',a1:h.id,tone:'quiet',size:'bar',cls:'slot-rm',
+  ${uiBtn({label:Tx('Remove'),act:'toggleParty',a1:h.id,size:'sm',cls:'slot-rm',
    aria:Tx('Remove {h} from rank {x}',{...heroTF(h),x:i+1}),title:Tx('Remove from party')})}</div>`;
  const mid=`<div class="emb-bars">${pgHp(h)}${pgStress(h)}</div><div class="emb-meta">`
   +`<span class="rank-fit ${fit.tone}" title="${Tx('Usable skills from Rank {x}',{x:i+1})}">${
@@ -240,7 +235,7 @@ function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(B
    +`${nf?`<span class="rank-fit ${nf.tone}">${
      Tx('Rank {nextRank}: {usable}/{total}',{nextRank,usable:nf.usable,total:nf.total})}</span>`:''}${tags}</div>`;
   const act=off?pgOffBtn(Tx('+ Add'),h.work?Tx('At work'):Tx('Resting')):!nextRank?pgOffBtn(Tx('+ Add'),Tx('Party full'))
-   :uiBtn({label:Tx('+ Add'),act:'toggleParty',a1:h.id,size:'bar',aria:Tx('Add {h} to Rank {nextRank}',{...heroTF(h),nextRank})});
+   :uiBtn({label:Tx('+ Add'),act:'toggleParty',a1:h.id,size:'sm',aria:Tx('Add {h} to Rank {nextRank}',{...heroTF(h),nextRank})});
   const grip=off?'<span class="drag-grip drag-off" aria-hidden="true">⋮⋮</span>'
    :`<span class="drag-grip" aria-hidden="true" title="${Tx('Drag into any rank')}">⋮⋮</span>`;
   return `<div class="pg-row emb-row${off?' pg-off':' emb-drag'}"${off?'':` data-hero="${h.id}"`}>`
@@ -254,53 +249,43 @@ function embarkRecruitHTML(n){ if(n>=4)return ''; const coach=!!villageHouses().
     'Only {n} heroes are ready, and a party needs four. The Stagecoach brings more.')
    :Tx('Nobody is ready, and a party needs four. The Stagecoach brings more heroes.'))}${full?''
   :uiBtn(coach?{label:Tx('Open the Stagecoach'),act:'hubTab',a1:'coach'}:{label:Tx('Raise the Stagecoach'),act:'hubBuild'})}</div>`; }
-/** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
-function embarkNotesHTML(m,ids,strained){ const road=m.mode==='exterior',cur=startCampChoice();
- const f=road?roadFitAt(ids,cur):partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
- if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
-   Tx('{label} for this party',{label:f.label})}</span>`);
- if(lv)out.push(`<span class="eb-chip warn" title="${lv.long}">⚠ ${lv.short}</span>`);
- strained.forEach(h=>out.push(`<span class="eb-chip warn" title="${
-   Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
-   Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}${h.affliction?' ('+moodName(h.affliction)+')':''}</span>`));
- return out.length?`<div class="eb-notes">${out.join('')}</div>`:''; }
+/** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
+    else what is packed. The heroes' own rows above say the rest. */
+function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
+ if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span><span>${pack}</span>`;
+ const f=m.mode==='exterior'?roadFitAt(ids,startCampChoice()):partyFit(m,ids),lv=levelWarnText(m,ids),h=strained[0];
+ const mind=lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
+  :h?`<span class="warn" title="${Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
+   Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
+ return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
+  Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
 function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';
  const opt=!cnt||bestPartyOrder(slots).map(x=>x||'').join()===slots.map(x=>x||'').join();
- const goLbl=extMode?(startCampChoice()>0?`${Tx('Take the Road')} · ${Tx('Camp {startCampChoice}',{startCampChoice:startCampChoice()})}`:
-   Tx('Take the Road')):Tx('Enter {place}',{place:(missionLocation(m)||{n:Tx('the Hollow Estate')}).n.replace(/^The /,'the ')});
+ const camp=startCampChoice(),goLbl=!extMode?Tx('Embark')
+  :Tx('Take the Road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
  modal(`<div class="vmodal vembark" data-vh="embark">
-  <div class="vm-head"><img class="vm-art" src="assets/v-gate.webp" alt=""><h2>${Tx('Road Gate — {n}',{n:destInfo(curDest()).n})}</h2></div>
-  <h3 class="cz emb-sec" style="margin-top:4px">1 · ${Tx('Choose the Destination')}</h3>
-  ${destGridHTML()}${homeStripHTML()}
+  ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
+  <h3 class="cz emb-sec">1 · ${Tx('Choose the Destination')}</h3>
+  ${destGridHTML()}${builderStripHTML()}${homeStripHTML()}
   <h3 class="cz emb-sec">2 · ${extMode?Tx('Where to Start'):Tx('Choose the Quest')}</h3>
   ${extMode?roadStepHTML():questGridHTML(curDest())}
   <h3 class="cz emb-sec">3 · ${Tx('Choose Four Heroes')}</h3>
   <div class="emb-party">
    <div class="emb-sub"><span class="cz emb-in">${Tx('In Party')} · ${cnt}/4</span>
     <span class="small">${Tx('(drag to any rank: front at top → back at bottom)')}</span><span class="spacer"></span>
-    ${uiBtn({label:opt&&cnt>=1?`${Tx('Best ranks')} ✓`:Tx('Best ranks'),act:'bestRanks',tone:'quiet',size:'bar',
+    ${uiBtn({label:opt&&cnt>=1?`${Tx('Best ranks')} ✓`:Tx('Best ranks'),act:'bestRanks',size:'sm',
      disabled:opt,title:Tx('Arrange placed heroes for maximum usable skills')})}
-    ${uiBtn({label:Tx('Clear'),act:'clearParty',tone:'quiet',size:'bar',disabled:!cnt})}</div>
+    ${uiBtn({label:Tx('Clear'),act:'clearParty',size:'sm',disabled:!cnt})}</div>
    <div class="party-slots">${[0,1,2,3].map(embarkSlotHTML).join('')}</div>
   </div>
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
-  <div class="panel embark-bar">
-   ${embarkNotesHTML(m,ids,strained)}
-   <div class="row eb-main">
-   <span class="eb-sum"><span class="eb-long">${
-     Txn(packed,'Pack: <b class="gold">{n} item</b>','Pack: <b class="gold">{n} items</b>')} · ${
-     Tx('Party:')} <b style="color:#fff">${cnt}/4</b></span>
-   <span class="eb-short">${Tx('Pack <b class="gold">{packed}</b>',{packed})} · ${
-     Tx('Party')} <b style="color:#fff">${cnt}/4</b></span></span>
-   <span class="spacer"></span>
-   <div class="act"><button class="primary big" ${cnt!==4?'disabled':''} data-act="startExpedition">${goLbl}</button>
-   ${needText(cnt!==4?Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes'):'')}</div></div>
-  </div>
+  ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],
+   {cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
  </div>`); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0)slots[i]=null;

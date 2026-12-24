@@ -14,7 +14,7 @@
   }
   /** Build a site and put `h` (level `lv`) to work on `plan` for `weeks` weeks with stop line `stop`. */
   function put(id, h, lv, plan, weeks = 0, stop = 'careful') {
-    h.level = lv; if (!worksData().sites[id]) { G.gold += C(id); if (!worksBuild(id, worksFreePlots()[0])) return false; }
+    h.level = lv; if (!worksData().sites[id]) worksRaise(id, worksFreePlots()[0]);
     workSet(id, 'plan', plan); workSet(id, 'weeks', weeks); workSet(id, 'stop', stop); workAssign(h.id, id); return h.work === id;
   }
 
@@ -28,15 +28,29 @@
       G.gold = 100; if (worksBuildWhy('lodge') !== `Need ${C('lodge') - 100}g more`) return 'poor: ' + worksBuildWhy('lodge');
       G.gold = 5000; if (worksBuild('lodge', 2)) return 'built on a plot that does not exist';
       if (!worksBuild('lodge', 0) || Number(G.gold) !== 5000 - C('lodge')) return 'lodge price: ' + G.gold;
-      if (worksBuild('lodge', 1)) return 'built the same site twice';
-      if (!worksData().cleared.includes(0) || worksBuildWhy('lodge') !== 'Built') return 'plot not cleared';
-      const W = worksData(); W.sites.fake = /** @type {any} */ ({ plot: 1 });
-      const full = worksBuildWhy('mine'); delete W.sites.fake; if (full !== 'No free plot') return 'free plot? ' + full;
+      if (worksData().sites.lodge) return 'it stands before the week is over';
+      if (worksBuildWhy('lodge') !== 'Ready next week' || worksBuild('lodge', 1)) return 'built the same site twice';
+      if (worksFreePlots().join() !== '1' || !worksCleared().includes(0) || worksData().cleared.length) return 'the building site does not hold its plot';
+      if (worksBuildWhy('mine') !== villageBusyWhy() || worksBuild('mine', 1) || villageRaise('smith', 4, 4)) return 'the builders took a second job';
+      passWeek(); const s = worksData().sites.lodge;
+      if (!s || s.plot !== 0 || s.last || villageJob() || !worksData().cleared.includes(0) || worksBuildWhy('lodge') !== 'Built') return 'after a week: ' + JSON.stringify(s);
       if (worksBuild('mine', 0)) return 'built on an occupied plot';
       if (!worksBuild('mine', 1) || Number(G.gold) !== 5000 - C('lodge') - C('mine')) return 'mine price: ' + G.gold;
       // two plots for three sites: the third waits until one is pulled down
-      if (worksBuildWhy('veterans') !== 'No free plot' || worksBuild('veterans', 1)) return 'a third site was built';
+      if (worksBuildWhy('veterans') !== 'No free plot') return 'a third site beside a building site: ' + worksBuildWhy('veterans');
+      passWeek(); if (worksBuildWhy('veterans') !== 'No free plot' || worksBuild('veterans', 1)) return 'a third site was built';
       worksDemolish('lodge'); return worksBuild('veterans', 0) || 'the camp cannot take the place of the lodge: ' + worksBuildWhy('veterans');
+    });
+    await step('works: a site being built can move to the other plot, stop for its full price, and survives a save', async () => {
+      await setup(2, 5000); worksBuild('mine', 0); if (worksCanMove('mine', 0) || !worksMove('mine', 1)) return 'did not move';
+      if (worksFreePlots().join() !== '0' || worksData().cleared.length) return 'plots after the move: ' + worksFreePlots();
+      const kept = JSON.stringify(/** @type {any} */ (normalizeSave(JSON.parse(JSON.stringify(G)))).village.job);
+      if (kept !== '{"id":"mine","plot":1}') return 'the save lost the job: ' + kept;
+      villageJobStop(); if (villageJob() || Number(G.gold) !== 5000 || worksFreePlots().length !== 2) return 'not paid back: ' + G.gold;
+      worksRaise('lodge', 0); for (const j of [{ id: 'mine', plot: 0 }, { id: 'mine', plot: 7 }, { id: 'lodge', plot: 1 }]) {
+        G.village.job = j; if (villageJob()) return 'a broken job was kept: ' + JSON.stringify(j);
+      }
+      return true;
     });
     await step('works: the page tells the truth: weeks until home, and why, match what happens', async () => {
       for (const [id, plan] of [['mine', 'seam'], ['mine', 'deep'], ['veterans', 'drill']]) for (const weeks of [0, 1, 2]) for (const stop of ['careful', 'hard']) for (const lv of [0, 1, 3]) {
@@ -48,7 +62,7 @@
       return true;
     });
     await step('works: who may work: each refusal, and a Level 1 hero may', async () => {
-      const [a, b, c, d, e] = await setup(5, 5000); worksBuild('lodge', 0); worksBuild('mine', 1);
+      const [a, b, c, d, e] = await setup(5, 5000); worksRaise('lodge', 0); worksRaise('mine', 1);
       b.resting = true; c.affliction = 'Fearful'; if (workWhy(a, 'lodge') || workWhy(b, 'lodge') !== 'Resting') return 'resting: ' + workWhy(b, 'lodge');
       if (workWhy(c, 'lodge') !== 'Afflicted: treat them first') return 'afflicted: ' + workWhy(c, 'lodge');
       d.stress = 35; if (workWhy(d, 'lodge') !== 'Stress would pass the limit of 40') return 'stress: ' + workWhy(d, 'lodge');
@@ -114,7 +128,7 @@
   async function smokeWorksCamp(step) {
     await step('works: the camp teaches +2 / +3 XP, never past 80% of the best hero, and sends home whoever has nothing left to learn', async () => {
       const [top, a, b] = await setup(5, 5000); G.roster.forEach(h => { h.xp = 0; }); top.xp = 20; top.level = 2; // the camp stops at 16
-      if (!worksBuild('veterans', 0)) return 'not built';
+      worksRaise('veterans', 0);
       if (!/Too close to your best/.test(workWhy(top, 'veterans'))) return 'the best hero may train: ' + workWhy(top, 'veterans');
       if (!put('veterans', a, 1, 'drill')) return 'refused: ' + workWhy(a, 'veterans');
       week(); const s = worksData().sites.veterans;
@@ -145,9 +159,9 @@
       G.path.best = 5; G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.resting = false; }); put('mine', a, 1, 'seam');
       const s = worksData().sites.mine, snap = JSON.stringify([s, a.stress, G.gold, G.week]); finishIdleTrip(true);
       if (JSON.stringify([s, a.stress, G.gold, G.week]) !== snap) return 'idle trip moved a week';
-      await DEV.toHub({ empty: 1 }); G.path.best = 5; G.gold = 5000; worksBuild('mine', 1); G.roster.forEach(h => { h.work = null; });
+      await DEV.toHub({ empty: 1 }); G.path.best = 5; G.gold = 5000; worksRaise('mine', 1); G.roster.forEach(h => { h.work = null; });
       G.roster[0].work = 'mine'; worksDemolish('mine');
-      return (!G.roster[0].work && !worksData().sites.mine && worksData().cleared.includes(1) && worksBuild('mine', 1) && Number(G.gold) === 5000 - 2 * C('mine'))
+      return (!G.roster[0].work && !worksData().sites.mine && worksData().cleared.includes(1) && worksBuild('mine', 1) && Number(G.gold) === 5000 - C('mine'))
         || 'demolish or rebuild price: ' + G.gold;
     });
     await step('works: a worksite can move to any other empty plot (clearing it) and keeps its worker and ledger', async () => {
@@ -228,12 +242,18 @@
       if (row('mine') || !/50g short/.test(poor)) return 'mine 50g short: ' + poor;
       G.gold = 3000; renderVillage();
       if (!tap('.vplan[data-a1="lodge"]') || UI.vPlace !== 'lodge' || Number(G.gold) !== 3000 || $$('.vplot').length !== 2) return 'pick: ' + UI.vPlace + ' plots ' + $$('.vplot').length;
-      if (!/Pick a plot/.test($('#vpop').textContent)) return 'status line: ' + $('#vpop').textContent;
+      if (!/Pick a plot/.test($('.vstatus').textContent)) return 'status line: ' + $('.vstatus').textContent;
       tap('[data-act="villageCancelPlace"]'); if (UI.vPlace || Number(G.gold) !== 3000 || worksData().sites.lodge || $$('.vplot').length) return 'Cancel left something behind';
       villagePick('lodge'); if (!tap('.vplot[data-a1="1"]')) return 'no lit plot 1';
-      const s = worksData().sites.lodge;
-      if (!s || s.plot !== 1 || Number(G.gold) !== 3000 - C('lodge') || !worksData().cleared.includes(1) || UI.vPlace) return 'built: ' + JSON.stringify(s) + ' gold ' + G.gold;
-      return ($$('.vws').length === 1 && !$$('.vstake').length && !$$('.vplot').length) || 'map after building';
+      const j = villageJob(), site = () => /** @type {HTMLElement} */ ($('.vws[data-a1="lodge"]'));
+      if (!j || j.plot !== 1 || Number(G.gold) !== 3000 - C('lodge') || UI.vPlace) return 'given to the builders: ' + JSON.stringify(j) + ' gold ' + G.gold;
+      if ($$('.vws').length !== 1 || $$('.vstake').length || $$('.vplot').length) return 'map after building';
+      if (!site().matches('.vjob.vsite') || !site().querySelector('.vscaf') || !/ready next week/.test(site().textContent)) return 'no building site: ' + site().className;
+      UI.vBuild = UI.vTray = false; UI.vSel = null; render(); site().click();
+      if (!$('#modal-root [data-vh="site"] [data-act="villageJobStop"]')) return 'the site has no page';
+      closeModal(); document.body.classList.remove('reduce-motion'); passWeek(); render(); if (!site().matches('.vc') || !site().querySelector('.vc-new')) return 'no finish played: ' + site().className;
+      villageConstructStop(); render(); if (site().matches('.vc,.vjob') || !/idle/.test(site().textContent)) return 'after the week: ' + site().className;
+      site().click(); return !!$('#modal-root [data-vh="ws:lodge"]') || 'its page does not open';
     });
     await step('works build: select a site, every other empty plot lights, a tap moves it; Demolish has no charter', async () => {
       await DEV.toVillage({ works: '1', freeze: '1', build: '1' }); G.gold = 3000; const a = worksData().sites;
@@ -241,16 +261,16 @@
       tap('.vws[data-a1="mine"]'); if (UI.vSel !== 'mine' || $$('.vplot').length) return 'selected mine: ' + $$('.vplot').length + ' plots to move to';
       worksDemolish('lodge'); render();
       if (UI.vSel !== 'mine' || $$('.vplot').length !== 1) return 'lit plots after demolishing the lodge: ' + $$('.vplot').length;
-      if (!/Tap a free plot/.test($('#vpop').textContent)) return 'move status: ' + $('#vpop').textContent;
+      if (!/Tap a free plot/.test($('.vstatus').textContent)) return 'move status: ' + $('.vstatus').textContent;
       tap('.vplot'); if (Number(a.mine.plot) !== 0 || UI.vSel !== 'mine') return 'did not move: ' + a.mine.plot;
       if (!tap('[data-act="villageDemolishAsk"]') || !new RegExp('building it again costs ' + C('mine') + 'g').test($('#modal-root').textContent)) return 'confirm text';
       tap('[data-act="confirmYes"]'); if (a.mine || UI.vSel || $$('.vws').length) return 'not demolished';
       G.gold = 3000; renderVillage(); tap('[data-act="villagePlanList"]'); tap('.vplan[data-a1="mine"]'); tap('.vplot');
-      return (Number(G.gold) === 3000 - C('mine') && worksData().cleared.length === 2) || 'rebuild price ' + G.gold + ' cleared ' + worksData().cleared;
+      return (Number(G.gold) === 3000 - C('mine') && villageSiteId() === 'mine' && worksData().cleared.length === 2) || 'rebuild price ' + G.gold + ' cleared ' + worksData().cleared;
     });
     await step('works page: scrolling never lifts a pressed choice over the fixed header', async () => {
       await DEV.toVillage({ works: '1', freeze: '1' }); worksModal('mine');
-      const m = $('.modal'), g = $('.ws-btns .btn[aria-pressed="true"]'), h = $('.vm-head'), box = m.style.cssText; m.style.maxHeight = '260px';
+      const m = $('.modal'), g = $('.ws-btns .btn[aria-pressed="true"]'), h = $('.win-head'), box = m.style.cssText; m.style.maxHeight = '260px';
       m.scrollTop += g.getBoundingClientRect().top - h.getBoundingClientRect().top - 6;
       const q = g.getBoundingClientRect(), top = document.elementFromPoint(q.left + q.width / 2, h.getBoundingClientRect().top + 20);
       const ok = !!top && h.contains(top) && q.top < h.getBoundingClientRect().bottom; m.style.cssText = box; closeModal();

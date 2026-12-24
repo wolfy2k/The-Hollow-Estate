@@ -17,7 +17,7 @@ function bgFloorLight(ctx){
   const fg=ctx.createLinearGradient(0,fl-80,0,fgBot);
   fg.addColorStop(0,'rgba(6,10,16,0)'); fg.addColorStop(clamp(80/(fgBot-fl+80),0,1),'rgba(4,7,12,.40)');
   fg.addColorStop(clamp(150/(fgBot-fl+80),0,1),'rgba(4,7,12,.30)');
-  fg.addColorStop(1,fl===FLOOR?'rgba(5,6,9,.52)':'rgba(4,7,12,0)');
+  fg.addColorStop(1,fl===FLOOR?'rgba(5,6,9,.1)':'rgba(4,7,12,0)'); // lighter again below: it shows through the dock
   ctx.fillStyle=fg; ctx.fillRect(-VW,fl-80,VW*3,fgBot-fl+80);
   // warm light pool on the ground where the line stands
   ctx.save();ctx.globalCompositeOperation='screen';

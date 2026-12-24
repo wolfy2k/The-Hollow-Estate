@@ -304,10 +304,26 @@
       return (!Object.keys(villageHouses()).length && G.gold === 450 && !G.trinkets.length && !G.coach.length
         && G.shopStock.length === TUNE.shop.trinketSlots) || `houses=${Object.keys(villageHouses())} gold=${G.gold}`;
     });
-    await step('economy: building charges once; demolish + rebuild is free; poor = locked', async () => {
+    await step('economy: a paid house is paid at once and stands next week, one job at a time; stopping it pays everything back', async () => {
+      await toHub({ empty: 1 }); G.gold = 2000; const gold = () => Number(G.gold);
+      if (!villageRaise('graveyard', 0, 0) || gold() !== 1850) return 'graveyard cost wrong: ' + G.gold;
+      if (villageHouses().graveyard || villageOwned('graveyard') || villageSiteId() !== 'graveyard') return 'it stands before the week is over';
+      if (vFits(villageSites(), 1, 1, 'board')) return 'the building site takes no room';
+      if (villageRaise('board', 4, 4) || gold() !== 1850) return 'the builders took a second job';
+      if (!villageRaise('coach', 6, 6) || !villageHouses().coach) return 'a free house had to wait';
+      if (!villagePlace('graveyard', 2, 2) || String(villageSites().graveyard) !== '2,2' || villageHouses().graveyard) return 'the site did not move';
+      const kept = /** @type {any} */ (normalizeSave(JSON.parse(JSON.stringify(G)))).village.job;
+      if (JSON.stringify(kept) !== '{"id":"graveyard","x":2,"y":2}') return 'the save lost the job: ' + JSON.stringify(kept);
+      villageJobStop(); if (villageJob() || gold() !== 2000 || villageSites().graveyard) return 'not paid back: ' + G.gold;
+      villageRaise('board', 4, 4); passWeek(); if (!villageHouses().board || !villageOwned('board') || villageJob()) return 'not standing after a week';
+      G.village.job = { id: 'smith', x: 4, y: 4 }; if (villageJob()) return 'a job on an occupied spot was kept';
+      render(); const t = $('#toast').textContent;
+      return (!G.village.done && /finished: the Notice Board stands/.test(t)) || 'not announced: ' + t;
+    });
+    await step('economy: demolish + rebuild is free and at once; poor = locked', async () => {
       await toHub({ empty: 1 }); G.gold = 400;
       if (villageRaise('smith', 0, 0)) return 'raised the Blacksmith with 400g';
-      if (!villageRaise('graveyard', 0, 0) || G.gold !== 250) return 'graveyard cost wrong: ' + G.gold;
+      villageRaise('graveyard', 0, 0); passWeek(); if (G.gold !== 250) return 'graveyard cost wrong: ' + G.gold;
       villageDemolish('graveyard'); if (!villageOwned('graveyard') || villageCost('graveyard') !== 0) return 'charter lost';
       if (!villageRaise('graveyard', 4, 4) || G.gold !== 250) return 'rebuild was not free';
       UI.vBuild = true; UI.vTray = true; render(); const sm = $('.vplan[disabled]:not([data-act])');
@@ -414,10 +430,23 @@
     });
     await step('economy: Blacksmith and Guild Hall upgrades go on past 3 (26, 43 crests) and end at the gear cap; other houses stop at 3', async () => {
       await toHub({}); G.crests = G.busts = 500; G.upgrades.smith = 3; G.upgrades.tavern = 3; const c0 = G.crests;
-      for (let i = 0; i < 4; i++) buyUpgrade('smith'); buyUpgrade('tavern');
+      for (let i = 0; i < 4; i++) { buyUpgrade('smith'); passWeek(); } buyUpgrade('tavern');
       return (G.upgrades.smith === 5 && c0 - G.crests === 26 + 43 && G.upgrades.tavern === 3
         && heroUpMax('weapon') === 7 && TUNE.shop.gearCap === 7)
         || `smith ${G.upgrades.smith}, spent ${c0 - G.crests}, tavern ${G.upgrades.tavern}`;
+    });
+    await step('economy: a house upgrade takes a week, the house works on at its old level, and nothing else can be started', async () => {
+      await toHub({}); G.crests = G.busts = 100; const slots = reliefSlots('tavern').n, crests = () => Number(G.crests);
+      if (upgradesReady().length !== UPGRADES.length) return 'not every upgrade offered: ' + upgradesReady().length;
+      buyUpgrade('tavern'); if (G.upgrades.tavern || reliefSlots('tavern').n !== slots) return 'the level came at once';
+      if (upgradesReady().length || crests() !== 97) return 'still offered, or paid ' + (100 - crests());
+      buyUpgrade('smith'); if (crests() !== 97) return 'the builders took a second job';
+      villageModal('tavern'); const stop = $('#modal-root [data-act="villageJobStop"]'); if (!stop) return 'no way to stop the work';
+      stop.click(); if (villageJob() || crests() !== 100) return 'not paid back: ' + crests(); closeModal();
+      buyUpgrade('tavern'); villageDemolish('tavern'); if (villageJob() || crests() !== 100) return 'a demolished house kept its job';
+      const at = vFirstSpot('tavern'); villageRaise('tavern', at[0], at[1]); buyUpgrade('tavern'); passWeek();
+      return (Number(G.upgrades.tavern) === 1 && reliefSlots('tavern').n === slots + 1 && upgradesReady().length > 0)
+        || 'level after the week: ' + G.upgrades.tavern;
     });
     await step('economy: every trinket and quirk changes a stat the game reads (no dead modifier keys)', async () => {
       const keys = Object.keys(modsOf({ quirks: [], trinkets: [] })), bad = [...TRINKETS, ...QUIRKS_NEG, ...QUIRKS_POS]

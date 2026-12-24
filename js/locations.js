@@ -177,7 +177,7 @@ function missionRec(m){ const l=missionLocation(m),r=l&&l.rec&&l.rec[m.id]; retu
     {short, long}, or null when it is fine. */
 function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)).filter(Boolean); if(!r||!hs.length)return null;
  const avg=(hs.reduce((a,h)=>a+shownLevel(h),0)/hs.length).toFixed(1); if(+avg>=r[0])return null;
- return {short:`${Tx('Party level {avg}',{avg})} · ${Tx('advised Level {x}',{x:recSpan(r)})}`,
+ return {short:Tx('Level {avg}, advised {x}',{avg,x:recSpan(r)}),
   long:Tx('Party level {avg} is below the advised Level {x}: a hard fight (weaker heroes earn bonus XP).',{avg,x:r[0]})}; }
 /** How a party stands against a location mission: {ratio, label, hp}.
     ratio = foe HP multiplier / what the party's gear and levels can take. */

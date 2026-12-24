@@ -28,24 +28,28 @@ function flareState(room){
    :Tx('Fire a Signal Flare: the carriage comes now and you keep everything you carry')};
 }
 /** A choice card of the expedition dock (the walking twin of a skill card): medallion, title, quiet sub-line.
- *  o: art (a PROVISIONS or BAR_ICONS key), label, sub (HTML), n (count on the medallion), main (the one gold card), plus uiBtn props. */
+ *  o: art (a PROVISIONS or BAR_ICONS key), label, sub (HTML), n (count on the medallion), main (what this place is about: gold
+ *  lettering, nothing louder), plus uiBtn props. */
 function actCard(o){ const count=o.n!=null?`<b class="dock-n">${o.n}</b>`:'';
- return uiBtn({act:o.act,a1:o.a1,title:o.title,disabled:o.disabled,tone:o.main?'primary':'',
-  cls:`act-card ${o.cls||''}`,
+ return uiBtn({act:o.act,a1:o.a1,title:o.title,disabled:o.disabled,flat:true,
+  cls:`act-card${o.main?' main':''} ${o.cls||''}`,
   label:`<span class="ac-med">${PROVISIONS[o.art]?provIcon(o.art):barIcon(o.art)}${count}</span><span class="ac-txt"><span class="ac-name">${o.label}</span>`
    +`${o.sub?`<span class="ac-sub">${o.sub}</span>`:''}</span>`}); }
-/** The supply belt shows only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be
- *  used now is dim but answers a tap with the reason (touch screens have no tooltips).
- *  Between camps: oil while the lantern can take it, and the flare where it can be fired. Nothing to use = no belt.
+/** The walking belt, the twin of the fight belt: where to go (wayPouches), then what you carry. Of the supplies it shows
+ *  only what works here. At a camp and in the estate: oil and rations; a pouch that cannot be used now is dim but answers
+ *  a tap with the reason (touch screens have no tooltips).
+ *  Between camps: oil while the lantern can take it, and the flare where it can be fired.
  *  Everything carried is listed in ONE place, behind the Pack in the top bar (packListHTML). */
 function supplyBelt(room){ const P=provState(room);
- const pouch=(p,k,name)=>uiBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:'pouch'+(p.off?' off':''),
-  attrs:p.off?'aria-disabled="true"':'',
-  label:`${provIcon(k)}<b class="dock-n">${EXP.prov[k]||0}</b><span class="pouch-l">${name}</span>`});
- const belt=h=>`<div class="belt" role="group" aria-label="${Tx('Supplies')}">${h}</div>`;
+ const pouch=(p,k,name)=>pouchBtn({act:'useSupply',a1:k,title:p.tip,aria:`${name}, ${p.n}. ${p.tip}`,cls:p.off?'off':'',
+  attrs:p.off?'aria-disabled="true"':'',art:provIcon(k),n:EXP.prov[k]||0,name});
+ const ways=wayPouches(room),box=(h,cls,name)=>`<div class="belt ${cls}" role="group" aria-label="${name}">${h}</div>`;
+ const belt=h=>!ways?box(h,'walk-belt',Tx('Supplies')):!h?box(ways,'walk-belt',Tx('Ways on'))
+  :waysOn(room).length>4?box(ways,'walk-belt',Tx('Ways on'))+box(h,'side-belt',Tx('Supplies')) // a room of many doors: a belt of its own
+  :box(`${ways}<i class="belt-seam"></i>${h}`,'walk-belt',Tx('Ways on and supplies'));
  if(isExterior()&&!extAtCamp()){ const h=(P.oil.off?'':pouch(P.oil,'oil',Tx('Oil')))+(P.flare&&!P.flare.off?pouch(P.flare,'flare',
    Tx('Flare')):'');
-  return h?belt(h):''; }
+  return h||ways?belt(h):''; }
  return belt(pouch(P.oil,'oil',Tx('Oil'))+pouch(P.food,'food',Tx('Rations'))); }
 /** Every provision with how many are left (the panel behind the Pack). */
 function packListHTML(){ return `<div class="lt-head">${

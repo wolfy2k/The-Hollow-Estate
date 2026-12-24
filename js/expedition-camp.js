@@ -179,7 +179,7 @@ function campGapText(P=stretchPos()){ const [lo,hi]=campLeft(P); return lo===hi?
 /** Where the party is on the road, for the pause menu: crossroads, the next camp and its pay, the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
- const where=campHere(room)?`${Tx('Camp {x}',{x:room.camp||''})} · ${Tx('HERE')}`:
+ const where=campHere(room)?Tx('Camp {x}',{x:room.camp||''}):
    Tx('Next camp {x} {campLeftText}, pays {pay}',{x:P.st+1,campLeftText:campLeftText(P),pay:gFmt(campPay(P.st+1))});
  return `${Tx('Crossroads {d}',{d})} · ${where} · ${Tx('Best camp {best}',{best})}`;
 }
@@ -188,7 +188,7 @@ function campHudText(room){
  *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
 function campTrackHTML(){
  const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap,nb=c+1>best;
- const lbl=(x,cls,more='')=>`<b class="cp ${cls}"><span class="cl">${Tx('Camp')} </span>${x}${more}</b>`;
+ const lbl=(x,cls,more='')=>`<b class="cp ${cls}">${cls==='from'?'':barIcon('tent')}<span class="cl">${Tx('Camp')} </span>${x}${more}</b>`;
  if(atLastCamp())return `<span class="trk">${lbl(c,'end')}<span class="trk-end">${Tx('Last camp')}</span></span>`;
  const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
  const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
@@ -209,7 +209,7 @@ function ladderHTML(start,at=null){
   const nb=!done&&c>best&&c>start?`<small class="ld-b">+${TUNE.exterior.newBestCrests} ◆</small>`:'';
   return `<span class="ld-c${done||c===start?' ok':''}${cls}" title="${say}" style="--k:${n>1?((c-start-1)/(n-1)).toFixed(2):1}">
    <span class="ld-g">${c===start?`<small>${Tx('start')}</small>`:gFmt(campPay(c))}</span>
-   <i class="ld-d">${done?'✓':''}</i><b class="ld-n">${c?`⛺ ${c}`:Tx('Edge')}</b>${nb}</span>`; };
+   <i class="ld-d">${done?'✓':''}</i><b class="ld-n">${c?`${barIcon('tent')}${c}`:Tx('Edge')}</b>${nb}</span>`; };
  return `<div class="ladder${campPay(last)>=1000?' wide':''}">${Array.from({length:n+1},(_,i)=>node(start+i)).join('')}</div>`; }
 /** Progress along the stretch for the progress bar (0..1; an unseen camp counts against the longest gap). */
 function campStretchProgress(){ const P=stretchPos(); return P.k/(P.len||TUNE.exterior.campGap[1]); }
@@ -276,10 +276,13 @@ function quietTrackCalm(to){
   if(cold>0){ h.hp-=cold; floater(pp.x,y+26,Tx('−{cold} HP (the cold)',{cold}),'#ff9a8a',22); }
  });
 }
+/** The crests and busts carried, in words; only what there is. */
+function relicsHeld(){ const o=[];
+ if(EXP.crests)o.push(Txn(EXP.crests,'{n} ◆ crest','{n} ◆ crests')); if(EXP.busts)o.push(Txn(EXP.busts,'{n} ♟ bust','{n} ♟ busts')); return o; }
 /** What riding home now banks, and what the next camp pays (`last`: the run ends here, there is no next one). */
 function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
- if(EXP.crests)o.push(Txn(EXP.crests,'{n} ◆ crest','{n} ◆ crests')); if(EXP.busts)o.push(Txn(EXP.busts,'{n} ♟ bust','{n} ♟ busts'));
+ o.push(...relicsHeld());
  if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} named find','{n} named finds'));
  return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
 }
@@ -299,12 +302,12 @@ function campRideHomeHTML(){
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
     +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}`}</p></div>`;
- return `<h2>${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}</h2>
+ return `${uiHead(`${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}`)}
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}
   <div class="cc-two">${on}${home}</div>
-  <div class="row cc-btns">${uiBtn({label:Tx('Stay at camp'),act:'closeModal',tone:k.last?'':'primary'})}
-  ${uiBtn({label:none?Tx('Ride home anyway'):Tx('Ride Home'),act:'campRideHome',tone:k.last?'primary':''})}</div>`;
+  ${uiFoot([{label:Tx('Stay at camp'),act:'closeModal',tone:k.last?'':'primary'},
+   {label:none?Tx('Ride home anyway'):Tx('Ride Home'),act:'campRideHome',tone:k.last?'primary':''}])}`;
 }
 /** Ride Home button and the carriage: ask with what riding home banks. */
 function showRideHome(){ if(!extAtCamp()||EXP.over||scene().busy)return; SFX.click(); modal(campRideHomeHTML()); }

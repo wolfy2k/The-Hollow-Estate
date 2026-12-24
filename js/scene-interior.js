@@ -101,8 +101,7 @@ function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt)
  ctx.drawImage(art.near.c,art.near.x-P*art.near.f,art.near.y,art.near.w,art.near.h);
  intMoonlight(ctx,g,P,art);
  bgFloorLight(ctx);
- const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the room steps back, still sharp
- if(b>0){ ctx.fillStyle=`rgba(5,8,14,${.36*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
+ bgStepBack(ctx,.36);
  bgEdgeVignette(ctx);
  intMotes(s,dt);
 }

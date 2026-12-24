@@ -28,6 +28,8 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
 - 2026-12-24: ohlášené velké útoky, chytřejší nepřátelé, oblasti na Cestě, odkrytý nepřítel, nepřátelé až 1,35x odolnější (Camp 18), oheň v campu vrátí 90 % chybějících životů.
   Lehkých soubojů o 10–12 bodů méně, nepozorný hráč porazí Krakonoše v 62 % kampaní místo 78 %, silný beze změny (`docs/PLAN-FUN.md`). Bot čte stíny místo záměrů. Přeměřit, až bude hotový celý blok.
+- 2026-12-24, stavba trvá týden a vždy jen jedna (domy i upgrady). Změřeno cíleně, 60 týdnů, před → po. Silný hráč (40 kampaní): 9 domů týden 4 → 8, týdny s něčím novým ve vesnici 11–20 29 % → 100 %, 21–30 26 % → 55 %, Steward 16 → 15, Perkmistr 28 → 28, Krakonoš 39 → 39 (36 → 33 ze 40 kampaní), vyhlazené party celkem 2 → 8. Slabší hráč (24 kampaní): 9 domů 5 → 8, vyhlazené party 17 → 14. Tabulky níž jsou ještě před touto změnou.
+- 2026-12-24, i pracoviště za vesnicí se staví týden ve stejné frontě. Silný hráč (40 kampaní, 60 týdnů, důl a chata), před → po: obě pracoviště stojí v týdnu 10 → 10, týdny s něčím novým 21–30 55 % → 76 % (upgrady se o dva týdny posunou), Steward 15, Perkmistr 28 a Krakonoš 39 beze změny (33 → 36 ze 40 kampaní), vyhlazené party celkem 8 → 5. Slabší hráč pracoviště v simulaci nestaví.
 - (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 
 ## Naměřené tabulky

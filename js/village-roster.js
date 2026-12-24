@@ -5,7 +5,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---- Roster dialog: the hero list on the left, the selected hero's page on the right (phones: one at a time).
-   Opened by the Roster corner button or by tapping a hero on the map; picking a hero never opens a second dialog. ---- */
+   Opened by Roster in the bottom bar or by tapping a hero on the map; picking a hero never opens a second dialog. ---- */
 /** A small HP bar with the numbers. */
 function pgHp(h){ const mh=maxHp(h);
  return `<div class="pg-stat"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>
@@ -31,16 +31,15 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
  const spare=G.trinkets.filter(t=>!G.roster.some(x=>x.trinkets.includes(t))).length;
- const sort=`<div class="btn-group ros-sort" role="group" aria-label="${Tx('Sort heroes')}">${[['stress',Tx('Stress'),
+ const sort=uiPick([['stress',Tx('Stress'),
    Tx('Most stressed first')],
   ['level',Tx('Level'),Tx('Highest level first')],['name',Tx('Name'),Tx('By name')]]
-  .map(([k,n,tip])=>uiBtn({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})).join('')}</div>`;
+  .map(([k,n,tip])=>({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})),Tx('Sort heroes'),'ros-sort');
  modal(`<div class="vmodal ros${UI.rosOpen?' open':''}${anim?' ros-anim':''}" data-vh="roster" data-hero="${h?h.id:''}">
-  <div class="ros-head"><h2>${
-    Tx('Roster')}</h2>${pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
+  ${uiHead(Tx('Roster'),{more:pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
-   spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])}</div>
+   spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])})}
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${sort}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
@@ -65,7 +64,7 @@ function heroLevelHTML(h){ const p=xpProgress(h);
    Tx('Level {level}',{level:shownLevel(h)})}</b>${levelPips(shownLevel(h),maxHeroLevel()+1)}
   <span class="small">${Tx('Max level')}</span></div></div>`;
  const ready=levelReady(h),why=levelUpWhy(h),next=h.level+2;
- const btn=ready?uiBtn({label:Tx('Level up'),act:'levelUpHero',a1:h.id,tone:'primary',disabled:!!why,
+ const btn=ready?uiBtn({label:Tx('Level up'),act:'levelUpHero',a1:h.id,size:'sm',tone:'primary',disabled:!!why,
   aria:Tx('Raise {h} to Level {next}',{...heroTF(h),next})}):'';
  const title=ready?Tx('Ready for Level {next}',{next}):Tx('Level {level}',{level:shownLevel(h)});
  const note=`${ready?'':`${Tx('At Level {next}:',{next})} `}${levelUpPreview(h).join(' · ')}`
@@ -77,9 +76,10 @@ function heroLevelHTML(h){ const p=xpProgress(h);
   <span class="small">${Tx('{have}/{need} XP',{have:p.have,need:p.need})}</span>${btn}</div>
   <span class="small hp-lvl-next">${note}${ready&&why?` · ${why}`:''}</span></div>`; }
 function heroPageHTML(h,s){ const c=CLASSES[h.cls];
- const nav=s.length>1?uiBtn({label:'‹',act:'heroStep',a1:-1,aria:Tx('Previous hero'),cls:'ros-nav'})
-  +uiBtn({label:'›',act:'heroStep',a1:1,aria:Tx('Next hero'),cls:'ros-nav'}):'';
- return `<div class="hp-head">${uiBtn({label:`‹ ${Tx('Roster')}`,act:'rosterBack',tone:'quiet',cls:'ros-back',aria:Tx('Back to the list')})}
+ const nav=s.length>1?uiBtn({label:barIcon('back'),flat:true,act:'heroStep',a1:-1,aria:Tx('Previous hero'),cls:'ros-nav'})
+  +uiBtn({label:barIcon('fwd'),flat:true,act:'heroStep',a1:1,aria:Tx('Next hero'),cls:'ros-nav'}):'';
+ return `<div class="hp-head">${uiBtn({label:`‹ ${Tx('All heroes')}`,act:'rosterBack',flat:true,cls:'ros-back',
+   aria:Tx('Back to the list')})}
    ${portraitHTML(h.cls,'hp-pt')}<div class="hp-name"><h3>${esc(h.name)}</h3>
    <span class="hp-cls">${c.name} · ${
      Tx('Level {level} {levelPips}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1)})}</span></div>
@@ -111,7 +111,7 @@ function heroGearHTML(h){ const st=heroStats(h);
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
   return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelPips(lvl,max)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):Tx('Not upgraded yet')}</span></div>`; };
- const where=b=>{ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,tone:'quiet'})
+ const where=b=>{ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,size:'sm'})
   :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; };
  return `<h3 class="cz hp-h">${Tx('Gear & training')}</h3><div class="hp-gear">${Object.keys(HERO_UP).map(row).join('')}</div>
   <div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${where('smith')}${where('guild')}</div>`; }
@@ -136,7 +136,8 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
    <span class="small">${s.desc}</span></div>`; };
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
- return `<h3 class="cz hp-h">${Tx('Skills')} <span class="small">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</span></h3>
+ return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
+  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>
   ${row(Tx('The special'),c.special.say,[c.special.i])}
   ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')
@@ -153,9 +154,9 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
  const ids=[...worn,...G.trinkets.filter(t=>!worn.includes(t)&&!owner(t)),...G.trinkets.filter(t=>!worn.includes(t)&&owner(t))];
  const row=tid=>{ const t=TRINKETS.find(x=>x.id===tid); if(!t)return ''; const on=worn.includes(tid),o=on?null:owner(tid);
   const diff=on||o?'':trinketDiff(h,t);
-  const act=on?uiBtn({label:Tx('Unequip'),act:'unequipTrinket',a1:h.id,a2:tid})
+  const act=on?uiBtn({size:'sm',label:Tx('Unequip'),act:'unequipTrinket',a1:h.id,a2:tid})
    :o?`<span class="small">${Tx('Worn by {h}',{h:esc(o.name.split(' ')[0])})}</span>`
-   :uiBtn({label:Tx('Equip'),act:'equipTrinket',a1:h.id,a2:tid,disabled:worn.length>=2});
+   :uiBtn({size:'sm',label:Tx('Equip'),act:'equipTrinket',a1:h.id,a2:tid,disabled:worn.length>=2});
   return `<div class="pg-row hp-trk${on?' on':''}${o?' pg-off':''}"><div class="pg-mid"><b>${t.n}</b>
    <span class="small">${t.d}${diff?` · <span class="gold">${diff}</span>`:''}</span></div><div class="pg-acts">${act}</div></div>`; };
  const free=ids.some(t=>!worn.includes(t)&&!owner(t));
@@ -167,7 +168,7 @@ function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
    Tx('Dismiss {h}? They leave the village for good, and you pay them {c}g of severance.{x}',{...heroTF(h),c,x:G.gold<c?` ${
    Tx('You need {x}g more.',{x:c-G.gold})}`:''})}</span><span class="spacer"></span>
-  ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,tone:'danger',disabled:G.gold<c||!!h.work})}
-  ${uiBtn({label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
-  :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,tone:'quiet',disabled:!!h.work})}</div>`; }
+  ${uiBtn({label:`${Tx('Yes, dismiss')} · ${c}g`,act:'dismissYes',a1:h.id,size:'sm',tone:'danger',disabled:G.gold<c||!!h.work})}
+  ${uiBtn({size:'sm',label:Tx('Keep'),act:'dismissNo',a1:h.id})}</div>`
+  :`<div class="hp-foot">${uiBtn({label:Tx('Dismiss hero'),act:'dismissHero',a1:h.id,size:'sm',tone:'danger',disabled:!!h.work})}</div>`; }
 registerFns({heroDetail, heroStep, rosterBack});

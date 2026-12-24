@@ -193,7 +193,7 @@ function devMenuHTML(scr){
  if(UI.screen==='expedition')general.push(['Speed ×1','sp1'],['Speed ×2','sp2'],['Speed ×4','sp4']);
  if(G)general.push(['Delete save','wipe']); general.push(['Hide Dev','hide']);
  const page=devSections(scr),lineup=(scr==='road'||scr==='estate')&&EXP&&EXP.party.length>0;
- const x=uiBtn({label:'✕',act:'devToggle',size:'bar',aria:'Close dev menu'});
+ const x=uiX('devToggle');
  return `<div class="dev-head"><b>DEV · ${DEV_TITLES[scr]||scr}</b>${x}</div>
   ${G?`<p class="dev-info">Week ${G.week} · ${G.gold}g · ◆${G.crests} · ♟${G.busts} · best camp ${G.path.best||0}${
    EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
@@ -219,15 +219,11 @@ document.addEventListener('keydown',e=>{
  e.preventDefault(); if(!DEVM.on){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(err){} }
  devToggle(); });
 /* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
-/** Place the pill bottom right: in the village it joins the jump arrows' corner row (just left of it); elsewhere it sits
-    above whatever owns the bottom edge (the expedition dock and the message on it, the Road Gate bar).
-    Sets --dev-x / --dev-y (px from right / bottom). */
+/** Place the pill bottom right, above whatever owns the bottom edge (the village bar, the expedition dock and the message on it,
+    the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */
 function devPlace(){ const r=$('#dev-root'),fab=$('#dev-fab'); if(!r||!fab)return;
- const br=UI.screen==='hub'&&$('.vbr'),b=br&&br.offsetParent?br.getBoundingClientRect():null;
- let x=10,y=20;
- if(b){ x=innerWidth-b.left+8; y=innerHeight-(b.top+b.bottom)/2-fab.offsetHeight/2; }
- else { const dk=UI.screen==='expedition'&&$('#dock'),m=$('#msg.show.low');
-  if(dk)y=innerHeight-(m||dk).getBoundingClientRect().top+10; }
+ const dk=$('#vdock')||(UI.screen==='expedition'&&$('#dock')),m=$('#msg.show.low'),x=10;
+ const y=dk?innerHeight-(m||dk).getBoundingClientRect().top+10:20;
  r.style.setProperty('--dev-x',Math.round(x)+'px'); r.style.setProperty('--dev-y',Math.round(y)+'px'); }
 DEVM.tick=window.setInterval(()=>{ devPlace(); if(DEVM.open&&devScreen()!==DEVM.scr)devMenuRender(); },400);
  // check-ok (real-time UI poll)

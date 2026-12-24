@@ -112,7 +112,7 @@ function cycleDoor(dir){ const s=scene(),ids=(s.doors||[]).map(d=>d.id); if(!ids
  const txt=Tx('{doorName} ({x} of {length})',{doorName:doorName(ids[i]),x:i+1,length:ids.length});
  msgNote(`${txt} · ${Tx('Enter to go')}`); }
 /** Spoken/hint name of a signpost board or door. */
-function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return 'Enter '+(l?l.n:'unknown'); }
+function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=locationById(id.slice(4)); return Tx('Enter {place}',{place:l?l.n.replace(/^The /,'the '):Tx('unknown')}); }
  if(String(id)==='end')return Tx('The way home');
  const r=EXP.map.rooms[id]; if(!r)return Tx('Door');
  if(isExterior())return `${r.roadName?Tx(r.roadName):Tx('Forest Track')} — ${extSignInfo(r).lbl}`;

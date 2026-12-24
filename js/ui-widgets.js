@@ -3,37 +3,6 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Spend feedback. popRes() flags resources that just changed so the next
-   topbar() paints a one-shot pop on them; toast() is a short polite
-   status line (aria-live) that never takes focus. */
-function popRes(...keys){ UI.pop=UI.pop||{}; keys.forEach(k=>UI.pop[k]=1); }
-let _toastT=0;
-function toast(msg){ let el=$('#toast');
- // an expedition has its own panel for this
- if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(esc(msg)); return; }
- if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
-  el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
- el.classList.remove('show'); el.textContent=msg;
- void el.offsetWidth; el.classList.add('show');
- clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,6500)); }
-/** Take the message away at once (its page was closed or another opened). */
-function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
-/* Visible reason under a disabled spend button (touch has no tooltips). */
-function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
-/* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
-function portraitHTML(cls,extra='',style=''){ const c=CLASSES[cls];
- return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img src="${c.img}" alt="${c.name}"></span>`; }
-/* One-line role from the ranks each skill can be used from; `short` = only the ranks. */
-function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
- sk.forEach(s=>s.from.forEach(r=>cnt[r-1]++));
- const mx=Math.max(...cnt),best=cnt.map((n,i)=>n>=mx*.8?i+1:0).filter(Boolean);
- const lo=best[0],hi=best[best.length-1];
- const where=hi<=2?Tx('Front line'):lo>=3?Tx('Back line'):Tx('Middle ranks');
- return short?lo===hi?Tx('Best: rank {lo}',{lo}):Tx('Best: ranks {lo}–{hi}',{lo,hi})
-  :where+' · '+(lo===hi?Tx('skills work best from rank {lo}',{lo}):Tx('skills work best from ranks {lo}–{hi}',{lo,hi})); }
-/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'bar'|'big'|'', tone 'primary'|'quiet'|'danger'|'',
- *  round (pill), pressed (true/false -> aria-pressed), on (looks pressed, no aria), disabled, id, cls (extra classes), title,
- *  aria (aria-label), attrs (raw extra attributes). Look lives in css/base.css (.btn*); this only maps props to classes. */
 /** Stroke icons for bar buttons (they take the button's colour). ONE set for the village and the road bars. */
 const BAR_ICONS={
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.3"/>',
@@ -63,18 +32,67 @@ const BAR_ICONS={
  swords:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  bag:'<path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2M5.5 8h13l1.5 12.5H4zM9 12.5h6"/>',
  // fight actions (pouches of the combat belt) and the three skill roles (medallion of a skill card)
- back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',
- fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
+ back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
  // the same arrow, up and down (jumps along the village road in portrait)
- north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',
- south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
+ north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
  pass:'<path d="M6.5 3h11M6.5 21h11M8 3c0 5 3 6.5 4 9 1-2.5 4-4 4-9M8 21c0-5 3-6.5 4-9 1 2.5 4 4 4 9"/>',
  flee:'<path d="M13 3.5h6.5v17H13M3.5 12h11M10.5 7.5L15 12l-4.5 4.5"/>',
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',
  sup:'<path d="M12 20.5C7 17 3.5 13.5 3.5 9.3A4.3 4.3 0 0 1 12 7.5a4.3 4.3 0 0 1 8.5 1.8c0 4.2-3.5 7.7-8.5 11.2z"/>',
  ctl:'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6"/>',
  lock:'<rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
- sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>'};
+ sign:'<path d="M12 3v2M12 13v8M9 21h6M5 5h11l4 4-4 4H5z"/>',
+ flame:'<path d="M12 3c.7 4.3 5.7 6.2 5.7 11.5a5.7 5.7 0 0 1-11.4 0c0-3 1.9-4.2 2.2-6.7 1.3.7 2 1.8 2.3 3 .9-1.9 1.5-4.3 1.2-7.8z"/>',
+ // the village bar
+ roster:'<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-4 2.7-6.5 6.5-6.5s6.5 2.5 6.5 6.5'
+  +'M15.5 4.6a3.6 3.6 0 0 1 0 6.8M18 14.2c2.2.9 3.5 3 3.5 5.8"/>',
+ hammer:'<path d="M3.5 20.5l9-9M8.5 7.5l4-4 8 8-4 4z"/>',plus:'<path d="M12 4.5v15M4.5 12h15"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ notice:'<path d="M5 5h14v12l-3.5 3.5H5zM15.5 20.5V17H19M8.5 9.5h7M8.5 13h5"/>',check:'<path d="M4.5 12.5l5 5 10-11"/>',
+ ruin:'<path d="M4.5 20.5V11L12 4.5l2.5 2.2-1.5 3.8 3 1.8-1.5 3.2 1.5 5M19.5 20.5v-6.5M2.5 20.5h19"/>',
+ // where a way leads (pouches of the walking belt)
+ spark:'<path d="M12 3c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9z"/>',
+ moon:'<path d="M19.8 14.6A8.6 8.6 0 1 1 9.4 4.2a7 7 0 0 0 10.4 10.4z"/>',
+ ask:'<path d="M7.8 8.4a4.2 4.2 0 1 1 6.2 3.7c-1.4.8-2 1.6-2 3.3M12 19.4v.4"/>',
+ trail:'<path d="M5 21c0-5.5 7.5-5 7.5-9.5S8.5 8 9 3M13 21c0-4.5 6.5-4.5 6.5-9S15 8 15.5 3"/>',
+ door:'<path d="M5.5 20.5V10.5a6.5 6.5 0 0 1 13 0v10M3.5 20.5h17M12 4v16.5M9.8 13v1.6M14.2 13v1.6"/>',
+ gate:'<path d="M3.5 20.5V7.5L6 4l2.5 3.5v13M15.5 20.5V7.5L18 4l2.5 3.5v13M8.5 20.5V13a3.5 3.5 0 0 1 7 0v7.5M2 20.5h20"/>',
+ cross:'<path d="M12 3v18M7 8.5h10M9 21h6"/>',flag:'<path d="M6 21V4h12l-3.5 4 3.5 4H6"/>'};
+/* Spend feedback. popRes() flags resources that just changed so the next
+   topbar() paints a one-shot pop on them; toast() is a short polite
+   status line (aria-live) that never takes focus. */
+function popRes(...keys){ UI.pop=UI.pop||{}; keys.forEach(k=>UI.pop[k]=1); }
+let _toastT=0;
+function toast(msg){ let el=$('#toast');
+ // an expedition has its own panel for this
+ if(UI.screen==='expedition'&&$('#msg')&&!scene().ended&&!$('#modal-root .modal')){ msgNote(esc(msg)); return; }
+ if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
+  el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
+ el.classList.remove('show'); el.textContent=msg;
+ // where the strip belongs: over the dimmed top bar when a window is open, else under it; while building on a phone, on the dock
+ const win=$('#modal-root .modal'),bar=!win&&$('.topbar'),dock=!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
+ el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
+ el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
+ void el.offsetWidth; el.classList.add('show');
+ clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,6500)); }
+/** Take the message away at once (its page was closed or another opened). */
+function toastHide(){ const el=$('#toast'); clearTimeout(_toastT); if(el)el.classList.remove('show'); }
+/* Visible reason under a disabled spend button (touch has no tooltips). */
+function needText(msg,cls=''){ return msg?`<span class="need ${cls}">${msg}</span>`:''; }
+/* Framed bust: the sprite cropped to head and shoulders on a dimmed hall painting. */
+function portraitHTML(cls,extra='',style=''){ const c=CLASSES[cls];
+ return `<span class="portrait ${extra}"${style?` style="${style}"`:''}><img src="${c.img}" alt="${c.name}"></span>`; }
+/* One-line role from the ranks each skill can be used from; `short` = only the ranks. */
+function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
+ sk.forEach(s=>s.from.forEach(r=>cnt[r-1]++));
+ const mx=Math.max(...cnt),best=cnt.map((n,i)=>n>=mx*.8?i+1:0).filter(Boolean);
+ const lo=best[0],hi=best[best.length-1];
+ const where=hi<=2?Tx('Front line'):lo>=3?Tx('Back line'):Tx('Middle ranks');
+ return short?lo===hi?Tx('Best: rank {lo}',{lo}):Tx('Best: ranks {lo}–{hi}',{lo,hi})
+  :where+' · '+(lo===hi?Tx('skills work best from rank {lo}',{lo}):Tx('skills work best from ranks {lo}–{hi}',{lo,hi})); }
+/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'sm' (inside a row)|'bar'|'',
+ *  tone 'primary'|'quiet'|'danger'|'', flat (on a bar), round (pill), pressed (true/false -> aria-pressed), on (looks pressed,
+ *  no aria), disabled, id, cls (extra classes), title, aria (aria-label), attrs (raw extra attributes).
+ *  Look lives in css/base.css (.btn*); this only maps props to classes. */
 /** @param {string} k */
 function barIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true">${BAR_ICONS[k]}</svg>`; }
 /** The emblem of each class's special skill (CLASSES[cls].special), drawn like BAR_ICONS. */
@@ -104,10 +122,10 @@ function specialLine(cls){ const c=CLASSES[cls]; return `<div class="sp-line">${
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
 /** A button: `icon` puts a BAR_ICONS icon before the label (no label = icon only: give `aria` and `title`);
- *  compact screens show the icon alone (base.css .btn-ic). */
+ *  compact screens show the icon alone (base.css .btn-ic). `flat` = it lies on a quiet bar: no plate, no frame. */
 function uiBtn(o){ const c=['btn'];
- if(o.size)c.push('btn-'+o.size); if(o.tone)c.push(o.tone==='primary'?'primary':o.tone==='quiet'?'quiet':'btn-'+o.tone);
- if(o.round)c.push('btn-round'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
+ if(o.size)c.push('btn-'+o.size); if(o.tone)c.push('btn-'+o.tone);
+ if(o.round)c.push('btn-round'); if(o.flat)c.push('btn-flat'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
  const a=[`class="${c.join(' ')}"`];
  if(o.id)a.push(`id="${o.id}"`); if(o.act)a.push(`data-act="${o.act}"`);
  if(o.a1!=null)a.push(`data-a1="${o.a1}"`); if(o.a2!=null)a.push(`data-a2="${o.a2}"`);
@@ -128,17 +146,41 @@ function resHTML(pp){ const one=(cls,k,pop,n,word)=>
    one('bust','bust',pp.busts,G.busts,Txn(G.busts,'bust','busts'))}</div>`; }
 /** What popped in the last top bar: an open house page is redrawn right after it and pops its own purse too. */
 let _popNow={};
+/** A cell of a quiet bar's belt (road, fight and village alike): a line icon over one word. o: art (the icon's HTML), name (the word),
+ *  n (a small count beside the icon), main (what this place is about: gold lettering, nothing louder), plus uiBtn props. */
+function pouchBtn(o){ return uiBtn({...o,flat:true,cls:`pouch${o.main?' main':''}${o.cls?' '+o.cls:''}`,
+ label:`${o.art}${o.n!=null?`<b class="dock-n">${o.n}</b>`:''}<span class="pouch-l">${o.name}</span>`}); }
+/** The bar at the foot of a window (the twin of the screen's bottom bar): one row of framed buttons, the main one in gold letters. Every
+ *  window that asks something ends with it. btns: uiBtn props (falsy = left out); info: what to know, left of them (two short lines);
+ *  lead: the first cell gets a row of its own on phones.
+ *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string}} [o] */
+function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.cls?' '+o.cls:''}`;
+ return `<div class="${cls}">${o.info?`<div class="foot-info">${o.info}</div>`:''}
+ <div class="foot-cells">${btns.filter(Boolean).map(b=>uiBtn(b)).join('')}</div></div>`; }
+/** A choice of one: joined cells, the chosen one lit (settings, sorting, plans). btns: uiBtn props with `pressed`.
+ *  @param {any[]} btns @param {string} [label] @param {string} [cls] */
+function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cls:''}" role="group"${label?` aria-label="${label}"`:''}>${
+ btns.map(b=>uiBtn(b)).join('')}</div>`; }
+/** The cross that closes a window or a panel; `tip` names its key as well. */
+function uiX(act,cls='',tip=Tx('Close')){
+ return uiBtn({act,flat:true,cls:`x-btn${cls?' '+cls:''}`,aria:Tx('Close'),title:tip,label:barIcon('close')}); }
+/** THE header of every window and panel: an optional picture, the title, the close cross; it stays put while the page scrolls.
+ *  o: art (asset name), more (HTML beside the title, under it on phones), x (action of the cross, '' = none: the title is centred), tip.
+ *  @param {string} title @param {{art?:string,more?:string,x?:string,tip?:string}} [o] */
+function uiHead(title,o={}){ const x=o.x===undefined?'closeModal':o.x;
+ return `<header class="win-head${x?'':' plain'}">${o.art?`<img class="vm-art" src="assets/${o.art}.webp" alt="">`:''}<h2>${title}</h2>${
+  o.more?`<div class="win-more">${o.more}</div>`:''}${x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
 function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
  const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
  return `<div class="topbar${wide?' tb-wide':''}"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
  ${resHTML(pp)}</div>
- <div class="tb-btns">${uiBtn({size:'bar',icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
+ <div class="tb-btns">${uiBtn({size:'bar',flat:true,icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
    Tx('How to play')})}
- ${uiBtn({size:'bar',icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
- ${uiBtn({size:'bar',act:'exitToTitle',aria:Tx('Exit to title'),title:Tx('Exit to title'),label:Tx('Exit')})}
- ${fsBtn('btn btn-bar',false)}</div></div>`; }
+ ${uiBtn({size:'bar',flat:true,icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
+ ${uiBtn({size:'bar',flat:true,icon:'flee',act:'exitToTitle',aria:Tx('Exit to title'),title:Tx('Exit to title'),label:Tx('Exit')})}
+ ${fsBtn({size:'bar',flat:true},false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
  if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}

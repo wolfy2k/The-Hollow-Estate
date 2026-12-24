@@ -18,15 +18,14 @@ const _abLast=new WeakMap();
 function setActionBar(bar,html){ if(_abLast.get(bar)===html)return; _abLast.set(bar,html); bar.innerHTML=html; }
 /** Fight actions as pouches on the belt (the same belt as the walking dock). At the end of the line Back / Fwd is dim and says why. */
 function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
- const p=(icon,act,name,title,o={})=>uiBtn({act,a1:o.a1,title,aria:`${name}${o.n?
-   ', '+Tx('{o} left',{o:o.n}):''}. ${title}`,cls:'pouch '+(o.cls||''),
-  attrs:o.attrs||'',label:`${icon}<span class="pouch-l">${name}</span>`});
+ const p=(art,act,name,title,o={})=>pouchBtn({act,a1:o.a1,title,aria:`${name}${o.n?
+   ', '+Tx('{o} left',{o:o.n}):''}. ${title}`,cls:o.cls,attrs:o.attrs||'',art,n:o.n,name});
  const move=(k,dir,name,end,tip,why)=>p(barIcon(k),'moveActive',name,end?why:tip,{a1:dir,cls:end?'off':'',attrs:end?'aria-disabled="true"':''});
  return `<div class="belt fight-belt" data-items="${items.length}" role="group" aria-label="${Tx('Actions')}">${move('back',1,
    Tx('Back'),rank>=C.heroes.length-1,Tx('Move one rank back (uses the turn)'),Tx('Already at the back of the line'))}${move('fwd',-1,
    Tx('Fwd'),rank===0,Tx('Move one rank forward (uses the turn)'),Tx('Already at the front of the line'))}${p(barIcon('pass'),'passTurn',
    Tx('Pass'),Tx('Hold position, −3 stress'))}${p(barIcon('flee'),'askFlee',
-   Tx('Flee'),fleeTip(),isBossFight()?{cls:'flee off',attrs:'aria-disabled="true"'}:{cls:'flee'})}${items.map(([k,name,tip])=>p(`${provIcon(k)}<b class="dock-n">${EXP.prov[k]}</b>`,'combatProv',name,
+   Tx('Flee'),fleeTip(),isBossFight()?{cls:'flee off',attrs:'aria-disabled="true"'}:{cls:'flee'})}${items.map(([k,name,tip])=>p(provIcon(k),'combatProv',name,
    Tx('{tip}. Does not end the turn; one item per turn',{tip}),{a1:k,cls:'prov',n:EXP.prov[k]})).join('')}</div>`; }
 /** What the party can do in this room or at this camp, as choice cards. */
 function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
@@ -61,13 +60,13 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   h=curioCard({art:'hand',act:'resolveCurio',a1:'false',label:Tx('Bare-handed'),table:curio.bare,cls:curio.item?'':'curio-wide'})
    +(curio.item?curioCard({art:curio.item,act:'resolveCurio',a1:'true',label:curio.itemLabel,n,disabled:n<=0,
     table:curio.withItem||curio.bare}):'')
-   +uiBtn({act:'leaveCurio',tone:'quiet',cls:'dock-leave',label:Tx('Leave it be')});
+   +uiBtn({act:'leaveCurio',flat:true,cls:'dock-leave',label:Tx('Leave it be')});
  } else if(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj){ // mid-road no supply works: no belt
   h=actCard({art:'search',main:true,act:'approachObject',label:Tx('Investigate'),sub:esc(findCurio(s.extRoadObj.name).n)})
    +actCard({art:'sign',act:'leaveCurio',label:Tx('Continue'),sub:Tx('pass it by')});
  } else { const cards=roomCards(room);
   h=supplyBelt(room)+cards.join('');
-  bar.dataset.cards=String(cards.length); // two cards on a phone: they take the upper row, the belt the lower
+  wayGuard(room,h.includes('goWay')); // on a phone the cards (what to do here) stand above the belt, which never moves
  }
  setActionBar(bar,h); syncMid(); }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
@@ -95,7 +94,7 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
  const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
   '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
  const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
- return `<button class="skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
+ return `<button class="btn-flat skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
     data-act="selectSkill" data-a1="${i}"
     title="${esc([...(sp?[specialSay(u.hero.cls)]:[]),sk.desc,...skillFacts(sk,st)].join(' · ').replace(/<[^>]*>/g,''))}${
      reason?' — '+esc(reason):''}">
@@ -149,27 +148,18 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */
 function previewTarget(targets){ const s=scene();
  return targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0]; }
+/** "Retreat?" in the dock: what it keeps and costs, beside the two answers (the same foot as every window that asks something). */
+function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=out?Math.round(all*X.retreatGoldKeep):all,g=n=>`<b>${gFmt(n)}</b>`;
+ const kept=!all?'':keep<all?Tx('Keep {keep} of {all}',{keep:g(keep),all:gFmt(all)}):Tx('Keep {keep}',{keep:g(keep)});
+ const lost=out?'':EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
+ const stress=Tx('+{retreatStress} stress',{retreatStress:TUNE.expedition.retreatStress});
+ const l1=kept||lost||Tx('Nothing gathered yet'),l2=[kept&&lost,stress].filter(Boolean).join(' · ');
+ return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],
+  {info:`<span>${l1}</span><span>${l2}</span>`}); }
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);
- if(s.retreatConfirm){
-  if(isExterior()){
-   const keepG=Math.round(EXP.gold*TUNE.exterior.retreatGoldKeep),dropG=EXP.gold-keepG;
-   setPreview(`<span class="pv-name">${Tx('Retreat?')}</span>
-    <span class="pv-line">${Tx('Keep <b>{keepG}g</b> (drop <b>{dropG}g · {pct}%</b> in the snow)',
-     {keepG,dropG,pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)})} · ${
-      Tx('keep ◆{crests}',{crests:EXP.crests})} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''} · ${
-      Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
-    <span class="pv-btns"><button class="primary" data-act="confirmRetreat">${Tx('Retreat')}</button>
-    <button class="ghost" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return;
-  }
-  const loot=`${Tx('{gold} gold',{gold:EXP.gold})} · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''}`;
-  setPreview(`<span class="pv-name">${Tx('Retreat?')}</span>
-   <span class="pv-line">${Tx('Keep <b>{loot}</b>',{loot})} · ${Tx('objective {x}',{x:EXP.objectiveDone?`<b>${
-     Tx('complete, but the reward is forfeited — use Return in Triumph')}</b>`:`<b>${Tx('lost')}</b>`})} · ${
-     Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
-   <span class="pv-btns"><button class="primary" data-act="confirmRetreat">${Tx('Retreat')}</button>
-   <button class="ghost" data-act="cancelRetreat">${Tx('Stay')}</button></span>`); return; }
+ if(s.retreatConfirm){ setPreview(retreatAsk()); return; }
  if(!C||C.phase!=='player'||!u){pv.classList.remove('hover-pv');setPreview('');return;}
  if(C.selSkill==null){
   const hsk=C.hoverSkill!=null?skillsOf(u)[C.hoverSkill]:null;
@@ -201,8 +191,8 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const rules=fxText(u,sk,hover)||esc(sk.desc||''),long=rules.replace(/<[^>]*>/g,'').length>84;
  line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
  setPreview(`<span class="pv-name">${sk.n}</span>${line}
-  ${instant?`<button class="primary" data-act="confirmSkill">${Tx('Use')}</button>`
-   :`<button class="ghost" data-act="cancelTargeting">${Tx('Cancel')}</button>`}`); }
+  ${instant?uiBtn({label:Tx('Use'),act:'confirmSkill',flat:true,tone:'primary'})
+   :uiBtn({label:Tx('Cancel'),act:'cancelTargeting'})}`); }
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); updateHUD(); }
 /* controls reachable via data-act (see core.js registerFns) */

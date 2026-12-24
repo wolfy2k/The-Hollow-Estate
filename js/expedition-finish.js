@@ -23,13 +23,12 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  save(); if(quiet)return; SFX.click();
  const sum=$('#summary'); if(!sum)return;
  sum.hidden=false;
- sum.innerHTML=`<div class="sum-box"><h2>${Tx('TURNED BACK')}</h2>
+ sum.innerHTML=`<div class="sum-box">${uiHead(Tx('TURNED BACK'),{x:''})}
   <p class="narrator" style="margin:14px 0">${
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
   <p class="small">${Tx('No week passes: resting heroes still rest, and the coach and shop keep their stock.')}</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
-  <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-  ${uiBtn({label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'})}</div></div>`;
+  ${uiFoot([{label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'}])}</div>`;
  updateHUD(); }
 /** A Signal Flare fired at the first crossroads with nothing gained: turned back too. */
 function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
@@ -50,7 +49,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
- passWeek();
+ passWeek(); const built=villageDoneText(); if(built)notes.push(built);
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; save();
  const sum=$('#summary');
@@ -70,12 +69,14 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if(success)SFX.bell(); else SFX.stress();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
-  sum.innerHTML=`<div class="sum-box">${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
-   alt="${place().endAlt}">`:''}<h2>${title}</h2>
+  sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
+   alt="${place().endAlt}">`:''}
    <p class="narrator" style="margin:14px 0">“${line}”</p>
    ${wonAll?campaignRecapHTML():''}${wasBoss?sealLineHTML():''}
-   <p><span class="gold">${Tx('+{totalGold} gold',{totalGold})}</span> <span class="small">${goldSub}</span> · ◆ ${
-     Txn(EXP.crests,'+{n} crest','+{n} crests')} · ♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}${EXP.relics?` · ✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}`:''}</p>
+   <div class="sum-gains"><b class="gold">${Tx('+{totalGold} gold',{totalGold})}</b><b class="crest">◆ ${
+     Txn(EXP.crests,'+{n} crest','+{n} crests')}</b><b class="bust">♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}</b>${
+     EXP.relics?`<b>✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}</b>`:''}</div>
+   <p class="small">${goldSub}</p>
    <p class="small" style="margin-top:4px">${summaryMetaLine(ext)}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>
@@ -83,14 +84,11 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${finds.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:finds.join(', ')})}</p>`:''}
    ${dead?`<p class="small" style="margin-top:8px">${Tx('Graves in the churchyard: {dead}',{dead})}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
-   <div class="row sum-actions" style="justify-content:center;margin-top:18px">
-   ${gateSumBtn()}<button class="${UI.gateGo?'':'primary'}" style="font-size:16px;padding:13px 30px"
-    data-act="returnToVillage">${wonAll?Tx('Keep the Quiet Village'):Tx('Return to the Village')}</button>
-   ${wonAll?`<button style="font-size:15px;padding:13px 24px" data-act="confirmNewCampaign">${Tx('Begin a New Campaign')}</button>`:''}
-   </div>
    ${wonAll?`<p class="small" style="margin-top:10px">${
      Tx('The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.')}</p>`:''}
-   </div>`; }
+   ${uiFoot([wonAll&&{label:Tx('Begin a New Campaign'),act:'confirmNewCampaign'},
+     {label:wonAll?Tx('Keep the Quiet Village'):Tx('Return to the Village'),act:'returnToVillage',tone:UI.gateGo?'':'primary'},
+     gateSumBtn()],{info:gateSumWarn()})}</div>`; }
  updateHUD(); }
 /** Summary line: how far and how much was walked, and the light left. */
 function summaryMetaLine(ext){

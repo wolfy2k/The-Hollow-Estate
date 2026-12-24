@@ -18,15 +18,15 @@ function openLocationGate(id){ const s=scene(),l=locationById(id);
 function gateHTML(l){ const qs=gateQuests(l),k=campStakes(),four=partyHeroes().length===4;
  const m=qs.find(x=>x.id===UI.gateMission)||qs[0],fit=four?partyFit(m,EXP.party):null,spoils=k.total>0||!!k.other;
  const fi=fit?FIT_LABELS.indexOf(fit.label):-1;
- return `<h2>${l.n}</h2><p class="small gate-sub">${l.d}</p>
+ return `${uiHead(l.n)}<p class="small gate-sub">${l.d}</p>
  <div class="grid mission-grid gate-grid">${qs.map(q=>missionCardHTML(q,q.id===m.id,'pickGate',four?EXP.party:null)).join('')}</div>
  <div class="gate-foot"><p>${Tx('{x}The party goes in as it stands, with the pack it carries.',{x:spoils?`${
    Tx('The carriage takes your road spoils home first: <b class="gold">+{gFmt}</b>{x}.',
      {gFmt:gFmt(k.total),x:k.other?' · '+k.other:''})} `:''})}</p>
  ${fit?`<p class="gate-fit">${Tx('Fit for <b>{quest}</b>:',{quest:m.n})} <b class="fit-${fi}">${fit.label}</b></p>`:''}
  ${four?'':`<p class="warn">${Tx('Only a party of four can go in. Ride home for fresh heroes.')}</p>`}</div>
- <div class="row cc-btns">${uiBtn({label:Tx('Stay at camp'),act:'closeModal'})}
- ${uiBtn({label:Tx('Enter {place}',{place:l.n.replace(/^The /,'the ')}),act:'enterGate',tone:'primary',disabled:!four})}</div>`; }
+ ${uiFoot([{label:Tx('Stay at camp'),act:'closeModal'},
+  {label:Tx('Go In'),act:'enterGate',tone:'primary',disabled:!four}])}`; }
 function pickGate(id){ const l=gateLocation(); if(!l)return; UI.gateMission=id; SFX.click(); modal(gateHTML(l)); }
 /** Go in: bank the road run (its summary offers the way in), or walk straight in after an idle trip. */
 function enterGate(){ const l=gateLocation(),m=MISSIONS.find(x=>x.id===UI.gateMission),s=scene();
@@ -39,10 +39,11 @@ function gateSumTitle(){ return UI.gateGo?Tx('SPOILS SENT HOME'):''; }
 function gateSumLine(){ const m=UI.gateGo&&MISSIONS.find(x=>x.id===UI.gateGo.mission);
  return m?Tx('The carriage rattles down to the village with the spoils. The party turns off the road toward {n}.',
   {n:missionLocation(m).n}):''; }
-function gateSumBtn(){ const go=UI.gateGo,m=go&&MISSIONS.find(x=>x.id===go.mission); if(!m)return '';
- return gateParty(go).length===4
-  ?uiBtn({label:Tx('Enter {place}',{place:missionLocation(m).n.replace(/^The /,'the ')}),act:'goThroughGate',tone:'primary'})
-  :`<p class="small warn">${Tx('The party is no longer four: it rides home instead.')}</p>`; }
+function gateSumBtn(){ const go=UI.gateGo,m=go&&MISSIONS.find(x=>x.id===go.mission); if(!m||gateParty(go).length!==4)return null;
+ return {label:Tx('Enter {place}',{place:missionLocation(m).n.replace(/^The /,'the ')}),act:'goThroughGate',tone:'primary'}; }
+/** Why the way in is missing from that summary ('' when it is there, or was never meant to be). */
+function gateSumWarn(){ return UI.gateGo&&!gateSumBtn()?`<span class="small warn">${
+ Tx('The party is no longer four: it rides home instead.')}</span>`:''; }
 function gateParty(go){ return go.party.filter(id=>G.roster.some(h=>h.id===id)); }
 /** From the camp into the chosen quest: the same heroes, the pack they carried (it went back to the storehouse and comes out again). */
 function goThroughGate(){ const go=UI.gateGo; UI.gateGo=null; const m=go&&MISSIONS.find(x=>x.id===go.mission),party=go?gateParty(go):[];

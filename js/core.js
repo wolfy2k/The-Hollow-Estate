@@ -71,7 +71,7 @@ function actArg(v){ if(v==null)return undefined;
    (same place, within half a second of the redraw, so a slow phone counts too) is dropped. Buying supplies one by one (+1) is
    meant to be tapped fast and is not here. */
 const TAP_ONCE=new Set(['recruit','relief','treatAffliction','treatQuirk','upWeapon','upArmor','upSkill','buyUpgrade','buyShopTrinket',
- 'shuffleCoach','dismissYes','workAssign','workRecall','levelUpHero']);
+ 'shuffleCoach','dismissYes','villageJobStop','workAssign','workRecall','levelUpHero']);
 let _tap={t:-1e4,x:0,y:0};
 /** Whether this click is the second tap of a double tap on a TAP_ONCE button (keyboard and scripted clicks have detail 0). */
 function tapRepeat(e){ return e.detail>0&&e.timeStamp-_tap.t<500&&Math.hypot(e.clientX-_tap.x,e.clientY-_tap.y)<30; }

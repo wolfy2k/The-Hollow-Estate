@@ -7,11 +7,13 @@ function villageGrowthCheck(){ const s=villageStage();
  if(s<=G.stageSeen)return;
  G.stageSeen=s; SFX.bell(); toast(s===1?Tx('The hamlet has grown into a village.'):Tx('The village has grown into a town.')); }
 
-/** Picture key of a house as shown now: '<id>-<n>' for the highest delivered level picture n <= its upgrade level, else the id. */
-function vPicKey(id){ const b=vBuildOf(id),lv=b&&b.up?Math.min(G.upgrades[b.up]||0,3):0;
+/** Picture key of a house as shown now: '<id>-<n>' for the highest delivered level picture n <= its upgrade level, else the id.
+    `back` = that many levels ago. A worksite has one picture. */
+function vPicKey(id,back=0){ if(WORKSITES[id])return WORKSITES[id].img.slice(2);
+ const b=vBuildOf(id),lv=b&&b.up?Math.min((G.upgrades[b.up]||0)-back,3):0;
  const n=Math.max(0,...(VLEVEL_ART[id]||[]).filter(l=>l<=lv)); return n?id+'-'+n:id; }
 /** Asset name of the picture a house shows on the map and its page. */
-function vHouseImg(id){ const k=vPicKey(id); return k===id?vBuildOf(id).img:'v-'+k; }
+function vHouseImg(id,back=0){ const k=vPicKey(id,back),b=vBuildOf(id); return b&&k===id?b.img:'v-'+k; }
 /** Door and chimney positions: a level picture may override them (key '<id>-<n>'), else the house's own. */
 function vDoorX(id){ return VDOOR_X[vPicKey(id)]??VDOOR_X[id]??.5; }
 function vSmokeX(id){ return VSMOKE[vPicKey(id)]??VSMOKE[id]; }

@@ -3,10 +3,10 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* One rule: one panel, one message at a time. Every sentence the game says goes through it: on wide screens under the top bar, on a
-   phone on its side just above the dock, on an upright phone at the bottom, right above the buttons (msgPlace);
+/* One rule: one panel, one message at a time. Every sentence the game says goes through it: a strip from edge to edge that
+   hangs from the top bar on wide screens and stands on the dock on an upright phone (msgPlace);
    the dock holds only controls and the figures carry only numbers and states.
-   line  - quiet, no frame: an enemy's attack, story, a hint. Leaves when it is read or no longer true.
+   line  - quiet, centred, no icon: an enemy's attack, story, a hint. Leaves when it is read or no longer true.
    event - Death's Door, a death, a breakdown, a boss's turn, a camp. Nothing overwrites it; a fight waits for it (msgHold).
    gain  - what a won fight, a chest or a find gave, as one total. Stays until the party moves on.
    tip   - first steps, with "Got it".
@@ -45,11 +45,11 @@ function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C
  const was=el.classList.contains('low');
  if(grew&&was&&(M.cur||now-M.lowAt<700))dockHold(); // buttons rise where the panel was just read: a late tap must not press one
  if(!M.cur)return;
- const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),bottom=VH-L.dock-8;
+ const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),bottom=VH-L.dock;
  el.classList.add('low'); el.classList.toggle('big',!!C&&M.cur.kind!=='gain'); // loot and the road stay small
  if(el.offsetHeight+6>bottom-feet)el.classList.remove('big');
  const h=el.offsetHeight,fits=h<=bottom-feet;
- el.classList.toggle('slide',slide); el.classList.toggle('low',fits);
+ el.classList.toggle('slide',slide); el.classList.toggle('low',fits); el.classList.toggle('last',L.dock<30);
  el.style.top=Math.round((fits?bottom:L.msgY)-h)+'px';
  if(!fits&&was&&C&&M.cur===M.line){ M.line=null; msgSync(); } } // the blow has landed: its line does not jump up
 /** The dock takes no taps for a quarter of a second. */
@@ -58,10 +58,10 @@ function dockHold(){ const d=$('#dock'); if(!d)return; d.classList.add('hold');
 /** Forget everything (a new or left expedition). */
 function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,line:null,hint:null});
  const el=$('#msg'); if(el){ el.className=''; el.innerHTML=''; } msgSync(); }
-/** Medallion, title and body of a framed message. */
+/** Medallion, title and body of a message. */
 function msgCard(icon,title,body){
  return `<span class="m-med">${barIcon(icon)}</span><div class="m-body"><div class="m-title">${title}</div>${body}</div>`; }
-/** An event: framed, never overwritten. o: icon (BAR_ICONS), bad (red), ms, chips (what it gave: gainTake).
+/** An event: never overwritten. o: icon (BAR_ICONS), bad (red), ms, chips (what it gave: gainTake).
     In a fight it stays TUNE.ms.eventHold; follow it with `await msgHold()` so the fight waits. */
 function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.combat,chips=o.chips||[];
  srSay([title,...chips.map(c=>c.t),...(sub?[sub]:[])].join('. '));
@@ -114,7 +114,7 @@ function msgSkip(){ return MSG.events.includes(/** @type {Msg} */(MSG.cur))&&msg
 /* ---- tips ---- */
 /** A first-run tip: waits for its turn and stays until "Got it" or a tap on the scene. */
 function guide(text){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
- const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'bar'});
+ const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'sm'});
  MSG.tips.push({kind:'tip',tone:'',ms:0,html:`<span class="m-med">${barIcon('tip')}</span>
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }

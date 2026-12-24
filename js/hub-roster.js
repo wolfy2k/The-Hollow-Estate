@@ -13,7 +13,8 @@ const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[
 function heroUpMax(key){ const c=TUNE.shop.gearCap; return Math.min(2+G.upgrades[HERO_UP[key].b],c>0?c:Infinity); }
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
 function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(h,key);
- return !villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
+ return villageSiteId()===U.b?Tx('The {house} stands next week',{house:b.n})
+  :!villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
   :G.gold<cost?Tx('Need {cost}g',{cost}):''; }
 /** What the next level of `key` gives a hero: the same heroStats, one level higher. */
 function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),pc=v=>(v>=0?'+':'')+v;

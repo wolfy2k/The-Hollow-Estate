@@ -84,8 +84,7 @@ function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY()
   ctx.clip(); sumScroll(ctx,eg,camX,.8,EFLOOR+20,SUM_GPX); ctx.restore(); }
  sumScroll(ctx,sumGroundTile(band,gTop),camX,1,gTop,SUM_GPX); sumWaymarks(ctx,camX,FLOOR-4);
  if(band===2){ ctx.fillStyle='rgba(150,160,174,.1)'; ctx.fillRect(-VW,-240,VW*3,VH+480); } // the blizzard's white-out
- const b=(s.bgBlur||0)*(s.bgBlur||0)*(3-2*(s.bgBlur||0)); // a decision or a fight: the land steps back, still sharp
- if(b>0){ ctx.fillStyle=`rgba(6,12,22,${.28*b})`; ctx.fillRect(-VW,-240,VW*3,VH+480); }
+ bgStepBack(ctx,.28);
  bgEdgeVignette(ctx); bgSnow(s,dt); summitLive(ctx,t,{top:L.stageTop},s,dt); }
 /** In front of the heroes: spindrift skimming the ground. */
 function drawSummitFront(ctx,t){ const camX=scene().camX||0,band=summitBand();

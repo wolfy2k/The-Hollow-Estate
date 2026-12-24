@@ -11,10 +11,12 @@ function vPlotBase(portrait){ if(_vPB.has(portrait))return _vPB.get(portrait);
  const g={portrait},out=VSTYLE.plots.map(p=>{ const u=vCampU(p.camp)+p.du,rw=VMID+vRoadWave(u);
   const [x,y]=vPt(g,u,rw+p.v); return {x,y}; });
  _vPB.set(portrait,out); return out; }
-/** The plots of this layout: position, and whether the forest there has been cleared (G.works.cleared). */
-function vPlotSpots(geo){ const cl=(G&&G.works&&G.works.cleared)||[];
+/** The plots of this layout: position, and whether the forest there has been cleared (worksCleared). */
+function vPlotSpots(geo){ const cl=G?worksCleared():[];
  return vPlotBase(geo.portrait).map((p,plot)=>({plot,...p,cleared:cl.includes(plot)})); }
 const worksIsSite=id=>!!(id&&TUNE.works.sites[id]);
+/** What is on a plot: a standing worksite or the one being built ('' = nothing). */
+function worksAt(plot){ const j=worksJob(); return j&&j.plot===plot?j.id:worksOnPlot(plot); }
 /** Plots to light up now: every free plot while a worksite is being placed, the other cleared empty plot while one is selected. */
 function worksLit(){ if(!UI.vBuild)return [];
  if(worksIsSite(UI.vPlace))return worksFreePlots();
@@ -25,12 +27,12 @@ function worksStatus(){ if(worksIsSite(UI.vPlace))return Tx('Pick a plot outside
  return worksLit().length?Tx('Tap a free plot to move the {workName}',{workName:workName(UI.vSel)}):
    Tx('{workName} selected',{workName:workName(UI.vSel)}); }
 /** The worksites for the Build tray (villageTrayPlans prices and sorts them with the houses). */
-function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length;
+function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length,busy=villageJob()?Tx('builders busy'):'';
  return Object.keys(T).map(id=>{ const W=WORKSITES[id],built=!!worksData().sites[id];
-  return {id,img:W.img,n:W.n,d:W.d,c:T[id].cost,built,why:room||built?'':Tx('No free plot')}; }); }
-/** The map pieces of the worksites: a lit plot while placing or moving, a built site. An unbuilt plot is plain forest. */
+  return {id,img:W.img,n:W.n,d:W.d,c:T[id].cost,built,site:villageSiteId()===id,why:built?'':room?busy:Tx('No free plot')}; }); }
+/** The map pieces of the worksites: a lit plot while placing or moving, a site built or being built. An unbuilt plot is plain forest. */
 function worksMapHTML(geo){ const lit=worksLit();
- return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot);
+ return vPlotSpots(geo).map(p=>{ const id=worksAt(p.plot);
   return id?worksSiteHTML(id,p,geo):lit.includes(p.plot)?worksLitHTML(p,geo):''; }).join('')
   +worksWorkersHTML(geo); }
 /** A plot lit for placing or moving: tap it to build (or move) here. */
@@ -39,13 +41,15 @@ function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*c
  return `<button class="vplot" data-act="worksPlot" data-a1="${p.plot}" aria-label="${say}"
   style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px"><span>${mv?Tx('Move here'):
     Tx('Build here')}</span></button>`; }
-/** A standing worksite: its art and a plate with its name, plus "idle" while nobody works there (nothing on the map shows output). */
-function worksSiteHTML(id,p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,W=WORKSITES[id],idle=!workerAt(id);
- return `<button class="vws${UI.vSel===id?' sel':''}" data-act="villageWorksite" data-a1="${id}"
-  aria-label="${esc(W.n)}${idle?', '+Tx('idle'):''}${UI.vBuild?', '+Tx('select'):', '+Tx('open')}"
-  style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14">
-  <img src="assets/${W.img}.webp" alt="" draggable="false">${villageWindowsHTML(W.img.slice(2),'ws')}
-  <span class="vl">${villageLabelHTML(esc(W.n),{t:idle?Tx('idle'):''})}</span></button>`; }
+/** A worksite: its art and a plate with its name, plus "ready next week" on its building site or "idle" while nobody works there
+    (nothing on the map shows output). */
+function worksSiteHTML(id,p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,W=WORKSITES[id];
+ const sub=villageJobSub(id,{t:workerAt(id)?'':Tx('idle'),warn:false});
+ if(geo.portrait&&villageJobAt(id))sub.t=Tx('next week'); // the plots lie at the edge of a phone: a longer line would run off it
+ return `<button class="vws${UI.vSel===id?' sel':''}${vJobClass(id)}" data-act="villageWorksite" data-a1="${id}"
+  aria-label="${esc(W.n)}${sub.t?', '+sub.t:''}${UI.vBuild?', '+Tx('select'):', '+Tx('open')}"
+  style="left:${p.x*cs-w/2}px;top:${p.y*cs-h/2}px;width:${w}px;height:${h}px;z-index:14;--vce:${vJobMs(id)}ms">
+  ${villageHouseArtHTML(id)}<span class="vl">${villageLabelHTML(esc(W.n),sub)}</span></button>`; }
 /** Pick a worksite in the tray: light up the free plots; the gold is paid only when a plot is tapped. */
 function worksPick(id){ const why=worksBuildWhy(id);
  if(why){ toast(Tx('The {workName} cannot be built yet: {x}.',{workName:workName(id),x:why.toLowerCase()})); return; }
@@ -54,16 +58,15 @@ function worksPick(id){ const why=worksBuildWhy(id);
 function worksPlot(plot){ plot=+plot; const id=UI.vPlace;
  if(worksIsSite(id)){ const cost=TUNE.works.sites[id].cost;
   if(!worksBuild(id,plot)){ toast(worksBuildWhy(id)||Tx('That plot is taken.')); return; }
-  UI.vPlace=null; SFX.bell(); SFX.coin(); save(); popRes('gold'); render();
-  toast(`${Tx('The {workName} stands outside the village. Open it to give it work.',{workName:workName(id)})} · −${cost}g`); return; }
+  UI.vPlace=null; SFX.coin(); save(); popRes('gold'); render(); villageJobShow(id); toast(villageStartText(id,cost)); return; }
  if(worksIsSite(UI.vSel)&&worksMove(UI.vSel,plot)){ SFX.click(); save(); renderVillage(); toast(
    Tx('The {workName} is moved.',{workName:workName(UI.vSel)})); } }
-/** A tap on a built worksite: select it in Build mode (so Demolish and the move work), else open its page. */
-function villageWorksite(id){ if(_vSwallow||!worksData().sites[id])return; SFX.click();
+/** A tap on a worksite: select it in Build mode (so Demolish and the move work), else open its page (or the building site's). */
+function villageWorksite(id){ const site=villageSiteId()===id; if(_vSwallow||!site&&!worksData().sites[id])return; SFX.click();
  if(UI.vBuild){ if(!UI.vPlace){ UI.vSel=UI.vSel===id?null:id; renderVillage(); } return; }
- worksModal(id); }
+ if(site)villageJobPage(id); else worksModal(id); }
 function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id); SFX.click();
- confirmModal(Tx('Pull down the {n}? Worksites have no charter: building it again costs {c}g.',{n,c}),()=>{
+ confirmModal(Tx('Pull down the {n}? Worksites have no charter: building it again costs {c}g and a week.',{n,c}),()=>{
   if(worksDemolish(id)){ UI.vSel=null; SFX.bell(); save(); render(); toast(
     Tx('The {n} is pulled down. Its plot stays cleared.',{n})); } },Tx('Demolish')); }
 /** Taps in Build mode off any piece while a worksite is placed or selected: no house rules (the plots are outside the grid). */
@@ -85,7 +88,7 @@ function worksLedger(s){ if(!s.worked&&!s.last)return ''; const l=s.last,t=s.tot
 /** One line of choice buttons: a label, then a button per choice (the current one pressed); `note` = a quiet line under them. */
 function worksChoice(label,btns,note=''){
  return `<div class="ws-row"><span class="ws-lab">${label}</span>
-  <div class="btn-group ws-btns">${btns.map(b=>uiBtn(b)).join('')}</div>
+  ${uiPick(btns,label,'ws-btns')}
   ${note?`<p class="small ws-note">${note}</p>`:''}</div>`; }
 /** What the For and Stress limit choices mean together, in one sentence. */
 function worksPlanText(s){ const x=TUNE.works.stops[s.stop];
@@ -120,12 +123,13 @@ function worksRowMid(h,plan,stay){ const y=worksYieldText(h,plan);
 function worksWorkerHTML(id,s,w){
  return `<p class="small ws-est">${workPlan(id).xp?Tx('Training here'):Tx('Working here')}</p>`
   +pgList([pgRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
-   `<div class="act">${uiBtn({label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
+   `<div class="act">${uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
 /** With nobody at work: every hero, ready ones first, each with Assign or the reason they cannot. */
 function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].weeks||null;
  const row=h=>{ const why=workWhy(h,id);
   return pgRow(h,worksRowMid(h,plan,why?'':worksStayText(h,id,left)),
-   why?pgOffBtn(Tx('Assign'),why):`<div class="act">${uiBtn({label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
+   why?pgOffBtn(Tx('Assign'),why)
+    :`<div class="act">${uiBtn({size:'sm',label:Tx('Assign'),act:'workAssign',a1:h.id,a2:id})}</div>`,!!why); };
  return pgWhy(plan.xp?Tx('Nobody trains here. Pick a hero: they gain experience and stress each week.')
    :Tx('Nobody works here. Pick a hero: they gain stress each week and no experience.'))
   +pgList(pgOrder(G.roster,h=>!workWhy(h,id)).map(row),Tx('No heroes. The stagecoach brings more.')); }
@@ -136,8 +140,8 @@ function pageWorksite(id){ const s=worksData().sites[id],w=workerAt(id);
 function heroWorkHTML(h){ const s=h.work&&worksData().sites[h.work]; if(!s)return ''; const W=WORKSITES[h.work];
  return `<div class="pg-up hp-work"><span>${Tx('Working at the {x}',{x:esc(W.n)})} · ${W.plans[s.plan]} · ${
    worksStayText(h,h.work,s.left)}</span>
-  <span class="spacer"></span>${uiBtn({label:Tx('Open its page'),act:'villageWorksite',a1:h.work,tone:'quiet'})}
-  ${uiBtn({label:Tx('Call home'),act:'workRecall',a1:h.id})}</div>`; }
+  <span class="spacer"></span>${uiBtn({size:'sm',label:Tx('Open its page'),act:'villageWorksite',a1:h.work,tone:'quiet'})}
+  ${uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:h.id})}</div>`; }
 /** Notice Board tiles (joined to villageNeeds): what each site delivered, who came home, idle sites, and sites that can be built. */
 function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
  for(const id of worksStanding()){ const s=worksData().sites[id],l=s.last,W=WORKSITES[id],here=l&&l.week===G.week,o={img:W.img};
@@ -149,7 +153,7 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
     Tx('stress limit reached ({stress})',{stress:l.home.stress}):
     l.home.why==='taught'?Tx('nothing more to learn'):Tx('plan finished')}));
   if(!workerAt(id))add(Tx('Idle: assign a hero')); }
- for(const id of Object.keys(TUNE.works.sites))if(!worksBuildWhy(id)){ const W=WORKSITES[id];
+ for(const id of worksReady()){ const W=WORKSITES[id];
   r.push(need(id,W.n,Tx('A site outside the village: <span class="gold">{cost}g</span>',{cost:TUNE.works.sites[id].cost}),'hubBuild',null
     ,{img:W.img})); }
  return r; }
@@ -194,16 +198,16 @@ function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWh
    <span class="small">${Tx('Nobody marches. {x}; the Tavern, Abbey and Sanitarium are free again.',{x:y?
      Tx('The worksites bring <span class="gold">{y}</span>',{y}):worksManned()?
      Tx('Everyone at work comes home first, so nothing comes in'):Tx('Nobody is at work, so nothing comes in')})}</span></div>
-  <div class="act">${uiBtn({label:Tx('Stay home'),act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
+  <div class="act">${uiBtn({size:'sm',label:Tx('Stay home'),act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
 /** Ask, then let the week pass at home and say what it brought. */
 function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); return; } SFX.click(); const y=homeYieldText();
  confirmModal(Tx('Stay home this week? {x} You cannot stay home two weeks in a row.',{x:y?Tx('The worksites bring {y}.',{y}):worksManned()?
    Tx('<b>Everyone at work comes home first</b>, so nothing comes in.'):Tx('<b>Nobody is at work</b>, so nothing comes in.')}),()=>{
-  if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell();
+  if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell(); const built=villageDoneText();
   popRes('gold'); save(); render();
-  toast(Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})); },Tx('Stay home')); }
+  toast(`${Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})}${built?' '+built:''}`); },Tx('Stay home')); }
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
-  <div class="vm-head"><img class="vm-art" src="assets/${W.img}.webp" alt=""><h2>${W.n}</h2></div>
+  ${uiHead(W.n,{art:W.img})}
   <p class="vm-about">${W.about}</p>${pageWorksite(id)}${homeStripHTML()}</div>`); }
 registerFns({stayHome,worksPlot,villageWorksite});
