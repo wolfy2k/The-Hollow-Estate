@@ -108,7 +108,8 @@ function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),a
   <p class="visit-one">${Tx('Choose one. Then they leave.')}</p>
   <div class="visit-opts" style="--n:${opts.length}">${opts.map(visitOptHTML).join('')}</div>`}
   ${uiFoot([step?{label:Tx('Back'),act:'visitPick',a1:''}:{label:Tx('Decide later'),act:'closeModal'}],
-   {info:`<span>${Tx('They wait until next week.')}</span><span>${now.k==='thief'?Tx('No answer: the supplies stay lost.')
+   {x:step?'closeModal':'',info:`<span>${Tx('They wait until next week.')}</span>
+    <span>${now.k==='thief'?Tx('No answer: the supplies stay lost.')
     :Tx('No answer: nothing changes.')}</span>`})}</div>`); }
 /** Tap on the figure, the board's tile or the Road Gate's reminder. */
 function villageVisit(){ if(_vSwallow||UI.vBuild||!visitNow())return; SFX.click(); UI.visitStep='';

@@ -708,6 +708,10 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
  .hp-head .ros-back{display:inline-flex}
  .ros.open.ros-anim .ros-detail{animation:rosSlide .2s ease-out}
 }
+@media (max-width:620px) and (orientation:portrait){ /* the foot has the way back, the arrows and the purse */
+ .hp-head{grid-template-areas:"pt name name name"}.hp-head :is(.ros-back,.ros-nav){display:none}
+ .ros>.foot{flex:none;margin:0;bottom:0}.ros .win-more,.vmodal .win-more:has(.vm-purse){display:none}
+}
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
 /* hero page skills by level: three, one of two (tap to swap), the master; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */

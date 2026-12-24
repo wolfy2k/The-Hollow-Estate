@@ -69,7 +69,8 @@ function villageJobArtHTML(id,job){ const cls=job.up?'':' class="vj-base"';
 function villageJobPage(id){ const b=vWordsOf(id);
  modal(`<div class="vmodal" data-vh="site">${uiHead(b.n,{art:vHouseImg(id)})}<p class="vm-about">${b.about||b.d}</p>
   <p class="vm-about">${villageJobText()} ${Tx('The builders take one job at a time, and a week passes with an expedition or at home.')}</p>
-  ${uiFoot([{label:Tx('Stop the work'),act:'villageJobStop'}],{info:`<span>${villageBackText(villageJob())}</span>`})}</div>`); }
+  ${uiFoot([{label:Tx('Stop the work'),act:'villageJobStop'}],
+   {x:'closeModal',info:`<span>${villageBackText(villageJob())}</span>`})}</div>`); }
 /** What comes back if the builders are called off now. */
 function villageBackText(j){ return Tx('You get back {x}',{x:costStr(villageJobCost(j))}); }
 /** "Stop the work" (the site's page, the house's upgrade bar, Build mode). */

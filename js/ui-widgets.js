@@ -152,11 +152,15 @@ function pouchBtn(o){ return uiBtn({...o,flat:true,cls:`pouch${o.main?' main':''
  label:`${o.art}${o.n!=null?`<b class="dock-n">${o.n}</b>`:''}<span class="pouch-l">${o.name}</span>`}); }
 /** The bar at the foot of a window (the twin of the screen's bottom bar): one row of framed buttons, the main one in gold letters. Every
  *  window that asks something ends with it. btns: uiBtn props (falsy = left out); info: what to know, left of them (two short lines);
- *  lead: the first cell gets a row of its own on phones.
- *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string}} [o] */
+ *  lead: the first cell gets a row of its own on phones; x: the action that closes the window, for a foot whose buttons do not (on an
+ *  upright phone a small cross stands before the main button, so nobody reaches for the top corner: the header's cross is hidden there).
+ *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string,x?:string}} [o] */
 function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.cls?' '+o.cls:''}`;
  return `<div class="${cls}">${o.info?`<div class="foot-info">${o.info}</div>`:''}
- <div class="foot-cells">${btns.filter(Boolean).map(b=>uiBtn(b)).join('')}</div></div>`; }
+ <div class="foot-cells">${o.x?uiBtn({act:o.x,cls:'foot-x',aria:Tx('Close'),label:barIcon('close')}):''}${
+  btns.filter(Boolean).map(b=>uiBtn(b)).join('')}</div></div>`; }
+/** The foot of a page that asks nothing: upright phones only, the way out under the thumb. info: what stands left of Close. */
+function uiPageFoot(info=''){ return uiFoot([{label:Tx('Close'),act:'closeModal'}],{info,cls:'foot-page'}); }
 /** A choice of one: joined cells, the chosen one lit (settings, sorting, plans). btns: uiBtn props with `pressed`.
  *  @param {any[]} btns @param {string} [label] @param {string} [cls] */
 function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cls:''}" role="group"${label?` aria-label="${label}"`:''}>${

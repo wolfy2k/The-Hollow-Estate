@@ -161,7 +161,8 @@ function villageTab(t,place){ SFX.click(); if(t==='roster')return villageRoster(
 function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}">${
    uiHead(b.n,{art:vHouseImg(id),more:id==='graveyard'?'':`<div class="vm-purse">${resHTML(_popNow)}</div>`})}
-  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
+  ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}
+  ${uiPageFoot(resHTML(_popNow))}</div>`); villageGuideMark(); }
 function villageHouse(id){ if(_vSwallow||UI.vBuild)return;
  if(id===villageSiteId()){ SFX.click(); villageJobPage(id); return; } if(!villageHouses()[id])return; SFX.click();
  UI.pgIdle=null; UI.place=vBuildOf(id).n;

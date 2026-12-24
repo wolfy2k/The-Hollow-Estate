@@ -109,17 +109,23 @@
     });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
+      const out = act => !!$(`.foot [data-act="${act}"]`); // every window has its way out at the foot too (upright phones)
       if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
       for (const id of Object.keys(villageHouses())) {
         if (id === 'board') {
           UI.vBoardOpen = false; villageToggleBoard();
           const bp = $('#vboard-panel'); if (!bp || bp.hidden || !(bp.innerHTML.length > 200)) return 'empty notice board';
           if (G.coach.length && !/data-act="hubTab" data-a1="coach"/.test(bp.innerHTML)) return 'board does not offer the arrivals';
+          if (!out('villageToggleBoard')) return 'no way out at the foot of the board';
           UI.vBoardOpen = false; villageBoardRender(); continue;
         }
         villageModal(id); if (!(page() > 300)) return 'empty house page ' + id;
+        if (!out('closeModal')) return 'no way out at the foot of ' + id;
       }
       villageRoster(true); if (!(page() > 300)) return 'empty roster';
+      if (!out('closeModal')) return 'no way out at the foot of the roster';
+      heroDetail(G.roster[0].id); if (!out('closeModal') || !out('rosterBack')) return 'no way out at the foot of a hero page';
+      gotoEmbark(); if (!out('closeModal')) return 'no way out at the foot of the Road Gate';
       closeModal(); return true;
     });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {

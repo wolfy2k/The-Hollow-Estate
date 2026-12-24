@@ -77,6 +77,10 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .foot-cells{flex:1;display:flex;gap:10px;min-width:0}
 .foot-cells>.btn{flex:1 1 0;min-width:0;padding:6px 10px;line-height:1.2}
 .foot-info+.foot-cells{flex:none;max-width:62%}.foot-info+.foot-cells>.btn{flex:none;min-height:46px;padding:6px 18px}.foot-info+.foot-cells>.btn:only-child{min-width:136px}
+/* the way out at the foot (x prop, uiPageFoot) belongs to upright phones (below); everywhere else the header's cross is at hand */
+.foot-page,.foot-cells>.foot-x{display:none}.foot-cells>.foot-x{flex:none;width:46px;padding:0;color:#cdbf9f}
+.foot .res{display:flex;gap:14px;font-size:calc(15px*var(--ts,1))}.foot .res .rl{display:none}
+.foot .ros-nav{width:46px;min-height:46px;padding:0}.foot .ros-nav .bi{width:24px;height:24px}
 /* .win-head (uiHead): the same header on every window and panel; the twin of the screen's top bar */
 .win-head{position:sticky;top:calc(-1*var(--mp));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:53px;
  margin:calc(-1*var(--mp)) calc(-1*var(--mp)) 12px;padding:4px var(--mp);background:var(--bar-bg);border-bottom:1px solid var(--bar-line)}
@@ -251,7 +255,9 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
   max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px))}
  :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail)::-webkit-scrollbar{width:0}
  body .modal:has(.ros){height:calc(100dvh - 52px)}
- .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
+ .foot-page{display:flex}.foot-cells>.foot-x{display:inline-flex;align-items:center;justify-content:center}
+ :is(.modal,.vboard-panel):has(.foot-x,.foot [data-act="closeModal"]) .win-head .x-btn{display:none}
+ .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells{max-width:74%}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
  .foot-lead>.foot-cells{flex-wrap:wrap}
  .foot-lead>.foot-cells>.btn:first-child{flex:1 0 100%}
 }

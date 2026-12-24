@@ -252,7 +252,7 @@ function embarkRecruitHTML(n){ if(n>=4)return ''; const coach=!!villageHouses().
 /** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
     else what is packed. The heroes' own rows above say the rest. */
 function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
- if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span><span>${pack}</span>`;
+ if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span>`;
  const f=m.mode==='exterior'?roadFitAt(ids,startCampChoice()):partyFit(m,ids),lv=levelWarnText(m,ids),h=strained[0];
  const mind=lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
   :h?`<span class="warn" title="${Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
@@ -285,7 +285,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
   ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],
-   {cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
+   {x:'closeModal',cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
  </div>`); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0)slots[i]=null;
