@@ -20,7 +20,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/skills.js (112) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
 - js/locations.js (229) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
 - js/ui.js (115) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-- js/ui-widgets.js (231) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
+- js/ui-widgets.js (233) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (200) Modals, settings, tutorial guide card, help.
 - js/hub.js (178) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (88) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
@@ -138,10 +138,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (287) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:81 Curio:85 Unit:88 Provision:110 Mission:114 Place:122 RoadLeg:124 Msg:130 GainChip:132 Omen:136 Combat:138 Room:148 Wager:167 Expedition:170 Game:206 BuildJob:245 VisitState:251 VisitRow:255 VisitOpt:256 Visitor:257 UIState:263
 
 ## css/
-- css/base.css (515) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
-   cells (things to press). One rule each; a page may lay them out, never repaint them.:99 · Backdrops & Title Screen:134 · Shell, Topbar, Tabs & Hero Cards:184 · Place Banners:235 · Modals & Map Nodes:236 · Embark, Destinations & Party Slots:331 · Short Landscape & Portrait Overrides:411 · Checklist, Toast, Spend Feedback & Mobile Topbar:432
+- css/base.css (517) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
+   cells (things to press). One rule each; a page may lay them out, never repaint them.:101 · Backdrops & Title Screen:136 · Shell, Topbar, Tabs & Hero Cards:186 · Place Banners:237 · Modals & Map Nodes:238 · Embark, Destinations & Party Slots:333 · Short Landscape & Portrait Overrides:413 · Checklist, Toast, Spend Feedback & Mobile Topbar:434
 - css/expedition.css (713) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:62 · Message Panel:126 · Bottom Dock & Action Bar:160 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):205 · Skill Cards, Minimap, Lantern & Spoils Panels:239 · Expedition Summary Overlay:319 · Short Landscape Variant:348 · Portrait Variant:407 · Fullscreen, Turn Status & Very Short Landscape:514 · Combat Supplies:566 · Portrait Combat & 2x2 Skill Grid:569 · Fight Belt (combatBelt):653 · Card of a Tapped Figure (unitInfo):666
 - css/fonts.css (55) sections: 
 - css/village.css (759) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:90 · Over the map: plan tray, first steps:127 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):135 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:175 · Pages in modals:193 · Supplies page: storehouse list, curios beside the heirloom broker:314 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:344 · Life:403 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:748
 
-Total JS: 19890 lines in 116 files.
+Total JS: 19892 lines in 116 files.

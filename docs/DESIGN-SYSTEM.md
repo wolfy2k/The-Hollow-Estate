@@ -22,7 +22,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 ## Parts (`js/ui-widgets.js`, painted in `css/base.css`)
 | Part | Builder | When |
 |---|---|---|
-| Button | `uiBtn({label,act,a1,tone,size,...})` | tone `primary`/`quiet`/`danger`; size `sm` inside a row, `bar` in a top bar |
+| Button | `uiBtn({label,act,a1,tone,size,...})` | tone `primary`/`quiet`/`danger`; size `sm` inside a row, `bar` in a top bar; `gauge` when a meter runs along its bottom (the lantern): open = the plate alone, no amber line over the meter |
 | Pouch | `pouchBtn({art,name,n,main,...})` | icon over one word on a bottom bar |
 | Head | `uiHead(title,{art,more,x,tip})` | the header of **every** window and panel: one title size, one height, the cross on the right, a line under it; `x:''` = no cross, centred |
 | Foot | `uiFoot([props...],{info,lead,x})`, `uiPageFoot(info)` | the bar at the foot of a window that asks something: ONE row. `info`: what to know, left of the framed buttons, two short `<span>` lines (`.warn` = amber), never a row of its own above them; between the two a hairline as high as the button (`--hair`, fading at both ends), never a full-height divider. **On an upright phone every window closes from its foot** and the header's cross is hidden: a foot with its own closing button needs nothing, any other passes `x` (a small framed cross before the main button), a page that asks nothing ends with `uiPageFoot` (Close, beside the purse). `lead`: first cell on its own row on phones |

@@ -47,6 +47,8 @@ button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.4)}
 @media (hover:hover) and (pointer:fine){.btn-danger:hover:not(:disabled){color:#eda797}}
 .btn-sm{min-height:40px;padding:6px 14px}
 .btn[aria-pressed="true"],.btn.btn-on{background:var(--on);color:#ffe9a8;box-shadow:var(--on-line)}
+/* gauge prop: the line along the bottom is the button's own meter, so "open" is the plate alone (the amber line would read as a full meter) */
+.btn.btn-gauge[aria-pressed="true"]{box-shadow:none}
 @media (hover:hover) and (pointer:fine){.btn[aria-pressed="true"]:hover:not(:disabled),.btn.btn-on:hover:not(:disabled){background:rgba(232,163,61,.2)}}
 /* flat prop: a control lying ON a bar has no plate of its own; the bar is the plate. Only what is chosen or open shows */
 button.btn-flat{background:none;border-color:transparent;border-radius:0}

@@ -7,7 +7,7 @@
 /** The top-bar toolbar: every button is the shared uiBtn component, flat (the bar is the plate). */
 function hudButtonsHTML(){ return `
     ${uiBtn({size:'bar',flat:true,id:'btn-help',cls:'hud-utility',act:'showHelp',title:Tx('How to play'),aria:Tx('How to play'),label:'?'})}
-    ${uiBtn({size:'bar',flat:true,id:'btn-light',cls:'torch-line',act:'toggleLight',title:Tx('The lantern (L)'),pressed:false,
+    ${uiBtn({size:'bar',flat:true,gauge:true,id:'btn-light',cls:'torch-line',act:'toggleLight',title:Tx('The lantern (L)'),pressed:false,
      attrs:'aria-haspopup="dialog"',
      label:'<span class="lb-ghost"></span><span class="lb-fill"></span>'
       +'<span class="lb-ticks" aria-hidden="true"><i></i><i></i><i></i></span>'

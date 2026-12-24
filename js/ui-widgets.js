@@ -123,10 +123,12 @@ function specialLine(cls){ const c=CLASSES[cls]; return `<div class="sp-line">${
  *  @param {string} k */
 function provIcon(k){ return `<svg class="bi bi-${k}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVISIONS[k].p}"/></svg>`; }
 /** A button: `icon` puts a BAR_ICONS icon before the label (no label = icon only: give `aria` and `title`);
- *  compact screens show the icon alone (base.css .btn-ic). `flat` = it lies on a quiet bar: no plate, no frame. */
+ *  compact screens show the icon alone (base.css .btn-ic). `flat` = it lies on a quiet bar: no plate, no frame.
+ *  `gauge` = a meter runs along its bottom (the lantern): when pressed it gets the plate without the amber line. */
 function uiBtn(o){ const c=['btn'];
  if(o.size)c.push('btn-'+o.size); if(o.tone)c.push('btn-'+o.tone);
- if(o.round)c.push('btn-round'); if(o.flat)c.push('btn-flat'); if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
+ if(o.round)c.push('btn-round'); if(o.flat)c.push('btn-flat'); if(o.gauge)c.push('btn-gauge');
+ if(o.icon)c.push('btn-ic'); if(o.on)c.push('btn-on'); if(o.cls)c.push(o.cls);
  const a=[`class="${c.join(' ')}"`];
  if(o.id)a.push(`id="${o.id}"`); if(o.act)a.push(`data-act="${o.act}"`);
  if(o.a1!=null)a.push(`data-a1="${o.a1}"`); if(o.a2!=null)a.push(`data-a2="${o.a2}"`);
