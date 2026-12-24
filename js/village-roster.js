@@ -25,14 +25,12 @@ function rosListRow(h){ const sel=h.id===UI.selHero,mh=maxHp(h),s=Math.round(h.s
      Tx('Resting')}</span>`:h.work?workTag(h):''}
   </div></div>`; }
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
-/** Upright phones: the list counts its heroes beside Close; on a hero's page the arrows step and the button leads back to the list. */
-function rosterFoot(n,rest,aff){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act:'heroStep',a1:d,aria,cls:'ros-nav'});
- if(UI.rosOpen)return uiFoot([{label:Tx('All heroes'),act:'rosterBack'}],{x:'closeModal',cls:'foot-page',
-  info:n>1?`<span>${st(-1,'back',Tx('Previous hero'))}${st(1,'fwd',Tx('Next hero'))}</span>`:''});
- const more=[aff?Tx('{aff} afflicted',{aff}):'',rest?Tx('{rest} resting',{rest}):''].filter(Boolean).join(' · ');
- return uiPageFoot(`<span>${Tx('{length}/{rosterCap} heroes',{length:n,rosterCap:rosterCap()})}</span>${
-  more?`<span${aff?' class="warn"':''}>${more}</span>`:''}`); }
-function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
+/** Upright phones: on a hero's page the arrows step and the button leads back to the list (the window itself closes from the bar). */
+function rosterFoot(n){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act:'heroStep',a1:d,aria,cls:'ros-nav'});
+ return !UI.rosOpen?'':uiFoot([{label:Tx('All heroes'),act:'rosterBack'}],{cls:'foot-page',
+  info:n>1?`<span>${st(-1,'back',Tx('Previous hero'))}${st(1,'fwd',Tx('Next hero'))}</span>`:''}); }
+function rosterDialog(){ villageShutBoard();
+ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
  const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
@@ -51,7 +49,7 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
    <section class="ros-detail" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
     +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}
-  ${rosterFoot(s.length,rest,aff)}</div>`);
+  ${rosterFoot(s.length)}</div>`,'villageRoster');
  const n=$('#modal-root .ros'); if(n&&h){ n.querySelector('.ros-list').scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds; } }
 /** Show a hero (from the list: 'pick', from the map: none, a redraw: 'again'); on a phone this opens the hero page. */
 function heroDetail(id,from){ const h=heroById(id); if(!h)return;

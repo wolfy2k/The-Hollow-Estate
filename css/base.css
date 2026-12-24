@@ -236,7 +236,9 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 /* ===== Modals & Map Nodes ===== */
 .narrator{font-style:italic;color:#e8dcc0;font-size:calc(18px*var(--ts,1))}
 .modal-wrap{cursor:auto;position:fixed;inset:0;background:rgba(3,5,8,.8);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
-.modal{cursor:auto;max-width:660px;width:100%;max-height:92dvh}
+/* a window of the bottom bar stands on it (modal's `bar`): the bar stays in reach, its lit button closes the window */
+.modal-wrap.over-bar{bottom:var(--bar-h)}
+.modal{cursor:auto;max-width:660px;width:100%;max-height:calc(92dvh - var(--bar-h,0px))}
 /* Chromium: a slim gold thumb (standard scrollbar-color would disable this) */
 .modal::-webkit-scrollbar,.dev-panel::-webkit-scrollbar,.vboard-panel::-webkit-scrollbar{width:12px}
 .modal::-webkit-scrollbar-track,.dev-panel::-webkit-scrollbar-track,.vboard-panel::-webkit-scrollbar-track{background:transparent}
@@ -260,6 +262,9 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
   max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px))}
  :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail)::-webkit-scrollbar{width:0}
  body .modal:has(.ros){height:calc(100dvh - 52px)}
+ /* between the two bars, like the Notice Board: the top bar stays bright and in use too */
+ .modal-wrap.over-bar{top:var(--bar-t);background:none}
+ body .over-bar .modal{--foot-pad:0px;max-height:calc(100% - 24px)}body .over-bar .modal:has(.ros){height:calc(100% - 24px)}
  .foot-page{display:flex}.foot-cells>.foot-x{display:inline-flex;align-items:center;justify-content:center}
  :is(.modal,.vboard-panel):has(.foot-x,.foot [data-act="closeModal"]) .win-head .x-btn{display:none}
  .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells{max-width:74%}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
@@ -415,7 +420,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  .tb-info .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .topbar .res{flex-wrap:nowrap;margin-left:auto}
  .content{--cpad:14px;padding:10px var(--cpad) 26px}
- .modal{max-height:96dvh}
+ .modal{max-height:calc(96dvh - var(--bar-h,0px))}
  .modal,.vboard-panel,#minimap,#summary .sum-box{--mp:14px}
 }
 @media (max-height:540px) and (orientation:landscape){.ts-big .topbar .btn-lbl{display:none}} /* icons only: the name keeps its room */

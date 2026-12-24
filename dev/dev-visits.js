@@ -154,7 +154,8 @@
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
       villageToggleBoard(); const first = $('#vboard-panel .need'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';
       closeModal(); gotoEmbark(); const s = $('#modal-root .vembark [data-act="villageVisit"]'); if (!s) return 'no reminder at the Road Gate'; s.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the reminder opens nothing';
-      $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); if (!/widow’s gift/.test($('#vboard-panel').textContent)) return 'the gift is not on the board';
+      $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); villageToggleBoard(); // the Road Gate had put the board away
+      if (!/widow’s gift/.test($('#vboard-panel').textContent)) return 'the gift is not on the board';
       villageHouse('coach'); if (!/widow’s gift/.test($('#modal-root').textContent)) return 'the gift is not at the Stagecoach'; closeModal(); visitData().smith = G.week; villageHouse('smith');
       if (!/20% off/.test($('#modal-root').textContent)) return 'the Blacksmith does not say why it is cheaper'; closeModal(); gotoEmbark(); return !$('#modal-root [data-act="villageVisit"]') || 'still reminded';
     });

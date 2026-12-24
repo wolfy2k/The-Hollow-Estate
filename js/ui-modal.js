@@ -9,11 +9,14 @@
    `data-focus` marks the button a dialog starts on instead of its first (the safe answer of a question).
    Tab/Shift+Tab wrap inside the dialog. Esc and the backdrop still close it. */
 let _modalOpener=null;
-function modal(html){ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
+/** `bar` = the action of the bottom-bar button this window belongs to (village: Roster, Embark): the window then stands on the bar,
+ *  which stays in reach; its button is lit and closes the window again (villageBarClick), like Notices. */
+function modal(html,bar=''){ const dock=bar?$('#vdock'):null,old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
- $('#modal-root').innerHTML=`<div class="modal-wrap" data-act="modalBackdrop"><div class="modal" role="dialog" aria-modal="true"
-  tabindex="-1">${html}</div></div>`;
+ $('#modal-root').innerHTML=`<div class="modal-wrap${dock?' over-bar':''}" data-act="modalBackdrop"${
+  bar?` data-bar="${bar}"`:''}${dock?` style="--bar-h:${dock.offsetHeight}px;--bar-t:${$('.topbar').offsetHeight}px"`:''}><div class="modal" role="dialog" aria-modal="${!dock}"
+  tabindex="-1">${html}</div></div>`; barMark();
  const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
   const first=()=>m.querySelector('.vmodal,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
   if(!had&&UI.screen==='hub')toastHide(); // a message about the last page does not follow onto this one
@@ -31,7 +34,11 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#mo
  if(!m.contains(a)||a===m){ e.preventDefault(); (e.shiftKey?f[f.length-1]:f[0]).focus({preventScroll:true}); }
  else if(e.shiftKey&&a===f[0]){ e.preventDefault(); f[f.length-1].focus({preventScroll:true}); }
  else if(!e.shiftKey&&a===f[f.length-1]){ e.preventDefault(); f[0].focus({preventScroll:true}); } });
-function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML=''; if(had&&UI.screen==='hub')toastHide();
+/** The bar button whose window is open now ('' = none), and the light on the buttons of the bar. */
+function barWin(){ const w=/** @type {HTMLElement} */($('#modal-root [data-bar]')); return w?w.dataset.bar:''; }
+function barMark(){ $$('#vdock [data-win]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===barWin()))); }
+function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML='';
+ barMark(); if(had&&UI.screen==='hub')toastHide();
  const r=_modalOpener; _modalOpener=null;
  if(had&&r&&r.isConnected&&r.focus&&!r.disabled)try{ r.focus({preventScroll:true}); }catch(e){} }
 let _confirmCb=null;

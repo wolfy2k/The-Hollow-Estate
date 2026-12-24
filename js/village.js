@@ -81,6 +81,7 @@ function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs
 function villageHudHTML(){
  return `<div class="vhud">${UI.vBuild?`<div class="vpop" id="vpop">${villagePopHTML()}</div>`:''}${villageGuideHTML()}</div>`; }
 /** The bottom bar, the twin of the road's belt: everything that is not a house, under the thumb. In Build mode its tools take over. */
+const vWinBtn=(act,o)=>pouchBtn({act,attrs:'data-win',pressed:barWin()===act,...o}); // opens a window that stands on the bar
 function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?UI.vBox[1]:innerHeight)*.95;
  const jump=(to,icon,name,aria)=>pouchBtn({act:'villageJump',a1:to,art:barIcon(icon),name,aria,title:aria,cls:'vjump'});
  const seam='<i class="belt-seam"></i>',jumps=jump('home',port?'north':'back',Tx('Village'),Tx('Village'))
@@ -88,12 +89,12 @@ function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?U
  const box=(h,name)=>`<div class="belt" role="group" aria-label="${name}">${h}${seam}${jumps}</div>`;
  if(UI.vBuild)return `<div class="vstatus">${villageStatusHTML()}</div>${box(villageToolsHTML(),Tx('Build'))}`;
  const gate=villageSub('gate'),news=unseenQuests().length+(visitNow()?1:0),ready=G.roster.filter(heroReady).length;
- return box(pouchBtn({act:'villageRoster',art:barIcon('roster')+vLevelsBadge(),name:Tx('Roster'),
+ return box(vWinBtn('villageRoster',{art:barIcon('roster')+vLevelsBadge(),name:Tx('Roster'),
    n:`${G.roster.length}<span class="of">/${rosterCap()}</span>`,aria:`${Tx('Roster')} ${G.roster.length}/${rosterCap()}`})
   +pouchBtn({act:'villageBuild',art:barIcon('hammer')+vBuildBadge(),name:Tx('Build')})
   +(villageHouses().board?pouchBtn({act:'villageToggleBoard',art:barIcon('notice'),name:Tx('Notices'),n:news||null,pressed:!!UI.vBoardOpen,
    aria:Tx('Notice Board')+(news?', '+Tx('{news} new!',{news}):''),title:Tx('Notice Board')}):'')
-  +pouchBtn({act:'gotoEmbark',main:true,art:barIcon('trail'),name:Tx('Embark'),n:gate.warn?`${ready}/4`:null,cls:gate.warn?'warn':'',
+  +vWinBtn('gotoEmbark',{main:true,art:barIcon('trail'),name:Tx('Embark'),n:gate.warn?`${ready}/4`:null,cls:gate.warn?'warn':'',
    aria:Tx('Road Gate, {x}',{x:gate.t.toLowerCase()}),title:Tx('Road Gate')}),Tx('Village')); }
 /** Gold ↑N beside the Roster's icon while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
@@ -199,7 +200,13 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
    noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
-function villageOpenBoard(){ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }
+function villageOpenBoard(){ closeModal(); UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }
+/** One window at a time over the bar: its own button closes it, any other button of the bar puts it away first. */
+function villageBarClick(e){ const b=e.target.closest&&e.target.closest('#vdock [data-act]'),w=barWin(); if(!b)return;
+ if(w)closeModal(); if(w&&w===b.dataset.act){ SFX.click(); e.stopPropagation(); e.preventDefault(); return; }
+ if(b.dataset.act!=='villageToggleBoard')villageShutBoard(); }
+document.addEventListener('click',villageBarClick,true);
+function villageShutBoard(){ if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } }
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;
  G.seenVictory=true; save();

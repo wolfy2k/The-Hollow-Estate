@@ -118,16 +118,13 @@
           UI.vBoardOpen = false; villageToggleBoard();
           const bp = $('#vboard-panel'); if (!bp || bp.hidden || !(bp.innerHTML.length > 200)) return 'empty notice board';
           if (G.coach.length && !/data-act="hubTab" data-a1="coach"/.test(bp.innerHTML)) return 'board does not offer the arrivals';
-          if (!out('villageToggleBoard')) return 'no way out at the foot of the board';
           UI.vBoardOpen = false; villageBoardRender(); continue;
         }
         villageModal(id); if (!(page() > 300)) return 'empty house page ' + id;
         if (!out('closeModal')) return 'no way out at the foot of ' + id;
       }
       villageRoster(true); if (!(page() > 300)) return 'empty roster';
-      if (!out('closeModal')) return 'no way out at the foot of the roster';
-      heroDetail(G.roster[0].id); if (!out('closeModal') || !out('rosterBack')) return 'no way out at the foot of a hero page';
-      gotoEmbark(); if (!out('closeModal')) return 'no way out at the foot of the Road Gate';
+      heroDetail(G.roster[0].id); if (!out('rosterBack')) return 'no way back at the foot of a hero page';
       closeModal(); return true;
     });
     await step('real button clicks dispatch (registerFns + ACTIONS)', async () => {
@@ -912,7 +909,16 @@
       board().click(); if ($('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'true') return 'Notices did not open the board';
       board().click(); if (!$('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'false') return 'Notices did not close the board';
       cell('gotoEmbark').click(); if (!$('#modal-root .vembark')) return 'Embark did not open the embark page';
-      closeModal(); await toHub({}); cell('villageBuild').click();
+      // every window of the bar stands on it: its button is lit and closes it, another button swaps it, the cross stays in the header
+      closeModal(); const on = a => cell(a).getAttribute('aria-pressed') === 'true', shown = () => $('#modal-root .vmodal')?.dataset.vh || (!$('#vboard-panel').hidden && 'board') || '';
+      for (const [a, vh] of [['villageRoster', 'roster'], ['villageToggleBoard', 'board'], ['gotoEmbark', 'embark'], ['villageRoster', 'roster']]) {
+        cell(a).click(); if (shown() !== vh || !on(a) || $$('#vdock [aria-pressed="true"]').length !== 1) return `${a}: ${shown() || 'no window'}, lit ${$$('#vdock [aria-pressed="true"]').length}`;
+        const x = $(vh === 'board' ? '#vboard-panel .x-btn' : '#modal-root .x-btn'), win = x && x.closest('.modal,.vboard-panel').getBoundingClientRect();
+        if (!x || !x.offsetWidth) return 'no cross in the header of ' + vh;
+        if (win.bottom > $('#vdock').getBoundingClientRect().top + 1) return vh + ' covers the bar';
+      }
+      cell('villageRoster').click(); if (shown() || on('villageRoster')) return 'Roster did not close its window';
+      await toHub({}); cell('villageBuild').click();
       if (!/^villageBuild,villagePlanList,villageDemolishAsk/.test(acts()) || !$('.vstatus').textContent) return 'Build tools: ' + acts();
       cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
       return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();

@@ -259,7 +259,7 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
   Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
-function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
+function embarkModal(){ villageShutBoard(); ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
@@ -285,8 +285,8 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
   ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],
-   {x:'closeModal',cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
- </div>`); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
+   {cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
+ </div>`,'gotoEmbark'); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0)slots[i]=null;
  else{ const e=slots.findIndex(x=>!x);

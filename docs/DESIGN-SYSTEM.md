@@ -38,6 +38,12 @@ right list there instead of writing its own background and border.
 Exceptions: pieces of the map and the scene (houses, camps, plots, room discs, skill cards, the lantern switch), painted signboards,
 the gold medallion of a hero's special skill, and the developer menu.
 
+## Windows of a bottom bar
+A window opened from a bar button **stands on the bar** (`modal(html, act)` with the button's action, `vWinBtn` in the village; Notices does the
+same with its own panel): the bar stays visible, the button is lit and closes the window again, another button swaps it, and the cross stays in the
+header. Such a window has no closing button at its foot. Windows opened elsewhere (a house, a worksite) cover the bar, so on an upright phone
+they close from their foot (`uiPageFoot`, or `x` of `uiFoot`).
+
 ## Spacing and sizes
 - Everything in a window starts and ends `--mp` from its edge; no 2 px extras. Buttons in a row are `size:'sm'`; a full-width button is plain. The button of a row stands at its **right** end, also when it
   wraps under the words.
