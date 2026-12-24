@@ -653,6 +653,19 @@
       if (!(await waitFor(() => chip('crest').querySelector('.lc-n').textContent === '2', 4000))) return 'crest count wrong';
       return (!$('#loot-tray button') && !/\d/.test($('#btn-bag').textContent)) || 'wealth is a button or the Pack shows a number';
     });
+    await step('touch: a sign or a foe lights while the finger is on it and goes out when it lifts; a mouse keeps its light', async () => {
+      const cv = () => $('#game'), ev = (t, x, y, type) => cv().dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, bubbles: true, pointerType: type }));
+      const at = (X, Y) => { const s = scene(), r = cv().getBoundingClientRect(), z = s._camZoom || s.zoom, mid = (L.stageTop + L.stageBot) / 2; // toVirtual, backwards
+        const cx = s._camX != null ? s._camX : s.focusX, cy = s._camY != null ? s._camY : (s.focusY != null ? s.focusY : mid);
+        return /** @type {[number,number]} */ ([(X - cx) * z + VW / 2 + r.left, (Y - cy) * z + mid + r.top]); };
+      await toExterior({}); await waitFor(() => scene().doors.length && !scene().busy, 4000); const s = scene(), d = s.doors[0], p = at(d.x + d.w / 2, d.y + d.h / 2);
+      ev('pointermove', p[0], p[1], 'touch'); if (s.hoverDoor == null) return 'the sign does not light under a finger';
+      ev('pointerup', p[0], p[1], 'touch'); if (s.hoverDoor != null) return 'the sign stays lit after the finger lifts';
+      ev('pointermove', p[0], p[1], 'mouse'); ev('pointerup', p[0], p[1], 'mouse'); if (s.hoverDoor == null) return 'a resting mouse lost its light';
+      const C = await toCombat({ enemies: 'servant,doll' }); await waitFor(() => C.phase === 'player', 15000); const u = C.enemies[0], q = at(u.x, u.y - 80), c = scene();
+      ev('pointermove', q[0], q[1], 'touch'); if (!c.hoverUid) return 'the foe does not light under a finger';
+      ev('pointercancel', q[0], q[1], 'touch'); return !c.hoverUid || 'the foe stays lit after the finger is gone';
+    });
     await step('quiet bar: a tap beside a button does nothing, a tap above the bar reaches the scene, a tap on a pouch reaches the pouch', async () => {
       await toExterior({ camp: '1' }); const pouch = () => $('#action-bar .pouch');
       const open = () => !scene().busy && !$('#dock.hold') && pouch() && pouch().getBoundingClientRect().bottom <= innerHeight; // the strip grows in

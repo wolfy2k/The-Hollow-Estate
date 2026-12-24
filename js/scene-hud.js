@@ -52,7 +52,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  // before the tap handler, so a tip it raises survives
  cv.addEventListener('pointerdown',onCanvasTap);
  cv.addEventListener('pointerup',onCanvasRelease);
- cv.addEventListener('pointercancel',()=>{ scene().press=null; });
+ cv.addEventListener('pointercancel',onCanvasCancel);
  msgReset(); wayListen();
  cv.addEventListener('pointermove',onCanvasMove);
  // no preventDefault on 'contextlost': on a 2D canvas that forbids the restore (the opposite of WebGL)
