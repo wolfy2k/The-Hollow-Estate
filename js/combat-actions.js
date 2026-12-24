@@ -30,6 +30,7 @@ function unitInfo(u){ const st=unitStats(u);
    Tx('{rounds} rounds left',{rounds:u.dots.blight.rounds})}`);
  if(u.stun)sts.push(`★ ${Tx('Stunned — loses the next turn')}`);
  else if(u.dazed>0)sts.push(`☆ ${Txn(u.dazed,'Dazed: cannot be stunned for {n} round','Dazed: cannot be stunned for {n} rounds')}`);
+ if(u.open)sts.push(`<b class="gold">${Tx('Open: the next hit is a sure critical')}</b>`);
  if(u.mark>0)sts.push(`◎ ${Tx('Marked {mark} rounds',{mark:u.mark})} · ${
    Tx('+{pct}% damage taken',{pct:Math.round((TUNE.combat.markMult-1)*100)})}`);
  const g=guardOf(u);

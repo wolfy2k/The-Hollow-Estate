@@ -64,10 +64,13 @@ function foeScaleFor(e){
  const s=EXP.locScale; if(!s)return null;
  if(!e.boss&&mission().objective!=='captive')return foeSkilled(s,s.camp); // the captors are a set piece too
  const b=bossShares(mission()); return foeSkilled({hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg},s.camp); }
+/** How much longer ordinary foes last (TUNE.combat.sturdy). */
+function foeSturdy(){ const r=EXP.map.rooms[EXP.room],T=TUNE.combat.sturdy; if(r&&r.type==='boss')return 1;
+ return 1+((isExterior()?T.road:T.location)-1)*clamp(foeLevel()/T.fullCamp,0,1); }
 function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScaleFor(e);
  // boss HP is authored (a location boss scales by a share); interior minis too; road and location foes scale with their camp
  const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;
- const hp=Math.round(e.hp*sc*R(.92,1.08));
+ const hp=Math.round(e.hp*sc*foeSturdy()*R(.92,1.08));
  const pos=enemyPos(i);
  return {uid:uid(),side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,
   buffs:[],dots:{},stun:false,mark:0,dd:false,dead:false,big:!!e.big,small:!!e.small,

@@ -61,6 +61,32 @@
     const to = C.omen.to; h[2].hp = 100; h[3].hero.name = 'Test'; const n = G.graveyard.length; await killHero(h[3], 'test'); G.graveyard.length = n;
     return (C.omen && C.omen.to !== to) || 'the shadow still means the dead'; }
 
+  /** A spoiled big attack leaves the foe open: the next blow that lands is a sure crit, once; dead foes and plain stuns do not count. */
+  async function openCheck() {
+    const { C, foe, h } = await setup('wolf,servant'), hit = byKey(skillsOf(h[0]), 'oath') || skillsOf(h[0]).find(s => s.mult > 0), plain = { ...hit, crit: -999, fx: {} };
+    const strike = async t => { const hp = t.hp; C.phase = 'anim'; await skillTarget(h[0], plain, t, C, scene(), unitStats(h[0]), {}, true, 1); return hp - t.hp; };
+    skillStatus({ key: 'x' }, foe, unitStats(foe), { stun: 999 }, null); if (foe.open) return 'a plain stun opens a foe';
+    foe.stun = false; h[3].hp = 60; cast(C, foe); skillStatus({ key: 'x' }, foe, unitStats(foe), { stun: 999 }, null);
+    if (!foe.open || !statusOpen(foe)) return 'a stun that breaks the shadow does not open the foe, or its card does not say so';
+    if (targetPreview(h[0], plain, foe).crit !== 100) return 'the preview does not promise a crit';
+    const a = await strike(foe), again = foe.open; if (!(a > 0) || again) return 'the crit is not used up by the blow that lands';
+    const top = Math.round(unitStats(h[0]).dmg[1] * plain.mult * (1 + unitStats(h[0]).dmgPct / 100)), bot = Math.round(unitStats(h[0]).dmg[0] * plain.mult * TUNE.combat.critMult * (1 - unitStats(foe).prot / 100));
+    if (a < bot - 1) return 'not a crit: ' + a + ' of ' + bot + '-' + top;
+    foe.stun = false; foe.dazed = 0; TUNE.omen.chance = 0; skillBoons(h[0], h[3], { guard: 3 }); cast(C, foe); await turn(C, foe);
+    if (!foe.open) return 'a blow caught by the guard does not open the foe';
+    const s = ruleState(foe); foe.open = false; restoreRules([foe], [{ rules: s }]); if (!foe.open) return 'a reload closes it'; foe.open = false;
+    h[0].guard = h[3].guard = null; cast(C, foe); await turn(C, foe); return !foe.open || 'a blow that landed as meant opens the foe'; }
+  const statusOpen = u => { unitInfo(u); return /Open:/.test($('#preview').textContent); };
+
+  /** Ordinary foes last longer the further the camp, set pieces do not; the camp fire closes most wounds, a location's rest room few. */
+  async function sturdyCheck() {
+    const T = TUNE.combat.sturdy; await DEV.toExterior({}); const at = c => { EXP.foeDepth = campDepthOf(c) || 0; return foeSturdy(); };
+    const v = [at(0), at(6), at(T.fullCamp), at(20)]; if (v[0] !== 1 || v[1] <= 1 || v[1] >= T.road || v[2] !== T.road || v[3] !== T.road) return 'road: ' + v.join();
+    EXP.foeDepth = null; const room = EXP.map.rooms[EXP.room], type = room.type; room.type = 'boss'; const b = foeSturdy(); room.type = type; if (b !== 1) return 'a set piece got the bonus';
+    const hs = partyHeroes(); hs.forEach(x => { x.hp = 10; }); await restRoom(TUNE.exterior.restHeal);
+    const bad = hs.filter(x => x.hp < 10 + (maxHp(x) - 18) * .74 || x.hp >= maxHp(x)); if (bad.length) return 'the camp fire: ' + hs.map(x => x.hp + '/' + maxHp(x));
+    hs.forEach(x => { x.hp = 10; }); await restRoom(); return hs.every(x => x.hp <= 18) || 'a location rest heals like the camp fire'; }
+
   /** Ordinary turns: no skill twice in a row, none wasted, the target its kind goes for, never a foe that only stands there. */
   async function thinkCheck() {
     const { C, h } = await setup('wolf,widow,dancer,vodnik'); const [wolf, widow, dancer] = C.enemies;
@@ -93,6 +119,8 @@
     await step('foes: a shadow means the right hero, from its camp on, never in a boss\'s room', planCheck);
     await step('foes: the shadow costs a turn, the blow comes next round, after at least one hero', () => sureHits(roundCheck));
     await step('foes: ordinary turns: no repeats, nothing wasted, the target its kind goes for, never idle', () => sureHits(thinkCheck));
+    await step('foes: a spoiled big attack leaves the foe open for one sure crit', () => sureHits(openCheck));
+    await step('foes: sturdier the further the camp, and the camp fire closes most wounds', sturdyCheck);
     await step('foes: every region of the road has its own danger', regionCheck);
     await step('foes: guard, stun, a reload, the light and a death change it as they should', () => sureHits(answerCheck));
   }

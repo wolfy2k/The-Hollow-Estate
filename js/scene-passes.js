@@ -214,7 +214,7 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // 
  [...C.enemies].reverse().forEach(u=>drawUnit(ctx,u,t,dt));
  // plates last, so a later sprite can never paint over an earlier unit's bars
  const pq=scene()._plateQ||[]; scene()._plateQ=[]; pq.forEach(f=>f());
- drawOmenSigns(ctx,omen,t); omenGlow(ctx,C,omen);
+ drawOpenSigns(ctx,C); drawOmenSigns(ctx,omen,t); omenGlow(ctx,C,omen);
 }
 function drawEffects(ctx,t,dt){ const s=scene();
  fxRings(ctx,s,dt); fxProjectiles(ctx,s,t,dt); fxSlashes(ctx,s,dt); fxImpacts(ctx,s,dt); fxMoments(ctx,s,dt);

@@ -123,7 +123,7 @@
   }
   /** Enter a fight with chosen enemies; hp/stress are per hero (fractions of max / absolute). */
   /** &enemies=a,b &hp=.5,1 &stress=0,80 &level=N (shown level of the party) &cls=knight,witch,.. (the party's classes, front to back)
-      &pick=3|4|5 (their fourth skill) &omen=F[,H] (foe F, from 0, has cast its shadow, meant for hero H). */
+      &pick=3|4|5 (their fourth skill) &omen=F[,H] (foe F, from 0, has cast its shadow, meant for hero H) &open=F (foe F stands open). */
   async function toCombat(p) {
     await toExplore(p);
     partyHeroes().forEach((h, i) => { const c = (p.cls || '').split(',')[i];
@@ -142,6 +142,7 @@
       }
       if (st[i] != null) { u.hero.stress = st[i]; u.dispStress = st[i]; }
     });
+    if (p.open) { hideGuide(); C.enemies[nums(p.open)[0] || 0].open = true; }
     if (p.omen) { const [f, h] = nums(p.omen), e = C.enemies[f || 0], kind = FOE_KIND[e.key];
       hideGuide(); C.omen = { by: e.uid, kind, to: kind === 'wind' ? null : C.heroes[h || 0].uid, dest: h > 1 ? 1 : 4, acts: 0, age: 0, fast: false }; msgLine(omenSay(C.omen)); }
     return C;

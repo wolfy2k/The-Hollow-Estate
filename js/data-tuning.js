@@ -19,6 +19,9 @@ const TUNE={
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.4, // share of foe attacks aimed at the most hurt or marked hero (else random)
+  // ordinary foes outlast more blows the further the camp: x road / location HP from Camp fullCamp on, evenly less before (never in a
+  // boss's room; not in the Fit word, which was set with it in mind: docs/DESIGN-FOES.md)
+  sturdy:{road:1.5,location:1.1,fullCamp:12},
   foeKindFocus:.6,         // the same for foes that hunt (the most hurt) or frighten (the most stressed)
   fleeChance:.65, fleeStressOk:10, fleeStressFail:5, passStressHeal:3,
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
@@ -186,6 +189,7 @@ const TUNE={
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor): never a dead lantern, but the fire alone leaves
   // the party in Dim light (owner 2026-12-22, was 30/60); only oil brings back Bright, where the signposts read in full
   restTorchGain:10, restTorchFloor:30,
+  restHeal:.75,            // the camp fire also gives back this share of the HP each hero is missing (owner 2026-12-24)
   // composition by camp level: the last row with camp <= level applies. size = foes per fight (before the Weak/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
   foeMin:2, foeMax:4,

@@ -142,7 +142,7 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
   const m=skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100);
   const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
   const acc=clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
-  return {dmg:[lo,hi],acc,crit:skill.crit+ast.crit,
+  return {dmg:[lo,hi],acc,crit:t.open&&actor.side==='hero'?100:skill.crit+ast.crit,
    text:`${Tx('{lo}–{hi} dmg (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
  if(fx.heal||fx.healP)return {text:boonFacts(skill,ast,t)[0]};
  return {text:''}; }

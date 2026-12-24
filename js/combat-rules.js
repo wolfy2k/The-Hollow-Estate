@@ -106,7 +106,7 @@ async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||f
 /** The extra fields of a unit that a reload must bring back (snapshotCombat / resumeCombat); guard is kept by hero id. */
 function ruleState(u){ const g=u.guard&&unitByUid(u.guard.by);
  return JSON.parse(JSON.stringify({cd:u.cd||{},used:u.used||{},block:u.block||0,ward:u.ward||0,taunt:u.taunt||0,dazed:u.dazed||0,
-  omenRest:!!u.omenRest,lastSkill:u.lastSkill||null,
+  omenRest:!!u.omenRest,open:!!u.open,lastSkill:u.lastSkill||null,
   riposte:u.riposte||null,guard:g&&g.hero?{id:g.hero.id,r:u.guard.r}:null})); }
 function restoreRules(units,states){ units.forEach((u,i)=>{ const s=states[i]&&states[i].rules; if(!s)return;
   const {guard,...rest}=s; Object.assign(u,rest);

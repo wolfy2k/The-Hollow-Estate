@@ -56,7 +56,8 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    clog(Tx('{who}’s {skill} misses {target}.',{...unitT(actor),skill:skill.n,target:esc(t.name)}));
    updateHUD(); await gsleep(500); return; }
   const critChance=skill.crit+ast.crit;
-  const crit=Math.random()*100<critChance;
+  const open=!!t.open&&actor.side==='hero'&&skill.mult>0,crit=open||Math.random()*100<critChance; // combat-foes.js omenOpen
+  if(open)t.open=false;
   const fed=!fx.healIf||foeState(t,fx.healIf); // before the blow changes anything
   let dmg=0;
   if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t);

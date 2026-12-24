@@ -72,9 +72,13 @@ function omenSay(o,band=torchBand()){ const f=omenFoe(o),t=omenTargets(o)[0]; if
 /** Take the shadow away: how = 'strike' (the blow falls), 'broken' (the party stopped it: the lantern swells), 'gone' (nobody left to
     mean). What is left of it fades on stage (Combat.omenGone). */
 function omenEnd(how){ const C=EXP.combat; if(!C||!C.omen)return; C.omenGone={...C.omen,how,off:0}; C.omen=null; }
-/** The party stopped the attack of foe `u`. */
+/** The party stopped the attack of foe `u`: stunned, it stands open; dead, it only loses its shadow. */
 function omenBreak(u){ const C=EXP.combat; if(!C||!C.omen||C.omen.by!==u.uid)return; omenEnd('broken'); u.omenRest=true;
- clog(Tx('The shadow of {who} breaks.',unitT(u))); }
+ clog(Tx('The shadow of {who} breaks.',unitT(u))); if(!u.dead)omenOpen(u); }
+/** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open: the next blow that lands on it is a sure
+    crit (skillTarget). */
+function omenOpen(u){ u.open=true; sayOver(u,Tx('OPEN'),'#ffd76a',27);
+ clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u))); }
 /** The hero it was meant for has died: it looks for another, or fades. */
 function omenLost(u){ const C=EXP.combat,o=C&&C.omen; if(!o||o.to!==u.uid)return;
  const f=omenFoe(o),p=f&&omenPlan(f);
@@ -105,7 +109,7 @@ async function omenHit(u,sk,ts,saved,C){ C.threat=ts.map(t=>t.uid);
  if(saved)sayOver(ts[0],Tx('STEPS IN'),'#ffd76a',25);
  u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(TUNE.ms.omenBlow); u.lean=0;
  if(u.dead||EXP.combat!==C){ C.threat=null; return; }
- omenEnd('strike'); executeSkill(u,sk,ts); }
+ omenEnd('strike'); if(saved)omenOpen(u); executeSkill(u,sk,ts); }
 /** Nobody strikes before a hero could answer: a foe that is up again before any hero has acted since its shadow goes after the next one. */
 function omenFair(C){ const o=C.omen; if(!o||o.acts||C.queue[0]!==o.by)return;
  const i=C.queue.findIndex(id=>{ const h=unitByUid(id); return !!h&&h.side==='hero'&&!h.dead&&!h.stun; });

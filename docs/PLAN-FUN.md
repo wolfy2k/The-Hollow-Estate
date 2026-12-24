@@ -142,3 +142,4 @@ kinds of big attacks from Camp 1 (winds up), 3 (hunts), 6 (drags), 12 (frightens
 
 **Order of building:** 1. rules, icons and the four finished shadows; 2. smarter foes, kinds one after another, regions; 3. the open foe; 4. sturdier foes and the fire together;
 5. phone layout and the other shadows; 6. wagers at the fire (a sketch first).
+**Built (2026-12-24):** 1-4; rules in `docs/DESIGN-FOES.md`.

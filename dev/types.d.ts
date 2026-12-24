@@ -96,6 +96,7 @@ interface Unit {
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
   cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;
   /** Has just made a big attack or lost one: no shadow on its next turn. */ omenRest?: boolean;
+  /** Its big attack was spoiled: the next hero's blow that lands on it is a sure crit. */ open?: boolean;
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
   /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping

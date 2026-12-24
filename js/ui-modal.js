@@ -141,7 +141,7 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'stands you may also spend a week at home.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
-     +'only see it on the signpost just before it. Rest by the fire once (it heals, eases stress and relights the lantern), use oil '
+     +'only see it on the signpost just before it. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
      +'and food, then ride home safely or press on. Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
  <p style="margin:8px 0">${
@@ -153,8 +153,9 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
  <p style="margin:8px 0">${
    Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
      +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
-     +'for being dragged. Stun or kill the foe to break the shadow, or guard, heal and calm the hero before the blow. Ordinary attacks come '
-     +'without a word.')}</p>
+     +'for being dragged. Stun or kill the foe to break the shadow, or guard, heal and calm the hero before the blow. A foe that was '
+     +'stunned, or whose blow a guard has caught, stands <b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
+     +'Ordinary attacks come without a word.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '

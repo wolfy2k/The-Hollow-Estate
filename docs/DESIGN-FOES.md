@@ -8,6 +8,8 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
   before at least one hero has acted (`omenFair`). One shadow at a time; the same foe never twice in a row. Never in a boss's room (a location's boss, the captors).
 - **Answers:** stunning or killing the foe breaks the shadow. A guard or a taunt takes the blow; block, healing and calming soften it. A heavy blow hits whoever stands in the front two ranks when it
   falls, so stepping back helps.
+- **A spoiled attack leaves the foe open** (`omenOpen`, `Unit.open`): stunned while its shadow stands, or its blow caught by a guard or a taunt, it wears a gold sign (a cracked shield) and the next hero's
+  blow that lands on it is a sure critical. Killing the foe, stepping out of the way or a plain stun opens nothing.
 - **No hero at Death's Door is ever chosen** (chance hits may still find one).
 - **Ordinary attacks are not announced.** The small intent labels stay only in bosses' rooms, which the plan left as they were.
 - **The light:** Bright and Dim show the shadow, whom it means and the sign; Flickering only that something stands behind the foe; Pitch Black gives no warning.
@@ -19,6 +21,11 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
   four times in ten (`enemyFocusChance`); else anybody. A taunt always works, a guard always steps in, nobody aims at a hero at Death's Door on purpose.
 - A foe whose skills do not work from where it stands deals a Weak Blow and shuffles towards its place; it never just stands there.
 - Foes do not help each other (owner: too complex).
+
+## Sturdier foes and the camp fire (one change in two halves)
+- Ordinary foes last longer the further the camp: x1.5 HP on the road and x1.1 in locations from Camp 12 on, evenly less before (`TUNE.combat.sturdy`, `foeSturdy`). Set pieces (boss rooms) do not change.
+  The Fit word does not count it: it was measured with the word as it is.
+- The camp fire gives back 75 % of the HP each hero is missing (`TUNE.exterior.restHeal`), on top of the usual few. The owner chose this over healing after every won fight. Rest rooms in locations heal as before.
 
 ## The regions of the Mountain Road (`TUNE.exterior.regions`)
 From Camp 3 on about seven foes in ten (`regionShare`) come from the stretch's own pool, mostly of one kind: woods 3 (hunt), bog 6 (drag), quarries 9 (wind up), graves 12 (frighten), then the same four
@@ -32,4 +39,4 @@ frequent in the quarries and on the steps, rarer elsewhere (`heavy`). Nothing an
 
 ## A new foe
 `FOE_KINDS` (+ `WIND_ALL`), `python dev/make_shades.py <key>`, its line in `SHADES` (`js/scene-omens.js`). `npm run smoke -- foes` says what is missing.
-To look at one: `?fixture=combat&mission=adit&enemies=hulk,leech&omen=0` (`omen=F,H`: foe F, for hero H).
+To look at one: `?fixture=combat&mission=adit&enemies=hulk,leech&omen=0` (`omen=F,H`: foe F, for hero H; `open=F`: foe F stands open).

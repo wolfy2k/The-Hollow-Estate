@@ -102,17 +102,27 @@ const OMEN_SIGNS={
   g.closePath(); g.stroke(); g.beginPath(); g.ellipse(0,0,2,3.9,0,0,6.283); g.fill(); },
  drag(g){ g.lineWidth=2.4; g.beginPath(); g.moveTo(2.6,-7.2); g.lineTo(2.6,2.2); g.arc(-1.4,2.2,4,0,2.9); g.stroke();
   g.beginPath(); g.moveTo(-8,3.4); g.lineTo(-5.4,-1.8); g.lineTo(-2.7,3.4); g.closePath(); g.fill();
-  g.beginPath(); g.arc(2.6,-7.2,1.9,0,6.283); g.fill(); }};
+  g.beginPath(); g.arc(2.6,-7.2,1.9,0,6.283); g.fill(); },
+ /** Not a threat but a chance: the cracked shield of a foe that stands open. */
+ open(g){ g.beginPath(); g.moveTo(0,-8); g.quadraticCurveTo(3.2,-6,6.8,-6); g.quadraticCurveTo(7.4,3.4,0,8.6);
+  g.quadraticCurveTo(-7.4,3.4,-6.8,-6); g.quadraticCurveTo(-3.2,-6,0,-8); g.fill();
+  g.strokeStyle='#5a4012'; g.lineWidth=2; g.lineJoin='miter'; g.beginPath(); g.moveTo(1.6,-8.6); g.lineTo(-1.7,-3.4); g.lineTo(2,-.4);
+  g.lineTo(-1.2,3.2); g.lineTo(.8,9); g.stroke(); }};
+/** A sign on a plate: its corner, or on upright phones, where the plates touch, its lower edge. */
+function plateSign(ctx,q,kind,a,col,rim){ const r=PORTRAIT?12.5:14.5; ctx.save();
+ const disc=(y,rad,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(0,y,rad,0,6.283); ctx.fill(); };
+ ctx.globalAlpha=a; ctx.translate(PORTRAIT?q.x:q.x-q.w/2+1,PORTRAIT?q.bot-7:q.top);
+ disc(1.5,r+2,'rgba(0,0,0,.45)'); disc(0,r,col); ctx.lineWidth=1.6; ctx.strokeStyle=rim; ctx.stroke();
+ ctx.scale(r/14.2,r/14.2); ctx.fillStyle=ctx.strokeStyle='#fbe9cf'; ctx.lineCap=ctx.lineJoin='round';
+ OMEN_SIGNS[kind](ctx); ctx.restore(); }
+/** The gold sign on every foe that stands open. */
+function drawOpenSigns(ctx,C){ for(const u of C.enemies)if(u.open&&!u.dead&&u._plate)
+ plateSign(ctx,u._plate,'open',u.alpha==null?1:u.alpha,'#7a5a1c','#ffd76a'); }
 /** A dull red edge and the kind's sign on the plate of everyone who is meant; drawn after the plates. */
 function drawOmenSigns(ctx,m,t){ if(!m||!m.see||m.off)return; const a=omenEase((m.o.age-1.7)/.8); if(a<=0)return;
- const breath=a*(reducedMotion()?1:.72+.28*Math.sin(t*1.7)),r=PORTRAIT?12.5:14.5;
- const disc=(y,rad,col)=>{ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(0,y,rad,0,6.283); ctx.fill(); };
+ const breath=a*(reducedMotion()?1:.72+.28*Math.sin(t*1.7));
  for(const u of omenTargets(m.o)){ const q=u._plate; if(!q)continue; ctx.save();
   const edge=(w,col,e)=>{ ctx.lineWidth=w; ctx.strokeStyle=col; ctx.beginPath();
    ctx.roundRect(q.x-q.w/2-e,q.top-e,q.w+2*e,q.bot-q.top+2*e,6+e); ctx.stroke(); };
   edge(5,`rgba(190,58,44,${.2*breath})`,2); edge(1.8,`rgba(222,92,70,${.85*breath})`,1);
-  // the corner of the plate; on upright phones, where the plates touch, its lower edge
-  ctx.globalAlpha=a; ctx.translate(PORTRAIT?q.x:q.x-q.w/2+1,PORTRAIT?q.bot-7:q.top);
-  disc(1.5,r+2,'rgba(0,0,0,.45)'); disc(0,r,'#6d211b'); ctx.lineWidth=1.6; ctx.strokeStyle='#d98a68'; ctx.stroke();
-  ctx.scale(r/14.2,r/14.2); ctx.fillStyle=ctx.strokeStyle='#fbe9cf'; ctx.lineCap=ctx.lineJoin='round';
-  OMEN_SIGNS[m.o.kind](ctx); ctx.restore(); } }
+  ctx.restore(); plateSign(ctx,q,m.o.kind,a,'#6d211b','#d98a68'); } }
