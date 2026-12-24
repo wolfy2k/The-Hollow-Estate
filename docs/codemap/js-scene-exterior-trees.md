@@ -1,3 +1,3 @@
-# js/scene-exterior-trees.js · 234 lines
+# js/scene-exterior-trees.js · 232 lines
 Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
-Functions: extRidgeTile:9-56 extPineCache:57 extPineBoughs:79-128 extBirchCache:129-172 extRoadWallCache:173-219 extBoughSprite:220
+Functions: extRidgeTile:9 extRidgePaint:10-54 extPineCache:55 extPineBoughs:77-126 extBirchCache:127-170 extRoadWallCache:171-217 extBoughSprite:218

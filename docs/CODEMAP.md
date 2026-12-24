@@ -4,7 +4,7 @@ Index only. Functions of a file: `docs/codemap/js-<stem>.md` (or `dev-<stem>.md`
 Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files. Scripts load in this order (one shared global scope).
 
 ## js/ (load order)
-- js/scene-lantern-art.js (92) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
+- js/scene-lantern-art.js (94) The party's lantern as drawn in the world: a brass frame (bail, roof, posts, foot), smoked glass whose lit panes are the
 - js/core.js (95) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/i18n.js (68) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (91) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
@@ -48,11 +48,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark.js (305) Expedition preparation screen: objective, party of four, provisions.
 - js/embark-drag.js (79) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (197) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
+- js/scene-layers.js (135) What never changes is painted once. The scene is drawn every frame, but most of it only moves or stands: a far ridge slides by,
 - js/scene-paint.js (48) Figures traced from their paintings (dev/trace_figure.py -> assets/fig/<name>.js: nested colour layers per body part, see
 - js/scene-paint-rig.js (172) The skeleton of the heroes: a pose (hips, knees, ankles, foot roll, arm swing, cloth) for any moment of a walk, a run, a breath
 - js/scene-paint-run.js (36) The run of the heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
 - js/scene-paint-heroes.js (186) The rig specs of the heroes (scene-paint-rig.js), and how large every figure is. A hero is built from a parts sheet
-- js/scene-puppet.js (229) Living figures. When a hero or a foe joins the scene his parts are drawn ONCE from their traced outlines (scene-paint.js), with
+- js/scene-puppet.js (249) Living figures. When a hero or a foe joins the scene his parts are drawn ONCE from their traced outlines (scene-paint.js), with
 - js/scene-fx.js (151) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-message.js (123) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
 - js/scene-hud.js (266) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
@@ -60,45 +61,46 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-lantern.js (75) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (78) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-ways.js (52) The ways on in the walking belt: every signpost board, door and trail of the scene as a pouch, an icon over one word.
-- js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-- js/scene-fx-draw.js (204) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
-- js/scene-passes.js (242) Canvas exploration, combat and particle/floater render passes.
-- js/scene-exterior-sprites.js (235) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
-- js/scene-exterior-trees.js (234) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
-- js/scene-exterior-sky.js (198) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
-- js/scene-exterior-road.js (329) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
-- js/scene-exterior.js (162) Kingdom Two Crowns-inspired horizontal winter side-scroller for
-- js/scene-bg.js (39) Canvas background entry point (road or estate room) and the light on the floor under the party.
-- js/scene-bg-fx.js (36) Canvas atmosphere: edge vignette and drifting snow.
-- js/scene-sprites.js (178) Canvas sprites: drawSprite (a living figure, scene-puppet.js), its ground shadow, the walk and the run, death.
+- js/scene-pace.js (33) The safety net for a phone that cannot keep up. The stage is drawn 60 times a second; on a screen that refreshes 120 times, every
+- js/scene-render.js (272) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
+- js/scene-fx-draw.js (201) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
+- js/scene-passes.js (251) Canvas exploration, combat and particle/floater render passes.
+- js/scene-exterior-sprites.js (234) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
+- js/scene-exterior-trees.js (232) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
+- js/scene-exterior-sky.js (184) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
+- js/scene-exterior-road.js (315) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
+- js/scene-exterior.js (158) Kingdom Two Crowns-inspired horizontal winter side-scroller for
+- js/scene-bg.js (28) Canvas background entry point (road or estate room) and the light on the floor under the party.
+- js/scene-bg-fx.js (35) Canvas atmosphere: edge vignette and drifting snow.
+- js/scene-sprites.js (145) Canvas sprites: drawSprite (a living figure, scene-puppet.js), its ground shadow, the walk and the run, death.
 - js/scene-poses.js (17) Which pose a standing hero is in: breathing part by part (idle) or flinching from a blow (hit). With reduced motion he keeps
-- js/scene-figures.js (245) Canvas figures: idle poses, drawSprite/drawUnit, death dissolve.
-- js/scene-plates.js (214) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
+- js/scene-figures.js (240) Canvas figures: idle poses, drawSprite/drawUnit, death dissolve.
+- js/scene-plates.js (227) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-omens.js (161) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
 - js/scene-doors.js (202) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (168) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
-- js/scene-interior-art.js (202) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
+- js/scene-interior-art.js (242) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
 - js/scene-interior-decor.js (331) Furniture of the estate rooms: what hangs where between the doors (intPlan), windows, stairs, portraits, sconces, hearth,
 - js/scene-interior-rooms.js (285) What tells one estate room from another: the look table (INT_ROOMS: what stands on the wall and on the floor), the stone walls,
-- js/scene-interior-doors.js (143) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
-- js/scene-interior-mine.js (249) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
+- js/scene-interior-doors.js (148) Doors built into the estate's walls: a stone doorway with a real passage behind it, two leaves that stand closed (unexplored),
+- js/scene-interior-mine.js (248) The Drowned Mine, drawn with the estate's perspective model (scene-interior.js): hewn rock walls, the timbered roof, rails and
 - js/scene-interior-mine-decor.js (227) What stands in the chambers of the Drowned Mine: pieces on the rock face (side drifts, ore, lagging, tools, bullion, the saint's
-- js/scene-interior-summit-land.js (50) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
-- js/scene-interior-summit-scape.js (177) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
-- js/scene-interior-summit-ground.js (97) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
+- js/scene-interior-summit-land.js (59) The Summit is out of doors, not a room: its clearings are a side-scrolling landscape of its own
+- js/scene-interior-summit-scape.js (173) The Summit's own landscape: a Bohemian mountain of 1012 m, not the Alps. It scrolls sideways like the road but
+- js/scene-interior-summit-ground.js (98) The near half of the summit's landscape: rimed spruces behind the trail (a wood low down, stunted trees higher up,
 - js/scene-interior-summit-snow.js (106) The snow of the summit close up: the ridge trail (trodden, its edges banked, boot prints in it) and the slope below it
-- js/scene-props.js (343) Canvas doors and room objects (curios) for the exploration scene.
+- js/scene-props.js (337) Canvas doors and room objects (curios) for the exploration scene.
 - js/scene-props-rooms.js (257) Estate curio, rest and boss room props (grave, dining table, confessional, rubble, cot, Steward's keys). The art is baked once
-- js/scene-props-mine.js (162) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
-- js/scene-props-summit.js (296) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
-- js/scene-exterior-props.js (317) Central weathered wooden crossroads signpost with adaptive forward boards
-- js/scene-exterior-coach.js (172) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
+- js/scene-props-mine.js (159) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
+- js/scene-props-summit.js (293) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
+- js/scene-exterior-props.js (323) Central weathered wooden crossroads signpost with adaptive forward boards
+- js/scene-exterior-coach.js (170) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
 - js/scene-camp-art.js (177) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
-- js/scene-exterior-shrines.js (222) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
-- js/scene-exterior-life.js (88) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
-- js/scene-exterior-camp.js (349) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
+- js/scene-exterior-shrines.js (218) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
+- js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
+- js/scene-exterior-camp.js (345) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (161) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (183) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
@@ -106,9 +108,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-wager.js (99) Wagers by the camp fire: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
 - js/expedition-dark.js (54) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (53) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
-- js/expedition-exterior.js (293) Endless exterior expedition ("The Mountain Road"): lazy forward-only
+- js/expedition-exterior.js (295) Endless exterior expedition ("The Mountain Road"): lazy forward-only
 - js/expedition-map.js (76) The road map panel (M): the trail walked, the crossroads in reach, its buttons.
-- js/expedition-walk.js (183) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-walk.js (185) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (229) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (97) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
@@ -123,13 +125,14 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
-- dev/dev-checks.js (652) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
+- dev/dev-checks.js (672) Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (237) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
+- dev/dev-perf.js (75) Plays the game's heaviest scenes for a few seconds each and lists how smoothly this very phone drew them, at full quality (the
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1061) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
@@ -141,8 +144,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 ## css/
 - css/base.css (529) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
    cells (things to press). One rule each; a page may lay them out, never repaint them.:101 · Backdrops & Title Screen:136 · Shell, Topbar, Tabs & Hero Cards:198 · Place Banners:249 · Modals & Map Nodes:250 · Embark, Destinations & Party Slots:345 · Short Landscape & Portrait Overrides:425 · Checklist, Toast, Spend Feedback & Mobile Topbar:446
-- css/expedition.css (713) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:62 · Message Panel:126 · Bottom Dock & Action Bar:160 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):205 · Skill Cards, Minimap, Lantern & Spoils Panels:239 · Expedition Summary Overlay:319 · Short Landscape Variant:348 · Portrait Variant:407 · Fullscreen, Turn Status & Very Short Landscape:514 · Combat Supplies:566 · Portrait Combat & 2x2 Skill Grid:569 · Fight Belt (combatBelt):653 · Card of a Tapped Figure (unitInfo):666
+- css/expedition.css (714) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:62 · Message Panel:126 · Bottom Dock & Action Bar:160 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):205 · Skill Cards, Minimap, Lantern & Spoils Panels:239 · Expedition Summary Overlay:319 · Short Landscape Variant:348 · Portrait Variant:407 · Fullscreen, Turn Status & Very Short Landscape:514 · Combat Supplies:566 · Portrait Combat & 2x2 Skill Grid:569 · Fight Belt (combatBelt):654 · Card of a Tapped Figure (unitInfo):667
 - css/fonts.css (55) sections: 
 - css/village.css (761) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:92 · Over the map: plan tray, first steps:129 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):137 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:177 · Pages in modals:200 · Supplies page: storehouse list, curios beside the heirloom broker:321 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:351 · Life:410 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:750
 
-Total JS: 19886 lines in 117 files.
+Total JS: 20033 lines in 119 files.

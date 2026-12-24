@@ -184,7 +184,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
    but ask once with a small card at boot. The answer counts as an explicit choice (motionSet). */
 function maybeAskMotion(){ const st=settings();
- if(/[?&](fixture|smoke|compare)=/.test(location.search))return; // the dev harness drives its own boot
+ if(/[?&](fixture|smoke|compare|perf)=/.test(location.search))return; // the dev harness drives its own boot
  if(st.motionSet||st.motionAsked||!window.matchMedia||!matchMedia('(prefers-reduced-motion: reduce)').matches||$('.motion-ask'))return;
  const el=document.createElement('div'); el.className='motion-ask'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',
    Tx('Reduced motion'));

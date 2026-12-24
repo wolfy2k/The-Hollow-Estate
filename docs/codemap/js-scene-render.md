@@ -1,3 +1,3 @@
-# js/scene-render.js · 280 lines
+# js/scene-render.js · 272 lines
 Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-Functions: startLoop:7 toVirtual:17 drawScene:22-75 sceneEase:76 sceneBlur:97 sceneJolt:107 sceneTimers:117 sceneCamera:127-183 sceneLight:184 sceneFigureLight:187 figurePools:190 lightHole:194 sceneDarkness:203 sceneLantern:227 sceneOverlays:245 sceneGrade:273
+Functions: startLoop:7 toVirtual:18 drawScene:23-72 sceneEase:73 sceneBlur:94 sceneJolt:104 sceneTimers:114 sceneCamera:124-180 sceneLight:181 sceneFigureLight:184 figurePools:187 lightHole:192 sceneDarkness:196 sceneLantern:225 sceneOverlays:240 sceneRim:262 sceneGrade:267

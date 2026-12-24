@@ -1,4 +1,4 @@
-# js/scene-puppet.js · 229 lines
+# js/scene-puppet.js · 249 lines
 Living figures. When a hero or a foe joins the scene his parts are drawn ONCE from their traced outlines (scene-paint.js), with
-Consts: PUPPETS:16 FIG_DOWN:20 FIG_DIM:20 FIG_CAST:141 FIG_OPS:151 BEND:158 POSED:181
-Functions: figRoad:22 figOf:23 figAsp:25 figKind:27 figKeep:31 figWant:35 figSource:39 figPrepare:42 figFoes:45 figFrame:49 figFree:54 figDrop:56 figRelease:59 figPump:65 figCanvas:74 figBright:77 figInk:84-125 figSwap:126 figRim:130 figSoft:133 figShadow:143 figOp:152 figOps:154 figFit:161 figBend:168 figLay:177 figUnpose:182 figPoseKey:183 figPosed:185 figSoftOf:195 figShown:205 figTone:212 figHue:216 figUnitTone:218 figFight:220 figGlow:223
+Consts: PUPPETS:20 FIG_DOWN:24 FIG_DIM:24 FIG_CAST:152 FIG_LOOP:159 FIG_RUN:159 FIG_OPS:173 BEND:181 POSED:205
+Functions: figRoad:26 figOf:27 figAsp:29 figKind:31 figKeep:35 figWant:39 figSource:43 figPrepare:46 figFoes:49 figFrame:53 figFree:58 figDrop:60 figRelease:64 figPump:70 figCanvas:82 figBright:85-136 figSwap:137 figRim:141 figSoft:144 figShadow:154 figOp:174 figOps:176 figFit:184 figBend:191 figLay:201 figUnpose:206 figPoseKey:207 figPosed:209 figPicture:214 figSoftOf:218 figShown:223 figTone:232 figHue:236 figUnitTone:238 figFight:240 figGlow:243

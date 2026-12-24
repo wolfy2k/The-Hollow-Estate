@@ -22,6 +22,10 @@ strength and foe source), `npm run sim -- runs` (camps walked per road run befor
 week economy and progress under a stated spending policy; `--vs` compares variants). `npm run verify` runs `npm run sim -- selftest`
 when a file the simulator loads changes. Same command, same numbers. `npm run sim -- report` refreshes the measured tables of `docs/BALANCE-DATA.md`. What it models and how to read it: `docs/BALANCE-TOOLS.md`.
 
+## Is it fast enough for a phone?
+- `npm run perf [-- roadWalk camp --detail --time --json]` counts what 18 scenes cost at phone size (412x780) and fails over the limits in `BUDGET` (`tools/perf.mjs`). Counts, not milliseconds: the same on every computer. *heaviest* is the heaviest single frame: the stutter one feels when a room is entered or a fight begins; `--detail` says which pass it was. *made 9 +22*: 9 pictures made inside frames, 22 beside them in idle moments (those cost no frame). `npm run verify` runs the scenes a change can slow down.
+- **On a real phone: open the game with `?perf=1`** (web build: `?k=<secret>&perf=1`), or Dev menu > *Speed test of this phone* on the title. It plays 11 scenes by itself (about two minutes) at full quality and lists pictures per second, late ones, the longest wait and our own code's time, with a button to copy it all. It keeps its storage in memory: the player's save is never touched. `&scenes=walking,fight` plays only those, `?perf=go` starts at once (`dev/dev-perf.js`).
+
 ## Frame benchmark on the real GPU
 `npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
 smoke are headless with `--disable-gpu`, i.e. software raster, which is 10-20x slower and says nothing about a GPU), wraps the canvas passes from

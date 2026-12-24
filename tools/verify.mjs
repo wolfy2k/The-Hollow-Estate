@@ -3,6 +3,7 @@
    Looks at what git says changed (working tree + staged + untracked, vs --base, default HEAD), then runs in parallel:
      - tsc (only if a js/dev/ts file changed), tools/check.mjs (always, ~0.5 s)
      - only the smoke suites that cover the changed files (map: RULES below). Nothing for docs / art / audio.
+     - the speed limits of the scenes a change can slow down (map: PERF_RULES below; `npm run perf`)
      - the balance simulator's selftest (`npm run sim -- selftest`, ~1 s) when a file it loads changes (SIM_RE below)
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
@@ -49,6 +50,13 @@ const RULES = [
    loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
 const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-growth|embark'
   + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
+/* What a change can slow down: these scenes are counted and held to the limits in tools/perf.mjs (~3 s a scene). First match wins. */
+const PAGES = ['title', 'newGame', 'village', 'embark'], ROAD = ['roadStand', 'roadWalk', 'roadStorm', 'camp', 'roadFight', 'fightStart'];
+const HOUSE = ['estate', 'estateWalk', 'roomFight', 'fight', 'mine', 'mineWalk', 'summit', 'summitWalk'];
+const PERF_RULES = [[/^js\/(village|hub|embark|title)[\w-]*\.js$|^css\//, PAGES], [/^js\/scene-exterior[\w-]*\.js$|^js\/scene-camp-art\.js$/, ROAD],
+  [/^js\/scene-interior[\w-]*\.js$|^js\/scene-props[\w-]*\.js$/, HOUSE], [/^js\/scene-[\w-]*\.js$/, [...ROAD, ...HOUSE]],
+  [/^js\/expedition-(walk|exterior)\.js$/, ['roadWalk', 'estateWalk', 'mineWalk', 'summitWalk']],
+  [/^tools\/perf|^index\.html$/, [...PAGES, ...ROAD, ...HOUSE]]];
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const opt = (n, d) => (args.find(a => a.startsWith(n + '=')) || '').slice(n.length + 1) || d;
@@ -77,6 +85,10 @@ if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
 for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s], smoke: true });
 if (wanted.includes('road') || wanted.includes('visit')) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
+
+const slow = new Set(flag('--full') ? [...PAGES, ...ROAD, ...HOUSE] : []);
+for (const f of changed) (PERF_RULES.find(([re]) => re.test(f)) || [0, []])[1].forEach(x => slow.add(x));
+if (slow.size) tasks.push({ name: `perf (${slow.size} scenes)`, cmd: process.execPath, argv: ['tools/perf.mjs', ...slow, '--jobs=2'] });
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
 console.log('verify: ' + plan + (needTypes ? '' : ' (types skipped)'));

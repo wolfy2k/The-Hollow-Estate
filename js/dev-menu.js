@@ -11,7 +11,7 @@ const DEVM={open:false,on:false,scr:'',tick:0,slot:0};
 (function devMenuBoot(){
  const q=new URLSearchParams(location.search),v=q.get('devmenu');
  try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
-  DEVM.on=v==='1'||(localStorage.getItem(DEVM_KEY)==='1'&&!/[?&](fixture|smoke|compare)=/.test(location.search)); }catch(e){}
+  DEVM.on=v==='1'||(localStorage.getItem(DEVM_KEY)==='1'&&!/[?&](fixture|smoke|compare|perf)=/.test(location.search)); }catch(e){}
 })();
 /** Which dev page fits right now: title, village, embark, road, estate, combat or summary. */
 function devScreen(){
@@ -162,7 +162,7 @@ const DEV_ACTS={
  light:devLight, phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal, obj:devObjective,
  endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
  win:devWin, kill1:devKillOne, lose:devLose, foes1:devFoes1, stress:devStress,
- sp1:()=>devSpeed(1), sp2:()=>devSpeed(2), sp4:()=>devSpeed(4), wipe:devWipeSave, hide:devHide};
+ sp1:()=>devSpeed(1), sp2:()=>devSpeed(2), sp4:()=>devSpeed(4), wipe:devWipeSave, hide:devHide, perf:()=>{ location.search='?perf=1'; }};
 /* ---------- the drawer ---------- */
 const DEV_CAMPAIGN=[
  ['Treasury',[['+100 gold','g100'],['+1000 gold','g1000'],['Gold 0','g0'],['+10 crests','cr10'],['+10 busts','bu10']]],
@@ -177,7 +177,7 @@ const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['Full lantern','light
 const DEV_END=['End the expedition',[['Success','endOk'],['Failure (spoils lost)','endBad']]];
 /** Sections of the dev drawer for a screen: [title, [[label, key], ...]] each. */
 function devSections(scr){
- if(scr==='title')return [['Start',[['Quick start: built village','quick']]]];
+ if(scr==='title')return [['Start',[['Quick start: built village','quick'],['Speed test of this phone','perf']]]];
  if(scr==='village'||scr==='embark')return DEV_CAMPAIGN;
  if(scr==='combat')return [['Fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],['Lose (party dies)','lose']]],
   ['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress'],['Full lantern','light']]]];

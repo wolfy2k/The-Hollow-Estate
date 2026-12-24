@@ -29,11 +29,24 @@ const SCENES = {
   roadStand: { q: 'fixture=exterior&start=0&depth=1' }, roadWalk: { q: 'fixture=exterior&start=0&depth=1', act: WALK },
   roadStorm: { q: 'fixture=exterior&start=5&depth=9' }, camp: { q: 'fixture=exterior&camp=2' },
   roadFight: { q: 'fixture=exterior&depth=2&road=ambush' }, estate: { q: 'fixture=explore' }, estateWalk: { q: 'fixture=explore', act: WALK },
+  // the first moments of something new: the stage changes under the players' eyes, and that must not make one long frame
+  fightStart: { q: 'fixture=exterior&start=0&depth=1', act: 'devAmbush()', skip: 1 }, roomFight: { q: 'fixture=explore', act: WALK, skip: 1, n: 400 },
+  mineWalk: { q: 'fixture=explore&mission=adit', act: WALK, skip: 1, n: 400 },
+  summitWalk: { q: 'fixture=explore&mission=steps', act: WALK, skip: 1, n: 400 },
+ 
   fight: { q: 'fixture=combat&enemies=hound,servant,ghoul,doll' }, mine: { q: 'fixture=explore&mission=adit' }, summit: { q: 'fixture=explore&mission=steps' },
 };
-/** The limits. calls: draw commands per frame · fill: screens covered per frame · made: pictures made while playing ·
- *  mb: canvas memory · styles: page updates per second · anims: endless animations that wake the page every frame. */
-const BUDGET = { calls: 1e9, fill: 1e9, made: 1e9, mb: 1e9, styles: 1e9, anims: 1e9 };
+/** The limits, a quarter above what was measured when they were set. calls: draw commands per frame · fill: screens covered per frame ·
+ *  grad: gradients made per frame · fresh: canvases changed and shown in the same frame (the browser stops to finish them) ·
+ *  costly: blurs and filters per frame · peak: draw commands of the heaviest single frame, the one that is felt as a stutter ·
+ *  made: pictures made inside frames (those made beside them, a few ms at a time, are only shown after the +) · mb: canvas memory · styles: page updates per second ·
+ *  anims: endless animations that wake the page every frame. Over a limit: find the pass with --detail, then paint what stands still
+ *  once (js/scene-layers.js). Raise a limit only for something the player can see and that is worth it. */
+const BUDGET = { calls: 330, fill: 9.5, grad: 10, fresh: 1, costly: .3, peak: 1000, made: 20, mb: 90, styles: 14, anims: 0,
+  roadWalk: { calls: 750, fill: 11 }, roadStorm: { calls: 400, fill: 11.5 }, camp: { calls: 400, fill: 11.5 },
+  // these walk into a fight: eight nameplates and rank marks appear with it
+  estateWalk: { calls: 550, made: 45, fresh: 1.5 }, roomFight: { calls: 450, made: 55 }, fightStart: { made: 30 },
+  mineWalk: { calls: 450 }, summitWalk: { calls: 550, made: 55 }, title: { styles: 3, mb: 10 } };
 const PASSES = ['extDrawSky', 'extDrawMountains', 'extDrawRidgesAndShafts', 'extDrawMidForest', 'extDrawRoadside', 'extDrawRoad', 'extDrawFrozenStream',
   'extCampAtmosphere', 'extCampPartyFire', 'bgStepBack', 'bgEdgeVignette', 'bgFloorLight', 'bgSnow', 'drawInteriorBG', 'drawInteriorFront', 'drawSummitFront',
   'drawExteriorForeground', 'exploreExteriorProps', 'intProps', 'exploreParty', 'exploreLantern', 'drawCombat', 'drawPlates', 'drawSprite',
@@ -67,21 +80,23 @@ async function open(B, name, dpr) { const s = SCENES[name];
 /** Everything the game gets ready in the background (the party's figures, the foes of the road) is a load of its own, over within
  *  seconds: no more foes are asked for, and what is under way is finished at once. True when nobody on stage is still waited for. */
 const CALM = `(()=>{ if(typeof figRound==='undefined'||!EXP)return true; figRound++;
-  while(figQ.length){ const q=figQ.shift(); while(!q.job.next().done); } return [...figStage].every(n=>PUPPETS[n].kind); })()`;
+  while(figQ.length){ const q=figQ.shift(); while(!q.job.next().done); }
+  if(typeof INT_JOBS!=='undefined'){ if(INT_JOBS.size){ for(const j of INT_JOBS.values())intFinish(j.job); INT_JOBS.clear(); return false; } }
+  return [...figStage].every(n=>PUPPETS[n].kind); })()`;
 const calm = async B => { for (let i = 0; i < 80 && !(await B.ev(CALM)); i++) await sleep(100); };
 /** One scene: once its first pictures are there, the counts of ~1.5 s of play. */
-async function count(B, name) { const s = SCENES[name]; await open(B, name, 2.625);
+async function count(B, name) { const s = SCENES[name], most = s.n || 90; await open(B, name, s.n ? 1 : 2.625); // a long watch: small pixels
   const t0 = Date.now(); await sleep(s.page ? 1700 : 900); await calm(B); // settled = no new picture for 0.7 s (at most 6 s)
   while (Date.now() - t0 < 6000 && await B.ev('__PF.quiet()<700')) await sleep(100); await calm(B);
   await B.ev(`__PF.wrap(${JSON.stringify(PASSES)})`); if (!s.page) await B.ev('__PF.clock()');
-  if (s.act) { await B.ev(s.act + ';0'); await sleep(s.page ? 500 : 900); }
-  if (s.page && s.act) await sleep(1000);
-  const [r0] = await metric(B, 'RecalcStyleCount'), t1 = Date.now(); await B.ev('__PF.start()');
-  await sleep(1500); if (!s.page) for (let i = 0; i < 200 && (await B.ev('__PF.frames')) < 30; i++) await sleep(100);
+  if (!s.page) await B.ev(`__PF.arm(${s.skip || (s.act ? 54 : 6)},${most})`);
+  if (s.act) { await B.ev(s.act + ';0'); if (s.page) await sleep(1500); }
+  const [r0] = await metric(B, 'RecalcStyleCount'), t1 = Date.now(); if (s.page) { await B.ev('__PF.start()'); await sleep(1500); }
+  else for (let i = 0; i < 1200 && (await B.ev(`__PF.on||__PF.frames<${most}`)); i++) await sleep(50);
   const [r1] = await metric(B, 'RecalcStyleCount'), secs = (Date.now() - t1) / 1000, anims = await B.ev('__PF.busyAnims()');
   await B.cdp('HeapProfiler.collectGarbage'); const F = await B.ev('__PF.stop()'), sum = k => Object.values(F.rows).reduce((a, r) => a + r[k], 0), n = Math.max(1, F.frames);
   return { name, page: !!s.page, calls: s.page ? 0 : Math.round((sum('calls') + sum('off')) / n), fill: s.page ? 0 : +((sum('area') + sum('offArea')) / n / F.screen).toFixed(1),
-    grad: Math.round(sum('grad') / n), costly: +(sum('costly') / n).toFixed(1), fresh: +(sum('fresh') / n).toFixed(1), made: F.made, mb: Math.round(F.held), images: Math.round(F.images),
+    grad: Math.round(sum('grad') / n), costly: +(sum('costly') / n).toFixed(1), fresh: +(sum('fresh') / n).toFixed(1), made: F.made, beside: F.beside, peak: F.peak, who: F.who, mb: Math.round(F.held), images: Math.round(F.images),
     styles: s.page ? Math.round((r1 - r0) / secs) : 0, anims, rows: F.rows, n, screen: F.screen }; }
 
 /** Main-thread CPU ms per frame (thread time, so waiting for the painter does not count), at a tiny canvas: script + hand-over. */
@@ -104,12 +119,13 @@ if (flag('time')) await session(async B => { for (const n of todo) if (res[n]) r
 
 const over = [];
 for (const n of todo) { const r = res[n]; if (!r) continue;
-  const lim = { ...BUDGET, ...(BUDGET[n] || {}) }; for (const k of ['calls', 'fill', 'made', 'mb', 'styles']) if (r[k] > lim[k]) over.push(`${n}: ${k} ${r[k]} > ${lim[k]}`);
+  const lim = { ...BUDGET, ...(BUDGET[n] || {}) }; for (const k of ['calls', 'fill', 'grad', 'fresh', 'costly', 'peak', 'made', 'mb', 'styles']) if (r[k] > lim[k]) over.push(`${n}: ${k} ${r[k]} > ${lim[k]}`);
   if (r.anims.length > lim.anims) over.push(`${n}: animations on the main thread: ${r.anims.join(', ')}`);
   if (flag('json')) continue;
-  console.log(n.padEnd(11) + (r.page ? `page updates ${String(r.styles).padStart(3)}/s`.padEnd(46) : `calls ${String(r.calls).padStart(4)}  screens ${String(r.fill).padStart(5)}  gradients ${String(r.grad).padStart(3)}  waits ${r.fresh.toFixed(1).padStart(4)}`.padEnd(56))
-    + `made ${String(r.made).padStart(3)}  canvases ${String(r.mb).padStart(4)} MB  images ${String(r.images).padStart(3)} MB${r.costly ? '  blur/filter ' + r.costly : ''}`
+  console.log(n.padEnd(11) + (r.page ? `page updates ${String(r.styles).padStart(3)}/s`.padEnd(61) : `calls ${String(r.calls).padStart(4)}  screens ${String(r.fill).padStart(5)}  gradients ${String(r.grad).padStart(3)}  waits ${r.fresh.toFixed(1).padStart(4)}  heaviest ${String(r.peak).padStart(4)}`.padEnd(56))
+    + `  made ${String(r.made).padStart(3)} +${String(r.beside).padStart(2)}  canvases ${String(r.mb).padStart(4)} MB  images ${String(r.images).padStart(3)} MB${r.costly ? '  blur/filter ' + r.costly : ''}`
     + (r.cpu ? `  CPU ${r.cpu.frame == null ? r.cpu.load.toFixed(0) + '%' : r.cpu.frame.toFixed(1) + ' ms/frame'}` : '') + (r.anims.length ? '  main-thread anims: ' + r.anims.slice(0, 3).join(' ') : ''));
+  if (flag('detail') && r.who) console.log('    heaviest frame: ' + Object.entries(r.who).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(', '));
   if (flag('detail') && !r.page) for (const [k, v] of Object.entries(r.rows).sort((a, b) => b[1].area + b[1].offArea - a[1].area - a[1].offArea).slice(0, 18))
     console.log(`    ${k.padEnd(24)} calls ${(v.calls / r.n).toFixed(0).padStart(4)}  screens ${(v.area / r.n / r.screen).toFixed(2)}  waits ${(v.fresh / r.n).toFixed(1)}  off ${(v.off / r.n).toFixed(0).padStart(3)} / ${(v.offArea / r.n / r.screen).toFixed(2)}  gradients ${(v.grad / r.n).toFixed(0)}`); }
 if (flag('json')) console.log(JSON.stringify(res, (k, v) => k === 'rows' ? undefined : v));

@@ -54,7 +54,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
      Lantern and bar fade in after a short delay, so a cached start shows none. Skipped for dev/test URLs. -->
 <script src="js/scene-lantern-art.js"></script>
 <script>(function(){
-if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))return;
+if(/[?&](seed|fixture|smoke|compare|perf)=/.test(location.search))return;
 var ART=60,TOTAL=177, // rough download weights: a script = 1, the painting = ART; a wrong total only skews the bar
  sum=0,shown=0,over=false,el=document.createElement('div');
 el.id='boot';el.setAttribute('aria-hidden','true');el.innerHTML='<canvas></canvas><i class="boot-bar"><b></b></i>';
@@ -83,8 +83,8 @@ setTimeout(done,4000); // a slow or missing file never locks the player out
 Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();</script>
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
-<!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','skills','foes','wager','errand','mine','summit','works','visits','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= ?perf= in the URL. See dev/dev-core.js -->
+<script>if(/[?&](seed|fixture|smoke|compare|perf)=/.test(location.search))document.write(['core','perf','fixtures','smoke','checks','skills','foes','wager','errand','mine','summit','works','visits','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>

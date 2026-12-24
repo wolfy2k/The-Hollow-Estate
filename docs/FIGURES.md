@@ -72,16 +72,17 @@ its painting and its size.
   stage first): each part is drawn from its outlines (`pkFill`, colours brightened by `figBright`), the light of the *whole standing
   figure* (`lightLayers`: lantern side warm, far shoulder moonlit) is laid on every part in the part's own shape, and
   parts plus their ink are packed onto one canvas (`art`, about 1 MB a hero; the ink copies lie `ink` px below). Outlines are then thrown away.
-- **Every frame** (`figPosed`): `pkHeroParts` gives each part's place in the pose; first all ink copies, then all parts are laid
-  on the hero's own small canvas (`POSED[slot]`), so the outline runs round the whole figure only. A skirt or cloak is bent in as few
-  straight strips as show no difference (`figBend`, `BEND.tol` px). 25-75 copies a pose, no filters, nothing stored per frame. The canvas is
-  laid again only when the pose changed. Never draw outlines, use `ctx.filter` or make a canvas per frame here.
+- **Every frame** (`figPosed`, `figLay`): `pkHeroParts` gives each part's place in the pose; first all ink copies, then all parts are
+  laid **straight on the stage**, so the outline runs round the whole figure only. A skirt or cloak is bent in as few straight
+  strips as show no difference (`figBend`, `BEND.tol` px). 25-80 copies a pose, no filters, no canvas in between: composing the hero
+  on a canvas of his own first made the browser wait up to 30 ms a frame. Only a figure that fades, flashes, glows or dies needs one
+  picture of the whole (`figPicture`). Never draw outlines, use `ctx.filter` or make a canvas per frame here.
 - **Soft shapes**: the halo and the cast shadow of the standing figure are made once; walking and running they follow the pose
-  (`figSoftOf`, tiny canvases stretched up). Tones (dimmed, Death's Door, a foe's hue) are filtered copies of `art`, made once
+  (`figSoftOf`: 16 + 8 phases of the stride on one small sheet, made in idle moments; until then the standing ones serve). Tones (dimmed, Death's Door, a foe's hue) are filtered copies of `art`, made once
   ahead of need (`figFight`); a blow's flash is the figure added to itself.
 - Two sizes (`figKind`): 288 px tall on phones, 480 on larger screens (foes 1.25 x), and the light by orientation; a turned
   screen draws the figures again in the background while the old ones stay on show.
-- All in all ~10 MB for a party and its foes. `figRelease` frees the foes when the party is home.
+- All in all ~10 MB for a party and its foes, ~25 MB more once every foe has been made ready in idle moments. `figRelease` frees the foes when the party is home.
 
 ## Poses (`js/scene-paint-rig.js`, `js/scene-poses.js`)
 
