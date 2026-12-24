@@ -15,12 +15,14 @@ function wagerOffer(){ const w=extAtCamp()&&!EXP.wagered&&EXP.map.rooms[EXP.room
 /** What a wager asks for. */
 function wagerGoal(w){ return {quick:Tx('Win the next fight within {n} rounds.',w),
   whole:Tx('Reach the next camp with every hero alive and above {n}% HP.',w),
-  oil:Tx('Reach the next camp without pouring any oil.')}[w.kind]; }
+  oil:Tx('Reach the next camp without burning any oil.')}[w.kind]; }
 /** The running wager in a few words, over the title of the top bar ('' = none). */
 function wagerEye(C){ const w=EXP.wager; if(!w)return '';
- return {quick:C?Tx('Wager: round {x} of {n}',{x:Math.max(1,C.round),n:w.n}):Tx('Wager: {n} rounds',w),
-  whole:Tx('Wager: all above {n}% HP',w),
+ return {quick:C?Tx('Wager: by round {n}',w):Tx('Wager: win in {n} rounds',w),
+  whole:Tx('Wager: HP above {n}%',w),
   oil:Tx('Wager: no oil')}[w.kind]; }
+/** The last round in which the fight still wins it. */
+function wagerTight(C){ const w=EXP.wager; return !!(C&&w&&w.kind==='quick'&&C.round>=w.n); }
 /** The card in the dock, in place of the used rest. */
 function wagerCard(w){ return actCard({art:'wager',act:'showWager',label:Tx('A Wager by the Fire'),
  sub:Tx('double or nothing · {x}',{x:gFmt(w.stake)})}); }
@@ -50,11 +52,14 @@ function wagerShow(r){ if(!r)return; const x=gFmt(r.w.stake); expLog(r.won?Tx('T
 /** At a further camp (campRecordArrival): decides the ones that run from camp to camp. */
 function wagerArrive(c){ const w=EXP.wager; if(!w||w.kind==='quick'||c<=w.camp)return null; const hs=partyHeroes();
  return wagerSettle(w.kind==='oil'||(hs.length===w.heroes&&hs.every(h=>h.hp>=maxHp(h)*w.n/100))); }
-/** The fight a "quick" wager is about: won in time, or it drags on (round r begins) or the party ran. */
-function wagerFight(won,r=0){ const w=EXP.wager; if(!w||w.kind!=='quick'||(!won&&r&&r<=w.n))return; wagerShow(wagerSettle(won)); }
+/** The fight a "quick" wager is about drags on (round r begins) or the party ran: lost. */
+function wagerSlow(r=99){ const w=EXP.wager; if(w&&w.kind==='quick'&&r>w.n)wagerShow(wagerSettle(false)); }
+/** That fight is won in time: its gain joins the spoils of the fight (one message). True = there was such a wager. */
+function wagerQuick(){ const w=EXP.wager; if(!w||w.kind!=='quick')return false; const r=wagerSettle(true);
+ gainAdd('gold',2*r.w.stake); gainAdd(r.w.prize,1); expLog(Tx('The wager is won.')); return true; }
 /** Pouring oil loses a "no oil" wager: the first tap only says so (true = do not pour yet). */
 function wagerOil(){ const w=EXP.wager; if(!w||w.kind!=='oil')return false;
- if(!w.warned){ w.warned=true; msgNote(Tx('Oil would lose the wager. Tap again to pour it.')); return true; }
+ if(!w.warned){ w.warned=true; msgNote(Tx('Oil would lose the wager. Tap again to burn it.')); return true; }
  wagerShow(wagerSettle(false)); return false; }
 /** The stake a ride home from this very camp gives back (0 = none runs, or the party has left the camp). */
 function wagerBack(){ const w=EXP.wager; return w&&w.room===EXP.room&&extAtCamp()?w.stake:0; }

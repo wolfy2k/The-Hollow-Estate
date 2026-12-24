@@ -1,3 +1,3 @@
-# js/combat-actions.js · 154 lines
+# js/combat-actions.js · 151 lines
 Combat player actions: select a skill, unit info, provisions, move, pass, flee.
-Functions: selectSkill:6 unitInfo:23 combatProvs:63 combatProv:71 moveActive:84 passTurn:92 fleeGoldLoss:99 roadFleeCost:102 isBossFight:106 fleeTip:108 askFlee:117 fleeCombat:123
+Functions: selectSkill:6 unitInfo:23 combatProvs:60 combatProv:68 moveActive:81 passTurn:89 fleeGoldLoss:96 roadFleeCost:99 isBossFight:103 fleeTip:105 askFlee:114 fleeCombat:120

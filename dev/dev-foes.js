@@ -76,7 +76,17 @@
     if (!foe.open) return 'a blow caught by the guard does not open the foe';
     const s = ruleState(foe); foe.open = false; restoreRules([foe], [{ rules: s }]); if (!foe.open) return 'a reload closes it'; foe.open = false;
     h[0].guard = h[3].guard = null; cast(C, foe); await turn(C, foe); return !foe.open || 'a blow that landed as meant opens the foe'; }
-  const statusOpen = u => { unitInfo(u); return /Open:/.test($('#preview').textContent); };
+  const statusOpen = u => { unitInfo(u); return /Open:/.test($('#preview .who').textContent); };
+
+  /** The card of a tapped figure shows all its words and its Close; the Alpha still shows its intent, the others only a habit. */
+  async function cardCheck() {
+    const { C, h } = await setup('alpha,wolf'), [alpha, wolf] = C.enemies; h[3].hp = 60; C.phase = 'player'; cast(C, wolf); h[3].dots.bleed = { dmg: 2, rounds: 3 }; h[3].mark = 2;
+    const pv = $('#preview'), words = u => { unitInfo(u); return $('#preview .who').textContent; };
+    const fits = () => { const b = pv.querySelector('.btn').getBoundingClientRect(), t = pv.querySelector('.who'); return pv.scrollHeight <= pv.clientHeight + 1 && t.scrollWidth <= t.clientWidth + 1 && b.right <= innerWidth && b.top >= 0; };
+    if (!/leaps at this hero/.test(words(h[3])) || !fits()) return 'the hero\'s card is cut or says nothing';
+    if (!/next round/.test(words(wolf)) || !fits()) return 'the foe\'s card is cut or says nothing';
+    if (!/Intent:/.test(words(alpha)) || !statusChips(alpha).length) return 'the Alpha hides its intent'; C.omen = null;
+    return (/wounded/.test(words(wolf)) && !/Intent:/.test(words(wolf))) || 'an ordinary foe shows an intent, or no habit'; }
 
   /** Ordinary foes last longer the further the camp, set pieces do not; the camp fire closes most wounds, a location's rest room few. */
   async function sturdyCheck() {
@@ -120,6 +130,7 @@
     await step('foes: the shadow costs a turn, the blow comes next round, after at least one hero', () => sureHits(roundCheck));
     await step('foes: ordinary turns: no repeats, nothing wasted, the target its kind goes for, never idle', () => sureHits(thinkCheck));
     await step('foes: a spoiled big attack leaves the foe open for one sure crit', () => sureHits(openCheck));
+    await step('foes: the card of a tapped figure is never cut, and the Alpha keeps its intent', cardCheck);
     await step('foes: sturdier the further the camp, and the camp fire closes most wounds', sturdyCheck);
     await step('foes: every region of the road has its own danger', regionCheck);
     await step('foes: guard, stun, a reload, the light and a death change it as they should', () => sureHits(answerCheck));

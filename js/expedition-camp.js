@@ -304,7 +304,8 @@ function campRideHomeHTML(){
  const banked=none?Tx('Nothing yet'):k.total>0?gFmt(k.total):k.other;
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
-    +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}`}</p></div>`;
+    +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}${
+    wagerBack()?' '+Tx('The stake comes back too.'):EXP.wager?' '+Tx('The open wager is lost.'):''}`}</p></div>`;
  return `${uiHead(`${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}`)}
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}

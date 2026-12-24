@@ -11,7 +11,8 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
 - **A spoiled attack leaves the foe open** (`omenOpen`, `Unit.open`): stunned while its shadow stands, or its blow caught by a guard or a taunt, it wears a gold sign (a cracked shield) and the next hero's
   blow that lands on it is a sure critical. Killing the foe, stepping out of the way or a plain stun opens nothing.
 - **No hero at Death's Door is ever chosen** (chance hits may still find one).
-- **Ordinary attacks are not announced.** The small intent labels stay only in bosses' rooms, which the plan left as they were.
+- **Ordinary attacks are not announced.** The small intent labels stay only in bosses' rooms and on the White Alpha, which the plan left as they were (`plainIntent`).
+- **A tap on a figure** opens its card (`unitInfo`, css `.who`): as tall as its words, the news first (what strikes next round, "open"), then states, habit and numbers. Never cut a line there.
 - **The light:** Bright and Dim show the shadow, whom it means and the sign; Flickering only that something stands behind the foe; Pitch Black gives no warning.
 - **The kinds come in one after another** (`TUNE.omen.from`, camp level of the fight): winds up 1, hunts 3, drags 6, frightens 12. Nothing announces it; only the very first shadow gets one sentence.
 

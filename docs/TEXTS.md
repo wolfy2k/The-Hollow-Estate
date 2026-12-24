@@ -28,6 +28,9 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | expedition | run, trip | from Embark to the summary |
 | HP | health | |
 | burn oil | pour oil | |
+| shadow | omen, telegraph, intent | the warning of a foe's big attack; the foe "casts" it, a stun "breaks" it (intent = the small label in a boss's room) |
+| open | exposed, vulnerable, staggered | a foe whose big attack was spoiled: the next hit on it is a sure critical |
+| wager, stake | bet | the offer by the camp fire, and the gold put down for it |
 
 ## How a text reaches the screen (`js/i18n.js`)
 English in the code is the key; a pack maps it to another language, and anything missing falls back to English.

@@ -21,9 +21,9 @@
     room = await atFire('quick'); EXP.gold = 50; updateHUD(); return !wagerOffer() || 'an offer the party cannot pay'; }
 
   async function endCheck() {
-    let room = await atFire('quick'); takeWager(); let p = purse(), g = EXP.gold, c = EXP.crests; wagerFight(false, 3); if (purse() !== p) return 'round 3 of 3 loses it';
-    wagerFight(true); if (EXP.gold !== g + 400 || EXP.crests !== c + 1 || EXP.wager) return 'a fight won in time does not pay twice the stake and a crest';
-    await atFire('quick'); takeWager(); p = purse(); wagerFight(false, 4); if (EXP.wager || purse() !== p) return 'round 4 of 3 does not lose it';
+    let room = await atFire('quick'); takeWager(); let p = purse(), g = EXP.gold, c = EXP.crests; wagerSlow(3); if (purse() !== p) return 'round 3 of 3 loses it';
+    if (!wagerQuick() || EXP.gold !== g + 400 || EXP.crests !== c + 1 || EXP.wager) return 'a fight won in time does not pay twice the stake and a crest';
+    await atFire('quick'); takeWager(); p = purse(); wagerSlow(4); if (EXP.wager || purse() !== p) return 'round 4 of 3 does not lose it';
     await atFire('quick'); takeWager(); if (wagerArrive(7)) return 'a camp decides the wager about a fight';
     room = await atFire('whole'); takeWager(); g = EXP.gold; partyHeroes().forEach(h => { h.hp = maxHp(h); }); if (wagerArrive(6)) return 'its own camp decides it';
     let r = wagerArrive(7); if (!r || !r.won || EXP.gold !== g + 400) return 'a whole party does not win';

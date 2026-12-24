@@ -152,7 +152,7 @@ function previewTarget(targets){ const s=scene();
 /** "Retreat?" in the dock: what it keeps and costs, beside the two answers (the same foot as every window that asks something). */
 function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=out?Math.round(all*X.retreatGoldKeep):all,g=n=>`<b>${gFmt(n)}</b>`;
  const kept=!all?'':keep<all?Tx('Keep {keep} of {all}',{keep:g(keep),all:gFmt(all)}):Tx('Keep {keep}',{keep:g(keep)});
- const lost=out?'':EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
+ const lost=out?(EXP.wager?Tx('Wager lost'):''):EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
  const stress=Tx('+{retreatStress} stress',{retreatStress:TUNE.expedition.retreatStress});
  const l1=kept||lost||Tx('Nothing gathered yet'),l2=[kept&&lost,stress].filter(Boolean).join(' · ');
  return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],

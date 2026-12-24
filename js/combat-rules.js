@@ -44,7 +44,7 @@ function guardOf(t){ const u=t.guard&&unitByUid(t.guard.by); return u&&!u.dead&&
     Returns {t, guarded}: guarded = the ally the guard stepped in for. */
 function foeTarget(targets,u=null,sk=null){ const lure=targets.find(t=>t.taunt>0&&!t.stun);
  let t=lure||targets[0];
- if(!lure&&targets.length>1&&u&&!isBossFight())t=foeAim(targets,u,sk);
+ if(!lure&&targets.length>1&&u&&!plainIntent(u))t=foeAim(targets,u,sk);
  else if(!lure&&targets.length>1){ const s=[...targets].sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
   t=Math.random()<TUNE.combat.enemyFocusChance?s[0]:pick(s); }
  const g=guardOf(t); return g&&g!==t?{t:g,guarded:t}:{t,guarded:null}; }

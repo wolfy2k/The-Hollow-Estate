@@ -16,11 +16,13 @@ const liveHeroes=()=>EXP.combat.heroes.filter(h=>!h.dead);
 const skillsAt=(h,rank)=>skillsOf(h).filter(sk=>sk.from.includes(rank)&&skillReady(h,sk)).length;
 
 /* ---- an ordinary turn ---- */
+/** Foes that show what they are up to and think as they always did: everybody in a boss's room, and the White Alpha anywhere. */
+const plainIntent=u=>isBossFight()||u.key==='alpha';
 /** Would the skill do nothing new to this hero? */
 function foeWaste(sk,t){ const fx=sk.fx||{}; return !!((fx.bleed&&t.dots.bleed)||(fx.blight&&t.dots.blight)||(fx.stun&&(t.stun||t.dazed>0))
  ||(fx.mark&&t.mark>0)||(fx.debuff&&t.buffs.some(b=>b.src===sk.key))); }
 /** The skills a foe picks from: not the one it used last, and none that would do nothing new, while there is a choice. */
-function foeChoice(u,usable){ if(isBossFight())return usable; let l=usable.filter(sk=>sk.key!==u.lastSkill); if(!l.length)l=usable;
+function foeChoice(u,usable){ if(plainIntent(u))return usable; let l=usable.filter(sk=>sk.key!==u.lastSkill); if(!l.length)l=usable;
  const g=l.filter(sk=>validTargets(u,sk).some(t=>!foeWaste(sk,t))); return g.length?g:l; }
 /** Whom a single blow goes for: hunters the worst wounded, frighteners the most stressed, the others anybody (a marked hero draws
     them all). Never a hero at Death's Door on purpose. */
@@ -29,7 +31,7 @@ function foeAim(ts,u,sk){ const fresh=ts.filter(t=>!foeWaste(sk,t)),l=fresh.leng
  const by=k==='dread'?t=>t.hero.stress:t=>(t.mark>0?2:0)-t.hp/t.maxHp,best=[...ok].sort((a,b)=>by(b)-by(a))[0];
  return best&&Math.random()<(k==='hunt'||k==='dread'?T.foeKindFocus:T.enemyFocusChance)?best:pick(l); }
 /** A foe out of its place still hits, weakly, and shuffles towards where it belongs; false = nobody in reach. */
-function foeWeakBlow(u){ if(isBossFight())return false; const ts=validTargets(u,WEAK_BLOW); if(!ts.length)return false;
+function foeWeakBlow(u){ if(plainIntent(u))return false; const ts=validTargets(u,WEAK_BLOW); if(!ts.length)return false;
  const f=foeTarget(ts,u,WEAK_BLOW); shiftUnit(u,Math.min(...skillsOf(u).flatMap(sk=>sk.from))>rankOf(u)+1?1:-1);
  EXP.combat.threat=[f.t.uid]; msgLine(attackText(u,WEAK_BLOW,[f.t],f.guarded)); updateHUD(); u.lastSkill=null;
  executeSkill(u,WEAK_BLOW,[f.t]); return true; }
@@ -77,12 +79,12 @@ function omenBreak(u){ const C=EXP.combat; if(!C||!C.omen||C.omen.by!==u.uid)ret
  clog(Tx('The shadow of {who} breaks.',unitT(u))); if(!u.dead)omenOpen(u); }
 /** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open: the next blow that lands on it is a sure
     crit (skillTarget). */
-function omenOpen(u){ u.open=true; sayOver(u,Tx('OPEN'),'#ffd76a',27);
+function omenOpen(u){ u.open=true; floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
  clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u))); }
-/** The hero it was meant for has died: it looks for another, or fades. */
+/** The hero it was meant for has died: it looks for another, who gets a turn's warning too, or fades. */
 function omenLost(u){ const C=EXP.combat,o=C&&C.omen; if(!o||o.to!==u.uid)return;
  const f=omenFoe(o),p=f&&omenPlan(f);
- if(p&&p.to){ o.to=p.to; o.dest=p.dest; }else omenEnd('gone'); }
+ if(p&&p.to){ Object.assign(o,{to:p.to,dest:p.dest,acts:0}); const say=omenSay(o); if(say)msgLine(say); }else omenEnd('gone'); }
 /** This foe's turn, if a shadow has anything to do with it: true = the turn is taken. */
 function omenTurn(u){ const C=EXP.combat,o=C.omen; if(o&&o.by===u.uid)return omenStrike(u,o);
  const rest=u.omenRest; u.omenRest=false;
@@ -92,8 +94,8 @@ function omenTurn(u){ const C=EXP.combat,o=C.omen; if(o&&o.by===u.uid)return ome
 async function omenCast(u,p){ const C=EXP.combat,first=!C.omenSeen,band=torchBand(); C.omenSeen=true;
  C.omen={by:u.uid,...p,acts:0,age:0,fast:!first}; C.omenGone=null; u.nextSkill=null;
  const say=omenSay(C.omen,band); if(say){ msgLine(say); clog(say.replace(/<[^>]*>/g,'')); }
- if(band>1)tut('omen',Tx('A shadow is a warning: next round that foe strikes with all it has. '
-   +'Stun or kill the foe, or protect whoever wears the red sign.'));
+ if(band>1)tut('omen',Tx('A shadow is a warning: next round that foe strikes hard. '
+   +'Stop it, or protect whoever wears the red sign.'));
  SFX.creak(); updateHUD(); await gsleep(first?TUNE.ms.omenFirst:TUNE.ms.omen); endTurn(); }
 function omenStrike(u,o){ const C=EXP.combat; let ts=omenTargets(o); if(!ts.length){ omenEnd('gone'); return false; }
  const sk=omenSkill(o); let saved=null; u.omenRest=true; u.nextSkill=null;
@@ -131,8 +133,8 @@ function foeHabit(u){ const all=WIND_ALL.includes(u.key); return {
  drag:Tx('Likes to throw the party out of order.')}[FOE_KIND[u.key]]||''; }
 /** The announced attack, as far as it concerns this unit: the foe that casts it, or a hero it means; '' = not at all, or too dark. */
 function omenNote(u){ const o=EXP.combat&&EXP.combat.omen,f=o&&omenFoe(o),band=torchBand(); if(!f||band<1)return '';
- if(u.uid===o.by)return Tx('Its shadow has fallen: it strikes next round. Stun or kill it to stop it.');
+ if(u.uid===o.by)return Tx('It strikes hard next round. Stun or kill it to stop it.');
  if(band<2||!omenTargets(o).includes(u))return ''; const p={who:esc(f.name)};
  return {wind:Tx('{who} strikes here next round: a heavy blow.',p),hunt:Tx('{who} leaps at this hero next round.',p),
   dread:Tx('{who} will frighten this hero next round: +{n} stress.',{...p,n:Math.round(TUNE.omen.dread*TUNE.stress.enemyMult)}),
-  drag:Tx('{who} drags this hero to rank {n} next round.',{...p,n:o.dest})}[o.kind]; }
+  drag:Tx('{who} drags this hero to rank {n} next round.',{...p,n:Math.min(o.dest,liveHeroes().length)})}[o.kind]; }

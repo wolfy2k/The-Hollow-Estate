@@ -172,7 +172,7 @@ function skillStatus(skill,t,tst,fx,ast){
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
- C.round++; wagerFight(false,C.round);
+ C.round++; wagerSlow(C.round);
  allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
@@ -277,13 +277,13 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room); }
  EXP.wins=(EXP.wins||0)+1; // XP on a flare or retreat counts these
  syncHeroesFromCombat();
- SFX.bell(); s.celebrate=1.8;
+ guideReset(); SFX.bell(); s.celebrate=1.8; // a tip about fighting is stale now, and would hide the spoils
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(500);
  const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
  EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
- victorySpoils(room,wasRoadAmbush,lesson); wagerFight(true); updateHUD();
+ victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
  await gsleep(1500);
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
  EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null;
@@ -302,8 +302,8 @@ function victorySpoils(room,ambush,lesson){
  if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket');
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){ gainRelic();
   msg+=` ${Tx('A relic pried from cold fingers.')}`; }
- expLog(Tx('Victory. Spoils: {msg}',{msg}));
- showGain(ambush?Tx('Road cleared'):Tx('Victory'),gainTake()); }
+ expLog(Tx('Victory. Spoils: {msg}',{msg})); const bet=wagerQuick();
+ showGain(bet?Tx('Victory, and the wager is won'):ambush?Tx('Road cleared'):Tx('Victory'),gainTake()); }
 async function combatWipe(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  showEvent(Tx('The party is lost'),'',{icon:'skull',bad:true}); SFX.death();

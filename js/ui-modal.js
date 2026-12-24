@@ -139,7 +139,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
      +'only see it on the signpost just before it. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
      +'and food, then ride home safely or press on. Once on each expedition the fire of a camp you have reached offers a wager. '
-     +' Your furthest camp is saved even if the expedition ends badly; the next expedition can '
+     +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
@@ -152,7 +152,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
      +'for being dragged. Stun or kill the foe to break the shadow, or guard, heal and calm the hero before the blow. A foe that was '
      +'stunned, or whose blow a guard has caught, stands <b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
-     +'Ordinary attacks come without a word.')}</p>
+     +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
