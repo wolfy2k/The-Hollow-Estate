@@ -19,7 +19,7 @@ function villageGuideStep(){ if(!G||!villageGuideOn())return null;
  if(!G.store.food&&G.gold>=provPrice('food'))return {n:3,t:Tx('The road is long and cold. Open <b>Supplies</b> and stock food for it.'),
   at:'#modal-root [data-act="restockProv"],.vh[data-house="shop"]'};
  return {n:4,t:Tx('Your four heroes are waiting. Open the <b>Road Gate</b> and take the road.'),
-  at:(inShop?'#modal-root :is(.modal-x,.foot-page .btn),':'')+'.vgate'}; }
+  at:(inShop?'#vdock .vclose,':'')+'.vgate'}; }
 /** Raising one of the two free houses: open Build, open the plans, pick it, place it. */
 function villageGuideRaise(id,n){ const name=vBuildOf(id).n;
  if(!UI.vBuild)return {n,t:n===1?Tx('The village lies in ruins. Open <b>Build</b> and raise the {name}, so new heroes can arrive.',{name})

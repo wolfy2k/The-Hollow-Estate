@@ -82,12 +82,16 @@ function objectiveShort(){ const m=mission();
  if(m.objective==='gather')return Tx('Relics {relics}/{need}',{relics:EXP.relics,need:m.need});
  return m.objective==='captive'?Tx('Find {foeShort}',{foeShort:m.foeShort}):Tx('Find {bossFace}',{bossFace:place().bossFace}); }
 function toggleMuteScene(){ applyMute(!muted); }
-function toggleMap(){ const s=scene(); s.mapOpen=!s.mapOpen; if(s.mapOpen){ s.lightOpen=false; s.lootOpen=false; } SFX.click();
- updateHUD(); }
+/** Puts away every panel and question of the road (map, lantern, pack, "Retreat?"); true = one was open. */
+function roadPanelsOff(){ const s=scene(),on=s.mapOpen||s.lightOpen||s.lootOpen||s.retreatConfirm;
+ s.mapOpen=s.lightOpen=s.lootOpen=s.retreatConfirm=false; return !!on; }
+/** One of them at a time: opens `k`, or closes it when it is the one open. @param {'mapOpen'|'lightOpen'|'lootOpen'|'retreatConfirm'} k */
+function roadPanel(k){ const s=scene(),open=!s[k]; roadPanelsOff(); s[k]=open; SFX.click(); updateHUD(); }
+function toggleMap(){ roadPanel('mapOpen'); }
 function retreatClick(){ const s=scene(); if(EXP.over)return;
  // the button is disabled mid-fight (the way out is Flee) and at a camp (ride the carriage home); this guards other callers
  if(EXP.combat||extAtCamp()||s.busy)return;
- s.retreatConfirm=!s.retreatConfirm; SFX.click(); updateHUD(); }
+ roadPanel('retreatConfirm'); }
 function confirmRetreat(){ scene().retreatConfirm=false; retreat(); }
 function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD(); }
 /** Title: a small eyebrow (mission, or the fight kind) over the place or the round. textContent reads both. */
@@ -141,8 +145,7 @@ function countTo(el,to,fmt){ if(!el)return;
  COUNTERS.set(el,requestAnimationFrame(tick)); }
 /** Gold in the bar stays short: 12.3k from 10000. */
 function fmtGold(n){ return n>=10000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); }
-function toggleLoot(){ const s=scene(); s.lootOpen=!s.lootOpen; if(s.lootOpen){ s.mapOpen=false; s.lightOpen=false; }
- SFX.click(); updateHUD(); }
+function toggleLoot(){ roadPanel('lootOpen'); }
 /** Spoils panel: the map dialog's frame (title, intro, picture, the cost of leaving last). */
 function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
  const med=(ic,n,l)=>`<div class="lt-med${n?'':' none'}"><i class="lt-ring" aria-hidden="true">${ic}</i><b>${n}</b><span>${l}</span></div>`;

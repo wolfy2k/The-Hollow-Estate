@@ -1,3 +1,3 @@
-# js/village-works.js · 218 lines
+# js/village-works.js · 217 lines
 Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
 Functions: vPlotBase:10 vPlotSpots:15 worksIsSite:17 worksAt:19 worksLit:21 worksStatus:25 worksPlans:30 worksMapHTML:35 worksLitHTML:40 worksSiteHTML:47 worksPick:55 worksPlot:59 villageWorksite:68 worksDemolishAsk:71 worksGround:76 worksWords:80 worksYieldText:83 worksGoodsText:85 worksLedger:87 worksChoice:92 worksPlanText:97 worksPlanRows:103 worksXpText:114 worksStayText:116 worksRowMid:122 worksWorkerHTML:126 worksPickHTML:131 pageWorksite:140 heroWorkHTML:143 worksNeeds:149 worksStand:164 worksWalkList:166 worksRoute:170 villageWorkWalks:175 worksWorkersHTML:182 homeYieldText:192 worksManned:197 homeStripHTML:199 stayHome:206 worksModal:212

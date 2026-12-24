@@ -212,6 +212,5 @@ function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); retu
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
   ${uiHead(W.n,{art:W.img})}
-  <p class="vm-about">${W.about}</p>${pageWorksite(id)}${homeStripHTML()}
-  ${uiPageFoot(resHTML(_popNow))}</div>`); }
+  <p class="vm-about">${W.about}</p>${pageWorksite(id)}${homeStripHTML()}</div>`); }
 registerFns({stayHome,worksPlot,villageWorksite});

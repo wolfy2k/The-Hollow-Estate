@@ -25,10 +25,10 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Button | `uiBtn({label,act,a1,tone,size,...})` | tone `primary`/`quiet`/`danger`; size `sm` inside a row, `bar` in a top bar; `gauge` when a meter runs along its bottom (the lantern): open = the plate alone, no amber line over the meter |
 | Pouch | `pouchBtn({art,name,n,main,...})` | icon over one word on a bottom bar |
 | Head | `uiHead(title,{art,more,x,tip})` | the header of **every** window and panel: one title size, one height, the cross on the right, a line under it; `x:''` = no cross, centred |
-| Foot | `uiFoot([props...],{info,lead,x})`, `uiPageFoot(info)` | the bar at the foot of a window that asks something: ONE row. `info`: what to know, left of the framed buttons, two short `<span>` lines (`.warn` = amber), never a row of its own above them; between the two a hairline as high as the button (`--hair`, fading at both ends), never a full-height divider. **On an upright phone every window closes from its foot** and the header's cross is hidden: a foot with its own closing button needs nothing, any other passes `x` (a small framed cross before the main button), a page that asks nothing ends with `uiPageFoot` (Close, beside the purse). `lead`: first cell on its own row on phones |
+| Foot | `uiFoot([props...],{info,lead})`, `uiPageFoot(label)` | the bar at the foot of a window that asks something: ONE row. `info`: what to know, left of the framed buttons, two short `<span>` lines (`.warn` = amber), never a row of its own above them; between the two a hairline as high as the button (`--hair`, fading at both ends), never a full-height divider. **Only for a real action**: in the village Close is in the bottom bar, so no window has a closing button of its own there. `uiPageFoot`: the way out of a page that also opens on an expedition or the title (Settings, help); hidden in the village. `lead`: first cell on its own row on phones |
 | Choice | `uiPick([props...],label)` | one of a few (settings, sorting, plans); uses `pressed` |
 | Cross | `uiX(act)` | closes a window or panel |
-| Window | `modal(html)` | on upright phones a sheet standing on the bottom edge. The Notice Board stands on the bottom bar, the map, pack and lantern hang from the top bar: all as wide as the screen |
+| Window | `modal(html,bar,ask)` | in the village between the two bars, see "One frame" below. On an expedition and the title: below the whole top bar; on upright phones a sheet standing on the bottom edge, one that nearly reaches the top bar goes all the way (`winFill`). The map, pack and lantern hang from the top bar, as wide as the screen |
 | Notice | `#msg` (`showEvent`, `showGain`, `narrate`, `msgNote`, `guide`), `toast(msg)`, `.vguide` | whatever the game says: a strip from edge to edge standing on a bar or hanging from one, **never a floating box**. One rule in `css/base.css`; a screen decides only which bar. Bad news: red line, dark red tint |
 | Scene label | `tagPlate(ctx,x,y,w,h,hover)` (`js/scene-plates.js`) | plate behind a door, object or way back on the canvas |
 
@@ -38,11 +38,24 @@ right list there instead of writing its own background and border.
 Exceptions: pieces of the map and the scene (houses, camps, plots, room discs, skill cards, the lantern switch), painted signboards,
 the gold medallion of a hero's special skill, and the developer menu.
 
-## Windows of a bottom bar
-A window opened from a bar button **stands on the bar** (`modal(html, act)` with the button's action, `vWinBtn` in the village; Notices does the
-same with its own panel): the bar stays visible, the button is lit and closes the window again, another button swaps it, and the cross stays in the
-header. Such a window has no closing button at its foot. Windows opened elsewhere (a house, a worksite) cover the bar, so on an upright phone
-they close from their foot (`uiPageFoot`, or `x` of `uiFoot`).
+## One frame (village windows)
+The top bar and the bottom bar are a **fixed frame**: they never dim, move or get covered, and every window (houses, worksites, visitors, Roster, Road
+Gate, Notices, Settings, help) fills the height between them, on every device. Only the width differs: the whole screen on a phone, a column of
+980 px on a computer with the village on both sides. `modal()` does it by itself (`.over-bar`); no window sets its own place or size.
+- **Close is always in the bottom bar**, in the place of the arrows (they only move the map); no other button of the bar shifts (`.vslot`, `barMark`).
+  The cross at the top right stays as well.
+- **On a computer the Notice Board is a pinned side panel, not a window**: its cross and the lit Notices close it. Close in the bar always means
+  the window and names it ("Close Blacksmith"); with only the board open the arrows stay, because the map beside it is in use.
+- A window opened from a bar button passes the button's action (`modal(html, act)`, `vWinBtn`, `data-win`): the button is lit and closes it again.
+- The purse is in the top bar only; a window does not repeat it.
+- **Exception, a question or a story moment** (`modal(html,'',true)`: `confirmModal`, `narratorModal`, a seal won): it wants an answer first, so it
+  is a small window and everything else is dimmed.
+
+**One thing at a time.** `modal()` itself puts away whatever else is open (`villageAlone`: the board, Build mode; `roadPanelsOff`: map, lantern,
+pack, "Retreat?"), so an opener never closes anything by hand; a small question (`confirmModal`) keeps Build mode under it. A panel of the road
+opens through `roadPanel(k)`. The phone's Back closes what is open, step by step, before it asks about leaving the game.
+**Exception, a computer** (`boardBeside`, 1200 px and wider): the Notice Board stays open at the side while houses, Roster, Build or Settings
+stand beside it, until the player closes it; only the Road Gate (same quests, whole width) takes its place. The board is then a column of the same frame at the right edge.
 
 ## Spacing and sizes
 - Everything in a window starts and ends `--mp` from its edge; no 2 px extras. Buttons in a row are `size:'sm'`; a full-width button is plain. The button of a row stands at its **right** end, also when it

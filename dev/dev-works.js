@@ -321,7 +321,7 @@
       await DEV.toVillage({ works: '1', freeze: '1' }); const h = G.roster[0];
       if (!$('.vwk[title*="working"]')) return 'no worker figure beside the site';
       if (!/At the Hunter's lodge/.test(conditionOf(h)[1]) || !/Hunter's lodge/.test(heroTags(h))) return 'condition / tag missing';
-      gotoEmbark(); await DEV.sleep(40); if (!/1 away/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
+      gotoEmbark(); await DEV.sleep(40); if (!/1 hero is resting or at work/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
       await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store = {}; G.week++; worksWeek(); render();
       const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
       if (!tile || !/Brought <b>8 supplies/.test(tile.lines.join()) || !idle || !/Idle: assign/.test(idle.lines.join())) return 'board tiles: ' + (tile && tile.lines);

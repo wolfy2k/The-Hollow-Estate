@@ -19,7 +19,7 @@ function embTargetAt(x,y){
  if(direct)return direct;
  if(hit.closest('.vembark .party-slots')){ let best=null,bd=32;
   $$('#modal-root .vembark .slot[data-rank]').forEach(el=>{
-   const r=el.getBoundingClientRect(),d=Math.abs(y-(r.top+r.bottom)/2);
+   const r=el.getBoundingClientRect(),d=Math.abs(x-(r.left+r.right)/2);
    if(d<bd){ bd=d; best=/** @type {HTMLElement} */(el); } });
   if(best)return best; }
  return _embDrag&&_embDrag.fromRank>=0?/** @type {HTMLElement|null} */(hit.closest('.vembark .emb-roster')):null; }
@@ -27,8 +27,8 @@ function embDropTarget(d,target){ if(!target)return; const slots=normParty();
  if(target.dataset.rank!=null){ const to=+target.dataset.rank;
   if(d.fromRank>=0){ if(to===d.fromRank)return; [slots[d.fromRank],slots[to]]=[slots[to],slots[d.fromRank]]; }
   else{ const prev=slots.indexOf(d.id); if(prev===to)return; if(prev>=0)slots[prev]=null; slots[to]=d.id; }
-  SFX.click(); render(); return; }
- if(d.fromRank>=0&&target.classList.contains('emb-roster')){ slots[d.fromRank]=null; SFX.click(); render(); } }
+  UI.embSlot=to; SFX.click(); render(); return; }
+ if(d.fromRank>=0&&target.classList.contains('emb-roster')){ slots[d.fromRank]=null; UI.embSlot=d.fromRank; SFX.click(); render(); } }
 function embUpdateOver(x,y){ const d=_embDrag; if(!d||!d.on)return;
  const t=embTargetAt(x,y);
  const next=t&&(d.fromRank<0||t.dataset.rank==null||+t.dataset.rank!==d.fromRank)?t:null;
@@ -58,14 +58,15 @@ function initEmbarkDrag(){
  document.addEventListener('pointerdown',e=>{ const t=/** @type {HTMLElement|null} */(e.target);
   const vm=t&&t.closest&&t.closest('.vembark');
   if(!vm||(e.pointerType==='mouse'&&e.button!==0)||t.closest('button,a,input'))return;
-  const src=/** @type {HTMLElement|null} */(t.closest('.slot.filled[data-hero],.emb-roster .pg-row[data-hero]'));
-  if(!src||(e.pointerType!=='mouse'&&!t.closest('.drag-grip')))return;
+  const src=/** @type {HTMLElement|null} */(t.closest('.slot.filled[data-hero],.emb-roster .emb-row[data-hero]'));
+  if(!src||(e.pointerType!=='mouse'&&!src.classList.contains('slot')))return; // a finger scrolls the list
   if(e.pointerType!=='mouse'&&src.setPointerCapture)try{ src.setPointerCapture(e.pointerId); }catch(err){}
   _embDrag={id:src.dataset.hero,fromRank:src.dataset.rank!=null?+src.dataset.rank:-1,
-   sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,on:false,src,ghost:null,over:null}; });
+   touch:e.pointerType!=='mouse',sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,on:false,src,ghost:null,over:null}; });
  document.addEventListener('pointermove',e=>{ const d=_embDrag; if(!d)return;
   d.cx=e.clientX; d.cy=e.clientY;
-  if(!d.on){ if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<=6)return; embDragStart(d,e.clientX,e.clientY); }
+  if(!d.on){ const dx=Math.abs(e.clientX-d.sx),dy=Math.abs(e.clientY-d.sy);
+   if(Math.hypot(dx,dy)<=6||(d.touch&&dy>dx))return; embDragStart(d,e.clientX,e.clientY); }
   if(d.ghost){ d.ghost.style.left=e.clientX+12+'px'; d.ghost.style.top=e.clientY-24+'px'; }
   embUpdateOver(e.clientX,e.clientY);
   if(!_embScrollRaf)_embScrollRaf=requestAnimationFrame(embAutoScroll); });

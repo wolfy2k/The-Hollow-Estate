@@ -1,6 +1,6 @@
 /* The Hollow Estate: checks of the village visits (run inside smoke(); suite tag "visit").
    Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
-   figure, the window, the Notice Board tile and the Road Gate reminder of js/village-visitor.js. */
+   figure, the window, and the Notice Board tile of js/village-visitor.js. */
 'use strict';
 (function (DEV) {
   const T = () => TUNE.visits.who;
@@ -145,19 +145,19 @@
           if (lab !== 'Gain,Cost' && !/^Swap/.test(t)) return `${k}: ${lab} in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
           if (/· \d+g/.test(t) && !/you have \d+g/.test(t)) return k + ' does not say what you have: ' + t;
         }
-        if (!/No answer/.test($('#modal-root .foot').textContent)) return k + ': nothing about no answer';
+        if (!/No answer/.test($('#modal-root .modal').textContent)) return k + ': nothing about no answer';
       }
       await meet('soldier'); G.roster[0].level = 0; G.roster[0].xp = xpForLevel(1) - 1; fig().click(); $('#modal-root [data-act="visitPick"]').click();
       return /Level 2/.test($('#modal-root .pg-mid').textContent) || 'no word on the next level: ' + $('#modal-root .pg-mid').textContent;
     });
-    await step('visits board and gate: first tile of the Notice Board, counted beside Notices; the Road Gate reminds; the favours are listed', async () => {
+    await step('visits board and gate: first tile of the Notice Board, counted beside Notices, not repeated at the Road Gate; the favours are listed', async () => {
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
       villageToggleBoard(); const first = $('#vboard-panel .need'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';
-      closeModal(); gotoEmbark(); const s = $('#modal-root .vembark [data-act="villageVisit"]'); if (!s) return 'no reminder at the Road Gate'; s.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the reminder opens nothing';
+      closeModal(); gotoEmbark(); if ($('#modal-root .vembark [data-act="villageVisit"]')) return 'the Road Gate repeats the visitor'; villageVisit();
       $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); villageToggleBoard(); // the Road Gate had put the board away
       if (!/widow’s gift/.test($('#vboard-panel').textContent)) return 'the gift is not on the board';
       villageHouse('coach'); if (!/widow’s gift/.test($('#modal-root').textContent)) return 'the gift is not at the Stagecoach'; closeModal(); visitData().smith = G.week; villageHouse('smith');
-      if (!/20% off/.test($('#modal-root').textContent)) return 'the Blacksmith does not say why it is cheaper'; closeModal(); gotoEmbark(); return !$('#modal-root [data-act="villageVisit"]') || 'still reminded';
+      if (!/20% off/.test($('#modal-root').textContent)) return 'the Blacksmith does not say why it is cheaper'; closeModal(); return true;
     });
     await step('visits leaving: after an answer they walk off; the crew’s house is built before your eyes, in Build mode too', async () => {
       await meet('family'); document.body.classList.remove('reduce-motion'); fig().click(); $('#modal-root [data-act="visitTake"][data-a1="guide"]').click();

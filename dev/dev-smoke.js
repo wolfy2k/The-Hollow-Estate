@@ -111,7 +111,7 @@
     });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
-      const out = act => !!$(`.foot [data-act="${act}"]`); // every window has its way out at the foot too (upright phones)
+      const out = act => !!$(`.foot [data-act="${act}"]`);
       if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
       for (const id of Object.keys(villageHouses())) {
         if (id === 'board') {
@@ -121,7 +121,6 @@
           UI.vBoardOpen = false; villageBoardRender(); continue;
         }
         villageModal(id); if (!(page() > 300)) return 'empty house page ' + id;
-        if (!out('closeModal')) return 'no way out at the foot of ' + id;
       }
       villageRoster(true); if (!(page() > 300)) return 'empty roster';
       heroDetail(G.roster[0].id); if (!out('rosterBack')) return 'no way back at the foot of a hero page';
@@ -166,7 +165,7 @@
     await step('embark modal & rank drag-and-drop', async () => {
       await toEmbark(); if (!$('#modal-root .vembark') || partyIds().length !== 4) return 'no embark modal';
       clearParty(); if (partyIds().length !== 0) return 'clearParty left ' + partyIds().length;
-      const m = $('#modal-root .modal'), row = $('#modal-root .emb-roster .pg-row[data-hero]'), s4 = $('#modal-root .slot[data-rank="3"]');
+      const m = $('#modal-root .modal'), row = $('#modal-root .emb-roster .emb-row[data-hero]'), s4 = $('#modal-root .slot[data-rank="3"]');
       if (!m || !row || !s4) return 'missing bench row or rank 4 slot';
       s4.scrollIntoView({ block: 'center' });
       const hid = row.dataset.hero, rr = row.getBoundingClientRect(), sr = s4.getBoundingClientRect();
@@ -181,6 +180,39 @@
       if (!UI.party[0] || UI.party[3] !== hid) return '+ Add shifted rank 4: ' + JSON.stringify(UI.party);
       toggleParty(UI.party[0]);
       return (!UI.party[0] && UI.party[3] === hid) || 'removing rank 1 shifted rank 4: ' + JSON.stringify(UI.party);
+    });
+    await step('road gate: a tap chooses a place, a tap on a hero fills it, the buttons move and remove', async () => {
+      await toEmbark(); clearParty(); const tap = sel => { const el = $('#modal-root ' + sel); if (!el) throw Error('missing ' + sel); el.click(); };
+      const order = $$('#modal-root .slot').map(x => x.dataset.rank).join(''); if (order !== '3210') return 'line-up order ' + order;
+      tap('.slot[data-rank="2"]'); if ($('#modal-root .slot.picked').dataset.rank !== '2') return 'the place was not chosen';
+      const a = $('#modal-root .emb-row[data-hero]').dataset.hero; tap('.emb-row[data-hero]');
+      if (UI.party[2] !== a) return 'the hero is not in the chosen place: ' + JSON.stringify(UI.party);
+      if (embSlot() !== 0) return 'the choice did not go on to the first empty place';
+      for (let n = 0; n < 3; n++) tap('.emb-row[data-hero]'); if (partyIds().length !== 4) return 'taps did not fill the party';
+      if ($('#modal-root .emb-row[data-hero="' + a + '"]')) return 'a party hero is still listed below';
+      tap('.slot[data-rank="2"]'); const spare = $('#modal-root .emb-row[data-hero]');
+      if (spare) { const n = spare.dataset.hero; spare.click(); if (UI.party[2] !== n || UI.party.includes(a)) return 'no swap: ' + JSON.stringify(UI.party); }
+      const c = UI.party[2]; tap('.slot-acts [data-act="moveParty"][data-a2="1"]'); if (UI.party[3] !== c || embSlot() !== 3) return 'move back';
+      tap('.slot-acts [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
+    });
+    await step('road gate: the page stays where it is under a tap; no visitor or builder rows', async () => {
+      await toEmbark(); if ($('#modal-root .vembark :is([data-act="villageVisit"],[data-act="hubBuild"])')) return 'a reminder row';
+      for (const sel of ['.slot[data-rank="2"]', '.slot-acts .btn:not([disabled])', '.pack-row [data-act="adjProv"]:not([disabled])', '[data-act="clearProv"]']) {
+        const e = $('#modal-root ' + sel); if (!e) return 'missing ' + sel; e.scrollIntoView({ block: 'start' });
+        const top = $('#modal-root .modal').scrollTop; if (top < 60) return 'the page is too short to tell: ' + sel; e.click();
+        const m = $('#modal-root .modal'), want = Math.min(top, m.scrollHeight - m.clientHeight); if (Math.abs(m.scrollTop - want) > 3) return `${sel}: ${top} -> ${m.scrollTop}`;
+      }
+      closeModal(); return true;
+    });
+    await step('windows, upright phone: a tall one starts at the top bar, no strip of the map above it', async () => {
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await toHub(); const bar = () => $('.topbar').getBoundingClientRect().bottom, bad = [];
+      const see = (name, el) => { const gap = el.getBoundingClientRect().top - bar(); if (gap > 1.5 && gap < innerHeight * .15) bad.push(name + ' ' + Math.round(gap)); return gap; };
+      gotoEmbark(); if (see('Road Gate', $('#modal-root .modal')) > 1.5) bad.push('Road Gate is not full');
+      rosterDialog(); if (see('Roster', $('#modal-root .modal')) > 1.5) bad.push('Roster is not full');
+      showSettings(); see('Settings', $('#modal-root .modal'));
+      for (const id of Object.keys(villageHouses())) if (id !== 'board') { villageModal(id); see(id, $('#modal-root .modal')); }
+      closeModal(); villageToggleBoard(); see('Notice Board', $('#vboard-panel')); villageToggleBoard(); return !bad.length || bad.join(', ');
     });
     await step('start expedition -> first room', async () => {
       await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
@@ -823,11 +855,10 @@
       villageDemolish('abbey'); G.village.owned = G.village.owned.filter(x => x !== 'abbey'); UI.vBuild = UI.vTray = true; render();
       const plan = n => $$('.vplan').find(e => e.querySelector('b').textContent === n).textContent;
       if (!/Ready next week/.test(plan('Blacksmith')) || !/builders busy/.test(plan('Abbey'))) return 'tray: ' + plan('Abbey');
-      UI.vBuild = UI.vTray = false; gotoEmbark(); if (/The builders are free/.test(root.textContent)) return 'the gate calls busy builders free';
+      UI.vBuild = UI.vTray = false;
       closeModal(); passWeek(); render(); if (!v().matches('.vc') || !v().querySelector('.vc-new')) return 'no finish played: ' + v().className;
       villageConstructStop(); render(); if (v().matches('.vc,.vjob') || !$('#vdock .vlvl')) return 'no mark at Build';
-      gotoEmbark(); const go = /** @type {HTMLElement} */ ($('#modal-root [data-act="hubBuild"]')); if (!go) return 'the gate does not remind of idle builders';
-      go.click(); const ok = UI.vBuild && !!$('.vtray'); UI.vBuild = UI.vTray = false; render(); return ok || 'the reminder did not open the tray';
+      gotoEmbark(); return !$('#modal-root [data-act="hubBuild"]') || 'the gate repeats what the mark at Build says';
     });
     await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
@@ -882,7 +913,7 @@
       villageModal('tavern'); const rows = () => $$('#modal-root .pg-row').length;
       if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
       $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
-      relief(G.roster[0].id, 'tavern'); if (!$('.vm-purse').textContent.includes(String(G.gold))) return 'purse not redrawn';
+      relief(G.roster[0].id, 'tavern'); if (!$('.topbar .res').textContent.includes(String(G.gold))) return 'purse not redrawn';
       G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
       return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
     });
@@ -898,6 +929,15 @@
       const h = G.roster[0], t = TRINKETS[1]; h.trinkets = [TRINKETS[0].id]; if (trinketDiff(h, t)) return 'a free slot still compares trinkets';
       h.trinkets.push(TRINKETS[2].id); if (!trinketDiff(h, t)) return 'no comparison with both slots full';
       return true;
+    });
+    await step('settings: Update asks for every script; with no server it says so and the game goes on', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const real = window.fetch, asked = [];
+      const files = gameFiles(), miss = $$('script[src]').find(s => !files.includes(s.src)); if (miss) return 'not renewed: ' + miss.src;
+      if (!files.some(f => /assets\/fig\/knight\.js$/.test(f))) return 'the figures are not renewed';
+      window.fetch = /** @type {any} */ (u => { asked.push(u); return Promise.reject(new Error('offline')); });
+      try { showSettings(); await updateGame(); } finally { window.fetch = real; }
+      if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
+      const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
     });
     await step('road gate: the suggested party is calm and in its best ranks; too few heroes lead to the Stagecoach', async () => {
       await DEV.toVillage({ best: '4', freeze: '1' }); while (G.roster.length < 6) G.roster.push(newHero('knight'));
@@ -916,7 +956,7 @@
     });
     await step('village bar: Roster, Build, Notices, Embark and the jumps; Build mode brings its own tools', async () => {
       await toHub({}); G.path.best = 3; UI.vBoardOpen = false; render();
-      const acts = () => $$('#vdock .pouch').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
+      const acts = () => $$('#vdock .pouch').filter(e => getComputedStyle(e).visibility !== 'hidden').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
       const cell = a => /** @type {HTMLElement} */ ($(`#vdock [data-act="${a}"]`)), board = () => cell('villageToggleBoard');
       if (acts() !== 'villageRoster,villageBuild,villageToggleBoard,gotoEmbark,villageJump:home,villageJump:far') return 'bar: ' + acts();
       board().click(); if ($('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'true') return 'Notices did not open the board';
@@ -936,9 +976,99 @@
       cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
       return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();
     });
+    await step('the map stays still: a house in sight moves nothing when its building starts, one out of sight is brought in', async () => {
+      await DEV.toVillage({ up: '1', best: '12', freeze: '1' }); const m = $('#vmap'), motion = settings().motion; settings().motion = true;
+      try {
+        m.style.overflow = 'auto'; const at = () => [m.scrollLeft, m.scrollTop].map(Math.round).join(); m.scrollLeft = 0; m.scrollTop = 0; const was = at();
+        for (const id of ['smith', 'coach', 'tavern']) { const q = villageHouseEl(id).getBoundingClientRect(), a = m.getBoundingClientRect();
+          if (q.left < a.left || q.right > a.right || q.top < a.top || q.bottom > a.bottom) continue;
+          villageHouseView(id); await DEV.sleep(90); if (at() !== was) return `${id} in sight moved the map: ${was} > ${at()}`; }
+        const far = $$('.vcamp').pop(); villageShow(far); const q = far.getBoundingClientRect(), a = m.getBoundingClientRect();
+        if (q.right > a.right + 1 || q.bottom > a.bottom + 1) return 'the furthest camp was not brought into view';
+        return !(villageGeo().portrait && m.scrollLeft) || 'an upright phone moved sideways';
+      } finally { settings().motion = motion; m.style.overflow = ''; }
+    });
+    await step('one frame: right after loading (Continue) nothing is open and Close is not offered, with and without a Notice Board', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const wide = boardBeside, houses = JSON.stringify(G.village.houses);
+      try {
+        for (const side of [false, true]) for (const board of [true, false]) for (const open of [undefined, false]) {
+          window.boardBeside = () => side; G.village.houses = JSON.parse(houses); if (!board) delete G.village.houses.board; save();
+          UI.screen = 'title'; render(); document.body.classList.remove('board-beside'); UI.vBoardOpen = open; continueGame();
+          for (const go of [villageRoster, gotoEmbark, showSettings, () => villageModal('shop')]) { // whole on the screen before anything is drawn again
+            go(); const m = $('#modal-root .modal'), q = m.getBoundingClientRect(), hit = document.elementFromPoint(innerWidth / 2, q.top + 25);
+            if (q.width < Math.min(innerWidth, 980) - 2 || !m.contains(hit)) return `${side ? 'computer' : 'phone'}: a window opened first is ${q.width | 0} px wide`;
+            closeModal();
+          }
+          for (let i = 1; i < 4; i++) { // the first drawing and the ones after it
+            const at = `${side ? 'computer' : 'phone'}, ${board ? 'board' : 'no board'}, drawing ${i}: `;
+            if (getComputedStyle($('.vclose')).visibility !== 'hidden') return at + 'Close with nothing open';
+            if (getComputedStyle($('.vjumps')).visibility === 'hidden') return at + 'no arrows';
+            if (document.body.classList.contains('board-beside')) return at + 'room kept for a closed board'; render();
+          }
+        }
+        return true;
+      } finally { window.boardBeside = wide; G.village.houses = JSON.parse(houses); UI.vBoardOpen = false; save(); render(); }
+    });
+    await step('one frame: every village window fills the room between the two bars, both stay in use, Close in the bar shuts it', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const x = act => /** @type {HTMLElement} */ ($(`:is(#vdock,.topbar) [data-act="${act}"]`));
+      const shown = () => $('#modal-root .modal') || $('#vboard-panel:not([hidden])'), seen = e => getComputedStyle(e).visibility !== 'hidden';
+      const free = act => { const r = x(act).getBoundingClientRect(); return x(act).contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+      const go = { board: villageOpenBoard, roster: villageRoster, embark: gotoEmbark, settings: showSettings, help: showHelp, visitor: () => { visitCome('merchant'); villageVisit(); } };
+      for (const id of Object.keys(villageHouses())) if (id !== 'board') go[id] = () => villageModal(id);
+      const beside = boardBeside; window.boardBeside = () => false; closeModal(); try {
+      const slot = () => Math.round(x('gotoEmbark').getBoundingClientRect().left), at = slot(); if (seen(x('villageClose'))) return 'Close with nothing open';
+      for (const k in go) {
+        go[k](); const el = shown(); if (!el) return k + ' did not open'; const w = el.getBoundingClientRect();
+        const top = $('.topbar').getBoundingClientRect().bottom, bot = $('#vdock').getBoundingClientRect().top;
+        if (Math.abs(w.top - top) > 2 || Math.abs(w.bottom - Math.min(bot, top + 900)) > 2) return `${k}: ${w.top | 0}..${w.bottom | 0}, room ${top | 0}..${bot | 0}`;
+        for (const b of ['villageClose', 'villageRoster', 'showSettings']) if (!free(b)) return `${k} covers ${b}`;
+        const cross = el.querySelector('.win-head .x-btn'); if (!cross || !cross.getClientRects().length) return 'no cross in ' + k;
+        if (slot() !== at) return 'the bar moved under ' + k; x('villageClose').click(); if (shown()) return 'Close did not shut ' + k;
+      }
+      x('showSettings').click(); const lit = x('showSettings').getAttribute('aria-pressed'); x('showSettings').click();
+      if (lit !== 'true' || shown()) return 'Settings: lit ' + lit + ', the same button left it open';
+      window.boardBeside = () => true; villageOpenBoard(); if (seen(x('villageClose'))) return 'computer: Close offered for the pinned board';
+      villageModal('smith'); const name = x('villageClose').textContent; if (!/Blacksmith/.test(name)) return 'computer: Close does not say what: ' + name;
+      x('villageClose').click(); if ($('#modal-root .modal') || !UI.vBoardOpen) return 'computer: Close shut the wrong one'; villageShutBoard();
+      confirmModal('?', () => {}, 'Yes'); const under = free('villageRoster'); closeModal(); return !under || 'a question leaves the bar in use';
+      } finally { window.boardBeside = beside; closeModal(); }
+    });
+    await step('one thing at a time: from the board, Build and its list every button leaves one thing open; Back closes it; a computer keeps the board beside', async () => {
+      const wide = boardBeside, reset = () => { closeModal(); UI.vBoardOpen = UI.vBuild = UI.vTray = false; UI.vPlace = UI.vSel = null; render(); };
+      const open = () => [$('#modal-root .modal') && 'window', !$('#vboard-panel').hidden && 'board', UI.vBuild && 'build'].filter(Boolean).join('+');
+      const list = () => $$('.village [data-act]').filter(e => !e.disabled && e.getClientRects().length && !/^(fs|toggleF|exit)/.test(e.dataset.act));
+      const key = e => [e.dataset.act, e.dataset.a1, e.dataset.a2].join(':'), from = { board: () => villageOpenBoard(), build: () => villageBuild(), tray: () => hubBuild() };
+      await toHub({ estate: 1 }); G.path.best = 3; G.gold = 5000; const saved = JSON.stringify(G);
+      try {
+        window.boardBeside = () => false;
+        for (const [n, go] of Object.entries(from)) {
+          reset(); go(); const keys = [...new Set(list().map(key))]; if (keys.length < 15) return n + ': only ' + keys.length + ' buttons';
+          for (const k of keys) {
+            G = JSON.parse(saved); reset(); go(); const e = list().find(x => key(x) === k); if (!e) continue;
+            e.click(); if (UI.screen === 'hub' && open().includes('+')) return `${n} > ${k}: ${open()}`;
+          }
+          G = JSON.parse(saved); reset(); go(); for (let i = 0; i < 3 && open(); i++) onBackButton();
+          if (open()) return 'Back leaves ' + open() + ' open from ' + n;
+        }
+        window.boardBeside = () => true; reset(); villageOpenBoard(); villageHouse('smith'); if (open() !== 'window+board') return 'computer, a house: ' + open();
+        closeModal(); if (open() !== 'board') return 'computer, the house closed: ' + open();
+        villageBuild(); if (open() !== 'board+build') return 'computer, Build: ' + open();
+        villageRoster(); return open() === 'window+board' || 'computer, Roster over Build: ' + open();
+      } finally { window.boardBeside = wide; G = JSON.parse(saved); reset(); }
+    });
+    await step('road: map, lantern, pack, the menu and Retreat never stand on each other', async () => {
+      await toExterior({ road: 'curio' }); await waitFor(() => !scene().busy, 4000); const s = scene();
+      const open = () => [s.mapOpen && 'map', s.lightOpen && 'lantern', s.lootOpen && 'pack', s.retreatConfirm && 'retreat', $('#modal-root .modal') && 'menu'].filter(Boolean).join('+');
+      const go = { map: toggleMap, lantern: toggleLight, pack: toggleLoot, retreat: retreatClick, menu: showExpeditionMenu };
+      for (const a in go) for (const b in go) {
+        if (a === b || a === 'menu') continue; roadPanelsOff(); closeModal(); go[a](); go[b]();
+        if (open() !== b) return `${a} > ${b}: ${open() || 'nothing'}`;
+      }
+      closeModal(); roadPanelsOff(); updateHUD(); return true;
+    });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
-      const at = () => $$($('#modal-root .modal') ? '#modal-root .vg-hi' : '.vg-hi');
+      const at = () => $$($('#modal-root .modal') ? ':is(#modal-root,#vdock) .vg-hi' : '.vg-hi');
       const hi = () => at().map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
       const press = () => /** @type {HTMLElement} */ (at()[0]).click(), want = (w, at) => hi() === w ? '' : `${at}: pulse on "${hi()}", want "${w}"`;
       let bad = want('villageBuild', 'start') || ($('.vguide') ? '' : 'no card'); if (bad) return bad; press();
@@ -951,7 +1081,7 @@
       bad = want('villageBuild', 'both raised'); if (bad) return bad; press();
       bad = want('villageHouse:shop', 'stock'); if (bad) return bad; press();
       bad = want('restockProv', 'shop page'); if (bad) return bad; press();
-      bad = want('closeModal', 'stocked'); if (bad) return bad; press();
+      bad = want('villageClose', 'stocked'); if (bad) return bad; press();
       bad = want('gotoEmbark', 'gate'); if (bad) return bad;
       G.missionsDone = 1; render(); if (hi() || $('.vguide')) return 'still shown after the first expedition';
       G.missionsDone = 0; render(); villageGuideSkip(); render(); return !hi() && !$('.vguide') || 'Skip did not end it';
@@ -1005,7 +1135,7 @@
           if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
         }
         const st = $('#vstage').getBoundingClientRect();
-        const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0).map(el => el.getBoundingClientRect());
+        const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden').map(el => el.getBoundingClientRect());
         if (dock.top < st.bottom - 1 || cells.some((c, i) => c.width < 40 || c.left < dock.left - 1 || c.right > dock.right + 1 || (i && c.left < cells[i - 1].right - 1)))
           return `${tag}: bottom bar over the map or its cells collide`;
         const hud = $$('.vhud > *').filter(el => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0);

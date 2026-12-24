@@ -32,7 +32,7 @@ graveyard, stagecoach and embark are reused.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
 - **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
-- **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone.
+- **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
   figures in `VWALK_KINDS` — traveller, goodwife with bread basket or lantern, child with trailing scarf, elder with cane, monk with candle or censer, woodcutter with logs or axe, watchman with halberd & lantern — now and then with a child or hound in tow; lantern-, candle- and magic-bearers cast a moving light pool `.vwk-glow` onto the snow; four walkers begin mid-stroll immediately on open, up to `VWALK_MAX` (8) at once, none in Build mode), plus the campfire on the snow beside the Road Gate (`V_FIRE`, `villageFireHTML`; its own forest clearing and roadside-prop gap). Your heroes gather at the fire (`villageFireHeroes`): out of the forest on the first visit of a campaign, and after every expedition the surviving party walks up the road from the visible end of the map (`UI.vReturn`, `villageRoadIn`). While no house stands they stay there; once houses stand they warm up 6–9 s, then go through the gate one by one, each to its own house if resting or afflicted, else a random door (`villageFireThenDepart`, `villageDepart`), and a "road continues" fade at the end of the scroll. All of it respects Reduced motion.
@@ -61,10 +61,10 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
   **A house on its site does not stand**: `villageHouses()` leaves it out, so every rule treats it as missing; `villageSites()` is the layout with it (what fits, the ground, dragging).
   Its charter comes when it stands. A house being upgraded serves at its old level. Calling the builders off (`villageJobStop`: the site's page, the upgrade bar, Stop work in Build mode)
   or demolishing the house returns everything paid. While they work the other paid plans read "builders busy" and `upgradesReady()` is empty (no ◆ marks, no Notice Board tips).
-  When they are free and something can be paid for: `!` beside Build (houses and worksites), ◆ on the houses (levels) and a strip in the Road Gate (`builderStripHTML`).
+  When they are free and something can be paid for: `!` beside Build (houses and worksites) and ◆ on the houses (levels). The Road Gate does not repeat it (owner, 2026-12-24).
 - **Visits** (`js/village-visit.js` rules and words, `js/village-visitor.js` map and window; owner 2026-12-24): from week 3, after about every other return, somebody waits with a choice of two
   (`visitWeek` in `passWeek`; never two weeks in a row, nobody again before the others who have a reason to come). They stand **beside the Notice Board, by the gate fire while no board stands** (owner's choice), as big as the villagers in the lanes (owner). `visitSpot` picks the clearest place around the board, so they cover no plate of a house or the Road Gate.
-  The news is said once, after the builders' news (`visitNews`); the window never opens by itself. It is also the first tile of the board, counts beside Notices, and the Road Gate reminds (`visitStripHTML`).
+  The news is said once, after the builders' news (`visitNews`); the window never opens by itself. It is also the first tile of the board, counts beside Notices; the Road Gate does not repeat it (owner, 2026-12-24).
   Nothing is forced: no answer = gone when the week turns. The window puts the choices side by side (below each other on an upright phone); each lists its **Gain** and its **Cost**, one thing a line, with what you have now (`fx` of a choice -> `visitFxHTML`), and a choice that needs a pick (hero, trinket, how many) asks for it on a second page with Back. The eight and their numbers: `docs/DESIGN-ECONOMY.md` (4b), `TUNE.visits`.
   State `G.visit`: `now` = who waits and what came with them, `seen`/`last` = whose turn, and favours still open, each read where it counts: `job` (`jobPrice`, `visitJobTake`), `mass` (`villageBusyWhy`),
   `smith` (`visitForge`), `gift` (`visitGift`), `heir` (`visitHeir`). `visitNote` says each open favour on the page where it counts and on the board. Prices of building work always go through `villageCost` / `upCost` / `workCost`, never straight from the tables.
@@ -186,7 +186,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Supplies | storehouse list, Restock for the road, curios beside the heirloom broker (`pageShop`) |
 | Graveyard | the fallen as a list with epitaphs (`pageGraveyard`) |
 
-Every page: the house picture, name and your purse (`.vm-purse`; the top bar is dimmed behind the page) stay fixed at the top, fact chips
+Every page: the house picture and name stay fixed at the top (the purse is in the top bar, which stays in use: `docs/DESIGN-SYSTEM.md`, "One frame"), fact chips
 under it (never what the intro line or a button already says), compact rows, the reason buttons are off said once (`pgWhy`), and the
 house's own upgrade on one bar at the bottom (`pgUpgrade`: pips up to `upMax`, `UPGRADES[].next(l)` = what the next level really gives).
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
@@ -194,6 +194,10 @@ itself, never its first button (`modal`): that one often spends gold. Stress wor
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
 (`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; over it while a
 page is open, on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate suggests calm heroes in their best ranks (`suggestedParty`).
+**The party at the Road Gate** (`partyStepHTML`, `js/embark.js`) is one row of four places as the party marches, the front on the right like in a
+fight. A tap chooses a place (`UI.embSlot`, `pickSlot`), a tap on a hero below puts them there (`putHero`) and the choice goes on to the next
+empty place; one line under the row describes the chosen hero and holds the only move and remove buttons. Nothing is repeated per hero. Dragging
+works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide (an upward one scrolls).
 Rules stay in `hub-town.js` / `hub-roster.js`.
 The Roster dialog (`rosterDialog`, opened by Roster in the bottom bar or a hero tapped on the map) has a fixed height: the hero
 list on the left, the selected hero's page on the right (`heroDetail`), each pane scrolling on its own. ‹ › and the arrow keys step

@@ -6,7 +6,8 @@
 /* ============================== TITLE & HUB ============================== */
 function render(){ // a re-render rebuilds the DOM: put keyboard focus back on the same control
  const f=/** @type {any} */(document.activeElement),fa=f&&f.dataset&&f.dataset.act?[f.dataset.act,f.dataset.a1,f.dataset.a2]:null,scr=UI.screen;
- document.body.classList.toggle('bg-village',scr==='hub'); villageWalksEnd();
+ document.body.classList.toggle('bg-village',scr==='hub'); if(scr!=='hub')document.body.classList.remove('board-beside');
+ villageWalksEnd();
  if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player out of the village
  if(UI.screen==='title')renderTitle();
  else if(UI.screen==='hub')renderVillage();
@@ -58,9 +59,9 @@ function hubNarratorLine(){ const ls=questLocations(),boss=openBoss(); // the pl
  if(boss)return place(boss).hubOpen;
  const won=l=>bossWon(MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss')),l=ls.find(x=>!won(x));
  return l?PLACES[l.id].hubRead:PLACES[ls[ls.length-1].id].hubWon; }
-function exitToTitle(){ SFX.click(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
+function exitToTitle(){ SFX.click(); closeModal(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
-function hubBuild(){ closeModal(); SFX.click(); UI.vBuild=true; UI.vSel=null; UI.vPlace=null; UI.vTray=true; render(); }
+function hubBuild(){ SFX.click(); villageBuildOn(true); }
 /** One line for the board's "What you can do" tiles. `k` groups lines into one tile (a house id, or 'h'+hero id);
     the first line of a group gives its title `t`, art (`img` asset, or `hero` for a portrait), action and `a1`.
     `up` = a house upgrade (houses with nothing else to offer share one "Upgrades" tile); `hot` = urgent. */
