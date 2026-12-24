@@ -39,7 +39,7 @@ const o_foeTarget=foeTarget; foeTarget=function(ts){ if(!smartOn()||!o_act)retur
 const WEAK={n:'Weak Blow',key:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /* ---- a foe's turn ---- */
 const o_enemyAct=enemyAct; enemyAct=async function(u){ const C=EXP.combat; if(!C||u.dead||(!omenOn()&&!smartOn()))return o_enemyAct(u);
- if(u.omen){ const o=u.omen,sk=omenSkill(u,o); u.omen=null; let ts=omenTargets(o); if(ts.length){ if(o.kind!=='wind'){ const lure=liveH().find(h=>h.taunt>0&&!h.stun),t=lure||ts[0],g=guardOf(t); if(lure||g&&g!==t)oStat(o.kind,'guard'); ts=[g||t]; }
+ if(u.omen){ const o=u.omen,sk=omenSkill(u,o); u.omen=null; let ts=omenTargets(o); if(ts.length){ if(o.kind!=='wind'){ const lure=liveH().find(h=>h.taunt>0&&!h.stun),t=lure||ts[0],g=guardOf(t); if(lure||g&&g!==t){ oStat(o.kind,'guard'); if(TUNE.idea&&TUNE.idea.open){ u.open=1; C.opened=(C.opened||0)+1; } } ts=[g||t]; }
    oStat(o.kind,'land'); u.rest=1; return executeSkill(u,sk,ts); } }
  if(omenOn()&&!u.rest&&OKIND[u.key]&&!(TUNE.omen.maxOne&&C.enemies.some(e=>e.omen&&!e.dead))&&Math.random()<TUNE.omen.chance){ const o=omenPlan(u);
   if(o){ u.omen={...o,acts:0}; oStat(o.kind,'cast'); await gsleep(400); return endTurn(); } }

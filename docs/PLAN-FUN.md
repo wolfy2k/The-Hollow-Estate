@@ -84,3 +84,21 @@ The players now flee only when a fight is really going badly (before: at the fir
 - About 1.2 shadows a fight, two fights in three have one; half of the attacks land, a third of the foes die first, a sixth are stunned.
 - Not solved: the Knight still uses Oathblade for about 75 % of his moves. Krakonoš numbers move by several campaigns between seeds.
 - Settings: `docs/proto-fun/rules-omens.js`, windFront 1.6, windAll .95, hunt 2.6, dread 34, drag 1.3, chance .4, hp 1.5, locHp 1.2, recover .7.
+
+# More ideas, tested on top of the agreed design (2026-12-24)
+Scope set by the owner: only the game **up to Krakonoš's fall**; what comes after him is another topic. Nothing below is decided or built.
+
+**Where it is still flat** (20 campaigns with the agreed design): up to Perkmistr nearly every week brings something new (1-9 % do not). Between Perkmistr and Krakonoš (12-15 weeks,
+about 45 % of all fights) 70-73 % of weeks are road weeks and 16-25 % bring nothing new. About half of the fights stay easy, 29 % of crossroads are empty.
+
+| Idea | Result (10 campaigns per player and variant; the first two and the wagers also 40 careless campaigns) |
+|---|---|
+| **Road regions:** from Camp 3 each stretch has mostly foes of one kind | Works. Kinds of foes met between Perkmistr and Krakonoš 24 → 29. In the agreed design "drags" never appears there (0-1 % of shadows); with regions about a quarter. Knight's most used skill 78 → 71 %. Same difficulty |
+| **A spoiled attack leaves the foe open:** the next hit on it is a sure crit (stunned, or the blow taken by a guard) | Harmless, about 0.3 times a fight. The computer players do not change how they play for it, so its worth is only the feeling |
+| **Wagers at the fire:** once a trip, stake what the camp paid (no oil / first fight in 4 rounds / win a hard fight / all above 70 % HP) | Balanced enough: strong takes 88 %, wins about 75 %; careless wins 71 % of random ones; +3,000-6,000 g up to Krakonoš, a little too generous. Deaths and bosses unchanged. Tension cannot be simulated |
+| **Rhythm:** +25 % damage when a hero switches skill | Rejected. Repeats 37 → 31-34 %, but more easy fights (52-55 → 58-60 %) and the Knight does not change |
+
+- Krakonoš, careless, 40 campaigns each: agreed 34, regions + open 33, with wagers 31: no difference that matters. Groups of 8-10 campaigns swing between 2 and 10 wins: do not trust them.
+- **The Knight's repetition is his kit:** three of his four skills rest or run out, only Oathblade is always ready. Executioner's Arc instead of Radiant Ward: 76 → 71 %. The computer player hardly
+  ever uses Stand Behind Me (3 % of his turns). He needs a fix of his own.
+- **None of these ideas makes easy fights rarer.**
