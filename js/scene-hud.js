@@ -93,9 +93,9 @@ function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD()
 /** Title: a small eyebrow (mission, or the fight kind) over the place or the round. textContent reads both. */
 function hudTitle(room,C){ const t=$('#hud-title'); if(!t)return;
  const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
- const eye=C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n;
+ const bet=wagerEye(C),eye=bet||(C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n);
  const main=C?Tx('Round {x}',{x:Math.max(1,C.round)}):legDest?(legDest.roadName?Tx(legDest.roadName):roomTitle(legDest)):roomTitle(room);
- t.innerHTML=`<span class="ot-m">${esc(eye)}</span><span class="ot-sep"> — </span>`
+ t.innerHTML=`<span class="ot-m${bet?' bet':''}">${esc(eye)}</span><span class="ot-sep"> — </span>`
   +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${esc(main)}</span>`; }
 /** Centre of the bar: the camp track on the road, the objective line and its bar indoors. */
 function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),fill=$('#hud-prog-fill'); if(!obj||!prog||!fill)return;

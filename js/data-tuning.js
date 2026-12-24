@@ -169,6 +169,9 @@ const TUNE={
   goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = ongoing); Stress limit
  },
+ // wagers by the camp fire (js/expedition-wager.js): stake = this share of what the camp paid, per kind; a won one gives it back twice
+ // and an heirloom. rounds: the limit of "win the next fight", +1 for every campsPerRound camps; hp: % every hero must keep
+ wager:{share:{quick:1,whole:1,oil:.3}, rounds:3, campsPerRound:10, hp:60},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)

@@ -134,6 +134,7 @@ function campRecordArrival(room){
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
  if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
+ room.wagerDone=wagerArrive(c); // told by campArrivalFx, like a discovery
  const found=discoverAtCamp(c); if(found)room.loc=found.id; // the fanfare (campArrivalFx) clears the mark
  save();
  return isBest;
@@ -152,6 +153,7 @@ function campArrivalFx(room,isBest){
  showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),
   last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()}),
   {icon:'tent',ms:6500,chips:gainTake()});
+ wagerShow(room.wagerDone); delete room.wagerDone;
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
@@ -238,6 +240,7 @@ async function restAtCamp(){
  if(!extAtCamp()||s.busy||EXP.over||s.ended)return;
  const room=EXP.map.rooms[EXP.room]; if(room.rested)return;
  room.rested=true; await restRoom(TUNE.exterior.restHeal);
+ if(EXP&&!EXP.over){ wagerRoll(room); updateHUD(); save(); }
  if(EXP&&!EXP.over&&!atLastCamp())tut('campNext',
    Tx('Now ride the carriage home with your spoils, or press on: every camp pays more than the last. But if the party falls, everything '
      +'carried is lost.'));
@@ -284,7 +287,7 @@ function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
  o.push(...relicsHeld());
  if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} named find','{n} named finds'));
- return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
+ return {c,total:(EXP.gold||0)+wagerBack(),next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
 }
 /** Nothing carried and no finds: a fresh start (setting out from a camp), so nothing to bank or risk. */
 function campEmptyHanded(k){ return k.total<=0&&!k.other; }

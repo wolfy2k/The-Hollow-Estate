@@ -82,6 +82,13 @@ async function campCare(w, p) {
   while (ctx.EXP.torch < p.oilCamp && ctx.EXP.prov.oil > 0) { ctx.useOil(); await w.settle(); }
 }
 
+/** The fire's wager: a careless player (w.sloppy) tosses a coin; the others take it when it looks won, so they skip some. */
+function takeWager(w) {
+  const ctx = w.ctx, E = ctx.EXP, o = ctx.wagerOffer(); if (!o) return;
+  const low = Math.min(...ctx.partyHeroes().map(h => h.hp / ctx.maxHp(h))), fit = fitAt(ctx, 2, 3);
+  const good = o.kind === 'oil' ? E.torch >= 45 : o.kind === 'quick' ? fit === 0 : low > 0.8 && fit === 0;
+  if (w.sloppy ? w.srand() < 0.5 : good) ctx.takeWager();
+}
 /** Play one road run from the party's current state (G already set up; ids = 4 ready heroes). Returns a record of the run. */
 export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   const ctx = w.ctx, G = ctx.G;
@@ -94,7 +101,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   const startN = ids.length, fled = new Set();
   let guard = 0;
   while (!E.over && ++guard < 2000) {
-    if (!E.combat && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
+    if (!E.combat && !(E.wager && E.wager.kind === 'oil') && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
     if (E.combat) {
       const C0 = E.combat, board = C0.roadAmbush ? null : C0.roomId; rec.fights++;
       // --flee=avoid: flee every roadside ambush, and a Foes board the first time (a second meeting is fought)
@@ -126,6 +133,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
       if (why) { await feedBeforeHome(w, p.feed); rec.why = why; snap(ctx, rec); ctx.extractAtMilestone(); await w.settle();
         if (!E.over) throw new Error('Ride Home did not end the run (scene busy?)');
         break; }
+      takeWager(w);
     }
     if (!room.cleared && (room.type === 'treasure' || (room.type === 'curio' && takes(w, p, ctx.findCurio(room.curio))))) {
       await ctx.approachObject(); await w.settle(); room.cleared = true; continue; }

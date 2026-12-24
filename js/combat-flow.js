@@ -172,7 +172,7 @@ function skillStatus(skill,t,tst,fx,ast){
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
- C.round++;
+ C.round++; wagerFight(false,C.round);
  allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
@@ -283,7 +283,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  updateHUD(); await gsleep(500);
  const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
  EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
- victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
+ victorySpoils(room,wasRoadAmbush,lesson); wagerFight(true); updateHUD();
  await gsleep(1500);
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
  EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null;

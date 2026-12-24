@@ -157,9 +157,15 @@ interface Room {
   threat?: number;
   /** Camp rest taken this visit. */
   rested?: boolean;
+  /** What this camp's fire offers after the rest; how the wager that ended here went, until it is told. */
+  wager?: Wager; wagerDone?: { won: boolean; w: Wager } | null;
   /** Summit quests (js/expedition-summit.js): the summit cross of an ascent; a room where the White Alpha waits (hunt). */
   peak?: boolean; alpha?: boolean;
 }
+
+/** A wager by the camp fire (js/expedition-wager.js): n = its rounds or % HP; once taken: the camp's room, the heroes then alive. */
+interface Wager { kind: 'quick' | 'whole' | 'oil'; camp: number; stake: number; prize: 'crest' | 'bust'; n: number;
+  room?: number; heroes?: number; /** "No oil": the first tap on the oil has warned. */ warned?: boolean }
 
 interface Expedition {
   missionId: string; tier: number;
@@ -175,6 +181,7 @@ interface Expedition {
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
+  /** The wager that runs; one was taken on this trip. */ wager?: Wager | null; wagered?: boolean;
   startCamp?: number; camp?: number; newBest?: boolean; /** Gold the camps paid this run (campPay). */ campGold?: number;
   /** The party marched out of its starting place. */
   departed?: boolean;

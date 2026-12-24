@@ -137,7 +137,8 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
  <p style="margin:8px 0">${
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
      +'only see it on the signpost just before it. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
-     +'and food, then ride home safely or press on. Your furthest camp is saved even if the expedition ends badly; the next expedition can '
+     +'and food, then ride home safely or press on. Once on each expedition the fire of a camp you have reached offers a wager. '
+     +' Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
