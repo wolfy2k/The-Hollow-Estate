@@ -24,7 +24,7 @@ function settings(){ if(!window._set){ try{window._set=JSON.parse(localStorage.g
  if(G)G.settings=window._set; return window._set; }
 function reducedMotion(){ return !!settings().motion; }
 function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1);
- document.body.classList.toggle('reduce-motion',!!st.motion);
+ document.body.classList.toggle('reduce-motion',!!st.motion); snowWake();
  document.documentElement.classList.toggle('ts-big',(st.text||1)>1.15); } // large text: the phone top bar gets a third row
 /** @type {Scene} */ let SC=null;
 const IMG={};

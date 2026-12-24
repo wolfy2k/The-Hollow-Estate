@@ -1,7 +1,9 @@
 /* The Hollow Estate — Map village figures: hand-inked gothic watercolor miniatures for villagers, hounds, and heroes.
    3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
    booted legs (.vlg-b / .vlg-f), tailored coats/robes/dresses with folds, fur trim and snow dust, expressive heads/hoods/helms,
-   swinging or item-bearing front arm (.varm), and cold breath steam (.vbreath).
+   swinging or item-bearing front arm (.varm), and cold breath steam (.vbreath). A limb's group carries its joint (data-o).
+   Nothing inside an SVG is animated (the page would be styled, laid out and painted anew in every frame): breath is a layer of
+   its own (vfAlive), and a walk is a strip of poses painted once and stepped through (villageStride): docs/PERFORMANCE.md.
    Purely cosmetic. Classic script (not a module): loaded before village-life.js. */
 'use strict';
 const VF_INK='#121824';
@@ -87,9 +89,10 @@ const VF_KIND={
    cloak:vfCoat(c,{cape:1})+cuirass,head:vfHead(s,'#382a1e')+helm,
    arm:vfArm(c,s,[27.2,28]),front:vfLamp(22.4,31.2)}); },
  dog:(c,v)=>{ const f=['#725a42','#3b3632','#9c9488'][v%3],d=vfShade(f,.72),lt=vfShade(f,1.22);
-  const leg=(x,y1,cls)=>`<g class="vlg ${cls}"><path d="M${x} ${y1}L${x-.6} 51.2" stroke="${VF_INK}" stroke-width="3.8"`
+  const leg=(x,y1,cls)=>`<g class="vlg ${cls}" data-o="${(x-.3).toFixed(1)} ${y1}">`
+   +`<path d="M${x} ${y1}L${x-.6} 51.2" stroke="${VF_INK}" stroke-width="3.8"`
    +` stroke-linecap="round"/><path d="M${x} ${y1}L${x-.6} 51.2" stroke="${d}" stroke-width="2.3" stroke-linecap="round"/></g>`;
-  return '<ellipse cx="19" cy="52" rx="13.2" ry="2" fill="rgba(12,22,36,.42)"/><g>'
+  return '<ellipse cx="19" cy="52" rx="13.2" ry="2" fill="rgba(12,22,36,.42)"/>'
    +`<path d="M7.6 38.2Q2.2 34.4 4.2 28.4" fill="none" stroke="${VF_INK}" stroke-width="4" stroke-linecap="round"/>`
    +`<path d="M7.6 38.2Q2.2 34.4 4.2 28.4" fill="none" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/>`
    +leg(11.4,40.4,'vlg-b')+leg(24.2,40.4,'vlg-b')+leg(9.2,40.8,'vlg-f')+leg(26.6,40.8,'vlg-f')
@@ -101,7 +104,7 @@ const VF_KIND={
    +`<path d="M27 29.4l-.4-4.2 3 3.2ZM29.2 29l1-3.6 1.6 3.6Z" fill="${d}" ${vfInk(.85)}/>`
    +`<circle cx="31.2" cy="30.8" r=".7" fill="${VF_INK}"/><circle cx="34.6" cy="32" r=".9" fill="${VF_INK}"/>`
    +'<path d="M25.6 31.8L28.2 36.8" stroke="#9c3830" stroke-width="1.6" stroke-linecap="round"/>'
-   +'<path d="M11 32.8q6.4-1.4 12.6-.2" fill="none" stroke="#eef5fd" stroke-width="1" opacity=".72"/>'+vfBreath(36.2,32.4)+'</g>'; }};
+   +'<path d="M11 32.8q6.4-1.4 12.6-.2" fill="none" stroke="#eef5fd" stroke-width="1" opacity=".72"/>'+vfBreath(36.2,32.4); }};
 
 /** Hero classes matched to assets/h-*.webp: Lantern Knight, Grave Warden, Frost Witch, Plague Alchemist, Wolf Hunter, Cantor,
     Antler Reaver, Hussite Flailman, Censer Pilgrim, Hourglass Nun, Ember Zealot, Chain Harpooner. */
@@ -254,7 +257,7 @@ function villageWalkerLight(kind,v){
 function villageHeroLight(cls){ return VHERO_LIGHT[cls]||''; }
 /** Articulated booted legs under the coat hem; back leg slightly darker and half a stride out of phase. */
 function vfLegs(pants='#232026',boot='#1d1612'){
- const leg=(x,cls,dk)=>`<g class="vlg ${cls}">`
+ const leg=(x,cls,dk)=>`<g class="vlg ${cls}" data-o="${(x+.6).toFixed(1)} 39.2">`
   +`<path d="M${x-1.6} 39.2L${x-1.2} 45.6L${x+1.5} 45.6L${x+1.7} 39.2Z" fill="${vfShade(pants,dk)}" ${vfInk(1)}/>`
   +`<path d="M${x-1.7} 45.2L${x-1.9} 51.6L${x+3.1} 51.6C${x+3.3} 50 ${x+2.2} 49.3 ${x+1.3} 48.8L${x+1.5} 45.2Z"`
   +` fill="${vfShade(boot,dk)}" ${vfInk(1)}/>`
@@ -262,14 +265,16 @@ function vfLegs(pants='#232026',boot='#1d1612'){
  return leg(15.2,'vlg-b',.82)+leg(20.6,'vlg-f',1); }
 /** Counter-swinging far arm behind the torso for natural 3D gait. */
 function vfBackArm(c,skin){
- return `<g class="varm-b"><path d="M21 19.6C23 23.2 24.2 26.8 24.8 30.4" fill="none" stroke="${VF_INK}" stroke-width="4.2"`
+ return '<g class="varm-b" data-o="22.9 20.9">'
+  +`<path d="M21 19.6C23 23.2 24.2 26.8 24.8 30.4" fill="none" stroke="${VF_INK}" stroke-width="4.2"`
   +` stroke-linecap="round"/><path d="M21 19.6C23 23.2 24.2 26.8 24.8 30.4" fill="none" stroke="${vfShade(c,.66)}"`
   +` stroke-width="2.5" stroke-linecap="round"/><circle cx="25" cy="31.2" r="1.45" fill="${vfShade(skin,.85)}" ${vfInk(.85)}/></g>`; }
 /** Near arm: swings while walking, or reaches to hold=[hx,hy] to carry a lantern, basket, weapon or staff. */
 function vfArm(c,skin,hold,cuff){ const [hx,hy]=hold||[17.4,32.6];
  const mx=hold?(16.2+hx)*.5-1.1:15.4,my=hold?(20+hy)*.5+1.4:26.4;
  const d=`M16.4 19.8Q${mx.toFixed(1)} ${my.toFixed(1)} ${(hx-.3).toFixed(1)} ${(hy-.5).toFixed(1)}`;
- return `<g${hold?'':' class="varm"'}><path d="${d}" fill="none" stroke="${VF_INK}" stroke-width="4.8" stroke-linecap="round"/>`
+ return `<g${hold?'':' class="varm" data-o="17.1 21.2"'}>`
+  +`<path d="${d}" fill="none" stroke="${VF_INK}" stroke-width="4.8" stroke-linecap="round"/>`
   +`<path d="${d}" fill="none" stroke="${vfShade(c,.88)}" stroke-width="3.1" stroke-linecap="round"/>`
   +(cuff?`<circle cx="${(hx-.2).toFixed(1)}" cy="${(hy-.4).toFixed(1)}" r="2.2" fill="${cuff}" ${vfInk(.8)}/>`:'')
   +`<circle cx="${hx}" cy="${hy}" r="1.65" fill="${skin}" ${vfInk(.9)}/></g>`; }
@@ -322,21 +327,21 @@ function vfLamp(x,y,col='#ffb84d',halo='rgba(255,192,102,.3)'){
   +`<path d="M${x} ${y+2.6}v6.2M${x-2.3} ${y+9}h4.6" stroke="${VF_INK}" stroke-width="1"/>`; }
 function vfFig(p){
  return '<ellipse cx="18.6" cy="52.4" rx="10.2" ry="2.1" fill="rgba(12,22,36,.44)"/>'
-  +'<g>'+(p.back||'')+(p.backArm||'')+(p.legs??vfLegs())+(p.cloak||'')+(p.mid||'')+(p.head||'')+(p.arm||'')+(p.front||'')
-  +(p.breath===false?'':vfBreath(p.bx,p.by))+'</g>'; }
+  +(p.back||'')+(p.backArm||'')+(p.legs??vfLegs())+(p.cloak||'')+(p.mid||'')+(p.head||'')+(p.arm||'')+(p.front||'')
+  +(p.breath===false?'':vfBreath(p.bx,p.by)); }
 /** Shared SVG gradients for moonlit top-left highlights, warm lantern snow-bounce, and burnished steel. */
 function villageFigureDefs(){
- return '<svg class="vfdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
-  +'<linearGradient id="vshade" x1="0" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#dcebff" stop-opacity=".32"/>'
+ return `<svg class="vfdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${VF_DEFS}</defs></svg>`; }
+const VF_DEFS='<linearGradient id="vshade" x1="0" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#dcebff" stop-opacity=".32"/>'
   +'<stop offset=".44" stop-color="#dcebff" stop-opacity="0"/><stop offset="1" stop-color="#030710" stop-opacity=".5"/></linearGradient>'
   +'<linearGradient id="vwarm" x1=".5" y1="1" x2=".5" y2=".35"><stop offset="0" stop-color="#ffbe68" stop-opacity=".2"/>'
   +'<stop offset="1" stop-color="#ffbe68" stop-opacity="0"/></linearGradient>'
   +'<linearGradient id="vsteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6e4"/>'
-  +'<stop offset=".48" stop-color="#6c798a"/><stop offset="1" stop-color="#222b38"/></linearGradient></defs></svg>'; }
+  +'<stop offset=".48" stop-color="#6c798a"/><stop offset="1" stop-color="#222b38"/></linearGradient>';
 /** One villager as SVG markup: kind (VF_KIND), cloak colour, variant number (also picks the skin tone). */
 function villageWalkerSVG(kind,c,v){ const f=VF_KIND[kind]||VF_KIND.traveller;
- return `<svg viewBox="0 0 38 56" aria-hidden="true">${f(c,v,VF_SKIN[v%VF_SKIN.length])}</svg>`; }
+ return vfAlive(`<svg viewBox="0 0 38 56" aria-hidden="true">${f(c,v,VF_SKIN[v%VF_SKIN.length])}</svg>`); }
 /** One of your heroes: the class figure matched to their portrait, plus a subtle warm ring at the feet. */
 function villageHeroSVG(cls){ const f=VHERO_ART[cls]||VHERO_ART.knight;
- return '<svg viewBox="0 0 38 56" aria-hidden="true"><ellipse cx="18.6" cy="52.4" rx="11.8" ry="2.8" fill="rgba(255,208,122,.4)"/>'
-  +`${f(VHERO_SKIN[cls]||VF_SKIN[0])}</svg>`; }
+ return vfAlive('<svg viewBox="0 0 38 56" aria-hidden="true"><ellipse cx="18.6" cy="52.4" rx="11.8" ry="2.8" fill="rgba(255,208,122,.4)"/>'
+  +`${f(VHERO_SKIN[cls]||VF_SKIN[0])}</svg>`); }

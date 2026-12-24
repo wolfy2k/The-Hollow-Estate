@@ -19,10 +19,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/state.js (204) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/skills.js (112) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
 - js/locations.js (229) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
-- js/ui.js (145) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
+- js/ui.js (148) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
 - js/ui-widgets.js (235) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (221) Modals, settings, tutorial guide card, help.
-- js/hub.js (178) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
+- js/hub.js (179) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (88) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (145) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
 - js/hub-works.js (158) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
@@ -30,12 +30,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-job.js (98) The builders: one job at a time, a paid house, the next level of a standing one, or a worksite. It is paid for at once and done when
 - js/village-visit.js (225) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
 - js/village-deco.js (322) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
-- js/village-art.js (284) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
+- js/village-art.js (283) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
 - js/village-growth.js (36) /** The stage as a heading word (Notice Board).
-- js/village-scaffold.js (24) ): the scaffolding in the houses' 3/4 view, and a builder with a hammer.
+- js/village-scaffold.js (25) ): the scaffolding in the houses' 3/4 view, and a builder with a hammer.
 - js/village-construct.js (58) // scaffolding, the new one rising out of it, then the scaffolding drops away (CSS in css/village.css, "Construction").
-- js/village-figures.js (343) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
-- js/village-life.js (220) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+- js/village-figures.js (348) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
+- js/village-stride.js (33) How the map village's little people move without costing a repaint: the breath of a figure (js/village-figures.js) is a layer over
+- js/village-life.js (237) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-folk.js (81) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-sound.js (37) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village.js (282) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
@@ -147,6 +148,6 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
    cells (things to press). One rule each; a page may lay them out, never repaint them.:99 · Backdrops & Title Screen:134 · Shell, Topbar, Tabs & Hero Cards:184 · Place Banners:235 · Modals & Map Nodes:236 · Embark, Destinations & Party Slots:338 · Short Landscape & Portrait Overrides:411 · Checklist, Toast, Spend Feedback & Mobile Topbar:435
 - css/expedition.css (713) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:62 · Message Panel:126 · Bottom Dock & Action Bar:160 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):205 · Skill Cards, Minimap, Lantern & Spoils Panels:239 · Expedition Summary Overlay:319 · Short Landscape Variant:348 · Portrait Variant:407 · Fullscreen, Turn Status & Very Short Landscape:514 · Combat Supplies:566 · Portrait Combat & 2x2 Skill Grid:569 · Fight Belt (combatBelt):653 · Card of a Tapped Figure (unitInfo):666
 - css/fonts.css (55) sections: 
-- css/village.css (739) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:90 · Over the map: plan tray, first steps:127 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):136 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:184 · Pages in modals:202 · Supplies page: storehouse list, curios beside the heirloom broker:294 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:324 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:728
+- css/village.css (741) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:90 · Over the map: plan tray, first steps:127 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):136 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:184 · Pages in modals:202 · Supplies page: storehouse list, curios beside the heirloom broker:294 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:324 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:730
 
-Total JS: 20176 lines in 120 files.
+Total JS: 20235 lines in 121 files.

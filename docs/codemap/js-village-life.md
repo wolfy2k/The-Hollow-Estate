@@ -1,4 +1,4 @@
-# js/village-life.js · 220 lines
+# js/village-life.js · 237 lines
 child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 Consts: VWALK_KINDS:7 VWALK_CLOAKS:10
-Functions: villageMistHTML:14 villageSnowHTML:26 villageArc:35 villageLaneRoute:40 villageWalkFrames:55 villagePickWalker:70 villageWalkOne:74 villageSpawnWalker:92 villageWalkMax:104 villageWalkers:107 villageFireHTML:128 villageFireSeat:145 villageFireEl:148 villageRoadEdge:158 villageRoadIn:163 villageFireGroup:167 villageFireHeroes:173 villageFireThenDepart:190 villageHideWaiting:198 villageDepart:202
+Functions: villageMistHTML:14 villageSnowHTML:26 villageArc:35 villageLaneRoute:40 villageWalkFrames:55 villageWalkDepth:70 villagePickWalker:76 villageWalkOne:80 villageSpawnWalker:103 villageWalkMax:115 villageWalksEnd:120 villageWalkers:122 villageFireHTML:143 villageFireSeat:162 villageFireEl:165 villageRoadEdge:175 villageRoadIn:180 villageFireGroup:184 villageFireHeroes:190 villageFireThenDepart:207 villageHideWaiting:215 villageDepart:219

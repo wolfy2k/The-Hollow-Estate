@@ -49,7 +49,7 @@ function villageGravesHTML(){ const fallen=G.graveyard.slice(-VGRAVE_SLOTS.lengt
 
 /** Draft horse tied by the stable fence + waiting recruits on the snowy apron beside the stagecoach (clear of the nameplate). */
 function villageCoachHTML(){ const n=Math.min(3,G.coach.length); if(!n)return '';
- const horse='<svg class="vhorse" viewBox="0 0 68 54" aria-hidden="true">'
+ const horse='<span class="vhorse">'+vfAlive('<svg viewBox="0 0 68 54" aria-hidden="true">'
   +'<ellipse cx="34" cy="47.5" rx="22" ry="4.6" fill="rgba(8,15,26,.46)"/>'
   +'<path d="M13 24C7 25 4.5 33 7 40" fill="none" stroke="#1e1510" stroke-width="3.6" stroke-linecap="round"/>'
   +'<path d="M18 32L16.5 46M23.5 33L23 47.5M41 33L41.5 47.5M46 31.5L48.5 46" stroke="#121824" stroke-width="4.4" stroke-linecap="round"/>'
@@ -69,7 +69,7 @@ function villageCoachHTML(){ const n=Math.min(3,G.coach.length); if(!n)return ''
   +'<path d="M54.2 11.4L61.8 17.6M57.6 10.8L56.4 18.8" stroke="#2b1d13" stroke-width="1"/>'
   +'<circle cx="58.2" cy="13.4" r="1" fill="#090d14"/>'
   +'<path d="M16 20.4q8-1.4 16-.4" fill="none" stroke="#eef5fd" stroke-width="1" opacity=".65"/>'
-  +'<circle class="vbreath" cx="65" cy="19.4" r="2.2" fill="#e8f1fb"/></svg>';
+  +'<circle class="vbreath" cx="65" cy="19.4" r="2.2" fill="#e8f1fb"/></svg>',68,54)+'</span>';
  const folk=[...Array(n)].map((_,i)=>{ const c=VWALK_CLOAKS[(i*2+G.week)%VWALK_CLOAKS.length];
   return `<i class="vrecruit" style="left:${3+i*9.5}%;top:${86+(i%2)*4}%;--wk:.9">`
    +`<i class="vwk-flip" style="transform:scaleX(${i===2?-1:1})">${villageWalkerSVG(i%2?'wife':'traveller',c,i*2)}</i></i>`; }).join('');

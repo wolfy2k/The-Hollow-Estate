@@ -9,6 +9,7 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  // painted backdrop layer (body::before) + snow between painting and cards
  document.body.classList.toggle('bg-village',scr==='hub'); if(scr!=='hub')document.body.classList.remove('board-beside');
  if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player out of the village
+ snowWake(); if(scr!=='hub')villageWalksEnd();
  if(UI.screen==='title')renderTitle();
  else if(UI.screen==='hub')renderVillage();
  else if(UI.screen==='expedition')renderExpedition();

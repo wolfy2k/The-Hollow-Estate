@@ -4,20 +4,23 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== SNOW ============================== */
+let snowWake=()=>{}; // called when a screen or a setting has changed: starts the title's snow if it is to fall
 (function(){ const cv=$('#snow'),ctx=cv.getContext('2d'); let W=0,H=0,flakes=[];
  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;
   // phones: half the flakes
   flakes=Array.from({length:Math.min(130,W/9)*(W<560?.5:1)},()=>({x:fxRandom()*W,y:fxRandom()*H,r:FR(.8,2.6),s:FR(.25,.95),ph:FR(0,6.28)}));}
  size(); addEventListener('resize',size);
  cv.addEventListener('contextrestored',canvasesLost);
- (function tick(t){ // the game shell covers this canvas in the estate: don't
-  // burn GPU on an invisible full-screen layer while the dungeon renders
-  if(UI.screen==='expedition'){ if(cv._dirty){ctx.clearRect(0,0,W,H);cv._dirty=false;}
-   requestAnimationFrame(tick);return; }
-  cv._dirty=true; ctx.clearRect(0,0,W,H); if(document.body.classList.contains('reduce-motion')){requestAnimationFrame(tick);return;} ctx.fillStyle='rgba(230,240,255,.75)';
+ // It falls on the title only: the village and the road cover this canvas and have snow of their own, so there the loop ends
+ // (a running loop keeps the whole page drawing, seen or not).
+ let run=0; const falls=()=>UI.screen==='title'&&!document.body.classList.contains('reduce-motion');
+ snowWake=()=>{ cv.hidden=!falls(); if(!run&&falls())run=requestAnimationFrame(tick); };
+ function tick(t){ run=0; if(!falls()){ cv.hidden=true; return; }
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='rgba(230,240,255,.75)';
   for(const f of flakes){ f.y+=f.s; f.x+=Math.sin(t/1400+f.ph)*.35; if(f.y>H+4){f.y=-4;f.x=fxRandom()*W}
    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill(); }
-  requestAnimationFrame(tick); })(0); })();
+  run=requestAnimationFrame(tick); }
+ snowWake(); })();
 /* ============================== SHARED UI ============================== */
 /* Fullscreen is a view setting only — never written to the save.
    Real fullscreen is requested on the whole page (documentElement),

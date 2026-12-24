@@ -19,5 +19,6 @@ function vcScaffoldSVG(){
 function vcBuilderSVG(v){ const c=['#7a5a3c','#566a7c','#8a4b3a'][v%3],skin=VF_SKIN[v%VF_SKIN.length];
  const arm=vfArm(c,skin,[26.4,23.6])+'<path d="M26.4 23.6L31.6 14.4" stroke="#4b3520" stroke-width="1.7" stroke-linecap="round"/>'
   +`<rect x="28.6" y="11.2" width="6.6" height="3.4" rx=".8" transform="rotate(28 31.6 14.4)" fill="#7e8794" ${vfInk(.9)}/>`;
- return `<svg viewBox="0 0 38 56" aria-hidden="true">`+vfFig({legs:vfLegs('#3a3228','#1e1611'),cloak:vfCoat(c,{belt:'#3a2a1c'}),
-  head:vfHead(skin,'#5a3c28',v%2?'#6b5038':''),arm:`<g class="vc-arm">${arm}</g>`,breath:false})+'</svg>'; }
+ const box='viewBox="0 0 38 56" aria-hidden="true"'; // the arm is a layer of its own: it hammers without a repaint
+ return `<svg ${box}>`+vfFig({legs:vfLegs('#3a3228','#1e1611'),cloak:vfCoat(c,{belt:'#3a2a1c'}),
+  head:vfHead(skin,'#5a3c28',v%2?'#6b5038':''),breath:false})+`</svg><svg class="vc-arm" ${box}>${arm}</svg>`; }

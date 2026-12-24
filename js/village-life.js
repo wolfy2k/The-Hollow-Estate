@@ -53,7 +53,7 @@ function villageLaneRoute(P){
 /** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing.
  *  `fin`: how many cells the fade-in takes (a long one = emerging out of the night haze rather than popping in). */
 function villageWalkFrames(geo,pts,speed,fade,fin=.36){
- const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[];
+ const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[],rows=[];
  // start facing the way the route first really heads sideways; every turn after that is an instant mirror (two keyframes
  // at the same offset), never a scaleX tween through 0 that would turn the figure over like a sheet of paper
  const p1=pts.find(p=>Math.abs(p[0]-pts[0][0])>.05),face0=p1&&p1[0]<pts[0][0]?-1:1;
@@ -61,10 +61,16 @@ function villageWalkFrames(geo,pts,speed,fade,fin=.36){
  for(let i=0;i<=n;i++){ const d=L*i/n; while(seg<arc.length-1&&arc[seg]<d)seg++;
   const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]];
   const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d/fin,fade&&fade[1]?1e9:(L-d)/.36),0,1);
-  frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2),
-   zIndex:String(10+Math.max(0,Math.floor(y-VMARGIN-1.45)))});
+  frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2)});
+  const z=10+Math.max(0,Math.floor(y-VMARGIN-1.45)); if(!rows.length||rows[rows.length-1][1]!==z)rows.push([i/n,z]);
   if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
- return {frames,dur:L/speed*1000,flips,face0}; }
+ return {frames,dur:L/speed*1000,flips,face0,rows}; }
+/** Keep a walker in front of the houses behind it (rows: [part of the way, z-index]). Not a part of its animation: z-index is
+ *  nothing the compositor can animate, and with it the whole page was styled again in every frame. */
+function villageWalkDepth(el,rows,dur,delay,walk){ const ms=(+walk.currentTime||0)-delay; let z=rows[0][1],next=0;
+ for(const [at,v] of rows){ if(at*dur<=ms+1)z=v; else if(at>0){ next=at; break; } }
+ el.style.zIndex=String(z); if(!next)return;
+ setTimeout(()=>{ if(el.isConnected)villageWalkDepth(el,rows,dur,delay,walk); },Math.max(16,next*dur-ms)); } // check-ok: ambience
 
 /** Weighted pick of a walker kind (cosmetic RNG). */
 function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
@@ -72,19 +78,24 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
+ const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
  const v=FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
  w.insertAdjacentHTML('beforeend',`<i class="vwk${h?' vhero':''}" style="--wk:${o.sz};--bob:${(.32/o.sp).toFixed(2)}s"`
   +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
-  +`>${glow}<i class="vwk-flip"><i class="vwk-fig">${art}</i></i></i>`);
- const el=w.lastElementChild; _vWalkN++; if(h)_vHeroOut.add(h.id);
+  +`>${glow}<i class="vwk-flip"><i class="vwk-fig">${villageStrideHTML(art)}</i></i></i>`);
+ const el=/** @type {HTMLElement} */(w.lastElementChild); _vWalkN++; if(h)_vHeroOut.add(h.id);
  const last=flips.length?flips[flips.length-1][1]:face0;
- el.querySelector('.vwk-flip').animate([{transform:`scaleX(${face0})`,offset:0},
+ // an animation without a change cannot go to the compositor and would keep the whole page updating: no turn, no animation
+ const flip=/** @type {HTMLElement} */(el.querySelector('.vwk-flip')); flip.style.transform=`scaleX(${face0})`;
+ const turns=flips.length&&flip.animate([{transform:`scaleX(${face0})`,offset:0},
   ...flips.map(([o2,f])=>({transform:`scaleX(${f})`,offset:o2})),{transform:`scaleX(${last})`,offset:1}],{duration:dur,delay:d});
- el.animate(frames,{duration:dur,delay:d,easing:'linear',fill:o.stay?'forwards':'none'}).onfinish=()=>{
-  if(!o.stay)el.remove(); if(o.done)o.done(el); if(h&&!o.stay)_vHeroOut.delete(h.id);
+ const walk=el.animate(frames,{duration:dur,delay:d,easing:'linear',fill:o.stay?'forwards':'none'}); villageWalkDepth(el,rows,dur,d,walk);
+ _vWalks.add(walk); if(turns)_vWalks.add(turns);
+ walk.onfinish=()=>{ _vWalks.delete(walk); if(turns)_vWalks.delete(turns);
+  if(o.stay)el.querySelector('.vwk-fig').innerHTML=art; else el.remove(); // it stands still now
+  if(o.done)o.done(el); if(h&&!o.stay)_vHeroOut.delete(h.id);
   if(gen===_vWalkGen)_vWalkN--; };
  return dur; }
 
@@ -103,9 +114,13 @@ function villageSpawnWalker(geo,gen,mid){
 /** Most walkers at once: grows with the village stage. */
 function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
+const _vWalks=/** @type {Set<Animation>} */(new Set());
+/** End every walk: before the map is drawn anew and when the village is left. The walks of figures that are no longer on the
+ *  page would run on unseen, and as nothing draws them for the compositor the page would update for them in every frame. */
+function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(a=>a.cancel()); _vWalks.clear(); }
 /** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
+ villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
@@ -130,12 +145,14 @@ function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]
   +`z-index:${11+Math.floor(y-VMARGIN)}"><i class="vgfire-glow"></i><svg viewBox="0 0 40 30">`
   +'<ellipse cx="20" cy="24.5" rx="13" ry="4.2" fill="rgba(8,12,20,.42)"/>'
   +'<path d="M9 22.5l22 3.4M10.5 26.4l20-4.6" stroke="#2a1a10" stroke-width="3.4" stroke-linecap="round"/>'
-  +'<path d="M9 22.5l22 3.4M10.5 26.4l20-4.6" stroke="#6b4426" stroke-width="2" stroke-linecap="round"/>'
-  +'<g class="vgf-fl"><path d="M20 25C13 24 13.5 17 17 13.5C17 17 19 17.5 19.4 15C19 11 21 7.5 23.6 5.5C22.4 10 27.6 13 27 19'
-  +'C26.6 23 24 25 20 25Z" fill="#ff8a2a"/></g><g class="vgf-fl vgf-fl2"><path d="M20.2 24.6C16.6 24 16.8 19.6 18.8 17.4'
+  +'<path d="M9 22.5l22 3.4M10.5 26.4l20-4.6" stroke="#6b4426" stroke-width="2" stroke-linecap="round"/></svg>'
+  // each flame and ember is a layer of its own: they flicker without a repaint
+  +'<svg class="vgf-fl" viewBox="0 0 40 30">'
+  +'<path d="M20 25C13 24 13.5 17 17 13.5C17 17 19 17.5 19.4 15C19 11 21 7.5 23.6 5.5C22.4 10 27.6 13 27 19'
+  +'C26.6 23 24 25 20 25Z" fill="#ff8a2a"/></svg>'
+  +'<svg class="vgf-fl vgf-fl2" viewBox="0 0 40 30"><path d="M20.2 24.6C16.6 24 16.8 19.6 18.8 17.4'
   +'C19 19.4 20.4 19.6 20.8 18C20.6 15.4 22 13.4 23.2 12.6C22.8 15.4 25 17.6 24.4 20.6C24 23.2 22.4 24.6 20.2 24.6Z"'
-  +' fill="#ffd36a"/></g><circle class="vgf-em" cx="15" cy="12" r=".7" fill="#ffb347"/>'
-  +'<circle class="vgf-em vgf-em2" cx="24" cy="9" r=".6" fill="#ffc861"/>'
+  +' fill="#ffd36a"/></svg><i class="vgf-em"></i><i class="vgf-em vgf-em2"></i><svg viewBox="0 0 40 30">'
   +[[7.6,24],[10.6,27.6],[15.8,28.8],[22,29],[27.6,28],[31.6,25.2],[30.4,21.2],[9.4,20.6]]
    .map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="${2.3-(i%3)*.3}" ry="1.6" fill="${i%2?'#6f7886':'#8a93a1'}"`
     +' stroke="#0b1019" stroke-width=".7"/>').join('')
