@@ -83,7 +83,7 @@ async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
  showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
  SFX.death(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
- G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause});
+ G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,week:G.week,cause});
  G.roster=G.roster.filter(x=>x.id!==h.id);
  const C=EXP.combat;
  if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});

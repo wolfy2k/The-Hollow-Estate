@@ -72,7 +72,7 @@ limit: a camp rest heals only 4-8 HP and a ration 3-6, so wounds add up stretch 
 A whole campaign from `freshGame()` (450 gold, 4 ◆, 2 ♟, the four starting heroes with their random quirks), one expedition per week
 (`finishExpedition` passes the week: XP, quirks, coach, shop stock, relief beds), with ONE fixed policy (header of the table; each step
 is a real game function, details in the comment at the top of `tools/sim/campaign.mjs`):
-1. level up every hero who has the XP; 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,
+1. level up every hero who has the XP, then answer the visitor by one stated rule each (`--visits=0` = never answer; `--set=visits.chance=0` = nobody comes); 2. raise houses strictly in `--build` order (default coach, shop, smith, tavern, guild, board,
    graveyard, abbey, sanitarium) when the gold is there; 3. recruit free arrivals up to `--roster=8` (paid ones while fewer than 4 are
    ready); 4. Restock; 5. relief for the main party (Sanitarium for an affliction, Abbey at 60+ stress when a bench hero can stand in,
    Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;

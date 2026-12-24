@@ -145,6 +145,12 @@ const TUNE={
  // costs nothing); storm (Before the Storm): +1 per room walked, each step drains stormDrain x storm extra light, and from stormHard on
  // every step also costs stormStress stress; huntSpare = alpha rooms beyond the 3 beatings needed (a fled fight keeps its alpha)
  summit:{beaconLight:15, stormDrain:1.1, stormHard:8, stormStress:3, huntSpare:1},
+ // visits (js/village-visit.js): from week `from`, in a week without a visit just before it, somebody comes with `chance`. Gold here grows
+ // with the road like the Tavern's prices (reliefScale). cut = share off a price; thief.min = supplies stolen that make a visit worth it
+ visits:{from:3,chance:.75,who:{
+  carpenter:{gold:300,cut:.25}, monk:{stress:20,busts:2}, thief:{min:4,crests:2}, family:{food:4,weeks:3,quirks:2,gold:150},
+  merchant:{max:6,wares:2}, dice:{bet:200,win:500,chance:.5,debts:120,stress:10}, soldier:{xp:3,stress:15,cut:.2},
+  widow:{weeks:4,gold:200,stress:10,busts:2,refuse:5}}},
  // worksites outside the village (docs/PLAN-WORKSITES.md): build price (includes clearing the plot; gold is the only requirement, and
  // the price makes them a MID-GAME purchase, after the core houses),
  // the work plans (output and stress for a Level 2 worker), and how many plots there are (two 2x2 squares in the forest)

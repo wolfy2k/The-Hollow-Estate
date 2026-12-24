@@ -157,6 +157,30 @@ zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypí
   a Sanatorium mají volno, Dostavník a obchod nové zboží (`passWeek`, stejné jako po výpravě). Nikdy dvakrát po sobě (`G.homeWeek`). Tlačítko je na Embarku a na stránkách pracovišť.
 - Dělník se nepočítá mezi hrdiny připravené k výpravě (`heroReady`), nesmí do Opatství ani Sanatoria a nejde propustit; do Taverny smí. Při přidělení musí zůstat čtyři připravení hrdinové.
 
+## 4b. Návštěvy (vlastník 2026-12-24)
+
+**Proč:** po návratu hráč našel ve vesnici přesně to, co si zaplatil. Návštěva přináší něco nečekaného a volbu, která něco stojí. Funguje celou kampaň, i po 30. týdnu, kdy stavitelům dojde práce.
+
+- Od 3. týdne asi každý druhý týden, nikdy dvakrát po sobě; kdo už byl, vrátí se, až se vystřídají ostatní, kteří mají důvod přijít.
+- Čekají **u Notice Boardu; dokud nestojí, u ohně před bránou** (rozhodnutí vlastníka). Okno se samo neotevírá.
+- Tlačítko říká přesně, co hráč dostane a co zaplatí. Bez odpovědi odejdou, nic víc se nestane.
+- Zlato (ceny i odměny) roste s cestou jako v Taverně (`TUNE.reliefScale`). Čísla: `TUNE.visits`, pravidla: `js/village-visit.js`.
+
+| Kdo (kdy přijde) | Buď | Nebo |
+|---|---|---|
+| **Master carpenter** (je co stavět) | `300g`: příští (nebo rozdělaná) stavba stojí hned, stavitelé jsou volní | příští stavba o 25 % levnější; po zrušení stavby se sleva vrátí |
+| **Monk** (aspoň 2 hrdinové mají 20+ stresu) | všem −20 stresu, ale týden nejde začít placená stavba (nejde, když už se staví) | totéž za 2 ♟, staví se dál |
+| **Storekeeper** po krádeži (půlka skladu jsou aspoň 4 kusy, někoho lze postrádat) | hrdina odpočívá do příštího týdne; všechno se vrátí a k tomu 2 ◆ | půlka každé zásoby (dolů) je pryč |
+| **Family on the run** (volné místo v rosteru) | 4 jídla: za 3 týdny přijde zdarma hrdina o úroveň pod nejlepším, 2 dobré vlastnosti, bez stresu; při plném rosteru počká | zaplatí `150g` |
+| **Merchant** (aspoň 2 ◆ nebo 2 ♟) | ◆ za ♟ nebo naopak, 1 : 1, po 2, 4 nebo 6 | trinket, který nikdo nenosí, za jeden ze dvou jeho |
+| **Dice player** (stojí Tavern) | sázka `200g`, 50 %: zpět `500g`, jinak nic | všem −10 stresu za `120g` |
+| **Old soldier** (stojí Blacksmith) | jeden hrdina +3 XP a +15 stresu (ne přes bod zlomu) | zbraně a zbroj ten týden o 20 % levnější |
+| **Widow** (za poslední 4 týdny padl hrdina) | `200g`: všem −10 stresu a 2 ♟ | všem +5 stresu (nikdy ne k bodu zlomu), další nováček dostane zbraň padlého |
+
+**Krádež se stane hned při příchodu** (proto o ní mluví správce skladu, ne zloděj): zabalit zásoby na výpravu před odpovědí tak ničemu nepomůže.
+
+Vliv na kampaň je v mezích náhody (`docs/BALANCE-DATA.md`, 2026-12-24).
+
 ## 5. Zásoby, trinkety a pozdní ekonomika
 
 ### 5.1 Skladiště, ceník a stropy (`PROVISIONS` v `js/data.js`, `TUNE.shop`) — změna 2026-12-17

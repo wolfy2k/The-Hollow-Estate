@@ -55,7 +55,8 @@
       [['mine'], () => DEV.smokeMine(step)],
       [['summit'], () => DEV.smokeSummit(step)],
       [['save'], () => DEV.smokeSaves(step)],
-      [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }]
+      [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }],
+      [['visit'], () => DEV.smokeVisits(step)]
     ];
     const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));

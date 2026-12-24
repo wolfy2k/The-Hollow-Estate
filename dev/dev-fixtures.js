@@ -31,7 +31,17 @@
     if (!up) { villageDemolish(id); const v = villageData(); v.owned = v.owned.filter(x => x !== id); }
     villageJobStart(up ? { id, up } : { id, x: at[0], y: at[1] }); UI.vJobT = 0;
   }
-  /** ?fixture=village[&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** &visit=<VISITORS key>: that visitor waits, and the village has what the choice needs. */
+  function visitFixture(k) {
+    if (!VISITORS[k]) return; G.week = Math.max(G.week, 9);
+    G.roster.forEach((h, i) => { h.stress = 24 + i * 9; h.xp += 2; }); G.crests = Math.max(G.crests, 12); G.busts = Math.max(G.busts, 5);
+    if (G.roster.length < 5) G.roster.push(newHero('witch', 1));
+    for (const g of ['food', 'oil', 'bandage']) G.store[g] = storeCap(g);
+    G.trinkets = [...new Set([...G.trinkets, 't3', 't4'])];
+    if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
+    visitCome(k);
+  }
+  /** ?fixture=village[&visit=who&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -52,6 +62,7 @@
     _vStageForce = p.stage != null ? clamp(parseInt(p.stage, 10) || 0, 0, 2) : null;
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     if (p.job) jobFixture(String(p.job));
+    if (p.visit) visitFixture(String(p.visit));
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
     await waitFor(() => !!vSnowReady(), 2000);

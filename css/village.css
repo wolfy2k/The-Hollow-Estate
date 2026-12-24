@@ -544,6 +544,27 @@ body.reduce-motion .vcamp-glow,body.reduce-motion .vforge{animation:none;opacity
 .vbuild .vidle{display:none}
 body.reduce-motion .vwk.vidle{display:block}
 body.reduce-motion .vidle .vwk-fig{animation:none}
+/* a visitor with a choice (js/village-visitor.js): stands at `left/top` (feet), a plate with the name under them */
+.vvisit{position:absolute;z-index:41;display:flex;justify-content:center;align-items:flex-end;width:max(44px,calc(var(--cs)*1.1));
+ height:max(44px,calc(var(--cs)*.86));padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,-100%)}
+.visit-p{display:block;width:max(25px,calc(var(--cs)*.54));aspect-ratio:38/56;animation:vidle 3.8s ease-in-out infinite;transform-origin:50% 100%}
+.visit-p+.visit-p{margin-left:calc(var(--cs)*-.12)}
+.visit-p.vp-child{width:max(18px,calc(var(--cs)*.38));animation-delay:-1.3s}
+.visit-p.vp-sledge{width:max(29px,calc(var(--cs)*.6));aspect-ratio:1;animation:none}
+.visit-p svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(var(--cs)*.03) calc(var(--cs)*.04) rgba(2,5,12,.68))}
+.vvisit .vl{bottom:auto;top:calc(100% + 1px);pointer-events:auto;border-color:rgba(232,190,104,.55)}
+.vport .vvisit .vl{white-space:normal;width:min-content;text-align:center}
+.visit-mark{color:var(--amber)}
+.vvisit:is(:hover,:focus-visible) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
+.vvisit:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}
+body.reduce-motion .visit-p{animation:none}
+/* the same figures in the window (large) and on the Notice Board (small) */
+.visit-pic,.visit-ic{display:flex;align-items:flex-end;justify-content:center;flex:none}
+.visit-pic{--cs:150px;min-width:84px}
+.visit-ic{--cs:58px}
+.visit-do{margin:12px 0 0}.visit-do+.small{margin:2px 0 10px}
+.visit-top{display:flex;align-items:center;gap:16px;margin-bottom:4px}
+.visit-top .vm-about{margin:0;font-size:calc(16px*var(--ts,1))}
 /* graveyard crosses and the waiting coach: overlays on the house art, same box as the art */
 .vgraves,.vcoachx{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);
  pointer-events:none;z-index:1}

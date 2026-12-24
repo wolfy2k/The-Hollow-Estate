@@ -28,7 +28,8 @@ function freshGame(){ const keep=G; G=/** @type {any} */({roster:[],coach:[]}); 
  return {v:1,gold:450,crests:4,busts:2,week:1,roster:start,graveyard:[],trinkets:[],
   upgrades:{smith:0,guild:0,tavern:0,abbey:0,coach:0,sanitarium:0},missionsDone:0,bossUnlocked:false,campaignWon:false,
   stats:{expeditions:0,goldEarned:0,retreats:0,wipes:0},village:{houses:{},owned:[]},shopStock:rollShopStock([]),store:{},
-  coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},works:{cleared:[],sites:{}},
+  coach:[],reliefUsed:{tavern:0,abbey:0,sanitarium:0},expedition:null,seenIntro:false,path:{best:0},
+  works:{cleared:[],sites:{}},visit:{seen:[],last:0},
   locations:defaultLocations(),quests:defaultQuests()}; }
 /** Storehouse limit of a provision: TUNE.shop.storeMult × its pack limit. */
 function storeCap(k){ return PROVISIONS[k].max*TUNE.shop.storeMult; }
@@ -66,6 +67,16 @@ function normalizeWorks(w){ const T=TUNE.works,out={cleared:/** @type {number[]}
   if(l&&l.food){ l.goods={food:+l.food||0}; delete l.food; }
   s.worked=Math.max(0,Math.floor(+s.worked)||0); out.sites[id]=s; }
  return out; }
+/** Visits (js/village-visit.js): who waits, whose turn it was, and the favours still open. */
+function normalizeVisit(v){ const who=TUNE.visits.who,o=v&&typeof v==='object'?v:{};
+ const out=/** @type {VisitState} */({seen:[],last:Math.max(0,+o.last||0)});
+ out.seen=Array.isArray(o.seen)?o.seen.filter(k=>who[k]):[]; const n=o.now;
+ if(n&&who[n.k])out.now={k:n.k,...(n.told?{told:true}:{}),fallen:String(n.fallen||''),weapon:Math.max(1,Math.floor(+n.weapon)||1),
+  goods:Object.fromEntries(Object.entries(n.goods||{}).filter(([k,x])=>PROVISIONS[k]&&+x>0)),
+  wares:Array.isArray(n.wares)?n.wares.filter(id=>TRINKETS.some(t=>t.id===id)):[]};
+ if(o.job==='now'||o.job==='cheap')out.job=o.job; if(o.came)out.came=String(o.came);
+ for(const k of ['mass','smith','heir','gift'])if(+o[k]>0)out[k]=Math.floor(+o[k]);
+ return out; }
 function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.gold=Math.max(0,+g.gold||0); g.crests=Math.max(0,+g.crests||0); g.busts=Math.max(0,+g.busts||0); g.week=Math.max(1,+g.week||1);
  g.graveyard=Array.isArray(g.graveyard)?g.graveyard:[];
@@ -77,7 +88,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
  g.store=normalizeStore(g.store);
  g.stats=Object.assign({expeditions:0,goldEarned:0,retreats:0,wipes:0},g.stats||{});
  g.path={best:Math.max(0,Math.floor(+(g.path&&g.path.best)||0)),depart:normalizeDepart(g.path&&g.path.depart)};
- g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works);
+ g.locations=defaultLocations(g.locations); g.works=normalizeWorks(g.works); g.visit=normalizeVisit(g.visit);
  g.quests=defaultQuests(g.quests); revealInitialQuests(g);
  migrateFreed(g); g.bossUnlocked=g.quests.revealed.includes('boss');
  g.coach=Array.isArray(g.coach)?g.coach.filter(h=>h&&CLASSES[h.cls]):[];

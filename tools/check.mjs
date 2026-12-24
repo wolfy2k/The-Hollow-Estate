@@ -92,7 +92,7 @@ for (const [f, text] of css) {
 
 /* 5. One design system (docs/DESIGN-SYSTEM.md): buttons come from the builders in js/ui-widgets.js and are painted only in css/base.css.
    Pieces of the map and the scene (houses, camps, plots, room discs, skill cards) are not buttons in that sense. */
-const PIECE = /class="(?:room-btn|vh|vgate|vcamp|vloc|vws|vplot|btn-flat vplan|btn-flat skill-card|lt-switch)[ $"]/;
+const PIECE = /class="(?:room-btn|vh|vvisit|vgate|vcamp|vloc|vws|vplot|btn-flat vplan|btn-flat skill-card|lt-switch)[ $"]/;
 for (const [f, text] of Object.entries(src)) stripComments(text).split('\n').forEach((l, i) => {
   if (f !== 'ui-widgets.js') for (const m of l.matchAll(/<button\b[^>]{0,60}/g)) if (!PIECE.test(m[0]))
     err(`js/${f}:${i + 1}  hand-made <button>: use uiBtn / uiFoot / uiPick / uiX / pouchBtn (js/ui-widgets.js)`); });

@@ -7,7 +7,7 @@
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
      --dry       print the plan, run nothing
-     suite ...   force these suites on top (campaign road village location control errand mine save economy)
+     suite ...   force these suites on top (campaign road village location control errand mine save economy visit)
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
 import { spawn, execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy'];
+const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
 /* smoke.mjs matches tags by substring, so 'campaign' would also pull in the 'camp' (road) suite: use a tag unique to the suite. */
 const FILTER = { campaign: 'combat' };
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
@@ -27,9 +27,10 @@ const RULES = [
   [/^dev\/dev-skills\.js$/, ['control']],
   [/^dev\/dev-errand\.js$/, ['errand']],
   [/^dev\/dev-works\.js$/, ['economy']],
+  [/^dev\/dev-visits\.js$/, ['visit']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
-  [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy']],
+  [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit']],
   [/^js\/embark(-drag)?\.js$/, ['campaign', 'road']],
   [/^js\/(expedition-errand|scene-errand)\.js$/, ['errand']],
   [/^js\/(expedition-(exterior|camp|dark|gate|curio|walk|finish|map)|locations|scene-exterior[\w-]*)\.js$/, ['road', 'location', 'mine', 'summit']],
@@ -45,7 +46,7 @@ const RULES = [
 
 /* Files the balance simulator (tools/sim.mjs) loads or is: a change runs its selftest (~1 s), so a game edit that breaks the vm
    loader (a new DOM call in a logic file, a renamed function) is caught here. Its file list: FILES in tools/sim/engine.mjs. */
-const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-growth|embark'
+const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub|hub-roster|hub-town|hub-works|village-state|village-job|village-visit|village-growth|embark'
   + '|expedition[\\w-]*|combat[\\w-]*)\\.js$|^tools/sim');
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);

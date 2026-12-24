@@ -85,10 +85,10 @@ function villageStage(){ if(_vStageForce!==null)return _vStageForce;
 /** Has this building been paid for once (its charter survives demolition)? */
 function villageOwned(id){ return villageData().owned.includes(id); }
 /** Gold to raise a building now: free once owned, else its VBUILD cost. */
-function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:b.cost; }
+function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:jobPrice(b.cost); }
 /** Raise a building from its plan at (x,y). A free one (the first two, or a kept charter) stands at once; a paid one is paid now and
     handed to the builders: it stands next week. False if there is no room, too little gold, or the builders are busy. */
-function villageRaise(id,x,y){ const cost=villageCost(id); if(villageSites()[id]||G.gold<cost||(cost&&villageJob()))return false;
+function villageRaise(id,x,y){ const cost=villageCost(id); if(villageSites()[id]||G.gold<cost||(cost&&villageBusyWhy()))return false;
  if(cost){ if(!vFits(villageSites(),x,y,id))return false; G.gold-=cost; villageJobStart({id,x,y}); save(); return true; }
  if(!villagePlace(id,x,y))return false;
  const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);

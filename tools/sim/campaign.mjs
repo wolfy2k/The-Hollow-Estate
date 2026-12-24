@@ -2,6 +2,9 @@
    discovery, growth), with ONE stated spending and expedition policy (POLICY below, each step a real game function):
    VILLAGE, every week, in this order
      1 level up every hero who has the XP (levelUpHero)
+     1b answer the visitor (--visits=0: never answer): the crew when gold allows, else advice; a mass for busts while the builders have work,
+       else for all; a bench hero after the thief; food for the family; heirlooms towards the scarcer kind; the bet, or the heroes' game above
+       30 stress; the drill for the main party's least experienced; the widow is paid when gold allows, else sent away
      2 raise houses in --build order (default coach, shop, smith, tavern, guild, board, graveyard, abbey, sanitarium) when the gold
        is there; strictly in order (a dear house is saved for, not skipped)
      3 recruit arrivals until the roster holds --roster heroes (default 8), the most seasoned first: a paid veteran while the gold
@@ -27,7 +30,7 @@ import { playMission } from './interior.mjs';
 import { hashSeed, fx, table } from './util.mjs';
 
 export const POLICY = { build: ['coach', 'shop', 'smith', 'tavern', 'guild', 'board', 'graveyard', 'abbey', 'sanitarium'],
-  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, healer: true, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: 'par', par: .65,
+  ups: ['smith', 'guild', 'tavern', 'coach', 'abbey', 'sanitarium'], roster: 8, reserve: 150, broker: 800, works: ['mine', 'lodge'], home: false, visits: true, healer: true, can: new Set(), fit: 'Comfortable', bossFit: 'Fair', from: 'par', par: .65,
   retry: 4 };
 const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Rotation (--rot=1): a stressed hero gives way to a fresher one when the party is picked. Set per campaign. */
@@ -75,10 +78,30 @@ function staffWorks(ctx, log) {
   }
 }
 
+/** The visitor's choice by one stated rule each (the header, 1b). */
+function answerVisit(ctx, P, log) {
+  const G = ctx.G, now = ctx.visitNow(); if (!now || !P.visits) return;
+  const opts = ctx.visitOpts(), open = id => opts.some(o => o.id === id && !o.why), main = mainParty(ctx), hs = main.map(ctx.heroById);
+  const rich = n => G.gold - ctx.visitGold(n) >= P.reserve, T = ctx.TUNE.visits.who, avg = hs.reduce((a, h) => a + h.stress, 0) / Math.max(1, hs.length);
+  const work = ctx.villagePlansReady().length || ctx.worksReady().length || ctx.upgradesReady().length;
+  const rows = id => opts.find(o => o.id === id).rows().filter(r => !r.why).map(r => r.arg);
+  const pick = { carpenter: () => [work && rich(T.carpenter.gold + 300) && open('crew') ? 'crew' : 'advice'],
+    monk: () => [work && G.busts >= T.monk.busts + 2 && open('heroes') || !open('all') ? 'heroes' : 'all'],
+    thief: () => { const h = open('hunt') && rows('hunt').find(id => !main.includes(id)); return h ? ['hunt', h] : ['let']; },
+    family: () => [open('take') ? 'take' : 'guide'],
+    merchant: () => { const d = G.crests - G.busts, n = Math.min(6, Math.floor(Math.abs(d) / 4) * 2);
+      return n >= 2 && open('swap') ? ['swap', (d > 0 ? 'c' : 'b') + n] : null; },
+    dice: () => avg >= 30 && open('play') ? ['play'] : rich(T.dice.bet) && open('bet') ? ['bet'] : null,
+    soldier: () => { const a = open('train') ? hs.filter(h => rows('train').includes(h.id)).sort((x, y) => x.xp - y.xp)[0] : null; return a ? ['train', a.id] : ['smith']; },
+    widow: () => [rich(T.widow.gold) && open('pay') ? 'pay' : 'refuse'] }[now.k]();
+  if (pick && ctx.visitDo(...pick) !== null) log.push('v:' + now.k + '/' + pick[0]);
+}
+
 function village(ctx, P, log) {
   const G = ctx.G;
   G.roster.forEach(h => { if (h.work) ctx.workRecall(h.id); });
   G.roster.forEach(h => { for (let n = 0; n < 4 && !ctx.levelUpWhy(h); n++) ctx.levelUpHero(h.id); });
+  answerVisit(ctx, P, log);
   for (const id of P.build) { if (ctx.villageHouses()[id]) continue; const spot = ctx.vFirstSpot(id);
     if (spot && ctx.villageRaise(id, spot[0], spot[1])) log.push('+' + id); else break; }
   if (ctx.villageHouses().coach) {
@@ -110,15 +133,15 @@ function village(ctx, P, log) {
     const g = G.gold; ctx.heroUp(best.h.id, best.k, ''); log.push(best.k[0] + (g - G.gold));
   }
   for (let n = 0; n < 50; n++) { const held = ['smith', 'guild'].filter(id => ctx.villageHouses()[id] && brokerNeeds(ctx, id)); // save for the limit first
-    const cost = u => u.cost(G.upgrades[u.id]), saving = new Set(held.flatMap(id => Object.keys(cost(ctx.UPGRADES.find(u => u.id === id)))));
+    const cost = u => ctx.upCost(u), saving = new Set(held.flatMap(id => Object.keys(cost(ctx.UPGRADES.find(u => u.id === id)))));
     const ready = ctx.upgradesReady().filter(u => (held.includes(u.id) || !Object.keys(cost(u)).some(k => k !== 'gold' && saving.has(k)))
       && G.gold - (cost(u).gold || 0) >= Math.min(G.gold, P.reserve)).map(u => u.id), id = P.ups.find(x => ready.includes(x));
     if (!id) break; ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   if (P.broker > 0 && ctx.villageHouses().shop) for (let n = 0; n < 40 && G.gold - ctx.TUNE.shop.heirloomPrice >= P.broker; n++) {
     // only a limit that holds the main party back is worth gold: otherwise save for the next weapon / armour / skill level
     const need = ['smith', 'guild'].filter(id => ctx.villageHouses()[id] && brokerNeeds(ctx, id)).map(id => { const u = ctx.UPGRADES.find(x => x.id === id),
-      c = u.cost(G.upgrades[id]), k = Object.keys(c)[0]; return { id, k, short: c[k] - G[k] }; }).sort((a, b) => a.short - b.short)[0];
-    if (!need || ctx.villageJob()) break; ctx.buyHeirloom(need.k); log.push(need.k === 'crests' ? '$◆' : '$♟');
+      c = ctx.upCost(u), k = Object.keys(c)[0]; return { id, k, short: c[k] - G[k] }; }).sort((a, b) => a.short - b.short)[0];
+    if (!need || ctx.villageBusyWhy()) break; ctx.buyHeirloom(need.k); log.push(need.k === 'crests' ? '$◆' : '$♟');
     const id = P.ups.find(x => ctx.upgradesReady().some(u => u.id === x));
     if (id) { ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   }

@@ -55,6 +55,7 @@ if (cmd === 'fights') {
   for (const k of ['roster', 'reserve', 'broker', 'retry', 'par']) if (f[k] !== undefined) pol[k] = +f[k];
   for (const k of ['fit', 'bossFit', 'from']) if (typeof f[k] === 'string') pol[k] = f[k];
   if (f.home !== undefined) pol.home = f.home !== '0' && f.home !== 'false';
+  if (f.visits !== undefined) pol.visits = f.visits !== '0' && f.visits !== 'false';
   if (f.rot !== undefined) pol.rot = f.rot !== '0' && f.rot !== 'false';
   if (f.healer !== undefined) pol.healer = f.healer !== '0' && f.healer !== 'false';
   if (typeof f.boards === 'string') road.boards = f.boards;

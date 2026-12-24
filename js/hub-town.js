@@ -32,17 +32,20 @@ const UPGRADES=[
 function costStr(c){ return Object.entries(c)
  .map(([k,v])=>k==='gold'?v+'g':v+' '+(k==='crests'?`◆ ${Tx('crests')}`:`♟ ${Tx('busts')}`)).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
+/** Price of a house's next level now (the master carpenter's advice counts, js/village-visit.js). */
+function upCost(u,cut){ const c=u.cost(G.upgrades[u.id]),out=/** @type {Record<string,number>} */({});
+ for(const k in c)out[k]=jobPrice(c[k],k==='gold',cut); return out; }
 /** Pay for the next level of a standing house: the builders finish it when the week turns; until then the house serves as it is. */
 function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
- if(lvl>=upMax(u)||!villageHouses()[id]||villageJob())return;
- const cost=u.cost(lvl); if(!canAfford(cost))return;
+ if(lvl>=upMax(u)||!villageHouses()[id]||villageBusyWhy())return;
+ const cost=upCost(u); if(!canAfford(cost))return;
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); villageJobStart({id,up:true}); SFX.coin(); save();
- popRes(...Object.keys(cost)); closeModal(); render(); villageJobShow(id);
- toast(`−${costStr(cost)} · ${Tx('The builders start on the {house}: level {x} next week',{house:vBuildOf(id).n,x:lvl+1})}`); }
+ popRes(...Object.keys(cost)); const now=villageDoneNow(); closeModal(); render(); if(now)villageHouseView(id); else villageJobShow(id);
+ toast(now||`−${costStr(cost)} · ${Tx('The builders start on the {house}: level {x} next week',{house:vBuildOf(id).n,x:lvl+1})}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label).
     None while the builders are busy. */
-function upgradesReady(){ if(villageJob())return []; const h=villageHouses();
- return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(u.cost(G.upgrades[u.id]))); }
+function upgradesReady(){ if(villageBusyWhy())return []; const h=villageHouses();
+ return UPGRADES.filter(u=>h[u.id]&&G.upgrades[u.id]<upMax(u)&&canAfford(upCost(u))); }
 /** Would sending `h` to rest leave too few ready heroes for a party of four, even with volunteers (seatVolunteer) in every free place? */
 function restLeavesShort(h){ if(!heroReady(h))return false;
  const ready=G.roster.filter(heroReady).length-1,room=coachStands()?Math.max(0,rosterCap()-G.roster.length):0;

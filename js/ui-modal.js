@@ -133,7 +133,8 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'worksite. Give them work before you march. Heroes learn from the battles they win: raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
-     +'stands you may also spend a week at home.')}</p>
+     +'stands you may also spend a week at home. Now and then <b>somebody waits</b> at the Notice Board, or by the gate fire, with a choice '
+     +'for you: they are gone the next week.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
      +'only see it on the signpost just before it. Rest by the fire once (it heals, eases stress and relights the lantern), use oil '

@@ -49,6 +49,8 @@ function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=
 function devNextWeek(){
  passWeek();
  devDone('week '+G.week+': relief, recruits, shop and worksites rolled'); }
+/** The next visitor who has a reason to come (tap again for another). */
+function devVisit(){ const k=visitTurn(); if(k)visitCome(k); devDone(k?'visitor: '+VISITORS[k].n:'nobody has a reason to come'); }
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
@@ -137,7 +139,7 @@ async function devKillOne(){ const C=devCombatReady(); if(!C)return;
 function devLose(){ const C=devCombatReady(); if(!C)return;
  confirmModal('DEV: the whole party dies (they go to the graveyard). Lose the fight?',()=>{
   C.heroes.filter(u=>!u.dead).forEach(u=>{ const h=u.hero; u.dead=true; u.hp=0;
-   G.graveyard.push({name:h.name,cls:h.cls,level:h.level,week:G.week,cause:'Struck down by the developer.'});
+   G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,week:G.week,cause:'Struck down by the developer.'});
    G.roster=G.roster.filter(x=>x.id!==h.id); });
   EXP.party=[]; devMenuClose(); combatWipe(); }); }
 function devFoes1(){ const C=devCombatReady(); if(!C)return;
@@ -155,7 +157,7 @@ const DEV_ACTS={
  quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
  store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
- trink:devTrinkets, week:devNextWeek, coach:devRecruits,
+ trink:devTrinkets, week:devNextWeek,visit:devVisit, coach:devRecruits,
  camp1:()=>devCamps(1), camp5:()=>devCamps(5), estate:devEstate, mine:devMine,
  light:devLight, phealth:devPartyHeal, pack:devPack, pgold:devPackGold, reveal:devReveal, obj:devObjective,
  endOk:()=>devEnd(true), endBad:()=>devEnd(false), nextCamp:devNextCamp, step:devStep, ambush:devAmbush, fight:devFightHere,
@@ -167,7 +169,8 @@ const DEV_CAMPAIGN=[
  ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
   ['All trinkets','trink']]],
  ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach']]],
- ['Time & road',[['Next week','week'],['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the estate','estate'],
+ ['Time & road',[['Next week','week'],['Next visitor','visit'],
+   ['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the estate','estate'],
   ['Discover the mine','mine']]]];
 const DEV_PARTY=['Party',[['Heal & calm party','phealth'],['Full lantern','light'],['+2 of each provision','pack'],
  ['+250 gold carried','pgold']]];

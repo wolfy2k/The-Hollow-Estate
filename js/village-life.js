@@ -73,7 +73,7 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
 function villageWalkOne(w,geo,pts,o,delay,gen){
  const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
- const v=FRI(0,5),art=h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v);
+ const v=FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
  w.insertAdjacentHTML('beforeend',`<i class="vwk${h?' vhero':''}" style="--wk:${o.sz};--bob:${(.32/o.sp).toFixed(2)}s"`
@@ -105,7 +105,7 @@ function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 /** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen);
+ clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
