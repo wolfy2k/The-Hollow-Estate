@@ -1,6 +1,6 @@
 # Plan: fun factor (less repetition, more challenge)
 
-Status: **findings and ideas, nothing built** (2026-12-24). Owner's wish: not repetitive, challenging, fun. A strong player may finish early;
+Status: **design agreed, tested in the simulator only, nothing in the game yet** (2026-12-24; see "Agreed design" at the end). Owner's wish: not repetitive, challenging, fun. A strong player may finish early;
 a weak one must get through without much frustration. The owner does not want to play-test: simulate, read play logs, judge.
 
 ## How it was measured
@@ -44,3 +44,43 @@ and `pickBoard` (`tools/sim/road.mjs`), and replace the stubs `showEvent` / `exp
 
 Order: 1, then 2. First a prototype in the simulator, judged by: fewer trivial fights, more fights that are close but won, no single skill
 above about half of a hero's moves, the careless player still beats Perkmistr and mostly Krakonoš.
+
+# Agreed design: shadows (2026-12-24)
+Foes that help each other (idea 1) were tried and dropped by the owner as too complex. Instead: every foe acts on its own, a little smarter, and belongs to one of four kinds.
+
+| Kind | Big attack | Who (in the test) |
+|---|---|---|
+| Winds up | a heavy blow: the front two ranks, or everyone (miner, mold, cook, polednice) | hulk miner revenant knight warden footman polednice cook mold |
+| Hunts | the most wounded hero, in any rank | wolf hound gnawer doll cert ghoul leech |
+| Frightens | a lot of stress for the most stressed hero | widow shade bride spinner dancer permonik |
+| Drags | throws a hero to the other end of the line | vodnik marionette peddler ratcatcher herbwife |
+
+The Hollow Servant has no kind. Bosses, boss rooms and the alpha stay as they are.
+- **Timing:** now and then a foe spends its turn casting a **shadow** instead of attacking; the big attack lands on its next turn, in the next round. At least one hero always acts in
+  between. Stunning or killing the foe breaks it; guard, block, healing and calming soften it. One shadow at a time, only when it has somebody to threaten. Ordinary attacks are not
+  announced at all (today's small labels go).
+- **Look:** the light sinks for a moment, and when it returns the foe's own soft, half-transparent shadow stands on the wall (Winds up, Frightens), in the mist (Hunts) or on the floor
+  (Drags). The shadow never slides or grows. When it is broken the lantern swells once. The hero who is meant has a dull red plate edge and a small red icon: hammer, claws, eye, hook.
+  Bright light shows shadow and icon; dim light only that something is coming; in the dark there is no warning.
+- **Smarter foes:** no attack that would do nothing new, no skill twice in a row when there is a choice, targets by kind, never idle (a weak blow instead), never a hero at Death's Door on purpose.
+- **Open:** the phone layout (shadows hardly show between plates and text; icon and status marks share a row), shadows for the other foes, frame rate on a phone.
+
+## Test (new campaigns, seeds 4001+, 60 weeks; careless 16 / strong 12 campaigns each)
+The players now flee only when a fight is really going badly (before: at the first hero at Death's Door), so today's column differs a little from "Findings".
+
+| Careless / strong | Today | Smarter foes | + four kinds | + sturdier foes and a breather | + shorter road |
+|---|---|---|---|---|---|
+| Trivial fights | 78 / 80 % | 79 / 76 % | 77 / 77 % | **55 / 52 %** | 39 / 45 % |
+| Lost or fled | 2 / 1 % | 1 / 1 % | 3 / 2 % | 5 / 4 % | 10 / 8 % |
+| Close but won | 3 / 2 % | 1 / 1 % | 2 / 1 % | 4 / 3 % | 6 / 3 % |
+| Same skill as the turn before | 42 / 40 % | 42 / 40 % | 38 / 35 % | 38 / 36 % | 39 / 35 % |
+| Heroes lost (median) | 3 / 3 | 1 / 1 | 2 / 1 | 3 / 1 | 4 / 1 |
+| Perkmistr, week | 30 / 26 | 29 / 26 | 29 / 28 | 29 / 27 | 33 / 28 |
+| Krakonoš beaten (careless of 16, strong of 12) | 10 / 11 | 15 / 12 | 14 / 10 | 12 / 12 | 8 / 10 |
+
+- Sturdier: road foes x1.5 HP, location foes x1.2; breather: after a won fight each hero gets back 70 % of the HP that fight cost. Without the breather sturdier foes slow the careless player down.
+- Sturdier foes and breather **without** the kinds: 54 / 56 % trivial, 42 → 41 % repeats. So sturdiness makes fights harder; the kinds make them worth thinking about.
+- **Answering pays:** same fights, a player who reads the shadows loses 27 % HP and 4-5 heroes per 100 fights, one who ignores them 31 % and 8-9. First button: 52 % and about 43.
+- About 1.2 shadows a fight, two fights in three have one; half of the attacks land, a third of the foes die first, a sixth are stunned.
+- Not solved: the Knight still uses Oathblade for about 75 % of his moves. Krakonoš numbers move by several campaigns between seeds.
+- Settings: `docs/proto-fun/rules-omens.js`, windFront 1.6, windAll .95, hunt 2.6, dread 34, drag 1.3, chance .4, hp 1.5, locHp 1.2, recover .7.
