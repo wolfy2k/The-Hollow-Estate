@@ -1,6 +1,6 @@
 # Plan: fun factor (less repetition, more challenge)
 
-Status: **design agreed, tested in the simulator only, nothing in the game yet** (2026-12-24; see "Agreed design" at the end). Owner's wish: not repetitive, challenging, fun. A strong player may finish early;
+Status: **design agreed, tested in the simulator only, nothing in the game yet** (2026-12-24; see "The final plan" at the end). Owner's wish: not repetitive, challenging, fun. A strong player may finish early;
 a weak one must get through without much frustration. The owner does not want to play-test: simulate, read play logs, judge.
 
 ## How it was measured
@@ -118,3 +118,27 @@ about 45 % of all fights) 70-73 % of weeks are road weeks and 16-25 % bring noth
   Without the breather the party carries every wound on, goes home sooner and starts lower, so its fights end up *easier*, and the Steward falls weeks later (19-21 instead of 15).
 - **Not tested:** bringing the four kinds in one by one. Suggested: "winds up" from Camp 1, then with the regions: hunts (Camp 3), drags (6), frightens (12). The camp's line "New foes: ..."
   (`campArrivalFx`) would go; only the very first shadow gets one sentence.
+
+# The final plan (2026-12-24)
+The owner chose **the camp fire instead of the breather**. All parts together, measured up to Krakonoš on new campaigns (seeds 11001+; careless 30, strong 20):
+
+| Careless / strong | Today | The plan |
+|---|---|---|
+| Easy fights, whole way | 77 / 75 % | 62 / 62 % |
+| Easy fights, Perkmistr to Krakonoš | 82 / 77 % | 65 / 58 % |
+| Lost or fled | 2 / 2 % | 6 / 6 % |
+| Same skill as the turn before | 41 / 43 % | 37 / 36 % |
+| Knight's most used skill | 79 / 78 % | 69 / 69 % |
+| Kinds of foes met, Perkmistr to Krakonoš | 24 | 29 |
+| Steward / Perkmistr / Krakonoš, week | 16, 32, 43 / 16, 28, 38 | 18, 32, 46 / 15, 28, 40 |
+| Krakonoš beaten in 60 weeks | 19 of 30 / 19 of 20 | 17 of 30 / 17 of 20 |
+| Heroes lost (median) | 5 / 1 | 3 / 1 |
+
+**Settings:** foes x1.5 HP on the road and x1.1 in locations, growing in evenly up to Camp 12; the fire gives back 75 % of what each hero is missing (on top of today's rest);
+kinds of big attacks from Camp 1 (winds up), 3 (hunts), 6 (drags), 12 (frightens); regions; an open foe; one wager a trip (noOil pays half). Big attacks as in "Agreed design".
+- With the breather easy fights were rarer still (50-56 %); the owner knows and prefers the fire.
+- The careless player earns about a quarter less a week and makes 3 camps a trip instead of 4, without being slowed at the bosses by more than the noise.
+- Still open: the Knight's kit, the phone layout, shadows for the other foes.
+
+**Order of building:** 1. rules, icons and the four finished shadows; 2. smarter foes, kinds one after another, regions; 3. the open foe; 4. sturdier foes and the fire together;
+5. phone layout and the other shadows; 6. wagers at the fire (a sketch first).

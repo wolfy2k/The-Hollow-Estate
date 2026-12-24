@@ -21,3 +21,8 @@ const freshBlow=(u,sk)=>TUNE.idea.rhythm&&u.side==='hero'&&sk.mult>0&&u.lastSk&&
 function freshMult(u,sk){ return freshBlow(u,sk); }
 const o_ex3=executeSkill; executeSkill=async function(a,sk,ts){ const k=a.side==='hero'?freshBlow(a,sk):1; if(a.side==='hero')a.lastSk=sk.key; return o_ex3(a,k>1?{...sk,mult:sk.mult*k}:sk,ts); };
 TUNE.idea.knightPick=0;
+/* the camp fire heals this share of what each hero is missing (on top of today's rest); kinds of big attacks come in one after another */
+TUNE.idea.fire=0; TUNE.omen.introduce=0;
+const o_rest=restAtCamp; restAtCamp=async function(){ const room=EXP.map.rooms[EXP.room],was=room.rested; await o_rest(); if(TUNE.idea.fire&&!was&&room.rested)partyHeroes().forEach(h=>{ const m=maxHp(h); h.hp=Math.min(m,Math.round(h.hp+(m-h.hp)*TUNE.idea.fire)); }); };
+const KINDFROM={wind:1,hunt:3,drag:6,dread:12};
+const o_plan=omenPlan; omenPlan=function(u){ if(TUNE.omen.introduce){ const lv=isExterior()?extLevel(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth):EXP.locScale?EXP.locScale.camp:0; if(lv<KINDFROM[OKIND[u.key]])return null; } return o_plan(u); };
