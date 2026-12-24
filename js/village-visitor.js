@@ -80,20 +80,36 @@ function visitStripHTML(){ const now=visitNow(); if(!now)return '';
   <div class="act">${uiBtn({size:'sm',label:Tx('Hear them out'),act:'villageVisit'})}</div></div>`; }
 
 /* ---- The window ---- */
-/** One choice, or one row to pick from: what it is, what it gives and costs, its button. */
+/** What a choice gives and what it costs, one thing a line: first the gains, then the price, then what is good to know. */
+function visitFxHTML(fx){ return `<dl class="visit-fx">${[['+',Tx('Gain'),'pos'],['-',Tx('Cost'),'neg'],['','','inf']].map(([k,lab,cls])=>{
+ const ls=fx.filter(f=>f[0]===k); return ls.length?`<dt class="${cls}">${lab}</dt><dd class="${cls}">${ls.map(([,t,note])=>
+  `<span>${t}${note?` <span class="small">(${note})</span>`:''}</span>`).join('')}</dd>`:''; }).join('')}</dl>`; }
+/** One of the choices, side by side (below each other on an upright phone): its name, gains and costs, the button at its foot. */
+const visitOptHTML=o=>`<section class="visit-opt"><h3 class="cz">${o.t}</h3>${visitFxHTML(o.fx)}
+  <div class="act">${needText(o.why)}${uiBtn({label:o.btn,act:o.rows?'visitPick':'visitTake',a1:o.id,disabled:!!o.why})}</div></section>`;
+/** A hero's way to the next level, before and after `n` XP. */
+function visitXpHTML(h,n){ const p=xpProgress(h),to=Math.min(p.need,p.have+n);
+ return `<span class="small">${to>=p.need?Tx('XP <b>{a}</b> → {b} of {c}: Level {l}',{a:p.have,b:to,c:p.need,l:h.level+2})
+  :Tx('XP <b>{a}</b> → {b} of {c}',{a:p.have,b:to,c:p.need})}</span>`; }
+/** One row to pick from: what it is, what it means, its button. */
 const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>${t}</b><span class="small">${d}</span></div>
   <div class="act">${uiBtn({size:'sm',...btn,disabled:!!why})}${needText(why)}</div></div>`;
-function visitPickHTML(o){ return `<h3 class="cz visit-do">${o.t}</h3><p class="small">${o.d}</p><div class="pg-list">${o.rows().map(r=>{
+function visitPickHTML(o){ return `<h3 class="cz visit-do">${o.t}</h3>${visitFxHTML(o.fx)}
+ <h3 class="cz visit-ask">${o.ask}</h3><div class="pg-list">${o.rows().map(r=>{
  const btn={label:r.btn,act:'visitTake',a1:o.id,a2:r.arg};
- return r.hero?pgRow(r.hero,pgStress(r.hero,r.after),
+ return r.hero?pgRow(r.hero,pgStress(r.hero,r.after)+(r.xp?visitXpHTML(r.hero,r.xp):''),
    `<div class="act">${uiBtn({size:'sm',...btn,disabled:!!r.why})}${needText(r.why)}</div>`,!!r.why)
   :visitRowHTML(r.t,r.d,btn,r.why); }).join('')}</div>`; }
-function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why);
+function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),about=V.about?V.about(now):'',
+  step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why);
  modal(`<div class="vmodal" data-vh="visit">${uiHead(V.n)}
-  <div class="visit-top"><span class="visit-pic">${visitFigures(now.k)}</span><p class="vm-about">${V.say(now)}</p></div>
-  ${step?visitPickHTML(step):opts.map(o=>visitRowHTML(o.t,o.d,{label:o.btn,act:o.rows?'visitPick':'visitTake',a1:o.id},o.why)).join('')}
+  ${step?visitPickHTML(step):`<div class="visit-top"><span class="visit-pic">${visitFigures(now.k)}</span><div>
+   <p class="vm-about">${V.say(now)}</p>${about?`<p class="visit-about">${about}</p>`:''}</div></div>
+  <p class="visit-one">${Tx('Choose one. Then they leave.')}</p>
+  <div class="visit-opts" style="--n:${opts.length}">${opts.map(visitOptHTML).join('')}</div>`}
   ${uiFoot([step?{label:Tx('Back'),act:'visitPick',a1:''}:{label:Tx('Decide later'),act:'closeModal'}],
-   {info:`<span>${Tx('Gone next week if you do not answer')}</span>`})}</div>`); }
+   {info:`<span>${Tx('They wait until next week.')}</span><span>${now.k==='thief'?Tx('No answer: the supplies stay lost.')
+    :Tx('No answer: nothing changes.')}</span>`})}</div>`); }
 /** Tap on the figure, the board's tile or the Road Gate's reminder. */
 function villageVisit(){ if(_vSwallow||UI.vBuild||!visitNow())return; SFX.click(); UI.visitStep='';
  const now=visitNow(); if(!now.told){ now.told=true; save(); } visitModal(); }

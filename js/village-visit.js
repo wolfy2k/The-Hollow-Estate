@@ -8,51 +8,65 @@
 'use strict';
 /* ---- The visitors ----
    n: name (s: a shorter one for the plate on the map) · came(at): the news · ok(): may they come now · come(): what they bring
-   say(now): their words · opts(now): the choices {id, t title, d what it gives and costs, btn, why it cannot be taken,
-   run(arg) does it and returns the news, rows() = pick one first: {arg, hero | t+d, btn, why}} */
+   say(now): their words · about(now): what one should know, in plain words · opts(now): the choices {id, t title, fx what it gives
+   and costs, one thing a line: ['+' gain, '-' cost, '' to know; the words; a side note], btn, why it cannot be taken,
+   run(arg) does it and returns the news, rows() = pick one first (ask = the question): {arg, hero | t+d, btn, why}} */
 const VISITORS=/** @type {Record<string,Visitor>} */({
  carpenter:{n:Tx('Master carpenter'),s:Tx('Carpenter'),came:at=>Tx('A master carpenter waits {at}.',{at}),
   ok:()=>!visitData().job&&visitWorkLeft(),
   say:()=>Tx('“I have roofed three abbeys and buried two apprentices. Feed my men, and what you are building stands by nightfall.”'),
-  opts:()=>{ const T=TUNE.visits.who.carpenter,x=visitGold(T.gold),busy=!!villageJob(); return [
-   {id:'crew',t:Tx('Hire the crew'),d:busy?Tx('The job under way stands at once, and your builders are free for another.')
-     :Tx('Your next job stands at once, and your builders stay free for another.'),btn:Tx('Hire · {x}g',{x}),
+  about:()=>villageJobText(),
+  opts:()=>{ const T=TUNE.visits.who.carpenter,x=visitGold(T.gold),j=villageJob(),house=j?vWordsOf(j.id).n:''; return [
+   {id:'crew',t:Tx('Hire the crew'),fx:[...(j?[['+',j.up?Tx('The {house}: level {x} at once, not next week',{house,x:G.upgrades[j.id]+1})
+      :Tx('The {house} stands at once, not next week',{house})],['+',Tx('Your builders are free for another job this week')]]
+     :[['+',Tx('The next thing you build or upgrade stands at once, not next week')],
+      ['+',Tx('Your builders stay free for one more job this week')],
+      ['',Tx('You still pay the price of that job')]]),
+     visitPays({gold:x})],btn:Tx('Hire · {x}g',{x}),
     why:visitShort(x),run:()=>{ G.gold-=x; if(villageJob()){ villageJobWeek(); return ''; } visitData().job='now';
-     return `−${x}g · ${Tx('The crew is ready: your next job stands at once')}`; }},
-   {id:'advice',t:Tx('Ask for advice'),d:Tx('Your next job costs {n}% less.',{n:visitPct(T.cut)}),btn:Tx('Listen'),
-    run:()=>{ visitData().job='cheap'; return Tx('Your next job costs {n}% less',{n:visitPct(T.cut)}); }}]; }},
+     return `−${x}g · ${Tx('The crew is ready: the next thing you build or upgrade stands at once')}`; }},
+   {id:'advice',t:Tx('Ask for advice'),fx:[['+',Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)})],
+     ['',Tx('It still takes a week')],visitFree()],btn:Tx('Listen'),
+    run:()=>{ visitData().job='cheap'; return Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)}); }}]; }},
  monk:{n:Tx('Monk'),came:at=>Tx('A monk waits {at}.',{at}),
   ok:()=>G.roster.filter(h=>h.stress>=TUNE.visits.who.monk.stress).length>=2,
   say:()=>Tx('“I say mass for the dead every night. The living might like a turn.”'),
   opts:()=>{ const T=TUNE.visits.who.monk,n=T.stress,b=T.busts,news=()=>Tx('All heroes: −{n} stress',{n}); return [
    {id:'all',t:Tx('A mass for the whole village'),btn:Tx('Ring the bell'),
-    d:Tx('All heroes: −{n} stress. The builders pray too: no paid work can start this week.',{n}),
+    fx:[visitCalm(n),['-',Tx('The builders pray too: you cannot start a building or an upgrade this week')]],
     why:villageJob()?Tx('The builders are at work: call them off first'):'',
     run:()=>{ visitStress(-n); visitData().mass=G.week; return news(); }},
-   {id:'heroes',t:Tx('A mass for the heroes'),d:Tx('All heroes: −{n} stress. The builders work on.',{n}),btn:Tx('Give {b} ♟',{b}),
+   {id:'heroes',t:Tx('A mass for the heroes'),fx:[visitCalm(n),['',Tx('The builders keep working')],visitPays({busts:b})],
+    btn:Tx('Give {b} ♟',{b}),
     why:G.busts<b?Txn(b-G.busts,'Need {n} more bust','Need {n} more busts'):'',
     run:()=>{ G.busts-=b; visitStress(-n); return `−${b} ♟ · ${news()}`; }}]; }},
  thief:{n:Tx('Storekeeper'),came:at=>Tx('The storehouse was robbed. The storekeeper waits {at}.',{at}),
   ok:()=>goodsCount(visitHalf())>=TUNE.visits.who.thief.min&&visitSpare().length>0,
   come:()=>{ const goods=visitHalf(); for(const k in goods)G.store[k]-=goods[k]; return {goods}; },
-  say:now=>Tx('“Somebody was in the storehouse last night and left by the road. The snow kept the tracks.” Gone: {x}.',
-   {x:visitGoods(now.goods)}),
+  say:()=>Tx('“Somebody was in the storehouse last night and left by the road. The snow kept the tracks.”'),
+  about:now=>Tx('Stolen: {x}.',{x:visitGoods(now.goods)}),
   opts:now=>{ const c=TUNE.visits.who.thief.crests; return [
-   {id:'hunt',t:Tx('Send a hero after the thief'),d:Tx('Everything comes back, and {c} ◆ with it. The hero rests until next week.',{c}),
-    btn:Tx('Choose a hero'),why:visitSpare().length?'':SHORT_WHY,rows:()=>visitSpare().map(h=>({arg:h.id,hero:h,btn:Tx('Send')})),
+   {id:'hunt',t:Tx('Send a hero after the thief'),fx:[['+',Tx('All stolen supplies come back')],['+',costStr({crests:c})],
+     ['-',Tx('The hero you send cannot march until next week')]],btn:Tx('Choose a hero'),ask:Tx('Who goes after the thief?'),
+    why:visitSpare().length?'':SHORT_WHY,rows:()=>visitSpare().map(h=>({arg:h.id,hero:h,btn:Tx('Send')})),
     run:id=>{ const h=heroById(id); h.resting=true; for(const k in now.goods)G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+now.goods[k]);
      G.crests+=c; return `+${c} ◆ · ${Tx('{h} brings back the supplies and rests until next week',heroT(h))}`; }},
-   {id:'let',t:Tx('Let the thief go'),d:Tx('What was taken is gone.'),btn:Tx('Let it go'),
+   {id:'let',t:Tx('Let the thief go'),btn:Tx('Let it go'),
+    fx:[['+',Tx('All your heroes can march')],['-',Tx('The stolen supplies are lost')]],
     run:()=>Tx('The snow covers the tracks')}]; }},
  family:{n:Tx('Family on the run'),s:Tx('Family'),came:at=>Tx('A family on the run waits {at}.',{at}),
   ok:()=>!visitData().heir&&G.roster.length<rosterCap(),
   say:()=>Tx('“Whatever came to our village did not come for the cattle.” Four of them, and one dry blanket.'),
   opts:()=>{ const T=TUNE.visits.who.family,x=visitGold(T.gold),f=T.food,miss=f-(G.store.food||0); return [
-   {id:'take',t:Tx('Take them in'),d:Tx('In {w} weeks their eldest joins your heroes for free: Level {l}, with {q} good quirks.',
-     {w:T.weeks,l:visitHeirLevel()+1,q:T.quirks}),btn:Tx('Give {f} food',{f}),why:miss>0?Tx('Need {n} more food',{n:miss}):'',
+   {id:'take',t:Tx('Take them in'),fx:[['+',Tx('In {w} weeks their eldest joins your heroes for free',{w:T.weeks})],
+      ['+',Tx('Level {l}, with {q} good quirks',{l:visitHeirLevel()+1,q:T.quirks})],
+      ['',Tx('They need a free place in the roster'),Tx('now {a} of {b}',{a:G.roster.length,b:rosterCap()})],
+      ['-',`${f} ${PROVISIONS.food.n.toLowerCase()}`,Tx('you have {x}',{x:G.store.food||0})]],btn:Tx('Give {f} food',{f}),
+    why:miss>0?Tx('Need {n} more food',{n:miss}):'',
     run:()=>{ G.store.food-=f; visitData().heir=G.week+T.weeks;
      return `−${f} ${PROVISIONS.food.n.toLowerCase()} · ${Tx('Their eldest joins your heroes in {w} weeks',{w:T.weeks})}`; }},
-   {id:'guide',t:Tx('Show them the safe road'),d:Tx('They pay you {x}g for it.',{x}),btn:Tx('Show them'),
+   {id:'guide',t:Tx('Show them the safe road'),btn:Tx('Show them'),
+    fx:[['+',costStr({gold:x})],visitFree()],
     run:()=>{ G.gold+=x; return `+${x}g · ${Tx('The family goes on by the safe road')}`; }}]; }},
  merchant:{n:Tx('Merchant'),came:at=>Tx('A merchant with a sledge waits {at}.',{at}),
   ok:()=>Math.max(G.crests,G.busts)>=2,
@@ -60,13 +74,16 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
    while(wares.length<TUNE.visits.who.merchant.wares&&pool.length)wares.push(pool.splice(RI(0,pool.length-1),1)[0]); return {wares}; },
   say:()=>Tx('“Silver, bone, saints. I ask no questions and I answer none.”'),
   opts:now=>{ const max=TUNE.visits.who.merchant.max; return [
-   {id:'swap',t:Tx('Swap heirlooms'),d:Tx('Crests for busts or busts for crests, one for one, up to {max}.',{max}),btn:Tx('Choose'),
+   {id:'swap',t:Tx('Swap heirlooms'),fx:[['+',Tx('Crests become busts, or busts become crests')],
+     ['',Tx('One for one, up to {max}',{max}),Tx('you have {c} ◆ and {b} ♟',{c:G.crests,b:G.busts})]],btn:Tx('Choose'),
+    ask:Tx('How many?'),
     why:Math.max(G.crests,G.busts)<2?Tx('Nothing to swap'):'',rows:()=>visitSwaps(max),
     run:arg=>{ const c=arg[0]==='c',n=+arg.slice(1); G.crests+=c?-n:n; G.busts+=c?n:-n;
      return c?`−${n} ◆ · +${n} ♟`:`−${n} ♟ · +${n} ◆`; }},
    ...now.wares.filter(id=>!G.trinkets.includes(id)).map((id,i)=>{ const t=TRINKETS.find(x=>x.id===id),own=visitTrinkets();
     return {id:'ware'+i,t:Tx('Trade for {n}',{n:t.n}),
-    d:Tx('{d}. You give any trinket nobody wears.',{d:t.d}),btn:Tx('Choose'),why:own.length?'':Tx('No spare trinket'),
+    fx:[['+',t.d],['-',Tx('One of your trinkets that nobody wears'),Tx('you have {x}',{x:own.length})]],
+    btn:Tx('Choose'),ask:Tx('Which trinket do you give?'),why:own.length?'':Tx('No spare trinket'),
     rows:()=>visitTrinkets().map(o=>({arg:o.id,t:o.n,d:o.d,btn:Tx('Give')})),
     run:o=>{ G.trinkets=G.trinkets.filter(x=>x!==o); G.trinkets.push(id); return Tx('{a} for {b}: a fair trade, says the merchant',
      {a:TRINKETS.find(x=>x.id===o).n,b:t.n}); }}; })]; }},
@@ -74,35 +91,41 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   ok:()=>!!villageHouses().tavern,
   say:()=>Tx('“Your heroes owe me money. We could make it interesting.”'),
   opts:()=>{ const T=TUNE.visits.who.dice,x=visitGold(T.bet),w=visitGold(T.win),d=visitGold(T.debts),n=T.stress; return [
-   {id:'bet',t:Tx('Play for it'),d:Tx('You lay {x}g. {p}% chance: {w}g comes back. Otherwise nothing does.',{x,w,p:visitPct(T.chance)}),
+   {id:'bet',t:Tx('Play for it'),fx:[['+',Tx('{p}% chance: you win {x}g',{p:visitPct(T.chance),x:w-x})],
+     ['-',Tx('{p}% chance: you lose {x}g',{p:visitPct(1-T.chance),x}),Tx('you have {x}',{x:costStr({gold:G.gold})})]],
     btn:Tx('Bet · {x}g',{x}),why:visitShort(x),
     run:()=>{ const won=Math.random()<T.chance; G.gold+=won?w-x:-x;
      return won?`+${w-x}g · ${Tx('The dice are kind, which is suspicious')}`:`−${x}g · ${Tx('The dice are not kind')}`; }},
-   {id:'play',t:Tx('Let the heroes play'),d:Tx('All heroes: −{n} stress. You pay their debts.',{n}),btn:Tx('Pay · {x}g',{x:d}),
+   {id:'play',t:Tx('Let the heroes play'),fx:[visitCalm(n),visitPays({gold:d})],btn:Tx('Pay · {x}g',{x:d}),
     why:visitShort(d),run:()=>{ G.gold-=d; visitStress(-n); return `−${d}g · ${Tx('All heroes: −{n} stress',{n})}`; }}]; }},
  soldier:{n:Tx('Old soldier'),came:at=>Tx('An old soldier waits {at}.',{at}),
   ok:()=>!!villageHouses().smith&&visitPupils().some(r=>!r.why),
   say:()=>Tx('“I was the best blade of a regiment that no longer exists. Draw your own conclusions.”'),
   opts:()=>{ const T=TUNE.visits.who.soldier; return [
-   {id:'train',t:Tx('Train one hero'),d:Tx('+{xp} XP and +{n} stress.',{xp:T.xp,n:T.stress}),btn:Tx('Choose a hero'),
+   {id:'train',t:Tx('Train one hero'),
+    fx:[['+',Tx('One hero you choose: +{xp} XP',{xp:T.xp})],['-',Tx('The same hero: +{n} stress',{n:T.stress})]],
+    btn:Tx('Choose a hero'),ask:Tx('Who trains?'),
     why:visitPupils().some(r=>!r.why)?'':Tx('Nobody can train now'),rows:visitPupils,
     run:id=>{ const h=heroById(id); h.xp+=T.xp; visitStress(T.stress,[h]);
      return Tx('{h} trains hard: +{xp} XP, +{n} stress',{...heroT(h),xp:T.xp,n:T.stress}); }},
-   {id:'smith',t:Tx('A word with the smith'),d:Tx('Weapons and armour cost {n}% less this week.',{n:visitPct(T.cut)}),btn:Tx('Agree'),
+   {id:'smith',t:Tx('A word with the smith'),
+    fx:[['+',Tx('Weapons and armour at the Blacksmith cost {n}% less this week',{n:visitPct(T.cut)})],visitFree()],
+    btn:Tx('Agree'),
     run:()=>{ visitData().smith=G.week; return Tx('Weapons and armour cost {n}% less this week',{n:visitPct(T.cut)}); }}]; }},
  widow:{n:Tx('Widow'),came:at=>Tx('A widow waits {at}.',{at}),
   ok:()=>!!visitFallen(),
   come:()=>{ const d=visitFallen()||{}; return {fallen:d.name||'',weapon:Math.max(1,d.weapon==null?+d.level||0:d.weapon)}; },
   say:now=>Tx('“{name} was mine. The letter said snow. It is always snow.”',{name:esc(now.fallen)}),
   opts:now=>{ const T=TUNE.visits.who.widow,x=visitGold(T.gold),name=esc(now.fallen.split(' ')[0]); return [
-   {id:'pay',t:Tx('Pay what is owed'),d:Tx('All heroes: −{n} stress, and she gives you {b} ♟.',{n:T.stress,b:T.busts}),
+   {id:'pay',t:Tx('Pay what is owed'),fx:[visitCalm(T.stress),['+',costStr({busts:T.busts})],visitPays({gold:x})],
     btn:Tx('Pay · {x}g',{x}),why:visitShort(x),
     run:()=>{ G.gold-=x; G.busts+=T.busts; visitStress(-T.stress);
      return `−${x}g · +${T.busts} ♟ · ${Tx('All heroes: −{n} stress',{n:T.stress})}`; }},
-   {id:'refuse',t:Tx('Turn her away'),d:Tx('All heroes: +{n} stress. She leaves {name}’s weapon, level {l}: your next recruit gets it.',
-     {n:T.refuse,name,l:now.weapon}),btn:Tx('Turn her away'),
+   {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you hire gets {name}’s level {l} weapon',{name,l:now.weapon})],
+     ['-',Tx('All heroes: +{n} stress',{n:T.refuse}),visitStressNow()]],btn:Tx('Turn her away'),
     run:()=>{ visitStress(T.refuse); visitData().gift=now.weapon;
-     return `${Tx('All heroes: +{n} stress',{n:T.refuse})} · ${Tx('your next recruit gets a weapon of level {l}',{l:now.weapon})}`; }}]; }}
+     return `${Tx('All heroes: +{n} stress',{n:T.refuse})} · ${
+      Tx('the next hero you hire gets a level {l} weapon',{l:now.weapon})}`; }}]; }}
 });
 
 function visitData(){ if(!G.visit)G.visit={seen:[],last:0}; return G.visit; }
@@ -129,15 +152,22 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
  if(at==='heir')return !v.heir?'':v.heir>G.week
   ?Txn(v.heir-G.week,'The family’s eldest arrives in {n} week.','The family’s eldest arrives in {n} weeks.')
   :Tx('The family’s eldest waits for a free place in the roster.');
- return at==='build'?(v.job==='now'?Tx('The master carpenter is here: your next job stands at once.')
-   :v.job==='cheap'?Tx('The master carpenter’s advice: your next job costs {n}% less.',{n:visitPct(T.carpenter.cut)}):'')
+ return at==='build'?(v.job==='now'?Tx('The master carpenter is here: the next thing you build or upgrade stands at once.')
+   :v.job==='cheap'?Tx('The master carpenter’s advice: the next thing you build or upgrade costs {n}% less.',
+    {n:visitPct(T.carpenter.cut)}):'')
   :at==='smith'?(visitForge('weapon')<1?Tx('The old soldier’s word: {n}% off this week.',{n:visitPct(T.soldier.cut)}):'')
-  :v.gift?Tx('The widow’s gift waits: your next recruit gets a weapon of level {n}.',{n:v.gift}):''; }
+  :v.gift?Tx('The widow’s gift waits: the next hero you hire gets a level {n} weapon.',{n:v.gift}):''; }
 
 /* ---- Small helpers ---- */
 /** Every hero's stress goes up or down; a visit alone never pushes anyone to the breaking point. */
 function visitStress(n,hs=G.roster){ const top=TUNE.stress.resolve-1;
  hs.forEach(h=>{ h.stress=n<0?Math.max(0,h.stress+n):Math.max(h.stress,Math.min(top,h.stress+n)); }); }
+/** Lines of a choice (fx): calmer heroes, a price with what you have, no price at all. */
+const visitStressNow=()=>{ const s=G.roster.map(h=>Math.round(h.stress)),a=Math.min(...s),b=Math.max(...s);
+ return a===b?Tx('now {a}',{a}):Tx('now {a} to {b}',{a,b}); };
+const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow()];
+const visitPays=c=>['-',costStr(c),Tx('you have {x}',{x:costStr(Object.fromEntries(Object.keys(c).map(k=>[k,G[k]])))})];
+const visitFree=()=>['-',Tx('Nothing')];
 const visitGoods=g=>Object.keys(g).map(k=>`${g[k]}× ${PROVISIONS[k].n.toLowerCase()}`).join(', ');
 /** Half of every shelf, rounded down: what a thief takes. */
 function visitHalf(){ const out=/** @type {Record<string,number>} */({});
@@ -158,12 +188,14 @@ const visitHeirLevel=()=>Math.max(0,G.roster.reduce((a,h)=>Math.max(a,h.level),0
 
 /** The merchant's rates: 6, 4 or 2 of what you have, both ways. */
 function visitSwaps(max){ return ['crests','busts'].flatMap(k=>[max,max-2,max-4].filter(n=>n>0&&n<=G[k]).map(n=>k==='crests'
- ?{arg:'c'+n,t:Tx('{n} ◆ for {n} ♟',{n}),d:Tx('You have {x} ◆',{x:G.crests}),btn:Tx('Swap')}
- :{arg:'b'+n,t:Tx('{n} ♟ for {n} ◆',{n}),d:Tx('You have {x} ♟',{x:G.busts}),btn:Tx('Swap')})); }
+ ?{arg:'c'+n,t:Tx('{n} ◆ for {n} ♟',{n}),d:visitPurse(-n),btn:Tx('Swap')}
+ :{arg:'b'+n,t:Tx('{n} ♟ for {n} ◆',{n}),d:visitPurse(n),btn:Tx('Swap')})); }
+/** The heirlooms before and after a swap (n crests more, n busts fewer). */
+const visitPurse=n=>`◆ ${G.crests} → ${G.crests+n} · ♟ ${G.busts} → ${G.busts-n}`;
 /** Heroes the old soldier can train: home, below the last level, and calm enough for the drill. */
 function visitPupils(){ const n=TUNE.visits.who.soldier.stress;
  return G.roster.filter(h=>heroReady(h)&&xpProgress(h)).map(h=>({arg:h.id,hero:h,btn:Tx('Train'),
-  after:h.stress+n,why:h.stress+n>=TUNE.stress.resolve?Tx('Too strained'):''})); }
+  after:h.stress+n,xp:TUNE.visits.who.soldier.xp,why:h.stress+n>=TUNE.stress.resolve?Tx('Too strained'):''})); }
 
 /* ---- The weeks ---- */
 /** Somebody comes: they wait until the week turns. */

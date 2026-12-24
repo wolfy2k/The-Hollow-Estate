@@ -137,6 +137,19 @@
       $('#modal-root [data-act="visitPick"][data-a1=""]').click(); if ($$('#modal-root .pg-row').length) return 'Back does not go back';
       G.gold = 0; delete visitData().now; render(); return !m() || 'the window stays open without them';
     });
+    await step('visits window: every choice says what it gives and what it costs, with what you have; who trains shows the way to the next level', async () => {
+      for (const k in VISITORS) {
+        await meet(k); fig().click(); const cards = $$('#modal-root .visit-opt'); if (cards.length !== visitOpts().length || cards.length < 2) return k + ': choices ' + cards.length;
+        for (const c of cards) {
+          const lab = [...c.querySelectorAll('dt')].map(d => d.textContent).filter(Boolean).join(), t = c.textContent;
+          if (lab !== 'Gain,Cost' && !/^Swap/.test(t)) return `${k}: ${lab} in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
+          if (/· \d+g/.test(t) && !/you have \d+g/.test(t)) return k + ' does not say what you have: ' + t;
+        }
+        if (!/No answer/.test($('#modal-root .foot').textContent)) return k + ': nothing about no answer';
+      }
+      await meet('soldier'); G.roster[0].level = 0; G.roster[0].xp = xpForLevel(1) - 1; fig().click(); $('#modal-root [data-act="visitPick"]').click();
+      return /Level 2/.test($('#modal-root .pg-mid').textContent) || 'no word on the next level: ' + $('#modal-root .pg-mid').textContent;
+    });
     await step('visits board and gate: first tile of the Notice Board, counted beside Notices; the Road Gate reminds; the favours are listed', async () => {
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
       villageToggleBoard(); const first = $('#vboard-panel .need'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';
