@@ -223,95 +223,66 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .modal:has(.vmodal){max-width:980px}
 /* the purse of a house page: the top bar is dimmed (or covered) behind it, and this is where the gold is spent */
 .vm-purse .coin{color:var(--amber)}
-/* embark quests: the blurb is two lines on every card, whole on the chosen one */
-.vembark .mission-card .mc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vembark .mission-card.picked .mc-desc{display:block;overflow:visible}
-.vembark .mission-card{padding:12px 14px}
+/* Road Gate quests: name and pay on one line, the blurb only on the chosen one of a phone */
+.vembark .mission-card{padding:10px 14px}
 /* sections of a long page: a hairline above the heading, never one below it */
 :is(.emb-sec,.hp-h){color:var(--gold2);margin:16px 0 8px;padding-top:14px;border-top:1px solid var(--bar-rule)}
 .win-head+.emb-sec{margin-top:0;padding-top:0;border-top:0}
 .emb-sec+:is(.panel,.emb-party,.grid),.hp-h+.hp-gear>*{border-top:0;padding-top:0}
-.vembark .start-picker+.pg-chips{margin:8px 0 0}
-.vembark .emb-party{padding:10px 0}
-.vembark .emb-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
-.vembark .emb-sub .cz{font-size:var(--fs-meta);letter-spacing:.08em;color:#e8dcc0}
-.vembark .emb-sub .emb-in{color:var(--gold2)}
-.vembark .emb-next-hint,.vembark .slot-role{color:#b9ad94}
-.vembark .emb-roster{margin-top:14px}
-.vembark .emb-roster .pg-acts .act{align-items:flex-end}
-.vembark .emb-bars{display:flex;flex-wrap:wrap;gap:6px 14px}
-.vembark .pg-bar{width:84px;flex:0 0 84px}
-.vembark .emb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.store-head.emb-sec{margin-bottom:8px;min-height:44px}
+/* reminders above the steps: one line each, the button says the rest */
+.vembark>.pg-up{margin:0;padding:6px 0}.vembark>.pg-up b{font-size:var(--fs-meta)}.vembark>.pg-up+.pg-up{border-top:1px solid var(--bar-rule)}
+.vembark>.win-head+.pg-up{border-top:0;margin-top:-8px}.vembark>.pg-up+.emb-sec{margin-top:0}
+/* the party (js/embark.js partyStepHTML): four places as it marches, the front on the right; one of them is chosen */
+.party-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 7px;cursor:pointer;text-align:center;
+ touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.slot>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#fff}
+.slot:not(.filled)>b{color:var(--dim)}
+.slot .slot-pt{width:100%;height:92px}
+.slot .slot-none{display:grid;place-items:center;border-radius:3px;background:rgba(0,0,0,.22);color:var(--gold2)}.slot-none .bi{width:24px;height:24px}
+.slot .ros-bars{width:100%;margin:0}
+.slot-rk{margin-top:auto;font-family:Cinzel,serif;font-size:calc(12px*var(--ts,1));line-height:1.3;color:#b9ad94;white-space:nowrap}
+.slot-rk.warn{color:var(--amber)}.slot-rk.bad{color:#ff9a8a}
+/* the same height for a hero and an empty place: the list below must not move under the finger */
+.slot-info{display:flex;align-items:center;gap:8px 12px;min-height:calc(98px*var(--ts,1));padding:8px 0}
+.si-txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px}.si-txt>b{font-family:Cinzel,serif;color:#fff}
+.si-txt .small,.emb-hint{color:#cdbd93}.si-num b{color:#fff}
+.si-fit{display:flex;flex-wrap:wrap;gap:0 10px}
+.slot-acts{flex:none;display:flex;align-items:center;gap:6px}.slot-acts .btn{width:44px;padding:0}
+/* the others: the whole row puts the hero in the chosen place */
+.emb-roster{border-top:1px solid var(--bar-rule);padding-top:8px}.emb-hint{margin:0 0 4px}
+.emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 16px}
+.emb-list .emb-row,.pg-list .emb-row{padding:6px 6px 6px 0}.emb-row.pg-off{cursor:default}
+.emb-row .ros-bars{max-width:170px}
+.emb-put{flex:none;display:flex;align-items:center;gap:10px}.emb-put .bi{width:22px;height:22px;stroke:var(--gold2)}
+/* dragging (mouse; on touch a place is picked up by a sideways slide) */
 .vembark.emb-dragging{user-select:none}
 .vembark .portrait img{-webkit-user-drag:none;pointer-events:none}
-.vembark .drag-grip{display:inline-flex;align-items:center;justify-content:center;width:18px;padding:4px 0;
- color:var(--dim);font-size:calc(14px*var(--ts,1));letter-spacing:-2px;cursor:grab;touch-action:none;user-select:none}
-.vembark .drag-grip.drag-off{visibility:hidden;pointer-events:none}
-.vembark .slot.filled,.vembark .emb-roster .pg-row.emb-drag{cursor:grab;user-select:none}
-@media (hover:hover) and (pointer:fine){.vembark .slot.filled:hover .drag-grip,.vembark .emb-roster .pg-row.emb-drag:hover .drag-grip{color:var(--gold2)}}
-.vembark .emb-roster .pg-row.emb-row{grid-template-columns:18px minmax(170px,236px) minmax(0,1fr) auto}
-.vembark .slot.dragging,.vembark .pg-row.dragging{opacity:.35}
-.vembark .slot-fit-prev{display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);
- pointer-events:none;z-index:1;box-shadow:0 4px 12px rgba(0,0,0,.65)}
-.vembark.emb-dragging .slot[data-drop-fit] .slot-fit-prev{display:inline-block}
-.vembark.emb-dragging .slot[data-drop-fit] .slot-acts{opacity:.12}
-.vembark.emb-dragging .slot[data-drop-fit="good"]{background:rgba(46,120,74,.2)}
-.vembark.emb-dragging .slot[data-drop-fit="warn"]{background:rgba(160,118,30,.18)}
-.vembark.emb-dragging .slot[data-drop-fit="bad"]{background:rgba(164,35,42,.18)}
+.vembark :is(.slot,.emb-row).dragging{opacity:.35}
+.slot-fit-prev{display:none;position:absolute;left:0;right:0;top:40px;padding:3px 0;pointer-events:none;z-index:1;background:rgba(10,9,8,.86)}
+.vembark.emb-dragging .slot[data-drop-fit] .slot-fit-prev{display:block}
 .vembark .slot.drop-over,.vembark.emb-dragging .slot.drop-over{background:rgba(201,164,92,.26);box-shadow:var(--on-line)}
 .vembark:not(.emb-dragging-party) .emb-drop-empty{display:none}
 .vembark .emb-drop-empty{padding:10px 0;text-align:center;color:var(--dim)}
-.vembark .emb-roster.drop-over .pg-list,.vembark .emb-roster.drop-over .emb-drop-empty{
- background:rgba(164,35,42,.16);color:#ffb4a8}
+.vembark .emb-roster.drop-over .emb-drop-empty{background:rgba(164,35,42,.16);color:#ffb4a8}
 .emb-drag-ghost{position:fixed;z-index:999;pointer-events:none;padding:7px 12px;opacity:.94}
-.vembark .party-slots{display:flex;flex-direction:column;gap:6px}
-.vembark .slot{position:relative;display:grid;grid-template-columns:86px minmax(170px,230px) minmax(0,1fr) auto;
- align-items:center;gap:6px 14px;min-height:62px;padding:8px 12px;text-align:left}
-.vembark .slot:not(.filled){background:none;box-shadow:inset 0 0 0 1px var(--bar-rule)}
-.vembark .slot-rk{display:flex;align-items:center;gap:6px}
-.vembark .slot.filled .rank-label{color:#e8dcc0}
-.vembark .slot-rk-t{display:flex;flex-direction:column;gap:1px}
-.vembark .slot-side{font-family:Cinzel,serif;font-size:var(--fs-micro);color:var(--gold2);letter-spacing:.08em}
-.vembark .slot .pg-mid{align-items:flex-start}
-.vembark .slot-acts{display:flex;align-items:center;gap:6px}
-.vembark .slot-empty{grid-column:2/-1;color:var(--dim);padding:4px 0}
+@media (min-width:761px){ /* room beside the line-up for the chosen hero */
+ .emb-party{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:0 20px;align-items:center;padding-bottom:10px}
+}
 @media (max-width:620px){
- .vembark .drag-grip{width:24px;padding:6px 0}
- .vembark .pg-bar{width:56px;flex:0 0 56px}
- /* a filled rank, compact: rank + grip | portrait | name over HP and stress, then the fit line, then the buttons */
- .vembark .slot{grid-template-columns:58px 40px minmax(0,1fr);gap:4px 8px;padding:6px 8px;min-height:44px}
- .vembark .slot-rk{grid-area:1/1/3/2;flex-direction:column;align-items:flex-start;gap:0}
- .vembark .slot-rk-t{order:-1;white-space:nowrap}
- .vembark .slot .rank-label{letter-spacing:.04em}
- .vembark .slot.filled .slot-rk .drag-grip{width:52px;justify-content:flex-start;padding:4px 0}
- .vembark .slot:not(.filled) .drag-grip{display:none}
- .vembark .slot .pg-who,.vembark .slot .pg-mid{display:contents}
- .vembark .slot .pg-who .portrait{grid-area:1/2/3/3}
- .vembark .slot .pg-who>div{grid-area:1/3}
- .vembark .slot .emb-bars{grid-area:2/3;flex-wrap:nowrap;gap:12px}
- .vembark .slot .pg-stat{flex:0 1 72px;flex-direction:column-reverse;align-items:stretch;gap:1px;white-space:nowrap}
- .vembark .slot .pg-bar{flex:none;width:auto;height:4px}
- .vembark .slot .emb-meta{grid-area:3/1/4/4}
- .vembark .slot-acts{grid-area:4/1/5/4;justify-content:flex-end}
- .vembark .slot-empty{grid-column:2/-1;padding:2px 0}
- .vembark .slot-fit-prev{top:8px;right:10px;transform:none}
- .vembark .emb-roster .pg-row.emb-row{grid-template-columns:24px minmax(0,1fr) auto;gap:4px 8px;padding:6px 8px}
- .vembark .emb-roster .pg-row.emb-row .pg-mid{grid-area:2/2/3/4;gap:3px}
+ .vembark>.pg-up{flex-wrap:nowrap}.vembark>.pg-up .pg-up-txt{min-width:0}.vembark>.pg-up .pg-up-txt .small{display:none}
+ .vembark .mission-card:not(.picked) .mc-desc{display:none}.vembark .mission-card h3{margin:0}.vembark .mission-grid{gap:8px}
 }
-@media (max-height:540px) and (orientation:landscape){ /* a phone on its side: thin header and one-line footer, room to choose between */
- .vembark .slot .pg-bar,.vembark .emb-row .pg-bar{width:40px;flex:0 0 40px}
-}
-.store-row.pack-row{grid-template-columns:26px minmax(0,1fr) 210px auto}
+/* the pack: name and stock, then − n/limit + */
+.pack-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 24px}
+.store-row.pack-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"ic nm bt";gap:0 10px;padding:4px 0}
 .store-row.sr-na{opacity:.75}
-.sr-have{color:var(--dim)}
 .pack-ctl{align-items:center}
-.pack-ctl .cnt{min-width:22px;text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h2);color:#fff}
-@media (max-width:620px){
- /* packing on a phone: name over count, the − n + beside them (what each thing does is said where it is bought) */
- .store-row.pack-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"ic nm bt" "ic st bt";gap:0 10px}
- .store-row.pack-row .pack-ctl{justify-self:end}
- .pack-row .sr-name .small,.pack-row .sr-bar{display:none}
-}
+.pack-ctl .cnt{min-width:calc(38px*var(--ts,1));text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h3);color:#fff}
+.pack-ctl .cnt small{font-size:calc(13px*var(--ts,1));color:var(--dim)}
+.pack-pick .btn{padding-left:12px;padding-right:12px}
+@media (max-width:620px){.pack-row .sr-d{display:none}}
 /* ===== Supplies page: storehouse list, curios beside the heirloom broker ===== */
 .shop-quote{font-size:calc(15px*var(--ts,1));margin-bottom:12px}
 .store-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}

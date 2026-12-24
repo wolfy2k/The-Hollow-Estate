@@ -644,8 +644,8 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .gate-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:16px}
 .gate-grid .mission-card{position:relative;display:flex;flex-direction:column;padding:14px}
 .gate-grid .mission-card h3{font-size:calc(16px*var(--ts,1));line-height:1.2;margin-bottom:6px}
-.gate-grid .mission-card h3+p.small{flex:1;opacity:.82;margin-bottom:8px}
-.gate-grid .mission-card>p:nth-of-type(2){padding-top:8px;border-top:1px solid var(--bar-rule)}
+.gate-grid .mission-card .mc-desc{flex:1;opacity:.82;margin-bottom:8px}
+.gate-grid .mission-card .mc-meta{padding-top:8px;border-top:1px solid var(--bar-rule)}
 .gate-foot{margin-top:16px;padding:10px 0 0;
  font-size:calc(14px*var(--ts,1))}
 .gate-foot p+p{margin-top:4px}

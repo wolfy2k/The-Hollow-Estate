@@ -166,7 +166,7 @@
     await step('embark modal & rank drag-and-drop', async () => {
       await toEmbark(); if (!$('#modal-root .vembark') || partyIds().length !== 4) return 'no embark modal';
       clearParty(); if (partyIds().length !== 0) return 'clearParty left ' + partyIds().length;
-      const m = $('#modal-root .modal'), row = $('#modal-root .emb-roster .pg-row[data-hero]'), s4 = $('#modal-root .slot[data-rank="3"]');
+      const m = $('#modal-root .modal'), row = $('#modal-root .emb-roster .emb-row[data-hero]'), s4 = $('#modal-root .slot[data-rank="3"]');
       if (!m || !row || !s4) return 'missing bench row or rank 4 slot';
       s4.scrollIntoView({ block: 'center' });
       const hid = row.dataset.hero, rr = row.getBoundingClientRect(), sr = s4.getBoundingClientRect();
@@ -181,6 +181,20 @@
       if (!UI.party[0] || UI.party[3] !== hid) return '+ Add shifted rank 4: ' + JSON.stringify(UI.party);
       toggleParty(UI.party[0]);
       return (!UI.party[0] && UI.party[3] === hid) || 'removing rank 1 shifted rank 4: ' + JSON.stringify(UI.party);
+    });
+    await step('road gate: a tap chooses a place, a tap on a hero fills it, the buttons move and remove', async () => {
+      await toEmbark(); clearParty(); const tap = sel => { const el = $('#modal-root ' + sel); if (!el) throw Error('missing ' + sel); el.click(); };
+      const order = $$('#modal-root .slot').map(x => x.dataset.rank).join(''); if (order !== '3210') return 'line-up order ' + order;
+      tap('.slot[data-rank="2"]'); if ($('#modal-root .slot.picked').dataset.rank !== '2') return 'the place was not chosen';
+      const a = $('#modal-root .emb-row[data-hero]').dataset.hero; tap('.emb-row[data-hero]');
+      if (UI.party[2] !== a) return 'the hero is not in the chosen place: ' + JSON.stringify(UI.party);
+      if (embSlot() !== 0) return 'the choice did not go on to the first empty place';
+      for (let n = 0; n < 3; n++) tap('.emb-row[data-hero]'); if (partyIds().length !== 4) return 'taps did not fill the party';
+      if ($('#modal-root .emb-row[data-hero="' + a + '"]')) return 'a party hero is still listed below';
+      tap('.slot[data-rank="2"]'); const spare = $('#modal-root .emb-row[data-hero]');
+      if (spare) { const n = spare.dataset.hero; spare.click(); if (UI.party[2] !== n || UI.party.includes(a)) return 'no swap: ' + JSON.stringify(UI.party); }
+      const c = UI.party[2]; tap('.slot-acts [data-act="moveParty"][data-a2="1"]'); if (UI.party[3] !== c || embSlot() !== 3) return 'move back';
+      tap('.slot-acts [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
     });
     await step('start expedition -> first room', async () => {
       await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;

@@ -190,6 +190,10 @@ itself, never its first button (`modal`): that one often spends gold. Stress wor
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
 (`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; over it while a
 page is open, on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate suggests calm heroes in their best ranks (`suggestedParty`).
+**The party at the Road Gate** (`partyStepHTML`, `js/embark.js`) is one row of four places as the party marches, the front on the right like in a
+fight. A tap chooses a place (`UI.embSlot`, `pickSlot`), a tap on a hero below puts them there (`putHero`) and the choice goes on to the next
+empty place; one line under the row describes the chosen hero and holds the only move and remove buttons. Nothing is repeated per hero. Dragging
+works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide (an upward one scrolls).
 Rules stay in `hub-town.js` / `hub-roster.js`.
 The Roster dialog (`rosterDialog`, opened by Roster in the bottom bar or a hero tapped on the map) has a fixed height: the hero
 list on the left, the selected hero's page on the right (`heroDetail`), each pane scrolling on its own. ‹ › and the arrow keys step

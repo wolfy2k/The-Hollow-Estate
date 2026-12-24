@@ -282,5 +282,5 @@ interface UIState {
   vJobT?: number;
   /** The visit window: the choice whose rows are shown ('' = the two choices); the visitor just answered, on the way out. */
   visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[];
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Road Gate: the chosen rank (0 = front). */ embSlot?: number | null;
 }

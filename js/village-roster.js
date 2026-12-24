@@ -10,19 +10,25 @@
 function pgHp(h){ const mh=maxHp(h);
  return `<div class="pg-stat"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>
   <span class="small">${Tx('HP <b>{x}</b>/{mh}',{x:Math.max(0,h.hp),mh})}</span></div>`; }
+/** Tiny HP and stress bars of a hero (a picture's caption: the numbers are in the line below or on the hero's page). */
+function heroBarsHTML(h){ const s=Math.round(h.stress);
+ return `<span class="ros-bars"><span class="pg-bar hp"><i style="width:${clamp(h.hp/maxHp(h)*100,0,100)}%"></i></span>
+  <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>`; }
+/** "Lantern Knight · Level 1". */
+const heroClassLine=h=>`${CLASSES[h.cls].name} · ${Tx('Level {level}',{level:shownLevel(h)})}`;
+/** The one flag a small row shows: what afflicts a hero, or why they are away. */
+const heroStateTag=h=>h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`
+ :h.resting?`<span class="tag">${Tx('Resting')}</span>`:h.work?workTag(h):'';
 /** The roster in the chosen sort order (UI.sort). */
 function rosterSorted(){ return [...G.roster].sort((a,b)=>UI.sort==='stress'?b.stress-a.stress
  :UI.sort==='level'?b.level-a.level||b.xp-a.xp:a.name.localeCompare(b.name)); }
 /** One hero in the list: portrait, name, class, tiny HP and stress bars, and a flag for afflicted or resting. */
-function rosListRow(h){ const sel=h.id===UI.selHero,mh=maxHp(h),s=Math.round(h.stress);
+function rosListRow(h){ const sel=h.id===UI.selHero;
  return `<div class="ros-row${sel?' sel':''}" tabindex="0" role="button" data-act="heroDetail" data-a1="${h.id}" data-a2="pick"
   aria-current="${sel}" aria-label="${esc(h.name)}">${portraitHTML(h.cls,'pg-pt')}
-  <div class="ros-txt"><b>${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name} · ${Tx('Level {level}',{level:shownLevel(h)})}</span>
-   <span class="ros-bars"><span class="pg-bar hp"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></span>
-   <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>
+  <div class="ros-txt"><b>${esc(h.name)}</b><span class="small">${heroClassLine(h)}</span>${heroBarsHTML(h)}
    ${levelReady(h)?`<span class="tag lvl">↑ ${Tx('Level {x}',{x:h.level+2})}</span>`:''}
-   ${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:h.resting?`<span class="tag">${
-     Tx('Resting')}</span>`:h.work?workTag(h):''}
+   ${heroStateTag(h)}
   </div></div>`; }
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 /** Upright phones: on a hero's page the arrows step and the button leads back to the list (the window itself closes from the bar). */
