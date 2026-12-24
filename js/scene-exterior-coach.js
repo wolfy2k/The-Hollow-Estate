@@ -33,7 +33,10 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  let tw=ctx.measureText(txt).width;
  if(tw>VW-44){ fs=Math.max(10.5,fs*(VW-44)/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
  const ly=Math.max(L.stageTop+28,y-250*k);
- const lx=clamp(Math.max(x,errandPlateRight()+tw/2+9),tw/2+14,Math.max(tw/2+14,VW-tw/2-14)); // clear of the errand hero's plate
+ // clear of the errand hero's plate and of the signpost's boards at this height (last frame's; they are drawn on top)
+ const sign=s?Math.max(-1e9,...s.doors.filter(d=>d.y<ly+9&&d.y+d.h>ly-19).map(d=>d.x+d.w)):-1e9,room=VW-sign-28;
+ if(tw>room&&room>60){ fs=Math.max(10.5,fs*room/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
+ const lx=clamp(Math.max(x,errandPlateRight()+tw/2+9,sign+tw/2+13),tw/2+14,Math.max(tw/2+14,VW-tw/2-14));
  tagPlate(ctx,lx-tw/2-9,ly-17,tw+18,24,hover);
  if(s&&s.objectRect){ // the plate is wider than the object: tapping the label itself must work too
   const r=s.objectRect,x0=Math.min(r.x,lx-tw/2-9),y0=Math.min(r.y,ly-17);

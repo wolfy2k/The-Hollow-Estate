@@ -657,12 +657,12 @@
       if (above !== $('#game')) return 'the scene is covered by ' + (above ? above.outerHTML.slice(0, 120) : 'nothing');
       return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
     });
-    await step('message panel, upright phone: right above the dock, pushed up when buttons come', async () => {
+    await step('message panel, upright phone: standing on the dock, pushed up when buttons come', async () => {
       await toExterior({ depth: '2' });
       if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
       await waitFor(() => !scene().busy, 4000);
       const el = $('#msg'), dock = $('#dock'), gap = () => dock.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
-      const settle = ok => waitFor(() => Math.abs(gap() - 8) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
+      const settle = ok => waitFor(() => Math.abs(gap()) < 1.5 && ok(), 1500); MSG.events = []; MSG.tips = [];
       showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]);
       if (!await settle(() => true)) return 'gap to the dock ' + gap(); const y = el.getBoundingClientRect().top, was = dock.style.paddingTop;
       dock.style.paddingTop = '40px'; const up = await settle(() => el.getBoundingClientRect().top < y - 20); dock.style.paddingTop = was;

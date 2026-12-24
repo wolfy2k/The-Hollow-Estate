@@ -148,27 +148,19 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */
 function previewTarget(targets){ const s=scene();
  return targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0]; }
+/** "Retreat?" in the dock: what is kept and what it costs, over the same foot as every window that asks something. */
+function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),keep=out?Math.round(EXP.gold*X.retreatGoldKeep):EXP.gold;
+ const held=[...relicsHeld(),...EXP.loot.map(lootName)],parts=[];
+ if(EXP.gold)held.unshift(`${gFmt(keep)}${keep<EXP.gold?` <i>(${Tx('{dropG}g drop in the snow',{dropG:(EXP.gold-keep).toLocaleString('en-US')})})</i>`:''}`);
+ parts.push(held.length?Tx('You keep <b>{loot}</b>',{loot:held.join(', ')}):Tx('Nothing gathered yet'));
+ if(!out)parts.push(EXP.objectiveDone?Tx('the reward is <b>lost</b>: Return in Triumph keeps it'):Tx('the quest is <b>lost</b>'));
+ parts.push(Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress}));
+ return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],
+  {info:`<span class="pv-name">${Tx('Retreat?')}</span> ${parts.join(' · ')}`}); }
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);
- if(s.retreatConfirm){
-  if(isExterior()){
-   const keepG=Math.round(EXP.gold*TUNE.exterior.retreatGoldKeep),dropG=EXP.gold-keepG;
-   setPreview(`<span class="pv-name">${Tx('Retreat?')}</span>
-    <span class="pv-line">${Tx('Keep <b>{keepG}g</b> (drop <b>{dropG}g · {pct}%</b> in the snow)',
-     {keepG,dropG,pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)})} · ${
-      Tx('keep ◆{crests}',{crests:EXP.crests})} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''} · ${
-      Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
-    <span class="pv-btns">${uiBtn({label:Tx('Retreat'),act:'confirmRetreat',flat:true,tone:'primary'})}
-    ${uiBtn({label:Tx('Stay'),act:'cancelRetreat',flat:true})}</span>`); return;
-  }
-  const loot=`${Tx('{gold} gold',{gold:EXP.gold})} · ◆${EXP.crests} · ♟${EXP.busts}${EXP.loot.length?' · '+EXP.loot.map(lootName).join(', '):''}`;
-  setPreview(`<span class="pv-name">${Tx('Retreat?')}</span>
-   <span class="pv-line">${Tx('Keep <b>{loot}</b>',{loot})} · ${Tx('objective {x}',{x:EXP.objectiveDone?`<b>${
-     Tx('complete, but the reward is forfeited — use Return in Triumph')}</b>`:`<b>${Tx('lost')}</b>`})} · ${
-     Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress})}</span>
-   <span class="pv-btns">${uiBtn({label:Tx('Retreat'),act:'confirmRetreat',flat:true,tone:'primary'})}
-   ${uiBtn({label:Tx('Stay'),act:'cancelRetreat',flat:true})}</span>`); return; }
+ if(s.retreatConfirm){ setPreview(retreatAsk()); return; }
  if(!C||C.phase!=='player'||!u){pv.classList.remove('hover-pv');setPreview('');return;}
  if(C.selSkill==null){
   const hsk=C.hoverSkill!=null?skillsOf(u)[C.hoverSkill]:null;

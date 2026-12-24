@@ -68,6 +68,10 @@ function toast(msg){ let el=$('#toast');
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
   el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
  el.classList.remove('show'); el.textContent=msg;
+ // where the strip belongs: over the dimmed top bar when a window is open, else under it; while building on a phone, on the dock
+ const win=$('#modal-root .modal'),bar=!win&&$('.topbar'),dock=!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
+ el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
+ el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
  void el.offsetWidth; el.classList.add('show');
  clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),clamp(1200+String(msg).length*50,2200,6500)); }
 /** Take the message away at once (its page was closed or another opened). */

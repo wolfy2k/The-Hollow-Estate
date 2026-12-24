@@ -8,8 +8,8 @@
    The plate WIDTH is not touched — text shrinks to fit instead. */
 let _pm=null;
 function plateMetrics(){ if(_pm&&_pm.nm===L.name)return _pm; // memoised per Text-size/layout, no per-frame allocation
- const ts=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3),fs=clamp(L.name*.86,10,15*ts),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.78,10,13.5*ts);
- return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.4)}; }
+ const ts=clamp((G&&G.settings&&G.settings.text)||1,.9,1.3),fs=clamp(L.name*.86,10,15*ts),hpH=Math.round(fs*1.2),cfs=clamp(L.name*.86,10.5,14.5*ts);
+ return _pm={nm:L.name,fs,hpH,stH:hpH-2,cfs,chipH:Math.round(cfs*1.26)}; }
 /* Portrait combat plates share a full-size name row even when a long name needs smaller type. */
 function combatPlateHeight(side){ const pm=plateMetrics();
  return 14+L.name+pm.hpH+(side==='hero'?3+pm.stH:0)+pm.chipH; }
@@ -119,9 +119,9 @@ function drawGuardLinks(ctx,C,t,rm){ C.heroes.forEach(u=>{ const g=!u.dead&&guar
  line(2.6,'rgba(255,215,106,.95)');
  ctx.restore(); const sx=(x0+2*mx+x1)/4,sy=(y0+2*my+y1)/4;
  shieldMark(ctx,sx,sy,21,'rgba(20,12,4,.85)'); shieldMark(ctx,sx,sy,16,'#ffd76a'); }); }
-/* Statuses as small glyph chips on the plate — full names live in the
+/* Statuses as small coloured signs on the plate, without boxes — full names live in the
    tap-to-inspect preview, never as text stacked over the body. The intent
-   chip (filled, [glyph,col,true]) is always leftmost; at most 3 chips,
+   chip ([glyph,col,true]) is always leftmost; at most 3 chips,
    then "+n". */
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
@@ -147,7 +147,7 @@ function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
  return chips; }
 /** THE plate behind a label in the scene (a door, an object, the way back): flat and dark with a thin gold line under it; pointed at,
  *  it warms and the line turns amber, like a chosen button. */
-function tagPlate(ctx,x,y,w,h,hover){
+function tagPlate(ctx,x,y,w,h,hover){ x=Math.round(x); y=Math.round(y); // whole pixels: the thin line is as clear on every plate
  ctx.fillStyle=hover?'rgba(52,37,14,.95)':'rgba(14,13,12,.86)'; ctx.beginPath(); ctx.roundRect(x,y,w,h,3); ctx.fill();
  ctx.fillStyle=hover?'#e8a33d':'rgba(201,164,92,.5)'; ctx.fillRect(x+2,y+h-(hover?2:1),w-4,hover?2:1); }
 /* One compact plate — name, bars, status chips — drawn entirely above the
@@ -202,12 +202,8 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
    widths=labels.map((txt,i)=>Math.max(CH,ctx.measureText(txt).width+7+icW[i]));
    total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   let cx=px-total/2;
-  o.chips.forEach(([,col,intent,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
-   ctx.fillStyle=intent?'rgba(30,12,12,.94)':'rgba(255,255,255,.07)';
-   ctx.beginPath();ctx.roundRect(cx,cy2,cw,CH,4);ctx.fill();
-   if(intent){ ctx.save();ctx.globalAlpha*=.32;ctx.fillStyle=col;ctx.fill();ctx.restore(); }
-   ctx.strokeStyle=col;ctx.lineWidth=intent?1.6:1;ctx.stroke();
-   ctx.fillStyle=intent?'#fff':col;ctx.fillText(txt,cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34);
+  o.chips.forEach(([,col,,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
+   ctx.fillStyle=col;ctx.fillText(txt,cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34); // a word in its colour is enough: the plate is its frame
    if(icon)shieldMark(ctx,cx+3+icW[i]/2,cy2+CH/2,CH*.6,col);
    cx+=cw+gap; }); }
  ctx.restore();

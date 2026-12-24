@@ -53,10 +53,12 @@
 ## Messages (one panel)
 Owner's rule: **one panel, one message at a time.** Every sentence of an expedition goes through `#msg`
 (`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
-- Place: wide screens under the top bar; upright phones at the bottom, 8 px above the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
+- Look: a notice strip from edge to edge (`docs/DESIGN-SYSTEM.md`), glass like the bars, denser where it lies over figures. Place: hanging from
+  the top bar on wide screens; on upright phones standing on the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
   class `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
-  turn) it stands just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
-  a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: above the dock in a fight, under the top bar while walking.
+  turn) it is a band just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
+  a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: on the dock in a fight, under the top bar while walking.
+  An open map, pack or lantern on a wide screen: an event goes to the dock.
 - `showEvent(title,sub,{icon,bad,ms})`: Death's Door, a death, a breakdown, a boss, a camp. Nothing overwrites it. In a fight the turn
   waits for it: `await msgHold()` (`endTurn` does it for Death's Door); a tap, Space, Enter or Esc ends it (on the player's
   turn Space and Enter belong to the skill). With another

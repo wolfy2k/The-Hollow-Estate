@@ -18,7 +18,7 @@ function extSignInfo(r){
  if(r===ROAD_END_BOARD)return {ic:'⌂',lbl:Tx('The way home'),col:'#ffd76a'};
  if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
-  return {ic:'✦',lbl:`${Tx('Go in')} · ${Txn(n,'{n} quest','{n} quests')}`,col:'#cdb8ff'}; }
+  return {ic:'✦',lbl:Tx('Go in')+(n?` · ${Txn(n,'{n} quest','{n} quests')}`:''),col:'#cdb8ff'}; }
  if(signHidden(r))return {ic:'?',col:'#b6d2ec',...(r.uncharted&&torchBand()>0?{lbl:Tx('Uncharted')}:{lbl:Tx('Unseen in the dark'),short:Tx('Unseen')})};
  return signVeil(r,extSignFull(r)); }
 /** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
@@ -235,7 +235,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  }else if(room){
   if(room.type==='milestone'){ kind='milestone'; active=true;
    // portrait: a longer plate runs under the boards; the flag there names the camp
-   label=PORTRAIT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
+   label=PORTRAIT||SHORT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
      Tx('Ride Home (safe return)')}`)}); }
   else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');

@@ -14,6 +14,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 |---|---|
 | `--bar-bg`, `--bar-line`, `--bar-rule` | surface, its edge towards the picture, the hairline between parts |
 | `--bar-glass` | the bars over the live scene (expedition and fight: `#topbar`, `#dock`; the title's bar): the same surface, see-through (owner, 2026-12). The scene eases its own shading there (`bgStepBack`, `bgFloorLight`), or the bar would look black anyway. No blur over the moving canvas (slow on phones). Village bars, windows, panels and trays stay solid (`--bar-bg`) |
+| `--note-glass`, `--note-band` | a message on the glass bars; the same where it lies over figures and boards |
 | `--cell`, `--cell-hi` | a thing to press, the same under the pointer |
 | `--on`, `--on-line`, `--main` | chosen: tint and amber line; letters of the main action |
 | `--mp` | padding of a window; headers and feet use it to reach the edges |
@@ -28,6 +29,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Choice | `uiPick([props...],label)` | one of a few (settings, sorting, plans); uses `pressed` |
 | Cross | `uiX(act)` | closes a window or panel |
 | Window | `modal(html)` | on upright phones a sheet standing on the bottom edge. The Notice Board stands on the bottom bar, the map, pack and lantern hang from the top bar: all as wide as the screen |
+| Notice | `#msg` (`showEvent`, `showGain`, `narrate`, `msgNote`, `guide`), `toast(msg)`, `.vguide` | whatever the game says: a strip from edge to edge standing on a bar or hanging from one, **never a floating box**. One rule in `css/base.css`; a screen decides only which bar. Bad news: red line, dark red tint |
 | Scene label | `tagPlate(ctx,x,y,w,h,hover)` (`js/scene-plates.js`) | plate behind a door, object or way back on the canvas |
 
 Surfaces, rows, cells and state words are grouped selectors in one block of `css/base.css` ("Surfaces"): add a new class to the

@@ -58,30 +58,25 @@ function embarkTo(dest){ gotoEmbark(); selectDest(dest); embarkModal(); }
 /** Notice Board: open the embark modal with this quest already chosen (if it can be entered now). */
 function embarkQuest(id){ const m=MISSIONS.find(x=>x.id===id); UI.vBoardOpen=false; gotoEmbark();
  if(missionAvailable(m)){ UI.mission=id; if(UI.prov)UI.prov.flare=packCap('flare'); } render(); }
-/** Card facts of a destination: name, tag, art, blurb and a stats line. */
+/** Card facts of a destination: name, art and blurb. */
 function destInfo(dest){
- if(dest==='road')return {n:Tx('The Mountain Road'),tag:Tx('ENDLESS'),cls:'dest-road',art:'',
-  d:Tx('A winter road up the mountain, forward only. Danger grows with every camp.'),
-  stats:`⛺ ${Tx('Furthest camp reached: <b class="gold">{pathBest}</b>',{pathBest:pathBest()})} · ${
-    Tx('a camp every {join} crossroads',{join:TUNE.exterior.campGap.join('–')})}`};
- const l=locationById(dest),ms=destMissions(dest);
- return {n:l.n,tag:Tx('DISCOVERED'),cls:'dest-loc',art:l.art,d:l.d,
-  stats:`📜 ${Txn(ms.length,'{n} quest posted','{n} quests posted')}`};
-}
+ if(dest==='road')return {n:Tx('The Mountain Road'),cls:'dest-road',art:'v-camp',
+  d:Tx('A winter road up the mountain, forward only. Danger grows with every camp.')};
+ const l=locationById(dest); return {n:l.n,cls:'dest-loc',art:l.art,d:l.d}; }
 /** One destination tab on the embark screen (click = select it). */
 function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMissions(dest).length;
  return `<div class="dest-tab ${i.cls}${sel?' picked':''}" tabindex="0" role="button" aria-pressed="${sel}"
-  data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">${i.art?
-    `<img class="dt-art" src="assets/${i.art}.webp" alt="">`:'<span class="dt-art dt-road">⛺</span>'}
+  data-act="pickDest" data-a1="${dest}" aria-label="${Tx('Choose {i}',{i:i.n})}">
+  <img class="dt-art" src="assets/${i.art}.webp" alt="">
   <span class="dt-txt"><b>${i.n}</b><small>${dest==='road'?
     pathBest()?Tx('Camp {pathBest} reached',{pathBest:pathBest()}):Tx('No camp reached yet'):
     Txn(n,'{n} quest','{n} quests')}</small></span></div>`; }
 /** The destination strip (embark step 1): tabs (a veiled one for the next place), the chosen blurb, then the rumour. */
 function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=curDest()==='road';
  return `<div class="dest-tabs">${destinations().map(destTabHTML).join('')}${l?`<div class="dest-tab dest-unknown" aria-disabled="true">
-  <span class="dt-art dt-road">?</span><span class="dt-txt"><b>? ? ?</b><small>${Tx('Unknown')}</small></span></div>`:''}</div>
+  <span class="dt-art">?</span><span class="dt-txt"><b>? ? ?</b><small>${Tx('Unknown')}</small></span></div>`:''}</div>
  <p class="small dest-desc">${i.d}${road?` ${Tx('A camp every {join} crossroads.',{join:TUNE.exterior.campGap.join('–')})}`:''}</p>
- ${l?`<p class="small dest-rumour">🗝 ${Tx('{rumour} Reach further camps on the road to learn more.',{rumour:l.rumour})}</p>`:''}`; }
+ ${l?`<p class="small dest-rumour">${Tx('{rumour} Reach further camps on the road to learn more.',{rumour:l.rumour})}</p>`:''}`; }
 function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission',ids);
  return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }
 /** One quest card (embark, and the sign's chooser: act = what tapping calls with its id; ids = the party, for the fit badge). */

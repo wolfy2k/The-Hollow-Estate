@@ -212,7 +212,7 @@ function ladderHTML(start,at=null){
   const nb=!done&&c>best&&c>start?`<small class="ld-b">+${TUNE.exterior.newBestCrests} ◆</small>`:'';
   return `<span class="ld-c${done||c===start?' ok':''}${cls}" title="${say}" style="--k:${n>1?((c-start-1)/(n-1)).toFixed(2):1}">
    <span class="ld-g">${c===start?`<small>${Tx('start')}</small>`:gFmt(campPay(c))}</span>
-   <i class="ld-d">${done?'✓':''}</i><b class="ld-n">${c?`⛺ ${c}`:Tx('Edge')}</b>${nb}</span>`; };
+   <i class="ld-d">${done?'✓':''}</i><b class="ld-n">${c?`${barIcon('tent')}${c}`:Tx('Edge')}</b>${nb}</span>`; };
  return `<div class="ladder${campPay(last)>=1000?' wide':''}">${Array.from({length:n+1},(_,i)=>node(start+i)).join('')}</div>`; }
 /** Progress along the stretch for the progress bar (0..1; an unseen camp counts against the longest gap). */
 function campStretchProgress(){ const P=stretchPos(); return P.k/(P.len||TUNE.exterior.campGap[1]); }
@@ -279,10 +279,13 @@ function quietTrackCalm(to){
   if(cold>0){ h.hp-=cold; floater(pp.x,y+26,Tx('−{cold} HP (the cold)',{cold}),'#ff9a8a',22); }
  });
 }
+/** The crests and busts carried, in words; only what there is. */
+function relicsHeld(){ const o=[];
+ if(EXP.crests)o.push(Txn(EXP.crests,'{n} ◆ crest','{n} ◆ crests')); if(EXP.busts)o.push(Txn(EXP.busts,'{n} ♟ bust','{n} ♟ busts')); return o; }
 /** What riding home now banks, and what the next camp pays (`last`: the run ends here, there is no next one). */
 function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
- if(EXP.crests)o.push(Txn(EXP.crests,'{n} ◆ crest','{n} ◆ crests')); if(EXP.busts)o.push(Txn(EXP.busts,'{n} ♟ bust','{n} ♟ busts'));
+ o.push(...relicsHeld());
  if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} named find','{n} named finds'));
  return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
 }

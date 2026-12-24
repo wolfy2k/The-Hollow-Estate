@@ -5,8 +5,8 @@
 /* ===== Tokens & Reset ===== */
 :root{--ink:#07090c;--panel:#0e0d0c;--gold:#c9a45c;--gold2:#e8cf94;--parch:#e6d9b8;--blood:#a4232a;--teal:#3fa7a0;--amber:#e8a33d;--dim:#a49d8c;
  --line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.6);
-/* surface: every bar, window, panel and plate; --bar-glass = the same for the bars over the live scene (road, fights, title): it shows through; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
- --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);
+/* surface: every bar, window, panel and plate; --bar-glass = the same for the bars over the live scene (road, fights, title): it shows through; --note-glass = a message over it, a touch darker to read on, --note-band where it lies over figures and boards; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
+ --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--note-glass:rgba(12,11,10,.62);--note-band:rgba(12,11,10,.86);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);
 /* cell: a thing to press inside a window; --on* = chosen or open */
  --cell:rgba(232,207,148,.075);--cell-hi:rgba(232,207,148,.15);--on:rgba(232,163,61,.13);--on-line:inset 0 -2px 0 var(--amber);--main:#ffd98a;
  --fs-display:calc(clamp(24px,4.4vw,38px)*var(--ts,1));--fs-h2:calc(20px*var(--ts,1));--fs-h3:calc(17px*var(--ts,1));
@@ -66,7 +66,7 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 /* .foot (uiFoot): the bar at the foot of a window, the twin of the screen's bottom bar; the window's text scrolls away behind it */
 .foot{position:sticky;bottom:calc(-1*var(--mp));z-index:2;margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));background:var(--bar-bg);
  border-top:1px solid var(--bar-line);padding-bottom:var(--foot-pad,0px)}
-.foot-info{padding:8px var(--mp) 7px;text-align:center;border-bottom:1px solid var(--bar-rule)}.foot-info .eb-chip{margin-right:12px}.eb-notes{display:inline}
+.foot-info{padding:8px var(--mp) 7px;text-align:center;border-bottom:1px solid var(--bar-rule)}.foot-info{font-size:var(--fs-meta);line-height:1.35;text-wrap:balance}.foot-info .eb-chip{margin-right:12px;font-size:inherit;line-height:inherit}.eb-notes{display:inline}
 .foot-cells{display:flex}
 .foot-cells>.btn{flex:1 1 0;min-width:0;min-height:52px;padding:6px 8px;line-height:1.2}
 .foot-cells>.btn+.btn{border-left-color:var(--bar-rule)}
@@ -83,8 +83,12 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .x-btn{flex:none;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:calc(15px*var(--ts,1));color:#cdbf9f}
 /* ===== Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
    cells (things to press). One rule each; a page may lay them out, never repaint them. ===== */
-.modal,.vboard-panel,#minimap,#summary .sum-box,.dev-panel,.motion-ask,.toast,#fs-toast,.vguide,.emb-drag-ghost,#msg:is(.m-event,.m-gain,.m-tip){
+.modal,.vboard-panel,#minimap,#summary .sum-box,.dev-panel,.motion-ask,.emb-drag-ghost{
  background:var(--bar-bg);border:1px solid var(--bar-line);border-radius:3px;box-shadow:0 10px 34px rgba(0,0,0,.6)}
+/* THE notice: whatever the game says is a strip from edge to edge, standing on a bar or hanging from one, never a floating box. Its place (which
+   bar) is the only thing a screen decides. The words keep a readable width in the middle. */
+#msg,.toast,.vguide{--np:max(16px,calc(50vw - 310px));left:0;right:0;box-sizing:border-box;padding:9px var(--np);color:#f0e4c4;background:var(--bar-bg);
+ border:0 solid var(--bar-line);border-bottom-width:1px}
 .modal,.vboard-panel,#minimap,#summary .sum-box{--mp:16px;scrollbar-width:thin;padding:var(--mp);overflow:auto;overscroll-behavior:contain}
 .panel,.pg-list,.pg-card,.pg-up,.store-list,.shop-item,.nb-card,.vb-needs .need,.hp-tile,.hp-gear-t,.hp-lvl,.ws-plan,.cc-side,.gate-foot,.emb-party,
 .sum-hero,.stat-grid .stat,.emb-drop-empty{border:0;border-top:1px solid var(--bar-rule);border-radius:0;background:none}
@@ -93,7 +97,8 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 :is(.mission-card,.hero-card,.dest-tab,.hp-skill,.need-chip,.ros-row,.need[role=button]):hover{background:var(--cell-hi)}
 :is(.mission-card.picked,.hero-card.picked,.dest-tab.picked,.hp-skill.on,.ros-row.sel,.lt-row.cur){background:var(--on);box-shadow:var(--on-line)}
 /* words that mark a state: coloured letters, no pill */
-.tag,.cond,.mc-fit,.eb-chip,.rank-fit,.nb-new,.sel-mark{display:inline-block;padding:0;border:0;background:none;font-size:var(--fs-micro);line-height:1.5}
+.grid:empty{display:none}
+.tag,.cond,.mc-fit,.eb-chip,.rank-fit,.nb-new,.sel-mark{display:inline-block;padding:0;border:0;background:none;font-size:calc(13px*var(--ts,1));line-height:1.5}
 .tag{margin-right:12px}.cond{margin-left:8px;vertical-align:2px}
 .nb-new,.sel-mark{color:var(--amber);font-family:Cinzel,serif;font-weight:700;letter-spacing:.1em}
 button:focus-visible,.hero-card:focus-visible,.mission-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
@@ -155,7 +160,7 @@ button[data-act]:disabled{cursor:not-allowed}
 .title-box{position:relative;text-align:center;max-width:760px;padding:24px 16px 0}
 .game-title{font-size:clamp(38px,8vw,76px);font-weight:900;color:#f3e5c0;text-shadow:0 2px 0 #000,0 0 34px rgba(232,163,61,.45),0 6px 24px #000;line-height:1.02}
 .game-sub{font-family:Cinzel,serif;color:#f3e5c0;font-weight:700;letter-spacing:.34em;text-indent:.34em;font-size:clamp(12px,2.4vw,17px);margin:10px 0 4px;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 18px rgba(0,0,0,1),0 0 30px rgba(0,0,0,.9)}
-.title-screen .small{color:#d3deee}
+.title-screen .small{color:#d3deee;text-shadow:0 1px 3px #000,0 0 8px #000}
 .title-quote{font-style:italic;color:#cfd8e6;text-shadow:0 2px 10px #000;margin:14px auto 22px;max-width:560px;font-size:calc(19px*var(--ts,1))}
 /* the title's own bottom bar */
 .title-bar{--mp:0px;--foot-pad:env(safe-area-inset-bottom,0px);position:relative;bottom:0;align-self:stretch;margin:18px 0 0;background:var(--bar-glass)}
@@ -331,7 +336,8 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  border:2px solid #c9a45c;font:700 calc(11px*var(--ts,1))/1 sans-serif;color:#15120c}
 .ld-c::before{content:'';position:absolute;top:38px;left:-50%;right:50%;height:3px;background:#6d5426}
 .ld-c:first-child::before{display:none}
-.ld-n{font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#cfc6b2;white-space:nowrap}
+.ld-n{display:inline-flex;align-items:center;gap:3px;font-family:Cinzel,serif;font-size:calc(13px*var(--ts,1));color:#cfc6b2;white-space:nowrap}
+.ld-n .bi{width:15px;height:15px;stroke:var(--gold2)}
 .ld-b{font-size:calc(12px*var(--ts,1));color:#7fd4c9;white-space:nowrap}
 .ld-c.ok::before{background:#c9a45c}.ld-c.ok .ld-d{background:#c9a45c}.ld-c.ok .ld-g{color:#a99a78}
 .ld-c.me .ld-d{background:#7fd4c9;border-color:#d6fff8;box-shadow:0 0 10px rgba(127,212,201,.7)}.ld-c.me .ld-n{color:#fff}
@@ -343,16 +349,19 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .dest-tab{flex:1 1 0;min-width:170px;max-width:340px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;cursor:pointer}
 .dest-tab:focus-visible{outline:3px solid #ffd76a;outline-offset:-3px}
 .dest-tab .dt-art{flex:none;width:46px;height:46px;object-fit:cover;border-radius:3px}
-.dest-tab .dt-road{display:grid;place-items:center;font-size:calc(22px*var(--ts,1));background:linear-gradient(180deg,#1c3446,#0a0f16)}
+.dest-tab .dt-art{background:#101a26}
+.dest-road .dt-art{object-fit:contain}
 .dest-tab .dt-txt{display:flex;flex-direction:column;min-width:0}
 .dest-tab b{font-family:Cinzel,serif;color:#fff;font-size:calc(14px*var(--ts,1));line-height:1.2}
 .dest-tab small{font-size:calc(12px*var(--ts,1));opacity:.75}
 .dest-tab.dest-unknown{cursor:default;flex:0 1 150px;min-width:130px;background:none}
-.dest-tab.dest-unknown .dt-art{background:none;color:#8b8f99}
+.dest-tab.dest-unknown .dt-art{display:grid;place-items:center;font-size:calc(22px*var(--ts,1));background:none;color:#8b8f99}
 .dest-tab.dest-unknown b{color:#8b8f99;letter-spacing:.25em}
 .dest-desc{margin-top:6px}
 .dest-rumour{margin-top:2px;opacity:.7;font-style:italic}
-@media(max-width:620px){.dest-tab{min-width:150px}.dest-tab .dt-art{width:38px;height:38px}}
+/* a phone: two places fit side by side, the unknown one is only its question mark */
+@media(max-width:620px){.dest-tab{min-width:138px;gap:8px;padding-right:8px}.dest-tab .dt-art{width:38px;height:38px}
+ .dest-tab.dest-unknown{flex:0 0 38px;min-width:38px;padding:6px 0}.dest-unknown .dt-txt{display:none}}
 .sel-mark{align-self:flex-start;margin-bottom:4px}
 
 .prov.prov-flare svg{stroke:#ff9e6d}
@@ -398,7 +407,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 @media (max-height:540px) and (orientation:landscape){.ts-big .topbar .btn-lbl{display:none}} /* icons only: the name keeps its room */
 @media (max-height:540px) and (max-width:760px) and (orientation:landscape){.topbar .btn-lbl{display:none}}
 @media (orientation:portrait){
- .title-quote{font-size:calc(17px*var(--ts,1))}
+ .title-quote{font-size:calc(17px*var(--ts,1))}.game-sub{letter-spacing:.16em;text-indent:.16em;white-space:nowrap}
 }
 
 /* ===== Checklist, Toast, Spend Feedback & Mobile Topbar ===== */
@@ -423,16 +432,13 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .title-fs{
  position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;
  min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}
-.toast{
- position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);z-index:150;color:#f0e4c4;
- padding:9px 18px;font-size:calc(16px*var(--ts,1));line-height:1.25;width:max-content;max-width:min(600px,calc(100vw - 24px));
- text-align:center;text-wrap:balance;opacity:0;pointer-events:none;
- transition:opacity .22s,transform .22s}
-/* over a village page: at the foot of the screen, clear of the purse and the buttons just pressed */
-body:has(#modal-root .vmodal) .toast{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-body:has(#modal-root .vembark) .toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-body.reduce-motion .toast{transition:none;transform:translate(-50%,0)}
+/* toast() sets its place: under the top bar of the village, over the dimmed bar when a window is open, on the dock while building on a phone */
+.toast{position:fixed;top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
+ padding-top:max(9px,env(safe-area-inset-top,0px));font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
+ opacity:0;pointer-events:none;transition:opacity .22s}
+.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);border-width:1px 0 0}
+.toast.show{opacity:1}
+body.reduce-motion .toast{transition:none}
 .res .pop{animation:resPop .6s ease}
 @keyframes resPop{35%{transform:scale(1.2);color:#fff;text-shadow:0 0 12px rgba(255,200,80,.8)}}
 body.reduce-motion .res .pop{animation:none}
