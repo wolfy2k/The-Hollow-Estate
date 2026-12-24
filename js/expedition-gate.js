@@ -26,7 +26,7 @@ function gateHTML(l){ const qs=gateQuests(l),k=campStakes(),four=partyHeroes().l
  ${fit?`<p class="gate-fit">${Tx('Fit for <b>{quest}</b>:',{quest:m.n})} <b class="fit-${fi}">${fit.label}</b></p>`:''}
  ${four?'':`<p class="warn">${Tx('Only a party of four can go in. Ride home for fresh heroes.')}</p>`}</div>
  ${uiFoot([{label:Tx('Stay at camp'),act:'closeModal'},
-  {label:Tx('Enter {place}',{place:l.n.replace(/^The /,'the ')}),act:'enterGate',tone:'primary',disabled:!four}])}`; }
+  {label:Tx('Go In'),act:'enterGate',tone:'primary',disabled:!four}])}`; }
 function pickGate(id){ const l=gateLocation(); if(!l)return; UI.gateMission=id; SFX.click(); modal(gateHTML(l)); }
 /** Go in: bank the road run (its summary offers the way in), or walk straight in after an idle trip. */
 function enterGate(){ const l=gateLocation(),m=MISSIONS.find(x=>x.id===UI.gateMission),s=scene();

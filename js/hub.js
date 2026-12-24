@@ -142,8 +142,8 @@ function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.len
  return `<h4 class="vb-sec">${Tx('What you can do')}</h4><div class="vb-needs">${tiles.map(needTileHTML).join('')}${needUpsHTML(ups)}
   ${tiles.length||ups.length?'':`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`}</div>
   ${uiFoot([{label:Tx('Embark'),act:'gotoEmbark',tone:go?'primary':''}],
-   {info:`${Tx('Ready: {nHeroes}{x}',{nHeroes:nHeroes(ready.length),x:go?'':` <span class="small">— ${
-    Tx('four are needed to march')}</span>`})}`})}`; }
+   {info:`<span>${Tx('{nHeroes} ready',{nHeroes:nHeroes(ready.length)})}</span>${
+    go?'':`<span class="warn">${Tx('four are needed to march')}</span>`}`})}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
   Tx('Recover {need} relics',{need:m.need}):m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal

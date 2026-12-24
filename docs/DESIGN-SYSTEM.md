@@ -4,7 +4,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 `npm run check` fails on a hand-made `<button>` in `js/` and on a rule outside `css/base.css` that repaints a button.
 
 ## Principles
-- One flat dark surface with one thin gold edge. **No frames inside frames**, no gradients, corner ornaments or glows.
+- One flat dark surface with one thin gold edge. **No frames inside frames** (the one thin frame is a button's: `--btn-line`; icons on a bar have none), no gradients, corner ornaments or glows.
 - What is inside a surface is either a **row** (information, a hairline above it) or a **cell** (something to press, a faint plate).
 - The main action differs only by **gold letters**. Chosen or open = amber tint + amber line under it. Danger = muted red letters.
 - States and facts are coloured words, not pills: a pill looks like a button.
@@ -25,7 +25,7 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Button | `uiBtn({label,act,a1,tone,size,...})` | tone `primary`/`quiet`/`danger`; size `sm` inside a row, `bar` in a top bar |
 | Pouch | `pouchBtn({art,name,n,main,...})` | icon over one word on a bottom bar |
 | Head | `uiHead(title,{art,more,x,tip})` | the header of **every** window and panel: one title size, one height, the cross on the right, a line under it; `x:''` = no cross, centred |
-| Foot | `uiFoot([props...],{info,lead})` | the bar at the foot of a window that asks something; `info`: words above; `lead`: first cell on its own row on phones |
+| Foot | `uiFoot([props...],{info,lead})` | the bar at the foot of a window that asks something: ONE row. `info`: what to know, left of the framed buttons, two short `<span>` lines (`.warn` = amber), never a row of its own above them; between the two only a short hairline, never a full-height divider; `lead`: first cell on its own row on phones |
 | Choice | `uiPick([props...],label)` | one of a few (settings, sorting, plans); uses `pressed` |
 | Cross | `uiX(act)` | closes a window or panel |
 | Window | `modal(html)` | on upright phones a sheet standing on the bottom edge. The Notice Board stands on the bottom bar, the map, pack and lantern hang from the top bar: all as wide as the screen |

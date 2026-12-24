@@ -148,15 +148,14 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
 /** Mouse hover, keyboard selection and confirmation share the same visible target. */
 function previewTarget(targets){ const s=scene();
  return targets.find(t=>t.uid===s.hoverUid)||targets.find(t=>t.uid===s.selTargetUid)||targets[0]; }
-/** "Retreat?" in the dock: what is kept and what it costs, over the same foot as every window that asks something. */
-function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),keep=out?Math.round(EXP.gold*X.retreatGoldKeep):EXP.gold;
- const held=[...relicsHeld(),...EXP.loot.map(lootName)],parts=[];
- if(EXP.gold)held.unshift(`${gFmt(keep)}${keep<EXP.gold?` <i>(${Tx('{dropG}g drop in the snow',{dropG:(EXP.gold-keep).toLocaleString('en-US')})})</i>`:''}`);
- parts.push(held.length?Tx('You keep <b>{loot}</b>',{loot:held.join(', ')}):Tx('Nothing gathered yet'));
- if(!out)parts.push(EXP.objectiveDone?Tx('the reward is <b>lost</b>: Return in Triumph keeps it'):Tx('the quest is <b>lost</b>'));
- parts.push(Tx('party <b>+{retreatStress} stress</b>',{retreatStress:TUNE.expedition.retreatStress}));
+/** "Retreat?" in the dock: what it keeps and costs, beside the two answers (the same foot as every window that asks something). */
+function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=out?Math.round(all*X.retreatGoldKeep):all,g=n=>`<b>${gFmt(n)}</b>`;
+ const kept=!all?'':keep<all?Tx('Keep {keep} of {all}',{keep:g(keep),all:gFmt(all)}):Tx('Keep {keep}',{keep:g(keep)});
+ const lost=out?'':EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
+ const stress=Tx('+{retreatStress} stress',{retreatStress:TUNE.expedition.retreatStress});
+ const l1=kept||lost||Tx('Nothing gathered yet'),l2=[kept&&lost,stress].filter(Boolean).join(' · ');
  return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],
-  {info:`<span class="pv-name">${Tx('Retreat?')}</span> ${parts.join(' · ')}`}); }
+  {info:`<span>${l1}</span><span>${l2}</span>`}); }
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);
@@ -193,7 +192,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;
  setPreview(`<span class="pv-name">${sk.n}</span>${line}
   ${instant?uiBtn({label:Tx('Use'),act:'confirmSkill',flat:true,tone:'primary'})
-   :uiBtn({label:Tx('Cancel'),act:'cancelTargeting',flat:true})}`); }
+   :uiBtn({label:Tx('Cancel'),act:'cancelTargeting'})}`); }
 function cancelTargeting(){ const C=EXP.combat; if(!C)return;
  C.selSkill=null; scene().selTargetUid=null; SFX.click(); updateHUD(); }
 /* controls reachable via data-act (see core.js registerFns) */

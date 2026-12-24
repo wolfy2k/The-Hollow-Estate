@@ -141,14 +141,16 @@ body.reduce-motion .vplot{animation:none}
 #vdock .warn .dock-n{color:#ffb3a0}#vdock .raze .bi{stroke:#d9a79a}
 .vlvl{position:absolute;top:5px;right:calc(50% + 14px);font-weight:700;font-size:calc(12px*var(--ts,1));line-height:1;letter-spacing:0;color:var(--amber)}
 .vstatus{grid-column:1;padding:2px 16px;text-align:right;text-wrap:balance;font-size:calc(14.5px*var(--ts,1));line-height:1.15;color:var(--parch)}
-/* upright (.vport): equal cells across the phone; Build mode's line stands on a row of its own above them */
+/* upright (.vport): equal cells across the phone; Build mode's line stands beside its tools, a short hairline between */
 .village.vport{--dk:52px}
 .vport .vdock{display:block}
 .vport .vdock .belt{max-width:540px;margin:0 auto;padding:0 4px}
 .vport #vdock .pouch{flex:1 1 0;min-width:0;padding:1px 2px}
 .vport #vdock .bi{width:23px;height:23px}
 .vport .vdock .of,.vport.vbuild #vdock :is(.vjump,.belt-seam){display:none}
-.vport .vstatus{text-align:center;padding:6px 12px;font-size:calc(14px*var(--ts,1));border-bottom:1px solid var(--bar-rule)}
+.vport.vbuild .vdock{display:flex}.vport.vbuild .vdock .belt{flex:none;width:calc(196px*var(--ts,1));max-width:56%;margin:0;padding:0 4px 0 0}
+.vport .vstatus{position:relative;flex:1;min-width:0;padding:4px 12px 4px 14px;text-align:left;font-size:calc(14px*var(--ts,1));line-height:1.15}
+.vport .vstatus::after{content:'';position:absolute;right:0;top:50%;height:24px;margin-top:-12px;width:1px;background:var(--bar-rule)}
 .ts-big .vport #vdock .pouch-l{letter-spacing:0}
 .ts-big .vport #vdock .vjump{flex:0 0 44px}.ts-big .vport .vjump .pouch-l{display:none}
 @media (max-height:540px) and (orientation:landscape){ /* a phone on its side: icon and word in a row */

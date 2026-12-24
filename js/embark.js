@@ -249,24 +249,24 @@ function embarkRecruitHTML(n){ if(n>=4)return ''; const coach=!!villageHouses().
     'Only {n} heroes are ready, and a party needs four. The Stagecoach brings more.')
    :Tx('Nobody is ready, and a party needs four. The Stagecoach brings more heroes.'))}${full?''
   :uiBtn(coach?{label:Tx('Open the Stagecoach'),act:'hubTab',a1:'coach'}:{label:Tx('Raise the Stagecoach'),act:'hubBuild'})}</div>`; }
-/** The footer's notes as chips: foe fit, level gap, strained heroes (detail in the tooltip). */
-function embarkNotesHTML(m,ids,strained){ const road=m.mode==='exterior',cur=startCampChoice();
- const f=road?roadFitAt(ids,cur):partyFit(m,ids),lv=levelWarnText(m,ids),out=[];
- if(f)out.push(`<span class="eb-chip fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
-   Tx('{label} for this party',{label:f.label})}</span>`);
- if(lv)out.push(`<span class="eb-chip warn" title="${lv.long}">⚠ ${lv.short}</span>`);
- strained.forEach(h=>out.push(`<span class="eb-chip warn" title="${
-   Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
-   Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}${h.affliction?' ('+moodName(h.affliction)+')':''}</span>`));
- return out.length?`<div class="eb-notes">${out.join('')}</div>`:''; }
+/** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
+    else what is packed. The heroes' own rows above say the rest. */
+function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
+ if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span><span>${pack}</span>`;
+ const f=m.mode==='exterior'?roadFitAt(ids,startCampChoice()):partyFit(m,ids),lv=levelWarnText(m,ids),h=strained[0];
+ const mind=lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
+  :h?`<span class="warn" title="${Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
+   Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
+ return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
+  Tx('{label} for this party',{label:f.label})}</span>`:'')+mind; }
 function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';
  const opt=!cnt||bestPartyOrder(slots).map(x=>x||'').join()===slots.map(x=>x||'').join();
- const goLbl=extMode?(startCampChoice()>0?`${Tx('Take the Road')} · ${Tx('Camp {startCampChoice}',{startCampChoice:startCampChoice()})}`:
-   Tx('Take the Road')):Tx('Enter {place}',{place:(missionLocation(m)||{n:Tx('the Hollow Estate')}).n.replace(/^The /,'the ')});
+ const camp=startCampChoice(),goLbl=!extMode?Tx('Embark')
+  :Tx('Take the Road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
  modal(`<div class="vmodal vembark" data-vh="embark">
   ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
   <h3 class="cz emb-sec">1 · ${Tx('Choose the Destination')}</h3>
@@ -284,12 +284,8 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
   </div>
   <div class="emb-roster">${embarkRosterHTML()}</div>
   ${provStepHTML(m,extMode)}
-  ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],{cls:'embark-bar',info:`${embarkNotesHTML(m,ids,strained)}
-   <span class="eb-sum"><span class="eb-long">${
-     Txn(packed,'Pack: <b class="gold">{n} item</b>','Pack: <b class="gold">{n} items</b>')} · ${
-     Tx('Party:')} <b style="color:#fff">${cnt}/4</b></span>
-   <span class="eb-short">${Tx('Pack <b class="gold">{packed}</b>',{packed})} · ${
-     Tx('Party')} <b style="color:#fff">${cnt}/4</b></span></span>${needText(cnt!==4?Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes'):'')}`})}
+  ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],
+   {cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
  </div>`); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0)slots[i]=null;

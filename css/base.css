@@ -6,7 +6,7 @@
 :root{--ink:#07090c;--panel:#0e0d0c;--gold:#c9a45c;--gold2:#e8cf94;--parch:#e6d9b8;--blood:#a4232a;--teal:#3fa7a0;--amber:#e8a33d;--dim:#a49d8c;
  --line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.6);
 /* surface: every bar, window, panel and plate; --bar-glass = the same for the bars over the live scene (road, fights, title): it shows through; --note-glass = a message over it, a touch darker to read on, --note-band where it lies over figures and boards; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
- --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--note-glass:rgba(12,11,10,.62);--note-band:rgba(12,11,10,.86);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);
+ --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--note-glass:rgba(12,11,10,.62);--note-band:rgba(12,11,10,.86);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);--btn-line:rgba(201,164,92,.28);
 /* cell: a thing to press inside a window; --on* = chosen or open */
  --cell:rgba(232,207,148,.075);--cell-hi:rgba(232,207,148,.15);--on:rgba(232,163,61,.13);--on-line:inset 0 -2px 0 var(--amber);--main:#ffd98a;
  --fs-display:calc(clamp(24px,4.4vw,38px)*var(--ts,1));--fs-h2:calc(20px*var(--ts,1));--fs-h3:calc(17px*var(--ts,1));
@@ -26,25 +26,25 @@ h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-h3)}
 .screen-title{font-size:var(--fs-display);color:var(--gold2);text-shadow:0 3px 14px #000}
 /* ===== Buttons, Bars & Status Tags ===== */
 /* ===== Button: build every one with uiBtn() / uiFoot() / uiPick() / pouchBtn() (js/ui-widgets.js); never style one per screen.
-   A flat cell without a frame. Props map to classes: size (btn-sm = inside a row, btn-bar = toolbar), tone (btn-primary = gold letters,
+   A faint plate in a thin frame; on a bar of icons (flat) neither. Props map to classes: size (btn-sm = inside a row, btn-bar = toolbar), tone (btn-primary = gold letters,
    btn-quiet = no plate, btn-danger), shape (btn-round = pill, only the dev menu's), flat (it lies on a bar: no plate), pressed. */
 button{
  font-family:Cinzel,serif;cursor:pointer;background:var(--cell);color:var(--parch);
- border:1px solid transparent;border-radius:3px;padding:10px 16px;font-size:var(--fs-meta);
+ border:1px solid var(--btn-line);border-radius:3px;padding:10px 16px;font-size:var(--fs-meta);
  letter-spacing:.06em;min-height:44px;transition:background .15s,color .15s,box-shadow .15s}
 button:hover:not(:disabled){background:var(--cell-hi);color:#fff}
 /* THE disabled look: one rule for every button. Turn a button off with the `disabled` attribute and nothing else; never add a
    per-button faded/dashed variant or an opacity override (and no animation may end on opacity:1). */
 button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.4)}
-.btn-primary{color:var(--main);background:rgba(232,207,148,.13)}
+.btn-primary{color:var(--main);background:rgba(232,207,148,.13);border-color:var(--bar-line)}
 .btn-primary:hover:not(:disabled){color:#ffe9b8;background:rgba(232,207,148,.21)}
-.btn-quiet{background:none;color:#cdbf9f}
+.btn-quiet{background:none;border-color:transparent;color:#cdbf9f}
 .btn-danger,.btn-danger:hover:not(:disabled){color:#eda797}
 .btn-sm{min-height:40px;padding:6px 14px}
 .btn[aria-pressed="true"],.btn.btn-on{background:var(--on);color:#ffe9a8;box-shadow:var(--on-line)}
 .btn[aria-pressed="true"]:hover:not(:disabled),.btn.btn-on:hover:not(:disabled){background:rgba(232,163,61,.2)}
 /* flat prop: a control lying ON a bar has no plate of its own; the bar is the plate. Only what is chosen or open shows */
-button.btn-flat{background:none;border-radius:0}
+button.btn-flat{background:none;border-color:transparent;border-radius:0}
 button.btn-flat:hover:not(:disabled){background:var(--cell)}
 button.btn-flat:active:not(:disabled){background:var(--cell-hi)}
 button.btn-flat[aria-pressed="true"]{background:var(--on)}
@@ -58,18 +58,21 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 @media (orientation:portrait),(max-width:560px){.btn-ic .btn-lbl{display:none}.btn-ic{padding:0}}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
-.btn-group>.btn{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
+.btn-group>.btn{flex:1 1 auto;min-width:0;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
 .btn-group>.btn+.btn{border-left-color:var(--bar-rule)}
 /* .btn-list: a menu, one full-width cell under another */
 .btn-list{display:flex;flex-direction:column;margin:10px calc(-1*var(--mp)) 0;border-top:1px solid var(--bar-rule)}
 .btn-list+.foot{margin-top:0}.btn-list>.btn{min-height:50px}.btn-list>.btn+.btn{border-top-color:var(--bar-rule)}
-/* .foot (uiFoot): the bar at the foot of a window, the twin of the screen's bottom bar; the window's text scrolls away behind it */
-.foot{position:sticky;bottom:calc(-1*var(--mp));z-index:2;margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));background:var(--bar-bg);
- border-top:1px solid var(--bar-line);padding-bottom:var(--foot-pad,0px)}
-.foot-info{padding:8px var(--mp) 7px;text-align:center;border-bottom:1px solid var(--bar-rule)}.foot-info{font-size:var(--fs-meta);line-height:1.35;text-wrap:balance}.foot-info .eb-chip{margin-right:12px;font-size:inherit;line-height:inherit}.eb-notes{display:inline}
-.foot-cells{display:flex}
-.foot-cells>.btn{flex:1 1 0;min-width:0;min-height:52px;padding:6px 8px;line-height:1.2}
-.foot-cells>.btn+.btn{border-left-color:var(--bar-rule)}
+/* .foot (uiFoot): the bar at the foot of a window, the twin of the screen's bottom bar; the window's text scrolls away behind it. ONE row: what
+   there is to know on the left (.foot-info, at most two short lines), the framed buttons beside it. Only a short hairline parts the two. */
+.foot{position:sticky;bottom:calc(-1*var(--mp));z-index:2;display:flex;align-items:center;gap:16px;margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));
+ padding:9px max(12px,var(--mp)) calc(9px + var(--foot-pad,0px));background:var(--bar-bg);border-top:1px solid var(--bar-line)}
+.foot-info{position:relative;flex:1 1 0;min-width:0;padding-right:16px;font-size:var(--fs-meta);line-height:1.3}
+.foot-info::after{content:'';position:absolute;right:0;top:50%;height:24px;margin-top:-12px;width:1px;background:var(--bar-rule)}
+.foot-info>*{display:block}
+.foot-cells{flex:1;display:flex;gap:10px;min-width:0}
+.foot-cells>.btn{flex:1 1 0;min-width:0;padding:6px 10px;line-height:1.2}
+.foot-info+.foot-cells{flex:none;max-width:62%}.foot-info+.foot-cells>.btn{flex:none;padding:6px 18px}
 /* .win-head (uiHead): the same header on every window and panel; the twin of the screen's top bar */
 .win-head{position:sticky;top:calc(-1*var(--mp));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:53px;
  margin:calc(-1*var(--mp)) calc(-1*var(--mp)) 12px;padding:4px var(--mp);background:var(--bar-bg);border-bottom:1px solid var(--bar-line)}
@@ -98,7 +101,7 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 :is(.mission-card.picked,.hero-card.picked,.dest-tab.picked,.hp-skill.on,.ros-row.sel,.lt-row.cur){background:var(--on);box-shadow:var(--on-line)}
 /* words that mark a state: coloured letters, no pill */
 .grid:empty{display:none}
-.tag,.cond,.mc-fit,.eb-chip,.rank-fit,.nb-new,.sel-mark{display:inline-block;padding:0;border:0;background:none;font-size:calc(13px*var(--ts,1));line-height:1.5}
+.tag,.cond,.mc-fit,.rank-fit,.nb-new,.sel-mark{display:inline-block;padding:0;border:0;background:none;font-size:calc(13px*var(--ts,1));line-height:1.5}
 .tag{margin-right:12px}.cond{margin-left:8px;vertical-align:2px}
 .nb-new,.sel-mark{color:var(--amber);font-family:Cinzel,serif;font-weight:700;letter-spacing:.1em}
 button:focus-visible,.hero-card:focus-visible,.mission-card:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
@@ -229,11 +232,8 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 @supports not selector(::-webkit-scrollbar){.modal,.dev-panel,.vboard-panel{scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.42) transparent}}
 @media(max-width:820px){.topbar{gap:6px;padding:4px 4px 4px 10px}.topbar .brand{font-size:calc(14px*var(--ts,1))}.res{gap:9px;font-size:calc(13px*var(--ts,1))}}
 .tale{text-align:center}.narrator.tale{padding:14px 6px;font-size:calc(21px*var(--ts,1));line-height:1.35}
-/* a phone on its side is short: the words of a foot stand beside its button */
-@media (max-height:540px) and (orientation:landscape){
- .foot{display:flex;align-items:center}.foot-cells{flex:1}.foot-cells>.btn{min-height:44px}
- .foot-info{flex:1;border:0}.foot-info+.foot-cells>.btn:first-child{border-left-color:var(--bar-rule)}
-}
+/* a phone on its side is short */
+@media (max-height:540px) and (orientation:landscape){.foot{padding-top:5px;padding-bottom:calc(5px + var(--foot-pad,0px))}.foot-cells>.btn{min-height:40px}}
 /* upright phones: a window is a sheet standing on the bottom edge, as wide as the screen, its foot where the bottom bar was */
 @media (max-width:620px) and (orientation:portrait){
  .modal-wrap{padding:0;align-items:flex-end}
@@ -247,10 +247,9 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
   max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px))}
  :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail)::-webkit-scrollbar{width:0}
  body .modal:has(.ros){height:calc(100dvh - 52px)}
+ .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
  .foot-lead>.foot-cells{flex-wrap:wrap}
  .foot-lead>.foot-cells>.btn:first-child{flex:1 0 100%}
- .foot-lead>.foot-cells>.btn:nth-child(2){border-left-color:transparent}
- .foot-lead>.foot-cells>.btn+.btn{border-top-color:var(--bar-rule)}
 }
 @keyframes flick{0%,100%{opacity:.94}50%{opacity:1}}
 @keyframes breathe{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.35deg)}} /* rotation about the feet (origin bottom): never a lift */
@@ -428,7 +427,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .mission-card .mc-pay{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
 .mc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:3px}
 .fit-0{color:#9fe8b0}.fit-1{color:#ffd76a}.fit-2{color:#ffb07a}.fit-3{color:#ff8a7a}
-.eb-chip.warn{color:#ffd76a}
+.foot-info .warn{color:#ffd76a}.foot-cells small{display:block;font:400 calc(13px*var(--ts,1))/1.2 'Crimson Pro',serif;letter-spacing:0;color:#cdc0a0}
 .title-fs{
  position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;
  min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}
@@ -443,7 +442,6 @@ body.reduce-motion .toast{transition:none}
 @keyframes resPop{35%{transform:scale(1.2);color:#fff;text-shadow:0 0 12px rgba(255,200,80,.8)}}
 body.reduce-motion .res .pop{animation:none}
 .tb-info{display:contents}.tb-btns{display:flex}
-.eb-short{display:none}
 @media(max-width:560px){
  /* one row at button height: title over "Week · resources" on the left, buttons on the right */
  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:2px 2px 2px 10px}
@@ -466,7 +464,6 @@ body.reduce-motion .res .pop{animation:none}
  .topbar.tb-wide .tb-btns{grid-area:1/2/2/3}
  .topbar.tb-wide .tb-info{grid-area:2/1/3/3;justify-self:start;margin:0 0 4px}
 }
-@media(max-width:820px){.embark-bar .eb-long{display:none}.embark-bar .eb-short{display:inline}}
 .modal:focus{outline:none}
 /* Settings: a row = the label, the choice as one piece, a quiet note under them */
 .set-list{margin-top:10px}

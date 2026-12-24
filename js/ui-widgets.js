@@ -150,13 +150,13 @@ let _popNow={};
  *  n (a small count beside the icon), main (what this place is about: gold lettering, nothing louder), plus uiBtn props. */
 function pouchBtn(o){ return uiBtn({...o,flat:true,cls:`pouch${o.main?' main':''}${o.cls?' '+o.cls:''}`,
  label:`${o.art}${o.n!=null?`<b class="dock-n">${o.n}</b>`:''}<span class="pouch-l">${o.name}</span>`}); }
-/** The bar at the foot of a window (the twin of the screen's bottom bar): equal flat cells, the main one in gold letters. Every window that
- *  asks something ends with it. btns: uiBtn props (falsy = left out); info: words on a line above them;
+/** The bar at the foot of a window (the twin of the screen's bottom bar): one row of framed buttons, the main one in gold letters. Every
+ *  window that asks something ends with it. btns: uiBtn props (falsy = left out); info: what to know, left of them (two short lines);
  *  lead: the first cell gets a row of its own on phones.
  *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string}} [o] */
 function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.cls?' '+o.cls:''}`;
  return `<div class="${cls}">${o.info?`<div class="foot-info">${o.info}</div>`:''}
- <div class="foot-cells">${btns.filter(Boolean).map(b=>uiBtn({...b,flat:true})).join('')}</div></div>`; }
+ <div class="foot-cells">${btns.filter(Boolean).map(b=>uiBtn(b)).join('')}</div></div>`; }
 /** A choice of one: joined cells, the chosen one lit (settings, sorting, plans). btns: uiBtn props with `pressed`.
  *  @param {any[]} btns @param {string} [label] @param {string} [cls] */
 function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cls:''}" role="group"${label?` aria-label="${label}"`:''}>${

@@ -11,7 +11,8 @@ let _vd=null,_vTap=null,_vArm='';
 function villageToolsHTML(){ const b=UI.vPlace,sel=!b&&UI.vSel;
  return pouchBtn({act:'villageBuild',main:true,art:barIcon('check'),name:Tx('Done')})
   +(b?pouchBtn({act:'villageCancelPlace',art:barIcon('close'),name:Tx('Cancel')})
-   :pouchBtn({act:'villagePlanList',pressed:!!UI.vTray,attrs:`aria-expanded="${!!UI.vTray}"`,art:barIcon('plus'),name:Tx('Add building')}))
+   :pouchBtn({act:'villagePlanList',pressed:!!UI.vTray,attrs:`aria-expanded="${!!UI.vTray}"`,art:barIcon('plus'),
+     name:Tx('Add'),aria:Tx('Add building')}))
   +pouchBtn({act:'villageDemolishAsk',disabled:!sel,art:barIcon('ruin'),name:Tx('Demolish'),cls:'raze'}); }
 /** The one line of Build mode: what a tap does now, or the current first step. */
 function villageStatusHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel&&vBuildOf(UI.vSel),h=villageHouses();
@@ -21,7 +22,7 @@ function villageStatusHTML(){ const b=UI.vPlace&&vBuildOf(UI.vPlace),sel=UI.vSel
    Tx('Esc cancels'))})
   :sel?Tx('{sel} selected: drag it, or tap a free spot',{sel:sel.n})
   :UI.vTray?villageTrayStatus()
-  :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add building to raise one')); }
+  :any?Tx('Drag a house to move it'):Tx('Tap ＋ Add to raise a house')); }
 /** The plan tray above the bar (every building). */
 function villagePopHTML(){ return UI.vTray&&!UI.vPlace?`<div class="vtray">${villageTrayHTML()}</div>`:''; }
 /** Every building in the order of the tray: what the purse can pay for, then what it cannot, then a worksite with no free plot, then what
@@ -44,7 +45,7 @@ function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'); if(b)b.innerHTML
 function villageBuild(){ SFX.click(); toastHide(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; UI.vTray=false; render();
  if(UI.vBuild&&!villageGuideStep())toast(Object.keys(villageHouses()).length
   ?Tx('Build: drag a house to move it, or tap one to select it.')
-  :Tx('Build: tap ＋ Add building to raise your first building.')); }
+  :Tx('Build: tap ＋ Add to raise your first house.')); }
 function villagePlanList(){ SFX.click(); toastHide(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }
 function villagePick(id){ if(worksIsSite(id))return worksPick(id);
  if(villageHouses()[id])return; const c=villageCost(id);
