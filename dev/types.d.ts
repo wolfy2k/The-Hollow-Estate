@@ -240,7 +240,7 @@ interface VisitState {
 interface VisitRow { arg: string; hero?: Hero; t?: string; d?: string; after?: number; btn: string; why?: string }
 interface VisitOpt { id: string; t: string; d: string; btn: string; why?: string; run: (arg?: any) => string; rows?: () => VisitRow[] }
 interface Visitor {
-  n: string; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
+  n: string; s?: string; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
   say: (now: any) => string; opts: (now: any) => VisitOpt[];
 }
 

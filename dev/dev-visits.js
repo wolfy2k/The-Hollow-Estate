@@ -26,6 +26,7 @@
       }
       if (gaps.some(g => g < 2)) return 'two weeks in a row'; const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length;
       if (avg < 2 || avg > 3) return 'one visit in ' + avg.toFixed(2) + ' weeks'; const all = Object.keys(VISITORS).length;
+      if (came.some((k, i) => came.slice(Math.max(0, i - 3), i).includes(k))) return 'the same one again after fewer than three others: ' + came;
       return new Set(came.slice(0, all)).size === all || 'somebody came twice in the first round: ' + came.slice(0, all);
     });
     await step('visits: nobody comes without a reason (calm heroes, empty shelves, no Tavern, no Blacksmith, nobody fallen, nothing to build)', async () => {
@@ -108,11 +109,26 @@
     const near = (el, x, y, r) => { const a = el.getBoundingClientRect(), cs = +$('#vworld').dataset.cs; return Math.hypot(a.x + a.width / 2 - x, a.bottom - y) < r * cs; };
     const fig = () => /** @type {HTMLElement} */ ($('.vvisit'));
     await step('visits map: they wait by the Notice Board, by the gate fire while none stands; the news says so once; hidden while building', async () => {
-      await meet('monk'); const b = $('.vh[data-house="board"]').getBoundingClientRect(); if (!near(fig(), b.x + b.width / 2, b.bottom, 1.6)) return 'not by the board';
+      await meet('monk'); const b = $('.vh[data-house="board"]').getBoundingClientRect(); if (!near(fig(), b.x + b.width / 2, b.bottom, 2.3)) return 'not by the board';
       if (!/monk waits at the Notice Board/.test($('#toast').textContent) || !visitNow().told) return 'news: ' + $('#toast').textContent;
       $('#toast').textContent = ''; renderVillage(); if ($('#toast').textContent) return 'said twice'; villageBuild(); if (fig()) return 'shown in Build'; villageBuild();
       villageDemolish('board'); render(); const f = $('.vgfire').getBoundingClientRect(); return near(fig(), f.x + f.width / 2, f.y + f.height / 2, 2) || 'not by the fire';
     });
+    /* what the player sees and hits in the middle of a plate; ten villages laid out at random */
+    const hits = el => { const r = el.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && !!e.closest('.vvisit'); };
+    const reach = async () => {
+      await meet('dice'); const w = $('.vvisit .visit-p').getBoundingClientRect().width / +$('#vworld').dataset.cs; if (Math.abs(w - .4) > .02) return 'not as big as the villagers: ' + w;
+      let s = 7; const rnd = n => (s = s * 16807 % 2147483647) % n;
+      for (let n = 0; n < 10; n++) {
+        const h = /** @type {Record<string, number[]>} */ ({}); for (const b of [...VBUILD].sort(() => rnd(3) - 1)) for (let t = 0; t < 300 && !h[b.id]; t++) { const x = rnd(VGRID), y = rnd(VGRID); if (vFits(h, x, y, b.id)) h[b.id] = [x, y]; }
+        villageData().houses = h; render(); fig().scrollIntoView({ block: 'center', inline: 'center' }); const at = ` (village ${n}: ${JSON.stringify(h)})`;
+        if (!hits(fig().querySelector('.vl'))) return 'the visitor cannot be tapped' + at;
+        const bad = $$('#vworld .vl').find(l => !fig().contains(l) && hits(l)); if (bad) return `a tap on ${bad.textContent} opens the visit` + at;
+      }
+      return true;
+    };
+    await step('visits map: as big as the villagers; in any village they can be tapped and cover no plate of a house or the Road Gate', reach);
+    await step('visits upright phone: the same on a phone held upright', async () => innerHeight < innerWidth || reach());
     await step('visits window: tap, choose, the purse and the map follow; rows for a hero; Back; it closes when they are gone', async () => {
       await meet('monk'); fig().click(); const m = () => $('#modal-root [data-vh="visit"]'); if (!m() || $$('#modal-root [data-act="visitTake"]').length !== 2) return 'no window with two choices';
       if (m().textContent.length > 700) return 'too long to read: ' + m().textContent.length; $('#modal-root [data-act="visitTake"][data-a1="heroes"]').click();
@@ -125,7 +141,9 @@
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
       villageToggleBoard(); const first = $('#vboard-panel .need'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';
       closeModal(); gotoEmbark(); const s = $('#modal-root .vembark [data-act="villageVisit"]'); if (!s) return 'no reminder at the Road Gate'; s.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the reminder opens nothing';
-      $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); if (!/widow’s gift/.test($('#vboard-panel').textContent)) return 'the gift is not on the board'; gotoEmbark(); return !$('#modal-root [data-act="villageVisit"]') || 'still reminded';
+      $('#modal-root [data-act="visitTake"][data-a1="refuse"]').click(); if (!/widow’s gift/.test($('#vboard-panel').textContent)) return 'the gift is not on the board';
+      villageHouse('coach'); if (!/widow’s gift/.test($('#modal-root').textContent)) return 'the gift is not at the Stagecoach'; closeModal(); visitData().smith = G.week; villageHouse('smith');
+      if (!/20% off/.test($('#modal-root').textContent)) return 'the Blacksmith does not say why it is cheaper'; closeModal(); gotoEmbark(); return !$('#modal-root [data-act="villageVisit"]') || 'still reminded';
     });
     await step('visits leaving: after an answer they walk off; the crew’s house is built before your eyes, in Build mode too', async () => {
       await meet('family'); document.body.classList.remove('reduce-motion'); fig().click(); $('#modal-root [data-act="visitTake"][data-a1="guide"]').click();

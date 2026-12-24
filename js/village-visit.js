@@ -7,11 +7,11 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---- The visitors ----
-   n: name on the map and the window · came(at): the news · ok(): may they come now · come(): what they bring (kept in G.visit.now)
+   n: name (s: a shorter one for the plate on the map) · came(at): the news · ok(): may they come now · come(): what they bring
    say(now): their words · opts(now): the choices {id, t title, d what it gives and costs, btn, why it cannot be taken,
    run(arg) does it and returns the news, rows() = pick one first: {arg, hero | t+d, btn, why}} */
 const VISITORS=/** @type {Record<string,Visitor>} */({
- carpenter:{n:Tx('Master carpenter'),came:at=>Tx('A master carpenter waits {at}.',{at}),
+ carpenter:{n:Tx('Master carpenter'),s:Tx('Carpenter'),came:at=>Tx('A master carpenter waits {at}.',{at}),
   ok:()=>!visitData().job&&visitWorkLeft(),
   say:()=>Tx('“I have roofed three abbeys and buried two apprentices. Feed my men, and what you are building stands by nightfall.”'),
   opts:()=>{ const T=TUNE.visits.who.carpenter,x=visitGold(T.gold),busy=!!villageJob(); return [
@@ -44,7 +44,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
      G.crests+=c; return `+${c} ◆ · ${Tx('{h} brings back the supplies and rests until next week',heroT(h))}`; }},
    {id:'let',t:Tx('Let the thief go'),d:Tx('What was taken is gone.'),btn:Tx('Let it go'),
     run:()=>Tx('The snow covers the tracks')}]; }},
- family:{n:Tx('Family on the run'),came:at=>Tx('A family on the run waits {at}.',{at}),
+ family:{n:Tx('Family on the run'),s:Tx('Family'),came:at=>Tx('A family on the run waits {at}.',{at}),
   ok:()=>!visitData().heir&&G.roster.length<rosterCap(),
   say:()=>Tx('“Whatever came to our village did not come for the cattle.” Four of them, and one dry blanket.'),
   opts:()=>{ const T=TUNE.visits.who.family,x=visitGold(T.gold),f=T.food,miss=f-(G.store.food||0); return [
@@ -124,8 +124,11 @@ function visitMass(){ return visitData().mass===G.week; }
 function visitForge(key){ return key!=='skill'&&visitData().smith===G.week?1-TUNE.visits.who.soldier.cut:1; }
 /** The widow's gift goes to the hero hired now: the weapon level it brings (0 = there is none). */
 function visitGift(h){ const v=visitData(),n=v.gift||0; delete v.gift; if(n<=h.weapon)return 0; h.weapon=n; return n; }
-/** Lines about favours still open, by where they count: 'build', 'smith', 'coach' ('' = nothing). */
+/** Lines about favours still open, by where they count: 'build', 'smith', 'coach', 'heir' ('' = nothing). */
 function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
+ if(at==='heir')return !v.heir?'':v.heir>G.week
+  ?Txn(v.heir-G.week,'The family’s eldest arrives in {n} week.','The family’s eldest arrives in {n} weeks.')
+  :Tx('The family’s eldest waits for a free place in the roster.');
  return at==='build'?(v.job==='now'?Tx('The master carpenter is here: your next job stands at once.')
    :v.job==='cheap'?Tx('The master carpenter’s advice: your next job costs {n}% less.',{n:visitPct(T.carpenter.cut)}):'')
   :at==='smith'?(visitForge('weapon')<1?Tx('The old soldier’s word: {n}% off this week.',{n:visitPct(T.soldier.cut)}):'')
@@ -135,7 +138,7 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
 /** Every hero's stress goes up or down; a visit alone never pushes anyone to the breaking point. */
 function visitStress(n,hs=G.roster){ const top=TUNE.stress.resolve-1;
  hs.forEach(h=>{ h.stress=n<0?Math.max(0,h.stress+n):Math.max(h.stress,Math.min(top,h.stress+n)); }); }
-const visitGoods=g=>Object.keys(g).map(k=>`${g[k]} ${PROVISIONS[k].n.toLowerCase()}`).join(', ');
+const visitGoods=g=>Object.keys(g).map(k=>`${g[k]}× ${PROVISIONS[k].n.toLowerCase()}`).join(', ');
 /** Half of every shelf, rounded down: what a thief takes. */
 function visitHalf(){ const out=/** @type {Record<string,number>} */({});
  for(const k in G.store){ const n=Math.floor((G.store[k]||0)/2); if(n)out[k]=n; } return out; }
@@ -169,7 +172,8 @@ function visitCome(k){ const v=visitData(),V=VISITORS[k]; v.now={k,...(V.come?V.
 /** Whose turn it is: somebody who has not been here since the others were, and has a reason to come ('' = nobody). */
 function visitTurn(){ const v=visitData(),can=Object.keys(VISITORS).filter(k=>VISITORS[k].ok());
  let pool=can.filter(k=>!v.seen.includes(k));
- if(!pool.length){ const prev=v.seen[v.seen.length-1]; v.seen=[]; pool=can.filter(k=>k!==prev); } return pool.length?pick(pool):''; }
+ for(const keep of [3,1])if(!pool.length){ v.seen=v.seen.slice(-keep);
+  pool=can.filter(k=>!v.seen.includes(k)); } return pool.length?pick(pool):''; }
 /** The week turns (passWeek): whoever got no answer has gone, the family's eldest may arrive, and about every other week, never two
  *  weeks in a row, somebody new waits. */
 function visitWeek(){ const v=visitData(),T=TUNE.visits; delete v.now; visitHeir();

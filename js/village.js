@@ -177,7 +177,8 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  const done=G.missionsDone;
  el.innerHTML=`${uiHead(Tx('Notice Board'),{x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</p>
-  ${[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),visitNote('coach')]
+  ${[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),
+   visitNote('coach'),visitNote('heir')]
    .filter(Boolean).map(t=>`<p class="small">${t}</p>`).join('')}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>${
    noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on

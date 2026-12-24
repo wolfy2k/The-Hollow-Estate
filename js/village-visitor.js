@@ -21,19 +21,33 @@ const visitSVG=([kind,c,v])=>kind==='builder'?vcBuilderSVG(v):kind==='sledge'?vi
 const visitFigures=k=>VISIT_LOOK[k].map(p=>`<i class="visit-p vp-${p[0]}">${visitSVG(p)}</i>`).join('');
 /** Where they wait, as words for the news. */
 const visitAt=()=>villageHouses().board?Tx('at the Notice Board'):Tx('by the gate fire');
-/** Where they stand (feet, world cells): on a free cell in front of the Notice Board or beside it, clear of its plate; else by the fire. */
-function visitSpot(geo){ const b=villageHouses().board,s=villageSites();
- if(!b){ const [x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]); return geo.portrait?[x-.5,y+1.2]:[x+1.35,y+.25]; }
- const free=(x,y)=>x>=0&&y>=0&&x<VGRID&&y<VGRID&&!Object.keys(s).some(id=>{ const [w,h]=vSize(id),[hx,hy]=s[id];
-  return x>=hx&&x<hx+w&&y>=hy&&y<hy+h; });
- const by=geo.portrait?[[0,1],[1,1],[-1,1]]:[[0,1],[1,0],[1,1],[-1,1]],[dx,dy]=by.find(o=>free(b[0]+o[0],b[1]+o[1]))||[0,1];
- return [VMARGIN+b[0]+dx+.5,VMARGIN+b[1]+dy+(geo.portrait?1.45:.9)]; }
+/** What must stay in sight and under the finger: [x0,y0,x1,y1,weight] of every house and its plate, the Road Gate and its plate (cells). */
+function visitKeep(geo){ const up=geo.portrait,s=villageSites(),ts=settings().text||1;
+ const pw=46*ts/geo.cs,ph=(26+7*(ts-1))/geo.cs,m=geo.crop/geo.cs;
+ const out=up?[[-9,0,m,99,6],[VSIDE-m,0,99,99,6]]:[]; // upright: also the sides of the screen
+ for(const id in s){ const [w,h]=vSize(id),x=s[id][0]+VMARGIN,y=s[id][1]+VMARGIN,right=!up&&id==='board';
+  const cx=right?x+1-pw:x+w/2,top=up?y+h-.12:y+h+.02-ph;
+  out.push([x,y,x+w,y+h,.6],[cx-pw,top,cx+pw,top+ph,6]); }
+ const [gx,gy]=vPt(geo,up?VE+.85:VE+.55,VMID),art=up?.75:1.35;
+ out.push([gx-.9,gy-art,gx+.9,gy+art,4],[gx-pw,gy+art-.1,gx+pw,gy+art+.05+ph,6]); return out; }
+/** Where they stand (feet, world cells): the clearest place around the Notice Board, best of all right under its plate;
+ *  by the gate fire while no board stands. */
+function visitSpot(geo){ const b=villageHouses().board,up=geo.portrait;
+ if(!b){ const [x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]); return up?[x-.5,y+1.2]:[x+1.35,y+.25]; }
+ const ts=settings().text||1,half=(up?37:44)*ts/geo.cs,below=(up||geo.cs<40?32:18)*ts/geo.cs,keep=visitKeep(geo);
+ const bx=b[0]+VMARGIN+.5,by=b[1]+VMARGIN+(up?.94+(26+7*(ts-1))/geo.cs:1.08)+.6; let best=[bx,by],low=1e9;
+ for(let dx=-3;dx<=3;dx+=.5)for(let dy=-1.5;dy<=2;dy+=.25){ const x=bx+dx,y=by+dy;
+  if(x<VMARGIN+.4||x>VE-.4||y<VMARGIN+.6||y>VE+(up?.6:geo.cs<40?-.6:.15))continue; // on the map, clear of the bar below
+  const n=keep.reduce((a,[x0,y0,x1,y1,w])=>a+w*Math.max(0,Math.min(x+half,x1)-Math.max(x-half,x0))
+   *Math.max(0,Math.min(y+below,y1)-Math.max(y-.62,y0)),Math.hypot(dx,dy)*.12);
+  if(n<low-1e-6){ low=n; best=[x,y]; } }
+ return best; }
 /** The visitor on the map: the figure and a plate with the name; the whole piece opens the window. Hidden while building. */
 function visitHTML(geo){ const now=visitNow(); if(!now||UI.vBuild)return '';
  const n=VISITORS[now.k].n,[x,y]=visitSpot(geo),cs=geo.cs;
  return `<button class="vvisit" data-act="villageVisit" style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px"
   aria-label="${Tx('{n}, waiting for an answer',{n})}"><i class="vwk-glow" style="--wg:255,196,104"></i>${visitFigures(now.k)}
-  <span class="vl"><span>${n} <b class="visit-mark">!</b></span></span></button>`; }
+  <span class="vl"><span>${VISITORS[now.k].s||n}&nbsp;<b class="visit-mark">!</b></span></span></button>`; }
 /** After an answer they walk down the road and out of sight (the storekeeper just goes back to work). */
 function visitLeaves(geo,gen){ const g=UI.visitGo,w=$('#vworld'); UI.visitGo=null; if(!g||!w||villageStill()||g.k==='thief')return;
  const P=_vTer&&_vTer.paths,i=g.board&&P&&P.owners?P.owners.indexOf('board'):-1,road=u=>vPt(geo,u,VMID+vRoadWave(u));
@@ -53,6 +67,8 @@ function visitNews(wait=0){ clearTimeout(_vvT); const v=visitData(),h=v.came?her
   {...heroT(h),l:shownLevel(h)})); } visitNews(4200); return; }
  now.told=true; save(); SFX.bell(); toast(VISITORS[now.k].came(visitAt()));
  const el=$('.vvisit'); if(el)el.scrollIntoView({block:'center',inline:'center',behavior:reducedMotion()?'auto':'smooth'}); }
+/** A favour still open, said on the page where it counts (visitNote). */
+function visitNoteHTML(at){ const t=visitNote(at); return t?`<span class="small visit-note">${t}</span>`:''; }
 /** The first tile of the Notice Board. */
 function visitNeed(){ const now=visitNow(); if(!now)return [];
  return [need('visit',VISITORS[now.k].n,Tx('Waits for your answer, and is gone next week'),'villageVisit',null,
