@@ -4,12 +4,13 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- render loop ---------- */
-function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now();
+function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); paceStart();
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;figRelease();return;}
+  if(!paceDue(now))return; const t0=performance.now();
   const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now;
   tweenPump(now); // move first, then draw
-  try{ drawScene(now/1000,dt); s._drawErrs=0; }
+  try{ drawScene(now/1000,dt); s._drawErrs=0; paceNote(now,performance.now()-t0); }
   catch(e){ s._drawErrs=(s._drawErrs||0)+1;
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();
     if(fsElement())fsBail(Tx('Fullscreen broke the stage here, so the game left it.')); } } };
@@ -33,16 +34,14 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
    else fsRelayout(); }
   return; }
  s._badSizeSince=0;
- // 1.5 cap everywhere: at DPR 2 the many full-screen passes made phone
- // GPUs drop/partially update raster tiles — visible as flicker blocks
- const dpr=Math.min(1.5,devicePixelRatio||1);
+ const dpr=paceDpr();
  // integer backing size: comparing against a fractional clientWidth*dpr
  // never matched, so the canvas was resized (and cleared) every frame
  const bw2=Math.round(cw*dpr),bh2=Math.round(ch*dpr);
  if(cv.width!==bw2||cv.height!==bh2){cv.width=bw2;cv.height=bh2;}
  setLayout(cw,ch); figFrame();
  const ctx=cv.getContext('2d');
- s.frameMs=(s.frameMs||16)*.92+Math.min(80,dt*1000)*.08; // EMA: heavy scenes shed particles first
+ s.frameMs=(s.frameMs||16)*.92+Math.min(80,dt*1000/PACE.every)*.08; // EMA: heavy scenes shed particles first
  /* hit-stop: on a crit/heavy blow the whole stage holds its breath for
     ~70ms (idle, recoil, particles frozen; the impact jolt still decays
     in real time below). Ordinary hits never trigger it. */

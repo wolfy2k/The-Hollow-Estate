@@ -69,9 +69,11 @@ const figQ=[]; let figPumping=false;
 /** Do the waiting work, a few ms at a time, whenever the browser has nothing better to do: whoever is on stage first. */
 function figPump(){ if(figPumping||!figQ.length)return; figPumping=true; const w=/** @type {any} */(window);
  const waited=q=>figStage.has(q.p.name)&&!q.p.kind; // he is on stage: his painting stands in for him
- const later=()=>w.requestIdleCallback?w.requestIdleCallback(run,{timeout:figQ.some(waited)?60:300}):setTimeout(run,20); // check-ok
- const run=d=>{ if(!figQ.length){ figPumping=false; return; } const q=figQ.find(waited)||figQ.find(e=>figStage.has(e.p.name))||figQ[0];
-  const end=performance.now()+clamp(d&&d.timeRemaining?d.timeRemaining()-1:0,waited(q)?10:3,12);
+ const near=q=>figStage.has(q.p.name); // his softer shadows are still to come
+ const by=()=>figQ.some(waited)?60:figQ.some(near)?120:300; // ms, at the latest
+ const later=()=>w.requestIdleCallback?w.requestIdleCallback(run,{timeout:by()}):setTimeout(run,20); // check-ok
+ const run=d=>{ if(!figQ.length){ figPumping=false; return; } const q=figQ.find(waited)||figQ.find(near)||figQ[0];
+  const end=performance.now()+clamp(d&&d.timeRemaining?d.timeRemaining()-1:0,waited(q)?10:near(q)?5:3,12);
   do{ if(q.job.next().done){ figQ.splice(figQ.indexOf(q),1); break; } }while(performance.now()<end);
   if(figQ.length)later(); else figPumping=false; };
  later(); }

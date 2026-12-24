@@ -469,6 +469,25 @@
     });
   }
 
+  /** The safety net for slow phones (js/scene-pace.js), fed with the times of made-up phones: ms(d) between pictures at sharpness d. */
+  function paceCheck() {
+    const was = { ...PACE }, stage = figStage, dpr = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio'); let now = 1e6;
+    const play = (secs, ms, own = 3) => { for (const end = now + secs * 1000; now < end;) { now += PACE.every > 1 ? 33.4 : ms(paceDpr()); paceNote(now, own); }
+      return PACE.res + '/' + PACE.every; };
+    const fresh = () => { Object.assign(PACE, { on: true, res: 0, every: 1, tries: 0, last: now }); paceStart(); };
+    const drawn = (hz, every) => { PACE.every = every; PACE.last = 0; let n = 0; for (let i = 1; i <= hz * 10; i++) if (paceDue(i * 1000 / hz)) { n++; PACE.last = i * 1000 / hz; } return Math.round(n / 10); };
+    try {
+      figStage = new Set(); Object.defineProperty(window, 'devicePixelRatio', { value: 3, configurable: true });
+      fresh(); if (play(60, () => 16.7) !== '0/1') return 'a quick phone lost sharpness';
+      play(2, () => 40); if (play(20, () => 16.7) !== '0/1') return 'two rough seconds made it a slow phone';
+      fresh(); if (play(40, d => d > 1.3 ? 34 : 16.7) !== '1/1') return 'a softer picture would have been enough: ' + play(1, () => 16.7);
+      fresh(); if (play(60, d => 20 + 20 * d) !== '2/2') return 'the slowest phone: ' + play(1, () => 40);
+      fresh(); if (play(60, () => 40) !== '0/2') return 'soft for nothing: ' + play(1, () => 40);
+      fresh(); if (play(12, () => 40, 20) !== '0/2') return 'slow code is not cured by a softer picture: ' + play(1, () => 40);
+      for (const again of ['0/1', '0/1', '0/2']) { paceStart(); if (PACE.res + '/' + PACE.every !== again) return 'a new expedition starts at ' + PACE.res + '/' + PACE.every; play(12, () => 40, 20); }
+      const rates = [drawn(60, 1), drawn(90, 1), drawn(120, 1), drawn(60, 2), drawn(120, 2)].join(); return rates === '60,90,60,30,30' || 'pictures a second: ' + rates;
+    } finally { Object.assign(PACE, was); figStage = stage; if (dpr) Object.defineProperty(window, 'devicePixelRatio', dpr); } }
+
   async function controlChecks(step) {
     await step('combat: Enter confirms the previewed target', async () => {
       const C = await toCombat({ enemies: 'servant', hp: '.6,.3,1,1' });
@@ -517,6 +536,7 @@
     await step('combat: portrait controls and rows fit every text size', portraitControlsCheck);
     await step('combat: the belt offers only items that help now, once per turn', combatItemsCheck);
     await step('expedition: menu at every screen size and portrait staging', expeditionLayoutCheck);
+    await step('stage: a slow phone gets a softer picture, then a steady 30', paceCheck);
   }
 
   async function combatItemsCheck() {
