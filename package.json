@@ -13,6 +13,7 @@
     "smoke": "node tools/smoke.mjs",
     "shot": "node tools/shot.mjs",
     "bench": "node tools/bench.mjs",
+    "perf": "node tools/perf.mjs",
     "balance": "node tools/balance.mjs",
     "sim": "node tools/sim.mjs"
   },
