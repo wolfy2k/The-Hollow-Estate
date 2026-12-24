@@ -11,4 +11,6 @@ This is **not security**, only a speed bump against casually shared links: anyon
 - Rotate the secret: `S=$(openssl rand -hex 24); echo $S; printf %s "$S" | sha256sum`, **add** the hash at the top of `HASHES`,
   ship the Android update with the new key, and delete the old hash only once that update is live on Play.
   Use long random keys: a short or human-style key can be cracked offline from its hash.
+- After a deploy a browser may run old scripts under the new page for 10 minutes (GitHub Pages' `max-age=600`; a reload renews only the page).
+  Settings → **Update** (`updateGame`, `js/ui.js`) asks the server about every file, then reloads. Hidden on `file://`, which has no such cache.
 - Playwright note: a blocked page never fires `DOMContentLoaded`/`load`; wait with `waitUntil:'commit'`.

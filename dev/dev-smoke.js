@@ -899,6 +899,14 @@
       h.trinkets.push(TRINKETS[2].id); if (!trinketDiff(h, t)) return 'no comparison with both slots full';
       return true;
     });
+    await step('settings: Update asks for every script; with no server it says so and the game goes on', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const real = window.fetch, asked = [];
+      const files = gameFiles(), miss = $$('script[src]').find(s => !files.includes(s.src)); if (miss) return 'not renewed: ' + miss.src;
+      window.fetch = /** @type {any} */ (u => { asked.push(u); return Promise.reject(new Error('offline')); });
+      try { showSettings(); await updateGame(); } finally { window.fetch = real; }
+      if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
+      const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
+    });
     await step('road gate: the suggested party is calm and in its best ranks; too few heroes lead to the Stagecoach', async () => {
       await DEV.toVillage({ best: '4', freeze: '1' }); while (G.roster.length < 6) G.roster.push(newHero('knight'));
       G.last = null; G.roster.forEach((h, i) => { h.stress = i === 1 ? 120 : 0; h.resting = false; h.work = null; h.affliction = null; }); gotoEmbark();

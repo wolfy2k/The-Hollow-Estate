@@ -10,6 +10,7 @@ if(fsElement())exitFs();
 muted=!!settings().muted; // the Sound choice survives the title screen (no save is loaded yet)
 render();
 maybeAskMotion();
+updateNote();
 /* Back button / swipe: close the open modal or map/lantern panel first; only then ask before leaving the page. */
 try{ history.pushState({he:1},''); }catch(e){}
 function onBackButton(){
