@@ -197,12 +197,12 @@ function hudFit(){ const bar=$('#topbar'),tr=$('.hud-track'); if(!bar||!tr||!EXP
  const over=()=>bar.scrollWidth>bar.clientWidth||(tr.clientWidth>0&&w(tr.querySelector('.trk'))>tr.clientWidth-12)
   ||[...bar.querySelectorAll('.btn')].some(b=>b.scrollWidth>b.clientWidth+1);
  for(let i=1;i<=4&&over();i++)bar.dataset.tight=String(i); }
-/** Screen-reader text for the canvas: where the party is, the party's state, and in a fight each foe with its intent. */
+/** Screen-reader text for the canvas: where the party is, the party's state, and in a fight each foe (a boss's room: with its intent). */
 function sceneLabel(){ const cv=$('#game'),t=$('#hud-title'); if(!cv||!EXP)return; const C=EXP.combat;
  const hp=u=>Tx('{h} {x} of {maxHp} HP',{h:u.name.split(' ')[0],x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp});
  const party=C?C.heroes.filter(u=>!u.dead).map((u,i)=>Tx('rank {x} {hp}, stress {x2}',{x:i+1,hp:hp(u),x2:Math.round(u.hero.stress)}))
   :partyHeroes().map(h=>Tx('{h} {hp} of {maxHp} HP, stress {x}',{...heroT(h),hp:h.hp,maxHp:maxHp(h),x:Math.round(h.stress)}));
- const foes=C?C.enemies.filter(u=>!u.dead).map((u,i)=>{ const it=intentVeil(u._intent);
+ const foes=C?C.enemies.filter(u=>!u.dead).map((u,i)=>{ const it=isBossFight()?intentVeil(u._intent):null;
   return Tx('rank {x} {who} {x2} of {maxHp} HP{x3}',{x:i+1,...unitT(u),x2:Math.round(u.hp),maxHp:u.maxHp,x3:it?', '+it.label.replace(/^\S+\s/,'')+(it.tgt?` ${Tx('at {x}',{x:(it.tgt==='all'?Tx('all ranks'):Tx('rank {tgt}',{tgt:it.tgt}))})}`:''):''}); }):[];
  cv.setAttribute('aria-label',Tx('{x}. Party: {x2}.{x3}',{x:t?t.textContent:'',x2:party.join('; '),x3:foes.length?` ${
    Tx('Foes: {x}.',{x:foes.join('; ')})}`:''})); }

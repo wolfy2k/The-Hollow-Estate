@@ -22,8 +22,8 @@ function signVeil(r,info,band=torchBand()){
  if(r.type!=='battle')return {...info,lbl:info.lbl.split(' · ')[0]};
  const th=r.threat||2; return {ic:'⚔'.repeat(th),lbl:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1],col:'#d8b490'}; }
 
-/** A foe's intent as the light shows it: whole from Dim up; Flickering hides what it does but not whom it means; Pitch Black
-    hides both. */
+/** A foe's intent (shown only in bosses' rooms) as the light shows it: whole from Dim up; Flickering hides what it does but not whom it
+    means; Pitch Black hides both. The shadows of big attacks follow the same bands (omenSay, combat-foes.js). */
 function intentVeil(it,band=torchBand()){
  if(!it||band>=2)return it;
  if(band===1)return {...it,kind:'unseen',label:`? ${Tx('Unclear')}`,short:'',col:'#9aa6b8'};

@@ -47,7 +47,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','skills','errand','mine','summit','works','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','skills','foes','errand','mine','summit','works','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
@@ -130,6 +130,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/scene-poses.js"></script>
 <script src="js/scene-figures.js"></script>
 <script src="js/scene-plates.js"></script>
+<script src="js/scene-omens.js"></script>
 <script src="js/scene-doors.js"></script>
 <script src="js/scene-interior.js"></script>
 <script src="js/scene-interior-art.js"></script>
@@ -171,6 +172,7 @@ document.body.style.background='#0b0a0c';window.stop()})();</script>
 <script src="js/combat-rules.js"></script>
 <script src="js/combat-actions.js"></script>
 <script src="js/combat-effects.js"></script>
+<script src="js/combat-foes.js"></script>
 <script src="js/combat-flow.js"></script>
 <script src="js/dev-menu.js"></script>
 <script src="js/init.js"></script>

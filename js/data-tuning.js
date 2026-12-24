@@ -30,6 +30,10 @@ const TUNE={
   // Fit reckons without it, because the party's new skills outweigh it; docs/PLAN-SKILLS.md)
   foeSkill:{from:4,hp:.018,dmg:.0135,cap:21}
  },
+ // big attacks announced by a shadow (js/combat-foes.js, docs/DESIGN-FOES.md): chance per foe turn when it has somebody to threaten;
+ // from = the camp level at which each kind begins; windFront / windAll / hunt / dreadDmg / drag = damage of the blow (x a weapon hit)
+ omen:{chance:.4, from:{wind:1,hunt:3,drag:6,dread:12}, acc:112, crit:4,
+  windFront:1.6, windAll:.95, hunt:2.6, huntAt:.75, dread:34, dreadDmg:.4, dreadAt:35, drag:1.3, dragStress:8},
  stress:{
   max:200, resolve:100, heartDrop:170,
   strained:50, near:70,    // the village's words for stress: "strained" from here, "near breaking" from there (labels, board, embark)
@@ -101,6 +105,7 @@ const TUNE={
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950,
   // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
   // eventQueue: an event with another one waiting behind it
+  omenFirst:1500, omen:800, omenBlow:700, // the shadow falls (the first of a fight is given its time), and the pause before its blow
   eventHold:3000, eventQueue:1900, refuseHold:1900, lineRead:2600
  },
  quests:{

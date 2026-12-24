@@ -124,7 +124,8 @@ function drawGuardLinks(ctx,C,t,rm){ C.heroes.forEach(u=>{ const g=!u.dead&&guar
    chip (filled, [glyph,col,true]) is always leftmost; at most 3 chips,
    then "+n". */
 function statusChips(u){ const chips=[],C=EXP&&EXP.combat;
- if(u.side==='enemy'&&C&&!u.stun&&!u.dead){
+ // only bosses' rooms show every intent; elsewhere a shadow announces the big attacks (combat-foes.js)
+ if(u.side==='enemy'&&C&&!u.stun&&!u.dead&&isBossFight()){
   const it=intentVeil(intentCached(u,C));
   if(it)chips.push([INTENT_GLYPH[it.kind]||it.label.split(' ')[0],it.lured?'#ff9a4a':it.col,true,it.short||'',it.tgt||'']); }
  if(u.dd)chips.push([`☠ ${Tx('DD')}`,'#ff5040']);

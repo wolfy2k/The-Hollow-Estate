@@ -64,7 +64,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 ## Recipes
 - **Tune balance**: read **`docs/BALANCE-DATA.md`** first (measured tables of the whole game, what each lever does, what was tried and failed); do **not** regenerate its tables after every change: log a small change in its list, run `npm run sim -- report` only in the cases under "Kdy přeměřit" there. Numbers are in `js/data-tuning.js` (combat, stress, torch, relief, expedition, timings) and `js/data-classes.js` / `js/data-enemies.js` / `js/data-missions.js`. Answer balance questions with `npm run sim` (try a change first with `--set=path=value`), not by guessing; then fight via a fixture.
 - **Edit map village** (`js/village-*.js`, `css/village.css`): read `docs/VILLAGE.md` first; palette, road/lane widths, clearings, glows and density budgets live in `VSTYLE` / `VGRID` (`js/village-state.js` — check with `npm run where -- -b VSTYLE`). Verify layout/overlap invariants with `npm run smoke -- village` (0 image tokens), visuals with `npm run shot -- village` (`.tmp/shot-village.webp`), and sprite cutouts with `npm run shot -- sprites` (or `python tools/cutout.py --sheet`).
-- **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`.
+- **Add an enemy**: `ENEMIES` in `js/data-enemies.js` (+ `assets/e-<key>.webp`), add to the pool in `enemyComposition` (`js/combat.js`), intent kinds in `intentOf`; its big attack and shadow: end of `docs/DESIGN-FOES.md`.
 - **Add a village page**: a house in `VBUILD` (`js/village-state.js`) + its page in `villagePage` (`js/village.js`), or a corner HUD button; smoke list in `dev/dev-smoke.js`.
 - **Add an action**: write the function, register it with `registerFns({name})` at the bottom of its file (or add a key to `ACTIONS` in core.js), use `data-act`. `npm run check`.
 - **Add a location** (missions, words, rooms, boss, art): the checklist in `docs/DESIGN-LOCATIONS.md`.
@@ -77,6 +77,7 @@ painted as separate complete parts: `docs/PARTS-SHEET.md`) and walk on a motion-
 review every walk frame with `node dev/fig_walk.cjs <cls>` + `python dev/fig_review.py <cls> --video` before showing it.
 
 ## Design rules & status
+Foes' big attacks (shadows, the four kinds, what the player sees): **`docs/DESIGN-FOES.md`**, read it before touching `js/combat-foes.js` or `js/scene-omens.js`.
 Owner decisions for the Mountain Road, camps, `G.path.best`, locations/quests, balance notes and project status live in **`docs/DESIGN-ROAD.md`**.
 The village economy (empty start, building prices and charters, the 9 houses' roles, relief, Supplies shop, provision prices/caps,
 trinket drop rates, loot scaling) is locked in **`docs/DESIGN-ECONOMY.md`**; read it before touching `VBUILD`, `hub-town.js`, `PROVISIONS` or `TUNE.relief/shop/supplyScale`.

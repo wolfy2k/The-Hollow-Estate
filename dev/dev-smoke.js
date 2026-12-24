@@ -51,6 +51,7 @@
       [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['control', 'skills'], () => DEV.skillChecks(step)],
+      [['control', 'foes'], () => DEV.foeChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
       [['summit'], () => DEV.smokeSummit(step)],

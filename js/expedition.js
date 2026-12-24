@@ -85,7 +85,7 @@ function deserializeExp(e){ EXP=e; EXP.combat=null; return EXP; }
 function snapshotCombat(queueIds,extra=false){ const C=EXP&&EXP.combat; if(!C)return;
  const ref=u=>u.side==='hero'?['h',u.hero.id]:['e',C.enemies.indexOf(u)];
  const byUid=id=>unitByUid(id);
- EXP.combatState={v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,
+ EXP.combatState={v:1,roomId:C.roomId,round:C.round,roadAmbush:!!C.roadAmbush,extra,omen:omenSave(C),
   heroes:C.heroes.filter(u=>!u.dead).map(u=>({id:u.hero.id,hp:Math.round(u.hp),dd:!!u.dd,
    dots:JSON.parse(JSON.stringify(u.dots)),buffs:JSON.parse(JSON.stringify(u.buffs)),
    stun:!!u.stun,mark:u.mark||0,rules:ruleState(u)})),
@@ -114,8 +114,9 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  EXP.combat={heroes,enemies,round:cs.round||1,
   queue:(cs.queue||[]).map(resolve).filter(Boolean).map(u=>u.uid),
   order:(cs.order||[]).map(resolve).filter(Boolean).map(u=>u.uid),
-  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush};
- layoutCombat(); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
+  activeUid:null,phase:'anim',selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush:isRoadAmbush,
+  omen:omenLoad(cs.omen,heroes,enemies),omenSeen:true};
+ layoutCombat(); omenWarm(enemies); EXP.combat.enemies.forEach(u=>{u.x=u.homeX;}); // spread wide enemies from the first frame
  if(!EXP.combat.queue.length)EXP.combat.queue=heroes.concat(enemies).map(u=>u.uid);
  if(!EXP.combat.order.length)EXP.combat.order=[...EXP.combat.queue];
  if(cs.extra)EXP.combat.extra=EXP.combat.queue[0];
@@ -164,9 +165,10 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum
  if(band===3)return [e(ext?Tx('Signposts read in full'):Tx('No effect'),'none')];
  if(band===2)return [...st,e(ext?Tx('Signposts: no Fit or gold'):sum?Tx('Fewer clearings scouted'):Tx('Fewer rooms scouted'),'bad',
   ext?Tx('Signposts dim'):Tx('Less scouting'))];
- if(band===1)return [...st,e(Tx('Foe intents unclear'),'bad'),e(signs?Tx('Signposts: only foes, finds, tracks'):
+ if(band===1)return [...st,e(Tx('Foes’ shadows do not say whom they mean'),'bad',Tx('Shadows unclear')),
+  e(signs?Tx('Signposts: only foes, finds, tracks'):
    Tx('Doors: only foes, finds, rooms'),'bad',signs?Tx('Signposts: kind only'):Tx('Doors: kind only'))];
- return [...st,e(Tx('Foe intents unseen'),'bad'),
+ return [...st,e(Tx('No shadow warns of a big attack'),'bad',Tx('No shadows')),
   e(ext?Tx('Signposts unseen'):sum?Tx('Signposts unseen, no scouting'):Tx('Doors unseen, no scouting'),'bad',signs?
    Tx('Signposts unseen'):Tx('Doors unseen')),
   ...(ext||place().narr==='summit'?[e(Tx('Wisps lead astray ({pct}%)',{pct:Math.round(B.strayChance*100)}),'bad',Tx('Wisps'))]:[])]; }

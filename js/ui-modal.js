@@ -151,6 +151,11 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
      +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)})}</p>
  <p style="margin:8px 0">${
+   Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
+     +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
+     +'for being dragged. Stun or kill the foe to break the shadow, or guard, heal and calm the hero before the blow. Ordinary attacks come '
+     +'without a word.')}</p>
+ <p style="margin:8px 0">${
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
      +'most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span '
@@ -162,8 +167,8 @@ function showHelp(){ SFX.click(); modal(`<h2>${Tx('The Reeve’s Ledger — How 
      +'is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now. The light is what '
      +'you know. Radiant reads even Uncharted signposts; Bright reads every signpost in full. Dim: signposts lose their Fit and gold, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
-     +'foes\' intents only whom they mean, +{x2} per crossroads or room. Pitch Black: nothing reads, intents are unseen, will-o\'-wisps may lead you '
-     +'astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
+     +'a foe\'s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o\'-wisps '
+     +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
  ${helpMoreHTML()}

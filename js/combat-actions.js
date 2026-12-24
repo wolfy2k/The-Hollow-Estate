@@ -21,7 +21,8 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
    Tx('The strip below foretells the blow. Tap a glowing target to strike.'));
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
- const sts=[];
+ const sts=[],omen=omenNote(u),habit=u.side==='enemy'?foeHabit(u):'';
+ if(omen)sts.push(`<b class="red">${omen}</b>`);
  if(u.dd)sts.push(`☠ ${Tx('DEATH’S DOOR — next damage may kill; heal to save')}`);
  if(u.dots.bleed)sts.push(`● ${Tx('Bleed {dmg}/round',{dmg:u.dots.bleed.dmg})} · ${
    Tx('{rounds} rounds left',{rounds:u.dots.bleed.rounds})}`);
@@ -47,7 +48,8 @@ function unitInfo(u){ const st=unitStats(u);
   <span class="pv-line">${u.side==='hero'?`${CLASSES[u.hero.cls].name} · ${
     Tx('Level {level}',{level:shownLevel(u.hero)})}`:ENEMIES[u.key].name} · ${Tx('Rank {rankOf}',{rankOf:rankOf(u)+1})}</span>
   ${u.side==='enemy'&&ENEMIES[u.key].gloss?`<span class="pv-line"><i>${ENEMIES[u.key].gloss}</i></span>`:''}
-  ${u.side==='enemy'?`<span class="pv-line">${Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label})}</span>`:''}
+  ${u.side!=='enemy'?'':isBossFight()?`<span class="pv-line">${Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label})}</span>`
+   :habit?`<span class="pv-line">${habit}</span>`:''}
   ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
   <span class="pv-line">${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:u.side==='hero'?` · ${
     Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`:''})} · ${

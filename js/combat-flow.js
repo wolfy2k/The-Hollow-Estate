@@ -161,7 +161,7 @@ function skillStatus(skill,t,tst,fx,ast){
      floater(t.x,fy(t,75),bleed?Tx('BLEEDING'):Tx('BLIGHTED'),bleed?'#ff6a5c':'#9fe86a',23); }
     else floater(t.x,fy(t,75),`${bleed?'●':'☣'} ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.stun){ if(Math.random()*100<stunChance(fx,t)){ t.stun=true;
-     floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.bell(); }
+     floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.bell(); omenBreak(t); }
     else floater(t.x,fy(t,75),`★ ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
    if(fx.debuff){ addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
@@ -185,7 +185,7 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
  advanceQueue(); }
 async function advanceQueue(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
- while(C.queue.length){ const id=C.queue.shift(),u=unitByUid(id);
+ while(C.queue.length){ omenFair(C); const id=C.queue.shift(),u=unitByUid(id);
   if(!u||u.dead)continue;
   const again=C.extra===id; C.extra=null; // a borrowed turn: bleed and blight do not tick twice
   C.activeUid=id; C.provUsed=false; C.selSkill=null; scene().selTargetUid=null;
@@ -219,6 +219,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
     clog(Tx('{who} ({aff}) refuses to act!',{...unitT(u),aff:aff.n}));
     if(aff.key==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
     SFX.stress(); updateHUD(); await msgHold(); continue; }
+   if(C.omen)C.omen.acts++; // this hero may answer the shadow
    C.phase='player'; save();
    srSay(Tx('{x}’s turn',{x:u.name})); // on screen the gold frame and ring say it
    updateHUD(); turnTips(u); return;
@@ -233,6 +234,7 @@ async function endTurn(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
  advanceQueue(); }
 async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
+ if(omenTurn(u))return; // it casts a shadow, or strikes with the attack it announced (combat-foes.js)
  const skill=nextSkillOf(u);
  if(!skill){ const r0=rankOf(u),rank=r0+1,froms=skillsOf(u).flatMap(sk=>sk.from);
   shiftUnit(u,froms.length&&rank<Math.min(...froms)?1:-1);

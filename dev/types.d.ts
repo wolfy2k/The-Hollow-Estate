@@ -95,6 +95,7 @@ interface Unit {
   /** Skill rules (js/combat-rules.js): rounds of rest left and uses spent by skill key; blows to halve; rounds of: no death, taunt, no
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
   cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;
+  /** Has just made a big attack or lost one: no shadow on its next turn. */ omenRest?: boolean;
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
   /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
@@ -129,10 +130,16 @@ interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; htm
 /** One thing won or found: k its kind, n how many, t the words on its chip. */
 interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string }
 
+/** A shadow: cast by foe `by` for hero `to` (null = whoever stands in reach), dest = rank a dragged hero lands on; acts = hero turns since
+    it fell; age = seconds it has been drawn (scene-omens.js), fast = not the first of the fight. */
+interface Omen { by: string; kind: string; to: string | null; dest: number; acts: number; age: number; fast: boolean }
+
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; roomId: number;
   provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
+  /** The announced big attack (js/combat-foes.js), what is left of the last one while it fades, and whether this fight has shown one. */
+  omen?: Omen | null; omenGone?: (Omen & { how: string; off: number }) | null; omenSeen?: boolean; omenF?: Unit;
   /** The unit whose borrowed (extra) turn comes next (grantTurn). */
   extra?: string | null;
 }

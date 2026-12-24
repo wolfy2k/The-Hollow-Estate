@@ -1,0 +1,118 @@
+/* The Hollow Estate · js/scene-omens.js
+   The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
+   Classic script (not a module): all js/ files share one global scope
+   and must load in the order listed in index.html. */
+'use strict';
+/* Nothing slides or grows: the light sinks, and when it is back the shadow stands there. When the party breaks it the lantern swells
+   once and the shadow washes out. Shapes: assets/shade-<foe>.webp (dev/make_shades.py). Bright and Dim light show shadow and sign,
+   Flickering only that something stands behind the foe, Pitch Black nothing. */
+/** Where a shade's feet are across its picture (printed by dev/make_shades.py). */
+const SHADES={hulk:.521,miner:.572,revenant:.493,knight:.592,warden:.574,footman:.543,polednice:.615,cook:.597,mold:.572,wolf:.426,
+ hound:.537,gnawer:.631,doll:.564,cert:.546,ghoul:.632,leech:.5,widow:.544,shade:.545,bride:.573,spinner:.592,dancer:.494,permonik:.59,
+ vodnik:.577,marionette:.546,peddler:.546,ratcatcher:.554,herbwife:.544};
+/** The four-legged ones: where the eye is (share of the picture's width and height). */
+const SHADE_EYE={wolf:[.182,.284],hound:[.1,.3]};
+const LIGHT_WARM='236,206,166',LIGHT_COOL='178,190,212',LIGHT_LAMP='255,206,140';
+const omenEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+/** A shade picture, loaded when the first fight needs it; null until it is there. */
+function shadeImg(key){ const src=`assets/shade-${key}.webp`; let im=IMG[src]; if(!im){ im=IMG[src]=new Image(); im.src=src; }
+ return im.complete&&im.naturalWidth?im:null; }
+/** Fetch the shades of this fight's foes (called as it begins). */
+function omenWarm(units){ units.forEach(u=>{ const k=FOE_KIND[u.key]; if(k)shadeImg(u.key); if(k==='drag')shadeImg('arm'); }); }
+/** A soft pool of light or dark: one small white disc baked per colour, stretched (no gradient per frame). */
+const OMEN_POOLS={}; onCanvasesLost(()=>{ for(const k in OMEN_POOLS)delete OMEN_POOLS[k]; });
+function omenPool(ctx,x,y,rx,ry,col,a,mode){ if(a<.01)return; let c=OMEN_POOLS[col];
+ if(!c){ c=OMEN_POOLS[col]=document.createElement('canvas'); c.width=c.height=128;
+  const g=c.getContext('2d'),f=g.createRadialGradient(64,64,1,64,64,64);
+  for(const [p,v] of [[0,1],[.35,.72],[.7,.22],[1,0]])f.addColorStop(p,`rgba(${col},${v})`); g.fillStyle=f; g.fillRect(0,0,128,128); }
+ ctx.save(); ctx.globalCompositeOperation=mode; ctx.globalAlpha=a; ctx.drawImage(c,x-rx,y-ry,rx*2,ry*2); ctx.restore(); }
+/** The lantern's own quiet light on the wall or floor, just enough for a shadow to show in it. */
+function omenLight(ctx,x,y,rx,ry,col,a){ omenPool(ctx,x,y,rx,ry,col,.62*a,'soft-light'); omenPool(ctx,x,y,rx,ry,col,.165*a,'screen'); }
+function omenDim(ctx,a){ if(a<.01)return; ctx.fillStyle=`rgba(2,3,9,${a})`; ctx.fillRect(-300,-300,VW+600,VH+600); }
+/** A shade standing on x,y, h tall, leaning by sk, with a fainter second edge behind it (two flames throw two shadows). */
+function omenShade(ctx,im,x,y,h,ax,a,sk=0,wide=1){ const w=h*im.naturalWidth/im.naturalHeight*wide;
+ const one=(k,al,dx)=>{ ctx.save(); ctx.globalAlpha=a*al; ctx.translate(x+dx,y); ctx.transform(1,0,sk,1,0,0);
+  ctx.drawImage(im,-w*k*ax,-h*k,w*k,h*k); ctx.restore(); };
+ one(1.04,.24,8); one(1,1,0); }
+/** What the drawing needs of the shadow now: ret = how far the light is back, on = 1..0 as it washes out, dip = how dark it is. */
+function omenView(C,dt){ const o=C.omen||C.omenGone; if(!o)return null; const off=C.omen?0:C.omenGone.off;
+ if(!C.omen){ C.omenGone.off+=dt; if(off>1.8){ C.omenGone=null; return null; } }
+ o.age+=dt*(o.fast?1.9:1); const f=omenFoe(o)||C.omenF,v=C.heroes.find(h=>h.uid===o.to)||null; if(!f)return null;
+ C.omenF=f; // a foe killed while its shadow stands: the shadow still washes out
+ const band=torchBand(); if(band<1||(o.kind!=='wind'&&!v&&band>1))return null;
+ const e=omenEase,rm=reducedMotion();
+ return {o,f,v,see:band>1,off,on:1-e(off/1.1),how:C.omen?'':C.omenGone.how,dip:rm?0:e(o.age/.75)*(1-e((o.age-.95)/1.8)),
+  ret:rm?e(o.age/.8):e((o.age-.95)/2),there:rm||o.age>.8}; }
+const omenBreath=(t,k)=>reducedMotion()?1:1+.0045*Math.sin(t*.95+k);
+/* ---- behind the figures ---- */
+/** Winds up, or anything in light too poor to say more: the shade rises behind the foe and leans over the party. */
+function omenBehindFoe(ctx,m,t){ const im=shadeImg(m.f.key),H=Math.max(UH(m.f),L.sprite),h=H*(m.see?1.98:1.6)*omenBreath(t,0);
+ const x=m.f.homeX-H*.3,a=m.ret*m.on;
+ omenDim(ctx,.2*a); omenLight(ctx,x-H*.1,m.f.homeY-H*1.15,H*1.7,H*1.3,LIGHT_WARM,a);
+ if(im&&m.there)omenShade(ctx,im,x,m.f.homeY+4,h,SHADES[m.f.key]||.55,(m.see?.9:.6)*m.on,.15);
+ if(m.see&&!m.off)omenTargets(m.o).forEach(u=>omenPool(ctx,u.homeX,u.homeY+4,L.spacing*.72,17,'5,5,10',.62*a,'source-over')); }
+/** Frightens: it stands behind the hero. */
+function omenBehindHero(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.ret*m.on;
+ omenDim(ctx,.24*a); omenLight(ctx,v.homeX,v.homeY-vh*1.4,vh*1.35,vh*1.2,LIGHT_COOL,a);
+ if(im&&m.there)omenShade(ctx,im,v.homeX+4,v.homeY+2,vh*2.09*omenBreath(t,1),SHADES[m.f.key]||.55,.84*m.on,-.07,1.06); }
+/** Hunts: out of doors it looms in the mist, indoors on the wall, bent over its prey. */
+function omenOverPrey(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.ret*m.on,eye=SHADE_EYE[m.f.key];
+ omenDim(ctx,.16*a);
+ if(isExterior()||summitOn())for(let i=0;i<7;i++){ const k=i*2.4;
+  omenPool(ctx,v.homeX+L.spacing*(-.6+i*.34),v.homeY-vh*(1.15+.45*Math.sin(k*1.7)),L.spacing*1.5,vh*.66,
+   LIGHT_COOL,.098*(1-i*.08)*a,'screen'); }
+ else omenLight(ctx,v.homeX+vh*.3,v.homeY-vh*1.35,vh*1.5,vh*1.2,LIGHT_WARM,a);
+ if(!im||!m.there)return;
+ if(!eye){ omenShade(ctx,im,v.homeX+vh*.34,v.homeY+2,vh*2.02*omenBreath(t,2),SHADES[m.f.key]||.55,.86*m.on,.13,1.04); return; }
+ const h=vh*1.92*omenBreath(t,2),w=h*im.naturalWidth/im.naturalHeight,x=v.homeX-w*.13,y=v.homeY-vh*.18;
+ omenShade(ctx,im,x,y,h,0,.84*m.on);
+ const open=omenEase((m.o.age-2.3)/.9)*(1-Math.max(0,1-Math.abs((t*.21)%1-.5)/.012)); if(open<.02)return; // it blinks
+ const ex=x+w*eye[0],ey=y-h*(1-eye[1]);
+ omenPool(ctx,ex,ey,17,11,'255,186,104',.36*open*m.on,'screen');
+ ctx.save(); ctx.globalAlpha=.85*m.on; ctx.fillStyle='#f0c27a'; ctx.beginPath();
+ ctx.ellipse(ex,ey,3.8,1.7*open,.32,0,6.283); ctx.fill(); ctx.restore(); }
+/** Drags: a long arm over the floor, the fingers slowly closing round the feet. */
+function omenArm(ctx,m){ const {f,v,o}=m,im=shadeImg('arm'),a=m.ret*m.on,grip=omenEase((o.age-2.2)/2.4),fs=L.sprite/230;
+ const x1=v.homeX-(98-7*grip)*fs,x0=PORTRAIT?Math.max(v.homeX+L.spacing*2.4,VW+20):f.homeX+34;
+ const w=Math.max(L.spacing*2.4,x0-x1),y=v.homeY+17*fs;
+ omenDim(ctx,.16*a); omenLight(ctx,x1+w*.42,y+4,w*.74,66*fs,LIGHT_WARM,2*a); omenLight(ctx,x1+96*fs,y+4,215*fs,58*fs,LIGHT_WARM,1.9*a);
+ if(!im||!m.there)return; const h=(138-10*grip)*fs; ctx.save(); ctx.globalAlpha=.92*m.on; ctx.drawImage(im,x1,y-h*.55,w,h); ctx.restore(); }
+/** The shadow itself, drawn before the figures. Returns the view for what comes after them. */
+function drawOmen(ctx,C,t,dt){ const m=omenView(C,dt); if(!m)return null; const kind=m.see?m.o.kind:'';
+ if(kind==='drag')omenArm(ctx,m); else if(kind==='dread')omenBehindHero(ctx,m,t);
+ else if(kind==='hunt')omenOverPrey(ctx,m,t); else omenBehindFoe(ctx,m,t);
+ omenDim(ctx,.72*m.dip);
+ // the figures sink with the light and whoever is meant stands in the shadow; the plates stay readable
+ const s=scene(); (s._plateQ=s._plateQ||[]).unshift(()=>{ omenDim(ctx,.28*m.dip);
+  if(m.see&&!m.off&&kind!=='drag')omenTargets(m.o).forEach(u=>{ const h=UH(u);
+   omenPool(ctx,u.homeX,u.homeY-h*.45,h*.5,h*.6,'3,3,9',.3*m.ret*m.on,'source-over'); }); });
+ return m; }
+/** The lantern swells once when the party has broken the shadow. */
+function omenGlow(ctx,C,m){ if(!m||m.how!=='broken')return; const u=C.heroes[0]; if(!u)return; const e=omenEase,h=UH(u);
+ omenPool(ctx,u.homeX-h*.16,u.homeY-h*.24,VW*.46,VH*.6,LIGHT_LAMP,.3*e(m.off/.5)*(1-e((m.off-.5)/1.3)),'screen'); }
+/* ---- the sign on the plate ---- */
+/** One small drawing per kind: hammer, claws, eye, hook. */
+const OMEN_SIGNS={
+ wind(g){ g.beginPath(); g.moveTo(-6.4,-2.2); g.lineTo(-1.2,-7.4); g.lineTo(5,-1.2); g.lineTo(-.2,4); g.closePath(); g.fill();
+  g.lineWidth=2.6; g.beginPath(); g.moveTo(2.2,1.4); g.lineTo(7.4,6.6); g.stroke(); },
+ hunt(g){ for(const [x,l] of [[-4.6,.86],[0,1],[4.6,.86]]){ 
+  g.beginPath(); g.moveTo(x+2.6,-7.4*l); g.quadraticCurveTo(x+2.2,1.2,x-2.6,7.6*l);
+  g.quadraticCurveTo(x-1.4,-.4,x+2.6,-7.4*l); g.fill(); } },
+ dread(g){ g.lineWidth=1.9; g.beginPath(); g.moveTo(-8,0); g.quadraticCurveTo(0,-8.6,8,0); g.quadraticCurveTo(0,8.6,-8,0);
+  g.closePath(); g.stroke(); g.beginPath(); g.ellipse(0,0,2,3.9,0,0,6.283); g.fill(); },
+ drag(g){ g.lineWidth=2.4; g.beginPath(); g.moveTo(2.6,-7.2); g.lineTo(2.6,2.2); g.arc(-1.4,2.2,4,0,2.9); g.stroke();
+  g.beginPath(); g.moveTo(-8,3.4); g.lineTo(-5.4,-1.8); g.lineTo(-2.7,3.4); g.closePath(); g.fill();
+  g.beginPath(); g.arc(2.6,-7.2,1.9,0,6.283); g.fill(); }};
+/** A dull red edge and the kind's sign on the plate of everyone who is meant; drawn after the plates. */
+function drawOmenSigns(ctx,m,t){ if(!m||!m.see||m.off)return; const a=omenEase((m.o.age-1.7)/.8); if(a<=0)return;
+ const breath=a*(reducedMotion()?1:.72+.28*Math.sin(t*1.7)),r=PORTRAIT?12.5:14.5;
+ const disc=(y,rad,col)=>{ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(0,y,rad,0,6.283); ctx.fill(); };
+ for(const u of omenTargets(m.o)){ const q=u._plate; if(!q)continue; ctx.save();
+  const edge=(w,col,e)=>{ ctx.lineWidth=w; ctx.strokeStyle=col; ctx.beginPath();
+   ctx.roundRect(q.x-q.w/2-e,q.top-e,q.w+2*e,q.bot-q.top+2*e,6+e); ctx.stroke(); };
+  edge(5,`rgba(190,58,44,${.2*breath})`,2); edge(1.8,`rgba(222,92,70,${.85*breath})`,1);
+  // the corner of the plate; on upright phones, where the plates touch, its lower edge
+  ctx.globalAlpha=a; ctx.translate(PORTRAIT?q.x:q.x-q.w/2+1,PORTRAIT?q.bot-7:q.top);
+  disc(1.5,r+2,'rgba(0,0,0,.45)'); disc(0,r,'#6d211b'); ctx.lineWidth=1.6; ctx.strokeStyle='#d98a68'; ctx.stroke();
+  ctx.scale(r/14.2,r/14.2); ctx.fillStyle=ctx.strokeStyle='#fbe9cf'; ctx.lineCap=ctx.lineJoin='round';
+  OMEN_SIGNS[m.o.kind](ctx); ctx.restore(); } }
