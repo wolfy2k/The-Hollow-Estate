@@ -22,10 +22,11 @@
   next camp's pay it gives up.
 - The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
   far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
-- **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): after the rest at a camp reached on this trip (never the first, never the last) the Rest card becomes a wager:
+- **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): from Camp 3 on, after the rest at a camp reached on this trip (never the first, never the last) the Rest card becomes a wager:
   win the next fight within 3 rounds (+1 every 10 camps), reach the next camp with every hero alive and above 60 % HP, or reach it without pouring oil. One can be taken per trip; an offer may be left.
   The stake is what the camp paid (30 % of it for "no oil") and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it. Riding home from that very camp gives
-  the stake back, any other way home leaves it. The first tap on the oil warns. Measured (careless / strong, 60 campaigns): won 59 / 70 %, 73 / 71 %, 85 / 92 %; about
+  the stake back, any other way home leaves it. The first tap on the oil warns.
+  The player is told everything where it matters: the window says what counts (ambushes, fleeing, when HP is counted) and that going home later loses it, its button names the sum, the Pack repeats the rules while it runs. Measured (careless / strong, 60 campaigns): won 59 / 70 %, 73 / 71 %, 85 / 92 %; about
   +4,300 g over a campaign, bosses and deaths unchanged.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
   Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already

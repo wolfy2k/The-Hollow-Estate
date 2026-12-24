@@ -160,7 +160,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
     Tx('Relics'))}</div>
   ${last}
-  ${packListHTML()}
+  ${wagerPackHTML()}${packListHTML()}
   ${finds}
   <p class="small lt-risk">${risk}</p>`; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;

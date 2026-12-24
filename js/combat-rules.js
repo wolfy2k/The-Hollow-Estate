@@ -70,7 +70,7 @@ function skillBoons(actor,t,fx){ const ring=col=>(scene().rings=scene().rings||[
   tut('guard',Tx('The gold line shows who guards whom. Blows aimed at the guarded hero strike the guard instead; '
     +'blows at everyone still hit all.')); }
  if(fx.taunt){ t.taunt=fx.taunt; sayOver(t,Tx('DRAWS BLOWS'),'#ff9a6a',25); ring('255,130,80');
-  tut('taunt',Tx('Look at the foes’ plates: every single blow that can reach this hero now points here.')); }
+  tut('taunt',Tx('Every single blow that can reach this hero now falls here. Blows at everyone still hit all.')); }
  if(fx.riposte)t.riposte={m:fx.riposte[0],r:fx.riposte[1]};
  if(fx.refresh)t.cd={};
  if(fx.extra)grantTurn(t); }

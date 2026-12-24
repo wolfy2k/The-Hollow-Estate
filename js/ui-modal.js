@@ -98,7 +98,8 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
      +'<b>Death is permanent.</b> The graveyard keeps the names.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
-     +'skill{kbd2}, then tap a glowing target. {kbd3} The preview shows damage, hit and crit chances before you commit. Tap during an '
+     +'skill{kbd2}, then tap a glowing target. {kbd3} With no skill chosen, tap any figure '
+     +'to read about it. The preview shows damage, hit and crit chances before you commit. Tap during an '
      +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
      +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
        kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
@@ -138,9 +139,10 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
  <p style="margin:8px 0">${
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
      +'only see it on the signpost just before it. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
-     +'and food, then ride home safely or press on. Once on each expedition the fire of a camp you have reached offers a wager. '
+     +'and food, then ride home safely or press on. From Camp {wagerFrom} on the fire offers a wager, one on each expedition: win it and '
+     +'your stake comes back twice. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
-     +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
+     +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–'),wagerFrom:TUNE.wager.from})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
@@ -150,8 +152,9 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
  <p style="margin:8px 0">${
    Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
      +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
-     +'for being dragged. Stun or kill the foe to break the shadow, or guard, heal and calm the hero before the blow. A foe that was '
-     +'stunned, or whose blow a guard has caught, stands <b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
+     +'for being dragged. Stun or kill the foe to break the shadow. A guard catches any of these blows but the heavy one: step out of '
+     +'its way or block it. A foe that was stunned in time, or whose blow a guard has caught, stands '
+     +'<b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
      +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '

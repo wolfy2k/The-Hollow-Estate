@@ -6,23 +6,32 @@
 /* The fire of a camp reached on this trip offers one after the rest (Room.wager), never at the last camp. Taken (Expedition.wager), the
    stake leaves the purse at once, so every way home but one leaves it behind by itself: riding home from the very camp gives it back. */
 /** After the rest: what this fire offers, if the trip has had no wager yet. */
-function wagerRoll(room){ const T=TUNE.wager,c=room.camp||0; if(EXP.wagered||atLastCamp()||c<=(EXP.startCamp||0))return;
+function wagerRoll(room){ const T=TUNE.wager,c=room.camp||0; if(EXP.wagered||atLastCamp()||c<T.from||c<=(EXP.startCamp||0))return;
  const kind=pick(Object.keys(T.share));
  room.wager={kind,camp:c,stake:Math.round(campPay(c)*T.share[kind]),prize:Math.random()<.5?'crest':'bust',
-  n:kind==='quick'?T.rounds+Math.floor(c/T.campsPerRound):kind==='whole'?T.hp:0}; }
+  n:kind==='quick'?T.rounds+Math.floor(c/T.campsPerRound):kind==='whole'?T.hp:0};
+ tut('wager',Tx('The fire offers a wager: put gold down, do what it asks, and it comes back twice. You may leave it.')); }
 /** The offer that can be taken now, or null. */
 function wagerOffer(){ const w=extAtCamp()&&!EXP.wagered&&EXP.map.rooms[EXP.room].wager; return w&&EXP.gold>=w.stake?w:null; }
 /** What a wager asks for. */
 function wagerGoal(w){ return {quick:Tx('Win the next fight within {n} rounds.',w),
   whole:Tx('Reach the next camp with every hero alive and above {n}% HP.',w),
   oil:Tx('Reach the next camp without burning any oil.')}[w.kind]; }
+/** The fine print: what counts and what does not. */
+function wagerRule(w){ return {quick:Tx('An ambush counts as the next fight. Fleeing loses the wager.'),
+  whole:Tx('It is counted as you arrive, before the rest.'),oil:Tx('The lantern only grows dimmer until then.')}[w.kind]; }
+/** The running wager in the Pack: what it asks, its fine print and the stake. */
+function wagerPackHTML(){ const w=EXP.wager; return !w?'':`<div class="lt-head">${Tx('The wager')}</div><p class="small">${wagerGoal(w)} ${
+  wagerRule(w)} ${Tx('Your stake: {x}.',{x:gFmt(w.stake)})}</p>`; }
 /** The running wager in a few words, over the title of the top bar ('' = none). */
 function wagerEye(C){ const w=EXP.wager; if(!w)return '';
  return {quick:C?Tx('Wager: by round {n}',w):Tx('Wager: win in {n} rounds',w),
   whole:Tx('Wager: HP above {n}%',w),
   oil:Tx('Wager: no oil')}[w.kind]; }
-/** The last round in which the fight still wins it. */
-function wagerTight(C){ const w=EXP.wager; return !!(C&&w&&w.kind==='quick'&&C.round>=w.n); }
+/** It is about to be lost: the last round that still wins it, or a hero too hurt (or dead) right now. */
+function wagerTight(C){ const w=EXP.wager; if(!w)return false; if(w.kind==='quick')return !!C&&C.round>=w.n;
+ const hs=C?C.heroes.filter(u=>!u.dead).map(u=>u.hp/u.maxHp):partyHeroes().map(h=>h.hp/maxHp(h));
+ return w.kind==='whole'&&(hs.length<(w.heroes||0)||hs.some(x=>x<w.n/100)); }
 /** The card in the dock, in place of the used rest. */
 function wagerCard(w){ return actCard({art:'wager',act:'showWager',label:Tx('A Wager by the Fire'),
  sub:Tx('double or nothing · {x}',{x:gFmt(w.stake)})}); }
@@ -31,12 +40,12 @@ function showWager(){ const w=wagerOffer(); if(!w||scene().busy)return; SFX.clic
   <h3>${h}</h3><div class="cc-total">${sum}</div><p class="cc-sum">${note}</p></div>`;
  modal(`${uiHead(Tx('A Wager by the Fire'))}
   <p class="narrator">${Tx('The embers snap. Someone who was not there before has sat down with the party.')}</p>
-  <p class="wager-goal">${wagerGoal(w)}</p>
-  <div class="cc-two">${side('cc-safe',Tx('If you do'),'+'+gFmt(w.stake),
-    w.prize==='crest'?Tx('and a crest ◆ on top'):Tx('and a bust ♟ on top'))}${
-    side('cc-lose',Tx('If you do not'),'−'+gFmt(w.stake),Tx('It stays in the fire.'))}</div>
-  <p class="small">${Tx('One wager on each expedition.')}</p>
-  ${uiFoot([{label:Tx('Not tonight'),act:'closeModal'},{label:Tx('Take the wager'),act:'takeWager',tone:'primary'}])}`); }
+  <p class="wager-goal">${wagerGoal(w)}</p><p class="small wager-rule">${wagerRule(w)}</p>
+  <div class="cc-two">${side('cc-safe',Tx('If you do'),gFmt(2*w.stake),
+    w.prize==='crest'?Tx('your stake twice over, and a crest ◆'):Tx('your stake twice over, and a bust ♟'))}${
+    side('cc-lose',Tx('If you do not'),Tx('Nothing'),Tx('The stake stays in the fire.'))}</div>
+  <p class="small">${Tx('One wager on each expedition. Once you leave this camp, going home loses it too.')}</p>
+  ${uiFoot([{label:Tx('Not tonight'),act:'closeModal'},{label:Tx('Put down {x}',{x:gFmt(w.stake)}),act:'takeWager',tone:'primary'}])}`); }
 function takeWager(){ const w=wagerOffer(); closeModal(); if(!w)return;
  EXP.wager={...w,room:EXP.room,heroes:partyHeroes().length}; EXP.wagered=true; EXP.gold-=w.stake; delete EXP.map.rooms[EXP.room].wager;
  SFX.coin(); showEvent(Tx('The wager stands'),wagerGoal(w),{icon:'wager'}); save(); updateHUD(); }

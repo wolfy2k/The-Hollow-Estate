@@ -80,7 +80,8 @@ function omenBreak(u){ const C=EXP.combat; if(!C||!C.omen||C.omen.by!==u.uid)ret
 /** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open: the next blow that lands on it is a sure
     crit (skillTarget). */
 function omenOpen(u){ u.open=true; floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
- clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u))); }
+ clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u)));
+ tut('open',Tx('You spoiled its big attack, so the foe stands open (the gold sign): the next hit on it is a sure critical.')); }
 /** The hero it was meant for has died: it looks for another, who gets a turn's warning too, or fades. */
 function omenLost(u){ const C=EXP.combat,o=C&&C.omen; if(!o||o.to!==u.uid)return;
  const f=omenFoe(o),p=f&&omenPlan(f);
@@ -95,7 +96,7 @@ async function omenCast(u,p){ const C=EXP.combat,first=!C.omenSeen,band=torchBan
  C.omen={by:u.uid,...p,acts:0,age:0,fast:!first}; C.omenGone=null; u.nextSkill=null;
  const say=omenSay(C.omen,band); if(say){ msgLine(say); clog(say.replace(/<[^>]*>/g,'')); }
  if(band>1)tut('omen',Tx('A shadow is a warning: next round that foe strikes hard. '
-   +'Stop it, or protect whoever wears the red sign.'));
+   +'Stun or kill it to stop it, or tap whoever wears the red sign to see what else helps.'));
  SFX.creak(); updateHUD(); await gsleep(first?TUNE.ms.omenFirst:TUNE.ms.omen); endTurn(); }
 function omenStrike(u,o){ const C=EXP.combat; let ts=omenTargets(o); if(!ts.length){ omenEnd('gone'); return false; }
  const sk=omenSkill(o); let saved=null; u.omenRest=true; u.nextSkill=null;
@@ -135,6 +136,11 @@ function foeHabit(u){ const all=WIND_ALL.includes(u.key); return {
 function omenNote(u){ const o=EXP.combat&&EXP.combat.omen,f=o&&omenFoe(o),band=torchBand(); if(!f||band<1)return '';
  if(u.uid===o.by)return Tx('It strikes hard next round. Stun or kill it to stop it.');
  if(band<2||!omenTargets(o).includes(u))return ''; const p={who:esc(f.name)};
- return {wind:Tx('{who} strikes here next round: a heavy blow.',p),hunt:Tx('{who} leaps at this hero next round.',p),
-  dread:Tx('{who} will frighten this hero next round: +{n} stress.',{...p,n:Math.round(TUNE.omen.dread*TUNE.stress.enemyMult)}),
-  drag:Tx('{who} drags this hero to rank {n} next round.',{...p,n:Math.min(o.dest,liveHeroes().length)})}[o.kind]; }
+ // what is coming, then what helps: no guard catches a heavy blow, it hits whoever stands there
+ return {wind:WIND_ALL.includes(f.key)?Tx('{who} strikes the whole party next round. Heal and block, or stop it.',p)
+   :Tx('{who} strikes the front two next round. Step back or block, or stop it.',p),
+  hunt:Tx('{who} leaps at this hero next round. Heal them, or let a guard catch it.',p),
+  dread:Tx('{who} frightens this hero next round: +{n} stress. Calm them, or let a guard catch it.',
+   {...p,n:Math.round(TUNE.omen.dread*TUNE.stress.enemyMult)}),
+  drag:Tx('{who} drags this hero to rank {n} next round. A guard can catch it.',
+   {...p,n:Math.min(o.dest,liveHeroes().length)})}[o.kind]; }

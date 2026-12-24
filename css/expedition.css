@@ -634,6 +634,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .cc-alt{margin:10px 0 0;font-size:calc(14px*var(--ts,1));opacity:.85}
 .modal .cc-side{margin-top:12px}
 .wager-goal{margin:12px 0 0;font-weight:700;font-size:calc(19px*var(--ts,1));color:var(--main)}
+.wager-rule{margin:3px 0 0}
 .cc-lose .cc-total{color:#eda797}
 .cc-two{display:flex;gap:18px}.cc-two .cc-side{flex:1 1 0;min-width:0}
 /* the camp sign's quest chooser (gateHTML): fixed card layout, so picking a quest never changes the dialog's height */

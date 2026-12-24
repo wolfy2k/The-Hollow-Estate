@@ -13,6 +13,8 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
 - **No hero at Death's Door is ever chosen** (chance hits may still find one).
 - **Ordinary attacks are not announced.** The small intent labels stay only in bosses' rooms and on the White Alpha, which the plan left as they were (`plainIntent`).
 - **A tap on a figure** opens its card (`unitInfo`, css `.who`): as tall as its words, the news first (what strikes next round, "open"), then states, habit and numbers. Never cut a line there.
+  A hero's card also says what helps against the blow that is coming (step back or block, heal, calm, a guard): a guard does **not** catch a heavy blow, so no text may promise it.
+- **First-time tips:** the first shadow, the first open foe, the first wager. Nothing else is announced (owner).
 - **The light:** Bright and Dim show the shadow, whom it means and the sign; Flickering only that something stands behind the foe; Pitch Black gives no warning.
 - **The kinds come in one after another** (`TUNE.omen.from`, camp level of the fight): winds up 1, hunts 3, drags 6, frightens 12. Nothing announces it; only the very first shadow gets one sentence.
 

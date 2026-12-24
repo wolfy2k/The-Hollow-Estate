@@ -11,11 +11,13 @@
 
   async function offerCheck() {
     await toExterior({ start: '6', camp: '6' }); await restAtCamp(); if (EXP.map.rooms[EXP.room].wager) return 'the camp the party set out from offers a wager';
+    await toExterior({ start: '0', camp: '2' }); await restAtCamp(); if (EXP.map.rooms[EXP.room].wager) return 'an offer before Camp ' + TUNE.wager.from;
     let room = await atFire('quick'); if (!room) return 'no offer after the rest'; if (!$('#action-bar [data-act=showWager]')) return 'no card in the dock';
     const g = EXP.gold; showWager(); if (!$('#modal-root [data-act=takeWager]')) return 'no window'; takeWager();
     if (EXP.gold !== g - 200 || !EXP.wager || $('#modal-root').innerHTML) return 'the stake did not leave the purse';
     if ($('#action-bar [data-act=showWager]') || wagerOffer()) return 'a second wager on one trip';
     if (!/Wager/.test($('#hud-title').textContent)) return 'the top bar does not show it';
+    toggleLoot(); const pack = $('#minimap').textContent; toggleLoot(); if (!pack.includes(wagerGoal(EXP.wager)) || !pack.includes(wagerRule(EXP.wager))) return 'the Pack does not repeat its rules';
     if (campStakes().total !== g) return 'riding home from this very camp would not give the stake back';
     wagerLeave(); if (EXP.gold !== g || EXP.wager) return 'it did not come back';
     room = await atFire('quick'); EXP.gold = 50; updateHUD(); return !wagerOffer() || 'an offer the party cannot pay'; }
