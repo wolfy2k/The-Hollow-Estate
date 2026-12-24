@@ -11,11 +11,11 @@ import { ROAD_DEFAULTS } from './road.mjs';
 import { parseCan } from './player.mjs';
 import { parseSets } from './engine.mjs';
 
-const PLAYERS = { careless: { par: 0.55, works: [], sloppy: 0.3 }, strong: { par: 0.6 } };
+const PLAYERS = { careless: { par: 0.55, works: [], sloppy: 0.3 }, strong: { par: 0.6 }, sly: { par: 0.6 } }; // sly = strong, and dodges fights to win a wager
 
 if (!isMainThread) parentPort.on('message', async j => {
   const c = await oneCampaign({ weeks: j.weeks, every: 1e9, bot: 'smart', record: true },
-    { ...POLICY, ...PLAYERS[j.player], judge: true, can: parseCan('player') }, { ...ROAD_DEFAULTS }, j.set, j.seed);
+    { ...POLICY, ...PLAYERS[j.player], judge: true, can: parseCan('player') }, { ...ROAD_DEFAULTS, dodge: j.player === 'sly' }, j.set, j.seed);
   parentPort.postMessage({ i: j.i, r: { hist: c.hist, fights: c.fights, wagers: c.wagers } }); });
 
 const med = v => (v.length ? [...v].sort((a, b) => a - b)[(v.length - 1) >> 1] : '-');
@@ -54,6 +54,6 @@ export async function runFun({ seeds, seed, set, vs, players, weeks }) {
     console.log(`${name} | ${player}: ${boss('boss', 'Steward')}  ${boss('perkmistr', 'Perkmistr')}  ${boss('krakonos', 'Krakonoš')}  heroes lost ${until(h => h.dead)}`);
     console.log('   all   ' + fightsLine(G, () => 0, end)); console.log('   last  ' + fightsLine(G, mid, end));
     const W = G.flatMap(c => c.wagers.filter(x => x.week <= end(c))), one = (V, n) => `${n} ${V.length ? `${pct(V.filter(x => x.end === 'won').length, V.length)} of ${V.length}` : '-'}`;
-    console.log(`   wagers a campaign ${(W.length / seeds).toFixed(1)}  won: ${one(W, 'all')}, ${['quick', 'whole', 'oil'].map(k => one(W.filter(x => x.kind === k), k)).join(', ')}`
+    console.log(`   wagers a campaign ${(W.length / seeds).toFixed(1)}  won: ${one(W, 'all')}, ${['quick', 'hard', 'whole'].map(k => one(W.filter(x => x.kind === k), k)).join(', ')}`
       + `  gold a campaign ${Math.round(W.reduce((a, x) => a + (x.end === 'won' ? x.stake : -x.stake), 0) / seeds)}`); }));
 }

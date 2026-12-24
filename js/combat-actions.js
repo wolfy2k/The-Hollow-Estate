@@ -67,7 +67,6 @@ function combatProvs(u,C){ if(C.provUsed)return [];
 /** Use one item from the belt: free, once per turn, and only if it would help (combatProvs). */
 function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
  if(!u||u.side!=='hero'||C.phase!=='player'||!combatProvs(u,C).some(([k])=>k===kind))return;
- if(kind==='oil'&&wagerOil())return;
  const kb=!!document.activeElement&&!!document.activeElement.closest('#action-bar');
  C.provUsed=true; if(kind!=='oil')EXP.prov[kind]--; // pourOil takes its own
  if(kind==='bandage'){delete u.dots.bleed;const a=healUnit(u,RI(2,4),u);
@@ -125,7 +124,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
   const head=wasRoad?Tx('You break back toward the crossroads!'):ext?Tx('You fall back from the foes!'):
     Tx('The party breaks for the corridor!');
-  showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerSlow();
+  showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail();
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});

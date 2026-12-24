@@ -22,12 +22,13 @@
   next camp's pay it gives up.
 - The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
   far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
-- **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): from Camp 3 on, after the rest at a camp reached on this trip (never the first, never the last) the Rest card becomes a wager:
-  win the next fight within 3 rounds (+1 every 10 camps), reach the next camp with every hero alive and above 60 % HP, or reach it without pouring oil. One can be taken per trip; an offer may be left.
-  The stake is what the camp paid (30 % of it for "no oil") and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it. Riding home from that very camp gives
-  the stake back, any other way home leaves it. The first tap on the oil warns.
-  The player is told everything where it matters: the window says what counts (ambushes, fleeing, when HP is counted) and that going home later loses it, its button names the sum, the Pack repeats the rules while it runs. Measured (careless / strong, 60 campaigns): won 59 / 70 %, 73 / 71 %, 85 / 92 %; about
-  +4,300 g over a campaign, bosses and deaths unchanged.
+- **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): from Camp 3 on, after the rest at a camp reached on this trip (never the first, never the last) the Rest card
+  becomes a wager; one can be taken per trip, an offer may be left. **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes (measured: 85 and
+  93 %). Now: *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes, the three-sword board, within 2 rounds more; every fight crossroads then has such a board), *whole* (win a fight, then arrive
+  with every hero alive and above 65 % HP). Fleeing any fight loses it; all end at the next camp.
+  The stake is what the camp paid and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it, red when it is about to be lost. Riding home from that very camp
+  gives the stake back, any other way home leaves it. The player is told everything where it matters: the window says what counts, its button names the sum, the Pack repeats the rules while it runs.
+  Measured (careless / strong / a player who dodges fights once he has won one): quick 61 / 64 / 59 %, hard 50 / 54 / 60 %, whole 49 / 47 / 57 %; about +1,100 to +2,200 g over a campaign, bosses and deaths unchanged.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
   Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
   says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from

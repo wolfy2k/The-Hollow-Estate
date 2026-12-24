@@ -102,7 +102,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-input.js (154) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (183) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (320) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
-- js/expedition-wager.js (79) Wagers by the camp fire: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
+- js/expedition-wager.js (87) Wagers by the camp fire: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
 - js/expedition-dark.js (54) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (53) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
 - js/expedition-exterior.js (292) Endless exterior expedition ("The Mountain Road"): lazy forward-only
@@ -114,7 +114,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-finish.js (217) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (193) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-rules.js (114) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
-- js/combat-actions.js (151) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+- js/combat-actions.js (150) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (144) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (147) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (313) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
@@ -133,7 +133,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-smoke.js (1015) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (172) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
-- dev/dev-wager.js (44) ; run inside smoke(), suite tag "road" / "wager").
+- dev/dev-wager.js (49) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (357) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
 - dev/types.d.ts (287) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:51 WorkSite:66 LangPack:74 Named:76 Skill:78 HeroClass:81 Curio:85 Unit:88 Provision:110 Mission:114 Place:122 RoadLeg:124 Msg:130 GainChip:132 Omen:136 Combat:138 Room:148 Wager:167 Expedition:170 Game:206 BuildJob:245 VisitState:251 VisitRow:255 VisitOpt:256 Visitor:257 UIState:263
 
@@ -144,4 +144,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (754) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:90 · Over the map: plan tray, first steps:127 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):135 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:175 · Pages in modals:193 · Supplies page: storehouse list, curios beside the heirloom broker:314 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:344 · Life:403 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:743
 
-Total JS: 19824 lines in 116 files.
+Total JS: 19831 lines in 116 files.

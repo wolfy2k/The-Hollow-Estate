@@ -6,7 +6,7 @@
 /** Pour one oil into the lantern; returns the light really gained (a nearly full lantern takes less). */
 function pourOil(){ const was=Math.round(EXP.torch); EXP.prov.oil--; EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
  return Math.round(EXP.torch)-was; }
-function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil')||wagerOil())return;
+function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return;
  const gain=pourOil(); SFX.sparkle();
  const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
  motes(la.x,la.y,26,'255,190,90');

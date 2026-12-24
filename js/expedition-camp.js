@@ -74,7 +74,7 @@ function assignThreats(rooms){
  const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
  const lv=f.length===1?[RI(1,3)]:[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]; // two foes boards, two distinct levels
  const sh=lv.slice().sort(()=>Math.random()-.5);
- f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; });
+ f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; }); wagerHardBoard(f);
 }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 /** A road foes group's weight for Fit: its threat and mean group size (TUNE.locations.fit.road). */
@@ -305,7 +305,7 @@ function campRideHomeHTML(){
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
     +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}${
-    wagerBack()?' '+Tx('The stake comes back too.'):EXP.wager?' '+Tx('The open wager is lost.'):''}`}</p></div>`;
+    wagerBack()?' '+Tx('The stake comes back too.'):''}`}</p></div>`;
  return `${uiHead(`${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}`)}
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}

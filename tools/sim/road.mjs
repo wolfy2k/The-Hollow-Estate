@@ -42,10 +42,11 @@ function pickBoard(ctx, p) {
   const plain = { treasure: 2, find: 2.5, empty: 3, curio: 4, hidden: 6 };
   const mode = p.boards === 'read' ? 'read' : p.boards !== 'auto' ? p.boards
     : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
-  const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press);
+  const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press), hard = ctx.EXP.wager && ctx.EXP.wager.kind === 'hard';
   const rank = r => { const v = seen(ctx, r);
     if (v.kind === 'milestone') return 0;
     if (v.kind !== 'foes') return plain[v.kind] ?? 5;
+    if (hard && v.threat === 3 && !(v.fit && FITS.indexOf(v.fit.label) > 2)) return 0.5; // the wager wants this one
     if (mode === 'read') { if (v.fit) return (FITS.indexOf(v.fit.label) <= ok ? 1 : 7) + FITS.indexOf(v.fit.label) / 10 + v.threat / 100;
       return v.threat === 0 ? 5 : v.threat < 3 ? 1 + v.threat / 100 : 7; } // unread Fit: take Weak/Foes, avoid Hard; unread size: wary
     return (mode === 'fight' ? 1 : 7) + (v.threat || 2) / 10; };
@@ -83,11 +84,11 @@ async function campCare(w, p) {
 }
 
 /** The fire's wager: a careless player (w.sloppy) tosses a coin; the others take it when it looks won, so they skip some. */
-function takeWager(w) {
+function takeWager(w, p) {
   const ctx = w.ctx, E = ctx.EXP, o = ctx.wagerOffer(); if (!o) return;
   const low = Math.min(...ctx.partyHeroes().map(h => h.hp / ctx.maxHp(h))), fit = fitAt(ctx, 2, 3);
-  const good = o.kind === 'oil' ? E.torch >= 45 : o.kind === 'quick' ? fit === 0 : low > 0.8 && fit === 0;
-  if (w.sloppy ? w.srand() < 0.5 : good) ctx.takeWager();
+  const good = o.kind === 'hard' ? fitAt(ctx, 3, 3) <= 1 && low > 0.7 : o.kind === 'quick' ? fit === 0 : low > 0.8 && fit === 0;
+  if (w.sloppy ? w.srand() < 0.5 : good || (p.dodge && o.kind === 'whole')) ctx.takeWager();
 }
 /** Play one road run from the party's current state (G already set up; ids = 4 ready heroes). Returns a record of the run. */
 export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
@@ -99,9 +100,11 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
   ctx.startExpedition(); await w.settle();
   const E = ctx.EXP, rec = { fights: 0, wins: 0, fled: 0, camps: 0, why: '', hpPct: 0, stressMax: 0, torch: 0, steps: 0 };
   const startN = ids.length, fled = new Set();
+  // --dodge: once a "whole" wager has its won fight, take every way round the foes (fleeing would lose it)
+  const dodging = () => !!(p.dodge && E.wager && E.wager.kind === 'whole' && E.wager.won);
   let guard = 0;
   while (!E.over && ++guard < 2000) {
-    if (!E.combat && !(E.wager && E.wager.kind === 'oil') && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
+    if (!E.combat && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
     if (E.combat) {
       const C0 = E.combat, board = C0.roadAmbush ? null : C0.roomId; rec.fights++;
       // --flee=avoid: flee every roadside ambush, and a Foes board the first time (a second meeting is fought)
@@ -133,12 +136,12 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
       if (why) { await feedBeforeHome(w, p.feed); rec.why = why; snap(ctx, rec); ctx.extractAtMilestone(); await w.settle();
         if (!E.over) throw new Error('Ride Home did not end the run (scene busy?)');
         break; }
-      takeWager(w);
+      takeWager(w, p);
     }
     if (!room.cleared && (room.type === 'treasure' || (room.type === 'curio' && takes(w, p, ctx.findCurio(room.curio))))) {
       await ctx.approachObject(); await w.settle(); room.cleared = true; continue; }
     if (!room.expanded) ctx.expandCrossroads(E.room);
-    const next = pickBoard(ctx, p); if (!next) break;
+    const next = pickBoard(ctx, dodging() ? { ...p, boards: 'dodge' } : p); if (!next) break;
     ctx.moveToRoom(next.id); await w.settle();
   }
   if (!rec.why) { if (!E.over) throw new Error('road run stuck at room ' + E.room); rec.why = 'wipe'; snap(ctx, rec); }

@@ -35,7 +35,7 @@ the definition of every column under it: quote both with any number.
   (50 = the lantern stays Bright). The old bot (`--oilAt=0 --oilCamp=75`) emptied the pack at the camps. Oil is never poured in a fight.
 - **shadows**: with `--can=tactics` (part of `player`) the bot reads an announced big attack as far as the light shows it: it stuns or kills the foe, guards, blocks, heals or calms the one who is meant. Ordinary
   intents are read only in bosses' rooms, like on screen.
-- **judge / sloppy** (`campaign`: `--flee=judge`, `--sloppy=.3`; both in `sim fun`): run only when the fight is not about to be won; that share of turns goes to a random skill on a random target.
+- **judge / sloppy** (`campaign`: `--flee=judge`, `--sloppy=.3`; both in `sim fun`, whose third player `--players=sly` also dodges fights for a wager): run only when the fight is not about to be won; that share of turns goes to a random skill on a random target.
 - Without `--can` the bot uses no combat provisions and does not read intents; it never changes kits. A human plays
   better: read the tables as a floor, and compare rows with each other rather than with how a fight feels.
 

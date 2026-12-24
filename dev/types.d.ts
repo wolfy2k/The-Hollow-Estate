@@ -164,8 +164,8 @@ interface Room {
 }
 
 /** A wager by the camp fire (js/expedition-wager.js): n = its rounds or % HP; once taken: the camp's room, the heroes then alive. */
-interface Wager { kind: 'quick' | 'whole' | 'oil'; camp: number; stake: number; prize: 'crest' | 'bust'; n: number;
-  room?: number; heroes?: number; /** "No oil": the first tap on the oil has warned. */ warned?: boolean }
+interface Wager { kind: 'quick' | 'hard' | 'whole'; camp: number; stake: number; prize: 'crest' | 'bust'; n: number;
+  room?: number; heroes?: number; /** A fight has been won since. */ won?: boolean }
 
 interface Expedition {
   missionId: string; tier: number;

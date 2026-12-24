@@ -172,7 +172,7 @@ function skillStatus(skill,t,tst,fx,ast){
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
- C.round++; wagerSlow(C.round);
+ C.round++; wagerFail(C.round);
  allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
@@ -302,7 +302,7 @@ function victorySpoils(room,ambush,lesson){
  if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket');
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){ gainRelic();
   msg+=` ${Tx('A relic pried from cold fingers.')}`; }
- expLog(Tx('Victory. Spoils: {msg}',{msg})); const bet=wagerQuick();
+ expLog(Tx('Victory. Spoils: {msg}',{msg})); const bet=wagerWin(ambush||!isExterior()?0:room.threat||2);
  showGain(bet?Tx('Victory, and the wager is won'):ambush?Tx('Road cleared'):Tx('Victory'),gainTake()); }
 async function combatWipe(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');

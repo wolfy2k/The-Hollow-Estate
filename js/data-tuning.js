@@ -177,8 +177,8 @@ const TUNE={
  },
  // wagers by the camp fire (js/expedition-wager.js): stake = this share of what the camp paid, per kind; a won one gives it back twice
  // and an heirloom. from: the first camp whose fire offers one (a new player learns the road first)
- // rounds: the limit of "win the next fight", +1 for every campsPerRound camps; hp: % every hero must keep
- wager:{from:3, share:{quick:1,whole:1,oil:.3}, rounds:3, campsPerRound:10, hp:60},
+ // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
+ wager:{from:3, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
