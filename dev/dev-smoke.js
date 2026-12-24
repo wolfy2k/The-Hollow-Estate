@@ -960,12 +960,13 @@
       await DEV.toVillage({ empty: '1' }); const ids = G.roster.slice(0, 2).map(h => h.id);
       if (!$('.vgfire')) return 'no campfire by the Road Gate';
       for (const pts of [[[8, 5], [3, 5]], [[3, 5], [8, 5]], [[6, 2], [3, 4], [7, 6], [2, 8]], [[5, 2], [5.03, 6], [3, 7]]]) {
-        const F = villageWalkFrames(villageGeo(), pts, .5, [0, 0]), last = F.flips.length ? F.flips[F.flips.length - 1][1] : F.face0;
-        const kf = [[0, F.face0], ...F.flips, [1, last]]; // as villageWalkOne animates .vwk-flip
-        if (kf.some((k, i) => i && k[1] !== kf[i - 1][1] && k[0] !== kf[i - 1][0])) return 'walker turns over like paper: ' + JSON.stringify(kf);
+        const T = villageWalkFrames(villageGeo(), pts, .5, [0, 0]).turns; // facing is set by jumps, never tweened through 0
+        if (T[0][0] !== 0 || T.some(([o, f], i) => Math.abs(f) !== 1 || i && (f === T[i - 1][1] || o <= T[i - 1][0]))) return 'walker turns: ' + JSON.stringify(T);
       }
       const walking = () => $$('.vwk.vhero:not(.vidle)').length, idle = () => $$('.vwk.vhero.vidle').length;
       G.stats.expeditions = 1; _vAtFire.clear(); UI.vReturn = ids; render();
+      render(); if ([..._vWalkAnims].some(a => !(/** @type {any} */ (a.effect).target.isConnected))) return 'a walker of the old village still runs';
+      UI.vReturn = ids; _vAtFire.clear(); render();
       if (UI.vReturn || walking() !== 2 || idle()) return `empty village return: ${walking()} walking, ${idle()} at the gate`;
       const kf = /** @type {any} */ ($('.vwk.vhero').getAnimations()[0].effect).getKeyframes()[0].transform;
       const x0 = +kf.match(/translate\(([-\d.]+)px/)[1] / villageGeo().cs;

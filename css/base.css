@@ -143,28 +143,41 @@ body.reduce-motion .smoke{display:none}
 .boot-bar b{display:block;height:100%;background:var(--gold2);transform:scaleX(0);transform-origin:0 50%;transition:transform .25s ease-out}
 @keyframes bootIn{from{opacity:0}}
 #boot.still i,#boot.still canvas{animation:bootIn .01s .3s both}
-/* Snow: foreground on the title (over the painting), but on the hub and
-   embark it falls BETWEEN the painted backdrop and the cards (see below). */
-#snow{position:fixed;inset:0;pointer-events:none;z-index:30}
+#snow{display:none} /* never shown: see js/ui.js */
+/* Falling snow (snowfallHTML, js/ui.js): over the title and over the village map */
+.snowfall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.snowfall i{position:absolute;top:-10px;border-radius:50%;opacity:0;
+ background:radial-gradient(circle,#eef5ff 10%,rgba(206,226,248,.65) 55%,transparent);
+ animation:snowfall linear infinite,snowsway ease-in-out infinite alternate}
+@keyframes snowfall{0%{transform:translate(0,-10px);opacity:0}12%{opacity:var(--so,.45)}88%{opacity:var(--so,.45)}
+ 100%{transform:translate(var(--sx,28px),102vh);opacity:0}}
+@keyframes snowsway{from{translate:calc(var(--sw,12px)*-1)}to{translate:var(--sw,12px)}}
+body.reduce-motion .snowfall{display:none}
 /* Painted backdrop for the management screens, on its own fixed layer
-   under the snow (z 0 < snow z 1 < .screen z 2). A pseudo-element with
+   under the screen (z 0 < .screen z 2). A pseudo-element with
    position:fixed, not background-attachment:fixed (broken on iOS).
    Graded like the canvas bgBackdrop: dark gradient, blur, desaturate. */
 body.bg-embark::before{content:'';position:fixed;inset:-14px;z-index:0;pointer-events:none;
  filter:blur(3px) saturate(.62) brightness(.82);background:linear-gradient(180deg,rgba(5,7,10,.55),rgba(5,7,10,.75) 40%,rgba(5,7,10,.9)),url(../assets/hall.webp) center/cover no-repeat}
-body.bg-embark #snow,body.bg-village #snow{z-index:1}
 body.bg-embark .screen,body.bg-village .screen{position:relative;z-index:2}
-/* edge darkening: the title painting only (first child, so the buttons and the box sit above it, never darkened) */
-.title-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
+/* The painting drifts slowly up and down over what the screen crops of it (none on an upright phone, so there it stands still).
+   Its own layer, moved by transforms only: background-position would repaint the whole screen every frame. The two opposite moves
+   add up to background-position 42% -> 58%. --px/--py: a touch of parallax under the pointer (titleParallax). */
+.title-art{position:absolute;inset:-5px -8px;pointer-events:none;translate:var(--px,0px) var(--py,0px)}
+.title-art::before{content:'';position:absolute;left:0;top:50%;width:100%;aspect-ratio:3/2;min-height:100%;transform:translateY(-50%);
+ background:url(../assets/title.webp) center/cover no-repeat}
+@media (min-aspect-ratio:3/2){.title-art{animation:titleDrift 26s ease-in-out infinite alternate}
+ .title-art::before{animation:titleDriftBack 26s ease-in-out infinite alternate}}
+@keyframes titleDrift{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
+@keyframes titleDriftBack{from{transform:translateY(-42%)}to{transform:translateY(-58%)}}
+/* edge darkening: the title painting only (before the buttons and the box, never over them) */
+.title-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%),
+ linear-gradient(180deg,rgba(5,8,13,.25),transparent 35%,transparent 55%,rgba(5,8,13,.9))}
 .title-screen{
- overflow:hidden;min-height:100dvh;background:url(../assets/title.webp) center/cover no-repeat;
- animation:titleDrift 26s ease-in-out infinite alternate;
- background-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));
+ overflow:hidden;min-height:100dvh;background:var(--ink);
  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
  position:relative}
-@keyframes titleDrift{
- from{background-position:calc(50% + var(--px,0px)) calc(42% + var(--py,0px))}
- to{background-position:calc(50% + var(--px,0px)) calc(58% + var(--py,0px))}}
+.title-screen .snowfall{z-index:30}
 .title-fog{position:absolute;left:-30%;right:-30%;bottom:6%;height:34%;pointer-events:none;mix-blend-mode:screen;
  background:radial-gradient(ellipse 42% 62% at 28% 60%,rgba(190,215,240,.16),transparent 70%),
   radial-gradient(ellipse 46% 58% at 72% 46%,rgba(170,200,235,.13),transparent 70%);
@@ -172,7 +185,6 @@ body.bg-embark .screen,body.bg-village .screen{position:relative;z-index:2}
 @keyframes titleFog{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
 body.reduce-motion .title-fog{animation:none}
 .title-box{transform:translate(calc(var(--px,0px)*-.35),calc(var(--py,0px)*-.35));transition:transform .35s ease-out}
-.title-screen:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,13,.25),transparent 35%,transparent 55%,rgba(5,8,13,.9))}
 [data-act]{cursor:pointer} /* the dialog backdrop (.modal-wrap, data-act="modalBackdrop") resets this, or every dialog would inherit it */
 button[data-act]:disabled{cursor:not-allowed}
 .title-box{position:relative;text-align:center;max-width:760px;padding:24px 16px 0}
@@ -223,7 +235,7 @@ button[data-act]:disabled{cursor:not-allowed}
 
 .tag.pos{color:#9fe8b0}.tag.neg{color:#ffab9e}.tag.aff{color:#ff8a7a;font-weight:700}.tag.vir{color:#7fe0d2;font-weight:700}
 .small{font-size:var(--fs-meta);color:var(--dim)}
-body.reduce-motion .title-screen,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
+body.reduce-motion .title-art,body.reduce-motion .title-art::before,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
 body.reduce-motion #midstrip,body.reduce-motion #skill-bar{transition:none}
 .obj-prog{margin-top:3px;max-width:230px}
 .obj-prog i{display:block;height:100%;background:linear-gradient(90deg,#b3541e,#ffd76a);transition:width .5s}

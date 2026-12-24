@@ -6,8 +6,7 @@
 /* ============================== TITLE & HUB ============================== */
 function render(){ // a re-render rebuilds the DOM: put keyboard focus back on the same control
  const f=/** @type {any} */(document.activeElement),fa=f&&f.dataset&&f.dataset.act?[f.dataset.act,f.dataset.a1,f.dataset.a2]:null,scr=UI.screen;
- // painted backdrop layer (body::before) + snow between painting and cards
- document.body.classList.toggle('bg-village',scr==='hub');
+ document.body.classList.toggle('bg-village',scr==='hub'); villageWalksEnd();
  if(scr!=='hub'&&$('#modal-root .vmodal'))closeModal(); // a village page never follows the player out of the village
  if(UI.screen==='title')renderTitle();
  else if(UI.screen==='hub')renderVillage();
@@ -15,7 +14,8 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
- $('#app').innerHTML=`<div class="title-screen"><div class="title-vignette"></div>${fsBtn({flat:true,cls:'title-fs'},false)}
+ $('#app').innerHTML=`<div class="title-screen"><div class="title-art"></div><div class="title-vignette"></div>
+  ${fsBtn({flat:true,cls:'title-fs'},false)}
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">${Tx('BENEATH THE MOUNTAIN')} · ${Tx('EST. NEVER')}</div>
   <h1 class="game-title">${Tx('THE HOLLOW<br>ESTATE')}</h1>
@@ -26,7 +26,9 @@ function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;ap
     Tx('A gothic party RPG of lantern-light, stress and permadeath')} · ${Tx('progress is saved in this browser')}</p></div>
  ${uiFoot([saved&&{label:Tx('Continue — Week {week}',{week:saved.week}),act:'continueGame',tone:'primary'},
    {label:Tx('New Campaign'),act:'newGame',tone:saved?'':'primary'},{label:Tx('How to Play'),act:'showHelp'},
-   {label:Tx('Settings'),act:'showSettings'}],{lead:true,cls:'title-bar'})}</div>`; }
+   {label:Tx('Settings'),act:'showSettings'}],{lead:true,cls:'title-bar'})}
+ ${snowfallHTML(Math.round(Math.min(130,innerWidth/9)*(innerWidth<560?.5:1)),fxRandom, // phones: half the flakes
+   {size:[1.8,5.4],secs:[14,40],drift:[-20,20],sway:26,alpha:[.5,.8]})}</div>`; }
 function titleParallax(e,el){ if(reducedMotion())return;
  const r=el.getBoundingClientRect();
  const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;

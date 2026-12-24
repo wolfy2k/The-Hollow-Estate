@@ -23,13 +23,8 @@ function villageMistHTML(geo){
  return out.join('')+`<i class="vhaze" style="${hz}"></i>`; }
 
 /** Gentle drifting nocturnal snowflakes across the map viewport (deterministic, hidden in reduced-motion). */
-function villageSnowHTML(){
- const r=villageRng(villageHash('vsnowflakes')),out=[];
- for(let i=0;i<26;i++){ const x=(r()*100).toFixed(1),sz=(2.2+r()*3.4).toFixed(1),dur=(9+r()*9).toFixed(1);
-  const del=-(r()*18).toFixed(1),dx=((r()-.32)*90).toFixed(0),op=(.24+r()*.42).toFixed(2);
-  out.push(`<i style="left:${x}%;width:${sz}px;height:${sz}px;--sx:${dx}px;--so:${op};`
-   +`animation-duration:${dur}s;animation-delay:${del}s"></i>`); }
- return `<div class="vsnow" aria-hidden="true">${out.join('')}</div>`; }
+function villageSnowHTML(){ return snowfallHTML(26,villageRng(villageHash('vsnowflakes')),
+ {size:[2.2,5.6],secs:[9,18],drift:[-29,61],sway:4,alpha:[.24,.66]}); }
 
 /** Cumulative arc length along a polyline (cells). */
 function villageArc(pts){ const a=[0];
@@ -50,21 +45,30 @@ function villageLaneRoute(P){
   if(villageArc(pts).pop()>=2.8)return pts; }
  return null; }
 
-/** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing.
+/** Keyframes that walk a route at `speed` cells/s: position and smooth door fade; and what changes by jumps, as [offset, value]:
+ *  `rows` the z-index wherever the walker passes to another row of depth (nearer houses occlude), `turns` the way he faces.
+ *  Never animate those two: the browser can move a figure without the page, but an animated z-index, or an animation that
+ *  changes nothing for a while (a mirror between two turns), makes it update the whole map 60 times a second.
  *  `fin`: how many cells the fade-in takes (a long one = emerging out of the night haze rather than popping in). */
 function villageWalkFrames(geo,pts,speed,fade,fin=.36){
- const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[];
- // start facing the way the route first really heads sideways; every turn after that is an instant mirror (two keyframes
- // at the same offset), never a scaleX tween through 0 that would turn the figure over like a sheet of paper
- const p1=pts.find(p=>Math.abs(p[0]-pts[0][0])>.05),face0=p1&&p1[0]<pts[0][0]?-1:1;
- let seg=1,face=face0,lastX=pts[0][0];
+ const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],rows=[];
+ // start facing the way the route first really heads sideways; every turn after that is an instant mirror
+ const p1=pts.find(p=>Math.abs(p[0]-pts[0][0])>.05),turns=[[0,p1&&p1[0]<pts[0][0]?-1:1]];
+ let seg=1,lastX=pts[0][0];
  for(let i=0;i<=n;i++){ const d=L*i/n; while(seg<arc.length-1&&arc[seg]<d)seg++;
   const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]];
   const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d/fin,fade&&fade[1]?1e9:(L-d)/.36),0,1);
-  frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2),
-   zIndex:String(10+Math.max(0,Math.floor(y-VMARGIN-1.45)))});
-  if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
- return {frames,dur:L/speed*1000,flips,face0}; }
+  frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2)});
+  const z=10+Math.max(0,Math.floor(y-VMARGIN-1.45)); if(!rows.length||rows[rows.length-1][1]!==z)rows.push([i/n,z]);
+  if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==turns[turns.length-1][1])turns.push([i/n,f]); lastX=x; } }
+ return {frames,dur:L/speed*1000,turns,rows}; }
+/** Apply [offset, value] jumps in step with a figure's animation: one timer per change, read from the animation's own clock. */
+function villageJumps(el,an,rows,dur,delay,set){ let i=0;
+ const step=()=>{ if(!el.isConnected)return; const at=(Number(an.currentTime)-delay)/dur;
+  while(i<rows.length-1&&rows[i+1][0]<=at)i++;
+  set(rows[i][1]);
+  if(i<rows.length-1)setTimeout(step,Math.max(30,(rows[i+1][0]-at)*dur)); }; // check-ok: real-time ambience, not game flow
+ step(); }
 
 /** Weighted pick of a walker kind (cosmetic RNG). */
 function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
@@ -72,7 +76,7 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
+ const {frames,dur,turns,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
  const v=FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
@@ -80,10 +84,11 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
   +(h?` data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}"`:'')
   +`>${glow}<i class="vwk-flip"><i class="vwk-fig">${art}</i></i></i>`);
  const el=w.lastElementChild; _vWalkN++; if(h)_vHeroOut.add(h.id);
- const last=flips.length?flips[flips.length-1][1]:face0;
- el.querySelector('.vwk-flip').animate([{transform:`scaleX(${face0})`,offset:0},
-  ...flips.map(([o2,f])=>({transform:`scaleX(${f})`,offset:o2})),{transform:`scaleX(${last})`,offset:1}],{duration:dur,delay:d});
- el.animate(frames,{duration:dur,delay:d,easing:'linear',fill:o.stay?'forwards':'none'}).onfinish=()=>{
+ const flip=/** @type {HTMLElement} */(el.querySelector('.vwk-flip'));
+ const an=el.animate(frames,{duration:dur,delay:d,easing:'linear',fill:o.stay?'both':'backwards'});
+ villageJumps(el,an,rows,dur,d,z=>{ el.style.zIndex=String(z); });
+ villageJumps(flip,an,turns,dur,d,f=>{ flip.style.transform=`scaleX(${f})`; });
+ _vWalkAnims.add(an); an.onfinish=()=>{ _vWalkAnims.delete(an);
   if(!o.stay)el.remove(); if(o.done)o.done(el); if(h&&!o.stay)_vHeroOut.delete(h.id);
   if(gen===_vWalkGen)_vWalkN--; };
  return dur; }
@@ -103,9 +108,14 @@ function villageSpawnWalker(geo,gen,mid){
 /** Most walkers at once: grows with the village stage. */
 function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
+const _vWalkAnims=/** @type {Set<Animation>} */(new Set());
+/** Stop every walk of the village that was. The browser runs an animation whose figure has left the page on the page's own
+ *  thread until it ends, 60 updates a second for up to half a minute, so this comes with every new screen (render). */
+function villageWalksEnd(){ _vWalkAnims.forEach(a=>{ a.onfinish=null; a.cancel(); }); _vWalkAnims.clear(); }
 /** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- clearTimeout(_vWalkT); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
+ clearTimeout(_vWalkT); villageWalksEnd(); const gen=++_vWalkGen; _vWalkN=0; _vHeroOut.clear();
+ villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more

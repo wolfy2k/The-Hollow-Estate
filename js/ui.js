@@ -1,23 +1,19 @@
 /* The Hollow Estate · js/ui.js
-   Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
+   Falling snow, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== SNOW ============================== */
-(function(){ const cv=$('#snow'),ctx=cv.getContext('2d'); let W=0,H=0,flakes=[];
- function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;
-  // phones: half the flakes
-  flakes=Array.from({length:Math.min(130,W/9)*(W<560?.5:1)},()=>({x:fxRandom()*W,y:fxRandom()*H,r:FR(.8,2.6),s:FR(.25,.95),ph:FR(0,6.28)}));}
- size(); addEventListener('resize',size);
- cv.addEventListener('contextrestored',canvasesLost);
- (function tick(t){ // the game shell covers this canvas in the estate: don't
-  // burn GPU on an invisible full-screen layer while the dungeon renders
-  if(UI.screen==='expedition'){ if(cv._dirty){ctx.clearRect(0,0,W,H);cv._dirty=false;}
-   requestAnimationFrame(tick);return; }
-  cv._dirty=true; ctx.clearRect(0,0,W,H); if(document.body.classList.contains('reduce-motion')){requestAnimationFrame(tick);return;} ctx.fillStyle='rgba(230,240,255,.75)';
-  for(const f of flakes){ f.y+=f.s; f.x+=Math.sin(t/1400+f.ph)*.35; if(f.y>H+4){f.y=-4;f.x=fxRandom()*W}
-   ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.28);ctx.fill(); }
-  requestAnimationFrame(tick); })(0); })();
+/* #snow is a canvas nobody sees: the one canvas that is always on the page, so it hears when the browser drops every canvas's pixels. */
+(function(){ const cv=/** @type {HTMLCanvasElement} */($('#snow')); cv.width=cv.height=256; cv.getContext('2d').fillRect(0,0,1,1);
+ cv.addEventListener('contextrestored',canvasesLost); })();
+/** Falling snow over a screen: `n` flakes that the browser's compositor moves by itself (css .snowfall), so it costs the page nothing
+ *  per frame. `r`: random 0..1 · size, secs (one fall), drift (px sideways per fall), alpha: ranges [from, to]; sway: px to each side. */
+function snowfallHTML(n,r,{size,secs,drift,sway,alpha}){ const at=([a,b])=>a+r()*(b-a),out=[];
+ for(let i=0;i<n;i++){ const x=(r()*100).toFixed(1),d=at(size).toFixed(1),T=at(secs),dx=at(drift).toFixed(0);
+  out.push(`<i style="left:${x}%;width:${d}px;height:${d}px;--sx:${dx}px;--sw:${sway}px;--so:${at(alpha).toFixed(2)};`
+   +`animation-duration:${T.toFixed(1)}s,4.4s;animation-delay:-${(r()*T).toFixed(1)}s,-${(r()*9).toFixed(1)}s"></i>`); }
+ return `<div class="snowfall" aria-hidden="true">${out.join('')}</div>`; }
 /* ============================== SHARED UI ============================== */
 /* Fullscreen is a view setting only — never written to the save.
    Real fullscreen is requested on the whole page (documentElement),

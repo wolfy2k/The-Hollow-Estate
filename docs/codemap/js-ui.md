@@ -1,3 +1,3 @@
-# js/ui.js · 115 lines
-Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
-Functions: fsElement:36 fsSupported:37 fsWebview:39 fsAvailable:40 fsOn:41 fsLabel:42 fsBtn:44 syncFsButtons:48 fsRelayout:52 exitFs:57 fsViewportSane:60 fsBail:69 fsHealthCheck:70 toggleFullscreen:76 onFsChange:105
+# js/ui.js · 111 lines
+Falling snow, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen.
+Functions: snowfallHTML:12 fsElement:32 fsSupported:33 fsWebview:35 fsAvailable:36 fsOn:37 fsLabel:38 fsBtn:40 syncFsButtons:44 fsRelayout:48 exitFs:53 fsViewportSane:56 fsBail:65 fsHealthCheck:66 toggleFullscreen:72 onFsChange:101
