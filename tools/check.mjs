@@ -110,6 +110,20 @@ for (const [f, text] of css) {
   for (const m of t.matchAll(/:hover/g)) err(`css/${f}:${lineOf(t, m.index)}  :hover outside @media (hover:hover) and (pointer:fine){..}: it would stay lit after a tap`);
 }
 
+/* 5. What moves without end may cost a phone nothing (docs/PERFORMANCE.md): an infinite animation changes only transform and opacity
+   (the GPU moves the finished picture; anything else repaints the page in every frame), and its box has no filter or blend mode
+   (one more render pass per frame). Annotate a deliberate exception with a check-ok comment on the rule's first line. */
+{ const moves = {}, all = css.map(([, t]) => t.replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+  for (const m of all.matchAll(/@keyframes ([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)/g))
+    moves[m[1]] = [...m[2].matchAll(/\{([^{}]*)\}/g)].flatMap(b => b[1].split(';').map(d => d.split(':')[0].trim()).filter(Boolean));
+  for (const [f, text] of css) {
+    const t = text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' ')), raw = text.split('\n');
+    for (const m of t.matchAll(/([^{}]+)\{([^{}]*animation:[^{}]*\binfinite\b[^{}]*)\}/g)) {
+      const n = lineOf(t, m.index + m[1].length), sel = m[1].trim().slice(-60); if (/check-ok/.test(raw[n - 1])) continue;
+      const bad = Object.keys(moves).filter(k => new RegExp(`[\\s,:]${k}\\s`).test(m[2])).flatMap(k => moves[k]).filter(p => !/^(transform|opacity|translate|scale|rotate|animation-timing-function)$/.test(p));
+      if (bad.length) err(`css/${f}:${n}  endless animation of ${[...new Set(bad)].join(', ')} (${sel}): repaints every frame, animate transform or opacity`);
+      if (/(?:^|;|\s)(?:filter|backdrop-filter|mix-blend-mode)\s*:(?!\s*(?:none|normal))/.test(m[2])) err(`css/${f}:${n}  filter or blend mode on an endless animation (${sel}): a render pass every frame`); } } }
+
 /* 5a. Texts: every Tx() is a literal the tool can collect, and the language packs fit (tools/texts.mjs). */
 try { execFileSync(process.execPath, [join(ROOT, 'tools/texts.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' }); }
 catch (e) { for (const l of String(e.stdout || e.message).split('\n').filter(Boolean)) err(l.replace(/^ERROR /, '')); }

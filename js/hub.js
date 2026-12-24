@@ -16,7 +16,8 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
  if(fa&&scr!=='expedition'&&scr!=='title'){ const n=$$('#app [data-act]').find(e=>e.dataset.act===fa[0]&&e.dataset.a1===fa[1]&&e.dataset.a2===fa[2]);
   if(n&&n.focus)n.focus({preventScroll:true}); } }
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
- $('#app').innerHTML=`<div class="title-screen"><div class="title-vignette"></div>${fsBtn({flat:true,cls:'title-fs'},false)}
+ $('#app').innerHTML=`<div class="title-screen"><div class="title-art"><i></i></div>
+  <div class="title-vignette"></div>${fsBtn({flat:true,cls:'title-fs'},false)}
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">${Tx('BENEATH THE MOUNTAIN')} · ${Tx('EST. NEVER')}</div>
   <h1 class="game-title">${Tx('THE HOLLOW<br>ESTATE')}</h1>

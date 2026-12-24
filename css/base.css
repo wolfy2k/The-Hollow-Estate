@@ -126,11 +126,6 @@ button.btn-flat:focus-visible{outline-offset:-3px}
 .hpbar:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(0,0,0,.75) calc(25% - 1px) 25%)}
 .stressbar i{background:repeating-linear-gradient(45deg,#e8e8e8 0 6px,#9aa4b5 6px 12px)}
 .stressbar.hot i{background:repeating-linear-gradient(45deg,#ffb03a 0 6px,#c94a2a 6px 12px)}
-.smoke{position:absolute;width:90px;height:90px;border-radius:50%;pointer-events:none;filter:blur(14px);
- background:radial-gradient(circle,rgba(200,215,235,.34),transparent 65%);animation:smokeRise 7s ease-in-out infinite}
-.smoke.s2{animation-delay:2.4s;width:70px;height:70px}.smoke.s3{animation-delay:4.6s;width:60px;height:60px}
-@keyframes smokeRise{0%{transform:translateY(14px) scale(.7);opacity:0}35%{opacity:.85}100%{transform:translateY(-64px) translateX(26px) scale(1.5);opacity:0}}
-body.reduce-motion .smoke{display:none}
 /* ===== Backdrops & Title Screen ===== */
 #app{min-height:100dvh;position:relative}
 /* Loading screen (made and removed by the boot script in index.html) */
@@ -155,15 +150,19 @@ body.bg-embark .screen,body.bg-village .screen{position:relative;z-index:2}
 /* edge darkening: the title painting only (first child, so the buttons and the box sit above it, never darkened) */
 .title-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
 .title-screen{
- overflow:hidden;min-height:100dvh;background:url(../assets/title.webp) center/cover no-repeat;
- animation:titleDrift 26s ease-in-out infinite alternate;
- background-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));
+ overflow:hidden;min-height:100dvh;isolation:isolate;
  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
  position:relative}
+/* the painting, as large as background-size:cover would make it (1920x1280), in a box of its own that the GPU slides: a drifting
+   background-position painted the whole screen anew in every frame (docs/PERFORMANCE.md) */
+.title-art{position:absolute;inset:0;z-index:-1;overflow:hidden;container-type:size;pointer-events:none}
+.title-art i{position:absolute;left:0;top:0;width:max(100vw,100vh*1.5000);width:max(100cqw,100cqh*1.5000);aspect-ratio:1920/1280;
+ background:url(../assets/title.webp) 0 0/100% 100%;translate:var(--px,0px) var(--py,0px);
+ transform:translate(calc(50cqw - 50%),calc(50cqh - 50%));animation:titleDrift 26s ease-in-out infinite alternate}
 @keyframes titleDrift{
- from{background-position:calc(50% + var(--px,0px)) calc(42% + var(--py,0px))}
- to{background-position:calc(50% + var(--px,0px)) calc(58% + var(--py,0px))}}
-.title-fog{position:absolute;left:-30%;right:-30%;bottom:6%;height:34%;pointer-events:none;mix-blend-mode:screen;
+ from{transform:translate(calc(50cqw - 50%),calc(42cqh - 42%))}
+ to{transform:translate(calc(50cqw - 50%),calc(58cqh - 58%))}}
+.title-fog{position:absolute;left:-30%;right:-30%;bottom:6%;height:34%;pointer-events:none;
  background:radial-gradient(ellipse 42% 62% at 28% 60%,rgba(190,215,240,.16),transparent 70%),
   radial-gradient(ellipse 46% 58% at 72% 46%,rgba(170,200,235,.13),transparent 70%);
  animation:titleFog 17s ease-in-out infinite alternate}
@@ -221,13 +220,13 @@ button[data-act]:disabled{cursor:not-allowed}
 
 .tag.pos{color:#9fe8b0}.tag.neg{color:#ffab9e}.tag.aff{color:#ff8a7a;font-weight:700}.tag.vir{color:#7fe0d2;font-weight:700}
 .small{font-size:var(--fs-meta);color:var(--dim)}
-body.reduce-motion .title-screen,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
+body.reduce-motion .title-art i,body.reduce-motion .unit img,body.reduce-motion .stage .lantern{animation:none!important}
 body.reduce-motion #midstrip,body.reduce-motion #skill-bar{transition:none}
 .obj-prog{margin-top:3px;max-width:230px}
 .obj-prog i{display:block;height:100%;background:linear-gradient(90deg,#b3541e,#ffd76a);transition:width .5s}
 .obj-prog.done i{background:linear-gradient(90deg,#2f6b3a,#8affb0)}
 .ot-sep,.ot-m{display:inline}.os-short{display:none}
-.title-glow{position:absolute;left:50%;bottom:12%;width:min(720px,90vw);height:300px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse,rgba(255,176,66,.20),transparent 65%);mix-blend-mode:screen;animation:titleGlow 3.4s ease-in-out infinite}
+.title-glow{position:absolute;left:50%;bottom:12%;width:min(720px,90vw);height:300px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse,rgba(255,176,66,.20),transparent 65%);animation:titleGlow 3.4s ease-in-out infinite}
 @keyframes titleGlow{0%,100%{opacity:.75}38%{opacity:1}62%{opacity:.82}}
 body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{color:#ff8a7a}.tealc{color:#7fd4c9}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

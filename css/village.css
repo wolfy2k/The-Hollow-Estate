@@ -52,12 +52,15 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vport .vws.vsite .vl{bottom:auto;top:66%}
 .vbuild .vws{pointer-events:auto;opacity:1}
 .vplot{z-index:16;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(232,207,148,.85);border-radius:12px;
- background:rgba(232,207,148,.14);animation:vplot-pulse 1.8s ease-in-out infinite}
+ background:rgba(232,207,148,.14)}
+.vplot::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:10px;background:rgba(232,207,148,.14);
+ animation:vplot-pulse 1.8s ease-in-out infinite}
 .vplot span{font-family:Cinzel,serif;font-weight:700;font-size:calc(clamp(10px,var(--cs)*.2,15px)*var(--ts,1));letter-spacing:.06em;color:#f4e6c8;
  text-shadow:0 1px 3px #000;background:rgba(14,13,12,.86);border-radius:3px;padding:3px 10px}
 .vplot:focus-visible{background:rgba(127,212,160,.22);border-color:#7fd4a0}
 @media (hover:hover) and (pointer:fine){.vplot:hover{background:rgba(127,212,160,.22);border-color:#7fd4a0}}
-@keyframes vplot-pulse{50%{background:rgba(232,207,148,.26)}}
+@keyframes vplot-pulse{0%,100%{opacity:0}50%{opacity:1}}
+body.reduce-motion .vplot::before{animation:none;opacity:0}
 body.reduce-motion .vplot{animation:none}
 .vcamp.dim .vcamp-art{filter:saturate(.22) brightness(.68) hue-rotate(14deg) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vcamp.dim .vcamp-glow,.vcamp.dim .vcs{display:none}
@@ -187,16 +190,20 @@ body.reduce-motion .vplot{animation:none}
 body:has(.toast.show) .vguide{visibility:hidden} /* same place, one message at a time */
 .vport .vguide p{font-size:calc(14.5px*var(--ts,1))}
 .vguide-n{color:var(--amber);font-size:calc(12px*var(--ts,1));letter-spacing:.06em;margin-right:4px}
-.vg-hi:not(.vh):not(.vgate),.vg-hi .vl{border-color:var(--gold2);animation:vgpulse 1.5s ease-in-out infinite}
+.vg-hi:not(.vh):not(.vgate),.vg-hi .vl{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(255,215,106,.55);isolation:isolate}
+.vg-hi:not(.vh):not(.vgate){position:relative}
+.vg-hi:not(.vh):not(.vgate)::before,.vg-hi .vl::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;
+ box-shadow:0 0 0 4px rgba(255,215,106,.95),0 0 20px 4px rgba(255,190,90,.6);animation:vgpulse 1.5s ease-in-out infinite}
 .vh.vg-hi::after,.vgate.vg-hi::after{content:'▼';position:absolute;left:50%;top:calc(var(--cs)*-.5);z-index:4;color:var(--gold2);
  font-size:calc(20px*var(--ts,1));line-height:1;text-shadow:0 2px 5px #000,0 0 10px #000;pointer-events:none;
  transform:translateX(-50%);animation:vgbob 1.5s ease-in-out infinite}
-@keyframes vgpulse{0%,100%{box-shadow:0 0 0 2px rgba(255,215,106,.55)}50%{box-shadow:0 0 0 4px rgba(255,215,106,.95),0 0 20px 4px rgba(255,190,90,.6)}}
+@keyframes vgpulse{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes vgbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 /* a cell of a bar or of the tray: the light stays inside it */
-.vg-hi.btn-flat:not(.vh):not(.vgate){animation-name:vgpulsein}
-@keyframes vgpulsein{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(255,215,106,.5)}50%{box-shadow:inset 0 0 0 2px rgba(255,215,106,.95),inset 0 0 22px rgba(255,190,90,.35)}}
-body.reduce-motion .vg-hi,body.reduce-motion .vg-hi .vl,body.reduce-motion .vg-hi::after{animation:none}
+.vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 1.5px rgba(255,215,106,.5)}
+.vg-hi.btn-flat:not(.vh):not(.vgate)::before{box-shadow:inset 0 0 0 2px rgba(255,215,106,.95),inset 0 0 22px rgba(255,190,90,.35)}
+body.reduce-motion .vg-hi::before,body.reduce-motion .vg-hi .vl::before,body.reduce-motion .vg-hi::after{animation:none;opacity:0}
+body.reduce-motion .vg-hi::after{opacity:1}
 body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box-shadow:0 0 0 3px rgba(255,215,106,.9)}
 body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2px rgba(255,215,106,.9)}
 /* ===== Pages in modals ===== */
@@ -495,7 +502,7 @@ body.reduce-motion .vwk,body.reduce-motion .vsmoke{display:none}
 .vc-man.m0{left:22%}.vc-man.m1{right:22%;transform:scaleX(-1)}
 .vc-arm{position:absolute;inset:0;transform-origin:43.2% 35.4%;animation:vcHit .56s cubic-bezier(.5,0,.8,.4) infinite;animation-delay:calc(0s - var(--vce))}
 .vc-spark{position:absolute;width:calc(var(--cs)*.16);height:calc(var(--cs)*.16);transform:translate(-50%,-50%);border-radius:50%;opacity:0;
- background:radial-gradient(circle,#fff6d0,rgba(255,196,96,.7) 35%,transparent 70%);mix-blend-mode:screen;animation:vcSpark 1.12s steps(1,end) infinite}
+ background:radial-gradient(circle,#fff6d0,rgba(255,196,96,.7) 35%,transparent 70%);animation:vcSpark 1.12s steps(1,end) infinite}
 .vc-dust{position:absolute;bottom:0;width:calc(var(--cs)*.5);height:calc(var(--cs)*.34);transform:translateX(-50%);border-radius:50%;opacity:0;
  background:radial-gradient(circle,rgba(214,226,240,.75),rgba(176,192,212,.35) 55%,transparent 72%);animation:vcDust 1.5s ease-out infinite}
 .vc-edge{position:absolute;left:4%;right:4%;height:16%;transform:translateY(-50%);border-radius:50%;mix-blend-mode:screen;opacity:.8;
