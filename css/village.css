@@ -230,8 +230,8 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .win-head+.emb-sec{margin-top:0;padding-top:0;border-top:0}
 .emb-sec+:is(.panel,.emb-party,.grid),.hp-h+.hp-gear>*{border-top:0;padding-top:0}
 .store-head.emb-sec{margin-bottom:8px;min-height:44px}
-/* reminders above the steps: one line each, the button says the rest */
-.vembark>.pg-up{margin:0;padding:6px 0}.vembark>.pg-up b{font-size:var(--fs-meta)}.vembark>.pg-up+.pg-up{border-top:1px solid var(--bar-rule)}
+/* "A week at home" above the steps: one line, the button says the rest */
+.vembark>.pg-up{margin:0;padding:6px 0}.vembark>.pg-up b{font-size:var(--fs-meta)}
 .vembark>.win-head+.pg-up{border-top:0;margin-top:-8px}.vembark>.pg-up+.emb-sec{margin-top:0}
 /* the party (js/embark.js partyStepHTML): four places as it marches, the front on the right; one of them is chosen */
 .party-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}

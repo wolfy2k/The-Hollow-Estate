@@ -196,6 +196,25 @@
       const c = UI.party[2]; tap('.slot-acts [data-act="moveParty"][data-a2="1"]'); if (UI.party[3] !== c || embSlot() !== 3) return 'move back';
       tap('.slot-acts [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
     });
+    await step('road gate: the page stays where it is under a tap; no visitor or builder rows', async () => {
+      await toEmbark(); if ($('#modal-root .vembark :is([data-act="villageVisit"],[data-act="hubBuild"])')) return 'a reminder row';
+      for (const sel of ['.slot[data-rank="2"]', '.slot-acts .btn:not([disabled])', '.pack-row [data-act="adjProv"]:not([disabled])', '[data-act="clearProv"]']) {
+        const e = $('#modal-root ' + sel); if (!e) return 'missing ' + sel; e.scrollIntoView({ block: 'start' });
+        const top = $('#modal-root .modal').scrollTop; if (top < 60) return 'the page is too short to tell: ' + sel; e.click();
+        const m = $('#modal-root .modal'), want = Math.min(top, m.scrollHeight - m.clientHeight); if (Math.abs(m.scrollTop - want) > 3) return `${sel}: ${top} -> ${m.scrollTop}`;
+      }
+      closeModal(); return true;
+    });
+    await step('windows, upright phone: a tall one starts at the top bar, no strip of the map above it', async () => {
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      await toHub(); const bar = () => $('.topbar').getBoundingClientRect().bottom, bad = [];
+      const see = (name, el) => { const gap = el.getBoundingClientRect().top - bar(); if (gap > 1.5 && gap < innerHeight * .15) bad.push(name + ' ' + Math.round(gap)); return gap; };
+      gotoEmbark(); if (see('Road Gate', $('#modal-root .modal')) > 1.5) bad.push('Road Gate is not full');
+      rosterDialog(); if (see('Roster', $('#modal-root .modal')) > 1.5) bad.push('Roster is not full');
+      showSettings(); see('Settings', $('#modal-root .modal'));
+      for (const id of Object.keys(villageHouses())) if (id !== 'board') { villageModal(id); see(id, $('#modal-root .modal')); }
+      closeModal(); villageToggleBoard(); see('Notice Board', $('#vboard-panel')); villageToggleBoard(); return !bad.length || bad.join(', ');
+    });
     await step('start expedition -> first room', async () => {
       await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
     });
@@ -837,11 +856,10 @@
       villageDemolish('abbey'); G.village.owned = G.village.owned.filter(x => x !== 'abbey'); UI.vBuild = UI.vTray = true; render();
       const plan = n => $$('.vplan').find(e => e.querySelector('b').textContent === n).textContent;
       if (!/Ready next week/.test(plan('Blacksmith')) || !/builders busy/.test(plan('Abbey'))) return 'tray: ' + plan('Abbey');
-      UI.vBuild = UI.vTray = false; gotoEmbark(); if (/The builders are free/.test(root.textContent)) return 'the gate calls busy builders free';
+      UI.vBuild = UI.vTray = false;
       closeModal(); passWeek(); render(); if (!v().matches('.vc') || !v().querySelector('.vc-new')) return 'no finish played: ' + v().className;
       villageConstructStop(); render(); if (v().matches('.vc,.vjob') || !$('#vdock .vlvl')) return 'no mark at Build';
-      gotoEmbark(); const go = /** @type {HTMLElement} */ ($('#modal-root [data-act="hubBuild"]')); if (!go) return 'the gate does not remind of idle builders';
-      go.click(); const ok = UI.vBuild && !!$('.vtray'); UI.vBuild = UI.vTray = false; render(); return ok || 'the reminder did not open the tray';
+      gotoEmbark(); return !$('#modal-root [data-act="hubBuild"]') || 'the gate repeats what the mark at Build says';
     });
     await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();

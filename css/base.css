@@ -258,18 +258,22 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 @media (max-width:620px) and (orientation:portrait){
  .modal-wrap{padding:0;align-items:flex-end}
  /* `body` in front: these win over the desktop places given in the later sheets */
- .modal,body #summary .sum-box{--foot-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));max-width:none;max-height:calc(100dvh - 52px);
+ .modal,body #summary .sum-box{--foot-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));max-width:none;max-height:var(--win-h);
+  --win-h:calc(100dvh - var(--bar-t,52px) + 1px); /* up to the top bar, the two lines on each other */
   border-width:1px 0 0;border-radius:0}
  body #summary{padding:0;align-items:flex-end}
  /* the Notice Board stands on the bottom bar, the map, pack and lantern hang from the top bar: same width, no gap */
- body .vboard-panel{inset:auto 0 0;width:auto;max-height:calc(100% - 24px);border-width:1px 0 0;border-radius:0}
+ body .vboard-panel{inset:auto 0 0;width:auto;--win-h:100%;max-height:var(--win-h);border-width:1px 0 0;border-radius:0}
  body #minimap,body #minimap.lantern{left:0;transform:none;width:100%;top:var(--top-h,52px);border-width:0 0 1px;border-radius:0;
   max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px))}
  :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail)::-webkit-scrollbar{width:0}
- body .modal:has(.ros){height:calc(100dvh - 52px)}
+ body :is(.modal:has(.ros),.win-full){height:var(--win-h)}
+ /* a full window with room to spare keeps its foot at the bottom */
+ .win-full:not(:has(.ros)),.win-full:not(:has(.ros))>.vmodal{display:flex;flex-direction:column}.win-full>.vmodal{flex:1}
+ .win-full>*{flex-shrink:0}.win-full .foot{margin-top:auto}
  /* between the two bars, like the Notice Board: the top bar stays bright and in use too */
- .modal-wrap.over-bar{top:var(--bar-t);background:none}
- body .over-bar .modal{--foot-pad:0px;max-height:calc(100% - 24px)}body .over-bar .modal:has(.ros){height:calc(100% - 24px)}
+ .modal-wrap.over-bar{top:calc(var(--bar-t) - 1px);background:none}
+ body .over-bar .modal{--foot-pad:0px;--win-h:100%}
  .foot-page{display:flex}.foot-cells>.foot-x{display:inline-flex;align-items:center;justify-content:center}
  :is(.modal,.vboard-panel):has(.foot-x,.foot [data-act="closeModal"]) .win-head .x-btn{display:none}
  .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells{max-width:74%}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
@@ -418,7 +422,9 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  .tb-info .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .topbar .res{flex-wrap:nowrap;margin-left:auto}
  .content{--cpad:14px;padding:10px var(--cpad) 26px}
- .modal{max-height:calc(96dvh - var(--bar-h,0px))}
+ /* every line counts: a window may use the whole height above the bar */
+ .modal-wrap{padding-top:0;padding-bottom:0}body .modal{max-height:calc(100dvh - var(--bar-h,0px))}
+ body .modal:has(.ros){height:calc(100dvh - var(--bar-h,0px))}
  .modal,.vboard-panel,#minimap,#summary .sum-box{--mp:14px}
 }
 @media (max-height:540px) and (orientation:landscape){.ts-big .topbar .btn-lbl{display:none}} /* icons only: the name keeps its room */

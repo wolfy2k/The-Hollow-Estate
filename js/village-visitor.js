@@ -73,11 +73,6 @@ function visitNoteHTML(at){ const t=visitNote(at); return t?`<span class="small 
 function visitNeed(){ const now=visitNow(); if(!now)return [];
  return [need('visit',VISITORS[now.k].n,Tx('Waits for your answer, and is gone next week'),'villageVisit',null,
   {fig:`<span class="visit-ic">${visitFigures(now.k)}</span>`,lvl:true})]; }
-/** Road Gate: somebody still waits. */
-function visitStripHTML(){ const now=visitNow(); if(!now)return '';
- return `<div class="pg-up ws-home"><div class="pg-up-txt"><b>${Tx('{n}: no answer yet',{n:VISITORS[now.k].n})}</b>
-   <span class="small">${Tx('Gone next week if you march without an answer.')}</span></div>
-  <div class="act">${uiBtn({size:'sm',label:Tx('Hear them out'),act:'villageVisit'})}</div></div>`; }
 
 /* ---- The window ---- */
 /** What a choice gives and what it costs, one thing a line: first the gains, then the price, then what is good to know. */

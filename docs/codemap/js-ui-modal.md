@@ -1,3 +1,3 @@
-# js/ui-modal.js · 208 lines
+# js/ui-modal.js · 213 lines
 Modals, settings, tutorial guide card, help.
-Functions: modal:17 barWin:43 barMark:44 closeModal:45 confirmModal:51 narratorModal:55 showExpeditionMenu:57 setRowHTML:65 showSettings:68 langRowHTML:92 setSetting:95 setTutSetting:97 setMutedSetting:100 tut:104 helpMoreHTML:111 showHelp:140-193 maybeAskMotion:194 answerMotion:202
+Functions: winFill:14 modal:21 barWin:48 barMark:49 closeModal:50 confirmModal:56 narratorModal:60 showExpeditionMenu:62 setRowHTML:70 showSettings:73 langRowHTML:97 setSetting:100 setTutSetting:102 setMutedSetting:105 tut:109 helpMoreHTML:116 showHelp:145-198 maybeAskMotion:199 answerMotion:207

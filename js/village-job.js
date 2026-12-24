@@ -80,16 +80,6 @@ function villageJobStop(){ const j=villageJob(); if(!j)return; const c=villageJo
 /** A mark beside Build in the bottom bar: the builders are free and the purse can pay for a house or a worksite. */
 function vBuildBadge(){ return villagePlansReady().length||worksReady().length?
  `<span class="vlvl" title="${Tx('The builders are free')}">!</span>`:''; }
-/** Road Gate: the builders stand idle although something could be paid for now. The week would pass with nothing built. */
-function builderStripHTML(){ const gold=(n,c)=>`${n} <span class="gold">${c}g</span>`,ups=upgradesReady();
- const plans=[...villagePlansReady().map(b=>gold(b.n,villageCost(b.id))),...worksReady().map(id=>gold(workName(id),workCost(id)))];
- if(!plans.length&&!ups.length)return ''; const list=[...plans,
-  ...ups.map(u=>`${vBuildOf(u.id).n} ${resStr(upCost(u))}`)];
- return `<div class="pg-up ws-home"><div class="pg-up-txt"><b>${Tx('The builders are free')}</b>
-   <span class="small">${Tx('They finish one job while the party is away. You can pay for: {x}',
-    {x:list.slice(0,3).join(' · ')+(list.length>3?' …':'')})}</span></div>
-  <div class="act">${uiBtn({size:'sm',label:Tx('Give them work'),
-   act:plans.length?'hubBuild':'hubTab',a1:plans.length?null:ups[0].id})}</div></div>`; }
 /** The job given just now already stands (the master carpenter's crew): start its picture from the ground up.
  *  Returns the news ('' = it takes its week). */
 function villageDoneNow(){ const d=villageData().done; if(!d||!d.now)return '';

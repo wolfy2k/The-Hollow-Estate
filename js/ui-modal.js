@@ -9,6 +9,10 @@
    `data-focus` marks the button a dialog starts on instead of its first (the safe answer of a question).
    Tab/Shift+Tab wrap inside the dialog. Esc and the backdrop still close it. */
 let _modalOpener=null;
+/** Upright phones (the look is in css/base.css): a window that nearly reaches the top bar goes all the way, so no thin strip of the
+ *  map is left above it. `was` = it was full before this redraw and stays so. A longer window is full by itself. */
+function winFill(el,was=false){ el.classList.remove('win-full');
+ if(el.scrollHeight<=el.clientHeight+1&&(was||el.offsetHeight>.75*el.parentElement.clientHeight))el.classList.add('win-full'); }
 /** THE way to open a window: whatever else is open is put away first (villageAlone, roadPanelsOff), so no opener has to
  *  remember it. Only on a computer the Notice Board stays, beside the window (boardBeside).
  *  `bar` = the action of the bottom-bar button this window belongs to (village: Roster, Embark): the window then stands on the bar,
@@ -17,12 +21,13 @@ let _modalOpener=null;
 function modal(html,bar='',ask=false){ if(UI.screen==='hub')villageAlone(ask);
  else if(UI.screen==='expedition'&&EXP&&roadPanelsOff())updateHUD();
  const dock=bar||UI.screen==='hub'&&UI.vBoardOpen?$('#vdock'):null,old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
+ const full=had&&old.classList.contains('win-full'),tb=UI.screen==='hub'?$('.topbar'):null;
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
  $('#modal-root').innerHTML=`<div class="modal-wrap${dock?' over-bar':''}" data-act="modalBackdrop"${
-  bar?` data-bar="${bar}"`:''}${dock?` style="--bar-h:${dock.offsetHeight}px;--bar-t:${$('.topbar').offsetHeight}px"`:''}><div class="modal" role="dialog" aria-modal="${!dock}"
+  bar?` data-bar="${bar}"`:''} style="${dock?`--bar-h:${dock.offsetHeight}px;`:''}${tb?`--bar-t:${tb.offsetHeight}px`:''}"><div class="modal" role="dialog" aria-modal="${!dock}"
   tabindex="-1">${html}</div></div>`; barMark();
- const m=$('#modal-root .modal'); if(m){ const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
+ const m=$('#modal-root .modal'); if(m){ winFill(m,full); const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
   const first=()=>m.querySelector('.vmodal,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
   if(!had&&UI.screen==='hub')toastHide(); // a message about the last page does not follow onto this one
   if(had){ m.scrollTop=keep; let t=null;

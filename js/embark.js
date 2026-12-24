@@ -259,7 +259,7 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
   :Tx('Take the Road')+(camp>0?`<small>${Tx('from Camp {k}',{k:camp})}</small>`:'');
  modal(`<div class="vmodal vembark" data-vh="embark">
   ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
-  ${visitStripHTML()}${builderStripHTML()}${homeStripHTML()}
+  ${homeStripHTML()}
   <h3 class="cz emb-sec">1 · ${Tx('Destination')}</h3>
   ${destGridHTML()}
   <h3 class="cz emb-sec">2 · ${extMode?Tx('Start'):Tx('Quest')}</h3>
@@ -269,7 +269,10 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
   ${provStepHTML(m,extMode)}
   ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],
    {cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
- </div>`,'gotoEmbark'); const t=document.querySelector('.dest-tab.picked'); if(t)t.scrollIntoView({inline:'center',block:'nearest'}); }
+ </div>`,'gotoEmbark'); destTabsCenter(); }
+/** The chosen destination in the middle of its strip, sideways only: scrollIntoView would drag the whole window along. */
+function destTabsCenter(){ const s=$('#modal-root .dest-tabs'),t=s&&s.querySelector('.dest-tab.picked'); if(!t)return;
+ const a=s.getBoundingClientRect(),b=t.getBoundingClientRect(); s.scrollLeft+=(b.left+b.right-a.left-a.right)/2; }
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
  if(i>=0){ slots[i]=null; UI.embSlot=i; }
  else{ const e=slots.findIndex(x=>!x);
