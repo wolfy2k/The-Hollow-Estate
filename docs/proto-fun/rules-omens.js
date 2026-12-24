@@ -1,7 +1,7 @@
 'use strict';
 /* PROTOTYPE: smarter foes and four kinds of announced big attacks ("omens"). Inert while TUNE.omen.on / smart are 0. Never in a boss room. */
 TUNE.omen={on:0,smart:0,chance:.4, windFront:1.25,windAll:.75,hunt:2,dread:28,dreadDmg:.4,drag:1,dragStress:8, huntAt:.75,dreadAt:35,
- hp:1,locHp:1,dmg:1,recover:0,maxOne:1};
+ hp:1,locHp:1,ramp:0,dmg:1,recover:0,maxOne:1};
 const OKIND={}; for(const [k,l] of Object.entries({wind:'hulk miner revenant knight warden footman polednice cook mold',hunt:'wolf hound gnawer doll cert ghoul leech',
  dread:'widow shade bride spinner dancer permonik',drag:'vodnik marionette peddler ratcatcher herbwife'}))for(const e of l.split(' '))OKIND[e]=k;
 const WINDALL=['miner','mold','cook','polednice'];
@@ -55,6 +55,6 @@ const o_adv=advanceQueue; advanceQueue=async function(){ const C=EXP.combat; if(
  return o_adv(); };
 const o_kill=killEnemy; killEnemy=async function(u){ if(u.omen&&EXP.combat)oStat(u.omen.kind,'killed'); return o_kill(u); };
 /* ---- sturdier foes, and the breather after a won fight ---- */
-const o_make=makeEnemyUnit; makeEnemyUnit=function(k,i,mul=1){ const T=TUNE.omen; return o_make(k,i,oBoss()?mul:mul*(isExterior()?T.hp:T.locHp)); };
+const o_make=makeEnemyUnit; makeEnemyUnit=function(k,i,mul=1){ const T=TUNE.omen; return o_make(k,i,oBoss()?mul:mul*(1+((isExterior()?T.hp:T.locHp)-1)*(T.ramp?clamp((isExterior()?extLevel(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth):EXP.locScale?EXP.locScale.camp:0)/T.ramp,0,1):1))); };
 const o_nr=nextRound; nextRound=async function(){ const C=EXP&&EXP.combat; if(C&&C.round===0)C.heroes.forEach(u=>{u.oHp0=u.hp;}); return o_nr(); };
 const o_vic=combatVictory; combatVictory=async function(){ const C=EXP.combat; if(TUNE.omen.recover&&C&&!C.ending&&!oBoss())C.heroes.forEach(u=>{ if(u.dead)return; u.rawHp=u.hp; const m=(u.oHp0||u.hp)-u.hp; if(m>0){ u.hp=Math.round(u.hp+m*TUNE.omen.recover); u.dd=false; } }); return o_vic(); };

@@ -102,3 +102,19 @@ about 45 % of all fights) 70-73 % of weeks are road weeks and 16-25 % bring noth
 - **The Knight's repetition is his kit:** three of his four skills rest or run out, only Oathblade is always ready. Executioner's Arc instead of Radiant Ward: 76 → 71 %. The computer player hardly
   ever uses Stand Behind Me (3 % of his turns). He needs a fix of his own.
 - **None of these ideas makes easy fights rarer.**
+
+## Owner's decisions (2026-12-24)
+- **In the plan:** the spoiled attack that leaves the foe open, and the wagers at the fire. New foes and kinds come in one after another, without announcing them.
+- **The breather:** the owner doubts it. Measured with regions and open foes, careless player (campaigns pooled over seed groups):
+
+| | Krakonoš beaten | Easy fights |
+|---|---|---|
+| Sturdier foes, no breather | 8 of 30 | 60 % |
+| No breather, the camp fire heals 24-32 HP instead of 4-8, foes grow sturdier up to Camp 20 | 22 of 38 | 60-64 % |
+| Breather 70 % | 33 of 50 | 50-51 % |
+| Breather 70 %, foes grow sturdier up to Camp 12 | 15 of 18 | 56 % |
+| Today's game | 16 of 20 | 77 % |
+
+  Without the breather the party carries every wound on, goes home sooner and starts lower, so its fights end up *easier*, and the Steward falls weeks later (19-21 instead of 15).
+- **Not tested:** bringing the four kinds in one by one. Suggested: "winds up" from Camp 1, then with the regions: hunts (Camp 3), drags (6), frightens (12). The camp's line "New foes: ..."
+  (`campArrivalFx`) would go; only the very first shadow gets one sentence.
