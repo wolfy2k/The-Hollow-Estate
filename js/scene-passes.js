@@ -107,8 +107,6 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
  const order=it=>it.p&&!it.p.front?-1:it.p?1:0;
- // bake the walk cycles while idle
- if(s.walking===0&&!er)warmFigures(heroes.map(h=>PK_NL[h.cls]||h.cls),heroes.map((_,i)=>({...figureRim(i),fh:heroFH()})));
  items.sort((a,b)=>order(a)-order(b)).forEach(({h,i,p,moving})=>{
   if(!s.heroAnim[h.id])s.heroAnim[h.id]={phase:FR(0,6.28)};
   const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
@@ -116,15 +114,14 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
   const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
   sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
-  /* Walking: the hand-drawn walk animation (heroWalk / walkFrame: start, loop, stop, all locked to the ground
-     walked), so a planted foot never slides. A class without frames keeps the old rigid gait: upper-body lean and a
-     weight roll over the ankles. */
-  const gait=s.walkPhase+ph*.2+i*1.93,anim=!!WALK_ANIM[h.cls];
+  /* Walking: the rig's walk (walkPose: step off, loop, come to rest, all locked to the ground walked), so a planted foot
+     never slides. Where the press cannot pose him he keeps the rigid gait: upper-body lean and a weight roll over the ankles. */
+  const gait=s.walkPhase+ph*.2+i*1.93,A=pressOn()?WALK_ANIM[h.cls]:null,anim=!!A;
   const stride=Math.floor(gait/Math.PI),an=s.heroAnim[h.id]; // a snow puff at each hero's own footfall, never for the fallen or an empty slot
   const step=anim?an.puff:an.stride!==undefined&&an.stride!==stride; an.puff=false;
   if(walking&&!rmWalk&&step)footPuff(s,pos.x,pos.y);
   an.stride=stride;
-  const lift=.5-.5*Math.cos(gait*2); // lift: 0 at footfall, 1 mid-stance (the rigid gait of a class without frames)
+  const lift=.5-.5*Math.cos(gait*2); // lift: 0 at footfall, 1 mid-stance (the rigid gait)
   const gaitLean=anim?0:(PORTRAIT?.012:.032)*s.facing*(rmWalk?.3:1)
    +(rmWalk?0:Math.sin(gait)*.013+(1-lift)*.005*s.facing);
   /* standing: the same breathing/sway idle as combat (feet planted,
@@ -137,14 +134,14 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const sway=mix(gaitLean,idle.sway);
   const cw=campWalk(i,heroes.length,pos,sit); // his own way to / from the camp fire
   const g=mine?(er&&er.gait)||null:s.walking!==0?s.gait||null:cw; // the walk he is on: {d, D} px
-  const cx=PK_NL[h.cls]||h.cls,layers=standPose(an,h,t,s,g,rim,cx)||heroWalk(an,h,g,mine||cw?0:i,rim,cx);
+  const cx=PK_NL[h.cls]||h.cls,pose=standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||cw?0:i):null);
   if(cw)pos.flip=cw.flip;
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
   const baseY=pos.y+celeb; // otherwise feet stay on the ground line
   drawSprite(ctx,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,x,baseY,sprH,
-   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,layers,slot:'hero'+h.id});
+   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id});
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking

@@ -58,7 +58,8 @@
       [['summit'], () => DEV.smokeSummit(step)],
       [['save'], () => DEV.smokeSaves(step)],
       [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }],
-      [['visit'], () => DEV.smokeVisits(step)]
+      [['visit'], () => DEV.smokeVisits(step)],
+      [['perf'], () => DEV.perfChecks(step)]
     ];
     const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
@@ -810,8 +811,8 @@
     await step('village ground: painted again after the browser dropped its pixels in a background tab', async () => {
       await toHub({}); const old = $('.vterrain'), back = () => document.dispatchEvent(new Event('visibilitychange'));
       back(); if ($('.vterrain') !== old) return 'a healthy ground was repainted';
-      const hero = IMG[CLASSES.knight.img]; $('#snow').dispatchEvent(new Event('contextrestored'));
-      if (IMG[CLASSES.knight.img] === hero) return 'a drawn hero was not drawn again after a lost context';
+      const hero = IMG[CLASSES.knight.img], px = pkPix(hero); $('#snow').dispatchEvent(new Event('contextrestored'));
+      if (pkPix(hero) === px) return 'a drawn hero was not drawn again after a lost context';
       const fresh = $('.vterrain'); if (fresh === old || $$('.vterrain').length !== 1) return 'ground not repainted after a lost context';
       _vHidAt = Date.now() - VTER_AWAY - 1; back();
       return $('.vterrain') !== fresh || 'ground not repainted after a long absence';

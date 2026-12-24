@@ -24,23 +24,19 @@ const heroes = js('js/scene-paint-heroes.js').replace('const PK_RIGGED=new Set()
   await page.setContent('<!doctype html><body></body>');
   await page.addScriptTag({ content: 'window.WALK_ANIM={};' });
   const figJs = `assets/fig/${cls}.js`;
-  for (const src of [figJs, 'js/scene-paint.js', 'js/scene-paint-rig.js']) await page.addScriptTag({ content: js(src) });
-  // rigid parts rasterised at the render scale too, so a 2x render is sharp
-  await page.addScriptTag({ content: `pkRaster=function(F,name){ const C=F._ras||(F._ras={}); if(C[name])return C[name];
-    const c=document.createElement('canvas'); c.width=F.w*${scale}; c.height=F.h*${scale}; const g=c.getContext('2d');
-    g.scale(${scale},${scale}); pkDrawPart(g,F,name,null); return (C[name]=c); };` });
+  for (const src of [figJs, 'js/scene-paint.js', 'js/scene-paint-rig.js', 'js/scene-paint-run.js']) await page.addScriptTag({ content: js(src) });
   await page.addScriptTag({ content: heroes });
   const res = await page.evaluate(async ({ cls, scale }) => {
-    const keys = Object.keys(PAINTERS).filter(k => k.startsWith(`assets/h-${cls}-w`));
-    if (!keys.length) return { err: 'no frames registered (missing figure or rig spec?)' };
-    const n = keys.length, P0 = PAINTERS[keys[0]], frames = [], poses = [];
+    const p = PAINTERS[`assets/h-${cls}.webp`];
+    if (!p) return { err: 'not registered (missing figure or rig spec?)' };
+    const n = PK_WALK.start + PK_WALK.loop + PK_WALK.stop, frames = [];
     for (let f = 0; f < n; f++) {
-      const p = PAINTERS[`assets/h-${cls}-w${f}.webp`], c = document.createElement('canvas');
+      const c = document.createElement('canvas');
       c.width = Math.round(p.w * scale); c.height = Math.round(p.h * scale);
-      const g = c.getContext('2d'); g.scale(scale, scale); p.draw(g, p.arg);
+      const g = c.getContext('2d'); g.scale(scale, scale); p.draw(g, f);
       frames.push(c.toDataURL('image/png'));
     }
-    return { n, w: P0.w, h: P0.h, frames, anim: WALK_ANIM[cls] };
+    return { n, w: p.w, h: p.h, frames, anim: WALK_ANIM[cls] };
   }, { cls, scale });
   if (res.err) { console.log('FIG ERROR', res.err); process.exit(1); }
   res.frames.forEach((d, f) => fs.writeFileSync(path.join(out, `f${String(f).padStart(2, '0')}.png`), Buffer.from(d.split(',')[1], 'base64')));

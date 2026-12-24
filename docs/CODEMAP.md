@@ -8,7 +8,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/core.js (95) Helpers, dev-speed flag, and the delegated data-act input dispatch.
 - js/i18n.js (68) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (91) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
-- js/data-classes.js (227) Hero classes and their combat skills.
+- js/data-classes.js (212) Hero classes and their combat skills.
 - js/data-enemies.js (148) Enemy definitions and skill sets.
 - js/data-missions.js (243) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
@@ -48,20 +48,22 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark.js (296) Expedition preparation screen: objective, party of four, provisions.
 - js/embark-drag.js (80) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (201) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
-- js/scene-paint.js (69) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (215) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
-- js/scene-paint-run.js (40) The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
+- js/scene-paint.js (60) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
+- js/scene-paint-rig.js (194) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-run.js (36) The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
+- js/scene-press-gl.js (124) The GPU half of the figure press (js/scene-press.js): one small WebGL2 canvas that is never on the page. The figures of a
+- js/scene-press.js (142) The figure press: heroes and enemies on stage are posed and drawn live, frame by frame, on the GPU (scene-press-gl.js).
 - js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
-- js/scene-fx.js (155) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
+- js/scene-fx.js (153) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-message.js (123) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
 - js/scene-hud.js (269) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
 - js/scene-skillbar.js (201) Expedition dock: action bar, combat skill cards and target/retreat preview.
 - js/scene-lantern.js (75) The lantern in the HUD: the light button beside Map (a 4-pane gauge = the light band, plus what the light does now),
 - js/scene-supplies.js (78) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-ways.js (52) The ways on in the walking belt: every signpost board, door and trail of the scene as a pouch, an icon over one word.
-- js/scene-render.js (280) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
+- js/scene-render.js (281) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (204) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
-- js/scene-passes.js (252) Canvas exploration, combat and particle/floater render passes.
+- js/scene-passes.js (249) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (235) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (234) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
 - js/scene-exterior-sky.js (198) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
@@ -69,9 +71,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior.js (162) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (39) Canvas background entry point (road or estate room) and the light on the floor under the party.
 - js/scene-bg-fx.js (36) Canvas atmosphere: edge vignette and drifting snow.
-- js/scene-sprites.js (320) Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
-- js/scene-poses.js (34) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
-- js/scene-figures.js (248) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
+- js/scene-sprites.js (245) Canvas sprites: drawSprite (a figure from the press, scene-press.js, or its 2D bake), ground shadow and death dissolve.
+- js/scene-poses.js (18) Which pose a rigged hero stands in: breathing part by part (idle) and flinching from a blow (hit), drawn live by the press
+- js/scene-figures.js (247) Canvas figures: idle sway, drawUnit (a combatant with his ring, glow and plate).
 - js/scene-plates.js (214) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-omens.js (161) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
 - js/scene-doors.js (202) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
@@ -129,8 +131,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-fixtures.js (237) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
+- dev/dev-perf.js (32) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1156) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1157) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (173) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (53) ; run inside smoke(), suite tag "road" / "wager").
@@ -144,4 +147,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (739) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:90 · Over the map: plan tray, first steps:127 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):136 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:184 · Pages in modals:202 · Supplies page: storehouse list, curios beside the heirloom broker:294 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:324 · Life:383 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:728
 
-Total JS: 19966 lines in 116 files.
+Total JS: 20087 lines in 118 files.

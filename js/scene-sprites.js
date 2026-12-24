@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-sprites.js
-   Canvas sprites: silhouette/bake cache, drawSprite, ground shadow and death dissolve.
+   Canvas sprites: drawSprite (a figure from the press, scene-press.js, or its 2D bake), ground shadow and death dissolve.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -10,7 +10,7 @@ function silhouette(img){ if(img._sil)return img._sil;
  const sh=Math.min(img.naturalHeight,320),sw=Math.max(2,Math.round(sh*img.naturalWidth/img.naturalHeight));
  const c=document.createElement('canvas');
  c.width=sw;c.height=sh;
- const g=c.getContext('2d'); g.drawImage(img,0,0,sw,sh);
+ const g=c.getContext('2d'); g.drawImage(pkPix(img),0,0,sw,sh);
  g.globalCompositeOperation='source-in'; g.fillStyle='#02040a';
  g.fillRect(0,0,sw,sh);
  const e=document.createElement('canvas'); e.width=sw; e.height=sh; // squared twice through a copy: a canvas is never its own source
@@ -31,21 +31,26 @@ function castShape(img){ if(img._cast)return img._cast;
 /* Brightened/saturated sprite baked once — applying ctx.filter to every
    figure every frame was a frame-cost (and thus flicker) source on phones. */
 function brightSprite(img){ if(img._bright)return img._bright;
- const sh=Math.min(img.naturalHeight,720),sw=Math.max(2,Math.round(sh*img.naturalWidth/img.naturalHeight));
+ const sh=Math.min(img.naturalHeight,560),sw=Math.max(2,Math.round(sh*img.naturalWidth/img.naturalHeight));
  const c=document.createElement('canvas'); c.width=sw; c.height=sh;
  const g=c.getContext('2d');
  g.filter='brightness(1.08) saturate(1.1) contrast(1.05)';
- g.drawImage(img,0,0,sw,sh);
+ g.drawImage(pkPix(img),0,0,sw,sh);
  img._bright=c; return c; }
 /** Half width and half height of the ring at the feet of a figure drawn w x h: the turn / target mark and every ground wave. */
 function ringSize(w,h){ return{rx:Math.min(w*.44,L.spacing*.52),ry:Math.max(8,h*.045)}; }
 function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.complete||!img.naturalWidth)return;
  const w=h*img.naturalWidth/img.naturalHeight;
  const alpha=o.alpha!=null?o.alpha:1;
+ /* One finished figure (ink outline, halo, painted light): posed live by the press, or the still 2D bake where it cannot be
+    used. While its parts are still being drawn (the first moments on stage) it simply is not there yet. */
+ if(o.death)o.flash=0;
+ const press=pressFigure(src,o,h); if(!press&&o.waits)return;
+ const fig=press||figureSprite(img,{...o,fh:pressFH(h)});
  ctx.save(); ctx.translate(x,y);
  ctx.globalAlpha=alpha;
  spriteGround(ctx,w);
- if(!o.death)spriteCast(ctx,o.layers&&IMG[o.layers[0].src]||img,h,o);
+ if(!o.death)spriteCast(ctx,fig.cast||castShape(img),h,o);
  if(o.ring){ ctx.save();ctx.globalAlpha=alpha*(o.ringAlpha!=null?o.ringAlpha:1);
   ctx.strokeStyle=o.ring; ctx.lineWidth=3.5;
   const{rx,ry}=ringSize(w,h);
@@ -68,11 +73,10 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
     person does not grow/shrink. */
  ctx.rotate(o.rot||0);
  if(o.flip)ctx.scale(-1,1);
- // one baked figure (ink outline + halo + rim light pre-rendered):
- // the old path stamped 11 shadowBlur draws per figure per frame,
- // which is what made phone GPUs flicker and show raster-tile blocks
- const fig=o.layers?mixFigures(o.layers,o):figureSprite(img,o),k=h/fig.FH;
- if(o.flash>0)ctx.filter=`brightness(${1+o.flash*1.6}) saturate(${1-o.flash*.5})`;
+ const k=h/fig.FH;
+ // the press has the blow's flash and Death's Door in the figure already
+ if(press)ctx.filter='none';
+ else if(o.flash>0)ctx.filter=`brightness(${1+o.flash*1.6}) saturate(${1-o.flash*.5})`;
  else if(o.down)ctx.filter='saturate(.3) brightness(.78)'; // Death's Door: drained of colour
  const dw=fig.c.width*k,dh=fig.c.height*k,dx=-dw/2,dy=-h-fig.pad*k;
  const sway=o.sway||0;
@@ -97,7 +101,7 @@ function spriteGround(ctx,w){
 }
 /* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.rimDX: the lit side) and toward the
    viewer, so it never falls over a neighbour's legs. */
-function spriteCast(ctx,img,h,o){ const S=castShape(img),k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
+function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
  ctx.save(); ctx.globalAlpha*=.85;
  ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
  ctx.drawImage(S.c,-S.c.width*k/2,-h-S.p*k,S.c.width*k,S.c.height*k); ctx.restore(); }
@@ -172,19 +176,18 @@ function bakeLight(g,spr,x0,y0,FW,FH,o){ const sx=Math.sign(o.rimDX||0),sy=Math.
  pass('screen',.42,cool,mx,FH*.12,FH*.75,26,-sx||.3,-.5,true);
  pass('screen',.6,cool,mx,FH*.1,FH*.7,2,-sx||.3,-.45,false);
 }
-/* Baked figure: brightened sprite + 8-direction ink outline + soft halo
-   + the lantern and moon light painted onto it (bakeLight; plus a halo when acting or targeted), rendered once per variant.
-   Per frame a figure is a single drawImage. */
+/* Baked still figure, for painted enemies on file:// and wherever the press cannot run: brightened sprite + 8-direction ink
+   outline + soft halo + the lantern and moon light painted onto it (bakeLight; plus a halo when acting or targeted), rendered
+   once per variant. The press's shader (scene-press-gl.js) is the same recipe: change both. */
 const FIGCACHE={};
 /** FIGCACHE key of a baked figure: the image plus every option that changes the bake. */
 function figKey(img,o){ const tintQ=o.tint?Math.round(o.tint/7)*7:0;
- return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.fh||600].join('|'); }
+ return [img.src,o.rimWarm||'',o.rimCool||'',o.rimDX||0,o.rimDY||0,o.glow||'',tintQ,o.dim?'dim':'',o.fh].join('|'); }
 function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young end
  const tintQ=o.tint?Math.round(o.tint/7)*7:0;
  const key=figKey(img,o);
  if(FIGCACHE[key]){ const hit=FIGCACHE[key]; delete FIGCACHE[key]; FIGCACHE[key]=hit; return hit; }
- const FH=o.fh||600,u=o.fh?o.fh/480:1,pad=Math.round((o.glow?104:56)*u),aspect=img.naturalWidth/img.naturalHeight;
- // o.fh: bake height (hero walk / pose frames: heroFH()); u scales the blur, outline and rim widths with it
+ const FH=o.fh,u=FH/600,pad=Math.round((o.glow?104:56)*u),aspect=img.naturalWidth/img.naturalHeight;
  const FW=Math.round(FH*aspect);
  const c=document.createElement('canvas');c.width=FW+pad*2;c.height=FH+pad*2;
  const g=c.getContext('2d'),x0=pad,y0=pad,sil=silhouette(img);
@@ -208,112 +211,34 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
   bakeLight(g,spr,x0,y0,FW,FH,o); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
- if(keys.length>340)delete FIGCACHE[keys[0]]; // a party's 4 x 70 frames (walk 32, run 16, idle 12, hit 10) stay cached
+ if(keys.length>24)delete FIGCACHE[keys[0]]; // eight figures, three looks each
  return fig; }
-/* Hero walk animation (WALK_ANIM, data-classes.js), driven by the ground walked, never by the clock. Every walk knows
-   its length D and how far along it is (d): the party's walks (s.gait, set by gaitTween), the errand hero's
-   (s.errand.gait), each hero's own way to and from the camp fire (campWalk). The start frames cover the first ~0.6
-   step of ground, the loop the middle (phase locked to the ground, so a planted foot never slides, whether the world
-   scrolls past or the hero crosses a still screen), the stop frames the last ~0.6 step, ending exactly as the ground
-   stops. A walk too short for both squeezes them. Standing shows frame 0. Frames share the standing sprite's canvas. */
-/** All walk-frame paths of a hero class ([] without an animation). */
-function walkFrames(cls){ const A=WALK_ANIM[cls];
- return A?[...Array(A.start+A.loop.length+A.stop)].map((_,i)=>`assets/h-${cls}-w${i}.webp`):[]; }
-/** Bake height of a hero's walk and pose frames: the height he is drawn at in device pixels (+30%), rounded up to 40 px.
- *  A phone bakes about half the pixels of a 480 px frame, and a small layout change leaves the cache keys alone. */
-function heroFH(){ return clamp(Math.ceil(L.sprite*Math.min(1.5,devicePixelRatio||1)*1.3/40)*40,240,480); }
-/** drawSprite layers of the run frame at g.d of a run g.D px long (frames locked to the ground, like the walk; the walk
- *  frames still cover the start and the stop), or null while none of his run frames is baked (he walks on, they bake). */
-function runLayer(an,h,g,rank,cls,o){ const R=/** @type {any} */(h).run,step=Math.max(8,R.step*L.sprite),x=g.d-rank*.15*step;
- const lp=Math.max(0,x)/step,st=Math.floor(lp),src=i=>`assets/h-${cls}-r${i}.webp`,want=Math.floor((lp/2)%1*R.n);
+/* Hero walk (WALK_ANIM, set by the rig), driven by the ground walked, never by the clock. Every walk knows its length D and
+   how far along it is (d): the party's walks (s.gait, set by gaitTween), the errand hero's (s.errand.gait), each hero's own
+   way to and from the camp fire (campWalk). He steps off over the first ~0.6 step of ground, the middle is a loop (phase
+   locked to the ground, so a planted foot never slides, whether the world scrolls past or the hero crosses a still screen),
+   and he comes to rest over the last ~0.6 step, exactly as the ground stops. A walk too short for both squeezes them. */
+/** Pose at g.d px of a walk g.D px long: {go: 0..1 through stretch part} or, hurrying, {run: phase}; null: he stands. rank:
+ *  ranks step off a little later (0.15 step each), so the four never step in unison; all of them stop together. Sets an.puff
+ *  on each footfall of the loop. */
+function walkPose(an,A,g,rank){ const step=Math.max(8,A.step*L.sprite),off=rank*.15*step,len=g.D-off,x=g.d-off;
+ if(len<=1||x<=0||x>=len){ an.lastStep=null; return null; }
+ let e=step*.6; if(e*2>len)e=len/2;
+ if(x<e)return {go:x/e,part:0};
+ if(x>len-e)return {go:(x-(len-e))/e,part:2};
+ const run=g.run&&A.run,rs=run?Math.max(8,run.step*L.sprite):0,lp=run?Math.max(0,g.d-rank*.15*rs)/rs:(x-e)/step,st=Math.floor(lp);
  if(an.lastStep!=null&&st!==an.lastStep)an.puff=true; an.lastStep=st;
- for(let d=0;d<R.n;d++){ const i=[want-d,want+d].map(j=>(j+R.n)%R.n).find(j=>figBaked(src(j),o)); // the nearest baked frame
-  if(i!=null){ if(d)bakeSoon(src(want),o); return [{src:src(i),w:1,fh:o.fh}]; } }
- bakeSoon(src(want),o); return null; }
-/** Walk frame at d px of a walk D px long. rank: ranks step off a little later (0.15 step each), so the four never
- *  step in unison; all of them stop together. Sets an.puff on each footfall of the loop. */
-function walkFrame(an,A,d,D,rank){ const step=Math.max(8,A.step*L.sprite),n=A.loop.length,off=rank*.15*step;
- const len=D-off,x=d-off;
- if(len<=1||x<=0||x>=len){ an.lastStep=null; return 0; }
- let ls=step*.6,le=step*.6; if(ls+le>len){ const k=len/(ls+le); ls*=k; le*=k; }
- if(x<ls)return Math.min(A.start-1,Math.floor(x/ls*A.start));
- if(x>len-le)return A.start+n+Math.min(A.stop-1,Math.floor((x-(len-le))/le*A.stop));
- const lp=(x-ls)/step,st=Math.floor(lp);
- if(an.lastStep!=null&&st!==an.lastStep)an.puff=true; an.lastStep=st;
- const u=(lp/(/** @type {any} */(A).steps||2))%1; let i=n-1; while(i>0&&A.loop[i]>u)i--;
- return A.start+i; }
-/** drawSprite layers for a hero (undefined: a class without walk frames, drawn on its standing sprite). g: the walk
- *  he is on ({d, D}) or null while standing; rim: the drawSprite rim options. Standing shows walk frame 0, so standing
- *  and walking are one drawing. A frame that is not baked yet is never baked here (that costs a whole frame, four
- *  heroes at once): the nearest baked frame stays on screen, and the wanted one is baked at the next quiet moment. */
-function heroWalk(an,h,g,rank,rim,cls=h.cls){ const A=WALK_ANIM[cls]; if(!A)return undefined;
- const f=g?walkFrame(an,A,g.d,g.D,rank):0,o={...rim,fh:heroFH()},src=i=>`assets/h-${cls}-w${i}.webp`;
- const run=g&&g.run&&f>=A.start&&f<A.start+A.loop.length?runLayer(an,A,g,rank,cls,o):null; // hurrying: his run, mid-walk only
- if(run)return run;
- let use=f;
- if(!figBaked(src(f),o)){ const n=A.start+A.loop.length+A.stop; bakeSoon(src(f),o);
-  use=0; for(let d=1;d<n;d++){ const i=[f-d,f+d].find(j=>j>=0&&j<n&&figBaked(src(j),o)); if(i!=null){ use=i; break; } } }
- return [{src:src(use),w:1,fh:o.fh}]; }
+ return run?{run:(lp/2)%1}:{go:(lp/2)%1,part:1}; }
 /** One hero's own walk to or from the camp fire ({d, D, flip}), null when he is not walking there. */
 function campWalk(i,n,pos,sit){ const s=scene(); if(!(sit>.002&&sit<.998)||s.walking)return null;
  const tgt=s.campSitT==null?1:s.campSitT,a=campHeroPos(i,n,1-tgt).x,b=campHeroPos(i,n,tgt).x,D=Math.abs(b-a);
  return {d:clamp(Math.abs(pos.x-a),0,D),D,flip:b<a}; }
-/** Cross-dissolve of several baked figures, weights summing to 1, on one reused canvas per slot (o.slot). Added with
- *  'lighter', so where every figure is opaque the result stays opaque (no see-through body mid-fade); bottoms and
- *  centres are aligned like drawSprite aligns them. layers: [{src,w,fh}]. A layer at full weight is used as is. */
-const MIXCV={};
-onCanvasesLost(()=>{ for(const C of [FIGCACHE,MIXCV])for(const k of Object.keys(C))delete C[k];
- for(const k of Object.keys(IMG))if(!PAINTERS[k])IMG[k]._sil=IMG[k]._bright=IMG[k]._cast=null; }); // drawn figures are replaced whole (pkInstall)
-function mixFigures(layers,o){
- const live=layers.map(l=>({l,img:IMG[l.src]})).filter(x=>x.img&&x.img.complete&&x.img.naturalWidth&&x.l.w>.002);
- const tot=live.reduce((a,x)=>a+x.l.w,0)||1;
- const figs=live.map(x=>({fig:figureSprite(x.img,{...o,layers:undefined,fh:x.l.fh}),w:x.l.w/tot}));
- if(!figs.length)return figureSprite(IMG[layers[0].src],{...o,layers:undefined});
- if(figs.length===1||figs.some(f=>f.w>.995))return figs.reduce((a,f)=>f.w>a.w?f:a).fig;
- const FH=Math.max(...figs.map(f=>f.fig.FH));
- const pad=Math.max(...figs.map(f=>f.fig.pad*FH/f.fig.FH)),W=Math.ceil(Math.max(...figs.map(f=>f.fig.c.width*FH/f.fig.FH)));
- const H=Math.ceil(FH+pad*2),slot=o.slot||'mix';
- if(!MIXCV[slot]){ const ks=Object.keys(MIXCV); // slots are per-unit ids: cap the cache or it grows all session
-  while(ks.length>=16)delete MIXCV[ks.shift()]; MIXCV[slot]={c:document.createElement('canvas'),sig:''}; }
- const m=MIXCV[slot];
- const sig=figs.map(f=>f.fig.c.width+':'+f.fig.FH+':'+f.w.toFixed(3)).join('|')+live.map(x=>x.l.src).join('|');
- if(m.sig!==sig){ m.sig=sig;
-  if(m.c.width!==W||m.c.height!==H){ m.c.width=W; m.c.height=H; }
-  const g=m.c.getContext('2d'); g.clearRect(0,0,W,H); g.globalCompositeOperation='lighter';
-  figs.forEach(({fig,w})=>{ const k=FH/fig.FH,dw=fig.c.width*k;
-   g.globalAlpha=w; g.drawImage(fig.c,(W-dw)/2,pad+FH-(fig.pad+fig.FH)*k,dw,fig.c.height*k); });
-  g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
- return {c:m.c,FH,pad}; }
-/** Is the figure of asset src baked for drawSprite options o? Never draws or bakes anything. */
-function figBaked(src,o){ const P=PAINTERS[src]; if(P&&!P.done)return false; const img=IMG[src];
- return !!(img&&img.complete&&img.naturalWidth&&FIGCACHE[figKey(img,o)]); }
-let bakeAt=0; // earliest time (ms) the next figure may be baked
-/** Bake a figure unless one was baked a moment ago: a bake takes a whole frame on a phone, so they are spaced out to a
- *  third of the time at most (the wait is twice the last bake). A figure not drawn yet is only asked for. */
-function bakeSoon(src,o){ const P=PAINTERS[src],now=performance.now();
- if(P&&!P.done){ pkDrawSoon(IMG,src); return false; }
- if(now<bakeAt)return false;
- const img=IMG[src]; if(!img||!img.complete||!img.naturalWidth)return false;
- if(!FIGCACHE[figKey(img,o)])figureSprite(img,o);
- bakeAt=performance.now()+Math.max(16,(performance.now()-now)*2); return true; }
-let warmSig='',warmLeft=/** @type {{src:string,o:any}[]} */([]); // the frames still to bake for the party that stands
+onCanvasesLost(()=>{ for(const k of Object.keys(FIGCACHE))delete FIGCACHE[k];
+ for(const k of Object.keys(IMG)){ const m=IMG[k]; m._sil=m._bright=m._cast=null; if(m.paint)m.px=null; } });
 /** The lantern light on a figure by rank (0 = nearest the lantern between or ahead of the lines): bright in front, dim at the back.
- *  One set for exploring and fighting, so the baked frames are shared. */
+ *  The same exploring and fighting, so nobody's light changes as a fight begins. */
 const RIM_FALL=[.86,.66,.5,.38];
 function figureRim(rank,enemy){ const a=RIM_FALL[clamp(rank,0,3)];
  return {rimWarm:enemy?`rgba(255,172,88,${(a*.44).toFixed(2)})`:`rgba(255,184,92,${a})`,
   rimCool:enemy?'rgba(150,215,255,.7)':'rgba(140,200,255,.62)',
   rimDX:PORTRAIT?0:enemy?-7:7,rimDY:PORTRAIT?7:0}; }
-/** Bake the walk cycles of these hero classes (opts: each one's drawSprite options) while the party stands (call every
- *  frame), one frame per quiet moment: a
- *  walk then never meets an unbaked frame. Order: standing frame, the loop, the start, the stop. Draws of the
- *  vector frames are asked for in the same order (pkPrefer). */
-function warmFigures(classes,opts){ const sig=classes.map((c,i)=>c+figKey({src:''},opts[i])).join();
- if(sig!==warmSig){ warmSig=sig; warmLeft=[];
-  classes.forEach((c,ci)=>{ const A=WALK_ANIM[c],all=walkFrames(c),o=opts[ci]; if(!A)return;
-   const add=(...l)=>l.forEach(src=>warmLeft.push({src,o}));
-   add(all[0],...all.slice(A.start,A.start+A.loop.length),...all.slice(1,A.start),...all.slice(A.start+A.loop.length));
-   const run=/** @type {any} */(A).run; if(run)add(...[...Array(run.n)].map((_,i)=>`assets/h-${c}-r${i}.webp`)); }); // then his run
-  pkPrefer(warmLeft.map(w=>w.src)); }
- while(warmLeft.length&&figBaked(warmLeft[0].src,warmLeft[0].o))warmLeft.shift();
- if(warmLeft.length)bakeSoon(warmLeft[0].src,warmLeft[0].o); }

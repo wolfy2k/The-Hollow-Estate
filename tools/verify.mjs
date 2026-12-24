@@ -7,7 +7,7 @@
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
      --dry       print the plan, run nothing
-     suite ...   force these suites on top (campaign road village location control errand mine save economy visit)
+     suite ...   force these suites on top (campaign road village location control errand mine save economy visit perf)
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
 import { spawn, execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit'];
+const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* smoke.mjs matches tags by substring, so 'campaign' would also pull in the 'camp' (road) suite: use a tag unique to the suite. */
 const FILTER = { campaign: 'combat' };
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
@@ -29,6 +29,7 @@ const RULES = [
   [/^dev\/dev-wager\.js$/, ['road']],
   [/^dev\/dev-works\.js$/, ['economy']],
   [/^dev\/dev-visits\.js$/, ['visit']],
+  [/^dev\/dev-perf\.js$/, ['perf']],
   [/^dev\/dev-mine\.js$|^js\/scene-(interior|props)-mine[\w-]*\.js$/, ['mine', 'errand']],
   [/^dev\/dev-summit\.js$|^js\/scene-(interior|props)-summit[\w-]*\.js$/, ['summit', 'errand']],
   [/^js\/(village[\w-]*|hub[\w-]*)\.js$|^css\/village\.css$|^assets\/v-/, ['village', 'economy', 'visit']],
@@ -39,6 +40,7 @@ const RULES = [
   [/^js\/(combat[\w-]*|scene-omens|expedition|expedition-input)\.js$/, ['campaign', 'control', 'mine', 'summit']],
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-fx-draw\.js$/, ['campaign', 'mine', 'summit']],
+  [/^js\/scene-(press|paint|poses|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand']],
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
@@ -75,7 +77,7 @@ if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', cmd: 'npx', ar
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
-for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s], smoke: true });
+for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
 if (wanted.includes('road') || wanted.includes('visit')) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;

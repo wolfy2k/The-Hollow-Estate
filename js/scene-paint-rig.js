@@ -1,18 +1,18 @@
 /* The Hollow Estate · js/scene-paint-rig.js
    The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
-   and the parts of a traced figure (scene-paint.js) moved by it. Frames follow WALK_ANIM (walkFrame in
-   scene-sprites.js): 4 start frames (frame 0 = standing, also the combat sprite), a 24-frame loop of two steps and
-   4 stop frames ending on the standing pose. In the loop a planted foot slides back at exactly the speed the ground
-   passes (R.stride px per step = WALK_ANIM step x image height), so feet never skate; the near leg leads at phase 0.
+   and the parts of a traced figure (scene-paint.js) moved by it. A walk has three stretches, each posed at any point
+   ({go: 0..1, part}, walkPose in scene-sprites.js): 0 steps off from the standing pose, 1 the loop of two steps, 2 comes
+   to rest. In the loop a planted foot slides back at exactly the speed the ground passes (R.stride px per step =
+   WALK_ANIM step x image height), so feet never skate; the near leg leads at phase 0.
    Part kinds (each a separately painted part of the hero's parts sheet): rigid (moves with the hips, or the chest),
    bone (a thigh, shin or foot on its bone), pelvis (a skirt or tabard stretched between the hips and the thighs),
    cloth (trails back and flutters while walking), arm (swings about the shoulder; far: 1 about S.arm2's), pend (hangs from a pivot on the
    arm, e.g. a lantern).
-   Rigid parts are drawn once into a cache and only moved; the others are drawn from their vectors every frame.
+   A pose is a list of part maps (pkHeroMaps): a rigid turn T, or xf bending the part. The press moves its meshes by them.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const PK_WALK={start:4,loop:24,stop:4}; // 12 frames a step: smooth at walking pace
+const PK_WALK={start:4,loop:24,stop:4}; // the frames dev/fig_walk.cjs draws for review; the game poses in between them too
 const PK_PACE=.34; // ground per step as a share of the image height (all heroes are drawn ~the same height)
 const pkClamp=(v,a,b)=>v<a?a:v>b?b:v;
 /** Two-bone IK from root r to target t: {j: middle joint, t: reached end}. dir 1 bends the joint forward (+x). */
@@ -57,27 +57,25 @@ function pkCycle(p,L,K){ const a=pkLegAt(p,L),b=pkLegAt(p+.5,L),h=pkG('hj',p)*L;
  const sn=a.ay>=b.ay,S=sn?a:b,W=sn?b:a,ext=(x,y)=>Math.sqrt(Math.max(0,x*x+y*y-(K*x)**2));
  const d=ext(S.ax,S.ay)-S.ay,S2={ax:S.ax*K,ay:S.ay+d,fa:S.fa},W2={ax:W.ax*K,ay:W.ay+d,fa:W.fa};
  return {near:sn?S2:W2,far:sn?W2:S2,hip:h+d}; }
-/** Gait state of walk frame f: legs (near, far), hip height above the planted ankle, torso pitch, walk amount. Start
- *  frames step from the painting's stance into the cycle's heel strike, stop frames step back into it. */
-function pkGait(f,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy,N=PK_WALK;
+/** Gait state of walk frame f (dev review): pkGo at that frame's place in its stretch. */
+function pkGait(f,R){ const N=PK_WALK; return f<=0?pkGo(0,0,R):f<N.start?pkGo(0,f/N.start,R)
+ :f<N.start+N.loop?pkGo(1,(f-N.start)/N.loop,R):pkGo(2,Math.min(1,(f-N.start-N.loop+1)/N.stop),R); }
+/** Gait state at x (0..1) of a walk's stretch: legs (near, far), hip height above the planted ankle, torso pitch, walk amount.
+ *  Stretch 0 steps from the painting's stance into the cycle's heel strike, 1 is the cycle, 2 steps back into the stance. */
+function pkGo(part,x,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy;
  const st={ax:R.standX[0],ay:V0,fa:0},sf={ax:R.standX[1],ay:V0,fa:0};
- if(f<=0)return {near:st,far:sf,hip:V0,torso:0,walk:0,p:0};
- if(f<N.start){ const e=pkSmooth(f/N.start);
-  const c=pkCycle(0,L,K);
+ if(part===0&&x<=0)return {near:st,far:sf,hip:V0,torso:0,walk:0,p:0};
+ if(part===0){ const e=pkSmooth(x),c=pkCycle(0,L,K);
   return {near:pkLegMix(st,c.near,e,1,L),far:pkLegMix(sf,c.far,e,0,L),hip:pkLerp(V0,c.hip,e),torso:0,walk:e,p:0}; }
- if(f<N.start+N.loop){ const p=(f-N.start)/N.loop;
-  const c=pkCycle(p,L,K); return {near:c.near,far:c.far,hip:c.hip,torso:pkG('torso',p),walk:1,p}; }
- const e=pkSmooth(Math.min(1,(f-N.start-N.loop+1)/N.stop));
- const c=pkCycle(0,L,K);
+ if(part===1){ const p=x,c=pkCycle(p,L,K); return {near:c.near,far:c.far,hip:c.hip,torso:pkG('torso',p),walk:1,p}; }
+ const e=pkSmooth(x),c=pkCycle(0,L,K);
  return {near:pkLegMix(c.near,st,e,0,L),far:pkLegMix(c.far,sf,e,1,L),hip:pkLerp(c.hip,V0,e),torso:0,walk:1-e,p:0}; }
-/* Poses on planted feet, drawn by the same parts (which frame shows when: scene-poses.js): idle = one breath, hit = a blow
-   taken. h: their image height (they are shown at 480, like the walk frames). */
-const PK_POSE={idle:12,hit:10,h:480};
 /** A flinch at t (0..1): the body's jolt, quick in and slow out. */
 const pkJolt=t=>pkSmooth(t/.15)*(1-pkSmooth((t-.15)/.85));
 /** Gait state (standing, as pkGait) and pose overrides (x) of {idle: 0..1 through a breath} or {hit: 0..1 through a flinch}. The
  *  overrides: lean, head and swing in radians, chest px down, and pend / rock / flap x the part's own walking amount. */
-function pkAct(a,R){ if(a.run!=null)return pkRunAct(a,R); // a run frame (scene-paint-run.js)
+function pkAct(a,R){ if(a.run!=null)return pkRunAct(a,R); // a run (scene-paint-run.js)
+ if(a.go!=null)return pkGo(a.part,a.go,R);
  const V0=R.gy-R.ank-R.hy,hit=a.hit!=null?[pkJolt(a.hit),pkJolt(a.hit-.12)]:null, // the jolt, and what trails behind it
   drop=hit?13*hit[0]:0; // knees give under a blow
  const G={near:{ax:R.standX[0],ay:V0-drop,fa:0},far:{ax:R.standX[1],ay:V0-drop,fa:0},hip:V0-drop,torso:0,walk:0,p:0};
@@ -117,17 +115,6 @@ function pkThen(A,B){ const r=Math.atan2(A.s,A.c)+Math.atan2(B.s,B.c),o=[0,0]; p
 function pkApply(T,x,y,out){ const dx=x-T.ox,dy=y-T.oy; out[0]=T.tx+dx*T.c-dy*T.s; out[1]=T.ty+dx*T.s+dy*T.c; }
 /** Set a canvas transform to a rigid map. */
 function pkSetXf(g,T){ g.translate(T.tx,T.ty); g.rotate(Math.atan2(T.s,T.c)); g.translate(-T.ox,-T.oy); }
-/** A rigid part's raster, drawn once from its vectors (figure pixels, F.w x F.h). */
-function pkRaster(F,name){ const C=F._ras||(F._ras={}); if(C[name])return C[name];
- const c=document.createElement('canvas'); c.width=F.w; c.height=F.h; pkDrawPart(c.getContext('2d'),F,name,null);
- return (C[name]=c); }
-onCanvasesLost(()=>{ const all=/** @type {any} */(window).FIG||{}; for(const k of Object.keys(all))all[k]._ras=null; });
-/** Alpha bounding box [x0,y0,x1,y1] of a rigid part in figure pixels (cached): its neck, elbow or grip is found from it. */
-function pkBox(F,n){ const C=F._box||(F._box={}); if(C[n])return C[n];
- const c=pkRaster(F,n),k=c.width/F.w,W=c.width,d=c.getContext('2d').getImageData(0,0,W,c.height).data;
- let x0=1e9,y0=1e9,x1=-1,y1=-1;
- for(let i=3,j=0;i<d.length;i+=4,j++)if(d[i]>40){ const x=j%W,y=(j-x)/W; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
- return (C[n]=[x0/k,y0/k,x1/k,y1/k]); }
 /** Extra turn of a part about its own joint, on top of the map T it rides: the head about its neck (the foot of the
  *  head's box, part.neck [x,y] overrides), a carried arm or prop rocking about the
  *  shoulder (part.rock {amp, delay, piv}), the forearm bending with the arm's swing (part.flex rad about part.elbow
@@ -144,23 +131,23 @@ function pkJoint(F,part,P,T){ const n=part.n;
  if(part.flex){ const v=part.elbow,w=pkClamp(-P.swing/.35,-1,1)*.5+.5; // bends as the arm comes forward, hangs straight behind
   return pkThen(pkXf(v,v,-part.flex*w*P.walk),T); }
  return T; }
-/** One part of a hero in pose P (Z: the standing pose, B: the hips' map, A: the swinging arm's map). */
-function pkHeroPart(g,F,part,P,Z,B,A){ const n=part.n;
- if(part.k==='rigid'||part.k==='arm'||part.k==='pend'){ let T=part.k==='rigid'?B:A;
-  if(part.k==='pend')A=pkJoint(F,part,P,A); else T=pkJoint(F,part,P,T); // a hanging thing follows the hand that holds it
-  if(part.k==='pend'){ const sw=Math.atan2(A.s,A.c)-Math.atan2(B.s,B.c);
-   const swing=(part.pend||.06)*(Math.sin((P.p-.18)*Math.PI*4)*P.walk+P.pend); // swings a step behind the stride
-   T=pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)+swing),A); }
-  g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0,F.w,F.h); g.restore(); return; }
+/** The map of one part of a hero in pose P: {n, T: a rigid turn} or {n, xf(x,y,out): a bend} (Z: the standing pose, B: the
+ *  hips' map, A: the swinging arm's map). */
+function pkPartMap(F,part,P,Z,B,A){ const n=part.n;
+ if(part.k==='rigid')return {n,T:pkJoint(F,part,P,B)};
+ if(part.k==='arm')return {n,T:pkJoint(F,part,P,A)};
+ if(part.k==='pend'){ A=pkJoint(F,part,P,A); // a hanging thing follows the hand that holds it
+  const sw=Math.atan2(A.s,A.c)-Math.atan2(B.s,B.c);
+  const swing=(part.pend||.06)*(Math.sin((P.p-.18)*Math.PI*4)*P.walk+P.pend); // swings a step behind the stride
+  return {n,T:pkThen(pkXf(part.piv,part.piv,-(sw+P.lean)*(part.hang??.9)+swing),A)}; }
  if(part.k==='bone'){ const r=Z[part.side],L=P[part.side],b=part.b; // a separately painted thigh, shin or foot
-  const T=b==='thigh'?pkBoneXf(r.h,r.k,L.h,L.k):b==='shin'?pkBoneXf(r.k,r.a,L.k,L.a):pkXf(r.a,L.a,L.fa);
-  g.save(); pkSetXf(g,T); g.drawImage(pkRaster(F,n),0,0,F.w,F.h); g.restore(); return; }
- if(part.k==='pelvis'){ pkDrawPart(g,F,n,pkPelvisXf(part,P,Z,B)); return; }
+  return {n,T:b==='thigh'?pkBoneXf(r.h,r.k,L.h,L.k):b==='shin'?pkBoneXf(r.k,r.a,L.k,L.a):pkXf(r.a,L.a,L.fa)}; }
+ if(part.k==='pelvis')return {n,xf:pkPelvisXf(part,P,Z,B)};
  const fl=Math.sin((P.p-(part.delay??.1))*Math.PI*4)*P.walk+P.flap; // cloth answers each step a moment late
- pkDrawPart(g,F,n,(x,y,out)=>{ const s=pkClamp((y-part.top)/part.span,0,1);
+ return {n,xf:(x,y,out)=>{ const s=pkClamp((y-part.top)/part.span,0,1);
   const e=Math.pow(s,1.4)*(part.edge==null?1:pkSmooth((part.edge-x)/(part.soft||70))); // the edge at the body stays put
   x-=(P.walk*part.trail+fl*(part.flap||6))*e; y-=P.walk*(part.lift||0)*e;
-  pkApply(B,x,y,out); }); }
+  pkApply(B,x,y,out); }}; }
 /** Skin of the band between the belt and the legs (a mail skirt, trousers, a coat or robe): at its top a point moves
  *  with the hips (B), lower down more and more with the thigh under it, near or far by its x between the two hips, up
  *  to part.follow at part.top + part.span. So clothing stretches with the stride instead of the legs sliding out.
@@ -174,18 +161,19 @@ function pkPelvisXf(part,P,Z,B){ const w=part.band?P.walk:0,bone=s=>{ const r=Z[
  return (x,y,o)=>{ const wy=pkSmooth((y-part.top)/part.span)*fo,w0=pkSmooth((x-xn)/(xf-xn)),wf=w0+(1-2*w0)*sw;
   pkApply(B,x,y,a); pkApply(Tn,x,y,b); pkApply(Tf,x,y,c);
   const mx=pkLerp(b[0],c[0],wf),my=pkLerp(b[1],c[1],wf); o[0]=pkLerp(a[0],mx,wy); o[1]=pkLerp(a[1],my,wy); }; }
-/** Walk frame f of a rigged hero spec S on a canvas (S.pad px of room on both sides for the stride and the cloth). */
-function pkHeroFrame(g,F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,S.R));
- g.translate(S.pad||0,0);
+/** Every part's map, bottom part first, of a rigged hero spec S in pose f (a walk frame or a pkAct pose). */
+function pkHeroMaps(F,S,f){ const P=pkPose(f,S.R),Z=S.rest||(S.rest=pkPose(0,S.R));
  const B=pkXf(Z.hip,P.hip,P.lean),C=pkXf(Z.hip,[P.hip[0],P.hip[1]+P.chest*(S.chest??.5)],P.lean),a=S.arm;
  const A=a?pkThen(pkXf(a.piv,a.piv,P.swing*a.amp),C):C; // the arm hangs from the chest
  const b=S.arm2,A2=b?pkThen(pkXf(b.piv,b.piv,-P.swing*b.amp),C):A; // the far arm (parts with far: 1) swings opposite
- S.parts.forEach(part=>pkHeroPart(g,F,part,P,Z,part.chest?C:B,part.far?A2:A)); }
+ return S.parts.map(part=>pkPartMap(F,part,P,Z,part.chest?C:B,part.far?A2:A)); }
+/** Draw a rigged hero in pose f on a 2D canvas (S.pad px of room on both sides for the stride and the cloth). */
+function pkHeroFrame(g,F,S,f){ g.translate(S.pad||0,0);
+ for(const m of pkHeroMaps(F,S,f)){ g.save(); if(m.T)pkSetXf(g,m.T); pkDrawPart(g,F,m.n,m.xf||null); g.restore(); } }
 /** Class key of a rigged hero drawn without his painted lantern (on the road): PK_NL[cls], only for heroes who hold one. */
 const PK_NL_SUF='_nl',PK_NL=/** @type {Record<string,string>} */({});
-/** Register a rigged hero: the standing sprite (assets/h-<cls>.webp), every walk frame (assets/h-<cls>-w<f>.webp) and
- *  pose frame (-idle<i>, -hit<i>),
- *  and set the class's WALK_ANIM to the rig's frames and stride. Without its traced figure nothing changes. */
+/** Register a rigged hero (assets/h-<cls>.webp) and set the class's WALK_ANIM {step: ground of one step as a share of his
+ *  image height, run} from the rig's stride. Without its traced figure nothing changes. */
 function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
  const R=S.R,L=R.thigh+R.shin,back=-Math.min(...PK_GAIT.ax)*L+(R.heel||25)+12,fwd=Math.max(...PK_GAIT.ax)*L+(R.toe||50)+12;
  // every hero steps the same ground per step (PK_PACE of the image height), so legs move at one speed; reach caps it
@@ -193,22 +181,13 @@ function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
  R.stride=Math.min(PK_GAIT.stride*L*(R.reach||1),PK_PACE*F.h);
  // room on both sides for the farthest the feet reach, so no frame ever clips a foot
  S.pad=Math.ceil(Math.max(S.pad||0,back-(R.x-R.hx),R.x+R.hx+fwd-F.w));
- const w=F.w+2*(S.pad||0),h=F.h,n=PK_WALK.start+PK_WALK.loop+PK_WALK.stop;
- const anim={start:PK_WALK.start,stop:PK_WALK.stop,step:+(S.R.stride/h).toFixed(4),
-  loop:[...Array(PK_WALK.loop)].map((_,i)=>i/PK_WALK.loop)};
- if(S.run)/** @type {any} */(anim).run=pkRunAnim(R,h); // opted in: a run beside the walk (scene-paint-run.js)
- pkHeroSet(cls,F,S,w,h,n); WALK_ANIM[cls]=anim;
+ const w=F.w+2*(S.pad||0),h=F.h,anim=/** @type {any} */({step:+(S.R.stride/h).toFixed(4)});
+ if(S.run)anim.run=pkRunAnim(R,h); // opted in: a run beside the walk (scene-paint-run.js)
+ pkHeroSet(cls,F,S,w,h); WALK_ANIM[cls]=anim;
  if(!S.parts.some(p=>p.n==='lantern'))return;
  // The same hero with empty hands, for the road: there the party's one lantern is the game's (exploreLantern), carried by
  // whoever leads, so a painted one would be a second lantern. Fights and the roster keep the painted one.
  const nl=cls+PK_NL_SUF; PK_NL[cls]=nl; PK_RIGGED.add(nl); WALK_ANIM[nl]=anim;
- pkHeroSet(nl,F,{...S,parts:S.parts.filter(p=>p.n!=='lantern')},w,h,n); }
-/** Register one rig's standing figure, walk frames and pose frames under the asset keys of class key cls. */
-function pkHeroSet(cls,F,S,w,h,n){ const draw=(g,f)=>pkHeroFrame(g,F,S,f);
- pkRegister(`assets/h-${cls}.webp`,w,h,draw,0);
- for(let f=0;f<n;f++)pkRegister(`assets/h-${cls}-w${f}.webp`,w,h,draw,f);
- const k=PK_POSE.h/h,pose=(g,a)=>{ g.scale(k,k); pkHeroFrame(g,F,S,a); };
- const reg=(kind,i,a)=>pkRegister(`assets/h-${cls}-${kind}${i}.webp`,Math.round(w*k),PK_POSE.h,pose,a);
- for(let i=0;i<PK_POSE.idle;i++)reg('idle',i,{idle:i/PK_POSE.idle});
- for(let i=0;i<PK_POSE.hit;i++)reg('hit',i,{hit:(i+.5)/PK_POSE.hit});
- if(S.run)pkRunFrames(cls,w,h,draw); }
+ pkHeroSet(nl,F,{...S,parts:S.parts.filter(p=>p.n!=='lantern')},w,h); }
+/** Register one rig under the asset key of class key cls: his standing figure, and everything the press needs to pose him. */
+function pkHeroSet(cls,F,S,w,h){ PAINTERS[`assets/h-${cls}.webp`]={F,S,w,h,draw:(g,f)=>pkHeroFrame(g,F,S,f)}; }

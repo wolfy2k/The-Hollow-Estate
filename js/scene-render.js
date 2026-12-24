@@ -4,7 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- render loop ---------- */
-function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now();
+function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); pressWarm(stageFigures());
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;return;}
   const dt=Math.min(.05,(now-s.lastT)/1000); s.lastT=now;
@@ -14,6 +14,8 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();
     if(fsElement())fsBail(Tx('Fullscreen broke the stage here, so the game left it.')); } } };
  s.raf=requestAnimationFrame(step); }
+/** Canvas pixels per CSS pixel. 1.5 at most: at DPR 2 the full-screen passes made phone GPUs drop raster tiles. */
+function stageDpr(){ return Math.min(1.5,devicePixelRatio||1); }
 function toVirtual(cv,clientX,clientY){ const r=cv.getBoundingClientRect(),s=scene();
  const cz=s._camZoom||s.zoom,cx=s._camX!=null?s._camX:s.focusX;
  const fy2=s._camY!=null?s._camY:(s.focusY!=null?s.focusY:(L.stageTop+L.stageBot)/2);
@@ -33,9 +35,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
    else fsRelayout(); }
   return; }
  s._badSizeSince=0;
- // 1.5 cap everywhere: at DPR 2 the many full-screen passes made phone
- // GPUs drop/partially update raster tiles — visible as flicker blocks
- const dpr=Math.min(1.5,devicePixelRatio||1);
+ const dpr=stageDpr();
  // integer backing size: comparing against a fractional clientWidth*dpr
  // never matched, so the canvas was resized (and cleared) every frame
  const bw2=Math.round(cw*dpr),bh2=Math.round(ch*dpr);
@@ -49,6 +49,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  const realDt=dt;
  if(s.hitStop>0){ s.hitStop-=realDt; dt=0; }
  const v={w:cv.clientWidth,h:cv.clientHeight};
+ pressRun(); // the figures, as the last frame wished them
  sceneEase(s,dt);
  sceneBlur(s,dt);
  const shakeOff=sceneJolt(s,realDt);

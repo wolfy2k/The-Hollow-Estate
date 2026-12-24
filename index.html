@@ -84,7 +84,7 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <!-- Vanilla JS, no build step, no dependencies. Load order matters:
      classic scripts sharing one global scope; init.js boots the game. -->
 <!-- Dev harness (seeded RNG, fixtures, smoke, compare): only loads with ?seed= ?fixture= ?smoke= ?compare= in the URL. See dev/dev-core.js -->
-<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','skills','foes','wager','errand','mine','summit','works','visits','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
+<script>if(/[?&](seed|fixture|smoke|compare)=/.test(location.search))document.write(['core','fixtures','smoke','checks','skills','foes','wager','errand','mine','summit','works','visits','perf','compare'].map(f=>'<script src="dev/dev-'+f+'.js"><\/script>').join(''));</script>
 <script src="js/core.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
@@ -148,6 +148,8 @@ Promise.all([art,document.fonts?document.fonts.ready:0]).then(done,done)})})();<
 <script src="js/scene-paint.js"></script>
 <script src="js/scene-paint-rig.js"></script>
 <script src="js/scene-paint-run.js"></script>
+<script src="js/scene-press-gl.js"></script>
+<script src="js/scene-press.js"></script>
 <script src="js/scene-paint-heroes.js"></script>
 <script src="js/scene-fx.js"></script>
 <script src="js/scene-message.js"></script>

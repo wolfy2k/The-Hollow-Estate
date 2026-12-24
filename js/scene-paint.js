@@ -2,48 +2,33 @@
    Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
    from their paintings (dev/trace_figure.py -> assets/fig/<name>.js: nested colour layers per body part, see
    docs/FIGURES.md) and drawn here with canvas paths, each part moved by its own transform (the walk rig in
-   scene-paint-rig.js). A drawn figure is a canvas dressed as a loaded image (complete, naturalWidth...) installed into
-   IMG under its old key (assets/h-knight.webp, assets/h-knight-w5.webp, assets/e-ghoul.webp), lazily on first use, so
-   drawSprite, the bake cache, outlines, rim light and the death dissolve work on it unchanged. DOM portraits (cards,
-   village) keep the webp files.
+   scene-paint-rig.js). On stage they are posed and finished live by the figure press (scene-press.js); this file gives it
+   the decoded parts. A figure also stands in IMG under its old key (assets/h-knight.webp, assets/e-ghoul.webp) with its size,
+   and is drawn whole on a 2D canvas (pkPix) only where the press cannot be used. DOM portraits (cards, village) keep the webp files.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** @type {Record<string,{w:number,h:number,draw:(g:CanvasRenderingContext2D,arg:any)=>void,arg:any,done?:boolean}>} */
-const PAINTERS={};
-/** Register a drawn image under an asset key. */
-function pkRegister(src,w,h,draw,arg){ PAINTERS[src]={w,h,draw,arg}; }
-/** Draw a registered figure into a canvas that stands in for a loaded image. */
-function pkImage(src){ const p=PAINTERS[src],c=document.createElement('canvas'); c.width=p.w; c.height=p.h;
- p.draw(c.getContext('2d'),p.arg); p.done=true;
- return Object.assign(/** @type {any} */(c),{complete:true,naturalWidth:p.w,naturalHeight:p.h,src:'paint:'+src}); }
-let pkTodo=/** @type {string[]} */([]); // the figures still to draw ahead of need, in order
-/** Draw these first (in this order), before the rest of the queue: the party's walk frames. */
-function pkPrefer(srcs){ const set=new Set(srcs); pkTodo=[...srcs,...pkTodo.filter(k=>!set.has(k))]; }
-/** Install every registered figure into the image table: drawn on first read, then kept. Then draws them all ahead
- *  of need, one per idle moment (standing sprites and enemies first, walk frames after), so no fight or walk ever
- *  waits for a first drawing (~50-120 ms each). Pose frames are drawn only for the party (pkDrawSoon). */
-function pkInstall(table){ Object.keys(PAINTERS).forEach(src=>{ let c=null; onCanvasesLost(()=>{ c=null; PAINTERS[src].done=false; });
- Object.defineProperty(table,src,{configurable:true,enumerable:true,get(){ return c||(c=pkImage(src)); }}); });
- pkTodo=Object.keys(PAINTERS).filter(k=>!/-(idle|hit|r)\d+\./.test(k)).sort((a,b)=>(/-w\d+\./.test(a)?1:0)-(/-w\d+\./.test(b)?1:0));
- const w=/** @type {any} */(window);
- const next=()=>{ const src=pkTodo.shift(); if(!src)return; void table[src]; later(); };
- const later=()=>w.requestIdleCallback?w.requestIdleCallback(next,{timeout:4000}):setTimeout(next,60); // check-ok
- later(); }
-let pkSoon=false; // a drawing is already waiting for an idle moment
-/** Draw one registered figure of an image table at the next idle moment, one at a time (asked again until it is done). */
-function pkDrawSoon(table,src){ if(pkSoon)return; pkSoon=true; const w=/** @type {any} */(window);
- const go=()=>{ pkSoon=false; void table[src]; };
- if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:2000}); else setTimeout(go,60); } // check-ok
+/** Figures drawn at runtime, by asset key: size, the traced figure F, its rig spec S (none: a still figure), and what draws it
+ *  in pose f (0: standing) on a 2D canvas. */
+const PAINTERS=/** @type {Record<string,{F:any,S:any,w:number,h:number,draw:(g:CanvasRenderingContext2D,f:any)=>void}>} */({});
+/** What stands in the image table for a registered figure: its size at once, its pixels (pkPix) only when somebody asks. */
+function pkImage(src){ const p=PAINTERS[src];
+ return /** @type {any} */({complete:true,naturalWidth:p.w,naturalHeight:p.h,src:'paint:'+src,paint:p,px:null}); }
+/** The drawable pixels of an image table entry (a loaded picture, or a figure drawn now and kept). */
+function pkPix(img){ const p=img.paint; if(!p)return img; if(img.px)return img.px;
+ const c=img.px=document.createElement('canvas'); c.width=p.w; c.height=p.h; p.draw(c.getContext('2d'),0); return c; }
+/** Put every registered figure into the image table. Nothing is drawn ahead: on stage the press draws them (scene-press.js). */
+function pkInstall(table){ for(const src of Object.keys(PAINTERS))table[src]=pkImage(src); }
 
 const pkLerp=(a,b,t)=>a+(b-a)*t;
 const pkSmooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 /** Traced figure data (assets/fig/<name>.js), or null when its script is missing. */
 function pkFig(name){ const F=/** @type {any} */(window).FIG; return F&&F[name]||null; }
-const PK_B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const PK_B64=new Uint8Array(128);
+[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'].forEach((c,i)=>{ PK_B64[c.charCodeAt(0)]=i; });
 /** Decode one layer string: sub-paths of zigzag base-64 varints, first point absolute, then deltas. */
 function pkDecode(s){ return s.split(' ').map(sub=>{ const out=[]; let v=0,sh=0,x=0,y=0,odd=false;
- for(let i=0;i<sub.length;i++){ const c=PK_B64.indexOf(sub[i]);
+ for(let i=0;i<sub.length;i++){ const c=PK_B64[sub.charCodeAt(i)];
   if(c>=32){ v|=(c-32)<<sh; sh+=5; continue; }
   v|=c<<sh; const n=(v&1)?-((v+1)>>1):v>>1; v=0; sh=0;
   if(!odd)x+=n; else{ y+=n; out.push(x,y); } odd=!odd; }
@@ -53,16 +38,22 @@ function pkPart(F,name){ const D=F._dec||(F._dec={});
  const k=1/(F.sub||1);
  const [pal,layers]=F.parts[name]||[[],[]];
  return D[name]||(D[name]=layers.map(([ci,s])=>({c:pal[ci],subs:pkDecode(s).map(p=>p.map(v=>v*k))}))); }
-/** Fill a part's layers, each point mapped by xf(x,y,out) (or as is), as smooth even-odd curves through the
- *  midpoints of the traced outline. */
-function pkDrawPart(g,F,name,xf){ const q=[0,0];
- for(const L of pkPart(F,name)){ g.beginPath();
-  for(const p of L.subs){ const n=p.length/2; if(n<3)continue; const X=new Float32Array(n*2);
-   for(let i=0;i<n;i++){ if(xf){ xf(p[i*2],p[i*2+1],q); X[i*2]=q[0]; X[i*2+1]=q[1]; }
-    else{ X[i*2]=p[i*2]; X[i*2+1]=p[i*2+1]; } }
-   g.moveTo(X[0],X[1]); for(let i=1;i<n;i++)g.lineTo(X[i*2],X[i*2+1]); g.closePath(); }
-  g.fillStyle=L.c; g.fill('nonzero'); } }
+/** Fill one colour layer of a part, each point mapped by xf(x,y,out) (or as is). */
+function pkFillLayer(g,L,xf){ const q=[0,0]; g.beginPath();
+ for(const p of L.subs){ const n=p.length; if(n<6)continue;
+  for(let i=0;i<n;i+=2){ let x=p[i],y=p[i+1]; if(xf){ xf(x,y,q); x=q[0]; y=q[1]; } if(i)g.lineTo(x,y); else g.moveTo(x,y); }
+  g.closePath(); }
+ g.fillStyle=L.c; g.fill('nonzero'); }
+/** Fill all layers of a part. */
+function pkDrawPart(g,F,name,xf){ for(const L of pkPart(F,name))pkFillLayer(g,L,xf); }
+/** Bounding box [x0,y0,x1,y1] of a part in figure pixels (cached): its neck, elbow or grip is found from it. */
+function pkBox(F,n){ const C=F._box||(F._box={}); if(C[n])return C[n]; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const L of pkPart(F,n))for(const p of L.subs)for(let i=0;i<p.length;i+=2){ const x=p[i],y=p[i+1];
+  if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+ return (C[n]=x1<x0?[0,0,0,0]:[x0,y0,x1,y1]); }
 /** Draw every part of a traced figure as it was painted (no motion), bottom part first. */
 function pkDrawStill(g,F){ (F.draw||Object.keys(F.parts)).forEach(n=>pkDrawPart(g,F,n,null)); }
+/** The same as part maps for the press (pkHeroMaps): every part where it was painted. */
+function pkStillMaps(F){ return F._still||(F._still=(F.draw||Object.keys(F.parts)).map(n=>({n}))); }
 /** Register a still figure under an asset key (enemies; heroes until their rig is set). */
-function pkStill(src,name){ const F=pkFig(name); if(F)pkRegister(src,F.w,F.h,g=>pkDrawStill(g,F),0); }
+function pkStill(src,name){ const F=pkFig(name); if(F)PAINTERS[src]={F,S:null,w:F.w,h:F.h,draw:g=>pkDrawStill(g,F)}; }

@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/scene-figures.js
-   Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
+   Canvas figures: idle sway, drawUnit (a combatant with his ring, glow and plate).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -198,11 +198,10 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
   ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
- // a hero breathes and flinches part by part; dimmed, targeted or falling he keeps the still figure
- const still=u.dead||dim||isTarget||u.side!=='hero';
- const layers=still?null:heroPose(u,u.hero.cls,t,{...o,fh:heroFH()},{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
+ // a hero breathes and flinches part by part; the fallen keep the still figure
+ const pose=u.dead||u.side!=='hero'?null:heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
  const step=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0;
- drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,layers?{...o,layers,slot:'hero'+u.uid}:o);
+ drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,Object.assign(o,{pose,slot:'u'+u.uid}));
  ctx.restore();
 }
 /* Queue the unit nameplate and target/active marker. */
