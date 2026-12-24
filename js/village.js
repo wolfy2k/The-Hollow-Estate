@@ -191,10 +191,11 @@ function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a
 /** Floating Notice Board panel (styled like the road's Map/Lantern window): notices first, then what the village needs. */
 function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  $('#vdock [data-act="villageToggleBoard"]')?.setAttribute('aria-pressed',String(!!UI.vBoardOpen));
- if(!boardBeside()&&(UI.vBuild||$('#modal-root .modal')))UI.vBoardOpen=false; // the screen was turned or made narrow
+ // no board, or no room for it (the screen was turned or made narrow)
+ if(!UI.vBoardOpen||!villageHouses().board||!boardBeside()&&(UI.vBuild||$('#modal-root .modal')))UI.vBoardOpen=false;
  barMark();
- document.body.classList.toggle('board-beside',UI.vBoardOpen&&!!villageHouses().board&&boardBeside());
- if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
+ document.body.classList.toggle('board-beside',!!UI.vBoardOpen&&boardBeside());
+ if(!UI.vBoardOpen){ el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
  const done=G.missionsDone;
  el.innerHTML=`${uiHead(Tx('Notice Board'),{x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
@@ -262,6 +263,12 @@ function villageJump(to){ const m=$('#vmap'); if(!m)return; SFX.click(); const g
  const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),mid=(m.scrollHeight-m.clientHeight)/2;
  const top=geo.portrait?Math.max(0,y-geo.crop-m.clientHeight/2+44):geo.low?mid:0;
  m.scrollTo({left,top,behavior:reducedMotion()?'auto':'smooth'}); }
+/** Bring a piece of the map into view. A piece wholly in sight moves nothing, and an upright phone never moves sideways: not
+ *  scrollIntoView, which centres it anyway and drags everything around the map along. */
+function villageShow(el){ const m=$('#vmap'); if(!el||!m)return; const a=m.getBoundingClientRect(),q=el.getBoundingClientRect();
+ const off=(lo,hi,from,to)=>lo>=from&&hi<=to?0:(lo+hi-from-to)/2;
+ const left=villageGeo().portrait?0:off(q.left,q.right,a.left,a.right),top=off(q.top,q.bottom,a.top,a.bottom);
+ if(left||top)m.scrollBy({left,top,behavior:reducedMotion()?'auto':'smooth'}); }
 /* Mouse: drag the empty map to pan it (touch scrolls natively). A pan or a drop swallows the click that follows. */
 let _vSwallow=false,_vPan=null,_vRz=0;
 document.addEventListener('pointerdown',e=>{ _vSwallow=false; const m=e.target.closest&&e.target.closest('#vmap');

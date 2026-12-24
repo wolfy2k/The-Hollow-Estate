@@ -51,7 +51,7 @@ function barWin(){ const w=/** @type {HTMLElement} */($('#modal-root [data-bar]'
 function barMark(){ const w=barWin(),dock=$('#vdock'),tb=$('.topbar')||$('#topbar'),wrap=/** @type {HTMLElement} */($('#modal-root .modal-wrap'));
  $$(':is(#vdock,.topbar) [data-win]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===w)));
  if(dock){ const side=boardBeside(),t=w&&side&&wrap.querySelector('.win-head h2'),l=dock.querySelector('.vclose .pouch-l');
-  dock.classList.toggle('has-win',!!w||UI.vBoardOpen&&!side); 
+  dock.classList.toggle('has-win',!!w||!!UI.vBoardOpen&&!side); // !!: toggle() reads undefined as "flip it"
   if(l)l.textContent=t?Tx('Close {x}',{x:t.textContent}):Tx('Close'); villageGuideMark(); }
  if(!wrap)return;
  if(tb)wrap.style.setProperty('--bar-t',tb.offsetHeight+'px'); if(dock&&w)wrap.style.setProperty('--bar-h',dock.offsetHeight+'px'); }

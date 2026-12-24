@@ -65,8 +65,7 @@ function visitNews(wait=0){ clearTimeout(_vvT); const v=visitData(),h=v.came?her
  if(wait||$('#modal-root .modal')){ _vvT=setTimeout(visitNews,wait||700); return; } // check-ok: UI, waits for the window to close
  if(v.came){ delete v.came; save(); if(h){ SFX.bell(); toast(Tx('The family kept its word: {h}, Level {l}, joins your heroes',
   {...heroT(h),l:shownLevel(h)})); } visitNews(4200); return; }
- now.told=true; save(); SFX.bell(); toast(VISITORS[now.k].came(visitAt()));
- const el=$('.vvisit'); if(el)el.scrollIntoView({block:'center',inline:'center',behavior:reducedMotion()?'auto':'smooth'}); }
+ now.told=true; save(); SFX.bell(); toast(VISITORS[now.k].came(visitAt())); villageShow($('.vvisit')); }
 /** A favour still open, said on the page where it counts (visitNote). */
 function visitNoteHTML(at){ const t=visitNote(at); return t?`<span class="small visit-note">${t}</span>`:''; }
 /** The first tile of the Notice Board. */
