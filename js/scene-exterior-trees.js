@@ -3,13 +3,11 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _extRidges={},_extPines=null,_extBirches=null,_extWalls=null,_extBough=null;
-onCanvasesLost(()=>{ _extRidges={}; _extPines=_extBirches=_extWalls=_extBough=null; });
+/** @type {any[]} */ const EXT_RIDGES=[]; let _extPines=null,_extBirches=null,_extWalls=null,_extBough=null;
+onCanvasesLost(()=>{ EXT_RIDGES.length=0; _extPines=_extBirches=_extWalls=_extBough=null; });
 /* Seamless tiling distant conifer ridges with ragged organic tree crowns. */
-function extRidgeTile(layer,h,band){
- const tileW=layer===0?1024:960,key=layer+'|'+h+'|'+band;
- if(_extRidges[key])return _extRidges[key];
- const c=document.createElement('canvas'); c.width=tileW; c.height=h;
+const extRidgeTile=(layer,h,band)=>layNear(EXT_RIDGES,layer+'|'+band,h,()=>extRidgePaint(layer,h,band)).v;
+function extRidgePaint(layer,h,band){ const tileW=layer===0?1024:960,c=document.createElement('canvas'); c.width=tileW; c.height=h;
  const g=c.getContext('2d'),baseY=h;
  const hillAt=x=>{
   const ph=x/tileW*Math.PI*2;
@@ -51,7 +49,7 @@ function extRidgeTile(layer,h,band){
  mg.addColorStop(.72,`rgba(124,166,208,${layer===0?.22:.15})`);
  mg.addColorStop(1,'rgba(10,18,32,0)');
  g.fillStyle=mg; g.fillRect(0,h*.52,tileW,h*.48);
- _extRidges[key]=c; return c;
+ return c;
 }
 /* Painterly wind-sculpted Bohemian winter spruces (6 asymmetric silhouettes, organic boughs). */
 function extPineCache(){

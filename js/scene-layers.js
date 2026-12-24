@@ -66,15 +66,16 @@ function layWash(ctx,id,sig,x,y,w,h,a,paint,across=false){ if(a<=.003)return; le
 /* ---- a layer that scrolls ---- */
 /** @type {Map<string,{sig:string,used:number,tiles:{n:number,c:HTMLCanvasElement}[]}>} */ const STRIPS=new Map();
 /** Show the scrolling layer `id` between y and y+h. It moves `speed` x camX; paint(g,camX) draws the screen-wide view the camera would have
- *  at camX. Tiles are screen-wide: two are in view, the next one the way the party walks is painted in an idle moment. */
-function layStrip(ctx,id,sig,camX,speed,y,h,paint){ let p=STRIPS.get(id); const full=`${LAY_GEO}|${y},${h}|${sig}`;
+ *  at camX. Tiles are screen-wide: two are in view, the next one the way the party walks is painted in an idle moment. When the stage
+ *  shifts up or down (a fight begins), they go along: all a strip shows must hang on the line that y follows, or be named in `sig`. */
+function layStrip(ctx,id,sig,camX,speed,y,h,paint){ let p=STRIPS.get(id); const full=`${VW},${VH},${LAY_PX}|${h.toFixed(1)}|${sig}`;
  if(!p)STRIPS.set(id,p={sig:'',used:0,tiles:[]});
  if(p.sig!==full){ p.sig=full; p.tiles.forEach(q=>{ q.n=NaN; }); }
  p.used=LAY_FRAME; const W=Math.ceil(VW*LAY_PX)/LAY_PX,at=camX*speed,n0=Math.floor((at+LAY_X0)/W),n1=Math.floor((at+LAY_X1-.01)/W);
  const tile=n=>layTile(p,n,n0,n1-n0+2,W,y,h,g=>paint(g,n*W/speed));
  for(let n=n0;n<=n1;n++){ const c=tile(n); layPut(ctx,c,1,0,c.width-2,c.height,n*W-at,laySnap(y,LAY_F),W,c.height/LAY_PX); }
  const next=scene().facing<0?n0-1:n1+1;
- if(scene().walking&&!p.tiles.some(q=>q.n===next))layAhead(p,()=>{ if(p.sig===full)tile(next); }); }
+ if(scene().walking&&!p.tiles.some(q=>q.n===next))layAhead(p,()=>p.sig===full&&tile(next)); }
 /** Tile n of a strip, painted if it is not there yet, on the canvas farthest out of view (one px wider on each side, see layPut). */
 function layTile(p,n,n0,max,W,y,h,paint){ let q=p.tiles.find(e=>e.n===n); if(q)return q.c;
  const off=e=>Number.isNaN(e.n)?1e9:Math.max(n0-e.n,e.n-n0-max+2);
@@ -88,11 +89,18 @@ function layPut(ctx,c,sx,sy,sw,sh,x,y,w,h){ const px=v=>Math.round(v*LAY_PX+LAY_
  const d0=px(Math.max(x,LAY_X0)),d1=px(Math.min(x+w,LAY_X1)); if(d1<=d0)return;
  const X0=(d0-LAY_E)/LAY_PX,X1=(d1-LAY_E)/LAY_PX,k=sw/w;
  const a=clamp(sx+(X0-x)*k,0,c.width-1),b=clamp(sx+(X1-x)*k,a+.01,c.width); ctx.drawImage(c,a,sy,b-a,sh,X0,y,X1-X0,h); }
-/** Tiles to paint ahead, one per idle moment. @type {Map<object,()=>void>} */
+/** What `make` paints for a height, kept in `list`: the one painted for a height within 6% serves too (its owner stretches it), so a
+ *  stage that shifts a little asks for nothing new. @template T @param {{key:string,h:number,v:T}[]} list @param {()=>T} make */
+function layNear(list,key,h,make,max=8){ const i=list.findIndex(e=>e.key===key&&Math.abs(e.h-h)<=h*.06);
+ if(i>=0){ const e=list[i]; if(i){ list.splice(i,1); list.unshift(e); } return e; }
+ const e={key,h,v:make()}; list.unshift(e); if(list.length>max)list.pop(); return e; }
+/** Pictures to paint ahead, one per idle moment, each by who wants it. @type {Map<any,()=>any>} */
 const LAY_NEXT=new Map(); let layIdle=false;
+const layDone=layCanvas(1,1).getContext('2d'); // laid here, a picture is really painted
 function layAhead(p,job){ LAY_NEXT.set(p,job); if(layIdle)return; layIdle=true; const w=/** @type {any} */(window);
  const later=()=>w.requestIdleCallback?w.requestIdleCallback(run,{timeout:120}):setTimeout(run,24); // check-ok
- const run=()=>{ const e=LAY_NEXT.entries().next().value; if(e){ LAY_NEXT.delete(e[0]); e[1](); }
+ const run=()=>{ const e=LAY_NEXT.entries().next().value; if(e){ LAY_NEXT.delete(e[0]);
+   const c=e[1](); if(c&&c.width)layDone.drawImage(c,0,0,1,1); }
   if(LAY_NEXT.size)later(); else layIdle=false; };
  later(); }
 

@@ -87,7 +87,7 @@ function intSeed(roomId){ return ((EXP.lookSeed||0)*31+roomId*7+3)%997; }
 
 /* ---- one frame ---- */
 function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt); const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
- const art=intRoomArt(st.room,st.back),still=!s.transit,sig=`${st.room}|${st.back}|${P}|${EXP.lookSeed||0}`;
+ const art=intArtNow(st.room,st.back),still=!s.transit,sig=`${art.key}|${st.room}|${st.back}|${P}|${EXP.lookSeed||0}`;
  const doors=intDoors(st.room,st.back),open=doors.map(d=>intDoorShut(d,s));
  ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
  intOutside(ctx,t,g,P,art);

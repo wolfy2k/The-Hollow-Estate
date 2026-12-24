@@ -144,6 +144,8 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  // walking on after an ambush there is nothing behind the party: the old crossroads was left before the fight (from:null)
  s.transit={from:fromP>0&&!opts.leaveRoadObj?null:fromId,to:toId,part,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
+ if(opts.enterRoadObj)rehearse(c=>drawExteriorObject(c,0,fromId,0,false,1,opts.enterRoadObj));
+ else if(opts.enterRoom&&toId!=null)rehearse(c=>drawExteriorObject(c,0,toId,0,false),c=>drawSignpost(c,0,toId,0,false,1));
  await gaitTween(groundDist,e=>{
   const gP=fromP+span*e;
   const travelled=groundDist*e;

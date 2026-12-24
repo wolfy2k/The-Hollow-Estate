@@ -131,9 +131,11 @@ function lightPass(tg,spr,soft,FW,FH,[,,col,x,y,r,cut,dx,dy,blurred]){ const u=F
 /** The two canvases the passes need: {tg, soft}. */
 function lightTools(spr,FW,FH){ const tmp=figCanvas(FW,FH),soft=figCanvas(Math.max(4,FW>>4),Math.max(8,FH>>4));
  soft.getContext('2d').drawImage(spr,0,0,soft.width,soft.height); return {tg:tmp.getContext('2d'),tmp,soft}; }
-function bakeLight(g,spr,x0,y0,FW,FH,o){ const T=lightTools(spr,FW,FH);
- for(const p of lightPasses(FW,FH,o)){ lightPass(T.tg,spr,T.soft,FW,FH,p);
-  g.save(); g.globalCompositeOperation=p[0]; g.globalAlpha=p[1]; g.drawImage(T.tmp,x0,y0,FW,FH); g.restore(); } }
+/** Paint the light onto g, giving way after each pass. */
+function* bakeLight(g,spr,x0,y0,FW,FH,o){ const T=lightTools(spr,FW,FH);
+ for(const p of lightPasses(FW,FH,o)){ yield; lightPass(T.tg,spr,T.soft,FW,FH,p);
+  g.save(); g.globalCompositeOperation=p[0]; g.globalAlpha=p[1]; g.drawImage(T.tmp,x0,y0,FW,FH); g.restore(); }
+ figFree(T.tmp,T.soft); }
 /** The same light as three canvases to lay on in order, [mode, alpha, canvas]: for a figure made of parts, each takes its share. */
 function* lightLayers(spr,FW,FH,o){ const P=lightPasses(FW,FH,o); for(const p of P.slice(0,2)){ const T=lightTools(spr,FW,FH);
   lightPass(T.tg,spr,T.soft,FW,FH,p); yield /** @type {[any,number,HTMLCanvasElement]} */([p[0],p[1],T.tmp]); }

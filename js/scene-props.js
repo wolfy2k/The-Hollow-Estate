@@ -3,6 +3,10 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** Draw the things of a place once where nobody sees them, in the browser's next idle moments, while the party is still on its way
+ *  there: every picture they are made of is ready before they come into view. */
+function rehearse(...draws){ draws.forEach((f,i)=>layAhead('rehearse'+i,()=>{ if(!EXP)return; const s=scene(),q=s._lightQ||[];
+  const n=q.length,m=s.particles.length; layDone.save(); f(layDone); layDone.restore(); q.length=n; s.particles.length=m; })); }
 function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  const room=EXP.map.rooms[roomId==null?EXP.room:roomId];
  if(interactive){ s.objectRect=null; s.objFoot=null; }

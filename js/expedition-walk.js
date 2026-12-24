@@ -122,7 +122,8 @@ async function walkRooms(id,back,onMid){ if(summitOn())return summitWalk(id,back
  const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),outD=D*.56,inD=D-outD,dir=back?-1:1;
  const door=intDoors(EXP.room,intBackId(EXP.room)).find(d=>d.id===id)||{id,kind:'right'},panMax=Math.min(150,VW*(PORTRAIT?.16:.11));
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)},ss=x=>{ x=clamp(x,0,1); return x*x*(3-2*x); };
- s.facing=dir; s.walking=dir;
+ s.facing=dir; s.walking=dir; intWant(intRoomSpec(id,EXP.room),true); // painted while they walk to the door
+ rehearse(c=>drawRoomObject(c,0,id,0,false));
  const tr=s.transit={from:EXP.room,to:id,back,dir,door,arrived:false,p:0,travelled:0,dist:D,pan:0,partyX:0,dark:0,swing:0};
  await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;
   if(d>=outD&&!tr.arrived){ tr.arrived=true; s.facing=1; s.walking=1; if(onMid)onMid(); }
@@ -134,7 +135,8 @@ async function walkRooms(id,back,onMid){ if(summitOn())return summitWalk(id,back
  *  slides out behind, the new one in ahead (scene-interior-summit-land.js). Going back they face back the whole way. */
 async function summitWalk(id,back,onMid){ const s=scene(),D=TUNE.expedition.walkSteps*gaitStepPx(),dir=back?-1:1;
  const cam0=s.camX,ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
- s.facing=dir; s.walking=dir;
+ s.facing=dir; s.walking=dir; sumWarm(summitBand(id,(EXP.storm||0)+1));
+ rehearse(c=>drawRoomObject(c,0,id,0,false),c=>drawSignpost(c,0,id,0,false));
  const tr=s.transit={from:EXP.room,to:id,back,dir,door:{id,kind:'right'},arrived:false,p:0,travelled:0,dist:D,
   pan:0,partyX:0,dark:0,swing:0,cam0:back?cam0-D:cam0};
  await gaitTween(D,(e,p)=>{ const d=D*e; tr.p=p; tr.travelled=d;

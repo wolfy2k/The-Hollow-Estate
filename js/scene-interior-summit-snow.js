@@ -47,7 +47,7 @@ function sumTuft(q,x,y,s,sd){ if(extHash(sd)<.6){ q.strokeStyle='rgba(196,176,12
  q.moveTo(x+1,y-s*.6); q.lineTo(x+s*.4,y-s*.9); q.stroke(); q.fillStyle='#e6eef8'; q.fillRect(x-s*.4,y-s*.8,s*.3,1.5); }
 /** The ridge trail and the slope under it falling away into the cloud (one tile, scrolled 1:1 with the party's steps). */
 function sumGroundTile(band,top){ const h=VH+40-top;
- return sumTile('ground'+band+'|'+Math.round(top),1200,h,(q,w,H)=>{ const crest=[];
+ return sumTile('ground'+band+(top>FLOOR-30?'near':'far'),1200,h,(q,w,H)=>{ const crest=[];
   for(let x=0;x<=w;x+=10)crest.push([x,10+4*Math.sin(x/w*6.283*3)+3*(extHash(Math.round(x/10)%120)-.5)]);
   q.beginPath(); q.moveTo(0,H); crest.forEach(p=>q.lineTo(p[0],p[1])); q.lineTo(w,H); q.closePath();
   intFade(q,0,0,w,H,0,0,0,H,[[0,'#b6c4d8'],[.1,'#7c8ca8'],[.5,'#3e4a64'],[1,band===2?'#363e4c':'#262f44']]);

@@ -4,7 +4,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---------- render loop ---------- */
-function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); paceStart();
+function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(); paceStart(); layAhead('brush',paintTile);
  const step=now=>{ s.raf=requestAnimationFrame(step);
   if(UI.screen!=='expedition'||!EXP){cancelAnimationFrame(s.raf);s.raf=0;figRelease();return;}
   if(!paceDue(now))return; const t0=performance.now();

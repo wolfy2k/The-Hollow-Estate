@@ -28,37 +28,75 @@ function intCanvas(w,h,S){ const c=document.createElement('canvas'); c.width=Mat
 function intPart(key,n,make){ let a=_intParts.get(key); if(a){ _intParts.delete(key); _intParts.set(key,a); return a; }
  a=make(); _intParts.set(key,a); if(_intParts.size>n)_intParts.delete(_intParts.keys().next().value); return a; }
 function intRes(){ return Math.min(1.5,Math.max(1,devicePixelRatio||1)); }
-/** Floor and side walls: the same for every room of one look. */
-function intShared(part,g,look){ const S=intRes();
- return intPart(part+'|'+g.key+look,26,()=>part==='floor'?intFloorArt(g,look,S):intSideArt(g,look,part==='left'?-1:1,S)); }
-/** All baked layers of a room as entered from `back`. */
-function intRoomArt(roomId,back){ const g=intGeo(),r=EXP.map.rooms[roomId],look=intLook(r),seed=intSeed(roomId);
- const doors=intDoors(roomId,back),onWall=doors.filter(d=>d.kind==='wall'),ahead=doors.some(d=>d.kind!=='back');
- const key=[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'); let a=_intArt.get(key);
- if(a){ _intArt.delete(key); _intArt.set(key,a); return a; }
- const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S),/** @type {any} */ out={wins:[],flames:[],glints:[],wheel:null};
- const plan=intPlan(g,look,seed,onWall,!ahead);
- intWallBase(wall.q,W,g,look,seed); plan.forEach(it=>intItem(wall.q,g,look,it,out));
- intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice);
- const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames);
- a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,near,
-  pool:INT_PAL[look].rock?minePool(g,look,seed,wall.c,S):null,
-  floor:intShared('floor',g,look),left:intShared('left',g,look),right:intShared('right',g,look)};
+/** Floor and side walls: the same for every room of one look. @returns {Generator<void,any>} */
+function* intShared(part,g,look){ const S=intRes(),key=part+'|'+g.key+look; if(_intParts.has(key))return intPart(key,26,null);
+ const a=part==='floor'?intFloorArt(g,look,S):yield* intSideArt(g,look,part==='left'?-1:1,S);
+ return intPart(key,26,()=>a); }
+
+/* ---- a room is painted ahead of need, a few ms at a time ---- */
+/** What the picture of a room entered from `back` depends on. */
+function intRoomSpec(roomId,back){ const g=intGeo(),look=intLook(EXP.map.rooms[roomId]),seed=intSeed(roomId),doors=intDoors(roomId,back);
+ const onWall=doors.filter(d=>d.kind==='wall'),ahead=doors.some(d=>d.kind!=='back');
+ return{g,look,seed,doors,onWall,ahead,key:[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|')}; }
+/** Paint all layers of that room, giving way after each piece. @returns {Generator<void,any>} */
+function* intRoomJob(spec){ const {g,look,seed,doors,onWall,ahead,key}=spec;
+ const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S);
+ const /** @type {any} */ out={wins:[],flames:[],glints:[],wheel:null},plan=intPlan(g,look,seed,onWall,!ahead);
+ intWallBase(wall.q,W,g,look,seed); yield; for(const it of plan){ intItem(wall.q,g,look,it,out); yield; }
+ intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice); yield;
+ const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames); yield;
+ const pool=INT_PAL[look].rock?minePool(g,look,seed,wall.c,S):null; yield;
+ const floor=yield* intShared('floor',g,look); yield; const left=yield* intShared('left',g,look),right=yield* intShared('right',g,look);
+ for(const d of doors){ yield; if(d.kind==='wall')intDoorParts(d.w,d.h,intDoorSeed(d));
+  else intSideDoor(g,d,intDoorShut(d,scene()),intDoorSeed(d),true); }
+ const a={key,look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,near,pool,floor,left,right};
  _intArt.set(key,a); if(_intArt.size>7)_intArt.delete(_intArt.keys().next().value);
  return a; }
-/** Bake the rooms next door ahead of time, one layer per call, while the party stands still. */
-function intWarm(s){ if(s.busy||s.transit||EXP.combat||(s.frameMs||16)>30)return;
- s._intWarm=(s._intWarm||0)+1; if(s._intWarm%24)return;
- const adj=EXP.map.adj[EXP.room],id=adj[(s._intWarm/24|0)%adj.length],g=intGeo(),look=intLook(EXP.map.rooms[id]);
- for(const p of ['floor','left','right'])if(!_intParts.has(p+'|'+g.key+look)){ intShared(p,g,look); return; } // one layer at a time
- intRoomArt(id,EXP.room);
- intDoors(id,EXP.room).forEach(d=>{ if(d.kind==='wall')intDoorParts(d.w,d.h,intDoorSeed(d));
-  else intSideDoor(g,d,intDoorOpen(d,d.id==null?null:EXP.map.rooms[d.id],s),intDoorSeed(d)); }); }
+/** Paint a job to its end, now. */
+function intFinish(job){ let r; do r=job.next(); while(!r.done); return r.value; }
+/** All layers of a room as entered from `back`, painted on the spot if need be. */
+function intRoomArt(roomId,back){ return intSpecArt(intRoomSpec(roomId,back)); }
+function intSpecArt(k){ const a=_intArt.get(k.key); if(a){ _intArt.delete(k.key); _intArt.set(k.key,a); return a; }
+ const j=INT_JOBS.get(k.key); INT_JOBS.delete(k.key); return intFinish(j?j.job:intRoomJob(k)); }
+/** Rooms being painted. now: it is on stage or the party walks there.
+ * @type {Map<string,{job:Generator<void,any>,now:boolean,geo:string}>} */
+const INT_JOBS=new Map(); let intPumping=false;
+function intWant(k,now){ if(_intArt.has(k.key))return; const j=INT_JOBS.get(k.key); if(j){ j.now=j.now||now; return; }
+ INT_JOBS.set(k.key,{job:intRoomJob(k),now,geo:k.g.key}); if(!intPumping){ intPumping=true; intPump(); } }
+/** Paint a little in the browser's next idle moment (a phone with none gets 3-5 ms anyway); jobs for a stage that has changed go. */
+function intPump(){ const w=/** @type {any} */(window),soon=()=>[...INT_JOBS.values()].find(j=>j.now);
+ const run=d=>{ if(!EXP||!intOn())INT_JOBS.clear(); else for(const [k,j] of INT_JOBS)if(j.geo!==intGeo().key)INT_JOBS.delete(k);
+  const j=soon()||[...INT_JOBS.values()][0]; if(!j){ intPumping=false; return; }
+  const end=performance.now()+clamp(d&&d.timeRemaining?d.timeRemaining()-1:0,j.now?5:3,10);
+  do{ if(j.job.next().done){ for(const [k,q] of INT_JOBS)if(q===j)INT_JOBS.delete(k); break; } }while(performance.now()<end);
+  intPump(); };
+ if(w.requestIdleCallback)w.requestIdleCallback(run,{timeout:soon()?60:250}); else setTimeout(run,20); } // check-ok
+/** While the party stands still, the rooms next door get ready, one after another. */
+function intWarm(s){ if(s.busy||s.transit||EXP.combat||INT_JOBS.size)return;
+ s._intWarm=(s._intWarm||0)+1; if(s._intWarm%12)return;
+ for(const id of EXP.map.adj[EXP.room].slice(0,5)){ const k=intRoomSpec(id,EXP.room); if(!_intArt.has(k.key))return intWant(k,false); } }
+
+/** @type {{room:number,back:any,art:any,g:any}|null} */ let _intSeen=null; // the room as last shown, exactly painted
+/** @type {any} */ let _intFit=null; // the same, fitted to a stage it was not painted for
+/** The room's picture for this frame. When the stage moves under a room in view (a fight begins on a phone: the wall steps up),
+ *  the picture there is fitted to the new lines at once and the exact one is painted meanwhile, so nobody waits for it. */
+function intArtNow(room,back){ const k=intRoomSpec(room,back),o=_intSeen,g=k.g;
+ if(!_intArt.has(k.key)&&o&&o.room===room&&o.back===back&&o.art.look===k.look&&o.art.seed===k.seed&&o.g.xL===g.xL&&o.g.xR===g.xR){
+  intWant(k,true); if(!_intFit||_intFit.from!==o.art||_intFit.to!==g.key)_intFit=intFitted(o.art,o.g,g); return _intFit; }
+ _intFit=null; const art=intSpecArt(k); _intSeen={room,back,art,g}; return art; }
+/** Heights painted for geometry o, on the lines of g: the walls keep their top and foot, the floor its far edge and the screen's. */
+function intFitted(a,o,g){ const k=(g.J-g.top)/(o.J-o.top),b=VH+64,f=(b-g.J)/(b-o.J),up=y=>g.top+(y-o.top)*k,down=y=>g.J+(y-o.J)*f;
+ const side=W=>({...W,y:up(W.y),h:W.h*k}),lift=q=>({...q,y:up(q.y)}),n=a.near;
+ return{...a,key:a.key+'~'+g.key,from:a,to:g.key,up,k,g:o,left:side(a.left),right:side(a.right),
+  floor:{...a.floor,y:down(a.floor.y),h:a.floor.h*f},
+  near:{...n,y:down(n.y+n.h)-n.h*k,h:n.h*k},wins:a.wins.map(q=>({...lift(q),h:q.h*k})),glints:a.glints.map(lift),
+  flames:a.flames.map(q=>q.pf?{...q,y:down(q.y)}:lift(q)),wheel:a.wheel&&lift(a.wheel),pool:a.pool&&{...a.pool,h:a.pool.h*f}}; }
 
 /* ---- texture ---- */
 /** @type {HTMLCanvasElement|null} */
 let _intGrain=null;
-onCanvasesLost(()=>{ _intArt.clear(); _intParts.clear(); _intGrain=null; });
+onCanvasesLost(()=>{ _intArt.clear(); _intParts.clear(); INT_JOBS.clear();
+ _intSeen=_intFit=_intGrain=null; });
 /** Smooth value noise on an n×n lattice that wraps at N px. */
 function intNoise(n,N,sd){ const v=new Float32Array(n*n); for(let i=0;i<v.length;i++)v[i]=extHash(i*1.37+sd);
  return(x,y)=>{ const fx=x*n/N,fy=y*n/N,x0=fx|0,y0=fy|0,u=fx-x0,w=fy-y0,a=u*u*(3-2*u),b=w*w*(3-2*w);
@@ -157,10 +195,12 @@ function intWallFinish(q,W,g,seed,ice){ const H=g.J-g.T,top=g.top-g.T+g.U*.07;
  intFade(q,0,H-g.U*.1,W,g.U*.1+2,0,H,0,H-g.U*.1,dark);
  q.globalCompositeOperation='source-over'; }
 /** Side wall: the same wall run into depth, darker the nearer it comes to the camera. */
-function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5);
+/** @returns {Generator<void,any>} */
+function* intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5);
  intWallBase(f.q,W,g,look,side<0?17:29);
  const ext=(side<0?g.xL:VW-g.xR)+VW*.34,d=side<0?g.C-g.xL:g.xR-g.C,s1=1+((d+ext)/d-1)/g.sig;
- const a=intOntoSide(f.c,g,side,1,s1,g.T,g.J,S),q=a.c.getContext('2d'),w=a.c.width; q.globalCompositeOperation='source-atop';
+ yield;
+ const a=yield* intSideSlices(f.c,g,side,1,s1,g.T,g.J,S),q=a.c.getContext('2d'),w=a.c.width; q.globalCompositeOperation='source-atop';
  intFade(q,0,0,w,a.c.height,side<0?w:0,0,side<0?0:w,0,
   [[0,'rgba(3,5,9,.62)'],[.12,'rgba(3,5,9,.4)'],[.6,'rgba(3,5,9,.74)'],[1,'rgba(3,5,9,.95)']]);
  return a; }

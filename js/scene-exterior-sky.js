@@ -97,7 +97,7 @@ function extDrawMountains(ctx,t,camX,band,horY){
  const jx=extWrap(startX-camX*.026+margin,span)-margin,jW=mtn.peakW*jSc,jH=mH*jSc,jTop=mTop+mH-jH+climb*34;
  ctx.drawImage(mtn.peak,jx-mtn.peakX*jSc,jTop,jW,jH);
  layRow(ctx,mtn.ridge,tw,mH,camX*.055,mTop,.6);
- const tipX=jx,tipY=jTop+mtn.tipY*jSc,reach=Math.max(VW,VH)*(.56+climb*.14);
+ const tipX=jx,tipY=jTop+mtn.tipY*jH/mtn.h0,reach=Math.max(VW,VH)*(.56+climb*.14);
  const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1);
  if(beamA>0&&tipX>-reach&&tipX<VW+reach){
   const ang=reducedMotion()?.20:Math.sin(t*.34)*.46;

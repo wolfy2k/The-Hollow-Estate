@@ -52,27 +52,31 @@ const INT_SIDE=new Map();
 onCanvasesLost(()=>{ INT_DOOR.clear(); INT_SIDE.clear(); });
 /** Map a flat picture (covering heights y0..y1 at the back wall) onto a side wall between depth scales s0..s1.
  *  Returns {c,x,y,w,h} in stage px, at rest. `step`: canvas px per upright slice (1 = exact, more while a door is moving). */
-function intOntoSide(flat,g,side,s0,s1,y0,y1,S,step=1){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);
+function intOntoSide(...a){ return intFinish(intSideSlices(...a)); }
+/** @returns {Generator<void,any>} */
+function* intSideSlices(flat,g,side,s0,s1,y0,y1,S,step=1){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);
  const xa=X(s0),xb=X(s1),x=Math.min(xa,xb),w=Math.abs(xb-xa);
  const yT=Math.max(-70,g.Hz+(y0-g.Hz)*(y0<g.Hz?s1:s0)),yB=Math.min(VH+70,g.Hz+(y1-g.Hz)*s1);
  const c=document.createElement('canvas'); c.width=Math.max(1,Math.ceil(w*S)); c.height=Math.ceil((yB-yT)*S);
  const q=c.getContext('2d'),n=c.width;
- for(let i=0;i<n;i+=step){ const px=x+(i+step/2)/S,sp=(px-g.C)/((side<0?g.xL:g.xR)-g.C),s=1+(sp-1)/g.sig;
+ for(let i=0,m=1;i<n;i+=step,m++){ if(m%48===0)yield; const px=x+(i+step/2)/S,sp=(px-g.C)/((side<0?g.xL:g.xR)-g.C),s=1+(sp-1)/g.sig;
   let u=(1/s0-1/s)/(1/s0-1/s1); if(side<0)u=1-u; // the left wall runs away to the right
   const a=g.Hz+(y0-g.Hz)*s,b=g.Hz+(y1-g.Hz)*s;
   q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,step+.35,(b-a)*S); }
  return{c,x,y:yT,w,h:yB-yT}; }
-function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
+function intSideDoor(g,d,open,seed,exact=false){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
  const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':''}`; let a=INT_SIDE.get(key);
- if(a)return a;
+ if(a){ INT_SIDE.delete(key); INT_SIDE.set(key,a); return a; }
+ if(_intFit&&!exact)for(const q of INT_SIDE.values()) // the stage has just moved: the doorway moves along
+  if(q.geo===_intFit.g.key&&q.side===side&&q.o===o&&q.seed===seed)return{...q,y:_intFit.up(q.y),h:q.h*_intFit.k};
  const p=intDoorParts(d.w,d.h,seed),S=1.5,f=document.createElement('canvas');
  f.width=Math.ceil(p.cw*S); f.height=Math.ceil(p.ch*S); const q=f.getContext('2d'); q.scale(S,S);
  intDoorFlat(q,p,p.P+p.w/2,p.T+p.h,o);
  if(d.front)intFrontDoorSnow(q,p,p.P+p.w/2,p.T+p.h);
  const y1=g.J+p.ch-p.T-p.h; a=intOntoSide(f,g,side,g.sa,g.sb,y1-p.ch,y1,1.5,o>.3&&o<1?3:1);
  figFree(f);
- if(INT_SIDE.size>14)INT_SIDE.clear();
- INT_SIDE.set(key,a); return a; }
+ Object.assign(a,{geo:g.key,side,o,seed}); INT_SIDE.set(key,a); if(INT_SIDE.size>24)INT_SIDE.delete(INT_SIDE.keys().next().value);
+ return a; }
 /** The estate's front door, standing open: night, pines and moonlit snow beyond it, a drift blown over the sill. */
 function intFrontDoorSnow(q,p,x,DF){ const hw=p.w/2,top=DF-p.h,h=p.h,gy=DF-h*.2;
  q.save(); intDoorShape(q,x,hw*.84,top+h*.05,DF); q.clip();

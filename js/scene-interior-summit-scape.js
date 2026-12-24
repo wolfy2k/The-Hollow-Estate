@@ -15,8 +15,9 @@ const SUM_SKY=[['#060a1a','#13214a','#3a4f7c','#8597ba'],['#080c18','#18223a','#
 /** '#rrggbb' -> [r,g,b]; and the same colour at alpha a. */
 function sumRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
 function hexA(h,a){ return `rgba(${sumRgb(h).join()},${a})`; }
-/** A baked tile (LRU), keyed by its kind and the screen size. */
-function sumTile(key,w,h,draw,px=1){ const k=key+'|'+VW+'x'+VH; let c=SUM_TILE.get(k); if(c)return c;
+/** A baked tile (LRU), keyed by its kind and the screen size; one painted for nearly this height serves too. */
+function sumTile(key,w,h,draw,px=1){ const k=key+'|'+VW+'x'+VH; let c=SUM_TILE.get(k);
+ if(c&&Math.abs(c.height/px-h)<=h*.06+1){ SUM_TILE.delete(k); SUM_TILE.set(k,c); return c; }
  c=document.createElement('canvas'); const W=Math.ceil(w),H=Math.max(1,Math.ceil(h)); c.width=W*px; c.height=H*px;
  const q=c.getContext('2d'); if(q){ q.scale(px,px); draw(q,W,H); } if(SUM_TILE.size>24)SUM_TILE.delete(SUM_TILE.keys().next().value);
   SUM_TILE.set(k,c); return c; }
@@ -80,11 +81,11 @@ function sumMoonDisc(ctx,mx,my,mr){ const d=ctx.createRadialGradient(mx-mr*.3,my
  for(const [a,b,c,e] of [[-.3,-.25,.32,.22],[.2,.1,.24,.3],[-.1,.35,.2,.14],[.35,-.3,.14,.12]]){ ctx.beginPath();
   ctx.ellipse(mx+a*mr,my+b*mr,c*mr,e*mr,.4,0,6.283); ctx.fill(); } }
 /** The storm over the top (band 2): heavy banks of cloud rolling in from the west, a paler gap where the moon is. */
-function sumStormSky(ctx,t,camX,horY){ const c=sumTile('storm',1600,Math.max(80,horY-L.stageTop+60),(q,w,H)=>{
+function sumStormSky(ctx,t,camX,horY){ sumScroll(ctx,sumStormTile(horY),t*14+camX*.04,1,L.stageTop-40); }
+function sumStormTile(horY){ return sumTile('storm',1600,Math.max(80,horY-L.stageTop+60),(q,w,H)=>{
   q.filter='blur(14px)'; for(let i=0;i<46;i++){ const x=extHash(i*3.7)*w,y=extHash(i*1.9)*H*.85,r=60+extHash(i*5.3)*120,dark=i%3!==0;
    for(const o of [-w,0,w]){ q.fillStyle=dark?'rgba(22,26,34,.38)':'rgba(120,130,146,.22)'; q.beginPath();
-    q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; });
- const o=t*14+camX*.04; sumScroll(ctx,c,o,1,L.stageTop-40); }
+    q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; }); }
 /** Low cloud dragging over the ridge (band 1): long soft streaks, moving with the wind. */
 function sumLowCloud(ctx,t,camX,horY){
  for(let i=0;i<6;i++){ const y=L.stageTop+30+i*(horY-L.stageTop)*.17,x=extWrap(i*410-t*(9+i*3)-camX*.04,VW+900)-450,w=420+extHash(i)*300;

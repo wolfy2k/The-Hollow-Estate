@@ -88,13 +88,14 @@ function figBright(hex){ const v=parseInt(hex.slice(1),16),c=[v>>16,v>>8&255,v&2
 /** Draw a part's layers on g (scaled k px per figure px), giving way every few thousand points. */
 function* figPart(g,F,name,k){ let n=0; for(const L of pkPart(F,name)){ pkFill(g,L,figBright(L.c),.5/k);
   n+=L.subs.reduce((a,p)=>a+p.length,0); if(n>9000){ n=0; yield; } } }
-/** Stamp the ink outline of a picture (its shape grown by r px) on g at (x, y); its alpha to the 4th if it is painted (smoke). */
-function figInk(g,c,x,y,r,painted){ const s=figCanvas(c.width,c.height),q=s.getContext('2d'); q.drawImage(c,0,0);
+/** Stamp the ink outline of a picture (its shape grown by r px) on g at (x, y); its alpha to the 4th if it is painted (smoke).
+ *  Gives way in the middle of a big one. */
+function* figInk(g,c,x,y,r,painted){ const s=figCanvas(c.width,c.height),q=s.getContext('2d'); q.drawImage(c,0,0);
  q.globalCompositeOperation='source-in'; q.fillStyle='#02040a'; q.fillRect(0,0,s.width,s.height);
  if(painted){ q.globalCompositeOperation='destination-in'; for(let i=0;i<3;i++)q.drawImage(c,0,0); }
- g.save(); g.globalAlpha=.6;
- for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.drawImage(s,x+Math.cos(a)*r,y+Math.sin(a)*r); }
- g.restore(); figFree(s); }
+ for(let i=0;i<8;i++){ if(i%3===0&&c.height>300)yield;
+  const a=i*Math.PI/4; g.globalAlpha=.6; g.drawImage(s,x+Math.cos(a)*r,y+Math.sin(a)*r); g.globalAlpha=1; }
+ figFree(s); }
 /** Lay part canvases onto one art canvas: the coloured parts above, their ink below (same places, `ink` px down). */
 function* figPack(cut,ink){ const names=Object.keys(cut).sort((a,b)=>cut[b].h-cut[a].h);
  const cells=/** @type {Record<string,FigCell>} */({});
@@ -103,7 +104,7 @@ function* figPack(cut,ink){ const names=Object.keys(cut).sort((a,b)=>cut[b].h-cu
   cells[n]={x,y,w:q.w,h:q.h,bx:q.x,by:q.y}; x+=q.w+1; row=Math.max(row,q.h); }
  const H=y+row+1,art=figCanvas(W,H*2),g=art.getContext('2d');
  for(const n of names){ yield; g.drawImage(cut[n].c,cells[n].x,cells[n].y);
-  figInk(g,cut[n].c,cells[n].x,cells[n].y+H,ink,false); figFree(cut[n].c); }
+  yield* figInk(g,cut[n].c,cells[n].x,cells[n].y+H,ink,false); figFree(cut[n].c); }
  return {cells,art,ink:H}; }
 /** Build a hero: his parts from their outlines, the light of the whole standing figure laid onto each of them, his soft shapes. */
 function* figBuildHero(p,F,kind){ const S=p.S,H=+kind.slice(1),k=H/F.h,u=H/480,m=Math.ceil(2.8*u)+2,cut={};
@@ -129,7 +130,8 @@ function* figBuildStill(p,d,kind){ const H=+kind.slice(1)*1.25,u=H/600,W=Math.ro
  if(d.parts){ g.scale(H/d.h,H/d.h); for(const n of d.draw||Object.keys(d.parts))yield* figPart(g,d,n,H/d.h); d._dec=null; }
  else{ g.filter='brightness(1.08) saturate(1.1) contrast(1.05)'; g.imageSmoothingQuality='high'; g.drawImage(d,0,0,W,H); }
  yield; if(p.want!==kind)return; const art=figCanvas(W+2*m,H+2*m),a=art.getContext('2d');
- figInk(a,c,m,m,2.8*u,!d.parts); a.drawImage(c,m,m); yield; bakeLight(a,c,m,m,W,H,figRim(true,kind[0]==='p')); yield;
+ yield* figInk(a,c,m,m,2.8*u,!d.parts); a.drawImage(c,m,m); yield* bakeLight(a,c,m,m,W,H,figRim(true,kind[0]==='p')); yield;
+ if(p.want!==kind)return;
  const soft=figSoft(c,W,H,u); figFree(c); figSwap(p,{H,m,art,pic:{c:art,x:m+W/2,y:m+H,H},...soft},kind); }
 /** The new pictures take the place of the old (a turned screen), all at once. */
 function figSwap(p,q,kind){ figDrop(p); Object.assign(p,q,{kind,want:kind});

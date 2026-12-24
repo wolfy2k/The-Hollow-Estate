@@ -31,7 +31,8 @@ function paintFinish(c,k=1){ const W=c.width,H=c.height,g=c.getContext('2d'),own
  o.globalCompositeOperation='destination-in'; o.drawImage(c,0,0);
  g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='overlay'; g.globalAlpha=.85*k; g.drawImage(own,0,0); g.restore();
  o.globalCompositeOperation='copy'; o.drawImage(c,0,0); g.save(); g.setTransform(1,0,0,1,0,0);
- bakeLight(g,own,0,0,W,H,{rimDX:-7,rimDY:0,rimWarm:`rgba(255,186,100,${.5*k})`,rimCool:`rgba(150,200,255,${.5*k})`}); g.restore(); }
+ const rim={rimDX:-7,rimDY:0,rimWarm:`rgba(255,186,100,${.5*k})`,rimCool:`rgba(150,200,255,${.5*k})`};
+ for(const _ of bakeLight(g,own,0,0,W,H,rim)); g.restore(); }
 /** Fine grain speckle over whatever is clipped: weave, wood or weathering (deterministic, extHash). */
 function campGrain(g,x0,y0,w,h,seed,dark=.24,light=.09){
  for(let i=0;i<w*h/36;i++){ const px=x0+extHash(seed+i*1.37)*w,py=y0+extHash(seed+i*2.91)*h,r=extHash(seed+i*.53);

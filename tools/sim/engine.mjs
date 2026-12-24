@@ -36,7 +36,7 @@ export function rng(seed) {
 const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment groundRing skillElem shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
-  + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
+  + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame rehearse intWant intRoomSpec sumWarm summitBand').split(' ');
 const PRE = `
     function floater(){ __scene.floaters=[{}]; } // useOil tags the text it has just made
  var __noop=function(){}; ${NOOP_NAMES.map(n => `var ${n}=__noop;`).join('')}

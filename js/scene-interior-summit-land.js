@@ -18,10 +18,19 @@ function summitLive(ctx,t,g,s,dt){ const st=Math.max(EXP.storm||0,[0,2,7][summit
   vx:FR(-260,-140)*k,vy:FR(10,50),life:FR(2,4),max:4,col:'236,244,255',size:FR(.8,2),grav:0,snow:true}); }
 
 /** Sky band of a clearing: dusk low down, aurora higher up, blizzard at the top and in the storm (race: by EXP.storm). */
-function summitBand(){ const m=mission(),T=TUNE.summit;
- if(m.objective==='race'){ const n=EXP.storm||0; return n>=T.stormHard?2:n>=T.stormHard/2?1:0; }
- const r=EXP.map.rooms[EXP.room],d=(EXP.map.depth||[])[EXP.room]||0,top=Math.max(1,...(EXP.map.depth||[1]));
+function summitBand(room=EXP.room,storm=EXP.storm||0){ const m=mission(),T=TUNE.summit;
+ if(m.objective==='race'){ const n=storm; return n>=T.stormHard?2:n>=T.stormHard/2?1:0; }
+ const r=EXP.map.rooms[room],d=(EXP.map.depth||[])[room]||0,top=Math.max(1,...(EXP.map.depth||[1]));
  return r&&(r.type==='boss'||r.peak)?2:Math.min(2,Math.floor(d/top*2.4)); }
+/** Paint the land of a sky band ahead of the step into it, one tile per idle moment. */
+function sumWarm(band){ const horY=extHorY(); if(band===sumWarmed.band&&horY===sumWarmed.horY)return;
+ sumWarmed.band=band; sumWarmed.horY=horY; const g=()=>extHorY();
+ const jobs=[()=>sumFarTile(band,g()),()=>sumFoothillTile(band,g()),()=>sumForestTile(band,g()),
+  ()=>sumShoulderTile(band),()=>sumHazeTile(band),()=>sumGroundTile(band,FLOOR-14)];
+ if(band)jobs.push(()=>sumMistTile(band)); if(band<2)jobs.push(()=>sumGiantsTile(band,g()),()=>sumStarTile(band,g()));
+ else jobs.push(()=>sumStormTile(g())); jobs.push(()=>PORTRAIT?sumGroundTile(band,EFLOOR+20):sumFrontTile(band));
+ jobs.forEach((f,i)=>layAhead('sum'+i,()=>{ if(EXP&&summitOn())return f(); })); }
+const sumWarmed={band:-1,horY:0}; onCanvasesLost(()=>{ sumWarmed.band=-1; });
 /** The clearing's object and its signpost. On a walk both slide with the ground: the old ones out behind, the new ones in. */
 function summitProps(ctx,t,s){ const tr=s.transit;
  if(tr){ s.objectRect=null; s.objFoot=null; s.doors=[]; const d=tr.travelled||0,D=tr.dist||1,dir=tr.dir||1;
