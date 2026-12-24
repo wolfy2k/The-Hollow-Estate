@@ -34,7 +34,7 @@ reports what happened; the site's page keeps a ledger.
 | # | Decision |
 |---|---|
 | 1 | ~~Unlocked by the road~~ **Changed 2026-12-21:** no camp or village stage unlocks worksites; gold is the only requirement, from the first week. |
-| 2 | There is **no separate "clear the forest" step**: building a worksite clears its plot; the clearing is in the price. |
+| 2 | There is **no separate "clear the forest" step**: building a worksite clears its plot; the clearing is in the price. **Changed 2026-12-24:** a worksite takes the builders one week, in the same queue as houses and upgrades (`docs/VILLAGE.md`, The builders). |
 | 3 | **Changed 2026-12-21:** **two plots**, each a 2x2-cell square in the forest north and south of the road just past the Road Gate (`TUNE.works.plots`, `VSTYLE.plots`): the only places a site can stand. The forest is cut round the building when it is built. The house grid `VGRID` does not change. A site can move for free to the other plot (it is cleared then). |
 | 4 | The player **picks the plot** when building, like placing a house (pick in the tray, then tap a marked plot). |
 | 5 | Worksites are **painted cut-outs** like the houses (`assets/v-lodge.webp`, `assets/v-goldmine.webp`: **not** `v-mine`, that is the Drowned Mine location's art). **The owner provided the paintings** (in since 2026-12-22). |

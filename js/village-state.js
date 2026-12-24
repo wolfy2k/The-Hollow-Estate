@@ -74,7 +74,7 @@ function villageData(){
   if(vFits(houses,x,y,b.id))houses[b.id]=[x,y]; }
  const own=gv&&Array.isArray(gv.owned)?gv.owned.filter(id=>vBuildOf(id)):[];
  for(const id in houses)if(!own.includes(id))own.push(id);
- const job=vJobClean(gv&&gv.job,houses,sh),done=gv&&gv.done&&houses[gv.done.id]?gv.done:null;
+ const job=vJobClean(gv&&gv.job,houses,sh),done=gv&&gv.done&&(houses[gv.done.id]||worksData().sites[gv.done.id])?gv.done:null;
  G.village={houses,grid:VGRID,owned:own,...(job?{job}:{}),...(done?{done}:{})}; return G.village; }
 /** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached. Never goes back. */
 /** Dev fixtures only (?fixture=village&stage=N): show a stage whatever the campaign has built. */
@@ -114,8 +114,7 @@ function vFirstSpot(id){ const h=villageSites(),[sw,sh]=id?vSize(id):[2,2]; let 
 function villageRichness(){ return Object.keys(villageHouses()).length+Object.values(G.upgrades).reduce((a,b)=>a+b,0); }
 /** Layout signature: the decoration seed (same layout and richness = same decoration). */
 function villageSig(){ const h=villageSites();
- return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')
-  +'!'+villageSiteId()+'#'+villageRichness()+'#g'+villageStage(); }
+ return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness()+'#g'+villageStage(); }
 /** Small text on a map label: one count of what can be done in THAT house now (t '' = nothing); `warn` = urgent (red).
     The Road Gate uses id 'gate'. Affordable house upgrades are a separate ◆ mark (villageUpMark). */
 function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t:'');

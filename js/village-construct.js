@@ -11,8 +11,9 @@ const vcDelay=(i,k)=>`animation-delay:calc(${(i*k).toFixed(2)}s - var(--vce))`;
 const vcRatio=id=>(vWinTable()[vPicKey(id)]||{ar:1.45}).ar;
 const vcMenHTML=id=>[0,1].map(i=>`<span class="vc-man m${i}" style="${vcDelay(i,.28)}">${vcBuilderSVG(id.length+i)}</span>`).join('');
 /** The house's pictures: the plain one; the builders' week (scaffold round it); or the finish: old + new pictures and the props. */
-function villageHouseArtHTML(id){ const job=villageJobAt(id); if(job)return villageJobArtHTML(id,job);
- if(!villageConstructing(id))return `<img src="assets/${vHouseImg(id)}.webp" alt="" draggable="false">${villageWindowsHTML(vPicKey(id))}`;
+function villageHouseArtHTML(id){ const job=villageJobAt(id),win=villageWindowsHTML(vPicKey(id),WORKSITES[id]?'ws':'');
+ if(job)return villageJobArtHTML(id,job);
+ if(!villageConstructing(id))return `<img src="assets/${vHouseImg(id)}.webp" alt="" draggable="false">${win}`;
  const g=UI.vGrow,dly=vcDelay,ar=vcRatio(id);
  const img=(n,c)=>`<img class="${c}" src="assets/${n}.webp" alt="" draggable="false">`;
  const spark=[[30,66],[70,66],[50,40],[62,54],[38,52]]
@@ -20,14 +21,21 @@ function villageHouseArtHTML(id){ const job=villageJobAt(id); if(job)return vill
  const dust=[16,34,66,84].map((x,i)=>`<i class="vc-dust" style="left:${x}%;${dly(i,.37)}"></i>`).join('');
  const fx=`<span class="vc-fx" aria-hidden="true" style="aspect-ratio:${ar}">${vcScaffoldSVG()}${vcMenHTML(id)}${spark}${dust}</span>`
   +`<span class="vc-box" aria-hidden="true" style="aspect-ratio:${ar}"><i class="vc-edge"></i><i class="vc-burst"></i></span>`;
- return (g.from?img(g.from,'vc-old'):'')+img(vHouseImg(id),'vc-new')+villageWindowsHTML(vPicKey(id))+fx; }
+ return (g.from?img(g.from,'vc-old'):'')+img(vHouseImg(id),'vc-new')+win+fx; }
 /** Elapsed ms of a running build, for the house's `--vce` (a re-render mid-build carries on, not restarts). */
 function villageConstructMs(id){ return villageConstructing(id)?Math.round(performance.now()-UI.vGrow.start):0; }
-/** Draw one house again and leave the rest of the map alone. */
-function villageHouseRedraw(id){ const h=$(`.vh[data-house="${id}"]`),w=$('#vworld'),at=villageSites()[id];
- if(h&&w&&at)h.outerHTML=villageHouseHTML(id,at,+w.dataset.cs); }
+/** The piece of the map that is this house or worksite. */
+const villageHouseEl=id=>$(`.vh[data-house="${id}"],.vws[data-a1="${id}"]`);
+/** The class of a piece the builders are on (`vjob`, a new one also `vsite`) or whose finish is playing (`vc`); '' = neither. */
+function vJobClass(id){ const j=villageJobAt(id); return j?` vjob${j.up?'':' vsite'}`:villageConstructing(id)?' vc':''; }
+/** Where that show is, in ms: the piece's `--vce`. */
+const vJobMs=id=>villageJobAt(id)?villageJobMs():villageConstructMs(id);
+/** Draw one house or worksite again and leave the rest of the map alone. */
+function villageHouseRedraw(id){ const h=villageHouseEl(id),w=$('#vworld'),at=villageSites()[id]; if(!h||!w)return;
+ if(at){ h.outerHTML=villageHouseHTML(id,at,+w.dataset.cs); return; }
+ const geo=villageGeo(),p=vPlotSpots(geo).find(q=>worksAt(q.plot)===id); if(p)h.outerHTML=worksSiteHTML(id,p,geo); }
 /** Bring a house into view once the map is drawn. */
-function villageHouseView(id){ setTimeout(()=>{ const h=$(`.vh[data-house="${id}"]`);   // check-ok: UI
+function villageHouseView(id){ setTimeout(()=>{ const h=villageHouseEl(id);   // check-ok: UI
   if(h)h.scrollIntoView({block:'center',inline:'center',behavior:reducedMotion()?'auto':'smooth'}); },60); }
 /** The builders have just been given this house: show it, with a few hammer blows. */
 function villageJobShow(id){ villageHouseView(id); villageConstructSound(5); }

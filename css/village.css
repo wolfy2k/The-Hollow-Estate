@@ -49,7 +49,8 @@ button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:i
 .vws:focus-visible,.vplot:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
 .vws .vl{bottom:calc(var(--cs)*.1)}
 /* portrait: room for bigger plates; a worksite by the screen edge breaks its name in two lines instead of running off */
-.vport{--vl-min:9.5px;--vl-sub:9px}.vport .vws .vl{white-space:normal;width:min-content;text-align:center}
+.vport{--vl-min:9.5px;--vl-sub:9px}.vport .vws .vl{white-space:normal;width:min-content;text-align:center}.vport .vws .vl small{white-space:nowrap}
+.vport .vws.vsite .vl{bottom:auto;top:66%}
 .vbuild .vws{pointer-events:auto;opacity:1}
 .vplot{z-index:16;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(232,207,148,.85);border-radius:12px;
  background:rgba(232,207,148,.14);animation:vplot-pulse 1.8s ease-in-out infinite}
@@ -484,12 +485,12 @@ body.reduce-motion .vwk,body.reduce-motion .vsmoke{display:none}
 /* Construction: an upgrade or a new building. 5.4 s: scaffold up (0-1 s), the new picture rises out of the old one with a soft dusty edge (1-4.3 s),
    scaffold and builders away (4.3-5.1 s), a burst and a warm glow (4.2 s). `--vce` = ms already elapsed, so a re-render carries on instead of restarting. */
 @property --vcp{syntax:'<percentage>';inherits:false;initial-value:0%}
-.vh.vc .vc-old,.vh.vc .vc-new{position:absolute}
-.vh.vc .vc-new{--vcp:-16%;-webkit-mask-image:linear-gradient(to top,#000 var(--vcp),transparent calc(var(--vcp) + 16%));
+.vc :is(.vc-old,.vc-new){position:absolute}
+.vc .vc-new{--vcp:-16%;-webkit-mask-image:linear-gradient(to top,#000 var(--vcp),transparent calc(var(--vcp) + 16%));
  mask-image:linear-gradient(to top,#000 var(--vcp),transparent calc(var(--vcp) + 16%));
  animation:vcRise 3.3s linear both,vcGlow 1.2s ease-out both;animation-delay:calc(1s - var(--vce)),calc(4.2s - var(--vce))}
-.vh.vc .vc-old{animation:vcOld .5s ease-in both;animation-delay:calc(4.2s - var(--vce))}
-.vh.vc .vwins{opacity:0;animation:vcShow .6s ease-out both;animation-delay:calc(4.4s - var(--vce))}
+.vc .vc-old{animation:vcOld .5s ease-in both;animation-delay:calc(4.2s - var(--vce))}
+.vc .vwins{opacity:0;animation:vcShow .6s ease-out both;animation-delay:calc(4.4s - var(--vce))}
 .vc-fx,.vc-box{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);pointer-events:none}
 .vc-fx{animation:vcAway .8s ease-in both;animation-delay:calc(4.3s - var(--vce))}
 .vscaf{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;
@@ -514,10 +515,12 @@ body.reduce-motion .vwk,body.reduce-motion .vsmoke{display:none}
  background:radial-gradient(ellipse,rgba(255,236,190,.65),rgba(214,226,240,.3) 45%,transparent 70%);
  animation:vcBurst 1s ease-out both;animation-delay:calc(4.2s - var(--vce))}
 /* The builders' week (village-job.js): the scaffold went up when the job was given and stands until the week turns. A new house shows
-   the first courses of its walls on a trampled patch; a house being upgraded shows itself and works on. */
-.vh.vjob .vc-fx{animation:none}
+   the first courses of its walls on a trampled patch; a house being upgraded shows itself and works on. A worksite goes up the same
+   way on its plot, where the picture lies in the middle of the square. */
+.vws :is(.vc-fx,.vc-box){left:0;top:50%;bottom:auto;width:100%;transform:none;translate:0 -50%}.vws .vc-fx{animation-name:vcOld}
+.vjob .vc-fx{animation:none}
 .vh.v1 .vc-fx,.vh.v1 .vc-box{width:calc(var(--cs)*1.24)}.vh.v1 .vc-man{width:calc(var(--cs)*.32)}
-.vh.vsite .vj-base{-webkit-mask-image:linear-gradient(to top,#000 42%,transparent 60%);mask-image:linear-gradient(to top,#000 42%,transparent 60%);
+.vsite .vj-base{-webkit-mask-image:linear-gradient(to top,#000 42%,transparent 60%);mask-image:linear-gradient(to top,#000 42%,transparent 60%);
  filter:saturate(.7) brightness(.86)}
 body.reduce-motion .vjob :is(.vscaf,.vc-arm){animation:none}
 @keyframes vcRise{from{--vcp:-16%}to{--vcp:100%}}

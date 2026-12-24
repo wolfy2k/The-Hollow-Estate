@@ -1,3 +1,3 @@
-# js/village-job.js · 86 lines
-The builders: one job at a time, a paid house or the next level of a standing one. It is paid for at once and done when the week
-Functions: vJobClean:9 vUpOf:12 villageJob:14 villageJobAt:16 villageSiteId:18 villageSites:20 villageBusyWhy:22 villageJobStart:24 villageJobCost:26 villageJobRefund:28 villageJobWeek:31 villagePlansReady:35 villageDoneText:39 villageJobText:43 villageJobSub:47 villageJobMs:49 villageJobArtHTML:51 villageJobPage:55 villageBackText:60 villageJobStop:62 vBuildBadge:66 builderStripHTML:69 villageJobNews:80
+# js/village-job.js · 98 lines
+The builders: one job at a time, a paid house, the next level of a standing one, or a worksite. It is paid for at once and done when
+Functions: vJobClean:9 vUpOf:15 villageJob:17 villageJobAt:19 villageSiteId:21 villageSites:23 villageBusyWhy:25 villageJobStart:27 villageJobCost:29 vWordsOf:31 villageJobRefund:33 villageJobWeek:37 villagePlansReady:42 villageDoneText:46 villageJobText:51 villageStartText:55 villageJobSub:58 villageJobMs:60 villageJobArtHTML:62 villageJobPage:66 villageBackText:71 villageJobStop:73 vBuildBadge:77 builderStripHTML:80 villageJobNews:92

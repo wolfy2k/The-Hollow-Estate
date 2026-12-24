@@ -23,8 +23,10 @@
     if (p.mine) { mineState(parseInt(p.mine, 10) - 1 || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
-  /** &job=smith: the builders are raising that house (its charter is taken back first); &job=up:tavern: they are on its next level. */
+  /** &job=smith: the builders are raising that house (its charter is taken back first); &job=up:tavern: they are on its next level;
+      &job=mine: they are raising that worksite. */
   function jobFixture(j) {
+    if (TUNE.works.sites[j]) { villageJobStart({ id: j, plot: worksFreePlots()[0] }); UI.vJobT = 0; return; }
     const up = /^up:/.test(j), id = j.replace(/^up:/, ''), at = villageHouses()[id]; if (!at) return;
     if (!up) { villageDemolish(id); const v = villageData(); v.owned = v.owned.filter(x => x !== id); }
     villageJobStart(up ? { id, up } : { id, x: at[0], y: at[1] }); UI.vJobT = 0;
@@ -86,7 +88,7 @@
   function worksFixture(w) {
     G.gold = Math.max(G.gold, 5000); if (w === 'stakes') return;
     while (G.roster.length < 6) G.roster.push(newHero('knight'));
-    for (const id of ['lodge', 'mine', 'veterans']) if (w === '1' && id !== 'veterans' || w === id) worksBuild(id, id === 'lodge' ? 0 : 1);
+    for (const id of ['lodge', 'mine', 'veterans']) if (w === '1' && id !== 'veterans' || w === id) worksRaise(id, id === 'lodge' ? 0 : 1);
     if (worksData().sites.lodge) { const h = G.roster[0]; h.level = 1; h.stress = 12; h.work = 'lodge'; }
     if (worksData().sites.veterans) { G.roster[0].xp = Math.max(G.roster[0].xp, 30); const h = G.roster[1]; h.level = 0; h.xp = 2; h.stress = 8; h.work = 'veterans'; }
   }

@@ -40,9 +40,9 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 - **Stavba nových budov:** Platí se výhradně ve **zlatě (`G.gold`)**. Všechny nepostavené budovy jsou od 1. týdne vidět v Build liště (`.vtray`) se svou cenou (`Zdarma` / `300g`) a krátkým popisem přínosu; při nedostatku zlata je položka zamčená, cena zůstává vidět a vedle ní `Ng short`. Postavené budovy jsou na konci lišty (`✓ Built`).
 - **Upgrady stojících budov (`Lv 1–3`):** Platí se výhradně v **dědictví (`crests ◆`, `busts ♟`)** přes stávající `UPGRADES`.
 - **Moment platby:** Zlato se odečte až při reálném umístění budovy na volné pole (`vTapGround`); zrušení výběru (`Cancel`/`Esc`) nic nestrhne.
-- **Stavba trvá týden, vždy jen jedna** (vlastník 2026-12-24, `js/village-job.js`): placený dům i každý upgrade se zaplatí hned a hotové jsou po návratu z výpravy (nebo po týdnu doma). Dokud stavitelé pracují, nejde začít nic dalšího placeného.
-  - **Hned a mimo pořadí** stojí Stagecoach, Supplies a znovupostavení domu s listinou (`0g`). Pracoviště za vesnicí (4a) se staví také hned.
-  - Dům na staveništi ještě neslouží; dům, který se vylepšuje, dál slouží na staré úrovni.
+- **Stavba trvá týden, vždy jen jedna** (vlastník 2026-12-24, `js/village-job.js`): placený dům, každý upgrade i pracoviště za vesnicí (4a) se zaplatí hned a hotové jsou po návratu z výpravy (nebo po týdnu doma). Dokud stavitelé pracují, nejde začít nic dalšího placeného.
+  - **Hned a mimo pořadí** stojí Stagecoach, Supplies a znovupostavení domu s listinou (`0g`).
+  - Dům nebo pracoviště na staveništi ještě neslouží; dům, který se vylepšuje, dál slouží na staré úrovni.
   - Rozdělanou stavbu lze zrušit, vrátí se celá cena. Zbourání vylepšovaného domu udělá totéž.
   - **Proč:** všech 9 domů stálo ve 4.–5. týdnu a dál se ve vesnici většinu týdnů nic nedělo. Volba „co teď“ má být každý týden. Malá stavení mezi domy a plány z cesty jsou odložené, dokud se tohle nezahraje (`TODO.md`).
 - **Pravidlo pro přesun a bourání (`owned`):**
@@ -136,7 +136,7 @@ Plán, rozhodnutí vlastníka a pravidla: `docs/PLAN-WORKSITES.md`. Čísla jsou
 zastavení, srovnání s příjmem z výpravy a cenu Taverny pro dělníka vypíše `npm run balance -- --works`.
 
 - **Stavba z menu Build, jen za zlato (změna 2026-12-21).** Za vesnicí, kousek od Road Gate, jsou v lese dvě čtvercové parcely 2×2 (sever a jih od cesty), jediná místa, kde se dá postavit; hráč si vybere, kam.
-  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Les se vykácí kolem budovy, až když se postaví (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
+  Žádný camp se nevyžaduje: **Lovecká chata `1000g`**, **Tábor veteránů `1200g`**, **Zlatý důl `1500g`**, vše od začátku hry, ale cena z nich dělá **střední hru** (všech 7 placených domů stojí dohromady `3300g`, výprava vynese `850–1800g`). Stavba trvá týden ve společné frontě s domy (sekce 3, 2026-12-24). Les se vykácí kolem budovy, až když se začne stavět (cena to obsahuje); přesun na druhou volnou parcelu je zdarma. **Bez listiny:** po zbourání a novém postavení se platí plná cena (parcela zůstane vymýcená).
 - **Dvě parcely, tři pracoviště** (owner 2026-12-22): hráč si vybírá dvě ze tří: důl dává zlato, chata zásoby, tábor zkušené hrdiny. Výměna = zbourat a zaplatit
   nové. Zamítnuté varianty třetí stavby (měřeno): dvůr na ◆/♟ (vesnice hotová moc brzy), hlídka na cestě (−0,4 boje na výpravu), světlejší ohně (pomáhají jen silným).
 - **Pracovní plán** (Work / For / Stress limit): důl *Work the seam* `240g` + stres `8`, *Dig deep* `360g` + stres `16`; chata *Provision the road* `8` zásob + stres `8`,

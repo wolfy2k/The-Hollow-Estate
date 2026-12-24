@@ -224,8 +224,8 @@ interface Game {
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
 }
 
-/** The builders' job: a paid house on its site (x, y = top-left grid cell), or `up` = the next level of a standing house. */
-interface BuildJob { id: string; up?: boolean; x?: number; y?: number }
+/** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */
+interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: number }
 
 /** Screen / menu state (not saved). */
 interface UIState {

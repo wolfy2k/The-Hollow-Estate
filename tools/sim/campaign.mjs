@@ -58,7 +58,7 @@ function buildWorks(ctx, P, log) {
   if (!P.works.length || !P.build.every(id => ctx.villageHouses()[id])) return;
   for (const id of P.works) { if (ctx.worksData().sites[id]) continue;
     if (ctx.G.gold - ctx.TUNE.works.sites[id].cost < P.reserve || !ctx.worksBuild(id, ctx.worksFreePlots()[0])) break;
-    ctx.worksData().sites[id].stop = 'steady'; log.push('+' + id); }
+    log.push('+' + id); }
 }
 /** Bench heroes go to work (the most experienced first, never one of the marching four); a stressed one drinks first. The mine digs
  *  deep from Level 3; the lodge always provisions (what finds no room is sold); the camp drills the least experienced. */
@@ -66,7 +66,7 @@ function staffWorks(ctx, log) {
   const G = ctx.G, main = new Set(mainParty(ctx));
   for (const id of ctx.worksStanding()) {
     const bench = G.roster.filter(h => !main.has(h.id) && ctx.heroReady(h) && !h.affliction).sort((a, b) => b.level - a.level || a.stress - b.stress);
-    const site = ctx.worksData().sites[id]; if (id === 'veterans') bench.sort((a, b) => a.xp - b.xp);
+    const site = ctx.worksData().sites[id]; site.stop = 'steady'; if (id === 'veterans') bench.sort((a, b) => a.xp - b.xp);
     for (const h of bench) {
       if (id === 'mine') site.plan = h.level >= 2 ? 'deep' : 'seam';
       if (h.stress >= 30 && !ctx.reliefWhy('tavern', h)) { const g = G.gold; ctx.relief(h.id, 'tavern'); log.push('wtav' + (g - G.gold)); }

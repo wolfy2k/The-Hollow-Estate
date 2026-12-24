@@ -31,7 +31,11 @@ function workTag(h){ return `<span class="tag">⚒ ${esc(workName(h.work||''))}<
 function worksOnPlot(plot){ const s=worksData().sites; return Object.keys(s).find(id=>s[id].plot===plot)||''; }
 /** Every plot, 0..TUNE.works.plots-1. */
 function worksAllPlots(){ return Array.from({length:TUNE.works.plots},(_,i)=>i); }
-function worksFreePlots(){ return worksAllPlots().filter(p=>!worksOnPlot(p)); }
+/** The worksite the builders are raising now, {id,plot}: it takes its plot, but it does not stand yet (worksData().sites). */
+function worksJob(){ const j=villageJob(); return j&&j.plot!=null?j:null; }
+function worksFreePlots(){ const j=worksJob(); return worksAllPlots().filter(p=>!worksOnPlot(p)&&!(j&&j.plot===p)); }
+/** Plots without trees: cleared for good, and the one the builders are on. */
+function worksCleared(){ const j=worksJob(); return j?[...worksData().cleared,j.plot]:worksData().cleared; }
 /** The hero working at a site, if any. */
 function workerAt(id){ return G.roster.find(h=>h.work===id)||null; }
 /** The plan a site is set to (its TUNE.works numbers). */
@@ -57,18 +61,23 @@ function goodsCount(g){ return Object.values(g||{}).reduce((a,n)=>a+n,0); }
 function packMax(k){ return PROVISIONS[k].max+(workerAt('lodge')&&TUNE.works.packBonus[k]||0); }
 /** Why a worksite cannot be built now ('' = it can). */
 function worksBuildWhy(id){ const T=TUNE.works.sites[id];
- return !T?Tx('Unknown site'):worksData().sites[id]?Tx('Built'):!worksFreePlots().length?Tx('No free plot')
+ return !T?Tx('Unknown site'):worksData().sites[id]?Tx('Built'):villageSiteId()===id?Tx('Ready next week')
+  :!worksFreePlots().length?Tx('No free plot'):villageJob()?villageBusyWhy()
   :G.gold<T.cost?Tx('Need {cost}g more',{cost:T.cost-G.gold}):''; }
-/** Build a worksite on a free plot: pay (the clearing is in the price), clear the plot. False if refused. */
-function worksBuild(id,plot){ plot=+plot; const T=TUNE.works.sites[id],W=worksData();
- if(!T||worksBuildWhy(id)||!worksFreePlots().includes(plot))return false;
- G.gold-=T.cost; if(!W.cleared.includes(plot))W.cleared.push(plot);
- W.sites[id]={plot,plan:Object.keys(T.plans)[0],weeks:0,stop:'careful',left:null,total:{gold:0,goods:0,xp:0},worked:0};
- return true; }
+/** Worksites the builders could start on now. */
+function worksReady(){ return Object.keys(TUNE.works.sites).filter(id=>!worksBuildWhy(id)); }
+/** Pay for a worksite on a free plot (the clearing is in the price) and give it to the builders: it stands next week. False if refused. */
+function worksBuild(id,plot){ plot=+plot; if(worksBuildWhy(id)||!worksFreePlots().includes(plot))return false;
+ G.gold-=TUNE.works.sites[id].cost; villageJobStart({id,plot}); return true; }
+/** A worksite stands on `plot`, idle, its plot cleared for good (the builders are done; fixtures and tests call it directly). */
+function worksRaise(id,plot){ const W=worksData(); if(!W.cleared.includes(plot))W.cleared.push(plot);
+ W.sites[id]={plot,plan:Object.keys(TUNE.works.sites[id].plans)[0],weeks:0,stop:'careful',left:null,
+  total:{gold:0,goods:0,xp:0},worked:0}; }
 /** Can the site move to `plot` (any other empty plot)? Free of charge (the new plot is cleared too), keeps worker, plan and ledger. */
-function worksCanMove(id,plot){ const s=worksData().sites[id];
- return !!s&&s.plot!==+plot&&worksAllPlots().includes(+plot)&&!worksOnPlot(+plot); }
-function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; const W=worksData(); W.sites[id].plot=+plot;
+function worksCanMove(id,plot){ const j=worksJob(); return !!(worksData().sites[id]||j&&j.id===id)&&worksFreePlots().includes(+plot); }
+function worksMove(id,plot){ if(!worksCanMove(id,plot))return false; const W=worksData();
+ if(!W.sites[id]){ villageData().job.plot=+plot; return true; } // still being built: only the builders move
+ W.sites[id].plot=+plot;
  if(!W.cleared.includes(+plot))W.cleared.push(+plot); return true; }
 /** Ask the village map for a walk: `out` = the hero walks from the Road Gate to the site, else from the site back to the gate. */
 function workWalk(h,plot,out){ UI.vWork=(UI.vWork||[]).filter(r=>r.id!==h.id).concat({id:h.id,plot,out,t0:Date.now()}); }
@@ -130,9 +139,10 @@ function worksSiteWeek(id,s){ const h=workerAt(id);
 /** A week advances (a return from an expedition, or the dev menu): every site delivers by itself. Not on "Turned back". */
 function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSiteWeek(id,W.sites[id])); }
 /** The week turns over (a return from an expedition, or a week at home): rested heroes are back, the relief beds and rounds are free
- *  again, the builders finish their job, the worksites deliver, and the coach and the shop bring new faces and wares. */
+ *  again, the worksites deliver, the builders finish their job (a new site has no week behind it), and
+ *  the coach and the shop bring new faces and wares. */
 function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
- G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; villageJobWeek(); worksWeek(); refreshCoach();
+ G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); villageJobWeek(); refreshCoach();
  G.shopStock=rollShopStock(G.trinkets); }
 /** Why the village cannot stay home this week ('' = it can): it takes a standing worksite, and never two weeks in a row. */
 function homeWhy(){ return !worksStanding().length?Tx('Needs a worksite outside the village')

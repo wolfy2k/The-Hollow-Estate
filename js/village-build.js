@@ -63,8 +63,8 @@ function villagePick(id){ if(worksIsSite(id))return worksPick(id);
 function villageCancelPlace(){ SFX.click(); UI.vPlace=null; _vArm=''; renderVillage(); }
 /** A demolished house keeps its charter and its upgrade level (`G.upgrades` is not touched); both messages say so. */
 function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.upgrades[b.up]||0:0;
- if(worksIsSite(id))return worksDemolishAsk(id);
  if(id&&id===villageSiteId())return villageJobStop(); // nothing stands yet, everything comes back
+ if(worksIsSite(id))return worksDemolishAsk(id);
  if(!b)return; SFX.click();
  confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at level {x}.',
   {house:b.n,x}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
@@ -116,7 +116,7 @@ function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2]
   UI.vPlace=null; _vArm=''; if(cost){ villageJobShow(id); SFX.coin(); popRes('gold'); }
   else if(!villageGrowMark(id,''))SFX.bell();
   render();
-  toast(cost?`−${cost}g · ${Tx('The builders start on the {house}: it stands next week',{house:n})}`:Tx('You raised the {n}.',{n}));
+  toast(cost?villageStartText(id,cost):Tx('You raised the {n}.',{n}));
   villageGrowthCheck(); return; }
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
  } }
