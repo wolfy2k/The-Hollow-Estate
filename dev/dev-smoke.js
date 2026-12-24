@@ -936,6 +936,39 @@
       cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
       return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();
     });
+    await step('one thing at a time: from the board, Build and its list every button leaves one thing open; Back closes it; a computer keeps the board beside', async () => {
+      const wide = boardBeside, reset = () => { closeModal(); UI.vBoardOpen = UI.vBuild = UI.vTray = false; UI.vPlace = UI.vSel = null; render(); };
+      const open = () => [$('#modal-root .modal') && 'window', !$('#vboard-panel').hidden && 'board', UI.vBuild && 'build'].filter(Boolean).join('+');
+      const list = () => $$('.village [data-act]').filter(e => !e.disabled && e.getClientRects().length && !/^(fs|toggleF|exit)/.test(e.dataset.act));
+      const key = e => [e.dataset.act, e.dataset.a1, e.dataset.a2].join(':'), from = { board: () => villageOpenBoard(), build: () => villageBuild(), tray: () => hubBuild() };
+      await toHub({ estate: 1 }); G.path.best = 3; G.gold = 5000; const saved = JSON.stringify(G);
+      try {
+        window.boardBeside = () => false;
+        for (const [n, go] of Object.entries(from)) {
+          reset(); go(); const keys = [...new Set(list().map(key))]; if (keys.length < 15) return n + ': only ' + keys.length + ' buttons';
+          for (const k of keys) {
+            G = JSON.parse(saved); reset(); go(); const e = list().find(x => key(x) === k); if (!e) continue;
+            e.click(); if (UI.screen === 'hub' && open().includes('+')) return `${n} > ${k}: ${open()}`;
+          }
+          G = JSON.parse(saved); reset(); go(); for (let i = 0; i < 3 && open(); i++) onBackButton();
+          if (open()) return 'Back leaves ' + open() + ' open from ' + n;
+        }
+        window.boardBeside = () => true; reset(); villageOpenBoard(); villageHouse('smith'); if (open() !== 'window+board') return 'computer, a house: ' + open();
+        closeModal(); if (open() !== 'board') return 'computer, the house closed: ' + open();
+        villageBuild(); if (open() !== 'board+build') return 'computer, Build: ' + open();
+        villageRoster(); return open() === 'window+board' || 'computer, Roster over Build: ' + open();
+      } finally { window.boardBeside = wide; G = JSON.parse(saved); reset(); }
+    });
+    await step('road: map, lantern, pack, the menu and Retreat never stand on each other', async () => {
+      await toExterior({ road: 'curio' }); await waitFor(() => !scene().busy, 4000); const s = scene();
+      const open = () => [s.mapOpen && 'map', s.lightOpen && 'lantern', s.lootOpen && 'pack', s.retreatConfirm && 'retreat', $('#modal-root .modal') && 'menu'].filter(Boolean).join('+');
+      const go = { map: toggleMap, lantern: toggleLight, pack: toggleLoot, retreat: retreatClick, menu: showExpeditionMenu };
+      for (const a in go) for (const b in go) {
+        if (a === b || a === 'menu') continue; roadPanelsOff(); closeModal(); go[a](); go[b]();
+        if (open() !== b) return `${a} > ${b}: ${open() || 'nothing'}`;
+      }
+      closeModal(); roadPanelsOff(); updateHUD(); return true;
+    });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
       const at = () => $$($('#modal-root .modal') ? '#modal-root .vg-hi' : '.vg-hi');

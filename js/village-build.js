@@ -49,7 +49,14 @@ function villageTrayStatus(){ const p=villageTrayPlans()[0]; if(villageJob())ret
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
 function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
  $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
-function villageBuild(){ SFX.click(); toastHide(); UI.vBuild=!UI.vBuild; UI.vSel=null; UI.vPlace=null; UI.vTray=false; render();
+/** Leaves Build mode with everything in hand put down (no redraw); true = it was on. */
+function villageBuildOff(){ const on=UI.vBuild; UI.vBuild=false; UI.vTray=false; UI.vPlace=null; UI.vSel=null; _vArm=''; return on; }
+/** Enters Build mode: windows and the board are put away. `tray` = with the list of buildings open. */
+function villageBuildOn(tray){ closeModal(); villageBoardAside(); villageBuildOff(); UI.vBuild=true; UI.vTray=!!tray; render(); }
+/** One step back in Build mode (Esc, the phone's Back): the plan in hand, the list, the selection, then Build itself. */
+function villageBuildBack(){ if(UI.vPlace)villageCancelPlace(); else if(UI.vTray){ UI.vTray=false; villageBarRefresh(); }
+ else if(UI.vSel){ UI.vSel=null; villageBarRefresh(); } else villageBuild(); }
+function villageBuild(){ SFX.click(); toastHide(); if(villageBuildOff())render(); else villageBuildOn(false);
  if(UI.vBuild&&!villageGuideStep())toast(Object.keys(villageHouses()).length
   ?Tx('Build: drag a house to move it, or tap one to select it.')
   :Tx('Build: tap ＋ Add to raise your first house.')); }
@@ -136,6 +143,5 @@ document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')retu
  vTapGround(e,c); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;
- if(UI.vPlace)villageCancelPlace(); else if(UI.vTray){ UI.vTray=false; villageBarRefresh(); }
- else if(UI.vSel){ UI.vSel=null; villageBarRefresh(); } else villageBuild(); });
+ villageBuildBack(); });
 registerFns({villageBuild,villagePlanList,villagePick,villageCancelPlace,villageDemolishAsk,villageGateLock});

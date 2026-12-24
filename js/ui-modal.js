@@ -9,9 +9,14 @@
    `data-focus` marks the button a dialog starts on instead of its first (the safe answer of a question).
    Tab/Shift+Tab wrap inside the dialog. Esc and the backdrop still close it. */
 let _modalOpener=null;
-/** `bar` = the action of the bottom-bar button this window belongs to (village: Roster, Embark): the window then stands on the bar,
- *  which stays in reach; its button is lit and closes the window again (villageBarClick), like Notices. */
-function modal(html,bar=''){ const dock=bar?$('#vdock'):null,old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
+/** THE way to open a window: whatever else is open is put away first (villageAlone, roadPanelsOff), so no opener has to
+ *  remember it. Only on a computer the Notice Board stays, beside the window (boardBeside).
+ *  `bar` = the action of the bottom-bar button this window belongs to (village: Roster, Embark): the window then stands on the bar,
+ *  which stays in reach; its button is lit and closes the window again (villageBarClick), like Notices.
+ *  `ask` = a question about what the player is doing (confirmModal): Build mode stays on under it. */
+function modal(html,bar='',ask=false){ if(UI.screen==='hub')villageAlone(ask);
+ else if(UI.screen==='expedition'&&EXP&&roadPanelsOff())updateHUD();
+ const dock=bar||UI.screen==='hub'&&UI.vBoardOpen?$('#vdock'):null,old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
  $('#modal-root').innerHTML=`<div class="modal-wrap${dock?' over-bar':''}" data-act="modalBackdrop"${
@@ -45,7 +50,7 @@ let _confirmCb=null;
 /** Ask before something that cannot be undone. `yes` names what the button does; the way back holds the focus, so Enter is safe. */
 function confirmModal(msg,cb,yes=Tx('Yes, do it')){ _confirmCb=cb;
  modal(`${uiHead(Tx('Are you certain?'))}<p>${msg}</p>
- ${uiFoot([{label:Tx('No, go back'),act:'closeModal',attrs:'data-focus'},{label:yes,act:'confirmYes',tone:'primary'}])}`); }
+ ${uiFoot([{label:Tx('No, go back'),act:'closeModal',attrs:'data-focus'},{label:yes,act:'confirmYes',tone:'primary'}])}`,'',true); }
 let _narratorCb=null;
 function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`<p class="narrator tale">“${line}”</p>
  ${uiFoot([{label:btn,act:'narratorModalBtn',tone:'primary'}])}`); }

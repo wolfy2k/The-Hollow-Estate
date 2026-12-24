@@ -240,6 +240,9 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 .modal-wrap{cursor:auto;position:fixed;inset:0;background:rgba(3,5,8,.8);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
 /* a window of the bottom bar stands on it (modal's `bar`): the bar stays in reach, its lit button closes the window */
 .modal-wrap.over-bar{bottom:var(--bar-h)}
+/* a computer: the Notice Board stays open beside the window (js boardBeside) */
+.board-beside .modal-wrap.over-bar{top:var(--bar-t);right:450px}
+.board-beside .modal-wrap.over-bar .modal{max-height:100%}
 .modal{cursor:auto;max-width:660px;width:100%;max-height:calc(92dvh - var(--bar-h,0px))}
 /* Chromium: a slim gold thumb (standard scrollbar-color would disable this) */
 .modal::-webkit-scrollbar,.dev-panel::-webkit-scrollbar,.vboard-panel::-webkit-scrollbar{width:12px}

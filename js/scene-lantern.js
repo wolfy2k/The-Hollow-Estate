@@ -70,5 +70,5 @@ function toggleLightAlerts(){ SFX.click(); settings().lightAlerts=!lightAlertsOn
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(settings())); }catch(e){}
  save(); updateHUD(); }
 /** Open/close the lantern panel; it shares the map's panel, so opening one closes the other. */
-function toggleLight(){ const s=scene(); s.lightOpen=!s.lightOpen; if(s.lightOpen){ s.mapOpen=false; s.lootOpen=false; } SFX.click(); updateHUD(); }
+function toggleLight(){ roadPanel('lightOpen'); }
 registerFns({toggleLight,toggleLightAlerts});

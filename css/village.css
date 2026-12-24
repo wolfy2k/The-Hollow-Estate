@@ -129,6 +129,7 @@ body.reduce-motion .vplot{animation:none}
 .vhud>*{pointer-events:auto}
 /* the plan tray grows out of the bar: a grid of cells, its own colour showing through as the hairlines (like the skill bar) */
 .vpop{position:absolute;left:0;right:0;bottom:0;max-height:100%;display:flex;justify-content:center;pointer-events:none}
+.board-beside .vpop{right:450px}
 .vtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:min(960px,100%);pointer-events:auto;
  background:linear-gradient(var(--bar-rule),var(--bar-rule)),var(--bar-bg);box-shadow:0 0 0 1px var(--bar-line),0 -8px 24px rgba(0,0,0,.6);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */

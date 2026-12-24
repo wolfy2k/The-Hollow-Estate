@@ -189,6 +189,8 @@ function villageRoster(again){ if(!again){ SFX.click(); UI.rosOpen=false; } // a
 /** Floating Notice Board panel (styled like the road's Map/Lantern window): notices first, then what the village needs. */
 function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  $('#vdock [data-act="villageToggleBoard"]')?.setAttribute('aria-pressed',String(!!UI.vBoardOpen));
+ if(!boardBeside()&&(UI.vBuild||$('#modal-root .modal')))UI.vBoardOpen=false; // the screen was turned or made narrow
+ document.body.classList.toggle('board-beside',UI.vBoardOpen&&!!villageHouses().board&&boardBeside());
  if(!UI.vBoardOpen||!villageHouses().board){ UI.vBoardOpen=false; el.hidden=true; el.innerHTML=''; return; }
  el.hidden=false;
  const done=G.missionsDone;
@@ -200,12 +202,25 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
    noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
-function villageOpenBoard(){ closeModal(); UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }
+function villageOpenBoard(){ if(!boardBeside()){ closeModal(); villageBuildOff(); }
+ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }
 /** One window at a time over the bar: its own button closes it, any other button of the bar puts it away first. */
 function villageBarClick(e){ const b=e.target.closest&&e.target.closest('#vdock [data-act]'),w=barWin(); if(!b)return;
- if(w)closeModal(); if(w&&w===b.dataset.act){ SFX.click(); e.stopPropagation(); e.preventDefault(); return; }
- if(b.dataset.act!=='villageToggleBoard')villageShutBoard(); }
+ const own=w&&w===b.dataset.act,board=b.dataset.act==='villageToggleBoard';
+ if(w&&!(board&&w!=='gotoEmbark'&&boardBeside()))closeModal();
+ if(own){ SFX.click(); e.stopPropagation(); e.preventDefault(); return; }
+ if(!board)villageBoardAside(); }
 document.addEventListener('click',villageBarClick,true);
+/** Room for the Notice Board beside a window or Build mode (a computer): it then stays open until the player closes it. */
+function boardBeside(){ return innerWidth>=1200&&innerWidth>innerHeight; }
+/** One thing at a time in the village: a window (modal), the Notice Board or Build mode. Called by modal() for every window,
+    so the board never stays under one (only beside it, boardBeside) and Build never goes on behind it. */
+function villageAlone(ask){ villageBoardAside(); if(!ask&&villageBuildOff())render(); }
+/** The phone's Back in the village with no window open: the board or one step of Build mode; false = nothing was open. */
+function villageBack(){ if(UI.vBoardOpen){ SFX.click(); villageShutBoard(); return true; }
+ if(UI.vBuild){ villageBuildBack(); return true; } return false; }
+/** Makes room for something else: the board closes unless it can stay beside it. */
+function villageBoardAside(){ if(!boardBeside())villageShutBoard(); }
 function villageShutBoard(){ if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } }
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;

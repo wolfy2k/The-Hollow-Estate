@@ -10,13 +10,16 @@ if(fsElement())exitFs();
 muted=!!settings().muted; // the Sound choice survives the title screen (no save is loaded yet)
 render();
 maybeAskMotion();
-/* Back button / swipe: close the open modal or map/lantern panel first; only then ask before leaving the page. */
+/* Back button / swipe: close what is open first (a window, the board, Build mode step by step, a road panel or question);
+   only then ask before leaving the page. */
 try{ history.pushState({he:1},''); }catch(e){}
 function onBackButton(){
  const s=UI.screen==='expedition'?scene():null;
  try{ history.pushState({he:1},''); }catch(e){}
  if($('#modal-root').innerHTML){ closeModal(); return; }
  if(s&&(s.mapOpen||s.lightOpen||s.lootOpen)){ s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; updateHUD(); return; }
+ if(s&&s.retreatConfirm){ cancelRetreat(); return; }
+ if(UI.screen==='hub'&&villageBack())return;
  confirmModal(Tx('Leave the game? Progress is saved at every step; you can continue from the title screen.'),
   ()=>{ window.removeEventListener('popstate',onBackButton); history.go(-2); },Tx('Leave the game')); }
 window.addEventListener('popstate',onBackButton);

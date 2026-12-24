@@ -29,8 +29,7 @@ function rosListRow(h){ const sel=h.id===UI.selHero,mh=maxHp(h),s=Math.round(h.s
 function rosterFoot(n){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act:'heroStep',a1:d,aria,cls:'ros-nav'});
  return !UI.rosOpen?'':uiFoot([{label:Tx('All heroes'),act:'rosterBack'}],{cls:'foot-page',
   info:n>1?`<span>${st(-1,'back',Tx('Previous hero'))}${st(1,'fwd',Tx('Next hero'))}</span>`:''}); }
-function rosterDialog(){ villageShutBoard();
- const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
+function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
  const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;

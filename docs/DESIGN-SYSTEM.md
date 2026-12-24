@@ -44,6 +44,12 @@ same with its own panel): the bar stays visible, the button is lit and closes th
 header. Such a window has no closing button at its foot. Windows opened elsewhere (a house, a worksite) cover the bar, so on an upright phone
 they close from their foot (`uiPageFoot`, or `x` of `uiFoot`).
 
+**One thing at a time.** `modal()` itself puts away whatever else is open (`villageAlone`: the board, Build mode; `roadPanelsOff`: map, lantern,
+pack, "Retreat?"), so an opener never closes anything by hand; a small question (`confirmModal`) keeps Build mode under it. A panel of the road
+opens through `roadPanel(k)`. The phone's Back closes what is open, step by step, before it asks about leaving the game.
+**Exception, a computer** (`boardBeside`, 1200 px and wider): the Notice Board stays open at the side while houses, Roster, Build or Settings
+stand beside it, until the player closes it; only the Road Gate (same quests, whole width) takes its place.
+
 ## Spacing and sizes
 - Everything in a window starts and ends `--mp` from its edge; no 2 px extras. Buttons in a row are `size:'sm'`; a full-width button is plain. The button of a row stands at its **right** end, also when it
   wraps under the words.
