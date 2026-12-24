@@ -48,19 +48,23 @@ function sumFlanks(q,peaks,h,lit,snow,seed){
    q.lineTo(x-hw*.07,y+hh*.03); q.stroke(); } } }
 
 /* ---- the sky ---- */
-function sumSky(ctx,t,camX,band,horY){ const P=SUM_SKY[band],g=ctx.createLinearGradient(0,L.stageTop-60,0,horY+60);
+/** The far half that stands still: night sky, moon, the Giant Mountains, the valley floor with its lights. */
+function sumFarStill(ctx,camX,band,horY){ const P=SUM_SKY[band],g=ctx.createLinearGradient(0,L.stageTop-60,0,horY+60);
  P.forEach((c,i)=>g.addColorStop(i/3,c)); ctx.fillStyle=g; ctx.fillRect(-VW,-240,VW*3,VH+480);
- if(band<2){ const st=sumStarTile(band,horY); sumScroll(ctx,st,camX,.015,-30); ctx.fillStyle='#f4f7ff';
+ if(band<2)sumScroll(ctx,sumStarTile(band,horY),camX,.015,-30);
+ sumMoon(ctx,band,horY);
+ softGlow(ctx,'0:255,170,100:1 1:255,150,90:0',VW*.22,horY+20,VW*.45,VW*.144,band===2?.06:.18); // the glow of Liberec on the haze
+ if(band<2){ const gi=sumGiantsTile(band,horY); sumScroll(ctx,gi,camX,.02,horY-sumFarTile(band,horY).height*.3-gi.height+8); }
+ sumValley(ctx,camX,band,horY); }
+/** What moves in the far half: the bright stars, clouds, haze over the valley. */
+function sumFarLive(ctx,t,camX,band,horY){ ctx.save();
+ if(band<2){ ctx.fillStyle='#f4f7ff';
   for(let i=0;i<26;i++){ const x=extWrap(extHash(i*1.7)*VW*1.4-camX*.015,VW*1.4)-VW*.2,y=-20+extHash(i*3.3)*(horY-60)*.8;
    const a=.35+.6*Math.abs(Math.sin(t*.5+i*1.3)),r=1+extHash(i*5.1); ctx.globalAlpha=a*(band?.5:1); // the bright ones twinkle
-   ctx.fillRect(x-r/2,y-r/2,r,r); if(r>1.6){ ctx.globalAlpha=a*.35; ctx.fillRect(x-4,y-.4,8,.8); ctx.fillRect(x-.4,y-4,.8,8); } }
-  ctx.globalAlpha=1; }
- sumMoon(ctx,band,horY);
- const tg=ctx.createRadialGradient(VW*.22,horY+20,4,VW*.22,horY+20,VW*.45); // the glow of Liberec on the haze
- tg.addColorStop(0,`rgba(255,170,100,${band===2?.06:.18})`); tg.addColorStop(1,'rgba(255,150,90,0)');
- ctx.save(); ctx.translate(0,horY+20); ctx.scale(1,.32); ctx.translate(0,-(horY+20)); ctx.fillStyle=tg;
- ctx.fillRect(-VW*.25,horY+20-VW*.45,VW*.95,VW*.9); ctx.restore();
- if(band===1)sumLowCloud(ctx,t,camX,horY); if(band===2)sumStormSky(ctx,t,camX,horY); }
+   ctx.fillRect(x-r/2,y-r/2,r,r); if(r>1.6){ ctx.globalAlpha=a*.35; ctx.fillRect(x-4,y-.4,8,.8); ctx.fillRect(x-.4,y-4,.8,8); } } }
+ ctx.globalAlpha=1; if(band===1)sumLowCloud(ctx,t,camX,horY); if(band===2)sumStormSky(ctx,t,camX,horY);
+ const hz=sumHazeTile(band),top=horY-4; sumScroll(ctx,hz,camX+t*50,.05,top-hz.height*.52);
+ sumScroll(ctx,hz,camX-t*30+700,.085,top-hz.height*.2); ctx.restore(); }
 /** The faint stars and the Milky Way, baked: a soft band across the sky, thick with dust of tiny stars. */
 function sumStarTile(band,horY){ const w=Math.ceil(VW*1.4),h=Math.max(60,horY+30);
  return sumTile('stars'+band,w,h,(q,W,H)=>{ q.save(); q.translate(W*.55,H*.42); q.rotate(-.38); q.scale(1,.16);
@@ -86,15 +90,12 @@ function sumMoon(ctx,band,horY){ const mx=VW*(PORTRAIT?.78:.2),my=L.stageTop+(ho
 function sumStormSky(ctx,t,camX,horY){ const c=sumTile('storm',1600,Math.max(80,horY-L.stageTop+60),(q,w,H)=>{
   q.filter='blur(14px)'; for(let i=0;i<46;i++){ const x=extHash(i*3.7)*w,y=extHash(i*1.9)*H*.85,r=60+extHash(i*5.3)*120,dark=i%3!==0;
    for(const o of [-w,0,w]){ q.fillStyle=dark?'rgba(22,26,34,.38)':'rgba(120,130,146,.22)'; q.beginPath();
-    q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; });
+    q.ellipse(x+o,y,r*1.8,r*.5,0,0,6.283); q.fill(); } } q.filter='none'; sumFadeFoot(q,w,H,.55); });
  const o=t*14+camX*.04; sumScroll(ctx,c,o,1,L.stageTop-40); }
 /** Low cloud dragging over the ridge (band 1): long soft streaks, moving with the wind. */
-function sumLowCloud(ctx,t,camX,horY){ ctx.save();
+function sumLowCloud(ctx,t,camX,horY){
  for(let i=0;i<6;i++){ const y=L.stageTop+30+i*(horY-L.stageTop)*.17,x=extWrap(i*410-t*(9+i*3)-camX*.04,VW+900)-450,w=420+extHash(i)*300;
-  ctx.save(); ctx.translate(x+w/2,y); ctx.scale(1,.12); const g=ctx.createRadialGradient(0,0,4,0,0,w/2);
-  g.addColorStop(0,'rgba(150,162,186,.32)'); g.addColorStop(1,'rgba(150,162,186,0)'); ctx.fillStyle=g;
-  ctx.beginPath(); ctx.arc(0,0,w/2,0,6.283); ctx.fill(); ctx.restore(); }
- ctx.restore(); }
+  softGlow(ctx,'0:150,162,186:1 1:150,162,186:0',x+w/2,y,w/2,w*.06,.32); } }
 
 /* ---- the land below: rolling ranges, the valley and its lights, the forested shoulder ---- */
 /** Tree tips standing along a skyline (spruce forest seen from afar): tiny dark spikes, rimed on top. */
@@ -121,14 +122,13 @@ function sumGiantsTile(band,horY){ const h=Math.max(40,(horY-L.stageTop)*.3);
   intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],.5)]]); q.restore(); sumFadeFoot(q,w,H,.45); }); }
 /** The valley floor far below between the ranges and the mountain: dark, with mist lying in it, Liberec spread out in a
  *  web of lights with its glow, villages strung along the roads. */
-function sumValley(ctx,t,camX,band,horY){ const top=horY-4,bot=FLOOR-40,P=SUM_SKY[band],up=Math.min(64,(horY-L.stageTop)*.3),
+function sumValley(ctx,camX,band,horY){ const top=horY-4,bot=FLOOR-40,P=SUM_SKY[band],up=Math.min(64,(horY-L.stageTop)*.3),
   g=ctx.createLinearGradient(0,top-up,0,bot),z=up/(bot-top+up),seam=intMix(sumRgb(P[3]),band===2?.62:.5);
  g.addColorStop(0,seam.replace('rgb(','rgba(').replace(')',',0)')); g.addColorStop(z*1.15,seam);
   g.addColorStop(z+(1-z)*.4,band===2?'#2c333e':'#1a2236');
  g.addColorStop(1,band===2?'#20262f':'#0e1322'); ctx.fillStyle=g; ctx.fillRect(-VW,top-up,VW*3,bot-top+80+up);
  if(band<2){ const lt=sumLightsTile(horY); ctx.save(); ctx.globalCompositeOperation='screen';
-  ctx.globalAlpha=band?.6:1; sumScroll(ctx,lt,camX,.08,top); ctx.restore(); }
- const hz=sumHazeTile(band); sumScroll(ctx,hz,camX+t*50,.05,top-hz.height*.52); sumScroll(ctx,hz,camX-t*30+700,.085,top-hz.height*.2); }
+  ctx.globalAlpha=band?.6:1; sumScroll(ctx,lt,camX,.08,top); ctx.restore(); } }
 /** Mist lying where the far ranges meet the valley: long torn banks, soft on every side, so no line runs across the land. */
 function sumHazeTile(band){ return sumTile('haze'+band,1500,PORTRAIT?90:130,(q,w,H)=>{
  const c=sumRgb(SUM_SKY[band][3]).map(v=>Math.min(255,v*1.08)|0).join();

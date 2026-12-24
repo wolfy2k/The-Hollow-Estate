@@ -87,20 +87,26 @@ function intDoorOpen(d,r,s){ const tr=s.transit;
  if(tr&&!tr.arrived&&tr.door.id===d.id&&tr.door.kind===d.kind)return Math.max(r&&r.visited?.3:0,clamp(tr.swing||0,0,1));
  if(d.kind==='back'||d.front)return 1; // you just came through it
  return r&&r.visited?.3:0; }
-function intDoorsDraw(ctx,t,s,g,P,st){ const live=!s.transit&&!EXP.combat,list=intDoors(st.room,st.back);
+/** The doorways of the room on stage as they stand now: d the slot, r its room, open, hover, B its box on the screen. Lights
+ *  them in the dark and offers them as taps. */
+function intDoorsNow(s,g,P,st){ const live=!s.transit&&!EXP.combat,fight=!!EXP.combat,out=/** @type {any[]} */([]);
  s.doors=[]; s.doorLabelBottom=null;
  const recT=live?Math.max(s.mapOpen?1:0,approachRecede(s)):0;
  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,.13);
- const rec=clamp(s.doorRec||0,0,1),gp=reducedMotion()?.5:.5+.5*Math.sin(t*2.1);
- for(const d of list){ const r=d.id==null?null:EXP.map.rooms[d.id],fight=!!EXP.combat;
-  const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,seed=intDoorSeed(d);
-  const B=d.kind==='wall'?intWallDoor(ctx,g,d,P,open,seed):intAngledDoor(ctx,g,d,P,open,seed);
-  if(r&&!r.visited||hover)intDoorGlow(ctx,B,hover,gp*(fight?.4:1));
-  if(!live||!r)continue;
+ for(const d of intDoors(st.room,st.back)){ const r=d.id==null?null:EXP.map.rooms[d.id];
+  const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,o={d,r,open,hover,B:null,seed:intDoorSeed(d)};
+  out.push(o); const B=o.B=intDoorBox(g,o,P); if(!live||!r)continue;
   sceneLight(B.x,B.y+B.h*.5,Math.max(44,B.w*.9),B.h*.75,1);
   if(doorsLive(s)){ const tw=Math.max(d.kind==='back'?64:46,B.w+(d.kind==='wall'?14:6)),x0=clamp(B.x-tw/2,0,VW-tw);
    s.doors.push({id:d.id,x:x0,y:B.y-44,w:tw,h:B.h+54}); }
-  if(d.kind==='wall')s.doorLabelBottom=Math.max(s.doorLabelBottom||0,B.y-16); } }
+  if(d.kind==='wall')s.doorLabelBottom=Math.max(s.doorLabelBottom||0,B.y-16); }
+ return out; }
+/** The live light of the doorways: under the leaves of the unexplored, all around the one pointed at.
+ *  lit(x,y): how much of a light there shows (where the floor's shading is under it already). */
+function intDoorsGlow(ctx,t,doors,lit=null){ const gp=reducedMotion()?.5:.5+.5*Math.sin(t*2.1); ctx.save();
+ for(const o of doors)if(o.r&&!o.r.visited||o.hover){ if(lit)ctx.globalAlpha=lit(o.B.x,o.B.y+o.B.h);
+  intDoorGlow(ctx,o.B,o.hover,gp*(EXP.combat?.4:1)); }
+ ctx.restore(); }
 /** Signs above the doors: over the furniture and the dimming, below the heroes. */
 function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
  const g=intGeo(),P=intPan(s),st=intStage(s),rec=clamp(s.doorRec||0,0,1); if(rec>.6)return;
@@ -112,23 +118,25 @@ function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
    const top=d.kind==='wall'?g.J-d.h:g.Hz+(g.J-d.h-g.Hz)*g.sa;
    doorPlaque(ctx,r,doorSight(r),Math.min(at.x*sc,VW-w/2-3),top-9,w,hover,rec); }
   ctx.restore(); } }
-function intWallDoor(ctx,g,d,P,open,seed){ const p=intDoorParts(d.w,d.h,seed),x=d.x-P*g.wf;
- intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J);
- return{x,y:g.J-d.h,w:d.w,h:d.h,kind:d.kind}; }
-function intAngledDoor(ctx,g,d,P,open,seed){ const side=d.kind==='back'?-1:1,a=intSideDoor(g,d,open,seed),m=intSideMap(g,P,side);
- const x=a.x*m.a+m.b,w=a.w*m.a; ctx.drawImage(a.c,x,a.y,w,a.h);
- return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
+/** Draw a doorway (o from intDoorsNow) at pan P. */
+function intDoorDraw(ctx,g,o,P){ const {d,open,seed}=o;
+ if(d.kind!=='wall'){ const [a,x,w]=intAngled(g,o,P); ctx.drawImage(a.c,x,a.y,w,a.h); return; }
+ const p=intDoorParts(d.w,d.h,seed),x=d.x-P*g.wf; intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J); }
+/** A door of a side wall: its picture, and its left edge and width at pan P. */
+function intAngled(g,{d,open,seed},P){ const side=d.kind==='back'?-1:1,a=intSideDoor(g,d,open,seed),m=intSideMap(g,P,side);
+ return [a,a.x*m.a+m.b,a.w*m.a]; }
+/** Where a doorway lies on the screen: x its middle, y its top. */
+function intDoorBox(g,o,P){ const d=o.d; if(d.kind==='wall')return{x:d.x-P*g.wf,y:g.J-d.h,w:d.w,h:d.h,kind:d.kind};
+ const [a,x,w]=intAngled(g,o,P); return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
+const RAMP_SILL='0:255,184,96:1 1:255,150,60:0',RAMP_DOORWAY='0:255,196,110:1 1:255,170,80:0';
 /** Unexplored: light under and between the leaves. Pointed at: the whole doorway warms. */
 function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
  if(flat){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
   ctx.fillRect(B.x-.9,B.y+B.h*.3,1.8,B.h*.68); ctx.fillRect(B.x-B.w*.46,DF-2.6,B.w*.92,2.6); }
- ctx.translate(B.x,DF+4); ctx.scale(1,.3); const R0=B.w*.8,f=ctx.createRadialGradient(0,0,2,0,0,R0);
- f.addColorStop(0,`rgba(255,184,96,${(hover?.5:.3)+.1*gp})`); f.addColorStop(1,'rgba(255,150,60,0)');
- ctx.fillStyle=f; ctx.beginPath(); ctx.arc(0,0,R0,0,6.283); ctx.fill(); ctx.restore();
- if(!hover)return;
- ctx.save(); ctx.globalCompositeOperation='screen'; const h=ctx.createRadialGradient(B.x,B.y+B.h*.5,6,B.x,B.y+B.h*.5,B.h*.62);
- h.addColorStop(0,'rgba(255,196,110,.3)'); h.addColorStop(1,'rgba(255,170,80,0)'); ctx.fillStyle=h;
- ctx.fillRect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.restore();
+ softGlow(ctx,RAMP_SILL,B.x,DF+4,B.w*.8,B.w*.24,(hover?.5:.3)+.1*gp);
+ if(hover){ ctx.beginPath(); ctx.rect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.clip();
+  softGlow(ctx,RAMP_DOORWAY,B.x,B.y+B.h*.5,B.h*.62,B.h*.62,.3); }
+ ctx.restore(); if(!hover)return;
  if(flat){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
 /** "◀ Back" over the name of the room it leads to. */
 function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;

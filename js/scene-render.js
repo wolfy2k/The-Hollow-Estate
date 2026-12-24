@@ -41,7 +41,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  const bw2=Math.round(cw*dpr),bh2=Math.round(ch*dpr);
  if(cv.width!==bw2||cv.height!==bh2){cv.width=bw2;cv.height=bh2;}
  setLayout(cw,ch);
- const ctx=cv.getContext('2d');
+ const ctx=cv.getContext('2d',{alpha:false}); // opaque: the page behind the stage need not be blended in
  s.frameMs=(s.frameMs||16)*.92+Math.min(80,dt*1000)*.08; // EMA: heavy scenes shed particles first
  /* hit-stop: on a crit/heavy blow the whole stage holds its breath for
     ~70ms (idle, recoil, particles frozen; the impact jolt still decays
@@ -49,7 +49,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  const realDt=dt;
  if(s.hitStop>0){ s.hitStop-=realDt; dt=0; }
  const v={w:cv.clientWidth,h:cv.clientHeight};
- pressRun(); // the figures, as the last frame wished them
+ stillFrame(); pressRun(); // the figures, as the last frame wished them
  sceneEase(s,dt);
  sceneBlur(s,dt);
  const shakeOff=sceneJolt(s,realDt);
@@ -57,12 +57,13 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  // reset the clip every frame: the shake-translated clip below would otherwise accumulate
  if(cv._clipSaved)ctx.restore(); ctx.save(); cv._clipSaved=true;
  ctx.setTransform(dpr,0,0,dpr,0,0);
- const bgG=ctx.createLinearGradient(0,0,0,v.h);
- bgG.addColorStop(0,'#0a1220');bgG.addColorStop(.6,'#060a12');bgG.addColorStop(1,'#03050a');
- ctx.fillStyle=bgG; ctx.fillRect(0,0,v.w,v.h);
+ const {camZoom,camX,camY}=sceneCamera(s,dt);
+ if(shakeOff||camZoom<1||Math.abs(camX-VW/2)>.5){ // the painted scene does not reach every edge
+  const bgG=ctx.createLinearGradient(0,0,0,v.h);
+  bgG.addColorStop(0,'#0a1220');bgG.addColorStop(.6,'#060a12');bgG.addColorStop(1,'#03050a');
+  ctx.fillStyle=bgG; ctx.fillRect(0,0,v.w,v.h); }
  if(shakeOff)ctx.translate((s.shakeDX||1)*shakeOff,(s.shakeDY||.32)*shakeOff);
  ctx.beginPath();ctx.rect(0,0,VW,VH);ctx.clip();
- const {camZoom,camX,camY}=sceneCamera(s,dt);
  ctx.translate(VW/2,(L.stageTop+L.stageBot)/2); ctx.scale(camZoom,camZoom); ctx.translate(-camX,-camY);
  drawBG(ctx,reducedMotion()?0:t,dt);
  if(EXP.combat)drawCombat(ctx,t,dt); else drawExplore(ctx,t,dt);
@@ -71,7 +72,6 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
  sceneLantern(ctx,t,s); // before the effects: damage numbers and sparks are never dimmed by the dark
  drawEffects(ctx,t,dt);
  sceneOverlays(ctx,t,dt,realDt,s);
- sceneGrade(ctx,s);
 }
 /* Lock the combat camera, ease zoom/focus toward their targets, snap them at rest. */
 function sceneEase(s,dt){
@@ -192,38 +192,40 @@ function figurePools(mc,s){ const b=s._figB; if(!b)return;
  for(let o=0;o<12;o+=4){ if(Number.isNaN(b[o]))continue;
   const H=b[o+3]-b[o+2]; lightHole(mc,(b[o]+b[o+1])/2,b[o+3]-H*.62,(b[o+1]-b[o])/2+H*.8,H,1,.68); }
  b.fill(NaN); }
-function lightHole(mc,x,y,rx,ry,a,inner){
- mc.save(); mc.translate(x,y); mc.scale(1,ry/rx);
- const g=mc.createRadialGradient(0,0,0,0,0,rx);
- g.addColorStop(0,`rgba(0,0,0,${a})`); g.addColorStop(inner,`rgba(0,0,0,${a*.92})`); g.addColorStop(1,'rgba(0,0,0,0)');
- mc.fillStyle=g; mc.beginPath(); mc.arc(0,0,rx,0,6.283); mc.fill(); mc.restore();
-}
+/** A hole in the dark: clear in the middle, dark again at rx,ry; inner: how far out it stays (almost) clear. */
+function lightHole(mc,x,y,rx,ry,a,inner){ softGlow(mc,`0:0,0,0:1 ${inner}:0,0,0:.92 1:0,0,0:0`,x,y,rx,ry,a); }
 /* The dark closes in as the torch burns: an offscreen veil with holes for the lantern (its reach shrinks
    with the light), the figures and every queued light. Radiant ≈ open night; Pitch Black = only the party,
-   lamps and the boards you can pick stay lit. A fight keeps it lighter so both sides stay readable. */
+   lamps and the boards you can pick stay lit. A fight keeps it lighter so both sides stay readable.
+   The colour grade is laid on the same veil, so both cost one full-screen pass together. */
 function sceneDarkness(ctx,s,lx,ly,torchF){
  const q=s._lightQ||(s._lightQ=[]),combat=!!EXP.combat,ext=isExterior();
- const base=ext?(combat?.11:.19):0;
- const darkA=base+(combat?.54:.74)*Math.pow(1-torchF,.85);
- if(darkA<.01){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
- // the veil is only a flat tint with soft gradient holes: it is made at half size (a quarter of the pixels to fill
+ const base=ext?(combat?.11:.19):0,darkA=base+(combat?.54:.74)*Math.pow(1-torchF,.85),dark=darkA>=.01;
+ // the veil is only a flat tint with soft holes: it is made at a third of the size (a ninth of the pixels to fill
  // and blend every frame, which a phone feels) and smoothed back up when it is laid over the scene
- const cv=ctx.canvas,m=s._darkCv||(s._darkCv=document.createElement('canvas')),ds=.5;
+ const cv=ctx.canvas,m=s._darkCv||(s._darkCv=document.createElement('canvas')),ds=1/3;
  const mw=Math.ceil(cv.width*ds),mh=Math.ceil(cv.height*ds);
  if(m.width!==mw||m.height!==mh){ m.width=mw; m.height=mh; }
- const mc=m.getContext('2d'); if(!mc){ q.length=0; if(s._figB)s._figB.fill(NaN); return; }
- mc.setTransform(1,0,0,1,0,0); mc.globalCompositeOperation='source-over'; mc.clearRect(0,0,mw,mh);
- mc.fillStyle=ext?`rgba(3,6,14,${darkA})`:`rgba(2,4,9,${darkA})`; mc.fillRect(0,0,mw,mh);
- const T=ctx.getTransform(); mc.setTransform(T.a*ds,T.b*ds,T.c*ds,T.d*ds,T.e*ds,T.f*ds);
- mc.globalCompositeOperation='destination-out';
- const r=L.sprite*(combat?1.1:.85)+Math.max(VW,VH)*(ext?.62:.8)*Math.pow(torchF,1.2);
- lightHole(mc,lx,ly,r,r*.78,1,.32);
- figurePools(mc,s);
- for(let i=0;i<q.length;i+=5)lightHole(mc,q[i],q[i+1],q[i+2],q[i+3],q[i+4],.62);
- q.length=0;
+ const mc=m.getContext('2d'),T=ctx.getTransform();
+ mc.setTransform(1,0,0,1,0,0); mc.globalCompositeOperation='copy'; mc.globalAlpha=1;
+ mc.fillStyle=dark?`rgba(${ext?'3,6,14':'2,4,9'},${darkA})`:'rgba(0,0,0,0)'; mc.fillRect(0,0,mw,mh);
+ mc.setTransform(T.a*ds,0,0,T.d*ds,T.e*ds,T.f*ds);
+ if(dark){ mc.globalCompositeOperation='destination-out';
+  const r=L.sprite*(combat?1.1:.85)+Math.max(VW,VH)*(ext?.62:.8)*Math.pow(torchF,1.2);
+  lightHole(mc,lx,ly,r,r*.78,1,.32);
+  figurePools(mc,s);
+  for(let i=0;i<q.length;i+=5)lightHole(mc,q[i],q[i+1],q[i+2],q[i+3],q[i+4],.62); }
+ else if(s._figB)s._figB.fill(NaN);
+ q.length=0; mc.globalCompositeOperation='source-over'; sceneGrade(mc,s);
  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='low';
  ctx.drawImage(m,0,0,cv.width,cv.height); ctx.restore();
 }
+/** Warm centre, cool edge: the colour grade over the whole staging band. */
+function sceneGrade(ctx,s){ const x=VW/2,y=(L.stageTop+L.stageBot)/2;
+ const g=ctx.createRadialGradient(x,y,Math.min(VW,VH)*.2,x,y,Math.max(VW,VH)*.75);
+ g.addColorStop(0,'rgba(255,180,90,.07)'); g.addColorStop(1,'rgba(24,48,92,.14)');
+ ctx.fillStyle=g; ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480); }
+const RAMP_LANTERN='0:255,184,76:1 .45:255,160,60:.44 1:255,140,40:0';
 /* Lantern darkness (light follows the party) and the warm glow whose size tracks the torch. */
 function sceneLantern(ctx,t,s){
  const lp=partyPos(0),ext=isExterior();
@@ -234,13 +236,8 @@ function sceneLantern(ctx,t,s){
  sceneDarkness(ctx,s,lx,ly,torchF);
  const breathe=reducedMotion()?1:1+Math.sin(t*.9)*.012+Math.sin(t*1.7+1.7)*.006;
  const glowR=Math.max(130,L.sprite*(ext?1.18:1.05))*(.55+.45*torchF)*breathe;
- const glowA=(ext?.19:.13)*(.18+.82*torchF)*breathe;
- const lg=ctx.createRadialGradient(lx,ly,10,lx,ly,glowR);
- lg.addColorStop(0,`rgba(255,184,76,${glowA})`);
- lg.addColorStop(.45,`rgba(255,160,60,${glowA*.44})`);
- lg.addColorStop(1,'rgba(255,140,40,0)');
- ctx.globalCompositeOperation='screen'; ctx.fillStyle=lg;
- ctx.fillRect(lx-glowR,ly-glowR,glowR*2,glowR*2); ctx.globalCompositeOperation='source-over';
+ ctx.globalCompositeOperation='screen';
+ softGlow(ctx,RAMP_LANTERN,lx,ly,glowR,glowR,(ext?.19:.13)*(.18+.82*torchF)*breathe); ctx.globalCompositeOperation='source-over';
 }
 /* Full-stage overlays: Death's Door heartbeat, flash, hit vignette, intro fade, darkness, frost. */
 function sceneOverlays(ctx,t,dt,realDt,s){
@@ -269,12 +266,4 @@ function sceneOverlays(ctx,t,dt,realDt,s){
    const fg2=ctx.createRadialGradient(fx2,fy2,10,fx2,fy2,Math.min(VW,VH)*.55);
    fg2.addColorStop(0,`rgba(190,225,250,${fa})`);fg2.addColorStop(1,'rgba(190,225,250,0)');
    ctx.fillStyle=fg2;ctx.fillRect(-240,-240,VW+480,VH+480);} }
-}
-/* Warm-centre / cool-edge colour grade over the staging band. */
-function sceneGrade(ctx,s){
- // warm-centre / cool-edge colour grade over the whole staging band
- const grade=ctx.createRadialGradient(VW/2,(L.stageTop+L.stageBot)/2,Math.min(VW,VH)*.2,
-  VW/2,(L.stageTop+L.stageBot)/2,Math.max(VW,VH)*.75);
- grade.addColorStop(0,'rgba(255,180,90,.07)');grade.addColorStop(1,'rgba(24,48,92,.14)');
- ctx.fillStyle=grade;ctx.fillRect(s.focusX-VW,-240,VW*2,VH+480);
 }

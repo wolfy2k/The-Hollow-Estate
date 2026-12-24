@@ -86,31 +86,39 @@ function intDoorAt(d,P){ const g=intGeo();
 function intSeed(roomId){ return ((EXP.lookSeed||0)*31+roomId*7+3)%997; }
 
 /* ---- one frame ---- */
+/** The room without what moves in it. While the party stands, all of it is one still, and a second one holds only what stands
+ *  in front of the moving things (furniture; in the mine also the side walls and doors, over the water). */
 function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt); const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
- const art=intRoomArt(st.room,st.back);
- ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
- intOutside(ctx,t,g,P,art);
- ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); mineWheel(ctx,t,g,P,art);
- const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
- ctx.save(); ctx.transform(1,0,c,1,e,0); ctx.drawImage(F.c,F.x,F.y,F.w,F.h); ctx.restore();
- if(art.pool)mineLive(ctx,t,g,P,art);
- for(const side of [-1,1]){ const W=side<0?art.left:art.right,m=intSideMap(g,P,side);
-  ctx.drawImage(W.c,W.x*m.a+m.b,W.y,W.w*m.a,W.h); }
- intDoorsDraw(ctx,t,s,g,P,st);
- intFlames(ctx,t,g,P,art);
- ctx.drawImage(art.near.c,art.near.x-P*art.near.f,art.near.y,art.near.w,art.near.h);
- intMoonlight(ctx,g,P,art);
- bgFloorLight(ctx);
- bgStepBack(ctx,.36);
- bgEdgeVignette(ctx);
- intMotes(s,dt);
+ const art=intRoomArt(st.room,st.back),doors=intDoorsNow(s,g,P,st),dk=doors.map(o=>[o.d.id,o.open.toFixed(2)].join(':')).join();
+ const wet=!!(art.pool||art.wheel),my=bgBleed(s).y,near=q=>q.drawImage(art.near.c,art.near.x-P*art.near.f,art.near.y,art.near.w,art.near.h);
+ const front=q=>{ if(wet)intSides(q,g,P,art,doors); near(q); };
+ const B=bgLayers(ctx,'room',[g.key,L.sprite,EXP.room,st.room,st.back,art.look,art.seed,P.toFixed(2),dk].join('|'),.36);
+ if(B.rest){ const all=q=>{ intBack(q,g,P,art); intFloor(q,g,P,art); intSides(q,g,P,art,doors); near(q); intLight(q,g,P,art); };
+  B.layer('all',-my,VH+my*2,all); intWindowSnow(ctx,t,g,P,art);
+  if(wet){ mineWheel(ctx,t,g,P,art); mineLive(ctx,t,g,P,art); }
+  intDoorsGlow(ctx,t,doors,(x,y)=>B.dim(x,y)*bgFloorDim(y)); intFlames(ctx,t,g,P,art,B.dim);
+  const top=wet?-my:art.near.y,h=wet?VH+my*2:art.near.h; B.layer('front',top,h,q=>stillMask(q,all,front)); }
+ else{ intBack(ctx,g,P,art); intWindowSnow(ctx,t,g,P,art); mineWheel(ctx,t,g,P,art); intFloor(ctx,g,P,art);
+  if(art.pool)mineLive(ctx,t,g,P,art);
+  intSides(ctx,g,P,art,doors); intDoorsGlow(ctx,t,doors); intFlames(ctx,t,g,P,art,()=>1); near(ctx); intLight(ctx,g,P,art); }
+ B.veil(); intMotes(s,dt);
 }
-/** Night sky, the mountain and falling snow: drawn only where the wall has window openings. */
-function intOutside(ctx,t,g,P,art){ if(!art.wins.length)return;
- const O=intOutsideArt(g),rm=reducedMotion();
- for(const w of art.wins){ const x=w.x-P*g.wf,sx=clamp(w.x*.9-P*.06+20,0,O.width-w.w);
-  ctx.drawImage(O,sx,w.y-g.T,w.w,w.h,x,w.y,w.w,w.h);
-  ctx.fillStyle='rgba(232,242,255,.8)';
+/** Night outside the windows, the back wall. */
+function intBack(ctx,g,P,art){ ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ if(art.wins.length){ const O=intOutsideArt(g);
+  for(const w of art.wins)ctx.drawImage(O,clamp(w.x*.9-P*.06+20,0,O.width-w.w),w.y-g.T,w.w,w.h,w.x-P*g.wf,w.y,w.w,w.h); }
+ ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); }
+function intFloor(ctx,g,P,art){ const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
+ ctx.save(); ctx.transform(1,0,c,1,e,0); ctx.drawImage(F.c,F.x,F.y,F.w,F.h); ctx.restore(); }
+/** Side walls and all doorways. */
+function intSides(ctx,g,P,art,doors){ for(const side of [-1,1]){ const W=side<0?art.left:art.right,m=intSideMap(g,P,side);
+  ctx.drawImage(W.c,W.x*m.a+m.b,W.y,W.w*m.a,W.h); }
+ for(const o of doors)intDoorDraw(ctx,g,o,P); }
+/** Light that lies still: the moon through the windows, the pools under both formation lines. */
+function intLight(ctx,g,P,art){ intMoonlight(ctx,g,P,art); bgFloorLight(ctx); }
+/** Snow falling behind the windows. */
+function intWindowSnow(ctx,t,g,P,art){ const rm=reducedMotion(); ctx.fillStyle='rgba(232,242,255,.8)';
+ for(const w of art.wins){ const x=w.x-P*g.wf;
   for(let i=0;i<14;i++){ const v=18+extHash(i*3.1)*26,fy2=extWrap(extHash(i*7.7+w.x)*w.h+(rm?0:t*v),w.h);
    const fx2=extWrap(extHash(i*5.3+w.x)*w.w+(rm?0:Math.sin(t*.7+i)*6-t*5)-P*.2,w.w);
    ctx.fillRect(x+fx2,w.y+fy2,1.2+extHash(i)*1.3,1.2+extHash(i)*1.3); } }
@@ -127,12 +135,11 @@ function intMoonlight(ctx,g,P,art){ ctx.save(); ctx.globalCompositeOperation='sc
   pg.addColorStop(0,'rgba(160,200,245,.26)'); pg.addColorStop(1,'rgba(160,200,245,0)'); ctx.fillStyle=pg;
   ctx.beginPath(); ctx.arc(0,0,w.w*.95,0,6.283); ctx.fill(); ctx.restore(); }
  ctx.restore(); }
+const RAMP_SCONCE='0:255,184,96:1 .35:255,144,60:.323 1:255,120,40:0';
 /** Candle flames of the wall sconces: a small live flame in a warm pool on the wall. */
-function intFlames(ctx,t,g,P,art){ const rm=reducedMotion(); ctx.save(); ctx.globalCompositeOperation='screen';
+function intFlames(ctx,t,g,P,art,dim){ const rm=reducedMotion(); ctx.save(); ctx.globalCompositeOperation='screen';
  art.flames.forEach((f,i)=>{ const x=f.x-P*(f.pf||g.wf),y=f.y,k=f.k,fl=rm?1:.9+.1*Math.sin(t*7+i*2.4)*Math.sin(t*3.1+i);
-  const R0=(f.r||150)*k*fl,gl=ctx.createRadialGradient(x,y,2,x,y,R0);
-  gl.addColorStop(0,'rgba(255,184,96,.62)'); gl.addColorStop(.35,'rgba(255,144,60,.2)'); gl.addColorStop(1,'rgba(255,120,40,0)');
-  ctx.fillStyle=gl; ctx.fillRect(x-R0,y-R0,R0*2,R0*2);
+  const R0=(f.r||150)*k*fl; ctx.globalAlpha=dim(x,y); softGlow(ctx,RAMP_SCONCE,x,y,R0,R0,.62);
   ctx.fillStyle='rgba(255,214,130,.95)'; ctx.beginPath(); ctx.moveTo(x-2.6*k,y+4*k);
   ctx.quadraticCurveTo(x-3*k,y-2*k,x+(rm?0:Math.sin(t*5+i)*1.2),y-9*k*fl); ctx.quadraticCurveTo(x+3*k,y-2*k,x+2.6*k,y+4*k); ctx.fill();
   sceneLight(x,y,60*k,60*k,.7); });

@@ -4,6 +4,9 @@
    and must load in the order listed in index.html. */
 'use strict';
 function drawBG(ctx,t,dt){ if(isExterior())drawExteriorBG(ctx,t,dt); else drawInteriorBG(ctx,t,dt); }
+/** How much of a light at height y the floor's shading leaves (for lights drawn over it instead of under it). */
+function bgFloorDim(y){ return 1-.4*clamp((y-(PORTRAIT?EFLOOR+34:FLOOR)+80)/80,0,1); }
+const RAMP_FLOOR='0:255,196,110:1 .55:255,180,90:.47 1:255,170,80:0',RAMP_LINE='0:255,190,100:1 .55:255,172,82:.357 1:255,170,80:0';
 /* Floor shading, light pool and stage spotlight for each formation floor. */
 function bgFloorLight(ctx){
  // floor sheen + scrolling stone seams (both formation floors in portrait)
@@ -19,20 +22,10 @@ function bgFloorLight(ctx){
   fg.addColorStop(clamp(150/(fgBot-fl+80),0,1),'rgba(4,7,12,.30)');
   fg.addColorStop(1,fl===FLOOR?'rgba(5,6,9,.1)':'rgba(4,7,12,0)'); // lighter again below: it shows through the dock
   ctx.fillStyle=fg; ctx.fillRect(-VW,fl-80,VW*3,fgBot-fl+80);
-  // warm light pool on the ground where the line stands
-  ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.translate(VW/2,fl+6);ctx.scale(1,.16);
-  const pool=ctx.createRadialGradient(0,0,10,0,0,VW*.54);
-  pool.addColorStop(0,'rgba(255,196,110,.17)');pool.addColorStop(.55,'rgba(255,180,90,.08)');
-  pool.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=pool;ctx.beginPath();ctx.arc(0,0,VW*.54,0,6.283);ctx.fill();ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation='screen';
+  softGlow(ctx,RAMP_FLOOR,VW/2,fl+6,VW*.54,VW*.0864,.17); // warm light pool on the ground where the line stands
   // stage spotlight behind the line itself: a warm lift against the cool,
   // darkened backdrop so figures stand out as one readable group
-  ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.translate(VW/2,fl-L.sprite*.40);ctx.scale(1,.62);
-  const back=ctx.createRadialGradient(0,0,10,0,0,VW*.56);
-  back.addColorStop(0,'rgba(255,190,100,.14)');back.addColorStop(.55,'rgba(255,172,82,.05)');
-  back.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=back;ctx.beginPath();ctx.arc(0,0,VW*.56,0,6.283);ctx.fill();ctx.restore();
+  softGlow(ctx,RAMP_LINE,VW/2,fl-L.sprite*.40,VW*.56,VW*.3472,.14); ctx.restore();
  }
 }

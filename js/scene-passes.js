@@ -178,17 +178,8 @@ function exploreLantern(ctx,t,s,sit=0){
  s.lanternAt={x:lx,y:ly}; // oil animation anchor
  ctx.restore();
 }
-function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
- // rank badges on the floor: numbered diamonds, front rank brightest,
- // with a chevron pointing toward the opposing line
- const targeting=C.phase==='player'&&C.selSkill!=null;
- const tgts=targeting?validTargets(activeUnit(),curSkill()):[];
- const badge=(u,i,hero)=>{ const x=u.homeX+(compactCombatRanks()?L.spacing*.4:0),y=combatBadgeY(u);
-  const front=i===0, col=hero?'232,207,148':'255,150,130';
-  const isT=tgts.includes(u),isA=C.activeUid===u.uid;
-  if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';
-   ctx.lineWidth=2; if(isT)ctx.setLineDash([4,3]);
-   ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
+/** A rank's mark on the floor at x,y: its number in a diamond, the front rank bright and pointing at the foe. */
+function rankBadge(ctx,x,y,i,hero,col){ const front=i===0;
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
   const d=front?13.5:11.5;
   ctx.fillStyle='rgba(4,7,12,.86)';ctx.fillRect(-d/2-2.2,-d/2-2.2,d+4.4,d+4.4);
@@ -202,7 +193,20 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // 
   ctx.font='900 10.5px Cinzel,serif';ctx.fillStyle=`rgba(${col},.92)`;
   const dir=PORTRAIT?(hero?'▲':'▼'):(hero?'▶':'◀');
   const cx=PORTRAIT?x+17:(hero?x+17:x-17);
-  if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);} };
+  if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);}
+}
+function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
+ // rank badges on the floor: numbered diamonds, front rank brightest,
+ // with a chevron pointing toward the opposing line
+ const targeting=C.phase==='player'&&C.selSkill!=null;
+ const tgts=targeting?validTargets(activeUnit(),curSkill()):[];
+ const badge=(u,i,hero)=>{ const x=u.homeX+(compactCombatRanks()?L.spacing*.4:0),y=combatBadgeY(u);
+  const col=hero?'232,207,148':'255,150,130';
+  const isT=tgts.includes(u),isA=C.activeUid===u.uid;
+  if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';
+   ctx.lineWidth=2; if(isT)ctx.setLineDash([4,3]);
+   ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
+  still(ctx,`badge|${hero?1:0}|${i}`,PORTRAIT?'tall':'wide',x-28,y-15,56,30,g=>rankBadge(g,x,y,i,hero,col)); };
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));
  drawGuardLinks(ctx,C,t,reducedMotion());

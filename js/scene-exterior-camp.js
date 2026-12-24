@@ -257,6 +257,11 @@ function campSitBlend(s,dt){
  return s.campSit;
 }
 
+/** The colour a camp's evening lays over the whole landscape. */
+function extCampWash(ctx,s,{amt,camp}){ const w=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length].wash;
+ const c=i=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt})`,gy=partyPos(0).y+8*clamp(L.sprite/272,.52,1.08);
+ const wash=ctx.createLinearGradient(0,L.stageTop,0,gy); wash.addColorStop(0,c(0)); wash.addColorStop(.7,c(1)); wash.addColorStop(1,c(2));
+ ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480); }
 /** Gothic camp signpost standard: forged-iron spike finial, notched crimson swallowtail banner, pine bough & iron ward bell. */
 function extCampSignDressing(ctx,t,postX,topY,camp){
  ctx.save();
@@ -315,26 +320,16 @@ function campAurora(ctx,t,amt){
  }
  ctx.restore();
 }
-function extCampAtmosphere(ctx,t,s,dt){
- const {amt,camp}=extCampAmount(s); if(amt<=.01)return;
+function extCampAtmosphere(ctx,t,s,dt,{amt,camp},dim){ if(amt<=.01)return;
  const mood=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length];
  const k=clamp(L.sprite/272,.52,1.08),gy=partyPos(0).y+8*k,fx=extCampFireX(s),rm=reducedMotion();
  const fl=rm?1:.9+.1*Math.sin(t*7.4)+.05*Math.sin(t*12.1);
  ctx.save();
- const w=mood.wash,c=(i,m)=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt*m})`;
- const wash=ctx.createLinearGradient(0,L.stageTop,0,gy);
- wash.addColorStop(0,c(0,1)); wash.addColorStop(.7,c(1,1)); wash.addColorStop(1,c(2,1));
- ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480);
  if(mood.aurora)campAurora(ctx,t,amt);
- ctx.globalCompositeOperation='screen';
- ctx.save(); ctx.translate(fx,gy+4); ctx.scale(1,.2);
- const cl=ctx.createRadialGradient(0,0,10,0,0,340*k);
- cl.addColorStop(0,`rgba(255,196,110,${.72*amt*fl})`); cl.addColorStop(.5,`rgba(255,140,60,${.24*amt})`);
- cl.addColorStop(1,'rgba(255,120,40,0)');
- ctx.fillStyle=cl; ctx.beginPath(); ctx.arc(0,0,340*k,0,6.283); ctx.fill(); ctx.restore();
- const sky=ctx.createRadialGradient(fx,gy-70*k,10,fx,gy-70*k,360*k);
- sky.addColorStop(0,`rgba(255,160,80,${.42*amt*fl})`); sky.addColorStop(1,'rgba(255,120,50,0)');
- ctx.fillStyle=sky; ctx.fillRect(fx-380*k,gy-440*k,760*k,470*k);
+ ctx.globalCompositeOperation='screen'; ctx.globalAlpha=dim(fx,gy);
+ softGlow(ctx,'0:255,196,110:1 .5:255,140,60:.33 1:255,120,40:0',fx,gy+4,340*k,68*k,.72*amt*fl);
+ ctx.save(); ctx.beginPath(); ctx.rect(fx-380*k,gy-440*k,760*k,470*k); ctx.clip();
+ softGlow(ctx,'0:255,160,80:1 1:255,120,50:0',fx,gy-70*k,360*k,360*k,.42*amt*fl); ctx.restore();
  if(!rm)for(let i=0;i<18;i++){
   const ph=(t*.28+extHash(i*5.3))%1,ex=fx+(extHash(i*3.1)-.5)*84*k+Math.sin(t*1.6+i*2)*16*ph*k;
   ctx.fillStyle=`rgba(255,${150+extHash(i)*70|0},70,${(1-ph)*.9*amt})`;

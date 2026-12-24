@@ -65,6 +65,14 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
+ const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):''};
+ const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.col,O.title,summitOn()?1:0,PORTRAIT?1:0].join('|');
+ still(ctx,`board|${r.id}|${r.type}`,key,x0-14,y0-16,bw+28,bh+36,g=>paintSignBoard(g,O));
+}
+/** What is written big on a board: where it leads. */
+function signTitle(r){ return r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track')); }
+/** The board itself: plank, straps, snow and lettering. O: see drawSignBoard. */
+function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title}){
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
  ctx.fillStyle='rgba(2,4,9,.7)';
@@ -113,15 +121,13 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  for(const [ix,ih] of [[x0+bw*.26,7],[x0+bw*.64,5.5],[x0+bw*.71,8]]){
   ctx.beginPath(); ctx.moveTo(ix-2,y1); ctx.lineTo(ix,y1+ih); ctx.lineTo(ix+2,y1); ctx.closePath(); ctx.fill(); }
  if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,bw,bh+8,tip); ctx.fill(); } // dark wood, clear lettering
- drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec);
+ if(title)drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover);
  ctx.restore();
 }
 /* Two-line board typography (road name and destination type). */
-function drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec){
- if(rec<.85){
+function drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover){
   const padL=20,padR=tip+8;
   const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
-  let title=r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track'));
   let fs=bh<36?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
   while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
@@ -139,22 +145,9 @@ function drawSignBoardText(ctx,r,info,x0,by,bh,bw,tip,hover,rec){
   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(sub2,cxT,by+bh*.31);
   ctx.fillStyle=hover?'#ffd76a':info.col;
   ctx.fillText(sub2,cxT,by+bh*.31);
- }
 }
-/* Central hand-hewn crossroads signpost with forged iron fittings, frost crust & scrolled iron lantern. */
-function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
- const s=scene();
- if(interactive){ s.doors=[]; s.doorLabelBottom=null; }
- if(alpha<=.01)return;
- const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
- if(!adj.length&&!(rm&&rm.type==='milestone'))return;
- const hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
- const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
- const rec=interactive?clamp(s.doorRec||0,0,1):0;
- const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
- const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
- if(interactive)s.doorLabelBottom=topY-6;
- ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
+/** The bare post of a signpost, with its iron, frost and the snow at its foot. */
+function paintSignPost(ctx,postX,topY,baseY,postH){
  fxGroundShade(ctx,postX+10,baseY+3,52,9,summitOn()?.34:.6);
  // gnarled hand-hewn oak post (wider base flare, slight natural crook, heavy ink & bark splits)
  const trail=summitOn(),pw=trail?11:18,pg=ctx.createLinearGradient(postX-pw/2-2,0,postX+pw/2+2,0); // up the summit: a steel trail pole
@@ -177,6 +170,23 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  extSnowBase(ctx,postX,baseY+2,44,15);
  ctx.fillStyle='rgba(228,242,255,.9)';
  ctx.beginPath(); ctx.ellipse(postX-1,topY,pw*.74,5.5,-.06,Math.PI,0); ctx.closePath(); ctx.fill();
+}
+/* Central hand-hewn crossroads signpost with forged iron fittings, frost crust & scrolled iron lantern. */
+function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
+ const s=scene();
+ if(interactive){ s.doors=[]; s.doorLabelBottom=null; }
+ if(alpha<=.01)return;
+ const adj=(EXP.map&&EXP.map.adj&&EXP.map.adj[roomId])||[],rm=EXP.map.rooms[roomId];
+ if(!adj.length&&!(rm&&rm.type==='milestone'))return;
+ const hasObj=extRoomHasObj(rm),postX=extPostX(rm)+(off||0);
+ const baseY=PORTRAIT?L.doorFloor+10:FLOOR;
+ const rec=interactive?clamp(s.doorRec||0,0,1):0;
+ const postH=clamp(PORTRAIT?(EFLOOR-L.stageTop)*.97:L.sprite*1.2,170,310);
+ const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
+ if(interactive)s.doorLabelBottom=topY-6;
+ ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
+ still(ctx,`post|${roomId}`,[baseY-topY,postH,summitOn()?1:0].join('|'),postX-62,topY-14,138,baseY-topY+40,
+  g=>paintSignPost(g,postX,topY,baseY,postH)); const pw=summitOn()?11:18;
  if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);
  const lit=signpostLight(rm); drawSignpostLantern(ctx,t,postX,topY,pw,lit,rm&&rm.type==='milestone'?1:clamp(EXP.torch/100,0,1));
  const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
@@ -207,11 +217,8 @@ function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1,left=1){
  ctx.moveTo(postX-pw*.5,topY+27); ctx.quadraticCurveTo(postX-19,topY+14,lx+7,topY+10);
  ctx.stroke();
  sceneLight(lx,cy,8+96*lit,10+90*lit,ctx.globalAlpha*(lit>0?1:.3));
- ctx.save(); ctx.globalCompositeOperation='screen';
- const lg=ctx.createRadialGradient(lx,cy,2,lx,cy,R);
- lg.addColorStop(0,`rgba(255,${Math.round(190+22*lit)},${Math.round(90+32*lit)},${.58*glow})`);
- lg.addColorStop(.55,`rgba(255,168,72,${.2*glow})`); lg.addColorStop(1,'rgba(255,156,60,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,cy,R,0,6.283); ctx.fill(); ctx.restore();
+ const q=Math.round(lit*8)/8; ctx.save(); ctx.globalCompositeOperation='screen'; // its colour in 9 steps, so 9 pictures at most
+ softGlow(ctx,`0:255,${Math.round(190+22*q)},${Math.round(90+32*q)}:1 .55:255,168,72:.345 1:255,156,60:0`,lx,cy,R,R,.58*glow); ctx.restore();
  ctx.save(); ctx.translate(lx,topY+11); ctx.rotate(extSway(t,postX*.01)*.05); ctx.translate(0,17); // it swings from the bracket
  ctx.fillStyle='#171e28'; ctx.strokeStyle='#04070d'; ctx.lineWidth=1.8;
  ctx.beginPath(); ctx.moveTo(-10.5,-8); ctx.lineTo(0,-17); ctx.lineTo(10.5,-8); ctx.closePath(); ctx.fill(); ctx.stroke(); // roof

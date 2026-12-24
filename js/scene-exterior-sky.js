@@ -3,13 +3,22 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/* Layer 0: Winter sky per depth band, painterly moon, live aurora (band 1) & drifting clouds. */
-function extDrawSky(ctx,t,camX,band,horY){
+const RAMP_CLOUD='0:176,208,240:1 .6:98,132,172:.45 1:80,115,160:0',RAMP_STORM='0:98,126,160:1 .6:98,132,172:.31 1:80,115,160:0';
+const RAMP_SHAFT='0:176,214,250:1 .55:148,190,235:.375 1:140,185,235:0',RAMP_BEACON='0:255,246,216:1 1:255,212,132:0';
+/* Layer 0: Winter sky per depth band and the painterly moon (what moves in it: extSkyLive). */
+function extDrawSky(ctx,camX,band,horY){
  const skyH=Math.max(160,Math.round(FLOOR+24));
- const sky=extSkyCache(Math.max(320,Math.round(VW)),skyH,band);
- ctx.drawImage(sky,0,-120,VW,skyH+120);
+ ctx.drawImage(extSkyCache(Math.max(320,Math.round(VW)),skyH,band),0,-120,VW,skyH+120);
+ const {mx,my,mr}=extMoonAt(camX,horY),R0=mr*5.6+2;
+ still(ctx,'moon',mr+'|'+band,mx-R0,my-R0,R0*2,R0*2,g=>extDrawMoon(g,mx,my,mr,band),true);
+}
+/** Where the moon stands and its radius: it drifts with the walk. */
+function extMoonAt(camX,horY){
+ const moonX=VW*(PORTRAIT?.24:.21)-extWrap(camX*.010,VW*2.6)+VW*.05;
+ return {mx:extWrap(moonX+VW*.2,VW*1.4)-VW*.2,my:L.stageTop+(horY-L.stageTop)*(PORTRAIT?.24:.22),mr:PORTRAIT?21:SHORT?19:31}; }
+/** Live aurora curtains (band 1) and clouds drifting across the sky (heavier and faster in the blizzard). */
+function extSkyLive(ctx,t,camX,band,horY){
  const rm=reducedMotion();
- // band 1 (High Ridge): live undulating boreal aurora curtains across upper sky
  if(band===1){
   ctx.save(); ctx.globalCompositeOperation='screen';
   for(let r=0;r<3;r++){
@@ -35,31 +44,18 @@ function extDrawSky(ctx,t,camX,band,horY){
   }
   ctx.restore();
  }
- const {mx,my,mr}=extDrawMoon(ctx,camX,band,horY);
- // drifting winter clouds (heavier & faster in band 2 blizzard)
- ctx.save();
  const cloudN=band===2?7:5;
  for(let i=0;i<cloudN;i++){
   const cw=260+i*62,ch=(band===2?26:17)+i*5,span=VW+cw*2;
   const spd=(band===2?16:4.5)+i*1.8;
   const cx=extWrap(i*310-camX*(.028+i*.005)-(rm?0:t*spd),span)-cw;
   const cy=L.stageTop+(horY-L.stageTop)*(.12+i*(band===2?.11:.15));
-  const cg=ctx.createRadialGradient(cx,cy,10,cx,cy,cw*.56);
-  cg.addColorStop(0,band===2?'rgba(98,126,160,.16)':'rgba(176,208,240,.11)');
-  cg.addColorStop(.6,'rgba(98,132,172,.05)'); cg.addColorStop(1,'rgba(80,115,160,0)');
-  ctx.save(); ctx.translate(cx,cy); ctx.scale(1,ch/(cw*.56));
-  ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,0,cw*.56,0,6.283); ctx.fill(); ctx.restore();
+  softGlow(ctx,band===2?RAMP_STORM:RAMP_CLOUD,cx,cy,cw*.56,ch,band===2?.16:.11);
  }
- ctx.restore();
- return {mx,my,mr};
 }
 /* Painterly winter moon with soft lunar maria washes. */
-function extDrawMoon(ctx,camX,band,horY){
+function extDrawMoon(ctx,mx,my,mr,band){
  // luminous painterly winter moon (soft maria washes, never cartoonish circles)
- const moonX=VW*(PORTRAIT?.24:.21)-extWrap(camX*.010,VW*2.6)+VW*.05;
- const mx=extWrap(moonX+VW*.2,VW*1.4)-VW*.2;
- const my=L.stageTop+(horY-L.stageTop)*(PORTRAIT?.24:.22);
- const mr=PORTRAIT?21:SHORT?19:31;
  ctx.save(); ctx.globalCompositeOperation='screen';
  const h1=ctx.createRadialGradient(mx,my,mr*.3,mx,my,mr*(band===2?4.0:5.6));
  h1.addColorStop(0,`rgba(228,242,255,${band===2?.24:.36})`);
@@ -79,7 +75,6 @@ function extDrawMoon(ctx,camX,band,horY){
   ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(0,0,mr*rx,0,6.283); ctx.fill(); ctx.restore();
  }
  ctx.restore();
- return {mx,my,mr};
 }
 /** The tower's searchlight, baked pointing left: brightest on its axis, soft at its sides, drowned by the night with distance. */
 function extBeamSprite(){ return campBake('towerbeam',400,120,g=>{ g.globalCompositeOperation='lighter'; const n=34;
@@ -88,62 +83,61 @@ function extBeamSprite(){ return campBake('towerbeam',400,120,g=>{ g.globalCompo
    '255,232,184',.11],
    [.34,'214,226,240',.05],[.7,'176,208,244',.016],[1,'160,200,245',0]]))q.addColorStop(a,`rgba(${c},${(v*k).toFixed(4)})`);
   g.fillStyle=q; g.beginPath(); g.moveTo(400,60+u*1.2); g.lineTo(0,y-3.4); g.lineTo(0,y+3.4); g.closePath(); g.fill(); } },0); }
-/* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
-function extDrawMountains(ctx,t,camX,band,horY){
+/** Where the mountain chain and its tower stand: mTop, mH the chain's box, jx, jTop, jSc the main peak, tipX, tipY its beacon. */
+function extMountainAt(camX,band){
  const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
  const mTop=PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
- const mH=Math.max(PORTRAIT?150:185,Math.round(FLOOR-mTop+14));
- if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(0,mTop-2,VW,FLOOR-mTop+16); ctx.clip(); }
+ const mH=Math.max(PORTRAIT?150:185,Math.round(FLOOR-mTop+14)),mtn=extMountainCache(mH,band);
+ const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
+ const jx=extWrap(startX-camX*.026+margin,span)-margin,jTop=mTop+mH-mH*jSc+climb*34;
+ return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+mtn.tipY*jSc}; }
+/* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
+function extDrawMountains(ctx,camX,band){
+ const {depth,jSc,mTop,mH,mtn,jx,jTop}=extMountainAt(camX,band),tw=mtn.tileW;
+ ctx.save(); if(PORTRAIT){ ctx.beginPath(); ctx.rect(-40,mTop-2,VW+80,FLOOR-mTop+16); ctx.clip(); }
  if(depth<5&&!PORTRAIT){
   const vg=ctx.createRadialGradient(VW*.06,FLOOR-24,6,VW*.06,FLOOR-24,VW*.26);
   vg.addColorStop(0,`rgba(255,168,84,${(.16*(1-depth/5)).toFixed(3)})`); vg.addColorStop(1,'rgba(255,140,60,0)');
   ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle=vg;
   ctx.fillRect(0,mTop,VW*.35,mH); ctx.restore();
  }
- const mtn=extMountainCache(mH,band),tw=mtn.tileW;
  const farScroll=camX*.020;
- for(let k=Math.floor((farScroll-tw)/tw);k<=Math.ceil((farScroll+VW)/tw);k++)
+ for(let k=Math.floor((farScroll-24)/tw);k*tw-farScroll<VW+24;k++)
   ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
- const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
- const jx=extWrap(startX-camX*.026+margin,span)-margin,jW=mtn.peakW*jSc,jH=mH*jSc,jTop=mTop+mH-jH+climb*34;
- ctx.drawImage(mtn.peak,jx-mtn.peakX*jSc,jTop,jW,jH);
+ ctx.drawImage(mtn.peak,jx-mtn.peakX*jSc,jTop,mtn.peakW*jSc,mH*jSc);
  const ridgeScroll=camX*.055;
- for(let k=Math.floor((ridgeScroll-tw)/tw);k<=Math.ceil((ridgeScroll+VW)/tw);k++)
+ for(let k=Math.floor((ridgeScroll-24)/tw);k*tw-ridgeScroll<VW+24;k++)
   ctx.drawImage(mtn.ridge,k*tw-ridgeScroll,mTop,tw,mH);
- const tipX=jx,tipY=jTop+mtn.tipY*jSc,reach=Math.max(VW,VH)*(.56+climb*.14);
- const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1);
- if(beamA>0&&tipX>-reach&&tipX<VW+reach){
-  const ang=reducedMotion()?.20:Math.sin(t*.34)*.46;
-  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=beamA;
-  ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
-  ctx.globalAlpha=beamA*(band===2?1:.72+climb*.2); const hh=reach*.17; ctx.drawImage(extBeamSprite(),-reach,-hh,reach,hh*2);
-  ctx.globalAlpha=beamA;
-  const dot=ctx.createRadialGradient(0,0,0,0,0,15*jSc);
-  dot.addColorStop(0,'rgba(255,246,216,.96)'); dot.addColorStop(1,'rgba(255,212,132,0)');
-  ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,15*jSc,0,6.283); ctx.fill();
-  ctx.restore();
- }
- if(PORTRAIT)ctx.restore();
+ ctx.restore();
+}
+/** The searchlight sweeping from the tower on the main peak, behind the wooded ridges. */
+function extDrawBeam(ctx,t,camX,band,dim){
+ const {climb,jSc,mTop,margin,tipX,tipY}=extMountainAt(camX,band),reach=Math.max(VW,VH)*(.56+climb*.14);
+ const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1)*dim(tipX,L.stageTop+60);
+ if(!(beamA>0&&tipX>-reach&&tipX<VW+reach))return;
+ const ang=reducedMotion()?.20:Math.sin(t*.34)*.46,hh=reach*.17;
+ ctx.save(); if(PORTRAIT){ ctx.beginPath(); ctx.rect(0,mTop-2,VW,FLOOR-mTop+16); ctx.clip(); }
+ ctx.globalCompositeOperation='screen'; ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
+ ctx.globalAlpha=beamA*(band===2?1:.72+climb*.2); ctx.drawImage(extBeamSprite(),-reach,-hh,reach,hh*2);
+ ctx.globalAlpha=1; softGlow(ctx,RAMP_BEACON,0,0,15*jSc,15*jSc,beamA*.96);
+ ctx.restore();
 }
 /* Layers 2 & 3: Seamless tiling distant conifer ridges + diagonal volumetric moonlight shafts. */
 function extDrawRidgesAndShafts(ctx,camX,band,horY){
  const rH0=Math.max(88,Math.round((FLOOR-horY)*.86));
  const r0=extRidgeTile(0,rH0,band),s0=camX*.15;
- for(let k=Math.floor(s0/r0.width)-1;k*r0.width-s0<VW;k++)
+ for(let k=Math.floor((s0-24)/r0.width);k*r0.width-s0<VW+24;k++)
   ctx.drawImage(r0,k*r0.width-s0,FLOOR-rH0-16,r0.width,rH0);
  const rH1=Math.max(104,Math.round((FLOOR-horY)*1.10));
  const r1=extRidgeTile(1,rH1,band),s1=camX*.30;
- for(let k=Math.floor(s1/r1.width)-1;k*r1.width-s1<VW;k++)
+ for(let k=Math.floor((s1-24)/r1.width);k*r1.width-s1<VW+24;k++)
   ctx.drawImage(r1,k*r1.width-s1,FLOOR-rH1-8,r1.width,rH1);
  ctx.save(); ctx.globalCompositeOperation='screen';
  const span=VW+520;
  for(let i=0;i<4;i++){
   const sx=extWrap(i*380-camX*.34,span)-260;
-  ctx.save(); ctx.translate(sx,horY+(FLOOR-horY)*.34); ctx.rotate(.36); ctx.scale(1,3.0);
-  const sh=ctx.createRadialGradient(0,0,6,0,0,88);
-  sh.addColorStop(0,`rgba(176,214,250,${band===2?.045:.08})`);
-  sh.addColorStop(.55,'rgba(148,190,235,.03)'); sh.addColorStop(1,'rgba(140,185,235,0)');
-  ctx.fillStyle=sh; ctx.beginPath(); ctx.arc(0,0,88,0,6.283); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(sx,horY+(FLOOR-horY)*.34); ctx.rotate(.36);
+  softGlow(ctx,RAMP_SHAFT,0,0,88,264,band===2?.045:.08); ctx.restore();
  }
  ctx.restore();
 }

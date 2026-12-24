@@ -157,57 +157,70 @@ function tagPlate(ctx,x,y,w,h,hover){ x=Math.round(x); y=Math.round(y); // whole
    the chip row's height even when empty (combat), so plates hold still as
    statuses come and go; the plate rect is cached on the unit (u._plate)
    for plate-aware floaters. */
-function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
- let ns=L.name; ctx.font=`700 ${ns}px Cinzel,serif`;
- let label=o.label,tw=ctx.measureText(label).width;
- // a two-word foe that would need tiny type goes by its last word (Snowdrift Stalker: Stalker)
- if(o.unit.side==='enemy'&&tw*12>ns*(w-12)&&label.includes(' ')){ label=label.split(' ').pop(); tw=ctx.measureText(label).width; }
- if(tw>w-12){ns=Math.max(10.5,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
- const barsH=o.unit.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
+function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics(),u=o.unit,{label,ns}=plateName(o.label,w,u.side);
+ const barsH=u.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
  const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
  const nameH=o.reserve&&PORTRAIT?L.name:ns;
- const hgt=o.reserve&&PORTRAIT?combatPlateHeight(o.unit.side):4+nameH+3+barsH+chipsH+4;
+ const hgt=o.reserve&&PORTRAIT?combatPlateHeight(u.side):4+nameH+3+barsH+chipsH+4;
  const bottom=o.headY-(o.reserve&&compactCombatRanks()?8:13);
  const top=Math.max(L.stageTop+3,bottom-hgt); // never slide under the top bar
  // a plate never leaves the screen, even for an edge-rank figure
  const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0);
- ctx.save(); ctx.globalAlpha*=o.alpha!=null?o.alpha:1;
- const u=o.unit,lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
+ const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
  const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
  const danger=o.danger||(lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null);
- const pulse=o.rm?.92:.58+.38*Math.abs(Math.sin((o.t||0)*3.8));
- const dCol=danger==='hp'?`rgba(255,74,58,${pulse})`:danger==='panic'?`rgba(255,120,64,${pulse})`:danger==='stress'?`rgba(210,136,255,${pulse})`:null;
- ctx.fillStyle=danger==='hp'?'rgba(28,6,9,.88)':danger==='panic'?'rgba(26,11,8,.86)':danger==='stress'?'rgba(18,10,26,.86)':'rgba(14,13,12,.86)';
- ctx.beginPath();ctx.roundRect(px-w/2,top,w,hgt,3);ctx.fill();
- if(o.accent||dCol){ ctx.strokeStyle=o.accent||dCol; ctx.lineWidth=o.accentW||2; ctx.stroke(); }
+ const col=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
+ const body=g=>{ g.fillStyle=PLATE_BG[danger||'']||PLATE_BG['']; g.beginPath(); g.roundRect(px-w/2,top,w,hgt,3); g.fill();
+  g.font=`700 ${ns}px Cinzel,serif`; g.textAlign='center'; g.fillStyle=col; g.fillText(label,px,top+4+ns*.92);
+  drawBars(g,u,px,top+4+nameH+3,w-10,o); plateChips(g,o.chips,px,top+4+nameH+3+barsH+3,w,pm); };
+ ctx.save(); ctx.globalAlpha*=o.alpha!=null?o.alpha:1;
+ if(o.pred&&!o.rm&&o.pred.hi>o.pred.lo)body(ctx); // the hatched part of the bar pulses
+ else still(ctx,'plate|'+(u.side==='hero'?'h'+u.hero.id:u.uid),plateKey(o,label,ns,w,hgt,danger,col),px-w/2-3,top-3,w+6,hgt+6,body);
+ plateRims(ctx,o,danger,px,top,w,hgt); ctx.restore();
+ const rect={top,w,x:px,bot:top+hgt};
+ if(o.reserve)u._plate=rect;
+ return rect; }
+const PLATE_BG={hp:'rgba(28,6,9,.88)',panic:'rgba(26,11,8,.86)',stress:'rgba(18,10,26,.86)','':'rgba(14,13,12,.86)'};
+/** All that the resting picture of a plate shows. */
+function plateKey(o,label,ns,w,hgt,danger,col){ const u=o.unit,r=v=>v==null?'':(+v).toFixed(2);
+ return [label,ns,L.name,w,hgt,danger,col,u.hp,u.maxHp,r(u.dispHp),r(u.trailHp),u.dd?1:0,u.dead?1:0,u.hero?u.hero.stress:'',r(u.dispStress),
+  o.pred?o.pred.lo+'-'+o.pred.hi:'',(o.chips||[]).join(';')].join('|'); }
+const PLATE_NAMES=/** @type {Map<string,{label:string,ns:number}>} */(new Map());
+/** The name on a plate w wide and its type size, measured once. */
+function plateName(label,w,side){ const key=[label,w,L.name,side].join('|'); let r=PLATE_NAMES.get(key); if(r)return r;
+ const q=textRuler(); let ns=L.name; q.font=`700 ${ns}px Cinzel,serif`; let tw=q.measureText(label).width;
+ // a two-word foe that would need tiny type goes by its last word (Snowdrift Stalker: Stalker)
+ if(side==='enemy'&&tw*12>ns*(w-12)&&label.includes(' ')){ label=label.split(' ').pop(); tw=q.measureText(label).width; }
+ if(tw>w-12)ns=Math.max(10.5,ns*(w-12)/tw);
+ if(PLATE_NAMES.size>60)PLATE_NAMES.clear(); PLATE_NAMES.set(key,r={label,ns}); return r; }
+/** The lines round a plate: who acts, who can be hit, who is in danger (this one pulses). */
+function plateRims(ctx,o,danger,px,top,w,hgt){ if(!o.accent&&!danger)return;
+ const c=danger==='hp'?'255,74,58':danger==='panic'?'255,120,64':'210,136,255';
+ const dCol=danger?`rgba(${c},${o.rm?.92:.58+.38*Math.abs(Math.sin((o.t||0)*3.8))})`:null;
+ ctx.beginPath(); ctx.roundRect(px-w/2,top,w,hgt,3); ctx.strokeStyle=o.accent||dCol; ctx.lineWidth=o.accentW||2; ctx.stroke();
  if(o.accent&&dCol){ ctx.strokeStyle=dCol;ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,2);ctx.stroke(); }
- ctx.textAlign='center';ctx.fillStyle=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
- ctx.fillText(label,px,top+4+ns*.92);
- drawBars(ctx,o.unit,px,top+4+nameH+3,w-10,o);
- if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+nameH+3+barsH+3,CH=pm.chipH;
+  ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,2);ctx.stroke(); } }
+/** The row of statuses (and the intent) at the foot of a plate; cy2 its top. */
+function plateChips(ctx,list,px,cy2,w,pm){ if(!list||!list.length)return;
+ const gap=3,CH=pm.chipH;
   // expand intent chip with concise 1-word label when plate width permits
   ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
   // intent chip: glyph + word + target ranks ("● Bleed ›1–2"), shortened step by step when space is tight
   const tg=c=>c[4]?(c[4]==='all'?' ›all':' ›'+c[4]):'';
-  const labels=o.chips.map(([glyph,,intent,short,tgt])=>{
+  const labels=list.map(([glyph,,intent,short,tgt])=>{
    if(!intent)return glyph;
    if(!short)return glyph+tg([0,0,0,0,tgt]);
    return `${glyph} ${short}${tg([0,0,0,0,tgt])}`; });
-  const icW=o.chips.map(c=>c[5]?CH*.72:0),measure=lbls=>lbls.map((txt,i)=>Math.max(CH+4,ctx.measureText(txt).width+8+icW[i]));
+  const icW=list.map(c=>c[5]?CH*.72:0),measure=lbls=>lbls.map((txt,i)=>Math.max(CH+4,ctx.measureText(txt).width+8+icW[i]));
   let widths=measure(labels),total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap;
-  if(total>w-8&&o.chips[0]&&o.chips[0][2]&&o.chips[0][3]&&o.chips.length>1){
-   labels[0]=o.chips[0][0]+tg(o.chips[0]); widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
+  if(total>w-8&&list[0]&&list[0][2]&&list[0][3]&&list.length>1){
+   labels[0]=list[0][0]+tg(list[0]); widths=measure(labels); total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   if(total>w-8){ cfs=Math.max(10,cfs*(w-8)/total);
    ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
    widths=labels.map((txt,i)=>Math.max(CH,ctx.measureText(txt).width+7+icW[i]));
    total=widths.reduce((a,b)=>a+b,0)+(labels.length-1)*gap; }
   let cx=px-total/2;
-  o.chips.forEach(([,col,,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
+  list.forEach(([,col,,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
    ctx.fillStyle=col;ctx.fillText(txt,cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34); // a word in its colour is enough: the plate is its frame
    if(icon)shieldMark(ctx,cx+3+icW[i]/2,cy2+CH/2,CH*.6,col);
    cx+=cw+gap; }); }
- ctx.restore();
- const rect={top,w,x:px,bot:top+hgt};
- if(o.reserve)o.unit._plate=rect;
- return rect; }

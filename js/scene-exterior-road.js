@@ -22,6 +22,8 @@ function extDrawMilepost(ctx,x,y,k,num){
  ctx.fillStyle='rgba(208,228,248,.74)'; ctx.beginPath(); ctx.ellipse(0,1,16,4.2,0,Math.PI,0); ctx.fill();
  ctx.restore();
 }
+/** Is a signpost board pointed at, so that the road lights up ahead? */
+function extRoadLit(s){ return !!EXP&&!EXP.combat&&!EXP.roadLeg&&!s.transit&&s.walking<.3&&s.hoverDoor!=null; }
 /* Layer 5: Near roadside stone walls, estate iron railings, boulders, mileposts & hover trail highlight. */
 function extDrawRoadside(ctx,s,camX){
  const walls=extRoadWallCache(),depth=(EXP&&EXP.depth)||0,pool=depth>=10?walls.length:walls.length-1;
@@ -38,7 +40,7 @@ function extDrawRoadside(ctx,s,camX){
   const spr=walls[idx],w=spr.width*k,h=spr.height*k;
   ctx.drawImage(spr,x-w/2,vergeY-h*.86,w,h);
  }
- if(EXP&&!EXP.combat&&!EXP.roadLeg&&!s.transit&&s.walking<.3&&s.hoverDoor!=null){
+ if(extRoadLit(s)){
   const rm=EXP.map&&EXP.map.rooms&&EXP.map.rooms[EXP.room];
   const hasObj=extRoomHasObj(rm);
   const postX=(PORTRAIT?VW*(hasObj?.22:.30):VW*(hasObj?.59:.68))+(s.doorOff||0);
@@ -50,69 +52,43 @@ function extDrawRoadside(ctx,s,camX){
   ctx.restore();
  }
 }
+const RAMP_POOL='0:255,206,118:1 .48:255,172,78:.395 1:255,152,60:0';
 /* Layer 6: Ground-locked snowy mountain road (1.0x camX) with inked snowbank, cobbles, boot tracks & lantern bounce. */
 function extDrawRoad(ctx,s,camX){
- extDrawRoadTerrace(ctx,camX);
- const bankY=FLOOR-17;
- const bkG=ctx.createLinearGradient(0,bankY-18,0,FLOOR+12);
- bkG.addColorStop(0,'#547496'); bkG.addColorStop(.38,'#283e58'); bkG.addColorStop(1,'#121f30');
- ctx.fillStyle=bkG;
- ctx.beginPath(); ctx.moveTo(-VW,FLOOR+26);
- for(let x=-60;x<=VW+80;x+=22){
-  const wx=x+camX,h=6.5+Math.sin(wx*.013)*5.8+Math.sin(wx*.037)*2.8+Math.cos(wx*.071)*1.4;
-  ctx.lineTo(x,bankY-h);
- }
- ctx.lineTo(VW+80,FLOOR+26); ctx.closePath(); ctx.fill();
- ctx.strokeStyle='rgba(5,9,17,.76)'; ctx.lineWidth=2.2;
- ctx.beginPath();
- for(let x=-60;x<=VW+80;x+=22){
-  const wx=x+camX,h=6.5+Math.sin(wx*.013)*5.8+Math.sin(wx*.037)*2.8+Math.cos(wx*.071)*1.4;
-  x===-60?ctx.moveTo(x,bankY-h-1):ctx.lineTo(x,bankY-h-1);
- }
- ctx.stroke();
- ctx.strokeStyle='rgba(220,238,255,.54)'; ctx.lineWidth=2.4;
- ctx.beginPath();
- for(let x=-60;x<=VW+80;x+=22){
-  const wx=x+camX,h=6.5+Math.sin(wx*.013)*5.8+Math.sin(wx*.037)*2.8+Math.cos(wx*.071)*1.4;
-  x===-60?ctx.moveTo(x,bankY-h+1.2):ctx.lineTo(x,bankY-h+1.2);
- }
- ctx.stroke();
- const rdG=ctx.createLinearGradient(0,FLOOR-8,0,FLOOR+26);
- rdG.addColorStop(0,'#243850'); rdG.addColorStop(.36,'#1a2b40');
- rdG.addColorStop(.76,'#121e30'); rdG.addColorStop(1,'#0a121e');
- ctx.fillStyle=rdG; ctx.fillRect(-VW,FLOOR-7,VW*3,33);
- extDrawRoadTracks(ctx,camX);
+ if(PORTRAIT)strip(ctx,'terrace',''+EFLOOR,camX*.75,EFLOOR+4,78,extPaintTerrace);
+ strip(ctx,'road',''+FLOOR,camX,FLOOR-40,66,extPaintRoad);
  extPartyTrail(ctx,camX);
  const lp=partyPos(0),torchF=clamp((EXP?EXP.torch:100)/100,0,1);
  ctx.save(); ctx.globalCompositeOperation='screen';
- ctx.translate(EXP&&EXP.combat?VW*.5:lp.x+16,FLOOR+5); ctx.scale(1,.17);
- const pool=ctx.createRadialGradient(0,0,10,0,0,VW*.44);
- pool.addColorStop(0,`rgba(255,206,118,${.38*(.26+.74*torchF)})`);
- pool.addColorStop(.48,`rgba(255,172,78,${.15*(.26+.74*torchF)})`);
- pool.addColorStop(1,'rgba(255,152,60,0)');
- ctx.fillStyle=pool; ctx.beginPath(); ctx.arc(0,0,VW*.44,0,6.283); ctx.fill();
+ softGlow(ctx,RAMP_POOL,EXP&&EXP.combat?VW*.5:lp.x+16,FLOOR+5,VW*.44,VW*.0748,.38*(.26+.74*torchF));
  ctx.restore();
 }
+/** Height of the snowbank behind the road at world px wx. */
+function extBankH(wx){ return 6.5+Math.sin(wx*.013)*5.8+Math.sin(wx*.037)*2.8+Math.cos(wx*.071)*1.4; }
+/** A line along the ground from 0 to W px, a point every 20 px: y(x). */
+function groundLine(g,W,y,fresh=true){ if(fresh)g.beginPath();
+ for(let x=-40;x<=W+40;x+=20)x===-40&&fresh?g.moveTo(x,y(x)):g.lineTo(x,y(x)); }
+/** The road, seen by a camera at cam, 0 to W px across: bank, trodden snow, stones and ruts. */
+function extPaintRoad(g,cam,W){
+ const bankY=FLOOR-17,top=dy=>x=>bankY-extBankH(x+cam)+dy;
+ const bkG=g.createLinearGradient(0,bankY-18,0,FLOOR+12);
+ bkG.addColorStop(0,'#547496'); bkG.addColorStop(.38,'#283e58'); bkG.addColorStop(1,'#121f30');
+ g.fillStyle=bkG; g.beginPath(); g.moveTo(-40,FLOOR+26); groundLine(g,W,top(0),false); g.lineTo(W+40,FLOOR+26); g.closePath(); g.fill();
+ g.strokeStyle='rgba(5,9,17,.76)'; g.lineWidth=2.2; groundLine(g,W,top(-1)); g.stroke();
+ g.strokeStyle='rgba(220,238,255,.54)'; g.lineWidth=2.4; groundLine(g,W,top(1.2)); g.stroke();
+ const rdG=g.createLinearGradient(0,FLOOR-8,0,FLOOR+26);
+ rdG.addColorStop(0,'#243850'); rdG.addColorStop(.36,'#1a2b40');
+ rdG.addColorStop(.76,'#121e30'); rdG.addColorStop(1,'#0a121e');
+ g.fillStyle=rdG; g.fillRect(-40,FLOOR-7,W+80,33);
+ extDrawRoadTracks(g,cam,W);
+}
 /* Portrait upper ridge terrace under EFLOOR so signpost and props stand on solid snow. */
-function extDrawRoadTerrace(ctx,camX){
- if(!PORTRAIT)return;
- const ty=EFLOOR+38,tg=ctx.createLinearGradient(0,ty-22,0,ty+44);
+function extPaintTerrace(g,cam,W){
+ const ty=EFLOOR+38,tg=g.createLinearGradient(0,ty-22,0,ty+44),top=x=>ty-14+Math.sin((x+cam)*.020)*4+Math.sin((x+cam)*.052)*2;
  tg.addColorStop(0,'#2e4662'); tg.addColorStop(.32,'#1b2e46');
  tg.addColorStop(.78,'#0f1b2c'); tg.addColorStop(1,'rgba(10,18,30,0)');
- ctx.fillStyle=tg;
- ctx.beginPath(); ctx.moveTo(-40,ty+44);
- for(let x=-40;x<=VW+60;x+=24){
-  const wx=x+camX*.75,dy=Math.sin(wx*.020)*4+Math.sin(wx*.052)*2;
-  ctx.lineTo(x,ty-14+dy);
- }
- ctx.lineTo(VW+60,ty+44); ctx.closePath(); ctx.fill();
- ctx.strokeStyle='rgba(206,230,252,.44)'; ctx.lineWidth=2.2;
- ctx.beginPath();
- for(let x=-40;x<=VW+60;x+=24){
-  const wx=x+camX*.75,dy=Math.sin(wx*.020)*4+Math.sin(wx*.052)*2;
-  x===-40?ctx.moveTo(x,ty-14+dy):ctx.lineTo(x,ty-14+dy);
- }
- ctx.stroke();
+ g.fillStyle=tg; g.beginPath(); g.moveTo(-40,ty+44); groundLine(g,W,top,false); g.lineTo(W+40,ty+44); g.closePath(); g.fill();
+ g.strokeStyle='rgba(206,230,252,.44)'; g.lineWidth=2.2; groundLine(g,W,top); g.stroke();
 }
 /** Boot prints the party left behind: locked to the ground, fading with distance. */
 function extPartyTrail(ctx,camX){
@@ -124,11 +100,14 @@ function extPartyTrail(ctx,camX){
    const x=k*stride+i*9+(extHash(k*3.7+i)-.5)*8-camX,d=start-x;
    if(d<0||d>reach)continue;
    const a=.8*(1-d/reach),y=FLOOR+1+i*2.6+((k+i)%2?2.2:-2.2)+(extHash(k*5.1+i)-.5)*2;
-   extPrint(ctx,x,y,1.3,`rgba(205,225,247,${a*.22})`,`rgba(4,8,16,${a*.44})`); } }
+   if(STILL.inside)extPrint(ctx,x,y,1.3,`rgba(205,225,247,${a*.22})`,`rgba(4,8,16,${a*.44})`);
+   else{ const sp=extPrintSprite(); ctx.save(); ctx.globalAlpha*=a*.44; ctx.drawImage(sp,x-14,y-7,28,14); ctx.restore(); } } }
 }
+/** One boot print, baked as strong as it can be. */
+function extPrintSprite(){ return campBake('print',28,14,g=>extPrint(g,14,7,1.3,'rgba(205,225,247,.5)','rgb(4,8,16)'),0); }
 /* Embedded weathered road flagstones, snow drifts, roadside stones and wheel ruts along the road. */
-function extDrawRoadTracks(ctx,camX){
- const tile=116,k0=Math.floor((camX-tile)/tile),k1=Math.ceil((camX+VW+tile)/tile);
+function extDrawRoadTracks(ctx,camX,W){
+ const tile=116,k0=Math.floor((camX-tile)/tile),k1=Math.ceil((camX+W+tile)/tile);
  for(let k=k0;k<=k1;k++){
   const x=k*tile-camX,h1=extHash(k*19.3),h2=extHash(k*7.9),h3=extHash(k*29.1);
   ctx.fillStyle='rgba(196,222,250,.13)';
@@ -148,63 +127,54 @@ function extDrawRoadTracks(ctx,camX){
    ctx.fillStyle='rgba(220,238,255,.76)'; ctx.beginPath(); ctx.ellipse(sx,sy-1.8,5.5+h1*3.5,2.4,0,Math.PI,0); ctx.fill();
   }
  }
- for(const ry of [FLOOR+1,FLOOR+12]){
-  ctx.strokeStyle='rgba(5,9,16,.5)'; ctx.lineWidth=2.6;
-  ctx.beginPath();
-  for(let x=-40;x<=VW+40;x+=30){
-   const dy=Math.sin((x+camX)*.014)*1.9+Math.cos((x+camX)*.033)*.8;
-   x===-40?ctx.moveTo(x,ry+dy):ctx.lineTo(x,ry+dy);
-  }
-  ctx.stroke();
-  ctx.strokeStyle='rgba(198,226,252,.14)'; ctx.lineWidth=1.1;
-  ctx.beginPath();
-  for(let x=-40;x<=VW+40;x+=30){
-   const dy=Math.sin((x+camX)*.014)*1.9+Math.cos((x+camX)*.033)*.8+1.8;
-   x===-40?ctx.moveTo(x,ry+dy):ctx.lineTo(x,ry+dy);
-  }
-  ctx.stroke();
+ for(const ry of [FLOOR+1,FLOOR+12]){ const rut=dy=>x=>ry+Math.sin((x+camX)*.014)*1.9+Math.cos((x+camX)*.033)*.8+dy;
+  ctx.strokeStyle='rgba(5,9,16,.5)'; ctx.lineWidth=2.6; groundLine(ctx,W,rut(0)); ctx.stroke();
+  ctx.strokeStyle='rgba(198,226,252,.14)'; ctx.lineWidth=1.1; groundLine(ctx,W,rut(1.8)); ctx.stroke();
  }
 }
 /** Undulating shoreline height at screen x: breaks up the straight road-to-stream shelf into natural snow coves. */
 function extShoreY(wx,base){ return base+Math.sin(wx*.011)*3.6+Math.sin(wx*.029+1.3)*2.2+Math.cos(wx*.067)*1.1; }
-/* Layer 7: Organic scalloped winter stream bank, shoreline boulders, broken ice shelves & mirror-water reflections. */
-function extDrawFrozenStream(ctx,t,s,camX,moon,lights,band){
- const bankTop=FLOOR+16,waterTop=FLOOR+27,botY=VH+54;
- if(waterTop>=VH+20)return;
- const rm=reducedMotion();
+/** The stream below the road: top of its bank, of the water, bottom, height of what it mirrors. Null where the screen ends above it. */
+function extStream(){ const bankTop=FLOOR+16,waterTop=FLOOR+27,botY=VH+54; if(waterTop>=VH+20)return null;
+ return {bankTop,waterTop,botY,refH:Math.min(130,Math.max(48,botY-waterTop))}; }
+/* Layer 7: the winter stream. Its dark water with the sky and the woods mirrored in it. */
+function extDrawWater(ctx,camX,band){ const S=extStream(); if(!S)return; const {bankTop,waterTop,botY,refH}=S;
  const wg=ctx.createLinearGradient(0,waterTop-4,0,botY);
  wg.addColorStop(0,band===1?'#0e2438':'#102036');
  wg.addColorStop(.36,'#0b1628'); wg.addColorStop(.78,'#060d19'); wg.addColorStop(1,'#03070f');
  ctx.fillStyle=wg; ctx.fillRect(-VW,bankTop,VW*3,botY-bankTop);
- ctx.save();
- ctx.beginPath(); ctx.moveTo(-40,botY);
- for(let x=-40;x<=VW+60;x+=18)ctx.lineTo(x,extShoreY(x+camX,waterTop));
- ctx.lineTo(VW+60,botY); ctx.closePath(); ctx.clip();
- const refH=Math.min(130,Math.max(48,botY-waterTop));
  const skyRef=ctx.createLinearGradient(0,waterTop,0,waterTop+refH);
  skyRef.addColorStop(0,band===0?'rgba(166,136,144,.22)':band===1?'rgba(74,176,178,.24)':'rgba(72,106,148,.16)');
  skyRef.addColorStop(.55,'rgba(36,64,102,.08)'); skyRef.addColorStop(1,'rgba(8,16,30,0)');
  ctx.fillStyle=skyRef; ctx.fillRect(-VW,waterTop-6,VW*3,refH+6);
  const rTile=extRidgeTile(1,116,band),s1=camX*.30;
  ctx.save(); ctx.translate(0,waterTop+refH*.90); ctx.scale(1,-1); ctx.globalAlpha=.32;
- for(let k=Math.floor(s1/rTile.width)-1;k*rTile.width-s1<VW;k++)
+ for(let k=Math.floor((s1-24)/rTile.width);k*rTile.width-s1<VW+24;k++)
   ctx.drawImage(rTile,k*rTile.width-s1,0,rTile.width,refH*.90);
  ctx.restore();
- extDrawStreamReflections(ctx,t,s,moon,lights,waterTop,botY,refH,rm);
+}
+/** What moves on the water: reflections of the moon and the lamps, ripples. dim: of bgLayers. */
+function extStreamLive(ctx,t,s,camX,moon,lights,dim){ const S=extStream(); if(!S)return; const {waterTop,botY,refH}=S,rm=reducedMotion();
+ ctx.save(); ctx.beginPath(); ctx.rect(-40,waterTop-6,VW+80,botY-waterTop+6); ctx.clip();
+ extDrawStreamReflections(ctx,t,s,moon,lights,waterTop,botY,refH,rm,dim);
  const rStep=145,k0=Math.floor((camX-rStep)/rStep),k1=Math.ceil((camX+VW+rStep)/rStep);
- ctx.strokeStyle='rgba(190,224,252,.14)'; ctx.lineWidth=1;
  for(let k=k0;k<=k1;k++){
   const rx=k*rStep-camX+extHash(k*11.3)*85+(rm?0:Math.sin(t*1.3+k)*3.5);
   const ry=waterTop+10+extHash(k*5.7)*Math.max(20,Math.min(92,botY-waterTop-14)),rw=24+extHash(k*17.1)*44;
-  ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx+rw,ry); ctx.stroke();
-  if(extHash(k*23.3)>.58){
-   ctx.fillStyle='rgba(182,216,246,.16)'; ctx.beginPath();
-   ctx.ellipse(rx+18,waterTop+7+extHash(k*9.1)*12,14+extHash(k*4.3)*12,2.4,0,0,6.283); ctx.fill(); }
+  ctx.fillStyle='rgba(190,224,252,.14)'; ctx.fillRect(rx,ry-.5,rw,1);
+  if(extHash(k*23.3)>.58)
+   softGlow(ctx,RAMP_FLAKE,rx+18,waterTop+7+extHash(k*9.1)*12,14+extHash(k*4.3)*12,2.6,.16);
  }
- const ice=extIceTile(band),iw=ice.width/CAMP_PX,ih=ice.height/CAMP_PX; ctx.globalAlpha=EXP&&EXP.combat?.62:1;
- for(let x=-extWrap(camX,iw);x<VW;x+=iw)ctx.drawImage(ice,x,waterTop-9,iw,ih);
  ctx.restore();
- extDrawShoreBank(ctx,camX,bankTop,waterTop);
+}
+const RAMP_FLAKE='0:182,216,246:1 .8:182,216,246:1 1:182,216,246:0';
+/** Ice along the bank, then the bank itself: they lie over everything the water mirrors. */
+function extDrawShore(ctx,camX,band){ const S=extStream(); if(!S)return; const {bankTop,waterTop}=S;
+ const ice=extIceTile(band),iw=ice.width/CAMP_PX,ih=ice.height/CAMP_PX; ctx.save(); ctx.globalAlpha=EXP&&EXP.combat?.62:1;
+ for(let x=-24-extWrap(camX-24,iw);x<VW+24;x+=iw)ctx.drawImage(ice,x,waterTop-9,iw,ih);
+ ctx.restore();
+ const rocks=!(EXP&&EXP.combat); // skipped during combat so floor rank diamonds stay unobstructed
+ strip(ctx,'bank',FLOOR+'|'+rocks,camX,bankTop-12,46,(g,cam,W)=>extPaintBank(g,cam,W,bankTop,waterTop,rocks));
 }
 /** The stream's ice, baked, 1160 px wide and seamless: a shelf grown out from the bank with frozen cracks and blown snow on it,
  *  its broken edge thick and bright over the black water, floes adrift further out, dead reeds standing in it. */
@@ -248,74 +218,47 @@ function extPackIce(g,W,wrap,slab){
  for(let i=0;i<26;i++){ const x=extHash(i*8.7)*W,y=58+extHash(i*5.3)*58,r=2+extHash(i*2.1)*7; // crumbs
   wrap(()=>slab([[x-r,y],[x-r*.2,y-r*.32],[x+r,y-r*.1],[x+r*.5,y+r*.3]],.5)); } }
 /* Sculpted overhanging snow cornice, undercut stone bank & shoreline rocks along the water edge. */
-function extDrawShoreBank(ctx,camX,bankTop,waterTop){
- const bg=ctx.createLinearGradient(0,bankTop-3,0,waterTop+8);
+function extPaintBank(g,cam,W,bankTop,waterTop,rocks){
+ const shore=(o,base)=>x=>extShoreY(x+cam+o,base);
+ const band=(y0,y1)=>{ g.beginPath(); groundLine(g,W,y0); for(let x=W+40-(W+80)%20;x>=-40;x-=20)g.lineTo(x,y1(x)); g.closePath(); };
+ const bg=g.createLinearGradient(0,bankTop-3,0,waterTop+8);
  bg.addColorStop(0,'#132032'); bg.addColorStop(.3,'#5d7fa2'); bg.addColorStop(.68,'#263b54'); bg.addColorStop(1,'#08101c');
- ctx.fillStyle=bg; ctx.strokeStyle='#050811'; ctx.lineWidth=1.9;
- ctx.beginPath(); ctx.moveTo(-40,bankTop-2);
- for(let x=-40;x<=VW+60;x+=18)ctx.lineTo(x,extShoreY(x+camX*.96+40,bankTop));
- for(let x=VW+60;x>=-40;x-=18)ctx.lineTo(x,extShoreY(x+camX,waterTop));
- ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.fillStyle='rgba(216,236,254,.68)';
- ctx.beginPath(); ctx.moveTo(-40,bankTop);
- for(let x=-40;x<=VW+60;x+=18)ctx.lineTo(x,extShoreY(x+camX*.96+40,bankTop));
- for(let x=VW+60;x>=-40;x-=18)ctx.lineTo(x,extShoreY(x+camX,bankTop+5.2));
- ctx.closePath(); ctx.fill();
- // shoreline rocks breaking the bank silhouette (skipped during combat so floor rank diamonds stay unobstructed)
- if(EXP&&EXP.combat)return;
- const bStep=210,b0=Math.floor((camX-bStep)/bStep),b1=Math.ceil((camX+VW+bStep)/bStep);
- for(let b=b0;b<=b1;b++){
+ g.fillStyle=bg; g.strokeStyle='#050811'; g.lineWidth=1.9; band(shore(40,bankTop),shore(0,waterTop)); g.fill(); g.stroke();
+ g.fillStyle='rgba(216,236,254,.68)'; band(shore(40,bankTop),shore(0,bankTop+5.2)); g.fill();
+ if(!rocks)return;
+ const bStep=210,b0=Math.floor((cam-bStep)/bStep),b1=Math.ceil((cam+W+bStep)/bStep);
+ for(let b=b0;b<=b1;b++){ // rocks breaking the bank's silhouette
   const h1=extHash(b*17.7),h2=extHash(b*31.1); if(h1<.36)continue;
-  const bx=b*bStep-camX+h2*130,by=extShoreY(bx+camX,waterTop)-1,rw=13+h1*14,rh=7+h2*6;
-  ctx.fillStyle='#24354a'; ctx.strokeStyle='#050811'; ctx.lineWidth=1.8;
-  ctx.beginPath(); ctx.moveTo(bx-rw,by+2); ctx.lineTo(bx-rw*.6,by-rh); ctx.lineTo(bx+rw*.3,by-rh*.85);
-  ctx.lineTo(bx+rw,by+2); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='rgba(222,239,255,.78)'; ctx.beginPath(); ctx.moveTo(bx-rw*.58,by-rh);
-  ctx.lineTo(bx+rw*.28,by-rh*.85); ctx.quadraticCurveTo(bx-rw*.1,by-rh*.35,bx-rw*.58,by-rh); ctx.fill();
+  const bx=b*bStep-cam+h2*130,by=extShoreY(bx+cam,waterTop)-1,rw=13+h1*14,rh=7+h2*6;
+  g.fillStyle='#24354a'; g.strokeStyle='#050811'; g.lineWidth=1.8;
+  g.beginPath(); g.moveTo(bx-rw,by+2); g.lineTo(bx-rw*.6,by-rh); g.lineTo(bx+rw*.3,by-rh*.85);
+  g.lineTo(bx+rw,by+2); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle='rgba(222,239,255,.78)'; g.beginPath(); g.moveTo(bx-rw*.58,by-rh);
+  g.lineTo(bx+rw*.28,by-rh*.85); g.quadraticCurveTo(bx-rw*.1,by-rh*.35,bx-rw*.58,by-rh); g.fill();
  }
 }
+const RAMP_SHADE='0:2,5,11:1 .55:2,5,11:.435 1:2,5,11:0',RAMP_MOONCOL='0:216,238,255:1 .45:148,192,238:.375 1:110,160,215:0';
+const RAMP_MOONLINE='0:222,242,255:1 1:216,238,255:0';
 /* Party silhouettes, moon column, liquid-gold light reflections and flare wash. */
-function extDrawStreamReflections(ctx,t,s,moon,lights,waterTop,botY,refH,rm){
+function extDrawStreamReflections(ctx,t,s,moon,lights,waterTop,botY,refH,rm,dim){
  if(EXP&&!PORTRAIT){
   const cnt=EXP.combat?EXP.combat.heroes.length:partyHeroes().length;
-  for(let i=0;i<cnt;i++){
-   const px=(EXP.combat?heroPos(i).x:partyPos(i).x)+(rm?0:Math.sin(t*1.6+i*1.7)*2.2);
-   ctx.save(); ctx.translate(px,waterTop+refH*.36); ctx.scale(1,1.65);
-   const sg=ctx.createRadialGradient(0,0,2,0,0,28);
-   sg.addColorStop(0,'rgba(2,5,11,.46)'); sg.addColorStop(.55,'rgba(2,5,11,.20)'); sg.addColorStop(1,'rgba(2,5,11,0)');
-   ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(0,0,28,0,6.283); ctx.fill();
-   ctx.restore();
-  }
+  for(let i=0;i<cnt;i++)
+   softGlow(ctx,RAMP_SHADE,(EXP.combat?heroPos(i).x:partyPos(i).x)+(rm?0:Math.sin(t*1.6+i*1.7)*2.2),waterTop+refH*.36,28,46.2,.46);
  }
- ctx.save(); ctx.globalCompositeOperation='screen';
- const mCol=ctx.createRadialGradient(moon.mx,waterTop+refH*.22,4,moon.mx,waterTop+refH*.38,moon.mr*2.8);
- mCol.addColorStop(0,'rgba(216,238,255,.32)'); mCol.addColorStop(.45,'rgba(148,192,238,.12)'); mCol.addColorStop(1,'rgba(110,160,215,0)');
- ctx.fillStyle=mCol; ctx.fillRect(moon.mx-moon.mr*3,waterTop,moon.mr*6,refH*1.3);
+ ctx.save(); ctx.globalCompositeOperation='screen'; ctx.globalAlpha=dim(moon.mx,waterTop+refH*.5);
+ softGlow(ctx,RAMP_MOONCOL,moon.mx,waterTop+refH*.32,moon.mr*2.8,moon.mr*2.8,.32);
  for(let i=0;i<5;i++){
-  const ry=waterTop+5+i*11,rw=Math.max(10,moon.mr*1.3-i*3.2)+Math.sin((rm?0:t*1.5)+i*2.1)*5;
-  const rx=moon.mx+Math.sin((rm?0:t*1.1)+i*1.9)*5;
-  const wg2=ctx.createLinearGradient(rx-rw,ry,rx+rw,ry);
-  wg2.addColorStop(0,'rgba(216,238,255,0)'); wg2.addColorStop(.5,`rgba(222,242,255,${.26-i*.04})`);
-  wg2.addColorStop(1,'rgba(216,238,255,0)');
-  ctx.strokeStyle=wg2; ctx.lineWidth=1.6;
-  ctx.beginPath(); ctx.moveTo(rx-rw,ry); ctx.lineTo(rx+rw,ry); ctx.stroke();
+  const rw=Math.max(10,moon.mr*1.3-i*3.2)+Math.sin((rm?0:t*1.5)+i*2.1)*5;
+  softLine(ctx,RAMP_MOONLINE,moon.mx+Math.sin((rm?0:t*1.1)+i*1.9)*5,waterTop+5+i*11,rw,1.6,.26-i*.04);
  }
  for(const lt of lights){
-  const sway=rm?0:Math.sin(t*1.9+lt.x*.018)*2.5;
-  ctx.save(); ctx.translate(lt.x+sway,waterTop+refH*.26); ctx.scale(1.15,.82);
-  const lg=ctx.createRadialGradient(0,0,4,0,0,lt.r*1.15);
-  lg.addColorStop(0,`rgba(${lt.col},${Math.min(.68,lt.a*1.15)})`);
-  lg.addColorStop(.46,`rgba(${lt.col},${lt.a*.36})`); lg.addColorStop(1,`rgba(${lt.col},0)`);
-  ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(0,0,lt.r*1.15,0,6.283); ctx.fill();
-  ctx.restore();
+  const sway=rm?0:Math.sin(t*1.9+lt.x*.018)*2.5,c=lt.col,a=Math.min(.68,lt.a*1.15),q=Math.min(1,lt.a*.36/a).toFixed(2);
+  ctx.globalAlpha=dim(lt.x,waterTop+refH*.5);
+  softGlow(ctx,`0:${c}:1 .46:${c}:${q} 1:${c}:0`,lt.x+sway,waterTop+refH*.26,lt.r*1.3225,lt.r*.943,a);
   for(let j=0;j<4;j++){
-   const ry=waterTop+5+j*11,hw=Math.max(12,lt.r*.52-j*8)+Math.sin((rm?0:t*2.4)+j*2.3+lt.x*.02)*6;
-   const rx=lt.x+Math.sin((rm?0:t*1.6)+j*1.7)*4;
-   const sg=ctx.createLinearGradient(rx-hw,ry,rx+hw,ry);
-   sg.addColorStop(0,`rgba(${lt.col},0)`); sg.addColorStop(.5,`rgba(${lt.col},${lt.a*(.58-j*.11)})`);
-   sg.addColorStop(1,`rgba(${lt.col},0)`);
-   ctx.strokeStyle=sg; ctx.lineWidth=1.7;
-   ctx.beginPath(); ctx.moveTo(rx-hw,ry); ctx.lineTo(rx+hw,ry); ctx.stroke();
+   const hw=Math.max(12,lt.r*.52-j*8)+Math.sin((rm?0:t*2.4)+j*2.3+lt.x*.02)*6;
+   softLine(ctx,`0:${c}:1 1:${c}:0`,lt.x+Math.sin((rm?0:t*1.6)+j*1.7)*4,waterTop+5+j*11,hw,1.7,lt.a*(.58-j*.11));
   }
  }
  if((s.flareT||0)>0){

@@ -605,7 +605,8 @@
       await toExterior({ depth: '2' }); const id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], was = { ...r }, key = '⚔✦◆✧·?';
       const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, uncharted: false, visited: false }, o);
         const c = document.createElement('canvas'); c.width = 320; c.height = 80;
-        drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); return c.toDataURL(); };
+        STILL.inside++; drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); STILL.inside--; // painted, not kept
+        return c.toDataURL(); };
       const kinds = [{ type: 'battle', threat: 1 }, { type: 'battle', threat: 3 }, { type: 'curio', curio: CURIOS[0].n }, { type: 'treasure' }, {}];
       let bad = '';
       for (const [band, t] of [0, 10, 30, 60, 90].entries()) { EXP.torch = t; if (torchBand() !== band) bad = 'band ' + band;

@@ -49,20 +49,21 @@ function extSceneLights(s){
  }
  return out;
 }
-/* Main Kingdom Two Crowns horizontal background pass (called from drawBG when isExterior()). */
+/* Main Kingdom Two Crowns horizontal background pass (called from drawBG when isExterior()). While the party stands, all that does
+   not move is kept in three stills (bgLayers), and only the live lights between them are drawn. */
 function drawExteriorBG(ctx,t,dt){
- const s=scene(),camX=s.camX||0,horY=extHorY();
- const band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
- const moon=extDrawSky(ctx,t,camX,band,horY);
- extDrawMountains(ctx,t,camX,band,horY);
- extDrawRidgesAndShafts(ctx,camX,band,horY);
- extDrawMidForest(ctx,camX,band);
- extDrawRoadside(ctx,s,camX);
- extDrawRoad(ctx,s,camX);
- extDrawFrozenStream(ctx,t,s,camX,moon,extSceneLights(s),band);
- extCampAtmosphere(ctx,t,s,dt);
- bgStepBack(ctx,.28);
- bgEdgeVignette(ctx);
+ const s=scene(),camX=s.camX||0,horY=extHorY(),band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
+ const camp=extCampAmount(s),my=bgBleed(s).y;
+ const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp),.28,camp.amt>.01?g=>extCampWash(g,s,camp):null);
+ B.layer('sky',-my,FLOOR+24+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY),Math.round(horY)+24);
+ const M=extMountainAt(camX,band),pk=Math.min(M.mTop,M.jTop)-2; B.layer('peaks',pk,FLOOR-pk+18,g=>extDrawMountains(g,camX,band));
+ extDrawBeam(ctx,t,camX,band,B.dim);
+ const top=Math.max(L.stageTop-24,Math.round(Math.min(horY-150,FLOOR-340)));
+ B.layer('land',top,VH+my-top,g=>{ extDrawRidgesAndShafts(g,camX,band,horY); extDrawMidForest(g,camX,band); extDrawRoadside(g,s,camX);
+  extDrawRoad(g,s,camX); extDrawWater(g,camX,band); });
+ extStreamLive(ctx,t,s,camX,extMoonAt(camX,horY),extSceneLights(s),B.dim);
+ B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX,band));
+ B.wash(); extCampAtmosphere(ctx,t,s,dt,camp,B.dim); B.veil();
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);
  if(band>=1&&!reducedMotion()&&fxRandom()<(band===2?.85:.35)*dt*60&&s.particles.length<440&&(s.frameMs||16)<26){
@@ -70,6 +71,11 @@ function drawExteriorBG(ctx,t,dt){
    vy:FR(band===2?78:42,band===2?148:88),life:FR(2.2,4.6),max:4.6,col:'232,242,255',size:FR(1.0,2.8),grav:0,snow:true});
  }
 }
+/** All that the resting road picture depends on. */
+function extRoadKey(s,camX,band,camp){ const n=EXP.combat?EXP.combat.heroes.length:partyHeroes().length;
+ return [stageKey(),camX.toFixed(2),band,(EXP&&EXP.depth)||0,EXP.combat?1:0,n,s.partyOff.toFixed(1),Math.round(EXP.torch),
+  extRoadLit(s)?s.doorOff:'-',s.transit?1:0,camp.camp,camp.amt.toFixed(2)].join('|'); }
+const RAMP_DRIFT='0:214,234,254:1 1:210,232,252:0';
 /* Foreground pass drawn IN FRONT OF heroes: organic parallax trunks, reeds, spindrift, flare. */
 function drawExteriorForeground(ctx,t,dt){
  const s=scene(),rm=reducedMotion(),camX=s.camX||0,walkA=clamp(s.walking||0,0,1);
@@ -110,10 +116,7 @@ function drawExteriorForeground(ctx,t,dt){
   const gusts=band===2?5:3;
   for(let i=0;i<gusts;i++){
    const fx=extWrap(i*370-t*(56+band*38+i*20+walkA*90)-camX*1.12,VW+520)-260;
-   ctx.save(); ctx.translate(fx,FLOOR+1+i*10); ctx.scale(1,.13);
-   const sg=ctx.createRadialGradient(0,0,6,0,0,215);
-   sg.addColorStop(0,`rgba(214,234,254,${band===2?.16:.11})`); sg.addColorStop(1,'rgba(210,232,252,0)');
-   ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(0,0,215,0,6.283); ctx.fill(); ctx.restore();
+   softGlow(ctx,RAMP_DRIFT,fx,FLOOR+1+i*10,215,28,band===2?.16:.11);
   }
   ctx.restore();
  }
