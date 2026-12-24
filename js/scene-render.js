@@ -14,8 +14,6 @@ function startLoop(){ const s=scene(); if(s.raf)return; s.lastT=performance.now(
    if(s._drawErrs>=30){ s._drawErrs=0; fsRelayout();
     if(fsElement())fsBail(Tx('Fullscreen broke the stage here, so the game left it.')); } } };
  s.raf=requestAnimationFrame(step); }
-/** Canvas pixels per CSS pixel. 1.5 at most: at DPR 2 the full-screen passes made phone GPUs drop raster tiles. */
-function stageDpr(){ return Math.min(1.5,devicePixelRatio||1); }
 function toVirtual(cv,clientX,clientY){ const r=cv.getBoundingClientRect(),s=scene();
  const cz=s._camZoom||s.zoom,cx=s._camX!=null?s._camX:s.focusX;
  const fy2=s._camY!=null?s._camY:(s.focusY!=null?s.focusY:(L.stageTop+L.stageBot)/2);
@@ -34,7 +32,7 @@ function drawScene(t,dt){ const cv=$('#game'); if(!cv)return;
    if(fsElement())fsBail(Tx('Fullscreen collapsed the stage here, so the game left it.'));
    else fsRelayout(); }
   return; }
- s._badSizeSince=0;
+ s._badSizeSince=0; stagePace(performance.now());
  const dpr=stageDpr();
  // integer backing size: comparing against a fractional clientWidth*dpr
  // never matched, so the canvas was resized (and cleared) every frame

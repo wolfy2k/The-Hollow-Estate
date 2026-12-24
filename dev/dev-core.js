@@ -42,6 +42,7 @@
   const DEV = (window.DEV = { q, reseed, pageErrors, sleep, waitFor, nums });
 
   window.addEventListener('load', () => {
+    if (!q.has('pace')) QUAL.off = true; // tests and pictures always in full sharpness (?pace=1: as players get it)
     if (q.has('compare')) DEV.compare(q.get('compare') || 'all').catch(e => { document.title = 'COMPARE ERROR'; console.error(e); });
     else if (q.has('smoke')) DEV.smoke();
     else if (q.has('fixture')) DEV.runFixture(q.get('fixture') || '').catch(e => { document.title = 'FIXTURE FAIL'; console.error(e); });

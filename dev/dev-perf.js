@@ -13,7 +13,24 @@
   }
   const heroSlots = C => C.heroes.map(u => PSLOT.get('u' + u.uid));
 
+  /** Feed the stage's pace keeper seconds of frames of the given lengths (ms) and tell the steps of sharpness it chose. */
+  function paceRun(...secs) {
+    const keep = structuredClone(QUAL), out = [];
+    Object.assign(QUAL, { step: 0, best: 0, off: false, last: 0, buf: [], slow: 0, calm: 0, was: 0, tries: [0, 0, 0], vain: 0, wait: 0 });
+    let t = 1000; stagePace(t); QUAL.buf.length = 0;
+    for (const f of secs) { const ms = typeof f === 'function' ? f() : f; for (let i = 0; i < 60; i++) stagePace(t += ms); out.push(QUAL.step); }
+    Object.assign(QUAL, keep); return out.join('');
+  }
+  const times = (n, ms) => Array(n).fill(ms);
+
   async function perfChecks(step) {
+    await step('pace keeper: slow frames cost sharpness, calm ones give it back, a capped frame rate changes nothing', () => {
+      const fill = () => [30, 24, 17][QUAL.step]; // a phone short of fill rate
+      const a = paceRun(...times(7, fill)); if (a.slice(-1) !== '2') return 'slow phone: ' + a;
+      const b = paceRun(30, 30, 17, ...times(31, 16.7)); if (b.slice(-1) !== '0') return 'calm again: ' + b;
+      const c = paceRun(...times(200, 33.3)); if (c.slice(-1) !== '0' || c.split('01').length > 3) return 'capped at 30: ' + c;
+      const d = paceRun(...times(20, 16.7)); return d === '0'.repeat(20) || 'fast phone: ' + d;
+    });
     await step('figure press: heroes are posed live on the GPU, breathe, and come back after a lost context', async () => {
       const C = await toCombat({ enemies: 'hound,servant' }); if (!pressOn()) return true;
       const up = () => heroSlots(C).every(s => s && s.fig);
