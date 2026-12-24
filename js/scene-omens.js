@@ -28,6 +28,17 @@ function omenPool(ctx,x,y,rx,ry,col,a,mode){ if(a<.01)return; let c=OMEN_POOLS[c
  ctx.save(); ctx.globalCompositeOperation=mode; ctx.globalAlpha=a; ctx.drawImage(c,x-rx,y-ry,rx*2,ry*2); ctx.restore(); }
 /** The lantern's own quiet light on the wall or floor, just enough for a shadow to show in it. */
 function omenLight(ctx,x,y,rx,ry,col,a){ omenPool(ctx,x,y,rx,ry,col,.62*a,'soft-light'); omenPool(ctx,x,y,rx,ry,col,.165*a,'screen'); }
+/** Out of doors there is no wall: a bank of moonlit mist stands there for the shadow to fall on, giant as shadows in mountain mist are. */
+const omenOutside=()=>isExterior()||summitOn();
+/** The light on the ground: the lantern's indoors, the moon's on the snow. */
+const omenLamp=()=>omenOutside()?LIGHT_COOL:LIGHT_WARM;
+function omenMist(ctx,x,y,rx,ry,a){ for(let i=0;i<9;i++)
+ omenPool(ctx,x+rx*(-.8+i*.2),y+ry*.3*Math.sin(i*4.1),rx*.6,ry*(.72+.16*Math.sin(i*2.3)),LIGHT_COOL,.105*a,'screen'); }
+/** The mist at its feet, over the shade: it rises out of it. */
+function omenFeet(ctx,x,y,rx,ry,a){ for(let i=0;i<4;i++)
+ omenPool(ctx,x+rx*(-.6+i*.4),y-ry*.2*(i%2),rx*.62,ry,'92,104,128',.3*a,'source-over'); }
+/** What a shadow stands in: the lantern's light on the wall, or the mist. */
+function omenGround(ctx,x,y,rx,ry,col,a){ if(omenOutside())omenMist(ctx,x,y,rx,ry,a); else omenLight(ctx,x,y,rx,ry,col,a); }
 function omenDim(ctx,a){ if(a<.01)return; ctx.fillStyle=`rgba(2,3,9,${a})`; ctx.fillRect(-300,-300,VW+600,VH+600); }
 /** A shade standing on x,y, h tall, leaning by sk, with a fainter second edge behind it (two flames throw two shadows). */
 function omenShade(ctx,im,x,y,h,ax,a,sk=0,wide=1){ const w=h*im.naturalWidth/im.naturalHeight*wide;
@@ -45,7 +56,8 @@ function omenStand(ctx,im,m,dx,h,a,sk,wide){ const ax=SHADES[m.f.key]||.55,w=h*i
  omenShade(ctx,im,PORTRAIT?clamp(x,w*ax*.88,Math.max(w*ax*.88,VW-w*(1-ax)*.88)):x,m.v.homeY+2,h,ax,a,sk,wide); }
 /** The light a shade behind hero v stands in: on upright phones behind its head, over the plates. */
 function omenLightBehind(ctx,x,v,k,rx,ry,col,a){ const vh=UH(v);
- if(PORTRAIT)omenLight(ctx,x,omenPlateTop(v)-L.sprite*.2,vh*1.5,vh*.72,col,1.7*a); else omenLight(ctx,x,v.homeY-vh*k,vh*rx,vh*ry,col,a); }
+ if(PORTRAIT)omenGround(ctx,x,omenPlateTop(v)-L.sprite*.2,vh*1.5,vh*.72,col,(omenOutside()?1.25:1.7)*a);
+ else omenGround(ctx,x,v.homeY-vh*k,vh*rx,vh*ry,col,a); }
 /** What the drawing needs of the shadow now: ret = how far the light is back, on = 1..0 as it washes out, dip = how dark it is. */
 function omenView(C,dt){ const o=C.omen||C.omenGone; if(!o)return null; const off=C.omen?0:C.omenGone.off;
  if(!C.omen){ C.omenGone.off+=dt; if(off>1.8){ C.omenGone=null; return null; } }
@@ -61,13 +73,14 @@ const omenBreath=(t,k)=>reducedMotion()?1:1+.0045*Math.sin(t*.95+k);
 function omenBehindFoe(ctx,m,t){ const im=shadeImg(m.f.key),H=Math.max(UH(m.f),L.sprite),h=H*(m.see?1.98:1.6)*omenBreath(t,0);
  if(PORTRAIT&&m.see){ omenOnFloor(ctx,m,t,im,H); return; }
  const x=m.f.homeX-H*.3,a=m.ret*m.on;
- omenDim(ctx,.2*a); omenLight(ctx,x-H*.1,m.f.homeY-H*1.15,H*1.7,H*1.3,LIGHT_WARM,a);
+ omenDim(ctx,.2*a); omenGround(ctx,x-H*.1,m.f.homeY-H*1.15,H*1.7,H*1.3,LIGHT_WARM,a);
  if(im&&m.there)omenShade(ctx,im,x,m.f.homeY+4,h,SHADES[m.f.key]||.55,(m.see?.9:.6)*m.on,.15);
+ if(omenOutside())omenFeet(ctx,x,m.f.homeY-H*.08,H*1.1,H*.36,a);
  if(m.see&&!m.off)omenTargets(m.o).forEach(u=>omenPool(ctx,u.homeX,u.homeY+4,L.spacing*.72,17,'5,5,10',.62*a,'source-over')); }
 /** The heavy blow on upright phones: the shade falls from the foe's feet towards the ones it means. */
 function omenOnFloor(ctx,m,t,im,H){ const f=m.f,ts=omenTargets(m.o),a=m.ret*m.on; if(!ts.length)return;
  const u=ts[0],tx=ts.reduce((s,v)=>s+v.homeX,0)/ts.length,ty=omenPlateTop(u)+L.sprite*.2,mx=(f.homeX+tx)/2;
- omenDim(ctx,.18*a); omenLight(ctx,mx,(f.homeY+ty)/2,L.spacing*2.3,(ty-f.homeY)*.95,LIGHT_WARM,1.5*a);
+ omenDim(ctx,.18*a); omenLight(ctx,mx,(f.homeY+ty)/2,L.spacing*2.3,(ty-f.homeY)*.95,omenLamp(),1.5*a);
  if(im&&m.there)omenThrown(ctx,im,f.homeX,f.homeY-2,tx,ty+3*Math.sin(t*.95)*(reducedMotion()?0:1),
   H*1.25*im.naturalWidth/im.naturalHeight,SHADES[f.key]||.55,.95*m.on);
  ts.forEach(v=>omenPool(ctx,v.homeX,v.homeY+4,L.spacing*.72,17,'5,5,10',.62*a,'source-over')); }
@@ -79,10 +92,7 @@ function omenBehindHero(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.
 function omenOverPrey(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.ret*m.on,eye=SHADE_EYE[m.f.key];
  const side=PORTRAIT&&v.homeX>VW/2?-1:1; // upright phones: its body lies towards the middle of the screen
  omenDim(ctx,.16*a);
- if(isExterior()||summitOn())for(let i=0;i<7;i++){ const k=i*2.4;
-  omenPool(ctx,v.homeX+L.spacing*(-.6+i*.34),v.homeY-vh*(1.15+(PORTRAIT?.55:0)+.45*Math.sin(k*1.7)),L.spacing*1.5,vh*.66,
-   LIGHT_COOL,.098*(1-i*.08)*a,'screen'); }
- else omenLightBehind(ctx,v.homeX+vh*(PORTRAIT&&eye?.3*side:.3),v,1.35,1.5,1.2,PORTRAIT?LIGHT_COOL:LIGHT_WARM,a);
+ omenLightBehind(ctx,v.homeX+vh*(PORTRAIT&&eye?.3*side:.3),v,1.35,1.5,1.2,PORTRAIT?LIGHT_COOL:LIGHT_WARM,a);
  if(!im||!m.there)return;
  if(!eye){ omenStand(ctx,im,m,vh*(PORTRAIT?.1:.34),omenOverPlates(v,vh*2.02)*omenBreath(t,2),.86*m.on,.13,1.04); return; }
  const h=vh*1.92*omenBreath(t,2),w=h*im.naturalWidth/im.naturalHeight,x=v.homeX-side*w*.13,y=v.homeY-vh*.18-(PORTRAIT?L.sprite*.42:0);
@@ -95,8 +105,8 @@ function omenOverPrey(ctx,m,t){ const v=m.v,vh=UH(v),im=shadeImg(m.f.key),a=m.re
 /** Drags: a long arm over the floor, the fingers slowly closing round the feet. */
 function omenArm(ctx,m){ const {f,v,o}=m,im=shadeImg('arm'),a=m.ret*m.on,grip=omenEase((o.age-2.2)/2.4),fs=L.sprite/230;
  const x1=v.homeX-(98-7*grip)*fs,x0=PORTRAIT?Math.max(v.homeX+L.spacing*2.4,VW+20):f.homeX+34;
- const w=Math.max(L.spacing*2.4,x0-x1),y=v.homeY+17*fs;
- omenDim(ctx,.16*a); omenLight(ctx,x1+w*.42,y+4,w*.74,66*fs,LIGHT_WARM,2*a); omenLight(ctx,x1+96*fs,y+4,215*fs,58*fs,LIGHT_WARM,1.9*a);
+ const w=Math.max(L.spacing*2.4,x0-x1),y=v.homeY+17*fs,col=omenLamp();
+ omenDim(ctx,.16*a); omenLight(ctx,x1+w*.42,y+4,w*.74,66*fs,col,2*a); omenLight(ctx,x1+96*fs,y+4,215*fs,58*fs,col,1.9*a);
  if(!im||!m.there)return; const h=(138-10*grip)*fs; ctx.save(); ctx.globalAlpha=.92*m.on; ctx.drawImage(im,x1,y-h*.55,w,h); ctx.restore(); }
 /** The shadow itself, drawn before the figures. Returns the view for what comes after them. */
 function drawOmen(ctx,C,t,dt){ const m=omenView(C,dt); if(!m)return null; const kind=m.see?m.o.kind:'';
@@ -145,6 +155,6 @@ function drawOmenSigns(ctx,m,t){ if(!m||!m.see||m.off)return; const a=omenEase((
  const breath=a*(reducedMotion()?1:.72+.28*Math.sin(t*1.7));
  for(const u of omenTargets(m.o)){ const q=u._plate; if(!q)continue; ctx.save();
   const edge=(w,col,e)=>{ ctx.lineWidth=w; ctx.strokeStyle=col; ctx.beginPath();
-   ctx.roundRect(q.x-q.w/2-e,q.top-e,q.w+2*e,q.bot-q.top+2*e,6+e); ctx.stroke(); };
+   ctx.roundRect(q.x-q.w/2-e,q.top-e,q.w+2*e,q.bot-q.top+2*e,3+e); ctx.stroke(); };
   edge(5,`rgba(190,58,44,${.2*breath})`,2); edge(1.8,`rgba(222,92,70,${.85*breath})`,1);
   ctx.restore(); plateSign(ctx,q,m.o.kind,a,'#6d211b','#d98a68'); } }

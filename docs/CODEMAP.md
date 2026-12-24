@@ -71,7 +71,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-poses.js (34) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
 - js/scene-figures.js (248) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (214) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
-- js/scene-omens.js (151) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
+- js/scene-omens.js (161) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
 - js/scene-doors.js (202) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (168) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
 - js/scene-interior-art.js (202) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
@@ -139,4 +139,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (709) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:90 · Over the map: plan tray, first steps:127 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):135 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:175 · Pages in modals:193 · Supplies page: storehouse list, curios beside the heirloom broker:314 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:344 · Life:403 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:698
 
-Total JS: 19320 lines in 113 files.
+Total JS: 19330 lines in 113 files.

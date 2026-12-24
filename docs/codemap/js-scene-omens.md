@@ -1,4 +1,4 @@
-# js/scene-omens.js · 151 lines
+# js/scene-omens.js · 161 lines
 The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
-Consts: SHADES:10 SHADE_EYE:14 LIGHT_WARM:15 LIGHT_COOL:15 LIGHT_LAMP:15 OMEN_POOLS:23 OMEN_SIGNS:116
-Functions: omenEase:16 shadeImg:18 omenWarm:21 omenPool:24 omenLight:30 omenDim:31 omenShade:33 omenThrown:38 omenOverPlates:41 omenPlateTop:42 omenStand:44 omenLightBehind:47 omenView:50 omenBreath:58 omenBehindFoe:61 omenOnFloor:68 omenBehindHero:75 omenOverPrey:79 omenArm:96 drawOmen:102 omenGlow:112 plateSign:134 drawOpenSigns:141 drawOmenSigns:144
+Consts: SHADES:10 SHADE_EYE:14 LIGHT_WARM:15 LIGHT_COOL:15 LIGHT_LAMP:15 OMEN_POOLS:23 OMEN_SIGNS:126
+Functions: omenEase:16 shadeImg:18 omenWarm:21 omenPool:24 omenLight:30 omenOutside:32 omenLamp:34 omenMist:35 omenFeet:38 omenGround:41 omenDim:42 omenShade:44 omenThrown:49 omenOverPlates:52 omenPlateTop:53 omenStand:55 omenLightBehind:58 omenView:62 omenBreath:70 omenBehindFoe:73 omenOnFloor:81 omenBehindHero:88 omenOverPrey:92 omenArm:106 drawOmen:112 omenGlow:122 plateSign:144 drawOpenSigns:151 drawOmenSigns:154
