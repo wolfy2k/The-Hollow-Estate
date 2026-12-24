@@ -9,8 +9,7 @@ function minePropBake(ctx,key,w,h,x,y,draw){ const sp=campBake('mine-'+key,w,h+2
  ctx.drawImage(sp,x-w/2,y-h,sp.width/CAMP_PX,sp.height/CAMP_PX); }
 /** A small live flame with its halo at (x,y). */
 function minePropFlame(ctx,t,x,y,k,ph,r=70){ const f=flameFlicker(t,ph),R0=r*k*f; ctx.save(); ctx.globalCompositeOperation='screen';
- const g=ctx.createRadialGradient(x,y,1,x,y,R0); g.addColorStop(0,'rgba(255,196,104,.75)'); g.addColorStop(.35,'rgba(255,150,60,.22)');
- g.addColorStop(1,'rgba(255,130,40,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R0,0,6.283); ctx.fill(); ctx.restore();
+ layGlow(ctx,'255,196,104,.75@0 255,150,60,.22@.35 255,130,40,0@1',x,y,R0); ctx.restore();
  ctx.fillStyle='#ffe9b0'; ctx.beginPath(); ctx.ellipse(x+(reducedMotion()?0:Math.sin(t*5+ph)*.7),y,2.7*k,6.4*k*f,0,0,6.283); ctx.fill(); }
 
 /* ---- curios ---- */
@@ -118,9 +117,7 @@ function propSilverVein(ctx,t,x,y,spent){ minePropBake(ctx,spent?'vein1':'vein',
   for(let i=0;i<9;i++){ const px=-84+i*21,b=9+extHash(i*3.3)*9; intPoly(g,[[px-b,10],[px-b*.4,10-b],[px+b*.6,10-b*.8],[px+b,10]]);
    intInk(g,intMix([84,90,102],.6+.5*extHash(i)),1.5); } });
  if(spent)return; const p=reducedMotion()?.6:.5+.5*Math.pow(Math.max(0,Math.sin(t*2.4)),3); ctx.save();
-  ctx.globalCompositeOperation='screen'; const h=ctx.createRadialGradient(x,y-100,6,x,y-100,118);
- h.addColorStop(0,`rgba(170,230,245,${.3*p})`); h.addColorStop(1,'rgba(150,220,240,0)'); ctx.fillStyle=h;
-  ctx.fillRect(x-118,y-218,236,236); ctx.restore(); }
+  ctx.globalCompositeOperation='screen'; layGlow(ctx,'170,230,245,.3@0 150,220,240,0@1',x,y-100,118,118,p); ctx.restore(); }
 
 /* ---- rest and boss ---- */
 /** Miners' brazier with benches: the fire is live. */

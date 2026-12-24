@@ -176,16 +176,11 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
  const hot=isTarget&&!!sk&&(aoe||s.selTargetUid===u.uid||s.hoverUid===u.uid);
  const ringPulse=hot?1:isTarget?.82+.18*Math.sin(t*3.4):isHover&&!isActive?.4:threatened?(rm?1:.55+.45*Math.abs(Math.sin(t*4.6))):1;
  if(isActive&&!u.dead){ // spotlight pool so the acting combatant reads instantly
-  ctx.save();ctx.globalCompositeOperation='screen';
-  const sp=ctx.createRadialGradient(u.x,u.y-h*.45,8,u.x,u.y-h*.45,h*.95);
-  sp.addColorStop(0,u.side==='hero'?'rgba(255,205,110,.13)':'rgba(255,110,90,.11)');
-  sp.addColorStop(1,'rgba(255,205,110,0)');
-  ctx.fillStyle=sp;ctx.beginPath();ctx.ellipse(u.x,u.y-h*.42,h*.62,h*.95,0,0,6.283);ctx.fill();
-  ctx.restore(); }
- if(u.glowT>0){ u.glowT-=dt; ctx.save();ctx.globalCompositeOperation='screen';
-  const gg=ctx.createRadialGradient(u.x,cy(u),6,u.x,cy(u),h*.7);
-  gg.addColorStop(0,`rgba(140,255,170,${.34*clamp(u.glowT,0,1)})`);gg.addColorStop(1,'rgba(140,255,170,0)');
-  ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
+  ctx.globalCompositeOperation='screen';
+  layGlow(ctx,(u.side==='hero'?'255,205,110,.13':'255,110,90,.11')+'@0 255,205,110,0@1',u.x,u.y-h*.45,h*.8,h*.95);
+  ctx.globalCompositeOperation='source-over'; }
+ if(u.glowT>0){ u.glowT-=dt; ctx.globalCompositeOperation='screen';
+  layGlow(ctx,'140,255,170,.34@0 140,255,170,0@1',u.x,cy(u),h*.7,h*.7,clamp(u.glowT,0,1)); ctx.globalCompositeOperation='source-over'; }
  const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
  const o={

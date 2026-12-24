@@ -66,13 +66,11 @@ function sumBar(g,x0,y0,x1,y1,w){ const dx=y1-y0,dy=x0-x1,l=Math.hypot(dx,dy)||1
 
 /** An open fire (beacon basket, shelter): tongues of flame in layers, red to yellow, swaying, sparks rising, a warm glow. */
 function sumFire(ctx,t,x,y,s){ if(reducedMotion())t=0; ctx.save(); ctx.globalCompositeOperation='screen';
- const g=ctx.createRadialGradient(x,y-16*s,2,x,y-16*s,120*s); g.addColorStop(0,'rgba(255,170,80,.5)');
- g.addColorStop(.3,'rgba(255,130,50,.16)'); g.addColorStop(1,'rgba(255,110,40,0)'); ctx.fillStyle=g;
- ctx.fillRect(x-120*s,y-136*s,240*s,240*s); ctx.restore();
+ layGlow(ctx,'255,170,80,.5@0 255,130,50,.16@.3 255,110,40,0@1',x,y-16*s,120*s); ctx.restore();
  for(let L=0;L<3;L++){ const sc=[1,.74,.44][L]; ctx.fillStyle=['rgba(196,58,22,.9)','rgba(255,138,40,.92)','rgba(255,228,150,.96)'][L];
-  for(let k=-2;k<=2;k++){ const w=9*s*sc*(1-.15*Math.abs(k)),h=(36-7*Math.abs(k))*s*sc*(.8+.25*Math.sin(t*7+k*1.7)),
-   cx=x+k*7*s*sc,sw=Math.sin(t*5+k*1.3)*4*s; ctx.beginPath(); ctx.moveTo(cx-w,y);
-   ctx.quadraticCurveTo(cx-w*.9,y-h*.55,cx+sw,y-h); ctx.quadraticCurveTo(cx+w*.9,y-h*.55,cx+w,y); ctx.fill(); } }
+  ctx.beginPath(); for(let k=-2;k<=2;k++){ const w=9*s*sc*(1-.15*Math.abs(k)),h=(36-7*Math.abs(k))*s*sc*(.8+.25*Math.sin(t*7+k*1.7)),
+   cx=x+k*7*s*sc,sw=Math.sin(t*5+k*1.3)*4*s; ctx.moveTo(cx-w,y);
+   ctx.quadraticCurveTo(cx-w*.9,y-h*.55,cx+sw,y-h); ctx.quadraticCurveTo(cx+w*.9,y-h*.55,cx+w,y); } ctx.fill(); }
  for(let i=0;i<6;i++){ const p=(t*.7+i*.17)%1; ctx.fillStyle=`rgba(255,200,110,${(1-p).toFixed(2)})`; // sparks
   ctx.fillRect(x+Math.sin(i*2.3+t*1.5)*12*s+p*10*s,y-28*s-p*80*s,1.6,1.6); } }
 /* ---- curios ---- */
@@ -232,8 +230,7 @@ function propShrine(ctx,t,x,y,spent){ sumPropBake(ctx,'shrine',200,300,x,y,g=>{ 
  sumBar(g,0,-258,0,-292,4); sumBar(g,-10,-282,10,-282,4); sumSnow(g,-6,6,-294,3,2);
  sumRimeEdge(g,-14,-170,-15,-40,8,5); sumRimeEdge(g,-26,-230,-26,-178,4,5); sumFoot(g,-44,42,8,13,5); });
  if(spent){ ctx.save(); ctx.globalCompositeOperation='screen'; const f=reducedMotion()?1:.85+.15*Math.sin(t*6);
-  const g=ctx.createRadialGradient(x,y-196,1,x,y-196,60*f); g.addColorStop(0,'rgba(255,190,100,.85)');
-  g.addColorStop(.25,'rgba(255,150,60,.3)'); g.addColorStop(1,'rgba(255,130,40,0)'); ctx.fillStyle=g; ctx.fillRect(x-60,y-256,120,120);
+  layGlow(ctx,'255,190,100,.85@0 255,150,60,.3@.25 255,130,40,0@1',x,y-196,60*f);
   ctx.restore(); ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.ellipse(x,y-190,2.4,5*f,0,0,6.283); ctx.fill(); } }
 
 /* ---- rest and boss ---- */

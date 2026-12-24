@@ -14,25 +14,14 @@ function bgFloorLight(ctx){
   // dock compacts (enemy turn, walking) that foreground is painted stage,
   // not an empty black box.
   const fgBot=fl===FLOOR?Math.max(fl+110,VH+40):fl+110;
-  const fg=ctx.createLinearGradient(0,fl-80,0,fgBot);
-  fg.addColorStop(0,'rgba(6,10,16,0)'); fg.addColorStop(clamp(80/(fgBot-fl+80),0,1),'rgba(4,7,12,.40)');
-  fg.addColorStop(clamp(150/(fgBot-fl+80),0,1),'rgba(4,7,12,.30)');
-  fg.addColorStop(1,fl===FLOOR?'rgba(5,6,9,.1)':'rgba(4,7,12,0)'); // lighter again below: it shows through the dock
-  ctx.fillStyle=fg; ctx.fillRect(-VW,fl-80,VW*3,fgBot-fl+80);
+  const h=fgBot-fl+80,party=fl===FLOOR;
+  layWash(ctx,'floorshade'+(party?1:0),`${h}`,-VW,fl-80,VW*3,h,1,f=>layStops(f,`6,10,16,0@0 4,7,12,.4@${clamp(80/h,0,1)
+   } 4,7,12,.3@${clamp(150/h,0,1)} ${party?'5,6,9,.1':'4,7,12,0'}@1`)); // lighter again below: it shows through the dock
   // warm light pool on the ground where the line stands
-  ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.translate(VW/2,fl+6);ctx.scale(1,.16);
-  const pool=ctx.createRadialGradient(0,0,10,0,0,VW*.54);
-  pool.addColorStop(0,'rgba(255,196,110,.17)');pool.addColorStop(.55,'rgba(255,180,90,.08)');
-  pool.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=pool;ctx.beginPath();ctx.arc(0,0,VW*.54,0,6.283);ctx.fill();ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation='screen';
+  layGlow(ctx,'255,196,110,.17@0 255,180,90,.08@.55 255,170,80,0@1',VW/2,fl+6,VW*.54,VW*.0864);
   // stage spotlight behind the line itself: a warm lift against the cool,
   // darkened backdrop so figures stand out as one readable group
-  ctx.save();ctx.globalCompositeOperation='screen';
-  ctx.translate(VW/2,fl-L.sprite*.40);ctx.scale(1,.62);
-  const back=ctx.createRadialGradient(0,0,10,0,0,VW*.56);
-  back.addColorStop(0,'rgba(255,190,100,.14)');back.addColorStop(.55,'rgba(255,172,82,.05)');
-  back.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=back;ctx.beginPath();ctx.arc(0,0,VW*.56,0,6.283);ctx.fill();ctx.restore();
+  layGlow(ctx,'255,190,100,.14@0 255,172,82,.05@.55 255,170,80,0@1',VW/2,fl-L.sprite*.4,VW*.56,VW*.347); ctx.restore();
  }
 }

@@ -44,24 +44,26 @@ function lanternFrame(ctx){ const br=lanternBrass(ctx,-9,9);
  ctx.fillStyle='rgba(255,226,150,.35)'; ctx.fillRect(-10,10.5,20,.7); }
 
 /** Smoked glass of four panes: the lit part is the light left (torchL), with a flame at its foot. */
-function lanternGlass(ctx,lx,ly,torchL,t,rmL){
- const gx=lx-6.5,gw=13,top=ly-10,gh=20.5,bot=top+gh,h=gh*torchL;
+function lanternGlass(ctx,lx,ly,torchL,t,rmL){ const pulse=lanternPulse(torchL,t,rmL); lanternGlassBack(ctx,lx,ly,torchL,pulse);
+ if(torchL>0)lanternFlame(ctx,lx,ly+10.5,20.5*torchL,torchL,t,rmL,pulse);
+ lanternGlassFront(ctx,lx,ly); }
+/** A failing light wavers (never under reduced motion). */
+function lanternPulse(torchL,t,rmL){ return torchL<.25&&!rmL?.78+.22*Math.sin(t*4.2):1; }
+/** What lies behind the flame: dark, empty glass, lit as high as the light left, or a last ember. */
+function lanternGlassBack(ctx,lx,ly,torchL,pulse){ const gx=lx-6.5,gw=13,top=ly-10,gh=20.5,bot=top+gh,h=gh*torchL;
  const sg=ctx.createLinearGradient(0,top,0,bot); sg.addColorStop(0,'rgba(14,10,6,.96)'); sg.addColorStop(1,'rgba(40,24,10,.94)');
- ctx.fillStyle=sg; ctx.fillRect(gx,top,gw,gh); // dark, empty glass
- ctx.save(); ctx.beginPath(); ctx.rect(gx,top,gw,gh); ctx.clip();
- const pulse=torchL<.25&&!rmL?.78+.22*Math.sin(t*4.2):1; // a failing light wavers (never under reduced motion)
+ ctx.fillStyle=sg; ctx.fillRect(gx,top,gw,gh);
  if(h>0){ const lg=ctx.createLinearGradient(0,bot,0,bot-h);
   lg.addColorStop(0,`rgba(255,${Math.round(110+50*torchL)},${Math.round(30+20*torchL)},${(.62+.38*torchL)*pulse})`);
   lg.addColorStop(1,`rgba(255,${Math.round(150+50*torchL)},${Math.round(50+36*torchL)},${(.7+.3*torchL)*pulse})`);
-  ctx.fillStyle=lg; ctx.fillRect(gx,bot-h,gw,h);
-  lanternFlame(ctx,lx,bot,h,torchL,t,rmL,pulse); }
- else { ctx.fillStyle='rgba(190,70,30,.6)'; ctx.beginPath(); ctx.arc(lx,bot-2.4,1.7,0,6.283); ctx.fill(); } // an ember
+  ctx.fillStyle=lg; ctx.fillRect(gx,bot-h,gw,h); }
+ else { ctx.fillStyle='rgba(190,70,30,.6)'; ctx.beginPath(); ctx.arc(lx,bot-2.4,1.7,0,6.283); ctx.fill(); } }
+/** What lies in front of it: the depth of the glass, a glint down it and the muntins, the centre bar and the 25/50/75 band lines. */
+function lanternGlassFront(ctx,lx,ly){ const gx=lx-6.5,gw=13,top=ly-10,gh=20.5,bot=top+gh;
  const sh=ctx.createLinearGradient(gx,0,gx+gw,0); sh.addColorStop(0,'rgba(20,10,0,.42)'); sh.addColorStop(.3,'rgba(20,10,0,0)');
- sh.addColorStop(.7,'rgba(20,10,0,0)'); sh.addColorStop(1,'rgba(20,10,0,.5)'); ctx.fillStyle=sh; ctx.fillRect(gx,top,gw,gh); // depth
- ctx.fillStyle='rgba(255,244,214,.16)'; ctx.beginPath(); // a glint down the glass
+ sh.addColorStop(.7,'rgba(20,10,0,0)'); sh.addColorStop(1,'rgba(20,10,0,.5)'); ctx.fillStyle=sh; ctx.fillRect(gx,top,gw,gh);
+ ctx.fillStyle='rgba(255,244,214,.16)'; ctx.beginPath();
  ctx.moveTo(gx+1.4,top+1); ctx.lineTo(gx+4.2,top+1); ctx.lineTo(gx+2.6,bot-2); ctx.lineTo(gx+1.4,bot-2); ctx.fill();
- ctx.restore();
- // muntins: the centre bar and the 25/50/75 band lines
  ctx.strokeStyle='rgba(30,20,8,.92)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(lx,top); ctx.lineTo(lx,bot);
  for(const f of [.25,.5,.75]){ const y=bot-gh*f; ctx.moveTo(gx,y); ctx.lineTo(gx+gw,y); }
  ctx.stroke(); }

@@ -58,13 +58,12 @@ function signPlankPath(ctx,x0,y0,bw,bh,tip){ const x1=x0+bw,y1=y0+bh,by=y0+bh/2;
  ctx.moveTo(x0+3,y0); ctx.lineTo(x0+bw*.44,y0+.6); ctx.lineTo(x0+bw*.47,y0+2.6); ctx.lineTo(x0+bw*.5,y0+.3);
  ctx.lineTo(x1-tip,y0); ctx.lineTo(x1,by); ctx.lineTo(x1-tip,y1);
  ctx.lineTo(x0+2,y1); ctx.lineTo(x0,by+4.5); ctx.lineTo(x0+4.5,by+.5); ctx.lineTo(x0+1,by-3); ctx.closePath(); }
-/* Draw one hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost (`lit`: signpostLight; boards that
-   always read and the one pointed at stay bright). */
-function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
- const info=extSignInfo(r),hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone'; // plank = its words
- const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
- if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
- const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
+/** @typedef {{r:any,info:any,by:number,tilt:number,k:number,hover:boolean}} SignBoard */
+/** One hand-hewn forward-pointing wooden arrow board bolted to the crossroads signpost. Boards that always read and the one pointed at
+ *  stay bright (k = 1), the others are as light as its lantern. */
+function paintSignBoard(ctx,b,postX,x0,bh,bw,rec){
+ const {r,info,by,tilt,k,hover}=b,hard=info.ic==='⚔⚔⚔',tip=18,isLoc=r.type==='location',isMs=isLoc||r.type==='milestone'; // plank = its words
+ const x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
  ctx.fillStyle='rgba(2,4,9,.7)';
@@ -155,9 +154,39 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  const topY=Math.max(L.stageTop+(PORTRAIT?18:24),baseY-postH);
  if(interactive)s.doorLabelBottom=topY-6;
  ctx.save(); ctx.globalAlpha*=alpha*(1-.62*rec);
- fxGroundShade(ctx,postX+10,baseY+3,52,9,summitOn()?.34:.6);
+ const trail=summitOn(),pw=trail?11:18,isCamp=!!rm&&rm.type==='milestone'; // up the summit: a steel trail pole
+ fxGroundShade(ctx,postX+10,baseY+3,52,9,trail?.34:.6);
+ layStill(ctx,'post'+roomId,`${trail}|${isCamp}`,postX-72,topY-8,144,baseY-topY+34,g=>{
+  paintSignpost(g,postX,topY,baseY,postH,trail,pw); if(isCamp)extCampBough(g,postX,topY); });
+ if(isCamp)extCampPennant(ctx,t,postX,topY,rm.camp||0);
+ const lit=signpostLight(rm); drawSignpostLantern(ctx,t,postX,topY,pw,lit,rm&&rm.type==='milestone'?1:clamp(EXP.torch/100,0,1));
+ const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
+  .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
+ const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
+ if(!adj.length)kids.push(ROAD_END_BOARD);
+ const availH=Math.max(106,(baseY-16)-(topY+24)),n=kids.length;
+ let bh=PORTRAIT?Math.min(40,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),33,39);
+ if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
+ const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
+ const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
+ const bw=PORTRAIT?Math.min(VW*(hasObj?.48:.635),hasObj?192:240) // with an object beside it: long, but never onto the well or a label
+  :hasObj?Math.min(VW*.272,clamp(VW*.18,194,228)):clamp(VW*.214,236,284);
+ const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,live=interactive&&doorsLive(s);
+ const boards=kids.map((r,idx)=>{ const hover=interactive&&s.hoverDoor===r.id,by=firstY+idx*stepY;
+  const k=hover||r.type==='location'||r.type==='milestone'?1:Math.round(lit*20)/20;
+  if(live)s.doors.push({id:r.id,x:x0-4,y:by-bh/2-5,w:bw+8,h:bh+10});
+  sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
+  return {r,info:extSignInfo(r),by,tilt:n===1?0:n===2?(idx===0?-.65:.65):(idx-1),k,hover}; });
+ const sig=boards.map(b=>`${b.r.id},${b.r.type},${b.r.roadName},${b.info.ic},${b.info.lbl},${b.info.col},${b.k},${b.hover}`).join('|');
+ const y0=firstY-bh/2-14;
+ layStill(ctx,'boards'+roomId,`${sig}|${Math.round(x0-postX)}|${rec<.85}|${trail}|${bh}`,x0-8,y0,bw+16,stackH+34,
+  g=>boards.forEach(b=>paintSignBoard(g,b,postX,x0,bh,bw,rec)));
+ ctx.restore();
+}
+/** The post itself: gnarled hand-hewn oak (or steel), its iron collars, frost and the drift at its foot. */
+function paintSignpost(ctx,postX,topY,baseY,postH,trail,pw){
  // gnarled hand-hewn oak post (wider base flare, slight natural crook, heavy ink & bark splits)
- const trail=summitOn(),pw=trail?11:18,pg=ctx.createLinearGradient(postX-pw/2-2,0,postX+pw/2+2,0); // up the summit: a steel trail pole
+ const pg=ctx.createLinearGradient(postX-pw/2-2,0,postX+pw/2+2,0); // up the summit: a steel trail pole
  pg.addColorStop(0,trail?'#9aa4b4':'#5c4126'); pg.addColorStop(.46,trail?'#4e5664':'#332314'); pg.addColorStop(1,trail?'#1a1e26':'#120b06');
  ctx.fillStyle=pg; ctx.strokeStyle='#04070d'; ctx.lineWidth=2.6; ctx.lineJoin='round';
  ctx.beginPath();
@@ -177,49 +206,32 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
  extSnowBase(ctx,postX,baseY+2,44,15);
  ctx.fillStyle='rgba(228,242,255,.9)';
  ctx.beginPath(); ctx.ellipse(postX-1,topY,pw*.74,5.5,-.06,Math.PI,0); ctx.closePath(); ctx.fill();
- if(rm&&rm.type==='milestone')extCampSignDressing(ctx,t,postX,topY,rm.camp||0);
- const lit=signpostLight(rm); drawSignpostLantern(ctx,t,postX,topY,pw,lit,rm&&rm.type==='milestone'?1:clamp(EXP.torch/100,0,1));
- const kids=adj.map(id=>EXP.map.rooms[id]).filter(Boolean)
-  .sort((a,b)=>(a.branchIdx??1)-(b.branchIdx??1));
- const locB=locationBoardOf(rm); if(locB)kids.unshift(locB);
- if(!adj.length)kids.push(ROAD_END_BOARD);
- const availH=Math.max(106,(baseY-16)-(topY+24)),n=kids.length;
- let bh=PORTRAIT?Math.min(40,Math.floor((availH-6*(n-1))/n)):clamp(Math.floor((availH-8*(n-1))/Math.max(n,2.6)),33,39);
- if(n>=4)bh=Math.max(28,Math.min(bh,Math.floor((availH-6)/n)-2));
- const stepY=n>1?Math.min(54,Math.floor((availH-bh)/(n-1))):0,stackH=bh+(n-1)*stepY;
- const firstY=topY+22+bh/2+Math.max(0,Math.min(26,(availH-stackH)*.38));
- const bw=PORTRAIT?Math.min(VW*(hasObj?.48:.635),hasObj?192:240) // with an object beside it: long, but never onto the well or a label
-  :hasObj?Math.min(VW*.272,clamp(VW*.18,194,228)):clamp(VW*.214,236,284);
- kids.forEach((r,idx)=>{
-  const tilt=n===1?0:n===2?(idx===0?-.65:.65):(idx-1),by=firstY+idx*stepY;
-  drawSignBoard(ctx,r,postX,by,tilt,bh,bw,interactive&&s.hoverDoor===r.id,rec,interactive,s,lit);
- });
- ctx.restore();
 }
 /* Scrolled wrought-iron bracket and peaked gothic crossroads lantern in black iron, with the party's own glass and flame in it
    (lanternGlass: `left` 0..1 = how full). `lit` 0 (out) … 1 is its glow on the night around; a weak flame gutters. */
 function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1,left=1){
  const lx=postX-28,cy=topY+28,rm=reducedMotion(),gutter=rm||lit>=.6?1:1+(.6-lit)*Math.sin(t*9.7)*Math.sin(t*4.3);
  const glow=lit>0?(.76+.18*(rm?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9))*gutter*(.8+.2*lit):0,R=22+52*lit;
- ctx.strokeStyle='#0d121a'; ctx.lineWidth=3; ctx.lineCap='round';
- ctx.beginPath();
- ctx.moveTo(postX-pw*.5,topY+10); ctx.quadraticCurveTo(lx+10,topY+5,lx,topY+11); ctx.lineTo(lx,topY+13);
- ctx.moveTo(postX-pw*.5,topY+27); ctx.quadraticCurveTo(postX-19,topY+14,lx+7,topY+10);
- ctx.stroke();
+ layStill(ctx,'bracket'+pw,'',postX-34,topY,34,32,g=>{
+  g.strokeStyle='#0d121a'; g.lineWidth=3; g.lineCap='round';
+  g.beginPath();
+  g.moveTo(postX-pw*.5,topY+10); g.quadraticCurveTo(lx+10,topY+5,lx,topY+11); g.lineTo(lx,topY+13);
+  g.moveTo(postX-pw*.5,topY+27); g.quadraticCurveTo(postX-19,topY+14,lx+7,topY+10);
+  g.stroke(); });
  sceneLight(lx,cy,8+96*lit,10+90*lit,ctx.globalAlpha*(lit>0?1:.3));
- ctx.save(); ctx.globalCompositeOperation='screen';
- const lg=ctx.createRadialGradient(lx,cy,2,lx,cy,R);
- lg.addColorStop(0,`rgba(255,${Math.round(190+22*lit)},${Math.round(90+32*lit)},${.58*glow})`);
- lg.addColorStop(.55,`rgba(255,168,72,${.2*glow})`); lg.addColorStop(1,'rgba(255,156,60,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,cy,R,0,6.283); ctx.fill(); ctx.restore();
+ ctx.globalCompositeOperation='screen'; const q=Math.round(lit*10)/10;
+ layGlow(ctx,`255,${Math.round(190+22*q)},${Math.round(90+32*q)},.58@0 255,168,72,.2@.55 255,156,60,0@1`,lx,cy,R,R,glow);
+ ctx.globalCompositeOperation='source-over';
  ctx.save(); ctx.translate(lx,topY+11); ctx.rotate(extSway(t,postX*.01)*.05); ctx.translate(0,17); // it swings from the bracket
- ctx.fillStyle='#171e28'; ctx.strokeStyle='#04070d'; ctx.lineWidth=1.8;
- ctx.beginPath(); ctx.moveTo(-10.5,-8); ctx.lineTo(0,-17); ctx.lineTo(10.5,-8); ctx.closePath(); ctx.fill(); ctx.stroke(); // roof
- ctx.fillStyle='rgba(224,240,255,.85)'; // snow on it
- ctx.beginPath(); ctx.moveTo(-8.5,-8.5); ctx.lineTo(0,-16.5); ctx.lineTo(5,-11.5); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#141a23'; ctx.beginPath(); ctx.rect(-7.6,-8,15.2,19.5); ctx.fill(); ctx.stroke(); // frame and foot
- ctx.fillRect(-9,11,18,2.4);
- ctx.translate(0,1.6); ctx.scale(.8,.8); lanternGlass(ctx,0,0,left,t,rm);
+ layPart(ctx,'signlantern','',-12,-19,24,34,g=>{
+  g.fillStyle='#171e28'; g.strokeStyle='#04070d'; g.lineWidth=1.8;
+  g.beginPath(); g.moveTo(-10.5,-8); g.lineTo(0,-17); g.lineTo(10.5,-8); g.closePath(); g.fill(); g.stroke(); // roof
+  g.fillStyle='rgba(224,240,255,.85)'; // snow on it
+  g.beginPath(); g.moveTo(-8.5,-8.5); g.lineTo(0,-16.5); g.lineTo(5,-11.5); g.closePath(); g.fill();
+  g.fillStyle='#141a23'; g.beginPath(); g.rect(-7.6,-8,15.2,19.5); g.fill(); g.stroke(); // frame and foot
+  g.fillRect(-9,11,18,2.4);
+ });
+ ctx.translate(0,1.6); ctx.scale(.8,.8); lanternPanes(ctx,left,t,rm);
  ctx.restore();
 }
 /* Outdoor curio / shelter / milestone / roadside-find renderer. */
@@ -260,21 +272,15 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  ctx.save(); ctx.globalAlpha*=alpha;
  const pulse=.8+.2*Math.sin(t*2.2);
  if(interactive&&!spent){
-  ctx.save(); ctx.globalCompositeOperation='screen';
-  const og=ctx.createRadialGradient(x,y-96*k,8,x,y-96*k,(hover?215:185)*k);
-  const col=kind==='milestone'?'255,218,128':'255,190,100';
-  og.addColorStop(0,`rgba(${col},${(hover?.34:.18)+.08*pulse})`); og.addColorStop(1,`rgba(${col},0)`);
-  ctx.fillStyle=og; ctx.beginPath(); ctx.arc(x,y-96*k,(hover?215:185)*k,0,6.283); ctx.fill(); ctx.restore();
+  const col=kind==='milestone'?'255,218,128':'255,190,100',R=(hover?215:185)*k; ctx.globalCompositeOperation='screen';
+  layGlow(ctx,`${col},1@0 ${col},0@1`,x,y-96*k,R,R,(hover?.34:.18)+.08*pulse); ctx.globalCompositeOperation='source-over';
  }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
  if(interactive&&!spent){
   ctx.strokeStyle=hover?'#ffd76a':kind==='milestone'?`rgba(255,224,132,${.42*pulse+.22})`:`rgba(255,200,90,${.30*pulse+.16})`;
   ctx.lineWidth=(hover?3.4:2.4)/k; ctx.beginPath(); ctx.ellipse(x,y+6,hover?94:86,hover?18:16,0,0,6.283); ctx.stroke();
  }
- ctx.save(); ctx.translate(x,y+8); ctx.scale(1,.18);
- const osh=ctx.createRadialGradient(0,0,8,0,0,118);
- osh.addColorStop(0,'rgba(0,0,0,.74)'); osh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=osh; ctx.beginPath(); ctx.arc(0,0,118,0,6.283); ctx.fill(); ctx.restore();
+ layGlow(ctx,'0,0,0,.74@0 0,0,0,0@1',x,y+8,118,21);
  drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent);
  ctx.restore();
  if(interactive&&!spent)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s);

@@ -69,12 +69,10 @@ function extOnwardMarker(ctx,t,s){
  const gy=(PORTRAIT?EFLOOR+42:FLOOR)+8,hov=!!s.hoverOnward,ex=x+half;
  ctx.save(); ctx.textAlign='center';
  sceneLight(x+half*.3,gy,half*2+30,70*k+30,ctx.globalAlpha*(hov?1:.85)); // a pool of light out of the darkness
- const gl=ctx.createRadialGradient(ex,gy,3,ex,gy,half*1.5);
- gl.addColorStop(0,`rgba(255,200,100,${hov?.34:.24})`); gl.addColorStop(1,'rgba(255,200,100,0)');
- ctx.fillStyle=gl; ctx.beginPath(); ctx.ellipse(x+half*.4,gy,half*1.9,40,0,0,6.283); ctx.fill();
+ layGlow(ctx,'255,200,100,1@0 255,200,100,0@1',ex,gy,half*1.5,40,hov?.34:.24);
  for(let i=0;i<8;i++){ const f=1-i*.075,px=x-half+i*half*2/7,py=gy+(i%2?-5:5)*f;
   const w=reducedMotion()?.6:Math.max(0,Math.sin(t*3-i*.8)),a=(hov?.5:.32)+.4*w; // a soft wave runs down the trail
-  extPrint(ctx,px,py,f*1.25,`rgba(${hov?'255,236,190':'214,230,246'},${a})`,'rgba(8,12,20,.55)'); }
+  extPrintAt(ctx,`${hov?'255,236,190':'214,230,246'},1`,'8,12,20,.6',px,py,f*1.25,a); }
  ctx.font='700 12px Cinzel,serif'; const txt=Tx('Continue road'),tw=ctx.measureText(txt).width,ly=gy-26;
  tagPlate(ctx,x-tw/2-8,ly-14,tw+16,21,hov);
  ctx.fillStyle=hov?'#fffdf2':'rgba(255,233,184,.8)'; ctx.fillText(txt,x,ly);

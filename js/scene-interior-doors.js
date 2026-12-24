@@ -51,16 +51,16 @@ function intDoorFlat(g,p,x,DF,open){ const ox=x-p.w/2-p.P,oy=DF-p.h-p.T;
 const INT_SIDE=new Map();
 onCanvasesLost(()=>{ INT_DOOR.clear(); INT_SIDE.clear(); });
 /** Map a flat picture (covering heights y0..y1 at the back wall) onto a side wall between depth scales s0..s1.
- *  Returns {c,x,y,w,h} in stage px, at rest. */
-function intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);
+ *  Returns {c,x,y,w,h} in stage px, at rest. `step`: canvas px per upright slice (1 = exact, more while a door is moving). */
+function intOntoSide(flat,g,side,s0,s1,y0,y1,S,step=1){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);
  const xa=X(s0),xb=X(s1),x=Math.min(xa,xb),w=Math.abs(xb-xa);
  const yT=Math.max(-70,g.Hz+(y0-g.Hz)*(y0<g.Hz?s1:s0)),yB=Math.min(VH+70,g.Hz+(y1-g.Hz)*s1);
  const c=document.createElement('canvas'); c.width=Math.max(1,Math.ceil(w*S)); c.height=Math.ceil((yB-yT)*S);
  const q=c.getContext('2d'),n=c.width;
- for(let i=0;i<n;i++){ const px=x+(i+.5)/S,sp=(px-g.C)/((side<0?g.xL:g.xR)-g.C),s=1+(sp-1)/g.sig;
+ for(let i=0;i<n;i+=step){ const px=x+(i+step/2)/S,sp=(px-g.C)/((side<0?g.xL:g.xR)-g.C),s=1+(sp-1)/g.sig;
   let u=(1/s0-1/s)/(1/s0-1/s1); if(side<0)u=1-u; // the left wall runs away to the right
   const a=g.Hz+(y0-g.Hz)*s,b=g.Hz+(y1-g.Hz)*s;
-  q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,1.35,(b-a)*S); }
+  q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,step+.35,(b-a)*S); }
  return{c,x,y:yT,w,h:yB-yT}; }
 function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.round(open*8)/8;
  const key=`${g.key}|${side}|${o}|${seed}|${d.w}x${d.h}|${d.front?1:0}${mineOn()?'m':''}`; let a=INT_SIDE.get(key);
@@ -69,7 +69,8 @@ function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.roun
  f.width=Math.ceil(p.cw*S); f.height=Math.ceil(p.ch*S); const q=f.getContext('2d'); q.scale(S,S);
  intDoorFlat(q,p,p.P+p.w/2,p.T+p.h,o);
  if(d.front)intFrontDoorSnow(q,p,p.P+p.w/2,p.T+p.h);
- const y1=g.J+p.ch-p.T-p.h; a=intOntoSide(f,g,side,g.sa,g.sb,y1-p.ch,y1,1.5);
+ const y1=g.J+p.ch-p.T-p.h; a=intOntoSide(f,g,side,g.sa,g.sb,y1-p.ch,y1,1.5,o>.3&&o<1?3:1);
+ figFree(f);
  if(INT_SIDE.size>14)INT_SIDE.clear();
  INT_SIDE.set(key,a); return a; }
 /** The estate's front door, standing open: night, pines and moonlit snow beyond it, a drift blown over the sill. */
@@ -87,14 +88,17 @@ function intDoorOpen(d,r,s){ const tr=s.transit;
  if(tr&&!tr.arrived&&tr.door.id===d.id&&tr.door.kind===d.kind)return Math.max(r&&r.visited?.3:0,clamp(tr.swing||0,0,1));
  if(d.kind==='back'||d.front)return 1; // you just came through it
  return r&&r.visited?.3:0; }
-function intDoorsDraw(ctx,t,s,g,P,st){ const live=!s.transit&&!EXP.combat,list=intDoors(st.room,st.back);
+/** How far door d stands open now (0..1); in a fight those ahead are shut. */
+function intDoorShut(d,s){ return EXP.combat&&d.kind!=='back'?0:intDoorOpen(d,d.id==null?null:EXP.map.rooms[d.id],s); }
+/** What is alive about the doors: their glow, the light on them, and where they can be tapped. */
+function intDoorsLive(ctx,t,s,g,P,st){ const live=!s.transit&&!EXP.combat,list=intDoors(st.room,st.back);
  s.doors=[]; s.doorLabelBottom=null;
  const recT=live?Math.max(s.mapOpen?1:0,approachRecede(s)):0;
  s.doorRec=reducedMotion()?recT:(s.doorRec||0)+(recT-(s.doorRec||0))*Math.min(1,.13);
  const rec=clamp(s.doorRec||0,0,1),gp=reducedMotion()?.5:.5+.5*Math.sin(t*2.1);
  for(const d of list){ const r=d.id==null?null:EXP.map.rooms[d.id],fight=!!EXP.combat;
-  const open=fight&&d.kind!=='back'?0:intDoorOpen(d,r,s),hover=live&&r&&s.hoverDoor===d.id,seed=intDoorSeed(d);
-  const B=d.kind==='wall'?intWallDoor(ctx,g,d,P,open,seed):intAngledDoor(ctx,g,d,P,open,seed);
+  const hover=live&&r&&s.hoverDoor===d.id;
+  const B=d.kind==='wall'?intWallBox(g,d,P):intAngledBox(g,P,d,intSideDoor(g,d,intDoorShut(d,s),intDoorSeed(d)));
   if(r&&!r.visited||hover)intDoorGlow(ctx,B,hover,gp*(fight?.4:1));
   if(!live||!r)continue;
   sceneLight(B.x,B.y+B.h*.5,Math.max(44,B.w*.9),B.h*.75,1);
@@ -113,22 +117,19 @@ function intDoorSigns(ctx){ const s=scene(); if(s.transit||EXP.combat)return;
    doorPlaque(ctx,r,doorSight(r),Math.min(at.x*sc,VW-w/2-3),top-9,w,hover,rec); }
   ctx.restore(); } }
 function intWallDoor(ctx,g,d,P,open,seed){ const p=intDoorParts(d.w,d.h,seed),x=d.x-P*g.wf;
- intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J);
- return{x,y:g.J-d.h,w:d.w,h:d.h,kind:d.kind}; }
-function intAngledDoor(ctx,g,d,P,open,seed){ const side=d.kind==='back'?-1:1,a=intSideDoor(g,d,open,seed),m=intSideMap(g,P,side);
- const x=a.x*m.a+m.b,w=a.w*m.a; ctx.drawImage(a.c,x,a.y,w,a.h);
- return{x:x+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
+ intDoorFlat(ctx,p,x,g.J,open); if(d.front&&open>.5)intFrontDoorSnow(ctx,p,x,g.J); }
+function intWallBox(g,d,P){ return{x:d.x-P*g.wf,y:g.J-d.h,w:d.w,h:d.h,kind:d.kind}; }
+function intAngledDoor(ctx,g,d,P,open,seed){ const a=intSideDoor(g,d,open,seed),m=intSideMap(g,P,d.kind==='back'?-1:1);
+ ctx.drawImage(a.c,a.x*m.a+m.b,a.y,a.w*m.a,a.h); }
+function intAngledBox(g,P,d,a){ const m=intSideMap(g,P,d.kind==='back'?-1:1),w=a.w*m.a;
+ return{x:a.x*m.a+m.b+w/2,y:a.y+a.h*.1,w,h:a.h*.86,kind:d.kind}; }
 /** Unexplored: light under and between the leaves. Pointed at: the whole doorway warms. */
 function intDoorGlow(ctx,B,hover,gp){ const DF=B.y+B.h,flat=B.kind==='wall'; ctx.save(); ctx.globalCompositeOperation='screen';
  if(flat){ ctx.fillStyle=`rgba(255,186,96,${.45+.2*gp})`;
   ctx.fillRect(B.x-.9,B.y+B.h*.3,1.8,B.h*.68); ctx.fillRect(B.x-B.w*.46,DF-2.6,B.w*.92,2.6); }
- ctx.translate(B.x,DF+4); ctx.scale(1,.3); const R0=B.w*.8,f=ctx.createRadialGradient(0,0,2,0,0,R0);
- f.addColorStop(0,`rgba(255,184,96,${(hover?.5:.3)+.1*gp})`); f.addColorStop(1,'rgba(255,150,60,0)');
- ctx.fillStyle=f; ctx.beginPath(); ctx.arc(0,0,R0,0,6.283); ctx.fill(); ctx.restore();
+ const R0=B.w*.8; layGlow(ctx,'255,184,96,1@0 255,150,60,0@1',B.x,DF+4,R0,R0*.3,(hover?.5:.3)+.1*gp);
+ if(hover)layGlow(ctx,'255,196,110,.3@0 255,170,80,0@1',B.x,B.y+B.h*.5,B.h*.62); ctx.restore();
  if(!hover)return;
- ctx.save(); ctx.globalCompositeOperation='screen'; const h=ctx.createRadialGradient(B.x,B.y+B.h*.5,6,B.x,B.y+B.h*.5,B.h*.62);
- h.addColorStop(0,'rgba(255,196,110,.3)'); h.addColorStop(1,'rgba(255,170,80,0)'); ctx.fillStyle=h;
- ctx.fillRect(B.x-B.h*.62,B.y-B.h*.2,B.h*1.24,B.h*1.4); ctx.restore();
  if(flat){ intDoorShape(ctx,B.x,B.w/2+INT_RIM,B.y-INT_RIM,DF); ctx.strokeStyle='#ffd76a'; ctx.lineWidth=2.4; ctx.stroke(); } }
 /** "◀ Back" over the name of the room it leads to. */
 function intBackSign(ctx,g,d,r,hover,a){ if(a<=.02)return;

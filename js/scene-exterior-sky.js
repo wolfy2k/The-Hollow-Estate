@@ -3,6 +3,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+const EXT_CLOUD='176,208,240,.11@0 98,132,172,.05@.6 80,115,160,0@1',EXT_CLOUD_STORM='98,126,160,.16@0 98,132,172,.05@.6 80,115,160,0@1';
 /* Layer 0: Winter sky per depth band, painterly moon, live aurora (band 1) & drifting clouds. */
 function extDrawSky(ctx,t,camX,band,horY){
  const skyH=Math.max(160,Math.round(FLOOR+24));
@@ -37,20 +38,14 @@ function extDrawSky(ctx,t,camX,band,horY){
  }
  const {mx,my,mr}=extDrawMoon(ctx,camX,band,horY);
  // drifting winter clouds (heavier & faster in band 2 blizzard)
- ctx.save();
  const cloudN=band===2?7:5;
  for(let i=0;i<cloudN;i++){
   const cw=260+i*62,ch=(band===2?26:17)+i*5,span=VW+cw*2;
   const spd=(band===2?16:4.5)+i*1.8;
   const cx=extWrap(i*310-camX*(.028+i*.005)-(rm?0:t*spd),span)-cw;
   const cy=L.stageTop+(horY-L.stageTop)*(.12+i*(band===2?.11:.15));
-  const cg=ctx.createRadialGradient(cx,cy,10,cx,cy,cw*.56);
-  cg.addColorStop(0,band===2?'rgba(98,126,160,.16)':'rgba(176,208,240,.11)');
-  cg.addColorStop(.6,'rgba(98,132,172,.05)'); cg.addColorStop(1,'rgba(80,115,160,0)');
-  ctx.save(); ctx.translate(cx,cy); ctx.scale(1,ch/(cw*.56));
-  ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(0,0,cw*.56,0,6.283); ctx.fill(); ctx.restore();
+  layGlow(ctx,band===2?EXT_CLOUD_STORM:EXT_CLOUD,cx,cy,cw*.56,ch);
  }
- ctx.restore();
  return {mx,my,mr};
 }
 /* Painterly winter moon with soft lunar maria washes. */
@@ -60,13 +55,13 @@ function extDrawMoon(ctx,camX,band,horY){
  const mx=extWrap(moonX+VW*.2,VW*1.4)-VW*.2;
  const my=L.stageTop+(horY-L.stageTop)*(PORTRAIT?.24:.22);
  const mr=PORTRAIT?21:SHORT?19:31;
- ctx.save(); ctx.globalCompositeOperation='screen';
- const h1=ctx.createRadialGradient(mx,my,mr*.3,mx,my,mr*(band===2?4.0:5.6));
- h1.addColorStop(0,`rgba(228,242,255,${band===2?.24:.36})`);
- h1.addColorStop(.32,`rgba(156,198,238,${band===2?.10:.16})`);
- h1.addColorStop(1,'rgba(110,158,210,0)');
- ctx.fillStyle=h1; ctx.beginPath(); ctx.arc(mx,my,mr*5.6,0,6.283); ctx.fill();
- ctx.restore();
+ ctx.globalCompositeOperation='screen';
+ layGlow(ctx,band===2?'228,242,255,.24@0 156,198,238,.1@.32 110,158,210,0@1':'228,242,255,.36@0 156,198,238,.16@.32 110,158,210,0@1',
+  mx,my,mr*(band===2?4:5.6)); ctx.globalCompositeOperation='source-over';
+ layStill(ctx,'moon','',mx-mr-1,my-mr-1,mr*2+2,mr*2+2,g=>extMoonDisc(g,mx,my,mr));
+ return {mx,my,mr};
+}
+function extMoonDisc(ctx,mx,my,mr){
  const md=ctx.createRadialGradient(mx-mr*.28,my-mr*.28,mr*.08,mx,my,mr);
  md.addColorStop(0,'#fbfdff'); md.addColorStop(.62,'#dcebfa'); md.addColorStop(.88,'#a9c4e0'); md.addColorStop(1,'#7e9ec2');
  ctx.fillStyle=md; ctx.beginPath(); ctx.arc(mx,my,mr,0,6.283); ctx.fill();
@@ -79,7 +74,6 @@ function extDrawMoon(ctx,camX,band,horY){
   ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(0,0,mr*rx,0,6.283); ctx.fill(); ctx.restore();
  }
  ctx.restore();
- return {mx,my,mr};
 }
 /** The tower's searchlight, baked pointing left: brightest on its axis, soft at its sides, drowned by the night with distance. */
 function extBeamSprite(){ return campBake('towerbeam',400,120,g=>{ g.globalCompositeOperation='lighter'; const n=34;
@@ -94,22 +88,15 @@ function extDrawMountains(ctx,t,camX,band,horY){
  const mTop=PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
  const mH=Math.max(PORTRAIT?150:185,Math.round(FLOOR-mTop+14));
  if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(0,mTop-2,VW,FLOOR-mTop+16); ctx.clip(); }
- if(depth<5&&!PORTRAIT){
-  const vg=ctx.createRadialGradient(VW*.06,FLOOR-24,6,VW*.06,FLOOR-24,VW*.26);
-  vg.addColorStop(0,`rgba(255,168,84,${(.16*(1-depth/5)).toFixed(3)})`); vg.addColorStop(1,'rgba(255,140,60,0)');
-  ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle=vg;
-  ctx.fillRect(0,mTop,VW*.35,mH); ctx.restore();
- }
+ if(depth<5&&!PORTRAIT){ ctx.globalCompositeOperation='screen'; // the village's glow in the valley behind
+  layGlow(ctx,'255,168,84,.16@0 255,140,60,0@1',VW*.06,FLOOR-24,VW*.26,VW*.26,1-depth/5,-1e9,mTop+mH);
+  ctx.globalCompositeOperation='source-over'; }
  const mtn=extMountainCache(mH,band),tw=mtn.tileW;
- const farScroll=camX*.020;
- for(let k=Math.floor((farScroll-tw)/tw);k<=Math.ceil((farScroll+VW)/tw);k++)
-  ctx.drawImage(mtn.far,k*tw-farScroll,mTop,tw,mH);
+ layRow(ctx,mtn.far,tw,mH,camX*.020,mTop,.48);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
  const jx=extWrap(startX-camX*.026+margin,span)-margin,jW=mtn.peakW*jSc,jH=mH*jSc,jTop=mTop+mH-jH+climb*34;
  ctx.drawImage(mtn.peak,jx-mtn.peakX*jSc,jTop,jW,jH);
- const ridgeScroll=camX*.055;
- for(let k=Math.floor((ridgeScroll-tw)/tw);k<=Math.ceil((ridgeScroll+VW)/tw);k++)
-  ctx.drawImage(mtn.ridge,k*tw-ridgeScroll,mTop,tw,mH);
+ layRow(ctx,mtn.ridge,tw,mH,camX*.055,mTop,.6);
  const tipX=jx,tipY=jTop+mtn.tipY*jSc,reach=Math.max(VW,VH)*(.56+climb*.14);
  const beamA=clamp((VW+margin-tipX)/320,0,1)*clamp((tipX+margin)/160,0,1);
  if(beamA>0&&tipX>-reach&&tipX<VW+reach){
@@ -118,41 +105,38 @@ function extDrawMountains(ctx,t,camX,band,horY){
   ctx.translate(tipX,tipY); ctx.rotate(ang-.05);
   ctx.globalAlpha=beamA*(band===2?1:.72+climb*.2); const hh=reach*.17; ctx.drawImage(extBeamSprite(),-reach,-hh,reach,hh*2);
   ctx.globalAlpha=beamA;
-  const dot=ctx.createRadialGradient(0,0,0,0,0,15*jSc);
-  dot.addColorStop(0,'rgba(255,246,216,.96)'); dot.addColorStop(1,'rgba(255,212,132,0)');
-  ctx.fillStyle=dot; ctx.beginPath(); ctx.arc(0,0,15*jSc,0,6.283); ctx.fill();
+  layGlow(ctx,'255,246,216,.96@0 255,212,132,0@1',0,0,15*jSc);
   ctx.restore();
  }
  if(PORTRAIT)ctx.restore();
 }
 /* Layers 2 & 3: Seamless tiling distant conifer ridges + diagonal volumetric moonlight shafts. */
 function extDrawRidgesAndShafts(ctx,camX,band,horY){
- const rH0=Math.max(88,Math.round((FLOOR-horY)*.86));
- const r0=extRidgeTile(0,rH0,band),s0=camX*.15;
- for(let k=Math.floor(s0/r0.width)-1;k*r0.width-s0<VW;k++)
-  ctx.drawImage(r0,k*r0.width-s0,FLOOR-rH0-16,r0.width,rH0);
- const rH1=Math.max(104,Math.round((FLOOR-horY)*1.10));
- const r1=extRidgeTile(1,rH1,band),s1=camX*.30;
- for(let k=Math.floor(s1/r1.width)-1;k*r1.width-s1<VW;k++)
-  ctx.drawImage(r1,k*r1.width-s1,FLOOR-rH1-8,r1.width,rH1);
- ctx.save(); ctx.globalCompositeOperation='screen';
- const span=VW+520;
+ const rH0=Math.max(88,Math.round((FLOOR-horY)*.86)),r0=extRidgeTile(0,rH0,band);
+ layRow(ctx,r0,r0.width,rH0,camX*.15,FLOOR-rH0-16,Math.max(0,.48-40/rH0));
+ const rH1=Math.max(104,Math.round((FLOOR-horY)*1.10)),r1=extRidgeTile(1,rH1,band);
+ layRow(ctx,r1,r1.width,rH1,camX*.30,FLOOR-rH1-8,Math.max(0,.49-66/rH1));
+ ctx.globalCompositeOperation='screen';
+ const span=VW+520,sh=`176,214,250,${band===2?.045:.08}@0 148,190,235,.03@.55 140,185,235,0@1`;
  for(let i=0;i<4;i++){
-  const sx=extWrap(i*380-camX*.34,span)-260;
-  ctx.save(); ctx.translate(sx,horY+(FLOOR-horY)*.34); ctx.rotate(.36); ctx.scale(1,3.0);
-  const sh=ctx.createRadialGradient(0,0,6,0,0,88);
-  sh.addColorStop(0,`rgba(176,214,250,${band===2?.045:.08})`);
-  sh.addColorStop(.55,'rgba(148,190,235,.03)'); sh.addColorStop(1,'rgba(140,185,235,0)');
-  ctx.fillStyle=sh; ctx.beginPath(); ctx.arc(0,0,88,0,6.283); ctx.fill(); ctx.restore();
+  const sx=extWrap(i*380-camX*.34,span)-260; if(sx>VW+110)continue;
+  ctx.save(); ctx.translate(sx,horY+(FLOOR-horY)*.34); ctx.rotate(.36); layGlow(ctx,sh,0,0,88,264); ctx.restore();
  }
- ctx.restore();
+ ctx.globalCompositeOperation='source-over';
 }
 /* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland thinning toward alpine timberline with depth. */
-function extDrawMidForest(ctx,camX,band){
- const pines=extPineCache(),birches=extBirchCache();
- const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
- const baseY=FLOOR-12,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
- const inCombat=!!(EXP&&EXP.combat);
+function extDrawMidForest(ctx,camX,band){ const f=extForest(),fight=!!(EXP&&EXP.combat),sig=`${band}|${f.climb}`,k=ctx.globalAlpha;
+ if(fight)ctx.globalAlpha=k*.79; // the wood steps back behind a fight
+ const far=f.baseY-10-302*f.scaleRef,near=f.baseY-Math.max(150,352*f.scaleRef);
+ layStrip(ctx,'forest-far',sig,camX,.42,far,f.baseY+20-far,(g,cx)=>extForestFar(g,cx));
+ layStrip(ctx,'forest-near',sig,camX,.60,near,f.baseY+20-near,(g,cx)=>extForestNear(g,cx,band));
+ ctx.globalAlpha=k;
+}
+/** What both tiers of the wood share: sprites, how much the timberline thins and shrinks them (every fourth stretch), their ground. */
+function extForest(){ const climb=clamp(Math.floor(((EXP&&EXP.depth)||0)/4)*4/22,0,1);
+ return {climb,pines:extPineCache(),birches:extBirchCache(),skipCut:.20+climb*.14,baseY:FLOOR-12,
+  scaleRef:(PORTRAIT?.62:(SHORT?.66:.88))*(1-climb*.17)}; }
+function extForestFar(ctx,camX){ const {pines,skipCut,baseY,scaleRef}=extForest();
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
  for(let i=Math.floor((dScroll-220)/dStep);i<=Math.ceil((dScroll+VW+220)/dStep);i++){
   const h1=extHash(i*29.3+7.1),h2=extHash(i*13.7+5.3);
@@ -163,10 +147,12 @@ function extDrawMidForest(ctx,camX,band){
   if(x<-220||x>VW+220)continue;
   const spr=pines[Math.floor(extHash(i*11.9)*pines.length)];
   const treeH=(205+h1*115)*scaleRef*grove,treeW=treeH*spr.width/spr.height;
-  ctx.save(); ctx.globalAlpha=inCombat?.46:.58;
+  ctx.save(); ctx.globalAlpha=.58;
   ctx.drawImage(spr,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
   ctx.restore();
  }
+}
+function extForestNear(ctx,camX,band){ const {pines,birches,skipCut,baseY,scaleRef}=extForest();
  const midMist=ctx.createLinearGradient(0,baseY-150,0,baseY+12);
  midMist.addColorStop(0,'rgba(122,164,206,0)');
  midMist.addColorStop(.60,`rgba(104,146,192,${band===2?.22:band===1?.18:.15})`);
@@ -185,7 +171,7 @@ function extDrawMidForest(ctx,camX,band){
   const spr=isBirch?birches[Math.floor(h2*birches.length)]:pines[Math.floor(extHash(i*23.1)*pines.length)];
   const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
   const treeW=treeH*spr.width/spr.height;
-  ctx.save(); ctx.globalAlpha=inCombat?.74:.94;
+  ctx.save(); ctx.globalAlpha=.94;
   ctx.drawImage(spr,x-treeW/2,baseY-treeH*.95,treeW,treeH);
   ctx.restore();
  }

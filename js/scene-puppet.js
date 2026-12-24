@@ -1,22 +1,26 @@
 /* The Hollow Estate · js/scene-puppet.js
    Living figures. When a hero or a foe joins the scene his parts are drawn ONCE from their traced outlines (scene-paint.js), with
    the ink outline and the light of the lantern and the moon on them, into one small canvas (`art`). Every frame after that he is
-   only moved: the skeleton (scene-paint-rig.js) says where each part is, and the parts are laid down there (figPosed); skirts and
-   cloaks bend in a few strips. So a pose costs a few dozen tiny copies, any pose at any moment, and nothing is stored per frame.
+   only moved: the skeleton (scene-paint-rig.js) says where each part is (figOps), and the parts are laid straight onto the stage
+   there (figLay); skirts and cloaks bend in a few strips. So a pose costs a few dozen tiny copies, any pose at any moment, and no
+   picture is made while he moves: a canvas that changes and is shown in the same frame makes a phone wait for it.
    Joining is done in slices of a few ms in idle moments (figPump), ahead of need: the party while it packs (figPrepare), its foes
    as a fight begins; until then the painting stands in (drawPainting). Foes hold one pose, so theirs is one finished picture.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** @typedef {{c:HTMLCanvasElement,x:number,y:number,H:number}} FigPic  x, y: the feet; H: the figure's height (all canvas px)
+/** @typedef {{c:HTMLCanvasElement,x:number,y:number,H:number,at?:number[]}} FigPic  x, y: the feet; H: the figure's height; at: its
+ *   place [x,y,w,h] on c, if it is not the whole of it (all canvas px)
+ *  @typedef {{halo:FigPic,cast:FigPic}} FigSoft
  *  @typedef {{x:number,y:number,w:number,h:number,bx:number,by:number}} FigCell  on the art canvas; bx, by: its place on the figure
  *  @typedef {{name:string,S:any,F:any,asp:number,kind:string,want:string,again:number,H:number,k:number,ink:number,m:number,
  *   cells:Record<string,FigCell>,art:HTMLCanvasElement|null,pic:FigPic|null,halo:FigPic|null,cast:FigPic|null,
- *   tones:Record<string,HTMLCanvasElement|null>,glow:Record<string,FigPic>}} Puppet */
+ *   tones:Record<string,HTMLCanvasElement|null>,
+ *   glow:Record<string,FigPic>,softs:FigSoft[]|null}} Puppet */
 const PUPPETS=/** @type {Record<string,Puppet>} */({}); // by name: h-knight, e-ghoul
 for(const [t,D] of Object.entries(PK_SIZE))for(const [key,[w,h]] of Object.entries(D)){ const S=t==='h'?PK_HEROES[key]:null;
  PUPPETS[`${t}-${key}`]={name:`${t}-${key}`,S,F:null,asp:S?(w+2*S.pad)/h:w/h,kind:'',want:'',again:0,H:0,k:1,ink:0,m:0,cells:{},
-  art:null,pic:null,halo:null,cast:null,tones:{},glow:{}}; }
+  art:null,pic:null,halo:null,cast:null,tones:{},glow:{},softs:null}; }
 const FIG_DOWN='saturate(.3) brightness(.78)',FIG_DIM='brightness(.42) saturate(.35)'; // Death's Door; who cannot be chosen
 /** Class key of a hero without his painted lantern, for the road (there the party's one lantern is the game's), else his own. */
 const figRoad=cls=>PK_HEROES[cls].lantern?cls+'_nl':cls;
@@ -53,8 +57,9 @@ function figFrame(){ const C=EXP.combat,names=partyHeroes().map(h=>'h-'+h.cls),k
  else for(const n of names){ const p=PUPPETS[n]; if(p.again&&now>p.again){ p.again=0; figWant(p,k); } } }
 const figFree=(...cs)=>{ for(const c of cs)if(c)c.width=c.height=0; };
 /** Free a figure's pictures. */
-function figDrop(p){ figFree(p.art,...[p.pic,p.halo,p.cast,...Object.values(p.glow)].map(q=>q&&q.c),...Object.values(p.tones));
- Object.assign(p,{kind:'',want:'',again:0,art:null,pic:null,halo:null,cast:null,tones:{},glow:{}}); }
+function figDrop(p){ figFree(p.art,...[p.pic,p.halo,p.cast,p.softs&&p.softs[0].halo,...Object.values(p.glow)].map(q=>q&&q.c),
+  ...Object.values(p.tones));
+ Object.assign(p,{kind:'',want:'',again:0,art:null,pic:null,halo:null,cast:null,tones:{},glow:{},softs:null}); }
 /** The party is home: the foes and the poses go, the heroes stay ready (about 1 MB each). */
 function figRelease(){ figSig=''; figRound++; figStage.clear();
  for(const s of Object.keys(POSED)){ figUnpose(s); }
@@ -63,9 +68,10 @@ function figRelease(){ figSig=''; figRound++; figStage.clear();
 const figQ=[]; let figPumping=false;
 /** Do the waiting work, a few ms at a time, whenever the browser has nothing better to do: whoever is on stage first. */
 function figPump(){ if(figPumping||!figQ.length)return; figPumping=true; const w=/** @type {any} */(window);
- const later=()=>w.requestIdleCallback?w.requestIdleCallback(run,{timeout:60}):setTimeout(run,20); // check-ok
- const run=d=>{ const i=Math.max(0,figQ.findIndex(q=>figStage.has(q.p.name))),q=figQ[i],hurry=figStage.has(q.p.name)&&!q.p.kind;
-  const end=performance.now()+clamp(d&&d.timeRemaining?d.timeRemaining()-1:0,hurry?10:3,12); // hurry: he is waited for
+ const waited=q=>figStage.has(q.p.name)&&!q.p.kind; // he is on stage: his painting stands in for him
+ const later=()=>w.requestIdleCallback?w.requestIdleCallback(run,{timeout:figQ.some(waited)?60:300}):setTimeout(run,20); // check-ok
+ const run=d=>{ if(!figQ.length){ figPumping=false; return; } const q=figQ.find(waited)||figQ.find(e=>figStage.has(e.p.name))||figQ[0];
+  const end=performance.now()+clamp(d&&d.timeRemaining?d.timeRemaining()-1:0,waited(q)?10:3,12);
   do{ if(q.job.next().done){ figQ.splice(figQ.indexOf(q),1); break; } }while(performance.now()<end);
   if(figQ.length)later(); else figPumping=false; };
  later(); }
@@ -113,7 +119,8 @@ function* figBuildHero(p,F,kind){ const S=p.S,H=+kind.slice(1),k=H/F.h,u=H/480,m
    og.globalAlpha=1; og.globalCompositeOperation='source-over'; }
   figFree(L); }
  const pk=yield* figPack(cut,2.8*u); yield; if(p.want!==kind)return;
- const soft=figSoft(all,FW,H,u); figFree(all,t); figSwap(p,{F,H,k,m,...pk,...soft},kind); }
+ const soft=figSoft(all,FW,H,u); figFree(all,t); figSwap(p,{F,H,k,m,...pk,...soft},kind);
+ figQ.push({p,job:figStrideSofts(p,pk.art)}); }
 /** Build a foe: one finished picture, from his outlines or his painting. */
 function* figBuildStill(p,d,kind){ const H=+kind.slice(1)*1.25,u=H/600,W=Math.round(p.asp*H),m=Math.ceil(2.8*u)+2;
  const c=figCanvas(W,H),g=c.getContext('2d');
@@ -136,25 +143,37 @@ function figSoft(c,W,H,u){ const q=58/H,P=56*u,s=figCanvas(W*q*2,H*q*2),sg=s.get
  const h=figCanvas((W+2*P)*q,(H+2*P)*q),g=h.getContext('2d'); g.beginPath(); g.rect(0,0,h.width,(P+H+6*u)*q); g.clip();
  g.globalAlpha=.42; g.shadowColor='rgba(0,0,0,.9)'; g.shadowBlur=34*u*q; g.shadowOffsetY=10*u*q;
  g.drawImage(s,(P-W*.035)*q,(P-H*.02+4*u)*q,W*1.07*q,H*1.04*q);
- const cast=figCanvas(FIG_CAST*W/H+12,FIG_CAST+12); figShadow(cast,s,W/H,12); figFree(s);
+ const cast=figCanvas(FIG_CAST*W/H+12,FIG_CAST+12); figShadow(cast,s,W/H); figFree(s);
  return {halo:{c:h,x:(P+W/2)*q,y:(P+H)*q,H:H*q},cast:{c:cast,x:FIG_CAST*W/H/2+6,y:FIG_CAST+6,H:FIG_CAST}}; }
 const FIG_CAST=72; // a cast shadow is this tall: so small that stretching it back up is the blur
-/** A figure's shape as a soft black smudge, fading toward the head. n: how many stamps soften it; `from`: {x,y,w,h} on src. */
-function figShadow(c,src,asp,n,from){ const g=c.getContext('2d'),h=FIG_CAST,w=h*asp,f=from||{x:0,y:0,w:src.width,h:src.height};
- g.globalCompositeOperation='source-over'; g.clearRect(0,0,c.width,c.height); g.globalAlpha=1-Math.pow(.07,1/n);
- for(let i=0;i<n;i++){ const a=i*6.283/n,r=i%2?1.2:2.6; g.drawImage(src,f.x,f.y,f.w,f.h,6+Math.cos(a)*r,6+Math.sin(a)*r,w,h); }
+/** A figure's shape as a soft black smudge, fading toward the head. */
+function figShadow(c,src,asp){ const g=c.getContext('2d'),h=FIG_CAST,w=h*asp,n=12; g.globalAlpha=1-Math.pow(.07,1/n);
+ for(let i=0;i<n;i++){ const a=i*6.283/n,r=i%2?1.2:2.6; g.drawImage(src,6+Math.cos(a)*r,6+Math.sin(a)*r,w,h); }
  g.globalAlpha=1; g.globalCompositeOperation='source-in'; const l=g.createLinearGradient(0,6,0,6+h);
  l.addColorStop(0,'rgba(0,0,0,.12)'); l.addColorStop(.6,'rgba(0,0,0,.55)'); l.addColorStop(1,'#000');
  g.fillStyle=l; g.fillRect(0,0,c.width,c.height); }
+const FIG_LOOP=16,FIG_RUN=8; // the soft shapes of a stride: this many through a walk's cycle, through a run's
+/** The halo and the shadow of a hero at every point of his stride, all on one small sheet; until it is there, his standing ones. */
+function* figStrideSofts(p,art){ const H=116,q=H/p.H,W=Math.round(p.asp*H),n=FIG_LOOP+FIG_RUN,ops=[],c=figCanvas(W,H),g=c.getContext('2d');
+ let sheet=null,sg=null,w=0,h1=0,h2=0; const out=[];
+ for(let i=0;i<n;i++){ yield; if(p.art!==art){ figFree(c,sheet); return; }
+  const m=figOps(p,i<FIG_LOOP?{loop:i/FIG_LOOP}:{run:(i-FIG_LOOP)/FIG_RUN},true,ops); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H);
+  figLay(g,ops,m,art,p.ink,q,0,0,q,-p.m*q,-p.m*q); const {halo,cast}=figSoft(c,W,H,H/480);
+  if(!sheet){ w=Math.max(halo.c.width,cast.c.width)+1; h1=halo.c.height+1; h2=cast.c.height+1; sheet=figCanvas(w*n,h1+h2);
+   sg=sheet.getContext('2d'); }
+  out.push({halo:{...halo,c:sheet,at:[w*i,0,halo.c.width,halo.c.height]},cast:{...cast,c:sheet,at:[w*i,h1,cast.c.width,cast.c.height]}});
+  sg.drawImage(halo.c,w*i,0); sg.drawImage(cast.c,w*i,h1); figFree(halo.c,cast.c); }
+ figFree(c); p.softs=out; }
 
 /* ---- and from then on only moved ---- */
-const FIG_OPS=/** @type {number[]} */([]); let figOpN=0; // the copies a pose is made of: 6 numbers of a transform, 6 of a rectangle
+let FIG_OPS=/** @type {number[]} */([]),figOpN=0; // the copies a pose is made of: 6 numbers of a transform, 6 of a rectangle
 const figOp=(...v)=>{ for(let i=0;i<12;i++)FIG_OPS[figOpN++]=v[i]; };
-/** The copies of hero p in pose a; bare: without his painted lantern. */
-function figOps(p,a,bare){ const {S,F,k,m,cells}=p,ox=S.pad*k+m; figOpN=0;
+/** The copies of hero p in pose a, written into `ops`; bare: without his painted lantern. Returns how many numbers they take. */
+function figOps(p,a,bare,ops){ const {S,F,k,m,cells}=p,ox=S.pad*k+m; figOpN=0; FIG_OPS=ops;
  pkHeroParts(F,S,a,(part,T)=>{ if(bare&&part.n==='lantern')return; const q=cells[part.n];
   if(typeof T==='function')figBend(T,q,k,ox,m);
-  else figOp(T.c,T.s,-T.s,T.c,k*(T.tx-T.ox*T.c+T.oy*T.s)+ox,k*(T.ty-T.ox*T.s-T.oy*T.c)+m,q.x,q.y,q.w,q.h,q.bx,q.by); }); }
+  else figOp(T.c,T.s,-T.s,T.c,k*(T.tx-T.ox*T.c+T.oy*T.s)+ox,k*(T.ty-T.ox*T.s-T.oy*T.c)+m,q.x,q.y,q.w,q.h,q.bx,q.by); });
+ return figOpN; }
 const BEND={nx:3,ny:9,tol:1,X:new Float64Array(40),Y:new Float64Array(40),fit:[0,0,0,0,0,0]}; // the finest strips of a cloth, and how
 // far (px) a strip may be from where the cloth really is before it is cut finer
 /** Best affine map of nodes (i0..i1, j0..j1) of the bent cloth, cell size cw x ch px at (bx, by): in BEND.fit. Returns its error. */
@@ -173,39 +192,36 @@ function figBend(xf,q,k,ox,oy){ const {nx,ny,X,Y,tol,fit}=BEND,cw=q.w/nx,ch=q.h/
   if(figFit(0,nx,j,e,q.bx,q.by,cw,ch)<=tol)put(0,nx,j,e);
   else for(let i=0;i<nx;i++){ figFit(i,i+1,j,e,q.bx,q.by,cw,ch); put(i,i+1,j,e); }
   j=e; } }
-/** Lay down the copies in FIG_OPS on g: first everyone's ink, then the parts, so the outline runs around the whole figure only. */
-function figLay(g,art,ink){ for(const down of [ink,0])for(let i=0;i<figOpN;i+=12){ const O=FIG_OPS;
-  g.setTransform(O[i],O[i+1],O[i+2],O[i+3],O[i+4],O[i+5]);
-  g.drawImage(art,O[i+6],O[i+7]+down,O[i+8],O[i+9],O[i+10],O[i+11],O[i+8],O[i+9]); } }
-/** Each hero's canvas with the pose he is in now, by unit (o.slot), and that pose's soft shapes. */
-const POSED=/** @type {Record<string,{c:HTMLCanvasElement,sig:string,pic:FigPic,cast:FigPic,halo:FigPic,softSig:string}>} */({});
-const figUnpose=slot=>{ const s=POSED[slot]; figFree(s.c,s.cast.c,s.halo.c); delete POSED[slot]; };
+/** Lay down the copies `ops` (n numbers) on g, seen through the transform A..F: first everyone's ink, then the parts, so the outline
+ *  runs around the whole figure only. */
+function figLay(g,ops,n,art,ink,A=1,B=0,C=0,D=1,E=0,F=0){ for(const down of [ink,0])for(let i=0;i<n;i+=12){
+  const a=ops[i],b=ops[i+1],c=ops[i+2],d=ops[i+3],e=ops[i+4],f=ops[i+5],x=ops[i+10],y=ops[i+11],w=ops[i+8],h=ops[i+9];
+  g.setTransform(A*a+C*b,B*a+D*b,A*c+C*d,B*c+D*d,A*e+C*f+E,B*e+D*f+F); g.drawImage(art,ops[i+6],ops[i+7]+down,w,h,x,y,w,h); } }
+/** The pose each hero is in now, by unit (o.slot); c: that pose as one picture, made only when he fades, flashes or falls. */
+const POSED=/** @type {Record<string,{sig:string,ops:number[],n:number,c:HTMLCanvasElement|null,cSig:string}>} */({});
+const figUnpose=slot=>{ figFree(POSED[slot].c); delete POSED[slot]; };
 const figPoseKey=a=>a?Object.keys(a)[0]+Object.values(a).join():''; // {idle:.25} -> idle0.25
-/** Hero p in pose a. Drawn again only when the pose changed. */
-function figPosed(p,a,art,tone,slot,bare){ let s=POSED[slot]; const w=Math.ceil(p.asp*p.H)+2*p.m,h=p.H+2*p.m;
- if(!s){ const ks=Object.keys(POSED); if(ks.length>11)figUnpose(ks[0]);
-  s=POSED[slot]={c:figCanvas(1,1),sig:'',pic:null,cast:{c:figCanvas(1,1),x:0,y:FIG_CAST+6,H:FIG_CAST},
-   halo:{c:figCanvas(1,1),x:0,y:48,H:40},softSig:''}; }
- const sig=p.name+p.kind+tone+bare+figPoseKey(a);
- if(s.sig!==sig){ s.sig=sig; const g=s.c.getContext('2d');
-  if(s.c.width!==w||s.c.height!==h){ s.c.width=w; s.c.height=h; } else{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,w,h); }
-  figOps(p,a,bare); figLay(g,art,p.ink); s.pic={c:s.c,x:p.m+p.asp*p.H/2,y:p.m+p.H,H:p.H}; }
- return s.pic; }
-/** The halo and the shadow of a hero's pose: his standing ones, unless he walks or runs. */
-function figSoftOf(p,a,slot){ if(!p.S||!a||a.idle!=null||a.hit!=null)return p; const s=POSED[slot];
- if(s.softSig!==s.sig){ s.softSig=s.sig; const w=Math.ceil(FIG_CAST*p.asp)+12,c=s.cast.c,h=s.halo.c,from={x:p.m,y:p.m,w:p.asp*p.H,h:p.H};
-  if(c.width!==w){ c.width=w; c.height=FIG_CAST+12; h.width=Math.ceil(40*p.asp)+16; h.height=56;
-   s.cast.x=FIG_CAST*p.asp/2+6; s.halo.x=20*p.asp+8; }
-  figShadow(c,s.c,p.asp,4,from); const g=h.getContext('2d'),W=42.8*p.asp; g.globalCompositeOperation='source-over';
-  g.clearRect(0,0,h.width,56); g.globalAlpha=.085; // six faint stamps add up to the halo's .4
-  for(let i=0;i<6;i++)g.drawImage(s.c,from.x,from.y,from.w,from.h,s.halo.x-W/2+Math.cos(i*1.047)*1.7,8.4+Math.sin(i*1.047)*1.7,W,41.6);
-  g.globalAlpha=1; g.globalCompositeOperation='source-in'; g.fillStyle='#000'; g.fillRect(0,0,h.width,48.6); }
+/** Hero p in pose a, worked out again only when the pose changed. */
+function figPosed(p,a,slot,bare){ let s=POSED[slot]; const sig=p.name+p.kind+bare+figPoseKey(a);
+ if(!s){ const ks=Object.keys(POSED); if(ks.length>11)figUnpose(ks[0]); s=POSED[slot]={sig:'',ops:[],n:0,c:null,cSig:''}; }
+ if(s.sig!==sig){ s.sig=sig; s.n=figOps(p,a,bare,s.ops); }
  return s; }
-/** The figure drawSprite shows for an asset key and its options: {p, pic, halo, cast}, or null while it is not ready. */
+/** That pose as one picture. */
+function figPicture(p,s,art,tone){ const w=Math.ceil(p.asp*p.H)+2*p.m,h=p.H+2*p.m,sig=s.sig+tone;
+ if(s.cSig!==sig){ s.cSig=sig; const c=s.c||(s.c=figCanvas(1,1)); c.width=w; c.height=h; figLay(c.getContext('2d'),s.ops,s.n,art,p.ink); }
+ return {c:s.c,x:p.m+p.asp*p.H/2,y:p.m+p.H,H:p.H}; }
+/** The halo and the shadow that go with pose a: of the nearest point of the stride, or of the standing figure. */
+function figSoftOf(p,a){ if(!p.softs||!a)return p; const at=(v,n)=>Math.round(v*n)%n;
+ return a.run!=null?p.softs[FIG_LOOP+at(a.run,FIG_RUN)]:a.loop!=null?p.softs[at(a.loop,FIG_LOOP)]:a.start>.5?p.softs[0]
+  :a.stop<.5?p.softs[at(a.from||0,FIG_LOOP)]:p; }
+/** The figure drawSprite shows for an asset key and its options, or null while it is not ready: his soft shapes, pic() (one picture
+ *  of him) and lay(ctx,h) (him h px tall, his feet at 0, 0). */
 function figShown(src,o){ const p=figOf(src); if(!p||!p.kind)return null;
- const tone=figUnitTone(o),t=tone?figTone(p,tone):null,slot=o.slot||src;
- const a=o.pose||0,pic=!p.S?t?{...p.pic,c:t}:p.pic:figPosed(p,a,t||p.art,t?tone:'',slot,src.includes('_nl.'));
- const {halo,cast}=figSoftOf(p,a,slot); return {p,pic,halo,cast}; }
+ const tone=figUnitTone(o),t=tone?figTone(p,tone):null,a=o.pose||0,{halo,cast}=figSoftOf(p,a);
+ if(!p.S){ const q=t?{...p.pic,c:t}:p.pic; return {p,halo,cast,pic:()=>q,lay:(ctx,h)=>drawFig(ctx,q,h)}; }
+ const s=figPosed(p,a,o.slot||src,src.includes('_nl.')),art=t||p.art;
+ return {p,halo,cast,pic:()=>figPicture(p,s,art,t?tone:''),lay:(ctx,h)=>{ const T=ctx.getTransform(),k=h/p.H,x=p.m+p.asp*p.H/2,y=p.m+p.H;
+  const A=T.a*k,B=T.b*k,C=T.c*k,D=T.d*k; figLay(ctx,s.ops,s.n,art,p.ink,A,B,C,D,T.e-A*x-C*y,T.f-B*x-D*y); ctx.setTransform(T); }}; }
 
 /* ---- tones and glows ---- */
 /** A figure's art in another tone (a css filter: dimmed, drained, another hue), made once; until then null. */
@@ -220,7 +236,7 @@ const figUnitTone=o=>[figHue(o.tint),o.dim?FIG_DIM:o.down?FIG_DOWN:''].filter(Bo
 function figFight(C){ for(const u of [...C.heroes,...C.enemies]){ const p=figOf(u.img); if(!p||!p.kind)continue;
   figTone(p,figUnitTone({tint:u.tint,dim:true})); if(figHue(u.tint))figTone(p,figHue(u.tint)); if(u.dd)figTone(p,FIG_DOWN); } }
 /** Light around a figure that acts or can be chosen: its shape blurred wide in colour `col`, made once per colour. */
-function figGlow(p,pic,col){ if(p.glow[col])return p.glow[col]; const q=58/pic.H,u=pic.H/(p.S?480:600),P=104*u;
+function figGlow(p,shown,col){ if(p.glow[col])return p.glow[col]; const pic=shown(),q=58/pic.H,u=pic.H/(p.S?480:600),P=104*u;
  const W=(pic.c.width+2*P)*q,c=figCanvas(W,(pic.c.height+2*P)*q),g=c.getContext('2d');
  g.shadowColor=col; g.shadowBlur=46*u*q; g.shadowOffsetX=W+4; g.drawImage(pic.c,P*q-W-4,P*q,pic.c.width*q,pic.c.height*q);
  return p.glow[col]={c,x:(pic.x+P)*q,y:(pic.y+P)*q,H:pic.H*q}; }

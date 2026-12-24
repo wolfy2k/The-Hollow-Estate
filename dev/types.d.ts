@@ -40,7 +40,7 @@ interface Scene {
   // --- plates / draw bookkeeping
   explorePlateA?: number; standBlend?: number; _plateQ?: Array<() => void>;
   /** light holes queued this frame for the darkness mask, flat [x,y,rx,ry,alpha,...]; offscreen mask canvas */
-  _lightQ?: number[]; _darkCv?: HTMLCanvasElement;
+  _lightQ?: number[]; _darkCv?: HTMLCanvasElement; _darkSig?: string;
   /** per side (0 heroes, 1 enemies) figure bounds this frame: [minX,maxX,top,bottom] ×2, NaN = none */
   _figB?: number[];
   _intWarm?: number; /* frames idle in an estate room: paces intWarm */

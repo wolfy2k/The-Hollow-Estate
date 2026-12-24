@@ -26,18 +26,14 @@ function drawRoomObject(ctx,t,roomId,off,interactive){ const s=scene();
  const pulse=.8+.2*Math.sin(t*2.2);
  if(active&&interactive){ // interactive object: warm halo so it stays readable
   ctx.save();ctx.globalCompositeOperation='screen';
-  const og=ctx.createRadialGradient(x,y-110*k,8,x,y-110*k,(hover?230:210)*k);
-  og.addColorStop(0,`rgba(255,190,100,${(hover?.32:.16)+.07*pulse})`);og.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=og;ctx.beginPath();ctx.arc(x,y-110*k,(hover?230:210)*k,0,6.283);ctx.fill();ctx.restore(); }
+  layGlow(ctx,'255,190,100,1@0 255,170,80,0@1',x,y-110*k,(hover?230:210)*k,(hover?230:210)*k,(hover?.32:.16)+.07*pulse);
+  ctx.restore(); }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
  if(active&&interactive){ctx.strokeStyle=hover?'#ffd76a':`rgba(255,200,90,${.3*pulse+.16})`;ctx.lineWidth=(hover?3.4:2.4)/k;
  // a quiet "available" ring, not a button outline
   ctx.beginPath();ctx.ellipse(x,y+6,hover?98:92,hover?20:18,0,0,6.283);ctx.stroke();}
  // soft ground shadow (a gradient, not shadowBlur on every shape)
- ctx.save();ctx.translate(x,y+8);ctx.scale(1,.16);
- const osh=ctx.createRadialGradient(0,0,8,0,0,120);
- osh.addColorStop(0,'rgba(0,0,0,.7)');osh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=osh;ctx.beginPath();ctx.arc(0,0,120,0,6.283);ctx.fill();ctx.restore();
+ layGlow(ctx,'0,0,0,.7@0 0,0,0,0@1',x,y+8,120,19.2);
  drawRoomPropKind(ctx,t,room,x,y,spent);
  propGrade(ctx,room,x,y);
  ctx.restore();
@@ -103,9 +99,8 @@ function chestOpen(ctx,x,y,k,u,gl=1){
   ctx.fillStyle='#090604'; ctx.beginPath(); ctx.moveTo(x-66*k,hy); ctx.lineTo(x+66*k,hy); ctx.lineTo(x+60*k,hy-lift);
   ctx.lineTo(x-60*k,hy-lift);
   ctx.closePath(); ctx.fill();
-  const glow=(a,r)=>{ ctx.save(); ctx.globalCompositeOperation='screen'; const gg=ctx.createRadialGradient(x,hy-lift*.3,2,x,hy-lift*.3,r*k);
-   gg.addColorStop(0,`rgba(255,214,120,${a*e*gl})`); gg.addColorStop(1,'rgba(255,170,60,0)'); ctx.fillStyle=gg;
-   ctx.beginPath(); ctx.arc(x,hy-lift*.3,r*k,0,6.283); ctx.fill(); ctx.restore(); };
+  const glow=(a,r)=>{ ctx.globalCompositeOperation='screen';
+   layGlow(ctx,'255,214,120,1@0 255,170,60,0@1',x,hy-lift*.3,r*k,r*k,a*e*gl); ctx.globalCompositeOperation='source-over'; };
   glow(.85,110);
   ctx.save(); ctx.translate(x,hy-lift); ctx.scale(1,1-.22*e); ctx.translate(-x,-hy); ctx.drawImage(up,ox,oy,w,h); ctx.restore();
   glow(.3,70); }
@@ -299,13 +294,8 @@ function propGrade(ctx,room,x,y){
  // grade the prop into the room: a soft dusk vignette over its body and the
  // lantern's warm light on the side the party stands (feathered, no edges)
  if(room.type!=='boss'){ const cxp=x,cyp=y-96;
-  const pv=ctx.createRadialGradient(cxp,cyp,10,cxp,cyp,150);
-  pv.addColorStop(0,'rgba(4,8,14,.20)');pv.addColorStop(.7,'rgba(4,8,14,.10)');pv.addColorStop(1,'rgba(4,8,14,0)');
-  ctx.fillStyle=pv;ctx.fillRect(cxp-150,cyp-150,300,300);
-  ctx.save();ctx.globalCompositeOperation='screen';
-  const lx0=x-76,pl=ctx.createRadialGradient(lx0,cyp,6,lx0,cyp,130);
-  pl.addColorStop(0,'rgba(255,196,120,.16)');pl.addColorStop(1,'rgba(255,196,120,0)');
-  ctx.fillStyle=pl;ctx.fillRect(lx0-130,cyp-130,260,260);ctx.restore(); }
+  layGlow(ctx,'4,8,14,.20@0 4,8,14,.10@.7 4,8,14,0@1',cxp,cyp,150);
+  ctx.save(); ctx.globalCompositeOperation='screen'; layGlow(ctx,'255,196,120,.16@0 255,196,120,0@1',x-76,cyp,130); ctx.restore(); }
 }
 /* Name plate above the interactive object, measured to fit and kept clear of the door plaques. */
 function objectLabel(ctx,t,s,room,x,y,k,active,interactive){

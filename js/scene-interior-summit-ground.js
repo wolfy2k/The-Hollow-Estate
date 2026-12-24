@@ -71,26 +71,27 @@ function sumCairn(q,x,y,r,sd){ let yy=y;
 function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),band=summitBand(),rm=reducedMotion();
  sumSky(ctx,rm?0:t,camX,band,horY); const far=sumFarTile(band,horY),gi=sumGiantsTile(band,horY);
  if(band<2)sumScroll(ctx,gi,camX,.02,horY-far.height*.3-gi.height+8);
- sumValley(ctx,rm?0:t,camX,band,horY); sumScroll(ctx,far,camX,.05,horY-far.height+6);
+ sumValley(ctx,rm?0:t,camX,band,horY);
+ layRest(ctx,'land',!s.walking&&!s.transit,`${camX}|${band}`,g=>sumLand(g,camX,band,horY),
+  Math.min(horY-far.height,FLOOR-sumForestTile(band,horY).height,FLOOR-sumShoulderTile(band).height));
+ bgDim(ctx,.28); bgSnow(s,dt); summitLive(ctx,t,{top:L.stageTop},s,dt); }
+/** From the far ranges to the snow at the party's feet: what lies still while the party stands. */
+function sumLand(ctx,camX,band,horY){ const far=sumFarTile(band,horY); sumScroll(ctx,far,camX,.05,horY-far.height+6);
  const fh=sumFoothillTile(band,horY); sumScroll(ctx,fh,camX,.14,horY+(FLOOR-horY)*.3-fh.height*.4);
  const fo=sumForestTile(band,horY),sh=sumShoulderTile(band),gTop=FLOOR-14;
  sumScroll(ctx,fo,camX,.28,FLOOR-fo.height+22);
- if(band){ const fg=ctx.createLinearGradient(0,L.stageTop,0,FLOOR); fg.addColorStop(0,`rgba(130,140,158,${band===2?.1:0})`); // cloud on the
-  fg.addColorStop(1,`rgba(130,140,158,${band===2?.42:.16})`); ctx.fillStyle=fg; ctx.fillRect(-VW,L.stageTop,VW*3,FLOOR-L.stageTop);
- } // ridge
+ if(band)layWash(ctx,'summist',`${band}`,-VW,L.stageTop,VW*3,FLOOR-L.stageTop,1,f=>layStops(f,
+  band===2?'130,140,158,.1@0 130,140,158,.42@1':'130,140,158,0@0 130,140,158,.16@1')); // cloud on the ridge
  if(band){ const mi=sumMistTile(band); sumScroll(ctx,mi,camX,.45,gTop-mi.height+8); }
  sumScroll(ctx,sh,camX,.62,gTop-sh.height+16);
  if(PORTRAIT){ const eg=sumGroundTile(band,EFLOOR+20); ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,gTop-EFLOOR-12);
   ctx.clip(); sumScroll(ctx,eg,camX,.8,EFLOOR+20,SUM_GPX); ctx.restore(); }
  sumScroll(ctx,sumGroundTile(band,gTop),camX,1,gTop,SUM_GPX); sumWaymarks(ctx,camX,FLOOR-4);
- if(band===2){ ctx.fillStyle='rgba(150,160,174,.1)'; ctx.fillRect(-VW,-240,VW*3,VH+480); } // the blizzard's white-out
- bgStepBack(ctx,.28);
- bgEdgeVignette(ctx); bgSnow(s,dt); summitLive(ctx,t,{top:L.stageTop},s,dt); }
+ if(band===2){ ctx.fillStyle='rgba(150,160,174,.1)'; ctx.fillRect(-VW,-240,VW*3,VH+480); } } // the blizzard's white-out
 /** In front of the heroes: spindrift skimming the ground. */
 function drawSummitFront(ctx,t){ const camX=scene().camX||0,band=summitBand();
  if(!PORTRAIT&&VH-FLOOR>150){ const f=sumFrontTile(band); sumScroll(ctx,f,camX,1.3,VH-f.height+34); }
  if(reducedMotion())return; const k=1+(EXP.storm||0)*.15; ctx.save(); ctx.globalCompositeOperation='screen';
- for(let i=0;i<4;i++){ const fx=extWrap(i*390-t*(70+i*24)*k-camX*1.1,VW+520)-260; ctx.save(); ctx.translate(fx,FLOOR+2+i*9);
-  ctx.scale(1,.13); const g=ctx.createRadialGradient(0,0,6,0,0,220); g.addColorStop(0,'rgba(220,236,255,.14)');
-  g.addColorStop(1,'rgba(220,236,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,220,0,6.283); ctx.fill(); ctx.restore(); }
+ for(let i=0;i<4;i++){ const fx=extWrap(i*390-t*(70+i*24)*k-camX*1.1,VW+520)-260;
+  layGlow(ctx,'220,236,255,.14@0 220,236,255,0@1',fx,FLOOR+2+i*9,220,28.6); }
  ctx.restore(); }

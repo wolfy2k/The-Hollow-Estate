@@ -55,14 +55,10 @@ function drawExteriorBG(ctx,t,dt){
  const band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
  const moon=extDrawSky(ctx,t,camX,band,horY);
  extDrawMountains(ctx,t,camX,band,horY);
- extDrawRidgesAndShafts(ctx,camX,band,horY);
- extDrawMidForest(ctx,camX,band);
- extDrawRoadside(ctx,s,camX);
- extDrawRoad(ctx,s,camX);
- extDrawFrozenStream(ctx,t,s,camX,moon,extSceneLights(s),band);
+ extDrawLand(ctx,s,camX,band,horY);
+ extDrawRoadLight(ctx); extDrawFrozenStream(ctx,t,s,camX,moon,extSceneLights(s),band);
  extCampAtmosphere(ctx,t,s,dt);
- bgStepBack(ctx,.28);
- bgEdgeVignette(ctx);
+ bgDim(ctx,.28);
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);
  if(band>=1&&!reducedMotion()&&fxRandom()<(band===2?.85:.35)*dt*60&&s.particles.length<440&&(s.frameMs||16)<26){
@@ -70,6 +66,12 @@ function drawExteriorBG(ctx,t,dt){
    vy:FR(band===2?78:42,band===2?148:88),life:FR(2.2,4.6),max:4.6,col:'232,242,255',size:FR(1.0,2.8),grav:0,snow:true});
  }
 }
+/** Everything from the wooded ridges down to the water's face: one picture while the party stands. */
+function extDrawLand(ctx,s,camX,band,horY){ const f=extForest(),top=Math.min(FLOOR-(FLOOR-horY)*1.1,f.baseY-352*f.scaleRef)-24;
+ const still=!s.walking&&!s.transit&&s.hoverDoor==null,C=EXP&&EXP.combat,p0=C?heroPos(0):partyPos(0);
+ layRest(ctx,'land',still,`${camX}|${band}|${(EXP&&EXP.depth)||0}|${C?1:0}|${p0.x}|${EXP&&EXP.party?EXP.party.length:4}`,g=>{
+  extDrawRidgesAndShafts(g,camX,band,horY); extDrawMidForest(g,camX,band); extDrawRoadside(g,s,camX); extDrawRoad(g,camX);
+  extDrawWater(g,camX,band); },top); }
 /* Foreground pass drawn IN FRONT OF heroes: organic parallax trunks, reeds, spindrift, flare. */
 function drawExteriorForeground(ctx,t,dt){
  const s=scene(),rm=reducedMotion(),camX=s.camX||0,walkA=clamp(s.walking||0,0,1);
@@ -78,9 +80,8 @@ function drawExteriorForeground(ctx,t,dt){
  const topY=L.stageTop-84;
  ctx.save();
  // subtle upper corner overhanging spruce boughs
- ctx.fillStyle='#040810';
- ctx.fillRect(-20,topY-120,bough.width*bs+20,126);
- ctx.fillRect(VW-bough.width*bs,topY-120,bough.width*bs+20,126);
+ if(LAY_F+topY*LAY_PX>-2*LAY_PX){ ctx.fillStyle='#040810'; // (only when the camera shows what is above them)
+  ctx.fillRect(-20,topY-120,bough.width*bs+20,126); ctx.fillRect(VW-bough.width*bs,topY-120,bough.width*bs+20,126); }
  ctx.drawImage(bough,-6+sway,topY+4,bough.width*bs,bough.height*bs);
  ctx.save(); ctx.translate(VW+6-sway,topY+4); ctx.scale(-1,1);
  ctx.drawImage(bough,0,0,bough.width*bs,bough.height*bs); ctx.restore();
@@ -93,15 +94,16 @@ function drawExteriorForeground(ctx,t,dt){
  if(!PORTRAIT&&FLOOR+44<VH){
   const rScroll=camX*1.24,rStep=165;
   const i0=Math.floor((rScroll-100)/rStep),i1=Math.ceil((rScroll+VW+100)/rStep);
-  ctx.globalAlpha=.86; ctx.strokeStyle='#050912'; ctx.lineWidth=2.3; ctx.lineCap='round';
+  ctx.globalAlpha=.86; ctx.strokeStyle='#050912'; ctx.lineWidth=2.3; ctx.lineCap='round'; ctx.beginPath();
   for(let i=i0;i<=i1;i++){
    if(extHash(i*19.1)<.46)continue;
    const bx=i*rStep-rScroll+extHash(i*7.7)*80,by=VH+8;
    for(let b=-2;b<=2;b++){
     const bh=26+extHash(i*11+b*3)*34,lean=b*8+(rm?0:Math.sin(t*1.4+i+b)*3);
-    ctx.beginPath(); ctx.moveTo(bx+b*5,by); ctx.quadraticCurveTo(bx+b*6+lean*.5,by-bh*.55,bx+b*5+lean,by-bh); ctx.stroke();
+    ctx.moveTo(bx+b*5,by); ctx.quadraticCurveTo(bx+b*6+lean*.5,by-bh*.55,bx+b*5+lean,by-bh);
    }
   }
+  ctx.stroke();
  }
  ctx.restore();
  // ground-skimming spindrift snow gusts (intensifies in band 2 storm)
@@ -110,10 +112,7 @@ function drawExteriorForeground(ctx,t,dt){
   const gusts=band===2?5:3;
   for(let i=0;i<gusts;i++){
    const fx=extWrap(i*370-t*(56+band*38+i*20+walkA*90)-camX*1.12,VW+520)-260;
-   ctx.save(); ctx.translate(fx,FLOOR+1+i*10); ctx.scale(1,.13);
-   const sg=ctx.createRadialGradient(0,0,6,0,0,215);
-   sg.addColorStop(0,`rgba(214,234,254,${band===2?.16:.11})`); sg.addColorStop(1,'rgba(210,232,252,0)');
-   ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(0,0,215,0,6.283); ctx.fill(); ctx.restore();
+   layGlow(ctx,'214,234,254,1@0 210,232,252,0@1',fx,FLOOR+1+i*10,215,28,band===2?.16:.11);
   }
   ctx.restore();
  }
@@ -150,10 +149,7 @@ function extDrawFlare(ctx,s,dt){
  const p=clamp(1-s.flareT/1.35,0,1),lp=partyPos(0),inten=Math.sin(p*Math.PI);
  const fx=lp.x+(VW*.62-lp.x)*p,fy=FLOOR-L.sprite*.7-(FLOOR-L.stageTop-40)*Math.pow(p,.78);
  ctx.save(); ctx.globalCompositeOperation='screen';
- const skyG=ctx.createRadialGradient(fx,fy,8,fx,fy,Math.max(VW,VH)*.55);
- skyG.addColorStop(0,`rgba(255,220,160,${.75*inten})`);
- skyG.addColorStop(.28,`rgba(255,96,64,${.38*inten})`); skyG.addColorStop(1,'rgba(220,48,36,0)');
- ctx.fillStyle=skyG; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ layGlow(ctx,'255,220,160,.75@0 255,96,64,.38@.28 220,48,36,0@1',fx,fy,Math.max(VW,VH)*.55,Math.max(VW,VH)*.55,inten);
  ctx.strokeStyle=`rgba(255,165,110,${.6*inten})`; ctx.lineWidth=3;
  ctx.beginPath(); ctx.moveTo(lp.x,FLOOR-L.sprite*.6); ctx.quadraticCurveTo((lp.x+fx)/2,fy+60,fx,fy); ctx.stroke();
  ctx.fillStyle='#fff6dc'; ctx.beginPath(); ctx.arc(fx,fy,6+inten*5,0,6.283); ctx.fill();

@@ -159,43 +159,37 @@ function exploreLantern(ctx,t,s,sit=0){
  const hx=fp.x+(PORTRAIT?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
  const d=(LANT_CHAIN+LANT_DROP)*K,lx=hx-Math.sin(ang)*d,ly=hy+Math.cos(ang)*d; // the glass centre
  const haloR=(62+26*torchL)*(.45+.44*K),haloA=.36*(.16+.84*torchL);
- const lg=ctx.createRadialGradient(lx,ly,4,lx,ly,haloR);
- lg.addColorStop(0,`rgba(255,200,100,${haloA})`);
- lg.addColorStop(.35,`rgba(255,160,60,${haloA*.38})`);
- lg.addColorStop(1,'rgba(255,140,40,0)');
- ctx.globalCompositeOperation='screen';ctx.fillStyle=lg;
- ctx.beginPath();ctx.arc(lx,ly,haloR,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
+ ctx.globalCompositeOperation='screen';
+ layGlow(ctx,'255,200,100,1@0 255,160,60,.38@.35 255,140,40,0@1',lx,ly,haloR,haloR,haloA); ctx.globalCompositeOperation='source-over';
  ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);ctx.scale(K,K);
- lanternHang(ctx,torchL,t,rmL);
+ layPart(ctx,'lantchain','',-4,-6,8,14,lanternChain,1.5); lanternScene(ctx,0,LANT_CHAIN+LANT_DROP,torchL,t,rmL);
  ctx.restore();
  s.lanternAt={x:lx,y:ly}; // oil animation anchor
  ctx.restore();
 }
+/** The lantern in the scene: its brass and its glass are painted once, its flame lives (lanternBody draws the same all anew). */
+function lanternScene(ctx,lx,ly,torchL,t,rmL){ const lit=Math.round(torchL*50)/50;
+ ctx.save(); ctx.translate(lx,ly); layPart(ctx,'lantbrass','',-14,-34,28,52,g=>{ lanternTop(g); lanternFrame(g); },1.5);
+ lanternPanes(ctx,lit,t,rmL); ctx.globalCompositeOperation='screen';
+ layGlow(ctx,'255,190,90,.2@0 255,160,60,0@1',0,4,15,15,torchL); ctx.restore(); }
+/** Its glass, centred on (0,0): the dark panes with their light, the flame, then what lies in front of it. */
+function lanternPanes(ctx,torchL,t,rmL){
+ const pulse=lanternPulse(torchL,t,rmL),lit=Math.round(torchL*50)/50,q=Math.round(pulse*20)/20;
+ layPart(ctx,'lantback',`${lit}|${q}`,-7,-10.5,14,21.5,g=>lanternGlassBack(g,0,0,lit,q),1.5);
+ if(lit>0)lanternFlame(ctx,0,10.5,20.5*torchL,torchL,t,rmL,pulse);
+ layPart(ctx,'lantfront','',-7,-10.5,14,21.5,g=>lanternGlassFront(g,0,0),1.5); }
 function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
  // rank badges on the floor: numbered diamonds, front rank brightest,
  // with a chevron pointing toward the opposing line
  const targeting=C.phase==='player'&&C.selSkill!=null;
  const tgts=targeting?validTargets(activeUnit(),curSkill()):[];
  const badge=(u,i,hero)=>{ const x=u.homeX+(compactCombatRanks()?L.spacing*.4:0),y=combatBadgeY(u);
-  const front=i===0, col=hero?'232,207,148':'255,150,130';
+  const col=hero?'232,207,148':'255,150,130';
   const isT=tgts.includes(u),isA=C.activeUid===u.uid;
   if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';
    ctx.lineWidth=2; if(isT)ctx.setLineDash([4,3]);
    ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
-  ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
-  const d=front?13.5:11.5;
-  ctx.fillStyle='rgba(4,7,12,.86)';ctx.fillRect(-d/2-2.2,-d/2-2.2,d+4.4,d+4.4);
-  ctx.fillStyle=front?`rgba(${col},.96)`:'rgba(10,14,20,.94)';
-  ctx.fillRect(-d/2,-d/2,d,d);
-  ctx.strokeStyle=`rgba(${col},${front?1:.78})`;ctx.lineWidth=1.5;ctx.strokeRect(-d/2,-d/2,d,d);
-  ctx.restore();
-  ctx.font='900 12.5px Cinzel,serif';ctx.textAlign='center';
-  if(!front){ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(String(i+1),x,y+4.3);}
-  ctx.fillStyle=front?'#140d04':'#fff4d6';ctx.fillText(String(i+1),x,y+4.3);
-  ctx.font='900 10.5px Cinzel,serif';ctx.fillStyle=`rgba(${col},.92)`;
-  const dir=PORTRAIT?(hero?'▲':'▼'):(hero?'▶':'◀');
-  const cx=PORTRAIT?x+17:(hero?x+17:x-17);
-  if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);} };
+  layStill(ctx,'badge'+hero+i,''+PORTRAIT,x-26,y-14,52,28,g=>rankBadge(g,x,y,i,hero,col)); };
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));
  drawGuardLinks(ctx,C,t,reducedMotion());
@@ -206,6 +200,21 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // 
  const pq=scene()._plateQ||[]; scene()._plateQ=[]; pq.forEach(f=>f());
  drawOpenSigns(ctx,C); drawOmenSigns(ctx,omen,t); omenGlow(ctx,C,omen);
 }
+/** Rank i's diamond, the front one bright with a chevron toward the other line. */
+function rankBadge(ctx,x,y,i,hero,col){ const front=i===0,d=front?13.5:11.5;
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+ ctx.fillStyle='rgba(4,7,12,.86)';ctx.fillRect(-d/2-2.2,-d/2-2.2,d+4.4,d+4.4);
+ ctx.fillStyle=front?`rgba(${col},.96)`:'rgba(10,14,20,.94)';
+ ctx.fillRect(-d/2,-d/2,d,d);
+ ctx.strokeStyle=`rgba(${col},${front?1:.78})`;ctx.lineWidth=1.5;ctx.strokeRect(-d/2,-d/2,d,d);
+ ctx.restore();
+ ctx.font='900 12.5px Cinzel,serif';ctx.textAlign='center';
+ if(!front){ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(String(i+1),x,y+4.3);}
+ ctx.fillStyle=front?'#140d04':'#fff4d6';ctx.fillText(String(i+1),x,y+4.3);
+ if(!front)return;
+ ctx.font='900 10.5px Cinzel,serif';ctx.fillStyle=`rgba(${col},.92)`;
+ const dir=PORTRAIT?(hero?'▲':'▼'):(hero?'▶':'◀'),cx=PORTRAIT?x+17:(hero?x+17:x-17);
+ ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8); }
 function drawEffects(ctx,t,dt){ const s=scene();
  fxRings(ctx,s,dt); fxProjectiles(ctx,s,t,dt); fxSlashes(ctx,s,dt); fxImpacts(ctx,s,dt); fxMoments(ctx,s,dt);
  fxParticles(ctx,s,t,dt); // scene-fx-draw.js

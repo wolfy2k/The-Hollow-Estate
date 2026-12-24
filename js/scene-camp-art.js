@@ -131,29 +131,22 @@ function campCarriageSprite(){ return campBake('carriage2',280,196,g=>{ g.transl
 }); }
 const CAMP_TONGUES=[[0,1,0,1],[-9,.72,1.3,.8],[9,.78,2.6,.85],[-15,.5,3.7,.6],[15,.46,4.9,.62],[-4,.86,5.8,.7],[5,.9,.7,.66]];
 function campFlames(ctx,t,fl,rm){
- const tongue=(cx,wd,ht,sway)=>{ ctx.beginPath(); ctx.moveTo(cx,-3);
+ const tongue=(cx,wd,ht,sway)=>{ ctx.moveTo(cx,-3);
   ctx.bezierCurveTo(cx-wd*1.5,-3-ht*.08,cx-wd*.9+sway*.2,-ht*.55,cx+sway,-ht);
-  ctx.bezierCurveTo(cx+wd*.6+sway*.5,-ht*.6,cx+wd*1.5,-3-ht*.1,cx,-3); ctx.closePath(); ctx.fill(); };
+  ctx.bezierCurveTo(cx+wd*.6+sway*.5,-ht*.6,cx+wd*1.5,-3-ht*.1,cx,-3); ctx.closePath(); };
  for(const {ht,wd,c0,c1,n} of [{ht:62,wd:17,c0:'rgba(196,52,20,.95)',c1:'rgba(120,24,10,0)',n:7},
   {ht:48,wd:13,c0:'rgba(255,128,40,.95)',c1:'rgba(230,80,26,0)',n:5},{ht:30,wd:9,c0:'rgba(255,246,206,1)',c1:'rgba(255,200,100,0)',n:3}]){
   const gr=ctx.createLinearGradient(0,-4,0,-ht*1.05); gr.addColorStop(0,c0); gr.addColorStop(.3,c0); gr.addColorStop(1,c1);
-  ctx.fillStyle=gr;
+  ctx.fillStyle=gr; ctx.beginPath();
   for(let i=0;i<n;i++){ const [ox,hk,ph,wk]=CAMP_TONGUES[i],lick=rm?1:.82+.22*Math.sin(t*(7.3+i*.9)+ph);
    const sway=rm?0:Math.sin(t*5.2+ph*1.7)*5*hk;
-   tongue(ox*(wd/14),wd*wk,ht*hk*lick*fl,sway); } }
- ctx.save(); ctx.globalCompositeOperation='lighter';
- const bl=ctx.createRadialGradient(0,-12,1,0,-12,26);
- bl.addColorStop(0,`rgba(255,220,150,${.55*fl})`); bl.addColorStop(1,'rgba(255,140,50,0)');
- ctx.fillStyle=bl; ctx.beginPath(); ctx.ellipse(0,-12,26,20,0,0,6.283); ctx.fill(); ctx.restore();
+   tongue(ox*(wd/14),wd*wk,ht*hk*lick*fl,sway); }
+  ctx.fill(); }
+ ctx.globalCompositeOperation='lighter'; layGlow(ctx,'255,220,150,.55@0 255,140,50,0@1',0,-12,26,20,fl);
+ ctx.globalCompositeOperation='source-over';
 }
-/** Live campfire: charred bed, inked hearth stones, crossed logs with glowing ends, three flame layers and rising embers. */
-function campFireArt(ctx,t,x,y,sc){
- const rm=reducedMotion(),fl=.86+.16*(rm?0:Math.sin(t*7.4)+.5*Math.sin(t*12.1));
- ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc);
- ctx.save(); ctx.globalCompositeOperation='screen';
- const fg=ctx.createRadialGradient(0,-24,4,0,-24,142*fl);
- fg.addColorStop(0,'rgba(255,210,112,.9)'); fg.addColorStop(.45,'rgba(255,128,48,.42)'); fg.addColorStop(1,'rgba(255,100,30,0)');
- ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(0,-24,142*fl,0,6.283); ctx.fill(); ctx.restore();
+/** What does not move of it: the charred bed, the stones and the crossed logs. */
+function campHearth(ctx){
  ctx.fillStyle='rgba(12,8,7,.9)'; ctx.beginPath(); ctx.ellipse(0,-1,25,5.5,0,0,6.283); ctx.fill();
  for(let i=0;i<9;i++){
   const a=Math.PI*(.02+i*.12),sx=Math.cos(a)*22,sy=-2+Math.sin(a)*3.8,rx=5+extHash(i*3.1)*3.4,ry=3.4+extHash(i*5.7)*1.6;
@@ -166,11 +159,17 @@ function campFireArt(ctx,t,x,y,sc){
  for(const [x0,y0,x1,y1] of [[-16,-3,14,-12],[16,-3,-14,-12],[-6,-2,8,-16]]){
   ctx.strokeStyle='#150d07'; ctx.lineWidth=6.8; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
   ctx.strokeStyle='#4e3420'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(x0,y0-1.5); ctx.lineTo(x1,y1-1.5); ctx.stroke();
-  ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); ctx.arc(x0,y0,2.7,0,6.283); ctx.fill();
  }
+}
+/** Live campfire: charred bed, inked hearth stones, crossed logs with glowing ends, three flame layers and rising embers. */
+function campFireArt(ctx,t,x,y,sc){
+ const rm=reducedMotion(),fl=.86+.16*(rm?0:Math.sin(t*7.4)+.5*Math.sin(t*12.1));
+ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc);
+ ctx.globalCompositeOperation='screen';
+ layGlow(ctx,'255,210,112,.9@0 255,128,48,.42@.45 255,100,30,0@1',0,-24,142*fl); ctx.globalCompositeOperation='source-over';
+ layPart(ctx,'hearth','',-32,-24,64,34,g=>campHearth(g));
+ for(const [ex,ey] of [[-16,-3],[16,-3],[-6,-2]])layDot(ctx,'255,126,42',ex,ey,2.7,.8*fl); // the logs' glowing ends
  campFlames(ctx,t,fl,rm);
- if(!rm){ ctx.fillStyle='#ffc46a';
-  for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;
-   ctx.globalAlpha=(1-ph)*.9; ctx.beginPath(); ctx.arc(Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5),0,6.283); ctx.fill(); }
-  ctx.globalAlpha=1; }
+ if(!rm)for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;
+  layDot(ctx,'255,196,106',Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5),(1-ph)*.9); }
  ctx.restore(); }

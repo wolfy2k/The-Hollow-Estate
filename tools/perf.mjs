@@ -64,30 +64,35 @@ async function open(B, name, dpr) { const s = SCENES[name];
   await B.cdp('Page.navigate', { url: `${pathToFileURL(join(ROOT, 'index.html')).href}?${s.q ? 'dev=1&seed=1&' + s.q : 'dev=1'}` });
   for (let i = 0; i < 300 && !(await B.ev(s.q ? 'Boolean(window.__fixtureReady)' : "Boolean(document.querySelector('.title,#title,.title-screen,[data-act]'))")); i++) await sleep(100); }
 
-/** One scene: how long the first pictures keep coming, then the counts of ~1.5 s of play. */
+/** Everything the game gets ready in the background (the party's figures, the foes of the road) is a load of its own, over within
+ *  seconds: no more foes are asked for, and what is under way is finished at once. True when nobody on stage is still waited for. */
+const CALM = `(()=>{ if(typeof figRound==='undefined'||!EXP)return true; figRound++;
+  while(figQ.length){ const q=figQ.shift(); while(!q.job.next().done); } return [...figStage].every(n=>PUPPETS[n].kind); })()`;
+const calm = async B => { for (let i = 0; i < 80 && !(await B.ev(CALM)); i++) await sleep(100); };
+/** One scene: once its first pictures are there, the counts of ~1.5 s of play. */
 async function count(B, name) { const s = SCENES[name]; await open(B, name, 2.625);
-  const t0 = Date.now(); await sleep(1200); // settled = no new picture for 0.7 s (at most 6 s)
-  while (Date.now() - t0 < 6000 && await B.ev('performance.now()-__PF.last<700')) await sleep(100);
-  await B.ev(`__PF.wrap(${JSON.stringify(PASSES)})`);
-  if (s.act) { await B.ev(s.act + ';0'); await sleep(500); }
+  const t0 = Date.now(); await sleep(s.page ? 1700 : 900); await calm(B); // settled = no new picture for 0.7 s (at most 6 s)
+  while (Date.now() - t0 < 6000 && await B.ev('__PF.quiet()<700')) await sleep(100); await calm(B);
+  await B.ev(`__PF.wrap(${JSON.stringify(PASSES)})`); if (!s.page) await B.ev('__PF.clock()');
+  if (s.act) { await B.ev(s.act + ';0'); await sleep(s.page ? 500 : 900); }
   if (s.page && s.act) await sleep(1000);
   const [r0] = await metric(B, 'RecalcStyleCount'), t1 = Date.now(); await B.ev('__PF.start()');
-  await sleep(1500); if (!s.page) for (let i = 0; i < 200 && (await B.ev('__PF.frames')) < 12; i++) await sleep(100);
+  await sleep(1500); if (!s.page) for (let i = 0; i < 200 && (await B.ev('__PF.frames')) < 30; i++) await sleep(100);
   const [r1] = await metric(B, 'RecalcStyleCount'), secs = (Date.now() - t1) / 1000, anims = await B.ev('__PF.busyAnims()');
   await B.cdp('HeapProfiler.collectGarbage'); const F = await B.ev('__PF.stop()'), sum = k => Object.values(F.rows).reduce((a, r) => a + r[k], 0), n = Math.max(1, F.frames);
   return { name, page: !!s.page, calls: s.page ? 0 : Math.round((sum('calls') + sum('off')) / n), fill: s.page ? 0 : +((sum('area') + sum('offArea')) / n / F.screen).toFixed(1),
-    grad: Math.round(sum('grad') / n), costly: +(sum('costly') / n).toFixed(1), made: F.made, mb: Math.round(F.held), images: Math.round(F.images),
+    grad: Math.round(sum('grad') / n), costly: +(sum('costly') / n).toFixed(1), fresh: +(sum('fresh') / n).toFixed(1), made: F.made, mb: Math.round(F.held), images: Math.round(F.images),
     styles: s.page ? Math.round((r1 - r0) / secs) : 0, anims, rows: F.rows, n, screen: F.screen }; }
 
 /** Main-thread CPU ms per frame (thread time, so waiting for the painter does not count), at a tiny canvas: script + hand-over. */
-async function cpu(B, name) { const s = SCENES[name]; await open(B, name, .3); await sleep(6000); if (s.act) { await B.ev(s.act + ';0'); await sleep(400); }
+async function cpu(B, name) { const s = SCENES[name]; await open(B, name, .3); await sleep(1700); await calm(B); await sleep(1500); if (s.act) { await B.ev(s.act + ';0'); await sleep(400); }
   const ev = []; B.on.set('Tracing.dataCollected', p => ev.push(...p.value));
   await B.cdp('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'toplevel', 'disabled-by-default-devtools.timeline'] } });
-  await sleep(2500); const end = new Promise(r => B.on.set('Tracing.tracingComplete', r)); await B.cdp('Tracing.end'); await end;
+  await sleep(2000); const end = new Promise(r => B.on.set('Tracing.tracingComplete', r)); await B.cdp('Tracing.end'); await end;
   const key = e => e.pid + ':' + e.tid, mains = ev.filter(e => e.name === 'thread_name' && e.args.name === 'CrRendererMain').map(key);
   const busy = k => ev.reduce((a, e) => a + (e.name === 'RunTask' && key(e) === k ? e.tdur || 0 : 0), 0), main = mains.sort((a, b) => busy(b) - busy(a))[0];
   const frames = ev.filter(e => e.name === 'FireAnimationFrame' && key(e) === main).length || 1;
-  return { frame: s.page ? null : busy(main) / 1000 / frames, load: busy(main) / 1e6 / 2.5 * 100 }; }
+  return { frame: s.page ? null : busy(main) / 1000 / frames, load: busy(main) / 1e6 / 2 * 100 }; }
 
 const names = args.filter(a => SCENES[a]), todo = names.length ? names : Object.keys(SCENES), res = {};
 const jobs = Math.max(1, Math.min(todo.length, +opt('jobs', Math.min(4, cpus().length))));
@@ -102,11 +107,11 @@ for (const n of todo) { const r = res[n]; if (!r) continue;
   const lim = { ...BUDGET, ...(BUDGET[n] || {}) }; for (const k of ['calls', 'fill', 'made', 'mb', 'styles']) if (r[k] > lim[k]) over.push(`${n}: ${k} ${r[k]} > ${lim[k]}`);
   if (r.anims.length > lim.anims) over.push(`${n}: animations on the main thread: ${r.anims.join(', ')}`);
   if (flag('json')) continue;
-  console.log(n.padEnd(11) + (r.page ? `page updates ${String(r.styles).padStart(3)}/s`.padEnd(46) : `calls ${String(r.calls).padStart(4)}  screens ${String(r.fill).padStart(5)}  gradients ${String(r.grad).padStart(4)}`.padEnd(46))
+  console.log(n.padEnd(11) + (r.page ? `page updates ${String(r.styles).padStart(3)}/s`.padEnd(46) : `calls ${String(r.calls).padStart(4)}  screens ${String(r.fill).padStart(5)}  gradients ${String(r.grad).padStart(3)}  waits ${r.fresh.toFixed(1).padStart(4)}`.padEnd(56))
     + `made ${String(r.made).padStart(3)}  canvases ${String(r.mb).padStart(4)} MB  images ${String(r.images).padStart(3)} MB${r.costly ? '  blur/filter ' + r.costly : ''}`
     + (r.cpu ? `  CPU ${r.cpu.frame == null ? r.cpu.load.toFixed(0) + '%' : r.cpu.frame.toFixed(1) + ' ms/frame'}` : '') + (r.anims.length ? '  main-thread anims: ' + r.anims.slice(0, 3).join(' ') : ''));
   if (flag('detail') && !r.page) for (const [k, v] of Object.entries(r.rows).sort((a, b) => b[1].area + b[1].offArea - a[1].area - a[1].offArea).slice(0, 18))
-    console.log(`    ${k.padEnd(24)} calls ${(v.calls / r.n).toFixed(0).padStart(4)}  screens ${(v.area / r.n / r.screen).toFixed(2)}  off ${(v.off / r.n).toFixed(0).padStart(3)} / ${(v.offArea / r.n / r.screen).toFixed(2)}  gradients ${(v.grad / r.n).toFixed(0)}`); }
+    console.log(`    ${k.padEnd(24)} calls ${(v.calls / r.n).toFixed(0).padStart(4)}  screens ${(v.area / r.n / r.screen).toFixed(2)}  waits ${(v.fresh / r.n).toFixed(1)}  off ${(v.off / r.n).toFixed(0).padStart(3)} / ${(v.offArea / r.n / r.screen).toFixed(2)}  gradients ${(v.grad / r.n).toFixed(0)}`); }
 if (flag('json')) console.log(JSON.stringify(res, (k, v) => k === 'rows' ? undefined : v));
 for (const e of [...errs, ...over]) console.log('  OVER ' + e);
 console.log(`PERF ${errs.length || over.length ? 'FAIL' : 'PASS'} ${todo.length - new Set([...errs, ...over].map(x => x.split(':')[0])).size}/${todo.length} in ${((Date.now() - t0) / 1000).toFixed(0)}s`);

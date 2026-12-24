@@ -9,14 +9,11 @@ function extPropKiln(ctx,t,x,y){
  ctx.drawImage(sp,x-140,y-158,sp.width/CAMP_PX,sp.height/CAMP_PX);
  const rm=reducedMotion(),fl=rm?.85:.75+.2*Math.sin(t*4.3)+.08*Math.sin(t*9.7);
  ctx.save(); ctx.globalCompositeOperation='lighter';
- for(const [vx,vy] of EXT_KILN_VENTS){ const vg=ctx.createRadialGradient(x+vx,y+vy,0,x+vx,y+vy,9);
-  vg.addColorStop(0,`rgba(255,150,60,${.75*fl})`); vg.addColorStop(1,'rgba(255,90,30,0)');
-  ctx.fillStyle=vg; ctx.beginPath(); ctx.arc(x+vx,y+vy,9,0,6.283); ctx.fill(); }
+ for(const [vx,vy] of EXT_KILN_VENTS)layGlow(ctx,'255,150,60,.75@0 255,90,30,0@1',x+vx,y+vy,9,9,fl);
  ctx.restore();
  if(!rm)for(let i=0;i<7;i++){ const ph=(t*.14+i/7)%1,r=10+ph*30;                 // soft smoke drifting off the crown
-  const px=x+4+ph*40+Math.sin(t*.7+i)*6,py=y-84-ph*96,sg=ctx.createRadialGradient(px,py,0,px,py,r);
-  sg.addColorStop(0,`rgba(150,160,176,${.22*Math.min(1,ph*5)*(1-ph)})`); sg.addColorStop(1,'rgba(150,160,176,0)');
-  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); }
+  const px=x+4+ph*40+Math.sin(t*.7+i)*6,py=y-84-ph*96;
+  layGlow(ctx,'150,160,176,.22@0 150,160,176,0@1',px,py,r,r,Math.min(1,ph*5)*(1-ph)); }
  extSnowBase(ctx,x,y,104,12);
 }
 const EXT_KILN_VENTS=[[-44,-30],[-12,-58],[22,-52],[48,-24],[2,-78]];
@@ -81,9 +78,7 @@ function extPropShrine(ctx,t,x,y){
  ctx.drawImage(sp,x-75,y-238,sp.width/CAMP_PX,sp.height/CAMP_PX);
  const fl=.86+.14*(reducedMotion()?0:Math.sin(t*5.4)+.4*Math.sin(t*9.1));
  ctx.save(); ctx.globalCompositeOperation='screen';
- const cg=ctx.createRadialGradient(x,y-112,2,x,y-112,56*fl);
- cg.addColorStop(0,'rgba(255,214,120,.85)'); cg.addColorStop(.5,'rgba(255,156,56,.3)'); cg.addColorStop(1,'rgba(255,140,40,0)');
- ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(x,y-112,56*fl,0,6.283); ctx.fill(); ctx.restore();
+ layGlow(ctx,'255,214,120,.85@0 255,156,56,.3@.5 255,140,40,0@1',x,y-112,56*fl); ctx.restore();
  for(const [dx,ch,ph] of [[-7,11,0],[0,15,1.7],[7,9,3.1]]){ const f=reducedMotion()?1:.85+.2*Math.sin(t*7+ph);
   ctx.fillStyle='#fff1b8'; ctx.beginPath(); ctx.ellipse(x+dx,y-99-ch-2*f,1.8,3.8*f,0,0,6.283); ctx.fill(); }
  extSnowBase(ctx,x,y,58,13);
@@ -182,8 +177,9 @@ function extWellRoof(g){
 function extPropShelter(ctx,t,x,y){ const sp=campBake('leanto',260,180,g=>{ g.translate(150,168); extLeanToArt(g); });
  extSnowBase(ctx,x-10,y,112,14); ctx.drawImage(sp,x-150,y-168,sp.width/CAMP_PX,sp.height/CAMP_PX); // drift first: things sit on it
  ctx.save(); ctx.globalCompositeOperation='screen';                                      // firelight reaching under the roof
- const fg=ctx.createLinearGradient(x+60,0,x-60,0); fg.addColorStop(0,'rgba(255,150,70,.28)'); fg.addColorStop(1,'rgba(255,150,70,0)');
- ctx.fillStyle=fg; ctx.beginPath(); ctx.moveTo(x-104,y); ctx.lineTo(x+34,y-112); ctx.lineTo(x+34,y); ctx.closePath(); ctx.fill();
+ layStill(ctx,'leantolight','',x-104,y-112,138,112,g=>{
+  g.beginPath(); g.moveTo(x-104,y); g.lineTo(x+34,y-112); g.lineTo(x+34,y); g.closePath();
+  g.fillStyle=layStops(g.createLinearGradient(x+60,0,x-60,0),'255,150,70,.28@0 255,150,70,0@1'); g.fill(); });
   ctx.restore();
  campFireArt(ctx,t,x+70,y-1,.55); }
 function extLeanToArt(g){

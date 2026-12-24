@@ -10,7 +10,15 @@ function campFire(ctx,t,x,y,sc){ campFireArt(ctx,t,x,y,sc); }
 /** Harnessed dark-bay Bohemian coach horse standing in the shafts left of the camp carriage (facing left toward the fire). */
 function campHorse(ctx,t,x,y){
  const rm=reducedMotion(),nod=rm?0:Math.sin(t*1.5)*1.2;
- ctx.save(); ctx.translate(x,y); ctx.strokeStyle='#05070c'; ctx.lineCap='round'; ctx.lineJoin='round';
+ ctx.save(); ctx.translate(x,y);
+ layPart(ctx,'horse','',-44,-58,96,70,g=>campHorseBody(g));
+ ctx.save(); ctx.translate(-21,-43); ctx.rotate(nod*.028); layPart(ctx,'horsehead','',-32,-36,42,52,g=>campHorseHead(g));
+ if(!rm){ const ph=(t*.38)%1; layDot(ctx,'226,238,252',-31-ph*12,-6-ph*6,2.2+ph*4.8,(1-ph)*.46); }
+ ctx.restore();
+ layPart(ctx,'horsetack','',-28,-58,80,38,g=>campHorseTack(g));
+ ctx.restore();
+}
+function campHorseBody(ctx){ ctx.strokeStyle='#05070c'; ctx.lineCap='round'; ctx.lineJoin='round';
  ctx.fillStyle='rgba(3,6,12,.54)'; ctx.beginPath(); ctx.ellipse(2,3,39,7,0,0,6.283); ctx.fill();
  ctx.fillStyle='#0a0d14'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(31,-45);
  ctx.quadraticCurveTo(43,-42,41,-15); ctx.quadraticCurveTo(36,-17,34,-34); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -27,7 +35,8 @@ function campHorse(ctx,t,x,y){
  ctx.fillStyle='#5c1f22'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(-10,-52); ctx.quadraticCurveTo(6,-54,21,-50);
  ctx.lineTo(19,-32); ctx.quadraticCurveTo(5,-30,-11,-33); ctx.closePath(); ctx.fill(); ctx.stroke();
  ctx.strokeStyle='#c49e52'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(-9,-35); ctx.quadraticCurveTo(5,-32,17,-34); ctx.stroke();
- ctx.save(); ctx.translate(-21,-43); ctx.rotate(nod*.028);
+}
+function campHorseHead(ctx){ ctx.lineCap='round'; ctx.lineJoin='round';
  ctx.fillStyle='#090c12'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.6;
  ctx.beginPath(); ctx.moveTo(5,-7); ctx.quadraticCurveTo(-5,-22,-15,-27); ctx.lineTo(-10,-12); ctx.closePath(); ctx.fill(); ctx.stroke();
  ctx.fillStyle='#3d2314'; ctx.lineWidth=2.3; ctx.beginPath(); ctx.moveTo(6,-4); ctx.quadraticCurveTo(-4,-19,-15,-25);
@@ -41,16 +50,14 @@ function campHorse(ctx,t,x,y){
  ctx.beginPath(); ctx.moveTo(-15,-22); ctx.lineTo(-25,-8); ctx.moveTo(-22,-16); ctx.lineTo(-18,-9); ctx.stroke();
  ctx.fillStyle='#c49e52'; ctx.beginPath(); ctx.arc(-24,-8,1.5,0,6.283); ctx.fill();
  ctx.fillStyle='#06080d'; ctx.beginPath(); ctx.arc(-18,-18,1.5,0,6.283); ctx.fill();
- if(!rm){ const ph=(t*.38)%1; ctx.fillStyle=`rgba(226,238,252,${(1-ph)*.46})`;
-  ctx.beginPath(); ctx.arc(-31-ph*12,-6-ph*6,2.2+ph*4.8,0,6.283); ctx.fill(); }
- ctx.restore();
+}
+function campHorseTack(ctx){ ctx.lineCap='round'; ctx.lineJoin='round';
  ctx.strokeStyle='#150e09'; ctx.lineWidth=4.2; ctx.beginPath(); ctx.moveTo(-22,-49); ctx.quadraticCurveTo(-16,-37,-19,-27); ctx.stroke();
  ctx.strokeStyle='#c49e52'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(-21,-47); ctx.quadraticCurveTo(-16,-37,-18,-29); ctx.stroke();
  ctx.strokeStyle='#05070c'; ctx.lineWidth=4.2; ctx.beginPath(); ctx.moveTo(-17,-33); ctx.lineTo(48,-24); ctx.stroke();
  ctx.strokeStyle='#3a2718'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(-17,-33); ctx.lineTo(48,-24); ctx.stroke();
  ctx.fillStyle='rgba(224,240,255,.72)'; ctx.beginPath(); ctx.moveTo(-6,-53);
  ctx.quadraticCurveTo(10,-56,25,-50); ctx.quadraticCurveTo(10,-51,-6,-53); ctx.fill();
- ctx.restore();
 }
 
 /** Upright gothic village carriage with hitched horse, lit four-pane brass lamp, warm curtained window & asymmetric wheels. */
@@ -58,29 +65,33 @@ function campCarriage(ctx,t,x,y){
  campHorse(ctx,t,x-104,y-2);
  const sp=campCarriageSprite(); ctx.drawImage(sp,x-140,y-174,sp.width/CAMP_PX,sp.height/CAMP_PX);
  const wg=.8+.18*(reducedMotion()?0:Math.sin(t*3.1));
- ctx.save();
- ctx.fillStyle=`rgba(255,198,106,${.62*wg})`; ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2;
- ctx.beginPath(); ctx.roundRect(x-19,y-101,38,27,3); ctx.fill(); ctx.stroke();
+ ctx.fillStyle=`rgba(255,198,106,${.62*wg})`; ctx.fillRect(x-19,y-101,38,27);
+ const lx=x-58,ly=y-98; ctx.globalCompositeOperation='screen';
+ layGlow(ctx,'255,212,122,.74@0 255,168,66,0@1',lx,ly,64*wg); ctx.globalCompositeOperation='source-over';
+ layPart(ctx,'carriagefront','',x-86,y-118,172,128,g=>campCarriageFront(g,x,y));
+ ctx.fillStyle=`rgba(255,226,144,${.92*wg})`; ctx.fillRect(lx-3.5,ly-6,7,11);
+ extSnowBase(ctx,x-18,y,126,15);
+}
+/** What stands before the light in the carriage: its window's frame, curtains and bars, the lamp's brass, the wheels. */
+function campCarriageFront(ctx,x,y){ const lx=x-58,ly=y-98;
+ ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.roundRect(x-19,y-101,38,27,3); ctx.stroke();
  ctx.fillStyle='rgba(96,24,28,.88)';
  for(const sg of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+sg*18,y-100); ctx.lineTo(x+sg*7,y-100);
   ctx.quadraticCurveTo(x+sg*11,y-86,x+sg*18,y-75); ctx.closePath(); ctx.fill(); }
  ctx.strokeStyle='#151a22'; ctx.lineWidth=1.2;
  ctx.beginPath(); ctx.moveTo(x,y-101); ctx.lineTo(x,y-74); ctx.moveTo(x-19,y-87); ctx.lineTo(x+19,y-87); ctx.stroke();
- const lx=x-58,ly=y-98;
- ctx.save(); ctx.globalCompositeOperation='screen';
- const lg=ctx.createRadialGradient(lx,ly,2,lx,ly,64*wg);
- lg.addColorStop(0,'rgba(255,212,122,.74)'); lg.addColorStop(1,'rgba(255,168,66,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,64*wg,0,6.283); ctx.fill(); ctx.restore();
  ctx.fillStyle='#19202a'; ctx.strokeStyle='#05070c'; ctx.lineWidth=1.8;
  ctx.beginPath(); ctx.moveTo(lx-7,ly-8); ctx.lineTo(lx,ly-14); ctx.lineTo(lx+7,ly-8); ctx.closePath(); ctx.fill(); ctx.stroke();
  ctx.fillRect(lx-5.5,ly-8,11,15); ctx.strokeRect(lx-5.5,ly-8,11,15);
- ctx.fillStyle=`rgba(255,226,144,${.92*wg})`; ctx.fillRect(lx-3.5,ly-6,7,11);
- extWheel(ctx,x-50,y-24,25,8); extWheel(ctx,x+46,y-31,32,12);
- ctx.restore(); extSnowBase(ctx,x-18,y,126,15);
-}
+ extWheel(ctx,x-50,y-24,25,8); extWheel(ctx,x+46,y-31,32,12); }
 
 /** Sharpened log palisade with two iron cresset torches (camp 5+). Drawn behind tents and carriage. */
 function campPalisade(ctx,t,x0,x1,y){
+ layPart(ctx,'palisade','',x0-12,y-72,x1-x0+24,76,g=>campPalisadeLogs(g,x0,x1,y));
+ for(const tx of [x0+14,x1-14]){ const fl=.8+.2*(reducedMotion()?0:Math.sin(t*9+tx));
+  ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.ellipse(tx,y-74,4.8,8.5*fl,0,0,6.283); ctx.fill(); }
+}
+function campPalisadeLogs(ctx,x0,x1,y){
  const n=Math.max(2,Math.round((x1-x0)/26));
  for(let i=0;i<=n;i++){
   const px=x0+(x1-x0)*i/n,h=52+((i*37)%5)*4;
@@ -89,15 +100,15 @@ function campPalisade(ctx,t,x0,x1,y){
   ctx.lineTo(px+9,y); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle='rgba(224,240,254,.82)'; ctx.fillRect(px-8,y-h+13,16,3);
  }
- for(const tx of [x0+14,x1-14]){
-  const fl=.8+.2*(reducedMotion()?0:Math.sin(t*9+tx));
-  ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.ellipse(tx,y-74,4.8,8.5*fl,0,0,6.283); ctx.fill();
-  ctx.strokeStyle='#181c24'; ctx.lineWidth=3.2; ctx.beginPath(); ctx.moveTo(tx,y-65); ctx.lineTo(tx,y-50); ctx.stroke();
- }
+ ctx.strokeStyle='#181c24'; ctx.lineWidth=3.2; ctx.beginPath(); // the cressets' irons
+ for(const tx of [x0+14,x1-14]){ ctx.moveTo(tx,y-65); ctx.lineTo(tx,y-50); } ctx.stroke();
 }
 
 /** Timber watchtower with a lit lookout (camp 10+). */
-function campWatchtower(ctx,t,x,y){
+function campWatchtower(ctx,t,x,y){ layPart(ctx,'watchtower','',x-46,y-226,92,230,g=>campWatchtowerTimber(g,x,y));
+ ctx.fillStyle=`rgba(255,200,110,${.7+.2*(reducedMotion()?0:Math.sin(t*3))})`; ctx.fillRect(x-20,y-180,40,20); // the lit lookout
+}
+function campWatchtowerTimber(ctx,x,y){
  ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2; ctx.fillStyle='#32220f';
  for(const lx of [-22,22]){ ctx.beginPath(); ctx.moveTo(x+lx*1.3,y); ctx.lineTo(x+lx*.8,y-150);
   ctx.lineTo(x+lx*.8+7,y-150); ctx.lineTo(x+lx*1.3+8,y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -105,7 +116,6 @@ function campWatchtower(ctx,t,x,y){
  ctx.beginPath(); ctx.moveTo(x-26,y-30); ctx.lineTo(x+22,y-100); ctx.moveTo(x+26,y-30); ctx.lineTo(x-22,y-100); ctx.stroke();
  ctx.fillStyle='#281a0f'; ctx.strokeStyle='#05070c'; ctx.lineWidth=2.2;
  ctx.fillRect(x-34,y-190,68,42); ctx.strokeRect(x-34,y-190,68,42);
- ctx.fillStyle=`rgba(255,200,110,${.7+.2*(reducedMotion()?0:Math.sin(t*3))})`; ctx.fillRect(x-20,y-180,40,20);
  ctx.fillStyle='#19120e'; ctx.beginPath(); ctx.moveTo(x-42,y-190); ctx.lineTo(x,y-222); ctx.lineTo(x+42,y-190);
  ctx.closePath(); ctx.fill(); ctx.stroke();
  ctx.fillStyle='rgba(226,240,254,.88)'; ctx.beginPath(); ctx.moveTo(x-38,y-192); ctx.lineTo(x,y-220);
@@ -138,7 +148,7 @@ function extPropCamp(ctx,t,x,y,camp=1){
  if(camp>=5)campPalisade(ctx,t,x-190,x+130,y-12);
  if(camp>=3)campTent(ctx,x-278,y-3,40,70,['#526078','#2a3444','#121820'],false,t);
  campTent(ctx,x-214,y-3,46,80,['#7c6445','#423426','#19130e'],true,t);
- campGearPile(ctx,x-152,y-1);
+ layPart(ctx,'campgear','',x-184,y-46,62,50,g=>campGearPile(g,x-152,y-1));
  ctx.restore(); extSnowBase(ctx,x-198,y,106,12);
  campCarriage(ctx,t,x+12,y);
 }
@@ -151,16 +161,14 @@ function extCampPartyFire(ctx,t,s){
  if(fx<-200||fx>VW+200)return;
  sceneLight(fx,gy-40*k,360*k,230*k,amt);
  ctx.save();
- campBench(ctx,fx-56*k,fx+52*k,gy-16*k,16*k,.95);
- ctx.fillStyle='rgba(3,6,12,.54)'; ctx.beginPath(); ctx.ellipse(fx,gy+2,46*k,8*k,0,0,6.283); ctx.fill();
+ layStill(ctx,'campbench','',fx-72*k,gy-28*k,140*k,44*k,g=>{ campBench(g,fx-56*k,fx+52*k,gy-16*k,16*k,.95);
+  g.fillStyle='rgba(3,6,12,.54)'; g.beginPath(); g.ellipse(fx,gy+2,46*k,8*k,0,0,6.283); g.fill(); });
  campFire(ctx,t,fx,gy,1.22*k);
- campTripod(ctx,fx,gy,k);
+ layStill(ctx,'camptripod','',fx-36*k,gy-90*k,72*k,96*k,g=>campTripod(g,fx,gy,k));
  campLanternProp(ctx,t,fx+46*k,gy+1*k,k,clamp(.35+(s.campSit||0)*.65,0,1));
  if(!reducedMotion()){
-  ctx.fillStyle='rgba(230,238,248,1)';
   for(let i=0;i<3;i++){ const ph=(t*.4+i/3)%1;
-   ctx.globalAlpha=amt*(1-ph)*.34;
-   ctx.beginPath(); ctx.arc(fx+Math.sin(t+i*2+ph*4)*7*k,gy-70*k-ph*60*k,(3+ph*7)*k,0,6.283); ctx.fill(); }
+   layDot(ctx,'230,238,248',fx+Math.sin(t+i*2+ph*4)*7*k,gy-70*k-ph*60*k,(3+ph*7)*k,amt*(1-ph)*.34); }
  }
  ctx.restore();
 }
@@ -226,13 +234,10 @@ function campLanternProp(ctx,t,x,y,k,alpha){
  const rm=reducedMotion(),torchL=clamp((EXP?EXP.torch:100)/100,0,1),gl=.8+.2*(rm?0:Math.sin(t*3.3));
  const S=1.22,gy=y-15*S;
  ctx.save(); ctx.globalAlpha*=alpha;
- ctx.globalCompositeOperation='screen';
- const R=(40+18*torchL)*Math.max(k,.7),g=ctx.createRadialGradient(x,gy,2,x,gy,R);
- g.addColorStop(0,`rgba(255,200,100,${.5*gl*(.16+.84*torchL)})`); g.addColorStop(1,'rgba(255,150,50,0)');
- ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,gy,R,0,6.283); ctx.fill();
- ctx.globalCompositeOperation='source-over';
+ ctx.globalCompositeOperation='screen'; const R=(40+18*torchL)*Math.max(k,.7);
+ layGlow(ctx,'255,200,100,.5@0 255,150,50,0@1',x,gy,R,R,gl*(.16+.84*torchL)); ctx.globalCompositeOperation='source-over';
  ctx.translate(x,y); ctx.scale(S,S); ctx.translate(-x,-y);
- lanternBody(ctx,x,y-15,torchL,t,rm);
+ lanternScene(ctx,x,y-15,torchL,t,rm);
  scene().lanternAt={x,y:gy};
  ctx.restore();
 }
@@ -258,15 +263,15 @@ function campSitBlend(s,dt){
 }
 
 /** Gothic camp signpost standard: forged-iron spike finial, notched crimson swallowtail banner, pine bough & iron ward bell. */
-function extCampSignDressing(ctx,t,postX,topY,camp){
- ctx.save();
- const sway=reducedMotion()?0:Math.sin(t*1.5)*2.2;
- // evergreen pine bough & small iron trail-bell lashed to the post collar
+function extCampBough(ctx,postX,topY){ // evergreen pine bough & small iron trail-bell lashed to the post collar
  ctx.strokeStyle='#05070c'; ctx.fillStyle='#193244'; ctx.lineWidth=1.8;
  ctx.beginPath(); ctx.moveTo(postX+6,topY+11); ctx.quadraticCurveTo(postX+22,topY+4,postX+28,topY+15);
  ctx.quadraticCurveTo(postX+16,topY+18,postX+6,topY+14); ctx.closePath(); ctx.fill(); ctx.stroke();
  ctx.fillStyle='#b8944c'; ctx.beginPath(); ctx.moveTo(postX+17,topY+15); ctx.lineTo(postX+21,topY+23);
  ctx.lineTo(postX+13,topY+23); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+/** The camp's pennant on its iron mast, stirring in the wind. */
+function extCampPennant(ctx,t,postX,topY,camp){ ctx.save(); const sway=reducedMotion()?0:Math.sin(t*1.5)*2.2;
  // forged iron spear mast & notched heraldic camp pennant
  const py=Math.max(topY-32,L.stageTop+8);
  ctx.strokeStyle='#0d1118'; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(postX,topY); ctx.lineTo(postX,py-7); ctx.stroke();
@@ -321,24 +326,15 @@ function extCampAtmosphere(ctx,t,s,dt){
  const k=clamp(L.sprite/272,.52,1.08),gy=partyPos(0).y+8*k,fx=extCampFireX(s),rm=reducedMotion();
  const fl=rm?1:.9+.1*Math.sin(t*7.4)+.05*Math.sin(t*12.1);
  ctx.save();
- const w=mood.wash,c=(i,m)=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt*m})`;
- const wash=ctx.createLinearGradient(0,L.stageTop,0,gy);
- wash.addColorStop(0,c(0,1)); wash.addColorStop(.7,c(1,1)); wash.addColorStop(1,c(2,1));
- ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480);
+ layWash(ctx,'campwash'+camp%CAMP_MOODS.length,LAY_GEO,LAY_X0-20,-60,LAY_X1-LAY_X0+40,VH+120,amt,f=>{ // the evening over the camp
+  mood.wash.forEach((c,i)=>f.addColorStop(clamp((L.stageTop+(gy-L.stageTop)*[0,.7,1][i]+60)/(VH+120),0,1),`rgba(${c.join()})`)); });
  if(mood.aurora)campAurora(ctx,t,amt);
  ctx.globalCompositeOperation='screen';
- ctx.save(); ctx.translate(fx,gy+4); ctx.scale(1,.2);
- const cl=ctx.createRadialGradient(0,0,10,0,0,340*k);
- cl.addColorStop(0,`rgba(255,196,110,${.72*amt*fl})`); cl.addColorStop(.5,`rgba(255,140,60,${.24*amt})`);
- cl.addColorStop(1,'rgba(255,120,40,0)');
- ctx.fillStyle=cl; ctx.beginPath(); ctx.arc(0,0,340*k,0,6.283); ctx.fill(); ctx.restore();
- const sky=ctx.createRadialGradient(fx,gy-70*k,10,fx,gy-70*k,360*k);
- sky.addColorStop(0,`rgba(255,160,80,${.42*amt*fl})`); sky.addColorStop(1,'rgba(255,120,50,0)');
- ctx.fillStyle=sky; ctx.fillRect(fx-380*k,gy-440*k,760*k,470*k);
+ layGlow(ctx,'255,196,110,.72@0 255,140,60,.24@.5 255,120,40,0@1',fx,gy+4,340*k,68*k,amt*fl);
+ layGlow(ctx,'255,160,80,.42@0 255,120,50,0@1',fx,gy-70*k,360*k,360*k,amt*fl,-1e9,gy+30*k);
  if(!rm)for(let i=0;i<18;i++){
   const ph=(t*.28+extHash(i*5.3))%1,ex=fx+(extHash(i*3.1)-.5)*84*k+Math.sin(t*1.6+i*2)*16*ph*k;
-  ctx.fillStyle=`rgba(255,${150+extHash(i)*70|0},70,${(1-ph)*.9*amt})`;
-  ctx.beginPath(); ctx.arc(ex,gy-34*k-ph*230*k,(1.1+extHash(i*7.7)*1.5)*(1-ph*.5),0,6.283); ctx.fill();
+  layDot(ctx,['255,160,70','255,185,70','255,210,70'][i%3],ex,gy-34*k-ph*230*k,(1.1+extHash(i*7.7)*1.5)*(1-ph*.5),(1-ph)*.9*amt);
  }
  ctx.restore();
  if(amt>.3&&dt>0){

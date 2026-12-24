@@ -177,8 +177,7 @@ function mineGlints(ctx,t,g,P,art){ if(!art.glints.length)return; ctx.save(); ct
  const rm=reducedMotion(),col=INT_PAL[art.look].vein;
  art.glints.forEach((o,i)=>{
   const x=o.x-P*g.wf,p=rm?.5:Math.pow(Math.max(0,Math.sin(t*.9+i*2.1)),6),R0=o.r*(1.5+.3*Math.sin(rm?0:t*.8+i));
-  const gl=ctx.createRadialGradient(x,o.y,1,x,o.y,R0); gl.addColorStop(0,`rgba(${col},.26)`); gl.addColorStop(1,`rgba(${col},0)`);
-  ctx.fillStyle=gl; ctx.fillRect(x-R0,o.y-R0,R0*2,R0*2); if(p<.05)return;
+  layGlow(ctx,`${col},.26@0 ${col},0@1`,x,o.y,R0); if(p<.05)return;
   const l=o.r*.34*p,gx=x+(extHash(i*3.3)-.5)*o.r*.7,gy=o.y+(extHash(i*7.9)-.5)*o.r*.7; ctx.fillStyle=`rgba(240,253,255,${p})`;
   for(const [a,b] of [[l,1.1],[1.1,l]]){ ctx.beginPath(); ctx.ellipse(gx,gy,a,b,0,0,6.283); ctx.fill(); } });
  ctx.restore(); }

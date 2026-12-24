@@ -87,24 +87,26 @@ function intSeed(roomId){ return ((EXP.lookSeed||0)*31+roomId*7+3)%997; }
 
 /* ---- one frame ---- */
 function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt); const s=scene(),g=intGeo(),P=intPan(s),st=intStage(s);
- const art=intRoomArt(st.room,st.back);
+ const art=intRoomArt(st.room,st.back),still=!s.transit,sig=`${st.room}|${st.back}|${P}|${EXP.lookSeed||0}`;
+ const doors=intDoors(st.room,st.back),open=doors.map(d=>intDoorShut(d,s));
  ctx.fillStyle='#07090e'; ctx.fillRect(-VW,-240,VW*3,VH+480);
  intOutside(ctx,t,g,P,art);
- ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); mineWheel(ctx,t,g,P,art);
- const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
- ctx.save(); ctx.transform(1,0,c,1,e,0); ctx.drawImage(F.c,F.x,F.y,F.w,F.h); ctx.restore();
+ if(art.wheel){ ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2); mineWheel(ctx,t,g,P,art); }
+ layRest(ctx,'room',still,`${sig}|${open}`,q=>intWalls(q,g,P,art,doors,open));
  if(art.pool)mineLive(ctx,t,g,P,art);
- for(const side of [-1,1]){ const W=side<0?art.left:art.right,m=intSideMap(g,P,side);
-  ctx.drawImage(W.c,W.x*m.a+m.b,W.y,W.w*m.a,W.h); }
- intDoorsDraw(ctx,t,s,g,P,st);
+ intDoorsLive(ctx,t,s,g,P,st);
  intFlames(ctx,t,g,P,art);
  ctx.drawImage(art.near.c,art.near.x-P*art.near.f,art.near.y,art.near.w,art.near.h);
- intMoonlight(ctx,g,P,art);
- bgFloorLight(ctx);
- bgStepBack(ctx,.36);
- bgEdgeVignette(ctx);
+ intMoonlight(ctx,g,P,art); bgFloorLight(ctx); bgDim(ctx,.36);
  intMotes(s,dt);
 }
+/** The room itself: back wall, floor, side walls and the doors in them. */
+function intWalls(ctx,g,P,art,doors,open){ if(!art.wheel)ctx.drawImage(art.wall,g.xL-P*g.wf,g.T,g.xR-g.xL,g.J-g.T+2);
+ const c=-P*g.wf*g.sig/(g.J-g.Hz),e=-P*g.wf*(1-g.sig-g.sig*g.Hz/(g.J-g.Hz)),F=art.floor;
+ ctx.save(); ctx.transform(1,0,c,1,e,0); ctx.drawImage(F.c,F.x,F.y,F.w,F.h); ctx.restore();
+ for(const side of [-1,1]){ const W=side<0?art.left:art.right,m=intSideMap(g,P,side);
+  ctx.drawImage(W.c,W.x*m.a+m.b,W.y,W.w*m.a,W.h); }
+ doors.forEach((d,i)=>(d.kind==='wall'?intWallDoor:intAngledDoor)(ctx,g,d,P,open[i],intDoorSeed(d))); }
 /** Night sky, the mountain and falling snow: drawn only where the wall has window openings. */
 function intOutside(ctx,t,g,P,art){ if(!art.wins.length)return;
  const O=intOutsideArt(g),rm=reducedMotion();
@@ -116,23 +118,21 @@ function intOutside(ctx,t,g,P,art){ if(!art.wins.length)return;
    ctx.fillRect(x+fx2,w.y+fy2,1.2+extHash(i)*1.3,1.2+extHash(i)*1.3); } }
 }
 /** Moonbeams from the windows to the floor: feathered, additive. */
-function intMoonlight(ctx,g,P,art){ ctx.save(); ctx.globalCompositeOperation='screen';
- for(const w of art.wins){ const x=w.x+w.w/2-P*g.wf,y=w.y+w.h*.55,y2=g.J+(FLOOR-g.J)*.45,x2=x+w.w*.7-P*(1-g.wf)*.45,len=y2-y;
-  for(let i=0;i<5;i++){ const hw=w.w*(.16+.11*i),lg=ctx.createLinearGradient(0,y,0,y2); // five nested slivers: no hard edge
-   lg.addColorStop(0,'rgba(150,190,235,0)'); lg.addColorStop(.3,'rgba(150,190,235,.034)'); lg.addColorStop(1,'rgba(150,190,235,.008)');
-   ctx.fillStyle=lg; ctx.beginPath(); ctx.moveTo(x-hw*.8,y); ctx.lineTo(x+hw*.8,y); ctx.lineTo(x2+hw*1.15,y+len);
-   ctx.lineTo(x2-hw*1.15,y+len);
-   ctx.closePath(); ctx.fill(); }
-  ctx.save(); ctx.translate(x2,y2); ctx.scale(1,.2); const pg=ctx.createRadialGradient(0,0,4,0,0,w.w*.95);
-  pg.addColorStop(0,'rgba(160,200,245,.26)'); pg.addColorStop(1,'rgba(160,200,245,0)'); ctx.fillStyle=pg;
-  ctx.beginPath(); ctx.arc(0,0,w.w*.95,0,6.283); ctx.fill(); ctx.restore(); }
+function intMoonlight(ctx,g,P,art){ if(!art.wins.length)return; ctx.save(); ctx.globalCompositeOperation='screen';
+ for(const w of art.wins){ const x=w.x+w.w/2-P*g.wf,y=w.y+w.h*.55,y2=g.J+(FLOOR-g.J)*.45,x2=x+w.w*.7-P*(1-g.wf)*.45,len=y2-y,W=w.w*.72;
+  ctx.save(); ctx.translate(x,y); ctx.transform(1,0,(x2-x)/len,1,0,0); // the beam is prepared upright and leans with the camera
+  layPart(ctx,`beam${Math.round(w.w)}|${Math.round(len)}`,'',-W,0,W*2,len,q=>intBeam(q,w.w,len),.5); ctx.restore();
+  layGlow(ctx,'160,200,245,.26@0 160,200,245,0@1',x2,y2,w.w*.95,w.w*.19); }
  ctx.restore(); }
+/** One moonbeam, upright, from a window w wide down `len`: five nested slivers, so it has no hard edge. */
+function intBeam(q,w,len){ q.globalCompositeOperation='screen';
+ q.fillStyle=layStops(q.createLinearGradient(0,0,0,len),'150,190,235,0@0 150,190,235,.034@.3 150,190,235,.008@1');
+ for(let i=0;i<5;i++){ const hw=w*(.16+.11*i); q.beginPath(); q.moveTo(-hw*.8,0); q.lineTo(hw*.8,0); q.lineTo(hw*1.15,len);
+  q.lineTo(-hw*1.15,len); q.closePath(); q.fill(); } }
 /** Candle flames of the wall sconces: a small live flame in a warm pool on the wall. */
 function intFlames(ctx,t,g,P,art){ const rm=reducedMotion(); ctx.save(); ctx.globalCompositeOperation='screen';
  art.flames.forEach((f,i)=>{ const x=f.x-P*(f.pf||g.wf),y=f.y,k=f.k,fl=rm?1:.9+.1*Math.sin(t*7+i*2.4)*Math.sin(t*3.1+i);
-  const R0=(f.r||150)*k*fl,gl=ctx.createRadialGradient(x,y,2,x,y,R0);
-  gl.addColorStop(0,'rgba(255,184,96,.62)'); gl.addColorStop(.35,'rgba(255,144,60,.2)'); gl.addColorStop(1,'rgba(255,120,40,0)');
-  ctx.fillStyle=gl; ctx.fillRect(x-R0,y-R0,R0*2,R0*2);
+  layGlow(ctx,'255,184,96,.62@0 255,144,60,.2@.35 255,120,40,0@1',x,y,(f.r||150)*k*fl);
   ctx.fillStyle='rgba(255,214,130,.95)'; ctx.beginPath(); ctx.moveTo(x-2.6*k,y+4*k);
   ctx.quadraticCurveTo(x-3*k,y-2*k,x+(rm?0:Math.sin(t*5+i)*1.2),y-9*k*fl); ctx.quadraticCurveTo(x+3*k,y-2*k,x+2.6*k,y+4*k); ctx.fill();
   sceneLight(x,y,60*k,60*k,.7); });

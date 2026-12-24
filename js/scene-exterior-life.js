@@ -38,11 +38,8 @@ function extIceLife(ctx,t,x,y){ if(reducedMotion())return;
   ctx.beginPath(); ctx.ellipse(-10,-.5,3+f*26,(3+f*26)*.3,0,0,6.283); ctx.stroke(); }
  ctx.restore(); ctx.globalCompositeOperation='screen';
  for(let i=0;i<3;i++){ const f=(t*.14+i/3)%1,px=-10+Math.sin(t*.6+i*2.1)*5+f*8*(.4+extGust(t)),py=-6-f*46,r=5+f*11;
-  const mg=ctx.createRadialGradient(px,py,0,px,py,r); mg.addColorStop(0,`rgba(205,226,244,${Math.sin(f*Math.PI)*.16})`);
-  mg.addColorStop(1,'rgba(205,226,244,0)'); ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); }
- const fl=flameFlicker(t,1.3),lg=ctx.createRadialGradient(46,-12,1,46,-12,30);
- lg.addColorStop(0,`rgba(255,196,110,${.2*fl})`); lg.addColorStop(1,'rgba(255,196,110,0)');
- ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(46,-12,30,0,6.283); ctx.fill(); ctx.restore();
+  layGlow(ctx,'205,226,244,.16@0 205,226,244,0@1',px,py,r,r,Math.sin(f*Math.PI)); }
+ layGlow(ctx,'255,196,110,.2@0 255,196,110,0@1',46,-12,30,30,flameFlicker(t,1.3)); ctx.restore();
  extGlints(ctx,t,x,y,[[-96,-12,.1],[-52,-9,.45],[60,-4,.7],[100,-8,.25]]); }
 /** Interior: dust motes sifting down out of a broken doorway (rubble) — slow, sparse, lit by what little light reaches them. */
 function propDust(ctx,t,x,y,w,h,seed){ if(reducedMotion())return;
@@ -54,10 +51,7 @@ function propDust(ctx,t,x,y,w,h,seed){ if(reducedMotion())return;
 function propGroundMist(ctx,t,x,y,w,seed){ if(reducedMotion())return;
  ctx.save(); ctx.globalCompositeOperation='screen';
  for(let i=0;i<3;i++){ const f=(t*.025+i/3+extHash(seed))%1,px=x-w+f*w*2,a=Math.sin(f*Math.PI)*.16,r=w*.5;
-  const g=ctx.createRadialGradient(px,y-10,0,px,y-10,r); g.addColorStop(0,`rgba(190,214,236,${a})`);
-  g.addColorStop(1,'rgba(190,214,236,0)');
-  ctx.save(); ctx.translate(0,y-10); ctx.scale(1,.28); ctx.translate(0,-(y-10)); ctx.fillStyle=g;
-  ctx.beginPath(); ctx.arc(px,y-10,r,0,6.283); ctx.fill(); ctx.restore(); }
+  layGlow(ctx,'190,214,236,1@0 190,214,236,0@1',px,y-10,r,r*.28,a); }
  ctx.restore(); }
 /** A slow specular sweep along the chest lid's crown every few seconds (`chestVault` gives the curve; `k` the sprite scale). */
 function chestGlint(ctx,t,x,y,k){ if(reducedMotion())return;
@@ -82,6 +76,5 @@ function extSpin(t){ const s=scene(); return (s.spinA||0)+extSpinAt(s,t); }
 function extPuff(ctx,t,x,y,w){ const s=scene(),d=s.pokeT==null?9:t-s.pokeT; if(reducedMotion()||d<0||d>1.3)return;
  const f=d/1.3; ctx.save();
  for(let i=0;i<9;i++){ const h=extHash(i*3.7+11),px=x+(h-.5)*w*1.6*(.4+f),py=y-4-f*(14+h*34),r=4+f*(9+h*7);
-  const g=ctx.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0,`rgba(232,243,252,${(1-f)*.5})`);
-  g.addColorStop(1,'rgba(232,243,252,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); }
+  layGlow(ctx,'232,243,252,.5@0 232,243,252,0@1',px,py,r,r,1-f); }
  ctx.restore(); }

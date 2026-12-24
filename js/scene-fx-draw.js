@@ -18,10 +18,7 @@ onCanvasesLost(()=>{ for(const k of Object.keys(FXGLOW))delete FXGLOW[k]; });
 function fxStamp(ctx,col,x,y,r,a,puff=false){ if(a<=.01||r<=.2)return; ctx.globalAlpha=Math.min(1,a);
  ctx.drawImage(fxGlow(col,puff),x-r,y-r,r*2,r*2); }
 /** A soft contact shadow on the ground, round (x,y). */
-function fxGroundShade(ctx,x,y,rx,ry,a){ ctx.save(); ctx.translate(x,y); ctx.scale(1,ry/rx);
- const g=ctx.createRadialGradient(0,0,rx*.1,0,0,rx);
- g.addColorStop(0,`rgba(2,5,11,${a})`); g.addColorStop(.5,`rgba(2,5,11,${a*.55})`); g.addColorStop(1,'rgba(2,5,11,0)');
- ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,rx,0,6.283); ctx.fill(); ctx.restore(); }
+function fxGroundShade(ctx,x,y,rx,ry,a){ layGlow(ctx,'2,5,11,1@0 2,5,11,.55@.5 2,5,11,0@1',x,y,rx,ry,a); }
 /** What a skill is made of: decides its particles, impact and slash. */
 function skillElem(skill){ const n=skill.key||'',fx=skill.fx||{};
  if(/Scream|Night Sweat/.test(n))return 'dread';

@@ -8,7 +8,7 @@ function ringSize(w,h){ return{rx:Math.min(w*.44,L.spacing*.52),ry:Math.max(8,h*
 /** Draw figure `src` h px tall with its feet at (x, y), in pose o.pose (scene-paint-rig.js) on his own canvas o.slot. While it is
  *  not ready, the painting stands in for it. */
 function drawSprite(ctx,src,x,y,h,o={}){ const fig=figShown(src,o); if(!fig)return drawPainting(ctx,src,x,y,h,o);
- const w=h*figAsp(src),{p,pic}=fig;
+ const w=h*figAsp(src),{p}=fig;
  const alpha=o.alpha!=null?o.alpha:1;
  ctx.save(); ctx.translate(x,y);
  ctx.globalAlpha=alpha;
@@ -24,74 +24,39 @@ function drawSprite(ctx,src,x,y,h,o={}){ const fig=figShown(src,o); if(!fig)retu
   if(o.ringDouble){ ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(0,5,rx*.78,ry*.72,0,0,6.283);ctx.stroke(); }
   ctx.restore(); }
- /* Feet planted, rest moves. Shadow, light pool and ring above stay
-    on the ground line, and so do the feet: idle/gait motion NEVER
-    translates the sprite (the old bodyX/bodyY rise-and-shift lifted
-    the whole figure off its planted shadow — levitation). Instead
-    o.sway rotates only the body ABOVE the ankles about an ankle
-    pivot, while the lower band (feet, shins, robe hem) is drawn
-    pixel-identical every frame. o.rot remains whole-body rotation
-    about the feet for lunges/death falls, where the whole figure
-    really does move. Rigid throughout: no scale/squash/skew — a
-    person does not grow/shrink. */
+ /* Feet planted, rest moves. Shadow, light pool and ring above stay on the ground line, and so do the feet: idle and gait never
+    lift or shift the figure (it would float off its shadow). o.sway leans it: zero at the soles, growing with height, so the head
+    moves and the feet never leave their place. o.rot turns the whole body about the feet, for lunges and death falls. */
  ctx.rotate(o.rot||0);
  if(o.flip)ctx.scale(-1,1);
  const soft=(q,a)=>{ if(a<=0)return; ctx.globalAlpha=alpha*a; drawFig(ctx,q,h); ctx.globalAlpha=alpha; };
- if(o.death){ soft(fig.halo,clamp(1-o.death.t*4,0,1)); drawDeath(ctx,pic,h,o.death); ctx.restore(); return; }
- const sway=o.sway||0;
- ctx.save(); if(sway){ ctx.translate(0,-h*SPRITE_SEAM); ctx.rotate(sway); ctx.translate(0,h*SPRITE_SEAM); } // halo and glow follow the body
+ if(o.death){ soft(fig.halo,clamp(1-o.death.t*4,0,1)); drawDeath(ctx,fig.pic(),h,o.death); ctx.restore(); return; }
+ if(o.sway)ctx.transform(1,0,-.85*Math.tan(o.sway),1,0,0); // leaning from the ground up, halo and glow with him
  soft(fig.halo,1); // the soft dark halo that lifts a figure off the background
- if(o.glow)soft(figGlow(p,pic,o.glow),1);
- ctx.restore();
- spriteBody(ctx,pic,h,sway);
+ if(o.glow)soft(figGlow(p,fig.pic,o.glow),1);
+ if(alpha<1)drawFig(ctx,fig.pic(),h); else fig.lay(ctx,h);
  if(o.flash>0){ ctx.globalCompositeOperation='lighter'; // a blow: the figure's own colours added once more, up to +160 %
-  for(let f=Math.min(2,o.flash*1.6);f>.01;f--){ ctx.globalAlpha=alpha*Math.min(1,f); spriteBody(ctx,pic,h,sway); } }
+  for(let f=Math.min(2,o.flash*1.6);f>.01;f--){ ctx.globalAlpha=alpha*Math.min(1,f); drawFig(ctx,fig.pic(),h); } }
  ctx.restore(); }
 /** A figure's picture (or its halo, shadow, glow) h px tall, its feet at 0, 0. */
-function drawFig(ctx,q,h){ const k=h/q.H; ctx.drawImage(q.c,-q.x*k,-q.y*k,q.c.width*k,q.c.height*k); }
+function drawFig(ctx,q,h){ const k=h/q.H,[x,y,w,l]=q.at||[0,0,q.c.width,q.c.height]; ctx.drawImage(q.c,x,y,w,l,-q.x*k,-q.y*k,w*k,l*k); }
 /** The painted portrait of a figure that is not drawn yet (a slow connection), feet on the same ground. */
 function drawPainting(ctx,src,x,y,h,o){ const im=IMG[src.replace('_nl','')]; if(!im||!im.complete||!im.naturalWidth||o.death)return;
  const w=h*im.naturalWidth/im.naturalHeight; ctx.save(); ctx.translate(x,y); if(o.flip)ctx.scale(-1,1);
  ctx.globalAlpha=o.alpha!=null?o.alpha:1; ctx.drawImage(im,-w/2,-h,w,h); ctx.restore(); }
 /* Ground lantern light pool and contact shadow under a sprite. */
 function spriteGround(ctx,w){
- // warm pool of lantern light on the ground under the figure
- ctx.save();ctx.globalCompositeOperation='screen';
- ctx.translate(0,6);ctx.scale(1,.30);
- const poolA=.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1));
- const wp=ctx.createRadialGradient(0,0,4,0,0,w*.52);
- wp.addColorStop(0,`rgba(255,192,102,${poolA})`);wp.addColorStop(1,'rgba(255,170,80,0)');
- ctx.fillStyle=wp;ctx.beginPath();ctx.arc(0,0,w*.52,0,6.283);ctx.fill();ctx.restore();
+ ctx.globalCompositeOperation='screen'; // warm pool of lantern light on the ground under the figure
+ layGlow(ctx,'255,192,102,1@0 255,170,80,0@1',0,6,w*.52,w*.156,.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1)));
+ ctx.globalCompositeOperation='source-over';
  // tight contact shadow under the soles; the figure's own cast shadow (spriteCast) does the rest
- ctx.save();ctx.translate(0,4);ctx.scale(1,.2);
- const csh=ctx.createRadialGradient(0,0,3,0,0,w*.42);
- csh.addColorStop(0,'rgba(0,0,0,.82)');csh.addColorStop(.5,'rgba(0,0,0,.5)');
- csh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=csh;ctx.beginPath();ctx.arc(0,0,w*.42,0,6.283);ctx.fill();ctx.restore();
+ layGlow(ctx,'0,0,0,.82@0 0,0,0,.5@.5 0,0,0,0@1',0,4,w*.42,w*.084);
 }
 /* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.lit: its side, 0 = between the rows) and
    toward the viewer, so it never falls over a neighbour's legs. */
 function spriteCast(ctx,cast,h,o){ const side=-Math.sign((o.flip?-1:1)*(o.lit||0)); ctx.save(); ctx.globalAlpha*=.85;
  ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
  drawFig(ctx,cast,h); ctx.restore(); }
-const SPRITE_SEAM=.15; // the ankle line, a share of the height: below it nothing moves
-/* A figure with ankle-pivot upper-body sway. */
-function spriteBody(ctx,pic,h,sway){ if(!sway)return drawFig(ctx,pic,h); const seamY=-h*SPRITE_SEAM,k=h/pic.H;
- const dx=-pic.x*k,dy=-pic.y*k,dw=pic.c.width*k,dh=pic.c.height*k;
- // lower band, static; its top clip edge tilts with the sway so the
- // two halves partition the figure exactly — no gap, no double-draw
- const tilt=Math.tan(sway),x0=dx-4,x1=dx+dw+4,yBot=dy+dh+4;
- ctx.save();ctx.beginPath();
- ctx.moveTo(x0,seamY+x0*tilt);ctx.lineTo(x1,seamY+x1*tilt);
- ctx.lineTo(x1,yBot);ctx.lineTo(x0,yBot);ctx.closePath();ctx.clip(); drawFig(ctx,pic,h); ctx.restore();
- // upper body rotates about the ankle pivot (0,seamY): displacement
- // is zero at the seam and grows with height, so the head arcs
- // while the feet never leave the ground line
- ctx.save();
- ctx.translate(0,seamY);ctx.rotate(sway);ctx.translate(0,-seamY);
- // clip in image space (under the rotation), so its bottom edge is
- // the same tilted seam line the lower band was clipped against
- ctx.beginPath();ctx.rect(x0,dy-4,dw+8,seamY-dy+4);ctx.clip(); drawFig(ctx,pic,h); ctx.restore(); }
 /** Death burn, 0..1 per cell: when that spot of a figure goes (the head first, but in ragged tongues, never along a line). */
 const BURN={n:72,th:/** @type {Float32Array|null} */(null),c:document.createElement('canvas'),b:document.createElement('canvas')};
 function burnField(){ if(BURN.th)return BURN.th; const n=BURN.n,th=new Float32Array(n*n);

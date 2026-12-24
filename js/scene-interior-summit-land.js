@@ -10,10 +10,10 @@ function summitOn(){ return intOn()&&place().narr==='summit'; }
 /** Snow blown across the clearing: a few long streaks and flakes, more of both as the storm rises. */
 function summitLive(ctx,t,g,s,dt){ const st=Math.max(EXP.storm||0,[0,2,7][summitBand()]),k=clamp(.35+st*.12,.35,1.6),rm=reducedMotion();
  if(rm)return; const n=Math.round((PORTRAIT?10:18)*k); ctx.save(); ctx.globalCompositeOperation='screen';
+ ctx.strokeStyle=`rgba(226,236,250,${.06+.08*k})`; ctx.lineWidth=1.1; ctx.beginPath();
  for(let i=0;i<n;i++){ const sp=380+extHash(i*3.1)*420,y=g.top+extHash(i*7.3)*(VH-g.top),x=VW+200-((t*sp+extHash(i*5.9)*VW*2)%(VW*2+400));
-  const l=40+extHash(i*2.2)*90*k; ctx.strokeStyle=`rgba(226,236,250,${.06+.08*k})`; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x,y);
-  ctx.lineTo(x+l,y-l*.06); ctx.stroke(); }
- ctx.restore();
+  const l=40+extHash(i*2.2)*90*k; ctx.moveTo(x,y); ctx.lineTo(x+l,y-l*.06); }
+ ctx.stroke(); ctx.restore();
  if(fxRandom()<.45*k*dt*60&&s.particles.length<300&&(s.frameMs||16)<26)s.particles.push({x:VW+FR(0,40),y:FR(g.top,FLOOR+30),
   vx:FR(-260,-140)*k,vy:FR(10,50),life:FR(2,4),max:4,col:'236,244,255',size:FR(.8,2),grav:0,snow:true}); }
 

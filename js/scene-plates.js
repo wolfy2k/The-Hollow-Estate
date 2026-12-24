@@ -37,7 +37,7 @@ function drawBars(ctx,u,x,y,w,o){ o=o||{}; const pm=plateMetrics(),H=pm.hpH,frac
  if(pr&&u.hp>0){ const f0=clamp(u.hp/u.maxHp,0,1),f1=clamp((u.hp-pr.lo)/u.maxHp,0,1),f2=clamp((u.hp-pr.hi)/u.maxHp,0,1);
   ctx.fillStyle='#ffe9b0'; ctx.fillRect(bx+bw*f1,y+1,bw*(f0-f1),H-2);
   const hx=bx+bw*f2,hw=bw*(f1-f2);
-  if(hw>.5){ const pa=o.rm?.75:.6+.3*Math.sin((o.t||0)*5.5);
+  if(hw>.5){ const pa=o.rm?.75:.6+.3*(o.hatch||0);
    ctx.save();ctx.beginPath();ctx.rect(hx,y+1,hw,H-2);ctx.clip();
    ctx.fillStyle=`rgba(255,233,176,${pa*.5})`;ctx.fillRect(hx,y+1,hw,H-2);
    ctx.strokeStyle=`rgba(60,22,10,${pa})`;ctx.lineWidth=1.5;ctx.beginPath();
@@ -157,25 +157,42 @@ function tagPlate(ctx,x,y,w,h,hover){ x=Math.round(x); y=Math.round(y); // whole
    the chip row's height even when empty (combat), so plates hold still as
    statuses come and go; the plate rect is cached on the unit (u._plate)
    for plate-aware floaters. */
-function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
- let ns=L.name; ctx.font=`700 ${ns}px Cinzel,serif`;
- let label=o.label,tw=ctx.measureText(label).width;
- // a two-word foe that would need tiny type goes by its last word (Snowdrift Stalker: Stalker)
- if(o.unit.side==='enemy'&&tw*12>ns*(w-12)&&label.includes(' ')){ label=label.split(' ').pop(); tw=ctx.measureText(label).width; }
- if(tw>w-12){ns=Math.max(10.5,ns*(w-12)/tw);ctx.font=`700 ${ns}px Cinzel,serif`;}
- const barsH=o.unit.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
+function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics(),u=o.unit,{label,ns}=plateName(ctx,o.label,u.side,w);
+ const barsH=u.side==='hero'?pm.hpH+3+pm.stH:pm.hpH;
  const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
  const nameH=o.reserve&&PORTRAIT?L.name:ns;
- const hgt=o.reserve&&PORTRAIT?combatPlateHeight(o.unit.side):4+nameH+3+barsH+chipsH+4;
+ const hgt=o.reserve&&PORTRAIT?combatPlateHeight(u.side):4+nameH+3+barsH+chipsH+4;
  const bottom=o.headY-(o.reserve&&compactCombatRanks()?8:13);
  const top=Math.max(L.stageTop+3,bottom-hgt); // never slide under the top bar
  // a plate never leaves the screen, even for an edge-rank figure
- const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0);
- ctx.save(); ctx.globalAlpha*=o.alpha!=null?o.alpha:1;
- const u=o.unit,lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
+ const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0),q=v=>Math.round(v*w*2);
+ const lowHp=u.side==='hero'&&(u.dd||(u.hp>0&&u.hp/u.maxHp<=.25));
  const hiStr=u.side==='hero'&&u.hero&&(u.hero.stress>=100||!!u.hero.affliction);
  const danger=o.danger||(lowHp?'hp':hiStr?(u.hero.stress>=150?'panic':'stress'):null);
- const pulse=o.rm?.92:.58+.38*Math.abs(Math.sin((o.t||0)*3.8));
+ // everything the plate shows; what throbs on it does so in steps too small to see
+ const beat=!o.rm&&danger?Math.round(Math.abs(Math.sin((o.t||0)*3.8))*14):0;
+ const hatch=o.rm||!o.pred?0:Math.round(Math.sin((o.t||0)*5.5)*7);
+ const sig=[label,ns,hgt,L.name,u.dd,u.dead,u.hp>0,Math.round(u.hp),u.maxHp,q(u.dispHp/u.maxHp),u.trailHp!=null?q(u.trailHp/u.maxHp):'',
+  u.side==='hero'?Math.round(u.hero.stress)+'/'+q((u.dispStress!=null?u.dispStress:u.hero.stress)/200):'',o.accent,o.accentW,
+  o.labelCol,danger,beat,
+  o.pred?o.pred.lo+'-'+o.pred.hi:'',hatch,(o.chips||[]).join(';')].join('|');
+ layStill(ctx,'plate'+(u.uid||u.hero.id),sig,px-w/2-3,top-3,w+6,hgt+6,
+  g=>platePaint(g,o,{w,pm,label,ns,nameH,barsH,hgt,top,px,lowHp,danger,beat,hatch}),1,o.alpha!=null?o.alpha:1);
+ const rect={top,w,x:px,bot:top+hgt};
+ if(o.reserve)u._plate=rect;
+ return rect; }
+/** @type {Map<string,{label:string,ns:number}>} */ const PLATE_NAMES=new Map();
+/** The name on a plate w px wide and its type size. A two-word foe that would need tiny type goes by its last word (Snowdrift Stalker:
+ *  Stalker). Measured once. */
+function plateName(ctx,label,side,w){ const key=`${label}|${side}|${w}|${L.name}`; let r=PLATE_NAMES.get(key); if(r)return r;
+ let ns=L.name; ctx.save(); ctx.font=`700 ${ns}px Cinzel,serif`; let tw=ctx.measureText(label).width;
+ if(side==='enemy'&&tw*12>ns*(w-12)&&label.includes(' ')){ label=label.split(' ').pop(); tw=ctx.measureText(label).width; }
+ if(tw>w-12)ns=Math.max(10.5,ns*(w-12)/tw); ctx.restore();
+ if(PLATE_NAMES.size>200)PLATE_NAMES.clear(); r={label,ns}; if(document.fonts.status==='loaded')PLATE_NAMES.set(key,r); return r; }
+/** The plate itself, painted when something on it changed (layStill). */
+function platePaint(ctx,o,{w,pm,label,ns,nameH,barsH,hgt,top,px,lowHp,danger,beat,hatch}){ const u=o.unit;
+ ctx.font=`700 ${ns}px Cinzel,serif`;
+ const pulse=o.rm?.92:.58+.38*beat/14;
  const dCol=danger==='hp'?`rgba(255,74,58,${pulse})`:danger==='panic'?`rgba(255,120,64,${pulse})`:danger==='stress'?`rgba(210,136,255,${pulse})`:null;
  ctx.fillStyle=danger==='hp'?'rgba(28,6,9,.88)':danger==='panic'?'rgba(26,11,8,.86)':danger==='stress'?'rgba(18,10,26,.86)':'rgba(14,13,12,.86)';
  ctx.beginPath();ctx.roundRect(px-w/2,top,w,hgt,3);ctx.fill();
@@ -184,7 +201,7 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
   ctx.beginPath();ctx.roundRect(px-w/2+2,top+2,w-4,hgt-4,2);ctx.stroke(); }
  ctx.textAlign='center';ctx.fillStyle=o.labelCol||(lowHp?'#ff8b7a':danger==='panic'?'#ffb88a':'#f3e5c0');
  ctx.fillText(label,px,top+4+ns*.92);
- drawBars(ctx,o.unit,px,top+4+nameH+3,w-10,o);
+ drawBars(ctx,o.unit,px,top+4+nameH+3,w-10,{...o,hatch:hatch/7});
  if(o.chips&&o.chips.length){ const gap=3,cy2=top+4+nameH+3+barsH+3,CH=pm.chipH;
   // expand intent chip with concise 1-word label when plate width permits
   ctx.textAlign='center'; let cfs=pm.cfs; ctx.font=`700 ${cfs}px "Crimson Pro",serif`;
@@ -206,8 +223,4 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics();
   o.chips.forEach(([,col,,,,icon],i)=>{ const cw=widths[i],txt=labels[i];
    ctx.fillStyle=col;ctx.fillText(txt,cx+cw/2+icW[i]/2,cy2+CH/2+cfs*.34); // a word in its colour is enough: the plate is its frame
    if(icon)shieldMark(ctx,cx+3+icW[i]/2,cy2+CH/2,CH*.6,col);
-   cx+=cw+gap; }); }
- ctx.restore();
- const rect={top,w,x:px,bot:top+hgt};
- if(o.reserve)o.unit._plate=rect;
- return rect; }
+   cx+=cw+gap; }); } }
