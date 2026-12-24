@@ -30,8 +30,9 @@ function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
 /** What the party can do in this room or at this camp, as choice cards. */
 function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  const go=(art,label,sub)=>out.push(actCard({art,main:true,act:'approachObject',label,sub}));
- if(extAtCamp()){ const gl=restLightGain();
-  out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
+ if(extAtCamp()){ const gl=restLightGain(),bet=room.rested&&wagerOffer();
+  out.push(bet?wagerCard(bet):actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
+   label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
    sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')} · ${(gl>0?Tx('+{gl} light',{gl}):Tx('lantern full'))}`,
    title:Tx('Once per camp: heal and calm the party, and relight the lantern (at least {restTorchFloor} light)',{restTorchFloor:TUNE.exterior.restTorchFloor})})); }
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
@@ -141,7 +142,7 @@ function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor
   const m=skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100);
   const lo=Math.max(1,Math.round(ast.dmg[0]*m)),hi=Math.max(lo,Math.round(ast.dmg[1]*m));
   const acc=clamp(skill.acc+ast.acc-tst.dodge,TUNE.combat.hitMin,TUNE.combat.hitMax);
-  return {dmg:[lo,hi],acc,crit:skill.crit+ast.crit,
+  return {dmg:[lo,hi],acc,crit:t.open&&actor.side==='hero'?100:skill.crit+ast.crit,
    text:`${Tx('{lo}–{hi} dmg (avg {x})',{lo,hi,x:Math.round((lo+hi)/2)})} · ${Tx('{hitMax}% hit',{hitMax:acc})}`}; }
  if(fx.heal||fx.healP)return {text:boonFacts(skill,ast,t)[0]};
  return {text:''}; }
@@ -151,7 +152,7 @@ function previewTarget(targets){ const s=scene();
 /** "Retreat?" in the dock: what it keeps and costs, beside the two answers (the same foot as every window that asks something). */
 function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=out?Math.round(all*X.retreatGoldKeep):all,g=n=>`<b>${gFmt(n)}</b>`;
  const kept=!all?'':keep<all?Tx('Keep {keep} of {all}',{keep:g(keep),all:gFmt(all)}):Tx('Keep {keep}',{keep:g(keep)});
- const lost=out?'':EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
+ const lost=out?(EXP.wager?Tx('Wager lost'):''):EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
  const stress=Tx('+{retreatStress} stress',{retreatStress:TUNE.expedition.retreatStress});
  const l1=kept||lost||Tx('Nothing gathered yet'),l2=[kept&&lost,stress].filter(Boolean).join(' · ');
  return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],

@@ -9,6 +9,8 @@
      npm run sim -- campaign [--weeks=60] [--every=1] [--build=coach,shop,..] [--ups=smith,guild,..] [--roster=8] [--reserve=150]
                              [--broker=800] [--fit=Comfortable|Fair|Hard] [--from=push|par|fit|best|best-N|N] [--par=.65] [--boards=..] [--hp=..] [--stress=..]
                              [--vs="a.b=1;c.d=2"] [--seeds=1]   (variants side by side: one milestone row each, median over seeds)
+     npm run sim -- fun      [--seeds=8] [--weeks=60] [--players=careless,strong] [--vs="name:a.b=1;name2:c.d=2"]   (easy / close / lost fights, repeats, bosses
+                             up to Krakonoš's fall, for a careless and a strong player)
      npm run sim -- report   [--seeds=40] [--weeks=80] [--out=file.md]   (measures the whole game again into docs/BALANCE-DATA.md)
      npm run sim -- selftest (fights, runs and 4 campaign weeks once, and the same fights twice: identical; used by npm run verify)
    Common flags: --seed (default 1), --bot (default smart), --set=a.b=1,c.d=2 (TUNE overrides, JSON values), --classes. */
@@ -62,9 +64,15 @@ if (cmd === 'fights') {
   for (const k of ['hp', 'feed', 'stress', 'oilAt', 'oilCamp']) if (f[k] !== undefined) road[k] = +f[k];
   if (typeof f.press === 'string') road.press = f.press;
   if (f.flare !== undefined) road.flare = f.flare !== '0' && f.flare !== 'false';
+  if (f.flee === 'judge') pol.judge = true; if (f.sloppy !== undefined) pol.sloppy = +f.sloppy;
   if (f.flee !== undefined) road.flee = f.flee === 'avoid' ? 'avoid' : f.flee !== '0' && f.flee !== 'false';
   print(await runCampaign({ ...common, policy: pol, road, weeks: +(f.weeks ?? 60), every: +(f.every ?? 1), seeds: +(f.seeds ?? 1),
     vs: typeof f.vs === 'string' ? f.vs : '' }), t0);
+} else if (cmd === 'fun') {
+  const { runFun } = await import('./sim/fun.mjs');
+  await runFun({ seeds: +(f.seeds ?? 8), weeks: +(f.weeks ?? 60), seed: +(f.seed ?? 11001), set: common.set, vs: typeof f.vs === 'string' ? f.vs : '',
+    players: list(f.players, ['careless', 'strong']) });
+  console.log(`(${((Date.now() - t0) / 1000).toFixed(0)}s)`); process.exit(0);
 } else if (cmd === 'report') { // refresh the measured tables of docs/BALANCE-DATA.md (~3 min on 4 cores)
   const { writeReport } = await import('./sim/report.mjs');
   await writeReport({ seeds: +(f.seeds ?? 40), weeks: +(f.weeks ?? 80), seed: common.seed, set: common.set, out: typeof f.out === 'string' ? f.out : '' });

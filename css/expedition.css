@@ -18,6 +18,8 @@
 .hud-obj .obj-title{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .obj-title .ot-m{font-size:calc(10.5px*var(--ts,1));font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9d8f74;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a wager that runs takes the place of the small line, on phones too */
+.obj-title .ot-m.bet{color:var(--amber);letter-spacing:.06em}.obj-title .ot-m.bet.tight{color:#eda797}
 .obj-title .ot-sep{display:none}
 .obj-title .ot-l{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:calc(17px*var(--ts,1));letter-spacing:.04em;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -348,7 +350,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (max-height:540px) and (orientation:landscape){
  #topbar{gap:7px;padding:4px 8px}
  .hud-obj{max-width:28vw}
- .obj-title .ot-m{display:none}
+ .obj-title .ot-m:not(.bet){display:none}
  .obj-title .ot-l{font-size:calc(13px*var(--ts,1))}
  .hud-track{padding:0 4px}
  .hud-track:not(.road) .obj-prog{display:none}
@@ -407,7 +409,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (orientation:portrait){
  #topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:6px 9px}
  .hud-obj{grid-column:1;grid-row:1;max-width:none}
- .obj-title .ot-m,.obj-title .ot-pre{display:none}
+ .obj-title .ot-m:not(.bet),.obj-title .ot-pre{display:none}
  .obj-title .ot-l{font-size:calc(15px*var(--ts,1))}
  .hud-menu{grid-column:2;grid-row:1;justify-self:end}
  .hud-btns{grid-column:1;grid-row:2;margin-left:0}
@@ -632,6 +634,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (max-width:620px){ .cc-total{font-size:calc(24px*var(--ts,1))} }
 .cc-alt{margin:10px 0 0;font-size:calc(14px*var(--ts,1));opacity:.85}
 .modal .cc-side{margin-top:12px}
+.wager-goal{margin:12px 0 0;font-weight:700;font-size:calc(19px*var(--ts,1));color:var(--main)}
+.wager-rule{margin:3px 0 0}
+.cc-lose .cc-total{color:#eda797}
 .cc-two{display:flex;gap:18px}.cc-two .cc-side{flex:1 1 0;min-width:0}
 /* the camp sign's quest chooser (gateHTML): fixed card layout, so picking a quest never changes the dialog's height */
 .modal:has(.gate-grid){max-width:820px}
@@ -658,6 +663,18 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 #action-bar .fight-belt .bi{width:20px;height:20px}
 #action-bar .fight-belt .pouch-l{display:inline;font-size:calc(12px*var(--ts,1))}
 .fight-belt .pouch .dock-n{position:static}
+/* ===== Card of a Tapped Figure (unitInfo) ===== */
+/* as tall as its words, nothing cut: the strip of a skill has one line, this one has news */
+.in-combat #midstrip:has(#preview.on .who){height:auto}
+#preview.on:has(.who){position:relative;inset:auto;align-items:flex-start;padding:7px 8px 8px 14px;text-align:left}
+#dock:has(#preview.on .who)::before{background:var(--note-band)} /* it may lie over the figures */
+.who{flex:0 1 auto;min-width:0;max-width:820px;font-size:calc(15px*var(--ts,1));line-height:1.28;color:#e6dcc2}
+.who p{margin:0}.who p+p{margin-top:2px}.who-h>b{font-family:Cinzel,serif;color:#fff;margin-right:4px}.who-a{font-weight:700}
+.who-s,.who-h{color:#c4b999}.who-s b{color:#ffd76a}
+@media (orientation:portrait){ .who{flex:1 1 auto;font-size:calc(14px*var(--ts,1))}
+ #preview.on:has(.who){flex-wrap:nowrap;padding:7px calc(12px + 66px*var(--ts,1)) 8px 12px}
+ #preview.on:has(.who) button{top:4px;transform:none} }
+@media (max-height:540px) and (orientation:landscape){ .who{font-size:calc(13px*var(--ts,1));max-width:none} }
 @media (min-height:541px) and (orientation:landscape){.in-combat #skill-bar{width:100%;max-width:1080px;margin:0 auto}}
 @media (max-height:540px) and (orientation:landscape){
  .game-shell.in-combat{--dk:calc(38px*var(--ts,1));--sm:26px}

@@ -75,8 +75,29 @@ export function useItem(ctx, u, C) {
 }
 const AVG = v => (v[0] + v[1]) / 2;
 const THREAT = { heavy: 1.5, aoe: 2.2, stress: 1.2, bleed: 1.3, blight: 1.3, attack: 1, unseen: 1, move: 0.3, stun: 0.2 };
-/** HP a foe's coming turn is worth to the party, by what its plate shows at this light. */
-function menace(ctx, t) { const s = ctx.unitStats(t); return AVG(s.dmg) * (THREAT[ctx.intentVeil(ctx.intentOf(t)).kind] ?? 1); }
+/** What the big attack that foe t has announced would cost, in HP (0 = none, or too dark to see its shadow). */
+function omenWorth(ctx, t) {
+  const C = ctx.EXP.combat, o = C.omen; if (!o || o.by !== t.uid || ctx.torchBand() < 1) return 0;
+  const sk = ctx.omenSkill(o), ts = ctx.omenTargets(o), blow = AVG(ctx.unitStats(t).dmg) * sk.mult, v = ts[0];
+  let w = blow * ts.length;
+  if (o.kind === 'hunt' && v && v.hp < blow * 1.2) w += 14; // it could fell the hero
+  if (o.kind === 'dread' && v) w += sk.stress * (v.hero.stress + sk.stress >= 95 ? 0.9 : 0.35);
+  return o.kind === 'drag' ? w + 6 : w;
+}
+/** HP a foe's coming turn is worth to the party: its shadow, in a boss's room what its plate shows at this light, else a plain blow. */
+function menace(ctx, t) { const a = AVG(ctx.unitStats(t).dmg);
+  return ctx.isBossFight() ? a * (THREAT[ctx.intentVeil(ctx.intentOf(t)).kind] ?? 1) : omenWorth(ctx, t) || a; }
+/** What it is worth to shield, ward, calm or heal ally t against the announced attack. */
+function answerWorth(ctx, C, u, fx, t) {
+  const o = C.omen, e = o && C.enemies.find(x => x.uid === o.by); if (!e || e.dead || ctx.torchBand() < 2 || !ctx.omenTargets(o).includes(t)) return 0;
+  const blow = AVG(ctx.unitStats(e).dmg) * ctx.omenSkill(o).mult, fells = t.hp < blow * 1.2; let v = 0;
+  if (fx.block && !t.block) v += blow * 0.5;
+  if (fx.guard && !t.guard && o.kind !== 'wind')
+    v += (o.kind === 'dread' ? 9 : o.kind === 'drag' ? 7 : blow * 0.45 + (fells ? 9 : 0)) * (u.hp / u.maxHp > 0.4 ? 1 : 0.3);
+  if ((fx.heal || fx.healP) && fells && t.hp < t.maxHp) v += 6;
+  if (fx.stressHeal && o.kind === 'dread' && t.hero.stress > 50) v += 5;
+  return fx.ward && fells ? v + 8 : v;
+}
 const dotChance = (ctx, fx, res) => Math.min(1, Math.max(0, (fx[2] - res + ctx.TUNE.combat.dotBaseChance) / 100));
 /** What using `sk` on foe `t` is worth, in HP. */
 function foeValue(ctx, C, u, sk, t, expDmg) {
@@ -84,12 +105,12 @@ function foeValue(ctx, C, u, sk, t, expDmg) {
   const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100, b = t.dots.blight;
   const burst = fx.detonate && b ? hit * b.dmg * b.rounds * fx.detonate : 0;
   const e = Math.min(t.hp, expDmg(ctx, u, sk, t) + burst), lost = burst ? b.dmg * b.rounds * 0.7 * hit : 0; // the ticks it would have done anyway
-  const waits = (C.queue || []).includes(t.uid) ? 1 : 0.6; // still to act this round
+  const shadow = omenWorth(ctx, t) > 0, waits = shadow || (C.queue || []).includes(t.uid) ? 1 : 0.6; // still to act this round
   // damage, a bonus for the share of the foe's HP it takes (focus fire), and the turn a kill saves (its intent)
   let v = (e - lost) * 0.8 + 7 * Math.min(1, e / t.hp) * hit + (e >= t.hp * 0.95 ? (m + 3) * hit * waits : 0); const left = t.hp - e;
   for (const k of ['bleed', 'blight']) { const x = ctx.dotOf(fx, k, a); if (!x) continue; const old = t.dots[k] ? t.dots[k].dmg * t.dots[k].rounds : 0;
     v += Math.max(0, Math.min(left, x.dmg * x.rounds) - old) * 0.7 * hit * dotChance(ctx, [0, 0, x.chance], d[k + 'Res']); }
-  if (fx.stun && !t.stun && left > 0) v += m * waits * hit * ctx.stunChance(fx, t) / 100;
+  if (fx.stun && !t.stun && left > 0) v += (m * waits + (shadow ? avg * 0.55 : 0)) * hit * ctx.stunChance(fx, t) / 100; // broken = open to a crit
   if (fx.mark && !t.mark && left > 6) v += Math.min(left, avg * 3) * 0.25 * hit;
   if (fx.debuff && left > 0 && !t.buffs.some(x => x.src === sk.key)) { const q = fx.debuff;
     v += hit * (-(q.acc || 0) / 100 * m * 1.6 - (q.dmg || 0) / 100 * m * 1.6 - (q.prot || 0) / 100 * avg * 2.5 - (q.dodge || 0) / 100 * avg * 2); }
@@ -101,6 +122,7 @@ function foeValue(ctx, C, u, sk, t, expDmg) {
 function allyValue(ctx, C, u, sk, t, expDmg) {
   const fx = sk.fx || {}, a = ctx.unitStats(u), miss = t.maxHp - t.hp, frac = t.hp / t.maxHp, st = t.hero ? t.hero.stress : 0; let v = 0;
   const inc = C.enemies.reduce((x, e) => x + menace(ctx, e), 0) / Math.max(1, C.heroes.length), avg = AVG(ctx.unitStats(t).dmg); // a round's blows per hero
+  v += answerWorth(ctx, C, u, fx, t);
   if (fx.heal || fx.healP) v += Math.min(miss, AVG(ctx.healRange(fx, a, t.maxHp))) * (frac < 0.35 ? 2.8 : frac < 0.6 ? 1.8 : 0.8) + (t.dd ? 25 : 0);
   if (fx.stressHeal) v += Math.min(st, fx.stressHeal) * (st >= 80 ? 0.9 : st >= 45 ? 0.5 : 0.15);
   if (fx.cure) for (const k of ['bleed', 'blight']) if (t.dots[k]) v += t.dots[k].dmg * t.dots[k].rounds * 0.9;

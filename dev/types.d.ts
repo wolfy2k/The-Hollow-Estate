@@ -95,10 +95,12 @@ interface Unit {
   /** Skill rules (js/combat-rules.js): rounds of rest left and uses spent by skill key; blows to halve; rounds of: no death, taunt, no
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
   cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;
+  /** Has just made a big attack or lost one: no shadow on its next turn. */ omenRest?: boolean;
+  /** Its big attack was spoiled: the next hero's blow that lands on it is a sure crit. */ open?: boolean;
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
   /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
-  big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; phase2?: boolean;
+  big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; lastSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
   deathT?: number | null; plateA?: number;
   _hpPrev?: number; _leanD?: number; _crouchD?: number; _dAcc?: number;
@@ -129,10 +131,16 @@ interface Msg { kind: 'line'|'event'|'gain'|'tip'; tone: string; ms: number; htm
 /** One thing won or found: k its kind, n how many, t the words on its chip. */
 interface GainChip { k: 'gold'|'crest'|'bust'|'trinket'|'relic'; n: number; t: string }
 
+/** A shadow: cast by foe `by` for hero `to` (null = whoever stands in reach), dest = rank a dragged hero lands on; acts = hero turns since
+    it fell; age = seconds it has been drawn (scene-omens.js), fast = not the first of the fight. */
+interface Omen { by: string; kind: string; to: string | null; dest: number; acts: number; age: number; fast: boolean }
+
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; roomId: number;
   provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
+  /** The announced big attack (js/combat-foes.js), what is left of the last one while it fades, and whether this fight has shown one. */
+  omen?: Omen | null; omenGone?: (Omen & { how: string; off: number }) | null; omenSeen?: boolean; omenF?: Unit;
   /** The unit whose borrowed (extra) turn comes next (grantTurn). */
   extra?: string | null;
 }
@@ -149,9 +157,15 @@ interface Room {
   threat?: number;
   /** Camp rest taken this visit. */
   rested?: boolean;
+  /** What this camp's fire offers after the rest; how the wager that ended here went, until it is told. */
+  wager?: Wager; wagerDone?: { won: boolean; w: Wager } | null;
   /** Summit quests (js/expedition-summit.js): the summit cross of an ascent; a room where the White Alpha waits (hunt). */
   peak?: boolean; alpha?: boolean;
 }
+
+/** A wager by the camp fire (js/expedition-wager.js): n = its rounds or % HP; once taken: the camp's room, the heroes then alive. */
+interface Wager { kind: 'quick' | 'hard' | 'whole'; camp: number; stake: number; prize: 'crest' | 'bust'; n: number;
+  room?: number; heroes?: number; /** A fight has been won since. */ won?: boolean }
 
 interface Expedition {
   missionId: string; tier: number;
@@ -167,6 +181,7 @@ interface Expedition {
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
+  /** The wager that runs; one was taken on this trip. */ wager?: Wager | null; wagered?: boolean;
   startCamp?: number; camp?: number; newBest?: boolean; /** Gold the camps paid this run (campPay). */ campGold?: number;
   /** The party marched out of its starting place. */
   departed?: boolean;

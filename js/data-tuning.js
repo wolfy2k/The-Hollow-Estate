@@ -19,6 +19,10 @@ const TUNE={
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.4, // share of foe attacks aimed at the most hurt or marked hero (else random)
+  // ordinary foes outlast more blows the further the camp: x road / location HP from Camp fullCamp on, evenly less before (never in a
+  // boss's room; not in the Fit word, which was set with it in mind: docs/DESIGN-FOES.md)
+  sturdy:{road:1.35,location:1.1,fullCamp:18},
+  foeKindFocus:.6,         // the same for foes that hunt (the most hurt) or frighten (the most stressed)
   fleeChance:.65, fleeStressOk:10, fleeStressFail:5, passStressHeal:3,
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
   critHeroStress:6, critPartyStress:1, critKillStressHeal:2,
@@ -30,6 +34,10 @@ const TUNE={
   // Fit reckons without it, because the party's new skills outweigh it; docs/PLAN-SKILLS.md)
   foeSkill:{from:4,hp:.018,dmg:.0135,cap:21}
  },
+ // big attacks announced by a shadow (js/combat-foes.js, docs/DESIGN-FOES.md): chance per foe turn when it has somebody to threaten;
+ // from = the camp level at which each kind begins; windFront / windAll / hunt / dreadDmg / drag = damage of the blow (x a weapon hit)
+ omen:{chance:.4, from:{wind:1,hunt:3,drag:6,dread:12}, acc:112, crit:4,
+  windFront:1.6, windAll:.95, hunt:2.6, huntAt:.75, dread:34, dreadDmg:.4, dreadAt:35, drag:1.3, dragStress:8},
  stress:{
   max:200, resolve:100, heartDrop:170,
   strained:50, near:70,    // the village's words for stress: "strained" from here, "near breaking" from there (labels, board, embark)
@@ -101,6 +109,7 @@ const TUNE={
   roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950,
   // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
   // eventQueue: an event with another one waiting behind it
+  omenFirst:1500, omen:800, omenBlow:700, // the shadow falls (the first of a fight is given its time), and the pause before its blow
   eventHold:3000, eventQueue:1900, refuseHold:1900, lineRead:2600
  },
  quests:{
@@ -166,6 +175,10 @@ const TUNE={
   goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = ongoing); Stress limit
  },
+ // wagers by the camp fire (js/expedition-wager.js): stake = this share of what the camp paid, per kind; a won one gives it back twice
+ // and an heirloom. from: the first camp whose fire offers one (a new player learns the road first)
+ // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
+ wager:{from:3, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
   // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
   // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
@@ -186,6 +199,7 @@ const TUNE={
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor): never a dead lantern, but the fire alone leaves
   // the party in Dim light (owner 2026-12-22, was 30/60); only oil brings back Bright, where the signposts read in full
   restTorchGain:10, restTorchFloor:30,
+  restHeal:.9,             // the camp fire also gives back this share of the HP each hero is missing (owner 2026-12-24)
   // composition by camp level: the last row with camp <= level applies. size = foes per fight (before the Weak/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts
   foeMin:2, foeMax:4,
@@ -194,6 +208,20 @@ const TUNE={
    {camp:1,size:[3,3], revenant:.15, pool:['servant','ghoul','hound','widow','doll','leech','ghoul','footman','cook','gnawer','marionette','herbwife','miner','vodnik','ratcatcher']},
    {camp:3,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow','wolf','bride','shade','gnawer','mold','footman','peddler','polednice','cert','spinner','hulk']},
    {camp:6,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
+  ],
+  // THE REGIONS (owner 2026-12-24): from Camp `from` on, regionShare of the foes come from the region's own pool, mostly of one kind
+  // (FOE_KINDS), so the danger of the road changes on the way; nothing announces it. heavy: x the chance of a Revenant or a knight
+  regionShare:.7,
+  regions:[
+   {id:'woods',from:3,heavy:.7,pool:['wolf','wolf','hound','ghoul','ghoul','gnawer','doll','cert']},
+   {id:'bog',from:6,heavy:.7,pool:['vodnik','vodnik','marionette','peddler','ratcatcher','herbwife','leech']},
+   {id:'quarry',from:9,heavy:1.4,pool:['miner','miner','hulk','warden','footman','polednice','cook','mold']},
+   {id:'graves',from:12,heavy:.7,pool:['widow','widow','shade','bride','spinner','dancer','permonik']},
+   {id:'ridge',from:15,heavy:.7,pool:['wolf','wolf','hound','ghoul','gnawer','cert','leech']},
+   {id:'water',from:17,heavy:.7,pool:['vodnik','marionette','peddler','ratcatcher','herbwife']},
+   {id:'steps',from:19,heavy:1.4,pool:['hulk','warden','footman','polednice','mold','miner','cook']},
+   {id:'pass',from:21,heavy:.7,pool:['widow','shade','bride','spinner','dancer','permonik']},
+   {id:'heights',from:23,heavy:.7,pool:['wolf','hound','shade','spinner','warden','footman','polednice']}
   ],
   // THE LADDER (owner 2026-12-23): arriving at Camp N puts campPay + campPayStep x N gold into the pack, the same for every party,
   // and a run climbs runCamps camps from its start; at the last one the carriage turns home. The cap is what makes a deeper start

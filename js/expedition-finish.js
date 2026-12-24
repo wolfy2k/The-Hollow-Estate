@@ -36,7 +36,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  if((retreated||EXP.extractedBy==='milestone')&&tripWasIdle()||EXP.extractedBy==='flare'&&flareIsIdle())return finishIdleTrip();
  EXP.over=true;
  const s=scene(),m=mission(),survivors=partyHeroes(),ext=isExterior(); s.ended=true; s.busy=false; hint('');
- const lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or estate) leaves every carried spoil behind
+ const bet=wagerLeave(),lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or estate) leaves every carried spoil behind
  const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
  const {reward,posted,first}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
@@ -49,7 +49,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
- passWeek(); const built=villageDoneText(); if(built)notes.push(built);
+ passWeek(); const built=villageDoneText(); if(built)notes.push(built); if(bet&&!lostLine)notes.push(bet);
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; save();
  const sum=$('#summary');

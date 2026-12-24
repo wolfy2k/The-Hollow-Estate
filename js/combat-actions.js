@@ -21,7 +21,7 @@ function selectSkill(i){ const C=EXP.combat,u=activeUnit(),s=scene();
    Tx('The strip below foretells the blow. Tap a glowing target to strike.'));
  updateHUD(); }
 function unitInfo(u){ const st=unitStats(u);
- const sts=[];
+ const sts=[],omen=omenNote(u);
  if(u.dd)sts.push(`☠ ${Tx('DEATH’S DOOR — next damage may kill; heal to save')}`);
  if(u.dots.bleed)sts.push(`● ${Tx('Bleed {dmg}/round',{dmg:u.dots.bleed.dmg})} · ${
    Tx('{rounds} rounds left',{rounds:u.dots.bleed.rounds})}`);
@@ -43,16 +43,16 @@ function unitInfo(u){ const st=unitStats(u);
   sts.push('✶ '+moodName(u.hero.affliction)+(a?' — '+a.d:''));}
  if(u.side==='hero'&&u.hero.virtue){const a=byKey(VIRTUES,u.hero.virtue);
   sts.push('✦ '+moodName(u.hero.virtue)+(a?' — '+a.d:''));}
- setPreview(`<span class="pv-name">${esc(u.name)}</span>
-  <span class="pv-line">${u.side==='hero'?`${CLASSES[u.hero.cls].name} · ${
-    Tx('Level {level}',{level:shownLevel(u.hero)})}`:ENEMIES[u.key].name} · ${Tx('Rank {rankOf}',{rankOf:rankOf(u)+1})}</span>
-  ${u.side==='enemy'&&ENEMIES[u.key].gloss?`<span class="pv-line"><i>${ENEMIES[u.key].gloss}</i></span>`:''}
-  ${u.side==='enemy'?`<span class="pv-line">${Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label})}</span>`:''}
-  ${sts.length?`<span class="pv-line">${sts.join(' · ')}</span>`:''}
-  <span class="pv-line">${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:u.side==='hero'?` · ${
-    Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`:''})} · ${
+ // the card of a figure: as tall as its words, the news first (css .who)
+ const foe=u.side==='enemy',gloss=foe&&ENEMIES[u.key].gloss,p=(cls,t)=>t?`<p class="${cls}">${t}</p>`:'';
+ const ways=!foe?'':plainIntent(u)?Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label}):omen?'':foeHabit(u);
+ setPreview(`<div class="who">${p('who-h',`<b>${esc(u.name)}</b> ${foe?'':`${CLASSES[u.hero.cls].name} · ${
+   Tx('Level {level}',{level:shownLevel(u.hero)})} · `}${Tx('Rank {rankOf}',{rankOf:rankOf(u)+1})}${gloss?` · <i>${gloss}</i>`:''}`)}${
+   p('who-a red',omen)}${p('who-a gold',u.open?Tx('Open: the next hit is a sure critical.'):'')}${p('',sts.join(' · '))}${p('',ways)}${
+   p('who-s',`${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:foe?'':` · ${
+    Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`})} · ${
     Tx('DMG {x}–{x2}',{x:Math.round(st.dmg[0]),x2:Math.round(st.dmg[1])})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
-    Tx('PROT {prot}%',{prot:st.prot})}</span>
+    Tx('PROT {prot}%',{prot:st.prot})}`)}</div>
   ${uiBtn({label:Tx('Close'),act:'setPreview',a1:'',flat:true})}`); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.
  *  Antivenom also heals a little, so it stands in for a bandage when none is left.
@@ -124,7 +124,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   const lost=ext?roadFleeCost():''; // on the road a flight is never free: gold and light are left in the snow
   const head=wasRoad?Tx('You break back toward the crossroads!'):ext?Tx('You fall back from the foes!'):
     Tx('The party breaks for the corridor!');
-  showEvent(Tx('Flight'),head+lost,{icon:'flee'});
+  showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail();
   EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});

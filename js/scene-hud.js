@@ -93,9 +93,9 @@ function cancelRetreat(){ scene().retreatConfirm=false; SFX.click(); updateHUD()
 /** Title: a small eyebrow (mission, or the fight kind) over the place or the round. textContent reads both. */
 function hudTitle(room,C){ const t=$('#hud-title'); if(!t)return;
  const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
- const eye=C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n;
+ const bet=wagerEye(C),eye=bet||(C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n);
  const main=C?Tx('Round {x}',{x:Math.max(1,C.round)}):legDest?(legDest.roadName?Tx(legDest.roadName):roomTitle(legDest)):roomTitle(room);
- t.innerHTML=`<span class="ot-m">${esc(eye)}</span><span class="ot-sep"> — </span>`
+ t.innerHTML=`<span class="ot-m${bet?' bet':''}${bet&&wagerTight(C)?' tight':''}">${esc(eye)}</span><span class="ot-sep"> — </span>`
   +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${esc(main)}</span>`; }
 /** Centre of the bar: the camp track on the road, the objective line and its bar indoors. */
 function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),fill=$('#hud-prog-fill'); if(!obj||!prog||!fill)return;
@@ -160,7 +160,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
     Tx('Relics'))}</div>
   ${last}
-  ${packListHTML()}
+  ${wagerPackHTML()}${packListHTML()}
   ${finds}
   <p class="small lt-risk">${risk}</p>`; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
@@ -198,12 +198,12 @@ function hudFit(){ const bar=$('#topbar'),tr=$('.hud-track'); if(!bar||!tr||!EXP
  const over=()=>bar.scrollWidth>bar.clientWidth||(tr.clientWidth>0&&w(tr.querySelector('.trk'))>tr.clientWidth-12)
   ||[...bar.querySelectorAll('.btn')].some(b=>b.scrollWidth>b.clientWidth+1);
  for(let i=1;i<=4&&over();i++)bar.dataset.tight=String(i); }
-/** Screen-reader text for the canvas: where the party is, the party's state, and in a fight each foe with its intent. */
+/** Screen-reader text for the canvas: where the party is, the party's state, and in a fight each foe (a boss's room: with its intent). */
 function sceneLabel(){ const cv=$('#game'),t=$('#hud-title'); if(!cv||!EXP)return; const C=EXP.combat;
  const hp=u=>Tx('{h} {x} of {maxHp} HP',{h:u.name.split(' ')[0],x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp});
  const party=C?C.heroes.filter(u=>!u.dead).map((u,i)=>Tx('rank {x} {hp}, stress {x2}',{x:i+1,hp:hp(u),x2:Math.round(u.hero.stress)}))
   :partyHeroes().map(h=>Tx('{h} {hp} of {maxHp} HP, stress {x}',{...heroT(h),hp:h.hp,maxHp:maxHp(h),x:Math.round(h.stress)}));
- const foes=C?C.enemies.filter(u=>!u.dead).map((u,i)=>{ const it=intentVeil(u._intent);
+ const foes=C?C.enemies.filter(u=>!u.dead).map((u,i)=>{ const it=plainIntent(u)?intentVeil(u._intent):null;
   return Tx('rank {x} {who} {x2} of {maxHp} HP{x3}',{x:i+1,...unitT(u),x2:Math.round(u.hp),maxHp:u.maxHp,x3:it?', '+it.label.replace(/^\S+\s/,'')+(it.tgt?` ${Tx('at {x}',{x:(it.tgt==='all'?Tx('all ranks'):Tx('rank {tgt}',{tgt:it.tgt}))})}`:''):''}); }):[];
  cv.setAttribute('aria-label',Tx('{x}. Party: {x2}.{x3}',{x:t?t.textContent:'',x2:party.join('; '),x3:foes.length?` ${
    Tx('Foes: {x}.',{x:foes.join('; ')})}`:''})); }

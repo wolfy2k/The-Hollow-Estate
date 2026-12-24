@@ -74,7 +74,7 @@ function assignThreats(rooms){
  const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
  const lv=f.length===1?[RI(1,3)]:[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]; // two foes boards, two distinct levels
  const sh=lv.slice().sort(()=>Math.random()-.5);
- f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; });
+ f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; }); wagerHardBoard(f);
 }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 /** A road foes group's weight for Fit: its threat and mean group size (TUNE.locations.fit.road). */
@@ -115,10 +115,8 @@ function extScale(depth){ return extScaleAt(extLevel(depth)); }
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
 /** Row of TUNE.exterior.comp for a camp level. */
 function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
-/** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
-function extNewFoes(level){ if(level<=0)return [];
- const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
- const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
+/** The region of the road at a camp level (TUNE.exterior.regions), null near the village. */
+function extRegion(level){ return TUNE.exterior.regions.filter(r=>r.from<=level).pop()||null; }
 /** Gold for arriving at camp c: the same for every party, more with every camp. */
 function campPay(c){ const T=TUNE.exterior; return T.campPay+T.campPayStep*c; }
 /** What the camps after camp `at` still pay on a run that ends at camp `last`. */
@@ -136,30 +134,31 @@ function campRecordArrival(room){
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
  if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
+ room.wagerDone=wagerArrive(c); // told by campArrivalFx, like a discovery
  const found=discoverAtCamp(c); if(found)room.loc=found.id; // the fanfare (campArrivalFx) clears the mark
  save();
  return isBest;
 }
-/** Camp arrival: bell and one event with its pay and what no button or bar says: how far the next camp is and who joins the road
-    beyond. A worn party comes before the new foes. What the next camp pays is in the top bar, what a ride home banks on its button. */
+/** Camp arrival: bell and one event with its pay and what no button or bar says: how far the next camp is, after a word about a worn
+    party. Who waits beyond is never said (owner 2026-12-24: new foes come unannounced). What the next camp pays is in the top bar,
+    what a ride home banks on its button. */
 function campArrivalFx(room,isBest){
  const found=room.loc&&locationById(room.loc); delete room.loc;
  SFX.bell(); if(isBest)SFX.sparkle();
- const c=room.camp||0,last=atLastCamp(),nf=last?[]:extNewFoes(c);
+ const c=room.camp||0,last=atLastCamp();
  const worn=last?0:partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  const first=worn?Txn(worn,'{n} hero is badly worn.','{n} heroes are badly worn.')+' ':'';
- const foes=nf.length&&!worn?' '+Tx(nf.length>3?'New foes: {x}…':'New foes: {x}.',
-  {x:nf.slice(0,3).map(esc).join(', ')}):'';
  SFX.coin(); burst(objectX(),L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
  if(isBest)gainAdd('crest',TUNE.exterior.newBestCrests);
  showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),
-  last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()})+foes,
+  last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()}),
   {icon:'tent',ms:6500,chips:gainTake()});
+ wagerShow(room.wagerDone); delete room.wagerDone;
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
   ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next crossroads'):''));
- tut('camp',Tx('A camp. Rest by the Fire, once per camp: it heals, calms and relights the lantern. Food works here too.'));
+ tut('camp',Tx('A camp. Rest by the Fire, once per camp: it closes most wounds, calms and relights the lantern. Food works here too.'));
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){
@@ -240,7 +239,8 @@ async function restAtCamp(){
  const s=scene();
  if(!extAtCamp()||s.busy||EXP.over||s.ended)return;
  const room=EXP.map.rooms[EXP.room]; if(room.rested)return;
- room.rested=true; await restRoom();
+ room.rested=true; await restRoom(TUNE.exterior.restHeal);
+ if(EXP&&!EXP.over){ wagerRoll(room); updateHUD(); save(); }
  if(EXP&&!EXP.over&&!atLastCamp())tut('campNext',
    Tx('Now ride the carriage home with your spoils, or press on: every camp pays more than the last. But if the party falls, everything '
      +'carried is lost.'));
@@ -287,7 +287,7 @@ function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
  o.push(...relicsHeld());
  if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} named find','{n} named finds'));
- return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
+ return {c,total:(EXP.gold||0)+wagerBack(),next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
 }
 /** Nothing carried and no finds: a fresh start (setting out from a camp), so nothing to bank or risk. */
 function campEmptyHanded(k){ return k.total<=0&&!k.other; }
@@ -304,7 +304,8 @@ function campRideHomeHTML(){
  const banked=none?Tx('Nothing yet'):k.total>0?gFmt(k.total):k.other;
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
-    +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}`}</p></div>`;
+    +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}${
+    wagerBack()?' '+Tx('The stake comes back too.'):''}`}</p></div>`;
  return `${uiHead(`${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}`)}
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}

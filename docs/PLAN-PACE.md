@@ -1,7 +1,7 @@
-# Plan: campaign pace (three options)
+# Plan: campaign pace (four options)
 
 Status: **proposals, not built** (2026-12-23). Option A = the lord's hold (kept in mind), option B = the siege,
-option C = wounds + siege (recommended). Tested in the simulator on a scratch copy of the game; numbers are drafts.
+option C = wounds + siege, option D = existing numbers only, no new system (at the end; recommended now: its change 1 alone). Tested in the simulator on a scratch copy of the game; numbers are drafts.
 
 ## The problem, measured
 48 campaigns of 80 weeks per player. *Strong* = everything the bot can do; *typical* = trinkets and items, no tactics or worksites;
@@ -126,3 +126,59 @@ Also measured:
 
 Watch out: the strong player still beats Perkmistr about three weeks before the target; the average player becomes the slowest-changed (Krakonoš week 62).
 To show: a wound mark and "back in 1 week" on the hero, a warning line on the HP bar during the trip, and the same line in the trip summary.
+
+# Option D: only existing numbers (honest start + a kinder Death's Door)
+New goal from the owner (2026-12-23): no new system; a strong player may finish early; a weak one must get through without much
+frustration; still a challenge. 80-week campaigns on a scratch copy, new skills, 30 % ambushes, healer bot. Not built.
+
+## What is wrong
+- **The game suggests a start that is too high.** `UI.startCamp=pathBest()` (`js/embark.js`) offers the best camp ever reached. A weak bot
+  that takes it reaches no camp in 63 % of its road runs, loses 20 heroes, beats Perkmistr in 2 of 32 and Krakonoš in 0 of 32. Even the
+  strong bot then loses 13 heroes and beats Krakonoš in 7 of 24.
+- **The word is too kind.** `roadFitAt` rates the first foes, not the run. A weak bot that trusts "Comfortable" still reaches no camp in
+  46 % of its runs (Krakonoš 0 of 32). By Fit ratio, start 7-12, weak player: .5-.6 = 14-15 % of runs without a camp, .6-.65 = 27 %,
+  .65-.75 = 44 %. "Comfortable" ends at .85. From the village edge the same ratios are harmless (4-9 %).
+- **A loss is not made good.** A trained hero with gear is worth about 10,000 g, a weak player earns about 1,900 g a week.
+
+## The change
+1. **Start:** the picker opens at the highest camp with a Fit ratio of at most .55 (the best camp stays one tap away), and for a start camp
+   the word is graded more strictly (Comfortable to about .6, Fair to .7, Hard to .85; the village edge keeps today's bands).
+2. **Death's Door:** `stress.ddDeathHit` 34 -> 25, `stress.ddDeathDot` 25 -> 10. Close calls stay as frequent; more heroes survive them.
+
+## Result (32 campaigns each; start = what the picker offers)
+| | Weak: today | Weak: 1 only | Weak: 1 + 2 | Typical: 1 + 2 | Strong: 1 + 2 |
+|---|---|---|---|---|---|
+| Steward, week | 55 (20 of 32) | 18 (32) | 18 (32) | 17 (32) | 16 (32) |
+| Perkmistr, week | - (2 of 32) | 33 (30) | 31 (31) | 30 (32) | 29 (32) |
+| Krakonoš, week | - (0 of 32) | - (12) | 59 (23) | 47 (31) | 41 (32) |
+| Heroes lost | 20 | 8 | 4 | 3 | 1 |
+| Weeks weaker than before | 55 % | 33 % | 24 % | 10 % | 5 % |
+
+With 20 / 5 instead of 25 / 10: weak 27 of 32 at Krakonoš (week 54), 3 lost. Change 2 without change 1 (a bot that picks its start at .65):
+weak 14 of 32 against 6 of 32 today.
+
+## Correction: the weak bot was too weak (owner's doubt, 2026-12-23)
+The "weak" bot never wears a trinket, uses a bandage, works a curio or picks a stun, guard or combo on purpose, in 80 weeks; the "today"
+column above adds a player who never steps back from the best camp. Nobody plays like that. Same bot, stepping back 2 camps after a run
+that lost a hero or reached no camp (24 campaigns each): Krakonoš 7 of 24; with trinkets 17, with items 8, with curios 10, with tactics 9.
+
+A believable weak player does all of it, has no worksites and makes a share of the moves at random (64 campaigns each, Death's Door as today):
+| | Every third move random: today | honest start | Every second move random: today | honest start |
+|---|---|---|---|---|
+| Perkmistr beaten | 60 | 61 | 53 | 61 |
+| Krakonoš beaten | 39 | 51 | 28 | 42 |
+| Heroes lost | 7 | 3-6 | 10-14 | 7-8 |
+| Weeks weaker than before | 25-31 % | 15-24 % | 35 % | 19-25 % |
+
+So change 1 is enough; change 2 is not needed (owner does not like it either). The report's weak player should become this one.
+
+## What did not work
+- More gold, cheaper gear, more catch-up XP, more HP from camp rest and food, fewer ambushes: within the noise for a weak player.
+- Later foes that hit harder (`combat.foeSkill.dmg` .02 and .026), meant to test the strong: the strong bot lost no more heroes, the weak
+  one fell back to 10 and 14 of 24 at Krakonoš.
+- Softer last bosses (`bossOwn.dmg` 2.0 / 1.6): helps a little, much less than change 2.
+
+## Watch out
+- The bots never learn: a person who keeps failing at the best camp would step back sooner than "today" says.
+- The strong bot loses 0-1 heroes instead of 1-2 (target 4-8). No number tried here tests it without hurting the weak one.
+- Hardest quests for a weak player after the change: Krakonoš 74 % won, The Wolf Road 78 %, Before the Storm 80 %, The Deep Winter 82 %.

@@ -98,7 +98,8 @@ function helpMoreHTML(){ return `<p style="margin:8px 0">${
      +'<b>Death is permanent.</b> The graveyard keeps the names.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
-     +'skill{kbd2}, then tap a glowing target. {kbd3} The preview shows damage, hit and crit chances before you commit. Tap during an '
+     +'skill{kbd2}, then tap a glowing target. {kbd3} With no skill chosen, tap any figure '
+     +'to read about it. The preview shows damage, hit and crit chances before you commit. Tap during an '
      +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
      +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
        kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
@@ -137,15 +138,24 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'for you: they are gone the next week.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
-     +'only see it on the signpost just before it. Rest by the fire once (it heals, eases stress and relights the lantern), use oil '
-     +'and food, then ride home safely or press on. Your furthest camp is saved even if the expedition ends badly; the next expedition can '
-     +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–')})}</p>
+     +'only see it on the signpost just before it. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
+     +'and food, then ride home safely or press on. From Camp {wagerFrom} on the fire offers a wager, one on each expedition: win it and '
+     +'your stake comes back twice. '
+     +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
+     +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–'),wagerFrom:TUNE.wager.from})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
      +'skills</b>, chooses a <b>fourth at Level {l4}</b>; from Level {l5} a <b>master skill</b> may take its place (once per fight). '
      +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
      +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)})}</p>
+ <p style="margin:8px 0">${
+   Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
+     +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
+     +'for being dragged. Stun or kill the foe to break the shadow. A guard catches any of these blows but the heavy one: step out of '
+     +'its way or block it. A foe that was stunned in time, or whose blow a guard has caught, stands '
+     +'<b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
+     +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
@@ -158,8 +168,8 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now. The light is what '
      +'you know. Radiant reads even Uncharted signposts; Bright reads every signpost in full. Dim: signposts lose their Fit and gold, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
-     +'foes\' intents only whom they mean, +{x2} per crossroads or room. Pitch Black: nothing reads, intents are unseen, will-o\'-wisps may lead you '
-     +'astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
+     +'a foe\'s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o\'-wisps '
+     +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
  ${helpMoreHTML()}

@@ -117,6 +117,20 @@ const ENEMIES={
           {n:'Frostbite Touch',from:[2,3],to:[1,2,3],acc:86,crit:6,mult:.8,fx:{blight:[3,3,70]}}]}
 };
 stableKeys(...Object.values(ENEMIES).map(e=>e.skills));
+/* What a foe's big attack is like (js/combat-foes.js). It is announced by a shadow a round ahead; who is on no list never makes one
+   (the Hollow Servant, the bosses, the White Alpha). A new foe: add it here and run `python dev/make_shades.py <key>`. */
+/** @type {Record<string,string>} */
+const FOE_KINDS={
+ wind:'hulk miner revenant knight warden footman polednice cook mold', // draws back for a heavy blow at the front ranks, or at everyone
+ hunt:'wolf hound gnawer doll cert ghoul leech',                       // goes for the worst wounded, in any rank
+ dread:'widow shade bride spinner dancer permonik',                    // goes for the most stressed
+ drag:'vodnik marionette peddler ratcatcher herbwife'};                // throws a hero to the other end of the line
+/** Foes whose heavy blow falls on every rank, not only the front two. */
+const WIND_ALL=['miner','mold','cook','polednice'];
+/** What a foe does when no skill of its own works from where it stands. */
+const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
+/** The big attacks as the log names them. */
+const OMENS={wind:{n:'Heavy Blow'},hunt:{n:'Killing Leap'},dread:{n:'Voice Behind You'},drag:{n:'Long Pull'}};
 /** Stress an enemy skill deals to a hero: its listed value scaled by TUNE.stress.enemyMult. */
 function skillStress(sk){ return Math.round((sk.stress||0)*TUNE.stress.enemyMult); }
 /** What a location boss does on stage: `col` of its ring and burst, the half-HP turn (title, his words, shown

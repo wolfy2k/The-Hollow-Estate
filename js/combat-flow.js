@@ -56,7 +56,8 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
    clog(Tx('{who}’s {skill} misses {target}.',{...unitT(actor),skill:skill.n,target:esc(t.name)}));
    updateHUD(); await gsleep(500); return; }
   const critChance=skill.crit+ast.crit;
-  const crit=Math.random()*100<critChance;
+  const open=!!t.open&&actor.side==='hero'&&skill.mult>0,crit=open||Math.random()*100<critChance; // combat-foes.js omenOpen
+  if(open)t.open=false;
   const fed=!fx.healIf||foeState(t,fx.healIf); // before the blow changes anything
   let dmg=0;
   if(skill.mult>0){ dmg=R(ast.dmg[0],ast.dmg[1])*skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t);
@@ -161,7 +162,7 @@ function skillStatus(skill,t,tst,fx,ast){
      floater(t.x,fy(t,75),bleed?Tx('BLEEDING'):Tx('BLIGHTED'),bleed?'#ff6a5c':'#9fe86a',23); }
     else floater(t.x,fy(t,75),`${bleed?'●':'☣'} ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.stun){ if(Math.random()*100<stunChance(fx,t)){ t.stun=true;
-     floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.bell(); }
+     floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.bell(); omenBreak(t); }
     else floater(t.x,fy(t,75),`★ ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
    if(fx.debuff){ addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
@@ -171,7 +172,7 @@ function skillStatus(skill,t,tst,fx,ast){
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
- C.round++;
+ C.round++; wagerFail(C.round);
  allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
   narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
@@ -185,7 +186,7 @@ async function nextRound(){ const C=EXP.combat; if(!C)return;
  advanceQueue(); }
 async function advanceQueue(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
- while(C.queue.length){ const id=C.queue.shift(),u=unitByUid(id);
+ while(C.queue.length){ omenFair(C); const id=C.queue.shift(),u=unitByUid(id);
   if(!u||u.dead)continue;
   const again=C.extra===id; C.extra=null; // a borrowed turn: bleed and blight do not tick twice
   C.activeUid=id; C.provUsed=false; C.selSkill=null; scene().selTargetUid=null;
@@ -219,6 +220,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
     clog(Tx('{who} ({aff}) refuses to act!',{...unitT(u),aff:aff.n}));
     if(aff.key==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
     SFX.stress(); updateHUD(); await msgHold(); continue; }
+   if(C.omen)C.omen.acts++; // this hero may answer the shadow
    C.phase='player'; save();
    srSay(Tx('{x}’s turn',{x:u.name})); // on screen the gold frame and ring say it
    updateHUD(); turnTips(u); return;
@@ -233,7 +235,9 @@ async function endTurn(){ const C=EXP.combat; if(!C)return;
  if(checkCombatEnd())return;
  advanceQueue(); }
 async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
+ if(omenTurn(u))return; // it casts a shadow, or strikes with the attack it announced (combat-foes.js)
  const skill=nextSkillOf(u);
+ if(!skill&&foeWeakBlow(u))return;
  if(!skill){ const r0=rankOf(u),rank=r0+1,froms=skillsOf(u).flatMap(sk=>sk.from);
   shiftUnit(u,froms.length&&rank<Math.min(...froms)?1:-1);
   const moved=rankOf(u)!==r0; // a lone foe or one at the end of its row cannot shift
@@ -246,12 +250,12 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
  // stage can mark who is threatened while the enemy winds up
  let targets=validTargets(u,skill);
  let saved=null;
- if(skill.to!=='allA'&&skill.to!=='allE'){ const f=foeTarget(targets); targets=[f.t]; saved=f.guarded; }
+ if(skill.to!=='allA'&&skill.to!=='allE'){ const f=foeTarget(targets,u,skill); targets=[f.t]; saved=f.guarded; }
  C.threat=targets.filter(t=>t.side==='hero').map(t=>t.uid);
  msgLine(attackText(u,skill,targets,saved)); if(saved)sayOver(targets[0],Tx('STEPS IN'),'#ffd76a',25);
  u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(360); u.lean=0;
  if(u.dead||!EXP.combat){ C.threat=null; return; }
- u.nextSkill=null; executeSkill(u,skill,targets); }
+ u.nextSkill=null; u.lastSkill=skill.key; executeSkill(u,skill,targets); }
 /** The panel's line for an enemy's action: who, whom and what else it may do. */
 function attackText(u,skill,targets,saved){ const fx=skill.fx||{},all=skill.to==='allE',t=targets[0];
  const p={who:`<b class="foe">${esc(u.name)}</b>`,skill:skill.n,
@@ -273,7 +277,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room); }
  EXP.wins=(EXP.wins||0)+1; // XP on a flare or retreat counts these
  syncHeroesFromCombat();
- SFX.bell(); s.celebrate=1.8;
+ guideReset(); SFX.bell(); s.celebrate=1.8; // a tip about fighting is stale now, and would hide the spoils
  C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
  updateHUD(); await gsleep(500);
@@ -298,8 +302,8 @@ function victorySpoils(room,ambush,lesson){
  if(Math.random()<TUNE.expedition.victoryTrinketChance)msg+=' '+gainLoot('trinket');
  if(mission().objective==='gather'&&Math.random()<TUNE.expedition.victoryRelicChance){ gainRelic();
   msg+=` ${Tx('A relic pried from cold fingers.')}`; }
- expLog(Tx('Victory. Spoils: {msg}',{msg}));
- showGain(ambush?Tx('Road cleared'):Tx('Victory'),gainTake()); }
+ expLog(Tx('Victory. Spoils: {msg}',{msg})); const bet=wagerWin(ambush||!isExterior()?0:room.threat||2);
+ showGain(bet?Tx('Victory, and the wager is won'):ambush?Tx('Road cleared'):Tx('Victory'),gainTake()); }
 async function combatWipe(){ const C=EXP.combat,s=scene(); setDroneIntensity(false);
  if(!C||C.ending)return; C.ending=true; C.phase='anim'; hint('');
  showEvent(Tx('The party is lost'),'',{icon:'skull',bad:true}); SFX.death();

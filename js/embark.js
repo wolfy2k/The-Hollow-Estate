@@ -143,7 +143,7 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
     +'it to Dim','{oil} oil keeps the lantern bright for ~{x} camps; after that the camp fire only relights it to Dim',{oil:UI.prov.oil,x:camps||'no'}));
   if(UI.prov.food<sug.food)w.push(Txn(meals,'{x} camp meal (1 ration each)','{x} camp meals (1 ration each)',{x:meals||'no'})); }
  else{
-  if(UI.prov.oil<sug.oil)w.push(Tx('light on lantern oil — the dark hides doors and foes’ intents'));
+  if(UI.prov.oil<sug.oil)w.push(Tx('light on lantern oil — the dark hides doors and what foes are up to'));
   if(UI.prov.food<sug.food)w.push(Tx('light on rations — hunger will find you')); }
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push(Tx('few cures for bleed/blight'));
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push(Tx('no Signal Flare — rely on Camps to return safely'));

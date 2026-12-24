@@ -1,0 +1,250 @@
+--- tools/sim/fight.mjs	2026-12-24 07:46:01.161266823 +0000
++++ tools/sim/fight.mjs	2026-12-24 13:21:18.983907901 +0000
+@@ -21,8 +21,8 @@
+   if (!(sk.mult > 0)) return 0;
+   const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat;
+   const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100;
+-  const crit = Math.min(1, Math.max(0, (sk.crit || 0) + a.crit) / 100);
+-  let dmg = (a.dmg[0] + a.dmg[1]) / 2 * sk.mult * (1 + a.dmgPct / 100) * (1 - d.prot / 100) * ctx.comboMult(sk, t);
++  const crit = t.open ? 1 : Math.min(1, Math.max(0, (sk.crit || 0) + a.crit) / 100);
++  let dmg = (a.dmg[0] + a.dmg[1]) / 2 * sk.mult * (1 + a.dmgPct / 100) * (1 - d.prot / 100) * ctx.comboMult(sk, t) * ctx.freshMult(u, sk);
+   if (t.mark > 0) dmg *= T.markMult;
+   return dmg * hit * (1 + crit * (T.critMult - 1));
+ }
+@@ -57,26 +57,42 @@
+ /** Should the party try to run now (see FLEE above)? */
+ function wantFlee(ctx, C, n0) {
+   if (ctx.isBossFight()) return false;
++  if (ctx.__flee2) { // a person's judgement: in trouble, run only when the fight is not about to be won
++    const trouble = C.heroes.length < n0 || C.heroes.some(u => u.dd) || C.heroes.reduce((a, u) => a + Math.max(0, u.hp), 0) < C.heroes.reduce((a, u) => a + u.maxHp, 0) * 0.35;
++    if (!trouble) return false; const mean = u => { const s = ctx.unitStats(u); return (s.dmg[0] + s.dmg[1]) / 2; };
++    const F = C.enemies.filter(e => !e.dead), H = C.heroes.filter(u => !u.dead);
++    const win = F.reduce((a, e) => a + e.hp / (1 - ctx.unitStats(e).prot / 100), 0) / Math.max(1, H.reduce((a, u) => a + mean(u) * 0.9, 0)); // rounds to finish them
++    const hold = H.reduce((a, u) => a + Math.max(2, u.hp), 0) / Math.max(1, F.reduce((a, e) => a + mean(e) * 0.75, 0)); // rounds until the party is spent
++    return win > 1.2 && win > hold * 0.6; }
+   const hp = C.heroes.reduce((a, u) => a + Math.max(0, u.hp), 0), max = C.heroes.reduce((a, u) => a + u.maxHp, 0);
+   return C.heroes.length < n0 || C.heroes.some(u => u.dd) || hp < max * 0.35;
+ }
+ 
+ /** Play the fight that is starting in world w to its end. Returns {win, fled, rounds, stalemate}. */
+ export async function playFight(w, bot, opts = {}) {
+-  const ctx = w.ctx; let C = null, guard = 0, n0 = 0;
++  const ctx = w.ctx; let C = null, guard = 0, n0 = 0, F = null; const R = w.rec;
++  const done = r => { if (F) { const hs = F.hs, end = hs.reduce((a, u) => a + (u.dead ? 0 : Math.max(0, u.rawHp ?? u.hp)), 0);
++    F.o = { lost: (F.hp0 - end) / F.max, stressUp: hs.reduce((a, u) => a + u.hero.stress, 0) / hs.length - F.s0, dd: F.dd, low: F.low, dead: hs.filter(u => u.dead).length, win: r.win, fled: r.fled, rounds: r.rounds, comp: F.comp, team: F.team, kind: F.kind,
++      thr: F.thr, lv: F.lv, week: ctx.G.week, best: ctx.G.path.best, turns: F.turns, opened: C.opened || 0, openHit: C.openHit || 0, om: C.om ? JSON.parse(JSON.stringify(C.om)) : null, roles: { ...(C.roleUse || {}) }, icpt: C.intercepts || 0, nfoes: F.nf }; R.fights.push(F.o); } return r; };
+   for (;;) {
+     await w.settle();
+     const now = ctx.EXP && ctx.EXP.combat;
+-    if (now && now !== C) { C = now; n0 = now.heroes.length; }
++    if (now && now !== C) { C = now; n0 = now.heroes.length;
++      if (R) F = { hs: [...now.heroes], hp0: now.heroes.reduce((a, u) => a + u.hp, 0), max: now.heroes.reduce((a, u) => a + u.maxHp, 0), s0: now.heroes.reduce((a, u) => a + u.hero.stress, 0) / now.heroes.length,
++        dd: false, low: false, turns: [], comp: now.enemies.map(e => e.key).join(' '), nf: now.enemies.length, team: ctx.EXP.mode === 'exterior' && ctx.EXP.isTeam || '', kind: ctx.isBossFight() ? 'boss' : ctx.EXP.mode === 'exterior' ? 'road' : 'loc', lv: ctx.EXP.camp || 0, thr: now.roadAmbush ? 'ambush' : ctx.EXP.map.rooms[now.roomId].threat || 0 }; }
++    if (F) for (const u of F.hs) { if (u.dd || u.dead) F.dd = true; if (u.hp < u.maxHp * 0.3) F.low = true; }
+     if (!now) break;
+-    if (now.round > MAX_ROUNDS || ++guard > 4000) { ctx.EXP.combat = null; return { win: false, rounds: now.round, stalemate: true }; }
++    if (now.round > MAX_ROUNDS || ++guard > 4000) { ctx.EXP.combat = null; return done({ win: false, rounds: now.round, stalemate: true }); }
+     if (now.phase !== 'player') { if (now.ending) continue; break; }
+     const u = ctx.activeUnit(); if (!u) break;
+     if (opts.flee && (wantFlee(ctx, now, n0) || (opts.avoid && opts.avoid(now)))) { ctx.fleeCombat(); continue; }
+     const can = w.can || new Set(); if (can.has('items')) useItem(ctx, u, now);
+-    const c = (can.has('tactics') && chooseTactic(ctx, u, expDmg)) || choose(ctx, u, bot);
++    let rnd = null; if (w.sloppy && w.srand() < w.sloppy) { const us = ctx.usableSkills(u); if (us.length) { const sk = us[Math.floor(w.srand() * us.length)], ts = ctx.validTargets(u, sk);
++      rnd = { sk, targets: ['self', 'allE', 'allA'].includes(sk.to) || sk.sweep ? ts : [ts[Math.floor(w.srand() * ts.length)]] }; } }
++    const c = rnd || (can.has('tactics') && chooseTactic(ctx, u, expDmg)) || choose(ctx, u, bot);
++    if (F && c.sk) F.turns.push([u.hero.cls, c.sk.key, rnd ? 1 : 0, u.hero.id]);
+     if (c.sk) ctx.executeSkill(u, c.sk, c.targets); else if (c.move) ctx.moveActive(c.move); else ctx.passTurn();
+   }
+   const alive = !!C && C.heroes.some(u => !u.dead), win = alive && !C.enemies.some(u => !u.dead);
+-  return { win, fled: alive && !win, rounds: C ? C.round : 0, stalemate: false };
++  return done({ win, fled: alive && !win, rounds: C ? C.round : 0, stalemate: false });
+ }
+--- tools/sim/road.mjs	2026-12-24 07:46:01.161266823 +0000
++++ tools/sim/road.mjs	2026-12-24 13:19:32.973035992 +0000
+@@ -40,11 +40,13 @@
+ function pickBoard(ctx, p) {
+   const ids = ctx.EXP.map.adj[ctx.EXP.room] || [], rooms = ids.map(id => ctx.EXP.map.rooms[id]);
+   const plain = { treasure: 2, find: 2.5, empty: 3, curio: 4, hidden: 6 };
++  const wantHard = ctx.EXP.wager && ctx.EXP.wager.kind === 'hard' && !ctx.EXP.wager.done;
+   const mode = p.boards === 'read' ? 'read' : p.boards !== 'auto' ? p.boards
+     : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
+   const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press);
+   const rank = r => { const v = seen(ctx, r);
+     if (v.kind === 'milestone') return 0;
++    if (wantHard && v.kind === 'foes' && v.threat === 3 && !(v.fit && FITS.indexOf(v.fit.label) > 1)) return .5;
+     if (v.kind !== 'foes') return plain[v.kind] ?? 5;
+     if (mode === 'read') { if (v.fit) return (FITS.indexOf(v.fit.label) <= ok ? 1 : 7) + FITS.indexOf(v.fit.label) / 10 + v.threat / 100;
+       return v.threat === 0 ? 5 : v.threat < 3 ? 1 + v.threat / 100 : 7; } // unread Fit: take Weak/Foes, avoid Hard; unread size: wary
+@@ -74,6 +76,13 @@
+ /** Work this curio? --curios=take: always; with `curios` in --can: when its odds are worth it. */
+ const takes = (w, p, curio) => p.curios === 'take' || !!(w.can && w.can.has('curios') && curio && curioWorth(w.ctx, curio));
+ 
++/* wagers at the fire: stake what this camp paid; won = the same again and an heirloom, lost = it is gone */
++const WAGERS = ['noOil', 'quick', 'hard', 'whole'];
++function offerWager(w, p, E) { const ctx = w.ctx; if (!ctx.TUNE.idea.wager || E.wagered) return; E.wagered = true; const T = ctx.TUNE.exterior, hs = ctx.partyHeroes(), low = Math.min(...hs.map(h => h.hp / ctx.maxHp(h)));
++  const kind = WAGERS[Math.floor(w.srand() * WAGERS.length)], stake = Math.round((T.campPay + T.campPayStep * E.camp) * ctx.TUNE.idea.wagerPay);
++  const fit2 = fitAt(ctx, 3, 3), sure = { noOil: E.torch >= 45, quick: fitAt(ctx, 2, 3) === 0, hard: fit2 <= 1 && low > .7, whole: low > .8 && fitAt(ctx, 2, 3) === 0 }[kind];
++  const take = w.sloppy ? w.srand() < .5 : sure; w.rec && w.rec.wag.push({ kind, take, wk: ctx.G.week, stake }); if (take) E.wager = { kind, stake, rec: w.rec && w.rec.wag.at(-1), fights: 0, bad: false, done: false }; }
++function settleWager(w, E, won) { const g = E.wager; if (!g) return; E.wager = null; if (g.rec) g.rec.won = won; if (won) { E.gold += Math.round(g.stake * (g.kind === 'noOil' ? .5 : 1)); if (w.rand() < .5) w.ctx.G.crests++; else w.ctx.G.busts++; } else E.gold = Math.max(0, E.gold - g.stake); }
+ /** Camp routine: rest, a ration, oil. */
+ async function campCare(w, p) {
+   const ctx = w.ctx; ctx.restAtCamp(); await w.settle();
+@@ -94,12 +103,12 @@
+   const startN = ids.length, fled = new Set();
+   let guard = 0;
+   while (!E.over && ++guard < 2000) {
+-    if (!E.combat && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
++    if (!E.combat && !(E.wager && E.wager.kind === 'noOil') && p.oilAt && E.torch < p.oilAt && E.prov.oil > 0 && !E.roadLeg && ctx.TUNE.torch.oilOnRoad) { ctx.useOil(); await w.settle(); }
+     if (E.combat) {
+-      const C0 = E.combat, board = C0.roadAmbush ? null : C0.roomId; rec.fights++;
++      const C0 = E.combat; C0.simHard = !C0.roadAmbush && E.map.rooms[C0.roomId].threat === 3; const board = C0.roadAmbush ? null : C0.roomId; rec.fights++;
+       // --flee=avoid: flee every roadside ambush, and a Foes board the first time (a second meeting is fought)
+       const avoid = p.flee === 'avoid' ? C => !ctx.isBossFight() && (C.roadAmbush || !fled.has(C.roomId)) : null;
+-      const r = await playFight(w, bot, { flee: !!p.flee, avoid }); rec.wins += +r.win; rec.fled += +r.fled;
++      const r = await playFight(w, bot, { flee: !!p.flee, avoid }); rec.wins += +r.win; rec.fled += +r.fled; if (E.wager) { const g = E.wager; g.fights++; if (g.kind === 'quick' && g.fights === 1) settleWager(w, E, r.win && r.rounds <= 4); else if (g.kind === 'hard' && r.win && C0.simHard) g.done = true; }
+       if (r.fled && board != null) fled.add(board);
+       if (r.stalemate) { rec.why = 'stale'; snap(ctx, rec); ctx.finishExpedition(false); continue; }
+       await w.settle();
+@@ -119,18 +128,20 @@
+     if (s.curioChoice) { ctx.approachObject(); await w.settle(); continue; }
+     const room = E.map.rooms[E.room];
+     if (room.type === 'milestone' && room.camp > (E.startCamp || 0) && !room.simDone) {
+-      room.simDone = true; await campCare(w, p);
++      room.simDone = true; if (E.wager) { const g = E.wager; settleWager(w, E, g.kind === 'noOil' ? true : g.kind === 'hard' ? g.done : g.kind === 'whole' ? ctx.partyHeroes().length === startN && ctx.partyHeroes().every(h => h.hp >= ctx.maxHp(h) * .7) : false); } await campCare(w, p);
+       rec.camps = E.camp - (E.startCamp || 0);
+       if (onCamp) onCamp(E.camp, ctx);
+       const why = homeWhy(ctx, p, startN);
+       if (why) { await feedBeforeHome(w, p.feed); rec.why = why; snap(ctx, rec); ctx.extractAtMilestone(); await w.settle();
+         if (!E.over) throw new Error('Ride Home did not end the run (scene busy?)');
+         break; }
+-    }
++      offerWager(w, p, E); }
+     if (!room.cleared && (room.type === 'treasure' || (room.type === 'curio' && takes(w, p, ctx.findCurio(room.curio))))) {
+       await ctx.approachObject(); await w.settle(); room.cleared = true; continue; }
+     if (!room.expanded) ctx.expandCrossroads(E.room);
+     const next = pickBoard(ctx, p); if (!next) break;
++    if (w.rec) { const rs = (E.map.adj[E.room] || []).map(i => E.map.rooms[i]).filter(Boolean), v = rs.map(r => seen(ctx, r)), foes = v.filter(x => x.kind === 'foes');
++      w.rec.cross.push({ next: next.type, foes: foes.length, choice: new Set(v.map(x => x.kind + (x.threat || ''))).size > 1, comfy: foes.length && foes.every(x => !x.fit || x.fit.label === 'Comfortable') ? 1 : 0, wk: ctx.G.week }); }
+     ctx.moveToRoom(next.id); await w.settle();
+   }
+   if (!rec.why) { if (!E.over) throw new Error('road run stuck at room ' + E.room); rec.why = 'wipe'; snap(ctx, rec); }
+--- tools/sim/campaign.mjs	2026-12-24 07:46:01.160742298 +0000
++++ tools/sim/campaign.mjs	2026-12-24 13:22:20.062399111 +0000
+@@ -20,7 +20,7 @@
+      best that the fresh party meets at a Fit ratio of at most --par, .65; fit = the same with the Fit word --fit; or best, best-N, N; push = the
+      best camp when the stretch beyond reads --fit or better for the fresh party, else par) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
+      kit changes are not used. */
+-import { makeWorld, parseSets } from './engine.mjs';
++import { makeWorld, parseSets, rng } from './engine.mjs';
+ import { wearTrinkets, buyTrinkets, cureQuirk, heals } from './player.mjs';
+ import { playRoad, ROAD_DEFAULTS } from './road.mjs';
+ import { playMission } from './interior.mjs';
+@@ -168,6 +168,7 @@
+ 
+ async function week(w, P, road, bot) {
+   const ctx = w.ctx, G = ctx.G, log = [], s0 = { gold: G.gold, crests: G.crests, busts: G.busts };
++  if (ctx.TUNE.idea.knightPick) G.roster.forEach(h => { if (h.cls === 'knight') h.pick = ctx.TUNE.idea.knightPick; });
+   village(ctx, P, log);
+   const s1 = { gold: G.gold, crests: G.crests, busts: G.busts }, ids = mainParty(ctx), deaths0 = G.graveyard.length;
+   if (ids.length < 4) { ctx.EXP = null; G.week++; ctx.refreshCoach(); return { what: 'no party', log, s0, s1, deaths: 0 }; }
+@@ -238,7 +239,7 @@
+ /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
+ export async function oneCampaign(args, P, road, set, seed) {
+   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
+-  w.back = 4; w.can = P.can; P_ROT.on = !!P.rot; P_HEALER.on = P.healer !== false; P.failed = {};
++  w.back = 4; w.can = P.can; w.sloppy = P.sloppy || 0; w.srand = rng(hashSeed(seed, 'sloppy')); ctx.__flee2 = !!P.flee2; if (args.record) w.rec = { fights: [], cross: [], wag: [] }; P_ROT.on = !!P.rot; P_HEALER.on = P.healer !== false; P.failed = {};
+   w.run('G=freshGame(); UI.screen="hub";');
+   const hist = [], rows = [];
+   for (let wk = 1; wk <= args.weeks; wk++) {
+@@ -254,7 +255,7 @@
+       levels: ctx.G.roster.map(h => h.level + 1) });
+     if ((wk - 1) % args.every === 0 || wk === args.weeks) rows.push(row(ctx, g, r));
+   }
+-  return { rows, hist, m: milestones(ctx, hist) };
++  return { rows, hist, rec: w.rec, m: milestones(ctx, hist) };
+ }
+ 
+ const MKEYS = ['smith3', 'guild3', 'capped', 'allHouses', 'stage1', 'stage2', 'mine', 'summit', 'bosses', 'best', 'level', 'gear', 'deaths',
+--- tools/sim/player.mjs	2026-12-24 07:46:01.161266823 +0000
++++ tools/sim/player.mjs	2026-12-24 13:19:14.678903318 +0000
+@@ -74,22 +74,40 @@
+   const it = ctx.combatProvs(u, C).find(([k]) => want(k)); if (it) ctx.combatProv(it[0]);
+ }
+ const AVG = v => (v[0] + v[1]) / 2;
+-const THREAT = { heavy: 1.5, aoe: 2.2, stress: 1.2, bleed: 1.3, blight: 1.3, attack: 1, unseen: 1, move: 0.3, stun: 0.2 };
++export const THREAT = { guard: .5, heal: 1.6, call: 3, rally: 1.8,  heavy: 1.5, aoe: 2.2, stress: 1.2, bleed: 1.3, blight: 1.3, attack: 1, unseen: 1, move: 0.3, stun: 0.2 };
+ /** HP a foe's coming turn is worth to the party, by what its plate shows at this light. */
+-function menace(ctx, t) { const s = ctx.unitStats(t); return AVG(s.dmg) * (THREAT[ctx.intentVeil(ctx.intentOf(t)).kind] ?? 1); }
++/** What a foe's announced attack would cost, in HP (0 = none seen at this light). */
++export function omenWorth(ctx, t) { const o = t.omen; if (!o || W.blind || ctx.torchBand() < 1) return 0; const T = ctx.TUNE.omen, a = AVG(ctx.unitStats(t).dmg), n = ctx.EXP.combat.heroes.length;
++  if (o.kind === 'wind') return a * (o.all ? T.windAll * n : T.windFront * Math.min(2, n));
++  if (o.kind === 'hunt') { const v = ctx.unitByUid(o.uid); return a * T.hunt + (v && !v.dead && v.hp < a * T.hunt * 1.2 ? 14 : 0); }
++  if (o.kind === 'dread') { const v = ctx.unitByUid(o.uid), st = v && v.hero ? v.hero.stress : 0; return a * T.dreadDmg + T.dread * (st + T.dread >= 95 ? 0.9 : 0.35); }
++  return a * T.drag + 6; }
++function menace(ctx, t) { if (ctx.TUNE.omen.on && !ctx.isBossFight()) { const w = omenWorth(ctx, t); return w || AVG(ctx.unitStats(t).dmg); } const s = ctx.unitStats(t); return AVG(s.dmg) * (THREAT[ctx.intentVeil(ctx.intentOf(t)).kind] ?? 1); }
+ const dotChance = (ctx, fx, res) => Math.min(1, Math.max(0, (fx[2] - res + ctx.TUNE.combat.dotBaseChance) / 100));
+ /** What using `sk` on foe `t` is worth, in HP. */
+-function foeValue(ctx, C, u, sk, t, expDmg) {
++export const W = { role: { cook: 5, herbwife: 4, permonik: 5, peddler: 5, spinner: 3, bride: 3, knight: 2, cert: 2, warden: 2 }, open: 5, pack: 1.8, blind: false };
++function foeValue(ctx, C, u, sk, t0, expDmg) {
++  const on = ctx.TUNE.fun.teams, fx0 = sk.fx || {}; let t = t0, extra = 0;
++  if (on && !W.blind) { const single = Array.isArray(sk.to) && !sk.sweep, g = ctx.guardOf(t0);
++    if (g && g !== t0 && single && !fx0.pull) t = g; // the shield takes it
++    if (g && g !== t0 && fx0.pull) extra += W.open * (ctx.rankOf(t0) - fx0.pull <= ctx.rankOf(g) ? 1 : 0); // dragged past the shield
++    const wards = C.enemies.filter(x => x !== t && ctx.guardOf(x) === t);
++    if (wards.length && fx0.stun && !t.stun) extra += W.open * ctx.stunChance(fx0, t) / 100;
++    if (wards.length && fx0.push && wards.some(x => ctx.rankOf(x) <= ctx.rankOf(t) + fx0.push)) extra += W.open;
++    if (W.role[t.key] && ctx.TUNE.fun.teams) extra += W.role[t.key] * Math.min(1, expDmg(ctx, u, sk, t) / t.hp); }
++  return extra + foeValue0(ctx, C, u, sk, t, expDmg);
++}
++function foeValue0(ctx, C, u, sk, t, expDmg) {
+   const a = ctx.unitStats(u), d = ctx.unitStats(t), T = ctx.TUNE.combat, fx = sk.fx || {}, m = menace(ctx, t), avg = AVG(a.dmg);
+   const hit = Math.min(T.hitMax, Math.max(T.hitMin, sk.acc + a.acc - d.dodge)) / 100, b = t.dots.blight;
+   const burst = fx.detonate && b ? hit * b.dmg * b.rounds * fx.detonate : 0;
+   const e = Math.min(t.hp, expDmg(ctx, u, sk, t) + burst), lost = burst ? b.dmg * b.rounds * 0.7 * hit : 0; // the ticks it would have done anyway
+-  const waits = (C.queue || []).includes(t.uid) ? 1 : 0.6; // still to act this round
++  const waits = (C.queue || []).includes(t.uid) || t.omen ? 1 : 0.6; // still to act this round
+   // damage, a bonus for the share of the foe's HP it takes (focus fire), and the turn a kill saves (its intent)
+   let v = (e - lost) * 0.8 + 7 * Math.min(1, e / t.hp) * hit + (e >= t.hp * 0.95 ? (m + 3) * hit * waits : 0); const left = t.hp - e;
+   for (const k of ['bleed', 'blight']) { const x = ctx.dotOf(fx, k, a); if (!x) continue; const old = t.dots[k] ? t.dots[k].dmg * t.dots[k].rounds : 0;
+     v += Math.max(0, Math.min(left, x.dmg * x.rounds) - old) * 0.7 * hit * dotChance(ctx, [0, 0, x.chance], d[k + 'Res']); }
+-  if (fx.stun && !t.stun && left > 0) v += m * waits * hit * ctx.stunChance(fx, t) / 100;
++  if (fx.stun && !t.stun && left > 0) v += (m * waits + (ctx.TUNE.idea.open && t.omen && !W.blind ? avg * 0.55 : 0)) * hit * ctx.stunChance(fx, t) / 100;
+   if (fx.mark && !t.mark && left > 6) v += Math.min(left, avg * 3) * 0.25 * hit;
+   if (fx.debuff && left > 0 && !t.buffs.some(x => x.src === sk.key)) { const q = fx.debuff;
+     v += hit * (-(q.acc || 0) / 100 * m * 1.6 - (q.dmg || 0) / 100 * m * 1.6 - (q.prot || 0) / 100 * avg * 2.5 - (q.dodge || 0) / 100 * avg * 2); }
+@@ -101,11 +119,18 @@
+ function allyValue(ctx, C, u, sk, t, expDmg) {
+   const fx = sk.fx || {}, a = ctx.unitStats(u), miss = t.maxHp - t.hp, frac = t.hp / t.maxHp, st = t.hero ? t.hero.stress : 0; let v = 0;
+   const inc = C.enemies.reduce((x, e) => x + menace(ctx, e), 0) / Math.max(1, C.heroes.length), avg = AVG(ctx.unitStats(t).dmg); // a round's blows per hero
++  if (ctx.TUNE.omen.on && !W.blind && ctx.torchBand() >= 2) for (const e of C.enemies) { const o = e.omen; if (!o || e.dead) continue; const hit = ctx.omenTargets(o).includes(t); if (!hit) continue;
++    const blow = AVG(ctx.unitStats(e).dmg) * (o.kind === 'wind' ? (o.all ? ctx.TUNE.omen.windAll : ctx.TUNE.omen.windFront) : o.kind === 'hunt' ? ctx.TUNE.omen.hunt : o.kind === 'drag' ? ctx.TUNE.omen.drag : ctx.TUNE.omen.dreadDmg);
++    if (fx.block && !t.block) v += blow * 0.5;
++    if (fx.guard && !t.guard && o.kind !== 'wind') v += (o.kind === 'dread' ? 9 : o.kind === 'drag' ? 7 : blow * 0.45 + (t.hp < blow * 1.2 ? 9 : 0)) * (u.hp / u.maxHp > 0.4 ? 1 : 0.3);
++    if ((fx.heal || fx.healP) && t.hp < blow * 1.25 && miss > 0) v += 6;
++    if (fx.stressHeal && o.kind === 'dread' && st > 50) v += 5; if (fx.ward && t.hp < blow * 1.2) v += 8; }
++  const hunted = ctx.TUNE.fun.teams && t.mark > 0 && C.enemies.some(e => ['wolf', 'hound', 'ghoul', 'doll', 'gnawer'].includes(e.key)) ? W.pack : 1;
+   if (fx.heal || fx.healP) v += Math.min(miss, AVG(ctx.healRange(fx, a, t.maxHp))) * (frac < 0.35 ? 2.8 : frac < 0.6 ? 1.8 : 0.8) + (t.dd ? 25 : 0);
+   if (fx.stressHeal) v += Math.min(st, fx.stressHeal) * (st >= 80 ? 0.9 : st >= 45 ? 0.5 : 0.15);
+   if (fx.cure) for (const k of ['bleed', 'blight']) if (t.dots[k]) v += t.dots[k].dmg * t.dots[k].rounds * 0.9;
+-  if (fx.block && !t.block) v += inc * 0.45 * (frac < 0.5 ? 1.4 : 1) * Math.min(1.5, fx.block);
+-  if (fx.guard && !t.guard) v += inc * (0.25 + (0.9 - frac) * 0.6) * (u.hp / u.maxHp > 0.4 ? 1 : 0.2);
++  if (fx.block && !t.block) v += inc * 0.45 * (frac < 0.5 ? 1.4 : 1) * Math.min(1.5, fx.block) * hunted;
++  if (fx.guard && !t.guard) v += inc * (0.25 + (0.9 - frac) * 0.6) * (u.hp / u.maxHp > 0.4 ? 1 : 0.2) * hunted;
+   if (fx.taunt && !t.taunt) v += inc * (1.2 * u.hp / u.maxHp - 0.3);
+   if (fx.ward && t.dd) v += 14;
+   if (fx.riposte && !t.riposte) v += C.enemies.length * 2 + avg * 0.5;
+--- tools/sim/engine.mjs	2026-12-24 07:46:01.161266823 +0000
++++ tools/sim/engine.mjs	2026-12-24 13:19:14.678298570 +0000
+@@ -15,9 +15,9 @@
+ export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning',
+   'data-summit', 'state', 'skills', 'locations', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-growth', 'embark',
+   'expedition', 'expedition-camp', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-curio',
+-  'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-flow'];
++  'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-flow', 'teams', 'omens', 'ideas'];
+ /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
+-const CONSTS = ['TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
++const CONSTS = ['TEAMS', 'TUNE', 'MISSIONS', 'LOCATIONS', 'CLASSES', 'ENEMIES', 'PROVISIONS', 'TRINKETS', 'UPGRADES', 'upMax', 'VBUILD', 'QUEST_SCHEDULE',
+   'HERO_QUEST_CLASSES', 'QUIRKS_NEG', 'QUIRKS_POS', 'recruitCost', 'heroUpCost', 'openCost', 'dismissCost'];
+ const SRC = Object.fromEntries(FILES.map(f => [f, readFileSync(join(ROOT, 'js', f + '.js'), 'utf8')]));
+ 

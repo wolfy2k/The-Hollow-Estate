@@ -18,6 +18,7 @@ const BAR_ICONS={
  // what the party can do (choice cards of the walking dock)
  fire:'<path d="M12 2.5c.6 3.6 5 5.2 5 9.8a5 5 0 0 1-10 0c0-2.6 1.6-3.6 2-5.8 1.2.6 1.8 1.6 2 2.6.8-1.6 1.4-3.6 1-6.6z'
   +'M4.5 21.5l15-2.5M4.5 19l15 2.5"/>',
+ wager:'<circle cx="9" cy="14.5" r="5.8"/><path d="M10.6 7.1a5.8 5.8 0 1 1 5.6 9.9M9 11.7l1.9 2.8L9 17.3l-1.9-2.8z"/>',
  coach:'<path d="M3 5.5h18M5 5.5l1 9h12l1-9M8.5 8.5H11v3H8.5zM13.5 8.5H16v3h-2.5z"/>'
   +'<circle cx="8" cy="18" r="3"/><circle cx="16.5" cy="18" r="3"/>',
  hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2'

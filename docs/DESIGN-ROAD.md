@@ -21,7 +21,15 @@
 - Ways home: camp carriage and Signal Flare (both keep everything carried), Retreat (drops 40% gold), or a wipe (all lost). The flare's price is the
   next camp's pay it gives up.
 - The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
-  far the next camp is, which new foes join the road; at the last camp that the run ends here.
+  far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
+- **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): from Camp 3 on, after the rest at a camp reached on this trip (never the first, never the last) the Rest card
+  becomes a wager; one can be taken per trip, an offer may be left. **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes (measured: 85 and
+  93 %). Now: *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes, the three-sword board, within 2 rounds more; every fight crossroads then has such a board), *whole* (win a fight, then arrive
+  with every hero alive and above 65 % HP). Fleeing any fight loses it; all end at the next camp.
+  Every stretch has at least one fight crossroads (0 of 4,000 without), but in 40 % of them all can be walked round, so the last one before the camp says "The wager needs this fight" (`wagerWarn`).
+  The stake is what the camp paid and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it, red when it is about to be lost. Riding home from that very camp
+  gives the stake back, any other way home leaves it. The player is told everything where it matters: the window says what counts, its button names the sum, the Pack repeats the rules while it runs.
+  Measured (careless / strong / a player who dodges fights once he has won one): quick 61 / 64 / 59 %, hard 50 / 54 / 60 %, whole 49 / 47 / 57 %; about +1,100 to +2,200 g over a campaign, bosses and deaths unchanged.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
   Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
   says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from
@@ -54,8 +62,8 @@
   stress + `fleeGoldDrop` gold (min `fleeGoldMin`) + `fleeTorch` light.
   Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
   (never more than carried), 10 light; the foes you fled heal `TUNE.combat.fledHeal` (25%) of max HP before the rematch (kills stay). **Bosses cannot be fled** (`isBossFight`). Enemy strength steps up once per camp level
-  (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
-  camp message names the new foes); ambushes use the stretch they are on;
+  (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and
+  from Camp 3 each region has its own foes: `docs/DESIGN-FOES.md`); ambushes use the stretch they are on;
   crests and busts trickle by steps walked this run (`exteriorDepthBonus`).
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.

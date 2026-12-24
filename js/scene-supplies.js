@@ -71,6 +71,7 @@ function useSupply(kind){ if(!EXP||EXP.combat||scene().busy)return;
  else if(kind==='flare')confirmModal(flareIsIdle()?
    Tx('Fire the Signal Flare? You have gained nothing yet, so this only turns the party back: no week passes, but the flare is spent.'):
    Tx('Fire the Signal Flare? The carriage comes and the expedition ends here. You keep everything you carry, but not the {pay} '
-     +'waiting at Camp {x}.',{pay:gFmt(campPay(stretchPos().st+1)),x:stretchPos().st+1}),useFlare); }
+     +'waiting at Camp {x}.',{pay:gFmt(campPay(stretchPos().st+1)),x:stretchPos().st+1})
+     +(EXP.wager?' '+Tx('The wager is lost too.'):''),useFlare); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({useSupply});

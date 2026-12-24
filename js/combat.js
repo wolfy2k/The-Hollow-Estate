@@ -17,7 +17,7 @@ function usableSkills(u){ const rank=rankOf(u)+1;
 /* the enemy's next skill is rolled once and kept, so the telegraph is the truth */
 function nextSkillOf(u){ const usable=usableSkills(u);
  if(!usable.length){ u.nextSkill=null; return null; }
- if(!u.nextSkill||!byKey(usable,u.nextSkill))u.nextSkill=pick(usable).key;
+ if(!u.nextSkill||!byKey(usable,u.nextSkill))u.nextSkill=pick(foeChoice(u,usable)).key;
  return byKey(usable,u.nextSkill); }
 /** Ranks as a short span: [2,3,4] -> "2–4", [1,3] -> "1,3". */
 function rankSpan(rs){ const a=[...rs].sort((x,y)=>x-y),run=a.every((r,i)=>!i||r===a[i-1]+1);
@@ -64,10 +64,13 @@ function foeScaleFor(e){
  const s=EXP.locScale; if(!s)return null;
  if(!e.boss&&mission().objective!=='captive')return foeSkilled(s,s.camp); // the captors are a set piece too
  const b=bossShares(mission()); return foeSkilled({hp:1+(s.hp-1)*b.hp,dmg:1+(s.dmg-1)*b.dmg},s.camp); }
+/** How much longer ordinary foes last (TUNE.combat.sturdy). */
+function foeSturdy(){ const r=EXP.map.rooms[EXP.room],T=TUNE.combat.sturdy; if(r&&r.type==='boss')return 1;
+ return 1+((isExterior()?T.road:T.location)-1)*clamp(foeLevel()/T.fullCamp,0,1); }
 function makeEnemyUnit(key,i,mul=1){ const e=ENEMIES[key],t=EXP.tier,fs=foeScaleFor(e);
  // boss HP is authored (a location boss scales by a share); interior minis too; road and location foes scale with their camp
  const sc=fs?fs.hp*mul:e.boss?1:e.mini?1:(1+(t-1)*.38)*mul;
- const hp=Math.round(e.hp*sc*R(.92,1.08));
+ const hp=Math.round(e.hp*sc*foeSturdy()*R(.92,1.08));
  const pos=enemyPos(i);
  return {uid:uid(),side:'enemy',key,name:e.name,img:e.img,hp,maxHp:hp,dispHp:hp,
   buffs:[],dots:{},stun:false,mark:0,dd:false,dead:false,big:!!e.big,small:!!e.small,
@@ -82,10 +85,12 @@ const BACKNESS={widow:3,doll:2,servant:1,leech:1,steward:1};
 /** Sort rank of an enemy kind: 0 = front line. Variants carry their own `back`. */
 function backOf(k){ const e=ENEMIES[k]; return e.back!=null?e.back:(BACKNESS[k]||0); }
 function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.foeDepth:(EXP.depth||0);
- const row=extCompRow(extLevel(d)),threat=room.threat||2;
+ const lv=extLevel(d),row=extCompRow(lv),R=extRegion(lv),threat=room.threat||2;
+ // from the first region on most foes of a stretch are of its own kind (TUNE.exterior.regions), the rest come from anywhere
+ const one=()=>pick(R&&Math.random()<T.regionShare?R.pool:row.pool),heavy=row.revenant*(R?R.heavy:1);
  const n=clamp(RI(row.size[0],row.size[1])+T.threat.foesAdj[threat-1],T.foeMin,T.foeMax);
- const comp=threat!==1&&n>=3&&Math.random()<row.revenant?[Math.random()<.35?'knight':'revenant',pick(row.pool),pick(['widow','doll','servant'])]
-  :Array.from({length:n},()=>pick(row.pool));
+ const comp=threat!==1&&n>=3&&Math.random()<heavy?[Math.random()<.35?'knight':'revenant',one(),R?one():pick(['widow','doll','servant'])]
+  :Array.from({length:n},one);
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 /** The set-piece group of a boss room: a mission's `foeMix` draws one foe per slot (no repeats), else its fixed `foes`. */
 function bossComposition(m){ if(!m.foeMix)return m.foes;
@@ -136,7 +141,7 @@ async function enterRoomCombat(opts){ const s=scene();
  EXP.fought=true; // the trip now counts (see tripWasIdle)
  EXP.combat={heroes,enemies,round:0,queue:[],order:[],activeUid:null,phase:'anim',
   selSkill:null,roomId:EXP.room,provUsed:false,ending:false,roadAmbush};
- layoutCombat(); // spread wide enemies before they walk in
+ layoutCombat(); omenWarm(enemies); // spread wide enemies before they walk in
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;
  SFX.stress(); shake(1.8);

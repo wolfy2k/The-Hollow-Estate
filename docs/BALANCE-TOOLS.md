@@ -10,6 +10,7 @@ so a change in `js/` shows up in the next run. No browser: ~1000 fights take abo
 npm run sim -- fights   --camps=5,10,15,20 --party=L4g5s5 --n=50        # single fights
 npm run sim -- fights   --missions=long,level13,storm,boss,perkmistr,krakonos --best=15 --party=L4g5s5,L6g7s7
 npm run sim -- runs     --party=L3g3s2,L4g5s5 --from=0,10 --detail       # one road run per sample
+npm run sim -- fun      --seeds=60 --players=careless                    # how fights feel up to Krakonoš: easy / close / lost, repeats, bosses
 npm run sim -- campaign --weeks=60                                       # week by week from a fresh game
 npm run sim -- campaign --seeds=5 --vs="exterior.mineCamp=12,exterior.summitCamp=19;locations.share=0;shop.heirloomPrice=300"
 ```
@@ -32,6 +33,9 @@ the definition of every column under it: quote both with any number.
   fight is not a boss's and a hero has died in it, a hero is at Death's Door, or the party is under 35% of its total HP.
 - **oilAt / oilCamp** (`runs` and `campaign`, both 50 since 2026-12-22): pour a flask at a crossroads / at a camp while the light is under this
   (50 = the lantern stays Bright). The old bot (`--oilAt=0 --oilCamp=75`) emptied the pack at the camps. Oil is never poured in a fight.
+- **shadows**: with `--can=tactics` (part of `player`) the bot reads an announced big attack as far as the light shows it: it stuns or kills the foe, guards, blocks, heals or calms the one who is meant. Ordinary
+  intents are read only in bosses' rooms, like on screen.
+- **judge / sloppy** (`campaign`: `--flee=judge`, `--sloppy=.3`; both in `sim fun`, whose third player `--players=sly` also dodges fights for a wager): run only when the fight is not about to be won; that share of turns goes to a random skill on a random target.
 - Without `--can` the bot uses no combat provisions and does not read intents; it never changes kits. A human plays
   better: read the tables as a floor, and compare rows with each other rather than with how a fight feels.
 

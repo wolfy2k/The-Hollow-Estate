@@ -71,7 +71,7 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
  await msgHold(); }
-async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0;
+async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0; omenBreak(u);
  clog(Tx('{who} is destroyed.',unitT(u)));
  const boss=BOSS_ACTS[u.key]; if(boss)showEvent(Tx('{who} falls',unitT(u)),boss.dies,{icon:'skull'});
  SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
@@ -88,7 +88,7 @@ async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
  const C=EXP.combat;
  if(C)C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.heroDeathParty);});
  await Promise.all([tween(1150,(e,p)=>{u.deathP=e;u.deathT=p;}),msgHold()]);
- if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();}
+ if(C){C.heroes=C.heroes.filter(x=>x!==u);layoutCombat();omenLost(u);}
  save(); updateHUD(); }
 function shiftUnit(u,delta){ const C=EXP.combat;
  const arr=u.side==='hero'?C.heroes:C.enemies;

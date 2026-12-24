@@ -23,7 +23,7 @@
      best that the fresh party meets at a Fit ratio of at most --par, .65; fit = the same with the Fit word --fit; or best, best-N, N; push = the
      best camp when the stretch beyond reads --fit or better for the fresh party, else par) with the `runs` road policy (flee on). Repeats of cleared quests are never chosen. Worksites, trinket buying and
      kit changes are not used. */
-import { makeWorld, parseSets } from './engine.mjs';
+import { makeWorld, parseSets, rng } from './engine.mjs';
 import { wearTrinkets, buyTrinkets, cureQuirk, heals } from './player.mjs';
 import { playRoad, ROAD_DEFAULTS } from './road.mjs';
 import { playMission } from './interior.mjs';
@@ -258,10 +258,16 @@ function milestones(ctx, hist) {
     gear: hist.at(-1).gear };
 }
 
+/** Keep every fight (fight.mjs) and how every wager by the fire ended ('won', 'lost', 'left' = went home first). */
+function recordAll(w) { const ctx = w.ctx, settle = ctx.wagerSettle, leave = ctx.wagerLeave; w.rec = []; w.wagers = [];
+  const note = (g, end) => w.wagers.push({ kind: g.kind, stake: g.stake, week: ctx.G.week, end });
+  ctx.wagerSettle = won => { const r = settle(won); if (r) note(r.w, won ? 'won' : 'lost'); return r; };
+  ctx.wagerLeave = () => { const g = ctx.EXP.wager; if (g) note(g, 'left'); return leave(); }; }
 /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
 export async function oneCampaign(args, P, road, set, seed) {
   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
-  w.back = 4; w.can = P.can; P_ROT.on = !!P.rot; P_HEALER.on = P.healer !== false; P.failed = {};
+  w.back = 4; w.can = P.can; w.sloppy = P.sloppy || 0; w.srand = rng(hashSeed(seed, 'sloppy')); w.judge = !!P.judge; if (args.record) recordAll(w);
+  P_ROT.on = !!P.rot; P_HEALER.on = P.healer !== false; P.failed = {};
   w.run('G=freshGame(); UI.screen="hub";');
   const hist = [], rows = [];
   for (let wk = 1; wk <= args.weeks; wk++) {
@@ -277,7 +283,7 @@ export async function oneCampaign(args, P, road, set, seed) {
       levels: ctx.G.roster.map(h => h.level + 1) });
     if ((wk - 1) % args.every === 0 || wk === args.weeks) rows.push(row(ctx, g, r));
   }
-  return { rows, hist, m: milestones(ctx, hist) };
+  return { rows, hist, fights: w.rec, wagers: w.wagers, m: milestones(ctx, hist) };
 }
 
 const MKEYS = ['smith3', 'guild3', 'capped', 'allHouses', 'stage1', 'stage2', 'mine', 'summit', 'bosses', 'best', 'level', 'gear', 'deaths',

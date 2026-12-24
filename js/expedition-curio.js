@@ -206,14 +206,16 @@ function restLightAfter(t=EXP.torch){ const X=TUNE.exterior;
  return clamp(isExterior()?Math.max(t+X.restTorchGain,X.restTorchFloor):t+TUNE.expedition.restTorchGain,0,100); }
 /** Light a rest would add right now (shown on the Rest by the Fire button). */
 function restLightGain(){ return Math.max(0,Math.round(restLightAfter()-EXP.torch)); }
-async function restRoom(){ const s=scene(),room=EXP.map.rooms[EXP.room];
+/** The party rests here; `share` of the HP each hero is missing comes back on top of the usual few. */
+async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD(); room.cleared=true;
- partyHeroes().forEach((h,i)=>{ h.hp=Math.min(maxHp(h),h.hp+RI(...TUNE.expedition.restHp));
+ partyHeroes().forEach((h,i)=>{ const was=h.hp,m=maxHp(h); h.hp=Math.min(m,h.hp+RI(...TUNE.expedition.restHp));
+  h.hp+=Math.round((m-h.hp)*share);
   h.stress=Math.max(0,h.stress-TUNE.expedition.restStressHeal);
   const pp=partyPos(i);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
-  floater(pp.x,pp.y-L.sprite*pp.scale-42,
-    Tx('+HP −{restStressHeal} stress',{restStressHeal:TUNE.expedition.restStressHeal}),'#ffe9b8',21); });
+  const n=TUNE.expedition.restStressHeal,hp=h.hp-was;
+  floater(pp.x,pp.y-L.sprite*pp.scale-42,hp>0?Tx('+{hp} HP −{n} stress',{hp,n}):Tx('−{n} stress',{n}),'#ffe9b8',21); });
  const lit=restLightGain(); EXP.torch=restLightAfter();
  if(lit>0){ const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,22,'255,190,90');
   floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
