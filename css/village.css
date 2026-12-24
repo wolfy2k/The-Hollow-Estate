@@ -150,7 +150,7 @@ body.reduce-motion .vplot{animation:none}
 .vport .vdock .of,.vport.vbuild #vdock :is(.vjump,.belt-seam){display:none}
 .vport.vbuild .vdock{display:flex}.vport.vbuild .vdock .belt{flex:none;width:calc(196px*var(--ts,1));max-width:56%;margin:0;padding:0 4px 0 0}
 .vport .vstatus{position:relative;flex:1;min-width:0;padding:4px 12px 4px 14px;text-align:left;font-size:calc(14px*var(--ts,1));line-height:1.15}
-.vport .vstatus::after{content:'';position:absolute;right:0;top:50%;height:24px;margin-top:-12px;width:1px;background:var(--bar-rule)}
+.vport .vstatus::after{content:'';position:absolute;right:0;top:50%;height:36px;margin-top:-18px;width:1px;background:var(--hair)}
 .ts-big .vport #vdock .pouch-l{letter-spacing:0}
 .ts-big .vport #vdock .vjump{flex:0 0 44px}.ts-big .vport .vjump .pouch-l{display:none}
 @media (max-height:540px) and (orientation:landscape){ /* a phone on its side: icon and word in a row */

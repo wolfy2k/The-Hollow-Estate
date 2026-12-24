@@ -258,7 +258,7 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
   :h?`<span class="warn" title="${Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
-  Tx('{label} for this party',{label:f.label})}</span>`:'')+mind; }
+  Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
 function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length;
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);

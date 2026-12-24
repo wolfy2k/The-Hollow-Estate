@@ -192,7 +192,7 @@ body.reduce-motion #action-bar.on>*{animation:none}
 #preview.retreat{--mp:16px;position:relative;inset:auto;padding:0;display:none}
 #preview.retreat.on{display:block}
 #preview.retreat .foot{position:static;max-width:640px;margin:0 auto;border:0;background:none}
-#preview.retreat .foot-info{text-align:left;color:#e6dcc2}#preview.retreat .foot-info b{color:#ffd76a}
+#preview.retreat .foot-info{text-align:left}#preview.retreat .foot-info b{color:#ffd76a}
 #action-bar{flex-wrap:nowrap;overflow:clip;overflow-clip-margin:16px} /* still clips a runaway row, but lets the hover glow show */
 /* Every HUD control (top bar, dock, fight actions) is a flat button (base.css .btn-flat): the bar is its plate. Places below set
    only size and layout. No action is louder than its neighbours: what the place is about has gold lettering (.act-card.main),

@@ -7,6 +7,7 @@
  --line:rgba(201,164,92,.28);--line-strong:rgba(201,164,92,.6);
 /* surface: every bar, window, panel and plate; --bar-glass = the same for the bars over the live scene (road, fights, title): it shows through; --note-glass = a message over it, a touch darker to read on, --note-band where it lies over figures and boards; --bar-line = its edge towards the picture, --bar-rule = the hairline between its parts */
  --bar-bg:#0e0d0c;--bar-glass:rgba(12,11,10,.4);--note-glass:rgba(12,11,10,.62);--note-band:rgba(12,11,10,.86);--bar-line:rgba(201,164,92,.42);--bar-rule:rgba(201,164,92,.17);--btn-line:rgba(201,164,92,.28);
+ --hair:linear-gradient(transparent,rgba(201,164,92,.42) 22%,rgba(201,164,92,.42) 78%,transparent);
 /* cell: a thing to press inside a window; --on* = chosen or open */
  --cell:rgba(232,207,148,.075);--cell-hi:rgba(232,207,148,.15);--on:rgba(232,163,61,.13);--on-line:inset 0 -2px 0 var(--amber);--main:#ffd98a;
  --fs-display:calc(clamp(24px,4.4vw,38px)*var(--ts,1));--fs-h2:calc(20px*var(--ts,1));--fs-h3:calc(17px*var(--ts,1));
@@ -64,15 +65,18 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .btn-list{display:flex;flex-direction:column;margin:10px calc(-1*var(--mp)) 0;border-top:1px solid var(--bar-rule)}
 .btn-list+.foot{margin-top:0}.btn-list>.btn{min-height:50px}.btn-list>.btn+.btn{border-top-color:var(--bar-rule)}
 /* .foot (uiFoot): the bar at the foot of a window, the twin of the screen's bottom bar; the window's text scrolls away behind it. ONE row: what
-   there is to know on the left (.foot-info, at most two short lines), the framed buttons beside it. Only a short hairline parts the two. */
+   there is to know on the left (.foot-info, at most two short lines), the framed buttons beside it. Between the two a hairline (--hair) about
+   two thirds of the row high, fading at both ends: never a full-height divider. */
 .foot{position:sticky;bottom:calc(-1*var(--mp));z-index:2;display:flex;align-items:center;gap:16px;margin:16px calc(-1*var(--mp)) calc(-1*var(--mp));
  padding:9px max(12px,var(--mp)) calc(9px + var(--foot-pad,0px));background:var(--bar-bg);border-top:1px solid var(--bar-line)}
 .foot-info{position:relative;flex:1 1 0;min-width:0;padding-right:16px;font-size:var(--fs-meta);line-height:1.3}
-.foot-info::after{content:'';position:absolute;right:0;top:50%;height:24px;margin-top:-12px;width:1px;background:var(--bar-rule)}
-.foot-info>*{display:block}
+.foot-info::after{content:'';position:absolute;right:0;top:50%;height:42px;margin-top:-21px;width:1px;background:var(--hair)}
+.foot-info>*{display:block}.foot-info>:first-child{font-size:calc(16.5px*var(--ts,1));line-height:1.2}
+.foot-info>[class^="fit-"]{font-weight:600}.foot-info>:nth-child(2){margin-top:3px;font-size:calc(13.5px*var(--ts,1));line-height:1.2}
+.foot-info>:nth-child(2):not(.warn){color:#b3a78b}
 .foot-cells{flex:1;display:flex;gap:10px;min-width:0}
 .foot-cells>.btn{flex:1 1 0;min-width:0;padding:6px 10px;line-height:1.2}
-.foot-info+.foot-cells{flex:none;max-width:62%}.foot-info+.foot-cells>.btn{flex:none;padding:6px 18px}
+.foot-info+.foot-cells{flex:none;max-width:62%}.foot-info+.foot-cells>.btn{flex:none;min-height:46px;padding:6px 18px}.foot-info+.foot-cells>.btn:only-child{min-width:136px}
 /* .win-head (uiHead): the same header on every window and panel; the twin of the screen's top bar */
 .win-head{position:sticky;top:calc(-1*var(--mp));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:53px;
  margin:calc(-1*var(--mp)) calc(-1*var(--mp)) 12px;padding:4px var(--mp);background:var(--bar-bg);border-bottom:1px solid var(--bar-line)}
@@ -233,7 +237,7 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 @media(max-width:820px){.topbar{gap:6px;padding:4px 4px 4px 10px}.topbar .brand{font-size:calc(14px*var(--ts,1))}.res{gap:9px;font-size:calc(13px*var(--ts,1))}}
 .tale{text-align:center}.narrator.tale{padding:14px 6px;font-size:calc(21px*var(--ts,1));line-height:1.35}
 /* a phone on its side is short */
-@media (max-height:540px) and (orientation:landscape){.foot{padding-top:5px;padding-bottom:calc(5px + var(--foot-pad,0px))}.foot-cells>.btn{min-height:40px}}
+@media (max-height:540px) and (orientation:landscape){.foot{padding-top:5px;padding-bottom:calc(5px + var(--foot-pad,0px))}.foot-cells>.btn,.foot-info+.foot-cells>.btn{min-height:40px}.foot-info::after{height:34px;margin-top:-17px}}
 /* upright phones: a window is a sheet standing on the bottom edge, as wide as the screen, its foot where the bottom bar was */
 @media (max-width:620px) and (orientation:portrait){
  .modal-wrap{padding:0;align-items:flex-end}
