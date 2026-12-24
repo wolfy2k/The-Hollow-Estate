@@ -9,6 +9,8 @@ graveyard, stagecoach and embark are reused.
 
 - **One world, no seam.** Desktop scrolls to the right, portrait (`innerWidth < innerHeight*.95`) scrolls down. The page itself never
   scrolls. Mouse: wheel scrolls along the road, drag pans the empty map. Touch scrolls natively.
+  The world is never shorter than the stage (`need` in `villageGeo`): early on the road runs on into the mist. A landscape stage too low for
+  the whole village (`geo.low`, class `vlow`: a phone on its side under a browser bar) also drags up and down.
 - **Build grid** (`VGRID` in `village-state.js`; keep it even), houses are 2x2 cells. Everything else (Road Gate strip,
   road centre line `VMID`, clearings, default layout) derives from `VGRID` and `VSTYLE` (`village-state.js`), so changing those constants resizes/retunes the village without hunting through canvas math. A save
   made on another grid size is re-centred on load (`G.village.grid`). Lanes between houses stay open for paths.

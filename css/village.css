@@ -7,7 +7,7 @@ body.bg-village{overflow:hidden;background:#060b13}
 .vstage{position:relative;flex:1;min-height:0}
 .vmap{position:absolute;inset:0;overflow:auto;cursor:grab;user-select:none;-webkit-user-select:none;
  scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.45) transparent;overscroll-behavior:contain}
-.village:not(.vport) .vmap{overflow-y:hidden;overflow-y:clip}
+.village:not(.vport,.vlow) .vmap{overflow-y:hidden;overflow-y:clip}
 .village.vport .vmap{overflow-x:hidden;overflow-x:clip}
 .vmap.panning{cursor:grabbing}
 .vworld{position:relative;overflow:hidden;margin:calc(var(--vcrop,0px)*-1) 0 0 calc(var(--vcrop,0px)*-1)} /* phones: crop the outer snow margin */
@@ -22,11 +22,9 @@ body.bg-village{overflow:hidden;background:#060b13}
  filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74));transition:filter .18s}
 .vh.v1 img{width:calc(var(--cs)*1.24)}
 /* the global button:hover plate (dark gradient, border, shadow) must never paint behind a map piece */
-button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled)
- {background:none;border:0;box-shadow:none;color:inherit}
-.vh:hover img,.vh:focus-visible img,.vloc:hover img,.vloc:focus-visible img,
-.vgate:hover .vgate-art,.vgate:focus-visible .vgate-art,.vcamp:not(.dim):hover .vcamp-art,.vcamp:focus-visible .vcamp-art
- {filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
+@media (hover:hover) and (pointer:fine){button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:hover:not(:disabled),button.vloc:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}}
+.vh:focus-visible img,.vloc:focus-visible img,.vgate:focus-visible .vgate-art,.vcamp:focus-visible .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
+@media (hover:hover) and (pointer:fine){.vh:hover img,.vloc:hover img,.vgate:hover .vgate-art,.vcamp:not(.dim):hover .vcamp-art{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}}
 .vh:focus-visible,.vgate:focus-visible,.vcamp:focus-visible,.vloc:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
 .vgate-art,.vcamp-art,.vrumour-art{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;
  filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.12) rgba(2,5,11,.76));transition:filter .18s}
@@ -37,14 +35,15 @@ button.vh:hover:not(:disabled),button.vgate:hover:not(:disabled),button.vcamp:ho
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
 .vloc.rumour .vrumour-art{left:50%;bottom:calc(var(--cs)*.06);transform:translateX(-50%);width:100%;height:94%;object-fit:contain;
  filter:saturate(.82) brightness(.9) drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.12) rgba(2,5,12,.75)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(164,196,232,.32))}
-.vloc.rumour:hover .vrumour-art,.vloc.rumour:focus-visible .vrumour-art
- {filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
+.vloc.rumour:focus-visible .vrumour-art{filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}
+@media (hover:hover) and (pointer:fine){.vloc.rumour:hover .vrumour-art{filter:drop-shadow(0 0 calc(var(--cs)*.15) rgba(255,204,132,.8)) brightness(1.08)}}
 .vcamp.dim{opacity:.52;cursor:default}
 .vws,.vplot{all:unset;position:absolute;display:block;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .vws img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center 50%;pointer-events:none;-webkit-user-drag:none;
  filter:drop-shadow(0 calc(var(--cs)*.08) calc(var(--cs)*.14) rgba(2,5,12,.78));transition:filter .18s}
-button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}
-.vws:hover img,.vws:focus-visible img,.vws.sel img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
+@media (hover:hover) and (pointer:fine){button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:inherit}}
+.vws:focus-visible img,.vws.sel img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}
+@media (hover:hover) and (pointer:fine){.vws:hover img{filter:drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.1) rgba(2,5,11,.7)) drop-shadow(0 0 calc(var(--cs)*.14) rgba(255,204,132,.86)) brightness(1.09)}}
 .vws.sel img{filter:drop-shadow(0 0 calc(var(--cs)*.16) rgba(255,215,106,.95)) brightness(1.1)}
 .vws:focus-visible,.vplot:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;border-radius:6px}
 .vws .vl{bottom:calc(var(--cs)*.1)}
@@ -56,7 +55,8 @@ button.vws:hover:not(:disabled){background:none;border:0;box-shadow:none;color:i
  background:rgba(232,207,148,.14);animation:vplot-pulse 1.8s ease-in-out infinite}
 .vplot span{font-family:Cinzel,serif;font-weight:700;font-size:calc(clamp(10px,var(--cs)*.2,15px)*var(--ts,1));letter-spacing:.06em;color:#f4e6c8;
  text-shadow:0 1px 3px #000;background:rgba(14,13,12,.86);border-radius:3px;padding:3px 10px}
-.vplot:hover,.vplot:focus-visible{background:rgba(127,212,160,.22);border-color:#7fd4a0}
+.vplot:focus-visible{background:rgba(127,212,160,.22);border-color:#7fd4a0}
+@media (hover:hover) and (pointer:fine){.vplot:hover{background:rgba(127,212,160,.22);border-color:#7fd4a0}}
 @keyframes vplot-pulse{50%{background:rgba(232,207,148,.26)}}
 body.reduce-motion .vplot{animation:none}
 .vcamp.dim .vcamp-art{filter:saturate(.22) brightness(.68) hue-rotate(14deg) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
@@ -70,10 +70,10 @@ body.reduce-motion .vplot{animation:none}
 .vl small.warn{color:#ff9f8c}
 .vup{font-style:normal;color:#7fd4c9;margin-right:.3em;font-size:.8em;text-shadow:0 0 6px rgba(127,212,201,.6)}
 /* pointed at or chosen: warm with an amber line under it, like a chosen button and the labels in the scene (tagPlate) */
-:is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):is(:hover,:focus-visible,.sel) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
-/* sideways the board stands right beside the gate: its plate grows away from it */
+:is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):is(:active,:focus-visible,.sel) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
+@media (hover:hover) and (pointer:fine){:is(.vh,.vws,.vgate,.vcamp:not(.dim),.vloc):hover .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}}
+/* sideways the board stands right beside the gate; plates that would collide are slid apart by villageLabelsApart() */
 .village:not(.vport) .vh[data-a1="board"]{z-index:40}
-.village:not(.vport) .vh[data-a1="board"] .vl{left:auto;right:0;transform:none}
 .vcamp .vl{bottom:auto;top:calc(100% - var(--cs)*.06)}
 .village:not(.vport) .vgate .vl{bottom:auto;top:calc(100% + var(--cs)*.2)}
 .village.vport .vgate .vl{bottom:auto;top:calc(100% + 4px)}
@@ -93,7 +93,7 @@ body.reduce-motion .vplot{animation:none}
  background-size:var(--cs) var(--cs)}
 .vbuild .vh{touch-action:none;cursor:move}
 .vbuild .vcamp,.vbuild .vloc{pointer-events:none;opacity:.55}
-.vbuild .vh:hover img{filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74))}
+@media (hover:hover) and (pointer:fine){.vbuild .vh:hover img{filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74))}}
 .vh.sel::before{content:'';position:absolute;inset:0;z-index:2;border:2px dashed var(--amber);border-radius:6px;background:rgba(232,163,61,.14);pointer-events:none}
 .vh.dragging{opacity:.4}
 .vplacing .vmap,.vplacing .vh{cursor:crosshair}
@@ -112,7 +112,7 @@ body.reduce-motion .vplot{animation:none}
 /* a plan: a flat cell of the tray (base.css .btn-flat); picture beside name and price, what it gives below */
 #vpop .vplan{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 8px;align-items:center;padding:8px 10px;
  height:auto;min-width:0;text-align:left;letter-spacing:.03em;border:0;background:var(--bar-bg)}
-#vpop .vplan:hover:not(:disabled){background:#1a1712}
+@media (hover:hover) and (pointer:fine){#vpop .vplan:hover:not(:disabled){background:#1a1712}}
 .vplan img{grid-area:1/1/3/2;width:50px;height:40px;object-fit:contain}
 .vplan b{grid-area:1/2;align-self:end;font-size:calc(13px*var(--ts,1));line-height:1.1;color:#fff}
 .vplan .vplan-t{grid-area:2/2;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;letter-spacing:0;font-size:calc(15px*var(--ts,1));color:var(--gold2)}
@@ -215,7 +215,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .vb-needs .need.lvl .need-txt>b{color:#ffe9a8}
 .need-txt b b,.need-txt .small b{color:#fff}
 .need-go{color:var(--gold);font-size:calc(22px*var(--ts,1));line-height:1;opacity:.55}
-.vb-needs .need[role=button]:hover .need-go{opacity:1}
+@media (hover:hover) and (pointer:fine){.vb-needs .need[role=button]:hover .need-go{opacity:1}}
 .need-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .need-chip{display:inline-flex;align-items:center;min-height:32px;padding:3px 10px;cursor:pointer;color:var(--parch);font-size:var(--fs-micro)}
 .vb-quiet{text-align:center;color:var(--dim);margin:4px 0}
@@ -247,7 +247,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
  color:var(--dim);font-size:calc(14px*var(--ts,1));letter-spacing:-2px;cursor:grab;touch-action:none;user-select:none}
 .vembark .drag-grip.drag-off{visibility:hidden;pointer-events:none}
 .vembark .slot.filled,.vembark .emb-roster .pg-row.emb-drag{cursor:grab;user-select:none}
-.vembark .slot.filled:hover .drag-grip,.vembark .emb-roster .pg-row.emb-drag:hover .drag-grip{color:var(--gold2)}
+@media (hover:hover) and (pointer:fine){.vembark .slot.filled:hover .drag-grip,.vembark .emb-roster .pg-row.emb-drag:hover .drag-grip{color:var(--gold2)}}
 .vembark .emb-roster .pg-row.emb-row{grid-template-columns:18px minmax(170px,236px) minmax(0,1fr) auto}
 .vembark .slot.dragging,.vembark .pg-row.dragging{opacity:.35}
 .vembark .slot-fit-prev{display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);
@@ -538,7 +538,7 @@ body.reduce-motion .vlamp-glow,body.reduce-motion .vwk-glow{animation:none;opaci
 body.reduce-motion .vcamp-glow,body.reduce-motion .vforge{animation:none;opacity:.75}
 /* your heroes among the villagers: tappable (hero page); the waiting ones stand by their house and gently breathe/sway */
 .vwk.vhero{pointer-events:auto;cursor:pointer}
-.vwk.vhero:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}
+@media (hover:hover) and (pointer:fine){.vwk.vhero:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}}
 .vidle .vwk-fig{animation:vidle 3.8s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes vidle{50%{transform:rotate(2deg)}}
 .vbuild .vidle{display:none}
@@ -557,8 +557,9 @@ body.reduce-motion .vidle .vwk-fig{animation:none}
 .vport .vvisit .vl{white-space:normal;width:min-content;text-align:center}
 @media (pointer:coarse){ .vvisit .vl::after{content:'';position:absolute;inset:0 -8px -12px} }
 .visit-mark{color:var(--amber)}
-.vvisit:is(:hover,:focus-visible) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
-.vvisit:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}
+.vvisit:is(:active,:focus-visible) .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
+@media (hover:hover) and (pointer:fine){.vvisit:hover .vl{background:rgba(52,37,14,.95);color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}}
+@media (hover:hover) and (pointer:fine){.vvisit:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}}
 body.reduce-motion .visit-p{animation:none}
 /* the same figures in the window (large) and on the Notice Board (small) */
 .visit-pic,.visit-ic{display:flex;align-items:flex-end;justify-content:center;flex:none}

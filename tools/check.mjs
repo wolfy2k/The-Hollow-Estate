@@ -103,6 +103,13 @@ for (const [f, text] of css) if (f !== 'base.css') {
     err(`css/${f}:${lineOf(t, m.index + m[1].length)}  repaints a button (${m[1].trim().slice(0, 50)}): its look lives in css/base.css, add a uiBtn prop instead`);
 }
 
+/* 5. A phone keeps :hover on the last thing touched (a tapped button stays lit): hover looks are only for a real mouse. */
+for (const [f, text] of css) {
+  const blank = c => c.replace(/[^\n]/g, ' ');
+  const t = text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/@media \(hover:hover\) and \(pointer:fine\)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, blank);
+  for (const m of t.matchAll(/:hover/g)) err(`css/${f}:${lineOf(t, m.index)}  :hover outside @media (hover:hover) and (pointer:fine){..}: it would stay lit after a tap`);
+}
+
 /* 5a. Texts: every Tx() is a literal the tool can collect, and the language packs fit (tools/texts.mjs). */
 try { execFileSync(process.execPath, [join(ROOT, 'tools/texts.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' }); }
 catch (e) { for (const l of String(e.stdout || e.message).split('\n').filter(Boolean)) err(l.replace(/^ERROR /, '')); }

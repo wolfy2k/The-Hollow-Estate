@@ -16,9 +16,11 @@ function villageGeo(){
  const m=phone?VSTYLE.compactMargin:VMARGIN,side=VGRID+2*m,tall=VGRID+m+(phone?0:.5);
  const cs=portrait?clamp(avW/side,26,90):clamp(Math.floor(Math.max(240,avH)/tall),24,110);
  // landscape: cs is floored, so stretch the world down to the stage's full height (no bare band under the forest)
- const uEnd=vCampU(K)+2.5,len=uEnd+3;
+ // the world always reaches the far edge of the stage: early on two camps are shorter than a wide screen, so the road runs on into the mist
+ const need=(portrait?avH:avW)/cs+VMARGIN-m,uEnd=Math.max(vCampU(K)+2.5,need-3),len=uEnd+3;
+ const low=!portrait&&avH<tall*cs-1; // lower than the smallest village (a phone on its side under a browser bar): drag it up and down too
  const WC=portrait?VSIDE:len,HC=portrait?len:Math.max(VSIDE,Math.ceil(avH)/cs+VMARGIN-m);
- const geo={portrait,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
+ const geo={portrait,low,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
   geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k<=best?.32:.08]); }
@@ -36,6 +38,17 @@ function villageGeo(){
 // a level picture may override (key '<id>-<n>'); 0 = none: guild levels 0, 1, 3 draw no chimney,
 // sanitarium-3 has painted smoke
 const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
+/** Sideways the plates are wider than the houses: slide a house's plate the shortest way that clears the gate, camps and neighbours. */
+function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))return; const cs=+w.dataset.cs,wr=w.getBoundingClientRect();
+ const min=villageGeo().crop+3,els=$$('#vworld :is(.vh,.vws) .vl');
+ const box=e=>{ const b=e.getBoundingClientRect(); return [b.left-wr.left,b.top-wr.top,b.right-wr.left,b.bottom-wr.top]; };
+ els.forEach(e=>{ e.style.translate=''; }); const put=$$('#vworld :is(.vgate,.vcamp,.vloc) .vl').map(box),tries=[];
+ for(let x=-1.1;x<=1.101;x+=.1)for(const y of [0,.12,.24,-.12,-.24])tries.push([x*cs,y*cs]);
+ tries.sort((a,b)=>Math.hypot(a[0],a[1]*1.6)-Math.hypot(b[0],b[1]*1.6));
+ els.map(e=>[e,box(e)]).sort((a,b)=>a[1][0]-b[1][0]).forEach(([e,b])=>{
+  const at=([x,y])=>[b[0]+x,b[1]+y,b[2]+x,b[3]+y],ok=t=>{ const q=at(t);
+   return q[0]>=min&&!put.some(o=>q[0]<o[2]+3&&q[2]>o[0]-3&&q[1]<o[3]+1&&q[3]>o[1]-1); };
+  const t=tries.find(ok)||[0,0]; put.push(at(t)); if(t[0]||t[1])e.style.translate=`${t[0].toFixed(1)}px ${t[1].toFixed(1)}px`; }); }
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageJobSub(id,villageSub(id)),up=villageUpMark(id);
  const job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
  const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
@@ -87,7 +100,8 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
 function villageTerrain(geo,houses){ const sig=villageSig();
- const key=[sig,geo.portrait,geo.cs,geo.K,geo.locs.length,!!vSnowReady(),worksCleared().join(),villageSiteId()].join('|');
+ const key=[sig,geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,!!vSnowReady(),
+  worksCleared().join(),villageSiteId()].join('|');
  if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
  const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
@@ -116,7 +130,7 @@ function renderVillage(){
  $('#app').innerHTML=`<div class="village${p0?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
   +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`;
  const geo=villageGeo(),houses=villageHouses(),sites=villageSites(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
- vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px');
+ vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px'); vil.classList.toggle('vlow',geo.low);
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">
   ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
   ${Object.keys(sites).map(id=>villageHouseHTML(id,sites[id],cs)).join('')}${villageGateHTML(geo)}
@@ -126,13 +140,14 @@ function renderVillage(){
   <div class="vboard-panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,sites)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+visitHTML(geo)+villageFigureDefs());
- const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
- const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait?m.scrollTop:0];
+ const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait||geo.low?UI.vScroll[1]:0; }
+ else if(geo.low)m.scrollTop=(m.scrollHeight-m.clientHeight)/2;
+ const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait||geo.low?m.scrollTop:0];
   const end=geo.portrait?m.scrollTop+m.clientHeight>=m.scrollHeight-8:m.scrollLeft+m.clientWidth>=m.scrollWidth-8;
   vil.classList.toggle('vend',end); };
  m.addEventListener('scroll',edge,{passive:true}); edge();
  m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return; e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false});
- villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
+ villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
  villageWalkers(geo); villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
@@ -213,20 +228,22 @@ function villageCamp(k){ if(_vSwallow)return;
  embarkTo('road'); UI.startCamp=k; render(); }
 function villageLoc(id){ if(!_vSwallow)embarkTo(id); }
 function villageRumour(id){ if(_vSwallow)return; const l=locationById(id); if(l)toast(l.rumour); }
-/** Quick jump: the village or the furthest camp, centred. */
+/** Quick jump: the village or the furthest camp, centred (on a low stage the road stays in its middle). */
 function villageJump(to){ const m=$('#vmap'); if(!m)return; SFX.click(); const geo=villageGeo(),cs=geo.cs;
  const c=to==='far'&&geo.best>0?geo.camps[geo.best-1]:null,x=c?c.x*cs:0,y=c?c.y*cs:0;
- const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),top=geo.portrait?Math.max(0,y-geo.crop-m.clientHeight/2+44):0;
+ const left=geo.portrait?0:Math.max(0,x-geo.crop-m.clientWidth/2),mid=(m.scrollHeight-m.clientHeight)/2;
+ const top=geo.portrait?Math.max(0,y-geo.crop-m.clientHeight/2+44):geo.low?mid:0;
  m.scrollTo({left,top,behavior:reducedMotion()?'auto':'smooth'}); }
 /* Mouse: drag the empty map to pan it (touch scrolls natively). A pan or a drop swallows the click that follows. */
 let _vSwallow=false,_vPan=null,_vRz=0;
 document.addEventListener('pointerdown',e=>{ _vSwallow=false; const m=e.target.closest&&e.target.closest('#vmap');
  if(!m||e.pointerType!=='mouse'||e.button!==0||(UI.vBuild&&(UI.vPlace||e.target.closest('.vh'))))return;
- const port=m.closest('.village').classList.contains('vport');
- _vPan={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,m,port,on:false}; });
+ const v=m.closest('.village').classList,port=v.contains('vport');
+ _vPan={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,m,port,low:v.contains('vlow'),on:false}; });
 document.addEventListener('pointermove',e=>{ if(!_vPan)return; const dx=e.clientX-_vPan.x,dy=e.clientY-_vPan.y;
- if(!_vPan.on&&Math.abs(_vPan.port?dy:dx)>5){ _vPan.on=true; _vSwallow=true; _vPan.m.classList.add('panning'); }
- if(_vPan.on){ if(_vPan.port)_vPan.m.scrollTop=_vPan.t-dy; else _vPan.m.scrollLeft=_vPan.l-dx; } });
+ if(!_vPan.on&&(_vPan.low?Math.hypot(dx,dy):Math.abs(_vPan.port?dy:dx))>5){
+  _vPan.on=true; _vSwallow=true; _vPan.m.classList.add('panning'); }
+ if(_vPan.on){ if(_vPan.port||_vPan.low)_vPan.m.scrollTop=_vPan.t-dy; if(!_vPan.port)_vPan.m.scrollLeft=_vPan.l-dx; } });
 document.addEventListener('pointerup',()=>{ if(_vPan){ _vPan.m.classList.remove('panning'); _vPan=null; } });
 document.addEventListener('click',e=>{ if(_vSwallow){ _vSwallow=false; e.stopPropagation(); e.preventDefault(); } },true);
 window.addEventListener('resize',()=>{ if(UI.screen!=='hub'||!$('#vmap'))return; cancelAnimationFrame(_vRz);

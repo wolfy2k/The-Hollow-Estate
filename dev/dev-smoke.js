@@ -1004,6 +1004,26 @@
         const err = checkBoxes(String(tag));
         if (err) { UI.vBox = null; UI.vBuild = false; return err; }
       }
+      // early in a campaign the world still fills the stage to its far edge; a stage lower than the village drags down to its last row
+      const b0 = G.path.best; let bad = ''; G.path.best = 0;
+      for (const [w, h] of [[668, 273], [844, 300], [844, 390], [1920, 900], [390, 1100]]) {
+        UI.vBox = [w, h]; UI.vScroll = null; renderVillage();
+        const box = $('#vstage').getBoundingClientRect(), m = $('#vmap'), wr = $('#vworld').getBoundingClientRect();
+        const gap = Math.max(box.right - wr.right, box.bottom - wr.bottom);
+        if ($('.village').classList.contains('vlow')) m.scrollTop = 9999;
+        const last = Math.max(...$$('#vworld .vh .vl').map(e => e.getBoundingClientRect().bottom));
+        if (gap > 1) bad = `${w}x${h}: blank band of ${Math.round(gap)}px`;
+        else if (w > h && last > box.bottom + 2) bad = `${w}x${h}: last row of houses out of reach`;
+        if (bad) break;
+      }
+      // a Notice Board standing right beside Supplies, sideways: the plates slide apart instead of covering each other
+      const v0 = G.village.houses, own0 = G.village.owned;
+      G.village.houses = { coach: [0, 7], shop: [4, 7], board: [7, 8] }; G.village.owned = ['coach', 'shop', 'board'];
+      UI.vBox = [810, 330]; renderVillage(); const pl = $$('#vworld .vl').map(e => e.getBoundingClientRect());
+      if (!bad && pl.some((a, i) => pl.some((b, j) => j > i && hit(a, b, 1)))) bad = 'the plates of neighbouring houses overlap';
+      if (!bad && pl.some(a => a.left < $('#vmap').getBoundingClientRect().left)) bad = 'a plate is cut by the edge of the map';
+      G.village.houses = v0; G.village.owned = own0;
+      G.path.best = b0; UI.vScroll = [0, 0]; UI.vBox = null; if (bad) return bad;
       // the plan tray on a short screen scrolls inside the map instead of running off its top
       UI.vBuild = true; UI.vTray = true; UI.vBox = [800, 345]; renderVillage();
       const st = $('#vstage').getBoundingClientRect(), tray = $('.vtray'), tr = tray.getBoundingClientRect();

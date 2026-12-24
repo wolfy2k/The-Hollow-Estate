@@ -241,7 +241,7 @@ body.reduce-motion #action-bar.on>*{animation:none}
    aside so it never stacks up over the party's feet */
 #dock:has(#preview.retreat.on) #skill-bar{height:0;padding-top:0;padding-bottom:0;overflow:hidden}
 .skill-card{text-align:left;padding:5px 10px 5px 11px;min-height:0;height:100%;border:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-#skill-bar .skill-card{background:none;box-shadow:inset 1px 1px 0 var(--bar-rule)}#skill-bar .skill-card:hover:not(.dis,.sel){background:var(--cell)}
+#skill-bar .skill-card{background:none;box-shadow:inset 1px 1px 0 var(--bar-rule)}@media (hover:hover) and (pointer:fine){#skill-bar .skill-card:hover:not(.dis,.sel){background:var(--cell)}}
 /* the icon names the role: swords = attack, heart = support, crosshair = control. --sm is its size, tiered by screen. */
 .game-shell{--sm:38px}
 .game-shell .skill-card{padding-left:calc(var(--sm) + 17px)}
@@ -311,7 +311,8 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .lt-knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#8d8266;transition:left .15s,background .15s}
 .lt-switch[aria-checked="true"] .lt-knob{background:rgba(201,164,92,.35)}
 .lt-switch[aria-checked="true"] .lt-knob::after{left:18px;background:#ffd76a}
-.lt-switch:hover:not(:disabled),.lt-switch:active:not(:disabled){background:none;box-shadow:none;border:0;color:#fff}
+.lt-switch:active:not(:disabled){background:none;box-shadow:none;border:0;color:#fff}
+@media (hover:hover) and (pointer:fine){.lt-switch:hover:not(:disabled){background:none;box-shadow:none;border:0;color:#fff}}
 .lt-switch:focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
 /* ===== Expedition Summary Overlay ===== */
 #summary{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,5,8,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:14px}

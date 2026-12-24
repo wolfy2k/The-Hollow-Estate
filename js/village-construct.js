@@ -32,8 +32,8 @@ function vJobClass(id){ const j=villageJobAt(id); return j?` vjob${j.up?'':' vsi
 const vJobMs=id=>villageJobAt(id)?villageJobMs():villageConstructMs(id);
 /** Draw one house or worksite again and leave the rest of the map alone. */
 function villageHouseRedraw(id){ const h=villageHouseEl(id),w=$('#vworld'),at=villageSites()[id]; if(!h||!w)return;
- if(at){ h.outerHTML=villageHouseHTML(id,at,+w.dataset.cs); return; }
- const geo=villageGeo(),p=vPlotSpots(geo).find(q=>worksAt(q.plot)===id); if(p)h.outerHTML=worksSiteHTML(id,p,geo); }
+ if(at){ h.outerHTML=villageHouseHTML(id,at,+w.dataset.cs); villageLabelsApart(); return; }
+ const geo=villageGeo(),p=vPlotSpots(geo).find(q=>worksAt(q.plot)===id); if(p)h.outerHTML=worksSiteHTML(id,p,geo); villageLabelsApart(); }
 /** Bring a house into view once the map is drawn. */
 function villageHouseView(id){ setTimeout(()=>{ const h=villageHouseEl(id);   // check-ok: UI
   if(h)h.scrollIntoView({block:'center',inline:'center',behavior:reducedMotion()?'auto':'smooth'}); },60); }
