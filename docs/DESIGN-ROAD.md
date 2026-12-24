@@ -25,7 +25,8 @@
 - **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): after the rest at a camp reached on this trip (never the first, never the last) the Rest card becomes a wager:
   win the next fight within 3 rounds (+1 every 10 camps), reach the next camp with every hero alive and above 60 % HP, or reach it without pouring oil. One can be taken per trip; an offer may be left.
   The stake is what the camp paid (30 % of it for "no oil") and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it. Riding home from that very camp gives
-  the stake back, any other way home leaves it. The first tap on the oil warns. Measured: won about 65-70 / 65 / 85-95 %, +4,000-5,000 g over a campaign, bosses and deaths unchanged.
+  the stake back, any other way home leaves it. The first tap on the oil warns. Measured (careless / strong, 60 campaigns): won 59 / 70 %, 73 / 71 %, 85 / 92 %; about
+  +4,300 g over a campaign, bosses and deaths unchanged.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
   Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
   says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from
