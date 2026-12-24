@@ -1,5 +1,6 @@
 /* The Hollow Estate · js/combat-foes.js
-   Big attacks announced by a shadow: a foe gives up a turn to cast it, and strikes on its next turn, in the next round.
+   How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
+   cast it, and strikes on its next turn, in the next round.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -14,7 +15,26 @@ const liveHeroes=()=>EXP.combat.heroes.filter(h=>!h.dead);
 /** How many of the hero's attacks and aids work from a rank (1 = front). */
 const skillsAt=(h,rank)=>skillsOf(h).filter(sk=>sk.from.includes(rank)&&skillReady(h,sk)).length;
 
-/* ---- whom it is meant for ---- */
+/* ---- an ordinary turn ---- */
+/** Would the skill do nothing new to this hero? */
+function foeWaste(sk,t){ const fx=sk.fx||{}; return !!((fx.bleed&&t.dots.bleed)||(fx.blight&&t.dots.blight)||(fx.stun&&(t.stun||t.dazed>0))
+ ||(fx.mark&&t.mark>0)||(fx.debuff&&t.buffs.some(b=>b.src===sk.key))); }
+/** The skills a foe picks from: not the one it used last, and none that would do nothing new, while there is a choice. */
+function foeChoice(u,usable){ if(isBossFight())return usable; let l=usable.filter(sk=>sk.key!==u.lastSkill); if(!l.length)l=usable;
+ const g=l.filter(sk=>validTargets(u,sk).some(t=>!foeWaste(sk,t))); return g.length?g:l; }
+/** Whom a single blow goes for: hunters the worst wounded, frighteners the most stressed, the others anybody (a marked hero draws
+    them all). Never a hero at Death's Door on purpose. */
+function foeAim(ts,u,sk){ const fresh=ts.filter(t=>!foeWaste(sk,t)),l=fresh.length?fresh:ts,ok=l.filter(t=>!t.dd);
+ const k=FOE_KIND[u.key],T=TUNE.combat;
+ const by=k==='dread'?t=>t.hero.stress:t=>(t.mark>0?2:0)-t.hp/t.maxHp,best=[...ok].sort((a,b)=>by(b)-by(a))[0];
+ return best&&Math.random()<(k==='hunt'||k==='dread'?T.foeKindFocus:T.enemyFocusChance)?best:pick(l); }
+/** A foe out of its place still hits, weakly, and shuffles towards where it belongs; false = nobody in reach. */
+function foeWeakBlow(u){ if(isBossFight())return false; const ts=validTargets(u,WEAK_BLOW); if(!ts.length)return false;
+ const f=foeTarget(ts,u,WEAK_BLOW); shiftUnit(u,Math.min(...skillsOf(u).flatMap(sk=>sk.from))>rankOf(u)+1?1:-1);
+ EXP.combat.threat=[f.t.uid]; msgLine(attackText(u,WEAK_BLOW,[f.t],f.guarded)); updateHUD(); u.lastSkill=null;
+ executeSkill(u,WEAK_BLOW,[f.t]); return true; }
+
+/* ---- whom a big attack is meant for ---- */
 /** The hero who would lose the most by being thrown to the other end of the line: {to, dest}, or null. */
 function dragPlan(ok){ const n=liveHeroes().length; let best=null; if(n<3)return null;
  for(const h of ok){ const r=rankOf(h)+1,dest=r<=2?n:1,loss=skillsAt(h,r)-skillsAt(h,dest);

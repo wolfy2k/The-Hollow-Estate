@@ -236,6 +236,7 @@ async function endTurn(){ const C=EXP.combat; if(!C)return;
 async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;}
  if(omenTurn(u))return; // it casts a shadow, or strikes with the attack it announced (combat-foes.js)
  const skill=nextSkillOf(u);
+ if(!skill&&foeWeakBlow(u))return;
  if(!skill){ const r0=rankOf(u),rank=r0+1,froms=skillsOf(u).flatMap(sk=>sk.from);
   shiftUnit(u,froms.length&&rank<Math.min(...froms)?1:-1);
   const moved=rankOf(u)!==r0; // a lone foe or one at the end of its row cannot shift
@@ -248,12 +249,12 @@ async function enemyAct(u){ const C=EXP.combat; if(!C||u.dead){endTurn();return;
  // stage can mark who is threatened while the enemy winds up
  let targets=validTargets(u,skill);
  let saved=null;
- if(skill.to!=='allA'&&skill.to!=='allE'){ const f=foeTarget(targets); targets=[f.t]; saved=f.guarded; }
+ if(skill.to!=='allA'&&skill.to!=='allE'){ const f=foeTarget(targets,u,skill); targets=[f.t]; saved=f.guarded; }
  C.threat=targets.filter(t=>t.side==='hero').map(t=>t.uid);
  msgLine(attackText(u,skill,targets,saved)); if(saved)sayOver(targets[0],Tx('STEPS IN'),'#ffd76a',25);
  u.lean=PORTRAIT?0:.05; updateHUD(); await gsleep(360); u.lean=0;
  if(u.dead||!EXP.combat){ C.threat=null; return; }
- u.nextSkill=null; executeSkill(u,skill,targets); }
+ u.nextSkill=null; u.lastSkill=skill.key; executeSkill(u,skill,targets); }
 /** The panel's line for an enemy's action: who, whom and what else it may do. */
 function attackText(u,skill,targets,saved){ const fx=skill.fx||{},all=skill.to==='allE',t=targets[0];
  const p={who:`<b class="foe">${esc(u.name)}</b>`,skill:skill.n,

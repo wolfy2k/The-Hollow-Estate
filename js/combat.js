@@ -17,7 +17,7 @@ function usableSkills(u){ const rank=rankOf(u)+1;
 /* the enemy's next skill is rolled once and kept, so the telegraph is the truth */
 function nextSkillOf(u){ const usable=usableSkills(u);
  if(!usable.length){ u.nextSkill=null; return null; }
- if(!u.nextSkill||!byKey(usable,u.nextSkill))u.nextSkill=pick(usable).key;
+ if(!u.nextSkill||!byKey(usable,u.nextSkill))u.nextSkill=pick(foeChoice(u,usable)).key;
  return byKey(usable,u.nextSkill); }
 /** Ranks as a short span: [2,3,4] -> "2–4", [1,3] -> "1,3". */
 function rankSpan(rs){ const a=[...rs].sort((x,y)=>x-y),run=a.every((r,i)=>!i||r===a[i-1]+1);
@@ -82,10 +82,12 @@ const BACKNESS={widow:3,doll:2,servant:1,leech:1,steward:1};
 /** Sort rank of an enemy kind: 0 = front line. Variants carry their own `back`. */
 function backOf(k){ const e=ENEMIES[k]; return e.back!=null?e.back:(BACKNESS[k]||0); }
 function extComposition(room){ const T=TUNE.exterior,d=EXP.foeDepth!=null?EXP.foeDepth:(EXP.depth||0);
- const row=extCompRow(extLevel(d)),threat=room.threat||2;
+ const lv=extLevel(d),row=extCompRow(lv),R=extRegion(lv),threat=room.threat||2;
+ // from the first region on most foes of a stretch are of its own kind (TUNE.exterior.regions), the rest come from anywhere
+ const one=()=>pick(R&&Math.random()<T.regionShare?R.pool:row.pool),heavy=row.revenant*(R?R.heavy:1);
  const n=clamp(RI(row.size[0],row.size[1])+T.threat.foesAdj[threat-1],T.foeMin,T.foeMax);
- const comp=threat!==1&&n>=3&&Math.random()<row.revenant?[Math.random()<.35?'knight':'revenant',pick(row.pool),pick(['widow','doll','servant'])]
-  :Array.from({length:n},()=>pick(row.pool));
+ const comp=threat!==1&&n>=3&&Math.random()<heavy?[Math.random()<.35?'knight':'revenant',one(),R?one():pick(['widow','doll','servant'])]
+  :Array.from({length:n},one);
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
 /** The set-piece group of a boss room: a mission's `foeMix` draws one foe per slot (no repeats), else its fixed `foes`. */
 function bossComposition(m){ if(!m.foeMix)return m.foes;

@@ -115,10 +115,8 @@ function extScale(depth){ return extScaleAt(extLevel(depth)); }
 function extFoeScale(){ return extScale(EXP.foeDepth!=null?EXP.foeDepth:EXP.depth); }
 /** Row of TUNE.exterior.comp for a camp level. */
 function extCompRow(level){ const C=TUNE.exterior.comp; return C.filter(r=>r.camp<=level).pop()||C[0]; }
-/** Enemy names that first join the road at this camp level ([] when the pool does not change here). */
-function extNewFoes(level){ if(level<=0)return [];
- const row=extCompRow(level),prev=extCompRow(level-1); if(row===prev)return [];
- const had=new Set(prev.pool); return [...new Set(row.pool)].filter(k=>!had.has(k)&&ENEMIES[k]).map(k=>ENEMIES[k].name); }
+/** The region of the road at a camp level (TUNE.exterior.regions), null near the village. */
+function extRegion(level){ return TUNE.exterior.regions.filter(r=>r.from<=level).pop()||null; }
 /** Gold for arriving at camp c: the same for every party, more with every camp. */
 function campPay(c){ const T=TUNE.exterior; return T.campPay+T.campPayStep*c; }
 /** What the camps after camp `at` still pay on a run that ends at camp `last`. */
@@ -140,20 +138,19 @@ function campRecordArrival(room){
  save();
  return isBest;
 }
-/** Camp arrival: bell and one event with its pay and what no button or bar says: how far the next camp is and who joins the road
-    beyond. A worn party comes before the new foes. What the next camp pays is in the top bar, what a ride home banks on its button. */
+/** Camp arrival: bell and one event with its pay and what no button or bar says: how far the next camp is, after a word about a worn
+    party. Who waits beyond is never said (owner 2026-12-24: new foes come unannounced). What the next camp pays is in the top bar,
+    what a ride home banks on its button. */
 function campArrivalFx(room,isBest){
  const found=room.loc&&locationById(room.loc); delete room.loc;
  SFX.bell(); if(isBest)SFX.sparkle();
- const c=room.camp||0,last=atLastCamp(),nf=last?[]:extNewFoes(c);
+ const c=room.camp||0,last=atLastCamp();
  const worn=last?0:partyHeroes().filter(h=>h.stress>=100||h.hp<=maxHp(h)*.35).length;
  const first=worn?Txn(worn,'{n} hero is badly worn.','{n} heroes are badly worn.')+' ':'';
- const foes=nf.length&&!worn?' '+Tx(nf.length>3?'New foes: {x}…':'New foes: {x}.',
-  {x:nf.slice(0,3).map(esc).join(', ')}):'';
  SFX.coin(); burst(objectX(),L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
  if(isBest)gainAdd('crest',TUNE.exterior.newBestCrests);
  showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),
-  last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()})+foes,
+  last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()}),
   {icon:'tent',ms:6500,chips:gainTake()});
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once

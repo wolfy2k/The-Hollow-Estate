@@ -127,6 +127,8 @@ const FOE_KINDS={
  drag:'vodnik marionette peddler ratcatcher herbwife'};                // throws a hero to the other end of the line
 /** Foes whose heavy blow falls on every rank, not only the front two. */
 const WIND_ALL=['miner','mold','cook','polednice'];
+/** What a foe does when no skill of its own works from where it stands. */
+const WEAK_BLOW={key:'Weak Blow',n:'Weak Blow',from:[1,2,3,4],to:[1,2],acc:86,crit:0,mult:.55};
 /** The big attacks as the log names them. */
 const OMENS={wind:{n:'Heavy Blow'},hunt:{n:'Killing Leap'},dread:{n:'Voice Behind You'},drag:{n:'Long Pull'}};
 /** Stress an enemy skill deals to a hero: its listed value scaled by TUNE.stress.enemyMult. */

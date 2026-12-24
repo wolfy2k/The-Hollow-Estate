@@ -42,9 +42,10 @@ function tickRound(u){ u.buffs=u.buffs.filter(b=>--b.rounds>0);
 function guardOf(t){ const u=t.guard&&unitByUid(t.guard.by); return u&&!u.dead&&!u.stun?u:null; }
 /** Whom a foe's single blow falls on: a taunting hero in reach, else the foe's own choice; a guarded hero's guard steps in.
     Returns {t, guarded}: guarded = the ally the guard stepped in for. */
-function foeTarget(targets){ const lure=targets.find(t=>t.taunt>0&&!t.stun);
+function foeTarget(targets,u=null,sk=null){ const lure=targets.find(t=>t.taunt>0&&!t.stun);
  let t=lure||targets[0];
- if(!lure&&targets.length>1){ const s=[...targets].sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
+ if(!lure&&targets.length>1&&u&&!isBossFight())t=foeAim(targets,u,sk);
+ else if(!lure&&targets.length>1){ const s=[...targets].sort((a,b)=>((+(b.mark>0))-(+(a.mark>0)))||(a.hp-b.hp));
   t=Math.random()<TUNE.combat.enemyFocusChance?s[0]:pick(s); }
  const g=guardOf(t); return g&&g!==t?{t:g,guarded:t}:{t,guarded:null}; }
 /** Damage after a block (one is used up). */
@@ -105,7 +106,7 @@ async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||f
 /** The extra fields of a unit that a reload must bring back (snapshotCombat / resumeCombat); guard is kept by hero id. */
 function ruleState(u){ const g=u.guard&&unitByUid(u.guard.by);
  return JSON.parse(JSON.stringify({cd:u.cd||{},used:u.used||{},block:u.block||0,ward:u.ward||0,taunt:u.taunt||0,dazed:u.dazed||0,
-  omenRest:!!u.omenRest,
+  omenRest:!!u.omenRest,lastSkill:u.lastSkill||null,
   riposte:u.riposte||null,guard:g&&g.hero?{id:g.hero.id,r:u.guard.r}:null})); }
 function restoreRules(units,states){ units.forEach((u,i)=>{ const s=states[i]&&states[i].rules; if(!s)return;
   const {guard,...rest}=s; Object.assign(u,rest);

@@ -19,6 +19,7 @@ const TUNE={
   hitMin:5, hitMax:97, markMult:1.25, markRounds:3, critMult:1.5, protMax:85,
   dotResMax:75,            // a hero's bleed / blight resist never rises above this, however much stacks
   dotBaseChance:30, initRollMax:6, enemyFocusChance:.4, // share of foe attacks aimed at the most hurt or marked hero (else random)
+  foeKindFocus:.6,         // the same for foes that hunt (the most hurt) or frighten (the most stressed)
   fleeChance:.65, fleeStressOk:10, fleeStressFail:5, passStressHeal:3,
   fledHeal:.25, // foes you fled from recover this share of their max HP before you meet them again (no chip-and-return)
   critHeroStress:6, critPartyStress:1, critKillStressHeal:2,
@@ -193,6 +194,20 @@ const TUNE={
    {camp:1,size:[3,3], revenant:.15, pool:['servant','ghoul','hound','widow','doll','leech','ghoul','footman','cook','gnawer','marionette','herbwife','miner','vodnik','ratcatcher']},
    {camp:3,size:[3,4], revenant:.25, pool:['ghoul','hound','widow','doll','leech','servant','widow','wolf','bride','shade','gnawer','mold','footman','peddler','polednice','cert','spinner','hulk']},
    {camp:6,size:[4,4], revenant:.3,  pool:['ghoul','hound','widow','ghoul','leech','widow','doll','wolf','bride','shade','dancer','mold','gnawer','warden','polednice','spinner','hulk','cert']}
+  ],
+  // THE REGIONS (owner 2026-12-24): from Camp `from` on, regionShare of the foes come from the region's own pool, mostly of one kind
+  // (FOE_KINDS), so the danger of the road changes on the way; nothing announces it. heavy: x the chance of a Revenant or a knight
+  regionShare:.7,
+  regions:[
+   {id:'woods',from:3,heavy:.7,pool:['wolf','wolf','hound','ghoul','ghoul','gnawer','doll','cert']},
+   {id:'bog',from:6,heavy:.7,pool:['vodnik','vodnik','marionette','peddler','ratcatcher','herbwife','leech']},
+   {id:'quarry',from:9,heavy:1.4,pool:['miner','miner','hulk','warden','footman','polednice','cook','mold']},
+   {id:'graves',from:12,heavy:.7,pool:['widow','widow','shade','bride','spinner','dancer','permonik']},
+   {id:'ridge',from:15,heavy:.7,pool:['wolf','wolf','hound','ghoul','gnawer','cert','leech']},
+   {id:'water',from:17,heavy:.7,pool:['vodnik','marionette','peddler','ratcatcher','herbwife']},
+   {id:'steps',from:19,heavy:1.4,pool:['hulk','warden','footman','polednice','mold','miner','cook']},
+   {id:'pass',from:21,heavy:.7,pool:['widow','shade','bride','spinner','dancer','permonik']},
+   {id:'heights',from:23,heavy:.7,pool:['wolf','hound','shade','spinner','warden','footman','polednice']}
   ],
   // THE LADDER (owner 2026-12-23): arriving at Camp N puts campPay + campPayStep x N gold into the pack, the same for every party,
   // and a run climbs runCamps camps from its start; at the last one the carriage turns home. The cap is what makes a deeper start

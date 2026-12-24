@@ -8,12 +8,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/i18n.js (68) Languages: which one the game speaks, and Tx() / Txn() / TxList() / localize(), through which every player-facing text passes.
 - js/data.js (91) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (227) Hero classes and their combat skills.
-- js/data-enemies.js (146) Enemy definitions and skill sets.
+- js/data-enemies.js (148) Enemy definitions and skill sets.
 - js/data-missions.js (243) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (219) Central balance, threshold, chance and combat-timing constants.
-- js/data-summit.js (173) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
+- js/data-tuning.js (234) Central balance, threshold, chance and combat-timing constants.
+- js/data-summit.js (174) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (193) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/skills.js (112) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
@@ -97,7 +97,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
 - js/expedition-input.js (154) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (183) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-- js/expedition-camp.js (316) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
+- js/expedition-camp.js (313) Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
 - js/expedition-dark.js (54) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (52) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
 - js/expedition-exterior.js (292) Endless exterior expedition ("The Mountain Road"): lazy forward-only
@@ -107,12 +107,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-curio.js (227) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (97) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (219) Expedition end: retreat, finish and summary, campaign recap, return to village.
-- js/combat.js (188) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-- js/combat-rules.js (113) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
+- js/combat.js (190) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
+- js/combat-rules.js (114) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
 - js/combat-actions.js (152) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (144) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
-- js/combat-foes.js (115) Big attacks announced by a shadow: a foe gives up a turn to cast it, and strikes on its next turn, in the next round.
-- js/combat-flow.js (311) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+- js/combat-foes.js (135) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
+- js/combat-flow.js (312) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/dev-menu.js (237) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/init.js (23) Boot: clear stale view state and render the title screen. Must load last.
 
@@ -122,7 +122,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-core.js (50) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (157) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
 - dev/dev-fixtures.js (216) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
-- dev/dev-foes.js (69) ; run inside smoke(), suite tag "control" / "foes").
+- dev/dev-foes.js (101) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (962) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
@@ -136,4 +136,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (751) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:735
 
-Total JS: 18998 lines in 111 files.
+Total JS: 19037 lines in 111 files.

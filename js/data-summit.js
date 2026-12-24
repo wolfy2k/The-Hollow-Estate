@@ -167,6 +167,7 @@ Object.assign(NARR,{
 /* Every data table is complete here: put its texts into the player's language (js/i18n.js). New table with texts? Add it. */
 for(const t of [QUIRKS_POS,QUIRKS_NEG,AFFLICTIONS,VIRTUES,TRINKETS,PROVISIONS])localize(t,'n d barks');
 localize(CLASSES,'name n desc say'); localize(ENEMIES,'name gloss n'); localize(BOSS_ACTS,'turn line say dies'); localize(OMENS,'n');
+localize(WEAK_BLOW,'n');
 for(const t of [CURIOS,EXT_CURIOS,MINE_CURIOS,SUMMIT_CURIOS])localize(t,'n d itemLabel bare withItem');
 localize(MISSIONS,'n d foeName foeLine foeShort'); localize(LOCATIONS,'n rumour d found');
 for(const t of [EXT_SIGN_HINTS,EXT_STASH_HINTS,PLACES,NARR,BARKS])localize(t);

@@ -99,7 +99,7 @@ interface Unit {
   riposte?: { m: number; r: number } | null; guard?: { by: string; r: number } | null;
   /** Rank at the start of the fight: how near the lantern he is lit (figureRim, scene-sprites.js). */ rimRank?: number;
   // optional combat / render bookkeeping
-  big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; phase2?: boolean;
+  big?: boolean; small?: boolean; tint?: number; nextSkill?: string | null; lastSkill?: string | null; phase2?: boolean;
   crouch?: number; lunging?: boolean; glowT?: number; dispStress?: number; trailHp?: number; trailHold?: number;
   deathT?: number | null; plateA?: number;
   _hpPrev?: number; _leanD?: number; _crouchD?: number; _dAcc?: number;

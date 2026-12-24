@@ -21,7 +21,7 @@
 - Ways home: camp carriage and Signal Flare (both keep everything carried), Retreat (drops 40% gold), or a wipe (all lost). The flare's price is the
   next camp's pay it gives up.
 - The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
-  far the next camp is, which new foes join the road; at the last camp that the run ends here.
+  far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
   Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
   says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from
@@ -54,8 +54,8 @@
   stress + `fleeGoldDrop` gold (min `fleeGoldMin`) + `fleeTorch` light.
   Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
   (never more than carried), 10 light; the foes you fled heal `TUNE.combat.fledHeal` (25%) of max HP before the rematch (kills stay). **Bosses cannot be fled** (`isBossFight`). Enemy strength steps up once per camp level
-  (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and the
-  camp message names the new foes); ambushes use the stretch they are on;
+  (`extLevel` = the stretch walked, the last camp passed; `TUNE.exterior.scale`, knee past camp 12; new enemy kinds join at camps 1/3/6, and
+  from Camp 3 each region has its own foes: `docs/DESIGN-FOES.md`); ambushes use the stretch they are on;
   crests and busts trickle by steps walked this run (`exteriorDepthBonus`).
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.

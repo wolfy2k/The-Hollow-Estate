@@ -1,4 +1,4 @@
-# Foes: big attacks announced by a shadow
+# Foes: how they think, where they live, and big attacks announced by a shadow
 Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN.md`. Rules `js/combat-foes.js`, numbers `TUNE.omen`, look `js/scene-omens.js`, checks `dev/dev-foes.js`.
 
 ## Rules
@@ -12,6 +12,18 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
 - **Ordinary attacks are not announced.** The small intent labels stay only in bosses' rooms, which the plan left as they were.
 - **The light:** Bright and Dim show the shadow, whom it means and the sign; Flickering only that something stands behind the foe; Pitch Black gives no warning.
 - **The kinds come in one after another** (`TUNE.omen.from`, camp level of the fight): winds up 1, hunts 3, drags 6, frightens 12. Nothing announces it; only the very first shadow gets one sentence.
+
+## Ordinary turns (outside bosses' rooms; `foeChoice`, `foeAim`, `foeWeakBlow`)
+- A foe does not use the same skill twice in a row, nor one that would do nothing new (bleed on the bleeding, stun on the stunned), while it has another.
+- Whom a single blow falls on: six times in ten (`TUNE.combat.foeKindFocus`) a hunter goes for the worst wounded and a frightener for the most stressed; the others go for a marked or hurt hero
+  four times in ten (`enemyFocusChance`); else anybody. A taunt always works, a guard always steps in, nobody aims at a hero at Death's Door on purpose.
+- A foe whose skills do not work from where it stands deals a Weak Blow and shuffles towards its place; it never just stands there.
+- Foes do not help each other (owner: too complex).
+
+## The regions of the Mountain Road (`TUNE.exterior.regions`)
+From Camp 3 on about seven foes in ten (`regionShare`) come from the stretch's own pool, mostly of one kind: woods 3 (hunt), bog 6 (drag), quarries 9 (wind up), graves 12 (frighten), then the same four
+again as wolf ridge 15, dead water 17, giants' steps 19, haunted pass 21, and the heights under Krakonoš 23 (hunters, frighteners and heavy blows together). Heavy groups (a Revenant or a knight) are more
+frequent in the quarries and on the steps, rarer elsewhere (`heavy`). Nothing announces a region or a new foe: the camp's "New foes: ..." is gone (owner).
 
 ## Look (owner: subtle, no neon, nothing that slides)
 - The light sinks, and when it comes back the shadow stands there; it does not move, only breathes. Broken: the lantern swells once and the shadow washes out.

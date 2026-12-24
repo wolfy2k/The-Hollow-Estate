@@ -1,4 +1,4 @@
-# js/combat-foes.js · 115 lines
-Big attacks announced by a shadow: a foe gives up a turn to cast it, and strikes on its next turn, in the next round.
-Consts: FOE_KIND:10
-Functions: foeLevel:12 liveHeroes:13 skillsAt:15 dragPlan:19 omenPlan:24 omenFoe:31 omenTargets:33 omenSkill:36 omenSay:46 omenEnd:54 omenBreak:56 omenLost:59 omenTurn:63 omenCast:68 omenStrike:74 omenHit:80 omenFair:90 omenSave:96 omenLoad:98 foeHabit:103 omenNote:109
+# js/combat-foes.js · 135 lines
+How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
+Consts: FOE_KIND:11
+Functions: foeLevel:13 liveHeroes:14 skillsAt:16 foeWaste:20 foeChoice:23 foeAim:27 foeWeakBlow:32 dragPlan:39 omenPlan:44 omenFoe:51 omenTargets:53 omenSkill:56 omenSay:66 omenEnd:74 omenBreak:76 omenLost:79 omenTurn:83 omenCast:88 omenStrike:94 omenHit:100 omenFair:110 omenSave:116 omenLoad:118 foeHabit:123 omenNote:129
