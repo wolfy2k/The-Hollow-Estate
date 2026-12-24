@@ -37,6 +37,10 @@
     await put('whole'); g = EXP.gold; partyHeroes().forEach(h => { h.hp = maxHp(h); }); if (wagerArrive(6)) return 'its own camp decides it'; wagerWin(1); if (!EXP.wager) return 'a won fight alone wins "whole"';
     let r = wagerArrive(7); if (!r || !r.won || EXP.gold !== g + 400) return 'a whole party that has fought does not win';
     await put('whole'); wagerWin(1); partyHeroes()[1].hp = 5; if (!wagerTight(null)) return 'no warning while a hero is too hurt'; r = wagerArrive(7); if (!r || r.won) return 'a badly hurt hero does not lose it';
+    // the last foes before the camp are told, only while a fight is still needed
+    await put('quick'); const base = EXP.depth, st = stretchOf(base), at = (...ds) => { EXP.map.fights[st] = ds.map(d => base + d); return wagerLastFoes(); }, end = campDepthOf(st + 1) - base;
+    if (!at(1) || at(1, 3) || at(2) || !at(1) || end < 5) return 'the warning about the last foes comes at the wrong crossroads'; EXP.wager.won = true; EXP.wager.kind = 'whole'; if (at(1)) return 'a warning although the fight is won';
+    for (let i = 0; i < 300; i++) if (!planStretchFights(st, EXP.map).length) return 'a stretch without a fight';
     await put('hard'); const s = JSON.parse(JSON.stringify(EXP)); if (!s.wager || s.wager.kind !== 'hard' || !s.wagered) return 'a save forgets it';
     EXP.room = 0; g = EXP.gold; const line = wagerLeave(); return (EXP.gold === g && /undecided/.test(line)) || 'left on the road, the stake came back'; }
 

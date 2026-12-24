@@ -251,6 +251,7 @@ async function arriveExterior(nextId){
  if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
   hint(howTo(Tx('Tap the glowing roadside object to investigate, or follow the signpost')));
  else hint(howTo(Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
+ wagerWarn();
  if(EXP.explored>1)tut('campGap',
    Tx('A camp waits every {join} crossroads. Only there can you eat and rest.',{join:TUNE.exterior.campGap.join('–')}));
 }
