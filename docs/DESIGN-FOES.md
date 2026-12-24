@@ -35,6 +35,8 @@ frequent in the quarries and on the steps, rarer elsewhere (`heavy`). Nothing an
 ## Look (owner: subtle, no neon, nothing that slides)
 - The light sinks, and when it comes back the shadow stands there; it does not move, only breathes. Broken: the lantern swells once and the shadow washes out.
 - Half-transparent, soft, the wall shows through; only the lantern's quiet light behind it. Shapes are the foes' own outlines, no glued poses.
+- Upright phones: the shadow uses the free floor between the two lines (`omenOnFloor`: a heavy blow falls from the foe's feet towards the ones it means); the others show head and
+  shoulders over the row of plates, kept on the screen, in moonlight.
 - The one who is meant: a dull red edge and a small sign on the plate (hammer, claws, eye, hook), one red for all.
 
 ## A new foe

@@ -69,7 +69,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-poses.js (34) Which pose frame of a rigged hero shows while he stands: breathing part by part (idle) and flinching from a blow (hit).
 - js/scene-figures.js (248) Canvas figures: sprite bake/cache, idle poses, drawSprite/drawUnit, death dissolve.
 - js/scene-plates.js (214) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
-- js/scene-omens.js (129) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
+- js/scene-omens.js (151) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
 - js/scene-doors.js (200) Canvas door art: stone frame, timber leaves, iron, weathering and plaque (placed by scene-interior-doors.js).
 - js/scene-interior.js (169) Estate interior: one perspective model for every layer (night outside the windows, back wall, side walls, floor, near
 - js/scene-interior-art.js (202) Baked art of the estate rooms: plaster, panelling, beams, floor and the room cache. Drawn once per room, then only moved.
@@ -136,4 +136,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (54) sections: 
 - css/village.css (751) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:89 · Corner HUD:125 · First steps (village-guide.js): the same look and place as the expedition's message panel; .vg-hi pulses on the one thing to press:156 · Pages in modals:176 · Supplies page: storehouse list, curios beside the heirloom broker:346 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:378 · Life:440 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:735
 
-Total JS: 19063 lines in 111 files.
+Total JS: 19085 lines in 111 files.

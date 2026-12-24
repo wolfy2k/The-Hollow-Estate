@@ -142,7 +142,7 @@ kinds of big attacks from Camp 1 (winds up), 3 (hunts), 6 (drags), 12 (frightens
 
 **Order of building:** 1. rules, icons and the four finished shadows; 2. smarter foes, kinds one after another, regions; 3. the open foe; 4. sturdier foes and the fire together;
 5. phone layout and the other shadows; 6. wagers at the fire (a sketch first).
-**Built (2026-12-24):** 1-4; rules in `docs/DESIGN-FOES.md`.
+**Built (2026-12-24):** 1-5 (phones measured only on a slowed-down processor, never on a real phone); rules in `docs/DESIGN-FOES.md`.
 
 ## The built game, measured (`npm run sim -- fun`, 60 campaigns per row and seed group; "before" = no shadows, regions, sturdier foes or fire)
 | | Before | The plan's numbers (x1.5 HP from Camp 12, fire 75 %) | **In the game** (x1.35 from Camp 18, fire 90 %) |
