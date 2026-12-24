@@ -143,3 +143,18 @@ kinds of big attacks from Camp 1 (winds up), 3 (hunts), 6 (drags), 12 (frightens
 **Order of building:** 1. rules, icons and the four finished shadows; 2. smarter foes, kinds one after another, regions; 3. the open foe; 4. sturdier foes and the fire together;
 5. phone layout and the other shadows; 6. wagers at the fire (a sketch first).
 **Built (2026-12-24):** 1-4; rules in `docs/DESIGN-FOES.md`.
+
+## The built game, measured (`npm run sim -- fun`, 60 campaigns per row and seed group; "before" = no shadows, regions, sturdier foes or fire)
+| | Before | The plan's numbers (x1.5 HP from Camp 12, fire 75 %) | **In the game** (x1.35 from Camp 18, fire 90 %) |
+|---|---|---|---|
+| Careless: Krakonoš beaten in 60 weeks | 93 of 120 | 55 of 120 | **74 of 120** |
+| Careless: in 80 weeks | 55 of 60 | 37 of 60 | **44 of 60** |
+| Strong: in 60 weeks | 53 of 60 | 51 of 60 | **51 of 60** |
+| Easy fights, careless / strong | 73-76 / 76 % | 61 / 64 % | **64 / 66 %** |
+| Same skill as the turn before | 42-44 % | 36-38 % | **38-40 %** |
+| Knight's most used skill | 82-84 % | 68-70 % | **69-70 %** |
+
+- The prototype's 30 campaigns hid that its numbers held the careless player back (19 against 17 of 30); 60 and more showed it: his wounds add up and he calls the carriage before the camp.
+  So the numbers were softened. He is still slower than before the change, not stuck.
+- Tried and not used: Fit words that count the sturdiness (he starts too low: 0 of 60), +20 % camp pay (35 of 60), rarer shadows (32-34), no second fight on a stretch (36). Fewer ambushes
+  (.3 to .15) on top of today's numbers: 42 of 60 against 36, an option if the road still feels long.

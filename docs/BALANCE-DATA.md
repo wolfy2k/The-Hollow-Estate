@@ -26,7 +26,9 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- (nic, tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
+- 2026-12-24: ohlášené velké útoky, chytřejší nepřátelé, oblasti na Cestě, odkrytý nepřítel, nepřátelé až 1,35x odolnější (Camp 18), oheň v campu vrátí 90 % chybějících životů.
+  Lehkých soubojů o 10–12 bodů méně, nepozorný hráč porazí Krakonoše v 62 % kampaní místo 78 %, silný beze změny (`docs/PLAN-FUN.md`). Bot čte stíny místo záměrů. Přeměřit, až bude hotový celý blok.
+- (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 
 ## Naměřené tabulky
 

@@ -23,9 +23,9 @@ Owner's decisions 2026-12-24; how they were reached and measured: `docs/PLAN-FUN
 - Foes do not help each other (owner: too complex).
 
 ## Sturdier foes and the camp fire (one change in two halves)
-- Ordinary foes last longer the further the camp: x1.5 HP on the road and x1.1 in locations from Camp 12 on, evenly less before (`TUNE.combat.sturdy`, `foeSturdy`). Set pieces (boss rooms) do not change.
-  The Fit word does not count it: it was measured with the word as it is.
-- The camp fire gives back 75 % of the HP each hero is missing (`TUNE.exterior.restHeal`), on top of the usual few. The owner chose this over healing after every won fight. Rest rooms in locations heal as before.
+- Ordinary foes last longer the further the camp: x1.35 HP on the road and x1.1 in locations from Camp 18 on, evenly less before (`TUNE.combat.sturdy`, `foeSturdy`). Set pieces (boss rooms) do not change.
+  The Fit word does not count it: tried, and players then start so low that fights are easy again and nobody reaches Krakonoš.
+- The camp fire gives back 90 % of the HP each hero is missing (`TUNE.exterior.restHeal`), on top of the usual few. The owner chose this over healing after every won fight. Rest rooms in locations heal as before.
 
 ## The regions of the Mountain Road (`TUNE.exterior.regions`)
 From Camp 3 on about seven foes in ten (`regionShare`) come from the stretch's own pool, mostly of one kind: woods 3 (hunt), bog 6 (drag), quarries 9 (wind up), graves 12 (frighten), then the same four
