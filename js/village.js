@@ -74,7 +74,7 @@ function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?U
   +(pathBest()?jump('far',port?'south':'fwd',Tx('Camp {k}',{k:pathBest()}),Tx('Furthest camp')):'');
  const box=(h,name)=>`<div class="belt" role="group" aria-label="${name}">${h}${seam}${jumps}</div>`;
  if(UI.vBuild)return `<div class="vstatus">${villageStatusHTML()}</div>${box(villageToolsHTML(),Tx('Build'))}`;
- const gate=villageSub('gate'),news=unseenQuests().length,ready=G.roster.filter(heroReady).length;
+ const gate=villageSub('gate'),news=unseenQuests().length+(visitNow()?1:0),ready=G.roster.filter(heroReady).length;
  return box(pouchBtn({act:'villageRoster',art:barIcon('roster')+vLevelsBadge(),name:Tx('Roster'),
    n:`${G.roster.length}<span class="of">/${rosterCap()}</span>`,aria:`${Tx('Roster')} ${G.roster.length}/${rosterCap()}`})
   +pouchBtn({act:'villageBuild',art:barIcon('hammer')+vBuildBadge(),name:Tx('Build')})
@@ -125,7 +125,7 @@ function renderVillage(){
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
   <div class="vboard-panel" id="vboard-panel" hidden></div>`;
  $('#vworld').prepend(villageTerrain(geo,sites)); $('.vterrain').insertAdjacentHTML('afterend',
-  villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
+  villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+visitHTML(geo)+villageFigureDefs());
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
  const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait?m.scrollTop:0];
   const end=geo.portrait?m.scrollTop+m.clientHeight>=m.scrollHeight-8:m.scrollLeft+m.clientWidth>=m.scrollWidth-8;
@@ -143,6 +143,7 @@ function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; 
  if(k==='seal'||k==='victory')return; // shown once: a redraw (a turned phone) must not close it unread
  if(k==='roster')villageRoster(true);
  else if(k==='embark')embarkModal();
+ else if(k==='visit')visitNow()?visitModal():closeModal();
  else if(k==='site')villageSiteId()?villageJobPage(villageSiteId()):closeModal();
  else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
@@ -176,7 +177,9 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  const done=G.missionsDone;
  el.innerHTML=`${uiHead(Tx('Notice Board'),{x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</p>
-  ${villageJob()?`<p class="small">${villageJobText()}</p>`:''}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>${
+  ${[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),
+   visitNote('coach'),visitNote('heir')]
+   .filter(Boolean).map(t=>`<p class="small">${t}</p>`).join('')}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>${
    noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */

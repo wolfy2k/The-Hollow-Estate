@@ -30,7 +30,7 @@ function villagePopHTML(){ return UI.vTray&&!UI.vPlace?`<div class="vtray">${vil
 /** Every building in the order of the tray: what the purse can pay for, then what it cannot, then what must wait (the builders are busy,
     a worksite with no free plot), then what already stands; the cheapest first in each. `short` = gold missing, `why` = another reason,
     `site` = the builders are on it. */
-function villageTrayPlans(){ const h=villageHouses(),site=villageSiteId(),busy=villageJob()?Tx('builders busy'):'';
+function villageTrayPlans(){ const h=villageHouses(),site=villageSiteId(),busy=villageBusyWhy()?Tx('builders busy'):'';
  const rank=p=>p.built?3:p.why?2:p.short?1:0;
  const houses=VBUILD.map(b=>({id:b.id,img:vHouseImg(b.id),n:b.n,d:b.d,c:h[b.id]?b.cost:villageCost(b.id),built:!!h[b.id],site:b.id===site,
   why:!h[b.id]&&villageCost(b.id)?busy:''}));
@@ -44,6 +44,7 @@ function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(
  .join(''); }
 /** The status line while the tray is open: whether there is anything to pick, and if not, what comes first. */
 function villageTrayStatus(){ const p=villageTrayPlans()[0]; if(villageJob())return villageJobText();
+ if(visitMass())return villageBusyWhy(); if(visitNote('build'))return visitNote('build');
  return p.built||p.why?Tx('Nothing more to raise for now'):!p.short?Tx('Pick a building to raise')
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
 function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
@@ -54,7 +55,7 @@ function villageBuild(){ SFX.click(); toastHide(); UI.vBuild=!UI.vBuild; UI.vSel
   :Tx('Build: tap ＋ Add to raise your first house.')); }
 function villagePlanList(){ SFX.click(); toastHide(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }
 function villagePick(id){ if(worksIsSite(id))return worksPick(id);
- if(villageSites()[id])return; const c=villageCost(id); if(c&&villageJob()){ toast(villageBusyWhy()); return; }
+ if(villageSites()[id])return; const c=villageCost(id); if(c&&villageBusyWhy()){ toast(villageBusyWhy()); return; }
  if(G.gold<c){ toast(Tx('The {n} costs {c}g; you need {x}g more.',{n:vBuildOf(id).n,c,x:c-G.gold})); return; }
  const s=vFirstSpot(id);
  if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
@@ -113,10 +114,10 @@ function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2]
   if(!vFits(h,gx,gy,UI.vPlace)){ toast(Tx('No room there.')); return; }
   const id=UI.vPlace,cost=villageCost(id),n=vBuildOf(id).n; if(!villageRaise(id,gx,gy)){ toast(villageBusyWhy()
     ||Tx('Need {cost}g more ({cost2}g).',{cost:cost-G.gold,cost2:cost})); return; }
-  UI.vPlace=null; _vArm=''; if(cost){ villageJobShow(id); SFX.coin(); popRes('gold'); }
+  UI.vPlace=null; _vArm=''; const now=villageDoneNow(); if(cost){ if(!now)villageJobShow(id); SFX.coin(); popRes('gold'); }
   else if(!villageGrowMark(id,''))SFX.bell();
   render();
-  toast(cost?villageStartText(id,cost):Tx('You raised the {n}.',{n}));
+  toast(now||cost?now||villageStartText(id,cost):Tx('You raised the {n}.',{n}));
   villageGrowthCheck(); return; }
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
  } }

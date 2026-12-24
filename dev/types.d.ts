@@ -221,7 +221,7 @@ interface Game {
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
       owned = buildings paid for once (the charter is kept on demolish, so raising it again is free);
       job = what the builders are on until the week turns; done = what they finished, until the village has shown it (js/village-job.js). */
-  village?: { houses: Record<string, number[]>; grid?: number; owned?: string[]; job?: BuildJob; done?: { id: string; up?: boolean } };
+  village?: { houses: Record<string, number[]>; grid?: number; owned?: string[]; job?: BuildJob; done?: { id: string; up?: boolean; now?: boolean } };
   /** Supplies storehouse: provisions bought and waiting at home, by PROVISIONS key (each up to storeCap). */
   store: Record<string, number>;
   /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
@@ -236,11 +236,28 @@ interface Game {
   shopStock?: string[];
   /** Worksites beside the road (docs/PLAN-WORKSITES.md): cleared plot indices and each standing worksite by id. */
   works?: { cleared: number[]; sites: Record<string, WorkSite> };
+  /** Who waits in the village, whose turn it was and the favours still open (js/village-visit.js). */
+  visit?: VisitState;
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
 }
 
 /** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */
-interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: number }
+interface BuildJob { id: string; up?: boolean; x?: number; y?: number; plot?: number; /** Paid at the carpenter's lower price. */ cut?: boolean }
+
+/** Visits (js/village-visit.js). now: who waits (k = VISITORS key), `told` once the village announced them, and what came with them.
+    seen: who has been here this round, last: week of the last visit. Favours: job = the next paid job stands at once / is cheaper,
+    mass, smith = the week they count in, heir = the week the family's eldest arrives, gift = weapon level for the next recruit,
+    came = id of the eldest who has just joined, until the village has said so. */
+interface VisitState {
+  now?: { k: string; told?: boolean; goods?: Record<string, number>; wares?: string[]; fallen?: string; weapon?: number };
+  seen: string[]; last: number; job?: 'now' | 'cheap'; mass?: number; smith?: number; heir?: number; gift?: number; came?: string;
+}
+interface VisitRow { arg: string; hero?: Hero; t?: string; d?: string; after?: number; xp?: number; btn: string; why?: string }
+interface VisitOpt { id: string; t: string; fx: string[][]; btn: string; why?: string; run: (arg?: any) => string; ask?: string; rows?: () => VisitRow[] }
+interface Visitor {
+  n: string; s?: string; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
+  say: (now: any) => string; about?: (now: any) => string; opts: (now: any) => VisitOpt[];
+}
 
 /** Screen / menu state (not saved). */
 interface UIState {
@@ -263,5 +280,7 @@ interface UIState {
   vGrow?: { id: string; from: string; start: number; until: number } | null;
   /** performance.now() when the builders were given their job in this session (the scaffold rises once). */
   vJobT?: number;
+  /** The visit window: the choice whose rows are shown ('' = the two choices); the visitor just answered, on the way out. */
+  visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[];
 }

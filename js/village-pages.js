@@ -26,13 +26,14 @@ function pgStress(h,after){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
   <span class="small">${Tx('Stress <b>{s}</b>{x}',{s,x:after!=null?` → ${Math.round(after)}`:''})}</span></div>`; }
 /** The house's own upgrade on one bar at the bottom of its page: its price, or while the builders are on it, what comes next week. */
-function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost(lvl);
- const job=!!villageJobAt(u.id),busy=villageBusyWhy();
+function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:upCost(u,job?!!job.cut:undefined);
+ const busy=villageBusyWhy();
  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{ const n=v-G[k];
   return k==='crests'?Txn(n,'{n} more crest','{n} more crests'):Txn(n,'{n} more bust','{n} more busts'); }):[];
  return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelPips(lvl,isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1))}</b>
    <span class="small">${
-    cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span></div>
+    cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span>${
+    cost&&!busy?visitNoteHTML('build'):''}</div>
   <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(villageJob()))
    :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
    +needText(busy||(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''))
@@ -203,5 +204,5 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
 function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null;
  const pages={coach:pageCoach,tavern:()=>pageRelief('tavern'),abbey:()=>pageRelief('abbey'),sanitarium:pageSanitarium,
   smith:()=>pageForge(['weapon','armor']),guild:()=>pageForge(['skill']),graveyard:pageGraveyard,shop:pageShop};
- return (pages[b.tab]||pageShop)()+(u?pgUpgrade(u):''); }
+ return (b.tab==='smith'||b.tab==='coach'?visitNoteHTML(b.tab):'')+(pages[b.tab]||pageShop)()+(u?pgUpgrade(u):''); }
 registerFns({pgIdleToggle});

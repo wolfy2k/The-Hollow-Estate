@@ -56,6 +56,13 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
   Its charter comes when it stands. A house being upgraded serves at its old level. Calling the builders off (`villageJobStop`: the site's page, the upgrade bar, Stop work in Build mode)
   or demolishing the house returns everything paid. While they work the other paid plans read "builders busy" and `upgradesReady()` is empty (no ◆ marks, no Notice Board tips).
   When they are free and something can be paid for: `!` beside Build (houses and worksites), ◆ on the houses (levels) and a strip in the Road Gate (`builderStripHTML`).
+- **Visits** (`js/village-visit.js` rules and words, `js/village-visitor.js` map and window; owner 2026-12-24): from week 3, after about every other return, somebody waits with a choice of two
+  (`visitWeek` in `passWeek`; never two weeks in a row, nobody again before the others who have a reason to come). They stand **beside the Notice Board, by the gate fire while no board stands** (owner's choice), as big as the villagers in the lanes (owner). `visitSpot` picks the clearest place around the board, so they cover no plate of a house or the Road Gate.
+  The news is said once, after the builders' news (`visitNews`); the window never opens by itself. It is also the first tile of the board, counts beside Notices, and the Road Gate reminds (`visitStripHTML`).
+  Nothing is forced: no answer = gone when the week turns. The window puts the choices side by side (below each other on an upright phone); each lists its **Gain** and its **Cost**, one thing a line, with what you have now (`fx` of a choice -> `visitFxHTML`), and a choice that needs a pick (hero, trinket, how many) asks for it on a second page with Back. The eight and their numbers: `docs/DESIGN-ECONOMY.md` (4b), `TUNE.visits`.
+  State `G.visit`: `now` = who waits and what came with them, `seen`/`last` = whose turn, and favours still open, each read where it counts: `job` (`jobPrice`, `visitJobTake`), `mass` (`villageBusyWhy`),
+  `smith` (`visitForge`), `gift` (`visitGift`), `heir` (`visitHeir`). `visitNote` says each open favour on the page where it counts and on the board. Prices of building work always go through `villageCost` / `upCost` / `workCost`, never straight from the tables.
+  A new visitor: an entry in `VISITORS`, its numbers in `TUNE.visits.who`, its look in `VISIT_LOOK`, a step in `dev/dev-visits.js`, a rule in `answerVisit` (`tools/sim/campaign.mjs`). Look at one: `?fixture=village&visit=monk`, or Dev menu, Next visitor.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
@@ -144,6 +151,8 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, trinkets, dismiss) |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
+| `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
+| `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |

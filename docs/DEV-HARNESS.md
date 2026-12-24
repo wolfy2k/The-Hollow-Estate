@@ -4,11 +4,11 @@ Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.j
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 10 suites in parallel (~105 s on 4 cores; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
+`--dry` prints the plan, `--full` runs all 11 suites in parallel (~105 s on 4 cores; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=4&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
-- Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
+- Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
 - Flags: `npm run smoke -- --steps` lists every step; `--show` keeps a visible window open; `--speed=N` overrides `speed=4`.
 
 ## Headless screenshots (`npm run shot`)
@@ -29,7 +29,7 @@ outside and prints the frame interval, long frames and JS ms per pass. An interv
 throttles the CPU to approximate a phone. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
-- `village`: `&best=N` (camps reached), `&estate=1&done=N` (estate discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&job=smith` (the builders are raising that house) or `&job=up:tavern` (its next level) or `&job=mine` (that worksite), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine|veterans` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
+- `village`: `&best=N` (camps reached), `&estate=1&done=N` (estate discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&job=smith` (the builders are raising that house) or `&job=up:tavern` (its next level) or `&job=mine` (that worksite), `&visit=carpenter|monk|thief|family|merchant|dice|soldier|widow` (that visitor waits, week 9, with what the choice needs), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine|veterans` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
 - `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&estate=1&done=N`.
 - `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine, `steps`, `crosses`, `wolfroad`, `storm` or `krakonos` for the Summit), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
 - `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`. The party: `&cls=knight,hussite,nun,witch` (front to back), `&level=5` (shown level), `&pick=3|4|5` (their fourth skill).

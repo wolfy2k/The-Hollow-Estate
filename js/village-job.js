@@ -6,12 +6,12 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** The job of a save if it still makes sense: a site that fits, or an upgrade of a standing house below its limit. */
-function vJobClean(j,houses,sh){ const b=j&&vBuildOf(j.id);
+function vJobClean(j,houses,sh){ const b=j&&vBuildOf(j.id),cut=j&&j.cut?{cut:true}:{};
  if(j&&WORKSITES[j.id])return worksAllPlots().includes(j.plot)&&!worksOnPlot(j.plot)&&!worksData().sites[j.id]?
-  {id:j.id,plot:j.plot}:null;
+  {id:j.id,plot:j.plot,...cut}:null;
  if(!b)return null;
- if(j.up)return b.up&&houses[b.id]&&G.upgrades[b.id]<upMax(vUpOf(b.id))?{id:b.id,up:true}:null;
- const x=Math.floor(+j.x)+sh,y=Math.floor(+j.y)+sh; return !houses[b.id]&&vFits(houses,x,y,b.id)?{id:b.id,x,y}:null; }
+ if(j.up)return b.up&&houses[b.id]&&G.upgrades[b.id]<upMax(vUpOf(b.id))?{id:b.id,up:true,...cut}:null;
+ const x=Math.floor(+j.x)+sh,y=Math.floor(+j.y)+sh; return !houses[b.id]&&vFits(houses,x,y,b.id)?{id:b.id,x,y,...cut}:null; }
 const vUpOf=id=>UPGRADES.find(u=>u.id===id);
 /** What the builders are on: {id,x,y} a new house, {id,up} the next level of a standing one, {id,plot} a worksite; null = they are free. */
 function villageJob(){ return villageData().job||null; }
@@ -22,24 +22,27 @@ function villageSiteId(){ const j=villageJob(); return j&&!j.up?j.id:''; }
 /** Everything that takes room on the grid: the standing houses and the building site. A copy: write through villagePlace. */
 function villageSites(){ const v=villageData(),j=v.job; return j&&j.x!=null?{...v.houses,[j.id]:[j.x,j.y]}:{...v.houses}; }
 /** Why no other paid work can start now ('' = the builders are free). */
-function villageBusyWhy(){ return villageJob()?Tx('The builders are busy until next week'):''; }
-/** Hand a paid job to the builders. */
-function villageJobStart(job){ villageData().job=job; UI.vJobT=performance.now(); }
+function villageBusyWhy(){ return villageJob()?Tx('The builders are busy until next week')
+ :visitMass()?Tx('The builders are at mass until next week'):''; }
+/** Hand a paid job to the builders. A visit of the master carpenter may have made it cheaper (`cut`), or it stands at once. */
+function villageJobStart(job){ const by=visitJobTake(); villageData().job=by==='cheap'?{...job,cut:true}:job;
+ UI.vJobT=performance.now(); if(by==='now')villageJobWeek(true); }
 /** What the running job cost: gold for a house or a worksite, heirlooms for a level. */
-function villageJobCost(j){ return j.up?vUpOf(j.id).cost(G.upgrades[j.id]):{gold:(TUNE.works.sites[j.id]||vBuildOf(j.id)).cost}; }
+function villageJobCost(j){ const cut=!!j.cut;
+ return j.up?upCost(vUpOf(j.id),cut):{gold:jobPrice((TUNE.works.sites[j.id]||vBuildOf(j.id)).cost,true,cut)}; }
 /** Words of a house or a worksite: n name, d what it gives, about. */
 const vWordsOf=id=>WORKSITES[id]||vBuildOf(id);
 /** Call the builders off: everything paid comes back (the week has not turned yet). */
 function villageJobRefund(){ const j=villageJob(); if(!j)return; const c=villageJobCost(j);
- for(const k in c)G[k]+=c[k]; delete villageData().job; }
+ for(const k in c)G[k]+=c[k]; if(j.cut)visitData().job='cheap'; delete villageData().job; }
 /** The week turns: the house (its charter is kept) or the worksite stands, or the level goes up.
- *  `done` waits until the village has shown it. */
-function villageJobWeek(){ const v=villageData(),j=v.job; if(!j)return; delete v.job;
+ *  `done` waits until the village has shown it (`now` = the master carpenter's crew: no week, no scaffold before). */
+function villageJobWeek(now=false){ const v=villageData(),j=v.job; if(!j)return; delete v.job;
  if(j.up)G.upgrades[j.id]++; else if(j.plot!=null)worksRaise(j.id,j.plot);
  else { v.houses[j.id]=[j.x,j.y]; if(!v.owned.includes(j.id))v.owned.push(j.id); }
- v.done=j.up?{id:j.id,up:true}:{id:j.id}; }
+ v.done={id:j.id,...(j.up?{up:true}:{}),...(now?{now}:{})}; }
 /** Paid buildings the purse can cover while the builders are free. */
-function villagePlansReady(){ return villageJob()?[]:villagePlans().filter(b=>villageCost(b.id)>0&&villageCost(b.id)<=G.gold); }
+function villagePlansReady(){ return villageBusyWhy()?[]:villagePlans().filter(b=>villageCost(b.id)>0&&villageCost(b.id)<=G.gold); }
 
 /* ---- What shows the job ---- */
 /** What was finished when the week turned, until the village has shown it ('' = nothing). */
@@ -78,20 +81,26 @@ function vBuildBadge(){ return villagePlansReady().length||worksReady().length?
  `<span class="vlvl" title="${Tx('The builders are free')}">!</span>`:''; }
 /** Road Gate: the builders stand idle although something could be paid for now. The week would pass with nothing built. */
 function builderStripHTML(){ const gold=(n,c)=>`${n} <span class="gold">${c}g</span>`,ups=upgradesReady();
- const plans=[...villagePlansReady().map(b=>gold(b.n,b.cost)),...worksReady().map(id=>gold(workName(id),TUNE.works.sites[id].cost))];
+ const plans=[...villagePlansReady().map(b=>gold(b.n,villageCost(b.id))),...worksReady().map(id=>gold(workName(id),workCost(id)))];
  if(!plans.length&&!ups.length)return ''; const list=[...plans,
-  ...ups.map(u=>`${vBuildOf(u.id).n} ${resStr(u.cost(G.upgrades[u.id]))}`)];
+  ...ups.map(u=>`${vBuildOf(u.id).n} ${resStr(upCost(u))}`)];
  return `<div class="pg-up ws-home"><div class="pg-up-txt"><b>${Tx('The builders are free')}</b>
    <span class="small">${Tx('They finish one job while the party is away. You can pay for: {x}',
     {x:list.slice(0,3).join(' · ')+(list.length>3?' …':'')})}</span></div>
   <div class="act">${uiBtn({size:'sm',label:Tx('Give them work'),
    act:plans.length?'hubBuild':'hubTab',a1:plans.length?null:ups[0].id})}</div></div>`; }
+/** The job given just now already stands (the master carpenter's crew): start its picture from the ground up.
+ *  Returns the news ('' = it takes its week). */
+function villageDoneNow(){ const d=villageData().done; if(!d||!d.now)return '';
+ const text=villageDoneText(); delete villageData().done; save();
+ if(!villageGrowMark(d.id,d.up?vHouseImg(d.id,1):''))SFX.bell(); return text; }
 let _vjT=0;
 /** Back in the village after the week turned: the scaffold comes down before your eyes and a line says what is done (once no window
  *  is open). Only that house is drawn again, so the party walking home from the road is not disturbed. */
-function villageJobNews(){ clearTimeout(_vjT); const d=villageData().done; if(!d||UI.vBuild||!$('#vworld'))return;
+function villageJobNews(){ clearTimeout(_vjT); const d=villageData().done; if(UI.vBuild||!$('#vworld'))return;
+ if(!d)return visitNews();
  if($('#modal-root .modal')){ _vjT=setTimeout(villageJobNews,700); return; } // check-ok: UI, waits for the window to close
  const text=villageDoneText(); delete villageData().done; save();
  if(villageGrowMark(d.id,d.up?vHouseImg(d.id,1):'',true))villageHouseRedraw(d.id); else SFX.bell();
- toast(text); villageGrowthCheck(); }
+ toast(text); villageGrowthCheck(); visitNews(4200); }
 registerFns({villageJobStop});

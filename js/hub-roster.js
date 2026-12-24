@@ -8,7 +8,8 @@ const HERO_UP={weapon:{b:'smith',label:Tx('Weapon'),act:'upWeapon'},armor:{b:'sm
  skill:{b:'guild',label:Tx('Skill training'),act:'upSkill'}};
 /** Gold for level lvl+1 of `key`: TUNE.shop.gearPrice (past its end the last step repeats), times a share set by the hero's own level, to 5g. */
 const heroUpBase=lvl=>{ const t=TUNE.shop.gearPrice,n=t.length-1; return lvl<=n?t[lvl]:t[n]+(lvl-n)*(t[n]-(t[n-1]||0)); };
-const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[clamp(h.level,0,TUNE.shop.gearLevelMult.length-1)]/5)*5;
+const heroUpCost=(h,key)=>Math.round(heroUpBase(h[key])*TUNE.shop.gearLevelMult[clamp(h.level,0,TUNE.shop.gearLevelMult.length-1)]
+ *visitForge(key)/5)*5;
 /** Level limit of an upgrade kind (2 + the building's upgrade level, never above TUNE.shop.gearCap when one is set). */
 function heroUpMax(key){ const c=TUNE.shop.gearCap; return Math.min(2+G.upgrades[HERO_UP[key].b],c>0?c:Infinity); }
 /** Why a hero cannot take the next level of `key` now ('' = can): building down, maxed or too poor. */
@@ -78,8 +79,9 @@ function rosterLine(){ const names={};
 /** Gold to hire an arrival: a Level 1 recruit is free (seatVolunteer: a wipe is never a dead end), a veteran costs per level above it. */
 const recruitCost=h=>TUNE.shop.recruitPerLevel*h.level;
 function recruit(i){ const h=G.coach[i]; if(!h||G.roster.length>=rosterCap()||G.gold<recruitCost(h))return; const cost=recruitCost(h);
- G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
- toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})); }
+ G.coach.splice(i,1); G.gold-=cost; G.roster.push(h); const gift=visitGift(h); seatVolunteer(); SFX.bell(); save(); if(cost)popRes('gold'); render();
+ toast(Tx('{cost}{h} joins the roster ({length}/{rosterCap})',{cost:cost?`−${cost}g · `:'',...heroT(h),length:G.roster.length,rosterCap:rosterCap()})
+  +(gift?' · '+Tx('the widow’s gift: a weapon of level {n}',{n:gift}):'')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({dismissHero, dismissNo, dismissYes, equipTrinket, levelUpHero, recruit, pickSkill, shuffleCoach,
   unequipTrinket, upArmor, upSkill, upWeapon});

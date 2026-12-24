@@ -71,7 +71,7 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
    ,{img:'v-coach',hot:1}));
  if(!hs.shop)r.push(need('shop',Tx('Supplies'),Tx('Not raised — build it (free) to buy supplies'),'hubBuild',null,{img:'v-shop',hot:1}));
 
- if(anyLocationDiscovered()&&!hs.board&&!villageJob())r.push(need('board',Tx('Notice Board'),
+ if(anyLocationDiscovered()&&!hs.board&&!villageBusyWhy())r.push(need('board',Tx('Notice Board'),
    Tx('Not raised — advice, quest notices and what the village still needs'),'hubBuild',null,{img:'v-board',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
  if(low.length)r.push(houseNeed('shop',Tx('The storehouse is nearly out of {x}',{x:listAnd(low)}),{hot:1}));
@@ -103,8 +103,8 @@ function needsHouses(hs){ const r=[];
   if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>heroUpCost(h,k)));
   r.push(houseNeed(b,`${what(nHeroes(can.length))} · ${Tx('from {x}g',{x:Math.min(...open)})}`)); }
  for(const u of upgradesReady())r.push(houseNeed(u.id,`${
-   Tx('Upgrade to level {x}',{x:G.upgrades[u.id]+1})} · ${resStr(u.cost(G.upgrades[u.id]))}`,
-  {up:1,cost:resStr(u.cost(G.upgrades[u.id]))}));
+   Tx('Upgrade to level {x}',{x:G.upgrades[u.id]+1})} · ${resStr(upCost(u))}`,
+  {up:1,cost:resStr(upCost(u))}));
  return r; }
 /** Gold to spend elsewhere: buildings you can afford, spare trinkets someone can wear, curios you can pay for. */
 function needsSpend(hs,ready){ const r=[];
@@ -121,7 +121,7 @@ function needsSpend(hs,ready){ const r=[];
    Tx('{price}g each',{price})}`));
  return r; }
 /** One tile: art, title, its lines, a chevron; the whole tile is the button. */
-function needTileHTML(g){ const ic=g.hero?portraitHTML(g.hero.cls):`<img class="need-art" src="assets/${g.img}.webp" alt="">`;
+function needTileHTML(g){ const ic=g.fig||(g.hero?portraitHTML(g.hero.cls):`<img class="need-art" src="assets/${g.img}.webp" alt="">`);
  const aria=esc((g.t+': '+g.lines.join('; ')).replace(/<[^>]+>/g,''));
  return `<div class="need${g.hot?' hot':g.lvl?' lvl':''}" role="button" tabindex="0" data-act="${g.a}"${g.a1!=null?` data-a1="${g.a1}"`:''}
   aria-label="${aria}"><span class="need-ic">${ic}</span><span class="need-txt"><b>${g.t}</b>
@@ -133,7 +133,7 @@ function needUpsHTML(ups){ if(!ups.length)return '';
    tabindex="0" data-act="hubTab" data-a1="${u.a1}">${u.t} <span class="small">${u.cost}</span></span>`).join('')}</span></span></div>`; }
 /** Compute grouped village action tiles, upgrade-only houses, ready count, and urgency. */
 function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),groups=new Map();
- for(const n of [...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...worksNeeds(),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
+ for(const n of [...visitNeed(),...needsUrgent(hs,ready),...needsLevels(),...needsHouses(hs),...worksNeeds(),...needsSpend(hs,ready)]){ const g=groups.get(n.k);
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }

@@ -27,9 +27,10 @@ function worksStatus(){ if(worksIsSite(UI.vPlace))return Tx('Pick a plot outside
  return worksLit().length?Tx('Tap a free plot to move the {workName}',{workName:workName(UI.vSel)}):
    Tx('{workName} selected',{workName:workName(UI.vSel)}); }
 /** The worksites for the Build tray (villageTrayPlans prices and sorts them with the houses). */
-function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length,busy=villageJob()?Tx('builders busy'):'';
+function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length,busy=villageBusyWhy()?Tx('builders busy'):'';
  return Object.keys(T).map(id=>{ const W=WORKSITES[id],built=!!worksData().sites[id];
-  return {id,img:W.img,n:W.n,d:W.d,c:T[id].cost,built,site:villageSiteId()===id,why:built?'':room?busy:Tx('No free plot')}; }); }
+  return {id,img:W.img,n:W.n,d:W.d,c:built?T[id].cost:workCost(id),built,site:villageSiteId()===id,
+   why:built?'':room?busy:Tx('No free plot')}; }); }
 /** The map pieces of the worksites: a lit plot while placing or moving, a site built or being built. An unbuilt plot is plain forest. */
 function worksMapHTML(geo){ const lit=worksLit();
  return vPlotSpots(geo).map(p=>{ const id=worksAt(p.plot);
@@ -56,9 +57,11 @@ function worksPick(id){ const why=worksBuildWhy(id);
  SFX.click(); UI.vTray=false; UI.vPlace=id; UI.vSel=null; renderVillage(); }
 /** Tap on a lit plot: build the picked worksite there, or move the selected one. */
 function worksPlot(plot){ plot=+plot; const id=UI.vPlace;
- if(worksIsSite(id)){ const cost=TUNE.works.sites[id].cost;
+ if(worksIsSite(id)){ const cost=workCost(id);
   if(!worksBuild(id,plot)){ toast(worksBuildWhy(id)||Tx('That plot is taken.')); return; }
-  UI.vPlace=null; SFX.coin(); save(); popRes('gold'); render(); villageJobShow(id); toast(villageStartText(id,cost)); return; }
+  UI.vPlace=null; SFX.coin(); save(); popRes('gold'); const now=villageDoneNow(); render();
+  if(now)villageHouseView(id); else villageJobShow(id);
+  toast(now||villageStartText(id,cost)); return; }
  if(worksIsSite(UI.vSel)&&worksMove(UI.vSel,plot)){ SFX.click(); save(); renderVillage(); toast(
    Tx('The {workName} is moved.',{workName:workName(UI.vSel)})); } }
 /** A tap on a worksite: select it in Build mode (so Demolish and the move work), else open its page (or the building site's). */
@@ -154,7 +157,7 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
     l.home.why==='taught'?Tx('nothing more to learn'):Tx('plan finished')}));
   if(!workerAt(id))add(Tx('Idle: assign a hero')); }
  for(const id of worksReady()){ const W=WORKSITES[id];
-  r.push(need(id,W.n,Tx('A site outside the village: <span class="gold">{cost}g</span>',{cost:TUNE.works.sites[id].cost}),'hubBuild',null
+  r.push(need(id,W.n,Tx('A site outside the village: <span class="gold">{cost}g</span>',{cost:workCost(id)}),'hubBuild',null
     ,{img:W.img})); }
  return r; }
 /** Where a worker stands beside the site (world cells). */
