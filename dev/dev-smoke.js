@@ -795,6 +795,21 @@
       } finally { villageConstructStop(); if (art0) VLEVEL_ART.tavern = art0; else delete VLEVEL_ART.tavern; G.upgrades.tavern = up0; UI.vGrow = null; }
       return true;
     });
+    await step('map village: the builders at work show (scaffold, page, tray, Road Gate) and the week ends with the finish', async () => {
+      await DEV.toVillage({ job: 'smith', best: '3' }); G.gold = 2000; render(); const root = $('#modal-root');
+      const v = () => /** @type {HTMLElement} */ ($('.vh[data-house="smith"]'));
+      if (!v().matches('.vjob.vsite') || !v().querySelector('.vscaf') || v().querySelector('.vsmoke')) return 'no building site: ' + v().className;
+      if (!/ready next week/.test(v().textContent) || $$('.vh').length !== VBUILD.length) return 'label: ' + v().textContent;
+      v().click(); if (!$('#modal-root [data-vh="site"] [data-act="villageJobStop"]')) return 'the site has no page'; closeModal();
+      villageDemolish('abbey'); G.village.owned = G.village.owned.filter(x => x !== 'abbey'); UI.vBuild = UI.vTray = true; render();
+      const plan = n => $$('.vplan').find(e => e.querySelector('b').textContent === n).textContent;
+      if (!/Ready next week/.test(plan('Blacksmith')) || !/builders busy/.test(plan('Abbey'))) return 'tray: ' + plan('Abbey');
+      UI.vBuild = UI.vTray = false; gotoEmbark(); if (/The builders are free/.test(root.textContent)) return 'the gate calls busy builders free';
+      closeModal(); passWeek(); render(); if (!v().matches('.vc') || !v().querySelector('.vc-new')) return 'no finish played: ' + v().className;
+      villageConstructStop(); render(); if (v().matches('.vc,.vjob') || !$('#vdock .vlvl')) return 'no mark at Build';
+      gotoEmbark(); const go = /** @type {HTMLElement} */ ($('#modal-root [data-act="hubBuild"]')); if (!go) return 'the gate does not remind of idle builders';
+      go.click(); const ok = UI.vBuild && !!$('.vtray'); UI.vBuild = UI.vTray = false; render(); return ok || 'the reminder did not open the tray';
+    });
     await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
       const sm0 = villageHouses().smith; if (!sm0) return 'no smith to rebuild';

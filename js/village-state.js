@@ -66,7 +66,7 @@ function vFits(houses,x,y,skip){
   const [ow,oh]=vSize(id); return houses[id][0]+ow<=x||x+sw<=houses[id][0]||houses[id][1]+oh<=y||y+sh<=houses[id][1]; }); }
 /** G.village, repaired (old saves, hand-edited data): valid ids, whole cells, no overlaps. A save made on a smaller grid is
     re-centred on the current one; a save without a village gets the default layout. Charters (`owned`) are carried over;
-    a save without them owns every house that stands. */
+    a save without them owns every house that stands. The builders' job (village-job.js) is carried over too. */
 function villageData(){
  const gv=G.village,has=!!(gv&&gv.houses),raw=has?gv.houses:VDEFAULT,sh=has?(VGRID-(gv.grid||8))>>1:0;
  const houses=/** @type {Record<string,number[]>} */({});
@@ -74,7 +74,8 @@ function villageData(){
   if(vFits(houses,x,y,b.id))houses[b.id]=[x,y]; }
  const own=gv&&Array.isArray(gv.owned)?gv.owned.filter(id=>vBuildOf(id)):[];
  for(const id in houses)if(!own.includes(id))own.push(id);
- G.village={houses,grid:VGRID,owned:own}; return G.village; }
+ const job=vJobClean(gv&&gv.job,houses,sh),done=gv&&gv.done&&houses[gv.done.id]?gv.done:null;
+ G.village={houses,grid:VGRID,owned:own,...(job?{job}:{}),...(done?{done}:{})}; return G.village; }
 /** Village stage 0 Hamlet / 1 Village / 2 Town: the highest whose charters and (capped) upgrade levels are reached. Never goes back. */
 /** Dev fixtures only (?fixture=village&stage=N): show a stage whatever the campaign has built. */
 let _vStageForce=null;
@@ -85,29 +86,36 @@ function villageStage(){ if(_vStageForce!==null)return _vStageForce;
 function villageOwned(id){ return villageData().owned.includes(id); }
 /** Gold to raise a building now: free once owned, else its VBUILD cost. */
 function villageCost(id){ const b=vBuildOf(id); return !b||villageOwned(id)?0:b.cost; }
-/** Raise a building from its plan at (x,y): pays the gold the first time, keeps the charter. False if no room or too poor. */
-function villageRaise(id,x,y){ const cost=villageCost(id); if(villageHouses()[id]||G.gold<cost)return false;
+/** Raise a building from its plan at (x,y). A free one (the first two, or a kept charter) stands at once; a paid one is paid now and
+    handed to the builders: it stands next week. False if there is no room, too little gold, or the builders are busy. */
+function villageRaise(id,x,y){ const cost=villageCost(id); if(villageSites()[id]||G.gold<cost||(cost&&villageJob()))return false;
+ if(cost){ if(!vFits(villageSites(),x,y,id))return false; G.gold-=cost; villageJobStart({id,x,y}); save(); return true; }
  if(!villagePlace(id,x,y))return false;
- G.gold-=cost; const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);
+ const v=villageData(); if(!v.owned.includes(id))v.owned.push(id);
  // raising the Stagecoach brings this week's arrivals at once (once a week: a rebuild does not reroll them)
  if(id==='coach'&&G.coachWeek!==G.week)refreshCoach();
  save(); return true; }
 function villageHouses(){ return villageData().houses; }
 /** Plans: every building that is not standing (each can be raised for gold, DESIGN-ECONOMY.md). */
 function villagePlans(){ const h=villageHouses(); return VBUILD.filter(b=>!h[b.id]); }
-function villagePlace(id,x,y){ const h=villageHouses(); if(!vBuildOf(id)||!vFits(h,x,y,id))return false;
- h[id]=[x,y]; save(); return true; }
-function villageDemolish(id){ const h=villageHouses(); if(!h[id])return false; delete h[id]; save(); return true; }
+/** Put a house (or move it, or its building site) to (x,y). False if it does not fit there. */
+function villagePlace(id,x,y){ if(!vBuildOf(id)||!vFits(villageSites(),x,y,id))return false;
+ const v=villageData(),j=v.job; if(j&&!j.up&&j.id===id){ j.x=x; j.y=y; } else v.houses[id]=[x,y];
+ save(); return true; }
+/** Pull a standing house down; the builders working on it are called off and what they cost comes back. */
+function villageDemolish(id){ if(!villageHouses()[id])return false; if(villageJobAt(id))villageJobRefund();
+ delete villageHouses()[id]; save(); return true; }
 /** First free spot for a new house, nearest the middle (so "add" always has somewhere to start). */
-function vFirstSpot(id){ const h=villageHouses(),[sw,sh]=id?vSize(id):[2,2]; let best=null,bd=1e9;
+function vFirstSpot(id){ const h=villageSites(),[sw,sh]=id?vSize(id):[2,2]; let best=null,bd=1e9;
  for(let y=0;y<=VGRID-sh;y++)for(let x=0;x<=VGRID-sw;x++)if(vFits(h,x,y,id)){
   const d=Math.hypot(x-(VGRID/2-sw/2),y-(VGRID/2-sh/2)); if(d<bd){bd=d;best=[x,y];} }
  return best; }
 /** How lively the village is: houses standing plus every upgrade level. Drives the decoration. */
 function villageRichness(){ return Object.keys(villageHouses()).length+Object.values(G.upgrades).reduce((a,b)=>a+b,0); }
 /** Layout signature: the decoration seed (same layout and richness = same decoration). */
-function villageSig(){ const h=villageHouses();
- return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')+'#'+villageRichness()+'#g'+villageStage(); }
+function villageSig(){ const h=villageSites();
+ return Object.keys(h).sort().map(id=>id+'@'+h[id][0]+','+h[id][1]).join(';')
+  +'!'+villageSiteId()+'#'+villageRichness()+'#g'+villageStage(); }
 /** Small text on a map label: one count of what can be done in THAT house now (t '' = nothing); `warn` = urgent (red).
     The Road Gate uses id 'gate'. Affordable house upgrades are a separate ◆ mark (villageUpMark). */
 function villageSub(id){ const S=(t,warn=false)=>({t,warn}),f=(n,t)=>S(n?n+' '+t:'');

@@ -49,7 +49,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
- passWeek();
+ passWeek(); const built=villageDoneText(); if(built)notes.push(built);
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; save();
  const sum=$('#summary');

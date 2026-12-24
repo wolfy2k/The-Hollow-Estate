@@ -513,6 +513,13 @@ body.reduce-motion .vwk,body.reduce-motion .vsmoke{display:none}
 .vc-burst{position:absolute;left:50%;bottom:6%;width:80%;aspect-ratio:2.4;transform:translateX(-50%);border-radius:50%;opacity:0;
  background:radial-gradient(ellipse,rgba(255,236,190,.65),rgba(214,226,240,.3) 45%,transparent 70%);
  animation:vcBurst 1s ease-out both;animation-delay:calc(4.2s - var(--vce))}
+/* The builders' week (village-job.js): the scaffold went up when the job was given and stands until the week turns. A new house shows
+   the first courses of its walls on a trampled patch; a house being upgraded shows itself and works on. */
+.vh.vjob .vc-fx{animation:none}
+.vh.v1 .vc-fx,.vh.v1 .vc-box{width:calc(var(--cs)*1.24)}.vh.v1 .vc-man{width:calc(var(--cs)*.32)}
+.vh.vsite .vj-base{-webkit-mask-image:linear-gradient(to top,#000 42%,transparent 60%);mask-image:linear-gradient(to top,#000 42%,transparent 60%);
+ filter:saturate(.7) brightness(.86)}
+body.reduce-motion .vjob :is(.vscaf,.vc-arm){animation:none}
 @keyframes vcRise{from{--vcp:-16%}to{--vcp:100%}}
 @keyframes vcEdge{from{top:100%}to{top:-6%}}
 @keyframes vcHit{0%{transform:rotate(-48deg)}62%{transform:rotate(26deg)}72%{transform:rotate(30deg)}100%{transform:rotate(-48deg)}}

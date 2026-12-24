@@ -36,15 +36,16 @@ function villageGeo(){
 // a level picture may override (key '<id>-<n>'); 0 = none: guild levels 0, 1, 3 draw no chimney,
 // sanitarium-3 has painted smoke
 const VSMOKE={smith:30,tavern:46,sanitarium:66,guild:0,'guild-2':50,'sanitarium-3':0,shop:40};
-function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageSub(id),up=villageUpMark(id);
- const sx=vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
- const vc=villageConstructing(id)?' vc':'';
- const fg=id==='smith'?'<i class="vforge"></i>':'';
+function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageJobSub(id,villageSub(id)),up=villageUpMark(id);
+ const job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
+ const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
+ const vc=job?` vjob${site?' vsite':''}`:villageConstructing(id)?' vc':'';
+ const fg=id==='smith'&&!site?'<i class="vforge"></i>':'';
  return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}${vc}" data-act="villageHouse" data-a1="${id}"
   data-house="${id}"
-  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${villageConstructMs(id)}ms"
+  style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${job?villageJobMs():villageConstructMs(id)}ms"
   aria-label="${b.n}${sub.t?', '+sub.t:''}${up?', '+Tx('upgrade ready'):''}">
-  <span class="vha">${villageHouseArtHTML(id)}${fg}${sm}${villageHouseFolkHTML(id)}</span>
+  <span class="vha">${villageHouseArtHTML(id)}${fg}${sm}${site?'':villageHouseFolkHTML(id)}</span>
   <span class="vl">${villageLabelHTML(up+b.n,sub)}</span></button>`; }
 /** A map label: the name, then its subtitle (red when urgent). */
 function villageLabelHTML(name,sub){ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:''); }
@@ -77,7 +78,7 @@ function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?U
  const gate=villageSub('gate'),news=unseenQuests().length,ready=G.roster.filter(heroReady).length;
  return box(pouchBtn({act:'villageRoster',art:barIcon('roster')+vLevelsBadge(),name:Tx('Roster'),
    n:`${G.roster.length}<span class="of">/${rosterCap()}</span>`,aria:`${Tx('Roster')} ${G.roster.length}/${rosterCap()}`})
-  +pouchBtn({act:'villageBuild',art:barIcon('hammer'),name:Tx('Build')})
+  +pouchBtn({act:'villageBuild',art:barIcon('hammer')+vBuildBadge(),name:Tx('Build')})
   +(villageHouses().board?pouchBtn({act:'villageToggleBoard',art:barIcon('notice'),name:Tx('Notices'),n:news||null,pressed:!!UI.vBoardOpen,
    aria:Tx('Notice Board')+(news?', '+Tx('{news} new!',{news}):''),title:Tx('Notice Board')}):'')
   +pouchBtn({act:'gotoEmbark',main:true,art:barIcon('trail'),name:Tx('Embark'),n:gate.warn?`${ready}/4`:null,cls:gate.warn?'warn':'',
@@ -100,7 +101,7 @@ let _vHidAt=0;
 function villageTerrainLost(){ if(_vTer)_vTer.lost=true; }
 /** Swap a lost ground for a fresh one, leaving the rest of the map alone. */
 function villageTerrainRevive(){ const old=$('.vterrain');
- if(UI.screen==='hub'&&!document.hidden&&old&&_vTer&&_vTer.lost)old.replaceWith(villageTerrain(villageGeo(),villageHouses())); }
+ if(UI.screen==='hub'&&!document.hidden&&old&&_vTer&&_vTer.lost)old.replaceWith(villageTerrain(villageGeo(),villageSites())); }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ _vHidAt=Date.now(); return; }
  if(_vHidAt&&Date.now()-_vHidAt>VTER_AWAY)villageTerrainLost();
  _vHidAt=0; villageTerrainRevive(); });
@@ -115,16 +116,16 @@ function renderVillage(){
  const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';
  $('#app').innerHTML=`<div class="village${p0?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
   +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`;
- const geo=villageGeo(),houses=villageHouses(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
+ const geo=villageGeo(),houses=villageHouses(),sites=villageSites(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px');
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">
   ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
-  ${Object.keys(houses).map(id=>villageHouseHTML(id,houses[id],cs)).join('')}${villageGateHTML(geo)}
+  ${Object.keys(sites).map(id=>villageHouseHTML(id,sites[id],cs)).join('')}${villageGateHTML(geo)}
   ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
   ${worksMapHTML(geo)}
   <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
   <div class="vboard-panel" id="vboard-panel" hidden></div>`;
- $('#vworld').prepend(villageTerrain(geo,houses)); $('.vterrain').insertAdjacentHTML('afterend',
+ $('#vworld').prepend(villageTerrain(geo,sites)); $('.vterrain').insertAdjacentHTML('afterend',
   villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+villageFigureDefs());
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait?UI.vScroll[1]:0; }
  const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait?m.scrollTop:0];
@@ -133,7 +134,7 @@ function renderVillage(){
  m.addEventListener('scroll',edge,{passive:true}); edge();
  m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return; e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false});
  villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
- villageWalkers(geo); villageSounds(); villageGuideMark(); }
+ villageWalkers(geo); villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
@@ -143,9 +144,10 @@ function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; 
  if(k==='seal'||k==='victory')return; // shown once: a redraw (a turned phone) must not close it unread
  if(k==='roster')villageRoster(true);
  else if(k==='embark')embarkModal();
+ else if(k==='site')villageSiteId()?villageJobPage(villageSiteId()):closeModal();
  else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
-function villageNotBuilt(id){ const b=vBuildOf(id),c=b?villageCost(id):0;
+function villageNotBuilt(id){ if(id&&id===villageSiteId()){ toast(villageJobText()); return; } const b=vBuildOf(id),c=b?villageCost(id):0;
  toast(c?Tx('You have not raised the {house} yet. It is in Build ({c}g).',{house:b.n,c})
   :Tx('You have not raised the {house} yet. It is in Build, for free.',{house:b?b.n:Tx('house')})); }
 /** A village page by its old tab name (checklist buttons, Recruit) mapped onto the house that owns that page. */
@@ -160,7 +162,8 @@ function villageModal(id){ const b=vBuildOf(id);
  modal(`<div class="vmodal" data-vh="${id}">${
    uiHead(b.n,{art:vHouseImg(id),more:id==='graveyard'?'':`<div class="vm-purse">${resHTML(_popNow)}</div>`})}
   ${b.about?`<p class="vm-about">${b.about}</p>`:''}${villagePage(id)}</div>`); villageGuideMark(); }
-function villageHouse(id){ if(_vSwallow||UI.vBuild)return; if(!villageHouses()[id])return; SFX.click();
+function villageHouse(id){ if(_vSwallow||UI.vBuild)return;
+ if(id===villageSiteId()){ SFX.click(); villageJobPage(id); return; } if(!villageHouses()[id])return; SFX.click();
  UI.pgIdle=null; UI.place=vBuildOf(id).n;
  if(id==='board'){ villageToggleBoard(); return; }
  villageModal(id); }
@@ -174,7 +177,8 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
  const done=G.missionsDone;
  el.innerHTML=`${uiHead(Tx('Notice Board'),{x:'villageToggleBoard'})}<p class="small">${VSTAGE_LABEL[villageStage()]} · ${
    Tx('Week {week}',{week:G.week})} · ${Txn(done,'{n} expedition completed','{n} expeditions completed')}</p>
-  <p class="narrator vb-quote">“${hubNarratorLine()}”</p>${noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
+  ${villageJob()?`<p class="small">${villageJobText()}</p>`:''}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>${
+   noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
 function villageOpenBoard(){ UI.vBoardOpen=true; UI.vBoardNew=unseenQuests(); markQuestsSeen(); save(); render(); }

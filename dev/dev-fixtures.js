@@ -23,7 +23,13 @@
     if (p.mine) { mineState(parseInt(p.mine, 10) - 1 || 0); render(); }
     if (p.tab) hubTab(p.tab);
   }
-  /** ?fixture=village[&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** &job=smith: the builders are raising that house (its charter is taken back first); &job=up:tavern: they are on its next level. */
+  function jobFixture(j) {
+    const up = /^up:/.test(j), id = j.replace(/^up:/, ''), at = villageHouses()[id]; if (!at) return;
+    if (!up) { villageDemolish(id); const v = villageData(); v.owned = v.owned.filter(x => x !== id); }
+    villageJobStart(up ? { id, up } : { id, x: at[0], y: at[1] }); UI.vJobT = 0;
+  }
+  /** ?fixture=village[&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -43,6 +49,7 @@
     }
     _vStageForce = p.stage != null ? clamp(parseInt(p.stage, 10) || 0, 0, 2) : null;
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
+    if (p.job) jobFixture(String(p.job));
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
     await waitFor(() => !!vSnowReady(), 2000);

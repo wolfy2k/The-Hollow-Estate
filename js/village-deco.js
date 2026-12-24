@@ -308,7 +308,7 @@ function villageDrawTerrain(cv,geo,V){
  const items=V.deco.items.map(d=>({...d,x:d.x+VMARGIN,y:d.y+VMARGIN,sortY:d.t==='fence'?d.y+VMARGIN+.55:d.y+VMARGIN}));
  for(const s of geo.glows)vGlow(c,s[0],s[1],s[2],s[3],s[4]);
  const hg=VSTYLE.houseGlow,lg=VSTYLE.lampGlow;
- for(const id in V.houses){ const [sw,sh]=vSize(id),sx=sw/2,sy=sh/2;
+ for(const id in V.houses){ if(id===villageSiteId())continue; const [sw,sh]=vSize(id),sx=sw/2,sy=sh/2; // no light in a building site
   vGlow(c,VMARGIN+V.houses[id][0]+sx,VMARGIN+V.houses[id][1]+sy*1.52,
    +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);

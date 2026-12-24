@@ -270,7 +270,7 @@ function embarkModal(){ ensureMission(); const m=MISSIONS.find(x=>x.id===UI.miss
  modal(`<div class="vmodal vembark" data-vh="embark">
   ${uiHead(Tx('Road Gate'),{art:'v-gate'})}
   <h3 class="cz emb-sec">1 · ${Tx('Choose the Destination')}</h3>
-  ${destGridHTML()}${homeStripHTML()}
+  ${destGridHTML()}${builderStripHTML()}${homeStripHTML()}
   <h3 class="cz emb-sec">2 · ${extMode?Tx('Where to Start'):Tx('Choose the Quest')}</h3>
   ${extMode?roadStepHTML():questGridHTML(curDest())}
   <h3 class="cz emb-sec">3 · ${Tx('Choose Four Heroes')}</h3>

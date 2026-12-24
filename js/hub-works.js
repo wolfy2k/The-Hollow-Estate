@@ -130,9 +130,10 @@ function worksSiteWeek(id,s){ const h=workerAt(id);
 /** A week advances (a return from an expedition, or the dev menu): every site delivers by itself. Not on "Turned back". */
 function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSiteWeek(id,W.sites[id])); }
 /** The week turns over (a return from an expedition, or a week at home): rested heroes are back, the relief beds and rounds are free
- *  again, the worksites deliver, and the coach and the shop bring new faces and wares. */
+ *  again, the builders finish their job, the worksites deliver, and the coach and the shop bring new faces and wares. */
 function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
- G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); refreshCoach(); G.shopStock=rollShopStock(G.trinkets); }
+ G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; villageJobWeek(); worksWeek(); refreshCoach();
+ G.shopStock=rollShopStock(G.trinkets); }
 /** Why the village cannot stay home this week ('' = it can): it takes a standing worksite, and never two weeks in a row. */
 function homeWhy(){ return !worksStanding().length?Tx('Needs a worksite outside the village')
  :G.homeWeek===G.week?Tx('You stayed home last week: march first'):''; }

@@ -48,7 +48,14 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Tools** (`villageToolsHTML`): `Done | Add | Demolish` in the bottom bar, with a one-line status
   (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
 - **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
-  Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`). While placing, the button reads Cancel. Esc closes the tray first.
+  Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`) and the builders start. While placing, the button reads Cancel. Esc closes the tray first.
+- **The builders** (`js/village-job.js`, owner 2026-12-24): a paid house or the next level of a standing one takes **one week, one job at a time**. It is paid at once
+  (`villageRaise`, `buyUpgrade` -> `villageJobStart`) and done in `passWeek` (`villageJobWeek`), so an expedition, a week at home and the dev menu all finish it; "Turned back" does not.
+  Free ones (Stagecoach, Supplies, any kept charter) stand at once and need no builders. The state is `G.village.job`: `{id,x,y}` = a house on its site, `{id,up:true}` = a level.
+  **A house on its site does not stand**: `villageHouses()` leaves it out, so every rule treats it as missing; `villageSites()` is the layout with it (what fits, the ground, dragging).
+  Its charter comes when it stands. A house being upgraded serves at its old level. Calling the builders off (`villageJobStop`: the site's page, the upgrade bar, Stop work in Build mode)
+  or demolishing the house returns everything paid. While they work the other paid plans read "builders busy" and `upgradesReady()` is empty (no ◆ marks, no Notice Board tips).
+  When they are free and something can be paid for: `!` beside Build (houses), ◆ on the houses (levels) and a strip in the Road Gate (`builderStripHTML`). Worksites are built at once, outside this.
 - **Cursors:** `move` over a house, `crosshair` while placing, `not-allowed` over a blocked spot; `grab` stays for panning the map.
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
@@ -112,8 +119,9 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
   door/smoke). Each needs a `VWIN` entry keyed `'<id>-<n>'`: run `python tools/winfind.py assets/v-<id>-<n>.webp` and paste its line (`npm run check` enforces it).
   All 18 are delivered. Guild Hall, Abbey and Sanitarium: today's old art is **level 2** (`v-<id>-2.webp`); their level 0, 1 and 3 are new. Pictures are cut with
   `python tools/cutout.py --canvas in.png out.webp W H` (keeps the canvas margin, so a small building stays small). `VSMOKE`/`VDOOR_X` take `'<id>-<n>'` overrides (0 = no smoke).
-  **Construction** (`js/village-construct.js`, CSS "Construction" in `css/village.css`, 5.4 s): raising a house or upgrading it to a level with a new picture closes the
-  page, scrolls to the house and plays scaffolding, dust, sparks and a hammer (`SFX.hammer`) while the new picture rises out of the old one (or out of bare ground)
+  **Construction** (`js/village-construct.js`, CSS "Construction" in `css/village.css`): during the builders' week the scaffold and two builders stand round the house (`.vh.vjob`;
+  a new house, `.vsite`, shows only the first courses of its walls). Back in the village after the week `villageJobNews` (state `G.village.done`, saved until shown) plays the finish
+  (5.4 s, one less when the scaffold already stands; only that house is redrawn, so the party walking home is not disturbed). A free house plays all of it. The finish scrolls to the house and plays scaffolding, dust, sparks and a hammer (`SFX.hammer`) while the new picture rises out of the old one (or out of bare ground)
   and the scaffold drops away. `UI.vGrow={id,from,start,until}` is the state; `--vce` (elapsed ms) lets a re-render carry on. Not played with Reduced motion.
 
 ## Files
@@ -133,6 +141,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, trinkets, dismiss) |
+| `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
 | `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
@@ -144,7 +153,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 
 ## State and saving
 
-- `G.village = { houses: { id: [x, y] } }` is the only saved village data (top-left cell of each standing house). A save without it gets
+- `G.village = { houses: { id: [x, y] }, owned, job?, done? }` is the saved village data (top-left cell of each standing house; `job` / `done`: the builders, above). A save without it gets
   `VDEFAULT` (all nine houses standing). A demolished house is simply absent; `villageData()` repairs bad or overlapping entries.
 - UI-only (not saved): `UI.vBuild`, `UI.vSel`, `UI.vPlace`, `UI.vScroll`. Declared in `dev/types.d.ts`.
 - The first-visit tip lives in the settings (`localStorage` `hollow-estate-settings`).

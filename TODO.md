@@ -56,6 +56,11 @@ Nahrazení klasického 4-rankového omezení schopností (styl *Darkest Dungeon*
 
 # Námět — Specializace domů (strategie ve stavbě vesnice)
 
+> **Pozn. 2026-12-24:** domy i upgrady se od teď staví týden, vždy jen jedna věc (`docs/DESIGN-ECONOMY.md`, sekce 3). Nejdřív si to zahrát.
+> Pokud bude dál chybět důvod přemýšlet, **kam** dům postavit, jsou připravené dva odložené nápady (změřené na kopii hry, 2026-12-24):
+> **malá stavení** na 1 políčko místo upgradů (studna, stáj…; přidají úroveň každému vhodnému domu, kterého se dotýkají; cena o 25 % nižší než
+> součet obou upgradů, jinak kampaň zpomalí) a **plány z cesty** (některá stavení jen za první splnění questu nebo za bosse).
+
 **Proč:** stavba dnes nenutí k volbě. Všech 9 domů zabere 33 ze 100 polí, přesun je zdarma, každý dům má jednu cestu vylepšení a hráč nakonec vlastní všechno.
 
 **Nápad:** na úrovni 2 si hráč u každého ze 6 vylepšitelných domů vybere **jednu ze dvou verzí**. Vzniká tak plán kampaně: pár elitních hrdinů, nebo velký a nahraditelný roster. Žádná nová měna, obrazovka ani týdenní povinnost.

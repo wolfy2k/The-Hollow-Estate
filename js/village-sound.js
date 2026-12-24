@@ -19,7 +19,8 @@ const VSOUND={
 /** The house sounds near the middle of the map view: [{id, v}]. */
 function villageHearable(){ const m=$('#vmap'); if(!m)return [];
  const r0=m.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2,span=Math.max(r0.width,r0.height);
- return $$('#vworld .vh').map(el=>{ const r=el.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy)/span;
+ return $$('#vworld .vh:not(.vsite)').map(el=>{
+  const r=el.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy)/span;
   return {id:el.dataset.house||'',v:clamp(1.15-d*1.8,0,1)}; }).filter(o=>o.v>.05&&VSOUND[o.id]); }
 let _vSndT=0,_vWeekHeard=0;
 /** A new week since the village was last heard: the Abbey bell twice, or three slow tolls when someone fell on that expedition. */

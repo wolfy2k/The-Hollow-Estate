@@ -26,7 +26,8 @@ Varianty se měří cíleně přes `fights`, `runs` nebo `campaign` se `--set=`;
 
 ### Změny od posledního měření
 Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vyprázdnit.
-- (nic, tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
+- 2026-12-24, stavba trvá týden a vždy jen jedna (domy i upgrady). Změřeno cíleně, 60 týdnů, před → po. Silný hráč (40 kampaní): 9 domů týden 4 → 8, týdny s něčím novým ve vesnici 11–20 29 % → 100 %, 21–30 26 % → 55 %, Steward 16 → 15, Perkmistr 28 → 28, Krakonoš 39 → 39 (36 → 33 ze 40 kampaní), vyhlazené party celkem 2 → 8. Slabší hráč (24 kampaní): 9 domů 5 → 8, vyhlazené party 17 → 14. Tabulky níž jsou ještě před touto změnou.
+- (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 
 ## Naměřené tabulky
 

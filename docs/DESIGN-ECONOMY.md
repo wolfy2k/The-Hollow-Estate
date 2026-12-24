@@ -40,6 +40,11 @@ Naměřené příjmy a útraty po týdnech: `docs/BALANCE-DATA.md`, „Zlato po 
 - **Stavba nových budov:** Platí se výhradně ve **zlatě (`G.gold`)**. Všechny nepostavené budovy jsou od 1. týdne vidět v Build liště (`.vtray`) se svou cenou (`Zdarma` / `300g`) a krátkým popisem přínosu; při nedostatku zlata je položka zamčená, cena zůstává vidět a vedle ní `Ng short`. Postavené budovy jsou na konci lišty (`✓ Built`).
 - **Upgrady stojících budov (`Lv 1–3`):** Platí se výhradně v **dědictví (`crests ◆`, `busts ♟`)** přes stávající `UPGRADES`.
 - **Moment platby:** Zlato se odečte až při reálném umístění budovy na volné pole (`vTapGround`); zrušení výběru (`Cancel`/`Esc`) nic nestrhne.
+- **Stavba trvá týden, vždy jen jedna** (vlastník 2026-12-24, `js/village-job.js`): placený dům i každý upgrade se zaplatí hned a hotové jsou po návratu z výpravy (nebo po týdnu doma). Dokud stavitelé pracují, nejde začít nic dalšího placeného.
+  - **Hned a mimo pořadí** stojí Stagecoach, Supplies a znovupostavení domu s listinou (`0g`). Pracoviště za vesnicí (4a) se staví také hned.
+  - Dům na staveništi ještě neslouží; dům, který se vylepšuje, dál slouží na staré úrovni.
+  - Rozdělanou stavbu lze zrušit, vrátí se celá cena. Zbourání vylepšovaného domu udělá totéž.
+  - **Proč:** všech 9 domů stálo ve 4.–5. týdnu a dál se ve vesnici většinu týdnů nic nedělo. Volba „co teď“ má být každý týden. Malá stavení mezi domy a plány z cesty jsou odložené, dokud se tohle nezahraje (`TODO.md`).
 - **Pravidlo pro přesun a bourání (`owned`):**
   - Zaplacením stavby hráč získává trvalou zakládací listinu (`G.village.owned`).
   - Přesouvání je zdarma. Zbourání ponechá listinu v `owned`, takže znovupostavení stojí **`0g`** (žádný trest za překlik, žádný refund exploit).
@@ -64,7 +69,7 @@ Nové domy se do vesnice nepřidávají (pracoviště u cesty, sekce 4a, stojí 
 | **2. vlna** | **Abbey** (`abbey`) | **750g** | Vlastní stránka: **hluboký klid `−100`**, hrdina **vynechá 1 výpravu** | `3♟`, `6♟`, `22♟` (+1 slot, −30g) |
 | **3. vlna** | **Sanitarium** (`sanitarium`) | **850g** | Vlastní stránka: léčba Afflictions a **vybraného** negativního quirku, `1 + lvl` lůžek | `1◆+1♟`, `3◆+3♟`, `22◆+22♟` (+1 lůžko, sleva) |
 
-**Poslední úrovně jsou drahé schválně** (owner 2026-12-22): domy stojí v týdnu 4–5, ale vše hotové je až v poslední čtvrtině kampaně
+**Poslední úrovně jsou drahé schválně** (owner 2026-12-22): domy stojí asi v týdnu 8 (do 2026-12-24 v týdnu 4–5, viz „Stavba trvá týden“ v sekci 3), ale vše hotové je až v poslední čtvrtině kampaně
 (sim: medián týden 51–59, dřív 35–38); Město (`TUNE.growth.stages`) přijde až s 18 úrovněmi (Lv 3 všude), asi v týdnu 45.
 
 ### Přesná mechanická pravidla jednotlivých budov

@@ -204,8 +204,9 @@ interface Game {
     freed: string[]; sinceHero: number; heroQuest: { cls: string; mission: string } | null };
   // optional, set lazily
   /** Map village layout: top-left grid cell [x,y] of each standing 2x2 house (a demolished house is absent).
-      owned = buildings paid for once (the charter is kept on demolish, so raising it again is free). */
-  village?: { houses: Record<string, number[]>; grid?: number; owned?: string[] };
+      owned = buildings paid for once (the charter is kept on demolish, so raising it again is free);
+      job = what the builders are on until the week turns; done = what they finished, until the village has shown it (js/village-job.js). */
+  village?: { houses: Record<string, number[]>; grid?: number; owned?: string[]; job?: BuildJob; done?: { id: string; up?: boolean } };
   /** Supplies storehouse: provisions bought and waiting at home, by PROVISIONS key (each up to storeCap). */
   store: Record<string, number>;
   /** Week the Stagecoach arrivals were last rolled (so raising it again the same week does not reroll them). */
@@ -222,6 +223,9 @@ interface Game {
   works?: { cleared: number[]; sites: Record<string, WorkSite> };
   settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
 }
+
+/** The builders' job: a paid house on its site (x, y = top-left grid cell), or `up` = the next level of a standing house. */
+interface BuildJob { id: string; up?: boolean; x?: number; y?: number }
 
 /** Screen / menu state (not saved). */
 interface UIState {
@@ -242,5 +246,7 @@ interface UIState {
   vWork?: { id: string; plot: number; out: boolean; t0: number }[];
   /** The house being built after an upgrade gave it a new picture: old picture `from`, start/until in performance.now() ms. */
   vGrow?: { id: string; from: string; start: number; until: number } | null;
+  /** performance.now() when the builders were given their job in this session (the scaffold rises once). */
+  vJobT?: number;
   vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[];
 }

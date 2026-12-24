@@ -118,7 +118,7 @@ function village(ctx, P, log) {
     // only a limit that holds the main party back is worth gold: otherwise save for the next weapon / armour / skill level
     const need = ['smith', 'guild'].filter(id => ctx.villageHouses()[id] && brokerNeeds(ctx, id)).map(id => { const u = ctx.UPGRADES.find(x => x.id === id),
       c = u.cost(G.upgrades[id]), k = Object.keys(c)[0]; return { id, k, short: c[k] - G[k] }; }).sort((a, b) => a.short - b.short)[0];
-    if (!need) break; ctx.buyHeirloom(need.k); log.push(need.k === 'crests' ? '$◆' : '$♟');
+    if (!need || ctx.villageJob()) break; ctx.buyHeirloom(need.k); log.push(need.k === 'crests' ? '$◆' : '$♟');
     const id = P.ups.find(x => ctx.upgradesReady().some(u => u.id === x));
     if (id) { ctx.buyUpgrade(id); log.push(UPK[id] + G.upgrades[id]); }
   }

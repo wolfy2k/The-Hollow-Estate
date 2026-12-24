@@ -76,9 +76,9 @@ is a real game function, details in the comment at the top of `tools/sim/campaig
    graveyard, abbey, sanitarium) when the gold is there; 3. recruit free arrivals up to `--roster=8` (paid ones while fewer than 4 are
    ready); 4. Restock; 5. relief for the main party (Sanitarium for an affliction, Abbey at 60+ stress when a bench hero can stand in,
    Tavern at 30+); 6. weapon / armour / skill levels for the main party (lowest first) while gold stays above `--reserve=150`;
-   7. house upgrades for ◆/♟ in `--ups` order (smith, guild, tavern, coach, abbey, sanitarium), repeated while affordable;
+   7. house upgrades for ◆/♟ in `--ups` order (smith, guild, tavern, coach, abbey, sanitarium), if the builders are free (one paid house or level a week since 2026-12-24; step 2 comes first);
       A house whose limit holds the party back comes first: crests / busts it needs are not spent on another house (2026-12-22);
-   8. the heirloom broker while gold is above `--broker=800` (`0` = never), for whichever of the next Smith/Guild level is nearer.
+   8. the heirloom broker while gold is above `--broker=800` (`0` = never), for whichever of the next Smith/Guild level is nearer; not while the builders are busy.
       Since 2026-12-22 only when the whole main party stands at that house's level limit and the house can still grow. Before, the bot
       burned every coin above 800 on heirlooms it did not need and never saved for a dear gear level: older campaign tables read too poor.
 - **Expedition**: a posted, not yet cleared location quest whose embark Fit (`partyFit`) is `--fit=Comfortable` or better and that

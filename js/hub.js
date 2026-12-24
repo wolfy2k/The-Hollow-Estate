@@ -71,7 +71,7 @@ function needsUrgent(hs,ready){ const r=[],first=h=>esc(h.name.split(' ')[0]);
    ,{img:'v-coach',hot:1}));
  if(!hs.shop)r.push(need('shop',Tx('Supplies'),Tx('Not raised — build it (free) to buy supplies'),'hubBuild',null,{img:'v-shop',hot:1}));
 
- if(anyLocationDiscovered()&&!hs.board)r.push(need('board',Tx('Notice Board'),
+ if(anyLocationDiscovered()&&!hs.board&&!villageJob())r.push(need('board',Tx('Notice Board'),
    Tx('Not raised — advice, quest notices and what the village still needs'),'hubBuild',null,{img:'v-board',hot:1}));
  const low=storeRestockable().map(k=>PROVISIONS[k].n.toLowerCase());
  if(low.length)r.push(houseNeed('shop',Tx('The storehouse is nearly out of {x}',{x:listAnd(low)}),{hot:1}));
@@ -108,7 +108,7 @@ function needsHouses(hs){ const r=[];
  return r; }
 /** Gold to spend elsewhere: buildings you can afford, spare trinkets someone can wear, curios you can pay for. */
 function needsSpend(hs,ready){ const r=[];
- const plans=villagePlans().filter(b=>villageCost(b.id)>0&&villageCost(b.id)<=G.gold);
+ const plans=villagePlansReady();
  if(plans.length)r.push(need('build',Tx('Build'),plans.map(b=>`${b.n} <span class="gold">${villageCost(b.id)}g</span>`).join(' · '),
   'hubBuild',null,{img:plans[0].img}));
  const spare=G.trinkets.filter(tid=>!G.roster.some(x=>x.trinkets.includes(tid)));

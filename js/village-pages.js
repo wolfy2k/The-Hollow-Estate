@@ -25,15 +25,18 @@ function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,
 function pgStress(h,after){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
   <span class="small">${Tx('Stress <b>{s}</b>{x}',{s,x:after!=null?` → ${Math.round(after)}`:''})}</span></div>`; }
-/** The house's own upgrade on one bar at the bottom of its page. */
+/** The house's own upgrade on one bar at the bottom of its page: its price, or while the builders are on it, what comes next week. */
 function pgUpgrade(u){ const lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:u.cost(lvl);
+ const job=!!villageJobAt(u.id),busy=villageBusyWhy();
  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{ const n=v-G[k];
   return k==='crests'?Txn(n,'{n} more crest','{n} more crests'):Txn(n,'{n} more bust','{n} more busts'); }):[];
  return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelPips(lvl,isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1))}</b>
    <span class="small">${
-    cost?`${Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span></div>
-  <div class="act">${cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!canAfford(cost)})
-   +needText(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''):uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
+    cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span></div>
+  <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(villageJob()))
+   :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
+   +needText(busy||(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''))
+   :uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
 /** Heroes in page order: those the house can help first (most stressed first), then the others. */
 const pgOrder=(hs,ok)=>[...hs].sort((a,b)=>(ok(b)?1:0)-(ok(a)?1:0)||b.stress-a.stress);
 /** The heroes this house has nothing to do for, as one line that opens on a tap (UI.pgIdle = the house whose line is open). */

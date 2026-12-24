@@ -200,9 +200,9 @@ function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWh
 function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); return; } SFX.click(); const y=homeYieldText();
  confirmModal(Tx('Stay home this week? {x} You cannot stay home two weeks in a row.',{x:y?Tx('The worksites bring {y}.',{y}):worksManned()?
    Tx('<b>Everyone at work comes home first</b>, so nothing comes in.'):Tx('<b>Nobody is at work</b>, so nothing comes in.')}),()=>{
-  if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell();
+  if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell(); const built=villageDoneText();
   popRes('gold'); save(); render();
-  toast(Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})); },Tx('Stay home')); }
+  toast(`${Tx('A quiet week at home{x}. Week {week} begins.',{x:y?` · ${y}`:'',week:G.week})}${built?' '+built:''}`); },Tx('Stay home')); }
 function worksModal(id){ const W=WORKSITES[id];
  modal(`<div class="vmodal" data-vh="ws:${id}">
   ${uiHead(W.n,{art:W.img})}

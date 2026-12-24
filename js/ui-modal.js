@@ -129,7 +129,8 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'discover places and their quests: the Hollow Estate first, others further up the road. Each has a master, and beating one wins '
      +'a <b>seal</b>.')}</p>
  <p style="margin:8px 0">${
-   Tx('<b class="gold">A week</b> passes with every expedition. Heroes learn from the battles they win: raise their level on their '
+   Tx('<b class="gold">A week</b> passes with every expedition, and the builders finish one job in it: a new house, or an upgrade of one '
+     +'that stands. Give them work before you march. Heroes learn from the battles they win: raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
      +'stands you may also spend a week at home.')}</p>
