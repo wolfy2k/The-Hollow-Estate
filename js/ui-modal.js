@@ -15,20 +15,20 @@ function winFill(el,was=false){ el.classList.remove('win-full');
  if(el.scrollHeight<=el.clientHeight+1&&(was||el.offsetHeight>.75*el.parentElement.clientHeight))el.classList.add('win-full'); }
 /** THE way to open a window: whatever else is open is put away first (villageAlone, roadPanelsOff), so no opener has to
  *  remember it. Only on a computer the Notice Board stays, beside the window (boardBeside).
- *  `bar` = the action of the bottom-bar button this window belongs to (village: Roster, Embark): the window then stands on the bar,
- *  which stays in reach; its button is lit and closes the window again (villageBarClick), like Notices.
- *  `ask` = a question about what the player is doing (confirmModal): Build mode stays on under it. */
-function modal(html,bar='',ask=false){ if(UI.screen==='hub')villageAlone(ask);
+ *  In the village the two bars are a fixed frame: every window opens between them (.over-bar), both stay in use, and the bottom bar
+ *  offers Close (villageBarHTML). `bar` = the action of the bar button this window belongs to: it is lit and closes the window again.
+ *  `ask` = a question or a story moment that wants an answer first: it dims everything, and Build mode stays on under it. */
+function modal(html,bar='',ask=false){ const hub=UI.screen==='hub',frame=hub&&!ask&&!!$('#vdock'); if(hub)villageAlone(ask);
  else if(UI.screen==='expedition'&&EXP&&roadPanelsOff())updateHUD();
- const dock=bar||UI.screen==='hub'&&UI.vBoardOpen?$('#vdock'):null,old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
- const full=had&&old.classList.contains('win-full'),tb=UI.screen==='hub'?$('.topbar'):null;
+ const old=$('#modal-root .modal'),keep=old?old.scrollTop:0,had=!!old;
+ const full=had&&old.classList.contains('win-full');
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
- $('#modal-root').innerHTML=`<div class="modal-wrap${dock?' over-bar':''}" data-act="modalBackdrop"${
-  bar?` data-bar="${bar}"`:''} style="${dock?`--bar-h:${dock.offsetHeight}px;`:''}${tb?`--bar-t:${tb.offsetHeight}px`:''}"><div class="modal" role="dialog" aria-modal="${!dock}"
+ $('#modal-root').innerHTML=`<div class="modal-wrap${frame?' over-bar':''}" data-act="modalBackdrop"${
+  frame?` data-bar="${bar||'page'}"`:''}><div class="modal" role="dialog" aria-modal="${!frame}"
   tabindex="-1">${html}</div></div>`; barMark();
- const m=$('#modal-root .modal'); if(m){ winFill(m,full); const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
-  const first=()=>m.querySelector('.vmodal,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
+ const m=$('#modal-root .modal'); if(m){ if(frame)m.classList.add('win-full'); else winFill(m,full); const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }
+  const first=()=>frame||m.querySelector('.vmodal,.set-list')?m:m.querySelector('[data-focus]')||m.querySelector('button:not(.modal-x)');
   if(!had&&UI.screen==='hub')toastHide(); // a message about the last page does not follow onto this one
   if(had){ m.scrollTop=keep; let t=null;
    if(fk)t=[...m.querySelectorAll('[data-act]')].find(b=>b.dataset.act===fk[0]&&b.dataset.a1===fk[1]&&b.dataset.a2===fk[2]);
@@ -44,9 +44,17 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#mo
  if(!m.contains(a)||a===m){ e.preventDefault(); (e.shiftKey?f[f.length-1]:f[0]).focus({preventScroll:true}); }
  else if(e.shiftKey&&a===f[0]){ e.preventDefault(); f[f.length-1].focus({preventScroll:true}); }
  else if(!e.shiftKey&&a===f[f.length-1]){ e.preventDefault(); f[0].focus({preventScroll:true}); } });
-/** The bar button whose window is open now ('' = none), and the light on the buttons of the bar. */
+/** The bar button whose window stands between the bars now ('page' = a window no button opens, '' = none). */
 function barWin(){ const w=/** @type {HTMLElement} */($('#modal-root [data-bar]')); return w?w.dataset.bar:''; }
-function barMark(){ $$('#vdock [data-win]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===barWin()))); }
+/** After every change of a window or a bar: light the window's button, offer Close in the bottom bar, fit the window to the bars.
+ *  On a computer the Notice Board is a pinned side panel (its cross and Notices close it), so Close means the window and names it. */
+function barMark(){ const w=barWin(),dock=$('#vdock'),tb=$('.topbar')||$('#topbar'),wrap=/** @type {HTMLElement} */($('#modal-root .modal-wrap'));
+ $$(':is(#vdock,.topbar) [data-win]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act===w)));
+ if(dock){ const side=boardBeside(),t=w&&side&&wrap.querySelector('.win-head h2'),l=dock.querySelector('.vclose .pouch-l');
+  dock.classList.toggle('has-win',!!w||UI.vBoardOpen&&!side); 
+  if(l)l.textContent=t?Tx('Close {x}',{x:t.textContent}):Tx('Close'); villageGuideMark(); }
+ if(!wrap)return;
+ if(tb)wrap.style.setProperty('--bar-t',tb.offsetHeight+'px'); if(dock&&w)wrap.style.setProperty('--bar-h',dock.offsetHeight+'px'); }
 function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML='';
  barMark(); if(had&&UI.screen==='hub')toastHide();
  const r=_modalOpener; _modalOpener=null;
@@ -58,7 +66,7 @@ function confirmModal(msg,cb,yes=Tx('Yes, do it')){ _confirmCb=cb;
  ${uiFoot([{label:Tx('No, go back'),act:'closeModal',attrs:'data-focus'},{label:yes,act:'confirmYes',tone:'primary'}])}`,'',true); }
 let _narratorCb=null;
 function narratorModal(line,btn=Tx('Continue'),cb=null){ _narratorCb=cb; modal(`<p class="narrator tale">“${line}”</p>
- ${uiFoot([{label:btn,act:'narratorModalBtn',tone:'primary'}])}`); }
+ ${uiFoot([{label:btn,act:'narratorModalBtn',tone:'primary'}])}`,'',true); }
 function showExpeditionMenu(){ SFX.click();
  // the phone top bar keeps only the place and the camp pips: the rest of the road status lives here
  const status=EXP&&isExterior()?`<p class="small">${esc(mission().n)} · ${esc(campHudText(EXP.map.rooms[EXP.room]))}</p>`:'';
@@ -92,7 +100,7 @@ function showSettings(){ SFX.click(); const st=settings();
    ${uiBtn({label:updating?Tx('Updating…'):Tx('Update'),act:'updateGame',disabled:updating})}
    <span class="small set-note">${Tx('Fetches the newest version and starts the game again. Your campaign is kept.')}</span></div>`:''}
  </div>
- ${uiFoot([{label:Tx('Done'),act:'closeModal',tone:'primary'}])}`); }
+ ${uiPageFoot(Tx('Done'))}`,'showSettings'); }
 /** The language choice in Settings: only once there is more than English to choose from. */
 function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return '';
  return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
@@ -193,7 +201,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
  ${helpMoreHTML()}
- ${uiFoot([{label:Tx('Understood'),act:'closeModal',tone:'primary'}])}`); }
+ ${uiPageFoot(Tx('Understood'))}`,'showHelp'); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
    but ask once with a small card at boot. The answer counts as an explicit choice (motionSet). */
 function maybeAskMotion(){ const st=settings();

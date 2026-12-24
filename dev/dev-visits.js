@@ -145,7 +145,7 @@
           if (lab !== 'Gain,Cost' && !/^Swap/.test(t)) return `${k}: ${lab} in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
           if (/· \d+g/.test(t) && !/you have \d+g/.test(t)) return k + ' does not say what you have: ' + t;
         }
-        if (!/No answer/.test($('#modal-root .foot').textContent)) return k + ': nothing about no answer';
+        if (!/No answer/.test($('#modal-root .modal').textContent)) return k + ': nothing about no answer';
       }
       await meet('soldier'); G.roster[0].level = 0; G.roster[0].xp = xpForLevel(1) - 1; fig().click(); $('#modal-root [data-act="visitPick"]').click();
       return /Level 2/.test($('#modal-root .pg-mid').textContent) || 'no word on the next level: ' + $('#modal-root .pg-mid').textContent;

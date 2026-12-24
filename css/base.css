@@ -83,9 +83,7 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .foot-cells{flex:1;display:flex;gap:10px;min-width:0}
 .foot-cells>.btn{flex:1 1 0;min-width:0;padding:6px 10px;line-height:1.2}
 .foot-info+.foot-cells{flex:none;max-width:62%}.foot-info+.foot-cells>.btn{flex:none;min-height:46px;padding:6px 18px}.foot-info+.foot-cells>.btn:only-child{min-width:136px}
-/* the way out at the foot (x prop, uiPageFoot) belongs to upright phones (below); everywhere else the header's cross is at hand */
-.foot-page,.foot-cells>.foot-x{display:none}.foot-cells>.foot-x{flex:none;width:46px;padding:0;color:#cdbf9f}
-.foot .res{display:flex;gap:14px;font-size:calc(15px*var(--ts,1))}.foot .res .rl{display:none}
+.foot-up,.over-bar .foot-page{display:none} /* .foot-up: upright phones only; .foot-page: in the village Close is in the bottom bar */
 .foot .ros-nav{width:46px;min-height:46px;padding:0}.foot .ros-nav .bi{width:24px;height:24px}
 /* .win-head (uiHead): the same header on every window and panel; the twin of the screen's top bar */
 .win-head{position:sticky;top:calc(-1*var(--mp));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:53px;
@@ -237,13 +235,18 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 /* ===== Place Banners ===== */
 /* ===== Modals & Map Nodes ===== */
 .narrator{font-style:italic;color:#e8dcc0;font-size:calc(18px*var(--ts,1))}
-.modal-wrap{cursor:auto;position:fixed;inset:0;background:rgba(3,5,8,.8);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px}
-/* a window of the bottom bar stands on it (modal's `bar`): the bar stays in reach, its lit button closes the window */
-.modal-wrap.over-bar{bottom:var(--bar-h)}
-/* a computer: the Notice Board stays open beside the window (js boardBeside) */
-.board-beside .modal-wrap.over-bar{top:var(--bar-t);right:450px}
-.board-beside .modal-wrap.over-bar .modal{max-height:100%}
-.modal{cursor:auto;max-width:660px;width:100%;max-height:calc(92dvh - var(--bar-h,0px))}
+.modal-wrap{cursor:auto;position:fixed;inset:0;background:rgba(3,5,8,.8);z-index:80;display:flex;align-items:center;justify-content:center;
+ padding:calc(var(--bar-t,0px) + 14px) 14px 14px}
+/* the village: the two bars are a fixed frame and every window fills the height between them; on a computer it is a column that
+   leaves the village in sight on both sides, on a phone (below) it is as wide as the screen */
+.modal-wrap.over-bar{top:calc(var(--bar-t) - 1px);bottom:var(--bar-h);padding:0;align-items:flex-start;background:rgba(3,5,8,.5)}
+body .over-bar .modal{max-width:980px;height:min(100%,900px);max-height:none;border-radius:0}
+body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
+.board-beside .modal-wrap.over-bar{right:440px} /* a computer: the Notice Board stays open beside the window (js boardBeside) */
+/* a full window with room to spare keeps its foot at the bottom */
+.win-full:not(:has(.ros)),.win-full:not(:has(.ros))>.vmodal{display:flex;flex-direction:column}.win-full>.vmodal{flex:1 0 auto}
+.win-full>*{flex-shrink:0}.win-full .foot{margin-top:auto}
+.modal{cursor:auto;max-width:660px;width:100%;max-height:calc(100dvh - var(--bar-t,0px) - 28px)}
 /* Chromium: a slim gold thumb (standard scrollbar-color would disable this) */
 .modal::-webkit-scrollbar,.dev-panel::-webkit-scrollbar,.vboard-panel::-webkit-scrollbar{width:12px}
 .modal::-webkit-scrollbar-track,.dev-panel::-webkit-scrollbar-track,.vboard-panel::-webkit-scrollbar-track{background:transparent}
@@ -262,20 +265,15 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
   --win-h:calc(100dvh - var(--bar-t,52px) + 1px); /* up to the top bar, the two lines on each other */
   border-width:1px 0 0;border-radius:0}
  body #summary{padding:0;align-items:flex-end}
- /* the Notice Board stands on the bottom bar, the map, pack and lantern hang from the top bar: same width, no gap */
- body .vboard-panel{inset:auto 0 0;width:auto;--win-h:100%;max-height:var(--win-h);border-width:1px 0 0;border-radius:0}
+ /* the Notice Board fills the frame like any window, the map, pack and lantern hang from the top bar: same width, no gap */
+ body .vboard-panel{inset:0;width:auto;border-width:0}
  body #minimap,body #minimap.lantern{left:0;transform:none;width:100%;top:var(--top-h,52px);border-width:0 0 1px;border-radius:0;
   max-height:calc(100dvh - var(--top-h,52px) - var(--dock-h,150px))}
  :is(.modal,.vboard-panel,#minimap,.sum-box,.ros-list,.ros-detail)::-webkit-scrollbar{width:0}
- body :is(.modal:has(.ros),.win-full){height:var(--win-h)}
- /* a full window with room to spare keeps its foot at the bottom */
- .win-full:not(:has(.ros)),.win-full:not(:has(.ros))>.vmodal{display:flex;flex-direction:column}.win-full>.vmodal{flex:1}
- .win-full>*{flex-shrink:0}.win-full .foot{margin-top:auto}
- /* between the two bars, like the Notice Board: the top bar stays bright and in use too */
- .modal-wrap.over-bar{top:calc(var(--bar-t) - 1px);background:none}
- body .over-bar .modal{--foot-pad:0px;--win-h:100%}
- .foot-page{display:flex}.foot-cells>.foot-x{display:inline-flex;align-items:center;justify-content:center}
- :is(.modal,.vboard-panel):has(.foot-x,.foot [data-act="closeModal"]) .win-head .x-btn{display:none}
+ .win-full{height:var(--win-h)}
+ body .over-bar .modal{--foot-pad:0px;max-width:none;height:100%;border-width:1px 0 0}
+ .foot-up{display:flex}
+ .modal-wrap:not(.over-bar) .modal:has(.foot [data-act="closeModal"]) .win-head .x-btn{display:none}
  .foot{gap:12px}.foot-info{padding-right:12px}.foot-info+.foot-cells{max-width:74%}.foot-info+.foot-cells>.btn:not(:only-child){padding:6px 11px}
  .foot-lead>.foot-cells{flex-wrap:wrap}
  .foot-lead>.foot-cells>.btn:first-child{flex:1 0 100%}
@@ -422,9 +420,10 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  .tb-info .rl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .topbar .res{flex-wrap:nowrap;margin-left:auto}
  .content{--cpad:14px;padding:10px var(--cpad) 26px}
- /* every line counts: a window may use the whole height above the bar */
- .modal-wrap{padding-top:0;padding-bottom:0}body .modal{max-height:calc(100dvh - var(--bar-h,0px))}
- body .modal:has(.ros){height:calc(100dvh - var(--bar-h,0px))}
+ /* every line counts: a window uses the whole height under the top bar, in the village the whole room between the bars */
+ .modal-wrap{padding-top:var(--bar-t,0px);padding-bottom:0}.modal{max-height:calc(100dvh - var(--bar-t,0px))}
+ body .over-bar .modal{max-width:none;height:100%;border-width:1px 0 0}
+ body .vboard-panel{inset:0;width:auto;border-width:0}
  .modal,.vboard-panel,#minimap,#summary .sum-box{--mp:14px}
 }
 @media (max-height:540px) and (orientation:landscape){.ts-big .topbar .btn-lbl{display:none}} /* icons only: the name keeps its room */
@@ -455,7 +454,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .title-fs{
  position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;
  min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}
-/* toast() sets its place: under the top bar of the village, over the dimmed bar when a window is open, on the dock while building on a phone */
+/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone */
 .toast{position:fixed;top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
  padding-top:max(9px,env(safe-area-inset-top,0px));font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
  opacity:0;pointer-events:none;transition:opacity .22s}

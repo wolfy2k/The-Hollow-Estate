@@ -70,8 +70,10 @@ function toast(msg){ let el=$('#toast');
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
   el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
  el.classList.remove('show'); el.textContent=msg;
- // where the strip belongs: over the dimmed top bar when a window is open, else under it; while building on a phone, on the dock
- const win=$('#modal-root .modal'),bar=!win&&$('.topbar'),dock=!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
+ // where the strip belongs: under the top bar, under the header of a window between the bars, over a bar that a question has
+ // dimmed; while building on a phone, on the dock
+ const win=$('#modal-root .modal'),head=$('#modal-root .over-bar .win-head')||(!boardBeside()&&$('.vboard-panel:not([hidden]) .win-head'));
+ const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
  el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
  el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
  void el.offsetWidth; el.classList.add('show');
@@ -148,23 +150,21 @@ function resHTML(pp){ const one=(cls,k,pop,n,word)=>
  return `<div class="res">${one('coin','gold',pp.gold,G.gold,Tx('gold'))}
  ${one('crest','crest',pp.crests,G.crests,Txn(G.crests,'crest','crests'))}${
    one('bust','bust',pp.busts,G.busts,Txn(G.busts,'bust','busts'))}</div>`; }
-/** What popped in the last top bar: an open house page is redrawn right after it and pops its own purse too. */
-let _popNow={};
 /** A cell of a quiet bar's belt (road, fight and village alike): a line icon over one word. o: art (the icon's HTML), name (the word),
  *  n (a small count beside the icon), main (what this place is about: gold lettering, nothing louder), plus uiBtn props. */
 function pouchBtn(o){ return uiBtn({...o,flat:true,cls:`pouch${o.main?' main':''}${o.cls?' '+o.cls:''}`,
  label:`${o.art}${o.n!=null?`<b class="dock-n">${o.n}</b>`:''}<span class="pouch-l">${o.name}</span>`}); }
 /** The bar at the foot of a window (the twin of the screen's bottom bar): one row of framed buttons, the main one in gold letters. Every
  *  window that asks something ends with it. btns: uiBtn props (falsy = left out); info: what to know, left of them (two short lines);
- *  lead: the first cell gets a row of its own on phones; x: the action that closes the window, for a foot whose buttons do not (on an
- *  upright phone a small cross stands before the main button, so nobody reaches for the top corner: the header's cross is hidden there).
- *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string,x?:string}} [o] */
+ *  lead: the first cell gets a row of its own on phones.
+ *  @param {any[]} btns @param {{info?:string,lead?:boolean,cls?:string}} [o] */
 function uiFoot(btns,o={}){ const cls=`foot${o.lead?' foot-lead':''}${o.cls?' '+o.cls:''}`;
  return `<div class="${cls}">${o.info?`<div class="foot-info">${o.info}</div>`:''}
- <div class="foot-cells">${o.x?uiBtn({act:o.x,cls:'foot-x',aria:Tx('Close'),label:barIcon('close')}):''}${
+ <div class="foot-cells">${
   btns.filter(Boolean).map(b=>uiBtn(b)).join('')}</div></div>`; }
-/** The foot of a page that asks nothing: upright phones only, the way out under the thumb. info: what stands left of Close. */
-function uiPageFoot(info=''){ return uiFoot([{label:Tx('Close'),act:'closeModal'}],{info,cls:'foot-page'}); }
+/** The foot of a page that asks nothing and also opens away from the village (Settings, help): the way out under the thumb.
+ *  Between the village's bars it is hidden, Close is in the bar there. */
+function uiPageFoot(label){ return uiFoot([{label,act:'closeModal',tone:'primary'}],{cls:'foot-page'}); }
 /** A choice of one: joined cells, the chosen one lit (settings, sorting, plans). btns: uiBtn props with `pressed`.
  *  @param {any[]} btns @param {string} [label] @param {string} [cls] */
 function uiPick(btns,label='',cls=''){ return `<div class="btn-group${cls?' '+cls:''}" role="group"${label?` aria-label="${label}"`:''}>${
@@ -178,15 +178,16 @@ function uiX(act,cls='',tip=Tx('Close')){
 function uiHead(title,o={}){ const x=o.x===undefined?'closeModal':o.x;
  return `<header class="win-head${x?'':' plain'}">${o.art?`<img class="vm-art" src="assets/${o.art}.webp" alt="">`:''}<h2>${title}</h2>${
   o.more?`<div class="win-more">${o.more}</div>`:''}${x?uiX(x,x==='closeModal'?'modal-x':'',o.tip):''}</header>`; }
-function topbar(){ const pp=UI.pop||{}; UI.pop={}; _popNow=pp; queueMicrotask(()=>{ _popNow={}; });
+function topbar(){ const pp=UI.pop||{}; UI.pop={};
  // a phone has room for a short purse beside the buttons; larger text or a long purse gets its own row (.tb-wide)
  const wide=(settings().text||1)>1.15||`${G.week}${G.gold}${G.crests}${G.busts}`.length*(settings().text||1)>10.5;
  return `<div class="topbar${wide?' tb-wide':''}"><span class="brand">${Tx('THE HOLLOW ESTATE')}</span>
  <div class="tb-info"><span class="small">${Tx('Week {week}',{week:G.week})}</span>
  ${resHTML(pp)}</div>
- <div class="tb-btns">${uiBtn({size:'bar',flat:true,icon:'help',act:'showHelp',aria:Tx('How to play'),title:Tx('How to play'),label:
-   Tx('How to play')})}
- ${uiBtn({size:'bar',flat:true,icon:'settings',act:'showSettings',aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
+ <div class="tb-btns">${uiBtn({size:'bar',flat:true,icon:'help',act:'showHelp',attrs:'data-win',
+  aria:Tx('How to play'),title:Tx('How to play'),label:Tx('How to play')})}
+ ${uiBtn({size:'bar',flat:true,icon:'settings',act:'showSettings',attrs:'data-win',
+  aria:Tx('Settings'),title:Tx('Settings'),label:Tx('Settings')})}
  ${uiBtn({size:'bar',flat:true,icon:'flee',act:'exitToTitle',aria:Tx('Exit to title'),title:Tx('Exit to title'),label:Tx('Exit')})}
  ${fsBtn({size:'bar',flat:true},false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}

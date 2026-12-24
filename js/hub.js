@@ -54,7 +54,7 @@ function hubNarratorLine(){ const ls=questLocations(),boss=openBoss(); // the pl
  if(boss)return place(boss).hubOpen;
  const won=l=>bossWon(MISSIONS.find(m=>l.missions.includes(m.id)&&m.objective==='boss')),l=ls.find(x=>!won(x));
  return l?PLACES[l.id].hubRead:PLACES[ls[ls.length-1].id].hubWon; }
-function exitToTitle(){ SFX.click(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
+function exitToTitle(){ SFX.click(); closeModal(); save(); EXP=null; UI.vBoardOpen=false; UI.screen='title'; render(); }
 /** Build mode with the plan tray open (Journal checklist rows for buildings not raised yet). */
 function hubBuild(){ SFX.click(); villageBuildOn(true); }
 /** One line for the board's "What you can do" tiles. `k` groups lines into one tile (a house id, or 'h'+hero id);

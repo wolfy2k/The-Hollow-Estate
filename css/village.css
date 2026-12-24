@@ -129,7 +129,7 @@ body.reduce-motion .vplot{animation:none}
 .vhud>*{pointer-events:auto}
 /* the plan tray grows out of the bar: a grid of cells, its own colour showing through as the hairlines (like the skill bar) */
 .vpop{position:absolute;left:0;right:0;bottom:0;max-height:100%;display:flex;justify-content:center;pointer-events:none}
-.board-beside .vpop{right:450px}
+.board-beside .vpop{right:440px}
 .vtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:min(960px,100%);pointer-events:auto;
  background:linear-gradient(var(--bar-rule),var(--bar-rule)),var(--bar-bg);box-shadow:0 0 0 1px var(--bar-line),0 -8px 24px rgba(0,0,0,.6);
  grid-auto-rows:max-content;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* short screens: the tray scrolls, it never leaves the map */
@@ -140,6 +140,13 @@ body.reduce-motion .vplot{animation:none}
 .vdock .belt{grid-column:2}
 #vdock .pouch{width:auto;min-width:calc(84px*var(--ts,1));padding:1px 8px}
 #vdock .pouch-l{color:#f0e4c4}#vdock .main .pouch-l{color:#ffd98a}#vdock .vjump .pouch-l{color:#b9ab8b}
+/* one place for two things: the jumps, or Close while a window is open (js barMark) */
+.vslot{display:grid;grid-template-columns:minmax(0,1fr);height:100%}.vslot>*{grid-area:1/1}.vjumps{display:flex;height:100%}
+@media (min-width:1200px) and (orientation:landscape){ /* room for the window's name after Close */
+ .vslot{width:calc(200px*var(--ts,1))}#vdock .vjumps .pouch{flex:1}
+ .vclose .pouch-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.vdock:not(.has-win) .vclose,.vdock.has-win .vjumps{visibility:hidden}
 #vdock .warn .dock-n{color:#ffb3a0}#vdock .raze .bi{stroke:#d9a79a}
 .vlvl{position:absolute;top:5px;right:calc(50% + 14px);font-weight:700;font-size:calc(12px*var(--ts,1));line-height:1;letter-spacing:0;color:var(--amber)}
 .vstatus{grid-column:1;padding:2px 16px;text-align:right;text-wrap:balance;font-size:calc(14.5px*var(--ts,1));line-height:1.15;color:var(--parch)}
@@ -149,19 +156,20 @@ body.reduce-motion .vplot{animation:none}
 .vport .vdock .belt{max-width:540px;margin:0 auto;padding:0 4px}
 .vport #vdock .pouch{flex:1 1 0;min-width:0;padding:1px 2px}
 .vport #vdock .bi{width:23px;height:23px}
-.vport .vdock .of,.vport.vbuild #vdock :is(.vjump,.belt-seam){display:none}
+.vport .vslot{flex:var(--n) 1 0;min-width:0}
+.vport .vdock .of,.vport.vbuild #vdock :is(.vslot,.belt-seam){display:none}
 .vport.vbuild .vdock{display:flex}.vport.vbuild .vdock .belt{flex:none;width:calc(196px*var(--ts,1));max-width:56%;margin:0;padding:0 4px 0 0}
 .vport .vstatus{position:relative;flex:1;min-width:0;padding:4px 12px 4px 14px;text-align:left;font-size:calc(14px*var(--ts,1));line-height:1.15}
 .vport .vstatus::after{content:'';position:absolute;right:0;top:50%;height:44px;margin-top:-22px;width:1px;background:var(--hair)}
 .ts-big .vport #vdock .pouch-l{letter-spacing:0}
-.ts-big .vport #vdock .vjump{flex:0 0 44px}.ts-big .vport .vjump .pouch-l{display:none}
+.ts-big .vport .vslot{flex:0 0 max(62px,var(--n)*44px)}.ts-big .vport .vjump .pouch-l{display:none}
 @media (max-height:540px) and (orientation:landscape){ /* a phone on its side: icon and word in a row */
  .village{--dk:40px}
  #vdock .pouch{flex-direction:row;gap:6px;min-width:0;padding:0 12px}
  #vdock .bi{width:22px;height:22px}
  #vdock .pouch-l{display:inline;font-size:calc(12px*var(--ts,1));white-space:nowrap}
  #vdock :is(.dock-n,.vlvl){position:static}#vdock .dock-n{order:2}#vdock .vlvl{order:3}
- .vbuild #vdock :is(.vjump,.belt-seam){display:none}
+ .vbuild #vdock :is(.vslot,.belt-seam){display:none}
  .vstatus{font-size:calc(13px*var(--ts,1));line-height:1.1}
 }
 @media (max-height:540px) and (max-width:760px) and (orientation:landscape){#vdock .pouch{padding:0 8px}#vdock .vjump .pouch-l{display:none}}
@@ -192,7 +200,8 @@ body.reduce-motion .vg-hi,body.reduce-motion .vg-hi .vl,body.reduce-motion .vg-h
 body.reduce-motion .vg-hi:not(.vh):not(.vgate),body.reduce-motion .vg-hi .vl{box-shadow:0 0 0 3px rgba(255,215,106,.9)}
 body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2px rgba(255,215,106,.9)}
 /* ===== Pages in modals ===== */
-.vboard-panel{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right));z-index:101;width:min(430px,92vw);max-height:calc(100% - 20px);}
+/* between the bars like every window (base.css .over-bar); on a computer a column at the right edge */
+.vboard-panel{position:absolute;inset:0 0 0 auto;z-index:101;width:min(440px,92vw)}
 .vboard-panel[hidden]{display:none}
 .vb-quote{margin:6px 0 10px}
 /* notices, then the short "Village needs" list */
@@ -222,7 +231,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .vb-quiet{text-align:center;color:var(--dim);margin:4px 0}
 .modal:has(.vmodal){max-width:980px}
 /* the purse of a house page: the top bar is dimmed (or covered) behind it, and this is where the gold is spent */
-.vm-purse .coin{color:var(--amber)}
 /* Road Gate quests: name and pay on one line, the blurb only on the chosen one of a phone */
 .vembark .mission-card{padding:10px 14px}
 /* sections of a long page: a hairline above the heading, never one below it */
@@ -623,7 +631,7 @@ body.reduce-motion .vlg,body.reduce-motion .varm,body.reduce-motion .varm-b,body
  .hp-gear-t{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
 }
 /* roster dialog: fixed height, the list and the hero page scroll on their own (phones: one pane at a time, the page slides in) */
-.modal:has(.ros){position:relative;height:min(92dvh - var(--bar-h,0px),880px);overflow:hidden;padding:0}
+.modal:has(.ros){position:relative;overflow:hidden;padding:0}
 .vmodal.ros{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0} /* no right inset: the page's scrollbar sits on the frame like other dialogs */
 .ros>.win-head{flex:none;margin:0}.win-more .pg-chips{margin:0}
 .ros-split{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;padding-left:var(--mp)}
@@ -681,9 +689,9 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
  .hp-head .ros-back{display:inline-flex}
  .ros.open.ros-anim .ros-detail{animation:rosSlide .2s ease-out}
 }
-@media (max-width:620px) and (orientation:portrait){ /* the foot has the way back, the arrows and the purse */
+@media (max-width:620px) and (orientation:portrait){ /* the foot has the way back and the arrows */
  .hp-head{grid-template-areas:"pt name name name"}.hp-head :is(.ros-back,.ros-nav){display:none}
- .ros>.foot{flex:none;margin:0;bottom:0}.vmodal .win-more:has(.vm-purse){display:none}
+ .ros>.foot{flex:none;margin:0;bottom:0}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}

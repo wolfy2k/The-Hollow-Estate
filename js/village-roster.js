@@ -33,7 +33,7 @@ function rosListRow(h){ const sel=h.id===UI.selHero;
 /** Draw the roster dialog. The list keeps its scroll; the hero page keeps its scroll only while it shows the same hero. */
 /** Upright phones: on a hero's page the arrows step and the button leads back to the list (the window itself closes from the bar). */
 function rosterFoot(n){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:true,act:'heroStep',a1:d,aria,cls:'ros-nav'});
- return !UI.rosOpen?'':uiFoot([{label:Tx('All heroes'),act:'rosterBack'}],{cls:'foot-page',
+ return !UI.rosOpen?'':uiFoot([{label:Tx('All heroes'),act:'rosterBack'}],{cls:'foot-up',
   info:n>1?`<span>${st(-1,'back',Tx('Previous hero'))}${st(1,'fwd',Tx('Next hero'))}</span>`:''}); }
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');

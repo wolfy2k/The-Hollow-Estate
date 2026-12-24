@@ -111,7 +111,7 @@
     });
     await step('every village page renders (houses, roster, notice board)', async () => {
       const page = () => { const m = $('#modal-root .vmodal'); return m ? m.innerHTML.length : 0; };
-      const out = act => !!$(`.foot [data-act="${act}"]`); // every window has its way out at the foot too (upright phones)
+      const out = act => !!$(`.foot [data-act="${act}"]`);
       if (Object.keys(villageHouses()).length !== VBUILD.length) return 'fixture should raise every house';
       for (const id of Object.keys(villageHouses())) {
         if (id === 'board') {
@@ -121,7 +121,6 @@
           UI.vBoardOpen = false; villageBoardRender(); continue;
         }
         villageModal(id); if (!(page() > 300)) return 'empty house page ' + id;
-        if (!out('closeModal')) return 'no way out at the foot of ' + id;
       }
       villageRoster(true); if (!(page() > 300)) return 'empty roster';
       heroDetail(G.roster[0].id); if (!out('rosterBack')) return 'no way back at the foot of a hero page';
@@ -914,7 +913,7 @@
       villageModal('tavern'); const rows = () => $$('#modal-root .pg-row').length;
       if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
       $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
-      relief(G.roster[0].id, 'tavern'); if (!$('.vm-purse').textContent.includes(String(G.gold))) return 'purse not redrawn';
+      relief(G.roster[0].id, 'tavern'); if (!$('.topbar .res').textContent.includes(String(G.gold))) return 'purse not redrawn';
       G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
       return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
     });
@@ -956,7 +955,7 @@
     });
     await step('village bar: Roster, Build, Notices, Embark and the jumps; Build mode brings its own tools', async () => {
       await toHub({}); G.path.best = 3; UI.vBoardOpen = false; render();
-      const acts = () => $$('#vdock .pouch').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
+      const acts = () => $$('#vdock .pouch').filter(e => getComputedStyle(e).visibility !== 'hidden').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
       const cell = a => /** @type {HTMLElement} */ ($(`#vdock [data-act="${a}"]`)), board = () => cell('villageToggleBoard');
       if (acts() !== 'villageRoster,villageBuild,villageToggleBoard,gotoEmbark,villageJump:home,villageJump:far') return 'bar: ' + acts();
       board().click(); if ($('#vboard-panel').hidden || board().getAttribute('aria-pressed') !== 'true') return 'Notices did not open the board';
@@ -975,6 +974,30 @@
       if (!/^villageBuild,villagePlanList,villageDemolishAsk/.test(acts()) || !$('.vstatus').textContent) return 'Build tools: ' + acts();
       cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
       return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();
+    });
+    await step('one frame: every village window fills the room between the two bars, both stay in use, Close in the bar shuts it', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const x = act => /** @type {HTMLElement} */ ($(`:is(#vdock,.topbar) [data-act="${act}"]`));
+      const shown = () => $('#modal-root .modal') || $('#vboard-panel:not([hidden])'), seen = e => getComputedStyle(e).visibility !== 'hidden';
+      const free = act => { const r = x(act).getBoundingClientRect(); return x(act).contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+      const go = { board: villageOpenBoard, roster: villageRoster, embark: gotoEmbark, settings: showSettings, help: showHelp, visitor: () => { visitCome('merchant'); villageVisit(); } };
+      for (const id of Object.keys(villageHouses())) if (id !== 'board') go[id] = () => villageModal(id);
+      const beside = boardBeside; window.boardBeside = () => false; closeModal(); try {
+      const slot = () => Math.round(x('gotoEmbark').getBoundingClientRect().left), at = slot(); if (seen(x('villageClose'))) return 'Close with nothing open';
+      for (const k in go) {
+        go[k](); const el = shown(); if (!el) return k + ' did not open'; const w = el.getBoundingClientRect();
+        const top = $('.topbar').getBoundingClientRect().bottom, bot = $('#vdock').getBoundingClientRect().top;
+        if (Math.abs(w.top - top) > 2 || Math.abs(w.bottom - Math.min(bot, top + 900)) > 2) return `${k}: ${w.top | 0}..${w.bottom | 0}, room ${top | 0}..${bot | 0}`;
+        for (const b of ['villageClose', 'villageRoster', 'showSettings']) if (!free(b)) return `${k} covers ${b}`;
+        const cross = el.querySelector('.win-head .x-btn'); if (!cross || !cross.getClientRects().length) return 'no cross in ' + k;
+        if (slot() !== at) return 'the bar moved under ' + k; x('villageClose').click(); if (shown()) return 'Close did not shut ' + k;
+      }
+      x('showSettings').click(); const lit = x('showSettings').getAttribute('aria-pressed'); x('showSettings').click();
+      if (lit !== 'true' || shown()) return 'Settings: lit ' + lit + ', the same button left it open';
+      window.boardBeside = () => true; villageOpenBoard(); if (seen(x('villageClose'))) return 'computer: Close offered for the pinned board';
+      villageModal('smith'); const name = x('villageClose').textContent; if (!/Blacksmith/.test(name)) return 'computer: Close does not say what: ' + name;
+      x('villageClose').click(); if ($('#modal-root .modal') || !UI.vBoardOpen) return 'computer: Close shut the wrong one'; villageShutBoard();
+      confirmModal('?', () => {}, 'Yes'); const under = free('villageRoster'); closeModal(); return !under || 'a question leaves the bar in use';
+      } finally { window.boardBeside = beside; closeModal(); }
     });
     await step('one thing at a time: from the board, Build and its list every button leaves one thing open; Back closes it; a computer keeps the board beside', async () => {
       const wide = boardBeside, reset = () => { closeModal(); UI.vBoardOpen = UI.vBuild = UI.vTray = false; UI.vPlace = UI.vSel = null; render(); };
@@ -1011,7 +1034,7 @@
     });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
-      const at = () => $$($('#modal-root .modal') ? '#modal-root .vg-hi' : '.vg-hi');
+      const at = () => $$($('#modal-root .modal') ? ':is(#modal-root,#vdock) .vg-hi' : '.vg-hi');
       const hi = () => at().map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();
       const press = () => /** @type {HTMLElement} */ (at()[0]).click(), want = (w, at) => hi() === w ? '' : `${at}: pulse on "${hi()}", want "${w}"`;
       let bad = want('villageBuild', 'start') || ($('.vguide') ? '' : 'no card'); if (bad) return bad; press();
@@ -1024,7 +1047,7 @@
       bad = want('villageBuild', 'both raised'); if (bad) return bad; press();
       bad = want('villageHouse:shop', 'stock'); if (bad) return bad; press();
       bad = want('restockProv', 'shop page'); if (bad) return bad; press();
-      bad = want('closeModal', 'stocked'); if (bad) return bad; press();
+      bad = want('villageClose', 'stocked'); if (bad) return bad; press();
       bad = want('gotoEmbark', 'gate'); if (bad) return bad;
       G.missionsDone = 1; render(); if (hi() || $('.vguide')) return 'still shown after the first expedition';
       G.missionsDone = 0; render(); villageGuideSkip(); render(); return !hi() && !$('.vguide') || 'Skip did not end it';
@@ -1077,7 +1100,7 @@
           if (a.bottom - l.top > a.height * .15) return `${tag}: plate covers the picture of ${el.dataset.house}`;
         }
         const st = $('#vstage').getBoundingClientRect();
-        const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0).map(el => el.getBoundingClientRect());
+        const dock = $('#vdock').getBoundingClientRect(), cells = $$('#vdock .pouch').filter(el => el.offsetWidth > 0 && getComputedStyle(el).visibility !== 'hidden').map(el => el.getBoundingClientRect());
         if (dock.top < st.bottom - 1 || cells.some((c, i) => c.width < 40 || c.left < dock.left - 1 || c.right > dock.right + 1 || (i && c.left < cells[i - 1].right - 1)))
           return `${tag}: bottom bar over the map or its cells collide`;
         const hud = $$('.vhud > *').filter(el => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0);

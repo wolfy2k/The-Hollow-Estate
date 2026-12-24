@@ -96,16 +96,15 @@ function visitPickHTML(o){ return `<h3 class="cz visit-do">${o.t}</h3>${visitFxH
    `<div class="act">${uiBtn({size:'sm',...btn,disabled:!!r.why})}${needText(r.why)}</div>`,!!r.why)
   :visitRowHTML(r.t,r.d,btn,r.why); }).join('')}</div>`; }
 function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),about=V.about?V.about(now):'',
-  step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why);
+  step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why),
+  wait=Tx('They wait until next week.'),none=now.k==='thief'?Tx('No answer: the supplies stay lost.'):Tx('No answer: nothing changes.');
  modal(`<div class="vmodal" data-vh="visit">${uiHead(V.n)}
   ${step?visitPickHTML(step):`<div class="visit-top"><span class="visit-pic">${visitFigures(now.k)}</span><div>
    <p class="vm-about">${V.say(now)}</p>${about?`<p class="visit-about">${about}</p>`:''}</div></div>
   <p class="visit-one">${Tx('Choose one. Then they leave.')}</p>
   <div class="visit-opts" style="--n:${opts.length}">${opts.map(visitOptHTML).join('')}</div>`}
-  ${uiFoot([step?{label:Tx('Back'),act:'visitPick',a1:''}:{label:Tx('Decide later'),act:'closeModal'}],
-   {x:step?'closeModal':'',info:`<span>${Tx('They wait until next week.')}</span>
-    <span>${now.k==='thief'?Tx('No answer: the supplies stay lost.')
-    :Tx('No answer: nothing changes.')}</span>`})}</div>`); }
+  ${step?uiFoot([{label:Tx('Back'),act:'visitPick',a1:''}],{info:`<span>${wait}</span><span>${none}</span>`})
+   :`<p class="small">${wait} ${none}</p>`}</div>`); }
 /** Tap on the figure, the board's tile or the Road Gate's reminder. */
 function villageVisit(){ if(_vSwallow||UI.vBuild||!visitNow())return; SFX.click(); UI.visitStep='';
  const now=visitNow(); if(!now.told){ now.told=true; save(); } visitModal(); }
