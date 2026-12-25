@@ -104,9 +104,29 @@ Prize on ⚔⚔⚔ (2 crests or busts), a stash on ~60 % of the calm ways, a 20 
 3. **Milder foes on the short way are needed** (⚔ 65 %, ⚔⚔ 27 %, ⚔⚔⚔ 8 %, instead of 45/33/22): then both players end close to today (differences within chance).
 4. Not modelled: how a person feels the dark and reads the map; wagers on such paths.
 
+## Side turnings (owner 2026-12-25: "two ways as you say, but let's add some turnings"; **proposed, waiting for the owner**)
+- **A turning is one stop off the way: it costs one more leg of light and comes back at the way's next stop.** Never a dead end, no walking back.
+- Per stretch one off the calm way and one off the short way (behind its first fight). Dotted on the map. Stashes lie **only** at turnings, none on the ways.
+- Proposed: at its end a stash ◆ or a lean-to ☾ (rest; both are already in the game). By light: you see what is there, or only that something turns off.
+- Sketch of the map on a phone in three lights: `docs/proto-road/map-sketch.cjs`. The light reaches a distance along the road (about 4 / 2 / 0 stops), the next stops
+  are always drawn, the camp only as a faint mark until the light reaches it.
+
+Measured with a stash holding one sure crest or bust at both turnings, lantern 2 x, milder foes, 24 campaigns each, weeks 1-25 per trip:
+
+| | camps | gold | crests + busts | steps below Bright | in Pitch Black | cut short | beat Krakonoš |
+|---|---|---|---|---|---|---|---|
+| Strong, always calm, no turning | 4.1 | 2,120 | 5.7 | 27 % | 6 % | 4 % | 83 % |
+| Strong, always calm, every turning | 4.1 | 2,460 | 12.1 | 40 % | 16 % | 9 % | 83 % |
+| Strong, mixes | 3.5 | 3,610 | 13.2 | 14 % | 1 % | 45 % | 75 % |
+| Careless, mixes | 3.2 | 3,260 | 12.1 | 15 % | 2 % | 58 % | 50 % |
+
+1. **A stash at every turning is no choice**: the planner takes 99 % of them, also when the turning burns twice the light. Its end must not always be worth it:
+   hence stash or lean-to (**not measured yet**: a lean-to is worth the light only to a hurt party).
+2. The weak player gains nothing from stashes (50 %; 58 % without turnings, today 63 %; chance at this size). To check: does the lean-to help them.
+
 ## Open questions for the owner
-- How many paths: just the two ways that cross (measured above), or sometimes a third?
-- Light: twice as fast is recommended, not yet agreed.
+- Two ways that cross: agreed. The turnings: a stash or a lean-to at their end, as proposed above?
+- Light: twice as fast is recommended, not contradicted, not said in so many words.
 - The shadow that follows in the dark, and the guard before the camp: now, later, or not at all?
 
 ## To check next

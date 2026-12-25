@@ -14,3 +14,6 @@ Nothing here is loaded by the game or by `npm run sim`. To run it again, work in
    `exterior.torchStep=[13,17]` (twice today's), milder foes `paths.threat=[0.65,0.27,0.08]`. Players `q_long/q_short/q_plan` (strong), `w_long/w_short/w_plan` (careless).
    `light.mjs out.json`: gold, prizes and oil per stretch with and without fights (its light and health are read after the camp's rest; "oil/trip" in compare.mjs
    counts what is left at the end of a trip too, do not quote it).
+5. Side turnings: point 4 with `paths.threat=[0.65,0.27,0.08],paths.det=2,paths.stash=0` (`det=1` only off the calm way, `paths.detPrize` sure crests or busts,
+   `paths.detCost` times the light). `q_long` takes every turning, `q_calm`/`w_calm` none. `det.mjs out.json`: how many offered turnings were taken.
+6. `node map-sketch.cjs` draws the map sketch (`navrh-mapy.png` in the folder you run it from) over the real map window.
