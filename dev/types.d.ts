@@ -172,7 +172,7 @@ interface Wager { kind: 'quick' | 'hard' | 'whole'; camp: number; stake: number;
   heroes?: number; /** A fight has been won since. */ won?: boolean }
 
 /** Somebody met on the road (js/expedition-people.js). */
-interface PersonChoice { t: string; fx: any[]; alt?: boolean; why?: string; run: () => string }
+interface PersonChoice { t: string; fx: any[]; alt?: boolean; side?: boolean; why?: string; run: () => string }
 interface Person { n: string; say: string; about?: () => string; weight?: number; ok?: (at: { map: any; room: Room; st: number; foes: boolean; legs: number }) => boolean; opts: () => PersonChoice[] }
 
 interface Expedition {

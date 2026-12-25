@@ -39,12 +39,12 @@
   an empty stop of the calm way; the end of a turning, where board and map only say "Somebody"; one more stop on the short way before, between or behind its foes (only where it stays the shorter one). **One offer: take it or walk on.**
   Gambler (the wager) · charcoal burner (two oil into the pack, not the lantern, for gold or bread: the player picks when to burn it, owner 2026-12-25) · wounded traveller (his map uncovers this stretch and the next, for a bandage, or taken from him for stress) · old messenger (walks along, every
   crossroads burns more, pays at the camp) · smuggler (a path straight to the camp, for gold) · scribe (XP for a ration, once a fight is won) · hurdy-gurdy man (calms; for free he may draw an ambush) · woman with a
-  hook (a basket bought unseen) · barber-surgeon (heals one hero fully, frightens him) · soldier (for food the next signpost fight is one step easier). In Flickering light only "Somebody" can be read.
+  hook (a basket bought unseen) · barber-surgeon (heals one hero fully, frightens him; always sells a bandage too) · soldier (for food the next signpost fight is one step easier). In Flickering light only "Somebody" can be read.
   **Speaking** (owner 2026-12-25): a low sheet, never a full window: the person stays in sight above it (beside it on a wide screen). The whole offer is the
   button (`uiOffer`: + gives, − costs and how much the party has); nothing needs scrolling on a phone; the answer shows at once (`showEvent` `now`); taps count after 250 ms (`tapHold`).
   The smuggler's bought path is gold dots on the map.
   **Who cannot pay gives something of themselves** (owner 2026-12-25), the worse deal, shown only when nothing else can be taken (`alt`, `personOpts`): smuggler and scribe
-  stress, woman with a hook HP of the fittest hero, surgeon half the healing and more fright, soldier light. With nobody badly hurt the surgeon sells a bandage. The gambler takes only
+  stress, woman with a hook HP of the fittest hero, surgeon half the healing and more fright, soldier one oil from the pack (light from the lantern only when there is none). The gambler takes only
   gold, so he stands only behind a camp reached on this trip: its pay is the stake.
 - **The boards reckon with the people met** (owner 2026-12-25), like a new price beside the old one crossed out (`extSignFull` `was`). **The soldier makes the next signpost fight one step easier** (owner: not
   "one foe fewer", which did not always show): foes keep their number and lose HP and damage alike, just so much that the Fit word drops one step (`foesEase`, `TUNE.people.soldier.ease`; ~~Hard~~ Fair), so the
