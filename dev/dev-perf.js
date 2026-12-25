@@ -220,6 +220,19 @@
         await waitFor(() => s.bgBlur === 0, 8000); await sleep(300); window.stillPaint = real; window.drawScene = ds;
         if (s.bgBlur !== 0 || n < 10) bad.push(`${name}: nothing tested`); if (lost || seen.size) bad.push(`${name}: ${lost} of ${n} frames without it, painted ${[...seen]}`); }
       return !bad.length || bad.join('; '); });
+    await step('upright phone: a fight stands on the very picture the party walks on, from the walk before it to the walk after it', async () => {
+      const W = /** @type {any} */ (window), bad = [], real = W.drawScene;
+      const places = /** @type {[string, () => Promise<any>][]} */ ([['road', () => DEV.toExterior({ depth: '3' })], ['room', () => DEV.toExplore({})],
+        ['summit', () => DEV.toExplore({ mission: 'steps' })]]);
+      for (const [name, go] of places) { await go(); hideGuide(); if (!PORTRAIT) return true; // checked with --phone (npm run verify does)
+        const seen = new Set(), s = scene(); let before = 0, fight = 0, after = 0; Object.assign(EXP.map.rooms[EXP.room], { type: 'battle', cleared: false });
+        await waitFor(() => !s.busy, 4000); await sleep(500);
+        W.drawScene = (...a) => { const r = real(...a); seen.add(RESTS[name]); if (EXP.combat) fight++; else if (fight) after++; else before++; return r; };
+        try { await waitFor(() => before > 3, 4000); enterRoomCombat(); await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 20000); await sleep(300);
+          DEV_ACTS.win(); await waitFor(() => fight && !EXP.combat && !s.busy, 20000); await waitFor(() => after > 5, 4000); } finally { W.drawScene = real; }
+        if (before < 3 || fight < 3 || after < 3) bad.push(`${name}: nothing tested (${before}, ${fight}, ${after} frames)`);
+        if (seen.size !== 1) bad.push(`${name}: painted for ${seen.size} different states: ${[...seen].slice(0, 2).join(' then ')}`); }
+      return !bad.length || bad.join('; '); });
     await step('made ready ahead: a slow phone gets on with it too, a smooth one is not disturbed', async () => {
       const keep = { ...AHEAD }, run = frame => { Object.assign(AHEAD, { share: 4, beat: 17, busy: 17, last: 0, did: 0, hush: 0 }); let t = 1000;
         for (let i = 0; i < 400; i++) { const work = i % 4 > 1; if (work) AHEAD.did = 1; aheadPace(t += frame(i, work)); } return +AHEAD.share.toFixed(1); };

@@ -60,7 +60,7 @@ function extDrawRoad(ctx,s,camX){
  extPartyTrail(ctx,camX);
  const lp=partyPos(0),torchF=clamp((EXP?EXP.torch:100)/100,0,1);
  ctx.save(); ctx.globalCompositeOperation='screen';
- softGlow(ctx,RAMP_POOL,EXP&&EXP.combat?VW*.5:lp.x+16,FLOOR+5,VW*.44,VW*.0748,.38*(.26+.74*torchF));
+ softGlow(ctx,RAMP_POOL,extSteppedBack()?VW*.5:lp.x+16,FLOOR+5,VW*.44,VW*.0748,.38*(.26+.74*torchF));
  ctx.restore();
 }
 /** Height of the snowbank behind the road at world px wx. */
@@ -90,11 +90,13 @@ function extPaintTerrace(g,cam,W){
  g.fillStyle=tg; g.beginPath(); g.moveTo(-40,ty+44); groundLine(g,W,top,false); g.lineTo(W+40,ty+44); g.closePath(); g.fill();
  g.strokeStyle='rgba(206,230,252,.44)'; g.lineWidth=2.2; groundLine(g,W,top); g.stroke();
 }
+/** Did the party step back for a fight? Only on a lying screen: an upright phone fights where it walks, on the very same picture. */
+function extSteppedBack(){ return !PORTRAIT&&!!(EXP&&EXP.combat); }
 /** Boot prints the party left behind: locked to the ground, fading with distance. */
 function extPartyTrail(ctx,camX){
  const n=Math.max(1,(EXP&&EXP.party?EXP.party.length:4)),stride=52,reach=Math.max(240,VW*.5);
  for(let i=n-1;i>=0;i--){
-  const start=(EXP&&EXP.combat?heroPos(i):partyPos(i)).x-L.spacing*.3;
+  const start=(extSteppedBack()?heroPos(i):partyPos(i)).x-L.spacing*.3;
   const k0=Math.floor((camX+start-reach)/stride),k1=Math.ceil((camX+start)/stride);
   for(let k=k0;k<=k1;k++){
    const x=k*stride+i*9+(extHash(k*3.7+i)-.5)*8-camX,d=start-x;
@@ -176,11 +178,9 @@ function extSceneryAhead(){ extBeamSprite(); extPrintSprite(); const d=EXP.depth
  for(const n of [d,d+1])extIceTile(Math.min(2,Math.floor(n/4))); }
 /** Ice along the bank, then the bank itself: they lie over everything the water mirrors. */
 function extDrawShore(ctx,camX,band){ const S=extStream(); if(!S)return; const {bankTop,waterTop}=S;
- const ice=extIceTile(band),iw=ice.width/CAMP_PX,ih=ice.height/CAMP_PX; ctx.save(); ctx.globalAlpha=EXP&&EXP.combat?.62:1;
+ const ice=extIceTile(band),iw=ice.width/CAMP_PX,ih=ice.height/CAMP_PX;
  for(let x=-24-extWrap(camX-24,iw);x<VW+24;x+=iw)ctx.drawImage(ice,x,waterTop-9,iw,ih);
- ctx.restore();
- const rocks=!(EXP&&EXP.combat); // skipped during combat so floor rank diamonds stay unobstructed
- strip(ctx,'bank',FLOOR+'|'+rocks,camX,bankTop-12,46,(g,cam,W)=>extPaintBank(g,cam,W,bankTop,waterTop,rocks));
+ strip(ctx,'bank',''+FLOOR,camX,bankTop-12,46,(g,cam,W)=>extPaintBank(g,cam,W,bankTop,waterTop));
 }
 /** The stream's ice, baked, 1160 px wide and seamless: a shelf grown out from the bank with frozen cracks and blown snow on it,
  *  its broken edge thick and bright over the black water, floes adrift further out, dead reeds standing in it. */
@@ -224,14 +224,13 @@ function* extPackIce(g,W,wrap,slab){
  for(let i=0;i<26;i++){ const x=extHash(i*8.7)*W,y=58+extHash(i*5.3)*58,r=2+extHash(i*2.1)*7; // crumbs
   wrap(()=>slab([[x-r,y],[x-r*.2,y-r*.32],[x+r,y-r*.1],[x+r*.5,y+r*.3]],.5)); } }
 /* Sculpted overhanging snow cornice, undercut stone bank & shoreline rocks along the water edge. */
-function extPaintBank(g,cam,W,bankTop,waterTop,rocks){
+function extPaintBank(g,cam,W,bankTop,waterTop){
  const shore=(o,base)=>x=>extShoreY(x+cam+o,base);
  const band=(y0,y1)=>{ g.beginPath(); groundLine(g,W,y0); for(let x=W+40-(W+80)%20;x>=-40;x-=20)g.lineTo(x,y1(x)); g.closePath(); };
  const bg=g.createLinearGradient(0,bankTop-3,0,waterTop+8);
  bg.addColorStop(0,'#132032'); bg.addColorStop(.3,'#5d7fa2'); bg.addColorStop(.68,'#263b54'); bg.addColorStop(1,'#08101c');
  g.fillStyle=bg; g.strokeStyle='#050811'; g.lineWidth=1.9; band(shore(40,bankTop),shore(0,waterTop)); g.fill(); g.stroke();
  g.fillStyle='rgba(216,236,254,.68)'; band(shore(40,bankTop),shore(0,bankTop+5.2)); g.fill();
- if(!rocks)return;
  const bStep=210,b0=Math.floor((cam-bStep)/bStep),b1=Math.ceil((cam+W+bStep)/bStep);
  for(let b=b0;b<=b1;b++){ // rocks breaking the bank's silhouette
   const h1=extHash(b*17.7),h2=extHash(b*31.1); if(h1<.36)continue;

@@ -286,7 +286,8 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
  await gsleep(1500);
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
- EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null;
+ EXP.combat=null; EXP.combatState=null; s.doorOff=0; s.facing=1; s.transit=null;
+ s.partyOff=s.partyOffT=PORTRAIT?0:-120; // an upright phone fights where it walks: the party simply stays there
  save(); s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
