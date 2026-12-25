@@ -84,27 +84,20 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  spriteBody(ctx,fig,h,dx,dy,dw,dh,sway);
  ctx.restore(); }
 /* Ground lantern light pool and contact shadow under a sprite. */
+const RAMP_FEETLIGHT='0:255,192,102:1 .05:255,192,102:1 1:255,170,80:0',RAMP_FEETDARK='0:0,0,0:1 .045:0,0,0:1 .52:0,0,0:.61 1:0,0,0:0';
 function spriteGround(ctx,w){
  // warm pool of lantern light on the ground under the figure
- ctx.save();ctx.globalCompositeOperation='screen';
- ctx.translate(0,6);ctx.scale(1,.30);
- const poolA=.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1));
- const wp=ctx.createRadialGradient(0,0,4,0,0,w*.52);
- wp.addColorStop(0,`rgba(255,192,102,${poolA})`);wp.addColorStop(1,'rgba(255,170,80,0)');
- ctx.fillStyle=wp;ctx.beginPath();ctx.arc(0,0,w*.52,0,6.283);ctx.fill();ctx.restore();
+ const o=ctx.globalCompositeOperation; ctx.globalCompositeOperation='screen';
+ softGlow(ctx,RAMP_FEETLIGHT,0,6,w*.52,w*.156,.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1))); ctx.globalCompositeOperation=o;
  // tight contact shadow under the soles; the figure's own cast shadow (spriteCast) does the rest
- ctx.save();ctx.translate(0,4);ctx.scale(1,.2);
- const csh=ctx.createRadialGradient(0,0,3,0,0,w*.42);
- csh.addColorStop(0,'rgba(0,0,0,.82)');csh.addColorStop(.5,'rgba(0,0,0,.5)');
- csh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=csh;ctx.beginPath();ctx.arc(0,0,w*.42,0,6.283);ctx.fill();ctx.restore();
+ softGlow(ctx,RAMP_FEETDARK,0,4,w*.42,w*.084,.82);
 }
 /* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.rimDX: the lit side) and toward the
    viewer, so it never falls over a neighbour's legs. */
 function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
  ctx.save(); ctx.globalAlpha*=.85;
  ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
- ctx.drawImage(S.c,-S.c.width*k/2,-h-S.p*k,S.c.width*k,S.c.height*k); ctx.restore(); }
+ const w=S.w||S.c.width,H=S.c.height; ctx.drawImage(S.c,0,0,w,H,-w*k/2,-h-S.p*k,w*k,H*k); ctx.restore(); }
 /* Baked sprite with ankle-pivot upper-body sway. */
 function spriteBody(ctx,fig,h,dx,dy,dw,dh,sway){
  if(!sway){ ctx.drawImage(fig.c,dx,dy,dw,dh); }

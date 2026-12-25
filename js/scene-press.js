@@ -132,10 +132,11 @@ function pressRun(){ const f=PRESS.frame++; if(!pressOn())return; const list=[];
 function pressCopy(s,c){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv),w=s.want;
  if(!s.c){ s.c=document.createElement('canvas'); s.k=document.createElement('canvas');
   s.g=s.c.getContext('2d'); s.kg=s.k.getContext('2d'); pressRoom(s); }
- const put=(k,g,x,y,w2,h)=>{ if(k.width!==w2||k.height!==h){ k.width=w2; k.height=h; }
+ const put=(k,g,x,y,w2,h,room=w2)=>{ if(k.width!==room||k.height!==h){ k.width=room; k.height=h; }
   g.globalCompositeOperation='copy'; g.drawImage(cv,x,y,w2,h,0,0,w2,h); };
- put(s.c,s.g,c.x,c.y,c.w,c.h); put(s.k,s.kg,c.cx,c.cy,c.cw,PGL_CAST);
- s.sig=w.sig; s.look=w.look; s.src=w.src; s.fig={c:s.c,FH:c.fh,pad:c.pad,cast:{c:s.k,h:72,p:6}}; }
+ put(s.c,s.g,c.x,c.y,c.w,c.h);
+ put(s.k,s.kg,c.cx,c.cy,c.cw,PGL_CAST,Math.max(200,c.cw)); // roomy: a browser may keep a tiny canvas off the GPU
+ s.sig=w.sig; s.look=w.look; s.src=w.src; s.fig={c:s.c,FH:c.fh,pad:c.pad,cast:{c:s.k,w:c.cw,h:72,p:6}}; }
 /** Let go of the figures that left the stage longest ago (a new one just came: s). */
 function pressRoom(s){ for(const [k,x] of PSLOT){ if(PSLOT.size<=12)return; if(x===s||x.at>=PRESS.frame-2)continue;
  if(x.c)x.c.width=x.k.width=0; PSLOT.delete(k); } }

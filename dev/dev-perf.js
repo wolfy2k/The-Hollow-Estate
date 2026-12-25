@@ -23,7 +23,81 @@
   }
   const times = (n, ms) => Array(n).fill(ms);
 
+  /* ---- what a frame costs: counted, not timed, so the same on every machine ---- */
+  /** Every canvas made since the page loaded (weakly held): what they weigh together is the memory the game asks of a phone. */
+  const made = /** @type {WeakRef<HTMLCanvasElement>[]} */ ([]);
+  if (DEV.q.has('smoke')) {
+    const make = document.createElement;
+    document.createElement = /** @type {any} */ (function (n, ...a) {
+      const e = make.call(document, n, ...a); if (n === 'canvas') made.push(new WeakRef(/** @type {any} */ (e))); return e; });
+  }
+  const canvasMB = () => made.reduce((mb, r) => { const c = r.deref(); return mb + (c ? c.width * c.height * 4 / 1048576 : 0); }, 0);
+
+  /** Let the scene draw n frames and count what lands on its canvas, per frame: `screens` (area painted, in screens), gradients
+   *  made anywhere, filled and stroked paths, words. */
+  async function frameCost(n = 40) {
+    const C = CanvasRenderingContext2D.prototype, back = {}, sum = { screens: 0, gradients: 0, paths: 0, words: 0 };
+    const main = c => c.canvas.id === 'game', draw = window.drawScene; let frames = 0;
+    const area = (c, x, y, w, h) => { const T = c.getTransform(), W = c.canvas.width, H = c.canvas.height;
+      const X = T.a * x + T.e, Y = T.d * y + T.f, span = (p, l, max) => Math.max(0, Math.min(max, Math.max(p, p + l)) - Math.max(0, Math.min(p, p + l)));
+      return span(X, T.a * w, W) * span(Y, T.d * h, H) / (W * H); };
+    const spy = (name, see) => { const f = back[name] = C[name]; C[name] = function (...a) { see(this, a); return f.apply(this, a); }; };
+    spy('fillRect', (c, a) => { if (main(c)) sum.screens += area(c, a[0], a[1], a[2], a[3]); });
+    spy('drawImage', (c, a) => { if (main(c)) sum.screens += a.length < 5 ? area(c, a[1], a[2], a[0].width, a[0].height)
+      : area(c, ...(a.length < 9 ? a.slice(1, 5) : a.slice(5, 9))); });
+    for (const k of ['createLinearGradient', 'createRadialGradient']) spy(k, () => { sum.gradients++; });
+    for (const k of ['fill', 'stroke']) spy(k, c => { if (main(c)) sum.paths++; });
+    spy('fillText', c => { if (main(c)) sum.words++; });
+    window.drawScene = function (...a) { frames++; return draw.apply(this, a); };
+    await waitFor(() => frames >= n, 20000, 15);
+    window.drawScene = draw; Object.assign(C, back);
+    for (const k of Object.keys(sum)) sum[k] = +(sum[k] / Math.max(1, frames)).toFixed(1);
+    if (DEV.q.has('cost')) console.log(JSON.stringify(sum)); // ?smoke=perf&cost=1 tells the numbers
+    return sum;
+  }
+  /** The same with the party walking on (the camera follows). */
+  async function walkCost() { const s = scene(), x = s.camX, ph = s.walkPhase; s.busy = true; s.walking = 1;
+    const px = 900, go = gaitTween(px, e => { s.camX = x + px * e; s.walkPhase = ph + gaitPhase(px * e); });
+    await sleep(500); const cost = await frameCost(20); await go; s.busy = false; s.walking = 0; return cost; }
+  /* About a third above what the scenes cost today, phone or desktop. Raise one only for something the player really sees. */
+  const BUDGET = { road: { screens: 8, gradients: 20, paths: 110, words: 3 }, walk: { screens: 11, gradients: 28, paths: 130, words: 5 },
+    room: { screens: 6, gradients: 16, paths: 70, words: 6 }, fight: { screens: 9, gradients: 8, paths: 100, words: 8 }, memory: 180 };
+  /** Is a frame within its budget? true, or what is over it. */
+  function within(cost, max) { const over = Object.keys(max).filter(k => cost[k] > max[k]);
+    return !over.length || over.map(k => `${k} ${cost[k]} > ${max[k]}`).join(', ') + ' a frame (docs/PERFORMANCE.md)'; }
+
+  /** What in an idle village would keep the main thread working: animations the compositor cannot run alone, frame loops. */
+  async function villageWork() {
+    const bad = new Set(), walks = /** @type {Animation[]} */ ([]), anim = Element.prototype.animate, raf = window.requestAnimationFrame;
+    Element.prototype.animate = function (...a) { const r = anim.apply(this, a); walks.push(r); return r; };
+    _vAtFire.clear(); G.stats.expeditions = 1; // nobody waits at the fire, so people are in the lanes at once
+    render(); await sleep(150); render(); await sleep(400); // a village drawn twice: nothing of the first may live on
+    Element.prototype.animate = anim; if (walks.length < 4) bad.add('nobody walks, nothing was tested');
+    for (const a of walks) if (a.playState === 'running' && !(/** @type {any} */ (a.effect).target.isConnected)) bad.add('a walk of a removed figure');
+    for (const a of document.getAnimations()) {
+      const e = /** @type {KeyframeEffect} */ (a.effect), t = e.target, cs = getComputedStyle(t, e.pseudoElement);
+      const who = (/** @type {any} */ (a).animationName || 'a walk') + ' on ' + t.nodeName + '.' + t.getAttribute('class');
+      const props = e.getKeyframes().flatMap(k => Object.keys(k)).filter(k => !/^(offset|computedOffset|easing|composite|transform|opacity)$/.test(k));
+      if (props.length) bad.add(`${who} animates ${[...new Set(props)]}`);
+      if (t instanceof SVGElement && t.ownerSVGElement) bad.add(who + ' is inside an SVG');
+      if (cs.filter !== 'none' || cs.mixBlendMode !== 'normal') bad.add(who + ' has a filter or a blend mode');
+    }
+    let loops = 0; window.requestAnimationFrame = f => { loops++; return raf(f); }; await sleep(400); window.requestAnimationFrame = raf;
+    if (loops > 2) bad.add(loops + ' frame callbacks in 0.4 s');
+    return [...bad];
+  }
+
   async function perfChecks(step) {
+    await step('frame budget: the road, standing and walking', async () => {
+      await DEV.toExterior({}); await sleep(900); const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
+      const walk = within(await walkCost(), BUDGET.walk); return walk === true || 'walking: ' + walk; });
+    await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
+      const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900);
+      const room = within(await frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
+      await toCombat({ mission: m }); await sleep(1500); const fight = within(await frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
+      const mb = canvasMB(); return mb < BUDGET.memory || `canvases hold ${mb.toFixed(0)} MB > ${BUDGET.memory} (docs/PERFORMANCE.md)`; });
+    await step('village at rest: only the compositor works', async () => {
+      await DEV.toVillage({ best: '3', up: '2' }); const bad = await villageWork(); return !bad.length || bad.slice(0, 4).join('; '); });
     await step('pace keeper: slow frames cost sharpness, calm ones give it back, a capped frame rate changes nothing', () => {
       const fill = () => [30, 24, 17][QUAL.step]; // a phone short of fill rate
       const a = paceRun(...times(7, fill)); if (a.slice(-1) !== '2') return 'slow phone: ' + a;
