@@ -718,13 +718,15 @@ body .modal:has(.person-win){max-width:none;border-radius:0;border-width:1px 0 0
 .person-say{color:#cdbf9f;font-style:italic;line-height:1.35}
 .person-ask{margin-top:6px}:is(.person-say,.person-ask){font-size:calc(16.5px*var(--ts,1))}
 .offers{display:grid;gap:8px;margin-top:10px}.offer-row{display:flex;flex-direction:column;gap:4px}
+.offer-off{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;grid-column:1/-1;padding:0 2px;color:#a49d8c;font-size:var(--fs-meta);line-height:1.4}
+.offer-off>b{font-weight:600}.offer-off .need{color:#ffd76a;font-size:inherit}
 .offer-row .need{padding:0 14px;color:#ffd76a;font-size:var(--fs-meta)}
 .person-win .foot{margin-top:8px;padding-top:2px;padding-bottom:calc(4px + var(--foot-pad,0px));border-top:0}
 @media (orientation:landscape){
  body .modal:has(.person-win){width:min(58%,600px);border-width:1px 1px 0 0}
 }
 @media (orientation:landscape) and (max-height:540px){
- .offers{grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:8px}.person-win .win-head{min-height:40px}
+ .offers{grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:8px}.offer-off~.offer-row{grid-column:1/-1}.person-win .win-head{min-height:40px}
  /* large text on a small phone's side: every line counts, and the cross closes the sheet as well */
  .ts-big .modal:has(.person-win){width:66%;padding-bottom:5px}.ts-big .offers{margin-top:4px}.ts-big .person-win .foot{display:none}
 }

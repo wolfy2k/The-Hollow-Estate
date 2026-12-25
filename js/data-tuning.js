@@ -183,9 +183,10 @@ const TUNE={
  // road's loot scale
  people:{from:1, chance:.7, where:{calm:.4,turning:.3,foes:.3}, // where: how often each kind of place is tried first
  
-  charcoal:{gold:45,food:1,light:40}, wounded:{bandage:1,stress:10}, messenger:{gold:100,light:4}, smuggler:{gold:70,legs:3},
-  scribe:{food:1,xp:1}, hurdy:{stress:12,ambush:.4,gold:35}, ferry:{gold:60,odds:[.4,.15,.2,.25]}, // crest or bust, trinket, gold, old boots
-  surgeon:{gold:60,stress:12,under:.8}, soldier:{food:2}},
+  charcoal:{gold:45,food:1,light:40}, wounded:{bandage:1,stress:10}, messenger:{gold:100,light:4}, smuggler:{gold:70,legs:3,stress:12},
+  scribe:{food:1,xp:1,stress:12}, hurdy:{stress:12,ambush:.4,gold:35}, ferry:{gold:60,hurt:.25,odds:[.4,.15,.2,.25]}, // odds: crest or bust, trinket, gold, old boots
+  surgeon:{gold:60,stress:12,under:.8,practice:.5,practiceStress:20,bandage:25}, soldier:{food:2,light:20}},
+  // second offers, only for who cannot pay (alt): stress, hurt (share of the fittest hero's HP), practice (share healed), light
  wager:{from:3, weight:14, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
   // THE STRETCH between two camps (owner 2026-12-25, js/expedition-paths.js): a long calm way (campGap minus one stops) without foes on a

@@ -83,14 +83,15 @@ async function campCare(w, p) {
 
 /** Somebody on the way (js/expedition-people.js): a careless player (w.sloppy) tosses a coin; the others take what helps now and can be spared. */
 function meetPerson(w, p) {
-  const ctx = w.ctx, E = ctx.EXP, r = ctx.personHere(); if (!r) return; const opts = ctx.PEOPLE[r.who].opts(), free = opts.map((o, i) => o.why ? -1 : i).filter(i => i >= 0); if (!free.length) return;
+  const ctx = w.ctx, E = ctx.EXP, r = ctx.personHere(); if (!r) return; const opts = ctx.personOpts(r.who), free = opts.map((o, i) => o.why ? -1 : i).filter(i => i >= 0); if (!free.length) return;
   if (w.met) w.met.push(r.who); if (w.sloppy) { if (w.srand() < 0.5) ctx.personTake(free[Math.floor(w.srand() * free.length)]); return; }
   const hs = ctx.partyHeroes(), low = Math.min(...hs.map(h => h.hp / ctx.maxHp(h))), stress = hs.reduce((a, h) => a + h.stress, 0) / hs.length, P = E.prov, can = i => free.includes(i), fit = fitAt(ctx, 2, 1), bet = r.wager;
   const good = bet && (bet.kind === 'hard' ? fitAt(ctx, 3, 1) <= 1 && low > 0.7 : bet.kind === 'quick' ? fit === 0 : low > 0.8 && fit === 0);
   const take = { gambler: () => good || (p.dodge && bet.kind === 'whole') ? 0 : -1, charcoal: () => E.torch > 60 ? -1 : can(0) && E.gold > 150 ? 0 : P.food > 2 ? 1 : -1, wounded: () => P.bandage > 1 ? 0 : -1,
     messenger: () => E.torch + 25 * P.oil > 90 ? 0 : -1, smuggler: () => low < 0.5 || E.torch + 25 * P.oil < 50 ? 0 : -1, scribe: () => P.food > 1 ? 0 : -1, hurdy: () => stress < 25 ? -1 : can(1) && E.gold > 100 ? 1 : 0,
-    ferry: () => E.gold > 200 ? 0 : -1, surgeon: () => 0, soldier: () => P.food > 3 ? 0 : -1 }[r.who]();
-  if (take >= 0 && can(take)) ctx.personTake(take);
+    ferry: () => E.gold > 200 ? 0 : -1, surgeon: () => opts.length > 1 || P.bandage < 2 ? 0 : -1, soldier: () => P.food > 3 ? 0 : -1 }[r.who]();
+  const alt = opts.findIndex(o => o.alt), spare = { smuggler: () => stress < 50 && (low < 0.5 || E.torch + 25 * P.oil < 50), scribe: () => stress < 25, ferry: () => low > 0.7, surgeon: () => stress < 60, soldier: () => E.torch + 25 * P.oil > 80 };
+  if (take >= 0 && can(take)) ctx.personTake(take); else if (alt >= 0 && can(alt) && spare[r.who]()) ctx.personTake(alt);
 }
 /** Play one road run from the party's current state (G already set up; ids = 4 ready heroes). Returns a record of the run. */
 export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {

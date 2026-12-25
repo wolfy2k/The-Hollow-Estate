@@ -7,7 +7,9 @@
   function placeCheck() {
     const seen = {}, spots = { calm: 0, turning: 0, foes: 0 }, T = TUNE.people; let met = 0, all = 0;
     for (let i = 0; i < 1500; i++) {
-      const c = i % 9, m = genExteriorMap(c), ps = m.rooms.filter(r => r.type === 'person');
+      const c = i % 9, later = c > 0 && i % 2 === 1, m = genExteriorMap(later ? c - 1 : c); // later: a camp reached on this trip
+      if (later) expandCrossroadsOn(m, m.rooms.find(r => r.camp === c).id);
+      const ps = m.rooms.filter(r => r.type === 'person' && r.depth > campDepthOf(c, m));
       if (ps.length > 1 || (ps.length && c < T.from)) return `${ps.length} people on the stretch behind Camp ${c}`;
       if (c >= T.from) { all++; met += ps.length; }
       for (const r of ps) {
@@ -16,6 +18,7 @@
         if (r.turning && !/Somebody/.test(extSignFull(r).lbl)) return 'a turning tells who waits there';
         if (['gambler', 'soldier'].includes(r.who) && !foes) return r.who + ' where no foes are left';
         if (r.who === 'gambler' && (c < TUNE.wager.from || !r.wager)) return 'a gambler without a wager, or too early';
+        if (r.who === 'gambler' && !later) return 'a gambler before the party has earned a stake';
         if (r.who === 'smuggler' && legsToCamp(r.id, m)[0] < T.smuggler.legs) return 'a path that saves nothing';
       }
     }
@@ -56,7 +59,7 @@
     const purse = () => JSON.stringify([EXP.gold, EXP.prov, partyHeroes().map(h => h.stress)]), dock = () => $('#action-bar [data-act=speakPerson]');
     for (const who of Object.keys(PEOPLE)) {
       for (let i = 0, n = 1; i < n; i++) {
-        const r = await meet(who); n = PEOPLE[who].opts().length;
+        const r = await meet(who); n = personOpts(who).length;
         if (!dock()) return who + ': no card in the dock';
         speakPerson(); const bs = $$('#modal-root [data-act=personTake]');
         if (bs.length !== n || bs[i].disabled) return who + ': the window';
@@ -78,6 +81,24 @@
     return true;
   }
 
+  /** Who cannot pay gives something of themselves: that offer shows only then, is the only one open, and does what it says. */
+  async function altCheck() {
+    const shown = who => { speakPerson(); const ts = $$('#modal-root .btn-offer').map(b => String(!b.disabled)).concat($$('#modal-root .offer-off').map(() => 'told')), cut = offersCut(); closeModal(); return cut || ts.join(); };
+    for (const who of ['smuggler', 'scribe', 'ferry', 'surgeon', 'soldier']) {
+      const r = await meet(who); if (shown() !== 'true') return `${who}: a party that can pay sees ` + shown();
+      EXP.gold = 0; EXP.prov.food = 0; if (shown() !== 'true,told') return `${who}: a poor party sees ` + shown();
+      const hp = partyHeroes().map(h => h.hp), st = partyHeroes()[0].stress, light = EXP.torch, exits = EXP.map.adj[EXP.room].length, T = TUNE.people[who]; personTake(1);
+      const now = partyHeroes(), ok = {
+        smuggler: () => now[0].stress > st && EXP.map.adj[EXP.room].length === exits + 1, scribe: () => now[0].stress > st && EXP.winXp >= 1,
+        ferry: () => now.filter((h, i) => h.hp < hp[i] && h.hp > 0).length === 1, surgeon: () => now[2].hp > hp[2] && now[2].hp < maxHp(now[2]) && now[2].stress > 50,
+        soldier: () => EXP.vanguard && EXP.torch === light - T.light
+      }[who]();
+      if (!r.cleared || !ok) return who + ': the second offer did not do what it said';
+    }
+    await meet('surgeon'); partyHeroes()[2].hp = maxHp(partyHeroes()[2]); const n = EXP.prov.bandage; personTake(0);
+    return EXP.prov.bandage === n + 1 || 'with nobody hurt he sells no bandage';
+  }
+
   /** What they leave behind: the messenger costs light and pays at the camp, the soldier takes one foe away, the map holds for the next
       stretch, a party that cannot pay is told why. */
   async function afterCheck() {
@@ -90,8 +111,8 @@
     await meet('wounded'); personTake(0); const end = stopsAhead(EXP.room).find(r => r.type === 'milestone');
     expandCrossroads(end.id); EXP.room = end.id; EXP.depth = end.depth; EXP.torch = 30; roadLook();
     if (!stopsAhead(end.id).every(r => r.known === 2)) return 'his map ends at the camp';
-    await meet('smuggler'); EXP.gold = 5; speakPerson(); const b = $('#modal-root [data-act=personTake]');
-    const told = b.disabled && /only 5g/.test($('#modal-root').textContent); closeModal(); if (!told) return 'a poor party is not told why';
+    await meet('smuggler'); EXP.gold = 5; speakPerson(); const b = $('#modal-root .offer-off');
+    const told = !!b && /only 5g/.test($('#modal-root').textContent); closeModal(); if (!told) return 'a poor party is not told why';
     await meet('soldier'); personTake(0); const f = EXP.map.rooms[EXP.room]; Object.assign(f, { type: 'battle', threat: 3, cleared: false });
     enterRoomCombat(); if (!await waitFor(() => EXP.combat, 6000)) return 'no fight';
     const n = EXP.combat.enemies.length; // Hard foes are foeMax, or a Revenant with two
@@ -102,6 +123,7 @@
     await step('people: one at most on a stretch, on the calm way, at a turning or among foes, everybody sooner or later', placeCheck);
     await step('people: every offer opens from the dock, takes its price, gives what it says, once', offerCheck);
     await step('people: the sheet shows what the party has, answers at once, takes no accidental tap', sheetCheck);
+    await step('people: who cannot pay is offered something else, and only then', altCheck);
     await step('people: messenger, map and soldier last as long as they should; a price too high says why', afterCheck);
   }
   Object.assign(DEV, { peopleChecks });

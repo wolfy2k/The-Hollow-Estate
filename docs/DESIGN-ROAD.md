@@ -43,6 +43,9 @@
   **Speaking** (owner 2026-12-25): a low sheet, never a full window: the person stays in sight above it (beside it on a wide screen). The whole offer is the
   button (`uiOffer`: + gives, − costs and how much the party has); nothing needs scrolling on a phone; the answer shows at once (`showEvent` `now`); taps count after 250 ms (`tapHold`).
   The smuggler's bought path is gold dots on the map.
+  **Who cannot pay gives something of themselves** (owner 2026-12-25), the worse deal, shown only when nothing else can be taken (`alt`, `personOpts`): smuggler and scribe
+  stress, woman with a hook HP of the fittest hero, surgeon half the healing and more fright, soldier light. With nobody badly hurt the surgeon sells a bandage. The gambler takes only
+  gold, so he stands only behind a camp reached on this trip: its pay is the stake.
 - **The wager** (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler: `js/expedition-wager.js`, numbers `TUNE.wager`): he stands behind Camp 3 or later, only where foes can still be reached, and
   comes `weight` 14 times as often as anybody else (nearly every trip has him somewhere; whether the party goes his way is its choice). **Every wager is about a fight**: the owner saw that "arrive whole" and "burn
   no oil" could be won by walking round the foes. *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes within 2 rounds more; the stretch ahead then has such a board), *whole*

@@ -1,4 +1,4 @@
-# js/expedition-people.js · 160 lines
+# js/expedition-people.js · 186 lines
 People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of
-Consts: PEOPLE:23
-Functions: peoplePrice:11 peopleShort:12 peopleNeeds:13 peopleHave:15 peopleGold:16 peopleFood:17 worstHurt:60 openPath:63 lureAmbush:67 openBasket:71 placePerson:76 personOnCalm:80 personAtTurning:84 personAmongFoes:87 personMoveIn:95-136 personHere:137 speakPerson:141 personTake:148 peoplePackHTML:153 escortArrive:158
+Consts: PEOPLE:25
+Functions: peoplePrice:11 peopleShort:12 peopleNeeds:13 peopleHave:15 peopleStress:16 peopleGold:17 peopleFood:18 worstHurt:63 surgeonOpts:66 surgeonSale:75 openPath:79 lureAmbush:83 openBasket:87 placePerson:92 personOnCalm:96 personAtTurning:100 personAmongFoes:103 personMoveIn:111-158 personHere:159 personOpts:162 speakPerson:165 personTake:173 peoplePackHTML:179 escortArrive:184

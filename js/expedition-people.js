@@ -13,17 +13,19 @@ const peopleShort=x=>EXP.gold<x?Tx('You carry only {x}g',{x:EXP.gold}):'';
 const peopleNeeds=(kind,n)=>(EXP.prov[kind]||0)<n?Tx('Not enough in the pack'):'';
 /* What an offer costs, and how much of it there is: gold, rations, bandages. */
 const peopleHave=kind=>Tx('you have {n}',{n:EXP.prov[kind]||0});
+const peopleStress=n=>['-',Tx('Every hero takes {n} stress',{n})];
 const peopleGold=x=>['-',`${x}g`,Tx('you carry {x}g',{x:EXP.gold})];
 const peopleFood=n=>['-',Txn(n,'{n} ration','{n} rations'),peopleHave('food')];
 /* ---- Who ----
    n: name · say: their words · about(): what they ask, in plain words · weight: how often against the others (1)
    ok(at): may they stand at this stop (at: {map, room, st, foes: foes still ahead, legs: fewest crossroads to the camp})
    opts(): the choices {t what the party does, fx what it gives and costs [+ - or '', words, how much of it there is],
-   why it cannot be taken, run() does it and returns the news} */
+   why it cannot be taken, run() does it and returns the news, alt: something of themselves instead of the price, the worse deal,
+   offered only when nothing else can be taken (personOpts)} */
 const PEOPLE=/** @type {Record<string,Person>} */({
  gambler:{n:Tx('Gambler'),weight:TUNE.wager.weight,
   say:Tx('“You look like people who still have something to lose. Good. Those are the only ones worth playing with.”'),
-  ok:at=>at.st>=TUNE.wager.from&&at.foes,
+  ok:at=>at.st>=TUNE.wager.from&&at.foes&&at.st>(at.map.rooms[0].camp||0), // the first camp's pay is what they can stake
   about:()=>wagerGoal(EXP.map.rooms[EXP.room].wager),opts:()=>[wagerChoice()]},
  charcoal:{n:Tx('Charcoal burner'),say:Tx('“Forty winters I made fire out of trees. Yours is nearly out, dear. Hold it still.”'),
   opts:()=>{ const T=TUNE.people.charcoal,x=peoplePrice(T.gold),full=EXP.torch>=95?Tx('The lantern is full'):'',
@@ -39,7 +41,7 @@ const PEOPLE=/** @type {Record<string,Person>} */({
    return [{t:Tx('Dress his leg'),fx:[map,['-',Txn(T.bandage,'{n} bandage','{n} bandages'),peopleHave('bandage')]],
      why:peopleNeeds('bandage',T.bandage),run:()=>{ EXP.prov.bandage-=T.bandage; see();
       return Tx('He copies the road onto your map with a shaking hand.'); }},
-    {t:Tx('Take the map from him'),fx:[map,['-',Tx('Every hero takes {n} stress',{n:T.stress})]],
+    {t:Tx('Take the map from him'),fx:[map,peopleStress(T.stress)],
      run:()=>{ partyHeroes().forEach(h=>addStress(h,T.stress,'the traveller')); see();
       return Tx('He does not even hold on to it. Nobody speaks for a while.'); }}]; }},
  messenger:{n:Tx('Old messenger'),say:Tx('“The next camp, that is all I ask. I would go alone. My legs have asked me not to.”'),
@@ -50,15 +52,29 @@ const PEOPLE=/** @type {Record<string,Person>} */({
     return Tx('He shoulders his bag and falls in behind the last hero.'); }}]; }},
  smuggler:{n:Tx('Smuggler'),say:Tx('“The road is for people who want to be seen.”'),
   ok:at=>at.legs>=TUNE.people.smuggler.legs,
-  opts:()=>{ const x=peoplePrice(TUNE.people.smuggler.gold); return [{t:Tx('Pay for her path'),
-   fx:[['+',Tx('A path from here straight to the next camp: one crossroads')],peopleGold(x),
-    ['',Tx('You may still go the other way')]],
-   why:peopleShort(x),run:()=>{ EXP.gold-=x; openPath(); return Tx('She points between two spruces that look like all the others.'); }}]; }}
+  opts:()=>{ const T=TUNE.people.smuggler,x=peoplePrice(T.gold),way=['+',Tx('A path from here straight to the next camp: one crossroads')];
+   return [{t:Tx('Pay for her path'),fx:[way,peopleGold(x),['',Tx('You may still go the other way')]],
+   why:peopleShort(x),run:()=>{ EXP.gold-=x; openPath(); return Tx('She points between two spruces that look like all the others.'); }},
+   {alt:true,t:Tx('Carry her load'),fx:[way,peopleStress(T.stress)],run:()=>{ partyHeroes().forEach(h=>addStress(h,T.stress,'the load'));
+     openPath(); return Tx('It is heavy, and something in it moves. Nobody asks. The path is where she said.'); }}]; }}
 });
 /* ---- What their offers do ---- */
 /** The hero in most need of a surgeon, or undefined when nobody lacks much. */
 function worstHurt(){ return partyHeroes().filter(h=>h.hp<maxHp(h)*TUNE.people.surgeon.under)
  .sort((a,b)=>a.hp/maxHp(a)-b.hp/maxHp(b))[0]; }
+/** What the surgeon does for the hero in most need: for gold all of it, for nothing he only practises. */
+function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=Math.ceil(left*T.practice),who=heroT(h);
+ const treat=(n,stress)=>{ h.hp+=n; addStress(h,stress,'the surgeon'); SFX.heal(); };
+ return [{t:Tx('Let him treat {h}',who),fx:[['+',Tx('{h} is healed fully (+{n} HP)',{...who,n:left})],peopleGold(x),
+   ['-',Tx('The patient takes {n} stress',{n:T.stress})]],why:peopleShort(x),
+   run:()=>{ EXP.gold-=x; treat(left,T.stress); return Tx('{h} is whole again, and would rather not talk about it.',who); }},
+  {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds (+{n} HP)',{...who,n:half})],
+   ['-',Tx('The patient takes {n} stress',{n:T.practiceStress})]],
+   run:()=>{ treat(half,T.practiceStress); return Tx('“Interesting,” he says, far too often.'); }}]; }
+/** Nobody to cut: he sells a bandage. */
+function surgeonSale(x){ return {t:Tx('Buy a bandage'),fx:[['+',Tx('A bandage for the pack'),peopleHave('bandage')],peopleGold(x)],
+ why:EXP.prov.bandage>=PROVISIONS.bandage.max?Tx('No room for more bandages'):peopleShort(x),
+ run:()=>{ EXP.gold-=x; EXP.prov.bandage=(EXP.prov.bandage||0)+1; return Tx('He looks you over once more, clearly disappointed.'); }}; }
 /** The smuggler's path: one more way on from this stop, straight to the camp the stretch ends at. */
 function openPath(){ const M=EXP.map,room=M.rooms[EXP.room],camp=stopsAhead(EXP.room).find(r=>r.type==='milestone');
  if(!camp)return;
@@ -104,7 +120,11 @@ Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
    fx:[['+',Tx('{n} XP for every hero, when you come home',{n:T.xp})],peopleFood(T.food)],
    why:!(EXP.wins>0)?Tx('You have won no fight on this expedition yet'):peopleNeeds('food',T.food),
    run:()=>{ EXP.prov.food-=T.food; EXP.winXp=(EXP.winXp||0)+T.xp;
-    return Tx('Told aloud, it all makes more sense: +{n} XP for every hero at home.',{n:T.xp}); }}]; }},
+    return Tx('Told aloud, it all makes more sense: +{n} XP for every hero at home.',{n:T.xp}); }},
+   {alt:true,t:Tx('Tell him what you fear'),
+    fx:[['+',Tx('{n} XP for every hero, when you come home',{n:T.xp})],peopleStress(T.stress)],
+    run:()=>{ partyHeroes().forEach(h=>addStress(h,T.stress,'the telling')); EXP.winXp=(EXP.winXp||0)+T.xp;
+     return Tx('He writes it all down and does not look up once.'); }}]; }},
  hurdy:{n:Tx('Hurdy-gurdy man'),say:Tx('“I do not see you, but I hear people who have not slept. Sit. It is a short tune.”'),
   opts:()=>{ const T=TUNE.people.hurdy,x=peoplePrice(T.gold),ease=['+',Tx('Every hero sheds {n} stress',{n:T.stress})];
    const play=()=>partyHeroes().forEach((h,i)=>{ const was=h.stress,pp=partyPos(i); h.stress=Math.max(0,h.stress-T.stress);
@@ -115,37 +135,43 @@ Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
     {t:Tx('Pay him to play softly'),fx:[ease,peopleGold(x)],why:peopleShort(x),
      run:()=>{ EXP.gold-=x; play(); return Tx('He plays so softly that only you can hear it.'); }}]; }},
  ferry:{n:Tx('Woman with a hook'),say:Tx('“The river keeps what it takes. I ask it nicely. What is in the basket? Wet things.”'),
-  opts:()=>{ const x=peoplePrice(TUNE.people.ferry.gold); return [{t:Tx('Buy the basket unseen'),
-   fx:[['+',Tx('A crest or a bust, a trinket, gold, or old boots')],peopleGold(x)],why:peopleShort(x),
-   run:()=>{ EXP.gold-=x; return openBasket(); }}]; }},
+  opts:()=>{ const T=TUNE.people.ferry,x=peoplePrice(T.gold),basket=['+',Tx('A crest or a bust, a trinket, gold, or old boots')];
+   const h=partyHeroes().slice().sort((a,b)=>b.hp-a.hp)[0],n=Math.min(h.hp-1,Math.round(maxHp(h)*T.hurt));
+   return [{t:Tx('Buy the basket unseen'),fx:[basket,peopleGold(x)],why:peopleShort(x),
+   run:()=>{ EXP.gold-=x; return openBasket(); }},
+   {alt:true,t:Tx('Help her pull'),
+    fx:[basket,['-',Tx('{h} loses {n} HP to the ice',{...heroT(h),n})]],why:n<1?Tx('Nobody has the strength'):'',
+    run:()=>{ h.hp-=n; return openBasket(); }}]; }},
  surgeon:{n:Tx('Barber-surgeon'),say:Tx('“Which of you is dying? No, do not tell me. I like to guess.”'),
-  opts:()=>{ const T=TUNE.people.surgeon,x=peoplePrice(T.gold),h=worstHurt(),left=h?maxHp(h)-h.hp:0;
-   return [{t:h?Tx('Let him treat {h}',heroT(h)):Tx('Let him treat you'),
-   fx:[['+',h?Tx('{h} is healed fully (+{n} HP)',{...heroT(h),n:left}):Tx('The worst wounded hero is healed fully')],peopleGold(x),
-    ['-',Tx('The patient takes {n} stress',{n:T.stress})]],
-   why:!h?Tx('Nobody is badly hurt'):peopleShort(x),
-   run:()=>{ EXP.gold-=x; h.hp=maxHp(h); addStress(h,T.stress,'the surgeon'); SFX.heal();
-    return Tx('{h} is whole again, and would rather not talk about it.',heroT(h)); }}]; }},
+  opts:()=>{ const T=TUNE.people.surgeon,h=worstHurt(); return h?surgeonOpts(h,T):[surgeonSale(peoplePrice(T.bandage))]; }},
  soldier:{n:Tx('Stray soldier'),ok:at=>at.foes,
   say:Tx('“I do not beg. I am between wars. For a meal I walk ahead of you a while.”'),
   opts:()=>{ const T=TUNE.people.soldier; return [{t:Tx('Feed him'),
    fx:[['+',Tx('He goes ahead: one foe fewer in your next fight on a signpost')],peopleFood(T.food)],
    why:EXP.vanguard?Tx('Somebody already walks ahead of you'):peopleNeeds('food',T.food),
-   run:()=>{ EXP.prov.food-=T.food; EXP.vanguard=true; return Tx('He eats standing, wipes the bowl with snow and is gone.'); }}]; }}
+   run:()=>{ EXP.prov.food-=T.food; EXP.vanguard=true; return Tx('He eats standing, wipes the bowl with snow and is gone.'); }},
+   {alt:true,t:Tx('Share your light'),fx:[['+',Tx('He goes ahead: one foe fewer in your next fight on a signpost')],
+     ['-',Tx('{n} light',{n:T.light}),Tx('you have {n}',{n:Math.round(EXP.torch)})]],
+    why:EXP.vanguard?Tx('Somebody already walks ahead of you'):EXP.torch<T.light?Tx('The lantern is too low to share'):'',
+    run:()=>{ EXP.torch-=T.light; EXP.vanguard=true; return Tx('He lights his stub of a candle from yours and goes ahead.'); }}]; }}
 }));
 /* ---- The window ---- */
 function personHere(){ const r=EXP&&!EXP.over&&!EXP.combat&&!EXP.roadLeg&&EXP.map.rooms[EXP.room];
  return r&&r.type==='person'&&!r.cleared?r:null; }
+/** What this person offers now: something of the party's own instead of the price only when nothing else can be taken. */
+function personOpts(who){ const all=PEOPLE[who].opts(),main=all.filter(o=>!o.alt); return main.some(o=>!o.why)?main:all; }
 /** Speak to whoever stands here: a low sheet with their words and the offer; they themselves stay in sight above it (beside it when the
     screen is wide). Their line on the message panel goes, and a second tap of the same finger takes nothing. */
-function speakPerson(){ const r=personHere(); if(!r||scene().busy)return; SFX.click(); const P=PEOPLE[r.who],opts=P.opts();
+function speakPerson(){ const r=personHere(); if(!r||scene().busy)return; SFX.click(); const P=PEOPLE[r.who],opts=personOpts(r.who);
  MSG.line=null; msgSync();
  modal(`<div class="vmodal person-win">${uiHead(P.n)}<p class="person-say">${P.say}</p>${
    P.about?`<p class="person-ask">${P.about()}</p>`:''}
-  <div class="offers" style="--n:${opts.length}">${opts.map((o,i)=>uiOffer({...o,act:'personTake',a1:i})).join('')}</div>
+  <div class="offers" style="--n:${opts.length}">${opts.map((o,i)=>uiOffer({...o,act:'personTake',a1:i,
+   brief:!!o.why&&opts.some(x=>x.alt&&!x.why)})).join('')}</div>
   ${uiFoot([{label:Tx('Walk on'),act:'closeModal',flat:true}])}</div>`); tapHold($('#modal-root .modal-wrap')); }
 /** Take the offer: it is done, a line says what came of it, and they have nothing more to say. */
-function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who],o=P.opts()[+i]; closeModal(); if(!o||o.why)return;
+function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who],o=personOpts(r.who)[+i];
+ closeModal(); if(!o||o.why)return;
  r.cleared=true; const news=o.run(); SFX.coin(); expLog(`${P.n}: ${news}`);
  if(r.who!=='gambler')showEvent(P.n,news,{icon:'traveller',chips:gainTake(),now:true});
  save(); updateHUD(); hint(walkOnHint()); }

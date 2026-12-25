@@ -144,8 +144,10 @@ function uiBtn(o){ const c=['btn'];
  const lbl=o.icon?barIcon(o.icon)+(o.label?`<span class="btn-lbl">${o.label}</span>`:''):o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
 /** An offer that is its own button: its name over what it gives and costs. t: what the party does; fx: [kind '+' (gain) | '-' (cost) |
- *  '' (a note), words, how much of it the party has]; why: the reason it cannot be taken, under the button and never dimmed. */
-function uiOffer({t,fx,why='',act,a1}){
+ *  '' (a note), words, how much of it the party has]; why: the reason it cannot be taken, under the button and never dimmed;
+ *  brief: it cannot be taken and another one can: only its name, its price and the reason, on a quiet line, no button. */
+function uiOffer({t,fx,why='',act,a1,brief=false}){
+ if(brief)return `<p class="offer-off"><b>${t}</b> <span>${fx.filter(f=>f[0]==='-').map(f=>f[1]).join(' · ')}</span> ${needText(why)}</p>`;
  const kind={'+':['pos','+',Tx('Gain')],'-':['neg','−',Tx('Cost')],'':['inf','','']};
  const line=([k,x,own])=>{ const [cls,mark,word]=kind[k]; return `<span class="${cls}"><i aria-hidden="true">${mark}</i><span>${
   word?`<span class="sr-only">${word}: </span>`:''}${x}${own&&!why?` <small>${own}</small>`:''}</span></span>`; };
