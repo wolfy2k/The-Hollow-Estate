@@ -138,6 +138,7 @@ function extShoreY(wx,base){ return base+Math.sin(wx*.011)*3.6+Math.sin(wx*.029+
 /** The stream below the road: top of its bank, of the water, bottom, height of what it mirrors. Null where the screen ends above it. */
 function extStream(){ const bankTop=FLOOR+16,waterTop=FLOOR+27,botY=VH+54; if(waterTop>=VH+20)return null;
  return {bankTop,waterTop,botY,refH:Math.min(130,Math.max(48,botY-waterTop))}; }
+const EXT_WATER_RIDGE=116; // height of the wood mirrored in the stream
 /* Layer 7: the winter stream. Its dark water with the sky and the woods mirrored in it. */
 function extDrawWater(ctx,camX,band){ const S=extStream(); if(!S)return; const {bankTop,waterTop,botY,refH}=S;
  const wg=ctx.createLinearGradient(0,waterTop-4,0,botY);
@@ -148,7 +149,7 @@ function extDrawWater(ctx,camX,band){ const S=extStream(); if(!S)return; const {
  skyRef.addColorStop(0,band===0?'rgba(166,136,144,.22)':band===1?'rgba(74,176,178,.24)':'rgba(72,106,148,.16)');
  skyRef.addColorStop(.55,'rgba(36,64,102,.08)'); skyRef.addColorStop(1,'rgba(8,16,30,0)');
  ctx.fillStyle=skyRef; ctx.fillRect(-VW,waterTop-6,VW*3,refH+6);
- const rTile=extRidgeTile(1,116,band),s1=camX*.30;
+ const rTile=extRidgeTile(1,EXT_WATER_RIDGE,band),s1=camX*.30;
  ctx.save(); ctx.translate(0,waterTop+refH*.90); ctx.scale(1,-1); ctx.globalAlpha=.32;
  for(let k=Math.floor((s1-24)/rTile.width);k*rTile.width-s1<VW+24;k++)
   ctx.drawImage(rTile,k*rTile.width-s1,0,rTile.width,refH*.90);

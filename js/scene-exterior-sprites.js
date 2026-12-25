@@ -6,15 +6,14 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _extSky=null,_extSkyKey=''; const EXT_MTN=/** @type {Map<string,any>} */(new Map());
-onCanvasesLost(()=>{ _extSky=null; EXT_MTN.clear(); });
+const EXT_SKY=/** @type {Map<string,any>} */(new Map()),EXT_MTN=/** @type {Map<string,any>} */(new Map());
+onCanvasesLost(()=>{ EXT_SKY.clear(); EXT_MTN.clear(); });
 function extHash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 /* Pre-baked vertical winter sky per depth band:
    0 = Village Dusk (amber-violet twilight), 1 = High Ridge (boreal aurora base),
    2 = Mountain Storm (brooding indigo-slate blizzard). */
 function extSkyCache(w,h,band){
- const key=w+'x'+h+'|'+band;
- if(_extSky&&_extSkyKey===key)return _extSky;
+ const kind=w+'|'+band,old=extLike(EXT_SKY,kind,h); if(old)return old; // always drawn at its full size
  const c=document.createElement('canvas'); c.width=w; c.height=h;
  const g=c.getContext('2d');
  const sky=g.createLinearGradient(0,0,0,h);
@@ -67,7 +66,7 @@ function extSkyCache(w,h,band){
  hg.addColorStop(0,'rgba(168,204,238,0)');
  hg.addColorStop(1,`rgba(168,204,238,${band===0?.20:band===1?.26:.19})`);
  g.fillStyle=hg; g.fillRect(0,h*.56,w,h*.44);
- _extSky=c; _extSkyKey=key; return c;
+ if(EXT_SKY.size>1)EXT_SKY.delete(EXT_SKY.keys().next().value); EXT_SKY.set(kind+'|'+h,c); return c;
 }
 /* Mountain mass vertical gradient shared by the rolling ridge and the main massif. */
 function extMtnGrad(g,y0,y1,band){
@@ -183,10 +182,11 @@ function extPeakSprite(h,band){
  const tipY=extPeakTower(g,peakX,peakY,h,band);
  return {canvas:c,peakW,peakX,tipY};
 }
-/* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique main-peak sprite. */
-function extMountainCache(h,band){
- const tileW=1680,key=tileW+'x'+h+'|'+band;
- if(EXT_MTN.has(key))return EXT_MTN.get(key);
+/* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique main-peak sprite; h: the height they were
+   painted at, drawn at the one asked for (extLike). */
+function extMountainCache(h,band){ return extLike(EXT_MTN,'m'+band,h)||runSteps(extMountainSteps(h,band)); }
+function* extMountainSteps(h,band){
+ const tileW=1680;
  const baseY=h;
  // distant pale mountain range behind the main peak
  const far=document.createElement('canvas'); far.width=tileW; far.height=h;
@@ -200,6 +200,7 @@ function extMountainCache(h,band){
  fg.lineTo(tileW,baseY); fg.closePath();
  fg.fillStyle=band===0?'rgba(54,66,92,.54)':band===1?'rgba(26,56,80,.52)':'rgba(24,37,56,.62)';
  fg.fill();
+ yield;
  // closer dark Bohemian foothill ridge + valley mist (tiled in front of the main peak's lower flanks)
  const ridge=document.createElement('canvas'); ridge.width=tileW; ridge.height=h;
  const rg=ridge.getContext('2d');
@@ -228,8 +229,8 @@ function extMountainCache(h,band){
  mist.addColorStop(.68,`rgba(142,182,222,${band===2?.24:.20})`);
  mist.addColorStop(1,'rgba(14,24,40,.42)');
  rg.fillStyle=mist; rg.fillRect(0,h*.62,tileW,h*.38);
- const jp=extPeakSprite(h,band);
- const out={far,ridge,tileW,peak:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
+ yield; const jp=extPeakSprite(h,band);
+ const out={h,far,ridge,tileW,peak:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
  while(EXT_MTN.size>1)EXT_MTN.delete(EXT_MTN.keys().next().value); // this region's and the next one's
- EXT_MTN.set(key,out); return out;
+ EXT_MTN.set('m'+band+'|'+h,out); return out;
 }

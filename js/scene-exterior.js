@@ -11,6 +11,8 @@ function extHorY(){
  return PORTRAIT?L.stageTop+(EFLOOR-L.stageTop)*.62
   :L.stageTop+(FLOOR-L.stageTop)*(SHORT?.44:.46);
 }
+/** The region of the road: its first, second or third stretch of country. */
+const extBand=depth=>Math.min(2,Math.floor((depth||0)/4));
 function extWrap(v,p){ return ((v%p)+p)%p; }
 /* Gather active warm world light sources (party lantern, signpost, fire/shrine/milestone) for water reflections. */
 function extSceneLights(s){
@@ -52,7 +54,7 @@ function extSceneLights(s){
 /* Main Kingdom Two Crowns horizontal background pass (called from drawBG when isExterior()). While the party stands, all that does
    not move is kept in three stills (bgLayers), and only the live lights between them are drawn. */
 function drawExteriorBG(ctx,t,dt){
- const s=scene(),camX=s.camX||0,horY=extHorY(),band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
+ const s=scene(),camX=s.camX||0,horY=extHorY(),band=extBand(EXP&&EXP.depth);
  const camp=extCampAmount(s),my=bgBleed(s).y;
  const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp),.28,camp.amt>.01?g=>extCampWash(g,s,camp):null,true);
  B.layer('sky',-my,FLOOR+24+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY),Math.round(horY)+24);
@@ -79,7 +81,7 @@ const RAMP_DRIFT='0:214,234,254:1 1:210,232,252:0';
 /* Foreground pass drawn IN FRONT OF heroes: organic parallax trunks, reeds, spindrift, flare. */
 function drawExteriorForeground(ctx,t,dt){
  const s=scene(),rm=reducedMotion(),camX=s.camX||0,walkA=clamp(s.walking||0,0,1);
- const band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
+ const band=extBand(EXP&&EXP.depth);
  const sway=rm?0:Math.sin(t*.85)*3,bough=extBoughSprite(),bs=PORTRAIT?.58:1;
  const topY=Math.min(L.stageTop-84,-4); // they hang from the screen's edge: under a tall top bar their flat upper end would show
  ctx.save();

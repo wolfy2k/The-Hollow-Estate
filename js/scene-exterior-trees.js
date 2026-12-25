@@ -3,8 +3,9 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _extRidges={},_extPines=null,_extBirches=null,_extWalls=null,_extBough=null,_extWood=/** @type {any} */(null);
-onCanvasesLost(()=>{ _extRidges={}; _extPines=_extBirches=_extWalls=_extBough=_extWood=null; });
+const EXT_RIDGE=/** @type {Map<string,HTMLCanvasElement>} */(new Map());
+let _extPines=null,_extBirches=null,_extWalls=null,_extBough=null,_extWood=/** @type {any} */(null);
+onCanvasesLost(()=>{ EXT_RIDGE.clear(); _extPines=_extBirches=_extWalls=_extBough=_extWood=null; });
 /** The pines and the birches on one canvas c, and the place of each kind on it. */
 function extWood(){ if(_extWood)return _extWood; const rows=[extPineCache(),extBirchCache()],c=document.createElement('canvas');
  c.width=Math.max(...rows.map(r=>r.length*(r[0].width+2))); c.height=rows.reduce((h,r)=>h+r[0].height+2,0);
@@ -12,10 +13,14 @@ function extWood(){ if(_extWood)return _extWood; const rows=[extPineCache(),extB
  const [pines,birches]=rows.map(r=>{ const at=r.map((p,i)=>({x:i*(p.width+2),y,w:p.width,h:p.height}));
   r.forEach((p,i)=>g.drawImage(p,at[i].x,y)); y+=r[0].height+2; for(const p of r)p.width=p.height=0; return at; });
  _extPines=_extBirches=null; return (_extWood={c,pines,birches}); }
-/* Seamless tiling distant conifer ridges with ragged organic tree crowns. */
+/** A picture of kind `kind` painted for nearly the height h (key: kind|height). The stage changes its measures by a few pixels all
+ *  the time (a fight, a bar of the browser, larger text): what stands far away is then stretched a little, never painted anew. */
+function extLike(map,kind,h){
+ for(const [k,v] of map){ const i=k.lastIndexOf('|'); if(k.slice(0,i)===kind&&Math.abs(+k.slice(i+1)/h-1)<.1)return v; }
+ return null; }
+/* Seamless tiling distant conifer ridges with ragged organic tree crowns; drawn at the height asked for (extLike). */
 function extRidgeTile(layer,h,band){
- const tileW=layer===0?1024:960,key=layer+'|'+h+'|'+band;
- if(_extRidges[key])return _extRidges[key];
+ const tileW=layer===0?1024:960,kind=layer+'|'+band,old=extLike(EXT_RIDGE,kind,h); if(old)return old;
  const c=document.createElement('canvas'); c.width=tileW; c.height=h;
  const g=c.getContext('2d'),baseY=h;
  const hillAt=x=>{
@@ -58,7 +63,8 @@ function extRidgeTile(layer,h,band){
  mg.addColorStop(.72,`rgba(124,166,208,${layer===0?.22:.15})`);
  mg.addColorStop(1,'rgba(10,18,32,0)');
  g.fillStyle=mg; g.fillRect(0,h*.52,tileW,h*.48);
- _extRidges[key]=c; return c;
+ if(EXT_RIDGE.size>8)EXT_RIDGE.delete(EXT_RIDGE.keys().next().value); // three a region, two regions
+ EXT_RIDGE.set(kind+'|'+h,c); return c;
 }
 /* Painterly wind-sculpted Bohemian winter spruces (6 asymmetric silhouettes, organic boughs). */
 function extPineCache(){

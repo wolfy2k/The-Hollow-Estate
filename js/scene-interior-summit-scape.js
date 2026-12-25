@@ -15,17 +15,23 @@ const SUM_SKY=[['#060a1a','#13214a','#3a4f7c','#8597ba'],['#080c18','#18223a','#
 /** '#rrggbb' -> [r,g,b]; and the same colour at alpha a. */
 function sumRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
 function hexA(h,a){ return `rgba(${sumRgb(h).join()},${a})`; }
-/** A baked tile (LRU), keyed by its kind and the screen size. */
-function sumTile(key,w,h,draw,px=1){ const k=key+'|'+VW+'x'+VH; let c=SUM_TILE.get(k); if(c)return c;
- c=document.createElement('canvas'); const W=Math.ceil(w),H=Math.max(1,Math.ceil(h)); c.width=W*px; c.height=H*px;
- const q=c.getContext('2d'); if(q){ q.scale(px,px); draw(q,W,H); } if(SUM_TILE.size>24)SUM_TILE.delete(SUM_TILE.keys().next().value);
-  SUM_TILE.set(k,c); return c; }
+/** A baked tile, keyed by its kind and the screen size; the longest unused go first. draw may be a generator: each of its steps is
+ *  a frame's work when the tile is made ready ahead (summitAhead), like the sprites of campBake. */
+function sumTile(key,w,h,draw,px=1){ return sumKept(key+'|'+VW+'x'+VH,w,h,draw,px); }
+function sumKept(k,w,h,draw,px){ let b=SUM_TILE.get(k);
+ if(b)SUM_TILE.delete(k);
+ else{ const c=document.createElement('canvas'),W=Math.ceil(w),H=Math.max(1,Math.ceil(h)); c.width=W*px; c.height=H*px;
+  b={key:k,c,px,wide:true,job:sumPaint(c,W,H,draw,px)}; if(SUM_TILE.size>25)SUM_TILE.delete(SUM_TILE.keys().next().value); }
+ SUM_TILE.set(k,b); if(b.job){ if(AHEAD.bakes)AHEAD.bakes.push(b); else{ aheadLate(k,b.due,/^prop:/); while(!campBakeStep(b)); } }
+ return b.c; }
+function* sumPaint(c,W,H,draw,px){ const q=c.getContext('2d'); if(!q)return; q.scale(px,px);
+ const it=draw(q,W,H); if(it&&it.next)yield* it; yield; }
 /** Fade a baked tile out towards its foot, from f (0..1 of its height) down: no hard edge where it ends. */
 function sumFadeFoot(q,w,H,f){ q.globalCompositeOperation='destination-in';
  intFade(q,0,0,w,H,0,H*f,0,H,[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]); q.globalCompositeOperation='source-over'; }
-/** Lay a tile across the screen, scrolled by par of camX, its top at y. */
-function sumScroll(ctx,c,camX,par,y,px=1){ const w=c.width/px,o=extWrap(camX*par,w);
- for(let x=-o;x<VW;x+=w)ctx.drawImage(c,x,y,w,c.height/px); }
+/** Lay a tile across the screen, scrolled by par of camX, its top at y (h: how tall, if not as it was painted). */
+function sumScroll(ctx,c,camX,par,y,px=1,h=c.height/px){ const w=c.width/px,o=extWrap(camX*par,w);
+ for(let x=-o;x<VW;x+=w)ctx.drawImage(c,x,y,w,h); }
 /** A jagged skyline that wraps over a tile w wide: the highest of its peaks [cx,height,halfWidth] at x, with notches. */
 function sumRidgeY(x,peaks,w,base,jag,seed){ let y=0;
  for(const [cx,hh,hw] of peaks)for(const o of [-w,0,w]){ const d=Math.abs(x-cx-o)/hw; if(d<1)y=Math.max(y,hh*(1-d)*(1-d*.3)); }
@@ -107,11 +113,11 @@ function sumTreeline(q,pts,size,col,rime,seed){ q.fillStyle=col;
  q.fillStyle=col; } } }
 /** Two rows of low rolling ranges: Jizera hills and the Bohemian uplands, long and rounded, blue with haze. */
 function sumFarTile(band,horY){ const h=Math.max(70,(horY-L.stageTop)*.42);
- return sumTile('far'+band,2000,h,(q,w,H)=>{ const P=SUM_SKY[band];
+ return sumTile('far'+band,2000,h,function*(q,w,H){ const P=SUM_SKY[band];
   const a=sumPeaks(5,w,H,.35,.75,380,620,11),pa=sumRidge(q,w,H,a,2,3,intMix(sumRgb(P[2]),.8));
-  sumTreeline(q,pa.filter((_,k)=>k%2===0),3.5,intMix(sumRgb(P[2]),.8),null,5);
+  sumTreeline(q,pa.filter((_,k)=>k%2===0),3.5,intMix(sumRgb(P[2]),.8),null,5); yield;
   const b=sumPeaks(4,w,H,.12,.42,300,560,31),pb=sumRidge(q,w,H,b,2,7,intMix(sumRgb(P[2]),.55));
-  sumTreeline(q,pb.filter((_,k)=>k%2===0),5,intMix(sumRgb(P[2]),.55),null,9);
+  sumTreeline(q,pb.filter((_,k)=>k%2===0),5,intMix(sumRgb(P[2]),.55),null,9); yield;
   intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,hexA(P[3],band===2?.6:.3)]]); sumFadeFoot(q,w,H,.7); }); }
 /** The Giant Mountains (Krkonoše) far off on the horizon, as seen from the summit: a long white wall under the moon, the cone
  *  of Sněžka standing out of it. Lost in the storm at the top. */
@@ -156,21 +162,21 @@ function sumConifer(q,x,y,h,col,frost){ const w=h*.3,n=4; q.beginPath(); q.moveT
  q.fillStyle=frost; for(let i=1;i<=n;i++){ const f=i/n; q.fillRect(x-w*f,y-h+h*f-h*.035,w*f*1.2,h*.035); } q.restore(); }
 /** Wooded foothills in the valley: dark rounded lumps edged with tiny trees, lights tucked between them. */
 function sumFoothillTile(band,horY){ const h=Math.max(50,(FLOOR-horY)*.42);
- return sumTile('foot'+band,1800,h,(q,w,H)=>{ const pk=sumPeaks(6,w,H,.3,.75,160,320,61),col=band===2?'#2c343f':'#18202e';
-  const pts=sumRidge(q,w,H,pk,3,5,col); for(let k=0;k<pts.length;k+=1)if(extHash(k*1.3)>.3)
-   sumConifer(q,pts[k][0],pts[k][1]+2,5+5*extHash(k*2.7),col,'rgba(190,206,230,.3)');
+ return sumTile('foot'+band,1800,h,function*(q,w,H){ const pk=sumPeaks(6,w,H,.3,.75,160,320,61),col=band===2?'#2c343f':'#18202e';
+  const pts=sumRidge(q,w,H,pk,3,5,col); for(let k=0;k<pts.length;k+=1){ if(k%60===59)yield; if(extHash(k*1.3)>.3)
+   sumConifer(q,pts[k][0],pts[k][1]+2,5+5*extHash(k*2.7),col,'rgba(190,206,230,.3)'); }
   intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(0,0,0,0)'],[1,'rgba(12,16,26,.5)']]);
   sumFadeFoot(q,w,H,.55); }); }
 /** The mountain's own shoulder going down to the valley: a long gentle slope dense with spruce, rimed on the windward side,
  *  its skyline lumpy with crowns. The higher the clearing, the lower and barer this slope looks. */
 function sumForestTile(band,horY){ const h=Math.max(120,FLOOR-horY);
- return sumTile('forest'+band,1600,h,(q,w,H)=>{ const pk=sumPeaks(3,w,H,.5,.86-band*.14,520,820,23);
+ return sumTile('forest'+band,1600,h,function*(q,w,H){ const pk=sumPeaks(3,w,H,.5,.86-band*.14,520,820,23);
   const pts=sumRidge(q,w,H,pk,4,9,band===2?'#2a323c':'#202c3e'),gap=[8,13,24][band];
   for(let x=0;x<w;x+=gap*(.6+.8*extHash(x*.13))){ const y=sumRidgeY(x,pk,w,H,4,9)+3,th=(10+14*extHash(x*.71))*(1-band*.2);
    if(extHash(x*.37)<band*.3)continue; sumConifer(q,x,y,th,band===2?'#2a323c':'#202c3e','rgba(178,196,224,.24)'); }
-  q.save(); intPoly(q,[[0,H+2],...pts,[w,H+2]]); q.clip();
+  yield; q.save(); intPoly(q,[[0,H+2],...pts,[w,H+2]]); q.clip();
   for(let r=1;r<11;r++){ const dy=r*H/12,sz=9+r*2.6,k=r/10; // crowns down the slope: nearer = bigger, darker
    const col=intMix([34-20*k,46-26*k,66-36*k],1),fr=`rgba(178,196,224,${(.2-.1*k+band*.06).toFixed(2)})`;
    for(let x=-10;x<w+10;x+=sz*(.38+.4*extHash(r*91+x*.3))){ const y=sumRidgeY(x,pk,w,H,4,9)+dy+(extHash(x*1.9)-.5)*sz*.5;
-    if(extHash(x*.53+r*7)<.08+band*.25)continue; sumConifer(q,x,y,sz*(.8+.6*extHash(x*.9+r)),col,fr); } }
+    if(extHash(x*.53+r*7)<.08+band*.25)continue; sumConifer(q,x,y,sz*(.8+.6*extHash(x*.9+r)),col,fr); } yield; }
   intFade(q,0,0,w,H,0,0,0,H,[[0,'rgba(60,76,104,.18)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(10,14,22,.4)']]); q.restore(); }); }

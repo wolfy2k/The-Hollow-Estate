@@ -5,10 +5,10 @@
 'use strict';
 const RAMP_CLOUD='0:176,208,240:1 .6:98,132,172:.45 1:80,115,160:0',RAMP_STORM='0:98,126,160:1 .6:98,132,172:.31 1:80,115,160:0';
 const RAMP_SHAFT='0:176,214,250:1 .55:148,190,235:.375 1:140,185,235:0',RAMP_BEACON='0:255,246,216:1 1:255,212,132:0';
+const extSkyH=()=>Math.max(160,Math.round(FLOOR+24)),extSky=band=>extSkyCache(Math.max(320,Math.round(VW)),extSkyH(),band);
 /* Layer 0: Winter sky per depth band and the painterly moon (what moves in it: extSkyLive). */
 function extDrawSky(ctx,camX,band,horY){
- const skyH=Math.max(160,Math.round(FLOOR+24));
- ctx.drawImage(extSkyCache(Math.max(320,Math.round(VW)),skyH,band),0,-120,VW,skyH+120);
+ ctx.drawImage(extSky(band),0,-120,VW,extSkyH()+120);
  const {mx,my,mr}=extMoonAt(camX,horY),R0=mr*5.6+2;
  still(ctx,'moon',mr+'|'+band,mx-R0,my-R0,R0*2,R0*2,g=>extDrawMoon(g,mx,my,mr,band),true);
 }
@@ -85,15 +85,23 @@ function extBeamSprite(){ return campBake('towerbeam',400,120,g=>{ g.globalCompo
   g.fillStyle=q; g.beginPath(); g.moveTo(400,60+u*1.2); g.lineTo(0,y-3.4); g.lineTo(0,y+3.4); g.closePath(); g.fill(); } },0); }
 const extMountainTop=()=>PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
 const extMountainH=()=>Math.max(PORTRAIT?150:185,Math.round(FLOOR-extMountainTop()+14));
-/** Paint the mountains of the next region before the party walks into it (scene-ahead.js). */
-function extMountainAhead(){ return !!extMountainCache(extMountainH(),Math.min(2,Math.floor(((EXP.depth||0)+1)/4))); }
+/** The heights the two wooded ridges are drawn at. */
+const extRidgeH=horY=>[Math.max(88,Math.round((FLOOR-horY)*.86)),Math.max(104,Math.round((FLOOR-horY)*1.10))];
+/** Paint what stands far away, here and in the next region, before the party walks into it: a job of scene-ahead.js, one picture a
+ *  frame. They are made of hundreds of small shapes each, quickly said by the game and slowly drawn by the browser. */
+function extCountryAhead(){ let it=/** @type {any} */(null);
+ aheadJob('mountains',()=>it&&it.next().done||(it=it||extCountrySteps(),null)); }
+function* extCountrySteps(){ const d=EXP.depth||0; extWood(); yield; extRoadWallCache(); yield;
+ for(const band of new Set([extBand(d),extBand(d+1)])){ extSky(band); yield; const mH=extMountainH(),[h0,h1]=extRidgeH(extHorY());
+  if(!extLike(EXT_MTN,'m'+band,mH)){ yield* extMountainSteps(mH,band); yield; }
+  for(const [layer,h] of [[0,h0],[1,h1],[1,EXT_WATER_RIDGE]]){ extRidgeTile(layer,h,band); yield; } } }
 /** Where the mountain chain and its tower stand: mTop, mH the chain's box, jx, jTop, jSc the main peak, tipX, tipY its beacon. */
 function extMountainAt(camX,band){
  const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
  const mTop=extMountainTop(),mH=extMountainH(),mtn=extMountainCache(mH,band);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
  const jx=extWrap(startX-camX*.026+margin,span)-margin,jTop=mTop+mH-mH*jSc+climb*34;
- return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+mtn.tipY*jSc}; }
+ return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+mtn.tipY*jSc*mH/mtn.h}; }
 /* Layer 1: Prominent Bohemian mountain chain & iconic tower looming larger as the party climbs higher. */
 function extDrawMountains(ctx,camX,band){
  const {depth,jSc,mTop,mH,mtn,jx,jTop}=extMountainAt(camX,band),tw=mtn.tileW;
@@ -127,11 +135,9 @@ function extDrawBeam(ctx,t,camX,band,dim){
 }
 /* Layers 2 & 3: Seamless tiling distant conifer ridges + diagonal volumetric moonlight shafts. */
 function extDrawRidgesAndShafts(ctx,camX,band,horY){
- const rH0=Math.max(88,Math.round((FLOOR-horY)*.86));
- const r0=extRidgeTile(0,rH0,band),s0=camX*.15;
+ const [rH0,rH1]=extRidgeH(horY),r0=extRidgeTile(0,rH0,band),s0=camX*.15;
  for(let k=Math.floor((s0-24)/r0.width);k*r0.width-s0<VW+24;k++)
   ctx.drawImage(r0,k*r0.width-s0,FLOOR-rH0-16,r0.width,rH0);
- const rH1=Math.max(104,Math.round((FLOOR-horY)*1.10));
  const r1=extRidgeTile(1,rH1,band),s1=camX*.30;
  for(let k=Math.floor((s1-24)/r1.width);k*r1.width-s1<VW+24;k++)
   ctx.drawImage(r1,k*r1.width-s1,FLOOR-rH1-8,r1.width,rH1);

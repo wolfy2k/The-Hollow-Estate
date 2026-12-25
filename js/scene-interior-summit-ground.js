@@ -47,13 +47,13 @@ function sumBoulder(q,x,y,r,sd){ const pts=[];
  g.addColorStop(0,'rgba(140,156,184,.85)'); g.addColorStop(1,'rgba(140,156,184,0)'); q.fillStyle=g;
  q.beginPath(); q.arc(0,0,r*1.6,Math.PI,6.283); q.fill(); q.restore(); }
 function sumShoulderTile(band){ const h=PORTRAIT?150:230;
- return sumTile('shoulder'+band,1300,h,(q,w,H)=>{ const n=[11,7,5][band],rime=[.35,.7,1][band];
+ return sumTile('shoulder'+band,1300,h,function*(q,w,H){ const n=[11,7,5][band],rime=[.35,.7,1][band];
   q.beginPath(); q.moveTo(0,H); for(let x=0;x<=w;x+=20)q.lineTo(x,H-14-8*Math.sin(x/w*6.283*2)-6*extHash(Math.round(x/20)%65));
   q.lineTo(w,H); q.closePath(); q.fillStyle='#7b8aa2'; q.fill();
   const xs=[]; for(let i=0;i<n;i++){ const c=(i+.5)*w/n+(extHash(i*2.9)-.5)*w/n*.9; xs.push(c); // in clumps, not a row
    if(extHash(i*6.1)<.4)xs.push(c+(extHash(i*7.7)<.5?-1:1)*(24+extHash(i*8.3)*30)); }
-  xs.sort((a,b)=>a-b); xs.forEach((x,j)=>{ const i=j,hh=H*(.35+.6*extHash(i*4.4))*(1-band*.18);
-   if(band&&(band===2||i%2))sumSnowGhost(q,x,H-10,hh*.8,i*7); else sumRimeSpruce(q,x,H-10,hh,rime,i*7); }); }); }
+  xs.sort((a,b)=>a-b); for(const [i,x] of xs.entries()){ if(i%2)yield; const hh=H*(.35+.6*extHash(i*4.4))*(1-band*.18);
+   if(band&&(band===2||i%2))sumSnowGhost(q,x,H-10,hh*.8,i*7); else sumRimeSpruce(q,x,H-10,hh,rime,i*7); } }); }
 /** Waymark poles and cairns along the trail, behind the party (world positions: they pass at walking speed). */
 function sumWaymarks(ctx,camX,y){ const step=420;
  for(let i=Math.floor((camX-80)/step);i<=Math.ceil((camX+VW+80)/step);i++){ const x=i*step+extHash(i*1.9)*90-camX;
@@ -86,9 +86,13 @@ function sumNearStill(ctx,camX,band,horY){ const far=sumFarTile(band,horY); sumS
  } // ridge
  if(band){ const mi=sumMistTile(band); sumScroll(ctx,mi,camX,.45,gTop-mi.height+8); }
  sumScroll(ctx,sh,camX,.62,gTop-sh.height+16);
- if(PORTRAIT){ const eg=sumGroundTile(band,EFLOOR+20); ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,gTop-EFLOOR-12);
-  ctx.clip(); sumScroll(ctx,eg,camX,.8,EFLOOR+20,SUM_GPX); ctx.restore(); }
- sumScroll(ctx,sumGroundTile(band,gTop),camX,1,gTop,SUM_GPX); sumWaymarks(ctx,camX,FLOOR-4); }
+ if(PORTRAIT){ ctx.save(); ctx.beginPath(); ctx.rect(-VW,EFLOOR+20,VW*3,gTop-EFLOOR-12);
+  ctx.clip(); sumGround(ctx,band,EFLOOR+20,camX,.8); ctx.restore(); }
+ sumGround(ctx,band,gTop,camX,1); sumWaymarks(ctx,camX,FLOOR-4); }
+/** The landscape of the bands of these clearings, painted before the party climbs there (scene-ahead.js). */
+function summitAhead(ids){
+ for(const band of new Set(ids.map(id=>summitBand(id,id===EXP.room?0:1))))aheadProp('summit'+band,g=>{ const horY=extHorY();
+ sumFarStill(g,0,band,horY); sumFarLive(g,0,0,band,horY); sumNearStill(g,0,band,horY); if(!PORTRAIT&&VH-FLOOR>150)sumFrontTile(band); }); }
 /** In front of the heroes: spindrift skimming the ground. */
 function drawSummitFront(ctx,t){ const camX=scene().camX||0,band=summitBand();
  if(!PORTRAIT&&VH-FLOOR>150){ const f=sumFrontTile(band); sumScroll(ctx,f,camX,1.3,VH-f.height+34); }

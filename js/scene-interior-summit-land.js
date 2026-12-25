@@ -17,10 +17,10 @@ function summitLive(ctx,t,g,s,dt){ const st=Math.max(EXP.storm||0,[0,2,7][summit
  if(fxRandom()<.45*k*dt*60&&s.particles.length<300&&(s.frameMs||16)<26)s.particles.push({x:VW+FR(0,40),y:FR(g.top,FLOOR+30),
   vx:FR(-260,-140)*k,vy:FR(10,50),life:FR(2,4),max:4,col:'236,244,255',size:FR(.8,2),grav:0,snow:true}); }
 
-/** Sky band of a clearing: dusk low down, aurora higher up, blizzard at the top and in the storm (race: by EXP.storm). */
-function summitBand(){ const m=mission(),T=TUNE.summit;
- if(m.objective==='race'){ const n=EXP.storm||0; return n>=T.stormHard?2:n>=T.stormHard/2?1:0; }
- const r=EXP.map.rooms[EXP.room],d=(EXP.map.depth||[])[EXP.room]||0,top=Math.max(1,...(EXP.map.depth||[1]));
+/** Sky band of a clearing: dusk low down, aurora higher up, blizzard at the top and in the storm (race: by EXP.storm, `on` rooms later). */
+function summitBand(id=EXP.room,on=0){ const m=mission(),T=TUNE.summit;
+ if(m.objective==='race'){ const n=(EXP.storm||0)+on; return n>=T.stormHard?2:n>=T.stormHard/2?1:0; }
+ const r=EXP.map.rooms[id],d=(EXP.map.depth||[])[id]||0,top=Math.max(1,...(EXP.map.depth||[1]));
  return r&&(r.type==='boss'||r.peak)?2:Math.min(2,Math.floor(d/top*2.4)); }
 /** The clearing's object and its signpost. On a walk both slide with the ground: the old ones out behind, the new ones in. */
 function summitProps(ctx,t,s){ const tr=s.transit;
