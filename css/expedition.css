@@ -624,6 +624,16 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (orientation:portrait) and (max-width:600px){
  .game-shell.in-combat{--dock-ref:183px}
 }
+/* Fullscreen on a phone with a camera in the middle of its top edge: the first row stands beside the camera, like the village's bar, and only
+   what the cutout reaches below that 44px row stays empty. So nothing of the row may lie in the middle (--cam to each side of it). Large text
+   and narrow phones have no room for that and keep the whole band free */
+@media (orientation:portrait) and (min-width:400px) and (max-width:600px){
+ :fullscreen:not(.ts-big) .game-shell #topbar{--cam:30px;padding-top:max(3px,calc(env(safe-area-inset-top,0px) - 44px))}
+ :fullscreen:not(.ts-big) .hud-obj{max-width:calc(50vw - var(--cam) - 10px)}
+ :fullscreen:not(.ts-big) .game-shell:not(.in-combat) .obj-title .ot-l{white-space:normal;font-size:calc(16.5px*var(--ts,1));line-height:1.1}
+ :fullscreen:not(.ts-big) .in-combat .hud-btns .torch-line{width:calc(50vw - var(--cam) - 110px);padding:0 2px}
+ :fullscreen:not(.ts-big) .in-combat #btn-light .lb-lbl{flex-direction:column;gap:2px;line-height:1;white-space:normal}
+}
 
 /* Camp Ride Home panel (showRideHome): what a Ride Home banks and what pressing on risks */
 .cc-side{display:flex;flex-direction:column;gap:6px;padding:12px 0}
