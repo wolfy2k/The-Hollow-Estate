@@ -135,7 +135,7 @@
           for (const type of ['battle', 'boss', 'curio', 'treasure', 'rest', 'empty']) {
             EXP.torch = t; Object.assign(r, { type, scouted, visited: false, cleared: false, peak: false, alpha: false });
             r.curio = type === 'curio' ? CURIOS[0].n : null; scene().mapOpen = true; renderMinimap();
-            const b = $(`#minimap [data-a1="${id}"]`), sign = summitOn() ? summitSignInfo(r).ic : words(r).split(' ')[0], map = b.textContent[0];
+            const b = $(`#minimap [data-a1="${id}"]`), sign = summitOn() ? summitSignInfo(r).ic : doorWords(r, doorSight(r)).icon, map = b.dataset.ic[0];
             const at = `${mission} ${type} light ${band} ${scouted ? 'scouted' : 'unscouted'}: sign ${sign}, map ${map}`;
             const same = map === sign || summitOn() && doorSight(r) === 2; // the Summit's signs have marks of their own (☠)
             if (!same || (sign === '?') !== (map === '?') || (sign === '✧') !== (map === '✧')) return at;

@@ -142,12 +142,14 @@ function drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover){
   ctx.strokeText(title,cxT,by-bh*.07);
   ctx.fillStyle=hover?'#fff9e6':'#f4e8ce';
   ctx.fillText(title,cxT,by-bh*.07);
-  let sf=bh<36?10.5:(PORTRAIT?11:11.5),sub2=`${info.ic} ${info.lbl}`;
+  // the second line: the icon of what waits there, then its words
+  let sf=bh<36?10.5:(PORTRAIT?11:11.5); const line=()=>wayMarkWidth(info.ic,sf*1.35)+4+ctx.measureText(info.lbl).width;
   ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`;
-  while(ctx.measureText(sub2).width>maxTxt&&sf>8.6){ sf-=.5; ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; }
-  ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(sub2,cxT,by+bh*.31);
-  ctx.fillStyle=hover?'#ffd76a':info.col;
-  ctx.fillText(sub2,cxT,by+bh*.31);
+  while(line()>maxTxt&&sf>8.6){ sf-=.5; ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; }
+  const col=hover?'#ffd76a':info.col,left=cxT-line()/2,tx=left+wayMarkWidth(info.ic,sf*1.35)+4,ty=by+bh*.31;
+  drawWayMark(ctx,info.ic,left,ty-sf*.32,sf*1.35,col); ctx.textAlign='left';
+  ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(info.lbl,tx,ty);
+  ctx.fillStyle=col; ctx.fillText(info.lbl,tx,ty); ctx.textAlign='center';
 }
 /** The bare post of a signpost, with its iron, frost and the snow at its foot. */
 function paintSignPost(ctx,postX,topY,baseY,postH){

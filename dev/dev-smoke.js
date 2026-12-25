@@ -577,7 +577,7 @@
         for (const k of kinds) { plank(k); roadLook(); const sign = extSignInfo(r);
           scene().mapOpen = true; renderMinimap(); const b = $(`#minimap [data-a1="${id}"]`);
           if (band === 0) { if (b) bad = 'the map names a way in Pitch Black'; continue; }
-          if (b.textContent[0] !== sign.ic[0] || !key.includes(sign.ic[0])) bad = `light ${band}: board ${sign.ic}, map ${b.textContent}`;
+          if (b.dataset.ic !== sign.ic || !b.querySelector('.bi-' + wayIcon(sign.ic)) || !key.includes(sign.ic[0])) bad = `light ${band}: board ${sign.ic}, map ${b.dataset.ic}`;
           if (!b.getAttribute('aria-label').includes(sign.lbl) || !doorName(id).includes(sign.lbl)) bad = 'spoken name differs in light ' + band; } }
       const lamp = t => { EXP.torch = t; return signpostLight(EXP.map.rooms[EXP.room]); }, lit = [0, 1, 12, 25, 40, 50, 75, 100].map(lamp);
       if (lit[0] !== 0 || lit[7] !== 1 || lit.some((v, i) => i > 0 && i < 7 && v <= lit[i - 1])) bad = 'the signpost lantern ignores the light: ' + lit;

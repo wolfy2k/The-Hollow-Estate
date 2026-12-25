@@ -146,7 +146,7 @@ function speakPerson(){ const r=personHere(); if(!r||scene().busy)return; SFX.cl
 /** Take the offer: it is done, a line says what came of it, and they have nothing more to say. */
 function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who],o=P.opts()[+i]; closeModal(); if(!o||o.why)return;
  r.cleared=true; const news=o.run(); SFX.coin(); expLog(`${P.n}: ${news}`);
- if(r.who!=='gambler')showEvent(P.n,news,{icon:'roster',chips:gainTake()});
+ if(r.who!=='gambler')showEvent(P.n,news,{icon:'traveller',chips:gainTake()});
  save(); updateHUD(); hint(walkOnHint()); }
 const personArt=who=>`assets/p-${who}.webp`;
 /** What the people met still do for the party, for the Pack. */

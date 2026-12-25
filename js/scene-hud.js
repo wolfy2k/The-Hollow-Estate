@@ -250,21 +250,21 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
   const lbl=mark?mark[1]:kind?kind.lbl:known?typeName[r.type]||(summitOn()?Tx('Clearing'):Tx('Room')):'';
   const cls=[here?'here':r.visited?'visited':r.scouted&&sight?'scouted':'',
    r.cleared&&r.visited&&!here?'cleared':'',reach?'reachable':''].join(' ');
-  return `<button class="room-btn ${cls}"
+  return `<button class="room-btn ${cls}" data-ic="${icon}"
    style="left:${x/W*100}%;top:${y/H*100}%"
-   aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${icon}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
+   aria-label="${here?(summitOn()?Tx('Current clearing'):Tx('Current room')):reach?Tx('Walk to'):summitOn()?Tx('Clearing'):Tx('Room')}: ${lbl?esc(lbl)+', ':''}${state}" ${reach?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${wayMark(icon)}${r.cleared&&r.visited?'<span class="room-check">✓</span>':''}${here?`<span class="here-tag ${x/W<.2?'tag-l':x/W>.8?'tag-r':''}">${Tx('YOU ARE HERE')}</span>`:''}</button>`;}).join('');
  mm.innerHTML=`${uiHead(place().map,{x:'toggleMap',tip:Tx('Close (M)')})}<p class="small map-intro">${
    summitOn()?Tx('Tap a dashed gold ring to walk there. Signposts work too{kbd}.',{kbd:kbd('(←/→)',' ')})
    :Tx('Tap a dashed gold ring to walk there. Doors work too{kbd}.',{kbd:kbd('(←/→)',' ')})}</p>
   <div class="map-wrap" style="margin:8px 0 24px"><svg class="map-svg" viewBox="0 0 ${W} ${H}">${lines}</svg>${btns}</div>
   <div class="map-legend">
-   <span class="lg"><span class="sw here">⌖</span>${Tx('You are here')}</span>
-   <span class="lg"><span class="sw reach">⚔</span>${Tx('Walk there')}</span>
-   <span class="lg"><span class="sw visited">✦</span>${Tx('Visited')}</span>
+   <span class="lg"><span class="sw here"></span>${Tx('You are here')}</span>
+   <span class="lg"><span class="sw reach"></span>${Tx('Walk there')}</span>
+   <span class="lg"><span class="sw visited"></span>${Tx('Visited')}</span>
    <span class="lg"><span class="sw cleared">✓</span>${Tx('Cleared')}</span>
-   <span class="lg"><span class="sw scouted">◆</span>${Tx('Scouted')}</span>
-   <span class="lg"><span class="sw">?</span>${Tx('Unexplored')}</span>
-   <span class="lg lg-icons">⚔ ${Tx('battle')} · ✦ ${Tx('curio')} · ◆ ${place().strong.toLowerCase()} · ☾ ${
-     Tx('rest')} · ♜ ${place().bossShort} · ⌂ ${Tx('entrance')} ${summitLegend()}${
-     torchBand()===1?` · ✧ ${Tx('something glints')}`:''}</span>
+   <span class="lg"><span class="sw scouted"></span>${Tx('Scouted')}</span>
+   <span class="lg"><span class="sw"></span>${Tx('Unexplored')}</span>
+   <span class="lg lg-icons">${mapLegend([['⚔',Tx('battle')],['✦',Tx('curio')],['◆',place().strong.toLowerCase()],
+     ['☾',Tx('rest')],['♜',place().bossShort],
+     ['⌂',Tx('entrance')],...summitLegend(),...(torchBand()===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>`; }

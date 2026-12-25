@@ -334,6 +334,11 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  background:repeating-linear-gradient(45deg,#3b2e1a 0 4px,#251c0f 4px 8px)}
 .map-legend .sw.reach{border:2px solid #cdb27a;background:#2a2114;color:#f3e5c0;outline:2px dashed #ffd76a;outline-offset:2px}
 .map-legend .sw.here{width:19px;height:19px;border:3px solid #fff4d6;background:#f0c75a;color:#1a1206;box-shadow:0 0 0 2px #080706}
+/* A mark (wayMark, js/scene-ways.js): the icon of what waits somewhere, on both maps and in their legends; foes show a sword pair for each step of their size */
+.wm{display:inline-flex;align-items:center;justify-content:center}.wm .bi{stroke-width:2.1}
+.room-btn .wm{width:100%;height:100%;pointer-events:none}.room-btn .wm .bi{width:56%;height:56%}
+.room-btn .wm[data-n="2"] .bi{width:44%;height:44%;margin:0 -3%;stroke-width:2.4}.room-btn .wm[data-n="3"] .bi{width:36%;height:36%;margin:0 -3.5%;stroke-width:2.6}
+.map-legend .lg-icons{display:flex;flex-wrap:wrap;gap:3px 12px}.lgi{display:inline-flex;align-items:center;gap:4px}.lgi .bi{width:1.3em;height:1.3em}
 /* The road map (js/expedition-map.js): a painted country (.rm-land) from edge to edge of the window; seven crossroads side by side on a phone,
    so its stops are small and measured in shares of the map; the ways on are the largest and the only ones to tap. */
 .road-map{aspect-ratio:380/322;margin:0 calc(-1*var(--mp)) 8px;overflow:hidden;border-bottom:1px solid var(--bar-rule)}
@@ -341,10 +346,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .rm-land{position:absolute;inset:0;width:100%;height:100%;display:block}
 .road-stop.room-btn{width:6.8%;height:auto;min-height:0;aspect-ratio:1;border:1px solid rgba(201,164,92,.6);background:rgba(14,15,18,.86);color:#d8cba8;
  font-size:calc(13px*var(--ts,1));box-shadow:0 2px 5px rgba(0,0,0,.55)}
-.road-stop.room-btn[data-n="2"]{font-size:calc(10px*var(--ts,1));letter-spacing:-1px}.road-stop.room-btn[data-n="3"]{font-size:calc(8px*var(--ts,1));letter-spacing:-1px}
 .road-stop.room-btn.reach{width:9.4%;border:2px solid var(--gold2);background:rgba(14,15,18,.92);z-index:3}
-.road-stop.room-btn.reach:not([data-n="2"],[data-n="3"]){font-size:calc(17px*var(--ts,1))}
-.road-stop.room-btn.reach[data-n="2"]{font-size:calc(13px*var(--ts,1))}.road-stop.room-btn.reach[data-n="3"]{font-size:calc(10px*var(--ts,1))}
 .road-stop.room-btn.reach:after{content:'';position:absolute;inset:-7px} /* a finger's width to tap */
 .road-stop.room-btn.walked,.road-stop.room-btn.past{border-color:rgba(140,130,105,.45);background:rgba(14,15,18,.6);color:#8f8a7c;box-shadow:none}
 .road-stop.room-btn.past{opacity:.6}

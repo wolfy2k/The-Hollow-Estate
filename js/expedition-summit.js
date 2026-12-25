@@ -93,4 +93,4 @@ async function shuffleParty(){ const C=EXP.combat; if(!C)return; const was=C.her
  layoutCombat(); C.heroes.forEach(u=>{ u.recoil=1; floater(u.x,fy(u,70),Tx('THROWN'),'#bfe3ff',20); }); await gsleep(500); }
 /** Extra map legend for the marks of the summit's quest kinds. */
 function summitLegend(){ const k=mission().objective;
- return k==='ascent'?` · ✝ ${Tx('summit cross')}`:k==='kindle'?` · ✺ ${Tx('beacon')}`:k==='hunt'?` · ⚑ ${Tx('the Alpha’s tracks')}`:''; }
+ return k==='ascent'?[['✝',Tx('summit cross')]]:k==='kindle'?[['✺',Tx('beacon')]]:k==='hunt'?[['⚑',Tx('the Alpha’s tracks')]]:[]; }

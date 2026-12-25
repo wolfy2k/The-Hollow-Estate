@@ -32,9 +32,11 @@ function roadMapStops(V){ const {trail,ahead,next,on,at,here}=V;
   const say=me?Tx('You are here'):r.id===on?Tx('Destination en route'):go?Tx('March to'):walked?Tx('Visited')
    :ahead.has(r)?Tx('Further on'):Tx('Passed by');
   const cls=(me?'here':walked?'walked':go||r.id===on?'reach':ahead.has(r)?'':'past')+(camp?' camp':'');
-  return `<button class="room-btn road-stop ${cls}" data-n="${icon.length}" style="left:${x/ROADMAP.w*100}%;top:${y/ROADMAP.h*100}%${
+  return `<button class="room-btn road-stop ${cls}" data-ic="${icon}" style="left:${x/ROADMAP.w*100}%;top:${y/ROADMAP.h*100}%${
     sign&&go?`;color:${sign.col}`:''}" aria-label="${say}: ${esc(lbl)}" ${go?`data-act="mapMove" data-a1="${r.id}"`:'disabled'}>${
-    me?'':icon}</button>`; }).join(''); }
+    me||!icon?'':wayMark(icon)}</button>`; }).join(''); }
+/** The icons a map uses, each with its word. */
+function mapLegend(list){ return list.map(([ic,t])=>`<span class="lgi">${wayMark(ic)} ${t}</span>`).join(' '); }
 function renderExteriorMinimap(mm,_s){
  const V=roadMapView(),band=torchBand();
  const intro=atLastCamp()?Tx('The last camp of this expedition: the road home starts here.')
@@ -49,8 +51,8 @@ function renderExteriorMinimap(mm,_s){
    <span class="lg"><i class="sw here"></i>${Tx('Your lantern')}</span>
    <span class="lg"><i class="sw reach"></i>${Tx('Ways on')}</span>
    <span class="lg"><i class="sw turn"></i>${Tx('Turning')}</span>
-   <span class="lg lg-icons">⚔ ${Tx('foes')} · ✦ ${Tx('curio')} · ◆ ${Tx('stash')} · ☾ ${Tx('lean-to')} · ♙ ${Tx('somebody')}${
-     band===1?` · ✧ ${Tx('something glints')}`:''}</span>
+   <span class="lg lg-icons">${mapLegend([['⚔',Tx('foes')],['✦',Tx('curio')],['◆',Tx('stash')],['☾',Tx('lean-to')],['♙',Tx('somebody')],
+    ...(band===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}`;
  mm.querySelector('.road-map').prepend(roadLandCanvas(V));

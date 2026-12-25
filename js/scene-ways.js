@@ -15,17 +15,37 @@ function waysOn(room){ const s=scene(),rooms=EXP.map.rooms;
  const back=intBackId(room.id);
  if(!summitOn())return intDoors(room.id,back).filter(d=>d.id!=null).map(d=>rooms[d.id]);
  const ids=EXP.map.adj[room.id]; return [...ids.filter(id=>id===back),...ids.filter(id=>id!==back)].map(id=>rooms[id]); }
-/** The line icon for the mark a board or plaque shows ('·' = nothing special: a track or a room). */
-const WAY_ICONS={'⚔':'swords','✦':'spark','✧':'spark','◆':'chest','☾':'moon','♙':'roster',
- '⛺':'tent','♜':'skull','☠':'skull','✝':'cross','⚑':'flag',
- '✺':'fire','?':'ask','⌂':'door'};
+/* ---- One icon for one thing ----
+   The rules name what waits somewhere by a mark (extSignInfo, darkKind, doorWords: '⚔', '◆' ...). Nobody ever sees that mark: signposts,
+   plaques, both maps, their legends and the bottom bar all draw the same line icon for it (BAR_ICONS). */
+const WAY_ICONS={'⚔':'swords','✦':'spark','✧':'glint','◆':'chest','☾':'moon','♙':'traveller','⛺':'tent','♜':'skull','☠':'skull',
+ '✝':'cross','⚑':'flag','✺':'fire','?':'ask','⌂':'door'};
+/** The icon of a mark; '·' (nothing special) is a track out of doors, a door inside. */
+function wayIcon(ic){ return WAY_ICONS[ic[0]]||(isExterior()||summitOn()?'trail':'door'); }
+/** A mark as HTML: its icon, once for every sword. */
+function wayMark(ic){ return `<span class="wm" data-n="${ic.length}">${barIcon(wayIcon(ic)).repeat(ic.length)}</span>`; }
+const _wayPics=new Map();
+/** An icon as a small picture for the canvas, painted once per colour. */
+function wayPic(name,col){ const key=name+col; let c=_wayPics.get(key); if(c)return c;
+ c=document.createElement('canvas'); c.width=c.height=72; const g=c.getContext('2d'); g.scale(3,3);
+ g.lineCap='round'; g.lineJoin='round'; const lines=[...BAR_ICONS[name].matchAll(/ d="([^"]+)"/g)].map(m=>new Path2D(m[1]));
+ for(const m of BAR_ICONS[name].matchAll(/cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)){
+  const p=new Path2D(); p.arc(+m[1],+m[2],+m[3],0,6.283); lines.push(p); }
+ // a dark edge first, like the lettering has
+ for(const [ink,w] of [['rgba(6,4,2,.9)',4.6],[col,2.2]]){ g.strokeStyle=ink; g.lineWidth=w; lines.forEach(p=>g.stroke(p)); }
+ _wayPics.set(key,c); return c; }
+onCanvasesLost(()=>_wayPics.clear());
+/** Width of a mark drawn `size` high, and the mark itself with its left edge at x, its middle at y. */
+function wayMarkWidth(ic,size){ return size*(1+.8*(ic.length-1)); }
+function drawWayMark(ctx,ic,x,y,size,col){ const pic=wayPic(wayIcon(ic),col);
+ for(let i=0;i<ic.length;i++)ctx.drawImage(pic,x+i*size*.8,y-size/2,size,size); }
 /** What a way says: the first words of its board or plaque, so the light that veils them there veils them here too. The rest
     (gold, hints) stays on the board: this is the control, the scene is the information. */
 function wayWords(r){ const out=isExterior()||summitOn();
  if(out){ const i=extSignInfo(r);
-  return {icon:r.type==='location'?'gate':WAY_ICONS[i.ic[0]]||'trail',col:i.col,name:i.short||i.lbl.split(' · ')[0]}; }
+  return {icon:r.type==='location'?'gate':wayIcon(i.ic),col:i.col,name:i.short||i.lbl.split(' · ')[0]}; }
  const sight=doorSight(r),w=doorWords(r,sight);
- return {icon:WAY_ICONS[w.icon]||'door',name:w.short,
+ return {icon:wayIcon(w.icon),name:w.short,
   col:sight===2?(EXT_SIGN_META[r.type]||{col:'#ff8a78'}).col:sight?darkKind(r).col:'#b6d2ec'}; }
 /** The pouches of the ways on ('' = nowhere to go now). A cleared room wears the tick its door wears. */
 function wayPouches(room){ const back=isExterior()?null:intBackId(room.id);

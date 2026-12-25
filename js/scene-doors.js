@@ -173,23 +173,24 @@ function doorPlaque(ctx,r,sight,x,y,w,hover,rec){
   // readable size, short form next, then a measured font shrink — the
   // text is never clamped into a pill narrower than itself.
   const {icon,label,short}=doorWords(r,sight);
-  const fitPlaque=(txt,base)=>{ ctx.font=`700 ${base}px Cinzel,serif`;
-   const mw=ctx.measureText(txt).width;
-   if(mw+16<=w)return{txt,fs:base,tw:mw+16};
+  const fitPlaque=(txt,base,ic='')=>{ ctx.font=`700 ${base}px Cinzel,serif`;
+   const mw=ctx.measureText(txt).width+(ic?base*1.3+4:0);
+   if(mw+16<=w)return{txt,ic,fs:base,tw:mw+16};
    const fs=base*(w-16)/mw;
-   return fs>=10.5?{txt,fs,tw:w}:null; };
-  let plaque=fitPlaque(icon+' '+label,13.5)||fitPlaque(icon+' '+short,13)
+   return fs>=10.5?{txt,ic,fs,tw:w}:null; };
+  let plaque=fitPlaque(label,13.5,icon)||fitPlaque(short,13,icon)
    ||fitPlaque(short,12.5);
   if(!plaque){ // extreme crowding (5+ exits on a narrow phone): icon only
-   ctx.font='700 13px Cinzel,serif';
-   plaque={txt:icon,fs:13,tw:Math.min(w,ctx.measureText(icon).width+18)}; }
+   plaque={txt:'',ic:icon,fs:13,tw:Math.min(w,35)}; }
   ctx.font=`700 ${plaque.fs}px Cinzel,serif`;ctx.textAlign='center';
   ctx.save(); // plaque+badge share the door's room alpha (set above)
   ctx.globalAlpha=ctx.globalAlpha/(1-.65*rec)*clamp(1-rec*1.8,0,1); // receded doors carry no plaque
   if(ctx.globalAlpha>.02){
   const py=Math.max(L.stageTop+3,y-34);
   tagPlate(ctx,x-plaque.tw/2,py,plaque.tw,23,hover);
-  ctx.fillStyle=hover?'#fff':'#e8dcc0';ctx.fillText(plaque.txt,x,py+16);
+  const col=hover?'#fff':'#e8dcc0',is=plaque.ic?plaque.fs*1.3:0,gap=is&&plaque.txt?4:0; ctx.fillStyle=col;
+  if(is)drawWayMark(ctx,plaque.ic,x-(is+gap+ctx.measureText(plaque.txt).width)/2,py+11.5,is,col);
+  ctx.fillText(plaque.txt,x+(is+gap)/2,py+16);
   if(r.cleared&&r.visited){ // cleared badge: a pale disc with a dark tick,
    // readable by shape and brightness alone, never by hue
    const by=y+w*.54+14; // below the springing line: inside the pointed arch, not out on the wall
