@@ -4,6 +4,11 @@ Owner 2026-12-25: "meeting people would be nice too". One at most between two ca
 (`docs/PLAN-ROAD.md`), only the gambler (today's wager) is agreed. They stand on the right of the road scene, facing LEFT towards the party, about as tall as a hero.
 They are living people, so they are painted like the **heroes** (clear ink outline, worn colours), never like the foes (black rags, teal glow). They only stand: one picture each, no parts sheet.
 
+**Painted (2026-12-25).** Ten cut figures, darkened to the heroes' range of black, wait in `docs/proto-road/people/p-*.webp` with both sheets and `cut.py` (paths inside are the old scratch folder's).
+Eight come from the second, harsher sheet; the surgeon and the soldier (mirrored) from the first, because the second sheet drew a freezing scribe and a woman with a boat hook in their place.
+Left to clean: a few white slivers (surgeon's elbow, hurdy-gurdy strap). The second message that made them harsher: "about half of every figure must be solid black ink shadow, thick rough uneven outlines,
+hard-edged light, gaunt faces partly hidden in shadow, grim gothic graphic novel, not a children's book".
+
 ## How to work
 1. One Gemini chat. Upload the style picture (four heroes on white: hunter, pilgrim, hussite, alchemist from `assets/h-*.webp`), paste the **first message**.
 2. Then one message per person. 3-4 variants of each, pick the one closest to the heroes. When a figure starts to look like the one before it, open a new chat and begin again from 1.
