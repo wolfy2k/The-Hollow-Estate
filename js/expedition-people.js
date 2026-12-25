@@ -180,6 +180,17 @@ function peoplePackHTML(){ const e=EXP.escort,ls=[]; if(e)ls.push(Tx('The old me
   +'camp, {n} more light burnt at every crossroads.',{x:e.gold,n:e.light}));
  if(EXP.vanguard)ls.push(Tx('A soldier walks ahead: one foe fewer in your next fight on a signpost.'));
  return ls.length?`<div class="lt-head">${Tx('Company')}</div>${ls.map(t=>`<p class="small">${t}</p>`).join('')}`:''; }
+/** Will the fed soldier have been at this foes board first? Not where the party fled: the same foes wait there. */
+function soldierAt(r){ return !!EXP.vanguard&&!(r.fled&&r.fled.length); }
+/** What the people met change about a way on, for its board (a tag nailed to it: ic, t) and its spoken name (say). Foes only where the
+    light shows how many they are. What the party cannot know (the music may have drawn an ambush) is never told. */
+function peopleNotes(r){ const out=[],e=EXP.escort; if(!isExterior())return out;
+ if(r.type==='battle'&&!r.cleared&&boardLight(r)>=2){
+  if(soldierAt(r))out.push({ic:'swords',t:'−1',col:'#9fe8b0',say:Tx('one foe fewer')});
+  if(wagerWants(r))out.push({ic:'wager',t:'',col:'#ffd76a',say:Tx('counts for the wager')}); }
+ if(r.type==='milestone'&&e)out.push({ic:'traveller',t:`+${gFmt(e.gold)}`,col:'#ffd76a',
+  say:Tx('the messenger pays {x} and a crest',{x:gFmt(e.gold)})});
+ return out; }
 /** The messenger has arrived: he pays. Returns what, or false. */
 function escortArrive(){ const e=EXP.escort; if(!e)return false; EXP.escort=null; EXP.gold+=e.gold; EXP.crests++; return e; }
 registerFns({speakPerson,personTake});

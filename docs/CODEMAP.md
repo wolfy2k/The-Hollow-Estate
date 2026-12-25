@@ -13,7 +13,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (242) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (259) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (261) Central balance, threshold, chance and combat-timing constants.
 - js/data-summit.js (174) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (204) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
@@ -97,7 +97,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-props-mine.js (162) Room objects of the Drowned Mine: the six curios, the miners' brazier (rest) and the shift bell (boss chamber).
 - js/scene-props-summit.js (296) Room objects of the Summit: the seven curios (the weather cross beacon, the horn sledge, the travellers' cairn, the herbs
 - js/scene-exterior-people.js (21) The people of the road as they stand by the signpost: one painted picture each (assets/p-<id>.webp), swaying over planted feet
-- js/scene-exterior-props.js (328) Central weathered wooden crossroads signpost with adaptive forward boards
+- js/scene-exterior-props.js (338) Central weathered wooden crossroads signpost with adaptive forward boards
 - js/scene-exterior-coach.js (183) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
 - js/scene-camp-art.js (199) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
@@ -106,12 +106,12 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-life.js (87) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
 - js/scene-exterior-camp.js (350) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
-- js/expedition-input.js (160) Pointer/keyboard input inside expeditions and combat target cycling.
+- js/expedition-input.js (161) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (185) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
-- js/expedition-camp.js (242) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
+- js/expedition-camp.js (247) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
 - js/expedition-paths.js (77) The Mountain Road between two camps: the whole stretch is laid out at once. A long calm way, a short way with foes, where they cross and
-- js/expedition-people.js (186) People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of
-- js/expedition-wager.js (82) The gambler's wager: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
+- js/expedition-people.js (197) People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of
+- js/expedition-wager.js (84) The gambler's wager: once a trip the party may stake what a camp paid on what comes next (docs/DESIGN-ROAD.md).
 - js/expedition-dark.js (55) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (53) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
 - js/expedition-exterior.js (253) Endless exterior expedition ("The Mountain Road"): forward-only travel over the stretches of
@@ -139,7 +139,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-fixtures.js (246) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
-- dev/dev-people.js (133) ; run inside smoke(), suite "road" / "people").
+- dev/dev-people.js (147) ; run inside smoke(), suite "road" / "people").
 - dev/dev-perf.js (168) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
@@ -157,4 +157,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (748) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:301 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:331 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:737
 
-Total JS: 20715 lines in 126 files.
+Total JS: 20746 lines in 126 files.

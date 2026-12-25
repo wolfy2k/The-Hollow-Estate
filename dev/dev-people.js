@@ -119,6 +119,19 @@
     return (n >= 2 && n < TUNE.exterior.foeMax && !EXP.vanguard) || 'as many foes as ever: ' + n;
   }
 
+  /** The boards reckon with whoever helps: the soldier's Fit and tag, the wager's foes, the messenger's pay; nothing of it in the dark. */
+  async function boardCheck() {
+    await toExterior({ start: '4', depth: '1' }); EXP.torch = 100; const at = EXP.depth + 1, say = r => peopleNotes(r).map(n => n.ic).join();
+    const foe = t => /** @type {any} */ ({ id: 99, type: 'battle', threat: t, depth: at }), camp = /** @type {any} */ ({ id: 98, type: 'milestone', camp: 5, depth: at });
+    if (say(foe(3)) || say(camp)) return 'tags with nobody met'; const was = [1, 2, 3].map(t => roadBoardFit(foe(t)).ratio);
+    EXP.vanguard = true; if (![1, 2, 3].every(t => roadBoardFit(foe(t)).ratio < was[t - 1] * .9)) return 'the Fit forgets the soldier';
+    if (say(foe(2)) !== 'swords') return 'no tag for the soldier: ' + say(foe(2));
+    const fled = { ...foe(2), fled: [{ key: 'ghoul', hp: 5 }] }; if (say(fled) || roadBoardFit(fled).ratio !== was[1]) return 'the soldier helps where the party fled';
+    EXP.vanguard = false; EXP.wager = { kind: 'hard', camp: 4, stake: 10, prize: 'crest', n: 5 };
+    if (say(foe(2)) || say(foe(3)) !== 'wager') return 'the wager marks the wrong foes'; EXP.torch = 10; if (say(foe(3))) return 'the dark tells how many';
+    EXP.wager = null; EXP.escort = { gold: 130, light: 4 }; const ok = say(camp) === 'traveller'; EXP.escort = null; return ok || 'the camp board forgets the messenger';
+  }
+
   async function peopleChecks(step) {
     await step('people: everybody stands alive, swaying at a pace of his own', () => {
       const still = Object.keys(PEOPLE).filter(id => !IDLE_POSE[id]); return !still.length || 'no idle: ' + still; });
@@ -127,6 +140,7 @@
     await step('people: the sheet shows what the party has, answers at once, takes no accidental tap', sheetCheck);
     await step('people: who cannot pay is offered something else, and only then', altCheck);
     await step('people: messenger, map and soldier last as long as they should; a price too high says why', afterCheck);
+    await step('people: the boards reckon with whoever helps, and only in light', boardCheck);
   }
   Object.assign(DEV, { peopleChecks });
 })(window.DEV);

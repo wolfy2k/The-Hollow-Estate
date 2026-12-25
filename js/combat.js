@@ -145,7 +145,7 @@ async function enterRoomCombat(opts){ const s=scene();
  const comp=roadAmbush?enemyComposition({type:'battle'})
   :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
  // a fed soldier went before them (expedition-people.js)
- const ahead=!!EXP.vanguard&&!roadAmbush&&isExterior()&&comp.length>1&&!(room.fled&&room.fled.length);
+ const ahead=!roadAmbush&&isExterior()&&comp.length>1&&soldierAt(room);
  if(ahead){ comp.pop(); EXP.vanguard=false; }
  const hpMul=roadAmbush?1:threatHpMul(room);
  const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));

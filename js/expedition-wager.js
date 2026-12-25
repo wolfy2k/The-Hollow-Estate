@@ -67,10 +67,12 @@ function wagerWin(threat){ const w=EXP.wager; if(!w)return false; w.won=true;
 function wagerHardBoard(rooms){ const f=rooms.filter(r=>r.type==='battle'&&!r.cleared);
  if(!EXP||!EXP.wager||EXP.wager.kind!=='hard'||!f.length)return;
  f.sort((a,b)=>(b.threat||2)-(a.threat||2))[0].threat=3; }
+/** Is this a fight the running wager still needs? */
+function wagerWants(r){ const w=EXP.wager;
+ return !!w&&(!w.won||w.kind==='hard')&&r.type==='battle'&&!r.cleared&&(w.kind!=='hard'||r.threat===3); }
 /** A wager still needs a fight, and one of the ways on from here meets no more of them before the camp. */
 function wagerLastFoes(){ const w=EXP.wager,map=EXP.map; if(!w||(w.won&&w.kind!=='hard'))return false;
- const fits=r=>r.type==='battle'&&!r.cleared&&(w.kind!=='hard'||r.threat===3);
- const leads=(map.adj[EXP.room]||[]).map(i=>fits(map.rooms[i])||stopsAhead(i).some(fits));
+ const leads=(map.adj[EXP.room]||[]).map(i=>wagerWants(map.rooms[i])||stopsAhead(i).some(wagerWants));
  return leads.includes(true)&&leads.includes(false); }
 /** Say so: who takes the calm way must not lose without knowing. */
 function wagerWarn(){ if(wagerLastFoes())showEvent(Tx('The wager needs a fight'),EXP.wager.kind==='hard'

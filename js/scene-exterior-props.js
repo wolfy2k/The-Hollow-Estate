@@ -68,14 +68,15 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  const bx=postX-15,x0=interactive?clamp(bx,10,VW-bw-10):bx,x1=x0+bw,y0=by-bh/2,y1=by+bh/2;
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
- const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):''};
- const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.col,O.title,summitOn()?1:0,PORTRAIT?1:0].join('|');
+ const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):'',
+  notes:rec<.85?peopleNotes(r):[]};
+ const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.col,O.title,O.notes.map(n=>n.ic+n.t).join(),summitOn()?1:0,PORTRAIT?1:0].join('|');
  still(ctx,`board|${r.id}|${r.type}`,key,x0-14,y0-16,bw+28,bh+36,g=>paintSignBoard(g,O));
 }
 /** What is written big on a board: where it leads. */
 function signTitle(r){ return r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track')); }
 /** The board itself: plank, straps, snow and lettering. O: see drawSignBoard. */
-function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title}){
+function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title,notes}){
  ctx.save();
  ctx.translate(postX,by); ctx.rotate(tilt*(PORTRAIT?.020:.036)); ctx.translate(-postX,-by);
  ctx.fillStyle='rgba(2,4,9,.7)';
@@ -125,8 +126,17 @@ function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,i
   ctx.beginPath(); ctx.moveTo(ix-2,y1); ctx.lineTo(ix,y1+ih); ctx.lineTo(ix+2,y1); ctx.closePath(); ctx.fill(); }
  if(k<1){ ctx.fillStyle=`rgba(3,6,13,${.5*(1-k)})`; signPlankPath(ctx,x0,y0-4,bw,bh+8,tip); ctx.fill(); } // dark wood, clear lettering
  if(title)drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover);
+ drawSignTags(ctx,notes,x1-tip+4,y0-2);
  ctx.restore();
 }
+/** Small tags nailed to a board's upper edge, from its tip (x) leftwards: what the people met change there (peopleNotes). */
+function drawSignTags(ctx,notes,x,y){ const h=15;
+ for(const n of notes){ ctx.font="700 11px 'Crimson Pro',Georgia,serif"; const tw=n.t?ctx.measureText(n.t).width+2:0,w=tw+21; x-=w;
+  ctx.fillStyle='rgba(16,13,9,.96)'; ctx.strokeStyle=n.col; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.roundRect(x,y-h/2,w,h,3); ctx.fill(); ctx.stroke();
+  ctx.drawImage(wayPic(n.ic,n.col),x+4,y-6.5,13,13);
+  if(n.t){ ctx.textAlign='left'; ctx.fillStyle=n.col; ctx.fillText(n.t,x+18,y+3.6); ctx.textAlign='center'; }
+  x-=4; } }
 /* Two-line board typography (road name and destination type). */
 function drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover){
   const padL=20,padR=tip+8;
