@@ -484,11 +484,13 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .title-fs{
  position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;
  min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}
-/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone */
+/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone.
+   Only the part of the camera cutout that no bar above it covers is padded */
 .toast{position:fixed;top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
- padding-top:max(9px,env(safe-area-inset-top,0px));font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
+ padding-top:max(9px,calc(env(safe-area-inset-top,0px) - var(--toast-top,0px)));
+ font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
  opacity:0;pointer-events:none;transition:opacity .22s}
-.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);border-width:1px 0 0}
+.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);padding-top:9px;border-width:1px 0 0}
 .toast.show{opacity:1}
 body.reduce-motion .toast{transition:none}
 .res .pop{animation:resPop .6s ease}
