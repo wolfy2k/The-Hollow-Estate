@@ -29,7 +29,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
   <p class="small">${Tx('No week passes: resting heroes still rest, and the coach and shop keep their stock.')}</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
   ${uiFoot([{label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'}])}</div>`;
- updateHUD(); }
+ updateHUD(); villageAhead(); }
 /** A Signal Flare fired at the first crossroads with nothing gained: turned back too. */
 function flareIsIdle(){ return tripWasIdle()&&extStepsWalked()<=1; }
 function finishExpedition(success,retreated=false){ if(EXP.over)return;
@@ -89,7 +89,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    ${uiFoot([wonAll&&{label:Tx('Begin a New Campaign'),act:'confirmNewCampaign'},
      {label:wonAll?Tx('Keep the Quiet Village'):Tx('Return to the Village'),act:'returnToVillage',tone:UI.gateGo?'':'primary'},
      gateSumBtn()],{info:gateSumWarn()})}</div>`; }
- updateHUD(); }
+ updateHUD(); villageAhead(); }
 /** Summary line: how far and how much was walked, and the light left. */
 function summaryMetaLine(ext){
  return ext

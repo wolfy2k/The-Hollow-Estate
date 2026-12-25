@@ -75,12 +75,12 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 
 ## Terrain and decoration
 
-The terrain is painted once on a canvas (`villageDrawTerrain`) and cached; it is repainted when the layout, size, camp count or
+The terrain is painted once on a canvas (`villageDrawTerrain`, in steps: `villageAhead` does them while the summary is read or the title shows) and cached; it is repainted when the layout, size, camp count or
 watercolor snow tile (`assets/v-snow.webp`) changes, and when the browser dropped its pixels while the tab was in the
 background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a minute away).
 
 - **Static world:** the forest (`vForestTrees`), the road, camp/location clearings, roadside walls/props (`vRoadSideItems`) and snow
-  drifts are hashed from their lattice cell / index and the static clearing `vClear` (position only, never houses, progress or
+  drifts are hashed from their lattice cell / index and the static clearing `vClearing` (position only, never houses, progress or
   discovery). Spruces and winter birches frame all four corners and borders of the rounded village valley and flare open around the Road
   Gate. Building, moving or demolishing houses and reaching new camps never move, add or remove any of them; the world only grows along
   the road. Only village things change: lanes, lamps, yard walls, yard trees and set-piece props around the houses (`villageDecor`).
@@ -104,7 +104,7 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
 - **Plots.** Two 2x2-cell squares in the forest, one north and one south of the road just past the Road Gate (`TUNE.works.plots`, road coordinates
   `VSTYLE.plots`; `vPlotSpots(geo)`). They are the only places a worksite can stand. Gold is the only requirement: no camp unlocks them. An unbuilt plot is plain
   forest (no stake, no sign); it shows only as a dashed square while a site is being placed or moved. The house grid `VGRID` does not change.
-- **Forest exception.** The static world never changes, with one exception: `vClear` opens a small blob at a plot once it is in `G.works.cleared`
+- **Forest exception.** The static world never changes, with one exception: `vClearing` opens a small blob at a plot once it is in `G.works.cleared`
   (`VSTYLE.plotClearR`, just room for the building, so it stays among the trees like a remote workplace) once the plot is in `G.works.cleared`. Building a worksite clears its plot; the plot stays cleared after demolishing.
   While the builders are on a plot it is open too (`worksCleared()`); it counts as cleared for good only once the site stands.
   Nothing else in the forest moves. `villageTerrain`'s cache key includes `worksCleared()`.

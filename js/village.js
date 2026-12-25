@@ -7,6 +7,8 @@
 'use strict';
 /** Painted terrain canvas, kept between renders (a render rebuilds the DOM, the terrain only changes with layout/size). */
 let _vTer=null;
+/** The terrain being painted ahead, {key, it: its steps} (villageAhead). */
+let _vTerJob=/** @type {any} */(null);
 /** Geometry of the world for this viewport, in cells (road coordinates: see village-deco.js). */
 function villageGeo(){
  const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight;
@@ -102,20 +104,38 @@ function villageBarHTML(){ const port=(UI.vBox?UI.vBox[0]:innerWidth)<(UI.vBox?U
 /** Gold ↑N beside the Roster's icon while N heroes can level up. */
 function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h)).length;
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
-/** The terrain canvas for this layout and size: reused when nothing that shapes it has changed. */
-function villageTerrain(geo,houses){ const sig=villageSig();
- const key=[sig,geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,!!vSnowReady(),
-  worksCleared().join(),villageSiteId()].join('|');
- if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
- const cv=document.createElement('canvas'); cv.className='vterrain';
- const deco=villageDecor(houses,geo.portrait,villageRichness(),sig+geo.portrait);
- villageDrawTerrain(cv,geo,{houses,deco});
- _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; return cv; }
+/** All that shapes the terrain of this layout and size. */
+function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
+ !!vSnowReady(),worksCleared().join(),villageSiteId()].join('|'); }
+/** Paint it, step by step. */
+function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
+ const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;
+ yield* villageDrawTerrain(cv,geo,{houses,deco});
+ _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; }
+/** The terrain canvas: reused when nothing that shapes it has changed; what was begun ahead is only finished. */
+function villageTerrain(geo,houses){ const key=villageTerrainKey(geo); if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
+ const J=_vTerJob; _vTerJob=null; runSteps(J&&J.key===key?J.it:villageTerrainSteps(key,geo,houses)); return _vTer.cv; }
+/** Paint the ground of the village before the party is home (scene-ahead.js): while the summary is read, or the title shows. What
+ *  the road still had in line is of no use any more. */
+function villageAhead(){ AHEAD.q.length=0; aheadJob('village',ms=>{ const end=performance.now()+ms; if(UI.screen==='hub')return true;
+ if(!_vTerJob){ if(!vSnowReady())return null; const geo=villageMeasure(),key=villageTerrainKey(geo);
+  if(_vTer&&_vTer.key===key&&!_vTer.lost)return true; _vTerJob={key,it:villageTerrainSteps(key,geo,villageSites())}; return false; }
+ while(performance.now()<end)if(_vTerJob.it.next().done){ _vTerJob=null; return true; }
+ return false; }); }
+/** The village's layout while something else is on screen: its bars are put on the page unseen, for the room they leave. */
+function villageMeasure(){ const t=document.createElement('div'); t.innerHTML=villageShellHTML();
+ const el=/** @type {HTMLElement} */(t.firstElementChild);
+ el.style.visibility='hidden'; el.inert=true; document.body.appendChild(el); try{ return villageGeo(); }finally{ el.remove(); } }
+/** The village screen without its map: the two bars and the stage between them. */
+function villageShellHTML(){ const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight;
+ const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';
+ return `<div class="village${bw<bh*.95?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
+  +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`; }
 /** Phones drop the pixels of canvases in background tabs, not always with an event, so a long absence counts as a loss too.
  *  (Reading a pixel to check is no option: on file:// the snow tile taints the canvas.) */
 const VTER_AWAY=60000;
 let _vHidAt=0;
-function villageTerrainLost(){ if(_vTer)_vTer.lost=true; }
+function villageTerrainLost(){ if(_vTer)_vTer.lost=true; _vTerJob=null; }
 /** Swap a lost ground for a fresh one, leaving the rest of the map alone. */
 function villageTerrainRevive(){ const old=$('.vterrain');
  if(UI.screen==='hub'&&!document.hidden&&old&&_vTer&&_vTer.lost)old.replaceWith(villageTerrain(villageGeo(),villageSites())); }
@@ -129,10 +149,7 @@ function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<
 function renderVillage(){
  if(seatVolunteer())save(); startAmbient();
  document.body.classList.add('bg-village');
- const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight,p0=bw<bh*.95;
- const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';
- $('#app').innerHTML=`<div class="village${p0?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
-  +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`;
+ $('#app').innerHTML=villageShellHTML();
  const geo=villageGeo(),houses=villageHouses(),sites=villageSites(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px'); vil.classList.toggle('vlow',geo.low);
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">

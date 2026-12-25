@@ -104,22 +104,26 @@ function vLocSpots(portrait){ if(_vLS.has(portrait))return _vLS.get(portrait);
  const g={portrait},out=LOCATIONS.map((l,i)=>{
   const u=vCampU(locationCamp(l)); return vPt(g,u,VMID+vRoadWave(u)+(i%2?1:-1)*VSTYLE.locSide); });
  _vLS.set(portrait,out); return out; }
-/** How much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation
-    (rounded village valley, gate amphitheatre, road corridor, camp & location clearings), never on houses or progress. */
-function vClear(geo,x,y){ const [u,v]=vUV(geo,x,y),rw=VMID+vRoadWave(u);
- const wob=Math.sin(x*1.55+y*1.15)*.16+Math.cos(x*2.7-y*2.2)*.1;
- const dx=Math.max(Math.abs(x-VMID)-3.58,0),dy=Math.max(Math.abs(y-VMID)-3.58,0);
- let c=1-Math.max(0,Math.hypot(dx,dy)-(1.26+wob))/.64;
- if(u>VE-.4)c=Math.max(c,1-Math.max(0,Math.abs(v-rw)-VSTYLE.roadHalfClear)/1.05);
- const blob=(sx,sy,r)=>{ const ang=Math.atan2(y-sy,x-sx),rad=r+Math.sin(ang*5+sx)*.22+Math.cos(ang*3-sy)*.18;
-  c=Math.max(c,1-Math.max(0,Math.hypot(x-sx,y-sy)-rad)/.95); };
- const gp=vPt(geo,VE+.5,VMID); blob(gp[0],gp[1],2.05);
- const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); blob(fp[0],fp[1],1.35);
- const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
- for(let k=Math.max(1,kc-1);k<=kc+1;k++){ const cu=vCampU(k),p=vPt(geo,cu,VMID+vRoadWave(cu)); blob(p[0],p[1],VSTYLE.campClearR); }
- for(const p of vLocSpots(geo.portrait))blob(p[0],p[1],VSTYLE.locClearR);
- for(const p of vPlotSpots(geo))if(p.cleared)blob(p.x,p.y,VSTYLE.plotClearR); // the one place the forest changes
- return c; }
+/** Tells how much open ground (1 = clearing, 0 = forest) a world point has. STATIC: depends only on position and orientation
+    (rounded village valley, gate amphitheatre, road corridor, camp & location clearings), never on houses or progress.
+    A painting asks about tens of thousands of points, so the open places are looked up once, here, and only the near ones measured. */
+function vClearing(geo){ const at=(u,v,r)=>[...vPt(geo,u,v),r],camps=/** @type {number[][]} */([]);
+ const spots=[at(VE+.5,VMID,2.05),at(V_FIRE[0],V_FIRE[1],1.35),...vLocSpots(geo.portrait).map(p=>[p[0],p[1],VSTYLE.locClearR]),
+  ...vPlotSpots(geo).filter(p=>p.cleared).map(p=>[p.x,p.y,VSTYLE.plotClearR])]; // cleared plots: the one place the forest changes
+ const camp=k=>camps[k]||(camps[k]=at(vCampU(k),VMID+vRoadWave(vCampU(k)),VSTYLE.campClearR));
+ // the open ground of a round place with a wavy rim, if there is more of it than c
+ const blob=(c,x,y,p)=>{ const [sx,sy,r]=p,dx=x-sx,dy=y-sy,most=r+.4+.95*(1-c); if(Math.abs(dx)>=most||Math.abs(dy)>=most)return c;
+  const d=Math.hypot(dx,dy); if(d>=most)return c; const ang=Math.atan2(dy,dx),rad=r+Math.sin(ang*5+sx)*.22+Math.cos(ang*3-sy)*.18;
+  return Math.max(c,1-Math.max(0,d-rad)/.95); };
+ return (x,y)=>{ const [u,v]=vUV(geo,x,y),rw=VMID+vRoadWave(u);
+  const wob=Math.sin(x*1.55+y*1.15)*.16+Math.cos(x*2.7-y*2.2)*.1;
+  const dx=Math.max(Math.abs(x-VMID)-3.58,0),dy=Math.max(Math.abs(y-VMID)-3.58,0);
+  let c=1-Math.max(0,Math.hypot(dx,dy)-(1.26+wob))/.64;
+  if(u>VE-.4)c=Math.max(c,1-Math.max(0,Math.abs(v-rw)-VSTYLE.roadHalfClear)/1.05);
+  const kc=Math.round((u-(V_U0+VSTYLE.campStart))/V_CAMPGAP)+1;
+  for(let k=Math.max(1,kc-1);k<=kc+1&&c<1;k++)c=blob(c,x,y,camp(k));
+  for(let i=0;i<spots.length&&c<1;i++)c=blob(c,x,y,spots[i]);
+  return c; }; }
 function vBrush(c,x,y,r,rgb,a){ const g=c.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(.56,`rgba(${rgb},${a*.52})`); g.addColorStop(1,`rgba(${rgb},0)`);
  c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r); }
@@ -243,15 +247,15 @@ function vNearSpot(geo,x,y,u){ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); if(Math.hy
  return vLocSpots(geo.portrait).some(p=>Math.hypot(x-p[0],y-p[1])<2.5); }
 /** The forest: a fixed lattice of trees whose every property is hashed from its lattice cell and the static clearing,
     so no tree is ever added, removed or moved by building, progress or discovery (the world only grows). */
-function vForestTrees(geo){ const out=[],p=geo.portrait?1:0,fs=VSTYLE.forestStep;
+function vForestTrees(geo){ const out=[],p=geo.portrait?1:0,fs=VSTYLE.forestStep,clear=vClearing(geo);
  for(let i=-1;i*fs<geo.WC+.5;i++)for(let j=-1;j*fs<geo.HC+.5;j++){
-  const r=villageRng(villageHash('f'+p+','+i+','+j)),px=i*fs+.18+r()*.48,py=j*fs+.18+r()*.48,cl=vClear(geo,px,py);
+  const r=villageRng(villageHash('f'+p+','+i+','+j)),px=i*fs+.18+r()*.48,py=j*fs+.18+r()*.48,cl=clear(px,py);
   const a=r(),b=r(),k=r(),bi=r();
   if(cl<.14||(cl<.36&&a<.52)){ const bir=cl>.15&&bi<.24;
    out.push({t:'tree',x:px,y:py,sortY:py,s:(cl<.1?.92:.6)+b*.48,k:bir?6+((k*3)|0):(k*6)|0}); } }
  return out; }
 /** Seamless watercolor snow sheet + crisp scalloped drift shelves + house snow-skirt grounding. */
-function vPaintSnow(c,geo,houses){
+function vPaintSnow(c,geo,houses){ const clear=vClearing(geo);
  c.fillStyle=VSTYLE.snowBase; c.fillRect(0,0,geo.WC,geo.HC);
  const sn=vSnowReady();
  if(sn){ const pat=c.createPattern(sn,'repeat');
@@ -261,7 +265,7 @@ function vPaintSnow(c,geo,houses){
    c.restore(); } }
  for(let i=0;i*1.35<geo.WC;i++)for(let j=0;j*1.35<geo.HC;j++){
   const r=villageRng(villageHash('d'+i+','+j)); if(r()>.22)continue;
-  const x=(i+r())*1.35,y=(j+r())*1.35,w=.62+r()*.95,h=.15+r()*.22; if(vClear(geo,x,y)<.42)continue;
+  const x=(i+r())*1.35,y=(j+r())*1.35,w=.62+r()*.95,h=.15+r()*.22; if(clear(x,y)<.42)continue;
   c.fillStyle='rgba(104,128,156,.24)'; c.beginPath(); c.moveTo(x-w,y);
   c.quadraticCurveTo(x-w*.2,y-h,x+w,y+.04); c.quadraticCurveTo(x+w*.1,y+h*.65,x-w,y); c.fill();
   c.strokeStyle='rgba(230,242,254,.58)'; c.lineWidth=.024; c.beginPath();
@@ -271,13 +275,13 @@ function vPaintSnow(c,geo,houses){
   c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(hx,hy+.26*sx,1.18*sx,.56*sx,0,0,6.283); c.fill();
   c.fillStyle='rgba(22,36,54,.34)'; c.beginPath(); c.ellipse(hx+.04*sx,hy+.24*sx,.98*sx,.46*sx,0,0,6.283); c.fill(); } }
 /** Smooth bilinear forest-canopy shadow mask: darkens strictly beneath the perimeter spruce woods (zero halo on open snow). */
-function vPaintForestMask(c,geo){
+function* vPaintForestMask(c,geo){ const clear=vClearing(geo);
  const res=8,mw=Math.max(16,Math.round(geo.WC*res)),mh=Math.max(16,Math.round(geo.HC*res));
  const mc=document.createElement('canvas'); mc.width=mw; mc.height=mh;
  const mg=mc.getContext('2d'),id=mg.createImageData(mw,mh),d=id.data;
- for(let py=0;py<mh;py++)for(let px=0;px<mw;px++){
+ for(let py=0;py<mh;py++,yield)for(let px=0;px<mw;px++){
   const x=(px+.5)/res,y=(py+.5)/res,wob=Math.sin(x*2.7+y*2.1)*.055+Math.cos(x*4.9-y*3.7)*.04;
-  const cl=clamp((vClear(geo,x,y)+wob)/.4,0,1),s=cl*cl*(3-2*cl),sh=1-s;
+  const cl=clamp((clear(x,y)+wob)/.4,0,1),s=cl*cl*(3-2*cl),sh=1-s;
   const k=(py*mw+px)*4;
   d[k]=Math.round(7+16*s); d[k+1]=Math.round(13+24*s); d[k+2]=Math.round(23+38*s);
   d[k+3]=Math.round(246*Math.pow(sh,1.2)); }
@@ -295,16 +299,16 @@ function vPaintDusk(c,geo){
  const f=Math.min(1,D.farCells/Math.max(1,L-VMID-r0)),o=r0/Math.max(1,L-VMID);
  g.addColorStop(0,col(0)); g.addColorStop(Math.min(.99,o),col(0)); g.addColorStop(Math.min(1,o+f*(1-o)),col(D.far));
  g.addColorStop(1,col(D.far)); c.fillStyle=g; c.fillRect(0,0,W,H); }
-/** Everything painted once: watercolor snow, carved cobble roads, smooth forest shadow, warm light, Y-sorted forest & props. */
-function villageDrawTerrain(cv,geo,V){
+/** Everything painted once, in steps: watercolor snow, cobble roads, smooth forest shadow, warm light, Y-sorted forest & props. */
+function* villageDrawTerrain(cv,geo,V){
  _vTrees=null; // baked again with every repaint: the browser may have dropped their pixels too
  const sc=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(2.4e7/(geo.W*geo.H)));
  cv.width=Math.round(geo.W*sc); cv.height=Math.round(geo.H*sc); cv.style.width=geo.W+'px'; cv.style.height=geo.H+'px';
  const c=cv.getContext('2d'),rnd=villageRng(villageHash('terrain'+geo.portrait));
  c.scale(sc*geo.cs,sc*geo.cs);
- vPaintSnow(c,geo,V.houses);
- vDrawPaths(c,geo,V.deco.paths,rnd);
- vPaintForestMask(c,geo);
+ vPaintSnow(c,geo,V.houses); yield;
+ vDrawPaths(c,geo,V.deco.paths,rnd); yield;
+ yield* vPaintForestMask(c,geo); yield;
  const items=V.deco.items.map(d=>({...d,x:d.x+VMARGIN,y:d.y+VMARGIN,sortY:d.t==='fence'?d.y+VMARGIN+.55:d.y+VMARGIN}));
  for(const s of geo.glows)vGlow(c,s[0],s[1],s[2],s[3],s[4]);
  const hg=VSTYLE.houseGlow,lg=VSTYLE.lampGlow;
@@ -312,10 +316,10 @@ function villageDrawTerrain(cv,geo,V){
   vGlow(c,VMARGIN+V.houses[id][0]+sx,VMARGIN+V.houses[id][1]+sy*1.52,
    +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
- const trees=vForestTrees(geo);
- [...trees,...vRoadSideItems(geo),...items].sort((a,b)=>a.sortY-b.sortY).forEach(d=>{
+ const trees=vForestTrees(geo); yield; vTreeCache(); yield; let n=0;
+ for(const d of [...trees,...vRoadSideItems(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')(d.torch?vTorch:vLamp)(c,d.x,d.y);
-  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else vProp(c,d.x,d.y,d.s,d.k); });
+  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else vProp(c,d.x,d.y,d.s,d.k); }
  vPaintDusk(c,geo);
  const fg=geo.portrait?c.createLinearGradient(0,geo.HC-4.2,0,geo.HC):c.createLinearGradient(geo.WC-4.2,0,geo.WC,0);
  fg.addColorStop(0,'rgba(6,10,17,0)'); fg.addColorStop(1,'rgba(6,10,17,.96)'); c.fillStyle=fg; c.fillRect(0,0,geo.WC,geo.HC); }

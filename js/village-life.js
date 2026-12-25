@@ -175,9 +175,9 @@ function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHero
 function villageRoadEdge(geo){ const m=$('#vmap'); if(!m)return {u:V_U0+3,hid:false};
  const px=geo.portrait?m.scrollTop+m.clientHeight:m.scrollLeft+m.clientWidth,e=(px+geo.crop)/geo.cs+.9;
  const u=clamp(e,V_FIRE[0]+1.6,Math.min(V_U0+10,vCampU(geo.K)+.8)); return {u,hid:u>=e-.01}; } // never past the road's misty end
-/** Route from the road to hero i's place at the fire. `fin`: walking in from out of sight needs no fade; a start in view
- *  fades in slowly, as if out of the night haze (no popping into being). */
-function villageRoadIn(geo,i){ const E=villageRoadEdge(geo),off=((i%4)-1.5)*.2+FR(-.06,.06),u0=E.u+FR(0,.35),S=villageFireSeat(geo,i);
+/** Route from the road (E: villageRoadEdge) to hero i's place at the fire. `fin`: walking in from out of sight needs no fade;
+ *  a start in view fades in slowly, as if out of the night haze (no popping into being). */
+function villageRoadIn(geo,i,E){ const off=((i%4)-1.5)*.2+FR(-.06,.06),u0=E.u+FR(0,.35),S=villageFireSeat(geo,i);
  const u1=V_FIRE[0]+.75+(i%2)*.2;
  return {fin:E.hid?.05:1.6,pts:[vPt(geo,u0,VMID+vRoadWave(u0)+off),vPt(geo,u1,VMID+vRoadWave(u1)+off*.5),S.to]}; }
 /** Who is at the fire: the party just back, else whoever already sits there, else the first four heroes. */
@@ -191,9 +191,10 @@ function villageFireHeroes(geo,gen,back){
  const w=$('#vworld'); if(!w)return 0; const still=villageStill()||UI.vBuild,home=back.length>0;
  if(home)_vAtFire.clear();
  const group=villageFireGroup(back),walk=home||!G.stats.expeditions; let last=0;
+ const E=home?villageRoadEdge(geo):null; // once, before anybody is put on the map: each look measures the whole page anew
  group.forEach((h,i)=>{ const S=villageFireSeat(geo,i);
   if(still||_vAtFire.has(h.id)||!walk){ _vAtFire.add(h.id); villageFireEl(w,geo,h,i); return; }
-  const R=home?villageRoadIn(geo,i):{pts:[S.from,S.mid,S.to],fin:.36};
+  const R=home?villageRoadIn(geo,i,E):{pts:[S.from,S.mid,S.to],fin:.36};
   const sp=home?.6:.5,d0=home?200+i*900+FR(0,150):700+i*480+FR(0,120);
   _vAtFire.add(h.id); _vHeroOut.add(h.id);
   last=Math.max(last,d0+villageWalkOne(w,geo,R.pts,{hero:h,sz:1.03,sp,fade:[0,1],fin:R.fin,stay:1,done:e=>{
