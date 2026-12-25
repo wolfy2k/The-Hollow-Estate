@@ -1,3 +1,3 @@
-# js/scene-exterior-coach.js · 172 lines
+# js/scene-exterior-coach.js · 183 lines
 Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
-Functions: extSnowBase:8 extObjectLabel:25 extPrint:53 extOnwardMarker:67 extWheel:86 extPropCoach:106 extBrokenWheel:141 extCoachTrunk:157
+Functions: extSnowBase:8 extObjectLabel:25 objectMark:50 extPrint:56 extOnwardMarker:70 extWheel:89 extPropCoach:110 extCoachBody:126 extBrokenWheel:152 extCoachTrunk:168

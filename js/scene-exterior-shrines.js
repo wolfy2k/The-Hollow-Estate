@@ -9,14 +9,11 @@ function extPropKiln(ctx,t,x,y){
  ctx.drawImage(sp,x-140,y-158,sp.width/CAMP_PX,sp.height/CAMP_PX);
  const rm=reducedMotion(),fl=rm?.85:.75+.2*Math.sin(t*4.3)+.08*Math.sin(t*9.7);
  ctx.save(); ctx.globalCompositeOperation='lighter';
- for(const [vx,vy] of EXT_KILN_VENTS){ const vg=ctx.createRadialGradient(x+vx,y+vy,0,x+vx,y+vy,9);
-  vg.addColorStop(0,`rgba(255,150,60,${.75*fl})`); vg.addColorStop(1,'rgba(255,90,30,0)');
-  ctx.fillStyle=vg; ctx.beginPath(); ctx.arc(x+vx,y+vy,9,0,6.283); ctx.fill(); }
+ for(const [vx,vy] of EXT_KILN_VENTS)softGlow(ctx,'0:255,150,60:1 1:255,90,30:0',x+vx,y+vy,9,9,.75*fl);
  ctx.restore();
  if(!rm)for(let i=0;i<7;i++){ const ph=(t*.14+i/7)%1,r=10+ph*30;                 // soft smoke drifting off the crown
-  const px=x+4+ph*40+Math.sin(t*.7+i)*6,py=y-84-ph*96,sg=ctx.createRadialGradient(px,py,0,px,py,r);
-  sg.addColorStop(0,`rgba(150,160,176,${.22*Math.min(1,ph*5)*(1-ph)})`); sg.addColorStop(1,'rgba(150,160,176,0)');
-  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); }
+  const px=x+4+ph*40+Math.sin(t*.7+i)*6,py=y-84-ph*96;
+  softGlow(ctx,'0:150,160,176:1 1:150,160,176:0',px,py,r,r,.22*Math.min(1,ph*5)*(1-ph)); }
  extSnowBase(ctx,x,y,104,12);
 }
 const EXT_KILN_VENTS=[[-44,-30],[-12,-58],[22,-52],[48,-24],[2,-78]];
@@ -182,9 +179,11 @@ function extWellRoof(g){
 function extPropShelter(ctx,t,x,y){ const sp=campBake('leanto',260,180,g=>{ g.translate(150,168); extLeanToArt(g); });
  extSnowBase(ctx,x-10,y,112,14); ctx.drawImage(sp,x-150,y-168,sp.width/CAMP_PX,sp.height/CAMP_PX); // drift first: things sit on it
  ctx.save(); ctx.globalCompositeOperation='screen';                                      // firelight reaching under the roof
- const fg=ctx.createLinearGradient(x+60,0,x-60,0); fg.addColorStop(0,'rgba(255,150,70,.28)'); fg.addColorStop(1,'rgba(255,150,70,0)');
- ctx.fillStyle=fg; ctx.beginPath(); ctx.moveTo(x-104,y); ctx.lineTo(x+34,y-112); ctx.lineTo(x+34,y); ctx.closePath(); ctx.fill();
-  ctx.restore();
+ still(ctx,'leanto.glow','',x-106,y-114,142,116,q=>{ const fg=q.createLinearGradient(x+60,0,x-60,0);
+  fg.addColorStop(0,'rgba(255,150,70,.28)'); fg.addColorStop(1,'rgba(255,150,70,0)');
+  q.fillStyle=fg; q.beginPath(); q.moveTo(x-104,y); q.lineTo(x+34,y-112); q.lineTo(x+34,y);
+  q.closePath(); q.fill(); });
+ ctx.restore();
  campFireArt(ctx,t,x+70,y-1,.55); }
 function extLeanToArt(g){
  g.fillStyle='#07090d'; g.beginPath(); g.moveTo(-104,0); g.lineTo(34,-112); g.lineTo(34,0); g.closePath(); g.fill();   // the dark inside

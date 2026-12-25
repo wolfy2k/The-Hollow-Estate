@@ -13,9 +13,10 @@ function curioOdds(table){ const good=['loot','lootSmall','heirloom','trinket','
 function curioCard(o){ const [gp,bp]=curioOdds(o.table);
  return actCard({...o,cls:'curio-btn '+(o.cls||''),title:`${Tx('reward {gp}',{gp})} · ${Tx('harm {bp}',{bp})}`,
   sub:`<span class="od-good">${Tx('Reward {gp}',{gp})}</span><span class="od-bad">${Tx('Harm {bp}',{bp})}</span>`}); }
-const _abLast=new WeakMap();
-/** Replace the action bar only when its buttons really change: their rise-in then plays once per new set, never on a HUD tick. */
-function setActionBar(bar,html){ if(_abLast.get(bar)===html)return; _abLast.set(bar,html); bar.innerHTML=html; }
+const _htmlLast=new WeakMap();
+/** Write a piece of the HUD only when it really changes: no parsing and no new layout for nothing, and the rise-in of new buttons
+ *  plays once per set, never on a HUD tick. */
+function setHTML(el,html){ if(_htmlLast.get(el)===html)return; _htmlLast.set(el,html); el.innerHTML=html; }
 /** Fight actions as pouches on the belt (the same belt as the walking dock). At the end of the line Back / Fwd is dim and says why. */
 function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
  const p=(art,act,name,title,o={})=>pouchBtn({act,a1:o.a1,title,aria:`${name}${o.n?
@@ -47,13 +48,13 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  return out; }
 function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
- if(s.ended){setActionBar(bar,'');return;}
+ if(s.ended){setHTML(bar,'');return;}
  if(C){ const u=activeUnit();
   if(C.phase==='player'&&u&&u.side==='hero'){
-   setActionBar(bar,combatBelt(u,C));
-  } else setActionBar(bar,'');
+   setHTML(bar,combatBelt(u,C));
+  } else setHTML(bar,'');
   syncMid(); return; }
- if(s.busy){setActionBar(bar,'');syncMid();return;} // walking/animating: no stale room actions linger
+ if(s.busy){setHTML(bar,'');syncMid();return;} // walking/animating: no stale room actions linger
  // exploration actions
  let h='';
  if(s.curioChoice){ const curio=(isExterior()&&EXP.roadLeg&&EXP.roadLeg.curioName)?findCurio(EXP.roadLeg.curioName):findCurio(room.curio);
@@ -69,7 +70,7 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   h=supplyBelt(room)+cards.join('');
   wayGuard(room,h.includes('goWay')); // on a phone the cards (what to do here) stand above the belt, which never moves
  }
- setActionBar(bar,h); syncMid(); }
+ setHTML(bar,h); syncMid(); }
 function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
  for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;
   const on=ranks.includes(i),cur=i===activeRank;
@@ -106,18 +107,18 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
   </button>`; }
 function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null;
- if(!C){bar.innerHTML='';bar.onpointerover=bar.onpointerleave=null;return;}
+ if(!C){setHTML(bar,'');bar.onpointerover=bar.onpointerleave=null;return;}
  C.hoverSkill=null; // the bar is rebuilt below; hover is re-read from the pointer
  if(C.phase!=='player'||!u||u.side!=='hero'){
   bar.onpointerover=bar.onpointerleave=null;
-  bar.innerHTML='';
+  setHTML(bar,'');
   return; }
  const sl=bar.dataset.u===u.uid?bar.scrollLeft:0; bar.dataset.u=u.uid;
  const sks=skillsOf(u);
  bar.style.setProperty('--n',String(sks.length));
  bar.dataset.n=String(sks.length);
- bar.innerHTML=sks.map((sk,i)=>skillCardHTML(u,sk,i,C.selSkill===i)).join('');
- bar.scrollLeft=sl;
+ setHTML(bar,sks.map((sk,i)=>skillCardHTML(u,sk,i,C.selSkill===i)).join(''));
+ if(sl)bar.scrollLeft=sl;
  const sel=bar.querySelector('.sel');
  if(sel&&bar.scrollWidth>bar.clientWidth+2){ const l=sel.offsetLeft-bar.offsetLeft,r=l+sel.offsetWidth;
   if(l<bar.scrollLeft+4||r>bar.scrollLeft+bar.clientWidth-4)

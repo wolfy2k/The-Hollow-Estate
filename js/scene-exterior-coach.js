@@ -37,17 +37,20 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  const sign=s?Math.max(-1e9,...s.doors.filter(d=>d.y<ly+9&&d.y+d.h>ly-19).map(d=>d.x+d.w)):-1e9,room=VW-sign-28;
  if(tw>room&&room>60){ fs=Math.max(10.5,fs*room/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
  const lx=clamp(Math.max(x,errandPlateRight()+tw/2+9,sign+tw/2+13),tw/2+14,Math.max(tw/2+14,VW-tw/2-14));
- tagPlate(ctx,lx-tw/2-9,ly-17,tw+18,24,hover);
+ // the plate and its words stand still, only the mark under them bobs
+ still(ctx,'obj.label',[txt,fs.toFixed(2),hover,isMs].join('|'),lx-tw/2-11,ly-19,tw+22,28,g=>{ tagPlate(g,lx-tw/2-9,ly-17,tw+18,24,hover);
+  g.textAlign='center'; g.font=`700 ${fs}px Cinzel,serif`; g.fillStyle=hover?'#fffdf2':isMs?'#fff4cf':'#ffe9b8'; g.fillText(txt,lx,ly); });
  if(s&&s.objectRect){ // the plate is wider than the object: tapping the label itself must work too
   const r=s.objectRect,x0=Math.min(r.x,lx-tw/2-9),y0=Math.min(r.y,ly-17);
   r.w=Math.max(r.x+r.w,lx+tw/2+9)-x0; r.h=Math.max(r.y+r.h,ly+7)-y0; r.x=x0; r.y=y0; }
- ctx.fillStyle=hover?'#fffdf2':isMs?'#fff4cf':'#ffe9b8'; ctx.fillText(txt,lx,ly);
- ctx.fillStyle=hover?'#fff4c2':'#ffd76a'; ctx.font='900 16px Cinzel,serif';
- ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.8)';
- const my=ly+22+Math.sin(t*3)*2.5;
- ctx.strokeText('▼',x,my); ctx.fillText('▼',x,my);
+ objectMark(ctx,x,ly+22+Math.sin(t*3)*2.5,hover);
  ctx.restore();
 }
+/** The bobbing "here" mark under an object's name. */
+function objectMark(ctx,x,y,hover){
+ still(ctx,'obj.mark',String(hover),x-12,y-18,24,24,g=>{ g.textAlign='center';
+ g.font='900 16px Cinzel,serif'; g.lineWidth=3; g.strokeStyle='rgba(0,0,0,.8)'; g.strokeText('▼',x,y);
+  g.fillStyle=hover?'#fff4c2':'#ffd76a'; g.fillText('▼',x,y); }); }
 /** One boot print pressed into the snow, toes pointing right (the way the party walks): a single sole outline (toe, ball,
     narrow waist, rounded heel) seen at a low angle, with tread bars and a shadow offset under it. `sc` scales it. */
 function extPrint(ctx,x,y,sc,fill,shadow){
@@ -102,8 +105,25 @@ function extWheel(ctx,cx,cy,r,spokes=10,rot=0){
  ctx.beginPath(); ctx.arc(0,0,r*.16,0,6.283); ctx.stroke();
  ctx.restore();
 }
-/* 1. Overturned Estate Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk. */
+/* 1. Overturned Estate Coach: gothic stagecoach pitched into a drift on a shattered front wheel, splintered shafts & spilled trunk.
+   Alive: the torn curtain and the free wheel. */
 function extPropCoach(ctx,t,x,y){
+ still(ctx,'coach.body','',x-166,y-204,340,230,g=>extCoachBody(g,x,y));
+ ctx.save(); ctx.translate(x+10,y-3); ctx.rotate(-.29);
+ const cw=extSway(t,.9)*3+extKick(t)*5;
+ ctx.fillStyle='rgba(96,24,28,.86)'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.2;
+ ctx.beginPath(); ctx.moveTo(7,-100); ctx.lineTo(18,-100); ctx.lineTo(18+cw,-62);
+ ctx.lineTo(14+cw*1.3,-68); ctx.lineTo(10+cw,-60); ctx.quadraticCurveTo(9+cw*.5,-80,7,-100);
+ ctx.closePath(); ctx.fill(); ctx.stroke();
+ const wh=campBake('wheel32',84,84,g=>extWheel(g,42,42,32,12),0); // turned as a whole, spokes and all
+ ctx.translate(46,-31); ctx.rotate(extSway(t,1.4)*.6+extSpin(t)); ctx.drawImage(wh,-42,-42,84,84);
+ ctx.restore();
+ still(ctx,'coach.fore','',x-160,y-90,320,120,g=>{ g.save(); g.translate(x+10,y-3); g.rotate(-.29);
+  extBrokenWheel(g,-50,-24,25); g.restore(); extSnowBase(g,x,y,124,19); });
+ extSpindrift(ctx,t,x,y,112,5); extPuff(ctx,t,x,y,112);
+ extGlints(ctx,t,x,y,[[-98,-24,.2],[42,-142,.6],[-108,-24,.85]]);
+}
+function extCoachBody(ctx,x,y){
  extCoachTrunk(ctx,x-112,y-8);
  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
  // snapped iron-shod shafts & jagged wood splinters in the snow
@@ -122,20 +142,11 @@ function extPropCoach(ctx,t,x,y){
  ctx.strokeStyle='rgba(182,218,248,.52)'; ctx.lineWidth=1.2; ctx.beginPath();
  for(const [ex,ey] of [[-17,-98],[5,-99],[-12,-76],[16,-80]]){ ctx.moveTo(-5,-87); ctx.lineTo(ex,ey); }
  ctx.stroke();
- const cw=extSway(t,.9)*3+extKick(t)*5;
- ctx.fillStyle='rgba(96,24,28,.86)'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.2;
- ctx.beginPath(); ctx.moveTo(7,-100); ctx.lineTo(18,-100); ctx.lineTo(18+cw,-62);
- ctx.lineTo(14+cw*1.3,-68); ctx.lineTo(10+cw,-60); ctx.quadraticCurveTo(9+cw*.5,-80,7,-100);
- ctx.closePath(); ctx.fill(); ctx.stroke();
  // extinguished cracked brass coach lamp
  ctx.fillStyle='#19202a'; ctx.strokeStyle='#05080f'; ctx.lineWidth=1.8;
  ctx.fillRect(-63,-104,11,15); ctx.strokeRect(-63,-104,11,15);
  ctx.fillStyle='rgba(126,152,178,.32)'; ctx.fillRect(-61,-101,7,10);
- extWheel(ctx,46,-31,32,12,extSway(t,1.4)*.6+extSpin(t));
- extBrokenWheel(ctx,-50,-24,25);
  ctx.restore();
- extSnowBase(ctx,x,y,124,19); extSpindrift(ctx,t,x,y,112,5); extPuff(ctx,t,x,y,112);
- extGlints(ctx,t,x,y,[[-98,-24,.2],[42,-142,.6],[-108,-24,.85]]);
 }
 /** A wheel with a smashed arc: iron rim and spokes missing on one side, jagged splinters at the break. */
 function extBrokenWheel(ctx,cx,cy,r){

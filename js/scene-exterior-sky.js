@@ -83,11 +83,14 @@ function extBeamSprite(){ return campBake('towerbeam',400,120,g=>{ g.globalCompo
    '255,232,184',.11],
    [.34,'214,226,240',.05],[.7,'176,208,244',.016],[1,'160,200,245',0]]))q.addColorStop(a,`rgba(${c},${(v*k).toFixed(4)})`);
   g.fillStyle=q; g.beginPath(); g.moveTo(400,60+u*1.2); g.lineTo(0,y-3.4); g.lineTo(0,y+3.4); g.closePath(); g.fill(); } },0); }
+const extMountainTop=()=>PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
+const extMountainH=()=>Math.max(PORTRAIT?150:185,Math.round(FLOOR-extMountainTop()+14));
+/** Paint the mountains of the next region before the party walks into it (scene-ahead.js). */
+function extMountainAhead(){ return !!extMountainCache(extMountainH(),Math.min(2,Math.floor(((EXP.depth||0)+1)/4))); }
 /** Where the mountain chain and its tower stand: mTop, mH the chain's box, jx, jTop, jSc the main peak, tipX, tipY its beacon. */
 function extMountainAt(camX,band){
  const depth=(EXP&&EXP.depth)||0,climb=clamp(depth/24,0,1),jSc=.93+climb*.34;
- const mTop=PORTRAIT?Math.round(EFLOOR+16):Math.round(L.stageTop+(FLOOR-L.stageTop)*(SHORT?.02:.07));
- const mH=Math.max(PORTRAIT?150:185,Math.round(FLOOR-mTop+14)),mtn=extMountainCache(mH,band);
+ const mTop=extMountainTop(),mH=extMountainH(),mtn=extMountainCache(mH,band);
  const startX=VW*(PORTRAIT?.93:.54+climb*.08),margin=mtn.peakX*jSc,span=VW+mtn.peakW*jSc;
  const jx=extWrap(startX-camX*.026+margin,span)-margin,jTop=mTop+mH-mH*jSc+climb*34;
  return {depth,climb,jSc,mTop,mH,mtn,margin,jx,jTop,tipX:jx,tipY:jTop+mtn.tipY*jSc}; }

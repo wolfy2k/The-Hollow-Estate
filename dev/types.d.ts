@@ -43,7 +43,6 @@ interface Scene {
   _lightQ?: number[]; _darkCv?: HTMLCanvasElement;
   /** per side (0 heroes, 1 enemies) figure bounds this frame: [minX,maxX,top,bottom] ×2, NaN = none */
   _figB?: number[];
-  _intWarm?: number; /* frames idle in an estate room: paces intWarm */
   raf: number; lastT: number; frameMs?: number; _drawErrs?: number; _badSizeSince?: number;
 }
 

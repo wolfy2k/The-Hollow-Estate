@@ -34,41 +34,56 @@ function setLayout(w,h){
  const dock=dk?dk.offsetHeight:(portrait?160:short?122:150);
  // called every frame: bail out when nothing changed, so we never write
  // CSS vars or force layout mid-frame (a flicker/jank source on phones)
- const combat=!!(EXP&&EXP.combat);
- const key=w+'x'+h+'|'+top+'|'+dock+'|'+combat+'|'+((G&&G.settings&&G.settings.text)||1);
- if(key===_layoutKey)return;
+ const combat=!!(EXP&&EXP.combat),shell=$('.game-shell');
+ const key=[w+'x'+h,top,combat,!!shell&&shell.classList.contains('in-combat'),(G&&G.settings&&G.settings.text)||1].join('|');
+ if(key===_layoutKey){ if(dock!==L.dock)layoutDock(dock); return; } // the stage does not follow the dock
  // a window resize or rotation never re-stages mid-animation: it waits for the next turn (text size and dock changes do apply)
  if(_layoutKey&&EXP&&EXP.combat&&EXP.combat.phase==='anim'&&_layoutWH!==w+'x'+h)return;
  _layoutKey=key; _layoutWH=w+'x'+h;
  const wasPortrait=PORTRAIT,oldW=VW;
  VW=w;VH=h;PORTRAIT=portrait;SHORT=short;
- L.top=top; L.dock=dock;
- const shell=$('.game-shell');
- if(shell){shell.style.setProperty('--top-h',L.top+'px');
-  shell.style.setProperty('--dock-h',L.dock+'px');}
+ L.top=top; L.dock=dock; barSizes();
+ L.dockRef=dockReference(combat,shell,dk);
+ L.stageTop=L.top; L.stageBot=h-L.dockRef; L.centerX=w/2;
+ layoutStage(w); if(shell)shell.style.setProperty('--msg-y',L.msgY+'px');
+ if(combat&&shell&&shell.classList.contains('in-combat'))Object.assign(FIGHT_BARS,{key:barsKey(),top,ref:L.dockRef});
+ layoutCamera(w,wasPortrait,oldW);
+ msgPlace(true);
+}
+/** Room kept for the dock below the stage. */
+function dockReference(combat,shell,dk){
  /* Combat staging anchors to the REFERENCE dock (--dock-ref: the
     player-turn dock height for this orientation, plus the safe-area
     padding the live dock carries), never to the dock's live height.
     The dock itself is content-sized — one compact status row on enemy
     turns — and the painted foreground fills the space it gives back,
     while the ground line stays exactly where the player turn put it. */
- let dockRef=portrait?150:short?112:150;
+ let dockRef=PORTRAIT?150:SHORT?112:150;
  if(shell&&dk){ const cs=getComputedStyle(shell);
   /* Portrait exploration has no skill grid, so it has its own, smaller reference (--dock-ref-explore: the
      two button rows). Like combat it is FIXED: a shorter dock shows painted road under
      the feet, a taller one overlays the foreground, and the heroes never jump between dock states. */
-  const ex=portrait&&!combat,v=n=>cs.getPropertyValue(n);
+  const ex=PORTRAIT&&!combat,v=n=>cs.getPropertyValue(n);
   const ref=parseFloat(v(ex?'--dock-ref-explore':'--dock-ref'));
   const scaled=parseFloat(v(ex?'--dock-text-explore':'--dock-text'))||0;
   const text=(G&&G.settings&&G.settings.text)||1;
   const pad=parseFloat(getComputedStyle(dk).paddingBottom)||0;
   if(ref>0)dockRef=ref+scaled*(text-1)+pad; }
- L.dockRef=dockRef;
- L.stageTop=L.top; L.stageBot=h-dockRef; L.centerX=w/2;
- layoutStage(w);
- layoutCamera(w,wasPortrait,oldW);
- msgPlace(true);
-}
+ return dockRef; }
+const FIGHT_BARS={key:'',top:0,ref:0}; // the top bar and the dock's room in a fight, for this window and text size
+const barsKey=()=>[VW,VH,(G&&G.settings&&G.settings.text)||1].join();
+/** Run fn as if the party stood in a fight: its layout, without showing it. Rooms are painted for it ahead (scene-interior-art.js). */
+function asInFight(fn){ const shell=$('.game-shell'),tb=$('#topbar'),dk=$('#dock'); if(!shell||!tb||!dk||EXP.combat)return fn();
+ if(FIGHT_BARS.key!==barsKey()){ shell.classList.add('in-combat');
+  Object.assign(FIGHT_BARS,{key:barsKey(),top:tb.offsetHeight,ref:dockReference(true,shell,dk)}); shell.classList.remove('in-combat'); }
+ const keep={...L},f=FLOOR,e=EFLOOR; EXP.combat=/** @type {any} */({heroes:[],enemies:[]});
+ try{ L.top=L.stageTop=FIGHT_BARS.top; L.dockRef=FIGHT_BARS.ref; L.stageBot=VH-L.dockRef; layoutStage(VW); return fn(); }
+ finally{ EXP.combat=null; Object.assign(L,keep); FLOOR=f; EFLOOR=e; } }
+/** Only the dock grew or shrank (it slides at every turn, a frame at a time): the message above it moves along, nothing else. */
+function layoutDock(dock){ L.dock=dock; barSizes(); msgPlace(true); }
+/** The heights of the two bars, told to the two panels that stand on them; on the shell every element of the HUD would be restyled. */
+function barSizes(){ for(const id of ['#msg','#minimap']){ const e=$(id); if(!e)continue; e.style.setProperty('--top-h',L.top+'px');
+ e.style.setProperty('--dock-h',L.dock+'px'); } }
 /* Ground baselines, spacing, sprite height and label scale. */
 function layoutStage(w){
  const staging=L.stageBot-L.stageTop;
@@ -92,8 +107,8 @@ function layoutStage(w){
   L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
   if(EXP&&EXP.combat)layoutPortraitCombat(staging);
   // with buttons below (msgPlace) the message panel ends just above the party's plates and grows upwards: they are never covered
-  const sh=$('.game-shell'),head=EXP&&EXP.combat?combatPlateHeight('hero')+(compactCombatRanks()?8:11):84;
-  L.msgY=Math.round(FLOOR-L.sprite-head-4); if(sh)sh.style.setProperty('--msg-y',L.msgY+'px');
+  const head=EXP&&EXP.combat?combatPlateHeight('hero')+(compactCombatRanks()?8:11):84;
+  L.msgY=Math.round(FLOOR-L.sprite-head-4);
  }
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;

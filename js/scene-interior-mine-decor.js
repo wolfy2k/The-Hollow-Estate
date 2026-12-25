@@ -44,7 +44,7 @@ function mineOreFace(q,g,it,out,pal){ const U=g.U,x=it.x,w=it.w,y=g.top-g.T+U*.2
   const px=x+Math.cos(a)*w*.58*r,py=y+h*.5+Math.sin(a)*h*.54*r;
   if(i)q.lineTo(px,py); else q.moveTo(px,py); } q.closePath(); q.fillStyle='rgba(3,6,10,.5)'; q.fill(); q.clip();
    // a pocket cut into the wall
- mineRock(q,x-w*.7,w*1.4,y-10,y+h+20,intRockDeep(pal.rock),U*.05,sd+11); q.restore();
+ runSteps(mineRock(q,x-w*.7,w*1.4,y-10,y+h+20,intRockDeep(pal.rock),U*.05,sd+11)); q.restore();
  mineSeam(q,x-w*.2,y+h*.04,h*.95,pal.vein,sd,1); mineSeam(q,x+w*.22,y+h*.1,h*.7,pal.vein,sd+5,.85);
  mineCrystals(q,x+w*.04,y+h*.64,w*.3,-1.3,5,pal.vein,sd); mineCrystals(q,x-w*.26,y+h*.4,w*.19,-2.1,4,pal.vein,sd+3);
   mineCrystals(q,x+w*.28,y+h*.3,w*.15,-.8,3,pal.vein,sd+6);

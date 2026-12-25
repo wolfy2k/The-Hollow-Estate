@@ -6,8 +6,8 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _extSky=null,_extSkyKey='',_extMtn=null,_extMtnKey='';
-onCanvasesLost(()=>{ _extSky=_extMtn=null; });
+let _extSky=null,_extSkyKey=''; const EXT_MTN=/** @type {Map<string,any>} */(new Map());
+onCanvasesLost(()=>{ _extSky=null; EXT_MTN.clear(); });
 function extHash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 /* Pre-baked vertical winter sky per depth band:
    0 = Village Dusk (amber-violet twilight), 1 = High Ridge (boreal aurora base),
@@ -186,7 +186,7 @@ function extPeakSprite(h,band){
 /* Seamless tiling Bohemian mountain ranges (distant + foothill) paired with one unique main-peak sprite. */
 function extMountainCache(h,band){
  const tileW=1680,key=tileW+'x'+h+'|'+band;
- if(_extMtn&&_extMtnKey===key)return _extMtn;
+ if(EXT_MTN.has(key))return EXT_MTN.get(key);
  const baseY=h;
  // distant pale mountain range behind the main peak
  const far=document.createElement('canvas'); far.width=tileW; far.height=h;
@@ -230,5 +230,6 @@ function extMountainCache(h,band){
  rg.fillStyle=mist; rg.fillRect(0,h*.62,tileW,h*.38);
  const jp=extPeakSprite(h,band);
  const out={far,ridge,tileW,peak:jp.canvas,peakW:jp.peakW,peakX:jp.peakX,tipY:jp.tipY};
- _extMtn=out; _extMtnKey=key; return out;
+ while(EXT_MTN.size>1)EXT_MTN.delete(EXT_MTN.keys().next().value); // this region's and the next one's
+ EXT_MTN.set(key,out); return out;
 }

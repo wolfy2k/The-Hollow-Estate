@@ -199,7 +199,7 @@ async function moveExteriorTo(nextId){
  let curioName='';
  if(isAmbushLeg(EXP.map,to.depth||0))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg, expedition-camp.js)
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
- extStepTorch(to);
+ extStepTorch(to); stageAhead(eventKind==='curio'?curioName:'');
  if(!eventKind){
   await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:!isQuietTrack(to)});
   await arriveExterior(nextId);
@@ -239,7 +239,7 @@ async function arriveExterior(nextId){
  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
  EXP.foeDepth=EXP.depth;
  if(!to.expanded)expandCrossroads(nextId);
- s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
+ stageAhead(); s.transit=null; s.doorOff=0; s.partyOff=0; s.partyOffT=0;
  s.approachCam=0; s.extCurve=0; s.extRoadObj=null; s.dark=0; s.enterT=1;
  s.zoomT=1; s.focusXT=VW/2;
  await settleBreaks(); if(EXP!==exp)return;

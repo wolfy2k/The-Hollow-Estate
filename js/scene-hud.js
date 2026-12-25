@@ -45,7 +45,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
   <div id="minimap" hidden></div>
   <div id="summary" hidden></div>
  </div>`;
- setLayout(innerWidth,innerHeight); _hudFitKey='';
+ _layoutKey=''; setLayout(innerWidth,innerHeight); _hudFitKey=''; // new elements: measure and tell them again
  if(window.ResizeObserver)new ResizeObserver(hudFit).observe($('#topbar'));
  const cv=$('#game');
  cv.addEventListener('pointerdown',()=>{ hideGuide(); });
@@ -99,12 +99,12 @@ function hudTitle(room,C){ const t=$('#hud-title'); if(!t)return;
  const legDest=isExterior()&&!C&&EXP.roadLeg&&EXP.map.rooms[EXP.roadLeg.to];
  const bet=wagerEye(C),eye=bet||(C?(C.roadAmbush?Tx('Roadside ambush'):mission().n):mission().n);
  const main=C?Tx('Round {x}',{x:Math.max(1,C.round)}):legDest?(legDest.roadName?Tx(legDest.roadName):roomTitle(legDest)):roomTitle(room);
- t.innerHTML=`<span class="ot-m${bet?' bet':''}${bet&&wagerTight(C)?' tight':''}">${esc(eye)}</span><span class="ot-sep"> — </span>`
-  +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${esc(main)}</span>`; }
+ setHTML(t,`<span class="ot-m${bet?' bet':''}${bet&&wagerTight(C)?' tight':''}">${esc(eye)}</span><span class="ot-sep"> — </span>`
+  +`<span class="ot-l">${legDest?`<span class="ot-pre">${Tx('En route')} · </span>`:''}${esc(main)}</span>`); }
 /** Centre of the bar: the camp track on the road, the objective line and its bar indoors. */
 function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),fill=$('#hud-prog-fill'); if(!obj||!prog||!fill)return;
  const tr=$('.hud-track'); if(tr)tr.classList.toggle('road',isExterior());
- if(isExterior()){ obj.innerHTML=campTrackHTML();
+ if(isExterior()){ setHTML(obj,campTrackHTML());
   const lbl=campProgressLabel(room); obj.title=lbl; prog.setAttribute('aria-label',lbl);
   prog.setAttribute('aria-valuenow',String(Math.round(campStretchProgress()*100)));
   if(s.levelPulse&&tr){ s.levelPulse=false; tr.classList.remove('pulse'); void tr.offsetWidth; tr.classList.add('pulse');
@@ -114,7 +114,7 @@ function hudTrack(room){ const s=scene(),obj=$('#hud-obj'),prog=$('#hud-prog'),f
  const m=mission(),sp=summitProgress(m),cur=sp?sp.cur:m.objective==='explore'?EXP.explored:m.objective==='gather'?EXP.relics
   :EXP.objectiveDone?1:0;
  const need=sp?sp.need:bossObjective(m)?1:m.need,pct=clamp(cur/need*100,0,100);
- obj.innerHTML=`<span class="os-long">${esc(objectiveText())}</span><span class="os-short">${esc(objectiveShort())}</span>`;
+ setHTML(obj,`<span class="os-long">${esc(objectiveText())}</span><span class="os-short">${esc(objectiveShort())}</span>`);
  obj.title=''; prog.className='obj-prog'+(EXP.objectiveDone?' done':''); fill.style.width=pct+'%';
  prog.setAttribute('aria-label',Tx('Objective progress')); prog.setAttribute('aria-valuenow',String(Math.round(pct))); }
 /** Wealth carried, as plain text with the village's symbols: gold always, crests and busts once there are some. Not a button: the
@@ -181,22 +181,23 @@ function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  // turn chips
  const chips=$('#turn-chips');
  if(C&&C.order){ const nextUid=C.queue&&C.queue.find(id=>id!==C.activeUid&&unitByUid(id)&&!unitByUid(id).dead);
-  chips.innerHTML=C.order.map(uid2=>{const u=unitByUid(uid2); if(!u)return '';
+  setHTML(chips,C.order.map(uid2=>{const u=unitByUid(uid2); if(!u)return '';
    const done=C.queue&&!C.queue.includes(uid2)&&C.activeUid!==uid2;
    const role=C.activeUid===uid2?` — ${Tx('acting now')}`:uid2===nextUid?` — ${Tx('acts next')}`:done?` — ${Tx('already acted')}`:'';
    return `<div class="chip ${u.side} ${C.activeUid===uid2?'active':''} ${uid2===nextUid?'next':''} ${done?'done':''}" title="${esc(u.name)}${role}">
     <img src="${u.img}" alt="">${u.dd?'<div class="chip-dd">☠</div>':''}${
-     C.extra===uid2?`<div class="chip-again" title="${Tx('acts again at once')}">+1</div>`:''}</div>`;}).join(''); }
- else chips.innerHTML='';
+     C.extra===uid2?`<div class="chip-again" title="${Tx('acts again at once')}">+1</div>`:''}</div>`;}).join('')); }
+ else setHTML(chips,'');
  hudLoot(); hudFit();
  renderActionBar(); renderSkillBar(); renderPreview(); renderMinimap(); syncMid(); sceneLabel(); }
 let _hudFitKey='';
 /** The top bar slims down in steps (data-tight 1..4, css/expedition.css) until its texts fit: the room they need depends on the
     window, the text size and the language, so it is measured. Again only when one of these changes. Portrait has its own grid. */
 function hudFit(){ const bar=$('#topbar'),tr=$('.hud-track'); if(!bar||!tr||!EXP)return;
+ if(PORTRAIT){ _hudFitKey=''; if(bar.dataset.tight)delete bar.dataset.tight; return; }
  const key=[innerWidth,innerHeight,settings().text,document.fonts&&document.fonts.status,!!EXP.combat,EXP.gold,EXP.crests,EXP.busts,
   $('#hud-title').textContent,$('#hud-obj').textContent,$('#turn-chips').children.length].join('|');
- if(key===_hudFitKey)return; _hudFitKey=key; delete bar.dataset.tight; if(PORTRAIT)return;
+ if(key===_hudFitKey)return; _hudFitKey=key; delete bar.dataset.tight;
  const w=e=>e?e.getBoundingClientRect().width:0;
  const over=()=>bar.scrollWidth>bar.clientWidth||(tr.clientWidth>0&&w(tr.querySelector('.trk'))>tr.clientWidth-12)
   ||[...bar.querySelectorAll('.btn')].some(b=>b.scrollWidth>b.clientWidth+1);

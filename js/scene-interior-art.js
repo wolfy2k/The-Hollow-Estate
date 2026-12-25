@@ -29,31 +29,42 @@ function intPart(key,n,make){ let a=_intParts.get(key); if(a){ _intParts.delete(
  a=make(); _intParts.set(key,a); if(_intParts.size>n)_intParts.delete(_intParts.keys().next().value); return a; }
 function intRes(){ return Math.min(1.5,Math.max(1,devicePixelRatio||1)); }
 /** Floor and side walls: the same for every room of one look. */
-function intShared(part,g,look){ const S=intRes();
- return intPart(part+'|'+g.key+look,26,()=>part==='floor'?intFloorArt(g,look,S):intSideArt(g,look,part==='left'?-1:1,S)); }
-/** All baked layers of a room as entered from `back`. */
-function intRoomArt(roomId,back){ const g=intGeo(),r=EXP.map.rooms[roomId],look=intLook(r),seed=intSeed(roomId);
+function* intShared(part,g,look){ const S=intRes(),key=part+'|'+g.key+look; if(_intParts.has(key))return intPart(key,26,null);
+ const a=yield* (part==='floor'?intFloorArt(g,look,S):intSideArt(g,look,part==='left'?-1:1,S)); yield;
+ return intPart(key,26,()=>a); }
+/** All baked layers of a room as entered from `back`: from the cache, else painted now, or what is left of it. */
+function intRoomArt(roomId,back){ const k=intRoomKey(roomId,back),a=_intArt.get(k.key);
+ if(a){ _intArt.delete(k.key); _intArt.set(k.key,a); return a; }
+ aheadLate('room '+roomId,_intJobs.has(k.key),/^(room|fight):/); for(const _ of intRoomJob(k)); return _intArt.get(k.key); }
+/** The one painting of a room that is under way: begun ahead (intAhead), finished by whoever needs it. */
+const _intJobs=/** @type {Map<string,any>} */(new Map());
+function intRoomJob(k){ let j=_intJobs.get(k.key); if(j)return j;
+ if(_intJobs.size>8)_intJobs.clear(); _intJobs.set(k.key,j=intRoomSteps(k)); return j; }
+function intRoomKey(roomId,back){ const g=intGeo(),r=EXP.map.rooms[roomId],look=intLook(r),seed=intSeed(roomId);
  const doors=intDoors(roomId,back),onWall=doors.filter(d=>d.kind==='wall'),ahead=doors.some(d=>d.kind!=='back');
- const key=[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'); let a=_intArt.get(key);
- if(a){ _intArt.delete(key); _intArt.set(key,a); return a; }
+ return{key:[g.key,look,seed,onWall.map(d=>d.x+':'+d.w).join(),ahead].join('|'),g,look,seed,onWall,ahead}; }
+function* intRoomSteps({key,g,look,seed,onWall,ahead}){
+ const floor=yield* intShared('floor',g,look),left=yield* intShared('left',g,look),right=yield* intShared('right',g,look);
  const S=intRes(),W=g.xR-g.xL,wall=intCanvas(W,g.J-g.T+2,S),/** @type {any} */ out={wins:[],flames:[],glints:[],wheel:null};
  const plan=intPlan(g,look,seed,onWall,!ahead);
- intWallBase(wall.q,W,g,look,seed); plan.forEach(it=>intItem(wall.q,g,look,it,out));
- intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice);
- const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames);
- a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,near,
-  pool:INT_PAL[look].rock?minePool(g,look,seed,wall.c,S):null,
-  floor:intShared('floor',g,look),left:intShared('left',g,look),right:intShared('right',g,look)};
- _intArt.set(key,a); if(_intArt.size>7)_intArt.delete(_intArt.keys().next().value);
- return a; }
-/** Bake the rooms next door ahead of time, one layer per call, while the party stands still. */
-function intWarm(s){ if(s.busy||s.transit||EXP.combat||(s.frameMs||16)>30)return;
- s._intWarm=(s._intWarm||0)+1; if(s._intWarm%24)return;
- const adj=EXP.map.adj[EXP.room],id=adj[(s._intWarm/24|0)%adj.length],g=intGeo(),look=intLook(EXP.map.rooms[id]);
- for(const p of ['floor','left','right'])if(!_intParts.has(p+'|'+g.key+look)){ intShared(p,g,look); return; } // one layer at a time
- intRoomArt(id,EXP.room);
- intDoors(id,EXP.room).forEach(d=>{ if(d.kind==='wall')intDoorParts(d.w,d.h,intDoorSeed(d));
-  else intSideDoor(g,d,intDoorOpen(d,d.id==null?null:EXP.map.rooms[d.id],s),intDoorSeed(d)); }); }
+ yield* intWallBase(wall.q,W,g,look,seed); yield; for(const it of plan){ intItem(wall.q,g,look,it,out); yield; }
+ intWallFinish(wall.q,W,g,seed,INT_PAL[look].ice); yield;
+ const near=intNearArt(g,look,seed,plan,S); out.flames.push(...near.flames); yield;
+ const a={look,seed,wall:wall.c,wins:out.wins,flames:out.flames,glints:out.glints,wheel:out.wheel,near,
+  pool:INT_PAL[look].rock?yield* minePool(g,look,seed,wall.c,S):null,
+  floor,left,right};
+ _intArt.set(key,a); if(_intArt.size>10)_intArt.delete(_intArt.keys().next().value); _intJobs.delete(key); }
+/** Paint a room before it is entered from `back`, as a job of scene-ahead.js; fight: as it stands in a fight, where the stage has
+ *  other measures. A layout that changed meanwhile (a turned phone) starts it anew. */
+function intAhead(roomId,back,fight=false){ let it=/** @type {any} */(null),gk='';
+ aheadJob((fight?'fight:':'room:')+roomId,ms=>{ if(EXP.combat&&!fight)return true;
+  const go=()=>{ const g=intGeo(),end=performance.now()+ms; if(gk!==g.key){ gk=g.key; it=intAheadSteps(roomId,back,g); }
+   do{ if(it.next().done)return true; }while(performance.now()<end); return false; };
+  return fight?asInFight(go):go(); }); }
+function* intAheadSteps(roomId,back,g){ const k=intRoomKey(roomId,back); if(!_intArt.has(k.key))yield* intRoomJob(k);
+ const a=_intArt.get(k.key); if(a&&a.wins.length){ intOutsideArt(g); yield; } intFrontArt(g); yield;
+ for(const d of intDoors(roomId,back)){ if(d.kind==='wall')intDoorParts(d.w,d.h,intDoorSeed(d));
+  else intSideDoor(g,d,intDoorOpen(d,d.id==null?null:EXP.map.rooms[d.id],scene()),intDoorSeed(d)); yield; } }
 
 /* ---- texture ---- */
 /** @type {HTMLCanvasElement|null} */
@@ -85,20 +96,20 @@ function intFade(q,x,y,w,h,x0,y0,x1,y1,stops){ const f=q.createLinearGradient(x0
 
 /* ---- walls ---- */
 /** Plain wall, full width: plaster with a faded pattern, beams above, panelling below (wall px: y 0 = g.T). */
-function intWallBase(q,W,g,look,seed){ const p=INT_PAL[look]; if(p.rock){ mineWall(q,W,g,p,seed); return; }
+function* intWallBase(q,W,g,look,seed){ const p=INT_PAL[look]; if(p.rock){ yield* mineWall(q,W,g,p,seed); return; }
  const H=g.J-g.T,top=g.top-g.T,rail=H-g.U*.27;
  if(p.stone)intStoneWall(q,W,0,H+2,p.stone,g.U,seed); else{
   intFade(q,0,0,W,H+2,0,top,0,H,[[0,p.w[0]],[.42,p.w[1]],[1,p.w[2]]]);
-  if(p.pat)intPattern(q,W,top,rail,p.pat,g.U); }
+  if(p.pat)intPattern(q,W,top,rail,p.pat,g.U); } yield;
  for(let i=0;i<W/18;i++){ const x=extHash(seed+i*2.1)*W,y=top+extHash(seed+i*4.7)*(rail-top),rr=14+extHash(i*9.1+seed)*54;
   const m=q.createRadialGradient(x,y,1,x,y,rr),c=extHash(i*6.3)>.4?'6,9,14,.3':'170,190,205,.1'; // damp and bleached stains
   m.addColorStop(0,`rgba(${c})`); m.addColorStop(1,`rgba(${c.replace(/,[^,]*$/,',0')})`);
-  q.fillStyle=m; q.fillRect(x-rr,y-rr,rr*2,rr*2); }
+  q.fillStyle=m; q.fillRect(x-rr,y-rr,rr*2,rr*2); } yield;
  if(!p.stone)for(let i=0;i<Math.ceil(W/330);i++)
   intBrick(q,extHash(seed*1.7+i*5.9)*W,top+(rail-top)*(.12+.62*extHash(seed+i*8.3)),g.U*(.07+.08*extHash(i+seed)),seed+i);
  for(let i=0;i<W/150;i++)
   intCrack(q,extHash(seed+i*7.9)*W,top+extHash(seed+i*3.7)*(rail-top)*.7,40+extHash(i*5+seed)*90,1.2+extHash(i+seed),seed+i*11);
- intTexture(q,0,0,W,H+2,.8);
+ yield; intTexture(q,0,0,W,H+2,.8); yield;
  if(p.stone){ intVaultTop(q,W,top,p.stone,g.U); return; }
  intPanelling(q,W,rail,H,p.wood,g.U,seed);
  intCornice(q,W,top,p.wood,g.U); }
@@ -157,22 +168,22 @@ function intWallFinish(q,W,g,seed,ice){ const H=g.J-g.T,top=g.top-g.T+g.U*.07;
  intFade(q,0,H-g.U*.1,W,g.U*.1+2,0,H,0,H-g.U*.1,dark);
  q.globalCompositeOperation='source-over'; }
 /** Side wall: the same wall run into depth, darker the nearer it comes to the camera. */
-function intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5);
- intWallBase(f.q,W,g,look,side<0?17:29);
+function* intSideArt(g,look,side,S){ const W=520,f=intCanvas(W,g.J-g.T,1.5);
+ yield* intWallBase(f.q,W,g,look,side<0?17:29); yield;
  const ext=(side<0?g.xL:VW-g.xR)+VW*.34,d=side<0?g.C-g.xL:g.xR-g.C,s1=1+((d+ext)/d-1)/g.sig;
- const a=intOntoSide(f.c,g,side,1,s1,g.T,g.J,S),q=a.c.getContext('2d'),w=a.c.width; q.globalCompositeOperation='source-atop';
+ const a=yield* intOntoSide(f.c,g,side,1,s1,g.T,g.J,S),q=a.c.getContext('2d'),w=a.c.width; q.globalCompositeOperation='source-atop';
  intFade(q,0,0,w,a.c.height,side<0?w:0,0,side<0?0:w,0,
   [[0,'rgba(3,5,9,.62)'],[.12,'rgba(3,5,9,.4)'],[.6,'rgba(3,5,9,.74)'],[1,'rgba(3,5,9,.95)']]);
  return a; }
 
 /* ---- floor ---- */
 /** Worn tiles or boards in perspective, with grime, frost and the wall's contact shadow. */
-function intFloorArt(g,look,S){ if(INT_PAL[look].rock)return mineFloor(g,look,S);
+function* intFloorArt(g,look,S){ if(INT_PAL[look].rock)return yield* mineFloor(g,look,S);
  const p=INT_PAL[look],mx=VW*.34,x=-mx,w=VW+mx*2,y=g.J-1,h=VH+64-y,{c,q}=intCanvas(w,h,S);
- q.translate(-x,-y); q.fillStyle=p.tile[1]; q.fillRect(x,y,w,h); intTiles(q,g,p,!!p.board);
- if(p.rug)intRunner(q,g,p.rug);
+ q.translate(-x,-y); q.fillStyle=p.tile[1]; q.fillRect(x,y,w,h); yield* intTiles(q,g,p,!!p.board);
+ if(p.rug)intRunner(q,g,p.rug); yield;
  for(let i=0;i<26;i++)intCrack(q,x+extHash(i*5.3)*w,y+12+extHash(i*2.9)*h*.8,30+extHash(i)*80,extHash(i*7)*3,i*13);
- intTexture(q,x,y,w,h,.6);
+ intTexture(q,x,y,w,h,.6); yield;
  for(let i=0;i<30;i++){ const rr=30+extHash(i*6.1)*100,f=q.createRadialGradient(0,0,2,0,0,rr),c2=i%3?'3,5,9,.26':'190,215,240,.12';
   f.addColorStop(0,`rgba(${c2})`); f.addColorStop(1,`rgba(${c2.replace(/,[^,]*$/,',0')})`);
   q.save(); q.translate(x+extHash(i*8.7+2)*w,y+8+extHash(i*3.9)*h); q.scale(1,.24); q.fillStyle=f;
@@ -180,9 +191,10 @@ function intFloorArt(g,look,S){ if(INT_PAL[look].rock)return mineFloor(g,look,S)
  intFade(q,x,y,w,h,0,y,0,y+(FLOOR-g.J)*.5+10,[[0,'rgba(2,3,7,.78)'],[1,'rgba(2,3,7,0)']]);
  intFade(q,x,FLOOR+10,w,VH+64-FLOOR,0,FLOOR+10,0,VH+60,[[0,'rgba(3,4,8,0)'],[1,'rgba(3,4,8,.72)']]);
  return{c,x,y,w,h}; }
-function intTiles(q,g,p,wood){ const X=(u,s)=>g.C+u*g.spr(s),sM=g.sAt(VH+66),cw=(PORTRAIT?24:78)*(wood?.42:1),nU=Math.ceil(VW*.9/cw)+2;
+function* intTiles(q,g,p,wood){ const X=(u,s)=>g.C+u*g.spr(s),sM=g.sAt(VH+66),cw=(PORTRAIT?24:78)*(wood?.42:1),nU=Math.ceil(VW*.9/cw)+2;
  const dz=wood?.16:PORTRAIT?.07:.062;
  for(let r=0,z=1;z>1/sM-dz&&z>.02;r++,z-=dz){ const s0=1/z,s1=Math.min(sM*1.1,1/Math.max(.02,z-dz)),y0=g.yAt(s0),y1=g.yAt(s1);
+  if(r%3===2)yield;
   for(let i=-nU;i<nU;i++){ const u0=i*cw,u1=u0+cw,v=extHash(i*4.1+r*(wood?7.7:9.7));
    q.beginPath(); q.moveTo(X(u0,s0),y0); q.lineTo(X(u1,s0),y0); q.lineTo(X(u1,s1),y1); q.lineTo(X(u0,s1),y1); q.closePath();
    q.fillStyle=p.tile[wood?(v>.5?0:1):(i+r)&1]; q.fill();

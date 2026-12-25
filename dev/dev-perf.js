@@ -61,7 +61,7 @@
     await sleep(500); const cost = await frameCost(20); await go; s.busy = false; s.walking = 0; return cost; }
   /* About a third above what the scenes cost today, phone or desktop. Raise one only for something the player really sees. */
   const BUDGET = { road: { screens: 8, gradients: 20, paths: 110, words: 3 }, walk: { screens: 11, gradients: 28, paths: 130, words: 5 },
-    room: { screens: 6, gradients: 16, paths: 70, words: 6 }, fight: { screens: 9, gradients: 8, paths: 100, words: 8 }, memory: 180 };
+    find: { screens: 11, gradients: 25, paths: 140, words: 3 }, room: { screens: 6, gradients: 16, paths: 70, words: 6 }, fight: { screens: 9, gradients: 8, paths: 100, words: 8 }, memory: 180 };
   /** Is a frame within its budget? true, or what is over it. */
   function within(cost, max) { const over = Object.keys(max).filter(k => cost[k] > max[k]);
     return !over.length || over.map(k => `${k} ${cost[k]} > ${max[k]}`).join(', ') + ' a frame (docs/PERFORMANCE.md)'; }
@@ -87,7 +87,52 @@
     return [...bad];
   }
 
+  /* ---- made ready ahead (js/scene-ahead.js) ---- */
+  /** Every kind of thing that can wait at a crossroads: [name, what the room is]. */
+  const roadThings = () => [...EXT_CURIOS.map(c => [c.key || c.n, { type: 'curio', curio: c.key || c.n }]), ['a shelter', { type: 'rest' }],
+    ['a stash', { type: 'treasure' }], ...[1, 3, 5, 10].map(c => ['camp ' + c, { type: 'milestone', camp: c }])];
+  /** Work off the line of jobs at once, as the pauses of a long rest would. */
+  async function drain() { for (let i = 0; i < 4000 && AHEAD.q.length; i++) if (!aheadStep(30)) await sleep(10);
+    return AHEAD.q.length ? 'still waiting for ' + AHEAD.q[0].key : ''; }
+  /** Let the party arrive at the next place with `set` in it, all lined up and ready, and tell what had to be painted in view. */
+  async function shownLate(set) { const next = EXP.map.rooms[EXP.map.adj[EXP.room][0]], keep = { ...next }, here = EXP.room, bad = [];
+    Object.assign(next, { cleared: false, curio: undefined, camp: undefined }, set); stageAhead(); const stuck = await drain(); if (stuck) bad.push(stuck);
+    const late = AHEAD.late, c = document.createElement('canvas'), g = c.getContext('2d'); AHEAD.missed.length = 0;
+    if (isExterior() || summitOn()) drawSignpost(g, 1, next.id, 0, false); if (isExterior()) extSceneryAhead();
+    if (isExterior()) drawExteriorObject(g, 1, next.id, 0, false); else drawRoomObject(g, 1, next.id, 0, false);
+    if (scene()._lightQ) scene()._lightQ.length = 0;
+    if (AHEAD.late > late) bad.push(`${AHEAD.late - late} painted in view ${AHEAD.missed}`);
+    EXP.room = here; for (const k of Object.keys(next)) delete next[k]; Object.assign(next, keep); return bad.join(', '); }
+  /** Foes a fight may bring that foePool does not know. */
+  function strangers(room) { const pool = new Set(foePool(room)), out = new Set();
+    for (let i = 0; i < 300; i++) for (const k of enemyComposition(room)) if (!pool.has(k)) out.add(k); return [...out]; }
+
   async function perfChecks(step) {
+    await step('frame budget: every camp and every find by the road', async () => {
+      await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
+      for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);
+        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); const r = within(await frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
+      Object.assign(room, keep); return !bad.length || bad.join('; '); });
+    await step('made ready ahead: nothing on the road, in the rooms or among the foes is first painted in view', async () => {
+      const bad = [], see = async (where, things) => { for (const [name, set] of things) { const r = await shownLate(set); if (r) bad.push(`${where}, ${name}: ${r}`); } };
+      await DEV.toExterior({}); await see('road', roadThings());
+      for (const d of [0, 7, 13, 20, 30, 40, 60]) strangers({ type: 'battle', threat: 3, depth: EXP.foeDepth = d }).forEach(k => bad.push(`foe ${k} at depth ${d}`));
+      for (const m of [MISSIONS.find(x => x.id !== 'exterior').id, 'adit', 'steps']) { await DEV.toExplore({ mission: m });
+        const kinds = CURIOS.map(c => [c.key || c.n, { type: 'curio', curio: c.key || c.n }]);
+        await see(m, [...kinds, ['a rest', { type: 'rest' }], ['a chest', { type: 'treasure' }], ['the boss', { type: 'boss' }]]);
+        strangers({ type: 'battle' }).forEach(k => bad.push(`foe ${k} in ${m}`)); }
+      return !bad.length || bad.slice(0, 6).join('; '); });
+    await step('upright phone: a room is ready before the party enters it, also for the fight in it, and a fight is laid out once', async () => {
+      for (const m of [MISSIONS.find(x => x.id !== 'exterior').id, 'adit']) { await DEV.toExplore({ mission: m }); hideGuide();
+        const to = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[to]; Object.assign(r, { type: 'battle', cleared: false }); stageAhead();
+        const stuck = await drain(); if (stuck) return m + ': ' + stuck; const late = AHEAD.late, keys = new Set(), real = window.setLayout;
+        window.setLayout = (w, h) => { real(w, h); if (EXP.combat) keys.add(_layoutKey); };
+        AHEAD.missed.length = 0; void moveToRoom(to);
+        const on = await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 30000); await sleep(200); window.setLayout = real;
+        if (!on) return m + ': no fight'; if (AHEAD.missed.length) return `${m}: painted in view: ${AHEAD.missed}`;
+        if (AHEAD.late > late) return `${m}: ${AHEAD.late - late} not ready`;
+        if (keys.size !== 1) return `${m}: the stage was laid out ${keys.size} times: ${[...keys].join(' then ')}`; }
+      return true; });
     await step('frame budget: the road, standing and walking', async () => {
       await DEV.toExterior({}); await sleep(900); const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
       const walk = within(await walkCost(), BUDGET.walk); return walk === true || 'walking: ' + walk; });
@@ -115,7 +160,7 @@
       if (a.every((x, i) => x.sum === b[i].sum)) return 'nobody moved in a second';
       pressLost(); if (PATLAS.size) return 'part textures kept after a lost context';
       if (!await waitFor(() => heroSlots(C).every(s => s && s.fig && s.sig), 20000)) return 'not pressed again after a lost context';
-      return PATLAS.size <= 14 || 'part textures kept: ' + PATLAS.size;
+      return PATLAS.size <= PRESS_KEEP || 'part textures kept: ' + PATLAS.size;
     });
   }
   DEV.perfChecks = perfChecks;

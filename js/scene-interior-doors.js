@@ -52,12 +52,12 @@ const INT_SIDE=new Map();
 onCanvasesLost(()=>{ INT_DOOR.clear(); INT_SIDE.clear(); });
 /** Map a flat picture (covering heights y0..y1 at the back wall) onto a side wall between depth scales s0..s1.
  *  Returns {c,x,y,w,h} in stage px, at rest. */
-function intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);
+function* intOntoSide(flat,g,side,s0,s1,y0,y1,S){ const X=s=>g.C+((side<0?g.xL:g.xR)-g.C)*g.spr(s);
  const xa=X(s0),xb=X(s1),x=Math.min(xa,xb),w=Math.abs(xb-xa);
  const yT=Math.max(-70,g.Hz+(y0-g.Hz)*(y0<g.Hz?s1:s0)),yB=Math.min(VH+70,g.Hz+(y1-g.Hz)*s1);
  const c=document.createElement('canvas'); c.width=Math.max(1,Math.ceil(w*S)); c.height=Math.ceil((yB-yT)*S);
  const q=c.getContext('2d'),n=c.width;
- for(let i=0;i<n;i++){ const px=x+(i+.5)/S,sp=(px-g.C)/((side<0?g.xL:g.xR)-g.C),s=1+(sp-1)/g.sig;
+ for(let i=0;i<n;i++){ if(i%60===59)yield; const px=x+(i+.5)/S,sp=(px-g.C)/((side<0?g.xL:g.xR)-g.C),s=1+(sp-1)/g.sig;
   let u=(1/s0-1/s)/(1/s0-1/s1); if(side<0)u=1-u; // the left wall runs away to the right
   const a=g.Hz+(y0-g.Hz)*s,b=g.Hz+(y1-g.Hz)*s;
   q.drawImage(flat,clamp(u,0,.9999)*(flat.width-1),0,1,flat.height,i,(a-yT)*S,1.35,(b-a)*S); }
@@ -69,7 +69,7 @@ function intSideDoor(g,d,open,seed){ const side=d.kind==='back'?-1:1,o=Math.roun
  f.width=Math.ceil(p.cw*S); f.height=Math.ceil(p.ch*S); const q=f.getContext('2d'); q.scale(S,S);
  intDoorFlat(q,p,p.P+p.w/2,p.T+p.h,o);
  if(d.front)intFrontDoorSnow(q,p,p.P+p.w/2,p.T+p.h);
- const y1=g.J+p.ch-p.T-p.h; a=intOntoSide(f,g,side,g.sa,g.sb,y1-p.ch,y1,1.5);
+ const y1=g.J+p.ch-p.T-p.h; a=runSteps(intOntoSide(f,g,side,g.sa,g.sb,y1-p.ch,y1,1.5));
  if(INT_SIDE.size>14)INT_SIDE.clear();
  INT_SIDE.set(key,a); return a; }
 /** The estate's front door, standing open: night, pines and moonlit snow beyond it, a drift blown over the sill. */

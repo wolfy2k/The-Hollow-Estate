@@ -230,6 +230,7 @@ function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1,left=1){
  ctx.restore();
 }
 /* Outdoor curio / shelter / milestone / roadside-find renderer. */
+const RAMP_OBJSHADE='0:0,0,0:1 .068:0,0,0:1 1:0,0,0:0'; // the soft shadow under an object, darkest in the middle
 function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=null){
  const s=scene();
  if(interactive){ s.objectRect=null; s.objFoot=null; }
@@ -268,20 +269,15 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const pulse=.8+.2*Math.sin(t*2.2);
  if(interactive&&!spent){
   ctx.save(); ctx.globalCompositeOperation='screen';
-  const og=ctx.createRadialGradient(x,y-96*k,8,x,y-96*k,(hover?215:185)*k);
-  const col=kind==='milestone'?'255,218,128':'255,190,100';
-  og.addColorStop(0,`rgba(${col},${(hover?.34:.18)+.08*pulse})`); og.addColorStop(1,`rgba(${col},0)`);
-  ctx.fillStyle=og; ctx.beginPath(); ctx.arc(x,y-96*k,(hover?215:185)*k,0,6.283); ctx.fill(); ctx.restore();
+  const col=kind==='milestone'?'255,218,128':'255,190,100',r=(hover?215:185)*k;
+  softGlow(ctx,`0:${col}:1 1:${col}:0`,x,y-96*k,r,r,(hover?.34:.18)+.08*pulse); ctx.restore();
  }
  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); ctx.translate(-x,-y);
  if(interactive&&!spent){
   ctx.strokeStyle=hover?'#ffd76a':kind==='milestone'?`rgba(255,224,132,${.42*pulse+.22})`:`rgba(255,200,90,${.30*pulse+.16})`;
   ctx.lineWidth=(hover?3.4:2.4)/k; ctx.beginPath(); ctx.ellipse(x,y+6,hover?94:86,hover?18:16,0,0,6.283); ctx.stroke();
  }
- ctx.save(); ctx.translate(x,y+8); ctx.scale(1,.18);
- const osh=ctx.createRadialGradient(0,0,8,0,0,118);
- osh.addColorStop(0,'rgba(0,0,0,.74)'); osh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=osh; ctx.beginPath(); ctx.arc(0,0,118,0,6.283); ctx.fill(); ctx.restore();
+ softGlow(ctx,RAMP_OBJSHADE,x,y+8,118,118*.18,.74);
  drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent);
  ctx.restore();
  if(interactive&&!spent)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s);

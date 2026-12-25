@@ -140,7 +140,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
   s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
   s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
-  s.busy=true; updateHUD(); await walkIn(); s.busy=false;
+  s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false;
   save(); updateHUD(); }
  else { const n=Math.max(...C.heroes.map(u=>applyStress(u,TUNE.combat.fleeStressFail))); SFX.stress();
   showEvent(Tx('No escape'),Tx('Turn lost, +{n} stress for all.',{n}),{icon:'flee',bad:true,ms:TUNE.ms.refuseHold});

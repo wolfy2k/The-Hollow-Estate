@@ -102,14 +102,23 @@ function locationComposition(t){ const l=missionLocation(mission()); if(!l||!l.f
  /** @type {any} */ const H=l.heavy; const comp=H&&Math.random()<H[0]?[pick(H[1]),pick(pool),pick(H[2])]
   :Array.from({length:RI(3,4)},()=>pick(pool));
  return comp.sort((a,b)=>backOf(a)-backOf(b)); }
+/** Who haunts the estate, by tier (listed twice: twice as likely). */
+function estateFoes(t){ return t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']
+  :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul','footman','gnawer','marionette','bride','mold','peddler','ratcatcher','miner','vodnik','hulk']
+  :['ghoul','hound','widow','doll','leech','servant','widow','wolf','gnawer','bride','shade','dancer','footman','mold','polednice','warden','spinner','cert','hulk','ratcatcher']; }
+/** Every kind of foe enemyComposition may draw for a room, likeliest first: their figures are made ready ahead (scene-ahead.js). */
+function foePool(room){ if(room.fled&&room.fled.length)return room.fled.map(f=>f.key);
+ const m=mission(),l=missionLocation(m);
+ if(room.type==='boss')return m.foeMix?m.foeMix.flat():m.foes||[]; const heavy=['revenant','knight','widow','doll','servant'];
+ if(isExterior()){ const lv=extLevel(room.depth||0),R=extRegion(lv),row=extCompRow(lv); return [...(R?R.pool:[]),...row.pool,...heavy]; }
+ const own=/** @type {any} */(l&&l.foes?l:null),H=own&&own.heavy;
+ return [...(room.alpha?['alpha']:[]),...(own?[...own.foes[Math.max(2,EXP.tier)],...(H?[...H[1],...H[2]]:[])]:[...estateFoes(EXP.tier),...heavy])]; }
 function enemyComposition(room){ const t=EXP.tier;
  if(room.type==='boss')return bossComposition(mission());
  const hunt=huntComposition(room); if(hunt)return hunt;
  if(isExterior())return extComposition(room);
  const own=locationComposition(t); if(own)return own;
- const pool=t===1?['servant','ghoul','hound','doll','servant','leech','cook','wolf','herbwife','cert','miner']
-  :t===2?['servant','ghoul','hound','widow','doll','leech','ghoul','footman','gnawer','marionette','bride','mold','peddler','ratcatcher','miner','vodnik','hulk']
-  :['ghoul','hound','widow','doll','leech','servant','widow','wolf','gnawer','bride','shade','dancer','footman','mold','polednice','warden','spinner','cert','hulk','ratcatcher'];
+ const pool=estateFoes(t);
  const n=t===1?(Math.random()<.45?4:3):RI(3,4);
  let comp=Array.from({length:n},()=>pick(pool));
  if(t>=2&&Math.random()<.3)comp=[Math.random()<.35?'knight':'revenant',pick(pool),pick(['widow','doll','servant'])];

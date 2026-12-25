@@ -14,7 +14,9 @@
  *  the last frame; at the frame it was last asked for} */
 const STILLS=/** @type {Map<string,any>} */(new Map());
 const RESTS=/** @type {Record<string,string>} */({});
-const STILL={frame:0,inside:0}; // inside: >0 while a still is being painted (whatever it holds is painted straight into it)
+/** inside: >0 while a still is being painted (whatever it holds is painted straight into it); raw: it holds a sprite that is not
+ *  finished yet (campBake), so it is painted again in the next frame. */
+const STILL={frame:0,inside:0,raw:false};
 onCanvasesLost(()=>{ for(const s of STILLS.values())s.ok=false; for(const k of Object.keys(GLOWS))delete GLOWS[k]; });
 if(document.fonts&&document.fonts.addEventListener) // words painted before their font came are painted again
  document.fonts.addEventListener('loadingdone',()=>{ for(const s of STILLS.values())s.ok=false; });
@@ -41,9 +43,9 @@ function stillPaint(s,x,y,fx,fy,draw){ const W=Math.ceil(fx+s.w*s.k),H=Math.ceil
  if(!s.c){ s.c=document.createElement('canvas'); s.g=s.c.getContext('2d'); }
  const g=s.g; if(s.c.width!==W||s.c.height!==H){ s.c.width=W; s.c.height=H; }
  else{ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); }
- g.setTransform(s.k,0,0,s.k,fx-s.k*x,fy-s.k*y); g.save(); STILL.inside++;
+ g.setTransform(s.k,0,0,s.k,fx-s.k*x,fy-s.k*y); g.save(); STILL.inside++; STILL.raw=false;
  try{ draw(g); }finally{ STILL.inside--; g.restore(); }
- s.ok=true; s.fx=fx; s.fy=fy; }
+ s.ok=!STILL.raw; s.fx=fx; s.fy=fy; }
 /** For a still that lies in front of moving things: draw(g) paints the whole picture, but only where front(g) paints is kept. */
 function stillMask(g,draw,front){ if(!STILL.inside)return front(g);
  const c=document.createElement('canvas'),q=c.getContext('2d'); c.width=g.canvas.width; c.height=g.canvas.height;

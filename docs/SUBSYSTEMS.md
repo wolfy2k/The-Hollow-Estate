@@ -26,7 +26,7 @@
 - **Estate rooms** (`scene-interior*.js`; no paintings): `intGeo()` is the one perspective model. A plane at depth `s` (1 = back wall, `sF` = party line)
   moves with the camera pan by `spread(s)/spread(sF)`, so wall, side walls, floor, furniture and doors can never drift apart. Order: night outside the
   windows, back wall (windows are real holes), floor, side walls, doors, candle flames, wreckage, moonbeams | object, signs, heroes | pillars, doorway dark.
-  Art is baked per room (`intRoomArt`, LRU; `intWarm` bakes the neighbours while idle). What hangs between the doors: `intPlan`; looks: `intLook`, colours and wall/floor
+  Art is baked per room (`intRoomArt`, LRU; the neighbours are painted ahead: `intAhead`, `scene-ahead.js`). What hangs between the doors: `intPlan`; looks: `intLook`, colours and wall/floor
   kind `INT_PAL`, furniture `INT_ROOMS` (scene-interior-rooms.js). Entrance = hall, battle = gallery, curio = library, treasure = vault, rest = servants,
   empty = empty, boss = steward, or cellar on the `captive` mission. New furniture: a draw function + its key in `INT_PIECES` / `INT_FLOOR_PIECES`. `EXP.lookSeed` varies the decoration per run.
   Doors (`intDoors(room, back)`): **the room you came from (`EXP.prevRoom`) is always the left wall's door, behind the party; on phones top row, far left, never

@@ -153,14 +153,14 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  // that way — the forward leg then starts clean, never drifting back
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const to=EXP.map.rooms[id];
- const wasVisited=to.visited;
+ const wasVisited=to.visited; stageAhead('',id);
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
  SFX.creak(); updateHUD();
  // walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });
  EXP.prevRoom=EXP.room; EXP.room=id; EXP.turns++;
- s.transit=null;
+ s.transit=null; stageAhead();
  s.doorOff=0; s.partyOff=0; s.partyOffT=0; s.approachCam=0;
  s.dark=0; s.enterT=1; s.zoomT=1; s.focusXT=VW/2;
  if(!wasVisited){ to.visited=true; EXP.explored++;

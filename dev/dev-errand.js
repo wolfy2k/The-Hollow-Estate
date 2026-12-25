@@ -23,7 +23,9 @@
   /** Left edge (px from the ground point) of the solid art drawn by `draw`. */
   function leftEdge(draw) {
     const c = document.createElement('canvas'); c.width = 800; c.height = 700;
-    const g = c.getContext('2d'); draw(g, 400, 500);
+    const g = c.getContext('2d'); draw(g, 400, 500); // a sprite met for the first time gets its light over the next frames: finish it
+    for (const b of CAMP_BAKE.values()) while (b.job) campBakeStep(b);
+    g.clearRect(0, 0, 800, 700); draw(g, 400, 500);
     const d = g.getImageData(0, 0, 800, 700).data;
     for (let x = 0; x < 800; x++) for (let y = 0; y < 700; y++) if (d[(y * 800 + x) * 4 + 3] >= 200) return x - 400;
     return NaN;

@@ -133,11 +133,14 @@ catch (e) { for (const l of String(e.stdout || e.message).split('\n').filter(Boo
 const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);
 const cosmetic = f => /^(scene-.*|ui.*|audio|village-deco|village-art|village-growth|village-construct|village-scaffold)\.js$/.test(f);
 const gameFlow = f => /^(combat|expedition).*\.js$/.test(f);
+const stepped = [...new Set(Object.values(src).flatMap(t => [...t.matchAll(/function\*\s*(\w+)/g)].map(m => m[1])))];
+const idleCall = stepped.length ? new RegExp(`(?:^|[;{})]|\\belse)\\s*(${stepped.join('|')})\\(`) : /$^/;
 for (const [f, text] of Object.entries(src)) {
   for (const [n, l, raw] of codeLines(text)) {
     if (/check-ok/.test(raw)) continue;
     if (cosmetic(f) && /(?<![\w.$])(?:R|RI|pick)\(|Math\.random\(/.test(l)) err(`js/${f}:${n}  cosmetic code must use FR/FRI/fxRandom, not the seeded game RNG`);
     if (gameFlow(f) && /\bsetTimeout\(/.test(l)) err(`js/${f}:${n}  raw setTimeout in game flow: use gsleep/tween (or mark // check-ok)`);
+    const idle = idleCall.exec(l); if (idle) err(`js/${f}:${n}  ${idle[1]}() is a generator: called like this it does nothing, use yield* or runSteps()`);
   }
 }
 for (const [f, text] of css) {

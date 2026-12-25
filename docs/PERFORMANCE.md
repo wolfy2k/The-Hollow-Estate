@@ -2,13 +2,15 @@
 
 Read this before drawing anything new. The look is drawn at runtime and stays so; the rule is only **who does the work, and how often**.
 
-## The five rules
-1. **Nothing is baked ahead.** No flipbooks, no sets of frames. A figure in motion is posed on the GPU for the frame that shows it (the figure press).
+## The six rules
+1. **Motion is never baked.** No flipbooks, no sets of frames. A figure in motion is posed on the GPU for the frame that shows it (the figure press).
 2. **What stands still is painted once.** Vectors, gradients and words go into a *still* and are copied until something about them changes.
 3. **A frame has a budget**, counted in screens painted, not in milliseconds. A phone chokes on filled pixels first: ten full-screen washes
    cost more than a thousand small strokes.
 4. **The village is moved by the compositor alone.** Only `transform` and `opacity` of HTML boxes (or a whole `<svg>`) move; the main thread sleeps.
 5. **Nothing runs unseen.** A loop or an animation ends when its screen is left or drawn anew.
+6. **No frame prepares anything.** What the party meets next (a find, a camp, a room, a foe) is painted while it still walks there, a few milliseconds at
+   a time in the pauses between frames (`scene-ahead.js`). One object with its brushwork and light costs a phone 100 to 200 ms: nobody may meet that in one frame.
 
 ## Which tool
 | To draw | Use | Where |
@@ -18,6 +20,8 @@ Read this before drawing anything new. The look is drawn at runtime and stays so
 | a prop, plate, sign or badge with details | `still(ctx,name,key,x,y,w,h,draw)` | `scene-still.js` |
 | ground that scrolls with the walk | `strip(ctx,name,key,cam,y,h,paint)` | `scene-still.js` |
 | a round glow, a pool of light, a soft shadow | `softGlow(ctx,ramp,x,y,rx,ry,alpha)`, never a new `createRadialGradient` a frame | `scene-still.js` |
+| an object with brushwork and light | `campBake(key,w,h,draw)`; it is found and painted ahead by itself, as long as the room's drawing code calls it | `scene-camp-art.js` |
+| a big picture of a room or a region | a generator that `yield`s between its parts, lined up in `stageAhead` with `aheadJob` | `scene-ahead.js` |
 | the darkness and the colour grade | already one veil a third of the size: add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
 | a villager who walks | `villageWalkOne`: a strip of 16 poses stepped through | `village-stride.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
@@ -26,7 +30,21 @@ Read this before drawing anything new. The look is drawn at runtime and stays so
 Too much, e.g. the time: it is painted in every frame and gains nothing. What flickers, falls or sways is drawn live on top (`live`).
 No `sceneLight` and no tap area inside a still's `draw`: it does not run every frame.
 
+## Made ready ahead (`scene-ahead.js`)
+`stageAhead()` is called when the party arrives, sets out or has won a fight. It lines up, soonest needed first: the party's parts, every object that can come
+into view (it runs the object's drawing code once into nowhere, which tells the sprites it needs), the rooms next door, also with the measures of a
+fight where foes wait (`asInFight`), the mountains of the next region and all foes `foePool` names.
+- A new object needs nothing: if `drawExteriorObject` / `drawRoomObject` draws it with `campBake`, it is ready in time. A new source of foes goes into `foePool` (`combat.js`).
+- A long piece of work is a generator: `yield` after every few milliseconds of it. `runSteps` does it all at once where that is really wanted.
+  Called like a plain function a generator does nothing at all; `check` fails on that.
+- When the party is faster than the line: a sprite is shown as drawn and gets one layer of light a frame, a figure steps in a moment later, a room is finished at once.
+- An enemy's painting is unpacked by the browser beside the game (`pressPicJob`: a fetched file, `createImageBitmap`). Only over http; on `file://` a canvas
+  does it in the frame, so **measure trips over http** (`python3 -m http.server`), as players get them.
+
 ## Things that look harmless and are not
+- `el.style.setProperty('--x',..)` on the game shell: every element that inherits it is styled anew. Set it on the element that uses it (`barSizes`).
+- Reading `offsetHeight` or `getComputedStyle` after writing: the page is laid out at once. Read first, write what changed (`setHTML`).
+- A bar that changes its height for a moment: the stage is laid out for it, and every still of the backdrop is painted again.
 - `filter`, `backdrop-filter`, `mix-blend-mode` on something that moves: one more render pass each, in every frame.
 - Animating anything inside an SVG, or `z-index`, `box-shadow`, `background`, `width`: the page is styled and painted anew in every frame. **One** such
   animation wakes the whole page: every other animation is then updated on the main thread too.
@@ -43,8 +61,8 @@ Off in dev sessions; `?pace=1` turns it on.
 ## What guards it
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).
-- `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, in a room and in a fight, what
-  all canvases weigh, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
+- `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, at every camp and find, in a room and in a fight, what
+  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
 - Real speed: `npm run bench -- fixture=combat --thr=4 --size=412x860` on a computer with a GPU, or a phone over USB with `chrome://inspect` → Performance.
 
@@ -61,5 +79,14 @@ Off in dev sessions; `?pace=1` turns it on.
 | village at rest, main thread | 210 to 310 ms a second | 7 to 19 ms a second |
 | village, render passes a frame | 28 | 7 |
 
-The first four rows: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
+Second round, one trip on the same emulated phone (road, ambush, camp 1; then two rooms indoors), longest stretch in which the game answers nothing:
+| | before | after |
+|---|---|---|
+| the fight opens, in an estate room / in a mine room | 226 ms / 429 ms | 65 ms / 87 ms |
+| after the win | 160 to 175 ms | 55 to 60 ms |
+| the way to camp 1 | 150 to 160 ms | 57 to 61 ms |
+| camp 1, gradients / paths a frame | 42 / 260 | 15 / 76 |
+| the stage laid out when a fight opens | 2 times | once |
+
+The first four rows of the first table and all times of the second: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

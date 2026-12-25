@@ -150,7 +150,7 @@ function intMotes(s,dt){ if(reducedMotion()||fxRandom()>.09*dt*60||s.particles.l
   col:'226,214,190',size:FR(.6,1.5),grav:0,snow:true}); }
 
 /** The room's object and the signs over the doors (the doors themselves are drawn with the walls). */
-function intProps(ctx,t,s){ if(summitOn())return summitProps(ctx,t,s); intWarm(s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
+function intProps(ctx,t,s){ if(summitOn())return summitProps(ctx,t,s); if(s.transit){ s.objectRect=null; s.objFoot=null; }
  drawRoomObject(ctx,t,intStage(s).room,intObjOff(intPan(s)),!s.transit); intDoorSigns(ctx); }
 
 /* ---- in front of the heroes ---- */

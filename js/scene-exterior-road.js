@@ -168,6 +168,9 @@ function extStreamLive(ctx,t,s,camX,moon,lights,dim){ const S=extStream(); if(!S
  ctx.restore();
 }
 const RAMP_FLAKE='0:182,216,246:1 .8:182,216,246:1 1:182,216,246:0';
+/** The road's own sprites, made ready ahead: the tower's beam, a boot print, the stream's ice here and in the next region. */
+function extSceneryAhead(){ extBeamSprite(); extPrintSprite(); const d=EXP.depth||0;
+ for(const n of [d,d+1])extIceTile(Math.min(2,Math.floor(n/4))); }
 /** Ice along the bank, then the bank itself: they lie over everything the water mirrors. */
 function extDrawShore(ctx,camX,band){ const S=extStream(); if(!S)return; const {bankTop,waterTop}=S;
  const ice=extIceTile(band),iw=ice.width/CAMP_PX,ih=ice.height/CAMP_PX; ctx.save(); ctx.globalAlpha=EXP&&EXP.combat?.62:1;

@@ -34,10 +34,13 @@ function pkDecode(s){ return s.split(' ').map(sub=>{ const out=[]; let v=0,sh=0,
   if(!odd)x+=n; else{ y+=n; out.push(x,y); } odd=!odd; }
  return new Float32Array(out); }); }
 /** A part's decoded layers [{c: colour, subs: Float32Array[]}], decoded once and kept on the figure. */
-function pkPart(F,name){ const D=F._dec||(F._dec={});
- const k=1/(F.sub||1);
- const [pal,layers]=F.parts[name]||[[],[]];
- return D[name]||(D[name]=layers.map(([ci,s])=>({c:pal[ci],subs:pkDecode(s).map(p=>p.map(v=>v*k))}))); }
+function pkPart(F,name){ pkPartStep(F,name,Infinity); return F._dec[name]; }
+/** Decode a part layer by layer until the clock says `until`; true when all of it is there. */
+function pkPartStep(F,name,until){ const D=F._dec||(F._dec={}); if(D[name])return true;
+ const H=F._half||(F._half={}),L=H[name]||(H[name]=[]),k=1/(F.sub||1),[pal,layers]=F.parts[name]||[[],[]];
+ while(L.length<layers.length){ if(performance.now()>until)return false; const [ci,s]=layers[L.length];
+  L.push({c:pal[ci],subs:pkDecode(s).map(p=>p.map(v=>v*k))}); }
+ D[name]=L; delete H[name]; return true; }
 /** Fill one colour layer of a part, each point mapped by xf(x,y,out) (or as is). */
 function pkFillLayer(g,L,xf){ const q=[0,0]; g.beginPath();
  for(const p of L.subs){ const n=p.length; if(n<6)continue;

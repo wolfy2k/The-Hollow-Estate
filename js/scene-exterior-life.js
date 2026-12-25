@@ -82,6 +82,5 @@ function extSpin(t){ const s=scene(); return (s.spinA||0)+extSpinAt(s,t); }
 function extPuff(ctx,t,x,y,w){ const s=scene(),d=s.pokeT==null?9:t-s.pokeT; if(reducedMotion()||d<0||d>1.3)return;
  const f=d/1.3; ctx.save();
  for(let i=0;i<9;i++){ const h=extHash(i*3.7+11),px=x+(h-.5)*w*1.6*(.4+f),py=y-4-f*(14+h*34),r=4+f*(9+h*7);
-  const g=ctx.createRadialGradient(px,py,0,px,py,r); g.addColorStop(0,`rgba(232,243,252,${(1-f)*.5})`);
-  g.addColorStop(1,'rgba(232,243,252,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); }
+  softGlow(ctx,'0:232,243,252:1 1:232,243,252:0',px,py,r,r,(1-f)*.5); }
  ctx.restore(); }

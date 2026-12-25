@@ -149,7 +149,7 @@ function drawDeath(ctx,fig,dx,dy,dw,dh,o){ const t=o.t,B=BURN.b,H=Math.min(420,M
    lantern height, gone by the boots and the crown), a cool moonlit wash on the far shoulder, a form shadow between
    them, and a fine broken rim on each edge. Nothing is drawn outside the figure, so no outline of light around it.
    o.rimDX / rimDY: where the lantern is; o.rimWarm / rimCool: the colours (their alpha = how near the light is). */
-function bakeLight(g,spr,x0,y0,FW,FH,o){ const sx=Math.sign(o.rimDX||0),sy=Math.sign(o.rimDY||0); if(!sx&&!sy)return;
+function* bakeLight(g,spr,x0,y0,FW,FH,o){ const sx=Math.sign(o.rimDX||0),sy=Math.sign(o.rimDY||0); if(!sx&&!sy)return;
  const u=FH/480,tmp=document.createElement('canvas'); tmp.width=FW; tmp.height=FH; const tg=tmp.getContext('2d');
  const soft=document.createElement('canvas'); soft.width=Math.max(4,FW>>4); soft.height=Math.max(8,FH>>4);
  soft.getContext('2d').drawImage(spr,0,0,soft.width,soft.height); // stretched back up = a blurred copy
@@ -162,11 +162,11 @@ function bakeLight(g,spr,x0,y0,FW,FH,o){ const sx=Math.sign(o.rimDX||0),sy=Math.
   if(cut){ tg.globalCompositeOperation='destination-out'; tg.drawImage(blurred?soft:spr,-dx*cut*u,-dy*cut*u,FW,FH); }
   g.save(); g.globalCompositeOperation=mode; g.globalAlpha=alpha; g.drawImage(tmp,x0,y0,FW,FH); g.restore(); };
  const warm=o.rimWarm||'rgba(255,190,96,.7)',cool=o.rimCool||'rgba(140,205,255,.5)',mx=FW/2-sx*FW*.55;
- pass('multiply',.62,'rgba(20,26,48,.8)',mx,FH*.72,FH*.62,0,0,0,false); // the side away from the lantern sinks into the night
- pass('color-dodge',.42,warm,cx,cy,R,0,0,0,false);
- pass('screen',.5,warm,cx,cy,R,30,sx,sy,true);
- pass('screen',.9,warm,cx,cy,R*.95,2.6,sx,sy,false);
- pass('screen',.42,cool,mx,FH*.12,FH*.75,26,-sx||.3,-.5,true);
+ pass('multiply',.62,'rgba(20,26,48,.8)',mx,FH*.72,FH*.62,0,0,0,false); yield; // the side away from the lantern sinks into the night
+ pass('color-dodge',.42,warm,cx,cy,R,0,0,0,false); yield;
+ pass('screen',.5,warm,cx,cy,R,30,sx,sy,true); yield;
+ pass('screen',.9,warm,cx,cy,R*.95,2.6,sx,sy,false); yield;
+ pass('screen',.42,cool,mx,FH*.12,FH*.75,26,-sx||.3,-.5,true); yield;
  pass('screen',.6,cool,mx,FH*.1,FH*.7,2,-sx||.3,-.45,false);
 }
 /* Baked still figure, for painted enemies on file:// and wherever the press cannot run: brightened sprite + 8-direction ink
@@ -201,7 +201,7 @@ function figureSprite(img,o){ // LRU: a hit re-inserts the entry at the young en
   if(o.glow){ g.shadowColor=o.glow; g.shadowBlur=46*u; g.drawImage(spr,x0,y0,FW,FH); g.shadowBlur=0; g.shadowColor='transparent'; }
   g.drawImage(spr,x0,y0,FW,FH);
   g.filter='none';
-  bakeLight(g,spr,x0,y0,FW,FH,o); }
+  for(const _ of bakeLight(g,spr,x0,y0,FW,FH,o)); }
  const fig={c,FH,pad}; FIGCACHE[key]=fig;
  const keys=Object.keys(FIGCACHE);
  if(keys.length>24)delete FIGCACHE[keys[0]]; // eight figures, three looks each

@@ -109,7 +109,7 @@ function mineRock2(g){ for(let i=0;i<46;i++){ const a=-108+extHash(i*2.3)*212,b=
 function propSilverVein(ctx,t,x,y,spent){ minePropBake(ctx,spent?'vein1':'vein',240,214,x,y,g=>{
  const pts=[[-104,10],[-112,-26],[-99,-58],[-104,-84],[-86,-116],[-90,-146],[-66,-170],[-52,-196],[-24,-190],[-8,-206],[22,-198],[36,
   -180],[64,-172],[72,-142],[92,-120],[88,-92],[100,-64],[94,-34],[110,8]];
-  g.save(); intPoly(g,pts); g.clip(); mineRock(g,-116,232,-212,14,[104,110,124],46,31); mineRock2(g);
+  g.save(); intPoly(g,pts); g.clip(); runSteps(mineRock(g,-116,232,-212,14,[104,110,124],46,31)); mineRock2(g);
    intFade(g,-110,-210,220,222,-110,-200,100,10,[[0,'rgba(200,225,240,.12)'],[1,'rgba(3,5,10,.62)']]); g.restore();
   intPoly(g,pts); g.strokeStyle=INT_INK; g.lineWidth=3; g.stroke(); mineSeam(g,-24,-196,190,spent?'66,84,96':'190,226,240',12,1);
    mineSeam(g,34,-170,150,spent?'60,78,90':'190,226,240',21,.9);

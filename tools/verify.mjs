@@ -41,7 +41,7 @@ const RULES = [
   [/^js\/scene-interior[\w-]*\.js$/, ['campaign', 'control', 'errand', 'mine', 'summit', 'perf']],
   [/^js\/scene-fx-draw\.js$/, ['campaign', 'mine', 'summit']],
   [/^js\/scene-(press|paint|poses|sprites|figures)[\w-]*\.js$/, ['perf', 'campaign', 'road', 'errand']],
-  [/^js\/scene-(still|bg|bg-fx|quality|render|plates|passes|fx)\.js$/, ['perf', 'campaign', 'road', 'errand']],
+  [/^js\/scene-(still|ahead|bg|bg-fx|quality|render|plates|passes|fx)\.js$/, ['perf', 'campaign', 'road', 'errand', 'mine']],
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
@@ -79,7 +79,7 @@ tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
 for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
-if (wanted.includes('road') || wanted.includes('visit')) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
+if (['road', 'visit', 'perf'].some(s => wanted.includes(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
 console.log('verify: ' + plan + (needTypes ? '' : ' (types skipped)'));

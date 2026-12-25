@@ -5,33 +5,49 @@
    Classic script (not a module): all js/ files share one global scope and load in index.html order. */
 'use strict';
 const CAMP_BAKE=new Map(), CAMP_PX=2;
-onCanvasesLost(()=>{ CAMP_BAKE.clear(); PAINT_TILE=null; });
+onCanvasesLost(()=>{ CAMP_BAKE.clear(); PAINT_TILE=_tileJob=null; });
 /** Bake (once) and return an offscreen sprite of w x h virtual px; draw() gets a context scaled to virtual px. The art is
  *  then finished with the party's own light and brushwork (paintFinish), so objects and painted figures share one look;
  *  lit = 0 leaves it as drawn. */
-function campBake(key,w,h,draw,lit=1){ let c=CAMP_BAKE.get(key);
- if(!c){ c=document.createElement('canvas'); c.width=Math.ceil(w*CAMP_PX); c.height=Math.ceil(h*CAMP_PX);
-  const g=c.getContext('2d'); g.scale(CAMP_PX,CAMP_PX); g.save(); draw(g); g.restore(); if(lit)paintFinish(c,lit); CAMP_BAKE.set(key,c); }
- return c; }
-let PAINT_TILE=/** @type {HTMLCanvasElement|null} */(null);
+function campBake(key,w,h,draw,lit=1){ let b=CAMP_BAKE.get(key);
+ if(!b){ const c=document.createElement('canvas'); c.width=Math.ceil(w*CAMP_PX); c.height=Math.ceil(h*CAMP_PX);
+  CAMP_BAKE.set(key,b={key,c,job:campPaint(c,draw,lit)}); }
+ if(b.job){ if(AHEAD.bakes)AHEAD.bakes.push(b); else if(AHEAD.nest)while(!campBakeStep(b)); else campBakeLate(b); }
+ return b.c; }
+/** A sprite shown before it was ready: its drawing at once, then a layer of brushwork or light a frame, so no frame waits for all. */
+function campBakeLate(b){ if(b.at==null)aheadLate(b.key,b.due,/^prop:/); if(b.at!==STILL.frame){ b.at=STILL.frame; campBakeStep(b); }
+ if(b.job)STILL.raw=true; }
+/** The painting of a sprite in steps, so it can be spread over many frames (scene-ahead.js). */
+function* campPaint(c,draw,lit){ const g=c.getContext('2d'); g.scale(CAMP_PX,CAMP_PX); g.save(); AHEAD.nest++;
+ try{ draw(g); }finally{ AHEAD.nest--; } g.restore(); yield; // what it holds of other sprites must be finished
+ if(lit)yield* paintFinish(c,lit); }
+/** The next step of a sprite; true when it is finished. */
+function campBakeStep(b){ if(b.job&&b.job.next().done)b.job=null; return !b.job; }
+let PAINT_TILE=/** @type {HTMLCanvasElement|null} */(null),_tileJob=/** @type {any} */(null);
 /** Brushwork, 256 px, seamless: short dabs in loose rows, half of them lighter and half darker than mid grey. */
-function paintTile(){ if(PAINT_TILE)return PAINT_TILE; const c=document.createElement('canvas'),N=256; c.width=c.height=N;
+function paintTile(){ while(!paintTileStep()); return /** @type {HTMLCanvasElement} */(PAINT_TILE); }
+/** Go on painting the tile; true when it is there. */
+function paintTileStep(){ if(!PAINT_TILE&&(_tileJob||(_tileJob=paintTileJob())).next().done)_tileJob=null; return !!PAINT_TILE; }
+function* paintTileJob(){ const c=document.createElement('canvas'),N=256; c.width=c.height=N;
  const g=c.getContext('2d'); g.fillStyle='#808080'; g.fillRect(0,0,N,N); g.lineCap='round';
- for(let i=0;i<1500;i++){ const x=extHash(i*1.7)*N,y=extHash(i*3.1)*N,a=-.9+(extHash(i*5.3)-.5)*1.1,l=3+extHash(i*7.9)*15,v=extHash(i*2.3);
+ for(let i=0;i<1500;i++){ if(i%150===149)yield;
+  const x=extHash(i*1.7)*N,y=extHash(i*3.1)*N,a=-.9+(extHash(i*5.3)-.5)*1.1,l=3+extHash(i*7.9)*15,v=extHash(i*2.3);
   g.strokeStyle=v>.5?`rgba(255,246,226,${.05+.13*extHash(i*4.7)})`:`rgba(8,10,20,${.06+.16*extHash(i*4.7)})`;
    g.lineWidth=1+extHash(i*6.1)*4.4;
   for(const ox of [-N,0,N])for(const oy of [-N,0,N]){ if(x+ox<-20||x+ox>N+20||y+oy<-20||y+oy>N+20)continue;
    g.beginPath(); g.moveTo(x+ox,y+oy); g.lineTo(x+ox+Math.cos(a)*l,y+oy+Math.sin(a)*l); g.stroke(); } }
- return PAINT_TILE=c; }
-/** The last layer of every baked object: brushwork in its own shape, then the light the figures get (bakeLight): the lantern
+ PAINT_TILE=c; }
+/** The last layers of every baked object, one a step: brushwork in its own shape, then the light the figures get (bakeLight): the lantern
  *  from the party's side (left), moonlight on the far shoulder, dark at the foot. */
-function paintFinish(c,k=1){ const W=c.width,H=c.height,g=c.getContext('2d'),own=document.createElement('canvas'); own.width=W;
+function* paintFinish(c,k=1){ while(!paintTileStep())yield;
+ const W=c.width,H=c.height,g=c.getContext('2d'),own=document.createElement('canvas'); own.width=W;
  own.height=H;
  const o=own.getContext('2d'); o.fillStyle=o.createPattern(paintTile(),'repeat'); o.fillRect(0,0,W,H);
- o.globalCompositeOperation='destination-in'; o.drawImage(c,0,0);
+ o.globalCompositeOperation='destination-in'; o.drawImage(c,0,0); yield;
  g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='overlay'; g.globalAlpha=.85*k; g.drawImage(own,0,0); g.restore();
- o.globalCompositeOperation='copy'; o.drawImage(c,0,0); g.save(); g.setTransform(1,0,0,1,0,0);
- bakeLight(g,own,0,0,W,H,{rimDX:-7,rimDY:0,rimWarm:`rgba(255,186,100,${.5*k})`,rimCool:`rgba(150,200,255,${.5*k})`}); g.restore(); }
+ o.globalCompositeOperation='copy'; o.drawImage(c,0,0); yield; g.setTransform(1,0,0,1,0,0);
+ yield* bakeLight(g,own,0,0,W,H,{rimDX:-7,rimDY:0,rimWarm:`rgba(255,186,100,${.5*k})`,rimCool:`rgba(150,200,255,${.5*k})`});
+ own.width=own.height=0; }
 /** Fine grain speckle over whatever is clipped: weave, wood or weathering (deterministic, extHash). */
 function campGrain(g,x0,y0,w,h,seed,dark=.24,light=.09){
  for(let i=0;i<w*h/36;i++){ const px=x0+extHash(seed+i*1.37)*w,py=y0+extHash(seed+i*2.91)*h,r=extHash(seed+i*.53);
@@ -73,10 +89,14 @@ function campTentSprite(w,h,col){
 /** Draw a tent; a lit tent gets a live flickering warm doorway over the baked dark interior. */
 function campTentArt(ctx,t,x,y,w,h,col,lit){ const sp=campTentSprite(w,h,col);
  ctx.drawImage(sp,x-(w+24),y-(h+20),sp.width/CAMP_PX,sp.height/CAMP_PX);
- if(!lit)return; const fl=.82+.14*(reducedMotion()?0:Math.sin(t*5.3)+.4*Math.sin(t*8.9));
- const dg=ctx.createLinearGradient(x,y,x,y-h*.58); dg.addColorStop(0,`rgba(255,196,104,${.86*fl})`);
- dg.addColorStop(1,`rgba(176,88,34,${.52*fl})`);
- ctx.fillStyle=dg; ctx.beginPath(); ctx.moveTo(x-w*.24,y); gDoorPath(ctx,x,y,w,h); ctx.fill(); }
+ if(lit)campTentGlow(ctx,t,x,y,w,h); }
+/** The flickering light in a tent's doorway. */
+function campTentGlow(ctx,t,x,y,w,h){ const fl=.82+.14*(reducedMotion()?0:Math.sin(t*5.3)+.4*Math.sin(t*8.9));
+ let dg=CAMP_DOORS[h]; if(!dg){ dg=CAMP_DOORS[h]=ctx.createLinearGradient(0,0,0,-h*.58); dg.addColorStop(0,'rgba(255,196,104,.86)');
+  dg.addColorStop(1,'rgba(176,88,34,.52)'); }
+ ctx.save(); ctx.globalAlpha*=fl; ctx.translate(x,y); ctx.fillStyle=dg; ctx.beginPath(); ctx.moveTo(-w*.24,0); gDoorPath(ctx,0,0,w,h);
+ ctx.fill(); ctx.restore(); }
+const CAMP_DOORS=/** @type {Record<number,CanvasGradient>} */({});
 function gDoorPath(ctx,x,y,w,h){ ctx.lineTo(x,y-h*.55); ctx.lineTo(x+w*.24,y); ctx.closePath(); }
 /** Baked gothic Bohemian stagecoach body (280x196, origin 140,174): driver's box, rear luggage boot, C-springs, heavy ink. */
 function campCarriageSprite(){ return campBake('carriage2',280,196,g=>{ g.translate(140,174);
@@ -130,31 +150,40 @@ function campCarriageSprite(){ return campBake('carriage2',280,196,g=>{ g.transl
  for(const ix of [-46,-18,16,44]){ g.beginPath(); g.moveTo(ix-2,-116); g.lineTo(ix,-107); g.lineTo(ix+2,-116); g.fill(); }
 }); }
 const CAMP_TONGUES=[[0,1,0,1],[-9,.72,1.3,.8],[9,.78,2.6,.85],[-15,.5,3.7,.6],[15,.46,4.9,.62],[-4,.86,5.8,.7],[5,.9,.7,.66]];
+const CAMP_FLAMES=/** @type {Record<number,CanvasGradient>} */({});
 function campFlames(ctx,t,fl,rm){
  const tongue=(cx,wd,ht,sway)=>{ ctx.beginPath(); ctx.moveTo(cx,-3);
   ctx.bezierCurveTo(cx-wd*1.5,-3-ht*.08,cx-wd*.9+sway*.2,-ht*.55,cx+sway,-ht);
   ctx.bezierCurveTo(cx+wd*.6+sway*.5,-ht*.6,cx+wd*1.5,-3-ht*.1,cx,-3); ctx.closePath(); ctx.fill(); };
  for(const {ht,wd,c0,c1,n} of [{ht:62,wd:17,c0:'rgba(196,52,20,.95)',c1:'rgba(120,24,10,0)',n:7},
   {ht:48,wd:13,c0:'rgba(255,128,40,.95)',c1:'rgba(230,80,26,0)',n:5},{ht:30,wd:9,c0:'rgba(255,246,206,1)',c1:'rgba(255,200,100,0)',n:3}]){
-  const gr=ctx.createLinearGradient(0,-4,0,-ht*1.05); gr.addColorStop(0,c0); gr.addColorStop(.3,c0); gr.addColorStop(1,c1);
+  let gr=CAMP_FLAMES[ht]; if(!gr){ gr=CAMP_FLAMES[ht]=ctx.createLinearGradient(0,-4,0,-ht*1.05); // always the same: made once
+   gr.addColorStop(0,c0); gr.addColorStop(.3,c0); gr.addColorStop(1,c1); }
   ctx.fillStyle=gr;
   for(let i=0;i<n;i++){ const [ox,hk,ph,wk]=CAMP_TONGUES[i],lick=rm?1:.82+.22*Math.sin(t*(7.3+i*.9)+ph);
    const sway=rm?0:Math.sin(t*5.2+ph*1.7)*5*hk;
    tongue(ox*(wd/14),wd*wk,ht*hk*lick*fl,sway); } }
  ctx.save(); ctx.globalCompositeOperation='lighter';
- const bl=ctx.createRadialGradient(0,-12,1,0,-12,26);
- bl.addColorStop(0,`rgba(255,220,150,${.55*fl})`); bl.addColorStop(1,'rgba(255,140,50,0)');
- ctx.fillStyle=bl; ctx.beginPath(); ctx.ellipse(0,-12,26,20,0,0,6.283); ctx.fill(); ctx.restore();
+ softGlow(ctx,'0:255,220,150:1 1:255,140,50:0',0,-12,26,20,.55*fl); ctx.restore();
 }
 /** Live campfire: charred bed, inked hearth stones, crossed logs with glowing ends, three flame layers and rising embers. */
 function campFireArt(ctx,t,x,y,sc){
  const rm=reducedMotion(),fl=.86+.16*(rm?0:Math.sin(t*7.4)+.5*Math.sin(t*12.1));
  ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc);
  ctx.save(); ctx.globalCompositeOperation='screen';
- const fg=ctx.createRadialGradient(0,-24,4,0,-24,142*fl);
- fg.addColorStop(0,'rgba(255,210,112,.9)'); fg.addColorStop(.45,'rgba(255,128,48,.42)'); fg.addColorStop(1,'rgba(255,100,30,0)');
- ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(0,-24,142*fl,0,6.283); ctx.fill(); ctx.restore();
- ctx.fillStyle='rgba(12,8,7,.9)'; ctx.beginPath(); ctx.ellipse(0,-1,25,5.5,0,0,6.283); ctx.fill();
+ softGlow(ctx,'0:255,210,112:1 .45:255,128,48:.467 1:255,100,30:0',0,-24,142*fl,142*fl,.9); ctx.restore();
+ still(ctx,'hearth|'+sc.toFixed(2),'',-34,-26,68,36,campHearth);
+ ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); // the glowing ends of the logs
+ for(const [x0,y0] of CAMP_LOGS){ ctx.moveTo(x0+2.7,y0); ctx.arc(x0,y0,2.7,0,6.283); } ctx.fill();
+ campFlames(ctx,t,fl,rm);
+ if(!rm){ ctx.fillStyle='#ffc46a';
+  for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;
+   ctx.globalAlpha=(1-ph)*.9; ctx.beginPath(); ctx.arc(Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5),0,6.283); ctx.fill(); }
+  ctx.globalAlpha=1; }
+ ctx.restore(); }
+const CAMP_LOGS=[[-16,-3,14,-12],[16,-3,-14,-12],[-6,-2,8,-16]];
+/** The hearth under the flames: charred bed, inked stones, crossed logs; its middle at (0,0). */
+function campHearth(ctx){ ctx.fillStyle='rgba(12,8,7,.9)'; ctx.beginPath(); ctx.ellipse(0,-1,25,5.5,0,0,6.283); ctx.fill();
  for(let i=0;i<9;i++){
   const a=Math.PI*(.02+i*.12),sx=Math.cos(a)*22,sy=-2+Math.sin(a)*3.8,rx=5+extHash(i*3.1)*3.4,ry=3.4+extHash(i*5.7)*1.6;
   const sg=ctx.createLinearGradient(0,sy-ry,0,sy+ry); sg.addColorStop(0,i%3?'#947052':'#b08256'); sg.addColorStop(.48,'#3a3e48');
@@ -163,14 +192,7 @@ function campFireArt(ctx,t,x,y,sc){
   ctx.strokeStyle='#05070c'; ctx.lineWidth=1.3; ctx.stroke();
  }
  ctx.lineCap='round';
- for(const [x0,y0,x1,y1] of [[-16,-3,14,-12],[16,-3,-14,-12],[-6,-2,8,-16]]){
+ for(const [x0,y0,x1,y1] of CAMP_LOGS){
   ctx.strokeStyle='#150d07'; ctx.lineWidth=6.8; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
   ctx.strokeStyle='#4e3420'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(x0,y0-1.5); ctx.lineTo(x1,y1-1.5); ctx.stroke();
-  ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); ctx.arc(x0,y0,2.7,0,6.283); ctx.fill();
- }
- campFlames(ctx,t,fl,rm);
- if(!rm){ ctx.fillStyle='#ffc46a';
-  for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;
-   ctx.globalAlpha=(1-ph)*.9; ctx.beginPath(); ctx.arc(Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5),0,6.283); ctx.fill(); }
-  ctx.globalAlpha=1; }
- ctx.restore(); }
+ } }
