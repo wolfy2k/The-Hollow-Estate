@@ -145,8 +145,8 @@
           if (!gain || !cost && !/^Swap/.test(t)) return `${k}: no gain or no cost in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
           const pay = [...c.querySelectorAll('.neg')].find(x => /Cost: \d+g/.test(x.textContent)); if (pay && !/you have \d+g/.test(pay.textContent)) return k + ' does not say what you have: ' + t;
         }
-        const sheet = $('#modal-root .person-win').getBoundingClientRect(), who = $('#modal-root .person-fig').getBoundingClientRect();
-        if (PORTRAIT ? who.height < 60 || who.bottom > sheet.top + 2 : who.left < sheet.right - 2 || who.right > innerWidth) return k + ': the visitor is not in sight beside the sheet';
+        const sheet = $('#modal-root .modal').getBoundingClientRect(), pic = $('#modal-root .person-pic').getBoundingClientRect();
+        if (pic.height < 30 || pic.top < sheet.top || pic.right > sheet.right || pic.left < sheet.left) return k + ': the picture of the visitor is not in the window';
         if (!/No answer/.test($('#modal-root .modal').textContent)) return k + ': nothing about no answer';
       }
       await meet('soldier'); G.roster[0].level = 0; G.roster[0].xp = xpForLevel(1) - 1; fig().click(); $('#modal-root [data-act="visitPick"]').click();

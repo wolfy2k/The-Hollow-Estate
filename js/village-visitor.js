@@ -88,14 +88,13 @@ function visitPickHTML(o){ return `<h3 class="cz visit-ask">${o.ask}</h3><div cl
   :visitRowHTML(r.t,r.d,btn,r.why); }).join('')}</div>`; }
 /** What an offer gives, what it costs, then what is good to know. */
 const visitFx=fx=>['+','-',''].flatMap(k=>fx.filter(f=>f[0]===k));
-/** The same sheet as for people on the road (uiPerson), with the visitor standing on its edge: on the map they are tiny.
+/** The same sheet as for people on the road (uiPerson), with the visitor's figure beside their words: on the map they are tiny.
  *  An offer that needs a hero, a trinket or a number asks for it on a second page. */
 function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why);
- const fig=`<div class="person-fig" aria-hidden="true">${visitFigures(now.k)}</div>`;
  const none=now.k==='thief'?Tx('No answer: the supplies stay lost.'):Tx('No answer: nothing changes.');
  modal(step?uiPerson({n:step.t,vh:'visit',body:visitPickHTML(step),
    foot:uiFoot([{label:Tx('Back'),act:'visitPick',a1:'',flat:true}])})
-  :fig+uiPerson({n:V.n,vh:'visit',say:V.say(now),about:V.about?V.about(now):'',
+  :uiPerson({n:V.n,vh:'visit',pic:visitFigures(now.k),say:V.say(now),about:V.about?V.about(now):'',
    offers:opts.map(o=>({t:o.t,fx:visitFx(o.fx),why:o.why,act:o.rows?'visitPick':'visitTake',a1:o.id})),
    foot:`<p class="small visit-wait">${Tx('They wait until next week.')} ${none}</p>`}));
  tapHold($('#modal-root .modal-wrap')); }

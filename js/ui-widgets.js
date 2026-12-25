@@ -158,10 +158,12 @@ function uiOffer({t,fx,why='',act,a1,brief=false}){
  const label=`<b>${t}</b>${fx.map(line).join('')}`;
  return `<div class="offer-row">${uiBtn({size:'offer',act,a1,disabled:!!why,label})}${needText(why)}</div>`; }
 /** Somebody with a deal (a traveller on the road, a visitor of the village): one low sheet for both, so they always look the same.
- *  Name, their words, `about` in plain words, the offers (or `body`: what to pick from), the foot. They stay in sight above it. */
-function uiPerson({n,say='',about='',offers=[],body='',foot='',vh=''}){
- return `<div class="vmodal person-win"${vh?` data-vh="${vh}"`:''}>${uiHead(n)}${say?`<p class="person-say">${say}</p>`:''}${
-  about?`<p class="person-ask">${about}</p>`:''}${
+ *  Name, their words, `about` in plain words, the offers (or `body`: what to pick from), the foot. `pic`: a small
+ *  picture beside the words, for who does not stand in sight above the sheet. */
+function uiPerson({n,say='',about='',pic='',offers=[],body='',foot='',vh=''}){
+ const words=`${say?`<p class="person-say">${say}</p>`:''}${about?`<p class="person-ask">${about}</p>`:''}`;
+ return `<div class="vmodal person-win"${vh?` data-vh="${vh}"`:''}>${uiHead(n)}${
+  pic?`<div class="person-top"><span class="person-pic" aria-hidden="true">${pic}</span><div>${words}</div></div>`:words}${
   offers.length?`<div class="offers" style="--n:${offers.length}">${offers.map(uiOffer).join('')}</div>`:''}${body}${foot}</div>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
