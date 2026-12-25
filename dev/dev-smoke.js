@@ -679,7 +679,11 @@
       showGain('Victory', [{ k: 'gold', n: 7, t: '+7 gold' }]);
       if (!await settle(() => true)) return 'gap to the dock ' + gap(); const y = el.getBoundingClientRect().top, was = dock.style.paddingTop;
       dock.style.paddingTop = '40px'; const up = await settle(() => el.getBoundingClientRect().top < y - 20); dock.style.paddingTop = was;
-      return up || 'not pushed up by the dock: gap ' + gap();
+      if (!up) return 'not pushed up by the dock: gap ' + gap();
+      MSG.events = []; moveToRoom(EXP.map.adj[EXP.room][0]); // on the march there are no buttons: the panel reaches the edge of the screen
+      const low = () => !$('#dock .on') && el.matches('.show.low'), edge = () => innerHeight - el.getBoundingClientRect().bottom;
+      const ok = await waitFor(() => low() && Math.abs(edge()) < 1.5, 4000) || 'on the march: ' + edge() + ' px under the panel';
+      await waitFor(() => !scene().busy, 15000); return ok;
     });
     await step('camps: the Ride Home card shows the same total as its panel', async () => {
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');

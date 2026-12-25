@@ -45,11 +45,13 @@ function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C
  const was=el.classList.contains('low');
  if(grew&&was&&(M.cur||now-M.lowAt<700))dockHold(); // buttons rise where the panel was just read: a late tap must not press one
  if(!M.cur)return;
- const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),bottom=VH-L.dock;
+ const last=!$('#dock :is(.on,.skill-card)'); // no buttons below: the panel itself reaches the edge of the screen
+ const feet=FLOOR+(C?(compactCombatRanks()?14:40):14),bottom=last?VH:VH-L.dock;
+ el.classList.toggle('last',last);
  el.classList.add('low'); el.classList.toggle('big',!!C&&M.cur.kind!=='gain'); // loot and the road stay small
  if(el.offsetHeight+6>bottom-feet)el.classList.remove('big');
  const h=el.offsetHeight,fits=h<=bottom-feet;
- el.classList.toggle('slide',slide); el.classList.toggle('low',fits); el.classList.toggle('last',L.dock<30);
+ el.classList.toggle('slide',slide); el.classList.toggle('low',fits);
  el.style.top=Math.round((fits?bottom:L.msgY)-h)+'px';
  if(!fits&&was&&C&&M.cur===M.line){ M.line=null; msgSync(); } } // the blow has landed: its line does not jump up
 /** The dock takes no taps for a quarter of a second. */
