@@ -36,26 +36,24 @@ function stepStops(){ const top=clamp(L.stageTop/VH,.01,.4),feet=clamp((FLOOR+30
 /** A value between stops [at,value] in rising order. */
 function stopAt(S,u){ const i=S.findIndex(q=>q[0]>u); if(i<0)return S[S.length-1][1]; if(!i)return S[0][1];
  const a=S[i-1],b=S[i]; return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]); }
-/** Both darkenings of the background. On a still they go onto each layer's own paint (`own`), which comes to the same picture
- *  as one veil over all of them, without its full-screen pass. */
-function bgVeil(ctx,a,own=false){ ctx.save(); if(own)ctx.globalCompositeOperation='source-atop';
- bgStepBack(ctx,a); bgEdgeVignette(ctx); ctx.restore(); }
 /** How far beyond the screen the background is painted, at each side and at the top: the camera shakes, sinks with the dock
  *  (stageShift) and on a low screen steps back (zoom below 1). In coarse steps, so a still does not change its size. */
 function bgBleed(s){ const z=Math.min(1,s._camZoom||1),k=(1/z-1)/2,up=v=>Math.ceil(v/40)*40;
  return {x:up(24+k*VW),y:up(80+k*VH)}; }
-/** The layers of a background that may rest. key: all its picture depends on. layer(name,y,h,draw) draws or shows one of them,
- *  darkened already; one with live lights on it (live, all above y=foot) is darkened down to there after they are drawn.
- *  veil(): what is left to darken after the last; dim(x,y): how much of its light a small live light over a layer keeps.
+/** The layers of a background that may rest. key: all its picture depends on. layer(name,y,h,draw) draws or shows one of them, its edges
+ *  darkened already (each on its own paint, which comes to the same picture as one vignette over all, without its passes); one with live
+ *  lights on it (live, all above y=foot) is darkened down to there after they are drawn. dim(x): how much of its light a small live
+ *  light over a layer keeps at the edges. veil(): what is left to darken after the last. How far the background has stepped back is
+ *  always laid over it live and never kept: it eases for almost two seconds, and all layers would be painted anew at its end.
  *  slow: layers with much in them. Once the party has stood for a moment they are painted one by one, a few frames apart, while the
  *  scene is still drawn directly, and shown when all are there; draw may be a list, then each entry has a frame of its own. */
-function bgLayers(ctx,name,key,a,wash=null,slow=false){ const s=scene(),b=s.bgBlur||0,set=b===0||b===1,same=atRest(name,key);
- const mx=bgBleed(s).x,k=RESTS[name]+(set?b:'~'),R=BG_READY[name]||(BG_READY[name]={k:'',done:0,part:0,n:9,from:0}),now=performance.now();
+function bgLayers(ctx,name,key,a,wash=null,slow=false){ const same=atRest(name,key);
+ const mx=bgBleed(scene()).x,k=RESTS[name],R=BG_READY[name]||(BG_READY[name]={k:'',done:0,part:0,n:9,from:0}),now=performance.now();
  if(!same||R.k!==k)Object.assign(R,{k,done:0,part:0,from:now+BG_WAIT});
  const rest=same&&(!slow||R.done>=R.n); let i=0,made=!same||!slow||now<R.from;
  const dark=(g,own,y,h)=>{ g.save(); if(own)g.globalCompositeOperation='source-atop'; g.beginPath(); g.rect(-mx,y,VW+mx*2,h); g.clip();
-  if(wash)wash(g); if(set)bgVeil(g,a,own); g.restore(); };
- return {rest,dim:(x,y)=>rest&&set?(1-a*bgStep()*stopAt(stepStops(),y/VH))*(1-edgeAt(x)):1,
+  if(wash)wash(g); bgEdgeVignette(g); g.restore(); };
+ return {rest,dim:x=>rest?1-edgeAt(x):1,
   layer(n,y,h,draw,live=null,foot=y){ const me=i++,D=Array.isArray(draw)?draw:[draw],last=g=>dark(g,true,foot,y+h-foot);
    const all=g=>{ for(const f of D)f(g); last(g); };
    if(!rest){ for(const f of D)f(ctx); if(live)live(); if(made||me!==R.done)return; made=true; R.from=now+BG_PACE;
@@ -63,7 +61,7 @@ function bgLayers(ctx,name,key,a,wash=null,slow=false){ const s=scene(),b=s.bgBl
     if(ok)R.done++; R.part=ok||end?0:p+1; return; } // not ok at the end: it holds an unfinished sprite, once more
    still(ctx,name+'.'+n,k,-mx,y,VW+mx*2,h,all,true);
    if(live){ live(); dark(ctx,false,y,foot-y); } },
-  wash(){ if(wash&&!rest)wash(ctx); },veil(){ R.n=i; if(!rest||!set)bgVeil(ctx,a); }}; }
+  wash(){ if(wash&&!rest)wash(ctx); },veil(){ R.n=i; bgStepBack(ctx,a); if(!rest)bgEdgeVignette(ctx); }}; }
 /** By name: k the picture being kept, done how many of its n layers are painted, part of the next one, from: not before. */
 const BG_READY=/** @type {Record<string,{k:string,done:number,part:number,n:number,from:number}>} */({});
 const BG_WAIT=320,BG_PACE=80; // ms: from standing still to the first layer, from one to the next

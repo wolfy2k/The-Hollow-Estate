@@ -211,6 +211,15 @@
       s.camX += 333; await sleep(60); const on = await waitFor(() => bgKept('road'), 6000); window.stillPaint = real; const at = Object.keys(big).map(Number);
       if (!on) return 'never kept'; if (at.length < 4) return 'nothing to see: ' + JSON.stringify(big);
       const crowd = at.find(f => big[f].length > 1 || big[f + 1]); return crowd === undefined || `frame ${crowd}: ${big[crowd]}, then ${big[crowd + 1] || '-'}`; });
+    await step('after a fight or a decision the background comes forward again: nothing of it is painted anew', async () => {
+      const bad = []; for (const [name, go] of /** @type {[string, () => Promise<any>][]} */ ([['road', () => DEV.toExterior({})], ['summit', () => DEV.toExplore({ mission: 'steps' })]])) {
+        await go(); hideGuide(); await sleep(300); await drain(); delete BG_READY[name]; if (!await waitFor(() => bgKept(name), 8000)) return name + ': never kept';
+        const s = scene(), real = window.stillPaint, seen = new Set(); let lost = 0, n = 0, ds = window.drawScene; s.bgBlur = 1;
+        window.stillPaint = (q, ...a) => { const e = [...STILLS].find(x => x[1] === q); if (e && e[0].startsWith(name + '.')) seen.add(e[0]); return real(q, ...a); };
+        window.drawScene = function (...a) { const r = ds.apply(this, a); n++; if (!bgKept(name)) lost++; return r; };
+        await waitFor(() => s.bgBlur === 0, 8000); await sleep(300); window.stillPaint = real; window.drawScene = ds;
+        if (s.bgBlur !== 0 || n < 10) bad.push(`${name}: nothing tested`); if (lost || seen.size) bad.push(`${name}: ${lost} of ${n} frames without it, painted ${[...seen]}`); }
+      return !bad.length || bad.join('; '); });
     await step('made ready ahead: a slow phone gets on with it too, a smooth one is not disturbed', async () => {
       const keep = { ...AHEAD }, run = frame => { Object.assign(AHEAD, { share: 4, beat: 17, busy: 17, last: 0, did: 0, hush: 0 }); let t = 1000;
         for (let i = 0; i < 400; i++) { const work = i % 4 > 1; if (work) AHEAD.did = 1; aheadPace(t += frame(i, work)); } return +AHEAD.share.toFixed(1); };

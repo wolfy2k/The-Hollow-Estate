@@ -55,7 +55,8 @@ No `sceneLight` and no tap area inside a still's `draw`: it does not run every f
 
 **When the party stops** nothing is kept at once. `bgLayers(...,slow)` waits a third of a second (`BG_WAIT`), then paints one piece of the backdrop every `BG_PACE`
 ms while the scene is still drawn directly, which looks the same, and shows the kept pieces when all are there. A layer with much in it is given as a
-list of drawings, one a frame. All in one frame, as it was before, is a freeze at every crossroads. Ground strips are painted half a screen ahead.
+list of drawings, one a frame. What eases does not belong into a kept layer: how far the backdrop steps back behind a fight or a decision (`bgStepBack`) is one veil laid over it live.
+Once it was painted into the layers, so after every fight and every decision they were painted twice, and drawn directly for two seconds meanwhile. All in one frame, as it was before, is a freeze at every crossroads. Ground strips are painted half a screen ahead.
 
 ## Made ready ahead (`scene-ahead.js`)
 `stageAhead()` is called when the party arrives, sets out or has won a fight. It lines up, soonest needed first: the party's parts, every object that can come
@@ -114,7 +115,7 @@ A new heavy function gets its name in `DSTAT_WORK`.
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).
 - `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, at every camp and find, in a room and in a fight, what
-  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that no frame paints a crowd of shapes (`crowd`: a fight opens, a new region, up the summit, Continue), that Continue and the way home find everything painted, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
+  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that no frame paints a crowd of shapes (`crowd`: a fight opens, a new region, up the summit, Continue), that Continue and the way home find everything painted, that a backdrop coming forward again is not painted anew, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
 - `jobs`, `strokes` and `files` in `BUDGET` stand for the drawing process (all canvases together). The other numbers cannot see it.
 - **The drawing process itself, on a machine without a GPU**: a usual headless Chrome draws 2D canvases on the processor and tells nothing about it. A whole
@@ -176,6 +177,7 @@ something was met cold or anew. Phone-sized, canvas on an emulated GPU, CPU slow
 | home from the summary, into the village: longest frame / our own part | 950 / 932 ms | 333 / 184 ms |
 | a fight opens on the road: longest frame / our own part | 500 to 533 / 473 to 513 ms | 167 to 183 / 13 to 92 ms |
 | shapes in the frame in which a fight opens, road / summit | 1526 / 1701 | 145 / 340 |
+| after a fight, while the backdrop comes forward: frames without a kept backdrop, road / summit | 47 of 77 / 33 of 79 | 0 / 0 |
 
 What was behind them: the figure press compiled its programs and grew its canvas in the first frame that needed it; the ground of the village was painted on arrival and asked the
 campaign's state for every tree; mountains, wooded ridges and the summit's ground were painted anew because a fight's stage is a few pixels higher or lower.

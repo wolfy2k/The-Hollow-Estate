@@ -96,7 +96,7 @@ function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt)
  if(B.rest){ const all=q=>{ intBack(q,g,P,art); intFloor(q,g,P,art); intSides(q,g,P,art,doors); near(q); intLight(q,g,P,art); };
   B.layer('all',-my,VH+my*2,all); intWindowSnow(ctx,t,g,P,art);
   if(wet){ mineWheel(ctx,t,g,P,art); mineLive(ctx,t,g,P,art); }
-  intDoorsGlow(ctx,t,doors,(x,y)=>B.dim(x,y)*bgFloorDim(y)); intFlames(ctx,t,g,P,art,B.dim);
+  intDoorsGlow(ctx,t,doors,(x,y)=>B.dim(x)*bgFloorDim(y)); intFlames(ctx,t,g,P,art,B.dim);
   const top=wet?-my:art.near.y,h=wet?VH+my*2:art.near.h; B.layer('front',top,h,q=>stillMask(q,all,front)); }
  else{ intBack(ctx,g,P,art); intWindowSnow(ctx,t,g,P,art); mineWheel(ctx,t,g,P,art); intFloor(ctx,g,P,art);
   if(art.pool)mineLive(ctx,t,g,P,art);
