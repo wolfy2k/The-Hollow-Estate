@@ -55,10 +55,9 @@ road curios, `extStepTorch`, fights, the camp's `restAtCamp` (`TUNE.expedition.r
 `useOil`, `retreat`, `extractAtMilestone`, `finishExpedition`. Flags: `--party`, `--from=0,10` (start camp), `--n=40` runs per row,
 `--pack=food:4,oil:6,...` (clipped to pack limits as on the embark screen), `--detail` (per camp: heroes alive, HP, highest stress, light
 after camp care). The road policy:
-- **boards** `--boards=read` (default, since 2026-12-21): what the signpost says (`roadBoardFit`, the Fit word for the party as it
-  is now): the safest Foes board that reads `--press=Fair` or better, else a non-fight board, a worse Foes board only when nothing
-  else. `auto` (the old bot): `fight` while every hero is above 60% HP, else `dodge`. `fight`: the lowest-threat Foes board when one
-  is offered, else a stash, a Quiet Track, a curio, an Uncharted board. `dodge`: any non-fight board first.
+- **boards** `--boards=read` (default; ways since 2026-12-25): adds up every way to the next camp as far as the lantern has shown it (`Room.known`): gold
+  and heirlooms against the risk of its fights for the party as it is now and the light its length costs (`pickBoard`, `stopWorth`). `dodge`: the way
+  with the fewest foes that is known; `fight`: the shortest way, foes and all. It takes nearly every stash it sees: how a person weighs a turning is not modelled.
 - **curios** `--curios=skip` (default) walks past them (a road curio is left at once); `--curios=take` works them with the matching
   provision when packed. Stashes are always opened.
 - **camp**: rest by the fire, a ration if a hero is under 75% HP or over 30 stress, oil while the light is under `--oilCamp`; then **turn home**

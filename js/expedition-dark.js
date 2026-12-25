@@ -2,11 +2,11 @@
    tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
    damage, accuracy, crits or loot; not knowing costs nerve instead (TUNE.torch.walkStress, roundStress*). Bands: torchBand(). */
 
-/** A board the light cannot read at all: every unvisited board in Pitch Black, and an Uncharted one below Radiant. Camps, the
-    village edge and location gates always read. */
-function signHidden(r,band=torchBand()){
+/** A board the light cannot read at all: one not visited nor seen before (boardLight), in Pitch Black. Camps, the village edge and
+    location gates always read. */
+function signHidden(r,band=boardLight(r)){
  if(!r||r.visited||r.type==='milestone'||r.type==='location'||r.type==='entrance')return false;
- return band===0||(!!r.uncharted&&band<4); }
+ return band===0; }
 
 /** What Flickering light shows of a way ahead: only foes, a find or a way. Boards, doors, maps and spoken names all use it. */
 function darkKind(r){
@@ -16,7 +16,7 @@ function darkKind(r){
  return {ic:'·',lbl:way,short:isExterior()||place().narr==='summit'?way:Tx('Room'),col:'#b0bccb'}; }
 /** A road signpost as the light lets it read: in full from Bright up; Dim drops the Fit word and the gold; Flickering shows the
     kind only (darkKind). */
-function signVeil(r,info,band=torchBand()){
+function signVeil(r,info,band=boardLight(r)){
  if(band>=3||r.type==='milestone'||r.type==='location')return info;
  if(band<2)return darkKind(r);
  if(r.type!=='battle')return {...info,lbl:info.lbl.split(' · ')[0]};

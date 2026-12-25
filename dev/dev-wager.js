@@ -30,17 +30,17 @@
     await put('quick'); p = purse(); fight(2); wagerFail(4); done(); if (EXP.wager || purse() !== p) return 'round 4 of 3 does not lose it';
     for (const k of ['quick', 'hard', 'whole']) { await put(k); fight(3); wagerFail(); done(); if (EXP.wager) return 'fleeing does not lose "' + k + '"'; }
     for (const k of ['quick', 'hard', 'whole']) { await put(k); const r = wagerArrive(7); if (!r || r.won) return '"' + k + '" is won by walking round every fight'; }
-    await atFire('hard'); const near = EXP.map.adj[EXP.room].map(i => EXP.map.rooms[i]); near.forEach((r, i) => { r.type = 'battle'; r.cleared = false; r.threat = i ? 1 : 2; }); takeWager();
-    if (!near.some(r => r.threat === 3)) return 'no Hard board on the signpost ahead'; const two = [{ type: 'battle' }, { type: 'battle' }]; for (let i = 0; i < 9; i++) { assignThreats(two); if (!two.some(r => /** @type {any} */(r).threat === 3)) return 'a crossroads without a Hard board'; }
+    await atFire('hard'); const near = stopsAhead(EXP.room).filter(r => r.type === 'battle'); near.forEach((r, i) => { r.threat = i ? 1 : 2; }); takeWager();
+    if (!near.some(r => r.threat === 3)) return 'no Hard foes on the stretch ahead';
     fight(2); wagerFail(9); if (!EXP.wager || wagerWin(2) || !EXP.wager) return 'an ordinary fight decides the wager about Hard foes'; fight(3, true); if (wagerWin(0)) return 'an ambush counts as Hard foes';
     fight(3); if (!wagerWin(3) || EXP.wager) return 'Hard foes beaten do not win it'; done();
     await put('whole'); g = EXP.gold; partyHeroes().forEach(h => { h.hp = maxHp(h); }); if (wagerArrive(6)) return 'its own camp decides it'; wagerWin(1); if (!EXP.wager) return 'a won fight alone wins "whole"';
     let r = wagerArrive(7); if (!r || !r.won || EXP.gold !== g + 400) return 'a whole party that has fought does not win';
     await put('whole'); wagerWin(1); partyHeroes()[1].hp = 5; if (!wagerTight(null)) return 'no warning while a hero is too hurt'; r = wagerArrive(7); if (!r || r.won) return 'a badly hurt hero does not lose it';
     // the last foes before the camp are told, only while a fight is still needed
-    await put('quick'); const base = EXP.depth, st = stretchOf(base), at = (...ds) => { EXP.map.fights[st] = ds.map(d => base + d); return wagerLastFoes(); }, end = campDepthOf(st + 1) - base;
-    if (!at(1) || at(1, 3) || at(2) || !at(1) || end < 5) return 'the warning about the last foes comes at the wrong crossroads'; EXP.wager.won = true; EXP.wager.kind = 'whole'; if (at(1)) return 'a warning although the fight is won';
-    for (let i = 0; i < 300; i++) if (!planStretchFights(st, EXP.map).length) return 'a stretch without a fight';
+    await put('quick'); const M = EXP.map, stop = (id, type, ...on) => { M.rooms[id] = { ...M.rooms[EXP.room], id, type, cleared: false, threat: 1 }; M.adj[id] = on; }, from = (...on) => { M.adj[EXP.room] = on; return wagerLastFoes(); };
+    stop(900, 'milestone'); stop(901, 'battle', 900); stop(902, 'empty', 900); stop(903, 'empty', 901, 902); if (!from(901, 902) || from(901) || from(901, 903) || !from(902, 903) || from(902)) return 'the warning about the last foes comes at the wrong crossroads';
+    EXP.wager.kind = 'hard'; if (from(901, 902)) return 'ordinary foes pass for Hard ones'; M.rooms[901].threat = 3; if (!from(901, 902)) return 'no warning about the last Hard foes'; EXP.wager.won = true; EXP.wager.kind = 'whole'; if (from(901, 902)) return 'a warning although the fight is won';
     await put('hard'); const s = JSON.parse(JSON.stringify(EXP)); if (!s.wager || s.wager.kind !== 'hard' || !s.wagered) return 'a save forgets it';
     EXP.room = 0; g = EXP.gold; const line = wagerLeave(); return (EXP.gold === g && /undecided/.test(line)) || 'left on the road, the stake came back'; }
 

@@ -10,7 +10,7 @@ const EXT_SIGN_META={
  treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
  rest:{ic:'☾',lbl:Tx('Lean-To'),col:'#ffc98c'},
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
- empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('long, calm')}`,col:'#c6d6e6'}
+ empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('calm')}`,col:'#c6d6e6'}
 };
 /** The one road board of a run's last camp: no way on, the carriage goes home (a tap asks, like the carriage). */
 const ROAD_END_BOARD=/** @type {any} */({id:'end',type:'end',roadName:'Old Village Post-Road'});
@@ -19,7 +19,7 @@ function extSignInfo(r){
  if(summitOn())return summitSignInfo(r); // a trail up the summit
  if(r.type==='location'){ const n=gateQuests(locationById(r.id.slice(4))).length;
   return {ic:'✦',lbl:Tx('Go in')+(n?` · ${Txn(n,'{n} quest','{n} quests')}`:''),col:'#cdb8ff'}; }
- if(signHidden(r))return {ic:'?',col:'#b6d2ec',...(r.uncharted&&torchBand()>0?{lbl:Tx('Uncharted')}:{lbl:Tx('Unseen in the dark'),short:Tx('Unseen')})};
+ if(signHidden(r))return {ic:'?',col:'#b6d2ec',lbl:Tx('Unseen in the dark'),short:Tx('Unseen')};
  return signVeil(r,extSignFull(r)); }
 /** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). */
 function extSignFull(r){
@@ -33,10 +33,10 @@ function extSignFull(r){
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
-/** A labelled Curio / Stash board's hint (stable per crossroads), or '' for any other board. */
+/** A labelled Curio's hint, or that a board is a turning (one crossroads more); '' for any other board. */
 function extSignHint(r){
  if(r.type==='curio')return EXT_SIGN_HINTS[r.curio||'']||'';
- return r.type==='treasure'?EXT_STASH_HINTS[(r.id||0)%EXT_STASH_HINTS.length]:'';
+ return r.turning?Tx('a turning'):'';
 }
 /** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
     the signpost must not shift sideways when the party finishes with the object. */

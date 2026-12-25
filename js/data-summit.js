@@ -170,4 +170,4 @@ localize(CLASSES,'name n desc say'); localize(ENEMIES,'name gloss n'); localize(
 localize(WEAK_BLOW,'n');
 for(const t of [CURIOS,EXT_CURIOS,MINE_CURIOS,SUMMIT_CURIOS])localize(t,'n d itemLabel bare withItem');
 localize(MISSIONS,'n d foeName foeLine foeShort'); localize(LOCATIONS,'n rumour d found');
-for(const t of [EXT_SIGN_HINTS,EXT_STASH_HINTS,PLACES,NARR,BARKS])localize(t);
+for(const t of [EXT_SIGN_HINTS,PLACES,NARR,BARKS])localize(t);

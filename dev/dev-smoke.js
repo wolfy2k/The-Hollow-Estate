@@ -52,6 +52,7 @@
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['control', 'skills'], () => DEV.skillChecks(step)],
       [['control', 'foes'], () => DEV.foeChecks(step)],
+      [['road'], () => DEV.roadChecks(step)],
       [['road', 'wager'], () => DEV.wagerChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],
@@ -350,7 +351,7 @@
         const seen = { from: tr.from, part: tr.part, dist: tr.dist, first, last: extPartFade({ ...tr, travelled: tr.dist }) }; await done; return seen; };
       const bad = (w, min) => !w.part || w.dist < min - 1 || w.first < 1 || w.last > 0;
       await toExterior({}); const min = VW * T.partMin[PORTRAIT ? 'port' : 'land'];
-      const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i].depth || 0)); if (id == null) return 'no plain leg';
+      const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i], EXP.map.rooms[EXP.room])); if (id == null) return 'no plain leg';
       EXP.map.rooms[id].type = 'rest'; EXP.map.rooms[id].cleared = true; const home = EXP.room;
       T.roadCurioChance = 1; let a; try { a = await watch(() => moveExteriorTo(id)); } finally { T.roadCurioChance = chance; }
       if (bad(a, min) || a.from !== home) return 'crossroads to find: ' + JSON.stringify(a);
@@ -368,24 +369,6 @@
       if (skipped < .9) return 'a skip tap sped the walk up: ' + skipped.toFixed(2) + ' of its time';
       if (ran > .8 || !kept) return 'hurried walk: ' + ran.toFixed(2) + ' of its time, run kept for the next part: ' + kept;
       return !still || 'a tap while the party stands started a run';
-    });
-    await step('hurry: a Quiet Track the board named cannot be hurried, past a find on it or read by Radiant light either', async () => {
-      const T = TUNE.exterior, chance = T.roadCurioChance, done = G.missionsDone, cv = $('#game');
-      const tap = async walk => { // a real tap on the scene early in the walk: did the party run, and what was the hint?
-        const over = walk(); await waitFor(() => scene().transit && scene().transit.travelled > 0, 4000);
-        const said = MSG.hint ? MSG.hint.html : ''; MSG.events = []; msgSync();
-        cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: 200, clientY: 200, bubbles: true }));
-        const ran = !!scene().run; await over; return (ran ? 'ran ' : '') + (/hurry/.test(said) ? 'told to hurry' : ''); };
-      const go = async (light, find, room) => { await toExterior({}); G.missionsDone = 0; EXP.torch = light; const out = [];
-        const id = EXP.map.adj[EXP.room].find(i => !isAmbushLeg(EXP.map, EXP.map.rooms[i].depth || 0)); if (id == null) return ['no plain leg'];
-        Object.assign(EXP.map.rooms[id], { type: 'empty', cleared: false, uncharted: false }, room); T.roadCurioChance = find ? 1 : 0;
-        out.push(await tap(() => moveExteriorTo(id))); if (find) out.push(await tap(() => leaveCurio())); return out; };
-      try {
-        const got = { plain: await go(60, false), find: await go(60, true), radiant: await go(76, true, { uncharted: true }) };
-        const free = await go(60, false, { uncharted: true });
-        if (!/ran told/.test(free[0])) return 'an unread Uncharted board gave its quiet away: ' + free;
-        return !Object.values(got).flat().some(Boolean) || JSON.stringify(got);
-      } finally { T.roadCurioChance = chance; G.missionsDone = done; }
     });
     await step('exterior: fleeing a Foes crossroads falls back to the last signpost', async () => {
       await toExterior({});
@@ -421,7 +404,7 @@
         EXP.party.slice(1).forEach(id => { heroById(id).stress = 0; }); EXP.torch = 0; return h; };
       const h = await setup(), to = EXP.map.rooms[EXP.map.adj[EXP.room][0]]; EXP.map.adj[EXP.room] = [to.id];
       to.type = 'empty'; to.cleared = true;
-      extStepTorch(to); if (h.stress < 100 || h.resolved || !h.breaking) return 'no breaking point marked at ' + h.stress;
+      extStepTorch(); if (h.stress < 100 || h.resolved || !h.breaking) return 'no breaking point marked at ' + h.stress;
       h.stress = 90; const back = normalizeSave(JSON.parse(JSON.stringify({ ...G, expedition: serializeExp() })));
       if (!back.roster.find(x => x.id === h.id).breaking) return 'the mark is lost in the save';
       scene().busy = true; await arriveExterior(to.id);
@@ -484,38 +467,17 @@
   }
 
   async function smokeCamps(step) {
-    await step('camps: 5-8 apart per run; fight budget per stretch (1-3, never adjacent, never before a camp)', async () => {
+    await step('camps: apart by campGap, rolled anew per run; an old save keeps its spacing', async () => {
       const G2 = TUNE.exterior.campGap, gaps = new Set();
       for (let i = 0; i < 300; i++) {
         const m = /** @type {any} */ ({ campSeed: 1 + i * 7919 }), st = i % 7, base = campDepthOf(st, m), end = campDepthOf(st + 1, m);
         gaps.add(end - base);
         if (end - base < G2[0] || end - base > G2[1]) return 'gap ' + (end - base);
         if (campAtDepth(end, m) !== st + 1 || stretchOf(end - 1, m) !== st) return 'camp maths at ' + end;
-        const f = planStretchFights(st, m);
-        if (f.length < 1 || f.length > 3 || (f.length === 3 && end - base < 7)) return 'fights=' + f.length + ' gap=' + (end - base);
-        if (f.some(d => d <= base || d >= end - 1)) return 'fight at forbidden depth ' + f;
-        if (f.some((d, j) => j && d - f[j - 1] < 2)) return 'back-to-back ' + f;
       }
-      if (gaps.size < 4) return 'camp gaps do not vary: ' + [...gaps];
-      for (let i = 0; i < 200; i++) {
-        const n = 2, rs = /** @type {any[]} */ (Array.from({ length: n }, () => ({ type: 'battle' })));
-        assignThreats(rs);
-        if (new Set(rs.map(r => r.threat)).size !== n || rs.some(r => !(r.threat >= 1 && r.threat <= 3)))
-          return 'threats not distinct: ' + rs.map(r => r.threat);
-      }
-      const fm = { fights: {} };
-      for (let d = 1; d < 60; d++) {
-        for (let rep = 0; rep < 20; rep++) {
-          const m = { rooms: [{ depth: d - 1, y: 0, expanded: false, roadName: '' }], edges: [], adj: [[]], depth: [0], fights: fm.fights };
-          expandCrossroadsOn(m, 0);
-          const foes = m.rooms.filter((r, i) => i && r.type === 'battle').length, fightDay = isFightDepth(fm, d);
-          if (fightDay ? (foes < 1 || foes > 2) : foes !== 0) return `depth ${d}: ${foes} foes boards (fight depth ${fightDay})`;
-        }
-      }
-      await toExterior({ depth: '1' });
+      if (gaps.size !== G2[1] - G2[0] + 1) return 'camp gaps do not vary: ' + [...gaps];
       const old = /** @type {any} */ ({}); // a run saved before campGap keeps a camp every campInterval
-      return (campAtDepth(5, old) === 1 && campAtDepth(10, old) === 2 && campAtDepth(4, old) === 0
-        && !isFightDepth(EXP.map, campDepthOf(1))) || 'camp depth maths';
+      return (campAtDepth(5, old) === 1 && campAtDepth(10, old) === 2 && campAtDepth(4, old) === 0) || 'camp depth maths';
     });
     await step('camps: reach camp 1, best persists, summary + return', async () => {
       G.path.best = 0; save(); await toExterior({ camp: '1' });
@@ -538,8 +500,7 @@
       if ($('#modal-root .modal')) return 'a board at a camp asked';
       await waitFor(() => EXP.room === id, 8000);
       if (EXP.room !== id) return 'board at a camp did not walk';
-      const wall = TUNE.exterior.fightWalledChance; TUNE.exterior.fightWalledChance = 0; // a walled fight has only foes boards
-      try { await toExterior({ depth: '1' }); } finally { TUNE.exterior.fightWalledChance = wall; }
+      await toExterior({ depth: '1' });
       const id2 = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle');
       await plainWalk(id2);
       return (!$('#modal-root .modal') && EXP.room === id2) || 'a normal crossroads asked or did not walk';
@@ -555,7 +516,7 @@
       return EXP.room === id || 'board did not walk';
     });
     await step('camps: turning back at the start camp is idle (no week, same signpost) until the party marches out', async () => {
-      await toExterior({ start: '1' }); const boards = () => EXP.map.rooms.slice(1).map(r => r.type + '/' + r.roadName + '/' + (r.threat || 0)).join();
+      await toExterior({ start: '1' }); const boards = () => EXP.map.adj[0].map(i => EXP.map.rooms[i]).map(r => r.type + '/' + r.roadName + '/' + (r.threat || 0)).join();
       const first = boards(), week = G.week, h = heroById(EXP.party[0]); h.resting = true;
       await extractAtMilestone(); await waitFor(() => EXP.over, 6000);
       if (!/TURNED BACK/.test($('#summary').innerHTML)) return 'idle trip did not end as Turned Back';
@@ -568,10 +529,8 @@
       return (!(G.path.depart || {})[1] && EXP.departed) || 'marching out did not spend the kept signpost';
     });
     await step('camps: a one-step march and retreat with no fight or spoils passes no week and keeps the signpost', async () => {
-      const wall = TUNE.exterior.fightWalledChance; TUNE.exterior.fightWalledChance = 0; // a walled fight has no board that is not a fight
-      try { await toExterior({ start: '1' }); } finally { TUNE.exterior.fightWalledChance = wall; }
+      await toExterior({ start: '1' });
       const week = G.week, key = JSON.stringify(EXP.map.rooms.map(r => r.type + r.roadName));
-      // the first signpost can be a scheduled fight (its boards mix foes and finds): take a board that is not a fight
       const id = EXP.map.adj[EXP.room].find(i => EXP.map.rooms[i].type !== 'battle'); noAmbush(id);
       const chance = TUNE.exterior.roadCurioChance; TUNE.exterior.roadCurioChance = 0; // no hidden find mid-leg either
       try { await moveExteriorTo(id); await waitFor(() => EXP.room === id, 8000); } finally { TUNE.exterior.roadCurioChance = chance; }
@@ -603,20 +562,20 @@
     });
     await step('dark: boards, planks, the road map and spoken names tell the same in every light', async () => {
       await toExterior({ depth: '2' }); const id = EXP.map.adj[EXP.room][0], r = EXP.map.rooms[id], was = { ...r }, key = '⚔✦◆✧·?';
-      const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, uncharted: false, visited: false }, o);
+      const plank = o => { Object.assign(r, was, { type: 'empty', curio: null, threat: 0, visited: false, turning: false, known: 0 }, o);
         const c = document.createElement('canvas'); c.width = 320; c.height = 80;
         STILL.inside++; drawSignBoard(c.getContext('2d'), r, 40, 40, 0, 44, 220, false, 0, false, scene()); STILL.inside--; // painted, not kept
         return c.toDataURL(); };
       const kinds = [{ type: 'battle', threat: 1 }, { type: 'battle', threat: 3 }, { type: 'curio', curio: CURIOS[0].n }, { type: 'treasure' }, {}];
       let bad = '';
       for (const [band, t] of [0, 10, 30, 60, 90].entries()) { EXP.torch = t; if (torchBand() !== band) bad = 'band ' + band;
-        const p = kinds.map(plank), u = kinds.slice(2).map(k => plank({ ...k, uncharted: true }));
+        const p = kinds.map(plank);
         if (band === 0 && new Set(p).size !== 1) bad = 'Pitch Black planks differ';
         if (band === 1 && (p[0] !== p[1] || p[2] !== p[3] || p[2] === p[4])) bad = 'Flickering planks tell more than their kind';
         if (band >= 2 && new Set(p).size !== 5) bad = 'planks alike in light ' + band;
-        if (band < 4 && new Set(u).size !== 1) bad = 'an Uncharted plank gives itself away in light ' + band;
-        for (const k of kinds) for (const uncharted of [false, true]) { plank({ ...k, uncharted }); const sign = extSignInfo(r);
+        for (const k of kinds) { plank(k); roadLook(); const sign = extSignInfo(r);
           scene().mapOpen = true; renderMinimap(); const b = $(`#minimap [data-a1="${id}"]`);
+          if (band === 0) { if (b) bad = 'the map names a way in Pitch Black'; continue; }
           if (b.textContent[0] !== sign.ic[0] || !key.includes(sign.ic[0])) bad = `light ${band}: board ${sign.ic}, map ${b.textContent}`;
           if (!b.getAttribute('aria-label').includes(sign.lbl) || !doorName(id).includes(sign.lbl)) bad = 'spoken name differs in light ' + band; } }
       const lamp = t => { EXP.torch = t; return signpostLight(EXP.map.rooms[EXP.room]); }, lit = [0, 1, 12, 25, 40, 50, 75, 100].map(lamp);
@@ -671,7 +630,7 @@
       const room = EXP.map.rooms[EXP.room]; Object.assign(room, { type: 'battle', cleared: false }); updateHUD();
       if (ways().length) return 'ways offered before a fight that is about to start';
       await toExterior({ depth: '2' }); if (!await idle()) return 'no ways at a crossroads'; bad = same(); if (bad) return 'crossroads: ' + bad;
-      EXP.torch = 0; updateHUD(); const dark = waysOn(EXP.map.rooms[EXP.room]).every((r, i) => { const s = extSignInfo(r); return ways()[i].textContent === (s.short || s.lbl.split(' · ')[0]); });
+      EXP.map.rooms.forEach(r => { r.known = 0; }); EXP.torch = 0; updateHUD(); const dark = waysOn(EXP.map.rooms[EXP.room]).every((r, i) => { const s = extSignInfo(r); return ways()[i].textContent === (s.short || s.lbl.split(' · ')[0]); });
       if (!dark || !/Unseen/.test($('#action-bar').textContent)) return 'the dark does not veil the ways';
       EXP.torch = 100; updateHUD(); await sleep(300); const b = ways()[0], id = b.dataset.a1, r = b.getBoundingClientRect();
       b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 9, clientY: r.top + 9 }));

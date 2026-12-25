@@ -295,6 +295,7 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
 /** Everything a won fight gives, rolled together and shown as one total. */
 function victorySpoils(room,ambush,lesson){
  let msg=gainLoot('loot',0,'fight');
+ if(!ambush&&isExterior()&&room.threat===3)msg+=sureHeirlooms(TUNE.exterior.paths.hardHeirlooms);
  const more=!ambush&&isExterior()?TUNE.exterior.threat.bonusLoot[(room.threat||2)-1]:0;
  for(let k=0;k<more;k++)msg+=' '+gainLoot('lootSmall',0,'fight');
  if(lesson<.5)msg+=` ${Tx('(an easy fight for this party: it taught them little)')}`;

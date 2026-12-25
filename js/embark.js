@@ -75,7 +75,7 @@ function destTabHTML(dest){ const i=destInfo(dest),sel=curDest()===dest,n=destMi
 function destGridHTML(){ const i=destInfo(curDest()),l=nextUndiscovered(),road=curDest()==='road';
  return `<div class="dest-tabs">${destinations().map(destTabHTML).join('')}${l?`<div class="dest-tab dest-unknown" aria-disabled="true">
   <span class="dt-art">?</span><span class="dt-txt"><b>? ? ?</b><small>${Tx('Unknown')}</small></span></div>`:''}</div>
- <p class="small dest-desc">${i.d}${road?` ${Tx('A camp every {join} crossroads.',{join:TUNE.exterior.campGap.join('–')})}`:''}</p>
+ <p class="small dest-desc">${i.d}${road?` ${Tx('From camp to camp lead a long calm way and a short one with foes.')}`:''}</p>
  ${l&&road?`<p class="small dest-rumour">${Tx('{rumour} Reach further camps on the road to learn more.',{rumour:l.rumour})}</p>`:''}`; }
 function questGridHTML(dest){ const ids=partyIds(),c=mm=>missionCardHTML(mm,UI.mission===mm.id,'pickMission',ids);
  return `<div class="grid mission-grid">${destMissions(dest).map(c).join('')}</div>`; }
@@ -132,7 +132,7 @@ function eqProv(a,b){ return Object.keys(PROVISIONS).every(k=>(a[k]||0)===(b[k]|
 function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior';
  if(ext){ // on the road rations only work at camps: warn in camp terms
   const X=TUNE.exterior,g=TUNE.torch.oilGain,meals=UI.prov.food;
-  // light a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
+  // light the calm way of a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
   const gap=(X.campGap[0]+X.campGap[1])/2;
   const net=Math.max(1,gap*(X.torchStep[0]+X.torchStep[1])/2-X.restTorchGain),camps=Math.floor(UI.prov.oil*g/net);
   if(UI.prov.oil<sug.oil)w.push(Txn(camps,'{oil} oil keeps the lantern bright for ~{x} camp; after that the camp fire only relights '

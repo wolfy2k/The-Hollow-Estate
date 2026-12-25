@@ -40,7 +40,6 @@ function onCanvasTap(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP||s.ended)re
  const p=toVirtual(cv,e.clientX,e.clientY);
  if(s.busy||(EXP.combat&&EXP.combat.phase==='anim')){
   if(msgSkip())return; // the tap ended an event
-  if(s.noSkip){ msgNote(Tx('A long, quiet road… there is no hurrying it')); return; }
   s.skip=true; startRun(s);
   setTimeout(()=>s.skip=false,420); return; } // check-ok: real-time input debounce
  try{ cv.setPointerCapture(e.pointerId); }catch(err){} // a release outside the canvas still arrives here

@@ -233,7 +233,6 @@ const EXT_SIGN_HINTS={
  'Hunter’s High Seat':'antlers on a post','Toll Bell':'a bell, unrung','Field Scarecrow':'crows circling',
  'Ice-Fisher’s Hole':'the ice groans'
 };
-const EXT_STASH_HINTS=['something glints','a drift-buried trunk','a lantern left lit','a pack in the snow'];
 /** Curios renamed since a run could have been saved: the old name still finds the new curio. */
 const CURIO_RENAMED={'Frozen Pilgrim':'Horn Sledge','Frozen Waterfall':'Wayside Shrine','The Echo Stone':'The Hay Rack'};
 stableKeys(MINE_CURIOS,CURIOS,EXT_CURIOS);

@@ -34,7 +34,7 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
 /** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
 function lightDropEvent(band){
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
- const what=band===3?(isExterior()?Tx('Uncharted signposts no longer read')
+ const what=band===3?(isExterior()?Tx('The map shows less of the road ahead')
   :summitOn()?Tx('Clearings ahead no longer in plain view'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');
  const tail=EXP.prov.oil>0?` · ${Tx('burn oil to brighten it')}`:band===0&&isExterior()?` · ${Tx('rest by the next camp fire to relight')}`:'';
  showEvent(Tx('The lantern: {x}',{x:torchLabel(band)}),esc(what+tail),{icon:'fire',bad:band<=1}); }

@@ -1,5 +1,5 @@
 /* The Hollow Estate · js/expedition-camp.js
-   Endless Path camps: numbering, per-stretch fight budget, signpost boards (no duplicates, quiet tracks), camp arrival and steps walked.
+   Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
    A camp is the old "Village Milestone" (internal room type string 'milestone' kept for save compatibility).
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -24,58 +24,8 @@ function stretchOf(depth,map=EXP&&EXP.map){ let k=0; while(campDepthOf(k+1,map)<
 function campAtDepth(depth,map=EXP&&EXP.map){ const k=stretchOf(depth,map); return depth>0&&campDepthOf(k,map)===depth?k:0; }
 /** Steps walked this run (depth gained since the run's starting camp): what the heirloom trickle counts. */
 function extStepsWalked(){ return Math.max(0,(EXP.maxDepth||EXP.depth||0)-campDepthOf(EXP.startCamp||0)); }
-/** Fight depths of one stretch: 1 guaranteed, fightSecondChance a 2nd, and on a long stretch fightLongChance a 3rd;
-    never adjacent, never at the junction right before the camp. */
-function planStretchFights(stretch,map=EXP&&EXP.map,roll=Math.random){
- const T=TUNE.exterior,base=campDepthOf(stretch,map),end=campDepthOf(stretch+1,map);
- const slots=[]; for(let d=base+1;d<=end-2;d++)slots.push(d);   // end-1 is the junction before the camp
- const last=slots[slots.length-1];
- if(slots.length>=5&&roll()<T.fightLongChance)return [slots[0],slots[1+Math.floor(roll()*(slots.length-4))+1],last];
- if(slots.length>=3&&roll()<T.fightSecondChance)return [slots[0],last];
- return [slots[Math.floor(roll()*slots.length)%slots.length]];
-}
-/** Is the junction at this depth a scheduled fight? Each run plans its own stretches lazily (kept on the saved map). */
-function isFightDepth(map,depth){
- if(depth<=0||campAtDepth(depth,map))return false;
- map.fights=map.fights||{};
- const st=stretchOf(depth,map);
- if(!map.fights[st])map.fights[st]=planStretchFights(st,map);
- return map.fights[st].includes(depth);
-}
-/** Is the road leg that ARRIVES at this depth the stretch's one roadside ambush? Planned lazily per stretch and saved on the map.
-    Eligible legs: not into a camp, not into a scheduled-fight crossroads, not leaving one (no back-to-back fights). */
-function isAmbushLeg(map,depth){
- if(depth<=0||campAtDepth(depth,map))return false;
- const st=stretchOf(depth,map);
- map.ambush=map.ambush||{};
- if(map.ambush[st]===undefined)planAmbush(map,st,campDepthOf(st,map)+1);
- return map.ambush[st]===depth;
-}
-/** Roll the stretch's ambush (0 = none) over the eligible legs arriving at depth >= fromDepth, with ambushChance. */
-function planAmbush(map,st,fromDepth){
- const base=campDepthOf(st,map),end=campDepthOf(st+1,map),ok=[];
- for(let d=Math.max(fromDepth,base+1);d<end;d++)if(!isFightDepth(map,d)&&!isFightDepth(map,d-1))ok.push(d);
- map.ambush[st]=ok.length&&Math.random()<TUNE.exterior.ambushChance?ok[Math.floor(Math.random()*ok.length)]:0;
-}
-/** After fleeing a roadside ambush: it was a random event, not a board promise, so it is rolled anew from this leg on
-    (it can strike again, at the normal odds). Foes on a signpost board are never re-rolled: they keep their crossroads. */
-function rerollAmbush(map,depth){
- if(depth<=0||campAtDepth(depth,map))return;
- map.ambush=map.ambush||{}; planAmbush(map,stretchOf(depth,map),depth);
-}
-/** Where the party is on the stretch to the next camp: steps taken, and the stretch's length once its camp is in sight
-    (the junction before it shows the camp board), else null — the camp lies somewhere campGap ahead. */
-function stretchPos(d=EXP.depth||0){
- const st=stretchOf(d),base=campDepthOf(st),end=campDepthOf(st+1);
- return {st,k:d-base,len:d>=end-1?end-base:null};
-}
-/** Give the sibling fight rooms of one junction different difficulties (1 Weak, 2 Foes, 3 Hard), so the choice means something. */
-function assignThreats(rooms){
- const f=rooms.filter(r=>r.type==='battle'); if(!f.length)return;
- const lv=f.length===1?[RI(1,3)]:[[1,2],[2,3],[1,3]][Math.floor(Math.random()*3)]; // two foes boards, two distinct levels
- const sh=lv.slice().sort(()=>Math.random()-.5);
- f.forEach((r,i)=>{ r.threat=sh[i%sh.length]; }); wagerHardBoard(f);
-}
+/** Where the party is on the stretch to the next camp: how far along it (k) of its whole length (len, the calm way). */
+function stretchPos(d=EXP.depth||0){ const st=stretchOf(d),base=campDepthOf(st); return {st,k:d-base,len:campDepthOf(st+1)-base}; }
 /** Enemy HP multiplier for a room's fight difficulty (1 when not an exterior fight). */
 /** A road foes group's weight for Fit: its threat and mean group size (TUNE.locations.fit.road). */
 function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(row.size[0]+row.size[1])/2;
@@ -169,33 +119,26 @@ function campSummaryLine(){
  return `<b>${Tx('Camp {c} reached',{c})}</b>${EXP.newBest?` · <b class="gold">${Tx('new best!')}</b>`:` · ${
    Tx('best camp {best}',{best})}`}<br>`;
 }
-/** "in 3 crossroads" once the camp is in sight, else "in 2–5 crossroads" (camps lie campGap apart). */
-function campLeftText(P=stretchPos()){
- return Tx('in {x} crossroads',{x:campGapText(P)});
-}
-/** Fewest and most crossroads to the next camp. */
-function campLeft(P=stretchPos()){ const g=TUNE.exterior.campGap;
- return P.len?[P.len-P.k,P.len-P.k]:[Math.max(1,g[0]-P.k),g[1]-P.k]; }
-/** The same as "5–8". */
-function campGapText(P=stretchPos()){ const [lo,hi]=campLeft(P); return lo===hi?String(lo):lo+'–'+hi; }
+/** "in 3–6 crossroads": by the shortest and by the longest way. */
+function campLeftText(){ return Tx('in {x} crossroads',{x:campGapText()}); }
+/** The same as "3–6". */
+function campGapText(){ const [lo,hi]=legsToCamp(EXP.room); return lo===hi?String(lo):lo+'–'+hi; }
 /** Where the party is on the road, for the pause menu: crossroads, the next camp and its pay, the persistent best camp. */
 function campHudText(room){
  const d=EXP.depth||0,best=(G.path&&G.path.best)||0,P=stretchPos(d);
  const where=campHere(room)?Tx('Camp {x}',{x:room.camp||''}):
-   Tx('Next camp {x} {campLeftText}, pays {pay}',{x:P.st+1,campLeftText:campLeftText(P),pay:gFmt(campPay(P.st+1))});
+   Tx('Next camp {x} {campLeftText}, pays {pay}',{x:P.st+1,campLeftText:campLeftText(),pay:gFmt(campPay(P.st+1))});
  return `${Tx('Crossroads {d}',{d})} · ${where} · ${Tx('Best camp {best}',{best})}`;
 }
-/** Top-bar camp track: the camp behind, the road to the next camp (one pip per crossroads), the camp ahead with what it pays
- *  (★ when it would be a new best). At the run's last camp there is no road on.
- *  Until the camp is in sight the last pips are faint "maybe" ones: a camp lies somewhere campGap ahead. */
+/** Top-bar camp track: the camp behind, the road to the next camp (a pip per crossroads of the calm way; the short way skips some), the camp
+ *  ahead with what it pays (★ when it would be a new best). At the run's last camp there is no road on. */
 function campTrackHTML(){
- const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,G2=TUNE.exterior.campGap,nb=c+1>best;
+ const d=EXP.depth||0,P=stretchPos(d),c=P.st,k=P.k,best=(G.path&&G.path.best)||0,nb=c+1>best;
  const lbl=(x,cls,more='')=>`<b class="cp ${cls}">${cls==='from'?'':barIcon('tent')}<span class="cl">${Tx('Camp')} </span>${x}${more}</b>`;
  if(atLastCamp())return `<span class="trk">${lbl(c,'end')}<span class="trk-end">${Tx('Last camp')}</span></span>`;
- const count=(P.len||G2[1])-1,sure=P.len?count:G2[0]-1;
- const pips=Array.from({length:count},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}${i>=sure&&i>=k?' maybe':''}"></i>`).join('');
+ const pips=Array.from({length:P.len-1},(_,i)=>`<i class="pp${i<k?' on':''}${i+1===k?' me':''}"></i>`).join('');
  const pay=`${nb?'<span class="nb-star" aria-hidden="true">★</span>':''}<span class="cg">${gFmt(campPay(c+1))}</span>`;
- const tip=[Tx('Camp {x} pays {pay}',{x:c+1,pay:gFmt(campPay(c+1))}),Tx('next camp {campLeftText}',{campLeftText:campLeftText(P)}),
+ const tip=[Tx('Camp {x} pays {pay}',{x:c+1,pay:gFmt(campPay(c+1))}),Tx('next camp {campLeftText}',{campLeftText:campLeftText()}),
    Tx('this expedition ends at Camp {last}',{last:runLastCamp()})].join(' · ');
  const from=c>0?lbl(c,'from'):`<b class="cp from"><span class="cl">${Tx('Village')} </span>${Tx('Edge')}</b>`;
  return `<span class="trk" title="${tip}">${from}`
@@ -213,14 +156,14 @@ function ladderHTML(start,at=null){
    <span class="ld-g">${c===start?`<small>${Tx('start')}</small>`:gFmt(campPay(c))}</span>
    <i class="ld-d">${done?'✓':''}</i><b class="ld-n">${c?`${barIcon('tent')}${c}`:Tx('Edge')}</b>${nb}</span>`; };
  return `<div class="ladder${campPay(last)>=1000?' wide':''}">${Array.from({length:n+1},(_,i)=>node(start+i)).join('')}</div>`; }
-/** Progress along the stretch for the progress bar (0..1; an unseen camp counts against the longest gap). */
-function campStretchProgress(){ const P=stretchPos(); return P.k/(P.len||TUNE.exterior.campGap[1]); }
+/** Progress along the stretch for the progress bar (0..1). */
+function campStretchProgress(){ const P=stretchPos(); return P.k/P.len; }
 /** Screen-reader sentence for the camp progress bar. */
 function campProgressLabel(room){
  const P=stretchPos();
  return campHere(room)?Tx('At Camp {x}',{x:room.camp||''}):
    Tx('Road to Camp {x}, which pays {pay}: crossroads {k}, camp {campLeftText}',
-    {x:P.st+1,pay:gFmt(campPay(P.st+1)),k:P.k,campLeftText:campLeftText(P)});
+    {x:P.st+1,pay:gFmt(campPay(P.st+1)),k:P.k,campLeftText:campLeftText()});
 }
 /** Is the party standing in this camp (not already on the road leg that leaves it)? */
 function campHere(room){ return room.type==='milestone'&&!EXP.roadLeg; }
@@ -245,38 +188,16 @@ async function restAtCamp(){
    Tx('Now ride the carriage home with your spoils, or press on: every camp pays more than the last. But if the party falls, everything '
      +'carried is lost.'));
 }
-/** Room type for a labelled board: camp at camp depths, a scheduled fight, otherwise a quiet track, a curio or a stash.
-    `used` holds the board labels already on this signpost: a non-fight board never repeats one of them. */
-function pickExteriorType(depth,used,wantFoes,map=EXP&&EXP.map){
- if(campAtDepth(depth,map))return 'milestone';
- if(wantFoes)return 'battle';
- const rolled=Math.random()<TUNE.exterior.quietShare?'empty' // labelled Quiet Track: a known, safe, empty stretch
-  :Math.random()<TUNE.exterior.stashShare?'treasure':'curio';
- if(!used.has(rolled))return rolled;
- const free=['empty','curio','treasure'].filter(t=>!used.has(t));
- return free.length?pick(free):rolled;
-}
-/** What an Uncharted board hides: a quiet track (nothing), a curio or a stash. Never two quiet tracks in a row. */
-function pickUnchartedType(afterQuiet){
- const m=TUNE.exterior.unchartedMix,r=Math.random();
- if(r<m.empty&&!afterQuiet)return 'empty';
- return r<m.empty+m.curio?'curio':r<m.empty+m.curio+m.stash?'treasure':'curio';
-}
-/** A Quiet Track (labelled, or an Uncharted board that hid nothing): the long, calm way round. */
+/** A Quiet Track: a stop with nothing on it. */
 function isQuietTrack(r){ return !!r&&r.type==='empty'; }
-/** Road length multiplier of the leg into this crossroads: a quiet track is a longer road at the same pace. */
-function extLegLen(r){ return isQuietTrack(r)?TUNE.exterior.quiet.lenMul:1; }
-/** Arriving at a quiet track for the first time: the long calm road eases every hero's stress, and the cold of the long way
-    round takes quiet.hpCost (share of max HP, never the last point) from each. */
+/** Arriving at a quiet track for the first time: the calm road eases every hero's stress. */
 function quietTrackCalm(to){
  if(!isQuietTrack(to)||to.cleared)return;
- to.cleared=true; const Q=TUNE.exterior.quiet;
+ to.cleared=true;
  partyHeroes().forEach((h,i)=>{
-  const before=h.stress; h.stress=Math.max(0,h.stress-RI(...Q.calm));
+  const before=h.stress; h.stress=Math.max(0,h.stress-RI(...TUNE.exterior.quietCalm));
   const pp=partyPos(i),eased=before-h.stress,y=pp.y-L.sprite*pp.scale*.3;
   if(eased>0)floater(pp.x,y,Tx('−{eased} stress',{eased}),'#bcd8ff',24);
-  const cold=Q.hpCost[1]>0?Math.min(h.hp-1,Math.round(maxHp(h)*R(Q.hpCost[0],Q.hpCost[1]))):0;
-  if(cold>0){ h.hp-=cold; floater(pp.x,y+26,Tx('−{cold} HP (the cold)',{cold}),'#ff9a8a',22); }
  });
 }
 /** The crests and busts carried, in words; only what there is. */

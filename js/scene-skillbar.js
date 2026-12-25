@@ -39,7 +39,7 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
  if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the Stash'):
    Tx('Loot the {strong}',{strong:place().strong}),ext?Tx('snowbound'):place().loot);
- if(open&&room.type==='rest')go('fire',ext?Tx('Rest at Lean-To'):Tx('Rest Here'),Tx('once'));
+ if(open&&room.type==='rest')go('fire',ext?Tx('Rest at Lean-To'):Tx('Rest Here'),ext?Tx('heals a little, gives no light'):Tx('once'));
  if(open&&(room.type==='battle'||room.type==='boss'))out.push(actCard({art:'swords',main:true,act:'enterRoomCombat',
   label:room.type==='boss'?Tx('Face {x}',{x:(mission().foeShort||place().bossFace)}):Tx('Face Them')}));
  if(EXP.objectiveDone)out.push(actCard({art:'coach',main:true,act:'finishExpedition',a1:'true',label:Tx('Return in Triumph'),sub:

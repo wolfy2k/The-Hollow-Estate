@@ -1,9 +1,19 @@
 # Design rules: the Mountain Road (owner decisions, keep them)
 
 - The road is the core level and the only one on a new game. Forward only; progress is counted in **camps**, one every
-  `TUNE.exterior.campGap` (5–8) crossroads, rolled anew for every run (`map.campSeed`, `campGap`/`campDepthOf`/`stretchOf`
-  in expedition-camp.js; saves from before keep `campInterval` 5). The camp stays hidden until the junction before it shows
-  its board; the top bar shows faint "maybe" pips and "in 2–5 steps" until then. Village edge = camp 0. Camps never hold enemies; room type `'milestone'` is the camp (save compat).
+  `TUNE.exterior.campGap` (5–7) crossroads by the calm way, rolled anew for every run (`map.campSeed`, `campGap`/`campDepthOf`/`stretchOf`
+  in expedition-camp.js; saves from before keep `campInterval` 5). Village edge = camp 0. Camps never hold enemies; room type `'milestone'` is the camp (save compat).
+- **The stretch** (owner 2026-12-25, replaces boards rolled one crossroads at a time; `js/expedition-paths.js`, numbers `TUNE.exterior.paths`, why and how measured:
+  `docs/PLAN-ROAD.md`). From every camp and the village edge the whole way to the next camp is laid out at once and always ends there:
+  **a long calm way** (4–6 stops: curios and Quiet Tracks, never foes on a signpost) and **a short way with foes** (two fights, or one bigger). They cross at least once.
+  **The length of a way is its price**: every crossroads burns the same light (`torchStep` 10–12), nothing else costs any. Do not add a separate price of a stop.
+  **Turnings** (0–2 a stretch, dotted on the map): one stop off a way, one crossroads more, back on the same way; at the end a stash (the only place of stashes, always
+  `stashHeirlooms` crests or busts) or a lean-to (some HP, −8 stress, no light, no food, no ride home). Hard foes (⚔⚔⚔) always give `hardHeirlooms`.
+- **The lantern uncovers the map** (`roadLook`, `Room.known`): Radiant 4 crossroads ahead, Bright 2, Dim the next stops, Flickering only their kind, Pitch Black only that ways lead on.
+  What was seen once stays on the map and on the signposts. The camp is always a faint mark at the end. The map (`js/expedition-map.js`) draws the stretch, not the whole road.
+  Weighed against each other by the simulator (strong player): always calm = 4.2 camps, 2,050 g a week, 5 % of trips cut short, wagers lost; always short = 3.2, 3,060 g, 51 %; mixed = 3.6, 3,330 g, 35 %, and it wins most often.
+  Neither may become the only answer: check both (`--boards=dodge`, `--boards=fight`) after changing a number here.
+- A run saved on the older road goes on from its next crossroads on the new one (`expandCrossroadsOn`); a kept departure signpost without `map.laid` is rolled anew.
 - `G.path.best` = furthest camp ever reached, the player's score; it never drops (wipe, flare, retreat all keep it). Runs continue from
   `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
@@ -24,9 +34,9 @@
   far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
 - **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): from Camp 3 on, after the rest at a camp reached on this trip (never the first, never the last) the Rest card
   becomes a wager; one can be taken per trip, an offer may be left. **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes (measured: 85 and
-  93 %). Now: *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes, the three-sword board, within 2 rounds more; every fight crossroads then has such a board), *whole* (win a fight, then arrive
+  93 %). Now: *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes, the three-sword board, within 2 rounds more; the stretch ahead then has such a board), *whole* (win a fight, then arrive
   with every hero alive and above 65 % HP). Fleeing any fight loses it; all end at the next camp.
-  Every stretch has at least one fight crossroads (0 of 4,000 without), but in 40 % of them all can be walked round, so the last one before the camp says "The wager needs this fight" (`wagerWarn`).
+  Every stretch has foes on its short way and none on the calm one, so at the last fork after which one of the ways meets no more of them the game says "The wager needs a fight" (`wagerWarn`).
   The stake is what the camp paid and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it, red when it is about to be lost. Riding home from that very camp
   gives the stake back, any other way home leaves it. The player is told everything where it matters: the window says what counts, its button names the sum, the Pack repeats the rules while it runs.
   Measured (careless / strong / a player who dodges fights once he has won one): quick 61 / 64 / 59 %, hard 50 / 54 / 60 %, whole 49 / 47 / 57 %; about +1,100 to +2,200 g over a campaign, bosses and deaths unchanged.
@@ -39,13 +49,12 @@
   (`tripWasIdle` / `finishIdleTrip`): "Turned back", the pack returns, and NO week passes (relief beds, resting heroes, coach,
   shop, return heal and quirk rolls all untouched). The start map of each departure camp is kept in `G.path.depart[N]`
   (`departureMap`) until a party marches out of it (`leaveDeparture`), so setting out again shows the same signpost. A WIPE, on the road or in the estate, loses everything carried (gold, crests, busts, named finds: `forfeitSpoils`).
-- Signpost hints: a labelled Discovery shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound
-  ominous); a Stash shows one of `EXT_STASH_HINTS` (stable per crossroads). Hints never reveal the outcome.
+- Signpost hints: a Curio shows what the road shows from afar (`EXT_SIGN_HINTS` per curio, risky gambles sound ominous); a stash or a lean-to says that it is a turning.
 - Food and Rest by the Fire work only at camps on the road; oil can be poured anywhere (`TUNE.torch.oilOnRoad`, 2026-12-22). Each road step costs
   stress by light (`torch.walkStress` [10,5,2,0,0]: Pitch Black, Flickering, Dim; the same per room inside locations), so the lantern is managed the whole way; random stress was cut to match
-  (crit +6/+1, `stress.enemyMult` 1.15). The lantern drains slower on the road (`exterior.torchStep` 8–11 → 6–8 per crossroads).
+  (crit +6/+1, `stress.enemyMult` 1.15). The lantern burns `exterior.torchStep` 10–12 per crossroads (2026-12-25, was 6–8).
 - **The light is knowledge** (owner 2026-12-22, `js/expedition-dark.js`): light no longer changes damage, accuracy, crits or loot.
-  Radiant reads Uncharted boards; Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
+  On the road Radiant and Bright show the way ahead (above); Bright reads every signpost; Dim drops Fit and gold; Flickering shows only foes / a find / a track
   and foes' intents only whom they mean; Pitch Black reads nothing, hides intents, and a will-o'-wisp leads the party to another board
   (`torch.strayChance` .25). Inside locations the dark cuts scouting (`darkScout`). Not knowing costs nerve: `torch.walkStress`
   [10,5,2,0,0] per step. The Summit's clearings read like the doors below (its cross and a scouted boss in any light) and have the wisps too.
@@ -55,9 +64,8 @@
   **Breaking point outside fights** (owner 2026-12-22): crossing 100 stress on the road, in a corridor or at a curio counts like in a
   fight. The roll (Affliction or Virtue, once per expedition) comes on arrival at the next crossroads, camp or room, before any rest.
   A hero who crosses 100 on the way home breaks on their next expedition unless the village brings them under 100 first.
-  The camp fire relights the lantern only to Dim (`restTorchGain` 10, `restTorchFloor` 30, was 30/60): Bright needs oil. Fights: 1 per stretch + `fightSecondChance` of a 2nd (a 7–8 stretch: `fightLongChance` of 3),
-  never adjacent, never right before a camp. On top of that each stretch has `ambushChance` (30%, owner 2026-12-23, was 20%; with `fightSecondChance` .3 and `fightLongChance` .2 about 1.8 fights per camp, owner 2026-12-21) of ONE roadside ambush on a leg
-  (planned per stretch in `isAmbushLeg`; never the leg into a camp, never the leg into or out of a scheduled fight; it replaces that leg's
+  The camp fire relights the lantern only to Dim (`restTorchGain` 10, `restTorchFloor` 30, was 30/60): Bright needs oil. On top of the foes on the short way each stretch has `ambushChance` (20%) of ONE roadside ambush on a leg
+  (planned per stretch in `isAmbushLeg`; never the leg into a camp or a turning, never into or out of a crossroads with foes, so on the short way it can miss; it replaces that leg's
   curio roll; plain foes, no bonus gold) so a stretch cannot always be walked without fighting; Foes boards show level (Weak/Foes/Hard) and bonus gold. Fleeing on the road falls back to the previous signpost (the foes keep their crossroads, wounds and all; never a skip past them); fleeing a roadside AMBUSH is different: it was a random event, so the stretch's ambush is re-rolled from that leg on (`rerollAmbush`) and costs
   stress + `fleeGoldDrop` gold (min `fleeGoldMin`) + `fleeTorch` light.
   Flee tuning (owner decision, 2026-12-20; it was too cheap): 65% chance, +10 stress each on success, +5 on a failed try, 15% of carried gold but at least 25g
@@ -67,15 +75,12 @@
   crests and busts trickle by steps walked this run (`exteriorDepthBonus`).
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.
-- Signposts never repeat a board: one junction holds at most one Quiet Track, one Discovery, one Stash and one Uncharted board
-  (foes boards differ by threat: 1-3 swords). A foes board names the party's Fit for that fight as it is now (`roadBoardFit` ->
-  `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is the long way round: `TUNE.exterior.quiet` makes its road `lenMul` (2x) longer
-  at the same walking pace, burns only `torchMul` of a leg's light and eases `calm` stress from every hero on arrival.
-  It cannot be hurried when its board named it (Radiant light reading an Uncharted board counts), nor past a find or an ambush on it.
-- Light on the road: a stretch drains `torchStep` (~47); resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
-  so the lantern is never permanently dead even with no oil (it settles near Dim at fights). Oil (+25, anywhere on the road, in fights too) is what keeps the party
-  Bright/Radiant: ~0.7 oil per camp. Fights only fall on steps 1-3 of a stretch, so light on arrival at a camp matters only while above 0.
-  (Before this, drain was 12-16 and rest +15, so the lantern died for good at ~camp 5.)
+- One signpost never says the same thing twice. A foes board names the party's Fit for that fight as it is now (`roadBoardFit` ->
+  `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is a stop with nothing on it that eases `quietCalm` stress; since 2026-12-25 its road is
+  as long as any other, burns the same light and can be hurried (it was twice as long, burnt a third and could not be).
+- Light on the road: the calm way drains ~66, the short one ~35; resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
+  so the lantern is never permanently dead even with no oil. Oil (+25, anywhere on the road, in fights too) keeps the party Bright and shows the way ahead. Steps below Bright: 54 % for
+  who always walks calm, 28 % for a mixed way, 15 % for the short one (oil poured under 50).
 - Locations (`LOCATIONS`, `G.locations`): the Hollow Estate (camp 6, internal id `estate`), the Drowned Mine (camp 14) and the Summit (camp 22) are discovered
   automatically when the party stands at their camp (arriving or setting out). Their sign then stands at that camp only, for good, and is
   their door (owner rule 2026-12, `js/expedition-gate.js`): it lists the place's posted quests; going in banks the road run like Ride Home

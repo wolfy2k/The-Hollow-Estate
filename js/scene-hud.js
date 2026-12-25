@@ -169,7 +169,7 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(!$('#hud-title'))return;
- hudTitle(room,C); hudTrack(room);
+ roadLook(); hudTitle(room,C); hudTrack(room);
  const mb=$('#btn-map'); if(mb)mb.setAttribute('aria-pressed',String(!!s.mapOpen));
  const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
  const rb=$('#btn-retreat'),atCamp=extAtCamp();

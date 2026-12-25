@@ -180,22 +180,27 @@ const TUNE={
  // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
  wager:{from:3, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
-  // board odds: unchartedChance per non-fight board (at least one board per junction stays labelled); labelled boards are a stash
-  // with stashShare, else a curio; an Uncharted board hides unchartedMix (empty = a quiet track with nothing on it)
-  unchartedChance:.4, stashShare:.4, unchartedMix:{empty:.6,curio:.25,stash:.15}, roadCurioChance:.06,
-  // finds are rare (about 1.5 per stretch): quietShare of the labelled non-fight boards is a plainly labelled Quiet Track;
+  // THE STRETCH between two camps (owner 2026-12-25, js/expedition-paths.js): a long calm way (campGap minus one stops) without foes on a
+  // signpost, a short way with one fight or two, places to cross between them, and turnings: one stop off a way, one more leg of light
+  paths:{
+   alternate:.75,           // chance that a calm stop is not the same kind (curio / quiet track) as the one before it
+   cross:.6,                // chance of each possible place to change from one way to the other (always at least one)
+   threat:[.65,.27,.08], loneThreat:[.35,.45,.2], // Weak / Foes / Hard: two fights on the short way, or one alone
+   turnings:[.1,.45,.45], leanTo:.4, // 0 / 1 / 2 turnings; a lean-to at the end instead of a stash
+   leanToHeal:.35,          // a lean-to gives back this share of the missing HP (on top of expedition.restHp), and no light
+   stashHeirlooms:2, hardHeirlooms:2, // sure crests or busts: in a stash, and for beating Hard foes on a signpost
+   sight:[0,0,0,2,4]        // how far the lantern shows the road, by light (0 = the next stops only; Pitch Black shows none)
+  },
   // on the road a stash or curio pays findGoldMult of a loot roll's gold (it holds the heirlooms); a won fight pays the whole roll
-  quietShare:.65, findGoldMult:.5,
-  // a Quiet Track is the long way round: the road is lenMul times longer (same walking pace, so it takes longer), but the
-  // lantern burns only torchMul of a normal leg and the calm eases calm stress from every hero on arrival
-  plainLenMul:1.4, // an ordinary leg with no roadside find or ambush on it: a little longer (a Quiet Track stays lenMul)
-  quiet:{lenMul:2, torchMul:.35, calm:[5,9], hpCost:[0,0]}, // hpCost: share of max HP the cold takes per hero
+  roadCurioChance:.06, findGoldMult:.5,
+  plainLenMul:1.4,         // an ordinary leg with no roadside find or ambush on it: a little longer
+  quietCalm:[5,9],         // a Quiet Track eases this much stress from every hero
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
-  threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,2,4]},   // extra 25–60g purses for a win (board shows the gold range); a dodged fight forfeits it
+  threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,3,7]}, // extra 25–60g purses for a win (the board shows them)
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
   // enemy HP x, enemy damage x, gold from finds x. knee: beyond this level hp/dmg/loot grow at kneeRate
   scale:{hpBase:1,hpPerCamp:.14,dmgBase:.8,dmgPerCamp:.08,lootPerCamp:.09,knee:12,kneeRate:.8},
-  torchStep:[6,8],         // road torch drain per crossroads (was 8-11): a full lantern lasts a stretch and still burns Bright
+  torchStep:[10,12],       // road torch drain per crossroads (was 6-8): the length of a way is its price
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor): never a dead lantern, but the fire alone leaves
   // the party in Dim light (owner 2026-12-22, was 30/60); only oil brings back Bright, where the signposts read in full
   restTorchGain:10, restTorchFloor:30,
@@ -231,13 +236,10 @@ const TUNE={
   estateCamp:6,            // the Hollow Estate's board is discovered on reaching this camp; its sign stands here and leads in
   mineCamp:14,            // ... and the same for the Drowned Mine
   summitCamp:22,          // ... and the Summit
-  campGap:[5,8],           // a camp every 5–8 junctions, rolled anew each run (hidden until the junction before it)
+  campGap:[5,7],           // crossroads from camp to camp by the calm way, rolled anew each run
   campInterval:5,          // legacy fixed spacing: only runs saved before campGap keep it; camps never hold enemies
-  fightSecondChance:.3,    // per stretch: 1 guaranteed fight + this chance of a 2nd (never adjacent, never right before a camp)
-  fightWalledChance:.5,    // a scheduled fight with no way round (two foes boards only); else one board skirts it
-  fightLongChance:.2,      // a stretch of 7+ junctions: this chance of 3 fights instead (still never adjacent)
-  ambushChance:.3,         // per stretch: chance of ONE roadside ambush on a leg (never into a camp or beside a scheduled fight; was .2)
-  // these three: ~1.8 fights per camp for a party that takes its fights (sim 2026-12-21; was .5/.35/.3, ~2.3)
+  // per stretch: chance of ONE roadside ambush on a leg (never into a camp, a turning or beside foes; it can miss the short way)
+  ambushChance:.2,
   fleeGoldDrop:.15, fleeGoldMin:25, fleeTorch:10,
   // a successful flee on the road drops this share of carried gold (at least fleeGoldMin, never more than carried) and this much light
   retreatGoldKeep:.6, depthBonusHeirloomAt:5,

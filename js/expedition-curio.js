@@ -94,7 +94,7 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
     +'Leaving one be is also a choice, and often a wise one.'));
   return; }
  if(room.type==='treasure')openTreasure();
- if(room.type==='rest')restRoom(); }
+ if(room.type==='rest')restRoom(isExterior()?TUNE.exterior.paths.leanToHeal:0); }
 /** A rest spot: the whole party steps toward the object (curios and stashes send only the errand hero). */
 async function partyStepToObject(s){
  // the party steps toward the object while the room streams past: in
@@ -185,6 +185,8 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  await Promise.all([errandReturn(),returnWalk()]);
  s.busy=false; save(); updateHUD(); checkObjective();
  hint(walkOnHint()); }
+/** Crests or busts that are always there: a stash on the road, Hard foes beaten on it. */
+function sureHeirlooms(n){ let msg=''; for(let i=0;i<n;i++)msg+=' '+gainLoot('heirloom'); return msg; }
 async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  s.busy=true; updateHUD();
  errandWorkStart(); SFX.creak(); // the hero is already at the chest since the approach
@@ -192,7 +194,8 @@ async function openTreasure(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  await tween(420,(_e,p)=>{ s.lidU=p; }); motes(objectX(),L.objFloor-L.sprite*.55,18,'255,215,106'); // the lid swings up, light spills out
  await gsleep(300);
  let msg=gainLoot('loot');
- if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
+ if(isExterior())msg+=sureHeirlooms(TUNE.exterior.paths.stashHeirlooms);
+ else if(Math.random()<TUNE.expedition.treasureHeirloomChance)msg+=' '+gainLoot('heirloom');
  if(Math.random()<TUNE.expedition.treasureTrinketChance)msg+=' '+gainLoot('trinket');
  room.cleared=true; s.lidU=0; s.lidGlow=1; // the open chest stays, empty: its light fades out
  tween(900,(_e,p)=>{ s.lidGlow=1-p; });
@@ -216,11 +219,13 @@ async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
   const n=TUNE.expedition.restStressHeal,hp=h.hp-was;
   floater(pp.x,pp.y-L.sprite*pp.scale-42,hp>0?Tx('+{hp} HP −{n} stress',{hp,n}):Tx('−{n} stress',{n}),'#ffe9b8',21); });
- const lit=restLightGain(); EXP.torch=restLightAfter();
+ const lean=isExterior()&&room.type==='rest',lit=lean?0:restLightGain(); // a lean-to gives no light: that is what it costs
+ if(!lean)EXP.torch=restLightAfter();
  if(lit>0){ const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,22,'255,190,90');
   floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
  SFX.heal(); narrate(isExterior()
-  ?Tx('A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.')
+  ?lean?Tx('A roof, dry needles, nobody else. Wounds dressed, nerves eased, no oil to be had.')
+  :Tx('A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.')
   :place().restLine,5200);
  await gsleep(1100); await returnWalk(); s.busy=false;
  save(); updateHUD(); hint(walkOnHint()); }

@@ -256,6 +256,7 @@ Dokud jsou připravení méně než 4 hrdinové, po najmutí hned přijede dalš
 Partu čtyř tak jde sestavit vždy, i s 0 zlata po úplném wipe (dřív mohli po upgradu Dostavníku všichni příchozí stát zlato a kampaň skončila ve slepé uličce).
 
 ### 5c. Boj vs. vyhýbání se boji (vlastník 2026-12-21)
+**Od 2026-12-25 platí nová cesta** (`docs/DESIGN-ROAD.md`, „The stretch“): cenou za vyhýbání je délka cesty a spálené světlo; čísla níže (`fight*Chance`, `treasureHeirloomChance` na Cestě) už neplatí.
 Cesta platila za vzdálenost, takže kdo se boji vyhýbal, došel dál a vydělal 2–3× víc. Od té doby:
 - **Méně bojů, víc bez cesty kolem:** ~1,8 boje na tábor (`fightSecondChance` .3, `fightLongChance` .2, `ambushChance` .2);
   `fightWalledChance` .5 = polovina naplánovaných bojů má jen dvě tabule nepřátel (vybíráš velikost, ne zda).

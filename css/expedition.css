@@ -40,7 +40,6 @@
 .trk .pp{width:26px;height:6px;border-radius:3px;background:rgba(201,164,92,.24);flex:none}
 .trk .pp.on{background:#b9802c}
 .trk .pp.me{height:10px;background:#ffe3a0;box-shadow:0 0 8px rgba(255,205,120,.75)}
-.trk .pp.maybe{width:12px;opacity:.45}
 /* the camp ahead says what it pays */
 .trk .cg{margin-left:6px;padding-left:6px;border-left:1px solid rgba(201,164,92,.45);color:#ffd76a}
 .trk .cp{line-height:14px}.trk .seg{display:inline-flex}
@@ -49,7 +48,7 @@
 /* too little room (hudFit, js/scene-hud.js, measures it): 1 short camp names and pips, 2 icons alone on the buttons,
    3 the lantern as its flame and meter, 4 the place's name is cut */
 #topbar[data-tight] .trk{gap:4px}#topbar[data-tight] .trk .cl{display:none}
-#topbar[data-tight] .trk .pp{width:18px}#topbar[data-tight] .trk .pp.maybe{width:9px}
+#topbar[data-tight] .trk .pp{width:18px}
 #topbar:is([data-tight="2"],[data-tight="3"],[data-tight="4"]) .btn-ic .btn-lbl{display:none}
 #topbar:is([data-tight="3"],[data-tight="4"]) .torch-line{width:auto;min-width:var(--bb-w)}
 #topbar:is([data-tight="3"],[data-tight="4"]) .tl-w{display:none}
@@ -200,8 +199,6 @@ body.reduce-motion #action-bar.on>*{animation:none}
    only size and layout. No action is louder than its neighbours: what the place is about has gold lettering (.act-card.main),
    a frame means "selected" and nothing else. */
 #action-bar button{padding:6px 12px;min-height:40px;font-size:calc(12.5px*var(--ts,1));white-space:nowrap}
-.room-btn.ms-node{border-color:#ffd76a;color:#fff2bd;background:rgba(58,42,14,.92)}
-.room-btn.uncharted-node{border-color:#8db6dc;color:#cfe4fa}
 /* ===== Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js) ===== */
 /* The belt (.belt: ways on | supplies) and the choices of this place (.act-card) lie on one bar, parted by hairlines. --dk is the
    row height, tiered by screen below. */

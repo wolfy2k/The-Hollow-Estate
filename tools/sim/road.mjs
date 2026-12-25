@@ -1,11 +1,9 @@
-/* One Mountain Road run played through the game's own flow: startExpedition, the signpost boards (expandCrossroadsOn), moveToRoom
+/* One Mountain Road run played through the game's own flow: startExpedition, the stretches (layStretch), moveToRoom
    (ambushes, road curios, torch drain, fights), camps (campRecordArrival, restAtCamp, eatFood, useOil) and extractAtMilestone /
    finishExpedition. The bot decides only what a player decides:
-     boards   'read' (default): what the signpost says (roadBoardFit: the Fit word for the party as it is now): the safest Foes board
-              that reads --press or better (lowest threat on a tie), else a non-fight board, a worse Foes board only when nothing else.
-              'auto' (the old bot): 'fight' while every hero is above 60% HP, else 'dodge'. 'fight': the lowest-threat Foes board when
-              one is offered, else a stash, a Quiet Track, a curio, an Uncharted board; 'dodge': any non-fight board first (fights only
-              when every board is foes).
+     boards   'read' (default): weighs every way to the next camp by what the lantern has shown of it (pickBoard): gold and heirlooms
+              against the risk of its fights and the light its length costs. 'dodge': the way with the fewest foes on it that is known;
+              'fight': the shortest way, foes and all.
      curios   'skip' (default): walk past (a road curio is left at once); 'take': investigate, with the matching provision if packed.
      camp     rest by the fire (once), then one ration if a hero is under 75% HP or over 30 stress, then oil while the light is
               under --oilCamp (at a crossroads: --oilAt); then TURN HOME (Ride Home) if a hero has died, a hero is under --hp% HP, a hero is at --stress or more,
@@ -24,33 +22,33 @@ const FITS = ['Comfortable', 'Fair', 'Hard', 'Brutal'];
 /** Fit index (0 Comfortable .. 3 Brutal) of a Foes board `threat` ahead by `dd` steps, for the party as it is now (the signpost). */
 const fitAt = (ctx, threat, dd) => { const f = ctx.roadBoardFit({ threat, depth: (ctx.EXP.depth || 0) + dd }); return f ? FITS.indexOf(f.label) : 3; };
 
-/** Board choice at the current crossroads. */
-/** What the bot can read of a board at this light (the game's signHidden / signVeil): {kind, threat, fit} — kind 'hidden' (nothing),
-    'foes' (threat 0 when unread), 'find' (a stash or a curio, unread which), or the board's type; fit only from Bright up. */
-function seen(ctx, r) {
-  const band = ctx.torchBand();
-  if (r.type === 'milestone') return { kind: 'milestone' };
-  if (ctx.signHidden(r)) return { kind: 'hidden' };
-  if (r.type === 'battle') return { kind: 'foes', threat: band >= 2 ? r.threat || 2 : 0, fit: band >= 3 ? ctx.roadBoardFit(r) : null };
-  if (band === 1) return { kind: r.type === 'curio' || r.type === 'treasure' ? 'find' : 'empty' };
-  return { kind: r.type };
+/** What a stop is worth to the party, in gold: what it pays, less the risk of a fight. `worn` = fights
+    already on this way. A hard wager wants its foes. */
+function stopWorth(ctx, r, worn, P) {
+  const X = ctx.TUNE.exterior, H = 255, k = ctx.extScale(ctx.EXP.depth || 0).loot, sum = ctx.TUNE.expedition; // H: gold worth of a crest or bust
+  if (r.type === 'milestone') return 0;
+  if (r.known === 1) return r.type === 'battle' ? -60 * (1 + worn) : 20; // Flickering light told only the kind
+  if (r.type === 'treasure') return 85 * k * X.findGoldMult + H * X.paths.stashHeirlooms;
+  if (r.type === 'rest') return (P.low < 0.5 ? 160 : P.low < 0.7 ? 90 : P.hp < 0.75 ? 60 : 5) * (1 + X.paths.leanToHeal) + (P.stress > 40 ? 40 : 0);
+  if (r.type !== 'battle') return r.type === 'curio' ? 35 : 8;
+  const t = (r.threat || 2) - 1, g = ctx.roadBoardGold(r), fit = FITS.indexOf(ctx.roadBoardFit(r).label), w = ctx.EXP.wager;
+  if (P.dodge) return -1000 - t;
+  const risk = [0.03, 0.08, 0.17][t] * [1, 2, 4, 7][fit] * (1 + 1.1 * worn) * (P.low < 0.5 ? 2.2 : P.hp < 0.75 ? 1.4 : 1);
+  const bet = w && fit < 3 && (w.kind === 'hard' ? t === 2 : !w.won) ? w.stake : 0;
+  return (g[0] + g[1]) / 2 + sum.victoryHeirloomChance * H + (t === 2 ? H * X.paths.hardHeirlooms : 0) + bet - risk * 1500;
 }
-
-/** The bot's board: it reads only what the light shows (seen); a tie keeps the board order (the crossroads is shuffled). */
+/** The way on: adds up every way to the next camp as far as the lantern has shown it (Room.known; what is not known counts little) and takes
+    the best; each crossroads costs its light, more dearly when little oil is left. 'dodge': the way with the fewest foes; 'fight': the shortest. */
 function pickBoard(ctx, p) {
-  const ids = ctx.EXP.map.adj[ctx.EXP.room] || [], rooms = ids.map(id => ctx.EXP.map.rooms[id]);
-  const plain = { treasure: 2, find: 2.5, empty: 3, curio: 4, hidden: 6 };
-  const mode = p.boards === 'read' ? 'read' : p.boards !== 'auto' ? p.boards
-    : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
-  const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press), hard = ctx.EXP.wager && ctx.EXP.wager.kind === 'hard';
-  const rank = r => { const v = seen(ctx, r);
-    if (v.kind === 'milestone') return 0;
-    if (v.kind !== 'foes') return plain[v.kind] ?? 5;
-    if (hard && v.threat === 3 && !(v.fit && FITS.indexOf(v.fit.label) > 2)) return 0.5; // the wager wants this one
-    if (mode === 'read') { if (v.fit) return (FITS.indexOf(v.fit.label) <= ok ? 1 : 7) + FITS.indexOf(v.fit.label) / 10 + v.threat / 100;
-      return v.threat === 0 ? 5 : v.threat < 3 ? 1 + v.threat / 100 : 7; } // unread Fit: take Weak/Foes, avoid Hard; unread size: wary
-    return (mode === 'fight' ? 1 : 7) + (v.threat || 2) / 10; };
-  return rooms.map((r, i) => [rank(r) + i / 1000, r]).sort((a, b) => a[0] - b[0])[0][1];
+  const E = ctx.EXP, M = E.map, hs = ctx.partyHeroes(), share = hs.map(h => h.hp / ctx.maxHp(h)); ctx.roadLook();
+  const P = { low: Math.min(...share), hp: share.reduce((a, b) => a + b, 0) / hs.length, stress: hs.reduce((a, h) => a + h.stress, 0) / hs.length,
+    dodge: p.boards === 'dodge' };
+  const ids = M.adj[E.room] || [], X = ctx.TUNE.exterior, stock = E.torch + ctx.TUNE.torch.oilGain * (E.prov.oil || 0);
+  if (p.boards === 'fight') { const n = id => M.rooms[id].type === 'milestone' ? 0 : 1 + Math.min(...M.adj[id].map(n)); return M.rooms[[...ids].sort((a, b) => n(a) - n(b))[0]]; }
+  const leg = (X.torchStep[0] + X.torchStep[1]) / 2 * (stock < 60 ? 8 : stock < 130 ? 4 : 2);
+  const best = (id, worn) => { const r = M.rooms[id]; if (r.type !== 'milestone' && !r.known) return 20 - leg;
+    const v = stopWorth(ctx, r, worn, P) - leg; return r.type === 'milestone' ? v : v + Math.max(...M.adj[id].map(x => best(x, worn + +(r.type === 'battle')))); };
+  return M.rooms[ids.map((id, i) => [best(id, 0) - i / 1000, id]).sort((a, b) => b[0] - a[0])[0]?.[1]];
 }
 
 /** --feed=N (default 0 = off): before the way home the pack feeds a hero under N% HP, while the rations can still lift one over it.
@@ -138,7 +136,7 @@ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
         break; }
       takeWager(w, p);
     }
-    if (!room.cleared && (room.type === 'treasure' || (room.type === 'curio' && takes(w, p, ctx.findCurio(room.curio))))) {
+    if (!room.cleared && (room.type === 'treasure' || room.type === 'rest' || (room.type === 'curio' && takes(w, p, ctx.findCurio(room.curio))))) {
       await ctx.approachObject(); await w.settle(); room.cleared = true; continue; }
     if (!room.expanded) ctx.expandCrossroads(E.room);
     const next = pickBoard(ctx, dodging() ? { ...p, boards: 'dodge' } : p); if (!next) break;

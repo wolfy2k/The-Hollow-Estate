@@ -165,12 +165,14 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'stands you may also spend a week at home. Now and then <b>somebody waits</b> at the Notice Board, or by the gate fire, with a choice '
      +'for you: they are gone the next week.')}</p>
  <p style="margin:8px 0">${
-   Tx('<b class="gold">Camps are your checkpoints.</b> One waits every {join} crossroads, a little further or nearer each time; you '
-     +'only see it on the signpost just before it. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
+   Tx('<b class="gold">Camps are your checkpoints.</b> From camp to camp lead <b>two ways</b> that cross: a '
+     +'long calm one, which burns the lantern down, and a short one with foes, who hold the better spoils. A dotted turning costs '
+     +'one crossroads more and ends at a stash or a lean-to. The map (M) shows as much of it as the lantern lights, and keeps what '
+     +'you have seen. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
      +'and food, then ride home safely or press on. From Camp {wagerFrom} on the fire offers a wager, one on each expedition: win it and '
      +'your stake comes back twice. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
-     +'start there, at a lower camp, or from the village edge.',{join:TUNE.exterior.campGap.join('–'),wagerFrom:TUNE.wager.from})}</p>
+     +'start there, at a lower camp, or from the village edge.',{wagerFrom:TUNE.wager.from})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
@@ -194,12 +196,14 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
  <p style="margin:8px 0">${
    Tx('<b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what '
      +'is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now. The light is what '
-     +'you know. Radiant reads even Uncharted signposts; Bright reads every signpost in full. Dim: signposts lose their Fit and gold, '
+     +'you know. On the Mountain Road Radiant shows {far} crossroads ahead, Bright {near}. '
+     +'Dim: only the next signpost, without Fit and gold, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
      +'a foe\'s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o\'-wisps '
      +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire relights the lantern to at least '
-     +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor})}</p>
+     +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,
+      far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})}</p>
  ${helpMoreHTML()}
  ${uiPageFoot(Tx('Understood'))}`,'showHelp'); }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),

@@ -184,7 +184,7 @@
       const nextId = (EXP.map.adj[EXP.room] || [])[0];
       if (nextId == null) break;
       const nxt = EXP.map.rooms[nextId];
-      nxt.visited = true; nxt.uncharted = false; nxt.cleared = true;
+      nxt.visited = true; nxt.cleared = true; nxt.parent = EXP.room;
       EXP.prevRoom = EXP.room; EXP.room = nextId; EXP.turns++; EXP.explored++;
       EXP.depth = nxt.depth || (d + 1); EXP.maxDepth = Math.max(EXP.maxDepth || 0, EXP.depth);
       EXP.foeDepth = EXP.depth; EXP.gold += 65;

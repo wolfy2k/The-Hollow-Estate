@@ -24,7 +24,7 @@ interface Scene {
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
   heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
-  busy: boolean; skip: boolean; run?: boolean; noSkip?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
+  busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
   narrSeen?: Record<string, Set<string>>;
   // --- exploration walk
@@ -147,7 +147,9 @@ interface Combat {
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
-  depth?: number; roadName?: string; uncharted?: boolean; expanded?: boolean; branchIdx?: number; parent?: number;
+  depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; parent?: number;
+  /** The road (js/expedition-paths.js): one stop off a way; what the light has shown of it (1 = its kind, 2 = all). */
+  turning?: boolean; known?: number;
   /** Camp number on 'milestone' rooms (internal type string kept for save compatibility). */
   camp?: number;
   /** Location id whose discovery board hangs on this camp's signpost (set on the first arrival beyond best). */

@@ -156,14 +156,16 @@ function torchLabel(band=torchBand()){ return LIGHT_BANDS[band]; }
 /** What a light band does, most important first: [text, 'good'|'bad'|'none', short text for narrow bars] (read from TUNE). */
 function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum=!ext&&place().narr==='summit',signs=ext||sum;
  /** @type {(t:string,k:string,s?:string)=>[string,string,string]} */ const e=(t,k,s)=>[t,k,s||t];
- const walk=B.walkStress[band],round=[B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band];
+ const see=TUNE.exterior.paths.sight[band],walk=B.walkStress[band],round=[B.roundStressDark,B.roundStressDim,B.roundStressLow,0,0][band];
  const per=ext?Tx('+{walk} stress per crossroads',{walk}):sum?Tx('+{walk} stress per clearing',{walk}):Tx('+{walk} stress per room',{walk});
  const st=[...(walk?[e(per,'bad',Tx('+{walk} stress',{walk}))]:[]),...(round?[e(
    Tx('+{round} stress per fight round',{round}),'bad')]:[])];
- if(band===4)return [e(ext?Tx('Uncharted signposts read'):sum?Tx('Clearings ahead in plain view'):Tx('Rooms ahead in plain view'),'good',
-  ext?Tx('Reads Uncharted'):Tx('Clear view'))];
- if(band===3)return [e(ext?Tx('Signposts read in full'):Tx('No effect'),'none')];
- if(band===2)return [...st,e(ext?Tx('Signposts: no Fit or gold'):sum?Tx('Fewer clearings scouted'):Tx('Fewer rooms scouted'),'bad',
+ if(ext&&band>2)return [e(Tx('The map shows {n} crossroads ahead',{n:see}),band===4?'good':'none',Tx('Sees {n} ahead',{n:see}))];
+ if(band===4)return [e(sum?Tx('Clearings ahead in plain view'):Tx('Rooms ahead in plain view'),'good',
+  Tx('Clear view'))];
+ if(band===3)return [e(Tx('No effect'),'none')];
+ if(band===2)return [...st,e(ext?Tx('Only the next signpost, no Fit or gold')
+  :sum?Tx('Fewer clearings scouted'):Tx('Fewer rooms scouted'),'bad',
   ext?Tx('Signposts dim'):Tx('Less scouting'))];
  if(band===1)return [...st,e(Tx('Foes’ shadows do not say whom they mean'),'bad',Tx('Shadows unclear')),
   e(signs?Tx('Signposts: only foes, finds, tracks'):

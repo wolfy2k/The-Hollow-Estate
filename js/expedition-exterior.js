@@ -1,6 +1,6 @@
 /* The Hollow Estate · js/expedition-exterior.js
-   Endless exterior expedition ("The Mountain Road"): lazy forward-only
-   crossroads generator, depth scaling, two-phase road legs, and extraction.
+   Endless exterior expedition ("The Mountain Road"): forward-only travel over the stretches of
+   js/expedition-paths.js, two-phase road legs, and extraction.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -20,48 +20,13 @@ function exteriorDepthBonus(depth){ // heirlooms trickle: 1◆ from 5 steps, 1�
   busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0
  };
 }
+/** The road on from a crossroads that has none yet (the start of a run, a camp, a run saved on the older road), up to the next camp. */
 function expandCrossroadsOn(map,roomId){
  const cur=map.rooms[roomId];
  if(!cur||cur.expanded)return;
  cur.expanded=true;
  if((cur.camp||0)>=runLastCamp(map.rooms[0].camp||0))return; // the run's last camp: no road on, the carriage goes home
- const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
- const camp=campAtDepth(nextDepth,map);
- // the junction right before a camp has one road only: every branch would end at the same camp
- // a walled fight (fightWalledChance): two foes boards, no way round, only the fight's size to choose
- const fight=isFightDepth(map,nextDepth),walled=fight&&nextDepth>1&&Math.random()<T.fightWalledChance;
- const count=camp?1:nextDepth===1?3:walled?2:(Math.random()<.55?3:2);
- const branches=count===1?[1]:count===2?[0,2]:[0,1,2];
- const usedNames=new Set([cur.roadName||'']);
- const usedTypes=new Set(); // labels already on this signpost (foes boards differ by threat, see assignThreats)
- let unchartedUsed=0;
- const unchartedMax=Math.min(count-1,1); // one Uncharted board at most, and at least one board stays labelled
- const foeCount=fight?(walled?2:count===2?1:2):0; // else 1 foes board of 2, 2 of 3: the rest skirt the fight
- const foeSlots=new Set([...Array(count).keys()].sort(()=>Math.random()-.5).slice(0,foeCount));
- for(let i=0;i<count;i++){
-  const id=map.rooms.length;
-  let type=pickExteriorType(nextDepth,usedTypes,foeSlots.has(i),map);
-  const uncharted=!camp&&type!=='battle'&&unchartedUsed<unchartedMax&&Math.random()<T.unchartedChance;
-  if(uncharted){ unchartedUsed++; type=pickUnchartedType(cur.type==='empty'); }
-  else usedTypes.add(type); // an Uncharted board's hidden find does not block a labelled one
-  let roadName=camp?'Old Village Post-Road':pick(EXT_ROAD_NAMES);
-  for(let tries=0;tries<10&&usedNames.has(roadName);tries++)roadName=pick(EXT_ROAD_NAMES);
-  usedNames.add(roadName);
-  const bIdx=branches[i];
-  const room={
-   id,x:nextDepth,y:(cur.y||0)+(bIdx-1)*.95,type,
-   depth:nextDepth,roadName,uncharted,expanded:false,branchIdx:bIdx,parent:roomId,
-   visited:false,scouted:true,cleared:type==='milestone',
-   curio:type==='curio'?pick(EXT_CURIOS).key:null
-  };
-  if(camp)room.camp=camp;
-  map.rooms.push(room);
-  map.adj.push([]);
-  map.adj[roomId].push(id);
-  map.edges.push([roomId,id]);
-  map.depth.push(nextDepth);
- }
- assignThreats(map.rooms.slice(-count));
+ layStretch(map,cur);
 }
 function expandCrossroads(roomId){
  if(!EXP||!EXP.map)return;
@@ -73,18 +38,18 @@ function expandCrossroads(roomId){
     marches out of that place, so turning back and setting out again shows the same signpost: no free reroll. */
 function departureMap(startCamp=0){
  const dep=G.path.depart=G.path.depart||{},kept=dep[startCamp],copy=m=>JSON.parse(JSON.stringify(m));
- if(kept&&Array.isArray(kept.rooms))return copy(kept);
+ if(kept&&Array.isArray(kept.rooms)&&kept.laid)return copy(kept); // one kept from the older road is rolled anew
  const map=genExteriorMap(startCamp); dep[startCamp]=copy(map); return map;
 }
 /** The party marches out of its starting place: the trip counts from now, and that place's kept signpost is spent. */
 function leaveDeparture(){ if(EXP.departed)return; EXP.departed=true;
  const dep=G.path.depart,sc=EXP.startCamp||0; if(dep){ EXP.keptMap=dep[sc]; delete dep[sc]; } } // an idle trip hands it back
 function genExteriorMap(startCamp=0){
- const map={rooms:[],edges:[],adj:[[]],depth:[],campSeed:RI(1,2e9)};
+ const map={rooms:[],edges:[],adj:[[]],depth:[],campSeed:RI(1,2e9),laid:true};
  const d0=campDepthOf(startCamp,map);
  const start={
   id:0,x:d0,y:0,type:startCamp>0?'milestone':'entrance',depth:d0,roadName:startCamp>0?'Old Village Post-Road':'Village Edge',
-  uncharted:false,expanded:false,branchIdx:1,parent:-1,
+  expanded:false,branchIdx:1,parent:-1,
   visited:true,scouted:true,cleared:true,curio:null
  };
  if(startCamp>0){ start.camp=startCamp; start.rested=true; } // the party set out rested: no second rest at the departure camp
@@ -104,7 +69,7 @@ function exteriorRoomFlavor(r){
  if(!r)return pickNarr('extRoad');
  if(r.cleared&&r.type==='battle')return Tx('Tracks churned into red slush. The pines keep their silence.');
  if(r.type==='empty')return Tx('Nothing here but snow and the next signpost. A quiet stretch, for once.');
- if(r.type==='entrance')return Tx('The village gate lies behind you. Three tracks lead up toward the mountain.');
+ if(r.type==='entrance')return Tx('The village gate lies behind you. Two tracks lead up toward the mountain.');
  if(r.type==='milestone')return pickNarr('extCamp');
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return Tx('Half-buried beside the road, waiting for whoever passes with a lantern.');
@@ -113,9 +78,8 @@ function exteriorRoomFlavor(r){
  return pickNarr('extRoad');
 }
 /* Torch drain & winter cold tick once per exterior road segment. */
-function extStepTorch(to){
- const T=TUNE.exterior,mul=isQuietTrack(to)?T.quiet.torchMul:1;
- EXP.torch=clamp(EXP.torch-Math.round(RI(...T.torchStep)*mul),0,100);
+function extStepTorch(){
+ EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn Oil any time.'));
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
@@ -130,9 +94,9 @@ function extPrepareDest(nextId){
 /* Horizontal Kingdom-style road walk: stride locked 1:1 to camX with seamless world-space landmark scrolling. */
 async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const s=scene(),z0=s.extZ||0,ph0=s.walkPhase,cam0=s.camX,door0=s.doorOff,pOff0=s.partyOff||0;
- // a leg is walkSteps of the heroes' own steps (a longer road, lenMul, proportionally more), but never so short that
+ // a leg is walkSteps of the heroes' own steps, but never so short that
  // the crossroads left behind is still on screen when the next one arrives (half a screen plus a signpost)
- const len=extLegLen(EXP.map.rooms[toId])*(opts.plain?TUNE.exterior.plainLenMul:1),span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
+ const len=opts.plain?TUNE.exterior.plainLenMul:1,span=Math.max(.1,toP-fromP),zSpan=6.2*span*len;
  // a leg stopped midway (find, ambush) is walked in two parts, each long enough that what is left behind is gone
  // before the next thing shows (partMin; the fade: extPartFade)
  const part=span<.99,min=part?VW*TUNE.exterior.partMin[PORTRAIT?'port':'land']:0;
@@ -140,7 +104,6 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
  const last={v:Math.floor(ph0/Math.PI)};
  if(opts.enterRoom)extPrepareDest(toId);
  s.walking=1; s.facing=1;
- s.noSkip=isLabelledQuiet(EXP.map.rooms[toId]); if(s.noSkip)s.run=false; // the long calm road cannot be hurried
  // walking on after an ambush there is nothing behind the party: the old crossroads was left before the fight (from:null)
  s.transit={from:fromP>0&&!opts.leaveRoadObj?null:fromId,to:toId,part,dir:1,dist:groundDist,p:fromP,travelled:0,cam0,door0,
   leaveRoadObj:opts.leaveRoadObj||null,enterRoadObj:opts.enterRoadObj||null,enterRoom:!!opts.enterRoom};
@@ -156,7 +119,7 @@ async function walkExteriorLeg(fromP,toP,curveDir,fromId,toId,opts={}){
   if(s.transit){ s.transit.p=gP; s.transit.travelled=travelled; }
   stepTick(s,last);
  });
- s.noSkip=false; s.walking=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
+ s.walking=0; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0;
  if(opts.enterRoom)s.extCurve=0;
 }
 /* Start a roadside curio encounter mid-leg. */
@@ -176,10 +139,6 @@ function enterRoadAmbush(leg){
  EXP.foeDepth=EXP.depth||0; // the stretch this leg walks (a leg into a camp still belongs to the stretch before it)
  enterRoomCombat({roadAmbush:true});
 }
-/** A Quiet Track the board announced (not an Uncharted board that happened to hide nothing): that walk cannot be hurried. */
-function isLabelledQuiet(r){ return isQuietTrack(r)&&!r.uncharted; }
-/** The hint of a walk on the road: a walk that cannot be hurried never offers it. */
-function roadWalkHint(to,text){ hint(isLabelledQuiet(to)?'':howTo(text)); }
 /* Forward-only exterior travel with at most 1 roadside event per leg (a curio, or the stretch's one ambush). */
 async function moveExteriorTo(nextId){
  const s=scene();
@@ -188,20 +147,19 @@ async function moveExteriorTo(nextId){
  s.busy=true; s.curioChoice=false; s.retreatConfirm=false; s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; s.hoverDoor=null;
  leaveDeparture();
  const to=EXP.map.rooms[nextId],T=TUNE.exterior;
- if(!signHidden(to))to.uncharted=false; // an Uncharted board Radiant light read stays read, though the lantern sinks on the way
- roadWalkHint(to,Tx('Marching up the mountain road… tap to hurry'));
+ hint(howTo(Tx('Marching up the mountain road… tap to hurry')));
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
  s.zoomT=1; s.focusXT=VW/2; SFX.creak(); updateHUD();
- // optional hidden roadside find (fights come from the per-stretch fight budget, not from the road)
+ // optional hidden roadside find or ambush (the other fights stand on the signposts)
  /** @type {'curio'|'ambush'|null} */ let eventKind=null;
  let curioName='';
- if(isAmbushLeg(EXP.map,to.depth||0))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg, expedition-camp.js)
+ if(isAmbushLeg(EXP.map,to,EXP.map.rooms[EXP.room]))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg)
  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
- extStepTorch(to); stageAhead(eventKind==='curio'?curioName:'');
+ extStepTorch(); stageAhead(eventKind==='curio'?curioName:'');
  if(!eventKind){
-  await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:!isQuietTrack(to)});
+  await walkExteriorLeg(0,1,dir,EXP.room,nextId,{enterRoom:true,plain:true});
   await arriveExterior(nextId);
   return;
  }
@@ -224,7 +182,7 @@ async function resumeExteriorLeg(){
  const dir=(leg.branchIdx!=null?leg.branchIdx:1)-1;
  const fromP=clamp(leg.splitP||.5,.2,.8),rem=Math.max(.25,1-fromP);
  narrLeave(); // the find is left behind, what it gave stays on the panel
- roadWalkHint(EXP.map.rooms[leg.to],Tx('Continuing toward the crossroads… tap to hurry')); save(); updateHUD();
+ hint(howTo(Tx('Continuing toward the crossroads… tap to hurry'))); save(); updateHUD();
  await walkExteriorLeg(fromP,1,dir,leg.from,leg.to,
   {leaveRoadObj:leaving,enterRoom:true});
  const dest=leg.to; EXP.roadLeg=null;
@@ -233,8 +191,8 @@ async function resumeExteriorLeg(){
 /* Finalize arrival at a new exterior crossroads, update depth/tier, and lazily expand ahead. */
 async function arriveExterior(nextId){
  const s=scene(),exp=EXP,to=EXP.map.rooms[nextId];
- EXP.prevRoom=EXP.room; EXP.room=nextId; EXP.turns++;
- to.visited=true; to.uncharted=false; EXP.explored++;
+ to.parent=EXP.room; EXP.prevRoom=EXP.room; EXP.room=nextId; EXP.turns++; // parent: the way it was reached (ways join)
+ to.visited=true; EXP.explored++;
  EXP.depth=to.depth!=null?to.depth:(EXP.depth||0)+1;
  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
  EXP.foeDepth=EXP.depth;
@@ -253,7 +211,8 @@ async function arriveExterior(nextId){
  else hint(howTo(Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
  wagerWarn();
  if(EXP.explored>1)tut('campGap',
-   Tx('A camp waits every {join} crossroads. Only there can you eat and rest.',{join:TUNE.exterior.campGap.join('–')}));
+   Tx('Every way ends at the next camp: the long one is calm but burns the lantern down, the short one leads past foes. '
+     +'Only at a camp can you eat and rest.'));
 }
 /** After a flight from a Foes crossroads: back to the signpost before it (the foes keep the road ahead). */
 function fallBackToSignpost(parentId){

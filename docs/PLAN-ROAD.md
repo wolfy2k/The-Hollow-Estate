@@ -1,7 +1,23 @@
 # Plan: a better Mountain Road
 
-Status: **direction agreed with the owner, nothing in the game yet** (2026-12-25). Rules of today's road: `docs/DESIGN-ROAD.md`. Prototype and measuring
-scripts: `docs/proto-road/`. Next step: finish the analysis with the owner, then a sketch of the map, and only then build.
+Status: **built on `claude/fun-factor`** (2026-12-25, owner: "Ok, pojďme to zkusit"), not in main. The rules as built: `docs/DESIGN-ROAD.md`, "The stretch". This file keeps why, and
+what was measured on the way there; its prototype is in `docs/proto-road/`.
+
+## As built, measured in the game itself (40 campaigns each, 60 weeks, wagers on; per road trip in weeks 1–25)
+| | camps | gold a week | trips cut short | Krakonoš by week 60 | median week | dead |
+|---|---|---|---|---|---|---|
+| Careless, road before | 3.2 | 2,990 | 58 % | 73 % | 48 | 3.0 |
+| Careless, new road | 3.5 | 3,000 | 43 % | 68 % | 50 | 3.3 |
+| Strong, road before | 3.4 | 3,430 | 45 % | 90 % | 39 | 2.1 |
+| Strong, new road | 3.6 | 3,330 | 35 % | 88 % | 40 | 2.4 |
+| Strong, always the calm way (24) | 4.2 | 2,050 | 5 % | 63 % | 53 | 3.6 |
+| Strong, always the short way (24) | 3.2 | 3,060 | 51 % | 63 % | 47 | 4.3 |
+
+Differences under ~10 points are chance, for the rows of 24 even more (an earlier try gave the short way 100 % with poorer stashes).
+- **Mixing the ways beats keeping to either one**, which is what the road is for.
+- With one heirloom in a stash both were slower (median week 57 and 43): hence two, and slightly more turnings with a stash (`turnings` .1/.45/.45, `leanTo` .4).
+- Every crossroads burns the same light: the prototype still let a Quiet Track burn a third. `torchStep` 10–12 without that discount costs the calm way what 13–17 did with it.
+- Left for later: the shadow that follows in the dark, a guard before the camp, digging deeper.
 
 ## What the owner wants (their words, shortened)
 - "Opening those curios and stashes is pretty repetitive." Small fixes are not enough: improve **the whole system**.
@@ -161,14 +177,3 @@ Measured (40 campaigns each, lantern 2 x, ⚔⚔⚔ prize, both players see by t
    The bigger one was entered a little more often. Reason to have it: the turning is not always the same answer.
 3. Stashes are still taken 98 % of the time when seen; the choice lies in the way, the dark and the lean-to, not in the stash itself.
 4. The slower pace comes with fewer prizes (about 9.5 against 11.5 a trip) and fewer fights. If it should match today: a little more in the stashes. Not tried.
-
-## Open questions for the owner
-- Two ways that cross, turnings with a stash or a lean-to: agreed. The lantern's five steps on the map as in the table above?
-- Light: twice as fast is recommended, not contradicted, not said in so many words.
-- The shadow that follows in the dark, and the guard before the camp: now, later, or not at all?
-
-## To check next
-- Bring the careless player back to ~60 %: fewer or weaker fights early, a rest stop on some routes, or a gentler start (first 3 camps with short, simple paths).
-- Wagers rely on "a fight on every way" and warn at the last one (`wagerWarn`, `wagerLastFoes`): with paths, warn at the last fork that still leads to a fight.
-- Flee goes back to `room.parent`: with joined paths that must be the stop the party came from. Old saves in the middle of a trip need today's road until they come home.
-- The map panel (`js/expedition-map.js`) is small on a phone; the signpost must stay the main way to choose.

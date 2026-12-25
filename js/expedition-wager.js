@@ -22,8 +22,8 @@ function wagerGoal(w){ return {quick:Tx('Win your next fight within {n} rounds.'
   whole:Tx('Win a fight, then reach the next camp with every hero alive and above {n}% HP.',w)}[w.kind]; }
 /** The fine print: what counts and what does not. */
 function wagerRule(w){ return {
-  quick:Tx('There is always one on the way, unless you walk round it. An ambush counts too. Fleeing loses the wager.'),
-  hard:Tx('A signpost on the way will offer one. Fleeing any fight loses the wager.'),
+  quick:Tx('The short way always has one. An ambush counts too. Fleeing loses the wager.'),
+  hard:Tx('One stands on the short way. Fleeing any fight loses the wager.'),
   whole:Tx('HP is counted as you arrive, before the rest. Fleeing loses the wager.')}[w.kind]; }
 /** The running wager in the Pack: what it asks, its fine print and the stake. */
 function wagerPackHTML(){ const w=EXP.wager; return !w?'':`<div class="lt-head">${Tx('The wager')}</div><p class="small">${wagerGoal(w)} ${
@@ -56,7 +56,7 @@ function showWager(){ const w=wagerOffer(); if(!w||scene().busy)return; SFX.clic
   ${uiFoot([{label:Tx('Not tonight'),act:'closeModal'},{label:Tx('Put down {x}',{x:gFmt(w.stake)}),act:'takeWager',tone:'primary'}])}`); }
 function takeWager(){ const w=wagerOffer(); closeModal(); if(!w)return;
  EXP.wager={...w,room:EXP.room,heroes:partyHeroes().length}; EXP.wagered=true; EXP.gold-=w.stake; delete EXP.map.rooms[EXP.room].wager;
- wagerHardBoard((EXP.map.adj[EXP.room]||[]).map(i=>EXP.map.rooms[i]));
+ wagerHardBoard(stopsAhead(EXP.room));
  SFX.coin(); showEvent(Tx('The wager stands'),wagerGoal(w),{icon:'wager'}); wagerWarn(); save(); updateHUD(); }
 /** The wager is decided: pays or not, and returns what wagerShow needs. */
 function wagerSettle(won){ const w=EXP.wager; if(!w)return null; EXP.wager=null;
@@ -76,20 +76,19 @@ function wagerFail(r=0){ const w=EXP.wager; if(w&&(!r||(wagerClock(EXP.combat)&&
 function wagerWin(threat){ const w=EXP.wager; if(!w)return false; w.won=true;
  if(w.kind==='whole'||(w.kind==='hard'&&threat<3))return false; const r=wagerSettle(true);
  gainAdd('gold',2*r.w.stake); gainAdd(r.w.prize,1); expLog(Tx('The wager is won.')); return true; }
-/** While a "hard" wager runs, every crossroads with foes has a Hard board: raises the hardest of these rooms. */
+/** While a "hard" wager runs, the stretch ahead has Hard foes: raises the hardest of these rooms. */
 function wagerHardBoard(rooms){ const f=rooms.filter(r=>r.type==='battle'&&!r.cleared);
  if(!EXP||!EXP.wager||EXP.wager.kind!=='hard'||!f.length)return;
  f.sort((a,b)=>(b.threat||2)-(a.threat||2))[0].threat=3; }
-/** A wager that still needs a fight stands at the last foes on a signpost before the camp (every stretch has some:
-    planStretchFights). */
-function wagerLastFoes(){ const w=EXP.wager,map=EXP.map;
- let d=(EXP.depth||0)+1; if(!w||(w.won&&w.kind!=='hard')||!isFightDepth(map,d))return false;
- while(!campAtDepth(++d,map))if(isFightDepth(map,d))return false;
- return true; }
-/** Say so: who waits for easier foes must not lose without knowing. */
-function wagerWarn(){ if(wagerLastFoes())showEvent(Tx('The wager needs this fight'),EXP.wager.kind==='hard'
- ?Tx('No other fight marked ⚔⚔⚔ stands on a signpost before the camp.')
- :Tx('No other foes stand on a signpost before the camp.'),{icon:'wager'}); }
+/** A wager still needs a fight, and one of the ways on from here meets no more of them before the camp. */
+function wagerLastFoes(){ const w=EXP.wager,map=EXP.map; if(!w||(w.won&&w.kind!=='hard'))return false;
+ const fits=r=>r.type==='battle'&&!r.cleared&&(w.kind!=='hard'||r.threat===3);
+ const leads=(map.adj[EXP.room]||[]).map(i=>fits(map.rooms[i])||stopsAhead(i).some(fits));
+ return leads.includes(true)&&leads.includes(false); }
+/** Say so: who takes the calm way must not lose without knowing. */
+function wagerWarn(){ if(wagerLastFoes())showEvent(Tx('The wager needs a fight'),EXP.wager.kind==='hard'
+ ?Tx('Not every way from here still meets foes marked ⚔⚔⚔.')
+ :Tx('Not every way from here still meets foes before the camp.'),{icon:'wager'}); }
 /** The stake a ride home from this very camp gives back (0 = none runs, or the party has left the camp). */
 function wagerBack(){ const w=EXP.wager; return w&&w.room===EXP.room&&extAtCamp()?w.stake:0; }
 /** The trip ends with an open wager: returns a line for the summary ('' = none, or the stake came back). */

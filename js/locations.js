@@ -35,7 +35,7 @@ function locationAtCamp(c){ return c>0?LOCATIONS.find(l=>locationCamp(l)===c)||n
 function locationBoardOf(room){
  if(!room||room.type!=='milestone')return null;
  const loc=locationAtCamp(room.camp||campAtDepth(room.depth||0)); if(!loc||!locationDiscovered(loc.id))return null;
- return /** @type {any} */({id:'loc:'+loc.id,type:'location',roadName:loc.n.replace(/^The /,''),branchIdx:99,uncharted:false});
+ return /** @type {any} */({id:'loc:'+loc.id,type:'location',roadName:loc.n.replace(/^The /,''),branchIdx:99});
 }
 /** Hint at a camp with a sign ('' without one). */
 function boardHint(room){ const b=locationBoardOf(room);

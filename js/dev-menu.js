@@ -78,7 +78,7 @@ function devEnd(ok){ if(EXP.combat){ EXP.combat=null; EXP.combatState=null; }
 /** Exterior: hop into the next crossroads without walking (marked cleared: no fight, no find). */
 function devHop(nextId){
  const nxt=EXP.map.rooms[nextId];
- nxt.visited=true; nxt.uncharted=false; nxt.cleared=true;
+ nxt.visited=true; nxt.cleared=true; nxt.parent=EXP.room;
  EXP.prevRoom=EXP.room; EXP.room=nextId; EXP.turns++; EXP.explored++;
  EXP.depth=nxt.depth||(EXP.depth||0)+1; EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth); EXP.foeDepth=EXP.depth;
  if(!nxt.expanded)expandCrossroads(nextId); }

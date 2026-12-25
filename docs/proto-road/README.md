@@ -1,4 +1,5 @@
 # Prototype behind docs/PLAN-ROAD.md (not part of the game)
+The road itself was built on 2026-12-25 (`js/expedition-paths.js`); the patch applies only to the game before that (5473b09).
 Nothing here is loaded by the game or by `npm run sim`. To run it again, work in a scratch folder:
 1. Copy `js/` to `<folder>/js` and `tools/sim/` to `<folder>/tools/sim`, then `patch -p1 < docs/proto-road/paths.patch` there (made against main 5473b09).
    Off by default (`TUNE.paths.on` = 0 gives today's road). It also records every step of the road (`w.legs`, `w.trips`).
