@@ -67,31 +67,29 @@ the hound's eye), `python dev/trace_figure.py e-x`, `pkStill('assets/e-x.webp','
 `index.html` loads `assets/fig/*.js` (they fill `window.FIG`), then `js/scene-paint.js` (decoder, renderer, registry),
 `js/scene-paint-rig.js` (walk rig) and `js/scene-paint-heroes.js` (which figures, rig specs). Each figure is
 registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.webp`, `assets/e-ghoul.webp`);
-`pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read and pre-drawn
-at idle, so `drawSprite`, the bake cache, outline, painted light (`bakeLight`: lantern side warm, far shoulder moonlit; `figureRim` fades it by rank) and death dissolve work on it unchanged.
+`pkInstall(IMG)` (scene-fx.js) makes `IMG[key]` a canvas dressed as a loaded image, drawn on first read: for portraits, and for the figure on stage where there is no WebGL2.
+
+On stage nothing is baked: `drawSprite` asks the **figure press** (`js/scene-press.js`, GPU half `js/scene-press-gl.js`). The parts of a figure are drawn once from their
+vectors into one small texture; each pose only moves the corners of a mesh by the rig's own maps (`pkHeroMaps`), and one shader adds outline, painted light (lantern side
+warm, far shoulder moonlit), rim and the shadow's shape. Why, and what it saves: `docs/PERFORMANCE.md`.
 
 ## Standing poses (`js/scene-poses.js`)
 
-A standing hero shows pose frames drawn by the same rig: `idle` (one breath, 12 frames blended into each other,
-or it ticks: chest, then head and arms, then whatever hangs) and `hit` (a flinch, 10 frames, half a second after `damageUnit`, a trap or a curio's sting). The motion is
-`pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` picks the frame. Keys:
-`assets/h-<cls>-idle<i>.webp`, `-hit<i>.webp`, 480 px tall, drawn at idle moments for the party only. A frame costs
-~50-80 ms to draw and ~30 ms to bake (software rendering), so sets are baked one frame at a time and the hero keeps his
-still figure until a set is complete (also when dimmed, targeted or dead, and with reduced motion). A new pose: a branch in
-`pkAct`, a count in `PK_POSE`, a `reg` line in `pkHeroRig`, its choice in `heroPose`. Nothing may move above the painted
-height or past the side pad (`pad` in the spec), or it is cut off.
+A standing hero is posed live by the same rig: `{idle:0..1}` (one breath: chest, then head and arms, then whatever hangs) and `{hit:0..1}` (a flinch, half a second
+after `damageUnit`, a trap or a curio's sting). The motion is `pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` says which pose and how far.
+With reduced motion, or without WebGL2, the hero keeps his still figure. A new pose: a branch in `pkAct` and its choice in `heroPose`; no frames, no counts, nothing to
+bake. Nothing may move above the painted height or past the side pad (`pad` in the spec), or it is cut off.
 
 ## The run (`js/scene-paint-run.js`; all 12 heroes)
 
-A spec with `run:1` also gets 16 run frames (`assets/h-<cls>-r<i>.webp`, `WALK_ANIM[cls].run = {n, step}`), baked by
-`warmFigures` after the walk. No capture: `PK_RUN` is a key-pose gait (stance share .3, stride ~1.18 legs, hip bounce,
-foot roll) drawn by the same rig (`pkAct` hands `{run}` to `pkRunAct`). Frames are locked to the ground like the walk
-(`runLayer` in scene-sprites.js), mid-walk only: the walk's start and stop frames still bracket it. A hurry tap during a walk
+A spec with `run:1` can run (`WALK_ANIM[cls].run = {step}`); the pose is drawn live like the walk. No capture: `PK_RUN` is a key-pose gait (stance share .3, stride ~1.18 legs, hip bounce,
+foot roll) drawn by the same rig (`pkAct` hands `{run}` to `pkRunAct`). Its steps are locked to the ground like the walk's,
+mid-walk only: the walk's start and stop still bracket it. A hurry tap during a walk
 (`startRun`, expedition-walk.js) sets `s.run` when any hero of the party can run, for the rest of the way (every part of it) until the
 party stands still; the walk's `tween` then plays at `TUNE.expedition.runHurry` of the time (a hero without a run walks his frames at
 that pace). The 7x fast-forward (`s.skip`) is for everything but walks: a walk is never fast-forwarded.
 Every hero has `run:1` in his `pkHero` spec; the knight's far arm and shield also swing (`rs: RUN_ARM`, a part option of `pkJoint`).
-A party keeps ~280 baked frames (walk 32, run 16, idle 12, hit 10 per hero), so FIGCACHE holds 340. The gait (`PK_RUN`) is shared; review a new hero's 16 frames on a contact sheet before shipping.
+The gait (`PK_RUN`) is shared; review a new hero's run on a contact sheet before shipping.
 
 ## The walk rig (`js/scene-paint-rig.js`)
 

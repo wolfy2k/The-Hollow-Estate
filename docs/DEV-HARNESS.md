@@ -4,11 +4,12 @@ Code: `dev/dev-core.js` (seed, helpers), `dev/dev-fixtures.js`, `dev/dev-smoke.j
 
 ## Verify (`npm run verify`): the default after an edit
 Runs `check` (and `tsc` if a js/dev/ts file changed) plus only the smoke suites mapped to the changed files (`RULES` in `tools/verify.mjs`), in parallel (4 jobs).
-`--dry` prints the plan, `--full` runs all 11 suites in parallel (~105 s on 4 cores; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
+`--dry` prints the plan, `--full` runs all 12 suites in parallel (~105 s on 4 cores; at most once, before a push: `CLAUDE.md`, workflow 4), `--base=<ref>` diffs against a ref, extra args name suites to add. A `js/` file with no rule runs every suite and prints a note.
 
 ## Smoke test (`npm run smoke`)
 - Full suite: `npm run smoke` (opens `index.html?dev=1&speed=4&seed=1&smoke=1` in headless Chrome/Edge; prints `SMOKE PASS N/N`).
 - Targeted suite/step (~1.5 s): `npm run smoke -- <filter>` (e.g. `village`, `visit`, `campaign`, `road`, `locations`, `controls`, `errand`, `saves`, or any step substring).
+- `npm run smoke -- perf --gl`: what a frame may cost (budgets: `docs/PERFORMANCE.md`), the pace keeper and, with the emulated GPU of `--gl`, the figure press.
 - Flags: `npm run smoke -- --steps` lists every step; `--show` keeps a visible window open; `--speed=N` overrides `speed=4`.
 
 ## Headless screenshots (`npm run shot`)
@@ -26,7 +27,7 @@ when a file the simulator loads changes. Same command, same numbers. `npm run si
 `npm run bench -- fixture=combat fixture=exterior [--thr=6 --size=412x860 --warm=15000 --secs=5 --soft]` opens a **headed** Chrome/Edge (shot and
 smoke are headless with `--disable-gpu`, i.e. software raster, which is 10-20x slower and says nothing about a GPU), wraps the canvas passes from
 outside and prints the frame interval, long frames and JS ms per pass. An interval equal to the monitor's vsync means the GPU keeps up; `--thr=4..6`
-throttles the CPU to approximate a phone. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
+throttles the CPU to approximate a phone. The pace keeper is off in dev sessions (always full sharpness); `&pace=1` turns it on. Do not measure with `getImageData` after each pass: the readback flips the canvas to software.
 
 ## Fixture URLs (`?dev=1&speed=4&seed=1&fixture=<name>`)
 - `village`: `&best=N` (camps reached), `&estate=1&done=N` (estate discovered + expeditions counted), `&mine=1+N` (mine discovered, all its quests posted, N done), `&up=0..3` (upgrade levels -> richness), `&job=smith` (the builders are raising that house) or `&job=up:tavern` (its next level) or `&job=mine` (that worksite), `&visit=carpenter|monk|thief|family|merchant|dice|soldier|widow` (that visitor waits, week 9, with what the choice needs), `&demolish=abbey,smith`, `&build=1`, `&tray=1`, `&sel=<house>`, `&place=<house>`, `&scroll=home|gate|far|campN|<u-coord>`, `&modal=roster|journal|ws:<site>|<house>`, `&freeze=1` (reduce-motion for deterministic shots), `&store=0..1` (storehouse shelves filled to that share; default full), `&works=stakes|1|lodge|mine|veterans` (stakes = nothing built; 1 = lodge on plot 0 with a Level 2 worker + idle mine; `&place=lodge` lights the plots), `&gold=N`, `&stress=80,40,…` (roster stress in order), `&dead=N` (N graves), `&mscroll=N` (scroll the open page by N px).
