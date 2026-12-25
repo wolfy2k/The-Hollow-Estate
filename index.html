@@ -7,6 +7,11 @@
 <meta name="game-version" content="dev"><!-- the deploy writes the number and its time here: docs/DEPLOY.md -->
 <meta name="game-built" content="">
 <link rel="icon" href="assets/icon.webp">
+<link rel="apple-touch-icon" href="assets/app/icon-192.png">
+<meta name="theme-color" content="#0b0a0c">
+<!-- Makes the game installable (docs/DEPLOY.md). Not on file://, where browsers refuse to read a manifest. -->
+<script>if(/^http/.test(location.protocol)){var m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';
+document.head.appendChild(m)}</script>
 <!-- Title-screen fonts start loading before the scripts do (else they start only when the title is drawn).
      Not on file://, where browsers block font preloads. -->
 <script>if(/^http/.test(location.protocol))['cinzel','crimson-pro','crimson-pro-italic'].forEach(function(f){
@@ -44,10 +49,10 @@ for(j=0;j<8;j++)H[j]=H[j]+a[j]|0}
 return H.map(function(v){return('0000000'+(v>>>0).toString(16)).slice(-8)}).join('')}
 var q=new URLSearchParams(location.search),k=q.get('k');
 var ok=k&&HASHES.indexOf(sha(k))>=0;
-if(!ok){try{k=sessionStorage.getItem('he-k');ok=k&&HASHES.indexOf(sha(k))>=0}catch(e){}} // a wrong ?k= falls back to the stored key
+if(!ok){try{k=localStorage.getItem('he-k');ok=k&&HASHES.indexOf(sha(k))>=0}catch(e){}} // a wrong ?k= falls back to the stored key
 if(q.has('k')){q.delete('k');var s=q.toString();
 try{history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}}
-if(ok){try{sessionStorage.setItem('he-k',k)}catch(e){}return}
+if(ok){try{localStorage.setItem('he-k',k)}catch(e){}return}
 document.body.innerHTML='<p style="margin:30vh 1em 0;text-align:center;font:20px Georgia,serif;color:#b9a98a">'+
 'The Hollow Estate<br><small>Available on Google Play.</small></p>';
 document.body.style.background='#0b0a0c';window.stop()})();</script>

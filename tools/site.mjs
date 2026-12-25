@@ -4,7 +4,8 @@
    2. Writes <version> and the time (UTC) into <meta name="game-version"> and <meta name="game-built"> of index.html
       (the game reads them with gameVersion() and gameBuilt(), js/ui.js).
    3. Gives each script and style sheet of index.html the print of its content (js/core.js?v=1a2b3c4d5e), so a browser never runs
-      an old file under a new page, and downloads again only what changed. */
+      an old file under a new page, and downloads again only what changed.
+   4. Writes every file of the game and its print into sw.js, which keeps them on the device for playing offline. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -33,4 +34,10 @@ html = html.replace(/^(<script src="|<link rel="stylesheet" href=")((?:js|css|as
 const bare = html.match(/^<(?:script src|link rel="stylesheet" href)="[^"?]+"/m);
 if (!prints || bare) fail('no print on ' + (bare ? bare[0] : 'any file'));
 writeFileSync(page, html);
-console.log(`site: version ${version}, ${files.length} files, ${prints} prints -> ${OUT}`);
+
+/* after the page is written: its own print is in the list */
+const worker = join(out, 'sw.js'), sw = readFileSync(worker, 'utf8').split('const FILES={};');
+if (sw.length !== 2) fail('sw.js has no "const FILES={};" to fill');
+const game = files.filter(f => /^(js|css|assets)\/|^(index\.html|manifest\.webmanifest)$/.test(f));
+writeFileSync(worker, sw.join(`const FILES=${JSON.stringify(Object.fromEntries(game.map(f => [f, print(f)])))};`));
+console.log(`site: version ${version}, ${files.length} files, ${prints} prints, ${game.length} kept offline -> ${OUT}`);

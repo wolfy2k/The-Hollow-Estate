@@ -11,6 +11,7 @@ muted=!!settings().muted; // the Sound choice survives the title screen (no save
 render();
 maybeAskMotion();
 updateNote();
+offlineCopy();
 savedAhead();
 /* Back button / swipe: close what is open first (a window, the board, Build mode step by step, a road panel or question);
    only then ask before leaving the page. */

@@ -45,6 +45,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 `index.html` loads, in this order: core, pictures, i18n, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
 (ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, errand, mine, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - Loading screen: inline boot script in `index.html` + `#boot` in `css/base.css`; it waits only for the title (scripts, fonts, painting). It draws the party lantern as the gauge, so `js/scene-lantern-art.js` loads before `core.js` and must stay free of dependencies. All other art loads in the background from `IMG` (`js/scene-fx.js`).
+- Installable and playable offline on the web copy only: `manifest.webmanifest`, `sw.js`, `offlineCopy` (`js/ui.js`): `docs/DEPLOY.md`.
 - File roles (what each `core/data/ui/hub/scene/expedition/combat` file does): `docs/SUBSYSTEMS.md`, or the purpose lines in `docs/CODEMAP.md`.
 - Globals: `G` (campaign = the save), `EXP` (current expedition), `UI` (screen state), `scene()` (canvas state), `L` (layout).
 - Lower layers must not depend on higher ones (core/data/state < ui/hub/embark < scene < expedition/combat).
