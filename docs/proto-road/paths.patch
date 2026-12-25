@@ -1,0 +1,135 @@
+--- a/js/combat-flow.js
++++ b/js/combat-flow.js
+@@ -295,6 +295,7 @@
+ /** Everything a won fight gives, rolled together and shown as one total. */
+ function victorySpoils(room,ambush,lesson){
+  let msg=gainLoot('loot',0,'fight');
++ if(TUNE.paths.prize&&!ambush&&isExterior()&&(room.threat||2)===3)for(let q=0;q<TUNE.paths.prize;q++)gainLoot('heirloom',undefined,'fight');
+  const more=!ambush&&isExterior()?TUNE.exterior.threat.bonusLoot[(room.threat||2)-1]:0;
+  for(let k=0;k<more;k++)msg+=' '+gainLoot('lootSmall',0,'fight');
+  if(lesson<.5)msg+=` ${Tx('(an easy fight for this party: it taught them little)')}`;
+--- a/js/expedition-exterior.js
++++ b/js/expedition-exterior.js
+@@ -20,11 +20,36 @@
+   busts:d>=T.depthBonusHeirloomAt+3?Math.min(2,1+Math.floor((d-T.depthBonusHeirloomAt-3)/6)):0
+  };
+ }
++TUNE.paths={on:0,mix:{battle:.36,treasure:.2,curio:.22,empty:.22},threat:[.45,.33,.22],maxFights:3,prize:0,widths:[2,3],guard:0,amb:.3};
++/* PROTOTYPE: the whole stretch at once: lanes that fork and join and all end at the next camp */
++function buildStretch(map,cur){
++ const P=TUNE.paths,T=TUNE.exterior,st=stretchOf(cur.depth||0,map),end=campDepthOf(st+1,map),n=end-(cur.depth||0)-1,base=map.rooms.length;
++ const weighted=o=>{let r=Math.random()*Object.values(o).reduce((a,b)=>a+b,0);for(const k in o){r-=o[k];if(r<0)return k;}return Object.keys(o)[0];};
++ for(let tries=0;tries<60;tries++){
++  const layers=[]; let id=base;
++  for(let d=1;d<=n;d++){ const w=d===1?RI(2,3):d===n?2:RI(P.widths[0],P.widths[1]); layers.push(Array.from({length:w},(_x,i)=>({id:id++,x:(cur.depth||0)+d,y:i-(w-1)/2,
++   type:weighted(P.mix),depth:(cur.depth||0)+d,roadName:pick(EXT_ROAD_NAMES),uncharted:false,expanded:true,branchIdx:w===2?i*2:i,parent:cur.id,visited:false,scouted:true,cleared:false,curio:null}))); }
++  const out={}; const link=(a,b)=>{ const o=out[a.id]=out[a.id]||[]; if(!o.includes(b.id))o.push(b.id); };
++  for(let k=0;k+1<layers.length;k++){ const A=layers[k],B=layers[k+1]; // a monotone staircase of ways: no two cross; a few of the spare ones are dropped
++   let i=0,j=0; link(A[0],B[0]); while(i<A.length-1||j<B.length-1){ const both=i<A.length-1&&j<B.length-1; if(both&&Math.random()<.45){i++;j++;} else if(j<B.length-1&&(i===A.length-1||Math.random()<.5))j++; else i++; link(A[i],B[j]); } }
++  const camp={id:id++,x:end,y:0,type:'milestone',depth:end,roadName:'Old Village Post-Road',uncharted:false,expanded:false,branchIdx:1,parent:cur.id,visited:false,scouted:true,cleared:true,curio:null,camp:st+1};
++  const all=layers.flat(),by={}; all.forEach(r=>by[r.id]=r); layers[n-1].forEach(r=>{out[r.id]=[camp.id];});
++  const cnt=r=>{ const me=r.type==='battle'?1:0; const ks=(out[r.id]||[]).filter(x=>by[x]); if(!ks.length)return [[me,r.type==='empty'?1:0]]; return ks.flatMap(x=>cnt(by[x]).map(v=>[v[0]+me,v[1]+(r.type==='empty'?1:0)])); };
++  const routes=layers[0].flatMap(cnt),f=routes.map(v=>v[0]),lo=Math.min(...f),hi=Math.max(...f);
++  const twice=all.some(r=>r.type!=='battle'&&(out[r.id]||[]).some(x=>by[x]&&by[x].type===r.type&&r.type!=='treasure'));
++  if(tries<59&&(lo<1||hi>P.maxFights||hi===lo||twice||layers[0].every(r=>r.type===layers[0][0].type)))continue;
++  const camped=stretchOf(cur.depth||0,map); // foes grow nastier where a prize lies behind them
++  for(const r of all){ if(r.type==='battle'){ r.threat=+weighted({1:P.threat[0],2:P.threat[1],3:P.threat[2]}); if(P.guard&&(out[r.id]||[]).some(x=>by[x]&&by[x].type==='treasure'))r.threat=Math.min(3,r.threat+1); } if(r.type==='curio')r.curio=pick(EXT_CURIOS).key; }
++  map.adj[cur.id]=layers[0].map(r=>r.id); for(const r of [...all,camp]){ map.rooms.push(r); map.adj.push(out[r.id]||[]); map.depth.push(r.depth); }
++  map.fights=map.fights||{}; map.fights[camped]=[]; map.ambush=map.ambush||{}; map.ambush[camped]=Math.random()<P.amb?(cur.depth||0)+RI(2,Math.max(2,n)):0; map.routes=(map.routes||[]); map.routes.push([routes.length,lo,hi]);
++  return; }
++}
+ function expandCrossroadsOn(map,roomId){
+  const cur=map.rooms[roomId];
+  if(!cur||cur.expanded)return;
+  cur.expanded=true;
+  if((cur.camp||0)>=runLastCamp(map.rooms[0].camp||0))return; // the run's last camp: no road on, the carriage goes home
++ if(TUNE.paths.on)return buildStretch(map,cur);
+  const nextDepth=(cur.depth||0)+1,T=TUNE.exterior;
+  const camp=campAtDepth(nextDepth,map);
+  // the junction right before a camp has one road only: every branch would end at the same camp
+@@ -197,7 +222,7 @@
+  // optional hidden roadside find (fights come from the per-stretch fight budget, not from the road)
+  /** @type {'curio'|'ambush'|null} */ let eventKind=null;
+  let curioName='';
+- if(isAmbushLeg(EXP.map,to.depth||0))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg, expedition-camp.js)
++ if(isAmbushLeg(EXP.map,to.depth||0)&&(!TUNE.paths.on||(to.type!=='battle'&&EXP.map.rooms[EXP.room].type!=='battle')))eventKind='ambush';   // the stretch's one planned ambush (isAmbushLeg, expedition-camp.js)
+  else if(Math.random()<T.roadCurioChance){ eventKind='curio'; curioName=pick(EXT_CURIOS).key; }
+  extStepTorch(to); stageAhead(eventKind==='curio'?curioName:'');
+  if(!eventKind){
+@@ -234,7 +259,7 @@
+ async function arriveExterior(nextId){
+  const s=scene(),exp=EXP,to=EXP.map.rooms[nextId];
+  EXP.prevRoom=EXP.room; EXP.room=nextId; EXP.turns++;
+- to.visited=true; to.uncharted=false; EXP.explored++;
++ if(TUNE.paths.on)to.parent=EXP.prevRoom; to.visited=true; to.uncharted=false; EXP.explored++;
+  EXP.depth=to.depth!=null?to.depth:(EXP.depth||0)+1;
+  EXP.maxDepth=Math.max(EXP.maxDepth||0,EXP.depth);
+  EXP.foeDepth=EXP.depth;
+--- a/tools/sim/campaign.mjs
++++ b/tools/sim/campaign.mjs
+@@ -266,7 +266,7 @@
+ /** One campaign of `weeks` weeks under one variant and seed: its week rows and its milestones. */
+ export async function oneCampaign(args, P, road, set, seed) {
+   const w = makeWorld({ seed: hashSeed(seed, 'campaign'), set }), ctx = w.ctx;
+-  w.back = 4; w.can = P.can; w.sloppy = P.sloppy || 0; w.srand = rng(hashSeed(seed, 'sloppy')); w.judge = !!P.judge; if (args.record) recordAll(w);
++  w.back = 4; w.can = P.can; w.sloppy = P.sloppy || 0; w.srand = rng(hashSeed(seed, 'sloppy')); w.judge = !!P.judge; if (args.record) { recordAll(w); w.legs=[]; w.trips=[]; w.tripNo=0; }
+   P_ROT.on = !!P.rot; P_HEALER.on = P.healer !== false; P.failed = {};
+   w.run('G=freshGame(); UI.screen="hub";');
+   const hist = [], rows = [];
+@@ -283,7 +283,7 @@
+       levels: ctx.G.roster.map(h => h.level + 1) });
+     if ((wk - 1) % args.every === 0 || wk === args.weeks) rows.push(row(ctx, g, r));
+   }
+-  return { rows, hist, fights: w.rec, wagers: w.wagers, m: milestones(ctx, hist) };
++  return { rows, hist, fights: w.rec, wagers: w.wagers, legs: w.legs, trips: w.trips, m: milestones(ctx, hist) };
+ }
+ 
+ const MKEYS = ['smith3', 'guild3', 'capped', 'allHouses', 'stage1', 'stage2', 'mine', 'summit', 'bosses', 'best', 'level', 'gear', 'deaths',
+--- a/tools/sim/road.mjs
++++ b/tools/sim/road.mjs
+@@ -37,9 +37,24 @@
+ }
+ 
+ /** The bot's board: it reads only what the light shows (seen); a tie keeps the board order (the crossroads is shuffled). */
++/* PROTOTYPE: weigh the ways ahead as far as `see` steps; what is not seen counts as an average stop. */
++function planBoard(ctx, p) {
++  const E = ctx.EXP, M = E.map, hs = ctx.partyHeroes(), hp = hs.reduce((a, h) => a + h.hp / ctx.maxHp(h), 0) / hs.length, low = Math.min(...hs.map(h => h.hp / ctx.maxHp(h)));
++  const V = p.plan, rest = 1500, k = ctx.extScale(E.depth || 0).loot;
++  const fightV = (r, worn) => { const t = (r.threat || 2) - 1; if (V === 'dodge') return -1000 - t; if (V === 'bold') return 1000 + t;
++    const g = ctx.roadBoardGold(r), fit = Math.max(0, FITS.indexOf(ctx.roadBoardFit(r).label)); const prize = ctx.TUNE.paths.prize && t === 2 ? ctx.TUNE.paths.prize * 255 : 0;
++    const risk = [.03, .08, .17][t] * [1, 2, 4, 7][fit] * (1 + 1.1 * worn) * (low < .5 ? 2.2 : hp < .75 ? 1.4 : 1); return (g[0] + g[1]) / 2 + [40, 60, 90][t] + prize - risk * rest; };
++  const val = (r, worn) => r.type === 'battle' ? fightV(r, worn) : r.type === 'treasure' ? 50 * k * ctx.TUNE.exterior.findGoldMult / .5 + 255 * ctx.TUNE.expedition.treasureHeirloomChance : r.type === 'curio' ? 35 : r.type === 'milestone' ? 0 : 8;
++  const see = p.see === 'light' ? [0, 1, 1, 3, 4][ctx.torchBand()] : p.see; if (see < 1) { const o = M.adj[E.room]; return M.rooms[o[(E.room * 7 + M.rooms.length) % o.length]]; }
++  const best = (id, d, worn) => { const r = M.rooms[id]; const v = val(r, worn); if (d >= see || r.type === 'milestone') return v; const w = worn + (r.type === 'battle' ? 1 : 0); const ks = M.adj[id] || []; return v + (ks.length ? Math.max(...ks.map(x => best(x, d + 1, w))) : 0); };
++  const ids = M.adj[E.room] || []; return M.rooms[ids.map((id, i) => [best(id, 1, 0) - i / 1000, id]).sort((a, b) => b[0] - a[0])[0][1]];
++}
+ function pickBoard(ctx, p) {
++  if (p.plan) return planBoard(ctx, p);
+   const ids = ctx.EXP.map.adj[ctx.EXP.room] || [], rooms = ids.map(id => ctx.EXP.map.rooms[id]);
+   const plain = { treasure: 2, find: 2.5, empty: 3, curio: 4, hidden: 6 };
++  if (p.boards === 'random') { let h = ctx.EXP.room * 7919 + ctx.EXP.map.rooms.length * 104729 + (ctx.G.week || 0) * 15485863 + (ctx.EXP.gold || 0) * 31; h = (h ^ (h >>> 13)) * 1274126177 >>> 0; return rooms[h % rooms.length]; }
++  if (p.boards === 'bold') return rooms.map((r, i) => { const v = seen(ctx, r); return [v.kind === 'foes' ? -(v.threat || 2) : (plain[v.kind] ?? 5) + i / 1000, r]; }).sort((x, y) => x[0] - y[0])[0][1];
+   const mode = p.boards === 'read' ? 'read' : p.boards !== 'auto' ? p.boards
+     : ctx.partyHeroes().every(h => h.hp > ctx.maxHp(h) * 0.6) ? 'fight' : 'dodge';
+   const ok = FITS.indexOf(p.press === 'off' ? 'Brutal' : p.press), hard = ctx.EXP.wager && ctx.EXP.wager.kind === 'hard';
+@@ -91,6 +106,7 @@
+   if (w.sloppy ? w.srand() < 0.5 : good || (p.dodge && o.kind === 'whole')) ctx.takeWager();
+ }
+ /** Play one road run from the party's current state (G already set up; ids = 4 ready heroes). Returns a record of the run. */
++const look=(ctx)=>{ const E=ctx.EXP,hs=ctx.partyHeroes(); return {gold:E.gold,her:E.crests+E.busts,loot:E.loot.length,hp:hs.reduce((a,h)=>a+Math.max(0,h.hp),0)/Math.max(1,hs.reduce((a,h)=>a+ctx.maxHp(h),0)),low:Math.min(...hs.map(h=>h.hp/ctx.maxHp(h)),1),st:hs.reduce((a,h)=>a+h.stress,0)/Math.max(1,hs.length),stm:Math.max(0,...hs.map(h=>h.stress)),n:hs.length,torch:E.torch,oil:E.prov.oil||0,food:E.prov.food||0,wins:E.wins||0}; };
+ export async function playRoad(w, ids, startCamp, pack, p, bot, onCamp) {
+   const ctx = w.ctx, G = ctx.G;
+   for (const k in pack) G.store[k] = Math.max(G.store[k] || 0, pack[k]);
+@@ -142,8 +158,11 @@
+       await ctx.approachObject(); await w.settle(); room.cleared = true; continue; }
+     if (!room.expanded) ctx.expandCrossroads(E.room);
+     const next = pickBoard(ctx, dodging() ? { ...p, boards: 'dodge' } : p); if (!next) break;
+-    ctx.moveToRoom(next.id); await w.settle();
++    const L=w.legs; if(L){ const o=L.at(-1); if(o&&o.E===E&&!o.b)o.b=look(ctx);
++      L.push({E,week:G.week,trip:w.tripNo,lv:E.camp||0,start:E.startCamp||0,opts:(E.map.adj[E.room]||[]).map(i=>E.map.rooms[i]).map(r=>({t:r.type,th:r.threat||0,unch:!!r.uncharted,seen:seen(ctx,r).kind,fit:r.type==='battle'?FITS.indexOf(ctx.roadBoardFit(r).label):-1,curio:r.curio||''})),pick:next.type,pth:next.threat||0,unch:!!next.uncharted,curio:next.curio||'',a:look(ctx),fights0:rec.fights}); }
++    ctx.moveToRoom(next.id); await w.settle(); if(L){ const o=L.at(-1); o.ev=E.roadLeg?E.roadLeg.eventKind:''; o.evc=E.roadLeg&&E.roadLeg.curioName||''; }
+   }
++  if(w.legs){ const o=w.legs.at(-1); if(o&&o.E===E&&!o.b){ o.b=look(ctx); o.last=1; } for(const x of w.legs)if(x.E===E)x.E=0; w.trips.push({trip:w.tripNo++,week:G.week,why:rec.why,camps:rec.camps,start:startCamp,fights:rec.fights}); }
+   if (!rec.why) { if (!E.over) throw new Error('road run stuck at room ' + E.room); rec.why = 'wipe'; snap(ctx, rec); }
+   rec.steps = (E.maxDepth || 0) - ctx.campDepthOf(E.startCamp || 0, E.map);
+   rec.dead = ids.filter(id => !G.roster.some(h => h.id === id)).length;

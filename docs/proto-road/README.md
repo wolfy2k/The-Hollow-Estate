@@ -1,0 +1,12 @@
+# Prototype behind docs/PLAN-ROAD.md (not part of the game)
+Nothing here is loaded by the game or by `npm run sim`. To run it again, work in a scratch folder:
+1. Copy `js/` to `<folder>/js` and `tools/sim/` to `<folder>/tools/sim`, then `patch -p1 < docs/proto-road/paths.patch` there (made against main 5473b09).
+   Off by default (`TUNE.paths.on` = 0 gives today's road). It also records every step of the road (`w.legs`, `w.trips`).
+2. Put the `.mjs` files in the folder and run, from there (4 workers, ~25 campaigns per 15 s):
+   `SET='wager.from=999,paths.on=1,exterior.campGap=[5,6]' node lab.mjs 24 p_far,p_one,p_dodge out.json; node compare.mjs out.json`
+   - arguments: campaigns per player, players (`P` in lab.mjs), output file. `SET` = TUNE overrides.
+   - players: `careless`, `strong` (today's bot); `s_random/s_dodge/s_bold` (strong, other ways of choosing boards); `p_*` (strong, plans over the paths:
+     `far` sees all, `two`/`one` that many steps, `light` as far as the lantern shows); `w_light`, `w_rand` (careless on the paths).
+   - with a sure prize: add `paths.prize=2,exterior.threat.bonusLoot=[1,3,7]`; fewer fights: `paths.maxFights=2,paths.amb=0.2`; thirstier light: `exterior.torchStep=[13,17]`.
+3. `shape.mjs`: how many routes, fights and forks the generated paths have. `road-today.mjs`: today's road from a `legs.json` made by `node lab.mjs 20`;
+   `road-boards.mjs`: what each size of fight pays and costs, from `nw.json` (`SET='wager.from=999' node lab.mjs 25 strong,s_bold,s_dodge nw.json`).

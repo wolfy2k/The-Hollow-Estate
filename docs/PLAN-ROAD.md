@@ -1,0 +1,83 @@
+# Plan: a better Mountain Road
+
+Status: **direction agreed with the owner, nothing in the game yet** (2026-12-25). Rules of today's road: `docs/DESIGN-ROAD.md`. Prototype and measuring
+scripts: `docs/proto-road/`. Next step: finish the analysis with the owner, then a sketch of the map, and only then build.
+
+## What the owner wants (their words, shortened)
+- "Opening those curios and stashes is pretty repetitive." Small fixes are not enough: improve **the whole system**.
+- From every camp, and from the edge of the village, **a few paths always lead out; they fork a little and join again, and always end at the next camp**.
+- **Light decides how far you see along them:** a lot of light shows most of the way (never all of it), little light shows nothing ahead. The map draws it:
+  the first stops you can see, and more are discovered as you walk.
+- So the road is **not chance any more**: the paths really exist, split and join. That also means fewer choices per stop than now.
+- "That is the first thing I'd do." Then: "But let's still analyse it."
+- Standing rules: decide together before building; one simple rule rather than many; the weak player must get through; only the game up to Krakonoš;
+  new foes and regions are not announced; the look stays subtle; the owner does not play-test, so simulate and judge.
+
+## The proposal it grew from (owner: "sounds interesting", then the changes above)
+**Light is what you pay with on the road**: while the lantern burns, the dark keeps its distance.
+1. You see a piece of the road ahead and choose a route, not the next board.
+2. Stops cost light (a stash, digging deeper, the calm way round); **a fight is the short cut**. You cannot have everything.
+3. The dark has a face: when the light fails a shadow follows the party, nearer with each step; oil drives it back; if it catches you, you fight. Not before Camp 3.
+4. Something guards the fire: a harder fight before the camp, by the region. The camp is the reward; then go on for more, or home.
+
+Ideas that fit in: fewer, bigger stashes (small finds are picked up while walking); **"dig deeper"** (the top is always yours, each further dig is better and
+riskier, a shovel or key makes one dig safe, nothing already taken is lost); a sure prize on ⚔⚔⚔ boards; each further camp of a trip pays more.
+Points 2–4 and these ideas are **proposed, not approved one by one**. It changes two older owner rules: only the next step is visible, and the camp is hidden
+until the junction before it.
+
+## Today's road, measured (up to Krakonoš; careless and strong player, 20 campaigns each unless said)
+- **Avoiding fights is the best way to play** (strong player, 30 campaigns each, weeks 1–25, per trip):
+
+| Boards | camps | gold | crests + busts | trips cut short | heroes lost per campaign |
+|---|---|---|---|---|---|
+| avoids fights | 3.8 | 3,150 | 13.6 | 31 % | 1.6 |
+| easiest fight (normal) | 3.3 | 3,370 | 12.6 | 48 % | 1.8 |
+| random | 3.0 | 2,580 | 7.9 | 61 % | 2.5 |
+| biggest fight | 2.2 | 2,180 | 8.8 | 83 % | 3.7 |
+
+- A ⚔⚔⚔ win pays about 1.5 times the gold of a ⚔ one, but early on it ends the trip about 5 times as often. A stash holds 0.9 crests or busts, most fights 0.2–0.5.
+- 72 % of signposts with a choice show no foes. A shown stash is taken 95 % of the time. 26 % of crossroads hold nothing (walk ~7 s, cannot be hurried; a normal one ~5 s).
+- Stashes: ~7 per road trip, 140–190 per campaign, ~9 s each, one tap, no risk. Curios: 13 kinds, all seen by week 6; 10 of 13 ask "do you have the item?".
+  The hero who goes is random.
+- Tension does not build: arrival at camp with ~84 % health, weakest hero ~68 %; trips end after one sudden bad fight.
+- Light is never a question: 98 % of crossroads in Bright or Radiant with ordinary oil. Never pouring any: Krakonoš 80 % instead of 93 %, 4.0 dead instead of 1.8.
+
+## Fixed paths, first prototype (wagers off, 24 campaigns each, 32–40 for the careless player; differences under ~10 points are chance)
+Shape: 4–5 stops, then the camp; 2–3 stops side by side; 3–8 different routes; about a quarter of the stops fork; every route has 1 to 3 fights, and never the same number on all.
+
+| Strong player, per trip | camps | gold | crests + busts |
+|---|---|---|---|
+| **Paths only:** sees everything | 3.2 | 3,300 | 11.2 |
+| sees two steps | 2.9 | 3,130 | 10.4 |
+| sees one step (as today) | 2.9 | 2,980 | 9.4 |
+| random | 2.8 | 2,900 | 8.3 |
+| avoids fights | **3.5** | 3,170 | **11.4** |
+| **Paths + a sure prize on ⚔⚔⚔:** sees everything | 2.6 | 3,340 | **15.6** |
+| avoids fights | **3.3** | 3,220 | 13.4 |
+| biggest fights | 2.3 | 3,330 | 12.4 |
+| random | 2.9 | 3,420 | 12.4 |
+
+1. **Seeing further helps**: about 10 % more gold and 20 % more crests and busts than seeing one step.
+2. **The map alone does not make fights worth it**: avoiding them stays as good as anything. With a sure prize on ⚔⚔⚔ (2 crests or busts, more gold) there is
+   a real choice: dodging gives more camps, planning more prizes.
+3. **It is harder on the weak player** if the fights stay this dense: the careless player beat Krakonoš in 40 % of campaigns instead of 63 % (2.8 fights per camp
+   instead of 2.0). With at most 2 fights on a route and fewer ambushes: 53–56 %. Better, still below today.
+4. **Light must cost more to matter.** With today's oil the map would be lit all the time (0 % of stops below Bright). Draining twice as fast: 14 % below Bright.
+5. Empty stops fall from 26 % to 8–15 %.
+
+6. **But with fewer fights, avoiding them wins again** (at most 2 on a route, prize on ⚔⚔⚔, 28 campaigns each): dodging 3.7 camps, 3,490 gold, 14.4 crests or
+   busts, 31 % of trips cut short; planning 2.8 / 3,350 / 15.5 / 64 %. So a gentler road for the weak player and a road where courage pays pull against
+   each other. The calm way needs a price other than danger: this is the best argument for **stops and calm ways costing light** (not tested yet).
+
+The simulated planner is simple (it adds up what each stop is worth on average), so a person may gain more or less from the map than it does.
+
+## Open questions for the owner
+- Does light only show the road, or do stops also cost light (point 2 above)? Without a cost the map is nearly always lit.
+- How many paths: the prototype's 2–3 side by side, or fewer?
+- The shadow that follows in the dark, and the guard before the camp: now, later, or not at all?
+
+## To check next
+- Bring the careless player back to ~60 %: fewer or weaker fights early, a rest stop on some routes, or a gentler start (first 3 camps with short, simple paths).
+- Wagers rely on "a fight on every way" and warn at the last one (`wagerWarn`, `wagerLastFoes`): with paths, warn at the last fork that still leads to a fight.
+- Flee goes back to `room.parent`: with joined paths that must be the stop the party came from. Old saves in the middle of a trip need today's road until they come home.
+- The map panel (`js/expedition-map.js`) is small on a phone; the signpost must stay the main way to choose.

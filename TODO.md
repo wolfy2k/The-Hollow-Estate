@@ -5,6 +5,7 @@ Otevřené úkoly. Pravidla, která už platí, jsou v `docs/DESIGN-*.md`, namě
 1. **Konec hry a otevřené vyvážení** (dole): finální lokace, pozdní zlato. Hlavní směr.
 2. **Specializace domů:** nápad, zatím nerozhodnuto.
 3. **Putující Lucerna, Teplo / Mráz:** starší námět, z větší části překonaný.
+4. **Nová Cesta (pevné cesty mezi campy, světlo ukazuje, kam vidíš):** směr dohodnutý s vlastníkem, zatím jen analýza: `docs/PLAN-ROAD.md`.
 
 ---
 
