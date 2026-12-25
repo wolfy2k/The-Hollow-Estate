@@ -24,7 +24,7 @@ function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,
 /** A small stress bar with the number, and where an action would take it. */
 function pgStress(h,after){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
-  <span class="small">${Tx('Stress <b>{s}</b>{x}',{s,x:after!=null?` → ${Math.round(after)}`:''})}</span></div>`; }
+  <span class="small">${Tx('Stress {x}',{x:after==null?`<b>${s}</b>`:wasNow(s,Math.round(after),after>s)})}</span></div>`; }
 /** The house's own upgrade on one bar at the bottom of its page: its price, or while the builders are on it, what comes next week. */
 function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:upCost(u,job?!!job.cut:undefined);
  const busy=villageBusyWhy();
@@ -35,7 +35,8 @@ function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lv
     cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span>${
     cost&&!busy?visitNoteHTML('build'):''}</div>
   <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(villageJob()))
-   :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost)}`,act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
+   :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost,upCost(u,false))}`,
+    act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
    +needText(busy||(miss.length?Tx('Need {x}',{x:listAnd(miss)}):''))
    :uiBtn({size:'sm',label:Tx('Max level'),disabled:true})}</div></div>`; }
 /** Heroes in page order: those the house can help first (most stressed first), then the others. */
@@ -54,7 +55,7 @@ function pgReliefWhy(kind,h){ return h.resting?Tx('Resting'):kind==='abbey'&&h.w
 /** What the Tavern and Abbey cannot mend: the affliction of a hero, and who can ('' = none). */
 const pgAffNote=h=>h.affliction?`<span class="pg-prob"><span class="tag aff">${moodName(h.affliction)}</span><span class="small">${
  Tx('This eases stress only; the Sanitarium cures the affliction.')}</span></span>`:'';
-/** Tavern or Abbey page: every hero with stress to ease, now → after; those it cannot help this week are dimmed with the reason,
+/** Tavern or Abbey page: every hero with stress to ease, now and after; those it cannot help this week are dimmed with the reason,
     the calm ones are one line at the end. */
 function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?Tx('Drink'):Tx('Meditate');
@@ -102,8 +103,8 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
 /** One upgrade cell: level pips, the button (price), and what the next level gives. */
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
  return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelPips(lvl,max)}
-  ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({size:'sm',label:`${heroUpCost(h,key)}g`,act:HERO_UP[key].act,
-   a1:h.id,disabled:!!why,
+  ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({size:'sm',
+   label:wasNow(heroUpCost(h,key,true)+'g',heroUpCost(h,key)+'g'),act:HERO_UP[key].act,a1:h.id,disabled:!!why,
    aria:Tx('Upgrade {h}\'s {x}, {cost} gold',{...heroTF(h),x:HERO_UP[key].label.toLowerCase(),cost:heroUpCost(h,key)})})+needText(why)}
   ${maxed?'':`<span class="small pg-prev">${heroUpPreview(h,key)}</span>`}</div>`; }
 /** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells. */

@@ -32,13 +32,14 @@ function villagePopHTML(){ return UI.vTray&&!UI.vPlace?`<div class="vtray">${vil
     `site` = the builders are on it. */
 function villageTrayPlans(){ const h=villageHouses(),site=villageSiteId(),busy=villageBusyWhy()?Tx('builders busy'):'';
  const rank=p=>p.built?3:p.why?2:p.short?1:0;
- const houses=VBUILD.map(b=>({id:b.id,img:vHouseImg(b.id),n:b.n,d:b.d,c:h[b.id]?b.cost:villageCost(b.id),built:!!h[b.id],site:b.id===site,
-  why:!h[b.id]&&villageCost(b.id)?busy:''}));
+ const houses=VBUILD.map(b=>({id:b.id,img:vHouseImg(b.id),n:b.n,d:b.d,c:h[b.id]?b.cost:villageCost(b.id),full:b.cost,
+  built:!!h[b.id],site:b.id===site,why:!h[b.id]&&villageCost(b.id)?busy:''}));
  return [...houses,...worksPlans()].map(p=>({site:false,...p,short:p.built||p.why?0:Math.max(0,p.c-G.gold)}))
   .sort((a,b)=>rank(a)-rank(b)||a.c-b.c); }
 /** Plan tray over the map, three columns on a phone: each plan with its price, what is missing and what it gives. */
 function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
- const tag=p.built?`✓ ${Tx('Built')}`:p.site?Tx('Ready next week'):`${p.c?`${p.c}g`:Tx('Free')}${no?` <small>${no}</small>`:''}`;
+ const tag=p.built?`✓ ${Tx('Built')}`:p.site?Tx('Ready next week'):`${
+  p.c?wasNow(p.full+'g',p.c+'g'):Tx('Free')}${no?` <small>${no}</small>`:''}`;
  return `<button class="btn-flat vplan${p.built||p.site?' built':''}" ${no||p.built?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
   +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="vplan-t">${tag}</span><span class="vplan-d">${p.d}</span></button>`; })
  .join(''); }

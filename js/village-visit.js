@@ -191,7 +191,7 @@ function visitSwaps(max){ return ['crests','busts'].flatMap(k=>[max,max-2,max-4]
  ?{arg:'c'+n,t:Tx('{n} ◆ for {n} ♟',{n}),d:visitPurse(-n),btn:Tx('Swap')}
  :{arg:'b'+n,t:Tx('{n} ♟ for {n} ◆',{n}),d:visitPurse(n),btn:Tx('Swap')})); }
 /** The heirlooms before and after a swap (n crests more, n busts fewer). */
-const visitPurse=n=>`◆ ${G.crests} → ${G.crests+n} · ♟ ${G.busts} → ${G.busts-n}`;
+const visitPurse=n=>`◆ ${wasNow(G.crests,G.crests+n,n<0)} · ♟ ${wasNow(G.busts,G.busts-n,n>0)}`;
 /** Heroes the old soldier can train: home, below the last level, and calm enough for the drill. */
 function visitPupils(){ const n=TUNE.visits.who.soldier.stress;
  return G.roster.filter(h=>heroReady(h)&&xpProgress(h)).map(h=>({arg:h.id,hero:h,btn:Tx('Train'),

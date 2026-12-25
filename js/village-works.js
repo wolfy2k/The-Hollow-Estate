@@ -29,7 +29,7 @@ function worksStatus(){ if(worksIsSite(UI.vPlace))return Tx('Pick a plot outside
 /** The worksites for the Build tray (villageTrayPlans prices and sorts them with the houses). */
 function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length,busy=villageBusyWhy()?Tx('builders busy'):'';
  return Object.keys(T).map(id=>{ const W=WORKSITES[id],built=!!worksData().sites[id];
-  return {id,img:W.img,n:W.n,d:W.d,c:built?T[id].cost:workCost(id),built,site:villageSiteId()===id,
+  return {id,img:W.img,n:W.n,d:W.d,c:built?T[id].cost:workCost(id),full:T[id].cost,built,site:villageSiteId()===id,
    why:built?'':room?busy:Tx('No free plot')}; }); }
 /** The map pieces of the worksites: a lit plot while placing or moving, a site built or being built. An unbuilt plot is plain forest. */
 function worksMapHTML(geo){ const lit=worksLit();

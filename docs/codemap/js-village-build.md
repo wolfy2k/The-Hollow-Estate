@@ -1,3 +1,3 @@
-# js/village-build.js · 148 lines
+# js/village-build.js · 149 lines
 Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
-Functions: villageToolsHTML:12 villageStatusHTML:20 villagePopHTML:29 villageTrayPlans:33 villageTrayHTML:40 villageTrayStatus:46 villageBarRefresh:50 villageBuildOff:53 villageBuildOn:55 villageBuildBack:57 villageBuild:59 villagePlanList:63 villagePick:64 villageCancelPlace:71 villageDemolishAsk:73 villageGateLock:82 vCell:84 vGhost:87 vHideGhost:91 vCentred:93 vPlaceGhost:94 inWorld:96 vUnder:98 inWorldAt:99 vDrop:112 vTapGround:119
+Functions: villageToolsHTML:12 villageStatusHTML:20 villagePopHTML:29 villageTrayPlans:33 villageTrayHTML:40 villageTrayStatus:47 villageBarRefresh:51 villageBuildOff:54 villageBuildOn:56 villageBuildBack:58 villageBuild:60 villagePlanList:64 villagePick:65 villageCancelPlace:72 villageDemolishAsk:74 villageGateLock:83 vCell:85 vGhost:88 vHideGhost:92 vCentred:94 vPlaceGhost:95 inWorld:97 vUnder:99 inWorldAt:100 vDrop:113 vTapGround:120

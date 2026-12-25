@@ -150,6 +150,17 @@
       await meet('soldier'); G.roster[0].level = 0; G.roster[0].xp = xpForLevel(1) - 1; fig().click(); $('#modal-root [data-act="visitPick"]').click();
       return /Level 2/.test($('#modal-root .pg-mid').textContent) || 'no word on the next level: ' + $('#modal-root .pg-mid').textContent;
     });
+    await step('visits discounts: a lower price stands beside the old one crossed out, on the button and in the Build tray; without one nothing is crossed out', async () => {
+      const marks = sel => $$(sel).map(b => b.querySelector('s') ? `${b.querySelector('s').textContent}>${b.querySelector('ins').textContent}` : '-');
+      const forge = () => { villageHouse('smith'); const m = marks('#modal-root [data-act="upWeapon"]'); closeModal(); return m; };
+      await meet('carpenter'); G.roster[0].weapon = 0; G.roster[0].level = 0; if (forge().some(m => m !== '-')) return 'crossed out without a discount: ' + forge();
+      const h = G.roster[0], full = heroUpCost(h, 'weapon'); visitData().smith = G.week; const want = `${full}g>${heroUpCost(h, 'weapon')}g`;
+      if (heroUpCost(h, 'weapon', true) !== full || !forge().includes(want)) return `smith: ${forge()}, want ${want}`;
+      visitData().job = 'cheap'; G.crests = G.busts = 50; villageHouse('smith'); const up = marks('#modal-root [data-act="buyUpgrade"]')[0], was = vUpOf('smith').cost(G.upgrades.smith).crests; closeModal();
+      if (up !== `${was}>${upCost(vUpOf('smith')).crests}`) return 'upgrade: ' + up;
+      villageBuildOn(true); const m = marks('#vpop .vplan[data-a1="mine"] .vplan-t')[0], T = TUNE.works.sites.mine.cost; villageBuildOff(); render();
+      return m === `${T}g>${T * .75}g` || 'tray: ' + m;
+    });
     await step('visits board and gate: first tile of the Notice Board, counted beside Notices, not repeated at the Road Gate; the favours are listed', async () => {
       await meet('widow'); const n = unseenQuests().length; if (!new RegExp(String(n + 1)).test($('#vdock [data-act="villageToggleBoard"] .dock-n').textContent)) return 'Notices count';
       villageToggleBoard(); const first = $('#vboard-panel .need'); if (first.dataset.act !== 'villageVisit') return 'first tile: ' + first.textContent; first.click(); if (!$('#modal-root [data-vh="visit"]')) return 'the tile opens nothing';

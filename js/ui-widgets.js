@@ -143,11 +143,12 @@ function uiBtn(o){ const c=['btn'];
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
  const lbl=o.icon?barIcon(o.icon)+(o.label?`<span class="btn-lbl">${o.label}</span>`:''):o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
+/** A value that changes: what counted crossed out, beside it what counts now or after the tap (`worse`: in red instead of green).
+ *  The same value twice is written once, plainly. One meaning everywhere: docs/DESIGN-SYSTEM.md. */
+function wasNow(a,b,worse=false){ return String(a)===String(b)?String(b):`<s>${a}</s> <ins${worse?' class="worse"':''}>${b}</ins>`; }
 /** An offer that is its own button: its name over what it gives and costs. t: what the party does; fx: [kind '+' (gain) | '-' (cost) |
  *  '' (a note), words, how much of it the party has]; why: the reason it cannot be taken, under the button and never dimmed;
  *  brief: it cannot be taken and another one can: only its name, its price and the reason, on a quiet line, no button. */
-/** A value that changes: the old one crossed out before the new (offers; signposts draw the same, signRows). */
-function wasNow(a,b){ return `<s>${a}</s> <b>${b}</b>`; }
 function uiOffer({t,fx,why='',act,a1,brief=false}){
  if(brief)return `<p class="offer-off"><b>${t}</b> <span>${fx.filter(f=>f[0]==='-').map(f=>f[1]).join(' · ')}</span> ${needText(why)}</p>`;
  const kind={'+':['pos','+',Tx('Gain')],'-':['neg','−',Tx('Cost')],'':['inf','','']};

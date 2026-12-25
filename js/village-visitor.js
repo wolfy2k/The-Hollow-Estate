@@ -83,8 +83,8 @@ const visitOptHTML=o=>`<section class="visit-opt"><h3 class="cz">${o.t}</h3>${vi
   <div class="act">${needText(o.why)}${uiBtn({label:o.btn,act:o.rows?'visitPick':'visitTake',a1:o.id,disabled:!!o.why})}</div></section>`;
 /** A hero's way to the next level, before and after `n` XP. */
 function visitXpHTML(h,n){ const p=xpProgress(h),to=Math.min(p.need,p.have+n);
- return `<span class="small">${to>=p.need?Tx('XP <b>{a}</b> → {b} of {c}: Level {l}',{a:p.have,b:to,c:p.need,l:h.level+2})
-  :Tx('XP <b>{a}</b> → {b} of {c}',{a:p.have,b:to,c:p.need})}</span>`; }
+ const x=wasNow(p.have,to),c=p.need;
+ return `<span class="small">${to>=c?Tx('XP {x} of {c}: Level {l}',{x,c,l:h.level+2}):Tx('XP {x} of {c}',{x,c})}</span>`; }
 /** One row to pick from: what it is, what it means, its button. */
 const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>${t}</b><span class="small">${d}</span></div>
   <div class="act">${uiBtn({size:'sm',...btn,disabled:!!why})}${needText(why)}</div></div>`;
