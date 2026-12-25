@@ -11,25 +11,41 @@
 /** q: the jobs {key, step}; step(ms) works for about ms and tells whether it is done (or gives the jobs that follow from it, or
  *  null: it waits for the browser). bakes: while a prop is asked what it needs (aheadProp), the sprites it would have to paint;
  *  nest: >0 while a sprite is painted (campPaint); late: how many things were shown before they were ready; missed: those of them
- *  that no job was going to make. share: ms of a pause it may use, kept by aheadPace; beat: the pace of frames left alone;
- *  did: frames that may still pay for its last work (the browser paints it at the end of the next one). */
+ *  that no job was going to make. share: ms of a slice, kept by aheadPace; beat, busy: how long a frame takes on
+ *  average when left alone and after work; did: frames that may still pay for the last work (the browser paints it at the end of the
+ *  next one); hush: frames to leave alone now, to know the beat; owed: ms it may still use (a step can take longer than its slice,
+ *  then the next frames are left alone); turn: counts the slices. */
 const AHEAD={q:/** @type {{key:string,step:(ms:number)=>any}[]} */([]),on:false,nest:0,bakes:/** @type {any[]|null} */(null),late:0,
- share:4,beat:17,last:0,did:0,missed:/** @type {string[]} */([])};
+ share:4,beat:17,busy:17,last:0,did:0,hush:0,owed:0,turn:0,missed:/** @type {string[]} */([])};
 /** Something is on stage before it is ready. jobs: the kind of job that would have made it. */
 function aheadLate(what,due,jobs){ AHEAD.late++; if(due||AHEAD.q.some(j=>jobs.test(j.key))||AHEAD.missed.length>40)return;
  AHEAD.missed.push(what); }
 /** Add a job to the line, unless it stands there already. */
 function aheadJob(key,step){ if(!AHEAD.q.some(j=>j.key===key))AHEAD.q.push({key,step}); aheadGo(); }
-/** Told of every frame: when one comes late after work was done, the next pauses are used less (what is painted costs time again when
- *  the browser puts it on the canvas, and a slow phone is slow at that); while frames come in time, more. */
-function aheadPace(now){ const A=AHEAD,ms=now-A.last; A.last=now; if(ms<=0||ms>250)return;
- if(!A.did){ A.beat=clamp(Math.min(ms,A.beat*1.02),7,40); return; }
- A.did--; A.share=ms>A.beat*1.4?Math.max(1,A.share*.6):Math.min(8,A.share+.3); }
-/** Work off the line in the pauses between frames. */
-function aheadGo(){ if(AHEAD.on||!AHEAD.q.length)return; AHEAD.on=true; const w=/** @type {any} */(window);
- const go=d=>{ AHEAD.on=false; AHEAD.did=2;
-  const end=performance.now()+clamp(d&&d.timeRemaining?d.timeRemaining():4,1,scene().raf?AHEAD.share:16); // no stage yet: nothing moves
-  while(AHEAD.q.length&&performance.now()<end&&aheadStep(end-performance.now())); aheadGo(); };
+/** Told of every frame. Do frames after work take longer than frames left alone? Then the next pauses are used less (what is painted
+ *  costs time again when the browser puts it on the canvas, and a slow phone is slow at that); if not, more. Averages, for on a
+ *  phone that is slow by itself single frames come late all the time, whoever works. */
+function aheadPace(now){ const A=AHEAD,ms=now-A.last; A.last=now; if(ms<=0||ms>250)return; const at=clamp(ms,6,120);
+ if(!A.did){ A.beat+=(at-A.beat)*.15; if(A.hush)A.hush--; return; }
+ A.did--; A.busy+=(at-A.busy)*.15; const least=clamp(A.beat*.15,2.5,6); // less, and a slow phone met everything unprepared
+ A.share=A.busy>A.beat*1.08?Math.max(least,A.share*.85):Math.min(8,A.share+.2); }
+/** A slice of work right after a frame of the stage (called by its loop), a quarter as much while the party walks or fights.
+ *  Not in requestIdleCallback: a busy phone has next to no idle time to give, there one foe took four seconds. */
+function aheadFrame(){ const A=AHEAD; if(!A.q.length||A.hush)return;
+ A.owed=Math.min(12,A.owed+A.share*aheadPart()); if(A.owed<=0)return;
+ if(!_aheadMsg){ _aheadMsg=new MessageChannel(); _aheadMsg.port1.onmessage=()=>{ const t=performance.now(); A.did=2;
+  if(++A.turn%20===0)A.hush=4; aheadWork(Math.min(A.owed,A.share)); A.owed-=performance.now()-t; }; }
+ _aheadMsg.port2.postMessage(0); }
+/** Which part of the slice to use now. All of it while the party stands and reads the signpost; a quarter while it walks or fights,
+ *  when a late frame shows; nothing then for foes and the map, unless it walks to a fight. */
+function aheadPart(){ const s=scene(),leg=EXP&&EXP.roadLeg,T=/** @type {any} */(leg||s.transit);
+ if(!EXP||!T&&!EXP.combat&&!(s.walking>.05))return 1; const to=T&&T.to!=null?EXP.map.rooms[T.to]:null;
+ return to&&/battle|boss/.test(to.type)||!/^(figure:assets\/e-|map|mountains|burn)/.test(AHEAD.q[0].key)?.25:0; }
+let _aheadMsg=/** @type {MessageChannel|null} */(null);
+function aheadWork(ms){ const end=performance.now()+ms; while(AHEAD.q.length&&performance.now()<end&&aheadStep(end-performance.now())); }
+/** No stage yet, so nothing moves: work off the line in the pauses of the page. */
+function aheadGo(){ if(AHEAD.on||!AHEAD.q.length||scene().raf)return; AHEAD.on=true; const w=/** @type {any} */(window);
+ const go=()=>{ AHEAD.on=false; if(!scene().raf)aheadWork(16); aheadGo(); };
  if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:80}); else setTimeout(go,16); } // check-ok: not game flow
 /** One step of the first job; false: it has to wait. */
 function aheadStep(ms){ const j=AHEAD.q[0]; let r=/** @type {any} */(true);

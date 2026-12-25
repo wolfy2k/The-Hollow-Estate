@@ -46,21 +46,37 @@ function bgBleed(s){ const z=Math.min(1,s._camZoom||1),k=(1/z-1)/2,up=v=>Math.ce
  return {x:up(24+k*VW),y:up(80+k*VH)}; }
 /** The layers of a background that may rest. key: all its picture depends on. layer(name,y,h,draw) draws or shows one of them,
  *  darkened already; one with live lights on it (live, all above y=foot) is darkened down to there after they are drawn.
- *  veil(): what is left to darken after the last; dim(x,y): how much of its light a small live light over a layer keeps. */
-function bgLayers(ctx,name,key,a,wash=null){ const s=scene(),b=s.bgBlur||0,set=b===0||b===1,rest=atRest(name,key),mx=bgBleed(s).x;
- const k=RESTS[name]+(set?b:'~');
+ *  veil(): what is left to darken after the last; dim(x,y): how much of its light a small live light over a layer keeps.
+ *  slow: layers with much in them. Once the party has stood for a moment they are painted one by one, a few frames apart, while the
+ *  scene is still drawn directly, and shown when all are there; draw may be a list, then each entry has a frame of its own. */
+function bgLayers(ctx,name,key,a,wash=null,slow=false){ const s=scene(),b=s.bgBlur||0,set=b===0||b===1,same=atRest(name,key);
+ const mx=bgBleed(s).x,k=RESTS[name]+(set?b:'~'),R=BG_READY[name]||(BG_READY[name]={k:'',done:0,part:0,n:9,from:0}),now=performance.now();
+ if(!same||R.k!==k)Object.assign(R,{k,done:0,part:0,from:now+BG_WAIT});
+ const rest=same&&(!slow||R.done>=R.n); let i=0,made=!same||!slow||now<R.from;
  const dark=(g,own,y,h)=>{ g.save(); if(own)g.globalCompositeOperation='source-atop'; g.beginPath(); g.rect(-mx,y,VW+mx*2,h); g.clip();
   if(wash)wash(g); if(set)bgVeil(g,a,own); g.restore(); };
  return {rest,dim:(x,y)=>rest&&set?(1-a*bgStep()*stopAt(stepStops(),y/VH))*(1-edgeAt(x)):1,
-  layer(n,y,h,draw,live=null,foot=y){ if(!rest){ draw(ctx); if(live)live(); return; }
-   still(ctx,name+'.'+n,k,-mx,y,VW+mx*2,h,g=>{ draw(g); dark(g,true,foot,y+h-foot); },true);
+  layer(n,y,h,draw,live=null,foot=y){ const me=i++,D=Array.isArray(draw)?draw:[draw],last=g=>dark(g,true,foot,y+h-foot);
+   const all=g=>{ for(const f of D)f(g); last(g); };
+   if(!rest){ for(const f of D)f(ctx); if(live)live(); if(made||me!==R.done)return; made=true; R.from=now+BG_PACE;
+    const p=R.part,end=p===D.length-1,ok=stillMake(ctx,name+'.'+n,k,-mx,y,VW+mx*2,h,g=>{ D[p](g); if(end)last(g); },p>0,!end);
+    if(ok)R.done++; R.part=ok||end?0:p+1; return; } // not ok at the end: it holds an unfinished sprite, once more
+   still(ctx,name+'.'+n,k,-mx,y,VW+mx*2,h,all,true);
    if(live){ live(); dark(ctx,false,y,foot-y); } },
-  wash(){ if(wash&&!rest)wash(ctx); },veil(){ if(!rest||!set)bgVeil(ctx,a); }}; }
+  wash(){ if(wash&&!rest)wash(ctx); },veil(){ R.n=i; if(!rest||!set)bgVeil(ctx,a); }}; }
+/** By name: k the picture being kept, done how many of its n layers are painted, part of the next one, from: not before. */
+const BG_READY=/** @type {Record<string,{k:string,done:number,part:number,n:number,from:number}>} */({});
+const BG_WAIT=320,BG_PACE=80; // ms: from standing still to the first layer, from one to the next
+/** Is the background kept by now (or does nothing keep it)? */
+function bgKept(name){ const R=BG_READY[name]; return !!R&&R.done>=R.n; }
 /** Everything the layout decides, for the key of a still. */
 function stageKey(){ return [VW,VH,FLOOR,EFLOOR,L.stageTop,L.stageBot,L.sprite,L.spacing,L.doorFloor,PORTRAIT?1:0,SHORT?1:0].join(); }
+/** How much of the snow the phone has time for, 0..1: thinner and thinner from 24 to 36 ms a frame, so it never stops at a stroke. */
+function snowShare(s){ return clamp((36-(s.frameMs||16))/12,0,1); }
 /* Spawn drifting snow / dust particles. */
 function bgSnow(s,dt){
  // drifting snow / dust
- if(!reducedMotion()&&fxRandom()<.3*dt*60&&s.particles.length<420&&(s.frameMs||16)<26)s.particles.push({x:s.focusX+FR(-VW/2,VW/2),y:-8,vx:FR(-16,6),vy:FR(26,64),
+ if(!reducedMotion()&&fxRandom()<.3*dt*60*snowShare(s)&&s.particles.length<420)s.particles.push({
+  x:s.focusX+FR(-VW/2,VW/2),y:-8,vx:FR(-16,6),vy:FR(26,64),
   life:FR(3,6),max:6,col:'225,238,255',size:FR(.8,2.4),grav:0,snow:true});
 }

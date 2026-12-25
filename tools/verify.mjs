@@ -17,7 +17,7 @@ import { cpus } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* smoke.mjs matches tags by substring, so 'campaign' would also pull in the 'camp' (road) suite: use a tag unique to the suite. */
-const FILTER = { campaign: 'combat' };
+const FILTER = { campaign: ['combat'], road: ['exterior', 'ways', 'people', 'wager'] }; // a long suite runs in its parts, side by side
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
 const RULES = [
   /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
@@ -78,7 +78,8 @@ if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', cmd: 'npx', ar
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
-for (const s of wanted) tasks.push({ name: 'smoke ' + s, cmd: process.execPath, argv: ['tools/smoke.mjs', FILTER[s] || s, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
+for (const s of wanted) for (const part of FILTER[s] || [s]) tasks.push({ name: 'smoke ' + s + (FILTER[s] && FILTER[s][1] ? ' ' + part : ''),
+  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
 if (['road', 'visit', 'perf'].some(s => wanted.includes(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;

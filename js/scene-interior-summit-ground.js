@@ -70,7 +70,7 @@ function sumCairn(q,x,y,r,sd){ let yy=y;
 /** The landscape behind a clearing (replaces the room's walls and floor). */
 function drawSummitLand(ctx,t,dt){ const s=scene(),camX=s.camX||0,horY=extHorY(),band=summitBand(),rm=reducedMotion();
  const white=band===2?g=>{ g.fillStyle='rgba(150,160,174,.1)'; g.fillRect(-VW,-240,VW*3,VH+480); }:null; // the blizzard's white-out
- const B=bgLayers(ctx,'summit',[stageKey(),camX.toFixed(2),band].join('|'),.28,white),my=bgBleed(s).y,
+ const B=bgLayers(ctx,'summit',[stageKey(),camX.toFixed(2),band].join('|'),.28,white,true),my=bgBleed(s).y,
   top=Math.round(horY-sumFarTile(band,horY).height)+4;
  B.layer('far',-my,FLOOR+6+my,g=>sumFarStill(g,camX,band,horY),()=>sumFarLive(ctx,rm?0:t,camX,band,horY),
   Math.round(horY+sumHazeTile(band).height*.8));

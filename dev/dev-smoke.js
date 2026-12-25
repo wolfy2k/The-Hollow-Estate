@@ -52,7 +52,7 @@
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
       [['control', 'skills'], () => DEV.skillChecks(step)],
       [['control', 'foes'], () => DEV.foeChecks(step)],
-      [['road'], () => DEV.roadChecks(step)],
+      [['road', 'ways'], () => DEV.roadChecks(step)],
       [['road', 'people'], () => DEV.peopleChecks(step)],
       [['road', 'wager'], () => DEV.wagerChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],

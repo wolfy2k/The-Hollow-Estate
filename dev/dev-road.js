@@ -51,7 +51,7 @@
   /** The map is painted while the party stands, so opening it costs next to nothing; a road not seen is not in the picture at all. */
   async function mapAheadCheck() {
     await toExterior({}); EXP.torch = 30; EXP.map.rooms.forEach(r => { r.known = 0; }); updateHUD(); roadMapAhead();
-    if (!await waitFor(() => _roadLand.key === roadLandKey(roadMapView()), 8000)) return 'the map was not painted ahead';
+    if (!await waitFor(() => _roadLand.key === roadLandKey(roadMapView()), 30000)) return 'the map was not painted ahead'; // last in the line, after all foes
     const cv = _roadLand.cv; toggleMap(); const shown = $('#minimap .rm-land') === cv; toggleMap(); if (!shown) return 'opening the map painted it again';
     const V = roadMapView(), known = V.ways.every(w => w.stub || w.a.known || w.a === V.here); if (!known) return 'a way nobody has seen is on the map';
     const n = V.ways.length; EXP.torch = 100; updateHUD(); return roadMapView().ways.length > n || 'more light, no more ways';

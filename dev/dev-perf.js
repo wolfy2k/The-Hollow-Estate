@@ -62,6 +62,9 @@
   /* About a third above what the scenes cost today, phone or desktop. Raise one only for something the player really sees. */
   const BUDGET = { road: { screens: 8, gradients: 20, paths: 110, words: 3 }, walk: { screens: 11, gradients: 28, paths: 130, words: 5 },
     find: { screens: 11, gradients: 25, paths: 140, words: 3 }, room: { screens: 6, gradients: 16, paths: 70, words: 6 }, fight: { screens: 9, gradients: 8, paths: 100, words: 8 }, memory: 180 };
+  /** As much snow as the deep road ever has, all of it in the air at once. */
+  function storm() { const s = scene(); for (let i = s.particles.length; i < 430; i++) s.particles.push({ x: FR(0, VW), y: FR(0, VH), vx: FR(-125, -55), vy: FR(0, 9),
+    life: 9, max: 9, col: '232,242,255', size: FR(1, 2.8), grav: 0, snow: true }); }
   /** Is a frame within its budget? true, or what is over it. */
   function within(cost, max) { const over = Object.keys(max).filter(k => cost[k] > max[k]);
     return !over.length || over.map(k => `${k} ${cost[k]} > ${max[k]}`).join(', ') + ' a frame (docs/PERFORMANCE.md)'; }
@@ -111,7 +114,7 @@
     await step('frame budget: every camp and every find by the road', async () => {
       await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
       for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);
-        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); const r = within(await frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
+        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await waitFor(() => bgKept('road'), 4000); const r = within(await frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
       Object.assign(room, keep); return !bad.length || bad.join('; '); });
     await step('made ready ahead: nothing on the road, in the rooms or among the foes is first painted in view', async () => {
       const bad = [], see = async (where, things) => { for (const [name, set] of things) { const r = await shownLate(set); if (r) bad.push(`${where}, ${name}: ${r}`); } };
@@ -134,8 +137,22 @@
         if (keys.size !== 1) return `${m}: the stage was laid out ${keys.size} times: ${[...keys].join(' then ')}`; }
       return true; });
     await step('frame budget: the road, standing and walking', async () => {
-      await DEV.toExterior({}); await sleep(900); const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
-      const walk = within(await walkCost(), BUDGET.walk); return walk === true || 'walking: ' + walk; });
+      await DEV.toExterior({}); await sleep(300); await drain(); await waitFor(() => bgKept('road'), 4000);
+      const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
+      const walk = within(await walkCost(), BUDGET.walk); if (walk !== true) return 'walking: ' + walk;
+      EXP.depth = 9; await sleep(300); storm(); const deep = within(await walkCost(), BUDGET.walk); return deep === true || 'walking in a storm: ' + deep; });
+    await step('the party stops: the backdrop is kept one piece at a time, never all in one frame', async () => {
+      await DEV.toExterior({}); const real = window.stillPaint, big = /** @type {Record<number,string[]>} */ ({}), s = scene();
+      window.stillPaint = (q, ...a) => { const n = [...STILLS].find(e => e[1] === q); if (q.w * q.h > VW * 140) (big[STILL.frame] = big[STILL.frame] || []).push(n ? n[0] : '?');
+        return real(q, ...a); };
+      s.camX += 333; await sleep(60); const on = await waitFor(() => bgKept('road'), 6000); window.stillPaint = real; const at = Object.keys(big).map(Number);
+      if (!on) return 'never kept'; if (at.length < 4) return 'nothing to see: ' + JSON.stringify(big);
+      const crowd = at.find(f => big[f].length > 1 || big[f + 1]); return crowd === undefined || `frame ${crowd}: ${big[crowd]}, then ${big[crowd + 1] || '-'}`; });
+    await step('made ready ahead: a slow phone gets on with it too, a smooth one is not disturbed', async () => {
+      const keep = { ...AHEAD }, run = frame => { Object.assign(AHEAD, { share: 4, beat: 17, busy: 17, last: 0, did: 0, hush: 0 }); let t = 1000;
+        for (let i = 0; i < 400; i++) { const work = i % 4 > 1; if (work) AHEAD.did = 1; aheadPace(t += frame(i, work)); } return +AHEAD.share.toFixed(1); };
+      const got = { smooth: run(() => 16.7), slow: run(i => i % 3 ? 40 : 90), heavy: run((i, work) => work ? 33 : 16.7) }; Object.assign(AHEAD, keep);
+      return (got.smooth >= 7 && got.slow >= 4 && got.heavy <= 3 && got.heavy >= 2) || JSON.stringify(got); });
     await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
       const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900);
       const room = within(await frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;

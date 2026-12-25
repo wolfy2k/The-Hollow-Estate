@@ -107,8 +107,11 @@ const FXP=/** @type {Record<string,(ctx:CanvasRenderingContext2D,p:any,a:number)
  mote(ctx,p,a){ ctx.globalCompositeOperation='lighter'; fxStamp(ctx,p.col,p.x,p.y,p.size*2.6,a*.8);
   ctx.globalAlpha=a*.9; ctx.fillStyle='rgb(255,250,236)'; ctx.beginPath(); ctx.arc(p.x,p.y,p.size*.3,0,6.283); ctx.fill(); },
  dust(ctx,p,a){ fxStamp(ctx,p.col,p.x,p.y,p.size*2,a*.8,true); },
- snow(ctx,p,a){ ctx.globalAlpha=a*.8; if(p.size>1.9){ fxStamp(ctx,p.col,p.x,p.y,p.size*2.1,a*.85); return; } // near flakes are out of focus
-  ctx.fillStyle=`rgb(${p.col})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.size*.8,0,6.283); ctx.fill(); }});
+ snow(ctx,p,a){ if(p.size>1.9){ fxStamp(ctx,p.col,p.x,p.y,p.size*2.1,a*.85); return; } // near flakes are out of focus
+  const r=p.size*1.07; ctx.globalAlpha=a*.8; ctx.drawImage(fxDot(p.col),p.x-r,p.y-r,r*2,r*2); }}); // the dot fills 3/4 of its picture
+/** A crisp round dot. A storm is hundreds of flakes: copies of one small picture go to the GPU together, shapes one by one. */
+function fxDot(col){ const key='.'+col; if(FXGLOW[key])return FXGLOW[key]; const c=document.createElement('canvas'); c.width=c.height=8;
+ const g=c.getContext('2d'); g.fillStyle=`rgb(${col})`; g.beginPath(); g.arc(4,4,3,0,6.283); g.fill(); return FXGLOW[key]=c; }
 function fxParticles(ctx,s,t,dt){ s.particles=s.particles.filter(p=>p.life>0); ctx.save(); ctx.lineCap='round';
  for(const p of s.particles){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=(p.grav||0)*dt; if(p.vr)p.rot+=p.vr*dt;
   if(p.snow)p.x+=Math.sin(t*1.8+p.max*7)*22*dt;

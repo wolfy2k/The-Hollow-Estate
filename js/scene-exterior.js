@@ -54,19 +54,19 @@ function extSceneLights(s){
 function drawExteriorBG(ctx,t,dt){
  const s=scene(),camX=s.camX||0,horY=extHorY(),band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
  const camp=extCampAmount(s),my=bgBleed(s).y;
- const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp),.28,camp.amt>.01?g=>extCampWash(g,s,camp):null);
+ const B=bgLayers(ctx,'road',extRoadKey(s,camX,band,camp),.28,camp.amt>.01?g=>extCampWash(g,s,camp):null,true);
  B.layer('sky',-my,FLOOR+24+my,g=>extDrawSky(g,camX,band,horY),()=>extSkyLive(ctx,t,camX,band,horY),Math.round(horY)+24);
  const M=extMountainAt(camX,band),pk=Math.min(M.mTop,M.jTop)-2; B.layer('peaks',pk,FLOOR-pk+18,g=>extDrawMountains(g,camX,band));
  extDrawBeam(ctx,t,camX,band,B.dim);
  const top=Math.max(L.stageTop-24,Math.round(Math.min(horY-150,FLOOR-340)));
- B.layer('land',top,VH+my-top,g=>{ extDrawRidgesAndShafts(g,camX,band,horY); extDrawMidForest(g,camX,band); extDrawRoadside(g,s,camX);
-  extDrawRoad(g,s,camX); extDrawWater(g,camX,band); });
+ B.layer('land',top,VH+my-top,[g=>{ extDrawRidgesAndShafts(g,camX,band,horY); extDrawMidForest(g,camX,band); },
+  g=>extDrawRoadside(g,s,camX),g=>{ extDrawRoad(g,s,camX); extDrawWater(g,camX,band); }]);
  extStreamLive(ctx,t,s,camX,extMoonAt(camX,horY),extSceneLights(s),B.dim);
  B.layer('shore',FLOOR+2,152,g=>extDrawShore(g,camX,band));
  B.wash(); extCampAtmosphere(ctx,t,s,dt,camp,B.dim); B.veil();
  // stronger diagonal blizzard flakes in deeper bands
  bgSnow(s,dt);
- if(band>=1&&!reducedMotion()&&fxRandom()<(band===2?.85:.35)*dt*60&&s.particles.length<440&&(s.frameMs||16)<26){
+ if(band>=1&&!reducedMotion()&&fxRandom()<(band===2?.85:.35)*dt*60*snowShare(s)&&s.particles.length<440){
   s.particles.push({x:s.focusX+FR(-VW*.4,VW*.65),y:-8,vx:FR(band===2?-125:-55,band===2?-55:-18),
    vy:FR(band===2?78:42,band===2?148:88),life:FR(2.2,4.6),max:4.6,col:'232,242,255',size:FR(1.0,2.8),grav:0,snow:true});
  }
