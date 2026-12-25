@@ -78,7 +78,15 @@ function showExpeditionMenu(){ SFX.click();
 function setRowHTML(label,isOn,props,note=''){ const b=(on,t)=>({label:t,pressed:isOn===on,...props(on)});
  return `<div class="set-row"><span class="set-lab">${label}</span>${uiPick([b(true,Tx('On')),b(false,Tx('Off'))],label)}${
   note?`<span class="small set-note">${note}</span>`:''}</div>`; }
-function showSettings(){ SFX.click(); const st=settings();
+/** The right end of the version row: the Update button only when there is something newer (or nothing to compare: 'dev'). */
+function updateHTML(){ if(!updateAvailable())return '';
+ const btn=label=>uiBtn({label,act:'updateGame',disabled:updating}),own=gameVersion(),v=newestVersion;
+ if(updating)return btn(Tx('Updating…'));
+ if(own==='dev')return btn(Tx('Update'));
+ if(v===null)return `<span class="small">${Tx('Looking for a newer version…')}</span>`;
+ if(!v)return '';
+ return versionAfter(v,own)?btn(Tx('Update to {version}',{version:esc(v)})):`<span class="small">${Tx('Up to date')}</span>`; }
+function showSettings(){ SFX.click(); const st=settings(); if(!$('.set-list'))checkVersion(); // not again after each changed setting
  modal(`${uiHead(Tx('Settings'))}
  <p class="small">${Tx('Saved with your campaign in this browser.')}</p>
  <div class="set-list">
@@ -96,9 +104,9 @@ function showSettings(){ SFX.click(); const st=settings();
    ${fsBtn({},true)}
    <span class="small set-note">${Tx('{kbd}Hides the browser bars. The layout adapts to the display.',{kbd:kbd(`${
      Tx('Or press F.')} `,'')})}</span></div>`:''}
-  <div class="set-row"><span class="set-lab">${Tx('Game version')} <b class="set-ver">${esc(gameVersion())}</b></span>
-   ${updateAvailable()?`${uiBtn({label:updating?Tx('Updating…'):Tx('Update'),act:'updateGame',disabled:updating})}
-   <span class="small set-note">${Tx('Fetches the newest version and starts the game again. Your campaign is kept.')}</span>`:''}</div>
+  <div class="set-row"><span class="set-lab">${Tx('Game version')} <b class="set-ver">${esc(gameVersion())}</b>${
+    gameBuilt()?`<br><span class="small">${Tx('Released {when}',{when:gameBuilt()})}</span>`:''}</span>
+   <span class="set-upd" aria-live="polite">${updateHTML()}</span></div>
  </div>
  ${uiPageFoot(Tx('Done'))}`,'showSettings'); }
 /** The language choice in Settings: only once there is more than English to choose from. */

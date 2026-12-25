@@ -122,9 +122,14 @@ const UPDATED_KEY='hollow-estate-updated';
 let updating=false;
 /** Only a page from a server has a browser cache to renew (file:// always reads the disk). */
 function updateAvailable(){ return /^http/.test(location.protocol); }
-/** The version this page was deployed as ('1.122'), 'dev' when it never was (file://, a local server). */
-function gameVersion(){ const m=/** @type {HTMLMetaElement|null} */(document.querySelector('meta[name="game-version"]'));
- return m?m.content:'dev'; }
+/** What the deploy wrote into a <meta> of the page, '' when it never was deployed (file://, a local server). */
+const pageMeta=(name,doc=document)=>{ const m=/** @type {HTMLMetaElement|null} */(doc.querySelector(`meta[name="${name}"]`));
+ return m?m.content:''; };
+/** The version this page was deployed as ('1.122'), else 'dev'. */
+function gameVersion(){ return pageMeta('game-version')||'dev'; }
+/** When it was deployed, in the player's own time and language; '' for 'dev'. */
+function gameBuilt(){ const t=new Date(pageMeta('game-built'));
+ return isNaN(+t)?'':t.toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'}); }
 /** Every file of the game this browser may hold; the page itself comes first. `doc`: the page whose scripts count (the one just fetched:
     a changed script has a new address there, and its old one is of no use any more). */
 function gameFiles(doc=document){ const page=location.origin+location.pathname; let k=null; try{ k=sessionStorage.getItem('he-k'); }catch(e){}
@@ -134,19 +139,31 @@ function gameFiles(doc=document){ const page=location.origin+location.pathname; 
   ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>IMG[k].src), // drawn figures are no files, and reading one draws it
   ...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>!/[?&]v=/.test(u))])]
   .filter(u=>u&&u.startsWith(location.origin+'/')); }
+/** Ask the server about one file, past the browser's copy; `gone`: the file may no longer exist there. */
+async function askFile(u,gone=false){ const r=await fetch(u,{cache:'no-cache'});
+ if(!r.ok&&!(gone&&r.status===404))throw new Error(u+' '+r.status); return r; }
+/** The page as the server has it now. */
+async function newestPage(){ return new DOMParser().parseFromString(await (await askFile(gameFiles()[0])).text(),'text/html'); }
+/** The version on the server as far as we know: null = being asked, '' = no answer. */
+let newestVersion=/** @type {string|null} */('');
+/** Settings was opened: is there a newer version? One small request; the answer goes into its row. 'dev' is not compared. */
+async function checkVersion(){ if(!updateAvailable()||gameVersion()==='dev'||updating||newestVersion===null)return;
+ newestVersion=null; let v=''; try{ v=pageMeta('game-version',await newestPage()); }catch(e){}
+ newestVersion=v; const box=$('.set-upd'); if(box)box.innerHTML=updateHTML(); }
+/** Is version a ('1.130') newer than b ('1.99')? */
+function versionAfter(a,b){ const [m,n]=a.split('.').map(Number),[p,q]=b.split('.').map(Number); return m>p||m===p&&n>q; }
 /** Settings → Update. Without a connection nothing is reloaded and the game goes on. */
 async function updateGame(){ if(updating)return; updating=true; showSettings();
- try{ const ask=async(u,gone)=>{ const r=await fetch(u,{cache:'no-cache'}),body=await (gone?r.arrayBuffer():r.text());
-   if(!r.ok&&!(gone&&r.status===404))throw new Error(u+' '+r.status); return body; };
-  const page=new DOMParser().parseFromString(/** @type {string} */(await ask(gameFiles()[0],false)),'text/html');
-  await Promise.all(gameFiles(page).slice(1).map(u=>ask(u,true))); // a file the new version no longer has answers 404: fine
+ try{ const page=await newestPage();
+  // a file the new version no longer has answers 404: fine
+  await Promise.all(gameFiles(page).slice(1).map(async u=>(await askFile(u,true)).arrayBuffer()));
  }catch(e){ updating=false; if($('.set-list'))showSettings();
   toast(Tx('The server does not answer. Try again when you are online.')); return; }
  save(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
  location.reload(); }
-/** Boot, after an update: say which version runs now and when it was put on the server. */
+/** Boot, after an update: say which version runs now and when it was released. */
 function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sessionStorage.removeItem(UPDATED_KEY); }catch(e){ return; }
- const when=new Date(document.lastModified).toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'});
- toast(Tx('You have the newest version: {version} ({when}).',{version:esc(gameVersion()),when})); }
+ const version=esc(gameVersion()),when=gameBuilt();
+ toast(when?Tx('You have the newest version: {version} ({when}).',{version,when}):Tx('You have the newest version.')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen, updateGame});

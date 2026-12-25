@@ -75,10 +75,19 @@ function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=M
   {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds: {x} HP',{...who,x:wasNow(h.hp,h.hp+half)})],
    ['-',Tx('The patient takes {n} stress',{n:T.practiceStress})]],
    run:()=>{ treat(half,T.practiceStress); return Tx('“Interesting,” he says, far too often.'); }}]; }
-/** Nobody to cut: he sells a bandage. */
-function surgeonSale(x){ return {t:Tx('Buy a bandage'),fx:[['+',Tx('A bandage for the pack'),peopleHave('bandage')],peopleGold(x)],
- why:EXP.prov.bandage>=PROVISIONS.bandage.max?Tx('No room for more bandages'):peopleShort(x),
- run:()=>{ EXP.gold-=x; EXP.prov.bandage=(EXP.prov.bandage||0)+1; return Tx('He looks you over once more, clearly disappointed.'); }}; }
+/** He always sells a bandage as well, for later (`side`: it does not hide what he does for who cannot pay for the cure). */
+function surgeonSale(x){ const have=EXP.prov.bandage||0;
+ return {side:true,t:Tx('Buy a bandage'),fx:[['+',Tx('Bandages in the pack: {x}',{x:wasNow(have,have+1)})],peopleGold(x)],
+  why:have>=PROVISIONS.bandage.max?Tx('No room for more bandages'):peopleShort(x),
+  run:()=>{ EXP.gold-=x; EXP.prov.bandage=have+1; return Tx('He looks you over once more, clearly disappointed.'); }}; }
+/** No food for the soldier: he takes oil from the pack, and only without any the light of the lantern itself. */
+function soldierAlt(T){ const oil=EXP.prov.oil||0,at=Math.round(EXP.torch),taken=EXP.vanguard?Tx('Somebody already walks ahead of you'):'';
+ const gain=['+',Tx('He goes ahead: your next fight on a signpost is one step easier')];
+ return oil>=T.oil?{alt:true,t:Tx('Give him oil'),fx:[gain,['-',Tx('Lantern Oil in the pack: {x}',{x:wasNow(oil,oil-T.oil,true)})]],
+   why:taken,run:()=>{ EXP.prov.oil=oil-T.oil; EXP.vanguard=true; return Tx('He tucks the flask inside his coat and goes ahead.'); }}
+  :{alt:true,t:Tx('Share your light'),fx:[gain,['-',Tx('Light: {x}',{x:wasNow(at,Math.max(0,at-T.light),true)})]],
+   why:taken||(EXP.torch<T.light?Tx('The lantern is too low to share'):''),
+   run:()=>{ EXP.torch-=T.light; EXP.vanguard=true; return Tx('He lights his stub of a candle from yours and goes ahead.'); }}; }
 /** The smuggler's path: one more way on from this stop, straight to the camp the stretch ends at. */
 function openPath(){ const M=EXP.map,room=M.rooms[EXP.room],camp=stopsAhead(EXP.room).find(r=>r.type==='milestone');
  if(!camp)return;
@@ -149,23 +158,20 @@ Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
     fx:[basket,['-',Tx('{h} loses {n} HP to the ice',{...heroT(h),n})]],why:n<1?Tx('Nobody has the strength'):'',
     run:()=>{ h.hp-=n; return openBasket(); }}]; }},
  surgeon:{n:Tx('Barber-surgeon'),say:Tx('“Which of you is dying? No, do not tell me. I like to guess.”'),
-  opts:()=>{ const T=TUNE.people.surgeon,h=worstHurt(); return h?surgeonOpts(h,T):[surgeonSale(peoplePrice(T.bandage))]; }},
+  opts:()=>{ const T=TUNE.people.surgeon,h=worstHurt(); return (h?surgeonOpts(h,T):[]).concat(surgeonSale(peoplePrice(T.bandage))); }},
  soldier:{n:Tx('Stray soldier'),ok:at=>at.foes,
   say:Tx('“I do not beg. I am between wars. For a meal I walk ahead of you a while.”'),
   opts:()=>{ const T=TUNE.people.soldier; return [{t:Tx('Feed him'),
    fx:[['+',Tx('He goes ahead: your next fight on a signpost is one step easier')],peopleFood(T.food)],
    why:EXP.vanguard?Tx('Somebody already walks ahead of you'):peopleNeeds('food',T.food),
    run:()=>{ EXP.prov.food-=T.food; EXP.vanguard=true; return Tx('He eats standing, wipes the bowl with snow and is gone.'); }},
-   {alt:true,t:Tx('Share your light'),fx:[['+',Tx('He goes ahead: your next fight on a signpost is one step easier')],
-     ['-',Tx('{n} light',{n:T.light}),Tx('you have {n}',{n:Math.round(EXP.torch)})]],
-    why:EXP.vanguard?Tx('Somebody already walks ahead of you'):EXP.torch<T.light?Tx('The lantern is too low to share'):'',
-    run:()=>{ EXP.torch-=T.light; EXP.vanguard=true; return Tx('He lights his stub of a candle from yours and goes ahead.'); }}]; }}
+   soldierAlt(T)]; }}
 }));
 /* ---- The window ---- */
 function personHere(){ const r=EXP&&!EXP.over&&!EXP.combat&&!EXP.roadLeg&&EXP.map.rooms[EXP.room];
  return r&&r.type==='person'&&!r.cleared?r:null; }
 /** What this person offers now: something of the party's own instead of the price only when nothing else can be taken. */
-function personOpts(who){ const all=PEOPLE[who].opts(),main=all.filter(o=>!o.alt); return main.some(o=>!o.why)?main:all; }
+function personOpts(who){ const all=PEOPLE[who].opts(),main=all.filter(o=>!o.alt); return main.some(o=>!o.why&&!o.side)?main:all; }
 /** Speak to whoever stands here: a low sheet with their words and the offer; they themselves stay in sight above it (beside it when the
     screen is wide). Their line on the message panel goes, and a second tap of the same finger takes nothing. */
 function speakPerson(){ const r=personHere(); if(!r||scene().busy)return; SFX.click(); const P=PEOPLE[r.who],opts=personOpts(r.who);

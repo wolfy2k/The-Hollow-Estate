@@ -72,8 +72,8 @@
         const ok = {
           charcoal: () => EXP.prov.oil === oil + TUNE.people.charcoal.oil && EXP.torch === light, wounded: () => stopsAhead(EXP.room).every(x => x.known === 2),
           messenger: () => !!EXP.escort, smuggler: () => EXP.map.adj[EXP.room].length === exits + 1 && last.type === 'milestone',
-          scribe: () => EXP.winXp >= 1, hurdy: () => partyHeroes().every(h => h.stress === 50 - TUNE.people.hurdy.stress), ferry: () => true,
-          surgeon: () => partyHeroes()[2].hp === maxHp(partyHeroes()[2]), soldier: () => !!EXP.vanguard, gambler: () => !!EXP.wager
+          scribe: () => EXP.winXp === TUNE.people.scribe.xp, hurdy: () => partyHeroes().every(h => h.stress === 50 - TUNE.people.hurdy.stress), ferry: () => true,
+          surgeon: () => i ? EXP.prov.bandage === 4 && partyHeroes()[2].hp === 4 : partyHeroes()[2].hp === maxHp(partyHeroes()[2]), soldier: () => !!EXP.vanguard, gambler: () => !!EXP.wager
         }[who]();
         if (!ok) return `${who} ${i}: did not do what it said`;
       }
@@ -85,16 +85,18 @@
   async function altCheck() {
     const shown = who => { speakPerson(); const ts = $$('#modal-root .btn-offer').map(b => String(!b.disabled)).concat($$('#modal-root .offer-off').map(() => 'told')), cut = offersCut(); closeModal(); return cut || ts.join(); };
     for (const who of ['smuggler', 'scribe', 'ferry', 'surgeon', 'soldier']) {
-      const r = await meet(who); if (shown() !== 'true') return `${who}: a party that can pay sees ` + shown();
-      EXP.gold = 0; EXP.prov.food = 0; if (shown() !== 'true,told') return `${who}: a poor party sees ` + shown();
+      const r = await meet(who), more = who === 'surgeon'; if (shown() !== (more ? 'true,true' : 'true')) return `${who}: a party that can pay sees ` + shown();
+      EXP.gold = 0; EXP.prov.food = 0; if (shown() !== (more ? 'true,told,told' : 'true,told')) return `${who}: a poor party sees ` + shown();
       const hp = partyHeroes().map(h => h.hp), st = partyHeroes()[0].stress, light = EXP.torch, exits = EXP.map.adj[EXP.room].length, T = TUNE.people[who]; personTake(1);
       const now = partyHeroes(), ok = {
         smuggler: () => now[0].stress > st && EXP.map.adj[EXP.room].length === exits + 1, scribe: () => now[0].stress > st && EXP.winXp >= 1,
         ferry: () => now.filter((h, i) => h.hp < hp[i] && h.hp > 0).length === 1, surgeon: () => now[2].hp > hp[2] && now[2].hp < maxHp(now[2]) && now[2].stress > 50,
-        soldier: () => EXP.vanguard && EXP.torch === light - T.light
+        soldier: () => EXP.vanguard && EXP.torch === light && EXP.prov.oil === 3 - T.oil
       }[who]();
       if (!r.cleared || !ok) return who + ': the second offer did not do what it said';
     }
+    await meet('soldier'); EXP.prov.food = EXP.prov.oil = 0; const lit = EXP.torch; personTake(1); if (!EXP.vanguard || EXP.torch !== lit - TUNE.people.soldier.light) return 'without oil he takes no light';
+    await meet('surgeon'); EXP.gold = peoplePrice(TUNE.people.surgeon.bandage); if (personOpts('surgeon').filter(o => !o.why).length !== 2) return 'a bandage one can pay hides the free cure';
     await meet('charcoal'); EXP.prov.oil = PROVISIONS.oil.max; if (personOpts('charcoal').some(o => !o.why)) return 'she sells oil into a full pack';
     await meet('surgeon'); partyHeroes()[2].hp = maxHp(partyHeroes()[2]); const n = EXP.prov.bandage; personTake(0);
     return EXP.prov.bandage === n + 1 || 'with nobody hurt he sells no bandage';
