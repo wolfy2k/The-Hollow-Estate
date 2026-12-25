@@ -45,7 +45,7 @@ let _aheadMsg=/** @type {MessageChannel|null} */(null);
 function aheadWork(ms){ const end=performance.now()+ms; while(AHEAD.q.length&&performance.now()<end&&aheadStep(end-performance.now())); }
 /** No stage yet, so nothing moves: work off the line in the pauses of the page. */
 function aheadGo(){ if(AHEAD.on||!AHEAD.q.length||scene().raf)return; AHEAD.on=true; const w=/** @type {any} */(window);
- const go=()=>{ AHEAD.on=false; if(!scene().raf)aheadWork(16); aheadGo(); };
+ const go=idle=>{ AHEAD.on=false; if(!scene().raf)aheadWork(idle?clamp(idle.timeRemaining(),4,16):8); aheadGo(); };
  if(w.requestIdleCallback)w.requestIdleCallback(go,{timeout:80}); else setTimeout(go,16); } // check-ok: not game flow
 /** One step of the first job; false: it has to wait. */
 function aheadStep(ms){ const j=AHEAD.q[0]; let r=/** @type {any} */(true);
@@ -59,10 +59,10 @@ function aheadProp(key,draw){ aheadJob('prop:'+key,()=>{ const s=scene(),n=s._li
  const g=_aheadG||(_aheadG=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d'));
  g.save(); STILL.inside++;
  try{ draw(g); }finally{ g.restore(); STILL.inside--; AHEAD.bakes=null; if(s._lightQ)s._lightQ.length=n; }
- return list.map(b=>{ b.due=true; return{key:'bake:'+b.key,step:()=>campBakeStep(b)}; }); }); }
+ return list.map(b=>{ b.due=true; return{key:'bake:'+b.key,step:()=>campBakeStep(b)||(b.wide?null:false)}; }); }); }
 /** The party's own figures and the brushwork all objects share: lined up while the party packs, so the first steps are not disturbed. */
 function partyAhead(heroes){ if(!_layoutKey)setLayout(innerWidth,innerHeight); // before the first expedition: how tall will they stand?
- heroes.forEach(h=>pressAhead(`assets/h-${h.cls}.webp`,()=>pressFH(L.sprite,true)));
+ aheadJob('press',pressWarm); heroes.forEach(h=>pressAhead(`assets/h-${h.cls}.webp`,()=>pressFH(L.sprite,true)));
  aheadJob('brush',()=>paintTileStep()); }
 /** Line up all that may come next, soonest first. Call it whenever the party arrives somewhere, sets out or has won a fight.
  *  road: the find it will meet on the way; to: the room it walks to. */
@@ -75,11 +75,23 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  const posts=ext||summitOn();
  for(const r of rooms)aheadProp(r.id+r.type+(r.curio||'')+!!r.cleared,g=>{ if(posts)drawSignpost(g,0,r.id,0,false);
   if(ext)drawExteriorObject(g,0,r.id,0,false); else drawRoomObject(g,0,r.id,0,false); });
- if(!ext&&!summitOn())for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):EXP.room; intAhead(r.id,back);
+ if(!ext&&posts)summitAhead(rooms.map(r=>r.id));
+ if(!posts)for(const r of rooms){ const back=r.id===EXP.room?intBackId(r.id):EXP.room; intAhead(r.id,back);
   if(PORTRAIT&&!r.cleared&&/battle|boss/.test(r.type))intAhead(r.id,back,true); }
- aheadJob('burn',()=>!!burnField()); if(ext)aheadJob('mountains',extMountainAhead);
+ aheadJob('burn',()=>!!burnField()); if(ext)extCountryAhead();
  const foes=new Set(rooms.filter(r=>r.id!==EXP.room||!r.cleared).flatMap(foePool));
+ if(EXP.combatState)for(const e of EXP.combatState.enemies)foes.add(e.key); // a fight broken off by closing the game
  for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const {big,small}=ENEMIES[k];
   pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key:k,big,small}),false)); }
  if(ext)EXP.map.rooms.forEach(r=>{ if(r.who&&!r.visited)personPic(r.who); });
  if(ext&&!leg)roadMapAhead(); }
+/** While the title shows: get the saved game ready behind it, so Continue opens on a finished picture. The jobs see the save as if it
+ *  were loaded already; once the title is gone they are of no more use (startLoop and renderVillage line up their own, and take
+ *  over what is done). */
+function savedAhead(){ const g=load(); aheadJob('press',pressWarm); if(!g)return;
+ const there=f=>{ const g0=G,exp0=EXP,scr=UI.screen; G=g;
+  EXP=g.expedition&&!g.expedition.over?g.expedition:null; UI.screen=EXP?'expedition':'summary';
+  try{ return f(); }finally{ G=g0; EXP=exp0; UI.screen=scr; } };
+ const behind=j=>({key:j.key,step:ms=>{ if(UI.screen!=='title')return true; const r=there(()=>j.step(ms));
+  return Array.isArray(r)?r.map(behind):r; }});
+ there(()=>EXP?stageAhead():villageAhead()); AHEAD.q=[{key:'press',step:pressWarm},...AHEAD.q.filter(j=>j.key!=='press').map(behind)]; }
