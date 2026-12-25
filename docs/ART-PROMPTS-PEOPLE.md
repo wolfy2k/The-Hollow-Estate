@@ -9,6 +9,36 @@ They are living people, so they are painted like the **heroes** (clear ink outli
 2. Then one message per person. 3-4 variants of each, pick the one closest to the heroes. When a figure starts to look like the one before it, open a new chat and begin again from 1.
 3. PNG on white, named as in the heading. Cut with `python tools/cutout.py <png> assets/p-<name>.webp 640 900`.
 
+## All eight on one sheet (owner's wish; the separate messages below are the way to redo one of them)
+Upload the style picture with it. Ask for the largest size; a figure needs about 900 px of height. I cut the sheet into eight pictures.
+```
+Create ONE wide character sheet (landscape 16:9, highest resolution you can make) with EIGHT different characters for my dark gothic RPG, in 2 rows of 4.
+
+STYLE: the attached picture shows my heroes. Use it only as the style reference: the same hand-painted ink-and-paint look, dark ink outlines, rough brushwork, worn muted colours, realistic adult proportions. Do not copy these four people. The world is a snowbound old Bohemia between the late Middle Ages and the Thirty Years' War. No top hats, no modern clothes.
+
+RULES FOR EVERY CHARACTER:
+- full body from head to feet, all eight drawn at the same scale, both feet visible
+- every one faces LEFT in three-quarter view, standing calmly and waiting, not fighting
+- wide empty white space around each one: figures, tools and cloaks must never touch or overlap each other or the edge of the picture
+- ordinary living humans, tired and cold and a little strange: no monsters, no skull faces, no magic glow
+- thick winter clothes, a little snow and frost on shoulders and hats, light falling from the left
+- pure flat white background: no ground, no shadows under the feet, no scenery, no falling snow, no text, no numbers, no frames or lines between them
+
+TOP ROW, from left to right:
+1. The gambler: lean man of fifty, threadbare plum-coloured doublet and short cape, wide-brimmed hat with a broken feather, long grey scarf. Holds out an open palm with two bone dice, a folding gaming board at his hip, a thin polite smile.
+2. The charcoal burner: broad stooped woman of sixty, face black with soot, leather apron over a brown sheepskin coat, ember-orange kerchief, tall wicker basket of charcoal on her back. Holds up a small brass oil can with a long spout, a tiny lit amber lantern on her belt.
+3. The wounded traveller: pale young man leaning on a forked branch as a crutch, one leg wrapped in torn cloth, faded green travelling cloak, satchel with rolled maps. Holds out a crumpled hand-drawn map. No gore.
+4. The old messenger: very old, thin, bent man with a big white moustache, worn dark blue tabard with a faded coat of arms, brass post horn across his chest, a huge overfull leather mail bag with sealed letters. Both hands on a walking stick.
+
+BOTTOM ROW, from left to right:
+5. The smuggler: small wiry woman of thirty-five in a white-grey hooded cloak, mustard yellow scarf, a pack-frame with small barrels, bundles and snowshoes on her back. One finger on her lips, the other thumb pointing back over her shoulder, amused eyes.
+6. The barber-surgeon: tall gaunt unshaven man of forty-five with small round spectacles, long bottle-green coat with rolled-up sleeves, stained linen apron, an open wooden case with tools and brown bottles hanging in front of him. Holds up a curved needle with thread and looks at it.
+7. The soldier without a company: big man of forty with a grey-streaked beard, worn leather buff coat, dented breastplate, torn brick-red sash, rolled blanket over the shoulder, rags round his boots. Leans on a pike with a broken tip, no taller than one head above him, and holds out an empty tin bowl.
+8. The blind hurdy-gurdy man: stout old man with a wooden leg, patched dark brown coat, too many scarves, fur cap, a cloth tied over his eyes, a tame raven on his shoulder. Plays a carved hurdy-gurdy with peeling gold and dark red ornaments, a smile a little too wide.
+
+Eight people, eight clearly different silhouettes, no one repeated, nothing else in the picture.
+```
+
 ## First message
 ```
 I am making characters for a dark gothic RPG set in a snowbound old Bohemia, a dark fairy-tale time between the late Middle Ages and the Thirty Years' War, at night. No top hats, no bowler hats, no modern uniforms. The attached picture shows my heroes. Use it ONLY as the style reference: same
