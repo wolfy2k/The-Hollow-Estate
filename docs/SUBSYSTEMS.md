@@ -8,8 +8,9 @@
 
 ## Rules
 - **Layout**: `PORTRAIT` (phone) stacks the rows vertically; `SHORT` is short landscape. Always check both.
-  Staging anchors to a FIXED reference dock (`--dock-ref`, and `--dock-ref-explore` for phone exploration), never the live dock
-  height: a shorter dock shows painted ground, a taller one overlays the foreground, heroes never jump. Keep phone docks to 2 rows (walking: the belt, ways on | supplies, is always the bottom row, like the fight belt; the cards for what to do here stand above it; at a camp no taller than ~115 px, or the message panel jumps up over the signpost. A word that does not fit is dropped for its icon, never cut).
+  Staging anchors to a FIXED reference dock (`--dock-ref`), never the live dock
+  height: a shorter dock shows painted ground, a taller one overlays the foreground, heroes never jump. An upright phone walks on the lines it fights on (`fightBars`, `layoutPortraitRows`; the room's walls and doors too: `L.walk`, the figure's height while
+  walking), so nothing but the figures' size (`L.sprite`) changes when a fight begins (owner, 2026-12). Keep phone docks to 2 rows (walking: the belt, ways on | supplies, is always the bottom row, like the fight belt; the cards for what to do here stand above it; at a camp no taller than ~115 px, or the message panel jumps up over the signpost. A word that does not fit is dropped for its icon, never cut).
 - **Quiet bars** (owner, 2026-12; the whole system: `docs/DESIGN-SYSTEM.md`): top bar and dock, on the road and in the village (`#vdock`), are one flat dark strip each, edge to edge (`--bar-bg`, `--bar-line` where it meets the scene, `--bar-rule` between groups).
   Controls on them are `uiBtn({flat:true})` (`.btn-flat`; an icon over one word: `pouchBtn`): no plate, no frame, no medallion ring. No action is louder than its neighbours: the place's main action (`.act-card.main`:
   Investigate, Loot, Face Them) has gold lettering only, and a frame means "selected" (skill cards). The dock's strip comes and goes with its buttons; a tap on it beside a button does nothing. Fight actions are `combatBelt` (`scene-skillbar`);
@@ -55,7 +56,7 @@ Owner's rule: **one panel, one message at a time.** Every sentence of an expedit
 (`js/scene-message.js`); the dock holds only controls, figures carry only numbers and states (no skill names, barks or sentences as floaters).
 - Look: a notice strip from edge to edge (`docs/DESIGN-SYSTEM.md`), glass like the bars, denser where it lies over figures. Place: hanging from
   the top bar on wide screens; on upright phones standing on the dock, sliding up when buttons come; larger type in a fight when it fits (`msgPlace`,
-  class `.low`; `--dock-ref-explore` keeps the party as high as in a fight so there is room). When the dock's buttons leave no room there (your
+  class `.low`; the party stands as high as in a fight, so there is room). When the dock's buttons leave no room there (your
   turn) it is a band just above the party's plates (`--msg-y`, `setLayout`; `layoutPortraitCombat` keeps the band free). Buttons that rise where
   a message was just read take no taps for 250 ms (`dockHold`). A phone on its side: on the dock in a fight, under the top bar while walking.
   An open map, pack or lantern on a wide screen: an event goes to the dock.

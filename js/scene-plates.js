@@ -162,7 +162,7 @@ function drawPlate(ctx,o){ const w=clamp(L.spacing-8,56,112),pm=plateMetrics(),u
  const chipsH=(o.chips&&o.chips.length)||o.reserve?pm.chipH+3:0;
  const nameH=o.reserve&&PORTRAIT?L.name:ns;
  const hgt=o.reserve&&PORTRAIT?combatPlateHeight(u.side):4+nameH+3+barsH+chipsH+4;
- const bottom=o.headY-(o.reserve&&compactCombatRanks()?8:13);
+ const bottom=o.headY-(o.reserve&&compactCombatRanks()?8:PORTRAIT&&o.reserve?11:13);
  const top=Math.max(L.stageTop+3,bottom-hgt); // never slide under the top bar
  // a plate never leaves the screen, even for an edge-rank figure
  const px=clamp(o.x,w/2+4,Math.max(w/2+4,VW-w/2-4))+(o.dx||0);

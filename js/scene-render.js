@@ -147,7 +147,7 @@ function sceneCamera(s,dt){
     In combat the shift instead settles to the reference framing during
     the ambush and then holds still for the whole fight: the dock may
     compact and expand, the scene does not ride with it. */
- // phone exploration: the dock overlays a fixed stage (--dock-ref-explore), so the scene never eases with its height either
+ // phone exploration: the dock overlays a fixed stage (the fight's), so the scene never eases with its height either
  const shiftTarget=EXP.combat||PORTRAIT?0:clamp((VH-L.dock)-FLOOR-40,0,54);
  const shiftRate=EXP.combat?2.2:(shiftTarget<(s.stageShift||0)?1.35:.95);
  s.stageShift=(s.stageShift||0)+(shiftTarget-(s.stageShift||0))

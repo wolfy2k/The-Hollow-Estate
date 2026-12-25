@@ -685,6 +685,20 @@
       const ok = await waitFor(() => low() && Math.abs(edge()) < 1.5, 4000) || 'on the march: ' + edge() + ' px under the panel';
       await waitFor(() => !scene().busy, 15000); return ok;
     });
+    await step('a fight begins, upright phone: the ground, the upper row and the room stay where they are', async () => {
+      if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
+      const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const lines = () => [L.stageTop, FLOOR, EFLOOR, isExterior() ? extHorY() : intGeo().key].join(' ');
+      for (const [where, go] of /** @type {[string, () => any][]} */ ([['road', () => toExterior({ depth: '2' })], ['estate', () => toExplore({})]])) {
+        await go(); await waitFor(() => !scene().busy, 4000); await frame();
+        const walking = lines(), tall = L.sprite; enterRoomCombat(isExterior() ? { roadAmbush: true } : undefined); await frame();
+        if (!EXP.combat || !$('.game-shell.in-combat')) return where + ': no fight';
+        if (lines() !== walking) return `${where}: ${walking} -> ${lines()}`;
+        if (L.sprite < tall * .8) return `${where}: figures shrink from ${tall | 0} to ${L.sprite | 0} px`;
+        await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 12000);
+      }
+      return true;
+    });
     await step('camps: the Ride Home card shows the same total as its panel', async () => {
       await toExterior({ camp: '1' }); const card = () => $('#action-bar [data-act="askRideHome"]');
       EXP.gold = 1090; EXP.crests = 0; EXP.busts = 0; EXP.loot = []; updateHUD();

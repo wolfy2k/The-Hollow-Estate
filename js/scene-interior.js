@@ -11,8 +11,8 @@ function intOn(){ return !!EXP&&!isExterior(); }
  *  @type {any} */
 let _intGeo=null;
 function intGeo(){
- const cb=!!EXP.combat,top=L.stageTop;
- const J=Math.round(PORTRAIT?EFLOOR+(cb?-16:12):FLOOR-clamp(VH*.13,44,120));
+ const top=L.stageTop; // the same in a fight and out of it: the room does not move when foes come
+ const J=Math.round(PORTRAIT?EFLOOR-16:FLOOR-clamp(VH*.13,44,120));
  const key=`${VW},${VH},${top},${J},${Math.round(FLOOR)}`;
  if(_intGeo&&_intGeo.key===key)return _intGeo;
  // phone: the party stands far below the wall, so the eye is level with the ceiling; a lower eye makes the floor swell
@@ -59,11 +59,11 @@ function intDoors(roomId,back){ const g=intGeo(),key=`${roomId}|${back}|${g.key}
  out.forEach(d=>{ if(d.kind!=='wall'){ d.w=Math.round(h*.5); d.h=h; } });
  if(_intSlots.size>40)_intSlots.clear();
  _intSlots.set(key,{map:EXP.map,list:out}); return out; }
-/** Door height: a head taller than a figure on that row (phones: the upper row's figures), never a gate. */
-function intDoorH(g){ return PORTRAIT?clamp(L.sprite*.95,74,g.U*.7):clamp(g.U*.64,88,330); }
+/** Door height: a head taller than a figure on that row (phones: the party as it walks, in a fight too), never a gate. */
+function intDoorH(g){ return PORTRAIT?clamp(L.walk*.95,74,g.U*.7):clamp(g.U*.64,88,330); }
 /** Doors of the back wall: spread over the free zones, clear of the room's object. */
 function intWallSlots(g,cur,ids){ const n=ids.length; if(!n)return [];
- const k=clamp(L.sprite/272,.52,1.18),ox=roomObjX(cur.type),obj=intHasObj(cur)||cur.type==='boss';
+ const k=clamp(L.walk/272,.52,1.18),ox=roomObjX(cur.type),obj=intHasObj(cur)||cur.type==='boss';
  const z0=PORTRAIT?g.xL+10:VW*.515,z1=g.xR-(PORTRAIT?4:16),ideal=PORTRAIT?intDoorH(g)*.46:clamp(VW*.1,66,160);
  let zones=[[z0,z1]];
  if(obj)zones=PORTRAIT?[[ox+74*k,z1]]:[[z0,ox-104*k],[ox+104*k,z1]].filter(z=>z[1]-z[0]>ideal*.7);

@@ -6,8 +6,7 @@
    preview or resting message can cover a character, a door
    threshold or the floor band. JS measures both rows and stages the
    fight in the space that remains, in real screen pixels. */
-.game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:154px;
- --dock-ref-explore:130px;--dock-text-explore:90} /* phone, walking: fixed stage reserve; the bottom-up dock overlays the ground below the feet (see setLayout) */
+.game-shell{position:fixed;inset:0;z-index:70;background:#05080d;overflow:hidden;font-family:'Crimson Pro',Georgia,serif;--dock-ref:154px}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #topbar,#dock{text-shadow:0 1px 2px rgba(0,0,0,.75)} /* words on glass, over bright snow too */
 #topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
@@ -504,7 +503,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  /* Phone, outside a fight: a bottom-anchored stack over a soft fade, like the desktop and fight docks. The bottom button row
     always sits at the same place near the bottom edge, a second row stacks above it, the narration line sits just above the
     buttons; a lone hint takes the button row's place. Sized to its content, never centred in a box; the scene does not follow
-    it (setLayout anchors to the fixed --dock-ref-explore), and new content only rises in (dockIn). */
+    it (setLayout stands the party on the lines of a fight), and new content only rises in (dockIn). */
  .game-shell:not(.in-combat) #dock{justify-content:flex-end}
  .game-shell:not(.in-combat) #dock #midstrip{height:auto;padding-bottom:4px;transition:none}
  .game-shell:not(.in-combat) #midstrip>:is(#preview,#action-bar){position:relative;inset:auto}
@@ -567,7 +566,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 
 /* ===== Portrait Combat & 2x2 Skill Grid ===== */
 @media (orientation:portrait){
- .game-shell{--dock-ref:160px}
  #skill-bar{
   height:64px;grid-template-columns:none;grid-auto-flow:column;
   grid-auto-columns:minmax(132px,1fr);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
@@ -586,7 +584,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 }
 @media (pointer:coarse){.skill-card .sk-key{display:none}.skill-card .sk-name{padding-right:0}}
 @media (orientation:portrait) and (max-width:600px){
- .game-shell{--dock-ref:218px;--dock-text:132;--dock-ref-explore:176px} /* walking: the party stands as high as in a fight */
+ .game-shell{--dock-text:165} /* what the player-turn dock grows by at Text size 2 */
  #skill-bar{
   height:calc(120px*var(--ts,1));
   grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;grid-auto-rows:1fr;
@@ -622,7 +620,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .in-combat #loot-tray,.in-combat #btn-retreat,.in-combat #btn-map,.in-combat [data-act="toggleMap"]{display:none}
 }
 @media (orientation:portrait) and (max-width:600px){
- .game-shell.in-combat{--dock-ref:183px}
+ .game-shell.in-combat{--dock-ref:172px}
 }
 /* Fullscreen on a phone with a camera in the middle of its top edge: the first row stands beside the camera, like the village's bar, and only
    what the cutout reaches below that 44px row stays empty. So nothing of the row may lie in the middle (--cam to each side of it). Large text

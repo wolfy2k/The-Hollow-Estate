@@ -60,8 +60,8 @@ Once it was painted into the layers, so after every fight and every decision the
 
 ## Made ready ahead (`scene-ahead.js`)
 `stageAhead()` is called when the party arrives, sets out or has won a fight. It lines up, soonest needed first: the party's parts, every object that can come
-into view (it runs the object's drawing code once into nowhere, which tells the sprites it needs), the rooms next door, also with the measures of a
-fight where foes wait (`asInFight`), the mountains of the next region and all foes `foePool` names.
+into view (it runs the object's drawing code once into nowhere, which tells the sprites it needs), the rooms next door (they stand the same in a
+fight), the mountains of the next region and all foes `foePool` names.
 - A new object needs nothing: if `drawExteriorObject` / `drawRoomObject` draws it with `campBake`, it is ready in time. A new source of foes goes into `foePool` (`combat.js`).
 - **The figure press** (`pressWarm`) is made ready in the same line, first of all, from the title on: its programs are compiled beside the game and pressed once
   unseen. Its canvas gets its full size *before* its WebGL context (`pressRoom`) and only ever grows: setting `width` or `height` of a WebGL canvas makes the page wait until

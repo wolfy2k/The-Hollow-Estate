@@ -15,7 +15,7 @@
    enemies on an upper line, heroes on a lower one, open ground
    between. Landscape: heroes left, enemies right, same floor. */
 let VW=1280,VH=720,FLOOR=560,EFLOOR=560,PORTRAIT=false,SHORT=false;
-let L={efloor:0,msgY:0,top:52,dock:150,dockRef:150,sprite:300,spacing:150,gap:230,rankDy:16,name:14,
+let L={efloor:0,msgY:0,top:52,dock:150,dockRef:150,sprite:300,walk:300,spacing:150,gap:230,rankDy:16,name:14,
  doorFloor:560,objFloor:560,stageTop:52,stageBot:570,centerX:640};
 const RANK_SCALE=[1,.99,.98,.97];
  // ≤3% — a depth whisper, feet stay level
@@ -43,15 +43,17 @@ function setLayout(w,h){
  const wasPortrait=PORTRAIT,oldW=VW;
  VW=w;VH=h;PORTRAIT=portrait;SHORT=short;
  L.top=top; L.dock=dock; barSizes();
- L.dockRef=dockReference(combat,shell,dk);
- L.stageTop=L.top; L.stageBot=h-L.dockRef; L.centerX=w/2;
+ // an upright phone walks on the very lines it fights on: a fight begins and the scene stays where it is
+ const fighting=combat&&!!shell&&shell.classList.contains('in-combat'),bars=PORTRAIT&&!fighting?fightBars(shell,tb,dk):null;
+ L.dockRef=bars?bars.ref:dockReference(shell,dk);
+ L.stageTop=bars?bars.top:L.top; L.stageBot=h-L.dockRef; L.centerX=w/2;
  layoutStage(w); if(shell)shell.style.setProperty('--msg-y',L.msgY+'px');
- if(combat&&shell&&shell.classList.contains('in-combat'))Object.assign(FIGHT_BARS,{key:barsKey(),top,ref:L.dockRef});
+ if(fighting)Object.assign(FIGHT_BARS,{key:barsKey(),top,ref:L.dockRef});
  layoutCamera(w,wasPortrait,oldW);
  msgPlace(true);
 }
 /** Room kept for the dock below the stage. */
-function dockReference(combat,shell,dk){
+function dockReference(shell,dk){
  /* Combat staging anchors to the REFERENCE dock (--dock-ref: the
     player-turn dock height for this orientation, plus the safe-area
     padding the live dock carries), never to the dock's live height.
@@ -60,25 +62,18 @@ function dockReference(combat,shell,dk){
     while the ground line stays exactly where the player turn put it. */
  let dockRef=PORTRAIT?150:SHORT?112:150;
  if(shell&&dk){ const cs=getComputedStyle(shell);
-  /* Portrait exploration has no skill grid, so it has its own, smaller reference (--dock-ref-explore: the
-     two button rows). Like combat it is FIXED: a shorter dock shows painted road under
-     the feet, a taller one overlays the foreground, and the heroes never jump between dock states. */
-  const ex=PORTRAIT&&!combat,v=n=>cs.getPropertyValue(n);
-  const ref=parseFloat(v(ex?'--dock-ref-explore':'--dock-ref'));
-  const scaled=parseFloat(v(ex?'--dock-text-explore':'--dock-text'))||0;
+  const ref=parseFloat(cs.getPropertyValue('--dock-ref')),scaled=parseFloat(cs.getPropertyValue('--dock-text'))||0;
   const text=(G&&G.settings&&G.settings.text)||1;
   const pad=parseFloat(getComputedStyle(dk).paddingBottom)||0;
   if(ref>0)dockRef=ref+scaled*(text-1)+pad; }
  return dockRef; }
 const FIGHT_BARS={key:'',top:0,ref:0}; // the top bar and the dock's room in a fight, for this window and text size
-const barsKey=()=>[VW,VH,(G&&G.settings&&G.settings.text)||1].join();
-/** Run fn as if the party stood in a fight: its layout, without showing it. Rooms are painted for it ahead (scene-interior-art.js). */
-function asInFight(fn){ const shell=$('.game-shell'),tb=$('#topbar'),dk=$('#dock'); if(!shell||!tb||!dk||EXP.combat)return fn();
+const barsKey=()=>[VW,VH,!!fsElement(),(G&&G.settings&&G.settings.text)||1].join();
+/** The same two outside a fight: measured once per window with the shell dressed for a fight, never shown. */
+function fightBars(shell,tb,dk){ if(!shell||!tb||!dk)return null;
  if(FIGHT_BARS.key!==barsKey()){ shell.classList.add('in-combat');
-  Object.assign(FIGHT_BARS,{key:barsKey(),top:tb.offsetHeight,ref:dockReference(true,shell,dk)}); shell.classList.remove('in-combat'); }
- const keep={...L},f=FLOOR,e=EFLOOR; EXP.combat=/** @type {any} */({heroes:[],enemies:[]});
- try{ L.top=L.stageTop=FIGHT_BARS.top; L.dockRef=FIGHT_BARS.ref; L.stageBot=VH-L.dockRef; layoutStage(VW); return fn(); }
- finally{ EXP.combat=null; Object.assign(L,keep); FLOOR=f; EFLOOR=e; } }
+  Object.assign(FIGHT_BARS,{key:barsKey(),top:tb.offsetHeight,ref:dockReference(shell,dk)}); shell.classList.remove('in-combat'); }
+ return FIGHT_BARS; }
 /** Only the dock grew or shrank (it slides at every turn, a frame at a time): the message above it moves along, nothing else. */
 function layoutDock(dock){ L.dock=dock; barSizes(); msgPlace(true); }
 /** The heights of the two bars, told to the two panels that stand on them; on the shell every element of the HUD would be restyled. */
@@ -92,43 +87,38 @@ function layoutStage(w){
  if(!PORTRAIT){
   FLOOR=EFLOOR=L.stageBot-35;
   L.gap=L.spacing*2; // a clear no-man's-land between the lines (was 1.55)
-  L.sprite=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
+  L.sprite=L.walk=clamp(Math.min(FLOOR-L.stageTop-56,L.spacing*1.74),SHORT?72:104,330);
  }else{
-  // the enemy row gets close to an even share with the party (each side: plate + figure), so
-  // enemies are not squeezed to thumbnails under their plates on a phone-height stage
-  EFLOOR=L.stageTop+staging*.385;
-  FLOOR=L.stageBot-34;
-  L.efloor=L.stageTop+Math.max(staging*.385,(staging-44)*.455);
-  // narrow enough that all four sprites AND their plates fit the width
-  // with margin (412px phone: spacing ~84, edge plates end ~40px inside)
-  L.gap=FLOOR-EFLOOR;
-  // Short portrait stages must shrink figures rather than stack both sides' plates over one another.
-  const plateRoom=124+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1);
-  L.sprite=clamp(Math.min(L.efloor-L.stageTop-54,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
-  if(EXP&&EXP.combat)layoutPortraitCombat(staging);
+  layoutPortraitRows(staging);
+  // Walking, the upper row has no plates, so the figures stand taller; short stages shrink them rather than stack plates over one another.
+  const plateRoom=124+60*Math.max(0,((G&&G.settings&&G.settings.text)||1)-1),fight=EXP&&EXP.combat;
+  L.walk=clamp(Math.min(L.efloor-L.stageTop-48,(FLOOR-L.efloor)-plateRoom,L.spacing*2.12),44,240);
+  if(!fight)L.sprite=L.walk;
   // with buttons below (msgPlace) the message panel ends just above the party's plates and grows upwards: they are never covered
-  const head=EXP&&EXP.combat?combatPlateHeight('hero')+(compactCombatRanks()?8:11):84;
+  const head=fight?combatPlateHeight('hero')+(compactCombatRanks()?8:9):84;
   L.msgY=Math.round(FLOOR-L.sprite-head-4);
  }
  L.rankDy=0; // ranks share one ground line — no height ramp
  L.doorFloor=PORTRAIT?EFLOOR+34:FLOOR;
  L.objFloor=PORTRAIT?EFLOOR+38:FLOOR;
 }
-/* Budget both complete rows: plate + head clearance + figure + rank badge, then the central gap
-   the message panel is read in: wide enough for an event on a normal phone, for a quiet line on a very short one. */
-function layoutPortraitCombat(staging){
- const headGap=compactCombatRanks()?8:11;
+/* Both ground lines, of a fight and of the walk alike, and the figures of a fight. Budget both complete rows: plate + head
+   clearance + figure + rank badge, then the central gap the message panel is read in: wide enough for an event on a normal
+   phone, for a quiet line on a very short one. The enemy row gets an even share with the party. */
+function layoutPortraitRows(staging){
+ const compact=compactCombatRanks(),headGap=compact?8:9;
  const heroHead=combatPlateHeight('hero')+headGap,enemyHead=combatPlateHeight('enemy')+headGap;
- const gap=clamp(staging*.118,40,70),badge=compactCombatRanks()?10:36,bottom=compactCombatRanks()?14:39;
+ const gap=clamp(staging*.1,40,60),badge=compact?10:BADGE_DY+12,bottom=compact?14:BADGE_DY+14;
  const room=(staging-3-bottom-heroHead-enemyHead-badge-gap)/2;
  FLOOR=L.stageBot-bottom;
  EFLOOR=L.efloor=L.stageTop+3+enemyHead+Math.max(24,room);
  L.sprite=clamp(Math.min(room,L.spacing*2.12),24,240);
  L.gap=FLOOR-EFLOOR;
 }
+const BADGE_DY=20; // a rank badge's centre below the feet
 /* On very short stages badges sit beside the feet, not in two extra strips beneath them. */
-function compactCombatRanks(){ return PORTRAIT&&!!(EXP&&EXP.combat)&&L.stageBot-L.stageTop<400; }
-function combatBadgeY(u){ return compactCombatRanks()?u.homeY-4:Math.min(L.stageBot-11,u.homeY+24); }
+function compactCombatRanks(){ return PORTRAIT&&L.stageBot-L.stageTop<412; }
+function combatBadgeY(u){ return compactCombatRanks()?u.homeY-4:Math.min(L.stageBot-11,u.homeY+BADGE_DY); }
 /* Keep camera centred across orientation or initial resize. */
 function layoutCamera(w,wasPortrait,oldW){
  const sc=scene();
@@ -193,7 +183,7 @@ function UH(u){ const base=L.sprite*(u.side==='enemy'&&ENEMIES[u.key].tall?ENEMI
  // plate sits clear of the body instead of stacking down over head and torso
  const refY=u.homeY!=null?u.homeY:(u.y!=null?u.y:FLOOR);
  let cap=refY-L.stageTop-(u.side==='hero'?82:72);
- if(PORTRAIT&&EXP&&EXP.combat)cap=refY-L.stageTop-combatPlateHeight(u.side)-(compactCombatRanks()?11:16);
+ if(PORTRAIT&&EXP&&EXP.combat)cap=refY-L.stageTop-combatPlateHeight(u.side)-(compactCombatRanks()?11:13);
  // enemies: keep the drawn width (height x aspect) under maxW sprite-heights (data-enemies.js, default .7), so wide art is shrunk
  const en=u.side==='enemy'?ENEMIES[u.key]:null,iw=en?IMG[u.img]:null;
  if(en&&iw&&iw.naturalWidth)cap=Math.min(cap,(en.maxW||.7)*L.sprite*(u.scale||1)*iw.naturalHeight/iw.naturalWidth);

@@ -35,7 +35,7 @@ function* intShared(part,g,look){ const S=intRes(),key=part+'|'+g.key+look; if(_
 /** All baked layers of a room as entered from `back`: from the cache, else painted now, or what is left of it. */
 function intRoomArt(roomId,back){ const k=intRoomKey(roomId,back),a=_intArt.get(k.key);
  if(a){ _intArt.delete(k.key); _intArt.set(k.key,a); return a; }
- aheadLate('room '+roomId,_intJobs.has(k.key),/^(room|fight):/); for(const _ of intRoomJob(k)); return _intArt.get(k.key); }
+ aheadLate('room '+roomId,_intJobs.has(k.key),/^room:/); for(const _ of intRoomJob(k)); return _intArt.get(k.key); }
 /** The one painting of a room that is under way: begun ahead (intAhead), finished by whoever needs it. */
 const _intJobs=/** @type {Map<string,any>} */(new Map());
 function intRoomJob(k){ let j=_intJobs.get(k.key); if(j)return j;
@@ -54,13 +54,12 @@ function* intRoomSteps({key,g,look,seed,onWall,ahead}){
   pool:INT_PAL[look].rock?yield* minePool(g,look,seed,wall.c,S):null,
   floor,left,right};
  _intArt.set(key,a); if(_intArt.size>10)_intArt.delete(_intArt.keys().next().value); _intJobs.delete(key); }
-/** Paint a room before it is entered from `back`, as a job of scene-ahead.js; fight: as it stands in a fight, where the stage has
- *  other measures. A layout that changed meanwhile (a turned phone) starts it anew. */
-function intAhead(roomId,back,fight=false){ let it=/** @type {any} */(null),gk='';
- aheadJob((fight?'fight:':'room:')+roomId,ms=>{ if(EXP.combat&&!fight)return true;
-  const go=()=>{ const g=intGeo(),end=performance.now()+ms; if(gk!==g.key){ gk=g.key; it=intAheadSteps(roomId,back,g); }
-   do{ if(it.next().done)return true; }while(performance.now()<end); return false; };
-  return fight?asInFight(go):go(); }); }
+/** Paint a room before it is entered from `back`, as a job of scene-ahead.js: it stands the same in a fight and out of it.
+ *  A layout that changed meanwhile (a turned phone) starts it anew. */
+function intAhead(roomId,back){ let it=/** @type {any} */(null),gk='';
+ aheadJob('room:'+roomId,ms=>{ if(EXP.combat)return true;
+  const g=intGeo(),end=performance.now()+ms; if(gk!==g.key){ gk=g.key; it=intAheadSteps(roomId,back,g); }
+  do{ if(it.next().done)return true; }while(performance.now()<end); return false; }); }
 function* intAheadSteps(roomId,back,g){ const k=intRoomKey(roomId,back); if(!_intArt.has(k.key))yield* intRoomJob(k);
  const a=_intArt.get(k.key); if(a&&a.wins.length){ intOutsideArt(g); yield; } intFrontArt(g); yield;
  for(const d of intDoors(roomId,back)){ if(d.kind==='wall')intDoorParts(d.w,d.h,intDoorSeed(d));
