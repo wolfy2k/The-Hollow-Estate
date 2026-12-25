@@ -100,8 +100,9 @@ async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
  } else if(kind==='aoe'){ actor.lunging=true; const x0=actor.x,y0=actor.y;
   SFX.whoosh(); strikeTo(actor,2,TUNE.ms.aoeLunge);
   let dx=PORTRAIT?0:dir*clamp(L.spacing*.8,52,104),dy=PORTRAIT?(actor.side==='hero'?-52:52):0;
-  if(PORTRAIT&&actor.act&&live.length){ // in among them
-   dx=live.reduce((n,t)=>n+t.x,0)/live.length-x0+(actor.act.flip?26:-26); dy=live[0].y+UH(actor)*.24-y0; }
+  if(actor.act&&live.length){ const t=live[0]; // a posed hero goes right up to them, past his own front rank
+   dx=(PORTRAIT?live.reduce((n,f)=>n+f.x,0)/live.length-face*26:t.x-dir*clamp(L.spacing*.92,64,118))-x0;
+   dy=t.y+(PORTRAIT?UH(actor)*.24:0)-y0; }
   await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+dx*e; actor.y=y0+dy*e;});
   live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});});
   SFX.slash();
