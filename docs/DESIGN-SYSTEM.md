@@ -64,7 +64,7 @@ stand beside it, until the player closes it; only the Road Gate (same quests, wh
 - Every meter is `.bar`/`.pg-bar`/`.sr-bar`/`.obj-prog`: one flat track; numbers beside stacked meters have a fixed width, so the tracks line up.
 
 ## One icon for one thing (owner 2026-12-26: "unify icons everywhere")
-What waits somewhere has **one** drawn icon, from `BAR_ICONS`: swords = foes (one pair for each step of their size), spark = curio, chest = stash or strongroom, moon = rest or lean-to, hooded traveller =
-somebody, skull = a boss, two winding tracks = a Quiet Track, a star of lines = "something glints". The rules still name them by marks (`'⚔'`, `'◆'`, `extSignInfo`, `darkKind`, `doorWords`), but a mark is
+What waits somewhere has **one** drawn icon, from `BAR_ICONS`: swords = foes (one pair for each step of their size), spark = curio, chest = stash or strongroom, moon = rest or lean-to, a face under a floppy old hat =
+somebody (owner's pick; a hood read as a monk), skull = a boss, two winding tracks = a Quiet Track, a star of lines = "something glints". The rules still name them by marks (`'⚔'`, `'◆'`, `extSignInfo`, `darkKind`, `doorWords`), but a mark is
 **never shown**: HTML goes through `wayMark(ic)`, a canvas through `drawWayMark(ctx,ic,...)`, legends through `mapLegend`, the bottom bar through `wayIcon(ic)` (`js/scene-ways.js`). A new kind of place = a new mark
 in `WAY_ICONS` with its icon. ◆ and ♟ in texts stay what they are: crests and busts, money.
