@@ -64,7 +64,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-supplies.js (78) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-ways.js (52) The ways on in the walking belt: every signpost board, door and trail of the scene as a pouch, an icon over one word.
 - js/scene-quality.js (27) How sharp the stage is painted. A phone's cost of a frame is mostly the number of pixels it fills, so when frames stay slow the
-- js/scene-ahead.js (68) What the party meets next is made ready before it comes: the finds, camps and shelters behind the boards of the signpost, the
+- js/scene-ahead.js (69) What the party meets next is made ready before it comes: the finds, camps and shelters behind the boards of the signpost, the
 - js/scene-render.js (268) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
 - js/scene-fx-draw.js (204) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
 - js/scene-passes.js (253) Canvas exploration, combat and particle/floater render passes.
@@ -113,8 +113,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-dark.js (54) tell, and in Pitch Black a will-o'-wisp can lead the party down another track than the one chosen. The light no longer changes
 - js/expedition-gate.js (53) A place's sign at its own camp (TUNE.exterior.estateCamp / mineCamp / summitCamp) is its door: tapping it opens a chooser of the
 - js/expedition-exterior.js (252) Endless exterior expedition ("The Mountain Road"): forward-only travel over the stretches of
-- js/expedition-map.js (67) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
-- js/expedition-walk.js (183) Expedition movement: provisions use, walking between rooms, corridor events.
+- js/expedition-map-land.js (100) The country the road map lies in: the snow, spruces and road of the map village seen closer, uncovered by the lantern. What the
+- js/expedition-map.js (58) The road map panel (M): the stretch between two camps, as far as the lantern has shown it (roadLook, js/expedition-paths.js).
+- js/expedition-walk.js (184) Expedition movement: provisions use, walking between rooms, corridor events.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (234) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (97) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
@@ -137,7 +138,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-perf.js (168) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
-- dev/dev-road.js (68) , js/expedition-map.js; run inside smoke(), suite "road").
+- dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1150) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
@@ -147,10 +148,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (288) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 WorkSite:65 LangPack:73 Named:75 Skill:77 HeroClass:80 Curio:84 Unit:87 Provision:109 Mission:113 Place:121 RoadLeg:123 Msg:129 GainChip:131 Omen:135 Combat:137 Room:147 Wager:168 Expedition:171 Game:207 BuildJob:246 VisitState:252 VisitRow:256 VisitOpt:257 Visitor:258 UIState:264
 
 ## css/
-- css/base.css (534) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
-   cells (things to press). One rule each; a page may lay them out, never repaint them.:99 · Backdrops & Title Screen:129 · Shell, Topbar, Tabs & Hero Cards:183 · Place Banners:234 · Modals & Map Nodes:235 · Embark, Destinations & Party Slots:354 · Short Landscape & Portrait Overrides:427 · Checklist, Toast, Spend Feedback & Mobile Topbar:451
-- css/expedition.css (711) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:61 · Message Panel:125 · Bottom Dock & Action Bar:159 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):202 · Skill Cards, Minimap, Lantern & Spoils Panels:236 · Expedition Summary Overlay:316 · Short Landscape Variant:345 · Portrait Variant:404 · Fullscreen, Turn Status & Very Short Landscape:511 · Combat Supplies:563 · Portrait Combat & 2x2 Skill Grid:566 · Fight Belt (combatBelt):651 · Card of a Tapped Figure (unitInfo):664
+- css/base.css (538) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
+   cells (things to press). One rule each; a page may lay them out, never repaint them.:99 · Backdrops & Title Screen:129 · Shell, Topbar, Tabs & Hero Cards:183 · Place Banners:234 · Modals & Map Nodes:235 · Embark, Destinations & Party Slots:358 · Short Landscape & Portrait Overrides:431 · Checklist, Toast, Spend Feedback & Mobile Topbar:455
+- css/expedition.css (713) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:61 · Message Panel:125 · Bottom Dock & Action Bar:159 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):202 · Skill Cards, Minimap, Lantern & Spoils Panels:236 · Expedition Summary Overlay:316 · Short Landscape Variant:345 · Portrait Variant:406 · Fullscreen, Turn Status & Very Short Landscape:513 · Combat Supplies:565 · Portrait Combat & 2x2 Skill Grid:568 · Fight Belt (combatBelt):653 · Card of a Tapped Figure (unitInfo):666
 - css/fonts.css (55) sections: 
 - css/village.css (748) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:301 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:331 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:737
 
-Total JS: 20346 lines in 123 files.
+Total JS: 20439 lines in 124 files.

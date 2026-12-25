@@ -23,6 +23,7 @@ Read this before drawing anything new. The look is drawn at runtime and stays so
 | an object with brushwork and light | `campBake(key,w,h,draw)`; it is found and painted ahead by itself, as long as the room's drawing code calls it | `scene-camp-art.js` |
 | a big picture of a room or a region | a generator that `yield`s between its parts, lined up in `stageAhead` with `aheadJob` | `scene-ahead.js` |
 | the darkness and the colour grade | already one veil a third of the size: add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
+| the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
 | a villager who walks | `villageWalkOne`: a strip of 16 poses stepped through | `village-stride.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
 

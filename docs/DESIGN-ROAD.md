@@ -10,7 +10,9 @@
   **Turnings** (0–2 a stretch, dotted on the map): one stop off a way, one crossroads more, back on the same way; at the end a stash (the only place of stashes, always
   `stashHeirlooms` crests or busts) or a lean-to (some HP, −8 stress, no light, no food, no ride home). Hard foes (⚔⚔⚔) always give `hardHeirlooms`.
 - **The lantern uncovers the map** (`roadLook`, `Room.known`): Radiant 4 crossroads ahead, Bright 2, Dim the next stops, Flickering only their kind, Pitch Black only that ways lead on.
-  What was seen once stays on the map and on the signposts. The camp is always a faint mark at the end. The map (`js/expedition-map.js`) draws the stretch, not the whole road.
+  What was seen once stays on the map and on the signposts. The camp is always a faint mark at the end. The map (`js/expedition-map.js`) draws the stretch, not the whole road,
+  as the winter country of the map village (`js/expedition-map-land.js`, owner 2026-12-25): the light uncovers snow, road and camps, footprints are a turning, the party is its lantern with the light it has;
+  what nobody has seen is plain dark forest and is not even painted.
   Weighed against each other by the simulator (strong player): always calm = 4.2 camps, 2,050 g a week, 5 % of trips cut short, wagers lost; always short = 3.2, 3,060 g, 51 %; mixed = 3.6, 3,330 g, 35 %, and it wins most often.
   Neither may become the only answer: check both (`--boards=dodge`, `--boards=fight`) after changing a number here.
 - A run saved on the older road goes on from its next crossroads on the new one (`expandCrossroadsOn`); a kept departure signpost without `map.laid` is rolled anew.

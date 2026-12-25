@@ -334,23 +334,27 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
  background:repeating-linear-gradient(45deg,#3b2e1a 0 4px,#251c0f 4px 8px)}
 .map-legend .sw.reach{border:2px solid #cdb27a;background:#2a2114;color:#f3e5c0;outline:2px dashed #ffd76a;outline-offset:2px}
 .map-legend .sw.here{width:19px;height:19px;border:3px solid #fff4d6;background:#f0c75a;color:#1a1206;box-shadow:0 0 0 2px #080706}
-/* The road map (js/expedition-map.js): seven crossroads side by side on a phone, so its stops are small and measured in shares of the map;
-   the ways on are the largest and the only ones to tap. */
-.road-map{aspect-ratio:380/300;margin:4px 0 8px}
-.road-map svg{position:absolute;inset:0;width:100%;height:100%}
-.road-stop.room-btn{width:8%;height:auto;min-height:0;aspect-ratio:1;border:1.5px solid rgba(201,164,92,.55);background:#19140e;color:#c9b88f;font-size:calc(13px*var(--ts,1))}
-.road-stop.room-btn[data-n="2"]{font-size:calc(10.5px*var(--ts,1));letter-spacing:-1px}.road-stop.room-btn[data-n="3"]{font-size:calc(8.5px*var(--ts,1));letter-spacing:-1px}
-.road-stop.room-btn.reach{width:10.5%;border:2px solid var(--gold2);background:#231b12;color:#f3e6c4;z-index:3}
-.road-stop.room-btn.reach:not([data-n="2"],[data-n="3"]){font-size:calc(16px*var(--ts,1))}
-.road-stop.room-btn.reach:after{content:'';position:absolute;inset:-6px} /* a finger's width to tap */
-.road-stop.room-btn.here{width:11%;height:auto;min-height:0;border:2px solid #fff3d0;background:var(--parch);color:#15110c;box-shadow:0 0 12px rgba(232,207,148,.3);font-size:calc(17px*var(--ts,1))}
+/* The road map (js/expedition-map.js): a painted country (.rm-land) from edge to edge of the window; seven crossroads side by side on a phone,
+   so its stops are small and measured in shares of the map; the ways on are the largest and the only ones to tap. */
+.road-map{aspect-ratio:380/322;margin:0 calc(-1*var(--mp)) 8px;overflow:hidden;border-bottom:1px solid var(--bar-rule)}
+.road-intro{margin-bottom:10px}
+.rm-land{position:absolute;inset:0;width:100%;height:100%;display:block}
+.road-stop.room-btn{width:6.8%;height:auto;min-height:0;aspect-ratio:1;border:1px solid rgba(201,164,92,.6);background:rgba(14,15,18,.86);color:#d8cba8;
+ font-size:calc(13px*var(--ts,1));box-shadow:0 2px 5px rgba(0,0,0,.55)}
+.road-stop.room-btn[data-n="2"]{font-size:calc(10px*var(--ts,1));letter-spacing:-1px}.road-stop.room-btn[data-n="3"]{font-size:calc(8px*var(--ts,1));letter-spacing:-1px}
+.road-stop.room-btn.reach{width:9.4%;border:2px solid var(--gold2);background:rgba(14,15,18,.92);z-index:3}
+.road-stop.room-btn.reach:not([data-n="2"],[data-n="3"]){font-size:calc(17px*var(--ts,1))}
+.road-stop.room-btn.reach[data-n="2"]{font-size:calc(13px*var(--ts,1))}.road-stop.room-btn.reach[data-n="3"]{font-size:calc(10px*var(--ts,1))}
+.road-stop.room-btn.reach:after{content:'';position:absolute;inset:-7px} /* a finger's width to tap */
+.road-stop.room-btn.walked,.road-stop.room-btn.past{border-color:rgba(140,130,105,.45);background:rgba(14,15,18,.6);color:#8f8a7c;box-shadow:none}
+.road-stop.room-btn.past{opacity:.6}
+.road-stop.room-btn.here,.road-stop.room-btn.camp:not(.reach){border:0;background:none;box-shadow:none;width:11%;height:auto;min-height:0} /* the picture shows them */
+.road-stop.room-btn.camp.reach{width:15%;background:none}
 .road-stop.room-btn.here:after{content:none}
-.road-stop.room-btn.walked{border-color:#6f6248;background:#17130e;color:#8f8268}
-.road-stop.room-btn.far{border:1.5px dashed #4e4636;background:var(--panel);color:#6f6650}
-.road-stop.room-btn.past{border-color:#3c3527;background:var(--panel);color:#5e5642}
+.road-map+.map-legend{border-top:0;padding-top:0}
 .road-map+.map-legend .sw.reach{border-color:var(--gold2);outline:0}
-.road-map+.map-legend .sw.here{border:2px solid #fff3d0;background:var(--parch)}
-.road-map+.map-legend .sw.turn{border:0;border-top:3px dotted var(--gold2);border-radius:0;height:0;background:none}
+.road-map+.map-legend .sw.here{border:2px solid #cfa64a;background:var(--amber);border-radius:3px;width:13px}
+.road-map+.map-legend .sw.turn{border:0;border-top:3px dashed #8fa3bd;border-radius:0;height:0;background:none}
 /* ===== Embark, Destinations & Party Slots ===== */
 .mission-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.mission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

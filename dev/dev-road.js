@@ -1,7 +1,7 @@
 /* The Hollow Estate: checks of the stretch between two camps (js/expedition-paths.js, js/expedition-map.js; run inside smoke(), suite "road"). */
 'use strict';
 (function (DEV) {
-  const { toExterior } = DEV;
+  const { toExterior, waitFor } = DEV;
   const waysOf = (m, id) => m.rooms[id].type === 'milestone' && id ? [[]] : m.adj[id].flatMap(j => waysOf(m, j).map(w => [m.rooms[j], ...w]));
   /** What must hold for every stretch laid out, whole ones and the rest of one begun on the older road (n = calm stops left). */
   function badStretch(m, n) {
@@ -43,9 +43,18 @@
     if (EXP.map.rooms.every(r => !r.id || r.known)) return 'the whole stretch at once';
     const seen = EXP.map.rooms.find(r => r.known === 2 && r.type === 'battle');
     EXP.torch = 0; updateHUD(); if (!seen || extSignInfo(seen).ic[0] !== '⚔') return 'what was seen is forgotten in the dark';
-    scene().mapOpen = true; renderMinimap(); const all = count('.road-stop'); known(0); renderMinimap(); const dark = count('.road-stop'), ways = count('.road-map path');
+    scene().mapOpen = true; renderMinimap(); const all = count('.road-stop'); known(0); renderMinimap(); const dark = count('.road-stop'), ways = roadMapView().ways.length;
     scene().mapOpen = false; renderMinimap();
     return (all > dark && dark === 2 && ways === EXP.map.adj[0].length) || `map: ${all} stops seen, ${dark} in the dark, ${ways} ways`;
+  }
+
+  /** The map is painted while the party stands, so opening it costs next to nothing; a road not seen is not in the picture at all. */
+  async function mapAheadCheck() {
+    await toExterior({}); EXP.torch = 30; EXP.map.rooms.forEach(r => { r.known = 0; }); updateHUD(); roadMapAhead();
+    if (!await waitFor(() => _roadLand.key === roadLandKey(roadMapView()), 8000)) return 'the map was not painted ahead';
+    const cv = _roadLand.cv; toggleMap(); const shown = $('#minimap .rm-land') === cv; toggleMap(); if (!shown) return 'opening the map painted it again';
+    const V = roadMapView(), known = V.ways.every(w => w.stub || w.a.known || w.a === V.here); if (!known) return 'a way nobody has seen is on the map';
+    const n = V.ways.length; EXP.torch = 100; updateHUD(); return roadMapView().ways.length > n || 'more light, no more ways';
   }
 
   async function turningCheck() {
@@ -61,6 +70,7 @@
   async function roadChecks(step) {
     await step('road: every stretch has a calm way, a shorter one with foes, turnings that come back; no two alike; old saves go on', shapeCheck);
     await step('road: the lantern shows the stretch ahead, less in less light, and the map keeps what was seen', sightCheck);
+    await step('road: the map is painted ahead, opens at once and holds no way nobody has seen', mapAheadCheck);
     await step('road: a stash always holds an heirloom, Hard foes two; a lean-to heals a little and lights nothing', turningCheck);
   }
   Object.assign(DEV, { roadChecks });

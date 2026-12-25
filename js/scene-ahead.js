@@ -64,4 +64,5 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
  aheadJob('burn',()=>!!burnField()); if(ext)aheadJob('mountains',extMountainAhead);
  const foes=new Set(rooms.filter(r=>r.id!==EXP.room||!r.cleared).flatMap(foePool));
  for(const k of [...foes].slice(0,PRESS_KEEP-4)){ const {big,small}=ENEMIES[k];
-  pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key:k,big,small}),false)); } }
+  pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key:k,big,small}),false)); }
+ if(ext&&!leg)roadMapAhead(); }

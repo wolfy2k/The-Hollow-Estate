@@ -19,12 +19,9 @@ Differences under ~10 points are chance, for the rows of 24 even more (an earlie
 - Every crossroads burns the same light: the prototype still let a Quiet Track burn a third. `torchStep` 10–12 without that discount costs the calm way what 13–17 did with it.
 - Left for later: the shadow that follows in the dark, a guard before the camp, digging deeper.
 
-## The look of the map (owner 2026-12-25: "make it nicer, so that it fits the game more"; **proposed, waiting for the choice**)
-Sketches over the real window: `docs/proto-road/map-look.js` (`node map-look.cjs`, both files copied to one folder as `look.js` / `look.cjs`). Uncharted boards stay removed (owner).
-- **A, recommended: the village map's own winter country seen closer** (its snow, spruces, road, camp picture; `js/village-art.js`, `js/village-deco.js`). The light uncovers the land, footprints are
-  a turning, the party is its lantern with the flame it really has, the dark is plain forest without a hint of a road.
-- B: an old map in ink on dark paper, uncovered by candlelight.
-- When building: paint once per change of the look, not per frame (`docs/PERFORMANCE.md`); a road not yet seen must not show inside the lantern's glow; the stops stay real buttons.
+## The look of the map (owner 2026-12-25: "make it nicer, so that it fits the game more", then "A"; **built**)
+The village map's own winter country seen closer (`js/expedition-map-land.js`), chosen over an old map in ink on dark paper. The first sketches of both: `docs/proto-road/map-look.js`.
+Uncharted boards stay removed (owner).
 
 ## What the owner wants (their words, shortened)
 - "Opening those curios and stashes is pretty repetitive." Small fixes are not enough: improve **the whole system**.

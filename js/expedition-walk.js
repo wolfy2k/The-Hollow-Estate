@@ -4,7 +4,8 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** Pour one oil into the lantern; returns the light really gained (a nearly full lantern takes less). */
-function pourOil(){ const was=Math.round(EXP.torch); EXP.prov.oil--; EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
+function pourOil(){ if(isExterior())roadMapAhead(); // more light, another map
+ const was=Math.round(EXP.torch); EXP.prov.oil--; EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
  return Math.round(EXP.torch)-was; }
 function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return;
  const gain=pourOil(); SFX.sparkle();
