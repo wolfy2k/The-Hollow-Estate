@@ -56,7 +56,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-press.js (152) The figure press: heroes and enemies on stage are posed and drawn live, frame by frame, on the GPU (scene-press-gl.js).
 - js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (153) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
-- js/scene-still.js (78) Draw once, show until it changes: the parts of the scene that look the same from frame to frame are painted from their
+- js/scene-still.js (95) Draw once, show until it changes: the parts of the scene that look the same from frame to frame are painted from their
 - js/scene-message.js (128) The one message panel of an expedition (#msg): enemy attacks, story, hints, events, rewards and tips, one at a time.
 - js/scene-hud.js (271) Expedition shell and HUD DOM around the canvas (party/enemy plates, message panel).
 - js/scene-skillbar.js (203) Expedition dock: action bar, combat skill cards and target/retreat preview.
@@ -64,9 +64,9 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-supplies.js (78) Exploration dock pieces: the supply belt (oil, food, Signal Flare) and the choice cards.
 - js/scene-ways.js (73) The ways on in the walking belt: every signpost board, door and trail of the scene as a pouch, an icon over one word.
 - js/scene-quality.js (27) How sharp the stage is painted. A phone's cost of a frame is mostly the number of pixels it fills, so when frames stay slow the
-- js/scene-ahead.js (70) What the party meets next is made ready before it comes: the finds, camps and shelters behind the boards of the signpost, the
-- js/scene-render.js (268) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
-- js/scene-fx-draw.js (204) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
+- js/scene-ahead.js (86) What the party meets next is made ready before it comes: the finds, camps and shelters behind the boards of the signpost, the
+- js/scene-render.js (269) Canvas render loop: backgrounds, sprites, idle motion, particles, floaters, map overlay.
+- js/scene-fx-draw.js (207) How combat effects look: particles by kind (spark, blood, ice, smoke, mote, dust, snow), blades' slashes, ground rings, impacts by
 - js/scene-passes.js (253) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (236) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (234) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
@@ -74,7 +74,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-road.js (275) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
 - js/scene-exterior.js (165) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (32) Canvas background entry point (road or estate room) and the light on the floor under the party.
-- js/scene-bg-fx.js (67) Canvas atmosphere: edge vignette and drifting snow.
+- js/scene-bg-fx.js (83) Canvas atmosphere: edge vignette and drifting snow.
 - js/scene-sprites.js (238) Canvas sprites: drawSprite (a figure from the press, scene-press.js, or its 2D bake), ground shadow and death dissolve.
 - js/scene-poses.js (18) Which pose a rigged hero stands in: breathing part by part (idle) and flinching from a blow (hit), drawn live by the press
 - js/scene-figures.js (253) Canvas figures: idle sway, drawUnit (a combatant with his ring, glow and plate).
@@ -99,7 +99,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-people.js (21) The people of the road as they stand by the signpost: one painted picture each (assets/p-<id>.webp), swaying over planted feet
 - js/scene-exterior-props.js (350) Central weathered wooden crossroads signpost with adaptive forward boards
 - js/scene-exterior-coach.js (183) Outdoor object snow base, floating nameplates, spoked wheels and overturned estate coach.
-- js/scene-camp-art.js (199) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
+- js/scene-camp-art.js (201) Camp props with painted depth: patched canvas tents and the asymmetric gothic Bohemian stagecoach body
 - js/scene-exterior-finds.js (234) Roadside finds with their own art: the abandoned supply cart, roadside gibbet, charcoal burner's kiln,
 - js/scene-exterior-gambles.js (205) Roadside gambles (curios no item can make safe): the toll bell, the field scarecrow and the ice-fisher's hole.
 - js/scene-exterior-shrines.js (221) Roadside charcoal kiln, collapsed cairn, wayside shrine, frozen well and hunter's lean-to.
@@ -128,7 +128,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/combat-effects.js (144) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (147) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (314) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
-- js/dev-menu.js (236) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
+- js/dev-menu.js (237) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
+- js/dev-stats.js (117) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
 - js/init.js (27) Boot: clear stale view state and render the title screen. Must load last.
 
 ## dev/ (loaded only with ?seed=/fixture=/smoke=/compare=)
@@ -140,7 +141,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (157) ; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (168) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
+- dev/dev-perf.js (193) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
 - dev/dev-smoke.js (1165) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
@@ -151,10 +152,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/types.d.ts (297) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:50 WorkSite:65 LangPack:73 Named:75 Skill:77 HeroClass:80 Curio:84 Unit:87 Provision:109 Mission:113 Place:121 RoadLeg:123 Msg:129 GainChip:131 Omen:135 Combat:137 Room:147 Wager:171 PersonChoice:175 Person:176 Expedition:178 Game:216 BuildJob:255 VisitState:261 VisitRow:265 VisitOpt:266 Visitor:267 UIState:273
 
 ## css/
-- css/base.css (551) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
+- css/base.css (557) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
    cells (things to press). One rule each; a page may lay them out, never repaint them.:108 · Backdrops & Title Screen:138 · Shell, Topbar, Tabs & Hero Cards:192 · Place Banners:243 · Modals & Map Nodes:244 · Embark, Destinations & Party Slots:369 · Short Landscape & Portrait Overrides:442 · Checklist, Toast, Spend Feedback & Mobile Topbar:466
 - css/expedition.css (743) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:61 · Message Panel:125 · Bottom Dock & Action Bar:159 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):202 · Skill Cards, Minimap, Lantern & Spoils Panels:236 · Expedition Summary Overlay:316 · Short Landscape Variant:345 · Portrait Variant:406 · Fullscreen, Turn Status & Very Short Landscape:513 · Combat Supplies:565 · Portrait Combat & 2x2 Skill Grid:568 · Fight Belt (combatBelt):663 · Card of a Tapped Figure (unitInfo):676 · Somebody on the road (js/expedition-people.js): a low sheet, the person stays in sight above it, or beside it on a wide screen.:723
 - css/fonts.css (55) sections: 
 - css/village.css (748) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:301 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:331 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:737
 
-Total JS: 20759 lines in 126 files.
+Total JS: 20932 lines in 127 files.

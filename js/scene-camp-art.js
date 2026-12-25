@@ -19,7 +19,9 @@ function campBakeLate(b){ if(b.at==null)aheadLate(b.key,b.due,/^prop:/); if(b.at
  if(b.job)STILL.raw=true; }
 /** The painting of a sprite in steps, so it can be spread over many frames (scene-ahead.js). */
 function* campPaint(c,draw,lit){ const g=c.getContext('2d'); g.scale(CAMP_PX,CAMP_PX); g.save(); AHEAD.nest++;
- try{ draw(g); }finally{ AHEAD.nest--; } g.restore(); yield; // what it holds of other sprites must be finished
+ // a long drawing may be a generator itself; what it holds of other sprites must be finished
+ try{ const it=draw(g); if(it&&it.next)while(!it.next().done){ AHEAD.nest--; yield; AHEAD.nest++; } }finally{ AHEAD.nest--; }
+ g.restore(); yield;
  if(lit)yield* paintFinish(c,lit); }
 /** The next step of a sprite; true when it is finished. */
 function campBakeStep(b){ if(b.job&&b.job.next().done)b.job=null; return !b.job; }

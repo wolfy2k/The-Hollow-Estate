@@ -548,3 +548,9 @@ body.reduce-motion .res .pop{animation:none}
 .dev-sec h3{font-size:var(--fs-micro);color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .dev-row{display:flex;flex-wrap:wrap;gap:6px}
 .dev-classes{margin-top:8px}
+/* the numbers of js/dev-stats.js: under the top bar, never in the way of a tap */
+#dev-stats{position:fixed;left:6px;top:calc(104px + env(safe-area-inset-top,0px));z-index:169;margin:0;padding:4px 7px;pointer-events:none;
+ max-width:calc(100vw - 12px);overflow:hidden;contain:content;background:rgba(4,7,12,.78);color:#bfe3c4;border-radius:4px;
+ font:calc(10.5px*var(--ts,1))/1.35 ui-monospace,Menlo,Consolas,monospace;font-size:calc(10.5px*var(--ts,1));white-space:pre}
+.dev-report{width:100%;box-sizing:border-box;background:rgba(4,7,12,.6);color:inherit;border:1px solid var(--line);
+ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(11px*var(--ts,1));user-select:text}
