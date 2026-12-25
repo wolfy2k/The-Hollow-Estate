@@ -99,7 +99,8 @@ function dstatDevice(){ const n=/** @type {any} */(navigator),gl=PGL.gl,x=gl&&gl
   'GPU '+(gl?gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER):PGL.off?'off':'not used yet')].filter(Boolean).join(' · '); }
 function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {any} */(performance).memory;
  const line=(...a)=>a.map(v=>typeof v==='number'?v.toFixed(0):v).join(' | ');
- const out=[`THE HOLLOW ESTATE, performance report, ${sec(performance.now()-D.t0)} s measured`,dstatDevice(),
+ const when=gameBuilt(),out=[`THE HOLLOW ESTATE, version ${gameVersion()}${when?` (${when})`:''}, performance report, ${
+  sec(performance.now()-D.t0)} s measured`,dstatDevice(),
   `a frame every ${D.beat.toFixed(1)} ms when smooth · stage x${stageDpr().toFixed(2)} (step ${QUAL.step}, best allowed ${
    QUAL.best}, in vain ${QUAL.vain}${QUAL.off?', given up':''}) · reduced motion ${
    reducedMotion()?'yes':'no'}`,
