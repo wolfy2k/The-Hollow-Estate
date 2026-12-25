@@ -181,7 +181,8 @@ const TUNE={
  // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
  // people on the road (js/expedition-people.js): chance of one on a stretch, from the stretch behind Camp `from` on; gold x the
  // road's loot scale
- people:{from:1, chance:.7,
+ people:{from:1, chance:.7, where:{calm:.4,turning:.3,foes:.3}, // where: how often each kind of place is tried first
+ 
   charcoal:{gold:45,food:1,light:40}, wounded:{bandage:1,stress:10}, messenger:{gold:100,light:4}, smuggler:{gold:70,legs:3},
   scribe:{food:1,xp:1}, hurdy:{stress:12,ambush:.4,gold:35}, ferry:{gold:60,odds:[.4,.15,.2,.25]}, // crest or bust, trinket, gold, old boots
   surgeon:{gold:60,stress:12,under:.8}, soldier:{food:2}},

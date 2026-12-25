@@ -1,6 +1,7 @@
 /* The Hollow Estate · js/expedition-people.js
-   People met on the calm way of the Mountain Road (owner 2026-12-25): one at most between two camps, each with one offer; take it or
-   walk on. Rules, words and the window. Numbers: TUNE.people. Their pictures: assets/p-<id>.webp.
+   People met on the Mountain Road (owner 2026-12-25): one at most between two camps, on the calm way, at a turning or among the foes of
+   the short way, each with one offer; take it or walk on. Rules, words and the window. Numbers: TUNE.people.
+   Their pictures: assets/p-<id>.webp.
    What an offer leaves behind is read where it counts: Expedition.escort (extStepTorch, campRecordArrival), Expedition.vanguard
    (enterRoomCombat), map.guided (roadLook), Room.path (a way to the camp), Expedition.wager (js/expedition-wager.js).
    Classic script (not a module): all js/ files share one global scope
@@ -67,15 +68,33 @@ function lureAmbush(){ const M=EXP.map,at=EXP.depth||0;
 /** What the river gave back. */
 function openBasket(){ const what=['heirloom','trinket','loot','boots'][weightedIndex(TUNE.people.ferry.odds)];
  return what==='boots'?Tx('Old boots. Both left ones.'):gainLoot(what); }
-/** Lay one person out on a stretch: at a Quiet Track of its calm way, somebody not met on this trip yet, whose offer makes sense there. */
-function placePerson(map,calm,st){ const P=TUNE.people; map.met=map.met||[]; if(st<P.from||Math.random()>=P.chance)return;
- const free=calm.filter(r=>r&&r.type==='empty').map(r=>({r,at:r.x+Math.random()*2})).sort((a,b)=>a.at-b.at); // rather early
- for(const {r:room} of free){
-  const at={map,room,st,foes:stopsAhead(room.id,map).some(r=>r.type==='battle'),legs:legsToCamp(room.id,map)[0]};
-  const who=Object.keys(PEOPLE).filter(k=>!map.met.includes(k)&&(!PEOPLE[k].ok||PEOPLE[k].ok(at))); if(!who.length)continue;
-  let x=Math.random()*who.reduce((a,k)=>a+(PEOPLE[k].weight||1),0);
-  const k=who.find(id=>(x-=PEOPLE[id].weight||1)<0)||who[0];
-  room.type='person'; room.who=k; map.met.push(k); if(k==='gambler')wagerRoll(room,st); return; } }
+/** Lay one person out on a stretch: somebody not met on this trip yet, whose offer makes sense where they stand. The places are tried in a
+    drawn order: the calm way, a turning (nobody can tell who, until there), the short way among the foes. */
+function placePerson(map,cur,ways,st){ const P=TUNE.people; map.met=map.met||[]; if(st<P.from||Math.random()>=P.chance)return;
+ const order=Object.keys(P.where).map(k=>({k,at:Math.random()**(1/P.where[k])})).sort((a,b)=>b.at-a.at).map(o=>o.k);
+ for(const k of order)if({calm:personOnCalm,turning:personAtTurning,foes:personAmongFoes}[k](map,cur,ways,st))return; }
+/** An empty stop of the calm way, rather early. */
+function personOnCalm(map,_cur,{calm},st){
+ const free=calm.filter(r=>r&&r.type==='empty').map(r=>({r,at:r.x+Math.random()*2})).sort((a,b)=>a.at-b.at);
+ return free.some(o=>personMoveIn(map,o.r,st)); }
+/** The end of a turning: rather in place of a lean-to than of a stash. */
+function personAtTurning(map,_cur,{turns},st){
+ return turns.slice().sort((a,b)=>+(b.type==='rest')-+(a.type==='rest')).some(r=>personMoveIn(map,r,st)); }
+/** One more stop on the short way: before, between or behind its foes. It stays the shorter one, and a turning there keeps its place. */
+function personAmongFoes(map,cur,{calm,foes,stop,link},st){ const n=calm.length-1,d0=cur.depth||0,way=[cur,...foes];
+ if(!foes.length||foes.length+2>=n||map.rooms.some(r=>r.turning&&r.y===LANE.shortTurn&&r.depth>d0))return false;
+ const camp=map.rooms.find(r=>r.type==='milestone'&&r.depth===d0+n+1);
+ const gaps=way.map((a,i)=>[a,way[i+1]||camp]).filter(([a,b])=>b.x-a.x>=2);
+ if(!gaps.length)return false; const [a,b]=pick(gaps),r=stop(Math.round((a.x+b.x)/2)-d0,LANE.short,'empty'),on=map.adj[a.id];
+ on[on.indexOf(b.id)]=r.id; map.edges=map.edges.filter(e=>e[0]!==a.id||e[1]!==b.id); map.edges.push([a.id,r.id]); link(r,b);
+ personMoveIn(map,r,st); return true; }
+/** Somebody takes this stop, if there is anybody whose offer makes sense here. */
+function personMoveIn(map,room,st){
+ const at={map,room,st,foes:stopsAhead(room.id,map).some(r=>r.type==='battle'),legs:legsToCamp(room.id,map)[0]};
+ const who=Object.keys(PEOPLE).filter(k=>!map.met.includes(k)&&(!PEOPLE[k].ok||PEOPLE[k].ok(at))); if(!who.length)return false;
+ let x=Math.random()*who.reduce((a,k)=>a+(PEOPLE[k].weight||1),0);
+ const k=who.find(id=>(x-=PEOPLE[id].weight||1)<0)||who[0];
+ Object.assign(room,{type:'person',who:k,curio:null}); map.met.push(k); if(k==='gambler')wagerRoll(room,st); return true; }
 Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
  scribe:{n:Tx('Scribe'),say:Tx('“My ink is frozen, my fingers too. But a story would keep. What did you meet back there?”'),
   opts:()=>{ const T=TUNE.people.scribe; return [{t:Tx('Tell him of your fights'),

@@ -27,7 +27,7 @@ function roadMapStops(V){ const {trail,ahead,next,on,at,here}=V;
  return V.seen.map(r=>{ const [x,y]=at(r),me=r===here,walked=trail.includes(r),go=on==null&&next.includes(r.id),camp=r.type==='milestone'||r.type==='entrance';
   if(go&&signHidden(r))return ''; // Pitch Black: that ways lead on, not where
   const sign=walked||camp?null:extSignInfo(r);
-  const icon=camp?'':sign?sign.ic:{battle:'⚔',curio:'✦',treasure:'◆',rest:'☾',person:'☻'}[r.type]||'·';
+  const icon=camp?'':sign?sign.ic:{battle:'⚔',curio:'✦',treasure:'◆',rest:'☾',person:'♙'}[r.type]||'·';
   const lbl=r.type==='milestone'?Tx('Camp {x}',{x:r.camp||''}):sign?doorName(r.id):exteriorRoomTitle(r);
   const say=me?Tx('You are here'):r.id===on?Tx('Destination en route'):go?Tx('March to'):walked?Tx('Visited')
    :ahead.has(r)?Tx('Further on'):Tx('Passed by');
@@ -49,7 +49,7 @@ function renderExteriorMinimap(mm,_s){
    <span class="lg"><i class="sw here"></i>${Tx('Your lantern')}</span>
    <span class="lg"><i class="sw reach"></i>${Tx('Ways on')}</span>
    <span class="lg"><i class="sw turn"></i>${Tx('Turning')}</span>
-   <span class="lg lg-icons">⚔ ${Tx('foes')} · ✦ ${Tx('curio')} · ◆ ${Tx('stash')} · ☾ ${Tx('lean-to')} · ☻ ${Tx('somebody')}${
+   <span class="lg lg-icons">⚔ ${Tx('foes')} · ✦ ${Tx('curio')} · ◆ ${Tx('stash')} · ☾ ${Tx('lean-to')} · ♙ ${Tx('somebody')}${
      band===1?` · ✧ ${Tx('something glints')}`:''}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}`;

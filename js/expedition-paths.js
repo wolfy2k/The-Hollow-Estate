@@ -27,8 +27,8 @@ function layStretch(map,cur){
  link(cur,calm[1]||camp); if(foes[0])link(cur,foes[0]);
  for(let d=1;d<=n;d++)link(calm[d],calm[d+1]||camp);
  foes.forEach((f,i)=>link(f,foes[i+1]||camp));
- crossWays(calm,foes,at,n,link); addTurnings(calm,foes,n,stop,link,d0);
- wagerHardBoard(foes); placePerson(map,calm,st);
+ crossWays(calm,foes,at,n,link); const turns=addTurnings(calm,foes,n,stop,link,d0);
+ wagerHardBoard(foes); placePerson(map,cur,{calm,foes,turns,stop,link},st);
 }
 /** Where one can change from one way to the other: some of the possible places, at least one. */
 function crossWays(calm,foes,at,n,link){ const all=[];
@@ -39,8 +39,9 @@ function crossWays(calm,foes,at,n,link){ const all=[];
 function addTurnings(calm,foes,n,stop,link,d0){ const P=TUNE.exterior.paths,free=[];
  if(n>1){ const k=RI(1,n-1); free.push([calm[k],calm[k+1],LANE.calmTurn]); }
  if(foes[1])free.push([foes[0],foes[1],LANE.shortTurn]);
- free.sort(()=>Math.random()-.5).slice(0,weightedIndex(P.turnings)).forEach(([a,b,lane])=>{
-  const t=stop((a.x+b.x)/2-d0,lane,Math.random()<P.leanTo?'rest':'treasure',{turning:true,depth:a.depth}); link(a,t); link(t,b); }); }
+ return free.sort(()=>Math.random()-.5).slice(0,weightedIndex(P.turnings)).map(([a,b,lane])=>{
+  const t=stop((a.x+b.x)/2-d0,lane,Math.random()<P.leanTo?'rest':'treasure',{turning:true,depth:a.depth}); 
+  link(a,t); link(t,b); return t; }); }
 /** Every stop that can still be reached from a room, up to and with the next camp. */
 function stopsAhead(id,map=EXP.map){ const seen=new Set(),todo=[...(map.adj[id]||[])];
  for(const i of todo){ if(seen.has(i))continue; seen.add(i); if(map.rooms[i].type!=='milestone')todo.push(...map.adj[i]); }

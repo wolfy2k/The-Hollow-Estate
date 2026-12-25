@@ -16,7 +16,7 @@
     }
     for (const r of m.rooms.filter(x => x.turning)) {
       const from = m.adj.findIndex(a => a.includes(r.id)), back = m.adj[r.id];
-      if (!['treasure', 'rest'].includes(r.type) || back.length !== 1 || !m.adj[from].includes(back[0])) return 'a turning does not come back';
+      if (!['treasure', 'rest', 'person'].includes(r.type) || back.length !== 1 || !m.adj[from].includes(back[0])) return 'a turning does not come back';
     }
     return m.rooms.some(r => r.type === 'treasure' && !r.turning) ? 'a stash on a way' : '';
   }

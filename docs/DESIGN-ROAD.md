@@ -35,7 +35,8 @@
 - The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
   far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
 - **People on the way** (owner 2026-12-25: "potkávat lidi by taky bylo fajn", "I would do all of them"; `js/expedition-people.js`, numbers `TUNE.people`, pictures `assets/p-*.webp`, how they were
-  painted: `docs/ART-PROMPTS-PEOPLE.md`). One at most between two camps, never before Camp 1, always at a stop of the calm way that would be empty; nobody twice on a trip. **One offer: take it or walk on.**
+  painted: `docs/ART-PROMPTS-PEOPLE.md`). One at most between two camps, never before Camp 1, nobody twice on a trip. **Three kinds of places** (`TUNE.people.where`, owner: "kind of hidden", "also between enemies"):
+  an empty stop of the calm way; the end of a turning, where board and map only say "Somebody"; one more stop on the short way before, between or behind its foes (only where it stays the shorter one). **One offer: take it or walk on.**
   Gambler (the wager) · charcoal burner (light for gold or bread) · wounded traveller (his map uncovers this stretch and the next, for a bandage, or taken from him for stress) · old messenger (walks along, every
   crossroads burns more, pays at the camp) · smuggler (a path straight to the camp, for gold) · scribe (XP for a ration, once a fight is won) · hurdy-gurdy man (calms; for free he may draw an ambush) · woman with a
   hook (a basket bought unseen) · barber-surgeon (heals one hero fully, frightens him) · soldier (for food one foe fewer in the next signpost fight). In Flickering light only "Somebody" can be read.

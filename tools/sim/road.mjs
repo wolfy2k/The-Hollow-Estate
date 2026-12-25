@@ -30,7 +30,7 @@ function stopWorth(ctx, r, worn, P) {
   if (r.known === 1) return r.type === 'battle' ? -60 * (1 + worn) : 20; // Flickering light told only the kind
   if (r.type === 'treasure') return 85 * k * X.findGoldMult + H * X.paths.stashHeirlooms;
   if (r.type === 'rest') return (P.low < 0.5 ? 160 : P.low < 0.7 ? 90 : P.hp < 0.75 ? 60 : 5) * (1 + X.paths.leanToHeal) + (P.stress > 40 ? 40 : 0);
-  if (r.type !== 'battle') return r.who === 'gambler' ? 140 : r.type === 'person' ? 45 : r.type === 'curio' ? 35 : 8;
+  if (r.type !== 'battle') return r.who === 'gambler' && !r.turning ? 140 : r.type === 'person' ? 45 : r.type === 'curio' ? 35 : 8;
   const t = (r.threat || 2) - 1, g = ctx.roadBoardGold(r), fit = FITS.indexOf(ctx.roadBoardFit(r).label), w = ctx.EXP.wager;
   if (P.dodge) return -1000 - t;
   const risk = [0.03, 0.08, 0.17][t] * [1, 2, 4, 7][fit] * (1 + 1.1 * worn) * (P.low < 0.5 ? 2.2 : P.hp < 0.75 ? 1.4 : 1);

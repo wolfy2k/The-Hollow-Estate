@@ -169,7 +169,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'long calm one, which burns the lantern down, and a short one with foes, who hold the better spoils. A dotted turning costs '
      +'one crossroads more and ends at a stash or a lean-to. The map (M) shows as much of it as the lantern lights, and keeps what '
      +'you have seen. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
-     +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the calm way with an offer: light, a map, a path, a wager. '
+     +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the road with an offer: light, a map, a path, a wager. '
      +'Take it or walk on. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
      +'start there, at a lower camp, or from the village edge.')}</p>

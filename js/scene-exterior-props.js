@@ -9,7 +9,7 @@ const EXT_SIGN_META={
  curio:{ic:'✦',lbl:Tx('Curio'),col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
  rest:{ic:'☾',lbl:Tx('Lean-To'),col:'#ffc98c'},
- person:{ic:'☻',lbl:Tx('Somebody'),col:'#f0cfa0'},
+ person:{ic:'♙',lbl:Tx('Somebody'),col:'#f0cfa0'},
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
  empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('calm')}`,col:'#c6d6e6'}
 };
@@ -31,7 +31,8 @@ function extSignFull(r){
   return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
  if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:`${Tx('Camp {camp}',{camp:r.camp})} · +${gFmt(campPay(r.camp))}`};
- if(r.type==='person')return {...EXT_SIGN_META.person,lbl:PEOPLE[r.who].n};
+ if(r.type==='person')return {...EXT_SIGN_META.person, // at a turning nobody can tell who, until there
+  lbl:r.turning?`${Tx('Somebody')} · ${Tx('a turning')}`:PEOPLE[r.who].n};
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }

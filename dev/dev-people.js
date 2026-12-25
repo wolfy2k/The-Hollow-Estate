@@ -5,21 +5,24 @@
 
   /** Who may stand where: never on the first stretches, one at most on each, and an offer that means something there. */
   function placeCheck() {
-    const seen = {}, T = TUNE.people; let met = 0, all = 0;
+    const seen = {}, spots = { calm: 0, turning: 0, foes: 0 }, T = TUNE.people; let met = 0, all = 0;
     for (let i = 0; i < 1500; i++) {
       const c = i % 9, m = genExteriorMap(c), ps = m.rooms.filter(r => r.type === 'person');
       if (ps.length > 1 || (ps.length && c < T.from)) return `${ps.length} people on the stretch behind Camp ${c}`;
       if (c >= T.from) { all++; met += ps.length; }
       for (const r of ps) {
         seen[r.who] = (seen[r.who] || 0) + 1; const foes = stopsAhead(r.id, m).some(x => x.type === 'battle');
-        if (r.y !== LANE.calm) return 'somebody off the calm way';
+        spots[r.turning ? 'turning' : r.y === LANE.calm ? 'calm' : 'foes']++;
+        if (r.turning && !/Somebody/.test(extSignFull(r).lbl)) return 'a turning tells who waits there';
         if (['gambler', 'soldier'].includes(r.who) && !foes) return r.who + ' where no foes are left';
         if (r.who === 'gambler' && (c < TUNE.wager.from || !r.wager)) return 'a gambler without a wager, or too early';
         if (r.who === 'smuggler' && legsToCamp(r.id, m)[0] < T.smuggler.legs) return 'a path that saves nothing';
       }
     }
+    if (Object.keys(PEOPLE).length !== 10) return 'people in the table: ' + Object.keys(PEOPLE).length;
     const missing = Object.keys(PEOPLE).filter(k => !seen[k]); if (missing.length) return 'never met: ' + missing;
-    return (met / all > .3 && met / all < .7) || 'met on ' + (met / all).toFixed(2) + ' of the stretches';
+    if (Object.values(spots).some(n => n < met * .12)) return 'too few kinds of places: ' + JSON.stringify(spots);
+    return (met / all > .3 && met / all < .8) || 'met on ' + (met / all).toFixed(2) + ' of the stretches';
   }
 
   /** Stand before somebody with a full pack, half stressed, in Dim light. */
@@ -78,7 +81,7 @@
   }
 
   async function peopleChecks(step) {
-    await step('people: one at most on a stretch, on the calm way, everybody sooner or later', placeCheck);
+    await step('people: one at most on a stretch, on the calm way, at a turning or among foes, everybody sooner or later', placeCheck);
     await step('people: every offer opens from the dock, takes its price, gives what it says, once', offerCheck);
     await step('people: messenger, map and soldier last as long as they should; a price too high says why', afterCheck);
   }

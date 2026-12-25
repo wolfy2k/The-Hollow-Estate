@@ -19,6 +19,8 @@ Differences under ~10 points are chance, for the rows of 24 even more (an earlie
 - Every crossroads burns the same light: the prototype still let a Quiet Track burn a third. `torchStep` 10–12 without that discount costs the calm way what 13–17 did with it.
 - **With the people** (2026-12-25, 40 campaigns each): careless 63 % by week 60 (median 53), strong 88 % (41); always calm 79 %, always short 71 % (24 each). About 27 people met a campaign by who mixes the ways, 89 by who
   always walks calm, none by who never does. The wager is taken far less than at the fire (about 6 a campaign instead of 30): he must be walked to. The simulator values him roughly; a person may go to him more often.
+- **People also at turnings and among foes** (same day): careless 68 % (median week 49), strong 80 and 85 % (two seed groups of 40; 41, 43), always calm 71 % (24), always short 92 % (24) and 83 % (40).
+  Who mixes meets about 33 a campaign, who always goes short 13, who always walks calm 59. **The short way is now about as good as mixing**, no longer worse: watch it. Wagers: 7 a campaign.
 - Not built: a cross for the dead, a frozen ford, a figure in the dark that may be a foe.
 - Left for later: the shadow that follows in the dark, a guard before the camp, digging deeper.
 
