@@ -99,7 +99,7 @@
     return EXP.prov.bandage === n + 1 || 'with nobody hurt he sells no bandage';
   }
 
-  /** What they leave behind: the messenger costs light and pays at the camp, the soldier takes one foe away, the map holds for the next
+  /** What they leave behind: the messenger costs light and pays at the camp, the soldier weakens the foes, the map holds for the next
       stretch, a party that cannot pay is told why. */
   async function afterCheck() {
     await meet('messenger'); personTake(0); const pay = EXP.escort.gold; EXP.torch = 80; extStepTorch();
@@ -115,16 +115,42 @@
     const told = !!b && /only 5g/.test($('#modal-root').textContent); closeModal(); if (!told) return 'a poor party is not told why';
     await meet('soldier'); personTake(0); const f = EXP.map.rooms[EXP.room]; Object.assign(f, { type: 'battle', threat: 3, cleared: false });
     enterRoomCombat(); if (!await waitFor(() => EXP.combat, 6000)) return 'no fight';
-    const n = EXP.combat.enemies.length; // Hard foes are foeMax, or a Revenant with two
-    return (n >= 2 && n < TUNE.exterior.foeMax && !EXP.vanguard) || 'as many foes as ever: ' + n;
+    const u = EXP.combat.enemies[0], k = f.eased, hit = unitStats(u).dmg[0]; if (EXP.vanguard || !(k < .85)) return 'the foes are not weakened: ' + k;
+    f.eased = 1; const full = unitStats(u).dmg[0]; f.eased = k; if (Math.abs(hit / full - k) > .001) return 'their blows are as hard as ever';
+    const hp = ENEMIES[u.key].hp * foeScaleFor(ENEMIES[u.key]).hp * threatHpMul(f) * foeSturdy() * k; if (u.maxHp < hp * .9 || u.maxHp > hp * 1.1) return `HP ${u.maxHp}, want ${hp}`;
+    EXP.combat.roadAmbush = true; const amb = unitStats(u).dmg[0]; EXP.combat.roadAmbush = false; return amb === full || 'he helps in an ambush too';
+  }
+
+  /** The boards reckon with whoever helps and cross out what they said before: the soldier's Fit, the messenger's pay. Not in the dark. */
+  async function boardCheck() {
+    await toExterior({ start: '4', depth: '1' }); EXP.torch = 100; const at = EXP.depth + 1;
+    const foe = t => /** @type {any} */ ({ id: 99, type: 'battle', threat: t, depth: at }), camp = /** @type {any} */ ({ id: 98, type: 'milestone', camp: 5, depth: at });
+    const hurt = (p, gear) => { partyHeroes().forEach(h => { h.weapon = h.armor = gear; h.hp = Math.max(1, Math.round(maxHp(h) * p)); }); return extSignInfo(foe(2)); };
+    if (extSignInfo(foe(3)).was || extSignInfo(camp).wasPay) return 'crossed out with nobody met'; const was = [1, 2, 3].map(t => roadBoardFit(foe(t)).ratio);
+    EXP.vanguard = true; if (![1, 2, 3].every(t => roadBoardFit(foe(t)).ratio <= was[t - 1] * .801)) return 'the Fit forgets the soldier';
+    const seen = new Set(), word = i => i.lbl.split(' · ')[0]; for (let n = 0; n < 60; n++) { const i = hurt(1 - n % 10 / 10, n / 10 | 0), old = FIT_LABELS.indexOf(roadBoardFit(foe(2), true).label); seen.add(old);
+      if (word(i) !== FIT_LABELS[Math.max(0, old - 1)] || (i.was || '') !== (old ? FIT_LABELS[old] : '')) return `board "${i.lbl}", crossed out "${i.was}", want one step under ${FIT_LABELS[old]}`;
+      if (i.was) { EXP.torch = 30; if (extSignInfo(foe(2)).was) return 'Dim light crosses out a word it does not show'; EXP.torch = 100; } }
+    EXP.vanguard = false; if (seen.size < 4) return 'words tried: ' + [...seen]; if (extSignInfo(foe(2)).was) return 'crossed out without him';
+    if (roadBoardFit({ ...foe(2), eased: .7 }).ratio >= roadBoardFit(foe(2)).ratio) return 'where the party fled the foes are strong again';
+    EXP.escort = { gold: 130, light: 4 }; const c = extSignInfo(camp), x = campPay(5); EXP.escort = null;
+    if (c.wasPay !== '+' + gFmt(x) || !c.lbl.endsWith('+' + gFmt(x + 130) + ' ◆')) return `camp board ${c.wasPay} > ${c.lbl}`;
+    for (const [kind, threats] of /** @type {any} */ ([['quick', '1,2,3'], ['hard', '3'], ['whole', '']])) { EXP.wager = { kind, camp: 4, stake: 200, prize: 'bust', n: 3 };
+      const on = [1, 2, 3].filter(t => { const i = extSignInfo(foe(t)), g = roadBoardGold(foe(t))[1]; return i.wasPay && i.bet && i.lbl.endsWith(`–${Math.round((g + 400) / 10) * 10}g ♟`); }).join();
+      if (on !== threats) return `wager "${kind}" shows its win on ⚔${on}`; EXP.torch = 30; if (extSignInfo(foe(3)).wasPay) return 'Dim light tells the gold'; EXP.torch = 100; }
+    EXP.wager = null; const r = await meet('smuggler'); personTake(0); const way = EXP.map.adj[EXP.room].find(i => i === r.path);
+    return (signTitle(EXP.map.rooms[way]) === 'Smuggler’s Path' && doorName(way).startsWith('Smuggler’s Path')) || 'her path has no name of its own';
   }
 
   async function peopleChecks(step) {
+    await step('people: everybody stands alive, swaying at a pace of his own', () => {
+      const still = Object.keys(PEOPLE).filter(id => !IDLE_POSE[id]); return !still.length || 'no idle: ' + still; });
     await step('people: one at most on a stretch, on the calm way, at a turning or among foes, everybody sooner or later', placeCheck);
     await step('people: every offer opens from the dock, takes its price, gives what it says, once', offerCheck);
     await step('people: the sheet shows what the party has, answers at once, takes no accidental tap', sheetCheck);
     await step('people: who cannot pay is offered something else, and only then', altCheck);
     await step('people: messenger, map and soldier last as long as they should; a price too high says why', afterCheck);
+    await step('people: the boards reckon with whoever helps, and only in light', boardCheck);
   }
   Object.assign(DEV, { peopleChecks });
 })(window.DEV);

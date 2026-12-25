@@ -81,7 +81,7 @@ function drawExteriorForeground(ctx,t,dt){
  const s=scene(),rm=reducedMotion(),camX=s.camX||0,walkA=clamp(s.walking||0,0,1);
  const band=Math.min(2,Math.floor(((EXP&&EXP.depth)||0)/4));
  const sway=rm?0:Math.sin(t*.85)*3,bough=extBoughSprite(),bs=PORTRAIT?.58:1;
- const topY=L.stageTop-84;
+ const topY=Math.min(L.stageTop-84,-4); // they hang from the screen's edge: under a tall top bar their flat upper end would show
  ctx.save();
  // subtle upper corner overhanging spruce boughs
  ctx.fillStyle='#040810';

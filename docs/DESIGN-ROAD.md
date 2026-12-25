@@ -39,13 +39,19 @@
   an empty stop of the calm way; the end of a turning, where board and map only say "Somebody"; one more stop on the short way before, between or behind its foes (only where it stays the shorter one). **One offer: take it or walk on.**
   Gambler (the wager) · charcoal burner (light for gold or bread) · wounded traveller (his map uncovers this stretch and the next, for a bandage, or taken from him for stress) · old messenger (walks along, every
   crossroads burns more, pays at the camp) · smuggler (a path straight to the camp, for gold) · scribe (XP for a ration, once a fight is won) · hurdy-gurdy man (calms; for free he may draw an ambush) · woman with a
-  hook (a basket bought unseen) · barber-surgeon (heals one hero fully, frightens him) · soldier (for food one foe fewer in the next signpost fight). In Flickering light only "Somebody" can be read.
+  hook (a basket bought unseen) · barber-surgeon (heals one hero fully, frightens him) · soldier (for food the next signpost fight is one step easier). In Flickering light only "Somebody" can be read.
   **Speaking** (owner 2026-12-25): a low sheet, never a full window: the person stays in sight above it (beside it on a wide screen). The whole offer is the
   button (`uiOffer`: + gives, − costs and how much the party has); nothing needs scrolling on a phone; the answer shows at once (`showEvent` `now`); taps count after 250 ms (`tapHold`).
   The smuggler's bought path is gold dots on the map.
   **Who cannot pay gives something of themselves** (owner 2026-12-25), the worse deal, shown only when nothing else can be taken (`alt`, `personOpts`): smuggler and scribe
   stress, woman with a hook HP of the fittest hero, surgeon half the healing and more fright, soldier light. With nobody badly hurt the surgeon sells a bandage. The gambler takes only
   gold, so he stands only behind a camp reached on this trip: its pay is the stake.
+- **The boards reckon with the people met** (owner 2026-12-25), like a new price beside the old one crossed out (`extSignFull` `was`). **The soldier makes the next signpost fight one step easier** (owner: not
+  "one foe fewer", which did not always show): foes keep their number and lose HP and damage alike, just so much that the Fit word drops one step (`foesEase`, `TUNE.people.soldier.ease`; ~~Hard~~ Fair), so the
+  board always shows him unless the fight is Comfortable already (those foes are weakened too). Settled when the fight starts (`Room.eased`): after a flight they are as weak. An ambush does not use him up.
+  The messenger's pay joins the camp's (~~+450g~~ +580g ◆); a wager that the fight itself decides joins the gold of the foes that count for it (`wagerPays`), behind the coins of the wager: it is won only in time.
+  The smuggler's way is a board of its own name. Offers of light, healing and calm show before and after the same way (`wasNow`). **No tags or notes on boards**: "⚔ −1", "1 foe fewer" and "soldier included" all left the owner guessing. What the others do was already in the board
+  (light, HP, stress, map). The hurdy-gurdy man's ambush is not told: the party cannot know. The rewards and XP of a fight stay as they are.
 - **The wager** (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler: `js/expedition-wager.js`, numbers `TUNE.wager`): he stands behind Camp 3 or later, only where foes can still be reached, and
   comes `weight` 14 times as often as anybody else (nearly every trip has him somewhere; whether the party goes his way is its choice). **Every wager is about a fight**: the owner saw that "arrive whole" and "burn
   no oil" could be won by walking round the foes. *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes within 2 rounds more; the stretch ahead then has such a board), *whole*

@@ -33,6 +33,8 @@ function wagerPackHTML(){ const w=EXP.wager; return !w?'':`<div class="lt-head">
 /** Do the rounds of this fight count against the wager? */
 function wagerClock(C){ const w=EXP.wager; if(!w||!C||w.kind==='whole')return false;
  return w.kind==='quick'||(!C.roadAmbush&&EXP.map.rooms[C.roomId].threat===3); }
+/** The running wager if winning at this board wins it, else null (a "whole" one is won only at the camp). */
+function wagerPays(r){ const w=EXP.wager; return w&&w.kind!=='whole'&&(w.kind!=='hard'||r.threat===3)?w:null; }
 /** The running wager in a few words, over the title of the top bar ('' = none). */
 function wagerEye(C){ const w=EXP.wager; if(!w)return '';
  if(wagerClock(C))return Tx('Wager: by round {n}',w);

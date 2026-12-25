@@ -147,6 +147,7 @@ interface Combat {
 interface Room {
   id: number; x: number; y: number; type: string; visited: boolean; scouted: boolean; cleared: boolean; curio: any;
   fled?: Array<{ key: string; hp: number }> | null;
+  /** What a soldier gone ahead left of these foes' HP and damage (foesEase). */ eased?: number;
   depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; parent?: number;
   /** The road (js/expedition-paths.js): one stop off a way; what the light has shown of it (1 = its kind, 2 = all). */
   turning?: boolean; known?: number;

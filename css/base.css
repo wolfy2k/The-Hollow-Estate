@@ -70,6 +70,7 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .btn-offer>span{display:flex;gap:8px;font:400 calc(16px*var(--ts,1))/1.3 'Crimson Pro',Georgia,serif;color:#f0e4c4}
 .btn-offer i{flex:none;width:.7em;font-style:normal;font-weight:700;text-align:center}
 .btn-offer .pos i{color:#9fe8b0}.btn-offer .neg i{color:#ffab9e}
+.btn-offer s{color:#a89a80;text-decoration:line-through 1.5px #e0694a}.btn-offer span b{font-weight:700;color:#9fe8b0}
 .btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em;white-space:nowrap}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
@@ -484,11 +485,13 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .title-fs{
  position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:3;
  min-width:44px;padding:0;font-size:calc(18px*var(--ts,1))}
-/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone */
+/* toast() sets its place: under the top bar or the open window's header, over a dimmed bar, on the dock while building on a phone.
+   Only the part of the camera cutout that no bar above it covers is padded */
 .toast{position:fixed;top:var(--toast-top,0px);z-index:150;display:grid;place-items:center;min-height:52px;
- padding-top:max(9px,env(safe-area-inset-top,0px));font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
+ padding-top:max(9px,calc(env(safe-area-inset-top,0px) - var(--toast-top,0px)));
+ font-size:calc(16px*var(--ts,1));line-height:1.25;text-align:center;text-wrap:balance;
  opacity:0;pointer-events:none;transition:opacity .22s}
-.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);border-width:1px 0 0}
+.toast.on-dock{top:auto;bottom:var(--toast-bottom,0px);padding-top:9px;border-width:1px 0 0}
 .toast.show{opacity:1}
 body.reduce-motion .toast{transition:none}
 .res .pop{animation:resPop .6s ease}

@@ -33,7 +33,7 @@ export function rng(seed) {
 /* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals; find them by scanning FILES for
    names defined only in other js/ files): no-ops, or the small value the caller needs.
    A real definition in a loaded file replaces the stub (function declarations win). */
-const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment groundRing skillElem shake flash vignette srSay '
+const NOOP_NAMES = ('updateHUD render renderVillage hint roadPanelsOff narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment groundRing skillElem shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'stageAhead partyAhead omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
@@ -49,7 +49,7 @@ const PRE = `
  var L={stageTop:100,stageBot:600,spacing:100,sprite:200,objFloor:500,plateH:20};
  var __pos=()=>({x:0,y:0,scale:1});
  var heroPos=__pos, enemyPos=__pos, partyPos=__pos, enemyXs=a=>a.map(()=>0), fy=()=>0, cy=()=>0, UH=()=>100;
- var objectX=()=>0, objTopY=()=>0, portraitHTML=()=>'', uiBtn=()=>'';
+ var objectX=()=>0, objTopY=()=>0, portraitHTML=()=>'', uiBtn=()=>'', wasNow=()=>'';
  var intDoors=()=>[], intBackId=()=>-1, summitOn=()=>false;
  var errandIndex=()=>{ const e=__scene.errand; return e?EXP.party.indexOf(e.id):-1; }, errandLength=()=>100;
  var errandPose=()=>({}), errandMainPart=()=>({x:0,y:0,sc:1}), PARALLAX={};
