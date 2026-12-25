@@ -87,7 +87,7 @@ function meetPerson(w, p) {
   if (w.met) w.met.push(r.who); if (w.sloppy) { if (w.srand() < 0.5) ctx.personTake(free[Math.floor(w.srand() * free.length)]); return; }
   const hs = ctx.partyHeroes(), low = Math.min(...hs.map(h => h.hp / ctx.maxHp(h))), stress = hs.reduce((a, h) => a + h.stress, 0) / hs.length, P = E.prov, can = i => free.includes(i), fit = fitAt(ctx, 2, 1), bet = r.wager;
   const good = bet && (bet.kind === 'hard' ? fitAt(ctx, 3, 1) <= 1 && low > 0.7 : bet.kind === 'quick' ? fit === 0 : low > 0.8 && fit === 0);
-  const take = { gambler: () => good || (p.dodge && bet.kind === 'whole') ? 0 : -1, charcoal: () => E.torch > 60 ? -1 : can(0) && E.gold > 150 ? 0 : P.food > 2 ? 1 : -1, wounded: () => P.bandage > 1 ? 0 : -1,
+  const take = { gambler: () => good || (p.dodge && bet.kind === 'whole') ? 0 : -1, charcoal: () => E.torch + 25 * P.oil > 160 ? -1 : can(0) && E.gold > 150 ? 0 : P.food > 2 ? 1 : -1, wounded: () => P.bandage > 1 ? 0 : -1,
     messenger: () => E.torch + 25 * P.oil > 90 ? 0 : -1, smuggler: () => low < 0.5 || E.torch + 25 * P.oil < 50 ? 0 : -1, scribe: () => P.food > 1 ? 0 : -1, hurdy: () => stress < 25 ? -1 : can(1) && E.gold > 100 ? 1 : 0,
     ferry: () => E.gold > 200 ? 0 : -1, surgeon: () => opts.length > 1 || P.bandage < 2 ? 0 : -1, soldier: () => P.food > 3 ? 0 : -1 }[r.who]();
   const alt = opts.findIndex(o => o.alt), spare = { smuggler: () => stress < 50 && (low < 0.5 || E.torch + 25 * P.oil < 50), scribe: () => stress < 25, ferry: () => low > 0.7, surgeon: () => stress < 60, soldier: () => E.torch + 25 * P.oil > 80 };

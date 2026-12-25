@@ -369,6 +369,9 @@
       EXP.prov.oil = 2; finishExpedition(false, true); await sleep(120);
       if (G.store.oil !== R.oil - packed + 2) return 'leftovers not returned: ' + G.store.oil;
       if (!/Returned to the storehouse/.test($('#summary').innerHTML)) return 'no summary line';
+      const kept = G.store.oil; G.store.oil = storeCap('oil') - 2; EXP.prov.oil = 5; const told = returnPack();
+      if (Number(G.store.oil) !== storeCap('oil') || !/storehouse: 2 Lantern Oil<br>No room left for: 3 Lantern Oil/.test(told)) return 'a full storehouse: ' + told;
+      G.store.oil = kept;
       const before = G.store.oil; gotoEmbark(); UI.mission = 'exterior'; UI.prov = fullPack(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       finishExpedition(false, false); await sleep(120);

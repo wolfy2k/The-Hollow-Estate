@@ -31,7 +31,7 @@
   /** Stand before somebody with a full pack, half stressed, in Dim light. */
   async function meet(who) {
     await toExterior({ start: '5' }); const r = DEV.meetPerson(who);
-    partyHeroes().forEach(h => { h.stress = 50; h.hp = maxHp(h); }); Object.assign(EXP.prov, { food: 4, bandage: 3 }); EXP.torch = 40;
+    partyHeroes().forEach(h => { h.stress = 50; h.hp = maxHp(h); }); Object.assign(EXP.prov, { food: 4, bandage: 3, oil: 3 }); EXP.torch = 40;
     if (who === 'scribe') EXP.wins = 1;
     if (who === 'surgeon') partyHeroes()[2].hp = 4;
     updateHUD(); return r;
@@ -64,13 +64,13 @@
         speakPerson(); const bs = $$('#modal-root [data-act=personTake]');
         if (bs.length !== n || bs[i].disabled) return who + ': the window';
         const cut = offersCut(); if (cut) return who + ': ' + cut;
-        const before = purse(), light = EXP.torch, exits = EXP.map.adj[EXP.room].length; bs[i].click();
+        const before = purse(), light = EXP.torch, oil = EXP.prov.oil, exits = EXP.map.adj[EXP.room].length; bs[i].click();
         if (!r.cleared || $('#modal-root .modal')) return who + ': not settled';
         if (dock()) return who + ' offers twice';
         if (who !== 'messenger' && before === purse()) return `${who} ${i}: cost nothing`;
         const last = EXP.map.rooms[EXP.map.adj[EXP.room].at(-1)];
         const ok = {
-          charcoal: () => EXP.torch === light + TUNE.people.charcoal.light, wounded: () => stopsAhead(EXP.room).every(x => x.known === 2),
+          charcoal: () => EXP.prov.oil === oil + TUNE.people.charcoal.oil && EXP.torch === light, wounded: () => stopsAhead(EXP.room).every(x => x.known === 2),
           messenger: () => !!EXP.escort, smuggler: () => EXP.map.adj[EXP.room].length === exits + 1 && last.type === 'milestone',
           scribe: () => EXP.winXp >= 1, hurdy: () => partyHeroes().every(h => h.stress === 50 - TUNE.people.hurdy.stress), ferry: () => true,
           surgeon: () => partyHeroes()[2].hp === maxHp(partyHeroes()[2]), soldier: () => !!EXP.vanguard, gambler: () => !!EXP.wager
@@ -95,6 +95,7 @@
       }[who]();
       if (!r.cleared || !ok) return who + ': the second offer did not do what it said';
     }
+    await meet('charcoal'); EXP.prov.oil = PROVISIONS.oil.max; if (personOpts('charcoal').some(o => !o.why)) return 'she sells oil into a full pack';
     await meet('surgeon'); partyHeroes()[2].hp = maxHp(partyHeroes()[2]); const n = EXP.prov.bandage; personTake(0);
     return EXP.prov.bandage === n + 1 || 'with nobody hurt he sells no bandage';
   }

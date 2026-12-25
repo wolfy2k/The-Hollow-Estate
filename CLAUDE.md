@@ -35,6 +35,9 @@ Browser testing: Selenium Chrome on `file://` works. The in-app Browser pane cac
 ## Git
 Work directly on `main` in this project (no feature branches unless asked). Still push only when the owner says so.
 
+Every push to `main` goes online by itself as version `1.<deploy number>` (`.github/workflows/deploy.yml`, `tools/site.mjs`): never write a version
+number into the code by hand. How it works, raising the major: `docs/DEPLOY.md`.
+
 ## Line endings
 All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
 

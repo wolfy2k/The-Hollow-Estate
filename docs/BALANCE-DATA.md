@@ -34,6 +34,7 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-25, **nová Horská cesta** (`js/expedition-paths.js`: dlouhá klidná a krátká cesta s nepřáteli, odbočky, lucerna ubývá 10–12 za křižovatku místo 6–8, jistá odměna za ⚔⚔⚔ a ve skrýši). 40 kampaní, 60 týdnů, před → po. Neopatrný: Krakonoš 73 % → 68 %, střední týden 48 → 50. Silný: 90 % → 88 %, týden 39 → 40. Zkažených výprav o 10–15 bodů méně. Tabulky níže o Cestě (boje na tábor, světlo, zlato za tábor) platí pro cestu starou. Podrobně `docs/PLAN-ROAD.md`.
 - 2026-12-25, **lidé na cestě** (`TUNE.people`, 10 postav) a sázka od ohně k sázkaři. 40 kampaní, 60 týdnů: neopatrný 68 % → 63 %, silný 88 % → 88 % (rozdíly v rámci náhody). Sázek je místo asi 30 za kampaň jen kolem 6.
 - 2026-12-25, **druhé nabídky pro toho, kdo nemá čím platit** (`alt`) a sázkař až za prvním táborem výpravy. Neopatrný 64 % → 63 % (140 kampaní), silný 84 % → 84 % (80). Setkání bez jediné možné nabídky: asi 10 % → 1 % (dřív hlavně sázkař na prvním úseku, kde parta nemá zlato). Druhou nabídku hráč vidí asi u 4 % setkání. Sázek za kampaň: neopatrný 4 → 5, silný 7 → 9.
+- 2026-12-25, **uhlířka dává 2 oleje do batohu** (`TUNE.people.charcoal.oil`) místo +40 světla rovnou do lucerny. 20 kampaní na hráče: Krakonoš neopatrný 11/20 → 11/20, silný 18/20 → 19/20 (v rámci náhody).
 - (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 
 ## Naměřené tabulky
