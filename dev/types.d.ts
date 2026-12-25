@@ -254,7 +254,7 @@ interface Game {
   works?: { cleared: number[]; sites: Record<string, WorkSite> };
   /** Who waits in the village, whose turn it was and the favours still open (js/village-visit.js). */
   visit?: VisitState;
-  settings?: Record<string, any>; muted?: boolean; last?: any; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
+  settings?: Record<string, any>; muted?: boolean; last?: any; /** The line-up kept at the Road Gate (front first, null = an empty place). */ party?: (string | null)[]; tut?: any; tutDone?: any; seenCombat?: boolean; seenCurio?: boolean; seenVictory?: boolean; sealsSeen?: number;
 }
 
 /** The builders' job: a paid house on its site (x, y = top-left grid cell), `up` = the next level of a standing house, or a worksite on `plot`. */

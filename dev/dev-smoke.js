@@ -219,6 +219,18 @@
       R[0].resting = true; render(); if (ids().includes('last')) return 'the last party is offered while one of them rests'; R[0].resting = false;
       $(pick + '[data-act="clearParty"]').click(); return (!partyIds().length && lit() === 'none') || 'none: ' + lit();
     });
+    await step('road gate: the chosen party stays: closed and opened, reloaded, with one hero away; a lost party gives a new one', async () => {
+      await toEmbark({ bench: 5 }); const R = G.roster, last = R.slice(0, 4).map(h => h.id), mine = [R[6].id, R[1].id, R[5].id, R[2].id], see = () => UI.party.join();
+      G.last = { party: last, prov: {}, mission: 'exterior' }; clearParty(); mine.forEach((id, i) => { pickSlot(i); putHero(id); });
+      if (see() !== mine.join()) return 'could not choose: ' + see();
+      closeModal(); gotoEmbark(); if (see() !== mine.join()) return 'reset when opened again: ' + see();
+      const kept = normalizeSave(JSON.parse(JSON.stringify(G))); if (!kept || kept.party.join() !== mine.join()) return 'not in the save';
+      R[1].resting = true; gotoEmbark(); if (see() !== [mine[0], null, mine[2], mine[3]].join()) return 'one away: ' + see();
+      R[1].resting = false; gotoEmbark(); if (see() !== mine.join()) return 'back again: ' + see();
+      partyPreset('last'); closeModal(); gotoEmbark(); if (see() !== last.join()) return 'Last did not stay: ' + see();
+      clearParty(); gotoEmbark(); if (partyIds().length) return 'None did not stay';
+      G.party = [...mine]; G.last = null; G.roster = R.filter(h => !mine.includes(h.id)); gotoEmbark(); return partyIds().length === 4 || 'no new party: ' + see();
+    });
     await step('road gate: the page stays where it is under a tap; no visitor or builder rows', async () => {
       await toEmbark(); if ($('#modal-root .vembark :is([data-act="villageVisit"],[data-act="hubBuild"])')) return 'a reminder row';
       for (const sel of ['.slot[data-rank="2"]', '.slot-info .btn', '.pack-row [data-act="adjProv"]:not([disabled])', '[data-act="clearProv"]']) {

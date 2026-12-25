@@ -6,10 +6,8 @@
 /* ============================== EMBARK ============================== */
 function gotoEmbark(){ SFX.click(); toastHide(); UI.pgIdle=null; embDone();
  UI.screen='hub'; markQuestsSeen();
- if(lastPartyValid()){ UI.party=[...G.last.party];
-  if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
- else UI.party=restedParty();
- normParty();
+ UI.party=openingParty(); normParty();
+ if(lastPartyValid()&&missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission;
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
  ensureMission(); UI.prov=fullPack(); embarkModal(); render(); }

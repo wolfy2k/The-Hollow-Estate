@@ -29,8 +29,8 @@ function embDropTarget(d,target){
  if(target.dataset.rank!=null){ const to=+target.dataset.rank;
   if(d.fromRank>=0){ if(to===d.fromRank)return; [slots[d.fromRank],slots[to]]=[slots[to],slots[d.fromRank]]; }
   else{ const prev=slots.indexOf(d.id); if(prev===to)return; if(prev>=0)slots[prev]=null; slots[to]=d.id; }
-  embDone(); SFX.click(); render(); return; }
- if(d.fromRank>=0&&target.classList.contains('emb-roster')){ slots[d.fromRank]=null; embDone(); SFX.click(); render(); } }
+  keepParty(); embDone(); SFX.click(); render(); return; }
+ if(d.fromRank>=0&&target.classList.contains('emb-roster')){ slots[d.fromRank]=null; keepParty(); embDone(); SFX.click(); render(); } }
 function embUpdateOver(x,y){ const d=_embDrag; if(!d||!d.on)return;
  const t=embTargetAt(x,y);
  const next=t&&(d.fromRank<0||t.dataset.rank==null||+t.dataset.rank!==d.fromRank)?t:null;

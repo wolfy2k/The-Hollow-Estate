@@ -21,6 +21,12 @@ function bestPartyOrder(slots){ const cur=[0,1,2,3].map(i=>slots[i]||null);
   for(let i=k;i<4;i++){ if(i!==k&&arr[i]===arr[k])continue;
    [arr[k],arr[i]]=[arr[i],arr[k]]; perm(arr,k+1); [arr[k],arr[i]]=[arr[i],arr[k]]; } };
  perm([...cur],0); return best; }
+/** The player changed the line-up: it is kept in the save until they change it again (owner 2026-12). */
+function keepParty(){ G.party=[...normParty()]; save(); }
+/** The line-up the Road Gate opens with: the kept one (whoever is away leaves an empty place and is back in it next time),
+    else the last party, else a rested one (also when nobody of the kept four is left). */
+function openingParty(){ const p=G.party,ready=id=>{ const h=id&&heroById(id); return !!h&&heroReady(h); };
+ return p&&(p.some(ready)||!p.some(Boolean))?[...p]:lastPartyValid()?[...G.last.party]:restedParty(); }
 /* ---- ready-made parties (the strip beside the heading, like the pack's) ---- */
 function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
  const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&heroReady(h);});
@@ -48,8 +54,8 @@ function partyPresets(){ const out=[];
  add('rested',Tx('Rested'),Tx('The heroes with the least stress, the stronger ones first'),restedParty());
  return out; }
 function partyPreset(id){ const p=partyPresets().find(x=>x.id===id); if(!p)return;
- UI.party=[...p.ids]; embDone(); SFX.click(); render(); }
-function clearParty(){ if(!partyIds().length)return; UI.party=[null,null,null,null]; embDone(); SFX.click(); render(); }
+ UI.party=[...p.ids]; keepParty(); embDone(); SFX.click(); render(); }
+function clearParty(){ if(!partyIds().length)return; UI.party=[null,null,null,null]; keepParty(); embDone(); SFX.click(); render(); }
 /** Does the line-up already stand as well as it can? */
 const ranksBest=slots=>bestPartyOrder(slots).every((x,i)=>x===slots[i]);
 function partyPickHTML(slots,cnt){ const on=p=>p.id==='last'?p.ids.every((x,i)=>x===slots[i]):sameFour(p.ids,slots)&&ranksBest(slots);
@@ -68,23 +74,23 @@ function embFreeRank(h){ const slots=normParty(),fit=i=>rankFit(h,i+1).usable;
  const top=Math.max(...free.map(fit)),best=free.filter(i=>fit(i)===top); return best.includes(0)?0:best[0]; }
 /** A tap on a place: the waiting hero steps in, or it changes places with the one chosen before, or it is chosen itself. */
 function pickSlot(at){ const i=+at,h=embHero(),was=embSlot(),slots=normParty(); // last: every call of normParty makes a new list
- if(h){ slots[i]=h.id; embDone(); }
+ if(h){ slots[i]=h.id; keepParty(); embDone(); }
  else if(was===i)embDone();
- else if(was>=0&&(slots[was]||slots[i])){ [slots[was],slots[i]]=[slots[i],slots[was]]; embDone(); }
+ else if(was>=0&&(slots[was]||slots[i])){ [slots[was],slots[i]]=[slots[i],slots[was]]; keepParty(); embDone(); }
  else UI.embSlot=i;
  SFX.click(); render(); }
 /** A tap on a hero below: into the chosen place, else the empty one that suits best; with a full party the hero waits for a place. */
 function putHero(id){ const h=heroById(id); if(!h||!heroReady(h)||partyIds().includes(id))return;
  const i=embSlot()>=0?embSlot():embFreeRank(h),waits=UI.embHero===id,slots=normParty(); embDone();
- if(i>=0)slots[i]=id; else if(!waits)UI.embHero=id;
+ if(i>=0){ slots[i]=id; keepParty(); } else if(!waits)UI.embHero=id;
  SFX.click(); render(); }
 /** Take a hero out (the place stays chosen for the next one) or put them in the first empty place. */
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id); embDone();
  if(i>=0){ slots[i]=null; UI.embSlot=i; }
  else{ const e=slots.findIndex(x=>!x);
   if(e>=0)slots[e]=id; else{ toast(Tx('The party is full — remove or drag-replace a hero first.')); return; } }
- SFX.click(); render(); }
-function bestRanks(){ if(!partyIds().length)return; UI.party=bestPartyOrder(normParty()); embDone(); SFX.click(); render(); }
+ keepParty(); SFX.click(); render(); }
+function bestRanks(){ if(!partyIds().length)return; UI.party=bestPartyOrder(normParty()); keepParty(); embDone(); SFX.click(); render(); }
 /* ---- what it looks like ---- */
 const fitText=f=>Tx('{usable}/{total} skills',{usable:f.usable,total:f.total});
 /** Four dots in marching order (rank 4 on the left): where a hero fights well (green), so-so (amber) or badly (hollow). */

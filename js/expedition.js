@@ -40,7 +40,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  const party=/** @type {string[]} */(UI.party.filter(Boolean));
  if(party.length!==4)return;
  UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds
- G.last={party:[...party],prov:{...UI.prov},mission:UI.mission};
+ G.party=[...party]; G.last={party:[...party],prov:{...UI.prov},mission:UI.mission};
  for(const k in UI.prov)G.store[k]=Math.max(0,(G.store[k]||0)-(UI.prov[k]||0)); // the pack leaves the storehouse
  audio(); startDrone();
  const isExt=mission.mode==='exterior';
