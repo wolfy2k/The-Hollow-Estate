@@ -295,6 +295,24 @@
       const ended = await autoPlay(60000);
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
     });
+    await step('a hero strikes with what he holds: the blow lands with the damage, and he stands at rest again after it', async () => {
+      const W = /** @type {any} */ (window), real = { d: W.damageUnit, e: W.endTurn, on: W.pressOn };
+      try { W.pressOn = () => true; // the pose is asked for even where nothing can draw it
+        for (const kind of ['melee', 'projectile']) {
+          const C = await toCombat({ enemies: 'servant,servant' }), t = C.enemies[0]; t.hp = t.maxHp = 999;
+          let u, k; for (const h of C.heroes) for (const x of CLASSES[h.hero.cls].skills)
+            if (!k && x.mult > 0 && x.acc && skillKind(h, x) === kind && Array.isArray(x.to) && x.to.includes(1)) { u = h; k = x; }
+          if (!k) return 'no hero with a skill of the kind ' + kind;
+          let at = -1, wound = false, over = false; W.endTurn = () => { over = true; };
+          W.damageUnit = (x, ...r) => { if (x === t && at < 0) at = u.act ? u.act.at : 0; return real.d(x, ...r); };
+          for (let i = 0; i < 8 && at < 0; i++) { over = false; u.cd = {}; u.used = {}; executeSkill(u, k, [t]); // until one hits
+            if (!await waitFor(() => { const p = heroPose({}, u.hero.cls, 0, { act: u.act }); if (p && p.strike > 0 && p.strike < .5) wound = true;
+              return over; }, 15000)) return kind + ': the turn did not end'; }
+          if (!wound || !(at >= 2 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
+          if (u.act || u.lunging || Math.hypot(u.x - u.homeX, u.y - u.homeY) > 2) return kind + ': he did not come back to rest';
+        } return true;
+      } finally { Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
+    });
     await step('a won fight: the hale salute, the hurt catch their breath, all walk on from where they fought', async () => {
       const C = await toCombat({ enemies: 'servant' }), W = /** @type {any} */ (window), real = W.leaveFight, seen = new Set(); let off = NaN;
       C.heroes.forEach(u => { u.hero.affliction = null; }); C.heroes[1].hp = 1; C.phase = 'anim'; const us = [...C.heroes];

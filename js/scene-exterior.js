@@ -73,10 +73,10 @@ function drawExteriorBG(ctx,t,dt){
    vy:FR(band===2?78:42,band===2?148:88),life:FR(2.2,4.6),max:4.6,col:'232,242,255',size:FR(1.0,2.8),grav:0,snow:true});
  }
 }
-/** All that the resting road picture depends on. */
-function extRoadKey(s,camX,band,camp){ const n=EXP.combat?EXP.combat.heroes.length:partyHeroes().length;
- return [stageKey(),camX.toFixed(2),band,(EXP&&EXP.depth)||0,EXP.combat?1:0,n,s.partyOff.toFixed(1),Math.round(EXP.torch),
-  extRoadLit(s)?s.doorOff:'-',s.transit?1:0,camp.camp,camp.amt.toFixed(2)].join('|'); }
+/** All that the resting road picture depends on. Nothing in it is another in a fight, or the fight would begin with painting it anew. */
+function extRoadKey(s,camX,band,camp){
+ return [stageKey(),camX.toFixed(2),band,(EXP&&EXP.depth)||0,extSteppedBack()?1:0,EXP.party.length,s.partyOff.toFixed(1),
+  Math.round(EXP.torch),extRoadLit(s)?s.doorOff:'-',s.transit?1:0,camp.camp,camp.amt.toFixed(2)].join('|'); }
 const RAMP_DRIFT='0:214,234,254:1 1:210,232,252:0';
 /* Foreground pass drawn IN FRONT OF heroes: organic parallax trunks, reeds, spindrift, flare. */
 function drawExteriorForeground(ctx,t,dt){

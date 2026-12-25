@@ -56,6 +56,9 @@ No `sceneLight` and no tap area inside a still's `draw`: it does not run every f
 **When the party stops** nothing is kept at once. `bgLayers(...,slow)` waits a third of a second (`BG_WAIT`), then paints one piece of the backdrop every `BG_PACE`
 ms while the scene is still drawn directly, which looks the same, and shows the kept pieces when all are there. A layer with much in it is given as a
 list of drawings, one a frame. What eases does not belong into a kept layer: how far the backdrop steps back behind a fight or a decision (`bgStepBack`) is one veil laid over it live.
+The key of a kept backdrop names only what is painted in it: the lines and the walking party's height (`L.walk`), never the figures' size in a fight (`L.sprite`).
+On an upright phone a fight stands on the very same picture as the walk (`extRoadKey`, `stageKey`), and after a win the party stays where it fought, so nothing
+is painted anew. On a lying screen the party steps back (`extSteppedBack`): the lantern's pool and the boot prints go with it.
 Once it was painted into the layers, so after every fight and every decision they were painted twice, and drawn directly for two seconds meanwhile. All in one frame, as it was before, is a freeze at every crossroads. Ground strips are painted half a screen ahead.
 
 ## Made ready ahead (`scene-ahead.js`)

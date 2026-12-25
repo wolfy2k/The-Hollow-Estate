@@ -155,7 +155,6 @@ function extDrawMidForest(ctx,camX,band){
  const {c:wood,pines,birches}=extWood(); // all on one canvas: a forest is one job for the GPU
  const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
  const baseY=FLOOR-12,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
- const inCombat=!!(EXP&&EXP.combat);
  const dScroll=camX*.42,dStep=PORTRAIT?86:94;
  for(let i=Math.floor((dScroll-220)/dStep);i<=Math.ceil((dScroll+VW+220)/dStep);i++){
   const h1=extHash(i*29.3+7.1),h2=extHash(i*13.7+5.3);
@@ -166,7 +165,7 @@ function extDrawMidForest(ctx,camX,band){
   if(x<-220||x>VW+220)continue;
   const spr=pines[Math.floor(extHash(i*11.9)*pines.length)];
   const treeH=(205+h1*115)*scaleRef*grove,treeW=treeH*spr.w/spr.h;
-  ctx.save(); ctx.globalAlpha=inCombat?.46:.58;
+  ctx.save(); ctx.globalAlpha=.58;
   ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
   ctx.restore();
  }
@@ -188,7 +187,7 @@ function extDrawMidForest(ctx,camX,band){
   const spr=isBirch?birches[Math.floor(h2*birches.length)]:pines[Math.floor(extHash(i*23.1)*pines.length)];
   const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
   const treeW=treeH*spr.w/spr.h;
-  ctx.save(); ctx.globalAlpha=inCombat?.74:.94;
+  ctx.save(); ctx.globalAlpha=.94;
   ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.95,treeW,treeH);
   ctx.restore();
  }

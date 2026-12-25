@@ -14,7 +14,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data-missions.js (242) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
-- js/data-tuning.js (261) Central balance, threshold, chance and combat-timing constants.
+- js/data-tuning.js (262) Central balance, threshold, chance and combat-timing constants.
 - js/data-summit.js (174) The Summit (summitCamp, 22): its quests, curios, foes, boss, trinket, words and narrator lines, added to the shared tables.
 - js/audio.js (75) Procedural WebAudio sound effects and ambience drone (no audio files).
 - js/state.js (204) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
@@ -51,9 +51,10 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark-drag.js (80) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (206) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (63) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (195) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-rig.js (199) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
 - js/scene-paint-run.js (36) The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
 - js/scene-paint-win.js (41) A fight is won: how each hero takes it, posed live by the rig (scene-paint-rig.js; the pose {win: 0..1, part: his breath as it
+- js/scene-paint-strike.js (59) A hero strikes: he gathers himself, lets fly with what he holds, and comes back to rest. Posed live by the rig
 - js/scene-press-gl.js (152) The GPU half of the figure press (js/scene-press.js): one small WebGL2 canvas that is never on the page. The figures of a
 - js/scene-press.js (182) The figure press: heroes and enemies on stage are posed and drawn live, frame by frame, on the GPU (scene-press-gl.js).
 - js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
@@ -73,13 +74,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-passes.js (254) Canvas exploration, combat and particle/floater render passes.
 - js/scene-exterior-sprites.js (237) Pre-baked offscreen caches for the Kingdom Two Crowns-style horizontal
 - js/scene-exterior-trees.js (247) Pre-baked conifer skyline ridges, asymmetric winter spruces, gnarled birches and roadside walls.
-- js/scene-exterior-sky.js (201) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
-- js/scene-exterior-road.js (278) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
+- js/scene-exterior-sky.js (200) Exterior sky, aurora, moon, the mountain pass, distant ridges and mid-ground forest.
+- js/scene-exterior-road.js (277) Exterior roadside walls, stone distance mileposts, cobbled winter road, tracks,
 - js/scene-exterior.js (170) Kingdom Two Crowns-inspired horizontal winter side-scroller for
 - js/scene-bg.js (32) Canvas background entry point (road or estate room) and the light on the floor under the party.
 - js/scene-bg-fx.js (81) Canvas atmosphere: edge vignette and drifting snow.
 - js/scene-sprites.js (240) Canvas sprites: drawSprite (a figure from the press, scene-press.js, or its 2D bake), ground shadow and death dissolve.
-- js/scene-poses.js (52) Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit) and taking in a won fight (win,
+- js/scene-poses.js (66) Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit), striking (strike) and taking
 - js/scene-figures.js (253) Canvas figures: idle sway, drawUnit (a combatant with his ring, glow and plate).
 - js/scene-plates.js (227) Canvas nameplates: HP/stress bars, status chips, intent chips, plate layout.
 - js/scene-omens.js (160) The shadow of an announced attack on stage, and the sign on the plate of whoever is meant (rules: js/combat-foes.js).
@@ -126,11 +127,11 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-summit.js (97) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
 - js/expedition-finish.js (219) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (210) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
-- js/combat-rules.js (114) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
+- js/combat-rules.js (118) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
 - js/combat-actions.js (150) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (144) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (147) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
-- js/combat-flow.js (314) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
+- js/combat-flow.js (321) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/dev-menu.js (237) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/dev-stats.js (132) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
 - js/init.js (28) Boot: clear stale view state and render the title screen. Must load last.
@@ -144,15 +145,15 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
-- dev/dev-perf.js (268) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
+- dev/dev-perf.js (281) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1204) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1222) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (184) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (357) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (300) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:68 LangPack:76 Named:78 Skill:80 HeroClass:83 Curio:87 Unit:90 Provision:112 Mission:116 Place:124 RoadLeg:126 Msg:132 GainChip:134 Omen:138 Combat:140 Room:150 Wager:174 PersonChoice:178 Person:179 Expedition:181 Game:219 BuildJob:258 VisitState:264 VisitRow:268 VisitOpt:269 Visitor:270 UIState:276
+- dev/types.d.ts (303) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:68 LangPack:76 Named:78 Skill:80 HeroClass:83 Curio:87 Unit:90 Provision:115 Mission:119 Place:127 RoadLeg:129 Msg:135 GainChip:137 Omen:141 Combat:143 Room:153 Wager:177 PersonChoice:181 Person:182 Expedition:184 Game:222 BuildJob:261 VisitState:267 VisitRow:271 VisitOpt:272 Visitor:273 UIState:279
 
 ## css/
 - css/base.css (563) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:28 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -161,4 +162,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (748) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:301 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:331 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:737
 
-Total JS: 21274 lines in 130 files.
+Total JS: 21361 lines in 131 files.

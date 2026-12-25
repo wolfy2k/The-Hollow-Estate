@@ -1,18 +1,20 @@
 /* The Hollow Estate · js/scene-poses.js
-   Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit) and taking in a won fight (win,
-   spent), drawn live by the press (scene-press.js; the motion itself is pkAct, scene-paint-rig.js, and scene-paint-win.js).
-   With reduced motion, or where the press cannot run, the hero
+   Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit), striking (strike) and taking
+   in a won fight (win, spent), drawn live by the press (scene-press.js; the motion itself is pkAct in
+   scene-paint-rig.js, scene-paint-win.js and scene-paint-strike.js). With reduced motion, or where the press cannot run, the hero
    keeps his still figure.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /** Pose of a standing hero, or null for his still figure. an keeps his breath (poseQ, poseT); t: scene seconds;
- *  st.hurt 1..0: a blow just taken, wearing off; st.rank: his place in the party (0 = front), st.spent: nothing to salute for him. */
+ *  st.hurt 1..0: a blow just taken, wearing off; st.rank: his place in the party (0 = front), st.spent: nothing to salute for him;
+ *  st.act: the strike he is at (strikeBegin). */
 function heroPose(an,cls,t,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return null;
  const won=winAt(st.rank||0);
  if(won>0&&won<1){ an.winQ=an.winQ??Math.round((an.poseQ||0)*90)/90; an.poseQ=0; an.poseT=t; // from this breath into a new one
   return st.spent?{spent:won,part:an.winQ}:{win:won,part:an.winQ}; }
  an.winQ=undefined;
+ if(st.act){ an.poseQ=0; an.poseT=t; return {strike:st.act.at/3,part:st.act.part}; }
  const dt=clamp(t-(an.poseT??t),0,.1),rate=(IDLE_POSE[cls.replace(PK_NL_SUF,'')]||{rate:1.95}).rate; an.poseT=t;
  an.poseQ=((an.poseQ??(an.phase||0)/6.283)+dt*rate*(st.stun?0:st.dd?1.55:st.afflicted?1.25:1)/6.283)%1;
  return st.hurt>0?{hit:1-st.hurt}:{idle:an.poseQ}; }
@@ -21,6 +23,18 @@ function standPose(an,h,t,s,g,cls=h.cls){ if(g){ an.poseQ=0; return null; } // h
  const hurt=s.recoilHero===h.id?clamp(s.recoilT/.7,0,1):0; // a trap or a curio's sting
  return heroPose(an,cls,t,{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction,
   rank:partyHeroes().indexOf(h),spent:heroSpent(h,h.hp)}); }
+/* ---- a strike ---- */
+/** A hero of the fight begins to strike (kind: skillKind) at foe; on an upright screen, where
+ *  foes stand above, he turns to it. True when he is posed for it; a foe, or where nothing is posed, leans. */
+function strikeBegin(u,kind,foe){ u.act=null; if(u.side!=='hero'||reducedMotion()||!pressOn()||!PK_RIGGED.has(u.hero.cls))return false;
+ const style=PK_STYLES.indexOf(kind==='support'?'call':kind==='projectile'?'shot':'blow');
+ u.act={at:0,flip:PORTRAIT&&!!foe&&foe.x<u.x-8,part:style+Math.min(89,Math.round((u.poseQ||0)*90))/90}; return true; }
+/** Bring his strike to a point of it (1 wound up, 2 the blow lands, 3 at rest again) in ms; a later call takes over. */
+function strikeTo(u,to,ms){ const A=u.act; if(!A)return Promise.resolve(); const from=A.at,turn=A.turn=(A.turn||0)+1;
+ return tween(ms,(_e,p)=>{ if(A.turn===turn)A.at=from+(to-from)*p; }).then(()=>{ if(A.turn===turn&&to>=3&&u.act===A)u.act=null; }); }
+/** Where a shot leaves a posed hero's weapon, or null. */
+function strikeTip(u){ const k=u.act&&(PK_STRIKE[u.hero.cls]||{}).shot; if(!k||!k.tip)return null;
+ return {x:u.x+UH(u)*k.tip[0]*(u.act.flip?-1:1),y:u.y-UH(u)*k.tip[1]}; }
 /* ---- a won fight ---- */
 const WIN_LAG=.045; // each rank follows the one before it by this share of the whole
 /** How far the hero of this rank is into the won-fight pose, 0..1 (scene().celebrate: how far the party is; 0 = no fight just won). */

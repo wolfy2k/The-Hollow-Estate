@@ -92,7 +92,7 @@ function drawInteriorBG(ctx,t,dt){ if(summitOn())return drawSummitLand(ctx,t,dt)
  const art=intRoomArt(st.room,st.back),doors=intDoorsNow(s,g,P,st),dk=doors.map(o=>[o.d.id,o.open.toFixed(2)].join(':')).join();
  const wet=!!(art.pool||art.wheel),my=bgBleed(s).y,near=q=>q.drawImage(art.near.c,art.near.x-P*art.near.f,art.near.y,art.near.w,art.near.h);
  const front=q=>{ if(wet)intSides(q,g,P,art,doors); near(q); };
- const B=bgLayers(ctx,'room',[g.key,L.sprite,EXP.room,st.room,st.back,art.look,art.seed,P.toFixed(2),dk].join('|'),.36);
+ const B=bgLayers(ctx,'room',[g.key,L.walk,EXP.room,st.room,st.back,art.look,art.seed,P.toFixed(2),dk].join('|'),.36);
  if(B.rest){ const all=q=>{ intBack(q,g,P,art); intFloor(q,g,P,art); intSides(q,g,P,art,doors); near(q); intLight(q,g,P,art); };
   B.layer('all',-my,VH+my*2,all); intWindowSnow(ctx,t,g,P,art);
   if(wet){ mineWheel(ctx,t,g,P,art); mineLive(ctx,t,g,P,art); }

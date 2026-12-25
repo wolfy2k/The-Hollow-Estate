@@ -81,6 +81,10 @@ after `damageUnit`, a trap or a curio's sting). The motion is `pkAct` / `pkJolt`
 A won fight is `{win:0..1}` or, for who is badly hurt, afflicted or has just lost a companion, `{spent:0..1}` (`js/scene-paint-win.js`, `partyWins` in `scene-poses.js`): the strain
 goes out of them, then each salutes with what he holds or plants his staff (`PK_WIN`: one line per hero). **Feet stay on the ground: no hopping, no glitter** (the owner found the
 old jump cheap). `leaveFight` lets the party walk on from the places it fought in.
+A hero's own turn is `{strike:0..1, part}` (`js/scene-paint-strike.js`): wound up at a third, the blow lands (or the shot leaves) at two thirds, at rest at the end. `PK_BODY` is what
+the body does (swing, thrust, aim, toss, cast, call), `PK_STRIKE` one line per hero for his hands and where his shot leaves from (`tip`). The fight moves it (`strikeBegin`, `strikeTo`
+in `scene-poses.js`, called from `executeSkill`), so the blow always falls with the damage and a turn takes as long as it did. Who strikes is drawn in front of everyone; on an upright
+screen he steps right up to the foe and turns to face it. Foes are single paintings and still lean and lunge.
 With reduced motion, or without WebGL2, the hero keeps his still figure. A new pose: a branch in `pkAct` and its choice in `heroPose`; no frames, no counts, nothing to
 bake. Little may move above the painted height (a raised staff or blade: up to ~30 figure px, inside the halo's room) and nothing past the side pad (`pad` in the spec), or it is cut off.
 

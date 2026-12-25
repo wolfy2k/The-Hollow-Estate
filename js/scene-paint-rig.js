@@ -72,10 +72,11 @@ function pkGo(part,x,R){ const L=R.thigh+R.shin,K=R.reach||1,V0=R.gy-R.ank-R.hy;
  return {near:pkLegMix(c.near,st,e,0,L),far:pkLegMix(c.far,sf,e,1,L),hip:pkLerp(c.hip,V0,e),torso:0,walk:1-e,p:0}; }
 /** A flinch at t (0..1): the body's jolt, quick in and slow out. */
 const pkJolt=t=>pkSmooth(t/.15)*(1-pkSmooth((t-.15)/.85));
-/** Gait state (standing, as pkGait) and pose overrides (x) of {idle: 0..1 through a breath}, {hit: 0..1 through a flinch} or a won
- *  fight (W: his gesture, scene-paint-win.js). The overrides: lean, head and swing in radians, chest px down, pend / rock / flap x
- *  the part's own walking amount, held: what he raises. */
-function pkAct(a,R,W){ if(a.run!=null)return pkRunAct(a,R); // a run (scene-paint-run.js)
+/** Gait state (standing, as pkGait) and pose overrides (x) of {idle: 0..1 through a breath}, {hit: 0..1 through a flinch}, a won
+ *  fight (scene-paint-win.js) or a strike (scene-paint-strike.js); S: his spec.
+ *  The overrides: lean, head and swing in radians, chest px down, pend / rock / flap x the part's own walking amount,
+ *  held: what he raises. */
+function pkAct(a,R,S){ if(a.run!=null)return pkRunAct(a,R); // a run (scene-paint-run.js)
  if(a.go!=null)return pkGo(a.part,a.go,R);
  const V0=R.gy-R.ank-R.hy,hit=a.hit!=null?[pkJolt(a.hit),pkJolt(a.hit-.12)]:null, // the jolt, and what trails behind it
   drop=hit?13*hit[0]:0; // knees give under a blow
@@ -83,11 +84,12 @@ function pkAct(a,R,W){ if(a.run!=null)return pkRunAct(a,R); // a run (scene-pain
  if(hit){ const [j,l]=hit;
   // the arms lag behind the jolt, so a long blade or staff stays in the image
   return {...G,x:{lean:-.11*j,head:.17*l,swing:.15*j,chest:0,pend:1.4*l,rock:.7*j,flap:1.3*l}}; }
- return a.idle==null?pkWinAct(a,G,V0,W||{}):{...G,x:pkBreath(a.idle)}; }
+ if(a.strike!=null)return pkStrikeAct(a,G,V0,R,S);
+ return a.idle==null?pkWinAct(a,G,V0,S.win||{}):{...G,x:pkBreath(a.idle)}; }
 /** Full pose of walk frame f for rig R (image pixels). R: x hips' centre, gy ground, hy the hips' height in the
  *  painting, hx half the hip spread, thigh, shin, ank (ankle above the sole), standX (ankles from their hips at rest:
  *  near, far), lean. f may be a pkAct pose instead of a frame. Returns {hip, lean, walk, p, near:{h,k,a,fa}, far:{...}}. */
-function pkPose(f,R,W){ const act=typeof f==='object'?pkAct(f,R,W):null,G=act||pkGait(f,R);
+function pkPose(f,R,S){ const act=typeof f==='object'?pkAct(f,R,S):null,G=act||pkGait(f,R);
  const gA=R.gy-R.ank,hy=gA-G.hip,hip=[R.x,hy],L=R.thigh+R.shin;
  const hx=pkLerp(R.hx,R.hxWalk??R.hx,G.walk); // the painting's 3/4 hip spread narrows to a side view when walking
  const x=R.x-(R.back||0)*G.walk; // legs walk this much further back under the body than the painting's hips
@@ -125,9 +127,11 @@ function pkJoint(F,part,P,T){ const n=part.n;
   return pkThen(pkXf(v,v,P.head),T); }
  if(part.rs&&P.run){ const b=pkBox(F,part.rs.of),v=[(b[0]+b[2])/2,b[1]+(b[3]-b[1])*.12]; // a run: the far arm (and what it holds) swings
   return pkThen(pkXf(v,v,-P.swing*part.rs.amp),T); } // opposite the near arm, about the top of the box of part rs.of
- if(part.rock){ const r=part.rock,t=pkBox(F,'torso'),v=r.piv||[(t[0]+t[2])/2,t[1]+(t[3]-t[1])*.2]; // default: the shoulder
-  const up=P.held; // a won fight: what he holds goes up
-  return pkThen(pkXf(v,up?[v[0],v[1]-up.up]:v,(r.amp||.03)*(Math.sin((P.p-(r.delay??.15))*Math.PI*4)*P.walk+P.rock)+(up?up.a:0)),T); }
+ if(part.rock){ const r=part.rock,t=pkBox(F,'torso'),up=P.held,q=up?(up.share&&up.share[n])??1:0; // a won fight, a strike: he raises it
+  const o=q&&up.of?pkBox(F,up.of):null; // default: the shoulder is on the torso, up.of: at the top of that arm
+  const v=r.piv||(o?[(o[0]+o[2])/2,o[1]+(o[3]-o[1])*.14]:[(t[0]+t[2])/2,t[1]+(t[3]-t[1])*.2]);
+  const turn=(r.amp||.03)*(Math.sin((P.p-(r.delay??.15))*Math.PI*4)*P.walk+P.rock);
+  return pkThen(q?pkXf(v,[v[0]+(up.dx||0)*q,v[1]-up.up*q],turn+up.a*q):pkXf(v,v,turn),T); }
  if(part.flex){ const v=part.elbow,w=pkClamp(-P.swing/.35,-1,1)*.5+.5; // bends as the arm comes forward, hangs straight behind
   return pkThen(pkXf(v,v,-part.flex*w*P.walk),T); }
  return T; }
@@ -162,7 +166,7 @@ function pkPelvisXf(part,P,Z,B){ const w=part.band?P.walk:0,bone=s=>{ const r=Z[
   pkApply(B,x,y,a); pkApply(Tn,x,y,b); pkApply(Tf,x,y,c);
   const mx=pkLerp(b[0],c[0],wf),my=pkLerp(b[1],c[1],wf); o[0]=pkLerp(a[0],mx,wy); o[1]=pkLerp(a[1],my,wy); }; }
 /** Every part's map, bottom part first, of a rigged hero spec S in pose f (a walk frame or a pkAct pose). */
-function pkHeroMaps(F,S,f){ const P=pkPose(f,S.R,S.win),Z=S.rest||(S.rest=pkPose(0,S.R));
+function pkHeroMaps(F,S,f){ const P=pkPose(f,S.R,S),Z=S.rest||(S.rest=pkPose(0,S.R));
  const B=pkXf(Z.hip,P.hip,P.lean),C=pkXf(Z.hip,[P.hip[0],P.hip[1]+P.chest*(S.chest??.5)],P.lean),a=S.arm;
  const A=a?pkThen(pkXf(a.piv,a.piv,P.swing*a.amp),C):C; // the arm hangs from the chest
  const b=S.arm2,A2=b?pkThen(pkXf(b.piv,b.piv,-P.swing*b.amp+(P.farUp||0)),C):A; // the far arm (parts with far: 1) swings opposite
@@ -182,7 +186,7 @@ function pkHeroRig(cls,S){ const F=pkFig(S.fig||cls); if(!F)return;
  // room on both sides for the farthest the feet reach, so no frame ever clips a foot
  S.pad=Math.ceil(Math.max(S.pad||0,back-(R.x-R.hx),R.x+R.hx+fwd-F.w));
  const w=F.w+2*(S.pad||0),h=F.h,anim=/** @type {any} */({step:+(S.R.stride/h).toFixed(4)});
- S.win=PK_WIN[cls]; // his gesture after a won fight (scene-paint-win.js)
+ S.strike=PK_STRIKE[cls]; S.win=PK_WIN[cls]; // his gesture after a won fight (scene-paint-win.js)
  if(S.run)anim.run=pkRunAnim(R,h); // opted in: a run beside the walk (scene-paint-run.js)
  pkHeroSet(cls,F,S,w,h); WALK_ANIM[cls]=anim;
  if(!S.parts.some(p=>p.n==='lantern'))return;

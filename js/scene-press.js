@@ -125,7 +125,7 @@ function pressLook(o){ const dim=!!o.dim; return {glow:dim?PCOL['']:pressCol(o.g
  hue:pressHue(o.tint?Math.round(o.tint/7)*7:0),
  dim:dim?1:0,down:o.down?1:0,flash:o.flash>0?Math.ceil(o.flash*12)/12:0}; }
 /** Phase steps a pose is rounded to, so a figure is pressed again only when it visibly moved. */
-const PRESS_STEPS={idle:90,hit:40,run:64,go:128,win:150,spent:150};
+const PRESS_STEPS={idle:90,hit:40,run:64,go:128,win:150,spent:150,strike:180};
 /** Figure `src` in the pose and look of drawSprite options o: its place on the sheet {c, x,y,w,H, FH, pad, cast} (drawPic).
  *  Null when it cannot be pressed, or (o.waits = true: leave it out of this frame) when it is still to come: its first pressing, or its
  *  parts, are due. */

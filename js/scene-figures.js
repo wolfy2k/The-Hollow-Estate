@@ -198,15 +198,15 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
   flash:u.flash,ring,ringAlpha:ringPulse,
   ringDash:(isTarget&&!hot)||threatened||(isHover&&!isActive),death,ringDouble:hot||(isActive&&!isTarget&&!threatened),
-  tint:u.tint||0,down:!!u.dd,dim,
+  flip:!!(u.act&&u.act.flip),tint:u.tint||0,down:!!u.dd,dim,
   // the lantern hangs between the lines: its light falls on the front ranks (their rank as the fight began, so a
   // change of places never bakes a figure anew); the dim variant has no light, so it shares one cache entry
   ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; the fallen keep the still figure
  const pose=u.dead||u.side!=='hero'?null:heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction,
-  rank:C.heroes.indexOf(u),spent:!!C.lost||heroSpent(u.hero,u.hp)});
- const step=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0;
+  act:u.act,rank:C.heroes.indexOf(u),spent:!!C.lost||heroSpent(u.hero,u.hp)});
+ const step=u.stepD=(u.stepD||0)+((isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0)-(u.stepD||0))*Math.min(1,dt*14);
  drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y,h,Object.assign(o,{pose,slot:u.hero?'h'+u.hero.id:'u'+u.uid}));
  ctx.restore();
 }

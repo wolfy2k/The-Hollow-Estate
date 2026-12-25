@@ -94,6 +94,9 @@ interface Unit {
   recoil: number; flash: number; lean: number; deathP: number;
   /** 1..0 after a blow: the flinch pose. poseQ / poseT: breath 0..1 and its last scene time (scene-poses.js). */
   hurt?: number; poseQ?: number; poseT?: number; /** the breath he was at when the fight was won */ winQ?: number;
+  /** the strike he is at: how far, 0..3 (scene-paint-strike.js), its style + his breath as it began, and which strikeTo moves it */
+  act?: { at: number; part: number; flip: boolean; turn?: number } | null;
+  /** how far he has stepped out of the line because it is his turn, px */ stepD?: number;
   /** Skill rules (js/combat-rules.js): rounds of rest left and uses spent by skill key; blows to halve; rounds of: no death, taunt, no
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
   cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;

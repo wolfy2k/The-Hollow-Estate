@@ -211,9 +211,9 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));
  drawGuardLinks(ctx,C,t,reducedMotion());
- // draw back ranks first
- [...C.heroes].reverse().forEach(u=>drawUnit(ctx,u,t,dt));
- [...C.enemies].reverse().forEach(u=>drawUnit(ctx,u,t,dt));
+ // draw back ranks first; a hero who strikes comes in front of everyone, or his weapon would be lost behind them
+ const order=[...[...C.heroes].reverse(),...[...C.enemies].reverse()];
+ order.filter(u=>!u.act).concat(order.filter(u=>u.act)).forEach(u=>drawUnit(ctx,u,t,dt));
  // plates last, so a later sprite can never paint over an earlier unit's bars
  const pq=scene()._plateQ||[]; scene()._plateQ=[]; pq.forEach(f=>f());
  drawOpenSigns(ctx,C); drawOmenSigns(ctx,omen,t); omenGlow(ctx,C,omen);

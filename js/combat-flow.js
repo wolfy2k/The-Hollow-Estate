@@ -11,18 +11,21 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  const hostile=skill.to!=='ally'&&skill.to!=='self'&&skill.to!=='allA';
  const kind=skillKind(actor,skill);
  const dir=actor.side==='hero'?1:-1;
+ // windup: a hero winds up with what he holds, a foe leans back and crouches
+ const posed=strikeBegin(actor,kind,hostile?targets[0]:null),quick=posed&&kind==='projectile'?TUNE.ms.letFly:0; // the shot leaves as he lets fly
  const flourishCol=classFlourish(actor,kind);
- // windup: lean back and crouch before striking
- actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1;
+ if(posed)strikeTo(actor,1,TUNE.ms.windup-quick); else{ actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1; }
  if(kind==='support'||kind==='projectile'){ SFX.cast();
   motes(actor.x,cy(actor),20,actor.side==='hero'?'255,215,140':'190,140,255'); }
- await gsleep(TUNE.ms.windup);
- actor.lean=PORTRAIT?0:dir*.05; actor.crouch=0;
+ await gsleep(TUNE.ms.windup-quick);
+ actor.lean=PORTRAIT||posed?0:dir*.05; actor.crouch=0;
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
  // no camera lean: the lunge, recoil and floaters are the motion
  skillOwn(actor,skill,fx); if(fx.hpCost)await gsleep(420); // the price is seen before the blow
+ if(quick)await strikeTo(actor,2,quick);
  await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
+ strikeTo(actor,2.25,900); // he follows through
  for(const t of live){ if(t.dead||actor.dead)continue;
   await skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir);
  }
@@ -31,10 +34,11 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
   sayOver(actor,Tx('−{sh} stress',{sh:fx.killCalm}),'#bfe3ff',26); }
  if(!hostile&&!fx.heal&&!fx.healP)clog(Tx('{who} uses {skill}.',{...unitT(actor),skill:skill.n}));
  // return from lunge
+ strikeTo(actor,3,actor.lunging?TUNE.ms.lungeReturn:TUNE.ms.turnEnd);
  if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
   await tween(TUNE.ms.lungeReturn,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
    actor.x=x0+(actor.homeX-x0)*ov;
-   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
+   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*(posed?0:14);}); }
  actor.lean=0;
  updateHUD(); await gsleep(TUNE.ms.turnEnd);
  endTurn(); }
@@ -83,25 +87,28 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
 }
 /* Lunge, projectile flight, or support bell animation. */
 async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
+ const face=actor.act&&actor.act.flip?-dir:dir; // the way he cuts
  if(kind==='melee'&&live.length===1){ const t=live[0];
   actor.lunging=true; const x0=actor.x,y0=actor.y;
   const x1=PORTRAIT?t.x+(actor.x<t.x?-52:52):t.x-dir*clamp(L.spacing*.92,64,118);
-  const y1=PORTRAIT?(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18):t.y;
-  SFX.whoosh();
+  const y1=PORTRAIT?(actor.act?t.y+UH(actor)*.24:(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18)):t.y; // a posed hero goes right up to it
+  SFX.whoosh(); strikeTo(actor,2,TUNE.ms.lunge);
   await tween(TUNE.ms.lunge,e=>{actor.x=x0+(x1-x0)*e;
-   actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:10);});
-  (s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});
+   actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:actor.act?0:10);});
+  (s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});
   SFX.slash();
  } else if(kind==='aoe'){ actor.lunging=true; const x0=actor.x,y0=actor.y;
-  SFX.whoosh();
-  await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+(PORTRAIT?0:dir*clamp(L.spacing*.8,52,104))*e;
-   actor.y=y0+(PORTRAIT?(actor.side==='hero'?-52:52):0)*e;});
-  live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});});
+  SFX.whoosh(); strikeTo(actor,2,TUNE.ms.aoeLunge);
+  let dx=PORTRAIT?0:dir*clamp(L.spacing*.8,52,104),dy=PORTRAIT?(actor.side==='hero'?-52:52):0;
+  if(PORTRAIT&&actor.act&&live.length){ // in among them
+   dx=live.reduce((n,t)=>n+t.x,0)/live.length-x0+(actor.act.flip?26:-26); dy=live[0].y+UH(actor)*.24-y0; }
+  await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+dx*e; actor.y=y0+dy*e;});
+  live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});});
   SFX.slash();
  } else if(kind==='projectile'&&live.length){
   for(const t of live){ if(!t.dead)await flyProjectile(actor,t,skill); }
  } else if(kind==='support'){
-  groundRing(actor,'255,215,140');
+  strikeTo(actor,2,TUNE.ms.letFly*2); groundRing(actor,'255,215,140');
   SFX.bell();
  }
 }
