@@ -98,8 +98,7 @@ function showSettings(){ SFX.click(); const st=settings();
      Tx('Or press F.')} `,'')})}</span></div>`:''}
   <div class="set-row"><span class="set-lab">${Tx('Game version')} <b class="set-ver">${esc(gameVersion())}</b>${
     gameBuilt()?`<br><span class="small">${Tx('Released {when}',{when:gameBuilt()})}</span>`:''}</span>
-   ${updateAvailable()?`${uiBtn({label:updating?Tx('Updating…'):Tx('Update'),act:'updateGame',disabled:updating})}
-   <span class="small set-note">${Tx('Fetches the newest version and starts the game again. Your campaign is kept.')}</span>`:''}</div>
+   ${updateAvailable()?uiBtn({label:updating?Tx('Updating…'):Tx('Update'),act:'updateGame',disabled:updating}):''}</div>
  </div>
  ${uiPageFoot(Tx('Done'))}`,'showSettings'); }
 /** The language choice in Settings: only once there is more than English to choose from. */
