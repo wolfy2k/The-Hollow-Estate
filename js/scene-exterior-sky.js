@@ -146,7 +146,7 @@ function extDrawRidgesAndShafts(ctx,camX,band,horY){
 }
 /* Layer 4: Two-tier asymmetric spruce & gnarled birch woodland thinning toward alpine timberline with depth. */
 function extDrawMidForest(ctx,camX,band){
- const pines=extPineCache(),birches=extBirchCache();
+ const {c:wood,pines,birches}=extWood(); // all on one canvas: a forest is one job for the GPU
  const climb=clamp(((EXP&&EXP.depth)||0)/22,0,1),altSc=1-climb*.17,skipCut=.20+climb*.14;
  const baseY=FLOOR-12,scaleRef=(PORTRAIT?.62:(SHORT?.66:.88))*altSc;
  const inCombat=!!(EXP&&EXP.combat);
@@ -159,9 +159,9 @@ function extDrawMidForest(ctx,camX,band){
   const x=i*dStep-dScroll+(h2-.5)*dStep*.62;
   if(x<-220||x>VW+220)continue;
   const spr=pines[Math.floor(extHash(i*11.9)*pines.length)];
-  const treeH=(205+h1*115)*scaleRef*grove,treeW=treeH*spr.width/spr.height;
+  const treeH=(205+h1*115)*scaleRef*grove,treeW=treeH*spr.w/spr.h;
   ctx.save(); ctx.globalAlpha=inCombat?.46:.58;
-  ctx.drawImage(spr,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
+  ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.94-10,treeW,treeH);
   ctx.restore();
  }
  const midMist=ctx.createLinearGradient(0,baseY-150,0,baseY+12);
@@ -181,9 +181,9 @@ function extDrawMidForest(ctx,camX,band){
   const isBirch=h1>birchCut;
   const spr=isBirch?birches[Math.floor(h2*birches.length)]:pines[Math.floor(extHash(i*23.1)*pines.length)];
   const treeH=(isBirch?220+h2*75:235+h1*135)*scaleRef*grove;
-  const treeW=treeH*spr.width/spr.height;
+  const treeW=treeH*spr.w/spr.h;
   ctx.save(); ctx.globalAlpha=inCombat?.74:.94;
-  ctx.drawImage(spr,x-treeW/2,baseY-treeH*.95,treeW,treeH);
+  ctx.drawImage(wood,spr.x,spr.y,spr.w,spr.h,x-treeW/2,baseY-treeH*.95,treeW,treeH);
   ctx.restore();
  }
  const mist=ctx.createLinearGradient(0,baseY-94,0,baseY+18);

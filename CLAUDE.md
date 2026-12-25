@@ -39,7 +39,7 @@ Work directly on `main` in this project (no feature branches unless asked). Stil
 All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `sed -i` and Edit keep LF as is.
 
 ## Layout
-`index.html` loads, in this order: core, i18n, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
+`index.html` loads, in this order: core, pictures, i18n, data*, audio, state, ui*, hub*, village* (map village, `docs/VILLAGE.md`), embark, scene*, expedition*, combat*, init (init boots the game and must be last). All are **classic scripts sharing one global scope**
 (ES modules would break `file://`). `dev/dev-*.js` (core, fixtures, smoke, checks, errand, mine, compare) load only with `?seed=/?fixture=/?smoke=/?compare=` in the URL.
 - Loading screen: inline boot script in `index.html` + `#boot` in `css/base.css`; it waits only for the title (scripts, fonts, painting). It draws the party lantern as the gauge, so `js/scene-lantern-art.js` loads before `core.js` and must stay free of dependencies. All other art loads in the background from `IMG` (`js/scene-fx.js`).
 - File roles (what each `core/data/ui/hub/scene/expedition/combat` file does): `docs/SUBSYSTEMS.md`, or the purpose lines in `docs/CODEMAP.md`.
@@ -57,7 +57,7 @@ All text files are LF (`.gitattributes`, `.editorconfig`). Never write CRLF; `se
 - **Timing**: gameplay animation uses `gsleep`/`tween` (scaled by `scene().speed`); never raw `setTimeout` in game flow (`check` fails on it; real-time exceptions get `// check-ok`).
 - **Randomness**: game rules use `R`/`RI`/`pick` or plain `Math.random` (both seeded: with `?seed=` dev.js swaps `Math.random` itself); cosmetic code (particles, snow, sound) uses `FR`/`FRI`/`fxRandom` (core.js) so seeded runs do not depend on viewport or frame rate. All `scene-*.js`, `ui*.js`, `audio.js` are cosmetic (`check` fails on `R/RI/pick/Math.random` there).
 - **Text size**: every CSS `font-size` is `calc(Npx*var(--ts,1))` (or a token); canvas plates scale through `L.name`. Keyboard-only hint text goes through `kbd()` (hidden on touch-only devices).
-- **Performance**: figures are posed live on the GPU, what stands still is painted once (`still`, `bgLayers`, `softGlow`), endless animations move only `transform`/`opacity`, nothing runs unseen, what comes next is painted ahead in small steps (`scene-ahead.js`). Read **`docs/PERFORMANCE.md`** before drawing something new or adding an animation; `check` and the `perf` suite hold the budgets.
+- **Performance**: figures are posed live on the GPU, what stands still is painted once (`still`, `bgLayers`, `softGlow`), small moving things are pictures on one sheet (`sheetLay`, never a live `stroke`), image files go through `picOf`, endless animations move only `transform`/`opacity`, nothing runs unseen, what comes next is painted ahead in small steps (`scene-ahead.js`). Read **`docs/PERFORMANCE.md`** before drawing something new or adding an animation; `check` and the `perf` suite hold the budgets.
 - **Style**: design tokens (`--bar-bg`, `--bar-line`, `--bar-rule`, `--cell`, `--on`, type scale) live at the top of `css/base.css`; reuse them. Respect Text size (`--ts`) and `reduce-motion`.
 - Keep functions <= 60 lines and lines <= 140 chars in new code (`node tools/check.mjs --sizes` lists any remaining wide lines in untouched files).
 

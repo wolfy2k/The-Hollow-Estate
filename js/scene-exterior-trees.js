@@ -3,8 +3,15 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _extRidges={},_extPines=null,_extBirches=null,_extWalls=null,_extBough=null;
-onCanvasesLost(()=>{ _extRidges={}; _extPines=_extBirches=_extWalls=_extBough=null; });
+let _extRidges={},_extPines=null,_extBirches=null,_extWalls=null,_extBough=null,_extWood=/** @type {any} */(null);
+onCanvasesLost(()=>{ _extRidges={}; _extPines=_extBirches=_extWalls=_extBough=_extWood=null; });
+/** The pines and the birches on one canvas c, and the place of each kind on it. */
+function extWood(){ if(_extWood)return _extWood; const rows=[extPineCache(),extBirchCache()],c=document.createElement('canvas');
+ c.width=Math.max(...rows.map(r=>r.length*(r[0].width+2))); c.height=rows.reduce((h,r)=>h+r[0].height+2,0);
+ const g=c.getContext('2d'); let y=0;
+ const [pines,birches]=rows.map(r=>{ const at=r.map((p,i)=>({x:i*(p.width+2),y,w:p.width,h:p.height}));
+  r.forEach((p,i)=>g.drawImage(p,at[i].x,y)); y+=r[0].height+2; for(const p of r)p.width=p.height=0; return at; });
+ _extPines=_extBirches=null; return (_extWood={c,pines,birches}); }
 /* Seamless tiling distant conifer ridges with ragged organic tree crowns. */
 function extRidgeTile(layer,h,band){
  const tileW=layer===0?1024:960,key=layer+'|'+h+'|'+band;

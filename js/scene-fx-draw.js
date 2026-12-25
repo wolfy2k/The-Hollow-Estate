@@ -4,19 +4,14 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-const FXGLOW=/** @type {Record<string,HTMLCanvasElement>} */({});
-/** A soft round glow of colour 'r,g,b' (64 px, baked once per colour); puff: a cloudy one for smoke and poison. */
-function fxGlow(col,puff=false){ const key=(puff?'p':'g')+col; if(FXGLOW[key])return FXGLOW[key];
- const ks=Object.keys(FXGLOW); if(ks.length>60)delete FXGLOW[ks[0]];
- const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+/** A soft round glow of colour 'r,g,b' (64 px, on the sheet); puff: a cloudy one for smoke and poison. */
+function fxGlow(col,puff=false){ return sheetPic((puff?'p':'g')+col,64,64,g=>{
  const blob=(x,y,r,a)=>{ const q=g.createRadialGradient(x,y,0,x,y,r); q.addColorStop(0,`rgba(${col},${a})`);
   q.addColorStop(puff?.5:.28,`rgba(${col},${a*(puff?.5:.34)})`); q.addColorStop(1,`rgba(${col},0)`); g.fillStyle=q;
    g.fillRect(0,0,64,64); };
- if(puff)[[24,30,20],[40,26,19],[34,40,21],[22,42,15],[45,40,14]].forEach(([x,y,r])=>blob(x,y,r,.42)); else blob(32,32,32,1);
- return FXGLOW[key]=c; }
-onCanvasesLost(()=>{ for(const k of Object.keys(FXGLOW))delete FXGLOW[k]; });
+ if(puff)[[24,30,20],[40,26,19],[34,40,21],[22,42,15],[45,40,14]].forEach(([x,y,r])=>blob(x,y,r,.42)); else blob(32,32,32,1); }); }
 function fxStamp(ctx,col,x,y,r,a,puff=false){ if(a<=.01||r<=.2)return; ctx.globalAlpha=Math.min(1,a);
- ctx.drawImage(fxGlow(col,puff),x-r,y-r,r*2,r*2); }
+ sheetDraw(ctx,fxGlow(col,puff),x-r,y-r,r*2,r*2); }
 /** A soft contact shadow on the ground, round (x,y). */
 function fxGroundShade(ctx,x,y,rx,ry,a){ ctx.save(); ctx.translate(x,y); ctx.scale(1,ry/rx);
  const g=ctx.createRadialGradient(0,0,rx*.1,0,0,rx);
@@ -92,26 +87,31 @@ function fxMoments(ctx,s,dt){ for(const m of s.moments||[]){ m.t+=dt*(m.kind==='
 
 /* One particle of its kind; ctx is in source-over, globalAlpha is reset by the caller. */
 const FXP=/** @type {Record<string,(ctx:CanvasRenderingContext2D,p:any,a:number)=>void>} */({
- spark(ctx,p,a){ const L1=.035,sx=p.vx*L1,sy=p.vy*L1; ctx.globalCompositeOperation='lighter'; // a streak along its flight, hot at the tip
-  fxStamp(ctx,p.col,p.x,p.y,p.size*3.2,a*.5); ctx.globalAlpha=a; ctx.strokeStyle=`rgb(${p.col})`; ctx.lineWidth=p.size*.9*(.4+.6*a);
-  ctx.beginPath(); ctx.moveTo(p.x-sx,p.y-sy); ctx.lineTo(p.x,p.y); ctx.stroke(); },
- blood(ctx,p,a){ const v=Math.hypot(p.vx,p.vy)||1,l=p.size*(1+v*.0045),ang=Math.atan2(p.vy,p.vx); // a drop, long while it is fast
-  ctx.globalAlpha=Math.min(1,a*1.8); ctx.fillStyle=`rgb(${p.col})`; ctx.beginPath();
-  ctx.ellipse(p.x,p.y,l,p.size*(.45+.35*a),ang,0,6.283); ctx.fill();
-  ctx.globalAlpha*=.45; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p.x-p.size*.2,p.y-p.size*.3,p.size*.22,0,6.283); ctx.fill(); },
- ice(ctx,p,a){ const z=p.size,c=Math.cos(p.rot),n=Math.sin(p.rot),q=(x,y)=>[p.x+x*c-y*n,p.y+x*n+y*c]; // a splinter, two facets
-  ctx.globalAlpha=Math.min(1,a*1.6); const A=q(z*1.7,0),B=q(0,z*.55),C=q(-z*1.1,0),D=q(0,-z*.55);
-  ctx.fillStyle='rgb(120,176,214)'; intPoly(ctx,[A,B,C]); ctx.fill();
-  ctx.fillStyle='rgb(232,248,255)'; intPoly(ctx,[A,D,C]); ctx.fill(); },
+ spark(ctx,p,a){ const L1=.035,ang=Math.atan2(p.vy,p.vx),len=Math.hypot(p.vx,p.vy)*L1; // a streak along its flight, hot at the tip
+  ctx.globalCompositeOperation='lighter'; fxStamp(ctx,p.col,p.x,p.y,p.size*3.2,a*.5); ctx.globalAlpha=a;
+  fxDash(ctx,p.col,p.x-Math.cos(ang)*len/2,p.y-Math.sin(ang)*len/2,ang,len/2+p.size*.3,p.size*.45*(.4+.6*a)); },
+ blood(ctx,p,a){ const v=Math.hypot(p.vx,p.vy)||1,l=p.size*(1+v*.0045); // a drop, long while it is fast
+  ctx.globalAlpha=Math.min(1,a*1.8); fxDash(ctx,p.col,p.x,p.y,Math.atan2(p.vy,p.vx),l,p.size*(.45+.35*a));
+  ctx.globalAlpha*=.45; fxDot(ctx,'255,255,255',p.x-p.size*.2,p.y-p.size*.3,p.size*.22); },
+ ice(ctx,p,a){ const z=p.size; ctx.globalAlpha=Math.min(1,a*1.6); ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.scale(z,z);
+  sheetDraw(ctx,sheetPic('splinter',90,36,g=>{ g.scale(30,30); g.translate(1.2,.6); // two facets
+   g.fillStyle='rgb(120,176,214)'; intPoly(g,[[1.7,0],[0,.55],[-1.1,0]]); g.fill();
+   g.fillStyle='rgb(232,248,255)'; intPoly(g,[[1.7,0],[0,-.55],[-1.1,0]]); g.fill(); }),-1.2,-.6,3,1.2); ctx.restore(); },
  smoke(ctx,p,a){ const age=1-p.life/p.max; fxStamp(ctx,p.col,p.x,p.y,p.size*(.7+age*1.5),a*.62*Math.min(1,age*8),true); },
  mote(ctx,p,a){ ctx.globalCompositeOperation='lighter'; fxStamp(ctx,p.col,p.x,p.y,p.size*2.6,a*.8);
-  ctx.globalAlpha=a*.9; ctx.fillStyle='rgb(255,250,236)'; ctx.beginPath(); ctx.arc(p.x,p.y,p.size*.3,0,6.283); ctx.fill(); },
+  ctx.globalAlpha=a*.9; fxDot(ctx,'255,250,236',p.x,p.y,p.size*.3); },
  dust(ctx,p,a){ fxStamp(ctx,p.col,p.x,p.y,p.size*2,a*.8,true); },
  snow(ctx,p,a){ if(p.size>1.9){ fxStamp(ctx,p.col,p.x,p.y,p.size*2.1,a*.85); return; } // near flakes are out of focus
-  const r=p.size*1.07; ctx.globalAlpha=a*.8; ctx.drawImage(fxDot(p.col),p.x-r,p.y-r,r*2,r*2); }}); // the dot fills 3/4 of its picture
-/** A crisp round dot. A storm is hundreds of flakes: copies of one small picture go to the GPU together, shapes one by one. */
-function fxDot(col){ const key='.'+col; if(FXGLOW[key])return FXGLOW[key]; const c=document.createElement('canvas'); c.width=c.height=8;
- const g=c.getContext('2d'); g.fillStyle=`rgb(${col})`; g.beginPath(); g.arc(4,4,3,0,6.283); g.fill(); return FXGLOW[key]=c; }
+  ctx.globalAlpha=a*.8; fxDot(ctx,p.col,p.x,p.y,p.size*.8); }});
+/** A crisp round dot of colour 'r,g,b' and radius r, as strong as globalAlpha: a flake, an ember. A storm is hundreds of them, and
+ *  copies of one small picture go to the GPU together, shapes one by one. */
+function fxDot(ctx,col,x,y,r){
+ const p=sheetPic('.'+col,8,8,g=>{ g.fillStyle=`rgb(${col})`; g.beginPath(); g.arc(4,4,3,0,6.283); g.fill(); });
+ r*=4/3; sheetDraw(ctx,p,x-r,y-r,r*2,r*2); } // the dot fills 3/4 of its picture
+/** A round-ended drop of colour 'r,g,b' around x,y, turned by ang, hw long and hh thick to each side: a spark's streak, blood. */
+function fxDash(ctx,col,x,y,ang,hw,hh){ const p=sheetPic('o'+col,32,32,g=>{ g.fillStyle=`rgb(${col})`; g.beginPath();
+  g.arc(16,16,15,0,6.283); g.fill(); }); ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+ sheetDraw(ctx,p,-hw*16/15,-hh*16/15,hw*32/15,hh*32/15); ctx.restore(); }
 function fxParticles(ctx,s,t,dt){ s.particles=s.particles.filter(p=>p.life>0); ctx.save(); ctx.lineCap='round';
  for(const p of s.particles){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=(p.grav||0)*dt; if(p.vr)p.rot+=p.vr*dt;
   if(p.snow)p.x+=Math.sin(t*1.8+p.max*7)*22*dt;

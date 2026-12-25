@@ -7,7 +7,8 @@
 const EXT_ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 /** Carved Bohemian stone distance milepost beside the road, etched with the stretch Roman numeral. */
 function extDrawMilepost(ctx,x,y,k,num){
- ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+ ctx.save(); ctx.translate(x,y); ctx.scale(k,k); sheetLay(ctx,'milepost|'+num,-20,-50,44,60,g=>milepostArt(g,num)); ctx.restore(); }
+function milepostArt(ctx,num){
  ctx.fillStyle='rgba(3,6,12,.52)'; ctx.beginPath(); ctx.ellipse(2,2,20,5.5,0,0,6.283); ctx.fill();
  const mg=ctx.createLinearGradient(-12,-46,13,2); mg.addColorStop(0,'#637b96'); mg.addColorStop(.55,'#314359');
  mg.addColorStop(1,'#141e2c');
@@ -20,7 +21,6 @@ function extDrawMilepost(ctx,x,y,k,num){
  ctx.fillStyle='rgba(222,239,255,.88)'; ctx.beginPath(); ctx.moveTo(-11,-33);
  ctx.quadraticCurveTo(0,-49,11,-33); ctx.quadraticCurveTo(0,-38,-11,-33); ctx.closePath(); ctx.fill();
  ctx.fillStyle='rgba(208,228,248,.74)'; ctx.beginPath(); ctx.ellipse(0,1,16,4.2,0,Math.PI,0); ctx.fill();
- ctx.restore();
 }
 /** Is a signpost board pointed at, so that the road lights up ahead? */
 function extRoadLit(s){ return !!EXP&&!EXP.combat&&!EXP.roadLeg&&!s.transit&&s.walking<.3&&s.hoverDoor!=null; }
@@ -101,10 +101,11 @@ function extPartyTrail(ctx,camX){
    if(d<0||d>reach)continue;
    const a=.8*(1-d/reach),y=FLOOR+1+i*2.6+((k+i)%2?2.2:-2.2)+(extHash(k*5.1+i)-.5)*2;
    if(STILL.inside)extPrint(ctx,x,y,1.3,`rgba(205,225,247,${a*.22})`,`rgba(4,8,16,${a*.44})`);
-   else{ const sp=extPrintSprite(); ctx.save(); ctx.globalAlpha*=a*.44; ctx.drawImage(sp,x-14,y-7,28,14); ctx.restore(); } } }
+   else{ const o=ctx.globalAlpha; ctx.globalAlpha=o*a*.44; sheetDraw(ctx,extPrintSprite(),x-14,y-7,28,14); ctx.globalAlpha=o; } } }
 }
 /** One boot print, baked as strong as it can be. */
-function extPrintSprite(){ return campBake('print',28,14,g=>extPrint(g,14,7,1.3,'rgba(205,225,247,.5)','rgb(4,8,16)'),0); }
+function extPrintSprite(){ return sheetPic('print',28*CAMP_PX,14*CAMP_PX,g=>{ g.scale(CAMP_PX,CAMP_PX);
+ extPrint(g,14,7,1.3,'rgba(205,225,247,.5)','rgb(4,8,16)'); }); }
 /* Embedded weathered road flagstones, snow drifts, roadside stones and wheel ruts along the road. */
 function extDrawRoadTracks(ctx,camX,W){
  const tile=116,k0=Math.floor((camX-tile)/tile),k1=Math.ceil((camX+W+tile)/tile);
@@ -161,8 +162,9 @@ function extStreamLive(ctx,t,s,camX,moon,lights,dim){ const S=extStream(); if(!S
  for(let k=k0;k<=k1;k++){
   const rx=k*rStep-camX+extHash(k*11.3)*85+(rm?0:Math.sin(t*1.3+k)*3.5);
   const ry=waterTop+10+extHash(k*5.7)*Math.max(20,Math.min(92,botY-waterTop-14)),rw=24+extHash(k*17.1)*44;
-  ctx.fillStyle='rgba(190,224,252,.14)'; ctx.fillRect(rx,ry-.5,rw,1);
-  if(extHash(k*23.3)>.58)
+  ctx.fillStyle='rgba(190,224,252,.14)'; ctx.fillRect(rx,ry-.5,rw,1); }
+ for(let k=k0;k<=k1;k++)if(extHash(k*23.3)>.58){ // a kind at a time: the GPU takes equals together
+   const rx=k*rStep-camX+extHash(k*11.3)*85+(rm?0:Math.sin(t*1.3+k)*3.5);
    softGlow(ctx,RAMP_FLAKE,rx+18,waterTop+7+extHash(k*9.1)*12,14+extHash(k*4.3)*12,2.6,.16);
  }
  ctx.restore();

@@ -152,19 +152,20 @@ function campCarriageSprite(){ return campBake('carriage2',280,196,g=>{ g.transl
  for(const ix of [-46,-18,16,44]){ g.beginPath(); g.moveTo(ix-2,-116); g.lineTo(ix,-107); g.lineTo(ix+2,-116); g.fill(); }
 }); }
 const CAMP_TONGUES=[[0,1,0,1],[-9,.72,1.3,.8],[9,.78,2.6,.85],[-15,.5,3.7,.6],[15,.46,4.9,.62],[-4,.86,5.8,.7],[5,.9,.7,.66]];
-const CAMP_FLAMES=/** @type {Record<number,CanvasGradient>} */({});
+/** The three layers of flame, back to front: height, width, colour at the foot and at the tip, how many tongues. */
+const CAMP_FLAMES=[{ht:62,wd:17,c0:'rgba(196,52,20,.95)',c1:'rgba(120,24,10,0)',n:7},
+ {ht:48,wd:13,c0:'rgba(255,128,40,.95)',c1:'rgba(230,80,26,0)',n:5},{ht:30,wd:9,c0:'rgba(255,246,206,1)',c1:'rgba(255,200,100,0)',n:3}];
+const FLAME_REST=.7; // how high of its full height a tongue burns on average: as it is painted
+function campTongue(g,f,i){ const [,hk,,wk]=CAMP_TONGUES[i],wd=f.wd*wk,ht=f.ht*hk*FLAME_REST,c=g.createLinearGradient(0,-4,0,-f.ht*1.05);
+ c.addColorStop(0,f.c0); c.addColorStop(.3,f.c0); c.addColorStop(1,f.c1); g.fillStyle=c;
+ g.beginPath(); g.moveTo(0,-3); g.bezierCurveTo(-wd*1.5,-3-ht*.08,-wd*.9,-ht*.55,0,-ht);
+ g.bezierCurveTo(wd*.6,-ht*.6,wd*1.5,-3-ht*.1,0,-3); g.closePath(); g.fill(); }
+/** The flames: every tongue is painted once, then only stretched and leant over. */
 function campFlames(ctx,t,fl,rm){
- const tongue=(cx,wd,ht,sway)=>{ ctx.beginPath(); ctx.moveTo(cx,-3);
-  ctx.bezierCurveTo(cx-wd*1.5,-3-ht*.08,cx-wd*.9+sway*.2,-ht*.55,cx+sway,-ht);
-  ctx.bezierCurveTo(cx+wd*.6+sway*.5,-ht*.6,cx+wd*1.5,-3-ht*.1,cx,-3); ctx.closePath(); ctx.fill(); };
- for(const {ht,wd,c0,c1,n} of [{ht:62,wd:17,c0:'rgba(196,52,20,.95)',c1:'rgba(120,24,10,0)',n:7},
-  {ht:48,wd:13,c0:'rgba(255,128,40,.95)',c1:'rgba(230,80,26,0)',n:5},{ht:30,wd:9,c0:'rgba(255,246,206,1)',c1:'rgba(255,200,100,0)',n:3}]){
-  let gr=CAMP_FLAMES[ht]; if(!gr){ gr=CAMP_FLAMES[ht]=ctx.createLinearGradient(0,-4,0,-ht*1.05); // always the same: made once
-   gr.addColorStop(0,c0); gr.addColorStop(.3,c0); gr.addColorStop(1,c1); }
-  ctx.fillStyle=gr;
-  for(let i=0;i<n;i++){ const [ox,hk,ph,wk]=CAMP_TONGUES[i],lick=rm?1:.82+.22*Math.sin(t*(7.3+i*.9)+ph);
-   const sway=rm?0:Math.sin(t*5.2+ph*1.7)*5*hk;
-   tongue(ox*(wd/14),wd*wk,ht*hk*lick*fl,sway); } }
+ for(const f of CAMP_FLAMES)for(let i=0;i<f.n;i++){ const [ox,hk,ph,wk]=CAMP_TONGUES[i],ht=f.ht*hk*FLAME_REST,w=f.wd*wk*1.2+1;
+  const lick=rm?1:.82+.22*Math.sin(t*(7.3+i*.9)+ph),sway=rm?0:Math.sin(t*5.2+ph*1.7)*5*hk;
+  ctx.save(); ctx.transform(1,0,-sway/ht,lick*fl/FLAME_REST,ox*(f.wd/14),-3); ctx.translate(0,3);
+  sheetLay(ctx,'flame|'+f.ht+'|'+i,-w,-ht-1,w*2,ht,g=>campTongue(g,f,i)); ctx.restore(); }
  ctx.save(); ctx.globalCompositeOperation='lighter';
  softGlow(ctx,'0:255,220,150:1 1:255,140,50:0',0,-12,26,20,.55*fl); ctx.restore();
 }
@@ -178,9 +179,9 @@ function campFireArt(ctx,t,x,y,sc){
  ctx.fillStyle=`rgba(255,126,42,${.8*fl})`; ctx.beginPath(); // the glowing ends of the logs
  for(const [x0,y0] of CAMP_LOGS){ ctx.moveTo(x0+2.7,y0); ctx.arc(x0,y0,2.7,0,6.283); } ctx.fill();
  campFlames(ctx,t,fl,rm);
- if(!rm){ ctx.fillStyle='#ffc46a';
+ if(!rm){
   for(let i=0;i<7;i++){ const ph=(t*.55+i/7)%1;
-   ctx.globalAlpha=(1-ph)*.9; ctx.beginPath(); ctx.arc(Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5),0,6.283); ctx.fill(); }
+   ctx.globalAlpha=(1-ph)*.9; fxDot(ctx,'255,196,106',Math.sin(i*2.3+t*1.4)*12*ph,-24-ph*96,1.6*(1-ph*.5)); }
   ctx.globalAlpha=1; }
  ctx.restore(); }
 const CAMP_LOGS=[[-16,-3,14,-12],[16,-3,-14,-12],[-6,-2,8,-16]];

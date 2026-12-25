@@ -216,24 +216,25 @@ function drawSignpost(ctx,t,roomId,off,interactive,alpha=1){
 function drawSignpostLantern(ctx,t,postX,topY,pw,lit=1,left=1){
  const lx=postX-28,cy=topY+28,rm=reducedMotion(),gutter=rm||lit>=.6?1:1+(.6-lit)*Math.sin(t*9.7)*Math.sin(t*4.3);
  const glow=lit>0?(.76+.18*(rm?0:Math.sin(t*2.1))+.1*(flameFlicker(t,postX*.01)-.9))*gutter*(.8+.2*lit):0,R=22+52*lit;
- ctx.strokeStyle='#0d121a'; ctx.lineWidth=3; ctx.lineCap='round';
- ctx.beginPath();
- ctx.moveTo(postX-pw*.5,topY+10); ctx.quadraticCurveTo(lx+10,topY+5,lx,topY+11); ctx.lineTo(lx,topY+13);
- ctx.moveTo(postX-pw*.5,topY+27); ctx.quadraticCurveTo(postX-19,topY+14,lx+7,topY+10);
- ctx.stroke();
+ ctx.save(); ctx.translate(lx,topY); sheetLay(ctx,'post.bracket|'+pw,-3,2,33,29,g=>{ // its middle at 0, the post 28 to the right
+  g.strokeStyle='#0d121a'; g.lineWidth=3; g.lineCap='round'; g.beginPath();
+  g.moveTo(28-pw*.5,10); g.quadraticCurveTo(10,5,0,11); g.lineTo(0,13);
+  g.moveTo(28-pw*.5,27); g.quadraticCurveTo(9,14,7,10); g.stroke(); }); ctx.restore();
  sceneLight(lx,cy,8+96*lit,10+90*lit,ctx.globalAlpha*(lit>0?1:.3));
  const q=Math.round(lit*8)/8; ctx.save(); ctx.globalCompositeOperation='screen'; // its colour in 9 steps, so 9 pictures at most
  softGlow(ctx,`0:255,${Math.round(190+22*q)},${Math.round(90+32*q)}:1 .55:255,168,72:.345 1:255,156,60:0`,lx,cy,R,R,.58*glow); ctx.restore();
  ctx.save(); ctx.translate(lx,topY+11); ctx.rotate(extSway(t,postX*.01)*.05); ctx.translate(0,17); // it swings from the bracket
- ctx.fillStyle='#171e28'; ctx.strokeStyle='#04070d'; ctx.lineWidth=1.8;
- ctx.beginPath(); ctx.moveTo(-10.5,-8); ctx.lineTo(0,-17); ctx.lineTo(10.5,-8); ctx.closePath(); ctx.fill(); ctx.stroke(); // roof
- ctx.fillStyle='rgba(224,240,255,.85)'; // snow on it
- ctx.beginPath(); ctx.moveTo(-8.5,-8.5); ctx.lineTo(0,-16.5); ctx.lineTo(5,-11.5); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#141a23'; ctx.beginPath(); ctx.rect(-7.6,-8,15.2,19.5); ctx.fill(); ctx.stroke(); // frame and foot
- ctx.fillRect(-9,11,18,2.4);
+ sheetLay(ctx,'post.lamp',-14,-20,28,35,postLampArt);
  ctx.translate(0,1.6); ctx.scale(.8,.8); lanternGlass(ctx,0,0,left,t,rm);
  ctx.restore();
 }
+/** The lamp's black iron with snow on its roof, round the middle of the glass's place. */
+function postLampArt(g){ g.lineCap='round'; g.fillStyle='#171e28'; g.strokeStyle='#04070d'; g.lineWidth=1.8;
+ g.beginPath(); g.moveTo(-10.5,-8); g.lineTo(0,-17); g.lineTo(10.5,-8); g.closePath(); g.fill(); g.stroke(); // roof
+ g.fillStyle='rgba(224,240,255,.85)'; // snow on it
+ g.beginPath(); g.moveTo(-8.5,-8.5); g.lineTo(0,-16.5); g.lineTo(5,-11.5); g.closePath(); g.fill();
+ g.fillStyle='#141a23'; g.beginPath(); g.rect(-7.6,-8,15.2,19.5); g.fill(); g.stroke(); // frame and foot
+ g.fillRect(-9,11,18,2.4); }
 /* Outdoor curio / shelter / milestone / roadside-find renderer. */
 const RAMP_OBJSHADE='0:0,0,0:1 .068:0,0,0:1 1:0,0,0:0'; // the soft shadow under an object, darkest in the middle
 function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=null){

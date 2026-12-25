@@ -167,10 +167,8 @@ function extCampPartyFire(ctx,t,s){
  still(ctx,'camp.tripod','',fx-38*k,gy-94*k,74*k,104*k,g=>campTripod(g,fx,gy,k));
  campLanternProp(ctx,t,fx+46*k,gy+1*k,k,clamp(.35+(s.campSit||0)*.65,0,1));
  if(!reducedMotion()){
-  ctx.fillStyle='rgba(230,238,248,1)';
-  for(let i=0;i<3;i++){ const ph=(t*.4+i/3)%1;
-   ctx.globalAlpha=amt*(1-ph)*.34;
-   ctx.beginPath(); ctx.arc(fx+Math.sin(t+i*2+ph*4)*7*k,gy-70*k-ph*60*k,(3+ph*7)*k,0,6.283); ctx.fill(); }
+  for(let i=0;i<3;i++){ const ph=(t*.4+i/3)%1,r=(3+ph*7)*k;
+   softGlow(ctx,'0:230,238,248:1 .94:230,238,248:1 1:230,238,248:0',fx+Math.sin(t+i*2+ph*4)*7*k,gy-70*k-ph*60*k,r,r,amt*(1-ph)*.34); }
  }
  ctx.restore();
 }
@@ -273,17 +271,16 @@ function extCampWash(ctx,s,{amt,camp}){ const w=CAMP_MOODS[(Math.max(1,camp)-1)%
 /** Gothic camp signpost standard: forged-iron spike finial, notched crimson swallowtail banner, pine bough & iron ward bell. */
 function extCampSignDressing(ctx,t,postX,topY,camp){ const sway=reducedMotion()?0:Math.sin(t*1.5)*2.2,py=Math.max(topY-32,L.stageTop+8);
  still(ctx,'camp.mast',String(topY-py),postX-8,py-16,42,topY-py+44,g=>campMast(g,postX,topY,py));
- ctx.save(); ctx.translate(postX,py); // the pennant's colour lies along it, so it is made once
- if(!CAMP_PENNANT){ CAMP_PENNANT=ctx.createLinearGradient(0,0,44,22); CAMP_PENNANT.addColorStop(0,'#6e2022');
-  CAMP_PENNANT.addColorStop(1,'#3a1014'); }
- ctx.fillStyle=CAMP_PENNANT; ctx.strokeStyle='#05070c'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(1,-2); ctx.lineTo(44+sway,3);
- ctx.lineTo(35+sway*.8,10); ctx.lineTo(43+sway,18); ctx.lineTo(1,21); ctx.closePath(); ctx.fill(); ctx.stroke();
- ctx.strokeStyle='rgba(216,176,96,.78)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(3,1.5); ctx.lineTo(36+sway*.8,5);
- ctx.moveTo(3,18); ctx.lineTo(35+sway*.8,15.5); ctx.stroke(); ctx.restore();
+ ctx.save(); ctx.translate(postX,py); ctx.scale(1+sway/44,1); // the wind plays with its end
+ sheetLay(ctx,'camp.pennant',-1,-6,52,31,campPennant); ctx.restore();
  still(ctx,'camp.no',String(camp||''),postX+1,py-1,32,22,g=>{ g.fillStyle='#fff0be'; g.font='700 12.5px Cinzel,serif'; g.textAlign='center';
   g.fillText(String(camp||''),postX+17,py+14.5); });
 }
-let CAMP_PENNANT=/** @type {CanvasGradient|null} */(null);
+function campPennant(g){ const c=g.createLinearGradient(0,0,44,22); c.addColorStop(0,'#6e2022'); c.addColorStop(1,'#3a1014');
+ g.fillStyle=c; g.strokeStyle='#05070c'; g.lineWidth=2; g.beginPath(); g.moveTo(1,-2); g.lineTo(44,3); g.lineTo(35,10);
+ g.lineTo(43,18); g.lineTo(1,21); g.closePath(); g.fill(); g.stroke();
+ g.strokeStyle='rgba(216,176,96,.78)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(3,1.5); g.lineTo(36,5);
+ g.moveTo(3,18); g.lineTo(35,15.5); g.stroke(); }
 /** What of the standard hangs still: the bough and the bell lashed to the collar, and the iron spear. */
 function campMast(ctx,postX,topY,py){
  ctx.strokeStyle='#05070c'; ctx.fillStyle='#193244'; ctx.lineWidth=1.8;
@@ -336,10 +333,10 @@ function extCampAtmosphere(ctx,t,s,dt,{amt,camp},dim){ if(amt<=.01)return;
  softGlow(ctx,'0:255,196,110:1 .5:255,140,60:.33 1:255,120,40:0',fx,gy+4,340*k,68*k,.72*amt*fl);
  ctx.save(); ctx.beginPath(); ctx.rect(fx-380*k,gy-440*k,760*k,470*k); ctx.clip();
  softGlow(ctx,'0:255,160,80:1 1:255,120,50:0',fx,gy-70*k,360*k,360*k,.42*amt*fl); ctx.restore();
- if(!rm)for(let i=0;i<18;i++){
+ const glow=ctx.globalAlpha; if(!rm)for(let i=0;i<18;i++){
   const ph=(t*.28+extHash(i*5.3))%1,ex=fx+(extHash(i*3.1)-.5)*84*k+Math.sin(t*1.6+i*2)*16*ph*k;
-  ctx.fillStyle=`rgba(255,${150+extHash(i)*70|0},70,${(1-ph)*.9*amt})`;
-  ctx.beginPath(); ctx.arc(ex,gy-34*k-ph*230*k,(1.1+extHash(i*7.7)*1.5)*(1-ph*.5),0,6.283); ctx.fill();
+  ctx.globalAlpha=glow*(1-ph)*.9*amt;
+  fxDot(ctx,`255,${150+Math.round(extHash(i)*3)*23},70`,ex,gy-34*k-ph*230*k,(1.1+extHash(i*7.7)*1.5)*(1-ph*.5));
  }
  ctx.restore();
  if(amt>.3&&dt>0){

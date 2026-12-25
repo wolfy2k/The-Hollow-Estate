@@ -1,8 +1,8 @@
 /* The Hollow Estate · js/scene-press-gl.js
    The GPU half of the figure press (js/scene-press.js): one small WebGL2 canvas that is never on the page. The figures of a
    frame are made together in two passes: their parts (textured meshes, already posed) go into a work texture, then one shader
-   finishes them: colour, ink contour, soft halo, the lantern's and the moon's light, and a shadow shape under each. The result
-   is copied to each figure's own 2D canvas. Everything the 2D bake (figureSprite,
+   finishes them: colour, ink contour, soft halo, the lantern's and the moon's light, and a shadow shape under each. Both sheets keep
+   what is on them, so only the figures that changed are pressed again. Everything the 2D bake (figureSprite,
    scene-sprites.js) paints in ~30 full-size passes is one here.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -45,8 +45,9 @@ void main(){ vec2 q=v-box.xy; vec4 f=textureLod(tex,v*one,0.); vec3 ink=vec3(2.,
  if(f.a<.996){ // round the body: the halo (a grown silhouette and its blurred shadow), the contour, the glow of whoever acts
   if(q.y<box.w+6.){ vec2 g=box.xy+(q-vec2(-.035*box.z,-.02*box.w+4.*u0))/vec2(1.07,1.04);
    r.a=.378*soft(g-vec2(0.,10.*u0),28.*u0,4.); float s=.42*sil(g); r=vec4(ink*s,s)+r*(1.-s); }
-  float k=1.; for(int i=0;i<8;i++){ float a=float(i)*.7854; k*=1.-.6*sil(v+vec2(cos(a),sin(a))*2.8*u0); }
-  k=1.-k; r=vec4(ink*k,k)+r*(1.-k);
+  if(textureLod(tex,v*one,3.).a>0.){ float k=1.; // nothing near: no contour, and most of the sheet is that
+   for(int i=0;i<8;i++){ float a=float(i)*.7854; k*=1.-.6*sil(v+vec2(cos(a),sin(a))*2.8*u0); }
+   k=1.-k; r=vec4(ink*k,k)+r*(1.-k); }
   if(glow.a>0.){ float g=glow.a*soft(v,38.*u0,4.); r=vec4(glow.rgb*g,g)+r*(1.-g); } }
  if(f.a>.002){ vec3 c=f.rgb/f.a;
   c=clamp((sat(min(c*1.08,1.),1.1)-.5)*1.05+.5,0.,1.); c=clamp(hue*c,0.,1.);
@@ -72,7 +73,8 @@ function pglProg(gl,fs){ const P=gl.createProgram();
 /** The GL context, made on first use (null: no WebGL2 here, or it is lost just now). */
 function pglOn(){ if(PGL.gl||PGL.off)return PGL.gl;
  const cv=PGL.cv||(PGL.cv=document.createElement('canvas'));
- const gl=/** @type {any} */(cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true}));
+ const gl=/** @type {any} */(cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,
+  premultipliedAlpha:true,preserveDrawingBuffer:true}));
  if(!gl||gl.isContextLost()){ PGL.off=true; return null; }
  try{ PGL.parts=pglProg(gl,PGL_FS_PARTS); PGL.fin=pglProg(gl,PGL_FS_FIN); PGL.cast=pglProg(gl,PGL_FS_CAST); }
  catch(e){ console.warn('Hollow Estate:',e); PGL.off=true; return null; }
@@ -93,27 +95,32 @@ function pglTexture(src){ const gl=pglOn(); if(!gl)return null; const t=gl.creat
  try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); }catch(e){ gl.deleteTexture(t); throw e; }
  pglTexParams(gl,false); return t; }
 function pglDrop(t){ if(t&&PGL.gl)PGL.gl.deleteTexture(t); }
-/** Room for a sheet of w x h px: grown, never shrunk. */
-function pglRoom(gl,w,h){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv); if(w<=PGL.W&&h<=PGL.H)return;
- PGL.W=Math.max(PGL.W,Math.ceil(w/64)*64); PGL.H=Math.max(PGL.H,Math.ceil(h/64)*64); cv.width=PGL.W; cv.height=PGL.H;
- gl.bindTexture(gl.TEXTURE_2D,PGL.work);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,PGL.W,PGL.H,0,gl.RGBA,gl.UNSIGNED_BYTE,null); pglTexParams(gl,true);
- gl.bindFramebuffer(gl.FRAMEBUFFER,PGL.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,PGL.work,0); }
+/** An empty sheet of at least w x h px; a much too large one shrinks, for all of it is copied at every pressing. */
+function pglSheet(w,h){ const gl=PGL.gl,cv=/** @type {HTMLCanvasElement} */(PGL.cv); w=Math.ceil(w/64)*64; h=Math.ceil(h/64)*64;
+ if(w>PGL.W||h>PGL.H||w*h<PGL.W*PGL.H*.7){ cv.width=PGL.W=w; cv.height=PGL.H=h; gl.bindTexture(gl.TEXTURE_2D,PGL.work);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null); pglTexParams(gl,true);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,4); // the shaders read no smaller copy, and each is a pass of its own
+  gl.bindFramebuffer(gl.FRAMEBUFFER,PGL.fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,PGL.work,0); }
+ for(const t of [PGL.fbo,null]){ gl.bindFramebuffer(gl.FRAMEBUFFER,t); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } }
+/** Empty the places of these cells; flip: on the canvas, whose rows count from below. */
+function pglWipe(gl,cells,flip){ gl.enable(gl.SCISSOR_TEST); gl.clearColor(0,0,0,0);
+ for(const c of cells){ gl.scissor(c.x,flip?PGL.H-c.y-c.rh:c.y,c.rw,c.rh); gl.clear(gl.COLOR_BUFFER_BIT); } gl.disable(gl.SCISSOR_TEST); }
 /** Finish one cell: a quad of w x h px at (x,y) of the sheet, its shader seeing sheet px (the shadow shape: its own px). */
 function pglQuad(gl,P,c,x,y,w,h,own){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv),ox=own?0:x,oy=own?0:y;
  gl.useProgram(P.P); gl.viewport(x,cv.height-y-h,w,h); gl.uniform4f(P.u.view,2/w,-2/h,-1,1);
  gl.uniform2f(P.u.one,1/PGL.W,1/PGL.H); gl.uniform4f(P.u.box,c.x+c.pad,c.y+c.pad,c.fw,c.fh);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,ox,oy,w,0,ox+w,oy,0,h,ox,oy+h,w,h,ox+w,oy+h]),gl.DYNAMIC_DRAW); }
 /** Draw posed figures and finish them, in two passes for all of them together (a phone's GPU pays for every change of target).
- *  V: x,y,u,v per corner in sheet px, I: triangles; cells: {x,y,w,h: place in the sheet, i0,n: its triangles, tex, pad, fw, fh:
- *  the figure in it, u: line width, o: its look, cx,cy,cw: place and width of its shadow shape}. The sheet is then in PGL.cv, good
- *  to copy until the script yields. */
-function pglPress(V,I,cells,w,h){ const gl=PGL.gl; pglRoom(gl,w,h);
- gl.bindFramebuffer(gl.FRAMEBUFFER,PGL.fbo); gl.clearColor(0,0,0,0); gl.viewport(0,0,PGL.W,PGL.H); gl.clear(gl.COLOR_BUFFER_BIT);
+ *  V: x,y,u,v per corner in sheet px, I: triangles; cells: {x,y,w,h: place in the sheet, rw,rh: all the room it has there, i0,n:
+ *  its triangles, tex, pad, fw, fh: the figure in it, u: line width, o: its look, cx,cy,cw: place and width of its shadow shape}.
+ *  The rest of the sheet stays as it was. It is then in PGL.cv. */
+function pglPress(V,I,cells){ const gl=PGL.gl;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,PGL.fbo); pglWipe(gl,cells,false); gl.viewport(0,0,PGL.W,PGL.H);
  gl.enable(gl.BLEND); gl.useProgram(PGL.parts.P); gl.uniform4f(PGL.parts.u.view,2/PGL.W,2/PGL.H,-1,-1);
  gl.bufferData(gl.ARRAY_BUFFER,V,gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.DYNAMIC_DRAW);
  for(const c of cells){ gl.bindTexture(gl.TEXTURE_2D,c.tex); gl.drawElements(gl.TRIANGLES,c.n,gl.UNSIGNED_SHORT,c.i0*2); }
- gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null); pglWipe(gl,cells,true); gl.disable(gl.BLEND);
  gl.bindTexture(gl.TEXTURE_2D,PGL.work); gl.generateMipmap(gl.TEXTURE_2D); const u=PGL.fin.u;
  for(const c of cells){ const o=c.o; pglQuad(gl,PGL.fin,c,c.x,c.y,c.w,c.h,false);
   gl.uniform1f(u.u,c.fh/480); gl.uniform1f(u.u0,c.u); gl.uniform4fv(u.glow,o.glow); gl.uniform4fv(u.warm,o.warm);

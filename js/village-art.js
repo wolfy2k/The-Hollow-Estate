@@ -6,11 +6,11 @@
    and must load in the order listed in index.html. */
 'use strict';
 let _vTrees=null;
-const _vSnow=new Image();
-_vSnow.onload=()=>{ if(typeof _vTer!=='undefined')_vTer=null;
- if(typeof UI!=='undefined'&&UI.screen==='hub'&&$('#vworld'))renderVillage(); };
-_vSnow.src='assets/v-snow.webp';
-function vSnowReady(){ return _vSnow.complete&&_vSnow.naturalWidth>0?_vSnow:null; }
+function vSnowCame(){ if(typeof _vTer!=='undefined')_vTer=null;
+ if(typeof UI!=='undefined'&&UI.screen==='hub'&&$('#vworld'))renderVillage(); }
+/** The snow sheet of the village ground and the road map; null while it is still coming. */
+function vSnowReady(){ return picOf('assets/v-snow.webp',vSnowCame); }
+vSnowReady();
 function villageGateArt(portrait){
  return `<img class="vgate-art" src="assets/v-gate${portrait?'-port':''}.webp" alt="" draggable="false">`; }
 function villageCampArt(){

@@ -201,7 +201,7 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
  // a hero breathes and flinches part by part; the fallen keep the still figure
  const pose=u.dead||u.side!=='hero'?null:heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
  const step=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0;
- drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,Object.assign(o,{pose,slot:'u'+u.uid}));
+ drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,Object.assign(o,{pose,slot:u.hero?'h'+u.hero.id:'u'+u.uid}));
  ctx.restore();
 }
 /* Queue the unit nameplate and target/active marker. */
