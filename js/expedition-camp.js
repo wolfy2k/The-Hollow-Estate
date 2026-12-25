@@ -33,9 +33,9 @@ function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(ro
 /** How many foes stand at a road foes board, on average (extComposition). */
 function roadBoardFoes(r){ const X=TUNE.exterior,size=extCompRow(extLevel(r.depth||0)).size;
  return size.reduce((a,n)=>a+clamp(n+X.threat.foesAdj[(r.threat||2)-1],X.foeMin,X.foeMax),0)/size.length; }
-/** Fit of the party now (wounds, stress and a soldier gone ahead count) against a road foes board. */
-function roadBoardFit(r){ if(!EXP||!EXP.party)return null;
- const fewer=soldierAt(r)?Math.pow(1-1/roadBoardFoes(r),TUNE.people.soldier.fit):1;
+/** Fit of the party now (wounds, stress, a soldier gone ahead) against a road foes board; `alone` = as if there were no soldier. */
+function roadBoardFit(r,alone=false){ if(!EXP||!EXP.party)return null;
+ const fewer=!alone&&soldierAt(r)?Math.pow(1-1/roadBoardFoes(r),TUNE.people.soldier.fit):1;
  return fitNow(extScale(r.depth||0),EXP.party,roadBoardWeight(r)*fewer); }
 /** Loot roll + bonus purses of a won road fight before any multiplier, [low, high]. */
 function boardPurse(threat){ const bl=TUNE.exterior.threat.bonusLoot[threat-1]; return [55+25*bl,115+60*bl]; }

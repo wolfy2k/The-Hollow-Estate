@@ -46,10 +46,10 @@
   **Who cannot pay gives something of themselves** (owner 2026-12-25), the worse deal, shown only when nothing else can be taken (`alt`, `personOpts`): smuggler and scribe
   stress, woman with a hook HP of the fittest hero, surgeon half the healing and more fright, soldier light. With nobody badly hurt the surgeon sells a bandage. The gambler takes only
   gold, so he stands only behind a camp reached on this trip: its pay is the stake.
-- **The boards reckon with the people met** (owner 2026-12-25; `peopleNotes`): a fed soldier eases the Fit word of every foes board (`soldierAt`, `TUNE.people.soldier.fit`, fitted by sim) and hangs a tag
-  "soldier included" on it ("soldier ahead" in Dim light, where no Fit word stands). In words, and as counted already: "⚔ −1" and "1 foe fewer" left the owner guessing whether the word still had to be eased.
-  "wager" hangs on the foes that count for it, "messenger: 130g extra" on the camp's board (not in its pay). What the others do was already in the board (light, HP, stress, the map, the path).
-  The hurdy-gurdy man's ambush is not told: the party cannot know. The rewards and XP of a fight stay as they are.
+- **The boards reckon with the people met** (owner 2026-12-25), like a new price beside the old one crossed out (`extSignFull` `was`): a fed soldier eases the Fit word of every foes board
+  (`soldierAt`, `TUNE.people.soldier.fit`, fitted by sim; ~~Fair~~ Comfortable), the messenger's pay joins the camp's (~~+450g~~ +580g). Where the word stays, nothing is crossed out. **No tags or notes on boards**:
+  "⚔ −1", "1 foe fewer" and "soldier included" all left the owner guessing what they meant and whether the board counted them. What the others do was already in the board (light, HP, stress, map, path); the
+  wager has its line in the top bar. The hurdy-gurdy man's ambush is not told: the party cannot know. The rewards and XP of a fight stay as they are.
 - **The wager** (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler: `js/expedition-wager.js`, numbers `TUNE.wager`): he stands behind Camp 3 or later, only where foes can still be reached, and
   comes `weight` 14 times as often as anybody else (nearly every trip has him somewhere; whether the party goes his way is its choice). **Every wager is about a fight**: the owner saw that "arrive whole" and "burn
   no oil" could be won by walking round the foes. *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes within 2 rounds more; the stretch ahead then has such a board), *whole*

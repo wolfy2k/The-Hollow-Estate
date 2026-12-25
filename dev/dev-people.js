@@ -119,18 +119,20 @@
     return (n >= 2 && n < TUNE.exterior.foeMax && !EXP.vanguard) || 'as many foes as ever: ' + n;
   }
 
-  /** The boards reckon with whoever helps: the soldier's Fit and tag, the wager's foes, the messenger's pay; nothing of it in the dark. */
+  /** The boards reckon with whoever helps and cross out what they said before: the soldier's Fit, the messenger's pay. Not in the dark. */
   async function boardCheck() {
-    await toExterior({ start: '4', depth: '1' }); EXP.torch = 100; const at = EXP.depth + 1, say = r => peopleNotes(r).map(n => n.who).join();
+    await toExterior({ start: '4', depth: '1' }); EXP.torch = 100; const at = EXP.depth + 1;
     const foe = t => /** @type {any} */ ({ id: 99, type: 'battle', threat: t, depth: at }), camp = /** @type {any} */ ({ id: 98, type: 'milestone', camp: 5, depth: at });
-    if (say(foe(3)) || say(camp)) return 'tags with nobody met'; const was = [1, 2, 3].map(t => roadBoardFit(foe(t)).ratio);
+    const hurt = p => { partyHeroes().forEach(h => { h.hp = Math.max(1, Math.round(maxHp(h) * p)); }); return extSignInfo(foe(2)); };
+    if (extSignInfo(foe(3)).was || extSignInfo(camp).was) return 'crossed out with nobody met'; const was = [1, 2, 3].map(t => roadBoardFit(foe(t)).ratio);
     EXP.vanguard = true; if (![1, 2, 3].every(t => roadBoardFit(foe(t)).ratio < was[t - 1] * .9)) return 'the Fit forgets the soldier';
-    if (say(foe(2)) !== 'soldier') return 'no tag for the soldier: ' + say(foe(2));
-    const tag = t => { EXP.torch = t; return peopleNotes(foe(2))[0].t; }; if (tag(30) !== 'soldier ahead' || tag(100) !== 'soldier included') return 'the tag does not say whether the word counts him';
-    const fled = { ...foe(2), fled: [{ key: 'ghoul', hp: 5 }] }; if (say(fled) || roadBoardFit(fled).ratio !== was[1]) return 'the soldier helps where the party fled';
-    EXP.vanguard = false; EXP.wager = { kind: 'hard', camp: 4, stake: 10, prize: 'crest', n: 5 };
-    if (say(foe(2)) || say(foe(3)) !== 'gambler') return 'the wager marks the wrong foes'; EXP.torch = 10; if (say(foe(3))) return 'the dark tells how many';
-    EXP.wager = null; EXP.escort = { gold: 130, light: 4 }; const ok = say(camp) === 'messenger'; EXP.escort = null; return ok || 'the camp board forgets the messenger';
+    const fled = { ...foe(2), fled: [{ key: 'ghoul', hp: 5 }] }; if (roadBoardFit(fled).ratio !== was[1]) return 'the soldier helps where the party fled';
+    let changed = 0; for (let p = 1; p > 0; p -= .02) { const i = hurt(p), old = roadBoardFit(foe(2), true).label, now = roadBoardFit(foe(2)).label;
+      if (!i.lbl.startsWith(now) || (i.was || '') !== (old === now ? '' : old)) return `board "${i.lbl}", crossed out "${i.was}", want ${old} > ${now}`;
+      if (i.was) { changed++; EXP.torch = 30; if (extSignInfo(foe(2)).was) return 'Dim light crosses out a word it does not show'; EXP.torch = 100; } }
+    EXP.vanguard = false; if (!changed) return 'the soldier never changes the word';
+    EXP.escort = { gold: 130, light: 4 }; const c = extSignInfo(camp), x = campPay(5); EXP.escort = null;
+    return (c.was === '+' + gFmt(x) && c.lbl.endsWith('+' + gFmt(x + 130))) || `camp board ${c.was} > ${c.lbl}`;
   }
 
   async function peopleChecks(step) {

@@ -179,21 +179,10 @@ function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who
 function peoplePackHTML(){ const e=EXP.escort,ls=[]; if(e)ls.push(Tx('The old messenger walks with you: {x}g and a crest ◆ at the next '
   +'camp, {n} more light burnt at every crossroads.',{x:e.gold,n:e.light}));
  if(EXP.vanguard)ls.push(Tx('A soldier walks ahead: one foe fewer in your next fight on a signpost. '
-  +'The word on the boards already reckons with him.'));
+  +'The boards already reckon with him.'));
  return ls.length?`<div class="lt-head">${Tx('Company')}</div>${ls.map(t=>`<p class="small">${t}</p>`).join('')}`:''; }
 /** Will the fed soldier have been at this foes board first? Not where the party fled: the same foes wait there. */
 function soldierAt(r){ return !!EXP.vanguard&&!(r.fled&&r.fled.length); }
-/** What the people met change about a way on, for its board (a tag nailed to it, in words: t, ic = an icon
-    before them) and its spoken name (say). Foes only where the
-    light shows how many they are. What the party cannot know (the music may have drawn an ambush) is never told. */
-function peopleNotes(r){ const out=[],e=EXP.escort; if(!isExterior())return out;
- if(r.type==='battle'&&!r.cleared&&boardLight(r)>=2){
-  // the Fit word reckons with him already, so the tag must not read as something still to take off; Dim light shows no Fit word
-  if(soldierAt(r)){ const t=boardLight(r)>=3?Tx('soldier included'):Tx('soldier ahead'); out.push({who:'soldier',t,col:'#9fe8b0',say:t}); }
-  if(wagerWants(r))out.push({who:'gambler',ic:'wager',t:Tx('wager'),col:'#ffd76a',say:Tx('counts for the wager')}); }
- if(r.type==='milestone'&&e)out.push({who:'messenger',t:Tx('messenger: {x} extra',{x:gFmt(e.gold)}),col:'#ffd76a',
-  say:Tx('the messenger pays {x} extra and a crest',{x:gFmt(e.gold)})});
- return out; }
 /** The messenger has arrived: he pays. Returns what, or false. */
 function escortArrive(){ const e=EXP.escort; if(!e)return false; EXP.escort=null; EXP.gold+=e.gold; EXP.crests++; return e; }
 registerFns({speakPerson,personTake});
