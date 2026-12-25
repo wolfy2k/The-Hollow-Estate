@@ -70,17 +70,17 @@ async function returnWalk(){ const s=scene();
  s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; }
 /* Enter staging from off to the left (after a fight): walk in facing
    forward, plates hidden until they stand still. */
-async function walkIn(){ const s=scene(),off0=s.partyOff;
+async function walkIn(){ const s=scene(),off0=s.partyOff,gap0=s.rankGap||0; // gap0: px each rank stands further back (leaveFight)
  if(!off0)return;
  const ph0=s.walkPhase,last={v:Math.floor(ph0/Math.PI)};
  const dist=Math.abs(off0)*(PORTRAIT?.22:1);
  s.walking=1; s.facing=1;
  await gaitTween(dist,e=>{
-  s.partyOff=off0*(1-e); s.partyOffT=s.partyOff;
+  s.partyOff=off0*(1-e); s.partyOffT=s.partyOff; s.rankGap=gap0*(1-e); if(s.gait)s.gait.gap=gap0;
   s.walkPhase=ph0+gaitPhase(dist*e);
   stepTick(s,last);
  });
- s.partyOff=0; s.partyOffT=0; s.walking=0; }
+ s.rankGap=0; s.partyOff=0; s.partyOffT=0; s.walking=0; }
 async function corridorEvent(id,wasVisited){ const s=scene();
  EXP.torch=clamp(EXP.torch-RI(...TUNE.torch.walkStep),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',

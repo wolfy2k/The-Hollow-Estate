@@ -112,7 +112,8 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const rim=figureRim(i),ph=s.heroAnim[h.id].phase,pos=campHeroPos(i,heroes.length,sit),mine=!!p;
   if(p){ pos.x=p.x; pos.y=p.y; pos.scale=p.sc; pos.flip=p.flip; }
   const walking=s.walking!==0||moving,doorA=mine?1:intWalkPose(pos); // lost in an estate doorway
-  const sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
+  let sprH=Math.min(L.sprite*pos.scale,pos.y-L.stageTop-88);
+  if(s.sizing)sprH=pkLerp(s.sizing.h*pos.scale,sprH,s.sizing.u); // just out of a fight
   sceneFigureLight(p&&!(PORTRAIT&&p.front)?2:0,pos.x,pos.y,sprH); // errand hero: own pool, so no box spans him and the party
   /* Walking: the rig's walk (walkPose: step off, loop, come to rest, all locked to the ground walked), so a planted foot
      never slides. Where the press cannot pose him he keeps the rigid gait: upper-body lean and a weight roll over the ankles. */
@@ -133,14 +134,12 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   const b=(mine?(moving?0:1):s.standBlend)*(1-clamp(sit*(1-sit)*5,0,1)), mix=(g,v)=>g+(v-g)*b; // striding while crossing to the camp fire
   const sway=mix(gaitLean,idle.sway);
   const cw=campWalk(i,heroes.length,pos,sit); // his own way to / from the camp fire
-  const g=mine?(er&&er.gait)||null:s.walking!==0?s.gait||null:cw; // the walk he is on: {d, D} px
+  const g=mine?(er&&er.gait)||null:s.walking!==0?rankGait(s.gait,i):cw; // the walk he is on: {d, D} px
   const cx=PK_NL[h.cls]||h.cls,pose=standPose(an,h,t,s,g,cx)||(g&&A?walkPose(an,A,g,mine||cw?0:i):null);
   if(cw)pos.flip=cw.flip;
   let x=pos.x,alpha=doorA; if(doorA<=.01)return;
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
-  const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
-  const baseY=pos.y+celeb; // otherwise feet stay on the ground line
-  show.push([x,baseY,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
+  show.push([x,pos.y,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
    {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
@@ -154,6 +153,8 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
  // equals together: the ground under all, the figures, the plates
  drawSprites(ctx,show); for(const p of plates)drawPlate(ctx,p);
 }
+/** The walk of the hero of rank i: after a fight the ranks close up, so those behind have a little further to go. */
+function rankGait(g,i){ if(!g||!g.gap)return g||null; const D=g.D+g.gap*i; return {...g,d:g.d/g.D*D,D}; }
 /* The carried hand lantern: halo, and the lamp hanging on its chain from the lead hero's belt, swinging with the walk. */
 function exploreLantern(ctx,t,s,sit=0){
  if(sit>.98)return; // at camp the lantern stands by the fire instead
@@ -194,7 +195,7 @@ function rankBadge(ctx,x,y,i,hero,col){ const front=i===0;
   const cx=PORTRAIT?x+17:(hero?x+17:x-17);
   if(front){ctx.lineWidth=2.5;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(dir,cx,y+3.8);ctx.fillText(dir,cx,y+3.8);}
 }
-function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
+function drawCombat(ctx,t,dt){ const C=EXP.combat,s=scene(),omen=drawOmen(ctx,C,t,dt); // the shadow of an announced attack, behind everyone
  // rank badges on the floor: numbered diamonds, front rank brightest,
  // with a chevron pointing toward the opposing line
  const targeting=C.phase==='player'&&C.selSkill!=null;
@@ -205,13 +206,14 @@ function drawCombat(ctx,t,dt){ const C=EXP.combat,omen=drawOmen(ctx,C,t,dt); // 
   if(isT||isA){ ctx.save();ctx.strokeStyle=isT?'rgba(255,255,255,.95)':'rgba(255,215,106,.95)';
    ctx.lineWidth=2; if(isT)ctx.setLineDash([4,3]);
    ctx.beginPath();ctx.arc(x,y,12,0,6.283);ctx.stroke();ctx.restore(); }
-  still(ctx,`badge|${hero?1:0}|${i}`,PORTRAIT?'tall':'wide',x-28,y-15,56,30,g=>rankBadge(g,x,y,i,hero,col)); };
+  ctx.globalAlpha=1-clamp((s.celebrate||0)*5,0,1); // the fight is won: its marks leave the floor
+  still(ctx,`badge|${hero?1:0}|${i}`,PORTRAIT?'tall':'wide',x-28,y-15,56,30,g=>rankBadge(g,x,y,i,hero,col)); ctx.globalAlpha=1; };
  C.heroes.forEach((u,i)=>badge(u,i,true));
  C.enemies.forEach((u,i)=>badge(u,i,false));
  drawGuardLinks(ctx,C,t,reducedMotion());
- // draw back ranks first
- [...C.heroes].reverse().forEach(u=>drawUnit(ctx,u,t,dt));
- [...C.enemies].reverse().forEach(u=>drawUnit(ctx,u,t,dt));
+ // draw back ranks first; a hero who strikes comes in front of everyone, or his weapon would be lost behind them
+ const order=[...[...C.heroes].reverse(),...[...C.enemies].reverse()];
+ order.filter(u=>!u.act).concat(order.filter(u=>u.act)).forEach(u=>drawUnit(ctx,u,t,dt));
  // plates last, so a later sprite can never paint over an earlier unit's bars
  const pq=scene()._plateQ||[]; scene()._plateQ=[]; pq.forEach(f=>f());
  drawOpenSigns(ctx,C); drawOmenSigns(ctx,omen,t); omenGlow(ctx,C,omen);

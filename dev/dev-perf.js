@@ -176,6 +176,11 @@
       try {
         let bad = await open(); if (bad) return bad; if (document.querySelectorAll('.hp-fig').length !== 1) return 'not one figure';
         const cv = HFIG.cv; heroDetail(ids[0], 'again'); if (HFIG.cv !== cv || inkOf(cv).ink < .05) return 'a redraw of the page lost the figure';
+        let rest = false; const asked = new Set(), sprite = window.drawSprite; window.drawSprite = (g, src, x, y, h, o) => { asked.add(PSLOT.get(o.slot).fig.w === o.fig.w ? 'own' : 'another'); return sprite(g, src, x, y, h, o); };
+        try { for (let i = 0; i < 4; i++) { heroStep(1); await sleep(400); const f = [...PSLOT.values()][0].fig;
+          rest = rest || PSLOT.size !== 1 || PSHEET.g.getImageData(f.x + f.w, f.y, 40, f.H).data.some(v => v); } } finally { window.drawSprite = sprite; }
+        if (asked.has('another') || !asked.has('own')) return 'stepping: ' + ([...asked].join(', ') || 'nobody') + ' drawn';
+        if (rest) return 'something of the hero before is left beside the figure';
         heroStep(1); bad = await live(); if (bad) return 'the next hero: ' + bad; if (HFIG.id === ids[0]) return 'the figure is still the first hero';
         const box = $('#modal-root .ros-detail'), pad = document.createElement('div'); pad.style.height = '3000px'; box.append(pad);
         const roll = to => { for (let e = box; e && e.id !== 'modal-root'; e = e.parentElement) e.scrollTop = to; };

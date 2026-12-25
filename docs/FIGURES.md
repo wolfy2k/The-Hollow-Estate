@@ -79,8 +79,19 @@ places whose figure changed are wiped and pressed again, and one that merely bre
 A standing hero is posed live by the same rig: `{idle:0..1}` (one breath: chest, then head and arms, then whatever hangs) and `{hit:0..1}` (a flinch, half a second
 after `damageUnit`, a trap or a curio's sting). The motion is `pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` says which pose and how far.
 The hero page of the village shows the same breath, 1.7 times as deep (`HERO_BREATH`, `{idle, deep}`), for the figure is small there (`js/village-hero.js`).
+A won fight is `{win:0..1}` or, for who is badly hurt, afflicted or has just lost a companion, `{spent:0..1}` (`js/scene-paint-win.js`, `partyWins` in `scene-poses.js`): the strain
+goes out of them, then each salutes with what he holds or plants his staff (`PK_WIN`: one line per hero). **Feet stay on the ground: no hopping, no glitter** (the owner found the
+old jump cheap). `leaveFight` lets the party walk on from the places it fought in.
+A hero's own turn is `{strike:0..1, part}` (`js/scene-paint-strike.js`): wound up at a third, the blow lands (or the shot leaves) at two thirds, at rest at the end. `PK_BODY` is what
+the body does (swing, thrust, aim, toss, cast, call), `PK_STRIKE` one line per hero for his hands and where his shot leaves from (`tip`). The fight moves it (`strikeBegin`, `strikeTo`
+in `scene-poses.js`, called from `executeSkill`), so the blow always falls with the damage and a turn takes as long as it did. Who strikes is drawn in front of everyone; on an upright
+screen he steps right up to the foe and turns to face it. Foes are single paintings and still lean and lunge.
+**A weapon in two hands** (`hold` in the spec, `pkHoldMaps`): the pose moves the weapon and each arm bends after it, the hands always on the shaft. Forearms painted in one piece with the
+weapon make the whole arm turn with it (the owner saw it at once on the warden: "looks weird"), so they are cut off first: `dev/parts/<name>-split.json` + `python dev/split_part.py <name>`,
+**after** every `trace_figure.py` of that hero (tracing undoes it). Only the warden has it; the others' swings are small enough without. The same file rounds off the stumps under a joint (`trim`): a flat end shows as soon as the arm bends. Look at a new pose **large**, several frames of the
+swing: a shoulder off its place does not show in a small contact sheet.
 With reduced motion, or without WebGL2, the hero keeps his still figure. A new pose: a branch in `pkAct` and its choice in `heroPose`; no frames, no counts, nothing to
-bake. Nothing may move above the painted height or past the side pad (`pad` in the spec), or it is cut off.
+bake. Little may move above the painted height (a raised staff or blade: up to ~30 figure px, inside the halo's room) and nothing past the side pad (`pad` in the spec), or it is cut off.
 
 ## The run (`js/scene-paint-run.js`; all 12 heroes)
 

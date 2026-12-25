@@ -11,18 +11,21 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
  const hostile=skill.to!=='ally'&&skill.to!=='self'&&skill.to!=='allA';
  const kind=skillKind(actor,skill);
  const dir=actor.side==='hero'?1:-1;
+ // windup: a hero winds up with what he holds, a foe leans back and crouches
+ const posed=strikeBegin(actor,kind,hostile?targets[0]:null),quick=posed&&kind==='projectile'?TUNE.ms.letFly:0; // the shot leaves as he lets fly
  const flourishCol=classFlourish(actor,kind);
- // windup: lean back and crouch before striking
- actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1;
+ if(posed)strikeTo(actor,1,TUNE.ms.windup-quick); else{ actor.lean=PORTRAIT?0:-dir*.06; actor.crouch=1; }
  if(kind==='support'||kind==='projectile'){ SFX.cast();
   motes(actor.x,cy(actor),20,actor.side==='hero'?'255,215,140':'190,140,255'); }
- await gsleep(TUNE.ms.windup);
- actor.lean=PORTRAIT?0:dir*.05; actor.crouch=0;
+ await gsleep(TUNE.ms.windup-quick);
+ actor.lean=PORTRAIT||posed?0:dir*.05; actor.crouch=0;
  const ast=unitStats(actor),fx=skill.fx||{};
  const live=targets.filter(t=>!t.dead);
  // no camera lean: the lunge, recoil and floaters are the motion
  skillOwn(actor,skill,fx); if(fx.hpCost)await gsleep(420); // the price is seen before the blow
+ if(quick)await strikeTo(actor,2,quick);
  await skillApproach(actor,skill,live,kind,dir,flourishCol,s);
+ strikeTo(actor,2.25,900); // he follows through
  for(const t of live){ if(t.dead||actor.dead)continue;
   await skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir);
  }
@@ -31,10 +34,11 @@ async function executeSkill(actor,skill,targets){ const C=EXP.combat,s=scene();
   sayOver(actor,Tx('−{sh} stress',{sh:fx.killCalm}),'#bfe3ff',26); }
  if(!hostile&&!fx.heal&&!fx.healP)clog(Tx('{who} uses {skill}.',{...unitT(actor),skill:skill.n}));
  // return from lunge
+ strikeTo(actor,3,actor.lunging?TUNE.ms.lungeReturn:TUNE.ms.turnEnd);
  if(actor.lunging){ const x0=actor.x,y0=actor.y; actor.lunging=false;
   await tween(TUNE.ms.lungeReturn,e=>{const ov=e<.8?e:e+.06*Math.sin((e-.8)/.2*Math.PI);
    actor.x=x0+(actor.homeX-x0)*ov;
-   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*14;}); }
+   actor.y=y0+(actor.homeY-y0)*e-Math.sin(e*Math.PI)*(posed?0:14);}); }
  actor.lean=0;
  updateHUD(); await gsleep(TUNE.ms.turnEnd);
  endTurn(); }
@@ -83,25 +87,29 @@ async function skillTarget(actor,skill,t,C,s,ast,fx,hostile,dir){
 }
 /* Lunge, projectile flight, or support bell animation. */
 async function skillApproach(actor,skill,live,kind,dir,flourishCol,s){
+ const face=actor.act&&actor.act.flip?-dir:dir; // the way he cuts
  if(kind==='melee'&&live.length===1){ const t=live[0];
   actor.lunging=true; const x0=actor.x,y0=actor.y;
   const x1=PORTRAIT?t.x+(actor.x<t.x?-52:52):t.x-dir*clamp(L.spacing*.92,64,118);
-  const y1=PORTRAIT?(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18):t.y;
-  SFX.whoosh();
+  const y1=PORTRAIT?(actor.act?t.y+UH(actor)*.24:(actor.homeY+t.y)/2+(actor.side==='hero'?18:-18)):t.y; // a posed hero goes right up to it
+  SFX.whoosh(); strikeTo(actor,2,TUNE.ms.lunge);
   await tween(TUNE.ms.lunge,e=>{actor.x=x0+(x1-x0)*e;
-   actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:10);});
-  (s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});
+   actor.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*(PORTRAIT?26:actor.act?0:10);});
+  (s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});
   SFX.slash();
  } else if(kind==='aoe'){ actor.lunging=true; const x0=actor.x,y0=actor.y;
-  SFX.whoosh();
-  await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+(PORTRAIT?0:dir*clamp(L.spacing*.8,52,104))*e;
-   actor.y=y0+(PORTRAIT?(actor.side==='hero'?-52:52):0)*e;});
-  live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-dir*26,y:cy(t),t:0,dir,col:flourishCol});});
+  SFX.whoosh(); strikeTo(actor,2,TUNE.ms.aoeLunge);
+  let dx=PORTRAIT?0:dir*clamp(L.spacing*.8,52,104),dy=PORTRAIT?(actor.side==='hero'?-52:52):0;
+  if(actor.act&&live.length){ const t=live[0]; // a posed hero goes right up to them, past his own front rank
+   dx=(PORTRAIT?live.reduce((n,f)=>n+f.x,0)/live.length-face*26:t.x-dir*clamp(L.spacing*.92,64,118))-x0;
+   dy=t.y+(PORTRAIT?UH(actor)*.24:0)-y0; }
+  await tween(TUNE.ms.aoeLunge,e=>{actor.x=x0+dx*e; actor.y=y0+dy*e;});
+  live.forEach(t=>{(s.slashes=s.slashes||[]).push({x:t.x-face*26,y:cy(t),t:0,dir:face,col:flourishCol});});
   SFX.slash();
  } else if(kind==='projectile'&&live.length){
   for(const t of live){ if(!t.dead)await flyProjectile(actor,t,skill); }
  } else if(kind==='support'){
-  groundRing(actor,'255,215,140');
+  strikeTo(actor,2,TUNE.ms.letFly*2); groundRing(actor,'255,215,140');
   SFX.bell();
  }
 }
@@ -277,21 +285,20 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room); }
  EXP.wins=(EXP.wins||0)+1; // XP on a flare or retreat counts these
  syncHeroesFromCombat();
- guideReset(); SFX.bell(); s.celebrate=1.8; // a tip about fighting is stale now, and would hide the spoils
- C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
+ C.activeUid=null; C.selSkill=null; C.threat=null; s.selTargetUid=null; // nobody's turn any more: rings and frames go
+ guideReset(); SFX.bell(); const won=partyWins(); // a tip about fighting is stale now, and would hide the spoils
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
- updateHUD(); await gsleep(500);
+ updateHUD(); await gsleep(TUNE.ms.winSpoils);
  const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
  EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
  victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
- await gsleep(1500);
+ await won;
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
- EXP.combat=null; EXP.combatState=null; s.doorOff=0; s.facing=1; s.transit=null;
- s.partyOff=s.partyOffT=PORTRAIT?0:-120; // an upright phone fights where it walks: the party simply stays there
+ leaveFight(); EXP.combat=null; EXP.combatState=null; s.doorOff=0; s.facing=1; s.transit=null;
  save(); s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
- checkObjective();
+ checkObjective(true);
  if(!EXP.objectiveDone)hint(walkOnHint()); }
 /** Everything a won fight gives, rolled together and shown as one total. */
 function victorySpoils(room,ambush,lesson){

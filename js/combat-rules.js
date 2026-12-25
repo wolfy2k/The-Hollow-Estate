@@ -100,9 +100,13 @@ async function skillAfter(actor,t,fx,dmg,fed){
 /** A hero set to strike back answers a blow that hurt. */
 async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||foe.dead||t.side===foe.side)return;
  const a=unitStats(t),n=Math.max(1,Math.round(R(a.dmg[0],a.dmg[1])*t.riposte.m*(1+a.dmgPct/100)*(1-unitStats(foe).prot/100)));
- sayOver(t,Tx('STRIKES BACK'),'#ffd76a',24); SFX.slash(); burst(foe.x,cy(foe),24,'255,190,110',210,.7,3.2);
+ sayOver(t,Tx('STRIKES BACK'),'#ffd76a',24);
+ const posed=strikeBegin(t,'melee',foe); if(posed){ await strikeTo(t,1,TUNE.ms.letFly); await strikeTo(t,2,TUNE.ms.letFly);
+  strikeTo(t,3,TUNE.ms.lungeReturn); }
+ SFX.slash(); burst(foe.x,cy(foe),24,'255,190,110',210,.7,3.2);
  floater(foe.x,fy(foe,55),String(n),'#ffffff',34);
- clog(Tx('{who} strikes back for {n}.',{...unitT(t),n})); await damageUnit(foe,n); updateHUD(); await gsleep(TUNE.ms.hitStopHit); }
+ clog(Tx('{who} strikes back for {n}.',{...unitT(t),n}));
+ await damageUnit(foe,n); updateHUD(); await gsleep(TUNE.ms.hitStopHit-(posed?TUNE.ms.letFly*2:0)); }
 /** The extra fields of a unit that a reload must bring back (snapshotCombat / resumeCombat); guard is kept by hero id. */
 function ruleState(u){ const g=u.guard&&unitByUid(u.guard.by);
  return JSON.parse(JSON.stringify({cd:u.cd||{},used:u.used||{},block:u.block||0,ward:u.ward||0,taunt:u.taunt||0,dazed:u.dazed||0,

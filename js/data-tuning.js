@@ -105,8 +105,10 @@ const TUNE={
  },
  ms:{
   windup:300, lunge:270, aoeLunge:250, lungeReturn:380, proj:430,
+  letFly:100, // the end of the windup, in which a hero's shot leaves his hands
   hitStopCrit:620, hitStopHit:470, dotTick:680, stunSkip:780,
-  roundBanner:450, turnEnd:240, fleeRun:900, fleeFail:950,
+  roundBanner:450, win:2300, winSpoils:800, // the party takes in a won fight; its spoils are told as the weapons go up
+  turnEnd:240, fleeRun:900, fleeFail:950,
   // the message panel: a fight waits eventHold for an event (a tap ends it); lineRead: an attack line stays
   // eventQueue: an event with another one waiting behind it
   omenFirst:1500, omen:800, omenBlow:700, // the shadow falls (the first of a fight is given its time), and the pause before its blow
