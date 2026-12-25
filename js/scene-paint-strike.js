@@ -21,14 +21,14 @@ const PK_BODY=/** @type {Record<string,{w:any,h:any}>} */({
  *  the shoulder (rad, - up), up / dx = px it is lifted / pushed ahead, swing / far = turn of a hanging arm / of the far arm. Where
  *  the hands differ, share says how much of it a part takes (default 1), and of names the arm whose own shoulder it turns about.
  *  grip = a weapon in two hands (S.hold) turns about the front hand and dx / up move that hand; near / far = px each hand slides
- *  along the shaft (- toward the blade), arc = px the front hand rises on the way,
+ *  along the shaft (- toward the blade), arc / out = px the front hand rises / goes ahead on the way,
  *  roll = half turns of the shaft in his hands, so the edge comes first.
  *  tip = where the shot leaves him, ahead and up, as a share of his height.
  *  Keep it small enough that no sleeve leaves its shoulder, and a raised blade within ~90 figure px above the head. */
 const PK_STRIKE=/** @type {Record<string,Record<string,any>>} */({
  knight:{blow:{b:'swing',w:{swing:-3.7},h:{swing:-1.25}},call:{b:'call',w:{swing:-2},h:{swing:-1.8}}},
- warden:{blow:{b:'swing',grip:1,arc:30,w:{a:-.3,dx:-16,up:26},
-   h:{a:2.65,dx:90,up:-28,near:-40,far:-83,roll:1}},shot:{tip:[.36,.48],b:'cast',w:{a:-.02,up:12,dx:-10},h:{a:-.2,dx:10}},
+ warden:{blow:{b:'swing',grip:1,arc:16,out:44,w:{a:-.3,dx:-16,up:20},
+   h:{a:3.13,dx:66,up:-66,near:-30,far:-67,roll:1}},shot:{tip:[.36,.48],b:'cast',w:{a:-.02,up:12,dx:-10},h:{a:-.2,dx:10}},
   call:{b:'call',w:{up:12},h:{up:10}}},
  reaver:{blow:{b:'swing',w:{a:-.85,up:24},h:{a:.32,dx:20}}},
  hussite:{blow:{b:'swing',of:'arm_u',share:{arm_b:0},w:{a:-1.25},h:{a:-.6}},call:{b:'call',w:{a:-.2,up:10},h:{a:-.18,up:8}}},
@@ -61,5 +61,5 @@ function pkStrikeAct(a,G,V0,R,S){ const t=a.strike*3,n=Math.floor(a.part||0),M=S
  x.held={a:c('a'),up:c('up'),dx:c('dx'),share:K.share,of:K.of};
  if(K.grip){ const h=S.hold.hands[0].ha,[u,v]=S.hold.along,up=c('up')+K.arc*lift; // the weapon goes where the front hand goes
   const g=t>1&&t<2?Math.sqrt(t-1):t>2?1-pkSmooth(t-2):0,s=[K.h.near*g,K.h.far*g]; // the hands close up early in the swing
-  Object.assign(x.held,{roll:c('roll'),slip:s,at:[h[0]+u*s[0],h[1]+v*s[0]],to:[h[0]+c('dx'),h[1]-up]}); }
+  Object.assign(x.held,{roll:c('roll'),slip:s,at:[h[0]+u*s[0],h[1]+v*s[0]],to:[h[0]+c('dx')+K.out*lift,h[1]-up]}); }
  return {...G,near,far,hip,x}; }

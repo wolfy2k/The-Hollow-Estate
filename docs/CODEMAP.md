@@ -51,7 +51,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark-drag.js (80) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (206) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (63) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (220) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-rig.js (224) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
 - js/scene-paint-run.js (36) The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
 - js/scene-paint-win.js (41) A fight is won: how each hero takes it, posed live by the rig (scene-paint-rig.js; the pose {win: 0..1, part: his breath as it
 - js/scene-paint-strike.js (66) A hero strikes: he gathers himself, lets fly with what he holds, and comes back to rest. Posed live by the rig
@@ -162,4 +162,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (748) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:301 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:331 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:737
 
-Total JS: 21394 lines in 131 files.
+Total JS: 21398 lines in 131 files.

@@ -168,7 +168,8 @@ function pkPelvisXf(part,P,Z,B){ const w=part.band?P.walk:0,bone=s=>{ const r=Z[
   const mx=pkLerp(b[0],c[0],wf),my=pkLerp(b[1],c[1],wf); o[0]=pkLerp(a[0],mx,wy); o[1]=pkLerp(a[1],my,wy); }; }
 /** The arms of a hero who holds one weapon in two hands. S.hold {of: its part, head: px from the front grip to its head,
  *  along: which way it points from the front hand to the back one, hands: [near, far] {sh, el, ha: shoulder, elbow, grip as
- *  painted, stiff: the upper arm is behind the body and only follows halfway, or not at all once the hand slides}}.
+ *  painted, stiff: the upper arm is behind the body and only follows halfway, or not at all once the hand slides,
+ *  art: shoulder and elbow of that sleeve where its paint lies, if it was copied from the other arm}}.
  *  The weapon goes where the pose puts it, W, and each arm bends after it, its hand always on the shaft: {of: map of the weapon,
  *  arms: per hand the maps of upper arm and forearm {u, f}}. held.slip: px each hand slid along the shaft, held.roll: 0..1 half a
  *  turn of the weapon about its shaft, so the edge leads. */
@@ -182,8 +183,11 @@ function pkHoldMaps(F,S,P,C){ const H=S.hold,[ux,uy]=H.along,W=pkJoint(F,S.parts
    const dx=t[0]-s[0],dy=t[1]-s[1],d=pkClamp(Math.hypot(dx,dy),Math.abs(l1-l2)+1,(l1+l2)*.999);
    const a=Math.atan2(dy,dx)+Math.acos(pkClamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)); // the elbow hangs below
    e[0]=s[0]+Math.cos(a)*l1; e[1]=s[1]+Math.sin(a)*l1; }
-  else{ const r=[0,0],q=.5*(1-pkClamp(Math.abs(slip[i])/30,0,1)); pkApply(C,h.ha[0],h.ha[1],r); e[0]+=(t[0]-r[0])*q; e[1]+=(t[1]-r[1])*q; }
-  return {u:pkBoneXf(h.sh,h.el,s,e),f:pkXf(h.ha,t,Math.atan2(t[1]-e[1],t[0]-e[0])-Math.atan2(h.ha[1]-h.el[1],h.ha[0]-h.el[0]))}; })}; }
+  else{ const r=[0,0],q=.5*(1-pkClamp(Math.abs(slip[i])/30,0,1)); pkApply(C,h.ha[0],h.ha[1],r); // the forearm reaches from the hand
+   const dx=e[0]+(t[0]-r[0])*q-t[0],dy=e[1]+(t[1]-r[1])*q-t[1],k2=Math.hypot(h.ha[0]-h.el[0],h.ha[1]-h.el[1])/Math.hypot(dx,dy);
+   e[0]=t[0]+dx*k2; e[1]=t[1]+dy*k2; }
+  return {u:pkBoneXf(...(h.art||[h.sh,h.el]),s,e),
+   f:pkXf(h.ha,t,Math.atan2(t[1]-e[1],t[0]-e[0])-Math.atan2(h.ha[1]-h.el[1],h.ha[0]-h.el[0]))}; })}; }
 /** Every part's map, bottom part first, of a rigged hero spec S in pose f (a walk frame or a pkAct pose). */
 function pkHeroMaps(F,S,f){ const P=pkPose(f,S.R,S),Z=S.rest||(S.rest=pkPose(0,S.R));
  const B=pkXf(Z.hip,P.hip,P.lean),C=pkXf(Z.hip,[P.hip[0],P.hip[1]+P.chest*(S.chest??.5)],P.lean),a=S.arm;

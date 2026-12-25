@@ -148,7 +148,7 @@ pkHero('warden',{pad:30,run:1,chest:.5,
   {n:'halberd',k:'rigid',chest:1,rock:{amp:.035}},{n:'farm_f',k:'hold',hand:1,b:'f'},{n:'farm_n',k:'hold',hand:0,b:'f'},
   {n:'lantern',k:'pend',piv:[247,326],pend:.1}],
  hold:{of:'halberd',head:115,along:[.7,.714],
-  hands:[{sh:[130,152],el:[114,238],ha:[190,184]},{sh:[200,168],el:[230,258],ha:[268,261],stiff:1}]}});
+  hands:[{sh:[130,152],el:[114,238],ha:[190,184]},{sh:[200,168],el:[230,258],ha:[268,261],stiff:1,art:[[126,152],[112,244]]}]}});
 /* The Hussite Flailman (dev/parts/hussite-parts.json): both arms hold something (flail, pavise), so they ride the chest;
    the flail's chain swings from the handle's end, the gambeson skirt hangs over the hips and follows the thighs, the
    keg sits at the belt. */

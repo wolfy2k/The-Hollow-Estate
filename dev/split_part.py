@@ -6,7 +6,8 @@ Works on assets/fig/<name>.js in place, after dev/trace_figure.py has written it
 The spec, in figure pixels: "part": the piece to cut; "cut": {new part: polygon of what goes to it}, the rest stays;
 "drop": polygons of the piece that are thrown away (painted ragged; a fill replaces them);
 "fill": [{"from": polygon, "by": [[dx, dy], ...]}]: clean stretches of the piece copied to where the hands hid it;
-"copy": {new part: {"of": part, "keep": polygon, "tone": brightness}}: a part made out of another one (a far sleeve);
+"trim": {part: polygon}: a part cut down to the polygon (a stump under a joint), the new edge inked like the painted ones;
+"copy": {new part: {"of": part, "keep": polygon, "tone": brightness}}: a part made out of another one (a far sleeve), inked too;
 "draw": the new drawing order."""
 import glob
 import json
@@ -89,6 +90,13 @@ def encode(area):
     return ' '.join(subs)
 
 
+def keep(layers, pal, p, k):
+    """Layers cut down to the area p, with a dark line along the cut."""
+    ls = [(c, region(decode(s)).intersection(p)) for c, s in layers]
+    ink = min(range(len(pal)), key=lambda i: sum(int(pal[i][j:j + 2], 16) for j in (1, 3, 5)))
+    return ls + [(ink, unary_union([a for _, a in ls]).intersection(p.exterior.buffer(2 * k)))]
+
+
 def split(name):
     path = os.path.join(ROOT, 'assets', 'fig', name + '.js')
     src = open(path, encoding='utf-8').read()
@@ -110,10 +118,12 @@ def split(name):
     fills = [(poly(f['from']), f['by']) for f in spec.get('fill', [])]
     put(spec['part'], pal, [(c, unary_union([a.difference(gone)] + [
         affinity.translate(a.difference(gone).intersection(p), dx * k, dy * k) for p, by in fills for dx, dy in by])) for c, a in layers])
+    for n, p in spec.get('trim', {}).items():
+        put(n, fig['parts'][n][0], keep(fig['parts'][n][1], fig['parts'][n][0], poly(p), k))
     for n, c in spec.get('copy', {}).items():
         cp, cl = fig['parts'][c['of']]
         tone = ['#' + ''.join('%02x' % round(int(h[i:i + 2], 16) * c['tone']) for i in (1, 3, 5)) for h in cp]
-        put(n, tone, [(i, region(decode(s)).intersection(poly(c['keep']))) for i, s in cl])
+        put(n, tone, keep(cl, cp, poly(c['keep']), k))
     fig['draw'] = spec['draw']
     open(path, 'w', encoding='utf-8', newline='\n').write(m.group(1) + json.dumps(fig, separators=(',', ':')) + m.group(3))
     print(name, 'split:', ', '.join([*cuts, *spec.get('copy', {})]))
