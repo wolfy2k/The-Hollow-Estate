@@ -27,12 +27,14 @@ const PEOPLE=/** @type {Record<string,Person>} */({
   say:Tx('“You look like people who still have something to lose. Good. Those are the only ones worth playing with.”'),
   ok:at=>at.st>=TUNE.wager.from&&at.foes&&at.st>(at.map.rooms[0].camp||0), // the first camp's pay is what they can stake
   about:()=>wagerGoal(EXP.map.rooms[EXP.room].wager),opts:()=>[wagerChoice()]},
- charcoal:{n:Tx('Charcoal burner'),say:Tx('“Forty winters I made fire out of trees. Yours is nearly out, dear. Hold it still.”'),
-  opts:()=>{ const T=TUNE.people.charcoal,x=peoplePrice(T.gold),full=EXP.torch>=95?Tx('The lantern is full'):'',
-    at=Math.round(EXP.torch),to=Math.min(100,at+T.light),
-    gain=['+',Tx('Light: {x}',{x:wasNow(at,to)}),torchBand()<3&&torchBand(to)>=3?Tx('signposts readable again'):''],
-    run=pay=>{ pay(); EXP.torch=clamp(EXP.torch+T.light,0,100); SFX.sparkle();
-     return Tx('The lantern burns brighter: +{n} light.',{n:T.light}); };
+ charcoal:{n:Tx('Charcoal burner'),
+  say:Tx('“Forty winters I made fire out of trees. It is a long dark from here, dear. Take some light along.”'),
+  opts:()=>{ const T=TUNE.people.charcoal,x=peoplePrice(T.gold),have=EXP.prov.oil||0,to=have+T.oil,
+    full=to>PROVISIONS.oil.max?Tx('The pack holds {n} oil at most: burn some first',{n:PROVISIONS.oil.max}):'',
+    gain=['+',Tx('Lantern Oil in the pack: {x}',{x:wasNow(have,to)}),Tx('+{n} light each',{n:TUNE.torch.oilGain})],
+    run=pay=>{ pay(); EXP.prov.oil=to;
+     return Txn(T.oil,'She fills a flask for your pack. Burn it when the road gets dark.',
+      'She fills {n} flasks for your pack. Burn them when the road gets dark.'); };
    return [{t:Tx('Buy oil from her can'),fx:[gain,peopleGold(x)],why:full||peopleShort(x),
      run:()=>run(()=>{ EXP.gold-=x; })},
     {t:Tx('Share your bread'),fx:[gain,peopleFood(T.food)],why:full||peopleNeeds('food',T.food),
