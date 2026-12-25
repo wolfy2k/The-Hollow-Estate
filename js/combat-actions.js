@@ -44,14 +44,14 @@ function unitInfo(u){ const st=unitStats(u);
  if(u.side==='hero'&&u.hero.virtue){const a=byKey(VIRTUES,u.hero.virtue);
   sts.push('✦ '+moodName(u.hero.virtue)+(a?' — '+a.d:''));}
  // the card of a figure: as tall as its words, the news first (css .who)
- const foe=u.side==='enemy',gloss=foe&&ENEMIES[u.key].gloss,p=(cls,t)=>t?`<p class="${cls}">${t}</p>`:'';
+ const foe=u.side==='enemy',hit=hitRange(st),gloss=foe&&ENEMIES[u.key].gloss,p=(cls,t)=>t?`<p class="${cls}">${t}</p>`:'';
  const ways=!foe?'':plainIntent(u)?Tx('Intent: <b>{label}</b>',{label:intentVeil(intentOf(u)).label}):omen?'':foeHabit(u);
  setPreview(`<div class="who">${p('who-h',`<b>${esc(u.name)}</b> ${foe?'':`${CLASSES[u.hero.cls].name} · ${
    Tx('Level {level}',{level:shownLevel(u.hero)})} · `}${Tx('Rank {rankOf}',{rankOf:rankOf(u)+1})}${gloss?` · <i>${gloss}</i>`:''}`)}${
    p('who-a red',omen)}${p('who-a gold',u.open?Tx('Open: the next hit is a sure critical.'):'')}${p('',sts.join(' · '))}${p('',ways)}${
    p('who-s',`${Tx('HP <b>{x}/{maxHp}</b>{x2}',{x:Math.max(0,Math.round(u.hp)),maxHp:u.maxHp,x2:foe?'':` · ${
     Tx('Stress <b>{x}/200</b>',{x:Math.round(u.hero.stress)})}`})} · ${
-    Tx('DMG {x}–{x2}',{x:Math.round(st.dmg[0]),x2:Math.round(st.dmg[1])})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
+    Tx('DMG {x}–{x2}',{x:hit[0],x2:hit[1]})} · ${Tx('Dodge {dodge}',{dodge:st.dodge})} · ${
     Tx('PROT {prot}%',{prot:st.prot})}`)}</div>
   ${uiBtn({label:Tx('Close'),act:'setPreview',a1:'',flat:true})}`); }
 /** The items that would help this hero right now, as [key, name, effect]; one per turn. The rest is only listed, behind the Bag.

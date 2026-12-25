@@ -101,10 +101,9 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them. */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const tile=(k,v,tip)=>`<div class="hp-tile" title="${tip}"><b>${v}</b><span>${k}</span></div>`;
- const t=[tile(Tx('HP'),st.maxHp,Tx('Maximum HP')),tile(Tx('Damage'),`${st.dmg[0]}–${st.dmg[1]}`,Tx('Damage of a basic hit')),
+ const t=[tile(Tx('HP'),st.maxHp,Tx('Maximum HP')),tile(Tx('Damage'),hitRange(st).join('–'),Tx('Damage of a full-strength skill')),
   tile(Tx('Speed'),st.spd,Tx('Acts earlier in a round')),tile(Tx('Dodge'),st.dodge,Tx('Chance to avoid a hit')),
   tile(Tx('Protection'),`${st.prot}%`,Tx('Damage taken is cut by this much')),tile(Tx('Crit'),`${st.crit}%`,Tx('Chance of a critical hit')),
-  tile(Tx('Skill dmg'),`${sg(st.dmgPct)}%`,Tx('Bonus to skill damage, healing, bleed and blight (Guild Hall training, trinkets)')),
   tile(Tx('Bleed res'),`${st.bleedRes}%`,Tx('Chance to shrug off bleeding (max {dotResMax}%)',{dotResMax:TUNE.combat.dotResMax})),
   tile(Tx('Blight res'),`${st.blightRes}%`,Tx('Chance to shrug off blight (max {dotResMax}%)',{dotResMax:TUNE.combat.dotResMax}))];
  if(st.acc)t.push(tile(Tx('Accuracy'),sg(st.acc),Tx('Added to every attack')));
@@ -115,7 +114,7 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
  return `<div class="hp-tiles">${t.join('')}</div>`; }
 /** Gear & training, read-only: level pips and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
- const adds={weapon:z=>Tx('+{x}–{x2} damage',{x:st.dmg[0]-z.dmg[0],x2:st.dmg[1]-z.dmg[1]}),
+ const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
   armor:z=>`${Tx('+{x} HP',{x:st.maxHp-z.maxHp})} · ${Tx('+{x} dodge',{x:st.dodge-z.dodge})} · ${
     Tx('+{x}% protection',{x:st.prot-z.prot})}`,
   skill:z=>Tx('+{x}% damage, healing, bleed and blight',{x:st.dmgPct-z.dmgPct})};

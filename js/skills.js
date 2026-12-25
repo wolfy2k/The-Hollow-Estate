@@ -103,9 +103,11 @@ function skillTags(sk,st){ const fx=sk.fx||{},tags=[],p=v=>Math.round(v*100);
   .forEach(([k,v])=>tags.push(`${v>0?'+':'−'}${Math.abs(v)} ${statName(k)}`));
  if(fx.hpCost)tags.push(Tx('Costs HP'));
  return tags; }
-/** Damage range of a skill before the target's own numbers, or null. */
-function skillDmg(sk,st){ if(!(sk.mult>0))return null; const m=sk.mult*(1+st.dmgPct/100),lo=Math.max(1,Math.round(st.dmg[0]*m));
+/** Damage range of a hit of strength `mult` with the damage bonus counted in: the one "Damage" a player reads (st.dmg is the raw base). */
+function hitRange(st,mult=1){ const m=mult*(1+st.dmgPct/100),lo=Math.max(1,Math.round(st.dmg[0]*m));
  return [lo,Math.max(lo,Math.round(st.dmg[1]*m))]; }
+/** Damage range of a skill before the target's own numbers, or null. */
+function skillDmg(sk,st){ return sk.mult>0?hitRange(st,sk.mult):null; }
 /** 'sup' (allies), 'ctl' (weakens, moves, stops) or 'atk': the medallion and colour of a skill. */
 function skillRole(sk){ const fx=sk.fx||{}; if(['self','ally','allA'].includes(sk.to))return 'sup';
  return fx.stun||fx.mark||fx.pull||fx.push||fx.debuff||!(sk.mult>0)?'ctl':'atk'; }
