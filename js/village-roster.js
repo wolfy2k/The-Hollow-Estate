@@ -51,7 +51,7 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
    spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])})}
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${sort}${s.map(rosListRow).join('')}</aside>
-   <section class="ros-detail" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
+   <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
     +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}
   ${rosterFoot(s.length)}</div>`,'villageRoster');

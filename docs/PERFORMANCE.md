@@ -48,6 +48,8 @@ pictures, a flame is one picture stretched and leant over, a spark a dot pulled 
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
 | a villager who walks | `villageWalkOne`: a strip of 16 poses stepped through | `village-stride.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
+| something new on the village map | a piece `[name, html]` in `villagePieces`: after a tap only the pieces whose text is another are replaced | `village-keep.js` |
+| a page of the village (`modal` with `data-vh`) | nothing to do: drawn again while open it is patched (`domPatch`), so keep no state in its elements that the HTML does not say | `ui-modal.js` |
 
 **The key of a still** must hold everything its picture depends on (numbers rounded to what the eye can tell). Too little: it shows something stale.
 Too much, e.g. the time: it is painted in every frame and gains nothing. What flickers, falls or sways is drawn live on top (`live`).
@@ -69,6 +71,7 @@ fight), the mountains of the next region and all foes `foePool` names.
 - **The figure press** (`pressWarm`) is made ready in the same line, first of all, from the title on: its programs are compiled beside the game and pressed once
   unseen. Its canvas gets its full size *before* its WebGL context (`pressRoom`) and only ever grows: setting `width` or `height` of a WebGL canvas makes the page wait until
   the graphics chip has done everything it was given so far (`PGL.grown` counts it, it should stay 0).
+- **The camp a party sets out from** is painted while it packs (`departAhead`), as if the party stood there already (`aheadBehind`).
 - **The saved game** is made ready while the title shows (`savedAhead`): the same jobs, run as if the save were loaded. **The village** is painted while the
   summary is read (`villageAhead`). **The summit** paints the landscape of the clearings next door (`summitAhead`), the road that of the next region (`extCountryAhead`).
 - A long piece of work is a generator: `yield` after every few milliseconds of it. `runSteps` does it all at once where that is really wanted.
@@ -92,6 +95,8 @@ fight), the mountains of the next region and all foes `foePool` names.
   ends. Keep it in a set and cancel it (`villageWalksEnd`). The same for an animation whose keyframes are all alike.
 - A `requestAnimationFrame` loop that only looks whether it has work. Start it when there is some, let it end when there is none (`snowWake`, `tween`).
 - `ctx.filter`, `shadowBlur`, `getImageData` in a frame: the canvas leaves the GPU, or waits for it.
+- `innerHTML=` on a whole screen after a small change: the browser lays out and paints all of it, pictures too. The village did so on every tap in a window,
+  though none of the 34 pieces of its map had changed. Keep the text a piece was made of and replace it only when the new text is another (`vKeepPieces`).
 - A question to the campaign inside a loop over trees or pixels (`vPlotSpots`, `worksCleared`, `villageData`): the forest of the village asked 22 000 times
   who had cleared which plot, two thirds of its painting time. Ask once, before the loop (`vClearing(geo)` returns a function that only calculates).
 
@@ -103,7 +108,7 @@ Off in dev sessions; `?pace=1` turns it on.
 
 ## Numbers from a real phone (`js/dev-stats.js`)
 Open the game with `?devmenu=1`, then **Dev → Performance → Stats on screen**, play until it stutters, **Copy report**, and paste it to whoever looks into it.
-Nothing is sent anywhere by itself. While it is off no function is wrapped; while it is on it costs a little itself. How to read the report:
+Its first line names the version of the game. Nothing is sent anywhere by itself. While it is off no function is wrapped; while it is on it costs a little itself. How to read the report:
 - *WHERE*: each part of the game, the road by stretches of five crossroads. *own work ms* near the length of a frame: our code is too slow there. Small
   own work and still many late frames: the painting or the GPU is, so look for painted screens (`frameCost`), not for slow functions.
 - *WORST STUTTERS*: `game code + page layout + painting / GPU`, then what ran in the late frame, and in the frame before it: a canvas painted in one
@@ -118,7 +123,7 @@ A new heavy function gets its name in `DSTAT_WORK`.
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).
 - `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, at every camp and find, in a room and in a fight, what
-  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that no frame paints a crowd of shapes (`crowd`: a fight opens, a new region, up the summit, Continue), that Continue and the way home find everything painted, that a backdrop coming forward again is not painted anew, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
+  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that no frame paints a crowd of shapes (`crowd`: a fight opens, a new region, up the summit, Continue), that Continue, the way home and setting out find everything painted, that a tap in a village window leaves the map alone, that a backdrop coming forward again is not painted anew, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
 - `jobs`, `strokes` and `files` in `BUDGET` stand for the drawing process (all canvases together). The other numbers cannot see it.
 - **The drawing process itself, on a machine without a GPU**: a usual headless Chrome draws 2D canvases on the processor and tells nothing about it. A whole
@@ -185,6 +190,17 @@ something was met cold or anew. Phone-sized, canvas on an emulated GPU, CPU slow
 What was behind them: the figure press compiled its programs and grew its canvas in the first frame that needed it; the ground of the village was painted on arrival and asked the
 campaign's state for every tree; mountains, wooded ridges and the summit's ground were painted anew because a fight's stage is a few pixels higher or lower.
 On the phone the same freezes were 292, 217 and 58 ms. The price: the title and the summary now have a few late frames, while nobody does anything there.
+
+Sixth round, led by the third report from the same phone (version 1.127): the road and the fights ran at 60 frames a second without a stutter to speak of, for ten minutes. What was left
+was the village: 37 of its 43 stutters came while packing or in a window. Phone-sized, canvas on an emulated GPU, CPU slowed four times:
+| longest frame | before | after |
+|---|---|---|
+| a tap while packing (a slot, a supply, swap two heroes) | 267 to 333 ms | 50 to 67 ms |
+| the packing window opens or closes | 333 ms | 133 ms |
+| setting out from a camp | 733 to 750 ms | 333 to 350 ms |
+
+What was behind them: every tap threw the whole village away and built it anew, map, houses, people and the open window, though next to nothing of it had changed; and the camp a party
+sets out from was painted when it stood there already. On the phone: 59 to 125 ms while packing, 83 and 108 ms at setting out.
 
 The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

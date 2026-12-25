@@ -126,11 +126,12 @@ function villageAhead(){ AHEAD.q.length=0; aheadJob('village',ms=>{ const end=pe
 function villageMeasure(){ const t=document.createElement('div'); t.innerHTML=villageShellHTML();
  const el=/** @type {HTMLElement} */(t.firstElementChild);
  el.style.visibility='hidden'; el.inert=true; document.body.appendChild(el); try{ return villageGeo(); }finally{ el.remove(); } }
-/** The village screen without its map: the two bars and the stage between them. */
-function villageShellHTML(){ const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight;
- const box=UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'';
- return `<div class="village${bw<bh*.95?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}"${box}>`
-  +`${topbar()}<div class="vstage" id="vstage"></div><div class="vdock" id="vdock">${villageBarHTML()}</div></div>`; }
+/** The village screen without its map, in its parts: the two bars and the stage between them. */
+function villageShell(){ const bw=UI.vBox?UI.vBox[0]:innerWidth,bh=UI.vBox?UI.vBox[1]:innerHeight;
+ return {box:UI.vBox?` style="width:${bw}px;height:${bh}px;right:auto;bottom:auto"`:'',
+  cls:`village${bw<bh*.95?' vport':''}${UI.vBuild?' vbuild':''}${UI.vPlace?' vplacing':''}`,top:topbar(),bar:villageBarHTML()}; }
+function villageShellHTML(S=villageShell()){ return `<div class="${S.cls}"${S.box}>${S.top}<div class="vstage" id="vstage"></div>`
+  +`<div class="vdock" id="vdock">${S.bar}</div></div>`; }
 /** Phones drop the pixels of canvases in background tabs, not always with an event, so a long absence counts as a loss too.
  *  (Reading a pixel to check is no option: on file:// the snow tile taints the canvas.) */
 const VTER_AWAY=60000;
@@ -146,30 +147,45 @@ onCanvasesLost(()=>{ villageTerrainLost(); villageTerrainRevive(); });
 /** Live flicker over the painted lamps (the lamp itself is baked into the terrain; this is only its breathing light). */
 function villageLampGlows(cs){ return (_vTer?_vTer.lamps:[]).map(([x,y,t],i)=>`<i class="vlamp-glow${t?' torch':''}" style="left:${x*cs}px;`
  +`top:${(y-.71)*cs}px;animation-duration:${(2.3+(i*.37)%1.1).toFixed(2)}s;animation-delay:-${((i*.61)%2).toFixed(2)}s"></i>`).join(''); }
-function renderVillage(){
- if(seatVolunteer())save(); startAmbient();
- document.body.classList.add('bg-village');
- $('#app').innerHTML=villageShellHTML();
- const geo=villageGeo(),houses=villageHouses(),sites=villageSites(),cs=geo.cs,st=$('#vstage'),vil=st.parentElement;
+/** An empty map of this size on the stage, with the snow and the panels over it. */
+function villageStage0(geo,st,vil){ const cs=geo.cs;
  vil.style.setProperty('--cs',cs+'px'); vil.style.setProperty('--vcrop',geo.crop+'px'); vil.classList.toggle('vlow',geo.low);
  st.innerHTML=`<div class="vmap" id="vmap"><div class="vworld" id="vworld" data-cs="${cs}" style="width:${geo.W}px;height:${geo.H}px">
-  ${UI.vBuild?`<div class="vgrid" style="left:${VMARGIN*cs}px;top:${VMARGIN*cs}px;width:${VGRID*cs}px;height:${VGRID*cs}px"></div>`:''}
-  ${Object.keys(sites).map(id=>villageHouseHTML(id,sites[id],cs)).join('')}${villageGateHTML(geo)}
-  ${geo.camps.map(c=>villageCampHTML(c,geo)).join('')}${geo.locs.map(o=>villageLocHTML(o,geo)).join('')}
-  ${worksMapHTML(geo)}
-  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}${villageHudHTML()}
-  <div class="vboard-panel" id="vboard-panel" hidden></div>`;
- $('#vworld').prepend(villageTerrain(geo,sites)); $('.vterrain').insertAdjacentHTML('afterend',
-  villageLampGlows(cs)+villageMistHTML(geo)+villageFireHTML(geo)+villageWaitingHTML(houses,cs)+visitHTML(geo)+villageFigureDefs());
+  <div class="vghost" id="vghost" hidden></div></div></div><div class="vfade"></div>${villageSnowHTML()}<div class="vhud"></div>
+  <div class="vboard-panel" id="vboard-panel" hidden></div>`; }
+/** Where the player had scrolled the map to, and the listeners that remember it. */
+function villageScrolls(geo,vil){
  const m=$('#vmap'); if(UI.vScroll){ m.scrollLeft=geo.portrait?0:UI.vScroll[0]; m.scrollTop=geo.portrait||geo.low?UI.vScroll[1]:0; }
  else if(geo.low)m.scrollTop=(m.scrollHeight-m.clientHeight)/2;
  const edge=()=>{ UI.vScroll=[geo.portrait?0:m.scrollLeft,geo.portrait||geo.low?m.scrollTop:0];
   const end=geo.portrait?m.scrollTop+m.clientHeight>=m.scrollHeight-8:m.scrollLeft+m.clientWidth>=m.scrollWidth-8;
   vil.classList.toggle('vend',end); };
  m.addEventListener('scroll',edge,{passive:true}); edge();
- m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return; e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false});
- villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
- villageWalkers(geo); villageSounds(); villageGuideMark(); villageJobNews(); }
+ m.addEventListener('wheel',e=>{ if(geo.portrait||e.ctrlKey)return;
+  e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false}); }
+/** All that lies on the ground of the map, from back to front: [name, html] (kept by js/village-keep.js). */
+function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*cs;
+ return [['lamps',villageLampGlows(cs)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],['waiting',waiting],
+  ['visit',visitHTML(geo)],['defs',villageFigureDefs()],
+  ['grid',UI.vBuild?`<div class="vgrid" style="left:${m}px;top:${m}px;width:${g}px;height:${g}px"></div>`:''],
+  ...Object.keys(sites).map(id=>['house '+id,villageHouseHTML(id,sites[id],cs)]),['gate',villageGateHTML(geo)],
+  ...geo.camps.map(c=>['camp '+c.k,villageCampHTML(c,geo)]),...geo.locs.map(o=>['place '+o.l.id,villageLocHTML(o,geo)]),
+  ...worksPieces(geo)]; }
+/** Draw the village. What is on screen already and has not changed stays as it is, people on their way included. */
+function renderVillage(){
+ if(seatVolunteer())save(); startAmbient();
+ document.body.classList.add('bg-village');
+ const P=vKeepBars(villageShell()),geo=villageGeo(),sites=villageSites(),st=$('#vstage'),vil=st.parentElement;
+ const g=[geo.cs,geo.crop,geo.W,geo.H,geo.low,geo.portrait].join(),fresh=P.geo!==g;
+ if(fresh){ villageStage0(geo,st,vil); Object.assign(P,{geo:g,hud:'',life:'',pieces:new Map()}); }
+ const cv=villageTerrain(geo,sites),old=$('.vterrain'),ground=old!==cv;
+ if(ground){ if(old)old.remove(); $('#vworld').prepend(cv); }
+ const waiting=villageWaitingHTML(villageHouses(),geo.cs),life=vLifeKey(waiting),anew=ground||P.life!==life;
+ if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
+ const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; }
+ if(fresh)villageScrolls(geo,vil);
+ if(drawn)villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
+ if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); } villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
