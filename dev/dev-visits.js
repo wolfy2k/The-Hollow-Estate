@@ -139,12 +139,14 @@
     });
     await step('visits window: every choice says what it gives and what it costs, with what you have; who trains shows the way to the next level', async () => {
       for (const k in VISITORS) {
-        await meet(k); fig().click(); const cards = $$('#modal-root .visit-opt'); if (cards.length !== visitOpts().length || cards.length < 2) return k + ': choices ' + cards.length;
+        await meet(k); fig().click(); const cards = $$('#modal-root .btn-offer'); if (cards.length !== visitOpts().length || cards.length < 2) return k + ': choices ' + cards.length;
         for (const c of cards) {
-          const lab = [...c.querySelectorAll('dt')].map(d => d.textContent).filter(Boolean).join(), t = c.textContent;
-          if (lab !== 'Gain,Cost' && !/^Swap/.test(t)) return `${k}: ${lab} in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
-          if (/· \d+g/.test(t) && !/you have \d+g/.test(t)) return k + ' does not say what you have: ' + t;
+          const t = c.textContent, gain = c.querySelector('.pos'), cost = c.querySelector('.neg') || /costs you nothing/.test(t);
+          if (!gain || !cost && !/^Swap/.test(t)) return `${k}: no gain or no cost in ${t}`; if (/undefined|NaN|null/.test(t)) return k + ': ' + t;
+          const pay = [...c.querySelectorAll('.neg')].find(x => /Cost: \d+g/.test(x.textContent)); if (pay && !/you have \d+g/.test(pay.textContent)) return k + ' does not say what you have: ' + t;
         }
+        const sheet = $('#modal-root .person-win').getBoundingClientRect(), who = $('#modal-root .person-fig').getBoundingClientRect();
+        if (PORTRAIT ? who.height < 60 || who.bottom > sheet.top + 2 : who.left < sheet.right - 2 || who.right > innerWidth) return k + ': the visitor is not in sight beside the sheet';
         if (!/No answer/.test($('#modal-root .modal').textContent)) return k + ': nothing about no answer';
       }
       await meet('soldier'); G.roster[0].level = 0; G.roster[0].xp = xpForLevel(1) - 1; fig().click(); $('#modal-root [data-act="visitPick"]').click();

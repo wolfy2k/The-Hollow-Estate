@@ -154,9 +154,15 @@ function uiOffer({t,fx,why='',act,a1,brief=false}){
  if(brief)return `<p class="offer-off"><b>${t}</b> <span>${fx.filter(f=>f[0]==='-').map(f=>f[1]).join(' · ')}</span> ${needText(why)}</p>`;
  const kind={'+':['pos','+',Tx('Gain')],'-':['neg','−',Tx('Cost')],'':['inf','','']};
  const line=([k,x,own])=>{ const [cls,mark,word]=kind[k]; return `<span class="${cls}"><i aria-hidden="true">${mark}</i><span>${
-  word?`<span class="sr-only">${word}: </span>`:''}${x}${own&&!why?` <small>${own}</small>`:''}</span></span>`; };
+  word?`<span class="sr-only">${word}: </span>`:''}${x}${own&&!why?` <small>${k?'':'· '}${own}</small>`:''}</span></span>`; };
  const label=`<b>${t}</b>${fx.map(line).join('')}`;
  return `<div class="offer-row">${uiBtn({size:'offer',act,a1,disabled:!!why,label})}${needText(why)}</div>`; }
+/** Somebody with a deal (a traveller on the road, a visitor of the village): one low sheet for both, so they always look the same.
+ *  Name, their words, `about` in plain words, the offers (or `body`: what to pick from), the foot. They stay in sight above it. */
+function uiPerson({n,say='',about='',offers=[],body='',foot='',vh=''}){
+ return `<div class="vmodal person-win"${vh?` data-vh="${vh}"`:''}>${uiHead(n)}${say?`<p class="person-say">${say}</p>`:''}${
+  about?`<p class="person-ask">${about}</p>`:''}${
+  offers.length?`<div class="offers" style="--n:${offers.length}">${offers.map(uiOffer).join('')}</div>`:''}${body}${foot}</div>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
  bust:'M5 .5a1.9 1.9 0 0 0-1.2 3.4H2.9v1h1.2c0 1.5-.5 2.4-1.5 3.1H2v1.5h6V8h-.6c-1-.7-1.5-1.6-1.5-3.1h1.2v-1h-.9A1.9 1.9 0 0 0 5 .5z'};
