@@ -192,7 +192,7 @@ campaign's state for every tree; mountains, wooded ridges and the summit's groun
 On the phone the same freezes were 292, 217 and 58 ms. The price: the title and the summary now have a few late frames, while nobody does anything there.
 
 Sixth round, led by the third report from the same phone (version 1.127): the road and the fights ran at 60 frames a second without a stutter to speak of, for ten minutes. What was left
-was the village: 37 of its 43 stutters came while packing or in a window. Phone-sized, canvas on an emulated GPU, CPU slowed four times:
+was the village: 37 of the 43 stutters came there or while packing. Phone-sized, canvas on an emulated GPU, CPU slowed four times:
 | longest frame | before | after |
 |---|---|---|
 | a tap while packing (a slot, a supply, swap two heroes) | 267 to 333 ms | 50 to 67 ms |
