@@ -114,34 +114,39 @@ document.addEventListener('keydown',e=>{
   const t=e.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
   if(fsAvailable())toggleFullscreen(); } });
 /* ============================== UPDATE ============================== */
-/* The host lets a browser keep every file for a while (GitHub Pages: 10 minutes), and a plain reload asks only for the page itself:
-   old scripts then run under a new page. Settings → Update asks the server about every file first ('no-cache': an unchanged file
-   costs a short answer, a changed one replaces the browser's copy), then starts the page anew. */
+/* The deploy gives the page its version number and every script and style sheet the print of its content (?v=.., docs/DEPLOY.md), so
+   page and scripts always belong together. The host still lets a browser keep the page and the pictures for a while (GitHub Pages:
+   10 minutes). Settings → Update asks the server about every file first ('no-cache': an unchanged file costs a short answer, a changed
+   one replaces the browser's copy), then starts the page anew. */
 const UPDATED_KEY='hollow-estate-updated';
 let updating=false;
 /** Only a page from a server has a browser cache to renew (file:// always reads the disk). */
 function updateAvailable(){ return /^http/.test(location.protocol); }
-/** Every file of the game this browser may hold; the page itself comes first. */
-function gameFiles(){ const page=location.origin+location.pathname; let k=null; try{ k=sessionStorage.getItem('he-k'); }catch(e){}
- const own=/** @type {any[]} */([...document.querySelectorAll('script[src],link[href]')]).map(e=>e.src||e.href);
+/** The version this page was deployed as ('1.122'), 'dev' when it never was (file://, a local server). */
+function gameVersion(){ const m=/** @type {HTMLMetaElement|null} */(document.querySelector('meta[name="game-version"]'));
+ return m?m.content:'dev'; }
+/** Every file of the game this browser may hold; the page itself comes first. `doc`: the page whose scripts count (the one just fetched:
+    a changed script has a new address there, and its old one is of no use any more). */
+function gameFiles(doc=document){ const page=location.origin+location.pathname; let k=null; try{ k=sessionStorage.getItem('he-k'); }catch(e){}
+ const own=/** @type {any[]} */([...doc.querySelectorAll('script[src],link[href]')]).map(e=>e.src||e.href);
  const app=k?[`${page}?k=${encodeURIComponent(k)}`]:[]; // the address the Android app opens (docs/GATE.md)
  return [...new Set([page+location.search,...app,
   ...own,...Object.keys(IMG).filter(k=>!PAINTERS[k]).map(k=>IMG[k].src), // drawn figures are no files, and reading one draws it
-  ...performance.getEntriesByType('resource').map(e=>e.name)])]
+  ...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>!/[?&]v=/.test(u))])]
   .filter(u=>u&&u.startsWith(location.origin+'/')); }
 /** Settings → Update. Without a connection nothing is reloaded and the game goes on. */
 async function updateGame(){ if(updating)return; updating=true; showSettings();
- try{ const [page,...rest]=gameFiles(),ask=async(u,gone)=>{ const r=await fetch(u,{cache:'no-cache'}); await r.arrayBuffer();
-   if(!r.ok&&!(gone&&r.status===404))throw new Error(u+' '+r.status); };
-  await ask(page,false); await Promise.all(rest.map(u=>ask(u,true))); // a file the new version no longer has answers 404: fine
+ try{ const ask=async(u,gone)=>{ const r=await fetch(u,{cache:'no-cache'}),body=await (gone?r.arrayBuffer():r.text());
+   if(!r.ok&&!(gone&&r.status===404))throw new Error(u+' '+r.status); return body; };
+  const page=new DOMParser().parseFromString(/** @type {string} */(await ask(gameFiles()[0],false)),'text/html');
+  await Promise.all(gameFiles(page).slice(1).map(u=>ask(u,true))); // a file the new version no longer has answers 404: fine
  }catch(e){ updating=false; if($('.set-list'))showSettings();
   toast(Tx('The server does not answer. Try again when you are online.')); return; }
  save(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
  location.reload(); }
-/** Boot, after an update: say which version runs now (when it was put on the server). Only here is the page's date true for every file:
-    after a plain reload the scripts can be older than the page, so Settings shows no date. */
+/** Boot, after an update: say which version runs now and when it was put on the server. */
 function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sessionStorage.removeItem(UPDATED_KEY); }catch(e){ return; }
  const when=new Date(document.lastModified).toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'});
- toast(Tx('You have the newest version: {when}.',{when})); }
+ toast(Tx('You have the newest version: {version} ({when}).',{version:esc(gameVersion()),when})); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen, updateGame});
