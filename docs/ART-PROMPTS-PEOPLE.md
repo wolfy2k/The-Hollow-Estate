@@ -11,7 +11,7 @@ They are living people, so they are painted like the **heroes** (clear ink outli
 
 ## First message
 ```
-I am making characters for a dark gothic RPG set in snowbound Bohemia around 1800, at night. The attached picture shows my heroes. Use it ONLY as the style reference: same
+I am making characters for a dark gothic RPG set in a snowbound old Bohemia, a dark fairy-tale time between the late Middle Ages and the Thirty Years' War, at night. No top hats, no bowler hats, no modern uniforms. The attached picture shows my heroes. Use it ONLY as the style reference: same
 hand-painted ink-and-paint look, dark ink outlines, rough brushwork, worn muted colours. Do not copy these four people.
 I will describe new characters one by one. Rules for every picture:
 - exactly ONE person, full body from head to feet, completely inside the frame with space on all sides
@@ -26,8 +26,8 @@ Answer only "ready". Then I will send the first character.
 
 ## 1. person-gambler.png
 ```
-The gambler: a lean man of about fifty in a once elegant, now threadbare plum-coloured frock coat, a dented top hat, fingerless gloves and a long grey scarf. He holds out his left
-hand, palm up, with two bone dice on it. The other hand rests on a small folding table board strapped to his hip. A thin, polite smile, one raised eyebrow, a gold tooth. He looks like
+The gambler: a lean man of about fifty in a once elegant, now threadbare plum-coloured doublet and short cape, a wide-brimmed hat with a broken feather, fingerless gloves and a long grey scarf. He holds out his
+left hand, palm up, with two bone dice on it. The other hand rests on a small folding gaming board hung at his hip. A thin, polite smile, one raised eyebrow, a gold tooth. He looks like
 somebody who has been expecting you. Strong colour: plum.
 ```
 ## 2. person-charcoal.png
@@ -38,15 +38,15 @@ lit lantern with a warm amber flame. Strong colour: ember orange, only in the ke
 ```
 ## 3. person-wounded.png
 ```
-The wounded traveller: a young man leaning heavily on a rough forked branch used as a crutch, one leg stiff and wrapped in a torn, blood-stained cloth. A long travelling coat of faded green
-wool, a satchel with rolled maps sticking out, a tricorn hat pushed back, pale face, wet hair on the forehead. With his free hand he holds out a crumpled, hand-drawn map towards the left.
+The wounded traveller: a young man leaning heavily on a rough forked branch used as a crutch, one leg stiff and wrapped in a torn, stained cloth. A long travelling cloak of faded green wool,
+a satchel with rolled maps sticking out, a soft wide hat pushed back, pale face, wet hair on the forehead. With his free hand he holds out a crumpled, hand-drawn map towards the left.
 Exhausted but hopeful. No gore, the wound is covered. Strong colour: faded green.
 ```
-## 4. person-postman.png
+## 4. person-messenger.png
 ```
-The old postman: a very old, thin, bent man with a big white moustache in a worn dark blue post uniform coat with brass buttons and a red collar, a flat peaked cap, a curled brass
-post horn on a cord across his chest. A huge, overfull leather mail bag drags his shoulder down, letters stick out of it. Both hands on a walking stick in front of him, knees slightly bent, one
-foot turned in: every step hurts, and he will still deliver. Dignified, stubborn. Strong colour: post-coat blue.
+The old messenger: a very old, thin, bent man with a big white moustache in a worn dark blue courier's tabard with a faded coat of arms, over a thick coat with a red collar, a small felt cap with
+ear flaps, a curled brass post horn on a cord across his chest. A huge, overfull leather mail bag drags his shoulder down, folded sealed letters stick out of it. Both hands on a walking stick in front
+of him, knees slightly bent, one foot turned in: every step hurts, and he will still deliver. Dignified, stubborn. Strong colour: messenger blue.
 ```
 ## 5. person-smuggler.png
 ```
@@ -55,21 +55,21 @@ over a flat pack-frame of small tied-up barrels and bundles. One finger lies on 
 ```
 ## 6. person-surgeon.png
 ```
-The field surgeon: a tall, gaunt man of about forty-five with round wire glasses and a tired, unshaven face. A long bottle-green coat with rolled-up sleeves in spite of the cold, a stained white
-linen apron over it, a wooden case with saws, needles and brown bottles hanging open in front of him on a strap, clean bandages over one forearm. He holds a curved needle with thread up to the
-light and looks at it, not at you. Unsettling but honest. No blood dripping. Strong colour: bottle green.
+The barber-surgeon: a tall, gaunt man of about forty-five with small round spectacles pinched on his nose and a tired, unshaven face. A long bottle-green robe-like coat with rolled-up sleeves in spite of the
+cold, a stained linen apron over it, a wooden case with saws, needles and brown bottles hanging open in front of him on a strap, clean bandages over one forearm. He holds a curved needle with
+thread up and looks at it, not at you. Unsettling but honest. No blood dripping. Strong colour: bottle green.
 ```
 ## 7. person-soldier.png
 ```
-The soldier without a regiment: a big man of about forty with a frostbitten nose and a grey-streaked beard, in the torn remains of a white Austrian infantry coat of the Napoleonic wars with brick-red
-facings, a blanket rolled across the chest, a battered shako without its badge, rags wound round his boots. An old musket rests on his shoulder, muzzle up, he leans back slightly and holds out an empty
-tin bowl. Hungry, ashamed, dependable. Strong colour: brick red.
+The soldier without a company: a big man of about forty with a frostbitten nose and a grey-streaked beard, in the worn leather buff coat and dented breastplate of a mercenary of the Thirty Years' War, a
+torn brick-red sash across it, a blanket rolled over the shoulder, a simple iron pot helmet hanging at his belt, rags wound round his boots. He leans on a long pike with a broken tip and
+holds out an empty tin bowl. Hungry, ashamed, dependable. Strong colour: brick red.
 ```
-## 8. person-organ.png
+## 8. person-hurdy.png
 ```
-The organ grinder: a stout old man with a wooden leg and a crushed bowler hat, dark brown patched coat with too many scarves, eyes hidden behind small round smoked glasses. In front of him, on a
-strap and a single wooden support pole, a painted barrel organ with peeling gold ornaments and a tiny lit candle on top with a warm amber flame. His right hand turns the crank. On top of the
-organ sits a stuffed raven. A smile that is a little too wide. Strong colour: peeling gold and dark red on the organ.
+The hurdy-gurdy man: a stout old man with a wooden leg, a dark brown patched coat with too many scarves and a shapeless fur cap, a strip of cloth tied over his blind eyes. Across his belly hangs an
+old, richly carved wooden hurdy-gurdy with peeling gold ornaments, his right hand turns its crank, his left lies on the keys. A tame raven sits on his shoulder. A smile that is a little too
+wide. Strong colour: peeling gold and dark red on the instrument.
 ```
 
 ## Fix lines
