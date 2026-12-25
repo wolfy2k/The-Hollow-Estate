@@ -16,4 +16,7 @@ Nothing here is loaded by the game or by `npm run sim`. To run it again, work in
    counts what is left at the end of a trip too, do not quote it).
 5. Side turnings: point 4 with `paths.threat=[0.65,0.27,0.08],paths.det=2,paths.stash=0` (`det=1` only off the calm way, `paths.detPrize` sure crests or busts,
    `paths.detCost` times the light). `q_long` takes every turning, `q_calm`/`w_calm` none. `det.mjs out.json`: how many offered turnings were taken.
-6. `node map-sketch.cjs` draws the map sketch (`navrh-mapy.png` in the folder you run it from) over the real map window.
+6. `node map-sketch.cjs` draws the map sketches (`mapa-a-lucerna.png`, `ruzne-cesty.png` in the folder you run it from) over the real map window.
+7. Varied stretches: `wager.from=999,paths.on=3,exterior.campGap=[5,7],paths.amb=0.2,paths.prize=2,exterior.threat.bonusLoot=[1,3,7],exterior.torchStep=[13,17],paths.threat=[0.65,0.27,0.08]`;
+   `paths.lean` = share of lean-tos at turnings, `paths.leanShare=0.35` the bigger one, `paths.easy=5` only weak foes before Camp 5. Players `q_eye` (strong) and `w_eye` (careless) see by the
+   lantern. `WEEKS=90` runs longer campaigns. `why.mjs out.json`: when the careless player gets where; `shapes-varied.mjs`: how different the stretches are.

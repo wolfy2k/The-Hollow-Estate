@@ -124,8 +124,46 @@ Measured with a stash holding one sure crest or bust at both turnings, lantern 2
    hence stash or lean-to (**not measured yet**: a lean-to is worth the light only to a hurt party).
 2. The weak player gains nothing from stashes (50 %; 58 % without turnings, today 63 %; chance at this size). To check: does the lean-to help them.
 
+## No two stretches alike, a lean-to, and what the lantern shows (2026-12-25)
+Owner: the small lean-to "sounds good" (try it); there must be **variety in the ways between camps**; asked how the lantern uncovers the map.
+
+**Variety** (`paths.on=3`; the rule stays: long and calm, or short with foes). What changes from stretch to stretch: 4-6 calm stops; one bigger fight or two smaller
+ones on the short way; where the ways cross (always at least once); 0-2 turnings (20/45/35 %), where, and stash or lean-to at the end. 3,000 drawn stretches had 559
+different shapes, 3-8 routes mostly, the short way 2-3 legs, the longest 5-8, never more than 2 fights.
+
+**Lean-to**: 4-8 HP and -8 stress to each hero, no light, no food, no ride home (the rest room of the estate; today never on the road). The "bigger" one adds 35 % of what is missing.
+
+**The lantern and the map: proposed**, by the light bands there are now:
+
+| Radiant | Bright | Dim | Flickering | Pitch Black |
+|---|---|---|---|---|
+| ~4 stops ahead, everything | 2 stops ahead, everything | the next stops, no further | the next stops, the kind only (foes, a glint, a track) | only that ways lead out; a wisp may mislead, as today |
+
+- What was once seen stays on the map. Oil uncovers more at once. A camp's rest gives only +10 light (at least 30, Dim), so **pouring oil at the camp shows the stretch ahead**.
+- The camp is always a faint mark at the end. Today's Dim also hides the gold and the fit of a fight: keep.
+
+Measured (40 campaigns each, lantern 2 x, ⚔⚔⚔ prize, both players see by the lantern as above; trips of weeks 1-25):
+
+| | camps | gold | crests + busts | cut short | Krakonoš by week 60 |
+|---|---|---|---|---|---|
+| Strong: today * | 3.5 | 3,360 | 12.2 | 45 % | 93 % |
+| stashes only | 3.7 | 3,290 | 11.4 | 34 % | 88 % |
+| stash or small lean-to | 3.7 | 3,310 | 9.8 | 38 % | 70 % |
+| stash or bigger lean-to | 3.6 | 3,140 | 9.7 | 39 % | 83 % |
+| Careless: today * | 3.2 | 3,040 | 11.5 | 59 % | 63 % |
+| stashes only | 3.4 | 2,940 | 11.0 | 49 % | 50 % |
+| stash or small lean-to | 3.5 | 3,090 | 9.5 | 43 % | 50 % |
+| stash or bigger lean-to | 3.6 | 3,110 | 9.6 | 44 % | 53 % |
+
+1. **The careless player is slower, not stuck.** 60 weeks is where the simulation stops, the game has no such end. Run to 90 weeks: 83 % beat Krakonoš on the new ways (bigger
+   lean-to), 78 % today; the median week is 59 against 47. Weaker fights, easier first 5 camps or a lantern of 1.5 x do not change the 60-week number (45-55 %).
+2. **The lean-to helps neither player measurably.** The planner enters it when a hero is under 70 % HP (82-93 %) and never when healthy, but that is how its worth was written, not a finding.
+   The bigger one was entered a little more often. Reason to have it: the turning is not always the same answer.
+3. Stashes are still taken 98 % of the time when seen; the choice lies in the way, the dark and the lean-to, not in the stash itself.
+4. The slower pace comes with fewer prizes (about 9.5 against 11.5 a trip) and fewer fights. If it should match today: a little more in the stashes. Not tried.
+
 ## Open questions for the owner
-- Two ways that cross: agreed. The turnings: a stash or a lean-to at their end, as proposed above?
+- Two ways that cross, turnings with a stash or a lean-to: agreed. The lantern's five steps on the map as in the table above?
 - Light: twice as fast is recommended, not contradicted, not said in so many words.
 - The shadow that follows in the dark, and the guard before the camp: now, later, or not at all?
 
