@@ -1027,6 +1027,16 @@
       }
       closeModal(); roadPanelsOff(); updateHUD(); return true;
     });
+    await step('road: a fight puts away the open map, pack and lantern', async () => {
+      for (const k of ['mapOpen', 'lootOpen', 'lightOpen']) {
+        await toExterior({}); await waitFor(() => !scene().busy, 4000); const s = scene();
+        roadPanel(/** @type {any} */ (k)); if ($('#minimap').hidden) return k + ' did not open';
+        enterRoomCombat({ roadAmbush: true }); if (!EXP.combat) return 'no fight';
+        if (s[k] || !$('#minimap').hidden) return k + ' stays open over the fight';
+        if (!await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000)) return 'the fight did not start';
+      }
+      return true;
+    });
     await step('map village: first steps lead from the empty snow to the Road Gate, one pulse at a time', async () => {
       await DEV.toVillage({ empty: '1' });
       const at = () => $$($('#modal-root .modal') ? ':is(#modal-root,#vdock) .vg-hi' : '.vg-hi');

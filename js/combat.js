@@ -136,6 +136,7 @@ function foeNames(units){ /** @type {Map<string,number>} */ const n=new Map(); u
 const FIGHT_INTRO=1900;
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
+ roadPanelsOff(); // a map opened on the way would cover the fight, and a phone has no Map button there to close it
  s.busy=true; s.curioChoice=false; narrRelease(); hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
  const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room];
