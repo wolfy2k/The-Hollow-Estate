@@ -68,7 +68,7 @@ const BG_WAIT=320,BG_PACE=80; // ms: from standing still to the first layer, fro
 /** Is the background kept by now (or does nothing keep it)? */
 function bgKept(name){ const R=BG_READY[name]; return !!R&&R.done>=R.n; }
 /** Everything the layout decides, for the key of a still. */
-function stageKey(){ return [VW,VH,FLOOR,EFLOOR,L.stageTop,L.stageBot,L.sprite,L.spacing,L.doorFloor,PORTRAIT?1:0,SHORT?1:0].join(); }
+function stageKey(){ return [VW,VH,FLOOR,EFLOOR,L.stageTop,L.stageBot,L.walk,L.spacing,L.doorFloor,PORTRAIT?1:0,SHORT?1:0].join(); }
 /** How much of the snow the phone has time for, 0..1: thinner and thinner from 24 to 36 ms a frame, so it never stops at a stroke. */
 function snowShare(s){ return clamp((36-(s.frameMs||16))/12,0,1); }
 /* Spawn drifting snow / dust particles. */

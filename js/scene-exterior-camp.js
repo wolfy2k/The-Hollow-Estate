@@ -265,7 +265,7 @@ function campSitBlend(s,dt){
 
 /** The colour a camp's evening lays over the whole landscape. */
 function extCampWash(ctx,s,{amt,camp}){ const w=CAMP_MOODS[(Math.max(1,camp)-1)%CAMP_MOODS.length].wash;
- const c=i=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt})`,gy=partyPos(0).y+8*clamp(L.sprite/272,.52,1.08);
+ const c=i=>`rgba(${w[i][0]},${w[i][1]},${w[i][2]},${w[i][3]*amt})`,gy=partyPos(0).y+8*clamp(L.walk/272,.52,1.08);
  const wash=ctx.createLinearGradient(0,L.stageTop,0,gy); wash.addColorStop(0,c(0)); wash.addColorStop(.7,c(1)); wash.addColorStop(1,c(2));
  ctx.fillStyle=wash; ctx.fillRect(-VW,-240,VW*3,VH+480); }
 /** Gothic camp signpost standard: forged-iron spike finial, notched crimson swallowtail banner, pine bough & iron ward bell. */
