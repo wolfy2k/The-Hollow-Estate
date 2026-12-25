@@ -47,7 +47,7 @@
   stress, woman with a hook HP of the fittest hero, surgeon half the healing and more fright, soldier light. With nobody badly hurt the surgeon sells a bandage. The gambler takes only
   gold, so he stands only behind a camp reached on this trip: its pay is the stake.
 - **The boards reckon with the people met** (owner 2026-12-25; `peopleNotes`): a fed soldier eases the Fit word of every foes board (`soldierAt`, `TUNE.people.soldier.fit`, fitted by sim) and hangs a tag
-  "⚔ −1" on it; the wager's sign hangs on the foes that count for it; the messenger's pay hangs on the camp's board. What the others do was already in the board (light, HP, stress, the map, the
+  "1 foe fewer" on it (in words: "⚔ −1" could mean anything, owner); "wager" hangs on the foes that count for it; the messenger's pay hangs on the camp's board. What the others do was already in the board (light, HP, stress, the map, the
   path). The hurdy-gurdy man's ambush is not told: the party cannot know. The rewards and XP of a fight stay as they are.
 - **The wager** (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler: `js/expedition-wager.js`, numbers `TUNE.wager`): he stands behind Camp 3 or later, only where foes can still be reached, and
   comes `weight` 14 times as often as anybody else (nearly every trip has him somewhere; whether the party goes his way is its choice). **Every wager is about a fight**: the owner saw that "arrive whole" and "burn
