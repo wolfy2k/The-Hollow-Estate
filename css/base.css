@@ -63,6 +63,14 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .btn-ic,.fs-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .bi{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:portrait),(max-width:560px){.btn-ic .btn-lbl{display:none}.btn-ic{padding:0}}
+/* offer size (uiOffer): the whole offer is the button, its name over what it gives and costs */
+.btn-offer{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;width:100%;padding:9px 14px 10px;
+ border-color:transparent;text-align:left;white-space:normal;letter-spacing:0}
+.btn-offer>b{color:var(--main);font-weight:600;font-size:calc(16.5px*var(--ts,1));letter-spacing:.03em}
+.btn-offer>span{display:flex;gap:8px;font:400 calc(16px*var(--ts,1))/1.3 'Crimson Pro',Georgia,serif;color:#f0e4c4}
+.btn-offer i{flex:none;width:.7em;font-style:normal;font-weight:700;text-align:center}
+.btn-offer .pos i{color:#9fe8b0}.btn-offer .neg i{color:#ffab9e}
+.btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em;white-space:nowrap}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
 .btn-group>.btn{flex:1 1 auto;min-width:0;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}

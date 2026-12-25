@@ -6,7 +6,7 @@
 'use strict';
 const PERSON_PX=2.42; // painted px of the pictures to a unit of the scene: all were drawn to one scale, a man's height is a hero's
 /** A person's picture, fetched when somebody can first be met on the stretch. */
-function personPic(who){ const src=personArt(who); if(IMG[src])return IMG[src];
+function personPic(who){ const src=`assets/p-${who}.webp`; if(IMG[src])return IMG[src];
  const im=IMG[src]=new Image(); im.src=src; if(im.decode)im.decode().catch(()=>{}); return im; }
 /** How high a person stands, in the units of the roadside objects. */
 function personTop(who){ const im=personPic(who); return (im&&im.naturalHeight||650)/PERSON_PX; }

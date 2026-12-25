@@ -710,5 +710,21 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #action-bar:has(.walk-belt)>.act-card:not(:only-of-type){text-align:center}
  #action-bar:has(.walk-belt)>.act-card:not(:only-of-type) .ac-med{display:none}
 }
-/* ===== Somebody on the road (js/expedition-people.js): the window shares its choices with a visit in the village ===== */
-.person-pic{height:clamp(120px,30vh,230px);width:auto;max-width:38%;object-fit:contain;object-position:50% 100%;flex:none}
+/* ===== Somebody on the road (js/expedition-people.js): a low sheet, the person stays in sight above it, or beside it on a wide screen. ===== */
+.modal-wrap:has(.person-win){padding:0;align-items:flex-end;justify-content:flex-start;background:rgba(3,5,8,.16)}
+.modal-wrap.hold .modal{pointer-events:none} /* tapHold */
+body .modal:has(.person-win){max-width:none;border-radius:0;border-width:1px 0 0;max-height:calc(100dvh - var(--bar-t,52px))}
+.person-win .win-head{min-height:46px;margin-bottom:0;border-bottom:0}
+.person-say{color:#cdbf9f;font-style:italic;line-height:1.35}
+.person-ask{margin-top:6px}:is(.person-say,.person-ask){font-size:calc(16.5px*var(--ts,1))}
+.offers{display:grid;gap:8px;margin-top:10px}.offer-row{display:flex;flex-direction:column;gap:4px}
+.offer-row .need{padding:0 14px;color:#ffd76a;font-size:var(--fs-meta)}
+.person-win .foot{margin-top:8px;padding-top:2px;padding-bottom:calc(4px + var(--foot-pad,0px));border-top:0}
+@media (orientation:landscape){
+ body .modal:has(.person-win){width:min(58%,600px);border-width:1px 1px 0 0}
+}
+@media (orientation:landscape) and (max-height:540px){
+ .offers{grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:8px}.person-win .win-head{min-height:40px}
+ /* large text on a small phone's side: every line counts, and the cross closes the sheet as well */
+ .ts-big .modal:has(.person-win){width:66%;padding-bottom:5px}.ts-big .offers{margin-top:4px}.ts-big .person-win .foot{display:none}
+}

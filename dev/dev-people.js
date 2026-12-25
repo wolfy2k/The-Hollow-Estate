@@ -34,6 +34,23 @@
     updateHUD(); return r;
   }
 
+  /** What of the open sheet cannot be seen without scrolling, or '' ; it also leaves the person in sight. */
+  function offersCut() {
+    const m = $('#modal-root .modal'), foot = $('#modal-root .foot').getBoundingClientRect(), box = m.getBoundingClientRect();
+    if (m.scrollHeight > m.clientHeight + 1 || $$('#modal-root .btn-offer').some(o => o.getBoundingClientRect().bottom > foot.top + 1)) return 'an offer is cut off';
+    return PORTRAIT ? (box.top < innerHeight * .3 ? 'the sheet covers the person' : '') : box.right > innerWidth * .7 ? 'the sheet covers the person' : '';
+  }
+
+  /** Their answer comes at once, a second tap of the same finger takes nothing and does not close the sheet. */
+  async function sheetCheck() {
+    await meet('charcoal'); showEvent('The lantern', 'Something still being read'); speakPerson(); const w = $('#modal-root .modal-wrap');
+    if (getComputedStyle($('#modal-root .btn-offer')).pointerEvents !== 'none') return 'an offer can be tapped the moment it opens';
+    w.click(); if (!$('#modal-root .modal')) return 'the second tap closes it';
+    if (!await waitFor(() => getComputedStyle($('#modal-root .btn-offer')).pointerEvents !== 'none', 1500)) return 'the offers stay asleep';
+    if (!/you carry \d+g/.test(w.textContent) || !/you have 4/.test(w.textContent)) return 'it does not say what the party has';
+    $('#modal-root .btn-offer').click(); return /Charcoal burner/.test($('#msg').textContent) || 'the answer waits behind older news: ' + $('#msg').textContent;
+  }
+
   /** Every offer: the window opens from the dock, takes the price, gives what it says, and is made once. */
   async function offerCheck() {
     const purse = () => JSON.stringify([EXP.gold, EXP.prov, partyHeroes().map(h => h.stress)]), dock = () => $('#action-bar [data-act=speakPerson]');
@@ -42,7 +59,8 @@
         const r = await meet(who); n = PEOPLE[who].opts().length;
         if (!dock()) return who + ': no card in the dock';
         speakPerson(); const bs = $$('#modal-root [data-act=personTake]');
-        if (bs.length !== n || bs[i].disabled || !$('#modal-root .person-pic')) return who + ': the window';
+        if (bs.length !== n || bs[i].disabled) return who + ': the window';
+        const cut = offersCut(); if (cut) return who + ': ' + cut;
         const before = purse(), light = EXP.torch, exits = EXP.map.adj[EXP.room].length; bs[i].click();
         if (!r.cleared || $('#modal-root .modal')) return who + ': not settled';
         if (dock()) return who + ' offers twice';
@@ -83,6 +101,7 @@
   async function peopleChecks(step) {
     await step('people: one at most on a stretch, on the calm way, at a turning or among foes, everybody sooner or later', placeCheck);
     await step('people: every offer opens from the dock, takes its price, gives what it says, once', offerCheck);
+    await step('people: the sheet shows what the party has, answers at once, takes no accidental tap', sheetCheck);
     await step('people: messenger, map and soldier last as long as they should; a price too high says why', afterCheck);
   }
   Object.assign(DEV, { peopleChecks });

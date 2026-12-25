@@ -34,7 +34,7 @@ function landWays(c,ways){ const main=ways.filter(w=>!w.turn).map(w=>w.cells),ri
  for(const p of main){ vStrokePoly(c,p,.2,'rgba(78,74,72,.38)');
   for(const o of [-.07,.07])vStrokePoly(c,p,.03,'rgba(28,36,48,.5)',0,o); }
  c.fillStyle='rgba(38,54,76,.8)';
- for(const w of ways)if(w.turn)for(let i=2;i<w.cells.length-2;i++){
+ for(const w of ways)if(w.turn&&!w.path)for(let i=2;i<w.cells.length-2;i++){
   const a=w.cells[i],b=w.cells[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
   for(let k=0;k<2;k++){ const s=(i+k)%2?.05:-.05,t=k/2;
    c.beginPath(); c.ellipse(a[0]+dx*t-dy/l*s,a[1]+dy*t+dx/l*s,.048,.03,Math.atan2(dy,dx),0,6.283); c.fill(); } } }
@@ -69,6 +69,11 @@ function landLight(c,V){ const far=ROADMAP.far[torchBand()],dab=(p,r,a)=>vBrush(
 function landWarmth(c,V){ const far=ROADMAP.far[torchBand()],[x,y]=V.spot;
  if(!torchBand())return;
  c.globalCompositeOperation='source-atop'; vBrush(c,x,y,far*1.15,'255,176,96',.3); c.globalCompositeOperation='source-over'; }
+/** The smuggler's path, bought: marked on the map in gold dots over the trees, for nobody else would find it. */
+function drawMapPath(c,V){ for(const w of V.ways)if(w.path){ c.save(); c.lineCap='round'; c.beginPath();
+  w.pts.slice(2,-2).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.setLineDash([.1,8]); c.strokeStyle='rgba(6,9,14,.75)'; c.lineWidth=6; c.stroke(); c.strokeStyle='#e6c37c'; c.lineWidth=3; c.stroke();
+  c.restore(); } }
 /** Where the party is: its own lantern, with the light it really has. */
 function drawMapLantern(c,V){ const camp=V.here.type==='milestone'&&V.on==null,k=camp?.95:1.25,[x,y]=V.spot;
  c.save(); c.translate(x+(camp?16:0),y+(camp?8:1)); c.scale(k,k);
@@ -85,7 +90,7 @@ function roadLandKey(V){ return [EXP.map.campSeed,EXP.room,V.on,Math.round(EXP.t
 function* roadLandSteps(V,key){ const lay=(c,cv)=>c.drawImage(cv,0,0,ROADMAP.w,ROADMAP.h); vTreeCache(); yield;
  const night=yield* landNight(),land=yield* landPaint(V),lit=roadMapCanvas(),out=roadMapCanvas(); landLight(lit.c,V); yield;
  lit.c.globalCompositeOperation='source-in'; lay(lit.c,land.cv); lit.c.globalCompositeOperation='source-over';
- landWarmth(lit.c,V); lay(out.c,night); lay(out.c,lit.cv); drawMapLantern(out.c,V);
+ landWarmth(lit.c,V); lay(out.c,night); lay(out.c,lit.cv); drawMapPath(out.c,V); drawMapLantern(out.c,V);
  out.cv.className='rm-land'; out.cv.setAttribute('aria-hidden','true'); _roadLand.key=key; return _roadLand.cv=out.cv; }
 /** The picture for the map now; the same one as long as nothing on it has changed. */
 function roadLandCanvas(V){ const key=roadLandKey(V);

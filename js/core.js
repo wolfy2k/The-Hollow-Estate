@@ -40,7 +40,7 @@ const byKey=(table,key)=>table.find(x=>x.key===key);
    while the same build worked by touch on the phone. Delegation also
    covers controls re-rendered into innerHTML on every screen. */
 const ACTIONS={
- modalBackdrop:(a1,a2,el,e)=>{ if(e.target===el)closeModal(); },
+ modalBackdrop:(a1,a2,el,e)=>{ if(e.target===el&&!el.classList.contains('hold'))closeModal(); },
  confirmYes:()=>{ closeModal(); if(_confirmCb)_confirmCb(); },
  narratorModalBtn:()=>{ if(_narratorCb)_narratorCb(); else closeModal(); },
  hideGuide:()=>hideGuide(),

@@ -20,7 +20,7 @@ function roadMapWays({M,rooms,trail,ahead,at,here}){ const out=[],S=ROADMAP.cell
  for(const a of rooms)for(const id of M.adj[a.id]||[]){ const b=M.rooms[id],i=trail.indexOf(a),walked=i>=0&&trail[i+1]===b;
   const seen=walked||!!((a.known||i>=0)&&b.known),stub=!seen&&(a===here||(ahead.has(a)&&a.known===2)); if(!seen&&!stub)continue;
   const path=a.path===b.id,all=roadCurve(at(a),at(b),a.id+b.id*.7,path?at(a)[1]<ROADMAP.lane[0]?46:-46:0),pts=stub?all.slice(0,ROADMAP.stub):all;
-  out.push({a,b,stub,turn:path||!!(a.turning||b.turning),dim:!walked&&a!==here&&!ahead.has(a),pts,cells:pts.map(p=>[p[0]/S,p[1]/S])}); }
+  out.push({a,b,stub,path,turn:path||!!(a.turning||b.turning),dim:!walked&&a!==here&&!ahead.has(a),pts,cells:pts.map(p=>[p[0]/S,p[1]/S])}); }
  return out; }
 /** The stops: a way on is a button, and reads as its signpost does. Camps and the party's own place are in the picture. */
 function roadMapStops(V){ const {trail,ahead,next,on,at,here}=V;

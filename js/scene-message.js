@@ -53,19 +53,22 @@ function msgPlace(slide=false){ const el=$('#msg'),M=MSG; if(!el)return; const C
  el.style.top=Math.round((fits?bottom:L.msgY)-h)+'px';
  if(!fits&&was&&C&&M.cur===M.line){ M.line=null; msgSync(); } } // the blow has landed: its line does not jump up
 /** The dock takes no taps for a quarter of a second. */
-function dockHold(){ const d=$('#dock'); if(!d)return; d.classList.add('hold');
- setTimeout(()=>d.classList.remove('hold'),250); } // check-ok: real time, a finger's
+function dockHold(){ tapHold($('#dock')); }
+function tapHold(el){ if(!el)return; el.classList.add('hold');
+ setTimeout(()=>el.classList.remove('hold'),250); } // check-ok: real time, a finger's
 /** Forget everything (a new or left expedition). */
 function msgReset(){ Object.assign(MSG,{cur:null,events:[],tips:[],gain:null,line:null,hint:null});
  const el=$('#msg'); if(el){ el.className=''; el.innerHTML=''; } msgSync(); }
 /** Medallion, title and body of a message. */
 function msgCard(icon,title,body){
  return `<span class="m-med">${barIcon(icon)}</span><div class="m-body"><div class="m-title">${title}</div>${body}</div>`; }
-/** An event: never overwritten. o: icon (BAR_ICONS), bad (red), ms, chips (what it gave: gainTake).
+/** An event: never overwritten. o: icon (BAR_ICONS), bad (red), ms, chips (what it gave: gainTake), now (the answer to a tap: what was
+    still being read makes way).
     In a fight it stays TUNE.ms.eventHold; follow it with `await msgHold()` so the fight waits. */
 function showEvent(title,sub='',o={}){ if(!$('#msg'))return; const C=EXP&&EXP.combat,chips=o.chips||[];
  srSay([title,...chips.map(c=>c.t),...(sub?[sub]:[])].join('. '));
  const ms=o.ms||(C?TUNE.ms.eventHold:Math.max(3600,msgRead(title+sub)));
+ if(o.now)MSG.events=[];
  MSG.events.push({kind:'event',tone:o.bad?'bad':'',ms:C?ms/scene().speed:ms,
   html:msgCard(o.icon||'sign',title,gainRow(chips)+(sub?`<div class="m-sub">${sub}</div>`:''))});
  msgSync(); }

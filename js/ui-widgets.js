@@ -96,7 +96,7 @@ function roleLine(cls,short=false){ const sk=CLASSES[cls].skills,cnt=[0,0,0,0];
  const where=hi<=2?Tx('Front line'):lo>=3?Tx('Back line'):Tx('Middle ranks');
  return short?lo===hi?Tx('Best: rank {lo}',{lo}):Tx('Best: ranks {lo}–{hi}',{lo,hi})
   :where+' · '+(lo===hi?Tx('skills work best from rank {lo}',{lo}):Tx('skills work best from ranks {lo}–{hi}',{lo,hi})); }
-/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'sm' (inside a row)|'bar'|'',
+/** THE button component. Props: label (HTML), act/a1/a2 (data-act and args), size 'sm' (inside a row)|'bar'|'offer' (uiOffer)|'',
  *  tone 'primary'|'quiet'|'danger'|'', flat (on a bar), round (pill), pressed (true/false -> aria-pressed), on (looks pressed,
  *  no aria), disabled, id, cls (extra classes), title, aria (aria-label), attrs (raw extra attributes).
  *  Look lives in css/base.css (.btn*); this only maps props to classes. */
@@ -143,6 +143,14 @@ function uiBtn(o){ const c=['btn'];
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
  const lbl=o.icon?barIcon(o.icon)+(o.label?`<span class="btn-lbl">${o.label}</span>`:''):o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
+/** An offer that is its own button: its name over what it gives and costs. t: what the party does; fx: [kind '+' (gain) | '-' (cost) |
+ *  '' (a note), words, how much of it the party has]; why: the reason it cannot be taken, under the button and never dimmed. */
+function uiOffer({t,fx,why='',act,a1}){
+ const kind={'+':['pos','+',Tx('Gain')],'-':['neg','−',Tx('Cost')],'':['inf','','']};
+ const line=([k,x,own])=>{ const [cls,mark,word]=kind[k]; return `<span class="${cls}"><i aria-hidden="true">${mark}</i><span>${
+  word?`<span class="sr-only">${word}: </span>`:''}${x}${own&&!why?` <small>${own}</small>`:''}</span></span>`; };
+ const label=`<b>${t}</b>${fx.map(line).join('')}`;
+ return `<div class="offer-row">${uiBtn({size:'offer',act,a1,disabled:!!why,label})}${needText(why)}</div>`; }
 /** Wealth icons (gold / crest / bust) as one-em SVGs: font glyphs (esp. ♟) fall back to other fonts and sit off the baseline. */
 const RES_ICON={gold:'M5 1.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 0 0 0-7.6z',crest:'M5 .8L9 5L5 9.2L1 5z',
  bust:'M5 .5a1.9 1.9 0 0 0-1.2 3.4H2.9v1h1.2c0 1.5-.5 2.4-1.5 3.1H2v1.5h6V8h-.6c-1-.7-1.5-1.6-1.5-3.1h1.2v-1h-.9A1.9 1.9 0 0 0 5 .5z'};
