@@ -248,7 +248,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 /* "A week at home" above the steps: one line, the button says the rest */
 .vembark>.pg-up{margin:0;padding:6px 0}.vembark>.pg-up b{font-size:var(--fs-meta)}
 .vembark>.win-head+.pg-up{border-top:0;margin-top:-8px}.vembark>.pg-up+.emb-sec{margin-top:0}
-/* the party (js/embark.js partyStepHTML): four places as it marches, the front on the right; one of them is chosen */
+/* the party (js/embark-party.js partyStepHTML): four places as it marches, the front on the right; first who, then where */
 .party-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 7px;cursor:pointer;text-align:center;
  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -262,21 +262,28 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 /* the same height for a hero and an empty place: the list below must not move under the finger */
 .slot-info{display:flex;align-items:center;gap:8px 12px;min-height:calc(98px*var(--ts,1));padding:8px 0}
 .si-txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px}.si-txt>b{font-family:Cinzel,serif;color:#fff}
-.si-txt .small,.emb-hint{color:#cdbd93}.si-num b{color:#fff}
+.si-txt .small,.emb-lv{color:#cdbd93}.si-num b{color:#fff}
 .si-fit{display:flex;flex-wrap:wrap;gap:0 10px}
-.slot-acts{flex:none;display:flex;align-items:center;gap:6px}.slot-acts .btn{width:44px;padding:0}
-/* the others: the whole row puts the hero in the chosen place */
-.emb-roster{border-top:1px solid var(--bar-rule);padding-top:8px}.emb-hint{margin:0 0 4px}
-.emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 16px}
-.emb-list .emb-row,.pg-list .emb-row{padding:6px 6px 6px 0}.emb-row.pg-off{cursor:default}
-.emb-row .ros-bars{max-width:170px}
-.emb-put{flex:none;display:flex;align-items:center;gap:10px}.emb-put .bi{width:22px;height:22px;stroke:var(--gold2)}
+.slot-info>.btn{flex:none}.si-next{color:var(--amber);font-size:calc(14px*var(--ts,1))}
+/* four dots = the four ranks as they march; the place in question wears a ring */
+.rk-dots{display:inline-flex;gap:5px;flex:none}
+.rk-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(232,207,148,.4)}
+.rk-dots i.good{background:#7fd69c;box-shadow:none}.rk-dots i.warn{background:#d9ae4a;box-shadow:none}
+:is(.slot[data-rank="0"],.emb-list[data-at="0"]) .rk-dots i:nth-child(4),:is(.slot[data-rank="1"],.emb-list[data-at="1"]) .rk-dots i:nth-child(3),
+:is(.slot[data-rank="2"],.emb-list[data-at="2"]) .rk-dots i:nth-child(2),:is(.slot[data-rank="3"],.emb-list[data-at="3"]) .rk-dots i:nth-child(1)
+ {outline:1px solid #fff;outline-offset:1px}
+/* the others: the whole card is the button */
+.emb-roster{border-top:1px solid var(--bar-rule);padding-top:10px}
+.emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(160px*var(--ts,1))),1fr));gap:6px}
+.emb-row{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.emb-row .portrait.pg-pt{width:46px;height:64px}.emb-meta{display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
+.emb-away{display:flex;align-items:center;gap:10px;padding:6px 0}
 /* dragging (mouse; on touch a place is picked up by a sideways slide) */
 .vembark.emb-dragging{user-select:none}
 .vembark .portrait img{-webkit-user-drag:none;pointer-events:none}
 .vembark :is(.slot,.emb-row).dragging{opacity:.35}
 .slot-fit-prev{display:none;position:absolute;left:0;right:0;top:40px;padding:3px 0;pointer-events:none;z-index:1;background:rgba(10,9,8,.86)}
-.vembark.emb-dragging .slot[data-drop-fit] .slot-fit-prev{display:block}
+:is(.vembark.emb-dragging .slot[data-drop-fit],.emb-placing .slot) .slot-fit-prev{display:block}
 .vembark .slot.drop-over,.vembark.emb-dragging .slot.drop-over{background:rgba(201,164,92,.26);box-shadow:var(--on-line)}
 .vembark:not(.emb-dragging-party) .emb-drop-empty{display:none}
 .vembark .emb-drop-empty{padding:10px 0;text-align:center;color:var(--dim)}
@@ -297,6 +304,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pack-ctl .cnt{min-width:calc(38px*var(--ts,1));text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h3);color:#fff}
 .pack-ctl .cnt small{font-size:calc(13px*var(--ts,1));color:var(--dim)}
 .pack-pick .btn{padding-left:12px;padding-right:12px}
+@media (max-width:620px){.party-pick{flex:1 1 100%}.party-pick .btn{padding-left:4px;padding-right:4px}}
 @media (max-width:620px){.pack-row .sr-d{display:none}}
 /* ===== Supplies page: storehouse list, curios beside the heirloom broker ===== */
 .shop-quote{font-size:calc(15px*var(--ts,1));margin-bottom:12px}

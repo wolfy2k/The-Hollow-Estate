@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Game files the simulator runs, in index.html load order (UI, village map, canvas and input files are left out). */
 export const FILES = ['core', 'i18n', 'data', 'data-classes', 'data-enemies', 'data-missions', 'data-narration', 'data-places', 'data-tuning',
-  'data-summit', 'state', 'skills', 'locations', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-job', 'village-visit', 'village-growth', 'embark',
+  'data-summit', 'state', 'skills', 'locations', 'hub-roster', 'hub-town', 'hub-works', 'village-state', 'village-job', 'village-visit', 'village-growth', 'embark', 'embark-party',
   'expedition', 'expedition-camp', 'expedition-paths', 'expedition-people', 'expedition-wager', 'expedition-dark', 'expedition-gate', 'expedition-exterior', 'expedition-walk', 'expedition-errand', 'expedition-curio',
   'expedition-summit', 'expedition-finish', 'combat', 'combat-rules', 'combat-actions', 'combat-effects', 'combat-foes', 'combat-flow'];
 /** Top-level consts of the game the host reads (script-scoped, so they get a read-only property on the vm global). */
