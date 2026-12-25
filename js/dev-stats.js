@@ -11,7 +11,7 @@ const DSTAT_KEY='hollow-dev-stats';
  *  in one frame is put on the screen at the end of it, so the next one comes late); laf: long frames as the browser saw them. */
 const DSTAT={on:false,raf:0,last:0,t0:0,timer:0,deep:0,own:0,notes:/** @type {any[]} */([]),before:/** @type {any[]} */([]),
  gaps:/** @type {number[]} */([]),owns:/** @type {number[]} */([]),beat:16.7,places:/** @type {Record<string,any>} */({}),
- work:/** @type {Record<string,number[]>} */({}),hits:/** @type {any[]} */([]),laf:/** @type {any[]} */([]),
+ work:/** @type {Record<string,number[]>} */({}),slices:/** @type {any[]} */([]),hits:/** @type {any[]} */([]),laf:/** @type {any[]} */([]),
  back:/** @type {Record<string,any>} */({}),cv:/** @type {WeakRef<HTMLCanvasElement>[]} */([]),look:/** @type {any} */(null)};
 /** The game's functions worth a name in the report: how to call the work, from the arguments. */
 const DSTAT_WORK=/** @type {Record<string,(a:any[])=>string>} */({
@@ -38,12 +38,18 @@ function dstatTick(){ DSTAT.raf=requestAnimationFrame(dstatTick); dstatFrame(); 
  *  no work is booked to the wrong one. */
 function dstatFrame(){ const D=DSTAT,now=Number(document.timeline.currentTime),ms=now-D.last; if(!(ms>0))return; D.last=now;
  const own=D.own,notes=D.notes; D.own=0; D.notes=[];
- if(ms<2500&&!document.hidden){ const k=dstatPlace(),P=D.places[k]||(D.places[k]={n:0,ms:0,own:0,late:0,hits:0,worst:0});
+ if(ms<2500&&!document.hidden){ const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(ms>D.beat*1.5)S.late++;
+  const k=dstatPlace(),P=D.places[k]||(D.places[k]={n:0,ms:0,own:0,late:0,hits:0,worst:0});
   P.n++; P.ms+=ms; P.own+=own; P.worst=Math.max(P.worst,ms); if(ms>D.beat*1.5)P.late++;
   D.gaps.push(ms); D.owns.push(own); if(D.gaps.length>240){ D.gaps.shift(); D.owns.shift(); }
   if(ms>Math.max(40,D.beat*2.5)){ P.hits++; D.hits.push({ms,own,k,d:EXP&&EXP.depth||0,t:now-ms,notes,before:D.before});
    if(D.hits.length>60)D.hits.splice(D.hits.reduce((m,h,i)=>h.ms<D.hits[m].ms?i:m,0),1); } }
  D.before=notes; }
+/** The half minute the clock is in: does the phone get slower while it warms up? yard: how long the same bit of arithmetic takes. */
+function dstatSlice(now){ const D=DSTAT,i=Math.max(0,Math.floor((now-D.t0)/30000));
+ return D.slices[i]||(D.slices[i]={n:0,ms:0,own:0,late:0,yard:0,step:QUAL.step}); }
+function dstatYard(){ let best=99,x=1; for(let r=0;r<3;r++){ const t=performance.now(); for(let i=0;i<150000;i++)x=(x*16807+i)%2147483647;
+ best=Math.min(best,performance.now()-t); } return x<0?0:best; }
 /** Make every canvas known, so their memory can be told. */
 function dstatCanvas(on){ const D=DSTAT;
  if(!on){ if(D.back['#make'])document.createElement=D.back['#make']; delete D.back['#make']; D.cv=[]; return; }
@@ -53,7 +59,7 @@ function dstatCanvas(on){ const D=DSTAT;
 function dstatMB(){ DSTAT.cv=DSTAT.cv.filter(r=>r.deref());
  return DSTAT.cv.reduce((mb,r)=>{ const c=r.deref(); return c?mb+c.width*c.height*4/1048576:mb; },0); }
 function dstatReset(){ Object.assign(DSTAT,{t0:performance.now(),last:Number(document.timeline.currentTime),own:0,notes:[],before:[],
- gaps:[],owns:[],places:{},work:{},hits:[],laf:[]}); AHEAD.late=0; AHEAD.missed.length=0; }
+ gaps:[],owns:[],places:{},work:{},slices:[],hits:[],laf:[]}); AHEAD.late=0; AHEAD.missed.length=0; }
 function dstatOn(on){ const D=DSTAT; if(D.on===on)return; D.on=on;
  try{ if(on)localStorage.setItem(DSTAT_KEY,'1'); else localStorage.removeItem(DSTAT_KEY); }catch(e){}
  let el=$('#dev-stats'); if(el)el.remove(); cancelAnimationFrame(D.raf); clearInterval(D.timer); if(D.look)D.look.disconnect(); D.look=null;
@@ -74,6 +80,7 @@ function dstatWhy(h){ const l=DSTAT.laf.find(e=>e.startTime<h.t+h.ms&&e.startTim
 function dstatNotes(list){ const m={}; for(const [n,ms] of list)m[n]=(m[n]||0)+ms;
  return Object.entries(m).filter(([n])=>n!=='scene').sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,ms])=>`${n} ${ms.toFixed(0)}`).join(', '); }
 function dstatShow(){ const el=$('#dev-stats'),D=DSTAT,G2=D.gaps; if(!el||G2.length<5)return; const q=[...G2].sort((a,b)=>a-b);
+ const S=dstatSlice(performance.now()); if(!S.yard)S.yard=dstatYard(); S.step=QUAL.step;
  D.beat=clamp(q[Math.floor(q.length*.2)],6,34); const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
  const late=G2.filter(v=>v>D.beat*1.5).length/G2.length*100,h=D.hits.length?D.hits[D.hits.length-1]:null,w=h&&dstatWhy(h);
  const rows=[`${(1000/mean(G2)).toFixed(0)} fps · ${late.toFixed(0)}% late · worst ${q[q.length-1].toFixed(0)} ms`,
@@ -90,14 +97,19 @@ function dstatDevice(){ const n=/** @type {any} */(navigator),gl=PGL.gl,x=gl&&gl
 function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {any} */(performance).memory;
  const line=(...a)=>a.map(v=>typeof v==='number'?v.toFixed(0):v).join(' | ');
  const out=[`THE HOLLOW ESTATE, performance report, ${sec(performance.now()-D.t0)} s measured`,dstatDevice(),
-  `a frame every ${D.beat.toFixed(1)} ms when smooth · stage x${stageDpr().toFixed(2)} (step ${QUAL.step}) · reduced motion ${
+  `a frame every ${D.beat.toFixed(1)} ms when smooth · stage x${stageDpr().toFixed(2)} (step ${QUAL.step}, best allowed ${
+   QUAL.best}, in vain ${QUAL.vain}${QUAL.off?', given up':''}) · reduced motion ${
    reducedMotion()?'yes':'no'}`,
   `pictures ${dstatMB().toFixed(0)} MB${mem?` · script memory ${(mem.usedJSHeapSize/1048576).toFixed(0)} MB`:''} · figures ${PATLAS.size}`
-   +` · sprites ${CAMP_BAKE.size} · stills ${STILLS.size} · waiting ${AHEAD.q.length} · late ${AHEAD.late}`,
+   +` · sprites ${CAMP_BAKE.size} · stills ${STILLS.size} · sheet ${SHEET.pics.size} (full ${SHEET.wipes}x)`
+   +` · waiting ${AHEAD.q.length} · late ${AHEAD.late}`,
   AHEAD.missed.length?'not lined up: '+AHEAD.missed.join(', '):'',
   'WHERE | seconds | fps | late frames | stutters | worst ms | own work ms'];
  for(const [k,P] of Object.entries(D.places).sort((a,b)=>b[1].ms-a[1].ms))
   out.push(line(k,sec(P.ms),P.n/P.ms*1000,(P.late/P.n*100).toFixed(0)+'%',P.hits,P.worst,(P.own/P.n).toFixed(1)));
+ out.push('','EVERY HALF MINUTE | fps | late frames | own work ms | the same sum takes ms | sharpness step');
+ D.slices.forEach((S,i)=>{ if(S.n)out.push(line(`${i*30} s`,S.n/S.ms*1000,(S.late/S.n*100).toFixed(0)+'%',(S.own/S.n).toFixed(1),
+  S.yard.toFixed(2),S.step)); });
  out.push('','WORST STUTTERS (ms: game code + page layout + painting / GPU)');
  for(const h of [...D.hits].sort((a,b)=>b.ms-a.ms).slice(0,16)){ const w=dstatWhy(h);
   out.push(line(`${h.ms.toFixed(0)}: ${w.code.toFixed(0)} + ${w.style.toFixed(0)} + ${w.rest.toFixed(0)}`,
