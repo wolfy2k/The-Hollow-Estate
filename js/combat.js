@@ -194,7 +194,7 @@ async function enterRoomCombat(opts){ const s=scene();
  if(!G.seenCombat){G.seenCombat=true;save();}
  tut('combat',Tx('The dots on a skill show the ranks it works from and the ranks it hits.{kbd}',
    {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
- await msgHold(); if(EXP.combat)nextRound(); }
+ await msgHold(); if(EXP&&EXP.combat)nextRound(); } // no EXP: the player left for the title meanwhile
 /** One sentence of what just happened: said to screen readers and kept in the expedition's log. */
 function clog(msg){ if(EXP.combat)srSay(msg); expLog(msg); }
 function validTargets(actor,skill){ const C=EXP.combat; if(!actor||!skill)return [];
