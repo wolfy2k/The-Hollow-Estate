@@ -71,9 +71,42 @@ Shape: 4–5 stops, then the camp; 2–3 stops side by side; 3–8 different rou
 
 The simulated planner is simple (it adds up what each stop is worth on average), so a person may gain more or less from the map than it does.
 
+## The owner's version: a long calm way or a short way with foes (2026-12-25, replaces "stops cost light")
+Owner: "The light should not work differently than now. Only the lantern would burn down faster." From camp to camp there is a way of about 5 fairly safe stops,
+still dangerous because it eats the light, **or a shorter way with a fight that spares it**. No separate price of a stop: the length of the way is the price.
+
+Prototype (`paths.on=2`): 5 calm stops against 2 with foes; the ways cross after stops 2 and 4 (and from the short one back at 3 and 5), so a route has 0, 1 or 2 fights.
+Prize on ⚔⚔⚔ (2 crests or busts), a stash on ~60 % of the calm ways, a 20 % ambush per stretch. Wagers off. 24 campaigns each; 40 where marked *.
+"Always calm" / "always short" keep to one way; "mixes" weighs foes, health and light. Trips of weeks 1–25:
+
+| | lantern | camps | gold | crests + busts | cut short | beat Krakonoš | dead |
+|---|---|---|---|---|---|---|---|
+| **Strong**, today's road * | as now | 3.5 | 3,360 | 12.2 | 45 % | 93 % | 2.0 |
+| always calm | as now | 4.2 | 2,390 | 8.1 | 4 % | 92 % | 1.5 |
+| always calm | 1.5 x | 4.1 | 2,310 | 8.2 | 8 % | 75 % | 3.5 |
+| always calm | 2 x | 4.2 | 2,320 | 7.9 | 7 % | 71 % | 3.3 |
+| always calm | 3 x | 3.9 | 2,020 | 7.7 | 24 % | 58 % | 3.4 |
+| always short | 2 x | 2.8 | 3,020 | 9.4 | 72 % | 67 % | 4.1 |
+| mixes | as now | 3.3 | 3,300 | 11.5 | 47 % | 79 % | 2.8 |
+| mixes | 1.5 x | 3.3 | 3,290 | 11.1 | 50 % | 88 % | 2.1 |
+| mixes * | 2 x | 3.1 | 3,240 | 11.1 | 58 % | 68 % | 3.2 |
+| mixes | 3 x | 3.1 | 3,020 | 10.3 | 61 % | 71 % | 4.3 |
+| **mixes, milder foes** * | 2 x | 3.6 | 3,380 | 9.1 | 36 % | **88 %** | 2.4 |
+| **Careless**, today's road * | as now | 3.2 | 3,040 | 11.5 | 59 % | 63 % | 3.9 |
+| always calm | 2 x | 4.1 | 2,280 | 8.0 | 10 % | 50 % | 4.0 |
+| always short | 2 x | 2.5 | 2,660 | 8.4 | 79 % | 38 % | 5.0 |
+| mixes * | 2 x | 3.1 | 3,040 | 10.7 | 64 % | 58 % | 4.3 |
+| **mixes, milder foes** * | 2 x | 3.4 | 3,110 | 8.7 | 52 % | **58 %** | 4.1 |
+
+1. **Dodging is no longer the best play**: the calm way gives about half the gold and prizes of a stretch with foes (540 / 0.9 against 1,050 / 1.8), but nearly no trip is cut short.
+2. **Twice as fast looks right.** On the calm way 30 % of steps are below Bright (today 1 %), on the mixed way 6 %. At three times a fifth of the calm steps are in
+   Pitch Black. 1.5 x is felt little (7 %).
+3. **Milder foes on the short way are needed** (⚔ 65 %, ⚔⚔ 27 %, ⚔⚔⚔ 8 %, instead of 45/33/22): then both players end close to today (differences within chance).
+4. Not modelled: how a person feels the dark and reads the map; wagers on such paths.
+
 ## Open questions for the owner
-- Does light only show the road, or do stops also cost light (point 2 above)? Without a cost the map is nearly always lit.
-- How many paths: the prototype's 2–3 side by side, or fewer?
+- How many paths: just the two ways that cross (measured above), or sometimes a third?
+- Light: twice as fast is recommended, not yet agreed.
 - The shadow that follows in the dark, and the guard before the camp: now, later, or not at all?
 
 ## To check next

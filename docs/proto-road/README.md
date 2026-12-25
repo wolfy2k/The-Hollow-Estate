@@ -10,3 +10,7 @@ Nothing here is loaded by the game or by `npm run sim`. To run it again, work in
    - with a sure prize: add `paths.prize=2,exterior.threat.bonusLoot=[1,3,7]`; fewer fights: `paths.maxFights=2,paths.amb=0.2`; thirstier light: `exterior.torchStep=[13,17]`.
 3. `shape.mjs`: how many routes, fights and forks the generated paths have. `road-today.mjs`: today's road from a `legs.json` made by `node lab.mjs 20`;
    `road-boards.mjs`: what each size of fight pays and costs, from `nw.json` (`SET='wager.from=999' node lab.mjs 25 strong,s_bold,s_dodge nw.json`).
+4. The long calm way against the short one with foes: `paths.on=2,exterior.campGap=[6,6],paths.amb=0.2,paths.prize=2,exterior.threat.bonusLoot=[1,3,7]`, the lantern
+   `exterior.torchStep=[13,17]` (twice today's), milder foes `paths.threat=[0.65,0.27,0.08]`. Players `q_long/q_short/q_plan` (strong), `w_long/w_short/w_plan` (careless).
+   `light.mjs out.json`: gold, prizes and oil per stretch with and without fights (its light and health are read after the camp's rest; "oil/trip" in compare.mjs
+   counts what is left at the end of a trip too, do not quote it).
