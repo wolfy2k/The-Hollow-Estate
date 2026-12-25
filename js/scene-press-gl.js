@@ -7,8 +7,10 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** The press's GL state; gl is null before the first use, while the context is lost, and for good without WebGL2. */
-const PGL={gl:/** @type {any} */(null),cv:/** @type {HTMLCanvasElement|null} */(null),off:false,gen:0,W:0,H:0,
+/** The press's GL state; gl is null before the first use, while the context is lost, and for good without WebGL2. making: the steps
+ *  of getting it ready (pglMake); W, H: size of the work texture; grown: how often the canvas had to grow (pglSheet). */
+const PGL={gl:/** @type {any} */(null),cv:/** @type {HTMLCanvasElement|null} */(null),off:false,gen:0,W:0,H:0,grown:0,
+ making:/** @type {any} */(null),
  parts:/** @type {any} */(null),
  fin:/** @type {any} */(null),cast:/** @type {any} */(null),work:null,fbo:null,vbo:null,ibo:null};
 const PGL_CAST=84; // height of the shadow shape (72 px of figure, 6 px of blur round it: castShape)
@@ -61,24 +63,34 @@ precision highp float; in vec2 v; out vec4 o; uniform sampler2D tex; uniform vec
 void main(){ vec2 q=v-6.; float k=box.w/72.,s=0.; vec2 p=box.xy+q*k;
  for(int i=0;i<12;i++){ float a=float(i)*.524,r=(i%2==1?1.2:2.6)*k; s+=textureLod(tex,(p+vec2(cos(a),sin(a))*r)*one,2.).a; }
  float y=clamp(q.y/72.,0.,1.),f=y<.6?mix(.12,.55,y/.6):mix(.55,1.,(y-.6)/.4); o=vec4(0.,0.,0.,(1.-pow(.8,s))*f); }`;
-function pglProg(gl,fs){ const P=gl.createProgram();
+function pglCompile(gl,fs){ const P=gl.createProgram();
  for(const [t,src] of [[gl.VERTEX_SHADER,PGL_VS],[gl.FRAGMENT_SHADER,fs]]){
   const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); gl.attachShader(P,s); }
- gl.bindAttribLocation(P,0,'p'); gl.bindAttribLocation(P,1,'uv'); gl.linkProgram(P);
+ gl.bindAttribLocation(P,0,'p'); gl.bindAttribLocation(P,1,'uv'); gl.linkProgram(P); return P; }
+/** A program with its uniforms by name. Asking waits until the driver has it compiled. */
+function pglProg(gl,P){
  if(!gl.getProgramParameter(P,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error('press shader: '+gl.getProgramInfoLog(P));
  const u=/** @type {Record<string,any>} */({});
  for(let i=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS)-1;i>=0;i--){ const n=gl.getActiveUniform(P,i).name;
   u[n]=gl.getUniformLocation(P,n); }
  return {P,u}; }
 /** The GL context, made on first use (null: no WebGL2 here, or it is lost just now). */
-function pglOn(){ if(PGL.gl||PGL.off)return PGL.gl;
- const cv=PGL.cv||(PGL.cv=document.createElement('canvas'));
+function pglOn(){ if(PGL.gl||PGL.off)return PGL.gl; const it=PGL.making||(PGL.making=pglMake());
+ while(!it.next(true).done); PGL.making=null; return PGL.gl; }
+/** Make it, step by step. Yields false where there is only to wait for the driver; next(true): no time for that. The canvas gets its
+ *  size before its context: a new size later makes the browser wait for everything it has still to draw (0.2 s on a phone that
+ *  was just painting its first scene). */
+function* pglMake(){ let cv=PGL.cv; if(!cv){ cv=PGL.cv=document.createElement('canvas'); [cv.width,cv.height]=pressRoom(); }
  const gl=/** @type {any} */(cv.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,
   premultipliedAlpha:true,preserveDrawingBuffer:true}));
  if(!gl||gl.isContextLost()){ PGL.off=true; return null; }
- try{ PGL.parts=pglProg(gl,PGL_FS_PARTS); PGL.fin=pglProg(gl,PGL_FS_FIN); PGL.cast=pglProg(gl,PGL_FS_CAST); }
+ yield true; const P=[PGL_FS_PARTS,PGL_FS_FIN,PGL_FS_CAST].map(fs=>pglCompile(gl,fs)); gl.flush();
+ const X=gl.getExtension('KHR_parallel_shader_compile'); // the driver compiles beside the game, and tells when it is done
+ for(let i=0;X&&i<900&&!P.every(p=>gl.getProgramParameter(p,X.COMPLETION_STATUS_KHR));i++)if(yield false)break;
+ try{ [PGL.parts,PGL.fin,PGL.cast]=P.map(p=>pglProg(gl,p)); }
  catch(e){ console.warn('Hollow Estate:',e); PGL.off=true; return null; }
- if(!PGL.gen++){ cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); PGL.gl=null; PGL.off=true; PGL.W=PGL.H=0; pressLost(); });
+ if(!PGL.gen++){ cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); PGL.gl=PGL.making=null; PGL.off=true; PGL.W=PGL.H=0;
+   pressLost(); });
   cv.addEventListener('webglcontextrestored',()=>{ PGL.off=false; pressLost(); }); }
  PGL.vbo=gl.createBuffer(); PGL.ibo=gl.createBuffer(); PGL.fbo=gl.createFramebuffer(); PGL.work=gl.createTexture(); PGL.W=PGL.H=0;
  gl.bindBuffer(gl.ARRAY_BUFFER,PGL.vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,PGL.ibo);
@@ -95,17 +107,26 @@ function pglTexture(src){ const gl=pglOn(); if(!gl)return null; const t=gl.creat
  try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); }catch(e){ gl.deleteTexture(t); throw e; }
  pglTexParams(gl,false); return t; }
 function pglDrop(t){ if(t&&PGL.gl)PGL.gl.deleteTexture(t); }
-/** An empty sheet of at least w x h px; a much too large one shrinks, for all of it is copied at every pressing. */
+/** Do everything once, unseen: a driver finishes its programs only when they first draw. Returns when(): is it all done? */
+function pglRehearse(){ const gl=PGL.gl,c=document.createElement('canvas'); c.width=c.height=2; const tex=pglTexture(c),no=[0,0,0,0];
+ pglSheet(64,64+PGL_CAST);
+ pglPress(new Float32Array([8,8,0,0,40,8,1,0,8,40,0,1]),new Uint16Array([0,1,2]),[{x:0,y:0,w:64,h:64,rw:64,rh:64+PGL_CAST,i0:0,n:3,tex,
+  pad:8,fw:48,fh:48,u:.1,cx:0,cy:64,cw:64,o:{glow:no,warm:no,cool:no,dir:[1,0],hue:pressHue(0),dim:0,down:0,flash:0}}]);
+ pglDrop(tex); const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush();
+ return ()=>gl.isContextLost()||gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED; }
+/** An empty sheet of at least w x h px. The work texture is made to measure, for all of it is worked through at every pressing; the
+ *  canvas only ever grows (see pglMake). */
 function pglSheet(w,h){ const gl=PGL.gl,cv=/** @type {HTMLCanvasElement} */(PGL.cv); w=Math.ceil(w/64)*64; h=Math.ceil(h/64)*64;
- if(w>PGL.W||h>PGL.H||w*h<PGL.W*PGL.H*.7){ cv.width=PGL.W=w; cv.height=PGL.H=h; gl.bindTexture(gl.TEXTURE_2D,PGL.work);
+ if(w>cv.width||h>cv.height){ PGL.grown++; if(w>cv.width)cv.width=w; if(h>cv.height)cv.height=h; }
+ if(w>PGL.W||h>PGL.H||w*h<PGL.W*PGL.H*.7){ PGL.W=w; PGL.H=h; gl.bindTexture(gl.TEXTURE_2D,PGL.work);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null); pglTexParams(gl,true);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,4); // the shaders read no smaller copy, and each is a pass of its own
   gl.bindFramebuffer(gl.FRAMEBUFFER,PGL.fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,PGL.work,0); }
  for(const t of [PGL.fbo,null]){ gl.bindFramebuffer(gl.FRAMEBUFFER,t); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } }
 /** Empty the places of these cells; flip: on the canvas, whose rows count from below. */
-function pglWipe(gl,cells,flip){ gl.enable(gl.SCISSOR_TEST); gl.clearColor(0,0,0,0);
- for(const c of cells){ gl.scissor(c.x,flip?PGL.H-c.y-c.rh:c.y,c.rw,c.rh); gl.clear(gl.COLOR_BUFFER_BIT); } gl.disable(gl.SCISSOR_TEST); }
+function pglWipe(gl,cells,flip){ const H=PGL.cv?PGL.cv.height:0; gl.enable(gl.SCISSOR_TEST); gl.clearColor(0,0,0,0);
+ for(const c of cells){ gl.scissor(c.x,flip?H-c.y-c.rh:c.y,c.rw,c.rh); gl.clear(gl.COLOR_BUFFER_BIT); } gl.disable(gl.SCISSOR_TEST); }
 /** Finish one cell: a quad of w x h px at (x,y) of the sheet, its shader seeing sheet px (the shadow shape: its own px). */
 function pglQuad(gl,P,c,x,y,w,h,own){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv),ox=own?0:x,oy=own?0:y;
  gl.useProgram(P.P); gl.viewport(x,cv.height-y-h,w,h); gl.uniform4f(P.u.view,2/w,-2/h,-1,1);

@@ -28,8 +28,16 @@ const PRESS={frame:0,ms:0,every:1,breath:0,lay:1};
 const PSHEET=(c=>({c,g:/** @type {CanvasRenderingContext2D} */(c.getContext('2d'))}))(document.createElement('canvas'));
 /** Is the press usable (WebGL2 here and not lost)? */
 function pressOn(){ return !!pglOn(); }
+/** Room for a whole fight on this screen, four heroes and four foes: [w,h] of the canvas. */
+function pressRoom(){ const fh=pressFH(L.sprite,true); return [PRESS_WIDE,Math.ceil((fh*1.434+PGL_CAST)*(fh<300?2:2.6)/64)*64]; }
+/** Get the press itself ready ahead of need, unseen and without waiting for the driver: a job of scene-ahead.js. */
+let _pressSeen=/** @type {(()=>boolean)|null} */(null);
+function pressWarm(){ if(PGL.off||PSLOT.size)return true;
+ if(!PGL.gl){ const r=(PGL.making||(PGL.making=pglMake())).next(false); if(r.done)PGL.making=null; return r.value===false?null:false; }
+ if(!_pressSeen){ _pressSeen=pglRehearse(); pressCopy([{x:0,y:0,rw:64,rh:64}]); return null; }
+ return _pressSeen()||null; }
 /** The GPU context or the browser's canvases were lost: everything is drawn again on next use. */
-function pressLost(){ PATLAS.clear(); PRESS.lay++; }
+function pressLost(){ PATLAS.clear(); PRESS.lay++; _pressSeen=null; }
 onCanvasesLost(()=>{ for(const s of PSLOT.values())s.sig=''; });
 /** A painted picture (an enemy without vectors) as a one-part figure, or null: not loaded, or on file://, where a page may not
  *  hand its pictures to the GPU itself (figureSprite bakes it then). */
@@ -161,11 +169,13 @@ function pressRun(){ const f=PRESS.frame++; if(!pressOn())return; const on=[...P
   [v,n]=pressMesh(J,S?pkHeroMaps(F,S,w.pose):pkStillMaps(F),s.x+z.pad+(S&&S.pad||0)*k,s.y+z.pad,k,v,n);
   cell.n=n-cell.i0; cells.push(cell); done.push(s); }
  if(!cells.length)return; const t0=performance.now();
- pglPress(PV.subarray(0,v),PI.subarray(0,n),cells); pressCopy(); done.forEach(pressDone);
+ pglPress(PV.subarray(0,v),PI.subarray(0,n),cells); pressCopy(cells); done.forEach(pressDone);
  PRESS.ms+=(performance.now()-t0-PRESS.ms)*.1; PRESS.every=clamp(Math.ceil((PRESS.ms-1)/5),1,4); }
-/** Hand the finished sheet over to the stage. */
-function pressCopy(){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv),{c,g}=PSHEET;
+/** Hand the part of the sheet with these cells over to the stage, in one piece. */
+function pressCopy(cells){ const cv=/** @type {HTMLCanvasElement} */(PGL.cv),{c,g}=PSHEET;
  if(c.width!==cv.width||c.height!==cv.height){ c.width=cv.width; c.height=cv.height; }
- g.globalCompositeOperation='copy'; g.drawImage(cv,0,0); }
+ const x=Math.min(...cells.map(c=>c.x)),y=Math.min(...cells.map(c=>c.y));
+ const w=Math.max(...cells.map(c=>c.x+c.rw))-x,h=Math.max(...cells.map(c=>c.y+c.rh))-y;
+ g.clearRect(x,y,w,h); g.drawImage(cv,x,y,w,h,x,y,w,h); }
 function pressDone(s){ const w=s.want,z=s.size,c=PSHEET.c; s.sig=w.sig; s.look=w.look; s.src=w.src; s.calm=w.calm;
  s.fig={c,x:s.x,y:s.y,w:z.w,H:z.h,FH:z.fh,pad:z.pad,cast:{c,x:s.x,y:s.y+s.h,w:z.cw,H:PGL_CAST,h:72,p:6}}; }
