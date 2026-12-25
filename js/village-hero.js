@@ -11,12 +11,14 @@
  *  timer, raf: a frame). */
 const HFIG={cv:/** @type {HTMLCanvasElement|null} */(null),id:'',seen:false,an:/** @type {any} */({}),t:0,raf:0};
 const HERO_BREATH=1.7; // times the breath of the stage: the figure is small here and nothing else moves
-/** Its size in css px: the canvas w x h, the figure's height fig, its feet at y; px: canvas px per css px. */
+/** Its size in css px: the canvas w x h, the figure's height fig, its feet at y; px: canvas px per css px. over: how far the canvas
+ *  reaches past its column on both sides. The column is as wide as most heroes are (122 of 156 high); only the harpoon needs more. */
 function heroFigBox(){ const big=innerWidth>760&&innerHeight>540,w=big?218:166,fig=big?204:156;
- return {w,h:fig+16,fig,y:fig+8,px:clamp(devicePixelRatio||1,1,2)}; }
+ return {w,over:big?29:22,h:fig+16,fig,y:fig+8,px:clamp(devicePixelRatio||1,1,2)}; }
 /** Everything about the canvas is said here: an open window is patched (domPatch), and what the HTML does not say is taken away. */
-function heroFigHTML(h){ const B=heroFigBox();
- return `<canvas class="hp-fig" width="${Math.round(B.w*B.px)}" height="${Math.round(B.h*B.px)}" style="width:${B.w}px;height:${B.h}px"
+function heroFigHTML(h){ const B=heroFigBox(),long=h.cls==='harpooner'?12:0; // his harpoon would touch the name
+ return `<canvas class="hp-fig" width="${Math.round(B.w*B.px)}" height="${Math.round(B.h*B.px)}" style="width:${B.w}px;height:${B.h}px;
+  margin:0 ${long-B.over}px 0 -${B.over}px"
   role="img" aria-label="${CLASSES[h.cls].name}"></canvas>`; }
 /** The height to ask the press for, so it presses the canvas's own pixels whatever the stage's sharpness is just now (pressFH). */
 const heroFigAsk=()=>{ const B=heroFigBox(); return B.fig*B.px/(stageDpr()*1.2); };
