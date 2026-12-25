@@ -1,0 +1,3 @@
+# js/embark-party.js · 151 lines
+Road Gate, step 3: the party of four, its ready-made choices and the heroes who stay behind.
+Functions: normParty:7 partyIds:11 rankFit:13 bestPartyOrder:16 lastPartyValid:25 heroPower:29 canHeal:31 readyByPower:32 fourWithHealer:35 strongestParty:38 restedParty:40 sameFour:42 partyPresets:44 partyPreset:50 clearParty:52 ranksBest:54 partyPickHTML:55 embSlot:61 embHero:63 embDone:64 embFreeRank:66 pickSlot:70 putHero:77 toggleParty:82 bestRanks:87 fitText:89 rankDotsHTML:91 stressBarHTML:93 levelTag:95 embSay:96 embarkSlotHTML:98 embarkSlotInfoHTML:108 partyStepHTML:122 embarkCardHTML:128 embarkAwayHTML:134 embarkRosterHTML:137 embarkRecruitHTML:143

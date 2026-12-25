@@ -194,11 +194,17 @@ Heroes a house has nothing to do for (calm, nothing to treat) are one line with 
 itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70).
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
 (`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; over it while a
-page is open, on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate suggests calm heroes in their best ranks (`suggestedParty`).
-**The party at the Road Gate** (`partyStepHTML`, `js/embark.js`) is one row of four places as the party marches, the front on the right like in a
-fight. A tap chooses a place (`UI.embSlot`, `pickSlot`), a tap on a hero below puts them there (`putHero`) and the choice goes on to the next
-empty place; one line under the row describes the chosen hero and holds the only move and remove buttons. Nothing is repeated per hero. Dragging
-works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide (an upward one scrolls).
+page is open, on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the last party, else calm heroes in their best ranks (`restedParty`).
+**The party at the Road Gate** (`partyStepHTML`, `js/embark-party.js`) is one row of four places as the party marches, the front on the right like in a
+fight, over cards of everybody else (the strongest first). One rule: **first who, then where**. A tap on a hero below fills the empty place that
+suits them best (`embFreeRank`); with a full party the hero waits (`UI.embHero`, every place says how many skills would work there) until a place is
+tapped. A tap on a place chooses it (`UI.embSlot`): a second place swaps the two, a hero below steps in, the same place again lets go. Only a place
+just emptied by Remove stays chosen, so a stray tap changes nobody. One line beside the row says what the next tap does; it also holds Remove and,
+when the order is poor, Best ranks. Four dots on every hero are the four ranks in marching order (`rankFit`), the place in question ringed. HP is not
+shown: at home everybody is healed. Dragging works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide.
+Ready-made parties (`partyPresets`, owner 2026-12): **Last** (same ranks), **Strongest** (level, then gear and skill), **Rested** (least stress in
+steps of 25, then strength), **None**. Strongest and Rested make room for one who heals from the back line, if at most 2 levels lower (and for
+Rested as calm). A party with the same four heroes as another is not offered.
 Rules stay in `hub-town.js` / `hub-roster.js`.
 The Roster dialog (`rosterDialog`, opened by Roster in the bottom bar or a hero tapped on the map) has a fixed height: the hero
 list on the left, the selected hero's page on the right (`heroDetail`), each pane scrolling on its own. ‹ › and the arrow keys step

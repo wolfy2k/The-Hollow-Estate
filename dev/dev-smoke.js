@@ -184,23 +184,44 @@
       toggleParty(UI.party[0]);
       return (!UI.party[0] && UI.party[3] === hid) || 'removing rank 1 shifted rank 4: ' + JSON.stringify(UI.party);
     });
-    await step('road gate: a tap chooses a place, a tap on a hero fills it, the buttons move and remove', async () => {
-      await toEmbark(); clearParty(); const tap = sel => { const el = $('#modal-root ' + sel); if (!el) throw Error('missing ' + sel); el.click(); };
+    await step('road gate: a tap on a hero fills the best empty place, two taps swap, a full party makes a hero wait for a place', async () => {
+      await toEmbark({ bench: 2 }); clearParty(); const tap = sel => { const el = $('#modal-root ' + sel); if (!el) throw Error('missing ' + sel); el.click(); };
       const order = $$('#modal-root .slot').map(x => x.dataset.rank).join(''); if (order !== '3210') return 'line-up order ' + order;
       tap('.slot[data-rank="2"]'); if ($('#modal-root .slot.picked').dataset.rank !== '2') return 'the place was not chosen';
       const a = $('#modal-root .emb-row[data-hero]').dataset.hero; tap('.emb-row[data-hero]');
       if (UI.party[2] !== a) return 'the hero is not in the chosen place: ' + JSON.stringify(UI.party);
-      if (embSlot() !== 0) return 'the choice did not go on to the first empty place';
-      for (let n = 0; n < 3; n++) tap('.emb-row[data-hero]'); if (partyIds().length !== 4) return 'taps did not fill the party';
+      if (embSlot() !== -1) return 'a place stayed chosen';
+      const h = heroById($('#modal-root .emb-row[data-hero]').dataset.hero), want = Math.max(...[0, 1, 3].map(i => rankFit(h, i + 1).usable));
+      putHero(h.id); if (rankFit(h, UI.party.indexOf(h.id) + 1).usable !== want) return 'not the best empty place: ' + JSON.stringify(UI.party);
+      for (let n = 0; n < 2; n++) tap('.emb-row[data-hero]'); if (partyIds().length !== 4) return 'taps did not fill the party';
       if ($('#modal-root .emb-row[data-hero="' + a + '"]')) return 'a party hero is still listed below';
-      tap('.slot[data-rank="2"]'); const spare = $('#modal-root .emb-row[data-hero]');
-      if (spare) { const n = spare.dataset.hero; spare.click(); if (UI.party[2] !== n || UI.party.includes(a)) return 'no swap: ' + JSON.stringify(UI.party); }
-      const c = UI.party[2]; tap('.slot-acts [data-act="moveParty"][data-a2="1"]'); if (UI.party[3] !== c || embSlot() !== 3) return 'move back';
-      tap('.slot-acts [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
+      const was = [...UI.party], n = $('#modal-root .emb-row[data-hero]').dataset.hero; tap('.emb-row[data-hero]');
+      if (UI.party.join() !== was.join() || !embHero()) return 'a tap with a full party changed it';
+      tap('.slot[data-rank="0"]'); if (UI.party[0] !== n || UI.party.includes(was[0]) || embHero()) return 'the waiting hero did not step in: ' + JSON.stringify(UI.party);
+      const [f, , , r] = UI.party; tap('.slot[data-rank="0"]'); tap('.slot[data-rank="3"]'); if (UI.party[3] !== f || UI.party[0] !== r || embSlot() !== -1) return 'no swap';
+      tap('.slot[data-rank="3"]'); tap('.slot[data-rank="3"]'); if (embSlot() !== -1) return 'a second tap did not let go';
+      tap('.slot[data-rank="3"]'); tap('.slot-info [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
+    });
+    await step('road gate: ready-made parties: last, strongest with a healer, rested, none; the same four are offered once', async () => {
+      await toEmbark({ bench: 5 }); const pick = '#modal-root .party-pick ', ids = () => $$(pick + '[data-act="partyPreset"]').map(e => e.dataset.a1).join();
+      const lit = () => $$(pick + '[aria-pressed="true"]').map(e => e.dataset.a1 || 'none').join(), tap = id => $(pick + '[data-a1="' + id + '"]').click();
+      const cls = ['knight', 'reaver', 'witch', 'hunter', 'cantor', 'witch', 'alchemist', 'knight', 'hunter'], R = G.roster; G.last = null;
+      R.forEach((h, i) => { h.cls = cls[i]; h.level = i < 4 ? 4 : i === 4 ? 3 : 1; h.stress = 0; h.affliction = null; });
+      render(); if (ids() !== 'strong') return 'nobody is tired, yet offered: ' + ids();
+      tap('strong'); if (partyIds().length !== 4 || !partyIds().includes(R[4].id) || lit() !== 'strong') return 'strongest: ' + partyIds() + ' lit ' + lit();
+      if (!ranksBest(normParty())) return 'the strongest do not stand in their best ranks';
+      R.slice(0, 5).forEach(h => { h.stress = 80; }); render(); if (ids() !== 'strong,rested') return 'tired: ' + ids();
+      tap('rested'); if (partyIds().some(id => heroById(id).stress) || lit() !== 'rested') return 'rested: ' + partyIds() + ' lit ' + lit();
+      const last = [R[5].id, R[0].id, R[6].id, R[1].id]; G.last = { party: last, prov: {}, mission: 'exterior' }; render(); tap('last');
+      if (UI.party.join() !== last.join() || lit() !== 'last') return 'last: ' + UI.party + ' lit ' + lit();
+      const best = $('#modal-root .slot-info [data-act="bestRanks"]'); if (!best) return 'nobody says that they could stand better';
+      best.click(); if (lit() === 'last' || !ranksBest(normParty())) return 'best ranks';
+      R[0].resting = true; render(); if (ids().includes('last')) return 'the last party is offered while one of them rests'; R[0].resting = false;
+      $(pick + '[data-act="clearParty"]').click(); return (!partyIds().length && lit() === 'none') || 'none: ' + lit();
     });
     await step('road gate: the page stays where it is under a tap; no visitor or builder rows', async () => {
       await toEmbark(); if ($('#modal-root .vembark :is([data-act="villageVisit"],[data-act="hubBuild"])')) return 'a reminder row';
-      for (const sel of ['.slot[data-rank="2"]', '.slot-acts .btn:not([disabled])', '.pack-row [data-act="adjProv"]:not([disabled])', '[data-act="clearProv"]']) {
+      for (const sel of ['.slot[data-rank="2"]', '.slot-info .btn', '.pack-row [data-act="adjProv"]:not([disabled])', '[data-act="clearProv"]']) {
         const e = $('#modal-root ' + sel); if (!e) return 'missing ' + sel; e.scrollIntoView({ block: 'start' });
         const top = $('#modal-root .modal').scrollTop; if (top < 60) return 'the page is too short to tell: ' + sel; e.click();
         const m = $('#modal-root .modal'), want = Math.min(top, m.scrollHeight - m.clientHeight); if (Math.abs(m.scrollTop - want) > 3) return `${sel}: ${top} -> ${m.scrollTop}`;

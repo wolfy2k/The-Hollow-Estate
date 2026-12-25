@@ -23,12 +23,14 @@ function embTargetAt(x,y){
    if(d<bd){ bd=d; best=/** @type {HTMLElement} */(el); } });
   if(best)return best; }
  return _embDrag&&_embDrag.fromRank>=0?/** @type {HTMLElement|null} */(hit.closest('.vembark .emb-roster')):null; }
-function embDropTarget(d,target){ if(!target)return; const slots=normParty();
+function embDropTarget(d,target){
+ if(!target){ if(UI.embHero)render(); return; } // the places say again what the waiting hero could do there
+ const slots=normParty();
  if(target.dataset.rank!=null){ const to=+target.dataset.rank;
   if(d.fromRank>=0){ if(to===d.fromRank)return; [slots[d.fromRank],slots[to]]=[slots[to],slots[d.fromRank]]; }
   else{ const prev=slots.indexOf(d.id); if(prev===to)return; if(prev>=0)slots[prev]=null; slots[to]=d.id; }
-  UI.embSlot=to; SFX.click(); render(); return; }
- if(d.fromRank>=0&&target.classList.contains('emb-roster')){ slots[d.fromRank]=null; UI.embSlot=d.fromRank; SFX.click(); render(); } }
+  embDone(); SFX.click(); render(); return; }
+ if(d.fromRank>=0&&target.classList.contains('emb-roster')){ slots[d.fromRank]=null; embDone(); SFX.click(); render(); } }
 function embUpdateOver(x,y){ const d=_embDrag; if(!d||!d.on)return;
  const t=embTargetAt(x,y);
  const next=t&&(d.fromRank<0||t.dataset.rank==null||+t.dataset.rank!==d.fromRank)?t:null;

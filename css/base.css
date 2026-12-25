@@ -120,10 +120,10 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .panel,.pg-list,.pg-card,.pg-up,.store-list,.shop-item,.nb-card,.vb-needs .need,.hp-tile,.hp-gear-t,.hp-lvl,.ws-plan,.cc-side,.gate-foot,.emb-party,
 .sum-hero,.stat-grid .stat,.emb-drop-empty{border:0;border-top:1px solid var(--bar-rule);border-radius:0;background:none}
 .pg-row,.store-row{border-top:1px solid var(--bar-rule)}
-.mission-card,.hero-card,.dest-tab,.slot,.hp-skill,.need-chip,.pg-idle{border:0;border-radius:3px;background:var(--cell);transition:background .15s,box-shadow .15s}
-@media (hover:hover) and (pointer:fine){:is(.mission-card,.hero-card,.dest-tab,.slot,.hp-skill,.need-chip,.ros-row,.need[role=button]):hover{background:var(--cell-hi)}}
-:is(.mission-card,.hero-card,.dest-tab,.slot,.hp-skill,.need-chip,.ros-row,.need[role=button]):active{background:var(--cell-hi)}
-:is(.mission-card.picked,.hero-card.picked,.dest-tab.picked,.slot.picked,.hp-skill.on,.ros-row.sel,.lt-row.cur){background:var(--on);box-shadow:var(--on-line)}
+.mission-card,.hero-card,.dest-tab,.slot,.emb-row,.hp-skill,.need-chip,.pg-idle{border:0;border-radius:3px;background:var(--cell);transition:background .15s,box-shadow .15s}
+@media (hover:hover) and (pointer:fine){:is(.mission-card,.hero-card,.dest-tab,.slot,.emb-row,.hp-skill,.need-chip,.ros-row,.need[role=button]):hover{background:var(--cell-hi)}}
+:is(.mission-card,.hero-card,.dest-tab,.slot,.emb-row,.hp-skill,.need-chip,.ros-row,.need[role=button]):active{background:var(--cell-hi)}
+:is(.mission-card.picked,.hero-card.picked,.dest-tab.picked,.slot.picked,.emb-row.picked,.hp-skill.on,.ros-row.sel,.lt-row.cur){background:var(--on);box-shadow:var(--on-line)}
 /* words that mark a state: coloured letters, no pill */
 .grid:empty{display:none}
 .tag,.cond,.mc-fit,.rank-fit,.nb-new{display:inline-block;padding:0;border:0;background:none;font-size:calc(13px*var(--ts,1));line-height:1.5}
