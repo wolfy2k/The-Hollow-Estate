@@ -134,7 +134,8 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
  const pose=P.S&&o.pose||null,kind=pose?Object.keys(pose)[0]:'',at=pose?Math.round(pose[kind]*PRESS_STEPS[kind])/PRESS_STEPS[kind]:0;
  const down=o.down&&!(o.flash>0),look=[src,fh,o.rimWarm,o.rimCool,o.rimDX,o.rimDY,o.glow,o.tint?Math.round(o.tint/7):0,o.dim,down,
   o.flash>0?Math.ceil(o.flash*12):0].join('|');
- s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0),pose:pose?{[kind]:at,part:pose.part}:0,calm:kind==='idle',
+ s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0),calm:kind==='idle',
+  pose:pose?{[kind]:at,part:pose.part,deep:pose.deep}:0,
   o:{...o,down}};
  s.at=PRESS.frame;
  if(!s.fig){ o.waits=true; return null; } // another picture of him (without his lantern): the old one stays until it is pressed
@@ -157,7 +158,7 @@ function pressLay(on){ for(const s of on)if(s.fig&&!pressParts(s,PRESS_SLICE))re
  const h=s=>s.size.fh+s.pad*2; for(const s of [...on].sort((a,b)=>h(b)-h(a))){ const w=Math.max(s.size.fw+s.pad*2,s.size.cw);
   if(x&&x+w>PRESS_WIDE){ x=0; y+=row; row=0; }
   Object.assign(s,{x,y,w,h:h(s),lay:PRESS.lay,sig:'',fig:null}); x+=w; W=Math.max(W,x); row=Math.max(row,s.h+PGL_CAST); }
- pglSheet(W,y+row); return true; }
+ pglSheet(W,y+row); PSHEET.g.clearRect(0,0,PSHEET.c.width,PSHEET.c.height); return true; } // its copy too: a rest shows at the edges
 /** Press every figure of the last frame whose wish changed. Call it first in a frame. */
 function pressRun(){ const f=PRESS.frame++; if(!pressOn())return; const on=[...PSLOT.values()].filter(s=>s.at===f);
  let list=pressDue(on,f),v=0,n=0,ms=PRESS_SLICE*2; if(!list.length)return; const cells=[],done=[];

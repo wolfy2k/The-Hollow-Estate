@@ -164,6 +164,32 @@
         if (n.win > all / 4) bad.push(`${name}: ${n.win} of the ${all} boxes of the window built anew`); }
       if ($('#vworld') !== world) bad.push('the village was built anew');
       closeModal(); return !bad.length || bad.join('; '); });
+    await step('figure press: the hero page has one live figure, it breathes, and its loop ends when it is not seen', async () => {
+      await DEV.toVillage({ best: 3 }); if (!pressOn()) return true; const grown = PGL.grown, st = settings(), ids = G.roster.map(h => h.id), pic = window.picOf;
+      window.picOf = () => null; // the still painting on file:// would forbid looking at the canvas
+      const drawn = async (ms = 700) => (await calls(['heroFigDraw'], () => sleep(ms))).heroFigDraw || 0;
+      const live = async () => { if (!await waitFor(() => HFIG.seen && heroFigReady(CLASSES[heroById(HFIG.id).cls].img), 15000)) return 'never ready';
+        await sleep(100); const a = inkOf(HFIG.cv), n = await drawn(), b = inkOf(HFIG.cv);
+        return a.ink < .05 ? 'nothing drawn' : a.sum === b.sum ? 'does not breathe' : n < 2 || n > 17 ? n + ' drawings in 0.7 s' : ''; };
+      const still = async (what, go) => { go(); await sleep(250); const n = await drawn(400); return n ? `${what}: still drawn, ${n} times in 0.4 s` : ''; };
+      const open = async () => { heroDetail(ids[0]); return live(); };
+      try {
+        let bad = await open(); if (bad) return bad; if (document.querySelectorAll('.hp-fig').length !== 1) return 'not one figure';
+        const cv = HFIG.cv; heroDetail(ids[0], 'again'); if (HFIG.cv !== cv || inkOf(cv).ink < .05) return 'a redraw of the page lost the figure';
+        let rest = false; const asked = new Set(), sprite = window.drawSprite; window.drawSprite = (g, src, x, y, h, o) => { asked.add(PSLOT.get(o.slot).fig.w === o.fig.w ? 'own' : 'another'); return sprite(g, src, x, y, h, o); };
+        try { for (let i = 0; i < 4; i++) { heroStep(1); await sleep(400); const f = [...PSLOT.values()][0].fig;
+          rest = rest || PSLOT.size !== 1 || PSHEET.g.getImageData(f.x + f.w, f.y, 40, f.H).data.some(v => v); } } finally { window.drawSprite = sprite; }
+        if (asked.has('another') || !asked.has('own')) return 'stepping: ' + ([...asked].join(', ') || 'nobody') + ' drawn';
+        if (rest) return 'something of the hero before is left beside the figure';
+        heroStep(1); bad = await live(); if (bad) return 'the next hero: ' + bad; if (HFIG.id === ids[0]) return 'the figure is still the first hero';
+        const box = $('#modal-root .ros-detail'), pad = document.createElement('div'); pad.style.height = '3000px'; box.append(pad);
+        const roll = to => { for (let e = box; e && e.id !== 'modal-root'; e = e.parentElement) e.scrollTop = to; };
+        bad = await still('scrolled away', () => roll(2500)); if (bad) return bad; roll(0); bad = await live(); if (bad) return 'scrolled back: ' + bad;
+        bad = await still('window closed', closeModal) || await open() || await still('reduced motion', () => { st.motion = true; heroDetail(ids[0], 'again'); });
+        if (bad) return bad; if (inkOf(HFIG.cv).ink < .05) return 'reduced motion: no hero';
+        st.motion = false; bad = await open(); if (bad) return 'motion on again: ' + bad;
+      } finally { st.motion = false; window.picOf = pic; closeModal(); }
+      return PGL.grown === grown || 'the canvas of the press grew'; });
     await step('made ready ahead: the camp a party sets out from is painted while it packs', async () => {
       await DEV.toVillage({ best: 4 }); UI.party = G.roster.slice(0, 4).map(h => h.id); gotoEmbark(); UI.mission = 'exterior';
       CAMP_BAKE.clear(); _departAt = ''; pickStart(4); const stuck = await drain(); if (stuck) return stuck;

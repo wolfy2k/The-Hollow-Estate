@@ -248,7 +248,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 /* "A week at home" above the steps: one line, the button says the rest */
 .vembark>.pg-up{margin:0;padding:6px 0}.vembark>.pg-up b{font-size:var(--fs-meta)}
 .vembark>.win-head+.pg-up{border-top:0;margin-top:-8px}.vembark>.pg-up+.emb-sec{margin-top:0}
-/* the party (js/embark.js partyStepHTML): four places as it marches, the front on the right; one of them is chosen */
+/* the party (js/embark-party.js partyStepHTML): four places as it marches, the front on the right; first who, then where */
 .party-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 7px;cursor:pointer;text-align:center;
  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -262,21 +262,28 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 /* the same height for a hero and an empty place: the list below must not move under the finger */
 .slot-info{display:flex;align-items:center;gap:8px 12px;min-height:calc(98px*var(--ts,1));padding:8px 0}
 .si-txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px}.si-txt>b{font-family:Cinzel,serif;color:#fff}
-.si-txt .small,.emb-hint{color:#cdbd93}.si-num b{color:#fff}
+.si-txt .small,.emb-lv{color:#cdbd93}.si-num b{color:#fff}
 .si-fit{display:flex;flex-wrap:wrap;gap:0 10px}
-.slot-acts{flex:none;display:flex;align-items:center;gap:6px}.slot-acts .btn{width:44px;padding:0}
-/* the others: the whole row puts the hero in the chosen place */
-.emb-roster{border-top:1px solid var(--bar-rule);padding-top:8px}.emb-hint{margin:0 0 4px}
-.emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 16px}
-.emb-list .emb-row,.pg-list .emb-row{padding:6px 6px 6px 0}.emb-row.pg-off{cursor:default}
-.emb-row .ros-bars{max-width:170px}
-.emb-put{flex:none;display:flex;align-items:center;gap:10px}.emb-put .bi{width:22px;height:22px;stroke:var(--gold2)}
+.slot-info>.btn{flex:none}.si-next{color:var(--amber);font-size:calc(14px*var(--ts,1))}
+/* four dots = the four ranks as they march; the place in question wears a ring */
+.rk-dots{display:inline-flex;gap:5px;flex:none}
+.rk-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(232,207,148,.4)}
+.rk-dots i.good{background:#7fd69c;box-shadow:none}.rk-dots i.warn{background:#d9ae4a;box-shadow:none}
+:is(.slot[data-rank="0"],.emb-list[data-at="0"]) .rk-dots i:nth-child(4),:is(.slot[data-rank="1"],.emb-list[data-at="1"]) .rk-dots i:nth-child(3),
+:is(.slot[data-rank="2"],.emb-list[data-at="2"]) .rk-dots i:nth-child(2),:is(.slot[data-rank="3"],.emb-list[data-at="3"]) .rk-dots i:nth-child(1)
+ {outline:1px solid #fff;outline-offset:1px}
+/* the others: the whole card is the button */
+.emb-roster{border-top:1px solid var(--bar-rule);padding-top:10px}
+.emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(160px*var(--ts,1))),1fr));gap:6px}
+.emb-row{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.emb-row .portrait.pg-pt{width:46px;height:64px}.emb-meta{display:flex;align-items:center;gap:0 10px;flex-wrap:wrap}
+.emb-away{display:flex;align-items:center;gap:10px;padding:6px 0}
 /* dragging (mouse; on touch a place is picked up by a sideways slide) */
 .vembark.emb-dragging{user-select:none}
 .vembark .portrait img{-webkit-user-drag:none;pointer-events:none}
 .vembark :is(.slot,.emb-row).dragging{opacity:.35}
 .slot-fit-prev{display:none;position:absolute;left:0;right:0;top:40px;padding:3px 0;pointer-events:none;z-index:1;background:rgba(10,9,8,.86)}
-.vembark.emb-dragging .slot[data-drop-fit] .slot-fit-prev{display:block}
+:is(.vembark.emb-dragging .slot[data-drop-fit],.emb-placing .slot) .slot-fit-prev{display:block}
 .vembark .slot.drop-over,.vembark.emb-dragging .slot.drop-over{background:rgba(201,164,92,.26);box-shadow:var(--on-line)}
 .vembark:not(.emb-dragging-party) .emb-drop-empty{display:none}
 .vembark .emb-drop-empty{padding:10px 0;text-align:center;color:var(--dim)}
@@ -297,6 +304,7 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .pack-ctl .cnt{min-width:calc(38px*var(--ts,1));text-align:center;font-family:Cinzel,serif;font-size:var(--fs-h3);color:#fff}
 .pack-ctl .cnt small{font-size:calc(13px*var(--ts,1));color:var(--dim)}
 .pack-pick .btn{padding-left:12px;padding-right:12px}
+@media (max-width:620px){.party-pick{flex:1 1 100%}.party-pick .btn{padding-left:4px;padding-right:4px}}
 @media (max-width:620px){.pack-row .sr-d{display:none}}
 /* ===== Supplies page: storehouse list, curios beside the heirloom broker ===== */
 .shop-quote{font-size:calc(15px*var(--ts,1));margin-bottom:12px}
@@ -601,11 +609,11 @@ body.reduce-motion .vbreath{animation:none}
 .pg-bar.hp i{background:linear-gradient(90deg,#7a2424,#d24a4a)}
 .pg-tags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 /* hero page (inside the village dialog, reached from the Roster or a walking hero) */
-.hp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:8px 20px;align-items:start;margin-bottom:10px}
 .hp-sum{display:flex;flex-direction:column;gap:6px}
 .hp-cls{color:var(--gold2);font-family:Cinzel,serif;font-size:var(--fs-meta)}
-.hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px;max-width:320px}
 .hp-bars .pg-bar{flex:1 1 auto}.hp-bars .small{flex:none;min-width:calc(66px*var(--ts,1));text-align:right}
+.hp-lv{white-space:nowrap}.hp-sum .pg-tags:empty{display:none}
 .hp-hint{margin:-4px 0 10px}
 .hp-h .small{color:#b9ad94;text-transform:none;letter-spacing:0;margin-left:6px}
 .pg-row.hp-trk .pg-mid b{color:#fff;font-size:var(--fs-meta)}
@@ -622,7 +630,6 @@ body.reduce-motion .vbreath{animation:none}
 .hp-foot{display:flex;justify-content:flex-end;margin-top:14px}
 .hp-dismiss{scroll-margin-bottom:14px}
 @media (max-width:620px){
- .hp-top{grid-template-columns:1fr}
  .hp-gear{grid-template-columns:1fr}
  .hp-gear-t{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
 }
@@ -664,8 +671,12 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 .ros-detail{padding:0 6px 4px 14px;border-left:1px solid var(--line)}
 .ros-detail::-webkit-scrollbar{width:12px}
 .ros-detail::-webkit-scrollbar-thumb{border-width:4px}
-.hp-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.hp-head .portrait.hp-pt{width:56px;height:72px}
+/* the hero, whole and breathing (js/village-hero.js), and the words about them on the right */
+.hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px;margin-bottom:10px;
+ grid-template-areas:"pt name prev next" "pt sum sum sum"}
+.hp-fig{grid-area:pt;align-self:center;display:block;margin-right:-6px}
+.hp-name{grid-area:name;align-self:end}.hp-sum{grid-area:sum}
+.hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next;margin-left:-10px}
 .hp-name{display:flex;flex-direction:column;min-width:0}
 .hp-name h3{color:var(--gold2);margin:0;font-size:var(--fs-h2)}
 .hp-head .ros-nav{width:44px;padding:0;font-size:var(--fs-h3)}
@@ -678,15 +689,12 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
  .ros.open .win-more{display:none}
  .ros:not(.open) .ros-detail,.ros.open .ros-list{display:none}
  .ros-detail{border-left:0}
- .hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 8px;
-  grid-template-areas:"back back prev next" "pt name name name"}
- .hp-head .ros-back{grid-area:back} .hp-head .hp-pt{grid-area:pt} .hp-head .hp-name{grid-area:name} .hp-head .spacer{display:none}
- .hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next}
- .hp-head .ros-back{display:inline-flex}
+ .hp-head{grid-template-areas:"back back prev next" "pt name name name" "pt sum sum sum"}
+ .hp-head .ros-back{grid-area:back;display:inline-flex}
  .ros.open.ros-anim .ros-detail{animation:rosSlide .2s ease-out}
 }
 @media (max-width:620px) and (orientation:portrait){ /* the foot has the way back and the arrows */
- .hp-head{grid-template-areas:"pt name name name"}.hp-head :is(.ros-back,.ros-nav){display:none}
+ .hp-head{grid-template-areas:"pt name name name" "pt sum sum sum"}.hp-head :is(.ros-back,.ros-nav){display:none}
  .ros>.foot{flex:none;margin:0;bottom:0}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}

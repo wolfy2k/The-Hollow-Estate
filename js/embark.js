@@ -1,26 +1,14 @@
 /* The Hollow Estate · js/embark.js
-   Expedition preparation screen: objective, party of four, provisions.
+   Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /* ============================== EMBARK ============================== */
-function normParty(){ const seen=new Set();
- UI.party=[0,1,2,3].map(i=>{ const id=UI.party&&UI.party[i],h=id?heroById(id):null;
-  if(!h||!heroReady(h)||seen.has(id))return null; seen.add(id); return id; });
- return UI.party; }
-function partyIds(){ return /** @type {string[]} */(normParty().filter(Boolean)); }
-function lastPartyValid(){ if(!G.last||!Array.isArray(G.last.party))return false;
- const ids=G.last.party.filter(id=>{const h=heroById(id);return h&&heroReady(h);});
- return ids.length===4; }
-/** Four ready heroes in their best ranks, the calm ones first (then roster order);
-    the strained and afflicted only when nobody else is left. */
-function suggestedParty(){ const S=TUNE.stress,load=h=>h.affliction||h.stress>=S.near?2:h.stress>=S.strained?1:0;
- return bestPartyOrder(G.roster.filter(heroReady).sort((a,b)=>load(a)-load(b)).slice(0,4).map(h=>h.id)); }
-function gotoEmbark(){ SFX.click(); toastHide(); UI.pgIdle=null; UI.embSlot=null;
+function gotoEmbark(){ SFX.click(); toastHide(); UI.pgIdle=null; embDone();
  UI.screen='hub'; markQuestsSeen();
  if(lastPartyValid()){ UI.party=[...G.last.party];
   if(missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission; }
- else UI.party=suggestedParty();
+ else UI.party=restedParty();
  normParty();
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
  if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
@@ -172,73 +160,6 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
   }).join('')}</div>
   ${short.length?`<div class="row store-note"><span class="small">${
     Tx('Not a full pack in the storehouse: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
-/* Count how many of a hero's equipped skills can be used from 1-based rank r (1..4). */
-function rankFit(h,rank){ const sks=heroSkills(h);
- const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
- return {usable,total,tone:usable>=Math.min(3,total)?'good':usable>=2?'warn':'bad'}; }
-function bestPartyOrder(slots){ const cur=[0,1,2,3].map(i=>slots[i]||null);
- if(!cur.some(Boolean))return cur;
- const score=arr=>arr.reduce((s,id,i)=>{ const h=id?heroById(id):null; return s+(h?rankFit(h,i+1).usable:0); },0);
- let best=cur,bestScore=score(cur);
- const perm=(arr,k)=>{ if(k===4){ const sc=score(arr); if(sc>bestScore){ bestScore=sc; best=[...arr]; } return; }
-  for(let i=k;i<4;i++){ if(i!==k&&arr[i]===arr[k])continue;
-   [arr[k],arr[i]]=[arr[i],arr[k]]; perm(arr,k+1); [arr[k],arr[i]]=[arr[i],arr[k]]; } };
- perm([...cur],0); return best; }
-/** The rank a tap on a hero fills: the chosen place, else the first empty one, else the front. */
-function embSlot(){ const p=normParty(),i=UI.embSlot; return i!=null&&i>=0&&i<4?i:Math.max(0,p.findIndex(x=>!x)); }
-const fitText=f=>Tx('{usable}/{total} skills',{usable:f.usable,total:f.total});
-/** One place of the line-up. */
-function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,sel=embSlot()===i,fit=h?rankFit(h,i+1):null;
- const rank=i===0?Tx('1 · Front'):i===3?Tx('4 · Back'):String(i+1),off=fit&&fit.tone!=='good'?fit.tone:'';
- return `<div class="slot${h?' filled':''}${sel?' picked':''}" data-rank="${i}"${h?` data-hero="${h.id}"`:''} tabindex="0" role="button"
-  data-act="pickSlot" data-a1="${i}" aria-pressed="${sel}" aria-label="${Tx('Rank {x}',{x:i+1})}: ${h?esc(h.name):Tx('empty')}">
-  ${h?portraitHTML(h.cls,'slot-pt'):`<span class="slot-pt slot-none">${barIcon('plus')}</span>`}
-  <b>${h?esc(h.name.split(' ')[0]):Tx('Empty')}</b>${h?heroBarsHTML(h):''}
-  <span class="slot-rk${off?` rank-fit ${off}`:''}">${rank}${off?' ⚠':''}</span>
-  <span class="rank-fit slot-fit-prev" aria-hidden="true"></span></div>`; }
-/** The chosen place in words: its hero, what works from there, and the only buttons of the line-up. */
-function embarkSlotInfoHTML(){ const i=embSlot(),id=normParty()[i],h=id?heroById(id):null;
- if(!h)return `<div class="slot-info"><p class="small">${Tx('Rank {x} is empty',{x:i+1})}</p></div>`;
- const fit=rankFit(h,i+1),bt=(icon,act,a1,a2,tip,disabled)=>uiBtn({label:barIcon(icon),act,a1,a2,size:'sm',aria:tip,title:tip,disabled});
- return `<div class="slot-info"><div class="si-txt"><b>${esc(h.name)}</b><span class="small">${heroClassLine(h)}</span>
-   <span class="small si-num">${Tx('HP <b>{x}</b>/{mh}',{x:Math.max(0,h.hp),mh:maxHp(h)})} · ${
-   Tx('Stress <b>{s}</b>',{s:Math.round(h.stress)})}</span>
-   <span class="si-fit"><span class="rank-fit ${fit.tone}">${fitText(fit)}</span><span class="small">${roleLine(h.cls,true)}</span>${
-   heroTags(h)}</span></div>
-  <div class="slot-acts">${bt('back','moveParty',i,1,Tx('Move back one rank'),i>=3)}${
-   bt('fwd','moveParty',i,-1,Tx('Move forward one rank'),i===0)}${
-   bt('close','toggleParty',h.id,null,Tx('Remove from party'),false)}</div></div>`; }
-/** Step 3: the line-up as the party marches (rank 4 on the left, the front on the right, like in a fight), then the chosen place. */
-function partyStepHTML(slots,cnt){ const opt=!cnt||bestPartyOrder(slots).map(x=>x||'').join()===slots.map(x=>x||'').join();
- return `<div class="store-head emb-sec"><h3 class="cz">3 · ${Tx('Party')} <span class="small">${cnt}/4</span></h3>
-  <span class="spacer"></span>
-  ${opt?'':uiBtn({label:Tx('Best ranks'),act:'bestRanks',size:'sm',title:Tx('Arrange placed heroes for maximum usable skills')})}
-  ${cnt?uiBtn({label:Tx('Clear'),act:'clearParty',size:'sm',tone:'quiet'}):''}</div>
- <div class="emb-party"><div class="party-slots">${[3,2,1,0].map(embarkSlotHTML).join('')}</div>${embarkSlotInfoHTML()}</div>`; }
-/** A hero who is not in the party: the whole row is the button; on the right what works from the chosen rank. */
-function embarkRowHTML(h){ const off=!heroReady(h),i=embSlot(),fit=off?null:rankFit(h,i+1);
- const btn=off?'':` data-hero="${h.id}" tabindex="0" role="button" data-act="putHero" data-a1="${h.id}" aria-label="${
-  Tx('Put {h} in Rank {x}',{...heroTF(h),x:i+1})}"`;
- return `<div class="ros-row emb-row${off?' pg-off':' emb-drag'}"${btn}>${
-   portraitHTML(h.cls,'pg-pt',off?'filter:grayscale(1) brightness(.72)':'')}
-  <div class="ros-txt"><b>${esc(h.name)}</b><span class="small">${heroClassLine(h)}</span>${heroBarsHTML(h)}${heroStateTag(h)}</div>
-  ${fit?`<span class="emb-put"><span class="rank-fit ${fit.tone}">${fitText(fit)}</span>${
-   barIcon(normParty()[i]?'swap':'plus')}</span>`:''}</div>`; }
-/** Everybody else, under the line-up: ready heroes to tap, then those who are away as one line. */
-function embarkRosterHTML(){ const slots=normParty(),used=new Set(slots.filter(Boolean)),i=embSlot(),at=heroById(slots[i]||'');
- const avail=G.roster.filter(heroReady),free=avail.filter(h=>!used.has(h.id)),rest=G.roster.filter(h=>!heroReady(h));
- const head=free.length?`<p class="small emb-hint">${at?Tx('Tap a hero to take the place of {h} in Rank {x}',{...heroTF(at),x:i+1})
-  :Tx('Tap a hero for Rank {x}',{x:i+1})}</p>`:'';
- return embarkRecruitHTML(avail.length)+head+`<div class="emb-list">${free.map(embarkRowHTML).join('')}</div>`
-  +(used.size?`<div class="emb-drop-empty small">${Tx('Drop a hero here to remove from party')}</div>`:'')
-  +pgIdle('embark',Txn(rest.length,'{n} hero is resting or at work','{n} heroes are resting or at work'),rest.map(embarkRowHTML)); }
-/** Fewer than four ready heroes (`n`): say so, with the way to more of them. */
-function embarkRecruitHTML(n){ if(n>=4)return ''; const coach=!!villageHouses().coach,full=G.roster.length>=rosterCap();
- return `<div class="pg-full">${pgWhy(full?Tx('Too few heroes are ready. Those resting are back next week.')
-   :n?Txn(n,'Only {n} hero is ready, and a party needs four. The Stagecoach brings more.',
-    'Only {n} heroes are ready, and a party needs four. The Stagecoach brings more.')
-   :Tx('Nobody is ready, and a party needs four. The Stagecoach brings more heroes.'))}${full?''
-  :uiBtn(coach?{label:Tx('Open the Stagecoach'),act:'hubTab',a1:'coach'}:{label:Tx('Raise the Stagecoach'),act:'hubBuild'})}</div>`; }
 /** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
     else what is packed. The heroes' own rows above say the rest. */
 function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
@@ -274,23 +195,9 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
 /** The chosen destination in the middle of its strip, sideways only: scrollIntoView would drag the whole window along. */
 function destTabsCenter(){ const s=$('#modal-root .dest-tabs'),t=s&&s.querySelector('.dest-tab.picked'); if(!t)return;
  const a=s.getBoundingClientRect(),b=t.getBoundingClientRect(); s.scrollLeft+=(b.left+b.right-a.left-a.right)/2; }
-function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id);
- if(i>=0){ slots[i]=null; UI.embSlot=i; }
- else{ const e=slots.findIndex(x=>!x);
-  if(e>=0)slots[e]=id; else{ toast(Tx('The party is full — remove or drag-replace a hero first.')); return; } }
- SFX.click(); render(); }
-/** Choose a place of the line-up: the next tap on a hero below fills it. */
-function pickSlot(i){ UI.embSlot=+i; SFX.click(); render(); }
-/** Put a hero in the chosen rank (whoever stood there steps out), then go on to the next empty place. */
-function putHero(id){ const i=embSlot(),slots=normParty(),h=heroById(id); if(!h||!heroReady(h)||slots.includes(id))return;
- slots[i]=id; const e=slots.findIndex(x=>!x); UI.embSlot=e>=0?e:i; SFX.click(); render(); }
-function moveParty(i,dir){ const slots=normParty(),j=i+dir; if(i<0||i>3||j<0||j>3)return;
- [slots[i],slots[j]]=[slots[j],slots[i]]; UI.embSlot=j; SFX.click(); render(); }
-function bestRanks(){ if(!partyIds().length)return; UI.party=bestPartyOrder(normParty()); SFX.click(); render(); }
-function clearParty(){ if(!partyIds().length)return; UI.party=[null,null,null,null]; UI.embSlot=null; SFX.click(); render(); }
 function adjProv(k,d){
  if(!PROVISIONS[k])return;
  UI.prov[k]=clamp((UI.prov[k]||0)+d,0,packCap(k)); SFX.click(); render(); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({adjProv, applySuggestedProv, bestRanks, clearParty, clearProv, embarkAgain, embarkQuest, embarkTo, embarkToSupplies,
- gotoEmbark, moveParty, packFull, pickDest, pickSlot, pickStart, putHero, stepStart, toggleParty});
+registerFns({adjProv, applySuggestedProv, clearProv, embarkAgain, embarkQuest, embarkTo, embarkToSupplies,
+ gotoEmbark, packFull, pickDest, pickStart, stepStart});
