@@ -977,6 +977,39 @@
       cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
       return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();
     });
+    await step('the map stays still: a house in sight moves nothing when its building starts, one out of sight is brought in', async () => {
+      await DEV.toVillage({ up: '1', best: '12', freeze: '1' }); const m = $('#vmap'), motion = settings().motion; settings().motion = true;
+      try {
+        m.style.overflow = 'auto'; const at = () => [m.scrollLeft, m.scrollTop].map(Math.round).join(); m.scrollLeft = 0; m.scrollTop = 0; const was = at();
+        for (const id of ['smith', 'coach', 'tavern']) { const q = villageHouseEl(id).getBoundingClientRect(), a = m.getBoundingClientRect();
+          if (q.left < a.left || q.right > a.right || q.top < a.top || q.bottom > a.bottom) continue;
+          villageHouseView(id); await DEV.sleep(90); if (at() !== was) return `${id} in sight moved the map: ${was} > ${at()}`; }
+        const far = $$('.vcamp').pop(); villageShow(far); const q = far.getBoundingClientRect(), a = m.getBoundingClientRect();
+        if (q.right > a.right + 1 || q.bottom > a.bottom + 1) return 'the furthest camp was not brought into view';
+        return !(villageGeo().portrait && m.scrollLeft) || 'an upright phone moved sideways';
+      } finally { settings().motion = motion; m.style.overflow = ''; }
+    });
+    await step('one frame: right after loading (Continue) nothing is open and Close is not offered, with and without a Notice Board', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const wide = boardBeside, houses = JSON.stringify(G.village.houses);
+      try {
+        for (const side of [false, true]) for (const board of [true, false]) for (const open of [undefined, false]) {
+          window.boardBeside = () => side; G.village.houses = JSON.parse(houses); if (!board) delete G.village.houses.board; save();
+          UI.screen = 'title'; render(); document.body.classList.remove('board-beside'); UI.vBoardOpen = open; continueGame();
+          for (const go of [villageRoster, gotoEmbark, showSettings, () => villageModal('shop')]) { // whole on the screen before anything is drawn again
+            go(); const m = $('#modal-root .modal'), q = m.getBoundingClientRect(), hit = document.elementFromPoint(innerWidth / 2, q.top + 25);
+            if (q.width < Math.min(innerWidth, 980) - 2 || !m.contains(hit)) return `${side ? 'computer' : 'phone'}: a window opened first is ${q.width | 0} px wide`;
+            closeModal();
+          }
+          for (let i = 1; i < 4; i++) { // the first drawing and the ones after it
+            const at = `${side ? 'computer' : 'phone'}, ${board ? 'board' : 'no board'}, drawing ${i}: `;
+            if (getComputedStyle($('.vclose')).visibility !== 'hidden') return at + 'Close with nothing open';
+            if (getComputedStyle($('.vjumps')).visibility === 'hidden') return at + 'no arrows';
+            if (document.body.classList.contains('board-beside')) return at + 'room kept for a closed board'; render();
+          }
+        }
+        return true;
+      } finally { window.boardBeside = wide; G.village.houses = JSON.parse(houses); UI.vBoardOpen = false; save(); render(); }
+    });
     await step('one frame: every village window fills the room between the two bars, both stay in use, Close in the bar shuts it', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const x = act => /** @type {HTMLElement} */ ($(`:is(#vdock,.topbar) [data-act="${act}"]`));
       const shown = () => $('#modal-root .modal') || $('#vboard-panel:not([hidden])'), seen = e => getComputedStyle(e).visibility !== 'hidden';
