@@ -49,7 +49,7 @@ function unitStats(u){ let base;
  if(u.side==='hero'){ const st=heroStats(u.hero);
   base={dmg:st.dmg,spd:st.spd,dodge:st.dodge,prot:st.prot,crit:st.crit,acc:st.acc,
    dmgPct:st.dmgPct,bleedRes:st.bleedRes,blightRes:st.blightRes,healPct:st.healPct}; }
- else { const e=ENEMIES[u.key],t=EXP.tier,fs=foeScaleFor(e),dm=fs?fs.dmg:0;
+ else { const e=ENEMIES[u.key],t=EXP.tier,fs=foeScaleFor(e),dm=fs?fs.dmg*foesEased():0;
   base={dmg:dm?[e.dmg[0]*dm,e.dmg[1]*dm]:[(e.dmg[0]+(t-1)*1.5)*(t===1?.95:1),(e.dmg[1]+(t-1)*2)*(t===1?.95:1)],spd:e.spd,dodge:e.dodge,prot:e.prot,
    crit:e.crit,acc:0,dmgPct:0,bleedRes:30,blightRes:30,healPct:0}; }
  const m={acc:0,crit:0,dmg:0,spd:0,dodge:0,prot:0};
@@ -57,6 +57,8 @@ function unitStats(u){ let base;
  base.acc+=m.acc;base.crit+=m.crit;base.dmgPct+=m.dmg;base.spd+=m.spd;
  base.dodge+=m.dodge;base.prot=clamp(base.prot+m.prot,0,TUNE.combat.protMax);
  return base; }
+/** What a soldier left of the damage of the foes in this fight (Room.eased; an ambush on the way is none of his). */
+function foesEased(){ const C=EXP.combat; return C&&!C.roadAmbush&&EXP.map.rooms[C.roomId].eased||1; }
 /** Foe scale ({hp,dmg}) for one enemy kind: the road's depth scale, a location mission's scale (EXP.locScale, a boss takes
     bossShares of it), or null = the mission-tier rules. */
 function foeScaleFor(e){
@@ -144,10 +146,11 @@ async function enterRoomCombat(opts){ const s=scene();
  // a room the party fled keeps the same enemies and their wounds, less fledHeal of max HP: no free rerolls, no chip-and-return
  const comp=roadAmbush?enemyComposition({type:'battle'})
   :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
- // a fed soldier went before them (expedition-people.js)
- const ahead=!roadAmbush&&isExterior()&&comp.length>1&&soldierAt(room);
- if(ahead){ comp.pop(); EXP.vanguard=false; }
- const hpMul=roadAmbush?1:threatHpMul(room);
+ // a fed soldier went before them (expedition-people.js) and weakened whoever stands here: foesEase
+ const onBoard=!roadAmbush&&isExterior(),ahead=onBoard&&!!EXP.vanguard&&!room.eased;
+ if(ahead){ room.eased=foesEase(room,roadBoardFit(room,true).ratio); EXP.vanguard=false;
+  (room.fled||[]).forEach(f=>{ f.hp=Math.max(1,Math.round(f.hp*room.eased)); }); }
+ const hpMul=roadAmbush?1:threatHpMul(room)*(onBoard&&room.eased||1);
  const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
  if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp+Math.round(u.maxHp*TUNE.combat.fledHeal)); u.dispHp=u.hp; });
  if(!roadAmbush)room.fled=null;
@@ -164,7 +167,7 @@ async function enterRoomCombat(opts){ const s=scene();
   showEvent(boss?(mission().foeName||place().bossBanner):isExterior()?Tx('Foes ahead'):Tx('Ambush'),
    boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
      Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]
-     +(ahead?' '+Tx('The soldier was here before you: one foe fewer.'):''):
+     +(ahead?' '+Tx('The soldier was here before you: the foes are hurt and weary.'):''):
      foeNames(enemies)),{icon:boss?'skull':'swords',bad:true,ms:boss?0:FIGHT_INTRO});
   if(boss&&!mission().foeName)narrate(pickNarr('boss'),0,true);
  }

@@ -28,7 +28,7 @@ function extSignFull(r){
  if(r.type==='battle'){ const th=r.threat||2;
   // everything a win pays (loot + bonus purses)
   const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10);
-  const fit=roadBoardFit(r),old=soldierAt(r)&&roadBoardFit(r,true); // the party as it is now: the word and colour of the embark Fit chip
+  const fit=roadBoardFit(r),old=roadBoardFit(r,true); // the party as it is now: the word and colour of the embark Fit chip
   return {was:old&&fit&&old.label!==fit.label?old.label:'',ic:'⚔'.repeat(th),
    lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }

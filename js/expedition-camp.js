@@ -30,13 +30,15 @@ function stretchPos(d=EXP.depth||0){ const st=stretchOf(d),base=campDepthOf(st);
 /** A road foes group's weight for Fit: its threat and mean group size (TUNE.locations.fit.road). */
 function roadBoardWeight(r){ const row=extCompRow(extLevel(r.depth||0)),size=(row.size[0]+row.size[1])/2;
  return TUNE.locations.fit.road[(r.threat||2)-1]*size/4; }
-/** How many foes stand at a road foes board, on average (extComposition). */
-function roadBoardFoes(r){ const X=TUNE.exterior,size=extCompRow(extLevel(r.depth||0)).size;
- return size.reduce((a,n)=>a+clamp(n+X.threat.foesAdj[(r.threat||2)-1],X.foeMin,X.foeMax),0)/size.length; }
 /** Fit of the party now (wounds, stress, a soldier gone ahead) against a road foes board; `alone` = as if there were no soldier. */
 function roadBoardFit(r,alone=false){ if(!EXP||!EXP.party)return null;
- const fewer=!alone&&soldierAt(r)?Math.pow(1-1/roadBoardFoes(r),TUNE.people.soldier.fit):1;
- return fitNow(extScale(r.depth||0),EXP.party,roadBoardWeight(r)*fewer); }
+ const s=extScale(r.depth||0),w=roadBoardWeight(r),f=fitNow(s,EXP.party,w),k=!f||alone?1:foesEase(r,f.ratio);
+ return k===1?f:fitNow({hp:s.hp*k,dmg:s.dmg*k},EXP.party,w); }
+/** What a soldier gone ahead leaves of the foes' HP and damage at a board (1 = all): the Fit word one step easier than `ratio` says,
+    always; Comfortable foes are weakened too. Settled when the fight starts (Room.eased), so a party that fled finds them as weak. */
+function foesEase(r,ratio){ if(r.eased)return r.eased; if(!EXP.vanguard)return 1;
+ const F=TUNE.locations.fit,i=F.bands.findIndex(b=>ratio<b),under=i?F.bands[i<0?F.bands.length-1:i-1]*.98:Infinity;
+ return Math.pow(Math.min(ratio*TUNE.people.soldier.ease,under)/ratio,1/(2*F.exp)); }
 /** Loot roll + bonus purses of a won road fight before any multiplier, [low, high]. */
 function boardPurse(threat){ const bl=TUNE.exterior.threat.bonusLoot[threat-1]; return [55+25*bl,115+60*bl]; }
 /** Gold for winning a road foes board, [low, high]. */

@@ -147,10 +147,10 @@ Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
  soldier:{n:Tx('Stray soldier'),ok:at=>at.foes,
   say:Tx('“I do not beg. I am between wars. For a meal I walk ahead of you a while.”'),
   opts:()=>{ const T=TUNE.people.soldier; return [{t:Tx('Feed him'),
-   fx:[['+',Tx('He goes ahead: one foe fewer in your next fight on a signpost')],peopleFood(T.food)],
+   fx:[['+',Tx('He goes ahead: your next fight on a signpost is one step easier')],peopleFood(T.food)],
    why:EXP.vanguard?Tx('Somebody already walks ahead of you'):peopleNeeds('food',T.food),
    run:()=>{ EXP.prov.food-=T.food; EXP.vanguard=true; return Tx('He eats standing, wipes the bowl with snow and is gone.'); }},
-   {alt:true,t:Tx('Share your light'),fx:[['+',Tx('He goes ahead: one foe fewer in your next fight on a signpost')],
+   {alt:true,t:Tx('Share your light'),fx:[['+',Tx('He goes ahead: your next fight on a signpost is one step easier')],
      ['-',Tx('{n} light',{n:T.light}),Tx('you have {n}',{n:Math.round(EXP.torch)})]],
     why:EXP.vanguard?Tx('Somebody already walks ahead of you'):EXP.torch<T.light?Tx('The lantern is too low to share'):'',
     run:()=>{ EXP.torch-=T.light; EXP.vanguard=true; return Tx('He lights his stub of a candle from yours and goes ahead.'); }}]; }}
@@ -178,11 +178,9 @@ function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who
 /** What the people met still do for the party, for the Pack. */
 function peoplePackHTML(){ const e=EXP.escort,ls=[]; if(e)ls.push(Tx('The old messenger walks with you: {x}g and a crest ◆ at the next '
   +'camp, {n} more light burnt at every crossroads.',{x:e.gold,n:e.light}));
- if(EXP.vanguard)ls.push(Tx('A soldier walks ahead: one foe fewer in your next fight on a signpost. '
+ if(EXP.vanguard)ls.push(Tx('A soldier walks ahead and weakens the foes: your next fight on a signpost is one step easier. '
   +'The boards already reckon with him.'));
  return ls.length?`<div class="lt-head">${Tx('Company')}</div>${ls.map(t=>`<p class="small">${t}</p>`).join('')}`:''; }
-/** Will the fed soldier have been at this foes board first? Not where the party fled: the same foes wait there. */
-function soldierAt(r){ return !!EXP.vanguard&&!(r.fled&&r.fled.length); }
 /** The messenger has arrived: he pays. Returns what, or false. */
 function escortArrive(){ const e=EXP.escort; if(!e)return false; EXP.escort=null; EXP.gold+=e.gold; EXP.crests++; return e; }
 registerFns({speakPerson,personTake});
