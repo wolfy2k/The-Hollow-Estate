@@ -601,11 +601,11 @@ body.reduce-motion .vbreath{animation:none}
 .pg-bar.hp i{background:linear-gradient(90deg,#7a2424,#d24a4a)}
 .pg-tags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 /* hero page (inside the village dialog, reached from the Roster or a walking hero) */
-.hp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:8px 20px;align-items:start;margin-bottom:10px}
 .hp-sum{display:flex;flex-direction:column;gap:6px}
 .hp-cls{color:var(--gold2);font-family:Cinzel,serif;font-size:var(--fs-meta)}
-.hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px;max-width:320px}
 .hp-bars .pg-bar{flex:1 1 auto}.hp-bars .small{flex:none;min-width:calc(66px*var(--ts,1));text-align:right}
+.hp-lv{white-space:nowrap}.hp-sum .pg-tags:empty{display:none}
 .hp-hint{margin:-4px 0 10px}
 .hp-h .small{color:#b9ad94;text-transform:none;letter-spacing:0;margin-left:6px}
 .pg-row.hp-trk .pg-mid b{color:#fff;font-size:var(--fs-meta)}
@@ -622,7 +622,6 @@ body.reduce-motion .vbreath{animation:none}
 .hp-foot{display:flex;justify-content:flex-end;margin-top:14px}
 .hp-dismiss{scroll-margin-bottom:14px}
 @media (max-width:620px){
- .hp-top{grid-template-columns:1fr}
  .hp-gear{grid-template-columns:1fr}
  .hp-gear-t{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
 }
@@ -664,8 +663,12 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 .ros-detail{padding:0 6px 4px 14px;border-left:1px solid var(--line)}
 .ros-detail::-webkit-scrollbar{width:12px}
 .ros-detail::-webkit-scrollbar-thumb{border-width:4px}
-.hp-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.hp-head .portrait.hp-pt{width:56px;height:72px}
+/* the hero, whole and breathing (js/village-hero.js), and the words about them on the right */
+.hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px;margin-bottom:10px;
+ grid-template-areas:"pt name prev next" "pt sum sum sum"}
+.hp-fig{grid-area:pt;align-self:center;display:block;margin-right:-6px}
+.hp-name{grid-area:name;align-self:end}.hp-sum{grid-area:sum}
+.hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next;margin-left:-10px}
 .hp-name{display:flex;flex-direction:column;min-width:0}
 .hp-name h3{color:var(--gold2);margin:0;font-size:var(--fs-h2)}
 .hp-head .ros-nav{width:44px;padding:0;font-size:var(--fs-h3)}
@@ -678,15 +681,12 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
  .ros.open .win-more{display:none}
  .ros:not(.open) .ros-detail,.ros.open .ros-list{display:none}
  .ros-detail{border-left:0}
- .hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 8px;
-  grid-template-areas:"back back prev next" "pt name name name"}
- .hp-head .ros-back{grid-area:back} .hp-head .hp-pt{grid-area:pt} .hp-head .hp-name{grid-area:name} .hp-head .spacer{display:none}
- .hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next}
- .hp-head .ros-back{display:inline-flex}
+ .hp-head{grid-template-areas:"back back prev next" "pt name name name" "pt sum sum sum"}
+ .hp-head .ros-back{grid-area:back;display:inline-flex}
  .ros.open.ros-anim .ros-detail{animation:rosSlide .2s ease-out}
 }
 @media (max-width:620px) and (orientation:portrait){ /* the foot has the way back and the arrows */
- .hp-head{grid-template-areas:"pt name name name"}.hp-head :is(.ros-back,.ros-nav){display:none}
+ .hp-head{grid-template-areas:"pt name name name" "pt sum sum sum"}.hp-head :is(.ros-back,.ros-nav){display:none}
  .ros>.foot{flex:none;margin:0;bottom:0}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}

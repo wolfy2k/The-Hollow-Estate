@@ -134,7 +134,8 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
  const pose=P.S&&o.pose||null,kind=pose?Object.keys(pose)[0]:'',at=pose?Math.round(pose[kind]*PRESS_STEPS[kind])/PRESS_STEPS[kind]:0;
  const down=o.down&&!(o.flash>0),look=[src,fh,o.rimWarm,o.rimCool,o.rimDX,o.rimDY,o.glow,o.tint?Math.round(o.tint/7):0,o.dim,down,
   o.flash>0?Math.ceil(o.flash*12):0].join('|');
- s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0),pose:pose?{[kind]:at,part:pose.part}:0,calm:kind==='idle',
+ s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0),calm:kind==='idle',
+  pose:pose?{[kind]:at,part:pose.part,deep:pose.deep}:0,
   o:{...o,down}};
  s.at=PRESS.frame;
  if(!s.fig||s.src!==src){ o.waits=true; return null; }

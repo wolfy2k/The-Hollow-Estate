@@ -83,8 +83,9 @@ function pkAct(a,R){ if(a.run!=null)return pkRunAct(a,R); // a run (scene-paint-
   // the arms lag behind the jolt, so a long blade or staff stays in the image
   return {...G,x:{lean:-.11*j,head:.17*l,swing:.15*j,chest:0,pend:1.4*l,rock:.7*j,flap:1.3*l}}; }
  // a breath sinks from the painted height, never above it: hoods and staffs reach the top of the image
- const w=lag=>Math.sin(a.idle*Math.PI*2-lag); // the chest leads, then head and arms, then what hangs from them
- return {...G,x:{lean:-.008*w(0),head:.014*w(.7),swing:.05*w(.7),chest:5*(1-w(0)),pend:.35*w(1.5),rock:.25*w(.7),flap:.6*w(1.8)}}; }
+ // the chest leads, then head and arms, then what hangs from them; deep: a stronger breath than the stage's (the hero page)
+ const d=a.deep||1,w=lag=>d*Math.sin(a.idle*Math.PI*2-lag);
+ return {...G,x:{lean:-.008*w(0),head:.014*w(.7),swing:.05*w(.7),chest:5*(d-w(0)),pend:.35*w(1.5),rock:.25*w(.7),flap:.6*w(1.8)}}; }
 /** Full pose of walk frame f for rig R (image pixels). R: x hips' centre, gy ground, hy the hips' height in the
  *  painting, hx half the hip spread, thigh, shin, ank (ankle above the sole), standX (ankles from their hips at rest:
  *  near, far), lean. f may be a pkAct pose instead of a frame. Returns {hip, lean, walk, p, near:{h,k,a,fa}, far:{...}}. */
