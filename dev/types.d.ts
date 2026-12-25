@@ -14,6 +14,9 @@ interface Scene {
   camX: number; zoom: number; zoomT: number; focusX: number; focusXT: number; focusY: number | null; focusYT: number | null;
   shake: number; shakeAmp: number; shakeT: number; shakeDX: number; shakeDY: number; flash: number; flashCol: string; flashAt?: {x:number,y:number} | null;
   hitStop: number; resolveZoom: number; celebrate: number; bgBlur: number; vig?: number; stageShift?: number;
+  /** celebrate: how far the party is into taking in a won fight, 0..1, 0 = it is not (partyWins). rankGap: px each rank stands further
+      behind the next than on the walk, while the party leaves a fight (leaveFight) */ rankGap?: number;
+  /** just out of a fight: the figures' height there (px of rank 1) and how far they are to the height they walk at, 0..1 */ sizing?: { h: number; u: number } | null;
   campSit?: number; campLin?: number; campSitT?: number;
   _camX?: number; _camY?: number; _camZoom?: number; _shiftVar?: number;
   // --- effects
@@ -22,7 +25,7 @@ interface Scene {
   errand?: {id: string, u: number, dir: number, stuck?: number, foot?: {x: number, y: number}, gait?: {d: number, D: number, run?: boolean}|null} | null;
   pokeT?: number; spinA?: number; lidU?: number; lidGlow?: number; /* a hero touched the object (extKick/extSpin); chest lid opening 0..1 */
   objFoot?: {x: number, y: number} | null; /* left edge + ground line of the object being drawn (setObjFoot) */
-  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
+  heroAnim: Record<string, any>; gait?: {d: number, D: number, run?: boolean, /** px more for each rank further back */ gap?: number}|null; recoilHero: any; recoilT: number; trapT: number; trapX: number; trapY?: number; trapOnErrand?: boolean;
   // --- flow flags
   busy: boolean; skip: boolean; run?: boolean; speed: number; ended: boolean; lootPop: boolean; summary: any; transit: any;
   mapOpen: boolean; lightOpen?: boolean; lootOpen?: boolean; /* the lantern panel (shares #minimap with the map) */ retreatArm: boolean; retreatConfirm?: boolean; curioChoice: boolean; suppressAuto: number;
@@ -90,7 +93,7 @@ interface Unit {
   x: number; y: number; homeX: number; homeY: number; scale: number; alpha: number; phase: number;
   recoil: number; flash: number; lean: number; deathP: number;
   /** 1..0 after a blow: the flinch pose. poseQ / poseT: breath 0..1 and its last scene time (scene-poses.js). */
-  hurt?: number; poseQ?: number; poseT?: number;
+  hurt?: number; poseQ?: number; poseT?: number; /** the breath he was at when the fight was won */ winQ?: number;
   /** Skill rules (js/combat-rules.js): rounds of rest left and uses spent by skill key; blows to halve; rounds of: no death, taunt, no
       new stun; strike back {m: damage share, r: rounds}; guarded by a unit for r rounds. */
   cd?: Record<string, number>; used?: Record<string, number>; block?: number; ward?: number; taunt?: number; dazed?: number;
@@ -137,7 +140,7 @@ interface Omen { by: string; kind: string; to: string | null; dest: number; acts
 interface Combat {
   heroes: Unit[]; enemies: Unit[]; round: number; queue: string[]; order: string[]; /* unit uids */ activeUid: string | null;
   phase: 'anim' | 'player' | 'enemy' | string; selSkill: number | null; roomId: number;
-  provUsed: boolean; ending: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
+  provUsed: boolean; ending: boolean; /** a hero fell in this fight */ lost?: boolean; hoverSkill?: number | null; threat?: any; roadAmbush?: boolean;
   /** The announced big attack (js/combat-foes.js), what is left of the last one while it fades, and whether this fight has shown one. */
   omen?: Omen | null; omenGone?: (Omen & { how: string; off: number }) | null; omenSeen?: boolean; omenF?: Unit;
   /** The unit whose borrowed (extra) turn comes next (grantTurn). */

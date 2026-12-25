@@ -24,7 +24,7 @@ const heroes = js('js/scene-paint-heroes.js').replace('const PK_RIGGED=new Set()
   await page.setContent('<!doctype html><body></body>');
   await page.addScriptTag({ content: 'window.WALK_ANIM={};' });
   const figJs = `assets/fig/${cls}.js`;
-  for (const src of [figJs, 'js/scene-paint.js', 'js/scene-paint-rig.js', 'js/scene-paint-run.js']) await page.addScriptTag({ content: js(src) });
+  for (const src of [figJs, 'js/scene-paint.js', 'js/scene-paint-rig.js', 'js/scene-paint-run.js', 'js/scene-paint-win.js']) await page.addScriptTag({ content: js(src) });
   await page.addScriptTag({ content: heroes });
   const res = await page.evaluate(async ({ cls, scale }) => {
     const p = PAINTERS[`assets/h-${cls}.webp`];

@@ -78,7 +78,7 @@ async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0
  await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),boss&&msgHold()]);
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
-async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
+async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.combat)EXP.combat.lost=true;
  clog(Tx('{h} has died.',heroTF(h)));
  showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
  SFX.death(); flash('120,10,16',.45); shake(3.4);

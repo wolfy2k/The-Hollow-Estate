@@ -193,7 +193,6 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   gg.addColorStop(0,`rgba(140,255,170,${.34*clamp(u.glowT,0,1)})`);gg.addColorStop(1,'rgba(140,255,170,0)');
   ctx.fillStyle=gg;ctx.beginPath();ctx.arc(u.x,cy(u),h*.7,0,6.283);ctx.fill();ctx.restore(); }
  if(u.rimRank==null)u.rimRank=Math.max(0,(u.side==='hero'?C.heroes:C.enemies).indexOf(u));
- const celeb=(s.celebrate>0&&u.side==='hero'&&!u.dead&&!rm)?Math.abs(Math.sin(t*7+ph))*-13:0;
  ctx.save();
  const o={
   alpha,rot,sway:u.dead?0:sway, // idle/crouch move the upper body; feet stay planted
@@ -205,9 +204,10 @@ function unitDrawFigure(ctx,s,C,u,h,t,dt,rm,ph,alpha,rot,sway,y,dim,death,isTarg
   ...(dim?{rimWarm:null,rimCool:null,rimDX:0,rimDY:0}:figureRim(u.rimRank,u.side!=='hero')),
   glow:isTarget?(u.side==='hero'?'rgba(110,255,190,.8)':'rgba(255,70,45,.85)'):isActive?'rgba(255,190,80,.75)':null};
  // a hero breathes and flinches part by part; the fallen keep the still figure
- const pose=u.dead||u.side!=='hero'?null:heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction});
+ const pose=u.dead||u.side!=='hero'?null:heroPose(u,u.hero.cls,t,{hurt:u.hurt,stun:u.stun,dd:u.dd,afflicted:!!u.hero.affliction,
+  rank:C.heroes.indexOf(u),spent:!!C.lost||heroSpent(u.hero,u.hp)});
  const step=isActive&&u.side==='hero'&&C.phase==='player'&&!PORTRAIT?14:0;
- drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y+celeb,h,Object.assign(o,{pose,slot:u.hero?'h'+u.hero.id:'u'+u.uid}));
+ drawSprite(ctx,u.img,u.x+(u.recoil||0)+step,y,h,Object.assign(o,{pose,slot:u.hero?'h'+u.hero.id:'u'+u.uid}));
  ctx.restore();
 }
 /* Queue the unit nameplate and target/active marker. */

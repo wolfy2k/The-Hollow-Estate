@@ -138,11 +138,12 @@ function objectiveText(){ const m=mission();
  if(m.objective==='explore')return Tx('Explore rooms: {explored}/{need}',{explored:EXP.explored,need:m.need});
  if(m.objective==='gather')return Tx('Relics recovered: {relics}/{need}',{relics:EXP.relics,need:m.need});
  return m.objective==='captive'?place().captiveTask:place().bossTask; }
-function checkObjective(){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
+/** Is the objective done now? fought: a fight was just won for it, and the party has already taken that in. */
+function checkObjective(fought=false){ const m=mission(); if(EXP.objectiveDone||isExterior())return;
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
  if(summitDone(m))EXP.objectiveDone=true;
- if(EXP.objectiveDone){ SFX.bell(); scene().celebrate=1.6;
+ if(EXP.objectiveDone){ SFX.bell(); if(!fought)partyWins();
   showEvent(Tx('Objective complete'),Tx('Return in triumph — or let greed decide.'),{icon:'sign'}); narrate(place().doneLine);
   tut('objective',Tx('Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
     +'rattled parties should return while they can.'));

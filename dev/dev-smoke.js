@@ -295,6 +295,21 @@
       const ended = await autoPlay(60000);
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
     });
+    await step('a won fight: the hale salute, the hurt catch their breath, all walk on from where they fought', async () => {
+      const C = await toCombat({ enemies: 'servant' }), W = /** @type {any} */ (window), real = W.leaveFight, seen = new Set(); let off = NaN;
+      C.heroes.forEach(u => { u.hero.affliction = null; }); C.heroes[1].hp = 1; C.phase = 'anim'; const us = [...C.heroes];
+      W.leaveFight = () => { const xs = EXP.combat.heroes.map(u => u.homeX); real(); // read before the walk begins
+        off = Math.max(...xs.map((x, i) => Math.abs(partyPos(i).x - x))); };
+      try {
+        killEnemy(C.enemies[0]).then(checkCombatEnd);
+        const look = () => { us.forEach((u, i) => { const p = scene().celebrate && heroPose({}, u.hero.cls, 0, { rank: i, spent: heroSpent(u.hero, u.hp) });
+          if (p) seen.add(i + Object.keys(p)[0]); }); return !EXP.combat && !scene().busy; };
+        if (!await waitFor(look, 15000)) return 'the party did not walk on';
+      } finally { W.leaveFight = real; }
+      if (!seen.has('0win') || !seen.has('1spent') || seen.has('1win')) return 'poses: ' + [...seen].join();
+      if (!(off < 1)) return `the party jumped ${off} px as the fight ended`;
+      const s = scene(); return (!s.celebrate && !s.partyOff && !s.rankGap && !s.sizing) || 'something of the fight is left over';
+    });
     await step('breaking point: a dark walk indoors breaks a hero in the next room; a bleed that ends the fight does not swallow it', async () => {
       const calm = h => Object.assign(h, { quirks: [], trinkets: [], level: 0, stress: 0, affliction: null, virtue: null });
       await toExplore(); const h = heroById(EXP.party[0]), id = EXP.map.adj[EXP.room][0], to = EXP.map.rooms[id];

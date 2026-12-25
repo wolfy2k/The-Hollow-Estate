@@ -277,20 +277,20 @@ async function combatVictory(){ const C=EXP.combat,s=scene(),exp=EXP; setDroneIn
  const room=EXP.map.rooms[C.roomId]; if(!wasRoadAmbush){ room.cleared=true; huntWin(room); }
  EXP.wins=(EXP.wins||0)+1; // XP on a flare or retreat counts these
  syncHeroesFromCombat();
- guideReset(); SFX.bell(); s.celebrate=1.8; // a tip about fighting is stale now, and would hide the spoils
- C.heroes.forEach(u=>motes(u.x,cy(u),22,'255,220,150'));
+ C.activeUid=null; C.selSkill=null; C.threat=null; s.selTargetUid=null; // nobody's turn any more: rings and frames go
+ guideReset(); SFX.bell(); const won=partyWins(); // a tip about fighting is stale now, and would hide the spoils
  partyHeroes().forEach(h=>h.stress=Math.max(0,h.stress-TUNE.expedition.victoryStressHeal));
- updateHUD(); await gsleep(500);
+ updateHUD(); await gsleep(TUNE.ms.winSpoils);
  const lesson=fightLesson(wasRoadAmbush?{type:'battle',threat:2,depth:EXP.foeDepth!=null?EXP.foeDepth:EXP.depth}:room);
  EXP.winXp=(EXP.winXp||0)+TUNE.expedition.xpPerWin*lesson; // XP on return: an easy fight for this party teaches little
  victorySpoils(room,wasRoadAmbush,lesson); updateHUD();
- await gsleep(1500);
+ await won;
  const wasBoss=!wasRoadAmbush&&room.type==='boss';
- EXP.combat=null; EXP.combatState=null; s.partyOff=-120; s.partyOffT=s.partyOff; s.doorOff=0; s.facing=1; s.transit=null;
+ leaveFight(); EXP.combat=null; EXP.combatState=null; s.doorOff=0; s.facing=1; s.transit=null;
  save(); s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false; if(EXP!==exp)return; updateHUD();
  if(wasRoadAmbush&&EXP.roadLeg){ await resumeExteriorLeg(); return; }
  if(wasBoss){EXP.objectiveDone=true;finishExpedition(true);return;}
- checkObjective();
+ checkObjective(true);
  if(!EXP.objectiveDone)hint(walkOnHint()); }
 /** Everything a won fight gives, rolled together and shown as one total. */
 function victorySpoils(room,ambush,lesson){
