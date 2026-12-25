@@ -1,0 +1,46 @@
+# Puts main on https://wolfy2k.github.io/The-Hollow-Estate and gives every deploy its own version number. Guide: docs/DEPLOY.md
+# Needs Settings → Pages → Source: GitHub Actions.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  VERSION_MAJOR: 1 # raised by hand at a milestone
+  VERSION_OFFSET: 122 # deploys made before this workflow existed; minor = this + the run number
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a running one is finished, of those waiting only the newest stays.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check (a failure leaves the last good version online)
+        run: npm ci && npm run check
+      - name: Copy the game and stamp the version
+        run: |
+          version="$VERSION_MAJOR.$((VERSION_OFFSET + GITHUB_RUN_NUMBER))"
+          node tools/site.mjs "$version"
+          echo "### Version $version" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .tmp/site
+      - id: pages
+        uses: actions/deploy-pages@v5
