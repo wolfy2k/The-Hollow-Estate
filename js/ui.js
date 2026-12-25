@@ -122,9 +122,14 @@ const UPDATED_KEY='hollow-estate-updated';
 let updating=false;
 /** Only a page from a server has a browser cache to renew (file:// always reads the disk). */
 function updateAvailable(){ return /^http/.test(location.protocol); }
-/** The version this page was deployed as ('1.122'), 'dev' when it never was (file://, a local server). */
-function gameVersion(){ const m=/** @type {HTMLMetaElement|null} */(document.querySelector('meta[name="game-version"]'));
- return m?m.content:'dev'; }
+/** What the deploy wrote into a <meta> of the page, '' when it never was deployed (file://, a local server). */
+const pageMeta=name=>{ const m=/** @type {HTMLMetaElement|null} */(document.querySelector(`meta[name="${name}"]`));
+ return m?m.content:''; };
+/** The version this page was deployed as ('1.122'), else 'dev'. */
+function gameVersion(){ return pageMeta('game-version')||'dev'; }
+/** When it was deployed, in the player's own time and language; '' for 'dev'. */
+function gameBuilt(){ const t=new Date(pageMeta('game-built'));
+ return isNaN(+t)?'':t.toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'}); }
 /** Every file of the game this browser may hold; the page itself comes first. `doc`: the page whose scripts count (the one just fetched:
     a changed script has a new address there, and its old one is of no use any more). */
 function gameFiles(doc=document){ const page=location.origin+location.pathname; let k=null; try{ k=sessionStorage.getItem('he-k'); }catch(e){}
@@ -144,9 +149,9 @@ async function updateGame(){ if(updating)return; updating=true; showSettings();
   toast(Tx('The server does not answer. Try again when you are online.')); return; }
  save(); try{ sessionStorage.setItem(UPDATED_KEY,'1'); }catch(e){}
  location.reload(); }
-/** Boot, after an update: say which version runs now and when it was put on the server. */
+/** Boot, after an update: say which version runs now and when it was released. */
 function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sessionStorage.removeItem(UPDATED_KEY); }catch(e){ return; }
- const when=new Date(document.lastModified).toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'});
- toast(Tx('You have the newest version: {version} ({when}).',{version:esc(gameVersion()),when})); }
+ const version=esc(gameVersion()),when=gameBuilt();
+ toast(when?Tx('You have the newest version: {version} ({when}).',{version,when}):Tx('You have the newest version.')); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen, updateGame});

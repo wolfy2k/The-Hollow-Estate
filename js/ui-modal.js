@@ -96,7 +96,8 @@ function showSettings(){ SFX.click(); const st=settings();
    ${fsBtn({},true)}
    <span class="small set-note">${Tx('{kbd}Hides the browser bars. The layout adapts to the display.',{kbd:kbd(`${
      Tx('Or press F.')} `,'')})}</span></div>`:''}
-  <div class="set-row"><span class="set-lab">${Tx('Game version')} <b class="set-ver">${esc(gameVersion())}</b></span>
+  <div class="set-row"><span class="set-lab">${Tx('Game version')} <b class="set-ver">${esc(gameVersion())}</b>${
+    gameBuilt()?`<br><span class="small">${Tx('Released {when}',{when:gameBuilt()})}</span>`:''}</span>
    ${updateAvailable()?`${uiBtn({label:updating?Tx('Updating…'):Tx('Update'),act:'updateGame',disabled:updating})}
    <span class="small set-note">${Tx('Fetches the newest version and starts the game again. Your campaign is kept.')}</span>`:''}</div>
  </div>

@@ -18,7 +18,8 @@ function render(){ // a re-render rebuilds the DOM: put keyboard focus back on t
 function renderTitle(){ const saved=load(); if(saved&&saved.settings){G=saved;applySettings();G=null;}
  $('#app').innerHTML=`<div class="title-screen"><div class="title-art"><i></i></div>
   <div class="title-vignette"></div>${fsBtn({flat:true,cls:'title-fs'},false)}
-  <span class="title-ver small">${Tx('Version {version}',{version:esc(gameVersion())})}</span>
+  <span class="title-ver small">${Tx('Version {version}',{version:esc(gameVersion())})}${
+   gameBuilt()?`<br>${gameBuilt()}`:''}</span>
   <div class="title-glow"></div><div class="title-fog"></div><div class="title-box">
   <div class="game-sub">${Tx('BENEATH THE MOUNTAIN')} · ${Tx('EST. NEVER')}</div>
   <h1 class="game-title">${Tx('THE HOLLOW<br>ESTATE')}</h1>
