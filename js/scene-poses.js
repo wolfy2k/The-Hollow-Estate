@@ -1,17 +1,65 @@
 /* The Hollow Estate · js/scene-poses.js
-   Which pose a rigged hero stands in: breathing part by part (idle) and flinching from a blow (hit), drawn live by the press
-   (scene-press.js; the motion itself is pkAct, scene-paint-rig.js). With reduced motion, or where the press cannot run, the hero
+   Which pose a rigged hero stands in: breathing part by part (idle), flinching from a blow (hit), striking (strike) and taking
+   in a won fight (win, spent), drawn live by the press (scene-press.js; the motion itself is pkAct in
+   scene-paint-rig.js, scene-paint-win.js and scene-paint-strike.js). With reduced motion, or where the press cannot run, the hero
    keeps his still figure.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 /** Pose of a standing hero, or null for his still figure. an keeps his breath (poseQ, poseT); t: scene seconds;
- *  st.hurt 1..0: a blow just taken, wearing off. */
+ *  st.hurt 1..0: a blow just taken, wearing off; st.rank: his place in the party (0 = front), st.spent: nothing to salute for him;
+ *  st.act: the strike he is at (strikeBegin). */
 function heroPose(an,cls,t,st){ if(!PK_RIGGED.has(cls)||reducedMotion())return null;
+ const won=winAt(st.rank||0);
+ if(won>0&&won<1){ an.winQ=an.winQ??Math.round((an.poseQ||0)*90)/90; an.poseQ=0; an.poseT=t; // from this breath into a new one
+  return st.spent?{spent:won,part:an.winQ}:{win:won,part:an.winQ}; }
+ an.winQ=undefined;
+ if(st.act){ an.poseQ=0; an.poseT=t; return {strike:st.act.at/3,part:st.act.part}; }
  const dt=clamp(t-(an.poseT??t),0,.1),rate=(IDLE_POSE[cls.replace(PK_NL_SUF,'')]||{rate:1.95}).rate; an.poseT=t;
  an.poseQ=((an.poseQ??(an.phase||0)/6.283)+dt*rate*(st.stun?0:st.dd?1.55:st.afflicted?1.25:1)/6.283)%1;
  return st.hurt>0?{hit:1-st.hurt}:{idle:an.poseQ}; }
 /** Pose of an exploring hero who stands (g: the walk he is on, or null), null when he has none to show. */
 function standPose(an,h,t,s,g,cls=h.cls){ if(g){ an.poseQ=0; return null; } // he comes to rest at the start of a breath
  const hurt=s.recoilHero===h.id?clamp(s.recoilT/.7,0,1):0; // a trap or a curio's sting
- return heroPose(an,cls,t,{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction}); }
+ return heroPose(an,cls,t,{hurt,dd:h.hp<=maxHp(h)*.18,afflicted:!!h.affliction,
+  rank:partyHeroes().indexOf(h),spent:heroSpent(h,h.hp)}); }
+/* ---- a strike ---- */
+/** A hero of the fight begins to strike (kind: skillKind) at foe; on an upright screen, where
+ *  foes stand above, he turns to it. True when he is posed for it; a foe, or where nothing is posed, leans. */
+function strikeBegin(u,kind,foe){ u.act=null; if(u.side!=='hero'||reducedMotion()||!pressOn()||!PK_RIGGED.has(u.hero.cls))return false;
+ const style=PK_STYLES.indexOf(kind==='support'?'call':kind==='projectile'?'shot':'blow');
+ u.act={at:0,flip:PORTRAIT&&!!foe&&foe.x<u.x-8,part:style+Math.min(89,Math.round((u.poseQ||0)*90))/90}; return true; }
+/** Bring his strike to a point of it (1 wound up, 2 the blow lands, 3 at rest again) in ms; a later call takes over. */
+function strikeTo(u,to,ms){ const A=u.act; if(!A)return Promise.resolve(); const from=A.at,turn=A.turn=(A.turn||0)+1;
+ return tween(ms,(_e,p)=>{ if(A.turn===turn)A.at=from+(to-from)*p; }).then(()=>{ if(A.turn===turn&&to>=3&&u.act===A)u.act=null; }); }
+/** Where a shot leaves a posed hero's weapon, or null. */
+function strikeTip(u){ const k=u.act&&(PK_STRIKE[u.hero.cls]||{}).shot; if(!k||!k.tip)return null;
+ return {x:u.x+UH(u)*k.tip[0]*(u.act.flip?-1:1),y:u.y-UH(u)*k.tip[1]}; }
+/* ---- a won fight ---- */
+const WIN_LAG=.045; // each rank follows the one before it by this share of the whole
+/** How far the hero of this rank is into the won-fight pose, 0..1 (scene().celebrate: how far the party is; 0 = no fight just won). */
+const winAt=rank=>clamp(((scene().celebrate||0)-rank*WIN_LAG)/(1-3*WIN_LAG),0,1);
+/** Too hurt or too afraid to salute: he only gets his breath back. */
+function heroSpent(h,hp){ return hp<=maxHp(h)*.25||!!h.affliction; }
+/** The party takes in what it has done (a won fight, a reached goal); the promise ends when all stand at rest again. */
+function partyWins(){ const s=scene(),C=EXP.combat,done=/** @type {Record<number,number>} */({});
+ const who=C?C.heroes.filter(u=>!u.dead).map(u=>({h:u.hero,x:u.homeX,y:u.homeY,H:UH(u),
+  spent:!!C.lost||heroSpent(u.hero,u.hp)}))
+  :partyHeroes().map((h,i)=>{ const p=partyPos(i); return {h,x:p.x,y:p.y,H:L.sprite*p.scale,
+   spent:heroSpent(h,h.hp)}; });
+ return tween(TUNE.ms.win,(_e,p)=>{ s.celebrate=Math.max(p,.0001); if(reducedMotion())return;
+  who.forEach((w,i)=>{ const at=winAt(i),n=done[i]||0,plant=!w.spent&&(PK_WIN[w.h.cls]||{}).plant;
+   if(n<1&&at>.05){ done[i]=1; winBreath(s,w); }
+   else if(n<2&&at>=PK_PLANT){ done[i]=2;
+    if(plant){ footPuff(s,w.x+w.H*.2*s.facing,w.y); SFX.step(false); } else if(w.spent)winBreath(s,w); } });
+  }).then(()=>{ s.celebrate=0; }); } // not in the last frame of it: the fight is still on stage there
+/** A long breath let out into the cold: a little mist that drifts off before his face. */
+function winBreath(s,w){ const d=s.facing,k=w.H/240; for(let i=0;i<6;i++)
+ s.particles.push({k:'smoke',x:w.x+d*w.H*.1+FR(-3,3),y:w.y-w.H*.83+FR(-3,3),vx:d*FR(16,46)*k,vy:FR(-9,5),life:FR(.7,1.25),max:1.25,
+  col:'206,220,236',size:FR(4,8)*k,grav:-9}); }
+/** The fight is over (call it while it is still there) and the party walks on from the very places it fought in: walkIn
+ *  (expedition-walk.js) takes it from here. */
+function leaveFight(){ const s=scene(); s.partyOff=0; s.rankGap=0; s.explorePlateA=1; // the plates fade as they set off
+ if(!PORTRAIT){ s.partyOff=Math.min(0,heroPos(0).x-partyPos(0).x); s.rankGap=L.spacing-(partyPos(0).x-partyPos(1).x); }
+ s.partyOffT=s.partyOff; const z=s.sizing={h:UH(EXP.combat.heroes[0]),u:0}; // the walk may show them larger (upright phones)
+ tween(450,e=>{ z.u=e; }).then(()=>{ if(s.sizing===z)s.sizing=null; }); }

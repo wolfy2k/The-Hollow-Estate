@@ -99,7 +99,8 @@ function sceneBlur(s,dt){
  // and standing in a room; it blurs only when there is something to decide
  // (combat, a curio choice, retreat/map/modal over the scene)
  const modalOpen=!!document.querySelector('#modal-root .modal-wrap');
- const blurTarget=(EXP.combat||s.curioChoice||s.retreatConfirm||s.mapOpen||s.lightOpen||s.lootOpen||modalOpen)?1:0;
+ const fight=EXP.combat&&!s.celebrate; // the light comes back to the room as soon as the last foe is down
+ const blurTarget=(fight||s.curioChoice||s.retreatConfirm||s.mapOpen||s.lightOpen||s.lootOpen||modalOpen)?1:0;
  s.bgBlur+=(blurTarget-s.bgBlur)*Math.min(1,dt*(reducedMotion()?10:3.4));
  if(Math.abs(blurTarget-s.bgBlur)<.003)s.bgBlur=blurTarget;
 }
@@ -113,7 +114,7 @@ function sceneJolt(s,realDt){
  const shakeOff=s.shake*Math.sin(s.shakeT*48);
  return shakeOff;
 }
-/* Count down flash, intro fade, trap, recoil and celebration timers. */
+/* Count down flash, intro fade, trap and recoil timers. */
 function sceneTimers(s,dt){
  if(s.run&&!s.busy)s.run=false; // the party stands still: a hurried way is over (startRun)
 
@@ -121,7 +122,6 @@ function sceneTimers(s,dt){
  s.enterT=Math.min(1,s.enterT+dt*1.4);
  if(s.trapT>0)s.trapT-=dt;
  if(s.recoilT>0)s.recoilT-=dt;
- if(s.celebrate>0)s.celebrate-=dt;
 }
 /* Camera framing: stage-band focus, short-landscape fit, composition shift. Returns the effective zoom and focus. */
 function sceneCamera(s,dt){

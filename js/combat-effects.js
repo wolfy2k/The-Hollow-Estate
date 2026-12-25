@@ -78,7 +78,7 @@ async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0
  await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),boss&&msgHold()]);
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
-async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero;
+async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.combat)EXP.combat.lost=true;
  clog(Tx('{h} has died.',heroTF(h)));
  showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
  SFX.death(); flash('120,10,16',.45); shake(3.4);
@@ -111,7 +111,7 @@ function projKind(skill){ const n=skill.key; if(skill.look)return skill.look;
  return 'orb'; }
 async function flyProjectile(actor,target,skill){ const s=scene();
  const dir=actor.side==='hero'?1:-1;
- const p={x:actor.x+dir*40,y:cy(actor)-UH(actor)*.18,kind:projKind(skill),el:skillElem(skill),
+ const tip=strikeTip(actor),p={x:tip?tip.x:actor.x+dir*40,y:tip?tip.y:cy(actor)-UH(actor)*.18,kind:projKind(skill),el:skillElem(skill),
   col:actor.side==='hero'?'255,215,106':'200,140,255',ang:0,done:false};
  s.projectiles.push(p);
  const x0=p.x,y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120);
@@ -122,7 +122,7 @@ async function flyProjectile(actor,target,skill){ const s=scene();
  p.done=true; }
 function classFlourish(actor,kind){ const s=scene();
  const cls=actor.side==='hero'?actor.hero.cls:actor.key;
- const x=actor.x,y=cy(actor);
+ const x=actor.x,y=cy(actor),face=(actor.side==='hero')===!(actor.act&&actor.act.flip)?1:-1;
  const conf={knight:['255,215,106','ring'],warden:['150,230,170','sweep'],witch:['150,220,255','shards'],
   alchemist:['160,240,120','bubbles'],hunter:['255,190,120','sparks'],cantor:['190,225,255','notes'],
   reaver:['190,230,220','sweep'],hussite:['230,90,70','ring'],pilgrim:['235,225,200','bubbles'],nun:['255,70,80','shards'],
@@ -138,6 +138,6 @@ function classFlourish(actor,kind){ const s=scene();
    s.floaters.push({x:x+R(-44,44),y:y-(SHORT?R(-16,14):R(20,80)),text:pick(['♪','♫','♩']),col:'rgb('+col+')',size:RI(17,25),t:-i*.14}); }
  else if(style==='shards')burst(x,y,20,col,240,.65,3.4,120,'ice');
  else if(style==='bubbles')motes(x,y+30,22,col);
- else if(style==='sweep')(s.slashes=s.slashes||[]).push({x:x+(actor.side==='hero'?40:-40),y,t:-.25,dir:actor.side==='hero'?1:-1,col});
+ else if(style==='sweep')(s.slashes=s.slashes||[]).push({x:x+face*40,y,t:-.25,dir:face,col});
  else burst(x,y,16,col,190,.6,3,180);
  return col; }

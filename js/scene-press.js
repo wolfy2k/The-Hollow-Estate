@@ -125,7 +125,7 @@ function pressLook(o){ const dim=!!o.dim; return {glow:dim?PCOL['']:pressCol(o.g
  hue:pressHue(o.tint?Math.round(o.tint/7)*7:0),
  dim:dim?1:0,down:o.down?1:0,flash:o.flash>0?Math.ceil(o.flash*12)/12:0}; }
 /** Phase steps a pose is rounded to, so a figure is pressed again only when it visibly moved. */
-const PRESS_STEPS={idle:90,hit:40,run:64,go:128};
+const PRESS_STEPS={idle:90,hit:40,run:64,go:128,win:150,spent:150,strike:180};
 /** Figure `src` in the pose and look of drawSprite options o: its place on the sheet {c, x,y,w,H, FH, pad, cast} (drawPic).
  *  Null when it cannot be pressed, or (o.waits = true: leave it out of this frame) when it is still to come: its first pressing, or its
  *  parts, are due. */
@@ -137,7 +137,7 @@ function pressFigure(src,o,h){ if(!pressOn())return null; const P=PAINTERS[src]|
  s.want={src,P,fh,look,sig:look+'|'+kind+at+'|'+(pose&&pose.part||0),pose:pose?{[kind]:at,part:pose.part}:0,calm:kind==='idle',
   o:{...o,down}};
  s.at=PRESS.frame;
- if(!s.fig||s.src!==src){ o.waits=true; return null; }
+ if(!s.fig){ o.waits=true; return null; } // another picture of him (without his lantern): the old one stays until it is pressed
  return s.fig; }
 /** The room figure wish w takes: its picture with the halo round it, cw: the width of its shadow shape (which lies below). */
 function pressSize(w){ const fh=w.fh,u=w.P.S?fh/480:fh/600,pad=Math.round((w.o.glow?104:56)*u),asp=w.P.w/w.P.h,fw=Math.round(fh*asp);
@@ -150,7 +150,7 @@ function pressDue(on,f){ const list=on.filter(s=>s.want.sig!==s.sig||s.lay!==PRE
  if(due.length&&breath)PRESS.breath=now; return due; }
 /** Lay the sheet out anew for the figures on stage, side by side in rows; whoever left the stage is let go. False: not yet, somebody
  *  already on it would vanish until his parts are drawn. */
-function pressLay(on){ for(const s of on)if(s.fig&&s.src===s.want.src&&!pressParts(s,PRESS_SLICE))return false;
+function pressLay(on){ for(const s of on)if(s.fig&&!pressParts(s,PRESS_SLICE))return false;
  for(const [id,s] of PSLOT)if(!on.includes(s))PSLOT.delete(id);
  let x=0,y=0,row=0,W=0; PRESS.lay++;
  for(const s of on){ s.size=pressSize(s.want); s.pad=Math.max(s.pad||0,s.size.pad); } // room for the glow, once it had one
