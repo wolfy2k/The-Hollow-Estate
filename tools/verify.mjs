@@ -45,6 +45,7 @@ const RULES = [
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
+  [/^js\/dev-stats\.js$/, ['perf']],
   [/^js\/(audio|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^[\w.-]+\.(md|json|ya?ml)$|^\./, []],
 ];
 

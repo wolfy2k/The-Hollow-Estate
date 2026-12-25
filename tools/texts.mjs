@@ -38,7 +38,7 @@ function argument(s, i) {
 }
 
 /* 1. Tx('..'), Tx(x?'..':'..'), Txn(n,'one','many') and TxList([..]) in the code */
-const files = readdirSync(join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'i18n.js' && f !== 'dev-menu.js');
+const files = readdirSync(join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'i18n.js' && !/^dev-(menu|stats)\.js$/.test(f));
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 for (const f of ['i18n.js', ...files]) {
   const s = read('js/' + f).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length));

@@ -153,6 +153,14 @@
         for (let i = 0; i < 400; i++) { const work = i % 4 > 1; if (work) AHEAD.did = 1; aheadPace(t += frame(i, work)); } return +AHEAD.share.toFixed(1); };
       const got = { smooth: run(() => 16.7), slow: run(i => i % 3 ? 40 : 90), heavy: run((i, work) => work ? 33 : 16.7) }; Object.assign(AHEAD, keep);
       return (got.smooth >= 7 && got.slow >= 4 && got.heavy <= 3 && got.heavy >= 2) || JSON.stringify(got); });
+    await step('stats of the dev menu: they name the work of a frame and leave nothing behind', async () => {
+      await DEV.toExterior({}); const was = window.drawScene, make = document.createElement; dstatOn(true); await sleep(700);
+      const real = window.updateHUD, slow = performance.now() + 90; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { while (performance.now() < slow); };
+        dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(900);
+        const text = dstatReport(), hit = text.split('\n').find(l => / \| a test \d\d/.test(l)); if (!hit) return 'the slow frame is not told: ' + text.slice(0, 900);
+        if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
+      } finally { dstatOn(false); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
+      return window.drawScene === was && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
     await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
       const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900);
       const room = within(await frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;

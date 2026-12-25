@@ -68,6 +68,16 @@ The last resort, for a phone slower than expected: after two slow seconds the st
 Words and buttons are HTML and stay sharp. It learns: a step that did not help is taken back, and it tells a capped frame rate from a slow phone.
 Off in dev sessions; `?pace=1` turns it on.
 
+## Numbers from a real phone (`js/dev-stats.js`)
+Open the game with `?devmenu=1`, then **Dev → Performance → Stats on screen**, play until it stutters, **Copy report**, and paste it to whoever looks into it.
+Nothing is sent anywhere by itself. While it is off no function is wrapped; while it is on it costs a little itself. How to read the report:
+- *WHERE*: each part of the game, the road by stretches of five crossroads. *own work ms* near the length of a frame: our code is too slow there. Small
+  own work and still many late frames: the painting or the GPU is, so look for painted screens (`frameCost`), not for slow functions.
+- *WORST STUTTERS*: `game code + page layout + painting / GPU`, then what ran in the late frame, and in the frame before it: a canvas painted in one
+  frame is often paid for in the next. `painted X`: a still was painted, `ahead X`: a job of the line, `figures`: the figure press, `late X`: not ready in time.
+- *page layout* is told only by Chrome (`long-animation-frame`); elsewhere it hides in the last number.
+A new heavy function gets its name in `DSTAT_WORK`.
+
 ## What guards it
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).

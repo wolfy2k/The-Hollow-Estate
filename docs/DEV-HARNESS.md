@@ -46,5 +46,6 @@ It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `d
 - Mountain Road: travel to the next camp, next crossroads, ambush now. Estate: reveal map, fight in this room, objective done.
   Both: heal party, full lantern, provisions, carried gold, end the expedition (success / failure).
 - Combat (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), +40 stress (resolve test).
+- Performance (every screen): stats on screen, copy report, start over (`js/dev-stats.js`; how to read them: `docs/PERFORMANCE.md`).
 - General: animation speed ×1/×2/×4 on expeditions, delete save, hide.
 Add an action: a function in `js/dev-menu.js`, a key in `DEV_ACTS`, a `[label, key]` entry in `devSections`.

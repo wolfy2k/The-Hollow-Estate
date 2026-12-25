@@ -151,7 +151,7 @@ function devSpeed(v){ scene().speed=v; devDone('animation speed ×'+v); }
 function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back to the title screen?',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); }); }
-function devHide(){ try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
+function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
  toast('Dev menu hidden · bring it back with ?devmenu=1 or Ctrl+Shift+D'); }
 const DEV_ACTS={
  quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
@@ -202,6 +202,7 @@ function devMenuHTML(scr){
    EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
   ${page.length?page.map(([t,it],i)=>sec(t,it)+(i===0&&lineup?devLineupHTML():'')).join('')
    :'<p class="dev-info">Nothing to cheat on this screen.</p>'}
+  ${sec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew']]:[['Stats on screen','stats']])}
   ${sec('General',general)}`; }
 function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return;
  DEVM.scr=devScreen(); p.innerHTML=devMenuHTML(DEVM.scr); }
