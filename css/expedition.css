@@ -710,3 +710,5 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #action-bar:has(.walk-belt)>.act-card:not(:only-of-type){text-align:center}
  #action-bar:has(.walk-belt)>.act-card:not(:only-of-type) .ac-med{display:none}
 }
+/* ===== Somebody on the road (js/expedition-people.js): the window shares its choices with a visit in the village ===== */
+.person-pic{height:clamp(120px,30vh,230px);width:auto;max-width:38%;object-fit:contain;object-position:50% 100%;flex:none}

@@ -22,7 +22,7 @@ function extSnowBase(ctx,x,y,rx,ry=15){ const pale=summitOn(),w=rx*2+44,sp=campB
     'rgba(0,0,0,0)']]);
    intFade(g,-w/2,-ry*2-9,w,ry*4+30,-rx-14,0,rx+14,0,[[0,'rgba(0,0,0,0)'],[.16,'#000'],[.84,'#000'],[1,'rgba(0,0,0,0)']]); },0);
  ctx.drawImage(sp,x-w/2,y-ry*1.35-4,sp.width/CAMP_PX,sp.height/CAMP_PX); }
-function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
+function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s,rise=250){
  ctx.save(); ctx.textAlign='center';
  let txt=label;
  if(s&&s.curioChoice){
@@ -32,7 +32,7 @@ function extObjectLabel(ctx,t,label,x,y,k,isMs,hover,s){
  let fs=13.5; ctx.font=`700 ${fs}px Cinzel,serif`;
  let tw=ctx.measureText(txt).width;
  if(tw>VW-44){ fs=Math.max(10.5,fs*(VW-44)/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }
- const ly=Math.max(L.stageTop+28,y-250*k);
+ const ly=Math.max(L.stageTop+28,y-rise*k);
  // clear of the errand hero's plate and of the signpost's boards at this height (last frame's; they are drawn on top)
  const sign=s?Math.max(-1e9,...s.doors.filter(d=>d.y<ly+9&&d.y+d.h>ly-19).map(d=>d.x+d.w)):-1e9,room=VW-sign-28;
  if(tw>room&&room>60){ fs=Math.max(10.5,fs*room/tw); ctx.font=`700 ${fs}px Cinzel,serif`; tw=ctx.measureText(txt).width; }

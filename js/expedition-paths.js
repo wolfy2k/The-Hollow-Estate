@@ -28,7 +28,7 @@ function layStretch(map,cur){
  for(let d=1;d<=n;d++)link(calm[d],calm[d+1]||camp);
  foes.forEach((f,i)=>link(f,foes[i+1]||camp));
  crossWays(calm,foes,at,n,link); addTurnings(calm,foes,n,stop,link,d0);
- wagerHardBoard(foes);
+ wagerHardBoard(foes); placePerson(map,calm,st);
 }
 /** Where one can change from one way to the other: some of the possible places, at least one. */
 function crossWays(calm,foes,at,n,link){ const all=[];
@@ -53,7 +53,8 @@ function legsToCamp(id,map=EXP.map){ const on=i=>(map.adj[i]||[]).filter(j=>map.
 /** The light shows a piece of the road, and what was seen once stays on the map (Room.known: 1 = its kind, 2 = all): Radiant and Bright
     as far as paths.sight, Dim the next stops, Flickering only what kind they are, Pitch Black nothing. */
 function roadLook(){ if(!isExterior()||EXP.over)return; const at=EXP.map.rooms[EXP.room],band=torchBand(),next=EXP.map.adj[EXP.room]||[];
- if(!at||!band)return; const far=TUNE.exterior.paths.sight[band],how=band===1?1:2;
+ if(!at)return; if(EXP.map.guided>=stretchOf(at.depth||0))for(const r of stopsAhead(EXP.room))r.known=2; // the wounded traveller's map
+ if(!band)return; const far=TUNE.exterior.paths.sight[band],how=band===1?1:2;
  for(const r of stopsAhead(EXP.room))if(next.includes(r.id)||(far>0&&r.x<=at.x+far))r.known=Math.max(r.known||0,how); }
 /** The light a board of the road is read in: a stop seen before is remembered, whatever the lantern does now. */
 function boardLight(r){ return Math.max(torchBand(),r&&r.known||0); }

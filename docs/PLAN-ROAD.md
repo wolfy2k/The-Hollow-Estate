@@ -17,6 +17,9 @@ Differences under ~10 points are chance, for the rows of 24 even more (an earlie
 - **Mixing the ways beats keeping to either one**, which is what the road is for.
 - With one heirloom in a stash both were slower (median week 57 and 43): hence two, and slightly more turnings with a stash (`turnings` .1/.45/.45, `leanTo` .4).
 - Every crossroads burns the same light: the prototype still let a Quiet Track burn a third. `torchStep` 10–12 without that discount costs the calm way what 13–17 did with it.
+- **With the people** (2026-12-25, 40 campaigns each): careless 63 % by week 60 (median 53), strong 88 % (41); always calm 79 %, always short 71 % (24 each). About 27 people met a campaign by who mixes the ways, 89 by who
+  always walks calm, none by who never does. The wager is taken far less than at the fire (about 6 a campaign instead of 30): he must be walked to. The simulator values him roughly; a person may go to him more often.
+- Not built: a cross for the dead, a frozen ford, a figure in the dark that may be a foe.
 - Left for later: the shadow that follows in the dark, a guard before the camp, digging deeper.
 
 ## The look of the map (owner 2026-12-25: "make it nicer, so that it fits the game more", then "A"; **built**)

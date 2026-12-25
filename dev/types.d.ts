@@ -150,6 +150,8 @@ interface Room {
   depth?: number; roadName?: string; expanded?: boolean; branchIdx?: number; parent?: number;
   /** The road (js/expedition-paths.js): one stop off a way; what the light has shown of it (1 = its kind, 2 = all). */
   turning?: boolean; known?: number;
+  /** Who stands here ('person', js/expedition-people.js); a camp a smuggler's path leads to; what the messenger paid, until it is told. */
+  who?: string; path?: number; escorted?: { gold: number; light: number } | null;
   /** Camp number on 'milestone' rooms (internal type string kept for save compatibility). */
   camp?: number;
   /** Location id whose discovery board hangs on this camp's signpost (set on the first arrival beyond best). */
@@ -166,7 +168,11 @@ interface Room {
 
 /** A wager by the camp fire (js/expedition-wager.js): n = its rounds or % HP; once taken: the camp's room, the heroes then alive. */
 interface Wager { kind: 'quick' | 'hard' | 'whole'; camp: number; stake: number; prize: 'crest' | 'bust'; n: number;
-  room?: number; heroes?: number; /** A fight has been won since. */ won?: boolean }
+  heroes?: number; /** A fight has been won since. */ won?: boolean }
+
+/** Somebody met on the road (js/expedition-people.js). */
+interface PersonChoice { t: string; fx: any[]; btn: string; why?: string; run: () => string }
+interface Person { n: string; say: string; about?: () => string; weight?: number; ok?: (at: { map: any; room: Room; st: number; foes: boolean; legs: number }) => boolean; opts: () => PersonChoice[] }
 
 interface Expedition {
   missionId: string; tier: number;
@@ -182,7 +188,9 @@ interface Expedition {
   start: Record<string, { stress: number; xp: number; level: number }>; combatState?: any;
   mode?: 'interior' | 'exterior'; depth?: number; maxDepth?: number;
   /** Camp the run started from (0 = village edge) and highest camp reached this run; newBest = it beat G.path.best. */
-  /** The wager that runs; one was taken on this trip. */ wager?: Wager | null; wagered?: boolean;
+  /** The wager that runs. */ wager?: Wager | null;
+  /** The old messenger walks along until the next camp; a soldier went ahead of the next fight (js/expedition-people.js). */
+  escort?: { gold: number; light: number } | null; vanguard?: boolean;
   startCamp?: number; camp?: number; newBest?: boolean; /** Gold the camps paid this run (campPay). */ campGold?: number;
   /** The party marched out of its starting place. */
   departed?: boolean;

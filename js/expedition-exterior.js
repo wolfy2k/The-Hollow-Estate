@@ -74,12 +74,13 @@ function exteriorRoomFlavor(r){
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return Tx('Half-buried beside the road, waiting for whoever passes with a lantern.');
  if(r.type==='treasure')return Tx('An estate stash wedged under the snowdrift — left by a coach that never arrived.');
+ if(r.type==='person')return PEOPLE[r.who].say;
  if(r.type==='rest')return Tx('A timber lean-to out of the ridge wind, with dry pine needles and an old fire-ring.');
  return pickNarr('extRoad');
 }
 /* Torch drain & winter cold tick once per exterior road segment. */
 function extStepTorch(){
- EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep),0,100);
+ EXP.torch=clamp(EXP.torch-RI(...TUNE.exterior.torchStep)-(EXP.escort?EXP.escort.light:0),0,100);
  if(EXP.torch<TUNE.torch.bright)tut('torch',
    Tx('The lantern is fading. In the dark, signposts tell less and stress gathers on the way. Burn Oil any time.'));
  const st=TUNE.torch.walkStress[torchBand()]; if(st>0)partyHeroes().forEach(h=>addStress(h,st,'the dark')); // by light band
@@ -206,8 +207,8 @@ async function arriveExterior(nextId){
  if(to.type==='milestone'){ campArrivalFx(to,campRecordArrival(to)); return; }
  if(isQuietTrack(to)&&!to.cleared)quietTrackCalm(to);
  else narrate(roomFlavor(to),3800);
- if((to.type==='curio'||to.type==='treasure'||to.type==='rest')&&!to.cleared)
-  hint(howTo(Tx('Tap the glowing roadside object to investigate, or follow the signpost')));
+ if(roomHasThing(to)&&!to.cleared)
+  hint(howTo(Tx('Tap what waits by the road, or follow the signpost')));
  else hint(howTo(Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)})));
  wagerWarn();
  if(EXP.explored>1)tut('campGap',

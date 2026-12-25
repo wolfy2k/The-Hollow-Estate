@@ -61,6 +61,8 @@ function activeCurio(){
  const room=EXP.map.rooms[EXP.room];
  return findCurio(room?room.curio:'');
 }
+/** Does something wait in this room to be worked, opened, rested at or spoken to? */
+function roomHasThing(r){ return ['curio','treasure','rest','person'].includes(r.type); }
 async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
  const isRoadCurio=!!(isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj);
  if(s.busy||EXP.combat)return;
@@ -75,7 +77,8 @@ async function approachObject(){ const s=scene(),room=EXP.map.rooms[EXP.room];
   return;
  }
  if(!isRoadCurio&&room.type==='boss'&&!room.cleared){ enterRoomCombat(); return; }
- if(!isRoadCurio&&!((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))return;
+ if(!isRoadCurio&&room.type==='person'){ speakPerson(); return; }
+ if(!isRoadCurio&&!(roomHasThing(room)&&!room.cleared))return;
  s.busy=true; s.facing=1; hint(''); updateHUD();
  // a curio or stash: the party stays where it stands and only the errand hero walks up to it (the short step the
  // whole party used to take read as a twitch); a rest spot: the whole party steps toward it

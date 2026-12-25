@@ -67,7 +67,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
   if(leg.eventKind==='ambush'){ s.busy=true; setTimeout(()=>{ s.busy=false;
  if(EXP&&!EXP.combat&&EXP.roadLeg&&UI.screen==='expedition')enterRoadAmbush(leg); },450); return; }
  }
- if(!EXP.combat)hint(howTo((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared
+ if(!EXP.combat)hint(howTo(roomHasThing(room)&&!room.cleared
   ?Tx('Tap the glowing object to investigate'):(isExterior()?Tx('Tap a signpost to march forward{kbd}',{kbd:kbd(`${
     Tx('↑/↓ choose, Enter marches')} · ${Tx('M map')}`)}):(summitOn()?Tx('Tap a signpost to walk on'):
     Tx('Tap a glowing door to walk'))+kbd(`${Tx('←/→ to move')} · ${Tx('M map')}`))));
@@ -163,13 +163,14 @@ function renderLootPanel(mm){ const T=TUNE.exterior,ext=isExterior();
   <div class="lt-meds">${med('◆',EXP.crests||0,Tx('Crests'))}${med('♟',EXP.busts||0,Tx('Busts'))}${med('✦',EXP.relics||0,
     Tx('Relics'))}</div>
   ${last}
-  ${wagerPackHTML()}${packListHTML()}
+  ${wagerPackHTML()}${peoplePackHTML()}${packListHTML()}
   ${finds}
   <p class="small lt-risk">${risk}</p>`; }
 function updateHUD(){ if(UI.screen!=='expedition'||!EXP)return;
  const s=scene(),room=EXP.map.rooms[EXP.room],C=EXP.combat;
  if(!$('#hud-title'))return;
- roadLook(); hudTitle(room,C); hudTrack(room);
+ roadLook(); if(isExterior()&&!C&&!EXP.roadLeg)roadMapAhead(); // another light, another map
+ hudTitle(room,C); hudTrack(room);
  const mb=$('#btn-map'); if(mb)mb.setAttribute('aria-pressed',String(!!s.mapOpen));
  const sh=$('.game-shell'); if(sh)sh.classList.toggle('in-combat',!!C);
  const rb=$('#btn-retreat'),atCamp=extAtCamp();

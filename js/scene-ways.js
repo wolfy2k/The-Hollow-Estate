@@ -16,7 +16,8 @@ function waysOn(room){ const s=scene(),rooms=EXP.map.rooms;
  if(!summitOn())return intDoors(room.id,back).filter(d=>d.id!=null).map(d=>rooms[d.id]);
  const ids=EXP.map.adj[room.id]; return [...ids.filter(id=>id===back),...ids.filter(id=>id!==back)].map(id=>rooms[id]); }
 /** The line icon for the mark a board or plaque shows ('·' = nothing special: a track or a room). */
-const WAY_ICONS={'⚔':'swords','✦':'spark','✧':'spark','◆':'chest','☾':'moon','⛺':'tent','♜':'skull','☠':'skull','✝':'cross','⚑':'flag',
+const WAY_ICONS={'⚔':'swords','✦':'spark','✧':'spark','◆':'chest','☾':'moon','☻':'roster',
+ '⛺':'tent','♜':'skull','☠':'skull','✝':'cross','⚑':'flag',
  '✺':'fire','?':'ask','⌂':'door'};
 /** What a way says: the first words of its board or plaque, so the light that veils them there veils them here too. The rest
     (gold, hints) stays on the board: this is the control, the scene is the information. */

@@ -19,15 +19,15 @@ function roadMapView(){
 function roadMapWays({M,rooms,trail,ahead,at,here}){ const out=[],S=ROADMAP.cell;
  for(const a of rooms)for(const id of M.adj[a.id]||[]){ const b=M.rooms[id],i=trail.indexOf(a),walked=i>=0&&trail[i+1]===b;
   const seen=walked||!!((a.known||i>=0)&&b.known),stub=!seen&&(a===here||(ahead.has(a)&&a.known===2)); if(!seen&&!stub)continue;
-  const all=roadCurve(at(a),at(b),a.id+b.id*.7),pts=stub?all.slice(0,ROADMAP.stub):all;
-  out.push({a,b,stub,turn:!!(a.turning||b.turning),dim:!walked&&a!==here&&!ahead.has(a),pts,cells:pts.map(p=>[p[0]/S,p[1]/S])}); }
+  const path=a.path===b.id,all=roadCurve(at(a),at(b),a.id+b.id*.7,path?at(a)[1]<ROADMAP.lane[0]?46:-46:0),pts=stub?all.slice(0,ROADMAP.stub):all;
+  out.push({a,b,stub,turn:path||!!(a.turning||b.turning),dim:!walked&&a!==here&&!ahead.has(a),pts,cells:pts.map(p=>[p[0]/S,p[1]/S])}); }
  return out; }
 /** The stops: a way on is a button, and reads as its signpost does. Camps and the party's own place are in the picture. */
 function roadMapStops(V){ const {trail,ahead,next,on,at,here}=V;
  return V.seen.map(r=>{ const [x,y]=at(r),me=r===here,walked=trail.includes(r),go=on==null&&next.includes(r.id),camp=r.type==='milestone'||r.type==='entrance';
   if(go&&signHidden(r))return ''; // Pitch Black: that ways lead on, not where
   const sign=walked||camp?null:extSignInfo(r);
-  const icon=camp?'':sign?sign.ic:{battle:'⚔',curio:'✦',treasure:'◆',rest:'☾'}[r.type]||'·';
+  const icon=camp?'':sign?sign.ic:{battle:'⚔',curio:'✦',treasure:'◆',rest:'☾',person:'☻'}[r.type]||'·';
   const lbl=r.type==='milestone'?Tx('Camp {x}',{x:r.camp||''}):sign?doorName(r.id):exteriorRoomTitle(r);
   const say=me?Tx('You are here'):r.id===on?Tx('Destination en route'):go?Tx('March to'):walked?Tx('Visited')
    :ahead.has(r)?Tx('Further on'):Tx('Passed by');
@@ -49,7 +49,7 @@ function renderExteriorMinimap(mm,_s){
    <span class="lg"><i class="sw here"></i>${Tx('Your lantern')}</span>
    <span class="lg"><i class="sw reach"></i>${Tx('Ways on')}</span>
    <span class="lg"><i class="sw turn"></i>${Tx('Turning')}</span>
-   <span class="lg lg-icons">⚔ ${Tx('foes')} · ✦ ${Tx('curio')} · ◆ ${Tx('stash')} · ☾ ${Tx('lean-to')}${
+   <span class="lg lg-icons">⚔ ${Tx('foes')} · ✦ ${Tx('curio')} · ◆ ${Tx('stash')} · ☾ ${Tx('lean-to')} · ☻ ${Tx('somebody')}${
      band===1?` · ✧ ${Tx('something glints')}`:''}</span>
   </div>
   ${ladderHTML(EXP.startCamp||0,EXP.camp||0)}`;

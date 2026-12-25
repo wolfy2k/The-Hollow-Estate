@@ -175,10 +175,17 @@ const TUNE={
   goodsKinds:['food','bandage','antivenom','oil'], peltGold:20, packBonus:{bandage:2,antivenom:2}, xpCap:.8,
   weeks:[1,2,0], stops:{careful:40,steady:60,hard:90}                   // For: weeks (0 = ongoing); Stress limit
  },
- // wagers by the camp fire (js/expedition-wager.js): stake = this share of what the camp paid, per kind; a won one gives it back twice
- // and an heirloom. from: the first camp whose fire offers one (a new player learns the road first)
+ // the gambler's wager (js/expedition-wager.js): stake = this share of what the last camp paid, per kind; a won one gives it back twice
+ // and an heirloom. from: the first camp behind which he may stand (a new player learns the road first)
+ // weight: how much oftener than anybody else he is met (1): about once a trip
  // rounds: the limit of "win the next fight", +1 for every campsPerRound camps, + hardMore against Hard foes; hp: % every hero must keep
- wager:{from:3, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
+ // people on the road (js/expedition-people.js): chance of one on a stretch, from the stretch behind Camp `from` on; gold x the
+ // road's loot scale
+ people:{from:1, chance:.7,
+  charcoal:{gold:45,food:1,light:40}, wounded:{bandage:1,stress:10}, messenger:{gold:100,light:4}, smuggler:{gold:70,legs:3},
+  scribe:{food:1,xp:1}, hurdy:{stress:12,ambush:.4,gold:35}, ferry:{gold:60,odds:[.4,.15,.2,.25]}, // crest or bust, trinket, gold, old boots
+  surgeon:{gold:60,stress:12,under:.8}, soldier:{food:2}},
+ wager:{from:3, weight:14, share:{quick:1,hard:1,whole:1}, rounds:3, campsPerRound:10, hardMore:2, hp:65},
  exterior:{
   // THE STRETCH between two camps (owner 2026-12-25, js/expedition-paths.js): a long calm way (campGap minus one stops) without foes on a
   // signpost, a short way with one fight or two, places to cross between them, and turnings: one stop off a way, one more leg of light

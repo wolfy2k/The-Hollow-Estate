@@ -84,7 +84,7 @@ function campRecordArrival(room){
  G.path=G.path||{best:0};
  const isBest=c>G.path.best;
  if(isBest){ G.path.best=c; EXP.newBest=true; EXP.crests+=TUNE.exterior.newBestCrests; }
- room.wagerDone=wagerArrive(c); // told by campArrivalFx, like a discovery
+ room.wagerDone=wagerArrive(c); room.escorted=escortArrive()||null; // told by campArrivalFx, like a discovery
  const found=discoverAtCamp(c); if(found)room.loc=found.id; // the fanfare (campArrivalFx) clears the mark
  save();
  return isBest;
@@ -100,8 +100,10 @@ function campArrivalFx(room,isBest){
  const first=worn?Txn(worn,'{n} hero is badly worn.','{n} heroes are badly worn.')+' ':'';
  SFX.coin(); burst(objectX(),L.objFloor-L.sprite*.5,30,'255,215,106',200,.8,3.4); gainAdd('gold',campPay(c));
  if(isBest)gainAdd('crest',TUNE.exterior.newBestCrests);
+ const e=room.escorted; delete room.escorted; if(e){ gainAdd('gold',e.gold); gainAdd('crest',1); }
  showEvent(isBest?Tx('Camp {camp} · new best',{camp:c}):Tx('Camp {camp}',{camp:c}),
-  last?Tx('Last camp of this expedition. Next time start here.'):first+Tx('Next camp: {x} crossroads.',{x:campGapText()}),
+  last?Tx('Last camp of this expedition. Next time start here.')
+   :first+(e?Tx('The old messenger is home, and pays.')+' ':'')+Tx('Next camp: {x} crossroads.',{x:campGapText()}),
   {icon:'tent',ms:6500,chips:gainTake()});
  wagerShow(room.wagerDone); delete room.wagerDone;
  if(found)discoveryFx(found);
@@ -183,7 +185,7 @@ async function restAtCamp(){
  if(!extAtCamp()||s.busy||EXP.over||s.ended)return;
  const room=EXP.map.rooms[EXP.room]; if(room.rested)return;
  room.rested=true; await restRoom(TUNE.exterior.restHeal);
- if(EXP&&!EXP.over){ wagerRoll(room); updateHUD(); save(); }
+ if(EXP&&!EXP.over){ updateHUD(); save(); }
  if(EXP&&!EXP.over&&!atLastCamp())tut('campNext',
    Tx('Now ride the carriage home with your spoils, or press on: every camp pays more than the last. But if the party falls, everything '
      +'carried is lost.'));
@@ -208,7 +210,7 @@ function campStakes(){
  const c=EXP.camp||0,best=(G.path&&G.path.best)||0,o=[],last=atLastCamp();
  o.push(...relicsHeld());
  if(EXP.loot.length)o.push(Txn(EXP.loot.length,'{n} named find','{n} named finds'));
- return {c,total:(EXP.gold||0)+wagerBack(),next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
+ return {c,total:EXP.gold||0,next:last?0:campPay(c+1),last,newBest:!last&&c+1>best,other:o.join(' · ')};
 }
 /** Nothing carried and no finds: a fresh start (setting out from a camp), so nothing to bank or risk. */
 function campEmptyHanded(k){ return k.total<=0&&!k.other; }
@@ -225,8 +227,7 @@ function campRideHomeHTML(){
  const banked=none?Tx('Nothing yet'):k.total>0?gFmt(k.total):k.other;
  const home=`<div class="cc-side cc-safe"><h3>${Tx('Ride home')}</h3><div class="cc-total">${banked}</div>
   <p class="cc-sum">${none?Tx('You carry nothing and have walked no road from this camp yet: riding home now ends the expedition '
-    +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}${
-    wagerBack()?' '+Tx('The stake comes back too.'):''}`}</p></div>`;
+    +'empty-handed.'):`${k.total>0&&k.other?k.other+'<br>':''}${Tx('Safe. Everything comes home.')}`}</p></div>`;
  return `${uiHead(`${Tx('Camp {c}',{c:k.c})} · ${k.last?Tx('The last camp of this expedition'):Tx('Ride home?')}`)}
   ${ladderHTML(EXP.startCamp||0,k.c)}
   ${k.last?`<p class="cc-alt">${Tx('The carriage goes no further. Next time the party can set out from here.')}</p>`:''}

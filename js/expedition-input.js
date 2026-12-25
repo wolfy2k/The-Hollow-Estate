@@ -108,7 +108,7 @@ document.addEventListener('keydown',e=>{ if(UI.screen!=='expedition'||!EXP)retur
    const hasRoadObj=isExterior()&&EXP.roadLeg&&EXP.roadLeg.eventKind==='curio'&&s.extRoadObj;
    // at a camp Enter never rides home (that ends the run): it highlights a board, a second Enter marches there
    if(extAtCamp()&&!s.curioChoice&&!hasRoadObj){ cycleDoor(1); return; }
-   if(s.curioChoice||hasRoadObj||((room.type==='curio'||room.type==='treasure'||room.type==='rest')&&!room.cleared))approachObject();} }
+   if(s.curioChoice||hasRoadObj||(roomHasThing(room)&&!room.cleared))approachObject();} }
 });
 /** ↑/↓ outside combat: highlight the next signpost board / door (every board is reachable, not only the outer two);
     Enter then marches there. The choice is announced for screen readers. */

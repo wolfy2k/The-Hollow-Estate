@@ -53,6 +53,7 @@
       [['control', 'skills'], () => DEV.skillChecks(step)],
       [['control', 'foes'], () => DEV.foeChecks(step)],
       [['road'], () => DEV.roadChecks(step)],
+      [['road', 'people'], () => DEV.peopleChecks(step)],
       [['road', 'wager'], () => DEV.wagerChecks(step)],
       [['errand'], () => DEV.smokeErrand(step)],
       [['mine'], () => DEV.smokeMine(step)],

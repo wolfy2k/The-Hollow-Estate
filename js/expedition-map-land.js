@@ -15,11 +15,11 @@ _campPic.src='assets/v-camp.webp';
 const _roadLand={key:'',cv:null,night:null,snow:false};
 function roadMapCanvas(){ const cv=document.createElement('canvas'),R0=ROADMAP; cv.width=R0.w*R0.px; cv.height=R0.h*R0.px;
  const c=cv.getContext('2d'); c.scale(R0.px,R0.px); return {cv,c}; }
-/** A way from stop to stop: leaves and arrives level, with the small bends of a real road. */
-function roadCurve(p,q,seed){ const m=(q[0]-p[0])/2,n=ROADMAP.steps;
+/** A way from stop to stop: leaves and arrives level, with the small bends of a real road (sag: how far it swings out on the way). */
+function roadCurve(p,q,seed,sag=0){ const m=(q[0]-p[0])/2,n=ROADMAP.steps;
  return Array.from({length:n+1},(_,i)=>{ const t=i/n,u=1-t,x=u*u*u*p[0]+3*u*u*t*(p[0]+m)+3*u*t*t*(q[0]-m)+t*t*t*q[0];
   const y=(u*u*u+3*u*u*t)*p[1]+(3*u*t*t+t*t*t)*q[1];
-  return [x,y+Math.sin(Math.PI*t)*(Math.sin(x*.09+seed)*3.2+Math.sin(x*.21+seed*2)*1.4)]; }); }
+  return [x,y+Math.sin(Math.PI*t)*(sag+Math.sin(x*.09+seed)*3.2+Math.sin(x*.21+seed*2)*1.4)]; }); }
 /** Snow with its drifts, in village cells. */
 function landSnow(c,W,H){ const sn=vSnowReady(),rnd=villageRng(77); c.fillStyle=VSTYLE.snowBase; c.fillRect(0,0,W,H);
  if(sn){ const k=6.4/sn.naturalWidth; c.save(); c.scale(k,k); c.fillStyle=c.createPattern(sn,'repeat');

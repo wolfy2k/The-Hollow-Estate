@@ -191,6 +191,7 @@
       expandCrossroads(nextId);
     }
     { const r = EXP.map.rooms[EXP.room]; if (r.type === 'milestone') campRecordArrival(r); }
+    if (p.person) meetPerson(p.person);
     if ((EXP.depth || 0) > 0 && !p.road) {
       showEvent('The Mountain Road', objectiveText());
     }
@@ -205,6 +206,14 @@
       await waitFor(() => EXP.combat && EXP.combat.phase === 'player', 15000);
     }
     updateHUD(); await sleep(80);
+  }
+
+  /** Stand before somebody: the first calm stop ahead becomes theirs (?fixture=exterior&start=5&person=smuggler). */
+  function meetPerson(who) {
+    const from = EXP.room, r = EXP.map.rooms[EXP.map.adj[from][0]];
+    Object.assign(r, { type: 'person', who, cleared: false, visited: true, curio: null, parent: from }); EXP.room = r.id; EXP.depth = r.depth;
+    if (who === 'gambler') wagerRoll(r, Math.max(1, stretchOf(r.depth)));
+    EXP.gold = Math.max(EXP.gold, 900); personPic(who); updateHUD(); return r;
   }
 
   /** ?fixture=curio[&hero=N&curio=N]: an interior curio, approached (the choices are showing, hero N is out). */
@@ -231,6 +240,6 @@
     return r;
   }
 
-  Object.assign(DEV, { buildAll, mineState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, runFixture });
+  Object.assign(DEV, { buildAll, mineState, toHub, toVillage, toEmbark, toExplore, toCombat, toSummary, toExterior, meetPerson, runFixture });
   window.__dev = { runFixture };
 })(window.DEV);

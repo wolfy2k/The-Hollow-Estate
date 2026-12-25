@@ -169,10 +169,10 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'long calm one, which burns the lantern down, and a short one with foes, who hold the better spoils. A dotted turning costs '
      +'one crossroads more and ends at a stash or a lean-to. The map (M) shows as much of it as the lantern lights, and keeps what '
      +'you have seen. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
-     +'and food, then ride home safely or press on. From Camp {wagerFrom} on the fire offers a wager, one on each expedition: win it and '
-     +'your stake comes back twice. '
+     +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the calm way with an offer: light, a map, a path, a wager. '
+     +'Take it or walk on. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
-     +'start there, at a lower camp, or from the village edge.',{wagerFrom:TUNE.wager.from})}</p>
+     +'start there, at a lower camp, or from the village edge.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '

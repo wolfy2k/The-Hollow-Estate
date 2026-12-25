@@ -162,6 +162,7 @@ catch { /* generated files: only AI edits this repo, so refresh instead of faili
   const room = new Set([...fnBody('scene-props.js', 'roomPropKind').matchAll(/[?:]'(\w+)'/g)].map(m => m[1]).filter(k => k !== 'boss'));
   const fe = foot('FOOT_EXT'), fr = foot('FOOT_ROOM');
   if (!fe.size || !fr.size || ext.size < 5 || room.size < 5) warn('could not parse object kinds / FOOT tables (check.mjs needs updating)');
+  ext.delete('person'); // one speaks to people from where the party stands: no errand
   for (const k of ext) if (!fe.has(k)) err('FOOT_EXT (js/scene-errand.js) has no entry for outdoor object kind ' + k);
   for (const k of room) if (!fr.has(k)) err('FOOT_ROOM (js/scene-errand.js) has no entry for room object kind ' + k);
 }

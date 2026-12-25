@@ -34,14 +34,17 @@
   next camp's pay it gives up.
 - The camp message (owner, 2026-12-23) shows the camp's pay as chips, like any other gain, and says only what is not on screen: worn heroes, how
   far the next camp is; at the last camp that the run ends here. New foes are never announced (owner, 2026-12-24).
-- **Wagers by the fire** (owner, 2026-12-24; `js/expedition-wager.js`, numbers `TUNE.wager`): from Camp 3 on, after the rest at a camp reached on this trip (never the first, never the last) the Rest card
-  becomes a wager; one can be taken per trip, an offer may be left. **Every wager is about a fight**: the owner saw that "arrive whole" and "burn no oil" could be won by walking round the foes (measured: 85 and
-  93 %). Now: *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes, the three-sword board, within 2 rounds more; the stretch ahead then has such a board), *whole* (win a fight, then arrive
-  with every hero alive and above 65 % HP). Fleeing any fight loses it; all end at the next camp.
-  Every stretch has foes on its short way and none on the calm one, so at the last fork after which one of the ways meets no more of them the game says "The wager needs a fight" (`wagerWarn`).
-  The stake is what the camp paid and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small line shows it, red when it is about to be lost. Riding home from that very camp
-  gives the stake back, any other way home leaves it. The player is told everything where it matters: the window says what counts, its button names the sum, the Pack repeats the rules while it runs.
-  Measured (careless / strong / a player who dodges fights once he has won one): quick 61 / 64 / 59 %, hard 50 / 54 / 60 %, whole 49 / 47 / 57 %; about +1,100 to +2,200 g over a campaign, bosses and deaths unchanged.
+- **People on the way** (owner 2026-12-25: "potkávat lidi by taky bylo fajn", "I would do all of them"; `js/expedition-people.js`, numbers `TUNE.people`, pictures `assets/p-*.webp`, how they were
+  painted: `docs/ART-PROMPTS-PEOPLE.md`). One at most between two camps, never before Camp 1, always at a stop of the calm way that would be empty; nobody twice on a trip. **One offer: take it or walk on.**
+  Gambler (the wager) · charcoal burner (light for gold or bread) · wounded traveller (his map uncovers this stretch and the next, for a bandage, or taken from him for stress) · old messenger (walks along, every
+  crossroads burns more, pays at the camp) · smuggler (a path straight to the camp, for gold) · scribe (XP for a ration, once a fight is won) · hurdy-gurdy man (calms; for free he may draw an ambush) · woman with a
+  hook (a basket bought unseen) · barber-surgeon (heals one hero fully, frightens him) · soldier (for food one foe fewer in the next signpost fight). In Flickering light only "Somebody" can be read.
+- **The wager** (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler: `js/expedition-wager.js`, numbers `TUNE.wager`): he stands behind Camp 3 or later, only where foes can still be reached, and
+  comes `weight` 14 times as often as anybody else (nearly every trip has him somewhere; whether the party goes his way is its choice). **Every wager is about a fight**: the owner saw that "arrive whole" and "burn
+  no oil" could be won by walking round the foes. *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes within 2 rounds more; the stretch ahead then has such a board), *whole*
+  (win a fight, then arrive with every hero alive and above 65 % HP). Fleeing any fight loses it; all end at the next camp. No stake comes back by riding home any more. At the last fork after which one of the
+  ways meets no more foes the game says "The wager needs a fight" (`wagerWarn`). The stake is what the last camp paid and leaves the purse at once; won, it comes back twice with a crest or a bust. The top bar's small
+  line shows it, red when it is about to be lost; the Pack repeats the rules.
 - The camp nudges the player to stay and risk: Ride Home / the carriage opens "Ride home?" (the ladder, then Press on +X beside Ride home Y;
   Stay at camp is the main button, at the run's last camp Ride Home is). Leaving by a signpost board NEVER asks: the Ride Home button already
   says what is safe and the top bar what the next camp pays. With nothing carried (a fresh start from

@@ -259,7 +259,7 @@ function milestones(ctx, hist) {
 }
 
 /** Keep every fight (fight.mjs) and how every wager by the fire ended ('won', 'lost', 'left' = went home first). */
-function recordAll(w) { const ctx = w.ctx, settle = ctx.wagerSettle, leave = ctx.wagerLeave; w.rec = []; w.wagers = [];
+function recordAll(w) { const ctx = w.ctx, settle = ctx.wagerSettle, leave = ctx.wagerLeave; w.rec = []; w.wagers = []; w.met = [];
   const note = (g, end) => w.wagers.push({ kind: g.kind, stake: g.stake, week: ctx.G.week, end });
   ctx.wagerSettle = won => { const r = settle(won); if (r) note(r.w, won ? 'won' : 'lost'); return r; };
   ctx.wagerLeave = () => { const g = ctx.EXP.wager; if (g) note(g, 'left'); return leave(); }; }
@@ -283,7 +283,7 @@ export async function oneCampaign(args, P, road, set, seed) {
       levels: ctx.G.roster.map(h => h.level + 1) });
     if ((wk - 1) % args.every === 0 || wk === args.weeks) rows.push(row(ctx, g, r));
   }
-  return { rows, hist, fights: w.rec, wagers: w.wagers, m: milestones(ctx, hist) };
+  return { rows, hist, fights: w.rec, wagers: w.wagers, met: w.met, m: milestones(ctx, hist) };
 }
 
 const MKEYS = ['smith3', 'guild3', 'capped', 'allHouses', 'stage1', 'stage2', 'mine', 'summit', 'bosses', 'best', 'level', 'gear', 'deaths',

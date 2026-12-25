@@ -9,6 +9,7 @@ const EXT_SIGN_META={
  curio:{ic:'✦',lbl:Tx('Curio'),col:'#8ce4d8'},
  treasure:{ic:'◆',lbl:Tx('Stash'),col:'#ffd76a'},
  rest:{ic:'☾',lbl:Tx('Lean-To'),col:'#ffc98c'},
+ person:{ic:'☻',lbl:Tx('Somebody'),col:'#f0cfa0'},
  milestone:{ic:'⛺',lbl:Tx('Camp'),col:'#fff1bc'},
  empty:{ic:'·',lbl:`${Tx('Quiet Track')} · ${Tx('calm')}`,col:'#c6d6e6'}
 };
@@ -30,6 +31,7 @@ function extSignFull(r){
   return {ic:'⚔'.repeat(th),lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
  if(r.type==='milestone'&&r.camp)return {...EXT_SIGN_META.milestone,lbl:`${Tx('Camp {camp}',{camp:r.camp})} · +${gFmt(campPay(r.camp))}`};
+ if(r.type==='person')return {...EXT_SIGN_META.person,lbl:PEOPLE[r.who].n};
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
  return EXT_SIGN_META[r.type]||EXT_SIGN_META.empty;
 }
@@ -40,7 +42,7 @@ function extSignHint(r){
 }
 /** Does this crossroads carry a roadside object (curio / strongbox / shelter / camp)? Deliberately ignores `cleared`:
     the signpost must not shift sideways when the party finishes with the object. */
-function extRoomHasObj(rm){ return !!rm&&(rm.type==='curio'||rm.type==='treasure'||rm.type==='rest'||rm.type==='milestone'); }
+function extRoomHasObj(rm){ return !!rm&&(roomHasThing(rm)||rm.type==='milestone'); }
 /** Where the signpost of a crossroads stands on screen (x, party at rest). */
 function extPostX(rm){ const obj=extRoomHasObj(rm)||(summitOn()&&rm.type==='boss'); // Krakonoš's seat stands right
  return PORTRAIT?VW*(obj?.22:.30):VW*(obj?.59:.68); }
@@ -245,7 +247,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
    // portrait: a longer plate runs under the boards; the flag there names the camp
    label=PORTRAIT||SHORT?Tx('Ride Home'):Tx('Camp {x}{x2}',{x:(room.camp||''),x2:(SHORT?` · ${Tx('Ride Home')}`:` · ${
      Tx('Ride Home (safe return)')}`)}); }
-  else if((room.type==='curio'||room.type==='treasure'||room.type==='rest')){
+  else if(room.type==='person'){ spent=!!room.cleared; kind='person'; label=PEOPLE[room.who].n; active=!spent; }
+  else if(roomHasThing(room)){
    spent=!!room.cleared; kind=room.type==='treasure'?'chest':room.type==='rest'?'shelter':extPropKind(room.curio||'');
    label=room.type==='treasure'?Tx('Roadside Stash'):room.type==='rest'?Tx('Hunter’s Lean-To'):findCurio(room.curio).n;
    active=!spent;
@@ -256,7 +259,8 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  const y=PORTRAIT?EFLOOR+42:FLOOR;
  if(x<-240||x>VW+240)return;
  const k=clamp(L.sprite/272,.52,1.08);
- const lyTop=Math.max(L.stageTop+28,y-250*k);
+ const rise=kind==='person'?personTop(room.who)+22:250; // a name hangs over a hat, not on it
+ const lyTop=Math.max(L.stageTop+28,y-rise*k);
  sceneLight(x,y-125*k,150*k,175*k,ctx.globalAlpha*alpha);
  if(interactive&&!spent){
   const hw=(roadObj?114:98)*k,rx=Math.max(0,x-hw),ry=Math.min(y-235*k,lyTop-24);
@@ -280,7 +284,7 @@ function drawExteriorObject(ctx,t,roomId,off,interactive,alpha=1,roadObjName=nul
  softGlow(ctx,RAMP_OBJSHADE,x,y+8,118,118*.18,.74);
  drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent);
  ctx.restore();
- if(interactive&&!spent)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s);
+ if(interactive&&!spent)extObjectLabel(ctx,t,label,x,y,k,kind==='milestone',hover,s,rise);
  ctx.restore();
 }
 /* Dispatch to the specific outdoor curio, shelter or camp art renderer. */
@@ -289,6 +293,7 @@ function drawExteriorPropByKind(ctx,t,kind,x,y,k,room,spent=false){
  else if(kind==='shrine')extPropShrine(ctx,t,x,y);
  else if(kind==='well')extPropWell(ctx,t,x,y);
  else if(kind==='shelter')extPropShelter(ctx,t,x,y);
+ else if(kind==='person')extPropPerson(ctx,t,x,y,k,room.who);
  else if(kind==='milestone'){ sceneLight(x-160*k,y-50*k,240*k,125*k,ctx.globalAlpha); extPropCamp(ctx,t,x,y,room.camp||1);
   } // camp fires light the tents
  else if(kind==='cairn')extPropCairn(ctx,t,x,y);

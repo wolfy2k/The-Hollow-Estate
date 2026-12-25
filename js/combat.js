@@ -143,6 +143,9 @@ async function enterRoomCombat(opts){ const s=scene();
  // a room the party fled keeps the same enemies and their wounds, less fledHeal of max HP: no free rerolls, no chip-and-return
  const comp=roadAmbush?enemyComposition({type:'battle'})
   :(room.fled&&room.fled.length?room.fled.map(f=>f.key):enemyComposition(room));
+ // a fed soldier went before them (expedition-people.js)
+ const ahead=!!EXP.vanguard&&!roadAmbush&&isExterior()&&comp.length>1&&!(room.fled&&room.fled.length);
+ if(ahead){ comp.pop(); EXP.vanguard=false; }
  const hpMul=roadAmbush?1:threatHpMul(room);
  const enemies=comp.map((k,i)=>makeEnemyUnit(k,i,hpMul));
  if(!roadAmbush&&room.fled&&room.fled.length)enemies.forEach((u,i)=>{ u.hp=Math.min(u.maxHp,room.fled[i].hp+Math.round(u.maxHp*TUNE.combat.fledHeal)); u.dispHp=u.hp; });
@@ -159,7 +162,8 @@ async function enterRoomCombat(opts){ const s=scene();
  }else{ const boss=room.type==='boss';
   showEvent(boss?(mission().foeName||place().bossBanner):isExterior()?Tx('Foes ahead'):Tx('Ambush'),
    boss?(mission().foeLine||place().bossLine):(isExterior()?[Tx('A small skirmish ahead.'),
-     Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]:
+     Tx('Something waits beside the crossroads.'),Tx('A hard fight waits at the crossroads.')][(room.threat||2)-1]
+     +(ahead?' '+Tx('The soldier was here before you: one foe fewer.'):''):
      foeNames(enemies)),{icon:boss?'skull':'swords',bad:true,ms:boss?0:FIGHT_INTRO});
   if(boss&&!mission().foeName)narrate(pickNarr('boss'),0,true);
  }

@@ -12,6 +12,7 @@ function signHidden(r,band=boardLight(r)){
 function darkKind(r){
  if(r.type==='battle'||r.type==='boss')return {ic:'⚔',lbl:Tx('Foes'),short:Tx('Foes'),col:'#c8a890'};
  if(r.type==='curio'||r.type==='treasure')return {ic:'✧',lbl:Tx('Something glints'),short:Tx('Glint'),col:'#c8c0a8'};
+ if(r.type==='person')return {ic:'☻',lbl:Tx('Somebody stands there'),short:Tx('Somebody'),col:'#c8b8a0'};
  const way=isExterior()?Tx('A track'):place().narr==='summit'?Tx('A way'):Tx('A room');
  return {ic:'·',lbl:way,short:isExterior()||place().narr==='summit'?way:Tx('Room'),col:'#b0bccb'}; }
 /** A road signpost as the light lets it read: in full from Bright up; Dim drops the Fit word and the gold; Flickering shows the

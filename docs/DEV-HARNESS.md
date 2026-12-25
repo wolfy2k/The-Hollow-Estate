@@ -34,7 +34,7 @@ throttles the CPU to approximate a phone. The pace keeper is off in dev sessions
 - `hub`: `&tab=roster|coach|upgrades|relief|graveyard` (opens that page on the map village), `&estate=1&done=N`.
 - `embark`, `explore[&party=alchemist,knight]` (the first heroes swapped to these classes; `&mission=<id>`, e.g. `adit` or `perkmistr` for the Drowned Mine, `steps`, `crosses`, `wolfroad`, `storm` or `krakonos` for the Summit), `summary`, `curio[&hero=N&curio=N]`, `stash[&hero=N]`.
 - `combat`: `&enemies=hound,ghoul&hp=1,.5,.3,1&stress=20,75,120,170`. The party: `&cls=knight,hussite,nun,witch` (front to back), `&level=5` (shown level), `&pick=3|4|5` (their fourth skill).
-- `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Hollow Estate and shows its sign; `estate=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`.
+- `exterior`: `&start=N&depth=N&camp=N` (`camp=5` discovers the Hollow Estate and shows its sign; `estate=1&camp=10` the Drowned Mine's), `&road=curio|ambush&curio=<name>`, `&person=gambler|charcoal|wounded|messenger|smuggler|scribe|hurdy|ferry|surgeon|soldier` (stand before them).
 
 ## In-game Dev menu (`js/dev-menu.js`)
 A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a small scrolling drawer of cheats for the screen you are on. Off for players:

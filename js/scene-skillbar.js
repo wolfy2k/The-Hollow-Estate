@@ -31,11 +31,12 @@ function combatBelt(u,C){ const rank=rankOf(u),items=combatProvs(u,C);
 /** What the party can do in this room or at this camp, as choice cards. */
 function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
  const go=(art,label,sub)=>out.push(actCard({art,main:true,act:'approachObject',label,sub}));
- if(extAtCamp()){ const gl=restLightGain(),bet=room.rested&&wagerOffer();
-  out.push(bet?wagerCard(bet):actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
+ if(extAtCamp()){ const gl=restLightGain();
+  out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
    label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
    sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')} · ${(gl>0?Tx('+{gl} light',{gl}):Tx('lantern full'))}`,
    title:Tx('Once per camp: heal and calm the party, and relight the lantern (at least {restTorchFloor} light)',{restTorchFloor:TUNE.exterior.restTorchFloor})})); }
+ if(open&&room.type==='person')out.push(actCard({art:'roster',main:true,act:'speakPerson',label:Tx('Speak'),sub:PEOPLE[room.who].n}));
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
  if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the Stash'):
    Tx('Loot the {strong}',{strong:place().strong}),ext?Tx('snowbound'):place().loot);
