@@ -70,6 +70,7 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .btn-offer>span{display:flex;gap:8px;font:400 calc(16px*var(--ts,1))/1.3 'Crimson Pro',Georgia,serif;color:#f0e4c4}
 .btn-offer i{flex:none;width:.7em;font-style:normal;font-weight:700;text-align:center}
 .btn-offer .pos i{color:#9fe8b0}.btn-offer .neg i{color:#ffab9e}
+.btn-offer s{color:#a89a80;text-decoration:line-through 1.5px #e0694a}.btn-offer span b{font-weight:700;color:#9fe8b0}
 .btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em;white-space:nowrap}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}

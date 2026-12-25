@@ -126,7 +126,7 @@
     await toExterior({ start: '4', depth: '1' }); EXP.torch = 100; const at = EXP.depth + 1;
     const foe = t => /** @type {any} */ ({ id: 99, type: 'battle', threat: t, depth: at }), camp = /** @type {any} */ ({ id: 98, type: 'milestone', camp: 5, depth: at });
     const hurt = (p, gear) => { partyHeroes().forEach(h => { h.weapon = h.armor = gear; h.hp = Math.max(1, Math.round(maxHp(h) * p)); }); return extSignInfo(foe(2)); };
-    if (extSignInfo(foe(3)).was || extSignInfo(camp).was) return 'crossed out with nobody met'; const was = [1, 2, 3].map(t => roadBoardFit(foe(t)).ratio);
+    if (extSignInfo(foe(3)).was || extSignInfo(camp).wasPay) return 'crossed out with nobody met'; const was = [1, 2, 3].map(t => roadBoardFit(foe(t)).ratio);
     EXP.vanguard = true; if (![1, 2, 3].every(t => roadBoardFit(foe(t)).ratio <= was[t - 1] * .801)) return 'the Fit forgets the soldier';
     const seen = new Set(), word = i => i.lbl.split(' · ')[0]; for (let n = 0; n < 60; n++) { const i = hurt(1 - n % 10 / 10, n / 10 | 0), old = FIT_LABELS.indexOf(roadBoardFit(foe(2), true).label); seen.add(old);
       if (word(i) !== FIT_LABELS[Math.max(0, old - 1)] || (i.was || '') !== (old ? FIT_LABELS[old] : '')) return `board "${i.lbl}", crossed out "${i.was}", want one step under ${FIT_LABELS[old]}`;
@@ -134,7 +134,12 @@
     EXP.vanguard = false; if (seen.size < 4) return 'words tried: ' + [...seen]; if (extSignInfo(foe(2)).was) return 'crossed out without him';
     if (roadBoardFit({ ...foe(2), eased: .7 }).ratio >= roadBoardFit(foe(2)).ratio) return 'where the party fled the foes are strong again';
     EXP.escort = { gold: 130, light: 4 }; const c = extSignInfo(camp), x = campPay(5); EXP.escort = null;
-    return (c.was === '+' + gFmt(x) && c.lbl.endsWith('+' + gFmt(x + 130))) || `camp board ${c.was} > ${c.lbl}`;
+    if (c.wasPay !== '+' + gFmt(x) || !c.lbl.endsWith('+' + gFmt(x + 130) + ' ◆')) return `camp board ${c.wasPay} > ${c.lbl}`;
+    for (const [kind, threats] of /** @type {any} */ ([['quick', '1,2,3'], ['hard', '3'], ['whole', '']])) { EXP.wager = { kind, camp: 4, stake: 200, prize: 'bust', n: 3 };
+      const on = [1, 2, 3].filter(t => { const i = extSignInfo(foe(t)), g = roadBoardGold(foe(t))[1]; return i.wasPay && i.bet && i.lbl.endsWith(`–${Math.round((g + 400) / 10) * 10}g ♟`); }).join();
+      if (on !== threats) return `wager "${kind}" shows its win on ⚔${on}`; EXP.torch = 30; if (extSignInfo(foe(3)).wasPay) return 'Dim light tells the gold'; EXP.torch = 100; }
+    EXP.wager = null; const r = await meet('smuggler'); personTake(0); const way = EXP.map.adj[EXP.room].find(i => i === r.path);
+    return (signTitle(EXP.map.rooms[way]) === 'Smuggler’s Path' && doorName(way).startsWith('Smuggler’s Path')) || 'her path has no name of its own';
   }
 
   async function peopleChecks(step) {

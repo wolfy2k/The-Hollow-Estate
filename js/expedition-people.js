@@ -29,7 +29,9 @@ const PEOPLE=/** @type {Record<string,Person>} */({
   about:()=>wagerGoal(EXP.map.rooms[EXP.room].wager),opts:()=>[wagerChoice()]},
  charcoal:{n:Tx('Charcoal burner'),say:Tx('“Forty winters I made fire out of trees. Yours is nearly out, dear. Hold it still.”'),
   opts:()=>{ const T=TUNE.people.charcoal,x=peoplePrice(T.gold),full=EXP.torch>=95?Tx('The lantern is full'):'',
-    gain=['+',Tx('{n} light',{n:T.light})],run=pay=>{ pay(); EXP.torch=clamp(EXP.torch+T.light,0,100); SFX.sparkle();
+    at=Math.round(EXP.torch),to=Math.min(100,at+T.light),
+    gain=['+',Tx('Light: {x}',{x:wasNow(at,to)}),torchBand()<3&&torchBand(to)>=3?Tx('signposts readable again'):''],
+    run=pay=>{ pay(); EXP.torch=clamp(EXP.torch+T.light,0,100); SFX.sparkle();
      return Tx('The lantern burns brighter: +{n} light.',{n:T.light}); };
    return [{t:Tx('Buy oil from her can'),fx:[gain,peopleGold(x)],why:full||peopleShort(x),
      run:()=>run(()=>{ EXP.gold-=x; })},
@@ -65,10 +67,10 @@ function worstHurt(){ return partyHeroes().filter(h=>h.hp<maxHp(h)*TUNE.people.s
 /** What the surgeon does for the hero in most need: for gold all of it, for nothing he only practises. */
 function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=Math.ceil(left*T.practice),who=heroT(h);
  const treat=(n,stress)=>{ h.hp+=n; addStress(h,stress,'the surgeon'); SFX.heal(); };
- return [{t:Tx('Let him treat {h}',who),fx:[['+',Tx('{h} is healed fully (+{n} HP)',{...who,n:left})],peopleGold(x),
+ return [{t:Tx('Let him treat {h}',who),fx:[['+',Tx('{h} is healed fully: {x} HP',{...who,x:wasNow(h.hp,maxHp(h))})],peopleGold(x),
    ['-',Tx('The patient takes {n} stress',{n:T.stress})]],why:peopleShort(x),
    run:()=>{ EXP.gold-=x; treat(left,T.stress); return Tx('{h} is whole again, and would rather not talk about it.',who); }},
-  {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds (+{n} HP)',{...who,n:half})],
+  {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds: {x} HP',{...who,x:wasNow(h.hp,h.hp+half)})],
    ['-',Tx('The patient takes {n} stress',{n:T.practiceStress})]],
    run:()=>{ treat(half,T.practiceStress); return Tx('“Interesting,” he says, far too often.'); }}]; }
 /** Nobody to cut: he sells a bandage. */
@@ -126,7 +128,9 @@ Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
     run:()=>{ partyHeroes().forEach(h=>addStress(h,T.stress,'the telling')); EXP.winXp=(EXP.winXp||0)+T.xp;
      return Tx('He writes it all down and does not look up once.'); }}]; }},
  hurdy:{n:Tx('Hurdy-gurdy man'),say:Tx('“I do not see you, but I hear people who have not slept. Sit. It is a short tune.”'),
-  opts:()=>{ const T=TUNE.people.hurdy,x=peoplePrice(T.gold),ease=['+',Tx('Every hero sheds {n} stress',{n:T.stress})];
+  opts:()=>{ const T=TUNE.people.hurdy,x=peoplePrice(T.gold),worst=partyHeroes().slice().sort((a,b)=>b.stress-a.stress)[0];
+   const ease=['+',Tx('Every hero sheds {n} stress',{n:T.stress}),worst.stress>0
+    ?Tx('{h}: {x}',{...heroT(worst),x:wasNow(Math.round(worst.stress),Math.round(Math.max(0,worst.stress-T.stress)))}):''];
    const play=()=>partyHeroes().forEach((h,i)=>{ const was=h.stress,pp=partyPos(i); h.stress=Math.max(0,h.stress-T.stress);
      const n=was-h.stress; if(n>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,Tx('−{n} stress',{n}),'#bcd8ff',24); });
    return [{t:Tx('Let him play'),fx:[ease,['-',Tx('The music carries far: an ambush on the way ahead is likelier')]],

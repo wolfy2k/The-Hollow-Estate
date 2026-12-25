@@ -22,18 +22,20 @@ function extSignInfo(r){
   return {ic:'✦',lbl:Tx('Go in')+(n?` · ${Txn(n,'{n} quest','{n} quests')}`:''),col:'#cdb8ff'}; }
  if(signHidden(r))return {ic:'?',col:'#b6d2ec',lbl:Tx('Unseen in the dark'),short:Tx('Unseen')};
  return signVeil(r,extSignFull(r)); }
-/** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). `was`: what it would say
-    without the help of somebody met on the road; it stands crossed out before the new word, like an old price. */
+/** A road board's signpost in full light: foes with their Fit and gold, finds with their hint (signVeil dims it). What somebody met on
+    the road has changed says also what it was, crossed out before the new like an old price: `was` the Fit word, `wasPay` the gold;
+    `bet`: the new gold is there only if the wager is won. */
 function extSignFull(r){
- if(r.type==='battle'){ const th=r.threat||2;
+ if(r.type==='battle'){ const th=r.threat||2,w=wagerPays(r),x=w?2*w.stake:0;
   // everything a win pays (loot + bonus purses)
-  const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10);
+  const g=roadBoardGold(r),r10=v=>Math.max(10,Math.round(v/10)*10),pay=n=>`+${r10(g[0]+n)}–${r10(g[1]+n)}g`;
   const fit=roadBoardFit(r),old=roadBoardFit(r,true); // the party as it is now: the word and colour of the embark Fit chip
-  return {was:old&&fit&&old.label!==fit.label?old.label:'',ic:'⚔'.repeat(th),
-   lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · +${r10(g[0])}–${r10(g[1])}g`,
+  return {was:old&&fit&&old.label!==fit.label?old.label:'',wasPay:w?pay(0):'',bet:!!w,ic:'⚔'.repeat(th),
+   lbl:(fit?fit.label:[Tx('Weak foes'),Tx('Foes'),Tx('Hard foes')][th-1])+` · ${pay(x)}${w?w.prize==='crest'?' ◆':' ♟':''}`,
    col:fit?FIT_COL[FIT_LABELS.indexOf(fit.label)]:['#ffe08c','#ffb07a','#ff8a78'][th-1]}; }
- if(r.type==='milestone'&&r.camp){ const x=campPay(r.camp),e=EXP.escort; // the old messenger pays there too
-  return {...EXT_SIGN_META.milestone,was:e?'+'+gFmt(x):'',lbl:`${Tx('Camp {camp}',{camp:r.camp})} · +${gFmt(x+(e?e.gold:0))}`}; }
+ if(r.type==='milestone'&&r.camp){ const x=campPay(r.camp),e=EXP.escort; // the old messenger pays there too, and a crest
+  return {...EXT_SIGN_META.milestone,wasPay:e?'+'+gFmt(x):'',
+   lbl:`${Tx('Camp {camp}',{camp:r.camp})} · +${gFmt(x+(e?e.gold:0))}${e?' ◆':''}`}; }
  if(r.type==='person')return {...EXT_SIGN_META.person, // at a turning nobody can tell who, until there
   lbl:r.turning?`${Tx('Somebody')} · ${Tx('a turning')}`:PEOPLE[r.who].n};
  const hint=extSignHint(r); if(hint)return {...EXT_SIGN_META[r.type],lbl:EXT_SIGN_META[r.type].lbl+' · '+hint};
@@ -72,12 +74,13 @@ function drawSignBoard(ctx,r,postX,by,tilt,bh,bw,hover,rec,interactive,s,lit=1){
  if(interactive&&doorsLive(s))s.doors.push({id:r.id,x:x0-4,y:y0-5,w:bw+8,h:bh+10});
  const k=hover||isMs?1:lit; sceneLight(x0+bw/2,by,bw*(.62+.16*k),bh*(1.1+.5*k),ctx.globalAlpha*(.62+.38*k));
  const O={x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title:rec<.85?signTitle(r):''};
- const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.col,O.title,
+ const key=[bw,bh,tilt,x0-postX,hover?1:0,k.toFixed(2),r.type,info.ic,info.lbl,info.was||'',info.wasPay||'',info.col,O.title,
    summitOn()?1:0,PORTRAIT?1:0].join('|');
  still(ctx,`board|${r.id}|${r.type}`,key,x0-14,y0-16,bw+28,bh+36,g=>paintSignBoard(g,O));
 }
-/** What is written big on a board: where it leads. */
-function signTitle(r){ return r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track')); }
+/** What is written big on a board: where it leads. A path bought from the smuggler goes by her name. */
+function signTitle(r){ if(isExterior()&&EXP.map.rooms[EXP.room].path===r.id)return Tx('Smuggler’s Path');
+ return r.type==='location'?r.roadName:r.roadName?Tx(r.roadName):(summitOn()?summitTrail(r):Tx('Forest Track')); }
 /** The board itself: plank, straps, snow and lettering. O: see drawSignBoard. */
 function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,isMs,hard,info,title}){
  ctx.save();
@@ -131,38 +134,44 @@ function paintSignBoard(ctx,{x0,x1,y0,y1,bw,bh,by,postX,tilt,tip,hover,k,isLoc,i
  if(title)drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover);
  ctx.restore();
 }
-/* Two-line board typography (road name and destination type). */
+/* Board typography: the road's name, under it what waits there (signRows: one line, or two when the gold needs its own). */
 function drawSignBoardText(ctx,title,info,x0,by,bh,bw,tip,hover){
-  const padL=20,padR=tip+8;
-  const maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2;
-  let fs=bh<36?11:(PORTRAIT?11.5:12.5);
+  const padL=20,padR=tip+8,maxTxt=bw-padL-padR,cxT=x0+padL+maxTxt/2,rows=signRows(ctx,info,maxTxt,bh),two=rows.length>1;
+  let fs=two?10.5:bh<36?11:(PORTRAIT?11.5:12.5);
   ctx.font=`700 ${fs}px Cinzel,serif`; ctx.textAlign='center';
   while(ctx.measureText(title).width>maxTxt&&fs>9.2){ fs-=.5; ctx.font=`700 ${fs}px Cinzel,serif`; }
   if(ctx.measureText(title).width>maxTxt){
-   while(title.length>5&&ctx.measureText(title+'…').width>maxTxt)title=title.slice(0,-1);
-   title+='…';
-  }
-  ctx.lineJoin='round'; ctx.lineWidth=2.6; ctx.strokeStyle='rgba(5,4,2,.85)';
-  ctx.strokeText(title,cxT,by-bh*.07);
-  ctx.fillStyle=hover?'#fff9e6':'#f4e8ce';
-  ctx.fillText(title,cxT,by-bh*.07);
-  drawSignWords(ctx,info,cxT,by+bh*.31,maxTxt,bh<36?10.5:(PORTRAIT?11:11.5),hover);
+   while(title.length>5&&ctx.measureText(title+'…').width>maxTxt)title=title.slice(0,-1); title+='…'; }
+  const ty=by-bh*(two?.15:.07);
+  ctx.lineJoin='round'; ctx.lineWidth=2.6; ctx.strokeStyle='rgba(5,4,2,.85)'; ctx.strokeText(title,cxT,ty);
+  ctx.fillStyle=hover?'#fff9e6':'#f4e8ce'; ctx.fillText(title,cxT,ty);
+  rows.forEach((row,i)=>drawSignRow(ctx,row,cxT,by+bh*(!two?.31:i?.4:.125),maxTxt,two?10:bh<36?10.5:PORTRAIT?11:11.5,
+   hover?'#ffd76a':info.col));
 }
-/** A board's second line: the icon of what waits there, then its words; what somebody met has changed stands crossed out before the new. */
-function drawSignWords(ctx,info,cx,ty,max,sf,hover){
- const col=hover?'#ffd76a':info.col,font=()=>{ ctx.font=`700 ${sf}px 'Crimson Pro',Georgia,serif`; };
- const at=info.was&&info.was[0]==='+'?info.lbl.lastIndexOf('+'):0;
- const parts=[[info.lbl.slice(0,at),0],[info.was||'',1],[info.lbl.slice(at),0]].filter(p=>p[0]);
- const wide=p=>ctx.measureText(p[0]).width+(p[1]?sf*.45:0),line=()=>wayMarkWidth(info.ic,sf*1.35)+4+parts.reduce((a,p)=>a+wide(p),0);
- font(); while(line()>max&&sf>8.6){ sf-=.5; font(); }
- let x=cx-line()/2; drawWayMark(ctx,info.ic,x,ty-sf*.32,sf*1.35,col); x+=wayMarkWidth(info.ic,sf*1.35)+4;
- ctx.textAlign='left';
- for(const p of parts){ const w=ctx.measureText(String(p[0])).width;
-  ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(String(p[0]),x,ty);
-  ctx.fillStyle=p[1]?'#a89a80':col; ctx.fillText(String(p[0]),x,ty);
-  if(p[1]){ ctx.strokeStyle='#e0694a'; ctx.lineWidth=1.5;
-   ctx.beginPath(); ctx.moveTo(x-1.5,ty-sf*.22); ctx.lineTo(x+w+1.5,ty-sf*.34); ctx.stroke(); }
-  x+=wide(p); }
+/** What a board says under its name, row by row: {t words, ic a mark, old crossed out, col}. An old value stands before the new one;
+    where gold old and new find no room beside the rest they take a line of their own, on a low board the old gold gives way.
+    \uFE0E: a crest or bust drawn as a sign, never as an emoji. */
+function signRows(ctx,info,max,bh){ const cut=info.wasPay?info.lbl.lastIndexOf(' · '):-1,words=cut<0?info.lbl:info.lbl.slice(0,cut);
+ const head=[{ic:info.ic},info.was&&{t:info.was,old:1},{t:words}].filter(Boolean); if(cut<0)return [head];
+ const [sum,prize]=info.lbl.slice(cut+3).split(' '),col=info.bet?'#ffd76a':'',was={t:info.wasPay,old:1},
+  pay=[info.bet&&{pic:'wager',col},{t:sum,col},prize&&{t:prize+'\uFE0E',col,k:prize==='◆'?.68:.9}].filter(Boolean);
+ const one=[...head,{t:'·'},was,...pay]; if(signRowWidth(ctx,one,9.4)<=max)return [one];
+ return bh>=33?[head,[was,...pay]]:[[...head,{t:'·'},...pay]]; }
+/** Width of one part of a row (k = its share of the letter size), and of the row. */
+function signPartWidth(ctx,p,sf){ if(p.t)ctx.font=`700 ${sf*(p.k||1)}px 'Crimson Pro',Georgia,serif`;
+ return p.ic?wayMarkWidth(p.ic,sf*1.35):p.pic?sf*1.2:ctx.measureText(p.t).width; }
+function signRowWidth(ctx,row,sf){ return row.reduce((a,p)=>a+signPartWidth(ctx,p,sf),(row.length-1)*sf*.32); }
+function drawSignRow(ctx,row,cx,ty,max,sf,col){
+ while(signRowWidth(ctx,row,sf)>max&&sf>8.6)sf-=.2;
+ let x=cx-signRowWidth(ctx,row,sf)/2; ctx.textAlign='left';
+ for(const p of row){ const w=signPartWidth(ctx,p,sf),ink=p.old?'#a89a80':p.col||col;
+  if(p.ic)drawWayMark(ctx,p.ic,x,ty-sf*.32,sf*1.35,ink);
+  else if(p.pic)ctx.drawImage(wayPic(p.pic,ink),x,ty-sf*.92,w,w);
+  else{ const y=ty-(p.k?sf*(1-p.k)*.3:0);
+   ctx.lineWidth=3; ctx.strokeStyle='rgba(6,4,2,.9)'; ctx.strokeText(p.t,x,y); ctx.fillStyle=ink; ctx.fillText(p.t,x,y); }
+  if(p.old){ ctx.strokeStyle='#e0694a'; ctx.lineWidth=1.5; ctx.beginPath();
+   ctx.moveTo(x-1.5,ty-sf*.22); ctx.lineTo(x+w+1.5,ty-sf*.34); ctx.stroke(); }
+  x+=w+sf*.32; }
  ctx.textAlign='center'; }
 /** The bare post of a signpost, with its iron, frost and the snow at its foot. */
 function paintSignPost(ctx,postX,topY,baseY,postH){

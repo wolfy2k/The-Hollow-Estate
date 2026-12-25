@@ -49,7 +49,7 @@ const PRE = `
  var L={stageTop:100,stageBot:600,spacing:100,sprite:200,objFloor:500,plateH:20};
  var __pos=()=>({x:0,y:0,scale:1});
  var heroPos=__pos, enemyPos=__pos, partyPos=__pos, enemyXs=a=>a.map(()=>0), fy=()=>0, cy=()=>0, UH=()=>100;
- var objectX=()=>0, objTopY=()=>0, portraitHTML=()=>'', uiBtn=()=>'';
+ var objectX=()=>0, objTopY=()=>0, portraitHTML=()=>'', uiBtn=()=>'', wasNow=()=>'';
  var intDoors=()=>[], intBackId=()=>-1, summitOn=()=>false;
  var errandIndex=()=>{ const e=__scene.errand; return e?EXP.party.indexOf(e.id):-1; }, errandLength=()=>100;
  var errandPose=()=>({}), errandMainPart=()=>({x:0,y:0,sc:1}), PARALLAX={};

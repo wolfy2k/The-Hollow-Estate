@@ -49,8 +49,9 @@
 - **The boards reckon with the people met** (owner 2026-12-25), like a new price beside the old one crossed out (`extSignFull` `was`). **The soldier makes the next signpost fight one step easier** (owner: not
   "one foe fewer", which did not always show): foes keep their number and lose HP and damage alike, just so much that the Fit word drops one step (`foesEase`, `TUNE.people.soldier.ease`; ~~Hard~~ Fair), so the
   board always shows him unless the fight is Comfortable already (those foes are weakened too). Settled when the fight starts (`Room.eased`): after a flight they are as weak. An ambush does not use him up.
-  The messenger's pay joins the camp's (~~+450g~~ +580g). **No tags or notes on boards**: "⚔ −1", "1 foe fewer" and "soldier included" all left the owner guessing. What the others do was already in the board
-  (light, HP, stress, map, path); the wager has its line in the top bar. The hurdy-gurdy man's ambush is not told: the party cannot know. The rewards and XP of a fight stay as they are.
+  The messenger's pay joins the camp's (~~+450g~~ +580g ◆); a wager that the fight itself decides joins the gold of the foes that count for it (`wagerPays`), behind the coins of the wager: it is won only in time.
+  The smuggler's way is a board of its own name. Offers of light, healing and calm show before and after the same way (`wasNow`). **No tags or notes on boards**: "⚔ −1", "1 foe fewer" and "soldier included" all left the owner guessing. What the others do was already in the board
+  (light, HP, stress, map). The hurdy-gurdy man's ambush is not told: the party cannot know. The rewards and XP of a fight stay as they are.
 - **The wager** (owner 2026-12-24, moved 2026-12-25 from the camp fire to the gambler: `js/expedition-wager.js`, numbers `TUNE.wager`): he stands behind Camp 3 or later, only where foes can still be reached, and
   comes `weight` 14 times as often as anybody else (nearly every trip has him somewhere; whether the party goes his way is its choice). **Every wager is about a fight**: the owner saw that "arrive whole" and "burn
   no oil" could be won by walking round the foes. *quick* (win your next fight within 3 rounds, +1 every 10 camps), *hard* (beat Hard foes within 2 rounds more; the stretch ahead then has such a board), *whole*

@@ -122,7 +122,8 @@ function doorName(id){ if(typeof id==='string'&&id.startsWith('loc:')){ const l=
  if(String(id)==='end')return Tx('The way home');
  const r=EXP.map.rooms[id]; if(!r)return Tx('Door');
  if(isExterior()){ const i=extSignInfo(r);
-  return `${r.roadName?Tx(r.roadName):Tx('Forest Track')} — ${i.lbl}${i.was?`, ${Tx('it was {x}',{x:i.was})}`:''}`; }
+  const was=[i.was,i.wasPay].filter(Boolean).join(', '),bet=i.bet?`, ${Tx('if you win the wager')}`:'';
+  return `${signTitle(r)} — ${i.lbl}${bet}${was?`, ${Tx('it was {x}',{x:was})}`:''}`; }
  if(intOn()&&id===intBackId(EXP.room))return Tx('Back to {roomTitle}',{roomTitle:roomTitle(r)});
  if(summitOn())return `${summitTrail(r)} — ${summitSignInfo(r).lbl}`;
  const sight=doorSight(r); // says what the plaque over the door shows
