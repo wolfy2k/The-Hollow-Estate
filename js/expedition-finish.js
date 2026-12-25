@@ -119,11 +119,13 @@ function forfeitSpoils(){
  EXP.gold=0; EXP.crests=0; EXP.busts=0; EXP.loot=[]; for(const k in EXP.prov)EXP.prov[k]=0;
  return p.length?Tx('lost with the party: {x}',{x:p.join(', ')}):Tx('nothing was carried');
 }
-/** The unused pack goes back to the storehouse (never above its limit). Returns the summary note ('' = nothing came back). */
-function returnPack(){ const p=[];
+/** The unused pack goes back to the storehouse. Returns the summary note: what came back, and what a full storehouse had no room for. */
+function returnPack(){ const back=[],lost=[];
  for(const k in PROVISIONS){ const n=Math.max(0,Math.floor(+EXP.prov[k]||0)); if(!n)continue;
-  G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+n); EXP.prov[k]=0; p.push(n+' '+PROVISIONS[k].n); }
- return p.length?Tx('Returned to the storehouse: {x}',{x:p.join(', ')}):''; }
+  const had=G.store[k]||0,now=Math.max(had,Math.min(storeCap(k),had+n)),put=now-had; G.store[k]=now; EXP.prov[k]=0;
+  if(put)back.push(put+' '+PROVISIONS[k].n); if(n>put)lost.push((n-put)+' '+PROVISIONS[k].n); }
+ return [back.length?Tx('Returned to the storehouse: {x}',{x:back.join(', ')}):'',
+  lost.length?Tx('No room left for: {x}',{x:lost.join(', ')}):''].filter(Boolean).join('<br>'); }
 /* Apply victory rewards, exterior depth bonuses and quest progression. */
 function finishRewards(m,ext,success){
  let reward=0,bonusCrests=0,bonusBusts=0,posted=[],first=null;
