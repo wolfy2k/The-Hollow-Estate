@@ -736,5 +736,5 @@ body .modal:has(.person-win){max-width:none;border-radius:0;border-width:1px 0 0
 @media (orientation:landscape) and (max-height:540px){
  .offers{grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:8px}.offer-off~.offer-row{grid-column:1/-1}.person-win .win-head{min-height:40px}
  /* large text on a small phone's side: every line counts, and the cross closes the sheet as well */
- .ts-big .modal:has(.person-win){width:66%;padding-bottom:5px}.ts-big .offers{margin-top:4px}.ts-big .person-win .foot{display:none}
+ .ts-big .modal:has(.person-win){width:66%;padding-bottom:5px}.ts-big .offers{margin-top:4px}.ts-big .modal-wrap:not(.over-bar) .person-win .foot{display:none}
 }

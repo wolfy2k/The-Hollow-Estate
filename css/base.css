@@ -74,7 +74,7 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .btn-offer>span{display:flex;gap:8px;font:400 calc(16px*var(--ts,1))/1.3 'Crimson Pro',Georgia,serif;color:#f0e4c4}
 .btn-offer i{flex:none;width:.7em;font-style:normal;font-weight:700;text-align:center}
 .btn-offer .pos i{color:#9fe8b0}.btn-offer .neg i{color:#ffab9e}
-.btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em;white-space:nowrap}
+.btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em}.btn-offer :is(.pos,.neg) small{white-space:nowrap}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
 .btn-group>.btn{flex:1 1 auto;min-width:0;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}

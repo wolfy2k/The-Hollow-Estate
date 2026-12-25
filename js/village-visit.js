@@ -9,7 +9,7 @@
 /* ---- The visitors ----
    n: name (s: a shorter one for the plate on the map) · came(at): the news · ok(): may they come now · come(): what they bring
    say(now): their words · about(now): what one should know, in plain words · opts(now): the choices {id, t title, fx what it gives
-   and costs, one thing a line: ['+' gain, '-' cost, '' to know; the words; a side note], btn, why it cannot be taken,
+   and costs, one thing a line: ['+' gain, '-' cost, '' to know; the words; a side note], why it cannot be taken,
    run(arg) does it and returns the news, rows() = pick one first (ask = the question): {arg, hero | t+d, btn, why}} */
 const VISITORS=/** @type {Record<string,Visitor>} */({
  carpenter:{n:Tx('Master carpenter'),s:Tx('Carpenter'),came:at=>Tx('A master carpenter waits {at}.',{at}),
@@ -22,22 +22,21 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
      :[['+',Tx('The next thing you build or upgrade stands at once, not next week')],
       ['+',Tx('Your builders stay free for one more job this week')],
       ['',Tx('You still pay the price of that job')]]),
-     visitPays({gold:x})],btn:Tx('Hire · {x}g',{x}),
+     visitPays({gold:x})],
     why:visitShort(x),run:()=>{ G.gold-=x; if(villageJob()){ villageJobWeek(); return ''; } visitData().job='now';
      return `−${x}g · ${Tx('The crew is ready: the next thing you build or upgrade stands at once')}`; }},
    {id:'advice',t:Tx('Ask for advice'),fx:[['+',Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)})],
-     ['',Tx('It still takes a week')],visitFree()],btn:Tx('Listen'),
+     ['',Tx('It still takes a week')],visitFree()],
     run:()=>{ visitData().job='cheap'; return Tx('The next thing you build or upgrade costs {n}% less',{n:visitPct(T.cut)}); }}]; }},
  monk:{n:Tx('Monk'),came:at=>Tx('A monk waits {at}.',{at}),
   ok:()=>G.roster.filter(h=>h.stress>=TUNE.visits.who.monk.stress).length>=2,
   say:()=>Tx('“I say mass for the dead every night. The living might like a turn.”'),
   opts:()=>{ const T=TUNE.visits.who.monk,n=T.stress,b=T.busts,news=()=>Tx('All heroes: −{n} stress',{n}); return [
-   {id:'all',t:Tx('A mass for the whole village'),btn:Tx('Ring the bell'),
+   {id:'all',t:Tx('A mass for the whole village'),
     fx:[visitCalm(n),['-',Tx('The builders pray too: you cannot start a building or an upgrade this week')]],
     why:villageJob()?Tx('The builders are at work: call them off first'):'',
     run:()=>{ visitStress(-n); visitData().mass=G.week; return news(); }},
    {id:'heroes',t:Tx('A mass for the heroes'),fx:[visitCalm(n),['',Tx('The builders keep working')],visitPays({busts:b})],
-    btn:Tx('Give {b} ♟',{b}),
     why:G.busts<b?Txn(b-G.busts,'Need {n} more bust','Need {n} more busts'):'',
     run:()=>{ G.busts-=b; visitStress(-n); return `−${b} ♟ · ${news()}`; }}]; }},
  thief:{n:Tx('Storekeeper'),came:at=>Tx('The storehouse was robbed. The storekeeper waits {at}.',{at}),
@@ -47,11 +46,11 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   about:now=>Tx('Stolen: {x}.',{x:visitGoods(now.goods)}),
   opts:now=>{ const c=TUNE.visits.who.thief.crests; return [
    {id:'hunt',t:Tx('Send a hero after the thief'),fx:[['+',Tx('All stolen supplies come back')],['+',costStr({crests:c})],
-     ['-',Tx('The hero you send cannot march until next week')]],btn:Tx('Choose a hero'),ask:Tx('Who goes after the thief?'),
+     ['-',Tx('The hero you send cannot march until next week')]],ask:Tx('Who goes after the thief?'),
     why:visitSpare().length?'':SHORT_WHY,rows:()=>visitSpare().map(h=>({arg:h.id,hero:h,btn:Tx('Send')})),
     run:id=>{ const h=heroById(id); h.resting=true; for(const k in now.goods)G.store[k]=Math.min(storeCap(k),(G.store[k]||0)+now.goods[k]);
      G.crests+=c; return `+${c} ◆ · ${Tx('{h} brings back the supplies and rests until next week',heroT(h))}`; }},
-   {id:'let',t:Tx('Let the thief go'),btn:Tx('Let it go'),
+   {id:'let',t:Tx('Let the thief go'),
     fx:[['+',Tx('All your heroes can march')],['-',Tx('The stolen supplies are lost')]],
     run:()=>Tx('The snow covers the tracks')}]; }},
  family:{n:Tx('Family on the run'),s:Tx('Family'),came:at=>Tx('A family on the run waits {at}.',{at}),
@@ -61,11 +60,11 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
    {id:'take',t:Tx('Take them in'),fx:[['+',Tx('In {w} weeks their eldest joins your heroes for free',{w:T.weeks})],
       ['+',Tx('Level {l}, with {q} good quirks',{l:visitHeirLevel()+1,q:T.quirks})],
       ['',Tx('They need a free place in the roster'),Tx('now {a} of {b}',{a:G.roster.length,b:rosterCap()})],
-      ['-',`${f} ${PROVISIONS.food.n.toLowerCase()}`,Tx('you have {x}',{x:G.store.food||0})]],btn:Tx('Give {f} food',{f}),
+      ['-',`${f} ${PROVISIONS.food.n.toLowerCase()}`,Tx('you have {x}',{x:G.store.food||0})]],
     why:miss>0?Tx('Need {n} more food',{n:miss}):'',
     run:()=>{ G.store.food-=f; visitData().heir=G.week+T.weeks;
      return `−${f} ${PROVISIONS.food.n.toLowerCase()} · ${Tx('Their eldest joins your heroes in {w} weeks',{w:T.weeks})}`; }},
-   {id:'guide',t:Tx('Show them the safe road'),btn:Tx('Show them'),
+   {id:'guide',t:Tx('Show them the safe road'),
     fx:[['+',costStr({gold:x})],visitFree()],
     run:()=>{ G.gold+=x; return `+${x}g · ${Tx('The family goes on by the safe road')}`; }}]; }},
  merchant:{n:Tx('Merchant'),came:at=>Tx('A merchant with a sledge waits {at}.',{at}),
@@ -75,7 +74,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   say:()=>Tx('“Silver, bone, saints. I ask no questions and I answer none.”'),
   opts:now=>{ const max=TUNE.visits.who.merchant.max; return [
    {id:'swap',t:Tx('Swap heirlooms'),fx:[['+',Tx('Crests become busts, or busts become crests')],
-     ['',Tx('One for one, up to {max}',{max}),Tx('you have {c} ◆ and {b} ♟',{c:G.crests,b:G.busts})]],btn:Tx('Choose'),
+     ['',Tx('One for one, up to {max}',{max}),Tx('you have {c} ◆ and {b} ♟',{c:G.crests,b:G.busts})]],
     ask:Tx('How many?'),
     why:Math.max(G.crests,G.busts)<2?Tx('Nothing to swap'):'',rows:()=>visitSwaps(max),
     run:arg=>{ const c=arg[0]==='c',n=+arg.slice(1); G.crests+=c?-n:n; G.busts+=c?n:-n;
@@ -83,7 +82,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
    ...now.wares.filter(id=>!G.trinkets.includes(id)).map((id,i)=>{ const t=TRINKETS.find(x=>x.id===id),own=visitTrinkets();
     return {id:'ware'+i,t:Tx('Trade for {n}',{n:t.n}),
     fx:[['+',t.d],['-',Tx('One of your trinkets that nobody wears'),Tx('you have {x}',{x:own.length})]],
-    btn:Tx('Choose'),ask:Tx('Which trinket do you give?'),why:own.length?'':Tx('No spare trinket'),
+    ask:Tx('Which trinket do you give?'),why:own.length?'':Tx('No spare trinket'),
     rows:()=>visitTrinkets().map(o=>({arg:o.id,t:o.n,d:o.d,btn:Tx('Give')})),
     run:o=>{ G.trinkets=G.trinkets.filter(x=>x!==o); G.trinkets.push(id); return Tx('{a} for {b}: a fair trade, says the merchant',
      {a:TRINKETS.find(x=>x.id===o).n,b:t.n}); }}; })]; }},
@@ -93,10 +92,10 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   opts:()=>{ const T=TUNE.visits.who.dice,x=visitGold(T.bet),w=visitGold(T.win),d=visitGold(T.debts),n=T.stress; return [
    {id:'bet',t:Tx('Play for it'),fx:[['+',Tx('{p}% chance: you win {x}g',{p:visitPct(T.chance),x:w-x})],
      ['-',Tx('{p}% chance: you lose {x}g',{p:visitPct(1-T.chance),x}),Tx('you have {x}',{x:costStr({gold:G.gold})})]],
-    btn:Tx('Bet · {x}g',{x}),why:visitShort(x),
+    why:visitShort(x),
     run:()=>{ const won=Math.random()<T.chance; G.gold+=won?w-x:-x;
      return won?`+${w-x}g · ${Tx('The dice are kind, which is suspicious')}`:`−${x}g · ${Tx('The dice are not kind')}`; }},
-   {id:'play',t:Tx('Let the heroes play'),fx:[visitCalm(n),visitPays({gold:d})],btn:Tx('Pay · {x}g',{x:d}),
+   {id:'play',t:Tx('Let the heroes play'),fx:[visitCalm(n),visitPays({gold:d})],
     why:visitShort(d),run:()=>{ G.gold-=d; visitStress(-n); return `−${d}g · ${Tx('All heroes: −{n} stress',{n})}`; }}]; }},
  soldier:{n:Tx('Old soldier'),came:at=>Tx('An old soldier waits {at}.',{at}),
   ok:()=>!!villageHouses().smith&&visitPupils().some(r=>!r.why),
@@ -104,13 +103,12 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   opts:()=>{ const T=TUNE.visits.who.soldier; return [
    {id:'train',t:Tx('Train one hero'),
     fx:[['+',Tx('One hero you choose: +{xp} XP',{xp:T.xp})],['-',Tx('The same hero: +{n} stress',{n:T.stress})]],
-    btn:Tx('Choose a hero'),ask:Tx('Who trains?'),
+    ask:Tx('Who trains?'),
     why:visitPupils().some(r=>!r.why)?'':Tx('Nobody can train now'),rows:visitPupils,
     run:id=>{ const h=heroById(id); h.xp+=T.xp; visitStress(T.stress,[h]);
      return Tx('{h} trains hard: +{xp} XP, +{n} stress',{...heroT(h),xp:T.xp,n:T.stress}); }},
    {id:'smith',t:Tx('A word with the smith'),
     fx:[['+',Tx('Weapons and armour at the Blacksmith cost {n}% less this week',{n:visitPct(T.cut)})],visitFree()],
-    btn:Tx('Agree'),
     run:()=>{ visitData().smith=G.week; return Tx('Weapons and armour cost {n}% less this week',{n:visitPct(T.cut)}); }}]; }},
  widow:{n:Tx('Widow'),came:at=>Tx('A widow waits {at}.',{at}),
   ok:()=>!!visitFallen(),
@@ -118,11 +116,11 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   say:now=>Tx('“{name} was mine. The letter said snow. It is always snow.”',{name:esc(now.fallen)}),
   opts:now=>{ const T=TUNE.visits.who.widow,x=visitGold(T.gold),name=esc(now.fallen.split(' ')[0]); return [
    {id:'pay',t:Tx('Pay what is owed'),fx:[visitCalm(T.stress),['+',costStr({busts:T.busts})],visitPays({gold:x})],
-    btn:Tx('Pay · {x}g',{x}),why:visitShort(x),
+    why:visitShort(x),
     run:()=>{ G.gold-=x; G.busts+=T.busts; visitStress(-T.stress);
      return `−${x}g · +${T.busts} ♟ · ${Tx('All heroes: −{n} stress',{n:T.stress})}`; }},
    {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you hire gets {name}’s level {l} weapon',{name,l:now.weapon})],
-     ['-',Tx('All heroes: +{n} stress',{n:T.refuse}),visitStressNow()]],btn:Tx('Turn her away'),
+     ['-',Tx('All heroes: +{n} stress',{n:T.refuse}),visitStressNow(T.refuse)]],
     run:()=>{ visitStress(T.refuse); visitData().gift=now.weapon;
      return `${Tx('All heroes: +{n} stress',{n:T.refuse})} · ${
       Tx('the next hero you hire gets a level {l} weapon',{l:now.weapon})}`; }}]; }}
@@ -163,11 +161,13 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
 function visitStress(n,hs=G.roster){ const top=TUNE.stress.resolve-1;
  hs.forEach(h=>{ h.stress=n<0?Math.max(0,h.stress+n):Math.max(h.stress,Math.min(top,h.stress+n)); }); }
 /** Lines of a choice (fx): calmer heroes, a price with what you have, no price at all. */
-const visitStressNow=()=>{ const s=G.roster.map(h=>Math.round(h.stress)),a=Math.min(...s),b=Math.max(...s);
- return a===b?Tx('now {a}',{a}):Tx('now {a} to {b}',{a,b}); };
-const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow()];
+/* the hero it matters most to stands for all: before and after */
+const visitStressNow=n=>{ const h=G.roster.slice().sort((a,b)=>b.stress-a.stress)[0]; if(!h)return '';
+ const was=Math.round(h.stress),top=TUNE.stress.resolve-1,to=n<0?Math.max(0,was+n):Math.max(was,Math.min(top,was+n));
+ return Tx('{h}: {x}',{...heroT(h),x:wasNow(was,to,n>0)}); };
+const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow(-n)];
 const visitPays=c=>['-',costStr(c),Tx('you have {x}',{x:costStr(Object.fromEntries(Object.keys(c).map(k=>[k,G[k]])))})];
-const visitFree=()=>['-',Tx('Nothing')];
+const visitFree=()=>['',Tx('It costs you nothing')];
 const visitGoods=g=>Object.keys(g).map(k=>`${g[k]}× ${PROVISIONS[k].n.toLowerCase()}`).join(', ');
 /** Half of every shelf, rounded down: what a thief takes. */
 function visitHalf(){ const out=/** @type {Record<string,number>} */({});
