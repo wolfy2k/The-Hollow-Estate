@@ -674,7 +674,7 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 /* the hero, whole and breathing (js/village-hero.js), and the words about them on the right */
 .hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px;margin-bottom:10px;
  grid-template-areas:"pt name prev next" "pt sum sum sum"}
-.hp-fig{grid-area:pt;align-self:center;display:block;margin-right:-6px}
+.hp-fig{grid-area:pt;align-self:center;display:block;pointer-events:none}
 .hp-name{grid-area:name;align-self:end}.hp-sum{grid-area:sum}
 .hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next;margin-left:-10px}
 .hp-name{display:flex;flex-direction:column;min-width:0}
@@ -686,6 +686,7 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 @keyframes rosSlide{from{transform:translateX(28px);opacity:.2}to{transform:none;opacity:1}}
 @media (max-width:760px){
  .ros-split{grid-template-columns:1fr}.ros-list,.ros-detail{padding:0 var(--mp) 16px 0}
+ .ros-detail{margin-left:calc(-1*var(--mp));padding-left:var(--mp)} /* room for a long weapon */
  .ros.open .win-more{display:none}
  .ros:not(.open) .ros-detail,.ros.open .ros-list{display:none}
  .ros-detail{border-left:0}
