@@ -13,6 +13,23 @@ let _modalOpener=null;
  *  map is left above it. `was` = it was full before this redraw and stays so. A longer window is full by itself. */
 function winFill(el,was=false){ el.classList.remove('win-full');
  if(el.scrollHeight<=el.clientHeight+1&&(was||el.offsetHeight>.75*el.parentElement.clientHeight))el.classList.add('win-full'); }
+/** Make the inside of `el` the same as that of `to`, touching only what is another: a window that is drawn again after a tap keeps
+ *  its pictures, its scroll and its focus, and the phone paints the few boxes that changed. A box about somebody else (`data-is`) is a
+ *  new box, and comes in as one. */
+function domPatch(el,to){ const was=[...el.childNodes],now=[...to.childNodes];
+ now.forEach((n,i)=>{ const o=was[i]; if(!o){ el.appendChild(n); return; } if(o.isEqualNode(n))return;
+  if(o.nodeName!==n.nodeName||/^(INPUT|SELECT|TEXTAREA)$/.test(n.nodeName)){ o.replaceWith(n); return; }
+  if(n.nodeType!==1){ o.nodeValue=n.nodeValue; return; }
+  if(o.getAttribute('data-is')!==n.getAttribute('data-is')){ o.replaceWith(n); return; }
+  for(const a of [...o.attributes])if(!n.hasAttribute(a.name))o.removeAttribute(a.name);
+  for(const a of n.attributes)if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+  domPatch(o,n); });
+ was.slice(now.length).forEach(n=>n.remove()); }
+/** Is this the village page `html` draws, open already? Then it is only brought up to date. */
+function modalPatch(old,html,bar){ const v=old&&old.closest('.over-bar')&&old.firstElementChild; if(!v||!v.dataset.vh)return false;
+ const t=document.createElement('template'); t.innerHTML=html; const n=/** @type {any} */(t.content.firstElementChild);
+ if(!n||!n.dataset||n.dataset.vh!==v.dataset.vh)return false;
+ domPatch(old,t.content); old.parentElement.dataset.bar=bar; return true; }
 /** THE way to open a window: whatever else is open is put away first (villageAlone, roadPanelsOff), so no opener has to
  *  remember it. Only on a computer the Notice Board stays, beside the window (boardBeside).
  *  In the village the two bars are a fixed frame: every window opens between them (.over-bar), both stay in use, and the bottom bar
@@ -24,7 +41,8 @@ function modal(html,bar='',ask=false){ const hub=UI.screen==='hub',frame=hub&&!a
  const full=had&&old.classList.contains('win-full');
  const fa=/** @type {any} */(document.activeElement),inM=had&&old.contains(fa),fk=inM&&fa.dataset&&fa.dataset.act?[fa.dataset.act,fa.dataset.a1,fa.dataset.a2]:null;
  if(!had)_modalOpener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
- $('#modal-root').innerHTML=`<div class="modal-wrap${frame?' over-bar':''}" data-act="modalBackdrop"${
+ if(!frame||!modalPatch(old,html,bar||'page'))
+  $('#modal-root').innerHTML=`<div class="modal-wrap${frame?' over-bar':''}" data-act="modalBackdrop"${
   frame?` data-bar="${bar||'page'}"`:''}><div class="modal" role="dialog" aria-modal="${!frame}"
   tabindex="-1">${html}</div></div>`; barMark();
  const m=$('#modal-root .modal'); if(m){ if(frame)m.classList.add('win-full'); else winFill(m,full); const hd=m.querySelector('h2'); if(hd){ hd.id='modal-title'; m.setAttribute('aria-labelledby','modal-title'); }

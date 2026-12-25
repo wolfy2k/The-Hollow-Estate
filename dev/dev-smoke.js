@@ -1132,8 +1132,9 @@
       const kf = /** @type {any} */ ($('.vwk.vhero').getAnimations()[0].effect).getKeyframes()[0].transform;
       const x0 = +kf.match(/translate\(([-\d.]+)px/)[1] / villageGeo().cs;
       if (!villageGeo().portrait && !(x0 > V_U0)) return 'returning heroes did not start on the road: ' + x0.toFixed(2);
-      render(); if (walking() || idle() !== 2) return `re-render mid-walk replayed the walk: ${walking()} walking, ${idle()} idle`;
-      _vAtFire.clear(); render(); // reload with no houses after an expedition: they simply stand at the fire
+      const them = $$('.vwk.vhero'); render(); // a tap somewhere meanwhile: they walk on, nobody starts again
+      if (walking() !== 2 || !them.every(e => e.isConnected)) return `re-render mid-walk replayed the walk: ${walking()} walking, ${idle()} idle`;
+      _vAtFire.clear(); _vPage = null; render(); // reload with no houses after an expedition: they simply stand at the fire
       if (walking() || idle() !== Math.min(4, G.roster.length)) return 'after reload heroes did not wait at the fire';
       await DEV.toVillage({}); G.roster[0].resting = true; render(); UI.vReturn = [G.roster[0].id, G.roster[1].id]; render();
       const hid = /** @type {HTMLElement|null} */ ($(`.vidle[data-a1="${G.roster[0].id}"]`));

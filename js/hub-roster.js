@@ -44,7 +44,7 @@ function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.leve
 function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
  const hp0=maxHp(h); h.level++; h.hp=Math.min(maxHp(h),h.hp+maxHp(h)-hp0);
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
- const head=$('#modal-root .hp-head'); if(head)head.classList.add('lvl-flash');
+ const head=$('#modal-root .hp-head'); if(head){ void head.offsetWidth; head.classList.add('lvl-flash'); } // again, also twice in a row
  toast(Tx('{h} reaches Level {level}',{...heroT(h),level:shownLevel(h)})); }
 /** Choose the fourth skill (index 3, 4 or 5, the master): free, any time the hero is in the village and has the level. */
 function pickSkill(id,i){ const h=heroById(id),n=+i;

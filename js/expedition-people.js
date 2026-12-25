@@ -176,11 +176,9 @@ function personOpts(who){ const all=PEOPLE[who].opts(),main=all.filter(o=>!o.alt
     screen is wide). Their line on the message panel goes, and a second tap of the same finger takes nothing. */
 function speakPerson(){ const r=personHere(); if(!r||scene().busy)return; SFX.click(); const P=PEOPLE[r.who],opts=personOpts(r.who);
  MSG.line=null; msgSync();
- modal(`<div class="vmodal person-win">${uiHead(P.n)}<p class="person-say">${P.say}</p>${
-   P.about?`<p class="person-ask">${P.about()}</p>`:''}
-  <div class="offers" style="--n:${opts.length}">${opts.map((o,i)=>uiOffer({...o,act:'personTake',a1:i,
-   brief:!!o.why&&opts.some(x=>x.alt&&!x.why)})).join('')}</div>
-  ${uiFoot([{label:Tx('Walk on'),act:'closeModal',flat:true}])}</div>`); tapHold($('#modal-root .modal-wrap')); }
+ modal(uiPerson({n:P.n,say:P.say,about:P.about?P.about():'',
+  offers:opts.map((o,i)=>({...o,act:'personTake',a1:i,brief:!!o.why&&opts.some(x=>x.alt&&!x.why)})),
+  foot:uiFoot([{label:Tx('Walk on'),act:'closeModal',flat:true}])})); tapHold($('#modal-root .modal-wrap')); }
 /** Take the offer: it is done, a line says what came of it, and they have nothing more to say. */
 function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who],o=personOpts(r.who)[+i];
  closeModal(); if(!o||o.why)return;

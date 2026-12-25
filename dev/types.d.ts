@@ -269,7 +269,7 @@ interface VisitState {
   seen: string[]; last: number; job?: 'now' | 'cheap'; mass?: number; smith?: number; heir?: number; gift?: number; came?: string;
 }
 interface VisitRow { arg: string; hero?: Hero; t?: string; d?: string; after?: number; xp?: number; btn: string; why?: string }
-interface VisitOpt { id: string; t: string; fx: string[][]; btn: string; why?: string; run: (arg?: any) => string; ask?: string; rows?: () => VisitRow[] }
+interface VisitOpt { id: string; t: string; fx: string[][]; why?: string; run: (arg?: any) => string; ask?: string; rows?: () => VisitRow[] }
 interface Visitor {
   n: string; s?: string; came: (at: string) => string; ok: () => boolean; come?: () => Record<string, any>;
   say: (now: any) => string; about?: (now: any) => string; opts: (now: any) => VisitOpt[];

@@ -559,33 +559,20 @@ body.reduce-motion .vidle .vwk-fig{animation:none}
 @media (hover:hover) and (pointer:fine){.vvisit:hover svg{filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}}
 body.reduce-motion .visit-p{animation:none}
 /* the same figures in the window (large) and on the Notice Board (small) */
-.visit-pic,.visit-ic{display:flex;align-items:flex-end;justify-content:center;flex:none}
-.visit-pic{--cs:200px;min-width:84px}
-.visit-ic{--cs:78px}
+.visit-ic{--cs:78px;display:flex;align-items:flex-end;justify-content:center;flex:none}
 .visit-note{display:block;color:var(--gold2)}.visit-note:first-child{margin-bottom:8px}
-.visit-do{margin:12px 0 0}.visit-ask{margin:16px 0 6px;color:var(--parch)}
-/* the choices side by side, a hairline between them; the buttons stand on one line at the foot */
-.visit-one{margin:14px 0 8px;color:#cdbf9f;font-size:var(--fs-meta)}
-.visit-opts{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));border-top:1px solid var(--bar-rule)}
-.visit-opt{display:flex;flex-direction:column;padding:14px 18px 6px;border-left:1px solid var(--bar-rule)}
-.visit-opt:first-child{padding-left:0;border-left:0}.visit-opt:last-child{padding-right:0}
-.visit-opt h3,.visit-do{color:var(--gold2)}
-.visit-opt .act{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:14px}
-.visit-opt .act .btn{width:100%}.visit-opt .act .need{color:#ffd76a;font-size:var(--fs-meta)}
-.visit-fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:8px 0 0;font-size:calc(16px*var(--ts,1));line-height:1.35}
-.visit-fx dt{font-size:var(--fs-meta);line-height:1.55}.visit-fx dd{display:flex;flex-direction:column;gap:3px;margin:0;color:#f0e4c4}
-.visit-fx dt.pos{color:#9fe8b0}.visit-fx dt.neg{color:#ffab9e}.visit-fx dd.inf{color:#b9ad94}
-.visit-fx dd .small{display:inline-block}
-.vmodal[data-vh=visit] .pg-list>.pg-up{margin-top:0}.vmodal[data-vh=visit] .pg-list>.pg-up:first-child{border-top:0}
-.visit-about{margin:6px 0 0;font-size:calc(16px*var(--ts,1))}
-.visit-top{display:flex;align-items:center;gap:16px;margin-bottom:4px}
-.visit-top .vm-about{margin:0;font-size:calc(16px*var(--ts,1))}
-@media (max-height:460px){ .visit-pic{--cs:104px;min-width:60px}.visit-one{margin:4px 0}.visit-opt{padding-top:8px}.visit-opt .act{padding-top:8px} }
+.visit-ask{margin:0 0 6px;color:var(--parch)}.visit-wait{margin-top:10px}
+/* the window: the sheet of the people on the road (.person-win, css/expedition.css) standing on the bottom bar, only as high as its offers */
+.modal-wrap.over-bar:has(.person-win){align-items:flex-end;background:rgba(3,5,8,.3)}
+body .over-bar .modal:has(.person-win){height:auto;max-height:100%}
+.person-top{display:flex;align-items:center;gap:14px}.person-pic{--cs:112px;display:flex;align-items:flex-end;justify-content:center;flex:none}
+@media (orientation:landscape) and (max-height:540px){ .person-pic{--cs:84px}.ts-big .over-bar .visit-wait{margin-top:4px}
+ .ts-big .over-bar .offers:has(>:nth-child(3)){grid-template-columns:1fr} }
+.person-win .pg-list>.pg-up{margin-top:0}.person-win .pg-list>.pg-up:first-child{border-top:0}
 @media (max-width:620px){
- .visit-opts{grid-template-columns:1fr}
- .visit-opt,.visit-opt:first-child,.visit-opt:last-child{padding:12px 0 14px;border-left:0}.visit-opt+.visit-opt{border-top:1px solid var(--bar-rule)}
- .vmodal[data-vh=visit] .pg-row{grid-template-columns:minmax(0,1fr) auto}.vmodal[data-vh=visit] .pg-row .pg-mid{grid-area:2/1/3/3;display:flex;flex-flow:row wrap;align-items:center;align-content:flex-start;gap:2px 16px}
- .vmodal[data-vh=visit] .pg-stat{flex:none}.vmodal[data-vh=visit] .pg-bar{flex:none;width:84px}
+ .person-win .pg-row{grid-template-columns:minmax(0,1fr) auto}
+ .person-win .pg-row .pg-mid{grid-area:2/1/3/3;display:flex;flex-flow:row wrap;align-items:center;align-content:flex-start;gap:2px 16px}
+ .person-win .pg-stat{flex:none}.person-win .pg-bar{flex:none;width:84px}
 }
 /* graveyard crosses and the waiting coach: overlays on the house art, same box as the art */
 .vgraves,.vcoachx{position:absolute;left:50%;bottom:calc(var(--cs)*.04);width:calc(var(--cs)*2.42);transform:translateX(-50%);

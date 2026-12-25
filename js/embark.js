@@ -252,6 +252,7 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
 function embarkModal(){ villageShutBoard(); // it shows the same quests and needs the whole width, also on a computer
  ensureMission(); const m=MISSIONS.find(x=>x.id===UI.mission);
  const slots=normParty(),ids=partyIds(),cnt=ids.length; partyAhead(ids.map(heroById).filter(Boolean));
+ if(m.mode==='exterior')departAhead(startCampChoice());
  const packed=Object.values(UI.prov).reduce((s,v)=>s+(+v||0),0);
  const strained=ids.map(id=>heroById(id)).filter(h=>h&&(h.stress>=TUNE.stress.near||h.affliction));
  const extMode=m.mode==='exterior';

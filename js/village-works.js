@@ -32,10 +32,10 @@ function worksPlans(){ const T=TUNE.works.sites,room=worksFreePlots().length,bus
   return {id,img:W.img,n:W.n,d:W.d,c:built?T[id].cost:workCost(id),full:T[id].cost,built,site:villageSiteId()===id,
    why:built?'':room?busy:Tx('No free plot')}; }); }
 /** The map pieces of the worksites: a lit plot while placing or moving, a site built or being built. An unbuilt plot is plain forest. */
-function worksMapHTML(geo){ const lit=worksLit();
- return vPlotSpots(geo).map(p=>{ const id=worksAt(p.plot);
-  return id?worksSiteHTML(id,p,geo):lit.includes(p.plot)?worksLitHTML(p,geo):''; }).join('')
-  +worksWorkersHTML(geo); }
+function worksPieces(geo){ const lit=worksLit();
+ return [...vPlotSpots(geo).map(p=>{ const id=worksAt(p.plot);
+  return id?['house '+id,worksSiteHTML(id,p,geo)]:['plot '+p.plot,lit.includes(p.plot)?worksLitHTML(p,geo):'']; }),
+  ['workers',worksWorkersHTML(geo)]]; }
 /** A plot lit for placing or moving: tap it to build (or move) here. */
 function worksLitHTML(p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plotH*cs,mv=!worksIsSite(UI.vPlace);
  const say=mv?Tx('Move the {house} to plot {x}',{house:workName(UI.vSel||''),x:p.plot+1}):Tx('Build on plot {x}',{x:p.plot+1});

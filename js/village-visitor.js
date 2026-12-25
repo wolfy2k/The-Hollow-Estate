@@ -74,13 +74,6 @@ function visitNeed(){ const now=visitNow(); if(!now)return [];
   {fig:`<span class="visit-ic">${visitFigures(now.k)}</span>`,lvl:true})]; }
 
 /* ---- The window ---- */
-/** What a choice gives and what it costs, one thing a line: first the gains, then the price, then what is good to know. */
-function visitFxHTML(fx){ return `<dl class="visit-fx">${[['+',Tx('Gain'),'pos'],['-',Tx('Cost'),'neg'],['','','inf']].map(([k,lab,cls])=>{
- const ls=fx.filter(f=>f[0]===k); return ls.length?`<dt class="${cls}">${lab}</dt><dd class="${cls}">${ls.map(([,t,note])=>
-  `<span>${t}${note?` <span class="small">(${note})</span>`:''}</span>`).join('')}</dd>`:''; }).join('')}</dl>`; }
-/** One of the choices, side by side (below each other on an upright phone): its name, gains and costs, the button at its foot. */
-const visitOptHTML=o=>`<section class="visit-opt"><h3 class="cz">${o.t}</h3>${visitFxHTML(o.fx)}
-  <div class="act">${needText(o.why)}${uiBtn({label:o.btn,act:o.rows?'visitPick':'visitTake',a1:o.id,disabled:!!o.why})}</div></section>`;
 /** A hero's way to the next level, before and after `n` XP. */
 function visitXpHTML(h,n){ const p=xpProgress(h),to=Math.min(p.need,p.have+n);
  const x=wasNow(p.have,to),c=p.need;
@@ -88,22 +81,23 @@ function visitXpHTML(h,n){ const p=xpProgress(h),to=Math.min(p.need,p.have+n);
 /** One row to pick from: what it is, what it means, its button. */
 const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>${t}</b><span class="small">${d}</span></div>
   <div class="act">${uiBtn({size:'sm',...btn,disabled:!!why})}${needText(why)}</div></div>`;
-function visitPickHTML(o){ return `<h3 class="cz visit-do">${o.t}</h3>${visitFxHTML(o.fx)}
- <h3 class="cz visit-ask">${o.ask}</h3><div class="pg-list">${o.rows().map(r=>{
+function visitPickHTML(o){ return `<h3 class="cz visit-ask">${o.ask}</h3><div class="pg-list">${o.rows().map(r=>{
  const btn={label:r.btn,act:'visitTake',a1:o.id,a2:r.arg};
  return r.hero?pgRow(r.hero,pgStress(r.hero,r.after,true)+(r.xp?visitXpHTML(r.hero,r.xp):''),
    `<div class="act">${uiBtn({size:'sm',...btn,disabled:!!r.why})}${needText(r.why)}</div>`,!!r.why)
   :visitRowHTML(r.t,r.d,btn,r.why); }).join('')}</div>`; }
-function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),about=V.about?V.about(now):'',
-  step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why),
-  wait=Tx('They wait until next week.'),none=now.k==='thief'?Tx('No answer: the supplies stay lost.'):Tx('No answer: nothing changes.');
- modal(`<div class="vmodal" data-vh="visit">${uiHead(V.n)}
-  ${step?visitPickHTML(step):`<div class="visit-top"><span class="visit-pic">${visitFigures(now.k)}</span><div>
-   <p class="vm-about">${V.say(now)}</p>${about?`<p class="visit-about">${about}</p>`:''}</div></div>
-  <p class="visit-one">${Tx('Choose one. Then they leave.')}</p>
-  <div class="visit-opts" style="--n:${opts.length}">${opts.map(visitOptHTML).join('')}</div>`}
-  ${step?uiFoot([{label:Tx('Back'),act:'visitPick',a1:''}],{info:`<span>${wait}</span><span>${none}</span>`})
-   :`<p class="small">${wait} ${none}</p>`}</div>`); }
+/** What an offer gives, what it costs, then what is good to know. */
+const visitFx=fx=>['+','-',''].flatMap(k=>fx.filter(f=>f[0]===k));
+/** The same sheet as for people on the road (uiPerson), with the visitor's figure beside their words: on the map they are tiny.
+ *  An offer that needs a hero, a trinket or a number asks for it on a second page. */
+function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),step=opts.find(o=>o.id===UI.visitStep&&o.rows&&!o.why);
+ const none=now.k==='thief'?Tx('No answer: the supplies stay lost.'):Tx('No answer: nothing changes.');
+ modal(step?uiPerson({n:step.t,vh:'visit',body:visitPickHTML(step),
+   foot:uiFoot([{label:Tx('Back'),act:'visitPick',a1:'',flat:true}])})
+  :uiPerson({n:V.n,vh:'visit',pic:visitFigures(now.k),say:V.say(now),about:V.about?V.about(now):'',
+   offers:opts.map(o=>({t:o.t,fx:visitFx(o.fx),why:o.why,act:o.rows?'visitPick':'visitTake',a1:o.id})),
+   foot:`<p class="small visit-wait">${Tx('They wait until next week.')} ${none}</p>`}));
+ tapHold($('#modal-root .modal-wrap')); }
 /** Tap on the figure, the board's tile or the Road Gate's reminder. */
 function villageVisit(){ if(_vSwallow||UI.vBuild||!visitNow())return; SFX.click(); UI.visitStep='';
  const now=visitNow(); if(!now.told){ now.told=true; save(); } visitModal(); }
