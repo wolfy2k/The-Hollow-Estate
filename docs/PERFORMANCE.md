@@ -37,6 +37,8 @@ fight where foes wait (`asInFight`), the mountains of the next region and all fo
 - A new object needs nothing: if `drawExteriorObject` / `drawRoomObject` draws it with `campBake`, it is ready in time. A new source of foes goes into `foePool` (`combat.js`).
 - A long piece of work is a generator: `yield` after every few milliseconds of it. `runSteps` does it all at once where that is really wanted.
   Called like a plain function a generator does nothing at all; `check` fails on that.
+- The party's own figures are lined up while it packs (`partyAhead`). On stage the line keeps to the pace of the phone (`aheadPace`): a frame that comes
+  late after work was done shortens the next slices, frames in time lengthen them.
 - When the party is faster than the line: a sprite is shown as drawn and gets one layer of light a frame, a figure steps in a moment later, a room is finished at once.
 - An enemy's painting is unpacked by the browser beside the game (`pressPicJob`: a fetched file, `createImageBitmap`). Only over http; on `file://` a canvas
   does it in the frame, so **measure trips over http** (`python3 -m http.server`), as players get them.
@@ -79,12 +81,13 @@ Off in dev sessions; `?pace=1` turns it on.
 | village at rest, main thread | 210 to 310 ms a second | 7 to 19 ms a second |
 | village, render passes a frame | 28 | 7 |
 
-Second round, one trip on the same emulated phone (road, ambush, camp 1; then two rooms indoors), longest stretch in which the game answers nothing:
+Second round, trips on the same emulated phone. Longest stretch in which the game answers nothing (setting out: longest pause between two frames):
 | | before | after |
 |---|---|---|
 | the fight opens, in an estate room / in a mine room | 226 ms / 429 ms | 65 ms / 87 ms |
 | after the win | 160 to 175 ms | 55 to 60 ms |
 | the way to camp 1 | 150 to 160 ms | 57 to 61 ms |
+| setting out, first 3 s on the road / the next 3 s | 0.67 to 0.73 s / 70 to 80 ms | about 0.4 s / 20 to 30 ms |
 | camp 1, gradients / paths a frame | 42 / 260 | 15 / 76 |
 | the stage laid out when a fight opens | 2 times | once |
 
