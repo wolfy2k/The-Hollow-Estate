@@ -15,7 +15,8 @@ Repository setting it needs, once: **Settings → Pages → Build and deployment
 Major = `VERSION_MAJOR`, raised by hand in `deploy.yml` at a milestone (to start again at `2.0`, set the offset to minus the next run number).
 Which commit is in a version: the repository's Actions → Deploy, the run's summary shows the number.
 
-The game reads them with `gameVersion()` and `gameBuilt()` (`js/ui.js`; the time in the player's own zone) and shows both on the title and in Settings. Saves do not depend on it.
+The game reads them with `gameVersion()` and `gameBuilt()` (`js/ui.js`; the time in the player's own zone) and shows both on the title and in Settings.
+Opening Settings asks the server for the page once (`checkVersion`) and compares the numbers: "Up to date", or a button "Update to 1.125"; offline neither. Saves do not depend on it.
 A script loaded in another way than a tag in `index.html` (a future language pack, `js/i18n.js`) gets no print.
 
 Try it here: `node tools/site.mjs 9.9`, then serve `.tmp/site`.

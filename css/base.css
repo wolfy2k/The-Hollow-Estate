@@ -530,6 +530,7 @@ body.reduce-motion .res .pop{animation:none}
 .set-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:9px 0;border-top:1px solid var(--bar-rule)}
 .set-lab{flex:1 1 130px}.set-row .btn-group{flex:0 0 140px}.set-row .set-wide{flex:1 1 100%}
 .set-note{flex:1 1 100%}
+.set-upd{display:flex;align-items:center;min-height:44px}
 .set-ver{margin-left:6px;color:var(--gold)}
 .motion-ask{
  --mp:14px;position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:160;

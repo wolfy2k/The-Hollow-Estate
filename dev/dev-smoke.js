@@ -904,6 +904,16 @@
       if (asked.length !== 1 || updating || !$('#modal-root .set-list')) return 'asked ' + asked.length + ', still updating: ' + updating;
       const said = $('#toast').textContent; closeModal(); return /server/.test(said) || 'said: ' + said;
     });
+    await step('settings: the version row offers Update only when the server has a newer one', async () => {
+      await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); const w = /** @type {any} */ (window), real = [w.fetch, w.updateAvailable];
+      const meta = /** @type {HTMLMetaElement} */ ($('meta[name="game-version"]')), was = meta.content, out = [];
+      const serve = v => () => v ? Promise.resolve(new Response(`<meta name="game-version" content="${v}">`)) : Promise.reject(new Error('offline'));
+      try { w.updateAvailable = () => true; meta.content = '1.99';
+        for (const v of ['1.130', '1.99', '1.98', '']) { w.fetch = serve(v); showSettings(); await DEV.sleep(60);
+          const b = $('.set-upd [data-act="updateGame"]'); out.push((b ? 'button ' : '') + $('.set-upd').textContent.trim()); closeModal(); }
+      } finally { [w.fetch, w.updateAvailable] = real; meta.content = was; newestVersion = ''; closeModal(); }
+      return out.join() === 'button Update to 1.130,Up to date,Up to date,' || out.join();
+    });
     await step('road gate: the suggested party is calm and in its best ranks; too few heroes lead to the Stagecoach', async () => {
       await DEV.toVillage({ best: '4', freeze: '1' }); while (G.roster.length < 6) G.roster.push(newHero('knight'));
       G.last = null; G.roster.forEach((h, i) => { h.stress = i === 1 ? 120 : 0; h.resting = false; h.work = null; h.affliction = null; }); gotoEmbark();
