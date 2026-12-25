@@ -120,6 +120,8 @@
   }
 
   async function peopleChecks(step) {
+    await step('people: everybody stands alive, swaying at a pace of his own', () => {
+      const still = Object.keys(PEOPLE).filter(id => !IDLE_POSE[id]); return !still.length || 'no idle: ' + still; });
     await step('people: one at most on a stretch, on the calm way, at a turning or among foes, everybody sooner or later', placeCheck);
     await step('people: every offer opens from the dock, takes its price, gives what it says, once', offerCheck);
     await step('people: the sheet shows what the party has, answers at once, takes no accidental tap', sheetCheck);
