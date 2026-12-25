@@ -2,7 +2,7 @@
 
 Read this before drawing anything new. The look is drawn at runtime and stays so; the rule is only **who does the work, and how often**.
 
-## The seven rules
+## The nine rules
 1. **Motion is never baked.** No flipbooks, no sets of frames. A figure in motion is posed on the GPU for the frame that shows it (the figure press).
 2. **What stands still is painted once.** Vectors, gradients and words go into a *still* and are copied until something about them changes.
 3. **A frame has a budget**, counted in what the graphics chip gets to do, not in our milliseconds: screens painted, and *jobs*. Our own code took 3 ms of a
@@ -11,9 +11,13 @@ Read this before drawing anything new. The look is drawn at runtime and stays so
 5. **Nothing runs unseen.** A loop or an animation ends when its screen is left or drawn anew.
 6. **No frame prepares anything.** What the party meets next (a find, a camp, a room, a foe) is painted while it still walks there, a few milliseconds at
    a time between frames (`scene-ahead.js`). One object with its brushwork and light costs a phone 100 to 200 ms: nobody may meet that in one frame.
-
 7. **No image file is drawn onto a canvas.** `picOf(src)` (`pictures.js`) keeps it unpacked. An `<img>` nobody drew for a moment is thrown away by the
    browser and unpacked again *in the middle of the frame* that draws it next: 230 ms at every crossroads, for the snow of the road map.
+8. **No frame paints a crowd of shapes.** The game says a thousand fills in 5 ms; the browser then draws them for 50 ms or more. So a slice of time does not
+   bound such work: a big picture is a generator that hands out a hundred or two of its shapes a step, one step a frame (a job that returns `null` ends its slice).
+9. **What stands far away is not painted anew for a few pixels.** The stage is a little higher or lower in a fight, with larger text, with the bar of the browser.
+   A picture whose cache key holds the exact height is then painted again in the very frame in which the fight opens. `extLike(map,kind,h)` gives the one that is
+   there, up to a tenth off, and it is drawn at the size asked for.
 
 ## What a drawing costs
 Measured with the canvas really on the GPU (Chrome, below), 40 to 200 of each in a frame. This is time of the browser's drawing process, not ours:
@@ -58,6 +62,11 @@ list of drawings, one a frame. All in one frame, as it was before, is a freeze a
 into view (it runs the object's drawing code once into nowhere, which tells the sprites it needs), the rooms next door, also with the measures of a
 fight where foes wait (`asInFight`), the mountains of the next region and all foes `foePool` names.
 - A new object needs nothing: if `drawExteriorObject` / `drawRoomObject` draws it with `campBake`, it is ready in time. A new source of foes goes into `foePool` (`combat.js`).
+- **The figure press** (`pressWarm`) is made ready in the same line, first of all, from the title on: its programs are compiled beside the game and pressed once
+  unseen. Its canvas gets its full size *before* its WebGL context (`pressRoom`) and only ever grows: setting `width` or `height` of a WebGL canvas makes the page wait until
+  the graphics chip has done everything it was given so far (`PGL.grown` counts it, it should stay 0).
+- **The saved game** is made ready while the title shows (`savedAhead`): the same jobs, run as if the save were loaded. **The village** is painted while the
+  summary is read (`villageAhead`). **The summit** paints the landscape of the clearings next door (`summitAhead`), the road that of the next region (`extCountryAhead`).
 - A long piece of work is a generator: `yield` after every few milliseconds of it. `runSteps` does it all at once where that is really wanted.
   Called like a plain function a generator does nothing at all; `check` fails on that.
 - The party's own figures are lined up while it packs (`partyAhead`). On stage a slice of it is done right after each frame (`aheadFrame`), a
@@ -79,6 +88,8 @@ fight where foes wait (`asInFight`), the mountains of the next region and all fo
   ends. Keep it in a set and cancel it (`villageWalksEnd`). The same for an animation whose keyframes are all alike.
 - A `requestAnimationFrame` loop that only looks whether it has work. Start it when there is some, let it end when there is none (`snowWake`, `tween`).
 - `ctx.filter`, `shadowBlur`, `getImageData` in a frame: the canvas leaves the GPU, or waits for it.
+- A question to the campaign inside a loop over trees or pixels (`vPlotSpots`, `worksCleared`, `villageData`): the forest of the village asked 22 000 times
+  who had cleared which plot, two thirds of its painting time. Ask once, before the loop (`vClearing(geo)` returns a function that only calculates).
 
 ## The pace keeper (`scene-quality.js`)
 The last resort, for a phone slower than expected, or one that got warm and slowed itself down: after about 120 slow frames the stage is painted at 1.25, then
@@ -93,6 +104,8 @@ Nothing is sent anywhere by itself. While it is off no function is wrapped; whil
   own work and still many late frames: the painting or the GPU is, so look for painted screens (`frameCost`), not for slow functions.
 - *WORST STUTTERS*: `game code + page layout + painting / GPU`, then what ran in the late frame, and in the frame before it: a canvas painted in one
   frame is often paid for in the next. `painted X`: a still was painted, `ahead X`: a job of the line, `figures`: the figure press, `late X`: not ready in time.
+- *late frames* are those one and a half times as long as a frame at 60 Hz. Some phones switch between 60 and 120 pictures a second by themselves; measured by the shortest frame,
+  a calm 60 looked like 25 % late.
 - *EVERY HALF MINUTE*: the fourth number is how long the same little sum takes. If it grows with the minutes, the phone is warm and has slowed down.
 - *page layout* is told only by Chrome (`long-animation-frame`); elsewhere it hides in the last number.
 A new heavy function gets its name in `DSTAT_WORK`.
@@ -101,7 +114,7 @@ A new heavy function gets its name in `DSTAT_WORK`.
 - `npm run check` fails on an endless CSS animation of anything but `transform` / `opacity`, or one with a filter or blend mode (exception: `/* check-ok */`
   on the first line of the rule).
 - `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, at every camp and find, in a room and in a fight, what
-  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
+  all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that no frame paints a crowd of shapes (`crowd`: a fight opens, a new region, up the summit, Continue), that Continue and the way home find everything painted, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
 - `jobs`, `strokes` and `files` in `BUDGET` stand for the drawing process (all canvases together). The other numbers cannot see it.
 - **The drawing process itself, on a machine without a GPU**: a usual headless Chrome draws 2D canvases on the processor and tells nothing about it. A whole
@@ -154,6 +167,19 @@ processor time a frame:
 | drawing process: standing / at camp / walking / fight | 9.9 / 12.2 / 16.0 / 8.9 ms | 4.1 / 6.8 / 9.6 / 6.0 ms |
 | filling the pixels: standing / at camp / walking / fight | 131 / 163 / 233 / 147 ms | 59 / 133 / 132 / 129 ms |
 | longest step of the road map | 140 to 197 ms | 1.7 ms |
+
+Fifth round, led by the second report from the same phone: 60 frames a second everywhere, up to depth 34, and no slowing down in eleven minutes. What was left were single freezes where
+something was met cold or anew. Phone-sized, canvas on an emulated GPU, CPU slowed four times:
+| | before | after |
+|---|---|---|
+| Continue in a camp at depth 16: longest frame / our own part of it | 633 / 664 ms | 333 / 260 ms |
+| home from the summary, into the village: longest frame / our own part | 950 / 932 ms | 333 / 184 ms |
+| a fight opens on the road: longest frame / our own part | 500 to 533 / 473 to 513 ms | 167 to 183 / 13 to 92 ms |
+| shapes in the frame in which a fight opens, road / summit | 1526 / 1701 | 145 / 340 |
+
+What was behind them: the figure press compiled its programs and grew its canvas in the first frame that needed it; the ground of the village was painted on arrival and asked the
+campaign's state for every tree; mountains, wooded ridges and the summit's ground were painted anew because a fight's stage is a few pixels higher or lower.
+On the phone the same freezes were 292, 217 and 58 ms. The price: the title and the summary now have a few late frames, while nobody does anything there.
 
 The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

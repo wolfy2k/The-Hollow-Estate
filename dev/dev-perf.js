@@ -79,6 +79,26 @@
     for (const k of ['drawImage', 'createPattern']) { const f = back[k] = C[k];
       C[k] = function (...a) { if (a[0] instanceof HTMLImageElement) got.add(a[0].src.split('/').pop()); return f.apply(this, a); }; }
     try { await work(); } finally { Object.assign(C, back); } return [...got]; }
+  /** The most shapes any one frame paints (fills, strokes and clips, on every canvas) while `work` runs and `after` ms longer: '' if fewer than
+   *  SHAPES, else how many and who painted them. The game says a thousand of them in 5 ms, but the browser then draws them for ten times
+   *  as long, so the clocks of the game's own code do not show it. The dearest frame today is the first after Continue in a camp (460 on a
+   *  phone, 650 on a wide screen); the freezes it is here for had 1500 to 3100. */
+  const SHAPES = 1000;
+  async function crowd(work, after = 700) { const C = CanvasRenderingContext2D.prototype, back = {}; let n = 0, most = 0, who = '', at = '', on = true;
+    for (const k of ['fill', 'stroke', 'clip']) { const f = back[k] = C[k];
+      C[k] = function (...a) { if (++n === SHAPES) at = (new Error().stack || '').split('\n').slice(2, 7).map(l => (/at (?:async )?([\w.]+) /.exec(l) || [])[1]).filter(Boolean).join(' < ');
+        return f.apply(this, a); }; }
+    const tick = () => { if (n > most) { most = n; who = at; } n = 0; if (on) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    try { await work(); await sleep(after); } finally { on = false; Object.assign(C, back); }
+    return most < SHAPES ? '' : `${most} shapes in one frame, by ${who}`; }
+  /** How often are these functions of the game called while `work` runs? */
+  async function calls(names, work) { const W = /** @type {any} */ (window), real = {}, n = {};
+    for (const k of names) { const f = real[k] = W[k]; n[k] = 0; W[k] = (...a) => { n[k]++; return f(...a); }; }
+    try { await work(); } finally { Object.assign(W, real); } return n; }
+
+  /** Wait until the road's backdrop is kept: this one, not the one of an earlier trip (the first frame may be long in coming here). */
+  function roadKept() { delete BG_READY.road; return waitFor(() => bgKept('road'), 8000); }
+
   /** Is a frame within its budget? true, or what is over it. */
   function within(cost, max) { const over = Object.keys(max).filter(k => cost[k] > max[k]);
     return !over.length || over.map(k => `${k} ${cost[k]} > ${max[k]}`).join(', ') + ' a frame (docs/PERFORMANCE.md)'; }
@@ -128,7 +148,7 @@
     await step('frame budget: every camp and every find by the road', async () => {
       await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
       for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);
-        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await waitFor(() => bgKept('road'), 4000); const r = within(await frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
+        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await roadKept(); const r = within(await frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
       Object.assign(room, keep); return !bad.length || bad.join('; '); });
     await step('made ready ahead: nothing on the road, in the rooms or among the foes is first painted in view', async () => {
       const bad = [], see = async (where, things) => { for (const [name, set] of things) { const r = await shownLate(set); if (r) bad.push(`${where}, ${name}: ${r}`); } };
@@ -150,8 +170,29 @@
         if (AHEAD.late > late) return `${m}: ${AHEAD.late - late} not ready`;
         if (keys.size !== 1) return `${m}: the stage was laid out ${keys.size} times: ${[...keys].join(' then ')}`; }
       return true; });
+    await step('upright phone: a fight, a new stretch of country, the way up the summit: never a crowd of shapes in one frame', async () => {
+      await DEV.toExterior({}); hideGuide(); if (await drain()) return 'never ready';
+      const fight = await crowd(async () => { DEV_ACTS.ambush(); await waitFor(() => EXP.combat, 15000); }); if (fight) return 'ambush: ' + fight;
+      await DEV.toExterior({ depth: '3' }); hideGuide(); if (await drain()) return 'never ready';
+      const land = await crowd(() => { EXP.depth = 4; }); if (land) return 'the next region: ' + land;
+      await DEV.toExplore({ mission: 'steps' }); hideGuide(); const to = EXP.map.adj[EXP.room][0]; // up into the storm, where a fight waits
+      Object.assign(EXP.map.rooms[to], { type: 'battle', cleared: false, peak: true }); stageAhead(); if (await drain()) return 'never ready'; AHEAD.missed.length = 0;
+      const up = await crowd(async () => { void moveToRoom(to); await waitFor(() => EXP.combat, 30000); });
+      return up ? 'summit: ' + up : summitBand() !== 2 ? 'nothing tested: band ' + summitBand() : !AHEAD.missed.length || 'painted in view: ' + AHEAD.missed; });
+    await step('Continue: the saved game is made ready while the title shows, and opens without a word of painting left', async () => {
+      await DEV.toExterior({ camp: '1' }); hideGuide(); save(); exitToTitle(); canvasesLost(); AHEAD.q.length = 0; const grown = PGL.grown;
+      savedAhead(); if (G || EXP) return 'the save stayed open behind the title'; const stuck = await drain(); if (stuck) return stuck;
+      const late = AHEAD.late; AHEAD.missed.length = 0; const n = await crowd(() => { continueGame(); hideGuide(); });
+      if (n) return n; if (UI.screen !== 'expedition') return 'on ' + UI.screen; if (AHEAD.missed.length) return 'painted in view: ' + AHEAD.missed;
+      return AHEAD.late > late ? `${AHEAD.late - late} not ready` : PGL.grown === grown || 'the canvas of the press grew: everything waits for the graphics chip'; });
+    await step('home: the village is painted while the summary is read, and its ground asks nothing of the campaign tree by tree', async () => {
+      await waitFor(() => vSnowReady(), 8000); await DEV.toExplore({}); villageTerrainLost(); finishExpedition(true);
+      const n = await calls(['worksCleared', 'villageData'], async () => { await drain(); }); if (AHEAD.q.length) return 'never ready';
+      if (n.worksCleared > 40 || n.villageData > 400) return `the ground asked for the campaign's state ${JSON.stringify(n)}`;
+      const m = await calls(['villageDrawTerrain'], () => { returnToVillage(); });
+      return UI.screen !== 'hub' ? 'not home: ' + UI.screen : !m.villageDrawTerrain || 'the ground was painted again on arrival'; });
     await step('frame budget: the road, standing and walking', async () => {
-      await DEV.toExterior({}); await sleep(300); await drain(); await waitFor(() => bgKept('road'), 4000);
+      await DEV.toExterior({}); await sleep(300); await drain(); if (!await roadKept()) return 'standing: the backdrop is never kept';
       const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
       const walk = within(await walkCost(), BUDGET.walk); if (walk !== true) return 'walking: ' + walk;
       EXP.depth = 9; await sleep(300); storm(); const deep = within(await walkCost(), BUDGET.walk); return deep === true || 'walking in a storm: ' + deep; });
@@ -209,6 +250,7 @@
       if (a.every((x, i) => x.sum === b[i].sum)) return 'nobody moved in a second';
       pressLost(); if (PATLAS.size) return 'part textures kept after a lost context';
       if (!await waitFor(() => heroSlots(C).every(s => s && s.fig && s.sig), 20000)) return 'not pressed again after a lost context';
+      if (PGL.grown) return `the canvas of the press grew ${PGL.grown} times: each time everything waits for the graphics chip (pressRoom)`;
       return PATLAS.size <= PRESS_KEEP || 'part textures kept: ' + PATLAS.size;
     });
   }
