@@ -51,13 +51,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/embark-drag.js (80) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (206) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
 - js/scene-paint.js (63) Runtime-drawn characters: the registry and the vector figure renderer. Heroes and enemies are vector art traced
-- js/scene-paint-rig.js (199) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
+- js/scene-paint-rig.js (220) The walk rig of the runtime-drawn heroes: a pose per walk frame (hips, knees, ankles, foot roll, arm swing, cloth)
 - js/scene-paint-run.js (36) The run of the runtime-drawn heroes (all 12 heroes; a spec opts in with `run:1`, scene-paint-heroes.js).
 - js/scene-paint-win.js (41) A fight is won: how each hero takes it, posed live by the rig (scene-paint-rig.js; the pose {win: 0..1, part: his breath as it
-- js/scene-paint-strike.js (59) A hero strikes: he gathers himself, lets fly with what he holds, and comes back to rest. Posed live by the rig
+- js/scene-paint-strike.js (66) A hero strikes: he gathers himself, lets fly with what he holds, and comes back to rest. Posed live by the rig
 - js/scene-press-gl.js (152) The GPU half of the figure press (js/scene-press.js): one small WebGL2 canvas that is never on the page. The figures of a
 - js/scene-press.js (182) The figure press: heroes and enemies on stage are posed and drawn live, frame by frame, on the GPU (scene-press-gl.js).
-- js/scene-paint-heroes.js (175) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
+- js/scene-paint-heroes.js (179) Which figures are drawn at runtime: the enemies as painted (still) and the rig specs of the heroes
 - js/scene-fx.js (153) Scene state, settings, image loading, tween/floater/shake helpers, screen-reader queue.
 - js/scene-still.js (92) Draw once, show until it changes: the parts of the scene that look the same from frame to frame are painted from their
 - js/scene-sheet.js (37) The sheet: one canvas that holds the small pictures the stage lays down again and again: glows, light streaks, sparks, flakes,
@@ -162,4 +162,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (748) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:301 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:331 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:737
 
-Total JS: 21362 lines in 131 files.
+Total JS: 21394 lines in 131 files.

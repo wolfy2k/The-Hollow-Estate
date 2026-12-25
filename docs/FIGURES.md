@@ -85,6 +85,10 @@ A hero's own turn is `{strike:0..1, part}` (`js/scene-paint-strike.js`): wound u
 the body does (swing, thrust, aim, toss, cast, call), `PK_STRIKE` one line per hero for his hands and where his shot leaves from (`tip`). The fight moves it (`strikeBegin`, `strikeTo`
 in `scene-poses.js`, called from `executeSkill`), so the blow always falls with the damage and a turn takes as long as it did. Who strikes is drawn in front of everyone; on an upright
 screen he steps right up to the foe and turns to face it. Foes are single paintings and still lean and lunge.
+**A weapon in two hands** (`hold` in the spec, `pkHoldMaps`): the pose moves the weapon and each arm bends after it, the hands always on the shaft. Forearms painted in one piece with the
+weapon make the whole arm turn with it (the owner saw it at once on the warden: "looks weird"), so they are cut off first: `dev/parts/<name>-split.json` + `python dev/split_part.py <name>`,
+**after** every `trace_figure.py` of that hero (tracing undoes it). Only the warden has it; the others' swings are small enough without. Look at a new pose **large**, several frames of the
+swing: a shoulder off its place does not show in a small contact sheet.
 With reduced motion, or without WebGL2, the hero keeps his still figure. A new pose: a branch in `pkAct` and its choice in `heroPose`; no frames, no counts, nothing to
 bake. Little may move above the painted height (a raised staff or blade: up to ~30 figure px, inside the halo's room) and nothing past the side pad (`pad` in the spec), or it is cut off.
 

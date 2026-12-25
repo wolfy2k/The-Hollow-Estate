@@ -131,6 +131,7 @@ function pkJoint(F,part,P,T){ const n=part.n;
   const o=q&&up.of?pkBox(F,up.of):null; // default: the shoulder is on the torso, up.of: at the top of that arm
   const v=r.piv||(o?[(o[0]+o[2])/2,o[1]+(o[3]-o[1])*.14]:[(t[0]+t[2])/2,t[1]+(t[3]-t[1])*.2]);
   const turn=(r.amp||.03)*(Math.sin((P.p-(r.delay??.15))*Math.PI*4)*P.walk+P.rock);
+  if(up&&up.at)return pkThen(pkXf(up.at,up.to,turn+up.a),T); // held by the hands (S.hold), it turns where they grip it
   return pkThen(q?pkXf(v,[v[0]+(up.dx||0)*q,v[1]-up.up*q],turn+up.a*q):pkXf(v,v,turn),T); }
  if(part.flex){ const v=part.elbow,w=pkClamp(-P.swing/.35,-1,1)*.5+.5; // bends as the arm comes forward, hangs straight behind
   return pkThen(pkXf(v,v,-part.flex*w*P.walk),T); }
@@ -165,12 +166,32 @@ function pkPelvisXf(part,P,Z,B){ const w=part.band?P.walk:0,bone=s=>{ const r=Z[
  return (x,y,o)=>{ const wy=pkSmooth((y-part.top)/part.span)*fo,w0=pkSmooth((x-xn)/(xf-xn)),wf=w0+(1-2*w0)*sw;
   pkApply(B,x,y,a); pkApply(Tn,x,y,b); pkApply(Tf,x,y,c);
   const mx=pkLerp(b[0],c[0],wf),my=pkLerp(b[1],c[1],wf); o[0]=pkLerp(a[0],mx,wy); o[1]=pkLerp(a[1],my,wy); }; }
+/** The arms of a hero who holds one weapon in two hands. S.hold {of: its part, head: px from the front grip to its head,
+ *  along: which way it points from the front hand to the back one, hands: [near, far] {sh, el, ha: shoulder, elbow, grip as
+ *  painted, stiff: the upper arm is behind the body and only follows halfway, or not at all once the hand slides}}.
+ *  The weapon goes where the pose puts it, W, and each arm bends after it, its hand always on the shaft: {of: map of the weapon,
+ *  arms: per hand the maps of upper arm and forearm {u, f}}. held.slip: px each hand slid along the shaft, held.roll: 0..1 half a
+ *  turn of the weapon about its shaft, so the edge leads. */
+function pkHoldMaps(F,S,P,C){ const H=S.hold,[ux,uy]=H.along,W=pkJoint(F,S.parts.find(p=>p.n===H.of),P,C),X=P.held||{},slip=X.slip||[0,0];
+ const k=Math.cos(Math.PI*(X.roll||0)),[ax,ay]=H.hands[0].ha;
+ const roll=(x,y,o)=>{ const head=pkClamp((-H.head-(x-ax)*ux-(y-ay)*uy)/6,0,1); // the shaft is round: only the head shows the turn
+  const q=((y-ay)*ux-(x-ax)*uy)*(k-1)*head; pkApply(W,x-uy*q,y+ux*q,o); };
+ return {of:X.roll?{n:H.of,xf:roll}:{n:H.of,T:W},arms:H.hands.map((h,i)=>{ const s=[0,0],t=[0,0],e=[0,0];
+  pkApply(C,h.sh[0],h.sh[1],s); pkApply(C,h.el[0],h.el[1],e); pkApply(W,h.ha[0]+ux*slip[i],h.ha[1]+uy*slip[i],t);
+  if(!h.stiff){ const l1=Math.hypot(h.el[0]-h.sh[0],h.el[1]-h.sh[1]),l2=Math.hypot(h.ha[0]-h.el[0],h.ha[1]-h.el[1]);
+   const dx=t[0]-s[0],dy=t[1]-s[1],d=pkClamp(Math.hypot(dx,dy),Math.abs(l1-l2)+1,(l1+l2)*.999);
+   const a=Math.atan2(dy,dx)+Math.acos(pkClamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)); // the elbow hangs below
+   e[0]=s[0]+Math.cos(a)*l1; e[1]=s[1]+Math.sin(a)*l1; }
+  else{ const r=[0,0],q=.5*(1-pkClamp(Math.abs(slip[i])/30,0,1)); pkApply(C,h.ha[0],h.ha[1],r); e[0]+=(t[0]-r[0])*q; e[1]+=(t[1]-r[1])*q; }
+  return {u:pkBoneXf(h.sh,h.el,s,e),f:pkXf(h.ha,t,Math.atan2(t[1]-e[1],t[0]-e[0])-Math.atan2(h.ha[1]-h.el[1],h.ha[0]-h.el[0]))}; })}; }
 /** Every part's map, bottom part first, of a rigged hero spec S in pose f (a walk frame or a pkAct pose). */
 function pkHeroMaps(F,S,f){ const P=pkPose(f,S.R,S),Z=S.rest||(S.rest=pkPose(0,S.R));
  const B=pkXf(Z.hip,P.hip,P.lean),C=pkXf(Z.hip,[P.hip[0],P.hip[1]+P.chest*(S.chest??.5)],P.lean),a=S.arm;
  const A=a?pkThen(pkXf(a.piv,a.piv,P.swing*a.amp),C):C; // the arm hangs from the chest
  const b=S.arm2,A2=b?pkThen(pkXf(b.piv,b.piv,-P.swing*b.amp+(P.farUp||0)),C):A; // the far arm (parts with far: 1) swings opposite
- return S.parts.map(part=>pkPartMap(F,part,P,Z,part.chest?C:B,part.far?A2:A)); }
+ const H=S.hold?pkHoldMaps(F,S,P,C):null;
+ return S.parts.map(part=>part.k==='hold'?{n:part.n,T:H.arms[part.hand][part.b]}:H&&part.n===S.hold.of?H.of
+  :pkPartMap(F,part,P,Z,part.chest?C:B,part.far?A2:A)); }
 /** Draw a rigged hero in pose f on a 2D canvas (S.pad px of room on both sides for the stride and the cloth). */
 function pkHeroFrame(g,F,S,f){ g.translate(S.pad||0,0);
  for(const m of pkHeroMaps(F,S,f)){ g.save(); if(m.T)pkSetXf(g,m.T); pkDrawPart(g,F,m.n,m.xf||null); g.restore(); } }

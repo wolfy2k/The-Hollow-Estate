@@ -132,7 +132,8 @@ pkHero('witch',{pad:30,run:1,arm:{piv:[209,160],amp:.5},chest:.5,
   {n:'foot_n',k:'bone',side:'near',b:'foot'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
   {n:'torso',k:'rigid',chest:1},{n:'robe_f',k:'pelvis',top:320,span:300,follow:.3,lead:1,band:[220,330]},
   {n:'head',k:'rigid',chest:1},{n:'arm_n',k:'arm'}]});
-/* The Grave Warden (dev/parts/warden-parts.json): both hands hold the halberd, so arms and halberd ride the chest; the
+/* The Grave Warden (dev/parts/warden-parts.json, then warden-split.json): both hands hold the halberd, which rides the chest, and
+   the arms bend after it (hold); the
    short coat skirt hangs over the hips and follows the thighs, the cape trails, the spade and the lantern swing from the
    belt. */
 pkHero('warden',{pad:30,run:1,chest:.5,
@@ -142,9 +143,12 @@ pkHero('warden',{pad:30,run:1,chest:.5,
   {n:'foot_f',k:'bone',side:'far',b:'foot'},{n:'shin_f',k:'bone',side:'far',b:'shin'},
   {n:'thigh_f',k:'bone',side:'far',b:'thigh'},{n:'foot_n',k:'bone',side:'near',b:'foot'},
   {n:'shin_n',k:'bone',side:'near',b:'shin'},{n:'thigh_n',k:'bone',side:'near',b:'thigh'},
-  {n:'skirt',k:'pelvis',top:283,span:165,follow:.4},{n:'spade',k:'pend',piv:[114,306],pend:.06},
-  {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'uarm_n',k:'rigid',chest:1,rock:{amp:.035}},
-  {n:'halberd',k:'rigid',chest:1,rock:{amp:.035}},{n:'lantern',k:'pend',piv:[247,326],pend:.1}]});
+  {n:'uarm_f',k:'hold',hand:1,b:'u'},{n:'skirt',k:'pelvis',top:283,span:165,follow:.4},{n:'spade',k:'pend',piv:[114,306],pend:.06},
+  {n:'torso',k:'rigid',chest:1},{n:'head',k:'rigid',chest:1},{n:'uarm_n',k:'hold',hand:0,b:'u'},
+  {n:'halberd',k:'rigid',chest:1,rock:{amp:.035}},{n:'farm_f',k:'hold',hand:1,b:'f'},{n:'farm_n',k:'hold',hand:0,b:'f'},
+  {n:'lantern',k:'pend',piv:[247,326],pend:.1}],
+ hold:{of:'halberd',head:115,along:[.7,.714],
+  hands:[{sh:[130,152],el:[114,238],ha:[190,184]},{sh:[200,168],el:[230,258],ha:[268,261],stiff:1}]}});
 /* The Hussite Flailman (dev/parts/hussite-parts.json): both arms hold something (flail, pavise), so they ride the chest;
    the flail's chain swings from the handle's end, the gambeson skirt hangs over the hips and follows the thighs, the
    keg sits at the belt. */

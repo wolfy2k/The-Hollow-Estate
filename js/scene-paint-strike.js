@@ -15,22 +15,26 @@ const PK_BODY=/** @type {Record<string,{w:any,h:any}>} */({
  thrust:{w:{lean:-.07,head:.04,drop:14,step:-.1,flap:.9,pend:.8},h:{lean:.15,head:-.1,drop:14,step:1,flap:-2,pend:-1.4}},
  aim:{w:{lean:.03,head:.04,drop:5,step:.2,flap:.2,pend:.2},h:{lean:-.055,head:.03,drop:2,step:.2,flap:-.9,pend:-.8}},
  toss:{w:{lean:-.1,head:-.02,drop:8,step:-.1,flap:.9,pend:.8},h:{lean:.13,head:-.06,drop:9,step:.5,flap:-1.6,pend:-1.4}},
- cast:{w:{lean:-.06,head:-.07,drop:0,step:0,flap:.8,pend:.7},h:{lean:.09,head:-.03,drop:8,step:.35,flap:-1.5,pend:-1.4}},
+ cast:{w:{lean:-.06,head:-.07,drop:0,step:0,flap:.8,pend:.7},h:{lean:.09,head:-.03,drop:8,step:.1,flap:-1.5,pend:-1.4}},
  call:{w:{lean:-.03,head:-.1,drop:0,step:0,flap:.5,pend:.5},h:{lean:-.02,head:-.08,drop:0,step:0,flap:-.6,pend:-.6}}});
 /** Each hero's blow, shot and call: a body of PK_BODY and what his hands do, wound up and striking: a = turn of what he holds about
  *  the shoulder (rad, - up), up / dx = px it is lifted / pushed ahead, swing / far = turn of a hanging arm / of the far arm. Where
  *  the hands differ, share says how much of it a part takes (default 1), and of names the arm whose own shoulder it turns about.
+ *  grip = a weapon in two hands (S.hold) turns about the front hand and dx / up move that hand; near / far = px each hand slides
+ *  along the shaft (- toward the blade), arc = px the front hand rises on the way,
+ *  roll = half turns of the shaft in his hands, so the edge comes first.
  *  tip = where the shot leaves him, ahead and up, as a share of his height.
  *  Keep it small enough that no sleeve leaves its shoulder, and a raised blade within ~90 figure px above the head. */
 const PK_STRIKE=/** @type {Record<string,Record<string,any>>} */({
  knight:{blow:{b:'swing',w:{swing:-3.7},h:{swing:-1.25}},call:{b:'call',w:{swing:-2},h:{swing:-1.8}}},
- warden:{blow:{b:'swing',w:{a:-.18,up:6},h:{a:1.95,dx:22,up:-62}},shot:{tip:[.36,.48],b:'cast',w:{a:-.02,up:12,dx:-10},h:{a:-.24,dx:18}},
+ warden:{blow:{b:'swing',grip:1,arc:30,w:{a:-.3,dx:-16,up:26},
+   h:{a:2.65,dx:90,up:-28,near:-40,far:-83,roll:1}},shot:{tip:[.36,.48],b:'cast',w:{a:-.02,up:12,dx:-10},h:{a:-.2,dx:10}},
   call:{b:'call',w:{up:12},h:{up:10}}},
  reaver:{blow:{b:'swing',w:{a:-.85,up:24},h:{a:.32,dx:20}}},
- hussite:{blow:{b:'swing',of:'arm_u',share:{arm_b:0},w:{a:-1.5},h:{a:-.75}},call:{b:'call',w:{a:-.2,up:10},h:{a:-.18,up:8}}},
+ hussite:{blow:{b:'swing',of:'arm_u',share:{arm_b:0},w:{a:-1.25},h:{a:-.6}},call:{b:'call',w:{a:-.2,up:10},h:{a:-.18,up:8}}},
  pilgrim:{blow:{b:'swing',w:{a:-.2,up:12},h:{a:.42,dx:14}},shot:{tip:[.12,.3],b:'cast',w:{swing:.5},h:{swing:-1.7}},
   call:{b:'call',w:{a:-.05,up:20},h:{a:-.04,up:18}}},
- harpooner:{blow:{b:'thrust',w:{a:.04,dx:-22},h:{a:.14,dx:30}},shot:{tip:[.58,.67],b:'thrust',w:{a:-.12,dx:-24,up:4},h:{a:.1,dx:30}}},
+ harpooner:{blow:{b:'thrust',w:{a:.04,dx:-22},h:{a:.1,dx:12}},shot:{tip:[.58,.67],b:'thrust',w:{a:-.12,dx:-24,up:4},h:{a:.06,dx:12}}},
  hunter:{shot:{tip:[.46,.57],b:'aim',share:{farm:.42},w:{a:-.66,up:16,dx:6},h:{a:-.78,up:16,dx:-12}}},
  alchemist:{shot:{tip:[.3,.7],b:'toss',w:{a:-.5,up:10,dx:-20},h:{a:.35,dx:20}},call:{b:'call',w:{a:-.2,up:16},h:{a:-.16,up:12}}},
  cantor:{shot:{tip:[.3,.77],b:'cast',w:{far:-.4},h:{far:.35}},call:{b:'call',w:{far:-.26},h:{far:-.2}}},
@@ -55,4 +59,7 @@ function pkStrikeAct(a,G,V0,R,S){ const t=a.strike*3,n=Math.floor(a.part||0),M=S
  near.ay=hip-near.up; far.ay=hip-far.up;
  x.lean+=m('lean'); x.head+=m('head'); x.flap+=m('flap'); x.pend+=m('pend'); x.swing+=c('swing'); x.farUp=c('far');
  x.held={a:c('a'),up:c('up'),dx:c('dx'),share:K.share,of:K.of};
+ if(K.grip){ const h=S.hold.hands[0].ha,[u,v]=S.hold.along,up=c('up')+K.arc*lift; // the weapon goes where the front hand goes
+  const g=t>1&&t<2?Math.sqrt(t-1):t>2?1-pkSmooth(t-2):0,s=[K.h.near*g,K.h.far*g]; // the hands close up early in the swing
+  Object.assign(x.held,{roll:c('roll'),slip:s,at:[h[0]+u*s[0],h[1]+v*s[0]],to:[h[0]+c('dx'),h[1]-up]}); }
  return {...G,near,far,hip,x}; }
