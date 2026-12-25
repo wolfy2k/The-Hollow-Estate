@@ -84,15 +84,17 @@ function drawRoomPropKind(ctx,t,room,x,y,spent=false){
 function propChest(ctx,x,y,t=0,spent=false){
   const k=1.15,u=spent?1:scene().lidU||0; // drawn a little larger: fills the old chest's footprint under its label
   if(u>0){ chestOpen(ctx,x,y,k,u,spent?scene().lidGlow||0:1); return; } // spent: open and empty, the light fading out
+  if(AHEAD.bakes)chestHalves(); // while it is lined up: also what it takes to open it
   const sp=campBake('chest',184,172,g=>{ g.translate(92,160); chestArt(g); },.7);
   ctx.drawImage(sp,x-92*k,y-160*k,sp.width/CAMP_PX*k,sp.height/CAMP_PX*k); chestGlint(ctx,t,x,y,k); }
 function chestArt(g){ chestBody(g); chestLid(g); chestIron(g); chestRime(g); }
+/** The closed chest cut at the lip: its body, its lid. */
+function chestHalves(){ return [[-74,30],[-170,-74]].map(([y0,y1])=>campBake('chest'+y0,184,172,g=>{ g.translate(92,160);
+ g.beginPath(); g.rect(-100,y0,200,y1-y0); g.clip(); chestArt(g); },.7)); }
 /** The strongbox mid-opening (u 0..1): the same art cut at the lip into body and lid; the lid lifts and foreshortens while
     the dark inside fills the gap and gold light spills out over the rim. */
 function chestOpen(ctx,x,y,k,u,gl=1){
-  const half=(yMin,yMax)=>campBake('chest'+yMin,184,172,g=>{ g.translate(92,160); g.beginPath(); g.rect(-100,yMin,200,yMax-yMin);
-   g.clip(); chestArt(g); },.7);
-  const lo=half(-74,30),up=half(-170,-74),w=lo.width/CAMP_PX*k,h=lo.height/CAMP_PX*k,ox=x-92*k,oy=y-160*k;
+  const [lo,up]=chestHalves(),w=lo.width/CAMP_PX*k,h=lo.height/CAMP_PX*k,ox=x-92*k,oy=y-160*k;
   const e=sstep(u),lift=e*(u<1?30:28)*k,hy=y-74*k;
   ctx.drawImage(lo,ox,oy,w,h);
   ctx.fillStyle='#090604'; ctx.beginPath(); ctx.moveTo(x-66*k,hy); ctx.lineTo(x+66*k,hy); ctx.lineTo(x+60*k,hy-lift);

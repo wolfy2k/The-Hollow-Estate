@@ -256,8 +256,8 @@ function vPaintSnow(c,geo,houses){
  const sn=vSnowReady();
  if(sn){ const pat=c.createPattern(sn,'repeat');
   for(const [sc,al,ox,oy] of [[6.4,1,0,0],[10.9,.24,3.1,1.7]]){
-   c.save(); c.globalAlpha=al; c.translate(ox,oy); c.scale(sc/sn.naturalWidth,sc/sn.naturalHeight);
-   c.fillStyle=pat; c.fillRect(-ox*sn.naturalWidth/sc,-oy*sn.naturalHeight/sc,geo.WC*sn.naturalWidth/sc,geo.HC*sn.naturalHeight/sc);
+   c.save(); c.globalAlpha=al; c.translate(ox,oy); c.scale(sc/sn.width,sc/sn.height);
+   c.fillStyle=pat; c.fillRect(-ox*sn.width/sc,-oy*sn.height/sc,geo.WC*sn.width/sc,geo.HC*sn.height/sc);
    c.restore(); } }
  for(let i=0;i*1.35<geo.WC;i++)for(let j=0;j*1.35<geo.HC;j++){
   const r=villageRng(villageHash('d'+i+','+j)); if(r()>.22)continue;

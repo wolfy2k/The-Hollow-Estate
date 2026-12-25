@@ -199,6 +199,7 @@ function lightHole(mc,x,y,rx,ry,a,inner){ softGlow(mc,`0:0,0,0:1 ${inner}:0,0,0:
    The colour grade is laid on the same veil, so both cost one full-screen pass together. */
 function sceneDarkness(ctx,s,lx,ly,torchF){
  const q=s._lightQ||(s._lightQ=[]),combat=!!EXP.combat,ext=isExterior();
+ if(!veilMoved(s,[lx,ly,torchF*400,...q],ctx)){ q.length=0; if(s._figB)s._figB.fill(NaN); veilLay(ctx,s._darkCv); return; }
  const base=ext?(combat?.11:.19):0,darkA=base+(combat?.54:.74)*Math.pow(1-torchF,.85),dark=darkA>=.01;
  // the veil is only a flat tint with soft holes: it is made at a third of the size (a ninth of the pixels to fill
  // and blend every frame, which a phone feels) and smoothed back up when it is laid over the scene
@@ -216,9 +217,18 @@ function sceneDarkness(ctx,s,lx,ly,torchF){
   for(let i=0;i<q.length;i+=5)lightHole(mc,q[i],q[i+1],q[i+2],q[i+3],q[i+4],.62); }
  else if(s._figB)s._figB.fill(NaN);
  q.length=0; mc.globalCompositeOperation='source-over'; sceneGrade(mc,s);
- ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='low';
- ctx.drawImage(m,0,0,cv.width,cv.height); ctx.restore();
+ veilLay(ctx,m);
 }
+function veilLay(ctx,m){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='low';
+ ctx.drawImage(m,0,0,ctx.canvas.width,ctx.canvas.height); ctx.restore(); }
+/** Must the veil be painted again? Only when a light or a figure moved by more than a pixel; what merely flickers or breathes shows
+ *  on such soft holes no more often than every 90 ms. */
+const VEIL={at:-1e9,was:/** @type {number[]} */([])};
+onCanvasesLost(()=>{ VEIL.at=-1e9; });
+function veilMoved(s,lights,ctx){ const at=performance.now(),T=ctx.getTransform(),cv=ctx.canvas,w=VEIL.was;
+ const now=[T.a,T.e,T.f,cv.width,cv.height,EXP.combat?1:0,EXP.room,...lights,...(s._figB||[])];
+ if(at-VEIL.at<=90&&w.length===now.length&&s._darkCv&&now.every((v,i)=>Math.abs(v-w[i])<=1.2||v!==v&&w[i]!==w[i]))return false;
+ VEIL.was=now; VEIL.at=at; return true; }
 /** Warm centre, cool edge: the colour grade over the whole staging band. */
 function sceneGrade(ctx,s){ const x=VW/2,y=(L.stageTop+L.stageBot)/2;
  const g=ctx.createRadialGradient(x,y,Math.min(VW,VH)*.2,x,y,Math.max(VW,VH)*.75);

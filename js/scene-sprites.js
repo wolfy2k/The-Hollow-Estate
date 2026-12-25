@@ -45,11 +45,11 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  /* One finished figure (ink outline, halo, painted light): posed live by the press, or the still 2D bake where it cannot be
     used. While its parts are still being drawn (the first moments on stage) it simply is not there yet. */
  if(o.death)o.flash=0;
- const press=pressFigure(src,o,h); if(!press&&o.waits)return;
+ const press=o.fig||pressFigure(src,o,h); if(!press&&o.waits)return;
  const fig=press||figureSprite(img,{...o,fh:pressFH(h)});
  ctx.save(); ctx.translate(x,y);
  ctx.globalAlpha=alpha;
- spriteGround(ctx,w);
+ if(!o.grounded)spriteGround(ctx,w);
  if(!o.death)spriteCast(ctx,fig.cast||castShape(img),h,o);
  if(o.ring){ ctx.save();ctx.globalAlpha=alpha*(o.ringAlpha!=null?o.ringAlpha:1);
   ctx.strokeStyle=o.ring; ctx.lineWidth=3.5;
@@ -78,7 +78,7 @@ function drawSprite(ctx,src,x,y,h,o={}){ const img=IMG[src]; if(!img||!img.compl
  if(press)ctx.filter='none';
  else if(o.flash>0)ctx.filter=`brightness(${1+o.flash*1.6}) saturate(${1-o.flash*.5})`;
  else if(o.down)ctx.filter='saturate(.3) brightness(.78)'; // Death's Door: drained of colour
- const dw=fig.c.width*k,dh=fig.c.height*k,dx=-dw/2,dy=-h-fig.pad*k;
+ const dw=(fig.w||fig.c.width)*k,dh=(fig.H||fig.c.height)*k,dx=-dw/2,dy=-h-fig.pad*k;
  const sway=o.sway||0;
  if(o.death){ ctx.filter='none'; drawDeath(ctx,fig,dx,dy,dw,dh,o.death); ctx.restore(); return; }
  spriteBody(ctx,fig,h,dx,dy,dw,dh,sway);
@@ -92,33 +92,35 @@ function spriteGround(ctx,w){
  // tight contact shadow under the soles; the figure's own cast shadow (spriteCast) does the rest
  softGlow(ctx,RAMP_FEETDARK,0,4,w*.42,w*.084,.82);
 }
+/** A whole party, [x, y, h, src, o of drawSprite] each: all pools of light, then all shadows, then the figures. Drawn one by one each
+ *  of them would be three jobs for the GPU instead of three for all. */
+function drawSprites(ctx,all){ const list=all.filter(([,,h,src,o])=>{ o.fig=pressFigure(src,o,h); return o.fig||!o.waits; });
+ const lit=.09*(.35+.65*clamp((EXP?EXP.torch:100)/100,0,1)),o=ctx.globalAlpha,op=ctx.globalCompositeOperation;
+ const each=f=>{ for(const [x,y,h,src,s] of list){ const im=IMG[src]; if(!im||!im.complete||!im.naturalWidth)continue;
+  ctx.globalAlpha=s.alpha;
+  f(x,y,h*im.naturalWidth/im.naturalHeight); } };
+ ctx.globalCompositeOperation='screen'; each((x,y,w)=>softGlow(ctx,RAMP_FEETLIGHT,x,y+6,w*.52,w*.156,lit));
+ ctx.globalCompositeOperation=op; each((x,y,w)=>softGlow(ctx,RAMP_FEETDARK,x,y+4,w*.42,w*.084,.82)); ctx.globalAlpha=o;
+ for(const [x,y,h,src,s] of list)drawSprite(ctx,src,x,y,h,{...s,grounded:true}); }
 /* Cast shadow: the figure's shape laid on the ground, away from the lantern light (o.rimDX: the lit side) and toward the
    viewer, so it never falls over a neighbour's legs. */
 function spriteCast(ctx,S,h,o){ const k=h/S.h,lit=(o.flip?-1:1)*(o.rimDX||0),side=lit?-Math.sign(lit):0;
  ctx.save(); ctx.globalAlpha*=.85;
  ctx.transform(o.flip?-1:1,0,-side*.62,-(PORTRAIT?.13:.15),0,3); // x leans with height, y folds down flat
- const w=S.w||S.c.width,H=S.c.height; ctx.drawImage(S.c,0,0,w,H,-w*k/2,-h-S.p*k,w*k,H*k); ctx.restore(); }
-/* Baked sprite with ankle-pivot upper-body sway. */
+ const w=S.w||S.c.width,H=S.H||S.c.height; drawPic(ctx,S,-w*k/2,-h-S.p*k,w*k,H*k); ctx.restore(); }
+/** A finished figure or shadow shape: a place on the press's sheet (x,y,w,H), or a canvas of its own. */
+function drawPic(ctx,S,x,y,w,h){ if(S.w)ctx.drawImage(S.c,S.x,S.y,S.w,S.H,x,y,w,h); else ctx.drawImage(S.c,x,y,w,h); }
+/** A band of a picture, from row r0 to r1 of its H, where it lies in the box x,y,w,h. */
+function drawBand(ctx,S,H,x,y,w,h,r0,r1){ const sx=S.w?S.x:0,sy=S.w?S.y:0,sw=S.w||S.c.width;
+ ctx.drawImage(S.c,sx,sy+r0,sw,r1-r0,x,y+h*r0/H,w,h*(r1-r0)/H); }
+/* Baked sprite with ankle-pivot upper-body sway: the feet stand still, all above the ankles leans over them. Two bands of the same
+   picture, without a mask: a mask is a job of its own for the graphics chip, two bands go with the next figure's. */
 function spriteBody(ctx,fig,h,dx,dy,dw,dh,sway){
- if(!sway){ ctx.drawImage(fig.c,dx,dy,dw,dh); }
- else{ const seamY=-h*.15; // ankle/shin line: below this, nothing moves
-  // lower band, static; its top clip edge tilts with the sway so the
-  // two halves partition the figure exactly — no gap, no double-draw
-  const tilt=Math.tan(sway),x0=dx-4,x1=dx+dw+4,yBot=dy+dh+4;
-  ctx.save();ctx.beginPath();
-  ctx.moveTo(x0,seamY+x0*tilt);ctx.lineTo(x1,seamY+x1*tilt);
-  ctx.lineTo(x1,yBot);ctx.lineTo(x0,yBot);ctx.closePath();ctx.clip();
-  ctx.drawImage(fig.c,dx,dy,dw,dh);ctx.restore();
-  // upper body rotates about the ankle pivot (0,seamY): displacement
-  // is zero at the seam and grows with height, so the head arcs
-  // while the feet never leave the ground line
-  ctx.save();
-  ctx.translate(0,seamY);ctx.rotate(sway);ctx.translate(0,-seamY);
-  // clip in image space (under the rotation), so its bottom edge is
-  // the same tilted seam line the lower band was clipped against
-  ctx.beginPath();ctx.rect(x0,dy-4,dw+8,seamY-dy+4);ctx.clip();
-  ctx.drawImage(fig.c,dx,dy,dw,dh);ctx.restore(); }
-}
+ if(!sway){ drawPic(ctx,fig,dx,dy,dw,dh); return; }
+ const H=fig.w?fig.H:fig.c.height,seam=clamp(Math.round((-h*.15-dy)/dh*H),1,H-2),seamY=dy+dh*seam/H;
+ drawBand(ctx,fig,H,dx,dy,dw,dh,seam-1,H); // one row more than its own, so no light comes through the seam
+ ctx.save(); ctx.transform(1,0,-Math.tan(sway),1,seamY*Math.tan(sway),0); // nothing at the seam, more the higher up
+ drawBand(ctx,fig,H,dx,dy,dw,dh,0,seam); ctx.restore(); }
 /** Death burn, 0..1 per cell: when that spot of a figure goes (the head first, but in ragged tongues, never along a line). */
 const BURN={n:72,th:/** @type {Float32Array|null} */(null),c:document.createElement('canvas'),b:document.createElement('canvas')};
 function burnField(){ if(BURN.th)return BURN.th; const n=BURN.n,th=new Float32Array(n*n);
@@ -137,7 +139,7 @@ function burnMask(f,glow){ const th=burnField(),n=BURN.n,g=BURN.c.getContext('2d
    · then it chars while holes eat through it from the head down, a glowing seam (o.col) running along their edges. */
 function drawDeath(ctx,fig,dx,dy,dw,dh,o){ const t=o.t,B=BURN.b,H=Math.min(420,Math.round(dh)),W=Math.max(2,Math.round(H*dw/dh));
  if(B.width!==W||B.height!==H){ B.width=W; B.height=H; } const g=B.getContext('2d'),p=clamp((t-.1)/.9,0,1),f=-.1+p*1.06;
- const lay=(char,mask,mode)=>{ g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); g.drawImage(fig.c,0,0,W,H);
+ const lay=(char,mask,mode)=>{ g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); drawPic(g,fig,0,0,W,H);
   if(char){ g.globalCompositeOperation='source-atop'; g.fillStyle=char; g.fillRect(0,0,W,H); }
   if(mask){ g.globalCompositeOperation='destination-in'; g.drawImage(mask,0,0,W,H); }
   ctx.globalCompositeOperation=mode; ctx.drawImage(B,dx,dy,dw,dh); };

@@ -99,13 +99,13 @@ function drawExteriorForeground(ctx,t,dt){
  if(!PORTRAIT&&FLOOR+44<VH){
   const rScroll=camX*1.24,rStep=165;
   const i0=Math.floor((rScroll-100)/rStep),i1=Math.ceil((rScroll+VW+100)/rStep);
-  ctx.globalAlpha=.86; ctx.strokeStyle='#050912'; ctx.lineWidth=2.3; ctx.lineCap='round';
+  ctx.globalAlpha=.86;
   for(let i=i0;i<=i1;i++){
    if(extHash(i*19.1)<.46)continue;
    const bx=i*rStep-rScroll+extHash(i*7.7)*80,by=VH+8;
    for(let b=-2;b<=2;b++){
-    const bh=26+extHash(i*11+b*3)*34,lean=b*8+(rm?0:Math.sin(t*1.4+i+b)*3);
-    ctx.beginPath(); ctx.moveTo(bx+b*5,by); ctx.quadraticCurveTo(bx+b*6+lean*.5,by-bh*.55,bx+b*5+lean,by-bh); ctx.stroke();
+    const bh=26+extHash(i*11+b*3)*34,wind=rm?0:Math.sin(t*1.4+i+b)*3;
+    ctx.save(); ctx.transform(1,0,-wind/43,bh/43,bx+b*5,by); sheetLay(ctx,'reed|'+b,-26,-46,52,48,g=>extReed(g,b)); ctx.restore();
    }
   }
  }
@@ -122,6 +122,9 @@ function drawExteriorForeground(ctx,t,dt){
  }
  if((s.flareT||0)>0)extDrawFlare(ctx,s,dt);
 }
+/** One blade of a clump by the near bank, the b-th of five (-2..2), 43 high from its root at (0,0); the wind leans it over. */
+function extReed(g,b){ g.strokeStyle='#050912'; g.lineWidth=2.3; g.lineCap='round';
+ g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(b*5,-43*.55,b*8,-43); g.stroke(); }
 /* Fast-scrolling foreground pine trunk silhouettes while marching between crossroads. */
 function extDrawForegroundTrunks(ctx,s,camX,walkA){
  const tr=s.transit;

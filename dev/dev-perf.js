@@ -11,14 +11,16 @@
     for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) n++; sum = (sum * 31 + d[i] + d[i + 1] * 3 + d[i + 3] * 7) % 1e9; }
     return { ink: n / (48 * 48), sum };
   }
-  const heroSlots = C => C.heroes.map(u => PSLOT.get('u' + u.uid));
+  const heroSlots = C => C.heroes.map(u => PSLOT.get('h' + u.hero.id));
+  /** A figure's place on the press's sheet, cut out. */
+  function placeOf(f) { const c = document.createElement('canvas'); c.width = f.w; c.height = f.H; drawPic(c.getContext('2d'), f, 0, 0, f.w, f.H); return c; }
 
-  /** Feed the stage's pace keeper seconds of frames of the given lengths (ms) and tell the steps of sharpness it chose. */
+  /** Feed the stage's pace keeper seconds of frames of the given lengths (ms; a list: by turns) and tell the steps of sharpness it chose. */
   function paceRun(...secs) {
     const keep = structuredClone(QUAL), out = [];
-    Object.assign(QUAL, { step: 0, best: 0, off: false, last: 0, buf: [], slow: 0, calm: 0, was: 0, tries: [0, 0, 0], vain: 0, wait: 0 });
+    Object.assign(QUAL, { step: 0, best: 0, off: false, last: 0, buf: [], slow: 0, calm: 0, was: 0, seen: 0, n: 0, tries: [0, 0, 0], vain: 0, wait: 0 });
     let t = 1000; stagePace(t); QUAL.buf.length = 0;
-    for (const f of secs) { const ms = typeof f === 'function' ? f() : f; for (let i = 0; i < 60; i++) stagePace(t += ms); out.push(QUAL.step); }
+    for (const f of secs) { const ms = typeof f === 'function' ? f() : f; for (let i = 0; i < 60; i++) stagePace(t += Array.isArray(ms) ? ms[i % ms.length] : ms); out.push(QUAL.step); }
     Object.assign(QUAL, keep); return out.join('');
   }
   const times = (n, ms) => Array(n).fill(ms);
@@ -34,20 +36,24 @@
   const canvasMB = () => made.reduce((mb, r) => { const c = r.deref(); return mb + (c ? c.width * c.height * 4 / 1048576 : 0); }, 0);
 
   /** Let the scene draw n frames and count what lands on its canvas, per frame: `screens` (area painted, in screens), gradients
-   *  made anywhere, filled and stroked paths, words. */
+   *  made anywhere, filled and stroked paths, words. And what the graphics chip has to do for all canvases together: `jobs` (drawings
+   *  that cannot go with the one before: another picture, blend mode or canvas, every path), `strokes` (the dearest of them), `files`
+   *  (an image file drawn as it is: the browser may have to decode it again in that very frame; js/pictures.js keeps them ready). */
   async function frameCost(n = 40) {
-    const C = CanvasRenderingContext2D.prototype, back = {}, sum = { screens: 0, gradients: 0, paths: 0, words: 0 };
+    const C = CanvasRenderingContext2D.prototype, back = {}, sum = { screens: 0, gradients: 0, paths: 0, words: 0, jobs: 0, strokes: 0, files: 0 };
+    let last = /** @type {any[]} */ ([]); const job = (...k) => { if (k.length < last.length || k.some((v, i) => v !== last[i])) sum.jobs++; last = k; };
     const main = c => c.canvas.id === 'game', draw = window.drawScene; let frames = 0;
     const area = (c, x, y, w, h) => { const T = c.getTransform(), W = c.canvas.width, H = c.canvas.height;
       const X = T.a * x + T.e, Y = T.d * y + T.f, span = (p, l, max) => Math.max(0, Math.min(max, Math.max(p, p + l)) - Math.max(0, Math.min(p, p + l)));
       return span(X, T.a * w, W) * span(Y, T.d * h, H) / (W * H); };
     const spy = (name, see) => { const f = back[name] = C[name]; C[name] = function (...a) { see(this, a); return f.apply(this, a); }; };
-    spy('fillRect', (c, a) => { if (main(c)) sum.screens += area(c, a[0], a[1], a[2], a[3]); });
-    spy('drawImage', (c, a) => { if (main(c)) sum.screens += a.length < 5 ? area(c, a[1], a[2], a[0].width, a[0].height)
+    spy('fillRect', (c, a) => { job(c, c.globalCompositeOperation, typeof c.fillStyle === 'string' || c.fillStyle); if (main(c)) sum.screens += area(c, a[0], a[1], a[2], a[3]); });
+    spy('drawImage', (c, a) => { job(c, c.globalCompositeOperation, a[0]); if (a[0] instanceof HTMLImageElement) sum.files++; if (main(c)) sum.screens += a.length < 5 ? area(c, a[1], a[2], a[0].width, a[0].height)
       : area(c, ...(a.length < 9 ? a.slice(1, 5) : a.slice(5, 9))); });
     for (const k of ['createLinearGradient', 'createRadialGradient']) spy(k, () => { sum.gradients++; });
-    for (const k of ['fill', 'stroke']) spy(k, c => { if (main(c)) sum.paths++; });
-    spy('fillText', c => { if (main(c)) sum.words++; });
+    for (const k of ['fill', 'stroke']) spy(k, c => { job(c, {}); if (k === 'stroke') sum.strokes++; if (main(c)) sum.paths++; });
+    spy('fillText', c => { job(c, {}); if (main(c)) sum.words++; });
+    spy('createPattern', (c, a) => { if (a[0] instanceof HTMLImageElement) sum.files++; });
     window.drawScene = function (...a) { frames++; return draw.apply(this, a); };
     await waitFor(() => frames >= n, 20000, 15);
     window.drawScene = draw; Object.assign(C, back);
@@ -60,11 +66,19 @@
     const px = 900, go = gaitTween(px, e => { s.camX = x + px * e; s.walkPhase = ph + gaitPhase(px * e); });
     await sleep(500); const cost = await frameCost(20); await go; s.busy = false; s.walking = 0; return cost; }
   /* About a third above what the scenes cost today, phone or desktop. Raise one only for something the player really sees. */
-  const BUDGET = { road: { screens: 8, gradients: 20, paths: 110, words: 3 }, walk: { screens: 11, gradients: 28, paths: 130, words: 5 },
-    find: { screens: 11, gradients: 25, paths: 140, words: 3 }, room: { screens: 6, gradients: 16, paths: 70, words: 6 }, fight: { screens: 9, gradients: 8, paths: 100, words: 8 }, memory: 180 };
+  const BUDGET = { road: { screens: 8, gradients: 8, paths: 25, words: 3, jobs: 95, strokes: 12, files: 0 },
+    walk: { screens: 11, gradients: 12, paths: 25, words: 5, jobs: 115, strokes: 12, files: 0 },
+    find: { screens: 11, gradients: 10, paths: 30, words: 3, jobs: 110, strokes: 21, files: 0 },
+    room: { screens: 6, gradients: 8, paths: 20, words: 6, jobs: 65, strokes: 8, files: 0 },
+    fight: { screens: 9, gradients: 8, paths: 25, words: 8, jobs: 90, strokes: 12, files: 0 }, memory: 180 };
   /** As much snow as the deep road ever has, all of it in the air at once. */
   function storm() { const s = scene(); for (let i = s.particles.length; i < 430; i++) s.particles.push({ x: FR(0, VW), y: FR(0, VH), vx: FR(-125, -55), vy: FR(0, 9),
     life: 9, max: 9, col: '232,242,255', size: FR(1, 2.8), grav: 0, snow: true }); }
+  /** Which image files are drawn as they are while `work` runs? */
+  async function filesDrawn(work) { const C = CanvasRenderingContext2D.prototype, back = {}, got = new Set();
+    for (const k of ['drawImage', 'createPattern']) { const f = back[k] = C[k];
+      C[k] = function (...a) { if (a[0] instanceof HTMLImageElement) got.add(a[0].src.split('/').pop()); return f.apply(this, a); }; }
+    try { await work(); } finally { Object.assign(C, back); } return [...got]; }
   /** Is a frame within its budget? true, or what is over it. */
   function within(cost, max) { const over = Object.keys(max).filter(k => cost[k] > max[k]);
     return !over.length || over.map(k => `${k} ${cost[k]} > ${max[k]}`).join(', ') + ' a frame (docs/PERFORMANCE.md)'; }
@@ -141,6 +155,14 @@
       const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
       const walk = within(await walkCost(), BUDGET.walk); if (walk !== true) return 'walking: ' + walk;
       EXP.depth = 9; await sleep(300); storm(); const deep = within(await walkCost(), BUDGET.walk); return deep === true || 'walking in a storm: ' + deep; });
+    await step('the road map: painted ahead from pictures kept ready, never from an image file', async () => {
+      await DEV.toExterior({ camp: '2' }); if (!await waitFor(() => campPic() && vSnowReady(), 8000)) return 'the pictures never came';
+      await drain(); _roadLand.key = ''; AHEAD.q.length = 0; const files = await filesDrawn(async () => { roadMapAhead(); await drain(); });
+      return !_roadLand.key ? 'no map was painted' : !files.length || 'drawn from the file: ' + files; });
+    await step('at rest: the dark is laid anew only a few times a second, and the figures breathe at their own pace', async () => {
+      await DEV.toExterior({}); await sleep(1500); await drain(); await sleep(400); const t = performance.now(), dark = new Set(), f0 = PRESS.frame;
+      while (performance.now() - t < 1500) { dark.add(VEIL.at); await sleep(8); } const sec = (performance.now() - t) / 1000;
+      return dark.size / sec < 15 || `the dark ${(dark.size / sec).toFixed(0)} times a second (figures: ${PRESS.frame - f0} frames)`; });
     await step('the party stops: the backdrop is kept one piece at a time, never all in one frame', async () => {
       await DEV.toExterior({}); const real = window.stillPaint, big = /** @type {Record<number,string[]>} */ ({}), s = scene();
       window.stillPaint = (q, ...a) => { const n = [...STILLS].find(e => e[1] === q); if (q.w * q.h > VW * 140) (big[STILL.frame] = big[STILL.frame] || []).push(n ? n[0] : '?');
@@ -155,14 +177,14 @@
       return (got.smooth >= 7 && got.slow >= 4 && got.heavy <= 3 && got.heavy >= 2) || JSON.stringify(got); });
     await step('stats of the dev menu: they name the work of a frame and leave nothing behind', async () => {
       await DEV.toExterior({}); const was = window.drawScene, make = document.createElement; dstatOn(true); await sleep(700);
-      const real = window.updateHUD, slow = performance.now() + 90; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { while (performance.now() < slow); };
+      const real = window.updateHUD; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { const till = performance.now() + 250; while (performance.now() < till); };
         dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(900);
-        const text = dstatReport(), hit = text.split('\n').find(l => / \| a test \d\d/.test(l)); if (!hit) return 'the slow frame is not told: ' + text.slice(0, 900);
+        const text = dstatReport(), hit = text.split('\n').find(l => / \| a test 2\d\d/.test(l)); if (!hit) return 'the slow frame is not told: ' + text.slice(0, 900);
         if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
       } finally { dstatOn(false); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
       return window.drawScene === was && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
     await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
-      const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900);
+      const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900); await drain();
       const room = within(await frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
       await toCombat({ mission: m }); await sleep(1500); const fight = within(await frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
       const mb = canvasMB(); return mb < BUDGET.memory || `canvases hold ${mb.toFixed(0)} MB > ${BUDGET.memory} (docs/PERFORMANCE.md)`; });
@@ -173,15 +195,17 @@
       const a = paceRun(...times(7, fill)); if (a.slice(-1) !== '2') return 'slow phone: ' + a;
       const b = paceRun(30, 30, 17, ...times(31, 16.7)); if (b.slice(-1) !== '0') return 'calm again: ' + b;
       const c = paceRun(...times(200, 33.3)); if (c.slice(-1) !== '0' || c.split('01').length > 3) return 'capped at 30: ' + c;
+      const e = paceRun(...Array(6).fill([27, 16.7]).flat()); if (!/[12]/.test(e)) return 'slow only while walking: ' + e;
+      const g = paceRun(...Array(8).fill([33, 16.7, 33, 16.7, 16.7])); if (!/[12]/.test(g)) return 'two of five frames late: ' + g;
       const d = paceRun(...times(20, 16.7)); return d === '0'.repeat(20) || 'fast phone: ' + d;
     });
     await step('figure press: heroes are posed live on the GPU, breathe, and come back after a lost context', async () => {
       const C = await toCombat({ enemies: 'hound,servant' }); if (!pressOn()) return true;
       const up = () => heroSlots(C).every(s => s && s.fig);
       if (!await waitFor(up, 20000)) return 'not every hero was pressed: ' + heroSlots(C).map(s => !!(s && s.fig));
-      const a = heroSlots(C).map(s => inkOf(s.fig.c)), thin = a.findIndex(x => x.ink < .06 || x.ink > .8);
+      const a = heroSlots(C).map(s => inkOf(placeOf(s.fig))), thin = a.findIndex(x => x.ink < .06 || x.ink > .8);
       if (thin >= 0) return `hero ${thin} fills ${a[thin].ink.toFixed(2)} of its canvas`;
-      await sleep(900); const b = heroSlots(C).map(s => inkOf(s.fig.c));
+      await sleep(900); const b = heroSlots(C).map(s => inkOf(placeOf(s.fig)));
       if (a.every((x, i) => x.sum === b[i].sum)) return 'nobody moved in a second';
       pressLost(); if (PATLAS.size) return 'part textures kept after a lost context';
       if (!await waitFor(() => heroSlots(C).every(s => s && s.fig && s.sig), 20000)) return 'not pressed again after a lost context';

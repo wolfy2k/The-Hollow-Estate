@@ -8,9 +8,8 @@
 /** The map in its own px (w, h), lanes by Room.y, px: canvas pixels per map px, cell: map px of one village cell. */
 const ROADMAP={w:380,h:322,pad:36,lane:{'-2':50,'-1':122,0:170,1:216,2:286},px:2,cell:38,steps:22,stub:9,
  far:[30,48,66,88,112]}; // how wide the lantern lights the country round the party, by light
-const _campPic=new Image();
-_campPic.onload=()=>{ _roadLand.key=''; if(typeof UI!=='undefined'&&UI.screen==='expedition')renderMinimap(); };
-_campPic.src='assets/v-camp.webp';
+function campPicCame(){ _roadLand.key=''; if(typeof UI!=='undefined'&&UI.screen==='expedition')renderMinimap(); }
+const campPic=()=>picOf('assets/v-camp.webp',campPicCame);
 /** @type {{key:string,cv:HTMLCanvasElement|null,night:HTMLCanvasElement|null,snow:boolean}} */
 const _roadLand={key:'',cv:null,night:null,snow:false};
 function roadMapCanvas(){ const cv=document.createElement('canvas'),R0=ROADMAP; cv.width=R0.w*R0.px; cv.height=R0.h*R0.px;
@@ -22,7 +21,7 @@ function roadCurve(p,q,seed,sag=0){ const m=(q[0]-p[0])/2,n=ROADMAP.steps;
   return [x,y+Math.sin(Math.PI*t)*(sag+Math.sin(x*.09+seed)*3.2+Math.sin(x*.21+seed*2)*1.4)]; }); }
 /** Snow with its drifts, in village cells. */
 function landSnow(c,W,H){ const sn=vSnowReady(),rnd=villageRng(77); c.fillStyle=VSTYLE.snowBase; c.fillRect(0,0,W,H);
- if(sn){ const k=6.4/sn.naturalWidth; c.save(); c.scale(k,k); c.fillStyle=c.createPattern(sn,'repeat');
+ if(sn){ const k=6.4/sn.width; c.save(); c.scale(k,k); c.fillStyle=c.createPattern(sn,'repeat');
   c.fillRect(0,0,W/k,H/k); c.restore(); }
  for(let i=0;i<26;i++){ const x=rnd()*W,y=rnd()*H,w=.5+rnd()*.9,h=.12+rnd()*.2;
   c.fillStyle='rgba(104,128,156,.24)'; c.beginPath(); c.moveTo(x-w,y); c.quadraticCurveTo(x-w*.2,y-h,x+w,y+.04);
@@ -55,8 +54,8 @@ function* landPaint(V){ const {cv,c}=roadMapCanvas(),S=ROADMAP.cell,W=ROADMAP.w/
  landSnow(c,W,H); landWays(c,V.ways); yield;
  yield* landForest(c,W,H,V.ways,stops,lit);
  c.fillStyle='rgba(8,14,26,.24)'; c.fillRect(0,0,W,H);
- if(_campPic.naturalWidth)for(const r of V.seen)if(r.type==='milestone'){ const [x,y]=V.at(r);
-  c.drawImage(_campPic,x/S-.72,y/S-.62,1.44,.97); }
+ const camp=campPic(); if(camp)for(const r of V.seen)if(r.type==='milestone'){ const [x,y]=V.at(r);
+  c.drawImage(camp,x/S-.72,y/S-.62,1.44,.97); }
  c.setTransform(ROADMAP.px,0,0,ROADMAP.px,0,0); return {cv,c}; }
 /** What the light shows of it: along the ways seen, round the stops, wide round the party; what was passed by stays, but fainter. */
 function landLight(c,V){ const far=ROADMAP.far[torchBand()],dab=(p,r,a)=>vBrush(c,p[0],p[1],r,'0,0,0',a);
@@ -97,6 +96,7 @@ function roadLandCanvas(V){ const key=roadLandKey(V);
  return _roadLand.cv&&_roadLand.key===key?_roadLand.cv:runSteps(roadLandSteps(V,key)); }
 /** Paint the map in the pauses between frames once the party stands somewhere, before anybody opens it (scene-ahead.js). */
 function roadMapAhead(){ let it=/** @type {any} */(null),at='';
+ campPic(); vSnowReady(); // asking fetches them: here before the map's turn comes
  aheadJob('map',ms=>{ if(!EXP||!isExterior()||EXP.over||EXP.combat||EXP.roadLeg||scene().walking)return true;
   roadLook(); const V=roadMapView(),key=roadLandKey(V),end=performance.now()+ms; if(_roadLand.key===key)return true;
   if(at!==key){ at=key; it=roadLandSteps(V,key); }

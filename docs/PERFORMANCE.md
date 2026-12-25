@@ -2,28 +2,45 @@
 
 Read this before drawing anything new. The look is drawn at runtime and stays so; the rule is only **who does the work, and how often**.
 
-## The six rules
+## The seven rules
 1. **Motion is never baked.** No flipbooks, no sets of frames. A figure in motion is posed on the GPU for the frame that shows it (the figure press).
 2. **What stands still is painted once.** Vectors, gradients and words go into a *still* and are copied until something about them changes.
-3. **A frame has a budget**, counted in screens painted, not in milliseconds. A phone chokes on filled pixels first: ten full-screen washes
-   cost more than a thousand small strokes.
+3. **A frame has a budget**, counted in what the graphics chip gets to do, not in our milliseconds: screens painted, and *jobs*. Our own code took 3 ms of a
+   frame on the phone that ran at 36 frames a second; the browser's drawing process, which no script can see, took the rest (see "What a drawing costs").
 4. **The village is moved by the compositor alone.** Only `transform` and `opacity` of HTML boxes (or a whole `<svg>`) move; the main thread sleeps.
 5. **Nothing runs unseen.** A loop or an animation ends when its screen is left or drawn anew.
 6. **No frame prepares anything.** What the party meets next (a find, a camp, a room, a foe) is painted while it still walks there, a few milliseconds at
    a time between frames (`scene-ahead.js`). One object with its brushwork and light costs a phone 100 to 200 ms: nobody may meet that in one frame.
 
+7. **No image file is drawn onto a canvas.** `picOf(src)` (`pictures.js`) keeps it unpacked. An `<img>` nobody drew for a moment is thrown away by the
+   browser and unpacked again *in the middle of the frame* that draws it next: 230 ms at every crossroads, for the snow of the road map.
+
+## What a drawing costs
+Measured with the canvas really on the GPU (Chrome, below), 40 to 200 of each in a frame. This is time of the browser's drawing process, not ours:
+| | each |
+|---|---|
+| the same picture again, or another place of the same **sheet**, same blend mode; turned, stretched, more or less clear | about 5 µs |
+| a picture from another canvas, or the blend mode changes | 20 to 40 µs |
+| a small filled shape, a gradient | 15 to 20 µs |
+| **a line or an outline** (`stroke`), a clip that is not a plain box | **90 µs** |
+
+So small things live together on one sheet (`scene-sheet.js`), equals are drawn after each other, and nothing small is stroked live: a lantern is three
+pictures, a flame is one picture stretched and leant over, a spark a dot pulled long. A canvas or an `ImageBitmap` makes no difference.
+
 ## Which tool
 | To draw | Use | Where |
 |---|---|---|
 | a hero or an enemy on stage | `drawSprite` (asks the press by itself) | `scene-press.js`, `scene-press-gl.js` |
+| a small thing drawn every frame that only moves, turns, stretches or fades | `sheetLay(ctx,key,x,y,w,h,draw)`: painted once onto the sheet, sharp for its scale | `scene-sheet.js` |
+| a picture from a file, on a canvas | `picOf(src,came)`, null while it is coming; ask early | `pictures.js` |
 | a layer of a room's or the road's backdrop | `bgLayers(ctx,name,key,dim)` then `.layer(name,y,h,draw,live)` | `scene-bg-fx.js` |
 | a prop, plate, sign or badge with details | `still(ctx,name,key,x,y,w,h,draw)` | `scene-still.js` |
 | ground that scrolls with the walk | `strip(ctx,name,key,cam,y,h,paint)` | `scene-still.js` |
-| many small dots (snow, dust) | copies of one small picture (`fxDot`, `fxStamp`): the GPU takes hundreds in one go. Not a shape each, and **not one shape of them all** | `scene-fx-draw.js` |
+| many small dots, sparks, drops (snow, embers) | copies of one small picture (`fxDot`, `fxDash`, `fxStamp`): the GPU takes hundreds in one go. Not a shape each, and **not one shape of them all** | `scene-fx-draw.js` |
 | a round glow, a pool of light, a soft shadow | `softGlow(ctx,ramp,x,y,rx,ry,alpha)`, never a new `createRadialGradient` a frame | `scene-still.js` |
 | an object with brushwork and light | `campBake(key,w,h,draw)`; it is found and painted ahead by itself, as long as the room's drawing code calls it | `scene-camp-art.js` |
 | a big picture of a room or a region | a generator that `yield`s between its parts, lined up in `stageAhead` with `aheadJob` | `scene-ahead.js` |
-| the darkness and the colour grade | already one veil a third of the size: add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
+| the darkness and the colour grade | already one veil a third of the size, painted anew only when a light moved by more than a pixel or after 90 ms (`veilMoved`): add a light with `sceneLight`, not another full-screen pass | `scene-render.js` |
 | the road map | `roadLandCanvas`: one picture per state (`roadLandKey`), painted ahead by `roadMapAhead` while the party stands | `expedition-map-land.js` |
 | a villager who walks | `villageWalkOne`: a strip of 16 poses stepped through | `village-stride.js` |
 | anything that moves in the village | CSS on `transform` / `opacity` | `css/village.css`, "Life" |
@@ -64,7 +81,8 @@ fight where foes wait (`asInFight`), the mountains of the next region and all fo
 - `ctx.filter`, `shadowBlur`, `getImageData` in a frame: the canvas leaves the GPU, or waits for it.
 
 ## The pace keeper (`scene-quality.js`)
-The last resort, for a phone slower than expected: after two slow seconds the stage is painted at 1.25, then 1.05 canvas pixels per CSS pixel instead of 1.5.
+The last resort, for a phone slower than expected, or one that got warm and slowed itself down: after about 120 slow frames the stage is painted at 1.25, then
+1.05 canvas pixels per CSS pixel instead of 1.5. Slowness is added up over the pauses, for the road is slow while the party walks and calm at the crossroads.
 Words and buttons are HTML and stay sharp. It learns: a step that did not help is taken back, and it tells a capped frame rate from a slow phone.
 Off in dev sessions; `?pace=1` turns it on.
 
@@ -75,6 +93,7 @@ Nothing is sent anywhere by itself. While it is off no function is wrapped; whil
   own work and still many late frames: the painting or the GPU is, so look for painted screens (`frameCost`), not for slow functions.
 - *WORST STUTTERS*: `game code + page layout + painting / GPU`, then what ran in the late frame, and in the frame before it: a canvas painted in one
   frame is often paid for in the next. `painted X`: a still was painted, `ahead X`: a job of the line, `figures`: the figure press, `late X`: not ready in time.
+- *EVERY HALF MINUTE*: the fourth number is how long the same little sum takes. If it grows with the minutes, the phone is warm and has slowed down.
 - *page layout* is told only by Chrome (`long-animation-frame`); elsewhere it hides in the last number.
 A new heavy function gets its name in `DSTAT_WORK`.
 
@@ -84,6 +103,12 @@ A new heavy function gets its name in `DSTAT_WORK`.
 - `npm run smoke -- perf --gl` (part of `npm run verify` for the files concerned) counts what a frame paints on the road, walking, at every camp and find, in a room and in a fight, what
   all canvases weigh, that nothing comes on stage which was not lined up ahead (`AHEAD.missed`), that a fight is laid out once, that a walk through a full storm stays within the walk's budget, that a backdrop is kept piece by piece, and what an idle village asks of the main thread. `BUDGET` is in `dev/dev-perf.js`. It counts, it does not time, so a slow machine does
   not fail it. Over budget: find the layer that lost its rest (its key changes each frame) before raising the number. `&cost=1` in a `?smoke=perf` URL logs the numbers.
+- `jobs`, `strokes` and `files` in `BUDGET` stand for the drawing process (all canvases together). The other numbers cannot see it.
+- **The drawing process itself, on a machine without a GPU**: a usual headless Chrome draws 2D canvases on the processor and tells nothing about it. A whole
+  Chrome under Xvfb with `--use-gl=angle --use-angle=gl --ignore-gpu-blocklist --enable-gpu-rasterization --disable-gpu-sandbox` (and *without* `--headless`,
+  `--disable-gpu`) takes the same way as a phone; Mesa then fills the pixels on the processor. Read the processor time of the thread `CrGpuMain` in
+  `/proc/<pid of --type=gpu-process>/task/*/stat`, divided by the frames; a trace of the category `disabled-by-default-skia.gpu` names the jobs.
+  Only one page a browser: a tab in the background gets no frames.
 - Real speed: `npm run bench -- fixture=combat --thr=4 --size=412x860` on a computer with a GPU, or a phone over USB with `chrome://inspect` → Performance.
 
 ## Where it came from (measured 2026-12 on an emulated phone, 412x860, before and after)
@@ -120,5 +145,15 @@ Third round, the road beyond camp 1 (depth 7 to 9, nine ways each, same phone), 
 
 The freezes are gone because their work is spread, not because there is less of it. The late frames it costs fall where the party stands.
 
-The first four rows of the first table, all times of the second and the third: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
+Fourth round, led by a report from a real phone (Mali-G715, 60 Hz): smooth to camp 1, 36 to 43 frames a second from depth 15 on, though our own code took 3 to 5 ms
+a frame. Two causes. Every crossroads froze for 60 to 230 ms while the browser unpacked `v-snow.webp` again for the road map. And the drawing process had so
+many small jobs that the phone, once it seemed to have got warm (the same work took 2.5 times as long after four minutes), no longer kept up. Whole Chrome with the canvas on an emulated GPU, phone-sized,
+processor time a frame:
+| | before | after |
+|---|---|---|
+| drawing process: standing / at camp / walking / fight | 9.9 / 12.2 / 16.0 / 8.9 ms | 4.1 / 6.8 / 9.6 / 6.0 ms |
+| filling the pixels: standing / at camp / walking / fight | 131 / 163 / 233 / 147 ms | 59 / 133 / 132 / 129 ms |
+| longest step of the road map | 140 to 197 ms | 1.7 ms |
+
+The first four rows of the first table, all times of the second and the third table: CPU slowed four times, and the drawing onto the stage left out, because this was measured without a real GPU, which does that part on a phone.
 So they say what the phone's processor is spared, not how many frames a second a certain phone shows.

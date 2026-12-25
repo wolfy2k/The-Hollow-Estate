@@ -18,7 +18,7 @@ const RESTS=/** @type {Record<string,string>} */({});
  *  finished yet (campBake), so it is painted again in the next frame. fine, next: may this frame still sharpen a still that came to
  *  rest, paint a piece of ground ahead? One of each a frame, so they never come all at once. */
 const STILL={frame:0,inside:0,raw:false,fine:true,next:true};
-onCanvasesLost(()=>{ for(const s of STILLS.values())s.ok=false; for(const k of Object.keys(GLOWS))delete GLOWS[k]; });
+onCanvasesLost(()=>{ for(const s of STILLS.values())s.ok=false; });
 if(document.fonts&&document.fonts.addEventListener) // words painted before their font came are painted again
  document.fonts.addEventListener('loadingdone',()=>{ for(const s of STILLS.values())s.ok=false; });
 let _ruler=/** @type {any} */(null);
@@ -75,20 +75,17 @@ function strip(ctx,name,key,cam,y,h,paint){ if(STILL.inside){ paint(ctx,cam,VW);
  if(STILL.next&&i*len<cam+VW+len*.5){ const s=STILLS.get(`${name}|${extWrap(i,n)}`);
   if(!s||s.key!==key+'|'+i){ STILL.next=false; piece(i,false); } } }
 
-const GLOWS=/** @type {Record<string,HTMLCanvasElement>} */({});
-/** The picture of a colour ramp: 128 px round, or (line) 128x1 px, fading to both ends. */
-function glowPic(ramp,line=false){ const key=(line?'-':'')+ramp; if(GLOWS[key])return GLOWS[key];
- const ks=Object.keys(GLOWS); if(ks.length>90)delete GLOWS[ks[0]];
- const c=document.createElement('canvas'); c.width=128; c.height=line?1:128; const g=c.getContext('2d');
+/** The picture of a colour ramp on the sheet (scene-sheet.js): 128 px round, or (line) 128x1 px, fading to both ends. */
+function glowPic(ramp,line=false){ return sheetPic((line?'-':'')+ramp,128,line?1:128,g=>{
  const q=line?g.createLinearGradient(0,0,128,0):g.createRadialGradient(64,64,0,64,64,64);
  for(const s of ramp.split(' ')){ const [at,col,a]=s.split(':'); // at:r,g,b:alpha
   if(line){ q.addColorStop(.5-(+at)/2,`rgba(${col},${a})`); q.addColorStop(.5+(+at)/2,`rgba(${col},${a})`); }
   else q.addColorStop(+at,`rgba(${col},${a})`); }
- g.fillStyle=q; g.fillRect(0,0,128,c.height); return GLOWS[key]=c; }
+ g.fillStyle=q; g.fillRect(0,0,128,line?1:128); }); }
 /** A soft round glow (or shadow) at x,y, rx by ry px, as strong as a. ramp: 'at:r,g,b:alpha ...' from the middle (0) to the rim (1),
  *  strongest = alpha 1, so the weak lights keep all their shades; the strength belongs into a. */
 function softGlow(ctx,ramp,x,y,rx,ry,a){ if(a<=.003||rx<=0)return; const o=ctx.globalAlpha; ctx.globalAlpha=o*Math.min(1,a);
- ctx.drawImage(glowPic(ramp),x-rx,y-ry,rx*2,ry*2); ctx.globalAlpha=o; }
+ sheetDraw(ctx,glowPic(ramp),x-rx,y-ry,rx*2,ry*2); ctx.globalAlpha=o; }
 /** A streak of light: hw px to both sides of x, th px thick, fading to its ends. */
 function softLine(ctx,ramp,x,y,hw,th,a){ if(a<=.003||hw<=0)return; const o=ctx.globalAlpha; ctx.globalAlpha=o*Math.min(1,a);
- ctx.drawImage(glowPic(ramp,true),x-hw,y-th/2,hw*2,th); ctx.globalAlpha=o; }
+ sheetDraw(ctx,glowPic(ramp,true),x-hw,y-th/2,hw*2,th); ctx.globalAlpha=o; }

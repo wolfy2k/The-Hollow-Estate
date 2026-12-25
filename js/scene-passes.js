@@ -102,7 +102,7 @@ function footPuff(s,x,y){ if(intOn()&&(s.transit&&s.transit.dark>.2||fxRandom()<
 function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
  /* The errand hero (one hero walking up to a curio) is drawn from errandPose(); in portrait he can have two parts while
     he straddles the screen edge. Upper-row parts draw first (behind the party), front-row parts last (in front). */
- const er=s.errand,items=[];
+ const er=s.errand,items=[],show=/** @type {any[]} */([]),plates=/** @type {any[]} */([]);
  heroes.forEach((h,i)=>{
   if(er&&er.id===h.id)errandPose(i,er.u,er.dir).parts.forEach(p=>items.push({h,i,p,moving:er.dir!==0}));
   else items.push({h,i,p:null,moving:false}); });
@@ -140,17 +140,19 @@ function exploreParty(ctx,t,s,heroes,rmWalk,sit=0){
   if(s.recoilHero===h.id&&s.recoilT>0)x-=Math.sin(s.recoilT*14)*9;
   const celeb=s.celebrate>0?Math.abs(Math.sin(t*7+ph))*-14:0; // a jump for joy: feet leave on purpose
   const baseY=pos.y+celeb; // otherwise feet stay on the ground line
-  drawSprite(ctx,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,x,baseY,sprH,
-   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id});
+  show.push([x,baseY,sprH,cx===h.cls?CLASSES[h.cls].img:`assets/h-${cx}.webp`,
+   {flip:(s.facing<0&&!PORTRAIT)||pos.flip,sway,alpha,...rim,pose,slot:'h'+h.id}]);
   // (no floor ring while walking: in a fight a ring means "acting / targetable")
   // compact plate above the head, anchored to the standing position (not
   // the walk bob); invisible while walking
-  if(s.explorePlateA>.02&&!moving)drawPlate(ctx,{x:pos.x,headY:pos.y-sprH,
+  if(s.explorePlateA>.02&&!moving)plates.push({x:pos.x,headY:pos.y-sprH,
    label:h.name.split(' ')[0],
    unit:{side:'hero',hero:h,hp:h.hp,dispHp:h.hp,maxHp:maxHp(h)},
    chips:statusChips({side:'hero',hero:h,dots:{},buffs:[],stun:false,mark:0}),
    alpha:s.explorePlateA});
  });
+ // equals together: the ground under all, the figures, the plates
+ drawSprites(ctx,show); for(const p of plates)drawPlate(ctx,p);
 }
 /* The carried hand lantern: halo, and the lamp hanging on its chain from the lead hero's belt, swinging with the walk. */
 function exploreLantern(ctx,t,s,sit=0){
@@ -166,12 +168,9 @@ function exploreLantern(ctx,t,s,sit=0){
  const hx=fp.x+(PORTRAIT?(fp.flip?-1:1):face)*sp*.085,hy=fp.y-sp*.55+bob; // the belt
  const d=(LANT_CHAIN+LANT_DROP)*K,lx=hx-Math.sin(ang)*d,ly=hy+Math.cos(ang)*d; // the glass centre
  const haloR=(62+26*torchL)*(.45+.44*K),haloA=.36*(.16+.84*torchL);
- const lg=ctx.createRadialGradient(lx,ly,4,lx,ly,haloR);
- lg.addColorStop(0,`rgba(255,200,100,${haloA})`);
- lg.addColorStop(.35,`rgba(255,160,60,${haloA*.38})`);
- lg.addColorStop(1,'rgba(255,140,40,0)');
- ctx.globalCompositeOperation='screen';ctx.fillStyle=lg;
- ctx.beginPath();ctx.arc(lx,ly,haloR,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';
+ ctx.globalCompositeOperation='screen';
+ softGlow(ctx,'0:255,200,100:1 .06:255,200,100:1 .39:255,160,60:.38 1:255,140,40:0',lx,ly,haloR,haloR,haloA);
+ ctx.globalCompositeOperation='source-over';
  ctx.save();ctx.translate(hx,hy);ctx.rotate(ang);ctx.scale(K,K);
  lanternHang(ctx,torchL,t,rmL);
  ctx.restore();

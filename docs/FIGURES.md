@@ -71,7 +71,8 @@ registered under its old asset key (`assets/h-knight.webp`, `assets/h-knight-w7.
 
 On stage nothing is baked: `drawSprite` asks the **figure press** (`js/scene-press.js`, GPU half `js/scene-press-gl.js`). The parts of a figure are drawn once from their
 vectors into one small texture; each pose only moves the corners of a mesh by the rig's own maps (`pkHeroMaps`), and one shader adds outline, painted light (lantern side
-warm, far shoulder moonlit), rim and the shadow's shape. Why, and what it saves: `docs/PERFORMANCE.md`.
+warm, far shoulder moonlit), rim and the shadow's shape. All figures of a frame lie on one sheet, each at its own place for as long as it is on stage (`pressLay`); only
+places whose figure changed are wiped and pressed again, and one that merely breathes every 45 ms (`PRESS_BREATH`). Why, and what it saves: `docs/PERFORMANCE.md`.
 
 ## Standing poses (`js/scene-poses.js`)
 

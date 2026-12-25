@@ -6,14 +6,12 @@
 'use strict';
 const PERSON_PX=2.42; // painted px of the pictures to a unit of the scene: all were drawn to one scale, a man's height is a hero's
 /** A person's picture, fetched when somebody can first be met on the stretch. */
-function personPic(who){ const src=`assets/p-${who}.webp`; if(IMG[src])return IMG[src];
- const im=IMG[src]=new Image(); im.src=src; if(im.decode)im.decode().catch(()=>{}); return im; }
+const personPic=who=>picOf(`assets/p-${who}.webp`);
 /** How high a person stands, in the units of the roadside objects. */
-function personTop(who){ const im=personPic(who); return (im&&im.naturalHeight||650)/PERSON_PX; }
+function personTop(who){ const im=personPic(who); return (im?im.height:650)/PERSON_PX; }
 /** Drawn in the units of the roadside objects (scale k is already set): feet on y. */
-function extPropPerson(ctx,t,x,y,k,who){ const im=personPic(who); if(!im||!im.naturalWidth)return;
- const w=im.naturalWidth/PERSON_PX,h=im.naturalHeight/PERSON_PX,
-  sway=idlePose(t,who.length*1.7+who.charCodeAt(0),who).sway;
+function extPropPerson(ctx,t,x,y,k,who){ const im=personPic(who); if(!im)return;
+ const w=im.width/PERSON_PX,h=im.height/PERSON_PX,sway=idlePose(t,who.length*1.7+who.charCodeAt(0),who).sway;
  sceneLight(x-20*k,y-h*.55*k,h*.55*k,h*.72*k,ctx.globalAlpha);
  ctx.save(); ctx.translate(x,y+7); spriteBody(ctx,{c:im},h,-w/2,-h,w,h,sway); ctx.restore();
  if(who==='charcoal') // her lantern, swaying with her
