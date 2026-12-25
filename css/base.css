@@ -63,7 +63,7 @@ button.btn-flat[aria-pressed="true"]{background:var(--on)}
 .btn-ic,.fs-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .bi{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (orientation:portrait),(max-width:560px){.btn-ic .btn-lbl{display:none}.btn-ic{padding:0}}
-/* a value that changes (wasNow): the old one crossed out, the new one green, or red when it is worse */
+/* what a deal changes (wasNow): the old one crossed out, the new one green, or red when it is worse */
 s{color:#c4b69a;font-weight:400;text-decoration:none;background:linear-gradient(to bottom right,transparent calc(50% - .8px),#e0694a calc(50% - .5px),#e0694a calc(50% + .5px),transparent calc(50% + .8px)) center/100% 62% no-repeat;
  padding:0 1px}
 ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}

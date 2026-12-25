@@ -19,14 +19,12 @@ function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(
  return villageSiteId()===U.b?Tx('The {house} stands next week',{house:b.n})
   :!villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
   :G.gold<cost?Tx('Need {cost}g',{cost}):''; }
-/** The damage of two stat sheets, before and after. */
-const dmgWasNow=(a,b)=>wasNow(a.dmg.join('–'),b.dmg.join('–'));
-/** What the next level of `key` gives a hero, before and after: the same heroStats, one level higher. */
-function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),pc=v=>(v>=0?'+':'')+v+'%';
- return {weapon:Tx('DMG {x}',{x:dmgWasNow(st,n)}),
-  armor:[Tx('HP {x}',{x:wasNow(st.maxHp,n.maxHp)}),Tx('Dodge {x}',{x:wasNow(st.dodge,n.dodge)}),
-   Tx('PROT {x}',{x:wasNow(st.prot+'%',n.prot+'%')})].join(' · '),
-  skill:Tx('Damage, healing, bleed and blight {x}',{x:wasNow(pc(st.dmgPct),pc(n.dmgPct))})}[key]; }
+/** What the next level of `key` gives a hero: the same heroStats, one level higher. */
+function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),pc=v=>(v>=0?'+':'')+v;
+ return {weapon:Tx('DMG {x}–{x2} → {x3}–{x4}',{x:st.dmg[0],x2:st.dmg[1],x3:n.dmg[0],x4:n.dmg[1]}),
+  armor:`${Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp})} · ${
+    Tx('Dodge {dodge} → {dodge2}',{dodge:st.dodge,dodge2:n.dodge})} · ${Tx('PROT {prot}% → {prot2}%',{prot:st.prot,prot2:n.prot})}`,
+  skill:Tx('Damage, healing, bleed and blight {pc}% → {pc2}%',{pc:pc(st.dmgPct),pc2:pc(n.dmgPct)})}[key]; }
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
 function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h,key);
  G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();
@@ -35,10 +33,11 @@ function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))
 /** Why a hero cannot level up now ('' = can): not enough XP, max level, or away on the road. */
 function levelUpWhy(h){ return !xpProgress(h)?Tx('Max level'):!levelReady(h)?Tx('Not enough XP yet')
  :G.expedition&&G.expedition.party.includes(h.id)?Tx('Away on the road'):''; }
-/** What the next level gives: HP, damage and stress taken, before and after (heroStats one level higher). */
-function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.level+1}),pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v)+'%';
- return [Tx('HP {x}',{x:wasNow(st.maxHp,n.maxHp)}),Tx('Damage {x}',{x:dmgWasNow(st,n)}),
-  Tx('Stress taken {x}',{x:wasNow(pc(-st.stressRes),pc(-n.stressRes))}),
+/** What the next level gives: HP, damage and stress taken, before → after (heroStats one level higher). */
+function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.level+1}),pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
+ return [Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp}),
+   Tx('Damage {x}–{x2} → {x3}–{x4}',{x:st.dmg[0],x2:st.dmg[1],x3:n.dmg[0],x4:n.dmg[1]}),
+  Tx('Stress taken {pc}% → {pc2}%',{pc:pc(-st.stressRes),pc2:pc(-n.stressRes)}),
   ...(()=>{ const sk=skillsAtNext(h).map(x=>x.n); return !sk.length?[]:[`<b class="gold">${sk.length>1
    ?Tx('New skill: {a} or {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })()]; }
 /** The Level up button: raise one level (the new HP comes filled), then a short flourish on the hero page. */

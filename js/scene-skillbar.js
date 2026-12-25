@@ -139,9 +139,6 @@ function syncMid(){ const pv=$('#preview'),ab=$('#action-bar'); if(!pv)return;
  pv.classList.toggle('on',!!pv.innerHTML); ab.classList.toggle('on',!pv.innerHTML&&!!ab.innerHTML); msgSync(); }
 function setPreview(html){ const pv=$('#preview'); if(!pv)return;
  pv.innerHTML=html; syncMid(); }
-/** HP of a target now, crossed out, beside what a plain hit (no crit) would leave: "~~23~~ 14–17". */
-function previewHp(t,tp){ const hp=Math.max(0,Math.round(t.hp)); if(!tp.dmg||t.dd)return `<b>${hp}</b>`;
- const [a,b]=tp.dmg.map(d=>Math.max(0,hp-d)); return wasNow(hp,a===b?a:`${b}–${a}`); }
 function targetPreview(actor,skill,t){ const fx=skill.fx||{},ast=unitStats(actor);
  if(skill.mult>0&&t.side!==actor.side){ const tst=unitStats(t);
   const m=skill.mult*(1+ast.dmgPct/100)*comboMult(skill,t)*(t.mark>0?TUNE.combat.markMult:1)*(1-tst.prot/100);
@@ -192,7 +189,7 @@ function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
     Tx('Frost')} `,'').replace(`${Tx('Estate')} `,'').replace(`${Tx('Porcelain')} `,'')):hover.name;
   const tpText=short?tp.text.replace(/ \(avg \d+\)/,'').replace(' dmg',''):tp.text;
   line=`<span class="pv-line">→ <b>${esc(nm)}</b> · ${
-    Tx('HP {x}',{x:previewHp(hover,tp)+(short?'':' / '+hover.maxHp)})}${tpText?` · <b>${tpText}</b>`:''}${tp.crit!=null?` · ${
+    Tx('HP <b>{x}{x2}</b>',{x:Math.max(0,Math.round(hover.hp)),x2:short?'':'/'+hover.maxHp})}${tpText?` · <b>${tpText}</b>`:''}${tp.crit!=null?` · ${
     Tx('crit <b>{crit}%</b>',{crit:tp.crit})}`:''}${kill}</span>`; }
  const rules=fxText(u,sk,hover)||esc(sk.desc||''),long=rules.replace(/<[^>]*>/g,'').length>84;
  line+=`<span class="pv-line pv-rules ${long?'long':''}">${rules}</span>`;

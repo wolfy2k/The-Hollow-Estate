@@ -91,7 +91,7 @@ const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>
 function visitPickHTML(o){ return `<h3 class="cz visit-do">${o.t}</h3>${visitFxHTML(o.fx)}
  <h3 class="cz visit-ask">${o.ask}</h3><div class="pg-list">${o.rows().map(r=>{
  const btn={label:r.btn,act:'visitTake',a1:o.id,a2:r.arg};
- return r.hero?pgRow(r.hero,pgStress(r.hero,r.after)+(r.xp?visitXpHTML(r.hero,r.xp):''),
+ return r.hero?pgRow(r.hero,pgStress(r.hero,r.after,true)+(r.xp?visitXpHTML(r.hero,r.xp):''),
    `<div class="act">${uiBtn({size:'sm',...btn,disabled:!!r.why})}${needText(r.why)}</div>`,!!r.why)
   :visitRowHTML(r.t,r.d,btn,r.why); }).join('')}</div>`; }
 function visitModal(){ const now=visitNow(),V=VISITORS[now.k],opts=visitOpts(),about=V.about?V.about(now):'',

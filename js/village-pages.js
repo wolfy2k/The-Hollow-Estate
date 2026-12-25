@@ -21,10 +21,11 @@ function pgRow(h,mid,acts,off){ return `<div class="pg-row${off?' pg-off':''}">$
  <div class="pg-acts">${acts}</div></div>`; }
 /** A disabled action with its one-word reason under it (a hero the house cannot help now). */
 function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,disabled:true})}${needText(why)}</div>`; }
-/** A small stress bar with the number, and where an action would take it. */
-function pgStress(h,after){ const s=Math.round(h.stress);
+/** A small stress bar with the number, and where an action would take it (`deal`: a visitor's, see wasNow). */
+function pgStress(h,after,deal=false){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
-  <span class="small">${Tx('Stress {x}',{x:after==null?`<b>${s}</b>`:wasNow(s,Math.round(after),after>s)})}</span></div>`; }
+  <span class="small">${Tx('Stress {x}',{x:after!=null&&deal?wasNow(s,Math.round(after),after>s)
+   :`<b>${s}</b>${after!=null?` → ${Math.round(after)}`:''}`})}</span></div>`; }
 /** The house's own upgrade on one bar at the bottom of its page: its price, or while the builders are on it, what comes next week. */
 function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:upCost(u,job?!!job.cut:undefined);
  const busy=villageBusyWhy();
@@ -55,7 +56,7 @@ function pgReliefWhy(kind,h){ return h.resting?Tx('Resting'):kind==='abbey'&&h.w
 /** What the Tavern and Abbey cannot mend: the affliction of a hero, and who can ('' = none). */
 const pgAffNote=h=>h.affliction?`<span class="pg-prob"><span class="tag aff">${moodName(h.affliction)}</span><span class="small">${
  Tx('This eases stress only; the Sanitarium cures the affliction.')}</span></span>`:'';
-/** Tavern or Abbey page: every hero with stress to ease, now and after; those it cannot help this week are dimmed with the reason,
+/** Tavern or Abbey page: every hero with stress to ease, now → after; those it cannot help this week are dimmed with the reason,
     the calm ones are one line at the end. */
 function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?Tx('Drink'):Tx('Meditate');
