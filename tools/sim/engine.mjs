@@ -33,7 +33,7 @@ export function rng(seed) {
 /* Names the loaded logic calls but that live in files not loaded (canvas, HUD, audio, modals; find them by scanning FILES for
    names defined only in other js/ files): no-ops, or the small value the caller needs.
    A real definition in a loaded file replaces the stub (function declarations win). */
-const NOOP_NAMES = ('updateHUD render renderVillage hint narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment groundRing skillElem shake flash vignette srSay '
+const NOOP_NAMES = ('updateHUD render renderVillage hint roadPanelsOff narrate narrRelease narrLeave showEvent showGain msgHold msgNote msgLine msgReset howTo burst motes fxImpact fxMoment groundRing skillElem shake flash vignette srSay '
   + 'setDroneIntensity startDrone stopWind audio tut guideReset hideGuide toast popRes modal closeModal confirmModal setPreview '
   + 'stageAhead partyAhead omenWarm renderPreview heroDetail villageGrowMark villageJobShow villageHouseView visitNews discoveryFx campArrivalFx expLog renderSkillBar villageTab embarkModal '
   + 'initEmbarkDrag villageBarRefresh spentGold titleParallax errandWorkStart toggleMap newGame').split(' ');
