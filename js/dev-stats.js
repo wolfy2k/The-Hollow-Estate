@@ -38,16 +38,18 @@ function dstatTick(){ DSTAT.raf=requestAnimationFrame(dstatTick); dstatFrame(); 
  *  no work is booked to the wrong one. */
 function dstatFrame(){ const D=DSTAT,now=Number(document.timeline.currentTime),ms=now-D.last; if(!(ms>0))return; D.last=now;
  const own=D.own,notes=D.notes; D.own=0; D.notes=[];
- if(ms<2500&&!document.hidden){ const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(ms>D.beat*1.5)S.late++;
+ if(ms<2500&&!document.hidden){ const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(dstatLate(ms))S.late++;
   const k=dstatPlace(),P=D.places[k]||(D.places[k]={n:0,ms:0,own:0,late:0,hits:0,worst:0});
-  P.n++; P.ms+=ms; P.own+=own; P.worst=Math.max(P.worst,ms); if(ms>D.beat*1.5)P.late++;
+  P.n++; P.ms+=ms; P.own+=own; P.worst=Math.max(P.worst,ms); if(dstatLate(ms))P.late++;
   D.gaps.push(ms); D.owns.push(own); if(D.gaps.length>240){ D.gaps.shift(); D.owns.shift(); }
   if(ms>Math.max(40,D.beat*2.5)){ P.hits++; D.hits.push({ms,own,k,d:EXP&&EXP.depth||0,t:now-ms,notes,before:D.before});
    if(D.hits.length>60)D.hits.splice(D.hits.reduce((m,h,i)=>h.ms<D.hits[m].ms?i:m,0),1); } }
  D.before=notes; }
+/** Is a frame of ms late? One of 60 a second never is, though a screen that changes between 60 and 120 shows some faster. */
+const dstatLate=ms=>ms>Math.max(DSTAT.beat,16.7)*1.5;
 /** The half minute the clock is in: does the phone get slower while it warms up? yard: how long the same bit of arithmetic takes. */
 function dstatSlice(now){ const D=DSTAT,i=Math.max(0,Math.floor((now-D.t0)/30000));
- return D.slices[i]||(D.slices[i]={n:0,ms:0,own:0,late:0,yard:0,step:QUAL.step}); }
+ return D.slices[i]||(D.slices[i]={n:0,ms:0,own:0,late:0,yard:0,tries:0,step:QUAL.step}); }
 function dstatYard(){ let best=99,x=1; for(let r=0;r<3;r++){ const t=performance.now(); for(let i=0;i<150000;i++)x=(x*16807+i)%2147483647;
  best=Math.min(best,performance.now()-t); } return x<0?0:best; }
 /** Make every canvas known, so their memory can be told. */
@@ -80,9 +82,10 @@ function dstatWhy(h){ const l=DSTAT.laf.find(e=>e.startTime<h.t+h.ms&&e.startTim
 function dstatNotes(list){ const m={}; for(const [n,ms] of list)m[n]=(m[n]||0)+ms;
  return Object.entries(m).filter(([n])=>n!=='scene').sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,ms])=>`${n} ${ms.toFixed(0)}`).join(', '); }
 function dstatShow(){ const el=$('#dev-stats'),D=DSTAT,G2=D.gaps; if(!el||G2.length<5)return; const q=[...G2].sort((a,b)=>a-b);
- const S=dstatSlice(performance.now()); if(!S.yard)S.yard=dstatYard(); S.step=QUAL.step;
+ const S=dstatSlice(performance.now()); S.step=QUAL.step;
+ if(S.tries++%12===0)S.yard=Math.min(S.yard||99,dstatYard()); // the best of a few: single ones land on a slow core
  D.beat=clamp(q[Math.floor(q.length*.2)],6,34); const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
- const late=G2.filter(v=>v>D.beat*1.5).length/G2.length*100,h=D.hits.length?D.hits[D.hits.length-1]:null,w=h&&dstatWhy(h);
+ const late=G2.filter(dstatLate).length/G2.length*100,h=D.hits.length?D.hits[D.hits.length-1]:null,w=h&&dstatWhy(h);
  const rows=[`${(1000/mean(G2)).toFixed(0)} fps · ${late.toFixed(0)}% late · worst ${q[q.length-1].toFixed(0)} ms`,
   `own work ${mean(D.owns).toFixed(1)} ms of ${D.beat.toFixed(1)}`,
   `${dstatPlace()}${EXP&&UI.screen==='expedition'?` · x${stageDpr().toFixed(2)} · ${scene().particles.length} bits`:''}`,
