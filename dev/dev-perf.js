@@ -108,7 +108,7 @@
     const bad = new Set(), walks = /** @type {Animation[]} */ ([]), anim = Element.prototype.animate, raf = window.requestAnimationFrame;
     Element.prototype.animate = function (...a) { const r = anim.apply(this, a); walks.push(r); return r; };
     _vAtFire.clear(); G.stats.expeditions = 1; // nobody waits at the fire, so people are in the lanes at once
-    render(); await sleep(150); render(); await sleep(400); // a village drawn twice: nothing of the first may live on
+    for (const ms of [150, 400]) { _vPage = null; render(); await sleep(ms); } // a village built twice: nothing of the first may live on
     Element.prototype.animate = anim; if (walks.length < 4) bad.add('nobody walks, nothing was tested');
     for (const a of walks) if (a.playState === 'running' && !(/** @type {any} */ (a.effect).target.isConnected)) bad.add('a walk of a removed figure');
     for (const a of document.getAnimations()) {
@@ -144,7 +144,32 @@
   function strangers(room) { const pool = new Set(foePool(room)), out = new Set();
     for (let i = 0; i < 300; i++) for (const k of enemyComposition(room)) if (!pool.has(k)) out.add(k); return [...out]; }
 
+  /** How many boxes `work` makes anew in the village map (its people aside) and in the open window. */
+  async function rebuilt(work) { const n = { map: 0, win: 0 };
+    const size = e => e instanceof Element && !e.matches('.vwk') ? 1 + e.querySelectorAll('*').length : 0;
+    const eye = k => new MutationObserver(l => l.forEach(r => r.addedNodes.forEach(e => { n[k] += size(e); })));
+    const map = eye('map'), win = eye('win'), all = { childList: true, subtree: true };
+    map.observe($('#vworld').parentElement, all); win.observe($('#modal-root'), all);
+    try { await work(); await sleep(50); } finally { map.disconnect(); win.disconnect(); } return n; }
+
   async function perfChecks(step) {
+    await step('village: a tap in a window leaves the map alone and changes only what is another in the window', async () => {
+      await DEV.toVillage({ best: 3 }); const world = $('#vworld'), bad = []; gotoEmbark(); await sleep(300);
+      const all = $('#modal-root').querySelectorAll('*').length;
+      const taps = { 'another slot': () => pickSlot(1), 'one more food': () => adjProv('food', 1), 'nothing new': () => render() };
+      for (const [name, tap] of Object.entries(taps)) { let n = { map: 0, win: 0 };
+        const began = await calls(['villageWalkers'], async () => { n = await rebuilt(tap); });
+        if (began.villageWalkers) bad.push(`${name}: the people of the village started over`);
+        if (n.map) bad.push(`${name}: ${n.map} boxes of the map built anew`);
+        if (n.win > all / 4) bad.push(`${name}: ${n.win} of the ${all} boxes of the window built anew`); }
+      if ($('#vworld') !== world) bad.push('the village was built anew');
+      closeModal(); return !bad.length || bad.join('; '); });
+    await step('made ready ahead: the camp a party sets out from is painted while it packs', async () => {
+      await DEV.toVillage({ best: 4 }); UI.party = G.roster.slice(0, 4).map(h => h.id); gotoEmbark(); UI.mission = 'exterior';
+      CAMP_BAKE.clear(); _departAt = ''; pickStart(4); const stuck = await drain(); if (stuck) return stuck;
+      const late = AHEAD.late; AHEAD.missed.length = 0; startExpedition(); await sleep(900);
+      if (UI.screen !== 'expedition' || EXP.startCamp !== 4) return 'the party did not set out from camp 4';
+      return AHEAD.late === late || `${AHEAD.late - late} painted in view ${AHEAD.missed}`; });
     await step('frame budget: every camp and every find by the road', async () => {
       await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
       for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);

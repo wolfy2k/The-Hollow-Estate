@@ -4,6 +4,9 @@ The map village is THE village screen (the old classic hub, a painted scene with
 continuous world: the village, the Road Gate and the Mountain Road. `render()` draws it for `UI.screen==='hub'`.
 `render()` draws the hub through `renderVillage()`. Nothing else in the game changed: roster, upgrades, relief,
 graveyard, stagecoach and embark are reused.
+The page is **kept** between two renders (`js/village-keep.js`): the bars, each piece of the map (`villagePieces`) and the people are replaced
+only when the text they are made of, or who walks where (`vLifeKey`), is another. Build mode and another text size build it anew.
+A test that wants a reload sets `_vPage=null` before `render()`.
 
 ## What the player sees
 

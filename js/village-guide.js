@@ -32,9 +32,8 @@ function villageGuideHTML(){ const s=UI.vBuild?null:villageGuideStep();
  return s?`<div class="vguide" role="status"><p><span class="vguide-n">${Tx('{s} of 4',{s:s.n})}</span> ${s.t}</p>
   ${uiBtn({label:Tx('Skip'),act:'villageGuideSkip',size:'sm',aria:Tx('Skip the first steps')})}</div>`:''; }
 /** Put the pulse on the one thing to press (after every redraw of the map, the dock or a page). */
-function villageGuideMark(){ $$('.vg-hi').forEach(e=>e.classList.remove('vg-hi'));
- const s=villageGuideStep(); if(!s||!s.at)return;
- $$(s.at).filter(el=>el.getClientRects().length).forEach(el=>{ el.classList.add('vg-hi');
-  if(el.matches('.vplan'))el.scrollIntoView({block:'nearest'}); }); }
+function villageGuideMark(){ const s=villageGuideStep(),on=s&&s.at?$$(s.at).filter(el=>el.getClientRects().length):[];
+ $$('.vg-hi').forEach(e=>{ if(!on.includes(e))e.classList.remove('vg-hi'); });
+ on.forEach(el=>{ el.classList.add('vg-hi'); if(el.matches('.vplan'))el.scrollIntoView({block:'nearest'}); }); }
 function villageGuideSkip(){ SFX.click(); G.tut=G.tut||{}; G.tut.village=true; save(); $('.vguide')?.remove(); villageGuideMark(); }
 registerFns({villageGuideSkip});

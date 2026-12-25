@@ -66,7 +66,8 @@ function partyAhead(heroes){ if(!_layoutKey)setLayout(innerWidth,innerHeight); /
  aheadJob('brush',()=>paintTileStep()); }
 /** Line up all that may come next, soonest first. Call it whenever the party arrives somewhere, sets out or has won a fight.
  *  road: the find it will meet on the way; to: the room it walks to. */
-function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')return; const ext=isExterior(); AHEAD.q.length=0;
+function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')return; const ext=isExterior();
+ AHEAD.q.length=0; _departAt='';
  const leg=EXP.roadLeg,next=leg?[leg.to]:to>=0?[to]:EXP.map.adj[EXP.room]||[];
  const rooms=[EXP.room,...next].map(id=>EXP.map.rooms[id]).filter(Boolean);
  partyAhead(partyHeroes());
@@ -84,13 +85,28 @@ function stageAhead(road='',to=-1){ if(!EXP||!EXP.map||UI.screen!=='expedition')
   pressAhead(`assets/e-${k}.webp`,()=>pressFH(UH({side:'enemy',key:k,big,small}),false)); }
  if(ext)EXP.map.rooms.forEach(r=>{ if(r.who&&!r.visited)personPic(r.who); });
  if(ext&&!leg)roadMapAhead(); }
-/** While the title shows: get the saved game ready behind it, so Continue opens on a finished picture. The jobs see the save as if it
- *  were loaded already; once the title is gone they are of no more use (startLoop and renderVillage line up their own, and take
- *  over what is done). */
+/** Jobs for a stage that is not there yet: `line` lines them up, and each of them sees the game as `there` [G, EXP, screen] for that
+ *  moment. They are of no more use once `on` is false. Their keys start with `as`. */
+function aheadBehind(as,there,on,line){ const inside=f=>{ const g=G,exp=EXP,scr=UI.screen; [G,EXP,UI.screen]=there;
+  try{ return f(); }finally{ G=g; EXP=exp; UI.screen=scr; } };
+ const behind=j=>({key:as+j.key,step:ms=>{ if(!on())return true;
+  const r=inside(()=>j.step(ms)); return Array.isArray(r)?r.map(behind):r; }});
+ const now=AHEAD.q; AHEAD.q=[]; try{ inside(line); }
+ finally{ AHEAD.q=[...now,...AHEAD.q.map(behind).filter(j=>!now.some(k=>k.key===j.key))]; } aheadGo(); }
+/** While the title shows: get the saved game ready behind it, so Continue opens on a finished picture. Once the title is gone,
+ *  startLoop and renderVillage line up their own, and take over what is done. */
 function savedAhead(){ const g=load(); aheadJob('press',pressWarm); if(!g)return;
- const there=f=>{ const g0=G,exp0=EXP,scr=UI.screen; G=g;
-  EXP=g.expedition&&!g.expedition.over?g.expedition:null; UI.screen=EXP?'expedition':'summary';
-  try{ return f(); }finally{ G=g0; EXP=exp0; UI.screen=scr; } };
- const behind=j=>({key:j.key,step:ms=>{ if(UI.screen!=='title')return true; const r=there(()=>j.step(ms));
-  return Array.isArray(r)?r.map(behind):r; }});
- there(()=>EXP?stageAhead():villageAhead()); AHEAD.q=[{key:'press',step:pressWarm},...AHEAD.q.filter(j=>j.key!=='press').map(behind)]; }
+ const exp=g.expedition&&!g.expedition.over?g.expedition:null;
+ aheadBehind('',[g,exp,exp?'expedition':'summary'],()=>UI.screen==='title',()=>exp?stageAhead():villageAhead()); }
+let _departAt='';
+/** While the party packs for the road: the camp (0 = the village edge) it sets out from, so the first step finds it painted.
+ *  Its map is only drawn when it leaves, so an unknown one is stood in for: the place itself does not hang on it. */
+function departAhead(camp){ const kept=(G.path.depart||{})[camp],at=[camp,!!kept,FLOOR,VW].join('|');
+ if(at===_departAt)return; _departAt=at;
+ const d=kept?kept.rooms[0].depth:campDepthOf(camp,null),type=camp>0?'milestone':'entrance';
+ const map=kept||{rooms:[{id:0,x:d,y:0,type,depth:d,camp,visited:true,cleared:true,curio:null}],edges:[],adj:[[]],depth:[d]};
+ const exp=/** @type {any} */({mode:'exterior',map,room:0,depth:d,maxDepth:d,camp,startCamp:camp,party:[],prov:{},torch:100,storm:0});
+ AHEAD.q=AHEAD.q.filter(j=>!j.key.startsWith('depart:'));
+ aheadBehind('depart:',[G,exp,'expedition'],()=>UI.screen==='hub'&&_departAt===at,()=>{ aheadProp('scenery',extSceneryAhead);
+  aheadProp('start',g=>{ drawExteriorObject(g,0,0,0,false); extSnowBase(g,0,0,44,15); }); // and the drift by its signpost
+  aheadJob('burn',()=>!!burnField()); extCountryAhead(); }); }
