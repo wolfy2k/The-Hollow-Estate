@@ -103,6 +103,10 @@
   function within(cost, max) { const over = Object.keys(max).filter(k => cost[k] > max[k]);
     return !over.length || over.map(k => `${k} ${cost[k]} > ${max[k]}`).join(', ') + ' a frame (docs/PERFORMANCE.md)'; }
 
+  /** The same for a cost that may hold a picture painted once just then (a busy computer brings it late): what a frame costs every time is
+   *  over the budget in each of three looks, that is not. */
+  async function steady(look, max) { let r = within(await look(), max); for (let i = 0; i < 2 && r !== true; i++) r = within(await look(), max); return r; }
+
   /** What in an idle village would keep the main thread working: animations the compositor cannot run alone, frame loops. */
   async function villageWork() {
     const bad = new Set(), walks = /** @type {Animation[]} */ ([]), anim = Element.prototype.animate, raf = window.requestAnimationFrame;
@@ -199,7 +203,7 @@
     await step('frame budget: every camp and every find by the road', async () => {
       await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
       for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);
-        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await roadKept(); const r = within(await frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
+        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await roadKept(); const r = await steady(() => frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
       Object.assign(room, keep); return !bad.length || bad.join('; '); });
     await step('made ready ahead: nothing on the road, in the rooms or among the foes is first painted in view', async () => {
       const bad = [], see = async (where, things) => { for (const [name, set] of things) { const r = await shownLate(set); if (r) bad.push(`${where}, ${name}: ${r}`); } };
@@ -244,9 +248,9 @@
       return UI.screen !== 'hub' ? 'not home: ' + UI.screen : !m.villageDrawTerrain || 'the ground was painted again on arrival'; });
     await step('frame budget: the road, standing and walking', async () => {
       await DEV.toExterior({}); await sleep(300); await drain(); if (!await roadKept()) return 'standing: the backdrop is never kept';
-      const rest = within(await frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
-      const walk = within(await walkCost(), BUDGET.walk); if (walk !== true) return 'walking: ' + walk;
-      EXP.depth = 9; await sleep(300); storm(); const deep = within(await walkCost(), BUDGET.walk); return deep === true || 'walking in a storm: ' + deep; });
+      const rest = await steady(() => frameCost(), BUDGET.road); if (rest !== true) return 'standing: ' + rest;
+      const walk = await steady(walkCost, BUDGET.walk); if (walk !== true) return 'walking: ' + walk;
+      EXP.depth = 9; await sleep(300); const deep = await steady(() => { storm(); return walkCost(); }, BUDGET.walk); return deep === true || 'walking in a storm: ' + deep; });
     await step('the road map: painted ahead from pictures kept ready, never from an image file', async () => {
       await DEV.toExterior({ camp: '2' }); if (!await waitFor(() => campPic() && vSnowReady(), 8000)) return 'the pictures never came';
       await drain(); _roadLand.key = ''; AHEAD.q.length = 0; const files = await filesDrawn(async () => { roadMapAhead(); await drain(); });
@@ -290,17 +294,18 @@
       const got = { smooth: run(() => 16.7), slow: run(i => i % 3 ? 40 : 90), heavy: run((i, work) => work ? 33 : 16.7) }; Object.assign(AHEAD, keep);
       return (got.smooth >= 7 && got.slow >= 4 && got.heavy <= 3 && got.heavy >= 2) || JSON.stringify(got); });
     await step('stats of the dev menu: they name the work of a frame and leave nothing behind', async () => {
-      await DEV.toExterior({}); const was = window.drawScene, make = document.createElement; dstatOn(true); await sleep(700);
+      await DEV.toExterior({}); const was = window.drawScene, make = document.createElement, cap = /** @type {any} */ (window).__clockCap;
+      cap(1e9); dstatOn(true); await sleep(700); // it measures real work, so the clock of the tests never stands still here
       const real = window.updateHUD; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { const till = performance.now() + 250; while (performance.now() < till); };
         dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(900);
         const text = dstatReport(), hit = text.split('\n').find(l => / \| a test 2\d\d/.test(l)); if (!hit) return 'the slow frame is not told: ' + text.slice(0, 900);
         if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
-      } finally { dstatOn(false); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
+      } finally { dstatOn(false); cap(34); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
       return window.drawScene === was && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
     await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
       const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900); await drain();
-      const room = within(await frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
-      await toCombat({ mission: m }); await sleep(1500); const fight = within(await frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
+      const room = await steady(() => frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;
+      await toCombat({ mission: m }); await sleep(1500); const fight = await steady(() => frameCost(), BUDGET.fight); if (fight !== true) return 'fight: ' + fight;
       const mb = canvasMB(); return mb < BUDGET.memory || `canvases hold ${mb.toFixed(0)} MB > ${BUDGET.memory} (docs/PERFORMANCE.md)`; });
     await step('village at rest: only the compositor works', async () => {
       await DEV.toVillage({ best: '3', up: '2' }); const bad = await villageWork(); return !bad.length || bad.slice(0, 4).join('; '); });
