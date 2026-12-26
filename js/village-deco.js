@@ -229,7 +229,8 @@ function vDrawPaths(c,geo,P,rnd){
  for(const r of ribs.slice(0,-1))clumps(r,rnd);
  clumps(ribs[ribs.length-1],villageRng(villageHash('roadclumps')));
  c.restore(); }
-/** Roadside dry-stone walls and split-rail guard-fences (as far as the fields go), rock outcrops, mileposts and young scrub spruces. */
+/** Roadside dry-stone walls and split-rail guard-fences, rock outcrops and mileposts (as far as the fields go), and young
+ *  scrub spruces. */
 function vRoadSideItems(geo){
  const out=[];
  for(let n=0;V_U0+1+n*1.6<geo.uEnd-1.2;n++)for(const sg of [-1,1]){
@@ -238,7 +239,7 @@ function vRoadSideItems(geo){
   if(vNearSpot(geo,x,y,u))continue; const fields=u<vCampU(TUNE.exterior.regions[0].from);
   const roll=r(),a=r(),b=r(),k=r();
   if(!geo.portrait&&roll<.38){ if(fields)out.push({t:'fence',x:x-.5,y:y-.5,h:true,k:a<.6?0:2,sortY:y}); }
-  else if(roll<.72)out.push({t:'prop',x,y,s:.17+b*.06,k:a<.65?0:3,sortY:y});
+  else if(roll<.72){ if(fields)out.push({t:'prop',x,y,s:.17+b*.06,k:a<.65?0:3,sortY:y}); }
   else out.push({t:'tree',x,y,s:.42+b*.22,k:a<.28?6+((k*3)|0):(k*6)|0,sortY:y}); }
  return out; }
 /** Is a point inside a camp or location clearing (static, independent of progress and discovery)? */

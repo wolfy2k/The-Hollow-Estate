@@ -1,4 +1,4 @@
-# js/village-lands.js · 110 lines
+# js/village-lands.js · 100 lines
 How the Mountain Road looks on the village map as it goes on: the land of each region (TUNE.exterior.regions) between two camps,
-Consts: VLAND_SHEET:9 VLANDS:16 VCAMP_LOOK:100
-Functions: vLandOf:44 vLandsReady:46 vLandSpot:49 vLandItems:55 vPaintLands:70 vPool:76 vLandPiece:91 villageCampArt:103
+Consts: VLAND_SHEET:9 VLANDS:15 VCAMP_LOOK:90
+Functions: vLandOf:34 vLandsReady:36 vLandSpot:39 vLandItems:45 vPaintLands:60 vPool:66 vLandPiece:81 villageCampArt:93

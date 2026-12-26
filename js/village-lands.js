@@ -6,40 +6,30 @@
 'use strict';
 /* ---- The land ---- */
 /** The pieces on assets/v-lands.webp: [x, y, w, h] (printed by dev/make_lands.py). */
-const VLAND_SHEET={crag:[0,0,222,140],rocks:[224,0,74,62],boulder:[300,0,57,49],heap:[359,0,146,82],
- cart:[507,0,75,78],logs:[0,142,118,76],stump:[120,142,46,61],butt:[168,142,44,42],chapel:[214,142,94,125],stone1:[310,142,38,55],
- stone2:[350,142,37,52],stone3:[389,142,25,40],grave:[416,142,45,69],ruin:[463,142,92,76]};
+const VLAND_SHEET={crag:[0,0,222,140],rocks:[224,0,74,62],boulder:[300,0,57,49],heap:[359,0,146,82],cart:[507,0,75,78],logs:[0,142,118,76],
+ butt:[120,142,44,42],chapel:[166,142,94,125],stone1:[262,142,38,55],stone2:[302,142,37,52],grave:[341,142,45,69],ruin:[388,142,92,76]};
 /** What a region shows. sets: the big thing in its own clearing at the forest's edge (in turn), as pieces [name, cells right,
  *  cells back, width in cells] (the same on the screen whichever way the road runs); small: what lies by the road [name, width];
  *  wash: its colour on the snow.
  *  Drawn rather than painted: pool (ice), reeds, dead (a bare tree). */
 const VLANDS={
- woods:{wash:'92,74,58',sets:[
-   [['logs',-.5,.1,.86],['logs',.32,.35,.7],['stump',.55,-.3,.28],['butt',-.1,-.5,.24],['butt',-.95,-.35,.22]],
-   [['butt',-.7,.3,.26],['butt',-.25,.45,.22],['dead',.2,.5,.6],['logs',.45,-.1,.8],['butt',-.45,-.3,.25],['butt',.95,.35,.22]]],
-  small:[['butt',.27],['butt',.23],['logs',.6]]},
- bog:{wash:'62,86,78',sets:[
-   [['pool',0,0,1.7],['dead',-.95,.35,.72],['dead',.85,.5,.6],['reeds',-.7,-.3,.34],['reeds',.72,-.28,.3],['reeds',.1,.5,.3]],
-   [['pool',-.5,.2,1.05],['pool',.6,-.15,.85],['reeds',.05,.05,.36],['dead',-.2,.65,.8],['reeds',-1,.25,.3],['reeds',.95,.15,.28]]],
-  small:[['pool',.72],['reeds',.3],['reeds',.26],['dead',.5]]},
- quarry:{wash:'70,80,94',sets:[
-   [['crag',0,.4,1.95],['rocks',-.85,.3,.5],['heap',-.55,-.12,.74],['cart',.5,-.12,.42]],
-   [['heap',-.5,.35,1.05],['heap',.35,.5,.8],['cart',-.1,-.1,.44],['rocks',.8,.05,.55],['boulder',-.95,-.15,.4]]],
-  small:[['rocks',.5],['boulder',.4],['heap',.6]]},
- graves:{wash:'66,72,98',sets:[
-   [['chapel',.1,.35,.82],['stone1',-.62,.1,.24],['stone2',-.9,-.3,.23],['stone3',-.42,-.42,.17],['grave',.78,-.2,.27]],
-   [['ruin',-.45,.4,.95],['dead',.35,.5,.75],['grave',.1,-.05,.29],['stone2',.55,.1,.23],['stone1',.85,-.25,.24],['stone3',-.35,-.35,.17]]],
-  small:[['stone2',.23],['grave',.27],['stone3',.17],['stone1',.23]]},
- ridge:{wash:'84,98,120',sets:[[['crag',.05,.4,2.1],['rocks',-.95,.05,.6],['boulder',.35,-.02,.42],['dead',.95,-.1,.62]],
-   [['rocks',-.4,.4,.95],['boulder',.3,.3,.7],['dead',.75,.4,.66],['rocks',.55,-.1,.5]]],small:[['boulder',.44],['rocks',.52],['dead',.5]]},
- water:{wash:'58,92,112',sets:[[['pool',-.1,0,2],['reeds',-.95,-.25,.34],['reeds',.85,.1,.32],['boulder',.75,.45,.42]]],
-  small:[['pool',.85],['pool',.6],['reeds',.3]]},
- steps:{wash:'74,82,96',sets:[[['ruin',-.4,.3,.9],['ruin',.55,.05,.7],['rocks',-.9,-.3,.44],['boulder',.1,-.4,.36]]],
-  small:[['ruin',.6],['boulder',.4],['rocks',.46]]},
- pass:{wash:'70,78,102',sets:[[['crag',.2,.4,1.8],['ruin',-.75,.1,.7],['grave',-.2,-.25,.27],['boulder',.6,-.02,.4]]],
-  small:[['grave',.27],['rocks',.5],['stone1',.23]]},
- heights:{wash:'112,130,156',sets:[[['crag',-.15,.45,2.2],['crag',.75,.1,1.1],['rocks',-.75,-.05,.62]],
-   [['rocks',-.2,.4,1.1],['boulder',.6,.25,.75],['dead',-.95,.2,.6]]],small:[['rocks',.56],['boulder',.46],['dead',.46]]}};
+ woods:{wash:'92,74,58',sets:[[['logs',-.2,.2,.86],['butt',.55,-.1,.27],['butt',-.75,-.3,.23]],
+   [['logs',.35,.1,.8],['dead',-.5,.35,.66]]],
+  small:[['butt',.27],['logs',.6]]},
+ bog:{wash:'62,86,78',sets:[[['pool',0,0,1.7],['reeds',-.75,-.2,.34],['dead',.8,.5,.72]],[['pool',.1,0,1.2],['reeds',.6,.15,.34]]],
+  small:[['reeds',.3],['dead',.5]]},
+ quarry:{wash:'70,80,94',sets:[[['crag',0,.3,1.95],['rocks',-.85,.1,.5]],[['heap',-.25,.2,1.05],['cart',.5,-.05,.44]]],
+  small:[['rocks',.5],['boulder',.4]]},
+ graves:{wash:'66,72,98',sets:[[['chapel',.1,.3,.82],['stone1',-.6,0,.24],['grave',-.25,-.35,.25]],
+   [['ruin',-.3,.3,.95],['stone2',.5,0,.24]]],
+  small:[['grave',.27],['stone1',.23]]},
+ ridge:{wash:'84,98,120',sets:[[['crag',.05,.3,2.1],['dead',.95,.05,.66]],[['rocks',-.2,.2,.95],['dead',.6,.35,.7]]],
+  small:[['boulder',.44]]},
+ water:{wash:'58,92,112',sets:[[['pool',0,0,2],['reeds',-.85,-.1,.34]]],small:[['reeds',.3]]},
+ steps:{wash:'74,82,96',sets:[[['ruin',-.35,.2,.95],['rocks',.55,0,.5]]],small:[['boulder',.4]]},
+ pass:{wash:'70,78,102',sets:[[['crag',.1,.3,1.8],['grave',-.7,-.1,.27]]],small:[['grave',.27]]},
+ heights:{wash:'112,130,156',sets:[[['crag',-.1,.35,2.2],['rocks',.8,0,.62]],[['rocks',-.1,.25,1.1],['dead',.7,.3,.6]]],
+  small:[['boulder',.46]]}};
 /** The region of the road between camp k and the next ('' = the fields before the woods: walls and fences, as ever). */
 const vLandOf=k=>TUNE.exterior.regions.reduce((id,r)=>r.from<=k?r.id:id,'');
 /** The sheet; null while it is still coming (then the ground is painted again: villageTerrainKey). */
@@ -48,8 +38,8 @@ const vLandsReady=()=>picOf('assets/v-lands.webp',vSnowCame);
  *  STATIC, like a location's clearing: the forest is open there whether or not anybody has been so far. */
 function vLandSpot(portrait,k){ if(!vLandOf(k))return null; const g={portrait},u=vCampU(k)+V_CAMPGAP/2,first=villageHash('land'+k)%2?1:-1;
  for(const sg of [first,-first]){ const v=VMID+vRoadWave(u)+sg*VSTYLE.landSide,[x,y]=vPt(g,u,v);
-  if(![...vLocSpots(portrait),...vPlotBase(portrait).map(p=>[p.x,p.y])].some(p=>Math.hypot(p[0]-x,p[1]-y)<VSTYLE.landFree))return [u,v,
-    sg]; }
+  const others=[...vLocSpots(portrait),...vPlotBase(portrait).map(p=>[p.x,p.y])];
+  if(!others.some(p=>Math.hypot(p[0]-x,p[1]-y)<VSTYLE.landFree))return [u,v,sg]; }
  return null; }
 /** Everything of the land that is there: whole stretches between camps the party has already walked. `flat` lies on the snow. */
 function vLandItems(geo){ const out=[],taken=vRoadSideItems(geo).map(d=>[d.x+(d.t==='fence'?.5:0),d.y+(d.t==='fence'?.5:0),.55]);
@@ -58,13 +48,13 @@ function vLandItems(geo){ const out=[],taken=vRoadSideItems(geo).map(d=>[d.x+(d.
  for(let k=1;k<geo.best;k++){ const L=VLANDS[vLandOf(k)]; if(!L)continue;
    const r=villageRng(villageHash('lands'+k)),at=vLandSpot(geo.portrait,k);
   if(at){ const [px,py]=vPt(geo,at[0],at[1]),mir=r()<.5?-1:1;
-   L.sets[k%L.sets.length].forEach(([n,du,dv,w],i)=>{ const jx=(r()-.5)*.2,jy=(r()-.5)*.14,q=.9+r()*.22,no=i>1&&r()<.16;
-    if(!no)add(n,...vUV(geo,px+du*mir+jx,py-dv*.8+jy),w*q,r); }); }
-  for(let i=0;i<6;i++){ const [n,w]=L.small[(r()*L.small.length)|0],sg=i%2?1:-1,u=vCampU(k)+V_CAMPGAP/2+((i>>1)-1)*.62+(r()-.5)*.34;
-   const v=VMID+vRoadWave(u)+sg*(.72+w*.3+r()*.5),[x,y]=vPt(geo,u,v);
-   const lane=LOCATIONS.some((l,j)=>locationCamp(l)===k+1&&(j%2?1:-1)===sg)&&u>vCampU(k+1)-1.3,skip=r()<.22||lane; // the lane to a location
-   if(skip||(at&&at[2]===sg&&i%4<2)||taken.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[2]+w*.4))continue;
-   taken.push([x,y,w*.5]); add(n,u,v,w,r); } }
+   for(const [n,du,dv,w] of L.sets[k%L.sets.length]){ const jx=(r()-.5)*.2,jy=(r()-.5)*.14,q=.9+r()*.22;
+    add(n,...vUV(geo,px+du*mir+jx,py-dv*.8+jy),w*q,r); } }
+  if(r()<VSTYLE.landBare)continue; // one small thing across the road, or nothing: the snow needs room
+  const [n,w]=L.small[(r()*L.small.length)|0],sg=at?-at[2]:r()<.5?-1:1,off=.8+w*.3+r()*.5;
+  for(let i=0;i<4;i++){ const u=vCampU(k)+V_CAMPGAP/2+(r()-.5)*1.2,v=VMID+vRoadWave(u)+sg*off,[x,y]=vPt(geo,u,v);
+   if(u>vCampU(k+1)-1.3&&LOCATIONS.some((l,j)=>locationCamp(l)===k+1&&(j%2?1:-1)===sg))continue; // the lane to a location
+   if(!taken.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[2]+w*.4)){ add(n,u,v,w,r); break; } } }
  return out; }
 /** The colour of the land on the snow of the stretches that have been walked, and the ice that lies flat on it. */
 function vPaintLands(c,geo,items){
@@ -89,7 +79,7 @@ function vPool(c,x,y,w){ const r=villageRng(villageHash('pool'+x.toFixed(1)+y.to
  c.restore(); c.restore(); }
 /** One standing piece of the land, its foot at (x, y). */
 function vLandPiece(c,d){ if(d.flat)return;
- if(d.n==='reeds'){ const r=vSpotRng(d.x,d.y); for(let i=0;i<4;i++)vBush(c,d.x+(i-1.5)*.11,d.y+(i%2)*.05,d.w*(.8+r()*.4),r,true); return; }
+ if(d.n==='reeds'){ const r=vSpotRng(d.x,d.y); for(let i=0;i<3;i++)vBush(c,d.x+(i-1)*.12,d.y+(i%2)*.05,d.w*(.8+r()*.4),r,true); return; }
  const P=VLAND_SHEET[d.n],im=vLandsReady(); if(!P||!im)return; const h=d.w*P[3]/P[2];
  c.save(); c.translate(d.x,d.y); c.fillStyle='rgba(3,7,14,.34)'; c.beginPath();
    c.ellipse(d.w*.03,-h*.06,d.w*.47,Math.min(.1,d.w*.11),0,0,6.283); c.fill();

@@ -59,8 +59,8 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **The land by the road** (`js/village-lands.js`, owner 2026-12-26): every region of the road (`TUNE.exterior.regions`) has its own ground in `VLANDS`: felled logs and stumps, frozen pools
   with reeds, rock faces with ore heaps, a chapel with gravestones, ruined walls ... Only landscape: nothing names a region (owner: regions are never announced), and only the stretches between two
   camps the party has **walked** show it (`vLandItems`, `k < best`; it is only ever added, never moved). Between two camps: one set in its own clearing at the forest's edge (`vLandSpot`; the clearing
-  is static, there from the start, on the side without a location or a plot) and small things by the road; a wash of colour on the snow (`vPaintLands`). Painted into the terrain under the dusk.
-  Walls and fences belong to the fields before the first region. Pieces: `v-lands`, one sheet cut from the other paintings by `dev/make_lands.py` (it prints `VLAND_SHEET`); pools, reeds and bare trees are drawn.
+  is static, there from the start, on the side without a location or a plot): a landmark with one or two companions, and at most one small thing across the road (owner: it was too crowded; keep the snow open); a wash of colour on the snow (`vPaintLands`). Painted into the terrain under the dusk.
+  Walls, fences, boulders and mileposts belong to the fields before the first region. Pieces: `v-lands`, one sheet cut from the other paintings by `dev/make_lands.py` (it prints `VLAND_SHEET`); pools, reeds and bare trees are drawn.
 - **Camps** (`villageCampArt`, same file): four kinds (chest, goods, second tent, coach), some mirrored, in the order of `VCAMP_LOOK`, so neighbours never look alike; made from the one painted camp by
   `dev/make_camps.py`, each also cold. The flames are their own picture (`v-camp-fire`): the furthest camp has a tall fire, a banner and a watchman, the two behind it a normal fire and smoke, older ones burn low.
   Look at both: `?fixture=village&best=13&estate=1&scroll=far`.
