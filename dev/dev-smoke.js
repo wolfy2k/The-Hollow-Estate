@@ -255,6 +255,13 @@
       W.rankFit = (...a) => { asked++; return real(...a); }; try { restedParty(); } finally { W.rankFit = real; }
       if (!asked || asked > 400) out.push(`choosing one party looked at a hero in a rank ${asked} times`); return !out.length || out.join('; ');
     });
+    await step('road gate: equally strong heroes: the calmer ones march, but a level counts more', async () => {
+      await toEmbark({ bench: 5 }); const kinds = ['knight', 'warden', 'hunter', 'cantor'], calm = G.roster.slice(4, 8).map(h => h.id);
+      if (calm.length < 4) return 'fixture needs eight heroes';
+      G.roster.forEach((h, i) => { h.cls = kinds[i % 4]; h.level = 1; h.stress = i < 4 ? 9 : i < 8 ? 3 : 12; h.weapon = h.armor = h.skill = 0; h.affliction = null; });
+      const four = strongestParty(); if (calm.some(id => !four.includes(id))) return 'the tenser ones were chosen';
+      const k = G.roster[0]; k.level = 2; k.stress = 200; return strongestParty().includes(k.id) || 'stress outweighed a level';
+    });
     await step('road gate: the chosen party stays: closed and opened, reloaded, with one hero away; a lost party gives a new one', async () => {
       await toEmbark({ bench: 5 }); const R = G.roster, last = R.slice(0, 4).map(h => h.id), mine = [R[6].id, R[1].id, R[5].id, R[2].id], see = () => UI.party.join();
       G.last = { party: last, prov: {}, mission: 'exterior' }; clearParty(); mine.forEach((id, i) => { pickSlot(i); putHero(id); });
