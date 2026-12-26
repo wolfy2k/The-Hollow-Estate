@@ -67,7 +67,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   :success?pickNarr('victory'):retreated?pickNarr('retreat')
   :Tx('No lantern returns {x} tonight. The village lights another, and the stagecoach — punctual as grief — brings fresh hopefuls. '
     +'The campaign endures.',{x:(ext?Tx('down from the road'):place().from)}));
- if(success)SFX.bell(); else SFX.stress();
+ if(success)SFX.fanfare(); else if(retreated)SFX.bell(); else SFX.toll();
  if(sum){ sum.hidden=false;
   const goldSub=summaryGoldSub(ext,reward,retreated,lostLine);
   sum.innerHTML=`<div class="sum-box">${uiHead(title,{x:''})}${wasBoss?`<img class="ending-art" src="assets/${place().endArt}.webp"
@@ -224,7 +224,6 @@ function returnToVillage(){ UI.vReturn=EXP?partyHeroes().map(h=>h.id):null; UI.g
  save(); UI.screen='hub'; render(); window.scrollTo(0,0); }
 /** The scene as no run left it. */
 function resetSceneAfterRun(){ const s=scene();
- s.errand=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null;
- stopWind(); setDroneIntensity(false); }
+ s.errand=null; s.ended=false;s.busy=false;s.dark=0;s.zoomT=1;s.focusXT=VW/2;s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0;s.walking=0; s.transit=null; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({confirmNewCampaign, finishExpedition, returnToVillage});

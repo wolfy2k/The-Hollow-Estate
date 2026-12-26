@@ -4,6 +4,7 @@
    Exit code 1 on any ERROR; WARN lines are advisory (size budgets). */
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -128,10 +129,28 @@ for (const [f, text] of css) {
 try { execFileSync(process.execPath, [join(ROOT, 'tools/texts.mjs'), '--check'], { encoding: 'utf8', stdio: 'pipe' }); }
 catch (e) { for (const l of String(e.stdout || e.message).split('\n').filter(Boolean)) err(l.replace(/^ERROR /, '')); }
 
+/* 5c. The score: every bar full, every player seated, every section there (js/audio-score.js). */
+try { const c = vm.createContext({}); vm.runInContext(src['audio-score.js'] + ';this.T=THEMES;this.read=scoreBars', c);
+  for (const [n, t] of Object.entries(c.T)) for (const s of new Set([...t.form, ...Object.keys(t.S)])) { let len = 0;
+    if (!t.S[s]) { err(`js/audio-score.js ${n}: no section ${s}`); continue; }
+    for (const [p, text] of Object.entries(t.S[s])) { if (!t.P[p]) err(`js/audio-score.js ${n}.${s}: no player ${p}`);
+      try { const b = c.read(text, t.bar).length; if (len && b !== len) err(`js/audio-score.js ${n}.${s}.${p}: ${b} bars, the others ${len}`); len ||= b; }
+      catch (e) { err(`js/audio-score.js ${n}.${s}.${p}: ${e.message}`); } } } }
+catch (e) { err('js/audio-score.js: ' + e.message); }
+
+/* 5d. Every SFX.x the game calls exists, and every place names sounds, players and themes that do. */
+const sfxSrc = src['audio-sfx.js'] + src['audio-scene.js'], sndKeys = new Set([...src['audio-sfx.js'].matchAll(/^ (\w+):\{n:\d/gm)].map(m => m[1]));
+const sfxKeys = new Set([...sndKeys, ...[...sfxSrc.matchAll(/(\w+):\([^()]*(?:\([^()]*\))?[^()]*\)=>(?:sfxPlay|\{)|(fight|win|foe|shoot|leave):/g)].map(m => m[1] || m[2])]);
+if (sndKeys.size < 40) warn('could not parse SND (check.mjs needs updating)');
+for (const [f, text] of Object.entries(src)) { const code = stripComments(text);
+  for (const m of code.matchAll(/\bSFX\.(\w+)\(/g)) if (!sfxKeys.has(m[1])) err(`js/${f}:${lineOf(code, m.index)}  no sound SFX.${m[1]} (js/audio-sfx.js)`);
+  for (const m of code.matchAll(/sfxPlay\('(\w+)'/g)) if (!sndKeys.has(m[1])) err(`js/${f}:${lineOf(code, m.index)}  no sound '${m[1]}' in SND (js/audio-sfx.js)`); }
+for (const m of src['audio-scene.js'].matchAll(/\['(\w+)',[\d.]+,[\d.]+\]/g)) if (!sndKeys.has(m[1])) err(`js/audio-scene.js: no sound '${m[1]}' for a place`);
+
 /* 5b. House rules that used to live in prose (CLAUDE.md): cheaper to enforce here than to re-read.
    Annotate a deliberate exception with `// check-ok` on the same line. */
 const codeLines = (text) => stripComments(text).split('\n').map((l, i) => [i + 1, l, text.split('\n')[i]]);
-const cosmetic = f => /^(scene-.*|ui.*|audio|village-deco|village-art|village-growth|village-construct|village-scaffold)\.js$/.test(f);
+const cosmetic = f => /^(scene-.*|ui.*|audio[\w-]*|village-deco|village-art|village-growth|village-construct|village-scaffold)\.js$/.test(f);
 const gameFlow = f => /^(combat|expedition).*\.js$/.test(f);
 const stepped = [...new Set(Object.values(src).flatMap(t => [...t.matchAll(/function\*\s*(\w+)/g)].map(m => m[1])))];
 const idleCall = stepped.length ? new RegExp(`(?:^|[;{})]|\\belse)\\s*(${stepped.join('|')})\\(`) : /$^/;

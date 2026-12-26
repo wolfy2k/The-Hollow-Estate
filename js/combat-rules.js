@@ -50,19 +50,22 @@ function foeTarget(targets,u=null,sk=null){ const lure=targets.find(t=>t.taunt>0
  const g=guardOf(t); return g&&g!==t?{t:g,guarded:t}:{t,guarded:null}; }
 /** Damage after a block (one is used up). */
 function blockBlow(t,dmg){ if(!(t.block>0)||!(dmg>0))return dmg;
- t.block--; floater(t.x,fy(t,78),Tx('BLOCKED'),'#bfe3ff',25); burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
+ t.block--; SFX.block(panAt(t.x)); floater(t.x,fy(t,78),Tx('BLOCKED'),'#bfe3ff',25); burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
  return Math.max(1,Math.round(dmg*TUNE.combat.blockMult)); }
 /* ---- what a skill does beside damage ---- */
 const sayOver=(t,msg,col,size=23)=>floater(t.x,fy(t,50),msg,col,size);
 /** What the user pays or gains for using the skill, before it lands. */
 function skillOwn(u,sk,fx){
  if(fx.hpCost){ const n=Math.min(u.hp-1,Math.round(u.maxHp*fx.hpCost));
-  if(n>0){ u.hp-=n; u.hero.hp=Math.round(u.hp); fxMoment('pay',u); sayOver(u,Tx('BURNS {n} HP',{n}),'#ffa05c',27); updateHUD(); } }
+  if(n>0){ u.hp-=n; u.hero.hp=Math.round(u.hp); fxMoment('pay',u); SFX.flame(panAt(u.x));
+   sayOver(u,Tx('BURNS {n} HP',{n}),'#ffa05c',27); updateHUD(); } }
+ if(fx.selfBlock||fx.selfBuff)SFX.brace(panAt(u.x));
  if(fx.selfBlock)u.block=Math.max(u.block||0,fx.selfBlock);
  if(fx.selfBuff)addMod(u,fx.selfBuff,fxRounds(u,fx.selfRounds),sk.key+'*'); }
 /** Block, ward, guard, taunt, strike back, a cure and an extra turn for an ally or the user. */
 function skillBoons(actor,t,fx){ const ring=col=>(scene().rings=scene().rings||[]).push({x:t.x,y:t.y-6,t:0,col});
- if(fx.cure&&(t.dots.bleed||t.dots.blight)){ t.dots={}; sayOver(t,Tx('CURED'),'#9fe86a'); }
+ if(fx.block||fx.ward||fx.guard||fx.taunt||fx.riposte)SFX.brace(panAt(t.x)); else if(fx.extra)SFX.turn(panAt(t.x));
+ if(fx.cure&&(t.dots.bleed||t.dots.blight)){ t.dots={}; SFX.calm(panAt(t.x)); sayOver(t,Tx('CURED'),'#9fe86a'); }
  if(fx.block){ t.block=Math.max(t.block||0,fx.block); sayOver(t,Tx('BLOCK {n}',{n:t.block}),'#bfe3ff'); ring('190,225,255'); }
  if(fx.ward){ t.ward=fx.ward; sayOver(t,Tx('CANNOT DIE'),'#ffe9b8',25); ring('255,235,180'); }
  if(fx.guard&&t!==actor){ allUnits().forEach(x=>{if(x.guard&&x.guard.by===actor.uid)x.guard=null;}); // one ally at a time
@@ -87,15 +90,16 @@ function comboShow(sk,t,lethal){ const k=(sk.vs||[]).map(v=>v[0]).find(v=>foeSta
 async function skillAfter(actor,t,fx,dmg,fed){
  const b=t.dots.blight;
  if(fx.detonate&&b&&!t.dead){ const n=Math.round(b.dmg*b.rounds*fx.detonate); delete t.dots.blight;
-  floater(t.x,fy(t,85),Tx('BURST {n}',{n}),'#c8ff8a',36); burst(t.x,cy(t),40,'160,240,120',280,.8,3.6); SFX.crit();
+  floater(t.x,fy(t,85),Tx('BURST {n}',{n}),'#c8ff8a',36); burst(t.x,cy(t),40,'160,240,120',280,.8,3.6);
+  SFX.blight(panAt(t.x)); SFX.crit(panAt(t.x));
   clog(Tx('The blight on {target} bursts for {n}.',{target:esc(t.name),n}));
   await damageUnit(t,n,{cause:Tx('Claimed by blight.')}); updateHUD(); await gsleep(TUNE.ms.hitStopHit); }
  if(fx.healSelfP&&fed&&dmg>0&&!actor.dead){ const a=healUnit(actor,actor.maxHp*fx.healSelfP);
-  if(a){ fxMoment('drain',t,actor,'225,40,44'); await gsleep(520); actor.glowT=1;
+  if(a){ fxMoment('drain',t,actor,'225,40,44'); SFX.bleed(panAt(actor.x)); await gsleep(520); actor.glowT=1;
    sayOver(actor,Tx('FEEDS +{a} HP',{a}),'#9fe86a',28); updateHUD(); } }
  if(fx.leechAlly&&dmg>0){ const h=EXP.combat.heroes.filter(x=>!x.dead).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp)[0];
   const a=h?healUnit(h,dmg*fx.leechAlly):0;
-  if(a){ fxMoment('drain',t,h,'120,235,160'); await gsleep(520); h.glowT=1;
+  if(a){ fxMoment('drain',t,h,'120,235,160'); SFX.heal(panAt(h.x)); await gsleep(520); h.glowT=1;
    sayOver(h,Tx('+{a} HP',{a}),'#8affb0',28); motes(h.x,cy(h),18,'140,255,170'); } } }
 /** A hero set to strike back answers a blow that hurt. */
 async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||foe.dead||t.side===foe.side)return;
@@ -103,7 +107,7 @@ async function strikeBack(t,foe,dmg){ if(!t.riposte||!(dmg>0)||t.dead||t.stun||f
  sayOver(t,Tx('STRIKES BACK'),'#ffd76a',24);
  const posed=strikeBegin(t,'melee',foe); if(posed){ await strikeTo(t,1,TUNE.ms.letFly); await strikeTo(t,2,TUNE.ms.letFly);
   strikeTo(t,3,TUNE.ms.lungeReturn); }
- SFX.slash(); burst(foe.x,cy(foe),24,'255,190,110',210,.7,3.2);
+ SFX.slash(panAt(foe.x)); SFX.hit(panAt(foe.x)); burst(foe.x,cy(foe),24,'255,190,110',210,.7,3.2);
  floater(foe.x,fy(foe,55),String(n),'#ffffff',34);
  clog(Tx('{who} strikes back for {n}.',{...unitT(t),n}));
  await damageUnit(foe,n); updateHUD(); await gsleep(TUNE.ms.hitStopHit-(posed?TUNE.ms.letFly*2:0)); }

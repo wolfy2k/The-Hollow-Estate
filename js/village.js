@@ -182,7 +182,7 @@ function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*
   ...worksPieces(geo)]; }
 /** Draw the village. What is on screen already and has not changed stays as it is, people on their way included. */
 function renderVillage(){
- if(seatVolunteer())save(); startAmbient();
+ if(seatVolunteer())save();
  document.body.classList.add('bg-village');
  const P=vKeepBars(villageShell()),geo=villageGeo(),sites=villageSites(),st=$('#vstage'),vil=st.parentElement;
  const g=[geo.cs,geo.crop,geo.W,geo.H,geo.low,geo.portrait].join(),fresh=P.geo!==g;
@@ -211,7 +211,8 @@ function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; 
  else if(k==='site')villageSiteId()?villageJobPage(villageSiteId()):closeModal();
  else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
-function villageNotBuilt(id){ if(id&&id===villageSiteId()){ toast(villageJobText()); return; } const b=vBuildOf(id),c=b?villageCost(id):0;
+function villageNotBuilt(id){ SFX.deny();
+ if(id&&id===villageSiteId()){ toast(villageJobText()); return; } const b=vBuildOf(id),c=b?villageCost(id):0;
  toast(c?Tx('You have not raised the {house} yet. It is in Build ({c}g).',{house:b.n,c})
   :Tx('You have not raised the {house} yet. It is in Build, for free.',{house:b?b.n:Tx('house')})); }
 /** A village page by its old tab name (checklist buttons, Recruit) mapped onto the house that owns that page. */

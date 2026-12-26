@@ -152,7 +152,7 @@ async function moveExteriorTo(nextId){
  narrRelease(); // the previous place's line is done
  if(s.partyOff!==0||s.doorOff!==0)await returnWalk();
  const dir=(to.branchIdx!=null?to.branchIdx:1)-1;
- s.zoomT=1; s.focusXT=VW/2; SFX.creak(); updateHUD();
+ s.zoomT=1; s.focusXT=VW/2; SFX.leave(); updateHUD();
  // optional hidden roadside find or ambush (the other fights stand on the signposts)
  /** @type {'curio'|'ambush'|null} */ let eventKind=null;
  let curioName='';
@@ -232,7 +232,7 @@ async function extractAtMilestone(){
  const room=EXP.map.rooms[EXP.room];
  if(!room||room.type!=='milestone')return;
  s.busy=true; EXP.extractedBy='milestone'; updateHUD();
- SFX.bell();
+ SFX.bell(); SFX.coach(.3);
  await gsleep(750);
  finishExpedition(true);
 }
@@ -244,7 +244,7 @@ async function useFlare(){
  if(!room||(room.type==='battle'&&!room.cleared)||room.type==='milestone'||(EXP.depth||0)<=0)return;
  if(!(EXP.prov.flare>0))return;
  EXP.prov.flare--; EXP.extractedBy='flare'; s.busy=true; s.flareT=1.35;
- SFX.sparkle(); SFX.bell(); updateHUD();
+ SFX.flare(); updateHUD();
  showEvent(Tx('Signal flare fired'),pickNarr('extFlare'),{icon:'fire'});
  await gsleep(1300);
  finishExpedition(true);

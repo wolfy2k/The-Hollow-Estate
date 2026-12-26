@@ -17,3 +17,5 @@ interface HTMLElement { webkitRequestFullscreen?: () => any }
 interface HTMLImageElement { _bad?: boolean }
 // Event targets are Elements in every handler this game registers.
 interface EventTarget { closest?: (s: string) => any; tagName?: string }
+/** What dev/measure_sound.py read out of recordings (assets/snd/players.js). */
+declare var PLAYERS: any;

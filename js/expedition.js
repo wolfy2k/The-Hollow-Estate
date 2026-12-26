@@ -42,7 +42,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  UI.prov=fitProv(UI.prov); // never more than the pack limit or what the storehouse holds
  G.party=[...party]; G.last={party:[...party],prov:{...UI.prov},mission:UI.mission};
  for(const k in UI.prov)G.store[k]=Math.max(0,(G.store[k]||0)-(UI.prov[k]||0)); // the pack leaves the storehouse
- audio(); startDrone();
+ audio();
  const isExt=mission.mode==='exterior';
  const sc=isExt?startCampChoice():0; // Endless Path: chosen start camp (0 = village edge)
  const map=isExt?departureMap(sc):genMap(mission),d0=isExt?map.rooms[0].depth||0:0;
@@ -63,7 +63,7 @@ function startExpedition(){ const mission=MISSIONS.find(x=>x.id===UI.mission);
  s.suppressAuto=-1;s.curioChoice=false;s.mapOpen=false;s.lightOpen=false;s.lootOpen=false;s.ended=false;s.torchBand=null;s.doorRec=0;s.zoomT=1;s.focusXT=VW/2;
  const te=$('#toast'); if(te)te.className='toast';
  UI.screen='expedition'; save(); render();
- SFX.creak();
+ SFX.door();
  showEvent(mission.n,sc>0?Tx('Setting out from Camp {sc}',{sc}):objectiveText(),{icon:'map'});
  narrate(pickNarr(isExt?(sc>0?'extStartCamp':'extStart'):'start'));
  if(found)discoveryFx(found);
@@ -124,7 +124,6 @@ function resumeCombat(){ const cs=EXP.combatState; if(!cs)return false;
  const s=scene(); s.errand=null;
  s.partyOff=0;s.partyOffT=0;s.doorOff=0;s.approachCam=0; s.suppressAuto=-1; s.transit=null;
  s.zoom=s.zoomT=1;s.focusX=s.focusXT=VW/2;s.focusY=s.focusYT=(L.stageTop+L.stageBot)/2;s.shake=0;s.stageShift=0;
- setDroneIntensity(true);
  showEvent(Tx('The fight resumes'),isExterior()?Tx('The road kept your place, exactly where you left it.'):place().resume,{icon:'swords'});
  updateHUD(); advanceQueue(); return true; }
 function mission(){ return MISSIONS.find(m=>m.id===EXP.missionId); }
@@ -143,7 +142,7 @@ function checkObjective(fought=false){ const m=mission(); if(EXP.objectiveDone||
  if(m.objective==='explore'&&EXP.explored>=m.need)EXP.objectiveDone=true;
  if(m.objective==='gather'&&EXP.relics>=m.need)EXP.objectiveDone=true;
  if(summitDone(m))EXP.objectiveDone=true;
- if(EXP.objectiveDone){ SFX.bell(); if(!fought)partyWins();
+ if(EXP.objectiveDone){ SFX.fanfare(); if(!fought)partyWins();
   showEvent(Tx('Objective complete'),Tx('Return in triumph — or let greed decide.'),{icon:'sign'}); narrate(place().doneLine);
   tut('objective',Tx('Return in Triumph banks the reward; pushing deeper risks it all for more loot. Wounded or '
     +'rattled parties should return while they can.'));

@@ -11,7 +11,7 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
  const before=u.hp,real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
  if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)));
-  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30);}
+  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30); SFX.saved(panAt(u.x));}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
  return Math.round(u.hp-before); }
 function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;
@@ -38,7 +38,7 @@ async function checkResolve(u){ const h=u.hero,s=scene();
  clog(Tx(virtue?'{h} is {mood}! {d}.':'{h} becomes {mood}! {d}.',{...heroTF(h),mood:obj.n,d:obj.d}));
  // the panel and the party's flinch carry it — the camera does not move
  showEvent(Tx(virtue?'{h} rises: {mood}':'{h} breaks: {mood}',{...heroT(h),mood:obj.n}),obj.d,{icon:virtue?'sup':'skull',bad:!virtue});
- if(virtue){SFX.virtue();SFX.bell();motes(u.x,cy(u),44,'127,212,201');
+ if(virtue){SFX.virtue();motes(u.x,cy(u),44,'127,212,201');
   groundRing(u,'127,212,201');}
  else{SFX.sting();SFX.heart();flash('120,20,30',.32);shake(2.4);
   burst(u.x,cy(u),34,'200,80,90',170,.9,3.4);}
@@ -54,7 +54,7 @@ async function damageUnit(u,amt,opts={}){ if(u.dead)return;
    showEvent(Tx('{h} is at Death’s Door',heroT(u.hero)),
     Tx('Each further hit: {n}% to die. Heal to save.',{n:TUNE.stress.ddDeathHit}),{icon:'skull',bad:true});
    clog(Tx('{h} is at Death’s Door',heroT(u.hero))+'.');
-   SFX.death(); flash('160,20,25',.4); shake(2.8);
+   SFX.sting(panAt(u.x)); SFX.heart(); flash('160,20,25',.4); shake(2.8);
    applyStress(u,TUNE.stress.ddEntry); } // the fight waits for it once the attacker is back in line (endTurn)
   else if(u.hp<=0&&wasDd){ const deathChance=opts.dot?TUNE.stress.ddDeathDot:TUNE.stress.ddDeathHit;
    if(!(u.ward>0)&&Math.random()*100<deathChance)await killHero(u,opts.cause||(isExterior()?Tx('The winter collects.'):place().collects));
@@ -66,7 +66,7 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
  const dims=!!A.torch&&EXP.torch>A.torch,throws=!!A.shuffle&&EXP.combat.heroes.length>1; // what he does goes before what he says
  showEvent(A.turn,dims?Tx('Light falls to {n}.',{n:A.torch})+(EXP.prov.oil>0?' '+Tx('Oil relights it.'):'')
   :throws?Tx('Your party is thrown out of order.'):A.line,{icon:'skull',bad:true}); narrate(A.say,0,true);
- SFX.bell(); SFX.creak(); shake(2.6); flash(A.flash,.24);
+ SFX.roar(.3); SFX.toll(); shake(2.6); flash(A.flash,.24);
  burst(u.x,cy(u),40,A.col,230,.9,3.4); groundRing(u,A.col);
  if(dims){ EXP.torch=A.torch; updateHUD(); }
  if(A.shuffle)await shuffleParty();
@@ -74,14 +74,14 @@ async function bossTurn(u){ const s=scene(),A=BOSS_ACTS[u.key]; u.phase2=true;
 async function killEnemy(u){ if(await alphaEscapes(u))return; u.dead=true;u.hp=0; omenBreak(u);
  clog(Tx('{who} is destroyed.',unitT(u)));
  const boss=BOSS_ACTS[u.key]; if(boss)showEvent(Tx('{who} falls',unitT(u)),boss.dies,{icon:'skull'});
- SFX.death(); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
+ if(boss)SFX.death(panAt(u.x)); else SFX.fall(panAt(u.x)); burst(u.x,cy(u),46,'200,215,235',240,1,3.8); shake(2.4);
  await Promise.all([tween(900,(e,p)=>{u.deathP=e;u.deathT=p;}),boss&&msgHold()]);
  const C=EXP.combat; if(C){C.enemies=C.enemies.filter(x=>x!==u);layoutCombat();}
  updateHUD(); }
 async function killHero(u,cause){ u.dead=true;u.hp=0;const h=u.hero; if(EXP.combat)EXP.combat.lost=true;
  clog(Tx('{h} has died.',heroTF(h)));
  showEvent(Tx('{h} has died',heroTF(h)),pickNarr(isExterior()?'extDeath':'death'),{icon:'skull',bad:true});
- SFX.death(); flash('120,10,16',.45); shake(3.4);
+ SFX.death(panAt(u.x)); SFX.toll(); flash('120,10,16',.45); shake(3.4);
  burst(u.x,cy(u),40,'255,170,150',200,1.1,3.6);
  G.graveyard.push({name:h.name,cls:h.cls,level:h.level,weapon:h.weapon,week:G.week,cause,at:fellAt()});
  G.roster=G.roster.filter(x=>x.id!==h.id);
@@ -115,7 +115,7 @@ async function flyProjectile(actor,target,skill){ const s=scene();
   col:actor.side==='hero'?'255,215,106':'200,140,255',ang:0,done:false};
  s.projectiles.push(p);
  const x0=p.x,y0=p.y,x1=target.x,y1=cy(target),arc=clamp(Math.hypot(x1-x0,y1-y0)*.22,36,120);
- SFX.shoot();
+ SFX.shoot(p.kind,panAt(x0));
  await tween(TUNE.ms.proj,(e)=>{ p.x=x0+(x1-x0)*e;
   p.y=y0+(y1-y0)*e-Math.sin(e*Math.PI)*arc;
   p.ang=Math.atan2((y1-y0)-Math.cos(e*Math.PI)*arc*Math.PI,x1-x0); }); // its trail: fxProjectiles

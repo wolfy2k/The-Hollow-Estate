@@ -83,10 +83,10 @@ function villageBuild(){ SFX.click(); toastHide(); if(villageBuildOff())render()
 function villagePlanList(){ SFX.click(); toastHide(); UI.vTray=!UI.vTray; UI.vSel=null; vHideGhost(); villageBarRefresh();
  if(UI.vTray)vKeyFocus('.vplan:not([disabled])'); }
 function villagePick(id){ if(worksIsSite(id)){ worksPick(id); vKeyFocus('.vplot'); return; }
- if(villageSites()[id])return; const c=villageCost(id); if(c&&villageBusyWhy()){ toast(villageBusyWhy()); return; }
- if(G.gold<c){ toast(Tx('The {n} costs {c}g; you need {x}g more.',{n:vBuildOf(id).n,c,x:c-G.gold})); return; }
+ if(villageSites()[id])return; const c=villageCost(id); if(c&&villageBusyWhy()){ SFX.deny(); toast(villageBusyWhy()); return; }
+ if(G.gold<c){ SFX.deny(); toast(Tx('The {n} costs {c}g; you need {x}g more.',{n:vBuildOf(id).n,c,x:c-G.gold})); return; }
  const s=vFirstSpot(id);
- if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
+ if(!s){ SFX.deny(); toast(Tx('There is no room left on the grid. Demolish a house first.'));
  return; }
  UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vAt=[s[0],s[1],true]; toastHide(); renderVillage(); vKeyFocus('#vmap'); }
 /** The plan in hand after a redraw of the map (a turned phone, another text size): where it stood. */
@@ -100,10 +100,10 @@ function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.u
  if(!b)return; SFX.click();
  confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at level {x}.',
   {house:b.n,x:x+1}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
-  if(villageDemolish(id)){ UI.vSel=null; SFX.bell(); renderVillage(); toast(
+  if(villageDemolish(id)){ UI.vSel=null; SFX.creak(); SFX.fall(); renderVillage(); toast(
     x?Tx('You pulled down the {house}. You keep the charter and level {x}.',{house:b.n,x:x+1})
      :Tx('You pulled down the {house}. You keep the charter.',{house:b.n})); } },Tx('Demolish')); }
-function villageGateLock(){ toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
+function villageGateLock(){ SFX.deny(); toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
  return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
@@ -143,11 +143,11 @@ document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')re
 function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.remove('dragging'); vHideGhost();
  if(d.on){ _vSwallow=true; const p=villageSites()[d.id];
   if(d.gx===p[0]&&d.gy===p[1])return;
-  if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else toast(Tx('No room there.'));
+  if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else { SFX.deny(); toast(Tx('No room there.')); }
  } else if(d.was){ UI.vSel=null; villageBarRefresh(); } }
 /** Build the plan in hand here: the gold is paid now. */
-function villageBuildAt(id,gx,gy){ if(!vFits(villageSites(),gx,gy,id)){ toast(Tx('No room there.')); return; }
- const cost=villageCost(id),n=vBuildOf(id).n; if(!villageRaise(id,gx,gy)){ toast(villageBusyWhy()
+function villageBuildAt(id,gx,gy){ if(!vFits(villageSites(),gx,gy,id)){ SFX.deny(); toast(Tx('No room there.')); return; }
+ const cost=villageCost(id),n=vBuildOf(id).n; if(!villageRaise(id,gx,gy)){ SFX.deny(); toast(villageBusyWhy()
    ||Tx('Need {cost}g more ({cost2}g).',{cost:cost-G.gold,cost2:cost})); return; }
  UI.vPlace=null; _vAt=null; const now=villageDoneNow(); if(cost){ if(!now)villageJobShow(id); SFX.coin(); popRes('gold'); }
  else if(!villageGrowMark(id,''))SFX.bell();
@@ -177,7 +177,7 @@ document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')retu
  if(moved||e.target.closest('.vgate,.vcamp,.vloc,.vws,.vplot'))return; const c=vCell(e); if(!c)return;
  if(!vOnGrid(c)){ // a tap off the grid (forest) leaves Build mode, but never with a house in hand
   if(!UI.vPlace&&!UI.vSel){ villageBuild(); return; }
-  toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
+  SFX.deny(); toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
  vTapGround(e,c,t.hit); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;

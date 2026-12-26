@@ -57,7 +57,7 @@ function renderExpedition(){ const s=scene(); s.ended=false;
  cv.addEventListener('pointermove',onCanvasMove);
  // no preventDefault on 'contextlost': on a 2D canvas that forbids the restore (the opposite of WebGL)
  cv.addEventListener('contextrestored',()=>{fsRelayout();});
- startLoop(); startWind(); startAmbient(); updateHUD();
+ startLoop(); updateHUD();
  const room=EXP.map.rooms[EXP.room];
  if(!EXP.combat&&EXP.combatState&&resumeCombat())return; // reload mid-fight: resume the turn
  if(isExterior()&&!EXP.combat&&EXP.roadLeg){
@@ -86,7 +86,7 @@ function toggleMuteScene(){ applyMute(!muted); }
 function roadPanelsOff(){ const s=scene(),on=s.mapOpen||s.lightOpen||s.lootOpen||s.retreatConfirm;
  s.mapOpen=s.lightOpen=s.lootOpen=s.retreatConfirm=false; return !!on; }
 /** One of them at a time: opens `k`, or closes it when it is the one open. @param {'mapOpen'|'lightOpen'|'lootOpen'|'retreatConfirm'} k */
-function roadPanel(k){ const s=scene(),open=!s[k]; roadPanelsOff(); s[k]=open; SFX.click(); updateHUD(); }
+function roadPanel(k){ const s=scene(),open=!s[k]; roadPanelsOff(); s[k]=open; SFX[k==='mapOpen'?'page':'click'](); updateHUD(); }
 function toggleMap(){ roadPanel('mapOpen'); }
 function retreatClick(){ const s=scene(); if(EXP.over)return;
  // the button is disabled mid-fight (the way out is Flee) and at a camp (ride the carriage home); this guards other callers

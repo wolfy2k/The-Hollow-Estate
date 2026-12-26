@@ -30,6 +30,7 @@ function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[k
 /** Buy the next level of `key` for a hero; refreshes the open page (a village page redraws itself on render). */
 function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))return; const cost=heroUpCost(h,key);
  G.gold-=cost; h[key]++; if(key==='armor')h.hp=Math.min(maxHp(h),h.hp+3); SFX.coin(); save();
+ SFX[key==='skill'?'slash':'anvil']();
  const page=!!$('#modal-root .vmodal'); spentGold(); if(!page)heroDetail(id);
  toast(`−${cost}g · ${say?say({...heroT(h),lvl:h[key]}):''}`); }
 /** Why a hero cannot level up now ('' = can): not enough XP, max level, or away on the road. */

@@ -79,7 +79,8 @@ function omenBreak(u){ const C=EXP.combat; if(!C||!C.omen||C.omen.by!==u.uid)ret
  clog(Tx('The shadow of {who} breaks.',unitT(u))); if(!u.dead)omenOpen(u); }
 /** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open: the next blow that lands on it is a sure
     crit (skillTarget). */
-function omenOpen(u){ u.open=true; floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
+function omenOpen(u){ u.open=true; SFX.open(panAt(u.x));
+ floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
  clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u)));
  tut('open',Tx('You spoiled its big attack, so the foe stands open (the gold sign): the next hit on it is a sure critical.')); }
 /** The hero it was meant for has died: it looks for another, who gets a turn's warning too, or fades. */
@@ -97,7 +98,7 @@ async function omenCast(u,p){ const C=EXP.combat,first=!C.omenSeen,band=torchBan
  const say=omenSay(C.omen,band); if(say){ msgLine(say); clog(say.replace(/<[^>]*>/g,'')); }
  if(band>1)tut('omen',Tx('A shadow is a warning: next round that foe strikes hard. '
    +'Stun or kill it to stop it, or tap whoever wears the red sign to see what else helps.'));
- SFX.creak(); updateHUD(); await gsleep(first?TUNE.ms.omenFirst:TUNE.ms.omen); endTurn(); }
+ SFX.omen(panAt(u.x)); updateHUD(); await gsleep(first?TUNE.ms.omenFirst:TUNE.ms.omen); endTurn(); }
 function omenStrike(u,o){ const C=EXP.combat; let ts=omenTargets(o); if(!ts.length){ omenEnd('gone'); return false; }
  const sk=omenSkill(o); let saved=null; u.omenRest=true; u.nextSkill=null;
  if(o.kind!=='wind'){ const lure=liveHeroes().find(h=>h.taunt>0&&!h.stun),t=lure||ts[0],g=guardOf(t);

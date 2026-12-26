@@ -139,7 +139,7 @@ const FIGHT_INTRO=1900;
 async function enterRoomCombat(opts){ const s=scene();
  if(EXP.combat||EXP.over||s.busy)return;
  roadPanelsOff(); // a map opened on the way would cover the fight, and a phone has no Map button there to close it
- s.busy=true; s.curioChoice=false; narrRelease(); hint(''); setDroneIntensity(true); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
+ s.busy=true; s.curioChoice=false; narrRelease(); hint(''); resolveQueue.length=0; guideReset(); // the road's words are stale once a fight starts
  const roadAmbush=!!(opts&&opts.roadAmbush);
  const room=EXP.map.rooms[EXP.room];
  const heroes=partyHeroes().map(makeHeroUnit);
@@ -160,7 +160,7 @@ async function enterRoomCombat(opts){ const s=scene();
  layoutCombat(); omenWarm(enemies); // spread wide enemies before they walk in
  s.errand=null; s.partyOff=0; s.partyOffT=0; s.doorOff=0; s.approachCam=0; s.walking=0; s.run=false;
  s.suppressAuto=-1; s.transit=null;
- SFX.stress(); shake(1.8);
+ SFX.fight(!roadAmbush&&room.type==='boss'); shake(1.8);
  if(roadAmbush){
   showEvent(Tx('Roadside ambush'),pickNarr('extAmbush'),{icon:'swords',bad:true,ms:FIGHT_INTRO});
  }else{ const boss=room.type==='boss';
@@ -186,7 +186,7 @@ async function enterRoomCombat(opts){ const s=scene();
    u.alpha=Math.min(1,st*1.7); }); });
  enemies.forEach(u=>{u.x=u.homeX;u.y=u.homeY;u.alpha=1;});
  if(room.type==='boss'){ const st=enemies.find(u=>BOSS_ACTS[u.key]),act=st&&BOSS_ACTS[st.key];
-  if(st){ shake(3); flash(act.flash,.22); SFX.bell(); SFX.creak();
+  if(st){ shake(3); flash(act.flash,.22); SFX.roar(.3);
    groundRing(st,act.col);
    burst(st.x,cy(st),42,act.col,230,.9,3.4);
    updateHUD(); await gsleep(1050); } } // event, ring and burst carry it — camera holds

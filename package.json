@@ -12,6 +12,7 @@
     "verify": "node tools/verify.mjs",
     "smoke": "node tools/smoke.mjs",
     "shot": "node tools/shot.mjs",
+    "sound": "node tools/sound.mjs",
     "bench": "node tools/bench.mjs",
     "balance": "node tools/balance.mjs",
     "sim": "node tools/sim.mjs"
