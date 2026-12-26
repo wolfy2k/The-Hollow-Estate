@@ -48,11 +48,16 @@ function pgIdle(house,text,rows){ if(!rows.length)return ''; const open=UI.pgIdl
  return `<div class="pg-idle"><span class="small">${text}</span>${
   uiBtn({size:'sm',label:open?Tx('Hide'):Tx('Show'),act:'pgIdleToggle',a1:house,tone:'quiet',
    attrs:`aria-expanded="${open}"`})}</div>${open?pgList(rows,''):''}`; }
-/** Who rests in this house until the week turns: rows like the others, first in the list, with a moonlit tint and where they are
-    in place of the button. */
-const pgHereRows=here=>here.map(h=>`<div class="pg-row pg-here">${pgWho(h)}<div class="pg-mid">${pgStress(h)}</div>
- <div class="pg-acts"><span class="pg-here-tag"><b>☾ ${Tx('Resting here')}</b><span class="small">
-  ${Tx('Back next week')}</span></span></div></div>`);
+/** A hero this house already takes care of: a row like the others, first in the list, tinted, with what happens (`tag`) in place of
+    the button. Blue = away and cannot march; `had` (amber) = served and still free to go. `sub` = a line under it, `btn` = a button. */
+function pgHereRow(h,mid,tag,{sub='',btn='',had=false}={}){
+ return `<div class="pg-row pg-here${had?' had':''}">${pgWho(h)}<div class="pg-mid">${mid}</div>
+ <div class="pg-acts"><span class="pg-here-tag"><b>${tag}</b>${sub?`<span class="small">${sub}</span>`:''}</span>${btn}</div></div>`; }
+/** Who rests in this house until the week turns. */
+const pgRestRow=h=>pgHereRow(h,pgStress(h)+pgAffNote(h),`☾ ${Tx('Resting here')}`,{sub:Tx('Back next week')});
+/** Who had this week's drink at the Tavern: it keeps nobody, so where they are now is said under it. */
+const pgDrankRow=h=>pgHereRow(h,pgStress(h)+pgAffNote(h),`✓ ${Tx('Had a drink')}`,{had:true,
+ sub:h.resting?restWord(h):h.work?Tx('At the {workName}',{workName:workName(h.work)}):Tx('Ready to march')});
 function pgIdleToggle(house){ SFX.click(); UI.pgIdle=UI.pgIdle===house?null:house; villageRefreshModal(); }
 /* ---- Tavern & Abbey: stress relief ---- */
 /** Why a hero is not served here ('' = can be): resting, calm, or (Tavern) already drank this week. */
@@ -62,11 +67,11 @@ function pgReliefWhy(kind,h){ return h.resting?restWord(h):kind==='abbey'&&h.wor
 /** What the Tavern and Abbey cannot mend: the affliction of a hero, and who can ('' = none). */
 const pgAffNote=h=>h.affliction?`<span class="pg-prob"><span class="tag aff">${moodName(h.affliction)}</span><span class="small">${
  Tx('This eases stress only; the Sanitarium cures the affliction.')}</span></span>`:'';
-/** Tavern or Abbey page: every hero with stress to ease, now → after; those it cannot help this week are dimmed with the reason,
-    the calm ones are one line at the end. */
+/** Tavern or Abbey page: every hero with stress to ease, now → after; those it serves this week come first (pgHereRow),
+    those it cannot help are dimmed with the reason, the calm ones are one line at the end. */
 function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?Tx('Drink'):Tx('Meditate');
- const here=restingAt(kind),others=G.roster.filter(h=>!here.includes(h));
+ const here=tav?G.roster.filter(h=>h.tavernUsed):restingAt(kind),others=G.roster.filter(h=>!here.includes(h));
  const calm=others.filter(h=>h.stress<15),rest=others.filter(h=>h.stress>=15);
  const why=!need.length?here.length?Tx('Nobody else needs it now.'):Tx('Nobody needs it now.')
   :!s.left?Tx('No slots left this week. They are free again next week.'):'';
@@ -78,7 +83,8 @@ function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=
  return pgChips([Tx('{left}/{s} slots left this week',{left:s.left,s:s.n}),Tx('−{heal} stress',{heal:R.heal}),
    tav?Tx('Once a week per hero'):{t:Tx('Hero rests until next week'),warn:1}])
   +up+pgWhy(why)+(here.length||rest.length||!calm.length?pgList(
-   [...pgHereRows(here),...pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row)],Tx('No heroes. The stagecoach brings more.')):'')
+   [...here.map(tav?pgDrankRow:pgRestRow),...pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row)],
+   Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle(kind,Txn(calm.length,'{n} hero is calm (under 15 stress)','{n} heroes are calm (under 15 stress)'),calm.map(row)); }
 /* ---- Sanitarium: afflictions and flaws ---- */
 /** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
@@ -109,7 +115,7 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  const well=others.filter(h=>!sick(h)),rest=others.filter(sick);
  return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every treatment: rests until next week'),warn:1}])
-  +up+pgWhy(why)+(here.length||rest.length||!well.length?pgList([...pgHereRows(here),...pgOrder(rest,ok).map(row)],
+  +up+pgWhy(why)+(here.length||rest.length||!well.length?pgList([...here.map(pgRestRow),...pgOrder(rest,ok).map(row)],
     Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle('sanitarium',Txn(well.length,'{n} hero has nothing to treat','{n} heroes have nothing to treat'),well.map(row)); }
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */

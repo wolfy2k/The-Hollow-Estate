@@ -984,11 +984,14 @@
     });
     await step('house pages: a double tap acts once, questions and Settings start on a safe button', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 80; h.trinkets = []; }); render();
-      const tap = act => { const b = $(`#modal-root [data-act="${act}"]:not(:disabled)`), r = b.getBoundingClientRect();
-        b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: r.left + 5, clientY: r.top + 5 })); };
+      let spot = [0, 0]; const click = b => b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: spot[0], clientY: spot[1] }));
+      const tap = () => { const b = $$('#modal-root [data-act="relief"]:not(:disabled)').pop(); b.scrollIntoView({ block: 'center' }); // the lowest one: the rows above slide down to it
+        const r = b.getBoundingClientRect(), id = b.dataset.a1; spot = [r.left + 9, r.top + 9]; click(b); return id; }; // read first: the redraw reuses the button
+      const under = () => /** @type {HTMLElement|null} */ (document.elementFromPoint(spot[0], spot[1])?.closest('[data-act="relief"]:not(:disabled)'));
       villageModal('tavern'); const calm = () => G.roster.filter(h => h.stress < 80).length;
-      tap('relief'); tap('relief'); if (calm() !== 1) return 'double tap treated ' + calm() + ' heroes';
-      await DEV.sleep(560); tap('relief'); if (calm() !== 2) return 'a later tap did nothing';
+      const id = tap(), next = under(); if (!next || next.dataset.a1 === id) return 'no other hero slid under the finger: nothing is tested';
+      click(next); if (calm() !== 1) return 'double tap treated ' + calm() + ' heroes';
+      await DEV.sleep(560); tap(); if (calm() !== 2) return 'a later tap did nothing';
       closeModal(); confirmModal('?', () => {}, 'Demolish'); if (document.activeElement !== $('[data-focus]')) return 'the question starts on Yes'; closeModal();
       showSettings(); if (document.activeElement !== $('#modal-root .modal')) return 'Settings starts on a setting'; closeModal();
       const h = G.roster[0], t = TRINKETS[1]; h.trinkets = [TRINKETS[0].id]; if (trinketDiff(h, t)) return 'a free slot still compares trinkets';
@@ -1447,6 +1450,10 @@
         if (!top || !top.textContent.includes((id === 'abbey' ? a : b).name) || $$('#modal-root .pg-here').length !== 1) return id + ': the page does not show who rests there';
         if (!/Nobody else/.test(m.textContent)) return id + ': ' + m.textContent.slice(0, 200);
       }
+      villageModal('tavern'); const drank = $$('#modal-root .pg-here.had'); // 5 stress left: calm, yet not filed under the calm ones
+      if (drank.length !== 1 || !drank[0].textContent.includes(c.name) || !/Had a drink\s*Ready to march/.test(drank[0].textContent)) return 'the Tavern hides who had a drink';
+      c.restAt = 'abbey'; c.resting = true; villageModal('tavern'); const then = $('#modal-root .pg-here').textContent; c.resting = false; c.restAt = null;
+      if (!/At the Abbey/.test(then) || /Ready to march/.test(then)) return 'a hero gone to the Abbey after the drink reads as ready: ' + then;
       villageRoster(true); const list = $('.ros-list').textContent; if (!/At the Abbey/.test(list) || !/At the Sanitarium/.test(list)) return 'the roster does not say where';
       G.roster = G.roster.slice(0, 5); G.coach = []; gotoEmbark(); const em = $('#modal-root .vembark').textContent; closeModal();
       if (!/2 heroes are resting and back next week/.test(em)) return 'Embark does not say who comes back';

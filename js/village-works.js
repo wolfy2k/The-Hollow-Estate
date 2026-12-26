@@ -124,9 +124,9 @@ function worksRowMid(h,plan,stay){ const y=worksYieldText(h,plan);
   +(stay?`<span class="small ws-stay">${stay}</span>`:''); }
 /** The worker: portrait, stress, what a week brings, when they come home, and Call home. */
 function worksWorkerHTML(id,s,w){
- return `<p class="small ws-est">${workPlan(id).xp?Tx('Training here'):Tx('Working here')}</p>`
-  +pgList([pgRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
-   `<div class="act">${uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
+ return pgList([pgHereRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
+  `⚒ ${workPlan(id).xp?Tx('Training here'):Tx('Working here')}`,
+  {btn:uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:w.id})})],''); }
 /** With nobody at work: every hero, ready ones first, each with Assign or the reason they cannot. */
 function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].weeks||null;
  const row=h=>{ const why=workWhy(h,id);
