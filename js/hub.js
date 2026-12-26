@@ -36,7 +36,7 @@ function titleParallax(e,el){ if(reducedMotion())return;
  const dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
  el.style.setProperty('--px',(dx*-16).toFixed(1)+'px');
  el.style.setProperty('--py',(dy*-10).toFixed(1)+'px'); }
-function newGame(){ audio(); startDrone(); SFX.bell();
+function newGame(){ audio(); SFX.bell();
  if(load()){ confirmModal(
    Tx('Start a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
    Tx('Start a new campaign')); return; }
@@ -46,7 +46,7 @@ function newGame(){ audio(); startDrone(); SFX.bell();
      +'for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, and somewhere along it waits a '
      +'problem with excellent posture.'),Tx('To the Village')); } }
 function continueGame(){ G=load(); if(!G){newGame();return;}
- muted=!!G.muted; applySettings(); audio(); if(!muted)startDrone();
+ muted=!!G.muted; applySettings(); audio();
  if(G.expedition&&!G.expedition.over){ EXP=deserializeExp(G.expedition); UI.screen='expedition'; }
  else { if(G.expedition&&G.expedition.over){G.expedition=null;save();} UI.screen='hub'; }
  render(); }

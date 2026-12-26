@@ -2,7 +2,7 @@
    Verifies estate discovery/quests, save recovery, target cycling, Escape isolation, Supplies and portrait scaling. */
 'use strict';
 (function (DEV) {
-  const { sleep, waitFor, pageErrors, toHub, toCombat, toExterior } = DEV;
+  const { sleep, waitFor, pageErrors, toHub, toExplore, toCombat, toExterior } = DEV;
 
   async function smokeLocationsAndQuests(step, embarkOffer) {
     await step('locations: new game hides the estate in embark and on the map; embark shows a rumour', async () => {
@@ -520,6 +520,7 @@
     await step('combat: portrait controls and rows fit every text size', portraitControlsCheck);
     await step('combat: the belt offers only items that help now, once per turn', combatItemsCheck);
     await step('expedition: menu at every screen size and portrait staging', expeditionLayoutCheck);
+    await step('sound: every place and fight has its air and its music; the levels are kept', soundCheck);
   }
 
   async function combatItemsCheck() {
@@ -548,6 +549,26 @@
       C.provUsed = false; C.phase = 'anim'; combatProv('bandage');
       return EXP.prov.bandage === 1 || 'item used outside the player turn';
     } finally { C.phase = 'player'; EXP.mode = mode; EXP.torch = torch; updateHUD(); }
+  }
+
+  /** Tests are silent (no AudioContext), so this looks at what would be played, not at how it sounds (npm run sound). */
+  async function soundCheck() {
+    const at = want => { const w = soundWhere(), s = w.air + '/' + w.music;
+      return AIR[w.air] && THEMES[w.music] && s === want ? '' : `${s}, want ${want}`; };
+    await toHub({}); let bad = at('village/village'); if (bad) return bad;
+    await toExterior({}); if ((bad = at('road/road'))) return bad;
+    await toExterior({ camp: '2' }); if ((bad = at('camp/camp'))) return bad;
+    const mission = MISSIONS[0].id;
+    await toExplore({ mission }); if ((bad = at('estate/estate'))) return bad;
+    await toCombat({ mission }); if ((bad = at('estate/battle'))) return bad;
+    const u = EXP.combat.heroes[0], hp = u.hp; u.hp = 1; soundMood();
+    const danger = MUS.mood.has('danger'); u.hp = hp; soundMood();
+    if (!danger || MUS.mood.has('danger')) return 'danger is not heard';
+    const was = [soundLevel('music'), soundLevel('sfx')], lit = '#modal-root [data-act="setSoundLevel"][aria-pressed="true"]';
+    try { setSoundLevel('music', '0.5'); setSoundLevel('sfx', '0');
+      const on = $$(lit).map(b => b.dataset.a1 + b.dataset.a2).join(), kept = JSON.parse(localStorage.getItem('hollow-estate-settings'));
+      return (soundLevel('music') === .5 && soundLevel('sfx') === 0 && kept.music === .5 && kept.sfx === 0 && on === 'music0.5,sfx0') || 'levels: ' + on;
+    } finally { setSoundLevel('music', was[0]); setSoundLevel('sfx', was[1]); closeModal(); }
   }
 
   async function expeditionLayoutCheck() {

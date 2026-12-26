@@ -7,7 +7,7 @@
 function pourOil(){ const was=Math.round(EXP.torch); EXP.prov.oil--; EXP.torch=clamp(EXP.torch+TUNE.torch.oilGain,0,100);
  return Math.round(EXP.torch)-was; }
 function useOil(){ if(EXP.prov.oil<=0||scene().busy||campOnlyBlock('oil'))return;
- const gain=pourOil(); SFX.sparkle();
+ const gain=pourOil(); SFX.flame(-.2);
  const fp=partyPos(0),la=scene().lanternAt||{x:fp.x+40,y:fp.y-L.sprite*.5}; // burst on the lantern itself
  motes(la.x,la.y,26,'255,190,90');
  scene().floaters=scene().floaters.filter(f=>f.tag!=='light'); // a quick re-press replaces the old text
@@ -155,7 +155,7 @@ async function moveToRoom(id){ const s=scene(),exp=EXP;
  const to=EXP.map.rooms[id];
  const wasVisited=to.visited; stageAhead('',id);
  s.zoomT=1; s.focusXT=VW/2; // camera holds still; the world does the moving
- SFX.creak(); updateHUD();
+ SFX.leave(); updateHUD();
  // walkSteps steps at a human cadence (~4.9 s at any screen size); torch/event cost is per transition (corridorEvent, in the
  // dark of the doorway), so the walk's length changes no balance
  await walkRooms(id,id===intBackId(EXP.room),()=>{ corridorEvent(id,wasVisited); });

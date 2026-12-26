@@ -118,6 +118,7 @@ function showSettings(){ SFX.click(); const st=settings(); if(!$('.set-list'))ch
   ${setRowHTML(Tx('Narration'),st.narration!==false,on=>({act:'setSetting',a1:'narration',a2:on}),
     Tx('The italic story lines. Screen readers still hear them.'))}
   ${setRowHTML(Tx('Sound'),!muted,on=>({act:'setMutedSetting',a1:!on}))}
+  ${muted?'':levelRowHTML('music',Tx('Music'))+levelRowHTML('sfx',Tx('Effects'))}
   ${fsAvailable()?`<div class="set-row"><span class="set-lab">${Tx('Fullscreen')}</span>
    ${fsBtn({},true)}
    <span class="small set-note">${Tx('{kbd}Hides the browser bars. The layout adapts to the display.',{kbd:kbd(`${
@@ -127,6 +128,12 @@ function showSettings(){ SFX.click(); const st=settings(); if(!$('.set-list'))ch
    <span class="set-upd" aria-live="polite">${updateHTML()}</span></div>
  </div>
  ${uiPageFoot(Tx('Done'))}`,'showSettings'); }
+/** How loud the music or the effects are (js/audio.js, soundLevel). */
+function levelRowHTML(k,label){ const now=soundLevel(k);
+ return `<div class="set-row"><span class="set-lab">${label}</span>${uiPick(
+  /** @type {[number,string][]} */([[0,Tx('Off')],[.5,Tx('Quiet')],[1,Tx('Full')]]).map(([v,n])=>({
+   label:n,act:'setSoundLevel',a1:k,a2:v,pressed:now===v})),label,'set-three')}</div>`; }
+function setSoundLevel(k,v){ if(k!=='music'&&k!=='sfx')return; settings()[k]=+v; mixLevels(); setSetting(k,+v); }
 /** The language choice in Settings: only once there is more than English to choose from. */
 function langRowHTML(){ const all=Object.entries(LANGS); if(all.length<2)return '';
  return `<div class="set-row"><span class="set-lab">${Tx('Language')}</span>${
@@ -247,4 +254,5 @@ function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=tru
  const el=$('.motion-ask'); if(el)el.remove(); toast(on?Tx('Reduced motion is on — change it any time in Settings.'):
    Tx('Motion kept — Settings can calm it any time.')); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setTutSetting, showExpeditionMenu, showHelp, showSettings});
+registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setSoundLevel, setTutSetting, showExpeditionMenu, showHelp,
+ showSettings});

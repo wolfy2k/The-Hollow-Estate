@@ -546,7 +546,7 @@ body.reduce-motion .res .pop{animation:none}
 /* Settings: a row = the label, the choice as one piece, a quiet note under them */
 .set-list{margin-top:10px}
 .set-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:9px 0;border-top:1px solid var(--bar-rule)}
-.set-lab{flex:1 1 130px}.set-row .btn-group{flex:0 0 140px}.set-row .set-wide{flex:1 1 100%}
+.set-lab{flex:1 1 130px}.set-row .btn-group{flex:0 0 140px}.set-row .set-three{flex:0 0 210px}.set-row .set-wide{flex:1 1 100%}
 .set-note{flex:1 1 100%}
 .set-upd{display:flex;align-items:center;min-height:44px}
 .set-ver{margin-left:6px;color:var(--gold)}

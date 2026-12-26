@@ -22,6 +22,8 @@ function settings(){ if(!window._set){ try{window._set=JSON.parse(localStorage.g
       from the OS by an older build, never chosen by the player */
    if(window._set.motion&&!window._set.motionSet)window._set.motion=false; }
  if(G)G.settings=window._set; return window._set; }
+/** Where on the stage a sound comes from: -1 left .. 1 right, for SFX.x(pan). */
+const panAt=x=>clamp((x/(VW||1)-.5)*1.3,-.7,.7);
 function reducedMotion(){ return !!settings().motion; }
 function applySettings(){ const st=settings(); document.documentElement.style.setProperty('--ts',st.text||1);
  document.body.classList.toggle('reduce-motion',!!st.motion); snowWake();

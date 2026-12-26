@@ -49,6 +49,6 @@ function villageMournersHTML(){ if(!villageMood().grief)return ''; const c=VWALK
 function villageMoodSounds(near){ const m=villageMood(),out=[];
  for(const o of near){
   if(m.grief&&!m.joy){ if(o.id!=='tavern'&&o.id!=='smith')out.push(o); if(o.id==='abbey')out.push(o,o); continue; }
-  out.push(o); if(m.joy&&o.id==='tavern'){ const loud={id:o.id,v:Math.min(1.5,o.v*1.6)};
+  out.push(o); if(m.joy&&o.id==='tavern'){ const loud={...o,v:Math.min(1.5,o.v*1.6)};
    out.push(loud,loud,loud); } }
  return out; }

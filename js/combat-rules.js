@@ -50,7 +50,7 @@ function foeTarget(targets,u=null,sk=null){ const lure=targets.find(t=>t.taunt>0
  const g=guardOf(t); return g&&g!==t?{t:g,guarded:t}:{t,guarded:null}; }
 /** Damage after a block (one is used up). */
 function blockBlow(t,dmg){ if(!(t.block>0)||!(dmg>0))return dmg;
- t.block--; floater(t.x,fy(t,78),Tx('BLOCKED'),'#bfe3ff',25); burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
+ t.block--; SFX.block(panAt(t.x)); floater(t.x,fy(t,78),Tx('BLOCKED'),'#bfe3ff',25); burst(t.x,cy(t),14,'190,225,255',150,.5,2.6,60);
  return Math.max(1,Math.round(dmg*TUNE.combat.blockMult)); }
 /* ---- what a skill does beside damage ---- */
 const sayOver=(t,msg,col,size=23)=>floater(t.x,fy(t,50),msg,col,size);

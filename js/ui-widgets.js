@@ -217,7 +217,7 @@ function topbar(){ const pp=UI.pop||{}; UI.pop={};
  ${fsBtn({size:'bar',flat:true},false)}</div></div>`; }
 function applyMute(v){ muted=v; if(G){G.muted=muted;save();}
  settings().muted=muted; try{localStorage.setItem('hollow-estate-settings',JSON.stringify(settings()))}catch(e){}
- if(muted){stopDrone();stopWind();} else {audio();startDrone(); if(UI.screen==='expedition')startWind();}
+ if(muted)soundSleep(); else { soundWake(); soundStart(); }
  const b=$('#btn-mute'); if(b)b.textContent=muted?'♪̸':'♪';
  $$('[data-act="toggleMuteScene"]').forEach(x=>{ x.setAttribute('aria-pressed',String(muted));
   if(x.closest('.expedition-menu'))x.textContent=Tx('Sound: {x}',{x:(muted?Tx('off'):Tx('on'))});

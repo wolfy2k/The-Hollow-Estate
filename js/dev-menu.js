@@ -153,7 +153,10 @@ function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back
  G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); }); }
 function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
  toast('Dev menu hidden · bring it back with ?devmenu=1 or Ctrl+Shift+D'); }
+/** Hear one theme wherever you are ('' = the music of the place again). */
+const devMusic=k=>{ if(k==='win'||k==='warn')musicSting(k); else { MUS.force=k; delete MUS.at[k]; soundTick(); } };
 const DEV_ACTS={
+ ...Object.fromEntries(['',...Object.keys(THEMES)].map(k=>['mus_'+k,()=>devMusic(k)])),
  quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
  store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
@@ -202,6 +205,7 @@ function devMenuHTML(scr){
    EXP&&UI.screen==='expedition'?` · depth ${EXP.depth||0} · light ${Math.round(EXP.torch)}`:''}</p>`:''}
   ${page.length?page.map(([t,it],i)=>sec(t,it)+(i===0&&lineup?devLineupHTML():'')).join('')
    :'<p class="dev-info">Nothing to cheat on this screen.</p>'}
+  ${sec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])])}
   ${sec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew']]:[['Stats on screen','stats']])}
   ${sec('General',general)}`; }
 function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return;

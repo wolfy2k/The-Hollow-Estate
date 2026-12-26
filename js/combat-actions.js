@@ -75,7 +75,7 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
  if(kind==='oil'){const gain=pourOil();
   floater(u.x,fy(u,64),Tx('+{gain} light',{gain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
- if(kind==='oil')SFX.sparkle(); else SFX.heal(); updateHUD();
+ if(kind==='oil')SFX.flame(-.2); else SFX.heal(); updateHUD();
  const b=kb&&$('.skill-card:not(.dis)'); if(b)b.focus({preventScroll:true}); } // the pouch is gone: keep the keyboard in the dock
 async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
@@ -137,7 +137,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
    // the road: the foes keep their crossroads, so a flight falls back to the previous signpost (never past them)
    if(ext&&room.parent>=0)fallBackToSignpost(room.parent);
   }
-  syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null; setDroneIntensity(false);
+  syncHeroesFromCombat(); EXP.combat=null; EXP.combatState=null;
   s.suppressAuto=wasRoad||ext?-1:EXP.room; s.partyOff=PORTRAIT?-140:-160; s.partyOffT=s.partyOff;
   s.doorOff=0; s.facing=1; s.enterT=.4; s.transit=null;
   s.busy=true; stageAhead(); updateHUD(); await walkIn(); s.busy=false;

@@ -176,7 +176,7 @@ function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*
   ...worksPieces(geo)]; }
 /** Draw the village. What is on screen already and has not changed stays as it is, people on their way included. */
 function renderVillage(){
- if(seatVolunteer())save(); startAmbient();
+ if(seatVolunteer())save();
  document.body.classList.add('bg-village');
  const P=vKeepBars(villageShell()),geo=villageGeo(),sites=villageSites(),st=$('#vstage'),vil=st.parentElement;
  const g=[geo.cs,geo.crop,geo.W,geo.H,geo.low,geo.portrait].join(),fresh=P.geo!==g;
