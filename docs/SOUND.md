@@ -92,6 +92,13 @@ begins one sample early slips through as a click.
 `THINGS` in `dev/measure_sound.py` (`python3 dev/measure_sound.py <vsco-2-ce> things` in seconds), `thingJob`, in a recipe `['thing','iron']`. Their pitch
 and size are the `rate`: the tube at 1.122 is a D, the glockenspiel at .749. A creak is a row of small knocks that stick and slip (`sndCreak`).
 
+## No event is mute
+A button whose action asks for no sound clicks by itself (`sndAsked`, `js/core.js`), so a new control needs nothing. An event gets the sound of what
+happens, not a general one: `turn` (a hero may act), `brace` (block, guard, a boon), `calm` (stress falls), `mark`, `hex` (a debuff), `drag` (moved in the
+line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/`blight` (also when they take hold), `cloth`/`drink`/`eat` (the pack),
+`page` (the map), `find` (relic, heirloom), `gutter` (the light falls a band), `gust` (the blizzard), `run` (a flight), `flare`, `coach` (the ride home),
+`deny` (it cannot be done: beside a toast that says why). Left silent on purpose: "resisted", passive texts, scrolling and hovering.
+
 ## Recipes
 - **A new effect**: a line in `SND` (`n` variants, `d` seconds, `v` loudness, `wet`, `r` spread of the pitch, `make(bench, variant)`), then
   `SFX.name(pan)`. Tools: `B.ton` (a tone), `B.hiss` (filtered noise), `B.play` (a measured note or thing named by `with`),

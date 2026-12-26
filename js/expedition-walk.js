@@ -19,7 +19,7 @@ function eatFood(){ if(EXP.prov.food<1||scene().busy||campOnlyBlock())return; EX
   const pp=partyPos(i),gain=h.hp-before; // light green motes rise from each hero: no dark pill, no stacked text
   motes(pp.x,pp.y-L.sprite*pp.scale*.45,10,'150,255,170');
   if(gain>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,'+'+gain,'#9dffb0',26);});
- SFX.heal(); srSay(Tx('The party eats. −1 ration'));
+ SFX.eat(-.2); srSay(Tx('The party eats. −1 ration'));
  save(); updateHUD(); }
 /* Gait: every walk is measured in the heroes' own steps (TUNE.expedition.stepLen of the sprite height per footfall,
    matched to the walk frames), so the drawn feet stay planted on the floor that scrolls under them. A walk speeds

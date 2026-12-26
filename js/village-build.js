@@ -63,8 +63,8 @@ function villageBuild(){ SFX.click(); toastHide(); if(villageBuildOff())render()
   :Tx('Build: tap ＋ Add to raise your first house.')); }
 function villagePlanList(){ SFX.click(); toastHide(); UI.vTray=!UI.vTray; UI.vSel=null; villageBarRefresh(); }
 function villagePick(id){ if(worksIsSite(id))return worksPick(id);
- if(villageSites()[id])return; const c=villageCost(id); if(c&&villageBusyWhy()){ toast(villageBusyWhy()); return; }
- if(G.gold<c){ toast(Tx('The {n} costs {c}g; you need {x}g more.',{n:vBuildOf(id).n,c,x:c-G.gold})); return; }
+ if(villageSites()[id])return; const c=villageCost(id); if(c&&villageBusyWhy()){ SFX.deny(); toast(villageBusyWhy()); return; }
+ if(G.gold<c){ SFX.deny(); toast(Tx('The {n} costs {c}g; you need {x}g more.',{n:vBuildOf(id).n,c,x:c-G.gold})); return; }
  const s=vFirstSpot(id);
  if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
  return; }
@@ -77,10 +77,10 @@ function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.u
  if(!b)return; SFX.click();
  confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at level {x}.',
   {house:b.n,x}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
-  if(villageDemolish(id)){ UI.vSel=null; SFX.bell(); renderVillage(); toast(
+  if(villageDemolish(id)){ UI.vSel=null; SFX.creak(); SFX.fall(); renderVillage(); toast(
     x?Tx('You pulled down the {house}. You keep the charter and level {x}.',{house:b.n,x})
      :Tx('You pulled down the {house}. You keep the charter.',{house:b.n})); } },Tx('Demolish')); }
-function villageGateLock(){ toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
+function villageGateLock(){ SFX.deny(); toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */
 function vCell(e){ const w=$('#vworld'); if(!w)return null; const r=w.getBoundingClientRect(),cs=+w.dataset.cs;
  return [(e.clientX-r.left)/cs-VMARGIN,(e.clientY-r.top)/cs-VMARGIN]; }
@@ -113,14 +113,14 @@ document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')re
 function vDrop(d){ const el=$(`.vh[data-house="${d.id}"]`); if(el)el.classList.remove('dragging'); vHideGhost();
  if(d.on){ _vSwallow=true; const p=villageSites()[d.id];
   if(d.gx===p[0]&&d.gy===p[1])return;
-  if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else toast(Tx('No room there.'));
+  if(villagePlace(d.id,d.gx,d.gy)){ SFX.click(); renderVillage(); } else { SFX.deny(); toast(Tx('No room there.')); }
  } else if(d.was){ UI.vSel=null; villageBarRefresh(); } }
 /** A tap on empty ground: place the plan being placed (touch: second tap on the same spot), or move the selected house there.
     `drop`: the plan was dragged here and released, which builds at once (touch included). */
 function vTapGround(e,c,drop){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageSites(),key=gx+','+gy;
  if(UI.vPlace){ if(!drop&&e.pointerType!=='mouse'&&_vArm!==key){ _vArm=key; villageBarRefresh(); return; } // the dock says it
-  if(!vFits(h,gx,gy,UI.vPlace)){ toast(Tx('No room there.')); return; }
-  const id=UI.vPlace,cost=villageCost(id),n=vBuildOf(id).n; if(!villageRaise(id,gx,gy)){ toast(villageBusyWhy()
+  if(!vFits(h,gx,gy,UI.vPlace)){ SFX.deny(); toast(Tx('No room there.')); return; }
+  const id=UI.vPlace,cost=villageCost(id),n=vBuildOf(id).n; if(!villageRaise(id,gx,gy)){ SFX.deny(); toast(villageBusyWhy()
     ||Tx('Need {cost}g more ({cost2}g).',{cost:cost-G.gold,cost2:cost})); return; }
   UI.vPlace=null; _vArm=''; const now=villageDoneNow(); if(cost){ if(!now)villageJobShow(id); SFX.coin(); popRes('gold'); }
   else if(!villageGrowMark(id,''))SFX.bell();

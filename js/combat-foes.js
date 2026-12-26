@@ -79,7 +79,8 @@ function omenBreak(u){ const C=EXP.combat; if(!C||!C.omen||C.omen.by!==u.uid)ret
  clog(Tx('The shadow of {who} breaks.',unitT(u))); if(!u.dead)omenOpen(u); }
 /** A big attack spoiled by a stun, or caught by a guard or a taunt, leaves the foe open: the next blow that lands on it is a sure
     crit (skillTarget). */
-function omenOpen(u){ u.open=true; floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
+function omenOpen(u){ u.open=true; SFX.open(panAt(u.x));
+ floater(u.x,fy(u,5),Tx('OPEN'),'#ffd76a',27); // on the body: STUNNED stands over the head
  clog(Tx('{who} stands open: the next hit is a sure critical.',unitT(u)));
  tut('open',Tx('You spoiled its big attack, so the foe stands open (the gold sign): the next hit on it is a sure critical.')); }
 /** The hero it was meant for has died: it looks for another, who gets a turn's warning too, or fades. */

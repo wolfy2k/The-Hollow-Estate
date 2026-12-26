@@ -59,7 +59,8 @@ function summitEnter(r){ if(!r.peak||EXP.goal)return; EXP.goal=1; SFX.bell();
 /** Every step on Before the Storm: the storm rises and eats light; in the blizzard it frays nerves too. */
 function summitStormStep(){ if(mission().objective!=='race')return; const T=TUNE.summit,n=EXP.storm=(EXP.storm||0)+1;
  EXP.torch=clamp(EXP.torch-Math.round(n*T.stormDrain),0,100);
- if(n===Math.ceil(T.stormHard/2)){ narrate(Tx('The snow begins to drive sideways. The lantern’s flame lies down flat.'),3600); }
+ if(n===Math.ceil(T.stormHard/2)){ SFX.gust(); narrate(Tx('The snow begins to drive sideways. The lantern’s flame lies down flat.'),3600); }
+ if(n===T.stormHard)SFX.gust();
  if(n===T.stormHard)showEvent(Tx('Blizzard'),
   Tx('The storm has come. Every clearing you walk to now costs stress as well as light.'),{icon:'skull',bad:true});
  if(n>=T.stormHard)partyHeroes().forEach(h=>addStress(h,T.stormStress,'the blizzard')); }
@@ -90,7 +91,8 @@ async function alphaEscapes(u){ const C=EXP.combat; if(u.key!=='alpha'||!C||miss
 async function shuffleParty(){ const C=EXP.combat; if(!C)return; const was=C.heroes.slice();
  for(let k=0;k<8;k++){ C.heroes.sort(()=>Math.random()-.5); if(C.heroes.some((u,i)=>u!==was[i]))break; }
  if(C.heroes.every((u,i)=>u===was[i])&&C.heroes.length>1)C.heroes.push(C.heroes.shift());
- layoutCombat(); C.heroes.forEach(u=>{ u.recoil=1; floater(u.x,fy(u,70),Tx('THROWN'),'#bfe3ff',20); }); await gsleep(500); }
+ SFX.gust(-.3); SFX.fall(-.3); layoutCombat();
+ C.heroes.forEach(u=>{ u.recoil=1; floater(u.x,fy(u,70),Tx('THROWN'),'#bfe3ff',20); }); await gsleep(500); }
 /** Extra map legend for the marks of the summit's quest kinds. */
 function summitLegend(){ const k=mission().objective;
  return k==='ascent'?[['✝',Tx('summit cross')]]:k==='kindle'?[['✺',Tx('beacon')]]:k==='hunt'?[['⚑',Tx('the Alpha’s tracks')]]:[]; }

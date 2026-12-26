@@ -32,7 +32,7 @@ function hudLight(C){ const s=scene(),band=torchBand(),t=clamp(Math.round(EXP.to
  if(s.torchBand!=null&&band<s.torchBand&&!C&&!s.ended&&lightAlertsOn())lightDropEvent(band);
  s.torchBand=band; }
 /** A light level was lost: name it and say what changed (real time, so it can be read at any game speed). */
-function lightDropEvent(band){
+function lightDropEvent(band){ SFX.gutter(-.2);
  const fx=torchEffects(band).filter(e=>e[1]!=='none').slice(0,3).map(e=>e[0]);
  const what=band===3?(isExterior()?Tx('The map shows less of the road ahead')
   :summitOn()?Tx('Clearings ahead no longer in plain view'):Tx('Rooms ahead no longer in plain view')):fx.join(' · ');

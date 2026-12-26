@@ -202,7 +202,8 @@ function villageRefreshModal(){ const m=$('#modal-root .vmodal'); if(!m)return; 
  else if(k==='site')villageSiteId()?villageJobPage(villageSiteId()):closeModal();
  else if(k.startsWith('ws:'))worksData().sites[k.slice(3)]?worksModal(k.slice(3)):closeModal();
  else if(villageHouses()[k])villageModal(k); else closeModal(); }
-function villageNotBuilt(id){ if(id&&id===villageSiteId()){ toast(villageJobText()); return; } const b=vBuildOf(id),c=b?villageCost(id):0;
+function villageNotBuilt(id){ SFX.deny();
+ if(id&&id===villageSiteId()){ toast(villageJobText()); return; } const b=vBuildOf(id),c=b?villageCost(id):0;
  toast(c?Tx('You have not raised the {house} yet. It is in Build ({c}g).',{house:b.n,c})
   :Tx('You have not raised the {house} yet. It is in Build, for free.',{house:b?b.n:Tx('house')})); }
 /** A village page by its old tab name (checklist buttons, Recruit) mapped onto the house that owns that page. */

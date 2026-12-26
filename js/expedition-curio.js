@@ -34,7 +34,7 @@ function gainAdd(k,n,t=''){ const was=!t&&GAIN.find(c=>c.k===k); if(was)n+=was.n
 function gainTake(){ const O=['gold','crest','bust','trinket','relic'],out=GAIN; GAIN=[];
  return out.sort((a,b)=>O.indexOf(a.k)-O.indexOf(b.k)); }
 /** A relic for a gathering quest. */
-function gainRelic(){ EXP.relics++; const need=mission().need;
+function gainRelic(){ EXP.relics++; SFX.find(); const need=mission().need;
  gainAdd('relic',1,Tx('Relic {x}/{need}',{x:Math.min(EXP.relics,need),need})); }
 /** Award one loot roll. src 'fight' (a won fight) or 'find' (a stash or curio: on the road it pays less gold). */
 function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isExterior()?lm:locLootTier(lm),s=scene();
@@ -45,7 +45,7 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
   return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*lm*share); EXP.gold+=g; SFX.coin();
   gainAdd('gold',g); return Tx('+{g} gold.',{g}); }
- if(kind==='heirloom'){ if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
+ if(kind==='heirloom'){ SFX.find(); if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
    gainAdd('crest',n); return GAIN_TEXT.crest(n)+'.'; }
   const n=RI(1,2);EXP.busts+=n; gainAdd('bust',n); return GAIN_TEXT.bust(n)+'.'; }
  if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
@@ -226,7 +226,7 @@ async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
  if(!lean)EXP.torch=restLightAfter();
  if(lit>0){ const fp=partyPos(0); motes(fp.x+40,fp.y-L.sprite*.5,22,'255,190,90');
   floater(fp.x+40,fp.y-L.sprite-76,Tx('+{lit} light',{lit}),'#ffd278',24); }
- SFX.heal(); narrate(isExterior()
+ SFX.heal(); if(!lean)SFX.flame(.2); narrate(isExterior()
   ?lean?Tx('A roof, dry needles, nobody else. Wounds dressed, nerves eased, no oil to be had.')
   :Tx('A brief shelter out of the ridge wind. Wounds dressed, nerves eased, the lantern relit from the embers.')
   :place().restLine,5200);

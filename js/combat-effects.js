@@ -11,7 +11,7 @@ function healUnit(u,amt,source){ if(u.dead)return 0;
  const before=u.hp,real=Math.round(amt*(1+pct/100));
  u.hp=Math.min(u.maxHp,u.hp+real);
  if(u.dd&&u.hp>0){u.dd=false;clog(Tx('{who} is pulled back from Death’s Door!',unitT(u)));
-  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30);}
+  floater(u.x,fy(u,65),Tx('SAVED'),'#8affb0',30); SFX.saved(panAt(u.x));}
  if(u.side==='hero')u.hero.hp=Math.round(u.hp);
  return Math.round(u.hp-before); }
 function applyStress(u,amt){ if(u.side!=='hero'||u.dead)return 0;

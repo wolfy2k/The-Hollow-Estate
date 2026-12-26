@@ -188,6 +188,7 @@ function extAtCamp(){
 /** Oil and food are camp-only on the road. Returns true (and says why) when the action must be refused. */
 function campOnlyBlock(kind){
  if(!isExterior()||extAtCamp()||(kind==='oil'&&TUNE.torch.oilOnRoad))return false;
+ SFX.deny();
  msgNote(TUNE.torch.oilOnRoad?Tx('Food can only be eaten at a camp.'):Tx('Oil and food can only be used at a camp.')); return true;
 }
 /** One rest per camp visit: the usual rest heal, taken by the fire. */
@@ -206,7 +207,7 @@ function isQuietTrack(r){ return !!r&&r.type==='empty'; }
 /** Arriving at a quiet track for the first time: the calm road eases every hero's stress. */
 function quietTrackCalm(to){
  if(!isQuietTrack(to)||to.cleared)return;
- to.cleared=true;
+ to.cleared=true; SFX.calm();
  partyHeroes().forEach((h,i)=>{
   const before=h.stress; h.stress=Math.max(0,h.stress-RI(...TUNE.exterior.quietCalm));
   const pp=partyPos(i),eased=before-h.stress,y=pp.y-L.sprite*pp.scale*.3;

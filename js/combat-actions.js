@@ -75,19 +75,19 @@ function combatProv(kind){ const C=EXP&&EXP.combat,u=C&&activeUnit();
   floater(u.x,fy(u,40),Tx('+{a} HP',{a}),'#8affb0',26);motes(u.x,cy(u),16,'180,255,140');}
  if(kind==='oil'){const gain=pourOil();
   floater(u.x,fy(u,64),Tx('+{gain} light',{gain}),'#ffd76a',28);motes(u.x,cy(u),26,'255,190,90');}
- if(kind==='oil')SFX.flame(-.2); else SFX.heal(); updateHUD();
+ if(kind==='oil')SFX.flame(-.2); else SFX[kind==='bandage'?'cloth':'drink'](panAt(u.x)); updateHUD();
  const b=kb&&$('.skill-card:not(.dis)'); if(b)b.focus({preventScroll:true}); } // the pouch is gone: keep the keyboard in the dock
 async function moveActive(dir){ const C=EXP.combat,u=activeUnit();
  if(!u||C.phase!=='player')return;
  const arr=C.heroes,i=arr.indexOf(u),j=i+dir;
- if(j<0||j>=arr.length){ SFX.click(); toast(j<0?Tx('Already at the front of the line'):Tx('Already at the back of the line')); return; }
+ if(j<0||j>=arr.length){ SFX.deny(); toast(j<0?Tx('Already at the front of the line'):Tx('Already at the back of the line')); return; }
  [arr[i],arr[j]]=[arr[j],arr[i]]; layoutCombat();
  clog(Tx('{who} repositions to rank {x}.',{...unitT(u),x:(j+1)}));
  C.phase='anim'; C.selSkill=null; SFX.step(true); updateHUD();
  await gsleep(620); endTurn(); }
 async function passTurn(){ const u=activeUnit(); if(!u||EXP.combat.phase!=='player')return;
  clog(Tx('{who} holds position, breathing hard.',unitT(u)));
- const sh=Math.min(u.hero.stress,TUNE.combat.passStressHeal); u.hero.stress-=sh; SFX.click();
+ const sh=Math.min(u.hero.stress,TUNE.combat.passStressHeal); u.hero.stress-=sh; if(sh)SFX.calm(panAt(u.x)); else SFX.click();
  if(sh)floater(u.x,fy(u,40),Tx('−{sh} stress',{sh}),'#bfe3ff',22);
  EXP.combat.phase='anim'; EXP.combat.selSkill=null; updateHUD();
  await gsleep(480); endTurn(); }
@@ -125,7 +125,7 @@ async function fleeCombat(){ const C=EXP.combat,s=scene();
   const head=wasRoad?Tx('You break back toward the crossroads!'):ext?Tx('You fall back from the foes!'):
     Tx('The party breaks for the corridor!');
   showEvent(Tx('Flight'),head+lost,{icon:'flee'}); wagerFail();
-  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.creak(); await flushResolves();
+  EXP.combat.heroes.forEach(u=>applyStress(u,TUNE.combat.fleeStressOk)); SFX.run(-.4); await flushResolves();
   const heroes=C.heroes;
   await tween(TUNE.ms.fleeRun,e=>{heroes.forEach(u=>{ if(PORTRAIT)u.y=u.homeY+e*(VH-u.homeY)*.7; else u.x=u.homeX-e*VW*.55; u.alpha=1-e*.4;});});
   if(wasRoad){

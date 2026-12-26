@@ -125,10 +125,10 @@ async function skillSupport(actor,skill,t,fx,s){
    updateHUD(); await gsleep(460); }
   if(fx.stressHeal&&t.side==='hero'){ const sh=Math.min(t.hero.stress,fx.stressHeal);
    t.hero.stress-=sh; t.glowT=Math.max(t.glowT||0,.7);
-   if(sh)floater(t.x,fy(t,50),Tx('−{sh} stress',{sh}),'#bfe3ff',26);
+   if(sh){ SFX.calm(panAt(t.x)); floater(t.x,fy(t,50),Tx('−{sh} stress',{sh}),'#bfe3ff',26); }
    motes(t.x,cy(t),22,'160,220,255'); updateHUD(); await gsleep(360); }
   skillBoons(actor,t,fx);
-  if(fx.buff){ addMod(t,fx.buff,fxRounds(t,fx.rounds),skill.key);
+  if(fx.buff){ SFX.brace(panAt(t.x)); addMod(t,fx.buff,fxRounds(t,fx.rounds),skill.key);
    floater(t.x,fy(t,50),Object.entries(fx.buff).map(([k,v])=>`+${v} ${statName(k)}`).join(' '),'#ffe9b8',22);
    groundRing(t,'255,215,140'); }
 }
@@ -167,24 +167,26 @@ async function skillImpact(actor,skill,t,tst,C,s,dir,dmg,crit){
 function skillStatus(skill,t,tst,fx,ast){
   if(!t.dead){
    for(const k of ['bleed','blight']){ const d=dotOf(fx,k,ast),bleed=k==='bleed'; if(!d)continue; // training strengthens DoTs
-    if(Math.random()*100<d.chance-tst[k+'Res']+TUNE.combat.dotBaseChance){ t.dots[k]={dmg:d.dmg,rounds:d.rounds};
+    if(Math.random()*100<d.chance-tst[k+'Res']+TUNE.combat.dotBaseChance){ t.dots[k]={dmg:d.dmg,rounds:d.rounds}; SFX[k](panAt(t.x));
      floater(t.x,fy(t,75),bleed?Tx('BLEEDING'):Tx('BLIGHTED'),bleed?'#ff6a5c':'#9fe86a',23); }
     else floater(t.x,fy(t,75),`${bleed?'●':'☣'} ${Tx('resisted')}`,'#c9d4e4',19); }
    if(fx.stun){ if(Math.random()*100<stunChance(fx,t)){ t.stun=true;
      floater(t.x,fy(t,75),Tx('STUNNED'),'#ffe9a8',27); SFX.stun(panAt(t.x)); omenBreak(t); }
     else floater(t.x,fy(t,75),`★ ${Tx('resisted')}`,'#c9d4e4',19); }
-   if(fx.mark){ t.mark=TUNE.combat.markRounds; floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
-   if(fx.debuff){ addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
+   if(fx.mark){ t.mark=TUNE.combat.markRounds; SFX.mark(panAt(t.x)); floater(t.x,fy(t,75),`◎ ${Tx('MARKED')}`,'#ff9ecf',23); }
+   if(fx.debuff){ SFX.hex(panAt(t.x)); addMod(t,fx.debuff,fxRounds(t,fx.rounds),skill.key);
     floater(t.x,fy(t,75),Object.entries(fx.debuff).map(([k,v])=>`${v} ${statName(k)}`).join(' '),'#c9a7e8',21); }
-   if(fx.pull){const r0=rankOf(t);shiftUnit(t,-fx.pull);if(rankOf(t)!==r0)floater(t.x,fy(t,75),Tx('DRAGGED'),'#bfe3ff',22);}
-   if(fx.push){const r0=rankOf(t);shiftUnit(t,fx.push);if(rankOf(t)!==r0)floater(t.x,fy(t,75),Tx('SHOVED'),'#bfe3ff',22);}
+   if(fx.pull){const r0=rankOf(t);shiftUnit(t,-fx.pull);
+    if(rankOf(t)!==r0){SFX.drag(panAt(t.x));floater(t.x,fy(t,75),Tx('DRAGGED'),'#bfe3ff',22);}}
+   if(fx.push){const r0=rankOf(t);shiftUnit(t,fx.push);
+    if(rankOf(t)!==r0){SFX.drag(panAt(t.x));floater(t.x,fy(t,75),Tx('SHOVED'),'#bfe3ff',22);}}
   }
 }
 async function nextRound(){ const C=EXP.combat; if(!C)return;
  C.round++; wagerFail(C.round);
  allUnits().forEach(tickRound);
  if(EXP.torch<=0){C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDark);});
-  narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
+  SFX.stress(); narrate(Tx('Pitch black. The dark presses on every mind.'),0,true);}
  else if(EXP.torch<TUNE.torch.dim)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressDim);});
  else if(EXP.torch<TUNE.torch.bright)C.heroes.forEach(u=>{if(!u.dead)applyStress(u,TUNE.torch.roundStressLow);});
  C.order=allUnits().filter(u=>!u.dead)
@@ -230,7 +232,7 @@ async function advanceQueue(){ const C=EXP.combat; if(!C)return;
     if(aff.key==='Abusive')C.heroes.forEach(x=>{if(x!==u&&!x.dead)applyStress(x,TUNE.stress.abusiveRefuse);});
     SFX.stress(); updateHUD(); await msgHold(); continue; }
    if(C.omen)C.omen.acts++; // this hero may answer the shadow
-   C.phase='player'; save();
+   C.phase='player'; save(); SFX.turn(panAt(u.x));
    srSay(Tx('{x}’s turn',{x:u.name})); // on screen the gold frame and ring say it
    updateHUD(); turnTips(u); return;
   } else {

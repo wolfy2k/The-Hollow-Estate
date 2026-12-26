@@ -132,6 +132,58 @@ const SND={
  flame:{n:2,d:1.1,v:.19,wet:.15,r:.08,make:B=>{ B.hiss(0,.9,180,{type:'lowpass',to:900,bend:.18,v:.8,a:.12}); B.hiss(.05,.7,1700,{to:500,
   q:.7,v:.22,a:.08});
   for(let i=0;i<7;i++)B.hiss(FR(.15,.8),.012,FR(1800,4200),{v:.3}); }},
+ /* what changes in a fight beside the blows, and in the hero whose turn it is */
+ turn:{n:2,d:.5,v:.06,wet:.3,r:.02,with:()=>[['thing','log'],['thing','tube']],make:(B,i,[l,t])=>{
+  B.play(l,0,.2,{v:.7,rate:.8+i*.05,lp:900});
+  B.play(t,.01,.45,{v:.18,rate:.561,a:.01}); }},
+ brace:{n:2,d:1,v:.2,wet:.25,r:.05,with:i=>[['thing','iron'],['drum','o',0,i],['thing','log']],make:(B,i,[f,o,l])=>{
+  B.play(l,0,.25,{v:.8,rate:.7}); B.play(o,.05,.3,{v:.8,rate:1.1,lp:1600}); B.play(f,.05,.9,{v:.22,rate:.62+i*.05,lp:3000}); }},
+ calm:{n:2,d:1.8,v:.1,wet:.5,r:0,with:()=>[['choir',57,0],['choir',62,0]],make:(B,i,[a,b])=>{ B.play(a,0,1.7,{v:.5,a:.45,from:.3,lp:1600});
+  B.play(b,.15,1.5,{v:.3,a:.5,from:.3,lp:1600}); B.hiss(0,.9,900,{to:450,q:.8,v:.12,a:.3}); }},
+ mark:{n:2,d:.9,v:.12,wet:.35,r:.03,with:i=>[['thing','triangle'],['drum','o',0,i]],make:(B,i,[t,o])=>{
+  B.play(o,0,.2,{v:.7,rate:1.4,lp:1800}); for(const [at,v] of [[0,.4],[.11,.6]])B.play(t,at,.7,{v,rate:.5+i*.03,lp:5000}); }},
+ hex:{n:2,d:1.3,v:.13,wet:.45,r:.04,with:()=>[['choir',50,0],['choir',56,0]],make:(B,i,[a,b])=>{
+  B.play(a,0,1.2,{v:.5,a:.12,to:.79,from:.4,lp:1500}); B.play(b,.03,1.1,{v:.35,a:.14,to:.75,from:.4,lp:1500});
+  B.hiss(0,.9,1400,{to:380,q:1.3,v:.16,a:.1}); }},
+ drag:{n:3,d:.7,v:.16,wet:.15,r:.1,with:i=>[['drum','o',0,i%2]],make:(B,i,[o])=>{ B.play(o,.36,.25,{v:.6,rate:.95,lp:900});
+  B.hiss(0,.42,480,{to:900,q:.8,v:.4,a:.06}); sndGrains(B,0,.45,26,700,2800,.2); }},
+ open:{n:2,d:1.8,v:.28,wet:.4,r:0,duck:[.5,.6],with:i=>[['thing','blade'],['thing','tube'],['drum','x',0,i],['thing','glass']],
+  make:(B,i,[m,t,x,g])=>{ B.play(x,0,.7,{v:.8,rate:1.2}); B.play(g,.01,.5,{v:.35,rate:.7}); B.play(m,.02,1,{v:.35,rate:1.1});
+  B.play(t,.05,1.7,{v:.4,rate:1.122}); }},
+ saved:{n:1,d:2.6,v:.15,wet:.55,r:0,duck:[.45,1],with:()=>[['choir',62,0],['choir',69,0],['thing','glock'],['drum','x',0]],
+  make:(B,i,[a,b,g,x])=>{ B.play(x,0,.5,{v:.5,lp:260}); B.play(a,.05,2.4,{v:.5,a:.2,hold:.7,from:.3}); B.play(b,.2,2.3,{v:.45,a:.25,hold:.6,
+  from:.3}); [.375,.561,.749].forEach((r,k)=>B.play(g,.1+k*.11,1.6,{v:.3,rate:r,a:.004})); }},
+ /* the pack: linen, a cork, bread, paper, a rocket, and what cannot be done */
+ cloth:{n:2,d:.8,v:.1,wet:.1,r:.06,make:B=>{ for(const [t,d] of [[0,.2],[.34,.13],[.54,.13]]){ B.hiss(t,d,1500,{to:2600,q:.9,v:.3,a:.03});
+  for(let k=0;k<22;k++)B.hiss(t+d*k/22+FR(0,.004),FR(.004,.01),FR(1500,4200),{q:1.3,v:FR(.2,.6),a:.0008}); } }},
+ drink:{n:2,d:1.1,v:.12,wet:.12,r:.06,with:()=>[['thing','glass'],['thing','log']],make:(B,i,[g,l])=>{ B.play(l,0,.08,{v:.8,rate:2.6});
+  B.hiss(0,.05,900,{q:1.5,v:.3,a:.002}); for(const t of [.26,.47,.68])B.ton(t,FR(190,230),.12,{to:FR(330,390),v:.4,a:.015});
+  sndBubbles(B,.24,.5,6,300,560,.1); B.play(g,.92,.12,{v:.2,rate:.8}); }},
+ eat:{n:2,d:1.2,v:.19,wet:.12,r:.06,with:()=>[['thing','log']],make:(B,i,[l])=>{ for(const [t,v] of [[0,.55],[.34,.35],[.6,.28]])
+  for(let k=0;k<16;k++)B.hiss(t+.13*Math.pow(fxRandom(),1.2),FR(.006,.02),FR(700,2600),{q:1.2,v:v*FR(.3,1),a:.001});
+  B.play(l,.95,.2,{v:.7,rate:1.2,lp:1500}); }},
+ page:{n:3,d:.6,v:.075,wet:.1,r:.08,make:B=>{ B.hiss(0,.26,1700,{to:3400,q:.8,v:.4,a:.09}); B.hiss(.25,.2,2700,{to:1300,q:.8,v:.3,a:.03});
+  sndGrains(B,.02,.42,18,1600,4400,.22); B.hiss(.4,.08,420,{q:.8,v:.4,a:.006}); }},
+ deny:{n:2,d:.3,v:.08,wet:.08,r:.03,with:()=>[['thing','log']],make:(B,i,[l])=>{ B.play(l,0,.13,{v:.9,rate:.72,lp:700});
+  B.play(l,.1,.16,{v:.7,rate:.6,lp:600}); }},
+ flare:{n:1,d:3,v:.24,wet:.6,r:.02,duck:[.5,1],with:()=>[['drum','x',0]],make:(B,i,[x])=>{ B.hiss(0,.25,1200,{q:.7,v:.5,a:.01});
+  B.hiss(.05,1.1,900,{to:3400,bend:.9,q:1.8,v:.4,a:.08}); B.play(x,1.15,1.2,{v:1,rate:1.7,lp:1500}); B.hiss(1.15,.7,1300,{to:400,q:.6,v:.35,
+  a:.004}); for(let k=0;k<40;k++)B.hiss(1.2+1.6*Math.pow(fxRandom(),1.5),FR(.006,.02),FR(1500,4600),{q:1.4,v:FR(.05,.22),a:.001}); }},
+ find:{n:2,d:1.6,v:.11,wet:.4,r:0,with:()=>[['thing','tube'],['thing','triangle'],['thing','log']],make:(B,i,[t,k,l])=>{
+  B.play(l,0,.15,{v:.4,rate:1.3,lp:1500}); B.play(t,.05,1.5,{v:.5,rate:1.122}); B.play(t,.22,1.3,{v:.4,rate:i?1.683:1.498});
+  B.play(k,.05,.4,{v:.12,rate:.5}); }},
+ /* the light sinks, the storm comes, the party runs, the carriage takes it home */
+ gutter:{n:2,d:1.5,v:.13,wet:.3,r:.06,make:B=>{ for(const [t,v] of [[0,.5],[.23,.4],[.5,.28],[.7,.18]])
+  B.hiss(t,.24,700,{type:'lowpass',to:220,v,a:.03}); B.hiss(.8,.6,2600,{to:1500,q:1,v:.1,a:.08}); sndGrains(B,0,.9,8,1800,4000,.16); }},
+ gust:{n:2,d:2.8,v:.18,wet:.4,r:.06,duck:[.55,1],make:B=>{ B.hiss(0,2.7,220,{type:'lowpass',to:900,bend:1,v:.7,a:.9});
+  B.hiss(.2,2.3,420,{to:1300,bend:.9,q:1.6,v:.4,a:.8}); B.hiss(.5,1.9,2200,{to:3200,q:.7,v:.1,a:.7}); }},
+ run:{n:2,d:1.7,v:.17,wet:.25,r:.05,with:i=>[['drum','o',0,i]],make:(B,i,[o])=>{ for(let k=0;k<11;k++){ const t=k*.13+FR(0,.04),v=1-k*.075;
+  B.play(o,t,.16,{v:.5*v,rate:FR(.8,1.05),lp:600}); sndGrains(B,t,.08,6,800,3200,.2*v); } }},
+ coach:{n:1,d:3.4,v:.2,wet:.4,r:.03,with:()=>[['thing','logHi'],['thing','click'],['thing','log'],['thing','triangle']],
+  make:(B,i,[h,c,l,t])=>{ B.hiss(0,.09,2400,{to:900,q:.8,v:.5,a:.002}); sndCreak(B,.15,.5,14,30,.3,c,l);
+  for(let k=0;k<13;k++){ const at=.5+k*.215+(k%2?.05:0),v=1-k*.065; B.play(h,at,.12,{v:.7*v,rate:k%2?1.15:1,lp:1600});
+   sndGrains(B,at,.06,4,700,2400,.12*v); if(k%2)B.play(t,at,.15,{v:.1*v,rate:.52}); }
+  B.hiss(.5,2.8,260,{type:'lowpass',to:180,v:.35,a:.4}); }},
  /* news */
  bell:{n:1,d:4.4,v:.119,wet:.5,r:0,with:()=>[['thing','tube']],make:(B,i,[t])=>{ B.play(t,0,4.2,{v:1,rate:1.122,hold:1.5}); }},
  toll:{n:1,d:6,v:.232,wet:.6,r:0,with:()=>[['thing','tube'],['drum','x',0]],make:(B,i,[t,x])=>{ B.play(t,0,5.8,{v:1,rate:.561,hold:2.5});
@@ -188,6 +240,7 @@ const SND={
 
 /* ---- What the game calls ---- */
 /** @type {Record<string,number>} */ const _sndAt={};
+/** How many effects were asked for, heard or muted: a button whose action asked for none clicks (js/core.js). */ let sndAsked=0;
 /** Heard from far away: rendered when a place first has them, and they may come a little late. */
 const SND_FAR=new Set(['howl','crow','owl','twig','drip','pick','rock','crack','tick','chime','whisper','anvil','murmur','horse',
    'chant']);
@@ -198,9 +251,9 @@ const sndBake=(name,i,soon=false)=>bake('sfx|'+name+i,async()=>{ const S=SND[nam
  const x=b.getChannelData(0),n=480; for(let k=0;k<n;k++)x[x.length-1-k]*=k/n; return levelled(b); },soon); // it never ends in a click
 /** Blows the music of a fight lunges with, and how far (0..1). */
 const SND_PUSH=/** @type {Record<string,number>} */({slash:.8,hit:.85,crit:1,shoot:.7,block:.6,miss:.5,omen:.9,roar:1,
- death:1,fall:.9,sting:1,cast:.5});
+ death:1,fall:.9,sting:1,cast:.5,open:.9});
 /** Play an effect. o: pan -1..1, v and rate multiply. The same one twice within a blink (four heroes hit at once) sounds once. */
-function sfxPlay(name,o={}){ if(muted||!audio()||!AC)return;
+function sfxPlay(name,o={}){ sndAsked++; if(muted||!audio()||!AC)return;
  const S=SND[name],t=AC.currentTime,far=SND_FAR.has(name); if(t-(_sndAt[name]||-1)<.035)return; _sndAt[name]=t;
  const e=sndBake(name,FRI(0,S.n-1),true),go=()=>{ if(AC.currentTime-t>(far?4:.3))return; // not ready in time: better none than late
   playBuf(e,'sfx',{pan:o.pan||0,v:S.v*2.2*(o.v===undefined?1:o.v)*FR(.9,1),wet:S.wet,rate:(o.rate||1)*FR(1-S.r,1+S.r)});
