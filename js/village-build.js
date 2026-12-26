@@ -50,12 +50,26 @@ function villageTrayPlans(){ const h=villageHouses(),site=villageSiteId(),busy=v
   built:!!h[b.id],site:b.id===site,why:!h[b.id]&&villageCost(b.id)?busy:''}));
  return [...houses,...worksPlans()].map(p=>({site:false,...p,short:p.built||p.why?0:Math.max(0,p.c-G.gold)}))
   .sort((a,b)=>rank(a)-rank(b)||a.c-b.c); }
+/** The pictures of the tray, small and ready painted, by file: canvas, or null while it is coming. An <img> made anew with every tap
+ *  is unpacked by a phone when the tray shows already, though its file is long there: first empty cells, then the houses. */
+const V_THUMB=120,_vThumbs=/** @type {Map<string,HTMLCanvasElement|null>} */(new Map());
+/** Paint the ones still missing, while the village is on screen and before anybody opens the tray. */
+function villageThumbs(){ if(UI.screen!=='hub'||!G)return;
+ for(const {img} of villageTrayPlans())if(!_vThumbs.has(img)){ _vThumbs.set(img,null); void villageThumb(img); } }
+async function villageThumb(img){ const b=await picOpen(`assets/${img}.webp`); if(!b){ _vThumbs.delete(img); return; }
+ const c=document.createElement('canvas'),g=c.getContext('2d'); c.height=V_THUMB; c.width=Math.round(b.width/b.height*V_THUMB);
+ c.dataset.img=img; c.setAttribute('aria-hidden','true'); g.imageSmoothingQuality='high'; g.drawImage(b,0,0,c.width,c.height);
+ if(b.close)b.close(); _vThumbs.set(img,c); villageTrayArt(); }
+/** Put them into the tray on screen, each in the place that holds its name. */
+function villageTrayArt(){ $$('#vpop .vplan canvas').forEach(e=>{ const c=_vThumbs.get(e.dataset.img); if(c&&c!==e)e.replaceWith(c); }); }
+onCanvasesLost(()=>{ _vThumbs.clear(); villageThumbs(); });
 /** Plan tray over the map, three columns on a phone: each plan with its price, what is missing and what it gives. */
 function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(p.short?Tx('{x}g short',{x:p.short}):'');
  const tag=p.built?`✓ ${Tx('Built')}`:p.site?Tx('Ready next week'):`${
   p.c?wasNow(p.full+'g',p.c+'g'):Tx('Free')}${no?` <small>${no}</small>`:''}`;
  return `<button class="btn-flat vplan${p.built||p.site?' built':''}" ${no||p.built?'disabled':`data-act="villagePick" data-a1="${p.id}"`}>`
-  +`<img src="assets/${p.img}.webp" alt=""><b>${p.n}</b><span class="vplan-t">${tag}</span><span class="vplan-d">${p.d}</span></button>`; })
+  +`<canvas data-img="${p.img}" aria-hidden="true"></canvas><b>${p.n}</b><span class="vplan-t">${tag}</span>`
+  +`<span class="vplan-d">${p.d}</span></button>`; })
  .join(''); }
 /** The status line while the tray is open: whether there is anything to pick, and if not, what comes first. */
 function villageTrayStatus(){ const p=villageTrayPlans()[0]; if(villageJob())return villageJobText();
@@ -65,7 +79,7 @@ function villageTrayStatus(){ const p=villageTrayPlans()[0]; if(villageJob())ret
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
 function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'),bar=villageBarHTML(),f=/** @type {HTMLElement} */(document.activeElement);
  const act=b&&b.contains(f)&&f.dataset.act; if(b)b.innerHTML=bar; if(act)vKeyFocus(`#vdock [data-act="${act}"]`);
- if(p)p.innerHTML=villagePopHTML();
+ if(p){ p.innerHTML=villagePopHTML(); villageTrayArt(); }
  if(_vPage)Object.assign(_vPage,{bar,hud:villageHudHTML()}); // what the next render compares with
  vSelMark(); villageGuideMark(); }
 function vSelMark(){ $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); }

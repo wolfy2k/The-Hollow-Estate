@@ -881,8 +881,11 @@
       villageBuild(); if (!UI.vBuild || !$('.vgrid')) return 'build mode off';
       $('.vh[data-house="smith"]').click(); if ($('#modal-root .vmodal')) return 'house page opened in build mode';
       if (!$('[data-act="villageDemolishAsk"]').disabled) return 'demolish enabled with no selection';
+      const bare = () => $$('#vpop .vplan').filter(e => { const c = e.querySelector('canvas'); return !c || _vThumbs.get(c.dataset.img) !== c; }).length;
+      if (!await waitFor(() => villageTrayPlans().every(p => _vThumbs.get(p.img)), 5000)) return 'the pictures of the plans are not painted ahead';
       villagePlanList(); const names = () => $$('.vtray .vplan b').map(e => e.textContent), sites = Object.keys(TUNE.works.sites).length;
       if (names().length !== VBUILD.length + sites || $$('.vplan.built[disabled]').length !== VBUILD.length) return 'plan tray: ' + names().join();
+      if (bare()) return bare() + ' plans open without their picture'; renderVillage(); if (bare()) return 'a render loses the pictures of the tray';
       const had = G.village, purse = G.gold; G.village = { houses: { coach: [0, 0] }, grid: VGRID, owned: ['coach'] }; G.gold = 0; renderVillage();
       const all = villageTrayPlans(), pr = all.filter(p => !p.built), st0 = $('.vstatus').textContent; G.gold = 500; renderVillage();
       const lit = $$('.vplan:not([disabled])').length, open = pr.filter(p => p.c <= 500).length;
@@ -1384,7 +1387,8 @@
       if (!was.length) return 'an empty village'; villageBuild(); if ($('.village') !== page || !page.classList.contains('vbuild') || !$('.vgrid')) return 'a new page, or no Build mode';
       if (was.some(e => !e.isConnected)) return 'people replaced'; if (people().some(e => getComputedStyle(e).pointerEvents !== 'none')) return 'people catch the taps';
       const as = h => { const t = document.createElement('div'); t.innerHTML = h; return t.innerHTML; };
-      const bar = () => $('#vdock').innerHTML === as(villageBarHTML()) && !!$('#vpop') && $('#vpop').innerHTML === as(villagePopHTML()), marked = () => $$('.vh.sel').map(e => e.dataset.house).join();
+      const pics = h => h.replace(/<canvas[^>]*data-img="([^"]+)"[^>]*>/g, '<canvas $1>'); // a painted one names its size too
+      const bar = () => $('#vdock').innerHTML === as(villageBarHTML()) && !!$('#vpop') && pics($('#vpop').innerHTML) === pics(as(villagePopHTML())), marked = () => $$('.vh.sel').map(e => e.dataset.house).join();
       villagePlanList(); if (!UI.vTray || !bar()) return 'the list'; villagePlanList(); if (UI.vTray || !bar()) return 'the list put away'; render(); if (!bar()) return 'the bar after a render';
       UI.vSel = 'smith'; villageBarRefresh(); if (marked() !== 'smith') return 'not marked'; UI.vSel = null; renderVillage(); if (marked()) return 'still marked: ' + marked();
       const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id); renderVillage();
