@@ -41,8 +41,9 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 - measured with `npm run sound -- --secs=60`: *side* over 30 %, *centre* under about 750 Hz.
 
 A fight keeps a pulse but follows the same taste (the first one, a galloping tune in the middle, was disliked): deep drums with room around them, low
-strings that answer each other from far left and far right (`beatL`/`beatR`, a boss `stepL`/`stepR`), voices and organ wide behind, the tune only as a
-short far horn call. *Side* 25 to 30 %.
+strings that never stop, split between far left and far right (`beatL`/`beatR`, a boss `stepL`/`stepR`), voices and organ wide behind, the tune only as a
+short far horn call. *Side* over 20 %. A version at 88 beats with sparse strings was
+too calm: keep about five strokes a second (112 beats, a boss 94) and accents off the beat (3+3+2+2+2).
 
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
 voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
