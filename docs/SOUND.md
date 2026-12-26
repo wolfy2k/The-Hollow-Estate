@@ -40,9 +40,13 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 - a short section `C` of almost nothing between the others;
 - measured with `npm run sound -- --secs=60`: *side* over 30 %, *centre* under about 750 Hz.
 
+A fight keeps a pulse but follows the same taste (the first one, a galloping tune in the middle, was disliked): deep drums with room around them, low
+strings that answer each other from far left and far right (`beatL`/`beatR`, a boss `stepL`/`stepR`), voices and organ wide behind, the tune only as a
+short far horn call. *Side* 25 to 30 %.
+
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
 voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
-mine, horn and voices on the summit, a danse macabre in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is
+mine, horn and voices on the summit, a horn call in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is
 in D or close to it (camp F, mine E, summit A, boss C), and pitched effects are in D, so nothing clashes.
 
 Between two passes of a theme there is silence (`rest`): the wind and the house need room too. Fights have none. A theme that comes back goes on where

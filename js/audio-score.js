@@ -9,10 +9,12 @@
 const NOTE_AT=/** @type {Record<string,number>} */({C:0,D:2,E:4,F:5,G:7,A:9,B:11});
 const noteMidi=s=>{ const m=/^([A-G])([#b]?)(\d)$/.exec(s); return m?NOTE_AT[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1):null; };
 /* ---- Figures used again and again ---- */
-/** The triplets of the danse macabre (12 steps): root, third, fifth. */
-const gallop=(a,b,c)=>`!${a} ?${a} ?${a} !${b} ?${a} ?${a} !${a} ?${a} ${b} !${c} ?${a} ${b}`;
-/** The march of a boss (16 steps). */
-const march=(a,b,c)=>`!${a} ?${a} ?${a} ${a} !${b} ?${a} ?${a} ${a} !${a} ?${a} ${b} ?${a} !${c} ?${b} ${a} ?${b}`;
+/** The pulse of a fight (12 steps): low strings on the left, and what answers on the right. */
+const beatL=(a,b)=>`!${a} . . ?${a} . . ${a} . ?${a} ${b} . .`;
+const beatR=(a,b)=>`. . . . . ?${a} . . . . . ${b}`;
+/** The heavy steps of a boss (16 steps), left and right. */
+const stepL=(a,b)=>`!${a} . . . . . ?${a} . ${a} . . . . . ?${b} .`;
+const stepR=(a,b)=>`. . . . !${a} . . . . . ?${a} . ${b} . . .`;
 /** Up and down a chord (6 or 8 steps). */
 const arp6=(a,b,c,d)=>`${a}:1/5 ?${b}:1/4 ${c}:1/4 ${d}:1/4 ?${c}:1/3 ?${b}:1/2`;
 const arp8=(a,b,c,d,e)=>`${a}:1/7 ?${b}:1/5 ${c}:1/5 ?${d}:1/5 ${e}:1/5 ?${d}:1/4 ${c}:1/3 ?${b}:1/2`;
@@ -136,62 +138,65 @@ const THEMES=/** @type {Record<string,any>} */({
     low:'A2+E3:8 | F2+C3:8 | C2+G2:8 | G2+D3:8 | F2+C3:8 | E2+B2:8 | A2+E3:8 | %'},
    C:{low:'A2+E3:8 | % | Bb2+F3:8 | A2+E3:8',ice:'.:8 | .:4 ?E5:4 | .:8 | .:2 ?Bb5:2 ?A5:4'}}},
 
- /* a fight: the waltz as a danse macabre */
- battle:{vol:.73,bpm:104,sub:3,bar:12,form:['O','A','B','A','C','B2'],rest:null,
-  P:{stac:{i:'stac',v:.4,pan:-.15,wet:.25},horn:{i:'horn',v:.36,pan:.2,wet:.5},high:{i:'viol',v:.27,pan:-.3,wet:.45},pad:{i:'str',v:.19,
-   wet:.4},choir:{i:'choir',v:.24,wet:.6},drum:{i:'drum',v:.42,wet:.25},
-   fear:{i:'trem',v:.16,pan:.1,wet:.4,when:'danger'}},
-  S:{O:{stac:phrases(gallop('D2','F2','A2'),'%',gallop('D2','F2','Bb2'),gallop('D2','E2','A2')),
-   drum:'!x . . x . . !x . . x . . | % | !x . . x . o !x . . x o o | !x . o x . o !x o o x o o',pad:'D3+A3:12 | % | D3+Bb3:12 | C#3+A3:12'},
-   A:{horn:'D4:3 F4:3 A4:6 | !Bb4:9 A4:3 | G4:3 E4:3 C#4:6 | D4:12 | F4:3 A4:3 C5:6 | !Bb4:9 G4:3 | A4:3 F4:3 D4:6 | E4:12',
-    stac:phrases(gallop('D2','F2','A2'),gallop('G2','Bb2','D3'),gallop('A2','C#3','E3'),gallop('D2','F2','A2'),gallop('F2','A2','C3'),
-     gallop('G2','Bb2','D3'),gallop('Bb2','D3','F3'),gallop('A2','C#3','G3')),
-    pad:'D3+A3:12 | D3+Bb3:12 | E3+G3:12 | F3+A3:12 | F3+C4:12 | G3+D4:12 | F3+D4:12 | E3+C#4:12',
-     drum:'!x . o x . o !x . o x . o | % | % | !x . o x . o !x o o x o o | !x . o x . o !x . o x . o | % | % | '
-     +'!x . o x . o !x o o !x !x !x',
-    fear:'A4+Bb4:12 | % | A4+G4:12 | A4+Bb4:12 | % | % | % | G#4+A4:12'},
-   B:{high:'A4:6 D5:6 | C5:6 E5:6 | D5:6 F5:6 | E5:9 C#5:3 | F5:3 E5:3 D5:3 F5:3 | E5:3 D5:3 C5:3 E5:3 | D5:3 C5:3 Bb4:3 D5:3 | C#5:6 E5:6',
-    stac:phrases(gallop('D3','F3','A3'),gallop('C3','E3','G3'),gallop('Bb2','D3','F3'),gallop('A2','C#3','E3'),gallop('D3','F3','A3'),
-     gallop('C3','E3','G3'),gallop('Bb2','D3','F3'),gallop('A2','C#3','E3')),
-    pad:'D3+F4:12 | C3+E4:12 | Bb2+D4:12 | A2+C#4:12 | D3+A3:12 | C3+G3:12 | Bb2+F3:12 | A2+E3:12',
-     drum:'!x . . o . o x . . o . o | % | % | !x . o x . o !x o o x o o | !x . . o . o x . . o . o | % | % | !x . o x . o !x !x o !x !x o',
+ /* a fight: a pulse in the ground, low strings that answer each other from both sides, and voices behind it all */
+ battle:{vol:.82,bpm:88,sub:3,bar:12,form:['O','A','B','C','A','B','C'],rest:null,
+  P:{low:{i:'str',v:.34,wet:.5},left:{i:'stac',v:.3,pan:-.75,wet:.45},right:{i:'stac',v:.28,pan:.75,wet:.45},
+   drum:{i:'drum',v:.34,wet:.5},choir:{i:'choir',v:.27,wet:.8},horn:{i:'horn',v:.2,pan:.35,wet:1},dread:{i:'trem',v:.12,wet:.6},
+   toll:{i:'toll',v:.13,pan:-.3,wet:1},fear:{i:'trem',v:.16,pan:.1,wet:.4,when:'danger'}},
+  S:{O:{low:'D2+A2:12 | % | D2+Bb2:12 | C#3+A2:12',dread:'D3+A3:12 | % | D3+Bb3:12 | C#3+A3:12',
+    drum:'!x . . . . . . . . x . . | !x . . . . . . . . x . . | !x . . . . . x . . x . . | !x . . x . . !x . o x o o',
+    left:phrases(beatL('D2','D2'),'%',beatL('D2','F2'),beatL('A2','C#3')),right:phrases('.:12','.:12',beatR('D2','Bb2'),beatR('A2','E3'))},
+   A:{low:'D2+A2:12 | % | D2+Bb2:12 | C#3+A2:12 | D2+A2:12 | F2+C3:12 | Eb2+Bb2:12 | A2+E3:12',
+    left:phrases(beatL('D2','F2'),'%',beatL('D2','F2'),beatL('A2','C#3'),beatL('D2','F2'),beatL('F2','A2'),beatL('Eb2','G2'),
+     beatL('A2','C#3')),
+    right:phrases(beatR('D2','A2'),'%',beatR('Bb2','D3'),beatR('A2','E3'),beatR('D2','A2'),beatR('F2','C3'),beatR('Eb2','Bb2'),
+     beatR('A2','G3')),
+    choir:'.:12 | % | F4+D4:12 | E4+C#4:12 | .:12 | F4+C4:12 | G4+Bb3:12 | G4+C#4:12',
+    horn:'.:12 | % | % | % | D3:3 F3:3 A3:6 | .:12 | % | %',
+    drum:'!x . . . . o x . . x . . | % | % | !x . . . . o x . o x . o | !x . . . . o x . . x . . | % | % | !x . . x . . !x . o x o o',
+    fear:'A4+Bb4:12 | % | A4+D4:12 | A4+Bb4:12 | % | % | % | G#4+A4:12'},
+   B:{low:'Bb2+F3:12 | G2+D3:12 | Eb2+Bb2:12 | D2+A2:12 | Bb2+F3:12 | C3+G3:12 | A2+E3:12 | %',
+    choir:'F4+D4:12 | G4+D4:12 | !G4+Eb4:12 | A4+D4:12 | Bb4+F4:12 | G4+E4:12 | !A4+E4:12 | G4+C#4:12',
+    left:phrases(beatL('Bb2','D3'),beatL('G2','Bb2'),beatL('Eb2','G2'),beatL('D2','F2'),beatL('Bb2','D3'),beatL('C3','E3'),
+     beatL('A2','C#3'),'%'),
+    right:phrases(beatR('Bb2','F3'),beatR('G2','D3'),beatR('Eb2','Bb2'),beatR('D2','A2'),beatR('Bb2','F3'),beatR('C3','G3'),
+     beatR('A2','E3'),'%'),
+    horn:'.:12 | % | !Bb3:9 A3:3 | .:12 | % | % | G3:3 E3:3 C#3:6 | .:12',
+    drum:'!x . . x . . !x . . x . o | % | % | !x . . x . . !x . o x . o | !x . . x . . !x . . x . o | % | % | !x . o x . o !x . o !x x x',
     fear:'.:12 | % | % | G#4+A4:12 | A4+Bb4:12 | % | % | G#4+A4:12'},
-   C:{choir:'!D4+F4+A4:9 .:3 | !Eb4+G4+Bb4:9 .:3 | !D4+F4+A4:9 .:3 | !C#4+E4+G4:12',
-    stac:'!D2 . . . . . !D2 . ?D2 D2 . . | !Eb2 . . . . . !Eb2 . ?Eb2 Eb2 . . | !D2 . . . . . !D2 . ?D2 D2 . . | '
-    +'!A2 ?A2 ?A2 !A2 ?A2 ?A2 !A2 A2 A2 !A2 A2 A2',
-    drum:'!x . . . . . x . o x . . | % | % | !x o o x o o !x o o !x !x !x',fear:'A4+Bb4:12 | % | % | %'},
-   B2:{high:'D5:3 C5:3 Bb4:3 A4:3 | G4:6 Bb4:6 | A4:3 G4:3 F4:3 E4:3 | F4:6 A4:6 | Bb4:3 A4:3 G4:3 F4:3 | E4:6 G4:6 | '
-    +'F4:3 E4:3 D4:3 C#4:3 | D4:12',
-    stac:phrases(gallop('Bb2','D3','F3'),gallop('G2','Bb2','D3'),gallop('F2','A2','C3'),gallop('D2','F2','A2'),gallop('G2','Bb2','D3'),
-     gallop('C3','E3','G3'),gallop('A2','C#3','E3'),gallop('D2','F2','A2')),
-    pad:'Bb2+F3:12 | D3+Bb3:12 | C3+A3:12 | D3+A3:12 | D3+Bb3:12 | E3+C4:12 | E3+C#4:12 | D3+A3:12',
-     drum:'!x . o x . o !x . o x . o | % | % | % | % | % | !x . o x . o !x o o x o o | !x . . !x . . !x . . !x !x !x'}}},
+   C:{low:'D2+A2:12 | % | D2+Ab2:12 | A2+E3:12',dread:'D3+A3:12 | D3+Bb3:12 | D3+Ab3:12 | C#3+G3:12',
+    choir:'.:12 | F4+Bb3:12 | .:12 | E4+C#4:12',toll:'D3:12/24 | .:12 | % | %',
+    drum:'!x . . . . . . . . x . . | % | % | !x . . . . . x . o x o o',left:phrases('.:12','.:12',beatL('D2','D2'),beatL('A2','C#3')),
+    fear:'A4+Bb4:12 | % | % | %'}}},
 
- /* a boss: organ, choir and the old chant of the day of wrath under it */
- boss:{vol:.75,bpm:88,sub:4,bar:16,form:['O','A','B','A','C'],rest:null,
-  P:{organ:{i:'organ',v:.3,wet:.6},horn:{i:'horn',v:.38,pan:.2,wet:.5},choir:{i:'choir',v:.38,pan:-.1,wet:.7},stac:{i:'stac',v:.36,
-   pan:-.2,wet:.2},drum:{i:'drum',v:.46,wet:.3},toll:{i:'toll',v:.3,wet:.7},
-   fear:{i:'trem',v:.17,wet:.4,when:'danger'}},
-  S:{O:{organ:'!C2+G2+C3:16 | C2+Ab2+C3:16 | C2+G2+C3:16 | B1+F2+D3:16',toll:'!C3:16 | .:16 | C3:16 | .:16',
-   drum:'!x:8 x:8 | x:8 x:4 x:4 | !x:8 x:8 | x:4 x:4 !x:2 !x:2 !x:2 !x:2'},
-   A:{horn:'C4:4 Eb4:4 G4:8 | !Ab4:12 G4:4 | F4:4 D4:4 B3:8 | C4:16 | Eb4:4 G4:4 Bb4:8 | !Ab4:12 F4:4 | G4:4 Eb4:4 C4:8 | D4:16',
-    organ:'C3+G3:16 | C3+Ab3:16 | B2+G3:16 | C3+G3:16 | Eb3+Bb3:16 | Db3+Ab3:16 | C3+Ab3:16 | B2+G3:16',
-    stac:phrases(march('C2','Eb2','G2'),march('F2','Ab2','C3'),march('G2','B2','D3'),march('C2','Eb2','G2'),march('Eb2','G2','Bb2'),
-     march('Db2','F2','Ab2'),march('Ab2','C3','Eb3'),march('G2','B2','F3')),
-    drum:'!x . . . o . . . !x . o . o . . . | % | % | !x . . . o . . . !x . o o x . x . | !x . . . o . . . !x . o . o . . . | % | % | '
-     +'!x . . . o . x . !x . x . !x x !x x',fear:'G4+Ab4:16 | % | % | % | % | % | % | F#4+G4:16'},
-   B:{choir:'!Eb4+Eb3:4 D4+D3:4 Eb4+Eb3:4 C4+C3:4 | D4+D3:4 Bb3+Bb2:4 C4+C3:8 | !Ab4+Ab3:4 G4+G3:4 Ab4+Ab3:4 F4+F3:4 | '
-    +'G4+G3:4 Eb4+Eb3:4 F4+F3:8 | !Eb4+Eb3:4 D4+D3:4 Eb4+Eb3:4 C4+C3:4 | D4+D3:4 B3+B2:4 G3+G2:8 | '
-      +'!F4+Ab3:8 Ab4+Db4:8 | G4+D4+B3:16',organ:'C3+G3:16 | Bb2+F3:8 C3+G3:8 | F2+C3:16 | Eb3+Bb3:8 F3+C4:8 | C3+G3:16 | G2+D3:16 | '
-       +'Db3+Ab3:16 | G2+D3+B3:16',
-    stac:phrases(march('C2','G2','C3'),'%',march('F2','C3','F3'),'%',march('C2','G2','C3'),march('G2','B2','D3'),march('Db2','Ab2','Db3'),
-     march('G2','B2','F3')),toll:'C3:16 | .:16 | .:16 | .:16 | C3:16 | .:16 | .:16 | G2:16',
-    drum:'!x . . . x . . . !x . . . x . . . | !x . . . x . . . !x . . . x . x . | !x . . . x . . . !x . . . x . . . | '
-     +'!x . . . x . . . !x . . . x . x . | !x . . . x . . . !x . . . x . . . | !x . . . x . . . !x . . . x . x . | '
-      +'!x . o . x . o . !x . o . x . o . | !x x x x !x x x x !x . !x . !x . !x .',fear:'.:16 | % | % | % | G4+Ab4:16 | % | % | F#4+G4:16'},
-   C:{stac:phrases(march('C2','Db2','G2'),march('C2','Db2','Ab2'),march('C2','Db2','G2'),march('B1','D2','F2')),
-    organ:'C2+C3:16 | % | % | B1+B2:16',drum:'!x:8 . . o . !x . . . | % | % | !x . x . !x . x . !x x x x !x x x x',
-    horn:'.:16 | .:8 !Db4:8 | C4:16 | .:8 !F4:4 D4:4'}}},
+ /* a boss: an organ as wide as the hall, slow steps, and the old chant of the day of wrath */
+ boss:{vol:.74,bpm:76,sub:4,bar:16,form:['O','A','B','C'],rest:null,
+  P:{organ:{i:'organ',v:.3,wet:.7},low:{i:'str',v:.32,wet:.5},horn:{i:'horn',v:.26,pan:.3,wet:.9},choir:{i:'choir',v:.4,wet:.9},
+   left:{i:'stac',v:.3,pan:-.75,wet:.4},right:{i:'stac',v:.28,pan:.75,wet:.4},drum:{i:'drum',v:.42,wet:.6},
+   toll:{i:'toll',v:.24,pan:-.2,wet:1},dread:{i:'trem',v:.13,wet:.6},fear:{i:'trem',v:.17,wet:.4,when:'danger'}},
+  S:{O:{organ:'!C2+G2+C3:16 | C2+Ab2+C3:16 | C2+G2+C3:16 | B1+F2+D3:16',toll:'!C3:16/32 | .:16 | C3:16/32 | .:16',
+    dread:'.:16 | C3+Ab3:16 | C3+G3:16 | B2+F3:16',drum:'!x:16 | .:12 x:4 | !x:16 | x:8 !x:4 !x:2 !x:2'},
+   A:{organ:'C2+G2+Eb3:16 | C2+Ab2+Eb3:16 | B1+G2+D3:16 | C2+G2+C3:16 | Eb2+Bb2+G3:16 | Db2+Ab2+F3:16 | C2+Ab2+Eb3:16 | B1+G2+D3:16',
+    left:phrases(stepL('C2','Eb2'),stepL('C2','Ab2'),stepL('B1','D2'),stepL('C2','Eb2'),stepL('Eb2','G2'),stepL('Db2','F2'),
+     stepL('C2','Ab2'),stepL('B1','D2')),
+    right:phrases(stepR('C2','G2'),stepR('C2','C3'),stepR('B1','G2'),stepR('C2','G2'),stepR('Eb2','Bb2'),stepR('Db2','Ab2'),
+     stepR('C2','C3'),stepR('B1','F2')),
+    horn:'C3:4 Eb3:4 G3:8 | !Ab3:12 G3:4 | .:16 | % | % | !Ab3:12 F3:4 | G3:4 Eb3:4 C3:8 | .:16',
+    choir:'.:16 | % | F4+B3:16 | Eb4+C4:16 | G4+Bb3:16 | .:16 | % | D4+B3:16',
+    drum:'!x . . . . . . . x . . . . . o . | % | % | !x . . . . . . . x . . . x . o o | !x . . . . . . . x . . . . . o . | % | % | '
+     +'!x . . . x . . . !x . . . !x . x x',fear:'G4+Ab4:16 | % | % | % | % | % | % | F#4+G4:16'},
+   B:{choir:'!Eb4+Eb3:8 D4+D3:8 | Eb4+Eb3:8 C4+C3:8 | D4+D3:8 Bb3+Bb2:8 | C4+C3:16 | !Ab4+Ab3:8 G4+G3:8 | Ab4+Ab3:8 F4+F3:8 | '
+     +'G4+G3:8 Eb4+Eb3:8 | F4+B3:16',
+    organ:'C2+G2:16 | Ab2+Eb3:8 C2+G2:8 | G2+D3:16 | C2+G2+C3:16 | F2+C3:16 | Db2+Ab2:16 | Eb2+Bb2:8 C2+G2:8 | B1+G2+D3:16',
+    low:'C2+G2:16 | Ab2+Eb3:8 C2+G2:8 | G2+D3:16 | C2+G2:16 | F2+C3:16 | Db2+Ab2:16 | Eb2+Bb2:8 C2+G2:8 | B1+G2:16',
+    toll:'C3:16/32 | .:16 | G2:16 | .:16 | C3:16/32 | .:16 | % | G2:16',
+    drum:'!x:8 x:8 | % | % | !x:8 x:4 x:4 | !x:8 x:8 | % | % | !x . . . !x . . . !x . x . !x x x x',
+    fear:'.:16 | % | % | % | G4+Ab4:16 | % | % | F#4+G4:16'},
+   C:{dread:'C3+G3:16 | C3+Ab3:16 | Db3+Ab3:16 | B2+F3:16',low:'C2+G2:16 | % | Db2+Ab2:16 | B1+F2:16',
+    left:phrases(stepL('C2','Db2'),'%',stepL('Db2','F2'),stepL('B1','D2')),right:phrases('.:16',stepR('C2','Ab2'),stepR('Db2','Ab2'),
+     stepR('B1','F2')),
+    choir:'.:16 | % | F4+Db4:16 | !F4+D4+B3:16',horn:'.:16 | .:8 !Db4:8 | C4:16 | .:16',
+    drum:'!x:16 | x:16 | !x:8 x:8 | !x . . . x . . . !x . x . !x x x x'}}},
 
  /* the party is lost: once, then only the wind */
  elegy:{vol:.79,bpm:50,sub:2,bar:6,form:['A','B'],rest:[600,600],
