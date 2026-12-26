@@ -41,8 +41,8 @@ const VSTYLE={
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
  forestStep:.56, maxFences:3, torchGlow:.4,
  // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
- stage:[{lamps:4,props:5,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:8,walkers:8,fences:[0,1,2],lane:'cobble'},
-  {lamps:10,props:10,walkers:10,fences:[0,1],lane:'paved'}],
+ stage:[{lamps:4,props:1,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:2,walkers:8,fences:[0,1,2],lane:'cobble'},
+  {lamps:10,props:3,walkers:10,fences:[0,1],lane:'paved'}],
  // worksite plots (docs/PLAN-WORKSITES.md): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees

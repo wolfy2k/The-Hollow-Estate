@@ -1253,6 +1253,16 @@
       }
       UI.vBox = null; return true;
     });
+    await step('map village: the yards (each house its own thing beside it, nothing on a lane or a house, not too many)', async () => {
+      for (const stage of ['0', '2']) {
+        await DEV.toVillage({ stage, up: stage }); const H = villageHouses(), d = villageDecor(H, false, villageRichness(), villageSig()), at = i => [Math.floor(i.x), Math.floor(i.y)];
+        for (const id in H) { const [hx, hy] = H[id], [w, h] = vSize(id), own = d.items.find(i => i.t === 'yard' && VYARD[id].includes(i.n)); if (!own) return id + ' has no yard';
+          const [x, y] = at(own); if (x < hx - 1 || x > hx + w || y < hy || y > hy + h) return `the ${own.n} is not by ${id}`; }
+        const bad = d.items.find(i => { const k = at(i).join(); return d.paths.occ.has(k) || d.paths.cells.has(k); }); if (bad) return `${bad.n || bad.t} in the way`;
+        const n = d.items.filter(i => i.t === 'yard' || i.t === 'prop').length; if (n > 14) return n + ' things about: too busy';
+      }
+      return true;
+    });
     await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
       for (const box of [[1280, 800], [390, 844]]) {
         await DEV.toVillage({ best: '5', estate: '1', fell: '3.4,3.4,estate,summit' }); UI.vBox = box; _vPage = null; render();

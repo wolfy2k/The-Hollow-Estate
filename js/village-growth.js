@@ -19,8 +19,7 @@ function vDoorX(id){ return VDOOR_X[vPicKey(id)]??VDOOR_X[id]??.5; }
 function vSmokeX(id){ return VSMOKE[vPicKey(id)]??VSMOKE[id]; }
 /** A Hamlet torch: a wooden post, an iron basket and a flame; the same footprint as vLamp (js/village-art.js). */
 function vTorch(c,x,y){
- c.fillStyle='rgba(196,216,238,.5)'; c.beginPath(); c.ellipse(x-.04,y+.01,.14,.055,0,0,6.283); c.fill();
- c.fillStyle='rgba(3,7,14,.46)'; c.beginPath(); c.ellipse(x+.07,y+.025,.2,.065,0,0,6.283); c.fill();
+ vFoot(c,x+.02,y+.01,.23,.075,.55);
  const px=x-.055; c.lineCap='round'; c.strokeStyle='#060a12'; c.lineWidth=.062;
  c.beginPath(); c.moveTo(px,y); c.lineTo(px,y-.62); c.stroke();
  c.strokeStyle='#4a3422'; c.lineWidth=.04; c.beginPath(); c.moveTo(px,y); c.lineTo(px,y-.62); c.stroke();
