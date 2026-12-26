@@ -187,7 +187,8 @@ function renderVillage(){
  if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
  const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; }
  if(fresh)villageScrolls(geo,vil);
- if(drawn)villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
+ if(drawn)villageLabelsApart(); vGhostBack();
+ villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
  if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); } villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
@@ -247,11 +248,19 @@ function villageOpenBoard(){ if(!boardBeside()){ closeModal(); villageBuildOff()
 /** One window at a time over the bar: its own button closes it, any other button of the bar puts it away first. */
 function villageBarClick(e){ const b=e.target.closest&&e.target.closest(':is(#vdock,.topbar) [data-act]'),w=barWin();
  if(!b||b.dataset.act==='villageClose')return; const board=b.dataset.act==='villageToggleBoard';
- if(w===b.dataset.act){ SFX.click(); closeModal(); e.stopPropagation(); e.preventDefault(); return; }
- if(b.closest('.topbar'))return; // help and Settings take the place of the open window themselves
+ if(w===b.dataset.act){ SFX.click(); closeWindow(); e.stopPropagation(); e.preventDefault(); return; }
+ if(b.closest('.topbar')){ UI.vBoardBack=null; return; } // help and Settings take the place of the open window themselves
  if(w&&!(board&&w!=='gotoEmbark'&&boardBeside()))closeModal();
  if(!board)villageBoardAside(); }
 document.addEventListener('click',villageBarClick,true);
+/** On a phone a window takes the place of the board it was opened from. Remember the board as it was left: closing that window by hand
+ *  leads back to it (closeWindow), so its list can be worked through; anything else (the bar, building, embarking) forgets it. */
+document.addEventListener('click',e=>{ const t=/** @type {HTMLElement} */(e.target),b=t.closest&&/** @type {HTMLElement|null} */(
+  t.closest('#vboard-panel [data-act]')); if(!b||boardBeside()||b.dataset.act==='villageToggleBoard')return;
+ UI.vBoardBack={top:$('#vboard-panel').scrollTop,act:b.dataset.act,a1:b.dataset.a1}; },true);
+function villageBoardBack(at){ if(UI.screen!=='hub'||UI.vBuild||boardBeside()||$('#modal-root .modal')||!villageHouses().board)return;
+ UI.vBoardOpen=true; villageBoardRender(); const p=$('#vboard-panel'); p.scrollTop=at.top;
+ const b=[...p.querySelectorAll('[data-act]')].find(x=>x.dataset.act===at.act&&x.dataset.a1===at.a1); if(b)b.focus({preventScroll:true}); }
 /** Room for the Notice Board beside a window or Build mode (a computer): it then stays open until the player closes it. */
 function boardBeside(){ return innerWidth>=1200&&innerWidth>innerHeight; }
 /** One thing at a time in the village: a window (modal), the Notice Board or Build mode. Called by modal() for every window,
@@ -263,7 +272,7 @@ function villageBack(){ if(UI.vBoardOpen){ SFX.click(); villageShutBoard(); retu
 /** Makes room for something else: the board closes unless it can stay beside it. */
 function villageBoardAside(){ if(!boardBeside())villageShutBoard(); }
 /** Close in the bottom bar: the open window, or the board where it fills the screen like one. */
-function villageClose(){ SFX.click(); if(barWin())closeModal(); else villageShutBoard(); }
+function villageClose(){ SFX.click(); if(barWin())closeWindow(); else villageShutBoard(); }
 function villageShutBoard(){ if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } }
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;

@@ -54,7 +54,7 @@ function modal(html,bar='',ask=false){ const hub=UI.screen==='hub',frame=hub&&!a
    if(t)t.focus({preventScroll:true}); }
   else{ const b=first(); if(b)b.focus({preventScroll:true}); } } }
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!$('#modal-root').innerHTML)return;
- e.preventDefault(); e.stopImmediatePropagation(); closeModal(); });
+ e.preventDefault(); e.stopImmediatePropagation(); closeWindow(); });
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#modal-root .modal'); if(!m)return;
  const f=[...m.querySelectorAll('button,[href],input,select,textarea,[tabindex]')].filter(el=>!el.disabled&&el!==m&&el.tabIndex>=0&&el.getClientRects().length);
  const a=document.activeElement;
@@ -73,7 +73,9 @@ function barMark(){ const w=barWin(),dock=$('#vdock'),tb=$('.topbar')||$('#topba
   if(l)l.textContent=t?Tx('Close {x}',{x:t.textContent}):Tx('Close'); villageGuideMark(); }
  if(!wrap)return;
  if(tb)wrap.style.setProperty('--bar-t',tb.offsetHeight+'px'); if(dock&&w)wrap.style.setProperty('--bar-h',dock.offsetHeight+'px'); }
-function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML='';
+/** The player closes a window (its cross, Close, Esc, the phone's Back): on a phone back to the Notice Board, if it was opened there. */
+function closeWindow(){ const back=UI.vBoardBack; closeModal(); if(back)villageBoardBack(back); }
+function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML=''; UI.vBoardBack=null;
  barMark(); if(had&&UI.screen==='hub')toastHide();
  const r=_modalOpener; _modalOpener=null;
  if(had&&r&&r.isConnected&&r.focus&&!r.disabled)try{ r.focus({preventScroll:true}); }catch(e){} }
@@ -247,4 +249,4 @@ function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=tru
  const el=$('.motion-ask'); if(el)el.remove(); toast(on?Tx('Reduced motion is on — change it any time in Settings.'):
    Tx('Motion kept — Settings can calm it any time.')); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setTutSetting, showExpeditionMenu, showHelp, showSettings});
+registerFns({answerMotion, setMutedSetting, setSetting, setTutSetting, showExpeditionMenu, showHelp, showSettings});

@@ -1173,6 +1173,48 @@
       clearTimeout(_vcEnd); villageConstructDone();
       return was.isConnected ? 'the house was not drawn anew' : on() || 'the pulse went out with the scaffold';
     });
+    /** A pointer at a grid cell (its centre), `far` px further along when it goes up. */
+    const press = (x, y, type = 'touch') => { const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
+      for (const t of ['pointerdown', 'pointerup']) $('#vworld').dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: type, button: 0,
+        clientX: r.left + (VMARGIN + x) * cs, clientY: r.top + (VMARGIN + y) * cs })); };
+    const key = k => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    await step('map village: on touch a tap on the plan builds, a tap beside it only moves it; a redraw keeps it standing', async () => {
+      await DEV.toVillage({ empty: '1', freeze: '1' }); G.gold = 5000; press(1, 1); villageBuildOn(); villagePick('tavern'); const [x, y] = _vAt || [];
+      if ($('#vghost').hidden || !/✓/.test($('.vstatus').textContent)) return 'the plan or its line is missing: ' + $('.vstatus').textContent;
+      press(x + 4, y + 1); if (UI.vPlace !== 'tavern' || villageJob() || G.gold !== 5000) return 'a tap beside the plan built';
+      if (_vAt[0] !== x + 3 || _vAt[1] !== y) return 'the plan did not move: ' + _vAt;
+      renderVillage(); if ($('#vghost').hidden) return 'a redraw lost the plan';
+      press(x + 4.4, y + 1.4); const j = villageJob();
+      return (j && j.x === x + 3 && j.y === y && G.gold < 5000) || 'a tap on the plan did not build: ' + JSON.stringify(j);
+    });
+    await step('map village: Build mode from the keyboard: take a house, move it, set it down; place a plan; Esc puts back', async () => {
+      await DEV.toVillage({ demolish: 'abbey', freeze: '1' }); key('Shift'); villageBuildOn(); const at = id => villageHouses()[id].join();
+      const was = at('coach'), foc = () => /** @type {HTMLElement} */ (document.activeElement).dataset;
+      /** @type {HTMLElement} */ ($('.vh[data-house="coach"]')).focus(); key('Enter'); if (UI.vSel !== 'coach') return 'Enter did not take the house';
+      for (let i = 0; i < 9; i++) key('ArrowRight'); if (_vAt[2]) return 'the plan says there is room on top of a neighbour or past the edge';
+      key('Escape'); if (UI.vSel || _vAt || at('coach') !== was) return 'Esc did not put it back';
+      villagePick('abbey'); if (document.activeElement !== $('#vmap')) return 'the keys do not hold the plan';
+      const [x, y] = _vAt; key('ArrowLeft'); key('ArrowRight'); if (_vAt[0] !== x || _vAt[1] !== y) return 'the arrows drift: ' + _vAt;
+      key('Enter'); if (at('abbey') !== x + ',' + y) return 'Enter did not build';
+      if (foc().act !== 'villagePlanList') return 'the focus is lost after building: ' + foc().act;
+      const free = vFirstSpot('tavern'), T = villageHouses().tavern; if (!free) return 'no free spot';
+      /** @type {HTMLElement} */ ($('.vh[data-house="tavern"]')).focus(); key('Enter');
+      for (let i = Math.abs(free[0] - T[0]), d = free[0] < T[0] ? 'ArrowLeft' : 'ArrowRight'; i--;) key(d);
+      for (let i = Math.abs(free[1] - T[1]), d = free[1] < T[1] ? 'ArrowUp' : 'ArrowDown'; i--;) key(d);
+      key('Enter'); return (at('tavern') === free.join() && foc().house === 'tavern') || `not moved: ${at('tavern')}, focus ${foc().house}`;
+    });
+    await step('Notice Board on a phone: closing a window opened there leads back to the same place; the bar and building do not', async () => {
+      const wide = boardBeside; try {
+        // @ts-ignore: the test window is as wide as a computer
+        window.boardBeside = () => false; await DEV.toVillage({ freeze: '1' }); const p = () => $('#vboard-panel'), open = () => !!UI.vBoardOpen;
+        const go = () => { const t = /** @type {HTMLElement} */ ($('#vboard-panel [data-act="hubTab"][data-a1="smith"]')); t.click(); return !!$('#modal-root .modal') && !open(); };
+        villageOpenBoard(); p().scrollTop = 40; const top = p().scrollTop; if (!go()) return 'the tile did not open its window';
+        /** @type {HTMLElement} */ ($('#modal-root .modal-x')).click(); if (!open() || p().scrollTop !== top) return 'the cross did not lead back';
+        if (!go()) return 'second time'; onBackButton(); if (!open()) return 'the phone\'s Back did not lead back';
+        if (!go()) return 'third time'; closeModal(); if (open()) return 'closed by the code, yet the board came back';
+        villageOpenBoard(); go(); /** @type {HTMLElement} */ ($('#vdock [data-act="villageRoster"]')).click(); closeWindow(); return !open() || 'the bar did not forget the board';
+      } finally { window.boardBeside = wide; villageShutBoard(); closeModal(); }
+    });
     await step('map village: a tap off the grid keeps Build mode and the house in hand; with none it leaves', async () => {
       const tap = () => { const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
         for (const t of ['pointerdown', 'pointerup']) w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0,

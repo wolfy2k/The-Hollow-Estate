@@ -71,7 +71,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Tools** (`villageToolsHTML`): `Done | Add | Demolish` in the bottom bar, with a one-line status
   (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
 - **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
-  Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`) and the builders start. While placing, the button reads Cancel. Esc closes the tray first.
+  Pick one: its plan stands on the first free spot. Click a free spot (mouse); on touch a tap on the plan builds, a tap elsewhere moves the plan there; the gold is paid only then (`villageRaise`) and the builders start. While placing, the button reads Cancel. Esc closes the tray first.
 - **The builders** (`js/village-job.js`, owner 2026-12-24): a paid house, the next level of a standing one or a worksite takes **one week, one job at a time**. It is paid at once
   (`villageRaise`, `buyUpgrade`, `worksBuild` -> `villageJobStart`) and done in `passWeek` (`villageJobWeek`), so an expedition, a week at home and the dev menu all finish it; "Turned back" does not.
   Free ones (Stagecoach, Supplies, any kept charter) stand at once and need no builders. The state is `G.village.job`: `{id,x,y}` = a house on its site, `{id,up:true}` = a level, `{id,plot}` = a worksite.
@@ -94,6 +94,11 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
   placed or selected it stays, and says where houses can stand.
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
   (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
+
+- **Keys** (`js/village-keys.js`): Enter on a house takes it in hand, the arrows move it (or a plan being placed), Enter sets it down or builds, Esc goes
+  back one step. The bar says so to whoever used a key last (`_vBy`), and the focus follows every step (`vKeyFocus`).
+- **Back to the board:** on a phone a window opened from the Notice Board leads back to it, scrolled where it was, when the player closes it by hand
+  (`closeWindow`, `UI.vBoardBack`). Code that closes a window for its own reasons calls `closeModal`, which forgets the board.
 
 ## Terrain and decoration
 
@@ -183,6 +188,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
+| `js/village-keys.js` | Build mode from the keyboard: take in hand, move, set down |
 | `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
@@ -257,4 +263,4 @@ player leaves for embark.
 ## Ideas not done
 
 - Seasons and melting snow by week; more locations (data only).
-- Real-device touch testing (tap-select, two-tap placing) and keyboard play of Build mode.
+- Real-device touch testing (tap-select, placing).
