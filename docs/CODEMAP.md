@@ -35,13 +35,15 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-growth.js (36) /** The stage as a heading word (Notice Board).
 - js/village-scaffold.js (25) ): the scaffolding in the houses' 3/4 view, and a builder with a hammer.
 - js/village-construct.js (59) // scaffolding, the new one rising out of it, then the scaffolding drops away (CSS in css/village.css, "Construction").
-- js/village-figures.js (348) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
+- js/village-figures.js (349) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
 - js/village-stride.js (33) How the map village's little people move without costing a repaint: the breath of a figure (js/village-figures.js) is a layer over
-- js/village-life.js (238) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
+- js/village-life.js (243) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-folk.js (81) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
+- js/village-doings.js (130) What people in the map village stop to do on their way: two meet and talk, somebody draws water at the well, reads the Notice Board,
+- js/village-mood.js (55) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
 - js/village-sound.js (37) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village-keep.js (38) The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
-- js/village.js (322) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village.js (323) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (211) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
 - js/village-roster.js (176) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
@@ -144,25 +146,25 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (51) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (159) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
-- dev/dev-fixtures.js (246) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
+- dev/dev-fixtures.js (254) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
 - dev/dev-perf.js (332) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1244) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1274) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (357) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (303) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:68 LangPack:76 Named:78 Skill:80 HeroClass:83 Curio:87 Unit:90 Provision:115 Mission:119 Place:127 RoadLeg:129 Msg:135 GainChip:137 Omen:141 Combat:143 Room:153 Wager:177 PersonChoice:181 Person:182 Expedition:184 Game:222 BuildJob:261 VisitState:267 VisitRow:271 VisitOpt:272 Visitor:273 UIState:279
+- dev/types.d.ts (305) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:68 LangPack:76 Named:78 Skill:80 HeroClass:83 Curio:87 Unit:90 Provision:115 Mission:119 Place:127 RoadLeg:129 Msg:135 GainChip:137 Omen:141 Combat:143 Room:153 Wager:177 PersonChoice:181 Person:182 Expedition:184 Game:222 BuildJob:263 VisitState:269 VisitRow:273 VisitOpt:274 Visitor:275 UIState:281
 
 ## css/
 - css/base.css (581) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:33 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
    cells (things to press). One rule each; a page may lay them out, never repaint them.:116 · Backdrops & Title Screen:146 · Shell, Topbar, Tabs & Hero Cards:200 · Place Banners:253 · Modals & Map Nodes:254 · Embark, Destinations & Party Slots:379 · Short Landscape & Portrait Overrides:460 · Checklist, Toast, Spend Feedback & Mobile Topbar:484
 - css/expedition.css (750) sections: Canvas Shell & Top Bar:3 · Lantern Meter & Turn Chips:60 · Message Panel:124 · Bottom Dock & Action Bar:158 · Walking Dock: ways on, supplies & what to do here (js/scene-ways.js, js/scene-supplies.js):201 · Skill Cards, Minimap, Lantern & Spoils Panels:235 · Expedition Summary Overlay:324 · Short Landscape Variant:353 · Portrait Variant:413 · Fullscreen, Turn Status & Very Short Landscape:519 · Combat Supplies:572 · Portrait Combat & 2x2 Skill Grid:575 · Fight Belt (combatBelt):667 · Card of a Tapped Figure (unitInfo):680 · Somebody on the road (js/expedition-people.js): a low sheet, the person stays in sight above it, or beside it on a wide screen.:730
 - css/fonts.css (55) sections: 
-- css/village.css (730) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:188 · Pages in modals:210 · Supplies page: storehouse list, curios beside the heirloom broker:303 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:333 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:719
+- css/village.css (751) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:188 · Pages in modals:210 · Supplies page: storehouse list, curios beside the heirloom broker:303 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:333 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:740
 
-Total JS: 21614 lines in 134 files.
+Total JS: 21806 lines in 136 files.

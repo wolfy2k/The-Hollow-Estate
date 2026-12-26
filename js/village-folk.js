@@ -45,7 +45,7 @@ function villageGravesHTML(){ const fallen=G.graveyard.slice(-VGRAVE_SLOTS.lengt
    +'<path d="M2 4.8h3.4M8.6 4.8h3.4M5.4 1.2h3.2" stroke="#eef4fc" stroke-width="1.1"/>'
    +(fresh?'<rect x="9.6" y="14.6" width="1.8" height="3.2" fill="#f0e2c4" stroke="#080d16" stroke-width=".5"/>'
     +'<circle cx="10.5" cy="13.8" r="1" fill="#ffc45c"/>':'')+'</svg></i>'; });
- return `<span class="vgraves">${items.join('')}</span>`; }
+ return `<span class="vgraves">${items.join('')}${villageMournersHTML()}</span>`; }
 
 /** Draft horse tied by the stable fence + waiting recruits on the snowy apron beside the stagecoach (clear of the nameplate). */
 function villageCoachHTML(){ const n=Math.min(3,G.coach.length); if(!n)return '';

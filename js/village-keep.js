@@ -32,6 +32,6 @@ function vKeepRedo(name,html){ const p=_vPage&&_vPage.pieces.get(name); if(!p||!
 /** Who walks, waits and works on the map, as far as a render decides it. The same as last time: everybody goes on with what they do. */
 function vLifeKey(waiting){ return [UI.vReturn||UI.visitGo?'sets out':'',villageStill(),!!G.stats.expeditions,
   G.roster.map(h=>h.id+(h.work||'')).join(),
-  worksWalkList().map(r=>r.id+r.out).join(),waiting].join('|'); }
+  worksWalkList().map(r=>r.id+r.out).join(),waiting,villageMoodKey()].join('|'); }
 /** They all leave the map, for villageWalkers to put them there anew. */
-function vLifeOff(){ $$('#vworld > .vwk').forEach(e=>e.remove()); for(const k of ['waiting','workers'])_vPage.pieces.delete(k); }
+function vLifeOff(){ $$('#vworld > .vwk').forEach(e=>e.remove()); for(const k of ['waiting','workers','feast'])_vPage.pieces.delete(k); }

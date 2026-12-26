@@ -51,7 +51,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
  passWeek(); const built=villageDoneText(); if(built)notes.push(built); if(bet&&!lostLine)notes.push(bet);
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
-  dead=G.graveyard.length; save();
+  dead=G.graveyard.length; G.homecoming={week:G.week,won:success,boss:wasBoss}; save(); // how the village receives them
  const sum=$('#summary');
  const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?Tx('THE PRISONER IS FREE')
   :ext&&EXP.extractedBy==='flare'?Tx('SIGNAL FLARE EXTRACTION')

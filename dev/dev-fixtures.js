@@ -31,6 +31,13 @@
     if (!up) { villageDemolish(id); const v = villageData(); v.owned = v.owned.filter(x => x !== id); }
     villageJobStart(up ? { id, up } : { id, x: at[0], y: at[1] }); UI.vJobT = 0;
   }
+  /** &mood=won|boss|death|lost: the week after such an expedition, the party just walking home (nobody comes home from `lost`). */
+  function moodFixture(k) {
+    G.stats.expeditions = 1; G.week = 6; const fell = k === 'death' || k === 'lost';
+    if (fell) { const h = newHero('hunter'); G.graveyard.push({ name: h.name, cls: h.cls, level: 1, week: 5, cause: 'Fell to the Hollow Steward.' }); }
+    G.homecoming = { week: 6, won: k !== 'lost', boss: k === 'boss' }; _vAtFire.clear();
+    UI.vReturn = k === 'lost' ? [] : G.roster.slice(0, fell ? 3 : 4).map(h => h.id);
+  }
   /** &visit=<VISITORS key>: that visitor waits, and the village has what the choice needs. */
   function visitFixture(k) {
     if (!VISITORS[k]) return; G.week = Math.max(G.week, 9);
@@ -41,7 +48,7 @@
     if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
     visitCome(k);
   }
-  /** ?fixture=village[&visit=who&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&visit=who&mood=won|boss|death|lost&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -63,6 +70,7 @@
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     if (p.job) jobFixture(String(p.job));
     if (p.visit) visitFixture(String(p.visit));
+    if (p.mood) moodFixture(String(p.mood));
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
     await waitFor(() => !!vSnowReady(), 2000);

@@ -111,7 +111,8 @@ function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;
  yield* villageDrawTerrain(cv,geo,{houses,deco});
- _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; }
+ _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
+  well:deco.items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x+VMARGIN,d.y+VMARGIN])[0]}; }
 /** The terrain canvas: reused when nothing that shapes it has changed; what was begun ahead is only finished. */
 function villageTerrain(geo,houses){ const key=villageTerrainKey(geo); if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
  const J=_vTerJob; _vTerJob=null; runSteps(J&&J.key===key?J.it:villageTerrainSteps(key,geo,houses)); return _vTer.cv; }
@@ -166,7 +167,7 @@ function villageScrolls(geo,vil){
 /** All that lies on the ground of the map, from back to front: [name, html] (kept by js/village-keep.js). */
 function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*cs;
  return [['lamps',villageLampGlows(cs)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],['waiting',waiting],
-  ['visit',visitHTML(geo)],['defs',villageFigureDefs()],
+  ['feast',villageFeastHTML(geo)],['visit',visitHTML(geo)],['defs',villageFigureDefs()],
   ['grid',UI.vBuild?`<div class="vgrid" style="left:${m}px;top:${m}px;width:${g}px;height:${g}px"></div>`:''],
   ...Object.keys(sites).map(id=>['house '+id,villageHouseHTML(id,sites[id],cs)]),['gate',villageGateHTML(geo)],
   ...geo.camps.map(c=>['camp '+c.k,villageCampHTML(c,geo)]),...geo.locs.map(o=>['place '+o.l.id,villageLocHTML(o,geo)]),

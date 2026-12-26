@@ -76,10 +76,11 @@ function villageWalkDepth(el,rows,dur,delay,walk){ const ms=(+walk.currentTime||
 function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let r=FR(0,tot);
  for(const k of VWALK_KINDS){ if((r-=k.w)<0)return k; } return VWALK_KINDS[0]; }
 
-/** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). */
+/** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). `c`, `v`: the look of a
+ *  villager who walks on after a stop (village-doings.js), else drawn by lot. */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),c=VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],h=o.hero;
- const v=FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
+ const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),h=o.hero;
+ const c=o.c||VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],v=o.v??FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
  w.insertAdjacentHTML('beforeend',`<i class="vwk${h?' vhero':''}" style="--wk:${o.sz};--bob:${(.32/o.sp).toFixed(2)}s"`
@@ -103,6 +104,7 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
 function villageSpawnWalker(geo,gen,mid){
  const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
  if(!w||UI.vBuild||_vWalkN>=villageWalkMax()||!pts)return;
+ if(!mid&&FR(0,1)<VDO_SHARE&&villageDoing(geo,gen,false))return; // most have something to do on the way
  const frac=mid?-FR(.16,.74):0,hero=FR(0,1)<.4?villagePickHeroWalker():null;
  if(hero){ const arc=villageArc(pts).pop(),d0=frac*(arc/.48*1000);
   villageWalkOne(w,geo,pts,{hero,sz:1.03,sp:.48},d0,gen); return; }
@@ -111,16 +113,17 @@ function villageSpawnWalker(geo,gen,mid){
  if(k.f&&FR(0,1)<.34&&_vWalkN<villageWalkMax()){ const dog=FR(0,1)<.52;
   villageWalkOne(w,geo,pts,{kind:dog?'dog':'child',sz:dog?.68:.68,sp:k.sp},d0+1.05/k.sp*1000*FR(.52,.78),gen); } }
 
-/** Most walkers at once: grows with the village stage. */
-function villageWalkMax(){ return VSTYLE.stage[villageStage()].walkers; }
+/** Most walkers at once: grows with the village stage; after a death fewer leave their houses. */
+function villageWalkMax(){ return Math.round(VSTYLE.stage[villageStage()].walkers*(villageMood().grief?.6:1)); }
 let _vWalkT=0,_vWalkN=0,_vWalkGen=0;
 const _vWalks=/** @type {Set<Animation>} */(new Set());
 /** End every walk: before the map is drawn anew and when the village is left. The walks of figures that are no longer on the
  *  page would run on unseen, and as nothing draws them for the compositor the page would update for them in every frame. */
 function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(a=>a.cancel()); _vWalks.clear(); }
-/** Populate the village immediately with 4 mid-stroll walkers, then send a new walker out every 3.8-8.2 s (up to villageWalkMax). */
+/** Populate the village immediately (some busy with something, the others mid-stroll), then send a new walker out every
+ *  3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
- villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
+ villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
@@ -128,7 +131,7 @@ function villageWalkers(geo){
  if(reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild)return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
   _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
- const begin=mid=>{ if(gen!==_vWalkGen)return; if(mid)for(let i=0;i<4;i++)villageSpawnWalker(geo,gen,true);
+ const begin=mid=>{ if(gen!==_vWalkGen)return; if(mid)villagePeopled(geo,gen);
   _vWalkT=setTimeout(tick,FR(2200,4500)); }; // check-ok: real-time ambience, not game flow
  if(left)_vAfterLeft=()=>{ _vWalkT=setTimeout(()=>begin(false),3000); }; // check-ok: real-time ambience, not game flow
  else begin(true); }
@@ -141,7 +144,8 @@ const _vAtFire=new Set();
 let _vAfterLeft=null;
 /** The fire's picture: stone ring, crossed logs, two flickering flames, embers, a warm pool of light and a thread of smoke. */
 function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]);
- return `<i class="vgfire" aria-hidden="true" style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px;`
+ return `<i class="vgfire${villageMood().joy>1?' feast':''}" aria-hidden="true"`
+  +` style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px;`
   +`z-index:${11+Math.floor(y-VMARGIN)}"><i class="vgfire-glow"></i><svg viewBox="0 0 40 30">`
   +'<ellipse cx="20" cy="24.5" rx="13" ry="4.2" fill="rgba(8,12,20,.42)"/>'
   +'<path d="M9 22.5l22 3.4M10.5 26.4l20-4.6" stroke="#2a1a10" stroke-width="3.4" stroke-linecap="round"/>'
@@ -209,7 +213,8 @@ function villageFireThenDepart(geo,gen,P,back){
  if(UI.vBuild)return 0;
  if(!back.length)return villageDepart(geo,gen,P);
  if(villageStill()){ _vAtFire.clear(); return 0; }
- villageHideWaiting(back); const t=villageFireHeroes(geo,gen,back)+FR(6000,9000);
+ villageHideWaiting(back); const last=villageFireHeroes(geo,gen,back),feast=villageMood().joy>1;
+ villageGreet(geo,gen,P,last); const t=last+(feast?FR(11000,15000):FR(6000,9000)); // at their own feast they stay longer
  setTimeout(()=>{ if(gen===_vWalkGen&&!villageDepart(geo,gen,P)&&_vAfterLeft)_vAfterLeft(); },t); // check-ok: real-time ambience
  return back.length; }
 /** Resting / afflicted heroes about to walk to their house: their waiting figure there shows once they arrive. */

@@ -244,6 +244,8 @@ interface Game {
   coachWeek?: number;
   /** G.week right after a week at home (homeWeek, hub-works.js): the next week must be a march. */
   homeWeek?: number;
+  /** How the last expedition ended: decides the mood of the village in week `week` (js/village-mood.js). `met` = the greeting was played. */
+  homecoming?: { week: number; won: boolean; boss: boolean; met?: boolean };
   /** Highest village stage already announced (0 Hamlet, 1 Village, 2 Town); absent on old saves (taken silently). */
   stageSeen?: number;
   /** Paid arrival shuffles bought this week (the price rises with each). */
