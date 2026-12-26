@@ -104,9 +104,8 @@ function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id); embDone()
 function bestRanks(){ if(!partyIds().length)return; UI.party=bestPartyOrder(normParty()); keepParty(); embDone(); SFX.click(); render(); }
 /* ---- what it looks like ---- */
 const fitText=f=>Tx('{usable}/{total} skills',{usable:f.usable,total:f.total});
-/** Four dots in marching order (rank 4 on the left): where a hero fights well (green), so-so (amber) or badly (hollow). */
-function rankDotsHTML(h){ return `<span class="rk-dots" title="${roleLine(h.cls,true)}">${
- [4,3,2,1].map(r=>`<i class="${rankFit(h,r).tone}"></i>`).join('')}</span>`; }
+/** The four ranks as the party marches: filled where a hero fights well, half where so-so. `at` = the place in question, ringed. */
+function heroRanksHTML(h,at=0){ return rankMarks(r=>({good:'on',warn:'half'})[rankFit(h,r).tone]||'',{at,say:roleLine(h.cls,true)}); }
 const stressBarHTML=h=>`<span class="ros-bars"><span class="pg-bar stress${h.stress>=100?' hot':''}"><i style="width:${
  clamp(Math.round(h.stress)/2,0,100)}%"></i></span></span>`;
 const levelTag=h=>`<span class="small emb-lv">${Tx('Level {level}',{level:shownLevel(h)})}</span>`;
@@ -118,7 +117,7 @@ function embarkSlotHTML(i){ const id=normParty()[i],h=id?heroById(id):null,sel=e
  return `<div class="slot${h?' filled':''}${sel?' picked':''}" data-rank="${i}"${h?` data-hero="${h.id}"`:''} tabindex="0" role="button"
   data-act="pickSlot" data-a1="${i}" aria-pressed="${sel}" aria-label="${Tx('Rank {x}',{x:i+1})}: ${h?embSay(h):Tx('empty')}">
   ${h?portraitHTML(h.cls,'slot-pt'):`<span class="slot-pt slot-none">${barIcon('plus')}</span>`}
-  <b>${h?esc(h.name.split(' ')[0]):Tx('Empty')}</b>${h?levelTag(h)+rankDotsHTML(h)+stressBarHTML(h):''}
+  <b>${h?esc(h.name.split(' ')[0]):Tx('Empty')}</b>${h?levelTag(h)+heroRanksHTML(h,i+1)+stressBarHTML(h):''}
   <span class="slot-rk${off?` rank-fit ${off}`:''}">${rank}${off?' ⚠':''}</span>
   <span class="rank-fit slot-fit-prev${wf?' '+wf.tone:''}" aria-hidden="true">${wf?fitText(wf):''}</span></div>`; }
 /** The line about the party: who is chosen and what the next tap does, or how to choose. */
@@ -137,7 +136,7 @@ function embarkSlotInfoHTML(slots,cnt){ const i=embSlot(),at=i>=0?heroById(slots
  if(weak>=0)return say(Tx('Rank {x} is weak',{x:weak+1}),
   Tx('The hero there can use next to no skills from it. Tap them, then somebody who fights well there.'));
  return say(cnt<4?Tx('Tap a hero to add them'):Tx('Tap two heroes to swap them'),
-  Tx('The dots are the four ranks, the front on the right: green where a hero fights well.')); }
+  Tx('The dots are the four ranks, the front on the right: filled where a hero fights well.')); }
 /** Step 3: the line-up as the party marches (rank 4 on the left, the front on the right, like in a fight), then one line about it. */
 function partyStepHTML(slots,cnt){
  return `<div class="store-head emb-sec"><h3 class="cz">3 · ${Tx('Party')} <span class="small">${cnt}/4</span></h3>
@@ -149,7 +148,7 @@ function embarkCardHTML(h){ const on=UI.embHero===h.id;
  return `<div class="emb-row emb-drag${on?' picked':''}" data-hero="${h.id}" tabindex="0" role="button" data-act="putHero" data-a1="${h.id}"
   aria-pressed="${on}" aria-label="${embSay(h)}">${portraitHTML(h.cls,'pg-pt')}
   <div class="ros-txt"><b>${esc(h.name.split(' ')[0])}</b><span class="small">${CLASSES[h.cls].name}</span>
-   <span class="emb-meta">${rankDotsHTML(h)}${levelTag(h)}</span>${stressBarHTML(h)}${heroStateTag(h)}</div></div>`; }
+   <span class="emb-meta">${heroRanksHTML(h,embSlot()+1)}${levelTag(h)}</span>${stressBarHTML(h)}${heroStateTag(h)}</div></div>`; }
 /** A hero who is away this week: only to be read. */
 function embarkAwayHTML(h){ return `<div class="emb-away">${portraitHTML(h.cls,'pg-pt','filter:grayscale(1) brightness(.72)')}
   <div class="ros-txt"><b>${esc(h.name)}</b><span class="small">${heroClassLine(h)}</span>${heroStateTag(h)}</div></div>`; }

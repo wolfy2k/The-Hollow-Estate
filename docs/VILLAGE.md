@@ -155,6 +155,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-sound.js` | house sounds in view, the new-week bell |
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
+| `js/village-hero.js` | the hero on the hero page: whole and breathing, posed by the figure press; its loop runs only while the figure can be seen |
 | `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, trinkets, dismiss) |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
@@ -199,7 +200,7 @@ fight, over cards of everybody else (the strongest first). One rule: **first who
 suits them best (`embFreeRank`); with a full party the hero waits (`UI.embHero`, every place says how many skills would work there) until a place is
 tapped. A tap on a place chooses it (`UI.embSlot`): a second place swaps the two, a hero below steps in, the same place again lets go. Only a place
 just emptied by Remove stays chosen, so a stray tap changes nobody. One line beside the row says what the next tap does; it also holds Remove and,
-when the order is poor, Best ranks. Four dots on every hero are the four ranks in marching order (`rankFit`), the place in question ringed. HP is not
+when the order is poor, Best ranks. Four dots on every hero (`rankMarks`) are the four ranks in marching order: filled = fights well, half = so-so (`rankFit`), the place in question ringed. HP is not
 shown: at home everybody is healed. Dragging works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide.
 Ready-made parties (`partyPresets`, owner 2026-12): **Last** (same ranks), **Strongest** (level, then gear and skill), **Rested** (the same,
 every 25 stress weighing 2.5 levels), **None**. Both pick a four that can stand (`bestFour`): somebody for every rank first (never four back-liners while a

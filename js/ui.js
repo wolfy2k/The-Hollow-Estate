@@ -40,7 +40,10 @@ function fsElement(){ return document.fullscreenElement||document.webkitFullscre
 function fsSupported(){ const el=document.documentElement;
  return !!((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&(el.requestFullscreen||el.webkitRequestFullscreen)); }
 function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
-function fsAvailable(){ return !!fsElement()||(!fsRealFailed&&fsSupported()&&!fsWebview()); }
+/** The installed app (manifest.webmanifest) already fills the screen: no button there. Asked once: later our own fullscreen matches too. */
+const fsApp=matchMedia('(display-mode: fullscreen)').matches;
+if(fsApp)document.documentElement.classList.add('app-full'); // :fullscreen does not match there; the bars look the same in both
+function fsAvailable(){ return !!fsElement()||(!fsApp&&!fsRealFailed&&fsSupported()&&!fsWebview()); }
 function fsOn(){ return !!fsElement(); }
 function fsLabel(on){ return on?Tx('Exit fullscreen'):Tx('Fullscreen'); }
 /** The Fullscreen button ('' where the browser has none); o = more uiBtn props. */
@@ -132,7 +135,7 @@ function gameBuilt(){ const t=new Date(pageMeta('game-built'));
  return isNaN(+t)?'':t.toLocaleString(LANG==='xx'?'en':LANG,{dateStyle:'medium',timeStyle:'short'}); }
 /** Every file of the game this browser may hold; the page itself comes first. `doc`: the page whose scripts count (the one just fetched:
     a changed script has a new address there, and its old one is of no use any more). */
-function gameFiles(doc=document){ const page=location.origin+location.pathname; let k=null; try{ k=sessionStorage.getItem('he-k'); }catch(e){}
+function gameFiles(doc=document){ const page=location.origin+location.pathname; let k=null; try{ k=localStorage.getItem('he-k'); }catch(e){}
  const own=/** @type {any[]} */([...doc.querySelectorAll('script[src],link[href]')]).map(e=>e.src||e.href);
  const app=k?[`${page}?k=${encodeURIComponent(k)}`]:[]; // the address the Android app opens (docs/GATE.md)
  return [...new Set([page+location.search,...app,
@@ -165,5 +168,13 @@ async function updateGame(){ if(updating)return; updating=true; showSettings();
 function updateNote(){ try{ if(!sessionStorage.getItem(UPDATED_KEY))return; sessionStorage.removeItem(UPDATED_KEY); }catch(e){ return; }
  const version=esc(gameVersion()),when=gameBuilt();
  toast(when?Tx('You have the newest version: {version} ({when}).',{version,when}):Tx('You have the newest version.')); }
+/* ============================== OFFLINE ============================== */
+/** Boot of a deployed game: let sw.js keep a whole copy on the device, once the title has its own files (it wants the connection first).
+    A failure only means no offline play. */
+function offlineCopy(){ if(!('serviceWorker' in navigator)||!updateAvailable()||gameVersion()==='dev')return;
+ const keep=async()=>{ try{ await (await navigator.serviceWorker.register('sw.js')).update(); } // update: a new version is kept at once
+  catch(e){ if(navigator.onLine)console.warn('Hollow Estate: no offline copy',e); } };
+ const go=()=>setTimeout(keep,4000); // check-ok
+ if(document.readyState==='complete')go(); else window.addEventListener('load',go,{once:true}); }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({toggleFullscreen, updateGame});

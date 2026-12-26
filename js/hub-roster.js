@@ -20,8 +20,8 @@ function heroUpWhy(h,key){ const U=HERO_UP[key],b=vBuildOf(U.b),cost=heroUpCost(
   :!villageHouses()[U.b]?Tx('Build the {house} ({cost}g)',{house:b.n,cost:villageCost(U.b)}):h[key]>=heroUpMax(key)?Tx('Max level')
   :G.gold<cost?Tx('Need {cost}g',{cost}):''; }
 /** What the next level of `key` gives a hero: the same heroStats, one level higher. */
-function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),pc=v=>(v>=0?'+':'')+v;
- return {weapon:Tx('DMG {x}–{x2} → {x3}–{x4}',{x:st.dmg[0],x2:st.dmg[1],x3:n.dmg[0],x4:n.dmg[1]}),
+function heroUpPreview(h,key){ const st=heroStats(h),n=heroStats({...h,[key]:h[key]+1}),d=hitRange(st),d2=hitRange(n),pc=v=>(v>=0?'+':'')+v;
+ return {weapon:Tx('DMG {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
   armor:`${Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp})} · ${
     Tx('Dodge {dodge} → {dodge2}',{dodge:st.dodge,dodge2:n.dodge})} · ${Tx('PROT {prot}% → {prot2}%',{prot:st.prot,prot2:n.prot})}`,
   skill:Tx('Damage, healing, bleed and blight {pc}% → {pc2}%',{pc:pc(st.dmgPct),pc2:pc(n.dmgPct)})}[key]; }
@@ -34,9 +34,10 @@ function heroUp(id,key,say=null){ const h=heroById(id); if(!h||heroUpWhy(h,key))
 function levelUpWhy(h){ return !xpProgress(h)?Tx('Max level'):!levelReady(h)?Tx('Not enough XP yet')
  :G.expedition&&G.expedition.party.includes(h.id)?Tx('Away on the road'):''; }
 /** What the next level gives: HP, damage and stress taken, before → after (heroStats one level higher). */
-function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.level+1}),pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
+function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.level+1}),d=hitRange(st),d2=hitRange(n),
+  pc=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v);
  return [Tx('HP {maxHp} → {maxHp2}',{maxHp:st.maxHp,maxHp2:n.maxHp}),
-   Tx('Damage {x}–{x2} → {x3}–{x4}',{x:st.dmg[0],x2:st.dmg[1],x3:n.dmg[0],x4:n.dmg[1]}),
+   Tx('Damage {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
   Tx('Stress taken {pc}% → {pc2}%',{pc:pc(-st.stressRes),pc2:pc(-n.stressRes)}),
   ...(()=>{ const sk=skillsAtNext(h).map(x=>x.n); return !sk.length?[]:[`<b class="gold">${sk.length>1
    ?Tx('New skill: {a} or {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })()]; }

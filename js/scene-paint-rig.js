@@ -85,7 +85,7 @@ function pkAct(a,R,S){ if(a.run!=null)return pkRunAct(a,R); // a run (scene-pain
   // the arms lag behind the jolt, so a long blade or staff stays in the image
   return {...G,x:{lean:-.11*j,head:.17*l,swing:.15*j,chest:0,pend:1.4*l,rock:.7*j,flap:1.3*l}}; }
  if(a.strike!=null)return pkStrikeAct(a,G,V0,R,S);
- return a.idle==null?pkWinAct(a,G,V0,S.win||{}):{...G,x:pkBreath(a.idle)}; }
+ return a.idle==null?pkWinAct(a,G,V0,S.win||{}):{...G,x:pkBreath(a.idle,a.deep)}; }
 /** Full pose of walk frame f for rig R (image pixels). R: x hips' centre, gy ground, hy the hips' height in the
  *  painting, hx half the hip spread, thigh, shin, ank (ankle above the sole), standX (ankles from their hips at rest:
  *  near, far), lean. f may be a pkAct pose instead of a frame. Returns {hip, lean, walk, p, near:{h,k,a,fa}, far:{...}}. */

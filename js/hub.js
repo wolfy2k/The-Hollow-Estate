@@ -160,10 +160,10 @@ function questNextLine(){ const q=G.quests,next=nextTimedQuest();
  const n=Math.max(0,questTune(l).bossEstateDone-questDoneAt(l));
  return n?Txn(n,'One last notice waits: {n} more mission at {place}.','One last notice waits: {n} more missions at {place}.',{place:l.n.replace(/^The /,'the ')}):
    Tx('One last notice will be pinned soon.'); }
-/** One pinned quest: name, NEW, danger pips, text, goal and reward, Embark (opens the Road Gate with it chosen). */
+/** One pinned quest: name, NEW, danger bars, text, goal and reward, Embark (opens the Road Gate with it chosen). */
 function questCardHTML(m,fresh){
  return `<div class="nb-card${fresh?' fresh':''}"><div class="nb-top"><b class="nb-n">${m.n}</b>
-   ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}<span class="spacer"></span>${levelPips(m.tier,3,Tx('Danger'))}</div>
+   ${fresh?`<span class="nb-new">${Tx('NEW')}</span>`:''}<span class="spacer"></span>${levelBars(m.tier,3,Tx('Danger'))}</div>
   <p class="small nb-d">${m.d}</p>
   <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
    ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }

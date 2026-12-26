@@ -139,7 +139,8 @@ body.reduce-motion .vplot{animation:none}
 /* ===== Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch) ===== */
 .vdock{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--bar-bg);
  box-shadow:0 -1px 0 var(--bar-line),0 -8px 22px rgba(0,0,0,.45);
- padding:1px env(safe-area-inset-right,0px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) env(safe-area-inset-left,0px)}
+ padding:1px max(var(--edge),env(safe-area-inset-right,0px)) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),var(--edge-b))
+  max(var(--edge),env(safe-area-inset-left,0px))}
 .vdock .belt{grid-column:2}
 #vdock .pouch{width:auto;min-width:calc(84px*var(--ts,1));padding:1px 8px}
 #vdock .pouch-l{color:#f0e4c4}#vdock .main .pouch-l{color:#ffd98a}#vdock .vjump .pouch-l{color:#b9ab8b}
@@ -265,13 +266,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .si-txt .small,.emb-lv{color:#cdbd93}.si-num b{color:#fff}
 .si-fit{display:flex;flex-wrap:wrap;gap:0 10px}
 .slot-info>.btn{flex:none}.si-next{color:var(--amber);font-size:calc(14px*var(--ts,1))}
-/* four dots = the four ranks as they march; the place in question wears a ring */
-.rk-dots{display:inline-flex;gap:5px;flex:none}
-.rk-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(232,207,148,.4)}
-.rk-dots i.good{background:#7fd69c;box-shadow:none}.rk-dots i.warn{background:#d9ae4a;box-shadow:none}
-:is(.slot[data-rank="0"],.emb-list[data-at="0"]) .rk-dots i:nth-child(4),:is(.slot[data-rank="1"],.emb-list[data-at="1"]) .rk-dots i:nth-child(3),
-:is(.slot[data-rank="2"],.emb-list[data-at="2"]) .rk-dots i:nth-child(2),:is(.slot[data-rank="3"],.emb-list[data-at="3"]) .rk-dots i:nth-child(1)
- {outline:1px solid #fff;outline-offset:1px}
 /* the others: the whole card is the button */
 .emb-roster{border-top:1px solid var(--bar-rule);padding-top:10px}
 .emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(160px*var(--ts,1))),1fr));gap:6px}
@@ -609,11 +603,11 @@ body.reduce-motion .vbreath{animation:none}
 .pg-bar.hp i{background:linear-gradient(90deg,#7a2424,#d24a4a)}
 .pg-tags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 /* hero page (inside the village dialog, reached from the Roster or a walking hero) */
-.hp-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,280px);gap:8px 20px;align-items:start;margin-bottom:10px}
 .hp-sum{display:flex;flex-direction:column;gap:6px}
 .hp-cls{color:var(--gold2);font-family:Cinzel,serif;font-size:var(--fs-meta)}
-.hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.hp-bars{display:flex;flex-direction:column;gap:6px;padding-top:4px;max-width:320px}
 .hp-bars .pg-bar{flex:1 1 auto}.hp-bars .small{flex:none;min-width:calc(66px*var(--ts,1));text-align:right}
+.hp-lv{white-space:nowrap}.hp-sum .pg-tags:empty{display:none}
 .hp-hint{margin:-4px 0 10px}
 .hp-h .small{color:#b9ad94;text-transform:none;letter-spacing:0;margin-left:6px}
 .pg-row.hp-trk .pg-mid b{color:#fff;font-size:var(--fs-meta)}
@@ -630,7 +624,6 @@ body.reduce-motion .vbreath{animation:none}
 .hp-foot{display:flex;justify-content:flex-end;margin-top:14px}
 .hp-dismiss{scroll-margin-bottom:14px}
 @media (max-width:620px){
- .hp-top{grid-template-columns:1fr}
  .hp-gear{grid-template-columns:1fr}
  .hp-gear-t{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px}
 }
@@ -672,8 +665,12 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 .ros-detail{padding:0 6px 4px 14px;border-left:1px solid var(--line)}
 .ros-detail::-webkit-scrollbar{width:12px}
 .ros-detail::-webkit-scrollbar-thumb{border-width:4px}
-.hp-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.hp-head .portrait.hp-pt{width:56px;height:72px}
+/* the hero, whole and breathing (js/village-hero.js), and the words about them on the right */
+.hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 14px;margin-bottom:10px;
+ grid-template-areas:"pt name prev next" "pt sum sum sum"}
+.hp-fig{grid-area:pt;align-self:center;display:block;pointer-events:none}
+.hp-name{grid-area:name;align-self:end}.hp-sum{grid-area:sum}
+.hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next;margin-left:-10px}
 .hp-name{display:flex;flex-direction:column;min-width:0}
 .hp-name h3{color:var(--gold2);margin:0;font-size:var(--fs-h2)}
 .hp-head .ros-nav{width:44px;padding:0;font-size:var(--fs-h3)}
@@ -683,23 +680,21 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 @keyframes rosSlide{from{transform:translateX(28px);opacity:.2}to{transform:none;opacity:1}}
 @media (max-width:760px){
  .ros-split{grid-template-columns:1fr}.ros-list,.ros-detail{padding:0 var(--mp) 16px 0}
+ .ros-detail{margin-left:calc(-1*var(--mp));padding-left:var(--mp)} /* room for a long weapon */
  .ros.open .win-more{display:none}
  .ros:not(.open) .ros-detail,.ros.open .ros-list{display:none}
  .ros-detail{border-left:0}
- .hp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 8px;
-  grid-template-areas:"back back prev next" "pt name name name"}
- .hp-head .ros-back{grid-area:back} .hp-head .hp-pt{grid-area:pt} .hp-head .hp-name{grid-area:name} .hp-head .spacer{display:none}
- .hp-head .ros-nav[data-a1="-1"]{grid-area:prev} .hp-head .ros-nav[data-a1="1"]{grid-area:next}
- .hp-head .ros-back{display:inline-flex}
+ .hp-head{grid-template-areas:"back back prev next" "pt name name name" "pt sum sum sum"}
+ .hp-head .ros-back{grid-area:back;display:inline-flex}
  .ros.open.ros-anim .ros-detail{animation:rosSlide .2s ease-out}
 }
 @media (max-width:620px) and (orientation:portrait){ /* the foot has the way back and the arrows */
- .hp-head{grid-template-areas:"pt name name name"}.hp-head :is(.ros-back,.ros-nav){display:none}
+ .hp-head{grid-template-areas:"pt name name name" "pt sum sum sum"}.hp-head :is(.ros-back,.ros-nav){display:none}
  .ros>.foot{flex:none;margin:0;bottom:0}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
-/* hero page skills by level: three, one of two (tap to swap), the master; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */
+/* hero page skills by level: three, one of two (tap to swap), the master */
 .hs-row{margin:0 0 12px}.hs-row h4{margin:0 0 6px;font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2)}
 .hs-row h4 .small{font-family:'Crimson Pro',Georgia,serif;font-weight:400;color:#b9ad94}
 .hs-tag .bi{width:1.1em;height:1.1em;vertical-align:-.15em}
@@ -720,14 +715,6 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .hs-tag{font-size:var(--fs-meta);color:#b9ad94;white-space:nowrap}
 .hp-skill.on .hs-tag{color:var(--gold2)}
 .hp-skill .small{color:#cdbd93}
-.sr-line{display:flex;align-items:center;gap:6px}
-.sr-dots{display:inline-flex;gap:3px}
-.sr-dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(201,164,92,.45)}
-.sr-dots i.on{background:var(--gold2);border-color:var(--gold2)}
-.sr-dots.foe i{border-color:rgba(220,110,100,.45)}
-.sr-dots.foe i.on{background:#d85a50;border-color:#d85a50}
-.sr-sep{color:#8d8370}
-.sr-word{font-size:var(--fs-meta);color:#9fd6a0}
 body.reduce-motion .hp-skill{transition:none}
 /* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows ===== */
 .ws-plan{margin:4px 0 0;max-width:640px;padding:0 0 14px}

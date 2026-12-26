@@ -235,9 +235,24 @@ function heroTags(h){ let s='';
  h.quirks.forEach(n=>{const q=quirkObj(n);const pos=byKey(QUIRKS_POS,n);
   s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${quirkName(n)}</span>`;});
  return s; }
-/* Level / danger pips. Glyph hygiene: ◆ means crests only, so levels use ●○. */
-function levelPips(lvl,max,label=Tx('Level')){ return `<span class="lvl-pips" role="img" aria-label="${
-  Tx('{label} {lvl} of {max}',{label,lvl,max})}">${'●'.repeat(lvl)}<span class="off">${'○'.repeat(Math.max(0,max-lvl))}</span></span>`; }
+/** An amount out of a few (hero, gear and house levels, danger): short bars. A place in the line is never drawn like this: `rankMarks`. */
+function levelBars(lvl,max,label=Tx('Level')){ return `<span class="lvl-bars" role="img" aria-label="${
+  Tx('{label} {lvl} of {max}',{label,lvl,max})}">${
+  Array.from({length:Math.max(lvl,max)},(_,i)=>`<i${i<lvl?' class="on"':''}></i>`).join('')}</span>`; }
+/** THE sign of ranks on every screen: four dots in battle order, the party's 4·3·2·1 (gold) or the foes' 1·2·3·4 (`foe`, red).
+ *  `fill(rank)`: 'on' = works there, 'half' = so-so, '' = not. `at` = the rank in question, ringed. */
+function rankMarks(fill,{foe=false,at=0,say=''}={}){
+ const mark=r=>`<i class="${[fill(r),r===at&&'at'].filter(Boolean).join(' ')}"></i>`;
+ return `<span class="rk-marks${foe?' foe':''}" role="img" title="${say}" aria-label="${say}">${
+  (foe?[1,2,3,4]:[4,3,2,1]).map(mark).join('')}</span>`; }
+/** Where a skill works, drawn like the battle line: the ranks it can be used from, then the foes' ranks it reaches, or a word for self,
+ *  an ally, the whole party or every foe. `at` = the rank its hero stands in now. */
+function skillRanksHTML(s,at=0){ const on=ranks=>r=>ranks.includes(r)?'on':'';
+ const word={self:Tx('Self'),ally:Tx('Ally'),allA:Tx('Party'),allE:Tx('All foes')};
+ const to=Array.isArray(s.to)?rankMarks(on(s.to),{foe:true,say:Tx('Hits foe rank {x}',{x:s.to.join(', ')})})
+  :`<span class="rk-word${s.to==='allE'?' foe':''}">${word[s.to]||s.to}</span>`;
+ const from=rankMarks(on(s.from),{at,say:Tx('Usable from rank {x}',{x:s.from.join(', ')})});
+ return `<span class="rk-line">${from}<span class="rk-sep">›</span>${to}</span>`; }
 const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'➶',cantor:'♪',
  reaver:'⚒',hussite:'⛨',pilgrim:'☩',nun:'⧗',zealot:'✹',harpooner:'⇞'};
 function conditionOf(h){
@@ -254,6 +269,6 @@ function heroCard(h,opts={}){ const c=CLASSES[h.cls],cond=opts.cond||conditionOf
   ${portraitHTML(h.cls)}
   <div style="flex:1;min-width:0"><div class="hname">${esc(h.name)}<span class="cond ${cond[0]}">${cond[1]}</span></div>
   <div class="hcls"><span class="class-ico">${CLASS_ICON[h.cls]||''}</span>${c.name} · ${
-    Tx('Level {level} {levelPips}{levelReady}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1),levelReady:levelReady(h)?` <span class="lvl-ready" title="${Tx('Ready for Level {x}: raise it in the Roster',{x:h.level+2})}">↑</span>`:''})}</div>
+    Tx('Level {level} {levelBars}{levelReady}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1),levelReady:levelReady(h)?` <span class="lvl-ready" title="${Tx('Ready for Level {x}: raise it in the Roster',{x:h.level+2})}">↑</span>`:''})}</div>
   ${bars(h)}<div>${heroTags(h)}</div>
   ${opts.extra||''}</div></div>`; }

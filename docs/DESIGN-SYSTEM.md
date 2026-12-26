@@ -19,6 +19,8 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | `--on`, `--on-line`, `--main` | chosen: tint and amber line; letters of the main action |
 | `--mp` | padding of a window; headers and feet use it to reach the edges |
 
+| `--edge`, `--edge-t`, `--edge-b` | what every bar at the rim of the screen adds to its padding (sides, top, bottom; never a margin: lines and lit cells run to the rim), so nothing lies in a phone's round corners (owner, 2026-12). 0 except in fullscreen and the installed app on a touch screen. Those two look the same: write `:is(:fullscreen,.app-full)`, never `:fullscreen` alone |
+
 ## Parts (`js/ui-widgets.js`, painted in `css/base.css`)
 | Part | Builder | When |
 |---|---|---|
@@ -33,6 +35,8 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Cross | `uiX(act)` | closes a window or panel |
 | Window | `modal(html,bar,ask)` | in the village between the two bars, see "One frame" below. On an expedition and the title: below the whole top bar; on upright phones a sheet standing on the bottom edge, one that nearly reaches the top bar goes all the way (`winFill`). The map, pack and lantern hang from the top bar, as wide as the screen |
 | Notice | `#msg` (`showEvent`, `showGain`, `narrate`, `msgNote`, `guide`), `toast(msg)`, `.vguide` | whatever the game says: a strip from edge to edge standing on a bar or hanging from one, **never a floating box**. One rule in `css/base.css`; a screen decides only which bar. Bad news: red line, dark red tint |
+| Rank | `rankMarks(fill,{foe,at,say})`, `skillRanksHTML(skill,at)` | a **place** in the line: four dots, the same everywhere (skill bar, hero page, party; owner, 2026-12: no diamonds): gold 4·3·2·1 for the party, red 1·2·3·4 for the foes; filled = works there, half = so-so, hollow = not, white ring = the hero's place. Never bars |
+| Level | `levelBars(lvl,max,label)` | an **amount** out of a few (hero, gear and house level, danger): short bars. Never dots or diamonds (owner, 2026-12: ranks and levels looked the same) |
 | Scene label | `tagPlate(ctx,x,y,w,h,hover)` (`js/scene-plates.js`) | plate behind a door, object or way back on the canvas |
 
 Surfaces, rows, cells and state words are grouped selectors in one block of `css/base.css` ("Surfaces"): add a new class to the
