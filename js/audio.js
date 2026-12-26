@@ -55,13 +55,15 @@ function soundWake(){ if(!audio()||!MIX)return; soundGapsNew();
 document.addEventListener('visibilitychange',()=>{ if(!AC)return; if(document.hidden)soundSleep(); else soundWake(); });
 
 /** Holes in the sound: while the device does not keep up, the clock of the sound falls behind the real one. lost = seconds in all,
- *  bad = lately (it fades within a minute), low = the smallest difference of the two in the last look
- *  (single ones jump by the length of a buffer). */
+ *  bad = lately (it fades within a minute), low = the smallest difference of the two so far. The clock of the sound moves on by a
+ *  whole buffer at a time, so a look may find it behind by that much though nothing is lost: only more than a buffer is a hole
+ *  (small ones add up, for low stays where it was). */
 const GAPS={lost:0,bad:0,low:/** @type {number|null} */(null),win:/** @type {number[]} */([])};
 function soundGaps(){ const w=GAPS.win; w.push(performance.now()/1000-AC.currentTime); if(w.length<5)return;
- const low=Math.min(...w),more=GAPS.low===null?0:low-GAPS.low; GAPS.low=low; w.length=0;
- GAPS.bad*=.95; if(more>.012){ GAPS.lost+=more; GAPS.bad+=more; } // less is the clocks' own unrest
- const own=/** @type {any} */(AC).playbackStats; // where the browser counts holes itself, it must have seen some too
+ const low=Math.min(...w),more=GAPS.low===null?0:low-GAPS.low,own=/** @type {any} */(AC).playbackStats; w.length=0; GAPS.bad*=.95;
+ if(more>(AC.baseLatency||soundAhead())+.012){ GAPS.lost+=more; GAPS.bad+=more; GAPS.low=low; }
+ else GAPS.low=GAPS.low===null||more<0?low:GAPS.low+.0002; // two clocks never run quite alike
+ // where the browser counts holes itself, it must have seen some too
  if(GAPS.bad>.2&&(!own||own.underrunEvents>3))try{ localStorage.setItem(AHEAD_KEY,'1'); }catch(e){} }
 /** The clock of the sound stood still (Android freezes a page that is left, so no tick sees it) or the player was away: compare anew. */
 function soundGapsNew(){ GAPS.low=null; GAPS.win.length=0; }

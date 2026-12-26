@@ -8,11 +8,13 @@
 'use strict';
 const DSTAT_KEY='hollow-dev-stats';
 /** raf, last: the clock; deep, own, notes: the game's work since the last frame; before: that of the frame before (a picture painted
- *  in one frame is put on the screen at the end of it, so the next one comes late); laf: long frames as the browser saw them. */
+ *  in one frame is put on the screen at the end of it, so the next one comes late); laf: long frames as the browser saw them;
+ *  tap: the last touch [what, when]. */
 const DSTAT={on:false,raf:0,last:0,t0:0,timer:0,deep:0,own:0,notes:/** @type {any[]} */([]),before:/** @type {any[]} */([]),
  gaps:/** @type {number[]} */([]),owns:/** @type {number[]} */([]),beat:16.7,places:/** @type {Record<string,any>} */({}),
  work:/** @type {Record<string,number[]>} */({}),slices:/** @type {any[]} */([]),hits:/** @type {any[]} */([]),laf:/** @type {any[]} */([]),
- back:/** @type {Record<string,any>} */({}),cv:/** @type {WeakRef<HTMLCanvasElement>[]} */([]),look:/** @type {any} */(null)};
+ back:/** @type {Record<string,any>} */({}),cv:/** @type {WeakRef<HTMLCanvasElement>[]} */([]),look:/** @type {any} */(null),
+ tap:/** @type {[string,number]} */(['',-1e9])};
 /** The game's functions worth a name in the report: how to call the work, from the arguments. */
 const DSTAT_WORK=/** @type {Record<string,(a:any[])=>string>} */({
  drawScene:()=>'scene', pressRun:()=>'figures', stillPaint:a=>'painted '+dstatStill(a[0]),
@@ -38,13 +40,19 @@ function dstatTick(){ DSTAT.raf=requestAnimationFrame(dstatTick); dstatFrame(); 
  *  no work is booked to the wrong one. */
 function dstatFrame(){ const D=DSTAT,now=Number(document.timeline.currentTime),ms=now-D.last; if(!(ms>0))return; D.last=now;
  const own=D.own,notes=D.notes; D.own=0; D.notes=[];
- if(ms<2500&&!document.hidden){ const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(dstatLate(ms))S.late++;
+ if(ms<2500&&!document.hidden&&!DEVM.open){ // the drawer of the dev menu is not the game
+  const S=dstatSlice(now); S.n++; S.ms+=ms; S.own+=own; if(dstatLate(ms))S.late++;
   const k=dstatPlace(),P=D.places[k]||(D.places[k]={n:0,ms:0,own:0,late:0,hits:0,worst:0});
   P.n++; P.ms+=ms; P.own+=own; P.worst=Math.max(P.worst,ms); if(dstatLate(ms))P.late++;
   D.gaps.push(ms); D.owns.push(own); if(D.gaps.length>240){ D.gaps.shift(); D.owns.shift(); }
-  if(ms>Math.max(40,D.beat*2.5)){ P.hits++; D.hits.push({ms,own,k,d:EXP&&EXP.depth||0,t:now-ms,notes,before:D.before});
+  if(ms>Math.max(40,D.beat*2.5)){ P.hits++; D.hits.push({ms,own,k,d:EXP&&EXP.depth||0,t:now-ms,notes,before:D.before,
+    tap:now-D.tap[1]<ms+1000?`${Math.max(0,(now-ms-D.tap[1])/1000).toFixed(1)} s after ${D.tap[0]}`:''});
    if(D.hits.length>60)D.hits.splice(D.hits.reduce((m,h,i)=>h.ms<D.hits[m].ms?i:m,0),1); } }
  D.before=notes; }
+/** What a finger or a key touched, by the name of its action: a stutter right after it is the answer to it. */
+function dstatTouch(e){ const t=/** @type {HTMLElement} */(e.target),el=t.closest&&t.closest('[data-act]');
+ DSTAT.tap=[e.type==='keydown'?'key '+e.key:el?String(/** @type {HTMLElement} */(el).dataset.act):t.id?'#'+t.id:'the page',
+  Number(document.timeline.currentTime)]; }
 /** Is a frame of ms late? One of 60 a second never is, though a screen that changes between 60 and 120 shows some faster. */
 const dstatLate=ms=>ms>Math.max(DSTAT.beat,16.7)*1.5;
 /** The half minute the clock is in: does the phone get slower while it warms up? yard: how long the same bit of arithmetic takes. */
@@ -66,6 +74,7 @@ function dstatOn(on){ const D=DSTAT; if(D.on===on)return; D.on=on;
  try{ if(on)localStorage.setItem(DSTAT_KEY,'1'); else localStorage.removeItem(DSTAT_KEY); }catch(e){}
  let el=$('#dev-stats'); if(el)el.remove(); cancelAnimationFrame(D.raf); clearInterval(D.timer); if(D.look)D.look.disconnect(); D.look=null;
  dstatCanvas(on); dsndOn(on);
+ for(const n of ['pointerdown','keydown'])document[on?'addEventListener':'removeEventListener'](n,dstatTouch,true);
  if(!on){ for(const n of Object.keys(D.back))/** @type {any} */(window)[n]=D.back[n]; D.back={}; return; }
  dstatReset(); for(const n of Object.keys(DSTAT_WORK))dstatWrap(n,DSTAT_WORK[n]);
  try{ D.look=new PerformanceObserver(l=>{ D.laf.push(...l.getEntries()); if(D.laf.length>150)D.laf.splice(0,D.laf.length-150); });
@@ -118,7 +127,8 @@ function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {
  out.push('','WORST STUTTERS (ms: game code + page layout + painting / GPU)');
  for(const h of [...D.hits].sort((a,b)=>b.ms-a.ms).slice(0,16)){ const w=dstatWhy(h);
   out.push(line(`${h.ms.toFixed(0)}: ${w.code.toFixed(0)} + ${w.style.toFixed(0)} + ${w.rest.toFixed(0)}`,
-   `at ${sec(Math.max(0,h.t-D.t0))} s, ${h.k}, depth ${h.d}`,dstatNotes(h.notes)||'-','frame before: '+(dstatNotes(h.before)||'-'))); }
+   `at ${sec(Math.max(0,h.t-D.t0))} s, ${h.k}, depth ${h.d}${h.tap?', '+h.tap:''}`,
+   dstatNotes(h.notes)||'-','frame before: '+(dstatNotes(h.before)||'-'))); }
  out.push('','MOST WORK | times | ms in all | longest');
  for(const [n,[c,ms,max]] of Object.entries(D.work).sort((a,b)=>b[1][1]-a[1][1]).slice(0,14))out.push(line(n,c,ms,max.toFixed(1)));
  return [...out,...dsndReport()].join('\n'); }

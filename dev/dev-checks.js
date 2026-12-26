@@ -530,6 +530,14 @@
     await step('combat: the belt offers only items that help now, once per turn', combatItemsCheck);
     await step('expedition: menu at every screen size and portrait staging', expeditionLayoutCheck);
     await step('sound: every place and fight has its air and its music; the levels are kept', soundCheck);
+    await step('sound: a clock that moves on by whole buffers is no hole, a lost stretch is one', () => {
+      const ac = AC, keep = { ...GAPS }, T = [.9, .5, .7, .99, .8, .1, .3, .05, .6, .2]; let gone = 0, i = 0; // T: how far into its buffer a look falls
+      const look = n => { while (n--) soundGaps(); };
+      try { AC = /** @type {any} */ ({ baseLatency: .04, playbackStats: { underrunEvents: 0 }, get currentTime() { return performance.now() / 1000 - gone - .04 * T[i++ % 10]; } });
+        Object.assign(GAPS, { lost: 0, bad: 0, low: null, win: [] }); look(300); if (GAPS.lost) return 'holes in a perfect sound: ' + GAPS.lost;
+        gone = .15; look(10); if (GAPS.lost < .1 || GAPS.lost > .2) return 'a hole of .15 s is told as ' + GAPS.lost;
+        const was = GAPS.lost; look(100); return GAPS.lost === was || 'told twice: ' + GAPS.lost;
+      } finally { AC = ac; Object.assign(GAPS, keep, { low: null, win: [] }); } });
   }
 
   async function combatItemsCheck() {

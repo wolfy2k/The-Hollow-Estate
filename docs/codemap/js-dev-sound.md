@@ -1,4 +1,4 @@
-# js/dev-sound.js · 68 lines
+# js/dev-sound.js · 76 lines
 The sound part of the developer menu's report (js/dev-stats.js, on while "Stats on screen" is on): holes in the sound, ticks in
-Consts: DSND:10
-Functions: dsndNow:13 dsndCount:15 dsndScene:17 dsndTicks:20 dsndLook:26 dsndWrap:35 dsndReset:42 dsndOn:44 dsndTone:48 dsndReport:53
+Consts: DSND:11
+Functions: dsndNow:15 dsndCount:17 dsndScene:19 dsndTicks:23 dsndLook:29 dsndWrap:42 dsndReset:49 dsndOn:51 dsndTone:55 dsndReport:60

@@ -5,9 +5,11 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-/** tap: the ear at the very end of the mixer; asked: effect -> when it was asked for; past: the last effects [name, time];
+/** tap: the ear at the very end of the mixer, bed: one at the beds alone; fire: ticks that were theirs;
+ *  asked: effect -> when it was asked for; past: the last effects [name, time];
  *  holes, ticks: [time, seconds or count, where]; tone: was the test tone played. */
-const DSND={timer:0,tap:/** @type {any} */(null),of:/** @type {any} */(null),t0:0,lost:0,peak:0,press:0,n:0,late:0,worst:0,none:0,
+const DSND={timer:0,tap:/** @type {any} */(null),bed:/** @type {any} */(null),fire:0,
+ of:/** @type {any} */(null),t0:0,lost:0,peak:0,press:0,n:0,late:0,worst:0,none:0,
  asked:/** @type {Record<string,number>} */({}),past:/** @type {[string,number][]} */([]),back:/** @type {Record<string,any>} */({}),
  holes:/** @type {any[]} */([]),ticks:/** @type {any[]} */([]),tone:0};
 const dsndNow=()=>(performance.now()-DSND.t0)/1000;
@@ -16,18 +18,23 @@ function dsndCount(){ const s=AC&&/** @type {any} */(AC).playbackStats; return s
 /** What sounds just now, in one line. */
 function dsndScene(){ const M=MUS.now; return `${dstatPlace()} · music ${M?M.name:'-'}${MUS.mood.size?' ('+[...MUS.mood].join(' ')+')':''}`
  +` · beds ${Object.keys(_beds).join(' ')||'-'} · room ${MIX?MIX.space||'-':'-'} · making ${bakeBusy}, waiting ${bakeLine.length}`; }
-/** Clicks in the signal itself: a jump that stands far above its neighbourhood (each stretch of 2 ms against the 80 around it). */
-function dsndTicks(x){ const n=96,k=Math.floor((x.length-2)/n),e=new Float32Array(k); let ticks=0;
+/** Clicks in the signal itself: a jump that stands far above its neighbourhood (each stretch of 2 ms against the 80 around it).
+ *  Where they are, in stretches. */
+function dsndTicks(x){ const n=96,k=Math.floor((x.length-2)/n),e=new Float32Array(k),ticks=/** @type {number[]} */([]);
  for(let i=0;i<k;i++){ let m=0; for(let j=i*n;j<i*n+n;j++)m=Math.max(m,Math.abs(x[j]-2*x[j+1]+x[j+2])); e[i]=m; }
  for(let i=0;i<k;i++){ if(e[i]<.004)continue; const near=[...e.slice(Math.max(0,i-20),i+21)].sort((a,b)=>a-b);
-  if(e[i]>12*near[near.length>>1]){ ticks++; i+=12; } }
+  if(e[i]>12*near[near.length>>1]){ ticks.push(i); i+=12; } }
  return ticks; }
 /** Twice a second. */
 function dsndLook(){ const D=DSND; if(!AC||!MIX||AC.state!=='running')return;
- if(D.of!==MIX){ D.of=MIX; D.tap=AC.createAnalyser(); D.tap.fftSize=32768; MIX.last.connect(D.tap); D.lost=GAPS.lost; return; }
- const all=new Float32Array(32768); D.tap.getFloatTimeDomainData(all); const x=all.subarray(32768-Math.floor(AC.sampleRate/2));
+ if(D.of!==MIX){ D.of=MIX; const ear=from=>{ const a=AC.createAnalyser(); a.fftSize=32768; from.connect(a); return a; };
+  D.tap=ear(MIX.last); D.bed=ear(MIX.amb.dry); D.lost=GAPS.lost; return; }
+ const hear=ear=>{ const all=new Float32Array(32768); ear.getFloatTimeDomainData(all);
+  return all.subarray(32768-Math.floor(AC.sampleRate/2)); },x=hear(D.tap);
  for(const v of x)D.peak=Math.max(D.peak,Math.abs(v)); D.press=Math.min(D.press,MIX.lim.reduction);
- const c=dsndTicks(x); if(c)D.ticks.push([dsndNow(),c,D.past.slice(-3).map(p=>p[0]).join(' ')+' | '+dsndScene()]);
+ const own=dsndTicks(x),bed=own.length?dsndTicks(hear(D.bed)):[]; // a camp fire crackles: no fault (6 stretches: the limiter)
+ const c=own.filter(i=>!bed.some(j=>Math.abs(i-j)<=6)).length; D.fire+=own.length-c;
+ if(c)D.ticks.push([dsndNow(),c,D.past.slice(-3).map(p=>p[0]).join(' ')+' | '+dsndScene()]);
  if(GAPS.lost>D.lost+.004)D.holes.push([dsndNow(),GAPS.lost-D.lost,dsndScene()]); D.lost=GAPS.lost;
  for(const L of [D.ticks,D.holes])if(L.length>40)L.shift();
  for(const k in D.asked)if(performance.now()-D.asked[k]>1000){ D.none++; delete D.asked[k]; } }
@@ -39,10 +46,10 @@ function dsndWrap(on){ const D=DSND,w=/** @type {any} */(window);
   const was=_sndAt[name]; ask(name,o); if(muted||!AC||_sndAt[name]===was||SND_FAR.has(name))delete D.asked[name]; };
  w.playBuf=(e,bus,o)=>{ const t=e&&D.asked[e.name]; if(bus==='sfx'&&t){ const ms=performance.now()-t; delete D.asked[e.name];
   if(ms>30){ D.late++; D.worst=Math.max(D.worst,ms); } } return play(e,bus,o); }; }
-function dsndReset(){ Object.assign(DSND,{t0:performance.now(),lost:GAPS.lost,peak:0,press:0,n:0,late:0,worst:0,none:0,asked:{},past:[],
- holes:[],ticks:[],tone:0}); }
+function dsndReset(){ Object.assign(DSND,{t0:performance.now(),lost:GAPS.lost,peak:0,press:0,n:0,late:0,worst:0,none:0,fire:0,
+ asked:{},past:[],holes:[],ticks:[],tone:0}); }
 function dsndOn(on){ const D=DSND; clearInterval(D.timer); D.timer=0; if(on===!!D.back.sfxPlay)return; dsndWrap(on);
- if(D.tap){ try{ MIX.last.disconnect(D.tap); }catch(e){} } D.tap=D.of=null; if(!on)return; dsndReset();
+ if(D.tap){ try{ MIX.last.disconnect(D.tap); MIX.amb.dry.disconnect(D.bed); }catch(e){} } D.tap=D.bed=D.of=null; if(!on)return; dsndReset();
  D.timer=window.setInterval(dsndLook,500); }
 /** A plain tone through the same way out: if even this crackles, the device does not keep up, whatever the game plays. */
 function dsndTone(){ if(!audio()||!MIX)return; DSND.tone++;
@@ -56,7 +63,8 @@ function dsndReport(){ const D=DSND,A=/** @type {any} */(AC),ms=v=>v===undefined
   ms(A.outputLatency)} · music ${soundLevel('music')}, effects ${soundLevel('sfx')} · longer buffer ${
   soundAhead()===SOUND_AHEAD[1]?'yes':'no'}`,
   `holes: ${(D.holes.reduce((s,h)=>s+h[1],0)*1000).toFixed(0)} ms since measuring, ${(GAPS.lost*1000).toFixed(0)} ms since the start${
-   c?` (the browser counts ${c[0]}, ${ms(c[1])})`:''} · ticks in the sound itself: ${D.ticks.reduce((s,h)=>s+h[1],0)}`,
+   c?` (the browser counts ${c[0]}, ${ms(c[1])})`:''} · ticks in the sound itself: ${D.ticks.reduce((s,h)=>s+h[1],0)}${
+   D.fire?` (and ${D.fire} of the fire and the wind, as they should be)`:''}`,
   `loudest ${D.peak.toFixed(2)} · limiter pressed ${D.press.toFixed(1)} dB · worker ${_plWorker?'yes':'no'} · failed ${_failed.size}`
    +` · test tone ${D.tone}x`,
   `effects: ${D.n} asked for, ${D.late} came late (worst ${D.worst.toFixed(0)} ms), ${D.none} never came`];
