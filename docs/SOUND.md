@@ -32,10 +32,18 @@ effects by their *loudest* column: a hit -19, a crit or a death -14 to -16, a cl
 then move its `v` by the difference (6 dB = twice). To hear a theme in the game: `?devmenu=1`, Dev, Music.
 
 ## The music
-One tune, a waltz (**D F A | Bb A | G E C# | D**), and every place has its own way of playing it: a music box for the title and the manor, a warm dance
-in the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the mine, horn and voices on
-the summit, a danse macabre in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is in D or close to it
-(mine E, summit A, boss C), and pitched effects are in D, so nothing clashes.
+**Owner's taste: atmosphere before melody.** Pass, manor and mine were liked at once; the first title, village and road ("just melodies") were not
+and were rewritten. What makes the difference, for every piece outside a fight:
+- long low strings (`str`) and voices (`choir`) carry it, one chord a bar or slower, 48 to 58 beats a minute;
+- the tune is a few notes, far away (`v` under .3, `wet` .7 to 1, to one side), then bars of nothing; never a whole melody up front;
+- plucked notes fall alone and ring out; no accompaniment figure that goes round (no oom-pah-pah) under a tune;
+- a short section `C` of almost nothing between the others;
+- measured with `npm run sound -- --secs=60`: *side* over 30 %, *centre* under about 750 Hz.
+
+One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
+voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
+mine, horn and voices on the summit, a danse macabre in fights. Bosses have organ, choir and the opening of the medieval *Dies irae*. Everything is
+in D or close to it (camp F, mine E, summit A, boss C), and pitched effects are in D, so nothing clashes.
 
 Between two passes of a theme there is silence (`rest`): the wind and the house need room too. Fights have none. A theme that comes back goes on where
 it was left. After a fight the world is silent for a few seconds first. Players with `p` do not always join in; with `when` only in a mood: `dark`

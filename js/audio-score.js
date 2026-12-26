@@ -13,79 +13,62 @@ const noteMidi=s=>{ const m=/^([A-G])([#b]?)(\d)$/.exec(s); return m?NOTE_AT[m[1
 const gallop=(a,b,c)=>`!${a} ?${a} ?${a} !${b} ?${a} ?${a} !${a} ?${a} ${b} !${c} ?${a} ${b}`;
 /** The march of a boss (16 steps). */
 const march=(a,b,c)=>`!${a} ?${a} ?${a} ${a} !${b} ?${a} ?${a} ${a} !${a} ?${a} ${b} ?${a} !${c} ?${b} ${a} ?${b}`;
-/** Bass and two chords of a waltz (6 steps). */
-const oompah=(b,c)=>`${b}:2/5 ?${c}:2 ?${c}:2`;
 /** Up and down a chord (6 or 8 steps). */
 const arp6=(a,b,c,d)=>`${a}:1/5 ?${b}:1/4 ${c}:1/4 ${d}:1/4 ?${c}:1/3 ?${b}:1/2`;
 const arp8=(a,b,c,d,e)=>`${a}:1/7 ?${b}:1/5 ${c}:1/5 ?${d}:1/5 ${e}:1/5 ?${d}:1/4 ${c}:1/3 ?${b}:1/2`;
 const phrases=(...a)=>a.join(' | ');
-const WALTZ_PAD='D3+A3+F4:6 | Bb2+F3+D4:6 | A2+E3+C#4:6 | D3+A3+D4:6 | F2+C3+A3:6 | C3+G3+E4:6 | Bb2+F3+D4:6 | A2+E3+C#4:6 | '
- +'D3+A3+F4:6 | G2+D3+Bb3:6 | A2+E3+G3:6 | Bb2+F3+D4:6 | G2+D3+Bb3:6 | A2+F3+D4:6 | A2+E3+C#4:6 | D3+A3+D4:6';
-const WALTZ_HAND=phrases(...[['D3','A3+D4'],['Bb2','F3+D4'],['A2','G3+C#4'],['D3','A3+D4'],['F2','C3+A3'],['C3','G3+E4'],['Bb2','F3+D4'],
- ['A2','E3+C#4'],
- ['D3','A3+F4'],['G2','D3+Bb3'],['A2','G3+C#4'],['Bb2','F3+D4'],['G2','D3+Bb3'],['A2','F3+D4'],['A2','G3+C#4']].map(([b,c])=>oompah(b,
-  c)),'D3:2/6 A3:2/4 D4:2');
-const GREEN_HAND=phrases(...['D3 A3 D4 F4','G2 D3 B3 D4','D3 A3 D4 F4','C3 G3 C4 E4','D3 A3 D4 F4','G2 D3 B3 D4','C3 G3 C4 E4',
- 'D3 A3 D4 F4'].map(c=>{ const [a,b,d,e]=c.split(' '); return arp6(a,b,d,e); }));
 
 /** Theme: vol = loudness of the whole (measure it: npm run sound), bpm = beats a minute, sub = steps a beat, bar = steps a bar,
  *  form = the order of its sections, rest = seconds of silence after the form (null = never). P = its players: i instrument, v loudness,
  *  pan, wet = share of the reverb, p = how likely it joins in a section, when = only in this mood: 'dark' little light, 'danger'
  *  somebody is close to death, 'calm' nobody fell last week. S = the sections: a line of notes for each player. */
 const THEMES=/** @type {Record<string,any>} */({
- title:{vol:1.14,bpm:78,sub:2,bar:6,form:['A','B','A2'],rest:[4,8],
-  P:{box:{i:'box',v:.5,pan:.12,wet:.5},hand:{i:'lute',v:.36,pan:-.25,wet:.3},pad:{i:'str',v:.3,wet:.5},choir:{i:'choir',v:.3,pan:.1,
-   wet:.7},solo:{i:'viol',v:.36,pan:-.1,wet:.5}},
-  S:{A:{box:'D5:2 F5:2 A5:2 | !Bb5:4 A5:2 | G5:2 E5:2 C#5:2 | D5:6 | F5:2 A5:2 C6:2 | G5:4 E5:2 | A5:2 F5:2 D5:2 | E5:6 | '
-    +'D5:2 F5:2 A5:2 | !D6:4 Bb5:2 | A5:2 G5:2 E5:2 | F5:4 D5:2 | G5:2 Bb5:2 D6:2 | A5:4 F5:2 | E5:2 G5:2 C#5:2 | D5:6',hand:WALTZ_HAND},
-   B:{solo:'D5:4 F5:2 | C5:4 A4:2 | Bb4:4 D5:2 | A4:6 | G4:4 Bb4:2 | F4:4 A4:2 | E4:4 G4:2 | C#4:4 E4:2',
-    pad:'Bb2+F3+D4:6 | F2+C3+A3:6 | G2+D3+Bb3:6 | D3+A3+F4:6 | Eb3+Bb3+G4:6 | D3+A3+F4:6 | A2+E3+C#4:6 | A2+E3+G3:6',
-    hand:phrases(arp6('Bb2','F3','D4','F4'),arp6('F2','C3','A3','C4'),arp6('G2','D3','Bb3','D4'),arp6('D3','A3','D4','F4'),arp6('Eb3',
-     'Bb3','Eb4','G4'),
-     arp6('D3','A3','D4','F4'),arp6('A2','E3','A3','C#4'),arp6('A2','G3','C#4','E4'))},
-   A2:{box:'D5:2 F5:2 A5:2 | !Bb5:4 A5:2 | G5:2 E5:2 C#5:2 | D5:6 | F5:2 A5:2 C6:2 | G5:4 E5:2 | A5:2 F5:2 D5:2 | E5:6 | '
-    +'D5:2 F5:2 A5:2 | !D6:4 Bb5:2 | A5:2 G5:2 E5:2 | F5:4 D5:2 | G5:2 Bb5:2 D6:2 | A5:4 F5:2 | E5:2 G5:2 C#5:2 | D5:6/9',
-     hand:WALTZ_HAND,pad:WALTZ_PAD,
-    choir:'A4:6 | Bb4:6 | G4:6 | F4:6 | A4:6 | G4:6 | F4:6 | E4:6 | F4:6 | G4:6 | E4:6 | F4:6 | D4:6 | F4:6 | E4:6 | D4:6'}}},
+ /* the title: the waltz as a memory, far away over the snow */
+ title:{vol:1,bpm:52,sub:2,bar:6,form:['A','C','B','C'],rest:[5,10],
+  P:{box:{i:'box',v:.26,pan:.35,wet:1},horn:{i:'horn',v:.2,pan:-.3,wet:1},low:{i:'str',v:.27,wet:.6},choir:{i:'choir',v:.2,pan:-.1,
+   wet:.9},toll:{i:'toll',v:.12,pan:.2,wet:1}},
+  S:{A:{toll:'D3:6/18 | .:6 | % | % | D3:6/18 | .:6 | % | %',
+    box:'.:6 | .:6 | D5:2 F5:2 A5:2 | !Bb5:4 A5:2 | .:6 | .:6 | .:6 | G5:2 E5:2 C#5:2',
+    low:'D2+A2:6 | % | D2+Bb2:6 | D2+A2:6 | G2+D3:6 | D2+A2:6 | Bb2+F3:6 | A2+E3:6',
+    choir:'.:6 | % | % | D4+A3:6 | D4+Bb3:6 | D4+A3:6 | F4+D4:6 | E4+C#4:6'},
+   B:{horn:'D3:2 F3:2 A3:2 | Bb3:4 A3:2 | .:6 | .:6 | G3:2 E3:2 C#3:2 | D3:6 | .:6 | .:6',
+    low:'Bb2+F3:6 | G2+D3:6 | Eb2+Bb2:6 | D2+A2:6 | A2+E3:6 | D2+A2:6 | C2+G2:6 | A2+E3:6',
+    choir:'F4+D4:6 | D4+Bb3:6 | G4+Eb4:6 | F4+D4:6 | E4+C#4:6 | D4+A3:6 | E4+C4:6 | E4+C#4:6',
+    box:'.:6 | .:6 | .:4 ?G5:2 | ?F5:6 | .:6 | .:6 | .:4 ?G5:2 | ?A5:6'},
+   C:{low:'D2+A2:6 | % | D2+Bb2:6 | % | D2+A2:6 | %',choir:'D4:6 | .:6 | F4+Bb3:6 | .:6 | E4+A3:6 | .:6',
+    box:'.:6 | .:2 ?A5:4 | .:6 | .:4 ?D5:2 | .:6 | .:6'}}},
 
- /* the waltz in a warm mode, as people hum it at work */
- village:{vol:.89,bpm:62,sub:3,bar:6,form:['A','B','A2','C'],rest:[14,30],
-  P:{lead:{i:'viol',v:.3,pan:.2,wet:.35,when:'calm'},reed:{i:'flute',v:.26,pan:-.15,wet:.45,p:.7},hand:{i:'lute',v:.42,pan:-.2,wet:.25},
-   drone:{i:'gurdy',v:.11,pan:.3,wet:.3,when:'calm'},
-   pad:{i:'str',v:.17,wet:.4},drum:{i:'drum',v:.16,wet:.2,p:.6,when:'calm'}},
-  S:{A:{lead:'D4:2 F4 A4:3 | B4:2 A4 G4:3 | A4:2 G4 F4:2 G4 | E4:3 C4:3 | D4:2 F4 A4:3 | B4:2 C5 D5:3 | C5:2 A4 G4:2 E4 | D4:6',
-    hand:GREEN_HAND,drone:'D3+A3:6/7 | % | % | . . . . . . | D3+A3:6/7 | % | . . . . . . | D3+A3:6',
-    drum:'x . o x . o | % | % | x . o x o o | x . o x . o | % | % | x . . . . .'},
-   B:{reed:'C5:2 A4 F4 G4 A4 | G4:2 E4 C4:3 | F4:2 E4 D4 E4 F4 | G4:3 B4:3 | C5:2 A4 C5:3 | D5:2 B4 G4:3 | A4:2 E4 F4 E4 C4 | D4:6',
-    hand:phrases(arp6('F2','C3','A3','C4'),arp6('C3','G3','C4','E4'),arp6('D3','A3','D4','F4'),arp6('G2','D3','B3','D4'),arp6('F2','C3',
-     'A3','C4'),arp6('G2','D3','B3','D4'),
-     arp6('A2','E3','A3','C4'),arp6('D3','A3','D4','F4')),pad:'F3+C4:6 | E3+C4:6 | F3+D4:6 | D3+B3:6 | F3+C4:6 | G3+B3:6 | E3+C4:6 | '
-      +'D3+A3:6'},
-   A2:{lead:'A4:2 D5 F5:3 | D5:2 C5 B4:3 | A4:2 B4 C5:2 A4 | G4:3 E4:3 | F4:2 A4 D5:3 | E5:2 D5 B4:3 | C5:2 A4 G4:2 E4 | D4:6',
-    reed:'D4:3 F4:3 | G4:3 D4:3 | F4:6 | E4:3 G4:3 | A4:3 F4:3 | G4:6 | E4:3 C4:3 | D4:6',
-    hand:GREEN_HAND,drone:'D3+A3:6/7 | % | % | . . . . . . | D3+A3:6/7 | % | . . . . . . | D3+A3:6',
-    drum:'x . o x . o | % | % | x . o x o o | x . o x . o | % | % | x . . . . .'},
-   C:{hand:'D3:1/6 A3 D4 F4 A4:2 | G2:1/6 D3 B3 D4 G4:2 | F2:1/6 C3 A3 C4 F4:2 | C3:1/6 G3 C4 E4 G4:2 | D3:1/6 A3 D4 F4 A4:2 | '
-    +'D3+A3+D4:6',pad:'A3+F4:6 | B3+G4:6 | A3+C4:6 | G3+E4:6 | A3+D4:6 | A3+D4:6'}}},
+ /* the village: smoke over the roofs, people humming behind the walls */
+ village:{vol:1,bpm:52,sub:2,bar:8,form:['A','C','B','C'],rest:[10,24],
+  P:{low:{i:'str',v:.25,wet:.6},hum:{i:'choir',v:.2,pan:-.1,wet:.9},hand:{i:'lute',v:.24,pan:-.3,wet:.7},
+   lead:{i:'viol',v:.13,pan:.3,wet:1,when:'calm'},toll:{i:'toll',v:.1,pan:.4,wet:1}},
+  S:{A:{low:'D2+A2:8 | % | C2+G2:8 | G2+D3:8 | D2+A2:8 | F2+C3:8 | C2+G2:8 | D2+A2:8',
+    hum:'.:8 | F4+A3:8 | E4+G3:8 | D4+B3:8 | .:8 | C4+A3:8 | E4+G3:8 | D4+A3:8',
+    hand:'D3:2/8 A3:2/6 E4:4/8 | .:8 | .:8 | G2:2/8 D3:2/6 B3:4/8 | .:8 | .:8 | .:4 ?G3:2/6 ?C4:2/6 | .:8',
+    toll:'.:8 | % | % | % | D3:8/16 | .:8 | % | %'},
+   B:{lead:'D4:4 F4:4 | A4:8 | B4:3 A4:1 G4:4 | .:8 | A4:4 G4:4 | F4:4 E4:4 | C4:4 E4:4 | D4:8',
+    low:'D2+A2:8 | F2+C3:8 | G2+D3:8 | % | F2+C3:8 | D2+A2:8 | C2+G2:8 | D2+A2:8',
+    hum:'D4+A3:8 | C4+A3:8 | D4+B3:8 | % | C4+A3:8 | D4+A3:8 | E4+G3:8 | D4+A3:8',
+    hand:'.:8 | % | % | G2:2/8 D3:2/6 B3:4/8 | .:8 | % | % | D3:2/8 A3:2/6 F4:4/8'},
+   C:{low:'D2+A2:8 | % | G2+D3:8 | % | D2+A2:8 | %',hum:'D4:8 | .:8 | D4+B3:8 | .:8 | E4+A3:8 | .:8',
+    hand:'.:8 | .:2 ?A3:2/6 ?E4:4/6 | .:8 | .:4 ?D4:4/8 | .:8 | .:8',toll:'.:8 | % | D3:8/16 | .:8 | % | %'}}},
 
- /* walking: few notes, much air */
- road:{vol:.97,bpm:60,sub:2,bar:8,form:['A','C','B','C'],rest:[10,24],
-  P:{call:{i:'flute',v:.32,pan:.25,wet:.8},solo:{i:'viol',v:.3,pan:-.2,wet:.6},hand:{i:'lute',v:.34,pan:-.25,wet:.35},low:{i:'str',
-   v:.22,wet:.5},fear:{i:'trem',v:.12,wet:.6,when:'dark'}},
-  S:{A:{call:'.:8 | D4:2 F4:2 A4:4 | !Bb4:3 A4:1 G4:4 | .:8 | E4:2 G4:2 A4:4 | C5:3 Bb4:1 A4:4 | G4:2 E4:2 D4:4 | .:8',
-    hand:phrases(arp8('D3','A3','D4','E4','F4'),'%',arp8('G2','D3','Bb3','D4','G4'),arp8('D3','A3','D4','E4','F4'),arp8('C3','G3','C4',
-     'D4','E4'),arp8('F2','C3','A3','C4','F4'),
-     'C3 ?G3 C4 ?E4 D3 ?A3 D4 ?A3',arp8('D3','A3','D4','E4','F4')),
-    low:'D2+A2:8 | % | D2+Bb2:8 | D2+A2:8 | C2+G2:8 | F2+C3:8 | C2+G2:4 D2+A2:4 | D2+A2:8',
-     fear:'.:8 | A4+Bb4:8 | .:8 | .:8 | .:8 | G#4+A4:8 | .:8 | .:8'},
-   B:{solo:'D5:6 C5:2 | C5:4 A4:4 | Bb4:6 A4:2 | A4:4 F4:4 | G4:6 F4:2 | F4:4 D4:4 | E4:4 C#4:4 | D4:8',
-    low:'Bb2+F3+D4:8 | F2+C3+A3:8 | G2+D3+Bb3:8 | D3+A3+D4:8 | Eb3+Bb3:8 | Bb2+F3:8 | A2+E3:8 | D3+A3:8',
-    hand:phrases(arp8('Bb2','F3','Bb3','D4','F4'),arp8('F2','C3','F3','A3','C4'),arp8('G2','D3','G3','Bb3','D4'),arp8('D3','A3','D4','E4',
-     'F4'),arp8('Eb3','Bb3','Eb4','F4','G4'),
-     arp8('Bb2','F3','Bb3','D4','F4'),arp8('A2','E3','A3','C#4','E4'),'D3:1/8 A3:1/7 D4:6'),
-      fear:'.:8 | % | A4+Bb4:8 | .:8 | .:8 | % | G#4+A4:8 | .:8'},
-   C:{hand:'D3:2/8 A3:2/6 E4:4 | .:8 | G2:2/8 D3:2/6 Bb3:4 | .:8 | D3:2/8 A3:2/6 F4:4 | .:8',
-    low:'D2+A2:8 | % | G2+D3:8 | % | D2+A2:8 | %'}}},
+ /* the road: snow and distance; somebody plays, too far to say where */
+ road:{vol:1,bpm:48,sub:2,bar:8,form:['A','C','B','C'],rest:[8,20],
+  P:{low:{i:'str',v:.27,wet:.6},call:{i:'flute',v:.12,pan:.45,wet:1},hum:{i:'choir',v:.17,pan:-.15,wet:1},
+   hand:{i:'lute',v:.22,pan:-.35,wet:.8},gran:{i:'drum',v:.15,wet:.9},fear:{i:'trem',v:.13,wet:.6,when:'dark'}},
+  S:{A:{low:'D2+A2:8 | % | D2+Bb2:8 | % | C2+G2:8 | % | D2+A2:8 | %',
+    call:'.:8 | .:4 D4:2 F4:2 | A4:8 | .:8 | .:8 | .:2 G4:2 E4:4 | D4:8 | .:8',
+    hum:'.:8 | % | F4+D4:8 | % | E4+C4:8 | .:8 | D4+A3:8 | .:8',
+    hand:'D3:4/8 A3:4/8 | .:8 | .:8 | Bb2:2/8 F3:2/6 D4:4/8 | .:8 | .:8 | .:8 | D3:2/8 A3:2/6 E4:4/8',
+    fear:'.:8 | A4+Bb4:8 | .:8 | % | % | G#4+A4:8 | .:8 | %'},
+   B:{low:'Bb2+F3:8 | F2+C3:8 | G2+D3:8 | D2+A2:8 | Eb2+Bb2:8 | % | A2+E3:8 | D2+A2:8',
+    hum:'F4+D4:8 | C4+A3:8 | D4+Bb3:8 | D4+A3:8 | G4+Bb3:8 | % | E4+A3:8 | D4+A3:8',
+    call:'.:8 | % | .:4 Bb4:4 | A4:8 | .:8 | .:4 ?G4:4 | ?E4:8 | .:8',
+    hand:'Bb2:2/8 F3:2/6 D4:4/8 | .:8 | % | % | Eb3:2/8 Bb3:6/8 | .:8 | % | D3:2/8 A3:2/6 E4:4/8',
+    gran:'x:8 | .:8 | % | % | x:8 | .:8 | % | %',fear:'.:8 | % | A4+Bb4:8 | .:8 | % | % | G#4+A4:8 | .:8'},
+   C:{low:'D2+A2:8 | % | C2+G2:8 | D2+A2:8',hum:'.:8 | % | E4+G3:8 | D4+A3:8',hand:'.:8 | ?D4:2/8 ?A4:6/8 | .:8 | %',
+    gran:'x:8 | .:8 | x:8 | .:8'}}},
 
  /* far up the road: the same walk, and something walks along */
  pass:{vol:.90,bpm:54,sub:2,bar:8,form:['A','B','A','C'],rest:[8,20],
@@ -100,20 +83,18 @@ const THEMES=/** @type {Record<string,any>} */({
     low:'D2+A2:8 | G2+D3:8 | Eb2+Bb2:8 | D2+A2:8 | C2+G2:8 | A2+E3:8'},
    C:{low:'D2+A2:8 | Eb2+Bb2:8 | D2+A2:8 | E2+Bb2:8',gran:'x:8 | .:8 | x:8 | .:8'}}},
 
- /* by the fire: the waltz in the major, one lute */
- camp:{vol:1.00,bpm:70,sub:2,bar:6,form:['A','B','A'],rest:[12,24],
-  P:{hand:{i:'lute',v:.5,pan:-.1,wet:.25},tune:{i:'lute',v:.5,pan:.15,wet:.3},reed:{i:'flute',v:.2,pan:.25,wet:.5,p:.6},pad:{i:'str',
-   v:.15,wet:.5,p:.7}},
-  S:{A:{tune:'F4:2 A4:2 C5:2 | D5:4 C5:2 | Bb4:2 G4:2 E4:2 | F4:6 | A4:2 D5:2 F5:2 | E5:4 C5:2 | D5:2 Bb4:2 G4:2 | C5:6 | '
-   +'F4:2 A4:2 C5:2 | F5:4 D5:2 | C5:2 A4:2 F4:2 | G4:4 E4:2 | '
-     +'F4:2 A4:2 D5:2 | Bb4:4 G4:2 | E4:2 G4:2 E4:2 | F4:6',
-    hand:phrases(...[['F2','C3+A3'],['Bb2','F3+D4'],['C3','G3+Bb3'],['F2','C3+A3'],['D3','A3+D4'],['A2','E3+C4'],['G2','D3+Bb3'],['C3',
-     'G3+E4'],['F2','C3+A3'],['Bb2','F3+D4'],['F2','C3+A3'],
-     ['C3','G3+Bb3'],['D3','A3+D4'],['G2','D3+Bb3'],['C3','G3+Bb3']].map(([b,c])=>oompah(b,c)),'F2:2/6 C3:2/4 A3:2')},
-   B:{reed:'A4:4 C5:2 | Bb4:4 A4:2 | G4:4 Bb4:2 | A4:6 | F4:4 A4:2 | G4:4 F4:2 | E4:4 G4:2 | C4:6',
-    hand:phrases(arp6('F2','C3','A3','C4'),arp6('G2','D3','Bb3','D4'),arp6('C3','G3','Bb3','E4'),arp6('F2','C3','A3','C4'),arp6('D3','A3',
-     'D4','F4'),arp6('Bb2','F3','Bb3','D4'),arp6('C3','G3','C4','E4'),
-     'C3:1/6 G3:1/5 Bb3:1/4 C4:3'),pad:'C3+A3:6 | D3+Bb3:6 | E3+Bb3:6 | F3+A3:6 | F3+D4:6 | D3+Bb3:6 | E3+C4:6 | E3+Bb3:6'}}},
+ /* by the fire: the waltz in the major, a few strings at a time, and the warmth around them */
+ camp:{vol:1,bpm:50,sub:2,bar:6,form:['A','B','A'],rest:[12,24],
+  P:{low:{i:'str',v:.23,wet:.6},hum:{i:'choir',v:.17,pan:-.1,wet:.9},tune:{i:'lute',v:.27,pan:.2,wet:.7},hand:{i:'lute',v:.24,pan:-.3,
+   wet:.7}},
+  S:{A:{tune:'F4:2/6 A4:2/5 C5:2/6 | D5:4/6 C5:2/6 | .:6 | % | Bb4:2/5 G4:2/5 E4:2/5 | F4:6/9 | .:6 | %',
+    low:'F2+C3:6 | Bb2+F3:6 | F2+C3:6 | % | C3+G3:6 | F2+C3:6 | D2+A2:6 | %',
+    hum:'.:6 | D4+F3:6 | C4+A3:6 | % | E4+G3:6 | C4+A3:6 | F4+A3:6 | %',
+    hand:'.:6 | % | F2:2/6 C3:2/6 A3:2/6 | .:6 | % | % | D3:2/6 A3:2/6 E4:2/8 | .:6'},
+   B:{low:'Bb2+F3:6 | F2+C3:6 | G2+D3:6 | D2+A2:6 | Bb2+F3:6 | F2+C3:6 | C3+G3:6 | %',
+    hum:'F4+D4:6 | C4+A3:6 | D4+Bb3:6 | D4+A3:6 | F4+D4:6 | F4+C4:6 | F4+C4:6 | E4+C4:6',
+    tune:'.:6 | .:4 A4:2/6 | .:6 | F4:2/6 A4:2/5 D5:2/6 | .:6 | C5:4/6 A4:2/5 | G4:6/9 | .:6',
+    hand:'Bb2:2/6 F3:2/6 D4:2/8 | .:6 | G2:2/6 D3:2/6 Bb3:2/8 | .:6 | % | % | % | C3:2/6 G3:2/6 E4:2/8'}}},
 
  /* the manor: a music box somewhere upstairs still knows the waltz, most of it */
  estate:{vol:1.01,bpm:58,sub:2,bar:6,form:['A','C','B','C'],rest:[8,18],

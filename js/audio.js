@@ -124,7 +124,7 @@ function playBuf(e,bus,o={}){ if(!e||!e.buf||!audible())return null;
 /** The reverbs: length, how dark they are (Hz at the start and the end of the tail), level, first echoes [seconds, loudness]. */
 const SPACES={
  open:{sec:1.8,lp:[2600,500],v:.9,echo:[[.19,.5],[.37,.34],[.61,.2]]},   // snow swallows it, the ridge answers
- yard:{sec:1.2,lp:[3400,900],v:.95,echo:[[.04,.6],[.075,.4]]},          // between the houses
+ vale:{sec:2.8,lp:[2800,480],v:1.2,echo:[[.045,.5],[.16,.45],[.34,.3]]}, // a valley with houses, snow all around
  hall:{sec:3,lp:[4200,700],v:1.3,echo:[[.021,.7],[.034,.6],[.055,.5]]},  // the manor
  cave:{sec:3.8,lp:[3000,420],v:1.5,echo:[[.05,.7],[.13,.6],[.27,.42],[.45,.3]]}};
 /** The tail of a room: hissing that dies away and darkens, and the first echoes before it; the two sides differ. */
