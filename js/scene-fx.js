@@ -32,7 +32,7 @@ const IMG={};
  // the map village's houses, gate, camps and locations: unloaded, they popped in late on the first visit
  ...[...VBUILD.map(b=>b.img),...Object.entries(VLEVEL_ART).flatMap(([id,ls])=>ls.map(n=>`v-${id}-${n}`)),
   ...Object.values(VLOC_ART),...Object.values(WORKSITES).map(w=>w.img),
-  'v-gate','v-gate-port','v-camp','v-rumour'].map(n=>`assets/${n}.webp`),
+  'v-gate','v-gate-port','v-camp','v-camp-cold','v-rumour'].map(n=>`assets/${n}.webp`),
  'assets/place-coach.webp','assets/place-tavern.webp','assets/place-abbey.webp','assets/place-sanitarium.webp',
  'assets/place-smith.webp','assets/place-guild.webp','assets/place-graveyard.webp',
  ...Object.values(CLASSES).map(c=>c.img),...Object.values(ENEMIES).map(e=>e.img)]

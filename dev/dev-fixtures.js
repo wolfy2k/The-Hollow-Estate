@@ -48,7 +48,7 @@
     if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
     visitCome(k);
   }
-  /** ?fixture=village[&visit=who&mood=won|boss|death|lost&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&visit=who&mood=won|boss|death|lost&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -71,6 +71,8 @@
     if (p.job) jobFixture(String(p.job));
     if (p.visit) visitFixture(String(p.visit));
     if (p.mood) moodFixture(String(p.mood));
+    if (p.fell) String(p.fell).split(',').forEach((at, i, all) => { const h = newHero('knight'); // crosses on the way: camps from the gate, or a place
+      G.graveyard.push({ name: h.name, cls: h.cls, level: 1, week: G.week - (all.length - i), cause: 'The winter collects.', at: Number.isNaN(+at) ? at : +at }); });
     UI.vBuild = !!(p.build || p.tray || p.sel || p.place);
     UI.vTray = !!p.tray; UI.vSel = p.sel || null; UI.vPlace = p.place || null; UI.vScroll = [0, 0];
     await waitFor(() => !!vSnowReady(), 2000);

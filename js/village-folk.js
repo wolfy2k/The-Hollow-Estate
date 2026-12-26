@@ -35,16 +35,20 @@ function villageHero(id){ if(_vSwallow||UI.vBuild)return; heroDetail(id); }
 
 /** Free plots inside the graveyard fence, % of the v-graveyard art (filled newest first). */
 const VGRAVE_SLOTS=[[50,62],[60,66],[69,58],[45,72],[56,77],[66,71],[76,64],[40,62]];
+/** A carved gothic cross; `fresh` = with a votive candle at its foot. */
+function vCrossSVG(fresh){ return '<svg viewBox="0 0 14 20" aria-hidden="true">'
+ +'<ellipse cx="7" cy="18.4" rx="5.2" ry="1.4" fill="rgba(214,230,248,.75)"/>'
+ +'<path d="M5.4 18V7.6H1.8V4.8h3.6V1.2h3.2v3.6h3.6v2.8H8.6V18Z" fill="#8d97a5" stroke="#080d16" stroke-width="1.1"/>'
+ +'<path d="M2 4.8h3.4M8.6 4.8h3.4M5.4 1.2h3.2" stroke="#eef4fc" stroke-width="1.1"/>'
+ +(fresh?'<rect x="9.6" y="14.6" width="1.8" height="3.2" fill="#f0e2c4" stroke="#080d16" stroke-width=".5"/>'
+  +'<circle cx="10.5" cy="13.8" r="1" fill="#ffc45c"/>':'')+'</svg>'; }
+/** What a cross says on hover. */
+const vCrossTitle=d=>`${esc(d.name)} · ${Tx('fell in week {n}',{n:d.week})}`;
 /** One carved gothic cross per fallen hero (latest eight), named on hover; recent fallen have a lit votive candle. */
 function villageGravesHTML(){ const fallen=G.graveyard.slice(-VGRAVE_SLOTS.length).reverse();
  if(!fallen.length)return '';
  const items=fallen.map((d,i)=>{ const [x,y]=VGRAVE_SLOTS[i],fresh=d.week>=G.week-1;
-  return `<i class="vgrave${fresh?' fresh':''}" style="left:${x}%;top:${y}%" title="${esc(d.name)} · ${Tx('fell in week {n}',{n:d.week})}">`
-   +'<svg viewBox="0 0 14 20" aria-hidden="true"><ellipse cx="7" cy="18.4" rx="5.2" ry="1.4" fill="rgba(214,230,248,.75)"/>'
-   +'<path d="M5.4 18V7.6H1.8V4.8h3.6V1.2h3.2v3.6h3.6v2.8H8.6V18Z" fill="#8d97a5" stroke="#080d16" stroke-width="1.1"/>'
-   +'<path d="M2 4.8h3.4M8.6 4.8h3.4M5.4 1.2h3.2" stroke="#eef4fc" stroke-width="1.1"/>'
-   +(fresh?'<rect x="9.6" y="14.6" width="1.8" height="3.2" fill="#f0e2c4" stroke="#080d16" stroke-width=".5"/>'
-    +'<circle cx="10.5" cy="13.8" r="1" fill="#ffc45c"/>':'')+'</svg></i>'; });
+  return `<i class="vgrave${fresh?' fresh':''}" style="left:${x}%;top:${y}%" title="${vCrossTitle(d)}">${vCrossSVG(fresh)}</i>`; });
  return `<span class="vgraves">${items.join('')}${villageMournersHTML()}</span>`; }
 
 /** Draft horse tied by the stable fence + waiting recruits on the snowy apron beside the stagecoach (clear of the nameplate). */

@@ -22,6 +22,10 @@ function campDepthOf(k,map=EXP&&EXP.map){
 function stretchOf(depth,map=EXP&&EXP.map){ let k=0; while(campDepthOf(k+1,map)<=depth)k++; return k; }
 /** Camp number of a depth (0 when the depth is not a camp junction). */
 function campAtDepth(depth,map=EXP&&EXP.map){ const k=stretchOf(depth,map); return depth>0&&campDepthOf(k,map)===depth?k:0; }
+/** Where a hero falls now, for the cross on the village map: on the road in camps from the gate (3.4 = past Camp 3),
+ *  else the id of the place. */
+function fellAt(){ if(!isExterior()){ const l=missionLocation(mission()); return l?l.id:undefined; }
+ const p=stretchPos(EXP.depth||0); return +(p.st+(p.len?Math.min(.99,p.k/p.len):0)).toFixed(2); }
 /** Steps walked this run (depth gained since the run's starting camp): what the heirloom trickle counts. */
 function extStepsWalked(){ return Math.max(0,(EXP.maxDepth||EXP.depth||0)-campDepthOf(EXP.startCamp||0)); }
 /** Where the party is on the stretch to the next camp: how far along it (k) of its whole length (len, the calm way). */

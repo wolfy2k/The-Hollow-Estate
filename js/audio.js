@@ -58,6 +58,13 @@ Object.assign(SFX,{
  virtue:()=>{tone(523,.6,'sine',.09);setTimeout(()=>tone(784,.8,'sine',.09),140);setTimeout(()=>tone(1046,1,'sine',.07),300)},
  heart:()=>{tone(58,.16,'sine',.22,-12);setTimeout(()=>tone(52,.13,'sine',.16,-10),190)},
  trap:()=>{noise(.2,.3,900);tone(1200,.25,'square',.06,-700)},
+ /** A wolf far away: rises, holds, sinks; v = how near, k = the voice. */
+ howl:(v=1,k=1)=>{ if(muted||!audio())return; const t=AC.currentTime,o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();
+  o.type='triangle'; f.type='lowpass'; f.frequency.value=780; const p=o.frequency;
+  p.setValueAtTime(265*k,t); p.exponentialRampToValueAtTime(455*k,t+.55); p.linearRampToValueAtTime(470*k,t+1.2);
+  p.linearRampToValueAtTime(440*k,t+1.9); p.exponentialRampToValueAtTime(250*k,t+2.9);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.035*v,t+.5); g.gain.setValueAtTime(.035*v,t+1.8);
+  g.gain.exponentialRampToValueAtTime(.0001,t+3); o.connect(f).connect(g).connect(AC.destination); o.start(t); o.stop(t+3.05); },
  fanfare:()=>{tone(784,.5,'triangle',.08);setTimeout(()=>tone(1047,.5,'triangle',.08),160);setTimeout(()=>tone(1568,1.2,'triangle',.09),330)},
  sparkle:()=>{tone(1568,.18,'sine',.06);setTimeout(()=>tone(2093,.24,'sine',.05),80);setTimeout(()=>tone(2637,.3,'sine',.04),170)}
 });

@@ -51,8 +51,8 @@ function villageLaneRoute(P){
  return null; }
 
 /** Keyframes that walk a route at `speed` cells/s: position, depth (nearer houses occlude), smooth door fade, facing.
- *  `fin`: how many cells the fade-in takes (a long one = emerging out of the night haze rather than popping in). */
-function villageWalkFrames(geo,pts,speed,fade,fin=.36){
+ *  `fin`, `fout`: how many cells the fades take (a long one = emerging out of the night haze rather than popping in). */
+function villageWalkFrames(geo,pts,speed,fade,fin=.36,fout=.36){
  const cs=geo.cs,arc=villageArc(pts),L=arc[arc.length-1],n=Math.max(8,Math.round(L/.22)),frames=[],flips=[],rows=[];
  // start facing the way the route first really heads sideways; every turn after that is an instant mirror (two keyframes
  // at the same offset), never a scaleX tween through 0 that would turn the figure over like a sheet of paper
@@ -60,7 +60,7 @@ function villageWalkFrames(geo,pts,speed,fade,fin=.36){
  let seg=1,face=face0,lastX=pts[0][0];
  for(let i=0;i<=n;i++){ const d=L*i/n; while(seg<arc.length-1&&arc[seg]<d)seg++;
   const k=(d-arc[seg-1])/Math.max(1e-6,arc[seg]-arc[seg-1]),[a,b]=[pts[seg-1],pts[seg]];
-  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d/fin,fade&&fade[1]?1e9:(L-d)/.36),0,1);
+  const x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k,op=clamp(Math.min(fade&&fade[0]?1e9:d/fin,fade&&fade[1]?1e9:(L-d)/fout),0,1);
   frames.push({transform:`translate(${(x*cs).toFixed(1)}px,${(y*cs).toFixed(1)}px)`,offset:i/n,opacity:+op.toFixed(2)});
   const z=10+Math.max(0,Math.floor(y-VMARGIN-1.45)); if(!rows.length||rows[rows.length-1][1]!==z)rows.push([i/n,z]);
   if(Math.abs(x-lastX)>.1){ const f=x>lastX?1:-1; if(f!==face){ flips.push([i/n,face],[i/n,f]); face=f; } lastX=x; } }
@@ -79,7 +79,7 @@ function villagePickWalker(){ const tot=VWALK_KINDS.reduce((a,k)=>a+k.w,0); let 
 /** Put one figure on a route (`delay` < 0 starts mid-stride; `delay` > 0 trails behind as a follower). `c`, `v`: the look of a
  *  villager who walks on after a stop (village-doings.js), else drawn by lot. */
 function villageWalkOne(w,geo,pts,o,delay,gen){
- const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin),h=o.hero;
+ const {frames,dur,flips,face0,rows}=villageWalkFrames(geo,pts,o.sp,o.fade,o.fin,o.fout),h=o.hero;
  const c=o.c||VWALK_CLOAKS[FRI(0,VWALK_CLOAKS.length-1)],v=o.v??FRI(0,5),art=o.svg||(h?villageHeroSVG(h.cls):villageWalkerSVG(o.kind,c,v));
  const gl=h?villageHeroLight(h.cls):villageWalkerLight(o.kind,v),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
  const d=delay<0?Math.max(-dur*.82,delay):delay;
@@ -124,6 +124,7 @@ function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(
  *  3.8-8.2 s (up to villageWalkMax). */
 function villageWalkers(geo){
  villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
+ villageWilds(geo,gen);
  const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
