@@ -175,7 +175,7 @@ const THEMES=/** @type {Record<string,any>} */({
     fear:'A4+Bb4:12 | % | % | %'}}},
 
  /* a boss: an organ as wide as the hall, heavy steps, and the old chant of the day of wrath */
- boss:{vol:.71,bpm:94,sub:4,bar:16,form:['O','A','B','C'],rest:null,
+ boss:{vol:.6,bpm:94,sub:4,bar:16,form:['O','A','B','C'],rest:null,
   P:{organ:{i:'organ',v:.3,wet:.7},low:{i:'str',v:.32,wet:.5},horn:{i:'horn',v:.26,pan:.3,wet:.9},choir:{i:'choir',v:.46,wet:.9},
    left:{i:'stac',v:.36,pan:-.75,wet:.4},right:{i:'stac',v:.33,pan:.75,wet:.4},drum:{i:'drum',v:.31,wet:.65},
    toll:{i:'toll',v:.24,pan:-.2,wet:1},dread:{i:'trem',v:.13,wet:.6},fear:{i:'trem',v:.17,wet:.4,when:'danger'}},

@@ -19,74 +19,53 @@ function plucked(m,sec,strings,eq){ const f=noteHz(m),rate=24000,raw=AC.createBu
  return offline(sec,1,rate,B=>{ let out=B.gain(1,B.env(0,sec,{v:1,a:.001,hold:sec*.6}));
   for(const [hz,db,q] of eq){ const n=B.filt('peaking',hz,q,out); n.gain.value=db; out=n; }
   const s=B.c.createBufferSource(); s.buffer=raw; s.connect(out); s.start(0); }).then(b=>levelled(b,.24)); }
-/** A held note: `draw(bench, frequency, seconds, ear)`, repeated from LOOP[0] to LOOP[1] without a seam. `wide`: a whole section of
- *  players, rendered once for each ear. */
-const LOOP=[1.6,4.2];
-const held=(draw,wide=false)=>(m,e)=>{ e.loop=LOOP; const d=LOOP[1]+.05;
- return offline(d,wide?2:1,24000,B=>{ for(const x of wide?[-.85,.85]:[0])draw(B,noteHz(m),d,wide?B.side(x):B.c.destination); })
-  .then(b=>levelled(b&&loopSeam(b,LOOP[0],LOOP[1],1.2),.17)); };
+/** A held note is repeated from LOOP[0] to LOOP[1] without a seam. */
+const LOOP=[1.6,4.2],looped=b=>levelled(b&&loopSeam(b,LOOP[0],LOOP[1],1.2),.17);
+/** Held by measured players (js/audio-players.js): `who` = their name, or a function of the pitch that names them. */
+const heldBy=(who,o={})=>(m,e,d)=>{ e.loop=LOOP; return playerAsk(playerJob(typeof who==='string'?who:who(m),m,{d,...o})).then(looped); };
+/** Held, drawn from theory: `draw(bench, frequency, seconds)`. */
+const held=draw=>(m,e)=>{ e.loop=LOOP; const d=LOOP[1]+.05; return offline(d,1,24000,B=>draw(B,noteHz(m),d)).then(looped); };
+/** The strings of an orchestra by pitch; struck ones too. */
+const strOf=m=>m<34?'bass':m<=58?'cello':m<=70?'viola':'violins';
 /** Resonances of a body on the way to `out`: [Hz, dB, narrowness]. Returns where the sound goes in. */
 function bodyEq(B,list,out){ for(const [hz,db,q] of list){ const n=B.filt('peaking',hz,q||1,out); n.gain.value=db; out=n; } return out; }
 /** n bows, throats or pipes a little apart: `cents` wide, each with its own vibrato. */
 function chorus(B,f,d,n,cents,out,o={}){ for(let i=0;i<n;i++)
  B.ton(FR(0,.03),f,d,{type:'sawtooth',v:1/n,a:o.a||.2,hold:d,det:(i/(n-1||1)-.5)*2*cents+FR(-2,2),vib:[FR(4.6,6.2),o.vib||6],out}); }
-/** What each drum of the battery is: 'x' the deep one, 'o' the light one. */
-const DRUMS={x:B=>{ B.ton(0,98,.55,{v:.9,to:47,bend:.16}); B.ton(0,176,.16,{v:.3,to:110}); B.hiss(0,.05,900,{v:.5,q:.7});
-  B.hiss(0,.3,220,{type:'lowpass',v:.35}); },
- o:B=>{ B.ton(0,196,.2,{v:.6,to:130}); B.hiss(0,.07,1700,{v:.5,q:.8}); B.hiss(0,.02,4200,{v:.25}); }};
-/* The held instruments, one drawing each. */
-function drawStr(B,f,d,ear){ const out=bodyEq(B,[[290,4],[1100,2]],B.filt('lowpass',clamp(f*5,700,3000),.4,ear));
- chorus(B,f,d,5,11,out,{a:.3,vib:7}); B.hiss(0,d,clamp(f*6,800,3000),{q:.8,v:.012,a:.4,hold:d,out:ear}); }
-function drawTrem(B,f,d,ear){ const am=B.gain(.55,ear),l=B.c.createOscillator(),g=B.gain(.45,/** @type {any} */(am.gain));
- l.frequency.value=100/13; l.connect(g); l.start(0); // whole beats in the loop
- chorus(B,f,d,4,9,B.filt('lowpass',clamp(f*4,900,2600),.5,am),{a:.05}); }
-function drawViol(B,f,d){ const out=bodyEq(B,[[290,5,2],[480,4,2],[1150,4,1.6],[2700,5,1.4]],B.filt('lowpass',4200,.4));
- const s=B.ton(0,f,d,{type:'sawtooth',v:.5,a:.05,hold:d,out}),l=B.c.createOscillator(),g=B.c.createGain(); l.frequency.value=5.4;
- g.gain.setValueAtTime(0,.22); g.gain.linearRampToValueAtTime(17,.8); l.connect(g).connect(s.detune); l.start(0); // vibrato comes late
- B.hiss(0,.09,f*5,{q:.9,v:.09,a:.02,out}); B.hiss(0,d,2600,{q:.7,v:.012,a:.1,hold:d,out}); }
+/* A held instrument nobody recorded for us. */
 function drawGurdy(B,f,d){ const out=bodyEq(B,[[950,8,2],[2300,7,2]],B.filt('highpass',160,.5));
  chorus(B,f,d,3,5,out,{a:.04,vib:3}); B.ton(0,f*2,d,{type:'square',v:.08,a:.04,hold:d,out}); }
-function drawFlute(B,f,d){ [[1,1],[2,.22],[3,.1],[4,.03]].forEach(([k,v])=>B.ton(0,f*k,d,{v:v*.5,a:.06,hold:d,vib:[4.9,9]}));
- B.hiss(0,d,f*2,{q:3,v:.05,a:.05,hold:d}); B.hiss(0,.08,f*3,{q:1.5,v:.12,a:.015}); }
-function drawHorn(B,f,d){ const lp=B.filt('lowpass',f*2,.8),p=lp.frequency; p.setValueAtTime(f*1.5,0);
- p.linearRampToValueAtTime(f*5.5,.14); p.linearRampToValueAtTime(f*3.4,.6); chorus(B,f,d,3,5,bodyEq(B,[[460,4,1.2]],lp),{a:.045,vib:4}); }
-function drawChoir(B,f,d,ear){ for(const [hz,v,q] of [[480,1,4],[860,.6,6],[2550,.16,7],[3300,.08,8]])
-  chorus(B,f,d,4,13,B.filt('bandpass',hz,q,B.gain(v*2,ear)),{a:.35,vib:18});
- chorus(B,f,d,3,9,B.filt('lowpass',f*1.4,.5,B.gain(.5,ear)),{a:.35,vib:14}); B.hiss(0,d,1500,{q:.7,v:.012,a:.4,hold:d,out:ear}); }
-function drawOrgan(B,f,d,ear){ for(const [k,v] of [[1,1],[2,.7],[3,.35],[4,.4],[6,.16],[8,.16]])for(const c of [-3,3])
-  if(f*k<9000)B.ton(0,f*k,d,{v:v*.16,a:.05,hold:d,det:c+FR(-1,1),out:ear});
- chorus(B,f,d,2,4,B.filt('lowpass',1100,.5,B.gain(.35,ear)),{a:.05,vib:1}); }
-/** Short strokes of low strings. */
-function stroke(B,m){ const f=noteHz(m),lp=B.filt('lowpass',f*12,.8,B.env(0,.62,{v:1,a:.008,hold:.07})),p=lp.frequency;
- p.setValueAtTime(clamp(f*14,900,3600),0); p.exponentialRampToValueAtTime(clamp(f*4,320,1200),.35);
- chorus(B,f,.7,5,12,lp,{a:.008}); chorus(B,f*2,.7,3,9,lp,{a:.008}); B.hiss(0,.04,1500,{v:.5,q:.8}); }
 function comb(B,m){ const f=noteHz(m); B.ring(0,f,2.7,.4,[[1,1,1],[2.004,.13,.5],[3.01,.09,.32],[5.42,.07,.1]]);
  B.ring(0,f*1.003,2.2,.12,[[1,1,1]]); B.hiss(0,.012,3400,{v:.12}); }
 /** Strings of the plucked instruments: a lute (pairs of strings), a harpsichord, a cimbalom. */
 const luteStr=m=>[{det:-3,ring:3.2-m*.02,bright:.42,pick:.18},{det:4,ring:2.9-m*.02,bright:.36,pick:.23,v:.3}];
 const harpStr=[{ring:2.4,bright:.95,pick:.09},{oct:2,ring:1.6,bright:.9,pick:.12,v:.2}];
 const cimbStr=[{det:-5,ring:4,bright:.8,pick:.11},{ring:4.4,bright:.75,pick:.13},{det:6,ring:3.8,bright:.8,pick:.12}];
-/** Instruments: step = half tones between two rendered notes, make(midi, entry), swell = seconds a note takes to come, rel = to end,
- *  slack = how unevenly it is played (seconds). */
+/** Instruments: step = half tones between two rendered notes, make(midi, entry, strength, take), swell = seconds a note takes to come,
+ *  rel = to end, slack = how unevenly it is played (seconds), takes = how many versions of a stroke there are (then "!" is struck hard). */
 const INST=/** @type {Record<string,any>} */({
  lute:{step:3,rel:.35,slack:.012,make:m=>plucked(m,3,luteStr(m),[[190,5,1.2],[430,2,1.4],[2600,-4,.8]])},
  harp:{step:3,rel:.12,slack:.006,make:m=>plucked(m,2.6,harpStr,[[320,-3,1],[2400,5,1],[4200,3,1]])},
  cimb:{step:3,rel:.6,slack:.01,make:m=>plucked(m,3.6,cimbStr,[[700,3,1],[2000,3,.9]])},
  box:{step:4,rel:1.2,slack:.014,make:m=>offline(2.8,1,24000,B=>comb(B,m)).then(b=>levelled(b,.2))},
- str:{step:4,rel:.7,swell:.35,slack:.02,make:held(drawStr,true)},
- trem:{step:4,rel:.5,swell:.6,slack:.02,make:held(drawTrem,true)},
- viol:{step:3,rel:.16,swell:.09,slack:.016,make:held(drawViol)},
+ str:{step:4,rel:.7,swell:.35,slack:.02,make:heldBy(strOf,{wide:1})},
+ bass:{step:4,rel:.6,swell:.2,slack:.02,make:heldBy('bass',{wide:.4})},
+ trem:{step:4,rel:.5,swell:.6,slack:.02,make:heldBy(strOf,{wide:1,trem:.75})},
+ viol:{step:3,rel:.16,swell:.04,slack:.016,make:heldBy('violin')},
  gurdy:{step:4,rel:.1,swell:.05,slack:.01,make:held(drawGurdy)},
- flute:{step:4,rel:.14,swell:.07,slack:.02,make:held(drawFlute)},
- horn:{step:4,rel:.22,swell:.06,slack:.014,make:held(drawHorn)},
- choir:{step:4,rel:.8,swell:.4,slack:.03,make:held(drawChoir,true)},
- organ:{step:4,rel:.3,swell:.05,slack:.004,make:held(drawOrgan,true)},
- stac:{step:4,rel:.12,slack:.007,make:m=>offline(.75,1,24000,B=>stroke(B,m)).then(b=>levelled(b,.24))},
+ flute:{step:4,rel:.14,swell:.04,slack:.02,make:heldBy('flute')},
+ horn:{step:3,rel:.22,swell:.03,slack:.014,make:heldBy('horn')},
+ choir:{step:4,rel:.8,swell:.4,slack:.03,make:heldBy('choir',{wide:1})},
+ organ:{step:4,rel:.3,swell:.03,slack:.004,make:heldBy(m=>m<38?'pedal':'organ')},
+ stac:{step:3,rel:.12,slack:.007,takes:2,
+  make:(m,e,d,t)=>playerAsk(playerJob(m<36?'bassHit':'celloHit',m,{d,t,sec:.9})).then(b=>levelled(b,.24))},
  toll:{step:5,rel:3,slack:0,make:m=>offline(5,1,24000,B=>B.ring(0,noteHz(m),4.8,.2,P_BELL)).then(b=>levelled(b,.2))},
- drum:{rel:1,slack:.006,make:k=>offline(.7,1,32000,DRUMS[k]).then(b=>levelled(b,.3))}});
-/** The rendered note nearest to `n`, and how much faster it must run: [entry, rate]. */
-function instNote(id,n,soon=false){ const I=INST[id],z=I.step?Math.round(n/I.step)*I.step:n;
- return [bake('note|'+id+z,e=>I.make(z,e),soon),I.step?Math.pow(2,(n-z)/12):1]; }
+ drum:{rel:1,slack:.006,takes:2,make:(k,e,d)=>playerAsk(drumJob(k==='x'?'big':'tenor',{d})).then(b=>levelled(b,.3))}});
+/** The rendered note nearest to `n`, and how much faster it must run: [entry, rate]. d = strength (0 soft, 1 hard), t = take. */
+function instNote(id,n,soon=false,d=0,t=0){ const I=INST[id],z=I.step?Math.round(n/I.step)*I.step:n;
+ return [bake('note|'+id+z+(d?'!':'')+(t?'~'+t:''),e=>I.make(z,e,d,t),soon),I.step?Math.pow(2,(n-z)/12):1]; }
+/** How hard a player strikes this note: held ones as their chair says (THEMES: hard), struck ones as it is written ("!"). */
+const noteForce=(P,ev)=>INST[P.i].takes?+(ev.v>1.1):+!!P.hard;
 
 /* ---- The player ---- */
 /** now = the theme that sounds, wait = the one that will once its notes are rendered, at = where each theme was left, mood = see
@@ -100,8 +79,9 @@ function scoreRead(name){ if(_read[name])return _read[name]; const T=THEMES[name
   T.bar); S[s].parts[p]=b; S[s].n=Math.max(S[s].n,b.length); } }
  return _read[name]=S; }
 /** Every note a theme needs, lined up in the bakery. Returns the entries. */
-function musicWarm(name,soon=false){ const T=THEMES[name],S=scoreRead(name),out=new Set(),inst=p=>T.P[p].i;
- for(const s in S)for(const p in S[s].parts)for(const ev of S[s].parts[p].flat())for(const n of ev.notes)out.add(instNote(inst(p),n)[0]);
+function musicWarm(name,soon=false){ const T=THEMES[name],S=scoreRead(name),out=new Set();
+ for(const s in S)for(const p in S[s].parts)for(const ev of S[s].parts[p].flat())for(const n of ev.notes)
+  for(let t=0;t<(INST[T.P[p].i].takes||1);t++)out.add(instNote(T.P[p].i,n,false,noteForce(T.P[p],ev),t)[0]);
  const all=[...out]; if(soon){ const w=all.filter(e=>!e.buf&&bakeLine.includes(e)); bakeLine=[...w,...bakeLine.filter(e=>!w.includes(e))]; }
  return all; }
 /** Notes of places long left are thrown away once all fill more than NOTE_MB: they are quickly rendered again. */
@@ -121,7 +101,8 @@ function musicSeat(name){ const T=THEMES[name],out=AC.createGain(),wet=AC.create
   end.connect(out); end.connect(w).connect(wet); seats[p]=g; }
  return {name,T,S:scoreRead(name),out,wet,seats,sec:MUS.at[name]||0,bar:0,t:0,cast:null,over:false}; }
 /** One note. */
-function musicNote(M,P,seat,ev,n,t,step){ const I=INST[P.i],[e,rate]=instNote(P.i,n,true); if(!e.buf)return;
+function musicNote(M,P,seat,ev,n,t,step){ const I=INST[P.i],t0=I.takes?(M.take=(M.take||0)+1)%I.takes:0,[e,rate]=instNote(P.i,n,true,
+  noteForce(P,ev),t0); if(!e.buf)return;
  const s=AC.createBufferSource(),g=AC.createGain(),at=Math.max(AC.currentTime,t+FR(-1,1)*I.slack),end=at+ev.hold*step,v=ev.v*FR(.86,
   1.04),p=g.gain;
  s.buffer=e.buf; s.playbackRate.value=rate; if(e.loop){ s.loop=true; s.loopStart=e.loop[0]; s.loopEnd=e.loop[1]; }
