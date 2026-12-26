@@ -42,6 +42,7 @@ function fsSupported(){ const el=document.documentElement;
 function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
 /** The installed app (manifest.webmanifest) already fills the screen: no button there. Asked once: later our own fullscreen matches too. */
 const fsApp=matchMedia('(display-mode: fullscreen)').matches;
+if(fsApp)document.documentElement.classList.add('app-full'); // :fullscreen does not match there; the bars look the same in both
 function fsAvailable(){ return !!fsElement()||(!fsApp&&!fsRealFailed&&fsSupported()&&!fsWebview()); }
 function fsOn(){ return !!fsElement(); }
 function fsLabel(on){ return on?Tx('Exit fullscreen'):Tx('Fullscreen'); }
