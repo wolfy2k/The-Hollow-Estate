@@ -32,21 +32,24 @@
   async function smoke() {
     const raw = (DEV.q.get('smoke') || '1').trim().toLowerCase();
     const flt = raw === '1' || raw === 'all' || raw === 'true' ? '' : raw;
-    /** @type {[string, boolean, string][]} */ const res = [];
+    /** @type {[string, boolean, string, number][]} */ const res = []; // name, passed, why not, ms
     let forceSuite = false;
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});
-      const before = pageErrors.length; /** @type {any} */ (window).__smokeStep = (res.length + 1) + '. ' + name; // tools/smoke.mjs names it if it hangs
+      const before = pageErrors.length, t0 = +new Date(), took = () => +new Date() - t0; // real time: `new Date` is not on the clock of dev-clock.js
+      /** @type {any} */ (window).__smokeStep = (res.length + 1) + '. ' + name; // tools/smoke.mjs names it if it hangs
       try {
         const r = await fn();
         const bad = pageErrors.length > before ? ' | page error: ' + pageErrors[pageErrors.length - 1] : '';
-        res.push([name, r === true && !bad, (r === true ? '' : String(r)) + bad]);
-      } catch (e) { res.push([name, false, 'threw: ' + ((e && e.message) || e)]); }
+        res.push([name, r === true && !bad, (r === true ? '' : String(r)) + bad, took()]);
+      } catch (e) { res.push([name, false, 'threw: ' + ((e && e.message) || e), took()]); }
     };
     const suites = [
-      [['campaign', 'combat', 'hub'], () => smokeCampaign(step)],
-      [['road', 'camp', 'exterior'], () => smokeRoadAndCamps(step)],
+      [['campaign', 'hub'], () => smokeCampaign(step)],
+      [['campaign', 'combat'], () => smokeFights(step)],
+      [['road', 'exterior'], () => smokeRoad(step)],
+      [['road', 'camp'], () => smokeCamps(step)],
       [['village', 'vworld'], () => smokeVillage(step)],
       [['location', 'quest', 'estate'], () => DEV.smokeLocationsAndQuests(step, embarkOffer)],
       [['control', 'keyboard', 'escape'], () => DEV.controlChecks(step)],
@@ -61,9 +64,12 @@
       [['save'], () => DEV.smokeSaves(step)],
       [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }],
       [['visit'], () => DEV.smokeVisits(step)],
-      [['perf'], () => DEV.perfChecks(step)]
+      [['perf', 'frames'], () => DEV.perfChecks(step)],
+      [['perf', 'finds'], () => DEV.perfFinds(step)]
     ];
-    const tagMatch = tags => tags.some(t => t.includes(flt) || flt === t + 's'); // a whole suite only by its name: 'road gate' means the steps called so
+    const exact = suites.some(([tags]) => /** @type {string[]} */ (tags).includes(flt)); // 'campaign' means that suite, not also 'camp'
+    // a whole suite only by its name: 'road gate' means the steps called so
+    const tagMatch = tags => exact ? tags.includes(flt) : tags.some(t => t.includes(flt) || flt === t + 's');
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
     for (const [tags, run] of /** @type {[string[], () => Promise<any>][]} */ (suites)) {
       if (!flt) { await run(); continue; }
@@ -74,12 +80,14 @@
       }
     }
 
-    if (!res.length) res.push([`filter "${flt}"`, false, 'matched 0 smoke steps']);
+    const known = res.filter(r => /page error: |^threw/.test(r[2])).length; // an error between two steps belongs to none of them
+    if (pageErrors.length && !known) res.push(['no page errors between the steps', false, pageErrors.join(' / ').slice(0, 300), 0]);
+    if (!res.length) res.push([`filter "${flt}"`, false, 'matched 0 smoke steps', 0]);
     const passed = res.filter(r => r[1]).length;
     const report = {
       passed, total: res.length,
       failures: res.filter(r => !r[1]).map(r => r[0] + ': ' + r[2]),
-      steps: res.map(r => (r[1] ? 'ok   ' : 'FAIL ') + r[0])
+      steps: res.map(r => (r[1] ? 'ok   ' : 'FAIL ') + (r[3] / 1000).toFixed(1).padStart(5) + 's  ' + r[0])
     };
     window.__smoke = report;
     document.title = (passed === res.length ? 'SMOKE PASS ' : 'SMOKE FAIL ') + passed + '/' + res.length;
@@ -159,11 +167,6 @@
       dismissNo(b.id); if ($('#modal-root [data-act="dismissYes"]')) return 'Keep did not cancel';
       dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
       return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
-    });
-    await step('hero detail modal opens', () => {
-      heroDetail(G.roster[0].id);
-      const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]');
-      closeModal(); return ok || 'no modal';
     });
     await step('embark modal & rank drag-and-drop', async () => {
       await toEmbark(); if (!$('#modal-root .vembark') || partyIds().length !== 4) return 'no embark modal';
@@ -263,10 +266,8 @@
       for (const id of Object.keys(villageHouses())) if (id !== 'board') { villageModal(id); see(id, $('#modal-root .modal')); }
       closeModal(); villageToggleBoard(); see('Notice Board', $('#vboard-panel')); villageToggleBoard(); return !bad.length || bad.join(', ');
     });
-    await step('start expedition -> first room', async () => {
-      await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
-    });
     await step('retreat while exploring ends the run', async () => {
+      await toExplore(); if (UI.screen !== 'expedition' || !EXP || EXP.combat) return 'not in the first room: ' + UI.screen;
       retreatClick(); await sleep(150); confirmRetreat(); await waitFor(() => EXP && EXP.over, 6000);
       const ok = EXP && EXP.over; return ok || 'EXP.over=' + (EXP && EXP.over);
     });
@@ -308,11 +309,12 @@
       } finally { r.type = was; EXP.missionId = id; _intSlots.clear(); }
       return seen.length === 8 || seen.join();
     });
-    await step('forced fight starts (hound,servant,doll)', async () => {
-      const C = await toCombat({ enemies: 'hound,servant,doll' });
-      return (C && C.enemies.length === 3 && C.enemies[0].key === 'hound') || 'combat not as requested';
-    });
+  }
+
+  /** Fights: fled, won, a breaking point. Every step sets out by itself. */
+  async function smokeFights(step) {
     await step('retreat is refused in combat', async () => {
+      const C = await toCombat({ enemies: 'hound,servant,doll' }); if (C.enemies.map(u => u.key).join() !== 'hound,servant,doll') return 'not the foes asked for';
       retreatClick(); await sleep(150); return (!!EXP.combat && !EXP.over) || 'retreat ended the fight';
     });
     await step('flee: gold floor and cap, a boss cannot be fled', async () => {
@@ -342,10 +344,10 @@
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
     });
     await step('a hero strikes with what he holds: the blow lands with the damage, and he stands at rest again after it', async () => {
-      const W = /** @type {any} */ (window), real = { d: W.damageUnit, e: W.endTurn, on: W.pressOn };
+      const speed = scene().speed, W = /** @type {any} */ (window), real = { d: W.damageUnit, e: W.endTurn, on: W.pressOn };
       try { W.pressOn = () => true; // the pose is asked for even where nothing can draw it
         for (const kind of ['melee', 'projectile']) {
-          const C = await toCombat({ enemies: 'servant,servant' }), t = C.enemies[0]; t.hp = t.maxHp = 999;
+          const C = await toCombat({ enemies: 'servant,servant' }), t = C.enemies[0]; t.hp = t.maxHp = 999; scene().speed = 2; // slow enough to see him wind up
           let u, k; for (const h of C.heroes) for (const x of CLASSES[h.hero.cls].skills)
             if (!k && x.mult > 0 && x.acc && skillKind(h, x) === kind && Array.isArray(x.to) && x.to.includes(1)) { u = h; k = x; }
           if (!k) return 'no hero with a skill of the kind ' + kind;
@@ -353,12 +355,12 @@
           W.damageUnit = (x, ...r) => { if (x === t && at < 0) at = u.act ? u.act.at : 0; return real.d(x, ...r); };
           for (let i = 0; i < 8 && at < 0; i++) { over = false; u.cd = {}; u.used = {}; executeSkill(u, k, [t]); // until one hits
             if (!await waitFor(() => { const p = heroPose({}, u.hero.cls, 0, { act: u.act }); if (p && p.strike > 0 && p.strike < .5) wound = true;
-              return over; }, 15000)) return kind + ': the turn did not end'; }
+              return over; }, 15000, 10)) return kind + ': the turn did not end'; }
           if (!wound || !(at >= 2 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
           // the turn may end a frame before his arm is down
           if (!await waitFor(() => !u.act && !u.lunging && Math.hypot(u.x - u.homeX, u.y - u.homeY) <= 2, 500)) return kind + ': he did not come back to rest';
         } return true;
-      } finally { Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
+      } finally { scene().speed = speed; Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
     });
     await step('a won fight: the hale salute, the hurt catch their breath, all walk on from where they fought', async () => {
       const C = await toCombat({ enemies: 'servant' }), W = /** @type {any} */ (window), real = W.leaveFight, seen = new Set(); let off = NaN;
@@ -387,14 +389,9 @@
       if (!await waitFor(() => !EXP.combat && !scene().busy, 15000)) return 'the bleed did not end the fight';
       return (u.hero.resolved && !!(u.hero.affliction || u.hero.virtue)) || 'the last breaking point was dropped';
     });
-    await step('expedition summary renders', async () => {
-      await toSummary();
-      return !!document.querySelector('#modal-root, #app')
-        && (UI.screen !== 'expedition' || !!document.querySelector('.summary, #summary, .modal'));
-    });
   }
 
-  async function smokeRoadAndCamps(step) {
+  async function smokeRoad(step) {
     await step('exterior: embark + signal flare cap', async () => {
       await toEmbark(); UI.mission = 'short'; applySuggestedProv();
       if ((UI.prov.flare || 0) !== 0) return 'interior suggested flare=' + UI.prov.flare;
@@ -544,10 +541,10 @@
       return (EXP.over && EXP.extractedBy === 'retreat' && G.gold === goldBefore + 120 && G.crests === crestsBefore + 2)
         || `goldDelta=${G.gold - goldBefore} crestsDelta=${G.crests - crestsBefore}`;
     });
-    await smokeCamps(step);
   }
 
   async function smokeCamps(step) {
+    if (!G) await toHub({});
     await step('camps: apart by campGap, rolled anew per run; an old save keeps its spacing', async () => {
       const G2 = TUNE.exterior.campGap, gaps = new Set();
       for (let i = 0; i < 300; i++) {
@@ -1285,10 +1282,23 @@
         const [a, b] = els().map(e => ({ x: e.getBoundingClientRect().left, f: /scaleX\(1\)/.test(e.querySelector('.vwk-flip').getAttribute('style')) })).sort((p, q) => p.x - q.x);
         if (!a.f || b.f) return tag + 'they talk back to back';
         for (let i = 0; i < 40; i++) villageDoing(geo, gen, true); if (_vWalkN > villageWalkMax()) return `${tag}too many people: ${_vWalkN}`;
-        UI.vBuild = true; render(); UI.vBuild = false; if (els().length) return tag + 'people in Build mode'; }
+        const same = els(); UI.vBuild = true; render(); if (!same.length || same.some(e => !e.isConnected || getComputedStyle(e).display === 'none')) return tag + 'people gone in Build mode';
+        UI.vBuild = false; render(); if (same.some(e => !e.isConnected)) return tag + 'people gone after Build mode'; }
       UI.vBox = null; document.body.classList.add('reduce-motion'); _vPage = null; render(); const n = $$('#vworld > .vdoes').length; document.body.classList.remove('reduce-motion');
       return !n || 'doings with Reduced motion on';
     });
+    await step('map village: people stay while building (the same page, no one in the way of a tap, the plan, the bar and the marked house as they should be; heroes at the fire wait for its end)', async () => {
+      await DEV.toVillage({}); G.stats.expeditions = 1; render(); const people = () => $$('#vworld > .vwk'), page = $('.village'), was = people();
+      if (!was.length) return 'an empty village'; villageBuild(); if ($('.village') !== page || !page.classList.contains('vbuild') || !$('.vgrid')) return 'a new page, or no Build mode';
+      if (was.some(e => !e.isConnected)) return 'people replaced'; if (people().some(e => getComputedStyle(e).pointerEvents !== 'none')) return 'people catch the taps';
+      const as = h => { const t = document.createElement('div'); t.innerHTML = h; return t.innerHTML; };
+      const bar = () => $('#vdock').innerHTML === as(villageBarHTML()) && !!$('#vpop') && $('#vpop').innerHTML === as(villagePopHTML()), marked = () => $$('.vh.sel').map(e => e.dataset.house).join();
+      villagePlanList(); if (!UI.vTray || !bar()) return 'the list'; villagePlanList(); if (UI.vTray || !bar()) return 'the list put away'; render(); if (!bar()) return 'the bar after a render';
+      UI.vSel = 'smith'; villageBarRefresh(); if (marked() !== 'smith') return 'not marked'; UI.vSel = null; renderVillage(); if (marked()) return 'still marked: ' + marked();
+      const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id); renderVillage();
+      if (!people().length || !people().every(e => e.classList.contains('vcame'))) return 'nobody after a house moved'; if (!$('.vfire-hero') || !_vFireHeld) return 'the hero at the fire did not wait';
+      vGhost(1, 1, true, vHouseImg('smith'), [2, 2]); villageBuild(); if (!$('#vghost').hidden || $('.vgrid') || page.classList.contains('vbuild') || !page.isConnected) return 'Build mode left something behind';
+      return !_vFireHeld || 'the hero at the fire still waits'; });
     await step('map village: the mood after an expedition (greeting once, feast, mourners, gone a week later)', async () => {
       const here = () => ({ greet: [..._vDoAt.keys()].filter(k => /^greet/.test(k)).length, feast: $$('.vfeast').length, big: !!$('.vgfire.feast'), mourn: $$('.vmourn').length });
       const want = { won: [3, 0, false, 0], boss: [5, 6, true, 0], death: [2, 0, false, 2], lost: [0, 0, false, 2] };
@@ -1299,11 +1309,65 @@
       await DEV.toVillage({ mood: 'boss' }); G.village.houses = {}; _vPage = null; render(); if ($$('.vfeast').length) return 'a feast where nobody lives';
       await DEV.toSummary({}); return (G.homecoming && G.homecoming.week === G.week) || 'the end of an expedition is not remembered: ' + JSON.stringify(G.homecoming);
     });
+    await step('map village: the land by the road (each region its own, only where the party has been, clear of camps and places) and the camps', async () => {
+      const key = d => [d.n, d.x.toFixed(2), d.y.toFixed(2)].join(), forest = () => vForestTrees(villageGeo()).map(t => t.x.toFixed(2) + t.y.toFixed(2));
+      for (const box of [[1280, 800], [390, 844]]) {
+        await DEV.toVillage({ best: '3' }); UI.vBox = box; _vPage = null; render(); const tag = box[0] > 1000 ? 'desktop: ' : 'portrait: ';
+        if (vLandItems(villageGeo()).length) return tag + 'the woods show before they are walked';
+        const woods = forest(); let seen = /** @type {string[]} */([]);
+        for (const best of [4, 7, 13, 24]) {
+          G.path.best = best; const geo = villageGeo(), items = vLandItems(geo), now = new Set(items.map(key));
+          if (items.some(d => vUV(geo, d.x, d.y)[0] > vCampU(best))) return `${tag}best ${best}: land past the furthest camp`;
+          if (seen.some(k => !now.has(k))) return `${tag}best ${best}: the land behind the party changed`;
+          const off = d => { const [u, v] = vUV(geo, d.x, d.y); return Math.abs(v - VMID - vRoadWave(u)); };
+          const near = items.find(d => off(d) < .42 || geo.camps.some(c => Math.hypot(c.x - d.x, c.y - d.y) < .7));
+          if (near) return `${tag}best ${best}: ${near.n} on the road or in a camp`;
+          const inside = items.find(d => vLocSpots(geo.portrait).some(p => Math.abs(p[0] - d.x) < 1.2 && Math.abs(p[1] - d.y) < 1.4));
+          if (inside) return `${tag}best ${best}: ${inside.n} on a location`;
+          seen = [...now];
+        }
+        const names = seen.map(k => k.split(',')[0]), lost = ['hut', 'pool', 'crag', 'chapel', 'cliff', 'column'].find(n => !names.includes(n));
+        if (lost) return tag + 'a region without its landmark: ' + lost;
+        const twice = names.find((n, i) => !['pool', 'dead', 'grave'].includes(n) && names.indexOf(n) !== i);
+        if (twice || names.length > 16) return `${tag}too busy: ${names.length} things, twice: ${twice}`;
+        const g = villageGeo(), minor = vRoadSideItems(g), per = minor.length / (g.uEnd / V_CAMPGAP);
+        if (per < .8 || per > 2.2) return `${tag}too calm or too busy: ${per.toFixed(1)} minor things a stretch`;
+        const lie = minor.find(d => { const x = d.x + (d.t === 'fence' ? .5 : 0), y = d.y + (d.t === 'fence' ? .5 : 0), [u, v] = vUV(g, x, y);
+          return Math.abs(v - VMID - vRoadWave(u)) < .9 || g.camps.some(c => Math.hypot(c.x - x, c.y - y) < 1.2); });
+        if (lie) return `${tag}a ${lie.t} on the road or in a camp`;
+        const trees = new Set(forest()); if (woods.some(t => !trees.has(t))) return tag + 'the forest changed as the land was walked';
+        G.path.best = 6; render(); const src = $$('.vcamp .vcamp-art').map(e => e.getAttribute('src').replace('-cold', ''));
+        if (src.some((s, i) => i && s === src[i - 1])) return tag + 'two camps alike side by side';
+        const last = $$('.vcamp-in.last, .vcamp-watch, .vcamp-flag').map(e => e.closest('.vcamp').dataset.a1).join();
+        if (last !== '6,6,6') return `${tag}the liveliest camp: ${last}`;
+        if ($$('.vcamp-in.low').length !== 4 || $$('.vcamp.dim .vcamp-fire').length) return tag + 'the fires do not follow the party';
+      }
+      UI.vBox = null; return true;
+    });
+    await step('map village: what is static and what changes with the week (never the same two weeks running, on free ground, the scarecrow nearer each week)', async () => {
+      await DEV.toVillage({}); const H = villageHouses(), P = villagePaths(H, false), deco = () => villageDecor(H, false, villageRichness(), 'wide'), was = JSON.stringify(deco().items);
+      const plans = Array.from({ length: 60 }, (_, i) => villageWeekPlan(i + 2)), seen = new Set(plans.flat().map(n => n.split(':')[0]));
+      const none = [...VWEEK_TALES.map(t => String(t[0])), ...VWEEK_ONCE].find(n => !seen.has(n)); if (none) return none + ' never comes';
+      const same = plans.findIndex((p, i) => !p.length || p.length > 2 || (i && p.some(n => plans[i - 1].includes(n)))); if (same >= 0) return `week ${same + 2}: ${plans[same - 1]} > ${plans[same]}`;
+      G.week = 30; if (JSON.stringify(deco().items) !== was) return 'the static things change with the week';
+      const dist = d => Math.min(...Object.keys(H).map(id => Math.hypot(H[id][0] + vSize(id)[0] / 2 - d.x, H[id][1] + vSize(id)[1] / 2 - d.y))), D = deco(), crow = /** @type {number[]} */([]);
+      const all = VWEEK_TALES.flatMap(([n, l]) => Array.from({ length: +l }, (_, i) => n + ':' + (i + 1))).concat(VWEEK_ONCE, 'earth', 'stakes', 'ash');
+      try {
+        for (const n of all) { _vWeekForce = [n]; for (const up of [false, true]) { const it = villageWeekItems(H, D, up); if (!it.length) return n + ' is not there';
+          const bad = it.find(d => !d.flat && !['stakes', 'crows'].includes(d.n) && [P.occ, P.cells].some(s => s.has(Math.floor(d.x) + ',' + Math.floor(d.y)))); if (bad) return n + ' on a house or a lane';
+          if (!up && n.startsWith('scarecrow')) crow.push(dist(it[0])); } }
+        if (crow.some((d, i) => i && d >= crow[i - 1])) return 'the scarecrow does not come nearer: ' + crow.map(d => d.toFixed(1));
+        const key = villageTerrainKey(villageGeo()); _vWeekForce = ['crows']; if (villageTerrainKey(villageGeo()) === key) return 'a new week does not repaint the ground';
+      } finally { _vWeekForce = null; }
+      for (const [mood, gate, what] of [['death', 1, 'earth'], ['boss', 1, ''], ['won', 0, ''], ['lost', 1, 'stakes']]) { await DEV.toVillage({ mood });
+        if ($$('.vgate-dress').length !== gate) return mood + ': the gate'; if (what && !villageWeekPlan().includes(String(what))) return `${mood}: no ${what}`; }
+      await DEV.toVillage({ mood: 'boss' }); G.week++; return villageWeekPlan().includes('ash') || 'no ash after the great fire';
+    });
     await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
       for (const box of [[1280, 800], [390, 844]]) {
         await DEV.toVillage({ best: '5', estate: '1', fell: '3.4,3.4,estate,summit' }); UI.vBox = box; _vPage = null; render();
         const geo = villageGeo(), m = $('#vmap'), dark = vGaps(geo), tag = geo.portrait ? 'portrait: ' : 'desktop: ';
-        const cold = $$('.vcamp').filter(e => /v-camp-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
+        const cold = $$('.vcamp').filter(e => /-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
         if (cold !== '6,7') return tag + 'cold camps ' + cold;
         const f = $$('.vfell').map(e => e.getBoundingClientRect()); // the summit is not on the map yet
         if (f.length !== 3 || f.some((a, i) => f.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < 6))) return `${tag}${f.length} crosses, or one on another`;

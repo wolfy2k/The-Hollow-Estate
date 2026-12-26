@@ -7,26 +7,41 @@
    Usage: npm run verify [-- [--full] [--dry] [--base=<ref>] [--jobs=N] [--no-types] [suite ...]]
      --full      every smoke suite instead of the changed-file map: at most once, before a push (when: CLAUDE.md, workflow 4)
      --dry       print the plan, run nothing
-     suite ...   force these suites on top (campaign road village location control errand mine save economy visit perf)
+     suite ...   force these suites on top (campaign road village location control errand mine summit save economy visit perf), or parts
+                 of them (FILTER below) or phone
    Output: one line per task, then "verify: OK" or the failing output. Exit 0 = pass. */
 import { spawn, execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
-/* smoke.mjs matches tags by substring, so 'campaign' would also pull in the 'camp' (road) suite: use a tag unique to the suite. */
-const FILTER = { campaign: ['combat'], road: ['exterior', 'ways', 'people', 'wager'] }; // a long suite runs in its parts, side by side
-/* First matching rule wins. [pattern, suites it needs]. [] = check only. */
+/* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
+const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['frames', 'finds'] }; // a long suite runs in its parts, side by side
+/* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
+const LONG = ['frames', 'summit', 'phone', 'finds', 'combat', 'mine', 'exterior', 'camp', 'economy', 'village', 'location', 'people', 'foes'];
+const partsOf = s => FILTER[s] || [s], PARTS = ALL.flatMap(partsOf);
+/* The files that hold several suites: only the parts whose functions were edited run (testParts below). An edit anywhere else in them
+   (the runner, a shared helper) falls through to RULES. */
+const TESTS = {
+  'dev/dev-smoke.js': { smokeCampaign: 'hub', smokeFights: 'combat', smokeRoad: 'exterior', smokeCamps: 'camp', smokeVillage: 'village' },
+  'dev/dev-checks.js': { smokeLocationsAndQuests: 'location', smokeSaves: 'save', smokeEconomy: 'economy', controlChecks: 'keyboard',
+    combatItemsCheck: 'keyboard', expeditionLayoutCheck: 'keyboard', portraitControlsCheck: 'keyboard' },
+};
+/* First matching rule wins. [pattern, suites or parts of them it needs]. [] = check only. */
 const RULES = [
   /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
   [/^js\/data-tuning\.js$/, ['campaign', 'location', 'economy']],
   [/^js\/(core|i18n|state|skills|init|ui[\w-]*|data[\w-]*)\.js$|^dev\/dev-(clock|core|smoke|fixtures)\.js$|^tools\/smoke\.mjs$|^index\.html$/, ALL],
   [/^dev\/dev-checks\.js$/, ['location', 'control', 'save', 'economy']],
-  [/^dev\/dev-(skills|foes)\.js$/, ['control']],
+  [/^dev\/dev-skills\.js$/, ['skills']],
+  [/^dev\/dev-foes\.js$/, ['foes']],
   [/^dev\/dev-errand\.js$/, ['errand']],
-  [/^dev\/dev-(wager|road|people)\.js$/, ['road']],
+  [/^dev\/dev-wager\.js$/, ['wager']],
+  [/^dev\/dev-road\.js$/, ['ways']],
+  [/^dev\/dev-people\.js$/, ['people']],
   [/^dev\/dev-works\.js$/, ['economy']],
   [/^dev\/dev-visits\.js$/, ['visit']],
   [/^dev\/dev-perf\.js$/, ['perf']],
@@ -57,32 +72,52 @@ const SIM_RE = new RegExp('^js/(core|i18n|data[\\w-]*|state|skills|locations|hub
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const opt = (n, d) => (args.find(a => a.startsWith(n + '=')) || '').slice(n.length + 1) || d;
-const forced = args.filter(a => ALL.includes(a));
+const forced = args.filter(a => ALL.includes(a) || PARTS.includes(a) || a === 'phone');
 const base = opt('--base', 'HEAD');
-const jobs = Math.max(1, +opt('--jobs', Math.min(4, Math.ceil(cpus().length / 2))));
+const jobs = Math.max(1, +opt('--jobs', Math.min(4, cpus().length)));
 
 const git = a => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
 const changed = [...new Set([...git(['diff', '--name-only', base]), ...git(['ls-files', '-o', '--exclude-standard'])])];
+
+/** The parts whose test functions hold every changed line of file f ('phone' too for a step named 'upright phone'), or null: something else
+    changed as well, so the file's rule decides. */
+function testParts(f) {
+  const map = TESTS[f]; if (!map || !existsSync(join(ROOT, f))) return null;
+  const lines = readFileSync(join(ROOT, f), 'utf8').split('\n'), out = new Set();
+  const hunks = git(['diff', '-U0', base, '--', f]).map(l => /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(l)).filter(Boolean);
+  if (!hunks.length) return null;
+  for (const [, at, n] of hunks) for (let i = +at - 1, end = i + Math.max(1, +(n ?? 1)); i < end; i++) {
+    let j = i, step = ''; const head = /^  (?:async )?function (\w+)/;
+    while (j >= 0 && !head.test(lines[j]) && !(j < i && lines[j] === '  }')) { if (!step && /^    await step\(/.test(lines[j])) step = lines[j]; j--; }
+    const name = j >= 0 && (head.exec(lines[j]) || [])[1]; if (!name || !map[name]) return null;
+    out.add(map[name]); if (step.includes('upright phone')) out.add('phone'); }
+  return [...out];
+}
 
 const suites = new Set(forced), notes = [];
 let needTypes = false;
 for (const f of changed) {
   if (/^(js|dev)\/.*\.(js|ts)$|^tsconfig\.json$/.test(f)) needTypes = true;
   const rule = RULES.find(([re]) => re.test(f));
-  if (rule) rule[1].forEach(s => suites.add(s));
+  const parts = testParts(f);
+  if (parts) parts.forEach(s => suites.add(s));
+  else if (rule) rule[1].forEach(s => suites.add(s));
   else if (f.startsWith('js/')) { ALL.forEach(s => suites.add(s)); notes.push(`unmapped ${f}: running every suite (add it to RULES in tools/verify.mjs)`); }
 }
 if (flag('--full')) ALL.forEach(s => suites.add(s));
-const wanted = ALL.filter(s => suites.has(s));
+const wanted = PARTS.filter(p => suites.has(p) || ALL.some(s => suites.has(s) && partsOf(s).includes(p)));
 
 const tasks = [];
 if (needTypes && !flag('--no-types')) tasks.push({ name: 'types', cmd: 'npx', argv: ['tsc', '-p', 'tsconfig.json'], shell: true });
 tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
-for (const s of wanted) for (const part of FILTER[s] || [s]) tasks.push({ name: 'smoke ' + s + (FILTER[s] && FILTER[s][1] ? ' ' + part : ''),
-  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
-if (['road', 'visit', 'perf'].some(s => wanted.includes(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
+for (const part of wanted) tasks.push({ name: 'smoke ' + (!ALL.includes(part) ? ALL.find(s => partsOf(s).includes(part)) + ' ' : '') + part,
+  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(part === 'frames' ? ['--gl'] : [])], smoke: true });
+if (['phone', 'road', 'visit', 'perf'].some(s => suites.has(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
+
+const rank = t => { const i = LONG.findIndex(n => t.name.endsWith(n)); return t.smoke ? (i < 0 ? LONG.length : i) : -1; };
+tasks.sort((a, b) => rank(a) - rank(b));
 
 const plan = `${changed.length} changed file(s) -> ${wanted.length ? 'smoke ' + wanted.join(', ') : 'no smoke needed'}`;
 console.log('verify: ' + plan + (needTypes ? '' : ' (types skipped)'));

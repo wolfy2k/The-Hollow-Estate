@@ -108,10 +108,10 @@
   async function smokeVisitMap(step) {
     const near = (el, x, y, r) => { const a = el.getBoundingClientRect(), cs = +$('#vworld').dataset.cs; return Math.hypot(a.x + a.width / 2 - x, a.bottom - y) < r * cs; };
     const fig = () => /** @type {HTMLElement} */ ($('.vvisit'));
-    await step('visits map: they wait by the Notice Board, by the gate fire while none stands; the news says so once; hidden while building', async () => {
+    await step('visits map: they wait by the Notice Board, by the gate fire while none stands; the news says so once; not in the way while building', async () => {
       await meet('monk'); const b = $('.vh[data-house="board"]').getBoundingClientRect(); if (!near(fig(), b.x + b.width / 2, b.bottom, 2.3)) return 'not by the board';
       if (!/monk waits at the Notice Board/.test($('#toast').textContent) || !visitNow().told) return 'news: ' + $('#toast').textContent;
-      $('#toast').textContent = ''; renderVillage(); if ($('#toast').textContent) return 'said twice'; villageBuild(); if (fig()) return 'shown in Build'; villageBuild();
+      $('#toast').textContent = ''; renderVillage(); if ($('#toast').textContent) return 'said twice'; villageBuild(); if (!fig() || getComputedStyle($('.vvisit')).pointerEvents !== 'none') return 'gone or in the way in Build'; villageBuild();
       villageDemolish('board'); render(); const f = $('.vgfire').getBoundingClientRect(); return near(fig(), f.x + f.width / 2, f.y + f.height / 2, 2) || 'not by the fire';
     });
     /* what the player sees and hits in the middle of a plate; ten villages laid out at random */

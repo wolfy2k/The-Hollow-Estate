@@ -294,7 +294,6 @@
       localStorage.setItem(SAVE_KEY, '{not json'); localStorage.setItem(SAVE_KEY + '-backup', '{also bad');
       const g = load(); localStorage.clear(); return g === null || 'returned a game';
     });
-    await step('no page errors overall', () => pageErrors.length === 0 || pageErrors.join(' / ').slice(0, 300));
   }
 
   /** DESIGN-ECONOMY.md: empty start, paid building, charters, Supplies/Stagecoach rules, Tavern, Graveyard, smithy locks, shop. */

@@ -12,6 +12,8 @@
     G.roster.forEach(h => { h.stress = 0; h.resting = false; h.affliction = null; h.work = null; h.quirks = []; });
     G.store = { food: 0 }; return G.roster;
   }
+  /** The same village again and again, without building it anew each time (for steps that try dozens of plans): call the result. */
+  async function setups(best, gold) { await setup(best, gold); const kept = JSON.stringify(G); return () => { G = JSON.parse(kept); return G.roster; }; }
   /** Build a site and put `h` (level `lv`) to work on `plan` for `weeks` weeks with stop line `stop`. */
   function put(id, h, lv, plan, weeks = 0, stop = 'careful') {
     h.level = lv; if (!worksData().sites[id]) worksRaise(id, worksFreePlots()[0]);
@@ -53,8 +55,9 @@
       return true;
     });
     await step('works: the page tells the truth: weeks until home, and why, match what happens', async () => {
+      const again = await setups(5, 9999);
       for (const [id, plan] of [['mine', 'seam'], ['mine', 'deep'], ['veterans', 'drill']]) for (const weeks of [0, 1, 2]) for (const stop of ['careful', 'hard']) for (const lv of [0, 1, 3]) {
-        const [top, h] = await setup(5, 9999); G.roster.forEach(x => { x.xp = 0; }); top.xp = 10; h.stress = 7; // the camp stops at 8 XP
+        const [top, h] = again(); G.roster.forEach(x => { x.xp = 0; }); top.xp = 10; h.stress = 7; // the camp stops at 8 XP
         if (!put(id, h, lv, plan, weeks, stop)) continue; const p = workStay(h, id, worksData().sites[id].left);
         let n = 0; while (h.work && n < 60) { week(); n++; } const why = worksData().sites[id].last.home.why;
         if (n - (why === 'stop' ? 1 : 0) !== p.n || why !== p.why) return `${id}/${plan}/${weeks}/${stop}/L${lv + 1}: said ${p.n} ${p.why}, was ${n} ${why}`;
@@ -102,9 +105,9 @@
       return (s.total.gold === 720 && G.gold === g0 + 720 && s.worked === 3 && a.xp === xp && a.stress === 24) || `ledger ${s.total.gold}/${s.worked}`;
     });
     await step('works: a stress line ends the plan BEFORE it is passed; no worker ever exceeds it, whatever the level', async () => {
-      await setup(5, 9999);
+      const again = await setups(5, 9999);
       for (const [stop, line] of /** @type {[string, number][]} */ ([['careful', 40], ['steady', 60], ['hard', 90]])) for (const lv of [0, 1, 2, 3]) for (const plan of ['seam', 'deep']) {
-        const [h] = await setup(5, 9999); put('mine', h, lv, plan, 0, stop); if (h.work !== 'mine') continue; // too stressed to start
+        const [h] = again(); put('mine', h, lv, plan, 0, stop); if (h.work !== 'mine') continue; // too stressed to start
         for (let i = 0; i < 40 && h.work; i++) { week(); if (h.stress > line) return `${stop}/L${lv + 1}/${plan}: stress ${h.stress}`; }
         if (h.work || worksData().sites.mine.last.home.why !== 'stop') return `${stop}/L${lv + 1}/${plan}: did not stop`;
       }
@@ -340,8 +343,8 @@
       UI.vWork = []; renderVillage(); if (!still().length) return 'a hero who has arrived is not standing at the site';
       workRecall(h.id); if (asks().length !== 1 || asks()[0].out) return 'no walk home was asked for';
       if (!fig().length || still().length) return 'the hero does not walk home';
-      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const noBuild = asks().length === 0; UI.vBuild = false;
-      if (!noBuild || fig().length) return 'Build mode still walks the hero';
+      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const goes = asks().length === 1 && fig().length === 1; UI.vBuild = false;
+      if (!goes) return 'the hero is gone in Build mode';
       workAssign(h.id, 'mine'); document.body.classList.add('reduce-motion'); renderVillage(); const calm = asks().length === 0;
       document.body.classList.remove('reduce-motion'); if (!calm || !still().length) return 'reduced motion: no walk, the hero stands at the site at once';
       workRecall(h.id); UI.vWork = [{ id: h.id, plot: worksData().sites.mine.plot, out: false, t0: Date.now() - 60000 }];

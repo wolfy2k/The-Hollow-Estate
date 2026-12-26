@@ -13,18 +13,18 @@ function vSnowReady(){ return picOf('assets/v-snow.webp',vSnowCame); }
 vSnowReady();
 function villageGateArt(portrait){
  return `<img class="vgate-art" src="assets/v-gate${portrait?'-port':''}.webp" alt="" draggable="false">`; }
-/** A camp; one nobody has reached yet is cold: no fire, no lantern, no smoke. */
-function villageCampArt(cold=false){
- if(cold)return '<img class="vcamp-art" src="assets/v-camp-cold.webp" alt="" draggable="false">';
- return '<img class="vcamp-art" src="assets/v-camp.webp" alt="" draggable="false"><i class="vcamp-glow"></i><i class="vsmoke vcs"></i>'; }
 function villageRumourArt(){
  return '<img class="vrumour-art" src="assets/v-rumour.webp" alt="" draggable="false">'; }
+/** Where something stands in the snow: a soft shadow that thins out to nothing (never a hard oval: owner), or with `rgb` a soft
+ *  drift of snow over its foot. */
+function vFoot(c,x,y,rx,ry,a=.5,rgb='3,7,14'){ c.save(); c.translate(x,y); c.scale(1,ry/rx); const g=c.createRadialGradient(0,0,0,0,0,rx);
+ g.addColorStop(0,`rgba(${rgb},${a})`); g.addColorStop(.45,`rgba(${rgb},${a*.62})`); g.addColorStop(1,`rgba(${rgb},0)`);
+ c.fillStyle=g; c.fillRect(-rx,-rx,2*rx,2*rx); c.restore(); }
 /** Bake one high-angle snow-laden Bohemian spruce onto an offscreen canvas (inked dark boughs + moonlit snow pillows). */
 function vBakePine(v){
  const W=156,H=214,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
  const g=cv.getContext('2d'),rnd=villageRng(villageHash('vpine'+v)),cx=78,by=190,lean=(rnd()-.5)*9;
- g.fillStyle='rgba(3,7,15,.48)'; g.beginPath(); g.ellipse(cx+10,by+4,48,15.5,0,0,6.283); g.fill();
- g.fillStyle='rgba(198,218,238,.52)'; g.beginPath(); g.ellipse(cx-2,by+2,24,7.5,0,0,6.283); g.fill();
+ vFoot(g,cx+8,by+3,60,19,.6);
  const tg=g.createLinearGradient(cx-6,0,cx+6,0); tg.addColorStop(0,'#2e221c'); tg.addColorStop(1,'#080b13');
  g.fillStyle=tg; g.beginPath(); g.moveTo(cx-6.5,by+2); g.lineTo(cx-1.5+lean,28); g.lineTo(cx+1.5+lean,28); g.lineTo(cx+6.5,by+2); g.fill();
  const rows=9+(v%2),asL=.85+rnd()*.3,asR=.85+rnd()*.3;
@@ -55,8 +55,7 @@ function vBakePine(v){
 function vBakeBirch(v){
  const W=128,H=178,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
  const g=cv.getContext('2d'),rnd=villageRng(villageHash('vbirch'+v)),cx=64,by=161,bend=(v%2?-1:1)*(9+v*3);
- g.fillStyle='rgba(3,7,14,.38)'; g.beginPath(); g.ellipse(cx+8,by+3,27,9,0,0,6.283); g.fill();
- g.fillStyle='rgba(212,228,246,.58)'; g.beginPath(); g.ellipse(cx,by+1.5,14,4.8,0,0,6.283); g.fill();
+ vFoot(g,cx+6,by+1,27,8,.5);
  const tx=f=>cx+bend*Math.pow(f,1.35)+Math.sin(f*4+v)*3.5;
  const tg=g.createLinearGradient(cx-8,0,cx+8,0);
  tg.addColorStop(0,'#d4e4f4'); tg.addColorStop(.48,'#7089a4'); tg.addColorStop(1,'#172335');
@@ -85,8 +84,7 @@ function vDrawTree(c,x,y,s,k){
  c.drawImage(sp,x-w*.5,y-h*.9,w,h); }
 /** Wrought-iron Bohemian street lantern on a snow-dusted stone plinth with scroll bracket and warm four-pane glass. */
 function vLamp(c,x,y){
- c.fillStyle='rgba(196,216,238,.5)'; c.beginPath(); c.ellipse(x-.04,y+.01,.16,.065,0,0,6.283); c.fill();
- c.fillStyle='rgba(3,7,14,.46)'; c.beginPath(); c.ellipse(x+.07,y+.025,.23,.072,0,0,6.283); c.fill();
+ vFoot(c,x+.05,y+.015,.27,.09,.6);
  const px=x-.055,pg=c.createLinearGradient(px-.09,y-.16,px+.09,y); pg.addColorStop(0,'#5d748f'); pg.addColorStop(1,'#202d3e');
  c.fillStyle=pg; c.strokeStyle='#060a12'; c.lineWidth=.02;
  c.beginPath(); c.roundRect(px-.085,y-.15,.17,.16,.03); c.fill(); c.stroke();
@@ -109,7 +107,7 @@ function vLamp(c,x,y){
 /** What grows by a wall, a fence or a boulder: a bare winter bush, or a tuft of dry grass (`grass`), h high,
  *  out of a little drift. */
 function vBush(c,x,y,h,rnd,grass=false){ const n=grass?9:7+(rnd()*3|0),tips=[]; c.save(); c.translate(x,y); c.lineCap='round';
- c.fillStyle='rgba(3,7,14,.34)'; c.beginPath(); c.ellipse(h*.18,h*.05,h*.52,h*.13,0,0,6.283); c.fill();
+ vFoot(c,h*.12,h*.03,h*.55,h*.15,.42);
  const stem=(x0,y0,ang,l,w,d)=>{ const x1=x0+Math.sin(ang)*l,y1=y0-Math.cos(ang)*l;
   const mx=x0+Math.sin(ang*.55)*l*.55,my=y0-Math.cos(ang*.55)*l*.55;
   c.strokeStyle=grass?'#857a63':d?'#0d1521':'#18222f'; c.lineWidth=w;
@@ -122,7 +120,7 @@ function vBush(c,x,y,h,rnd,grass=false){ const n=grass?9:7+(rnd()*3|0),tips=[]; 
    h*(.66+rnd()*.34)*(1-Math.abs(t)*.22),h*(grass?.05:.066),1); }
  c.fillStyle='rgba(226,240,254,.8)';
  if(!grass)for(const [tx,ty] of tips)if(rnd()<.42){ c.beginPath(); c.ellipse(tx,ty-h*.02,h*.05,h*.03,(rnd()-.5)*.8,0,6.283); c.fill(); }
- c.fillStyle='rgba(208,225,243,.92)'; c.beginPath(); c.ellipse(0,h*.03,h*.32,h*.1,0,0,6.283); c.fill(); c.restore(); }
+ vFoot(c,0,h*.03,h*.38,h*.12,.7,'176,196,220'); c.restore(); }
 /** The luck of one spot on the map: always the same there, so nothing by the road ever changes. */
 const vSpotRng=(x,y)=>villageRng(villageHash('b'+Math.round(x*50)+','+Math.round(y*50)));
 /** What grows by the fence at (x, y), told before it is drawn: nothing (most often), a bush at one end or behind it, or dry grass. */
@@ -131,8 +129,7 @@ function vFenceBush(x,y){ const r=vSpotRng(x,y),k=r(); return {rnd:r,left:r()<.5
  *  0 = dry-stone, 1 = wrought-iron, 2 = split-rail. */
 function vFence(c,x,y,kind){
  const B=vFenceBush(x,y),k=(kind|0)%3; c.save(); c.translate(x,y);
- c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(.5,.6,.45,.085,0,0,6.283); c.fill();
- c.fillStyle='rgba(3,7,14,.35)'; c.beginPath(); c.ellipse(.52,.61,.44,.062,0,0,6.283); c.fill();
+ vFoot(c,.52,.6,.56,.1,.5);
  if(B.kind==='behind')vBush(c,B.left?.3:.68,.48,.3,B.rnd);
  c.strokeStyle='#060a12'; c.lineJoin='round'; c.lineCap='butt';
  if(k===0){
@@ -193,8 +190,7 @@ function vWellOrCart(c,k){
 /** Gothic village set-piece: 0 = rock & scrub, 1 = woodyard & chopping axe, 2 = barrels & crate, 3 = wayside shrine, 4 = well, 5 = cart. */
 function vProp(c,x,y,s,kind){
  const sc=(s||.2)*3.1,k=(kind|0)%6; c.save(); c.translate(x,y); c.scale(sc,sc);
- c.fillStyle='rgba(196,216,238,.36)'; c.beginPath(); c.ellipse(0,.02,.38,.15,0,0,6.283); c.fill();
- c.fillStyle='rgba(3,7,14,.42)'; c.beginPath(); c.ellipse(.03,.035,.3,.11,0,0,6.283); c.fill();
+ vFoot(c,.03,.025,.4,.14,.55);
  c.strokeStyle='rgba(5,9,16,.84)'; c.lineWidth=.02; c.lineJoin='round';
  if(k>=4){ vWellOrCart(c,k); c.restore(); return; }
  if(k===0){ const r=vSpotRng(x,y),g=r(); // some boulders have a bush or grass behind

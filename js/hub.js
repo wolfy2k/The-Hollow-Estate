@@ -40,7 +40,8 @@ function newGame(){ audio(); startDrone(); SFX.bell();
  if(load()){ confirmModal(
    Tx('Start a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
    Tx('Start a new campaign')); return; }
- G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
+ G=freshGame(); G.stageSeen=0; G.salt=villageHash(G.roster.map(h=>h.name).join());
+ applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal(Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '
      +'for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, and somewhere along it waits a '

@@ -42,8 +42,8 @@ function visitSpot(geo){ const b=villageHouses().board,up=geo.portrait;
    *Math.max(0,Math.min(y+below,y1)-Math.max(y-.62,y0)),Math.hypot(dx,dy)*.12);
   if(n<low-1e-6){ low=n; best=[x,y]; } }
  return best; }
-/** The visitor on the map: the figure and a plate with the name; the whole piece opens the window. Hidden while building. */
-function visitHTML(geo){ const now=visitNow(); if(!now||UI.vBuild)return '';
+/** The visitor on the map: the figure and a plate with the name; the whole piece opens the window. */
+function visitHTML(geo){ const now=visitNow(); if(!now)return '';
  const n=VISITORS[now.k].n,[x,y]=visitSpot(geo),cs=geo.cs;
  return `<button class="vvisit" data-act="villageVisit" style="left:${(x*cs).toFixed(1)}px;top:${(y*cs).toFixed(1)}px"
   aria-label="${Tx('{n}, waiting for an answer',{n})}"><i class="vwk-glow" style="--wg:255,196,104"></i>${visitFigures(now.k)}

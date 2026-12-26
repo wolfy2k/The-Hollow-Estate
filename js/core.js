@@ -20,7 +20,7 @@ let UID=1; const uid=()=>'u'+(UID++)+'_'+Date.now().toString(36);
    console via HOLLOW_DEV.setSpeed(2). Nothing about it is saved. */
 const DEV_PARAMS=new URLSearchParams(location.search);
 const DEV_SPEED=DEV_PARAMS.get('dev')==='1'
- ?clamp(parseFloat(DEV_PARAMS.get('speed'))||2,.25,4):1;
+ ?clamp(parseFloat(DEV_PARAMS.get('speed'))||2,.25,8):1;
 /** Keyboard-only hint text: empty on touch-first devices (no physical keys to press). */
 const kbd=(t,sep=' · ')=>window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'':sep+t;
 /** The verb for pressing something: Tap on touch-first devices, Click with a mouse. */

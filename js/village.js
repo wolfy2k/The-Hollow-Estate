@@ -25,7 +25,7 @@ function villageGeo(){
  const geo={portrait,low,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
-  geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k<=best?.32:.08]); }
+  geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k>best?.08:k>best-2?.32:.17]); }
  const nu=nextUndiscovered();
  LOCATIONS.forEach((l,i)=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l),u=vCampU(camp);
   if(!(disc||(nu&&nu.id===l.id))||camp>K)return;
@@ -67,12 +67,12 @@ function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('ga
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="${
    Tx('Road Gate, {x}',{x:sub.t.toLowerCase()})}"
   style="left:${(p?VMID-1:VE)*cs}px;top:${(p?VE+.35:VMID-1)*cs}px;width:${(p?2:1)*cs}px;height:${(p?1.15:2)*cs}px;z-index:${p?20:15}">
-  ${villageGateArt(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
+  ${villageGateArt(p)}${villageGateDress(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
 function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.2*cs;
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${
-   villageCampArt(!ok)}<span class="vl">${
+   villageCampArt(c.k,geo.best)}<span class="vl">${
     Tx('Camp {k}',{k:c.k})}</span></button>`; }
 function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,n=disc?destMissions(l.id).length:0;
  return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
@@ -107,10 +107,12 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey()].join('|'); }
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),
+ geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady()].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
- const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;
+ const deco=villageDecor(houses,geo.portrait,villageRichness(),geo.portrait?'up':'wide');
+ deco.items.push(...villageWeekItems(houses,deco,geo.portrait)); yield;
  yield* villageDrawTerrain(cv,geo,{houses,deco});
  _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
   well:deco.items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x+VMARGIN,d.y+VMARGIN])[0]}; }
@@ -187,9 +189,11 @@ function renderVillage(){
  if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
  const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; }
  if(fresh)villageScrolls(geo,vil);
- if(drawn)villageLabelsApart(); vGhostBack();
- villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
- if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); } villageSounds(); villageGuideMark(); villageJobNews(); }
+ vSelMark(); if(drawn)villageLabelsApart(); vGhostBack(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck();
+ villageSealCheck(); villageFirstHint();
+ if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); // a house moved, so did the lanes: people fade in on them
+  if(UI.vBuild)$$('#vworld > .vwk').forEach(e=>e.classList.add('vcame')); }
+ else villageFireRelease(geo); villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
