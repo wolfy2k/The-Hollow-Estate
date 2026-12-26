@@ -1,13 +1,14 @@
 /* The Hollow Estate · js/dev-menu.js
    Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
    (village: gold, houses, heroes, weeks · road: next camp, ambush · estate: reveal map · combat: win / lose · …).
-   Off for players. Turn it on once with ?devmenu=1 (remembered in localStorage), off with ?devmenu=0,
-   the drawer's "Hide Dev" button, or Ctrl+Shift+D. Never shown inside ?fixture= / ?smoke= runs unless asked.
+   Off for players. Three quick taps on the title in the top bar (village or expedition) turn it on and off; so does ?devmenu=1 / =0.
+   Ctrl+Shift+D turns it on and opens it, the drawer's "Hide Dev" turns it off. The choice is remembered in localStorage.
+   Never shown inside ?fixture= / ?smoke= runs unless asked.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
 const DEVM_KEY='hollow-dev-menu';
-const DEVM={open:false,on:false,scr:'',tick:0,slot:0};
+const DEVM={open:false,on:false,scr:'',tick:0,slot:0,taps:/** @type {number[]} */([])};
 (function devMenuBoot(){
  const q=new URLSearchParams(location.search),v=q.get('devmenu');
  try{ if(v==='1')localStorage.setItem(DEVM_KEY,'1'); else if(v==='0')localStorage.removeItem(DEVM_KEY);
@@ -151,8 +152,9 @@ function devSpeed(v){ scene().speed=v; devDone('animation speed ×'+v); }
 function devWipeSave(){ confirmModal('DEV: delete the saved campaign and go back to the title screen?',()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); UI.screen='title'; $('#summary')&&($('#summary').hidden=true); render(); devMenuRender(); }); }
+function devShow(){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(e){} }
 function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }catch(e){} DEVM.on=false; DEVM.open=false; devMenuMount();
- toast('Dev menu hidden · bring it back with ?devmenu=1 or Ctrl+Shift+D'); }
+ toast('Dev menu hidden · bring it back with three taps on the title'); }
 const DEV_ACTS={
  quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
@@ -220,8 +222,14 @@ function devMenuClose(){ if(DEVM.open){ DEVM.open=false; devMenuMount(); } }
 function devDo(key){ const f=DEV_ACTS[key]; if(f)f(); }
 document.addEventListener('keydown',e=>{
  if(!(e.ctrlKey&&e.shiftKey&&(e.key==='D'||e.key==='d')))return;
- e.preventDefault(); if(!DEVM.on){ DEVM.on=true; try{ localStorage.setItem(DEVM_KEY,'1'); }catch(err){} }
+ e.preventDefault(); if(!DEVM.on)devShow();
  devToggle(); });
+/* The secret way in and out: three taps on the title in the top bar, all within a second. */
+document.addEventListener('click',e=>{ const t=/** @type {HTMLElement} */(e.target);
+ if(!t.closest||!t.closest('.topbar .brand,#hud-title')){ DEVM.taps=[]; return; }
+ DEVM.taps=[...DEVM.taps.filter(x=>e.timeStamp-x<1000),e.timeStamp]; if(DEVM.taps.length<3)return;
+ DEVM.taps=[]; if(DEVM.on){ devHide(); return; }
+ devShow(); devMenuMount(); toast('Dev menu on · three taps on the title hide it'); });
 /* While open, follow the game: a fight starting or ending switches the drawer to that screen's page. */
 /** Place the pill bottom right, above whatever owns the bottom edge (the village bar, the expedition dock and the message on it,
     the Road Gate bar). Sets --dev-x / --dev-y (px from right / bottom). */

@@ -555,6 +555,7 @@ body.reduce-motion .res .pop{animation:none}
  width:min(520px,calc(100% - 24px));padding:var(--mp)}
 .motion-ask p{margin-bottom:8px;font-size:var(--fs-meta)}
 /* ===== Dev Menu (js/dev-menu.js; off for players, ?devmenu=1) ===== */
+.topbar .brand,#hud-title{user-select:none;-webkit-user-select:none;touch-action:manipulation} /* three quick taps: no selected text, no zoom */
 #dev-fab{position:fixed;right:var(--dev-x,10px);z-index:170;
  bottom:var(--dev-y,20px);opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #dev-fab[aria-pressed="true"]{opacity:1}

@@ -1220,6 +1220,14 @@
         villageOpenBoard(); go(); /** @type {HTMLElement} */ ($('#vdock [data-act="villageRoster"]')).click(); closeWindow(); return !open() || 'the bar did not forget the board';
       } finally { window.boardBeside = wide; villageShutBoard(); closeModal(); }
     });
+    await step('dev menu: three quick taps on the title turn it on, three more off; two, or taps elsewhere between, do nothing', async () => {
+      await DEV.toVillage({ freeze: '1' }); const was = localStorage.getItem(DEVM_KEY), on = () => !!$('#dev-fab') && localStorage.getItem(DEVM_KEY) === '1';
+      const tap = (n, s = '.topbar .brand') => { while (n--) /** @type {HTMLElement} */ ($(s)).click(); };
+      try { if (DEVM.on) devHide(); DEVM.taps = [];
+        tap(2); tap(1, '.tb-info'); tap(2); if (on()) return 'it came on without three taps in a row';
+        tap(1); if (!on()) return 'three taps did not turn it on'; tap(3); return !$('#dev-fab') && !localStorage.getItem(DEVM_KEY) || 'three taps did not turn it off';
+      } finally { if (DEVM.on) devHide(); if (was) localStorage.setItem(DEVM_KEY, was); }
+    });
     await step('map village: a tap off the grid keeps Build mode and the house in hand; with none it leaves', async () => {
       const tap = () => { const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
         for (const t of ['pointerdown', 'pointerup']) w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0,
