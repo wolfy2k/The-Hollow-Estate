@@ -37,6 +37,7 @@ const BAR_ICONS={
  back:'<path d="M19.5 12h-14M11 6l-6 6 6 6"/>',fwd:'<path d="M4.5 12h14M13 6l6 6-6 6"/>',
  // the same arrow, up and down (jumps along the village road in portrait)
  north:'<path d="M12 19.5v-14M6 11l6-6 6 6"/>',south:'<path d="M12 4.5v14M6 13l6 6 6-6"/>',
+ unfold:'<path d="M6 9.5l6 6 6-6"/>',
  pass:'<path d="M6.5 3h11M6.5 21h11M8 3c0 5 3 6.5 4 9 1-2.5 4-4 4-9M8 21c0-5 3-6.5 4-9 1 2.5 4 4 4 9"/>',
  flee:'<path d="M13 3.5h6.5v17H13M3.5 12h11M10.5 7.5L15 12l-4.5 4.5"/>',
  atk:'<path d="M5 3.5l12 13M19 3.5L7 16.5M13.5 18l5-4.5M10.5 18l-5-4.5M16.8 16.3l3.7 4.2M7.2 16.3l-3.7 4.2"/>',

@@ -1,5 +1,6 @@
 /* The Hollow Estate · js/village-roster.js
-   The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
+   The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
+   its trinkets: village-trinkets.js).
    Uses the shared page pieces of village-pages.js; the rules it calls stay in hub-roster.js.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
@@ -42,6 +43,7 @@ function rosterFoot(n){ const st=(d,icon,aria)=>uiBtn({label:barIcon(icon),flat:
 function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ UI.selHero=s[0]?s[0].id:null; UI.rosOpen=false; }
  const old=$('#modal-root .ros'),h=heroById(UI.selHero||''),same=!!old&&old.dataset.hero===(h?h.id:'');
  const ls=old?old.querySelector('.ros-list').scrollTop:0,ds=same?old.querySelector('.ros-detail').scrollTop:0;
+ if(!same)UI.trkPick=null; // a trinket half swapped does not wait for another hero or another visit
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
  const spare=G.trinkets.filter(t=>!G.roster.some(x=>x.trinkets.includes(t))).length;
@@ -49,7 +51,7 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
   ${uiHead(Tx('Roster'),{more:pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
-   spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])})}
+   spare?Txn(spare,'{n} spare trinket','{n} spare trinkets'):''])})}
   ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${heroSortHTML()}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
@@ -59,10 +61,10 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
   const at=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(at+1)%L],s[(at+L-1)%L]]:[]); } }
 /** Show a hero (from the list: 'pick', from the map: none, a redraw: 'again'); on a phone this opens the hero page. */
 function heroDetail(id,from){ const h=heroById(id); if(!h)return;
- if(from!=='again'){ SFX.click(); UI.heroAsk=null; UI.rosOpen=true; }
+ if(from!=='again'){ SFX.click(); UI.heroAsk=UI.trkPick=null; UI.rosOpen=true; }
  UI.selHero=id; rosterDialog(); }
 /** Phones: back from the hero page to the list. */
-function rosterBack(){ SFX.click(); UI.rosOpen=false; UI.heroAsk=null; rosterDialog(); }
+function rosterBack(){ SFX.click(); UI.rosOpen=false; UI.heroAsk=UI.trkPick=null; rosterDialog(); }
 /** The previous (-1) or next (+1) hero in the list's order, wrapping around. */
 function heroStep(d){ const s=rosterSorted(),i=s.findIndex(h=>h.id===UI.selHero); if(s.length<2)return;
  heroDetail(s[(i+(+d||1)+s.length)%s.length].id,'step'); }
@@ -145,27 +147,6 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
     :skillOpen(h,3)?Tx('swap for free, any time in the village'):'',[3,4])}
   ${row(Tx('Level {level}: the master skill',{level:skillLevel(5)}),
     Tx('may take the place of the fourth'),[5])}`; }
-/** What swapping in trinket t would change against each worn one ('' while a slot is free: nothing would be swapped out). */
-function trinketDiff(h,t){ return h.trinkets.length<2?'':h.trinkets.map(eid=>{ const e=TRINKETS.find(x=>x.id===eid); if(!e)return '';
- const d=[...new Set([...Object.keys(t.mod),...Object.keys(e.mod)])].map(k=>{ const v=(t.mod[k]||0)-(e.mod[k]||0);
-  return v?`${v>0?'+':''}${v} ${statName(k)}`:''; }).filter(Boolean).join(', ');
- return Tx('vs {e}: {x}',{e:e.n,x:d||Tx('no stat difference')}); }).filter(Boolean).join(' · '); }
-/** Trinkets: worn first (Unequip), then the strongbox (Equip, with the difference), then those other heroes wear (dimmed). */
-function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>x!==h&&x.trinkets.includes(tid));
- const ids=[...worn,...G.trinkets.filter(t=>!worn.includes(t)&&!owner(t)),...G.trinkets.filter(t=>!worn.includes(t)&&owner(t))];
- const row=tid=>{ const t=TRINKETS.find(x=>x.id===tid); if(!t)return ''; const on=worn.includes(tid),o=on?null:owner(tid);
-  const diff=on||o?'':trinketDiff(h,t);
-  const act=on?uiBtn({size:'sm',label:Tx('Unequip'),act:'unequipTrinket',a1:h.id,a2:tid})
-   :o?`<span class="small">${Tx('Worn by {h}',{h:esc(o.name.split(' ')[0])})}</span>`
-   :uiBtn({size:'sm',label:Tx('Equip'),act:'equipTrinket',a1:h.id,a2:tid,disabled:worn.length>=2});
-  return `<div class="pg-row hp-trk${on?' on':''}${o?' pg-off':''}"><div class="pg-mid"><b>${t.n}</b>
-   <span class="small">${t.d}${diff?` · <span class="gold">${diff}</span>`:''}</span></div><div class="pg-acts">${act}</div></div>`; };
- const free=ids.some(t=>!worn.includes(t)&&!owner(t));
- return `<h3 class="cz hp-h">${Tx('Trinkets')} <span class="small">${Tx('{length}/2 worn',{length:worn.length})}</span></h3>
-  ${pgWhy(worn.length>=2&&free?Tx('Both slots are full: unequip one to equip another.'):'')}
-  ${pgList(ids.map(row).filter(Boolean),
-   Tx('None yet. The party may find one on an expedition, and the Supplies house sells them for {price}g.',
-    {price:TUNE.shop.trinketPrice}))}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${

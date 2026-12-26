@@ -209,7 +209,8 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village.js` | world geometry (`villageGeo`), DOM, HUD, modals (house, roster, journal), jumps, pan, resize |
 | `js/village-pages.js` | the house pages: shared pieces (chips, hero rows, upgrade bar) and one page per house |
 | `js/village-hero.js` | the hero on the hero page: whole and breathing, posed by the figure press; its loop runs only while the figure can be seen |
-| `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, trinkets, dismiss) |
+| `js/village-roster.js` | the Roster dialog: the hero list and the hero page (stats, skills with numbers, gear, dismiss) |
+| `js/village-trinkets.js` | trinkets on the hero page: two worn slots that stay in view, tiles of the spare ones, the swap; `TRINKET_ART` = their pictures |
 | `js/village-job.js` | the builders: one job a week (rules, refund, the finish), the building site and its page, the Road Gate reminder |
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |

@@ -294,6 +294,8 @@ interface UIState {
   /** Map village: build mode on, selected house id, plan being placed, saved scroll [left, top], optional test box [w, h]. */
   /** Roster dialog: on a phone, true = the hero page shows instead of the list; the hero id asked to be dismissed. */
   rosOpen?: boolean; heroAsk?: string | null;
+  /** Hero page: the trinket picked from the spare ones while both slots are full; the list of those other heroes wear is unfolded. */
+  trkPick?: string | null; trkAway?: boolean;
   /** Map village: ids of the party just back from the road (walk home once through the gate, then cleared). */
   vReturn?: string[] | null;
   /** Worker walks still to play on the village map (docs/PLAN-WORKSITES.md): out = to the site, else home to the gate; t0 = ms start. */

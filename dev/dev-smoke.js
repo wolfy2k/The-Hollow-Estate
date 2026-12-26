@@ -168,6 +168,26 @@
       dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
       return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
     });
+    await step('trinkets: a tile fills a free slot; with both full it is picked, the slots say what changes, one more tap swaps', async () => {
+      const bare = TRINKETS.find(t => !TRINKET_ART[t.id]); if (bare) return 'no picture: ' + bare.id;
+      await toHub({}); const [h, o] = G.roster, ids = () => h.trinkets.join();
+      G.trinkets = TRINKETS.map(t => t.id); G.roster.forEach(x => { x.trinkets = []; }); o.trinkets = ['t12']; heroDetail(h.id);
+      const tile = (act, id) => $(`#modal-root .btn-tile[data-act="${act}"][data-a2="${id}"]`);
+      const top = id => tile('pickTrinket', id).getBoundingClientRect().top;
+      tile('pickTrinket', 't1').click(); tile('pickTrinket', 't3').click(); if (ids() !== 't1,t3') return 'free slots: ' + ids();
+      tile('pickTrinket', 't2').scrollIntoView({ block: 'center' }); const was = top('t2'); tile('pickTrinket', 't2').click();
+      if (ids() !== 't1,t3') return 'a pick already swapped';
+      if (Math.abs(top('t2') - was) > 1.5) return `the picked tile slid by ${top('t2') - was}`;
+      const said = tile('swapTrinket', 't1'), says = said ? said.textContent : '';
+      if (['−25% stress taken', '−18% dmg', '+4 dodge'].some(x => !says.includes(x))) return 'the slot says: ' + says;
+      tile('pickTrinket', 't2').click(); if (tile('swapTrinket', 't1')) return 'the second tap did not put it back';
+      tile('pickTrinket', 't2').click(); tile('swapTrinket', 't1').click(); if (ids() !== 't2,t3' || UI.trkPick) return 'swap: ' + ids();
+      tile('unequipTrinket', 't2').click(); if (ids() !== 't3') return 'take off: ' + ids();
+      tile('pickTrinket', 't4').click(); tile('pickTrinket', 't5').click(); heroStep(1); if (UI.trkPick) return 'the pick followed to another hero';
+      heroDetail(h.id); if (tile('pickTrinket', 't12')) return 'one another hero wears is offered';
+      $('#modal-root [data-act="foldTrinkets"]').click(); const away = $$('#modal-root .trk-away').length; UI.trkAway = false; closeModal();
+      return away === 1 || 'worn by others: ' + away;
+    });
     await step('embark modal & rank drag-and-drop', async () => {
       await toEmbark(); if (!$('#modal-root .vembark') || partyIds().length !== 4) return 'no embark modal';
       clearParty(); if (partyIds().length !== 0) return 'clearParty left ' + partyIds().length;
@@ -994,8 +1014,6 @@
       await DEV.sleep(560); tap(); if (calm() !== 2) return 'a later tap did nothing';
       closeModal(); confirmModal('?', () => {}, 'Demolish'); if (document.activeElement !== $('[data-focus]')) return 'the question starts on Yes'; closeModal();
       showSettings(); if (document.activeElement !== $('#modal-root .modal')) return 'Settings starts on a setting'; closeModal();
-      const h = G.roster[0], t = TRINKETS[1]; h.trinkets = [TRINKETS[0].id]; if (trinketDiff(h, t)) return 'a free slot still compares trinkets';
-      h.trinkets.push(TRINKETS[2].id); if (!trinketDiff(h, t)) return 'no comparison with both slots full';
       return true;
     });
     await step('settings: Update asks for every script; with no server it says so and the game goes on', async () => {

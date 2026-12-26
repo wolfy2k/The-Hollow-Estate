@@ -83,6 +83,16 @@ ins{color:#9fe8b0;font-weight:700;text-decoration:none}ins.worse{color:#ffab9e}
 .btn-offer i{flex:none;width:.7em;font-style:normal;font-weight:700;text-align:center}
 .btn-offer .pos i{color:#9fe8b0}.btn-offer .neg i{color:#ffab9e}
 .btn-offer .inf,.btn-offer small{color:#b9ad94}.btn-offer small{font-size:.9em}.btn-offer :is(.pos,.neg) small{white-space:nowrap}
+/* tile size: a thing with a picture that is its own button (trinkets): picture, name, effects one under another, the harmful ones red */
+.btn-tile{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto 1fr;gap:3px 9px;min-width:0;padding:9px 9px 10px;
+ border:1px solid transparent;border-radius:3px;background:var(--cell);text-align:left;white-space:normal;letter-spacing:0;
+ font:400 var(--fs-meta)/1.28 'Crimson Pro',Georgia,serif;color:#d9ceb2}
+.btn-tile>b{color:#fff;font-weight:600;font-size:calc(14.5px*var(--ts,1));line-height:1.18}
+.btn-tile .trk-pic{grid-row:1/3;width:30px;height:30px;fill:none;stroke:var(--gold2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.btn-tile .trk-fx{display:flex;flex-direction:column}.btn-tile .bad{color:#e08f80}
+.btn-tile small{color:#b9ad94;font-size:var(--fs-micro)}
+.btn-tile:is(.btn-on,[aria-pressed="true"]){border-color:var(--amber)}.btn-tile.btn-on>b{color:var(--main)}
+.btn-tile.trk-worn{background:var(--cell-hi);border-color:var(--bar-line)}
 /* .btn-group (uiPick): a choice of one, joined cells with hairlines between them; never wraps */
 .btn-group{display:flex;flex-wrap:nowrap}
 .btn-group>.btn{flex:1 1 auto;min-width:0;border-color:transparent;padding-left:4px;padding-right:4px;border-radius:0;letter-spacing:.02em}
