@@ -12,7 +12,7 @@ const VEYE_COL=['226,196,120','214,206,132','198,210,150'];
 
 /* ---- Eyes ---- */
 /** How likely eyes open at road coordinate u: nothing up to Camp 1, then more with every camp. */
-function vEyesRate(u){ const k=(u-vCampU(1))/V_CAMPGAP; return k<.25?0:Math.min(1,.3+k*.14); }
+function vEyesRate(u){ const k=(u-vCampU(1))/V_CAMPGAP; return k<.25?0:Math.min(.4,.12+k*.056); }
 /** The part of the road in view, [from, to] in road coordinates. */
 function vRoadView(geo){ const m=$('#vmap'); if(!m)return [0,0];
  const a=(geo.portrait?m.scrollTop:m.scrollLeft)+geo.crop,n=geo.portrait?m.clientHeight:m.clientWidth;
@@ -40,7 +40,7 @@ function vGaps(geo){ const clear=vClearing(geo),T=vTreeCache(),cells=/** @type {
 function vEyesSpot(geo,dark){ const [a,b]=vRoadView(geo); if(b<=vCampU(1))return null;
  const u=FR(a,b); if(FR(0,1)>vEyesRate(u))return null; // drawn from all that is in view: a sliver of the road gets a sliver of the looks
  const s=FR(0,1)<.5?-1:1,m=geo.crop/geo.cs+.35;
- for(let n=0;n<90;n++){ const uu=u+FR(-.5,.5),v=VMID+vRoadWave(uu)+s*FR(1.2,3.6),[x,y]=vPt(geo,uu,v); if(v<m||v>VSIDE-m)continue;
+ for(let n=0;n<90;n++){ const uu=u+FR(-.8,.8),v=VMID+vRoadWave(uu)+s*FR(1.2,4.8),[x,y]=vPt(geo,uu,v); if(v<m||v>VSIDE-m)continue;
   if([[0,0],[-.065,0],[.065,0],[0,-.045],[0,.035]].every(([i,j])=>dark(x+i,y+j)==='gap'))return [x,y]; }
  return null; }
 /** One pair of eyes opens at `at`, blinks, looks aside and closes; never where another pair is looking from. */
