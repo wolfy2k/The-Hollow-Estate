@@ -917,7 +917,7 @@
       villageConstructStop(); render(); if (v().matches('.vc,.vjob') || !$('#vdock .vlvl')) return 'no mark at Build';
       gotoEmbark(); return !$('#modal-root [data-act="hubBuild"]') || 'the gate repeats what the mark at Build says';
     });
-    await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
+    await step('map village: a drag only moves the plan and pays nothing, a tap builds it (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
       const sm0 = villageHouses().smith; if (!sm0) return 'no smith to rebuild';
       for (const pt of ['mouse', 'touch']) {
@@ -931,8 +931,16 @@
         const from = px(sm0[0] === 0 ? 4 : 0, 0);
         ev('pointerdown', from); ev('pointermove', { clientX: from.clientX + 30, clientY: from.clientY });
         ev('pointermove', px(spot[0], spot[1])); ev('pointerup', px(spot[0], spot[1]));
-        const got = villageHouses().smith;
-        if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: drop did not build (${got})`;
+        const there = () => !!_vAt && _vAt[0] === spot[0] && _vAt[1] === spot[1] && !$('#vghost').hidden;
+        if (villageHouses().smith || UI.vPlace !== 'smith') return pt + ': the drag built the house';
+        if (!there()) return `${pt}: the plan did not stay where it was dropped (${_vAt})`;
+        const out = { clientX: r.left + 2, clientY: r.top + 2 }, at = px(spot[0], spot[1]); // the forest corner
+        ev('pointerdown', at); ev('pointermove', out); ev('pointerup', out);
+        if (villageHouses().smith || !there()) return `${pt}: dropped off the grid it did not go back (${_vAt})`;
+        ev('pointerdown', at); ev('pointermove', { clientX: at.clientX + 60, clientY: at.clientY }); ev('pointermove', at); ev('pointerup', at);
+        if (villageHouses().smith) return pt + ': a swipe there and back built the house';
+        ev('pointerdown', at); ev('pointerup', at); const got = villageHouses().smith;
+        if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: the tap did not build (${got})`;
         villageDemolish('smith'); villageBuild(); villageRaise('smith', sm0[0], sm0[1]);
       }
       villageConstructStop(); _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;

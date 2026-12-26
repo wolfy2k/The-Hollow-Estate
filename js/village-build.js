@@ -7,7 +7,7 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
-let _vd=null,_vTap=/** @type {{x:number,y:number,hit:boolean}|null} */(null);
+let _vd=null,_vTap=/** @type {{x:number,y:number,hit:boolean,far:boolean,at:typeof _vAt}|null} */(null);
 /** Where the see-through plan stands now ([x, y, does it fit]), null while none is shown. */
 let _vAt=/** @type {[number,number,boolean]|null} */(null);
 /** What the player used last: 'mouse', 'touch' or 'key'. It decides what a tap on the plan does and what the bar says. */
@@ -127,10 +127,11 @@ document.addEventListener('pointerdown',e=>{ if(!inWorld(e))return; const h=e.ta
  if(h&&!UI.vPlace){ const id=h.dataset.house,p=villageSites()[id];
   _vd={id,ox:c[0]-p[0],oy:c[1]-p[1],sx:e.clientX,sy:e.clientY,on:false,was:UI.vSel===id,gx:p[0],gy:p[1]};
   UI.vSel=id; villageBarRefresh(); }
- else{ const hit=e.pointerType!=='mouse'&&vOnPlan(c); _vTap={x:e.clientX,y:e.clientY,hit};
+ else{ const hit=e.pointerType!=='mouse'&&vOnPlan(c); _vTap={x:e.clientX,y:e.clientY,hit,far:false,at:_vAt};
   if(UI.vPlace&&vBuildOf(UI.vPlace)&&!hit&&vOnGrid(c))vPlaceGhost(c); } });
 document.addEventListener('pointermove',e=>{ if(!UI.vBuild||UI.screen!=='hub')return; const c=vCell(e); if(!c)return;
- if(_vTap&&_vTap.hit&&Math.hypot(e.clientX-_vTap.x,e.clientY-_vTap.y)<=8)return; // a finger that trembles on the plan
+ if(_vTap&&Math.hypot(e.clientX-_vTap.x,e.clientY-_vTap.y)>8)_vTap.far=true; // a drag stays one, wherever it ends
+ if(_vTap&&_vTap.hit&&!_vTap.far)return; // a finger that trembles on the plan
  if(_vd){ if(!_vd.on&&Math.hypot(e.clientX-_vd.sx,e.clientY-_vd.sy)>7){ _vd.on=true; const el=$(`.vh[data-house="${_vd.id}"]`);
  if(el)el.classList.add('dragging'); $('.village')?.classList.add('vdragging'); }
   if(_vd.on){ const sz=vSize(_vd.id);
@@ -152,27 +153,30 @@ function villageBuildAt(id,gx,gy){ if(!vFits(villageSites(),gx,gy,id)){ toast(Tx
  toast(now||cost?now||villageStartText(id,cost):Tx('You raised the {n}.',{n}));
  villageGrowthCheck(); }
 /** A tap on empty ground: build the plan being placed (touch: a tap on the plan builds, one beside it moves it there), or move the
-    selected house there. `drop`: the plan was dragged here and released, which builds at once (touch included). */
-function vTapGround(e,c,drop,hit=false){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageSites();
+    selected house there. Only a tap pays: a drag never comes here (vDragEnd). */
+function vTapGround(e,c,hit){ const id=UI.vPlace||UI.vSel,sz=id?vSize(id):[2,2],[gx,gy]=vCentred(c,sz),h=villageSites();
  if(UI.vPlace){ if(hit&&_vAt)villageBuildAt(UI.vPlace,_vAt[0],_vAt[1]);
-  else if(!drop&&e.pointerType!=='mouse')villageBarRefresh(); // the plan stands there already; the bar says what a tap on it does
+  else if(e.pointerType!=='mouse')villageBarRefresh(); // the plan stands there already; the bar says what a tap on it does
   else villageBuildAt(UI.vPlace,gx,gy); return; }
  if(UI.vSel&&vFits(h,gx,gy,UI.vSel)&&(h[UI.vSel][0]!==gx||h[UI.vSel][1]!==gy)){ villagePlace(UI.vSel,gx,gy); SFX.click(); renderVillage();
  } }
+/** The end of a drag with a plan in hand: it stays where it was let go and nothing is paid; off the grid it goes back to where it was. */
+function vDragEnd(e,t){ _vSwallow=true; if(!vBuildOf(UI.vPlace))return; const c=vCell(e);
+ if(c&&inWorldAt(e)&&!vUnder(e).closest('.vgate,.vcamp,.vloc')&&vOnGrid(c))vPlaceGhost(c); else{ _vAt=t.at; vGhostBack(); }
+ villageBarRefresh(); }
 document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')return;
  if(_vd){ const d=_vd; _vd=null; // releasing outside the map cancels the move
   if(!inWorldAt(e)){ d.on=false; d.was=false; } vDrop(d); return; }
- const t=_vTap; _vTap=null; if(!t||!inWorld(e))return;
- const moved=Math.hypot(e.clientX-t.x,e.clientY-t.y)>8;
+ const t=_vTap; _vTap=null; if(!t)return;
+ const moved=t.far||Math.hypot(e.clientX-t.x,e.clientY-t.y)>8;
+ if(!inWorld(e)){ if(moved&&UI.vPlace)vDragEnd(e,t); return; } // a mouse let go outside the map
  if(worksGround(e,moved))return;
- if(moved&&UI.vPlace){ _vSwallow=true; const c=vCell(e);
-  if(c&&inWorldAt(e)&&!vUnder(e).closest('.vgate,.vcamp,.vloc')&&vOnGrid(c))vTapGround(e,c,true);
-  else vHideGhost(); return; } // drag & drop a new plan; dropping on gate/camp/forest cancels
+ if(moved&&UI.vPlace){ vDragEnd(e,t); return; }
  if(moved||e.target.closest('.vgate,.vcamp,.vloc,.vws,.vplot'))return; const c=vCell(e); if(!c)return;
  if(!vOnGrid(c)){ // a tap off the grid (forest) leaves Build mode, but never with a house in hand
   if(!UI.vPlace&&!UI.vSel){ villageBuild(); return; }
   toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
- vTapGround(e,c,false,t.hit); });
+ vTapGround(e,c,t.hit); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;
  villageBuildBack(); if(document.activeElement===document.body)
