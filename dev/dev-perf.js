@@ -156,6 +156,15 @@
     map.observe($('#vworld').parentElement, all); win.observe($('#modal-root'), all);
     try { await work(); await sleep(50); } finally { map.disconnect(); win.disconnect(); } return n; }
 
+  /** The longest one by itself: it counts what is painted, so it needs no GPU and runs beside the others (tools/verify.mjs). */
+  async function perfFinds(step) {
+    await step('frame budget: every camp and every find by the road', async () => {
+      await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
+      for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);
+        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await roadKept(); const r = await steady(() => frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
+      Object.assign(room, keep); return !bad.length || bad.join('; '); });
+  }
+
   async function perfChecks(step) {
     await step('village: a tap in a window leaves the map alone and changes only what is another in the window', async () => {
       await DEV.toVillage({ best: 3 }); const world = $('#vworld'), bad = []; gotoEmbark(); await sleep(300);
@@ -200,11 +209,6 @@
       const late = AHEAD.late; AHEAD.missed.length = 0; startExpedition(); await sleep(900);
       if (UI.screen !== 'expedition' || EXP.startCamp !== 4) return 'the party did not set out from camp 4';
       return AHEAD.late === late || `${AHEAD.late - late} painted in view ${AHEAD.missed}`; });
-    await step('frame budget: every camp and every find by the road', async () => {
-      await DEV.toExterior({}); await sleep(600); const room = EXP.map.rooms[EXP.room], keep = { ...room }, bad = [];
-      for (const [name, set] of roadThings()) { Object.assign(room, keep, { cleared: false, curio: undefined, camp: undefined }, set);
-        stageAhead(); await drain(); await sleep(name === 'camp 1' ? 2500 : 250); await roadKept(); const r = await steady(() => frameCost(8), BUDGET.find); if (r !== true) bad.push(name + ': ' + r); }
-      Object.assign(room, keep); return !bad.length || bad.join('; '); });
     await step('made ready ahead: nothing on the road, in the rooms or among the foes is first painted in view', async () => {
       const bad = [], see = async (where, things) => { for (const [name, set] of things) { const r = await shownLate(set); if (r) bad.push(`${where}, ${name}: ${r}`); } };
       await DEV.toExterior({}); await see('road', roadThings());
@@ -332,5 +336,5 @@
       return PATLAS.size <= PRESS_KEEP || 'part textures kept: ' + PATLAS.size;
     });
   }
-  DEV.perfChecks = perfChecks;
+  Object.assign(DEV, { perfChecks, perfFinds });
 })(window.DEV);

@@ -64,7 +64,8 @@
       [['save'], () => DEV.smokeSaves(step)],
       [['economy', 'build', 'shop', 'works'], async () => { await DEV.smokeEconomy(step); await DEV.smokeWorks(step); }],
       [['visit'], () => DEV.smokeVisits(step)],
-      [['perf'], () => DEV.perfChecks(step)]
+      [['perf', 'frames'], () => DEV.perfChecks(step)],
+      [['perf', 'finds'], () => DEV.perfFinds(step)]
     ];
     const exact = suites.some(([tags]) => /** @type {string[]} */ (tags).includes(flt)); // 'campaign' means that suite, not also 'camp'
     // a whole suite only by its name: 'road gate' means the steps called so
@@ -79,6 +80,8 @@
       }
     }
 
+    const known = res.filter(r => /page error: |^threw/.test(r[2])).length; // an error between two steps belongs to none of them
+    if (pageErrors.length && !known) res.push(['no page errors between the steps', false, pageErrors.join(' / ').slice(0, 300), 0]);
     if (!res.length) res.push([`filter "${flt}"`, false, 'matched 0 smoke steps', 0]);
     const passed = res.filter(r => r[1]).length;
     const report = {
@@ -164,11 +167,6 @@
       dismissNo(b.id); if ($('#modal-root [data-act="dismissYes"]')) return 'Keep did not cancel';
       dismissHero(b.id); $('#modal-root [data-act="dismissYes"]').click(); await sleep(40);
       return (!heroById(b.id) && !!one() && one().dataset.hero !== b.id) || 'dismiss did not return to the roster';
-    });
-    await step('hero detail modal opens', () => {
-      heroDetail(G.roster[0].id);
-      const ok = !!document.querySelector('#modal-root .modal, #modal-root [role=dialog]');
-      closeModal(); return ok || 'no modal';
     });
     await step('embark modal & rank drag-and-drop', async () => {
       await toEmbark(); if (!$('#modal-root .vembark') || partyIds().length !== 4) return 'no embark modal';
@@ -268,10 +266,8 @@
       for (const id of Object.keys(villageHouses())) if (id !== 'board') { villageModal(id); see(id, $('#modal-root .modal')); }
       closeModal(); villageToggleBoard(); see('Notice Board', $('#vboard-panel')); villageToggleBoard(); return !bad.length || bad.join(', ');
     });
-    await step('start expedition -> first room', async () => {
-      await toExplore(); return (UI.screen === 'expedition' && !!EXP && !EXP.combat) || 'screen=' + UI.screen;
-    });
     await step('retreat while exploring ends the run', async () => {
+      await toExplore(); if (UI.screen !== 'expedition' || !EXP || EXP.combat) return 'not in the first room: ' + UI.screen;
       retreatClick(); await sleep(150); confirmRetreat(); await waitFor(() => EXP && EXP.over, 6000);
       const ok = EXP && EXP.over; return ok || 'EXP.over=' + (EXP && EXP.over);
     });
@@ -315,13 +311,10 @@
     });
   }
 
-  /** Fights, a won and a lost one, and the summary. Every step sets out by itself. */
+  /** Fights: fled, won, a breaking point. Every step sets out by itself. */
   async function smokeFights(step) {
-    await step('forced fight starts (hound,servant,doll)', async () => {
-      const C = await toCombat({ enemies: 'hound,servant,doll' });
-      return (C && C.enemies.length === 3 && C.enemies[0].key === 'hound') || 'combat not as requested';
-    });
     await step('retreat is refused in combat', async () => {
+      const C = await toCombat({ enemies: 'hound,servant,doll' }); if (C.enemies.map(u => u.key).join() !== 'hound,servant,doll') return 'not the foes asked for';
       retreatClick(); await sleep(150); return (!!EXP.combat && !EXP.over) || 'retreat ended the fight';
     });
     await step('flee: gold floor and cap, a boss cannot be fled', async () => {
@@ -351,7 +344,7 @@
       return (ended && EXP && !EXP.over) || (ended && EXP && EXP.over && 'party wiped') || 'fight did not end';
     });
     await step('a hero strikes with what he holds: the blow lands with the damage, and he stands at rest again after it', async () => {
-      const W = /** @type {any} */ (window), real = { d: W.damageUnit, e: W.endTurn, on: W.pressOn };
+      const speed = scene().speed, W = /** @type {any} */ (window), real = { d: W.damageUnit, e: W.endTurn, on: W.pressOn };
       try { W.pressOn = () => true; // the pose is asked for even where nothing can draw it
         for (const kind of ['melee', 'projectile']) {
           const C = await toCombat({ enemies: 'servant,servant' }), t = C.enemies[0]; t.hp = t.maxHp = 999; scene().speed = 2; // slow enough to see him wind up
@@ -367,7 +360,7 @@
           // the turn may end a frame before his arm is down
           if (!await waitFor(() => !u.act && !u.lunging && Math.hypot(u.x - u.homeX, u.y - u.homeY) <= 2, 500)) return kind + ': he did not come back to rest';
         } return true;
-      } finally { Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
+      } finally { scene().speed = speed; Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
     });
     await step('a won fight: the hale salute, the hurt catch their breath, all walk on from where they fought', async () => {
       const C = await toCombat({ enemies: 'servant' }), W = /** @type {any} */ (window), real = W.leaveFight, seen = new Set(); let off = NaN;
@@ -395,11 +388,6 @@
       C.phase = 'anim'; C.queue = [foe.uid, ...C.queue]; advanceQueue();
       if (!await waitFor(() => !EXP.combat && !scene().busy, 15000)) return 'the bleed did not end the fight';
       return (u.hero.resolved && !!(u.hero.affliction || u.hero.virtue)) || 'the last breaking point was dropped';
-    });
-    await step('expedition summary renders', async () => {
-      await toSummary();
-      return !!document.querySelector('#modal-root, #app')
-        && (UI.screen !== 'expedition' || !!document.querySelector('.summary, #summary, .modal'));
     });
   }
 

@@ -17,9 +17,9 @@ import { cpus } from 'node:os';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ALL = ['campaign', 'road', 'village', 'location', 'control', 'errand', 'mine', 'summit', 'save', 'economy', 'visit', 'perf'];
 /* The tags of a suite's parts (dev/dev-smoke.js, `suites`). */
-const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'] }; // a long suite runs in its parts, side by side
+const FILTER = { campaign: ['hub', 'combat'], road: ['exterior', 'camp', 'ways', 'people', 'wager'], control: ['keyboard', 'skills', 'foes'], perf: ['frames', 'finds'] }; // a long suite runs in its parts, side by side
 /* The longest first, so that none of them is left running alone at the end (seconds: `npm run smoke -- <suite> --steps`). */
-const LONG = ['perf', 'phone', 'combat', 'exterior', 'summit', 'foes', 'mine', 'economy', 'village', 'location'];
+const LONG = ['frames', 'summit', 'phone', 'finds', 'combat', 'mine', 'exterior', 'camp', 'economy', 'village', 'location', 'people', 'foes'];
 /* First matching rule wins. [pattern, suites it needs]. [] = check only. */
 const RULES = [
   /* balance numbers only: fights, week economy, locations; the rest is caught by the one --full run before a push */
@@ -83,7 +83,7 @@ tasks.push({ name: 'check', cmd: process.execPath, argv: ['tools/check.mjs'] });
 if (changed.some(f => SIM_RE.test(f)) || flag('--full'))
   tasks.push({ name: 'sim', cmd: process.execPath, argv: ['tools/sim.mjs', 'selftest'] });
 for (const s of wanted) for (const part of FILTER[s] || [s]) tasks.push({ name: 'smoke ' + s + (FILTER[s] && FILTER[s][1] ? ' ' + part : ''),
-  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(s === 'perf' ? ['--gl'] : [])], smoke: true });
+  cmd: process.execPath, argv: ['tools/smoke.mjs', part, ...(part === 'frames' ? ['--gl'] : [])], smoke: true });
 if (['road', 'visit', 'perf'].some(s => wanted.includes(s))) tasks.push({ name: 'smoke phone', cmd: process.execPath, argv: ['tools/smoke.mjs', 'upright phone', '--phone'], smoke: true });
 
 const rank = t => { const i = LONG.findIndex(n => t.name.endsWith(n)); return t.smoke ? (i < 0 ? LONG.length : i) : -1; };
