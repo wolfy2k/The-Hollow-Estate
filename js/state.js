@@ -147,7 +147,7 @@ function heroById(id){ return G.roster.find(h=>h.id===id); }
 /** Gives hero h the quirk q (an entry of QUIRKS_POS / QUIRKS_NEG) unless they have it or are full on that side. True when added. */
 function addQuirk(h,q){ const side=QUIRKS_POS.includes(q)?QUIRKS_POS:QUIRKS_NEG;
  if(h.quirks.includes(q.key)||h.quirks.filter(k=>byKey(side,k)).length>=TUNE.expedition.quirkCap)return false;
- h.quirks.push(q.key); return true; }
+ h.quirks.push(q.key); h.hp=Math.min(h.hp,maxHp(h)); return true; } // a flaw may lower the most HP they can have
 function quirkObj(k){ return byKey(QUIRKS_POS,k)||byKey(QUIRKS_NEG,k); }
 /** On-screen names of what a save holds by key: a quirk, an affliction or virtue, a trinket found on this run (EXP.loot). */
 const quirkName=k=>(quirkObj(k)||{n:k}).n, moodName=k=>(byKey(AFFLICTIONS,k)||byKey(VIRTUES,k)||{n:k}).n;

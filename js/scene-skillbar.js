@@ -35,7 +35,8 @@ function roomCards(room){ const ext=isExterior(),open=!room.cleared,out=[];
   out.push(actCard({art:'fire',act:'restAtCamp',disabled:room.rested,
    label:room.rested?Tx('Rested'):Tx('Rest by the Fire'),
    sub:room.rested?Tx('done at this camp'):`${Tx('heal')} · ${Tx('calm')} · ${(gl>0?Tx('+{gl} light',{gl}):Tx('lantern full'))}`,
-   title:Tx('Once per camp: heal and calm the party, and relight the lantern (at least {restTorchFloor} light)',{restTorchFloor:TUNE.exterior.restTorchFloor})})); }
+   title:Tx('Once per camp: heal and calm the party, and bring the light up a little (to at least {restTorchFloor}, still Dim)',
+    {restTorchFloor:TUNE.exterior.restTorchFloor})})); }
  if(open&&room.type==='person')out.push(actCard({art:'traveller',main:true,act:'speakPerson',label:Tx('Speak'),sub:PEOPLE[room.who].n}));
  if(open&&room.type==='curio')go('search',Tx('Investigate'),esc(findCurio(room.curio).n));
  if(open&&room.type==='treasure')go('chest',ext?Tx('Loot the Stash'):
@@ -149,8 +150,10 @@ function retreatAsk(){ const X=TUNE.exterior,out=isExterior(),all=EXP.gold,keep=
  const lost=out?(EXP.wager?Tx('Wager lost'):''):EXP.objectiveDone?Tx('Reward lost'):Tx('Quest lost');
  const stress=Tx('+{retreatStress} stress',{retreatStress:TUNE.expedition.retreatStress});
  const l1=kept||lost||Tx('Nothing gathered yet'),l2=[kept&&lost,stress].filter(Boolean).join(' · ');
+ const fl=keep<all&&provState(EXP.map.rooms[EXP.room]).flare;
+ const flare=fl&&!fl.off?`<span class="gold">${Tx('A Signal Flare keeps all {all}',{all:gFmt(all)})}</span>`:'';
  return uiFoot([{label:Tx('Stay'),act:'cancelRetreat'},{label:Tx('Retreat'),act:'confirmRetreat',tone:'primary'}],
-  {info:`<span>${l1}</span><span>${l2}</span>`}); }
+  {info:`<span>${l1}</span><span>${l2}</span>${flare}`}); }
 function renderPreview(){ const pv=$('#preview'); if(!pv||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null,s=scene();
  pv.classList.toggle('retreat',!!s.retreatConfirm);

@@ -10,7 +10,8 @@
    event - Death's Door, a death, a breakdown, a boss's turn, a camp. Nothing overwrites it; a fight waits for it (msgHold).
    gain  - what a won fight, a chest or a find gave, as one total. Stays until the party moves on.
    tip   - first steps, with "Got it".
-   What is due next: event, tip, gain, line, hint. An event or a fresh gain keeps the panel for its reading time first. */
+   What is due next: event, a gain nobody has read yet, tip, gain, line, hint. An event or a fresh gain keeps the panel for its reading
+   time first, so a tip never hides what a find gave. */
 /** @type {{cur:Msg|null, events:Msg[], tips:Msg[], gain:Msg|null, line:Msg|null, hint:Msg|null, t:any, dock:number, lowAt:number}} */
 const MSG={cur:null,events:[],tips:[],gain:null,line:null,hint:null,t:0,dock:0,lowAt:0};
 /** Reading time of a text in ms: grows with its length. */
@@ -18,7 +19,8 @@ function msgRead(text){ return clamp(1500+String(text).replace(/<[^>]*>/g,'').le
 /** What the panel shows now. */
 function msgPick(now){ const M=MSG,c=M.cur,note=M.events.find(m=>m.note); if(note)return note; // an answer to a tap comes at once
  if(c&&c.until!=null&&c.until>now&&(M.events.includes(c)||M.gain===c))return c; // being read
- return M.events[0]||M.tips[0]||M.gain||M.line||M.hint; }
+ const g=M.gain,fresh=g&&(g.until==null||g.until>now)?g:null;
+ return M.events[0]||fresh||M.tips[0]||g||M.line||M.hint; }
 /** Drop what has been read, show what is due, wake up when that changes. */
 function msgSync(){ const el=$('#msg'); if(!el)return; const M=MSG,now=performance.now(),C=EXP&&EXP.combat;
  const over=m=>!!m&&m.until!=null&&m.until<=now;
@@ -100,8 +102,8 @@ function narrate(text,dur=0,fight=false){ if(!$('#msg')||(EXP&&EXP.combat&&!figh
  MSG.line={kind:'line',tone:'story',ms:dur===Infinity?dur:Math.max(dur,msgRead(text)),html:`<p>“${text}”</p>`}; msgSync(); }
 /** A quiet line of fact in a fight: who attacks whom. A new one replaces it. */
 function msgLine(html,tone=''){ MSG.line={kind:'line',tone,ms:TUNE.ms.lineRead/scene().speed,html:`<p>${html}</p>`}; msgSync(); }
-/** The place is left behind: its line, its gain and its hint go. */
-function narrRelease(){ MSG.line=null; MSG.gain=null; msgSync(); }
+/** The place is left behind: its line, its gain and the tips about it go. */
+function narrRelease(){ MSG.tips=MSG.tips.filter(m=>!m.here); MSG.line=null; MSG.gain=null; msgSync(); }
 /** The party walks on: a line that waited for that goes, the gain stays. */
 function narrLeave(){ if(MSG.line&&MSG.line.until===Infinity)MSG.line=null; }
 /** What to do next. Fights have none: the glowing targets and the cards say it. The same hint is not started again. */
@@ -118,9 +120,9 @@ function msgTap(){ const M=MSG,c=M.cur; if(!c||c.kind==='tip')return false;
 function msgSkip(){ return MSG.events.includes(/** @type {Msg} */(MSG.cur))&&msgTap(); }
 /* ---- tips ---- */
 /** A first-run tip: waits for its turn and stays until "Got it" or a tap on the scene. */
-function guide(text){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
+function guide(text,here=false){ if(!$('#msg')||MSG.tips.length>3)return; srSay(text);
  const ok=uiBtn({label:Tx('Got it'),act:'hideGuide',size:'sm'});
- MSG.tips.push({kind:'tip',tone:'',ms:0,html:`<span class="m-med">${barIcon('tip')}</span>
+ MSG.tips.push({kind:'tip',tone:'',ms:0,here,html:`<span class="m-med">${barIcon('tip')}</span>
   <div class="m-body"><div class="m-sub">${text}</div></div>${ok}`}); msgSync(); }
 function hideGuide(){ if(MSG.cur&&MSG.cur.kind==='tip'){ MSG.tips.shift(); msgSync(); } }
 function guideReset(){ MSG.tips=[]; msgSync(); }
