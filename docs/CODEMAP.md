@@ -23,16 +23,16 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/ui.js (181) Snow overlay, shared DOM UI: topbar, hero cards, modals, settings, help, fullscreen, the update button.
 - js/ui-widgets.js (275) Small UI pieces: toast, top bar, hero cards, bars, tags, portraits.
 - js/ui-modal.js (251) Modals, settings, tutorial guide card, help.
-- js/hub.js (182) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
+- js/hub.js (183) Title screen, campaign start/continue, and the village's shared pieces (narrator line, checklist, notice board).
 - js/hub-roster.js (91) Hero rules: hero upgrades (bought on the Blacksmith / Guild Hall pages or the hero page), skill kit, trinkets, dismissing, recruiting.
 - js/hub-town.js (146) Rules of the village houses: upgrades, Tavern / Abbey / Sanitarium relief, the Supplies storehouse, trinkets, heirlooms.
 - js/hub-works.js (158) Rules of the worksites outside the village (docs/PLAN-WORKSITES.md): the Hunter's lodge, the Gold mine and the Veterans'
 - js/village-state.js (144) Map village (the village screen): which house stands where on the build grid,
 - js/village-job.js (98) The builders: one job at a time, a paid house, the next level of a standing one, or a worksite. It is paid for at once and done when
 - js/village-visit.js (225) Visits (owner 2026-12-24): after about every other return somebody waits in the village with a choice of two. Rules and words only;
-- js/village-deco.js (343) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
+- js/village-deco.js (347) Map village hybrid terrain: seamless hand-painted watercolor snow tile (assets/v-snow.webp) matched to house snow
 - js/village-art.js (297) Map village visual assets & offscreen canvas caches: painted cut-out piece markup (gate, camp, rumour),
-- js/village-growth.js (35) /** The stage as a heading word (Notice Board).
+- js/village-growth.js (49) /** The stage as a heading word (Notice Board).
 - js/village-scaffold.js (25) ): the scaffolding in the houses' 3/4 view, and a builder with a hammer.
 - js/village-construct.js (59) // scaffolding, the new one rising out of it, then the scaffolding drops away (CSS in css/village.css, "Construction").
 - js/village-figures.js (349) 3/4 side view facing right in a 38x56 box (feet at y 52). Built from articulated parts: counter-swinging back arm (.varm-b),
@@ -40,13 +40,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-life.js (244) child or hound in tow, and warm lantern pools on the snow) strolling between doorways and the Road Gate.
 - js/village-folk.js (85) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-doings.js (130) What people in the map village stop to do on their way: two meet and talk, somebody draws water at the well, reads the Notice Board,
-- js/village-mood.js (55) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
+- js/village-mood.js (56) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
 - js/village-wilds.js (131) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
 - js/village-lands.js (85) How the Mountain Road looks on the village map as it goes on: the land of each region (TUNE.exterior.regions) between two camps,
-- js/village-yard.js (131) What stands in the yard of each village house and tells whose it is: an anvil by the Blacksmith, hives by the Abbey, linen drying
+- js/village-weekly.js (233) What is different in the village from one week to the next (owner: lamps, walls and trees are static, a few things come and go):
 - js/village-sound.js (37) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village-keep.js (38) The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
-- js/village.js (325) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
+- js/village.js (327) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (211) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
 - js/village-roster.js (176) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
@@ -133,7 +133,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-errand.js (45) The errand walk: one random hero walks up to a curio or stash while the party takes a short step, does the job there
 - js/expedition-curio.js (237) Expedition rooms: stress, loot, curios, treasure, resting.
 - js/expedition-summit.js (97) The quest kinds of the Summit (any location may use them; data: js/data-summit.js, numbers: TUNE.summit):
-- js/expedition-finish.js (219) Expedition end: retreat, finish and summary, campaign recap, return to village.
+- js/expedition-finish.js (220) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (210) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-rules.js (118) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
 - js/combat-actions.js (150) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
@@ -150,19 +150,19 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-compare.js (135) Runs OLD functions from dev/baseline.js (built by tools/baseline.mjs) side-by-side with NEW functions
 - dev/dev-core.js (51) NOT part of the shipped game. Loaded by index.html only when ?seed=, ?fixture=, ?smoke= or ?compare= is in the URL.
 - dev/dev-errand.js (159) The errand = one random hero walks up to a curio / stash (js/scene-errand.js pose, js/expedition-errand.js walk).
-- dev/dev-fixtures.js (256) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
+- dev/dev-fixtures.js (257) Jumps straight to a target game state in one navigation. Loaded after dev/dev-core.js.
 - dev/dev-foes.js (140) ; run inside smoke(), suite tag "control" / "foes").
 - dev/dev-mine.js (136) Covers: discovery at its camp, quest posting per location, every chamber's look, the six curios used for real,
 - dev/dev-people.js (160) ; run inside smoke(), suite "road" / "people").
 - dev/dev-perf.js (341) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1369) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1378) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
 - dev/dev-works.js (360) Rules of docs/PLAN-WORKSITES.md driven directly: building, who may work, what a week delivers, the stress lines, the full
-- dev/types.d.ts (305) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:68 LangPack:76 Named:78 Skill:80 HeroClass:83 Curio:87 Unit:90 Provision:115 Mission:119 Place:127 RoadLeg:129 Msg:135 GainChip:137 Omen:141 Combat:143 Room:153 Wager:177 PersonChoice:181 Person:182 Expedition:184 Game:222 BuildJob:263 VisitState:269 VisitRow:273 VisitOpt:274 Visitor:275 UIState:281
+- dev/types.d.ts (307) shared state shapes, read instead of guessing fields: SceneRect:7 Scene:10 Hero:53 WorkSite:68 LangPack:76 Named:78 Skill:80 HeroClass:83 Curio:87 Unit:90 Provision:115 Mission:119 Place:127 RoadLeg:129 Msg:135 GainChip:137 Omen:141 Combat:143 Room:153 Wager:177 PersonChoice:181 Person:182 Expedition:184 Game:222 BuildJob:265 VisitState:271 VisitRow:275 VisitOpt:276 Visitor:277 UIState:283
 
 ## css/
 - css/base.css (581) sections: Tokens & Reset:5 · Buttons, Bars & Status Tags:33 · Surfaces: a window or panel is .surface-like (dark sheet, one thin edge); what is inside is rows between hairlines (information) or
@@ -171,4 +171,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (782) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:92 · Over the map: plan tray, first steps:129 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):138 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:302 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:332 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:771
 
-Total JS: 22222 lines in 139 files.
+Total JS: 22347 lines in 139 files.

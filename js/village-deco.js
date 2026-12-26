@@ -77,28 +77,29 @@ function villagePaths(houses,portrait){
   const ch=[step,...path]; for(let k=up;k;k=net.get(k))ch.push(k); chains.push(ch); owners.push(id); }
  doors.forEach(k=>cells.add(k));
  return {occ,cells,doors,src,chains,owners,branches,aprons}; }
-/** Decoration items {t,x,y,...} in cell units (grid-local), by richness; fixed for a given layout. */
+/** What always stands in the village: lamps, the well, a few trees, yard walls and very few props, {t,x,y,...} in cell units
+ *  (grid-local). STATIC (owner): every free cell has its own fixed rank and looks, so another house or upgrade only adds things and
+ *  moves nothing that is not in its way. What changes from week to week is in village-weekly.js. */
 function villageDecor(houses,portrait,rich,seed){
- const P=villagePaths(houses,portrait),rnd=villageRng(villageHash(seed)),out=[],used=new Set(),lamps=[],cand=[],
-  S=VSTYLE.stage[villageStage()];
- for(let y=0;y<VGRID;y++)for(let x=0;x<VGRID;x++){ const k=x+','+y; if(!P.occ.has(k)&&!P.cells.has(k))cand.push({x,y,k,r:rnd()}); }
+ const P=villagePaths(houses,portrait),out=[],used=new Set(),lamps=[],cand=[],S=VSTYLE.stage[villageStage()];
+ for(let y=0;y<VGRID;y++)for(let x=0;x<VGRID;x++){ const k=x+','+y; if(P.occ.has(k)||P.cells.has(k))continue;
+  const rnd=villageRng(villageHash(seed+k)); cand.push({x,y,k,r:rnd(),rnd}); }
  cand.sort((a,b)=>a.r-b.r);
  const near=(c,set)=>V_NB.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
  const near8=(c,set)=>V_NB8.some(([dx,dy])=>set.has((c.x+dx)+','+(c.y+dy)));
  const take=(n,ok,mk)=>{ let m=0; for(const c of cand){ if(m>=n)break; if(used.has(c.k)||!ok(c))continue;
-  used.add(c.k); out.push(mk(c)); m++; } };
- for(const y of villageYards(houses,cand,P.cells,c=>!used.has(c.k))){ used.add(y.cell.k); out.push(y.item); } // each house its own thing
+  used.add(c.k); out.push(mk(c,c.rnd)); m++; } };
  take(Math.min(S.lamps,2+(rich/3|0)),c=>near(c,P.cells)&&lamps.every(l=>Math.hypot(l.x-c.x,l.y-c.y)>=2.2),
   c=>{ const l={t:'lamp',x:c.x+.5,y:c.y+.62,torch:villageStage()===0,v:lamps.length%2}; lamps.push(l); return l; });
  take(1,c=>c.x>=2&&c.x<=VGRID-3&&c.y>=2&&c.y<=VGRID-3&&near(c,P.cells),c=>({t:'prop',x:c.x+.5,y:c.y+.64,s:.27,k:4}));
  take(Math.min(3,1+(rich/7|0)),c=>c.x>0&&c.x<VGRID-1&&!P.occ.has(c.x+','+(c.y-1))&&!P.occ.has(c.x+','+(c.y-2))&&near8(c,P.occ),
-  c=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0}));
- take(Math.min(VSTYLE.maxFences,1+(rich/6|0)),c=>c.x>0&&c.x<VGRID-1&&c.y>0&&c.y<VGRID-1
-  &&(P.occ.has(c.x+','+(c.y+1))||P.occ.has(c.x+','+(c.y-1))),c=>({t:'fence',x:c.x,y:c.y,h:true,k:S.fences[(rnd()*S.fences.length)|0]}));
- let pi=villageHash(seed)%VYARD_ELSE.length; // and a few that belong to nobody
- take(S.props,c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)),
-  c=>{ const n=VYARD_ELSE[(pi++)%VYARD_ELSE.length],x=c.x+.3+rnd()*.4,y=c.y+.54+rnd()*.2;
-   return typeof n==='string'?{t:'yard',n,x,y,s:.9,flip:rnd()<.5}:{t:'prop',x,y,s:.19+rnd()*.06,k:n}; });
+  (c,rnd)=>({t:'tree',x:c.x+.35+rnd()*.3,y:c.y+.52+rnd()*.24,s:.52+rnd()*.16,k:rnd()<.68?6+((rnd()*3)|0):(rnd()*6)|0}));
+ take(Math.min(VSTYLE.maxFences,2+(rich/8|0)),c=>c.y>0&&c.y<VGRID-1&&!P.occ.has(c.x+','+(c.y+1))&&near8(c,P.occ) // not behind a roof
+  &&out.every(f=>f.t!=='fence'||Math.hypot(f.x-c.x,f.y-c.y)>=3.5),
+ 
+  (c,rnd)=>({t:'fence',x:c.x,y:c.y,h:true,k:S.fences[(rnd()*S.fences.length)|0]}));
+ let pi=0; take(S.props,c=>c.y<VGRID-1&&(near8(c,P.occ)||near(c,P.cells)), // barrels, a woodyard, a shrine
+  (c,rnd)=>({t:'prop',x:c.x+.3+rnd()*.4,y:c.y+.54+rnd()*.2,s:.19+rnd()*.06,k:[2,1,3][(pi++)%3]}));
  return {items:out,paths:P}; }
 /** Static location spots (a location's clearing exists whether or not it is discovered yet), cached per orientation. */
 const _vLS=new Map();
@@ -331,9 +332,12 @@ function* villageDrawTerrain(cv,geo,V){
   vGlow(c,VMARGIN+V.houses[id][0]+sx,VMARGIN+V.houses[id][1]+sy*1.52,
    +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
+ for(const d of items)if(d.flat)vWeekThing(c,d);
  const trees=vForestTrees(geo),lands=vLandItems(geo); vPaintLands(c,geo,lands); yield; vTreeCache(); yield; let n=0;
- for(const d of [...trees,...vRoadSideItems(geo),...lands,...villageFell(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
-  if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')vLight(c,d); else if(d.t==='yard')vYard(c,d);
+ for(const d of [...trees,...vRoadSideItems(geo),...lands,...villageFell(geo),...items.filter(d=>!d.flat)].sort((a,b)=>a.sortY-b.sortY)){
+  if(++n%16===0)yield;
+  if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')vLight(c,d);
+  else if(d.t==='week')vWeekThing(c,d);
   else if(d.t==='bush')vBush(c,d.x,d.y,d.s,vSpotRng(d.x,d.y),!!d.k);
   else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='land')vLandPiece(c,d); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh);
     else vProp(c,d.x,d.y,d.s,d.k); }

@@ -67,7 +67,7 @@ function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('ga
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="${
    Tx('Road Gate, {x}',{x:sub.t.toLowerCase()})}"
   style="left:${(p?VMID-1:VE)*cs}px;top:${(p?VE+.35:VMID-1)*cs}px;width:${(p?2:1)*cs}px;height:${(p?1.15:2)*cs}px;z-index:${p?20:15}">
-  ${villageGateArt(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
+  ${villageGateArt(p)}${villageGateDress(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
 function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.2*cs;
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
@@ -107,10 +107,12 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady()].join('|'); }
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),
+ geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady()].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
- const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;
+ const deco=villageDecor(houses,geo.portrait,villageRichness(),geo.portrait?'up':'wide');
+ deco.items.push(...villageWeekItems(houses,deco,geo.portrait)); yield;
  yield* villageDrawTerrain(cv,geo,{houses,deco});
  _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
   well:deco.items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x+VMARGIN,d.y+VMARGIN])[0]}; }

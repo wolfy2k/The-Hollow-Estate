@@ -119,12 +119,13 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   Dijkstra search with 8-way steps (never cutting a house corner), a cost per turn and a small cost for hugging a house wall. Each
   branch is drawn once (`branches`, +1 cell into the trunk so junctions blend); `chains` (door to gate) serve the walkers. Lanes are
   curved beveled-cobble and slate-mud ribbons carved between crisp scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
-- **Yards** (`js/village-yard.js`): every house has one thing of its own beside it (`VYARD`: anvil, archery target or straw dummy, hay or trough, sled, barrel table, bee hives, drying linen, a fresh heap with a spade,
-  a signpost), its cell and kind fixed by where the house stands; a few more belong to nobody (`VYARD_ELSE`, as many as `props` of the stage). Drawn in code (`VYARD_WORK`, `VYARD_HOME`: foot at 0,0, in cells, on `vFoot`). Lights come in
-  two kinds each (`vLight`): torch and fire basket in the Hamlet, later the street lamp with its arm to either side.
-- **Decoration** (swan-neck lamps, stone village well, yard birches/spruces, shrubbed yard walls, woodyards, carts, crates & wayside
-  shrines) is **deterministic**: seeded by `villageSig()` (layout + richness), never placed on a house or a path, and recomputed when a
-  house moves. **Richness** = houses standing + all upgrade levels, so a bigger, better village is livelier.
+- **Static or weekly** (owner, 2026-12-26): what belongs to the place never moves, a few things come and go with the week. A yard for each house was tried and turned down.
+  - *Static* (`villageDecor`): lamps, the well, a few trees, walls and fences, one to three props (`props` of the stage), never on a house or a lane. **Deterministic**: every free cell has its own fixed rank and looks, so
+    a new house or upgrade only adds things (**richness** = houses standing + all upgrade levels). Lights come in two kinds each (`vLight`): torch and fire basket in the Hamlet, later the street lamp with its arm to either side.
+  - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
+    tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
+    after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.
+    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` / `VWEEK_MORE` (foot at 0,0, in cells), its place in `villageWeekItems`.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
@@ -176,7 +177,7 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
 | `js/village-lands.js` | the land of each region by the road, the camps |
-| `js/village-yard.js` | what stands in the yard of each house, the kinds of lights |
+| `js/village-weekly.js` | what differs from one week to the next, the cloth or wreath on the Road Gate |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
 | `js/village-stride.js` | walk strips (16 poses) and breath layers of the figures |
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |

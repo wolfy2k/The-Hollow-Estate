@@ -4,9 +4,10 @@
    fresh cross, fewer people are out and nobody cheers. Read from the graveyard and G.homecoming (set in expedition-finish.js).
    Purely cosmetic (no game RNG). Classic script (not a module): loaded after village-doings.js. */
 'use strict';
-/** joy: 0, 1 = came home well, 2 = a boss is beaten. grief: how many fell on the last expedition. */
+/** joy: 0, 1 = came home well, 2 = a boss is beaten. grief: how many fell on the last expedition. fled: it turned back or was
+ *  lost. ash: the great fire burned last week. */
 function villageMood(){ const h=G.homecoming,now=!!h&&h.week===G.week,grief=G.graveyard.filter(d=>d.week===G.week-1).length;
- return {joy:now&&h.boss?2:now&&h.won&&!grief?1:0,grief}; }
+ return {joy:now&&h.boss?2:now&&h.won&&!grief?1:0,grief,fled:now&&!h.won,ash:!!h&&(now?!!h.ash:h.boss&&h.week===G.week-1)}; }
 /** The mood as part of what a render compares (vLifeKey). */
 const villageMoodKey=()=>{ const m=villageMood(); return m.joy+'/'+m.grief; };
 

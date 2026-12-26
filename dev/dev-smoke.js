@@ -1253,15 +1253,24 @@
       }
       UI.vBox = null; return true;
     });
-    await step('map village: the yards (each house its own thing beside it, nothing on a lane or a house, not too many)', async () => {
-      for (const stage of ['0', '2']) {
-        await DEV.toVillage({ stage, up: stage }); const H = villageHouses(), d = villageDecor(H, false, villageRichness(), villageSig()), at = i => [Math.floor(i.x), Math.floor(i.y)];
-        for (const id in H) { const [hx, hy] = H[id], [w, h] = vSize(id), own = d.items.find(i => i.t === 'yard' && VYARD[id].includes(i.n)); if (!own) return id + ' has no yard';
-          const [x, y] = at(own); if (x < hx - 1 || x > hx + w || y < hy || y > hy + h) return `the ${own.n} is not by ${id}`; }
-        const bad = d.items.find(i => { const k = at(i).join(); return d.paths.occ.has(k) || d.paths.cells.has(k); }); if (bad) return `${bad.n || bad.t} in the way`;
-        const n = d.items.filter(i => i.t === 'yard' || i.t === 'prop').length; if (n > 14) return n + ' things about: too busy';
-      }
-      return true;
+    await step('map village: what is static and what changes with the week (never the same two weeks running, on free ground, the scarecrow nearer each week)', async () => {
+      await DEV.toVillage({}); const H = villageHouses(), P = villagePaths(H, false), deco = () => villageDecor(H, false, villageRichness(), 'wide'), was = JSON.stringify(deco().items);
+      const plans = Array.from({ length: 60 }, (_, i) => villageWeekPlan(i + 2)), seen = new Set(plans.flat().map(n => n.split(':')[0]));
+      const none = [...VWEEK_TALES.map(t => String(t[0])), ...VWEEK_ONCE].find(n => !seen.has(n)); if (none) return none + ' never comes';
+      const same = plans.findIndex((p, i) => !p.length || p.length > 2 || (i && p.some(n => plans[i - 1].includes(n)))); if (same >= 0) return `week ${same + 2}: ${plans[same - 1]} > ${plans[same]}`;
+      G.week = 30; if (JSON.stringify(deco().items) !== was) return 'the static things change with the week';
+      const dist = d => Math.min(...Object.keys(H).map(id => Math.hypot(H[id][0] + vSize(id)[0] / 2 - d.x, H[id][1] + vSize(id)[1] / 2 - d.y))), D = deco(), crow = /** @type {number[]} */([]);
+      const all = VWEEK_TALES.flatMap(([n, l]) => Array.from({ length: +l }, (_, i) => n + ':' + (i + 1))).concat(VWEEK_ONCE, 'earth', 'stakes', 'ash');
+      try {
+        for (const n of all) { _vWeekForce = [n]; for (const up of [false, true]) { const it = villageWeekItems(H, D, up); if (!it.length) return n + ' is not there';
+          const bad = it.find(d => !d.flat && !['stakes', 'crows'].includes(d.n) && [P.occ, P.cells].some(s => s.has(Math.floor(d.x) + ',' + Math.floor(d.y)))); if (bad) return n + ' on a house or a lane';
+          if (!up && n.startsWith('scarecrow')) crow.push(dist(it[0])); } }
+        if (crow.some((d, i) => i && d >= crow[i - 1])) return 'the scarecrow does not come nearer: ' + crow.map(d => d.toFixed(1));
+        const key = villageTerrainKey(villageGeo()); _vWeekForce = ['crows']; if (villageTerrainKey(villageGeo()) === key) return 'a new week does not repaint the ground';
+      } finally { _vWeekForce = null; }
+      for (const [mood, gate, what] of [['death', 1, 'earth'], ['boss', 1, ''], ['won', 0, ''], ['lost', 1, 'stakes']]) { await DEV.toVillage({ mood });
+        if ($$('.vgate-dress').length !== gate) return mood + ': the gate'; if (what && !villageWeekPlan().includes(String(what))) return `${mood}: no ${what}`; }
+      await DEV.toVillage({ mood: 'boss' }); G.week++; return villageWeekPlan().includes('ash') || 'no ash after the great fire';
     });
     await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
       for (const box of [[1280, 800], [390, 844]]) {

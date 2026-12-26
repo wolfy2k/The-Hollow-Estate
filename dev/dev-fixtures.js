@@ -48,7 +48,7 @@
     if (!G.graveyard.length) G.graveyard.push({ name: 'Matěj Kovář', cls: 'knight', level: 2, weapon: 3, week: G.week - 1, cause: 'a fixture' });
     visitCome(k);
   }
-  /** ?fixture=village[&visit=who&mood=won|boss|death|lost&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
+  /** ?fixture=village[&visit=who&mood=won|boss|death|lost&week=N&weekly=snowman:2,crows&fell=1.4,3.6,estate&job=id|up:id&stage=0|1|2&best=N&estate=1&done=N&mine=1&up=N&demolish=a,b&build=1&tray=1&sel=id&place=id&scroll=home|gate|far|campN|U&modal=id&freeze=1] */
   async function toVillage(p) {
     villageConstructStop();
     window.__fixtureReady = false;
@@ -67,6 +67,7 @@
       for (const k of Object.keys(G.upgrades)) G.upgrades[k] = lv;
     }
     _vStageForce = p.stage != null ? clamp(parseInt(p.stage, 10) || 0, 0, 2) : null;
+    _vWeekForce = p.weekly != null ? String(p.weekly).split(',').filter(Boolean) : null; if (p.week) G.week = Math.max(1, parseInt(p.week, 10) || 1);
     if (p.demolish) String(p.demolish).split(',').filter(Boolean).forEach(id => villageDemolish(id.trim()));
     if (p.job) jobFixture(String(p.job));
     if (p.visit) visitFixture(String(p.visit));
