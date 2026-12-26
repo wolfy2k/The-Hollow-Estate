@@ -1443,8 +1443,8 @@
       if (!/1 resting/.test(label('abbey')) || !/1 resting/.test(label('sanitarium')) || label('tavern')) return `labels: ${['abbey', 'sanitarium', 'tavern'].map(label)}`;
       const at = villageWaiting(villageHouses()); if (at.abbey[0] !== a || at.sanitarium[0] !== b || at.tavern.length) return 'a figure stands by the wrong house';
       for (const id of ['abbey', 'sanitarium']) {
-        UI.pgIdle = null; villageModal(id); const m = $('#modal-root .vmodal'), top = m.querySelector('.pg-rest');
-        if (!top || !top.textContent.includes((id === 'abbey' ? a : b).name) || $$('#modal-root .pg-rest .pg-who').length !== 1) return id + ': the page does not show who rests there';
+        UI.pgIdle = null; villageModal(id); const m = $('#modal-root .vmodal'), top = m.querySelector('.pg-list > .pg-here:first-child');
+        if (!top || !top.textContent.includes((id === 'abbey' ? a : b).name) || $$('#modal-root .pg-here').length !== 1) return id + ': the page does not show who rests there';
         if (!/Nobody else/.test(m.textContent)) return id + ': ' + m.textContent.slice(0, 200);
       }
       villageRoster(true); const list = $('.ros-list').textContent; if (!/At the Abbey/.test(list) || !/At the Sanitarium/.test(list)) return 'the roster does not say where';

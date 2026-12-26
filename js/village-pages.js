@@ -48,9 +48,11 @@ function pgIdle(house,text,rows){ if(!rows.length)return ''; const open=UI.pgIdl
  return `<div class="pg-idle"><span class="small">${text}</span>${
   uiBtn({size:'sm',label:open?Tx('Hide'):Tx('Show'),act:'pgIdleToggle',a1:house,tone:'quiet',
    attrs:`aria-expanded="${open}"`})}</div>${open?pgList(rows,''):''}`; }
-/** Who rests in this house until the week turns: always in sight, above whom it can still help. */
-function pgResting(house){ const hs=restingAt(house); return hs.length?`<h4 class="vb-sec">☾ ${Tx('Resting here until next week')}</h4>
- <div class="pg-rest">${hs.map(h=>pgWho(h)).join('')}</div>`:''; }
+/** Who rests in this house until the week turns: rows like the others, first in the list, with a moonlit tint and where they are
+    in place of the button. */
+const pgHereRows=here=>here.map(h=>`<div class="pg-row pg-here">${pgWho(h)}<div class="pg-mid">${pgStress(h)}</div>
+ <div class="pg-acts"><span class="pg-here-tag"><b>☾ ${Tx('Resting here')}</b><span class="small">
+  ${Tx('Back next week')}</span></span></div></div>`);
 function pgIdleToggle(house){ SFX.click(); UI.pgIdle=UI.pgIdle===house?null:house; villageRefreshModal(); }
 /* ---- Tavern & Abbey: stress relief ---- */
 /** Why a hero is not served here ('' = can be): resting, calm, or (Tavern) already drank this week. */
@@ -75,8 +77,8 @@ function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=
     :Tx('Meditation for {h}, {cost} gold',{...heroTF(h),cost})})+pgPoor(!!why,cost),!!no); };
  return pgChips([Tx('{left}/{s} slots left this week',{left:s.left,s:s.n}),Tx('−{heal} stress',{heal:R.heal}),
    tav?Tx('Once a week per hero'):{t:Tx('Hero rests until next week'),warn:1}])
-  +up+pgResting(kind)+pgWhy(why)+(rest.length||!calm.length&&!here.length?pgList(pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row),
-   Tx('No heroes. The stagecoach brings more.')):'')
+  +up+pgWhy(why)+(here.length||rest.length||!calm.length?pgList(
+   [...pgHereRows(here),...pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row)],Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle(kind,Txn(calm.length,'{n} hero is calm (under 15 stress)','{n} heroes are calm (under 15 stress)'),calm.map(row)); }
 /* ---- Sanitarium: afflictions and flaws ---- */
 /** "Need Ng more" under a button that is off only for lack of gold (not for a full house or a resting hero). */
@@ -85,7 +87,7 @@ const pgPoor=(off,price)=>!off&&G.gold<price?needText(Tx('Need {x}g more',{x:pri
 function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy heroes and those resting
-    elsewhere are dimmed; its own patients stand on top. */
+    elsewhere are dimmed; its own patients come first. */
 function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
  const neg=h=>h.quirks.filter(k=>byKey(QUIRKS_NEG,k)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
@@ -107,7 +109,7 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  const well=others.filter(h=>!sick(h)),rest=others.filter(sick);
  return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every treatment: rests until next week'),warn:1}])
-  +up+pgResting('sanitarium')+pgWhy(why)+(rest.length||!well.length&&!here.length?pgList(pgOrder(rest,ok).map(row),
+  +up+pgWhy(why)+(here.length||rest.length||!well.length?pgList([...pgHereRows(here),...pgOrder(rest,ok).map(row)],
     Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle('sanitarium',Txn(well.length,'{n} hero has nothing to treat','{n} heroes have nothing to treat'),well.map(row)); }
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */
