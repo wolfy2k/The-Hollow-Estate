@@ -208,7 +208,8 @@ function devMenuHTML(scr){
   ${page.length?page.map(([t,it],i)=>sec(t,it)+(i===0&&lineup?devLineupHTML():'')).join('')
    :'<p class="dev-info">Nothing to cheat on this screen.</p>'}
   ${sec('Music',[['As the place','mus_'],...Object.keys(THEMES).map(k=>[k,'mus_'+k])])}
-  ${sec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew']]:[['Stats on screen','stats']])}
+  ${sec('Performance',DSTAT.on?[['Stats off','stats'],['Copy report','statsCopy'],['Start over','statsNew'],
+   ['Test tone','sndTone']]:[['Stats on screen','stats']])}
   ${sec('General',general)}`; }
 function devMenuRender(){ const p=$('#dev-panel'); if(!p||!DEVM.open)return;
  DEVM.scr=devScreen(); p.innerHTML=devMenuHTML(DEVM.scr); }
@@ -219,6 +220,8 @@ function devMenuMount(){
  if(!root){ root=document.createElement('div'); root.id='dev-root'; document.body.appendChild(root); }
  root.innerHTML=uiBtn({label:'Dev',act:'devToggle',size:'bar',round:true,id:'dev-fab',pressed:DEVM.open,
   aria:'Developer menu',title:'Developer menu (Ctrl+Shift+D)'})
+  +(typeof DSTAT!=='undefined'&&DSTAT.on?uiBtn({label:'Noise!',act:'devDo',a1:'sndNoise',size:'bar',round:true,id:'dev-noise',
+   title:'I hear something wrong now'}):'') // DSTAT: a later file
   +`<aside id="dev-panel" class="dev-panel" aria-label="Developer menu"${DEVM.open?'':' hidden'}></aside>`;
  devPlace(); devMenuRender(); }
 function devToggle(){ DEVM.open=!DEVM.open; devMenuMount(); }
