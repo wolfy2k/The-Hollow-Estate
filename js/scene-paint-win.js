@@ -19,8 +19,8 @@ const PK_PLANT=.5; // when a staff meets the ground
 const pkRamp=(t,a,b)=>pkSmooth((t-a)/(b-a));
 /** One breath at q (0..1) as pose overrides: the chest leads, then head and arms, then what hangs from them. It sinks from the
  *  painted height, never above it. */
-function pkBreath(q){ const w=lag=>Math.sin(q*Math.PI*2-lag);
- return {lean:-.008*w(0),head:.014*w(.7),swing:.05*w(.7),chest:5*(1-w(0)),pend:.35*w(1.5),rock:.25*w(.7),flap:.6*w(1.8)}; }
+function pkBreath(q,d=1){ const w=lag=>d*Math.sin(q*Math.PI*2-lag);
+ return {lean:-.008*w(0),head:.014*w(.7),swing:.05*w(.7),chest:5*(d-w(0)),pend:.35*w(1.5),rock:.25*w(.7),flap:.6*w(1.8)}; }
 /** What he holds, 0 at rest .. 1 raised: it dips first, rises past its height and settles; a staff comes down hard instead. */
 function pkWinHold(t,plant){ const dip=-.22*pkRamp(t,.02,.16)*(1-pkRamp(t,.18,.27));
  if(plant)return pkRamp(t,.2,.4)*(1-Math.pow(pkClamp((t-.44)/(PK_PLANT-.44),0,1),2));

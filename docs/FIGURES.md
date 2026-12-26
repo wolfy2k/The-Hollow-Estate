@@ -78,6 +78,7 @@ places whose figure changed are wiped and pressed again, and one that merely bre
 
 A standing hero is posed live by the same rig: `{idle:0..1}` (one breath: chest, then head and arms, then whatever hangs) and `{hit:0..1}` (a flinch, half a second
 after `damageUnit`, a trap or a curio's sting). The motion is `pkAct` / `pkJolt` in `scene-paint-rig.js`, shared by all heroes; `heroPose` says which pose and how far.
+The hero page of the village shows the same breath, 1.7 times as deep (`HERO_BREATH`, `{idle, deep}`), for the figure is small there (`js/village-hero.js`).
 A won fight is `{win:0..1}` or, for who is badly hurt, afflicted or has just lost a companion, `{spent:0..1}` (`js/scene-paint-win.js`, `partyWins` in `scene-poses.js`): the strain
 goes out of them, then each salutes with what he holds or plants his staff (`PK_WIN`: one line per hero). **Feet stay on the ground: no hopping, no glitter** (the owner found the
 old jump cheap). `leaveFight` lets the party walk on from the places it fought in.

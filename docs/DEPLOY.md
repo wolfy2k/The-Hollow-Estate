@@ -8,7 +8,16 @@ Repository setting it needs, once: **Settings → Pages → Build and deployment
    - `<meta name="game-version">` in `index.html` gets the number (in the repository it says `dev`), `game-built` the time of the deploy in UTC.
    - Every `<script src>` and `<link rel="stylesheet">` gets `?v=<print of its content>`: a new page never runs an old script, and only changed files
      download again. Pictures and fonts have no print; they follow the host's 10 minutes, or Settings → Update.
+   - `sw.js` gets the list of every file of the game with its print (`const FILES`).
 3. The copy is published.
+
+## Installing and playing offline
+`manifest.webmanifest` (name, icons `assets/app/`, fullscreen) makes the page installable. `sw.js`, registered by `offlineCopy` (`js/ui.js`) on a
+deployed page only, downloads the whole game (~16 MB) in the background after the first start and keeps it by print, so a new version downloads
+only what changed.
+- Online the server comes first, as without it: a deploy shows at the next start. No connection, or no answer within 3 s: the kept copy.
+- The kept copy is always one complete version: a new one replaces it only when every file has arrived and its print is right.
+- Update (`askFile`) goes past it to the server.
 
 ## The number
 `<major>.<minor>`, e.g. `1.122`. Minor = `VERSION_OFFSET` + the run number of the workflow, so it only grows; a failed run leaves a gap.

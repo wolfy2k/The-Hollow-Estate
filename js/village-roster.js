@@ -55,7 +55,8 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
     +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}
   ${rosterFoot(s.length)}</div>`,'villageRoster');
- const n=$('#modal-root .ros'); if(n&&h){ n.querySelector('.ros-list').scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds; } }
+ const n=$('#modal-root .ros'); if(n&&h){ n.querySelector('.ros-list').scrollTop=ls; n.querySelector('.ros-detail').scrollTop=ds;
+  const at=s.indexOf(h),L=s.length; heroFigure(h,L>1?[s[(at+1)%L],s[(at+L-1)%L]]:[]); } }
 /** Show a hero (from the list: 'pick', from the map: none, a redraw: 'again'); on a phone this opens the hero page. */
 function heroDetail(id,from){ const h=heroById(id); if(!h)return;
  if(from!=='again'){ SFX.click(); UI.heroAsk=null; UI.rosOpen=true; }
@@ -90,13 +91,12 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
  const nav=s.length>1?uiBtn({label:barIcon('back'),flat:true,act:'heroStep',a1:-1,aria:Tx('Previous hero'),cls:'ros-nav'})
   +uiBtn({label:barIcon('fwd'),flat:true,act:'heroStep',a1:1,aria:Tx('Next hero'),cls:'ros-nav'}):'';
  return `<div class="hp-head">${uiBtn({label:`‹ ${Tx('All heroes')}`,act:'rosterBack',flat:true,cls:'ros-back',
-   aria:Tx('Back to the list')})}
-   ${portraitHTML(h.cls,'hp-pt')}<div class="hp-name"><h3>${esc(h.name)}</h3>
-   <span class="hp-cls">${c.name} · ${
-     Tx('Level {level} {levelPips}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1)})}</span></div>
-   <span class="spacer"></span>${nav}</div>
-  <div class="hp-top"><div class="hp-sum"><p class="small">${c.desc}</p><div>${heroTags(h)}</div></div>
-   <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div>
+   aria:Tx('Back to the list')})}${nav}
+   ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>
+   <span class="hp-cls">${c.name} · <span class="hp-lv">${
+     Tx('Level {level} {levelPips}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
+   <div class="hp-sum"><p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
+    <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div></div>
   ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
 /** The hero's numbers as tiles: the combat core always, resistances, and the odd modifiers only when a quirk or trinket sets them. */
 function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
