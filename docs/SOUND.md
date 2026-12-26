@@ -17,7 +17,8 @@ It is being made again from the ground up, step by step: `docs/SOUND-PLAN.md`.
 
 ## Rules
 1. **A sound is rendered once and then only played** (the "painted once" rule of `docs/PERFORMANCE.md`). `bake(key, make)` renders it beside the
-   game in an `OfflineAudioContext`; what plays is one buffer. No live oscillators in the game.
+   game in an `OfflineAudioContext`; what plays is one buffer. No live oscillators in the game. Who waits in the line is served by `pri`: wanted
+   now, the place, its music, one version of every near effect and then the others, what may come later. All of it takes about 6 s after the first tap.
 2. **No screen says "play this music".** `soundTick` (every 0.4 s) asks `soundWhere()` and changes theme, bed, reverb and ground by itself. A new
    screen or place needs an entry there, not calls all over. Only two moments are called: `SFX.fight(boss)` and `SFX.win()`.
 3. **One sound, one meaning.** Bell = news, `stun` = stunned, `cast` = somebody helps, `omen` = a big attack is coming, `toll` = somebody died.
@@ -107,4 +108,4 @@ line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/
 - **A new place**: an entry in `AIR` (beds, reverb, ground, what is heard now and then), a theme in `THEMES` with the same key, the key in
   `soundWhere`. The smoke step `sound:` checks the way there.
 - **Memory**: the notes of one theme are 5 to 16 MB, a bed 3, a room 1.5, all near effects 22. `musicForget` throws away what belongs to places long
-  left above `KEEP_MB`, so an evening stays around 60 MB. A sound that fails to render is asked for again (`bakeAgain`), one that hangs is passed.
+  left above `KEEP_MB`, so an evening stays between 45 and 75 MB. A sound that fails to render is asked for again (`bakeAgain`), one that hangs is passed.

@@ -81,8 +81,8 @@ const INST=/** @type {Record<string,any>} */({
    .3)))},
  drum:{rel:1,slack:.006,takes:2,make:(k,e,d)=>playerAsk(drumJob(k==='x'?'big':'tenor',{d})).then(b=>levelled(b,.3))}});
 /** The rendered note nearest to `n`, and how much faster it must run: [entry, rate]. d = strength (0 soft, 1 hard), t = take. */
-function instNote(id,n,soon=false,d=0,t=0){ const I=INST[id],z=I.step?Math.round(n/I.step)*I.step:n;
- return [bake('note|'+id+z+(d?'!':'')+(t?'~'+t:''),e=>I.make(z,e,d,t),soon),I.step?Math.pow(2,(n-z)/12):1]; }
+function instNote(id,n,pri=4,d=0,t=0){ const I=INST[id],z=I.step?Math.round(n/I.step)*I.step:n;
+ return [bake('note|'+id+z+(d?'!':'')+(t?'~'+t:''),e=>I.make(z,e,d,t),pri),I.step?Math.pow(2,(n-z)/12):1]; }
 /** How hard a player strikes this note: held ones as their chair says (THEMES: hard), struck ones as it is written ("!"). */
 const noteForce=(P,ev)=>INST[P.i].takes?+(ev.v>1.1):+!!P.hard;
 
@@ -99,21 +99,22 @@ function scoreRead(name){ if(_read[name])return _read[name]; const T=THEMES[name
   T.bar); S[s].parts[p]=b; S[s].n=Math.max(S[s].n,b.length); } }
  return _read[name]=S; }
 /** Every note a theme needs lined up in the bakery. Returns the entries.
- *  only = what must be there to begin with this section: its first four bars, and of them only who plays in the mood of now. */
-function musicWarm(name,soon=false,only=''){ const T=THEMES[name],S=scoreRead(name),out=new Set();
+ *  pri: see bake; only = what must be there to begin with this section: its first four bars, and of them
+ *  only who plays in the mood of now. */
+function musicWarm(name,pri=4,only=''){ const T=THEMES[name],S=scoreRead(name),out=new Set();
  const idle=p=>!!only&&!!T.P[p].when&&!MUS.mood.has(T.P[p].when);
  for(const s of only?[only]:Object.keys(S))for(const p in S[s].parts)if(!idle(p))
   for(const ev of S[s].parts[p].slice(0,only?4:99).flat())for(const n of ev.notes)
-  for(let t=0;t<(INST[T.P[p].i].takes||1);t++)out.add(instNote(T.P[p].i,n,false,noteForce(T.P[p],ev),t)[0]);
- const all=[...out]; if(soon){ const w=all.filter(e=>!e.buf&&bakeLine.includes(e)); bakeLine=[...w,...bakeLine.filter(e=>!w.includes(e))]; }
- return all; }
+  for(let t=0;t<(INST[T.P[p].i].takes||1);t++)out.add(instNote(T.P[p].i,n,pri,noteForce(T.P[p],ev),t)[0]);
+ return [...out]; }
 /** What belongs to places long left (notes, beds, rooms, far sounds) is thrown away once all of it fills more than KEEP_MB: it is quickly
  *  rendered again. What sounds just now plays on. */
 const KEEP_MB=28;
 function musicForget(name){ let mb=0; const old=[...BAKED.values()].filter(e=>e.buf&&(!e.key.startsWith('sfx|')||SND_FAR.has(e.name)));
  for(const e of old)mb+=e.buf.length*e.buf.numberOfChannels*4/1e6;
  if(mb<KEEP_MB)return; const A=AIR[soundWhere().air];
- const keep=new Set([name,'win','warn',UI.screen==='expedition'?'battle':''].filter(Boolean).flatMap(n=>musicWarm(n)));
+ const keep=new Set([name,'win','warn',
+  ...(UI.screen==='expedition'?['battle',soundWhere().air]:[])].filter(Boolean).flatMap(n=>musicWarm(n)));
  const here=new Set(['space|'+A.space,...Object.keys(A.beds).map(k=>'bed|'+k)]);
  for(const e of old)if(!keep.has(e)&&!here.has(e.key))BAKED.delete(e.key); }
 /** A theme on stage: every player gets a chair (loudness, place in the stereo picture, share of the reverb). */
@@ -134,7 +135,7 @@ function noteShape(p,I,v,at,end,joined){ const d=end-at,a=Math.min(joined?.09:I.
  p.setTargetAtTime(0,out,I.rel*.4); }
 /** One note of the player `who`; loud = where in the phrase it lies. */
 function musicNote(M,who,ev,n,t,step,loud){ const P=M.T.P[who],I=INST[P.i],t0=I.takes?(M.take=(M.take||0)+1)%I.takes:0;
- const [e,rate]=instNote(P.i,n,true,noteForce(P,ev),t0); if(!e.buf)return;
+ const [e,rate]=instNote(P.i,n,0,noteForce(P,ev),t0); if(!e.buf)return;
  const s=AC.createBufferSource(),g=AC.createGain(),at=Math.max(AC.currentTime,t+FR(-1,1)*I.slack),end=at+ev.hold*step,p=g.gain;
  const v=ev.v*loud*FR(.86,1.04),joined=I.join&&Math.abs(t-(M.last[who]||-9))<.06; M.last[who]=t+ev.hold*step;
  p.value=0; // a source may begin a sample before its first event: that would be a click
@@ -170,16 +171,17 @@ function musicTo(name,o={}){ if(MUS.want===name)return; MUS.want=name; musicForg
  const fade=o.fade===undefined?1.8:o.fade; musicEnd(MUS.now,
  fade); MUS.now=null; MUS.wait=null;
  if(!name)return; if(o.fresh)delete MUS.at[name];
- musicWarm(name,true); // its first section must be there, the rest follows
+ for(const e of bakeLine)if(e.key.startsWith('note|'))e.pri=4; // the music of the last place can wait
+ musicWarm(name,2); // its first section must be there, the rest follows
  const form=THEMES[name].form,first=form[(MUS.at[name]||0)%form.length];
- if(o.next)musicWarm(o.next,true,THEMES[o.next].form[0]);
- MUS.wait={name,need:musicWarm(name,true,first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
+ if(o.next)musicWarm(o.next,2,THEMES[o.next].form[0]);
+ MUS.wait={name,need:musicWarm(name,1,first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
 /** Called a few times a second: writes the bars of the next moment, brings on the theme that waited. */
 function musicTick(){ if(!audible())return; const t=AC.currentTime,w=MUS.wait;
  if(w&&t>=w.from&&(t>w.late||w.need.every(e=>e.buf))){ MUS.wait=null; MUS.now=musicSeat(w.name); MUS.now.t=t+.12; }
  const M=MUS.now; if(M){ if(M.t<t-.3)M.t=t+.1; while(M.t<t+1.3)musicBar(M); } }
 /** A few bars over everything at a turn of fate: 'win', 'warn'. */
-function musicSting(name,duck=.25){ if(!audible()||!soundLevel('music')||!musicWarm(name,true).every(e=>e.buf))return;
+function musicSting(name,duck=.25){ if(!audible()||!soundLevel('music')||!musicWarm(name,2).every(e=>e.buf))return;
  const M=/** @type {any} */(musicSeat(name)); M.sec=0; M.once=true; M.t=AC.currentTime+.05;
  const from=M.t; while(!M.over)musicBar(M);
  mixDuck(duck,Math.max(1,M.t-from-2)); setTimeout(()=>{ M.out.disconnect(); M.wet.disconnect(); },(M.t-from+6)*1000); }

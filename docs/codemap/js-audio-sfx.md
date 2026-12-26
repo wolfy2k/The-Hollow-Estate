@@ -1,4 +1,4 @@
-# js/audio-sfx.js · 304 lines
+# js/audio-sfx.js · 313 lines
 Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the
-Consts: P_BELL:9 SND:18 SND_FAR:245 SND_PUSH:253 FOE_VOICE:268 SFX:272
-Functions: sndGrains:11 sndBubbles:13 sndBake:248 sfxPlay:256 sfxWarm:264 sndVoice:287 sndCreak:300
+Consts: P_BELL:9 SND:18 SND_FAR:247 SND_PUSH:259 FOE_VOICE:277 SFX:281
+Functions: sndGrains:11 sndBubbles:13 sndPart:251 sndBake:253 sfxPlay:263 sfxWarm:273 sndVoice:296 sndCreak:309

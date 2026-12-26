@@ -36,7 +36,8 @@ function mixLevels(){ if(!MIX)return; const t=AC.currentTime;
  for(const k in BUS_VOL){ const v=BUS_VOL[k]*soundLevel(k);
   MIX[k].dry.gain.setTargetAtTime(v,t,.08); MIX[k].wet.gain.setTargetAtTime(v,t,.08); } }
 let _duck={v:1,to:0};
-/** The music steps back for a moment, so that a blow of fate is heard: to `v` for `sec` seconds. A smaller blow meanwhile changes nothing. */
+/** The music steps back for a moment, so that a blow of fate is heard: to `v` for `sec` seconds.
+ *  A smaller blow meanwhile changes nothing. */
 function mixDuck(v=.4,sec=1){ if(!audible())return; const t=AC.currentTime; if(t+sec<_duck.to&&v>=_duck.v)return;
  if(t<_duck.to)v=Math.min(v,_duck.v); _duck={v,to:t+sec};
  for(const n of [MIX.duck.gain,MIX.duckWet.gain]){ n.cancelScheduledValues(t);
@@ -50,23 +51,26 @@ document.addEventListener('visibilitychange',()=>{ if(!AC)return; if(document.hi
 /* ---- The bakery: a sound is rendered once and then only played ---- */
 /** key -> {key, buf (null until it is ready), loop: [from,to] seconds or null}. @type {Map<string,any>} */
 const BAKED=new Map();
-/** @type {any[]} */ let bakeLine=[]; let bakeBusy=false;
-/** The baked sound `key`; not there yet: `make()` (AudioBuffer or a promise of one) joins the line, at its head when `soon`. */
-function bake(key,make,soon=false){ let e=BAKED.get(key);
- if(!e){ e={key,make,buf:null,loop:null}; BAKED.set(key,e); if(soon)bakeLine.unshift(e); else bakeLine.push(e); bakeNext(); }
- else if(soon&&!e.buf){ const i=bakeLine.indexOf(e); if(i>0){ bakeLine.splice(i,1); bakeLine.unshift(e); } }
+/** @type {any[]} */ let bakeLine=[]; /** how many are being made */ let bakeBusy=0;
+/** The baked sound `key`; not there yet: `make()` (AudioBuffer or a promise of one) joins the line. pri = who comes first: 0 it is wanted
+ *  now, 1 the place (bed, room, the opening of its music), 2 the rest of that music, 3 the near effects, 4 what may be needed later. */
+function bake(key,make,pri=4){ let e=BAKED.get(key);
+ if(!e){ e={key,make,pri,buf:null,loop:null}; BAKED.set(key,e); bakeLine.push(e); bakeNext(); }
+ else if(pri<e.pri)e.pri=pri;
  return e; }
 /** A sound that could not be made (a phone may refuse while the game is in the background) may be asked for again, three times. */
 function bakeAgain(e){ const n=(_failed.get(e.key)||0)+1; _failed.set(e.key,n); if(n<3&&BAKED.get(e.key)===e)BAKED.delete(e.key); }
 const _failed=/** @type {Map<string,number>} */(new Map());
-/** One at a time, with a breath between two: the rendering runs beside the game, but its recipe is written in it. */
-function bakeNext(){ if(bakeBusy||!bakeLine.length||!AC)return; bakeBusy=true;
- setTimeout(async()=>{ const e=bakeLine.shift(); // real time: the bakery works beside the game
+/** Four side by side, with a breath before each: the rendering runs beside the game, but its recipe is written in it, and on a slow phone
+ *  every step of it waits for the next frame. */
+function bakeNext(){ if(bakeBusy>=4||!bakeLine.length||!AC)return; bakeBusy++;
+ setTimeout(async()=>{ let k=0; for(let i=1;i<bakeLine.length;i++)if(bakeLine[i].pri<bakeLine[k].pri)k=i;
+  const e=bakeLine.splice(k,1)[0]; // real time: the bakery works beside the game
   try{ const r=e&&await Promise.race([e.make(e),new Promise(ok=>setTimeout(ok,15000,null))]); // one that hangs holds up nobody
    if(r)e.buf=r; if(r&&e.on){ const f=e.on; e.on=null; f(); } }
   catch(err){ console.warn('Hollow Estate: sound '+(e&&e.key),err); }
   if(e&&!e.buf)bakeAgain(e);
-  bakeBusy=false; bakeNext(); },4); }
+  bakeBusy--; bakeNext(); },4); }
 /** Render `sec` seconds away from the ears: `draw(bench)` lays out the sources. */
 function offline(sec,ch,rate,draw){ const W=/** @type {any} */(window),Off=W.OfflineAudioContext||W.webkitOfflineAudioContext;
  const make=r=>new Off(ch,Math.ceil(sec*r),r); let c; try{ c=make(rate); }catch(e){ c=make(AC.sampleRate); }
@@ -140,7 +144,7 @@ const SPACES=/** @type {Record<string,any>} */({
  cave:{sec:4.4,rt:[3.2,3.7,1.3],v:1.35,walls:[[.024,.7],[.05,.7],[.083,.6],[.13,.55],[.27,.4],[.45,.28]]}});
 /** Stand in another room: its reverb is rendered once, then takes over from the last one. */
 function soundSpace(name){ if(!MIX||MIX.space===name)return;
- const S=SPACES[name],e=bake('space|'+name,()=>playerAsk({...S,rate:AC.sampleRate,seed:7}),true);
+ const S=SPACES[name],e=bake('space|'+name,()=>playerAsk({...S,rate:AC.sampleRate,seed:7}),1);
  if(!e.buf)return; // asked again by the next look around (soundTick)
  const t=AC.currentTime,c=AC.createConvolver(),g=AC.createGain(),old=MIX.conv; c.buffer=e.buf; MIX.space=name;
  g.gain.value=0; g.gain.setTargetAtTime(S.v,t,.3); MIX.send.connect(c); c.connect(g).connect(MIX.out); MIX.conv={c,g};

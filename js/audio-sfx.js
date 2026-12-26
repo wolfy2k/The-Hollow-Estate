@@ -77,7 +77,9 @@ const SND={
   B.play(x,0,2.2,{v:1,rate:.9}); B.play(c,.05,2.9,{v:.6,a:.4,hold:.5,to:.8,rate:1,lp:1800}); B.play(b,0,2.6,{v:.6,a:.05,hold:.4,to:.84});
   B.hiss(.1,1.5,700,{to:220,q:1,v:.1,a:.4}); }},
  heart:{n:1,d:.7,v:.42,wet:0,r:.02,with:()=>[['drum','x',0]],make:(B,i,[x])=>{ B.play(x,0,.26,{v:1,rate:1.05,lp:190});
-  B.play(x,.21,.24,{v:.65,rate:.9,lp:160}); B.ton(0,66,.16,{v:.35,to:42,a:.008}); B.ton(.21,58,.14,{v:.22,to:38,a:.008}); }},
+  B.play(x,.21,.24,{v:.65,rate:.9,lp:160});
+  for(const [t,v] of [[0,.3],[.21,.18]])B.play(x,t,.1,{v,rate:2.6,lp:900,a:.01}); // for small speakers, which have no lows
+  B.ton(0,66,.16,{v:.35,to:42,a:.008}); B.ton(.21,58,.14,{v:.22,to:38,a:.008}); }},
  /* the mind */
  stress:{n:3,d:1.7,v:.149,wet:.45,r:.03,with:i=>[['trem',57,0],['trem',[58,63,56][i],0]],
   make:(B,i,[a,b])=>{
@@ -164,8 +166,8 @@ const SND={
   B.play(l,.95,.2,{v:.7,rate:1.2,lp:1500}); }},
  page:{n:3,d:.6,v:.075,wet:.1,r:.08,make:B=>{ B.hiss(0,.26,1700,{to:3400,q:.8,v:.4,a:.09}); B.hiss(.25,.2,2700,{to:1300,q:.8,v:.3,a:.03});
   sndGrains(B,.02,.42,18,1600,4400,.22); B.hiss(.4,.08,420,{q:.8,v:.4,a:.006}); }},
- deny:{n:2,d:.3,v:.08,wet:.08,r:.03,with:()=>[['thing','log']],make:(B,i,[l])=>{ B.play(l,0,.13,{v:.9,rate:.72,lp:700});
-  B.play(l,.1,.16,{v:.7,rate:.6,lp:600}); }},
+ deny:{n:2,d:.3,v:.08,wet:.08,r:.03,with:()=>[['thing','log']],make:(B,i,[l])=>{ B.play(l,0,.13,{v:.9,rate:.95,lp:1300});
+  B.play(l,.1,.16,{v:.7,rate:.8,lp:1100}); }},
  flare:{n:1,d:3,v:.24,wet:.6,r:.02,duck:[.5,1],with:()=>[['drum','x',0]],make:(B,i,[x])=>{ B.hiss(0,.25,1200,{q:.7,v:.5,a:.01});
   B.hiss(.05,1.1,900,{to:3400,bend:.9,q:1.8,v:.4,a:.08}); B.play(x,1.15,1.2,{v:1,rate:1.7,lp:1500}); B.hiss(1.15,.7,1300,{to:400,q:.6,v:.35,
   a:.004}); for(let k=0;k<40;k++)B.hiss(1.2+1.6*Math.pow(fxRandom(),1.5),FR(.006,.02),FR(1500,4600),{q:1.4,v:FR(.05,.22),a:.001}); }},
@@ -244,24 +246,31 @@ const SND={
 /** Heard from far away: rendered when a place first has them, and they may come a little late. */
 const SND_FAR=new Set(['howl','crow','owl','twig','drip','pick','rock','crack','tick','chime','whisper','anvil','murmur','horse',
    'chant']);
+/** Notes of measured players that several effects share, kept while effects are being made. @type {Map<string,Promise<any>>} */
+const _parts=new Map();
+function sndPart(id,n,d,t){ const k=[id,n,d,t].join(); let p=_parts.get(k); if(!p)_parts.set(k,p=INST[id].make(n,{},d,t)); return p; }
 /** 32 kHz is enough for all of them and saves a quarter of the memory. */
-const sndBake=(name,i,soon=false)=>bake('sfx|'+name+i,async e=>{ e.name=name; const S=SND[name],parts=[]; // what measured players add to it
- for(const [id,n,d,t] of S.with?S.with(i):[])parts.push(await INST[id].make(n,{},d||0,t||0));
+const sndBake=(name,i,pri=4)=>bake('sfx|'+name+i,async e=>{ e.name=name; const S=SND[name],parts=[]; // what measured players add to it
+ parts.push(...await Promise.all((S.with?S.with(i):[]).map(([id,n,d,t])=>sndPart(id,n,d||0,t||0))));
  const b=await offline(S.d,1,32000,B=>S.make(B,i,parts)); if(!b)return b;
- const x=b.getChannelData(0),n=480; for(let k=0;k<n;k++)x[x.length-1-k]*=k/n; return levelled(b); },soon); // it never ends in a click
+ const x=b.getChannelData(0),n=480; for(let k=0;k<n;k++)x[x.length-1-k]*=k/n;
+ if(!bakeLine.some(x=>x.key.startsWith('sfx|')))_parts.clear(); return levelled(b); },pri); // it never ends in a click
 /** Blows the music of a fight lunges with, and how far (0..1). */
-const SND_PUSH=/** @type {Record<string,number>} */({slash:.8,hit:.85,crit:1,shoot:.7,block:.6,miss:.5,omen:.9,roar:1,
+const SND_PUSH=/** @type {Record<string,number>} */({slash:.8,hit:.85,crit:1,bolt:.7,flask:.6,ice:.7,wave:.6,orb:.6,block:.6,
+ miss:.5,omen:.9,roar:1,
  death:1,fall:.9,sting:1,cast:.5,open:.9});
 /** Play an effect. o: pan -1..1, v and rate multiply. The same one twice within a blink (four heroes hit at once) sounds once. */
 function sfxPlay(name,o={}){ sndAsked++; if(muted||!audio()||!AC)return;
  const S=SND[name],t=AC.currentTime,far=SND_FAR.has(name); if(t-(_sndAt[name]||-1)<.035)return; _sndAt[name]=t;
- const e=sndBake(name,FRI(0,S.n-1),true),go=()=>{ if(AC.currentTime-t>(far?4:.3))return; // not ready in time: better none than late
+ const all=Array.from({length:S.n},(_,i)=>BAKED.get('sfx|'+name+i)),ready=all.filter(e=>e&&e.buf); // any version that is there
+ const e=ready.length?ready[FRI(0,ready.length-1)]:sndBake(name,FRI(0,S.n-1),0),go=()=>{
+  if(AC.currentTime-t>(far?4:.3))return; // not ready in time: better none than late
   playBuf(e,'sfx',{pan:o.pan||0,v:S.v*2.2*(o.v===undefined?1:o.v)*FR(.9,1),wet:S.wet,rate:(o.rate||1)*FR(1-S.r,1+S.r)});
   if(S.duck)mixDuck(S.duck[0],S.duck[1]);
   if(SND_PUSH[name]&&EXP&&EXP.combat)musicPush(SND_PUSH[name]); };
  if(e.buf)go(); else e.on=go; }
 /** All near effects, once the player has touched the game. */
-function sfxWarm(){ for(const n in SND)if(!SND_FAR.has(n))for(let i=0;i<SND[n].n;i++)sndBake(n,i); }
+function sfxWarm(){ for(let i=0;i<6;i++)for(const n in SND)if(!SND_FAR.has(n)&&i<SND[n].n)sndBake(n,i,3); } // first one version of each
 /** What the party walks on, set by the place (soundTick, js/audio-scene.js). */
 let sndGround='snow';
 /** Who a foe is, for the ear. */
