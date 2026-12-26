@@ -7,9 +7,9 @@
 function gotoEmbark(){ SFX.click(); toastHide(); UI.pgIdle=null; embDone();
  UI.screen='hub'; markQuestsSeen();
  UI.party=openingParty(); normParty();
- if(lastPartyValid()&&missionAvailable(MISSIONS.find(x=>x.id===G.last.mission)))UI.mission=G.last.mission;
+ // the quest played last, whoever of that party is away now: a loss must not put the boss in its place
+ const last=G.last&&MISSIONS.find(x=>x.id===G.last.mission); if(last&&missionAvailable(last))UI.mission=last.id;
  UI.startCamp=pathBest(); // Endless Path: continue from the best camp unless the picker says otherwise
- if(openBoss()&&!lastPartyValid())UI.mission=openBoss().id;
  ensureMission(); UI.prov=fullPack(); embarkModal(); render(); }
 /** Most of a provision the party may pack now: its pack limit (packMax), what the storehouse holds, no flare off the road. */
 function packCap(k){ const m=MISSIONS.find(x=>x.id===UI.mission);

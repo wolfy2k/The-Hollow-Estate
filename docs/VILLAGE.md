@@ -90,7 +90,8 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
   returns at the same level; the confirm text and the plan tray's picture show that level.
-- Esc cancels placing, then deselects, then leaves Build mode.
+- Esc cancels placing, then deselects, then leaves Build mode. A tap off the grid leaves it only with nothing in hand: while a house is
+  placed or selected it stays, and says where houses can stand.
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
   (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
 

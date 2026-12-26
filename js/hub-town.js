@@ -31,7 +31,8 @@ const UPGRADES=[
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
 /** A price in words; with the `full` one beside a lower one, each part that has come down shows both. */
 function costStr(c,full=c){ return Object.entries(c)
- .map(([k,v])=>k==='gold'?wasNow(full[k]+'g',v+'g'):wasNow(full[k],v)+' '+(k==='crests'?`◆ ${Tx('crests')}`:`♟ ${Tx('busts')}`)).join(' + '); }
+ .map(([k,v])=>k==='gold'?wasNow(full[k]+'g',v+'g'):wasNow(full[k],v)+' '
+  +(k==='crests'?`◆ ${Txn(v,'crest','crests')}`:`♟ ${Txn(v,'bust','busts')}`)).join(' + '); }
 function canAfford(c){ return Object.entries(c).every(([k,v])=>G[k]>=v); }
 /** Price of a house's next level now (the master carpenter's advice counts, js/village-visit.js). */
 function upCost(u,cut){ const c=u.cost(G.upgrades[u.id]),out=/** @type {Record<string,number>} */({});

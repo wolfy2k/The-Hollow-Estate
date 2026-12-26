@@ -33,7 +33,8 @@ const vJobMs=id=>villageJobAt(id)?villageJobMs():villageConstructMs(id);
 /** Draw one house or worksite again and leave the rest of the map alone. */
 function villageHouseRedraw(id){
  const h=villageHouseEl(id),w=$('#vworld'),at=villageSites()[id]; if(!h||!w)return;
- if(at){ vKeepRedo('house '+id,villageHouseHTML(id,at,+w.dataset.cs)); villageLabelsApart(); return; }
+ if(at){ vKeepRedo('house '+id,villageHouseHTML(id,at,+w.dataset.cs)); villageLabelsApart();
+  villageGuideMark(); return; } // a new element: the pulse of the first steps goes back on it
  const geo=villageGeo(),p=vPlotSpots(geo).find(q=>worksAt(q.plot)===id);
  if(p)vKeepRedo('house '+id,worksSiteHTML(id,p,geo)); villageLabelsApart(); }
 /** Bring a house into view once the map is drawn. */

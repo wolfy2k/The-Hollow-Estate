@@ -2,7 +2,8 @@
    Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
    demolish (the charter stays, so raising it again is free).
    Outside Build mode a click on empty ground does nothing.
-   In Build mode a click off the grid (the forest) leaves Build mode. The Road Gate can be neither moved nor demolished.
+   In Build mode a click off the grid (the forest) leaves Build mode, unless a house is being placed or moved.
+   The Road Gate can be neither moved nor demolished.
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
@@ -140,7 +141,9 @@ document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')retu
    &&c[0]>=0&&c[1]>=0&&c[0]<VGRID&&c[1]<VGRID)vTapGround(e,c,true);
   else vHideGhost(); return; } // drag & drop a new plan; dropping on gate/camp/forest cancels
  if(moved||e.target.closest('.vgate,.vcamp,.vloc,.vws,.vplot'))return; const c=vCell(e); if(!c)return;
- if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ villageBuild(); return; } // a tap off the grid (forest) leaves Build mode
+ if(c[0]<0||c[1]<0||c[0]>=VGRID||c[1]>=VGRID){ // a tap off the grid (forest) leaves Build mode, but never with a house in hand
+  if(!UI.vPlace&&!UI.vSel){ villageBuild(); return; }
+  _vArm=''; villageBarRefresh(); toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
  vTapGround(e,c); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;
