@@ -2,6 +2,8 @@
 
 Everything is made by the browser (WebAudio): no audio files, nothing to load, works from `file://`. Read this before touching `js/audio*.js`.
 
+A rebuild from the ground up is proposed in `docs/SOUND-PLAN.md`.
+
 | File | What is in it |
 |---|---|
 | `js/audio.js` | the engine: mixer, the bakery (`bake`, `offline`, `bench`), `playBuf`, the reverbs (`SPACES`) |
