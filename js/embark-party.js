@@ -116,7 +116,7 @@ function embarkSlotInfoHTML(slots,cnt){ const i=embSlot(),at=i>=0?heroById(slots
  if(cnt&&!ranksBest(slots))return line(`<b>${Tx('They could stand better')}</b><span class="small">${
    Tx('In other ranks these heroes could use more of their skills.')}</span>`,uiBtn({label:Tx('Best ranks'),act:'bestRanks',size:'sm'}));
  return say(cnt<4?Tx('Tap a hero to add them'):Tx('Tap two heroes to swap them'),
-  Tx('The numbers are the four ranks, the front on the right: filled where a hero fights well.')); }
+  Tx('The dots are the four ranks, the front on the right: filled where a hero fights well.')); }
 /** Step 3: the line-up as the party marches (rank 4 on the left, the front on the right, like in a fight), then one line about it. */
 function partyStepHTML(slots,cnt){
  return `<div class="store-head emb-sec"><h3 class="cz">3 · ${Tx('Party')} <span class="small">${cnt}/4</span></h3>

@@ -138,7 +138,7 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
  return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
-  <p class="small hp-hint">${Tx('Your ranks 4·3·2·1 it works from › the foes\' ranks 1·2·3·4 it hits.')}</p>
+  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>
   ${row(Tx('The special'),c.special.say,[c.special.i])}
   ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')

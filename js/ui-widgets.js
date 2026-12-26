@@ -239,11 +239,10 @@ function heroTags(h){ let s='';
 function levelBars(lvl,max,label=Tx('Level')){ return `<span class="lvl-bars" role="img" aria-label="${
   Tx('{label} {lvl} of {max}',{label,lvl,max})}">${
   Array.from({length:Math.max(lvl,max)},(_,i)=>`<i${i<lvl?' class="on"':''}></i>`).join('')}</span>`; }
-/** THE sign of ranks on every screen: the numbered diamond the figures stand over in a fight (`rankBadge`). Four in battle order, the
- *  party's 4·3·2·1 (gold) or the foes' 1·2·3·4 (`foe`, red). `fill(rank)`: 'on' = works there, 'half' = so-so, '' = not. `at` = the
- *  rank in question, ringed. */
+/** THE sign of ranks on every screen: four dots in battle order, the party's 4·3·2·1 (gold) or the foes' 1·2·3·4 (`foe`, red).
+ *  `fill(rank)`: 'on' = works there, 'half' = so-so, '' = not. `at` = the rank in question, ringed. */
 function rankMarks(fill,{foe=false,at=0,say=''}={}){
- const mark=r=>`<i class="${[fill(r),r===at&&'at'].filter(Boolean).join(' ')}"><b>${r}</b></i>`;
+ const mark=r=>`<i class="${[fill(r),r===at&&'at'].filter(Boolean).join(' ')}"></i>`;
  return `<span class="rk-marks${foe?' foe':''}" role="img" title="${say}" aria-label="${say}">${
   (foe?[1,2,3,4]:[4,3,2,1]).map(mark).join('')}</span>`; }
 /** Where a skill works, drawn like the battle line: the ranks it can be used from, then the foes' ranks it reaches, or a word for self,

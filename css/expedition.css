@@ -253,9 +253,9 @@ body.reduce-motion #action-bar.on>*{animation:none}
 .skill-card.role-sup .sk-tags{color:#a8e8c0}
 .skill-card.role-ctl .sk-tags{color:#b4d4f4}
 /* the ranks of the skill, the hero's own ringed (red when it does not work from there), then the uses left */
-.skill-card .sk-ranks{display:flex;flex:none;align-items:center;gap:8px;margin:1px 0 -2px}
-.skill-card .rk-marks{--rk-w:min(calc(16px*var(--ts,1)),17px)}.skill-card .rk-line{gap:4px}.skill-card .rk-word{font-size:calc(13px*var(--ts,1));line-height:1}
-.skill-card .at:not(.on)::before{outline-color:#ff8a78}
+.skill-card .sk-ranks{display:flex;flex:none;align-items:center;gap:8px;height:calc(10px*var(--ts,1));margin-top:2px;padding-left:3px}
+.skill-card .rk-marks{--rk-w:calc(8px*var(--ts,1))}.skill-card .rk-word{font-size:calc(13px*var(--ts,1));line-height:1}
+.skill-card .at:not(.on){outline-color:#ff8a78}
 .sk-uses{font:700 calc(12px*var(--ts,1))/1 Cinzel,serif;color:#ffd76a}
 .skill-card.rest .sk-med{border:1px dashed var(--gold)}.skill-card.rest .sk-med b{font:900 calc(17px*var(--ts,1))/1 Cinzel,serif;color:#fff}
 /* a foe in reach answers this skill's combo: the card's own background breathes, nothing outside it (a frame means "selected") */
@@ -588,7 +588,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card{min-height:44px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:4px 9px}
  .skill-card .sk-name{flex:none}
  .skill-card .sk-tags{flex:none;min-width:0;margin-top:1px}
- .skill-card .rk-marks{--rk-w:min(calc(16px*var(--ts,1)),4.45vw)}.skill-card .sk-ranks{gap:5px} /* two lines of four must fit half a phone */
+ .skill-card .sk-ranks{gap:5px}
 }
 @media (orientation:portrait){
  .game-shell.in-combat{--dock-ref:125px}

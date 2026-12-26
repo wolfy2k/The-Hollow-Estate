@@ -192,7 +192,7 @@ async function enterRoomCombat(opts){ const s=scene();
    updateHUD(); await gsleep(1050); } } // event, ring and burst carry it — camera holds
  s.busy=false; updateHUD();
  if(!G.seenCombat){G.seenCombat=true;save();}
- tut('combat',Tx('The numbers on a skill are ranks: gold where it works from, red where it hits.{kbd}',
+ tut('combat',Tx('The dots on a skill are ranks: gold where it works from, red where it hits.{kbd}',
    {kbd:kbd(Tx('Keys 1–4, ←/→ and Enter work too.'),' ')}));
  await msgHold(); if(EXP&&EXP.combat)nextRound(); } // no EXP: the player left for the title meanwhile
 /** One sentence of what just happened: said to screen readers and kept in the expedition's log. */

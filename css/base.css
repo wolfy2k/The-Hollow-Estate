@@ -427,18 +427,15 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 .rank-fit{font-weight:700}.rank-fit.good{color:#a8efc0}.rank-fit.warn{color:#ffe08a}.rank-fit.bad{color:#ff9b8c}
 .hero-card.compact{padding:10px;gap:10px}.hero-card.compact .portrait{width:52px;height:68px}
 .tile-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-/* an amount (levels, danger) = bars; a rank = the numbered diamond of the fight's floor (js/ui-widgets.js levelBars, rankMarks) */
+/* an amount (levels, danger) = bars; ranks = four dots (js/ui-widgets.js levelBars, rankMarks) */
 .lvl-bars{display:inline-flex;gap:2px;margin-left:.25em;vertical-align:.1em}
 .lvl-bars i{width:.64em;height:.4em;min-height:5px;border-radius:1px;box-shadow:inset 0 0 0 1px rgba(232,207,148,.42)}.lvl-bars i.on{background:var(--gold2);box-shadow:none}
 .rk-line{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.rk-marks{--rk:232,207,148;--rk-w:calc(17px*var(--ts,1));display:inline-flex;flex:none}.rk-marks.foe{--rk:255,150,130}
-.rk-marks i{position:relative;display:grid;place-items:center;width:var(--rk-w);height:var(--rk-w);font-style:normal;color:rgba(var(--rk),.62)}
-.rk-marks i::before{content:'';position:absolute;inset:15%;transform:rotate(45deg);border:1px solid rgba(var(--rk),.42)}
-.rk-marks b{position:relative;font:700 calc(var(--rk-w)*.6)/1 Cinzel,serif}
-.rk-marks .on{color:#140d04}.rk-marks .on::before{background:rgb(var(--rk));border-color:rgb(var(--rk))}
-.rk-marks .half{color:#fff4d6}.rk-marks .half::before{background:rgba(var(--rk),.3);border-color:rgba(var(--rk),.75)}
-.rk-marks .at::before{inset:21%;outline:1.5px solid #fff;outline-offset:1px}
-.rk-sep{color:#8d8370}.rk-word{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0;font-size:var(--fs-meta);color:#9fd6a0}.rk-word.foe{color:rgb(255,150,130)}
+.rk-marks{--rk:232,207,148;--rk-w:calc(9px*var(--ts,1));display:inline-flex;flex:none;gap:calc(var(--rk-w)*.5)}.rk-marks.foe{--rk:222,96,84}
+.rk-marks i{width:var(--rk-w);height:var(--rk-w);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(var(--rk),.45)}
+.rk-marks .on{background:rgb(var(--rk));box-shadow:none}.rk-marks .half{background:linear-gradient(90deg,rgb(var(--rk)) 50%,transparent 50%);box-shadow:inset 0 0 0 1px rgba(var(--rk),.75)}
+.rk-marks .at{outline:1.5px solid #fff;outline-offset:1.5px}
+.rk-sep{color:#8d8370}.rk-word{font-family:'Crimson Pro',Georgia,serif;letter-spacing:0;font-size:var(--fs-meta);color:#9fd6a0}.rk-word.foe{color:#ff9b8c}
 /* level-up ready: the gold ↑ on hero cards and the roster's tag */
 .lvl-ready{color:var(--amber);font-weight:700}
 .tag.lvl{color:var(--main)}

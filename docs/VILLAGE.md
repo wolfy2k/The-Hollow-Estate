@@ -200,7 +200,7 @@ fight, over cards of everybody else (the strongest first). One rule: **first who
 suits them best (`embFreeRank`); with a full party the hero waits (`UI.embHero`, every place says how many skills would work there) until a place is
 tapped. A tap on a place chooses it (`UI.embSlot`): a second place swaps the two, a hero below steps in, the same place again lets go. Only a place
 just emptied by Remove stays chosen, so a stray tap changes nobody. One line beside the row says what the next tap does; it also holds Remove and,
-when the order is poor, Best ranks. Four numbered diamonds on every hero (`rankMarks`) are the four ranks in marching order: filled = fights well, half = so-so (`rankFit`), the place in question ringed. HP is not
+when the order is poor, Best ranks. Four dots on every hero (`rankMarks`) are the four ranks in marching order: filled = fights well, half = so-so (`rankFit`), the place in question ringed. HP is not
 shown: at home everybody is healed. Dragging works too: with a mouse from anywhere, with a finger a place is picked up by a sideways slide.
 Ready-made parties (`partyPresets`, owner 2026-12): **Last** (same ranks), **Strongest** (level, then gear and skill), **Rested** (least stress in
 steps of 25, then strength), **None**. Strongest and Rested make room for one who heals from the back line, if at most 2 levels lower (and for
