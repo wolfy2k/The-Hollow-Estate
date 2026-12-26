@@ -604,7 +604,7 @@
             const r = card.getBoundingClientRect();
             if (r.height < 44 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight)
               return 'skill touch target clipped or under 44px at text size ' + text;
-            for (const child of card.querySelectorAll('.sk-name,.sk-tags,.sk-pips')) {
+            for (const child of card.querySelectorAll('.sk-name,.sk-tags,.sk-ranks')) {
               const c = child.getBoundingClientRect();
               if (c.top < r.top || c.bottom > r.bottom) return 'clipped ' + child.textContent + ' at text size ' + text;
             }

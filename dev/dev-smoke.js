@@ -938,7 +938,7 @@
       /** @type {HTMLElement} */ ($('.vidle')).click(); const ok = !!$('#modal-root .modal'); closeModal();
       return ok || 'tapping a hero figure did not open the hero page';
     });
-    await step('house pages: no spending button has the focus, purse and level pips are right, calm heroes are one line', async () => {
+    await step('house pages: no spending button has the focus, purse and level bars are right, calm heroes are one line', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 2000; G.roster.forEach(h => { h.stress = 0; }); G.roster[0].stress = 80; render();
       for (const id of ['coach', 'tavern', 'shop', 'smith']) {
         villageModal(id); const a = document.activeElement; closeModal();
@@ -948,8 +948,8 @@
       if (rows() !== 1 || !$('#modal-root .pg-idle')) return 'calm heroes not folded: ' + rows() + ' rows';
       $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
       relief(G.roster[0].id, 'tavern'); if (!$('.topbar .res').textContent.includes(String(G.gold))) return 'purse not redrawn';
-      G.upgrades.smith = 3; villageModal('smith'); const pips = $('#modal-root .pg-up .lvl-pips').textContent; closeModal();
-      return pips === '●●●○○' || 'Blacksmith level 3 shows ' + pips;
+      G.upgrades.smith = 3; villageModal('smith'); const bars = $('#modal-root .pg-up .lvl-bars'), n = bars.querySelectorAll('.on').length + '/' + bars.children.length; closeModal();
+      return n === '3/5' || 'Blacksmith level 3 shows ' + n;
     });
     await step('house pages: a double tap acts once, questions and Settings start on a safe button', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 80; h.trinkets = []; }); render();

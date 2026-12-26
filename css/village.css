@@ -265,13 +265,6 @@ body.reduce-motion .vg-hi.btn-flat:not(.vh):not(.vgate){box-shadow:inset 0 0 0 2
 .si-txt .small,.emb-lv{color:#cdbd93}.si-num b{color:#fff}
 .si-fit{display:flex;flex-wrap:wrap;gap:0 10px}
 .slot-info>.btn{flex:none}.si-next{color:var(--amber);font-size:calc(14px*var(--ts,1))}
-/* four dots = the four ranks as they march; the place in question wears a ring */
-.rk-dots{display:inline-flex;gap:5px;flex:none}
-.rk-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(232,207,148,.4)}
-.rk-dots i.good{background:#7fd69c;box-shadow:none}.rk-dots i.warn{background:#d9ae4a;box-shadow:none}
-:is(.slot[data-rank="0"],.emb-list[data-at="0"]) .rk-dots i:nth-child(4),:is(.slot[data-rank="1"],.emb-list[data-at="1"]) .rk-dots i:nth-child(3),
-:is(.slot[data-rank="2"],.emb-list[data-at="2"]) .rk-dots i:nth-child(2),:is(.slot[data-rank="3"],.emb-list[data-at="3"]) .rk-dots i:nth-child(1)
- {outline:1px solid #fff;outline-offset:1px}
 /* the others: the whole card is the button */
 .emb-roster{border-top:1px solid var(--bar-rule);padding-top:10px}
 .emb-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(160px*var(--ts,1))),1fr));gap:6px}
@@ -700,7 +693,7 @@ body.reduce-motion .hp-head.lvl-flash{animation:none}
 }
 body.reduce-motion .ros-anim .ros-detail{animation:none}
 @media (prefers-reduced-motion:reduce){.ros-anim .ros-detail{animation:none}}
-/* hero page skills by level: three, one of two (tap to swap), the master; dots draw the battle line (party 4·3·2·1 › foes 1·2·3·4) */
+/* hero page skills by level: three, one of two (tap to swap), the master */
 .hs-row{margin:0 0 12px}.hs-row h4{margin:0 0 6px;font-family:Cinzel,serif;font-size:var(--fs-meta);color:var(--gold2)}
 .hs-row h4 .small{font-family:'Crimson Pro',Georgia,serif;font-weight:400;color:#b9ad94}
 .hs-tag .bi{width:1.1em;height:1.1em;vertical-align:-.15em}
@@ -721,14 +714,6 @@ body.reduce-motion .ros-anim .ros-detail{animation:none}
 .hs-tag{font-size:var(--fs-meta);color:#b9ad94;white-space:nowrap}
 .hp-skill.on .hs-tag{color:var(--gold2)}
 .hp-skill .small{color:#cdbd93}
-.sr-line{display:flex;align-items:center;gap:6px}
-.sr-dots{display:inline-flex;gap:3px}
-.sr-dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(201,164,92,.45)}
-.sr-dots i.on{background:var(--gold2);border-color:var(--gold2)}
-.sr-dots.foe i{border-color:rgba(220,110,100,.45)}
-.sr-dots.foe i.on{background:#d85a50;border-color:#d85a50}
-.sr-sep{color:#8d8370}
-.sr-word{font-size:var(--fs-meta);color:#9fd6a0}
 body.reduce-motion .hp-skill{transition:none}
 /* ===== Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows ===== */
 .ws-plan{margin:4px 0 0;max-width:640px;padding:0 0 14px}

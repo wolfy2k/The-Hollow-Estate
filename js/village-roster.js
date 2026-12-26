@@ -73,7 +73,7 @@ document.addEventListener('keydown',e=>{ if((e.key!=='ArrowLeft'&&e.key!=='Arrow
 /** The level block: XP towards the next level and what it gives; once enough XP is in, the Level up button. */
 function heroLevelHTML(h){ const p=xpProgress(h);
  if(!p)return `<div class="hp-lvl max"><div class="hp-lvl-top"><b>★ ${
-   Tx('Level {level}',{level:shownLevel(h)})}</b>${levelPips(shownLevel(h),maxHeroLevel()+1)}
+   Tx('Level {level}',{level:shownLevel(h)})}</b>${levelBars(shownLevel(h),maxHeroLevel()+1)}
   <span class="small">${Tx('Max level')}</span></div></div>`;
  const ready=levelReady(h),why=levelUpWhy(h),next=h.level+2;
  const btn=ready?uiBtn({label:Tx('Level up'),act:'levelUpHero',a1:h.id,size:'sm',tone:'primary',disabled:!!why,
@@ -94,7 +94,7 @@ function heroPageHTML(h,s){ const c=CLASSES[h.cls];
    aria:Tx('Back to the list')})}${nav}
    ${heroFigHTML(h)}<div class="hp-name"><h3>${esc(h.name)}</h3>
    <span class="hp-cls">${c.name} · <span class="hp-lv">${
-     Tx('Level {level} {levelPips}',{level:shownLevel(h),levelPips:levelPips(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
+     Tx('Level {level} {levelBars}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1)})}</span></span></div>
    <div class="hp-sum"><p class="small">${c.desc}</p><div class="pg-tags">${heroTags(h)}</div>
     <div class="hp-bars">${pgHp(h)}${pgStress(h)}</div></div></div>
   ${heroLevelHTML(h)}${heroStatsHTML(h)}${heroKitHTML(h)}${heroGearHTML(h)}${heroTrinketsHTML(h)}${heroWorkHTML(h)}${heroDismissHTML(h)}`; }
@@ -112,28 +112,19 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
     +'than {maxRes}%)',{levelRes:TUNE.stress.levelRes,maxRes:TUNE.stress.maxRes})));
  if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing this hero gives (Guild Hall training, trinkets)')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
-/** Gear & training, read-only: level pips and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
+/** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
   armor:z=>`${Tx('+{x} HP',{x:st.maxHp-z.maxHp})} · ${Tx('+{x} dodge',{x:st.dodge-z.dodge})} · ${
     Tx('+{x}% protection',{x:st.prot-z.prot})}`,
   skill:z=>Tx('+{x}% damage, healing, bleed and blight',{x:st.dmgPct-z.dmgPct})};
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
-  return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelPips(lvl,max)}
+  return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelBars(lvl,max)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):Tx('Not upgraded yet')}</span></div>`; };
  const where=b=>{ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,size:'sm'})
   :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; };
  return `<h3 class="cz hp-h">${Tx('Gear & training')}</h3><div class="hp-gear">${Object.keys(HERO_UP).map(row).join('')}</div>
   <div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${where('smith')}${where('guild')}</div>`; }
-/** Where a skill works, drawn like the battle line: the party's ranks 4·3·2·1 (front on the right, gold = can use it from there),
-    then whom it reaches: the foes' ranks 1·2·3·4 (red), or a word for self, an ally, the whole party or every foe. */
-function skillRanksHTML(s){ const dots=(on,order,cls)=>order.map(r=>`<i class="${on.includes(r)?cls:''}"></i>`).join('');
- const to=Array.isArray(s.to)?`<span class="sr-dots foe" title="${
-   Tx('Hits foe rank {x}',{x:s.to.join(', ')})}">${dots(s.to,[1,2,3,4],'on')}</span>`
-  :`<span class="sr-word">${{self:Tx('Self'),ally:Tx('Ally'),allA:Tx('Party'),allE:Tx('All foes')}[s.to]||s.to}</span>`;
- return `<span class="sr-line"><span class="sr-dots" title="${
-   Tx('Usable from rank {x}',{x:s.from.join(', ')})}">${dots(s.from,[4,3,2,1],'on')}</span>
-  <span class="sr-sep">›</span>${to}</span>`; }
 /** Skills by the level that opens them: three from the start, then a fourth to choose, from Level 5 also the master (free swap). */
 function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,busy=!!(G.expedition&&G.expedition.party.includes(h.id));
  const card=i=>{ const s=sks[i],open=skillOpen(h,i),on=heroHasSkill(h,i),pick=i>2,tap=pick&&open&&!on&&!busy,d=skillDmg(s,st);
@@ -147,7 +138,7 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
  return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
-  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>
+  <p class="small hp-hint">${Tx('Your ranks 4·3·2·1 it works from › the foes\' ranks 1·2·3·4 it hits.')}</p>
   ${row(Tx('The special'),c.special.say,[c.special.i])}
   ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')

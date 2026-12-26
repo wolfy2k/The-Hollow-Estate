@@ -72,12 +72,6 @@ function renderActionBar(){ const bar=$('#action-bar'); if(!bar||!EXP)return;
   wayGuard(room,h.includes('goWay')); // on a phone the cards (what to do here) stand above the belt, which never moves
  }
  setHTML(bar,h); syncMid(); }
-function pips(ranks,total=4,reverse=false,activeRank=0){ let s='';
- for(let step=0;step<total;step++){ const i=reverse?total-step:step+1;
-  const on=ranks.includes(i),cur=i===activeRank;
-  if(on)s+=cur?'<span class="pip-cur">●</span>':'●';
-  else s+=`<span class="off${cur?' pip-cur':''}">○</span>`; }
- return s; }
 function skillDisabledReason(u,skill){ const rank=rankOf(u)+1;
  if(!skill.from.includes(rank))return Tx('{who} is in rank {rank}; {skill} needs rank {x}. Move or pick another skill.',{...unitT(u),rank,skill:skill.n,x:listOr(skill.from)});
  const rest=restLeft(u,skill); 
@@ -85,17 +79,15 @@ function skillDisabledReason(u,skill){ const rank=rankOf(u)+1;
  if(usesLeft(u,skill)===0)return Tx('{skill} is spent for this fight.',{skill:skill.n});
  if(!validTargets(u,skill).length)return Tx('No valid target in rank {x} right now.',{x:Array.isArray(skill.to)?skill.to.join('/'):skill.to});
  return ''; }
-/** One card of the skill bar. A limit is always in sight: pips for the uses left, a number in the medallion while the skill rests. The
+/** One card of the skill bar. A limit is always in sight: the uses left (2×), a number in the medallion while the skill rests. The
     card pulses (in step with itself when the bar is drawn again) while a foe in reach would answer its combo. */
 function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=unitStats(u),role=skillRole(sk);
  const rest=restLeft(u,sk),left=usesLeft(u,sk),sp=!!u.hero&&isSpecial(u.hero.cls,sk);
  const d=skillDmg(sk,st),many=sk.to==='allE'?`${Tx('All')} `:sk.sweep?`${Tx('Each')} `:'';
  const tags=[...(d?[`${many}${d[0]}–${d[1]}`]:[]),...skillTags(sk,st)];
  const hot=!reason&&skillRole(sk)!=='sup'&&validTargets(u,sk).some(t=>comboHot(sk,t));
- const toPips=Array.isArray(sk.to)?pips(sk.to):(sk.to==='self'?Tx('SELF'):sk.to==='ally'?Tx('ALLY'):sk.to==='allE'?Tx('ALL'):Tx('PARTY'));
  const line=rest?Txn(rest,'Ready next round','Ready in {n} rounds'):left===0?Tx('Spent this fight'):tags.slice(0,2).join(' · ');
- const uses=left==null?'':`<span class="sk-uses" title="${limitText(sk)}">${
-  '◆'.repeat(left)}<i>${'◇'.repeat(sk.uses-left)}</i></span>`;
+ const uses=left?`<span class="sk-uses" title="${limitText(sk)}">${left}×</span>`:'';
  const cls=[`role-${role}`,sel&&'sel',reason&&'dis',rest&&'rest',hot&&'hot',sp&&'special'].filter(Boolean).join(' ');
  return `<button class="btn-flat skill-card ${cls}"${hot?` style="--beat:-${Math.round(performance.now()%2400)}ms"`:''}
     data-act="selectSkill" data-a1="${i}"
@@ -104,7 +96,7 @@ function skillCardHTML(u,sk,i,sel){ const reason=skillDisabledReason(u,sk),st=un
    <span class="sk-med">${rest?`<b>${rest}</b>`:sp?emblem(u.hero.cls):barIcon(role)}</span><span class="sk-key">${i+1}</span>
    <span class="sk-name">${sk.n}</span>
    <span class="sk-tags">${line}</span>
-   <span class="sk-pips">${pips(sk.from,4,true,rankOf(u)+1)} › ${toPips}${uses}</span>
+   <span class="sk-ranks">${skillRanksHTML(sk,rankOf(u)+1)}${uses}</span>
   </button>`; }
 function renderSkillBar(){ const bar=$('#skill-bar'); if(!bar||!EXP)return;
  const C=EXP.combat,u=C?activeUnit():null;

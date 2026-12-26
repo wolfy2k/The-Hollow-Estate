@@ -31,7 +31,7 @@ function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lv
  const busy=villageBusyWhy();
  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{ const n=v-G[k];
   return k==='crests'?Txn(n,'{n} more crest','{n} more crests'):Txn(n,'{n} more bust','{n} more busts'); }):[];
- return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelPips(lvl,isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1))}</b>
+ return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelBars(lvl,isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1))}</b>
    <span class="small">${
     cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span>${
     cost&&!busy?visitNoteHTML('build'):''}</div>
@@ -101,9 +101,9 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
   +pgWhy(why)+(rest.length||!well.length?pgList(pgOrder(rest,ok).map(row),Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle('sanitarium',Txn(well.length,'{n} hero has nothing to treat','{n} heroes have nothing to treat'),well.map(row)); }
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */
-/** One upgrade cell: level pips, the button (price), and what the next level gives. */
+/** One upgrade cell: level bars, the button (price), and what the next level gives. */
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
- return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelPips(lvl,max)}
+ return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelBars(lvl,max)}
   ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({size:'sm',
    label:wasNow(heroUpCost(h,key,true)+'g',heroUpCost(h,key)+'g'),act:HERO_UP[key].act,a1:h.id,disabled:!!why,
    aria:Tx('Upgrade {h}\'s {x}, {cost} gold',{...heroTF(h),x:HERO_UP[key].label.toLowerCase(),cost:heroUpCost(h,key)})})+needText(why)}

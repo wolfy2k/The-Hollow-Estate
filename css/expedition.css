@@ -252,11 +252,11 @@ body.reduce-motion #action-bar.on>*{animation:none}
 .skill-card .sk-tags{font-family:'Crimson Pro',Georgia,serif;font-size:calc(12px*var(--ts,1));color:#d6cbb2;display:block;line-height:1.14;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skill-card.role-sup .sk-tags{color:#a8e8c0}
 .skill-card.role-ctl .sk-tags{color:#b4d4f4}
-.skill-card .sk-pips{font-size:calc(11.5px*var(--ts,1));letter-spacing:.12em;color:var(--gold2);display:block;margin-top:2px;white-space:nowrap}
-.skill-card .sk-pips .off{color:rgba(232,207,148,.26)}
-.skill-card .sk-pips .pip-cur{color:#fff;text-shadow:0 0 6px rgba(255,215,106,.95);text-decoration:underline;text-underline-offset:2px}
-.skill-card .sk-pips .off.pip-cur{color:rgba(255,154,132,.85);text-shadow:none}
-.sk-uses{margin-left:8px;letter-spacing:.04em;color:#ffd76a}.sk-uses i{font-style:normal;color:rgba(232,207,148,.4)}
+/* the ranks of the skill, the hero's own ringed (red when it does not work from there), then the uses left */
+.skill-card .sk-ranks{display:flex;flex:none;align-items:center;gap:8px;margin:1px 0 -2px}
+.skill-card .rk-marks{--rk-w:min(calc(16px*var(--ts,1)),17px)}.skill-card .rk-line{gap:4px}.skill-card .rk-word{font-size:calc(13px*var(--ts,1));line-height:1}
+.skill-card .at:not(.on)::before{outline-color:#ff8a78}
+.sk-uses{font:700 calc(12px*var(--ts,1))/1 Cinzel,serif;color:#ffd76a}
 .skill-card.rest .sk-med{border:1px dashed var(--gold)}.skill-card.rest .sk-med b{font:900 calc(17px*var(--ts,1))/1 Cinzel,serif;color:#fff}
 /* a foe in reach answers this skill's combo: the card's own background breathes, nothing outside it (a frame means "selected") */
 .skill-card.hot{isolation:isolate}.skill-card.hot .sk-tags{color:#ffe08a}
@@ -384,10 +384,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #action-bar button{padding:5px 9px;min-height:33px;font-size:calc(11.5px*var(--ts,1))}
  #skill-bar{height:46px}
  .skill-card{padding:3px 8px}
- .skill-card .sk-name,.skill-card .sk-pips{flex:none;line-height:1.12}
+ .skill-card .sk-name,.skill-card .sk-ranks{flex:none;line-height:1.12}
  .skill-card .sk-name{font-size:calc(12px*var(--ts,1))}
  .skill-card .sk-tags{display:none}
- .skill-card .sk-pips{font-size:calc(10.5px*var(--ts,1));margin-top:2px}
  #minimap{width:min(320px,62vw)}
  #minimap .map-intro{display:none}
  #minimap .map-wrap:not(.road-map){margin:4px 0 16px!important}
@@ -455,7 +454,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #action-bar button{padding:5px 2px;min-height:42px;font-size:calc(11px*var(--ts,1));flex:1 1 auto;min-width:0}
  .skill-card{padding:5px 4px}
  .skill-card .sk-name{font-size:calc(9.4px*var(--ts,1));padding-right:14px;word-break:keep-all;overflow-wrap:normal;line-height:1.12}
- .skill-card .sk-pips{font-size:calc(8.8px*var(--ts,1));letter-spacing:-.02em}
  /* phone, with buttons in the dock: the band ends just above the party's plates and grows upwards into the space setLayout keeps free */
  #msg{top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px));gap:12px;border-width:1px 0}
  #msg.low{border-bottom-width:0}#msg.low:not(.bad){background:var(--note-glass)}
@@ -546,7 +544,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #action-bar button{padding:4px 8px;min-height:36px} /* 29px was too small to hit reliably */
  #skill-bar{height:42px}
  .skill-card{padding:2px 8px}
- .skill-card .sk-pips{margin-top:0}
 }
 @media (max-height:540px) and (orientation:landscape){
  #summary{padding:8px}
@@ -574,7 +571,6 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card{scroll-snap-align:start;padding:5px 8px 5px 10px}
  .skill-card .sk-name{font-size:calc(11.8px*var(--ts,1));line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
  .skill-card .sk-tags{font-size:calc(11px*var(--ts,1));line-height:1.14;margin-top:1px}
- .skill-card .sk-pips{font-size:calc(10.5px*var(--ts,1));letter-spacing:.04em;margin-top:2px}
  .torch-line .lb-lbl{gap:4px}.torch-line .tl-w{font-size:calc(11px*var(--ts,1));letter-spacing:.01em}
  .game-shell.in-combat .hud-track{display:none}
 }
@@ -592,8 +588,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .skill-card{min-height:44px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding:4px 9px}
  .skill-card .sk-name{flex:none}
  .skill-card .sk-tags{flex:none;min-width:0;margin-top:1px}
- .skill-card .sk-pips{flex:none;margin-top:1px;margin-left:0;line-height:1.15}
- .sk-uses{margin-left:5px;letter-spacing:0}
+ .skill-card .rk-marks{--rk-w:min(calc(16px*var(--ts,1)),4.45vw)}.skill-card .sk-ranks{gap:5px} /* two lines of four must fit half a phone */
 }
 @media (orientation:portrait){
  .game-shell.in-combat{--dock-ref:125px}

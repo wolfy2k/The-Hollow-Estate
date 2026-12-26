@@ -33,6 +33,8 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | Cross | `uiX(act)` | closes a window or panel |
 | Window | `modal(html,bar,ask)` | in the village between the two bars, see "One frame" below. On an expedition and the title: below the whole top bar; on upright phones a sheet standing on the bottom edge, one that nearly reaches the top bar goes all the way (`winFill`). The map, pack and lantern hang from the top bar, as wide as the screen |
 | Notice | `#msg` (`showEvent`, `showGain`, `narrate`, `msgNote`, `guide`), `toast(msg)`, `.vguide` | whatever the game says: a strip from edge to edge standing on a bar or hanging from one, **never a floating box**. One rule in `css/base.css`; a screen decides only which bar. Bad news: red line, dark red tint |
+| Rank | `rankMarks(fill,{foe,at,say})`, `skillRanksHTML(skill,at)` | a **place** in the line: the numbered diamond from the floor of a fight, everywhere (skill bar, hero page, party): gold 4·3·2·1 for the party, red 1·2·3·4 for the foes; filled = works there, half = so-so, hollow = not, white ring = the hero's place. Never dots |
+| Level | `levelBars(lvl,max,label)` | an **amount** out of a few (hero, gear and house level, danger): short bars. Never dots or diamonds (owner, 2026-12: ranks and levels looked the same) |
 | Scene label | `tagPlate(ctx,x,y,w,h,hover)` (`js/scene-plates.js`) | plate behind a door, object or way back on the canvas |
 
 Surfaces, rows, cells and state words are grouped selectors in one block of `css/base.css` ("Surfaces"): add a new class to the
