@@ -32,5 +32,5 @@ function villageWeekBell(){ const was=_vWeekHeard; _vWeekHeard=G.week; if(!was||
 function villageSounds(){ clearTimeout(_vSndT); villageWeekBell();
  const tick=()=>{ _vSndT=setTimeout(tick,FR(3500,8000)); // check-ok: ambience timing
   if(muted||UI.screen!=='hub'||document.hidden||$('#modal-root .modal'))return;
-  const near=villageHearable(); if(!near.length)return; const o=near[FRI(0,near.length-1)]; VSOUND[o.id](o.v); };
+  const near=villageMoodSounds(villageHearable()); if(!near.length)return; const o=near[FRI(0,near.length-1)]; VSOUND[o.id](o.v); };
  _vSndT=setTimeout(tick,FR(1500,3000)); } // check-ok: ambience timing

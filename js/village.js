@@ -71,7 +71,8 @@ function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('ga
 function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.2*cs;
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
-  aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${villageCampArt()}<span class="vl">${
+  aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${
+   villageCampArt(!ok)}<span class="vl">${
     Tx('Camp {k}',{k:c.k})}</span></button>`; }
 function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,n=disc?destMissions(l.id).length:0;
  return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
@@ -106,12 +107,13 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId()].join('|'); }
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey()].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;
  yield* villageDrawTerrain(cv,geo,{houses,deco});
- _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch])}; }
+ _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
+  well:deco.items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x+VMARGIN,d.y+VMARGIN])[0]}; }
 /** The terrain canvas: reused when nothing that shapes it has changed; what was begun ahead is only finished. */
 function villageTerrain(geo,houses){ const key=villageTerrainKey(geo); if(_vTer&&_vTer.key===key&&!_vTer.lost)return _vTer.cv;
  const J=_vTerJob; _vTerJob=null; runSteps(J&&J.key===key?J.it:villageTerrainSteps(key,geo,houses)); return _vTer.cv; }
@@ -165,8 +167,9 @@ function villageScrolls(geo,vil){
   e.preventDefault(); m.scrollLeft+=e.deltaY+e.deltaX; },{passive:false}); }
 /** All that lies on the ground of the map, from back to front: [name, html] (kept by js/village-keep.js). */
 function villagePieces(geo,sites,waiting){ const cs=geo.cs,m=VMARGIN*cs,g=VGRID*cs;
- return [['lamps',villageLampGlows(cs)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],['waiting',waiting],
-  ['visit',visitHTML(geo)],['defs',villageFigureDefs()],
+ return [['lamps',villageLampGlows(cs)],['mist',villageMistHTML(geo)],['fire',villageFireHTML(geo)],
+  ['fell',villageFellHTML(geo)],['waiting',waiting],
+  ['feast',villageFeastHTML(geo)],['visit',visitHTML(geo)],['defs',villageFigureDefs()],
   ['grid',UI.vBuild?`<div class="vgrid" style="left:${m}px;top:${m}px;width:${g}px;height:${g}px"></div>`:''],
   ...Object.keys(sites).map(id=>['house '+id,villageHouseHTML(id,sites[id],cs)]),['gate',villageGateHTML(geo)],
   ...geo.camps.map(c=>['camp '+c.k,villageCampHTML(c,geo)]),...geo.locs.map(o=>['place '+o.l.id,villageLocHTML(o,geo)]),

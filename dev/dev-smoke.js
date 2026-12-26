@@ -1188,6 +1188,63 @@
       if (Math.abs(ex - fx) > .8) return 'returning hero does not stop at the fire: ' + ex.toFixed(2) + ' vs ' + fx.toFixed(2);
       return (!!hid && hid.style.opacity === '0') || 'resting hero shown at the house before walking there';
     });
+    await step('map village: people stop to do things (every spot can be reached and left; two who talk face each other; nobody is left over)', async () => {
+      await DEV.toVillage({ dead: '2' }); G.stats.expeditions = 1; _vAtFire.clear();
+      for (const box of [[1280, 800], [390, 844]]) {
+        UI.vBox = box; _vPage = null; render(); villageWalksEnd(); vLifeOff(); _vDoAt.clear(); _vWalkN = 0; _vHeroOut.clear();
+        const geo = villageGeo(), P = _vTer.paths, gen = _vWalkGen, tag = geo.portrait ? 'portrait ' : 'desktop ', els = () => $$('#vworld > .vdoes');
+        for (const k of Object.keys(VDO_SPOTS)) {
+          const spots = VDO_SPOTS[k](P, geo); if (!spots.length) return tag + k + ': no spot';
+          for (const o of spots) { const ways = o.fire ? vDoFireWays(geo, P, o.at) : vDoWays(P, o.at, o.cell);
+            if (!ways.length || ways.some(w => w.flat().some(n => !Number.isFinite(n)) || Math.hypot(w[0][0] - o.at[0], w[0][1] - o.at[1]) > .01)) return tag + k + ': no way there or on'; }
+          _vDoAt.clear(); if (!vDoSolo(k, geo, gen, true) || els().length !== 1 || _vWalkN !== 1) return tag + k + ': nobody stands there';
+          els()[0].remove(); _vWalkN = 0; _vHeroOut.clear();
+        }
+        _vDoAt.clear(); let met = false; for (let i = 0; i < 20 && !met; i++) met = vDoChat(geo, gen, true); if (!met || els().length !== 2) return tag + 'nobody talks: ' + els().length;
+        const [a, b] = els().map(e => ({ x: e.getBoundingClientRect().left, f: /scaleX\(1\)/.test(e.querySelector('.vwk-flip').getAttribute('style')) })).sort((p, q) => p.x - q.x);
+        if (!a.f || b.f) return tag + 'they talk back to back';
+        for (let i = 0; i < 40; i++) villageDoing(geo, gen, true); if (_vWalkN > villageWalkMax()) return `${tag}too many people: ${_vWalkN}`;
+        UI.vBuild = true; render(); UI.vBuild = false; if (els().length) return tag + 'people in Build mode'; }
+      UI.vBox = null; document.body.classList.add('reduce-motion'); _vPage = null; render(); const n = $$('#vworld > .vdoes').length; document.body.classList.remove('reduce-motion');
+      return !n || 'doings with Reduced motion on';
+    });
+    await step('map village: the mood after an expedition (greeting once, feast, mourners, gone a week later)', async () => {
+      const here = () => ({ greet: [..._vDoAt.keys()].filter(k => /^greet/.test(k)).length, feast: $$('.vfeast').length, big: !!$('.vgfire.feast'), mourn: $$('.vmourn').length });
+      const want = { won: [3, 0, false, 0], boss: [5, 6, true, 0], death: [2, 0, false, 2], lost: [0, 0, false, 2] };
+      for (const k of Object.keys(want)) {
+        await DEV.toVillage({ mood: k }); const h = here(), got = [h.greet, h.feast, h.big, h.mourn].join(); if (got !== want[k].join()) return `${k}: ${got}, not ${want[k]}`;
+        _vPage = null; render(); if (here().greet) return k + ': greeted twice'; if (here().feast !== want[k][1]) return k + ': the feast is gone after a reload';
+        G.week++; render(); const l = here(); if (l.feast || l.big || l.mourn) return k + ': still the same mood a week later'; }
+      await DEV.toVillage({ mood: 'boss' }); G.village.houses = {}; _vPage = null; render(); if ($$('.vfeast').length) return 'a feast where nobody lives';
+      await DEV.toSummary({}); return (G.homecoming && G.homecoming.week === G.week) || 'the end of an expedition is not remembered: ' + JSON.stringify(G.homecoming);
+    });
+    await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
+      for (const box of [[1280, 800], [390, 844]]) {
+        await DEV.toVillage({ best: '5', estate: '1', fell: '3.4,3.4,estate,summit' }); UI.vBox = box; _vPage = null; render();
+        const geo = villageGeo(), m = $('#vmap'), dark = vGaps(geo), tag = geo.portrait ? 'portrait: ' : 'desktop: ';
+        const cold = $$('.vcamp').filter(e => /v-camp-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
+        if (cold !== '6,7') return tag + 'cold camps ' + cold;
+        const f = $$('.vfell').map(e => e.getBoundingClientRect()); // the summit is not on the map yet
+        if (f.length !== 3 || f.some((a, i) => f.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < 6))) return `${tag}${f.length} crosses, or one on another`;
+        const plates = $$('#vworld .vl').map(e => e.getBoundingClientRect());
+        if (f.some(a => plates.some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top))) return tag + 'a cross behind a plate';
+        const near = Array.from({ length: 800 }, () => vEyesSpot(geo, dark)).filter(Boolean);
+        if (near.some(p => vUV(geo, p[0], p[1])[0] < vCampU(1))) return tag + 'eyes by the gate';
+        m.scrollLeft = m.scrollTop = 1e5; const far = Array.from({ length: 800 }, () => vEyesSpot(geo, dark)).filter(Boolean);
+        if (far.length < 60 || far.length <= near.length * 1.5) return `${tag}eyes do not grow with the road: ${near.length}, ${far.length}`;
+        if (far.some(p => dark(p[0], p[1]) !== 'gap')) return tag + 'eyes on a tree or on open snow';
+        for (let i = 0; i < 12; i++) vEyesOpen(geo, far[i]);
+        const n = $$('.veyes').length; if (!n || n > VWILD.most) return tag + n + ' pairs of eyes';
+        const e = $('.veyes'); e.getAnimations().forEach(a => a.finish()); await sleep(80); if (e.isConnected) return tag + 'closed eyes stay on the page';
+        if (!/3\.4/.test(villageTerrainKey(geo))) return tag + 'a new cross does not repaint the ground';
+        if (!villageWolves(geo, _vWalkGen, 3)) return tag + 'no wolves past the furthest camp';
+        const wolf = $('.vwolf').getBoundingClientRect(), man = geo.cs * .4 * 56 / 38; if (wolf.height > man * .75 || wolf.width > geo.cs * .62) return `${tag}a wolf of ${wolf.width | 0}x${wolf.height | 0}`;
+      }
+      UI.vBox = null; await toExterior({}); EXP.depth = 0; if (Math.floor(+fellAt()) !== 0) return 'fell at the village edge: ' + fellAt();
+      EXP.depth = campDepthOf(2) + 1; const at = +fellAt(); if (!(at > 2 && at < 3)) return 'fell past Camp 2: ' + at;
+      await toCombat({ mission: 'short' }); await killHero(EXP.combat.heroes[0], 'a test');
+      const last = G.graveyard[G.graveyard.length - 1]; return last.at === 'estate' || 'fell in the Estate: ' + last.at;
+    });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
       await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1' });
       const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);

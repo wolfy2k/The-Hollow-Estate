@@ -48,7 +48,8 @@ const VSTYLE={
  // clearing, plotClearR, so the site stays among the trees
  plots:[{camp:1,du:-1.1,v:4.1},{camp:1,du:-1.1,v:-4.3}], plotW:2, plotH:2, plotClearR:1.15,
  compactBelow:560, compactMargin:.4, // phones (shorter side < compactBelow px): snow kept round the grid, in cells (desktop keeps VMARGIN)
- dusk:{edge:.32, edgePx:148, far:.3, farCells:9} // terrain dusk: edge darkening (alpha, px) + darkening away from the village
+ // terrain dusk: edge darkening (alpha, px) + darkening away from the village + past the furthest camp reached (over `wildCells`)
+ dusk:{edge:.32, edgePx:148, far:.36, farCells:11, wild:.38, wildCells:2.6}
 };
 /** Starting layout [x,y] of each 2x2 house's top-left cell, centred on the grid (written for 8x8, shifted for any VGRID). */
 const VDEFAULT=(()=>{ const o=(VGRID-8)>>1,b={abbey:[0,0],sanitarium:[3,0],tavern:[6,0],guild:[1,3],smith:[4,3],board:[7,3],

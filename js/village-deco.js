@@ -287,6 +287,8 @@ function* vPaintForestMask(c,geo){ const clear=vClearing(geo);
   d[k+3]=Math.round(246*Math.pow(sh,1.2)); }
  mg.putImageData(id,0,0);
  c.drawImage(mc,0,0,geo.WC,geo.HC); }
+/** Road coordinate where the unknown begins: a little past the furthest camp reached. */
+const vWildU=geo=>Math.max(vCampU(geo.best)+.95,V_U0+2);
 /** Dusk baked into the terrain (under houses and HUD): dark world edges across the scroll axis and the start edge,
  *  plus a slow fall of light along the road away from the village. Colours match the road-end fade. */
 function vPaintDusk(c,geo){
@@ -298,7 +300,9 @@ function vPaintDusk(c,geo){
  const r0=VGRID*.55,L=geo.portrait?H:W,g=geo.portrait?c.createLinearGradient(0,VMID,0,L):c.createLinearGradient(VMID,0,L,0);
  const f=Math.min(1,D.farCells/Math.max(1,L-VMID-r0)),o=r0/Math.max(1,L-VMID);
  g.addColorStop(0,col(0)); g.addColorStop(Math.min(.99,o),col(0)); g.addColorStop(Math.min(1,o+f*(1-o)),col(D.far));
- g.addColorStop(1,col(D.far)); c.fillStyle=g; c.fillRect(0,0,W,H); }
+ g.addColorStop(1,col(D.far)); c.fillStyle=g; c.fillRect(0,0,W,H);
+ const u=vWildU(geo),v=u+D.wildCells,n=geo.portrait?c.createLinearGradient(0,u,0,v):c.createLinearGradient(u,0,v,0);
+ n.addColorStop(0,col(0)); n.addColorStop(1,col(D.wild)); c.fillStyle=n; c.fillRect(0,0,W,H); }
 /** Everything painted once, in steps: watercolor snow, cobble roads, smooth forest shadow, warm light, Y-sorted forest & props. */
 function* villageDrawTerrain(cv,geo,V){
  _vTrees=null; // baked again with every repaint: the browser may have dropped their pixels too
@@ -317,9 +321,9 @@ function* villageDrawTerrain(cv,geo,V){
    +hg[2]*(sx===1?1:.72),String(hg[0]),+hg[1]*(sx===1?1:.85)); }
  for(const d of items)if(d.t==='lamp')vGlow(c,d.x,d.y-.05,lg[2],String(lg[0]),+lg[1]);
  const trees=vForestTrees(geo); yield; vTreeCache(); yield; let n=0;
- for(const d of [...trees,...vRoadSideItems(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
+ for(const d of [...trees,...vRoadSideItems(geo),...villageFell(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')(d.torch?vTorch:vLamp)(c,d.x,d.y);
-  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else vProp(c,d.x,d.y,d.s,d.k); }
+  else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh); else vProp(c,d.x,d.y,d.s,d.k); }
  vPaintDusk(c,geo);
  const fg=geo.portrait?c.createLinearGradient(0,geo.HC-4.2,0,geo.HC):c.createLinearGradient(geo.WC-4.2,0,geo.WC,0);
  fg.addColorStop(0,'rgba(6,10,17,0)'); fg.addColorStop(1,'rgba(6,10,17,.96)'); c.fillStyle=fg; c.fillRect(0,0,geo.WC,geo.HC); }

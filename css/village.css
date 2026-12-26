@@ -414,6 +414,8 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 .vgfire-glow{position:absolute;left:0;top:calc(var(--cs)*-.12);width:calc(var(--cs)*1.5);height:calc(var(--cs)*.95);transform:translate(-50%,-50%);
  border-radius:50%;
  background:radial-gradient(circle,rgba(255,186,90,.62),rgba(255,120,40,.2) 50%,transparent 74%);animation:vfire 2.3s ease-in-out infinite}
+/* a boss is beaten (js/village-mood.js): the same fire, built high */
+.vgfire.feast{transform:scale(1.55)}.vgfire.feast .vgfire-glow{width:calc(var(--cs)*2.1);height:calc(var(--cs)*1.35)}
 .vgfire .vgf-fl{transform-origin:50.7% 83.3%;animation:vgflick .82s ease-in-out infinite alternate}
 .vgfire .vgf-fl2{animation-duration:.61s;animation-delay:-.27s}
 @keyframes vgflick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.9,1.13) skewX(-4deg)}100%{transform:scale(1.07,.9) skewX(3deg)}}
@@ -543,6 +545,39 @@ body.reduce-motion .vcamp-glow,body.reduce-motion .vforge{animation:none;opacity
 .vbuild .vidle{display:none}
 body.reduce-motion .vwk.vidle{display:block}
 body.reduce-motion .vidle .vwk-fig{animation:none}
+/* people who stopped to do something (js/village-doings.js, js/village-mood.js): one small movement each; --dd = out of step */
+.vdoes .vwk-fig{animation:vidle 3.8s ease-in-out var(--dd,0s) infinite;transform-origin:50% 100%}
+.vdo-chat .vwk-fig{animation:vdochat 2.6s ease-in-out var(--dd,0s) infinite}
+.vdo-chat .vbreath{animation-duration:1.9s}
+.vdo-well .vwk-fig{animation:vdowell 2.2s ease-in-out infinite}
+.vdo-fire .vwk-fig{animation:vdofire 4.6s ease-in-out var(--dd,0s) infinite}
+.vdo-lamp .vwk-fig{animation:vdolamp 2.1s ease-in-out infinite}
+.vdo-cheer .vwk-fig{animation:vdocheer .92s ease-in-out var(--dd,0s) infinite}
+.vdo-grave .vwk-fig{animation:vdobow 5.4s ease-in-out var(--dd,0s) infinite}
+.vdo-bow .vwk-fig{animation:vdobow 6.4s ease-in-out var(--dd,0s) infinite}
+@keyframes vdochat{0%,46%,100%{transform:none}8%{transform:rotate(4deg)}16%{transform:rotate(1deg)}26%{transform:rotate(5deg) translateY(-1.5%)}36%{transform:rotate(1deg)}}
+@keyframes vdowell{0%,100%{transform:rotate(3deg)}45%{transform:rotate(15deg) translateY(2%)}60%{transform:rotate(13deg) translateY(2%)}}
+@keyframes vdofire{0%,100%{transform:rotate(4deg)}50%{transform:rotate(8deg)}}
+@keyframes vdolamp{0%,100%{transform:none}50%{transform:translateY(-5%) rotate(3deg)}}
+@keyframes vdocheer{0%,58%,100%{transform:none}14%{transform:translateY(-9%) rotate(-2deg)}30%{transform:none}43%{transform:translateY(-6%) rotate(2deg)}}
+@keyframes vdobow{0%,100%{transform:rotate(3deg)}50%{transform:rotate(6deg)}}
+.vbuild .vdoes{display:none}
+body.reduce-motion .vfeast{display:block}
+body.reduce-motion .vdoes .vwk-fig{animation:none}
+/* the danger past the gate (js/village-wilds.js): a glint of eyes in the black between two trees, and wolves over the road */
+.veyes{position:absolute;z-index:4;display:flex;gap:max(1.4px,calc(var(--cs)*.034));pointer-events:none;opacity:0;animation:veyes 7s linear both}
+.veyes i{width:max(2.2px,calc(var(--cs)*.05));height:max(1.6px,calc(var(--cs)*.034));border-radius:80% 20% 70% 30%;transform:rotate(12deg);
+ background:rgb(var(--ey));box-shadow:0 0 calc(var(--cs)*.05) rgba(var(--ey),.42)}
+.veyes i+i{border-radius:20% 80% 30% 70%;transform:rotate(-12deg)}
+@keyframes veyes{0%{opacity:0;transform:translate(-50%,-50%) scaleY(.06)}9%{opacity:.8;transform:translate(-50%,-50%) scaleY(1)}
+ 37%{transform:translate(-50%,-50%) scaleY(1)}39%{transform:translate(-50%,-50%) scaleY(.06)}41%{transform:translate(-50%,-50%) scaleY(1)}
+ 58%{transform:translate(-50%,-50%) scaleY(1)}62%{transform:translate(calc(-50% + var(--look)),-50%) scaleY(1)}
+ 91%{opacity:.8;transform:translate(calc(-50% + var(--look)),-50%) scaleY(1)}100%{opacity:0;transform:translate(calc(-50% + var(--look)),-50%) scaleY(.06)}}
+/* a wolf: 12 poses (dev/make_wolf_trot.py), half as tall as a person */
+.vwolfs .vwk-fig{animation:none;opacity:.9}
+.vwolf{position:absolute;left:50%;bottom:-6%;width:145%;aspect-ratio:148/100;transform:translateX(-50%);overflow:hidden}
+.vwolf i{display:block;width:1200%;height:100%;background:url(../assets/v-wolf.webp) 0 0/100% 100%;animation:vstride .46s steps(12) infinite}
+.vbuild .veyes,body.reduce-motion .veyes{display:none}
 /* a visitor with a choice (js/village-visitor.js): stands at `left/top` (feet), a plate with the name under them */
 .vvisit{position:absolute;z-index:41;display:flex;justify-content:center;align-items:flex-end;width:max(30px,calc(var(--cs)*.8));
  height:calc(var(--cs)*.62);min-height:0;min-width:0;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,-100%)}
@@ -581,6 +616,7 @@ body .over-bar .modal:has(.person-win){height:auto;max-height:100%}
  pointer-events:none;z-index:1}
 .vgraves{aspect-ratio:566/319}
 .vcoachx{aspect-ratio:545/288}
+.vfell{position:absolute;width:calc(var(--cs)*.2);height:calc(var(--cs)*.32);transform:translate(-50%,-94%);z-index:12}
 .vgrave{position:absolute;width:6.6%;aspect-ratio:14/20;transform:translate(-50%,-100%);pointer-events:auto}
 .vgrave svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1.5px rgba(2,5,11,.74))}
 .vgrave.fresh::after{content:'';position:absolute;left:96%;bottom:-4%;width:64%;aspect-ratio:1;border-radius:50%;

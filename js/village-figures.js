@@ -332,7 +332,8 @@ function vfFig(p){
 /** Shared SVG gradients for moonlit top-left highlights, warm lantern snow-bounce, and burnished steel. */
 function villageFigureDefs(){
  return `<svg class="vfdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${VF_DEFS}</defs></svg>`; }
-const VF_DEFS='<linearGradient id="vshade" x1="0" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#dcebff" stop-opacity=".32"/>'
+const VF_DEFS='<clipPath id="vkneel"><path d="M-12-12h64V53h-64Z"/></clipPath>'
+ +'<linearGradient id="vshade" x1="0" y1="0" x2=".88" y2="1"><stop offset="0" stop-color="#dcebff" stop-opacity=".32"/>'
   +'<stop offset=".44" stop-color="#dcebff" stop-opacity="0"/><stop offset="1" stop-color="#030710" stop-opacity=".5"/></linearGradient>'
   +'<linearGradient id="vwarm" x1=".5" y1="1" x2=".5" y2=".35"><stop offset="0" stop-color="#ffbe68" stop-opacity=".2"/>'
   +'<stop offset="1" stop-color="#ffbe68" stop-opacity="0"/></linearGradient>'
