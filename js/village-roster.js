@@ -112,9 +112,6 @@ function heroStatsHTML(h){ const st=heroStats(h),sg=v=>(v>0?'+':v<0?'−':'')+Ma
     +'than {maxRes}%)',{levelRes:TUNE.stress.levelRes,maxRes:TUNE.stress.maxRes})));
  if(st.healPct)t.push(tile(Tx('Healing'),`${sg(st.healPct)}%`,Tx('Healing this hero gives (Guild Hall training, trinkets)')));
  return `<div class="hp-tiles">${t.join('')}</div>`; }
-/** The way from a hero page to a house: a button, or a note while the house is not built. */
-function houseLink(b){ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,size:'sm'})
- :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; }
 /** Gear & training, read-only: level bars and what each level adds. Upgrades are bought at the Blacksmith and the Guild Hall. */
 function heroGearHTML(h){ const st=heroStats(h);
  const adds={weapon:z=>{ const d=hitRange(st),d0=hitRange(z); return Tx('+{x}–{x2} damage',{x:d[0]-d0[0],x2:d[1]-d0[1]}); },
@@ -124,8 +121,10 @@ function heroGearHTML(h){ const st=heroStats(h);
  const row=k=>{ const lvl=h[k],max=Math.max(lvl,heroUpMax(k));
   return `<div class="hp-gear-t"><span class="pg-cell-k">${HERO_UP[k].label}</span>${levelBars(lvl,max)}
    <span class="small">${lvl?adds[k](heroStats({...h,[k]:0})):Tx('Not upgraded yet')}</span></div>`; };
+ const where=b=>{ const v=vBuildOf(b); return villageHouses()[b]?uiBtn({label:`${v.n} ›`,act:'hubTab',a1:b,size:'sm'})
+  :`<span class="small">${Tx('{v} not built',{v:v.n})}</span>`; };
  return `<h3 class="cz hp-h">${Tx('Gear & training')}</h3><div class="hp-gear">${Object.keys(HERO_UP).map(row).join('')}</div>
-  <div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${houseLink('smith')}${houseLink('guild')}</div>`; }
+  <div class="hp-where"><span class="small">${Tx('Upgraded at')}</span>${where('smith')}${where('guild')}</div>`; }
 /** Skills by the level that opens them: three from the start, then a fourth to choose, from Level 5 also the master (free swap). */
 function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,busy=!!(G.expedition&&G.expedition.party.includes(h.id));
  const card=i=>{ const s=sks[i],open=skillOpen(h,i),on=heroHasSkill(h,i),pick=i>2,tap=pick&&open&&!on&&!busy,d=skillDmg(s,st);
@@ -165,8 +164,8 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
  return `<h3 class="cz hp-h">${Tx('Trinkets')} <span class="small">${Tx('{length}/2 worn',{length:worn.length})}</span></h3>
   ${pgWhy(worn.length>=2&&free?Tx('Both slots are full: unequip one to equip another.'):'')}
   ${pgList(ids.map(row).filter(Boolean),
-   Tx('None yet. The party may find one on an expedition, and the Supplies house sells them for {price}g.',{price:TUNE.shop.trinketPrice}))}
-  ${G.trinkets.length?'':`<div class="hp-where">${houseLink('shop')}</div>`}`; }
+   Tx('None yet. The party may find one on an expedition, and the Supplies house sells them for {price}g.',
+    {price:TUNE.shop.trinketPrice}))}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${
