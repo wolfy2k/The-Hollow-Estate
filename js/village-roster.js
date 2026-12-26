@@ -22,6 +22,10 @@ const heroStateTag=h=>(h.affliction?`<span class="tag aff">${moodName(h.afflicti
 /** The roster in the chosen sort order (UI.sort). */
 function rosterSorted(){ return [...G.roster].sort((a,b)=>UI.sort==='stress'?b.stress-a.stress
  :UI.sort==='level'?b.level-a.level||b.xp-a.xp:a.name.localeCompare(b.name)); }
+/** The choice of that order, the same for every list of heroes (Roster, Blacksmith, Guild Hall). */
+function heroSortHTML(){ return uiPick([['stress',Tx('Stress'),Tx('Most stressed first')],['level',Tx('Level'),Tx('Highest level first')],
+  ['name',Tx('Name'),Tx('By name')]].map(([k,n,tip])=>({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})),
+  Tx('Sort heroes'),'ros-sort'); }
 /** One hero in the list: portrait, name, class, tiny HP and stress bars, and a flag for afflicted or resting. */
 function rosListRow(h){ const sel=h.id===UI.selHero;
  return `<div class="ros-row${sel?' sel':''}" tabindex="0" role="button" data-act="heroDetail" data-a1="${h.id}" data-a2="pick"
@@ -41,16 +45,12 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
  const spare=G.trinkets.filter(t=>!G.roster.some(x=>x.trinkets.includes(t))).length;
- const sort=uiPick([['stress',Tx('Stress'),
-   Tx('Most stressed first')],
-  ['level',Tx('Level'),Tx('Highest level first')],['name',Tx('Name'),Tx('By name')]]
-  .map(([k,n,tip])=>({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})),Tx('Sort heroes'),'ros-sort');
  modal(`<div class="vmodal ros${UI.rosOpen?' open':''}${anim?' ros-anim':''}" data-vh="roster" data-hero="${h?h.id:''}">
   ${uiHead(Tx('Roster'),{more:pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
    spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])})}
-  ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${sort}${s.map(rosListRow).join('')}</aside>
+  ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${heroSortHTML()}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
     +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}

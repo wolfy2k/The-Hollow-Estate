@@ -109,9 +109,9 @@
     await step('locations: the first clear pays heirlooms once; repeats pay gold only; the boss adds its trinket', async () => {
       await toHub({ estate: 1 }); gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
-      if (!/First clear: \+2 ◆/.test(questClearHTML(MISSIONS[0]))) return 'no first-clear line';
+      if (!/First clear: \+2 ◆/.test(questClearHTML(MISSIONS[0]).replace(/<[^>]+>/g, ''))) return 'no first-clear line';
       const c0 = G.crests; finishExpedition(true); await sleep(150);
-      if (G.crests !== c0 + 2 || !G.quests.cleared.includes('short') || !/First clear: \+2 ◆/.test($('#summary').innerHTML)) return 'first clear missing';
+      if (G.crests !== c0 + 2 || !G.quests.cleared.includes('short') || !/First clear: \+2 ◆/.test($('#summary').textContent)) return 'first clear missing';
       gotoEmbark(); UI.mission = 'short'; applySuggestedProv(); startExpedition();
       await waitFor(() => UI.screen === 'expedition' && EXP && !scene().busy, 10000); hideGuide();
       const c1 = G.crests; finishExpedition(true); await sleep(150);

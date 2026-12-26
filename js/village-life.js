@@ -164,9 +164,12 @@ function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]
    .map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="${2.3-(i%3)*.3}" ry="1.6" fill="${i%2?'#6f7886':'#8a93a1'}"`
     +' stroke="#0b1019" stroke-width=".7"/>').join('')
   +'</svg><i class="vsmoke vgf-smoke"></i></i>'; }
-/** Where hero i stands at the fire (world cells; the two at the sides, two nearer the viewer), which way it faces,
+/** Places at the fire (cells from it): two at the sides, two nearer the viewer. Upright the plate of the Road Gate hangs over the right
+ *  side, so whoever sits there comes down below it. */
+const VSEATS=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47]],VSEATS_UP=[[-.62,.04],[.58,.86],[-.42,.5],[.1,.8]];
+/** Where hero i stands at the fire (world cells), which way it faces,
  *  and the forest spots it steps out of on the first visit. */
-function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47]][i%4];
+function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=(geo.portrait?VSEATS_UP:VSEATS)[i%4];
  const s=vPt(geo,V_FIRE[0]+(i-1.5)*.45,V_FIRE[1]-2.7-(i%2)*.35),m=vPt(geo,V_FIRE[0]+(i-1.5)*.3,V_FIRE[1]-1.15);
  return {to:[fx+o[0],fy+o[1]],face:o[0]<0?1:-1,from:s,mid:[(m[0]+fx+o[0])/2,(m[1]+fy+o[1])/2]}; }
 function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHeroLight(h.cls),cs=geo.cs;

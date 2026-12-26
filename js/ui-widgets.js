@@ -73,10 +73,13 @@ function toast(msg){ let el=$('#toast');
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
   el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
  el.classList.remove('show'); el.textContent=msg;
- // where the strip belongs: under the top bar, under the header of a window between the bars, over a bar that a question has
- // dimmed; while building on a phone, on the dock
+ // where the strip belongs: under the top bar; in a window between the village's bars at its lower edge (on its foot, if it has
+ // one), where it does not hide the facts it has just changed (a visitor's low sheet: under its header); while building on a
+ // phone, on the dock
  const win=$('#modal-root .modal'),head=$('#modal-root .over-bar .win-head')||(!boardBeside()&&$('.vboard-panel:not([hidden]) .win-head'));
- const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
+ const low=head&&!$('#modal-root .person-win')&&
+  ([...head.parentElement.querySelectorAll('.foot')].find(f=>f.getClientRects().length)||$('#vdock'));
+ const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=low||!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
  el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
  el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
  void el.offsetWidth; el.classList.add('show');

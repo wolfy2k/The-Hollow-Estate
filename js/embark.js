@@ -191,10 +191,7 @@ function embarkModal(){ villageShutBoard(); // it shows the same quests and need
   ${provStepHTML(m,extMode)}
   ${uiFoot([{label:goLbl,act:'startExpedition',tone:'primary',disabled:cnt!==4}],
    {cls:'embark-bar',info:embarkInfoHTML(m,ids,strained,packed)})}
- </div>`,'gotoEmbark'); destTabsCenter(); }
-/** The chosen destination in the middle of its strip, sideways only: scrollIntoView would drag the whole window along. */
-function destTabsCenter(){ const s=$('#modal-root .dest-tabs'),t=s&&s.querySelector('.dest-tab.picked'); if(!t)return;
- const a=s.getBoundingClientRect(),b=t.getBoundingClientRect(); s.scrollLeft+=(b.left+b.right-a.left-a.right)/2; }
+ </div>`,'gotoEmbark'); }
 function adjProv(k,d){
  if(!PROVISIONS[k])return;
  UI.prov[k]=clamp((UI.prov[k]||0)+d,0,packCap(k)); SFX.click(); render(); }

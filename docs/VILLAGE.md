@@ -34,7 +34,11 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   the bars, so nothing is ever hidden under them; in landscape the bar takes the snow under the grid (`tall` in `villageGeo`), not size from the houses. Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
-- **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
+- **Notice Board** (`villageBoardHTML`, owner 2026-12-26): the narrator line, "Needs you now" (a visitor, urgent tiles), the notices, then "What you can do". No Embark
+  of its own: it is in the bar right below.
+- **House pages** (owner 2026-12-26): the house's upgrade stands under the facts, above the heroes (the ◆ on the map leads to it). On a phone a hero's name and the button
+  share a line. Blacksmith and Guild Hall list heroes in the Roster's order and, from five heroes on, offer the same sorting. Fill says what it costs.
+- The plates on the map (names, counts, their sizes) stay as they are (owner 2026-12-26).
 - **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
@@ -240,8 +244,8 @@ house's own upgrade on one bar at the bottom (`pgUpgrade`: pips up to `upMax`, `
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
 itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70).
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
-(`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; over it while a
-page is open, on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the line-up the player left there (`G.party`, saved on every change; one who is away leaves an empty place), else the last party, else calm heroes (`openingParty`).
+(`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; at the lower
+edge of an open page (on its foot, if it has one), so they never hide the facts they have just changed; on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the line-up the player left there (`G.party`, saved on every change; one who is away leaves an empty place), else the last party, else calm heroes (`openingParty`).
 **The party at the Road Gate** (`partyStepHTML`, `js/embark-party.js`) is one row of four places as the party marches, the front on the right like in a
 fight, over cards of everybody else (the strongest first). One rule: **first who, then where**. A tap on a hero below fills the empty place that
 suits them best (`embFreeRank`); with a full party the hero waits (`UI.embHero`, every place says how many skills would work there) until a place is

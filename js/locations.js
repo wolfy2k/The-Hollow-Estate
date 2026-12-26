@@ -97,9 +97,10 @@ function repeatClearOf(m){ const l=missionLocation(m); if(!l||!questCleared(m.id
  const t=(l.repeatClear||TUNE.quests.repeatClear)[m.id]; return t?{crests:t.crests||0,busts:t.busts||0,repeat:true}:null; }
 /** The class a captive mission frees now (the posted hero quest), null for any other mission. */
 function heroOf(m,l){ const hq=G.quests.heroQuest; return m.objective==='captive'&&hq&&hq.mission===m.id&&CLASSES[hq.cls]?hq.cls:null; }
-/** "+1 ◆ +2 ♟" for a first-clear reward. */
+/** "+1 ◆ +2 ♟" for a first-clear reward (HTML: crests and busts in the colours of the top bar). */
 function firstClearText(f){
- return [f.crests?'+'+f.crests+' ◆':'',f.busts?'+'+f.busts+' ♟':'',f.trinket?'✦ '+f.trinket:'',
+ return [f.crests?`<span class="crest">+${f.crests} ◆</span>`:'',
+  f.busts?`<span class="bust">+${f.busts} ♟</span>`:'',f.trinket?'✦ '+f.trinket:'',
   f.hero?'✦ '+f.hero:''].filter(Boolean).join(' '); }
 /** A location mission was completed: pay its first clear (once) into the run's spoils and remember it. Returns the reward or null. */
 function claimFirstClear(m){ const f=firstClearOf(m),r=repeatClearOf(m),l=missionLocation(m); if(!l)return null;

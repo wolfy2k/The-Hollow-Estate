@@ -261,7 +261,7 @@ body.reduce-motion .title-glow{animation:none}.gold{color:var(--amber)}.red{colo
 /* the village: the two bars are a fixed frame and every window fills the height between them; on a computer it is a column that
    leaves the village in sight on both sides, on a phone (below) it is as wide as the screen */
 .modal-wrap.over-bar{top:calc(var(--bar-t) - 1px);bottom:var(--bar-h);padding:0;align-items:flex-start;background:rgba(3,5,8,.5)}
-body .over-bar .modal{max-width:980px;height:min(100%,900px);max-height:none;border-radius:0}
+body .over-bar .modal{max-width:980px;height:100%;max-height:none;border-radius:0}
 body .vboard-panel{border-width:0 0 0 1px;border-radius:0}
 .board-beside .modal-wrap.over-bar{right:440px} /* a computer: the Notice Board stays open beside the window (js boardBeside) */
 /* a full window with room to spare keeps its foot at the bottom */
@@ -415,7 +415,7 @@ body.reduce-motion .room-btn.here:after{animation:none;opacity:.6}
 @media(max-width:560px){.sp-jump{flex:1 1 100%}.ld-g{font-size:calc((11px + 3px*var(--k))*var(--ts,1));height:22px}.ld-c::before{top:32px}.ladder.wide .ld-g{font-size:calc((10.5px + 2px*var(--k))*var(--ts,1))}
  .sp-pick{width:100%}.sp-cur{flex:1 1 auto;min-width:0}.ld-n{font-size:calc(12px*var(--ts,1))}}
 /* destinations: a compact tab strip (embark step 1): the road, discovered places and a veiled rumour */
-.dest-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 4px;scrollbar-width:thin}
+.dest-tabs{display:flex;flex-wrap:wrap;gap:8px} /* no sideways strip: every way out stays in sight */
 .dest-tab{flex:1 1 0;min-width:170px;max-width:340px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;cursor:pointer}
 .dest-tab:focus-visible{outline:3px solid #ffd76a;outline-offset:-3px}
 .dest-tab .dt-art{flex:none;width:46px;height:46px;object-fit:cover;border-radius:3px}
@@ -523,7 +523,8 @@ body.reduce-motion .res .pop{animation:none}
 @media(max-width:560px){
  /* one row at button height: title over "Week · resources" on the left, buttons on the right */
  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;--pl:10px;--pr:2px;--pv:2px}
- .topbar .brand{grid-area:1/1;align-self:end;font-size:calc(14px*var(--ts,1));line-height:1.15;white-space:nowrap;
+ .topbar{--brand-max:calc((100vw - 2*var(--edge,0px) - 198px)/11.2)} /* the whole name beside four buttons, however large the text */
+ .topbar .brand{grid-area:1/1;align-self:end;font-size:min(calc(14px*var(--ts,1)),var(--brand-max));line-height:1.15;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
  .tb-info{grid-area:2/1;align-self:start;display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap}
  .tb-info .small,.tb-info .res{font-size:calc(11.5px*var(--ts,1));line-height:1.3}
@@ -532,16 +533,16 @@ body.reduce-motion .res .pop{animation:none}
  .tb-btns{grid-area:1/2/3/3}
 }
 @media (pointer:coarse) and (max-width:399px){ /* the name ends before the camera */
- :is(:fullscreen,.app-full):not(.ts-big) .topbar .brand{font-size:calc(12.5px*var(--ts,1))}
+ :is(:fullscreen,.app-full):not(.ts-big) .topbar .brand{font-size:min(calc(12.5px*var(--ts,1)),var(--brand-max,99px))}
 }
 @media(max-width:340px){ /* too narrow for one row: title + info, then the buttons */
  .topbar{gap:0 8px;padding:4px 10px 0}
- .topbar .brand{grid-area:1/1;align-self:center;font-size:calc(13px*var(--ts,1))}
+ .topbar .brand{grid-area:1/1;align-self:center;font-size:min(calc(13px*var(--ts,1)),15px);white-space:normal;line-height:1.05}
  .tb-info{grid-area:1/2;align-self:center;justify-self:end}
  .tb-btns{grid-area:2/1/3/3;justify-content:flex-end}
 }
 @media(max-width:560px){ /* a long purse or large text: resources on a row of their own under the title and the buttons */
- .topbar.tb-wide .brand{grid-area:1/1;align-self:center;font-size:calc(13px*var(--ts,1))}
+ .topbar.tb-wide .brand{grid-area:1/1;align-self:center;font-size:min(calc(13px*var(--ts,1)),max(var(--brand-max),13px))}
  .topbar.tb-wide .tb-btns{grid-area:1/2/2/3}
  .topbar.tb-wide .tb-info{grid-area:2/1/3/3;justify-self:start;margin:0 0 4px}
 }
