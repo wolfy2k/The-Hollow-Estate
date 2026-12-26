@@ -19,13 +19,13 @@ const VBUILD=[
  {id:'tavern',img:'v-tavern',n:Tx('Tavern'),tab:'tavern',up:'tavern',cost:300,d:Tx('−25 stress, and the hero can still march'),
   about:Tx('Cheap, quick relief: a hero sheds some stress and stays ready to march.')},
  {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Better weapons and armour'),
-  about:Tx('Pay gold to improve a hero\'s weapon and armour so they hit harder and survive longer.')},
+  about:Tx('Pay gold to improve a hero’s weapon and armour so they hit harder and survive longer.')},
  {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Stronger skills'),
   about:Tx('Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged).')},
  {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('−100 stress, but the hero rests a week'),
   about:Tx('Deep, costly relief for a hero close to breaking.')},
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
-  about:Tx('Treats a hero\'s lasting afflictions and bad quirks, so they can take the road again.')}];
+  about:Tx('Treats a hero’s lasting afflictions and bad quirks, so they can take the road again.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit'};
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */

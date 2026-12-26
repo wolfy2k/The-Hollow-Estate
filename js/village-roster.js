@@ -138,7 +138,7 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
  return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
-  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>
+  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes’ ranks 1·2·3·4.')}</p>
   ${row(Tx('The special'),c.special.say,[c.special.i])}
   ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')
@@ -163,7 +163,9 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
  const free=ids.some(t=>!worn.includes(t)&&!owner(t));
  return `<h3 class="cz hp-h">${Tx('Trinkets')} <span class="small">${Tx('{length}/2 worn',{length:worn.length})}</span></h3>
   ${pgWhy(worn.length>=2&&free?Tx('Both slots are full: unequip one to equip another.'):'')}
-  ${pgList(ids.map(row).filter(Boolean),Tx('None owned. The estate provides, eventually.'))}`; }
+  ${pgList(ids.map(row).filter(Boolean),
+   Tx('None yet. The party may find one on an expedition, and the Supplies house sells them for {price}g.',
+    {price:TUNE.shop.trinketPrice}))}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${

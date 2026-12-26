@@ -11,7 +11,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/data.js (91) Static game data: hero classes & skills, enemies, missions, provisions, quirks, names.
 - js/data-classes.js (212) Hero classes and their combat skills.
 - js/data-enemies.js (148) Enemy definitions and skill sets.
-- js/data-missions.js (242) Mission objectives and room curio outcome tables.
+- js/data-missions.js (243) Mission objectives and room curio outcome tables.
 - js/data-narration.js (208) Narrator lines, barks and non-repeating line picker.
 - js/data-places.js (67) The words of each location: room names, map and HUD labels, boss texts, narrator lines and endings (one table per location).
 - js/data-tuning.js (262) Central balance, threshold, chance and combat-timing constants.
@@ -49,13 +49,13 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village.js (338) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
 - js/village-pages.js (211) The house pages opened from the map village: shared pieces (fact chips, hero rows, the upgrade bar) and one page per house.
 - js/village-hero.js (53) The hero of the hero page (js/village-roster.js), whole and breathing: one small canvas beside the words. The figure press
-- js/village-roster.js (176) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
+- js/village-roster.js (178) The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
 - js/village-build.js (185) Map village Build mode: raise a building for gold (DESIGN-ECONOMY.md), drag & drop to move (tap-select is the fallback),
 - js/village-keys.js (33) Build mode from the keyboard: Enter takes the house in focus in hand, the arrows move it (or the plan being placed) cell by cell,
 - js/village-works.js (217) Worksites on the map village (docs/PLAN-WORKSITES.md): the plots outside the village (where they are,
 - js/village-visitor.js (112) A visit (js/village-visit.js) as the player meets it: the figure beside the Notice Board (by the gate fire while no board stands),
 - js/village-guide.js (40) First steps in a new village, one at a time: raise the Stagecoach, raise Supplies, stock food, open the Road Gate.
-- js/embark.js (202) Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
+- js/embark.js (204) Expedition preparation screen: objective and provisions; the party of four is js/embark-party.js.
 - js/embark-party.js (170) Road Gate, step 3: the party of four, its ready-made choices and the heroes who stay behind.
 - js/embark-drag.js (82) Drag and drop on the embark page: party ranks and bench heroes.
 - js/scene-layout.js (206) Expedition canvas scene: layout engine, camera/planes, settings, tween/timing helpers.
@@ -119,7 +119,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/scene-exterior-life.js (81) Ambient life for props that are baked once: one shared wind (gusts), sway, blown snow, glints, ripples, breath mist and
 - js/scene-exterior-camp.js (347) Canvas art for Endless Path camps: a gothic wilderness sanctuary with a crackling hearth in its own
 - js/scene-errand.js (74) The errand hero's POSE: where the one hero who walks up to a curio / stash is drawn, as a pure function of the
-- js/expedition-input.js (162) Pointer/keyboard input inside expeditions and combat target cycling.
+- js/expedition-input.js (163) Pointer/keyboard input inside expeditions and combat target cycling.
 - js/expedition.js (186) Expedition logic: map generation, traversal between rooms, curios, loot, retreat, finish.
 - js/expedition-camp.js (253) Endless Path camps: numbering, scaling, what a camp pays, camp arrival, the camp track and ladder, Ride Home.
 - js/expedition-paths.js (77) The Mountain Road between two camps: the whole stretch is laid out at once. A long calm way, a short way with foes, where they cross and
@@ -137,7 +137,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/expedition-finish.js (220) Expedition end: retreat, finish and summary, campaign recap, return to village.
 - js/combat.js (210) Turn-based rank combat: initiative, skills, status effects, stress, death, victory/wipe.
 - js/combat-rules.js (118) Skill rules inside a fight: limits (rest, uses), combos, dazed, guard, taunt, block, ward, strike back, extra turns.
-- js/combat-actions.js (150) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
+- js/combat-actions.js (149) Combat player actions: select a skill, unit info, provisions, move, pass, flee.
 - js/combat-effects.js (144) Combat effects: healing, stress and resolve, damage, deaths, projectiles, class flourishes.
 - js/combat-foes.js (147) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (322) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
@@ -172,4 +172,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (787) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:93 · Over the map: plan tray, first steps:136 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):145 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:194 · Pages in modals:216 · Supplies page: storehouse list, curios beside the heirloom broker:309 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:339 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:776
 
-Total JS: 22451 lines in 140 files.
+Total JS: 22456 lines in 140 files.

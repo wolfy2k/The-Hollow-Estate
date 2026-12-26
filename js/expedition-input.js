@@ -15,7 +15,8 @@ function pickUnit(p,cands){ let best=null,bd=1e9;
   if(d<bd){bd=d;best=u;} }
  return best; }
 const RETREAT_TIP=Tx('Retreat (top right) works between fights. On the road, it drops {pct}% of carried gold — camps and Signal '
-  +'Flares are safer. In a fight, use Flee (a boss cannot be fled).',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)});
+  +'Flares are safer. In a fight, use Flee (but not from a boss or a prisoner’s keepers).',
+  {pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100)});
 function onCanvasMove(e){ const s=scene(),cv=$('#game'); if(!cv||!EXP)return;
  const p=toVirtual(cv,e.clientX,e.clientY),armed=s.hoverObj;
  s.hoverDoor=null; s.kbDoor=false; s.hoverUid=null; s.hoverObj=false; s.hoverOnward=hitOnward(p);
@@ -154,7 +155,7 @@ function walkDirection(dir){
  const spots=doorSpots();
  const cand=spots.filter(d=>dir>0?!d.left:d.left);
  if(!cand.length){
-  msgNote(dir>0?Tx('A dead end: the only way is back.'):Tx('No door that way.'));return;}
+  msgNote(dir>0?Tx('A dead end: the only way is back.'):Tx('No way on there.'));return;}
  const unexplored=cand.find(d=>!EXP.map.rooms[d.id].visited);
  moveToRoom((unexplored||cand[0]).id); }
 /* controls reachable via data-act (see core.js registerFns) */

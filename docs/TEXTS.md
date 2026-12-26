@@ -8,6 +8,10 @@
   whose crests, busts, silver and portraits turn up in finds.
 - Three places on the Mountain Road, each with a master who gives a seal: the Steward, the Perkmistr, Krakonoš. The bosses know the
   party's names; nobody has explained why. The final boss is not built, so no text may promise him yet.
+- **The Hollow Estate is one of three places, not the whole game.** It was once the only level, and old texts treated it so. A text shown in the
+  village, on the road, in the Mine or on the Summit (or in any of them: epitaphs, class descriptions, fleeing, warnings) must not speak as if
+  the party were in the house: no "the estate provides", "the house", doors or corridors there. The family's things may turn up anywhere.
+- A text says only what the game does: where a thing comes from, who joins whom (a freed hero joins the roster, not the party).
 - Voice: gothic, dry, short. The narrator is polite and unhelpful. Rules texts are plain and read their numbers from `TUNE`.
 - Class descriptions and texts about heroes avoid he/she: most classes can be of either sex.
 - A week passes with an expedition **or** a week at home: say "next week", not "after the next expedition".

@@ -219,7 +219,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
      +'most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span '
      +'class="tealc">virtue</span>. At {max2} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the '
-     +'tavern takes a little off and keeps the hero ready (once a week), the abbey takes a lot but the hero rests until the next '
+     +'Tavern takes a little off and keeps the hero ready (once a week), the Abbey takes a lot but the hero rests until the next '
      +'week. Their prices rise with your furthest camp.',{max:TUNE.stress.max,resolve:TUNE.stress.resolve,max2:TUNE.stress.max})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what '
@@ -227,7 +227,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'you know. On the Mountain Road Radiant shows {far} crossroads ahead, Bright {near}. '
      +'Dim: only the next signpost, without Fit and gold, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
-     +'a foe\'s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o\'-wisps '
+     +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,

@@ -45,7 +45,7 @@ const AFFLICTIONS=[
 const VIRTUES=[
  {n:'Courageous',d:'+15% damage, +4 crit',mod:{dmg:15,crit:4},barks:['Then let winter come!','Stand with me!']},
  {n:'Focused',d:'+10 ACC, +2 SPD',mod:{acc:10,spd:2},barks:['I see the pattern now.','One breath. One strike.']},
- {n:'Stalwart',d:'+15 PROT, −30% stress',mod:{prot:15,stressRes:30},barks:['Not one step back.','The lantern holds.']},
+ {n:'Stalwart',d:'+15 PROT, −30% stress taken',mod:{prot:15,stressRes:30},barks:['Not one step back.','The lantern holds.']},
  {n:'Vigorous',d:'+15% max HP, +15% bleed & blight resist',mod:{hpPct:15,bleedRes:15,blightRes:15},
   barks:['Cold? I hardly feel it.','Is that all it has?']},
  {n:'Nimble',d:'+12 dodge, +1 SPD',mod:{dodge:12,spd:1},barks:['Too slow!','Catch me, then.']},

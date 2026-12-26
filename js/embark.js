@@ -121,11 +121,13 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
   // light the calm way of a stretch costs beyond what the camp fire gives back: the oil keeps the lantern Bright for about this many camps
   const gap=(X.campGap[0]+X.campGap[1])/2;
   const net=Math.max(1,gap*(X.torchStep[0]+X.torchStep[1])/2-X.restTorchGain),camps=Math.floor(UI.prov.oil*g/net);
-  if(UI.prov.oil<sug.oil)w.push(Txn(camps,'{oil} oil keeps the lantern bright for ~{x} camp; after that the camp fire only relights '
-    +'it to Dim','{oil} oil keeps the lantern bright for ~{x} camps; after that the camp fire only relights it to Dim',{oil:UI.prov.oil,x:camps||'no'}));
-  if(UI.prov.food<sug.food)w.push(Txn(meals,'{x} camp meal (1 ration each)','{x} camp meals (1 ration each)',{x:meals||'no'})); }
+  if(UI.prov.oil<sug.oil)w.push(!camps?Tx('too little oil to keep the lantern bright as far as the next camp')
+   :Txn(camps,'{oil} oil keeps the lantern bright for ~{x} camp; after that the camp fire only relights '
+    +'it to Dim','{oil} oil keeps the lantern bright for ~{x} camps; after that the camp fire only relights it to Dim',{oil:UI.prov.oil,x:camps}));
+  if(UI.prov.food<sug.food)w.push(!meals?Tx('no rations: no meal at any camp')
+   :Txn(meals,'{x} camp meal (1 ration each)','{x} camp meals (1 ration each)',{x:meals})); }
  else{
-  if(UI.prov.oil<sug.oil)w.push(Tx('light on lantern oil — the dark hides doors and what foes are up to'));
+  if(UI.prov.oil<sug.oil)w.push(Tx('light on lantern oil — the dark hides the ways on and what foes are up to'));
   if(UI.prov.food<sug.food)w.push(Tx('light on rations — hunger will find you')); }
  if(UI.prov.bandage<2||UI.prov.antivenom<2)w.push(Tx('few cures for bleed/blight'));
  if(m.mode==='exterior'&&!(UI.prov.flare>0))w.push(Tx('no Signal Flare — rely on Camps to return safely'));
@@ -164,7 +166,7 @@ function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n}
  if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span>`;
  const f=m.mode==='exterior'?roadFitAt(ids,startCampChoice()):partyFit(m,ids),lv=levelWarnText(m,ids),h=strained[0];
  const mind=lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
-  :h?`<span class="warn" title="${Tx('Near their breaking point: the tavern and abbey exist for a reason')}">⚠ ${
+  :h?`<span class="warn" title="${Tx('Near their breaking point: the Tavern and the Abbey exist for a reason')}">⚠ ${
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${
   Tx('{label} fight',{label:f.label})}</span>`:'')+mind; }
