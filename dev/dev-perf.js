@@ -303,9 +303,9 @@
       const real = window.updateHUD; try { DSTAT_WORK.drawRain = () => 'a test'; /** @type {any} */ (window).drawRain = () => { const till = performance.now() + 250; while (performance.now() < till); };
         dstatWrap('drawRain', DSTAT_WORK.drawRain); requestAnimationFrame(() => /** @type {any} */ (window).drawRain()); await sleep(900);
         const text = dstatReport(), hit = text.split('\n').find(l => / \| a test 2\d\d/.test(l)); if (!hit) return 'the slow frame is not told: ' + text.slice(0, 900);
-        if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
+        if (!/fps/.test($('#dev-stats').textContent)) return 'nothing on screen'; if (!/\nSOUND: /.test(text) || !DSND.timer) return 'no word about the sound'; if (window.updateHUD === DSTAT.back.updateHUD) return 'not wrapped: ' + !!real;
       } finally { dstatOn(false); cap(34); delete DSTAT_WORK.drawRain; delete /** @type {any} */ (window).drawRain; }
-      return window.drawScene === was && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
+      return window.drawScene === was && !DSND.timer && !DSND.back.sfxPlay && document.createElement === make && !$('#dev-stats') || 'something stayed behind'; });
     await step('frame budget: a room and a fight, and the memory of all canvases', async () => {
       const m = MISSIONS.find(x => x.id !== 'exterior').id; await DEV.toExplore({ mission: m }); await sleep(900); await drain();
       const room = await steady(() => frameCost(), BUDGET.room); if (room !== true) return 'room: ' + room;

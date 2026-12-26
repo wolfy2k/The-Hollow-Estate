@@ -65,7 +65,7 @@ function dstatReset(){ Object.assign(DSTAT,{t0:performance.now(),last:Number(doc
 function dstatOn(on){ const D=DSTAT; if(D.on===on)return; D.on=on;
  try{ if(on)localStorage.setItem(DSTAT_KEY,'1'); else localStorage.removeItem(DSTAT_KEY); }catch(e){}
  let el=$('#dev-stats'); if(el)el.remove(); cancelAnimationFrame(D.raf); clearInterval(D.timer); if(D.look)D.look.disconnect(); D.look=null;
- dstatCanvas(on);
+ dstatCanvas(on); dsndOn(on); devMenuMount();
  if(!on){ for(const n of Object.keys(D.back))/** @type {any} */(window)[n]=D.back[n]; D.back={}; return; }
  dstatReset(); for(const n of Object.keys(DSTAT_WORK))dstatWrap(n,DSTAT_WORK[n]);
  try{ D.look=new PerformanceObserver(l=>{ D.laf.push(...l.getEntries()); if(D.laf.length>150)D.laf.splice(0,D.laf.length-150); });
@@ -120,7 +120,7 @@ function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {
    `at ${sec(Math.max(0,h.t-D.t0))} s, ${h.k}, depth ${h.d}`,dstatNotes(h.notes)||'-','frame before: '+(dstatNotes(h.before)||'-'))); }
  out.push('','MOST WORK | times | ms in all | longest');
  for(const [n,[c,ms,max]] of Object.entries(D.work).sort((a,b)=>b[1][1]-a[1][1]).slice(0,14))out.push(line(n,c,ms,max.toFixed(1)));
- return out.join('\n'); }
+ return [...out,...dsndReport()].join('\n'); }
 /** Put the report on the clipboard; where the browser forbids that, show it to be copied by hand. */
 function dstatCopy(){ if(!DSTAT.on){ toast('DEV · turn the stats on first, then play a while'); return; } const s=dstatReport();
  const byHand=()=>modal(`<h2>Performance report</h2><textarea class="dev-report" readonly rows="12">${esc(s)}</textarea>
@@ -128,5 +128,5 @@ function dstatCopy(){ if(!DSTAT.on){ toast('DEV · turn the stats on first, then
  if(!navigator.clipboard){ byHand(); return; }
  navigator.clipboard.writeText(s).then(()=>toast('DEV · report copied, paste it anywhere'),byHand); }
 Object.assign(DEV_ACTS,{stats:()=>{ dstatOn(!DSTAT.on); devMenuRender(); }, statsCopy:dstatCopy,
- statsNew:()=>{ dstatReset(); toast('DEV · measuring from now on'); }});
+ statsNew:()=>{ dstatReset(); dsndReset(); toast('DEV · measuring from now on'); }});
 window.addEventListener('load',()=>{ try{ if(DEVM.on&&localStorage.getItem(DSTAT_KEY)==='1')dstatOn(true); }catch(e){} });

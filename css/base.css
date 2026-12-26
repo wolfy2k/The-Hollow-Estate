@@ -563,6 +563,7 @@ body.reduce-motion .res .pop{animation:none}
 .topbar .brand,#hud-title{touch-action:manipulation} /* three quick taps: no zoom */
 #dev-fab{position:fixed;right:var(--dev-x,10px);z-index:170;
  bottom:var(--dev-y,20px);opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+#dev-noise{position:fixed;right:calc(var(--dev-x,10px) + 68px);bottom:var(--dev-y,20px);z-index:170;opacity:.85} /* js/dev-sound.js */
 #dev-fab[aria-pressed="true"]{opacity:1}
 @media (hover:hover) and (pointer:fine){#dev-fab:hover{opacity:1}}
 /* the drawer opens upward from the pill; it scrolls like a house page (the .modal scrollbar rules in Modals share it) */

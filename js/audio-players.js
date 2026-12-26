@@ -129,8 +129,8 @@ function plVoice(hz,low,dice){ const F=low?[[400,0,55],[780,-9,90],[2500,-17,130
 const PLAYER=/** @type {Record<string,any>} */({
  cello:{n:7,cents:9,drift:7,vib:10,on:.03,air:1},viola:{n:6,cents:9,drift:7,vib:10,on:.03,air:1},
  violins:{n:8,cents:9,drift:7,vib:12,on:.03,air:1},bass:{n:3,cents:5,drift:4,vib:5,on:.03,air:1},
- violin:{n:1,cents:2,drift:6,vib:17,on:0,air:1},horn:{n:1,cents:2,drift:5,vib:2,on:0,air:1},
- flute:{n:1,cents:2,drift:5,vib:9,on:0,air:1},organ:{n:1,cents:1,drift:.5,vib:0,on:0,air:1},pedal:{n:1,cents:1,drift:.5,vib:0,on:0,air:1},
+ violin:{n:1,cents:2,drift:5,vib:14,on:0,air:1},horn:{n:1,cents:2,drift:5,vib:2,on:0,air:1},
+ flute:{n:1,cents:2,drift:4,vib:5,on:0,air:1},organ:{n:1,cents:1,drift:.5,vib:0,on:0,air:1},pedal:{n:1,cents:1,drift:.5,vib:0,on:0,air:1},
  celloHit:{n:7,cents:9,drift:4,vib:0,on:.012,air:1},bassHit:{n:2,cents:4,drift:3,vib:0,on:.01,air:1},
  choir:{n:12,cents:14,drift:16,vib:38,on:.06,air:1}});
 /** What to build for the note m (midi) of `who`: strength d (0 soft, 1 hard), take t; sec, wide = how far the players sit apart. */

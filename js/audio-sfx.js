@@ -253,8 +253,14 @@ function sndPart(id,n,d,t){ const k=[id,n,d,t].join(); let p=_parts.get(k); if(!
 const sndBake=(name,i,pri=4)=>bake('sfx|'+name+i,async e=>{ e.name=name; const S=SND[name],parts=[]; // what measured players add to it
  parts.push(...await Promise.all((S.with?S.with(i):[]).map(([id,n,d,t])=>sndPart(id,n,d||0,t||0))));
  const b=await offline(S.d,1,32000,B=>S.make(B,i,parts)); if(!b)return b;
- const x=b.getChannelData(0),n=480; for(let k=0;k<n;k++)x[x.length-1-k]*=k/n;
- if(!bakeLine.some(x=>x.key.startsWith('sfx|')))_parts.clear(); return levelled(b); },pri); // it never ends in a click
+ const x=b.getChannelData(0),n=480; for(let k=0;k<n;k++)x[x.length-1-k]*=k/n; // it never ends in a click
+ if(!bakeLine.some(x=>x.key.startsWith('sfx|')))_parts.clear(); return levelled(sndTrim(b)); },pri);
+/** Without the silence it begins with: a blow must be heard when it is seen. */
+function sndTrim(b){ const x=b.getChannelData(0),w=160; let top=0,at=0; const e=[];
+ for(let i=0;i+w<x.length;i+=w){ let s=0; for(let j=i;j<i+w;j++)s+=x[j]*x[j]; e.push(s); top=Math.max(top,s); }
+ while(at<e.length-1&&e[at]<top*.006)at++; const cut=(at-1)*w; if(cut<w)return b;
+ const o=AC.createBuffer(1,x.length-cut,b.sampleRate),d=o.getChannelData(0); d.set(x.subarray(cut));
+ for(let k=0;k<64;k++)d[k]*=k/64; return o; }
 /** Blows the music of a fight lunges with, and how far (0..1). */
 const SND_PUSH=/** @type {Record<string,number>} */({slash:.8,hit:.85,crit:1,bolt:.7,flask:.6,ice:.7,wave:.6,orb:.6,block:.6,
  miss:.5,omen:.9,roar:1,
@@ -264,13 +270,13 @@ function sfxPlay(name,o={}){ sndAsked++; if(muted||!audio()||!AC)return;
  const S=SND[name],t=AC.currentTime,far=SND_FAR.has(name); if(t-(_sndAt[name]||-1)<.035)return; _sndAt[name]=t;
  const all=Array.from({length:S.n},(_,i)=>BAKED.get('sfx|'+name+i)),ready=all.filter(e=>e&&e.buf); // any version that is there
  const e=ready.length?ready[FRI(0,ready.length-1)]:sndBake(name,FRI(0,S.n-1),0),go=()=>{
-  if(AC.currentTime-t>(far?4:.3))return; // not ready in time: better none than late
+  if(AC.currentTime-t>(far?4:.12))return; // not ready in time: better none than late
   playBuf(e,'sfx',{pan:o.pan||0,v:S.v*2.2*(o.v===undefined?1:o.v)*FR(.9,1),wet:S.wet,rate:(o.rate||1)*FR(1-S.r,1+S.r)});
   if(S.duck)mixDuck(S.duck[0],S.duck[1]);
   if(SND_PUSH[name]&&EXP&&EXP.combat)musicPush(SND_PUSH[name]); };
  if(e.buf)go(); else e.on=go; }
 /** All near effects, once the player has touched the game. */
-function sfxWarm(){ for(let i=0;i<6;i++)for(const n in SND)if(!SND_FAR.has(n)&&i<SND[n].n)sndBake(n,i,3); } // first one version of each
+function sfxWarm(){ for(let i=0;i<6;i++)for(const n in SND)if(!SND_FAR.has(n)&&i<SND[n].n)sndBake(n,i,i?3:2); } // first one version of each
 /** What the party walks on, set by the place (soundTick, js/audio-scene.js). */
 let sndGround='snow';
 /** Who a foe is, for the ear. */

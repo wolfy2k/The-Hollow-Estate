@@ -11,9 +11,13 @@
 const DEV_SILENT=DEV_PARAMS.get('dev')==='1'&&DEV_PARAMS.get('sound')!=='1';
 /** How loud each part of the mix is at "Full" in Settings; the player's choice (0..1) multiplies it. */
 const BUS_VOL={music:.95,sfx:.9,amb:.4};
+/** Seconds of sound made ahead of the ear. Too few, and a busy phone does not keep up: the sound has holes and crackles like an old
+ *  record. More, and every blow is heard later. A device that had holes gets the longer one from its next start on (soundGaps). */
+const AHEAD_KEY='hollow-sound-ahead',SOUND_AHEAD=[.04,.09];
+function soundAhead(){ try{ return SOUND_AHEAD[localStorage.getItem(AHEAD_KEY)==='1'?1:0]; }catch(e){ return SOUND_AHEAD[0]; } }
 /** The context, made or woken. Call it from a tap or a key: browsers start sound only then. null = no sound now. */
 function audio(){ if(DEV_SILENT||muted||document.hidden)return null;
- if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); mixBuild(); }catch(e){ AC=null; } }
+ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:soundAhead()}); mixBuild(); }catch(e){ AC=null; } }
  if(AC&&AC.state!=='running'&&AC.resume){ const p=AC.resume(); if(p&&p.catch)p.catch(()=>{}); }
  return AC; }
 /** Can something be heard now? */
@@ -26,7 +30,7 @@ function mixBuild(){ const g=v=>{ const n=AC.createGain(); n.gain.value=v; retur
  const soft=AC.createWaveShaper(),curve=new Float32Array(1025); // what still gets past the limiter is rounded off, not cut
  for(let i=0;i<1025;i++){ const x=i/512-1,a=Math.abs(x); curve[i]=Math.sign(x)*(a<.7?a:.7+.27*Math.tanh((a-.7)/.27)); }
  soft.curve=curve; out.connect(lim).connect(soft).connect(AC.destination);
- MIX={out,send:g(1),conv:null,space:'',duck:g(1),duckWet:g(1)};
+ MIX={out,lim,last:soft,send:g(1),conv:null,space:'',duck:g(1),duckWet:g(1)};
  for(const k in BUS_VOL){ const b=MIX[k]={dry:g(0),wet:g(0)};
   b.dry.connect(k==='music'?MIX.duck:out); b.wet.connect(k==='music'?MIX.duckWet:MIX.send); }
  MIX.duck.connect(out); MIX.duckWet.connect(MIX.send); mixLevels(); }
@@ -48,12 +52,24 @@ function soundSleep(){ if(!AC||!MIX)return; MIX.out.gain.setTargetAtTime(0,AC.cu
 function soundWake(){ if(!audio()||!MIX)return; MIX.out.gain.cancelScheduledValues(0); MIX.out.gain.setTargetAtTime(1,AC.currentTime,.06); }
 document.addEventListener('visibilitychange',()=>{ if(!AC)return; if(document.hidden)soundSleep(); else soundWake(); });
 
+/** Holes in the sound: while the device does not keep up, the clock of the sound falls behind the real one. lost = seconds in all,
+ *  bad = lately (it fades within a minute), low = the smallest difference of the two in the last look
+ *  (single ones jump by the length of a buffer). */
+const GAPS={lost:0,bad:0,low:/** @type {number|null} */(null),win:/** @type {number[]} */([])};
+function soundGaps(){ const w=GAPS.win; w.push(performance.now()/1000-AC.currentTime); if(w.length<5)return;
+ const low=Math.min(...w),more=GAPS.low===null?0:low-GAPS.low; GAPS.low=low; w.length=0;
+ GAPS.bad*=.95; if(more>.012){ GAPS.lost+=more; GAPS.bad+=more; } // less is the clocks' own unrest
+ if(GAPS.bad>.2)try{ localStorage.setItem(AHEAD_KEY,'1'); }catch(e){} }
+/** The clocks stood still or the player was away: compare anew. */
+function soundGapsNew(){ GAPS.low=null; GAPS.win.length=0; }
+
 /* ---- The bakery: a sound is rendered once and then only played ---- */
 /** key -> {key, buf (null until it is ready), loop: [from,to] seconds or null}. @type {Map<string,any>} */
 const BAKED=new Map();
 /** @type {any[]} */ let bakeLine=[]; /** how many are being made */ let bakeBusy=0;
 /** The baked sound `key`; not there yet: `make()` (AudioBuffer or a promise of one) joins the line. pri = who comes first: 0 it is wanted
- *  now, 1 the place (bed, room, the opening of its music), 2 the rest of that music, 3 the near effects, 4 what may be needed later. */
+ *  now, 1 the place (bed, room, the opening of its music), 2 one version of every near effect, 3 the rest of that
+ *  music and the other versions, 4 what may be needed later. */
 function bake(key,make,pri=4){ let e=BAKED.get(key);
  if(!e){ e={key,make,pri,buf:null,loop:null}; BAKED.set(key,e); bakeLine.push(e); bakeNext(); }
  else if(pri<e.pri)e.pri=pri;
@@ -61,9 +77,9 @@ function bake(key,make,pri=4){ let e=BAKED.get(key);
 /** A sound that could not be made (a phone may refuse while the game is in the background) may be asked for again, three times. */
 function bakeAgain(e){ const n=(_failed.get(e.key)||0)+1; _failed.set(e.key,n); if(n<3&&BAKED.get(e.key)===e)BAKED.delete(e.key); }
 const _failed=/** @type {Map<string,number>} */(new Map());
-/** Four side by side, with a breath before each: the rendering runs beside the game, but its recipe is written in it, and on a slow phone
- *  every step of it waits for the next frame. */
-function bakeNext(){ if(bakeBusy>=4||!bakeLine.length||!AC)return; bakeBusy++;
+/** Four side by side while something is needed now, else two, for what sounds needs the processor too. A breath before each: the
+ *  rendering runs beside the game, but its recipe is written in it, and on a slow phone every step of it waits for the next frame. */
+function bakeNext(){ if(!bakeLine.length||!AC||bakeBusy>=(bakeLine.some(e=>e.pri<3)?4:2))return; bakeBusy++;
  setTimeout(async()=>{ let k=0; for(let i=1;i<bakeLine.length;i++)if(bakeLine[i].pri<bakeLine[k].pri)k=i;
   const e=bakeLine.splice(k,1)[0]; // real time: the bakery works beside the game
   try{ const r=e&&await Promise.race([e.make(e),new Promise(ok=>setTimeout(ok,15000,null))]); // one that hangs holds up nobody

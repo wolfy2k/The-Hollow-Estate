@@ -61,7 +61,7 @@ const RULES = [
   [/^js\/scene-ways\.js$/, ['campaign', 'road', 'location', 'control', 'errand', 'mine', 'summit']],
   [/^js\/scene-[\w-]*\.js$/, ['campaign', 'road', 'errand']],
   [/^css\/(base|expedition|fonts)\.css$/, ['control']],
-  [/^js\/dev-stats\.js$/, ['perf']],
+  [/^js\/dev-(stats|sound)\.js$/, ['perf']],
   [/^js\/(audio[\w-]*|dev-menu)\.js$|^assets\/|^docs\/|^dev\/|^tools\/|^sw\.js$|^[\w.-]+\.(md|json|webmanifest|ya?ml)$|^\./, []],
 ];
 

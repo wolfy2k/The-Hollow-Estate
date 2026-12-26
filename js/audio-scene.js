@@ -21,7 +21,7 @@ const BEDS=/** @type {Record<string,(B:any)=>void>} */({
    B.hiss(t,FR(.004,.02),FR(1300,4800),{q:1.8,v:.12+.9*v,a:.0008,out:B.side(FR(-.5,.5))}); } },
  room:B=>{ bedLow(B,95,.9); bedGust(B,-.6,[240,420],[.01,.05],2.4,1.5); bedGust(B,.6,[300,560],[.01,.05],2.1,1.5); },
  rock:B=>{ bedLow(B,75,1); bedGust(B,.4,[130,240],[.05,.2],2.6,1.2);
-  for(let i=0;i<125;i++)
+  for(let i=0;i<34;i++)
    B.ton(FR(0,BED_SEC-.1),FR(700,2300),FR(.02,.06),{to:FR(1200,3200),v:FR(.004,.022),a:.004,out:B.side(FR(.1,.8))}); }});
 const bedBake=name=>bake('bed|'+name,e=>{ e.loop=[1.2,BED_SEC];
  return offline(BED_SEC+.05,2,24000,BEDS[name]).then(b=>levelled(b&&loopSeam(b,1.2,BED_SEC,1.2),.16)); },1);
@@ -64,7 +64,8 @@ function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&EXP&&EXP.comb
 /* ---- Looking around ---- */
 let _tickT=0,_spotAt=0,_airWas='',_musOff=true;
 /** Everything that follows from where the player is. */
-function soundTick(){ if(!audible()||AC.state!=='running')return; const w=soundWhere(),A=AIR[w.air],off=!soundLevel('music'),
+function soundTick(){ if(!audible()||AC.state!=='running'){ soundGapsNew(); return; } soundGaps();
+ const w=soundWhere(),A=AIR[w.air],off=!soundLevel('music'),
   back=_musOff&&!off; if(MUS.force)w.music=MUS.force; if(off)w.music=''; _musOff=off; // music switched off is not made either
  const fight=UI.screen==='expedition'&&!!EXP&&!!EXP.combat,t=AC.currentTime;
  soundMood(); soundSpace(A.space); sndGround=A.ground||'snow';

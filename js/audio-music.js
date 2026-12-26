@@ -172,9 +172,9 @@ function musicTo(name,o={}){ if(MUS.want===name)return; MUS.want=name; musicForg
  fade); MUS.now=null; MUS.wait=null;
  if(!name)return; if(o.fresh)delete MUS.at[name];
  for(const e of bakeLine)if(e.key.startsWith('note|'))e.pri=4; // the music of the last place can wait
- musicWarm(name,2); // its first section must be there, the rest follows
+ musicWarm(name,3); // its first section must be there, the rest follows
  const form=THEMES[name].form,first=form[(MUS.at[name]||0)%form.length];
- if(o.next)musicWarm(o.next,2,THEMES[o.next].form[0]);
+ if(o.next)musicWarm(o.next,3,THEMES[o.next].form[0]);
  MUS.wait={name,need:musicWarm(name,1,first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
 /** Called a few times a second: writes the bars of the next moment, brings on the theme that waited. */
 function musicTick(){ if(!audible())return; const t=AC.currentTime,w=MUS.wait;
