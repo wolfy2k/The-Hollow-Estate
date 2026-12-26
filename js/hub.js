@@ -142,13 +142,14 @@ function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }
-/** "What you can do" under the notices: urgent tiles first, then each house's offer, gold to spend; the march stays at the foot. */
-function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.length>=4;
- return `<h4 class="vb-sec">${Tx('What you can do')}</h4><div class="vb-needs">${tiles.map(needTileHTML).join('')}${needUpsHTML(ups)}
-  ${tiles.length||ups.length?'':`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`}</div>
-  ${uiFoot([{label:Tx('Embark'),act:'gotoEmbark',tone:go?'primary':''}],
-   {info:`<span>${Tx('{nHeroes} ready',{nHeroes:nHeroes(ready.length)})}</span>${
-    go?'':`<span class="warn">${Tx('four are needed to march')}</span>`}`})}`; }
+/** The body of the Notice Board: what cannot wait (a visitor, urgent tiles), the notices, then "What you can do": each house's
+ *  offer and gold to spend. No foot: Embark is in the bar right below it. */
+function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.filter(g=>g.hot||g.k==='visit');
+ const sec=(t,h)=>`<h4 class="vb-sec">${t}</h4><div class="vb-needs">${h}</div>`,rest=tiles.filter(g=>!now.includes(g));
+ const more=rest.map(needTileHTML).join('')+needUpsHTML(ups);
+ return `${now.length?sec(Tx('Needs you now'),now.map(needTileHTML).join('')):''}${notices}${
+  more||!now.length?sec(Tx('What you can do'),more
+   ||`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`):''}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
   Tx('Recover {need} relics',{need:m.need}):m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal

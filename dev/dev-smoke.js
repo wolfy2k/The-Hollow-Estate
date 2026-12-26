@@ -1028,6 +1028,34 @@
       G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
       return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
     });
+    await step('house pages: what can be bought says its price, the upgrade is above the heroes, a message hides no facts', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1', store: '0' }); G.gold = 5000; G.crests = 50; render(); villageModal('shop');
+      const fill = $('#modal-root [data-act="buyProv"][data-a1="oil"][data-a2="fill"]'), had = G.gold, says = +(fill.textContent.match(/(\d+)g/) || [])[1];
+      fill.click(); if (had - G.gold !== says) return `Fill said ${says}g and took ${had - G.gold}g`;
+      const win = $('#modal-root .modal').getBoundingClientRect(), dock = $('#vdock').getBoundingClientRect(), t = $('#toast').getBoundingClientRect();
+      if (Math.abs(win.bottom - dock.top) > 1) return `the window ends ${Math.round(dock.top - win.bottom)} px above the bar`;
+      if (Math.abs(t.bottom - dock.top) > 1) return 'the message does not stand on the bar';
+      while (G.roster.length < 5) G.roster.push(newHero('knight', 0)); UI.sort = 'stress'; villageModal('smith');
+      const up = $('#modal-root [data-act="buyUpgrade"]'), rows = () => $$('#modal-root .pg-forge .pg-who b').map(b => b.textContent).join();
+      if (!up || !(up.compareDocumentPosition($('#modal-root .pg-forge')) & 4)) return 'the upgrade is not above the heroes';
+      $('#modal-root [data-act="setSort"][data-a1="name"]').click(); const byName = G.roster.map(h => h.name).sort((a, b) => a.localeCompare(b)).join();
+      const got = rows(); UI.sort = 'stress'; closeModal(); return got === byName || 'by name: ' + got;
+    });
+    await step('notice board: what cannot wait stands above the notices, the rest under them, and Embark is only in the bar', async () => {
+      await DEV.toVillage({ best: '5', estate: '1', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.affliction = null; });
+      G.roster[0].stress = 120; villageOpenBoard(); const kind = e => e.matches('.nb-card') ? 'n' : e.matches('.hot') ? 'h' : 'r';
+      const all = $$('#vboard-panel :is(.need,.nb-card)').map(kind).join(''), foot = $('#vboard-panel [data-act="gotoEmbark"]'); villageShutBoard();
+      return foot ? 'a second Embark on the board' : /^h+n+r+$/.test(all) || 'order: ' + all;
+    });
+    await step('gate fire: upright no hero stands over the plate of the Road Gate', async () => {
+      for (const box of [[390, 844], [360, 640]]) {
+        await DEV.toVillage({ empty: '1', freeze: '1' }); UI.vBox = box; _vPage = null; render(); const p = $('.vgate .vl').getBoundingClientRect();
+        const hit = b => b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top;
+        const all = $$('.vfire-hero'), over = all.filter(e => hit(e.getBoundingClientRect())).length; UI.vBox = null; _vPage = null; render();
+        if (all.length !== 4 || over) return `${box}: ${over} of ${all.length} over the plate`;
+      }
+      return true;
+    });
     await step('village bar: Roster, Build, Notices, Embark and the jumps; Build mode brings its own tools', async () => {
       await toHub({}); G.path.best = 3; UI.vBoardOpen = false; render();
       const acts = () => $$('#vdock .pouch').filter(e => getComputedStyle(e).visibility !== 'hidden').map(e => e.dataset.act + (e.dataset.a1 ? ':' + e.dataset.a1 : '')).join();

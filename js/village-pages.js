@@ -26,7 +26,8 @@ function pgStress(h,after,deal=false){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
   <span class="small">${Tx('Stress {x}',{x:after!=null&&deal?wasNow(s,Math.round(after),after>s)
    :`<b>${s}</b>${after!=null?` → ${Math.round(after)}`:''}`})}</span></div>`; }
-/** The house's own upgrade on one bar at the bottom of its page: its price, or while the builders are on it, what comes next week. */
+/** The house's own upgrade on one bar under the facts of its page, above the heroes (the ◆ on the map leads to it): its price, or while
+ *  the builders are on it, what comes next week. */
 function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lvl>=upMax(u)?null:upCost(u,job?!!job.cut:undefined);
  const busy=villageBusyWhy();
  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{ const n=v-G[k];
@@ -58,7 +59,7 @@ const pgAffNote=h=>h.affliction?`<span class="pg-prob"><span class="tag aff">${m
  Tx('This eases stress only; the Sanitarium cures the affliction.')}</span></span>`:'';
 /** Tavern or Abbey page: every hero with stress to ease, now → after; those it cannot help this week are dimmed with the reason,
     the calm ones are one line at the end. */
-function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
+function pageRelief(kind,up){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kind==='tavern',price=h=>reliefCost(kind,h);
  const need=G.roster.filter(h=>!pgReliefWhy(kind,h)),verb=tav?Tx('Drink'):Tx('Meditate');
  const calm=G.roster.filter(h=>h.stress<15),rest=G.roster.filter(h=>h.stress>=15);
  const why=!need.length?Tx('Nobody needs it now.'):!s.left?Tx('No slots left this week. They are free again next week.'):'';
@@ -68,7 +69,7 @@ function pageRelief(kind){ const R=TUNE.relief[kind],s=reliefSlots(kind),tav=kin
     aria:tav?Tx('A drink for {h}, {cost} gold',{...heroTF(h),cost})
     :Tx('Meditation for {h}, {cost} gold',{...heroTF(h),cost})})+pgPoor(!!why,cost),!!no); };
  return pgChips([Tx('{left}/{s} slots left this week',{left:s.left,s:s.n}),Tx('−{heal} stress',{heal:R.heal}),
-   tav?Tx('Once a week per hero'):{t:Tx('Hero rests until next week'),warn:1}])
+   tav?Tx('Once a week per hero'):{t:Tx('Hero rests until next week'),warn:1}])+up
   +pgWhy(why)+(rest.length||!calm.length?pgList(pgOrder(rest,h=>!pgReliefWhy(kind,h)).map(row),
    Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle(kind,Txn(calm.length,'{n} hero is calm (under 15 stress)','{n} heroes are calm (under 15 stress)'),calm.map(row)); }
@@ -79,7 +80,7 @@ const pgPoor=(off,price)=>!off&&G.gold<price?needText(Tx('Need {x}g more',{x:pri
 function pgProblem(tag,cls,what,btn){ return `<div class="pg-prob"><span class="tag ${cls}">${tag}</span>
  <span class="small">${what}</span>${btn}</div>`; }
 /** Sanitarium page: every hero; each affliction and bad quirk on its own line with its price. Healthy or resting heroes are dimmed. */
-function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
+function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.sanitarium.affStressCap;
  const neg=h=>h.quirks.filter(k=>byKey(QUIRKS_NEG,k)),sick=h=>!!(h.affliction||neg(h).length),ok=h=>heroReady(h)&&sick(h);
  const ill=G.roster.filter(ok),cheap=Math.min(...ill.map(h=>h.affliction?sanCost('aff',h):sanCost('quirk',h)));
  const why=!ill.length?Tx('Nobody needs the doctors now.'):!s.left?Tx('No beds left this week. They are free again next week.')
@@ -97,7 +98,7 @@ function pageSanitarium(){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.san
    :!s.left?`<span class="small">${Tx('No beds left this week.')}</span>`:'';
   return `<div class="pg-row pg-row-wide${ok(h)?'':' pg-off'}">${pgWho(h)}<div class="pg-mid">${pgStress(h)}${probs}${note}</div></div>`; };
  const well=G.roster.filter(h=>!sick(h)),rest=G.roster.filter(sick);
- return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every treatment: rests until next week'),warn:1}])
+ return pgChips([Tx('{left}/{s} beds left this week',{left:s.left,s:s.n}),{t:Tx('Every treatment: rests until next week'),warn:1}])+up
   +pgWhy(why)+(rest.length||!well.length?pgList(pgOrder(rest,ok).map(row),Tx('No heroes. The stagecoach brings more.')):'')
   +pgIdle('sanitarium',Txn(well.length,'{n} hero has nothing to treat','{n} heroes have nothing to treat'),well.map(row)); }
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */
@@ -108,17 +109,20 @@ function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,ke
    label:wasNow(heroUpCost(h,key,true)+'g',heroUpCost(h,key)+'g'),act:HERO_UP[key].act,a1:h.id,disabled:!!why,
    aria:Tx('Upgrade {h}\'s {x}, {cost} gold',{...heroTF(h),x:HERO_UP[key].label.toLowerCase(),cost:heroUpCost(h,key)})})+needText(why)}
   ${maxed?'':`<span class="small pg-prev">${heroUpPreview(h,key)}</span>`}</div>`; }
-/** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells. */
-function pageForge(keys){ const max=heroUpMax(keys[0]),open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>heroUpCost(h,k)));
+/** Blacksmith (weapon, armour) or Guild Hall (skill) page: every hero with the upgrades this house sells, in the order chosen
+ *  in the Roster (a long list offers the choice here too). */
+function pageForge(keys,up){ const max=heroUpMax(keys[0]);
+ const open=G.roster.flatMap(h=>keys.filter(k=>h[k]<heroUpMax(k)).map(k=>heroUpCost(h,k)));
  const cheap=open.length?Math.min(...open):0;
  const why=G.roster.length&&!open.length?Tx('Everyone is at the limit. Upgrade the house to raise it.')
   :open.length&&G.gold<cheap?Tx('The cheapest upgrade costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold}):'';
  const names=keys.map(k=>HERO_UP[k].label).join(' & ');
- return pgChips([Tx('{names} up to level {max}',{names,max}),Tx('Lower-level heroes pay less')])
-  +pgWhy(why)+pgList(G.roster.map(h=>`<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
+ return pgChips([Tx('{names} up to level {max}',{names,max}),Tx('Lower-level heroes pay less')])+up
+  +pgWhy(why)+(G.roster.length>4?heroSortHTML():'')+pgList(rosterSorted().map(h=>
+   `<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    Tx('No heroes. The stagecoach brings more.')); }
 /* ---- Stagecoach: arrivals ---- */
-function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
+function pageCoach(up){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),names=new Set(G.roster.map(h=>h.cls));
  const missing=Object.keys(CLASSES).filter(c=>!names.has(c)),come=missing.filter(classAvailable).map(c=>CLASSES[c].name);
  const bound=missing.length-come.length;
  const card=(h,i)=>`<div class="pg-card"><div class="pg-card-head">${pgWho(h)}<p class="role-line">${roleLine(h.cls)}</p></div>
@@ -131,7 +135,7 @@ function pageCoach(){ const sh=shuffleCost(),full=G.roster.length>=rosterCap(),n
  return pgChips([Tx('Roster {length}/{rosterCap}',{length:G.roster.length,rosterCap:rosterCap()}),
    {t:Tx('{x} arrivals a week, one always Level 1',{x:3+G.upgrades.coach}),
     tip:Tx('With fewer than four ready heroes, a new volunteer comes as soon as you hire one.')},
-   Tx('Level 1 is free, +{recruitPerLevel}g per level above',{recruitPerLevel:TUNE.shop.recruitPerLevel})])
+   Tx('Level 1 is free, +{recruitPerLevel}g per level above',{recruitPerLevel:TUNE.shop.recruitPerLevel})])+up
   +(full?`<div class="pg-full">${pgWhy(Tx('The roster is full. Dismiss a hero or upgrade the Stagecoach to make room.'))}${
    uiBtn({size:'sm',label:Tx('Open the Roster'),act:'villageRoster'})}</div>`:'')
   +(G.coach.length?`<div class="pg-cards">${G.coach.map(card).join('')}</div>`
@@ -156,7 +160,7 @@ function pageGraveyard(){ const n=G.graveyard.length;
   +(n?pgList(G.graveyard.map(row),'')
    :`<p class="narrator pg-empty">${Tx('“Empty graves, patiently waiting. The sexton has dug ahead.”')}</p>`); }
 /* ---- Supplies: the storehouse, curios and the heirloom broker ---- */
-/** One storehouse row: icon, name + use, fill bar with stock, unit price, +1 and Fill. */
+/** One storehouse row: icon, name + use, fill bar with stock, unit price, +1 and Fill with what it costs. */
 function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPrice(k),fill=provBuyable(k,Infinity);
  return `<div class="store-row${k==='flare'?' sr-flare':''}">${provIcon(k)}
   <div class="sr-name"><b>${p.n}</b><span class="small">${p.d}</span></div>
@@ -166,7 +170,7 @@ function storeRowHTML(k,p){ const have=G.store[k]||0,cap=storeCap(k),pr=provPric
   <span class="sr-price gold">${pr}g</span>
   <div class="sr-btns">${uiBtn({size:'sm',label:'+1',act:'buyProv',a1:k,a2:'1',disabled:!fill,
    aria:Tx('Buy 1 × {item}, {pr} gold',{item:p.n,pr})})}
-   ${uiBtn({size:'sm',label:Tx('Fill'),act:'buyProv',a1:k,a2:'fill',disabled:fill<2,
+   ${uiBtn({size:'sm',cls:'sr-fill',label:`${Tx('Fill')}${fill>1?` · ${fill*pr}g`:''}`,act:'buyProv',a1:k,a2:'fill',disabled:fill<2,
     title:fill>1?Tx('Buy {fill} for {x}g',{fill,x:fill*pr}):'',aria:
       Tx('Fill the {item} shelf: {fill} for {x} gold',{item:p.n,fill,x:fill*pr})})}</div></div>`; }
 /** Storehouse block of the Supplies page: restock, freight, one row per provision and (once) why nothing can be bought. */
@@ -202,9 +206,9 @@ function pageShop(){ const S=TUNE.shop,offer=shopOffer();
    <section><h3 class="cz">${Tx('Crest &amp; bust broker')}</h3>${ex('crests',`◆ ${Tx('crest')}`)}${ex('busts',`♟ ${
      Tx('bust')}`)}</section></div>`; }
 /* ---- which house shows which page ---- */
-/** The page body of a house: its own content, then its upgrade bar (houses without upgrades have none). */
-function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null;
- const pages={coach:pageCoach,tavern:()=>pageRelief('tavern'),abbey:()=>pageRelief('abbey'),sanitarium:pageSanitarium,
-  smith:()=>pageForge(['weapon','armor']),guild:()=>pageForge(['skill']),graveyard:pageGraveyard,shop:pageShop};
- return (b.tab==='smith'||b.tab==='coach'?visitNoteHTML(b.tab):'')+(pages[b.tab]||pageShop)()+(u?pgUpgrade(u):''); }
+/** The page body of a house: its own content; the upgrade bar goes in under its facts (houses without upgrades have none). */
+function villagePage(id){ const b=vBuildOf(id),u=b.up?UPGRADES.find(x=>x.id===b.up):null,up=u?pgUpgrade(u):'';
+ const pages={coach:pageCoach,tavern:()=>pageRelief('tavern',up),abbey:()=>pageRelief('abbey',up),sanitarium:pageSanitarium,
+  smith:()=>pageForge(['weapon','armor'],up),guild:()=>pageForge(['skill'],up),graveyard:pageGraveyard,shop:pageShop};
+ return (b.tab==='smith'||b.tab==='coach'?visitNoteHTML(b.tab):'')+(pages[b.tab]||pageShop)(up); }
 registerFns({pgIdleToggle});
