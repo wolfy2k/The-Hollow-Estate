@@ -20,7 +20,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/audio-sfx.js (206) Every effect of the game: a recipe per sound (SND, rendered once by the bakery of audio.js, a few variants each) and SFX, what the
 - js/audio-players.js (138) Builds the notes of real players from numbers (assets/snd/players.js, measured by dev/measure_sound.py): several players at once, each
 - js/audio-score.js (244) The music, written down: one waltz (D F A | Bb A | G E C# | D) that every place plays in its own way. Data only, played by
-- js/audio-music.js (141) The band: the instruments (INST, each note rendered once by the bakery of audio.js) and the player that reads the score
+- js/audio-music.js (143) The band: the instruments (INST, each note rendered once by the bakery of audio.js) and the player that reads the score
 - js/state.js (205) Campaign state, fresh-game setup, save/load (localStorage), derived hero stats.
 - js/skills.js (114) Hero skills: which ones a hero has (opened by level), and the words for every rule of a skill (cards, preview, hero page).
 - js/locations.js (229) Discoverable locations: save state, which missions are enterable, and the discovery rule/flow.
@@ -174,4 +174,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (766) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:93 · Over the map: plan tray, first steps:130 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):139 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:188 · Pages in modals:210 · Supplies page: storehouse list, curios beside the heirloom broker:303 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:333 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:755
 
-Total JS: 22890 lines in 142 files.
+Total JS: 22892 lines in 142 files.

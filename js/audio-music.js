@@ -78,9 +78,9 @@ function scoreRead(name){ if(_read[name])return _read[name]; const T=THEMES[name
  for(const s in T.S){ S[s]={n:0,parts:{}}; for(const p in T.S[s]){ const b=scoreBars(T.S[s][p],
   T.bar); S[s].parts[p]=b; S[s].n=Math.max(S[s].n,b.length); } }
  return _read[name]=S; }
-/** Every note a theme needs, lined up in the bakery. Returns the entries. */
-function musicWarm(name,soon=false){ const T=THEMES[name],S=scoreRead(name),out=new Set();
- for(const s in S)for(const p in S[s].parts)for(const ev of S[s].parts[p].flat())for(const n of ev.notes)
+/** Every note a theme needs (or only one section of it), lined up in the bakery. Returns the entries. */
+function musicWarm(name,soon=false,only=''){ const T=THEMES[name],S=scoreRead(name),out=new Set();
+ for(const s of only?[only]:Object.keys(S))for(const p in S[s].parts)for(const ev of S[s].parts[p].flat())for(const n of ev.notes)
   for(let t=0;t<(INST[T.P[p].i].takes||1);t++)out.add(instNote(T.P[p].i,n,false,noteForce(T.P[p],ev),t)[0]);
  const all=[...out]; if(soon){ const w=all.filter(e=>!e.buf&&bakeLine.includes(e)); bakeLine=[...w,...bakeLine.filter(e=>!w.includes(e))]; }
  return all; }
@@ -128,7 +128,9 @@ function musicTo(name,o={}){ if(MUS.want===name)return; MUS.want=name; musicForg
  const fade=o.fade===undefined?1.8:o.fade; musicEnd(MUS.now,
  fade); MUS.now=null; MUS.wait=null;
  if(!name)return; if(o.fresh)delete MUS.at[name];
- MUS.wait={name,need:musicWarm(name,true),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
+ musicWarm(name,true); // its first section must be there, the rest follows
+ const form=THEMES[name].form,first=form[(MUS.at[name]||0)%form.length];
+ MUS.wait={name,need:musicWarm(name,true,first),from:AC.currentTime+(o.gap||0),late:AC.currentTime+(o.gap||0)+6}; }
 /** Called a few times a second: writes the bars of the next moment, brings on the theme that waited. */
 function musicTick(){ if(!audible())return; const t=AC.currentTime,w=MUS.wait;
  if(w&&t>=w.from&&(t>w.late||w.need.every(e=>e.buf))){ MUS.wait=null; MUS.now=musicSeat(w.name); MUS.now.t=t+.12; }
