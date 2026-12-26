@@ -44,6 +44,7 @@ A fight keeps a pulse but follows the same taste (the first one, a galloping tun
 strings that never stop, split between far left and far right (`beatL`/`beatR`, a boss `stepL`/`stepR`), voices and organ wide behind, the tune only as a
 short far horn call. *Side* over 20 %. A version at 88 beats with sparse strings was
 too calm: keep about five strokes a second (112 beats, a boss 94) and accents off the beat (3+3+2+2+2).
+Then the drums were too dominant: the strings carry the speed, the drums stay under them (`v` about .25, much reverb, hardly any `!`).
 
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
 voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the

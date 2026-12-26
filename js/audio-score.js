@@ -10,19 +10,18 @@ const NOTE_AT=/** @type {Record<string,number>} */({C:0,D:2,E:4,F:5,G:7,A:9,B:11
 const noteMidi=s=>{ const m=/^([A-G])([#b]?)(\d)$/.exec(s); return m?NOTE_AT[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1):null; };
 /* ---- Figures used again and again ---- */
 /** The drive of a fight (12 steps, struck 3+3+2+2+2): low strings on the left, and on the right what falls between them. */
-const beatL=(a,b)=>`!${a} . ?${a} !${a} . ?${a} !${a} . !${a} . !${b} .`;
+const beatL=(a,b)=>`!${a} . ?${a} ${a} . ?${a} ${a} . ${a} . !${b} .`;
 const beatR=(a,b)=>`. ${a} . . ${a} . . ${a} . ${b} . ${b}`;
 /** The heavy steps of a boss (16 steps, struck 3+3+4+3+3), left and right. */
-const stepL=(a,b)=>`!${a} . ?${a} !${a} . ?${a} !${a} . ?${a} . !${a} . ?${a} !${b} . ${b}`;
+const stepL=(a,b)=>`!${a} . ?${a} ${a} . ?${a} ${a} . ?${a} . !${a} . ?${a} ${b} . ${b}`;
 const stepR=(a,b)=>`. ${a} . . ${a} . . ${a} . !${a} . ${a} . . ${b} .`;
 /** Up and down a chord (6 or 8 steps). */
 const arp6=(a,b,c,d)=>`${a}:1/5 ?${b}:1/4 ${c}:1/4 ${d}:1/4 ?${c}:1/3 ?${b}:1/2`;
 const arp8=(a,b,c,d,e)=>`${a}:1/7 ?${b}:1/5 ${c}:1/5 ?${d}:1/5 ${e}:1/5 ?${d}:1/4 ${c}:1/3 ?${b}:1/2`;
 const phrases=(...a)=>a.join(' | ');
-/** The drums under them: going, turning over, and the bar before something new. */
-const BEAT='!x . o !x . o !x . !x . !x o',BEAT2='!x . o !x . o !x o !x o !x x',BEAT3='!x o o !x o o !x x !x x !x !x';
-const STEP='!x . . !x . o !x . . o !x . . !x . o',STEP2='!x . o !x . o !x . x o !x . o !x x x',
- STEP3='!x . x x !x . x x !x . x x !x !x !x !x';
+/** The drums under them, never in front: going, turning over, and the bar before something new. */
+const BEAT='x . . ?x . . x . . . ?o .',BEAT2='x . . ?x . . x . ?o . ?x ?o',BEAT3='x . ?o ?x . ?o x . x . !x .';
+const STEP='x . . . . . ?x . . . x . . . ?o .',STEP2='x . . . . . ?x . . . x . . ?o ?x .',STEP3='x . . ?x . . x . . ?x x . !x . x .';
 
 /** Theme: vol = loudness of the whole (measure it: npm run sound), bpm = beats a minute, sub = steps a beat, bar = steps a bar,
  *  form = the order of its sections, rest = seconds of silence after the form (null = never). P = its players: i instrument, v loudness,
@@ -143,9 +142,9 @@ const THEMES=/** @type {Record<string,any>} */({
    C:{low:'A2+E3:8 | % | Bb2+F3:8 | A2+E3:8',ice:'.:8 | .:4 ?E5:4 | .:8 | .:2 ?Bb5:2 ?A5:4'}}},
 
  /* a fight: a pulse in the ground, low strings driving from both sides, and voices behind it all */
- battle:{vol:.6,bpm:112,sub:3,bar:12,form:['O','A','B','C','A','B','C'],rest:null,
+ battle:{vol:.65,bpm:112,sub:3,bar:12,form:['O','A','B','C','A','B','C'],rest:null,
   P:{low:{i:'str',v:.4,wet:.5},left:{i:'stac',v:.36,pan:-.75,wet:.45},right:{i:'stac',v:.33,pan:.75,wet:.45},
-   drum:{i:'drum',v:.37,wet:.4},choir:{i:'choir',v:.34,wet:.9},horn:{i:'horn',v:.2,pan:.35,wet:1},dread:{i:'trem',v:.12,wet:.6},
+   drum:{i:'drum',v:.25,wet:.65},choir:{i:'choir',v:.34,wet:.9},horn:{i:'horn',v:.2,pan:.35,wet:1},dread:{i:'trem',v:.12,wet:.6},
    toll:{i:'toll',v:.13,pan:-.3,wet:1},fear:{i:'trem',v:.16,pan:.1,wet:.4,when:'danger'}},
   S:{O:{low:'D2+A2:12 | % | D2+Bb2:12 | C#3+A2:12',dread:'D3+A3:12 | % | D3+Bb3:12 | C#3+A3:12',
     drum:phrases(BEAT,'%',BEAT,BEAT3),
@@ -171,14 +170,14 @@ const THEMES=/** @type {Record<string,any>} */({
     fear:'.:12 | % | % | G#4+A4:12 | A4+Bb4:12 | % | % | G#4+A4:12'},
    C:{low:'D2+A2:12 | % | D2+Ab2:12 | A2+E3:12',dread:'D3+A3:12 | D3+Bb3:12 | D3+Ab3:12 | C#3+G3:12',
     choir:'.:12 | F4+Bb3:12 | .:12 | E4+C#4:12',toll:'D3:12/24 | .:12 | % | %',
-    drum:phrases('!x . . . . . !x . . . x .','%','!x . . x . . !x . x . x .',BEAT3),
+    drum:phrases('x:12','?x:12',BEAT,BEAT3),
     left:phrases('!D2:6 ?D2:6','!D2:6 ?D2:6',beatL('D2','Ab2'),beatL('A2','C#3')),
     fear:'A4+Bb4:12 | % | % | %'}}},
 
  /* a boss: an organ as wide as the hall, heavy steps, and the old chant of the day of wrath */
- boss:{vol:.61,bpm:94,sub:4,bar:16,form:['O','A','B','C'],rest:null,
+ boss:{vol:.71,bpm:94,sub:4,bar:16,form:['O','A','B','C'],rest:null,
   P:{organ:{i:'organ',v:.3,wet:.7},low:{i:'str',v:.32,wet:.5},horn:{i:'horn',v:.26,pan:.3,wet:.9},choir:{i:'choir',v:.46,wet:.9},
-   left:{i:'stac',v:.36,pan:-.75,wet:.4},right:{i:'stac',v:.33,pan:.75,wet:.4},drum:{i:'drum',v:.46,wet:.4},
+   left:{i:'stac',v:.36,pan:-.75,wet:.4},right:{i:'stac',v:.33,pan:.75,wet:.4},drum:{i:'drum',v:.31,wet:.65},
    toll:{i:'toll',v:.24,pan:-.2,wet:1},dread:{i:'trem',v:.13,wet:.6},fear:{i:'trem',v:.17,wet:.4,when:'danger'}},
   S:{O:{organ:'!C2+G2+C3:16 | C2+Ab2+C3:16 | C2+G2+C3:16 | B1+F2+D3:16',toll:'!C3:16/32 | .:16 | C3:16/32 | .:16',
     left:phrases('.:16','.:16',stepL('C2','Db2'),stepL('B1','D2')),right:phrases('.:16','.:16',stepR('C2','G2'),stepR('B1','F2')),
@@ -207,7 +206,7 @@ const THEMES=/** @type {Record<string,any>} */({
     left:phrases(stepL('C2','Db2'),'%',stepL('Db2','F2'),stepL('B1','D2')),right:phrases('.:16',stepR('C2','Ab2'),stepR('Db2','Ab2'),
      stepR('B1','F2')),
     choir:'.:16 | % | F4+Db4:16 | !F4+D4+B3:16',horn:'.:16 | .:8 !Db4:8 | C4:16 | .:16',
-    drum:phrases('!x:8 !x:6 x:2','%',STEP,STEP3)}}},
+    drum:phrases('x:16','%',STEP,STEP3)}}},
 
  /* the party is lost: once, then only the wind */
  elegy:{vol:.79,bpm:50,sub:2,bar:6,form:['A','B'],rest:[600,600],
