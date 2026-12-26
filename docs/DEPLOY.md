@@ -18,6 +18,7 @@ only what changed.
 - Online the server comes first, as without it: a deploy shows at the next start. No connection, or no answer within 3 s: the kept copy.
 - The kept copy is always one complete version: a new one replaces it only when every file has arrived and its print is right.
 - Update (`askFile`) goes past it to the server.
+- Android sometimes leaves an empty band beside the camera over the installed app: `fsCloseBand` (`js/ui.js`) asks for real fullscreen at the next tap.
 
 ## The number
 `<major>.<minor>`, e.g. `1.122`. Minor = `VERSION_OFFSET` + the run number of the workflow, so it only grows; a failed run leaves a gap.

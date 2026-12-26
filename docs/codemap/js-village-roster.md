@@ -1,3 +1,3 @@
-# js/village-roster.js · 178 lines
-The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, trinkets, dismissing).
-Functions: pgHp:10 heroBarsHTML:14 heroClassLine:18 heroStateTag:20 rosterSorted:23 heroSortHTML:26 rosListRow:30 rosterFoot:39 rosterDialog:42 heroDetail:61 rosterBack:65 heroStep:67 heroLevelHTML:74 heroPageHTML:90 heroStatsHTML:102 heroGearHTML:116 heroKitHTML:129 trinketDiff:149 heroTrinketsHTML:154 heroDismissHTML:170
+# js/village-roster.js · 159 lines
+The Roster dialog of the map village: the hero list and the hero page (stats, skills, gear, dismissing;
+Functions: pgHp:11 heroBarsHTML:15 heroClassLine:19 heroStateTag:21 rosterSorted:24 heroSortHTML:27 rosListRow:31 rosterFoot:40 rosterDialog:43 heroDetail:63 rosterBack:67 heroStep:69 heroLevelHTML:76 heroPageHTML:92 heroStatsHTML:104 heroGearHTML:118 heroKitHTML:131 heroDismissHTML:151

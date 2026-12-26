@@ -43,7 +43,7 @@ function fsWebview(){ return /; wv\)/.test(navigator.userAgent||''); }
 /** The installed app (manifest.webmanifest) already fills the screen: no button there. Asked once: later our own fullscreen matches too. */
 const fsApp=matchMedia('(display-mode: fullscreen)').matches;
 if(fsApp)document.documentElement.classList.add('app-full'); // :fullscreen does not match there; the bars look the same in both
-function fsAvailable(){ return !!fsElement()||(!fsApp&&!fsRealFailed&&fsSupported()&&!fsWebview()); }
+function fsAvailable(){ return !fsApp&&(!!fsElement()||(!fsRealFailed&&fsSupported()&&!fsWebview())); }
 function fsOn(){ return !!fsElement(); }
 function fsLabel(on){ return on?Tx('Exit fullscreen'):Tx('Fullscreen'); }
 /** The Fullscreen button ('' where the browser has none); o = more uiBtn props. */
@@ -76,7 +76,7 @@ function fsBail(msg){ fsRealFailed=true; exitFs(); syncFsButtons(); fsRelayout()
 function fsHealthCheck(){ _fsHealthT.forEach(clearTimeout); _fsHealthT=[];
  [350,900].forEach(ms=>_fsHealthT.push(setTimeout(()=>{
   if(!fsElement())return;
-  if(fsViewportSane()){ fsRelayout(); return; }
+  if(fsViewportSane()){ if(!fsBand())fsBandTries=0; fsRelayout(); return; }
   fsBail(Tx('Fullscreen collapsed the stage here, so the game left it.'));
  },ms))); }
 function toggleFullscreen(){
@@ -112,6 +112,16 @@ function onFsChange(){ syncFsButtons(); fsRelayout();
  if(fsElement())fsHealthCheck(); }
 document.addEventListener('fullscreenchange',onFsChange);
 document.addEventListener('webkitfullscreenchange',onFsChange);
+/* The installed app fills the screen, but now and then Android keeps it out of the strip beside the camera: an empty band lies over the
+   top bar (seen on a Pixel 9; in landscape it would lie at the side). The band is outside the page, so no style reaches it. Our own
+   fullscreen takes the strip back; a browser grants it only in answer to a tap, so the next tap anywhere asks for it. */
+/** Is such a band there? Only a camera's height counts: more is a keyboard or a split screen. */
+function fsBand(sw=screen.width,sh=screen.height,w=innerWidth,h=innerHeight){ const gap=h>w?sh-h:sw-w; return gap>=16&&gap<=110; }
+let fsBandTries=0; // three in vain and the band stays; one that worked starts the count again (fsHealthCheck)
+function fsCloseBand(){ if(fsElement()||fsRealFailed||fsBandTries>=3||!fsSupported()||!fsBand())return;
+ fsBandTries++;
+ try{ const r=document.documentElement.requestFullscreen({navigationUI:'hide'}); if(r&&r.catch)r.catch(()=>{}); }catch(e){} }
+if(fsApp&&matchMedia('(pointer:coarse)').matches)document.addEventListener('click',fsCloseBand,true);
 document.addEventListener('keydown',e=>{
  if((e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
   const t=e.target; if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;

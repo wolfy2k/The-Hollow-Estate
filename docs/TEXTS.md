@@ -26,7 +26,7 @@ Rules texts, buttons and labels use only the left column; narration may vary.
 | curio | discovery, wayside find | an object to investigate; "finds" = curios and stashes together |
 | stash | strongbox | loot on the road. A Locked/Snowbound Strongbox is a curio |
 | lean-to | shelter | the road's one-time resting place |
-| trinket chest | strongbox | where the village keeps spare trinkets |
+| spare trinkets | trinket chest, strongbox | trinkets no hero wears (there is no chest to see in the village) |
 | foe | enemy, battle (as a place label) | |
 | pack, supplies | bag, provisions | what the party carries; the usable things in it |
 | expedition | run, trip | from Embark to the summary |

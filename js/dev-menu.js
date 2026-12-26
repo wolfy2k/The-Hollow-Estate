@@ -46,7 +46,7 @@ function devLevelAll(){ G.roster.forEach(h=>{ h.level=Math.min(maxHeroLevel(),h.
   h.xp=Math.max(h.xp,xpForLevel(h.level)); h.hp=maxHp(h); });
  devDone('roster +1 level (max 4)'); }
 function devXp(n){ G.roster.forEach(h=>{ h.xp+=n; }); devDone(`roster +${n} XP`); }
-function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=>t.id)])]; devDone('every trinket in the chest'); }
+function devTrinkets(){ G.trinkets=[...new Set([...G.trinkets,...TRINKETS.map(t=>t.id)])]; devDone('every trinket is yours'); }
 function devNextWeek(){
  passWeek();
  devDone('week '+G.week+': relief, recruits, shop and worksites rolled'); }

@@ -94,7 +94,8 @@ function dstatShow(){ const el=$('#dev-stats'),D=DSTAT,G2=D.gaps; if(!el||G2.len
  const s=rows.join('\n'); if(el.textContent!==s)el.textContent=s; }
 /** The phone the numbers come from. */
 function dstatDevice(){ const n=/** @type {any} */(navigator),gl=PGL.gl,x=gl&&gl.getExtension('WEBGL_debug_renderer_info');
- return [n.userAgent,`${innerWidth}x${innerHeight} @${devicePixelRatio}`,`${n.hardwareConcurrency||'?'} cores`,
+ return [n.userAgent,`${innerWidth}x${innerHeight} of ${screen.width}x${screen.height} @${devicePixelRatio}`
+   +(fsApp?' app':'')+(fsOn()?' fullscreen':''),`${n.hardwareConcurrency||'?'} cores`,
   n.deviceMemory?n.deviceMemory+' GB':'',
   'GPU '+(gl?gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER):PGL.off?'off':'not used yet')].filter(Boolean).join(' · '); }
 function dstatReport(){ const D=DSTAT,sec=v=>(v/1000).toFixed(0),mem=/** @type {any} */(performance).memory;
