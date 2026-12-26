@@ -202,22 +202,34 @@
       tap('.slot[data-rank="3"]'); tap('.slot[data-rank="3"]'); if (embSlot() !== -1) return 'a second tap did not let go';
       tap('.slot[data-rank="3"]'); tap('.slot-info [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
     });
-    await step('road gate: ready-made parties: last, strongest with a healer, rested, none; the same four are offered once', async () => {
-      await toEmbark({ bench: 5 }); const pick = '#modal-root .party-pick ', ids = () => $$(pick + '[data-act="partyPreset"]').map(e => e.dataset.a1).join();
+    await step('road gate: ready-made parties: last, strongest with a healer, rested, none; all always there, one lit', async () => {
+      await toEmbark({ bench: 5 }); const pick = '#modal-root .party-pick ', ids = () => $$(pick + '[data-act="partyPreset"]').map(e => e.dataset.a1 + (e.disabled ? '-' : '')).join();
       const lit = () => $$(pick + '[aria-pressed="true"]').map(e => e.dataset.a1 || 'none').join(), tap = id => $(pick + '[data-a1="' + id + '"]').click();
       const cls = ['knight', 'reaver', 'witch', 'hunter', 'cantor', 'witch', 'alchemist', 'knight', 'hunter'], R = G.roster; G.last = null;
       R.forEach((h, i) => { h.cls = cls[i]; h.level = i < 4 ? 4 : i === 4 ? 3 : 1; h.stress = 0; h.affliction = null; });
-      render(); if (ids() !== 'strong') return 'nobody is tired, yet offered: ' + ids();
+      render(); if (ids() !== 'last-,strong,rested') return 'before the first trip: ' + ids();
+      tap('rested'); if (lit() !== 'rested') return 'rested is the same four, lit ' + lit();
       tap('strong'); if (partyIds().length !== 4 || !partyIds().includes(R[4].id) || lit() !== 'strong') return 'strongest: ' + partyIds() + ' lit ' + lit();
       if (!ranksBest(normParty())) return 'the strongest do not stand in their best ranks';
-      R.slice(0, 5).forEach(h => { h.stress = 80; }); render(); if (ids() !== 'strong,rested') return 'tired: ' + ids();
+      R.slice(0, 5).forEach(h => { h.stress = 80; }); render();
       tap('rested'); if (partyIds().some(id => heroById(id).stress) || lit() !== 'rested') return 'rested: ' + partyIds() + ' lit ' + lit();
       const last = [R[5].id, R[0].id, R[6].id, R[1].id]; G.last = { party: last, prov: {}, mission: 'exterior' }; render(); tap('last');
       if (UI.party.join() !== last.join() || lit() !== 'last') return 'last: ' + UI.party + ' lit ' + lit();
       const best = $('#modal-root .slot-info [data-act="bestRanks"]'); if (!best) return 'nobody says that they could stand better';
       best.click(); if (lit() === 'last' || !ranksBest(normParty())) return 'best ranks';
-      R[0].resting = true; render(); if (ids().includes('last')) return 'the last party is offered while one of them rests'; R[0].resting = false;
+      R[0].resting = true; render(); if (ids() !== 'last-,strong,rested') return 'the last party is offered while one of them rests: ' + ids(); R[0].resting = false;
       $(pick + '[data-act="clearParty"]').click(); return (!partyIds().length && lit() === 'none') || 'none: ' + lit();
+    });
+    await step('road gate: ready-made parties have somebody for the front, also when that hero is a little more tired', async () => {
+      await toEmbark({ bench: 1 }); const cls = ['cantor', 'witch', 'witch', 'hunter', 'knight'], set = (st, lv) => G.roster.forEach((h, i) => {
+        h.cls = cls[i]; h.level = i === 4 ? 0 : lv; h.stress = i === 4 ? st : 5; h.affliction = null; h.weapon = h.armor = h.skill = 0; });
+      G.last = null; const k = G.roster[4].id, out = [];
+      set(26, 1); if (restedParty()[0] !== k) out.push('rested without the knight'); if (strongestParty()[0] !== k) out.push('strongest without the knight');
+      set(26, 5); if (strongestParty()[0] !== k) out.push('a strong party without a front');
+      set(120, 1); if (restedParty().includes(k)) out.push('a worn out knight among the rested');
+      set(26, 1); UI.party = G.roster.slice(0, 4).map(h => h.id); bestRanks(); if (!/Rank \d is weak/.test($('#modal-root .slot-info').textContent)) out.push('nobody says that a rank is weak');
+      while (G.roster.length < 16) G.roster.push(newHero('reaver')); const t = performance.now(); for (let i = 0; i < 10; i++) restedParty();
+      const ms = (performance.now() - t) / 10; if (ms > 12) out.push(`choosing takes ${ms.toFixed(1)} ms`); return !out.length || out.join('; ');
     });
     await step('road gate: the chosen party stays: closed and opened, reloaded, with one hero away; a lost party gives a new one', async () => {
       await toEmbark({ bench: 5 }); const R = G.roster, last = R.slice(0, 4).map(h => h.id), mine = [R[6].id, R[1].id, R[5].id, R[2].id], see = () => UI.party.join();

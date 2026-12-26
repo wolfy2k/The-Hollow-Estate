@@ -298,5 +298,5 @@ interface UIState {
   vJobT?: number;
   /** The visit window: the choice whose rows are shown ('' = the two choices); the visitor just answered, on the way out. */
   visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null;
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null; /** Road Gate: the ready-made party tapped last. */ embPreset?: string;
 }

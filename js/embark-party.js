@@ -13,9 +13,11 @@ function partyIds(){ return /** @type {string[]} */(normParty().filter(Boolean))
 function rankFit(h,rank){ const sks=heroSkills(h);
  const usable=sks.filter(sk=>sk.from.includes(rank)).length,total=sks.length;
  return {usable,total,tone:usable>=Math.min(3,total)?'good':usable>=2?'warn':'bad'}; }
+/** What a hero is worth in a rank: the skills that work there; a place where next to none do counts against the whole order. */
+const rankWorth=(h,rank)=>{ const f=rankFit(h,rank); return f.usable-(f.tone==='bad'?4:0); };
 function bestPartyOrder(slots){ const cur=[0,1,2,3].map(i=>slots[i]||null);
  if(!cur.some(Boolean))return cur;
- const score=arr=>arr.reduce((s,id,i)=>{ const h=id?heroById(id):null; return s+(h?rankFit(h,i+1).usable:0); },0);
+ const score=arr=>arr.reduce((s,id,i)=>{ const h=id?heroById(id):null; return s+(h?rankWorth(h,i+1):0); },0);
  let best=cur,bestScore=score(cur);
  const perm=(arr,k)=>{ if(k===4){ const sc=score(arr); if(sc>bestScore){ bestScore=sc; best=[...arr]; } return; }
   for(let i=k;i<4;i++){ if(i!==k&&arr[i]===arr[k])continue;
@@ -36,30 +38,39 @@ function heroPower(h){ return h.level*10+h.weapon+h.armor+h.skill-(h.affliction?
 /** A healer: heals others from the back line (the Lantern Knight's ward from the front does not make him one). */
 function canHeal(h){ return heroSkills(h).some(sk=>(sk.to==='ally'||sk.to==='allA')&&!!(sk.fx&&sk.fx.healP)&&sk.from.includes(4)); }
 const readyByPower=()=>G.roster.filter(heroReady).sort((a,b)=>heroPower(b)-heroPower(a));
-/** The first four of a list in their best ranks. When none of them heals, the last makes room for a healer
-    at most 2 levels lower (who is `ok`). */
-function fourWithHealer(all,ok=(/** @type {Hero} */_h)=>true){ const four=all.slice(0,4),last=four[3];
- if(last&&!four.some(canHeal)){ const nurse=all.find(h=>canHeal(h)&&h.level>=last.level-2&&ok(h)); if(nurse)four[3]=nurse; }
- return bestPartyOrder(four.map(h=>h.id)); }
-function strongestParty(){ return fourWithHealer(readyByPower()); }
-/** The four calmest, the stronger first at about the same stress; the afflicted only when nobody else is left. */
-function restedParty(){ const load=h=>h.affliction?99:Math.floor(h.stress/25),all=readyByPower().sort((a,b)=>load(a)-load(b));
- return fourWithHealer(all,h=>load(h)<=load(all[3])); }
+/** All orders of four, for bestFour. */
+const ORDERS=[0,1,2,3].flatMap(a=>[0,1,2,3].flatMap(b=>[0,1,2,3].flatMap(c=>new Set([a,b,c]).size===3?[[a,b,c,6-a-b-c]]:[])));
+/** The best four of the ready heroes by `worth` (in points of heroPower, 10 = a level) in their best ranks. A rank that nobody there can
+    fight from costs 60, no healer 21 (a healer may be 2 levels lower); how many skills work decides between equals. */
+function bestFour(worth){ const all=readyByPower(),n=all.length; if(n<=4)return bestPartyOrder(all.map(h=>h.id));
+ const val=all.map(worth),heal=all.map(canHeal),fit=all.map(h=>[1,2,3,4].map(r=>rankWorth(h,r))),
+  bad=all.map(h=>[1,2,3,4].map(r=>rankFit(h,r).tone==='bad'));
+ let top=-Infinity,four=[0,1,2,3];
+ for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let d=c+1;d<n;d++){ const p=[a,b,c,d]; let f=-Infinity,o=ORDERS[0];
+  for(const x of ORDERS){ const s=fit[p[x[0]]][0]+fit[p[x[1]]][1]+fit[p[x[2]]][2]+fit[p[x[3]]][3]; if(s>f){ f=s; o=x; } }
+  const miss=o.filter((k,r)=>bad[p[k]][r]).length,v=val[a]+val[b]+val[c]+val[d]-60*miss-(p.some(i=>heal[i])?0:21)+f*.1;
+  if(v>top){ top=v; four=p; } }
+ return bestPartyOrder(four.map(i=>all[i].id)); }
+const strongestParty=()=>bestFour(heroPower);
+/** Calm heroes: every 25 stress weighs as much as 2.5 levels, so one a little tired still fills a rank nobody else can;
+    the afflicted stay home. */
+const restedParty=()=>bestFour(h=>heroPower(h)-25*(h.affliction?9:Math.floor(h.stress/25)));
 const sameFour=(a,b)=>a.filter(Boolean).length===b.filter(Boolean).length&&a.every(x=>!x||b.includes(x));
-/** The parties on offer; one with the same heroes as another is left out. */
-function partyPresets(){ const out=[];
- const add=(id,label,title,ids)=>{ if(ids.some(Boolean)&&!out.some(p=>sameFour(p.ids,ids)))out.push({id,label,title,ids}); };
- if(lastPartyValid())add('last',Tx('Last'),Tx('The party of the last expedition, in the same ranks'),[...G.last.party]);
- add('strong',Tx('Strongest'),Tx('The highest levels and the best gear, with a healer when one is ready'),strongestParty());
- add('rested',Tx('Rested'),Tx('The heroes with the least stress, the stronger ones first'),restedParty());
- return out; }
-function partyPreset(id){ const p=partyPresets().find(x=>x.id===id); if(!p)return;
- UI.party=[...p.ids]; keepParty(); embDone(); SFX.click(); render(); }
+/** The parties on offer, always the same three in the same places (owner 2026-12-26); `ids` null = the last party cannot march now. */
+function partyPresets(){ return [
+ {id:'last',label:Tx('Last'),title:Tx('The party of the last expedition, in the same ranks'),ids:lastPartyValid()?[...G.last.party]:null},
+ {id:'strong',label:Tx('Strongest'),title:Tx('The highest levels and the best gear, with a healer when one is ready'),ids:strongestParty()},
+ {id:'rested',label:Tx('Rested'),title:Tx('The heroes with the least stress, the stronger ones first'),ids:restedParty()}]; }
+function partyPreset(id){ const p=partyPresets().find(x=>x.id===id); if(!p||!p.ids)return;
+ UI.party=[...p.ids]; UI.embPreset=id; keepParty(); embDone(); SFX.click(); render(); }
 function clearParty(){ if(!partyIds().length)return; UI.party=[null,null,null,null]; keepParty(); embDone(); SFX.click(); render(); }
 /** Does the line-up already stand as well as it can? */
 const ranksBest=slots=>bestPartyOrder(slots).every((x,i)=>x===slots[i]);
-function partyPickHTML(slots,cnt){ const on=p=>p.id==='last'?p.ids.every((x,i)=>x===slots[i]):sameFour(p.ids,slots)&&ranksBest(slots);
- return uiPick([...partyPresets().map(p=>({label:p.label,act:'partyPreset',a1:p.id,pressed:on(p),title:p.title,size:'sm'})),
+/** The strip lights one choice: when two of them mean the same four, the one tapped last. */
+function partyPickHTML(slots,cnt){ const all=partyPresets();
+ const is=p=>!!cnt&&!!p.ids&&(p.id==='last'?p.ids.every((x,i)=>x===slots[i]):sameFour(p.ids,slots)&&ranksBest(slots));
+ const fits=all.filter(is),on=fits.find(p=>p.id===UI.embPreset)||fits[0];
+ return uiPick([...all.map(p=>({label:p.label,act:'partyPreset',a1:p.id,pressed:p===on,title:p.title,disabled:!p.ids,size:'sm'})),
   {label:Tx('None'),act:'clearParty',pressed:!cnt,title:Tx('Send everybody back and choose one by one'),size:'sm'}],
   Tx('Party'),'pack-pick party-pick'); }
 /* ---- choosing: first who (or which place), then where ---- */
@@ -122,6 +133,9 @@ function embarkSlotInfoHTML(slots,cnt){ const i=embSlot(),at=i>=0?heroById(slots
  if(i>=0)return say(Tx('Rank {x} is empty',{x:i+1}),Tx('Tap the hero who should stand here.'));
  if(cnt&&!ranksBest(slots))return line(`<b>${Tx('They could stand better')}</b><span class="small">${
    Tx('In other ranks these heroes could use more of their skills.')}</span>`,uiBtn({label:Tx('Best ranks'),act:'bestRanks',size:'sm'}));
+ const weak=slots.findIndex((id,r)=>{ const w=heroById(id||''); return !!w&&rankFit(w,r+1).tone==='bad'; });
+ if(weak>=0)return say(Tx('Rank {x} is weak',{x:weak+1}),
+  Tx('The hero there can use next to no skills from it. Tap them, then somebody who fights well there.'));
  return say(cnt<4?Tx('Tap a hero to add them'):Tx('Tap two heroes to swap them'),
   Tx('The dots are the four ranks, the front on the right: green where a hero fights well.')); }
 /** Step 3: the line-up as the party marches (rank 4 on the left, the front on the right, like in a fight), then one line about it. */
