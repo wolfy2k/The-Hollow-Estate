@@ -113,10 +113,7 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=part
    Tx('A camp you reach becomes a place to start from. Food and rest work at camps, oil anywhere.')}`}${tip?`<br>${tip}`:''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
 function suggestedProv(m){
- if(m.mode==='exterior')return {food:3,oil:6,bandage:2,antivenom:2,key:1,shovel:2,flare:1};
- const long=m.rooms>=11,med=m.rooms>=9;
- return {food:long?4:med?3:2,oil:long?8:med?6:4,bandage:long?4:3,antivenom:long?4:3,
-  key:med?2:1,shovel:med?2:1,flare:0}; }
+ return {...TUNE.shop.restock,flare:m.mode==='exterior'?TUNE.shop.restock.flare:0}; }
 /** Pack the suggested amounts for this expedition (as far as the storehouse holds them). */
 function applySuggestedProv(){ UI.prov=fitProv(suggestedProv(MISSIONS.find(x=>x.id===UI.mission))); SFX.click(); render(); }
 function packFull(){ UI.prov=fullPack(); SFX.click(); render(); }
@@ -172,7 +169,10 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
 function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
  if(cnt!==4)return `<span class="warn">${Txn(4-cnt,'Choose {n} more hero','Choose {n} more heroes')}</span>`;
  const f=m.mode==='exterior'?roadFitAt(ids,startCampChoice()):partyFit(m,ids),lv=levelWarnText(m,ids),h=strained[0];
- const mind=lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
+ const mind=f&&!f.front?`<span class="warn" title="${
+   Tx('No hero here has two skills that work from rank 1. Every fight will be harder.')}">⚠ ${
+   Tx('Nobody for the front rank')}</span>`
+  :lv?`<span class="warn" title="${lv.long}">⚠ ${lv.short}</span>`
   :h?`<span class="warn" title="${Tx('Near their breaking point: the Tavern and the Abbey exist for a reason')}">⚠ ${
    Tx('{h} {x} stress',{...heroT(h),x:Math.round(h.stress)})}</span>`:`<span>${pack}</span>`;
  return (f?`<span class="fit-${FIT_LABELS.indexOf(f.label)}" title="${Tx('How the foes match this party')}">${

@@ -36,6 +36,7 @@ Jeden řádek na změnu (datum, co, odhad dopadu). Po přeměření seznam vypr�
 - 2026-12-25, **druhé nabídky pro toho, kdo nemá čím platit** (`alt`) a sázkař až za prvním táborem výpravy. Neopatrný 64 % → 63 % (140 kampaní), silný 84 % → 84 % (80). Setkání bez jediné možné nabídky: asi 10 % → 1 % (dřív hlavně sázkař na prvním úseku, kde parta nemá zlato). Druhou nabídku hráč vidí asi u 4 % setkání. Sázek za kampaň: neopatrný 4 → 5, silný 7 → 9.
 - 2026-12-25, **uhlířka dává 2 oleje do batohu** (`TUNE.people.charcoal.oil`) místo +40 světla rovnou do lucerny. 20 kampaní na hráče: Krakonoš neopatrný 11/20 → 11/20, silný 18/20 → 19/20 (v rámci náhody).
 - 2026-12-25, **písař 1 → 2 XP** (`TUNE.people.scribe.xp`), ranhojič prodává obvaz vždy, voják bez jídla bere 1 olej místo 20 světla. 40 kampaní na hráče: Krakonoš neopatrný 23/40 → 24/40, silný 36/40 → 36/40, týdny ±3 (v rámci náhody).
+- 2026-12-26, **cesta uklidňuje méně** (oheň `exterior.restCalm` 8 → 4, tichá cesta `quietCalm` 5–9 → 2–4; přístřešek dál −8), **slovo Fit počítá i sestavu** (`lineupOdds`; XP dál jen výbava a úroveň) a **questy doporučují stejný balík jako Cesta**. Hrdina s 65 stresu odloží na výpravě ke Campu 1 asi 12 (dřív 19), ke Campu 3 asi 30 (dřív 45); kam parta dojde, se nemění. 16 kampaní na hráče: Krakonoš neopatrný 9/16 → 13/16, silný 16/16 → 14/16 (v rámci náhody).
 - (tabulky níž obsahují vše do 2026-12-23: odměnu za camp, nové dovednosti, přepady na 30 % a bota, který vždy bere léčitele; část „Chybí uprostřed kampaně zlato?“ je ještě se starými dovednostmi)
 
 ## Naměřené tabulky

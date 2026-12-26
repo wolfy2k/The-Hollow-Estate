@@ -159,7 +159,7 @@ function boardAdvice(){ const ready=G.roster.filter(heroReady),hs=villageHouses(
  if(villagePlansReady().length||upgradesReady().length)
   return Tx('The builders are idle. Give them a job before you march: it is done when the week turns.');
  const r=restockPlan(); if(hs.shop&&!r.full&&r.cost)
-  return Tx('The storehouse is short of the usual road pack. Restock at Supplies before you march.');
+  return Tx('The storehouse is short of the usual pack. Restock at Supplies before you march.');
  if(forgeCan('smith').length)return Tx('There is gold to spare. Better weapons and armour make the next camps easier.');
  return best?Tx('Your best four are fit for Camp {best}. Every camp beyond it pays more than the last.',{best})
   :Tx('Reach the first camp and ride home from it: heroes learn from that too.'); }

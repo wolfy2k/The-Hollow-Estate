@@ -218,6 +218,17 @@
       return (a && b && c && d && a.ratio === fitAgainst(s, G.roster.slice(0, 4)).ratio && b.ratio > a.ratio && c.ratio > b.ratio
         && d.ratio > c.ratio && FIT_LABELS.includes(d.label)) || 'fitNow ' + JSON.stringify([a, b, c, d].map(f => f && f.ratio));
     });
+    await step('locations: Fit counts the line-up (front rank, ranks where skills work); XP counts gear and level only', async () => {
+      await toHub({ estate: 1 }); const s = extScaleAt(5), four = cs => cs.map(c => newHero(c)), f = cs => fitAgainst(s, four(cs));
+      const good = f(['knight', 'warden', 'hunter', 'cantor']), back = f(['cantor', 'hunter', 'warden', 'knight']), soft = f(['cantor', 'witch', 'witch', 'witch']);
+      if (good.ratio !== good.gear || !good.front) return 'a party that stands well is marked down: ' + JSON.stringify(good);
+      if (!(back.ratio > good.ratio && back.front)) return 'a party in the wrong order reads as easy: ' + JSON.stringify(back);
+      if (!(soft.ratio > good.ratio * 1.25 && !soft.front)) return 'nobody for the front rank: ' + JSON.stringify(soft);
+      if (![back, soft].every(x => x.gear === good.gear && fitLesson(x) === fitLesson(good))) return 'the line-up changes the XP';
+      G.roster = four(['cantor', 'witch', 'witch', 'witch']); G.party = null; UI.party = G.roster.map(h => h.id); gotoEmbark();
+      UI.party = G.roster.map(h => h.id); UI.mission = 'exterior'; render(); const t = $('#modal-root').textContent; closeModal();
+      return t.includes('Nobody for the front rank') || 'the Road Gate does not say why';
+    });
     await step('stagecoach: each upgrade lets more seasoned recruits arrive, never above the roster best - 1', async () => {
       await toHub({ estate: 1 }); G.roster.forEach(h => { h.level = 0; }); G.roster[0].level = 5; const lv = u => {
         G.upgrades.coach = u; const a = Array.from({ length: 60 }, () => arrivalLevel()); return [Math.min(...a), Math.max(...a)]; };
@@ -355,6 +366,7 @@
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 5000; restockProv();
       G.path.best = 12; G.roster.forEach(h => { h.level = 0; h.weapon = 0; h.armor = 0; h.stress = 0; }); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
       const note = $('.store-note'), warn = () => $('.sp-warn'); if (note) return 'after a restock: ' + note.textContent;
+      UI.mission = 'exterior'; const packs = MISSIONS.map(suggestedProv); if (packs.some(p => Object.keys(p).some(k => (G.store[k] || 0) < p[k]))) return 'a quest suggests more than a restock buys';
       if (startCampChoice() !== 12 || !warn()) return 'best camp not preselected, or no warning';
       const at = fairStart(partyIds(), 12), b = /** @type {HTMLElement} */ (warn().querySelector('[data-act="pickStart"]')); b.click();
       if (at >= 12 || startCampChoice() !== at || warn()) return `fair start ${at}, chosen ${startCampChoice()}`;
@@ -368,7 +380,7 @@
       G.gold = 300; G.store = normalizeStore({}); restockProv(); const f = $('#toast').textContent; closeModal();
       return /but for a Signal Flare/.test(f) || 'pack without the flare: ' + f;
     });
-    await step('economy: restock buys the road pack; leftovers come home; a wipe loses the pack', async () => {
+    await step('economy: restock buys the usual pack; leftovers come home; a wipe loses the pack', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); restockProv();
       const R = TUNE.shop.restock;
       if (Object.keys(R).some(k => k !== 'flare' && G.store[k] !== R[k])) return 'restock ' + JSON.stringify(G.store);

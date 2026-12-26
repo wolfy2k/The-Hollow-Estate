@@ -184,11 +184,17 @@ function levelWarnText(m,ids){ const r=missionRec(m),hs=ids.map(id=>heroById(id)
     ratio = foe HP multiplier / what the party's gear and levels can take. */
 const FIT_LABELS=[Tx('Comfortable'),Tx('Fair'),Tx('Hard'),
   Tx('Brutal')],FIT_COL=['#9fe8b0','#ffd76a','#ffb07a','#ff8a7a']; // = css .fit-0..3
-/** Fit of heroes hs against foes at scale s ({hp,dmg} multipliers); w = the room's own weight (setPieceWeight, 1 = a normal room). */
+/** What the line-up itself does to the Fit ratio (k: 1 = they stand well): nobody who could hold the front rank (`front` false), and
+    skills that do not work from where their heroes stand. hs = in marching order, the front first. */
+function lineupOdds(hs){ const F=TUNE.locations.fit,works=(h,r)=>heroSkills(h).filter(x=>x.from.includes(r)).length,
+  asleep=hs.reduce((a,h,i)=>a+1-works(h,i+1)/heroSkills(h).length,0)/hs.length,front=hs.some(h=>works(h,1)>1);
+ return {front,k:(front?1:F.noFront)*Math.exp(F.asleep*Math.max(0,asleep-F.asleepFree))}; }
+/** Fit of heroes hs (in marching order) against foes at scale s ({hp,dmg} multipliers); w = the room's own weight (setPieceWeight, 1 = a
+    normal room). `gear` = the ratio by gear and level alone (what XP counts by), `ratio` = with the line-up (what the word says). */
 function fitAgainst(s,hs,w=1){ const F=TUNE.locations.fit,avg=f=>hs.reduce((a,h)=>a+f(h),0)/hs.length,
   cap=F.base+F.perGear*avg(h=>(h.weapon+h.armor)/2)+F.perLevel*(avg(shownLevel)-1),
-  ratio=Math.pow(s.hp*s.dmg*w,F.exp)/cap,i=F.bands.findIndex(b=>ratio<b);
- return {ratio,hp:s.hp,dmg:s.dmg,label:FIT_LABELS[i<0?3:i]}; }
+  gear=Math.pow(s.hp*s.dmg*w,F.exp)/cap,L=lineupOdds(hs),ratio=gear*L.k,i=F.bands.findIndex(b=>ratio<b);
+ return {ratio,gear,front:L.front,hp:s.hp,dmg:s.dmg,label:FIT_LABELS[i<0?3:i]}; }
 /** Fit of the party as it stands now (fitAgainst, then harder for lost HP, stress and fallen heroes; null = nobody left). */
 function fitNow(s,ids,w=1){ const hs=ids.map(id=>heroById(id)).filter(Boolean); if(!hs.length)return null;
  const F=TUNE.locations.fit,f=fitAgainst(s,hs,w),sum=g=>hs.reduce((a,h)=>a+g(h),0),hp=Math.max(.05,sum(h=>Math.max(0,h.hp))/sum(maxHp)),
@@ -203,8 +209,8 @@ function roadFitAt(ids,c,now=false){ const hs=ids.map(id=>heroById(id)).filter(B
 function fairStart(ids,from){
  for(let c=from;c>=0;c--){ const f=roadFitAt(ids,c); if(f&&FIT_LABELS.indexOf(f.label)<2)return c; }
  return -1; }
-/** XP multiple from a FRESH-party Fit (gear and level, not wounds): ratio / xpAt within xpMin..xpMax. */
-function fitLesson(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.ratio/F.xpAt,F.xpExp),F.xpMin,F.xpMax):1; }
+/** XP multiple from a FRESH-party Fit (gear and level, not wounds or the line-up): gear / xpAt within xpMin..xpMax. */
+function fitLesson(f){ const F=TUNE.locations.fit; return f?clamp(Math.pow(f.gear/F.xpAt,F.xpExp),F.xpMin,F.xpMax):1; }
 /** How much a won fight in room r teaches this party (easy fights little, hard ones more). */
 function fightLesson(r){ const hs=(EXP&&EXP.party||[]).map(id=>heroById(id)).filter(Boolean); if(!hs.length)return 1;
  return fitLesson(isExterior()?fitAgainst(extScale(r.depth||0),hs,roadBoardWeight(r))

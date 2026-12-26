@@ -131,7 +131,7 @@ function provPrice(k){ return Math.round(PROVISIONS[k].price*provMult()); }
 /** How many of a provision can be bought now, up to n: limited by storehouse room and gold. */
 function provBuyable(k,n){ const room=storeCap(k)-(G.store[k]||0);
  return Math.max(0,Math.min(n,room,Math.floor(G.gold/provPrice(k)))); }
-/** What "Restock" would buy: the usual road pack (TUNE.shop.restock) topped up in order, essentials first, while gold lasts. */
+/** What "Restock" would buy: the usual pack (TUNE.shop.restock) topped up in order, essentials first, while gold lasts. */
 function restockPlan(){ let gold=G.gold; const plan={},want=Object.entries(TUNE.shop.restock);
  for(const [k,w] of want){ const p=provPrice(k),c=Math.max(0,Math.min(w-(G.store[k]||0),Math.floor(gold/p)));
   if(c){ plan[k]=c; gold-=c*p; } }
@@ -146,7 +146,7 @@ function restockProv(){ if(!villageHouses().shop)return; const r=restockPlan(); 
  Object.entries(r.plan).forEach(([k,c])=>{ G.store[k]=(G.store[k]||0)+c; }); G.gold-=r.cost;
  SFX.coin(); save(); popRes('gold'); render(); 
  const got=Object.entries(r.plan).map(([k,c])=>`${c} ${PROVISIONS[k].n}`).join(', ');
- toast(`−${r.cost}g · ${!r.enough?Tx('bought {x}: still less than the usual road pack',{x:got})
+ toast(`−${r.cost}g · ${!r.enough?Tx('bought {x}: still less than the usual pack',{x:got})
   :r.flare?Tx('the storehouse is stocked for the road'):Tx('stocked for the road, but for a Signal Flare')}`); }
 function buyShopTrinket(id){ const price=TUNE.shop.trinketPrice,t=TRINKETS.find(x=>x.id===id);
  if(!t||!shopOffer().includes(id)||G.gold<price)return;

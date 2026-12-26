@@ -198,10 +198,10 @@ function storehouseHTML(){ const mult=provMult(),r=restockPlan(),best=(G.path&&G
  return `<div class="store-head"><h3 class="cz">${Tx('Storehouse')}</h3>
    ${mult>1?`<span class="small sr-freight" title="${Tx('Prices grow with the furthest camp reached')}">${
      Tx('Road freight from camp {best}: ×{x}',{best,x:+mult.toFixed(2)})}</span>`:''}<span class="spacer"></span>
-   ${uiBtn({size:'sm',label:r.full?`${Tx('Road pack in stock')} ✓`:
+   ${uiBtn({size:'sm',label:r.full?`${Tx('Usual pack in stock')} ✓`:
      r.cost&&!r.enough?Tx('Buy what you can · {cost}g',{cost:r.cost}):
-     Tx('Restock for the road{cost}',{cost:r.cost?' · '+r.cost+'g':''}),act:'restockProv',
-    tone:r.full?'':'primary',disabled:r.full||!r.cost,title:Tx('Top the shelves up to the usual road pack')})}</div>
+     Tx('Restock the usual pack{cost}',{cost:r.cost?' · '+r.cost+'g':''}),act:'restockProv',
+    tone:r.full?'':'primary',disabled:r.full||!r.cost,title:Tx('Top the shelves up to what an expedition usually takes')})}</div>
   <div class="store-list">${Object.entries(PROVISIONS).map(([k,p])=>storeRowHTML(k,p)).join('')}</div>
   <p class="small store-note">${why||
     Tx('Bought here, packed at the Road Gate. What the party brings home goes back on the shelves; a party that falls loses its '

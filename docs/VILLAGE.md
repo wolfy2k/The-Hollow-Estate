@@ -241,7 +241,7 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | Tavern, Abbey | who rests here (Abbey) or had a drink (Tavern); every hero with stress to ease, now → after, one button each (`pageRelief`); heroes resting elsewhere or at work dimmed with the reason |
 | Sanitarium | who rests here until next week; every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); heroes resting elsewhere dimmed |
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |
-| Supplies | storehouse list, Restock for the road, curios beside the heirloom broker (`pageShop`) |
+| Supplies | storehouse list, Restock the usual pack, curios beside the heirloom broker (`pageShop`) |
 | Graveyard | the fallen as a list with epitaphs (`pageGraveyard`) |
 
 Every page: the house picture and name stay fixed at the top (the purse is in the top bar, which stays in use: `docs/DESIGN-SYSTEM.md`, "One frame"), fact chips

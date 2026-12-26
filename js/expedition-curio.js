@@ -45,7 +45,9 @@ function gainLoot(kind,x,src='find'){ x=x||objectX(); const lm=lootScale(),t=isE
   return Tx('+{g} gold.',{g}); }
  if(kind==='lootSmall'){ const g=Math.round(RI(25,60)*lm*share); EXP.gold+=g; SFX.coin();
   gainAdd('gold',g); return Tx('+{g} gold.',{g}); }
- if(kind==='heirloom'){ SFX.find(); if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
+ if(kind==='heirloom'){ SFX.find(); tut('heirloom',Tx('Crests ◆ and busts ♟ are the old lord’s family things. In the village they pay for '
+   +'improving the houses that already stand.'));
+  if(Math.random()<.5){const n=RI(1,2);EXP.crests+=n;
    gainAdd('crest',n); return GAIN_TEXT.crest(n)+'.'; }
   const n=RI(1,2);EXP.busts+=n; gainAdd('bust',n); return GAIN_TEXT.bust(n)+'.'; }
  if(kind==='trinket'){ const unowned=commonTrinkets().filter(x2=>!G.trinkets.includes(x2.id)&&!EXP.loot.includes(x2.key));
@@ -150,9 +152,10 @@ async function resolveCurio(useItem){ const s=scene(),room=EXP.map.rooms[EXP.roo
  /** @type {any[][]} */ const outcomes=table; // rows are [kind, weight, ...]
  let roll=Math.random(),outcome=outcomes[outcomes.length-1];
  for(const o of outcomes){ if(roll<o[1]){outcome=o;break;} roll-=o[1]; }
- const [kind,,text]=outcome; let extra='';
+ const kind=outcome[0],crests=EXP.crests; let text=outcome[2],extra='';
  const sp=errandSpot(hi),hx=sp.x,hy=sp.y-L.sprite*sp.sc-42;
- if(kind==='loot'||kind==='lootSmall'||kind==='heirloom')extra=gainLoot(kind);
+ if(kind==='loot'||kind==='lootSmall'||kind==='heirloom'){ extra=gainLoot(kind);
+  if(kind==='heirloom'&&EXP.crests===crests)text=outcome[3]; } // [2] tells of a crest, [3] of a bust
  else if(kind==='trap'||kind==='hurt'){ const d=RI(4,9); h.hp=Math.max(1,h.hp-d); addStress(h,8,'a trap');
   s.trapOnErrand=true;s.trapT=.9; // the spikes rise under the hero who triggered them
   s.recoilHero=h.id;s.recoilT=.7;
@@ -214,13 +217,14 @@ function restLightAfter(t=EXP.torch){ const X=TUNE.exterior;
 function restLightGain(){ return Math.max(0,Math.round(restLightAfter()-EXP.torch)); }
 /** The party rests here; `share` of the HP each hero is missing comes back on top of the usual few. */
 async function restRoom(share=0){ const s=scene(),room=EXP.map.rooms[EXP.room];
+ const n=isExterior()&&room.type!=='rest'?TUNE.exterior.restCalm:TUNE.expedition.restStressHeal;
  s.busy=true; updateHUD(); room.cleared=true;
  partyHeroes().forEach((h,i)=>{ const was=h.hp,m=maxHp(h); h.hp=Math.min(m,h.hp+RI(...TUNE.expedition.restHp));
   h.hp+=Math.round((m-h.hp)*share);
-  h.stress=Math.max(0,h.stress-TUNE.expedition.restStressHeal);
+  h.stress=Math.max(0,h.stress-n);
   const pp=partyPos(i);
   motes(pp.x,pp.y-L.sprite*.55,18,'255,220,170');
-  const n=TUNE.expedition.restStressHeal,hp=h.hp-was;
+  const hp=h.hp-was;
   floater(pp.x,pp.y-L.sprite*pp.scale-42,hp>0?Tx('+{hp} HP −{n} stress',{hp,n}):Tx('−{n} stress',{n}),'#ffe9b8',21); });
  const lean=isExterior()&&room.type==='rest',lit=lean?0:restLightGain(); // a lean-to gives no light: that is what it costs
  if(!lean)EXP.torch=restLightAfter();

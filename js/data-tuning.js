@@ -63,7 +63,8 @@ const TUNE={
  // Tavern/Abbey/Sanitarium prices grow with the furthest camp reached the same way (late gold has somewhere to go)
  reliefScale:{perCamp:.05,cap:2},
  // Supplies house: rotating trinkets for sale and the gold → heirloom exchange
- // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: the usual road pack Restock tops up to
+ // storeMult: the storehouse holds storeMult × each provision's pack limit; restock: THE usual pack: what Restock tops up to and
+ // what the Road Gate suggests, on the road and for quests alike (suggestedProv; the flare works on the road only)
  shop:{shuffleStep:100,dismissPerLevel:50,recruitPerLevel:100,
   recruitMaxLevel:[1,2,3,4], // highest arrival level (0-based) per Stagecoach upgrade level (arrivalLevel; also <= roster best - 1)
   gearCap:7, // highest weapon / armour / skill level (0 = no cap; also where the Blacksmith and Guild Hall upgrades end)
@@ -148,7 +149,11 @@ const TUNE={
   // (sim fights from 25-100% HP, 0-100 stress, 3 or 4 heroes; road camps 3-20 at all three threats).
   fit:{exp:.44, base:.91, perGear:.45, perLevel:.18, setRef:1050, setExp:1.4, bands:[.85,1.15,1.5],
    road:[.71,1.38,1.85], wornHp:.43, wornStress:.15, wornSize:1.1,
-   // LESSON (fightLesson): a won fight's XP x (the FRESH party's Fit ratio / xpAt)^xpExp, kept within xpMin..xpMax: a fight that is
+   // the line-up (lineupOdds): x noFront when nobody can fight from the front rank, x e^(asleep x (share of skills that do not work from
+   // their hero's rank - asleepFree)). Fitted 2026-12-26 to sim fights: 240 random parties, and 5 parties x road and all missions
+   noFront:1.29, asleep:.58, asleepFree:.1,
+   // LESSON (fightLesson): a won fight's XP x (the FRESH party's Fit by gear and level alone / xpAt)^xpExp,
+   // within xpMin..xpMax: a fight that is
    // easy for this party (gear and level; wounds do not count) teaches little, a hard one more. Gold never looks at the party:
    // the camp alone sets it (exterior.campPay, scale.lootPerCamp).
    xpAt:.6, xpExp:3, xpMin:.1, xpMax:1.3}},
@@ -206,7 +211,7 @@ const TUNE={
   // on the road a stash or curio pays findGoldMult of a loot roll's gold (it holds the heirlooms); a won fight pays the whole roll
   roadCurioChance:.06, findGoldMult:.5,
   plainLenMul:1.4,         // an ordinary leg with no roadside find or ambush on it: a little longer
-  quietCalm:[5,9],         // a Quiet Track eases this much stress from every hero
+  quietCalm:[2,4],         // a Quiet Track eases this much stress from every hero (owner 2026-12-26, was 5-9)
   // fight difficulty 1/2/3 (Weak/Foes/Hard): enemy HP multiplier, enemy count adjustment, extra small loot drops
   threat:{hp:[.8,1,1.3],foesAdj:[-1,0,1],bonusLoot:[1,3,7]}, // extra 25–60g purses for a win (the board shows them)
   // endless scaling by CAMP LEVEL (the stretch walked: the last camp passed), one step per camp, no cap:
@@ -216,6 +221,7 @@ const TUNE={
   // rest by the camp fire: light = max(light + restTorchGain, restTorchFloor): never a dead lantern, but the fire alone leaves
   // the party in Dim light (owner 2026-12-22, was 30/60); only oil brings back Bright, where the signposts read in full
   restTorchGain:10, restTorchFloor:30,
+  restCalm:4,              // stress the camp fire eases (owner 2026-12-26, was 8; a lean-to and rest rooms: expedition.restStressHeal)
   restHeal:.9,             // the camp fire also gives back this share of the HP each hero is missing (owner 2026-12-24)
   // composition by camp level: the last row with camp <= level applies. size = foes per fight (before the Weak/Hard adjustment,
   // result clamped to foeMin..foeMax = what the four ranks hold); revenant = chance of a Headless Revenant + 2 escorts

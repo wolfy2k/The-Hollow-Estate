@@ -95,7 +95,8 @@
 - One landmark at a time: a leg stopped by a surprise find or an ambush is walked in two parts, each at least `partMin` screen widths, and
   what is left behind fades out before the next thing enters the screen (`extPartFade`). Length on screen costs no light, stress or gold.
 - One signpost never says the same thing twice. A foes board names the party's Fit for that fight as it is now (`roadBoardFit` ->
-  `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is a stop with nothing on it that eases `quietCalm` stress; since 2026-12-25 its road is
+  `fitNow`: the embark Fit labels and colours, made harder for lost HP, stress and fallen heroes). A Quiet Track is a stop with nothing on it that eases `quietCalm` stress
+  (2–4, was 5–9; the camp fire eases `restCalm` 4, was 8: owner 2026-12-26, a short trip used to rest a strained hero better than the Abbey); since 2026-12-25 its road is
   as long as any other, burns the same light and can be hurried (it was twice as long, burnt a third and could not be).
 - Light on the road: the calm way drains ~66, the short one ~35; resting by the camp fire sets light to `max(light + restTorchGain, restTorchFloor)`,
   so the lantern is never permanently dead even with no oil. Oil (+25, anywhere on the road, in fights too) keeps the party Bright and shows the way ahead. Steps below Bright: 54 % for
