@@ -76,7 +76,7 @@ function visitNeed(){ const now=visitNow(); if(!now)return [];
 /* ---- The window ---- */
 /** A hero's way to the next level, before and after `n` XP. */
 function visitXpHTML(h,n){ const p=xpProgress(h),to=Math.min(p.need,p.have+n);
- const x=wasNow(p.have,to),c=p.need;
+ const x=fromTo(p.have,to),c=p.need;
  return `<span class="small">${to>=c?Tx('XP {x} of {c}: Level {l}',{x,c,l:h.level+2}):Tx('XP {x} of {c}',{x,c})}</span>`; }
 /** One row to pick from: what it is, what it means, its button. */
 const visitRowHTML=(t,d,btn,why)=>`<div class="pg-up"><div class="pg-up-txt"><b>${t}</b><span class="small">${d}</span></div>

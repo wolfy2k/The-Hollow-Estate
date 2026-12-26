@@ -31,7 +31,7 @@ const PEOPLE=/** @type {Record<string,Person>} */({
   say:Tx('“Forty winters I made fire out of trees. It is a long dark from here, dear. Take some light along.”'),
   opts:()=>{ const T=TUNE.people.charcoal,x=peoplePrice(T.gold),have=EXP.prov.oil||0,to=have+T.oil,
     full=to>PROVISIONS.oil.max?Tx('The pack holds {n} oil at most: burn some first',{n:PROVISIONS.oil.max}):'',
-    gain=['+',Tx('Lantern Oil in the pack: {x}',{x:wasNow(have,to)}),Tx('+{n} light each',{n:TUNE.torch.oilGain})],
+    gain=['+',Tx('Lantern Oil in the pack: {x}',{x:fromTo(have,to)}),Tx('+{n} light each',{n:TUNE.torch.oilGain})],
     run=pay=>{ pay(); EXP.prov.oil=to;
      return Txn(T.oil,'She fills a flask for your pack. Burn it when the road gets dark.',
       'She fills {n} flasks for your pack. Burn them when the road gets dark.'); };
@@ -69,23 +69,23 @@ function worstHurt(){ return partyHeroes().filter(h=>h.hp<maxHp(h)*TUNE.people.s
 /** What the surgeon does for the hero in most need: for gold all of it, for nothing he only practises. */
 function surgeonOpts(h,T){ const x=peoplePrice(T.gold),left=maxHp(h)-h.hp,half=Math.ceil(left*T.practice),who=heroT(h);
  const treat=(n,stress)=>{ h.hp+=n; addStress(h,stress,'the surgeon'); SFX.heal(); };
- return [{t:Tx('Let him treat {h}',who),fx:[['+',Tx('{h} is healed fully: {x} HP',{...who,x:wasNow(h.hp,maxHp(h))})],peopleGold(x),
+ return [{t:Tx('Let him treat {h}',who),fx:[['+',Tx('{h} is healed fully: {x} HP',{...who,x:fromTo(h.hp,maxHp(h))})],peopleGold(x),
    ['-',Tx('The patient takes {n} stress',{n:T.stress})]],why:peopleShort(x),
    run:()=>{ EXP.gold-=x; treat(left,T.stress); return Tx('{h} is whole again, and would rather not talk about it.',who); }},
-  {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds: {x} HP',{...who,x:wasNow(h.hp,h.hp+half)})],
+  {alt:true,t:Tx('Let him practise on {h}',who),fx:[['+',Tx('{h} heals half of the wounds: {x} HP',{...who,x:fromTo(h.hp,h.hp+half)})],
    ['-',Tx('The patient takes {n} stress',{n:T.practiceStress})]],
    run:()=>{ treat(half,T.practiceStress); return Tx('“Interesting,” he says, far too often.'); }}]; }
 /** He always sells a bandage as well, for later (`side`: it does not hide what he does for who cannot pay for the cure). */
 function surgeonSale(x){ const have=EXP.prov.bandage||0;
- return {side:true,t:Tx('Buy a bandage'),fx:[['+',Tx('Bandages in the pack: {x}',{x:wasNow(have,have+1)})],peopleGold(x)],
+ return {side:true,t:Tx('Buy a bandage'),fx:[['+',Tx('Bandages in the pack: {x}',{x:fromTo(have,have+1)})],peopleGold(x)],
   why:have>=PROVISIONS.bandage.max?Tx('No room for more bandages'):peopleShort(x),
   run:()=>{ EXP.gold-=x; EXP.prov.bandage=have+1; return Tx('He looks you over once more, clearly disappointed.'); }}; }
 /** No food for the soldier: he takes oil from the pack, and only without any the light of the lantern itself. */
 function soldierAlt(T){ const oil=EXP.prov.oil||0,at=Math.round(EXP.torch),taken=EXP.vanguard?Tx('Somebody already walks ahead of you'):'';
  const gain=['+',Tx('He goes ahead: your next fight on a signpost is one step easier')];
- return oil>=T.oil?{alt:true,t:Tx('Give him oil'),fx:[gain,['-',Tx('Lantern Oil in the pack: {x}',{x:wasNow(oil,oil-T.oil,true)})]],
+ return oil>=T.oil?{alt:true,t:Tx('Give him oil'),fx:[gain,['-',Tx('Lantern Oil in the pack: {x}',{x:fromTo(oil,oil-T.oil,true)})]],
    why:taken,run:()=>{ EXP.prov.oil=oil-T.oil; EXP.vanguard=true; return Tx('He tucks the flask inside his coat and goes ahead.'); }}
-  :{alt:true,t:Tx('Share your light'),fx:[gain,['-',Tx('Light: {x}',{x:wasNow(at,Math.max(0,at-T.light),true)})]],
+  :{alt:true,t:Tx('Share your light'),fx:[gain,['-',Tx('Light: {x}',{x:fromTo(at,Math.max(0,at-T.light),true)})]],
    why:taken||(EXP.torch<T.light?Tx('The lantern is too low to share'):''),
    run:()=>{ EXP.torch-=T.light; EXP.vanguard=true; return Tx('He lights his stub of a candle from yours and goes ahead.'); }}; }
 /** The smuggler's path: one more way on from this stop, straight to the camp the stretch ends at. */
@@ -141,7 +141,7 @@ Object.assign(PEOPLE,/** @type {Record<string,Person>} */({
  hurdy:{n:Tx('Hurdy-gurdy man'),say:Tx('“I do not see you, but I hear people who have not slept. Sit. It is a short tune.”'),
   opts:()=>{ const T=TUNE.people.hurdy,x=peoplePrice(T.gold),worst=partyHeroes().slice().sort((a,b)=>b.stress-a.stress)[0];
    const ease=['+',Tx('Every hero sheds {n} stress',{n:T.stress}),worst.stress>0
-    ?Tx('{h}: {x}',{...heroT(worst),x:wasNow(Math.round(worst.stress),Math.round(Math.max(0,worst.stress-T.stress)))}):''];
+    ?Tx('{h}: {x}',{...heroT(worst),x:fromTo(Math.round(worst.stress),Math.round(Math.max(0,worst.stress-T.stress)))}):''];
    const play=()=>partyHeroes().forEach((h,i)=>{ const was=h.stress,pp=partyPos(i); h.stress=Math.max(0,h.stress-T.stress);
      const n=was-h.stress; if(n>0)floater(pp.x,pp.y-L.sprite*pp.scale*.3,Tx('−{n} stress',{n}),'#bcd8ff',24); });
    return [{t:Tx('Let him play'),fx:[ease,['-',Tx('The music carries far: an ambush on the way ahead is likelier')]],
