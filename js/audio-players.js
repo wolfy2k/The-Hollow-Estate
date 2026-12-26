@@ -90,7 +90,7 @@ function plBody(J,out){ const h=Math.floor(J.rate*.0125),g=J.bt.map((t,i)=>{ con
 function plDrum(J){ const dice=plDice(J.seed),len=Math.ceil(J.sec*J.rate),out=new Float32Array(len);
  for(const [hz,db,tau] of J.m){ const f=hz*J.pitch,a=Math.pow(10,(db+(dice()-.5)*J.wobble)/20),w=2*Math.PI*f/J.rate,p=dice()*.6,
    fall=Math.exp(-1/(tau*J.rate));
-  let v=a; for(let n=0;n<len;n++){ const t=n/J.rate; out[n]+=v*Math.sin(w*n+p+f*.0026*(1-Math.exp(-t/.03)))*(n<90?n/90:1); v*=fall;
+  let v=a; for(let n=0;n<len;n++){ const t=n/J.rate; out[n]+=v*Math.sin(w*n+p+f*J.skin*(1-Math.exp(-t/.03)))*(n<90?n/90:1); v*=fall;
     if(v<1e-5)break; } }
  plBody(J,out); const frames=plRead(J.v),edges=[]; for(let i=0;i<=16;i++)edges.push(150*Math.pow(80,i/16));
  const T=J.times,now=new Float32Array(16); plNoise(out,J.rate,edges,t=>{ let s=0; while(s<T.length-1&&t>=T[s+1])s++;
@@ -143,7 +143,11 @@ function playerJob(who,m,o={}){ const hz=440*Math.pow(2,(m-69)/12),seed=Math.flo
 function drumJob(kind,o={}){ const e=PLAYERS.drums[kind][o.d||0];
  return {drum:true,m:e.m,v:e.v,b:e.b,bt:PLAYERS.body,times:[0,.006,.012,.02,.03,.045,.065,.1,.15,.22,.35,.6,1],
   sec:2.8,rate:24000,seed:Math.floor(fxRandom()*1e9),
-  pitch:1,wobble:3,air:1,...o}; }
+  pitch:1,wobble:3,air:1,skin:.0026,...o}; }
+/** A struck thing (bell, iron, wood, glass: PLAYERS.things), another take each time. */
+function thingJob(kind){ const e=PLAYERS.things[kind]; return {drum:true,m:e.m,v:e.v,b:e.b,bt:PLAYERS.body,
+ times:[0,.006,.012,.02,.03,.045,.065,.1,.15,.22,.35,.6,1],sec:e.s,rate:24000,seed:Math.floor(fxRandom()*1e9),pitch:1,wobble:4,air:1,
+   skin:0}; }
 /** The worker with everything named pl*; null = none can be had here, then the game does it itself. @type {any} */ let _plWorker;
 /** @type {Map<number,(r:any)=>void>} */ const _plWait=new Map(); let _plId=0;
 function playerWorker(){ if(_plWorker!==undefined)return _plWorker; _plWorker=null;

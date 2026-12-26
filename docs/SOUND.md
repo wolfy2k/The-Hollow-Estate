@@ -85,12 +85,17 @@ instrument that leads. The rooms (`SPACES`, `plRoom`) have walls first, then a t
 
 **Faults the owner heard as "weird noises"**, so look for them first: noise that begins at full strength is a click (`plSoft`), two high notes half a tone
 apart whistle (no `A4+Bb4`; a tritone below G4 is dread enough), bare sawtooths and pure high sines sound like a machine. Effects of the fight are
-layers of measured drums, strings, choir and horn (`with`), beaten metal is `sndPlate`, a throat is hoarse (`rough`).
+layers of measured drums, strings, choir and horn (`with`), a throat is hoarse (`rough`). A gain starts at 0 *before* its first event, or a source that
+begins one sample early slips through as a click.
+
+**Things that are struck** (tube bell, glockenspiel, triangle, finger cymbal, anvil, iron, blade, glass, claves, wood click, log drums) are measured too:
+`THINGS` in `dev/measure_sound.py` (`python3 dev/measure_sound.py <vsco-2-ce> things` in seconds), `thingJob`, in a recipe `['thing','iron']`. Their pitch
+and size are the `rate`: the tube at 1.122 is a D, the glockenspiel at .749. A creak is a row of small knocks that stick and slip (`sndCreak`).
 
 ## Recipes
 - **A new effect**: a line in `SND` (`n` variants, `d` seconds, `v` loudness, `wet`, `r` spread of the pitch, `make(bench, variant)`), then
-  `SFX.name(pan)`. Tools: `B.ton` (a tone), `B.hiss` (filtered noise), `B.ring` (something struck: `P_BELL`, `P_IRON`, `P_GLASS`, `P_WOOD`),
-  `sndPlate` (metal), `sndThud`, `sndGrains`, `sndBubbles`, `sndVoice`, `sndCreak`. `with(variant)` names notes of the band for it, `B.play` plays them. Heard only from afar: add it to `SND_FAR`. `check` fails on an `SFX.x` that is not there.
+  `SFX.name(pan)`. Tools: `B.ton` (a tone), `B.hiss` (filtered noise), `B.play` (a measured note or thing named by `with`),
+  `sndGrains`, `sndBubbles`, `sndVoice`, `sndCreak`. Heard only from afar: add it to `SND_FAR`. `check` fails on an `SFX.x` that is not there.
 - **A new foe**: its voice in `FOE_VOICE` (none = a human grunt).
 - **A new place**: an entry in `AIR` (beds, reverb, ground, what is heard now and then), a theme in `THEMES` with the same key, the key in
   `soundWhere`. The smoke step `sound:` checks the way there.

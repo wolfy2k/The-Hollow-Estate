@@ -1,7 +1,7 @@
 # Plan: the sound made again from the ground up
 
-Status: **the owner handed the rest over** ("do your best on your own"): no more listening gates. Built: stages 0 to 3, the boss, the effects
-of the fight (4), room, balance and players of all pieces (5, 6). Left: lute, cimbalom, gurdy, box and bell from theory, a test on a real phone.
+Status: **the owner handed the rest over** ("do your best on your own"): no more listening gates. Built: stages 0 to 3, the boss, all
+effects (4), room, balance and players of all pieces (5, 6). Left: lute, cimbalom, gurdy, box and bell from theory, a test on a real phone.
 Not on `main` until the owner says so. What the game does today: `docs/SOUND.md`. Owner's wish: everything synthesized, no audio files,
 and as good as it can get.
 

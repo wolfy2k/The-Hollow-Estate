@@ -119,7 +119,7 @@ const THEMES=/** @type {Record<string,any>} */({
     low:'D2+A2:6 | .:6 | Eb2+Bb2:6 | .:6 | D2+A2:6 | .:6'}}},
 
  /* the drowned mine: strings struck in the dark, and the rock answers */
- mine:{vol:1.08,bpm:54,sub:2,bar:8,form:['A','C','B','C'],rest:[8,18],
+ mine:{vol:1.55,bpm:54,sub:2,bar:8,form:['A','C','B','C'],rest:[8,18],
   P:{cimb:{i:'cimb',v:.09,pan:-.25,wet:.9},far:{i:'cimb',v:.2,pan:.45,wet:1},low:{i:'str',v:.115,wet:.6},knock:{i:'drum',v:.28,pan:.3,
    wet:1,p:.7},choir:{i:'choir',v:.18,wet:1},fear:{i:'trem',v:.14,wet:.7,when:'dark'}},
   S:{A:{cimb:'E3:2/6 G3:2/6 B3:4/7 | !C4:6 B3:2/4 | A3:2/5 F3:2/5 D#3:4/6 | E3:8 | .:8 | G3:2/6 B3:2/6 D4:4/6 | C4:4/6 F3:4/6 | E3:8',

@@ -6,7 +6,7 @@
    and must load in the order listed in index.html. */
 'use strict';
 /* ---- Beds: long loops, rendered once ---- */
-const BED_SEC=9;
+const BED_SEC=16; // shorter, and the ear learns the loop
 /** Noise that comes and goes on one side: f = [low, high] Hz of the filter, v = [low, high] loudness, every = seconds a gust. */
 function bedGust(B,pan,f,v,every,q){ const g=B.gain(0,B.side(pan)),n=B.filt('bandpass',f[0],q,g),d=BED_SEC+.05;
  B.drift(n.frequency,d,f[0],f[1],every);
@@ -17,11 +17,11 @@ const BEDS=/** @type {Record<string,(B:any)=>void>} */({
  storm:B=>{ for(const x of [-.8,.8]){ bedGust(B,x,[260,900],[.3,.9],.9,.6);
   bedGust(B,x*.5,[700,1500],[0,.4],1.3,9); bedGust(B,-x,[2200,4200],[.02,.14],.8,.8); } },
  fire:B=>{ bedGust(B,-.2,[110,260],[.3,.7],.22,.8); bedGust(B,.25,[600,1500],[.02,.09],.3,.7);
-  for(let i=0;i<95;i++){ const t=FR(.05,BED_SEC),v=Math.pow(fxRandom(),3);
+  for(let i=0;i<170;i++){ const t=FR(.05,BED_SEC),v=Math.pow(fxRandom(),3);
    B.hiss(t,FR(.004,.02),FR(1300,4800),{q:1.8,v:.12+.9*v,a:.0008,out:B.side(FR(-.5,.5))}); } },
  room:B=>{ bedLow(B,95,.9); bedGust(B,-.6,[240,420],[.01,.05],2.4,1.5); bedGust(B,.6,[300,560],[.01,.05],2.1,1.5); },
  rock:B=>{ bedLow(B,75,1); bedGust(B,.4,[130,240],[.05,.2],2.6,1.2);
-  for(let i=0;i<70;i++)
+  for(let i=0;i<125;i++)
    B.ton(FR(0,BED_SEC-.1),FR(700,2300),FR(.02,.06),{to:FR(1200,3200),v:FR(.004,.022),a:.004,out:B.side(FR(.1,.8))}); }});
 const bedBake=name=>bake('bed|'+name,e=>{ e.loop=[1.2,BED_SEC];
  return offline(BED_SEC+.05,2,24000,BEDS[name]).then(b=>levelled(b&&loopSeam(b,1.2,BED_SEC,1.2),.16)); });
@@ -31,7 +31,7 @@ function bedsLay(want){ const t=AC.currentTime;
  for(const k in want){ if(_beds[k])continue; const e=bedBake(k); if(!e.buf)continue;
   const s=AC.createBufferSource(),g=AC.createGain(); s.buffer=e.buf;
   s.loop=true; s.loopStart=e.loop[0]; s.loopEnd=e.loop[1]; g.gain.value=0; s.connect(g).connect(MIX.amb.dry);
-  s.start(t,FR(0,3)); _beds[k]={s,g,v:0}; }
+  s.start(t,FR(0,9)); _beds[k]={s,g,v:0}; }
  for(const k in _beds){ const b=_beds[k],v=want[k]||0; if(b.v!==v){ b.v=v; b.g.gain.setTargetAtTime(v,t,.8); }
   if(!v){ delete _beds[k]; b.s.stop(t+5); } } }
 

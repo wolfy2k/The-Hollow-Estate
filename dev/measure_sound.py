@@ -37,6 +37,14 @@ PLAN = {
 DRUMS = {'big': ['Percussion/BDrumNewhit_v3_rr1_Sum.wav', 'Percussion/BDrumNewhit_v6_rr1_Sum.wav'],
          'tenor': ['VSCO 1 Percussion/drums/tenor/tenor_higher/tenorH_mf_1.wav', 'VSCO 1 Percussion/drums/tenor/tenor_higher/tenorH_ff_1.wav']}
 
+# things that are struck, for the effects: name -> (recording, seconds to keep)
+THINGS = {'tube': ('Percussion/TB_hit_C4_v4_rr1.wav', 5), 'glock': ('Percussion/Glock/glock_medium_G5.wav', 2.4),
+          'triangle': ('Percussion/Triangle6-Hit_v2_rr1_Sum.wav', 2), 'cymbal': ('VSCO 1 Percussion/varMetal/various/Fing_Cymb.wav', 2),
+          'anvil': ('Percussion/Anvil_Hit1_v3_Sum.wav', 2), 'iron': ('Percussion/BrakeDrum1_Hammer_v3_Sum.wav', 1.6),
+          'blade': ('Miscellania Raw/Misc 1/metal_hit4.wav', 1.6), 'glass': ('Miscellania Raw/Misc 1/glass_break3.wav', 1.2),
+          'claves': ('Percussion/Claves1_Hit_v2_rr1_Sum.wav', .5), 'click': ('VSCO 1 Percussion/varWood/wood_click_f.wav', .5),
+          'log': ('Percussion/LogDrumLo_MedM_v2_rr1_Sum.wav', .9), 'logHi': ('Percussion/LogDrumHi_MedM_v2_rr1_Sum.wav', .8)}
+
 
 def code(db):
     return ''.join(CODE[int(np.clip(round(-v / 1.5), 0, 63))] for v in db)
@@ -119,29 +127,35 @@ def tone(x, f, kind):
 BODY = [0, .01, .02, .03, .045, .06, .08, .1, .13, .17, .22, .3, .4, .55, .8, 1.2]
 
 
-def body(x):
-    """How loud everything under 520 Hz is at the moments BODY (dB): a struck skin booms on for a moment before it rings out."""
+def body(x, top=600):
+    """How loud everything under `top` is at the moments BODY (dB): a struck skin booms on for a moment before it rings out."""
     spec, half = np.fft.rfft(x), int(RATE * .0125)
     fr = np.fft.rfftfreq(len(x), 1 / RATE)
-    low = np.pad(np.fft.irfft(spec * np.clip((600 - fr) / 160, 0, 1), len(x)), (half, half))
+    low = np.pad(np.fft.irfft(spec * np.clip((top - fr) / 160, 0, 1), len(x)), (half, half))
     w = np.hanning(2 * half)
     part = [low[int(t * RATE):int(t * RATE) + 2 * half] for t in BODY]
     return [round(float(10 * np.log10((p ** 2 * w[:len(p)]).sum() / w.sum() + 1e-9)), 1) for p in part]
 
 
-def drum(x, count=26):
-    """A drum: its modes [Hz, dB, seconds to a third] and the noise of stick and skin per band over time."""
+def drum(x, count=26, thing=False):
+    """A drum: its modes [Hz, dB, seconds to a third] and the noise of stick and skin per band over time. thing = modes up to the top."""
     n, m = 1 << 17, int(RATE * .9)
+    if thing:
+        x = np.pad(x, (0, int(RATE * 1.5)))
     spec = np.abs(np.fft.rfft(x[:m] * np.exp(-np.arange(m) / RATE * 2), n))
     fr = np.arange(len(spec)) * RATE / n
-    left = np.where((fr > 30) & (fr < 520), spec, 0)
-    w = np.hanning(int(RATE * .1))
+    left = np.where((fr > (90 if thing else 30)) & (fr < (10800 if thing else 520)), spec, 0)
+    if thing:  # only true peaks: the skirts of a strong mode are not modes
+        q = int(5 / fr[1])
+        top = np.lib.stride_tricks.sliding_window_view(np.pad(spec, q), 2 * q + 1).max(1)
+        left = np.where(spec >= top, left, 0)
+    w = np.hanning(int(RATE * (.05 if thing else .1)))
     modes, y = [], np.zeros(len(x))
     t = np.arange(len(x)) / RATE
     for _ in range(count):
         i = int(np.argmax(left))
         f = fr[i]
-        r = max(4, int(max(f * .03, 4) / fr[1]))
+        r = max(4, int((max(f * .012, 14) if thing else max(f * .03, 4)) / fr[1]))
         left[max(0, i - r):i + r] = 0
         o = np.exp(-2j * np.pi * f * np.arange(len(w)) / RATE) * w
         c = np.array([(x[s:s + len(w)] * o).sum() * 2 / w.sum() for s in range(0, min(len(x) - len(w), RATE * 2), 882)])
@@ -157,19 +171,20 @@ def drum(x, count=26):
     for t in times:
         i = int(t * RATE)
         p = np.abs(np.fft.rfft(z[i:i + 1024] * ww)) ** 2 * 2 / (1024 * (ww ** 2).sum()) if i + 1024 < len(z) else np.zeros(513)
-        rows.append([10 * np.log10(np.interp(np.linspace(a, b, 8), frq, p).mean() * (b - a) / frq[1] + 1e-12) for a, b in zip(edges[:-1], edges[1:])])
-    return {'m': modes, 'b': body(x), 'v': '|'.join(code(r) for r in rows)}
+        rows.append([10 * np.log10((np.median if thing else np.mean)(np.interp(np.linspace(a, b, 24 if thing else 8), frq, p)) * (b - a) / frq[1] + 1e-12) for a, b in zip(edges[:-1], edges[1:])])
+    return {'m': modes, 'b': body(x, 20000 if thing else 600), 'v': '|'.join(code(r) for r in rows)}
 
 
-def main(root):
+def main(root, only=''):
     want, jobs = [], []
-    for key, (kind, off, path, notes, strengths, takes) in PLAN.items():
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'snd')
+    for key, (kind, off, path, notes, strengths, takes) in ({} if only else PLAN).items():
         for n in notes.split():
             for di, d in enumerate(strengths):
                 for ti, t in enumerate(takes):
                     want.append(path.format(n=n, d=d, t=t))
                     jobs.append((key, kind, off, n, di, ti, want[-1]))
-    want += [p for v in DRUMS.values() for p in v]
+    want += [p for v in DRUMS.values() for p in v] + [p for p, _ in THINGS.values()]
     subprocess.run(['git', '-C', root, '-c', 'gc.auto=0', 'checkout', '-q', 'HEAD', '--', *want], check=True)
     out = {}
     for key, kind, off, n, di, ti, path in jobs:
@@ -186,14 +201,18 @@ def main(root):
             print('  odd pitch', path, round(cents))
         out.setdefault(key, {'held': kind == 'held', 'notes': []})['notes'].append({'m': midi, 'd': di, 't': ti, **e})
     drums = {k: [drum(load(root, p)) for p in v] for k, v in DRUMS.items()}
+    things = {k: {'s': s, **drum(load(root, p), 36, True)} for k, (p, s) in THINGS.items()}
+    if only:  # the measured players and drums stay
+        with open(os.path.join(here, 'players.js')) as h:
+            old = json.loads(h.read().split('window.PLAYERS=')[1].rstrip().rstrip(';'))
+        out, drums = old['tones'], old['drums']
     text = ('/* generated by dev/measure_sound.py from public-domain recordings (VSCO 2 CE, CC0): numbers only, no sound. Do not edit by hand */\n'
-            + 'window.PLAYERS=' + json.dumps({'held': HELD, 'struck': STRUCK, 'body': BODY, 'tones': out, 'drums': drums}, separators=(',', ':')).replace('},{', '},\n{') + ';\n')
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'snd')
+            + 'window.PLAYERS=' + json.dumps({'held': HELD, 'struck': STRUCK, 'body': BODY, 'tones': out, 'drums': drums, 'things': things}, separators=(',', ':')).replace('},{', '},\n{') + ';\n')
     os.makedirs(here, exist_ok=True)
     with open(os.path.join(here, 'players.js'), 'w', newline='\n') as h:
         h.write(text)
-    print(f'{len(jobs)} notes, {sum(map(len, drums.values()))} drums -> assets/snd/players.js, {len(text) / 1000:.0f} kB')
+    print(f'{len(jobs)} notes, {sum(map(len, drums.values()))} drums, {len(things)} things -> assets/snd/players.js, {len(text) / 1000:.0f} kB')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:3])  # a second word (things): measure only the struck things again

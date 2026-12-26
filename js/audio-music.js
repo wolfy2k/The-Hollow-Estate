@@ -16,7 +16,7 @@ function pluckInto(d,rate,f,o){ const D=rate/f-.5,N=Math.floor(D),fr=D-N,c=(1-fr
 /** Several strings struck together, then the wood of the body around them: eq = [Hz, dB, Q]. */
 function plucked(m,sec,strings,eq){ const f=noteHz(m),rate=24000,raw=AC.createBuffer(1,Math.floor(sec*rate),rate),d=raw.getChannelData(0);
  for(const s of strings)pluckInto(d,rate,f*(s.oct||1)*Math.pow(2,(s.det||0)/1200),{bright:.5,pick:.2,ring:2.5,v:.4,...s});
- return offline(sec,1,rate,B=>{ let out=B.gain(1,B.env(0,sec,{v:1,a:.001,hold:sec*.6}));
+ return offline(sec,1,rate,B=>{ let out=B.gain(1,B.env(0,sec,{v:1,a:.003,hold:sec*.6}));
   for(const [hz,db,q] of eq){ const n=B.filt('peaking',hz,q,out); n.gain.value=db; out=n; }
   const s=B.c.createBufferSource(); s.buffer=raw; s.connect(out); s.start(0); }).then(b=>levelled(b,.24)); }
 /** Players close in tune cancel each other for moments, and so does the seam of the loop: a held note would swim by up to 12 dB.
@@ -55,6 +55,7 @@ function comb(B,m){ const f=noteHz(m); B.ring(0,f,2.7,.4,[[1,1,1],[2.004,.13,.5]
 const luteStr=m=>[{det:-3,ring:3.2-m*.02,bright:.42,pick:.18},{det:4,ring:2.9-m*.02,bright:.36,pick:.23,v:.3}];
 const harpStr=[{ring:2.4,bright:.95,pick:.09},{oct:2,ring:1.6,bright:.9,pick:.12,v:.2}];
 const cimbStr=[{det:-5,ring:4,bright:.8,pick:.11},{ring:4.4,bright:.75,pick:.13},{det:6,ring:3.8,bright:.8,pick:.12}];
+/** Struck things, made once and shared by all effects. */ const _things=/** @type {Record<string,Promise<any>>} */({});
 /** Instruments: step = half tones between two rendered notes, make(midi, entry, strength, take), swell = seconds a note takes to come,
  *  rel = to end, breath = how much of a long note is left at its end (it swells and sinks), join = a note that follows at once is
  *  played on the same bow or breath, slack = how unevenly it is played (seconds), takes = how many versions of a stroke there are
@@ -76,6 +77,8 @@ const INST=/** @type {Record<string,any>} */({
  stac:{step:3,rel:.12,slack:.007,takes:2,
   make:(m,e,d,t)=>playerAsk(playerJob(m<36?'bassHit':'celloHit',m,{d,t,sec:.9})).then(b=>levelled(b,.24))},
  toll:{step:5,rel:3,slack:0,make:m=>offline(5,1,24000,B=>B.ring(0,noteHz(m),4.8,.2,P_BELL)).then(b=>levelled(b,.2))},
+ /* only for the effects (SND.with): */ thing:{rel:1,slack:0,make:k=>_things[k]||(_things[k]=playerAsk(thingJob(k)).then(b=>levelled(b,
+   .3)))},
  drum:{rel:1,slack:.006,takes:2,make:(k,e,d)=>playerAsk(drumJob(k==='x'?'big':'tenor',{d})).then(b=>levelled(b,.3))}});
 /** The rendered note nearest to `n`, and how much faster it must run: [entry, rate]. d = strength (0 soft, 1 hard), t = take. */
 function instNote(id,n,soon=false,d=0,t=0){ const I=INST[id],z=I.step?Math.round(n/I.step)*I.step:n;
@@ -132,6 +135,7 @@ function musicNote(M,who,ev,n,t,step,loud){ const P=M.T.P[who],I=INST[P.i],t0=I.
  const [e,rate]=instNote(P.i,n,true,noteForce(P,ev),t0); if(!e.buf)return;
  const s=AC.createBufferSource(),g=AC.createGain(),at=Math.max(AC.currentTime,t+FR(-1,1)*I.slack),end=at+ev.hold*step,p=g.gain;
  const v=ev.v*loud*FR(.86,1.04),joined=I.join&&Math.abs(t-(M.last[who]||-9))<.06; M.last[who]=t+ev.hold*step;
+ p.value=0; // a source may begin a sample before its first event: that would be a click
  s.buffer=e.buf; s.playbackRate.value=rate; if(e.loop){ s.loop=true; s.loopStart=e.loop[0]; s.loopEnd=e.loop[1]; }
  if(I.swell)noteShape(p,I,v,at,end,joined);
  else { p.setValueAtTime(v,at); p.setValueAtTime(v,end); p.setTargetAtTime(0,Math.max(at+.01,end),I.rel*.4); }

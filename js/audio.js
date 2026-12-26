@@ -77,8 +77,8 @@ function loopSeam(buf,from,to,fade=.4){ const r=buf.sampleRate,b=Math.floor(to*r
  for(let c=0;c<buf.numberOfChannels;c++){ const d=buf.getChannelData(c);
   for(let i=0;i<n;i++){ const u=i/n; d[b-n+i]=d[b-n+i]*Math.sqrt(1-u)+d[a-n+i]*Math.sqrt(u); } }
  return buf; }
-/** Two seconds of white noise, shared by all recipes. @type {AudioBuffer|null} */ let _noise=null;
-function noiseBuf(){ if(!_noise){ _noise=AC.createBuffer(1,88200,44100); const d=_noise.getChannelData(0);
+/** Five seconds of white noise, shared by all recipes. @type {AudioBuffer|null} */ let _noise=null;
+function noiseBuf(){ if(!_noise){ _noise=AC.createBuffer(1,220500,44100); const d=_noise.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=fxRandom()*2-1; }
  return _noise; }
 
@@ -86,7 +86,7 @@ function noiseBuf(){ if(!_noise){ _noise=AC.createBuffer(1,88200,44100); const d
  *  o: v loudness, a attack, to = pitch at the end, bend = how long the pitch takes, type, vib [Hz, cents], out = where it goes. */
 function bench(c){
  const env=(t,d,o)=>{ const g=c.createGain(),a=o.a||.003,v=o.v===undefined?.3:o.v; 
-  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+a);
+  g.gain.value=0; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+a);
   if(o.hold)g.gain.setValueAtTime(v,t+Math.min(a+o.hold,Math.max(a,d-.006)));
   g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(a+.01,d)); g.connect(o.out||c.destination); return g; };
  const glide=(p,t,d,f,o)=>{ p.setValueAtTime(f,t); if(o.to)p.exponentialRampToValueAtTime(o.to,t+(o.bend||d)); };
@@ -106,7 +106,7 @@ function bench(c){
   /** Filtered noise; f to `to` sweeps the filter. */
   hiss(t,d,f,o={}){ const s=c.createBufferSource(),n=c.createBiquadFilter(); s.buffer=noiseBuf(); s.loop=true;
    n.type=o.type||'bandpass'; n.Q.value=o.q===undefined?1:o.q; glide(n.frequency,t,d,f,o);
-   s.connect(n).connect(env(t,d,o)); s.start(t,fxRandom()*1.9); s.stop(t+d+.02); return s; },
+   s.connect(n).connect(env(t,d,o)); s.start(t,fxRandom()*4.9); s.stop(t+d+.02); return s; },
   /** A note the measured players made (a buffer): o.rate, to = rate at the end, lp = a filter over it, and an envelope. */
   play(buf,t,d,o={}){ if(!buf)return null; const s=c.createBufferSource(); s.buffer=buf; glide(s.playbackRate,t,d,o.rate||1,o);
    const e=env(t,d,o); s.connect(o.lp?B.filt('lowpass',o.lp,.6,e):e); s.start(t,o.from||0); s.stop(t+d+.02); return s; },
