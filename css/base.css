@@ -25,7 +25,10 @@ html{scroll-padding-top:84px}
  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 body{
  background:var(--ink);color:var(--parch);font-family:'Crimson Pro',Georgia,serif;font-size:var(--fs-body);
- overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+ overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+ /* a game, not a page: a tap or a long press never selects a word, or Chrome on Android opens a Google search for it (Touch to Search) */
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,textarea{user-select:text;-webkit-user-select:text}
 p,.small{text-wrap:pretty}
 h1,h2,h3,.cz{font-family:Cinzel,serif;letter-spacing:.04em;text-wrap:balance}
 h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-h3)}
@@ -555,7 +558,7 @@ body.reduce-motion .res .pop{animation:none}
  width:min(520px,calc(100% - 24px));padding:var(--mp)}
 .motion-ask p{margin-bottom:8px;font-size:var(--fs-meta)}
 /* ===== Dev Menu (js/dev-menu.js; off for players, ?devmenu=1) ===== */
-.topbar .brand,#hud-title{user-select:none;-webkit-user-select:none;touch-action:manipulation} /* three quick taps: no selected text, no zoom */
+.topbar .brand,#hud-title{touch-action:manipulation} /* three quick taps: no zoom */
 #dev-fab{position:fixed;right:var(--dev-x,10px);z-index:170;
  bottom:var(--dev-y,20px);opacity:.72;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 #dev-fab[aria-pressed="true"]{opacity:1}
@@ -578,4 +581,4 @@ body.reduce-motion .res .pop{animation:none}
  max-width:calc(100vw - 12px);overflow:hidden;contain:content;background:rgba(4,7,12,.78);color:#bfe3c4;border-radius:4px;
  font:calc(10.5px*var(--ts,1))/1.35 ui-monospace,Menlo,Consolas,monospace;font-size:calc(10.5px*var(--ts,1));white-space:pre}
 .dev-report{width:100%;box-sizing:border-box;background:rgba(4,7,12,.6);color:inherit;border:1px solid var(--line);
- font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(11px*var(--ts,1));user-select:text}
+ font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(11px*var(--ts,1))}
