@@ -109,8 +109,7 @@ const villageFellKey=()=>G.graveyard.filter(d=>d.at!=null).slice(-12).map(d=>[d.
 /** A stone cross in the snow, inked like the walls and boulders by the road and painted with them, under the dusk; a fresh one has
  *  a candle at its foot. */
 function vGraveCross(c,x,y,fresh){ const tilt=((x*7.3)%1-.5)*.16; c.save(); c.translate(x,y);
- c.fillStyle='rgba(196,216,238,.42)'; c.beginPath(); c.ellipse(0,.01,.15,.055,0,0,6.283); c.fill();
- c.fillStyle='rgba(3,7,14,.4)'; c.beginPath(); c.ellipse(.05,.015,.13,.036,0,0,6.283); c.fill();
+ vFoot(c,.03,.01,.17,.055,.55);
  if(fresh)vGlow(c,.1,-.05,.34,'255,190,98',.42);
  c.save(); c.rotate(tilt); const g=c.createLinearGradient(-.08,-.3,.08,0); g.addColorStop(0,'#5b738e'); g.addColorStop(1,'#202d3f');
  c.fillStyle=g; c.strokeStyle='#060a12'; c.lineWidth=.017; c.lineJoin='round'; c.beginPath();

@@ -1235,7 +1235,10 @@
           if (inside) return `${tag}best ${best}: ${inside.n} on a location`;
           seen = [...now];
         }
-        if (['crag', 'pool', 'chapel', 'logs', 'ruin'].some(n => !seen.some(k => k.startsWith(n + ',')))) return tag + 'a region shows nothing of its own';
+        if (['crag', 'pool', 'chapel', 'logs', 'column'].some(n => !seen.some(k => k.startsWith(n + ',')))) return tag + 'a region shows nothing of its own';
+        const often = ['pool', 'reeds', 'dead', 'butt', 'boulder', 'grave', 'stone1', 'stone2'], names = seen.map(k => k.split(',')[0]);
+        const twice = names.find((n, i) => !often.includes(n) && names.indexOf(n) !== i && n !== 'rocks');
+        if (twice || names.filter(n => n === 'rocks').length > 2) return `${tag}the same landmark twice: ${twice || 'rocks'}`;
         const trees = new Set(forest()); if (woods.some(t => !trees.has(t))) return tag + 'the forest changed as the land was walked';
         G.path.best = 6; render(); const src = $$('.vcamp .vcamp-art').map(e => e.getAttribute('src').replace('-cold', ''));
         if (src.some((s, i) => i && s === src[i - 1])) return tag + 'two camps alike side by side';

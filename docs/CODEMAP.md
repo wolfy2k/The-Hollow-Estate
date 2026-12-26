@@ -41,8 +41,8 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/village-folk.js (85) (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
 - js/village-doings.js (130) What people in the map village stop to do on their way: two meet and talk, somebody draws water at the well, reads the Notice Board,
 - js/village-mood.js (55) How the map village takes your last expedition, until the next week: after a good one people wait at the gate for the party and
-- js/village-wilds.js (132) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
-- js/village-lands.js (100) How the Mountain Road looks on the village map as it goes on: the land of each region (TUNE.exterior.regions) between two camps,
+- js/village-wilds.js (131) The danger past the Road Gate, felt and never told: eyes glint in the dark between the trees (none by the gate, more with every
+- js/village-lands.js (126) How the Mountain Road looks on the village map as it goes on: the land of each region (TUNE.exterior.regions) between two camps,
 - js/village-sound.js (37) a fiddle at the Tavern, chant at the Abbey, crows over the graveyard, a restless horse while recruits wait at the Stagecoach),
 - js/village-keep.js (38) The village page stays on screen: a render asks what each piece of it is made of and draws anew only what is another now.
 - js/village.js (325) Map village (Settings → Village → Map): one continuous world, village + road. Desktop scrolls right, portrait scrolls down.
@@ -156,7 +156,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-perf.js (341) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1351) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1354) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -170,4 +170,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (781) sections: Map & world:3 · Houses, gate, camps, locations:15 · Build mode:92 · Over the map: plan tray, first steps:129 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):138 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:187 · Pages in modals:209 · Supplies page: storehouse list, curios beside the heirloom broker:302 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:332 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:770
 
-Total JS: 22099 lines in 138 files.
+Total JS: 22124 lines in 138 files.
