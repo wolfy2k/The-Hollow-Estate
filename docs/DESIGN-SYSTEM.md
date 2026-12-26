@@ -19,6 +19,8 @@ Every bar, window, page and label uses the parts below. A page says **which** pa
 | `--on`, `--on-line`, `--main` | chosen: tint and amber line; letters of the main action |
 | `--mp` | padding of a window; headers and feet use it to reach the edges |
 
+| `--edge`, `--edge-t`, `--edge-b` | what every bar at the rim of the screen adds to its padding (sides, top, bottom; never a margin: lines and lit cells run to the rim), so nothing lies in a phone's round corners (owner, 2026-12). 0 except in fullscreen and the installed app on a touch screen. Those two look the same: write `:is(:fullscreen,.app-full)`, never `:fullscreen` alone |
+
 ## Parts (`js/ui-widgets.js`, painted in `css/base.css`)
 | Part | Builder | When |
 |---|---|---|

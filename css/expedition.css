@@ -10,7 +10,7 @@
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #topbar,#dock{text-shadow:0 1px 2px rgba(0,0,0,.75)} /* words on glass, over bright snow too */
 #topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;
- padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top,0px));
+ padding:6px 10px;padding-top:max(calc(6px + var(--edge-t)),env(safe-area-inset-top,0px));
  background:var(--bar-glass);border-bottom:1px solid var(--bar-line)}
 /* top bar, three zones: the place (left), the camp track or the turn order (centre), light + spoils + controls (right) */
 .hud-obj{min-width:0;flex:0 0 auto;max-width:30%}
@@ -161,13 +161,13 @@ body.reduce-motion #msg{transition:none}
    painted foreground. In combat the ground line does NOT follow the dock: JS anchors the staging band to --dock-ref (the
    player-turn dock height), so the floor never jumps between turns. A tap on the bar beside a button does nothing. */
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;pointer-events:none;
- padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),var(--edge-b))}
 #dock::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--bar-glass);box-shadow:0 -1px 0 var(--bar-line),0 -8px 22px rgba(0,0,0,.45);
  opacity:0;transition:opacity .2s}
 #dock:has(.on,.skill-card)::before{opacity:1}
 #dock:has(.on,.skill-card){pointer-events:auto}
 #dock.hold :is(button,#preview){pointer-events:none} /* dockHold */
-@media (min-height:541px) and (orientation:landscape){#dock{padding-bottom:max(env(safe-area-inset-bottom,0px),4px)}}
+@media (min-height:541px) and (orientation:landscape){#dock{padding-bottom:max(env(safe-area-inset-bottom,0px),4px,var(--edge-b))}}
 /* dock content rises in from below whenever a NEW set appears (buttons), the same gesture as the
    combat dock growing from the bottom; JS only replaces dock content when it changes, so this never replays on a HUD tick */
 /* no opacity in `to`: it would hold at 1 (fill-mode both) and undo a disabled/soft button's own dimming */
@@ -235,11 +235,20 @@ body.reduce-motion #action-bar.on>*{animation:none}
 /* ===== Skill Cards, Minimap, Lantern & Spoils Panels ===== */
 #skill-bar{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));height:64px;transition:height .28s ease} /* see-through like the bar it lies on; each cell draws the hairline above it and to its left */
 #skill-bar:empty{display:none}
+/* the cards fill the bar to the rim of the screen, over the dock's foot (--edge-b); only what is on them stays clear of a phone's round corners:
+   --l, --r, --b of the cards in the first and last column and in the last row */
+#skill-bar{box-sizing:content-box;padding-bottom:var(--edge-b);margin-bottom:calc(-1*var(--edge-b))}
+#skill-bar .skill-card{--l:0px;--r:0px;--b:var(--edge-b);height:calc(100% + var(--b))}
+#skill-bar .skill-card>*{margin-left:var(--l);margin-right:var(--r)}
+#skill-bar .skill-card>.sk-med{margin-top:calc(var(--b)*-.5)}
+#skill-bar .skill-card::after{content:'';flex:none;height:var(--b)}
+#skill-bar .skill-card:first-child{--l:var(--edge)}#skill-bar .skill-card:last-child{--r:var(--edge)}
 /* retreat confirmation is a decision overlay: skills step
    aside so it never stacks up over the party's feet */
-#dock:has(#preview.retreat.on) #skill-bar{height:0;padding-top:0;padding-bottom:0;overflow:hidden}
+#dock:has(#preview.retreat.on) #skill-bar{height:0;padding-bottom:0;margin-bottom:0;overflow:hidden}
 .skill-card{text-align:left;padding:5px 10px 5px 11px;min-height:0;height:100%;border:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-#skill-bar .skill-card{background:none;box-shadow:inset 1px 1px 0 var(--bar-rule)}@media (hover:hover) and (pointer:fine){#skill-bar .skill-card:hover:not(.dis,.sel){background:var(--cell)}}
+#skill-bar .skill-card{background:none;box-shadow:inset 1px 1px 0 var(--bar-rule)}#skill-bar .skill-card:first-child{box-shadow:inset 0 1px 0 var(--bar-rule)}
+@media (hover:hover) and (pointer:fine){#skill-bar .skill-card:hover:not(.dis,.sel){background:var(--cell)}}
 /* the icon names the role: swords = attack, heart = support, crosshair = control. --sm is its size, tiered by screen. */
 .game-shell{--sm:38px}
 .game-shell .skill-card{padding-left:calc(var(--sm) + 17px)}
@@ -415,9 +424,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .os-long{display:none}.os-short{display:inline}
  /* walking: two calm rows. The place, the wealth (text), Menu; below them the camp track, then Lantern | Pack | Map | Retreat. The
     buttons' columns grow a little with the screen (--rb), the track takes the rest. Large text grows the rows, never adds one. */
- .game-shell:not(.in-combat) #topbar{--rb:clamp(44px,12.4vw,54px);display:grid;
+ .game-shell:not(.in-combat) #topbar{--rb:clamp(44px,calc((100vw - 2*var(--edge))*.124),54px);display:grid;
   grid-template-columns:minmax(0,1fr) calc(var(--rb)*1.42) repeat(3,var(--rb));grid-template-rows:auto auto;
-  align-items:center;gap:0;padding-top:max(3px,env(safe-area-inset-top,0px));padding-bottom:3px}
+  align-items:center;gap:0;padding-top:max(calc(3px + var(--edge-t)),env(safe-area-inset-top,0px));padding-bottom:3px}
  .game-shell:not(.in-combat) .hud-obj{grid-area:1/1/2/3;max-width:none}
  .game-shell:not(.in-combat) .hud-track{grid-area:2/1;flex-direction:row;justify-content:flex-start;gap:6px;padding:0;margin-right:8px}
  .game-shell:not(.in-combat) :is(#btn-light,#btn-bag,#btn-map,#btn-retreat,.hud-menu){width:auto;min-width:0;min-height:44px;padding:0 2px;margin:0;
@@ -457,7 +466,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  /* phone, with buttons in the dock: the band ends just above the party's plates and grows upwards into the space setLayout keeps free */
  #msg{top:calc(var(--msg-y,44dvh) + var(--stage-shift,0px));gap:12px;border-width:1px 0}
  #msg.low{border-bottom-width:0}#msg.low:not(.bad){background:var(--note-glass)}
- #msg.low.last{padding-bottom:max(9px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+ #msg.low.last{padding-bottom:max(calc(9px + var(--edge-b)),env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
  #msg.slide{transition:opacity .22s,top .22s ease-out}
  #msg .m-med,#msg .m-med .bi{width:28px;height:28px}
  .m-title{font-size:calc(16.5px*var(--ts,1))}
@@ -474,7 +483,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .game-shell:not(.in-combat) #action-bar{flex-wrap:wrap;align-items:stretch;max-width:540px;margin:0 auto} /* tablets: not edge to edge */
  #action-bar .act-card{flex:1 1 0;height:auto;min-height:var(--dk);padding:4px 8px} /* grows with large text */
  .game-shell:not(.in-combat) #action-bar:has(.walk-belt){--dk:52px}
- #action-bar .walk-belt{order:2;flex:1 1 100%;padding:0 4px} /* the bottom row, always: the thumb learns it */
+ #action-bar .walk-belt{order:2;flex:1 1 100%;padding:0 calc(4px + var(--edge))} /* the bottom row, always: the thumb learns it */
  #action-bar:has(.act-card,.side-belt) .walk-belt{border-top:1px solid var(--bar-rule)}
  #action-bar .belt+.act-card::before{display:none} /* the belt is on its own row */
  #action-bar .walk-belt .pouch{width:52px;min-width:44px}
@@ -513,10 +522,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 .game-shell:fullscreen,.game-shell:-webkit-full-screen{width:100%;height:100%;background:#05080d}
 :fullscreen .title-screen,:-webkit-full-screen .title-screen{min-height:100dvh}
 :fullscreen body,:-webkit-full-screen body{background:#05080d}
-#topbar{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+#topbar{padding-left:max(calc(10px + var(--edge)),env(safe-area-inset-left,0px));padding-right:max(calc(10px + var(--edge)),env(safe-area-inset-right,0px))}
+/* the dock's rows reach the rim of the screen, so no line or lit card ends short of it: each keeps its own words --edge away */
 #dock{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-@media (orientation:portrait){#topbar{padding-top:max(6px,env(safe-area-inset-top,0px))}}
-@media (max-height:540px) and (orientation:landscape){#topbar{padding-top:max(4px,env(safe-area-inset-top,0px))}}
+#preview:not(.retreat){margin:0 var(--edge)}#preview.retreat{--foot-x:var(--edge)}
+@media (orientation:portrait){#topbar{padding-top:max(calc(6px + var(--edge-t)),env(safe-area-inset-top,0px))}}
+@media (max-height:540px) and (orientation:landscape){#topbar{padding-top:max(calc(4px + var(--edge-t)),env(safe-area-inset-top,0px))}}
 .fs-btn[hidden]{display:none}
 ::backdrop{background:#05080d}
 /* (the old reserved-height dock kept the floor still by leaving a tall
@@ -534,7 +545,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
    sprites, ground, dock — fits the height instead of overflowing up */
 @media (max-height:400px) and (orientation:landscape){
  .game-shell{--dock-ref:110px;--dk:42px}
- #topbar{padding-top:max(3px,env(safe-area-inset-top,0px));padding-bottom:3px}
+ #topbar{padding-top:max(calc(3px + var(--edge-t)),env(safe-area-inset-top,0px));padding-bottom:3px}
  .obj-title .ot-l{font-size:calc(12px*var(--ts,1))}
  .chip{width:25px;height:25px}
  :root{--bb-pad:4px 8px;--bb-h:32px;--bb-w:34px}
@@ -602,7 +613,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .in-combat #preview .pv-rules.long{font-size:calc(10.8px*var(--ts,1));line-height:1.1;-webkit-line-clamp:3}
  .in-combat #topbar{
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 6px;
-  padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:8px;row-gap:6px}
+  padding-top:max(calc(5px + var(--edge-t)),env(safe-area-inset-top,0px));padding-bottom:8px;row-gap:6px}
  .in-combat .hud-obj{grid-column:1;grid-row:1}
  .in-combat .hud-btns{display:flex;grid-column:2;grid-row:1;justify-self:end;max-width:100%}
  .in-combat .hud-btns .torch-line{width:calc(112px*var(--ts,1));min-height:44px;padding:0 6px}
@@ -617,15 +628,15 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 @media (orientation:portrait) and (max-width:600px){
  .game-shell.in-combat{--dock-ref:172px}
 }
-/* Fullscreen on a phone with a camera in the middle of its top edge: the first row stands beside the camera, like the village's bar, and only
+/* Fullscreen or the installed app (.app-full) on a phone with a camera in the middle of its top edge: the first row stands beside the camera, like the village's bar, and only
    what the cutout reaches below that 44px row stays empty. So nothing of the row may lie in the middle (--cam to each side of it). Large text
    and narrow phones have no room for that and keep the whole band free */
 @media (orientation:portrait) and (min-width:400px) and (max-width:600px){
- :fullscreen:not(.ts-big) .game-shell #topbar{--cam:30px;padding-top:max(3px,calc(env(safe-area-inset-top,0px) - 44px))}
- :fullscreen:not(.ts-big) .hud-obj{max-width:calc(50vw - var(--cam) - 10px)}
- :fullscreen:not(.ts-big) .game-shell:not(.in-combat) .obj-title .ot-l{white-space:normal;font-size:calc(16.5px*var(--ts,1));line-height:1.1}
- :fullscreen:not(.ts-big) .in-combat .hud-btns .torch-line{width:calc(50vw - var(--cam) - 110px);padding:0 2px}
- :fullscreen:not(.ts-big) .in-combat #btn-light .lb-lbl{flex-direction:column;gap:2px;line-height:1;white-space:normal}
+ :is(:fullscreen,.app-full):not(.ts-big) .game-shell #topbar{--cam:30px;padding-top:max(calc(3px + var(--edge-t)),calc(env(safe-area-inset-top,0px) - 44px))}
+ :is(:fullscreen,.app-full):not(.ts-big) .hud-obj{max-width:calc(50vw - var(--cam) - 10px - var(--edge))}
+ :is(:fullscreen,.app-full):not(.ts-big) .game-shell:not(.in-combat) .obj-title .ot-l{white-space:normal;font-size:calc(16.5px*var(--ts,1));line-height:1.1}
+ :is(:fullscreen,.app-full):not(.ts-big) .in-combat .hud-btns .torch-line{width:calc(50vw - var(--cam) - 110px - var(--edge));padding:0 2px}
+ :is(:fullscreen,.app-full):not(.ts-big) .in-combat #btn-light .lb-lbl{flex-direction:column;gap:2px;line-height:1;white-space:normal}
 }
 
 /* Camp Ride Home panel (showRideHome): what a Ride Home banks and what pressing on risks */
@@ -694,10 +705,13 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 /* phones: three skills = two and one wide; five = three narrow cards (no medallion, the colour of the line says the role) over two */
 @media (orientation:portrait) and (max-width:600px){
  #skill-bar[data-n="3"] .skill-card:nth-child(3){grid-column:1/-1}
+ #skill-bar .skill-card:nth-child(odd){--l:var(--edge);box-shadow:inset 0 1px 0 var(--bar-rule)}
+ #skill-bar .skill-card:nth-child(even){--r:var(--edge)}
+ #skill-bar .skill-card:not(:last-child,:nth-child(odd):nth-last-child(2)){--b:0px}
 }
 @media (orientation:portrait){
  .ts-big .skill-card .sk-name{font-size:calc(10.6px*var(--ts,1));letter-spacing:-.02em}
- #action-bar .fight-belt{flex:1 1 100%;max-width:540px;padding:0 4px}
+ #action-bar .fight-belt{flex:1 1 100%;max-width:540px;padding:0 calc(4px + var(--edge))}
  .fight-belt .pouch .dock-n{position:absolute}
  #action-bar .fight-belt .pouch{flex:1 1 0;min-width:44px;min-height:44px;flex-direction:column;gap:3px;padding:0}
  #action-bar .fight-belt .bi{width:21px;height:21px}

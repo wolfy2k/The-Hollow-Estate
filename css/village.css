@@ -139,7 +139,8 @@ body.reduce-motion .vplot{animation:none}
 /* ===== Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch) ===== */
 .vdock{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--bar-bg);
  box-shadow:0 -1px 0 var(--bar-line),0 -8px 22px rgba(0,0,0,.45);
- padding:1px env(safe-area-inset-right,0px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) env(safe-area-inset-left,0px)}
+ padding:1px max(var(--edge),env(safe-area-inset-right,0px)) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),var(--edge-b))
+  max(var(--edge),env(safe-area-inset-left,0px))}
 .vdock .belt{grid-column:2}
 #vdock .pouch{width:auto;min-width:calc(84px*var(--ts,1));padding:1px 8px}
 #vdock .pouch-l{color:#f0e4c4}#vdock .main .pouch-l{color:#ffd98a}#vdock .vjump .pouch-l{color:#b9ab8b}
