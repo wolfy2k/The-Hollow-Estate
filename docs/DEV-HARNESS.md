@@ -57,7 +57,7 @@ A floating **Dev** pill (bottom right, above the dock or corner buttons, every s
 It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`.
 - Title: quick start into a fully built village.
 - Village / Road Gate: gold, crests, busts; raise all houses, own all charters, max upgrades, fill storehouse, all trinkets;
-  heal & calm / level up heroes, new recruits; next week, unlock camps, discover the estate.
+  heal & calm / level up heroes, new recruits, discover all heroes, hire a class the roster lacks; next week, unlock camps, discover the estate.
 - Mountain Road: travel to the next camp, next crossroads, ambush now. Estate: reveal map, fight in this room, objective done.
   Both: heal party, full lantern, provisions, carried gold, end the expedition (success / failure).
 - Combat (on your turn): win now, kill one foe, foes to 1 HP, lose (the party dies), +40 stress (resolve test).

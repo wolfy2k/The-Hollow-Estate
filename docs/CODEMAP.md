@@ -147,7 +147,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - js/combat-foes.js (148) How foes think: which skill and whom (outside bosses' rooms), and their big attacks announced by a shadow: a foe gives up a turn to
 - js/combat-flow.js (325) Combat turn flow: executeSkill, rounds, turn queue, enemy turns, victory and wipe.
 - js/audio-scene.js (93) What is heard where: for every place its music, its bed of sound (wind, fire, a room, the rock), what is heard now and then, its
-- js/dev-menu.js (250) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
+- js/dev-menu.js (265) Developer menu: a floating "Dev" pill on every screen opens a drawer of cheats for the screen you are on
 - js/dev-stats.js (134) Numbers on screen for the developer menu: how smoothly the game runs on this very phone, and what each stutter was made of.
 - js/dev-sound.js (68) The sound part of the developer menu's report (js/dev-stats.js, on while "Stats on screen" is on): holes in the sound, ticks in
 - js/init.js (29) Boot: clear stale view state and render the title screen. Must load last.
@@ -165,7 +165,7 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - dev/dev-perf.js (341) Figure press: with an emulated GPU only (npm run smoke -- perf --gl; npm run verify does), elsewhere that step passes unchecked.
 - dev/dev-road.js (78) , js/expedition-map.js; run inside smoke(), suite "road").
 - dev/dev-skills.js (101) Rules of js/skills.js and js/combat-rules.js: unlocks by level, rest and uses, combos, the shown stun chance, guard, taunt, block, ward,
-- dev/dev-smoke.js (1578) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
+- dev/dev-smoke.js (1585) Runs campaign, hub, interior/exterior expedition, camps, locations, quests and save scenarios;
 - dev/dev-summit.js (172) Covers: discovery at its camp, parity of its quests with the estate's, its four new quest kinds (ascent, kindle, hunt, race)
 - dev/dev-visits.js (186) Rules of js/village-visit.js driven directly (when somebody comes, what each choice gives and costs, what it leaves behind), then the
 - dev/dev-wager.js (51) ; run inside smoke(), suite tag "road" / "wager").
@@ -179,4 +179,4 @@ Read by line range (`Read js/combat.js offset=130 limit=60`), never whole files.
 - css/fonts.css (55) sections: 
 - css/village.css (813) sections: Map & world:3 · Houses, gate, camps, locations:16 · Build mode:93 · Over the map: plan tray, first steps:136 · Bottom bar: one quiet strip, the twin of the road's dock (pouches: expedition.css .pouch):145 · First steps (village-guide.js): a notice strip hanging from the top bar; .vg-hi pulses on the one thing to press:194 · Pages in modals:216 · Supplies page: storehouse list, curios beside the heirloom broker:310 · House pages (js/village-pages.js): fact chips, hero rows, forge table, arrival cards, upgrade bar:340 · Worksite page (docs/PLAN-WORKSITES.md): the Work / For / Stress limit rows:803
 
-Total JS: 23897 lines in 147 files.
+Total JS: 23912 lines in 147 files.

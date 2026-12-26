@@ -54,6 +54,19 @@ function devNextWeek(){
 function devVisit(){ const k=visitTurn(); if(k)visitCome(k); devDone(k?'visitor: '+VISITORS[k].n:'nobody has a reason to come'); }
 function devRecruits(){ G.coachWeek=-1; refreshCoach();
  devDone(G.coach.length?'fresh recruits at the Stagecoach':'raise the Stagecoach first'); }
+/** Every class counts as freed: the Stagecoach may bring all of them, and an open rescue is off the board. */
+function devHeroes(){ const q=G.quests; q.freed=[...HERO_QUEST_CLASSES]; q.heroQuest=null; q.sinceHero=0; G.coachWeek=-1; refreshCoach();
+ devDone('all 12 heroes discovered'+(coachStands()?', fresh recruits at the Stagecoach':'')); }
+/** The classes nobody on the roster has yet. */
+const devMissing=()=>Object.keys(CLASSES).filter(c=>!G.roster.some(h=>h.cls===c));
+/** Hire a Level 1 hero of each of these classes for nothing, room or not; a prisoner's class counts as freed then. */
+function devHire(list){ const q=G.quests;
+ for(const c of list){ G.roster.push(newHero(c)); if(classAvailable(c))continue; q.freed.push(c);
+  if(q.heroQuest&&q.heroQuest.cls===c)q.heroQuest=null; }
+ if(list.length)SFX.bell();
+ devDone(list.length?`${list.map(c=>CLASSES[c].name).join(', ')} hired (${G.roster.length}/${rosterCap()})`:'nobody is missing'); }
+function devHireSec(){ const m=devMissing(),all=m.length>1?[['All '+m.length,'hireAll']]:[];
+ return m.length?[['Hire a new hero (free)',[...all,...m.map(c=>[CLASSES[c].name,'hire_'+c])]]]:[]; }
 function devCamps(n){ G.path.best=Math.max(0,(G.path.best||0)+n); devDone('furthest camp: '+G.path.best); }
 function devEstate(){ G.locations.estate='discovered'; revealInitialQuests(); devDone('the estate is discovered, quests posted'); }
 /** Discover the Drowned Mine as a real discovery would: its first two notices are posted. */
@@ -159,6 +172,7 @@ function devHide(){ dstatOn(false); try{ localStorage.removeItem(DEVM_KEY); }cat
 const devMusic=k=>{ if(k==='win'||k==='warn')musicSting(k); else { MUS.force=k; delete MUS.at[k]; soundTick(); } };
 const DEV_ACTS={
  ...Object.fromEntries(['',...Object.keys(THEMES)].map(k=>['mus_'+k,()=>devMusic(k)])),
+ ...Object.fromEntries(Object.keys(CLASSES).map(c=>['hire_'+c,()=>devHire([c])])), hireAll:()=>devHire(devMissing()), heroes:devHeroes,
  quick:devQuickStart, g100:()=>devGold(100), g1000:()=>devGold(1000), g0:()=>devGold(null),
  cr10:()=>devRes('crests',10), bu10:()=>devRes('busts',10), raise:devRaiseAll, own:devOwnAll, upg:devMaxUpgrades,
  store:devFillStore, heal:devHealAll, lvl:devLevelAll, xp2:()=>devXp(2), xp5:()=>devXp(5),
@@ -173,7 +187,8 @@ const DEV_CAMPAIGN=[
  ['Treasury',[['+100 gold','g100'],['+1000 gold','g1000'],['Gold 0','g0'],['+10 crests','cr10'],['+10 busts','bu10']]],
  ['Village',[['Raise all houses','raise'],['Own all charters','own'],['Max upgrades','upg'],['Fill storehouse','store'],
   ['All trinkets','trink']]],
- ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach']]],
+ ['Heroes',[['Heal & calm all','heal'],['+2 XP','xp2'],['+5 XP','xp5'],['+1 level','lvl'],['New recruits','coach'],
+  ['Discover all heroes','heroes']]],
  ['Time & road',[['Next week','week'],['Next visitor','visit'],
    ['Unlock next camp','camp1'],['Unlock +5 camps','camp5'],['Discover the estate','estate'],
   ['Discover the mine','mine']]]];
@@ -183,7 +198,7 @@ const DEV_END=['End the expedition',[['Success','endOk'],['Failure (spoils lost)
 /** Sections of the dev drawer for a screen: [title, [[label, key], ...]] each. */
 function devSections(scr){
  if(scr==='title')return [['Start',[['Quick start: built village','quick']]]];
- if(scr==='village'||scr==='embark')return DEV_CAMPAIGN;
+ if(scr==='village'||scr==='embark')return [...DEV_CAMPAIGN.slice(0,3),...devHireSec(),...DEV_CAMPAIGN.slice(3)];
  if(scr==='combat')return [['Fight',[['Win now','win'],['Kill one foe','kill1'],['Foes to 1 HP','foes1'],['Lose (party dies)','lose']]],
   ['Party',[['Heal & calm party','phealth'],['+40 stress (resolve test)','stress'],['Full lantern','light']]]];
  if(scr==='road')return [['Road',[['Travel to next camp','nextCamp'],['Next crossroads','step'],['Ambush now','ambush']]],
