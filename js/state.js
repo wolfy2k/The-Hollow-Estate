@@ -130,6 +130,7 @@ function normalizeSave(g){ if(!g||g.v!==1||!Array.isArray(g.roster))return null;
      ||cs.heroes.some(s2=>!g.roster.some(h=>h.id===s2.id))
      ||cs.enemies.some(s2=>!ENEMIES[s2.key])))ex.combatState=null;
    } } }
+ if(!Array.isArray(g.party)||g.party.length!==4)delete g.party; // the kept line-up of the Road Gate
  // heroes at 0 HP outside an expedition are healed by the village, as after any return
  if(!g.expedition)g.roster.forEach(h=>{ if(h.hp<=0)h.hp=maxHp(h); });
  return g; }

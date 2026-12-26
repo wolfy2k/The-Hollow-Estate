@@ -37,7 +37,7 @@
     const step = async (name, fn) => {
       if (flt && !forceSuite && !name.toLowerCase().includes(flt)) return;
       if (flt && !forceSuite && !G) await toHub({});
-      const before = pageErrors.length;
+      const before = pageErrors.length; /** @type {any} */ (window).__smokeStep = (res.length + 1) + '. ' + name; // tools/smoke.mjs names it if it hangs
       try {
         const r = await fn();
         const bad = pageErrors.length > before ? ' | page error: ' + pageErrors[pageErrors.length - 1] : '';
@@ -63,7 +63,7 @@
       [['visit'], () => DEV.smokeVisits(step)],
       [['perf'], () => DEV.perfChecks(step)]
     ];
-    const tagMatch = tags => tags.some(t => t.includes(flt) || flt.includes(t));
+    const tagMatch = tags => tags.some(t => t.includes(flt) || flt === t + 's'); // a whole suite only by its name: 'road gate' means the steps called so
     const anySuiteHit = !!flt && suites.some(([tags]) => tagMatch(tags));
     for (const [tags, run] of /** @type {[string[], () => Promise<any>][]} */ (suites)) {
       if (!flt) { await run(); continue; }
@@ -202,22 +202,47 @@
       tap('.slot[data-rank="3"]'); tap('.slot[data-rank="3"]'); if (embSlot() !== -1) return 'a second tap did not let go';
       tap('.slot[data-rank="3"]'); tap('.slot-info [data-act="toggleParty"]'); return (!UI.party[3] && embSlot() === 3) || 'remove: ' + JSON.stringify(UI.party);
     });
-    await step('road gate: ready-made parties: last, strongest with a healer, rested, none; the same four are offered once', async () => {
-      await toEmbark({ bench: 5 }); const pick = '#modal-root .party-pick ', ids = () => $$(pick + '[data-act="partyPreset"]').map(e => e.dataset.a1).join();
+    await step('road gate: ready-made parties: last, strongest with a healer, rested, none; all always there, one lit', async () => {
+      await toEmbark({ bench: 5 }); const pick = '#modal-root .party-pick ', ids = () => $$(pick + '[data-act="partyPreset"]').map(e => e.dataset.a1 + (e.disabled ? '-' : '')).join();
       const lit = () => $$(pick + '[aria-pressed="true"]').map(e => e.dataset.a1 || 'none').join(), tap = id => $(pick + '[data-a1="' + id + '"]').click();
       const cls = ['knight', 'reaver', 'witch', 'hunter', 'cantor', 'witch', 'alchemist', 'knight', 'hunter'], R = G.roster; G.last = null;
       R.forEach((h, i) => { h.cls = cls[i]; h.level = i < 4 ? 4 : i === 4 ? 3 : 1; h.stress = 0; h.affliction = null; });
-      render(); if (ids() !== 'strong') return 'nobody is tired, yet offered: ' + ids();
+      render(); if (ids() !== 'last-,strong,rested') return 'before the first trip: ' + ids();
+      tap('rested'); if (lit() !== 'rested') return 'rested is the same four, lit ' + lit();
       tap('strong'); if (partyIds().length !== 4 || !partyIds().includes(R[4].id) || lit() !== 'strong') return 'strongest: ' + partyIds() + ' lit ' + lit();
       if (!ranksBest(normParty())) return 'the strongest do not stand in their best ranks';
-      R.slice(0, 5).forEach(h => { h.stress = 80; }); render(); if (ids() !== 'strong,rested') return 'tired: ' + ids();
+      R.slice(0, 5).forEach(h => { h.stress = 80; }); render();
       tap('rested'); if (partyIds().some(id => heroById(id).stress) || lit() !== 'rested') return 'rested: ' + partyIds() + ' lit ' + lit();
       const last = [R[5].id, R[0].id, R[6].id, R[1].id]; G.last = { party: last, prov: {}, mission: 'exterior' }; render(); tap('last');
       if (UI.party.join() !== last.join() || lit() !== 'last') return 'last: ' + UI.party + ' lit ' + lit();
       const best = $('#modal-root .slot-info [data-act="bestRanks"]'); if (!best) return 'nobody says that they could stand better';
       best.click(); if (lit() === 'last' || !ranksBest(normParty())) return 'best ranks';
-      R[0].resting = true; render(); if (ids().includes('last')) return 'the last party is offered while one of them rests'; R[0].resting = false;
+      R[0].resting = true; render(); if (ids() !== 'last-,strong,rested') return 'the last party is offered while one of them rests: ' + ids(); R[0].resting = false;
       $(pick + '[data-act="clearParty"]').click(); return (!partyIds().length && lit() === 'none') || 'none: ' + lit();
+    });
+    await step('road gate: ready-made parties have somebody for the front, also when that hero is a little more tired', async () => {
+      await toEmbark({ bench: 1 }); const cls = ['cantor', 'witch', 'witch', 'hunter', 'knight'], set = (st, lv) => G.roster.forEach((h, i) => {
+        h.cls = cls[i]; h.level = i === 4 ? 0 : lv; h.stress = i === 4 ? st : 5; h.affliction = null; h.weapon = h.armor = h.skill = 0; });
+      G.last = null; const k = G.roster[4].id, out = [];
+      set(26, 1); if (restedParty()[0] !== k) out.push('rested without the knight'); if (strongestParty()[0] !== k) out.push('strongest without the knight');
+      set(26, 5); if (strongestParty()[0] !== k) out.push('a strong party without a front');
+      set(120, 1); if (restedParty().includes(k)) out.push('a worn out knight among the rested');
+      set(26, 1); UI.party = G.roster.slice(0, 4).map(h => h.id); bestRanks(); if (!/Rank \d is weak/.test($('#modal-root .slot-info').textContent)) out.push('nobody says that a rank is weak');
+      while (G.roster.length < 16) G.roster.push(newHero('reaver')); const W = /** @type {any} */ (window), real = W.rankFit; let asked = 0; // counted, not timed
+      W.rankFit = (...a) => { asked++; return real(...a); }; try { restedParty(); } finally { W.rankFit = real; }
+      if (!asked || asked > 400) out.push(`choosing one party looked at a hero in a rank ${asked} times`); return !out.length || out.join('; ');
+    });
+    await step('road gate: the chosen party stays: closed and opened, reloaded, with one hero away; a lost party gives a new one', async () => {
+      await toEmbark({ bench: 5 }); const R = G.roster, last = R.slice(0, 4).map(h => h.id), mine = [R[6].id, R[1].id, R[5].id, R[2].id], see = () => UI.party.join();
+      G.last = { party: last, prov: {}, mission: 'exterior' }; clearParty(); mine.forEach((id, i) => { pickSlot(i); putHero(id); });
+      if (see() !== mine.join()) return 'could not choose: ' + see();
+      closeModal(); gotoEmbark(); if (see() !== mine.join()) return 'reset when opened again: ' + see();
+      const kept = normalizeSave(JSON.parse(JSON.stringify(G))); if (!kept || kept.party.join() !== mine.join()) return 'not in the save';
+      R[1].resting = true; gotoEmbark(); if (see() !== [mine[0], null, mine[2], mine[3]].join()) return 'one away: ' + see();
+      R[1].resting = false; gotoEmbark(); if (see() !== mine.join()) return 'back again: ' + see();
+      partyPreset('last'); closeModal(); gotoEmbark(); if (see() !== last.join()) return 'Last did not stay: ' + see();
+      clearParty(); gotoEmbark(); if (partyIds().length) return 'None did not stay';
+      G.party = [...mine]; G.last = null; G.roster = R.filter(h => !mine.includes(h.id)); gotoEmbark(); return partyIds().length === 4 || 'no new party: ' + see();
     });
     await step('road gate: the page stays where it is under a tap; no visitor or builder rows', async () => {
       await toEmbark(); if ($('#modal-root .vembark :is([data-act="villageVisit"],[data-act="hubBuild"])')) return 'a reminder row';
@@ -330,7 +355,8 @@
             if (!await waitFor(() => { const p = heroPose({}, u.hero.cls, 0, { act: u.act }); if (p && p.strike > 0 && p.strike < .5) wound = true;
               return over; }, 15000)) return kind + ': the turn did not end'; }
           if (!wound || !(at >= 2 && at < 2.5)) return `${kind}: wound up ${wound}, the damage came at ${at}`;
-          if (u.act || u.lunging || Math.hypot(u.x - u.homeX, u.y - u.homeY) > 2) return kind + ': he did not come back to rest';
+          // the turn may end a frame before his arm is down
+          if (!await waitFor(() => !u.act && !u.lunging && Math.hypot(u.x - u.homeX, u.y - u.homeY) <= 2, 500)) return kind + ': he did not come back to rest';
         } return true;
       } finally { Object.assign(W, { damageUnit: real.d, endTurn: real.e, pressOn: real.on }); }
     });
