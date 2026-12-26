@@ -38,7 +38,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const s=scene(),m=mission(),survivors=partyHeroes(),ext=isExterior(); s.ended=true; s.busy=false; hint('');
  const bet=wagerLeave(),lostLine=!success&&!retreated?forfeitSpoils():''; // a wipe (road or estate) leaves every carried spoil behind
  const backHome=lostLine?'':returnPack(); // otherwise the unused pack goes back on the storehouse shelves
- const {reward,posted,first}=finishRewards(m,ext,success);
+ const {reward,posted,first,bonus}=finishRewards(m,ext,success);
  const totalGold=EXP.gold+reward;
  G.gold+=totalGold; G.crests+=EXP.crests; G.busts+=EXP.busts;
  G.stats=G.stats||{expeditions:0,goldEarned:0,retreats:0,wipes:0};
@@ -77,7 +77,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    <div class="sum-gains"><b class="gold">${Tx('+{totalGold} gold',{totalGold})}</b><b class="crest">◆ ${
      Txn(EXP.crests,'+{n} crest','+{n} crests')}</b><b class="bust">♟ ${Txn(EXP.busts,'+{n} bust','+{n} busts')}</b>${
      EXP.relics?`<b>✦ ${Txn(EXP.relics,'{n} relic','{n} relics')}</b>`:''}</div>
-   <p class="small">${goldSub}</p>
+   <p class="small">${goldSub}</p>${bonus}
    <p class="small" style="margin-top:4px">${summaryMetaLine(ext)}</p>
    ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
    <div class="sum-heroes">${heroRows.join('')}</div>
@@ -127,21 +127,30 @@ function returnPack(){ const back=[],lost=[];
   if(put)back.push(put+' '+PROVISIONS[k].n); if(n>put)lost.push((n-put)+' '+PROVISIONS[k].n); }
  return [back.length?Tx('Returned to the storehouse: {x}',{x:back.join(', ')}):'',
   lost.length?Tx('No room left for: {x}',{x:lost.join(', ')}):''].filter(Boolean).join('<br>'); }
-/* Apply victory rewards, exterior depth bonuses and quest progression. */
+/* Apply victory rewards, exterior depth bonuses (`bonus` = their line on the summary) and quest progression. */
 function finishRewards(m,ext,success){
- let reward=0,bonusCrests=0,bonusBusts=0,posted=[],first=null;
+ let reward=0,bonus='',posted=[],first=null;
  if(success){
   if(ext){
-   const b=exteriorDepthBonus(extStepsWalked());
-   bonusCrests=b.crests; bonusBusts=b.busts;
-   EXP.crests+=bonusCrests; EXP.busts+=bonusBusts;
+   const n=extStepsWalked(),b=exteriorDepthBonus(n);
+   const x=[b.crests?`+${b.crests} ◆`:'',b.busts?`+${b.busts} ♟`:''].filter(Boolean).join(' ');
+   EXP.crests+=b.crests; EXP.busts+=b.busts;
+   if(x)bonus=`<p class="small">${Tx('Found on the long walk, {n} crossroads up the road: {x}',{n,x})}</p>`;
    if(extStepsWalked()>=1){ G.missionsDone++; posted=questExpeditionDone(false,!!EXP.foundHere); }
   }else{
    reward=missionReward(m,EXP.locScale||null); first=claimFirstClear(m); G.missionsDone++; posted=questExpeditionDone(missionLocation(m).id);
   }
  }
- return {reward,posted,first};
+ return {reward,posted,first,bonus};
 }
+/** The heroes who died on this expedition, by name, with how they fell (the week has not turned yet). */
+function fallenRows(){ return G.graveyard.filter(d=>d.week===G.week).map(d=>`<div class="sum-hero sum-fell">
+  <div class="sh-top"><span>† <b>${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span>
+  <span class="small">${esc(d.cause||Tx('Nobody saw how.'))}</span></div></div>`); }
+/** One quirk gained on the way home: that it is new, its name and what it does. */
+function newQuirkHTML(k){ const q=quirkObj(k),pos=!!byKey(QUIRKS_POS,k);
+ return `<div class="sh-quirk"><span class="tag ${pos?'pos':'neg'}">${pos?Tx('New strength: {q}',{q:quirkName(k)})
+  :Tx('New flaw: {q}',{q:quirkName(k)})}</span><span class="small">${(q||{}).d||''}</span></div>`; }
 /** XP each survivor earns: the battles won this run (EXP.winXp, by fight pay), plus xpWin for a camp, objective or boss, and
     xpBoss for a location boss beaten for the first time (`seal`; a rematch pays like any quest). */
 function expeditionXp(success,seal=false){ const T=TUNE.expedition,won=Math.round(EXP.winXp||0);
@@ -166,16 +175,15 @@ function finishHeroRows(survivors,success,seal=false){
   const cu=catchUpXp(mission(),earnedLevel(st0),success,xpGain); h.xp+=xpGain+cu;
   const up=levelReady(h)&&!(levelForXp(st0.xp)>h.level); // newly ready: the player raises the level in the Roster
   if(up)notes.push(Tx('{h} is ready for Level {x}: raise it on their page in the Roster.',{...heroTF(h),x:h.level+2}));
-  h.hp=maxHp(h);
   if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
    if(addQuirk(h,q))gained.push(q.key); }
   if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(
     Tx('{h} shakes off {moodName}.',{...heroTF(h),moodName:moodName(h.affliction)}));h.affliction=null;}
-  h.virtue=null;
+  h.virtue=null; h.hp=maxHp(h); // after the new quirk: it may change the most HP they can have
   // summary row: bust, level XP track, labeled stress bar with coloured delta, new quirks as chips
   const s1=Math.round(h.stress),d=s1-st0.stress,dc=d<0?'down':d>=50?'up hi':d>0?'up':'';
   const xpLine=wasMax?'':xpGain?` · ${Tx('+{x} XP{x2}',{x:xpGain+cu,x2:cu?` ${Tx('({cu} learned from others)',{cu})}`:''})}`:` · ${
-    Tx('No XP: no battle won')}`;
+    Tx('No XP')}`;
   heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
    <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}${up?` · <b class="gold">${Tx('Level {x} ready!',{x:h.level+2})}</b>`:''}</span></div>
     <div class="sh-stress"><span class="sh-lbl">↯ ${
@@ -183,8 +191,11 @@ function finishHeroRows(survivors,success,seal=false){
       Tx('Stress {s1} of 200',{s1})}"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
      <span class="sh-delta ${dc}">${st0.stress} → ${s1} (${d>0?'+':''}${d})</span></div>
     ${sumXpHTML(h,st0.xp)}
-    <div>${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:''}${gained.map(n=>{const pos=byKey(QUIRKS_POS,n);return `<span class="tag ${pos?'pos':'neg'}" title="${(quirkObj(n)||{}).d||''}">${pos?'+':'−'} ${quirkName(n)}</span>`;}).join('')}</div></div></div>`); });
- return {notes,heroRows};
+    <div>${h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:''}${
+    gained.map(newQuirkHTML).join('')}</div></div></div>`); });
+ if(survivors.length&&!xpGain)notes.unshift(isExterior()?Tx('No XP: heroes learn from battles won, and from riding home from a camp.')
+  :Tx('No XP: heroes learn from battles won, and from a quest completed.'));
+ return {notes,heroRows:[...heroRows,...fallenRows()]};
 }
 /* Campaign-complete recap: presentation of data the campaign already keeps. */
 /** The summary line of a beaten location boss: how many of the seals the final boss asks for are held. */

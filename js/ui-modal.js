@@ -149,12 +149,13 @@ function setMutedSetting(v){ applyMute(v); showSettings(); }
 /* Gentle first-expedition guidance: contextual, once each, never blocking.
    Persisted additively in the save (G.tut / G.tutDone); legacy seen* flags
    count as already taught. Turn it off any time in Settings. */
-function tut(key,text){ if(!G||G.tutDone||settings().tutOff)return false;
+/** `here` = about the place where the party stands: it goes when they walk on. */
+function tut(key,text,here=false){ if(!G||G.tutDone||settings().tutOff)return false;
  G.tut=G.tut||{};
  if(G.tut[key])return false;
  if(key==='combat'&&G.seenCombat)return false;
  if(key==='curio'&&G.seenCurio)return false;
- G.tut[key]=true; save(); guide(text); return true; }
+ G.tut[key]=true; save(); guide(text,here); return true; }
 /** Help, second half: death, controls, the ways home and fleeing. */
 function helpMoreHTML(){ return `<p style="margin:8px 0">${
    Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '
@@ -194,7 +195,8 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'a <b>seal</b>.')}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">A week</b> passes with every expedition, and the builders finish one job in it: a new house, an upgrade, or a '
-     +'worksite. Give them work before you march. Heroes learn from the battles they win: raise their level on their '
+     +'worksite. Give them work before you march. Heroes earn XP from the battles they win, and more for '
+     +'riding home from a camp or completing a quest (not after a Signal Flare or a retreat): raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
      +'stands you may also spend a week at home. Now and then <b>somebody waits</b> at the Notice Board, or by the gate fire, with a choice '
@@ -203,7 +205,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
    Tx('<b class="gold">Camps are your checkpoints.</b> From camp to camp lead <b>two ways</b> that cross: a '
      +'long calm one, which burns the lantern down, and a short one with foes, who hold the better spoils. A dotted turning costs '
      +'one crossroads more and ends at a stash or a lean-to. The map (M) shows as much of it as the lantern lights, and keeps what '
-     +'you have seen. Rest by the fire once (it closes most wounds, eases stress and relights the lantern), use oil '
+     +'you have seen. Rest by the fire once (it closes most wounds, eases stress and gives back a little light), use oil '
      +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the road with an offer: light, a map, a path, a wager. '
      +'Take it or walk on. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
@@ -236,8 +238,8 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
-     +'at a camp, and resting by its fire relights the lantern to at least '
-     +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,
+     +'at a camp, and resting by its fire adds {restTorchGain}, or brings the lantern '
+     +'up to {restTorchFloor} (still Dim).',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
       far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})}</p>
  ${helpMoreHTML()}
  ${uiPageFoot(Tx('Understood'))}`,'showHelp'); }

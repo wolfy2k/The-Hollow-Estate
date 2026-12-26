@@ -12,10 +12,10 @@ const upMax=u=>u.open?(TUNE.shop.gearCap>0?Math.max(0,TUNE.shop.gearCap-2):Infin
 // d = what every level gives; next(l) = what buying level l+1 gives, with its real number (shown instead of d)
 const UPGRADES=[
  {id:'smith',img:'place-smith',n:Tx('Blacksmith'),d:
-   Tx('Raises the weapon & armour limit by 1.'),next:l=>Tx('weapon & armour up to level {n}.',{n:l+3}),open:1,
+   Tx('Raises the weapon & armour limit by 1.'),next:l=>Tx('weapon & armour up to +{n}.',{n:l+3}),open:1,
   cost:l=>({crests:openCost(l,[4,8,13,26,43])})},
  {id:'guild',img:'place-guild',n:Tx('Guild Hall'),d:
-   Tx('Raises the skill training limit by 1.'),next:l=>Tx('skill training up to level {n}.',{n:l+3}),open:1,
+   Tx('Raises the skill training limit by 1.'),next:l=>Tx('skill training up to +{n}.',{n:l+3}),open:1,
   cost:l=>({busts:openCost(l,[4,9,13,26,41])})},
  {id:'tavern',img:'place-tavern',n:Tx('Tavern'),d:
    Tx('+1 drinking slot per week, drinks −{discount}g.',{discount:TUNE.relief.tavern.discount}),cost:l=>({crests:[3,6,21][l]})},
@@ -29,6 +29,8 @@ const UPGRADES=[
  {id:'sanitarium',img:'place-sanitarium',n:Tx('Sanitarium'),
   d:Tx('+1 bed per week, cures −{affDiscount}g, quirks −{quirkDiscount}g.',{affDiscount:TUNE.relief.sanitarium.affDiscount,quirkDiscount:TUNE.relief.sanitarium.quirkDiscount}),
   cost:l=>({crests:[1,3,22][l],busts:[1,3,22][l]})}];
+/** House levels as players see them: a new house is level 1 (G.upgrades counts from 0). */
+const shownHouseLevel=id=>(G.upgrades[id]||0)+1;
 /** A price in words; with the `full` one beside a lower one, each part that has come down shows both. */
 function costStr(c,full=c){ return Object.entries(c)
  .map(([k,v])=>k==='gold'?wasNow(full[k]+'g',v+'g'):wasNow(full[k],v)+' '
@@ -43,7 +45,8 @@ function buyUpgrade(id){ const u=UPGRADES.find(x=>x.id===id),lvl=G.upgrades[id];
  const cost=upCost(u); if(!canAfford(cost))return;
  Object.entries(cost).forEach(([k,v])=>G[k]-=v); villageJobStart({id,up:true}); SFX.coin(); save();
  popRes(...Object.keys(cost)); const now=villageDoneNow(); closeModal(); render(); if(now)villageHouseView(id); else villageJobShow(id);
- toast(now||`−${costStr(cost)} · ${Tx('The builders start on the {house}: level {x} next week',{house:vBuildOf(id).n,x:lvl+1})}`); }
+ toast(now||`−${costStr(cost)} · ${Tx('The builders start on the {house}: level {x} next week',
+  {house:vBuildOf(id).n,x:shownHouseLevel(id)+1})}`); }
 /** Upgrades of standing buildings that can be bought now (Notice Board, the ◆ mark on each house label).
     None while the builders are busy. */
 function upgradesReady(){ if(villageBusyWhy())return []; const h=villageHouses();

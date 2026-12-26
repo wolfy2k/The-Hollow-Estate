@@ -120,8 +120,9 @@ function campArrivalFx(room,isBest){
  if(found)discoveryFx(found);
  scene().levelPulse=true; updateHUD(); // the top bar's camp track flashes its new level once
  hint(found?'':boardHint(room)||(EXP.torch<TUNE.torch.bright&&!last
-  ?Tx('The lantern is low — rest by the fire to relight it, or burn oil. Or ride home before the next crossroads'):''));
- tut('camp',Tx('A camp. Rest by the Fire, once per camp: it closes most wounds, calms and relights the lantern. Food works here too.'));
+  ?Tx('The lantern is low — rest by the fire for a little light, or burn oil. Or ride home before the next crossroads'):''));
+ tut('camp',Tx('A camp. Rest by the Fire, once per camp: it closes most wounds, calms, and gives back a little light. '
+  +'Food works here too.'),true);
 }
 /** Summary-screen prefix: "Camp N reached (new best!)" — best camp of the whole campaign as context. */
 function campSummaryLine(){
@@ -200,7 +201,7 @@ async function restAtCamp(){
  if(EXP&&!EXP.over){ updateHUD(); save(); }
  if(EXP&&!EXP.over&&!atLastCamp())tut('campNext',
    Tx('Now ride the carriage home with your spoils, or press on: every camp pays more than the last. But if the party falls, everything '
-     +'carried is lost.'));
+     +'carried is lost.'),true);
 }
 /** A Quiet Track: a stop with nothing on it. */
 function isQuietTrack(r){ return !!r&&r.type==='empty'; }

@@ -108,7 +108,7 @@ function needsHouses(hs){ const r=[];
   if(!can.length)continue; const open=can.flatMap(h=>FORGE_KEYS[b].filter(k=>!heroUpWhy(h,k)).map(k=>heroUpCost(h,k)));
   r.push(houseNeed(b,`${what(nHeroes(can.length))} · ${Tx('from {x}g',{x:Math.min(...open)})}`)); }
  for(const u of upgradesReady())r.push(houseNeed(u.id,`${
-   Tx('Upgrade to level {x}',{x:G.upgrades[u.id]+1})} · ${resStr(upCost(u))}`,
+   Tx('Upgrade to level {x}',{x:shownHouseLevel(u.id)+1})} · ${resStr(upCost(u))}`,
   {up:1,cost:resStr(upCost(u))}));
  return r; }
 /** Gold to spend elsewhere: buildings you can afford, spare trinkets someone can wear, curios you can pay for. */
@@ -142,12 +142,34 @@ function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }
-/** The body of the Notice Board: what cannot wait (a visitor, urgent tiles), the notices, then "What you can do": each house's
+/** The one piece of advice on the Notice Board: the first thing about this village that would make the next expedition safer. */
+function boardAdvice(){ const ready=G.roster.filter(heroReady),hs=villageHouses(),best=pathBest(),S=TUNE.stress;
+ if(ready.length<4)return G.coach.length&&G.roster.length<rosterCap()
+  ?Tx('An expedition needs four heroes. Hire at the Stagecoach before you open the Road Gate.')
+  :Tx('Four heroes march, no fewer. Let the others finish their rest first.');
+ const four=strongestParty().map(heroById).filter(Boolean),worn=four.filter(h=>h.stress>=S.near).sort((a,b)=>b.stress-a.stress)[0];
+ if(worn)return ready.length>4&&ready.some(h=>!four.includes(h)&&h.stress<S.near)
+  ?Tx('{h} carries {x} stress. Leave them at home this week and take somebody calmer.',{...heroT(worn),x:Math.round(worn.stress)})
+  :Tx('{h} carries {x} stress, and nobody calmer is ready. A short expedition is wiser than a long one.',
+    {...heroT(worn),x:Math.round(worn.stress)});
+ const ids=four.map(h=>h.id),fair=fairStart(ids,best);
+ if(four.length===4&&fair<best)return fair<0?Tx('The road is hard for your best four. Better gear and higher levels come first.')
+  :fair?Tx('Camp {best} is still a hard start for your best four. Start at Camp {x}, or improve their gear first.',{best,x:fair})
+  :Tx('Camp {best} is still a hard start for your best four. Start at the village edge, or improve their gear first.',{best});
+ if(villagePlansReady().length||upgradesReady().length)
+  return Tx('The builders are idle. Give them a job before you march: it is done when the week turns.');
+ const r=restockPlan(); if(hs.shop&&!r.full&&r.cost)
+  return Tx('The storehouse is short of the usual road pack. Restock at Supplies before you march.');
+ if(forgeCan('smith').length)return Tx('There is gold to spare. Better weapons and armour make the next camps easier.');
+ return best?Tx('Your best four are fit for Camp {best}. Every camp beyond it pays more than the last.',{best})
+  :Tx('Reach the first camp and ride home from it: heroes learn from that too.'); }
+/** The body of the Notice Board: advice, what cannot wait (a visitor, urgent tiles), the notices, then "What you can do": each house's
  *  offer and gold to spend. No foot: Embark is in the bar right below it. */
 function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.filter(g=>g.hot||g.k==='visit');
  const sec=(t,h)=>`<h4 class="vb-sec">${t}</h4><div class="vb-needs">${h}</div>`,rest=tiles.filter(g=>!now.includes(g));
  const more=rest.map(needTileHTML).join('')+needUpsHTML(ups);
- return `${now.length?sec(Tx('Needs you now'),now.map(needTileHTML).join('')):''}${notices}${
+ return `<p class="small vb-advice"><b>${Tx('Advice')}</b> ${boardAdvice()}</p>${
+  now.length?sec(Tx('Needs you now'),now.map(needTileHTML).join('')):''}${notices}${
   more||!now.length?sec(Tx('What you can do'),more
    ||`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`):''}`; }
 /** A quest's goal in a few words (the line under its card). */

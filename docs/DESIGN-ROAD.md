@@ -17,7 +17,8 @@
   Neither may become the only answer: check both (`--boards=dodge`, `--boards=fight`) after changing a number here.
 - A run saved on the older road goes on from its next crossroads on the new one (`expandCrossroadsOn`); a kept departure signpost without `map.laid` is rolled anew.
 - `G.path.best` = furthest camp ever reached, the player's score; it never drops (wipe, flare, retreat all keep it). Runs continue from
-  `best` by default; the embark picker can start from scratch or any lower camp. Only arriving at a camp beyond `best` bumps it,
+  `best` by default; the embark picker can start from scratch or any lower camp. Where that start is Hard or Brutal for the party the picker says so
+  and offers the furthest camp that is Fair or easier, one tap away (`startWarnHTML`, `fairStart`; owner 2026-12-26: the default stays, the warning is clear). Only arriving at a camp beyond `best` bumps it,
   grants `newBestCrests` and can offer a discovery board.
 - **The camp number sets everything (owner 2026-12-23).** Camp N pays `campPay` 250 + `campPayStep` 40 x N gold on arrival (`campPay(c)`), into
   the pack, the same for every party; the foes, the gold of a won fight and the finds beyond it grow with the same number (`extScaleAt`).

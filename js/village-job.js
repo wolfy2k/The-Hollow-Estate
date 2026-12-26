@@ -21,6 +21,8 @@ function villageJobAt(id){ const j=villageJob(); return j&&j.id===id?j:null; }
 function villageSiteId(){ const j=villageJob(); return j&&!j.up?j.id:''; }
 /** Everything that takes room on the grid: the standing houses and the building site. A copy: write through villagePlace. */
 function villageSites(){ const v=villageData(),j=v.job; return j&&j.x!=null?{...v.houses,[j.id]:[j.x,j.y]}:{...v.houses}; }
+/** Said wherever a job is chosen, before anything is paid. */
+const BUILDERS_RULE=Tx('The builders do one job a week: a new house, an upgrade or a worksite.');
 /** Why no other paid work can start now ('' = the builders are free). */
 function villageBusyWhy(){ return villageJob()?Tx('The builders are busy until next week')
  :visitMass()?Tx('The builders are at mass until next week'):''; }
@@ -47,12 +49,12 @@ function villagePlansReady(){ return villageBusyWhy()?[]:villagePlans().filter(b
 /* ---- What shows the job ---- */
 /** What was finished when the week turned, until the village has shown it ('' = nothing). */
 function villageDoneText(){ const d=villageData().done; if(!d)return ''; const house=vWordsOf(d.id).n;
- return d.up?Tx('The builders have finished: the {house} is now level {x}.',{house,x:G.upgrades[d.id]})
+ return d.up?Tx('The builders have finished: the {house} is now level {x}.',{house,x:shownHouseLevel(d.id)})
   :WORKSITES[d.id]?Tx('The builders have finished: the {house} stands. Open it to give it work.',{house})
   :Tx('The builders have finished: the {house} stands.',{house}); }
 /** The job as a line for the Notice Board ('' = the builders are free). */
 function villageJobText(){ const j=villageJob(); if(!j)return ''; const house=vWordsOf(j.id).n;
- return j.up?Tx('The builders are at work on the {house}: level {x} next week.',{house,x:G.upgrades[j.id]+1})
+ return j.up?Tx('The builders are at work on the {house}: level {x} next week.',{house,x:shownHouseLevel(j.id)+1})
   :Tx('The builders are at work on the {house}: it stands next week.',{house}); }
 /** Toast: the builders were given a new house or worksite. */
 function villageStartText(id,cost){

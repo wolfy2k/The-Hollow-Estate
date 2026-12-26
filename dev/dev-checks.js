@@ -351,6 +351,16 @@
       gotoEmbark(); UI.mission = 'exterior'; for (let i = 0; i < 30; i++) adjProv('bandage', 1);
       return (UI.prov.bandage === PROVISIONS.bandage.max && UI.prov.food === 0) || 'pack ' + UI.prov.bandage + '/' + UI.prov.food;
     });
+    await step('Road Gate: a restock leaves nothing to complain about; a start too hard names the furthest fair one, one tap away', async () => {
+      await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 5000; restockProv();
+      G.path.best = 12; G.roster.forEach(h => { h.level = 0; h.weapon = 0; h.armor = 0; h.stress = 0; }); UI.startCamp = null; gotoEmbark(); UI.mission = 'exterior'; render();
+      const note = $('.store-note'), warn = () => $('.sp-warn'); if (note) return 'after a restock: ' + note.textContent;
+      if (startCampChoice() !== 12 || !warn()) return 'best camp not preselected, or no warning';
+      const at = fairStart(partyIds(), 12), b = /** @type {HTMLElement} */ (warn().querySelector('[data-act="pickStart"]')); b.click();
+      if (at >= 12 || startCampChoice() !== at || warn()) return `fair start ${at}, chosen ${startCampChoice()}`;
+      if (!/hard start/.test(boardAdvice())) return 'advice: ' + boardAdvice(); G.roster[0].stress = 90;
+      if (!/90 stress/.test(boardAdvice())) return 'advice for a strained hero: ' + boardAdvice(); closeModal(); return true;
+    });
     await step('economy: a restock the purse cannot cover says so', async () => {
       await toHub({ empty: 1 }); villageRaise('shop', 0, 0); G.store = normalizeStore({}); G.gold = 20; render(); villageModal('shop');
       const b = $('#modal-root [data-act="restockProv"]').textContent; restockProv(); const t = $('#toast').textContent;

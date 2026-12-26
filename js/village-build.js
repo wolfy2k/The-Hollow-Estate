@@ -14,10 +14,11 @@ let _vAt=/** @type {[number,number,boolean]|null} */(null);
 let _vBy='mouse';
 document.addEventListener('pointerdown',e=>{ _vBy=e.pointerType==='mouse'?'mouse':'touch'; },true);
 document.addEventListener('keydown',()=>{ _vBy='key'; },true);
-/** Build mode's cells of the bottom bar: Done, Add / Cancel and Demolish. Demolish is always there, disabled until a house is selected;
+/** Build mode's cells of the bottom bar: Done, Add and Demolish; with a plan in hand no Done (it would throw the
+ *  plan away), only Cancel. Demolish is always there, disabled until a house is selected;
  *  on the building site it calls the builders off. */
 function villageToolsHTML(){ const b=UI.vPlace,sel=!b&&UI.vSel;
- return pouchBtn({act:'villageBuild',main:true,art:barIcon('check'),name:Tx('Done')})
+ return (b?'':pouchBtn({act:'villageBuild',main:true,art:barIcon('check'),name:Tx('Done')}))
   +(b?pouchBtn({act:'villageCancelPlace',art:barIcon('close'),name:Tx('Cancel')})
    :pouchBtn({act:'villagePlanList',pressed:!!UI.vTray,attrs:`aria-expanded="${!!UI.vTray}"`,art:barIcon('plus'),
      name:Tx('Add'),aria:Tx('Add building')}))
@@ -59,7 +60,8 @@ function villageTrayHTML(){ return villageTrayPlans().map(p=>{ const no=p.why||(
 /** The status line while the tray is open: whether there is anything to pick, and if not, what comes first. */
 function villageTrayStatus(){ const p=villageTrayPlans()[0]; if(villageJob())return villageJobText();
  if(visitMass())return villageBusyWhy(); if(visitNote('build'))return visitNote('build');
- return p.built||p.why?Tx('Nothing more to raise for now'):!p.short?Tx('Pick a building to raise')
+ return p.built||p.why?Tx('Nothing more to raise for now'):!p.short?villageTrayPlans().some(q=>q.c&&!q.built)
+   ?Tx('Pick one: the builders do one paid job a week'):Tx('Pick a building to raise')
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
 function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'),bar=villageBarHTML(),f=/** @type {HTMLElement} */(document.activeElement);
  const act=b&&b.contains(f)&&f.dataset.act; if(b)b.innerHTML=bar; if(act)vKeyFocus(`#vdock [data-act="${act}"]`);
@@ -97,9 +99,9 @@ function villageDemolishAsk(){ const id=UI.vSel,b=id&&vBuildOf(id),x=b&&b.up?G.u
  if(worksIsSite(id))return worksDemolishAsk(id);
  if(!b)return; SFX.click();
  confirmModal(x?Tx('Demolish the {house}? You keep its charter and its upgrades: raise it again for free and it returns at level {x}.',
-  {house:b.n,x}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
+  {house:b.n,x:x+1}):Tx('Demolish the {house}? Its charter stays with you, so raising it again costs nothing.',{house:b.n}),()=>{
   if(villageDemolish(id)){ UI.vSel=null; SFX.creak(); SFX.fall(); renderVillage(); toast(
-    x?Tx('You pulled down the {house}. You keep the charter and level {x}.',{house:b.n,x})
+    x?Tx('You pulled down the {house}. You keep the charter and level {x}.',{house:b.n,x:x+1})
      :Tx('You pulled down the {house}. You keep the charter.',{house:b.n})); } },Tx('Demolish')); }
 function villageGateLock(){ SFX.deny(); toast(Tx('The Road Gate is part of the road. It cannot be moved or demolished.')); }
 /** Pointer position as grid cells (0,0 = top-left cell of the build grid). */

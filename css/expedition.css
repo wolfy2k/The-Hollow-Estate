@@ -331,6 +331,8 @@ body.reduce-motion .skill-card.hot:not(.sel)::before{animation:none;opacity:.36}
 .sum-hero{display:flex;gap:12px;align-items:center;padding:9px 0}
 .sum-hero .portrait{width:48px;height:62px}
 .sh-main{flex:1;min-width:0}
+.sh-quirk{display:flex;flex-wrap:wrap;align-items:baseline}
+.sum-fell .sh-top{flex:1}.sum-fell b{color:#ffab9e}
 .sh-top{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;align-items:baseline}
 .sh-stress,.sh-xp{display:flex;align-items:center;gap:8px}
 .sh-lbl{font-family:Cinzel,serif;font-size:calc(11px*var(--ts,1));color:var(--dim);min-width:calc(72px*var(--ts,1));white-space:nowrap}
@@ -488,6 +490,12 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  #action-bar .belt+.act-card::before{display:none} /* the belt is on its own row */
  #action-bar .walk-belt .pouch{width:52px;min-width:44px}
  #action-bar .walk-belt .way,#action-bar .walk-belt:not(:has(.way)) .pouch{flex:1 1 0;min-width:0;padding:1px 2px}
+ /* "Comfortable fight": one line where two ways stand side by side, two lines under a smaller icon where three do */
+ .way .pouch-l{white-space:normal;text-align:center;letter-spacing:0}
+ #action-bar .walk-belt:has(.way:nth-child(3)) .way{gap:1px}
+ .walk-belt:has(.way:nth-child(3)) .way:not(.ask) .bi{width:18px;height:18px}
+ .walk-belt:has(.way:nth-child(3)) .way .pouch-l{font-size:calc(10px*var(--ts,1))}
+ .ts-big .walk-belt:has(.way:nth-child(3)) .way .pouch-l{font-size:calc(9px*var(--ts,1))}
  :is(.walk-belt,.side-belt) .bi{width:23px;height:23px}
  /* four ways or large text: supplies are icon and count, and an unknown way is its big question mark, so no word is ever cut */
  .walk-belt:has(.way:nth-child(4)) .pouch-l,.ts-big .walk-belt .pouch-l{letter-spacing:0}

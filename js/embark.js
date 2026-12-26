@@ -84,10 +84,17 @@ function pathBest(){ return Math.max(0,Math.floor((G.path&&G.path.best)||0)); }
 function startCampChoice(){ return clamp(UI.startCamp==null?pathBest():UI.startCamp,0,pathBest()); }
 function pickStart(n){ UI.startCamp=clamp(+n||0,0,pathBest()); SFX.click(); render(); }
 function stepStart(d){ pickStart(startCampChoice()+(+d||0)); }
-/** A line when the road beyond start camp c is far below or above heroes ids (the foot of the window names the fit). */
+/** A line when the road beyond start camp c is far below heroes ids (startWarnHTML: when it is above them). */
 function startTip(c,ids){ const f=roadFitAt(ids,c); if(!f)return '';
- return c>0&&f.label===FIT_LABELS[3]?Tx('Far above this party: a lower camp or better gear first.')
-  :c<pathBest()&&fitLesson(f)<.5?Tx('The first fights are easy for this party and teach it little (few XP).'):''; }
+ return c<pathBest()&&fitLesson(f)<.5?Tx('The first fights are easy for this party and teach it little (few XP).'):''; }
+/** The furthest camp stays the default start (owner), so where its fights are Hard or worse for this party a line says so,
+    with a button to the furthest camp that is fair. */
+function startWarnHTML(c,ids){ const f=ids.length===4&&roadFitAt(ids,c),i=f?FIT_LABELS.indexOf(f.label):0; if(!f||i<2)return '';
+ const at=fairStart(ids,c),btn=at<0?'':uiBtn({size:'sm',act:'pickStart',a1:at,
+  label:at?Tx('Start at Camp {x}',{x:at}):Tx('Start at the village edge')});
+ return `<div class="sp-warn"><span class="fit-${i}">⚠ ${i>2?Tx('From here the fights are Brutal for this party.')
+  :Tx('From here the fights are Hard for this party.')} ${at<0?Tx('Better gear or higher levels would help.')
+  :at?Tx('Camp {x} is the furthest fair start.',{x:at}):Tx('Only the village edge is a fair start.')}</span>${btn}</div>`; }
 /** "Where to Start" (embark step 2): the start camp (one step at a time, or straight to the village edge / the best camp) and the
     ladder of the run from there: its camps and what each pays (ladderHTML). */
 function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=partyIds(),last=runLastCamp(cur),tip=startTip(cur,ids);
@@ -101,7 +108,7 @@ function startPickerHTML(){ const best=pathBest(),cur=startCampChoice(),ids=part
  const note=Tx('Every camp pays more: up to {sum} in all, plus the spoils of fights. You can ride home from any camp.',
   {sum:`<b class="gold">${gFmt(runPay(cur,last))}</b>`});
  return `<div class="panel start-picker"><div class="sp-row">${pick}${jumps}</div>
-  ${ladderHTML(cur)}
+  ${startWarnHTML(cur,ids)}${ladderHTML(cur)}
   <p class="small sp-note">${note}${best?'':` ${
    Tx('A camp you reach becomes a place to start from. Food and rest work at camps, oil anywhere.')}`}${tip?`<br>${tip}`:''}</p></div>`; }
 function embarkAgain(){ gotoEmbark(); startExpedition(); }
@@ -134,15 +141,15 @@ function provWarnings(m){ const sug=suggestedProv(m),w=[],ext=m.mode==='exterior
  return w; }
 /** Embark step 4: pack from the storehouse (bought at Supplies), or a way there when it is empty. */
 function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys.some(k=>(G.store[k]||0)>0);
- const short=keys.filter(k=>!(k==='flare'&&!extMode)&&(G.store[k]||0)<packMax(k)).map(k=>PROVISIONS[k].n);
+ const usual=suggestedProv(m),short=keys.filter(k=>(G.store[k]||0)<usual[k]).map(k=>PROVISIONS[k].n); // less than this trip usually needs
  const warn=empty?[]:provWarnings(m),toShop=uiBtn({size:'sm',label:Tx('Go to Supplies'),act:'embarkToSupplies',tone:empty?'':'quiet'});
- const full=fullPack(),sug=fitProv(suggestedProv(m)),isFull=eqProv(UI.prov,full),isSug=eqProv(UI.prov,sug);
+ const full=fullPack(),sug=fitProv(usual),isFull=eqProv(UI.prov,full),isSug=eqProv(UI.prov,sug);
  const same=eqProv(full,sug),hasAny=keys.some(k=>(UI.prov[k]||0)>0);
  const pick=(label,act,pressed,title)=>({label,act,pressed,title,size:'sm'});
  const head=`<div class="store-head emb-sec" id="prov-step"><h3 class="cz">4 · ${Tx('Pack')}</h3><span class="spacer"></span>
   ${empty?'':uiPick([...(same?[]:[pick(Tx('Suggested'),'applySuggestedProv',isSug,
     Tx('A sensible pack, leaving spare stock at home'))]),
-   pick(Tx('Full'),'packFull',isFull,Tx('Pack all available supplies up to the carry limit')),
+   pick(Tx('All that fits'),'packFull',isFull,Tx('Pack everything in the storehouse, up to the carry limit')),
    pick(Tx('None'),'clearProv',!hasAny,Tx('Unpack everything back to storehouse'))],Tx('Pack'),'pack-pick')}</div>`
   +`${warn.length?pgWhy('⚠ '+warn.join(' · ')):''}`;
  if(empty)return head+`<div class="panel"><p>${
@@ -159,7 +166,7 @@ function provStepHTML(m,extMode){ const keys=Object.keys(PROVISIONS),empty=!keys
      ${uiBtn({size:'sm',label:'+',act:'adjProv',a1:k,a2:'1',disabled:cnt>=cap,aria:Tx('Pack one more {item}',{item:p.n})})}</div></div>`;
   }).join('')}</div>
   ${short.length?`<div class="row store-note"><span class="small">${
-    Tx('Not a full pack in the storehouse: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
+    Tx('The storehouse has less than this expedition usually needs: {x}.',{x:short.join(', ')})}</span>${toShop}</div>`:''}`; }
 /** Beside the go button, two short lines: who is missing or how the foes match, then the one thing to mind most (levels, a strained hero),
     else what is packed. The heroes' own rows above say the rest. */
 function embarkInfoHTML(m,ids,strained,packed){ const pack=Txn(packed,'Pack: {n} item','Pack: {n} items'),cnt=ids.length;
