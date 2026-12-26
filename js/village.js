@@ -25,7 +25,7 @@ function villageGeo(){
  const geo={portrait,low,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
-  geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k<=best?.32:.08]); }
+  geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k>best?.08:k>best-2?.32:.17]); }
  const nu=nextUndiscovered();
  LOCATIONS.forEach((l,i)=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l),u=vCampU(camp);
   if(!(disc||(nu&&nu.id===l.id))||camp>K)return;
@@ -52,27 +52,31 @@ function villageLabelsApart(){ const w=$('#vworld'); if(!w||w.closest('.vport'))
    return q[0]>=min&&!put.some(o=>q[0]<o[2]+3&&q[2]>o[0]-3&&q[1]<o[3]+1&&q[3]>o[1]-1); };
   const t=tries.find(ok)||[0,0]; put.push(at(t)); if(t[0]||t[1])e.style.translate=`${t[0].toFixed(1)}px ${t[1].toFixed(1)}px`; }); }
 function villageHouseHTML(id,pos,cs){ const b=vBuildOf(id),sub=villageJobSub(id,villageSub(id)),up=villageUpMark(id);
- const job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
+ const rest=villageRestLine(id),job=villageJobAt(id),site=!!job&&!job.up; // a house on its building site has no smoke, forge or people yet
  const sx=site?0:vSmokeX(id),sm=sx?`<i class="vsmoke" style="left:${sx}%"></i><i class="vsmoke vs2" style="left:${sx}%"></i>`:'';
  const fg=id==='smith'&&!site?'<i class="vforge"></i>':'';
  return `<button class="vh${vSize(id)[0]===1?' v1':''}${UI.vSel===id?' sel':''}${vJobClass(id)}" data-act="villageHouse" data-a1="${id}"
   data-house="${id}"
   style="left:${(VMARGIN+pos[0])*cs}px;top:${(VMARGIN+pos[1])*cs}px;--z:${10+pos[1]};--vce:${vJobMs(id)}ms"
-  aria-label="${b.n}${sub.t?', '+sub.t:''}${up?', '+Tx('upgrade ready'):''}">
+  aria-label="${b.n}${sub.t?', '+sub.t:''}${rest?', '+rest:''}${up?', '+Tx('upgrade ready'):''}">
   <span class="vha">${villageHouseArtHTML(id)}${fg}${sm}${site?'':villageHouseFolkHTML(id)}</span>
-  <span class="vl">${villageLabelHTML(up+b.n,sub)}</span></button>`; }
-/** A map label: the name, then its subtitle (red when urgent). */
-function villageLabelHTML(name,sub){ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:''); }
+  <span class="vl">${villageLabelHTML(up+b.n,sub,rest)}</span></button>`; }
+/** Who rests in this house, for its label ('' = nobody): a line of its own, under what can be done there. */
+function villageRestLine(id){ const n=restingAt(id).length; return n?Tx('{rest} resting',{rest:n}):''; }
+/** A map label: the name, then its subtitle (red when urgent), then who rests there. */
+function villageLabelHTML(name,sub,rest=''){
+ return `<span>${name}</span>`+(sub.t?`<small${sub.warn?' class="warn"':''}>${sub.t}</small>`:'')
+ +(rest?`<small class="rest">☾ ${rest}</small>`:''); }
 function villageGateHTML(geo){ const cs=geo.cs,p=geo.portrait,sub=villageSub('gate');
  return `<button class="vgate" data-act="${UI.vBuild?'villageGateLock':'gotoEmbark'}" aria-label="${
    Tx('Road Gate, {x}',{x:sub.t.toLowerCase()})}"
   style="left:${(p?VMID-1:VE)*cs}px;top:${(p?VE+.35:VMID-1)*cs}px;width:${(p?2:1)*cs}px;height:${(p?1.15:2)*cs}px;z-index:${p?20:15}">
-  ${villageGateArt(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
+  ${villageGateArt(p)}${villageGateDress(p)}<span class="vl">${villageLabelHTML(Tx('Road Gate'),sub)}</span></button>`; }
 function villageCampHTML(c,geo){ const cs=geo.cs,ok=c.k<=geo.best,w=1.75*cs,h=1.2*cs;
  return `<button class="vcamp${ok?'':' dim'}" data-act="villageCamp" data-a1="${c.k}"
   style="left:${c.x*cs-w/2}px;top:${c.y*cs-h*.56}px;width:${w}px;height:${h}px;z-index:14"
   aria-label="${ok?Tx('Camp {k}, embark from here',{k:c.k}):Tx('Camp {k}, not reached yet',{k:c.k})}">${
-   villageCampArt(!ok)}<span class="vl">${
+   villageCampArt(c.k,geo.best)}<span class="vl">${
     Tx('Camp {k}',{k:c.k})}</span></button>`; }
 function villageLocHTML(o,geo){ const cs=geo.cs,{l,disc}=o,w=(disc?o.bw:1.58)*cs,h=(disc?o.bh:2.12)*cs,n=disc?destMissions(l.id).length:0;
  return `<button class="vloc${disc?'':' rumour'}" data-act="${disc?'villageLoc':'villageRumour'}" data-a1="${l.id}"
@@ -107,10 +111,12 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey()].join('|'); }
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey(),villageWeekKey(),
+ geo.best>TUNE.exterior.regions[0].from&&!!vLandsReady()].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
- const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;
+ const deco=villageDecor(houses,geo.portrait,villageRichness(),geo.portrait?'up':'wide');
+ deco.items.push(...villageWeekItems(houses,deco,geo.portrait)); yield;
  yield* villageDrawTerrain(cv,geo,{houses,deco});
  _vTer={key,cv,paths:deco.paths,lamps:deco.items.filter(d=>d.t==='lamp').map(d=>[d.x+VMARGIN,d.y+VMARGIN,!!d.torch]),
   well:deco.items.filter(d=>d.t==='prop'&&d.k===4).map(d=>[d.x+VMARGIN,d.y+VMARGIN])[0]}; }
@@ -187,8 +193,11 @@ function renderVillage(){
  if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
  const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; }
  if(fresh)villageScrolls(geo,vil);
- if(drawn)villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
- if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); } villageSounds(); villageGuideMark(); villageJobNews(); }
+ vSelMark(); if(drawn)villageLabelsApart(); vGhostBack(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck();
+ villageSealCheck(); villageFirstHint();
+ if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); // a house moved, so did the lanes: people fade in on them
+  if(UI.vBuild)$$('#vworld > .vwk').forEach(e=>e.classList.add('vcame')); }
+ else villageFireRelease(geo); villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
@@ -240,7 +249,7 @@ function villageBoardRender(){ const el=$('#vboard-panel'); if(!el)return;
   ${[villageJob()?villageJobText():visitMass()?villageBusyWhy()+'.':'',visitNote('build'),visitNote('smith'),
    visitNote('coach'),visitNote('heir')]
    .filter(Boolean).map(t=>`<p class="small">${t}</p>`).join('')}<p class="narrator vb-quote">“${hubNarratorLine()}”</p>${
-   noticeBoardHTML(UI.vBoardNew||[])}${villageNeedsHTML()}`; }
+   villageBoardHTML(noticeBoardHTML(UI.vBoardNew||[]))}`; }
 /** Open the board: notices unseen until now are marked NEW while it stays open and count as read from here on
     (a full render, so the house label drops its NEW count too). */
 function villageOpenBoard(){ if(!boardBeside()){ closeModal(); villageBuildOff(); }
@@ -248,11 +257,19 @@ function villageOpenBoard(){ if(!boardBeside()){ closeModal(); villageBuildOff()
 /** One window at a time over the bar: its own button closes it, any other button of the bar puts it away first. */
 function villageBarClick(e){ const b=e.target.closest&&e.target.closest(':is(#vdock,.topbar) [data-act]'),w=barWin();
  if(!b||b.dataset.act==='villageClose')return; const board=b.dataset.act==='villageToggleBoard';
- if(w===b.dataset.act){ SFX.click(); closeModal(); e.stopPropagation(); e.preventDefault(); return; }
- if(b.closest('.topbar'))return; // help and Settings take the place of the open window themselves
+ if(w===b.dataset.act){ SFX.click(); closeWindow(); e.stopPropagation(); e.preventDefault(); return; }
+ if(b.closest('.topbar')){ UI.vBoardBack=null; return; } // help and Settings take the place of the open window themselves
  if(w&&!(board&&w!=='gotoEmbark'&&boardBeside()))closeModal();
  if(!board)villageBoardAside(); }
 document.addEventListener('click',villageBarClick,true);
+/** On a phone a window takes the place of the board it was opened from. Remember the board as it was left: closing that window by hand
+ *  leads back to it (closeWindow), so its list can be worked through; anything else (the bar, building, embarking) forgets it. */
+document.addEventListener('click',e=>{ const t=/** @type {HTMLElement} */(e.target),b=t.closest&&/** @type {HTMLElement|null} */(
+  t.closest('#vboard-panel [data-act]')); if(!b||boardBeside()||b.dataset.act==='villageToggleBoard')return;
+ UI.vBoardBack={top:$('#vboard-panel').scrollTop,act:b.dataset.act,a1:b.dataset.a1}; },true);
+function villageBoardBack(at){ if(UI.screen!=='hub'||UI.vBuild||boardBeside()||$('#modal-root .modal')||!villageHouses().board)return;
+ UI.vBoardOpen=true; villageBoardRender(); const p=$('#vboard-panel'); p.scrollTop=at.top;
+ const b=[...p.querySelectorAll('[data-act]')].find(x=>x.dataset.act===at.act&&x.dataset.a1===at.a1); if(b)b.focus({preventScroll:true}); }
 /** Room for the Notice Board beside a window or Build mode (a computer): it then stays open until the player closes it. */
 function boardBeside(){ return innerWidth>=1200&&innerWidth>innerHeight; }
 /** One thing at a time in the village: a window (modal), the Notice Board or Build mode. Called by modal() for every window,
@@ -264,7 +281,7 @@ function villageBack(){ if(UI.vBoardOpen){ SFX.click(); villageShutBoard(); retu
 /** Makes room for something else: the board closes unless it can stay beside it. */
 function villageBoardAside(){ if(!boardBeside())villageShutBoard(); }
 /** Close in the bottom bar: the open window, or the board where it fills the screen like one. */
-function villageClose(){ SFX.click(); if(barWin())closeModal(); else villageShutBoard(); }
+function villageClose(){ SFX.click(); if(barWin())closeWindow(); else villageShutBoard(); }
 function villageShutBoard(){ if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } }
 function villageToggleBoard(){ SFX.click(); if(UI.vBoardOpen){ UI.vBoardOpen=false; villageBoardRender(); } else villageOpenBoard(); }
 function villageVictoryCheck(){ if(!G||!G.campaignWon||G.seenVictory||$('#modal-root .modal'))return;

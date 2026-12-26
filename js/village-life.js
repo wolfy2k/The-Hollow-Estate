@@ -103,7 +103,7 @@ function villageWalkOne(w,geo,pts,o,delay,gen){
 /** Spawn one walker (hero or villager, sometimes with a child or dog following); `mid` places them already mid-walk. */
 function villageSpawnWalker(geo,gen,mid){
  const w=$('#vworld'),pts=villageLaneRoute(_vTer&&_vTer.paths);
- if(!w||UI.vBuild||_vWalkN>=villageWalkMax()||!pts)return;
+ if(!w||_vWalkN>=villageWalkMax()||!pts)return;
  if(!mid&&FR(0,1)<VDO_SHARE&&villageDoing(geo,gen,false))return; // most have something to do on the way
  const frac=mid?-FR(.16,.74):0,hero=FR(0,1)<.4?villagePickHeroWalker():null;
  if(hero){ const arc=villageArc(pts).pop(),d0=frac*(arc/.48*1000);
@@ -125,11 +125,11 @@ function villageWalksEnd(){ clearTimeout(_vWalkT); _vWalkGen++; _vWalks.forEach(
 function villageWalkers(geo){
  villageWalksEnd(); const gen=_vWalkGen; _vWalkN=0; _vHeroOut.clear(); _vDoAt.clear(); villageWorkWalks(geo,gen); visitLeaves(geo,gen);
  villageWilds(geo,gen);
- const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=UI.vBuild?[]:villageTakeReturn();
+ const P=_vTer&&_vTer.paths,ch=P&&P.chains,back=villageTakeReturn(); _vFireHeld=false;
  if(!ch||!ch.length){ villageFireHeroes(geo,gen,back); return; }
  // villagers wait until the heroes have gone from the fire to the houses, then a few seconds more
  const left=villageFireThenDepart(geo,gen,P,back);
- if(reducedMotion()||document.body.classList.contains('reduce-motion')||UI.vBuild)return;
+ if(reducedMotion()||document.body.classList.contains('reduce-motion'))return;
  const tick=()=>{ if(gen!==_vWalkGen||!$('#vworld'))return; villageSpawnWalker(geo,gen,false);
   _vWalkT=setTimeout(tick,FR(3800,8200)); }; // check-ok: real-time ambience, not game flow
  const begin=mid=>{ if(gen!==_vWalkGen)return; if(mid)villagePeopled(geo,gen);
@@ -143,6 +143,8 @@ function villageWalkers(geo){
 /** Hero ids at the fire, or already on their way there (kept between renders so they do not arrive again). */
 const _vAtFire=new Set();
 let _vAfterLeft=null;
+/** They were to leave the fire, but the player is building: the lanes may still change under their feet, so they wait. */
+let _vFireHeld=false;
 /** The fire's picture: stone ring, crossed logs, two flickering flames, embers, a warm pool of light and a thread of smoke. */
 function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]);
  return `<i class="vgfire${villageMood().joy>1?' feast':''}" aria-hidden="true"`
@@ -162,9 +164,12 @@ function villageFireHTML(geo){ const cs=geo.cs,[x,y]=vPt(geo,V_FIRE[0],V_FIRE[1]
    .map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="${2.3-(i%3)*.3}" ry="1.6" fill="${i%2?'#6f7886':'#8a93a1'}"`
     +' stroke="#0b1019" stroke-width=".7"/>').join('')
   +'</svg><i class="vsmoke vgf-smoke"></i></i>'; }
-/** Where hero i stands at the fire (world cells; the two at the sides, two nearer the viewer), which way it faces,
+/** Places at the fire (cells from it): two at the sides, two nearer the viewer. Upright the plate of the Road Gate hangs over the right
+ *  side, so whoever sits there comes down below it. */
+const VSEATS=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47]],VSEATS_UP=[[-.62,.04],[.58,.86],[-.42,.5],[.1,.8]];
+/** Where hero i stands at the fire (world cells), which way it faces,
  *  and the forest spots it steps out of on the first visit. */
-function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=[[-.62,.04],[.64,.08],[-.36,.44],[.4,.47]][i%4];
+function villageFireSeat(geo,i){ const [fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]),o=(geo.portrait?VSEATS_UP:VSEATS)[i%4];
  const s=vPt(geo,V_FIRE[0]+(i-1.5)*.45,V_FIRE[1]-2.7-(i%2)*.35),m=vPt(geo,V_FIRE[0]+(i-1.5)*.3,V_FIRE[1]-1.15);
  return {to:[fx+o[0],fy+o[1]],face:o[0]<0?1:-1,from:s,mid:[(m[0]+fx+o[0])/2,(m[1]+fy+o[1])/2]}; }
 function villageFireEl(w,geo,h,i){ const S=villageFireSeat(geo,i),gl=villageHeroLight(h.cls),cs=geo.cs;
@@ -193,7 +198,7 @@ function villageFireGroup(back){ const by=id=>G.roster.find(h=>h.id===id);
  *  first visit of a campaign or up the road when back from an expedition (a re-render mid-walk puts them at the fire).
  *  Returns ms until the last one has arrived. */
 function villageFireHeroes(geo,gen,back){
- const w=$('#vworld'); if(!w)return 0; const still=villageStill()||UI.vBuild,home=back.length>0;
+ const w=$('#vworld'); if(!w)return 0; const still=villageStill(),home=back.length>0;
  if(home)_vAtFire.clear();
  const group=villageFireGroup(back),walk=home||!G.stats.expeditions; let last=0;
  const E=home?villageRoadEdge(geo):null; // once, before anybody is put on the map: each look measures the whole page anew
@@ -211,7 +216,7 @@ function villageFireHeroes(geo,gen,back){
 /** Houses standing: the party back from the road warms up by the fire for a while, then sets off (heroes still at the fire
  *  after a re-render set off at once). Returns how many will leave (the villagers wait until they have gone). */
 function villageFireThenDepart(geo,gen,P,back){
- if(UI.vBuild)return 0;
+ if(UI.vBuild&&!back.length&&_vAtFire.size){ _vFireHeld=true; villageFireHeroes(geo,gen,[]); return 0; }
  if(!back.length)return villageDepart(geo,gen,P);
  if(villageStill()){ _vAtFire.clear(); return 0; }
  villageHideWaiting(back); const last=villageFireHeroes(geo,gen,back),feast=villageMood().joy>1;
@@ -221,11 +226,15 @@ function villageFireThenDepart(geo,gen,P,back){
 /** Resting / afflicted heroes about to walk to their house: their waiting figure there shows once they arrive. */
 function villageHideWaiting(ids){ ids.forEach(id=>{ const e=/** @type {HTMLElement|null} */($(`.vidle:not(.vfire-hero)[data-a1="${id}"]`));
  if(e)e.style.opacity='0'; }); }
+/** Build mode is over: whoever waited at the fire for its end sets off. */
+function villageFireRelease(geo){ const P=_vTer&&_vTer.paths; if(!_vFireHeld||UI.vBuild)return; _vFireHeld=false;
+ if(P&&P.chains&&P.chains.length){ _vAfterLeft=null; villageDepart(geo,_vWalkGen,P); } }
 /** Houses standing: the heroes at the fire set off one after another through the gate, each to its own house if it waits
  *  by one (resting, afflicted), else to a random door, and vanish there. */
 function villageDepart(geo,gen,P){
  _vAtFire.forEach(id=>{ const h=G.roster.find(x=>x.id===id); if(!h||h.work)_vAtFire.delete(id); }); // sent to work since
- if(!_vAtFire.size||UI.vBuild)return 0; // while building they stay (hidden) and set off when build mode ends
+ if(!_vAtFire.size)return 0;
+ if(UI.vBuild){ _vFireHeld=true; return 0; } // they stay by the fire and set off when Build mode ends
  const w=$('#vworld'),ch=P.chains; if(!w)return 0;
  if(villageStill()){ _vAtFire.clear(); return 0; }
  const pt=k=>{ const [x,y]=k.split(',').map(Number); return [x+.5+VMARGIN,y+.5+VMARGIN]; };

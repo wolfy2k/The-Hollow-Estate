@@ -53,7 +53,7 @@ throttles the CPU to approximate a phone. The pace keeper is off in dev sessions
 
 ## In-game Dev menu (`js/dev-menu.js`)
 A floating **Dev** pill (bottom right, above the dock or corner buttons, every screen) opens a small scrolling drawer of cheats for the screen you are on. Off for players:
-turn it on once with `?devmenu=1` (remembered in localStorage) or **Ctrl+Shift+D**; off with `?devmenu=0` or the drawer's *Hide Dev*.
+**three quick taps on the title in the top bar** (village or expedition) turn it on and off, on the web copy too. Also: on with `?devmenu=1` or **Ctrl+Shift+D**, off with `?devmenu=0` or the drawer's *Hide Dev*. Remembered in localStorage.
 It never shows in `?fixture=/?smoke=/?compare=` runs unless the URL also says `devmenu=1`.
 - Title: quick start into a fully built village.
 - Village / Road Gate: gold, crests, busts; raise all houses, own all charters, max upgrades, fill storehouse, all trinkets;

@@ -189,7 +189,7 @@ function personTake(i){ const r=personHere(); if(!r)return; const P=PEOPLE[r.who
 function peoplePackHTML(){ const e=EXP.escort,ls=[]; if(e)ls.push(Tx('The old messenger walks with you: {x}g and a crest ◆ at the next '
   +'camp, {n} more light burnt at every crossroads.',{x:e.gold,n:e.light}));
  if(EXP.vanguard)ls.push(Tx('A soldier walks ahead and weakens the foes: your next fight on a signpost is one step easier. '
-  +'The boards already reckon with him.'));
+  +'The signposts already reckon with him.'));
  return ls.length?`<div class="lt-head">${Tx('Company')}</div>${ls.map(t=>`<p class="small">${t}</p>`).join('')}`:''; }
 /** The messenger has arrived: he pays. Returns what, or false. */
 function escortArrive(){ const e=EXP.escort; if(!e)return false; EXP.escort=null; EXP.gold+=e.gold; EXP.crests++; return e; }

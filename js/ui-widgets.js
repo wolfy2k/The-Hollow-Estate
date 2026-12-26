@@ -73,10 +73,13 @@ function toast(msg){ let el=$('#toast');
  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast';
   el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); document.body.appendChild(el); }
  el.classList.remove('show'); el.textContent=msg;
- // where the strip belongs: under the top bar, under the header of a window between the bars, over a bar that a question has
- // dimmed; while building on a phone, on the dock
+ // where the strip belongs: under the top bar; in a window between the village's bars at its lower edge (on its foot, if it has
+ // one), where it does not hide the facts it has just changed (a visitor's low sheet: under its header); while building on a
+ // phone, on the dock
  const win=$('#modal-root .modal'),head=$('#modal-root .over-bar .win-head')||(!boardBeside()&&$('.vboard-panel:not([hidden]) .win-head'));
- const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
+ const low=head&&!$('#modal-root .person-win')&&
+  ([...head.parentElement.querySelectorAll('.foot')].find(f=>f.getClientRects().length)||$('#vdock'));
+ const bar=win?$('#modal-root .over-bar')&&head:head||$('.topbar'),dock=low||!win&&PORTRAIT&&$('.vport.vbuild')&&$('#vdock');
  el.classList.toggle('on-dock',!!dock); if(dock)el.style.setProperty('--toast-bottom',innerHeight-dock.getBoundingClientRect().top+'px');
  el.style.setProperty('--toast-top',(bar?Math.round(bar.getBoundingClientRect().bottom):0)+'px');
  void el.offsetWidth; el.classList.add('show');
@@ -230,7 +233,7 @@ function bars(h){ const mh=maxHp(h);
 function heroTags(h){ let s='';
  if(h.affliction)s+=`<span class="tag aff">${moodName(h.affliction)}</span>`;
  if(h.virtue)s+=`<span class="tag vir">${moodName(h.virtue)}</span>`;
- if(h.resting)s+=`<span class="tag">${Tx('Resting')}</span>`;
+ if(h.resting)s+=restTag(h);
  if(h.work)s+=workTag(h);
  h.quirks.forEach(n=>{const q=quirkObj(n);const pos=byKey(QUIRKS_POS,n);
   s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${quirkName(n)}</span>`;});
@@ -258,7 +261,7 @@ const CLASS_ICON={knight:'♜',warden:'⚔',witch:'❄',alchemist:'⚗',hunter:'
 function conditionOf(h){
  if(h.affliction)return['bad','✶ '+moodName(h.affliction)];
  if(h.work)return['rest',`⚒ ${Tx('At the {workName}',{workName:workName(h.work)})}`];
- if(h.resting)return['rest',`☾ ${Tx('Resting')}`];
+ if(h.resting)return['rest',`☾ ${restWord(h)}`];
  if(h.stress>=TUNE.stress.near)return['bad',`↯ ${Tx('Near breaking')}`];
  if(h.stress>=TUNE.stress.strained)return['warn',`↯ ${Tx('Strained')}`];
  if(h.hp<maxHp(h)*.5)return['warn',`♥ ${Tx('Wounded')}`];

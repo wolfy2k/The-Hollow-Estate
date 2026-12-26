@@ -264,7 +264,7 @@ function renderMinimap(){ const mm=$('#minimap'); if(!mm||!EXP)return;
    <span class="lg"><span class="sw cleared">✓</span>${Tx('Cleared')}</span>
    <span class="lg"><span class="sw scouted"></span>${Tx('Scouted')}</span>
    <span class="lg"><span class="sw"></span>${Tx('Unexplored')}</span>
-   <span class="lg lg-icons">${mapLegend([['⚔',Tx('battle')],['✦',Tx('curio')],['◆',place().strong.toLowerCase()],
+   <span class="lg lg-icons">${mapLegend([['⚔',Tx('foes')],['✦',Tx('curio')],['◆',place().strong.toLowerCase()],
      ['☾',Tx('rest')],['♜',place().bossShort],
      ['⌂',Tx('entrance')],...summitLegend(),...(torchBand()===1?[['✧',Tx('something glints')]]:[])])}</span>
   </div>`; }

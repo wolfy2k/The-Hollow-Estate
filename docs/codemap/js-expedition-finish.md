@@ -1,3 +1,3 @@
-# js/expedition-finish.js · 218 lines
+# js/expedition-finish.js · 219 lines
 Expedition end: retreat, finish and summary, campaign recap, return to village.
-Functions: retreat:6 tripWasIdle:15 finishIdleTrip:18 flareIsIdle:34 finishExpedition:35-93 summaryMetaLine:94 questNotesHTML:102 summaryGoldSub:107 forfeitSpoils:114 returnPack:123 finishRewards:130 expeditionXp:146 sumXpHTML:149 finishHeroRows:160 sealLineHTML:190 campaignRecapHTML:192 confirmNewCampaign:206 returnToVillage:211 resetSceneAfterRun:214
+Functions: retreat:6 tripWasIdle:15 finishIdleTrip:18 flareIsIdle:34 finishExpedition:35-94 summaryMetaLine:95 questNotesHTML:103 summaryGoldSub:108 forfeitSpoils:115 returnPack:124 finishRewards:131 expeditionXp:147 sumXpHTML:150 finishHeroRows:161 sealLineHTML:191 campaignRecapHTML:193 confirmNewCampaign:207 returnToVillage:212 resetSceneAfterRun:215

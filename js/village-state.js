@@ -19,13 +19,13 @@ const VBUILD=[
  {id:'tavern',img:'v-tavern',n:Tx('Tavern'),tab:'tavern',up:'tavern',cost:300,d:Tx('−25 stress, and the hero can still march'),
   about:Tx('Cheap, quick relief: a hero sheds some stress and stays ready to march.')},
  {id:'smith',img:'v-smith',n:Tx('Blacksmith'),tab:'smith',up:'smith',cost:500,d:Tx('Better weapons and armour'),
-  about:Tx('Pay gold to improve a hero\'s weapon and armour so they hit harder and survive longer.')},
+  about:Tx('Pay gold to improve a hero’s weapon and armour so they hit harder and survive longer.')},
  {id:'guild',img:'v-guild',n:Tx('Guild Hall'),tab:'guild',up:'guild',cost:600,d:Tx('Stronger skills'),
   about:Tx('Train heroes so their attack skills hit harder: damage, healing, bleed and blight (buffs are unchanged).')},
  {id:'abbey',img:'v-abbey',n:Tx('Abbey'),tab:'abbey',up:'abbey',cost:750,d:Tx('−100 stress, but the hero rests a week'),
   about:Tx('Deep, costly relief for a hero close to breaking.')},
  {id:'sanitarium',img:'v-sanitarium',n:Tx('Sanitarium'),tab:'sanitarium',up:'sanitarium',cost:850,d:Tx('Cures afflictions and bad quirks'),
-  about:Tx('Treats a hero\'s lasting afflictions and bad quirks, so they can take the road again.')}];
+  about:Tx('Treats a hero’s lasting afflictions and bad quirks, so they can take the road again.')}];
 /** Art of a location on the map (cut-out, high angle); falls back to the location's own picture. */
 const VLOC_ART={estate:'v-estate',mine:'v-mine',summit:'v-summit'};
 /** Upgrade levels (1-3) that have their own picture, assets/v-<id>-<n>.webp; a missing level shows the highest delivered below it. */
@@ -35,14 +35,14 @@ const VDOOR_X={'sanitarium-3':.36,abbey:.36,sanitarium:.41,tavern:.39,guild:.48,
 /** Central visual & layout tuning for the map village (edit here instead of hunting through canvas loops in village-deco.js). */
 const VSTYLE={
  campStart:2.9, campGap:3.4, locSide:3.1,
- campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
+ landSide:2.35, landClearR:1.05, landFree:2.7, campClearR:1.75, locClearR:2.95, roadHalfClear:1.25,
  laneHW:.245, spurHW:.245, roadHW:.345,
  snowBase:'#9db0c4', roadBed:'#5d6b7d', roadInner:'#6b7686', cobbles:['#8797a9','#718296','#9aaaba','#657588'],
  houseGlow:['255,178,82',.27,1.72], lampGlow:['255,186,88',.31,1.42], gateGlow:['255,184,94',.27,2.5],
- forestStep:.56, maxFences:3, torchGlow:.4,
+ forestStep:.56, maxFences:4, torchGlow:.4,
  // per village stage (0 Hamlet, 1 Village = the look before stages, 2 Town): caps and kinds only; fences: 0 stone, 1 iron, 2 split-rail
- stage:[{lamps:4,props:5,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:8,walkers:8,fences:[0,1,2],lane:'cobble'},
-  {lamps:10,props:10,walkers:10,fences:[0,1],lane:'paved'}],
+ stage:[{lamps:4,props:1,walkers:5,fences:[2],lane:'mud'},{lamps:7,props:2,walkers:8,fences:[0,1,2],lane:'cobble'},
+  {lamps:10,props:3,walkers:10,fences:[0,1],lane:'paved'}],
  // worksite plots (docs/PLAN-WORKSITES.md): two 2x2 squares in the forest; u = a camp's road position + du, v = across the road
  // (+ south/right, - north/left); an unbuilt plot is plain forest; a built one gets a small
  // clearing, plotClearR, so the site stays among the trees

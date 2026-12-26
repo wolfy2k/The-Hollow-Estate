@@ -26,7 +26,7 @@ function finishIdleTrip(quiet=false){ EXP.over=true;
  sum.innerHTML=`<div class="sum-box">${uiHead(Tx('TURNED BACK'),{x:''})}
   <p class="narrator" style="margin:14px 0">${
     Tx('“The party found neither a fight nor a farthing beyond {from}. The village barely noticed they were gone.”',{from})}</p>
-  <p class="small">${Tx('No week passes: resting heroes still rest, and the coach and shop keep their stock.')}</p>
+  <p class="small">${Tx('No week passes: resting heroes still rest, and the Stagecoach and Supplies keep what they have.')}</p>
   ${backHome?`<p class="small" style="margin-top:4px">${backHome}</p>`:''}
   ${uiFoot([{label:Tx('Return to the Village'),act:'returnToVillage',tone:'primary'}])}</div>`;
  updateHUD(); villageAhead(); }
@@ -51,9 +51,10 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
  passWeek(); const built=villageDoneText(); if(built)notes.push(built); if(bet&&!lostLine)notes.push(bet);
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
-  dead=G.graveyard.length; G.homecoming={week:G.week,won:success,boss:wasBoss}; save(); // how the village receives them
+  dead=G.graveyard.length; const H=G.homecoming;
+ G.homecoming={week:G.week,won:success,boss:wasBoss,ash:!!H&&H.boss&&H.week===G.week-1}; save(); // how the village receives them
  const sum=$('#summary');
- const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?Tx('THE PRISONER IS FREE')
+ const title=gateSumTitle()||(wasBoss?place().endTitle:m.objective==='captive'&&success?place().freedTitle
   :ext&&EXP.extractedBy==='flare'?Tx('SIGNAL FLARE EXTRACTION')
   :ext&&EXP.extractedBy==='milestone'?Tx('SAFE RETURN FROM CAMP')
   :ext&&retreated?Tx('EMERGENCY RETREAT')
@@ -204,7 +205,7 @@ function campaignRecapHTML(){ const st=G.stats||{expeditions:0,goldEarned:0,retr
    <div class="fallen-list">${fallen.map(d=>`<div class="row"><span>† <b style="color:#fff">${esc(d.name)}</b> <span class="small">${CLASSES[d.cls].name}</span></span><span class="small">${Tx('week {week}',{week:d.week})}</span></div>`).join('')}</div>`
    :`<p class="small" style="margin-top:12px">${Tx('Not one grave dug. The sexton is furious, and quietly proud.')}</p>`}`; }
 function confirmNewCampaign(){ confirmModal(
-  Tx('Begin a new campaign? This village, its heroes and its graves will be forgotten — the estate, however, will remember '
+  Tx('Begin a new campaign? This village, its heroes and its graves will be forgotten — the mountain, however, will remember '
     +'everything.'),()=>{
  localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup');
  G=null; EXP=null; closeModal(); newGame(); },Tx('Begin a new campaign')); }

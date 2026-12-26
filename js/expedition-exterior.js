@@ -73,7 +73,7 @@ function exteriorRoomFlavor(r){
  if(r.type==='milestone')return pickNarr('extCamp');
  if(r.type==='battle')return pickNarr('extAmbush');
  if(r.type==='curio')return Tx('Half-buried beside the road, waiting for whoever passes with a lantern.');
- if(r.type==='treasure')return Tx('An estate stash wedged under the snowdrift — left by a coach that never arrived.');
+ if(r.type==='treasure')return Tx('A stash wedged under the snowdrift — left by a coach that never arrived.');
  if(r.type==='person')return PEOPLE[r.who].say;
  if(r.type==='rest')return Tx('A timber lean-to out of the ridge wind, with dry pine needles and an old fire-ring.');
  return pickNarr('extRoad');

@@ -40,7 +40,8 @@ function newGame(){ audio(); SFX.bell();
  if(load()){ confirmModal(
    Tx('Start a new campaign? The old village, its heroes and its graves will be forgotten.'),()=>{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY+'-backup'); newGame(); },
    Tx('Start a new campaign')); return; }
- G=freshGame(); G.stageSeen=0; applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
+ G=freshGame(); G.stageSeen=0; G.salt=villageHash(G.roster.map(h=>h.name).join());
+ applySettings(); refreshCoach(); EXP=null; save(); UI.screen='hub'; render();
  if(!G.seenIntro){ G.seenIntro=true; save();
    narratorModal(Tx('You have been elected reeve of a ruined village, chiefly because nobody else raised a hand. It has stood empty '
      +'for thirty winters. Four heroes are stamping their feet at the gate, only one road leads out, and somewhere along it waits a '
@@ -141,13 +142,14 @@ function villageNeeds(){ const ready=G.roster.filter(heroReady),hs=villageHouses
   if(g){ g.lines.push(n.s); g.hot=g.hot||n.hot; g.lvl=g.lvl||n.lvl; g.onlyUp=g.onlyUp&&n.up; } else groups.set(n.k,{...n,lines:[n.s],onlyUp:n.up}); }
  const all=[...groups.values()],tiles=all.filter(g=>!g.onlyUp),ups=all.filter(g=>g.onlyUp);
  return {ready,tiles,ups,hot:all.some(g=>g.hot)}; }
-/** "What you can do" under the notices: urgent tiles first, then each house's offer, gold to spend; the march stays at the foot. */
-function villageNeedsHTML(){ const {ready,tiles,ups}=villageNeeds(),go=ready.length>=4;
- return `<h4 class="vb-sec">${Tx('What you can do')}</h4><div class="vb-needs">${tiles.map(needTileHTML).join('')}${needUpsHTML(ups)}
-  ${tiles.length||ups.length?'':`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`}</div>
-  ${uiFoot([{label:Tx('Embark'),act:'gotoEmbark',tone:go?'primary':''}],
-   {info:`<span>${Tx('{nHeroes} ready',{nHeroes:nHeroes(ready.length)})}</span>${
-    go?'':`<span class="warn">${Tx('four are needed to march')}</span>`}`})}`; }
+/** The body of the Notice Board: what cannot wait (a visitor, urgent tiles), the notices, then "What you can do": each house's
+ *  offer and gold to spend. No foot: Embark is in the bar right below it. */
+function villageBoardHTML(notices){ const {tiles,ups}=villageNeeds(),now=tiles.filter(g=>g.hot||g.k==='visit');
+ const sec=(t,h)=>`<h4 class="vb-sec">${t}</h4><div class="vb-needs">${h}</div>`,rest=tiles.filter(g=>!now.includes(g));
+ const more=rest.map(needTileHTML).join('')+needUpsHTML(ups);
+ return `${now.length?sec(Tx('Needs you now'),now.map(needTileHTML).join('')):''}${notices}${
+  more||!now.length?sec(Tx('What you can do'),more
+   ||`<p class="small vb-quiet">${Tx('Nothing waits in the village. The road does.')}</p>`):''}`; }
 /** A quest's goal in a few words (the line under its card). */
 function questGoal(m){ return SUMMIT_GOALS[m.objective]?SUMMIT_GOALS[m.objective](m):m.objective==='gather'?
   Tx('Recover {need} relics',{need:m.need}):m.objective==='captive'?place(m).captiveGoal:m.objective==='boss'?place(m).bossGoal
@@ -167,15 +169,18 @@ function questCardHTML(m,fresh){
   <p class="small nb-d">${m.d}</p>
   <div class="nb-foot"><span class="small">${questGoal(m)} · <span class="gold">${missionReward(m)}g</span></span>
    ${uiBtn({size:'sm',label:Tx('Embark'),act:'embarkQuest',a1:m.id,aria:Tx('Embark on {x}',{x:esc(m.n)})})}</div></div>`; }
-/** The notices: posted quests by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the first find. */
+/** The notices: posted quests still to be won, by location, the latest found first (`fresh` = ids to mark NEW), or a rumour before the
+ *  first find. Won quests are repeated from the Road Gate only (owner 2026-12-26). */
 function noticeBoardHTML(fresh){
  if(!anyLocationDiscovered()){ const l=nextUndiscovered();
   return l?`<div class="nb-card nb-rumour"><b class="nb-n">${Tx('A rumour')}</b><p class="small nb-d">${l.rumour}</p>
    <p class="small">${Tx('Reach further camps on the Mountain Road to learn more.')}</p></div>`:''; }
  const more=questNextLine(),ls=[...questLocations()].reverse();
- const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id))
+ const cards=l=>questSchedule(l).map(e=>MISSIONS.find(m=>m.id===e.id)).filter(m=>m&&questRevealed(m.id)&&!questCleared(m.id))
   .map(m=>questCardHTML(m,fresh.includes(m.id))).join('');
- return `${ls.map(l=>`${ls.length>1?`<h4 class="vb-sec">${l.n}</h4>`:''}<div class="nb-list">${cards(l)}</div>`).join('')}
+ const lists=ls.map(l=>[l,cards(l)]).filter(([,h])=>h)
+  .map(([l,h])=>`${ls.length>1?`<h4 class="vb-sec">${l.n}</h4>`:''}<div class="nb-list">${h}</div>`).join('');
+ return `${lists||`<p class="small nb-more">${Tx('Every posted quest is won. You can repeat them from the Road Gate.')}</p>`}
   ${more?`<p class="small nb-more">${more}</p>`:''}`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({continueGame, exitToTitle, hubBuild, hubTab, newGame});

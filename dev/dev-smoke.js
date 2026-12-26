@@ -917,7 +917,7 @@
       villageConstructStop(); render(); if (v().matches('.vc,.vjob') || !$('#vdock .vlvl')) return 'no mark at Build';
       gotoEmbark(); return !$('#modal-root [data-act="hubBuild"]') || 'the gate repeats what the mark at Build says';
     });
-    await step('map village: drag & drop a new building from the plan tray (mouse and touch)', async () => {
+    await step('map village: a drag only moves the plan and pays nothing, a tap builds it (mouse and touch)', async () => {
       await toHub({}); settings().village = 'map'; render();
       const sm0 = villageHouses().smith; if (!sm0) return 'no smith to rebuild';
       for (const pt of ['mouse', 'touch']) {
@@ -931,8 +931,16 @@
         const from = px(sm0[0] === 0 ? 4 : 0, 0);
         ev('pointerdown', from); ev('pointermove', { clientX: from.clientX + 30, clientY: from.clientY });
         ev('pointermove', px(spot[0], spot[1])); ev('pointerup', px(spot[0], spot[1]));
-        const got = villageHouses().smith;
-        if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: drop did not build (${got})`;
+        const there = () => !!_vAt && _vAt[0] === spot[0] && _vAt[1] === spot[1] && !$('#vghost').hidden;
+        if (villageHouses().smith || UI.vPlace !== 'smith') return pt + ': the drag built the house';
+        if (!there()) return `${pt}: the plan did not stay where it was dropped (${_vAt})`;
+        const out = { clientX: r.left + 2, clientY: r.top + 2 }, at = px(spot[0], spot[1]); // the forest corner
+        ev('pointerdown', at); ev('pointermove', out); ev('pointerup', out);
+        if (villageHouses().smith || !there()) return `${pt}: dropped off the grid it did not go back (${_vAt})`;
+        ev('pointerdown', at); ev('pointermove', { clientX: at.clientX + 60, clientY: at.clientY }); ev('pointermove', at); ev('pointerup', at);
+        if (villageHouses().smith) return pt + ': a swipe there and back built the house';
+        ev('pointerdown', at); ev('pointerup', at); const got = villageHouses().smith;
+        if (!got || got[0] !== spot[0] || got[1] !== spot[1] || UI.vPlace) return `${pt}: the tap did not build (${got})`;
         villageDemolish('smith'); villageBuild(); villageRaise('smith', sm0[0], sm0[1]);
       }
       villageConstructStop(); _vSwallow = false; UI.vBuild = false; UI.vPlace = null; render(); return true;
@@ -976,11 +984,14 @@
     });
     await step('house pages: a double tap acts once, questions and Settings start on a safe button', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 80; h.trinkets = []; }); render();
-      const tap = act => { const b = $(`#modal-root [data-act="${act}"]:not(:disabled)`), r = b.getBoundingClientRect();
-        b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: r.left + 5, clientY: r.top + 5 })); };
+      let spot = [0, 0]; const click = b => b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: spot[0], clientY: spot[1] }));
+      const tap = () => { const b = $$('#modal-root [data-act="relief"]:not(:disabled)').pop(); b.scrollIntoView({ block: 'center' }); // the lowest one: the rows above slide down to it
+        const r = b.getBoundingClientRect(), id = b.dataset.a1; spot = [r.left + 9, r.top + 9]; click(b); return id; }; // read first: the redraw reuses the button
+      const under = () => /** @type {HTMLElement|null} */ (document.elementFromPoint(spot[0], spot[1])?.closest('[data-act="relief"]:not(:disabled)'));
       villageModal('tavern'); const calm = () => G.roster.filter(h => h.stress < 80).length;
-      tap('relief'); tap('relief'); if (calm() !== 1) return 'double tap treated ' + calm() + ' heroes';
-      await DEV.sleep(560); tap('relief'); if (calm() !== 2) return 'a later tap did nothing';
+      const id = tap(), next = under(); if (!next || next.dataset.a1 === id) return 'no other hero slid under the finger: nothing is tested';
+      click(next); if (calm() !== 1) return 'double tap treated ' + calm() + ' heroes';
+      await DEV.sleep(560); tap(); if (calm() !== 2) return 'a later tap did nothing';
       closeModal(); confirmModal('?', () => {}, 'Demolish'); if (document.activeElement !== $('[data-focus]')) return 'the question starts on Yes'; closeModal();
       showSettings(); if (document.activeElement !== $('#modal-root .modal')) return 'Settings starts on a setting'; closeModal();
       const h = G.roster[0], t = TRINKETS[1]; h.trinkets = [TRINKETS[0].id]; if (trinketDiff(h, t)) return 'a free slot still compares trinkets';
@@ -1019,6 +1030,34 @@
       if (!t || t.a1 !== 'sanitarium' || t.lines.length !== 1) return 'tile: ' + JSON.stringify(t && [t.a1, t.lines]);
       G.reliefUsed.sanitarium = 9; const u = mine(); // no bed left: stress can still be eased
       return (u && u.a1 === 'abbey' && !/near breaking/.test(u.lines.join())) || 'no bed: ' + JSON.stringify(u && [u.a1, u.lines]);
+    });
+    await step('house pages: what can be bought says its price, the upgrade is above the heroes, a message hides no facts', async () => {
+      await DEV.toVillage({ best: '4', freeze: '1', store: '0' }); G.gold = 5000; G.crests = 50; render(); villageModal('shop');
+      const fill = $('#modal-root [data-act="buyProv"][data-a1="oil"][data-a2="fill"]'), had = G.gold, says = +(fill.textContent.match(/(\d+)g/) || [])[1];
+      fill.click(); if (had - G.gold !== says) return `Fill said ${says}g and took ${had - G.gold}g`;
+      const win = $('#modal-root .modal').getBoundingClientRect(), dock = $('#vdock').getBoundingClientRect(), t = $('#toast').getBoundingClientRect();
+      if (Math.abs(win.bottom - dock.top) > 1) return `the window ends ${Math.round(dock.top - win.bottom)} px above the bar`;
+      if (Math.abs(t.bottom - dock.top) > 1) return 'the message does not stand on the bar';
+      while (G.roster.length < 5) G.roster.push(newHero('knight', 0)); UI.sort = 'stress'; villageModal('smith');
+      const up = $('#modal-root [data-act="buyUpgrade"]'), rows = () => $$('#modal-root .pg-forge .pg-who b').map(b => b.textContent).join();
+      if (!up || !(up.compareDocumentPosition($('#modal-root .pg-forge')) & 4)) return 'the upgrade is not above the heroes';
+      $('#modal-root [data-act="setSort"][data-a1="name"]').click(); const byName = G.roster.map(h => h.name).sort((a, b) => a.localeCompare(b)).join();
+      const got = rows(); UI.sort = 'stress'; closeModal(); return got === byName || 'by name: ' + got;
+    });
+    await step('notice board: what cannot wait stands above the notices, the rest under them, and Embark is only in the bar', async () => {
+      await DEV.toVillage({ best: '5', estate: '1', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 0; h.affliction = null; });
+      G.roster[0].stress = 120; villageOpenBoard(); const kind = e => e.matches('.nb-card') ? 'n' : e.matches('.hot') ? 'h' : 'r';
+      const all = $$('#vboard-panel :is(.need,.nb-card)').map(kind).join(''), foot = $('#vboard-panel [data-act="gotoEmbark"]'); villageShutBoard();
+      return foot ? 'a second Embark on the board' : /^h+n+r+$/.test(all) || 'order: ' + all;
+    });
+    await step('gate fire: upright no hero stands over the plate of the Road Gate', async () => {
+      for (const box of [[390, 844], [360, 640]]) {
+        await DEV.toVillage({ empty: '1', freeze: '1' }); UI.vBox = box; _vPage = null; render(); const p = $('.vgate .vl').getBoundingClientRect();
+        const hit = b => b.left < p.right && b.right > p.left && b.top < p.bottom && b.bottom > p.top;
+        const all = $$('.vfire-hero'), over = all.filter(e => hit(e.getBoundingClientRect())).length; UI.vBox = null; _vPage = null; render();
+        if (all.length !== 4 || over) return `${box}: ${over} of ${all.length} over the plate`;
+      }
+      return true;
     });
     await step('village bar: Roster, Build, Notices, Embark and the jumps; Build mode brings its own tools', async () => {
       await toHub({}); G.path.best = 3; UI.vBoardOpen = false; render();
@@ -1162,6 +1201,92 @@
       G.missionsDone = 1; render(); if (hi() || $('.vguide')) return 'still shown after the first expedition';
       G.missionsDone = 0; render(); villageGuideSkip(); render(); return !hi() && !$('.vguide') || 'Skip did not end it';
     });
+    await step('map village: the pulse of the first steps outlives the finish of the house it is on', async () => {
+      await DEV.toVillage({ empty: '1' });
+      for (const id of ['coach', 'shop']) { const s = vFirstSpot(id); villageRaise(id, s[0], s[1]); }
+      villageGrowMark('shop', ''); render(); const on = () => !!$('.vh[data-house="shop"].vg-hi'), was = $('.vh[data-house="shop"]');
+      if (!on()) return 'no pulse on Supplies while it is being finished';
+      clearTimeout(_vcEnd); villageConstructDone();
+      return was.isConnected ? 'the house was not drawn anew' : on() || 'the pulse went out with the scaffold';
+    });
+    /** A pointer at a grid cell (its centre), `far` px further along when it goes up. */
+    const press = (x, y, type = 'touch') => { const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
+      for (const t of ['pointerdown', 'pointerup']) $('#vworld').dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: type, button: 0,
+        clientX: r.left + (VMARGIN + x) * cs, clientY: r.top + (VMARGIN + y) * cs })); };
+    const key = k => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    await step('map village: on touch a tap on the plan builds, a tap beside it only moves it; a redraw keeps it standing', async () => {
+      await DEV.toVillage({ empty: '1', freeze: '1' }); G.gold = 5000; press(1, 1); villageBuildOn(); villagePick('tavern'); const [x, y] = _vAt || [];
+      if ($('#vghost').hidden || !/✓/.test($('.vstatus').textContent)) return 'the plan or its line is missing: ' + $('.vstatus').textContent;
+      press(x + 4, y + 1); if (UI.vPlace !== 'tavern' || villageJob() || G.gold !== 5000) return 'a tap beside the plan built';
+      if (_vAt[0] !== x + 3 || _vAt[1] !== y) return 'the plan did not move: ' + _vAt;
+      renderVillage(); if ($('#vghost').hidden) return 'a redraw lost the plan';
+      press(x + 4.4, y + 1.4); const j = villageJob();
+      return (j && j.x === x + 3 && j.y === y && G.gold < 5000) || 'a tap on the plan did not build: ' + JSON.stringify(j);
+    });
+    await step('map village: Build mode from the keyboard: take a house, move it, set it down; place a plan; Esc puts back', async () => {
+      await DEV.toVillage({ demolish: 'abbey', freeze: '1' }); key('Shift'); villageBuildOn(); const at = id => villageHouses()[id].join();
+      const was = at('coach'), foc = () => /** @type {HTMLElement} */ (document.activeElement).dataset;
+      /** @type {HTMLElement} */ ($('.vh[data-house="coach"]')).focus(); key('Enter'); if (UI.vSel !== 'coach') return 'Enter did not take the house';
+      for (let i = 0; i < 9; i++) key('ArrowRight'); if (_vAt[2]) return 'the plan says there is room on top of a neighbour or past the edge';
+      key('Escape'); if (UI.vSel || _vAt || at('coach') !== was) return 'Esc did not put it back';
+      villagePick('abbey'); if (document.activeElement !== $('#vmap')) return 'the keys do not hold the plan';
+      const [x, y] = _vAt; key('ArrowLeft'); key('ArrowRight'); if (_vAt[0] !== x || _vAt[1] !== y) return 'the arrows drift: ' + _vAt;
+      key('Enter'); if (at('abbey') !== x + ',' + y) return 'Enter did not build';
+      if (foc().act !== 'villagePlanList') return 'the focus is lost after building: ' + foc().act;
+      const free = vFirstSpot('tavern'), T = villageHouses().tavern; if (!free) return 'no free spot';
+      /** @type {HTMLElement} */ ($('.vh[data-house="tavern"]')).focus(); key('Enter');
+      for (let i = Math.abs(free[0] - T[0]), d = free[0] < T[0] ? 'ArrowLeft' : 'ArrowRight'; i--;) key(d);
+      for (let i = Math.abs(free[1] - T[1]), d = free[1] < T[1] ? 'ArrowUp' : 'ArrowDown'; i--;) key(d);
+      key('Enter'); return (at('tavern') === free.join() && foc().house === 'tavern') || `not moved: ${at('tavern')}, focus ${foc().house}`;
+    });
+    await step('Notice Board on a phone: closing a window opened there leads back to the same place; the bar and building do not', async () => {
+      const wide = boardBeside; try {
+        // @ts-ignore: the test window is as wide as a computer
+        window.boardBeside = () => false; await DEV.toVillage({ freeze: '1' }); const p = () => $('#vboard-panel'), open = () => !!UI.vBoardOpen;
+        const go = () => { const t = /** @type {HTMLElement} */ ($('#vboard-panel [data-act="hubTab"][data-a1="smith"]')); t.click(); return !!$('#modal-root .modal') && !open(); };
+        villageOpenBoard(); p().scrollTop = 40; const top = p().scrollTop; if (!go()) return 'the tile did not open its window';
+        /** @type {HTMLElement} */ ($('#modal-root .modal-x')).click(); if (!open() || p().scrollTop !== top) return 'the cross did not lead back';
+        if (!go()) return 'second time'; onBackButton(); if (!open()) return 'the phone\'s Back did not lead back';
+        if (!go()) return 'third time'; closeModal(); if (open()) return 'closed by the code, yet the board came back';
+        villageOpenBoard(); go(); /** @type {HTMLElement} */ ($('#vdock [data-act="villageRoster"]')).click(); closeWindow(); return !open() || 'the bar did not forget the board';
+      } finally { window.boardBeside = wide; villageShutBoard(); closeModal(); }
+    });
+    await step('dev menu: three quick taps on the title turn it on, three more off; two, or taps elsewhere between, do nothing', async () => {
+      await DEV.toVillage({ freeze: '1' }); const was = localStorage.getItem(DEVM_KEY), on = () => !!$('#dev-fab') && localStorage.getItem(DEVM_KEY) === '1';
+      const tap = (n, s = '.topbar .brand') => { while (n--) /** @type {HTMLElement} */ ($(s)).click(); };
+      try { if (DEVM.on) devHide(); DEVM.taps = [];
+        tap(2); tap(1, '.tb-info'); tap(2); if (on()) return 'it came on without three taps in a row';
+        tap(1); if (!on()) return 'three taps did not turn it on'; tap(3); return !$('#dev-fab') && !localStorage.getItem(DEVM_KEY) || 'three taps did not turn it off';
+      } finally { if (DEVM.on) devHide(); if (was) localStorage.setItem(DEVM_KEY, was); }
+    });
+    await step('map village: a tap off the grid keeps Build mode and the house in hand; with none it leaves', async () => {
+      const tap = () => { const w = $('#vworld'), r = w.getBoundingClientRect(), cs = +w.dataset.cs;
+        for (const t of ['pointerdown', 'pointerup']) w.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'mouse', button: 0,
+          clientX: r.left + 7 * cs, clientY: r.top + (VMARGIN - .6) * cs })); };
+      await DEV.toVillage({ demolish: 'abbey', place: 'abbey', freeze: '1' }); tap();
+      if (!UI.vBuild || UI.vPlace !== 'abbey') return 'the plan was dropped';
+      UI.vPlace = null; UI.vSel = 'tavern'; render(); tap(); if (!UI.vBuild || UI.vSel !== 'tavern') return 'the selected house was dropped';
+      UI.vSel = null; render(); tap(); return !UI.vBuild || 'Build mode did not close with nothing in hand';
+    });
+    await step('Road Gate: the last quest stays chosen when one of the last party is gone (never the open boss)', async () => {
+      await DEV.toVillage({ best: '5', estate: '1', done: '12' }); G.roster.push(newHero('knight'));
+      G.last = { party: G.roster.slice(0, 4).map(h => h.id), mission: 'gather' }; G.roster.splice(1, 1); if (!openBoss()) return 'no boss is open';
+      gotoEmbark(); const m = UI.mission; closeModal(); return m === 'gather' || 'chosen: ' + m;
+    });
+    await step('Notice Board: a won quest leaves the board and stays at the Road Gate; no heading without a quest', async () => {
+      await DEV.toVillage({ best: '10', estate: '1', done: '3', mine: '1', freeze: '1' }); G.sealsSeen = 9;
+      const shown = () => $$('#vboard-panel [data-act="embarkQuest"]').map(b => b.dataset.a1), heads = () => $$('#vboard-panel .nb-list').length;
+      const look = ids => { G.quests.cleared = ids; UI.vBoardOpen = false; villageOpenBoard(); };
+      look([]); const all = shown(); if (!all.includes('short') || heads() !== 2) return 'before: ' + all;
+      look(['short']); if (shown().join() !== all.filter(x => x !== 'short').join()) return 'one won: ' + shown();
+      if (!destMissions('estate').some(m => m.id === 'short')) return 'the Road Gate lost it';
+      look(all.filter(id => destMissions('estate').some(m => m.id === id))); if (heads() !== 1) return 'a heading with nothing under it';
+      look(all); const t = $('#vboard-panel').textContent; villageShutBoard();
+      return (!shown().length && /Every posted quest is won/.test(t)) || 'all won: ' + t.slice(0, 200);
+    });
+    await step('prices: one crest is a crest', async () => {
+      const t = costStr({ crests: 1, busts: 2 }); return (/◆ crest /.test(t) && /♟ busts$/.test(t)) || t;
+    });
     await step('map village: heroes come home up the road to the gate campfire (stay when empty, then doors; no forest replay)', async () => {
       await DEV.toVillage({ empty: '1' }); const ids = G.roster.slice(0, 2).map(h => h.id);
       if (!$('.vgfire')) return 'no campfire by the Road Gate';
@@ -1204,10 +1329,23 @@
         const [a, b] = els().map(e => ({ x: e.getBoundingClientRect().left, f: /scaleX\(1\)/.test(e.querySelector('.vwk-flip').getAttribute('style')) })).sort((p, q) => p.x - q.x);
         if (!a.f || b.f) return tag + 'they talk back to back';
         for (let i = 0; i < 40; i++) villageDoing(geo, gen, true); if (_vWalkN > villageWalkMax()) return `${tag}too many people: ${_vWalkN}`;
-        UI.vBuild = true; render(); UI.vBuild = false; if (els().length) return tag + 'people in Build mode'; }
+        const same = els(); UI.vBuild = true; render(); if (!same.length || same.some(e => !e.isConnected || getComputedStyle(e).display === 'none')) return tag + 'people gone in Build mode';
+        UI.vBuild = false; render(); if (same.some(e => !e.isConnected)) return tag + 'people gone after Build mode'; }
       UI.vBox = null; document.body.classList.add('reduce-motion'); _vPage = null; render(); const n = $$('#vworld > .vdoes').length; document.body.classList.remove('reduce-motion');
       return !n || 'doings with Reduced motion on';
     });
+    await step('map village: people stay while building (the same page, no one in the way of a tap, the plan, the bar and the marked house as they should be; heroes at the fire wait for its end)', async () => {
+      await DEV.toVillage({}); G.stats.expeditions = 1; render(); const people = () => $$('#vworld > .vwk'), page = $('.village'), was = people();
+      if (!was.length) return 'an empty village'; villageBuild(); if ($('.village') !== page || !page.classList.contains('vbuild') || !$('.vgrid')) return 'a new page, or no Build mode';
+      if (was.some(e => !e.isConnected)) return 'people replaced'; if (people().some(e => getComputedStyle(e).pointerEvents !== 'none')) return 'people catch the taps';
+      const as = h => { const t = document.createElement('div'); t.innerHTML = h; return t.innerHTML; };
+      const bar = () => $('#vdock').innerHTML === as(villageBarHTML()) && !!$('#vpop') && $('#vpop').innerHTML === as(villagePopHTML()), marked = () => $$('.vh.sel').map(e => e.dataset.house).join();
+      villagePlanList(); if (!UI.vTray || !bar()) return 'the list'; villagePlanList(); if (UI.vTray || !bar()) return 'the list put away'; render(); if (!bar()) return 'the bar after a render';
+      UI.vSel = 'smith'; villageBarRefresh(); if (marked() !== 'smith') return 'not marked'; UI.vSel = null; renderVillage(); if (marked()) return 'still marked: ' + marked();
+      const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id); renderVillage();
+      if (!people().length || !people().every(e => e.classList.contains('vcame'))) return 'nobody after a house moved'; if (!$('.vfire-hero') || !_vFireHeld) return 'the hero at the fire did not wait';
+      vGhost(1, 1, true, vHouseImg('smith'), [2, 2]); villageBuild(); if (!$('#vghost').hidden || $('.vgrid') || page.classList.contains('vbuild') || !page.isConnected) return 'Build mode left something behind';
+      return !_vFireHeld || 'the hero at the fire still waits'; });
     await step('map village: the mood after an expedition (greeting once, feast, mourners, gone a week later)', async () => {
       const here = () => ({ greet: [..._vDoAt.keys()].filter(k => /^greet/.test(k)).length, feast: $$('.vfeast').length, big: !!$('.vgfire.feast'), mourn: $$('.vmourn').length });
       const want = { won: [3, 0, false, 0], boss: [5, 6, true, 0], death: [2, 0, false, 2], lost: [0, 0, false, 2] };
@@ -1218,11 +1356,65 @@
       await DEV.toVillage({ mood: 'boss' }); G.village.houses = {}; _vPage = null; render(); if ($$('.vfeast').length) return 'a feast where nobody lives';
       await DEV.toSummary({}); return (G.homecoming && G.homecoming.week === G.week) || 'the end of an expedition is not remembered: ' + JSON.stringify(G.homecoming);
     });
+    await step('map village: the land by the road (each region its own, only where the party has been, clear of camps and places) and the camps', async () => {
+      const key = d => [d.n, d.x.toFixed(2), d.y.toFixed(2)].join(), forest = () => vForestTrees(villageGeo()).map(t => t.x.toFixed(2) + t.y.toFixed(2));
+      for (const box of [[1280, 800], [390, 844]]) {
+        await DEV.toVillage({ best: '3' }); UI.vBox = box; _vPage = null; render(); const tag = box[0] > 1000 ? 'desktop: ' : 'portrait: ';
+        if (vLandItems(villageGeo()).length) return tag + 'the woods show before they are walked';
+        const woods = forest(); let seen = /** @type {string[]} */([]);
+        for (const best of [4, 7, 13, 24]) {
+          G.path.best = best; const geo = villageGeo(), items = vLandItems(geo), now = new Set(items.map(key));
+          if (items.some(d => vUV(geo, d.x, d.y)[0] > vCampU(best))) return `${tag}best ${best}: land past the furthest camp`;
+          if (seen.some(k => !now.has(k))) return `${tag}best ${best}: the land behind the party changed`;
+          const off = d => { const [u, v] = vUV(geo, d.x, d.y); return Math.abs(v - VMID - vRoadWave(u)); };
+          const near = items.find(d => off(d) < .42 || geo.camps.some(c => Math.hypot(c.x - d.x, c.y - d.y) < .7));
+          if (near) return `${tag}best ${best}: ${near.n} on the road or in a camp`;
+          const inside = items.find(d => vLocSpots(geo.portrait).some(p => Math.abs(p[0] - d.x) < 1.2 && Math.abs(p[1] - d.y) < 1.4));
+          if (inside) return `${tag}best ${best}: ${inside.n} on a location`;
+          seen = [...now];
+        }
+        const names = seen.map(k => k.split(',')[0]), lost = ['hut', 'pool', 'crag', 'chapel', 'cliff', 'column'].find(n => !names.includes(n));
+        if (lost) return tag + 'a region without its landmark: ' + lost;
+        const twice = names.find((n, i) => !['pool', 'dead', 'grave'].includes(n) && names.indexOf(n) !== i);
+        if (twice || names.length > 16) return `${tag}too busy: ${names.length} things, twice: ${twice}`;
+        const g = villageGeo(), minor = vRoadSideItems(g), per = minor.length / (g.uEnd / V_CAMPGAP);
+        if (per < .8 || per > 2.2) return `${tag}too calm or too busy: ${per.toFixed(1)} minor things a stretch`;
+        const lie = minor.find(d => { const x = d.x + (d.t === 'fence' ? .5 : 0), y = d.y + (d.t === 'fence' ? .5 : 0), [u, v] = vUV(g, x, y);
+          return Math.abs(v - VMID - vRoadWave(u)) < .9 || g.camps.some(c => Math.hypot(c.x - x, c.y - y) < 1.2); });
+        if (lie) return `${tag}a ${lie.t} on the road or in a camp`;
+        const trees = new Set(forest()); if (woods.some(t => !trees.has(t))) return tag + 'the forest changed as the land was walked';
+        G.path.best = 6; render(); const src = $$('.vcamp .vcamp-art').map(e => e.getAttribute('src').replace('-cold', ''));
+        if (src.some((s, i) => i && s === src[i - 1])) return tag + 'two camps alike side by side';
+        const last = $$('.vcamp-in.last, .vcamp-watch, .vcamp-flag').map(e => e.closest('.vcamp').dataset.a1).join();
+        if (last !== '6,6,6') return `${tag}the liveliest camp: ${last}`;
+        if ($$('.vcamp-in.low').length !== 4 || $$('.vcamp.dim .vcamp-fire').length) return tag + 'the fires do not follow the party';
+      }
+      UI.vBox = null; return true;
+    });
+    await step('map village: what is static and what changes with the week (never the same two weeks running, on free ground, the scarecrow nearer each week)', async () => {
+      await DEV.toVillage({}); const H = villageHouses(), P = villagePaths(H, false), deco = () => villageDecor(H, false, villageRichness(), 'wide'), was = JSON.stringify(deco().items);
+      const plans = Array.from({ length: 60 }, (_, i) => villageWeekPlan(i + 2)), seen = new Set(plans.flat().map(n => n.split(':')[0]));
+      const none = [...VWEEK_TALES.map(t => String(t[0])), ...VWEEK_ONCE].find(n => !seen.has(n)); if (none) return none + ' never comes';
+      const same = plans.findIndex((p, i) => !p.length || p.length > 2 || (i && p.some(n => plans[i - 1].includes(n)))); if (same >= 0) return `week ${same + 2}: ${plans[same - 1]} > ${plans[same]}`;
+      G.week = 30; if (JSON.stringify(deco().items) !== was) return 'the static things change with the week';
+      const dist = d => Math.min(...Object.keys(H).map(id => Math.hypot(H[id][0] + vSize(id)[0] / 2 - d.x, H[id][1] + vSize(id)[1] / 2 - d.y))), D = deco(), crow = /** @type {number[]} */([]);
+      const all = VWEEK_TALES.flatMap(([n, l]) => Array.from({ length: +l }, (_, i) => n + ':' + (i + 1))).concat(VWEEK_ONCE, 'earth', 'stakes', 'ash');
+      try {
+        for (const n of all) { _vWeekForce = [n]; for (const up of [false, true]) { const it = villageWeekItems(H, D, up); if (!it.length) return n + ' is not there';
+          const bad = it.find(d => !d.flat && !['stakes', 'crows'].includes(d.n) && [P.occ, P.cells].some(s => s.has(Math.floor(d.x) + ',' + Math.floor(d.y)))); if (bad) return n + ' on a house or a lane';
+          if (!up && n.startsWith('scarecrow')) crow.push(dist(it[0])); } }
+        if (crow.some((d, i) => i && d >= crow[i - 1])) return 'the scarecrow does not come nearer: ' + crow.map(d => d.toFixed(1));
+        const key = villageTerrainKey(villageGeo()); _vWeekForce = ['crows']; if (villageTerrainKey(villageGeo()) === key) return 'a new week does not repaint the ground';
+      } finally { _vWeekForce = null; }
+      for (const [mood, gate, what] of [['death', 1, 'earth'], ['boss', 1, ''], ['won', 0, ''], ['lost', 1, 'stakes']]) { await DEV.toVillage({ mood });
+        if ($$('.vgate-dress').length !== gate) return mood + ': the gate'; if (what && !villageWeekPlan().includes(String(what))) return `${mood}: no ${what}`; }
+      await DEV.toVillage({ mood: 'boss' }); G.week++; return villageWeekPlan().includes('ash') || 'no ash after the great fire';
+    });
     await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
       for (const box of [[1280, 800], [390, 844]]) {
         await DEV.toVillage({ best: '5', estate: '1', fell: '3.4,3.4,estate,summit' }); UI.vBox = box; _vPage = null; render();
         const geo = villageGeo(), m = $('#vmap'), dark = vGaps(geo), tag = geo.portrait ? 'portrait: ' : 'desktop: ';
-        const cold = $$('.vcamp').filter(e => /v-camp-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
+        const cold = $$('.vcamp').filter(e => /-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
         if (cold !== '6,7') return tag + 'cold camps ' + cold;
         const f = $$('.vfell').map(e => e.getBoundingClientRect()); // the summit is not on the map yet
         if (f.length !== 3 || f.some((a, i) => f.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < 6))) return `${tag}${f.length} crosses, or one on another`;
@@ -1245,8 +1437,32 @@
       await toCombat({ mission: 'short' }); await killHero(EXP.combat.heroes[0], 'a test');
       const last = G.graveyard[G.graveyard.length - 1]; return last.at === 'estate' || 'fell in the Estate: ' + last.at;
     });
+    await step('a hero treated or at prayer: map label, page, roster, Embark and figure all say where, until next week', async () => {
+      await DEV.toVillage({ freeze: '1' }); G.gold = 9000; G.reliefUsed = { tavern: 0, abbey: 0, sanitarium: 0 };
+      while (G.roster.length < 7) G.roster.push(newHero('witch', 0));
+      G.roster.forEach(h => { h.stress = 0; h.quirks = []; h.affliction = null; }); const [a, b, c] = G.roster;
+      a.stress = 90; relief(a.id, 'abbey'); b.quirks = [QUIRKS_NEG[0].n]; treatQuirk(b.id, QUIRKS_NEG[0].n); c.stress = 30; relief(c.id, 'tavern'); render();
+      const label = id => ($(`.vh[data-house="${id}"] .vl .rest`) || { textContent: '' }).textContent;
+      if (!/1 resting/.test(label('abbey')) || !/1 resting/.test(label('sanitarium')) || label('tavern')) return `labels: ${['abbey', 'sanitarium', 'tavern'].map(label)}`;
+      const at = villageWaiting(villageHouses()); if (at.abbey[0] !== a || at.sanitarium[0] !== b || at.tavern.length) return 'a figure stands by the wrong house';
+      for (const id of ['abbey', 'sanitarium']) {
+        UI.pgIdle = null; villageModal(id); const m = $('#modal-root .vmodal'), top = m.querySelector('.pg-list > .pg-here:first-child');
+        if (!top || !top.textContent.includes((id === 'abbey' ? a : b).name) || $$('#modal-root .pg-here').length !== 1) return id + ': the page does not show who rests there';
+        if (!/Nobody else/.test(m.textContent)) return id + ': ' + m.textContent.slice(0, 200);
+      }
+      villageModal('tavern'); const drank = $$('#modal-root .pg-here.had'); // 5 stress left: calm, yet not filed under the calm ones
+      if (drank.length !== 1 || !drank[0].textContent.includes(c.name) || !/Had a drink\s*Ready to march/.test(drank[0].textContent)) return 'the Tavern hides who had a drink';
+      c.restAt = 'abbey'; c.resting = true; villageModal('tavern'); const then = $('#modal-root .pg-here').textContent; c.resting = false; c.restAt = null;
+      if (!/At the Abbey/.test(then) || /Ready to march/.test(then)) return 'a hero gone to the Abbey after the drink reads as ready: ' + then;
+      villageRoster(true); const list = $('.ros-list').textContent; if (!/At the Abbey/.test(list) || !/At the Sanitarium/.test(list)) return 'the roster does not say where';
+      G.roster = G.roster.slice(0, 5); G.coach = []; gotoEmbark(); const em = $('#modal-root .vembark').textContent; closeModal();
+      if (!/2 heroes are resting and back next week/.test(em)) return 'Embark does not say who comes back';
+      const old = b.restAt; b.restAt = undefined; if (restWord(b) !== 'Resting') return 'an old save has no word'; b.restAt = old;
+      passWeek(); render(); return (!a.resting && !a.restAt && !b.restAt && !label('abbey') && !label('sanitarium')) || 'still resting after the week';
+    });
     await step('map village: sprites decode & pieces/labels/HUD stay non-overlapping across viewports', async () => {
-      await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1' });
+      await DEV.toVillage({ best: '5', estate: '1', up: '2', freeze: '1', rest: 'abbey,abbey,sanitarium,sanitarium' }); // labels at their tallest
+      if (!$('.vh[data-house="sanitarium"] .vl small + .rest')) return 'no label with both lines';
       const badImg = $$('#vworld img').find(im => !im.complete || im.naturalWidth <= 0);
       if (badImg) return 'broken village sprite: ' + badImg.getAttribute('src');
       const hit = (a, b, pad = 0) => a.left + pad < b.right - pad && a.right - pad > b.left + pad && a.top + pad < b.bottom - pad && a.bottom - pad > b.top + pad;

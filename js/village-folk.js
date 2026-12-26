@@ -1,5 +1,5 @@
 /* The Hollow Estate — Map village folk: your campaign, shown in the village. Your heroes walk the lanes in their class colours
-   (tap = hero page), resting heroes wait by the Tavern or Abbey, afflicted ones by the Sanitarium, every fallen hero gets a cross
+   (tap = hero page), resting heroes wait by the house they rest in, afflicted ones by the Sanitarium, every fallen hero gets a cross
    in the graveyard (the newest with a candle), and waiting recruits stand by the hitched draft horse at the Stagecoach.
    Purely cosmetic (no game RNG). Classic script (not a module): loaded after village-life.js, whose figure parts it reuses. */
 'use strict';
@@ -9,9 +9,11 @@ const _vHeroOut=new Set();
 function villagePickHeroWalker(){
  const free=G.roster.filter(h=>heroReady(h)&&!h.affliction&&!_vHeroOut.has(h.id));
  return free.length?free[FRI(0,free.length-1)]:null; }
-/** Who waits by which house: afflicted heroes by the Sanitarium, resting ones by the Tavern or Abbey (at most 3 a house). */
+/** Who waits by which house: resting heroes by the house they rest in, afflicted ones by the Sanitarium, those whose place is
+    not a house (the chase, old saves) by the Tavern (at most 3 a house). */
 function villageWaiting(houses){ const at={tavern:[],abbey:[],sanitarium:[]};
- G.roster.forEach(h=>{ let id=h.affliction?'sanitarium':h.resting?(at.tavern.length>at.abbey.length?'abbey':'tavern'):'';
+ G.roster.forEach(h=>{ const rest=h.resting?h.restAt||'':'';
+  let id=houses[rest]?rest:h.affliction?'sanitarium':h.resting?'tavern':'';
   if(id&&!houses[id])id=h.affliction?'':houses.tavern?'tavern':houses.abbey?'abbey':'';
   if(id&&at[id].length<3)at[id].push(h); });
  return at; }
@@ -21,7 +23,7 @@ function villageWaitingHTML(houses,cs){ const at=villageWaiting(houses),offs=[-.
   const [hx,hy]=houses[id],off=offs[j]||.84,x=VMARGIN+hx+1+off,y=VMARGIN+hy+1.88+(j%2)*.05;
   const gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
   out.push(`<i class="vwk vhero vidle" data-act="villageHero" data-a1="${h.id}" title="${esc(h.name)}, ${CLASSES[h.cls].name}`
-   +`${h.affliction?' ('+esc(moodName(h.affliction))+')':' '+Tx('(resting)')}"`
+   +`${h.affliction?' ('+esc(moodName(h.affliction))+')':` (${restWord(h)})`}"`
    +` style="--wk:.98;opacity:1;transform:translate(${(x*cs).toFixed(1)}px,`
    +`${(y*cs).toFixed(1)}px);z-index:${12+hy};animation-delay:-${(j*1.3).toFixed(1)}s">`
    +`${glow}<i class="vwk-flip" style="transform:scaleX(${off<0?1:-1})"><i class="vwk-fig">${villageHeroSVG(h.cls)}</i></i></i>`); });

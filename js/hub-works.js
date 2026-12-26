@@ -7,7 +7,7 @@
 'use strict';
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
- lodge:{n:Tx('Hunter\'s lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
+ lodge:{n:Tx('Hunter’s lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
   plans:{game:Tx('Supply the road'),pelts:Tx('Trap for pelts')},
   about:Tx('A hunter works the woods for the storehouse: meat, tallow for the lamps, bandages and herbs, always what is shortest. What '
     +'finds no room is sold as pelts. While a hunter works here, the party may carry {bandage} bandages and {antivenom} antivenom.',{
@@ -15,7 +15,7 @@ const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:str
  mine:{n:Tx('Gold mine'),img:'v-goldmine',d:Tx('Gold every week while a hero works there'),
   plans:{seam:Tx('Work the seam'),deep:Tx('Dig deep')},
   about:Tx('A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.')},
- veterans:{n:Tx('Veterans\' camp'),img:'v-veterans',d:Tx('A hero trains here without marching'),
+ veterans:{n:Tx('Veterans’ camp'),img:'v-veterans',d:Tx('A hero trains here without marching'),
   plans:{drill:Tx('Drill'),hard:Tx('Hard drill')},
   about:Tx('Old soldiers, two war wagons and a great deal of straw. A hero who stays learns without marching, but only up to {pct}% of '
     +'the experience of your best hero.',{pct:Math.round(TUNE.works.xpCap*100)})}});
@@ -89,7 +89,7 @@ function worksDemolish(id){ const W=worksData(); if(!W.sites[id])return false;
 /** Why `h` cannot work at site `id` now ('' = can): the first reason that applies. */
 function workWhy(h,id){ const s=worksData().sites[id]; if(!s)return Tx('No such site');
  if(h.work)return Tx('Already at the {workName}',{workName:workName(h.work)});
- if(h.resting)return Tx('Resting');
+ if(h.resting)return restWord(h);
  if(h.affliction)return Tx('Afflicted: treat them first');
  if(restLeavesShort(h))return SHORT_WHY;
  if(workPlan(id).xp&&!trainRoom(h))return Tx('Too close to your best hero to learn here');
@@ -143,7 +143,7 @@ function worksWeek(){ const W=worksData(); worksStanding().forEach(id=>worksSite
 /** The week turns over (a return from an expedition, or a week at home): rested heroes are back, the relief beds and rounds are free
  *  again, the worksites deliver, the builders finish their job (a new site has no week behind it), and
  *  the coach and the shop bring new faces and wares, and somebody may come with a choice (js/village-visit.js). */
-function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.tavernUsed=false; });
+function passWeek(){ G.roster.forEach(h=>{ h.resting=false; h.restAt=null; h.tavernUsed=false; });
  G.reliefUsed={tavern:0,abbey:0,sanitarium:0}; G.week++; worksWeek(); villageJobWeek(); refreshCoach();
  G.shopStock=rollShopStock(G.trinkets); visitWeek(); }
 /** Why the village cannot stay home this week ('' = it can): it takes a standing worksite, and never two weeks in a row. */

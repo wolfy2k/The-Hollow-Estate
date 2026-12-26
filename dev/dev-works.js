@@ -70,7 +70,7 @@
       if (workWhy(c, 'lodge') !== 'Afflicted: treat them first') return 'afflicted: ' + workWhy(c, 'lodge');
       d.stress = 35; if (workWhy(d, 'lodge') !== 'Stress would pass the limit of 40') return 'stress: ' + workWhy(d, 'lodge');
       workAssign(a.id, 'lodge'); if (a.work !== 'lodge') return 'Level 1 could not work: ' + workWhy(a, 'lodge');
-      if (workWhy(a, 'mine') !== "Already at the Hunter's lodge") return 'already: ' + workWhy(a, 'mine');
+      if (workWhy(a, 'mine') !== "Already at the Hunter’s lodge") return 'already: ' + workWhy(a, 'mine');
       G.roster.splice(G.roster.indexOf(e), 1); G.roster.splice(4, 99); // four heroes left, one at work
       return (workWhy(d, 'mine') === 'Needs four ready heroes to march' || workWhy(b, 'mine') === 'Resting') || 'short: ' + workWhy(d, 'mine');
     });
@@ -315,7 +315,7 @@
       if (!$('#modal-root [data-a2="pelts"][aria-pressed="true"]')) return 'the chosen plan is not shown pressed';
       const h = G.roster[0]; workRecall(h.id); worksModal('lodge'); if (!tap(`#modal-root [data-act="workAssign"][data-a1="${h.id}"]`) || h.work !== 'lodge' || s.left !== 2) return 'assign failed: ' + workWhy(h, 'lodge');
       if (!$('#modal-root [data-act="workRecall"]')) return 'no Call home after assigning';
-      heroDetail(h.id); if (!$('#modal-root .hp-work') || !/Hunter's lodge/.test($('#modal-root .hp-work').textContent)) return 'no work row on the hero page';
+      heroDetail(h.id); if (!$('#modal-root .hp-work') || !/Hunter’s lodge/.test($('#modal-root .hp-work').textContent)) return 'no work row on the hero page';
       if (!$('#modal-root [data-act="dismissHero"]').disabled) return 'a worker can be dismissed';
       tap('#modal-root .hp-work [data-act="workRecall"]');
       return (!h.work && heroReady(h) && !$('#modal-root .hp-work')) || 'Call home did not free the hero or redraw the page';
@@ -323,7 +323,7 @@
     await step('works pages: the worker shows on the map, in the roster and embark list; the Notice Board reports a week', async () => {
       await DEV.toVillage({ works: '1', freeze: '1' }); const h = G.roster[0];
       if (!$('.vwk[title*="working"]')) return 'no worker figure beside the site';
-      if (!/At the Hunter's lodge/.test(conditionOf(h)[1]) || !/Hunter's lodge/.test(heroTags(h))) return 'condition / tag missing';
+      if (!/At the Hunter’s lodge/.test(conditionOf(h)[1]) || !/Hunter’s lodge/.test(heroTags(h))) return 'condition / tag missing';
       gotoEmbark(); await DEV.sleep(40); if (!/1 hero is resting or at work/.test(document.body.textContent || '') || UI.party.includes(h.id)) return 'embark list: ' + UI.party.includes(h.id);
       await DEV.toVillage({ works: '1', freeze: '1' }); G.village.houses.board = [8, 0]; const g0 = G.gold; G.store = {}; G.week++; worksWeek(); render();
       const tile = villageNeeds().tiles.find(t => t.k === 'lodge'), idle = villageNeeds().tiles.find(t => t.k === 'mine');
@@ -343,8 +343,8 @@
       UI.vWork = []; renderVillage(); if (!still().length) return 'a hero who has arrived is not standing at the site';
       workRecall(h.id); if (asks().length !== 1 || asks()[0].out) return 'no walk home was asked for';
       if (!fig().length || still().length) return 'the hero does not walk home';
-      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const noBuild = asks().length === 0; UI.vBuild = false;
-      if (!noBuild || fig().length) return 'Build mode still walks the hero';
+      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const goes = asks().length === 1 && fig().length === 1; UI.vBuild = false;
+      if (!goes) return 'the hero is gone in Build mode';
       workAssign(h.id, 'mine'); document.body.classList.add('reduce-motion'); renderVillage(); const calm = asks().length === 0;
       document.body.classList.remove('reduce-motion'); if (!calm || !still().length) return 'reduced motion: no walk, the hero stands at the site at once';
       workRecall(h.id); UI.vWork = [{ id: h.id, plot: worksData().sites.mine.plot, out: false, t0: Date.now() - 60000 }];

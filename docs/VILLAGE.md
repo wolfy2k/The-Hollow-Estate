@@ -5,7 +5,7 @@ continuous world: the village, the Road Gate and the Mountain Road. `render()` d
 `render()` draws the hub through `renderVillage()`. Nothing else in the game changed: roster, upgrades, relief,
 graveyard, stagecoach and embark are reused.
 The page is **kept** between two renders (`js/village-keep.js`): the bars, each piece of the map (`villagePieces`) and the people are replaced
-only when the text they are made of, or who walks where (`vLifeKey`), is another. Build mode and another text size build it anew.
+only when the text they are made of, or who walks where (`vLifeKey`), is another. Another size or text size builds it anew.
 A test that wants a reload sets `_vPage=null` before `render()`.
 
 ## What the player sees
@@ -34,7 +34,11 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   the bars, so nothing is ever hidden under them; in landscape the bar takes the snow under the grid (`tall` in `villageGeo`), not size from the houses. Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
-- **Journal** holds the narrator line, the notice board, "Before you march", expeditions done and Abandon Campaign.
+- **Notice Board** (`villageBoardHTML`, owner 2026-12-26): the narrator line, "Needs you now" (a visitor, urgent tiles), the notices, then "What you can do". No Embark
+  of its own: it is in the bar right below.
+- **House pages** (owner 2026-12-26): the house's upgrade stands under the facts, above the heroes (the ◆ on the map leads to it). On a phone a hero's name and the button
+  share a line. Blacksmith and Guild Hall list heroes in the Roster's order and, from five heroes on, offer the same sorting. Fill says what it costs.
+- The plates on the map (names, counts, their sizes) stay as they are (owner 2026-12-26).
 - **Quick jumps:** the last two cells of the bar follow the road: ↑ Village / ↓ Camp N (the furthest) in portrait, ← / → in landscape; large text and small sideways phones show the arrows alone. While a window is open their place belongs to Close.
 - **Life:** dual curling chimney smoke plumes, breathing forge fire at the Blacksmith, pulsing camp fires, flickering swan-neck street lamps (`villageLampGlows`: a DOM glow and snow pool over each baked lamp), warm light pools under houses and lamps, candle-lit windows (`VWIN` in `village-art.js`: window positions found in the house art),
   gentle nocturnal snowfall across the stage (`villageSnowHTML`), drifting mist and cold haze towards the far end (`villageMistHTML`), and villagers & heroes walking between house doorways (`VDOOR_X`) and the Road Gate along the footpaths (`villageWalkers`, `js/village-life.js`:
@@ -51,14 +55,28 @@ A test that wants a reload sets `_vPage=null` before `render()`.
 - **Danger past the gate** (`js/village-wilds.js`, owner 2026-12-26): felt, never told: no foe is shown or named (new foes are never announced, `docs/DESIGN-ROAD.md`) and no numbers (Fit is said at the Road Gate).
   Eyes glint only in the black gaps between trees (`vGaps` reads the painted crowns; owner: never on a tree, there they look like baubles), where the player looks
   (`vEyesSpot`: none up to Camp 1, more with every camp, at most `VWILD.most`), blink and are gone. Camps nobody has reached are cold
-  (`v-camp-cold`, made by `dev/make_cold_camp.py`) and past the furthest one the ground is darker (`VSTYLE.dusk.wild`, `vWildU`). A wolf howls every minute or so (`SFX.howl`), louder the further
+  (`v-camp-*-cold`) and past the furthest one the ground is darker (`VSTYLE.dusk.wild`, `vWildU`). A wolf howls every minute or so (`SFX.howl`), louder the further
   the map is scrolled. Now and then (`VWILD.chance`, `rest`) one to three wolves trot over the road past the furthest camp (`villageWolves`; `v-wolf`: 12 poses made from the
   painted wolf by `dev/make_wolf_trot.py`; owner: no animal is bigger than a person or a camp). A small stone cross stands where a hero fell (`villageFell`, the latest 12, a candle for a week):
   painted into the ground with the walls and boulders, under the dusk (`vGraveCross`, part of `villageTerrainKey`); an empty `.vfell` over it says the name on hover. Where: `at` in `G.graveyard`, from `fellAt()`: camps from the gate (3.4) or the id of a place; older graves have none and stand only in the graveyard.
   Reduced motion: no eyes, no wolves. Look: `?fixture=village&best=5&estate=1&scroll=far&fell=1.4,3.6,estate`.
+- **The land by the road** (`js/village-lands.js`, owner 2026-12-26): every region of the road (`TUNE.exterior.regions`) has **one** landmark (`VLANDS`: a stone hut, a frozen pool, a rock, a chapel, a cliff,
+  a broken column ...) and a wash of colour on the snow; everything else is open snow. Owner, twice: fewer things, it gets too busy; and no big piece twice, it looks cheap (a smoke step checks both). Nothing names a region.
+  A landmark shows once the party has **walked** its stretch (`vLandItems`, `k < best`); its clearing at the forest's edge (`vLandSpot`) is static, on the side without a location or a plot. Painted into the terrain
+  under the dusk. Between the landmarks stand only **minor** things, all along the road and always there (`vRoadSideItems`: one or two a stretch from `VMINOR`: a wall, a tree, a boulder, a bush): none at all was too calm (owner). Pieces: `v-lands`, one sheet cut from the other paintings by `dev/make_lands.py` (it prints `VLAND_SHEET`; each piece
+  brings a shadow that follows its own foot; what is drawn stands on `vFoot`, a soft shadow: never a hard oval).
+- **Camps** (`villageCampArt`, same file): four kinds (chest, goods, second tent, coach), some mirrored, in the order of `VCAMP_LOOK`, so neighbours never look alike; made from the one painted camp by
+  `dev/make_camps.py`, each also cold. The flames are their own picture (`v-camp-fire`): the furthest camp has a tall fire, a banner and a watchman, the one behind it a normal fire and smoke; older ones are dimmer,
+  with a low fire and half the light on the snow. Look at both: `?fixture=village&best=13&estate=1&scroll=far`.
 - **By the walls, fences and boulders** (`vBush`, `vFenceBush`, `js/village-art.js`): a bare winter bush at one end or behind, a tuft of dry grass, or nothing (most often); fixed by the spot on the map.
 - **Figures** (`js/village-figures.js`): every villager, hero and dog is a 38x56 inline SVG built from articulated parts: counter-swinging far and near arms (`.varm-b`, `.varm`), two-piece booted legs (`.vlg-b`, `.vlg-f`; each limb's group carries its joint in `data-o`), tailored winter coats, robes and dresses with belts, capes, fur trim and shoulder snow, expressive profile heads/hoods/helms across four skin tones, carried items and cold breath steam. A figure that walks shows a strip of 16 poses made from these parts (`villageStrideHTML`, `js/village-stride.js`; paced by `--bob`), breath is a layer over it (`vfAlive`): nothing inside an SVG is animated, see `docs/PERFORMANCE.md`. Hero classes (`VHERO_ART`) match their `assets/h-*.webp` portraits (Lantern Knight with shield & lantern, Grave Warden with witch-hunter hat, crimson cape & spectral lantern, Frost Witch with silver hair, fur-trimmed indigo gown & crystal staff, Plague Alchemist with goggled beak mask, vial bandolier & emerald flask, Wolf Hunter with wolf-pelt hood, quiver & crossbow, Cantor with 3-candle iron crown, gold stole, tome & bell). Shared gradients (`#vshade`, `#vwarm`, `#vsteel` in `villageFigureDefs`) provide top-left moonlight, warm snow bounce and burnished steel.
-- **Your campaign in the village** (`js/village-folk.js`): about 4 in 10 walkers are your own heroes (`villageHeroSVG`, warm ring + class light at the feet; tap = hero page via `villageHero`). Resting heroes wait outside the Tavern or Abbey, afflicted ones outside the Sanitarium (`villageWaitingHTML`, flanking the courtyard clear of the nameplate, at most 3 a house, hidden in Build mode). The graveyard shows a carved cross per fallen hero (latest 8, `VGRAVE_SLOTS`, named on hover, a votive candle for recent fallen). While recruits wait, the Stagecoach shows a harnessed bay draft horse by the stable fence, waiting travellers on the front apron and lit coach & stable lamps (`villageCoachHTML`).
+- **Your campaign in the village** (`js/village-folk.js`): about 4 in 10 walkers are your own heroes (`villageHeroSVG`, warm ring + class light at the feet; tap = hero page via `villageHero`). Resting heroes wait outside the house they rest in (`h.restAt`), afflicted ones outside the Sanitarium (`villageWaitingHTML`, flanking the courtyard clear of the nameplate, at most 3 a house, hidden in Build mode). The graveyard shows a carved cross per fallen hero (latest 8, `VGRAVE_SLOTS`, named on hover, a votive candle for recent fallen). While recruits wait, the Stagecoach shows a harnessed bay draft horse by the stable fence, waiting travellers on the front apron and lit coach & stable lamps (`villageCoachHTML`).
+- **Where a hero rests** (owner 2026-12-26): `restStart(h,at)` (`js/hub-town.js`) keeps the place in `h.restAt` (`abbey`, `sanitarium`, `chase` = after the thief) until `passWeek`. A resting hero cannot march, so every
+  place says why: a line of its own on the house's map label (`☾ 2 resting`, `villageRestLine`, under what can be done there), a tinted row in the house's list (`pgHereRow`, below),
+  the tag `☾ At the Abbey` in the hero lists (`restTag`), and a sentence at Embark. The Tavern keeps nobody. Look: `?fixture=village&rest=abbey,sanitarium`.
+- **A hero already taken care of** (owner 2026-12-26) is never a greyed-out row with a dead button: `pgHereRow` (`js/village-pages.js`) puts them first in the same list, tinted, with what happens in place of the
+  button. Blue = away, cannot march (☾ Resting here, ⚒ Working here / Training here with Call home); amber (`had`) = served and free to go (Tavern: ✓ Had a drink). Grey stays for heroes a house cannot help.
+  Not used at the Road Gate (owner) nor at the Blacksmith and Guild Hall (nothing there uses up a hero's week).
 - **Sounds** (`js/village-sound.js`): every few seconds one house in view makes its sound (`VSOUND`: anvil, tavern chatter and fiddle,
   Abbey chant, crows over the graveyard, a restless horse while recruits wait, a moan from the Sanitarium while someone is afflicted),
   louder the nearer it is to the middle of the view. A new week opens with the Abbey bell, or three slow tolls if someone fell.
@@ -71,7 +89,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Tools** (`villageToolsHTML`): `Done | Add | Demolish` in the bottom bar, with a one-line status
   (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
 - **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
-  Pick one, then click (mouse) or tap twice (touch) a free spot; the gold is paid only then (`villageRaise`) and the builders start. While placing, the button reads Cancel. Esc closes the tray first.
+  Pick one: its plan stands on the first free spot. Click a free spot (mouse); on touch a tap on the plan builds, a tap elsewhere moves the plan there; a drag (finger or mouse) only moves it, so a stray swipe never pays. The gold is paid only when the house is built (`villageRaise`), and the builders start. While placing, the button reads Cancel. Esc closes the tray first.
 - **The builders** (`js/village-job.js`, owner 2026-12-24): a paid house, the next level of a standing one or a worksite takes **one week, one job at a time**. It is paid at once
   (`villageRaise`, `buyUpgrade`, `worksBuild` -> `villageJobStart`) and done in `passWeek` (`villageJobWeek`), so an expedition, a week at home and the dev menu all finish it; "Turned back" does not.
   Free ones (Stagecoach, Supplies, any kept charter) stand at once and need no builders. The state is `G.village.job`: `{id,x,y}` = a house on its site, `{id,up:true}` = a level, `{id,plot}` = a worksite.
@@ -90,9 +108,18 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
   returns at the same level; the confirm text and the plan tray's picture show that level.
-- Esc cancels placing, then deselects, then leaves Build mode.
+- Esc cancels placing, then deselects, then leaves Build mode. A tap off the grid leaves it only with nothing in hand: while a house is
+  placed or selected it stays, and says where houses can stand.
+- **People stay** (owner, 2026-12-26): Build goes on on the same page, so everybody goes on with what they do; taps and drags pass
+  through them. When a house moves, the lanes do too: people fade in on the new ones (`.vcame`). Heroes at the gate fire wait there
+  until Build ends (`_vFireHeld`, `villageFireRelease`).
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
   (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
+
+- **Keys** (`js/village-keys.js`): Enter on a house takes it in hand, the arrows move it (or a plan being placed), Enter sets it down or builds, Esc goes
+  back one step. The bar says so to whoever used a key last (`_vBy`), and the focus follows every step (`vKeyFocus`).
+- **Back to the board:** on a phone a window opened from the Notice Board leads back to it, scrolled where it was, when the player closes it by hand
+  (`closeWindow`, `UI.vBoardBack`). Code that closes a window for its own reasons calls `closeModal`, which forgets the board.
 
 ## Terrain and decoration
 
@@ -111,9 +138,13 @@ background (`villageTerrainRevive`: after `canvasesLost` in `core.js`, or over a
   Dijkstra search with 8-way steps (never cutting a house corner), a cost per turn and a small cost for hugging a house wall. Each
   branch is drawn once (`branches`, +1 cell into the trunk so junctions blend); `chains` (door to gate) serve the walkers. Lanes are
   curved beveled-cobble and slate-mud ribbons carved between crisp scalloped snowbanks, framed by a smooth forest-canopy shadow mask.
-- **Decoration** (swan-neck lamps, stone village well, yard birches/spruces, shrubbed yard walls, woodyards, carts, crates & wayside
-  shrines) is **deterministic**: seeded by `villageSig()` (layout + richness), never placed on a house or a path, and recomputed when a
-  house moves. **Richness** = houses standing + all upgrade levels, so a bigger, better village is livelier.
+- **Static or weekly** (owner, 2026-12-26): what belongs to the place never moves, a few things come and go with the week. A yard for each house was tried and turned down.
+  - *Static* (`villageDecor`): lamps, the well, a few trees, walls and fences, one to three props (`props` of the stage), never on a house or a lane. **Deterministic**: every free cell has its own fixed rank and looks, so
+    a new house or upgrade only adds things (**richness** = houses standing + all upgrade levels). Lights come in two kinds each (`vLight`): torch and fire basket in the Hamlet, later the street lamp with its arm to either side.
+  - *Weekly* (`js/village-weekly.js`, `villageWeekPlan(week)`): a **tale** over some weeks (`VWEEK_TALES`: snowman, fallen tree, a scarecrow that comes nearer, broken cart), a thing **for one week** (`VWEEK_ONCE`: wolf
+    tracks, crows on a wall, snow fort, linen, deep snow, a ring of candles), and what the **last expedition** left (`villageMood`: fresh earth and black cloth on the gate after a death, a wreath for a boss and ash the week
+    after, stakes after a retreat). Usually one or two at a time, never the same two weeks running, the order differs per campaign (`G.salt`). Nothing looks like it could be tapped (no merchants, no chests), nothing explains it.
+    Look at any of them: `?fixture=village&weekly=snowman:2,crows` (`&week=N` for the calendar, `&mood=` for the expedition). A new one: a picture in `VWEEK_ART` / `VWEEK_MORE` (foot at 0,0, in cells), its place in `villageWeekItems`.
 - **Dusk** (`vPaintDusk`, tuned in `VSTYLE.dusk`): baked last into the terrain, so it lies under houses and the HUD. Dark world
   edges across the scroll axis and at the start, and the light fades along the road away from the village.
 - Cosmetic code only: its own seeded RNG (`villageRng`), never the game RNG.
@@ -133,10 +164,9 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
   (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`) and the builders start: the site stands next week (see The builders). Until then it is `worksJob()`,
   not in `G.works.sites`, so no rule treats it as standing; it holds its plot and can move or stop. Tap a built site to select it (`UI.vSel`): every other empty plot lights
   ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged. A lit plot is a dashed 2x2 square (`.vplot`).
-- **On the map** a site is a button `.vws` with art and a plate showing its name, plus "idle" while nobody works there. Its worker stands beside it (tap = hero page; hidden in Build
-  mode). **Walks:** Assign makes the hero walk from the Road Gate along the road and off it to the site (`worksRoute`, `villageWorkWalks`; they
+- **On the map** a site is a button `.vws` with art and a plate showing its name, plus "idle" while nobody works there. Its worker stands beside it (tap = hero page). **Walks:** Assign makes the hero walk from the Road Gate along the road and off it to the site (`worksRoute`, `villageWorkWalks`; they
   stand beside the site only on arrival); Call home and Demolish walk them back to the gate. The asks are `UI.vWork` (set by `workWalk` in `hub-works.js`);
-  a redraw mid-walk resumes the walk, and Build mode, reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
+  a redraw mid-walk resumes the walk, and reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
 
 ## Stages and house levels
 Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of
@@ -164,6 +194,8 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-deco.js` | cell geometry (`vPt`, `vCampU`, `vRoadWave`), BFS paths, curved cobble lanes, meandering road, decoration, terrain canvas |
 | `js/village-art.js` | gate/camp/rumour piece markup, pre-baked offscreen spruces & winter birches, inked lamps, 3/4 fences/walls and map props |
 | `js/village-figures.js` | the people's art: shared parts (stepping legs, shaded cloak, swinging or holding arm, hood/head, breath), villager kinds `VF_KIND`, hero classes `VHERO_ART` |
+| `js/village-lands.js` | the land of each region by the road, the camps |
+| `js/village-weekly.js` | what differs from one week to the next, the cloth or wreath on the Road Gate |
 | `js/village-life.js` | mist and haze, villagers (`VWALK_KINDS`) walking the footpaths |
 | `js/village-stride.js` | walk strips (16 poses) and breath layers of the figures |
 | `js/village-folk.js` | your heroes as walkers and waiting by houses, graveyard crosses, the waiting coach |
@@ -182,10 +214,11 @@ Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village
 | `js/village-visit.js` | visits: who comes and when, the choices, what they leave behind (rules only, loaded by the simulator) |
 | `js/village-visitor.js` | visits: the figure on the map, news, window, board tile, Road Gate reminder, the walk away |
 | `js/village-build.js` | Build mode: plan list, placement, drag & drop, tap fallback, demolish, Esc |
+| `js/village-keys.js` | Build mode from the keyboard: take in hand, move, set down |
 | `js/village-guide.js` | first steps of a new campaign: the 4-step card and the pulse (`.vg-hi`) on the one thing to press; the step is computed from the campaign state, ends with the first expedition, on Skip, or with the tutorial off |
 | `js/village-works.js` | worksites: the two plots, the sites and their workers on the map, tray rows, lit plots, the site page, Notice Board tiles (rules: `hub-works.js`) |
 | `css/village.css` | all map styling (loads after `expedition.css`) |
-| `assets/v-*.webp` | cut-out, high-angle art: 9 houses, `v-gate` & `v-gate-port`, `v-camp`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
+| `assets/v-*.webp` | cut-out, high-angle art: 9 houses, `v-gate` & `v-gate-port`, `v-camp` (the source of the map's `v-camp-*`, itself used by Embark and the road map), `v-lands`, `v-rumour` (wayside shrine) `v-estate` and `v-mine` (`dev/make_mine_art.py`; the Drowned Mine, not the worksite). The worksites are `v-lodge`, `v-goldmine` and `v-veterans` (owner's paintings, cut with `tools/cutout.py --ground`; their glows in `VWIN` are keyed by picture) |
 
 Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarratorLine`, `villageNeeds`, `noticeBoardHTML`),
 `hub-town.js` (house rules: upgrades, relief, treatments, storehouse), `hub-roster.js` (hero rules; the roster dialog and hero page are drawn in `village-roster.js`, hero upgrades, `recruit`).
@@ -202,8 +235,8 @@ Shared pieces kept in other files: `hub.js` (title, `hubTab` routing, `hubNarrat
 | House | Page in the modal (`js/village-pages.js`) |
 |---|---|
 | Stagecoach | arrival cards with Recruit (`pageCoach`), then the classes still missing (by coach / by quest) and Shuffle; a full roster links to the Roster |
-| Tavern, Abbey | every hero with stress to ease, now → after, one button each (`pageRelief`); resting or already-served heroes dimmed with the reason |
-| Sanitarium | every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); resting heroes dimmed |
+| Tavern, Abbey | who rests here (Abbey) or had a drink (Tavern); every hero with stress to ease, now → after, one button each (`pageRelief`); heroes resting elsewhere or at work dimmed with the reason |
+| Sanitarium | who rests here until next week; every hero with something to treat; one line per affliction or bad quirk with what it does (`pageSanitarium`); heroes resting elsewhere dimmed |
 | Blacksmith, Guild Hall | every hero with level pips, price and next-level preview per upgrade (`pageForge`) |
 | Supplies | storehouse list, Restock for the road, curios beside the heirloom broker (`pageShop`) |
 | Graveyard | the fallen as a list with epitaphs (`pageGraveyard`) |
@@ -214,8 +247,8 @@ house's own upgrade on one bar at the bottom (`pgUpgrade`: pips up to `upMax`, `
 Heroes a house has nothing to do for (calm, nothing to treat) are one line with Show (`pgIdle`, `UI.pgIdle`). A page takes the keyboard focus
 itself, never its first button (`modal`): that one often spends gold. Stress words have one scale, `TUNE.stress.strained` (50) and `near` (70).
 A double tap acts once: buttons in `TAP_ONCE` (`js/core.js`: treat, recruit, upgrade...) drop a second tap on the same spot. A question
-(`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; over it while a
-page is open, on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the line-up the player left there (`G.party`, saved on every change; one who is away leaves an empty place), else the last party, else calm heroes (`openingParty`).
+(`confirmModal(msg,cb,yes)`) names its action and starts on "No, go back". Messages (`toast`) are a strip under the top bar; at the lower
+edge of an open page (on its foot, if it has one), so they never hide the facts they have just changed; on the dock while building on a phone. They leave with the page (`toastHide`). The Road Gate opens with the line-up the player left there (`G.party`, saved on every change; one who is away leaves an empty place), else the last party, else calm heroes (`openingParty`).
 **The party at the Road Gate** (`partyStepHTML`, `js/embark-party.js`) is one row of four places as the party marches, the front on the right like in a
 fight, over cards of everybody else (the strongest first). One rule: **first who, then where**. A tap on a hero below fills the empty place that
 suits them best (`embFreeRank`); with a full party the hero waits (`UI.embHero`, every place says how many skills would work there) until a place is
@@ -256,4 +289,4 @@ player leaves for embark.
 ## Ideas not done
 
 - Seasons and melting snow by week; more locations (data only).
-- Real-device touch testing (tap-select, two-tap placing) and keyboard play of Build mode.
+- Real-device touch testing (tap-select, placing).

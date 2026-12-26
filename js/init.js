@@ -19,7 +19,7 @@ try{ history.pushState({he:1},''); }catch(e){}
 function onBackButton(){
  const s=UI.screen==='expedition'?scene():null;
  try{ history.pushState({he:1},''); }catch(e){}
- if($('#modal-root').innerHTML){ closeModal(); return; }
+ if($('#modal-root').innerHTML){ closeWindow(); return; }
  if(s&&(s.mapOpen||s.lightOpen||s.lootOpen)){ s.mapOpen=false; s.lightOpen=false; s.lootOpen=false; updateHUD(); return; }
  if(s&&s.retreatConfirm){ cancelRetreat(); return; }
  if(UI.screen==='hub'&&villageBack())return;

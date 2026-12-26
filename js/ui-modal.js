@@ -54,7 +54,7 @@ function modal(html,bar='',ask=false){ const hub=UI.screen==='hub',frame=hub&&!a
    if(t)t.focus({preventScroll:true}); }
   else{ const b=first(); if(b)b.focus({preventScroll:true}); } } }
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!$('#modal-root').innerHTML)return;
- e.preventDefault(); e.stopImmediatePropagation(); closeModal(); });
+ e.preventDefault(); e.stopImmediatePropagation(); closeWindow(); });
 document.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const m=$('#modal-root .modal'); if(!m)return;
  const f=[...m.querySelectorAll('button,[href],input,select,textarea,[tabindex]')].filter(el=>!el.disabled&&el!==m&&el.tabIndex>=0&&el.getClientRects().length);
  const a=document.activeElement;
@@ -73,7 +73,9 @@ function barMark(){ const w=barWin(),dock=$('#vdock'),tb=$('.topbar')||$('#topba
   if(l)l.textContent=t?Tx('Close {x}',{x:t.textContent}):Tx('Close'); villageGuideMark(); }
  if(!wrap)return;
  if(tb)wrap.style.setProperty('--bar-t',tb.offsetHeight+'px'); if(dock&&w)wrap.style.setProperty('--bar-h',dock.offsetHeight+'px'); }
-function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML='';
+/** The player closes a window (its cross, Close, Esc, the phone's Back): on a phone back to the Notice Board, if it was opened there. */
+function closeWindow(){ const back=UI.vBoardBack; closeModal(); if(back)villageBoardBack(back); }
+function closeModal(){ const had=!!$('#modal-root').innerHTML; $('#modal-root').innerHTML=''; UI.vBoardBack=null;
  barMark(); if(had&&UI.screen==='hub')toastHide();
  const r=_modalOpener; _modalOpener=null;
  if(had&&r&&r.isConnected&&r.focus&&!r.disabled)try{ r.focus({preventScroll:true}); }catch(e){} }
@@ -224,7 +226,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
      +'most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span '
      +'class="tealc">virtue</span>. At {max2} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the '
-     +'tavern takes a little off and keeps the hero ready (once a week), the abbey takes a lot but the hero rests until the next '
+     +'Tavern takes a little off and keeps the hero ready (once a week), the Abbey takes a lot but the hero rests until the next '
      +'week. Their prices rise with your furthest camp.',{max:TUNE.stress.max,resolve:TUNE.stress.resolve,max2:TUNE.stress.max})}</p>
  <p style="margin:8px 0">${
    Tx('<b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what '
@@ -232,7 +234,7 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'you know. On the Mountain Road Radiant shows {far} crossroads ahead, Bright {near}. '
      +'Dim: only the next signpost, without Fit and gold, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
-     +'a foe\'s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o\'-wisps '
+     +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire relights the lantern to at least '
      +'{restTorchFloor}.',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,
@@ -254,5 +256,5 @@ function answerMotion(on){ const st=settings(); st.motion=!!on; st.motionSet=tru
  const el=$('.motion-ask'); if(el)el.remove(); toast(on?Tx('Reduced motion is on — change it any time in Settings.'):
    Tx('Motion kept — Settings can calm it any time.')); }
 /* controls reachable via data-act (see core.js registerFns) */
-registerFns({answerMotion, closeModal, setMutedSetting, setSetting, setSoundLevel, setTutSetting, showExpeditionMenu, showHelp,
+registerFns({answerMotion, setMutedSetting, setSetting, setSoundLevel, setTutSetting, showExpeditionMenu, showHelp,
  showSettings});

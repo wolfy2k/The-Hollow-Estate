@@ -16,12 +16,16 @@ function heroBarsHTML(h){ const s=Math.round(h.stress);
   <span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span></span>`; }
 /** "Lantern Knight · Level 1". */
 const heroClassLine=h=>`${CLASSES[h.cls].name} · ${Tx('Level {level}',{level:shownLevel(h)})}`;
-/** The one flag a small row shows: what afflicts a hero, or why they are away. */
-const heroStateTag=h=>h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`
- :h.resting?`<span class="tag">${Tx('Resting')}</span>`:h.work?workTag(h):'';
+/** The flags a small row shows: what afflicts a hero, and where they are while away. */
+const heroStateTag=h=>(h.affliction?`<span class="tag aff">${moodName(h.affliction)}</span>`:'')
+ +(h.resting?restTag(h):h.work?workTag(h):'');
 /** The roster in the chosen sort order (UI.sort). */
 function rosterSorted(){ return [...G.roster].sort((a,b)=>UI.sort==='stress'?b.stress-a.stress
  :UI.sort==='level'?b.level-a.level||b.xp-a.xp:a.name.localeCompare(b.name)); }
+/** The choice of that order, the same for every list of heroes (Roster, Blacksmith, Guild Hall). */
+function heroSortHTML(){ return uiPick([['stress',Tx('Stress'),Tx('Most stressed first')],['level',Tx('Level'),Tx('Highest level first')],
+  ['name',Tx('Name'),Tx('By name')]].map(([k,n,tip])=>({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})),
+  Tx('Sort heroes'),'ros-sort'); }
 /** One hero in the list: portrait, name, class, tiny HP and stress bars, and a flag for afflicted or resting. */
 function rosListRow(h){ const sel=h.id===UI.selHero;
  return `<div class="ros-row${sel?' sel':''}" tabindex="0" role="button" data-act="heroDetail" data-a1="${h.id}" data-a2="pick"
@@ -41,16 +45,12 @@ function rosterDialog(){ const s=rosterSorted(); if(!heroById(UI.selHero||'')){ 
  const anim=!same||old.classList.contains('open')!==!!UI.rosOpen;
  const rest=G.roster.filter(x=>x.resting).length,aff=G.roster.filter(x=>x.affliction).length;
  const spare=G.trinkets.filter(t=>!G.roster.some(x=>x.trinkets.includes(t))).length;
- const sort=uiPick([['stress',Tx('Stress'),
-   Tx('Most stressed first')],
-  ['level',Tx('Level'),Tx('Highest level first')],['name',Tx('Name'),Tx('By name')]]
-  .map(([k,n,tip])=>({label:n,act:'setSort',a1:k,pressed:UI.sort===k,title:tip})),Tx('Sort heroes'),'ros-sort');
  modal(`<div class="vmodal ros${UI.rosOpen?' open':''}${anim?' ros-anim':''}" data-vh="roster" data-hero="${h?h.id:''}">
   ${uiHead(Tx('Roster'),{more:pgChips([Tx('{length}/{rosterCap} heroes',{length:G.roster.length,rosterCap:rosterCap()}),rest?
     Tx('{rest} resting',{rest}):'',
    aff?{t:Tx('{aff} afflicted',{aff}),warn:1}:'',
    spare?Txn(spare,'{n} trinket in the trinket chest','{n} trinkets in the trinket chest'):''])})}
-  ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${sort}${s.map(rosListRow).join('')}</aside>
+  ${h?`<div class="ros-split"><aside class="ros-list" aria-label="${Tx('Heroes')}">${heroSortHTML()}${s.map(rosListRow).join('')}</aside>
    <section class="ros-detail" data-is="${h.id}" aria-label="${esc(h.name)}">${heroPageHTML(h,s)}</section></div>`
    :pgWhy(Tx('No heroes remain. The stagecoach, mercifully, still runs.'))
     +uiBtn({label:Tx('Recruit at the Stagecoach'),act:'hubTab',a1:'coach',tone:'primary'})}
@@ -138,7 +138,7 @@ function heroKitHTML(h){ const st=heroStats(h),c=CLASSES[h.cls],sks=c.skills,bus
  const row=(title,note,ids)=>`<div class="hs-row"><h4>${title}${note?` <span class="small">${note}</span>`:''}</h4><div class="hs-grid">${
    ids.map(card).join('')}</div></div>`;
  return `<h3 class="cz hp-h">${Tx('Skills')}</h3>
-  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes\' ranks 1·2·3·4.')}</p>
+  <p class="small hp-hint">${Tx('Dots: your ranks 4·3·2·1 › the foes’ ranks 1·2·3·4.')}</p>
   ${row(Tx('The special'),c.special.say,[c.special.i])}
   ${row(Tx('Also from the start'),'',[0,1,2].filter(i=>i!==c.special.i))}
   ${row(Tx('Level {level}: a fourth skill, choose one',{level:skillLevel(3)}),busy?Tx('locked until the party returns')
@@ -163,7 +163,9 @@ function heroTrinketsHTML(h){ const worn=h.trinkets,owner=tid=>G.roster.find(x=>
  const free=ids.some(t=>!worn.includes(t)&&!owner(t));
  return `<h3 class="cz hp-h">${Tx('Trinkets')} <span class="small">${Tx('{length}/2 worn',{length:worn.length})}</span></h3>
   ${pgWhy(worn.length>=2&&free?Tx('Both slots are full: unequip one to equip another.'):'')}
-  ${pgList(ids.map(row).filter(Boolean),Tx('None owned. The estate provides, eventually.'))}`; }
+  ${pgList(ids.map(row).filter(Boolean),
+   Tx('None yet. The party may find one on an expedition, and the Supplies house sells them for {price}g.',
+    {price:TUNE.shop.trinketPrice}))}`; }
 /** Dismiss, confirmed in place (no second dialog). */
 function heroDismissHTML(h){ const c=dismissCost(h);
  return UI.heroAsk===h.id?`<div class="pg-up hp-dismiss"><span>${

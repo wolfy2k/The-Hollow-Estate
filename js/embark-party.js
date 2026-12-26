@@ -160,10 +160,12 @@ function embarkRosterHTML(){ const used=new Set(partyIds()),avail=readyByPower()
   +pgIdle('embark',Txn(rest.length,'{n} hero is resting or at work','{n} heroes are resting or at work'),rest.map(embarkAwayHTML)); }
 /** Fewer than four ready heroes (`n`): say so, with the way to more of them. */
 function embarkRecruitHTML(n){ if(n>=4)return ''; const coach=!!villageHouses().coach,full=G.roster.length>=rosterCap();
- return `<div class="pg-full">${pgWhy(full?Tx('Too few heroes are ready. Those resting are back next week.')
+ const rest=full?0:G.roster.filter(h=>h.resting).length;
+ return `<div class="pg-full">${pgWhy((full?Tx('Too few heroes are ready. Those resting are back next week.')
    :n?Txn(n,'Only {n} hero is ready, and a party needs four. The Stagecoach brings more.',
     'Only {n} heroes are ready, and a party needs four. The Stagecoach brings more.')
-   :Tx('Nobody is ready, and a party needs four. The Stagecoach brings more heroes.'))}${full?''
+   :Tx('Nobody is ready, and a party needs four. The Stagecoach brings more heroes.'))
+   +(rest?' '+Txn(rest,'{n} hero is resting and back next week.','{n} heroes are resting and back next week.'):''))}${full?''
   :uiBtn(coach?{label:Tx('Open the Stagecoach'),act:'hubTab',a1:'coach'}:{label:Tx('Raise the Stagecoach'),act:'hubBuild'})}</div>`; }
 /* controls reachable via data-act (see core.js registerFns) */
 registerFns({bestRanks, clearParty, partyPreset, pickSlot, putHero, toggleParty});

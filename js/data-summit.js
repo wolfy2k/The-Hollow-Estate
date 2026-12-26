@@ -25,7 +25,7 @@ const SUMMIT_MISSIONS=[
   foeName:'The Hermit’s Keepers',
   foeLine:'The mountain set them to guard the cell. They have forgotten why, not how.',foeShort:'the Keepers',
   d:'Someone shelters in the hermit’s cell under the summit, and the mountain’s keepers will not let them down.'
-  +' Break the keepers and they join the party, and the stagecoach will carry their kind.'},
+  +' Break the keepers and they join your heroes, and the stagecoach will carry their kind.'},
  {id:'krakonos',n:'The Lord of the Mountain',tier:3,rooms:10,objective:'boss',need:1,reward:2000,
   foes:['alpha','krakonos','shade','widow'],
   d:'Climb to Krakonoš’s seat above the clouds and bring the old lord of the mountains down. He does not fight fair, or in order.'}];
@@ -89,7 +89,7 @@ LOCATIONS.push({id:'summit',n:'The Summit',tune:'summitCamp',art:'loc-summit',
  foes:{2:['wolf','wolf','hound','shade','footman','widow','cert','gnawer','bride'],
   3:['wolf','wolf','shade','footman','widow','cert','spinner','revenant','bride','dancer']},
  heavy:[.3,['footman','revenant','knight'],['wolf','shade','widow']],
- rumour:'Above the last camp, they say, the old lord of the mountains has come down from his own range…',
+ rumour:'Higher still, they say, above the last trees, the old lord of the mountains has come down from his own range…',
  d:'The bare top of the mountain, above the forest line: crags, weather crosses and a hermit’s cell, and a storm that never quite leaves.',
  found:'Above the trees, a line of iron crosses climbs into the cloud: the pilgrim way to the summit.'
   +' Its signpost stands at this camp, and the village carriage can take you there too.'});
@@ -132,7 +132,7 @@ PLACES.summit={
  wonNote:'Krakonoš is gone from his seat. The mountain would not mind a rematch.',
  captiveTask:'Reach the hermit’s cell and break the keepers.',captiveGoal:'Break the keepers, bring the hermit’s guest down',
  freed:'The keepers fall still and the snow covers them. In the cell someone blows on their hands, stands up, and follows you down.',
- relic:'A beacon burns on the ridge.',loot:'the mountain’s offerings',
+ freedTitle:'THE HERMIT’S GUEST IS SAFE',relic:'A beacon burns on the ridge.',loot:'the mountain’s offerings',
  restTip:'Resting in the hermit’s shelter trims the lantern',
  restLine:'A stolen rest behind drystone, out of the wind. Wounds dressed, nerves mended, lantern trimmed.',
  trapHint:'⚠ the snow cornice groans…',trap:'A cornice breaks above {h}. The slope settles; the wind fills the hole.',

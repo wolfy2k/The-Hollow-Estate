@@ -58,6 +58,8 @@ interface Hero {
   breaking?: boolean;
   /** The skill carried in the middle slot: index 3 or 4 of CLASSES[cls].skills (js/skills.js heroSkills). */
   pick: number;
+  /** Where a resting hero is: 'abbey', 'sanitarium' or 'chase' (after the thief, js/village-visit.js); absent in old saves. */
+  restAt?: string | null;
   /** Tavern visited this week (one drink per hero per week; reset on return from an expedition). */
   tavernUsed?: boolean;
   /** Worksite id the hero works at (a G.works.sites key); null/absent = not working. */
@@ -245,7 +247,9 @@ interface Game {
   /** G.week right after a week at home (homeWeek, hub-works.js): the next week must be a march. */
   homeWeek?: number;
   /** How the last expedition ended: decides the mood of the village in week `week` (js/village-mood.js). `met` = the greeting was played. */
-  homecoming?: { week: number; won: boolean; boss: boolean; met?: boolean };
+  homecoming?: { week: number; won: boolean; boss: boolean; met?: boolean; ash?: boolean };
+  /** Which order the weekly things of the village come in (js/village-weekly.js); set by newGame, absent on old saves. */
+  salt?: number;
   /** Highest village stage already announced (0 Hamlet, 1 Village, 2 Town); absent on old saves (taken silently). */
   stageSeen?: number;
   /** Paid arrival shuffles bought this week (the price rises with each). */
@@ -300,5 +304,5 @@ interface UIState {
   vJobT?: number;
   /** The visit window: the choice whose rows are shown ('' = the two choices); the visitor just answered, on the way out. */
   visitStep?: string; visitGo?: { k: string; at: number[]; board: boolean } | null;
-  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null; /** Road Gate: the ready-made party tapped last. */ embPreset?: string;
+  vBuild?: boolean; vSel?: string | null; vPlace?: string | null; vTray?: boolean; vScroll?: number[]; vBox?: number[] | null; vBoardOpen?: boolean; pgIdle?: string | null; vBoardNew?: string[]; /** Phones: the Notice Board a window was opened from (its scroll, the tile). */ vBoardBack?: { top: number; act: string; a1?: string } | null; /** Road Gate: the chosen rank (0 = front), or the chosen hero who waits for a place. */ embSlot?: number | null; embHero?: string | null; /** Road Gate: the ready-made party tapped last. */ embPreset?: string;
 }

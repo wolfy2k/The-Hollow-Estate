@@ -124,9 +124,9 @@ function worksRowMid(h,plan,stay){ const y=worksYieldText(h,plan);
   +(stay?`<span class="small ws-stay">${stay}</span>`:''); }
 /** The worker: portrait, stress, what a week brings, when they come home, and Call home. */
 function worksWorkerHTML(id,s,w){
- return `<p class="small ws-est">${workPlan(id).xp?Tx('Training here'):Tx('Working here')}</p>`
-  +pgList([pgRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
-   `<div class="act">${uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:w.id})}</div>`)],''); }
+ return pgList([pgHereRow(w,worksRowMid(w,workPlan(id),worksStayText(w,id,s.left)),
+  `⚒ ${workPlan(id).xp?Tx('Training here'):Tx('Working here')}`,
+  {btn:uiBtn({size:'sm',label:Tx('Call home'),act:'workRecall',a1:w.id})})],''); }
 /** With nobody at work: every hero, ready ones first, each with Assign or the reason they cannot. */
 function worksPickHTML(id){ const plan=workPlan(id),left=worksData().sites[id].weeks||null;
  const row=h=>{ const why=workWhy(h,id);
@@ -162,9 +162,9 @@ function worksNeeds(){ const r=[],first=n=>esc(n.split(' ')[0]);
  return r; }
 /** Where a worker stands beside the site (world cells). */
 const worksStand=p=>[p.x-1.25,p.y+.75];
-/** The walks to play now: still valid (hero and site as asked, not older than 45 s) and possible (not in Build mode or still-mode). */
+/** The walks to play now: still valid (hero and site as asked, not older than 45 s) and possible (not in still-mode). */
 function worksWalkList(){ const now=Date.now(),W=worksData();
- return (UI.vBuild||villageStill()?[]:UI.vWork||[]).filter(r=>{ const h=G.roster.find(x=>x.id===r.id),s=h&&h.work&&W.sites[h.work];
+ return (villageStill()?[]:UI.vWork||[]).filter(r=>{ const h=G.roster.find(x=>x.id===r.id),s=h&&h.work&&W.sites[h.work];
   return !!h&&now-r.t0<45000&&(r.out?!!s&&s.plot===r.plot:!h.work); }); }
 /** Gate to a plot: along the road, then off it to where the worker stands (reversed for the way home). */
 function worksRoute(geo,plot){ const [sx,sy]=worksStand(vPlotSpots(geo)[plot]),[us,vs]=vUV(geo,sx,sy);
@@ -178,8 +178,8 @@ function villageWorkWalks(geo,gen){ const w=$('#vworld'),list=worksWalkList(); U
    if(gen!==_vWalkGen)return; UI.vWork=(UI.vWork||[]).filter(q=>q.id!==r.id); if(!r.out)return;
    e.classList.add('vidle'); /** @type {HTMLElement} */(e.querySelector('.vwk-flip')).style.transform='scaleX(1)'; }},
   -(Date.now()-r.t0),gen); }); }
-/** Worker standing beside their site (tap = hero page); not drawn while they are still walking out. Hidden in Build mode. */
-function worksWorkersHTML(geo){ if(UI.vBuild)return '';
+/** Worker standing beside their site (tap = hero page); not drawn while they are still walking out. */
+function worksWorkersHTML(geo){
  const walking=worksWalkList().filter(r=>r.out).map(r=>r.id);
  return vPlotSpots(geo).map(p=>{ const id=worksOnPlot(p.plot),h=id&&workerAt(id); if(!h||walking.includes(h.id))return '';
   const [x,y]=worksStand(p),cs=geo.cs,gl=villageHeroLight(h.cls),glow=gl?`<i class="vwk-glow" style="--wg:${gl}"></i>`:'';
