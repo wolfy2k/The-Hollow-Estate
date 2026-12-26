@@ -17,7 +17,8 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
   say:()=>Tx('“I have roofed three abbeys and buried two apprentices. Feed my men, and what you are building stands by nightfall.”'),
   about:()=>villageJobText(),
   opts:()=>{ const T=TUNE.visits.who.carpenter,x=visitGold(T.gold),j=villageJob(),house=j?vWordsOf(j.id).n:''; return [
-   {id:'crew',t:Tx('Hire the crew'),fx:[...(j?[['+',j.up?Tx('The {house}: level {x} at once, not next week',{house,x:G.upgrades[j.id]+1})
+   {id:'crew',t:Tx('Hire the crew'),fx:[...(j?[['+',j.up?Tx('The {house}: level {x} at once, not next week',
+      {house,x:shownHouseLevel(j.id)+1})
       :Tx('The {house} stands at once, not next week',{house})],['+',Tx('Your builders are free for another job this week')]]
      :[['+',Tx('The next thing you build or upgrade stands at once, not next week')],
       ['+',Tx('Your builders stay free for one more job this week')],
@@ -120,11 +121,11 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
     why:visitShort(x),
     run:()=>{ G.gold-=x; G.busts+=T.busts; visitStress(-T.stress);
      return `−${x}g · +${T.busts} ♟ · ${Tx('All heroes: −{n} stress',{n:T.stress})}`; }},
-   {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you hire gets {name}’s level {l} weapon',{name,l:now.weapon})],
+   {id:'refuse',t:Tx('Turn her away'),fx:[['+',Tx('The next hero you hire gets {name}’s +{l} weapon',{name,l:now.weapon})],
      ['-',Tx('All heroes: +{n} stress',{n:T.refuse}),visitStressNow(T.refuse)]],
     run:()=>{ visitStress(T.refuse); visitData().gift=now.weapon;
      return `${Tx('All heroes: +{n} stress',{n:T.refuse})} · ${
-      Tx('the next hero you hire gets a level {l} weapon',{l:now.weapon})}`; }}]; }}
+      Tx('the next hero you hire gets a +{l} weapon',{l:now.weapon})}`; }}]; }}
 });
 
 function visitData(){ if(!G.visit)G.visit={seen:[],last:0}; return G.visit; }
@@ -155,7 +156,7 @@ function visitNote(at){ const v=visitData(),T=TUNE.visits.who;
    :v.job==='cheap'?Tx('The master carpenter’s advice: the next thing you build or upgrade costs {n}% less.',
     {n:visitPct(T.carpenter.cut)}):'')
   :at==='smith'?(visitForge('weapon')<1?Tx('The old soldier’s word: {n}% off this week.',{n:visitPct(T.soldier.cut)}):'')
-  :v.gift?Tx('The widow’s gift waits: the next hero you hire gets a level {n} weapon.',{n:v.gift}):''; }
+  :v.gift?Tx('The widow’s gift waits: the next hero you hire gets a +{n} weapon.',{n:v.gift}):''; }
 
 /* ---- Small helpers ---- */
 /** Every hero's stress goes up or down; a visit alone never pushes anyone to the breaking point. */

@@ -32,10 +32,10 @@ function pgUpgrade(u){ const job=villageJobAt(u.id),lvl=G.upgrades[u.id],cost=lv
  const busy=villageBusyWhy();
  const miss=cost?Object.entries(cost).filter(([k,v])=>G[k]<v).map(([k,v])=>{ const n=v-G[k];
   return k==='crests'?Txn(n,'{n} more crest','{n} more crests'):Txn(n,'{n} more bust','{n} more busts'); }):[];
- return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelBars(lvl,isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1))}</b>
+ return `<div class="pg-up"><div class="pg-up-txt"><b>${u.n} ${levelBars(lvl+1,1+(isFinite(upMax(u))?upMax(u):Math.max(3,lvl+1)))}</b>
    <span class="small">${
     cost?`${job?Tx('The builders are at work. Next week:'):Tx('Next level:')} ${u.next?u.next(lvl):u.d}`:Tx('Fully restored.')}</span>${
-    cost&&!busy?visitNoteHTML('build'):''}</div>
+    cost&&!busy?visitNoteHTML('build')||` <span class="small">${BUILDERS_RULE}</span>`:''}</div>
   <div class="act">${job?uiBtn({size:'sm',label:Tx('Stop the work'),act:'villageJobStop'})+needText(villageBackText(villageJob()))
    :cost?uiBtn({size:'sm',label:`${Tx('Upgrade')} · ${costStr(cost,upCost(u,false))}`,
     act:'buyUpgrade',a1:u.id,disabled:!!busy||!canAfford(cost)})
@@ -121,7 +121,7 @@ function pageSanitarium(up){ const s=reliefSlots('sanitarium'),cap=TUNE.relief.s
 /* ---- Blacksmith & Guild Hall: hero upgrades ---- */
 /** One upgrade cell: level bars, the button (price), and what the next level gives. */
 function pgUpCell(h,key){ const lvl=h[key],max=heroUpMax(key),why=heroUpWhy(h,key),maxed=lvl>=max;
- return `<div class="pg-cell"><span class="pg-cell-k">${HERO_UP[key].label}</span>${levelBars(lvl,max)}
+ return `<div class="pg-cell"><span class="pg-cell-k">${heroUpName(key,lvl)}</span>${levelBars(lvl,max,HERO_UP[key].label)}
   ${maxed?`<span class="small">${Tx('Max')}</span>`:uiBtn({size:'sm',
    label:wasNow(heroUpCost(h,key,true)+'g',heroUpCost(h,key)+'g'),act:HERO_UP[key].act,a1:h.id,disabled:!!why,
    aria:Tx('Upgrade {h}\'s {x}, {cost} gold',{...heroTF(h),x:HERO_UP[key].label.toLowerCase(),cost:heroUpCost(h,key)})})+needText(why)}
@@ -134,7 +134,7 @@ function pageForge(keys,up){ const max=heroUpMax(keys[0]);
  const why=G.roster.length&&!open.length?Tx('Everyone is at the limit. Upgrade the house to raise it.')
   :open.length&&G.gold<cheap?Tx('The cheapest upgrade costs {cheap}g; you have {gold}g.',{cheap,gold:G.gold}):'';
  const names=keys.map(k=>HERO_UP[k].label).join(' & ');
- return pgChips([Tx('{names} up to level {max}',{names,max}),Tx('Lower-level heroes pay less')])+up
+ return pgChips([Tx('{names} up to +{max}',{names,max}),Tx('Lower-level heroes pay less')])+up
   +pgWhy(why)+(G.roster.length>4?heroSortHTML():'')+pgList(rosterSorted().map(h=>
    `<div class="pg-row pg-forge">${pgWho(h)}${keys.map(k=>pgUpCell(h,k)).join('')}</div>`),
    Tx('No heroes. The stagecoach brings more.')); }

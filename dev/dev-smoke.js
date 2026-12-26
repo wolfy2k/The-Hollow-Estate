@@ -747,6 +747,25 @@
       if (above !== $('#game')) return 'the scene is covered by ' + (above ? above.outerHTML.slice(0, 120) : 'nothing');
       return (!!hit && hit.closest('.pouch') === pouch()) || 'pouch not tappable';
     });
+    await step('messages: a find is shown over a tip, the tip comes back, and a tip about a place goes with it', async () => {
+      await toExterior({ depth: '2' }); await waitFor(() => !scene().busy, 4000); msgReset(); const kind = () => MSG.cur && MSG.cur.kind; guide('general'); guide('about here', true);
+      if (kind() !== 'tip') return 'no tip'; showGain('Curio', [{ k: 'crest', n: 1, t: '+1 crest' }]);
+      if (kind() !== 'gain') return 'the tip hides the find'; MSG.gain.until = 0; msgSync(); if (kind() !== 'tip') return 'the tip did not come back';
+      narrRelease(); return (MSG.tips.length === 1 && /general/.test(MSG.tips[0].html)) || 'tips left: ' + MSG.tips.length;
+    });
+    await step('summary: new quirks, the fallen and the long walk are named, HP fits the new flaw, no XP says why', async () => {
+      await toExterior({ depth: '9' }); const T = TUNE.expedition, was = [T.returnQuirkChance, T.returnPosQuirkChance]; hideGuide();
+      EXP.crests = 1; EXP.winXp = 0; EXP.fought = true; EXP.extractedBy = 'flare'; const x = partyHeroes()[3];
+      partyHeroes().forEach(h => { h.quirks = QUIRKS_NEG.filter(q => q.key !== 'Frail').slice(0, T.quirkCap - 1).map(q => q.key); });
+      G.graveyard.push({ name: x.name, cls: x.cls, level: 0, weapon: 0, week: G.week, cause: 'Test.' }); G.roster = G.roster.filter(h => h !== x);
+      const neg = QUIRKS_NEG.splice(0, QUIRKS_NEG.length, quirkObj('Frail'));
+      try { T.returnQuirkChance = 1; T.returnPosQuirkChance = 0; finishExpedition(true); }
+      finally { [T.returnQuirkChance, T.returnPosQuirkChance] = was; QUIRKS_NEG.splice(0, 1, ...neg); }
+      const t = $('#summary').textContent, bad = partyHeroes().find(h => h.hp !== maxHp(h));
+      if (bad) return `HP ${bad.hp}/${maxHp(bad)}`;
+      for (const w of ['New flaw: ' + quirkName('Frail'), quirkObj('Frail').d, x.name, 'Found on the long walk', 'No XP: heroes learn']) if (!t.includes(w)) return 'missing: ' + w;
+      return true;
+    });
     await step('message panel, upright phone: standing on the dock, pushed up when buttons come', async () => {
       await toExterior({ depth: '2' });
       if (!PORTRAIT) return true; // checked by `smoke -- "upright phone" --phone` (npm run verify does)
@@ -856,7 +875,7 @@
       if (!villageDemolish('smith') || villagePlans().length !== VBUILD.length - Object.keys(villageHouses()).length) return 'demolish/plan';
       if (!villagePlace('smith', sm0[0], sm0[1])) return 'plan could not be placed again';
       const up0 = G.upgrades.smith, g0 = G.gold; G.upgrades.smith = 3; UI.vSel = 'smith'; villageDemolishAsk(); // upgrades survive demolishing
-      if (!/returns at level 3/.test($('#modal-root').textContent)) return 'demolish text does not name the kept level';
+      if (!/returns at level 4/.test($('#modal-root').textContent)) return 'demolish text does not name the kept level';
       $('[data-act="confirmYes"]').click(); if (villageHouses().smith) return 'smith not demolished';
       if (!villageRaise('smith', sm0[0], sm0[1]) || G.upgrades.smith !== 3 || G.gold !== g0) return 'rebuilt smith lost its level or cost gold';
       G.upgrades.smith = up0; renderVillage();
@@ -980,7 +999,7 @@
       $('[data-act="pgIdleToggle"]').click(); if (rows() !== G.roster.length) return 'Show did not list them: ' + rows();
       relief(G.roster[0].id, 'tavern'); if (!$('.topbar .res').textContent.includes(String(G.gold))) return 'purse not redrawn';
       G.upgrades.smith = 3; villageModal('smith'); const bars = $('#modal-root .pg-up .lvl-bars'), n = bars.querySelectorAll('.on').length + '/' + bars.children.length; closeModal();
-      return n === '3/5' || 'Blacksmith level 3 shows ' + n;
+      return n === '4/6' || 'Blacksmith level 4 shows ' + n;
     });
     await step('house pages: a double tap acts once, questions and Settings start on a safe button', async () => {
       await DEV.toVillage({ up: '1', best: '4', freeze: '1' }); G.gold = 5000; G.roster.forEach(h => { h.stress = 80; h.trinkets = []; }); render();
@@ -1077,6 +1096,7 @@
       }
       cell('villageRoster').click(); if (shown() || on('villageRoster')) return 'Roster did not close its window';
       await toHub({}); cell('villageBuild').click();
+      UI.vPlace = 'smith'; villageBarRefresh(); if (/villageBuild\b/.test(acts())) return 'Done stands beside a plan in hand'; UI.vPlace = null; villageBarRefresh();
       if (!/^villageBuild,villagePlanList,villageDemolishAsk/.test(acts()) || !$('.vstatus').textContent) return 'Build tools: ' + acts();
       cell('villageBuild').click(); G.village.houses = { coach: [0, 0] }; G.path.best = 0; render();
       return acts() === 'villageRoster,villageBuild,gotoEmbark,villageJump:home' || 'no board, no camp: ' + acts();

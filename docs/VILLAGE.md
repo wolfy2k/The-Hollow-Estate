@@ -34,7 +34,7 @@ A test that wants a reload sets `_vPage=null` before `render()`.
   the bars, so nothing is ever hidden under them; in landscape the bar takes the snow under the grid (`tall` in `villageGeo`), not size from the houses. Everything else lives on the houses (text plates such as "3 ARRIVALS", "4 READY") or in modals.
 - **House click** opens that house's page in a modal over the map. **Hover** is only a soft glow and a brighter plate: buildings never
   scale and no large boxes appear (the global `button:hover` plate is explicitly cancelled for map pieces).
-- **Notice Board** (`villageBoardHTML`, owner 2026-12-26): the narrator line, "Needs you now" (a visitor, urgent tiles), the notices, then "What you can do". No Embark
+- **Notice Board** (`villageBoardHTML`, owner 2026-12-26): the narrator line, one line of **Advice** (`boardAdvice`: the first thing that would make the next expedition safer), "Needs you now" (a visitor, urgent tiles), the notices, then "What you can do". No Embark
   of its own: it is in the bar right below.
 - **House pages** (owner 2026-12-26): the house's upgrade stands under the facts, above the heroes (the ◆ on the map leads to it). On a phone a hero's name and the button
   share a line. Blacksmith and Guild Hall list heroes in the Roster's order and, from five heroes on, offer the same sorting. Fill says what it costs.
@@ -89,9 +89,10 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Tools** (`villageToolsHTML`): `Done | Add | Demolish` in the bottom bar, with a one-line status
   (`villageStatusHTML`: left of them, the same hairline as in `uiFoot` between) ("Tap ＋ Add to raise a house" when empty, "Pick a building to raise" or "Not enough gold yet: 67g more for the Graveyard" with tray open (`villageTrayStatus`), "Drag a house to move it", "Tavern selected…"). Demolish is always shown, disabled until a house is selected.
 - **Add:** `＋ Add` opens the plan tray, a sheet standing on the bar (opaque, drawn over the houses; one grid of flat cells: three columns on a phone with the picture on top, four on a desktop with the picture beside the name) listing every building with its gold price ("Free" / "300g"; a building paid for once is always free) and a short line on what it gives: first what the purse can pay for (bright), then what it cannot ("Ng short"), then a worksite with "No free plot", the cheapest first, and at the end what already stands ("✓ Built"). No headings, always all buildings, and what cannot be picked looks switched off (owner's choices; `villageTrayPlans`). Prices and roles: `docs/DESIGN-ECONOMY.md`.
-  Pick one: its plan stands on the first free spot. Click a free spot (mouse); on touch a tap on the plan builds, a tap elsewhere moves the plan there; a drag (finger or mouse) only moves it, so a stray swipe never pays. The gold is paid only when the house is built (`villageRaise`), and the builders start. While placing, the button reads Cancel. Esc closes the tray first.
+  Pick one: its plan stands on the first free spot. Click a free spot (mouse); on touch a tap on the plan builds, a tap elsewhere moves the plan there; a drag (finger or mouse) only moves it, so a stray swipe never pays. The gold is paid only when the house is built (`villageRaise`), and the builders start. While placing, Cancel takes the place of Add and there is no Done (owner 2026-12-26: Done threw the plan away without a word). Esc closes the tray first.
 - **The builders** (`js/village-job.js`, owner 2026-12-24): a paid house, the next level of a standing one or a worksite takes **one week, one job at a time**. It is paid at once
   (`villageRaise`, `buyUpgrade`, `worksBuild` -> `villageJobStart`) and done in `passWeek` (`villageJobWeek`), so an expedition, a week at home and the dev menu all finish it; "Turned back" does not.
+  That rule (`BUILDERS_RULE`) is said before anything is paid: on the upgrade bar, and in short in the tray's status line.
   Free ones (Stagecoach, Supplies, any kept charter) stand at once and need no builders. The state is `G.village.job`: `{id,x,y}` = a house on its site, `{id,up:true}` = a level, `{id,plot}` = a worksite.
   **A house on its site does not stand**: `villageHouses()` leaves it out, so every rule treats it as missing; `villageSites()` is the layout with it (what fits, the ground, dragging).
   Its charter comes when it stands. A house being upgraded serves at its old level. Calling the builders off (`villageJobStop`: the site's page, the upgrade bar, Stop work in Build mode)
@@ -108,6 +109,7 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Move:** drag a house (a green/red ghost shows if the spot is free) or tap a house to select it and tap a free spot (fallback).
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
   returns at the same level; the confirm text and the plan tray's picture show that level.
+- **Levels on screen** (owner 2026-12-26): a new house is level 1, so `G.upgrades` 0 is shown as 1 (`shownHouseLevel`). Weapon, armour and skill training are never "level": they read +1, +2 (`heroUpName`).
 - Esc cancels placing, then deselects, then leaves Build mode. A tap off the grid leaves it only with nothing in hand: while a house is
   placed or selected it stays, and says where houses can stand.
 - **People stay** (owner, 2026-12-26): Build goes on on the same page, so everybody goes on with what they do; taps and drags pass

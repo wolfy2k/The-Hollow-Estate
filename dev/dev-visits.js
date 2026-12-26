@@ -175,7 +175,7 @@
     await step('visits leaving: after an answer they walk off; the crew’s house is built before your eyes, in Build mode too', async () => {
       await meet('family'); document.body.classList.remove('reduce-motion'); fig().click(); $('#modal-root [data-act="visitTake"][data-a1="guide"]').click();
       const walk = $$('#vworld .vwk').length; if (fig() || walk < 2) return 'nobody walks off'; visitCome('carpenter'); visitDo('crew');
-      buyUpgrade('tavern'); const h = $('.vh[data-house="tavern"]'); if (!h.matches('.vc') || !/now level 1/.test($('#toast').textContent)) return 'no build shown: ' + h.className + ' / ' + $('#toast').textContent;
+      buyUpgrade('tavern'); const h = $('.vh[data-house="tavern"]'); if (!h.matches('.vc') || !/now level 2/.test($('#toast').textContent)) return 'no build shown: ' + h.className + ' / ' + $('#toast').textContent;
       villageConstructStop(); document.body.classList.add('reduce-motion'); return true;
     });
   }
