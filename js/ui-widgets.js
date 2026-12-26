@@ -147,9 +147,9 @@ function uiBtn(o){ const c=['btn'];
  if(o.disabled)a.push('disabled'); if(o.attrs)a.push(o.attrs);
  const lbl=o.icon?barIcon(o.icon)+(o.label?`<span class="btn-lbl">${o.label}</span>`:''):o.label;
  return `<button ${a.join(' ')}>${lbl}</button>`; }
-/** What a deal with somebody met changes (a traveller, a visitor of the village): what counted crossed out, beside it what counts now or
- *  with the deal (`worse`: in red instead of green). The same value twice is written once. Regular changes (upgrades, levels, relief) are
- *  written with an arrow, "38 → 41": docs/DESIGN-SYSTEM.md. */
+/** A price that no longer counts because of somebody met (a visitor's discount): the old one crossed out, beside it the one that counts now
+ *  (`worse`: in red instead of green). The same value twice is written once. Amounts (oil, HP, stress, heirlooms) use `fromTo`, regular
+ *  changes (upgrades, levels, relief) a plain arrow, "38 → 41": docs/DESIGN-SYSTEM.md. */
 function wasNow(a,b,worse=false){ return String(a)===String(b)?String(b):`<s>${a}</s> <ins${worse?' class="worse"':''}>${b}</ins>`; }
 /** What the party or the village has, before and after a deal: "8 → 2", the new amount green, or red when there is less of a good thing
  *  (`worse`). An amount you own is not a price that no longer counts, so nothing is crossed out: docs/DESIGN-SYSTEM.md. */

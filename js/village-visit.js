@@ -166,7 +166,7 @@ function visitStress(n,hs=G.roster){ const top=TUNE.stress.resolve-1;
 /* the hero it matters most to stands for all: before and after */
 const visitStressNow=n=>{ const h=G.roster.slice().sort((a,b)=>b.stress-a.stress)[0]; if(!h)return '';
  const was=Math.round(h.stress),top=TUNE.stress.resolve-1,to=n<0?Math.max(0,was+n):Math.max(was,Math.min(top,was+n));
- return Tx('{h}: {x}',{...heroT(h),x:wasNow(was,to,n>0)}); };
+ return Tx('{h}: {x}',{...heroT(h),x:fromTo(was,to,n>0)}); };
 const visitCalm=n=>['+',Tx('All heroes: −{n} stress',{n}),visitStressNow(-n)];
 const visitPays=c=>['-',costStr(c),Tx('you have {x}',{x:costStr(Object.fromEntries(Object.keys(c).map(k=>[k,G[k]])))})];
 const visitFree=()=>['',Tx('It costs you nothing')];

@@ -21,10 +21,10 @@ function pgRow(h,mid,acts,off){ return `<div class="pg-row${off?' pg-off':''}">$
  <div class="pg-acts">${acts}</div></div>`; }
 /** A disabled action with its one-word reason under it (a hero the house cannot help now). */
 function pgOffBtn(label,why){ return `<div class="act">${uiBtn({size:'sm',label,disabled:true})}${needText(why)}</div>`; }
-/** A small stress bar with the number, and where an action would take it (`deal`: a visitor's, see wasNow). */
+/** A small stress bar with the number, and where an action would take it (`deal`: a visitor's, in colour, see fromTo). */
 function pgStress(h,after,deal=false){ const s=Math.round(h.stress);
  return `<div class="pg-stat"><span class="pg-bar stress${s>=100?' hot':''}"><i style="width:${clamp(s/2,0,100)}%"></i></span>
-  <span class="small">${Tx('Stress {x}',{x:after!=null&&deal?wasNow(s,Math.round(after),after>s)
+  <span class="small">${Tx('Stress {x}',{x:after!=null&&deal?fromTo(s,Math.round(after),after>s)
    :`<b>${s}</b>${after!=null?` → ${Math.round(after)}`:''}`})}</span></div>`; }
 /** The house's own upgrade on one bar under the facts of its page, above the heroes (the ◆ on the map leads to it): its price, or while
  *  the builders are on it, what comes next week. */
