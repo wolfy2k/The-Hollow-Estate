@@ -1239,6 +1239,11 @@
         if (lost) return tag + 'a region without its landmark: ' + lost;
         const twice = names.find((n, i) => !['pool', 'dead', 'grave'].includes(n) && names.indexOf(n) !== i);
         if (twice || names.length > 16) return `${tag}too busy: ${names.length} things, twice: ${twice}`;
+        const g = villageGeo(), minor = vRoadSideItems(g), per = minor.length / (g.uEnd / V_CAMPGAP);
+        if (per < .8 || per > 2.2) return `${tag}too calm or too busy: ${per.toFixed(1)} minor things a stretch`;
+        const lie = minor.find(d => { const x = d.x + (d.t === 'fence' ? .5 : 0), y = d.y + (d.t === 'fence' ? .5 : 0), [u, v] = vUV(g, x, y);
+          return Math.abs(v - VMID - vRoadWave(u)) < .9 || g.camps.some(c => Math.hypot(c.x - x, c.y - y) < 1.2); });
+        if (lie) return `${tag}a ${lie.t} on the road or in a camp`;
         const trees = new Set(forest()); if (woods.some(t => !trees.has(t))) return tag + 'the forest changed as the land was walked';
         G.path.best = 6; render(); const src = $$('.vcamp .vcamp-art').map(e => e.getAttribute('src').replace('-cold', ''));
         if (src.some((s, i) => i && s === src[i - 1])) return tag + 'two camps alike side by side';

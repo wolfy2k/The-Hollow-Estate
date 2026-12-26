@@ -229,18 +229,24 @@ function vDrawPaths(c,geo,P,rnd){
  for(const r of ribs.slice(0,-1))clumps(r,rnd);
  clumps(ribs[ribs.length-1],villageRng(villageHash('roadclumps')));
  c.restore(); }
-/** Roadside dry-stone walls and split-rail guard-fences, rock outcrops and mileposts (as far as the fields go), and young
- *  scrub spruces. */
-function vRoadSideItems(geo){
- const out=[];
- for(let n=0;V_U0+1+n*1.6<geo.uEnd-1.2;n++)for(const sg of [-1,1]){
-  const r=villageRng(villageHash(Tx('rs{n},{sg}',{n,sg}))); if(r()<.62)continue;
-  const u=V_U0+1+n*1.6+(r()-.5)*.8,v=VMID+vRoadWave(u)+sg*(1.25+r()*.4),[x,y]=vPt(geo,u,v);
-  if(vNearSpot(geo,x,y,u))continue; const fields=u<vCampU(TUNE.exterior.regions[0].from);
-  const roll=r(),a=r(),b=r(),k=r();
-  if(!geo.portrait&&roll<.38){ if(fields)out.push({t:'fence',x:x-.5,y:y-.5,h:true,k:a<.6?0:2,sortY:y}); }
-  else if(roll<.72){ if(fields)out.push({t:'prop',x,y,s:.17+b*.06,k:a<.65?0:3,sortY:y}); }
-  else out.push({t:'tree',x,y,s:.42+b*.22,k:a<.28?6+((k*3)|0):(k*6)|0,sortY:y}); }
+/** The minor things by the road, in turn, so that two neighbours are never the same: a dry-stone wall, a tree, a boulder ... */
+const VMINOR=['wall','spruce','boulder','bare','grass','rail','spruce','bush','post','bare','wall','boulder','spruce','grass'];
+/** What stands by the road all the way (static): one or two, seldom three minor things between two camps, on both sides in turn.
+ *  Quiet and small on purpose; the landmarks are in village-lands.js. */
+function vRoadSideItems(geo){ const out=[]; let n=0;
+ for(let s=0;vCampU(s)<geo.uEnd-1.2;s++){ const r=villageRng(villageHash('minor'+s)),sg=r()<.5?-1:1,many=1+(r()<.7?1:0)+(r()<.2?1:0);
+  const land=vLandSpot(geo.portrait,s);
+  for(let i=0;i<many;i++){ const g=i===1?-sg:sg,u=vCampU(s)+V_CAMPGAP*([.38,.62,.55][i]+(r()-.5)*.1);
+   const v=VMID+vRoadWave(u)+g*((g>0&&!geo.portrait?1.05:1.2)+r()*(g>0&&!geo.portrait?.2:.5)); // below, clear of the crowns in front
+   const [x,y]=vPt(geo,u,v),b=r(),k=r(); let m=VMINOR[n%VMINOR.length];
+   if(u<V_U0+.8||u>geo.uEnd-1.2||vNearSpot(geo,x,y,u))continue;
+   if(land&&Math.hypot(land[0]-u,land[1]-v)<1.5)continue;
+   if(geo.portrait&&(m==='wall'||m==='rail'))m='boulder'; // a wall is drawn across: beside an upright road it would block it
+   n++;
+   if(m==='wall'||m==='rail')out.push({t:'fence',x:x-.5,y:y-.5,h:true,k:m==='wall'?0:2,sortY:y});
+   else if(m==='boulder'||m==='post')out.push({t:'prop',x,y,s:.17+b*.06,k:m==='post'?3:0,sortY:y});
+   else if(m==='bush'||m==='grass')out.push({t:'bush',x,y,s:.26+b*.08,k:m==='grass'?1:0,sortY:y});
+   else out.push({t:'tree',x,y,s:.44+b*.22,k:m==='bare'?6+((k*3)|0):(k*6)|0,sortY:y}); } }
  return out; }
 /** Is a point inside a camp or location clearing (static, independent of progress and discovery)? */
 function vNearSpot(geo,x,y,u){ const fp=vPt(geo,V_FIRE[0],V_FIRE[1]); if(Math.hypot(x-fp[0],y-fp[1])<1.3)return true;
@@ -326,6 +332,7 @@ function* villageDrawTerrain(cv,geo,V){
  const trees=vForestTrees(geo),lands=vLandItems(geo); vPaintLands(c,geo,lands); yield; vTreeCache(); yield; let n=0;
  for(const d of [...trees,...vRoadSideItems(geo),...lands,...villageFell(geo),...items].sort((a,b)=>a.sortY-b.sortY)){ if(++n%16===0)yield;
   if(d.t==='tree')vDrawTree(c,d.x,d.y,d.s,d.k); else if(d.t==='lamp')(d.torch?vTorch:vLamp)(c,d.x,d.y);
+  else if(d.t==='bush')vBush(c,d.x,d.y,d.s,vSpotRng(d.x,d.y),!!d.k);
   else if(d.t==='fence')vFence(c,d.x,d.y,d.k); else if(d.t==='land')vLandPiece(c,d); else if(d.t==='grave')vGraveCross(c,d.x,d.y,d.fresh);
     else vProp(c,d.x,d.y,d.s,d.k); }
  vPaintDusk(c,geo);

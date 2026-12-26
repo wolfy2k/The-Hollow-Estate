@@ -23,7 +23,7 @@ const VLANDS={
  steps:{wash:'74,82,96',at:20,set:[['column',0,.2,.95]]},
  pass:{wash:'70,78,102',at:22,set:[['dead',-.3,.3,.8],['grave',.2,0,.28]]},
  heights:{wash:'112,130,156',at:24,set:[['dome',0,.25,2.4]]}};
-/** The region of the road between camp k and the next ('' = the fields before the woods: walls and fences, as ever). */
+/** The region of the road between camp k and the next ('' = the fields before the woods). */
 const vLandOf=k=>TUNE.exterior.regions.reduce((id,r)=>r.from<=k?r.id:id,'');
 /** The sheet; null while it is still coming (then the ground is painted again: villageTerrainKey). */
 const vLandsReady=()=>picOf('assets/v-lands.webp',vSnowCame);
