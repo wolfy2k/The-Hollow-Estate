@@ -72,17 +72,21 @@ const noteForce=(P,ev)=>INST[P.i].takes?+(ev.v>1.1):+!!P.hard;
 /* ---- The player ---- */
 /** now = the theme that sounds, wait = the one that will once its notes are rendered, at = where each theme was left, mood = see
  *  THEMES.when, force = the theme the dev menu asks for.
- *  @type {{now:any, wait:any, want:string, at:Record<string,number>, mood:Set<string>, force:string}} */
-const MUS={now:null,wait:null,want:'',at:{},mood:new Set(),force:''};
+ *  @type {{now:any, wait:any, want:string, at:Record<string,number>, mood:Set<string>, force:string,
+ *  push:number, pushT:number}} */
+const MUS={now:null,wait:null,want:'',at:{},mood:new Set(),force:'',push:0,pushT:0};
 /** Sections of a theme as bars of events, read once. */
 const _read=/** @type {Record<string,any>} */({});
 function scoreRead(name){ if(_read[name])return _read[name]; const T=THEMES[name],S={};
  for(const s in T.S){ S[s]={n:0,parts:{}}; for(const p in T.S[s]){ const b=scoreBars(T.S[s][p],
   T.bar); S[s].parts[p]=b; S[s].n=Math.max(S[s].n,b.length); } }
  return _read[name]=S; }
-/** Every note a theme needs (or only one section of it), lined up in the bakery. Returns the entries. */
+/** Every note a theme needs lined up in the bakery. Returns the entries.
+ *  only = what must be there to begin with this section: its first four bars, and of them only who plays in the mood of now. */
 function musicWarm(name,soon=false,only=''){ const T=THEMES[name],S=scoreRead(name),out=new Set();
- for(const s of only?[only]:Object.keys(S))for(const p in S[s].parts)for(const ev of S[s].parts[p].flat())for(const n of ev.notes)
+ const idle=p=>!!only&&!!T.P[p].when&&!MUS.mood.has(T.P[p].when);
+ for(const s of only?[only]:Object.keys(S))for(const p in S[s].parts)if(!idle(p))
+  for(const ev of S[s].parts[p].slice(0,only?4:99).flat())for(const n of ev.notes)
   for(let t=0;t<(INST[T.P[p].i].takes||1);t++)out.add(instNote(T.P[p].i,n,false,noteForce(T.P[p],ev),t)[0]);
  const all=[...out]; if(soon){ const w=all.filter(e=>!e.buf&&bakeLine.includes(e)); bakeLine=[...w,...bakeLine.filter(e=>!w.includes(e))]; }
  return all; }
@@ -128,6 +132,14 @@ function musicBar(M){ const T=M.T,S=M.S[T.form[M.sec%T.form.length]],step=60/T.b
  M.t+=T.bar*step*slow;
  if(++M.bar<S.n)return; M.bar=0; M.cast=null; M.sec++; if(!M.once)MUS.at[M.name]=M.sec%T.form.length;
  if(M.sec%T.form.length===0){ if(M.once)M.over=true; else if(T.rest)M.t+=FR(T.rest[0],T.rest[1]); } }
+/** The heat of a fight, 0 it waits for you .. 1 a blow falls: players with `act` in the score come forward and step back with it. */
+function musicHeat(M,e,t,sec){ const P=M.T.P; for(const p in P)if(P[p].act!==undefined)
+ M.seats[p].gain.setTargetAtTime(P[p].v*(P[p].act+(1-P[p].act)*e),t,sec); }
+/** A few times a second: base = the heat of the moment; what the last blow left of its own dies away in seconds. */
+function musicCool(base){ const t=AC.currentTime; if(MUS.now)musicHeat(MUS.now,Math.max(base,MUS.push*Math.exp(-(t-MUS.pushT)/2.4)),t,.5); }
+/** A blow: the music lunges with it (sfxPlay). */
+function musicPush(v){ const t=AC.currentTime; MUS.push=Math.max(v,MUS.push*Math.exp(-(t-MUS.pushT)/2.4)); MUS.pushT=t;
+ if(MUS.now)musicHeat(MUS.now,MUS.push,t,.05); }
 /** Leave the stage within `sec` seconds. */
 function musicEnd(M,sec=1.6){ if(!M)return; const t=AC.currentTime; for(const g of [M.out.gain,
  M.wet.gain]){ g.cancelScheduledValues(t); g.setTargetAtTime(0,t,sec/3); }

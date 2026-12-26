@@ -1,7 +1,9 @@
 # Plan: the sound made again from the ground up
 
 Status: stage 0 passed (the owner could not tell prototype and recording apart). Stage 1 passed ("much better"; choir and plucked
-instruments still open). **Stage 2 is built and waits for the owner's ear.** Stages 3 to 6 are not begun. What the game does today: `docs/SOUND.md`. Owner's wish: everything synthesized, no audio files,
+instruments still open). Stage 2 is built (the mine's cimbalom was still
+too loud and is lowered). **Stage 3, the fight that follows the turns, is built and waits for the owner's ear**; the boss comes after it.
+Stages 4 to 6 are not begun. What the game does today: `docs/SOUND.md`. Owner's wish: everything synthesized, no audio files,
 and as good as it can get. The owner is the ear: every stage ends with listening, and the next one starts only after a yes.
 
 ## What is wrong today (measured, not guessed)

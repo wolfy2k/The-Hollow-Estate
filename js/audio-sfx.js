@@ -163,12 +163,16 @@ const SND={
 const SND_FAR=new Set(['howl','crow','owl','twig','drip','pick','rock','crack','tick','chime','whisper','anvil','murmur','horse','chant']);
 /** 32 kHz is enough for all of them and saves a quarter of the memory. */
 const sndBake=(name,i,soon=false)=>bake('sfx|'+name+i,()=>offline(SND[name].d,1,32000,B=>SND[name].make(B,i)).then(b=>levelled(b)),soon);
+/** Blows the music of a fight lunges with, and how far (0..1). */
+const SND_PUSH=/** @type {Record<string,number>} */({slash:.8,hit:.85,crit:1,shoot:.7,block:.6,miss:.5,omen:.9,roar:1,
+ death:1,fall:.9,sting:1,cast:.5});
 /** Play an effect. o: pan -1..1, v and rate multiply. The same one twice within a blink (four heroes hit at once) sounds once. */
 function sfxPlay(name,o={}){ if(muted||!audio()||!AC)return;
  const S=SND[name],t=AC.currentTime,far=SND_FAR.has(name); if(t-(_sndAt[name]||-1)<.035)return; _sndAt[name]=t;
  const e=sndBake(name,FRI(0,S.n-1),true),go=()=>{ if(AC.currentTime-t>(far?4:.3))return; // not ready in time: better none than late
   playBuf(e,'sfx',{pan:o.pan||0,v:S.v*2.2*(o.v===undefined?1:o.v)*FR(.9,1),wet:S.wet,rate:(o.rate||1)*FR(1-S.r,1+S.r)});
-  if(S.duck)mixDuck(S.duck[0],S.duck[1]); };
+  if(S.duck)mixDuck(S.duck[0],S.duck[1]);
+  if(SND_PUSH[name]&&EXP&&EXP.combat)musicPush(SND_PUSH[name]); };
  if(e.buf)go(); else e.on=go; }
 /** All near effects, once the player has touched the game. */
 function sfxWarm(){ for(const n in SND)if(!SND_FAR.has(n))for(let i=0;i<SND[n].n;i++)sndBake(n,i); }

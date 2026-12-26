@@ -44,11 +44,15 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 - a short section `C` of almost nothing between the others;
 - measured with `npm run sound -- --secs=60`: *side* over 30 %, *centre* under about 750 Hz.
 
-A fight keeps a pulse but follows the same taste (the first one, a galloping tune in the middle, was disliked): deep drums with room around them, low
-strings that never stop, split between far left and far right (`beatL`/`beatR`, a boss `stepL`/`stepR`), voices and organ wide behind, the tune only as a
-short far horn call. *Side* over 20 %. A version at 88 beats with sparse strings was
-too calm: keep about five strokes a second (112 beats, a boss 94) and accents off the beat (3+3+2+2+2).
-Then the drums were too dominant: the strings carry the speed, the drums stay under them (`v` about .25, much reverb, hardly any `!`).
+**A fight follows the turns** (the older ones, one energy from start to end, all sounded alike to the owner). `act` in the score = the share of its
+loudness a player keeps while the game waits for yours; `musicPush` lunges with a blow (`SND_PUSH`, `js/audio-sfx.js`), `musicCool` lets it sink.
+Moods add players as it goes on: `press1` from round 3, `press2` from round 5, `danger` near death. The theme is a riff that creeps down in half tones
+(`creep`, answered from the other side by `reply`), a far horn, a fiddle, and a bass that climbs. A boss still has one energy (`stepL`/`stepR`).
+What earlier versions taught: 88 beats with sparse strings was too calm (112, a boss 94, accents 3+3+2+2+2); drums must stay under the strings;
+*side* over 20 %.
+
+**Weigh loudness as the ear does.** The cimbalom of the mine measured like the low strings but is bright, so it stood 4 dB over the voices, and the
+owner found it too dominant twice. No player outside a fight stands out from the next one once the lows (under about 300 Hz) are discounted.
 
 One tune, a waltz (**D F A | Bb A | G E C# | D**), is remembered in pieces everywhere: a music box over the snow (title) and upstairs in the manor,
 voices behind the walls of the village, a flute far off on the road, a horn under dread higher up, a lute in the major by the fire, a cimbalom in the
@@ -57,7 +61,7 @@ in D or close to it (camp F, mine E, summit A, boss C), and pitched effects are 
 
 Between two passes of a theme there is silence (`rest`): the wind and the house need room too. Fights have none. A theme that comes back goes on where
 it was left. After a fight the world is silent for a few seconds first. Players with `p` do not always join in; with `when` only in a mood: `dark`
-(little light), `danger` (somebody close to death), `calm` (nobody fell).
+(little light), `danger` (somebody close to death), `press1`/`press2` (a long fight), `calm` (nobody fell).
 
 **Notation**: `D4:2 F4:2 A4:2 | Bb4:4 A4:2`. Pitch and steps; `D3+A3:6` a chord; `.:2` a rest; `!` loud, `?` soft; `%` the bar before again; `:6/12`
 moves on after 6 steps but rings for 12. Drums: `x` deep, `o` light. All lines of a section have the same number of bars. `npm run check` counts every

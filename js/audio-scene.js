@@ -58,6 +58,7 @@ function soundWhere(){ const scr=UI.screen; if(scr==='hub')return {air:'village'
 /** What the music should know (THEMES: when). */
 function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&EXP&&EXP.combat,set=(k,on)=>{ if(on)m.add(k); else m.delete(k); };
  set('dark',UI.screen==='expedition'&&!!EXP&&torchBand()<=1); set('danger',!!C&&C.heroes.some(u=>!u.dead&&(u.dd||u.hp<u.maxHp*.3)));
+ set('press1',!!C&&C.round>=3); set('press2',!!C&&(C.round>=5||m.has('danger')&&C.round>=3));
  set('calm',UI.screen!=='hub'||!villageMood().grief); }
 
 /* ---- Looking around ---- */
@@ -74,6 +75,7 @@ function soundTick(){ if(!audible()||AC.state!=='running')return; const w=soundW
   musicTo(w.music,{fade:go?.6:out?1.2:2.2,gap:go?.2:out||!was?4.5:.8,fresh:go||w.music==='elegy',
    next:UI.screen==='expedition'&&!go?'battle':''});
   if(UI.screen==='expedition'&&!go){ musicWarm('battle'); musicWarm('win'); musicWarm('warn'); if(!isExterior())musicWarm('boss'); } }
+ if(fight)musicCool(EXP.combat.phase==='player'?0:.45); // it waits with you, and moves when they do
  musicTick(); }
 /** One of the sounds of the place, somewhere around. */
 function soundSpot(A){ let r=fxRandom()*A.spots.reduce((n,s)=>n+s[1],0); const s=A.spots.find(x=>(r-=x[1])<0)||A.spots[0];

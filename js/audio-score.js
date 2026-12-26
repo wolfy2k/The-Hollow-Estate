@@ -9,9 +9,9 @@
 const NOTE_AT=/** @type {Record<string,number>} */({C:0,D:2,E:4,F:5,G:7,A:9,B:11});
 const noteMidi=s=>{ const m=/^([A-G])([#b]?)(\d)$/.exec(s); return m?NOTE_AT[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1):null; };
 /* ---- Figures used again and again ---- */
-/** The drive of a fight (12 steps, struck 3+3+2+2+2): low strings on the left, and on the right what falls between them. */
-const beatL=(a,b)=>`!${a} . ?${a} ${a} . ?${a} ${a} . ${a} . !${b} .`;
-const beatR=(a,b)=>`. ${a} . . ${a} . . ${a} . ${b} . ${b}`;
+/** The riff of a fight (12 steps, struck 3+3+2+2+2): it hammers one note and creeps down to it; and what the other side answers. */
+const creep=(a,b,c,d)=>`!${a} . ?${a} ${a} . ?${a} !${b} . ${c} . !${d} .`;
+const reply=(a,b)=>`. ${a} . . ${a} . . ?${b} . ${b} . ?${a}`;
 /** The heavy steps of a boss (16 steps, struck 3+3+4+3+3), left and right. */
 const stepL=(a,b)=>`!${a} . ?${a} ${a} . ?${a} ${a} . ?${a} . !${a} . ?${a} ${b} . ${b}`;
 const stepR=(a,b)=>`. ${a} . . ${a} . . ${a} . !${a} . ${a} . . ${b} .`;
@@ -21,12 +21,14 @@ const arp8=(a,b,c,d,e)=>`${a}:1/7 ?${b}:1/5 ${c}:1/5 ?${d}:1/5 ${e}:1/5 ?${d}:1/
 const phrases=(...a)=>a.join(' | ');
 /** The drums under them, never in front: going, turning over, and the bar before something new. */
 const BEAT='x . . ?x . . x . . . ?o .',BEAT2='x . . ?x . . x . ?o . ?x ?o',BEAT3='x . ?o ?x . ?o x . x . !x .';
+const STORM='. o ?o . o ?o . o . o ?o o';
 const STEP='x . . . . . ?x . . . x . . . ?o .',STEP2='x . . . . . ?x . . . x . . ?o ?x .',STEP3='x . . ?x . . x . . ?x x . !x . x .';
 
 /** Theme: vol = loudness of the whole (measure it: npm run sound), bpm = beats a minute, sub = steps a beat, bar = steps a bar,
  *  form = the order of its sections, rest = seconds of silence after the form (null = never). P = its players: i instrument, v loudness,
  *  pan, wet = share of the reverb, p = how likely it joins in a section, when = only in this mood: 'dark' little light, 'danger'
- *  somebody is close to death, 'calm' nobody fell last week. S = the sections: a line of notes for each player. */
+ *  somebody is close to death, 'press1', 'press2' the fight goes on and on, 'calm' nobody fell last week. act = the share of its
+ *  loudness a player keeps while a fight waits for the player's turn (musicHeat). S = the sections: a line of notes for each player. */
 const THEMES=/** @type {Record<string,any>} */({
  /* the title: the waltz as a memory, far away over the snow */
  title:{vol:.93,bpm:52,sub:2,bar:6,form:['A','C','B','C'],rest:[5,10],
@@ -117,7 +119,7 @@ const THEMES=/** @type {Record<string,any>} */({
 
  /* the drowned mine: strings struck in the dark, and the rock answers */
  mine:{vol:1.00,bpm:54,sub:2,bar:8,form:['A','C','B','C'],rest:[8,18],
-  P:{cimb:{i:'cimb',v:.34,pan:-.2,wet:.8},far:{i:'cimb',v:.14,pan:.45,wet:1},low:{i:'str',v:.145,wet:.6},knock:{i:'drum',v:.22,pan:.3,
+  P:{cimb:{i:'cimb',v:.15,pan:-.25,wet:.9},far:{i:'cimb',v:.2,pan:.45,wet:1},low:{i:'str',v:.13,wet:.6},knock:{i:'drum',v:.28,pan:.3,
    wet:1,p:.7},choir:{i:'choir',v:.15,wet:1},fear:{i:'trem',v:.14,wet:.7,when:'dark'}},
   S:{A:{cimb:'E3:2/6 G3:2/6 B3:4/7 | !C4:6 B3:2/4 | A3:2/5 F3:2/5 D#3:4/6 | E3:8 | .:8 | G3:2/6 B3:2/6 D4:4/6 | C4:4/6 F3:4/6 | E3:8',
    low:'E2+B2:8 | .:8 | F2+C3:8 | E2+B2:8 | .:8 | G2+D3:8 | F2+C3:8 | E2+B2:8',
@@ -141,38 +143,53 @@ const THEMES=/** @type {Record<string,any>} */({
     low:'A2+E3:8 | F2+C3:8 | C2+G2:8 | G2+D3:8 | F2+C3:8 | E2+B2:8 | A2+E3:8 | %'},
    C:{low:'A2+E3:8 | % | Bb2+F3:8 | A2+E3:8',ice:'.:8 | .:4 ?E5:4 | .:8 | .:2 ?Bb5:2 ?A5:4'}}},
 
- /* a fight: a pulse in the ground, low strings driving from both sides, and voices behind it all */
- battle:{vol:.65,bpm:112,sub:3,bar:12,form:['O','A','B','C','A','B','C'],rest:null,
-  P:{low:{i:'str',v:.4,wet:.5},left:{i:'stac',v:.36,pan:-.75,wet:.45},right:{i:'stac',v:.33,pan:.75,wet:.45},
-   drum:{i:'drum',v:.25,wet:.65},choir:{i:'choir',v:.34,wet:.9},horn:{i:'horn',v:.2,pan:.35,wet:1},dread:{i:'trem',v:.12,wet:.6},
-   toll:{i:'toll',v:.13,pan:-.3,wet:1},fear:{i:'trem',v:.16,pan:.1,wet:.4,when:'danger'}},
-  S:{O:{low:'D2+A2:12 | % | D2+Bb2:12 | C#3+A2:12',dread:'D3+A3:12 | % | D3+Bb3:12 | C#3+A3:12',
-    drum:phrases(BEAT,'%',BEAT,BEAT3),
-    left:phrases(beatL('D2','D2'),'%',beatL('D2','F2'),beatL('A2','C#3')),
-    right:phrases(beatR('D2','A2'),'%',beatR('D2','Bb2'),beatR('A2','E3'))},
-   A:{low:'D2+A2:12 | % | D2+Bb2:12 | C#3+A2:12 | D2+A2:12 | F2+C3:12 | Eb2+Bb2:12 | A2+E3:12',
-    left:phrases(beatL('D2','F2'),'%',beatL('D2','F2'),beatL('A2','C#3'),beatL('D2','F2'),beatL('F2','A2'),beatL('Eb2','G2'),
-     beatL('A2','C#3')),
-    right:phrases(beatR('D2','A2'),'%',beatR('Bb2','D3'),beatR('A2','E3'),beatR('D2','A2'),beatR('F2','C3'),beatR('Eb2','Bb2'),
-     beatR('A2','G3')),
-    choir:'.:12 | % | F4+D4:12 | E4+C#4:12 | .:12 | F4+C4:12 | G4+Bb3:12 | G4+C#4:12',
-    horn:'.:12 | % | % | % | D3:3 F3:3 A3:6 | .:12 | % | %',
-    drum:phrases(BEAT,'%','%',BEAT2,BEAT,'%','%',BEAT3),
-    fear:'A4+Bb4:12 | % | A4+D4:12 | A4+Bb4:12 | % | % | % | G#4+A4:12'},
-   B:{low:'Bb2+F3:12 | G2+D3:12 | Eb2+Bb2:12 | D2+A2:12 | Bb2+F3:12 | C3+G3:12 | A2+E3:12 | %',
-    choir:'F4+D4:12 | G4+D4:12 | !G4+Eb4:12 | A4+D4:12 | Bb4+F4:12 | G4+E4:12 | !A4+E4:12 | G4+C#4:12',
-    left:phrases(beatL('Bb2','D3'),beatL('G2','Bb2'),beatL('Eb2','G2'),beatL('D2','F2'),beatL('Bb2','D3'),beatL('C3','E3'),
-     beatL('A2','C#3'),'%'),
-    right:phrases(beatR('Bb2','F3'),beatR('G2','D3'),beatR('Eb2','Bb2'),beatR('D2','A2'),beatR('Bb2','F3'),beatR('C3','G3'),
-     beatR('A2','E3'),'%'),
-    horn:'.:12 | % | !Bb3:9 A3:3 | .:12 | % | % | G3:3 E3:3 C#3:6 | .:12',
-    drum:phrases(BEAT,'%','%',BEAT2,BEAT,'%',BEAT2,BEAT3),
-    fear:'.:12 | % | % | G#4+A4:12 | A4+Bb4:12 | % | % | G#4+A4:12'},
-   C:{low:'D2+A2:12 | % | D2+Ab2:12 | A2+E3:12',dread:'D3+A3:12 | D3+Bb3:12 | D3+Ab3:12 | C#3+G3:12',
-    choir:'.:12 | F4+Bb3:12 | .:12 | E4+C#4:12',toll:'D3:12/24 | .:12 | % | %',
-    drum:phrases('x:12','?x:12',BEAT,BEAT3),
-    left:phrases('!D2:6 ?D2:6','!D2:6 ?D2:6',beatL('D2','Ab2'),beatL('A2','C#3')),
-    fear:'A4+Bb4:12 | % | % | %'}}},
+ /* a fight. It follows the turns (act: what is left of a player while the game waits for yours), and it closes in with the rounds
+    (press1, press2) and with death near by (danger). A riff that creeps down, a horn, a fiddle, and a bass that climbs */
+ battle:{vol:.75,bpm:112,sub:3,bar:12,form:['A','H','B','C','D'],rest:null,
+  P:{riff:{i:'stac',v:.4,pan:-.75,wet:.6,act:.3},ans:{i:'stac',v:.44,pan:.8,wet:.6,act:.08},low:{i:'str',v:.27,wet:.8,hard:true,act:.7},
+   deep:{i:'bass',v:.26,wet:.3,hard:true,act:.8},drum:{i:'drum',v:.36,wet:.55,act:.1},horn:{i:'horn',v:.24,pan:.45,wet:1,hard:true,act:.6},
+   fiddle:{i:'viol',v:.15,pan:-.3,wet:1},choir:{i:'choir',v:.3,wet:.9,act:.6,when:'press1'},climb:{i:'choir',v:.3,wet:.9,act:.6},
+   storm:{i:'drum',v:.26,pan:.3,wet:.6,act:0,when:'press2'},shiver:{i:'trem',v:.13,wet:.7,when:'press2'},
+   toll:{i:'toll',v:.14,pan:-.3,wet:1},fear:{i:'trem',v:.2,pan:.1,wet:.5,when:'danger'}},
+  S:{A:{riff:phrases(creep('D2','F2','E2','Eb2'),'%',creep('D2','A2','Ab2','F2'),creep('D2','F2','E2','Eb2'),creep('Bb1','Db2','C2','B1'),
+     '%',creep('G2','Bb2','A2','Ab2'),creep('A2','C#3','C3','Bb2')),
+    ans:phrases('.:12','.:12',reply('D3','F3'),'%',reply('D3','Bb2'),'%',reply('Bb2','D3'),reply('C#3','E3')),
+    low:'D2+A2:12/24 | .:12 | D2+A2:12/24 | .:12 | F2+D3:12/24 | .:12 | G2+D3:12 | A2+E3:12',
+    deep:'D2:12/24 | .:12 | D2:12/24 | .:12 | Bb1:12/24 | .:12 | G1:12 | A1:12',
+    choir:'.:12 | .:12 | A3+D4:12/24 | .:12 | Bb3+D4:12/24 | .:12 | Bb3+D4:12 | A3+C#4:12',
+    drum:phrases(BEAT,'%','%',BEAT2,BEAT,'%','%',BEAT3),storm:phrases('.:12','.:12',STORM,'%','%','%','%','%'),
+    shiver:'D4+A4:12/24 | .:12 | D4+A4:12/24 | .:12 | D4+Bb4:12/24 | .:12 | D4+G4:12 | C#4+G4:12',
+    fear:'A4+Bb4:12/24 | .:12 | A4+Bb4:12/24 | .:12 | A4+Bb4:12/24 | .:12 | G4+Bb4:12 | G#4+A4:12'},
+   H:{horn:'A3:6 D4:6 | F4:9 E4:3 | D4:12/18 | .:12 | D4:6 F4:6 | E4:3 D4:9 | Bb3:6 D4:6 | C#4:12',
+    riff:phrases(creep('D2','F2','E2','Eb2'),'%',creep('D2','A2','Ab2','F2'),creep('D2','F2','E2','Eb2'),creep('Bb1','Db2','C2','B1'),
+     '%',creep('G2','Bb2','A2','Ab2'),creep('A2','C#3','C3','Bb2')),
+    ans:phrases(reply('D3','F3'),'%','%','%',reply('D3','Bb2'),'%',reply('Bb2','D3'),reply('C#3','E3')),
+    low:'D2+A2:12/24 | .:12 | D2+A2:12/24 | .:12 | F2+D3:12/24 | .:12 | G2+D3:12 | A2+E3:12',
+    deep:'D2:12/24 | .:12 | D2:12/24 | .:12 | Bb1:12/24 | .:12 | G1:12 | A1:12',
+    choir:'F3+D4:12/24 | .:12 | A3+D4:12/24 | .:12 | Bb3+D4:12/24 | .:12 | Bb3+D4:12 | A3+C#4:12',
+    drum:phrases(BEAT,'%','%',BEAT2,BEAT,'%','%',BEAT3),storm:phrases(STORM,'%','%','%','%','%','%','%'),
+    fear:'A4+Bb4:12/24 | .:12 | A4+Bb4:12/24 | .:12 | A4+Bb4:12/24 | .:12 | G4+Bb4:12 | G#4+A4:12'},
+   B:{fiddle:'D5:3 Eb5:3 D5:3 Bb4:3 | G4:12 | A4:3 Bb4:3 A4:3 F4:3 | D4:12 | G4:3 Ab4:3 Bb4:3 G4:3 | Eb4:12 |'
+     +' E4:3 G4:3 Bb4:3 A4:3 | C#5:12',
+    riff:phrases(creep('G2','Bb2','A2','Ab2'),'%',creep('D2','F2','E2','Eb2'),'%',creep('Eb2','Gb2','F2','E2'),'%',
+     creep('A2','C#3','C3','Bb2'),'%'),
+    low:'G2+D3:12/24 | .:12 | D2+A2:12/24 | .:12 | Eb2+Bb2:12/24 | .:12 | A2+E3:12/24 | .:12',
+    deep:'G1:12/24 | .:12 | D2:12/24 | .:12 | Eb2:12/24 | .:12 | A1:12/24 | .:12',
+    choir:'Bb3+D4:12/24 | .:12 | A3+D4:12/24 | .:12 | Bb3+Eb4:12/24 | .:12 | C#4+E4:12/24 | .:12',
+    drum:phrases(BEAT,BEAT2,BEAT,BEAT2,BEAT,BEAT2,BEAT,BEAT3),storm:phrases('.:12','.:12',STORM,'%',STORM,'%',STORM,'%'),
+    fear:'A4+Bb4:12/24 | .:12 | A4+Bb4:12/24 | .:12 | G4+Bb4:12/24 | .:12 | G#4+A4:12/24 | .:12'},
+   C:{riff:phrases(...['D2 F2 E2 Eb2','Eb2 Gb2 F2 E2','E2 G2 Gb2 F2','F2 Ab2 G2 Gb2','F#2 A2 Ab2 G2','G2 Bb2 A2 Ab2','G#2 B2 Bb2 A2',
+     'A2 C#3 C3 Bb2'].map(c=>{ const [a,b,d,e]=c.split(' '); return creep(a,b,d,e); })),
+    ans:phrases(reply('D3','F3'),reply('Eb3','Gb3'),reply('E3','G3'),reply('F3','Ab3'),reply('F#3','A3'),reply('G3','Bb3'),
+     reply('G#3','B3'),reply('A3','C#4')),
+    low:'D2+A2:12 | Eb2+Bb2:12 | E2+B2:12 | F2+C3:12 | F#2+C3:12 | G2+D3:12 | G#2+D3:12 | A2+E3:12',
+    deep:'D2:12 | Eb2:12 | E2:12 | F2:12 | F#2:12 | G2:12 | G#2:12 | A2:12',
+    climb:'A3+D4:12 | Bb3+Eb4:12 | B3+E4:12 | C4+F4:12 | C4+F#4:12 | D4+G4:12 | D4+G#4:12 | !E4+A4:12',
+    drum:phrases(BEAT,'%',BEAT2,'%',BEAT2,'%',BEAT3,'%'),storm:phrases(STORM,'%','%','%','%','%','%','%'),
+    fear:'A4+Bb4:12/24 | .:12 | B4+C5:12/24 | .:12 | C5+C#5:12/24 | .:12 | D5+Eb5:12/24 | .:12'},
+   D:{toll:'D3:12/36 | .:12 | .:12 | .:12',low:'D2+A2:12/24 | .:12 | D2+Ab2:12 | A2+E3:12',deep:'D2:12/24 | .:12 | D2:12 | A1:12',
+    riff:phrases('.:12','.:12',creep('D2','F2','E2','Eb2'),creep('A2','C#3','C3','Bb2')),drum:phrases('x:12','.:12',BEAT,BEAT3),
+    fear:'A4+Bb4:12/24 | .:12 | A4+Bb4:12 | G#4+A4:12'}}},
 
  /* a boss: an organ as wide as the hall, heavy steps, and the old chant of the day of wrath */
  boss:{vol:.55,bpm:94,sub:4,bar:16,form:['O','A','B','C'],rest:null,
