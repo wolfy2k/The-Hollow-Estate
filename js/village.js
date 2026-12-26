@@ -25,7 +25,7 @@ function villageGeo(){
  const geo={portrait,low,cs,crop:(VMARGIN-m)*cs,K,best,uEnd,WC,HC,W:WC*cs,H:HC*cs,spots:[],glows:[],camps:[],locs:[]};
  for(let k=1;k<=K;k++){ const u=vCampU(k),[x,y]=vPt(geo,u,VMID+vRoadWave(u));
   geo.camps.push({k,x,y}); geo.spots.push([x,y,VSTYLE.campClearR]);
-  geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k<=best?.32:.08]); }
+  geo.glows.push([x,y+.12,1.85,k<=best?'255,164,72':'150,180,220',k>best?.08:k>best-2?.32:.17]); }
  const nu=nextUndiscovered();
  LOCATIONS.forEach((l,i)=>{ const disc=locationDiscovered(l.id),camp=locationCamp(l),u=vCampU(camp);
   if(!(disc||(nu&&nu.id===l.id))||camp>K)return;

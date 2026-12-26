@@ -409,6 +409,7 @@ body.reduce-motion .vh img,body.reduce-motion .vl,body.reduce-motion .vgate-art,
 /* a camp (js/village-lands.js): everything in .vcamp-in is mirrored with it; the furthest one has a tall fire, a banner and a watchman */
 .vcamp-in{position:absolute;inset:0;pointer-events:none}.vcamp-in.flip{transform:scaleX(-1)}
 .vcamp-fire{position:absolute;left:59.5%;top:46%;width:14.4%;transform-origin:50% 96%;transform:scale(.95);pointer-events:none}
+.vcamp-in.low .vcamp-art{filter:brightness(.8) saturate(.8) drop-shadow(0 calc(var(--cs)*.05) calc(var(--cs)*.09) rgba(2,5,11,.65))}
 .vcamp-in.low .vcamp-fire{transform:scale(.6)}.vcamp-in.low .vcamp-glow{width:calc(var(--cs)*.6);height:calc(var(--cs)*.42)}
 .vcamp-in.last .vcamp-fire{animation:vtall .9s ease-in-out infinite alternate}
 .vcamp-in.last .vcamp-glow{width:calc(var(--cs)*1.3);height:calc(var(--cs)*.95)}

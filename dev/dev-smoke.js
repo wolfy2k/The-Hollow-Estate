@@ -1235,16 +1235,16 @@
           if (inside) return `${tag}best ${best}: ${inside.n} on a location`;
           seen = [...now];
         }
-        if (['crag', 'pool', 'chapel', 'logs', 'column'].some(n => !seen.some(k => k.startsWith(n + ',')))) return tag + 'a region shows nothing of its own';
-        const often = ['pool', 'reeds', 'dead', 'butt', 'boulder', 'grave', 'stone1', 'stone2'], names = seen.map(k => k.split(',')[0]);
-        const twice = names.find((n, i) => !often.includes(n) && names.indexOf(n) !== i && n !== 'rocks');
-        if (twice || names.filter(n => n === 'rocks').length > 2) return `${tag}the same landmark twice: ${twice || 'rocks'}`;
+        const names = seen.map(k => k.split(',')[0]), lost = ['hut', 'pool', 'crag', 'chapel', 'cliff', 'column'].find(n => !names.includes(n));
+        if (lost) return tag + 'a region without its landmark: ' + lost;
+        const twice = names.find((n, i) => !['pool', 'dead', 'grave'].includes(n) && names.indexOf(n) !== i);
+        if (twice || names.length > 16) return `${tag}too busy: ${names.length} things, twice: ${twice}`;
         const trees = new Set(forest()); if (woods.some(t => !trees.has(t))) return tag + 'the forest changed as the land was walked';
         G.path.best = 6; render(); const src = $$('.vcamp .vcamp-art').map(e => e.getAttribute('src').replace('-cold', ''));
         if (src.some((s, i) => i && s === src[i - 1])) return tag + 'two camps alike side by side';
         const last = $$('.vcamp-in.last, .vcamp-watch, .vcamp-flag').map(e => e.closest('.vcamp').dataset.a1).join();
         if (last !== '6,6,6') return `${tag}the liveliest camp: ${last}`;
-        if ($$('.vcamp-in.low').length !== 3 || $$('.vcamp.dim .vcamp-fire').length) return tag + 'the fires do not follow the party';
+        if ($$('.vcamp-in.low').length !== 4 || $$('.vcamp.dim .vcamp-fire').length) return tag + 'the fires do not follow the party';
       }
       UI.vBox = null; return true;
     });
