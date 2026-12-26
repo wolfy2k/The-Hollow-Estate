@@ -111,7 +111,7 @@ function fleeTip(){ const T=TUNE.exterior,pct=Math.round(TUNE.combat.fleeChance*
    Tx('a failed try costs the turn and +{fleeStressFail} stress',{fleeStressFail:TUNE.combat.fleeStressFail})}`; }
 /** On the road a flight costs gold and light, so the Flee button asks first; indoors it goes straight through. */
 function askFlee(){ const C=EXP&&EXP.combat; if(!C||C.phase!=='player')return;
- if(isBossFight()){ SFX.stress(); msgNote(Tx('The way back is cut off. No fleeing from this one.')); return; }
+ if(isBossFight()){ SFX.deny(); msgNote(Tx('The way back is cut off. No fleeing from this one.')); return; }
  if(!isExterior()){ fleeCombat(); return; }
  const T=TUNE.exterior; SFX.click();
  confirmModal(Tx('Flee? {pct}% chance. On success you fall back to the last crossroads and drop {pct2}% of carried gold (at least '

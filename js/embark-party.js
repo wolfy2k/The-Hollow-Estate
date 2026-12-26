@@ -99,7 +99,7 @@ function putHero(id){ const h=heroById(id); if(!h||!heroReady(h)||partyIds().inc
 function toggleParty(id){ const slots=normParty(),i=slots.indexOf(id); embDone();
  if(i>=0){ slots[i]=null; UI.embSlot=i; }
  else{ const e=slots.findIndex(x=>!x);
-  if(e>=0)slots[e]=id; else{ toast(Tx('The party is full — remove or drag-replace a hero first.')); return; } }
+  if(e>=0)slots[e]=id; else{ SFX.deny(); toast(Tx('The party is full — remove or drag-replace a hero first.')); return; } }
  keepParty(); SFX.click(); render(); }
 function bestRanks(){ if(!partyIds().length)return; UI.party=bestPartyOrder(normParty()); keepParty(); embDone(); SFX.click(); render(); }
 /* ---- what it looks like ---- */

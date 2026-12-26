@@ -84,7 +84,7 @@ function villagePick(id){ if(worksIsSite(id)){ worksPick(id); vKeyFocus('.vplot'
  if(villageSites()[id])return; const c=villageCost(id); if(c&&villageBusyWhy()){ SFX.deny(); toast(villageBusyWhy()); return; }
  if(G.gold<c){ SFX.deny(); toast(Tx('The {n} costs {c}g; you need {x}g more.',{n:vBuildOf(id).n,c,x:c-G.gold})); return; }
  const s=vFirstSpot(id);
- if(!s){ toast(Tx('There is no room left on the grid. Demolish a house first.'));
+ if(!s){ SFX.deny(); toast(Tx('There is no room left on the grid. Demolish a house first.'));
  return; }
  UI.vTray=false; UI.vPlace=id; UI.vSel=null; _vAt=[s[0],s[1],true]; toastHide(); renderVillage(); vKeyFocus('#vmap'); }
 /** The plan in hand after a redraw of the map (a turned phone, another text size): where it stood. */
@@ -175,7 +175,7 @@ document.addEventListener('pointerup',e=>{ if(!UI.vBuild||UI.screen!=='hub')retu
  if(moved||e.target.closest('.vgate,.vcamp,.vloc,.vws,.vplot'))return; const c=vCell(e); if(!c)return;
  if(!vOnGrid(c)){ // a tap off the grid (forest) leaves Build mode, but never with a house in hand
   if(!UI.vPlace&&!UI.vSel){ villageBuild(); return; }
-  toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
+  SFX.deny(); toast(Tx('Houses stand on the grid: tap a free spot inside it.')); return; }
  vTapGround(e,c,t.hit); });
 document.addEventListener('pointercancel',()=>{ if(_vd){ const d=_vd; _vd=null; d.on=false; d.was=false; vDrop(d); } _vTap=null; });
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!UI.vBuild||UI.screen!=='hub'||$('#modal-root').innerHTML)return;

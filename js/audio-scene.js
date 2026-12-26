@@ -24,7 +24,7 @@ const BEDS=/** @type {Record<string,(B:any)=>void>} */({
   for(let i=0;i<125;i++)
    B.ton(FR(0,BED_SEC-.1),FR(700,2300),FR(.02,.06),{to:FR(1200,3200),v:FR(.004,.022),a:.004,out:B.side(FR(.1,.8))}); }});
 const bedBake=name=>bake('bed|'+name,e=>{ e.loop=[1.2,BED_SEC];
- return offline(BED_SEC+.05,2,24000,BEDS[name]).then(b=>levelled(b&&loopSeam(b,1.2,BED_SEC,1.2),.16)); });
+ return offline(BED_SEC+.05,2,24000,BEDS[name]).then(b=>levelled(b&&loopSeam(b,1.2,BED_SEC,1.2),.16)); },true); // the place first
 /** The beds that sound: name -> {s, g, v}. @type {Record<string,any>} */ const _beds={};
 /** Lay these beds ({name: loudness}); the others fade away. */
 function bedsLay(want){ const t=AC.currentTime;
@@ -62,9 +62,10 @@ function soundMood(){ const m=MUS.mood,C=UI.screen==='expedition'&&EXP&&EXP.comb
  set('calm',UI.screen!=='hub'||!villageMood().grief); }
 
 /* ---- Looking around ---- */
-let _tickT=0,_spotAt=0,_airWas='';
+let _tickT=0,_spotAt=0,_airWas='',_musOff=false;
 /** Everything that follows from where the player is. */
-function soundTick(){ if(!audible()||AC.state!=='running')return; const w=soundWhere(),A=AIR[w.air]; if(MUS.force)w.music=MUS.force;
+function soundTick(){ if(!audible()||AC.state!=='running')return; const w=soundWhere(),A=AIR[w.air],off=!soundLevel('music'),
+  back=_musOff&&!off; if(MUS.force)w.music=MUS.force; if(off)w.music=''; _musOff=off; // music switched off is not made either
  const fight=UI.screen==='expedition'&&!!EXP&&!!EXP.combat,t=AC.currentTime;
  soundMood(); soundSpace(A.space); sndGround=A.ground||'snow';
  bedsLay(Object.fromEntries(Object.entries(A.beds).map(([k,v])=>[k,fight?v*.45:v])));
@@ -72,9 +73,9 @@ function soundTick(){ if(!audible()||AC.state!=='running')return; const w=soundW
  if(t>_spotAt){ _spotAt=t+FR(A.every[0],A.every[1]); if(!fight&&!(UI.screen==='expedition'&&EXP.over))soundSpot(A); }
  const was=MUS.want,out=was==='battle'||was==='boss';
  if(w.music!==was){ const go=w.music==='battle'||w.music==='boss'; // a fight cuts in, after it the world comes back slowly
-  musicTo(w.music,{fade:go?.6:out?1.2:2.2,gap:go?.2:out||!was?4.5:.8,fresh:go||w.music==='elegy',
-   next:UI.screen==='expedition'&&!go?'battle':''});
-  if(UI.screen==='expedition'&&!go){ musicWarm('battle'); musicWarm('win'); musicWarm('warn'); if(!isExterior())musicWarm('boss'); } }
+  musicTo(w.music,{fade:go?.6:out?1.2:2.2,gap:go||back?.2:out||!was?4.5:.8,fresh:go||w.music==='elegy',
+   next:UI.screen==='expedition'&&!go&&!off?'battle':''});
+  if(UI.screen==='expedition'&&!go&&!off){ musicWarm('battle'); musicWarm('win'); musicWarm('warn'); if(!isExterior())musicWarm('boss'); } }
  if(fight)musicCool(EXP.combat.phase==='player'?0:.45); // it waits with you, and moves when they do
  musicTick(); }
 /** One of the sounds of the place, somewhere around. */

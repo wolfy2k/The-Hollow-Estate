@@ -19,7 +19,7 @@ function vKeyMove(id,[dx,dy]){ const at=_vAt||villageSites()[id]||vFirstSpot(id)
 function vKeyPut(id){ const at=_vAt;
  if(UI.vPlace){ if(at)villageBuildAt(id,at[0],at[1]); if(!UI.vPlace)vKeyFocus('#vdock [data-act="villagePlanList"]'); return; }
  if(!at){ UI.vSel=null; villageBarRefresh(); return; }
- if(!villagePlace(id,at[0],at[1])){ toast(Tx('No room there.')); return; }
+ if(!villagePlace(id,at[0],at[1])){ SFX.deny(); toast(Tx('No room there.')); return; }
  SFX.click(); vHideGhost(); renderVillage(); vKeyFocus(`.vh[data-house="${id}"]`); }
 document.addEventListener('keydown',e=>{
  if(!UI.vBuild||UI.vTray||UI.screen!=='hub'||$('#modal-root').innerHTML||e.ctrlKey||e.metaKey||e.altKey)return;

@@ -94,7 +94,7 @@ const SND={
   B.play(a,0,2.1,{v:.8,a:1.5,from:.4}); B.play(b,.1,2,{v:.6,a:1.5,from:.6,to:1.04}); 
   [0,.42,.76,1.04,1.26,1.43].forEach((t,k)=>B.play(x,t,.7,{v:.2+k*.1,rate:1+k*.03}));
   B.hiss(0,1.9,300,{to:1500,bend:1.5,q:1.2,v:.1,a:1.4}); }},
- roar:{n:2,d:2.4,v:.453,wet:.5,r:.05,duck:[.35,1.2],with:i=>[['drum','x',1,i]],make:(B,i,[x])=>{
+ roar:{n:2,d:2.4,v:.36,wet:.5,r:.05,duck:[.35,1.2],with:i=>[['drum','x',1,i]],make:(B,i,[x])=>{
   sndVoice(B,0,78,1.9,[[340,1,2.5,460],[760,.8,3,620],[1500,.35,3,1150]],{to:47,bend:1.7,v:.6,a:.12,rough:420,dets:[-14,0,11],air:.8});
   B.play(x,0,1.8,{v:.7,rate:.85}); B.hiss(0,1.4,500,{to:180,q:.7,v:.25,a:.12}); }},
  /* the foes: beasts, ghosts, things of wood, of water, and those who were people */
@@ -245,7 +245,7 @@ const SND={
 const SND_FAR=new Set(['howl','crow','owl','twig','drip','pick','rock','crack','tick','chime','whisper','anvil','murmur','horse',
    'chant']);
 /** 32 kHz is enough for all of them and saves a quarter of the memory. */
-const sndBake=(name,i,soon=false)=>bake('sfx|'+name+i,async()=>{ const S=SND[name],parts=[]; // what measured players add to it
+const sndBake=(name,i,soon=false)=>bake('sfx|'+name+i,async e=>{ e.name=name; const S=SND[name],parts=[]; // what measured players add to it
  for(const [id,n,d,t] of S.with?S.with(i):[])parts.push(await INST[id].make(n,{},d||0,t||0));
  const b=await offline(S.d,1,32000,B=>S.make(B,i,parts)); if(!b)return b;
  const x=b.getChannelData(0),n=480; for(let k=0;k<n;k++)x[x.length-1-k]*=k/n; return levelled(b); },soon); // it never ends in a click

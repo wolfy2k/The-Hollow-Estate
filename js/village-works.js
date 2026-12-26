@@ -53,12 +53,12 @@ function worksSiteHTML(id,p,geo){ const cs=geo.cs,w=VSTYLE.plotW*cs,h=VSTYLE.plo
   ${villageHouseArtHTML(id)}<span class="vl">${villageLabelHTML(esc(W.n),sub)}</span></button>`; }
 /** Pick a worksite in the tray: light up the free plots; the gold is paid only when a plot is tapped. */
 function worksPick(id){ const why=worksBuildWhy(id);
- if(why){ toast(Tx('The {workName} cannot be built yet: {x}.',{workName:workName(id),x:why.toLowerCase()})); return; }
+ if(why){ SFX.deny(); toast(Tx('The {workName} cannot be built yet: {x}.',{workName:workName(id),x:why.toLowerCase()})); return; }
  SFX.click(); UI.vTray=false; UI.vPlace=id; UI.vSel=null; renderVillage(); }
 /** Tap on a lit plot: build the picked worksite there, or move the selected one. */
 function worksPlot(plot){ plot=+plot; const id=UI.vPlace;
  if(worksIsSite(id)){ const cost=workCost(id);
-  if(!worksBuild(id,plot)){ toast(worksBuildWhy(id)||Tx('That plot is taken.')); return; }
+  if(!worksBuild(id,plot)){ SFX.deny(); toast(worksBuildWhy(id)||Tx('That plot is taken.')); return; }
   UI.vPlace=null; SFX.coin(); save(); popRes('gold'); const now=villageDoneNow(); render();
   if(now)villageHouseView(id); else villageJobShow(id);
   toast(now||villageStartText(id,cost)); return; }
@@ -70,12 +70,12 @@ function villageWorksite(id){ const site=villageSiteId()===id; if(_vSwallow||!si
  if(site)villageJobPage(id); else worksModal(id); }
 function worksDemolishAsk(id){ const c=TUNE.works.sites[id].cost,n=workName(id); SFX.click();
  confirmModal(Tx('Pull down the {n}? Worksites have no charter: building it again costs {c}g and a week.',{n,c}),()=>{
-  if(worksDemolish(id)){ UI.vSel=null; SFX.bell(); save(); render(); toast(
+  if(worksDemolish(id)){ UI.vSel=null; SFX.creak(); SFX.fall(); save(); render(); toast(
     Tx('The {n} is pulled down. Its plot stays cleared.',{n})); } },Tx('Demolish')); }
 /** Taps in Build mode off any piece while a worksite is placed or selected: no house rules (the plots are outside the grid). */
 function worksGround(e,moved){ const place=worksIsSite(UI.vPlace),sel=!UI.vPlace&&worksIsSite(UI.vSel); if(!place&&!sel)return false;
  if(moved){ _vSwallow=true; return true; } if(e.target.closest('.vws,.vplot,.vgate,.vcamp,.vloc'))return true;
- if(place)toast(Tx('Pick a plot outside the village.')); else{ UI.vSel=null; renderVillage(); } return true; }
+ if(place){ SFX.deny(); toast(Tx('Pick a plot outside the village.')); } else{ UI.vSel=null; renderVillage(); } return true; }
 /** Gold, a number of supplies and XP as words: "120g", "8 supplies", "+2 XP", or several. */
 function worksWords(gold,goods,xp){
  return [gold?`${gold}g`:'',goods?Txn(goods,'{n} supply','{n} supplies'):'',xp?Tx('+{xp} XP',{xp}):''].filter(Boolean).join(' · '); }
@@ -203,7 +203,7 @@ function homeStripHTML(){ if(!worksStanding().length)return ''; const why=homeWh
      Tx('Everyone at work comes home first, so nothing comes in'):Tx('Nobody is at work, so nothing comes in')})}</span></div>
   <div class="act">${uiBtn({size:'sm',label:Tx('Stay home'),act:'stayHome',disabled:!!why})}${needText(why)}</div></div>`; }
 /** Ask, then let the week pass at home and say what it brought. */
-function stayHome(){ const why=homeWhy(); if(why){ SFX.click(); toast(why); return; } SFX.click(); const y=homeYieldText();
+function stayHome(){ const why=homeWhy(); if(why){ SFX.deny(); toast(why); return; } SFX.click(); const y=homeYieldText();
  confirmModal(Tx('Stay home this week? {x} You cannot stay home two weeks in a row.',{x:y?Tx('The worksites bring {y}.',{y}):worksManned()?
    Tx('<b>Everyone at work comes home first</b>, so nothing comes in.'):Tx('<b>Nobody is at work</b>, so nothing comes in.')}),()=>{
   if(!homeWeek())return; if(y)SFX.coin(); else SFX.bell(); const built=villageDoneText();

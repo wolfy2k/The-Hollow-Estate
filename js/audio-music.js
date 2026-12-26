@@ -107,13 +107,15 @@ function musicWarm(name,soon=false,only=''){ const T=THEMES[name],S=scoreRead(na
   for(let t=0;t<(INST[T.P[p].i].takes||1);t++)out.add(instNote(T.P[p].i,n,false,noteForce(T.P[p],ev),t)[0]);
  const all=[...out]; if(soon){ const w=all.filter(e=>!e.buf&&bakeLine.includes(e)); bakeLine=[...w,...bakeLine.filter(e=>!w.includes(e))]; }
  return all; }
-/** Notes of places long left are thrown away once all fill more than NOTE_MB: they are quickly rendered again. */
-const NOTE_MB=24;
-function musicForget(name){ let mb=0; const notes=[...BAKED.values()].filter(e=>e.buf&&e.key.startsWith('note|'));
- for(const e of notes)mb+=e.buf.length*e.buf.numberOfChannels*4/1e6;
- if(mb<NOTE_MB)return;
+/** What belongs to places long left (notes, beds, rooms, far sounds) is thrown away once all of it fills more than KEEP_MB: it is quickly
+ *  rendered again. What sounds just now plays on. */
+const KEEP_MB=28;
+function musicForget(name){ let mb=0; const old=[...BAKED.values()].filter(e=>e.buf&&(!e.key.startsWith('sfx|')||SND_FAR.has(e.name)));
+ for(const e of old)mb+=e.buf.length*e.buf.numberOfChannels*4/1e6;
+ if(mb<KEEP_MB)return; const A=AIR[soundWhere().air];
  const keep=new Set([name,'win','warn',UI.screen==='expedition'?'battle':''].filter(Boolean).flatMap(n=>musicWarm(n)));
- for(const e of notes)if(!keep.has(e))BAKED.delete(e.key); }
+ const here=new Set(['space|'+A.space,...Object.keys(A.beds).map(k=>'bed|'+k)]);
+ for(const e of old)if(!keep.has(e)&&!here.has(e.key))BAKED.delete(e.key); }
 /** A theme on stage: every player gets a chair (loudness, place in the stereo picture, share of the reverb). */
 function musicSeat(name){ const T=THEMES[name],out=AC.createGain(),wet=AC.createGain(),
  seats={}; out.connect(MIX.music.dry); wet.connect(MIX.music.wet);
@@ -177,7 +179,7 @@ function musicTick(){ if(!audible())return; const t=AC.currentTime,w=MUS.wait;
  if(w&&t>=w.from&&(t>w.late||w.need.every(e=>e.buf))){ MUS.wait=null; MUS.now=musicSeat(w.name); MUS.now.t=t+.12; }
  const M=MUS.now; if(M){ if(M.t<t-.3)M.t=t+.1; while(M.t<t+1.3)musicBar(M); } }
 /** A few bars over everything at a turn of fate: 'win', 'warn'. */
-function musicSting(name,duck=.25){ if(!audible()||!musicWarm(name,true).every(e=>e.buf))return;
+function musicSting(name,duck=.25){ if(!audible()||!soundLevel('music')||!musicWarm(name,true).every(e=>e.buf))return;
  const M=/** @type {any} */(musicSeat(name)); M.sec=0; M.once=true; M.t=AC.currentTime+.05;
  const from=M.t; while(!M.over)musicBar(M);
  mixDuck(duck,Math.max(1,M.t-from-2)); setTimeout(()=>{ M.out.disconnect(); M.wet.disconnect(); },(M.t-from+6)*1000); }

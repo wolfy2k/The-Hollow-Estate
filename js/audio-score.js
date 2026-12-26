@@ -119,9 +119,9 @@ const THEMES=/** @type {Record<string,any>} */({
     low:'D2+A2:6 | .:6 | Eb2+Bb2:6 | .:6 | D2+A2:6 | .:6'}}},
 
  /* the drowned mine: strings struck in the dark, and the rock answers */
- mine:{vol:1.55,bpm:54,sub:2,bar:8,form:['A','C','B','C'],rest:[8,18],
-  P:{cimb:{i:'cimb',v:.09,pan:-.25,wet:.9},far:{i:'cimb',v:.2,pan:.45,wet:1},low:{i:'str',v:.115,wet:.6},knock:{i:'drum',v:.28,pan:.3,
-   wet:1,p:.7},choir:{i:'choir',v:.18,wet:1},fear:{i:'trem',v:.14,wet:.7,when:'dark'}},
+ mine:{vol:1.32,bpm:54,sub:2,bar:8,form:['A','C','B','C'],rest:[8,18],
+  P:{cimb:{i:'cimb',v:.09,pan:-.25,wet:.9},far:{i:'cimb',v:.2,pan:.45,wet:1},low:{i:'str',v:.115,wet:.6},knock:{i:'drum',v:.24,pan:.3,
+   wet:1,p:.7},choir:{i:'choir',v:.145,wet:1},fear:{i:'trem',v:.14,wet:.7,when:'dark'}},
   S:{A:{cimb:'E3:2/6 G3:2/6 B3:4/7 | !C4:6 B3:2/4 | A3:2/5 F3:2/5 D#3:4/6 | E3:8 | .:8 | G3:2/6 B3:2/6 D4:4/6 | C4:4/6 F3:4/6 | E3:8',
    low:'E2+B2:8 | .:8 | F2+C3:8 | E2+B2:8 | .:8 | G2+D3:8 | F2+C3:8 | E2+B2:8',
     far:'.:8 | .:8 | .:8 | .:4 ?G4:2 ?B4:2 | ?C5:4 ?B4:4 | .:8 | .:8 | .:8',
@@ -243,7 +243,7 @@ const THEMES=/** @type {Record<string,any>} */({
   wet:.7},drum:{i:'drum',v:.5,wet:.4}},
   S:{A:{horn:'D4:1 F4:1 E4:1 G4:1 !A4:4/10 | .:8',pad:'Bb2+F3+D4:2 C3+G3+E4:2 !D3+A3+F#4:4/11 | .:8',
    box:'.:4 A5:1/6 D6:1/6 F#6:1/6 A6:1/6 | .:8',drum:'!x . !x . !x . . . | .:8'}}},
- warn:{vol:.64,bpm:72,sub:2,bar:8,form:['A'],rest:null,
+ warn:{vol:.46,bpm:72,sub:2,bar:8,form:['A'],rest:null,
   P:{horn:{i:'horn',v:.5,wet:.6},pad:{i:'trem',v:.34,wet:.5},drum:{i:'drum',v:.6,wet:.5},
   toll:{i:'toll',v:.4,wet:.8}},
   S:{A:{horn:'!C3+G3:3 Db3+Ab3:5/7',pad:'C4+Db4+G4:8',drum:'!x . . !x . . . .',toll:'!C3:8/12'}}}});

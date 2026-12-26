@@ -35,8 +35,10 @@ function soundLevel(k){ const st=settings(),v=st[k==='music'?'music':'sfx']; ret
 function mixLevels(){ if(!MIX)return; const t=AC.currentTime;
  for(const k in BUS_VOL){ const v=BUS_VOL[k]*soundLevel(k);
   MIX[k].dry.gain.setTargetAtTime(v,t,.08); MIX[k].wet.gain.setTargetAtTime(v,t,.08); } }
-/** The music steps back for a moment, so that a blow of fate is heard: to `v` for `sec` seconds. */
-function mixDuck(v=.4,sec=1){ if(!audible())return; const t=AC.currentTime;
+let _duck={v:1,to:0};
+/** The music steps back for a moment, so that a blow of fate is heard: to `v` for `sec` seconds. A smaller blow meanwhile changes nothing. */
+function mixDuck(v=.4,sec=1){ if(!audible())return; const t=AC.currentTime; if(t+sec<_duck.to&&v>=_duck.v)return;
+ if(t<_duck.to)v=Math.min(v,_duck.v); _duck={v,to:t+sec};
  for(const n of [MIX.duck.gain,MIX.duckWet.gain]){ n.cancelScheduledValues(t);
   n.setTargetAtTime(v,t,.05); n.setTargetAtTime(1,t+sec,.5); } }
 /** Sound off: everything fades within a moment, then the context sleeps and costs nothing. */
@@ -54,11 +56,16 @@ function bake(key,make,soon=false){ let e=BAKED.get(key);
  if(!e){ e={key,make,buf:null,loop:null}; BAKED.set(key,e); if(soon)bakeLine.unshift(e); else bakeLine.push(e); bakeNext(); }
  else if(soon&&!e.buf){ const i=bakeLine.indexOf(e); if(i>0){ bakeLine.splice(i,1); bakeLine.unshift(e); } }
  return e; }
+/** A sound that could not be made (a phone may refuse while the game is in the background) may be asked for again, three times. */
+function bakeAgain(e){ const n=(_failed.get(e.key)||0)+1; _failed.set(e.key,n); if(n<3&&BAKED.get(e.key)===e)BAKED.delete(e.key); }
+const _failed=/** @type {Map<string,number>} */(new Map());
 /** One at a time, with a breath between two: the rendering runs beside the game, but its recipe is written in it. */
 function bakeNext(){ if(bakeBusy||!bakeLine.length||!AC)return; bakeBusy=true;
  setTimeout(async()=>{ const e=bakeLine.shift(); // real time: the bakery works beside the game
-  try{ const r=e&&await e.make(e); if(r)e.buf=r; if(r&&e.on){ const f=e.on; e.on=null; f(); } }
+  try{ const r=e&&await Promise.race([e.make(e),new Promise(ok=>setTimeout(ok,15000,null))]); // one that hangs holds up nobody
+   if(r)e.buf=r; if(r&&e.on){ const f=e.on; e.on=null; f(); } }
   catch(err){ console.warn('Hollow Estate: sound '+(e&&e.key),err); }
+  if(e&&!e.buf)bakeAgain(e);
   bakeBusy=false; bakeNext(); },4); }
 /** Render `sec` seconds away from the ears: `draw(bench)` lays out the sources. */
 function offline(sec,ch,rate,draw){ const W=/** @type {any} */(window),Off=W.OfflineAudioContext||W.webkitOfflineAudioContext;

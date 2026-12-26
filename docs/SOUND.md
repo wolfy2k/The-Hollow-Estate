@@ -106,4 +106,5 @@ line), `open` (a big attack spoiled), `saved` (back from Death's Door), `bleed`/
 - **A new foe**: its voice in `FOE_VOICE` (none = a human grunt).
 - **A new place**: an entry in `AIR` (beds, reverb, ground, what is heard now and then), a theme in `THEMES` with the same key, the key in
   `soundWhere`. The smoke step `sound:` checks the way there.
-- **Memory**: the notes of one theme are 5 to 16 MB, the effects about 15 MB; `musicForget` throws the notes of left places away above `NOTE_MB`.
+- **Memory**: the notes of one theme are 5 to 16 MB, a bed 3, a room 1.5, all near effects 22. `musicForget` throws away what belongs to places long
+  left above `KEEP_MB`, so an evening stays around 60 MB. A sound that fails to render is asked for again (`bakeAgain`), one that hangs is passed.
