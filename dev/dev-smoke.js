@@ -1204,10 +1204,23 @@
         const [a, b] = els().map(e => ({ x: e.getBoundingClientRect().left, f: /scaleX\(1\)/.test(e.querySelector('.vwk-flip').getAttribute('style')) })).sort((p, q) => p.x - q.x);
         if (!a.f || b.f) return tag + 'they talk back to back';
         for (let i = 0; i < 40; i++) villageDoing(geo, gen, true); if (_vWalkN > villageWalkMax()) return `${tag}too many people: ${_vWalkN}`;
-        UI.vBuild = true; render(); UI.vBuild = false; if (els().length) return tag + 'people in Build mode'; }
+        const same = els(); UI.vBuild = true; render(); if (!same.length || same.some(e => !e.isConnected || getComputedStyle(e).display === 'none')) return tag + 'people gone in Build mode';
+        UI.vBuild = false; render(); if (same.some(e => !e.isConnected)) return tag + 'people gone after Build mode'; }
       UI.vBox = null; document.body.classList.add('reduce-motion'); _vPage = null; render(); const n = $$('#vworld > .vdoes').length; document.body.classList.remove('reduce-motion');
       return !n || 'doings with Reduced motion on';
     });
+    await step('map village: people stay while building (the same page, no one in the way of a tap, the plan, the bar and the marked house as they should be; heroes at the fire wait for its end)', async () => {
+      await DEV.toVillage({}); G.stats.expeditions = 1; render(); const people = () => $$('#vworld > .vwk'), page = $('.village'), was = people();
+      if (!was.length) return 'an empty village'; villageBuild(); if ($('.village') !== page || !page.classList.contains('vbuild') || !$('.vgrid')) return 'a new page, or no Build mode';
+      if (was.some(e => !e.isConnected)) return 'people replaced'; if (people().some(e => getComputedStyle(e).pointerEvents !== 'none')) return 'people catch the taps';
+      const as = h => { const t = document.createElement('div'); t.innerHTML = h; return t.innerHTML; };
+      const bar = () => $('#vdock').innerHTML === as(villageBarHTML()) && !!$('#vpop') && $('#vpop').innerHTML === as(villagePopHTML()), marked = () => $$('.vh.sel').map(e => e.dataset.house).join();
+      villagePlanList(); if (!UI.vTray || !bar()) return 'the list'; villagePlanList(); if (UI.vTray || !bar()) return 'the list put away'; render(); if (!bar()) return 'the bar after a render';
+      UI.vSel = 'smith'; villageBarRefresh(); if (marked() !== 'smith') return 'not marked'; UI.vSel = null; renderVillage(); if (marked()) return 'still marked: ' + marked();
+      const spot = vFirstSpot('tavern'); if (!spot || !villagePlace('tavern', spot[0], spot[1])) return 'no room to move a house'; _vAtFire.add(G.roster[0].id); renderVillage();
+      if (!people().length || !people().every(e => e.classList.contains('vcame'))) return 'nobody after a house moved'; if (!$('.vfire-hero') || !_vFireHeld) return 'the hero at the fire did not wait';
+      vGhost(1, 1, true, vHouseImg('smith'), [2, 2]); villageBuild(); if (!$('#vghost').hidden || $('.vgrid') || page.classList.contains('vbuild') || !page.isConnected) return 'Build mode left something behind';
+      return !_vFireHeld || 'the hero at the fire still waits'; });
     await step('map village: the mood after an expedition (greeting once, feast, mourners, gone a week later)', async () => {
       const here = () => ({ greet: [..._vDoAt.keys()].filter(k => /^greet/.test(k)).length, feast: $$('.vfeast').length, big: !!$('.vgfire.feast'), mourn: $$('.vmourn').length });
       const want = { won: [3, 0, false, 0], boss: [5, 6, true, 0], death: [2, 0, false, 2], lost: [0, 0, false, 2] };

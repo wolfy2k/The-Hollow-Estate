@@ -5,7 +5,7 @@ continuous world: the village, the Road Gate and the Mountain Road. `render()` d
 `render()` draws the hub through `renderVillage()`. Nothing else in the game changed: roster, upgrades, relief,
 graveyard, stagecoach and embark are reused.
 The page is **kept** between two renders (`js/village-keep.js`): the bars, each piece of the map (`villagePieces`) and the people are replaced
-only when the text they are made of, or who walks where (`vLifeKey`), is another. Build mode and another text size build it anew.
+only when the text they are made of, or who walks where (`vLifeKey`), is another. Another size or text size builds it anew.
 A test that wants a reload sets `_vPage=null` before `render()`.
 
 ## What the player sees
@@ -99,6 +99,9 @@ Toggled by Build in the bottom bar, whose cells then become Build mode's tools. 
 - **Demolish:** select a house, `Demolish`, confirm. Its charter stays in `G.village.owned` and its upgrade level in `G.upgrades`, so raising it again is free and it
   returns at the same level; the confirm text and the plan tray's picture show that level.
 - Esc cancels placing, then deselects, then leaves Build mode.
+- **People stay** (owner, 2026-12-26): Build goes on on the same page, so everybody goes on with what they do; taps and drags pass
+  through them. When a house moves, the lanes do too: people fade in on the new ones (`.vcame`). Heroes at the gate fire wait there
+  until Build ends (`_vFireHeld`, `villageFireRelease`).
 - **Start:** a new campaign has an empty grid (only the Road Gate). Stagecoach and Supplies are free; the rest cost gold
   (`VBUILD[].cost`). Without a Stagecoach no recruits arrive; raising it brings this week's arrivals at once (once a week, `G.coachWeek`); provisions are bought at Supplies into the storehouse (`G.store`) and only packed at embark (`docs/DESIGN-ECONOMY.md` 5.1).
 
@@ -145,10 +148,9 @@ Two worksites stand beside the road: a Hunter's lodge and a Gold mine (rules, nu
   (`.vplot`, "Build here"); the gold is paid when a plot is tapped (`worksPlot`) and the builders start: the site stands next week (see The builders). Until then it is `worksJob()`,
   not in `G.works.sites`, so no rule treats it as standing; it holds its plot and can move or stop. Tap a built site to select it (`UI.vSel`): every other empty plot lights
   ("Move here", free, and the new plot is cleared too; worker, plan and ledger stay), and Demolish works with no charter. Worksites are never dragged. A lit plot is a dashed 2x2 square (`.vplot`).
-- **On the map** a site is a button `.vws` with art and a plate showing its name, plus "idle" while nobody works there. Its worker stands beside it (tap = hero page; hidden in Build
-  mode). **Walks:** Assign makes the hero walk from the Road Gate along the road and off it to the site (`worksRoute`, `villageWorkWalks`; they
+- **On the map** a site is a button `.vws` with art and a plate showing its name, plus "idle" while nobody works there. Its worker stands beside it (tap = hero page). **Walks:** Assign makes the hero walk from the Road Gate along the road and off it to the site (`worksRoute`, `villageWorkWalks`; they
   stand beside the site only on arrival); Call home and Demolish walk them back to the gate. The asks are `UI.vWork` (set by `workWalk` in `hub-works.js`);
-  a redraw mid-walk resumes the walk, and Build mode, reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
+  a redraw mid-walk resumes the walk, and reduced motion or an ask older than 45 s play no walk. Nothing on the map shows output: the report is on the Notice Board and in the site's ledger (`pageWorksite`, `data-vh="ws:<id>"`).
 
 ## Stages and house levels
 Visual only (plan: `docs/PLAN-VILLAGE-GROWTH.md`). `villageStage()` (`js/village-state.js`) is 0 Hamlet / 1 Village / 2 Town: the highest stage of

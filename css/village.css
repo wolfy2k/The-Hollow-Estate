@@ -94,6 +94,12 @@ body.reduce-motion .vplot{animation:none}
  background-image:linear-gradient(rgba(232,207,148,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(232,207,148,.2) 1px,transparent 1px);
  background-size:var(--cs) var(--cs)}
 .vbuild .vh{touch-action:none;cursor:move}
+/* people go on with what they do, but a tap or a drag goes through them to the ground */
+.vbuild :is(.vwk,.vwk.vhero,.vvisit){pointer-events:none}
+.vbuild .vvisit .vl{display:none}
+.vwk.vcame>.vwk-flip{animation:vcame .7s ease-out}
+@keyframes vcame{from{opacity:0}}
+body.reduce-motion .vwk.vcame>.vwk-flip{animation:none}
 .vbuild .vcamp,.vbuild .vloc{pointer-events:none;opacity:.55}
 @media (hover:hover) and (pointer:fine){.vbuild .vh:hover img{filter:drop-shadow(0 calc(var(--cs)*.06) calc(var(--cs)*.11) rgba(2,5,11,.74))}}
 .vh.sel::before{content:'';position:absolute;inset:0;z-index:2;border:2px dashed var(--amber);border-radius:6px;background:rgba(232,163,61,.14);pointer-events:none}
@@ -558,7 +564,6 @@ body.reduce-motion .vcamp-glow,body.reduce-motion .vforge{animation:none;opacity
 @media (hover:hover) and (pointer:fine){.vwk.vhero:hover :is(svg,.vwk-step){filter:drop-shadow(0 0 calc(var(--cs)*.09) rgba(255,216,142,.96))}}
 .vidle .vwk-fig{animation:vidle 3.8s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes vidle{50%{transform:rotate(2deg)}}
-.vbuild .vidle{display:none}
 body.reduce-motion .vwk.vidle{display:block}
 body.reduce-motion .vidle .vwk-fig{animation:none}
 /* people who stopped to do something (js/village-doings.js, js/village-mood.js): one small movement each; --dd = out of step */
@@ -577,7 +582,6 @@ body.reduce-motion .vidle .vwk-fig{animation:none}
 @keyframes vdolamp{0%,100%{transform:none}50%{transform:translateY(-5%) rotate(3deg)}}
 @keyframes vdocheer{0%,58%,100%{transform:none}14%{transform:translateY(-9%) rotate(-2deg)}30%{transform:none}43%{transform:translateY(-6%) rotate(2deg)}}
 @keyframes vdobow{0%,100%{transform:rotate(3deg)}50%{transform:rotate(6deg)}}
-.vbuild .vdoes{display:none}
 body.reduce-motion .vfeast{display:block}
 body.reduce-motion .vdoes .vwk-fig{animation:none}
 /* the danger past the gate (js/village-wilds.js): a glint of eyes in the black between two trees, and wolves over the road */

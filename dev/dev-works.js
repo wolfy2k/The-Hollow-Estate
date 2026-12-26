@@ -343,8 +343,8 @@
       UI.vWork = []; renderVillage(); if (!still().length) return 'a hero who has arrived is not standing at the site';
       workRecall(h.id); if (asks().length !== 1 || asks()[0].out) return 'no walk home was asked for';
       if (!fig().length || still().length) return 'the hero does not walk home';
-      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const noBuild = asks().length === 0; UI.vBuild = false;
-      if (!noBuild || fig().length) return 'Build mode still walks the hero';
+      workAssign(h.id, 'mine'); UI.vBuild = true; renderVillage(); const goes = asks().length === 1 && fig().length === 1; UI.vBuild = false;
+      if (!goes) return 'the hero is gone in Build mode';
       workAssign(h.id, 'mine'); document.body.classList.add('reduce-motion'); renderVillage(); const calm = asks().length === 0;
       document.body.classList.remove('reduce-motion'); if (!calm || !still().length) return 'reduced motion: no walk, the hero stands at the site at once';
       workRecall(h.id); UI.vWork = [{ id: h.id, plot: worksData().sites.mine.plot, out: false, t0: Date.now() - 60000 }];

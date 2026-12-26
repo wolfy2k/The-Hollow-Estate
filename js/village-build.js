@@ -48,8 +48,11 @@ function villageTrayStatus(){ const p=villageTrayPlans()[0]; if(villageJob())ret
  if(visitMass())return villageBusyWhy(); if(visitNote('build'))return visitNote('build');
  return p.built||p.why?Tx('Nothing more to raise for now'):!p.short?Tx('Pick a building to raise')
   :Tx('Not enough gold yet: {x}g more for the {n}',{x:p.short,n:p.n}); }
-function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'); if(b)b.innerHTML=villageBarHTML(); if(p)p.innerHTML=villagePopHTML();
- $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); villageGuideMark(); }
+function villageBarRefresh(){ const b=$('#vdock'),p=$('#vpop'),bar=villageBarHTML(); if(b)b.innerHTML=bar;
+ if(p)p.innerHTML=villagePopHTML();
+ if(_vPage)Object.assign(_vPage,{bar,hud:villageHudHTML()}); // what the next render compares with
+ vSelMark(); villageGuideMark(); }
+function vSelMark(){ $$('.vh').forEach(h=>h.classList.toggle('sel',h.dataset.house===UI.vSel)); }
 /** Leaves Build mode with everything in hand put down (no redraw); true = it was on. */
 function villageBuildOff(){ const on=UI.vBuild; UI.vBuild=false; UI.vTray=false; UI.vPlace=null; UI.vSel=null; _vArm=''; return on; }
 /** Enters Build mode: windows and the board are put away. `tray` = with the list of buildings open. */

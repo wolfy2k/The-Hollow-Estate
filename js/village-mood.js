@@ -32,7 +32,7 @@ function villageGreet(geo,gen,P,last){ const m=villageMood(),H=G.homecoming; if(
 const VFEAST=[[-1.12,.02],[-.86,-.42],[-.34,-.62],[.3,-.64],[.84,-.44],[1.14,-.02]];
 /** Upright the gate's plate is above the fire and the road beside it, so they stand on the forest side. */
 const VFEAST_UP=[[-1.12,.02],[-.86,-.42],[-.38,-.62],[.04,-.64],[-1,.5],[-.6,.9]];
-function villageFeastHTML(geo){ if(UI.vBuild||villageMood().joy<2||!Object.keys(villageHouses()).length)return '';
+function villageFeastHTML(geo){ if(villageMood().joy<2||!Object.keys(villageHouses()).length)return '';
  const r=villageRng(villageHash('feast'+G.week)),[fx,fy]=vPt(geo,V_FIRE[0],V_FIRE[1]);
  const kinds=['woodman','wife','child','elder','traveller','wife'];
  return (geo.portrait?VFEAST_UP:VFEAST).map(([x,y],i)=>{ const K=VWALK_KINDS.find(k=>k.k===kinds[i]);

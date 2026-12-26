@@ -78,7 +78,7 @@ const vWildSeen=()=>!document.hidden&&UI.screen==='hub'&&!$('#modal-root .modal'
 /** Do `f` again and again, `gap()` ms apart, as long as this village is on screen; skipped while nobody looks at the map. */
 function vWildEvery(gen,gap,f){ vDoLater(gen,gap(),()=>{ if(vWildSeen())f(); vWildEvery(gen,gap,f); }); }
 /** Start the wilds for the village just drawn (they end with it). */
-function villageWilds(geo,gen){ if(UI.vBuild||villageStill())return; const dark=vGaps(geo);
+function villageWilds(geo,gen){ if(villageStill())return; const dark=vGaps(geo);
  const look=()=>{ const p=vWildSeen()&&vEyesSpot(geo,dark); if(p)vEyesOpen(geo,p); };
  for(let i=0;i<5;i++)vDoLater(gen,FR(300,2600),look);
  vWildEvery(gen,()=>FR(VWILD.eyes[0],VWILD.eyes[1]),look);

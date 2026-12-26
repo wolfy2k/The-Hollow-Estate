@@ -5,16 +5,17 @@
    and must load in the order listed in index.html. */
 'use strict';
 /** The page as it was drawn last: its element, what decides the frame, the text of its bars, and each piece of the map with the text
- *  it was made of. In Build mode nothing is kept: there the map itself is being changed.
+ *  it was made of. Build mode goes on on the same page, so nobody on the map is disturbed by it.
  *  @typedef {{html:string,nodes:Element[]}} VPiece
  *  @type {null|{el:Element,key:string,top:string,bar:string,geo:string,hud:string,life:string,pieces:Map<string,VPiece>}} */
 let _vPage=null;
 /** @param {string} html @returns {Element[]} */
 function vNodes(html){ const t=document.createElement('template'); t.innerHTML=html; return [...t.content.children]; }
-/** The two bars. A new page when what the whole of it stands on is another (size, text size, Build mode). */
-function vKeepBars(S){ const key=[S.cls,S.box,settings().text||1].join('|'),P=_vPage;
- if(!P||UI.vBuild||P.key!==key||!P.el.isConnected){ $('#app').innerHTML=villageShellHTML(S);
+/** The two bars. A new page when what the whole of it stands on is another (size, text size). */
+function vKeepBars(S){ const key=[S.cls.replace(/ v(build|placing)/g,''),S.box,settings().text||1].join('|'),P=_vPage;
+ if(!P||P.key!==key||!P.el.isConnected){ $('#app').innerHTML=villageShellHTML(S);
   return _vPage={el:$('#app').firstElementChild,key,top:S.top,bar:S.bar,geo:'',hud:'',life:'',pieces:new Map()}; }
+ P.el.classList.toggle('vbuild',!!UI.vBuild); P.el.classList.toggle('vplacing',!!UI.vPlace); vHideGhost();
  if(P.top!==S.top){ P.el.querySelector('.topbar').outerHTML=S.top; P.top=S.top; }
  if(P.bar!==S.bar){ $('#vdock').innerHTML=S.bar; P.bar=S.bar; }
  return P; }

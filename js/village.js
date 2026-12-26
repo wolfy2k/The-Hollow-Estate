@@ -189,8 +189,11 @@ function renderVillage(){
  if(anew)vLifeOff(); const drawn=vKeepPieces(villagePieces(geo,sites,waiting));
  const hud=villageHudHTML(); if(P.hud!==hud){ $('.vhud').outerHTML=hud; P.hud=hud; }
  if(fresh)villageScrolls(geo,vil);
- if(drawn)villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck(); villageSealCheck(); villageFirstHint();
- if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); } villageSounds(); villageGuideMark(); villageJobNews(); }
+ vSelMark(); if(drawn)villageLabelsApart(); villageRefreshModal(); villageBoardRender(); villageVictoryCheck();
+ villageSealCheck(); villageFirstHint();
+ if(anew){ villageWalkers(geo); P.life=vLifeKey(waiting); // a house moved, so did the lanes: people fade in on them
+  if(UI.vBuild)$$('#vworld > .vwk').forEach(e=>e.classList.add('vcame')); }
+ else villageFireRelease(geo); villageSounds(); villageGuideMark(); villageJobNews(); }
 /** One-time tip on first visit (saved with the settings). */
 function villageFirstHint(){ const st=settings(); if(st.vHint||villageGuideStep()||$('#modal-root .modal'))return; st.vHint=true;
  try{ localStorage.setItem('hollow-estate-settings',JSON.stringify(st)); }catch(e){}
