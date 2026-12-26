@@ -47,7 +47,7 @@ and were rewritten. What makes the difference, for every piece outside a fight:
 **A fight follows the turns** (the older ones, one energy from start to end, all sounded alike to the owner). `act` in the score = the share of its
 loudness a player keeps while the game waits for yours; `musicPush` lunges with a blow (`SND_PUSH`, `js/audio-sfx.js`), `musicCool` lets it sink.
 Moods add players as it goes on: `press1` from round 3, `press2` from round 5, `danger` near death. The theme is a riff that creeps down in half tones
-(`creep`, answered from the other side by `reply`), a far horn, a fiddle, and a bass that climbs. A boss still has one energy (`stepL`/`stepR`).
+(`creep`, answered from the other side by `reply`), a far horn, a fiddle, and a bass that climbs. A boss does the same with `stepL`/`stepR`.
 What earlier versions taught: 88 beats with sparse strings was too calm (112, a boss 94, accents 3+3+2+2+2); drums must stay under the strings;
 *side* over 20 %.
 
@@ -73,6 +73,8 @@ between them is over time, `plNote` builds the sound new from that (sines plus n
 unsteady hand; `plDrum` lets the modes of a drum ring. They come within about 1 to 3 dB of the recordings (rumble below the note left out on purpose).
 The choir is a model (published formants), lute, harpsichord, cimbalom, gurdy, music box and bell are still drawn from theory in `audio-music.js`.
 Struck instruments have two takes and two strengths (`!` = struck hard); a held one plays its hard version when its chair says `hard:true`.
+`steady` takes the slow ups and downs out of a held note: players close in tune cancel each other for moments, and so does the seam of the loop
+(it swam by up to 12 dB). A drum follows the measured boom of its skin (`plBody`): modes alone fade too early and leave a smack without a body.
 Another recorded player: a line in `PLAN` of the script, a line in `PLAYER`, an entry in `INST`.
 
 ## How they play
@@ -81,10 +83,14 @@ A held note breathes (`noteShape`: it comes, swells to its middle, sinks to `bre
 played 99 % of the mine, 8 dB over everything, and the owner heard it at once. Low strings rest in some bars and stay within about 3 dB of the
 instrument that leads. The rooms (`SPACES`, `plRoom`) have walls first, then a tail whose highs die before its lows.
 
+**Faults the owner heard as "weird noises"**, so look for them first: noise that begins at full strength is a click (`plSoft`), two high notes half a tone
+apart whistle (no `A4+Bb4`; a tritone below G4 is dread enough), bare sawtooths and pure high sines sound like a machine. Effects of the fight are
+layers of measured drums, strings, choir and horn (`with`), beaten metal is `sndPlate`, a throat is hoarse (`rough`).
+
 ## Recipes
 - **A new effect**: a line in `SND` (`n` variants, `d` seconds, `v` loudness, `wet`, `r` spread of the pitch, `make(bench, variant)`), then
   `SFX.name(pan)`. Tools: `B.ton` (a tone), `B.hiss` (filtered noise), `B.ring` (something struck: `P_BELL`, `P_IRON`, `P_GLASS`, `P_WOOD`),
-  `sndThud`, `sndGrains`, `sndBubbles`, `sndVoice`, `sndCreak`. Heard only from afar: add it to `SND_FAR`. `check` fails on an `SFX.x` that is not there.
+  `sndPlate` (metal), `sndThud`, `sndGrains`, `sndBubbles`, `sndVoice`, `sndCreak`. `with(variant)` names notes of the band for it, `B.play` plays them. Heard only from afar: add it to `SND_FAR`. `check` fails on an `SFX.x` that is not there.
 - **A new foe**: its voice in `FOE_VOICE` (none = a human grunt).
 - **A new place**: an entry in `AIR` (beds, reverb, ground, what is heard now and then), a theme in `THEMES` with the same key, the key in
   `soundWhere`. The smoke step `sound:` checks the way there.

@@ -107,6 +107,9 @@ function bench(c){
   hiss(t,d,f,o={}){ const s=c.createBufferSource(),n=c.createBiquadFilter(); s.buffer=noiseBuf(); s.loop=true;
    n.type=o.type||'bandpass'; n.Q.value=o.q===undefined?1:o.q; glide(n.frequency,t,d,f,o);
    s.connect(n).connect(env(t,d,o)); s.start(t,fxRandom()*1.9); s.stop(t+d+.02); return s; },
+  /** A note the measured players made (a buffer): o.rate, to = rate at the end, lp = a filter over it, and an envelope. */
+  play(buf,t,d,o={}){ if(!buf)return null; const s=c.createBufferSource(); s.buffer=buf; glide(s.playbackRate,t,d,o.rate||1,o);
+   const e=env(t,d,o); s.connect(o.lp?B.filt('lowpass',o.lp,.6,e):e); s.start(t,o.from||0); s.stop(t+d+.02); return s; },
   /** A struck body: partials [ratio, loudness, share of the ring]. */
   ring(t,f,d,v,parts,o={}){ for(const [r,l,k] of parts)if(f*r<c.sampleRate*.45)B.ton(t,f*r*(1+FR(-.002,.002)),d*k,{v:v*l,a:.002,...o}); }};
  return B; }

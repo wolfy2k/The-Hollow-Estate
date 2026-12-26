@@ -19,8 +19,22 @@ function plucked(m,sec,strings,eq){ const f=noteHz(m),rate=24000,raw=AC.createBu
  return offline(sec,1,rate,B=>{ let out=B.gain(1,B.env(0,sec,{v:1,a:.001,hold:sec*.6}));
   for(const [hz,db,q] of eq){ const n=B.filt('peaking',hz,q,out); n.gain.value=db; out=n; }
   const s=B.c.createBufferSource(); s.buffer=raw; s.connect(out); s.start(0); }).then(b=>levelled(b,.24)); }
+/** Players close in tune cancel each other for moments, and so does the seam of the loop: a held note would swim by up to 12 dB.
+ *  Its slow ups and downs are mostly taken out, and the loop ends as loud as it began.
+ *  While it is held every note is as loud as the next one (rms), whatever its attack. */
+function steady(b,rms){ const r=b.sampleRate,w=Math.floor(r*.05),n=Math.floor(b.length/w),e=new Float32Array(n),X=[];
+ for(let c=0;c<b.numberOfChannels;c++)X.push(b.getChannelData(c));
+ for(const d of X)for(let i=0;i<n*w;i++)e[Math.floor(i/w)]+=d[i]*d[i]/w;
+ const from=Math.round(LOOP[0]*r/w),to=Math.round(LOOP[1]*r/w),at=i=>e[clamp(i>=to?from+i-to:i,0,n-1)];
+ let mean=0; for(let i=from;i<to;i++)mean+=e[i]/(to-from);
+ const g=Array.from({length:n+1},(_,i)=>{ const l=(at(i-2)+at(i-1)+at(i)+at(i+1))/4; // two tenths of a second around this moment
+  return Math.pow(clamp(mean/(l||1),.16,8),.4*clamp((i*w/r-.3)/.4,0,1)); }); // the attack stays as it is
+ g[to]=g[from]; for(const d of X)for(let i=0;i<n*w;i++){ const k=Math.floor(i/w),u=i/w-k; d[i]*=g[k]*(1-u)+g[k+1]*u; }
+ let peak=0; for(const d of X)for(const v of d)peak=Math.max(peak,Math.abs(v));
+ const lift=Math.min(rms/Math.sqrt(mean/X.length||1),.95/(peak||1)); for(const d of X)for(let i=0;i<d.length;i++)d[i]*=lift;
+ return b; }
 /** A held note is repeated from LOOP[0] to LOOP[1] without a seam. */
-const LOOP=[1.6,4.2],looped=b=>levelled(b&&loopSeam(b,LOOP[0],LOOP[1],1.2),.17);
+const LOOP=[1.6,4.2],looped=b=>b&&steady(loopSeam(b,LOOP[0],LOOP[1],1.2),.125);
 /** Held by measured players (js/audio-players.js): `who` = their name, or a function of the pitch that names them. */
 const heldBy=(who,o={})=>(m,e,d)=>{ e.loop=LOOP; return playerAsk(playerJob(typeof who==='string'?who:who(m),m,{d,...o})).then(looped); };
 /** Held, drawn from theory: `draw(bench, frequency, seconds)`. */
@@ -139,7 +153,7 @@ function musicHeat(M,e,t,sec){ const P=M.T.P; for(const p in P)if(P[p].act!==und
 function musicCool(base){ const t=AC.currentTime; if(MUS.now)musicHeat(MUS.now,Math.max(base,MUS.push*Math.exp(-(t-MUS.pushT)/2.4)),t,.5); }
 /** A blow: the music lunges with it (sfxPlay). */
 function musicPush(v){ const t=AC.currentTime; MUS.push=Math.max(v,MUS.push*Math.exp(-(t-MUS.pushT)/2.4)); MUS.pushT=t;
- if(MUS.now)musicHeat(MUS.now,MUS.push,t,.05); }
+ if(MUS.now)musicHeat(MUS.now,MUS.push,t,.12); }
 /** Leave the stage within `sec` seconds. */
 function musicEnd(M,sec=1.6){ if(!M)return; const t=AC.currentTime; for(const g of [M.out.gain,
  M.wet.gain]){ g.cancelScheduledValues(t); g.setTargetAtTime(0,t,sec/3); }

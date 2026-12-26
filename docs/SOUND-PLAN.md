@@ -1,10 +1,9 @@
 # Plan: the sound made again from the ground up
 
-Status: stage 0 passed (the owner could not tell prototype and recording apart). Stage 1 passed ("much better"; choir and plucked
-instruments still open). Stage 2 is built (the mine's cimbalom was still
-too loud and is lowered). **Stage 3, the fight that follows the turns, is built and waits for the owner's ear**; the boss comes after it.
-Stages 4 to 6 are not begun. What the game does today: `docs/SOUND.md`. Owner's wish: everything synthesized, no audio files,
-and as good as it can get. The owner is the ear: every stage ends with listening, and the next one starts only after a yes.
+Status: **the owner handed the rest over** ("do your best on your own"): no more listening gates. Built: stages 0 to 3, the boss, the effects
+of the fight (4), room, balance and players of all pieces (5, 6). Left: lute, cimbalom, gurdy, box and bell from theory, a test on a real phone.
+Not on `main` until the owner says so. What the game does today: `docs/SOUND.md`. Owner's wish: everything synthesized, no audio files,
+and as good as it can get.
 
 ## What is wrong today (measured, not guessed)
 The same notes, my instruments against real players (VSCO 2 Community Edition, public domain, CC0). Loudness per band against the whole, dB:

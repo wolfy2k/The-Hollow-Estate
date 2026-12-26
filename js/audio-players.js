@@ -66,6 +66,8 @@ function plNoise(out,rate,edges,at,dice,gain){ const W=1024,H=256,re=new Float64
   if(!any)continue; plFFT(re,im); for(let i=0;i<W;i++){ const k=s+i; if(k>=0&&k<out.length)out[k]+=re[i]*win[i]*gain; } } }
 /** Where player p sits, -1 left to 1 right: a section fills both sides, few sit in the middle. */
 function plChair(p,J){ if(!J.wide||J.n<2)return 0; const x=p/(J.n-1)*2-1; return Math.sign(x)*Math.sqrt(Math.abs(x))*J.wide; }
+/** Noise begins at full strength: without this a stroke starts with a click. */
+function plSoft(x,rate){ const n=Math.floor(rate*.0025); for(let i=0;i<n;i++)x[i]*=.5-.5*Math.cos(Math.PI*i/n); }
 /** A whole note of a tone player. J: see playerJob. Returns one or two channels. */
 function plNote(J){ const dice=plDice(J.seed),frames=plRead(J.v),len=Math.ceil(J.sec*J.rate),L=new Float32Array(len),
   R=J.wide?new Float32Array(len):null;
@@ -76,18 +78,25 @@ function plNote(J){ const dice=plDice(J.seed),frames=plRead(J.v),len=Math.ceil(J
   const a=frames[T[s][1]],b=s<T.length-1?frames[T[s+1][1]]:a,u=s<T.length-1?(t-T[s][0])/(T[s+1][0]-T[s][0]):0;
   for(let i=0;i<20;i++)now[i]=(a[J.h+i]*(1-u)+b[J.h+i]*u)*(J.wide?.71:1); return now; };
  plNoise(L,J.rate,edges,at,dice,J.air); if(R)plNoise(R,J.rate,edges,at,dice,J.air);
+ plSoft(L,J.rate); if(R)plSoft(R,J.rate);
  return R?[L,R]:[L]; }
+/** The boom of a drum as loud at each moment as it was measured (J.b dB at J.bt seconds): modes alone would fade too early. */
+function plBody(J,out){ const h=Math.floor(J.rate*.0125),g=J.bt.map((t,i)=>{ const c=Math.floor(t*J.rate); let e=0,w=0;
+  for(let k=-h;k<h;k++){ const q=.5+.5*Math.cos(Math.PI*k/h); w+=q; if(c+k>=0&&c+k<out.length)e+=out[c+k]*out[c+k]*q; }
+  return Math.max(-18,Math.min(22,J.b[i]-10*Math.log10(e/w+1e-9))); });
+ for(let n=0,i=0;n<out.length;n++){ const t=n/J.rate; while(i<g.length-2&&t>=J.bt[i+1])i++;
+  const u=Math.min(1,(t-J.bt[i])/(J.bt[i+1]-J.bt[i])); out[n]*=Math.pow(10,(g[i]+(g[i+1]-g[i])*u)/20); } }
 /** A drum: its modes ring out, the noise of stick and skin on top. Each take is struck a little elsewhere. */
 function plDrum(J){ const dice=plDice(J.seed),len=Math.ceil(J.sec*J.rate),out=new Float32Array(len);
  for(const [hz,db,tau] of J.m){ const f=hz*J.pitch,a=Math.pow(10,(db+(dice()-.5)*J.wobble)/20),w=2*Math.PI*f/J.rate,p=dice()*.6,
    fall=Math.exp(-1/(tau*J.rate));
   let v=a; for(let n=0;n<len;n++){ const t=n/J.rate; out[n]+=v*Math.sin(w*n+p+f*.0026*(1-Math.exp(-t/.03)))*(n<90?n/90:1); v*=fall;
     if(v<1e-5)break; } }
- const frames=plRead(J.v),edges=[]; for(let i=0;i<=16;i++)edges.push(150*Math.pow(80,i/16));
+ plBody(J,out); const frames=plRead(J.v),edges=[]; for(let i=0;i<=16;i++)edges.push(150*Math.pow(80,i/16));
  const T=J.times,now=new Float32Array(16); plNoise(out,J.rate,edges,t=>{ let s=0; while(s<T.length-1&&t>=T[s+1])s++;
   const b=Math.min(s+1,T.length-1),u=b>s?(t-T[s])/(T[b]-T[s]):1; for(let i=0;i<16;i++)now[i]=frames[s][i]*(1-u)+(b>s?frames[b][i]*u:0);
     return now; },dice,J.air);
- const end=Math.min(len,Math.floor(.3*J.rate)); for(let i=0;i<end;i++)out[len-1-i]*=i/end; return [out]; }
+ plSoft(out,J.rate); const end=Math.min(len,Math.floor(.3*J.rate)); for(let i=0;i<end;i++)out[len-1-i]*=i/end; return [out]; }
 /** A room, for the reverb: first the walls one by one, then a tail in which the highs die before the lows. Below 250 Hz both ears hear
  *  the same, above it each its own. J: sec, rt = seconds until [lows, middle, highs] are gone, walls = [seconds, loudness]. */
 function plRoom(J){ const len=Math.ceil(J.sec*J.rate),out=[new Float32Array(len),new Float32Array(len)],dice=plDice(J.seed);
@@ -123,7 +132,7 @@ const PLAYER=/** @type {Record<string,any>} */({
  violin:{n:1,cents:2,drift:6,vib:17,on:0,air:1},horn:{n:1,cents:2,drift:5,vib:2,on:0,air:1},
  flute:{n:1,cents:2,drift:5,vib:9,on:0,air:1},organ:{n:1,cents:1,drift:.5,vib:0,on:0,air:1},pedal:{n:1,cents:1,drift:.5,vib:0,on:0,air:1},
  celloHit:{n:7,cents:9,drift:4,vib:0,on:.012,air:1},bassHit:{n:2,cents:4,drift:3,vib:0,on:.01,air:1},
- choir:{n:12,cents:15,drift:16,vib:20,on:.06,air:1}});
+ choir:{n:12,cents:14,drift:16,vib:38,on:.06,air:1}});
 /** What to build for the note m (midi) of `who`: strength d (0 soft, 1 hard), take t; sec, wide = how far the players sit apart. */
 function playerJob(who,m,o={}){ const hz=440*Math.pow(2,(m-69)/12),seed=Math.floor(fxRandom()*1e9),P=PLAYER[who],T=PLAYERS.tones[who];
  const base={hz,seed,rate:24000,sec:4.25,wide:0,wobble:2.5,held:true,times:PLAYERS.held,...P,...o};
@@ -132,12 +141,14 @@ function playerJob(who,m,o={}){ const hz=440*Math.pow(2,(m-69)/12),seed=Math.flo
  const e=T.notes.reduce((a,b)=>near(b)<near(a)?b:a);
  return {...base,held:T.held,times:T.held?PLAYERS.held:PLAYERS.struck.slice(0,e.v.split('|').length),k:e.k,h:e.h,v:e.v}; }
 function drumJob(kind,o={}){ const e=PLAYERS.drums[kind][o.d||0];
- return {drum:true,m:e.m,v:e.v,times:[0,.006,.012,.02,.03,.045,.065,.1,.15,.22,.35,.6,1],sec:2.8,rate:24000,seed:Math.floor(fxRandom()*1e9),
+ return {drum:true,m:e.m,v:e.v,b:e.b,bt:PLAYERS.body,times:[0,.006,.012,.02,.03,.045,.065,.1,.15,.22,.35,.6,1],
+  sec:2.8,rate:24000,seed:Math.floor(fxRandom()*1e9),
   pitch:1,wobble:3,air:1,...o}; }
 /** The worker with everything named pl*; null = none can be had here, then the game does it itself. @type {any} */ let _plWorker;
 /** @type {Map<number,(r:any)=>void>} */ const _plWait=new Map(); let _plId=0;
 function playerWorker(){ if(_plWorker!==undefined)return _plWorker; _plWorker=null;
- try{ const tools=[plDice,plFFT,plRead,plHarmonics,plTimes,plTone,plNoise,plChair,plNote,plDrum,plRoom].join('\n');
+ try{ const tools=[plDice,plFFT,plRead,plHarmonics,plTimes,plTone,plNoise,plChair,plSoft,plNote,
+   plBody,plDrum,plRoom].join('\n');
   const src=`${tools}\nplTone.next=null; plTone.at=-1; const PL_CODE='${PL_CODE}';
    onmessage=e=>{ const J=e.data.J,r=J.drum?plDrum(J):J.walls?plRoom(J):plNote(J); postMessage({id:e.data.id,r},r.map(x=>x.buffer)); };`;
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(url); _plWorker=w;
