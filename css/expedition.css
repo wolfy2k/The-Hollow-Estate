@@ -235,11 +235,20 @@ body.reduce-motion #action-bar.on>*{animation:none}
 /* ===== Skill Cards, Minimap, Lantern & Spoils Panels ===== */
 #skill-bar{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));height:64px;transition:height .28s ease} /* see-through like the bar it lies on; each cell draws the hairline above it and to its left */
 #skill-bar:empty{display:none}
+/* the cards fill the bar to the rim of the screen, over the dock's foot (--edge-b); only what is on them stays clear of a phone's round corners:
+   --l, --r, --b of the cards in the first and last column and in the last row */
+#skill-bar{box-sizing:content-box;padding-bottom:var(--edge-b);margin-bottom:calc(-1*var(--edge-b))}
+#skill-bar .skill-card{--l:0px;--r:0px;--b:var(--edge-b);height:calc(100% + var(--b))}
+#skill-bar .skill-card>*{margin-left:var(--l);margin-right:var(--r)}
+#skill-bar .skill-card>.sk-med{margin-top:calc(var(--b)*-.5)}
+#skill-bar .skill-card::after{content:'';flex:none;height:var(--b)}
+#skill-bar .skill-card:first-child{--l:var(--edge)}#skill-bar .skill-card:last-child{--r:var(--edge)}
 /* retreat confirmation is a decision overlay: skills step
    aside so it never stacks up over the party's feet */
-#dock:has(#preview.retreat.on) #skill-bar{height:0;padding-top:0;padding-bottom:0;overflow:hidden}
+#dock:has(#preview.retreat.on) #skill-bar{height:0;padding-bottom:0;margin-bottom:0;overflow:hidden}
 .skill-card{text-align:left;padding:5px 10px 5px 11px;min-height:0;height:100%;border:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-#skill-bar .skill-card{background:none;box-shadow:inset 1px 1px 0 var(--bar-rule)}@media (hover:hover) and (pointer:fine){#skill-bar .skill-card:hover:not(.dis,.sel){background:var(--cell)}}
+#skill-bar .skill-card{background:none;box-shadow:inset 1px 1px 0 var(--bar-rule)}#skill-bar .skill-card:first-child{box-shadow:inset 0 1px 0 var(--bar-rule)}
+@media (hover:hover) and (pointer:fine){#skill-bar .skill-card:hover:not(.dis,.sel){background:var(--cell)}}
 /* the icon names the role: swords = attack, heart = support, crosshair = control. --sm is its size, tiered by screen. */
 .game-shell{--sm:38px}
 .game-shell .skill-card{padding-left:calc(var(--sm) + 17px)}
@@ -476,7 +485,7 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
  .game-shell:not(.in-combat) #action-bar{flex-wrap:wrap;align-items:stretch;max-width:540px;margin:0 auto} /* tablets: not edge to edge */
  #action-bar .act-card{flex:1 1 0;height:auto;min-height:var(--dk);padding:4px 8px} /* grows with large text */
  .game-shell:not(.in-combat) #action-bar:has(.walk-belt){--dk:52px}
- #action-bar .walk-belt{order:2;flex:1 1 100%;padding:0 4px} /* the bottom row, always: the thumb learns it */
+ #action-bar .walk-belt{order:2;flex:1 1 100%;padding:0 calc(4px + var(--edge))} /* the bottom row, always: the thumb learns it */
  #action-bar:has(.act-card,.side-belt) .walk-belt{border-top:1px solid var(--bar-rule)}
  #action-bar .belt+.act-card::before{display:none} /* the belt is on its own row */
  #action-bar .walk-belt .pouch{width:52px;min-width:44px}
@@ -516,7 +525,9 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 :fullscreen .title-screen,:-webkit-full-screen .title-screen{min-height:100dvh}
 :fullscreen body,:-webkit-full-screen body{background:#05080d}
 #topbar{padding-left:max(calc(10px + var(--edge)),env(safe-area-inset-left,0px));padding-right:max(calc(10px + var(--edge)),env(safe-area-inset-right,0px))}
-#dock{padding-left:max(var(--edge),env(safe-area-inset-left,0px));padding-right:max(var(--edge),env(safe-area-inset-right,0px))}
+/* the dock's rows reach the rim of the screen, so no line or lit card ends short of it: each keeps its own words --edge away */
+#dock{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#preview:not(.retreat){margin:0 var(--edge)}#preview.retreat{--foot-x:var(--edge)}
 @media (orientation:portrait){#topbar{padding-top:max(calc(6px + var(--edge-t)),env(safe-area-inset-top,0px))}}
 @media (max-height:540px) and (orientation:landscape){#topbar{padding-top:max(calc(4px + var(--edge-t)),env(safe-area-inset-top,0px))}}
 .fs-btn[hidden]{display:none}
@@ -699,10 +710,13 @@ body.reduce-motion .sh-xp .xpbar i{animation:none}
 /* phones: three skills = two and one wide; five = three narrow cards (no medallion, the colour of the line says the role) over two */
 @media (orientation:portrait) and (max-width:600px){
  #skill-bar[data-n="3"] .skill-card:nth-child(3){grid-column:1/-1}
+ #skill-bar .skill-card:nth-child(odd){--l:var(--edge);box-shadow:inset 0 1px 0 var(--bar-rule)}
+ #skill-bar .skill-card:nth-child(even){--r:var(--edge)}
+ #skill-bar .skill-card:not(:last-child,:nth-child(odd):nth-last-child(2)){--b:0px}
 }
 @media (orientation:portrait){
  .ts-big .skill-card .sk-name{font-size:calc(10.6px*var(--ts,1));letter-spacing:-.02em}
- #action-bar .fight-belt{flex:1 1 100%;max-width:540px;padding:0 4px}
+ #action-bar .fight-belt{flex:1 1 100%;max-width:540px;padding:0 calc(4px + var(--edge))}
  .fight-belt .pouch .dock-n{position:absolute}
  #action-bar .fight-belt .pouch{flex:1 1 0;min-width:44px;min-height:44px;flex-direction:column;gap:3px;padding:0}
  #action-bar .fight-belt .bi{width:21px;height:21px}
