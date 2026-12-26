@@ -107,7 +107,7 @@ function vLevelsBadge(){ const n=G.roster.filter(h=>levelReady(h)&&!levelUpWhy(h
  return n?`<span class="vlvl" title="${Txn(n,'{n} hero ready to level up','{n} heroes ready to level up')}">↑${n}</span>`:''; }
 /** All that shapes the terrain of this layout and size. */
 function villageTerrainKey(geo){ return [villageSig(),geo.portrait,geo.cs,geo.K,Math.ceil(geo.W),Math.ceil(geo.H),geo.locs.length,
- !!vSnowReady(),worksCleared().join(),villageSiteId()].join('|'); }
+ !!vSnowReady(),worksCleared().join(),villageSiteId(),villageFellKey()].join('|'); }
 /** Paint it, step by step. */
 function* villageTerrainSteps(key,geo,houses){ const cv=document.createElement('canvas'); cv.className='vterrain';
  const deco=villageDecor(houses,geo.portrait,villageRichness(),villageSig()+geo.portrait); yield;

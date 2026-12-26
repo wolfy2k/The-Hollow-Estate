@@ -1195,26 +1195,27 @@
       await DEV.toVillage({ mood: 'boss' }); G.village.houses = {}; _vPage = null; render(); if ($$('.vfeast').length) return 'a feast where nobody lives';
       await DEV.toSummary({}); return (G.homecoming && G.homecoming.week === G.week) || 'the end of an expedition is not remembered: ' + JSON.stringify(G.homecoming);
     });
-    await step('map village: the danger past the gate (cold camps, eyes only past Camp 1, a shape only where nobody has been, crosses where heroes fell)', async () => {
+    await step('map village: the danger past the gate (cold camps, eyes only in the gaps past Camp 1, small wolves where nobody has been, crosses painted into the ground)', async () => {
       for (const box of [[1280, 800], [390, 844]]) {
         await DEV.toVillage({ best: '5', estate: '1', fell: '3.4,3.4,estate,summit' }); UI.vBox = box; _vPage = null; render();
-        const geo = villageGeo(), m = $('#vmap'), clear = vClearing(geo), tag = geo.portrait ? 'portrait: ' : 'desktop: ';
+        const geo = villageGeo(), m = $('#vmap'), dark = vGaps(geo), tag = geo.portrait ? 'portrait: ' : 'desktop: ';
         const cold = $$('.vcamp').filter(e => /v-camp-cold/.test(e.querySelector('img').getAttribute('src'))).map(e => e.dataset.a1).join();
         if (cold !== '6,7') return tag + 'cold camps ' + cold;
         const f = $$('.vfell').map(e => e.getBoundingClientRect()); // the summit is not on the map yet
         if (f.length !== 3 || f.some((a, i) => f.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < 6))) return `${tag}${f.length} crosses, or one on another`;
         const plates = $$('#vworld .vl').map(e => e.getBoundingClientRect());
         if (f.some(a => plates.some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top))) return tag + 'a cross behind a plate';
-        const near = Array.from({ length: 200 }, () => vEyesSpot(geo, clear)).filter(Boolean);
+        const near = Array.from({ length: 200 }, () => vEyesSpot(geo, dark)).filter(Boolean);
         if (near.some(p => vUV(geo, p[0], p[1])[0] < vCampU(1))) return tag + 'eyes by the gate';
-        m.scrollLeft = m.scrollTop = 1e5; const far = Array.from({ length: 200 }, () => vEyesSpot(geo, clear)).filter(Boolean);
+        m.scrollLeft = m.scrollTop = 1e5; const far = Array.from({ length: 200 }, () => vEyesSpot(geo, dark)).filter(Boolean);
         if (far.length < 40 || far.length <= near.length) return `${tag}eyes do not grow with the road: ${near.length}, ${far.length}`;
-        if (far.some(p => clear(p[0], p[1]) > .5)) return tag + 'eyes on open snow';
-        for (let i = 0; i < 6; i++) vEyesOpen(geo, far[i], 3);
+        if (far.some(p => dark(p[0], p[1]) !== 'gap')) return tag + 'eyes on a tree or on open snow';
+        for (let i = 0; i < 12; i++) vEyesOpen(geo, far[i]);
         const n = $$('.veyes').length; if (!n || n > VWILD.most) return tag + n + ' pairs of eyes';
         const e = $('.veyes'); e.getAnimations().forEach(a => a.finish()); await sleep(80); if (e.isConnected) return tag + 'closed eyes stay on the page';
-        for (const k of [0, 1]) if (!villageShape(geo, _vWalkGen, k)) return tag + 'no shape past the furthest camp';
-        if (!$('.vshape .vwk-step')) return tag + 'the shape does not stride';
+        if (!/3\.4/.test(villageTerrainKey(geo))) return tag + 'a new cross does not repaint the ground';
+        if (!villageWolves(geo, _vWalkGen, 3)) return tag + 'no wolves past the furthest camp';
+        const wolf = $('.vwolf').getBoundingClientRect(), man = geo.cs * .4 * 56 / 38; if (wolf.height > man * .75 || wolf.width > geo.cs * .62) return `${tag}a wolf of ${wolf.width | 0}x${wolf.height | 0}`;
       }
       UI.vBox = null; await toExterior({}); EXP.depth = 0; if (Math.floor(+fellAt()) !== 0) return 'fell at the village edge: ' + fellAt();
       EXP.depth = campDepthOf(2) + 1; const at = +fellAt(); if (!(at > 2 && at < 3)) return 'fell past Camp 2: ' + at;

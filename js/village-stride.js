@@ -28,5 +28,6 @@ function villageStride(svg){ let url=_vfWalks.get(svg); if(url!=null)return url;
  url=parts.length<2?'':`url("data:image/svg+xml,${encodeURIComponent(sheet)}")`;
  if(_vfWalks.size>60)_vfWalks.clear(); _vfWalks.set(svg,url); return url; }
 /** A figure's art (villageWalkerSVG, villageHeroSVG ...) as it walks: its strip of poses, its breath over it. */
-function villageStrideHTML(art){ const k=art.indexOf('</svg>')+6,url=villageStride(art.slice(0,k)); if(!url)return art;
+function villageStrideHTML(art){ if(!art.startsWith('<svg'))return art; // it brings its own strip (.vwolf)
+ const k=art.indexOf('</svg>')+6,url=villageStride(art.slice(0,k)); if(!url)return art;
  return `<i class="vwk-step"><i style='background-image:${url}'></i></i>${art.slice(k)}`; }
