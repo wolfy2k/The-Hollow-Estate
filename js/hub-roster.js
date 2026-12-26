@@ -43,13 +43,22 @@ function levelUpPreview(h){ const st=heroStats(h),n=heroStats({...h,level:h.leve
    Tx('Damage {x}–{x2} → {x3}–{x4}',{x:d[0],x2:d[1],x3:d2[0],x4:d2[1]}),
   Tx('Stress taken {pc}% → {pc2}%',{pc:pc(-st.stressRes),pc2:pc(-n.stressRes)}),
   ...(()=>{ const sk=skillsAtNext(h).map(x=>x.n); return !sk.length?[]:[`<b class="gold">${sk.length>1
-   ?Tx('New skill: {a} or {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })()]; }
+   ?Tx('New skill: {a} or {b}',{a:sk[0],b:sk[1]}):Tx('New skill: {a}',{a:sk[0]})}</b>`]; })(),
+  ...(up=>up>0?[Tx('Gear and training cost {pct}% more',{pct:up})]:[])(levelUpDearer(h))]; }
+/** How much more (%) the Blacksmith and the Guild Hall ask from a hero one level higher. */
+function levelUpDearer(h){ const m=TUNE.shop.gearLevelMult,at=l=>m[clamp(l,0,m.length-1)]; 
+ return Math.round((at(h.level+1)/at(h.level)-1)*100); }
 /** The Level up button: raise one level (the new HP comes filled), then a short flourish on the hero page. */
 function levelUpHero(id){ const h=heroById(id); if(!h||levelUpWhy(h))return;
  const hp0=maxHp(h); h.level++; h.hp=Math.min(maxHp(h),h.hp+maxHp(h)-hp0);
  SFX.fanfare(); save(); render(); heroDetail(id,'again');
  const head=$('#modal-root .hp-head'); if(head){ void head.offsetWidth; head.classList.add('lvl-flash'); } // again, also twice in a row
- toast(Tx('{h} reaches Level {level}',{...heroT(h),level:shownLevel(h)})); }
+ const i=[3,5].find(n=>TUNE.combat.skillLevels[n]===h.level),row=i&&$(`#modal-root [data-row="${i}"]`); // a choice of skill: show it
+ if(row)row.scrollIntoView({block:'center'});
+ const p={...heroT(h),level:shownLevel(h)};
+ toast(row?i===3?Tx('{h} reaches Level {level}: choose the fourth skill',p)
+   :Tx('{h} reaches Level {level}: a master skill may replace the fourth',p)
+  :Tx('{h} reaches Level {level}',p)); }
 /** Choose the fourth skill (index 3, 4 or 5, the master): free, any time the hero is in the village and has the level. */
 function pickSkill(id,i){ const h=heroById(id),n=+i;
  if(!h||![3,4,5].includes(n)||!skillOpen(h,n)||(G.expedition&&G.expedition.party.includes(id)))return;

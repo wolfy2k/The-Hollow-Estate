@@ -164,7 +164,7 @@ function torchEffects(band=torchBand()){ const B=TUNE.torch,ext=isExterior(),sum
  if(band===4)return [e(sum?Tx('Clearings ahead in plain view'):Tx('Rooms ahead in plain view'),'good',
   Tx('Clear view'))];
  if(band===3)return [e(Tx('No effect'),'none')];
- if(band===2)return [...st,e(ext?Tx('Only the next signpost, no Fit or gold')
+ if(band===2)return [...st,e(ext?Tx('Only the next signpost, without how hard or what it pays')
   :sum?Tx('Fewer clearings scouted'):Tx('Fewer rooms scouted'),'bad',
   ext?Tx('Signposts dim'):Tx('Less scouting'))];
  if(band===1)return [...st,e(Tx('Foes’ shadows do not say whom they mean'),'bad',Tx('Shadows unclear')),

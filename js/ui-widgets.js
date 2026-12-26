@@ -234,13 +234,19 @@ function bars(h){ const mh=maxHp(h);
  <div class="bar hpbar"><i style="width:${clamp(h.hp/mh*100,0,100)}%"></i></div>
  <div class="bar-label"><span>↯ ${Tx('Stress')}</span><span>${Math.round(h.stress)}/200</span></div>
  <div class="bar stressbar ${h.stress>=100?'hot':''}"><i style="width:${clamp(h.stress/2,0,100)}%"></i></div>`; }
+/** A tag that says what it does: on hover, and on a tap (a phone has no hover). */
+function tellTagHTML(cls,k,name,d){ return d?`<span class="tag tell ${cls}" title="${d}" tabindex="0" role="button"
+  data-act="tellTag" data-a1="${k}">${name}</span>`
+ :`<span class="tag ${cls}">${name}</span>`; }
+function tellTag(k){ const q=quirkObj(k),m=q?null:byKey(AFFLICTIONS,k)||byKey(VIRTUES,k),x=q||m; if(x)toast(`${x.n}: ${x.d}`); }
 function heroTags(h){ let s='';
- if(h.affliction)s+=`<span class="tag aff">${moodName(h.affliction)}</span>`;
- if(h.virtue)s+=`<span class="tag vir">${moodName(h.virtue)}</span>`;
+ const mood=(k,cls)=>{ const m=byKey(AFFLICTIONS,k)||byKey(VIRTUES,k); return tellTagHTML(cls,k,moodName(k),m?m.d:''); };
+ if(h.affliction)s+=mood(h.affliction,'aff');
+ if(h.virtue)s+=mood(h.virtue,'vir');
  if(h.resting)s+=restTag(h);
  if(h.work)s+=workTag(h);
  h.quirks.forEach(n=>{const q=quirkObj(n);const pos=byKey(QUIRKS_POS,n);
-  s+=`<span class="tag ${pos?'pos':'neg'}" title="${q?q.d:''}">${quirkName(n)}</span>`;});
+  s+=tellTagHTML(pos?'pos':'neg',n,quirkName(n),q?q.d:'');});
  return s; }
 /** An amount out of a few (hero, gear and house levels, danger): short bars. A place in the line is never drawn like this: `rankMarks`. */
 function levelBars(lvl,max,label=Tx('Level')){ return `<span class="lvl-bars" role="img" aria-label="${
@@ -279,3 +285,4 @@ function heroCard(h,opts={}){ const c=CLASSES[h.cls],cond=opts.cond||conditionOf
     Tx('Level {level} {levelBars}{levelReady}',{level:shownLevel(h),levelBars:levelBars(shownLevel(h),maxHeroLevel()+1),levelReady:levelReady(h)?` <span class="lvl-ready" title="${Tx('Ready for Level {x}: raise it in the Roster',{x:h.level+2})}">↑</span>`:''})}</div>
   ${bars(h)}<div>${heroTags(h)}</div>
   ${opts.extra||''}</div></div>`; }
+registerFns({tellTag});

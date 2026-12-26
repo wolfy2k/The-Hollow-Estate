@@ -159,6 +159,11 @@
       if ($$('#modal-root .hp-tile').length < 9) return 'hero stats missing';
       $('#modal-root .ros-detail').scrollTop = 200; const kept = $('#modal-root .ros-detail').scrollTop;
       b.level = 2; pickSkill(b.id, 4); if (b.pick !== 4 || heroSkills(b).length !== 4) return 'the fourth skill was not chosen'; if ($('#modal-root .ros-detail').scrollTop !== kept) return 'redraw lost the page scroll';
+      b.level = 1; b.pick = 3; b.xp = xpForLevel(2); heroDetail(b.id, 'again'); if (!/Gear and training cost 20% more/.test($('#modal-root .hp-lvl').textContent)) return 'dearer gear is not told';
+      const det = $('#modal-root .ros-detail'); levelUpHero(b.id); const row = $('#modal-root [data-row="3"]').getBoundingClientRect(), box = $('#modal-root .ros-detail').getBoundingClientRect();
+      if (!det || row.top < box.top - 2 || row.top > box.bottom || !/choose the fourth skill/.test($('#toast').textContent)) return 'the new skill choice is not shown';
+      b.quirks = [QUIRKS_NEG[0].key]; heroDetail(b.id, 'again'); $('#modal-root .tag.tell').click(); if (!$('#toast').textContent.includes(QUIRKS_NEG[0].d)) return 'a tap on a flaw says nothing';
+      b.quirks = []; heroDetail(b.id, 'again'); $('#modal-root .ros-detail').scrollTop = 0;
       heroStep(1); const c = rosterSorted()[2]; if (one().dataset.hero !== c.id) return 'next did not step';
       if ($('#modal-root .ros-detail').scrollTop !== 0) return 'a new hero did not open at the top';
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); if (one().dataset.hero !== b.id) return 'arrow key';

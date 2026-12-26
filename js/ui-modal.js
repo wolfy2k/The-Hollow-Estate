@@ -156,52 +156,28 @@ function tut(key,text,here=false){ if(!G||G.tutDone||settings().tutOff)return fa
  if(key==='combat'&&G.seenCombat)return false;
  if(key==='curio'&&G.seenCurio)return false;
  G.tut[key]=true; save(); guide(text,here); return true; }
-/** Help, second half: death, controls, the ways home and fleeing. */
-function helpMoreHTML(){ return `<p style="margin:8px 0">${
-   Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '
-     +'<b>Death is permanent.</b> The graveyard keeps the names.')}</p>
- <p style="margin:8px 0">${
-   Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
-     +'skill{kbd2}, then tap a glowing target. {kbd3} With no skill chosen, tap any figure '
-     +'to read about it. The preview shows damage, hit and crit chances before you commit. Tap during an '
-     +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
-     +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
-       kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})}</p>
- <p style="margin:8px 0">${
-   Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
-     +'last, as do the fights and finds beyond it. The foes grow with it. One expedition climbs {runCamps} camps from where it starts; a camp '
-     +'you have reached is a place to start from next time.',{runCamps:TUNE.exterior.runCamps})}</p>
- <p style="margin:8px 0">${
-   Tx('<b class="gold">Getting home:</b> <b>Ride Home</b> at any camp keeps everything you carry. A <b>Signal Flare</b> does the same '
-     +'from a quiet crossroads away from the village edge, once any roadside encounter is finished. <b>Retreat</b> between fights '
-     +'drops <b>{pct}% of carried gold</b> and adds {retreatStress} stress. If the party falls, on the road or '
-     +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and keeps loot, '
-     +'but forfeits the quest '
-     +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})}</p>
- <p style="margin:8px 0">${
-   Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
-     +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their HP before you meet them again. On the road, '
-     +'a successful flight falls back to the last crossroads (the foes keep their crossroads) and drops {pct3}% of carried gold (at '
-     +'least {fleeGoldMin}g) and {fleeTorch} light. There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
-     +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
-     +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch})}</p>
-`; }
-function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
- <p style="margin:8px 0">${
+/** Help: where it all begins, the week, the controls. */
+function helpStart(){ return [
    Tx('You are the reeve of a ruined village beneath the mountain, elected because nobody else raised a hand. Start with '
      +'<b>four heroes</b> on <b>The Mountain Road</b>. Follow signposts, bring back gold, crests and busts, and upgrade the '
      +'village. Reach new camps to '
      +'discover places and their quests: the Hollow Estate first, others further up the road. Each has a master, and beating one wins '
-     +'a <b>seal</b>.')}</p>
- <p style="margin:8px 0">${
+     +'a <b>seal</b>.'),
    Tx('<b class="gold">A week</b> passes with every expedition, and the builders finish one job in it: a new house, an upgrade, or a '
      +'worksite. Give them work before you march. Heroes earn XP from the battles they win, and more for '
      +'riding home from a camp or completing a quest (not after a Signal Flare or a retreat): raise their level on their '
      +'page in the Roster, their gear at the Blacksmith and their skills at the Guild Hall. A <b>worksite</b> outside the village '
      +'brings gold or supplies, or trains a hero, every week somebody works there. There is room for two of the three, and while one '
      +'stands you may also spend a week at home. Now and then <b>somebody waits</b> at the Notice Board, or by the gate fire, with a choice '
-     +'for you: they are gone the next week.')}</p>
- <p style="margin:8px 0">${
+     +'for you: they are gone the next week.'),
+   Tx('<b class="gold">Controls:</b> tap signposts or glowing doors to travel, and objects to investigate. {kbd} In combat, choose a '
+     +'skill{kbd2}, then tap a glowing target. {kbd3} With no skill chosen, tap any figure '
+     +'to read about it. The preview shows damage, hit and crit chances before you commit. Tap during an '
+     +'animation or a walk to hurry it along. The ⛶ button{kbd4} toggles fullscreen where the browser allows '
+     +'it.',{kbd:kbd(Tx('←/→ walk, ↑/↓ choose a door or signpost, Enter travels, M opens the map.'),''),
+       kbd2:kbd('(1–4)',' '),kbd3:kbd(Tx('←/→ change the target, Enter confirms the preview, and Esc cancels.'),''),kbd4:kbd('(F)',' ')})]; }
+/** Help: camps, their pay, the ways home. */
+function helpRoad(){ return [
    Tx('<b class="gold">Camps are your checkpoints.</b> From camp to camp lead <b>two ways</b> that cross: a '
      +'long calm one, which burns the lantern down, and a short one with foes, who hold the better spoils. A dotted turning costs '
      +'one crossroads more and ends at a stash or a lean-to. The map (M) shows as much of it as the lantern lights, and keeps what '
@@ -209,40 +185,66 @@ function showHelp(){ SFX.click(); modal(`${uiHead(Tx('How to Play'))}
      +'and food, then ride home safely or press on. Now and then <b>somebody</b> stands by the road with an offer: light, a map, a path, a wager. '
      +'Take it or walk on. '
      +'Your furthest camp is saved even if the expedition ends badly; the next expedition can '
-     +'start there, at a lower camp, or from the village edge.')}</p>
- <p style="margin:8px 0">${
+     +'start there, at a lower camp, or from the village edge.'),
+   Tx('<b class="gold">The road pays by the camp:</b> every camp you reach puts gold in the pack, and each one pays more than the '
+     +'last, as do the fights and finds beyond it. The foes grow with it. One expedition climbs {runCamps} camps from where it starts; a camp '
+     +'you have reached is a place to start from next time.',{runCamps:TUNE.exterior.runCamps}),
+   Tx('<b class="gold">Getting home:</b> <b>Ride Home</b> at any camp keeps everything you carry. A <b>Signal Flare</b> does the same '
+     +'from a quiet crossroads away from the village edge, once any roadside encounter is finished. <b>Retreat</b> between fights '
+     +'drops <b>{pct}% of carried gold</b> and adds {retreatStress} stress. If the party falls, on the road or '
+     +'in any place off it, <b>everything carried is lost</b>. In a place off the road, retreat costs the same stress and keeps loot, '
+     +'but forfeits the quest '
+     +'reward.',{pct:Math.round((1-TUNE.exterior.retreatGoldKeep)*100),retreatStress:TUNE.expedition.retreatStress})]; }
+/** Help: ranks, shadows, fleeing, death. */
+function helpFight(){ return [
    Tx('<b class="gold">Ranks matter.</b> Heroes and horrors stand in ranks 1 (front) to 4 (back). Skills only work from, and against, '
      +'certain ranks. Shuffles and pulls can ruin a formation — or save one. A hero starts with <b>three '
      +'skills</b>, chooses a <b>fourth at Level {l4}</b>; from Level {l5} a <b>master skill</b> may take its place (once per fight). '
      +'◆ on a skill are the uses left in this fight; a number means rounds of rest. Skills that hit marked, stunned, '
-     +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)})}</p>
- <p style="margin:8px 0">${
+     +'bleeding, blighted or badly hurt foes harder <b>glow gold</b> when such a foe is in reach.',{l4:skillLevel(3),l5:skillLevel(5)}),
    Tx('<b class="gold">Shadows</b> are warnings. Now and then a foe gives up its turn, the light sinks and its shadow falls: next round it '
      +'strikes with all it has. A red sign marks whom it means: a hammer for a heavy blow, claws for the hunt, an eye for dread, a hook '
      +'for being dragged. Stun or kill the foe to break the shadow. A guard catches any of these blows but the heavy one: step out of '
      +'its way or block it. A foe that was stunned in time, or whose blow a guard has caught, stands '
      +'<b class="gold">open</b> (a gold sign): the next hit on it is a sure critical. '
-     +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.')}</p>
- <p style="margin:8px 0">${
+     +'Ordinary attacks come without a word, except in a boss’s room, where a small sign under every name says what comes next.'),
+   Tx('In a fight, use <b>Flee</b>: {pct}% to escape, +{fleeStressOk} stress each on success; a failed attempt costs the turn and '
+     +'+{fleeStressFail} stress. The foes keep their wounds but heal {pct2}% of their HP before you meet them again. On the road, '
+     +'a successful flight falls back to the last crossroads (the foes keep their crossroads) and drops {pct3}% of carried gold (at '
+     +'least {fleeGoldMin}g) and {fleeTorch} light. There is <b>no fleeing from a boss</b>, or from a prisoner’s keepers. A wiped '
+     +'party ends the expedition, not the campaign — the stagecoach always brings more hopeful '
+     +'fools.',{pct:Math.round(TUNE.combat.fleeChance*100),fleeStressOk:TUNE.combat.fleeStressOk,fleeStressFail:TUNE.combat.fleeStressFail,pct2:Math.round(TUNE.combat.fledHeal*100),pct3:Math.round(TUNE.exterior.fleeGoldDrop*100),fleeGoldMin:TUNE.exterior.fleeGoldMin,fleeTorch:TUNE.exterior.fleeTorch}),
+   Tx('<b class="red">Death’s Door:</b> at 0 HP (from a blow or a heart attack) a hero teeters; any further hit may kill them. '
+     +'<b>Death is permanent.</b> The graveyard keeps the names.')]; }
+/** Help: stress. */
+function helpNerve(){ return [
    Tx('<b class="gold">Stress</b> is a second health bar (0–{max}). Dread skills, crits, dark fights and grim finds raise it; support '
      +'skills, Pass, victories and the camp fire ease it. At {resolve} a hero reaches their breaking point (once per expedition): '
      +'most gain an <span class="red">affliction</span> (weaker, and may refuse to act), a rare few a <span '
      +'class="tealc">virtue</span>. At {max2} the heart gives out: 0 HP and Death’s Door. Stress stays between expeditions: the '
      +'Tavern takes a little off and keeps the hero ready (once a week), the Abbey takes a lot but the hero rests until the next '
-     +'week. Their prices rise with your furthest camp.',{max:TUNE.stress.max,resolve:TUNE.stress.resolve,max2:TUNE.stress.max})}</p>
- <p style="margin:8px 0">${
+     +'week. Their prices rise with your furthest camp.',{max:TUNE.stress.max,resolve:TUNE.stress.resolve,max2:TUNE.stress.max})]; }
+/** Help: the lantern. */
+function helpLight(){ return [
    Tx('<b class="gold">Light</b> fades as the lantern burns down on the march, and the dark closes in. The lantern’s glass shows what '
      +'is left (four panes: Radiant, Bright, Dim, Flickering) and the top bar says what the light does right now. The light is what '
      +'you know. On the Mountain Road Radiant shows {far} crossroads ahead, Bright {near}. '
-     +'Dim: only the next signpost, without Fit and gold, '
+     +'Dim: only the next signpost, without how hard the foes are or what it pays, '
      +'+{x} stress per crossroads or room and +{roundStressLow} per fight round. Flickering: signposts show only foes, a find or a track, '
      +'a foe’s shadow not whom it means, +{x2} per crossroads or room. Pitch Black: nothing reads, no shadow warns you, will-o’-the-wisps '
      +'may lead you astray, +{x3} per crossroads or room. Lantern oil restores {oilGain} and can be burned anywhere. On the Mountain Road, food and rest only work '
      +'at a camp, and resting by its fire adds {restTorchGain}, or brings the lantern '
      +'up to {restTorchFloor} (still Dim).',{x:TUNE.torch.walkStress[2],roundStressLow:TUNE.torch.roundStressLow,x2:TUNE.torch.walkStress[1],x3:TUNE.torch.walkStress[0],oilGain:TUNE.torch.oilGain,restTorchFloor:TUNE.exterior.restTorchFloor,restTorchGain:TUNE.exterior.restTorchGain,
-      far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})}</p>
- ${helpMoreHTML()}
- ${uiPageFoot(Tx('Understood'))}`,'showHelp'); }
+      far:TUNE.exterior.paths.sight[4],near:TUNE.exterior.paths.sight[3]})]; }
+/** How to Play, a chapter at a time: [the name on its button, its paragraphs]. @type {Record<string,[string,()=>string[]]>} */
+const HELP={start:[Tx('Start'),helpStart],road:[Tx('Road'),helpRoad],fight:[Tx('Fights'),helpFight],
+ nerve:[Tx('Stress'),helpNerve],light:[Tx('Light'),helpLight]};
+function showHelp(ch='start'){ const at=HELP[ch]?ch:'start',was=$('#modal-root .help-ch'); SFX.click();
+ modal(`<div class="help-ch" data-ch="${at}">${uiHead(Tx('How to Play'))}
+ ${uiPick(Object.keys(HELP).map(k=>({label:HELP[k][0],act:'showHelp',a1:k,pressed:k===at,size:'sm'})),Tx('Chapters'),'help-pick')}
+ ${HELP[at][1]().map(p=>`<p style="margin:12px 0">${p}</p>`).join('')}
+ ${uiPageFoot(Tx('Understood'))}</div>`,'showHelp');
+ if(was&&(/** @type {HTMLElement} */(was)).dataset.ch!==at)$('#modal-root .modal').scrollTop=0; }
 /* The OS asks for reduced motion: we never switch it on silently (the flag is often set by accident),
    but ask once with a small card at boot. The answer counts as an explicit choice (motionSet). */
 function maybeAskMotion(){ const st=settings();

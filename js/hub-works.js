@@ -5,6 +5,9 @@
    Classic script (not a module): all js/ files share one global scope
    and must load in the order listed in index.html. */
 'use strict';
+/** Gold a week from the mine: the newest hero at the easy plan, the best at the hard one. */
+const MINE_GOLD=[TUNE.works.sites.mine.plans.seam.gold*TUNE.works.yieldMult[0],
+ TUNE.works.sites.mine.plans.deep.gold*Math.max(...TUNE.works.yieldMult)].map(Math.round);
 /** The worksites: words and picture. The numbers (price, camp, plans) are TUNE.works.sites[id]. */
 const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:string,plans:Record<string,string>}>} */({
  lodge:{n:Tx('Hunter’s lodge'),img:'v-lodge',d:Tx('Food, oil and bandages while a hero works there'),
@@ -12,7 +15,8 @@ const WORKSITES=/** @type {Record<string,{n:string,img:string,d:string,about:str
   about:Tx('A hunter works the woods for the storehouse: meat, tallow for the lamps, bandages and herbs, always what is shortest. What '
     +'finds no room is sold as pelts. While a hunter works here, the party may carry {bandage} bandages and {antivenom} antivenom.',{
     bandage:PROVISIONS.bandage.max+TUNE.works.packBonus.bandage,antivenom:PROVISIONS.antivenom.max+TUNE.works.packBonus.antivenom})},
- mine:{n:Tx('Gold mine'),img:'v-goldmine',d:Tx('Gold every week while a hero works there'),
+ mine:{n:Tx('Gold mine'),img:'v-goldmine',
+  d:Tx('{a}–{b}g a week while a hero works there',{a:MINE_GOLD[0],b:MINE_GOLD[1]}),
   plans:{seam:Tx('Work the seam'),deep:Tx('Dig deep')},
   about:Tx('A hole in the hill and a cart on rails. A hero swings the pick and the gold comes up by itself.')},
  veterans:{n:Tx('Veterans’ camp'),img:'v-veterans',d:Tx('A hero trains here without marching'),

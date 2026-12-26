@@ -99,7 +99,8 @@ function gainChipHTML(c){ const ic=c.k==='trinket'?'✦':c.k==='relic'?'◈':res
     dur is the least it stays; 0 keeps it until the party moves on. */
 function narrate(text,dur=0,fight=false){ if(!$('#msg')||(EXP&&EXP.combat&&!fight))return; srSay(text);
  if(settings().narration===false)return;
- MSG.line={kind:'line',tone:'story',ms:dur===Infinity?dur:Math.max(dur,msgRead(text)),html:`<p>“${text}”</p>`}; msgSync(); }
+ const said=text.includes('“')?text:`“${text}”`; // somebody speaks in it: quoted already
+ MSG.line={kind:'line',tone:'story',ms:dur===Infinity?dur:Math.max(dur,msgRead(text)),html:`<p>${said}</p>`}; msgSync(); }
 /** A quiet line of fact in a fight: who attacks whom. A new one replaces it. */
 function msgLine(html,tone=''){ MSG.line={kind:'line',tone,ms:TUNE.ms.lineRead/scene().speed,html:`<p>${html}</p>`}; msgSync(); }
 /** The place is left behind: its line, its gain and the tips about it go. */

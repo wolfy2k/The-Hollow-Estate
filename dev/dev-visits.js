@@ -78,7 +78,7 @@
       visitCome('thief'); G.roster.forEach(x => { x.resting = x !== h; }); G.village.houses.coach && villageDemolish('coach'); return !!opt('hunt').why || 'the last ready hero could go';
     });
     await step('visits family: 4 food; in 3 weeks the eldest joins free, a level below the best, with 2 good quirks; a full roster waits; or 150g', async () => {
-      await meet('family'); G.roster[0].level = 3; G.store.food = 3; if (!/1 more food/.test(opt('take').why)) return 'too little food: ' + opt('take').why;
+      await meet('family'); G.roster[0].level = 3; G.store.food = 3; if (!/1 more ration/.test(opt('take').why)) return 'too little food: ' + opt('take').why;
       G.store.food = 6; visitDo('take'); const n = G.roster.length; if (G.store.food !== 2) return 'food ' + G.store.food; passWeek(); passWeek(); if (G.roster.length !== n) return 'too early';
       while (G.roster.length < rosterCap()) G.roster.push(newHero('knight')); passWeek(); if (G.roster.length > rosterCap()) return 'no room, still came';
       G.roster.length = n; passWeek(); const h = G.roster[n]; if (!h || h.level !== 2 || h.stress || new Set(h.quirks).size !== 2 || h.quirks.some(q => !byKey(QUIRKS_POS, q))) return 'eldest: ' + JSON.stringify(h);

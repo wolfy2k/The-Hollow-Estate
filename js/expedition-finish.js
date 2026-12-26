@@ -49,7 +49,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
   if(t&&!G.trinkets.includes(t.id)){G.trinkets.push(t.id);newTrinkets.push(t.n);} });
  const finds=newTrinkets.filter(n=>!first||n!==first.trinket); // the boss's own is named in the First clear line
  const {notes,heroRows}=finishHeroRows(survivors,success,m.objective==='boss'&&!!first&&!first.repeat);
- passWeek(); const built=villageDoneText(); if(built)notes.push(built); if(bet&&!lostLine)notes.push(bet);
+ passWeek(); const built=villageDoneText(); if(built)notes.unshift(built); if(bet&&!lostLine)notes.push(bet);
  const wasBoss=m.objective==='boss'&&success,wonAll=false, // the final boss will set it; a location boss gives a seal
   dead=G.graveyard.length; const H=G.homecoming;
  G.homecoming={week:G.week,won:success,boss:wasBoss,ash:!!H&&H.boss&&H.week===G.week-1}; save(); // how the village receives them
@@ -83,7 +83,7 @@ function finishExpedition(success,retreated=false){ if(EXP.over)return;
    <div class="sum-heroes">${heroRows.join('')}</div>
    ${questNotesHTML(posted,first)}
    ${finds.length?`<p style="margin-top:6px">✦ ${Tx('Trinket: {x}',{x:finds.join(', ')})}</p>`:''}
-   ${dead?`<p class="small" style="margin-top:8px">${Tx('Graves in the churchyard: {dead}',{dead})}</p>`:''}
+   ${dead?`<p class="small" style="margin-top:8px">${Tx('Heroes lost since the campaign began: {dead}',{dead})}</p>`:''}
    ${notes.length?`<p class="small" style="margin-top:8px">${notes.join('<br>')}</p>`:''}
    ${wonAll?`<p class="small" style="margin-top:10px">${
      Tx('The village is yours to keep — or to be elected to all over again, with fresh hopefuls and the same old road.')}</p>`:''}
@@ -168,13 +168,13 @@ function sumXpHTML(h,xp0){ const p=xpProgress(h),ready=levelReady(h),pct=p?Math.
     Tx('{have}/{need} XP',{have:p.have,need:p.need})}</span></div>`; }
 /* Update surviving heroes and build summary rows. */
 function finishHeroRows(survivors,success,seal=false){
- const notes=[]; const heroRows=[],xpGain=expeditionXp(success,seal);
+ const notes=[],ups=[]; const heroRows=[],xpGain=expeditionXp(success,seal);
  survivors.forEach(h=>{ const st0=(EXP.start&&EXP.start[h.id])||{stress:Math.round(h.stress),xp:h.xp,level:h.level};
   const wasMax=h.level>=TUNE.expedition.xpLevels.length-1;
   const gained=[]; // quirks earned on this return, shown as chips on the hero's row
   const cu=catchUpXp(mission(),earnedLevel(st0),success,xpGain); h.xp+=xpGain+cu;
   const up=levelReady(h)&&!(levelForXp(st0.xp)>h.level); // newly ready: the player raises the level in the Roster
-  if(up)notes.push(Tx('{h} is ready for Level {x}: raise it on their page in the Roster.',{...heroTF(h),x:h.level+2}));
+  if(up)ups.push(esc(h.name.split(' ')[0]));
   if(Math.random()<TUNE.expedition.returnQuirkChance){ const q=Math.random()<TUNE.expedition.returnPosQuirkChance?pick(QUIRKS_POS):pick(QUIRKS_NEG);
    if(addQuirk(h,q))gained.push(q.key); }
   if(h.stress<TUNE.stress.resolve&&h.affliction&&Math.random()<TUNE.expedition.returnAfflictShakeChance){notes.push(
@@ -185,7 +185,7 @@ function finishHeroRows(survivors,success,seal=false){
   const xpLine=wasMax?'':xpGain?` · ${Tx('+{x} XP{x2}',{x:xpGain+cu,x2:cu?` ${Tx('({cu} learned from others)',{cu})}`:''})}`:` · ${
     Tx('No XP')}`;
   heroRows.push(`<div class="sum-hero">${portraitHTML(h.cls)}
-   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}${up?` · <b class="gold">${Tx('Level {x} ready!',{x:h.level+2})}</b>`:''}</span></div>
+   <div class="sh-main"><div class="sh-top"><b class="hname">${esc(h.name)}</b><span class="small">${CLASSES[h.cls].name}${xpLine}</span></div>
     <div class="sh-stress"><span class="sh-lbl">↯ ${
       Tx('Stress')}</span><div class="bar stressbar${s1>=100?' hot':''}" role="img" aria-label="${
       Tx('Stress {s1} of 200',{s1})}"><i style="width:${clamp(s1/2,0,100)}%"></i></div>
@@ -195,6 +195,7 @@ function finishHeroRows(survivors,success,seal=false){
     gained.map(newQuirkHTML).join('')}</div></div></div>`); });
  if(survivors.length&&!xpGain)notes.unshift(isExterior()?Tx('No XP: heroes learn from battles won, and from riding home from a camp.')
   :Tx('No XP: heroes learn from battles won, and from a quest completed.'));
+ if(ups.length)notes.push(Tx('Ready for a new level: {x}. Raise it on the hero’s page in the Roster.',{x:ups.join(', ')}));
  return {notes,heroRows:[...heroRows,...fallenRows()]};
 }
 /* Campaign-complete recap: presentation of data the campaign already keeps. */

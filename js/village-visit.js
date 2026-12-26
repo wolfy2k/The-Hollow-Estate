@@ -63,7 +63,7 @@ const VISITORS=/** @type {Record<string,Visitor>} */({
       ['+',Tx('Level {l}, with {q} good quirks',{l:visitHeirLevel()+1,q:T.quirks})],
       ['',Tx('They need a free place in the roster'),Tx('now {a} of {b}',{a:G.roster.length,b:rosterCap()})],
       ['-',`${f} ${PROVISIONS.food.n.toLowerCase()}`,Tx('you have {x}',{x:G.store.food||0})]],
-    why:miss>0?Tx('Need {n} more food',{n:miss}):'',
+    why:miss>0?Txn(miss,'Need {n} more ration','Need {n} more rations'):'',
     run:()=>{ G.store.food-=f; visitData().heir=G.week+T.weeks;
      return `−${f} ${PROVISIONS.food.n.toLowerCase()} · ${Tx('Their eldest joins your heroes in {w} weeks',{w:T.weeks})}`; }},
    {id:'guide',t:Tx('Show them the safe road'),

@@ -54,8 +54,8 @@ const NARR={
  retreat:[
   'Discretion, too, is a kind of courage. The house disagrees.',
   'You leave by the door you entered. It watches you go.',
-  'Alive, laden, and unbowed enough. That will do.',
-  'The estate keeps its secrets. You keep your lives.'
+  'Out again, with whatever could be carried. That will do.',
+  'The place keeps its secrets. You keep what is left of you.'
  ],
  boss:[
   'The Steward has kept this house for a century. He does not intend to retire.',
